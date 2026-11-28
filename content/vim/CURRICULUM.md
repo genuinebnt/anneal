@@ -25,6 +25,8 @@ every one of them in a real Neovim.
   serial, then mixed practice retains best; short daily sessions beat long ones).
 - **One pattern, many times.** An exercise repeats its pattern several times in one file, then mixes in places
   from earlier exercises (the new pattern 4 times in a row first).
+- **Par** is the route that balances easy and fast (key reach plus one decision per command; see README.md),
+  not simply the fewest keys.
 - **Stars.** 1 finish · 2 keys within 25% of par · 3 within 5% · 4 and under the goal time · 5 and faster than
   the ghost. The ghost types the par keys at 0.2 s a key after 0.6 s of thought; Jungle levels speed it up to
   0.12 s a key with no pause (keystroke-level model times).

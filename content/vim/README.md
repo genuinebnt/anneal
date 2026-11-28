@@ -26,7 +26,7 @@ start = """..."""         # the file at the start
 cursor = [2, 13]          # line, column; both start at 1
 expect = """..."""        # the file at the end (edit reps)
 target = [3, 5]           # or: where the cursor must end (move reps)
-par = 'cw "sum" <Esc>'    # the fewest keys with what has been taught; typed text in double quotes
+par = 'cw "sum" <Esc>'    # the easiest fast route with what has been taught; typed text in double quotes
 ```
 
 ## Checking
@@ -34,3 +34,16 @@ par = 'cw "sum" <Esc>'    # the fewest keys with what has been taught; typed tex
 `python3 tools/vim/verify.py [track]` runs every rep in `nvim --clean` (stock behaviour, no config): it types
 the par keys and compares the text or the cursor, and fails if a rep ends outside Normal mode. Stock Neovim
 keeps the column on `G` and `gg` (`startofline` is off), and the content is written for that.
+
+## What par means
+
+Par is the route that balances easy and fast, using only keys taught so far (`tools/vim/effort.py`):
+- **Easy:** each key costs by reach: letters 1.0, digits 1.3, capitals 1.5, `$ ^ % * #` 1.8, pinky keys 1.2,
+  their shifted forms 1.7, Ctrl/Alt chords 1.6, Esc 1.5, Enter 1.2, Space 0.8; the same key again straight
+  away is a quick tap, 0.6.
+- **Fast:** every separate command adds 0.3 for deciding on it; a run of one key (`jjj`) is one decision.
+  Counts on word and character motions stop at 5 (nobody counts 25 words at a glance); line counts are read
+  off the relative numbers, so they go up to 30.
+- A route only replaces par when it is at least 0.5 easier; smaller differences are noise, and both are fine.
+
+`python3 tools/vim/par_search.py [track]` looks for a clearly easier motion route in every rep.

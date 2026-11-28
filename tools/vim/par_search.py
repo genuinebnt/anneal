@@ -38,6 +38,9 @@ Limits:
 import json
 import pathlib
 import re
+import sys as _sys
+_sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
+from effort import effort10  # noqa: E402
 import subprocess
 import sys
 import tempfile
@@ -92,10 +95,10 @@ def segments(par: str) -> list[dict]:
     for tok in re.findall(r'"(?:[^"\\]|\\.)*"|\S+', par):
         if tok.startswith('"') and len(tok) >= 2 and tok.endswith('"'):
             text = tok[1:-1].replace('\\"', '"').replace("\\\\", "\\")
-            seg = {"keys": text.replace("<", "<lt>"), "cost": len(text), "motion": False}
+            seg = {"keys": text.replace("<", "<lt>"), "cost": effort10(text.replace("<", "<lt>")), "motion": False}
         else:
             motion = bool(MOTION_TOKEN.match(tok)) and not (prev and PENDING.match(prev))
-            seg = {"keys": tok, "cost": len(re.findall(r"<[^>]+>|.", tok)), "motion": motion}
+            seg = {"keys": tok, "cost": effort10(tok), "motion": motion}
         if segs and not seg["motion"] and not segs[-1]["motion"]:
             segs[-1]["keys"] += seg["keys"]
             segs[-1]["cost"] += seg["cost"]
@@ -164,7 +167,7 @@ def main() -> int:
             shorter += 1
             print(f"SHORTER {r['id']} ({r['path']})\n    par  {r['par']}")
             for f in got["finds"]:
-                print(f"    '{f['run']}' ({f['run_cost']} keys) can be '{f['path']}' ({f['path_cost']})")
+                print(f"    '{f['run']}' (effort {f['run_cost'] / 10:.1f}) can be '{f['path']}' ({f['path_cost'] / 10:.1f})")
     print(f"{len(reps)} reps checked, {shorter} with a shorter par")
     return 1 if shorter else 0
 
