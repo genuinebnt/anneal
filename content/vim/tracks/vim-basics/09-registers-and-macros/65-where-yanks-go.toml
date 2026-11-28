@@ -1,0 +1,125 @@
+id = "vim-basics/65"
+title = "Where yanks go"
+kind = "learn"
+new_keys = ["\"\"", "\"0", "\"1"]
+guided = 3
+why = """
+Every yank goes to `"0` as well as `"`; every delete or change goes to `"`, and a delete of a line or more also
+to `"1`, pushing the older ones down to `"2` ... `"9`. So after you yank and then delete, `"0p` still puts
+the yank, and `"2p` brings back the line you deleted before the last one.
+"""
+config_note = "In your LazyVim, yanky keeps a yank history too: after a put, `[y` and `]y` cycle through it."
+
+[[rep]]
+goal = "Yank the `timeout_ms` line, then go down and delete the legacy `timeout` line: the delete takes `\"`, so put the yank below with `\"0p`."
+start = """
+[client]
+timeout_ms = 2500
+retries = 3
+
+[client.legacy]
+timeout = 2
+"""
+cursor = [2, 1]
+expect = """
+[client]
+timeout_ms = 2500
+retries = 3
+
+[client.legacy]
+timeout_ms = 2500
+"""
+par = 'yy G dd "\"0p"'
+
+[[rep]]
+goal = "Move `import json` to the top: delete it (it lands in `\"1`) and put it above line 1."
+start = """
+import logging
+import os
+import sys
+import json
+import time
+"""
+cursor = [4, 1]
+expect = """
+import json
+import logging
+import os
+import sys
+import time
+"""
+par = 'dd gg "\"1P"'
+
+[[rep]]
+goal = "Delete both `println!` lines, then put them at the end in their old order: the first delete is now in `\"2`, the second in `\"1`."
+start = """
+fn main() {
+    let cfg = Config::from_env();
+    println!("cfg = {cfg:?}");
+    let db = Db::open(&cfg.db_path);
+    println!("db open");
+    serve(cfg, db);
+}
+"""
+cursor = [3, 1]
+expect = """
+fn main() {
+    let cfg = Config::from_env();
+    let db = Db::open(&cfg.db_path);
+    serve(cfg, db);
+}
+    println!("cfg = {cfg:?}");
+    println!("db open");
+"""
+par = 'dd j dd j "\"2p" "\"1p"'
+
+[[rep]]
+goal = "Delete the `profile` line, then the `debug` line, then put `profile` (now in `\"2`) at the end of `env`."
+start = """
+app:
+  profile: dev
+  name: relay
+  debug: true
+env:
+  RUST_LOG: info
+"""
+cursor = [2, 1]
+expect = """
+app:
+  name: relay
+env:
+  RUST_LOG: info
+  profile: dev
+"""
+par = 'dd j dd j "\"2p"'
+
+[[rep]]
+goal = "Delete `set -x` and the first `echo`, then put `set -x` back at the end: it is in `\"2` now."
+start = """
+set -x
+echo "debug: $PWD"
+cargo build --release
+echo "debug: done"
+"""
+cursor = [1, 1]
+expect = """
+cargo build --release
+echo "debug: done"
+set -x
+"""
+par = 'dd dd j "\"2p"'
+
+[[rep]]
+goal = "Swap the first two items: delete the first, then put it below the next."
+start = """
+- [ ] write tests
+- [ ] update the changelog
+- [ ] tag the release
+"""
+cursor = [1, 1]
+expect = """
+- [ ] update the changelog
+- [ ] write tests
+- [ ] tag the release
+"""
+par = 'dd "\"1p"'

@@ -1,0 +1,196 @@
+id = "vim-basics/66"
+title = "Named registers"
+kind = "learn"
+new_keys = ["\"ayy", "\"ap", "\"Ayy"]
+guided = 3
+why = """
+`"a` before a yank, delete or put names the register to use, so `"ayy` keeps the line in `a` whatever you yank
+or delete next, and `"ap` puts it back. A capital letter appends instead of replacing: `"Ayy` adds the line to
+what `a` already holds, which gathers lines from all over a file into one put.
+"""
+
+[[rep]]
+goal = "Collect the three TODO comments under `## TODO`: yank the first into `a`, append the others with `\"A`, put `a` at the end."
+start = """
+// TODO: handle timeouts
+fn connect(addr: &str) -> io::Result<TcpStream> {
+    TcpStream::connect(addr)
+}
+
+// TODO: retry on EAGAIN
+fn read_frame(s: &mut TcpStream) -> io::Result<Frame> {
+    Frame::decode(s)
+}
+
+// TODO: close idle sockets
+fn serve(l: TcpListener) {
+    for s in l.incoming() { handle(s) }
+}
+
+## TODO
+"""
+cursor = [1, 1]
+expect = """
+// TODO: handle timeouts
+fn connect(addr: &str) -> io::Result<TcpStream> {
+    TcpStream::connect(addr)
+}
+
+// TODO: retry on EAGAIN
+fn read_frame(s: &mut TcpStream) -> io::Result<Frame> {
+    Frame::decode(s)
+}
+
+// TODO: close idle sockets
+fn serve(l: TcpListener) {
+    for s in l.incoming() { handle(s) }
+}
+
+## TODO
+// TODO: handle timeouts
+// TODO: retry on EAGAIN
+// TODO: close idle sockets
+"""
+par = '"\"ayy" 5j "\"Ayy" 5j "\"Ayy" G "\"ap"'
+
+[[rep]]
+goal = "Gather the three `CREATE INDEX` lines under `-- indexes`: delete each into `a` (`\"add`, then `\"Add`), put them below the comment."
+start = """
+-- indexes
+CREATE INDEX users_email ON users (email);
+
+CREATE TABLE orders (id BIGINT, user_id BIGINT);
+CREATE INDEX orders_user ON orders (user_id);
+
+CREATE TABLE refunds (id BIGINT, order_id BIGINT);
+CREATE INDEX refunds_order ON refunds (order_id);
+"""
+cursor = [8, 1]
+expect = """
+-- indexes
+CREATE INDEX refunds_order ON refunds (order_id);
+CREATE INDEX orders_user ON orders (user_id);
+CREATE INDEX users_email ON users (email);
+
+CREATE TABLE orders (id BIGINT, user_id BIGINT);
+
+CREATE TABLE refunds (id BIGINT, order_id BIGINT);
+"""
+par = '"\"add" k k "\"Add" 3k "\"Add" k "\"ap"'
+
+[[rep]]
+goal = "Copy the two `Added` entries under the new heading: yank the first into `a`, append the second, put."
+start = """
+# Changelog
+
+## 0.4.0
+- Added: retries
+- Fixed: crash on empty input
+- Added: metrics endpoint
+- Fixed: slow startup
+
+## Added in 0.4.0
+"""
+cursor = [4, 1]
+expect = """
+# Changelog
+
+## 0.4.0
+- Added: retries
+- Fixed: crash on empty input
+- Added: metrics endpoint
+- Fixed: slow startup
+
+## Added in 0.4.0
+- Added: retries
+- Added: metrics endpoint
+"""
+par = '"\"ayy" j j "\"Ayy" G "\"ap"'
+
+[[rep]]
+goal = "Put both URLs inside each object: yank the two lines into `u`, then put `u` twice."
+start = """
+const API = "https://api.example.com/v2";
+const CDN = "https://cdn.example.com/assets";
+
+export const prod = {
+};
+export const staging = {
+};
+"""
+cursor = [1, 1]
+expect = """
+const API = "https://api.example.com/v2";
+const CDN = "https://cdn.example.com/assets";
+
+export const prod = {
+const API = "https://api.example.com/v2";
+const CDN = "https://cdn.example.com/assets";
+};
+export const staging = {
+const API = "https://api.example.com/v2";
+const CDN = "https://cdn.example.com/assets";
+};
+"""
+par = '"\"u2yy" M "\"up" 3j "\"up"'
+
+[[rep]]
+goal = "Yank `db = connect(DB_URL)` from the comment into `c`, delete the unused `REDIS_URL` line, then type it into both tests with `Ctrl-r c`."
+start = """
+# fixtures: db = connect(DB_URL)
+DB_URL = "postgres://localhost/test"
+REDIS_URL = "redis://localhost/1"
+
+def test_users():
+    pass
+
+def test_orders():
+    pass
+"""
+cursor = [1, 13]
+expect = """
+# fixtures: db = connect(DB_URL)
+DB_URL = "postgres://localhost/test"
+
+def test_users():
+    db = connect(DB_URL)
+    pass
+
+def test_orders():
+    db = connect(DB_URL)
+    pass
+"""
+par = '"\"cy$" j j dd j j O <C-r>c <Esc> L .'
+
+[[rep]]
+goal = "Collect both doc comments at the end of the file: yank one into `d`, append the other, put `d`."
+start = """
+package store
+
+// Open connects to the database at url.
+func Open(url string) (*DB, error) {
+	return sql.Open("postgres", url)
+}
+
+// Close closes the pool.
+func Close(db *DB) error {
+	return db.Close()
+}
+"""
+cursor = [3, 1]
+expect = """
+package store
+
+// Open connects to the database at url.
+func Open(url string) (*DB, error) {
+	return sql.Open("postgres", url)
+}
+
+// Close closes the pool.
+func Close(db *DB) error {
+	return db.Close()
+}
+// Open connects to the database at url.
+// Close closes the pool.
+"""
+par = '"\"dyy" 5j "\"Dyy" G "\"dp"'

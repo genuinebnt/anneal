@@ -1,0 +1,258 @@
+id = "vim-basics/46"
+title = "Marks"
+kind = "learn"
+new_keys = ["ma", "'a", "`a", "''", "``"]
+guided = 3
+why = """
+`ma` sets mark `a` where the cursor is; `'a` jumps back to that line, `` `a `` to the exact column. Any jump
+(`G`, `/`, `n`, `%`, `{`, `H`...) also leaves a mark behind: `''` returns to the line you jumped from and
+``` `` ``` to the exact spot, so after one jump you need no mark at all. Set a mark when you will jump more than
+once before coming back.
+"""
+
+[[rep]]
+goal = "Copy the `#[derive(...)]` line onto `struct Line`: jump to it, yank it, `''` back, put it above."
+start = """
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Point {
+    pub x: f64,
+    pub y: f64,
+}
+
+impl Point {
+    pub fn origin() -> Self {
+        Point { x: 0.0, y: 0.0 }
+    }
+}
+
+/// A segment between two points.
+pub struct Line {
+    pub from: Point,
+    pub to: Point,
+}
+"""
+cursor = [16, 1]
+expect = """
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Point {
+    pub x: f64,
+    pub y: f64,
+}
+
+impl Point {
+    pub fn origin() -> Self {
+        Point { x: 0.0, y: 0.0 }
+    }
+}
+
+/// A segment between two points.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Line {
+    pub from: Point,
+    pub to: Point,
+}
+"""
+par = "3G yy '' P"
+
+[[rep]]
+goal = "Put `timedelta` before `(delay)`: yank it from the import, then ``` `` ``` back to the exact spot."
+start = """
+from datetime import timedelta
+import logging
+
+log = logging.getLogger(__name__)
+
+RETRY_LIMIT = 5
+
+
+def schedule(job, delay):
+    log.info("scheduling %s", job.name)
+    job.run_at = job.created + (delay)
+    return job
+"""
+cursor = [11, 32]
+expect = """
+from datetime import timedelta
+import logging
+
+log = logging.getLogger(__name__)
+
+RETRY_LIMIT = 5
+
+
+def schedule(job, delay):
+    log.info("scheduling %s", job.name)
+    job.run_at = job.created + timedelta(delay)
+    return job
+"""
+par = 'H b yw `` P'
+
+[[rep]]
+goal = "Mark this spot with `ma`. Bump nginx to `1.28`, then postgres to `17`, then come back with `` `a `` and set the level to `debug`."
+start = """
+version: "3.9"
+services:
+  web:
+    image: nginx:1.27
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+  api:
+    build: .
+    environment:
+      LOG_LEVEL: info
+      DATABASE_URL: postgres://db/app
+    depends_on:
+      - db
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 10s
+      retries: 3
+  db:
+    image: postgres:16
+"""
+cursor = [12, 18]
+expect = """
+version: "3.9"
+services:
+  web:
+    image: nginx:1.28
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+  api:
+    build: .
+    environment:
+      LOG_LEVEL: debug
+      DATABASE_URL: postgres://db/app
+    depends_on:
+      - db
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 10s
+      retries: 3
+  db:
+    image: postgres:17
+"""
+par = 'ma e 8k r8 } r7 `a cw "debug" <Esc>'
+
+[[rep]]
+goal = "Move `Rotate the signing key`, then `Drop Python 3.8`, to the end of the Done list."
+start = """
+# Sprint 14
+
+## Backlog
+- Retry failed webhooks
+- Rotate the signing key
+- Cache the user lookup
+- Add a /healthz endpoint
+- Drop Python 3.8
+
+## In progress
+- Split the billing worker
+
+## Done
+- Move CI to GitHub Actions
+
+## Notes
+- Retro moved to Friday
+- Demo after the retro
+"""
+cursor = [14, 1]
+expect = """
+# Sprint 14
+
+## Backlog
+- Retry failed webhooks
+- Cache the user lookup
+- Add a /healthz endpoint
+
+## In progress
+- Split the billing worker
+
+## Done
+- Move CI to GitHub Actions
+- Rotate the signing key
+- Drop Python 3.8
+
+## Notes
+- Retro moved to Friday
+- Demo after the retro
+"""
+par = "5G dd '' p 7G dd '' p"
+
+[[rep]]
+goal = "Use the constants: `MAX_BODY` for `1024`, `DEFAULT_PORT` for `80`. Each is one trip up and ``` `` ``` back."
+start = """
+const MAX_BODY: usize = 1 << 20;
+const DEFAULT_PORT: u16 = 8080;
+
+pub struct Config {
+    pub port: u16,
+    pub max_body: usize,
+}
+
+impl Default for Config {
+    fn default() -> Self {
+        Config {
+            port: 80,
+            max_body: 1024,
+        }
+    }
+}
+"""
+cursor = [13, 23]
+expect = """
+const MAX_BODY: usize = 1 << 20;
+const DEFAULT_PORT: u16 = 8080;
+
+pub struct Config {
+    pub port: u16,
+    pub max_body: usize,
+}
+
+impl Default for Config {
+    fn default() -> Self {
+        Config {
+            port: DEFAULT_PORT,
+            max_body: MAX_BODY,
+        }
+    }
+}
+"""
+par = 'de / "M" <CR> yw `` P k b de 2G b yw `` P'
+
+[[rep]]
+goal = "Fill in the first argument: yank `CONFIG_PATH`, then ``` `` ``` back and put it in front of the comma."
+start = """
+const CONFIG_PATH = "./relay.yaml";
+const ENCODING = "utf8";
+
+import { readFile } from "node:fs/promises";
+import { parse } from "yaml";
+
+export async function loadConfig() {
+  const text = await readFile(, );
+  return parse(text);
+}
+"""
+cursor = [8, 31]
+expect = """
+const CONFIG_PATH = "./relay.yaml";
+const ENCODING = "utf8";
+
+import { readFile } from "node:fs/promises";
+import { parse } from "yaml";
+
+export async function loadConfig() {
+  const text = await readFile(CONFIG_PATH, );
+  return parse(text);
+}
+"""
+par = 'H 0 w ye `` P'

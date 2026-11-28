@@ -1,0 +1,102 @@
+id = "vim-basics/56"
+title = "Test: visual mode"
+kind = "test"
+new_keys = []
+why = "Every key from this section, no hints. Three stars or more marks the section as done."
+
+[[rep]]
+goal = "Make the replica use `PgPool::connect` too."
+start = """
+let primary = PgPool::connect(&cfg.primary_url).await?;
+let replica = connect_slow(&cfg.replica_url).await?;
+"""
+cursor = [1, 15]
+expect = """
+let primary = PgPool::connect(&cfg.primary_url).await?;
+let replica = PgPool::connect(&cfg.replica_url).await?;
+"""
+par = 'yt( j vt(p'
+
+[[rep]]
+goal = "Replace the last assertion with a copy of the one above it."
+start = """
+def test_parse_empty():
+    assert parse("") == []
+
+def test_parse_one():
+    assert parse("a") == ["a"]
+
+def test_parse_many():
+    assert parse("a,b") == ["b", "a"]
+
+def test_parse_spaces():
+    assert parse(" a ") == ["a"]
+"""
+cursor = [5, 5]
+expect = """
+def test_parse_empty():
+    assert parse("") == []
+
+def test_parse_one():
+    assert parse("a") == ["a"]
+
+def test_parse_many():
+    assert parse("a") == ["a"]
+
+def test_parse_spaces():
+    assert parse(" a ") == ["a"]
+"""
+par = 'yy * Vp'
+
+[[rep]]
+goal = "Comment out the `export` lines with `# `."
+start = """
+export PATH="$HOME/.cargo/bin:$PATH"
+export RUSTFLAGS="-D warnings"
+export CARGO_INCREMENTAL=0
+export RUST_BACKTRACE=1
+export SCCACHE_DIR="$HOME/.cache/sccache"
+exec "$@"
+"""
+cursor = [1, 1]
+expect = """
+# export PATH="$HOME/.cargo/bin:$PATH"
+# export RUSTFLAGS="-D warnings"
+# export CARGO_INCREMENTAL=0
+# export RUST_BACKTRACE=1
+# export SCCACHE_DIR="$HOME/.cache/sccache"
+exec "$@"
+"""
+par = '<C-v> 4j I "# " <Esc>'
+
+[[rep]]
+goal = "End every import with `;`."
+start = """
+import a from "./a"
+import b from "./b"
+import { c, d } from "./cd"
+import e from "../shared/e"
+
+export default { a, b, c, d, e };
+"""
+cursor = [1, 1]
+expect = """
+import a from "./a";
+import b from "./b";
+import { c, d } from "./cd";
+import e from "../shared/e";
+
+export default { a, b, c, d, e };
+"""
+par = '<C-v> 3j $A ";" <Esc>'
+
+[[rep]]
+goal = "Replace the byte string, `b` and all, with `key_bytes`."
+start = """
+key = hmac.new(secret, b"bot dev secret key bytes 0001 to rotate yearly", msg, hashlib.sha256)
+"""
+cursor = [1, 66]
+expect = """
+key = hmac.new(secret, key_bytes, msg, hashlib.sha256)
+"""
+par = 'va"oh c "key_bytes" <Esc>'

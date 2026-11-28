@@ -1,0 +1,66 @@
+id = "vim-basics/55"
+title = "Align a table"
+kind = "golf"
+new_keys = []
+why = "No new keys: blocks, `I`, `A`, `$A`, `r` and `gv` from this section. Par is the fewest keys found."
+
+[[rep]]
+goal = "Capitalise the names, quote them and end each with a comma."
+start = """
+let users = [
+    alice
+    bob
+    carol
+    dave
+];
+"""
+cursor = [2, 5]
+expect = """
+let users = [
+    "Alice",
+    "Bob",
+    "Carol",
+    "Dave",
+];
+"""
+par = '<C-v> 3j ~ gv I "\"" <Esc> gv $A "\"," <Esc>'
+
+[[rep]]
+goal = "Widen the first column so the last row fits, and pad its version to the column width."
+start = """
+| Crate   | Version |
+|---------|---------|
+| tokio   | 1.41    |
+| serde   | 1.0     |
+| tracing-subscriber | 0.3 |
+"""
+cursor = [1, 11]
+expect = """
+| Crate              | Version |
+|--------------------|---------|
+| tokio              | 1.41    |
+| serde              | 1.0     |
+| tracing-subscriber | 0.3     |
+"""
+par = '<C-v> 3j I "           " <Esc> j <C-v> t| r- } i "    " <Esc>'
+
+[[rep]]
+goal = "Indent the columns, prefix each with `t.`, and put commas after all but the last."
+start = """
+SELECT
+id
+email
+created_at
+plan
+FROM accounts t;
+"""
+cursor = [2, 1]
+expect = """
+SELECT
+    t.id,
+    t.email,
+    t.created_at,
+    t.plan
+FROM accounts t;
+"""
+par = '<C-v> 3j I "    t." <Esc> <C-v> j j $A "," <Esc>'

@@ -1,0 +1,157 @@
+id = "vim-basics/40"
+title = "Search forward and back"
+kind = "learn"
+new_keys = ["/", "?", "Enter"]
+guided = 3
+why = """
+`/` then some text and `Enter` puts the cursor on the next place that text appears; `?` does the same going back
+up the file. Both wrap around the ends of the file. Type only as much as makes the place you want the next
+match: often one letter is enough, and that beats counting lines and words to anything more than a few lines
+away.
+"""
+
+[[rep]]
+goal = "Onto `oldest`. No `o` comes before it."
+start = """
+use std::collections::HashMap;
+
+pub struct Cache {
+    entries: HashMap<String, Entry>,
+    capacity: usize,
+}
+
+impl Cache {
+    pub fn new(capacity: usize) -> Self {
+        Self { entries: HashMap::new(), capacity }
+    }
+
+    pub fn evict(&mut self) {
+        let oldest = self.entries.keys().next().cloned();
+        if let Some(key) = oldest {
+            self.entries.remove(&key);
+        }
+    }
+}
+"""
+cursor = [3, 1]
+target = [14, 13]
+par = '/ "o" <CR>'
+
+[[rep]]
+goal = "Back up onto `Entry`."
+start = """
+use std::collections::HashMap;
+
+pub struct Cache {
+    entries: HashMap<String, Entry>,
+    capacity: usize,
+}
+
+impl Cache {
+    pub fn new(capacity: usize) -> Self {
+        Self { entries: HashMap::new(), capacity }
+    }
+
+    pub fn evict(&mut self) {
+        let oldest = self.entries.keys().next().cloned();
+        if let Some(key) = oldest {
+            self.entries.remove(&key);
+        }
+    }
+}
+"""
+cursor = [17, 13]
+target = [4, 30]
+par = '? "E" <CR>'
+
+[[rep]]
+goal = "Back up onto the `HashMap` in `new`."
+start = """
+use std::collections::HashMap;
+
+pub struct Cache {
+    entries: HashMap<String, Entry>,
+    capacity: usize,
+}
+
+impl Cache {
+    pub fn new(capacity: usize) -> Self {
+        Self { entries: HashMap::new(), capacity }
+    }
+
+    pub fn evict(&mut self) {
+        let oldest = self.entries.keys().next().cloned();
+        if let Some(key) = oldest {
+            self.entries.remove(&key);
+        }
+    }
+}
+"""
+cursor = [17, 13]
+target = [10, 25]
+par = '? "H" <CR>'
+
+[[rep]]
+goal = "Onto `features` in the `tokio` line."
+start = """
+[package]
+name = "relay"
+version = "0.4.1"
+edition = "2021"
+
+[dependencies]
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+
+[server]
+host = "0.0.0.0"
+port = 8080
+timeout = 30
+
+[log]
+level = "info"
+"""
+cursor = [1, 1]
+target = [7, 26]
+par = '/ "f" <CR>'
+
+[[rep]]
+goal = "Onto `derive`: from the top, `?` wraps round to the bottom."
+start = """
+[package]
+name = "relay"
+version = "0.4.1"
+edition = "2021"
+
+[dependencies]
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+
+[server]
+host = "0.0.0.0"
+port = 8080
+timeout = 30
+
+[log]
+level = "info"
+"""
+cursor = [1, 1]
+target = [8, 39]
+par = '? "d" <CR>'
+
+[[rep]]
+goal = "Onto `total` on the first line: `/` wraps from the end to the top."
+start = """
+SELECT c.name, SUM(o.total) AS spent
+FROM customers c
+JOIN orders o ON o.customer_id = c.id
+WHERE o.created_at >= '2026-01-01'
+  AND o.status <> 'refunded'
+GROUP BY c.name
+HAVING SUM(o.total) > 500
+ORDER BY spent DESC
+LIMIT 20;
+"""
+cursor = [9, 1]
+target = [1, 22]
+par = '/ "t" <CR>'

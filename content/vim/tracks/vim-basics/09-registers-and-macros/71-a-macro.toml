@@ -1,0 +1,62 @@
+id = "vim-basics/71"
+title = "A macro"
+kind = "golf"
+new_keys = []
+why = "No new keys: record one line, replay it. Par is the easiest route found with everything so far."
+
+[[rep]]
+goal = "Turn the access log into Rust tuples `(\"METHOD\", \"/path\", status),`, dropping the timings."
+start = """
+GET /health 200 3ms
+POST /orders 201 48ms
+GET /orders/42 404 2ms
+DELETE /orders/42 204 11ms
+GET /metrics 200 5ms
+"""
+cursor = [1, 1]
+expect = """
+("GET", "/health", 200),
+("POST", "/orders", 201),
+("GET", "/orders/42", 404),
+("DELETE", "/orders/42", 204),
+("GET", "/metrics", 200),
+"""
+par = 'qa I "(\"" <Esc> f<Space> i "\"," <Esc> w i "\"" <Esc> f<Space> i "\"," <Esc> 5l D A ")," <Esc> j q 4@a'
+
+[[rep]]
+goal = "Drop the `get_` prefix from every getter."
+start = """
+pub fn get_name(&self) -> &str { &self.name }
+pub fn get_email(&self) -> &str { &self.email }
+pub fn get_plan(&self) -> &Plan { &self.plan }
+pub fn get_seats(&self) -> u32 { self.seats }
+"""
+cursor = [1, 1]
+expect = """
+pub fn name(&self) -> &str { &self.name }
+pub fn email(&self) -> &str { &self.email }
+pub fn plan(&self) -> &Plan { &self.plan }
+pub fn seats(&self) -> u32 { self.seats }
+"""
+par = 'qa 0 2w dt_ x j q 3@a'
+
+[[rep]]
+goal = "Turn each route pair into an object `{ path: ..., component: ... }`."
+start = """
+const routes = [
+  ["/", Home],
+  ["/users", UserList],
+  ["/users/:id", UserDetail],
+  ["/settings", Settings],
+];
+"""
+cursor = [2, 1]
+expect = """
+const routes = [
+  { path: "/", component: Home },
+  { path: "/users", component: UserList },
+  { path: "/users/:id", component: UserDetail },
+  { path: "/settings", component: Settings },
+];
+"""
+par = 'qa ^ x i "{ path: " <Esc> f<Space> i " component:" <Esc> w w x i " }" <Esc> j q 3@a'

@@ -1,0 +1,129 @@
+id = "vim-basics/53"
+title = "Indent and case"
+kind = "learn"
+new_keys = [">", "<", "gU", "gu", "~", "U", "u"]
+guided = 3
+why = """
+`>` and `<` shift lines one indent level right or left, `~` toggles case, and `U` and `u` (or `gU` and `gu`)
+make text upper or lower case. They work on a selection, and as operators on a motion: `>>` and `gUU` for the
+line, `<2j` for three lines, `gui"` inside quotes. In a block they act on its columns only, so `Ctrl-v 3j ~` can
+capitalise the start of four lines. Stock Vim indents with a tab, 8 columns wide.
+"""
+
+[[rep]]
+goal = "Indent the `return` inside the `if`."
+start = """
+func (c *Cache) Get(key string) (string, bool) {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	if c.closed {
+	return "", false
+	}
+	v, ok := c.items[key]
+	return v, ok
+}
+"""
+cursor = [5, 2]
+expect = """
+func (c *Cache) Get(key string) (string, bool) {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	if c.closed {
+		return "", false
+	}
+	v, ok := c.items[key]
+	return v, ok
+}
+"""
+par = '>>'
+
+[[rep]]
+goal = "Take one level of indent off the three lines in the `if`."
+start = """
+func main() {
+	if err := run(); err != nil {
+			log.Fatal(err)
+			os.Exit(1)
+			return
+	}
+}
+"""
+cursor = [3, 4]
+expect = """
+func main() {
+	if err := run(); err != nil {
+		log.Fatal(err)
+		os.Exit(1)
+		return
+	}
+}
+"""
+par = '<2j'
+
+[[rep]]
+goal = "Capitalise the first word of every item: a block one column wide, then `~`."
+start = """
+## Steps
+
+- install the toolchain
+- clone the repository
+- run the migrations
+- start the server
+
+See CONTRIBUTING.md for the details.
+"""
+cursor = [3, 3]
+expect = """
+## Steps
+
+- Install the toolchain
+- Clone the repository
+- Run the migrations
+- Start the server
+
+See CONTRIBUTING.md for the details.
+"""
+par = '<C-v> 3j ~'
+
+[[rep]]
+goal = "Uppercase the whole query."
+start = """
+select id, Name, Email from Users where Active = true order by Name;
+"""
+cursor = [1, 1]
+expect = """
+SELECT ID, NAME, EMAIL FROM USERS WHERE ACTIVE = TRUE ORDER BY NAME;
+"""
+par = 'gUU'
+
+[[rep]]
+goal = "Lowercase the content type."
+start = """
+resp = requests.post(url, data=body, headers={"Content-Type": "Application/JSON"})
+"""
+cursor = [1, 64]
+expect = """
+resp = requests.post(url, data=body, headers={"Content-Type": "application/json"})
+"""
+par = 'gui"'
+
+[[rep]]
+goal = "Uppercase the four type names."
+start = """
+CREATE TABLE events (
+    id      bigint      PRIMARY KEY,
+    kind    text        NOT NULL,
+    payload jsonb       NOT NULL,
+    at      timestamptz NOT NULL
+);
+"""
+cursor = [2, 13]
+expect = """
+CREATE TABLE events (
+    id      BIGINT      PRIMARY KEY,
+    kind    TEXT        NOT NULL,
+    payload JSONB       NOT NULL,
+    at      TIMESTAMPTZ NOT NULL
+);
+"""
+par = '<C-v> 3j e U'

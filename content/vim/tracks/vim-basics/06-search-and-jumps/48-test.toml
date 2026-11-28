@@ -1,0 +1,131 @@
+id = "vim-basics/48"
+title = "Test: search and jumps"
+kind = "test"
+new_keys = []
+why = "Every key from this section, no hints. Three stars or more marks the section as done."
+
+[[rep]]
+goal = "Onto `Exit`."
+start = """
+package main
+
+import (
+	"fmt"
+	"os"
+)
+
+func main() {
+	path := os.Args[1]
+	data, err := os.ReadFile(path)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	fmt.Println(len(data))
+}
+"""
+cursor = [1, 1]
+target = [13, 6]
+par = '/ "E" <CR>'
+
+[[rep]]
+goal = "Rename `trimmed` to `s`."
+start = """
+fn parse_port(raw: &str) -> Option<u16> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    trimmed.parse().ok()
+}
+"""
+cursor = [2, 9]
+expect = """
+fn parse_port(raw: &str) -> Option<u16> {
+    let s = raw.trim();
+    if s.is_empty() {
+        return None;
+    }
+    s.parse().ok()
+}
+"""
+par = '* cw "s" <Esc> n . n .'
+
+[[rep]]
+goal = "Turn off retries: replace the whole `retry` object with `null`."
+start = """
+{
+  "name": "relay",
+  "retry": {
+    "attempts": 5,
+    "backoff": { "base_ms": 100, "max_ms": 5000 }
+  },
+  "log": "info"
+}
+"""
+cursor = [3, 12]
+expect = """
+{
+  "name": "relay",
+  "retry": null,
+  "log": "info"
+}
+"""
+par = 'c% "null" <Esc>'
+
+[[rep]]
+goal = "Onto the blank line after `test`."
+start = """
+#!/usr/bin/env bash
+set -euo pipefail
+
+build() {
+    cargo build --release
+}
+
+test() {
+    cargo test --workspace
+}
+
+deploy() {
+    rsync -a target/release/relay "$HOST:/opt/relay/"
+    ssh "$HOST" systemctl restart relay
+}
+"""
+cursor = [5, 5]
+target = [11, 1]
+par = '} }'
+
+[[rep]]
+goal = "Give the `lint` job a checkout step: copy it from `test`, above `cargo clippy`."
+start = """
+name: ci
+on: [push]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - run: cargo clippy -- -D warnings
+"""
+cursor = [12, 9]
+expect = """
+name: ci
+on: [push]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo clippy -- -D warnings
+"""
+par = "7G yy '' P"

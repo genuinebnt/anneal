@@ -1,0 +1,107 @@
+id = "vim-basics/67"
+title = "The black hole"
+kind = "learn"
+new_keys = ["\"_d"]
+guided = 3
+why = """
+`"_` is the black-hole register: `"_d` deletes without putting the text anywhere, so `"` and `"0` keep what
+you yanked before. Delete junk with `"_dd` or `"_diw` and `p` still puts your yank.
+"""
+
+[[rep]]
+goal = "Yank the full derive line, delete the comment and the short derive into the black hole, then put the yank above `Line`."
+start = """
+#[derive(Debug, Clone, PartialEq)]
+pub struct Point { x: f64, y: f64 }
+// old derive, remove
+#[derive(Debug)]
+pub struct Line { a: Point, b: Point }
+"""
+cursor = [1, 1]
+expect = """
+#[derive(Debug, Clone, PartialEq)]
+pub struct Point { x: f64, y: f64 }
+#[derive(Debug, Clone, PartialEq)]
+pub struct Line { a: Point, b: Point }
+"""
+par = 'yy j j "\"_2dd" P'
+
+[[rep]]
+goal = "Yank `TIMEOUT`, black-hole the two debug prints, then put `TIMEOUT` in place of the `10`."
+start = """
+TIMEOUT = 30
+print("debug 1")
+print("debug 2")
+def fetch(url, timeout=10):
+"""
+cursor = [1, 1]
+expect = """
+TIMEOUT = 30
+def fetch(url, timeout=TIMEOUT):
+"""
+par = 'yiw j "\"_2dd" f1 "\"_diw" P'
+
+[[rep]]
+goal = "Yank `base`, then replace each localhost string: delete it into the black hole and `P` the yank, twice."
+start = """
+const base = "https://api.example.com";
+const users = "http://localhost:3000" + "/users";
+const orders = "http://localhost:3000" + "/orders";
+"""
+cursor = [1, 7]
+expect = """
+const base = "https://api.example.com";
+const users = base + "/users";
+const orders = base + "/orders";
+"""
+par = 'yiw j w w "\"_df\"" P j h h "\"_df\"" P'
+
+[[rep]]
+goal = "Yank the condition from the comment, then replace `1 = 1` in both queries without losing it."
+start = """
+-- keep: WHERE deleted_at IS NULL
+SELECT * FROM users WHERE 1 = 1;
+SELECT * FROM teams WHERE 1 = 1;
+"""
+cursor = [1, 16]
+expect = """
+-- keep: WHERE deleted_at IS NULL
+SELECT * FROM users WHERE deleted_at IS NULL;
+SELECT * FROM teams WHERE deleted_at IS NULL;
+"""
+par = 'y$ w j "\"_dt;" P j b b b "\"_dt;" P'
+
+[[rep]]
+goal = "Yank the pinned image, black-hole the two commented lines, put the yank over `TODO`."
+start = """
+image: ghcr.io/acme/relay:1.9.2
+# image: relay:latest
+# image: relay:1.8
+services:
+  api:
+    image: TODO
+"""
+cursor = [1, 8]
+expect = """
+image: ghcr.io/acme/relay:1.9.2
+services:
+  api:
+    image: ghcr.io/acme/relay:1.9.2
+"""
+par = 'y$ j "\"_2dd" } "\"_diw" p'
+
+[[rep]]
+goal = "Yank the version, drop the `bump` item into the black hole, then replace the `v?`."
+start = """
+Release: **v2.3.0**
+
+- [ ] bump
+- [ ] notes for v?
+"""
+cursor = [1, 13]
+expect = """
+Release: **v2.3.0**
+
+- [ ] notes for v2.3.0
+"""
+par = 'yt* j j "\"_dd" $ "\"_x" p'

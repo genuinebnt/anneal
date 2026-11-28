@@ -1,0 +1,154 @@
+id = "vim-basics/62"
+title = "Complete a line, a path"
+kind = "learn"
+new_keys = ["Ctrl-x  Ctrl-l", "Ctrl-x  Ctrl-f"]
+guided = 3
+why = """
+`Ctrl-x Ctrl-l` completes a whole line: type the start of a line that is already in the file and it fills in
+the rest, a faster copy than going there to yank it. `Ctrl-x Ctrl-f` completes a file name from the disk,
+relative to the current directory, one path segment at a time. Type enough that only one line or file matches.
+"""
+
+[[rep]]
+goal = "Instrument `save` too: open a line above `db().put` and complete the `let span` line from `load`."
+start = """
+fn load(id: u64) -> Result<Item> {
+    let span = tracing::info_span!("load", id = %id);
+    let _guard = span.enter();
+    db().get(id)
+}
+
+fn save(item: &Item) -> Result<()> {
+    db().put(item)
+}
+"""
+cursor = [8, 5]
+expect = """
+fn load(id: u64) -> Result<Item> {
+    let span = tracing::info_span!("load", id = %id);
+    let _guard = span.enter();
+    db().get(id)
+}
+
+fn save(item: &Item) -> Result<()> {
+    let span = tracing::info_span!("load", id = %id);
+    db().put(item)
+}
+"""
+par = 'O "let s" <C-x> <C-l> <Esc>'
+
+[[rep]]
+goal = "Give `test_parse_float` the same `parametrize` line."
+start = """
+import pytest
+
+@pytest.mark.parametrize("raw, expected", [("1", 1), ("-2", -2), ("0x10", 16)])
+def test_parse_int(raw, expected):
+    assert parse_int(raw) == expected
+
+
+def test_parse_float(raw, expected):
+    assert parse_float(raw) == expected
+"""
+cursor = [8, 1]
+expect = """
+import pytest
+
+@pytest.mark.parametrize("raw, expected", [("1", 1), ("-2", -2), ("0x10", 16)])
+def test_parse_int(raw, expected):
+    assert parse_int(raw) == expected
+
+
+@pytest.mark.parametrize("raw, expected", [("1", 1), ("-2", -2), ("0x10", 16)])
+def test_parse_float(raw, expected):
+    assert parse_float(raw) == expected
+"""
+par = 'O "@" <C-x> <C-l> <Esc>'
+
+[[rep]]
+goal = "Skip deleted customers in the refunds query too: complete the `JOIN customers` line below its `JOIN orders`."
+start = """
+SELECT o.id, o.total
+FROM orders o
+JOIN customers c ON c.id = o.customer_id AND c.deleted_at IS NULL
+WHERE o.status = 'paid';
+
+SELECT r.id, r.amount
+FROM refunds r
+JOIN orders o ON o.id = r.order_id
+WHERE r.created_at > now() - interval '30 days';
+"""
+cursor = [8, 1]
+expect = """
+SELECT o.id, o.total
+FROM orders o
+JOIN customers c ON c.id = o.customer_id AND c.deleted_at IS NULL
+WHERE o.status = 'paid';
+
+SELECT r.id, r.amount
+FROM refunds r
+JOIN orders o ON o.id = r.order_id
+JOIN customers c ON c.id = o.customer_id AND c.deleted_at IS NULL
+WHERE r.created_at > now() - interval '30 days';
+"""
+par = 'o "JOIN c" <C-x> <C-l> <Esc>'
+
+[[rep]]
+goal = "Give `lint` the same timeout as `test`."
+start = """
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+"""
+cursor = [8, 5]
+expect = """
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+"""
+par = 'o "ti" <C-x> <C-l> <Esc>'
+
+[[rep]]
+goal = "Point at the design doc: type ` docs/de`, then `Ctrl-x Ctrl-f` completes `docs/design.md` from the disk (the only file in `docs/` that starts with `de`)."
+start = """
+# Notes
+
+Design:
+"""
+cursor = [3, 1]
+expect = """
+# Notes
+
+Design: docs/design.md
+"""
+par = 'A " docs/de" <C-x> <C-f> <Esc>'
+verify = false
+
+[[rep]]
+goal = "Source the env file: type `./scr` and `Ctrl-x Ctrl-f` to complete `./scripts/`, then `Ctrl-x Ctrl-f` again for `env.sh`, the only file in it."
+start = """
+#!/bin/sh
+. 
+"""
+cursor = [2, 1]
+expect = """
+#!/bin/sh
+. ./scripts/env.sh
+"""
+par = 'A "./scr" <C-x> <C-f> <C-x> <C-f> <Esc>'
+verify = false
