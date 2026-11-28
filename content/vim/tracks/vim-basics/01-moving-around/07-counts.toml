@@ -1,0 +1,47 @@
+id = "vim-basics/07"
+title = "Counts"
+kind = "learn"
+new_keys = ["{n}j", "{n}w", "{n}e"]
+guided = 3
+why = "A number before a motion repeats it: `5j` is five lines down, `3w` three words on. Read the distance off the relative line numbers instead of counting."
+
+[[rep]]
+goal = "Five lines down, onto `Some`."
+start = """
+fn first(xs: &[i32]) -> Option<i32> {
+    if xs.is_empty() {
+        return None;
+    }
+    let x = xs[0];
+    Some(x)
+}
+"""
+cursor = [1, 5]
+target = [6, 5]
+par = "5j"
+
+[[rep]]
+goal = "Onto `items`, three words on."
+start = "let total_count = items.len();\n"
+cursor = [1, 1]
+target = [1, 19]
+par = "3w"
+
+[[rep]]
+goal = "Onto the end of `items`."
+start = "let total_count = items.len();\n"
+cursor = [1, 1]
+target = [1, 23]
+par = "4e"
+
+[[rep]]
+goal = "Three lines up."
+start = """
+a = 1
+b = 2
+c = 3
+d = 4
+"""
+cursor = [4, 1]
+target = [1, 1]
+par = "3k"

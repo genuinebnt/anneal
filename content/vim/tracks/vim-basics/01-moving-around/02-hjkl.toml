@@ -1,0 +1,73 @@
+id = "vim-basics/02"
+title = "Left, down, up, right"
+kind = "learn"
+new_keys = ["h", "j", "k", "l"]
+guided = 3
+why = """
+`h` `j` `k` `l` move one character or one line, without leaving the home row. They are the slowest motions in
+Vim, and later lessons replace most of them; learn them first so your hands stop reaching for the arrows.
+`j` and `k` remember the column you started in, even across shorter lines.
+"""
+config_note = "In your LazyVim the arrow keys resize the window, so they never move the cursor."
+
+[[rep]]
+goal = "Put the cursor on the `x` in `max`."
+start = """
+fn max(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b }
+}
+"""
+cursor = [1, 1]
+target = [1, 6]
+par = "l l l l l"
+
+[[rep]]
+goal = "Down to the `i` of `if`."
+start = """
+fn max(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b }
+}
+"""
+cursor = [1, 5]
+target = [2, 5]
+par = "j"
+
+[[rep]]
+goal = "Up to the `d` of `def`."
+start = """
+def area(r):
+    return 3.14 * r * r
+"""
+cursor = [2, 1]
+target = [1, 1]
+par = "k"
+
+[[rep]]
+goal = "Onto the `=` of the second line."
+start = """
+name = "anneal"
+version = "0.1.0"
+edition = "2021"
+"""
+cursor = [1, 1]
+target = [2, 9]
+par = "j l l l l l l l l"
+
+[[rep]]
+goal = "Back to the start of `fmt`."
+start = "use std::fmt;\n"
+cursor = [1, 12]
+target = [1, 10]
+par = "h h"
+
+[[rep]]
+goal = "Onto the `b` of `bool`, two lines down."
+start = """
+struct Flags {
+    verbose: u8,
+    quiet: bool,
+}
+"""
+cursor = [1, 1]
+target = [3, 12]
+par = "j j l l l l l l l l l l l"

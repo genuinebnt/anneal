@@ -1,0 +1,53 @@
+id = "vim-basics/01"
+title = "Modes, and how to leave them"
+kind = "learn"
+new_keys = ["i", "Esc"]
+guided = 3
+why = """
+Vim starts in Normal mode, where keys are commands, not text. `i` enters Insert mode before the cursor, so the
+next keys are typed as text; `Esc` (or `Ctrl-[`) goes back to Normal. Every edit in this course ends in Normal
+mode: that is where you are fast.
+"""
+config_note = "In your LazyVim, Esc in Normal mode also clears highlights and can close a split or a buffer, and `jk` leaves Insert mode."
+
+[[rep]]
+goal = "Make `x` mutable: type `mut ` before it."
+start = "let x = 5;\n"
+cursor = [1, 5]
+expect = "let mut x = 5;\n"
+par = 'i "mut " <Esc>'
+
+[[rep]]
+goal = "Make the function public: `pub ` at the start."
+start = "fn add(a: i32, b: i32) -> i32 { a + b }\n"
+cursor = [1, 1]
+expect = "pub fn add(a: i32, b: i32) -> i32 { a + b }\n"
+par = 'i "pub " <Esc>'
+
+[[rep]]
+goal = "Say hello to the whole big world: `big ` before `world`."
+start = "print(\"hello world\")\n"
+cursor = [1, 14]
+expect = "print(\"hello big world\")\n"
+par = 'i "big " <Esc>'
+
+[[rep]]
+goal = "Rename the package to `my-anneal`."
+start = "name = \"anneal\"\n"
+cursor = [1, 9]
+expect = "name = \"my-anneal\"\n"
+par = 'i "my-" <Esc>'
+
+[[rep]]
+goal = "Start the list at zero."
+start = "let v = vec![1, 2];\n"
+cursor = [1, 14]
+expect = "let v = vec![0, 1, 2];\n"
+par = 'i "0, " <Esc>'
+
+[[rep]]
+goal = "Make the heading say `A Title`."
+start = "# Title\n"
+cursor = [1, 3]
+expect = "# A Title\n"
+par = 'i "A " <Esc>'

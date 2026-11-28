@@ -1,0 +1,47 @@
+id = "vim-basics/05"
+title = "Ends of the line"
+kind = "learn"
+new_keys = ["0", "^", "$"]
+guided = 3
+why = "`0` goes to the first column, `^` to the first character that is not a space, `$` to the last character. In indented code `^` is the one you want almost every time."
+
+[[rep]]
+goal = "Onto `return`, the first non-blank."
+start = "        return total;\n"
+cursor = [1, 18]
+target = [1, 9]
+par = "^"
+
+[[rep]]
+goal = "Onto the `;` at the end."
+start = "        return total;\n"
+cursor = [1, 9]
+target = [1, 21]
+par = "$"
+
+[[rep]]
+goal = "To the very first column."
+start = "    x = compute(a, b)\n"
+cursor = [1, 15]
+target = [1, 1]
+par = "0"
+
+[[rep]]
+goal = "To the end of the line below."
+start = """
+let a = 1;
+let total = a + b + c;
+"""
+cursor = [1, 1]
+target = [2, 22]
+par = "j $"
+
+[[rep]]
+goal = "Onto the first word of the indented line below."
+start = """
+for x in xs:
+        print(x)
+"""
+cursor = [1, 1]
+target = [2, 9]
+par = "j ^"

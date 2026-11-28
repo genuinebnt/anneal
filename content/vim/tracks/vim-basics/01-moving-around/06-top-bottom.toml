@@ -1,0 +1,69 @@
+id = "vim-basics/06"
+title = "Top and bottom"
+kind = "learn"
+new_keys = ["gg", "G", "{n}G"]
+guided = 3
+why = """
+`gg` goes to the first line, `G` to the last, `12G` to line 12. In Neovim the cursor keeps its column when it
+can (the `startofline` option is off); in classic Vim it lands on the first non-blank.
+"""
+
+[[rep]]
+goal = "To the first line."
+start = """
+use std::io;
+
+fn main() {
+    let mut s = String::new();
+    io::stdin().read_line(&mut s).unwrap();
+    println!("{s}");
+}
+"""
+cursor = [6, 1]
+target = [1, 1]
+par = "gg"
+
+[[rep]]
+goal = "To the last line."
+start = """
+use std::io;
+
+fn main() {
+    let mut s = String::new();
+    io::stdin().read_line(&mut s).unwrap();
+    println!("{s}");
+}
+"""
+cursor = [1, 1]
+target = [7, 1]
+par = "G"
+
+[[rep]]
+goal = "To line 5."
+start = """
+use std::io;
+
+fn main() {
+    let mut s = String::new();
+    io::stdin().read_line(&mut s).unwrap();
+    println!("{s}");
+}
+"""
+cursor = [1, 1]
+target = [5, 1]
+par = "5G"
+
+[[rep]]
+goal = "To line 4, keeping the column: onto the `l` of `let`."
+start = """
+use std::io;
+
+fn main() {
+    let mut s = String::new();
+    io::stdin().read_line(&mut s).unwrap();
+    println!("{s}");
+}
+"""
+cursor = [6, 5]
+target = [4, 5]
+par = "4G"

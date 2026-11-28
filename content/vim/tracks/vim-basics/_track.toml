@@ -1,0 +1,6 @@
+id = "vim-basics"
+title = "Vim Basics"
+kind = "teaches"
+summary = "Every key worth knowing, a few at a time: motions, operators, text objects, search, visual mode, registers, macros, the command line."
+engine = "browser"
+stock = true   # stock Vim and Neovim behaviour only; verified in `nvim --clean`

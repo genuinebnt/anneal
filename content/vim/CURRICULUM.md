@@ -1,0 +1,283 @@
+# Vim tutor curriculum
+
+The plan for every track of the Vim area: what each lesson teaches, in what order, and where it can run.
+The exercises live next to this file (`tracks/…`, one TOML file per lesson); `tools/vim/verify.py` checks
+every one of them in a real Neovim.
+
+## Rules
+
+- **Vim and LazyVim are kept apart.** Vim tracks teach stock Vim and Neovim behaviour only: the keys that work
+  in any Vim, on any machine, with no config. They are verified in `nvim --clean`. LazyVim tracks teach only what
+  LazyVim and the owner's own config add or change (leader menus, plugins, remaps), from the key profile
+  `profiles/mine.json`, which `tools/vim/dump_keys.lua` reads out of the owner's Neovim.
+- **When the owner's config changes a stock key**, the Vim lesson keeps the stock behaviour and says so in one
+  line ("in your LazyVim, `H` and `L` move between windows"); the LazyVim lesson teaches the owner's version.
+  The current list is under "Stock keys your config changes" below.
+- **Neovim-only built-ins** (`gcc`, `grn`, `gra`, `grr`, `gO`, `[d`, …) belong to the Vim tracks, marked
+  *Neovim*, because they work in a plain `nvim --clean`.
+- **Where it runs.** `browser`: the tutor's own editor (CodeMirror with the Vim engine) can run and check it.
+  `neovim`: it needs a real Neovim (windows, buffers, quickfix, the shell, the terminal, files, sessions, undo
+  files). Those lessons still teach and score inside anneal as far as they can (a recorded screen, the goal,
+  the keys), and the exercise itself runs in the owner's Neovim through a small CLI (proposal:
+  `anneal vim`, the way `anneal course` runs BusTub stages), which reports keys, time and the result back.
+- **Practice beats teaching.** Teaching tracks are short; practice tracks are long and mostly generated: about
+  10% teaching to 90% practice (research notes: TypingClub's Jungle is about two thirds practice; blocked, then
+  serial, then mixed practice retains best; short daily sessions beat long ones).
+- **One pattern, many times.** An exercise repeats its pattern several times in one file, then mixes in places
+  from earlier exercises (the new pattern 4 times in a row first).
+- **Stars.** 1 finish · 2 keys within 25% of par · 3 within 5% · 4 and under the goal time · 5 and faster than
+  the ghost. The ghost types the par keys at 0.2 s a key after 0.6 s of thought; Jungle levels speed it up to
+  0.12 s a key with no pause (keystroke-level model times).
+
+## Tracks
+
+| Track | Kind | Size | Runs |
+|---|---|---|---|
+| Vim Basics | teaches | 100 lessons, 12 sections | browser |
+| Vim Jungle | practice | 640 exercises, 40 levels | browser |
+| Get there | practice | 200 exercises, 10 levels | browser |
+| Vim Power | teaches | 26 sections, about 150 lessons | browser, some neovim |
+| Underrated Vim | tips | 60 tips, 5 reps each | browser |
+| Vim config and autocmds | coding | 40 exercises, 6 chapters | neovim |
+| Real-world edits | coding | 120 exercises, 10 chapters | browser |
+| Rust: build a CLI · Rust: refactor a crate · BusTub by hand · Python · Config files · SQL · Markdown · Git | coding | 670 exercises | browser |
+| LazyVim Basics | teaches | 60 lessons, 9 sections | browser (look-alike), neovim |
+| LazyVim Jungle | practice | 320 exercises, 20 levels | browser (look-alike) |
+| Speed tests | test | 1, 3, 5 minutes | browser |
+
+---
+
+## Vim Basics (stock Vim)
+
+### 01 Moving around
+1. Modes, and how to leave them: `i` `Esc` `Ctrl-[`
+2. Left, down, up, right: `h` `j` `k` `l`
+3. Word by word: `w` `b` `e` `ge`
+4. Get there in fewer keys (practice)
+5. Ends of the line: `0` `^` `$`
+6. Top and bottom: `gg` `G` `12G`
+7. Counts: `5j` `3w` `2e`
+8. Test: moving around
+
+### 02 Small edits
+9. Insert at the ends: `I` `A`
+10. Open a line: `o` `O`
+11. One-key fixes: `x` `r` `~` `X`
+12. Undo and redo: `u` `Ctrl-r`
+13. Fix the typos (practice)
+14. Do it again: `.`
+15. Test: small edits
+
+### 03 Operators
+16. Delete with a motion: `d` `dw` `dd`
+17. Change a word: `c` `cw` `cc`
+18. Yank and put: `y` `yy` `p` `P`
+19. Operators on real code (practice)
+20. Counts with operators: `d3w` `2dd` `c2w`
+21. To the end of the line: `D` `C` `Y` (Neovim: `Y` is `y$`)
+22. Tidy a function (golf)
+23. Test: operators
+
+### 04 Find in a line
+24. Find a character: `f` `F`
+25. Till a character: `t` `T`
+26. Again, and back: `;` `,`
+27. Across a long line (practice)
+28. Delete and change up to it: `dt)` `df,` `ct_` `cf_` (one segment of `get_user_by_id`)
+29. A long signature (golf)
+30. Test: find in a line
+
+### 05 Text objects
+31. A word, inner and around: `iw` `aw`, and a WORD: `iW` `aW` (`ciW` on `user.profile.avatarUrl`)
+32. Strings: `i"` `a"` `i'` `` i` ``
+33. Brackets: `i(` `a(` `i[` `i{` `a{` (also `ib` `iB`)
+34. Arguments (practice): swap two with `daw` `b` `P`
+35. Tags: `it` `at`
+36. Paragraphs: `ip` `ap` (`dip` a block of declarations, `yap` a function)
+37. Change inside, delete around: `ci"` `da(`; the object is found forward on the line
+38. Rewrite a call (golf)
+39. Test: text objects
+
+### 06 Search and jumps
+40. Search forward and back: `/` `?` `Enter`
+41. Next and previous: `n` `N`
+42. The word under the cursor: `*` `#`
+43. The matching bracket: `%`
+44. Paragraph hops: `{` `}`
+45. Screen jumps: `H` `M` `L`, `Ctrl-d` `Ctrl-u`, `zz` `zt` `zb` — *your LazyVim: `H`/`L` move between windows*
+46. Marks: `ma` `'a` `` `a ``, `''` `` `` ``
+47. Fix a far-away bug (golf)
+48. Test: search and jumps
+
+### 07 Visual mode
+49. Select characters: `v`
+50. Select lines: `V`
+51. Select a block: `Ctrl-v`
+52. The other end: `o` `O`, and again: `gv`
+53. Indent and case: `>` `<` `gU` `gu` `~`
+54. Insert on many lines: `Ctrl-v` `I` `A` `$A`
+55. Align a table (golf)
+56. Test: visual mode
+
+### 08 Insert mode keys
+57. Delete back: `Ctrl-w` `Ctrl-u` `Ctrl-h`
+58. One Normal command: `Ctrl-o`
+59. Paste a register: `Ctrl-r "` `Ctrl-r 0`
+60. Indent while typing: `Ctrl-t` `Ctrl-d`
+61. Complete from the buffer: `Ctrl-n` `Ctrl-p`
+62. Complete a line, a path: `Ctrl-x Ctrl-l` `Ctrl-x Ctrl-f`
+63. Repeat the last insert: `Ctrl-a`, and `gi`
+64. Test: insert mode keys
+
+### 09 Registers and macros
+65. Where yanks go: `""` `"0` `"1`–`"9`
+66. Named registers: `"ayy` `"ap`, append with `"Ayy`
+67. The black hole: `"_d`
+68. Record and replay: `qa` `q` `@a`
+69. Replay again: `@@` `10@a`
+70. One edit, many lines (practice)
+71. A macro (golf)
+72. Test: registers and macros
+
+### 10 The command line
+73. Substitute on a line: `:s/old/new/`
+74. Every line, and flags: `:%s///g` `c` `i`
+75. Ranges: `:3,9` `:.,+5` `:'<,'>`
+76. Global: `:g/pat/d`, inverse `:v/pat/d`
+77. Normal on many lines: `:norm` `:'<,'>norm A;`
+78. Move and copy lines: `:m +1` `:m -2` `:t .` `:'<,'>m 'a`
+79. The word under the cursor: `Ctrl-r Ctrl-w` on the command line
+80. Rename everywhere (golf)
+81. Test: the command line
+
+### 11 Jump and change lists
+82. Back and forward: `Ctrl-o` `Ctrl-i` — *your LazyVim: `Tab` is the next buffer, use `gb` `gB`*
+83. Where you last edited: `g;` `g,`
+84. Where you last inserted: `gi`, and `` `. `` `` `^ ``
+85. Global marks: `mA` `'A`
+86. Search offsets: `/pat/e` `/pat/+2`
+87. Undo in time: `:earlier 10m` `:later` `g-` `g+`
+88. Counted undo: `5u`, `U`
+89. Practice: find it, fix it, come back
+90. Read a stack trace and walk it (golf)
+91. Test: jump and change lists
+
+### 12 Windows, buffers and files (neovim for the window keys)
+92. Split and move: `Ctrl-w s` `Ctrl-w v` `Ctrl-w h/j/k/l`
+93. Close, only, equalize: `Ctrl-w c` `Ctrl-w o` `Ctrl-w =`
+94. Move and maximise windows: `Ctrl-w H/J/K/L` `Ctrl-w T` `Ctrl-w _` `Ctrl-w |`
+95. Buffers: `:ls` `:b part` `Ctrl-^`
+96. Go to a file: `gf` `Ctrl-w f`
+97. Files from the command line: `%` `%:h` `%:r`, `:e %:h/new.rs`
+98. A tour of a project (practice)
+99. Three files, one fix (golf)
+100. Test: windows, buffers and files
+
+## Vim Jungle (stock Vim, generated)
+
+40 levels; each level is 16 exercises of about 40 seconds, generated from the keys of one Basics section plus
+everything before it. Within a section the levels go: new keys one at a time (blocked), in a row (serial),
+mixed with older keys (random), against the ghost. A level opens when the Basics lessons it uses are passed.
+
+## Get there (stock Vim, generated)
+
+Navigation only: the cursor must land on a highlighted target. Levels by tool: counts and relative numbers;
+words and WORDs; `f` `t` `;`; search; `%` `{` `}`; screen (`H` `M` `L` `Ctrl-d`); marks; jump list. Par is the
+shortest motion from the keys passed so far.
+
+## Vim Power (stock Vim, the ideas beyond Basics)
+
+1. **No counting lines**: relative numbers, `H` `M` `L`, `Ctrl-d` `Ctrl-u` `Ctrl-f` `Ctrl-b`, `zz` `zt` `zb`
+2. **The jump list as a habit**: jump, read, `Ctrl-o` back; `Ctrl-i` forward
+3. **Editing without moving**: `gi`, `g;`, `` `[ `` `` `] ``, `'.`
+4. **Precise text objects**: `ci(` from before the bracket, `da{`, `ci[`, `cit` `dat`, `dip` `yap`, `df,` on one argument
+5. **Case**: `~` `g~iw` `gUiw` `guiw` `gUU`, `g?` (ROT13)
+6. **Numbers**: `Ctrl-a` `Ctrl-x` (hex, negative), `g Ctrl-a` for a sequence over a `Ctrl-v` column
+7. **Search like a pro**: `*` `cgn` `.`, `/pat/e`, `\zs` `\ze`, `\<` `\>`, `\_s` across lines, `\%V`, `\%10l`, `\%>80c`
+8. **Substitute with expressions**: `&` `g&`, `\=line('.')`, `\=submatch(0)`, `toupper()`, `printf('%03d', …)`
+9. **Global and normal**: `:g/console\.log/d`, `:v/ERROR/d`, `:g/pat/norm A;`, `:'<,'>norm I// `, `:norm @a`
+10. **Moving code**: `:m` `:t`, `V}` then `:m 12`, `=a{` `==` `gg=G`, wrap a block (`>` `O` … `=a{`)
+11. **Visual power**: `gv`, `o` `O`, `Ctrl-v c`, `Ctrl-v $A`, `:'<,'>s/\%Vold/new/`
+12. **Registers in depth**: `"0p` after a delete, `"A` gathering lines, `"_`, `Ctrl-r =` maths, `:reg`
+13. **Macros in depth**: recursive macros, `:norm @a` over a range, edit a macro (`"ap` … `"ay$`), `:@a`
+14. **Insert mode in depth**: `Ctrl-o zz`, `Ctrl-r Ctrl-w`, `Ctrl-k` digraphs (`Ctrl-k ->` gives →), `Ctrl-v` literal
+15. **Forced motions**: `dV}` `dvj`; sentences `(` `)`; sections `[[` `]]` `[m` `]m`
+16. **The command-line window**: `q:` `q/`, `@:`, history, `Ctrl-r Ctrl-w`, `%` `%:h` `%:r`, `:find **` with `path+=**`
+17. **Undo tree**: `:undolist`, `g-` `g+`, `:earlier 3f`, `undofile` (neovim)
+18. **Folds**: `zf` `za` `zo` `zc` `zR` `zM` `zj` `zk`, `foldmethod=indent`, markers `{{{`
+19. **Prose and comments**: `gq` `gw`, `textwidth`; spell `]s` `[s` `z=` `zg` (neovim)
+20. **Inspecting text**: `ga` `g8`, `:digraphs`, `virtualedit=all` and `block`
+21. **Windows in depth** (neovim): `Ctrl-w H/J/K/L` `T` `=` `_` `|`, `scrollbind` `cursorbind`, `:windo`
+22. **Buffers, args and files** (neovim): `:args src/*.rs`, `:argdo %s/…/…/ge | update`, `:b part`, `Ctrl-^`
+23. **Quickfix and grep** (neovim): `:vimgrep`, `:copen`, `]q` `[q`, `:cdo` `:cfdo`, `:make`
+24. **Diff** (neovim): `vim -d`, `:diffthis`, `]c` `[c`, `dp` `do`
+25. **The shell** (neovim): `!ip sort`, `:%!sort -u`, `:'<,'>!jq .`, `:r !git log`, `:w !cmd`, `:terminal` and
+    `Ctrl-\ Ctrl-n`, hex editing with `:%!xxd` and `:%!xxd -r`
+26. **Sessions and the rest** (neovim): `:mksession`, `vim -S`, scratch buffers, `scp://` and archives (netrw),
+    tags (`ctags -R`, `Ctrl-]` `Ctrl-t` `:ts` `Ctrl-w }`)
+
+## Underrated Vim (stock Vim)
+
+One tip a lesson, five reps each, taken from Vim Power: `* cgn .`, `gi`, `gv`, `g;` `g,`, `g Ctrl-a`,
+`Ctrl-a` on numbers, `zz` `zt` `zb`, `Ctrl-r "` and `Ctrl-r 0`, `q:`, `:m` and `:t`, `:earlier 10m`, `@:`, `&`,
+`ciW`, `ct_`, `dvj`, `ga`, `Ctrl-k` digraphs, `:v/pat/d`, `\zs`, `:norm @a`, `"Ayy`, `Ctrl-r =`, `gq`, `=a{`,
+`o` in Visual mode, `]p`, `Ctrl-x Ctrl-l`, `Ctrl-w T`, … (60 in all).
+
+## Vim config and autocmds (Neovim, Lua; coding track, neovim)
+
+1. **Options that matter**: `relativenumber`, `scrolloff`, `undofile`, `path+=**`, `wildmenu`, `virtualedit`
+2. **Keymaps**: `vim.keymap.set`, `desc` for which-key, buffer-local maps, `expr` maps, dot-repeatable maps
+3. **Autocmds**: highlight on yank (`TextYankPost`, `vim.hl.on_yank`), trim trailing space (`BufWritePre`),
+   back to the last place (`BufReadPost`), filetype rules (`FileType yaml` tab width, `spell` for markdown and
+   gitcommit), `q` and `Esc` close help and quickfix windows
+4. **User commands**: `nvim_create_user_command`
+5. **Custom text objects and operators**: `ae` (whole buffer), `ii` (indent level), `in(` (next parentheses),
+   `operatorfunc`
+6. **Read the owner's config**: walk `~/.config/nvim` (keymaps, autocmds, plugins) and change one thing
+
+## Real-world edits (stock Vim; the scenarios)
+
+Move a function (`V}` then `:m`), wrap a block in a new one, swap arguments, turn a list of names into code
+(`Ctrl-v I`, `:norm A`, a macro), comment jagged lines (`:norm I// `), number mock records (`g Ctrl-a`), rename
+in one function only (`*` `cgn` `.`, skipping one), strip debug prints (`:g/println!(/d`), format a JSON payload
+(`!jq .`, neovim), walk compiler errors (`]q` and `.`, neovim), test beside its code (splits, neovim).
+
+---
+
+## LazyVim Basics (LazyVim and the owner's config, from `profiles/mine.json`)
+
+1. **The leader and which-key**: `Space`, reading groups, `Space ?`, `Space s k`; the owner's groups
+   (`a` AI, `b` buffer, `c` code, `d` debug, `f` file/find, `g` git, `o` workspace, `q` session, `r` refactor,
+   `R` rest, `s` search, `t` test, `u` ui/undotree, `W` windows, `x` diagnostics, `Tab` tabs)
+2. **Find**: `Space Space`, `Space /`, `Space ,`, `Space f r`, `Space s w`, `Space e`, `Space f m` (mini.files),
+   `Space s g`, `Space s R` (resume)
+3. **Buffers and windows, your way**: `Tab` `Shift-Tab`, `H` `L` and `Ctrl-h/j/k/l`, `Alt-j` `Alt-k`, `Space -`
+   `Space |`, `Space W d` `Space W m` `Space W =`, `Space b d` `Space Q`, `Esc` closes a split or a buffer,
+   arrow keys resize
+4. **Harpoon**: `Space H` add, `Space h` menu, `Space 1`–`9`
+5. **Code with the LSP**: `gd` `gr` `K` `gI` `gy`, `gb` `gB` back and forward, `Space c a`, `Space c r`
+   (inc-rename), `Space c f`, `Space w` format and save, `]d` `[d` `]e` `]w`, `Space c d`, `Space c s` (Aerial),
+   `Space x x`, `Space r f` `Space r x` (refactoring)
+6. **Faster edits**: leap `s` `S` `gs`; surround `gza` `gzd` `gzr` (on `gz`, because leap has `gs`);
+   mini.ai objects `af` `if` `ac` `ia` `an` `il`; mini.move `Alt-h` `Alt-l` `Alt-Up` `Alt-Down`; duplicate
+   `Alt-Shift-Up/Down`; dial `Ctrl-a` on `true`, dates, words; yanky `p` then `[y` `]y`, `Space p`
+7. **Git**: `]h` `[h`, `gh` apply and `gH` reset a hunk (mini.diff), `Space g o` overlay, `Space g b` blame,
+   `Space g g` GitUi, `Space g V` diffview, Octo `Space g p` `Space g i`
+8. **Run, test, debug**: `Ctrl-/` terminal, `Alt-t` floaterm, `Space f t`, `Space t t` `Space t r`, `Space d b`
+   `Space d c`, Rust local leader `\ r` `\ t` `\ e` `\ m`
+9. **The rest of your setup**: `Space u` undotree, `Space .` scratch, `Space q l` sessions, `Space o` workspace
+   folders, `Space a` Claude Code
+
+## Stock keys your config changes
+
+| Stock Vim | In your LazyVim | Vim lesson that notes it |
+|---|---|---|
+| `H` `L` screen top and bottom | move to the left and right window | 45 |
+| `s` `S` substitute | leap forward and back | 11 (`s` mentioned) |
+| `gs` sleep | leap from windows | — |
+| `Ctrl-i` jump forward (same key as `Tab`) | `Tab` next buffer; use `gB` | 82 |
+| `Esc` in Normal mode does nothing | clears highlights, closes a split or a buffer | 1 |
+| arrow keys move | resize the window | 2 |
+| `Ctrl-a` `Ctrl-x` numbers | dial: numbers, booleans, dates, words | Power 6 |
+| `p` `P` put | yanky: put, then `[y` `]y` cycle the history | 18 |
+| `Ctrl-h` `Ctrl-j` `Ctrl-k` `Ctrl-l` | move between windows and tmux panes | 92 |

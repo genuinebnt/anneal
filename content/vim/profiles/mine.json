@@ -1,0 +1,1877 @@
+{
+ "name": "mine",
+ "leader": "Space",
+ "localleader": "\\",
+ "modes": {
+  "i": [
+   {
+    "keys": "Ctrl-b",
+    "desc": "Scroll Backward"
+   },
+   {
+    "keys": "Ctrl-f",
+    "desc": "Scroll Forward"
+   },
+   {
+    "keys": "Ctrl-s",
+    "desc": "Save File"
+   },
+   {
+    "keys": "Esc",
+    "desc": "Escape and Clear hlsearch"
+   },
+   {
+    "keys": "Alt-j",
+    "desc": "Move Down"
+   },
+   {
+    "keys": "Alt-k",
+    "desc": "Move Up"
+   }
+  ],
+  "n": [
+   {
+    "keys": "Space Space",
+    "desc": "Find Files (Root Dir)"
+   },
+   {
+    "keys": "Space ,",
+    "desc": "Buffers"
+   },
+   {
+    "keys": "Space -",
+    "desc": "Split Window Below"
+   },
+   {
+    "keys": "Space .",
+    "desc": "Toggle Scratch Buffer"
+   },
+   {
+    "keys": "Space /",
+    "desc": "Grep (Root Dir)"
+   },
+   {
+    "keys": "Space 1",
+    "desc": "Harpoon to File 1"
+   },
+   {
+    "keys": "Space 2",
+    "desc": "Harpoon to File 2"
+   },
+   {
+    "keys": "Space 3",
+    "desc": "Harpoon to File 3"
+   },
+   {
+    "keys": "Space 4",
+    "desc": "Harpoon to File 4"
+   },
+   {
+    "keys": "Space 5",
+    "desc": "Harpoon to File 5"
+   },
+   {
+    "keys": "Space 6",
+    "desc": "Harpoon to File 6"
+   },
+   {
+    "keys": "Space 7",
+    "desc": "Harpoon to File 7"
+   },
+   {
+    "keys": "Space 8",
+    "desc": "Harpoon to File 8"
+   },
+   {
+    "keys": "Space 9",
+    "desc": "Harpoon to File 9"
+   },
+   {
+    "keys": "Space :",
+    "desc": "Command History"
+   },
+   {
+    "keys": "Space Tab Tab",
+    "desc": "New Tab"
+   },
+   {
+    "keys": "Space Tab [",
+    "desc": "Previous Tab"
+   },
+   {
+    "keys": "Space Tab ]",
+    "desc": "Next Tab"
+   },
+   {
+    "keys": "Space Tab d",
+    "desc": "Close Tab"
+   },
+   {
+    "keys": "Space Tab f",
+    "desc": "First Tab"
+   },
+   {
+    "keys": "Space Tab l",
+    "desc": "Last Tab"
+   },
+   {
+    "keys": "Space Tab o",
+    "desc": "Close Other Tabs"
+   },
+   {
+    "keys": "Space ?",
+    "desc": "Buffer Keymaps (which-key)"
+   },
+   {
+    "keys": "Space D",
+    "desc": "Toggle DBUI"
+   },
+   {
+    "keys": "Space E",
+    "desc": "Explorer Snacks (cwd)"
+   },
+   {
+    "keys": "Space H",
+    "desc": "Harpoon File"
+   },
+   {
+    "keys": "Space K",
+    "desc": "Keywordprg"
+   },
+   {
+    "keys": "Space L",
+    "desc": "LazyVim Changelog"
+   },
+   {
+    "keys": "Space Q",
+    "desc": "Close buffer"
+   },
+   {
+    "keys": "Space R",
+    "desc": "+Rest"
+   },
+   {
+    "keys": "Space R b",
+    "desc": "Open scratchpad"
+   },
+   {
+    "keys": "Space R r",
+    "desc": "Replay the last request"
+   },
+   {
+    "keys": "Space S",
+    "desc": "Select Scratch Buffer"
+   },
+   {
+    "keys": "Space U",
+    "desc": "Focus undotree"
+   },
+   {
+    "keys": "Space W =",
+    "desc": "Equalize windows"
+   },
+   {
+    "keys": "Space W d",
+    "desc": "Delete window"
+   },
+   {
+    "keys": "Space W m",
+    "desc": "Toggle zoom"
+   },
+   {
+    "keys": "Space `",
+    "desc": "Switch to Other Buffer"
+   },
+   {
+    "keys": "Space a",
+    "desc": "AI / Claude Code"
+   },
+   {
+    "keys": "Space a C",
+    "desc": "Continue Claude"
+   },
+   {
+    "keys": "Space a a",
+    "desc": "Accept diff"
+   },
+   {
+    "keys": "Space a b",
+    "desc": "Add current buffer"
+   },
+   {
+    "keys": "Space a c",
+    "desc": "Toggle Claude"
+   },
+   {
+    "keys": "Space a d",
+    "desc": "Deny diff"
+   },
+   {
+    "keys": "Space a f",
+    "desc": "Focus Claude"
+   },
+   {
+    "keys": "Space a m",
+    "desc": "Select model"
+   },
+   {
+    "keys": "Space a r",
+    "desc": "Resume Claude"
+   },
+   {
+    "keys": "Space b D",
+    "desc": "Delete Buffer and Window"
+   },
+   {
+    "keys": "Space b P",
+    "desc": "Delete Non-Pinned Buffers"
+   },
+   {
+    "keys": "Space b b",
+    "desc": "Switch to Other Buffer"
+   },
+   {
+    "keys": "Space b d",
+    "desc": "Delete Buffer"
+   },
+   {
+    "keys": "Space b i",
+    "desc": "Delete Invisible Buffers"
+   },
+   {
+    "keys": "Space b j",
+    "desc": "Pick Buffer"
+   },
+   {
+    "keys": "Space b l",
+    "desc": "Delete Buffers to the Left"
+   },
+   {
+    "keys": "Space b o",
+    "desc": "Delete Other Buffers"
+   },
+   {
+    "keys": "Space b p",
+    "desc": "Toggle Pin"
+   },
+   {
+    "keys": "Space b r",
+    "desc": "Delete Buffers to the Right"
+   },
+   {
+    "keys": "Space b t",
+    "desc": "Terminal buffers"
+   },
+   {
+    "keys": "Space c F",
+    "desc": "Format Injected Langs"
+   },
+   {
+    "keys": "Space c S",
+    "desc": "LSP references/definitions/... (Trouble)"
+   },
+   {
+    "keys": "Space c d",
+    "desc": "Line Diagnostics"
+   },
+   {
+    "keys": "Space c f",
+    "desc": "Format"
+   },
+   {
+    "keys": "Space c m",
+    "desc": "Mason"
+   },
+   {
+    "keys": "Space c n",
+    "desc": "Generate Annotations (Neogen)"
+   },
+   {
+    "keys": "Space c s",
+    "desc": "Aerial (Symbols)"
+   },
+   {
+    "keys": "Space d B",
+    "desc": "Breakpoint Condition"
+   },
+   {
+    "keys": "Space d C",
+    "desc": "Run to Cursor"
+   },
+   {
+    "keys": "Space d O",
+    "desc": "Step Over"
+   },
+   {
+    "keys": "Space d P",
+    "desc": "Pause"
+   },
+   {
+    "keys": "Space d a",
+    "desc": "Run with Args"
+   },
+   {
+    "keys": "Space d b",
+    "desc": "Toggle Breakpoint"
+   },
+   {
+    "keys": "Space d c",
+    "desc": "Run/Continue"
+   },
+   {
+    "keys": "Space d e",
+    "desc": "Eval"
+   },
+   {
+    "keys": "Space d g",
+    "desc": "Go to Line (No Execute)"
+   },
+   {
+    "keys": "Space d i",
+    "desc": "Step Into"
+   },
+   {
+    "keys": "Space d j",
+    "desc": "Down"
+   },
+   {
+    "keys": "Space d k",
+    "desc": "Up"
+   },
+   {
+    "keys": "Space d l",
+    "desc": "Run Last"
+   },
+   {
+    "keys": "Space d o",
+    "desc": "Step Out"
+   },
+   {
+    "keys": "Space d p h",
+    "desc": "Toggle Profiler Highlights"
+   },
+   {
+    "keys": "Space d p p",
+    "desc": "Toggle Profiler"
+   },
+   {
+    "keys": "Space d p s",
+    "desc": "Profiler Scratch Buffer"
+   },
+   {
+    "keys": "Space d r",
+    "desc": "Toggle REPL"
+   },
+   {
+    "keys": "Space d s",
+    "desc": "Session"
+   },
+   {
+    "keys": "Space d t",
+    "desc": "Terminate"
+   },
+   {
+    "keys": "Space d u",
+    "desc": "Dap UI"
+   },
+   {
+    "keys": "Space d w",
+    "desc": "Widgets"
+   },
+   {
+    "keys": "Space e",
+    "desc": "Explorer Snacks (root dir)"
+   },
+   {
+    "keys": "Space f B",
+    "desc": "Buffers (all)"
+   },
+   {
+    "keys": "Space f E",
+    "desc": "Explorer Snacks (cwd)"
+   },
+   {
+    "keys": "Space f F",
+    "desc": "Find Files (cwd)"
+   },
+   {
+    "keys": "Space f M",
+    "desc": "Open mini.files (cwd)"
+   },
+   {
+    "keys": "Space f N",
+    "desc": "Floaterm new (float)"
+   },
+   {
+    "keys": "Space f R",
+    "desc": "Recent (cwd)"
+   },
+   {
+    "keys": "Space f T",
+    "desc": "Terminal (cwd)"
+   },
+   {
+    "keys": "Space f Y",
+    "desc": "Yazi (cwd)"
+   },
+   {
+    "keys": "Space f b",
+    "desc": "Buffers"
+   },
+   {
+    "keys": "Space f c",
+    "desc": "Find Config File"
+   },
+   {
+    "keys": "Space f e",
+    "desc": "Explorer Snacks (root dir)"
+   },
+   {
+    "keys": "Space f f",
+    "desc": "Find Files (Root Dir)"
+   },
+   {
+    "keys": "Space f g",
+    "desc": "Find Files (git-files)"
+   },
+   {
+    "keys": "Space f m",
+    "desc": "Open mini.files (Directory of Current File)"
+   },
+   {
+    "keys": "Space f n",
+    "desc": "New File"
+   },
+   {
+    "keys": "Space f p",
+    "desc": "Projects"
+   },
+   {
+    "keys": "Space f r",
+    "desc": "Recent"
+   },
+   {
+    "keys": "Space f t",
+    "desc": "Terminal (Root Dir)"
+   },
+   {
+    "keys": "Space f t n",
+    "desc": "Snacks terminal: next"
+   },
+   {
+    "keys": "Space f t p",
+    "desc": "Snacks terminal: previous"
+   },
+   {
+    "keys": "Space f y",
+    "desc": "Yazi (at current file)"
+   },
+   {
+    "keys": "Space f z",
+    "desc": "Floaterm (float)"
+   },
+   {
+    "keys": "Space g B",
+    "desc": "Git Browse (open)"
+   },
+   {
+    "keys": "Space g D",
+    "desc": "Git Diff (origin)"
+   },
+   {
+    "keys": "Space g G",
+    "desc": "GitUi (cwd)"
+   },
+   {
+    "keys": "Space g H",
+    "desc": "File history (diffview)"
+   },
+   {
+    "keys": "Space g I",
+    "desc": "Search Issues (Octo)"
+   },
+   {
+    "keys": "Space g L",
+    "desc": "Git Log (cwd)"
+   },
+   {
+    "keys": "Space g P",
+    "desc": "Search PRs (Octo)"
+   },
+   {
+    "keys": "Space g S",
+    "desc": "Search (Octo)"
+   },
+   {
+    "keys": "Space g V",
+    "desc": "Diff explorer"
+   },
+   {
+    "keys": "Space g X",
+    "desc": "Close diffview"
+   },
+   {
+    "keys": "Space g Y",
+    "desc": "Git Browse (copy)"
+   },
+   {
+    "keys": "Space g b",
+    "desc": "Git Blame Line"
+   },
+   {
+    "keys": "Space g d",
+    "desc": "Git Diff (hunks)"
+   },
+   {
+    "keys": "Space g g",
+    "desc": "GitUi (Root Dir)"
+   },
+   {
+    "keys": "Space g i",
+    "desc": "List Issues (Octo)"
+   },
+   {
+    "keys": "Space g o",
+    "desc": "Toggle mini.diff overlay"
+   },
+   {
+    "keys": "Space g p",
+    "desc": "List PRs (Octo)"
+   },
+   {
+    "keys": "Space g r",
+    "desc": "List Repos (Octo)"
+   },
+   {
+    "keys": "Space g s",
+    "desc": "Git Status"
+   },
+   {
+    "keys": "Space h",
+    "desc": "Harpoon Quick Menu"
+   },
+   {
+    "keys": "Space l",
+    "desc": "Lazy"
+   },
+   {
+    "keys": "Space n",
+    "desc": "Notification History"
+   },
+   {
+    "keys": "Space o",
+    "desc": "+workspace"
+   },
+   {
+    "keys": "Space o A",
+    "desc": "Add current file's folder"
+   },
+   {
+    "keys": "Space o a",
+    "desc": "Add folder"
+   },
+   {
+    "keys": "Space o e",
+    "desc": "Explorer in folder"
+   },
+   {
+    "keys": "Space o f",
+    "desc": "Find files (workspace)"
+   },
+   {
+    "keys": "Space o g",
+    "desc": "Grep (workspace)"
+   },
+   {
+    "keys": "Space o l",
+    "desc": "List folders"
+   },
+   {
+    "keys": "Space o o",
+    "desc": "Run task"
+   },
+   {
+    "keys": "Space o r",
+    "desc": "Remove folder"
+   },
+   {
+    "keys": "Space o t",
+    "desc": "Task action"
+   },
+   {
+    "keys": "Space o w",
+    "desc": "Task list"
+   },
+   {
+    "keys": "Space p",
+    "desc": "Open Yank History"
+   },
+   {
+    "keys": "Space q S",
+    "desc": "Select Session"
+   },
+   {
+    "keys": "Space q d",
+    "desc": "Don't Save Current Session"
+   },
+   {
+    "keys": "Space q l",
+    "desc": "Restore Last Session"
+   },
+   {
+    "keys": "Space q q",
+    "desc": "Quit All"
+   },
+   {
+    "keys": "Space q r",
+    "desc": "Restore Session"
+   },
+   {
+    "keys": "Space q s",
+    "desc": "Restore Session"
+   },
+   {
+    "keys": "Space r",
+    "desc": "+refactor"
+   },
+   {
+    "keys": "Space r F",
+    "desc": "Extract Function To File"
+   },
+   {
+    "keys": "Space r P",
+    "desc": "Debug Print Location"
+   },
+   {
+    "keys": "Space r c",
+    "desc": "Debug Cleanup"
+   },
+   {
+    "keys": "Space r f",
+    "desc": "Extract Function"
+   },
+   {
+    "keys": "Space r i",
+    "desc": "Inline Variable"
+   },
+   {
+    "keys": "Space r p",
+    "desc": "Debug Print Variable"
+   },
+   {
+    "keys": "Space r s",
+    "desc": "Select Refactor"
+   },
+   {
+    "keys": "Space r x",
+    "desc": "Extract Variable"
+   },
+   {
+    "keys": "Space s \"",
+    "desc": "Registers"
+   },
+   {
+    "keys": "Space s /",
+    "desc": "Search History"
+   },
+   {
+    "keys": "Space s B",
+    "desc": "Grep Open Buffers"
+   },
+   {
+    "keys": "Space s C",
+    "desc": "Commands"
+   },
+   {
+    "keys": "Space s D",
+    "desc": "Buffer Diagnostics"
+   },
+   {
+    "keys": "Space s G",
+    "desc": "Grep (cwd)"
+   },
+   {
+    "keys": "Space s H",
+    "desc": "Highlights"
+   },
+   {
+    "keys": "Space s M",
+    "desc": "Man Pages"
+   },
+   {
+    "keys": "Space s R",
+    "desc": "Resume"
+   },
+   {
+    "keys": "Space s T",
+    "desc": "Todo/Fix/Fixme"
+   },
+   {
+    "keys": "Space s W",
+    "desc": "Visual selection or word (cwd)"
+   },
+   {
+    "keys": "Space s a",
+    "desc": "Autocmds"
+   },
+   {
+    "keys": "Space s b",
+    "desc": "Buffer Lines"
+   },
+   {
+    "keys": "Space s c",
+    "desc": "Command History"
+   },
+   {
+    "keys": "Space s d",
+    "desc": "Diagnostics"
+   },
+   {
+    "keys": "Space s g",
+    "desc": "Grep (Root Dir)"
+   },
+   {
+    "keys": "Space s h",
+    "desc": "Help Pages"
+   },
+   {
+    "keys": "Space s i",
+    "desc": "Icons"
+   },
+   {
+    "keys": "Space s j",
+    "desc": "Jumps"
+   },
+   {
+    "keys": "Space s k",
+    "desc": "Keymaps"
+   },
+   {
+    "keys": "Space s l",
+    "desc": "Location List"
+   },
+   {
+    "keys": "Space s m",
+    "desc": "Marks"
+   },
+   {
+    "keys": "Space s n",
+    "desc": "+noice"
+   },
+   {
+    "keys": "Space s n a",
+    "desc": "Noice All"
+   },
+   {
+    "keys": "Space s n d",
+    "desc": "Dismiss All"
+   },
+   {
+    "keys": "Space s n h",
+    "desc": "Noice History"
+   },
+   {
+    "keys": "Space s n l",
+    "desc": "Noice Last Message"
+   },
+   {
+    "keys": "Space s n t",
+    "desc": "Noice Picker (Telescope/FzfLua)"
+   },
+   {
+    "keys": "Space s p",
+    "desc": "Search for Plugin Spec"
+   },
+   {
+    "keys": "Space s q",
+    "desc": "Quickfix List"
+   },
+   {
+    "keys": "Space s r",
+    "desc": "Search and Replace"
+   },
+   {
+    "keys": "Space s t",
+    "desc": "Todo"
+   },
+   {
+    "keys": "Space s u",
+    "desc": "Undotree"
+   },
+   {
+    "keys": "Space s w",
+    "desc": "Visual selection or word (Root Dir)"
+   },
+   {
+    "keys": "Space t",
+    "desc": "+test"
+   },
+   {
+    "keys": "Space t O",
+    "desc": "Toggle Output Panel (Neotest)"
+   },
+   {
+    "keys": "Space t S",
+    "desc": "Stop (Neotest)"
+   },
+   {
+    "keys": "Space t T",
+    "desc": "Run All Test Files (Neotest)"
+   },
+   {
+    "keys": "Space t a",
+    "desc": "Attach to Test (Neotest)"
+   },
+   {
+    "keys": "Space t d",
+    "desc": "Debug Nearest"
+   },
+   {
+    "keys": "Space t k",
+    "desc": "Kill floating terminal"
+   },
+   {
+    "keys": "Space t l",
+    "desc": "Run Last (Neotest)"
+   },
+   {
+    "keys": "Space t n",
+    "desc": "Next terminal"
+   },
+   {
+    "keys": "Space t o",
+    "desc": "Show Output (Neotest)"
+   },
+   {
+    "keys": "Space t p",
+    "desc": "Previous terminal"
+   },
+   {
+    "keys": "Space t r",
+    "desc": "Run Nearest (Neotest)"
+   },
+   {
+    "keys": "Space t s",
+    "desc": "Toggle Summary (Neotest)"
+   },
+   {
+    "keys": "Space t t",
+    "desc": "Run File (Neotest)"
+   },
+   {
+    "keys": "Space t w",
+    "desc": "Toggle Watch (Neotest)"
+   },
+   {
+    "keys": "Space u",
+    "desc": "Toggle undotree"
+   },
+   {
+    "keys": "Space u A",
+    "desc": "Toggle Tabline"
+   },
+   {
+    "keys": "Space u C",
+    "desc": "Colorschemes"
+   },
+   {
+    "keys": "Space u D",
+    "desc": "Toggle Dimming"
+   },
+   {
+    "keys": "Space u E",
+    "desc": "Edgy Select Window"
+   },
+   {
+    "keys": "Space u F",
+    "desc": "Toggle Auto Format (Buffer)"
+   },
+   {
+    "keys": "Space u G",
+    "desc": "Toggle Mini Diff Signs"
+   },
+   {
+    "keys": "Space u I",
+    "desc": "Inspect Tree"
+   },
+   {
+    "keys": "Space u L",
+    "desc": "Toggle Relative Number"
+   },
+   {
+    "keys": "Space u S",
+    "desc": "Toggle Smooth Scroll"
+   },
+   {
+    "keys": "Space u T",
+    "desc": "Toggle Treesitter Highlight"
+   },
+   {
+    "keys": "Space u Z",
+    "desc": "Toggle Zoom Mode"
+   },
+   {
+    "keys": "Space u a",
+    "desc": "Toggle Mini Animate"
+   },
+   {
+    "keys": "Space u b",
+    "desc": "Toggle Dark Background"
+   },
+   {
+    "keys": "Space u c",
+    "desc": "Toggle Conceal Level"
+   },
+   {
+    "keys": "Space u d",
+    "desc": "Toggle Diagnostics"
+   },
+   {
+    "keys": "Space u e",
+    "desc": "Edgy Toggle"
+   },
+   {
+    "keys": "Space u f",
+    "desc": "Toggle Auto Format (Global)"
+   },
+   {
+    "keys": "Space u g",
+    "desc": "Toggle Indent Guides"
+   },
+   {
+    "keys": "Space u h",
+    "desc": "Toggle Inlay Hints"
+   },
+   {
+    "keys": "Space u i",
+    "desc": "Inspect Pos"
+   },
+   {
+    "keys": "Space u l",
+    "desc": "Toggle Line Numbers"
+   },
+   {
+    "keys": "Space u n",
+    "desc": "Dismiss All Notifications"
+   },
+   {
+    "keys": "Space u p",
+    "desc": "Toggle Mini Pairs"
+   },
+   {
+    "keys": "Space u r",
+    "desc": "Redraw / Clear hlsearch / Diff Update"
+   },
+   {
+    "keys": "Space u s",
+    "desc": "Toggle Spelling"
+   },
+   {
+    "keys": "Space u w",
+    "desc": "Toggle Wrap"
+   },
+   {
+    "keys": "Space u z",
+    "desc": "Toggle Zen Mode"
+   },
+   {
+    "keys": "Space w",
+    "desc": "Format & save"
+   },
+   {
+    "keys": "Space x L",
+    "desc": "Location List (Trouble)"
+   },
+   {
+    "keys": "Space x Q",
+    "desc": "Quickfix List (Trouble)"
+   },
+   {
+    "keys": "Space x T",
+    "desc": "Todo/Fix/Fixme (Trouble)"
+   },
+   {
+    "keys": "Space x X",
+    "desc": "Buffer Diagnostics (Trouble)"
+   },
+   {
+    "keys": "Space x l",
+    "desc": "Location List"
+   },
+   {
+    "keys": "Space x q",
+    "desc": "Quickfix List"
+   },
+   {
+    "keys": "Space x t",
+    "desc": "Todo (Trouble)"
+   },
+   {
+    "keys": "Space x x",
+    "desc": "Diagnostics (Trouble)"
+   },
+   {
+    "keys": "Space |",
+    "desc": "Split Window Right"
+   },
+   {
+    "keys": "Ctrl-/",
+    "desc": "Terminal (Root Dir)"
+   },
+   {
+    "keys": "Ctrl-a",
+    "desc": "Increment"
+   },
+   {
+    "keys": "Ctrl-b",
+    "desc": "Scroll Backward"
+   },
+   {
+    "keys": "Ctrl-\\",
+    "desc": "Previous window/pane"
+   },
+   {
+    "keys": "Ctrl-Down",
+    "desc": "Decrease Window Height (coarse)"
+   },
+   {
+    "keys": "Ctrl-f",
+    "desc": "Scroll Forward"
+   },
+   {
+    "keys": "Ctrl-h",
+    "desc": "Window/pane left"
+   },
+   {
+    "keys": "Ctrl-j",
+    "desc": "Window/pane down"
+   },
+   {
+    "keys": "Ctrl-k",
+    "desc": "Window/pane up"
+   },
+   {
+    "keys": "Ctrl-l",
+    "desc": "Window/pane right"
+   },
+   {
+    "keys": "Ctrl-Left",
+    "desc": "Decrease Window Width (coarse)"
+   },
+   {
+    "keys": "Ctrl-Right",
+    "desc": "Increase Window Width (coarse)"
+   },
+   {
+    "keys": "Ctrl-s",
+    "desc": "Save File"
+   },
+   {
+    "keys": "Ctrl-Up",
+    "desc": "Increase Window Height (coarse)"
+   },
+   {
+    "keys": "Ctrl-w Space",
+    "desc": "Window Hydra Mode (which-key)"
+   },
+   {
+    "keys": "Ctrl-w Ctrl-d",
+    "desc": "Show diagnostics under the cursor"
+   },
+   {
+    "keys": "Ctrl-w d",
+    "desc": "Show diagnostics under the cursor"
+   },
+   {
+    "keys": "Ctrl-x",
+    "desc": "Decrement"
+   },
+   {
+    "keys": "Down",
+    "desc": "Decrease Window Height"
+   },
+   {
+    "keys": "Esc",
+    "desc": "Clear hl / close split / close buffer"
+   },
+   {
+    "keys": "Left",
+    "desc": "Decrease Window Width"
+   },
+   {
+    "keys": "Alt-Down",
+    "desc": "Move line down"
+   },
+   {
+    "keys": "Alt-Shift-Down",
+    "desc": "Duplicate line down"
+   },
+   {
+    "keys": "Alt-Shift-Up",
+    "desc": "Duplicate line up"
+   },
+   {
+    "keys": "Alt-Up",
+    "desc": "Move line up"
+   },
+   {
+    "keys": "Alt-h",
+    "desc": "Move line left"
+   },
+   {
+    "keys": "Alt-j",
+    "desc": "Go to Lower Window"
+   },
+   {
+    "keys": "Alt-k",
+    "desc": "Go to Upper Window"
+   },
+   {
+    "keys": "Alt-l",
+    "desc": "Move line right"
+   },
+   {
+    "keys": "Alt-t",
+    "desc": "Toggle floating terminal"
+   },
+   {
+    "keys": "Right",
+    "desc": "Increase Window Width"
+   },
+   {
+    "keys": "Shift-Tab",
+    "desc": "Prev Buffer"
+   },
+   {
+    "keys": "Tab",
+    "desc": "Next Buffer"
+   },
+   {
+    "keys": "Up",
+    "desc": "Increase Window Height"
+   },
+   {
+    "keys": "< P",
+    "desc": "Put Before and Indent Left"
+   },
+   {
+    "keys": "< p",
+    "desc": "Put and Indent Left"
+   },
+   {
+    "keys": "= P",
+    "desc": "Put Before Applying a Filter"
+   },
+   {
+    "keys": "= p",
+    "desc": "Put After Applying a Filter"
+   },
+   {
+    "keys": "> P",
+    "desc": "Put Before and Indent Right"
+   },
+   {
+    "keys": "> p",
+    "desc": "Put and Indent Right"
+   },
+   {
+    "keys": "H",
+    "desc": "Go to Left Window (Explorer)"
+   },
+   {
+    "keys": "L",
+    "desc": "Go to Right Window"
+   },
+   {
+    "keys": "N",
+    "desc": "Prev Search Result"
+   },
+   {
+    "keys": "P",
+    "desc": "Put Text Before Cursor"
+   },
+   {
+    "keys": "S",
+    "desc": "Leap Backward to"
+   },
+   {
+    "keys": "[ Space",
+    "desc": "Add empty line above cursor"
+   },
+   {
+    "keys": "[ Ctrl-l",
+    "desc": ":lpfile"
+   },
+   {
+    "keys": "[ Ctrl-q",
+    "desc": ":cpfile"
+   },
+   {
+    "keys": "[ Ctrl-t",
+    "desc": ":ptprevious"
+   },
+   {
+    "keys": "[ A",
+    "desc": ":rewind"
+   },
+   {
+    "keys": "[ B",
+    "desc": "Move buffer prev"
+   },
+   {
+    "keys": "[ D",
+    "desc": "Jump to the first diagnostic in the current buffer"
+   },
+   {
+    "keys": "[ H",
+    "desc": "First hunk"
+   },
+   {
+    "keys": "[ L",
+    "desc": ":lrewind"
+   },
+   {
+    "keys": "[ P",
+    "desc": "Put Indented Before Cursor (Linewise)"
+   },
+   {
+    "keys": "[ Q",
+    "desc": ":crewind"
+   },
+   {
+    "keys": "[ T",
+    "desc": ":trewind"
+   },
+   {
+    "keys": "[ [",
+    "desc": "Prev Reference"
+   },
+   {
+    "keys": "[ a",
+    "desc": ":previous"
+   },
+   {
+    "keys": "[ b",
+    "desc": "Prev Buffer"
+   },
+   {
+    "keys": "[ d",
+    "desc": "Prev Diagnostic"
+   },
+   {
+    "keys": "[ e",
+    "desc": "Prev Error"
+   },
+   {
+    "keys": "[ h",
+    "desc": "Previous hunk"
+   },
+   {
+    "keys": "[ l",
+    "desc": ":lprevious"
+   },
+   {
+    "keys": "[ p",
+    "desc": "Put Indented Before Cursor (Linewise)"
+   },
+   {
+    "keys": "[ q",
+    "desc": "Previous Trouble/Quickfix Item"
+   },
+   {
+    "keys": "[ t",
+    "desc": "Previous Todo Comment"
+   },
+   {
+    "keys": "[ w",
+    "desc": "Prev Warning"
+   },
+   {
+    "keys": "[ y",
+    "desc": "Cycle Forward Through Yank History"
+   },
+   {
+    "keys": "] Space",
+    "desc": "Add empty line below cursor"
+   },
+   {
+    "keys": "] Ctrl-l",
+    "desc": ":lnfile"
+   },
+   {
+    "keys": "] Ctrl-q",
+    "desc": ":cnfile"
+   },
+   {
+    "keys": "] Ctrl-t",
+    "desc": ":ptnext"
+   },
+   {
+    "keys": "] A",
+    "desc": ":last"
+   },
+   {
+    "keys": "] B",
+    "desc": "Move buffer next"
+   },
+   {
+    "keys": "] D",
+    "desc": "Jump to the last diagnostic in the current buffer"
+   },
+   {
+    "keys": "] H",
+    "desc": "Last hunk"
+   },
+   {
+    "keys": "] L",
+    "desc": ":llast"
+   },
+   {
+    "keys": "] P",
+    "desc": "Put Indented After Cursor (Linewise)"
+   },
+   {
+    "keys": "] Q",
+    "desc": ":clast"
+   },
+   {
+    "keys": "] T",
+    "desc": ":tlast"
+   },
+   {
+    "keys": "] ]",
+    "desc": "Next Reference"
+   },
+   {
+    "keys": "] a",
+    "desc": ":next"
+   },
+   {
+    "keys": "] b",
+    "desc": "Next Buffer"
+   },
+   {
+    "keys": "] d",
+    "desc": "Next Diagnostic"
+   },
+   {
+    "keys": "] e",
+    "desc": "Next Error"
+   },
+   {
+    "keys": "] h",
+    "desc": "Next hunk"
+   },
+   {
+    "keys": "] l",
+    "desc": ":lnext"
+   },
+   {
+    "keys": "] p",
+    "desc": "Put Indented After Cursor (Linewise)"
+   },
+   {
+    "keys": "] q",
+    "desc": "Next Trouble/Quickfix Item"
+   },
+   {
+    "keys": "] t",
+    "desc": "Next Todo Comment"
+   },
+   {
+    "keys": "] w",
+    "desc": "Next Warning"
+   },
+   {
+    "keys": "] y",
+    "desc": "Cycle Backward Through Yank History"
+   },
+   {
+    "keys": "g Ctrl-a",
+    "desc": "Increment"
+   },
+   {
+    "keys": "g Ctrl-x",
+    "desc": "Decrement"
+   },
+   {
+    "keys": "g B",
+    "desc": "Jump forward"
+   },
+   {
+    "keys": "g H",
+    "desc": "Reset hunks"
+   },
+   {
+    "keys": "g O",
+    "desc": "vim.lsp.buf.document_symbol()"
+   },
+   {
+    "keys": "g P",
+    "desc": "Put Text Before Selection"
+   },
+   {
+    "keys": "g [",
+    "desc": "Move to left \"around\""
+   },
+   {
+    "keys": "g ]",
+    "desc": "Move to right \"around\""
+   },
+   {
+    "keys": "g b",
+    "desc": "Jump back"
+   },
+   {
+    "keys": "g c",
+    "desc": "Comment"
+   },
+   {
+    "keys": "g c O",
+    "desc": "Add Comment Above"
+   },
+   {
+    "keys": "g c c",
+    "desc": "Comment line"
+   },
+   {
+    "keys": "g c o",
+    "desc": "Add Comment Below"
+   },
+   {
+    "keys": "g h",
+    "desc": "Apply hunks"
+   },
+   {
+    "keys": "g p",
+    "desc": "Put Text After Selection"
+   },
+   {
+    "keys": "g r a",
+    "desc": "vim.lsp.buf.code_action()"
+   },
+   {
+    "keys": "g r i",
+    "desc": "vim.lsp.buf.implementation()"
+   },
+   {
+    "keys": "g r n",
+    "desc": "vim.lsp.buf.rename()"
+   },
+   {
+    "keys": "g r r",
+    "desc": "vim.lsp.buf.references()"
+   },
+   {
+    "keys": "g r t",
+    "desc": "vim.lsp.buf.type_definition()"
+   },
+   {
+    "keys": "g s",
+    "desc": "Leap from Windows"
+   },
+   {
+    "keys": "g x",
+    "desc": "Opens filepath or URI under cursor with the system handler (file explorer, web browser, …)"
+   },
+   {
+    "keys": "g z",
+    "desc": "+surround"
+   },
+   {
+    "keys": "g z F",
+    "desc": "Find Left Surrounding"
+   },
+   {
+    "keys": "g z a",
+    "desc": "Add Surrounding"
+   },
+   {
+    "keys": "g z d",
+    "desc": "Delete Surrounding"
+   },
+   {
+    "keys": "g z f",
+    "desc": "Find Right Surrounding"
+   },
+   {
+    "keys": "g z h",
+    "desc": "Highlight Surrounding"
+   },
+   {
+    "keys": "g z n",
+    "desc": "Update `MiniSurround.config.n_lines`"
+   },
+   {
+    "keys": "g z r",
+    "desc": "Replace Surrounding"
+   },
+   {
+    "keys": "j",
+    "desc": "Down"
+   },
+   {
+    "keys": "k",
+    "desc": "Up"
+   },
+   {
+    "keys": "n",
+    "desc": "Next Search Result"
+   },
+   {
+    "keys": "p",
+    "desc": "Put Text After Cursor"
+   },
+   {
+    "keys": "s",
+    "desc": "Leap Forward to"
+   },
+   {
+    "keys": "y",
+    "desc": "Yank Text"
+   }
+  ],
+  "o": [
+   {
+    "keys": "N",
+    "desc": "Prev Search Result"
+   },
+   {
+    "keys": "S",
+    "desc": "Leap Backward to"
+   },
+   {
+    "keys": "[ H",
+    "desc": "First hunk"
+   },
+   {
+    "keys": "[ h",
+    "desc": "Previous hunk"
+   },
+   {
+    "keys": "] H",
+    "desc": "Last hunk"
+   },
+   {
+    "keys": "] h",
+    "desc": "Next hunk"
+   },
+   {
+    "keys": "a",
+    "desc": "Around textobject"
+   },
+   {
+    "keys": "a l",
+    "desc": "Around last textobject"
+   },
+   {
+    "keys": "a n",
+    "desc": "Around next textobject"
+   },
+   {
+    "keys": "g [",
+    "desc": "Move to left \"around\""
+   },
+   {
+    "keys": "g ]",
+    "desc": "Move to right \"around\""
+   },
+   {
+    "keys": "g c",
+    "desc": "Comment textobject"
+   },
+   {
+    "keys": "g h",
+    "desc": "Hunk range textobject"
+   },
+   {
+    "keys": "g s",
+    "desc": "Leap from Windows"
+   },
+   {
+    "keys": "i",
+    "desc": "Inside textobject"
+   },
+   {
+    "keys": "i l",
+    "desc": "Inside last textobject"
+   },
+   {
+    "keys": "i n",
+    "desc": "Inside next textobject"
+   },
+   {
+    "keys": "n",
+    "desc": "Next Search Result"
+   },
+   {
+    "keys": "s",
+    "desc": "Leap Forward to"
+   }
+  ],
+  "t": [
+   {
+    "keys": "Ctrl-/",
+    "desc": "Terminal (Root Dir)"
+   },
+   {
+    "keys": "Alt-t",
+    "desc": "Toggle floating terminal"
+   }
+  ],
+  "x": [
+   {
+    "keys": "Space a s",
+    "desc": "Send selection to Claude"
+   },
+   {
+    "keys": "Space c F",
+    "desc": "Format Injected Langs"
+   },
+   {
+    "keys": "Space c f",
+    "desc": "Format"
+   },
+   {
+    "keys": "Space d e",
+    "desc": "Eval"
+   },
+   {
+    "keys": "Space g B",
+    "desc": "Git Browse (open)"
+   },
+   {
+    "keys": "Space g Y",
+    "desc": "Git Browse (copy)"
+   },
+   {
+    "keys": "Space p",
+    "desc": "Open Yank History"
+   },
+   {
+    "keys": "Space r",
+    "desc": "+refactor"
+   },
+   {
+    "keys": "Space r F",
+    "desc": "Extract Function To File"
+   },
+   {
+    "keys": "Space r f",
+    "desc": "Extract Function"
+   },
+   {
+    "keys": "Space r i",
+    "desc": "Inline Variable"
+   },
+   {
+    "keys": "Space r p",
+    "desc": "Debug Print Variable"
+   },
+   {
+    "keys": "Space r s",
+    "desc": "Select Refactor"
+   },
+   {
+    "keys": "Space r x",
+    "desc": "Extract Variable"
+   },
+   {
+    "keys": "Space s W",
+    "desc": "Visual selection or word (cwd)"
+   },
+   {
+    "keys": "Space s r",
+    "desc": "Search and Replace"
+   },
+   {
+    "keys": "Space s w",
+    "desc": "Visual selection or word (Root Dir)"
+   },
+   {
+    "keys": "Space w",
+    "desc": "Format & save"
+   },
+   {
+    "keys": "Ctrl-a",
+    "desc": "Increment"
+   },
+   {
+    "keys": "Ctrl-s",
+    "desc": "Save File"
+   },
+   {
+    "keys": "Ctrl-x",
+    "desc": "Decrement"
+   },
+   {
+    "keys": "Down",
+    "desc": "Down"
+   },
+   {
+    "keys": "Alt-Down",
+    "desc": "Move down"
+   },
+   {
+    "keys": "Alt-Shift-Down",
+    "desc": "Duplicate selection down"
+   },
+   {
+    "keys": "Alt-Shift-Up",
+    "desc": "Duplicate selection up"
+   },
+   {
+    "keys": "Alt-Up",
+    "desc": "Move up"
+   },
+   {
+    "keys": "Alt-h",
+    "desc": "Move left"
+   },
+   {
+    "keys": "Alt-j",
+    "desc": "Move Down"
+   },
+   {
+    "keys": "Alt-k",
+    "desc": "Move Up"
+   },
+   {
+    "keys": "Alt-l",
+    "desc": "Move right"
+   },
+   {
+    "keys": "Up",
+    "desc": "Up"
+   },
+   {
+    "keys": "N",
+    "desc": "Prev Search Result"
+   },
+   {
+    "keys": "P",
+    "desc": "Put Text Before Cursor"
+   },
+   {
+    "keys": "S",
+    "desc": "Leap Backward to"
+   },
+   {
+    "keys": "[ H",
+    "desc": "First hunk"
+   },
+   {
+    "keys": "[ h",
+    "desc": "Previous hunk"
+   },
+   {
+    "keys": "] H",
+    "desc": "Last hunk"
+   },
+   {
+    "keys": "] h",
+    "desc": "Next hunk"
+   },
+   {
+    "keys": "a",
+    "desc": "Around textobject"
+   },
+   {
+    "keys": "a l",
+    "desc": "Around last textobject"
+   },
+   {
+    "keys": "a n",
+    "desc": "Around next textobject"
+   },
+   {
+    "keys": "g Ctrl-a",
+    "desc": "Increment"
+   },
+   {
+    "keys": "g Ctrl-x",
+    "desc": "Decrement"
+   },
+   {
+    "keys": "g H",
+    "desc": "Reset hunks"
+   },
+   {
+    "keys": "g P",
+    "desc": "Put Text Before Selection"
+   },
+   {
+    "keys": "g [",
+    "desc": "Move to left \"around\""
+   },
+   {
+    "keys": "g ]",
+    "desc": "Move to right \"around\""
+   },
+   {
+    "keys": "g c",
+    "desc": "Comment selection"
+   },
+   {
+    "keys": "g h",
+    "desc": "Apply hunks"
+   },
+   {
+    "keys": "g p",
+    "desc": "Put Text After Selection"
+   },
+   {
+    "keys": "g r a",
+    "desc": "vim.lsp.buf.code_action()"
+   },
+   {
+    "keys": "g s",
+    "desc": "Leap from Windows"
+   },
+   {
+    "keys": "g x",
+    "desc": "Opens filepath or URI under cursor with the system handler (file explorer, web browser, …)"
+   },
+   {
+    "keys": "g z a",
+    "desc": "Add Surrounding"
+   },
+   {
+    "keys": "i",
+    "desc": "Inside textobject"
+   },
+   {
+    "keys": "i l",
+    "desc": "Inside last textobject"
+   },
+   {
+    "keys": "i n",
+    "desc": "Inside next textobject"
+   },
+   {
+    "keys": "j",
+    "desc": "Down"
+   },
+   {
+    "keys": "k",
+    "desc": "Up"
+   },
+   {
+    "keys": "n",
+    "desc": "Next Search Result"
+   },
+   {
+    "keys": "p",
+    "desc": "Put Text After Cursor"
+   },
+   {
+    "keys": "s",
+    "desc": "Leap Forward to"
+   },
+   {
+    "keys": "y",
+    "desc": "Yank Text"
+   }
+  ]
+ }
+}

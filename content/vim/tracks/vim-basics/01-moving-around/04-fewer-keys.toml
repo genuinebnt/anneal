@@ -1,0 +1,50 @@
+id = "vim-basics/04"
+title = "Get there in fewer keys"
+kind = "practice"
+new_keys = []
+why = "No new keys: pick the shortest mix of `h` `j` `k` `l` and `w` `b` `e` for each target. Par is the fewest keys."
+
+[[rep]]
+goal = "Onto `push`."
+start = """
+let mut out = Vec::new();
+out.push(line);
+"""
+cursor = [1, 1]
+target = [2, 5]
+par = "j w w"
+
+[[rep]]
+goal = "Onto the `b` of `b: i32`."
+start = "fn add(a: i32, b: i32) -> i32 {\n"
+cursor = [1, 1]
+target = [1, 16]
+par = "w w w w w w w"
+
+[[rep]]
+goal = "Onto the end of `return`."
+start = """
+def total(xs):
+    return sum(xs)
+"""
+cursor = [1, 1]
+target = [2, 10]
+par = "j e"
+
+[[rep]]
+goal = "Back onto `Vec`."
+start = "let mut out = Vec::new();\n"
+cursor = [1, 20]
+target = [1, 15]
+par = "b b"
+
+[[rep]]
+goal = "Onto the last `}`."
+start = """
+if ok {
+    done();
+}
+"""
+cursor = [1, 1]
+target = [3, 1]
+par = "j j"
