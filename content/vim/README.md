@@ -19,6 +19,7 @@ new_keys = ["c", "cw", "cc"]
 guided = 5                # reps that show the keys; the rest do not
 why = "What the keys do and why they matter, in two or three sentences."
 config_note = "Only when the owner's config changes one of these keys."
+stars = false             # optional: the lesson is practised but not starred against par
 
 [[rep]]
 goal = "Change `tmp` on line 2 to `sum`."

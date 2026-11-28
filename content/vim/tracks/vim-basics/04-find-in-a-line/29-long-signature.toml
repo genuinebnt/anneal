@@ -16,10 +16,10 @@ goal = "Train for `20` epochs at `lr=3e-4` with batches of `64`, drop `verbose`,
 start = "def train(model, data, epochs=10, lr=0.001, batch_size=32, verbose=False, seed=None):\n"
 cursor = [1, 1]
 expect = "def train(model, data, epochs=20, lr=3e-4, batch_size=64, seed=42):\n"
-par = 'f1 r2 4w ct, "3e-4" <Esc> f3 r6 l r4 fv d4w fN cw "42" <Esc>'
+par = 'f1 r2 4w ct, "3e-4" <Esc> f3 r6 l r4 fv d4w w w cw "42" <Esc>'
 
 [[rep]]
-goal = "Type the key as `QueryKey`, make `options` required, and give it a default of `{}`."
+goal = "Type the key as `QueryKey`, then drop the `?` from `options` and default it to `{}`."
 start = "export function useQuery<T>(key: string, fetcher: () => Promise<T>, options?: QueryOptions<T>): QueryResult<T> {\n"
 cursor = [1, 1]
 expect = "export function useQuery<T>(key: QueryKey, fetcher: () => Promise<T>, options: QueryOptions<T> = {}): QueryResult<T> {\n"

@@ -36,7 +36,7 @@ expect = "cargo build --release --locked\n"
 par = "fv daW"
 
 [[rep]]
-goal = "The context is global now: delete it, and the space after it, from all three calls."
+goal = "The context is global now: delete it, with its comma and the space after it, from all three calls."
 start = """
 log(&ctx, "starting");
 fetch(ctx.clone(), url);
@@ -48,7 +48,7 @@ log("starting");
 fetch(url);
 spawn(job);
 """
-par = "4l df<Space> 5w . j ."
+par = "e e df<Space> 5w . j ."
 
 [[rep]]
 goal = "Width first: swap `solid` and `1px`."

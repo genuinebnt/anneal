@@ -3,6 +3,7 @@ title = "Undo and redo"
 kind = "learn"
 new_keys = ["u", "Ctrl-r"]
 guided = 3
+stars = false
 why = """
 `u` takes back the last change and `Ctrl-r` puts it back; a count does several at once (`3u`). A whole Insert
 session, from `i` or `A` to `Esc`, is one change, so one `u` removes all of it. Each rep here makes a mistake
@@ -10,21 +11,21 @@ on purpose so you practise taking it back: follow the goal step by step.
 """
 
 [[rep]]
-goal = "Add `;` at the end, take it back with `u`, then put it back with `Ctrl-r`."
+goal = "Add `;` at the end, take it back with `u`, then put it back with `Ctrl-r`; the undo is part of the exercise."
 start = "let total = a + b\n"
 cursor = [1, 1]
 expect = "let total = a + b;\n"
 par = 'A ";" <Esc> u <C-r>'
 
 [[rep]]
-goal = "Replace `*` with `+`, undo that, then replace it with `/`."
+goal = "Replace `*` with `+`, undo that, then replace it with `/`; the wrong `+` is part of the exercise."
 start = "let avg = total * count;\n"
 cursor = [1, 17]
 expect = "let avg = total / count;\n"
 par = "r+ u r/"
 
 [[rep]]
-goal = "Make `name` public with `I`, undo it in one `u`, then make `port` public instead."
+goal = "Make `name` public with `I`, undo it in one `u`, then make `port` public; the first edit is part of the exercise."
 start = """
 struct Config {
     name: String,
@@ -41,38 +42,38 @@ struct Config {
 par = 'I "pub " <Esc> u j I "pub " <Esc>'
 
 [[rep]]
-goal = "Remove the extra `;` with `x` three times; one was too many, so undo the last one."
+goal = "Delete the extra `;` with `x` three times, then undo the last one; the third `x` is part of the exercise."
 start = "let n = 5;;;\n"
 cursor = [1, 11]
 expect = "let n = 5;\n"
 par = "x x x u"
 
 [[rep]]
-goal = "Turn all three bullets into `*` with `r*`, then undo the last two with `2u`."
+goal = "Turn all three flags on with `r1`, then undo the last two with `2u`; the extra edits are part of the exercise."
 start = """
-- build
-- test
-- ship
+cache = 0
+retry = 0
+trace = 0
 """
-cursor = [1, 1]
+cursor = [1, 9]
 expect = """
-* build
-- test
-- ship
+cache = 1
+retry = 0
+trace = 0
 """
-par = "r* j r* j r* 2u"
+par = "r1 j r1 j r1 2u"
 
 [[rep]]
-goal = "Turn all three bullets into `*`, undo all three with `3u`, then redo two with `2 Ctrl-r`."
+goal = "Bump all three to `2.0` with `r2`, undo all three with `3u`, then redo two with `2 Ctrl-r`; the undo is part of the exercise."
 start = """
-- build
-- test
-- ship
+serde = "1.0"
+tokio = "1.0"
+rayon = "1.0"
 """
-cursor = [1, 1]
+cursor = [1, 10]
 expect = """
-* build
-* test
-- ship
+serde = "2.0"
+tokio = "2.0"
+rayon = "1.0"
 """
-par = "r* j r* j r* 3u 2<C-r>"
+par = "r2 j r2 j r2 3u 2<C-r>"

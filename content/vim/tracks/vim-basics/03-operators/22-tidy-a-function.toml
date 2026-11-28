@@ -26,7 +26,7 @@ fn total(items: &[Item]) -> u32 {
     sum
 }
 """
-par = '6w 3x r[ 2w r] 2j h 7x j dd 4b c3w "+=" <Esc> 3$ x ^ dw'
+par = '6w 3x r[ w w r] h j j 7x j 4w c3w "+=" <Esc> k dd G b x ^ dw'
 
 [[rep]]
 goal = "Fold the function into one line: `return sum(values) / len(values)`."
@@ -38,12 +38,12 @@ def mean(values):
     result = total / len(values)
     return result
 """
-cursor = [1, 1]
+cursor = [1, 5]
 expect = """
 def mean(values):
     return sum(values) / len(values)
 """
-par = 'j 3dd w c3w "return sum(values)" <Esc> j dd'
+par = 'j 3dd c3w "return sum(values)" <Esc> j dd'
 
 [[rep]]
 goal = "Rename the interface to `PublicUser`, make the fields `readonly`, and drop `password` and `createdAt`."

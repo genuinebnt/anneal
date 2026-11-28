@@ -36,7 +36,7 @@ goal = "Swap the image for `redis:7`."
 start = "image: postgres:15-alpine\n"
 cursor = [1, 1]
 expect = "image: redis:7\n"
-par = '2w c$ "redis:7" <Esc>'
+par = 'w w c$ "redis:7" <Esc>'
 
 [[rep]]
 goal = "Rename `tmp` to `sum` everywhere."

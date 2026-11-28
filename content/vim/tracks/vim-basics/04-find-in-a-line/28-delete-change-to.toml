@@ -29,7 +29,7 @@ setup()
 run()
 teardown()
 """
-par = "2w dt) j b . 3w ."
+par = "w w dt) j b . 3w ."
 
 [[rep]]
 goal = "Drop the name column, comma included."

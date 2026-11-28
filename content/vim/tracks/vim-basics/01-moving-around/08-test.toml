@@ -5,39 +5,126 @@ new_keys = []
 why = "Every key from this section, no hints. Three stars or more marks the section as done."
 
 [[rep]]
-goal = "Onto `unwrap`."
+goal = "Onto `let`, five lines down at the start of its line."
 start = """
-fn read() -> String {
-    let mut s = String::new();
-    std::io::stdin().read_line(&mut s).unwrap();
-    s
+use std::fs;
+use std::path::Path;
+
+/// Reads the config file and trims it.
+fn read_config(path: &Path) -> String {
+    let text = fs::read_to_string(path).unwrap();
+    text.trim().to_string()
+}
+
+fn main() {
+    let path = Path::new("anneal.toml");
+    let cfg = read_config(path);
+    if cfg.is_empty() {
+        eprintln!("empty config");
+    }
+    println!("{cfg}");
 }
 """
-cursor = [3, 1]
-target = [3, 40]
-par = "$ b b"
+cursor = [7, 24]
+target = [12, 5]
+par = "5j ^"
 
 [[rep]]
-goal = "Onto the last line's first character."
+goal = "To the very first column of the `eprintln!` line."
 start = """
-fn read() -> String {
-    let mut s = String::new();
-    std::io::stdin().read_line(&mut s).unwrap();
-    s
+use std::fs;
+use std::path::Path;
+
+/// Reads the config file and trims it.
+fn read_config(path: &Path) -> String {
+    let text = fs::read_to_string(path).unwrap();
+    text.trim().to_string()
+}
+
+fn main() {
+    let path = Path::new("anneal.toml");
+    let cfg = read_config(path);
+    if cfg.is_empty() {
+        eprintln!("empty config");
+    }
+    println!("{cfg}");
 }
 """
-cursor = [2, 9]
-target = [5, 1]
-par = "G"
+cursor = [6, 30]
+target = [14, 1]
+par = "8j 0"
 
 [[rep]]
-goal = "Onto `String` on line 2."
+goal = "Onto the end of `fs` on the first line."
 start = """
-fn read() -> String {
-    let mut s = String::new();
-    s
+use std::fs;
+use std::path::Path;
+
+/// Reads the config file and trims it.
+fn read_config(path: &Path) -> String {
+    let text = fs::read_to_string(path).unwrap();
+    text.trim().to_string()
+}
+
+fn main() {
+    let path = Path::new("anneal.toml");
+    let cfg = read_config(path);
+    if cfg.is_empty() {
+        eprintln!("empty config");
+    }
+    println!("{cfg}");
 }
 """
-cursor = [4, 1]
-target = [2, 17]
-par = "5b"
+cursor = [12, 10]
+target = [1, 11]
+par = "gg e"
+
+[[rep]]
+goal = "Onto `read_config` on line 5."
+start = """
+use std::fs;
+use std::path::Path;
+
+/// Reads the config file and trims it.
+fn read_config(path: &Path) -> String {
+    let text = fs::read_to_string(path).unwrap();
+    text.trim().to_string()
+}
+
+fn main() {
+    let path = Path::new("anneal.toml");
+    let cfg = read_config(path);
+    if cfg.is_empty() {
+        eprintln!("empty config");
+    }
+    println!("{cfg}");
+}
+"""
+cursor = [17, 1]
+target = [5, 4]
+par = "5G w"
+
+[[rep]]
+goal = "Onto the end of `is_empty`."
+start = """
+use std::fs;
+use std::path::Path;
+
+/// Reads the config file and trims it.
+fn read_config(path: &Path) -> String {
+    let text = fs::read_to_string(path).unwrap();
+    text.trim().to_string()
+}
+
+fn main() {
+    let path = Path::new("anneal.toml");
+    let cfg = read_config(path);
+    if cfg.is_empty() {
+        eprintln!("empty config");
+    }
+    println!("{cfg}");
+}
+"""
+cursor = [6, 5]
+target = [13, 19]
+par = "7j 4e"
