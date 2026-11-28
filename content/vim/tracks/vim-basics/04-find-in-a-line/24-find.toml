@@ -5,7 +5,7 @@ new_keys = ["f", "F"]
 guided = 3
 why = """
 `f` and a character jump forward to the next place that character appears on the line; `F` jumps back. Two
-keys reach any spot you can see, even in the middle of a word, where `w` and `e` cannot stop. Aim at a
+keys reach any character on the line, even in the middle of a word, where `w` and `e` cannot stop. Aim at a
 character that is rare on the line, so the first match is the one you want; a count takes the third match
 (`3f,`).
 """
@@ -36,14 +36,14 @@ goal = "Fix the spelling: `recieve` is `receive`."
 start = "pub async fn recieve(&mut self) -> Option<Message> {\n"
 cursor = [1, 1]
 expect = "pub async fn receive(&mut self) -> Option<Message> {\n"
-par = "fi re l ri"
+par = "fi xp"
 
 [[rep]]
-goal = "The flags use dashes: turn each `_` into `-`."
-start = "cargo run -- --max_retries 3 --dry_run --log_level debug\n"
+goal = "US spelling: delete the `u` from each `colour`."
+start = "set_colour(colour or theme.colour)\n"
 cursor = [1, 1]
-expect = "cargo run -- --max-retries 3 --dry-run --log-level debug\n"
-par = "f_ r- f_ . f_ ."
+expect = "set_color(color or theme.color)\n"
+par = "fu x fu . fu ."
 
 [[rep]]
 goal = "Rename `Name` to `Login` in both identifiers, starting from the end of the line."

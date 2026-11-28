@@ -5,8 +5,8 @@ new_keys = [";", ","]
 guided = 3
 why = """
 `;` repeats the last `f`, `F`, `t` or `T`, and `,` repeats it the other way. Together with `.` they make a
-two-key loop: `;` to the next match, `.` to repeat the edit. In Neovim `;` after a `t` moves on to the next
-match instead of sticking in front of the one you are at.
+two-key loop: `;` to the next match, `.` to repeat the edit. In Vim and Neovim, `;` after a `t` moves on to the
+next match instead of sticking in front of the one you are at.
 """
 
 [[rep]]
@@ -45,8 +45,8 @@ expect = "[Install](#getting-started-on-macos)\n"
 par = "F_ r- ; . ; ."
 
 [[rep]]
-goal = "YAML keys here use dashes: fix both `_` around the cursor."
-start = "max_retry_count: 5\n"
-cursor = [1, 8]
-expect = "max-retry-count: 5\n"
-par = "f_ r- , ."
+goal = "Use double quotes: turn both `'` around the cursor into `\"`."
+start = "print('loading the config')\n"
+cursor = [1, 16]
+expect = "print(\"loading the config\")\n"
+par = "F' r\" , ."

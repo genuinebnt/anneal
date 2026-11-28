@@ -28,7 +28,7 @@ goal = "Shorten the message to `bad config`; keep the quotes."
 start = "panic!(\"could not read the config file at the given path\");\n"
 cursor = [1, 1]
 expect = "panic!(\"bad config\");\n"
-par = '2w ct" "bad config" <Esc>'
+par = 'w w ct" "bad config" <Esc>'
 
 [[rep]]
 goal = "Point both links at `#` until the pages exist."
@@ -42,7 +42,7 @@ goal = "Set `host` and `port` to `None`; keep `user`."
 start = "connect(host=\"db.internal\", port=5432, user=\"anneal\")\n"
 cursor = [1, 1]
 expect = "connect(host=None, port=None, user=\"anneal\")\n"
-par = 'f" ct, "None" <Esc> f5 .'
+par = 'td ct, "None" <Esc> f5 .'
 
 [[rep]]
 goal = "Blank out the three values before you commit the file; keep the quotes."

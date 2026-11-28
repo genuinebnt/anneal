@@ -65,7 +65,7 @@ expect = """
 const name = "anneal";
 console.log(name);
 """
-par = "2l rn l rs j l ro l rl"
+par = "l l rn l rs j l ro l rl"
 
 [[rep]]
 goal = "Capitalize the heading and delete the doubled `the`."

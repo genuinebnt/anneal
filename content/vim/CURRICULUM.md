@@ -291,6 +291,7 @@ in one function only (`*` `cgn` `.`, skipping one), strip debug prints (`:g/prin
 - `W` `B` `E` (WORD motions) are taught only as objects (`iW` `aW`); add them as motions, probably to lesson 3,
   and re-run the par search on everything after it.
 - Lesson 12 (`u`, `Ctrl-r`) reps script a mistake first, because a rep starts with no undo history; skipping
-  the scripted mistake beats par. Needs a rep mode with a prepared undo history.
+  the scripted mistake beats par. For now the lesson has `stars = false` (practised, not starred) and each goal
+  says the mistake is part of the exercise; starring it needs a rep mode with a prepared undo history.
 - Lesson 34 swaps words separated by spaces (`daw b P`); comma-separated arguments are covered with `ci(`,
   `daW` and `df<Space>`.
