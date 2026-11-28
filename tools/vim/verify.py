@@ -21,6 +21,11 @@ TRACKS = ROOT / "content" / "vim" / "tracks"
 RUNNER = ROOT / "tools" / "vim" / "run_reps.lua"
 
 
+def natural(path) -> list:
+    """Sort key that puts lesson 100 after lesson 92: digit runs compare as numbers."""
+    return [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", str(path))]
+
+
 def par_keys(par: str) -> tuple[str, int]:
     """Turn a par string into Vim key notation and a key count.
 
@@ -49,7 +54,7 @@ skipped: list[str] = []
 
 def collect(only: str | None):
     reps = []
-    for path in sorted(TRACKS.rglob("*.toml")):
+    for path in sorted(TRACKS.rglob("*.toml"), key=natural):
         if only and only not in str(path.relative_to(TRACKS)):
             continue
         lesson = tomllib.loads(path.read_text())

@@ -69,6 +69,11 @@ MOTION_TOKEN = re.compile(
 PENDING = re.compile(r'^\d*("[a-z0-9"])?\d*([dcy<>=!]|g[~uU?q]|z[fF]|[rfFtTmq@\'`])$|^[1-9]\d*$')
 
 
+def natural(path) -> list:
+    """Sort key that puts lesson 100 after lesson 92: digit runs compare as numbers."""
+    return [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", str(path))]
+
+
 def vocab_for(names: set[str], everything: bool) -> dict:
     if everything:
         names = set(SIMPLE) | set(LINE_JUMPS) | set(FIND) | {"{n}"}
@@ -117,7 +122,7 @@ def collect(only: str | None) -> list[dict]:
     reps = []
     for track in sorted(p for p in TRACKS.iterdir() if p.is_dir()):
         lessons = []
-        for path in sorted(track.rglob("*.toml")):
+        for path in sorted(track.rglob("*.toml"), key=natural):
             if path.name.startswith("_"):
                 continue
             lessons.append((path, tomllib.loads(path.read_text())))
