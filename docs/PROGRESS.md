@@ -7,7 +7,32 @@ this file says where the work stands today.
 **Keep it current.** At the end of every batch: add a line to "Done" (newest first, with the commit), update "Now" and "Next", and set
 the date below. Do not let it drift: a wrong line here costs the next agent more than a missing one.
 
-Last updated: **2026-11-27** (BusTub review branch, see its section below; before it, 2026-11-02: SQL course modules 5 to 7, which finish part I; system design in depth and the reading view, error screens, the crash fix, the SQL performance course pilot with its plan pipeline and plan view; see section 0 for what to do next).
+Last updated: **2026-11-28** (the Vim area, phase 1, see its section below; before it, 2026-11-27: BusTub review branch, see its section below; before it, 2026-11-02: SQL course modules 5 to 7, which finish part I; system design in depth and the reading view, error screens, the crash fix, the SQL performance course pilot with its plan pipeline and plan view; see section 0 for what to do next).
+
+## Vim area, phase 1 (branch `vim-tutor/app`, not pushed; 2026-11-28)
+
+A sixth area, Vim (`/vim`), built to the approved mockups (Main, Section, Jungle, Lesson, RepOverPar, Result, Practice,
+Stats, Settings, Habits) in anneal's tokens. Content is `content/vim` (format and how the app reads it: its README).
+- **Content and API:** `crates/content/src/vim.rs` loads tracks, sections, lessons and practice levels (phase, ghost speed,
+  `unlock`), only `published = true` tracks are served (`ANNEAL_VIM_DRAFTS=1` shows all). `crates/api/src/vim.rs`: `GET
+  /api/vim`, `/api/vim/lessons/{id}`, `/api/vim/practice`, `/api/vim/stats`; `POST /api/vim/reps`, `/api/vim/runs`. One
+  star opens the next lesson; a section test at 3 stars passes its section; a level opens with the lessons it names.
+- **Progress (migration 0026, additive):** `vim_rep_results`, `vim_lesson_runs`, `vim_key_stats` (per-key EMA of rep time,
+  alpha 0.1), `vim_key_reviews` (a key used in a rep over par comes back after 1, 3, 7, 21 days; a miss restarts it). All
+  four are in the backup.
+- **Drill engine (`web/src/vim`):** CodeMirror + `@replit/codemirror-vim` behind a `DrillEngine` interface, set to behave
+  like stock Neovim where cheap (autoindent, tabs of 8, one undo step a command, G/gg keep the column, Y is y$, block
+  mode). Keys are counted as typed; effort is a port of `tools/vim/effort.py` (tested against it); stars, ghost, goal time
+  (1.5 times the ghost). Good habits, phase 1: arrows, Home/End/paging and clicks do not move the cursor; held keys do
+  not repeat. The workspace editor's jk/kj/Space w mappings are lifted while a drill is open.
+- **Browser check:** `node tools/vim/verify_cm.mjs` types every par into the engine in headless Chrome and writes the reps
+  that end differently from Neovim to `content/vim/browser_skip.json` (120 of 510 at the last run; 58 more set up files,
+  marks or windows). Those are shown as reps for your own Neovim. Run it after changing reps.
+- **Settings:** line spacing is a new editor setting (`line_height`, default 1.55, the old spacing; the workspace editor
+  uses it); drill settings live in `settings.vim`.
+- **Tests:** content and API unit tests, `crates/api/tests/vim.rs`, `web/src/vim.test.ts`, `web/e2e/vim.spec.ts`.
+- **Next:** the repeat limit and pattern hints (good habits), F7 watch the ghost, Speed tests, LazyVim tracks, the
+  `anneal vim` CLI for Neovim reps (or a Neovim-in-wasm engine, being evaluated), Jungle and Get there content.
 
 ## BusTub course: review and fixes (branch `review/bustub-assessment`, not merged or released; 2026-11-27)
 

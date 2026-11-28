@@ -128,16 +128,16 @@ export function VimHome() {
                             </Link>
                             {teach?.next && (
                                 <Link to="/vim/$track/$lesson" params={{ track: teach.id, lesson: teach.next.n }} className="vm-step">
-                                    <i>2</i><span><b>One new lesson</b><small>{teach.title} {teach.next.n} · {teach.next.title}</small></span>
+                                    <i>{2}</i><span><b>One new lesson</b><small>{teach.title} {teach.next.n} · {teach.next.title}</small></span>
                                 </Link>
                             )}
                             {practice?.next && (
                                 <Link to="/vim/$track/$lesson" params={{ track: practice.id, lesson: practice.next.n }} className="vm-step">
-                                    <i>3</i><span><b>One practice level</b><small>{practice.title} level {practice.next.n}</small></span>
+                                    <i>{teach?.next ? 3 : 2}</i><span><b>One practice level</b><small>{practice.title} level {practice.next.n}</small></span>
                                 </Link>
                             )}
                             <Link to="/vim/practice" className="vm-step">
-                                <i>4</i><span><b>A 2-minute sprint</b><small>infinite practice, weakest keys first</small></span>
+                                <i>{2 + (teach?.next ? 1 : 0) + (practice?.next ? 1 : 0)}</i><span><b>A 2-minute sprint</b><small>infinite practice, weakest keys first</small></span>
                             </Link>
                         </div>
                     </section>
