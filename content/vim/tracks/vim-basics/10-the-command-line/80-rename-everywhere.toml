@@ -1,0 +1,103 @@
+id = "vim-basics/80"
+title = "Rename everywhere"
+kind = "golf"
+new_keys = []
+why = """
+Each rep is a small refactor in two command lines. Pick the order with care: `Ctrl-r Ctrl-w` needs the cursor on
+the name, and `:g` and `:m` move the cursor, so rename first. Par is the fewest keys.
+"""
+
+[[rep]]
+goal = "Rename `Level` to `Severity` everywhere, then move `mod tests;` to the end of the file."
+start = """
+mod tests;
+use std::fmt;
+
+pub enum Level {
+    Debug,
+    Info,
+    Warn,
+    Error,
+}
+
+impl fmt::Display for Level {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        f.write_str(match self { Level::Debug => "debug", Level::Info => "info", Level::Warn => "warn", Level::Error => "error" })
+    }
+}
+"""
+cursor = [4, 10]
+expect = """
+use std::fmt;
+
+pub enum Severity {
+    Debug,
+    Info,
+    Warn,
+    Error,
+}
+
+impl fmt::Display for Severity {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        f.write_str(match self { Severity::Debug => "debug", Severity::Info => "info", Severity::Warn => "warn", Severity::Error => "error" })
+    }
+}
+mod tests;
+"""
+par = ': "%s/" <C-r><C-w> "/Severity/g" <CR> : "1m$" <CR>'
+
+[[rep]]
+goal = "Rename `userName` to `who`, then delete every `console.log` line."
+start = """
+export function greet(userName: string, lang: Lang): string {
+    console.log("greet", userName, lang);
+    const greeting = lang === "de" ? "Hallo" : "Hello";
+    console.log("greeting", greeting);
+    return `${greeting}, ${userName}!`;
+}
+
+export function farewell(userName: string): string {
+    console.log("farewell", userName);
+    return `Bye, ${userName}.`;
+}
+"""
+cursor = [1, 23]
+expect = """
+export function greet(who: string, lang: Lang): string {
+    const greeting = lang === "de" ? "Hallo" : "Hello";
+    return `${greeting}, ${who}!`;
+}
+
+export function farewell(who: string): string {
+    return `Bye, ${who}.`;
+}
+"""
+par = ': "%s/" <C-r><C-w> "/who" <CR> : "g/so/d" <CR>'
+
+[[rep]]
+goal = "Delete the `print` lines and rename `user_id` to `account_id` everywhere, the SQL too."
+start = """
+def load_orders(db, user_id):
+    print("load_orders", user_id)
+    rows = db.query("SELECT * FROM orders WHERE user_id = ?", user_id)
+    print("rows", len(rows))
+    return [Order(user_id=user_id, **r) for r in rows]
+
+
+def cancel_orders(db, user_id):
+    print("cancel_orders", user_id)
+    db.execute("UPDATE orders SET state = 'cancelled' WHERE user_id = ?", user_id)
+    audit(db, "cancel", user_id=user_id)
+"""
+cursor = [1, 1]
+expect = """
+def load_orders(db, account_id):
+    rows = db.query("SELECT * FROM orders WHERE account_id = ?", account_id)
+    return [Order(account_id=account_id, **r) for r in rows]
+
+
+def cancel_orders(db, account_id):
+    db.execute("UPDATE orders SET state = 'cancelled' WHERE account_id = ?", account_id)
+    audit(db, "cancel", account_id=account_id)
+"""
+par = ': "g/p/d" <CR> : "%s/user/account/g" <CR>'

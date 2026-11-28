@@ -1,0 +1,68 @@
+id = "vim-basics/100"
+title = "Test: windows, buffers and files"
+kind = "test"
+new_keys = []
+why = "Every key from this section, no hints. Three stars or more marks the section as done. These reps run in your Neovim."
+
+[[rep]]
+goal = "Copy the first line into the line below the cursor through a split, and close the split."
+start = """
+#!/usr/bin/env bash
+set -euo pipefail
+deploy() {
+    rsync -az dist/ "$TARGET"
+}
+"""
+cursor = [4, 5]
+expect = """
+#!/usr/bin/env bash
+set -euo pipefail
+deploy() {
+    rsync -az dist/ "$TARGET"
+#!/usr/bin/env bash
+}
+"""
+par = "<C-w>s gg yy <C-w>c p"
+verify = false
+
+[[rep]]
+goal = "Open the test file beside this one in a side-by-side split: `cart.ts` has `cart.test.ts` next to it."
+start = """
+export const empty: Cart = { lines: [] };
+"""
+cursor = [1, 14]
+par = '<C-w>v : "e %:r.test.ts" <CR>'
+verify = false
+
+[[rep]]
+goal = "Follow the path under the cursor, then come back to where you were."
+start = """
+// see docs/HANDOFF.md, section 6.0
+"""
+cursor = [1, 10]
+target = [1, 10]
+par = "gf <C-o>"
+verify = false
+
+[[rep]]
+goal = "Switch to the open `routes.rs` buffer by part of its name, then back to this file."
+start = """
+fn main() {
+    anneal_api::serve();
+}
+"""
+cursor = [2, 5]
+target = [2, 5]
+par = ': "b rou" <CR> <C-^>'
+verify = false
+
+[[rep]]
+goal = "Two splits are open; make this window the only one, then split it side by side and move the new window to the far right."
+start = """
+[workspace]
+members = ["crates/*"]
+"""
+cursor = [2, 1]
+target = [2, 1]
+par = "<C-w>o <C-w>v <C-w>L"
+verify = false

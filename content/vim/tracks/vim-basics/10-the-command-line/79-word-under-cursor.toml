@@ -1,0 +1,166 @@
+id = "vim-basics/79"
+title = "The word under the cursor"
+kind = "learn"
+new_keys = ["Ctrl-r Ctrl-w"]
+guided = 3
+why = """
+On the command line, `Ctrl-r Ctrl-w` types the word under the cursor for you: put the cursor on a long name,
+then `:%s/` `Ctrl-r Ctrl-w` `/new` renames it without spelling it out, and without a typo. It works on either
+side of the substitute, so with the cursor on the new name, `:%s/old/` `Ctrl-r Ctrl-w` puts that name in.
+"""
+
+[[rep]]
+goal = "Rename `base_delay_ms` to `base`."
+start = """
+pub fn backoff(attempt: u32) -> Duration {
+    let base_delay_ms: u64 = 100;
+    let cap = base_delay_ms * 64;
+    let jitter = rand::random::<u64>() % base_delay_ms;
+    let delay = (base_delay_ms << attempt.min(6)).min(cap);
+    Duration::from_millis(delay + jitter)
+}
+"""
+cursor = [2, 9]
+expect = """
+pub fn backoff(attempt: u32) -> Duration {
+    let base: u64 = 100;
+    let cap = base * 64;
+    let jitter = rand::random::<u64>() % base;
+    let delay = (base << attempt.min(6)).min(cap);
+    Duration::from_millis(delay + jitter)
+}
+"""
+par = ': "%s/" <C-r><C-w> "/base" <CR>'
+
+[[rep]]
+goal = "The struct is now `SqliteSessionStore`: replace every `MemStore` with the name under the cursor."
+start = """
+pub struct SqliteSessionStore {
+    pool: SqlitePool,
+}
+
+impl MemStore {
+    pub fn new(pool: SqlitePool) -> MemStore {
+        MemStore { pool }
+    }
+}
+
+impl SessionStore for MemStore {}
+"""
+cursor = [1, 12]
+expect = """
+pub struct SqliteSessionStore {
+    pool: SqlitePool,
+}
+
+impl SqliteSessionStore {
+    pub fn new(pool: SqlitePool) -> SqliteSessionStore {
+        SqliteSessionStore { pool }
+    }
+}
+
+impl SessionStore for SqliteSessionStore {}
+"""
+par = ': "%s/MemStore/" <C-r><C-w> <CR>'
+
+[[rep]]
+goal = "Rename the state `selectedItemIds` to `selected`; the setter keeps its name."
+start = """
+const [selectedItemIds, setSelectedItemIds] = useState<string[]>([]);
+const toggle = (id: string) =>
+    setSelectedItemIds(selectedItemIds.includes(id)
+        ? selectedItemIds.filter((x) => x !== id)
+        : [...selectedItemIds, id]);
+"""
+cursor = [1, 8]
+expect = """
+const [selected, setSelectedItemIds] = useState<string[]>([]);
+const toggle = (id: string) =>
+    setSelectedItemIds(selected.includes(id)
+        ? selected.filter((x) => x !== id)
+        : [...selected, id]);
+"""
+par = ': "%s/" <C-r><C-w> "/selected" <CR>'
+
+[[rep]]
+goal = "In `getTeam` only, rename `response` to `reply`: this line and the two below."
+start = """
+export async function getUser(id: string) {
+    const response = await fetch(`/api/users/${id}`);
+    if (!response.ok) throw new HttpError(response.status);
+    return parseUser(await response.json());
+}
+
+export async function getTeam(id: string) {
+    const response = await fetch(`/api/teams/${id}`);
+    if (!response.ok) throw new HttpError(response.status);
+    return parseTeam(await response.json(), response.headers);
+}
+"""
+cursor = [8, 11]
+expect = """
+export async function getUser(id: string) {
+    const response = await fetch(`/api/users/${id}`);
+    if (!response.ok) throw new HttpError(response.status);
+    return parseUser(await response.json());
+}
+
+export async function getTeam(id: string) {
+    const reply = await fetch(`/api/teams/${id}`);
+    if (!reply.ok) throw new HttpError(reply.status);
+    return parseTeam(await reply.json(), reply.headers);
+}
+"""
+par = ': ",+2s/" <C-r><C-w> "/reply/g" <CR>'
+
+[[rep]]
+goal = "Rename `transactions_by_account` to `txs`."
+start = """
+def summarize(transactions_by_account):
+    total = sum(len(t) for t in transactions_by_account.values())
+    busiest = max(transactions_by_account, key=lambda a: len(transactions_by_account[a]))
+    quiet = [a for a in transactions_by_account if not transactions_by_account[a]]
+    return total, busiest, quiet
+"""
+cursor = [1, 15]
+expect = """
+def summarize(txs):
+    total = sum(len(t) for t in txs.values())
+    busiest = max(txs, key=lambda a: len(txs[a]))
+    quiet = [a for a in txs if not txs[a]]
+    return total, busiest, quiet
+"""
+par = ': "%s/" <C-r><C-w> "/txs/g" <CR>'
+
+[[rep]]
+goal = "Replace the magic number `10485760` with the constant under the cursor."
+start = """
+pub const MAX_UPLOAD_BYTES: usize = 10 * 1024 * 1024;
+
+pub fn check(len: usize) -> Result<(), UploadError> {
+    if len > 10485760 {
+        return Err(UploadError::TooLarge { len, max: 10485760 });
+    }
+    Ok(())
+}
+
+pub fn chunks(len: usize) -> usize {
+    len.div_ceil(10485760)
+}
+"""
+cursor = [1, 11]
+expect = """
+pub const MAX_UPLOAD_BYTES: usize = 10 * 1024 * 1024;
+
+pub fn check(len: usize) -> Result<(), UploadError> {
+    if len > MAX_UPLOAD_BYTES {
+        return Err(UploadError::TooLarge { len, max: MAX_UPLOAD_BYTES });
+    }
+    Ok(())
+}
+
+pub fn chunks(len: usize) -> usize {
+    len.div_ceil(MAX_UPLOAD_BYTES)
+}
+"""
+par = ': "%s/10485760/" <C-r><C-w> <CR>'

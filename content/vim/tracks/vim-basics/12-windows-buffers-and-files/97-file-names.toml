@@ -1,0 +1,74 @@
+id = "vim-basics/97"
+title = "Files from the command line"
+kind = "learn"
+new_keys = ["%", "%:h", "%:r", ":e"]
+guided = 3
+why = """
+On the command line `%` stands for the current file's name, `%:h` for its folder (the head) and `%:r` for the
+name without its extension (the root); `%:t` is the name without the folder. So from `src/api/routes.rs`,
+`:e %:h/auth.rs` opens `src/api/auth.rs` and `:e %:r.test.ts` opens the test next to a TypeScript file, with
+no long paths to type. These reps run in your Neovim.
+"""
+
+[[rep]]
+goal = "From `src/api/routes.rs`, open its sibling `src/api/auth.rs` with `:e %:h/auth.rs`."
+start = """
+pub fn routes() -> Router {
+    Router::new().nest("/auth", auth::router())
+}
+"""
+cursor = [2, 32]
+par = ': "e %:h/auth.rs" <CR>'
+verify = false
+
+[[rep]]
+goal = "From `web/src/cart.ts`, open the test beside it, `web/src/cart.test.ts`, with `:e %:r.test.ts`."
+start = """
+export function total(lines: Line[]): number {
+    return lines.reduce((sum, l) => sum + l.price * l.quantity, 0);
+}
+"""
+cursor = [1, 17]
+par = ': "e %:r.test.ts" <CR>'
+verify = false
+
+[[rep]]
+goal = "Create a new module file next to this one: `:e %:h/cache.rs`."
+start = """
+mod store;
+mod cache;
+"""
+cursor = [2, 5]
+par = ': "e %:h/cache.rs" <CR>'
+verify = false
+
+[[rep]]
+goal = "From `docs/DEPLOY.md`, open `docs/BACKUP.md` with `:e %:h/BACKUP.md`, then come back with `Ctrl-^`."
+start = """
+# Deploy
+
+Take a backup first: see BACKUP.md.
+"""
+cursor = [3, 26]
+target = [3, 26]
+par = ': "e %:h/BACKUP.md" <CR> <C-^>'
+verify = false
+
+[[rep]]
+goal = "From `migrations/0007_attempts.up.sql`, open the matching down file: `:e %:r:r.down.sql` (`%:r` twice strips `.up.sql`)."
+start = """
+CREATE TABLE attempts (id bigserial PRIMARY KEY, lesson text NOT NULL);
+"""
+cursor = [1, 14]
+par = ': "e %:r:r.down.sql" <CR>'
+verify = false
+
+[[rep]]
+goal = "Open the folder of the current file in the file browser with `:e %:h`, to see what else is there."
+start = """
+pub mod lex;
+pub mod parse;
+"""
+cursor = [1, 9]
+par = ': "e %:h" <CR>'
+verify = false

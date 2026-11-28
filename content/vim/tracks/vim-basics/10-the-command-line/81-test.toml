@@ -1,0 +1,128 @@
+id = "vim-basics/81"
+title = "Test: the command line"
+kind = "test"
+new_keys = []
+why = "Every command from this section, no hints. Three stars or more marks the section as done."
+
+[[rep]]
+goal = "Rename `DIR` to `WORK`."
+start = """
+#!/bin/sh
+DIR=$(mktemp -d)
+trap 'rm -rf "$DIR"' EXIT
+git clone --depth 1 "$REPO" "$DIR"
+cd "$DIR" && cargo build --release
+cp "$DIR/target/release/anneal" /usr/local/bin/
+"""
+cursor = [1, 1]
+expect = """
+#!/bin/sh
+WORK=$(mktemp -d)
+trap 'rm -rf "$WORK"' EXIT
+git clone --depth 1 "$REPO" "$WORK"
+cd "$WORK" && cargo build --release
+cp "$WORK/target/release/anneal" /usr/local/bin/
+"""
+par = ': "%s/DIR/WORK" <CR>'
+
+[[rep]]
+goal = "Delete the dev-only requirements."
+start = """
+fastapi==0.115.0
+pytest==8.3.3  # dev
+uvicorn==0.30.6
+ruff==0.6.9  # dev
+sqlalchemy==2.0.35
+mypy==1.11.2  # dev
+httpx==0.27.2
+"""
+cursor = [1, 1]
+expect = """
+fastapi==0.115.0
+uvicorn==0.30.6
+sqlalchemy==2.0.35
+httpx==0.27.2
+"""
+par = ': "g/#/d" <CR>'
+
+[[rep]]
+goal = "Use double quotes in `LIMITS`, as in `DEFAULTS`."
+start = """
+import os
+
+
+DEFAULTS = {
+    "host": "127.0.0.1",
+    "port": 8080,
+}
+
+LIMITS = {
+    'max_body': 1_048_576,
+    'max_conns': 512,
+    'timeout': 30,
+}
+"""
+cursor = [11, 5]
+expect = """
+import os
+
+
+DEFAULTS = {
+    "host": "127.0.0.1",
+    "port": 8080,
+}
+
+LIMITS = {
+    "max_body": 1_048_576,
+    "max_conns": 512,
+    "timeout": 30,
+}
+"""
+par = """vip : "s/'/\\"/g" <CR>"""
+
+[[rep]]
+goal = "Make every line a checklist item, keeping the nesting."
+start = """
+Release 0.5
+  Write the changelog
+  Tag the commit
+    Push the tag
+Announce
+  Post in the channel
+"""
+cursor = [3, 3]
+expect = """
+- [ ] Release 0.5
+  - [ ] Write the changelog
+  - [ ] Tag the commit
+    - [ ] Push the tag
+- [ ] Announce
+  - [ ] Post in the channel
+"""
+par = ': "%norm I- [ ] " <CR>'
+
+[[rep]]
+goal = "Give `lint` the same `retry` line as `test` (line 3), below its image."
+start = """
+test:
+  image: rust:1.82
+  retry: 2
+  script: cargo test
+
+lint:
+  image: rust:1.82
+  script: cargo clippy -- -D warnings
+"""
+cursor = [7, 3]
+expect = """
+test:
+  image: rust:1.82
+  retry: 2
+  script: cargo test
+
+lint:
+  image: rust:1.82
+  retry: 2
+  script: cargo clippy -- -D warnings
+"""
+par = ': "3t." <CR>'

@@ -1,0 +1,79 @@
+id = "vim-basics/98"
+title = "A tour of a project"
+kind = "practice"
+new_keys = []
+why = """
+No new keys: splits, buffers, `gf` and file names together, with the edits from earlier sections. Each rep moves
+between files of a small project; the goal names the files and the change. These reps run in your Neovim.
+"""
+
+[[rep]]
+goal = "Put the test beside the code: split side by side, and open `cart.test.ts` (next to `cart.ts`) in the new window."
+start = """
+export function total(lines: Line[]): number {
+    return lines.reduce((sum, l) => sum + l.price * l.quantity, 0);
+}
+"""
+cursor = [1, 17]
+par = '<C-w>v : "e %:r.test.ts" <CR>'
+verify = false
+
+[[rep]]
+goal = "Follow the config path with `gf`, change the port from 8080 to 9090 there, and come back with `Ctrl-o`."
+start = """
+// Reads config/anneal.toml at startup.
+pub fn load() -> Config {
+    Config::from_file("config/anneal.toml")
+}
+"""
+cursor = [3, 25]
+target = [3, 25]
+par = 'gf : "%s/8080/9090" <CR> <C-o>'
+verify = false
+
+[[rep]]
+goal = "Copy the column name from the schema buffer: `:b sch`, find `expires_at`, yank it, `Ctrl-^` back, and put it in the empty `ORDER BY`."
+start = """
+SELECT id, account_id FROM sessions ORDER BY ;
+"""
+cursor = [1, 45]
+expect = """
+SELECT id, account_id FROM sessions ORDER BY expires_at;
+"""
+par = ': "b sch" <CR> / "exp" <CR> yiw <C-^> P'
+verify = false
+
+[[rep]]
+goal = "Open `lex.rs` from the comment in a split, make that split full width at the bottom with `Ctrl-w J`, then keep only it with `Ctrl-w o`."
+start = """
+// tokens come from src/lex.rs
+mod lex;
+"""
+cursor = [1, 22]
+par = "<C-w>f <C-w>J <C-w>o"
+verify = false
+
+[[rep]]
+goal = "Rename `get_all` to `list` here and in the sibling `store.rs`: `:s` here, `:e %:h/store.rs`, `:%s` there, `Ctrl-^` back."
+start = """
+let sessions = store.get_all(account_id).await?;
+"""
+cursor = [1, 22]
+expect = """
+let sessions = store.list(account_id).await?;
+"""
+par = ': "s/get_all/list" <CR> : "e %:h/store.rs" <CR> : "%s/get_all/list/g" <CR> <C-^>'
+verify = false
+
+[[rep]]
+goal = "Split, switch the new window to the README with `:b READ`, copy its first line, go back down with `Ctrl-w j` and put it below the cursor."
+start = """
+//! anneal-cli
+"""
+cursor = [1, 1]
+expect = """
+//! anneal-cli
+# anneal
+"""
+par = '<C-w>s : "b READ" <CR> yy <C-w>j p'
+verify = false

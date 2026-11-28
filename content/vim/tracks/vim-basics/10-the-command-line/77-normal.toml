@@ -1,0 +1,173 @@
+id = "vim-basics/77"
+title = "Normal on many lines"
+kind = "learn"
+new_keys = [":norm", ":'<,'>norm", ":g/pat/norm"]
+guided = 3
+why = """
+`:norm` runs Normal-mode keys on every line of a range, starting each line at its first column: `:%norm I// `
+comments every line at its own indent, which a block insert cannot do on jagged lines. Insert mode ends by
+itself at the end of the keys, so there is no `Esc` to type. With `:g/pat/norm` it runs only on the matching
+lines, wherever they are.
+"""
+
+[[rep]]
+goal = "Comment out every line at its own indent."
+start = """
+function retry(fn, times) {
+    for (let i = 0; i < times; i++) {
+        try {
+            return fn();
+        } catch (e) {
+            if (i === times - 1) throw e;
+        }
+    }
+}
+"""
+cursor = [5, 9]
+expect = """
+// function retry(fn, times) {
+    // for (let i = 0; i < times; i++) {
+        // try {
+            // return fn();
+        // } catch (e) {
+            // if (i === times - 1) throw e;
+        // }
+    // }
+// }
+"""
+par = ': "%norm I// " <CR>'
+
+[[rep]]
+goal = "Stub out `main`: comment out its whole body with a selection."
+start = """
+fn main() {
+    let path = std::env::args().nth(1).expect("usage: wc FILE");
+    let text = std::fs::read_to_string(&path).unwrap();
+    let mut longest = 0;
+    for line in text.lines() {
+        if line.len() > longest {
+            longest = line.len();
+        }
+    }
+    println!("lines: {}", text.lines().count());
+    println!("words: {}", text.split_whitespace().count());
+    println!("bytes: {}", text.len());
+    println!("longest: {longest}");
+}
+"""
+cursor = [4, 5]
+expect = """
+fn main() {
+    // let path = std::env::args().nth(1).expect("usage: wc FILE");
+    // let text = std::fs::read_to_string(&path).unwrap();
+    // let mut longest = 0;
+    // for line in text.lines() {
+        // if line.len() > longest {
+            // longest = line.len();
+        // }
+    // }
+    // println!("lines: {}", text.lines().count());
+    // println!("words: {}", text.split_whitespace().count());
+    // println!("bytes: {}", text.len());
+    // println!("longest: {longest}");
+}
+"""
+par = 'vi{ : "norm I// " <CR>'
+
+[[rep]]
+goal = "Comment out every debug print, each at its own indent."
+start = """
+fn settle(accounts: &mut [Account], tx: &Tx) -> Result<(), Error> {
+    eprintln!("settle {tx:?}");
+    let from = &mut accounts[tx.from];
+    dbg!(from.balance);
+    if from.balance < tx.amount {
+        println!("insufficient: {}", from.balance);
+        return Err(Error::Insufficient);
+    }
+    from.balance -= tx.amount;
+    accounts[tx.to].balance += tx.amount;
+    dbg!(accounts[tx.to].balance);
+    eprintln!("settled");
+    Ok(())
+}
+"""
+cursor = [1, 1]
+expect = """
+fn settle(accounts: &mut [Account], tx: &Tx) -> Result<(), Error> {
+    // eprintln!("settle {tx:?}");
+    let from = &mut accounts[tx.from];
+    // dbg!(from.balance);
+    if from.balance < tx.amount {
+        // println!("insufficient: {}", from.balance);
+        return Err(Error::Insufficient);
+    }
+    from.balance -= tx.amount;
+    accounts[tx.to].balance += tx.amount;
+    // dbg!(accounts[tx.to].balance);
+    // eprintln!("settled");
+    Ok(())
+}
+"""
+par = ': "g/!/norm I// " <CR>'
+
+[[rep]]
+goal = "Uppercase every variable name."
+start = """
+database_url=postgres://localhost/anneal
+redis_url=redis://localhost:6379
+bind_addr=0.0.0.0:8080
+log_level=info
+session_secret=change-me
+"""
+cursor = [3, 1]
+expect = """
+DATABASE_URL=postgres://localhost/anneal
+REDIS_URL=redis://localhost:6379
+BIND_ADDR=0.0.0.0:8080
+LOG_LEVEL=info
+SESSION_SECRET=change-me
+"""
+par = ': "%norm gUe" <CR>'
+
+[[rep]]
+goal = "Make every line a list item, keeping the nesting."
+start = """
+Setup
+  Install Neovim
+  Clone the repo
+Daily
+  One Basics lesson
+  Ten minutes of Jungle
+"""
+cursor = [1, 1]
+expect = """
+- Setup
+  - Install Neovim
+  - Clone the repo
+- Daily
+  - One Basics lesson
+  - Ten minutes of Jungle
+"""
+par = ': "%norm I- " <CR>'
+
+[[rep]]
+goal = "Comment out the whole file, each line at its own indent."
+start = """
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --workspace
+"""
+cursor = [4, 5]
+expect = """
+# jobs:
+  # test:
+    # runs-on: ubuntu-24.04
+    # steps:
+      # - uses: actions/checkout@v4
+      # - run: cargo test --workspace
+"""
+par = ': "%norm I# " <CR>'

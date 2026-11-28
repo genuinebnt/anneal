@@ -1,0 +1,167 @@
+id = "vim-basics/82"
+title = "Back and forward"
+kind = "learn"
+new_keys = ["Ctrl-o", "Ctrl-i"]
+guided = 3
+why = """
+Every jump (`G`, `gg`, `12G`, a search, `*`, `%`, `{`, `}`) leaves the old spot in the jump list. `Ctrl-o` goes
+back to it, at the exact column, and `Ctrl-i` goes forward again. Jump away to copy something, `Ctrl-o`, put it:
+the way back costs one key. Plain moves like `j` and `w` are not jumps and are not remembered.
+"""
+config_note = "In your LazyVim, `Tab` goes to the next buffer, and most terminals send `Tab` for `Ctrl-i`, so `Ctrl-i` may switch buffers there instead of jumping forward."
+
+[[rep]]
+goal = "Copy the error message from line 4 into the empty `match=\"\"`."
+start = """
+def parse_port(text):
+    port = int(text)
+    if not 0 < port < 65536:
+        raise ValueError("port must be between 1 and 65535")
+    return port
+
+
+def test_parse_port_rejects_zero():
+    with pytest.raises(ValueError, match=""):
+        parse_port("0")
+"""
+cursor = [9, 43]
+expect = """
+def parse_port(text):
+    port = int(text)
+    if not 0 < port < 65536:
+        raise ValueError("port must be between 1 and 65535")
+    return port
+
+
+def test_parse_port_rejects_zero():
+    with pytest.raises(ValueError, match="port must be between 1 and 65535"):
+        parse_port("0")
+"""
+par = '4G yi" <C-o> P'
+
+[[rep]]
+goal = "Copy the URL from the comment at the bottom into `fetch('')`."
+start = """
+export async function ping(): Promise<boolean> {
+    const res = await fetch('');
+    return res.ok;
+}
+
+// Health endpoint of the staging API
+// https://staging.anneal.dev/api/health
+"""
+cursor = [2, 30]
+expect = """
+export async function ping(): Promise<boolean> {
+    const res = await fetch('https://staging.anneal.dev/api/health');
+    return res.ok;
+}
+
+// Health endpoint of the staging API
+// https://staging.anneal.dev/api/health
+"""
+par = "G yiW <C-o> P"
+
+[[rep]]
+goal = "Copy the old timeout into the brackets on line 2, then make it `120`: `9G` there, `Ctrl-o` back, `Ctrl-i` there again."
+start = """
+# Changed in 0.5:
+# timeout: [] -> 120
+
+import os
+
+
+def defaults():
+    return {
+        "timeout": 30,
+        "retries": 3,
+    }
+"""
+cursor = [2, 13]
+expect = """
+# Changed in 0.5:
+# timeout: [30] -> 120
+
+import os
+
+
+def defaults():
+    return {
+        "timeout": 120,
+        "retries": 3,
+    }
+"""
+par = '9G f3 ye <C-o> P <C-i> cw "120" <Esc>'
+
+[[rep]]
+goal = "Fill both empty links from the references at the bottom."
+start = """
+# Deploy
+
+Run the backup first ([how]()), then push ([why]()).
+
+CI builds the image and restarts the service.
+
+[backup]: docs/DEPLOY.md#backup
+[ci]: .github/workflows/deploy.yml
+"""
+cursor = [3, 29]
+expect = """
+# Deploy
+
+Run the backup first ([how](docs/DEPLOY.md#backup)), then push ([why](.github/workflows/deploy.yml)).
+
+CI builds the image and restarts the service.
+
+[backup]: docs/DEPLOY.md#backup
+[ci]: .github/workflows/deploy.yml
+"""
+par = "7G yiW <C-o> P 3f) G yiW <C-o> P"
+
+[[rep]]
+goal = "Give `connect_with_timeout` the same first arguments as `connect`."
+start = """
+fn connect(host: &str, port: u16, tls: bool) -> Conn {
+    todo!()
+}
+
+/// Same arguments as `connect`, plus a timeout.
+fn connect_with_timeout(, timeout: Duration) -> Conn {
+    todo!()
+}
+"""
+cursor = [6, 25]
+expect = """
+fn connect(host: &str, port: u16, tls: bool) -> Conn {
+    todo!()
+}
+
+/// Same arguments as `connect`, plus a timeout.
+fn connect_with_timeout(host: &str, port: u16, tls: bool, timeout: Duration) -> Conn {
+    todo!()
+}
+"""
+par = "gg yi( <C-o> P"
+
+[[rep]]
+goal = "Write both defaults into the doc comment's empty backticks."
+start = """
+/// Uses DEFAULT_REGION (``) and DEFAULT_BUCKET (``).
+pub fn client() -> Client {
+    Client::new(DEFAULT_REGION, DEFAULT_BUCKET)
+}
+
+const DEFAULT_REGION: &str = "eu-central-1";
+const DEFAULT_BUCKET: &str = "anneal-backups";
+"""
+cursor = [1, 27]
+expect = """
+/// Uses DEFAULT_REGION (`eu-central-1`) and DEFAULT_BUCKET (`anneal-backups`).
+pub fn client() -> Client {
+    Client::new(DEFAULT_REGION, DEFAULT_BUCKET)
+}
+
+const DEFAULT_REGION: &str = "eu-central-1";
+const DEFAULT_BUCKET: &str = "anneal-backups";
+"""
+par = '6G yi" <C-o> P $ F` G 0 yi" <C-o> P'

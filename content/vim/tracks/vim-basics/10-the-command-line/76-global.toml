@@ -1,0 +1,166 @@
+id = "vim-basics/76"
+title = "Global"
+kind = "learn"
+new_keys = [":g/pat/d", ":v/pat/d"]
+guided = 3
+why = """
+`:g/pat/d` deletes every line that matches `pat`, wherever it is; `:v/pat/d` deletes every line that does not,
+so only the matches stay. The pattern only has to pick out the right lines, so look for the shortest text that
+they alone contain: `!` finds every `dbg!`, `"` every line with a string, and `^$` is an empty line.
+"""
+
+[[rep]]
+goal = "Delete every `dbg!` line."
+start = """
+fn checksum(data: &[u8]) -> u32 {
+    let mut a: u32 = 1;
+    let mut b: u32 = 0;
+    dbg!(data.len());
+    for &byte in data {
+        a = (a + byte as u32) % 65521;
+        dbg!(a);
+        b = (b + a) % 65521;
+        dbg!(b);
+    }
+    dbg!(a, b);
+    (b << 16) | a
+}
+"""
+cursor = [1, 1]
+expect = """
+fn checksum(data: &[u8]) -> u32 {
+    let mut a: u32 = 1;
+    let mut b: u32 = 0;
+    for &byte in data {
+        a = (a + byte as u32) % 65521;
+        b = (b + a) % 65521;
+    }
+    (b << 16) | a
+}
+"""
+par = ': "g/!/d" <CR>'
+
+[[rep]]
+goal = "Keep only the `fix:` commits."
+start = """
+a1f3e2c feat: add course lint
+9b2d417 fix: keep the column on G
+3c8e5a0 docs: progress for batch 12
+d2c4b70 test: cover the empty buffer
+e7d9b61 fix: escape < in par keys
+4f0a2c8 chore: bump nvim to 0.11
+b5e1d93 fix: hide scrollbars in Firefox
+0c6f7a4 feat: vim key profile
+"""
+cursor = [1, 1]
+expect = """
+9b2d417 fix: keep the column on G
+e7d9b61 fix: escape < in par keys
+b5e1d93 fix: hide scrollbars in Firefox
+"""
+par = ': "v/x/d" <CR>'
+
+[[rep]]
+goal = "Make the list tight: delete every empty line."
+start = """
+- Install Neovim 0.11 or later
+
+- Clone the repository
+
+- Run `cargo build`
+
+- Start the API with `cargo run -p anneal-api`
+
+- Open the web app on port 5173
+
+- Sign in with the owner account
+"""
+cursor = [1, 1]
+expect = """
+- Install Neovim 0.11 or later
+- Clone the repository
+- Run `cargo build`
+- Start the API with `cargo run -p anneal-api`
+- Open the web app on port 5173
+- Sign in with the owner account
+"""
+par = ': "g/^$/d" <CR>'
+
+[[rep]]
+goal = "Delete every `console.log` line."
+start = """
+export async function sync(api: Api, store: Store) {
+    console.log("sync start");
+    const remote = await api.list();
+    console.log("remote", remote.length);
+    const local = store.all();
+    const diff = compare(local, remote);
+    console.log("diff", diff);
+    await store.apply(diff);
+    console.log("sync done");
+}
+"""
+cursor = [1, 1]
+expect = """
+export async function sync(api: Api, store: Store) {
+    const remote = await api.list();
+    const local = store.all();
+    const diff = compare(local, remote);
+    await store.apply(diff);
+}
+"""
+par = ': "g/\"/d" <CR>'
+
+[[rep]]
+goal = "Strip the comment lines."
+start = """
+# Server settings
+[server]
+# bind on every interface
+host = "0.0.0.0"
+port = 8080
+# seconds
+timeout = 30
+
+# Database
+[database]
+url = "postgres://localhost/anneal"
+# keep it small on the VPS
+pool = 4
+"""
+cursor = [1, 1]
+expect = """
+[server]
+host = "0.0.0.0"
+port = 8080
+timeout = 30
+
+[database]
+url = "postgres://localhost/anneal"
+pool = 4
+"""
+par = ': "g/#/d" <CR>'
+
+[[rep]]
+goal = "Keep only the headings, as an outline."
+start = """
+# anneal
+Personal interview-prep platform.
+## Run it
+Start the API, then the web app.
+### The API
+`cargo run -p anneal-api`
+### The web app
+`npm run dev` in `web/`
+## Ship it
+Push to master; CI deploys.
+"""
+cursor = [1, 1]
+expect = """
+# anneal
+## Run it
+### The API
+### The web app
+## Ship it
+"""
+par = ': "v/#/d" <CR>'

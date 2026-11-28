@@ -1,0 +1,197 @@
+id = "vim-basics/75"
+title = "Ranges"
+kind = "learn"
+new_keys = [":3,9", ":.,+5", ":'<,'>"]
+guided = 3
+why = """
+A range before the command limits it to some lines: `:4,6s/;/,/g` works on lines 4 to 6. `.` is the cursor's
+line, `+2` and `-1` count from it (`:.,+5`), a bare `+` or `-` is one line away, and a missing first number means
+`.`. Press `:` in Visual mode and Vim types `:'<,'>` for you, the selected lines, so `vip:` is a range of one
+paragraph in four keys.
+"""
+
+[[rep]]
+goal = "Make the three test rows (lines 4 to 6) use commas; leave every other `;` alone."
+start = """
+#[test]
+fn parses_rows() {
+    let rows = [
+        "id;name;email",
+        "1;ada;ada@example.com",
+        "2;linus;linus@example.com",
+    ];
+    assert_eq!(parse(&rows.join("\\n"), ',').len(), 3);
+}
+"""
+cursor = [1, 1]
+expect = """
+#[test]
+fn parses_rows() {
+    let rows = [
+        "id,name,email",
+        "1,ada,ada@example.com",
+        "2,linus,linus@example.com",
+    ];
+    assert_eq!(parse(&rows.join("\\n"), ',').len(), 3);
+}
+"""
+par = ': "4,6s/;/,/g" <CR>'
+
+[[rep]]
+goal = "Widen `add`, `sub` and `mul` to `i64`: the line above the cursor, this one and the one below."
+start = """
+//! Arithmetic for the calculator.
+//!
+//! Integer ops wrap on overflow; float ops follow IEEE 754.
+
+pub mod ops {
+    pub fn neg(a: i32) -> i32 { a.wrapping_neg() }
+    pub fn abs(a: i32) -> i32 { a.wrapping_abs() }
+    pub fn min(a: i32, b: i32) -> i32 { a.min(b) }
+    pub fn max(a: i32, b: i32) -> i32 { a.max(b) }
+    pub fn add(a: i32, b: i32) -> i32 { a.wrapping_add(b) }
+    pub fn sub(a: i32, b: i32) -> i32 { a.wrapping_sub(b) }
+    pub fn mul(a: i32, b: i32) -> i32 { a.wrapping_mul(b) }
+    pub fn div(a: f64, b: f64) -> f64 { a / b }
+}
+"""
+cursor = [11, 12]
+expect = """
+//! Arithmetic for the calculator.
+//!
+//! Integer ops wrap on overflow; float ops follow IEEE 754.
+
+pub mod ops {
+    pub fn neg(a: i32) -> i32 { a.wrapping_neg() }
+    pub fn abs(a: i32) -> i32 { a.wrapping_abs() }
+    pub fn min(a: i32, b: i32) -> i32 { a.min(b) }
+    pub fn max(a: i32, b: i32) -> i32 { a.max(b) }
+    pub fn add(a: i64, b: i64) -> i64 { a.wrapping_add(b) }
+    pub fn sub(a: i64, b: i64) -> i64 { a.wrapping_sub(b) }
+    pub fn mul(a: i64, b: i64) -> i64 { a.wrapping_mul(b) }
+    pub fn div(a: f64, b: f64) -> f64 { a / b }
+}
+"""
+par = ': "-,+s/32/64/g" <CR>'
+
+[[rep]]
+goal = "In the `events` inserts only, use `DEFAULT` instead of `NULL`."
+start = """
+CREATE TABLE staging (id int, note text, tag text, src text);
+INSERT INTO staging VALUES (1, NULL, NULL, 'csv');
+INSERT INTO staging VALUES (2, NULL, NULL, 'csv');
+
+CREATE TABLE events (
+    id serial PRIMARY KEY,
+    kind text NOT NULL,
+    at timestamptz NOT NULL DEFAULT now()
+);
+
+INSERT INTO events VALUES (NULL, 'boot', NULL);
+INSERT INTO events VALUES (NULL, 'login', NULL);
+INSERT INTO events VALUES (NULL, 'logout', NULL);
+"""
+cursor = [12, 1]
+expect = """
+CREATE TABLE staging (id int, note text, tag text, src text);
+INSERT INTO staging VALUES (1, NULL, NULL, 'csv');
+INSERT INTO staging VALUES (2, NULL, NULL, 'csv');
+
+CREATE TABLE events (
+    id serial PRIMARY KEY,
+    kind text NOT NULL,
+    at timestamptz NOT NULL DEFAULT now()
+);
+
+INSERT INTO events VALUES (DEFAULT, 'boot', DEFAULT);
+INSERT INTO events VALUES (DEFAULT, 'login', DEFAULT);
+INSERT INTO events VALUES (DEFAULT, 'logout', DEFAULT);
+"""
+par = 'vip : "s/NULL/DEFAULT/g" <CR>'
+
+[[rep]]
+goal = "Turn the `var`s inside the function (lines 4 to 7) into `let`; the global stays."
+start = """
+var DEBUG = false;
+
+function total(items) {
+    var sum = 0;
+    for (var i = 0; i < items.length; i++) {
+        var item = items[i];
+        var price = item.price * item.qty;
+        sum += price;
+    }
+    return sum;
+}
+"""
+cursor = [1, 5]
+expect = """
+var DEBUG = false;
+
+function total(items) {
+    let sum = 0;
+    for (let i = 0; i < items.length; i++) {
+        let item = items[i];
+        let price = item.price * item.qty;
+        sum += price;
+    }
+    return sum;
+}
+"""
+par = ': "4,7s/var/let" <CR>'
+
+[[rep]]
+goal = "Rename `cur` to `node` in `reverse` only."
+start = """
+def length(head):
+    n, cur = 0, head
+    while cur:
+        n, cur = n + 1, cur.next
+    return n
+
+
+def reverse(head):
+    prev, cur = None, head
+    while cur:
+        cur.next, prev, cur = prev, cur, cur.next
+    return prev
+"""
+cursor = [10, 5]
+expect = """
+def length(head):
+    n, cur = 0, head
+    while cur:
+        n, cur = n + 1, cur.next
+    return n
+
+
+def reverse(head):
+    prev, node = None, head
+    while node:
+        node.next, prev, node = prev, node, node.next
+    return prev
+"""
+par = 'vip : "s/cur/node/g" <CR>'
+
+[[rep]]
+goal = "Install YAML configs instead of TOML (lines 3 to 5); the backup on line 7 stays TOML."
+start = """
+#!/bin/sh
+set -eu
+cp config/app.toml /etc/anneal/app.toml
+cp config/log.toml /etc/anneal/log.toml
+cp config/db.toml /etc/anneal/db.toml
+systemctl restart anneal
+cp config/app.toml backup/app.toml
+"""
+cursor = [1, 1]
+expect = """
+#!/bin/sh
+set -eu
+cp config/app.yaml /etc/anneal/app.yaml
+cp config/log.yaml /etc/anneal/log.yaml
+cp config/db.yaml /etc/anneal/db.yaml
+systemctl restart anneal
+cp config/app.toml backup/app.toml
+"""
+par = ': "3,5s/toml/yaml/g" <CR>'

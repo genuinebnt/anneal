@@ -1,0 +1,138 @@
+id = "vim-basics/86"
+title = "Search offsets"
+kind = "learn"
+new_keys = ["/pat/e", "/pat/+2"]
+guided = 3
+why = """
+An offset after the pattern says where to land: `/pat/e` on the last character of the match, `/pat/+2` at the
+start of the line two below it, `/pat/+` one below, `/pat/-` one above. `n` and `N` keep the offset, so
+`/alue/e` then `a` and `n` `.` add text after every `value`, and `/#/+` reaches the line after each comment.
+"""
+
+[[rep]]
+goal = "Trim every text field: add `.trim()` after each `.value` (not after `valueAsArray`)."
+start = """
+const clue = form.clue.value;
+const email = form.email.value.toLowerCase();
+const city = form.city.value || "Berlin";
+const tags = form.tags.valueAsArray ?? [];
+"""
+cursor = [1, 1]
+expect = """
+const clue = form.clue.value.trim();
+const email = form.email.value.trim().toLowerCase();
+const city = form.city.value.trim() || "Berlin";
+const tags = form.tags.valueAsArray ?? [];
+"""
+par = '/ "alue/e" <CR> a ".trim()" <Esc> n . n .'
+
+[[rep]]
+goal = "Comment out the call right after each `FIXME`, at its own indent."
+start = """
+def test_all():
+    # FIXME: flaky on CI
+    check_upload()
+    check_login()
+    if NETWORK:
+        # FIXME: needs network
+        check_fetch()
+        check_sync()
+    # FIXME: slow
+    check_reindex()
+"""
+cursor = [1, 1]
+expect = """
+def test_all():
+    # FIXME: flaky on CI
+    # check_upload()
+    check_login()
+    if NETWORK:
+        # FIXME: needs network
+        # check_fetch()
+        check_sync()
+    # FIXME: slow
+    # check_reindex()
+"""
+par = '/ "#/+" <CR> I "# " <Esc> n . n .'
+
+[[rep]]
+goal = "Add `.unwrap()` after every `.lock()`."
+start = """
+let mut cache = self.cache.lock();
+let stats = self.stats.lock().clone();
+self.check().then(|| self.queue.lock().push(job));
+"""
+cursor = [1, 1]
+expect = """
+let mut cache = self.cache.lock().unwrap();
+let stats = self.stats.lock().unwrap().clone();
+self.check().then(|| self.queue.lock().unwrap().push(job));
+"""
+par = '/ "k()/e" <CR> a ".unwrap()" <Esc> n . n n .'
+
+[[rep]]
+goal = "Comment out the statement after each `Down` marker; never drop data."
+start = """
+-- +migrate Up
+CREATE TABLE teams (id bigserial PRIMARY KEY);
+-- +migrate Down
+DROP TABLE teams;
+-- +migrate Up
+ALTER TABLE users ADD COLUMN team_id bigint;
+-- +migrate Down
+UPDATE users SET team_id = NULL;
+"""
+cursor = [1, 1]
+expect = """
+-- +migrate Up
+CREATE TABLE teams (id bigserial PRIMARY KEY);
+-- +migrate Down
+-- DROP TABLE teams;
+-- +migrate Up
+ALTER TABLE users ADD COLUMN team_id bigint;
+-- +migrate Down
+-- UPDATE users SET team_id = NULL;
+"""
+par = '/ "w/+" <CR> I "-- " <Esc> n .'
+
+[[rep]]
+goal = "Comment out the step after each `needs secrets` note."
+start = """
+jobs:
+  release:
+    steps:
+      - uses: actions/checkout@v4
+      # needs secrets: skip on forks
+      - run: cargo publish --dry-run
+      - run: cargo test --workspace
+      # needs secrets: skip on forks
+      - uses: ncipollo/release-action@v1
+"""
+cursor = [1, 1]
+expect = """
+jobs:
+  release:
+    steps:
+      - uses: actions/checkout@v4
+      # needs secrets: skip on forks
+      # - run: cargo publish --dry-run
+      - run: cargo test --workspace
+      # needs secrets: skip on forks
+      # - uses: ncipollo/release-action@v1
+"""
+par = '/ "#/+" <CR> I "# " <Esc> n .'
+
+[[rep]]
+goal = "Strip every scraped text: add `.strip()` after each `.text`."
+start = """
+title = soup.find("h1").text
+author = soup.find("h1").find_next("span").text
+body = "\\n".join(p.text for p in soup.select("article p"))
+"""
+cursor = [1, 1]
+expect = """
+title = soup.find("h1").text.strip()
+author = soup.find("h1").find_next("span").text.strip()
+body = "\\n".join(p.text.strip() for p in soup.select("article p"))
+"""
+par = '/ "xt/e" <CR> a ".strip()" <Esc> n n . n .'

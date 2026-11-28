@@ -1,0 +1,54 @@
+id = "vim-basics/99"
+title = "Three files, one fix"
+kind = "golf"
+new_keys = []
+why = """
+One change that touches three files. Switch with `:b part`, `Ctrl-^` and `%:h`, change with `:%s` and the keys
+from earlier sections, and use `Ctrl-r Ctrl-w` while the cursor is still on the name. Par is the fewest keys
+with what Basics teaches; these reps run in your Neovim.
+"""
+
+[[rep]]
+goal = "Rename `parse_port` to `port_from` in `config.rs` (here), `main.rs` and `tests/config.rs`."
+start = """
+pub fn parse_port(text: &str) -> Result<u16, ConfigError> {
+    text.parse().map_err(|_| ConfigError::Port(text.into()))
+}
+"""
+cursor = [1, 8]
+expect = """
+pub fn port_from(text: &str) -> Result<u16, ConfigError> {
+    text.parse().map_err(|_| ConfigError::Port(text.into()))
+}
+"""
+par = ': "%s/" <C-r><C-w> "/port_from/g" <CR> : "b mai" <CR> : "%s/parse_port/port_from/g" <CR> : "b tes" <CR> : "%s/parse_port/port_from/g" <CR>'
+verify = false
+
+[[rep]]
+goal = "The schema moved to `db/schema.sql`: fix the path here, follow it with `gf` to check it opens, and come back with `Ctrl-^`; then fix it in `README.md` with `:b READ`."
+start = """
+const SCHEMA: &str = include_str!("../schema.sql");
+"""
+cursor = [1, 36]
+expect = """
+const SCHEMA: &str = include_str!("../db/schema.sql");
+"""
+par = 'f/ a "db/" <Esc> gf <C-^> : "b READ" <CR> : "%s/schema.sql/db\/schema.sql/" <CR>'
+verify = false
+
+[[rep]]
+goal = "Add a `retries: u32` field: to the struct here (below `timeout`), then in `%:h/defaults.rs` add `retries: 3,` below `timeout`, and come back with `Ctrl-^`."
+start = """
+pub struct Config {
+    pub timeout: Duration,
+}
+"""
+cursor = [1, 1]
+expect = """
+pub struct Config {
+    pub timeout: Duration,
+    pub retries: u32,
+}
+"""
+par = 'j o "pub retries: u32," <Esc> : "e %:h/defaults.rs" <CR> / "ti" <CR> o "retries: 3," <Esc> <C-^>'
+verify = false

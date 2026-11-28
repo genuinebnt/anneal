@@ -1,0 +1,100 @@
+id = "vim-basics/84"
+title = "Where you last inserted"
+kind = "learn"
+new_keys = ["`.", "`^", "gi"]
+guided = 3
+why = """
+Two marks follow your edits: `` `. `` is where the last change was made and `` `^ `` is where you last left
+Insert mode, right after the text you typed. `gi` (from Insert mode keys) goes to `` `^ `` and starts typing again.
+Type the start of an edit, go and copy the rest, then `` `^ `` and `P` put it right after what you typed.
+"""
+
+[[rep]]
+goal = "Replace `TODO` with the condition from the comment above."
+start = """
+// retry on: errors.Is(err, context.DeadlineExceeded)
+if TODO {
+"""
+cursor = [2, 4]
+expect = """
+// retry on: errors.Is(err, context.DeadlineExceeded)
+if errors.Is(err, context.DeadlineExceeded) {
+"""
+par = "diw k 3w y$ `. P"
+
+[[rep]]
+goal = "Pass the default headers: type `, headers=` before the `)`, then copy the dict from line 1 after it."
+start = """
+DEFAULT_HEADERS = {"Accept": "application/json"}
+def get(url): return session.get(url)
+"""
+cursor = [2, 37]
+expect = """
+DEFAULT_HEADERS = {"Accept": "application/json"}
+def get(url): return session.get(url, headers={"Accept": "application/json"})
+"""
+par = 'i ", headers=" <Esc> k ya{ `^ P'
+
+[[rep]]
+goal = "Derive the traits each comment lists instead of the two `TODO`s."
+start = """
+// derive (Debug, Clone, Copy, PartialEq)
+#[derive(TODO)]
+struct Vec2 { x: f32, y: f32 }
+// derive (Debug, Clone, Default)
+#[derive(TODO)]
+struct Camera { pos: Vec2, zoom: f32 }
+"""
+cursor = [2, 10]
+expect = """
+// derive (Debug, Clone, Copy, PartialEq)
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Vec2 { x: f32, y: f32 }
+// derive (Debug, Clone, Default)
+#[derive(Debug, Clone, Default)]
+struct Camera { pos: Vec2, zoom: f32 }
+"""
+par = "diw k yi( `. P 3j 2b diw k yi( `. P"
+
+[[rep]]
+goal = "Add the column list from the comment to the index, after a space."
+start = """
+-- the index: (account_id, created_at DESC)
+CREATE INDEX ON events;
+"""
+cursor = [2, 23]
+expect = """
+-- the index: (account_id, created_at DESC)
+CREATE INDEX ON events (account_id, created_at DESC);
+"""
+par = 'i " " <Esc> k ya( `^ P'
+
+[[rep]]
+goal = "Pass the defaults to both calls: type `, headers=` and `, params=` before each `)`, copying each dict from the line above."
+start = """
+DEFAULT_HEADERS = {"Accept": "application/json"}
+def get(url): return session.get(url)
+DEFAULT_PARAMS = {"per_page": 100, "sort": "updated"}
+def page(url): return session.get(url)
+"""
+cursor = [2, 37]
+expect = """
+DEFAULT_HEADERS = {"Accept": "application/json"}
+def get(url): return session.get(url, headers={"Accept": "application/json"})
+DEFAULT_PARAMS = {"per_page": 100, "sort": "updated"}
+def page(url): return session.get(url, params={"per_page": 100, "sort": "updated"})
+"""
+par = 'i ", headers=" <Esc> k ya{ `^ P 2j i ", params=" <Esc> k ya{ `^ P'
+
+[[rep]]
+goal = "Build for arm64 too: add `, linux/arm64` to the list, copying the platform from the comment."
+start = """
+# arm64 too: platforms: [linux/amd64, linux/arm64]
+    platforms: [linux/amd64]
+"""
+cursor = [2, 28]
+expect = """
+# arm64 too: platforms: [linux/amd64, linux/arm64]
+    platforms: [linux/amd64, linux/arm64]
+"""
+par = 'i "," <Esc> k $ F<Space> yt] `^ P'

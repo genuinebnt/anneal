@@ -1,0 +1,105 @@
+id = "vim-basics/90"
+title = "Read a stack trace and walk it"
+kind = "golf"
+new_keys = []
+why = """
+The errors at the top name lines and columns. Read them all first, go to each line with `12G` or a short count,
+land on the spot with a find, fix it, and move on; order the fixes so each hop is short. Par is the fewest keys.
+"""
+
+[[rep]]
+goal = "Fix both errors: open the file with `newline=\"\"` (line 9) and sum `int(...)` amounts (line 13)."
+start = """
+# Traceback (most recent call last):
+#   File "report.py", line 9, in main: csv wants newline=""
+#   File "report.py", line 13, in total
+# TypeError: unsupported operand type(s) for +: 'int' and 'str'
+import csv
+
+
+def main(path):
+    rows = list(csv.DictReader(open(path)))
+    print(total(rows))
+
+def total(rows):
+    return sum(r["amount"] for r in rows)
+"""
+cursor = [1, 1]
+expect = """
+# Traceback (most recent call last):
+#   File "report.py", line 9, in main: csv wants newline=""
+#   File "report.py", line 13, in total
+# TypeError: unsupported operand type(s) for +: 'int' and 'str'
+import csv
+
+
+def main(path):
+    rows = list(csv.DictReader(open(path, newline="")))
+    print(total(rows))
+
+def total(rows):
+    return sum(int(r["amount"]) for r in rows)
+"""
+par = '9G fh a ", newline=\"\"" <Esc> 4j F( a "int(" <Esc> f] a ")" <Esc>'
+
+[[rep]]
+goal = "Fix both panics: `unwrap_or(&3000)` on line 8, and `args.get(1)` instead of `&args[1]` on line 11."
+start = """
+// thread 'main' panicked at src/main.rs:8:31:
+// called `Option::unwrap()` on a `None` value
+// then at src/main.rs:11:16: index out of bounds
+use std::collections::HashMap;
+
+fn main() {
+    let ports: HashMap<&str, u16> = HashMap::from([("api", 8080)]);
+    let web = ports.get("web").unwrap();
+    let args: Vec<String> = std::env::args().collect();
+    println!("web on {web}");
+    let mode = &args[1];
+}
+"""
+cursor = [1, 1]
+expect = """
+// thread 'main' panicked at src/main.rs:8:31:
+// called `Option::unwrap()` on a `None` value
+// then at src/main.rs:11:16: index out of bounds
+use std::collections::HashMap;
+
+fn main() {
+    let ports: HashMap<&str, u16> = HashMap::from([("api", 8080)]);
+    let web = ports.get("web").unwrap_or(&3000);
+    let args: Vec<String> = std::env::args().collect();
+    println!("web on {web}");
+    let mode = args.get(1);
+}
+"""
+par = '8G fu e a "_or" <Esc> l a "&3000" <Esc> 3j F& ct; "args.get(1)" <Esc>'
+
+[[rep]]
+goal = "Fix the three compiler errors the comments list, leaving the comments as they are."
+start = """
+// src/cart.ts(6,29): error TS2339: Property 'items' does not exist on type 'Cart'. Did you mean 'lines'?
+// src/cart.ts(7,9): error TS2552: Cannot find name 'totl'. Did you mean 'total'?
+// src/cart.ts(7,35): error TS2551: Property 'qty' does not exist. Did you mean 'quantity'?
+export function total(cart: Cart): number {
+    let total = 0;
+    for (const item of cart.items) {
+        totl += item.price * item.qty;
+    }
+    return total;
+}
+"""
+cursor = [1, 1]
+expect = """
+// src/cart.ts(6,29): error TS2339: Property 'items' does not exist on type 'Cart'. Did you mean 'lines'?
+// src/cart.ts(7,9): error TS2552: Cannot find name 'totl'. Did you mean 'total'?
+// src/cart.ts(7,35): error TS2551: Property 'qty' does not exist. Did you mean 'quantity'?
+export function total(cart: Cart): number {
+    let total = 0;
+    for (const item of cart.lines) {
+        total += item.price * item.quantity;
+    }
+    return total;
+}
+"""
+par = '6G f. w cw "lines" <Esc> j Fl i "a" <Esc> fq a "uanti" <Esc>'
