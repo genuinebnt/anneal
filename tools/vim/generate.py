@@ -41,6 +41,7 @@ from dataclasses import dataclass
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import drills as D  # noqa: E402
+import drills2 as D2  # noqa: E402
 import par_search  # noqa: E402
 import verify  # noqa: E402
 from corpus import Corpus, cls, words  # noqa: E402
@@ -117,10 +118,45 @@ DRILLS = {d.name: d for d in [
     _d("i{", "edit", [33], r"^ci\{$", D.b_block, title="ci{"),
     _d("ap", "edit", [14, 36], r"^dap$", D.b_paragraph, title="dap"),
     _d("it", "edit", [14, 35], r"^[cd]it$", D.b_tag, title="cit dit"),
+    _d("/", "move", [40], r"^[/?]$", title="/ ?"),
+    _d("n", "edit", [14, 17, 40, 41], r"^[nN]$", D2.b_search_rename, title="/ n ."),
     _d("*#", "move", [42], r"^\d*[*#]$", title="* #"),
     _d("%", "move", [43], r"^%$"),
     _d("{}", "move", [44], r"^\d*[{}]$", title="{ }"),
+    _d("HML", "move", [45], r"^\d*[HML]$", title="H M L"),
+    _d("Ctrl-d", "move", [45], r"^\d*<C-[du]>$", title="Ctrl-d Ctrl-u"),
+    _d("`a", "move", [46], r"^[`'][a-z]$", title="`a 'a"),
+    _d("''", "edit", [31, 46], r"^(''|``)$", D2.b_back, title="'' ``"),
+    _d("V", "edit", [50, 53], r"^V$", D2.b_visual_shift, title="V >"),
+    _d("v", "edit", [49, 53], r"^v$", D2.b_visual_case, title="v U"),
+    _d("Ctrl-v I", "edit", [14, 51, 54], r"^<C-v>$", D2.b_block_insert, title="Ctrl-v I"),
+    _d("Ctrl-v $A", "edit", [14, 51, 54], r"^<C-v>$", D2.b_block_append, title="Ctrl-v $A"),
+    _d("Ctrl-v d", "edit", [14, 51], r"^<C-v>$", D2.b_block_delete, title="Ctrl-v d"),
+    _d("Ctrl-w", "edit", [14, 57], r"^<C-w>$", D2.b_ctrl_w, title="A Ctrl-w"),
+    _d('Ctrl-r "', "edit", [31, 59], r'^<C-r>"$', D2.b_ctrl_r, title='Ctrl-r "'),
+    _d("Ctrl-n", "edit", [61], r"^<C-[np]>$", D2.b_ctrl_n),
+    _d('"0', "edit", [65, 67], r'^\\"(0|_)', D2.b_replace_line, title='"0p "_d'),
+    _d("qa", "edit", [43, 68, 69], r"^qa$", D2.b_macro, title="qa 5@a"),
+    _d(":s", "edit", [73], r'^"s/', D2.b_subst_line),
+    _d(":%s", "edit", [74], r'^"%s/\w', D2.b_subst_all),
+    _d(":range", "edit", [75], r'^"(\d+,\d+|\.,\+\d+)s/|^V$', D2.b_subst_range, title=":3,9 :'<,'>"),
+    _d(":g", "edit", [76], r'^"[gv]/', D2.b_global, title=":g :v"),
+    _d(":norm", "edit", [77], r"norm", D2.b_norm),
+    _d(":m", "edit", [78], r'^"[mt]\d', D2.b_move_line, title=":m :t"),
+    _d("Ctrl-r Ctrl-w", "edit", [74, 79], r"^<C-r><C-w>$", D2.b_ctrl_r_ctrl_w),
+    _d("Ctrl-o", "edit", [31, 82], r"^<C-o>$", D2.b_ctrl_o),
+    _d("g;", "edit", [59, 83, 84], r"^(g;|`\.|`\^)$", D2.b_change_back, title="g; `."),
+    _d("Ctrl-w s", "edit", [92], r"^<C-w>[sv]$", D2.b_win_split, title="Ctrl-w s v h j k l"),
+    _d("Ctrl-w o", "edit", [93, 94], r"^<C-w>", D2.b_win_arrange, title="Ctrl-w c o = T H J K L"),
+    _d(":b", "edit", [95], r'^"b ', D2.b_buffer, title=":b part"),
+    _d("Ctrl-^", "edit", [95], r"^<C-\^>$", D2.b_alternate),
+    _d("gf", "edit", [96], r"^(gf|<C-w>f)$", D2.b_gf, title="gf Ctrl-w f"),
+    _d(":e %:h", "edit", [97], r"%:[hr]", D2.b_edit_near, title=":e %:h"),
 ]}
+
+# Snippet sizes for move drills that need room: (shortest, longest).
+MOVE_SIZE = {"G": (8, 15), "{n}j": (8, 15), "{}": (8, 15), "/": (12, 40), "HML": (30, 40),
+             "Ctrl-d": (30, 40), "`a": (15, 40)}
 
 SECTIONS = [
     ("01-moving-around", "Moving around", ["hjkl", "w", "b", "e", "0^$", "G", "{n}j", "{n}w"]),
@@ -128,6 +164,14 @@ SECTIONS = [
     ("03-operators", "Operators", ["dw", "d{n}w", "dd", "{n}dd", "cw", "c{n}w", "cc", "C", "D", "p", "P", "xp"]),
     ("04-find-in-a-line", "Find in a line", ["f", "F", "t", ";", "dt)", "df", "ct_", "cf_"]),
     ("05-text-objects", "Text objects", ["ciw", "daw", "iW", 'i"', "i'", "i(", "a(", "i{", "ap", "it"]),
+    ("06-search-and-jumps", "Search and jumps", ["/", "n", "*#", "%", "{}", "HML", "Ctrl-d", "`a", "''"]),
+    ("07-visual-mode", "Visual mode", ["V", "v", "Ctrl-v I", "Ctrl-v $A", "Ctrl-v d"]),
+    ("08-insert-mode-keys", "Insert mode keys", ["Ctrl-w", 'Ctrl-r "', "Ctrl-n"]),
+    ("09-registers-and-macros", "Registers and macros", ["qa", '"0']),
+    ("10-the-command-line", "The command line", [":s", ":%s", ":range", ":g", ":norm", ":m", "Ctrl-r Ctrl-w"]),
+    ("11-jump-and-change-lists", "Jump and change lists", ["Ctrl-o", "g;"]),
+    ("12-windows-buffers-and-files", "Windows, buffers and files",
+     ["Ctrl-w s", "Ctrl-w o", ":b", "Ctrl-^", "gf", ":e %:h"]),
 ]
 
 # Get there: navigation only. (file, title, drills a rep may use, the lesson whose keys par may use, why)
@@ -144,12 +188,17 @@ GET_THERE = [
      "`%` to the matching bracket, `{` `}` from block to block: the shape of the code is the map."),
     ("06-word-under-cursor", "The word under the cursor", ["*#"], 44,
      "`*` and `#` jump to the next and the previous place the word under the cursor appears."),
-    ("07-anywhere", "Anywhere so far", ["hjkl", "w", "b", "e", "0^$", "G", "{n}j", "{n}w", "f", "F", "t", "%",
-                                        "{}", "*#"], 44,
+    ("07-search", "Search", ["/"], 41,
+     "Type a few letters of the target: `/` forward, `?` back, `n` `N` to the next one. The shortest piece of text that gets there wins."),
+    ("08-screen", "The screen", ["HML", "Ctrl-d"], 45,
+     "In a long file: `H` `M` `L` to the top, middle and bottom of the screen, `Ctrl-d` `Ctrl-u` half a screen."),
+    ("09-marks", "Marks", ["`a"], 46,
+     "The rep has marks set: `` `a `` to the exact spot, `'a` to its line, then the last few keys."),
+    ("10-anywhere", "Anywhere so far", ["hjkl", "w", "b", "e", "0^$", "G", "{n}j", "{n}w", "f", "F", "t", "%",
+                                        "{}", "*#", "/", "HML", "Ctrl-d", "`a"], 86,
      "Any target, any of the motions so far: pick the easiest route before you start typing."),
 ]
 
-JUNGLE_PLANNED = 40  # levels in the full Vim Jungle; the ghost speeds up along them
 
 
 def basics_lessons() -> list[tuple[str, list[str]]]:
@@ -180,33 +229,29 @@ def lesson_num(lid: str) -> int:
 # Par effort and tokens
 
 
-def tokens(par: str) -> list[str]:
-    return re.findall(r'"(?:[^"\\]|\\.)*"|\S+', par)
-
-
-def par_cost(par: str) -> int:
-    """Effort of a whole par in tenths, as effort.py counts it: reach of every key, quick repeats, one
-    decision per command (typed text belongs to its command)."""
-    notation, _ = verify.par_keys(par)
-    total, prev = effort10(notation), None
-    for t in tokens(par):
-        if t.startswith('"'):
-            continue
-        if t != prev:
-            total += DECIDE
-        prev = t
-    return total
+tokens, par_cost = D.tokens, D.par_cost
 
 
 # Motions a generated par may give a count: the ones Basics teaches with counts (`5j`, `3w`, `2e`), their
 # mirrors and paragraph hops (`2}`). par_search allows a count on more (`3$`); a rep where one of those is clearly easier is dropped.
-COUNTED = ["h", "j", "k", "l", "w", "b", "e", "{", "}"]
+COUNTED = ["h", "j", "k", "l", "w", "b", "e", "{", "}", "H", "L"]
 
 
 def vocab(keys: list[str]) -> dict:
     v = par_search.vocab_for(set(keys), False)
     v["repeat_find"] = ";" in keys
     v["counted"] = COUNTED
+    v["count_max"] = {"{": 5, "}": 5, "H": 5, "L": 5}
+    # What generate.lua may add on top: typed searches and the keys that go back to where you were. Lesson
+    # 82 teaches `Ctrl-o` in Normal mode (`Ctrl-i` comes with it; lesson 58's `Ctrl-o` is Insert mode).
+    v["search"] = "/" in keys
+    v["search_back"] = "?" in keys
+    v["search_n"] = "n" in keys
+    v["search_offset"] = "/pat/e" in keys
+    v["context"] = "''" in keys
+    v["jumpback"] = "Ctrl-i" in keys
+    v["changes"] = "g;" in keys
+    v["change_marks"] = "`." in keys
     return v
 
 
@@ -237,7 +282,7 @@ def run_lua(jobs: list[dict], workers: int | None = None) -> dict:
     return results
 
 
-def check_reps(reps: list[dict]) -> set[str]:
+def check_reps(reps: list[dict], together: bool = False) -> set[str]:
     """Run reps through verify.py's runner and par_search (a shorter route, or a count above 5 on a word or
     character motion); the ids of the ones that fail either."""
     if not reps:
@@ -247,16 +292,22 @@ def check_reps(reps: list[dict]) -> set[str]:
         keys, count = verify.par_keys(r["par"])
         lines = verify.lines_of(r["start"])
         expect = verify.lines_of(r["expect"]) if "expect" in r else None
+        fixtures = any(k in r for k in verify.FIXTURES)
         vreps.append({"id": r["_id"], "path": "generated", "lines": lines, "cursor": r["cursor"], "keys": keys,
                       "count": count, "expect": expect, "target": r.get("target"), "declared": None,
-                      "fixtures": False, "file": None, "files_text": {}, "alternate": None, "marks": None,
-                      "windows": None, "checks": {}})
+                      "fixtures": fixtures, "file": r.get("file", "scratch.txt") if fixtures else None,
+                      "files_text": r.get("files", {}), "alternate": r.get("alternate"), "marks": r.get("marks"),
+                      "windows": r.get("windows"), "checks": {k: r[k] for k in verify.CHECKS if k in r}})
+        if fixtures or any(k in r for k in verify.CHECKS):
+            continue  # par_search skips reps on files, marks or windows, as it does in lessons
         preps.append({"id": r["_id"], "path": "generated", "par": r["par"], "lines": lines, "cursor": r["cursor"],
                       "segs": par_search.segments(r["par"]), "vocab": par_search.vocab_for(set(r["_keys"]), False),
                       "expect": expect, "target": r.get("target")})
     bad = {r["id"] for r, _ in verify.check(vreps)} | {r["_id"] for r in reps if par_search.over_cap(r["par"])}
-    workers = min(8, os.cpu_count() or 4)
+    workers = 1 if together else min(8, os.cpu_count() or 4)
     parts = [preps[i::workers] for i in range(workers) if preps[i::workers]]
+    if not parts:
+        return bad
     with concurrent.futures.ThreadPoolExecutor(len(parts)) as ex:
         for res in ex.map(par_search.search, parts):
             for rid, got in res.items():
@@ -301,6 +352,13 @@ class Builder:
         self.n = 0
         self.seen: set[str] = set()
 
+    def vocab_for(self, lines: list[str]) -> dict:
+        """The level's vocabulary; on a buffer longer than the screen the search treats views that differ
+        only in scrolling as one, which keeps it fast."""
+        if len(lines) <= 22:
+            return self.vocab
+        return {**self.vocab, "merge_topline": True}
+
     def _id(self) -> str:
         self.n += 1
         return f"{self.tag}#{self.n}"
@@ -312,15 +370,27 @@ class Builder:
         for _ in range(k * 4):
             if len(out) >= k:
                 break
-            sn = self.ctx.snippet(lo=4 if drill.name not in ("G", "{n}j", "{}") else 8)
+            lo, hi = MOVE_SIZE.get(drill.name, (4, 15))
+            sn = self.ctx.snippet(lo=lo, hi=hi)
             if not sn:
                 continue
             cur = D.start_cursor(self.rng, sn.lines)
-            if drill.name in ("G", "{n}j") and self.rng.random() < 0.5:
+            if drill.name in ("G", "{n}j", "HML", "Ctrl-d", "`a") and self.rng.random() < 0.5:
                 cur = (self.rng.randrange(len(sn.lines)), 0)
-            out.append({"drill": drill, "sn": sn, "cursor": cur,
-                        "job": {"id": self._id(), "kind": "expand", "vocab": self.vocab, "lines": sn.lines,
-                                "cursor": [cur[0] + 1, cur[1] + 1], "limit": EXPAND_LIMIT}})
+            job = {"id": self._id(), "kind": "expand", "vocab": self.vocab_for(sn.lines), "lines": sn.lines,
+                   "cursor": [cur[0] + 1, cur[1] + 1], "limit": EXPAND_LIMIT}
+            marks = None
+            if drill.name == "`a":
+                spots = [(l, m.start()) for l, line in enumerate(sn.lines) if abs(l - cur[0]) >= 8
+                         for m in re.finditer(r"\b\w", line)]
+                if not spots:
+                    continue
+                marks = {}
+                for name in "ab"[:self.rng.choice([1, 2])]:
+                    l, c = self.rng.choice(spots)
+                    marks[name] = [l + 1, c + 1]
+                job["marks"] = marks
+            out.append({"drill": drill, "sn": sn, "cursor": cur, "marks": marks, "job": job})
         return out
 
     def edit_candidates(self, drill: Drill, k: int) -> list[dict]:
@@ -332,19 +402,33 @@ class Builder:
                 plan = drill.build(self.ctx)
             except (ValueError, IndexError):
                 plan = None
-            if not plan or plan.lines == plan.expect or "\n".join(plan.lines) + "\n" in self.seen:
+            if not plan or (plan.keep_expect and plan.lines == plan.expect) or "\n".join(plan.lines) + "\n" in self.seen:
+                continue
+            if plan.fixed is not None:
+                out.append({"drill": drill, "plan": plan, "jobs": []})
                 continue
             jobs = []
             for variant in plan.variants:
                 steps = []
                 for alts in variant:
-                    steps.append({"alts": [{"targets": [[l + 1, c + 1] for l, c in a.cols],
-                                            "keys": verify.par_keys(a.par)[0], "cost": par_cost(a.par)}
-                                           for a in alts if a.cols]})
+                    js = []
+                    for a in alts:
+                        legs = a.all_legs()
+                        if not all(leg.cols for leg in legs):
+                            continue
+                        js.append({"legs": [{"targets": [[l + 1, c + 1] for l, c in leg.cols],
+                                             "keys": verify.par_keys(leg.par)[0] if leg.par else "",
+                                             "jump": leg.jump}
+                                            for leg in legs],
+                                   "cost": sum(par_cost(leg.par) for leg in legs if leg.par)})
+                    steps.append({"alts": js})
                 if all(s["alts"] for s in steps):
-                    jobs.append({"id": self._id(), "kind": "route", "vocab": self.vocab, "lines": plan.lines,
-                                 "cursor": [plan.cursor[0] + 1, plan.cursor[1] + 1], "limit": ROUTE_LIMIT,
-                                 "steps": steps})
+                    job = {"id": self._id(), "kind": "route", "vocab": self.vocab_for(plan.lines), "lines": plan.lines,
+                           "cursor": [plan.cursor[0] + 1, plan.cursor[1] + 1], "limit": ROUTE_LIMIT,
+                           "steps": steps}
+                    if plan.extra.get("marks"):
+                        job["marks"] = plan.extra["marks"]
+                    jobs.append(job)
             if jobs:
                 out.append({"drill": drill, "plan": plan, "jobs": jobs})
         return out
@@ -359,8 +443,9 @@ class Builder:
             li, ci = l - 1, c - 1
             if (li, ci) == cand["cursor"] or ci >= len(sn.lines[li]) or sn.lines[li][ci] == " ":
                 continue
-            toks = path.split()
-            if not (2 <= len(toks) <= 5) or cost > 80:
+            toks = tokens(path)
+            commands = [t for t in toks if not t.startswith('"') and t != "<CR>"]
+            if not (2 <= len(toks) <= 7 and len(commands) <= 5) or cost > 85:
                 continue
             if drill.all_tokens:
                 if not all(rx.match(t) for t in toks) or len(toks) > 4:
@@ -378,24 +463,35 @@ class Builder:
         if not options:
             return None
         li, ci, path, _ = self.rng.choices(options, weights=[o[3] for o in options])[0]
-        return {"drill": drill.name, "goal": describe_target(sn.lines, li, ci), "source": sn.source,
-                "start": sn.text(), "cursor": [cand["cursor"][0] + 1, cand["cursor"][1] + 1],
-                "target": [li + 1, ci + 1], "par": path}
+        rep = {"drill": drill.name, "goal": describe_target(sn.lines, li, ci), "source": sn.source,
+               "start": sn.text(), "cursor": [cand["cursor"][0] + 1, cand["cursor"][1] + 1],
+               "target": [li + 1, ci + 1], "par": path}
+        if cand.get("marks"):
+            rep["marks"] = cand["marks"]
+            rep["goal"] = rep["goal"][:-1] + " " + D.and_list(
+                [f"Mark `{k}` is on line {v[0]}" for k, v in sorted(cand["marks"].items())]) + "."
+        return rep
 
     def eval_edit(self, cand: dict, results: dict) -> dict | None:
         plan, drill = cand["plan"], cand["drill"]
         options = []
+        if plan.fixed is not None:
+            options.append((par_cost(plan.fixed), 0, plan.fixed))
         for job in cand["jobs"]:
             res = results.get(job["id"])
             if not res or not res["ok"] or res["mode"] not in ("n", "nt") or res["lines"] != plan.expect:
                 continue
             variant = plan.variants[[j["id"] for j in cand["jobs"]].index(job["id"])]
             parts = []
-            for step, route, pick in zip(variant, res["routes"], res["picks"]):
-                alts = [a for a in step if a.cols]
-                if route:
-                    parts.append(route)
-                parts.append(alts[pick - 1].par)
+            for step, routes, pick in zip(variant, res["routes"], res["picks"]):
+                alts = [a for a in step if all(leg.cols for leg in a.all_legs())]
+                for leg, route in zip(alts[pick - 1].all_legs(), routes):
+                    if route:
+                        parts.append(route)
+                    if leg.par:
+                        parts.append(leg.par)
+            if plan.suffix:
+                parts.append(plan.suffix)
             par = " ".join(parts)
             options.append((par_cost(par), len(options), par))
         if not options:
@@ -403,23 +499,35 @@ class Builder:
         low = min(o[0] for o in options)
         par = next(p for c, i, p in options if c < low + MARGIN)
         rx = re.compile(drill.focus)
-        if not any(rx.match(t) for t in tokens(par)):
+        if not any(rx.search(t) for t in tokens(par)):
             return None
-        if len(verify.par_keys(par)[0]) > 80:
+        if len(verify.par_keys(par)[0]) > 90:
             return None
-        return {"drill": drill.name, "goal": plan.goal, "source": plan.source,
-                "start": "\n".join(plan.lines) + "\n", "cursor": [plan.cursor[0] + 1, plan.cursor[1] + 1],
-                "expect": "\n".join(plan.expect) + "\n", "par": par}
+        rep = {"drill": drill.name, "goal": plan.goal, "source": plan.source,
+               "start": "\n".join(plan.lines) + "\n", "cursor": [plan.cursor[0] + 1, plan.cursor[1] + 1]}
+        if plan.keep_expect:
+            rep["expect"] = "\n".join(plan.expect) + "\n"
+        rep.update(plan.extra)
+        rep["par"] = par
+        return rep
 
     # Filling ---------------------------------------------------------------------------------------------
 
-    def fill(self, slots: list[str], rounds: int = 6) -> list[dict | None]:
+    def fill(self, slots: list[str], rounds: int = 6, spare: list[str] | None = None) -> list[dict | None]:
+        """Reps for the slots. A slot still empty after half the rounds takes the next drill of `spare`
+        instead (a drill whose own key is rarely the easiest route with these keys)."""
         reps: list[dict | None] = [None] * len(slots)
+        slots = list(slots)
+        swaps = 0
         for rnd in range(rounds):
             pending = [i for i, r in enumerate(reps) if r is None]
             if not pending:
                 break
-            k = 3 + 2 * rnd
+            if spare and rnd >= rounds // 2:
+                for i in pending:
+                    slots[i] = spare[swaps % len(spare)]
+                    swaps += 1
+            k = 3 + 2 * (rnd % (rounds // 2 if spare else rounds))
             cands = {}
             jobs = []
             for i in pending:
@@ -474,7 +582,8 @@ def blocked_slots(drills: list[str], count: int) -> list[str]:
 
 def mixed_slots(rng: random.Random, new: list[str], old: list[str], count: int) -> list[str]:
     n_new = count if not old else (count * 5 + 7) // 8
-    pool = [new[i % len(new)] for i in range(n_new)] + [old[i % len(old)] for i in range(count - n_new)]
+    picked = rng.sample(old, min(len(old), count - n_new)) if old else []
+    pool = [new[i % len(new)] for i in range(n_new)] + [picked[i % len(picked)] for i in range(count - n_new)]
     for _ in range(200):
         rng.shuffle(pool)
         if all(not (pool[i] == pool[i + 1] == pool[i + 2]) for i in range(len(pool) - 2)):
@@ -482,10 +591,10 @@ def mixed_slots(rng: random.Random, new: list[str], old: list[str], count: int) 
     return pool
 
 
-def ghost(n: int) -> tuple[float, float]:
-    """Seconds a key and seconds of thought for the ghost on Jungle level n (1-based): from 0.2 and 0.6 on
-    the first level to 0.12 and none on the last planned one."""
-    f = (n - 1) / (JUNGLE_PLANNED - 1)
+def ghost(n: int, total: int) -> tuple[float, float]:
+    """Seconds a key and seconds of thought for the ghost on Jungle level n (1-based) of total: from 0.2 and
+    0.6 on the first level to 0.12 and none on the last."""
+    f = (n - 1) / (total - 1)
     return round(0.20 - 0.08 * f, 3), round(0.6 * (1 - f), 2)
 
 
@@ -514,7 +623,7 @@ def jungle_levels(seed: int) -> list[dict]:
         older += drills
     for i, lv in enumerate(levels, 1):
         lv["number"] = i
-        lv["ghost_per_key"], lv["ghost_pause"] = ghost(i)
+        lv["ghost_per_key"], lv["ghost_pause"] = ghost(i, len(levels))
     return levels
 
 
@@ -570,8 +679,23 @@ def level_toml(lv: dict, reps: list[dict], seed: int) -> str:
         out += ["", "[[rep]]", f"drill = {t_str(r['drill'])}", f"goal = {t_str(r['goal'])}",
                 f"source = {t_str(r['source'])}", f"start = {t_multi(r['start'])}",
                 f"cursor = {json.dumps(r['cursor'])}"]
-        out.append(f"expect = {t_multi(r['expect'])}" if "expect" in r else f"target = {json.dumps(r['target'])}")
+        if "expect" in r:
+            out.append(f"expect = {t_multi(r['expect'])}")
+        for k in ("target", "file", "alternate", "marks", "windows", "end_file", "end_alternate", "layout",
+                  "end_window", "tabs", "top_line", "equal"):
+            if k in r:
+                v = r[k]
+                if isinstance(v, dict):
+                    v = "{ " + ", ".join(f"{a} = {json.dumps(b)}" for a, b in sorted(v.items())) + " }"
+                elif isinstance(v, str):
+                    v = t_str(v)
+                else:
+                    v = json.dumps(v)
+                out.append(f"{k} = {v}")
         out.append(f"par = {t_str(r['par'])}")
+        if "files" in r:
+            out.append("[rep.files]")
+            out += [f"{json.dumps(name)} = {t_multi(text)}" for name, text in sorted(r["files"].items())]
     text = "\n".join(out) + "\n"
     parsed = tomllib.loads(text)
     assert [x["par"] for x in parsed["rep"]] == [r["par"] for r in reps]
@@ -606,10 +730,17 @@ SECTION_SUMMARY = {
     "03-operators": "Delete, change, yank and put with motions, counts and to the end of the line.",
     "04-find-in-a-line": "f t and their repeats, then deleting and changing up to a character.",
     "05-text-objects": "Words, WORDs, strings, brackets, blocks, paragraphs and tags.",
+    "06-search-and-jumps": "Search, the word under the cursor, brackets, paragraphs, the screen, marks and `''`.",
+    "07-visual-mode": "Lines, characters and blocks: indent, change case, insert and append on many lines.",
+    "08-insert-mode-keys": "Delete a word back, paste a register and complete a word while typing.",
+    "09-registers-and-macros": "A macro over jagged lines, and a yank that survives a delete.",
+    "10-the-command-line": "Substitute on a line, in a range and everywhere, `:g`, `:norm`, `:m` and `:t`.",
+    "11-jump-and-change-lists": "Back with `Ctrl-o` and `g;`, and search offsets.",
+    "12-windows-buffers-and-files": "Splits, closing and moving windows, buffers, the alternate file, `gf` and `%:h`.",
 }
 
 
-def write_levels(track: str, seed: int, corpus: Corpus, log=print) -> int:
+def write_levels(track: str, seed: int, corpus: Corpus, log=print, only: str | None = None) -> int:
     levels = jungle_levels(seed) if track == "vim-jungle" else get_there_levels(seed)
     base = TRACKS / track
     base.mkdir(parents=True, exist_ok=True)
@@ -617,6 +748,9 @@ def write_levels(track: str, seed: int, corpus: Corpus, log=print) -> int:
     total = 0
     for lv in levels:
         sec = lv["section"]
+        lid = f"{track}/{sec[:2]}-{lv['file'][:2]}" if sec else f"{track}/{lv['file'][:2]}"
+        if only and not any(o in lid for o in only.split(",")):
+            continue
         folder = base / sec if sec else base
         folder.mkdir(exist_ok=True)
         if sec:
@@ -627,9 +761,24 @@ def write_levels(track: str, seed: int, corpus: Corpus, log=print) -> int:
             lv["id"] = f"{track}/{lv['file'][:2]}"
         lseed = seed_for(seed, lv["id"])
         b = Builder(corpus, lv["keys"], random.Random(lseed), lv["id"])
-        reps = b.fill(lv["slots"])
+        reps = b.fill(lv["slots"], spare=lv["drills"])
+        # Check the level the way the CLI checks a track: all its reps in one Neovim, one after another.
+        # A rep that only fails there (state one rep leaves for the next) is made again.
+        for _ in range(2):
+            bad = check_reps([r for r in reps if r], together=True)
+            redo = [i for i, r in enumerate(reps) if r and r["_id"] in bad]
+            if not redo:
+                break
+            for i in redo:
+                b.seen.discard(reps[i]["start"])
+            again = b.fill([reps[i]["drill"] for i in redo], spare=lv["drills"])
+            for i, r in zip(redo, again):
+                reps[i] = r
         missing = [lv["slots"][i] for i, r in enumerate(reps) if r is None]
         got = [r for r in reps if r]
+        if not got:
+            log(f"{lv['id']}: no reps, not written")
+            continue
         (folder / f"{lv['file']}.toml").write_text(level_toml(lv, got, lseed))
         total += len(got)
         log(f"{lv['id']}: {len(got)}/{len(reps)} reps" + (f" (missing {', '.join(missing)})" if missing else ""))
@@ -642,6 +791,7 @@ def main() -> int:
     lv = sub.add_parser("levels", help="rewrite the practice tracks")
     lv.add_argument("--track", choices=["vim-jungle", "get-there"], action="append")
     lv.add_argument("--seed", type=int, default=1)
+    lv.add_argument("--only", help="regenerate just these levels: comma-separated parts of level ids (11-, 12-04)")
     rp = sub.add_parser("reps", help="print fresh checked reps as JSON")
     rp.add_argument("--drill", action="append", required=True)
     rp.add_argument("--upto", required=True, help="the last Vim Basics lesson passed, e.g. vim-basics/21")
@@ -660,7 +810,7 @@ def main() -> int:
     if args.cmd == "levels":
         total = 0
         for track in args.track or ["vim-jungle", "get-there"]:
-            total += write_levels(track, args.seed, corpus, log=lambda s: print(s, flush=True))
+            total += write_levels(track, args.seed, corpus, log=lambda s: print(s, flush=True), only=args.only)
         print(f"{total} reps written")
         return 0
     unknown = [d for d in args.drill if d not in DRILLS]

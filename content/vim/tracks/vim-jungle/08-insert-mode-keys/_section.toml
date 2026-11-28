@@ -1,0 +1,3 @@
+id = "08"
+title = 'Insert mode keys'
+summary = 'Delete a word back, paste a register and complete a word while typing.'

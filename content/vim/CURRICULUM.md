@@ -48,8 +48,8 @@ every one of them in a real Neovim.
 | Track | Kind | Size | Runs |
 |---|---|---|---|
 | Vim Basics | teaches | 100 lessons, 12 sections | browser |
-| Vim Jungle | practice | 432 exercises, 27 levels for sections 01-05 so far (first plan: 40 levels) | browser |
-| Get there | practice | 140 exercises, 7 levels so far (first plan: 10) | browser |
+| Vim Jungle | practice | 960 exercises, 60 levels (first plan: 40) | browser |
+| Get there | practice | 200 exercises, 10 levels | browser |
 | Power Jungle | practice | generated, levels per Vim Power section | browser |
 | Vim Power | teaches | 26 sections, about 150 lessons | browser, some neovim |
 | Underrated Vim | tips | 60 tips, 5 reps each | browser |
@@ -193,31 +193,54 @@ every one of them in a real Neovim.
 Each level is 16 exercises, generated from the keys of one Basics section plus everything before it
 (`tools/vim/generate.py`; README.md, "Practice"). Within a section the levels go: blocked (four drills a
 level, each four times in a row, so a section with more drills gets more blocked levels), serial (every drill
-of the section in a fixed order), mixed (shuffled, 6 of the 16 from earlier sections), against the ghost
-(mixed again, with a faster ghost). A level opens when the Basics lessons in its `requires` are passed. The
-first plan said 40 levels for all 12 sections; sections 01-05 alone came to 27:
+of the section in a fixed order), mixed (shuffled, 6 of the 16 drawn from earlier sections), against the
+ghost (mixed again, with a faster ghost). A level opens when the Basics lessons in its `requires` are passed.
+The first plan said 40 levels; the drills per section came to these:
 
 | Basics section | Drills | Levels | Reps |
 |---|---|---|---|
-| 01 Moving around | 8 (`hjkl` `w` `b` `e` `0 ^ $` `gg G 12G` `5j` `3w`) | 2 blocked, serial, mixed, ghost: 5 | 80 |
+| 01 Moving around | 8 (`h j k l` `w` `b` `e` `0 ^ $` `gg G 12G` `5j 3k` `3w 2e`) | 2 blocked, serial, mixed, ghost: 5 | 80 |
 | 02 Small edits | 8 (`A` `I` `o` `O` `x` `X` `r` `~`) | 2 blocked, serial, mixed, ghost: 5 | 80 |
-| 03 Operators | 12 (`dw` `d2w` `dd` `3dd` `cw` `c3w` `cc` `C` `D` `p` `P` `xp`) | 3 blocked, serial, mixed, ghost: 6 | 96 |
-| 04 Find in a line | 8 (`f` `F` `t T` `; ,` `dt)` `df` `ct_` `cf_`) | 2 blocked, serial, mixed, ghost: 5 | 80 |
-| 05 Text objects | 10 (`ciw` `daw` `ciW` `ci"` `` ci' ci` `` `ci(` `da(` `ci{` `dap` `cit`) | 3 blocked, serial, mixed, ghost: 6 | 96 |
-| 06-12 | not generated yet | | |
+| 03 Operators | 12 (`dw` `d2w` `dd` `3dd` `cw` `c3w` `cc` `C` `D` `yy p, dd p` `yy P, dd P` `x p`) | 3 blocked, serial, mixed, ghost: 6 | 96 |
+| 04 Find in a line | 8 (`f` `F` `t T` `; ,` `dt)` `df, df_` `ct_` `cf_`) | 2 blocked, serial, mixed, ghost: 5 | 80 |
+| 05 Text objects | 10 (`ciw` `daw` `ciW` `ci" di"` `` ci' ci` `` `ci( di(` `da(` `ci{` `dap` `cit dit`) | 3 blocked, serial, mixed, ghost: 6 | 96 |
+| 06 Search and jumps | 9 (`/ ?` `/ n .` `* #` `%` `{ }` `H M L` `Ctrl-d Ctrl-u` `` `a `` `'a` `''` ``` `` ```) | 3 blocked, serial, mixed, ghost: 6 | 96 |
+| 07 Visual mode | 5 (`V >` `v U` `Ctrl-v I` `Ctrl-v $A` `Ctrl-v d`) | 2 blocked, serial, mixed, ghost: 5 | 80 |
+| 08 Insert mode keys | 3 (`A Ctrl-w` `Ctrl-r "` `Ctrl-n`) | 1 blocked, serial, mixed, ghost: 4 | 64 |
+| 09 Registers and macros | 2 (`qa 5@a` `"0p "_d`) | 1 blocked, serial, mixed, ghost: 4 | 64 |
+| 10 The command line | 7 (`:s` `:%s` `:3,9 :'<,'>` `:g :v` `:norm` `:m :t` `Ctrl-r Ctrl-w`) | 2 blocked, serial, mixed, ghost: 5 | 80 |
+| 11 Jump and change lists | 2 (`Ctrl-o` `` g; `. ``) | 1 blocked, serial, mixed, ghost: 4 | 64 |
+| 12 Windows, buffers and files | 6 (`Ctrl-w s v h j k l` `Ctrl-w c o = T H J K L` `:b part` `Ctrl-^` `gf Ctrl-w f` `:e %:h`) | 2 blocked, serial, mixed, ghost: 5 | 80 |
+| All | 80 | 60 | 960 |
 
-The ghost's speed runs along the level number toward 0.12 s a key and no pause on level 40.
+The ghost's speed runs along the level number, from 0.2 s a key after 0.6 s on level 1 to 0.12 s a key and
+no pause on the last level. A drill only makes a rep where its own command is the easy route (the plain way
+is always a variant), so a drill that rarely wins leaves its slots to the other drills of the level.
+
+Keys of Basics with no drill yet, and why:
+
+- 06: `zz` `zt` `zb` (they scroll; the cursor does not move); `Enter` (part of the search drills).
+- 07: Visual `o` `O` and `gv` (never the easiest route in the effort model); `gu` `~` in Visual mode come in
+  only through the `v U` / `v u` drill.
+- 08: `Ctrl-u` `Ctrl-h` (`cc` and `x` are easier); Insert-mode `Ctrl-o`, `Ctrl-a`, `gi` (never the easiest
+  route); `Ctrl-t` `Ctrl-d` (stock shiftwidth 8 indents with tabs); `Ctrl-x Ctrl-l` `Ctrl-x Ctrl-f` (`yy p`
+  and typing win).
+- 09: `"ayy` `"Ayy` `"ap` (gathering lines: plain `yy p` trips with `''` or `g;` back were always cheaper),
+  `"1`, `@@` (`{n}@a` is cheaper).
+- 10: the `c` and `i` flags of `:s` (confirm is interactive).
+- 11: `Ctrl-i` (needs a jump list to go forward in), `mA` `'A` (global marks: across files), `/pat/e`
+  `/pat/+2` (the search is offered, but `/pat<CR> e` and `/pat<CR> j j` always cost less), `:earlier`
+  `:later` `g-` `g+` `{n}u` `U` (a rep starts with no undo history).
+- 12: `:ls` (it only lists), `Ctrl-w _` `Ctrl-w |` (no check for window sizes).
 
 ## Get there (stock Vim, generated)
 
-Navigation only: the cursor must land on a highlighted target. Levels by tool: counts and relative numbers;
-words and WORDs; `f` `t` `;`; search; `%` `{` `}`; screen (`H` `M` `L` `Ctrl-d`); marks; jump list. Par is the
-shortest motion from the keys passed so far.
-
-Generated so far, 20 targets a level: lines (`5j` `12G` `gg` `G`), words (`w` `b` `e`, counts), the ends of the
-line (`0` `^` `$`), find (`f` `F` `t` `T` `;` `,`), brackets and paragraphs (`%` `{` `}`), the word under the
-cursor (`*` `#`), anywhere so far: 7 levels, 140 reps. Search, screen, marks and the jump list wait for longer
-snippets and a search that proposes `/`, `n`, marks and `Ctrl-o`.
+Navigation only: the cursor must land on a highlighted target. Par is the easiest route from the keys passed
+so far. 20 targets a level: lines (`5j` `12G` `gg` `G`), words (`w` `b` `e`, counts), the ends of the line
+(`0` `^` `$`), find (`f` `F` `t` `T` `;` `,`), brackets and paragraphs (`%` `{` `}`), the word under the
+cursor (`*` `#`), search (`/` `?` `n`, up to 40 lines), the screen (`H` `M` `L` `Ctrl-d` `Ctrl-u`, 30 to 40
+lines), marks (marks set in the rep: `` `a `` `'a`), anywhere so far: 10 levels, 200 reps. Not generated: the jump list
+(a rep starts with an empty one, and the fixtures cannot fill it) and search offsets (never the cheapest).
 
 ## Vim Power (stock Vim, the ideas beyond Basics)
 

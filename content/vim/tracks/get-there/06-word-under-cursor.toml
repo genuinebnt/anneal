@@ -87,7 +87,7 @@ par = 'fd #'
 
 [[rep]]
 drill = '*#'
-goal = 'Onto the end of `is` on line 2.'
+goal = 'Onto `cfg` on line 3.'
 source = 'cookbook/crates/cb-features-workspace/Cargo.toml:25'
 start = '''
 [lints.rust]
@@ -100,12 +100,12 @@ all-features = true
 rustdoc-args = ["--cfg", "docsrs"]
 '''
 cursor = [6, 11]
-target = [2, 63]
-par = '4k * l'
+target = [3, 43]
+par = 'fc * *'
 
 [[rep]]
 drill = '*#'
-goal = 'Onto `page` on line 4.'
+goal = 'Onto `used`.'
 source = 'courses/bustub/reference/src/storage/disk/page_bitmap.rs:53'
 start = '''
 /// Whether `page` is in use; `false` past the capacity.
@@ -117,12 +117,12 @@ pub fn is_allocated(&self, page: usize) -> bool {
 }
 '''
 cursor = [1, 1]
-target = [4, 19]
-par = 'w w * *'
+target = [4, 10]
+par = '$ * *'
 
 [[rep]]
 drill = '*#'
-goal = 'Onto `push` on line 11.'
+goal = 'Onto `state` on line 11.'
 source = 'content/tracks/y16-regex-capstone/problems/match-the-whole-text/solution.rs:248'
 start = '''
 /// The accepting state is always the first one.
@@ -140,8 +140,8 @@ fn push(states: &mut Vec<State>, state: State) -> usize {
 }
 '''
 cursor = [1, 1]
-target = [11, 12]
-par = '$ * * *'
+target = [11, 17]
+par = 'fs #'
 
 [[rep]]
 drill = '*#'
@@ -163,7 +163,7 @@ par = 'w w *'
 
 [[rep]]
 drill = '*#'
-goal = 'Onto the `0` on line 3.'
+goal = 'Onto the `]` on line 7.'
 source = 'cookbook/pages/acquire-release-ordering/code/Cargo.toml:1'
 start = '''
 [package]
@@ -181,12 +181,12 @@ unexpected_cfgs = { level = "warn", check-cfg = ["cfg(loom)"] }
 [workspace]
 '''
 cursor = [13, 9]
-target = [3, 16]
-par = '5k #'
+target = [7, 33]
+par = 'w * *'
 
 [[rep]]
 drill = '*#'
-goal = 'Onto `Request` on line 13.'
+goal = 'Onto the end of `Request` on line 13.'
 source = 'content/tracks/b2-tower-middleware/problems/fix-poll-ready/solution.rs:45'
 start = '''
 impl Drop for InFlight {
@@ -206,12 +206,12 @@ where
     S: Service<Request> + Clone + Send + 'static,
 '''
 cursor = [1, 1]
-target = [13, 26]
-par = '* 5te'
+target = [13, 32]
+par = '* ft ;'
 
 [[rep]]
 drill = '*#'
-goal = 'Onto `->` on line 11.'
+goal = 'Onto the `)` on line 11.'
 source = 'content/tracks/y17-storage-engine-parts/problems/append-that-fails/solution.rs:32'
 start = '''
 impl LogDevice for FileDevice {
@@ -230,12 +230,12 @@ impl LogDevice for FileDevice {
 }
 '''
 cursor = [1, 1]
-target = [11, 24]
-par = 'j # f-'
+target = [11, 22]
+par = 'j # %'
 
 [[rep]]
 drill = '*#'
-goal = 'Onto the `{` on line 4.'
+goal = 'Onto `)"` on line 5.'
 source = 'cookbook/examples/language/cow.rs:20'
 start = '''
 fn main() {
@@ -251,8 +251,8 @@ fn main() {
 }
 '''
 cursor = [7, 25]
-target = [4, 53]
-par = 'k #'
+target = [5, 32]
+par = 'w *'
 
 [[rep]]
 drill = '*#'
@@ -288,7 +288,7 @@ par = 'j j *'
 
 [[rep]]
 drill = '*#'
-goal = 'Onto the end of `].` on line 5.'
+goal = 'Onto the `a` on line 5.'
 source = 'content/tracks/y152-typeahead-capstone/problems/suggest-by-what-starts-a-term/solution.rs:48'
 start = '''
 fn rank(terms: &[Term], a: usize, b: usize) -> Ordering {
@@ -303,8 +303,8 @@ fn score(weight: f64, now: u64) -> f64 {
 }
 '''
 cursor = [1, 51]
-target = [5, 31]
-par = 'j # # e'
+target = [5, 29]
+par = 'j # #'
 
 [[rep]]
 drill = '*#'
@@ -328,7 +328,7 @@ par = '# #'
 
 [[rep]]
 drill = '*#'
-goal = 'Onto `String` on line 13.'
+goal = 'Onto the `<`.'
 source = 'content/tracks/l2-borrowing/problems/fix-borrow-through-getter/solution.rs:22'
 start = '''
 pub fn items(&self) -> &[Item] {
@@ -348,8 +348,8 @@ pub fn log_mut(&mut self) -> &mut Vec<String> {
 }
 '''
 cursor = [1, 1]
-target = [13, 39]
-par = '# fS'
+target = [13, 38]
+par = '# tS'
 
 [[rep]]
 drill = '*#'
@@ -391,7 +391,7 @@ par = 'b * *'
 
 [[rep]]
 drill = '*#'
-goal = 'Onto the end of `("` on line 2.'
+goal = 'Onto `("` on line 2.'
 source = 'cookbook/examples/errors/option_result_toolbox.rs:89'
 start = '''
 // switching containers
@@ -401,5 +401,5 @@ println!("{b:?}");
 println!("{:?}", Some(Some(3)).flatten());
 '''
 cursor = [5, 18]
-target = [2, 52]
-par = '# 4e'
+target = [2, 51]
+par = '# w w w'

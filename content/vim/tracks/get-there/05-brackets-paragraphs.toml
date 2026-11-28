@@ -50,7 +50,7 @@ par = '* %'
 
 [[rep]]
 drill = '{}'
-goal = 'Onto `assert_eq` on line 5.'
+goal = 'Onto the `,` on line 5.'
 source = 'cookbook/examples/interview/rust_smart_pointers_send_sync_qa.rs:668'
 start = '''
 let snapshot = Arc::clone(&a);
@@ -67,8 +67,8 @@ assert_eq!(v.len(), 5);
 assert!(Arc::get_mut(&mut Arc::new(1)).is_some());
 '''
 cursor = [1, 7]
-target = [5, 1]
-par = '} k'
+target = [5, 24]
+par = '} 5b'
 
 [[rep]]
 drill = '%'
@@ -110,7 +110,7 @@ par = '% w w w'
 
 [[rep]]
 drill = '{}'
-goal = 'Onto the `=` on line 6.'
+goal = 'Onto `KEY`.'
 source = 'web/src/components/WelcomeBack.tsx:1'
 start = '''
 import { useQuery } from "@tanstack/react-query";
@@ -128,8 +128,8 @@ const OUTCOMES: { grade: Grade; label: string }[] = [
 ];
 '''
 cursor = [1, 1]
-target = [6, 11]
-par = '} w w w'
+target = [6, 7]
+par = '} w w'
 
 [[rep]]
 drill = '{}'
@@ -178,7 +178,7 @@ par = '{ { tt'
 
 [[rep]]
 drill = '%'
-goal = 'Onto `()` on line 3.'
+goal = 'Onto `).` on line 2.'
 source = 'content/tracks/y32-redis-capstone/problems/transactions/solution.rs:1544'
 start = '''
 fn discard(&mut self, id: ClientId) -> Frame {
@@ -192,8 +192,8 @@ fn discard(&mut self, id: ClientId) -> Frame {
 }
 '''
 cursor = [1, 1]
-target = [3, 35]
-par = '% j j'
+target = [2, 39]
+par = 'j %'
 
 [[rep]]
 drill = '%'
@@ -335,7 +335,7 @@ par = 'j % j'
 
 [[rep]]
 drill = '{}'
-goal = 'Onto the end of `to`.'
+goal = 'Onto `to`.'
 source = 'content/tracks/y51-search-engine-prep/problems/the-best-few-of-many/solution.rs:32'
 start = '''
 impl PartialOrd for Entry {
@@ -352,8 +352,8 @@ impl PartialEq for Entry {
 }
 '''
 cursor = [1, 1]
-target = [7, 19]
-par = '} 4e'
+target = [7, 18]
+par = '} 4w'
 
 [[rep]]
 drill = '{}'
