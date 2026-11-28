@@ -1,0 +1,80 @@
+id = "vim-basics/94"
+title = "Move and maximise windows"
+kind = "learn"
+new_keys = ["Ctrl-w H", "Ctrl-w J", "Ctrl-w K", "Ctrl-w L", "Ctrl-w T", "Ctrl-w _", "Ctrl-w |"]
+guided = 3
+why = """
+Capital letters move the window itself: `Ctrl-w H` puts it on the far left at full height, `Ctrl-w J` at the
+bottom at full width, `K` at the top, `L` on the right, so a stacked split becomes a side-by-side one in one
+key. `Ctrl-w T` takes the window out into a new tab. `Ctrl-w _` makes it as tall as it can be and `Ctrl-w |`
+as wide; `Ctrl-w =` evens them out again. These reps run in your Neovim.
+"""
+
+[[rep]]
+goal = "Turn a stacked split into a side-by-side one: `Ctrl-w s`, then `Ctrl-w L` moves this window to the right."
+start = """
+fn lerp(a: f32, b: f32, t: f32) -> f32 {
+    a + (b - a) * t
+}
+"""
+cursor = [2, 5]
+target = [2, 5]
+par = "<C-w>s <C-w>L"
+verify = false
+
+[[rep]]
+goal = "Give the test you are reading the whole screen height: `Ctrl-w s`, then `Ctrl-w _`; even out again with `Ctrl-w =`."
+start = """
+#[test]
+fn golf_par_is_minimal() {
+    let lesson = load("vim-basics/80");
+    assert!(lesson.reps.iter().all(|r| r.par_keys > 0));
+}
+"""
+cursor = [3, 9]
+target = [3, 9]
+par = "<C-w>s <C-w>_ <C-w>="
+verify = false
+
+[[rep]]
+goal = "Take this window out into its own tab with `Ctrl-w T` (it needs a split to take from: `Ctrl-w v` first)."
+start = """
+SELECT lesson, avg(ms) FROM attempts GROUP BY lesson;
+"""
+cursor = [1, 1]
+target = [1, 1]
+par = "<C-w>v <C-w>T"
+verify = false
+
+[[rep]]
+goal = "Side by side to stacked: `Ctrl-w v`, then `Ctrl-w J` sends this window to the bottom at full width."
+start = """
+[profile.release]
+lto = true
+codegen-units = 1
+"""
+cursor = [2, 1]
+target = [2, 1]
+par = "<C-w>v <C-w>J"
+verify = false
+
+[[rep]]
+goal = "Make the left window as wide as it can be with `Ctrl-w |`, then even both out with `Ctrl-w =`."
+start = """
+const longLine = "a line too long to read in half a screen, so widen the window for a moment";
+"""
+cursor = [1, 7]
+target = [1, 7]
+par = "<C-w>v <C-w>| <C-w>="
+verify = false
+
+[[rep]]
+goal = "Put the new split at the top with `Ctrl-w K`, and move the cursor down to the other window with `Ctrl-w j`."
+start = """
+- [ ] write the window lessons
+- [ ] mock up the Vim page
+"""
+cursor = [1, 7]
+target = [1, 7]
+par = "<C-w>v <C-w>K <C-w>j"
+verify = false

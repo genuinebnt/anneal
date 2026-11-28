@@ -1,0 +1,105 @@
+id = "vim-basics/88"
+title = "Counted undo"
+kind = "learn"
+new_keys = ["{n}u", "U"]
+guided = 3
+why = """
+A count undoes several changes at once: `3u` takes back the last three, and `3 Ctrl-r` redoes them. `U` undoes
+every recent change on the last line you changed, in one step, and is itself a change, so `u` undoes the `U`.
+These reps follow the steps in the goal: make the changes, then take some back.
+"""
+
+[[rep]]
+goal = "Change all four `i32` to `i64` with `cw` and `n.`, then take the last three back with `3u`."
+start = """
+fn add(a: i32, b: i32) -> i32 {
+    let s: i32 = a + b;
+    s
+}
+"""
+cursor = [1, 1]
+expect = """
+fn add(a: i64, b: i32) -> i32 {
+    let s: i32 = a + b;
+    s
+}
+"""
+par = '/ "i3" <CR> cw "i64" <Esc> n . n . n . 3u'
+
+[[rep]]
+goal = "Delete the three `print` lines with `dd` and `.`, then bring back the last two with `2u`."
+start = """
+def total(rows):
+    print("start")
+    s = sum(r.amount for r in rows)
+    print("sum", s)
+    print("done")
+    return s
+"""
+cursor = [2, 5]
+expect = """
+def total(rows):
+    s = sum(r.amount for r in rows)
+    print("sum", s)
+    print("done")
+    return s
+"""
+par = "dd j . . 2u"
+
+[[rep]]
+goal = "Fix `totall` on line 3 with `x`, then on line 2 delete `mut ` with `dw`, and take line 2 back with `U`."
+start = """
+fn main() {
+    let mut total = 0;
+    println!("{totall}");
+}
+"""
+cursor = [3, 21]
+expect = """
+fn main() {
+    let mut total = 0;
+    println!("{total}");
+}
+"""
+par = "x k ^ w dw U"
+
+[[rep]]
+goal = "Fix `teh` on line 1 with `cw`, mangle line 2 with two `x`, then restore line 2 alone with `U`."
+start = """
+# teh config loader
+config_path = "anneal.toml"
+"""
+cursor = [1, 3]
+expect = """
+# the config loader
+config_path = "anneal.toml"
+"""
+par = 'cw "the" <Esc> j x x U'
+
+[[rep]]
+goal = "Lowercase three SQL keywords with `guiw`, `w` and `.`, then undo the last two with `2u`."
+start = """
+-- recent orders
+SELECT ID FROM ORDERS;
+"""
+cursor = [2, 1]
+expect = """
+-- recent orders
+select ID FROM ORDERS;
+"""
+par = "guiw w . w . 2u"
+
+[[rep]]
+goal = "Delete `.clone()` twice on line 2 with `df)`, `U` to restore the line, then `u` to undo the `U`."
+start = """
+fn pair(v: &Value) -> (Value, Value) {
+    (v.clone(), v.clone())
+}
+"""
+cursor = [2, 7]
+expect = """
+fn pair(v: &Value) -> (Value, Value) {
+    (v, v)
+}
+"""
+par = "df) f. . U u"

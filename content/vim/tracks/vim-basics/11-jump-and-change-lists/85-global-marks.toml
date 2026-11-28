@@ -1,0 +1,98 @@
+id = "vim-basics/85"
+title = "Global marks"
+kind = "learn"
+new_keys = ["mA", "'A", "`A"]
+guided = 3
+why = """
+A capital mark belongs to the file as well as the line: `mA` sets it, and `'A` (the line) or `` `A `` (the exact
+spot) jumps back to it from any file, opening that file if it has to. Lowercase marks stay inside one file. Keep
+a few for the places you return to all day: `mC` on the config, `mT` on the test you are fixing. Neovim keeps
+them between sessions (in the ShaDa file). These reps span several files, so they run in your Neovim.
+"""
+
+[[rep]]
+goal = "In `main.rs`, mark the call with `mM`, open `config.rs`, and come back to the call with `` `M ``."
+start = """
+fn main() -> anyhow::Result<()> {
+    let config = Config::load("anneal.toml")?;
+    serve(config)
+}
+"""
+cursor = [3, 5]
+target = [3, 5]
+par = 'mM : "e src/config.rs" <CR> `M'
+verify = false
+
+[[rep]]
+goal = "In `config.rs`, mark the `port` line with `mC`; from `main.rs` (`:e src/main.rs`), jump back to it with `'C`."
+start = """
+pub struct Config {
+    pub host: String,
+    pub port: u16,
+    pub database_url: String,
+}
+"""
+cursor = [3, 9]
+target = [3, 5]
+par = "mC : \"e src/main.rs\" <CR> 'C"
+verify = false
+
+[[rep]]
+goal = "Mark the failing test with `mT`, open the code it tests, fix `+ 1` to `+ 2`, and go back to the test with `'T`."
+start = """
+#[test]
+fn next_even_skips_odd() {
+    assert_eq!(next_even(3), 4);
+    assert_eq!(next_even(4), 6);
+}
+"""
+cursor = [2, 4]
+target = [2, 1]
+par = "mT : \"e src/math.rs\" <CR> / \"+ 1\" <CR> ll r2 'T"
+verify = false
+
+[[rep]]
+goal = "You set `mC` on the config earlier: from this handler, jump there with `'C`, change the timeout to `60`, and come back with `Ctrl-o`."
+start = """
+async fn handler(State(cfg): State<Config>) -> impl IntoResponse {
+    let deadline = Instant::now() + cfg.timeout;
+    work(deadline).await
+}
+"""
+cursor = [2, 36]
+target = [2, 36]
+par = "'C f3 cw \"60\" <Esc> <C-o>"
+verify = false
+
+[[rep]]
+goal = "Mark the schema with `mS` and open the query file; peek at the columns with `'S`, then go back to the query with `Ctrl-o`."
+start = """
+CREATE TABLE sessions (
+    id uuid PRIMARY KEY,
+    account_id bigint NOT NULL,
+    expires_at timestamptz NOT NULL
+);
+"""
+cursor = [1, 14]
+par = "mS : \"e queries/sessions.sql\" <CR> 'S <C-o>"
+verify = false
+
+[[rep]]
+goal = "Copy the route path from `routes.rs` (marked `mR` earlier) into the test: `` `R ``, `yi\"`, `Ctrl-o`, `P`."
+start = """
+#[tokio::test]
+async fn health_is_ok() {
+    let res = app().oneshot(get("")).await.unwrap();
+    assert_eq!(res.status(), 200);
+}
+"""
+cursor = [3, 33]
+expect = """
+#[tokio::test]
+async fn health_is_ok() {
+    let res = app().oneshot(get("/api/health")).await.unwrap();
+    assert_eq!(res.status(), 200);
+}
+"""
+par = '`R yi" <C-o> P'
+verify = false

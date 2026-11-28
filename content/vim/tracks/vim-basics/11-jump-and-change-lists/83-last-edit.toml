@@ -1,0 +1,104 @@
+id = "vim-basics/83"
+title = "Where you last edited"
+kind = "learn"
+new_keys = ["g;", "g,"]
+guided = 3
+why = """
+Vim keeps a list of the places you changed text. `g;` goes back to the last change, at its column, and again to
+the one before; `g,` goes forward through the list again. It works after any moves, jumps or not: clear the
+placeholder, walk off to copy the real text, `g;`, put it. (`Ctrl-o` does the same only when you left by a jump.)
+"""
+
+[[rep]]
+goal = "Replace `TODO` with the `Duration::from_secs(30)` from the line above."
+start = """
+const DEFAULT_TIMEOUT: Duration = Duration::from_secs(30);
+const REQUEST_TIMEOUT: Duration = TODO;
+"""
+cursor = [2, 35]
+expect = """
+const DEFAULT_TIMEOUT: Duration = Duration::from_secs(30);
+const REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
+"""
+par = "diw k yt; g; P"
+
+[[rep]]
+goal = "Replace `TODO` with the condition the comment gives."
+start = """
+-- active users: WHERE deleted_at IS NULL AND banned = false
+SELECT id, email FROM users WHERE TODO ORDER BY id;
+"""
+cursor = [2, 35]
+expect = """
+-- active users: WHERE deleted_at IS NULL AND banned = false
+SELECT id, email FROM users WHERE deleted_at IS NULL AND banned = false ORDER BY id;
+"""
+par = "diw k b y$ g; P"
+
+[[rep]]
+goal = "Catch the exceptions the comment lists instead of `TODO`."
+start = """
+def fetch(url):
+    for attempt in range(3):
+        try:
+            return get(url)
+        # retry on (ConnectionError, TimeoutError)
+        except TODO:
+            sleep(2 ** attempt)
+"""
+cursor = [6, 16]
+expect = """
+def fetch(url):
+    for attempt in range(3):
+        try:
+            return get(url)
+        # retry on (ConnectionError, TimeoutError)
+        except (ConnectionError, TimeoutError):
+            sleep(2 ** attempt)
+"""
+par = "diw k f( ya( g; P"
+
+[[rep]]
+goal = "Put the path from the comment into the template string."
+start = """
+// GET /api/v1/users/:id/sessions?active=true
+const url = `TODO`;
+"""
+cursor = [2, 14]
+expect = """
+// GET /api/v1/users/:id/sessions?active=true
+const url = `/api/v1/users/:id/sessions?active=true`;
+"""
+par = "diw k yiW g; P"
+
+[[rep]]
+goal = "Replace both `TODO`s with the shapes from the comments above them."
+start = """
+// shape: { id: string; email: string }
+type User = TODO;
+// shape: { items: User[]; next?: string }
+type Page = TODO;
+"""
+cursor = [2, 13]
+expect = """
+// shape: { id: string; email: string }
+type User = { id: string; email: string };
+// shape: { items: User[]; next?: string }
+type Page = { items: User[]; next?: string };
+"""
+par = "diw k ya{ g; P 2j b diw k ya{ g; P"
+
+[[rep]]
+goal = "Give `features` the same list as dev, from the comment."
+start = """
+[dependencies.anneal-core]
+# same as dev: ["serde", "tokio", "tracing"]
+features = TODO
+"""
+cursor = [3, 12]
+expect = """
+[dependencies.anneal-core]
+# same as dev: ["serde", "tokio", "tracing"]
+features = ["serde", "tokio", "tracing"]
+"""
+par = "diw k f[ ya[ g; p"

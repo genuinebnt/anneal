@@ -1,0 +1,92 @@
+id = "vim-basics/87"
+title = "Undo in time"
+kind = "learn"
+new_keys = [":earlier", ":later", "g-", "g+"]
+guided = 3
+why = """
+`u` walks back along the current line of changes; a change made after an undo starts a new branch, and `u` can
+no longer reach the old one. `g-` and `g+` step back and forward through every state in the order you made
+them, branches included; `:earlier 3` and `:later 1` take counts. They also take time and saves:
+`:earlier 10m` is the file as it was ten minutes ago, `:later 30s`, and `:earlier 1f` is the last write. These
+reps follow the steps in the goal, because the clock cannot wait ten minutes here.
+"""
+
+[[rep]]
+goal = "Rename `tmp` to `count`, undo it, rename it `total` instead, then bring back `count` with `g-`."
+start = """
+let tmp = items.len();
+"""
+cursor = [1, 5]
+expect = """
+let count = items.len();
+"""
+par = 'cw "count" <Esc> u cw "total" <Esc> g-'
+
+[[rep]]
+goal = "Same story: `count`, undo, `total`, look at `count` with `g-`, then go forward to `total` with `g+`."
+start = """
+let tmp = items.len();
+"""
+cursor = [1, 5]
+expect = """
+let total = items.len();
+"""
+par = 'cw "count" <Esc> u cw "total" <Esc> g- g+'
+
+[[rep]]
+goal = "Comment out all four lines with `I// ` and `j.`, then go back two steps with `:earlier 2`."
+start = """
+let a = load("a.json")?;
+let b = load("b.json")?;
+let c = load("c.json")?;
+let d = load("d.json")?;
+"""
+cursor = [1, 1]
+expect = """
+// let a = load("a.json")?;
+// let b = load("b.json")?;
+let c = load("c.json")?;
+let d = load("d.json")?;
+"""
+par = 'I "// " <Esc> j . j . j . : "earlier 2" <CR>'
+
+[[rep]]
+goal = "Comment out all four lines, go back three steps with `:earlier 3`, then forward one with `:later 1`."
+start = """
+retries = 3
+timeout = 30
+backoff = 2
+jitter = true
+"""
+cursor = [1, 1]
+expect = """
+# retries = 3
+# timeout = 30
+backoff = 2
+jitter = true
+"""
+par = 'I "# " <Esc> j . j . j . : "earlier 3" <CR> : "later 1" <CR>'
+
+[[rep]]
+goal = "Set the level to `debug`, then `info`, then `warn` (with `ci\"`), and go back two states with `2g-`."
+start = """
+[log]
+level = "error"
+"""
+cursor = [2, 10]
+expect = """
+[log]
+level = "debug"
+"""
+par = 'ci" "debug" <Esc> ci" "info" <Esc> ci" "warn" <Esc> 2g-'
+
+[[rep]]
+goal = "Rename `a` to `left`, undo, rename it to `lhs`, then return to `left` with `:earlier 1`."
+start = """
+fn max(a: i32, b: i32) -> i32 {
+"""
+cursor = [1, 8]
+expect = """
+fn max(left: i32, b: i32) -> i32 {
+"""
+par = 'cw "left" <Esc> u cw "lhs" <Esc> : "earlier 1" <CR>'

@@ -1,0 +1,77 @@
+id = "vim-basics/91"
+title = "Test: jump and change lists"
+kind = "test"
+new_keys = []
+why = "Every key from this section, no hints. Three stars or more marks the section as done."
+
+[[rep]]
+goal = "Use the page title as the link text."
+start = """
+# Rust interview drills
+
+Practice daily. See [](https://anneal.dev/rust).
+"""
+cursor = [3, 22]
+expect = """
+# Rust interview drills
+
+Practice daily. See [Rust interview drills](https://anneal.dev/rust).
+"""
+par = "gg 3b y$ <C-o> P"
+
+[[rep]]
+goal = "Search with the query from the comment instead of `TODO`."
+start = """
+# query: {"status": "open", "assignee": None}
+issues = api.search(TODO)
+"""
+cursor = [2, 21]
+expect = """
+# query: {"status": "open", "assignee": None}
+issues = api.search({"status": "open", "assignee": None})
+"""
+par = "diw k ya{ g; P"
+
+[[rep]]
+goal = "Comment out the line after each `# legacy`, at its own indent."
+start = """
+class Client:
+    def __init__(self, url):
+        self.url = url
+        # legacy
+        self.session = requests.Session()
+        self.timeout = 30
+
+    def get(self, path):
+        # legacy
+        print("get is deprecated")
+        return self.session.get(self.url + path)
+"""
+cursor = [1, 1]
+expect = """
+class Client:
+    def __init__(self, url):
+        self.url = url
+        # legacy
+        # self.session = requests.Session()
+        self.timeout = 30
+
+    def get(self, path):
+        # legacy
+        # print("get is deprecated")
+        return self.session.get(self.url + path)
+"""
+par = '/ "y/+" <CR> I "# " <Esc> n .'
+
+[[rep]]
+goal = "Clean the two folders from the comment too: type a space after `dist/`, then copy them in."
+start = """
+# also clean: target/ node_modules/
+rm -rf dist/
+"""
+cursor = [2, 12]
+expect = """
+# also clean: target/ node_modules/
+rm -rf dist/ target/ node_modules/
+"""
+par = 'a " " <Esc> k w y$ `^ p'

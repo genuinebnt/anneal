@@ -1,0 +1,107 @@
+id = "vim-basics/89"
+title = "Find it, fix it, come back"
+kind = "practice"
+new_keys = []
+why = """
+No new keys. Go and get what you need, then return without counting: `Ctrl-o` after a jump, `g;` or `` `. `` after
+an edit, `` `^ `` after typing, and a search offset to land next to the thing you searched for.
+"""
+
+[[rep]]
+goal = "Bind to the VPS address from the comment at the bottom."
+start = """
+import uvicorn
+
+if __name__ == "__main__":
+    uvicorn.run("app:api", host="", port=8080)
+
+# bind address for the VPS: 10.0.0.12
+"""
+cursor = [4, 34]
+expect = """
+import uvicorn
+
+if __name__ == "__main__":
+    uvicorn.run("app:api", host="10.0.0.12", port=8080)
+
+# bind address for the VPS: 10.0.0.12
+"""
+par = "G yiW <C-o> P"
+
+[[rep]]
+goal = "Sort by the key the comment gives instead of `TODO`."
+start = """
+// sorted by: (a.priority, a.created_at)
+jobs.sort_by_key(|a| TODO);
+"""
+cursor = [2, 22]
+expect = """
+// sorted by: (a.priority, a.created_at)
+jobs.sort_by_key(|a| (a.priority, a.created_at));
+"""
+par = "diw k ya( g; P"
+
+[[rep]]
+goal = "Comment out the line after each `TODO(remove)`, at its own indent."
+start = """
+export function setup(app: App) {
+    // TODO(remove)
+    app.use(legacyAuth());
+    app.use(logger());
+    if (process.env.CI) {
+        // TODO(remove)
+        app.disable("etag");
+    }
+    // TODO(remove)
+    patchFetch(globalThis);
+}
+"""
+cursor = [1, 1]
+expect = """
+export function setup(app: App) {
+    // TODO(remove)
+    // app.use(legacyAuth());
+    app.use(logger());
+    if (process.env.CI) {
+        // TODO(remove)
+        // app.disable("etag");
+    }
+    // TODO(remove)
+    // patchFetch(globalThis);
+}
+"""
+par = '/ "D/+" <CR> I "// " <Esc> n . n .'
+
+[[rep]]
+goal = "Select only the listed fields: type `, ` before the `)`, then copy the tuple from the comment after it."
+start = """
+# fields: ("id", "email", "created_at")
+rows = db.select("users")
+"""
+cursor = [2, 25]
+expect = """
+# fields: ("id", "email", "created_at")
+rows = db.select("users", ("id", "email", "created_at"))
+"""
+par = 'i ", " <Esc> k ya( `^ P'
+
+[[rep]]
+goal = "Write the default into the empty parentheses of the doc comment."
+start = """
+/// Waits at most DEFAULT_TIMEOUT ().
+pub async fn wait(ready: &Notify) -> bool {
+    timeout(DEFAULT_TIMEOUT, ready.notified()).await.is_ok()
+}
+
+const DEFAULT_TIMEOUT: Duration = Duration::from_secs(30);
+"""
+cursor = [1, 36]
+expect = """
+/// Waits at most DEFAULT_TIMEOUT (Duration::from_secs(30)).
+pub async fn wait(ready: &Notify) -> bool {
+    timeout(DEFAULT_TIMEOUT, ready.notified()).await.is_ok()
+}
+
+const DEFAULT_TIMEOUT: Duration = Duration::from_secs(30);
+"""
+par = "G b yt; <C-o> P"

@@ -1,0 +1,90 @@
+id = "vim-basics/95"
+title = "Buffers"
+kind = "learn"
+new_keys = [":ls", ":b part", "Ctrl-^"]
+guided = 3
+why = """
+Every file you open stays loaded as a buffer, even when no window shows it. `:ls` lists them with numbers, `:b`
+followed by any unique part of a name (`:b rout` for `src/routes.rs`) or a number (`:b3`) switches to one, and
+`Ctrl-^` flips back to the file you were in before, the alternate file (`#` in `:ls`). Two files you go back and
+forth between cost one key each way. These reps run in your Neovim.
+"""
+
+[[rep]]
+goal = "List the open buffers with `:ls`, then switch to `src/routes.rs` by part of its name with `:b rout`."
+start = """
+fn main() {
+    let app = anneal_api::app();
+    serve(app);
+}
+"""
+cursor = [2, 9]
+par = ': "ls" <CR> : "b rout" <CR>'
+verify = false
+
+[[rep]]
+goal = "You came here from `config.rs`: go back to it with `Ctrl-^`, then return here with `Ctrl-^` again."
+start = """
+pub fn app() -> Router {
+    Router::new().route("/health", get(health))
+}
+"""
+cursor = [2, 25]
+target = [2, 25]
+par = "<C-^> <C-^>"
+verify = false
+
+[[rep]]
+goal = "`:ls` shows the schema as buffer 3: switch to it with `:b3`."
+start = """
+let rows = sqlx::query_as::<_, Attempt>(include_str!("attempts.sql"))
+"""
+cursor = [1, 5]
+par = ': "ls" <CR> : "b3" <CR>'
+verify = false
+
+[[rep]]
+goal = "Switch to the test file with `:b test`, copy its first line, and come back with `Ctrl-^` to put it above the cursor."
+start = """
+mod parse;
+mod lex;
+"""
+cursor = [1, 1]
+expect = """
+use crate::parse::parse;
+mod parse;
+mod lex;
+"""
+par = ': "b test" <CR> yy <C-^> P'
+verify = false
+
+[[rep]]
+goal = "Go from `main.py` to `models.py` with `:b mod`, fix nothing, and flip back with `Ctrl-^`."
+start = """
+from models import User
+
+def main():
+    print(User.count())
+"""
+cursor = [4, 11]
+target = [4, 11]
+par = ': "b mod" <CR> <C-^>'
+verify = false
+
+[[rep]]
+goal = "Copy the route name from the buffer you came from: `Ctrl-^`, `yi\"` on its route, `Ctrl-^`, `P` in the empty string."
+start = """
+#[tokio::test]
+async fn health_is_ok() {
+    let res = app().oneshot(get("")).await.unwrap();
+}
+"""
+cursor = [3, 33]
+expect = """
+#[tokio::test]
+async fn health_is_ok() {
+    let res = app().oneshot(get("/health")).await.unwrap();
+}
+"""
+par = '<C-^> yi" <C-^> P'
+verify = false
