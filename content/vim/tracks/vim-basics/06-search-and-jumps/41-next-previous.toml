@@ -1,0 +1,137 @@
+id = "vim-basics/41"
+title = "Next and previous"
+kind = "learn"
+new_keys = ["n", "N"]
+guided = 3
+why = """
+`n` repeats the last search, `N` repeats it the other way. Together with `.` they make a quick rename: search
+once, change the first match, then `n .` for each next one, and plain `n` to skip one you want to keep. After
+`?`, `n` goes up and `N` goes down.
+"""
+config_note = "In your LazyVim, `n` always goes down the file and `N` always up, even after `?`."
+
+[[rep]]
+goal = "Rename `cfg` to `settings` everywhere."
+start = """
+def connect(cfg):
+    host = cfg["host"]
+    port = cfg.get("port", 5432)
+    user = cfg["user"]
+    return psycopg.connect(host=host, port=port, user=user)
+"""
+cursor = [5, 5]
+expect = """
+def connect(settings):
+    host = settings["host"]
+    port = settings.get("port", 5432)
+    user = settings["user"]
+    return psycopg.connect(host=host, port=port, user=user)
+"""
+par = '? "c" <CR> cw "settings" <Esc> n . n . n .'
+
+[[rep]]
+goal = "Point every client but `test` at `prod`."
+start = """
+export const clients = {
+  api: new Client({ env: "staging", retries: 3 }),
+  test: new Client({ env: "staging", retries: 0 }),
+  auth: new Client({ env: "staging", retries: 1 }),
+  billing: new Client({ env: "staging", retries: 5 }),
+};
+"""
+cursor = [1, 1]
+expect = """
+export const clients = {
+  api: new Client({ env: "prod", retries: 3 }),
+  test: new Client({ env: "staging", retries: 0 }),
+  auth: new Client({ env: "prod", retries: 1 }),
+  billing: new Client({ env: "prod", retries: 5 }),
+};
+"""
+par = '/ "sta" <CR> cw "prod" <Esc> n n . n .'
+
+[[rep]]
+goal = "Set the connect and read timeouts to `250`; leave the idle one. After `?`, `N` goes down."
+start = """
+const CONNECT_TIMEOUT: u64 = 500;
+const MAX_RETRIES: u32 = 5;
+const READ_TIMEOUT: u64 = 500;
+const IDLE_TIMEOUT: u64 = 500;
+"""
+cursor = [2, 1]
+expect = """
+const CONNECT_TIMEOUT: u64 = 250;
+const MAX_RETRIES: u32 = 5;
+const READ_TIMEOUT: u64 = 250;
+const IDLE_TIMEOUT: u64 = 500;
+"""
+par = '? "50" <CR> cw "250" <Esc> N .'
+
+[[rep]]
+goal = "Turn every `console.log` into `log.debug`."
+start = """
+export async function sync(user: User) {
+  console.log("sync start", user.id);
+  let rows = await fetchRows(user);
+  if (rows.length === 0) console.log("nothing to sync");
+  await store.save(rows);
+  console.log("sync done", rows.length);
+}
+"""
+cursor = [1, 1]
+expect = """
+export async function sync(user: User) {
+  log.debug("sync start", user.id);
+  let rows = await fetchRows(user);
+  if (rows.length === 0) log.debug("nothing to sync");
+  await store.save(rows);
+  log.debug("sync done", rows.length);
+}
+"""
+par = '/ "co" <CR> ct( "log.debug" <Esc> n . n .'
+
+[[rep]]
+goal = "Rename `user_id` to `account_id`."
+start = """
+SELECT u.user_id, u.email, COUNT(o.id) AS orders
+FROM users u
+LEFT JOIN orders o ON o.user_id = u.user_id
+GROUP BY u.user_id, u.email;
+"""
+cursor = [1, 1]
+expect = """
+SELECT u.account_id, u.email, COUNT(o.id) AS orders
+FROM users u
+LEFT JOIN orders o ON o.account_id = u.account_id
+GROUP BY u.account_id, u.email;
+"""
+par = '/ "_i" <CR> ciw "account_id" <Esc> n . n . n .'
+
+[[rep]]
+goal = "Bump the three images from `1.8` to `1.9`."
+start = """
+services:
+  api:
+    image: registry.local/api:1.8
+    replicas: 2
+  worker:
+    image: registry.local/worker:1.8
+    replicas: 2
+  cron:
+    image: registry.local/cron:1.8
+    replicas: 1
+"""
+cursor = [1, 1]
+expect = """
+services:
+  api:
+    image: registry.local/api:1.9
+    replicas: 2
+  worker:
+    image: registry.local/worker:1.9
+    replicas: 2
+  cron:
+    image: registry.local/cron:1.9
+    replicas: 1
+"""
+par = '/ "8" <CR> r9 n . n .'

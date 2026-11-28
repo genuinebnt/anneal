@@ -1,0 +1,3 @@
+id = "07"
+title = "Visual mode"
+summary = "Select characters, lines or a block first, then act on the selection."

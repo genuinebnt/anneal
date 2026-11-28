@@ -1,0 +1,117 @@
+id = "vim-basics/61"
+title = "Complete from the buffer"
+kind = "learn"
+new_keys = ["Ctrl-n", "Ctrl-p"]
+guided = 3
+why = """
+`Ctrl-n` in Insert mode completes the word before the cursor from words already in the file, searching forward;
+`Ctrl-p` searches backward, so it finds the nearest match above. Type enough of a long name that one word
+matches, press the key, and keep typing. Names you have written once never need typing in full again.
+"""
+
+[[rep]]
+goal = "Below, start `connection_pool.get()?;`: type the start of the name and `Ctrl-n`."
+start = """
+let cache = Cache::new(1024);
+let connection_pool = Pool::builder().max_size(16).build(manager)?;
+let config = load_config()?;
+let count = config.workers;
+"""
+cursor = [4, 1]
+expect = """
+let cache = Cache::new(1024);
+let connection_pool = Pool::builder().max_size(16).build(manager)?;
+let config = load_config()?;
+let count = config.workers;
+connection_pool.get()?;
+"""
+par = 'o "conn" <C-n> ".get()?;" <Esc>'
+
+[[rep]]
+goal = "Finish the line with `exchange_rates[t.currency]`: `Ctrl-p` finds the nearest match above."
+start = """
+def summarize(transactions, exchange_rates):
+    total = 0
+    for t in transactions:
+        total += t.amount * 
+"""
+cursor = [4, 1]
+expect = """
+def summarize(transactions, exchange_rates):
+    total = 0
+    for t in transactions:
+        total += t.amount * exchange_rates[t.currency]
+"""
+par = 'A "e" <C-p> "[t.currency]" <Esc>'
+
+[[rep]]
+goal = "Call `createRateLimiter`."
+start = """
+import { createRouter, createRateLimiter } from "./http";
+
+const router = createRouter();
+const limiter = 
+"""
+cursor = [4, 1]
+expect = """
+import { createRouter, createRateLimiter } from "./http";
+
+const router = createRouter();
+const limiter = createRateLimiter({ perMinute: 60 });
+"""
+par = 'A "createRa" <C-n> "({ perMinute: 60 });" <Esc>'
+
+[[rep]]
+goal = "Index `subscribed_at`."
+start = """
+CREATE TABLE subscriptions (
+    id BIGINT PRIMARY KEY,
+    subscriber_email TEXT NOT NULL,
+    subscribed_at TIMESTAMPTZ NOT NULL
+);
+CREATE INDEX ON subscriptions ();
+"""
+cursor = [6, 1]
+expect = """
+CREATE TABLE subscriptions (
+    id BIGINT PRIMARY KEY,
+    subscriber_email TEXT NOT NULL,
+    subscribed_at TIMESTAMPTZ NOT NULL
+);
+CREATE INDEX ON subscriptions (subscribed_at);
+"""
+par = '% i "subscribed" <C-p> <Esc>'
+
+[[rep]]
+goal = "Pass `requestID` as the value."
+start = """
+func handle(w http.ResponseWriter, r *http.Request) {
+	requestID := r.Header.Get("X-Request-ID")
+	ctx := context.WithValue(r.Context(), requestKey, )
+}
+"""
+cursor = [3, 1]
+expect = """
+func handle(w http.ResponseWriter, r *http.Request) {
+	requestID := r.Header.Get("X-Request-ID")
+	ctx := context.WithValue(r.Context(), requestKey, requestID)
+}
+"""
+par = '$ i "requestI" <C-p> <Esc>'
+
+[[rep]]
+goal = "Finish the sentence: `Every promotion is logged.`"
+start = """
+## Deploying
+
+Deployments go through the staging cluster first. Once the smoke tests pass, promote the build
+as a promotion with `relay promote`. Rollbacks use the same command with `--previous`. Every
+"""
+cursor = [4, 1]
+expect = """
+## Deploying
+
+Deployments go through the staging cluster first. Once the smoke tests pass, promote the build
+as a promotion with `relay promote`. Rollbacks use the same command with `--previous`. Every promotion is logged.
+"""
+par = 'A " promoti" <C-p> " is logged." <Esc>'

@@ -1,0 +1,125 @@
+id = "vim-basics/60"
+title = "Indent while typing"
+kind = "learn"
+new_keys = ["Ctrl-t", "Ctrl-d"]
+guided = 3
+why = """
+In Insert mode `Ctrl-t` indents the whole line one level and `Ctrl-d` takes one level off, wherever the cursor
+is in the line, so you can fix the indent while you type and keep going. Stock Vim indents with a tab
+(`shiftwidth` 8, no `expandtab`), the way Go and Makefiles want it.
+"""
+
+[[rep]]
+goal = "Indent the `Timeout` line one level and end it with a comma, all from Insert mode."
+start = """
+cfg := Config{
+	Addr: ":8080",
+Timeout: 5 * time.Second
+}
+"""
+cursor = [3, 1]
+expect = """
+cfg := Config{
+	Addr: ":8080",
+	Timeout: 5 * time.Second,
+}
+"""
+par = 'A <C-t> "," <Esc>'
+
+[[rep]]
+goal = "Take one level off the `} else` line and open its block with ` {`."
+start = """
+	if ok {
+		serve()
+		} else
+		log.Print("skipped")
+	}
+"""
+cursor = [3, 3]
+expect = """
+	if ok {
+		serve()
+	} else {
+		log.Print("skipped")
+	}
+"""
+par = 'A <C-d> " {" <Esc>'
+
+[[rep]]
+goal = "Defer the close: type `defer ` at the start, then `Ctrl-t` to indent the line."
+start = """
+func run() error {
+	f, err := os.Open(path)
+	if err != nil {
+		return err
+	}
+f.Close()
+	return nil
+}
+"""
+cursor = [6, 1]
+expect = """
+func run() error {
+	f, err := os.Open(path)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	return nil
+}
+"""
+par = 'I "defer " <C-t> <Esc>'
+
+[[rep]]
+goal = "Indent the last two routes and give them commas."
+start = """
+var routes = []Route{
+	{"GET", "/health", health}
+{"GET", "/users", listUsers}
+{"POST", "/users", createUser}
+}
+"""
+cursor = [3, 1]
+expect = """
+var routes = []Route{
+	{"GET", "/health", health}
+	{"GET", "/users", listUsers},
+	{"POST", "/users", createUser},
+}
+"""
+par = 'A <C-t> "," <Esc> j .'
+
+[[rep]]
+goal = "The recipe line needs its tab: indent it and add `--locked`."
+start = """
+build:
+cargo build --release
+test:
+	cargo test
+"""
+cursor = [2, 1]
+expect = """
+build:
+	cargo build --release --locked
+test:
+	cargo test
+"""
+par = 'A <C-t> " --locked" <Esc>'
+
+[[rep]]
+goal = "Close the loop: open a line below `process(f)`, type `}`, and `Ctrl-d` it back to the level of `for`."
+start = """
+func main() {
+	for _, f := range files {
+		process(f)
+}
+"""
+cursor = [3, 3]
+expect = """
+func main() {
+	for _, f := range files {
+		process(f)
+	}
+}
+"""
+par = 'o "}" <C-d> <Esc>'

@@ -1,0 +1,101 @@
+id = "vim-basics/52"
+title = "The other end, and again"
+kind = "learn"
+new_keys = ["o", "O", "gv"]
+guided = 3
+why = """
+In Visual mode `o` moves the cursor to the other end of the selection, so you can stretch the start as well as
+the end: `va"` then `o` and `h` takes the `f` of an f-string too. (`O` does the same along a line in a block.) `gv`
+selects again whatever you selected last, after you have used it: yank lines, put them elsewhere, `gv` and change
+the originals.
+"""
+
+[[rep]]
+goal = "Replace the byte string, `b` and all, with `&request`: select the string, `o` to its start, one more left."
+start = '''
+stream.write_all(&mut buf, b"GET /bus/stops?limit=50 HTTP/1.1 before bytes\r\n")?;
+'''
+cursor = [1, 63]
+expect = """
+stream.write_all(&mut buf, &request)?;
+"""
+par = 'va"oh c "&request" <Esc>'
+
+[[rep]]
+goal = "Copy the three settings into `[backup]`, then `gv` and replace the originals with `include = \"base.toml\"`."
+start = """
+[dev]
+host = "localhost"
+port = 5432
+user = "app"
+
+[backup]
+"""
+cursor = [2, 1]
+expect = """
+[dev]
+include = "base.toml"
+
+[backup]
+host = "localhost"
+port = 5432
+user = "app"
+"""
+par = 'V2jy G p gv c "include = \"base.toml\"" <Esc>'
+
+[[rep]]
+goal = "Replace the f-string, `f` and all, with `msg`."
+start = """
+log.info(level, f"user {uid} failed to log in from {ip} after {n} tries")
+"""
+cursor = [1, 67]
+expect = """
+log.info(level, msg)
+"""
+par = 'va"oh c "msg" <Esc>'
+
+[[rep]]
+goal = "Copy the two imports to the end, then `gv` and replace them with `from .compat import *`."
+start = """
+import os
+import sys
+
+def main():
+    pass
+
+if __name__ == "__main__":
+"""
+cursor = [1, 1]
+expect = """
+from .compat import *
+
+def main():
+    pass
+
+if __name__ == "__main__":
+import os
+import sys
+"""
+par = 'Vjy G p gv c "from .compat import *" <Esc>'
+
+[[rep]]
+goal = "Replace the raw string, `r` and all, with `ORDER_RE`."
+start = """
+let re = Regex::with_flags(FLAGS, r"^order [a-z]+ ref: [0-9]+ for ref [0-9]+$").unwrap();
+"""
+cursor = [1, 63]
+expect = """
+let re = Regex::with_flags(FLAGS, ORDER_RE).unwrap();
+"""
+par = 'va"oh c "ORDER_RE" <Esc>'
+
+[[rep]]
+goal = "Replace the whole tagged template, `sql` and all, with `byStatus`."
+start = """
+const rows = await db.query(conn, sql`SELECT * FROM users WHERE status = ${s} AND id = ${id}`);
+"""
+cursor = [1, 79]
+expect = """
+const rows = await db.query(conn, byStatus);
+"""
+par = 'va`ob c "byStatus" <Esc>'

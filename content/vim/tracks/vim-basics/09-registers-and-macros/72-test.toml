@@ -1,0 +1,97 @@
+id = "vim-basics/72"
+title = "Test: registers and macros"
+kind = "test"
+new_keys = []
+why = "Every key from this section, no hints. Three stars or more marks the section as done."
+
+[[rep]]
+goal = "Yank the `#[test]` line, black-hole the comment, put the yank at the end."
+start = """
+#[test]
+fn parses_empty() {}
+// remove me
+#[test]
+fn parses_one() {}
+"""
+cursor = [1, 1]
+expect = """
+#[test]
+fn parses_empty() {}
+#[test]
+fn parses_one() {}
+#[test]
+"""
+par = 'yy j j "\"_dd" j p'
+
+[[rep]]
+goal = "Copy the three `fix` lines under `## Fixes`."
+start = """
+- fix login redirect (#212)
+- bump deps
+- fix crash on empty cart (#219)
+- docs: new install guide
+- fix timezone in reports (#230)
+## Fixes
+"""
+cursor = [1, 1]
+expect = """
+- fix login redirect (#212)
+- bump deps
+- fix crash on empty cart (#219)
+- docs: new install guide
+- fix timezone in reports (#230)
+## Fixes
+- fix login redirect (#212)
+- fix crash on empty cart (#219)
+- fix timezone in reports (#230)
+"""
+par = '"\"ayy" j j "\"Ayy" j j "\"Ayy" j "\"ap"'
+
+[[rep]]
+goal = "Prefix every call with `logger.`."
+start = """
+debug("a");
+debug("b");
+debug("c");
+debug("d");
+debug("e");
+"""
+cursor = [1, 1]
+expect = """
+logger.debug("a");
+logger.debug("b");
+logger.debug("c");
+logger.debug("d");
+logger.debug("e");
+"""
+par = '<C-v> L I "logger." <Esc>'
+
+[[rep]]
+goal = "Turn the CSV rows into `INSERT` statements."
+start = """
+id,name
+1,alice
+2,bob
+3,carol
+"""
+cursor = [2, 1]
+expect = """
+id,name
+INSERT INTO users VALUES (1, 'alice');
+INSERT INTO users VALUES (2, 'bob');
+INSERT INTO users VALUES (3, 'carol');
+"""
+par = "qa I \"INSERT INTO users VALUES (\" <Esc> f, l i \" '\" <Esc> A \"');\" <Esc> j q 2@a"
+
+[[rep]]
+goal = "Yank the version, black-hole the `?`, put the version."
+start = """
+Version: 3.2.1
+Notes for ?
+"""
+cursor = [1, 10]
+expect = """
+Version: 3.2.1
+Notes for 3.2.1
+"""
+par = 'y$ } "\"_x" p'

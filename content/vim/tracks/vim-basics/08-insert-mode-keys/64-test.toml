@@ -1,0 +1,81 @@
+id = "vim-basics/64"
+title = "Test: insert mode keys"
+kind = "test"
+new_keys = []
+why = "Every key from this section, no hints. Three stars or more marks the section as done."
+
+[[rep]]
+goal = "Switch the log format to `json`."
+start = """
+[server]
+bind = "0.0.0.0"
+log_format = "pretty"
+"""
+cursor = [3, 1]
+expect = """
+[server]
+bind = "0.0.0.0"
+log_format = "json"
+"""
+par = 'A <C-h> <C-w> "json\"" <Esc>'
+
+[[rep]]
+goal = "Make the handler `async` and `await` the call."
+start = """
+def handler(event, context):
+    return respond(200)
+"""
+cursor = [1, 1]
+expect = """
+async def handler(event, context):
+    return await respond(200)
+"""
+par = 'I "async " <Esc> j w i "await " <Esc>'
+
+[[rep]]
+goal = "Replace both `TODO`s with `read_timeout_ms`."
+start = """
+let read_timeout_ms = 2_500;
+let a = Client::new().timeout(TODO);
+let b = Client::new().timeout(TODO);
+"""
+cursor = [1, 5]
+expect = """
+let read_timeout_ms = 2_500;
+let a = Client::new().timeout(read_timeout_ms);
+let b = Client::new().timeout(read_timeout_ms);
+"""
+par = 'yiw / "T" <CR> ciw <C-r>0 <Esc> n .'
+
+[[rep]]
+goal = "Indent the `log.Fatal` line two levels and add a `\"run\"` argument."
+start = """
+func main() {
+	if err := run(); err != nil {
+log.Fatal(err)
+	}
+}
+"""
+cursor = [3, 1]
+expect = """
+func main() {
+	if err := run(); err != nil {
+		log.Fatal(err, "run")
+	}
+}
+"""
+par = 'A <C-t> <C-t> <C-h> ", \"run\")" <Esc>'
+
+[[rep]]
+goal = "Copy the orders query to the end."
+start = """
+SELECT * FROM orders WHERE deleted_at IS NULL AND tenant_id = $1;
+SELECT * FROM refunds;
+"""
+cursor = [2, 1]
+expect = """
+SELECT * FROM orders WHERE deleted_at IS NULL AND tenant_id = $1;
+SELECT * FROM refunds;
+SELECT * FROM orders WHERE deleted_at IS NULL AND tenant_id = $1;
+"""
+par = 'o "SELECT * FROM o" <C-x> <C-l> <Esc>'

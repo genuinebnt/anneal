@@ -1,0 +1,106 @@
+id = "vim-basics/70"
+title = "One edit, many lines"
+kind = "practice"
+new_keys = []
+why = """
+No new keys: for each change pick a block, `.` or a macro, whichever is easiest for that shape of edit.
+"""
+
+[[rep]]
+goal = "Comment out the four `execute` lines."
+start = """
+def migrate(db):
+    db.execute("ALTER TABLE users ADD COLUMN plan TEXT")
+    db.execute("ALTER TABLE users ADD COLUMN seats INT")
+    db.execute("UPDATE users SET plan = 'free'")
+    db.execute("UPDATE users SET seats = 1")
+    db.commit()
+"""
+cursor = [2, 5]
+expect = """
+def migrate(db):
+    # db.execute("ALTER TABLE users ADD COLUMN plan TEXT")
+    # db.execute("ALTER TABLE users ADD COLUMN seats INT")
+    # db.execute("UPDATE users SET plan = 'free'")
+    # db.execute("UPDATE users SET seats = 1")
+    db.commit()
+"""
+par = '<C-v> 3j I "# " <Esc>'
+
+[[rep]]
+goal = "Turn each CSV row into a `User` literal."
+start = """
+alice,30
+bob,41
+carol,27
+dave,35
+"""
+cursor = [1, 1]
+expect = """
+User { name: "alice", age: 30 },
+User { name: "bob", age: 41 },
+User { name: "carol", age: 27 },
+User { name: "dave", age: 35 },
+"""
+par = 'qa I "User { name: \"" <Esc> w w i "\"" <Esc> w i " age: " <Esc> A " }," <Esc> j q 3@a'
+
+[[rep]]
+goal = "Rename `acc` to `sum`."
+start = """
+function total(items: Item[]) {
+  let acc = 0;
+  for (const it of items) acc += it.price;
+  return acc;
+}
+"""
+cursor = [2, 7]
+expect = """
+function total(items: Item[]) {
+  let sum = 0;
+  for (const it of items) sum += it.price;
+  return sum;
+}
+"""
+par = '* cw "sum" <Esc> n . n .'
+
+[[rep]]
+goal = "Wrap both returned errors with `fmt.Errorf(\"load: %w\", err)`."
+start = """
+if err != nil {
+	return err
+}
+v, err := parse(raw)
+if err != nil {
+	return err
+}
+"""
+cursor = [1, 1]
+expect = """
+if err != nil {
+	return fmt.Errorf("load: %w", err)
+}
+v, err := parse(raw)
+if err != nil {
+	return fmt.Errorf("load: %w", err)
+}
+"""
+par = '/ "rn" <CR> w ciw "fmt.Errorf(\"load: %w\", err)" <Esc> n w .'
+
+[[rep]]
+goal = "Turn each version into an inline table `{ version = \"...\" }`."
+start = """
+[deps]
+serde = "1.0.190"
+tokio = "1.33.0"
+anyhow = "1.0.75"
+clap = "4.4.7"
+"""
+cursor = [2, 1]
+expect = """
+[deps]
+serde = { version = "1.0.190" }
+tokio = { version = "1.33.0" }
+anyhow = { version = "1.0.75" }
+clap = { version = "4.4.7" }
+"""
+par = 'qa 0 f" i "{ version = " <Esc> A " }" <Esc> j q 3@a'

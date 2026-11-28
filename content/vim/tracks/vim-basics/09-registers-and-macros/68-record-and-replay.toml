@@ -1,0 +1,116 @@
+id = "vim-basics/68"
+title = "Record and replay"
+kind = "learn"
+new_keys = ["qa", "q", "@a"]
+guided = 3
+why = """
+`qa` starts recording everything you type into register `a`; `q` stops. `@a` plays it back. Record an edit
+once, starting from a known place (`0` or `^`) and ending where the next one starts (`j`), then replay it with a
+count, `3@a`, for the next three lines. In Neovim, `Q` replays the last recorded register.
+"""
+
+[[rep]]
+goal = "Turn the dict entries into keyword arguments. Record the edit on the first one into `a`, ending with `j`, then replay it."
+start = """
+connect(
+    "host": host,
+    "port": port,
+    "username": user,
+    "sslmode": mode,
+)
+"""
+cursor = [2, 1]
+expect = """
+connect(
+    host=host,
+    port=port,
+    username=user,
+    sslmode=mode,
+)
+"""
+par = 'qa ^ x w x r= l x j q 3@a'
+
+[[rep]]
+goal = "Replace every `.unwrap()` with `?`: record one line, replay on the rest."
+start = """
+let cfg = load_config(path).unwrap();
+let db = Db::open(&cfg.db).unwrap();
+let cache = Cache::with_capacity(cfg.cache_size).unwrap();
+let srv = Server::bind(cfg.addr).unwrap();
+"""
+cursor = [1, 1]
+expect = """
+let cfg = load_config(path)?;
+let db = Db::open(&cfg.db)?;
+let cache = Cache::with_capacity(cfg.cache_size)?;
+let srv = Server::bind(cfg.addr)?;
+"""
+par = 'qa $ F. c% "?" <Esc> j q 3@a'
+
+[[rep]]
+goal = "Turn the table rows (not the header) into list items `- name: port`."
+start = """
+| name | port |
+| api | 8080 |
+| worker | 9090 |
+| admin | 7070 |
+"""
+cursor = [2, 1]
+expect = """
+| name | port |
+- api: 8080
+- worker: 9090
+- admin: 7070
+"""
+par = 'qa 0 r- f| h x r: $ x x j q 2@a'
+
+[[rep]]
+goal = "Turn the JSON entries into `KEY=value` lines."
+start = """
+{
+  "PORT": "8080",
+  "RUST_LOG": "info",
+  "DATABASE_URL": "postgres://localhost/app",
+}
+"""
+cursor = [2, 1]
+expect = """
+{
+PORT=8080
+RUST_LOG=info
+DATABASE_URL=postgres://localhost/app
+}
+"""
+par = 'qa 0 d^ x w x r= l x x $ x x j q 2@a'
+
+[[rep]]
+goal = "Make the exports local `let`s."
+start = """
+export const userCount = 0;
+export const teamName = "";
+export const isAdmin = false;
+export const lastSeen = null;
+"""
+cursor = [1, 1]
+expect = """
+let userCount = 0;
+let teamName = "";
+let isAdmin = false;
+let lastSeen = null;
+"""
+par = 'qa 0 cw "let" <Esc> w dw j q 3@a'
+
+[[rep]]
+goal = "Switch the prints to the logger."
+start = """
+fmt.Println("starting")
+fmt.Println("listening")
+fmt.Println("ready")
+"""
+cursor = [1, 1]
+expect = """
+log.Info().Msg("starting")
+log.Info().Msg("listening")
+log.Info().Msg("ready")
+"""
+par = 'qa 0 ct( "log.Info().Msg" <Esc> j q 2@a'

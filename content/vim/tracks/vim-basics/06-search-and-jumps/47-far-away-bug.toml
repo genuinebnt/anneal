@@ -1,0 +1,102 @@
+id = "vim-basics/47"
+title = "Fix a far-away bug"
+kind = "golf"
+new_keys = []
+why = """
+No new keys: get to each fix with a search, `*`, `%`, `{` `}` or a mark, then edit. Par is the fewest keys found with everything from this section and before.
+"""
+
+[[rep]]
+goal = "Rename `values` to `xs`, drop the two `println!` lines, and make the index `(p * (n - 1) as f64)`."
+start = """
+pub fn percentile(values: &mut Vec<f64>, p: f64) -> f64 {
+    values.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    let n = values.len();
+    println!("n = {n}");
+    println!("p = {p}");
+
+    let idx = (p * n as f64) as usize;
+    values[idx]
+}
+"""
+cursor = [1, 1]
+expect = """
+pub fn percentile(xs: &mut Vec<f64>, p: f64) -> f64 {
+    xs.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    let n = xs.len();
+
+    let idx = (p * (n - 1) as f64) as usize;
+    xs[idx]
+}
+"""
+par = '4w * cw "xs" <Esc> n . n . n . j j j 2dd j fn cw "(n - 1)" <Esc>'
+
+[[rep]]
+goal = "Store users in `db.accounts`, and remove the audit call."
+start = """
+export async function createUser(db: Db, input: NewUser) {
+  const existing = await db.users.findOne({ email: input.email });
+  if (existing) {
+    throw new HttpError(409, "email taken");
+  }
+  const user = await db.users.insert({
+    email: input.email,
+    name: input.name,
+    createdAt: new Date(),
+  });
+  await db.audit.insert({ action: "create", user: user.id });
+  return user;
+}
+"""
+cursor = [1, 1]
+expect = """
+export async function createUser(db: Db, input: NewUser) {
+  const existing = await db.accounts.findOne({ email: input.email });
+  if (existing) {
+    throw new HttpError(409, "email taken");
+  }
+  const user = await db.accounts.insert({
+    email: input.email,
+    name: input.name,
+    createdAt: new Date(),
+  });
+  return user;
+}
+"""
+par = 'j fu * cw "accounts" <Esc> n . / "au" <CR> dd'
+
+[[rep]]
+goal = "Set dev `opt-level` to 1 and `lto` to `\"fat\"`, copy the release profile as `[profile.bench]` below it, and drop `crates/cli` from the members."
+start = """
+[profile.dev]
+opt-level = 0
+debug = true
+
+[profile.release]
+opt-level = 3
+debug = false
+lto = "thin"
+
+[workspace]
+members = ["crates/api", "crates/runner", "crates/cli"]
+"""
+cursor = [1, 1]
+expect = """
+[profile.dev]
+opt-level = 1
+debug = true
+
+[profile.release]
+opt-level = 3
+debug = false
+lto = "fat"
+
+[profile.bench]
+opt-level = 3
+debug = false
+lto = "fat"
+
+[workspace]
+members = ["crates/api", "crates/runner"]
+"""
+par = '/ "0" <CR> r1 / "th" <CR> cw "fat" <Esc> { y} } P 4w cw "bench" <Esc> L 2t<Space> dt]'
