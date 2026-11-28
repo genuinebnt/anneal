@@ -10,6 +10,9 @@ SDK=$(ls -d "$ROOT"/.toolchains/wasi-sdk-*-linux | head -1)
 CC="$SDK/bin/clang --target=wasm32-wasi --sysroot=$SDK/share/wasi-sysroot -fwasm-exceptions"
 DEPS="$ROOT/neovim/.deps/build/src"
 OUT="$ROOT/build-ts"
+# already built by this very script (the grammars are pinned with Neovim, so they cannot have changed)
+STAMP=$(sha256sum "$0" | cut -c1-64)
+if [ -f "$OUT/registry.o" ] && [ "$(cat "$OUT/stamp" 2>/dev/null)" = "$STAMP" ]; then exit 0; fi
 rm -rf "$OUT" && mkdir -p "$OUT"
 declare -A SRC=(
     [c]=$DEPS/treesitter_c/src
@@ -42,4 +45,5 @@ done
 wait
 printf 'const anneal_ts_entry anneal_ts_registry[] = {\n%b  {NULL, NULL}\n};\n' "$ENTRIES" >> "$REG"
 $CC -O1 -c "$REG" -o "$OUT/registry.o"
+echo "$STAMP" > "$OUT/stamp"
 ls -l "$OUT"

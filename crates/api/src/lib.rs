@@ -197,7 +197,13 @@ pub fn app(state: AppState, web_dist: Option<&Path>) -> Router {
         Some(std::env::var_os("ANNEAL_COURSES").map(std::path::PathBuf::from).unwrap_or_else(|| "courses".into())).filter(|d| d.is_dir()),
         std::env::var_os("ANNEAL_DOWNLOADS").map(std::path::PathBuf::from).filter(|d| d.is_dir()),
     ));
+    let mut nvim = Router::new();
     if let Some(dist) = web_dist.filter(|d| d.join("index.html").is_file()) {
+        // Neovim for the Vim drills (tools/nvim-wasm): compressed once at build time (.br, .gz beside each file),
+        // never again here; a missing file is a 404, never index.html (the drill would cache that as Neovim).
+        nvim = Router::new()
+            .nest_service("/nvim", ServeDir::new(dist.join("nvim")).precompressed_br().precompressed_gzip())
+            .layer(middleware::from_fn(nvim_cache));
         // Vite names everything under /assets by content hash, so those files never change: browsers and
         // Cloudflare may keep them for a year without asking again. A missing one is a plain 404, never the
         // index.html fallback, so a stale page can't get HTML cached under an asset's name.
@@ -211,7 +217,15 @@ pub fn app(state: AppState, web_dist: Option<&Path>) -> Router {
         router = router.merge(assets).merge(pages);
     }
     // Large answers (the problem list is over a megabyte of JSON, the app itself over one of script) are sent compressed.
-    router.layer(CompressionLayer::new()).layer(middleware::from_fn(cross_origin_isolated)).layer(TraceLayer::new_for_http())
+    router.layer(CompressionLayer::new()).merge(nvim).layer(middleware::from_fn(cross_origin_isolated)).layer(TraceLayer::new_for_http())
+}
+
+/// Neovim's files under a `?v=<content hash>` address never change, so they are kept for a year; the manifest that
+/// names the hashes, and an address without one, are asked for again.
+async fn nvim_cache(req: Request, next: Next) -> Response {
+    let versioned = req.uri().query().is_some_and(|q| q.split('&').any(|p| p.strip_prefix("v=").is_some_and(|v| !v.is_empty())));
+    let res = next.run(req).await;
+    with_cache_control(res, if versioned { "public, max-age=31536000, immutable" } else { "no-cache" })
 }
 
 /// Every page is cross-origin isolated, so it may use SharedArrayBuffer: the Vim drills run Neovim (compiled to

@@ -5,11 +5,13 @@
 #
 #     tools/nvim-wasm/build.sh
 #     NVIM_WASM_OUT=/tmp/out tools/nvim-wasm/build.sh
+#     PLATFORM=linux/amd64 NVIM_WASM_WORK=/tmp/w-amd64 tools/nvim-wasm/build.sh   # as CI's x86 runners build it
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../.." && pwd)
 OUT=${NVIM_WASM_OUT:-$ROOT/web/public/nvim}
 WORK=${NVIM_WASM_WORK:-$HERE/.work}
 mkdir -p "$OUT" "$WORK"
-docker build -q -t anneal-nvim-wasm "$HERE" > /dev/null
-docker run --rm -e JOBS -v "$HERE":/anneal:ro -v "$WORK":/work -v "$OUT":/out anneal-nvim-wasm bash /anneal/build-inside.sh
+PLATFORM=${PLATFORM:-}
+docker build -q ${PLATFORM:+--platform "$PLATFORM"} -t "anneal-nvim-wasm${PLATFORM:+-${PLATFORM//\//-}}" "$HERE" > /dev/null
+docker run --rm ${PLATFORM:+--platform "$PLATFORM"} -e JOBS -v "$HERE":/anneal:ro -v "$WORK":/work -v "$OUT":/out "anneal-nvim-wasm${PLATFORM:+-${PLATFORM//\//-}}" bash /anneal/build-inside.sh

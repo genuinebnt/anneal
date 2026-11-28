@@ -65,13 +65,19 @@ mkdir -p /work/runtime/runtime/parser
 for lang in c lua markdown markdown_inline query vim vimdoc; do : > "/work/runtime/runtime/parser/$lang.so"; done
 mkdir -p /out
 cp build-wasm/bin/nvim /out/nvim.wasm
-tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -C /work/runtime -cf - runtime | gzip -9n > /out/nvim-runtime.tgz
+tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -C /work/runtime -cf /out/nvim-runtime.tar runtime
+# compressed once here, served as they are (the API's ServeDir picks .br or .gz by the browser's Accept-Encoding)
+for f in /out/nvim.wasm /out/nvim-runtime.tar; do
+    brotli -f -q 11 -o "$f.br" "$f"
+    gzip -9nkf "$f"
+done
 cat > /out/manifest.json <<JSON
 {
   "neovim": "$NEOVIM_COMMIT",
   "nvim_wasm": "$NVIM_WASM_COMMIT",
   "nvim.wasm": "$(sha256sum /out/nvim.wasm | cut -c1-64)",
-  "nvim-runtime.tgz": "$(sha256sum /out/nvim-runtime.tgz | cut -c1-64)"
+  "nvim-runtime.tar": "$(sha256sum /out/nvim-runtime.tar | cut -c1-64)"
 }
 JSON
+rm -f /out/nvim-runtime.tgz
 ls -l /out

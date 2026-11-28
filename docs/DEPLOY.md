@@ -26,6 +26,13 @@ VM
      └─ postgres     postgres:18-alpine, volume anneal_pgdata
 ```
 
+- **Neovim for the Vim drills** (`tools/nvim-wasm`): the CI job rebuilds it only when that folder changes. A cold
+  build takes about 25 minutes on this Mac (arm64) and longer on GitHub's x86 runners; after that it comes from the
+  cache. The web build stops without it (`web/scripts/check-nvim.mjs`), and so does the app image. Bumping a pin in
+  `pins.sh` (nvim-wasm, Neovim) means reading the upstream diff first: the libuv stub patch and the Makefile patch
+  replace upstream code by name, and `verify_engine.mjs --native` must still find 0 divergences. The API serves
+  `/nvim/` as built (`.br` and `.gz` beside each file, never compressed again), a year's cache for `?v=<hash>`
+  addresses, and a 404 for a missing file.
 - **Cross-origin isolation:** the API sends `Cross-Origin-Opener-Policy: same-origin` and
   `Cross-Origin-Embedder-Policy: credentialless` on every response, so pages may use SharedArrayBuffer (the Vim
   drills' Neovim runs on one). Anything embedded from another origin must not need credentials.

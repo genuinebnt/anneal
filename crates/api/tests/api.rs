@@ -806,6 +806,43 @@ async fn built_app_is_served_with_cache_headers(db: PgPool) {
     assert_eq!(cache(&api), None);
 }
 
+#[sqlx::test(migrator = "anneal_api::MIGRATOR")]
+async fn neovim_for_the_drills_is_served_as_built(db: PgPool) {
+    let dist = tempfile::tempdir().unwrap();
+    std::fs::create_dir(dist.path().join("nvim")).unwrap();
+    std::fs::write(dist.path().join("index.html"), "<!doctype html>").unwrap();
+    std::fs::write(dist.path().join("nvim/nvim.wasm"), vec![0u8; 4096]).unwrap();
+    std::fs::write(dist.path().join("nvim/nvim.wasm.br"), b"brotli bytes").unwrap();
+    std::fs::write(dist.path().join("nvim/nvim-runtime.tar"), vec![b'x'; 4096]).unwrap();
+    std::fs::write(dist.path().join("nvim/nvim-runtime.tar.gz"), b"gzip bytes").unwrap();
+    std::fs::write(dist.path().join("nvim/manifest.json"), "{}").unwrap();
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let app = test_app_full(db, &root.join("content"), AuthConfig::disabled(), Some(dist.path()));
+    let get = |path: &str, enc: &str| {
+        let app = app.clone();
+        let req = Request::builder().uri(path).header("accept-encoding", enc).body(Body::empty()).unwrap();
+        async move { app.oneshot(req).await.unwrap() }
+    };
+    let header = |res: &axum::response::Response, h: &str| res.headers().get(h).map(|v| v.to_str().unwrap().to_owned());
+
+    // the file compressed at build time, never compressed again, kept a year under its hash
+    let wasm = get("/nvim/nvim.wasm?v=abc", "br, gzip").await;
+    assert_eq!(wasm.status(), StatusCode::OK);
+    assert_eq!(header(&wasm, "content-encoding").as_deref(), Some("br"));
+    assert_eq!(header(&wasm, "content-type").as_deref(), Some("application/wasm"));
+    assert_eq!(header(&wasm, "cache-control").as_deref(), Some("public, max-age=31536000, immutable"));
+    assert_eq!(wasm.into_body().collect().await.unwrap().to_bytes().as_ref(), b"brotli bytes");
+    let tar = get("/nvim/nvim-runtime.tar?v=abc", "gzip").await;
+    assert_eq!(header(&tar, "content-encoding").as_deref(), Some("gzip"));
+    assert_eq!(tar.into_body().collect().await.unwrap().to_bytes().as_ref(), b"gzip bytes");
+    // what names the hashes is asked for again; a missing file is a 404, not index.html
+    assert_eq!(header(&get("/nvim/manifest.json", "").await, "cache-control").as_deref(), Some("no-cache"));
+    let missing = get("/nvim/nvim-gone.wasm?v=abc", "br").await;
+    assert_eq!(missing.status(), StatusCode::NOT_FOUND);
+    // and it is cross-origin isolated like every page
+    assert_eq!(header(&missing, "cross-origin-embedder-policy").as_deref(), Some("credentialless"));
+}
+
 /// A one-track catalog whose only problem, d99-new-name, used to be d99-old-name.
 fn renamed_catalog() -> (tempfile::TempDir, anneal_content::Catalog) {
     let dir = tempfile::tempdir().unwrap();
