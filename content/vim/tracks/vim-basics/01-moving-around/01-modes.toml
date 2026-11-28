@@ -25,7 +25,7 @@ expect = "pub fn add(a: i32, b: i32) -> i32 { a + b }\n"
 par = 'i "pub " <Esc>'
 
 [[rep]]
-goal = "Say hello to the whole big world: `big ` before `world`."
+goal = "Put `big ` before `world`."
 start = "print(\"hello world\")\n"
 cursor = [1, 14]
 expect = "print(\"hello big world\")\n"

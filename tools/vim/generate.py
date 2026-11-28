@@ -117,6 +117,9 @@ DRILLS = {d.name: d for d in [
     _d("i{", "edit", [33], r"^ci\{$", D.b_block, title="ci{"),
     _d("ap", "edit", [14, 36], r"^dap$", D.b_paragraph, title="dap"),
     _d("it", "edit", [14, 35], r"^[cd]it$", D.b_tag, title="cit dit"),
+    _d("*#", "move", [42], r"^\d*[*#]$", title="* #"),
+    _d("%", "move", [43], r"^%$"),
+    _d("{}", "move", [44], r"^\d*[{}]$", title="{ }"),
 ]}
 
 SECTIONS = [
@@ -137,7 +140,12 @@ GET_THERE = [
      "`0` `^` `$` with the rest: the start, the first character and the end of a line are one key away."),
     ("04-find", "Find in a line", ["f", "F", "t"], 26,
      "Two keys to any character on the line: `f` `F` `t` `T`, and `;` `,` to go on."),
-    ("05-anywhere", "Anywhere so far", ["hjkl", "w", "b", "e", "0^$", "G", "{n}j", "{n}w", "f", "F", "t"], 28,
+    ("05-brackets-paragraphs", "Brackets and paragraphs", ["%", "{}"], 44,
+     "`%` to the matching bracket, `{` `}` from block to block: the shape of the code is the map."),
+    ("06-word-under-cursor", "The word under the cursor", ["*#"], 44,
+     "`*` and `#` jump to the next and the previous place the word under the cursor appears."),
+    ("07-anywhere", "Anywhere so far", ["hjkl", "w", "b", "e", "0^$", "G", "{n}j", "{n}w", "f", "F", "t", "%",
+                                        "{}", "*#"], 44,
      "Any target, any of the motions so far: pick the easiest route before you start typing."),
 ]
 
@@ -146,7 +154,7 @@ JUNGLE_PLANNED = 40  # levels in the full Vim Jungle; the ghost speeds up along 
 
 def basics_lessons() -> list[tuple[str, list[str]]]:
     out = []
-    for path in sorted((TRACKS / BASICS).rglob("*.toml")):
+    for path in sorted((TRACKS / BASICS).rglob("*.toml"), key=par_search.natural):
         if path.name.startswith("_"):
             continue
         lesson = tomllib.loads(path.read_text())
@@ -190,9 +198,9 @@ def par_cost(par: str) -> int:
     return total
 
 
-# Motions a generated par may give a count: the ones Basics teaches with counts (`5j`, `3w`, `2e`) and their
-# mirrors. par_search allows a count on more (`3$`); a rep where one of those is clearly easier is dropped.
-COUNTED = ["h", "j", "k", "l", "w", "b", "e"]
+# Motions a generated par may give a count: the ones Basics teaches with counts (`5j`, `3w`, `2e`), their
+# mirrors and paragraph hops (`2}`). par_search allows a count on more (`3$`); a rep where one of those is clearly easier is dropped.
+COUNTED = ["h", "j", "k", "l", "w", "b", "e", "{", "}"]
 
 
 def vocab(keys: list[str]) -> dict:
@@ -230,7 +238,8 @@ def run_lua(jobs: list[dict], workers: int | None = None) -> dict:
 
 
 def check_reps(reps: list[dict]) -> set[str]:
-    """Run reps through verify.py's runner and par_search; the ids of the ones that fail either."""
+    """Run reps through verify.py's runner and par_search (a shorter route, or a count above 5 on a word or
+    character motion); the ids of the ones that fail either."""
     if not reps:
         return set()
     vreps, preps = [], []
@@ -239,11 +248,13 @@ def check_reps(reps: list[dict]) -> set[str]:
         lines = verify.lines_of(r["start"])
         expect = verify.lines_of(r["expect"]) if "expect" in r else None
         vreps.append({"id": r["_id"], "path": "generated", "lines": lines, "cursor": r["cursor"], "keys": keys,
-                      "count": count, "expect": expect, "target": r.get("target"), "declared": None})
+                      "count": count, "expect": expect, "target": r.get("target"), "declared": None,
+                      "fixtures": False, "file": None, "files_text": {}, "alternate": None, "marks": None,
+                      "windows": None, "checks": {}})
         preps.append({"id": r["_id"], "path": "generated", "par": r["par"], "lines": lines, "cursor": r["cursor"],
                       "segs": par_search.segments(r["par"]), "vocab": par_search.vocab_for(set(r["_keys"]), False),
                       "expect": expect, "target": r.get("target")})
-    bad = {r["id"] for r, _ in verify.check(vreps)}
+    bad = {r["id"] for r, _ in verify.check(vreps)} | {r["_id"] for r in reps if par_search.over_cap(r["par"])}
     workers = min(8, os.cpu_count() or 4)
     parts = [preps[i::workers] for i in range(workers) if preps[i::workers]]
     with concurrent.futures.ThreadPoolExecutor(len(parts)) as ex:
@@ -301,7 +312,7 @@ class Builder:
         for _ in range(k * 4):
             if len(out) >= k:
                 break
-            sn = self.ctx.snippet(lo=4 if drill.name not in ("G", "{n}j") else 8)
+            sn = self.ctx.snippet(lo=4 if drill.name not in ("G", "{n}j", "{}") else 8)
             if not sn:
                 continue
             cur = D.start_cursor(self.rng, sn.lines)
@@ -641,7 +652,8 @@ def main() -> int:
     args = ap.parse_args()
     if args.cmd == "drills":
         print(json.dumps([{"name": d.name, "title": d.title, "kind": d.kind, "lessons": d.lessons,
-                           "section": next(s for s, _, ds in SECTIONS if d.name in ds)} for d in DRILLS.values()],
+                           "section": next((s for s, _, ds in SECTIONS if d.name in ds), "06-search-and-jumps")}
+                          for d in DRILLS.values()],
                          indent=1))
         return 0
     corpus = Corpus()

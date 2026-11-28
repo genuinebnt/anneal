@@ -6,7 +6,7 @@
 -- key costs by reach, the key just pressed again costs 0.6, and every separate command adds DECIDE.
 local M = {}
 
-local function tc(s) return vim.api.nvim_replace_termcodes(s, true, false, true) end
+local function tc(s) return vim.api.nvim_replace_termcodes(s, true, true, true) end
 M.tc = tc
 
 local NAMED = { ["<Esc>"] = 15, ["<CR>"] = 12, ["<Enter>"] = 12, ["<Space>"] = 8, [" "] = 8, ["<BS>"] = 14,

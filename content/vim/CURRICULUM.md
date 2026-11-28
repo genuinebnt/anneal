@@ -48,8 +48,8 @@ every one of them in a real Neovim.
 | Track | Kind | Size | Runs |
 |---|---|---|---|
 | Vim Basics | teaches | 100 lessons, 12 sections | browser |
-| Vim Jungle | practice | 640 exercises, 40 levels | browser |
-| Get there | practice | 200 exercises, 10 levels | browser |
+| Vim Jungle | practice | 432 exercises, 27 levels for sections 01-05 so far (first plan: 40 levels) | browser |
+| Get there | practice | 140 exercises, 7 levels so far (first plan: 10) | browser |
 | Power Jungle | practice | generated, levels per Vim Power section | browser |
 | Vim Power | teaches | 26 sections, about 150 lessons | browser, some neovim |
 | Underrated Vim | tips | 60 tips, 5 reps each | browser |
@@ -190,15 +190,34 @@ every one of them in a real Neovim.
 
 ## Vim Jungle (stock Vim, generated)
 
-40 levels; each level is 16 exercises of about 40 seconds, generated from the keys of one Basics section plus
-everything before it. Within a section the levels go: new keys one at a time (blocked), in a row (serial),
-mixed with older keys (random), against the ghost. A level opens when the Basics lessons it uses are passed.
+Each level is 16 exercises, generated from the keys of one Basics section plus everything before it
+(`tools/vim/generate.py`; README.md, "Practice"). Within a section the levels go: blocked (four drills a
+level, each four times in a row, so a section with more drills gets more blocked levels), serial (every drill
+of the section in a fixed order), mixed (shuffled, 6 of the 16 from earlier sections), against the ghost
+(mixed again, with a faster ghost). A level opens when the Basics lessons in its `requires` are passed. The
+first plan said 40 levels for all 12 sections; sections 01-05 alone came to 27:
+
+| Basics section | Drills | Levels | Reps |
+|---|---|---|---|
+| 01 Moving around | 8 (`hjkl` `w` `b` `e` `0 ^ $` `gg G 12G` `5j` `3w`) | 2 blocked, serial, mixed, ghost: 5 | 80 |
+| 02 Small edits | 8 (`A` `I` `o` `O` `x` `X` `r` `~`) | 2 blocked, serial, mixed, ghost: 5 | 80 |
+| 03 Operators | 12 (`dw` `d2w` `dd` `3dd` `cw` `c3w` `cc` `C` `D` `p` `P` `xp`) | 3 blocked, serial, mixed, ghost: 6 | 96 |
+| 04 Find in a line | 8 (`f` `F` `t T` `; ,` `dt)` `df` `ct_` `cf_`) | 2 blocked, serial, mixed, ghost: 5 | 80 |
+| 05 Text objects | 10 (`ciw` `daw` `ciW` `ci"` `` ci' ci` `` `ci(` `da(` `ci{` `dap` `cit`) | 3 blocked, serial, mixed, ghost: 6 | 96 |
+| 06-12 | not generated yet | | |
+
+The ghost's speed runs along the level number toward 0.12 s a key and no pause on level 40.
 
 ## Get there (stock Vim, generated)
 
 Navigation only: the cursor must land on a highlighted target. Levels by tool: counts and relative numbers;
 words and WORDs; `f` `t` `;`; search; `%` `{` `}`; screen (`H` `M` `L` `Ctrl-d`); marks; jump list. Par is the
 shortest motion from the keys passed so far.
+
+Generated so far, 20 targets a level: lines (`5j` `12G` `gg` `G`), words (`w` `b` `e`, counts), the ends of the
+line (`0` `^` `$`), find (`f` `F` `t` `T` `;` `,`), brackets and paragraphs (`%` `{` `}`), the word under the
+cursor (`*` `#`), anywhere so far: 7 levels, 140 reps. Search, screen, marks and the jump list wait for longer
+snippets and a search that proposes `/`, `n`, marks and `Ctrl-o`.
 
 ## Vim Power (stock Vim, the ideas beyond Basics)
 
@@ -304,6 +323,7 @@ in one function only (`*` `cgn` `.`, skipping one), strip debug prints (`:g/prin
 - `W` `B` `E` (WORD motions) are taught only as objects (`iW` `aW`); add them as motions, probably to lesson 3,
   and re-run the par search on everything after it.
 - Lesson 12 (`u`, `Ctrl-r`) reps script a mistake first, because a rep starts with no undo history; skipping
-  the scripted mistake beats par. Needs a rep mode with a prepared undo history.
+  the scripted mistake beats par. For now the lesson has `stars = false` (practised, not starred) and each goal
+  says the mistake is part of the exercise; starring it needs a rep mode with a prepared undo history.
 - Lesson 34 swaps words separated by spaces (`daw b P`); comma-separated arguments are covered with `ci(`,
   `daW` and `df<Space>`.

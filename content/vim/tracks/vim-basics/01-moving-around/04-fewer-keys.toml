@@ -2,7 +2,7 @@ id = "vim-basics/04"
 title = "Get there in fewer keys"
 kind = "practice"
 new_keys = []
-why = "No new keys: pick the shortest mix of `h` `j` `k` `l` and `w` `b` `e` for each target. Par is the fewest keys."
+why = "No new keys: pick the easiest mix of `h` `j` `k` `l` and `w` `b` `e` for each target. Par is the route that balances easy and fast: keys easy to type, few separate moves."
 
 [[rep]]
 goal = "Onto `push`."

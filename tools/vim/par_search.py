@@ -70,6 +70,11 @@ MOTION_TOKEN = re.compile(
 PENDING = re.compile(r'^\d*("[a-z0-9"])?\d*([dcy<>=!]|g[~uU?q]|z[fF]|[rfFtTmq@\'`])$|^[1-9]\d*$')
 
 
+def natural(path) -> list:
+    """Sort key that puts lesson 100 after lesson 92: digit runs compare as numbers."""
+    return [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", str(path))]
+
+
 def vocab_for(names: set[str], everything: bool) -> dict:
     if everything:
         names = set(SIMPLE) | set(LINE_JUMPS) | set(FIND) | {"{n}"}
@@ -99,7 +104,8 @@ def segments(par: str) -> list[dict]:
             seg = {"keys": text.replace("<", "<lt>"), "cost": effort10(text.replace("<", "<lt>")), "motion": False}
         else:
             motion = bool(MOTION_TOKEN.match(tok)) and not (prev and PENDING.match(prev))
-            seg = {"keys": tok, "cost": effort10(tok), "motion": motion}
+            keys = tok.replace('\\"', '"')
+            seg = {"keys": keys, "cost": effort10(keys), "motion": motion}
         if segs and not seg["motion"] and not segs[-1]["motion"]:
             segs[-1]["keys"] += seg["keys"]
             segs[-1]["cost"] += seg["cost"]
@@ -107,6 +113,10 @@ def segments(par: str) -> list[dict]:
             segs.append(seg)
         prev = None if tok.startswith('"') else tok
     return segs
+
+
+FIXTURES = ("file", "files", "alternate", "marks", "windows",
+            "expect_files", "end_file", "end_alternate", "layout", "end_window", "tabs", "top_line", "equal")
 
 
 def lines_of(text: str) -> list[str]:
@@ -117,7 +127,7 @@ def collect(only: str | None) -> list[dict]:
     reps = []
     for track in sorted(p for p in TRACKS.iterdir() if p.is_dir()):
         lessons = []
-        for path in sorted(track.rglob("*.toml")):
+        for path in sorted(track.rglob("*.toml"), key=natural):
             if path.name.startswith("_"):
                 continue
             lessons.append((path, tomllib.loads(path.read_text())))
@@ -130,8 +140,8 @@ def collect(only: str | None) -> list[dict]:
             # A practice level names the keys its pars may use (`keys`); a lesson uses what was taught.
             vocab = vocab_for(set(lesson["keys"]), False) if "keys" in lesson else vocab_for(taught, everything)
             for i, rep in enumerate(lesson.get("rep", []), 1):
-                if rep.get("verify") is False:
-                    continue
+                if rep.get("verify") is False or any(k in rep for k in FIXTURES):
+                    continue  # reps on files, marks or windows need verify.py's fixtures and checks
                 reps.append({
                     "id": f"{lesson['id']}#{i}",
                     "path": str(path.relative_to(ROOT)),
@@ -144,6 +154,19 @@ def collect(only: str | None) -> list[dict]:
                     "target": rep.get("target"),
                 })
     return reps
+
+
+OVER_CAP = re.compile(r"^([0-9]+)(w|b|e|ge|W|B|E|gE|h|l|[fFtT].)$")
+
+
+def over_cap(par: str) -> list[str]:
+    """Par tokens with a count above 5 on a word or character motion (nobody counts that far at a glance)."""
+    bad = []
+    for tok in re.findall(r'"(?:[^"\\]|\\.)*"|\S+', par):
+        m = OVER_CAP.match(tok)
+        if m and int(m.group(1)) > 5:
+            bad.append(tok)
+    return bad
 
 
 def search(reps: list[dict]) -> dict:
@@ -167,6 +190,10 @@ def main() -> int:
     shorter = 0
     for r in reps:
         got = results[r["id"]]
+        bad = over_cap(r["par"])
+        if bad:
+            shorter += 1
+            print(f"OVER CAP {r['id']} ({r['path']})\n    par  {r['par']}\n    counts above 5 on word or character motions: {' '.join(bad)}")
         if not got["ok"]:
             print(f"SKIP {r['id']} ({r['path']}): {got['error']}")
             continue
@@ -175,7 +202,7 @@ def main() -> int:
             print(f"SHORTER {r['id']} ({r['path']})\n    par  {r['par']}")
             for f in got["finds"]:
                 print(f"    '{f['run']}' (effort {f['run_cost'] / 10:.1f}) can be '{f['path']}' ({f['path_cost'] / 10:.1f})")
-    print(f"{len(reps)} reps checked, {shorter} with a shorter par")
+    print(f"{len(reps)} reps checked, {shorter} with a shorter par or a count above 5")
     return 1 if shorter else 0
 
 

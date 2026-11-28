@@ -2,21 +2,21 @@ id = "vim-basics/27"
 title = "Across a long line"
 kind = "practice"
 new_keys = []
-why = "No new keys: long lines where `w` takes too many steps. Pick a rare character for `f`, `t`, `F` or `T`, repeat with `;` and `,`, and edit with what you already know. Par is the fewest keys."
+why = "No new keys: long lines where `w` takes too many steps. Pick a rare character for `f`, `t`, `F` or `T`, repeat with `;` and `,`, and edit with what you already know. Par is the route that balances easy and fast: keys easy to type, few separate moves."
 
 [[rep]]
 goal = "Raise the timeout to `30` and turn verification back on (`verify=True`)."
 start = "response = requests.post(url, json=payload, headers=headers, timeout=10, verify=False)\n"
 cursor = [1, 1]
 expect = "response = requests.post(url, json=payload, headers=headers, timeout=30, verify=True)\n"
-par = 'f1 r3 fF cw "True" <Esc>'
+par = 'f1 r3 ta cw "True" <Esc>'
 
 [[rep]]
 goal = "Take a numeric id, and return `undefined` instead of `null`."
 start = "export async function fetchUser(id: string, opts: RequestInit = {}): Promise<User | null> {\n"
 cursor = [1, 1]
 expect = "export async function fetchUser(id: number, opts: RequestInit = {}): Promise<User | undefined> {\n"
-par = '7w cw "number" <Esc> f| w cw "undefined" <Esc>'
+par = '3fs cw "number" <Esc> 2fn cw "undefined" <Esc>'
 
 [[rep]]
 goal = "Start the range in June (`2026-06-01`) and raise the limit to `100`."
@@ -33,15 +33,15 @@ expect = "docker run --rm -it -p 3000:80 -v $(pwd)/data:/data --name web nginx:1
 par = 'f8 r3 ; r0 $ r7'
 
 [[rep]]
-goal = "Drop `windows-latest` and `beta` from the matrix, with the commas before them."
-start = "matrix: { os: [ubuntu-latest, macos-latest, windows-latest], rust: [stable, beta] }\n"
-cursor = [1, 1]
-expect = "matrix: { os: [ubuntu-latest, macos-latest], rust: [stable] }\n"
-par = "2f, dt] 5w ."
+goal = "The importer chokes on the space after each comma: delete them, from the end of the header."
+start = "id, full name, email address, signed up at, last seen at\n"
+cursor = [1, 56]
+expect = "id,full name,email address,signed up at,last seen at\n"
+par = "T, x ; . ; . ; ."
 
 [[rep]]
 goal = "Fix `tset` and say `commit` instead of `push`."
 start = "Run `cargo tset` before you push and `cargo clippy` before you open a pull request.\n"
 cursor = [1, 1]
 expect = "Run `cargo test` before you commit and `cargo clippy` before you open a pull request.\n"
-par = 'fs re l rs fp cw "commit" <Esc>'
+par = 'fs xp fp cw "commit" <Esc>'

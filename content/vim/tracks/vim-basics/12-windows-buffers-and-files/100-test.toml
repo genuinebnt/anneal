@@ -2,10 +2,10 @@ id = "vim-basics/100"
 title = "Test: windows, buffers and files"
 kind = "test"
 new_keys = []
-why = "Every key from this section, no hints. Three stars or more marks the section as done. These reps run in your Neovim."
+why = "Every key from this section, no hints. Three stars or more marks the section as done."
 
 [[rep]]
-goal = "Copy the first line into the line below the cursor through a split, and close the split."
+goal = "Two windows side by side; you are in the left one. Close it and keep the other. Ends: one window, the cursor on line 4, column 5."
 start = """
 #!/usr/bin/env bash
 set -euo pipefail
@@ -14,55 +14,75 @@ deploy() {
 }
 """
 cursor = [4, 5]
-expect = """
-#!/usr/bin/env bash
-set -euo pipefail
-deploy() {
-    rsync -az dist/ "$TARGET"
-#!/usr/bin/env bash
-}
-"""
-par = "<C-w>s gg yy <C-w>c p"
-verify = false
+windows = ["vsplit"]
+target = [4, 5]
+layout = "leaf"
+par = "<C-w>c"
 
 [[rep]]
-goal = "Open the test file beside this one in a side-by-side split: `cart.ts` has `cart.test.ts` next to it."
+goal = "You are in `web/src/cart.ts`: open `types.ts` from the same folder. Ends: the window shows `web/src/types.ts`, with `web/src/cart.ts` the alternate file."
+file = "web/src/cart.ts"
 start = """
 export const empty: Cart = { lines: [] };
 """
 cursor = [1, 14]
-par = '<C-w>v : "e %:r.test.ts" <CR>'
-verify = false
+end_file = "web/src/types.ts"
+end_alternate = "web/src/cart.ts"
+par = ': "e %:h/types.ts" <CR>'
+
+[rep.files]
+"web/src/types.ts" = """
+export type Cart = { lines: Line[] };
+"""
 
 [[rep]]
-goal = "Follow the path under the cursor, then come back to where you were."
+goal = "Read the doc the comment names in a split above this file. Ends: two stacked windows, `docs/HANDOFF.md` in the top one with the cursor."
+file = "src/main.rs"
 start = """
 // see docs/HANDOFF.md, section 6.0
 """
 cursor = [1, 10]
-target = [1, 10]
-par = "gf <C-o>"
-verify = false
+end_file = "docs/HANDOFF.md"
+layout = ["col", ["docs/HANDOFF.md", "src/main.rs"]]
+par = "<C-w>f"
 
-[[rep]]
-goal = "Switch to the open `routes.rs` buffer by part of its name, then back to this file."
-start = """
-fn main() {
-    anneal_api::serve();
-}
+[rep.files]
+"docs/HANDOFF.md" = """
+# Handoff
 """
-cursor = [2, 5]
-target = [2, 5]
-par = ': "b rou" <CR> <C-^>'
-verify = false
 
 [[rep]]
-goal = "Two splits are open; make this window the only one, then split it side by side and move the new window to the far right."
+goal = "Copy the first line of the open `CHANGELOG.md` above line 1 here. Ends: `# Changelog` is line 1 of this file, which is in the window."
+file = "NOTES.md"
+start = """
+## 0.5.0
+- Vim tutor
+"""
+cursor = [1, 1]
+expect = """
+# Changelog
+## 0.5.0
+- Vim tutor
+"""
+end_file = "NOTES.md"
+par = ': "b CH" <CR> yy <C-^> P'
+
+[rep.files]
+"CHANGELOG.md" = """
+# Changelog
+
+## 0.4.0
+"""
+
+[[rep]]
+goal = "Three stacked windows are open: make this one the only one, then split it side by side so that the window you end in is on the right. Ends: two windows side by side, the cursor in the right one on line 2, column 1."
 start = """
 [workspace]
 members = ["crates/*"]
 """
 cursor = [2, 1]
+windows = ["split", "split"]
 target = [2, 1]
+layout = ["row", ["leaf", "leaf"]]
+end_window = 2
 par = "<C-w>o <C-w>v <C-w>L"
-verify = false

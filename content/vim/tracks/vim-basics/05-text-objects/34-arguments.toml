@@ -4,7 +4,8 @@ kind = "practice"
 new_keys = []
 why = """
 No new keys: arguments are words, WORDs and bracket contents. To swap a word with the one before it, `daw`
-takes it with its space, `b` goes back a word and `P` puts it in front. Par is the fewest keys, moves included.
+takes it with its space, `b` goes back a word and `P` puts it in front.
+Par, moves included, is the route that balances easy and fast: keys easy to type, few separate moves.
 """
 
 [[rep]]
@@ -36,7 +37,7 @@ expect = "cargo build --release --locked\n"
 par = "fv daW"
 
 [[rep]]
-goal = "The context is global now: delete it, and the space after it, from all three calls."
+goal = "The context is global now: delete it, with its comma and the space after it, from all three calls."
 start = """
 log(&ctx, "starting");
 fetch(ctx.clone(), url);
@@ -48,7 +49,7 @@ log("starting");
 fetch(url);
 spawn(job);
 """
-par = "4l df<Space> 5w . j ."
+par = "e e df<Space> 5w . j ."
 
 [[rep]]
 goal = "Width first: swap `solid` and `1px`."

@@ -7,16 +7,16 @@ why = "`0` goes to the first column, `^` to the first character that is not a sp
 
 [[rep]]
 goal = "Onto `return`, the first non-blank."
-start = "        return total;\n"
-cursor = [1, 18]
+start = "        return items.len() * price;\n"
+cursor = [1, 30]
 target = [1, 9]
 par = "^"
 
 [[rep]]
 goal = "Onto the `;` at the end."
-start = "        return total;\n"
+start = "        return items.len() * price;\n"
 cursor = [1, 9]
-target = [1, 21]
+target = [1, 35]
 par = "$"
 
 [[rep]]
@@ -37,11 +37,22 @@ target = [2, 22]
 par = "j $"
 
 [[rep]]
-goal = "Onto the first word of the indented line below."
+goal = "Onto `for`, the first word of the line above."
 start = """
-for x in xs:
-        print(x)
+    for (i, item) in items.iter().enumerate() {
+        total += item.price * item.qty * (i as u32 + 1);
 """
-cursor = [1, 1]
-target = [2, 9]
-par = "j ^"
+cursor = [2, 30]
+target = [1, 5]
+par = "k ^"
+
+[[rep]]
+goal = "To the first column of the line below, before its indent."
+start = """
+    if total > limit {
+        return Err(Error::OverLimit);
+    }
+"""
+cursor = [1, 12]
+target = [2, 1]
+par = "j 0"

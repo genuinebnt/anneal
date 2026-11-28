@@ -19,6 +19,7 @@ local jobs = vim.json.decode(io.open(inp):read("a"), { luanil = { object = true,
 local here = debug.getinfo(1, "S").source:sub(2):match("(.*/)") or "./"
 local ms = dofile(here .. "motion_search.lua")
 local tc = ms.tc
+vim.o.columns = 160 -- the same screen as run_reps.lua
 vim.o.showmode = false
 vim.o.shortmess = vim.o.shortmess .. "s"
 local regs = "abcdefghijklmnopqrstuvwxyz0123456789-\"/"

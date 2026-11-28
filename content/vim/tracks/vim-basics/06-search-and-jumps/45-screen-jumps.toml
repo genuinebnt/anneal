@@ -1,0 +1,440 @@
+id = "vim-basics/45"
+title = "Screen jumps"
+kind = "learn"
+new_keys = ["H", "M", "L", "Ctrl-d", "Ctrl-u", "zz", "zt", "zb"]
+guided = 3
+why = """
+`H`, `M` and `L` jump to the top, middle and bottom line of the window, and `Ctrl-d` `Ctrl-u` move half a window
+down and up. `zt` `zz` `zb` scroll so the cursor's line sits at the top, middle or bottom, without moving the
+cursor. In Neovim all of these keep the column (`startofline` is off). In a file shorter than the window, `H` is
+the first line and `L` the last.
+"""
+config_note = "In your LazyVim, `H` and `L` move to the left and right window instead, and `scrolloff = 4` keeps four lines between the cursor and the edge, so `zt` and `zb` stop four lines short and `H` and `L` land four lines in."
+
+[[rep]]
+goal = "Onto the top line on the screen, same column."
+start = """
+class RateLimiter:
+    def __init__(self, rate, burst):
+        self.rate = rate
+        self.burst = burst
+        self.tokens = burst
+        self.last = time.monotonic()
+
+    def allow(self):
+        now = time.monotonic()
+        self.tokens = min(self.burst, self.tokens + (now - self.last) * self.rate)
+        self.last = now
+"""
+cursor = [11, 9]
+target = [1, 9]
+par = 'H'
+
+[[rep]]
+goal = "Onto the middle line of the screen."
+start = """
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --all-features
+"""
+cursor = [1, 1]
+target = [5, 1]
+par = 'M'
+
+[[rep]]
+goal = "Delete the `debug_note` column: it is the middle line."
+start = """
+CREATE TABLE sessions (
+    id          BIGSERIAL PRIMARY KEY,
+    user_id     BIGINT NOT NULL REFERENCES users(id),
+    token       TEXT NOT NULL UNIQUE,
+    debug_note  TEXT,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    expires_at  TIMESTAMPTZ NOT NULL,
+    revoked     BOOLEAN NOT NULL DEFAULT false
+);
+"""
+cursor = [1, 1]
+expect = """
+CREATE TABLE sessions (
+    id          BIGSERIAL PRIMARY KEY,
+    user_id     BIGINT NOT NULL REFERENCES users(id),
+    token       TEXT NOT NULL UNIQUE,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    expires_at  TIMESTAMPTZ NOT NULL,
+    revoked     BOOLEAN NOT NULL DEFAULT false
+);
+"""
+par = 'M dd'
+
+[[rep]]
+goal = "Onto the bottom line of the window. In a 22-line window that is line 22."
+start = '''
+use std::collections::HashMap;
+use std::io::{self, BufRead};
+
+#[derive(Debug, Default)]
+pub struct Stats {
+    pub lines: usize,
+    pub words: usize,
+    pub bytes: usize,
+    pub top: Vec<(String, usize)>,
+}
+
+pub fn count<R: BufRead>(input: R, top_n: usize) -> io::Result<Stats> {
+    let mut stats = Stats::default();
+    let mut freq: HashMap<String, usize> = HashMap::new();
+    for line in input.lines() {
+        let line = line?;
+        stats.lines += 1;
+        stats.bytes += line.len() + 1;
+        for word in line.split_whitespace() {
+            stats.words += 1;
+            let key = word.to_lowercase();
+            *freq.entry(key).or_insert(0) += 1;
+        }
+    }
+    let mut pairs: Vec<_> = freq.into_iter().collect();
+    pairs.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+    pairs.truncate(top_n);
+    stats.top = pairs;
+    Ok(stats)
+}
+
+pub fn render(stats: &Stats) -> String {
+    let mut out = format!(
+        "{} lines, {} words, {} bytes\n",
+        stats.lines, stats.words, stats.bytes
+    );
+    for (word, n) in &stats.top {
+        out.push_str(&format!("{n:>6} {word}\n"));
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn counts_words() {
+        let s = count("a b a\nc\n".as_bytes(), 2).unwrap();
+        assert_eq!((s.lines, s.words), (2, 4));
+        assert_eq!(s.top[0], ("a".to_string(), 2));
+    }
+}
+'''
+cursor = [1, 5]
+target = [22, 5]
+par = 'L'
+
+[[rep]]
+goal = "Down a window's height in two half-window steps. In a 22-line window you land on line 23."
+start = '''
+use std::collections::HashMap;
+use std::io::{self, BufRead};
+
+#[derive(Debug, Default)]
+pub struct Stats {
+    pub lines: usize,
+    pub words: usize,
+    pub bytes: usize,
+    pub top: Vec<(String, usize)>,
+}
+
+pub fn count<R: BufRead>(input: R, top_n: usize) -> io::Result<Stats> {
+    let mut stats = Stats::default();
+    let mut freq: HashMap<String, usize> = HashMap::new();
+    for line in input.lines() {
+        let line = line?;
+        stats.lines += 1;
+        stats.bytes += line.len() + 1;
+        for word in line.split_whitespace() {
+            stats.words += 1;
+            let key = word.to_lowercase();
+            *freq.entry(key).or_insert(0) += 1;
+        }
+    }
+    let mut pairs: Vec<_> = freq.into_iter().collect();
+    pairs.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+    pairs.truncate(top_n);
+    stats.top = pairs;
+    Ok(stats)
+}
+
+pub fn render(stats: &Stats) -> String {
+    let mut out = format!(
+        "{} lines, {} words, {} bytes\n",
+        stats.lines, stats.words, stats.bytes
+    );
+    for (word, n) in &stats.top {
+        out.push_str(&format!("{n:>6} {word}\n"));
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn counts_words() {
+        let s = count("a b a\nc\n".as_bytes(), 2).unwrap();
+        assert_eq!((s.lines, s.words), (2, 4));
+        assert_eq!(s.top[0], ("a".to_string(), 2));
+    }
+}
+'''
+cursor = [1, 1]
+target = [23, 1]
+par = '<C-d> <C-d>'
+
+[[rep]]
+goal = "Up half a window. With line 45 at the bottom of a 22-line window, you land on line 34."
+start = '''
+use std::collections::HashMap;
+use std::io::{self, BufRead};
+
+#[derive(Debug, Default)]
+pub struct Stats {
+    pub lines: usize,
+    pub words: usize,
+    pub bytes: usize,
+    pub top: Vec<(String, usize)>,
+}
+
+pub fn count<R: BufRead>(input: R, top_n: usize) -> io::Result<Stats> {
+    let mut stats = Stats::default();
+    let mut freq: HashMap<String, usize> = HashMap::new();
+    for line in input.lines() {
+        let line = line?;
+        stats.lines += 1;
+        stats.bytes += line.len() + 1;
+        for word in line.split_whitespace() {
+            stats.words += 1;
+            let key = word.to_lowercase();
+            *freq.entry(key).or_insert(0) += 1;
+        }
+    }
+    let mut pairs: Vec<_> = freq.into_iter().collect();
+    pairs.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+    pairs.truncate(top_n);
+    stats.top = pairs;
+    Ok(stats)
+}
+
+pub fn render(stats: &Stats) -> String {
+    let mut out = format!(
+        "{} lines, {} words, {} bytes\n",
+        stats.lines, stats.words, stats.bytes
+    );
+    for (word, n) in &stats.top {
+        out.push_str(&format!("{n:>6} {word}\n"));
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn counts_words() {
+        let s = count("a b a\nc\n".as_bytes(), 2).unwrap();
+        assert_eq!((s.lines, s.words), (2, 4));
+        assert_eq!(s.top[0], ("a".to_string(), 2));
+    }
+}
+'''
+cursor = [45, 1]
+target = [34, 1]
+par = '<C-u>'
+
+[[rep]]
+goal = "Make `pub fn render` the top line of the window, then go to the bottom line: line 53 in a 22-line window."
+start = '''
+use std::collections::HashMap;
+use std::io::{self, BufRead};
+
+#[derive(Debug, Default)]
+pub struct Stats {
+    pub lines: usize,
+    pub words: usize,
+    pub bytes: usize,
+    pub top: Vec<(String, usize)>,
+}
+
+pub fn count<R: BufRead>(input: R, top_n: usize) -> io::Result<Stats> {
+    let mut stats = Stats::default();
+    let mut freq: HashMap<String, usize> = HashMap::new();
+    for line in input.lines() {
+        let line = line?;
+        stats.lines += 1;
+        stats.bytes += line.len() + 1;
+        for word in line.split_whitespace() {
+            stats.words += 1;
+            let key = word.to_lowercase();
+            *freq.entry(key).or_insert(0) += 1;
+        }
+    }
+    let mut pairs: Vec<_> = freq.into_iter().collect();
+    pairs.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+    pairs.truncate(top_n);
+    stats.top = pairs;
+    Ok(stats)
+}
+
+pub fn render(stats: &Stats) -> String {
+    let mut out = format!(
+        "{} lines, {} words, {} bytes\n",
+        stats.lines, stats.words, stats.bytes
+    );
+    for (word, n) in &stats.top {
+        out.push_str(&format!("{n:>6} {word}\n"));
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn counts_words() {
+        let s = count("a b a\nc\n".as_bytes(), 2).unwrap();
+        assert_eq!((s.lines, s.words), (2, 4));
+        assert_eq!(s.top[0], ("a".to_string(), 2));
+    }
+}
+'''
+cursor = [32, 1]
+target = [53, 1]
+par = 'zt L'
+
+[[rep]]
+goal = "Centre `pub fn render` in the window, then go to the top line: line 22 in a 22-line window."
+start = '''
+use std::collections::HashMap;
+use std::io::{self, BufRead};
+
+#[derive(Debug, Default)]
+pub struct Stats {
+    pub lines: usize,
+    pub words: usize,
+    pub bytes: usize,
+    pub top: Vec<(String, usize)>,
+}
+
+pub fn count<R: BufRead>(input: R, top_n: usize) -> io::Result<Stats> {
+    let mut stats = Stats::default();
+    let mut freq: HashMap<String, usize> = HashMap::new();
+    for line in input.lines() {
+        let line = line?;
+        stats.lines += 1;
+        stats.bytes += line.len() + 1;
+        for word in line.split_whitespace() {
+            stats.words += 1;
+            let key = word.to_lowercase();
+            *freq.entry(key).or_insert(0) += 1;
+        }
+    }
+    let mut pairs: Vec<_> = freq.into_iter().collect();
+    pairs.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+    pairs.truncate(top_n);
+    stats.top = pairs;
+    Ok(stats)
+}
+
+pub fn render(stats: &Stats) -> String {
+    let mut out = format!(
+        "{} lines, {} words, {} bytes\n",
+        stats.lines, stats.words, stats.bytes
+    );
+    for (word, n) in &stats.top {
+        out.push_str(&format!("{n:>6} {word}\n"));
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn counts_words() {
+        let s = count("a b a\nc\n".as_bytes(), 2).unwrap();
+        assert_eq!((s.lines, s.words), (2, 4));
+        assert_eq!(s.top[0], ("a".to_string(), 2));
+    }
+}
+'''
+cursor = [32, 1]
+target = [22, 1]
+par = 'zz H'
+
+[[rep]]
+goal = "Make the lone `out` at the end of `render` the bottom line of the window, then go to the top line: line 19 in a 22-line window."
+start = '''
+use std::collections::HashMap;
+use std::io::{self, BufRead};
+
+#[derive(Debug, Default)]
+pub struct Stats {
+    pub lines: usize,
+    pub words: usize,
+    pub bytes: usize,
+    pub top: Vec<(String, usize)>,
+}
+
+pub fn count<R: BufRead>(input: R, top_n: usize) -> io::Result<Stats> {
+    let mut stats = Stats::default();
+    let mut freq: HashMap<String, usize> = HashMap::new();
+    for line in input.lines() {
+        let line = line?;
+        stats.lines += 1;
+        stats.bytes += line.len() + 1;
+        for word in line.split_whitespace() {
+            stats.words += 1;
+            let key = word.to_lowercase();
+            *freq.entry(key).or_insert(0) += 1;
+        }
+    }
+    let mut pairs: Vec<_> = freq.into_iter().collect();
+    pairs.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+    pairs.truncate(top_n);
+    stats.top = pairs;
+    Ok(stats)
+}
+
+pub fn render(stats: &Stats) -> String {
+    let mut out = format!(
+        "{} lines, {} words, {} bytes\n",
+        stats.lines, stats.words, stats.bytes
+    );
+    for (word, n) in &stats.top {
+        out.push_str(&format!("{n:>6} {word}\n"));
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn counts_words() {
+        let s = count("a b a\nc\n".as_bytes(), 2).unwrap();
+        assert_eq!((s.lines, s.words), (2, 4));
+        assert_eq!(s.top[0], ("a".to_string(), 2));
+    }
+}
+'''
+cursor = [40, 1]
+target = [19, 1]
+par = 'zb H'

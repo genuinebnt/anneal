@@ -19,6 +19,7 @@ new_keys = ["c", "cw", "cc"]
 guided = 5                # reps that show the keys; the rest do not
 why = "What the keys do and why they matter, in two or three sentences."
 config_note = "Only when the owner's config changes one of these keys."
+stars = false             # optional: the lesson is practised but not starred against par
 
 [[rep]]
 goal = "Change `tmp` on line 2 to `sum`."
@@ -26,8 +27,46 @@ start = """..."""         # the file at the start
 cursor = [2, 13]          # line, column; both start at 1
 expect = """..."""        # the file at the end (edit reps)
 target = [3, 5]           # or: where the cursor must end (move reps)
-par = 'cw "sum" <Esc>'    # the easiest fast route with what has been taught; typed text in double quotes
+par = 'cw "sum" <Esc>'    # the easiest fast route with what has been taught; typed text in double quotes;
+                          # a register prefix outside quotes is written \"a (e.g. '\"ayy j \"ap')
 ```
+
+## Files, marks and windows
+
+A rep can run on real files, with marks and windows set up first, and check more than the current buffer. All
+these fields are optional; a rep without them runs in an unnamed scratch buffer as above.
+
+```toml
+[[rep]]
+file = "src/main.rs"              # the current buffer's name; `start` is written there, so % and %:h work
+alternate = "src/config.rs"       # the alternate file (#) at the start, for Ctrl-^
+windows = ["split", "normal! gg"] # Ex commands run before the keys, after the cursor is set; the keys start
+                                  # in the window they leave current (for split and vsplit, the new one)
+start = """..."""
+cursor = [3, 5]
+par = "mM 'C `M"
+# checks, besides expect and target (which are about the starting buffer and the final cursor):
+end_file = "src/main.rs"          # the file in the window at the end (a netrw listing reports its folder)
+end_alternate = "src/config.rs"   # the alternate file at the end
+layout = ["row", ["leaf", "leaf"]] # winlayout() at the end: "row"/"col" splits, a leaf is a file name or "leaf"
+end_window = 2                    # winnr() at the end
+tabs = 2                          # number of tab pages
+top_line = 5                      # line('w0'): the first line on screen
+equal = true                      # every split shares its space evenly (Ctrl-w =)
+
+[rep.files]                       # other files, written next to `file` and loaded as listed buffers
+"src/config.rs" = """..."""
+
+[rep.marks]                       # capital marks name a file; lowercase marks are [line, col] in `file`
+C = ["src/config.rs", 3, 5]
+
+[rep.expect_files]                # other files' text at the end (their buffers, written or not)
+"src/config.rs" = """..."""
+```
+
+`verify.py` writes the files to a fresh folder per rep and runs the rep there. The screen is fixed at 24 rows
+(the headless default) and 160 columns, so `H` `M` `L`, `Ctrl-d`, `line('w0')` and window sizes are the same on
+every machine. `par_search.py` skips reps that use these fields.
 
 ## Checking
 
@@ -59,7 +98,7 @@ rep: it decides the edit and the text it leaves, or, for a move, picks a target.
 same motion search `par_search.py` uses (`tools/vim/motion_search.lua`), with the keys the level allows,
 so a par balances easy and fast by construction. A rep is kept only if Neovim ends with the drill's text,
 the par uses the drill's key, `verify.py`'s runner passes it and `par_search.py` finds no clearly easier
-route. Regenerate (about seven minutes on eight cores; the output is deterministic for a seed and a state of the repository):
+route. Regenerate (about a quarter of an hour on eight cores; the output is deterministic for a seed and a state of the repository):
 
     python3 tools/vim/generate.py levels                       # both tracks, seed 1
     python3 tools/vim/generate.py levels --track get-there --seed 2
@@ -92,8 +131,10 @@ par = 'k k 5w cw "file" <Esc> j b . j b .'
 Each Basics section gets blocked levels (four drills a level, each four times in a row), one serial level
 (the section's drills in a fixed order), one mixed level (shuffled, about a third of the reps from earlier
 sections) and one mixed level against a faster ghost: from 0.2 s a key after 0.6 s on level 1 to 0.12 s a
-key and no pause on level 40, the last level of the planned Jungle. Get there levels go by tool (lines,
-words, the ends of the line, find, anywhere so far), 20 targets each.
+key and no pause on level 40 (`JUNGLE_PLANNED` in generate.py). Get there levels go by tool (lines,
+words, the ends of the line, find, brackets and paragraphs, the word under the cursor, anywhere so far),
+20 targets each. Search, screen, marks and jump-list levels need longer files and motions the search does
+not propose yet.
 
 Fresh reps for infinite practice come from the same generator:
 
