@@ -29,7 +29,7 @@ function TrackCard({ t }: { t: VimTrackRow }) {
         <Link className="vm-trk" to="/vim/$track" params={{ track: t.id }} style={{ "--c": colourOf(t) } as React.CSSProperties}>
             <span className="vm-trk-art" aria-hidden="true">{art(t).map((a) => <code key={a}>{a}</code>)}</span>
             <span className="vm-trk-b">
-                <span className="vm-dotline"><b>{practice ? "Practice" : t.kind === "teaches" ? "Teaches" : t.kind}</b><span>{practice ? `${t.exercises} exercises · ${total} levels` : `${total} lessons · ${t.sections.length} sections`}</span></span>
+                <span className="vm-dotline"><b>{practice ? "Practice" : t.kind === "teaches" ? "Teaches" : t.kind}</b><span>{practice ? `${t.exercises} exercises · ${total} levels` : `${total} lessons · ${t.sections.length} sections`}</span>{!t.published && <span>not published</span>}</span>
                 <span className="vm-trk-t">{t.title}</span>
                 <span className="vm-trk-d">{t.summary}</span>
                 <span className="vm-trk-f"><span><b>{t.done}</b> of {total} done</span>{t.stars > 0 && <span className="s">★ {t.stars}</span>}</span>

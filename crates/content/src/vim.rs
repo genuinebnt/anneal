@@ -1,7 +1,7 @@
 //! The Vim tutor's content (`content/vim`): tracks of sections of lessons, each lesson a list of reps.
 //!
 //! A teaching track (`kind = "teaches"`) holds lessons; a practice track (`kind = "practice"`, such as Vim Jungle) holds
-//! levels in the same format, with a `phase`, the ghost's speed and the lessons that open each level. A rep starts from a
+//! levels in the same format, with a `phase`, the ghost's speed and the lessons that open each level (`requires`). A rep starts from a
 //! file and a cursor and is done when the text equals `expect` or the cursor reaches `target`, in Normal mode. The format
 //! is described in `content/vim/README.md`; `tools/vim/verify.py` checks every rep in Neovim and `tools/vim/verify_cm.mjs`
 //! in the browser's Vim engine, which writes the reps it runs differently to `browser_skip.json`.
@@ -38,7 +38,7 @@ pub struct VimTrack {
     /// Shown in the app. Unpublished tracks are kept out of every list and of practice.
     pub published: bool,
     /// For a practice track, the teaching track it practises.
-    pub practises: Option<String>,
+    pub practice_for: Option<String>,
     pub sections: Vec<VimSection>,
 }
 
@@ -68,9 +68,14 @@ pub struct VimLesson {
     pub phase: Option<String>,
     /// The ghost's thinking time before its first key and its time a key, in seconds.
     pub ghost_pause: f64,
-    pub ghost_key: f64,
+    pub ghost_per_key: f64,
     /// Lessons that must be passed before this level opens (practice tracks).
-    pub unlock: Vec<String>,
+    pub requires: Vec<String>,
+    /// A practice level's patterns (named like Vim Basics' `new_keys`), and every key its pars may use.
+    pub drills: Vec<String>,
+    pub keys: Vec<String>,
+    /// The generator's seed for a practice level.
+    pub seed: Option<u64>,
     pub reps: Vec<VimRep>,
 }
 
@@ -103,6 +108,9 @@ pub struct VimRep {
     pub browser: bool,
     /// The buffer's file name, when the rep names one.
     pub file: Option<String>,
+    /// A practice rep's pattern, and where its snippet comes from (`path:line`).
+    pub drill: Option<String>,
+    pub source: Option<String>,
     /// The keys the par route exercises, normalised (`3w` is `w`, `f(` is `f`); see [`command_keys`].
     pub keys: Vec<String>,
 }
@@ -119,8 +127,8 @@ struct TrackFile {
     engine: String,
     #[serde(default)]
     published: bool,
-    #[serde(default, alias = "for", alias = "practice_for")]
-    practises: Option<String>,
+    #[serde(default)]
+    practice_for: Option<String>,
 }
 
 fn browser() -> String {
@@ -151,12 +159,15 @@ struct LessonFile {
     #[serde(default = "yes")]
     stars: bool,
     phase: Option<String>,
-    #[serde(default, alias = "ghost_seconds_pause")]
     ghost_pause: Option<f64>,
-    #[serde(default, alias = "ghost", alias = "ghost_per_key", alias = "ghost_seconds")]
-    ghost_key: Option<f64>,
-    #[serde(default, alias = "unlocks", alias = "after", alias = "requires", alias = "opens_after")]
-    unlock: Vec<String>,
+    ghost_per_key: Option<f64>,
+    #[serde(default)]
+    requires: Vec<String>,
+    #[serde(default)]
+    drills: Vec<String>,
+    #[serde(default)]
+    keys: Vec<String>,
+    seed: Option<u64>,
     #[serde(default)]
     rep: Vec<RepFile>,
 }
@@ -173,6 +184,9 @@ struct RepFile {
     verify: bool,
     #[serde(default = "yes")]
     stars: bool,
+    /// A practice rep's pattern, and the file and line its snippet was cut from.
+    drill: Option<String>,
+    source: Option<String>,
     /// The buffer's file name; with it alone the rep still runs in the browser.
     file: Option<String>,
     /// Set-up and checks that need a real Neovim: other files, the alternate file, marks, windows, and what is checked
@@ -256,12 +270,10 @@ pub(crate) fn load(root: &Path, issues: &mut Vec<Issue>) -> VimCatalog {
     for tdir in sorted(&dir.join("tracks"), true) {
         let Some(meta) = read::<TrackFile>(&tdir.join("_track.toml"), issues) else { continue };
         let tid = meta.id.unwrap_or_else(|| name_of(&tdir));
-        let mut sections = Vec::new();
-        for sdir in sorted(&tdir, true) {
-            let Some(sm) = read::<SectionFile>(&sdir.join("_section.toml"), issues) else { continue };
+        let lessons_in = |dir: &Path, issues: &mut Vec<Issue>| {
             let mut lessons = Vec::new();
-            for path in sorted(&sdir, false) {
-                if path.extension().is_none_or(|x| x != "toml") || path.file_name().is_some_and(|n| n == "_section.toml") {
+            for path in sorted(dir, false) {
+                if path.extension().is_none_or(|x| x != "toml") || path.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with('_')) {
                     continue;
                 }
                 let Some(lf) = read::<LessonFile>(&path, issues) else { continue };
@@ -270,6 +282,17 @@ pub(crate) fn load(root: &Path, issues: &mut Vec<Issue>) -> VimCatalog {
                     Err(message) => issues.push(Issue { path, message }),
                 }
             }
+            lessons
+        };
+        let mut sections = Vec::new();
+        // a track without sections (Get there) keeps its levels beside `_track.toml`: one section of them
+        let loose = lessons_in(&tdir, issues);
+        if !loose.is_empty() {
+            sections.push(VimSection { id: "levels".into(), title: "Levels".into(), summary: String::new(), lessons: loose });
+        }
+        for sdir in sorted(&tdir, true) {
+            let Some(sm) = read::<SectionFile>(&sdir.join("_section.toml"), issues) else { continue };
+            let lessons = lessons_in(&sdir, issues);
             sections.push(VimSection { id: sm.id.unwrap_or_else(|| name_of(&sdir)), title: sm.title, summary: sm.summary, lessons });
         }
         tracks.push(VimTrack {
@@ -279,7 +302,7 @@ pub(crate) fn load(root: &Path, issues: &mut Vec<Issue>) -> VimCatalog {
             summary: meta.summary,
             engine: meta.engine,
             published: meta.published,
-            practises: meta.practises,
+            practice_for: meta.practice_for,
             sections,
         });
     }
@@ -310,9 +333,9 @@ fn lesson(track: &str, path: &Path, f: LessonFile, skip: &HashSet<String>) -> Re
     if f.rep.is_empty() {
         return Err(format!("{id} has no reps"));
     }
-    let ghost_key = f.ghost_key.unwrap_or(GHOST_KEY);
+    let ghost_per_key = f.ghost_per_key.unwrap_or(GHOST_KEY);
     let ghost_pause = f.ghost_pause.unwrap_or(GHOST_PAUSE);
-    if !(0.01..=5.0).contains(&ghost_key) || !(0.0..=10.0).contains(&ghost_pause) {
+    if !(0.01..=5.0).contains(&ghost_per_key) || !(0.0..=10.0).contains(&ghost_pause) {
         return Err(format!("{id}: the ghost's times must be 0.01 to 5 s a key and 0 to 10 s before the first"));
     }
     let mut reps = Vec::new();
@@ -345,6 +368,8 @@ fn lesson(track: &str, path: &Path, f: LessonFile, skip: &HashSet<String>) -> Re
         reps.push(VimRep {
             browser: r.verify && !neovim && !skip.contains(&rid),
             file: r.file,
+            drill: r.drill,
+            source: r.source,
             id: rid,
             goal: r.goal,
             start: r.start,
@@ -367,13 +392,16 @@ fn lesson(track: &str, path: &Path, f: LessonFile, skip: &HashSet<String>) -> Re
         stars: f.stars,
         phase: f.phase,
         ghost_pause,
-        ghost_key,
-        unlock: f.unlock,
+        ghost_per_key,
+        requires: f.requires,
+        drills: f.drills,
+        keys: f.keys,
+        seed: f.seed,
         reps,
     })
 }
 
-/// Ids are unique, a level's `unlock` names lessons that exist, and `browser_skip.json` names reps that exist.
+/// Ids are unique, a level's `requires` names lessons that exist, and `browser_skip.json` names reps that exist.
 fn check(dir: &Path, cat: &VimCatalog, skip: &HashSet<String>, issues: &mut Vec<Issue>) {
     let mut seen = HashSet::new();
     for t in &cat.tracks {
@@ -387,7 +415,7 @@ fn check(dir: &Path, cat: &VimCatalog, skip: &HashSet<String>, issues: &mut Vec<
         if !ids.insert(l.id.as_str()) {
             issues.push(Issue { path: dir.join("tracks").join(&t.id), message: format!("lesson id {} is used twice", l.id) });
         }
-        for u in &l.unlock {
+        for u in &l.requires {
             if !lessons.contains_key(u.as_str()) {
                 issues.push(Issue { path: dir.join("tracks").join(&t.id), message: format!("{} opens after {u}, which does not exist", l.id) });
             }
@@ -555,8 +583,16 @@ mod tests {
         let cat = load(&root, &mut issues);
         assert!(issues.is_empty(), "{issues:?}");
         let basics = cat.tracks.iter().find(|t| t.id == "vim-basics").expect("vim-basics");
+        let there = cat.tracks.iter().find(|t| t.id == "get-there").expect("get-there");
+        assert!(there.sections.first().is_some_and(|s| s.id == "levels" && s.lessons.len() >= 5), "Get there's levels sit beside _track.toml");
         assert!(basics.sections.len() >= 5);
         assert!(cat.lessons().all(|(_, _, l)| l.reps.iter().all(|r| !r.keys.is_empty())));
+        // the generated practice levels: a phase, the lessons that open them, and a drill and source on every rep
+        for (t, _, l) in cat.lessons().filter(|(t, _, _)| t.kind == "practice") {
+            assert_eq!(t.practice_for.as_deref(), Some("vim-basics"), "{}", t.id);
+            assert!(l.phase.is_some() && !l.requires.is_empty() && !l.drills.is_empty() && l.seed.is_some(), "{}", l.id);
+            assert!(l.reps.iter().all(|r| r.drill.is_some() && r.source.is_some()), "{}", l.id);
+        }
     }
 
     #[test]

@@ -149,7 +149,9 @@ async fn practice_draws_from_passed_lessons_and_open_levels(db: PgPool) {
     let p = get(&app, "/api/vim/practice").await;
     let ids: Vec<&str> = p["reps"].as_array().unwrap().iter().map(|r| r["id"].as_str().unwrap()).collect();
     assert_eq!(ids, ["basics/1#1", "basics/1#2", "jungle/1#1"]);
-    assert_eq!(p["reps"][2]["lesson"]["ghost_key"], 0.15);
+    assert_eq!(p["reps"][2]["lesson"]["ghost_per_key"], 0.15);
+    assert_eq!(p["reps"][2]["drill"], "w");
+    assert_eq!(p["reps"][2]["source"], "src/lib.rs:3");
     assert!(p["keys"].as_array().unwrap().iter().any(|k| k["key"] == "w" && k["samples"] == 2));
 }
 

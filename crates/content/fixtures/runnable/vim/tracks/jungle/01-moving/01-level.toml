@@ -1,11 +1,17 @@
 id = "jungle/1"
 title = "Words, blocked"
-kind = "level"
+kind = "practice"
 phase = "blocked"
-ghost_key = 0.15
-unlock = ["basics/1"]
+requires = ["basics/1"]
+drills = ["w"]
+keys = ["w", "b"]
+ghost_per_key = 0.15
+ghost_pause = 0.6
+seed = 7
 
 [[rep]]
+drill = "w"
+source = "src/lib.rs:3"
 goal = "Onto `c`."
 start = "a b c\n"
 cursor = [1, 1]

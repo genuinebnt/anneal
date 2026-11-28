@@ -147,7 +147,7 @@ function Jungle({ t }: { t: VimTrackRow }) {
     const weakest = played.sort((a, b) => avg(a) - avg(b))[0];
     const fives = levels.reduce((n, l) => n + l.rep_stars.filter((s) => s === 5).length, 0);
     const exDone = levels.reduce((n, l) => n + l.rep_stars.filter((s) => s !== null).length, 0);
-    const paces = [...new Set(levels.map((l) => l.ghost_key))].sort((a, b) => b - a);
+    const paces = [...new Set(levels.map((l) => l.ghost_per_key))].sort((a, b) => b - a);
     return (
         <main className="page vm-page vm-jungle" style={{ "--c": colourOf(t) } as React.CSSProperties}>
             <section className="vm-hero vm-jhero">
@@ -201,7 +201,7 @@ function Level({ t, l, cur }: { t: VimTrackRow; l: VimLessonRow; cur: boolean })
     const body = (
         <>
             <span className="vm-lvl-h"><b>Level {l.n}</b><small>{playedAny ? `★ ${total}/${l.reps * 5}` : cur ? "next" : l.state === "locked" ? "" : "open"}</small></span>
-            <span className="vm-lvl-t">{l.title}{l.phase ? ` · ${l.phase}` : ""}</span>
+            <span className="vm-lvl-t">{l.title}</span>
             <span className="vm-grid16" role="img" aria-label={label}>
                 {l.rep_stars.map((s, i) => <i key={i} className={`vm-ex${l.state === "locked" ? " lock" : s !== null ? ` s${s}` : cur && i === firstOpen ? " now" : ""}`} />)}
             </span>

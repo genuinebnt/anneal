@@ -44,6 +44,12 @@ type Props = {
     clock?: { spent: number; goal: number };
 };
 
+/** The buffer line's name: the rep's file, the file its snippet was cut from, or a guess from the text. */
+export function bufferName(rep: VimRep): string {
+    const path = rep.file ?? rep.source?.replace(/:\d+$/, "");
+    return path?.split("/").pop() || fileFor(rep.start);
+}
+
 /** A file name for the buffer line, from the text: `main.rs`, `app.py`, `notes.md`. */
 export function fileFor(text: string): string {
     if (/\b(fn|let|impl|pub|use|struct|match)\b|::/.test(text)) return "main.rs";

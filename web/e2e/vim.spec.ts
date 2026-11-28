@@ -8,8 +8,9 @@ const noSideScroll = (page: Page) => page.evaluate(() => document.documentElemen
 
 type Rep = { id: string; goal: string; par: string; browser: boolean };
 
-/** Types a par route the way a person would, key by key. */
+/** Types a par route the way a person would, key by key, once the rep's editor has the keyboard. */
 async function typePar(page: Page, par: string) {
+    await expect(page.locator(".vm-ed .cm-editor.cm-focused")).toHaveCount(1);
     const named: Record<string, string> = { "<Esc>": "Escape", "<CR>": "Enter", "<BS>": "Backspace", "<Tab>": "Tab", "<Space>": " ", "<lt>": "<" };
     for (const k of parKeys(par)) {
         const chord = /^<C-(.)>$/.exec(k);
@@ -27,7 +28,7 @@ test("the Vim area: its tab in the header, the tracks home and a track card", as
     await expect(page.locator(".hd-tabs a")).toHaveText(["Tracks", "Infinite practice", "Stats"]);
     await expect(page.locator(".hd-tabs .hd-later")).toHaveText("Speed tests");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Learn Vim by hand");
-    const card = page.locator(".vm-trk", { hasText: "Vim Basics" });
+    const card = page.locator('a.vm-trk[href="/vim/vim-basics"]');
     await expect(card).toBeVisible();
     await expect(page.locator(".vm-lead")).toBeVisible();
     await expect(page.locator(".vm-step").first()).toContainText(/review/i);
@@ -191,4 +192,79 @@ test("stats: the day streak, the charts and every lesson's stars", async ({ page
     await expect(page.locator(".vm-panel h2", { hasText: "Speed" })).toBeVisible();
     await expect(page.locator(".vm-lstars a").first()).toContainText("Modes, and how to leave them");
     expect(await noSideScroll(page)).toBe(0);
+});
+
+/** Marks lessons passed, as a finished run of each would (the e2e database only). */
+async function pass(page: Page, ids: string[]) {
+    for (const id of ids) {
+        const r = await page.request.post("/api/vim/runs", { data: { run_key: `e2e-${id}-${Date.now()}`, lesson_id: id, completed: true, stars: 1, reps: 1, done_reps: 1, keys: 1, par: 1, ms: 1000, ghost_ms: 1000, goal_ms: 2000 } });
+        expect(r.ok(), id).toBe(true);
+    }
+}
+
+/** Plays every rep of a level in the drill page and returns the result. */
+async function playLevel(page: Page, track: string, n: string) {
+    const view = await (await page.request.get(`/api/vim/lessons/${track}/${n}`)).json();
+    const reps: (Rep & { drill: string; source: string })[] = view.lesson.reps;
+    await page.goto(`/vim/${track}/${n}`);
+    await expect(page.locator(".vm-dots i")).toHaveCount(reps.length);
+    for (const rep of reps) {
+        await expect(page.locator(".vm-goal p").first()).toHaveText(rep.goal.replaceAll("`", ""));
+        if (!rep.browser) {
+            await page.keyboard.press("Enter");
+            continue;
+        }
+        // the buffer line names the file the snippet was cut from
+        await expect(page.locator(".vm-bl span.on")).toHaveText(rep.source.replace(/:\d+$/, "").split("/").pop()!);
+        await typePar(page, rep.par);
+        await expect(page.getByTestId("vim-sheet")).toBeVisible();
+        await page.keyboard.press("Enter");
+    }
+    const result = page.getByTestId("vim-result");
+    await expect(result).toBeVisible();
+    return { view, result };
+}
+
+test("Vim Jungle: a map of levels that open with the Basics lessons they use, and a level played to the end", async ({ page }) => {
+    const o = await (await page.request.get("/api/vim")).json();
+    const jungle = o.tracks.find((t: { id: string }) => t.id === "vim-jungle");
+    test.skip(!jungle, "Vim Jungle is not served");
+    const first = jungle.sections[0].lessons[0];
+    await page.goto("/vim/vim-jungle");
+    await expect(page.locator(".vm-jhero h1")).toHaveText("Vim Jungle.");
+    await expect(page.locator(".vm-phase")).toHaveCount(4);
+    await expect(page.locator(".vm-lvl")).toHaveCount(jungle.lessons);
+    await expect(page.locator(".vm-lvl").first().locator(".vm-ex")).toHaveCount(first.reps);
+    if (first.state === "locked") await expect(page.locator(".vm-lvl").first()).toContainText("opens with lesson");
+    expect(await noSideScroll(page)).toBe(0);
+    // the lessons a level requires open it
+    const view = await (await page.request.get(`/api/vim/lessons/${first.id}`)).json();
+    await pass(page, view.lesson.requires);
+    await page.goto("/vim/vim-jungle");
+    await expect(page.locator(".vm-lvl").first()).not.toHaveClass(/locked/);
+    const { result } = await playLevel(page, "vim-jungle", first.n);
+    await expect(result.locator(".vm-res-hero h1")).toContainText(first.title);
+    await expect(result.getByRole("button", { name: `Retry level ${first.n}` })).toBeVisible();
+    // the map shows the stars of every exercise played
+    await page.goto("/vim/vim-jungle");
+    await expect(page.locator(".vm-lvl").first().locator(".vm-ex.s1, .vm-ex.s2, .vm-ex.s3, .vm-ex.s4, .vm-ex.s5")).not.toHaveCount(0);
+    await page.setViewportSize({ width: 390, height: 900 });
+    expect(await noSideScroll(page)).toBe(0);
+});
+
+test("Get there: navigation levels with a target to land on, played to the end", async ({ page }) => {
+    const o = await (await page.request.get("/api/vim")).json();
+    const there = o.tracks.find((t: { id: string }) => t.id === "get-there");
+    test.skip(!there, "Get there is not served");
+    const first = there.sections[0].lessons[0];
+    const view = await (await page.request.get(`/api/vim/lessons/${first.id}`)).json();
+    await pass(page, view.lesson.requires);
+    await page.goto("/vim/get-there");
+    await expect(page.locator(".vm-jhero h1")).toHaveText("Get there.");
+    await expect(page.locator(".vm-lvl").first()).not.toHaveClass(/locked/);
+    await page.goto(`/vim/get-there/${first.n}`);
+    // a move rep underlines its target
+    await expect(page.locator(".vm-ed .vd-target")).toHaveCount(1);
+    const { result } = await playLevel(page, "get-there", first.n);
+    await expect(result.locator(".vm-res-hero h1")).toContainText(`${first.title}, done.`);
 });

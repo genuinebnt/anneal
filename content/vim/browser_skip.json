@@ -2,6 +2,16 @@
  "about": "Reps whose par does not finish in the browser's Vim engine the way it does in Neovim, so they are not served as browser drills. Written by tools/vim/verify_cm.mjs; do not edit.",
  "reps": [
   {
+   "id": "get-there/05#15",
+   "par": "} Tl",
+   "why": "cursor [9,1], want [9,31]"
+  },
+  {
+   "id": "get-there/05#18",
+   "par": "} k",
+   "why": "cursor [9,1], want [9,42]"
+  },
+  {
    "id": "vim-basics/16#6",
    "par": "dG",
    "why": "text differs:"
@@ -112,9 +122,14 @@
    "why": "cursor [22,13], want [22,5]"
   },
   {
+   "id": "vim-basics/45#5",
+   "par": "<C-d> <C-d>",
+   "why": "cursor [36,1], want [23,1]"
+  },
+  {
    "id": "vim-basics/45#6",
    "par": "<C-u>",
-   "why": "cursor [26,1], want [34,1]"
+   "why": "cursor [13,1], want [34,1]"
   },
   {
    "id": "vim-basics/45#8",
@@ -599,6 +614,106 @@
   {
    "id": "vim-basics/91#5",
    "par": "/ \"ait/e\" <CR> a \"?\" <Esc> n n . n .",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-jungle/03-03#10",
+   "par": "dd k P",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-jungle/03-03#11",
+   "par": "G dd k k k P",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-jungle/05-03#1",
+   "par": "4j ci{ \"todo!()\" <Esc>",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-jungle/05-03#2",
+   "par": "ci{ \"todo!()\" <Esc>",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-jungle/05-03#3",
+   "par": "ci{ \"todo!()\" <Esc>",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-jungle/05-03#4",
+   "par": "j ci{ \"todo!()\" <Esc>",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-jungle/05-03#5",
+   "par": "j j ci{ \"todo!()\" <Esc>",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-jungle/05-03#6",
+   "par": "4j ci{ \"todo!()\" <Esc>",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-jungle/05-03#12",
+   "par": "4k cit \"Cancel\" <Esc>",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-jungle/05-03#13",
+   "par": "j tt cit \"Save\" <Esc>",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-jungle/05-03#14",
+   "par": "b b cit \"Save\" <Esc>",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-jungle/05-03#15",
+   "par": "tt dit",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-jungle/05-03#16",
+   "par": "j tt cit \"Done\" <Esc>",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-jungle/05-04#8",
+   "par": "j ci{ \"return null;\" <Esc>",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-jungle/05-04#10",
+   "par": "j tt cit \"Retry\" <Esc>",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-jungle/05-05#1",
+   "par": "cit \"Save\" <Esc>",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-jungle/05-05#8",
+   "par": "7j ci{ \"todo!()\" <Esc>",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-jungle/05-05#16",
+   "par": "G b ci` \"x\" <Esc> j 4b .",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-jungle/05-06#2",
+   "par": "4j ci{ \"todo!()\" <Esc>",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-jungle/05-06#4",
+   "par": "j dit",
    "why": "text differs:"
   }
  ]

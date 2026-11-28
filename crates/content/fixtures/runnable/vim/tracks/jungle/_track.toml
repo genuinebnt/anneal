@@ -1,5 +1,5 @@
 id = "jungle"
 title = "Jungle"
 kind = "practice"
-practises = "basics"
+practice_for = "basics"
 published = true

@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, type VimLessonView, type VimRep } from "../../api";
 import { compress, parTokens } from "../../vim/par";
 import { goalMs, nextStar, stars as starsFor, timeSplit, type Tally } from "../../vim/score";
-import { DrillPane, Goal, GuideLine, fileFor, type Outcome, type PaneHandle } from "./DrillPane";
+import { DrillPane, Goal, GuideLine, bufferName, type Outcome, type PaneHandle } from "./DrillPane";
 import { Icon, Kc, SettingsPopover, StarRow, mmss, useDrillSettings } from "./shared";
 
 export function VimDrill({ track, lesson }: { track: string; lesson: string }) {
@@ -44,7 +44,7 @@ function Run({ view, again }: { view: VimLessonView; again: () => void }) {
     const pane = useRef<PaneHandle>(null);
     const gear = useRef<HTMLButtonElement>(null);
     const rep = lesson.reps[i]!;
-    const ghost = { pause: lesson.ghost_pause, key: lesson.ghost_key };
+    const ghost = { pause: lesson.ghost_pause, key: lesson.ghost_per_key };
     const guided = i < lesson.guided && lesson.kind !== "test";
     const guide = guideOn ?? (vim.keyboard === "always" || (vim.keyboard === "learning" && guided));
     const spent = results.reduce((n, r) => n + (r && !r.nv ? r.ms : 0), 0);
@@ -192,7 +192,7 @@ function Run({ view, again }: { view: VimLessonView; again: () => void }) {
                         </section>
                     )}
                     {rep.browser ? (
-                        <DrillPane ref={pane} rep={rep} ghost={ghost} settings={vim} size={size} lineHeight={editor.line_height} guide={guide && phase === "rep"} file={rep.file?.split("/").pop() ?? fileFor(rep.start)} onDone={onDone} clock={{ spent, goal: lessonGoal }}>
+                        <DrillPane ref={pane} rep={rep} ghost={ghost} settings={vim} size={size} lineHeight={editor.line_height} guide={guide && phase === "rep"} file={bufferName(rep)} onDone={onDone} clock={{ spent, goal: lessonGoal }}>
                             {phase === "sheet" && results[i] && <Sheet rep={rep} o={results[i]!} n={i + 1} starsOn={lesson.stars_on && rep.stars} onNext={advance} onRetry={() => setPhase("rep")} last={i + 1 === lesson.reps.length} />}
                         </DrillPane>
                     ) : (

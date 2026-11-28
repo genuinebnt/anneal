@@ -77,7 +77,7 @@ fn number(id: &str) -> &str {
 ///
 /// In a teaching track one lesson opens the next once it is passed (a finished run, which earns at least a star), and a
 /// section's test is open as soon as the section is reached. A test passed with three stars or more passes every lesson of its
-/// section and opens the next section. A practice level opens when every lesson it names in `unlock` is passed; a level that
+/// section and opens the next section. A practice level opens when every lesson it names in `requires` is passed; a level that
 /// names none opens after the level before it.
 pub fn states(cat: &VimCatalog, best: &HashMap<String, Best>) -> HashMap<String, LessonState> {
     let passed = |id: &str| best.get(id).is_some_and(|b| b.completed);
@@ -124,8 +124,8 @@ pub fn states(cat: &VimCatalog, best: &HashMap<String, Best>) -> HashMap<String,
         let mut prev_done = true;
         for l in t.sections.iter().flat_map(|s| &s.lessons) {
             let done = passed(&l.id);
-            let missing: Vec<&String> = l.unlock.iter().filter(|u| !passed_set.contains(*u)).collect();
-            let open = if l.unlock.is_empty() { prev_done } else { missing.is_empty() };
+            let missing: Vec<&String> = l.requires.iter().filter(|u| !passed_set.contains(*u)).collect();
+            let open = if l.requires.is_empty() { prev_done } else { missing.is_empty() };
             let state = if done {
                 State3::Done
             } else if open {
@@ -178,10 +178,11 @@ fn lesson_row(l: &VimLesson, st: Option<&LessonState>, best: Option<&Best>, reps
         "kind": l.kind,
         "new_keys": l.new_keys,
         "phase": l.phase,
+        "drills": l.drills,
         "stars_on": l.stars,
         "reps": l.reps.len(),
         "browser_reps": l.reps.iter().filter(|r| r.browser).count(),
-        "ghost_key": l.ghost_key,
+        "ghost_per_key": l.ghost_per_key,
         "state": state.as_str(),
         "why": st.and_then(|s| s.why.clone()),
         "best": best_json(best),
@@ -217,7 +218,7 @@ pub async fn overview(State(s): State<AppState>) -> ApiResult<Json<Value>> {
                 "summary": t.summary,
                 "engine": t.engine,
                 "published": t.published,
-                "practises": t.practises,
+                "practice_for": t.practice_for,
                 "lessons": lessons.len(),
                 "exercises": lessons.iter().map(|l| l.reps.len()).sum::<usize>(),
                 "done": done,
@@ -259,7 +260,7 @@ fn rep_json(r: &VimRep) -> Value {
         RepEnd::Cursor(c) => (None, Some(*c)),
         RepEnd::Goal => (None, None),
     };
-    json!({ "id": r.id, "goal": r.goal, "start": r.start, "cursor": r.cursor, "expect": expect, "target": target, "par": r.par, "verify": r.verify, "browser": r.browser, "stars": r.stars, "keys": r.keys, "file": r.file })
+    json!({ "id": r.id, "goal": r.goal, "start": r.start, "cursor": r.cursor, "expect": expect, "target": target, "par": r.par, "verify": r.verify, "browser": r.browser, "stars": r.stars, "keys": r.keys, "file": r.file, "drill": r.drill, "source": r.source })
 }
 
 /// `GET /api/vim/lessons/{*id}`: one lesson or level, every rep, where it sits, and what comes after it.
@@ -287,8 +288,10 @@ pub async fn lesson(State(s): State<AppState>, Path(id): Path<String>) -> ApiRes
             "config_note": l.config_note,
             "stars_on": l.stars,
             "phase": l.phase,
+            "requires": l.requires,
+            "drills": l.drills,
             "ghost_pause": l.ghost_pause,
-            "ghost_key": l.ghost_key,
+            "ghost_per_key": l.ghost_per_key,
             "reps": l.reps.iter().map(rep_json).collect::<Vec<_>>(),
         },
         "state": st.get(&l.id).map_or("locked", |x| x.state.as_str()),
@@ -496,7 +499,7 @@ pub async fn practice(State(s): State<AppState>) -> ApiResult<Json<Value>> {
         }
         for r in l.reps.iter().filter(|r| r.browser) {
             let mut v = rep_json(r);
-            v["lesson"] = json!({ "id": l.id, "n": number(&l.id), "title": l.title, "track": t.title, "section": sec.title, "ghost_pause": l.ghost_pause, "ghost_key": l.ghost_key });
+            v["lesson"] = json!({ "id": l.id, "n": number(&l.id), "title": l.title, "track": t.title, "section": sec.title, "ghost_pause": l.ghost_pause, "ghost_per_key": l.ghost_per_key });
             pool.push(v);
         }
     }
@@ -617,8 +620,8 @@ mod tests {
         w("basics/02-b/04-z.toml", &format!("id = \"basics/4\"\ntitle = \"z\"\nkind = \"learn\"\n{rep}"));
         w("jungle/_track.toml", "title = \"J\"\nkind = \"practice\"\n");
         w("jungle/01-a/_section.toml", "title = \"A\"\n");
-        w("jungle/01-a/01-l.toml", &format!("id = \"jungle/1\"\ntitle = \"l\"\nkind = \"level\"\nunlock = [\"basics/2\"]\n{rep}"));
-        w("jungle/01-a/02-m.toml", &format!("id = \"jungle/2\"\ntitle = \"m\"\nkind = \"level\"\n{rep}"));
+        w("jungle/01-a/01-l.toml", &format!("id = \"jungle/1\"\ntitle = \"l\"\nkind = \"practice\"\nrequires = [\"basics/2\"]\n{rep}"));
+        w("jungle/01-a/02-m.toml", &format!("id = \"jungle/2\"\ntitle = \"m\"\nkind = \"practice\"\n{rep}"));
         let mut issues = Vec::new();
         let loaded = anneal_content::Catalog::load(&{
             std::fs::create_dir_all(root.join("tracks")).unwrap();

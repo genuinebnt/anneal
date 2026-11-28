@@ -1057,12 +1057,12 @@ export interface VimSettings {
 export type VimState = "done" | "open" | "locked";
 export interface VimBest { runs: number; completed: boolean; stars: number | null; keys: number | null; par: number | null; ms: number | null }
 export interface VimLessonRow {
-    id: string; n: string; title: string; kind: string; new_keys: string[]; phase: string | null; stars_on: boolean; reps: number; browser_reps: number; ghost_key: number;
+    id: string; n: string; title: string; kind: string; new_keys: string[]; phase: string | null; drills: string[]; stars_on: boolean; reps: number; browser_reps: number; ghost_per_key: number;
     state: VimState; why: string | null; best: VimBest | null; rep_stars: (number | null)[];
 }
 export interface VimSectionRow { id: string; title: string; summary: string; lessons: VimLessonRow[] }
 export interface VimTrackRow {
-    id: string; title: string; kind: string; summary: string; engine: string; published: boolean; practises: string | null; lessons: number; exercises: number; done: number; stars: number; stars_max: number;
+    id: string; title: string; kind: string; summary: string; engine: string; published: boolean; practice_for: string | null; lessons: number; exercises: number; done: number; stars: number; stars_max: number;
     next: { id: string; n: string; title: string; new_keys: string[] } | null; sections: VimSectionRow[];
 }
 export interface VimOverview {
@@ -1071,15 +1071,15 @@ export interface VimOverview {
     totals: { reps: number; epm: number | null; pause_ms: number | null };
     profile: { name: string; leader: string; leader_keys: number } | null;
 }
-export interface VimRep { id: string; goal: string; file: string | null; start: string; cursor: [number, number]; expect: string | null; target: [number, number] | null; par: string; verify: boolean; browser: boolean; stars: boolean; keys: string[] }
-export interface VimLesson { id: string; n: string; title: string; kind: string; new_keys: string[]; guided: number; why: string; config_note: string | null; stars_on: boolean; phase: string | null; ghost_pause: number; ghost_key: number; reps: VimRep[] }
+export interface VimRep { id: string; goal: string; file: string | null; drill: string | null; source: string | null; start: string; cursor: [number, number]; expect: string | null; target: [number, number] | null; par: string; verify: boolean; browser: boolean; stars: boolean; keys: string[] }
+export interface VimLesson { id: string; n: string; title: string; kind: string; new_keys: string[]; guided: number; why: string; config_note: string | null; stars_on: boolean; phase: string | null; requires: string[]; drills: string[]; ghost_pause: number; ghost_per_key: number; reps: VimRep[] }
 export interface VimLessonView { track: { id: string; title: string; kind: string }; section: { id: string; title: string }; lesson: VimLesson; state: VimState; best: VimBest | null; rep_stars: (number | null)[]; next: VimLessonRow | null }
 export interface VimRepResult {
     rep_id: string; run_key: string | null; source: "lesson" | "practice"; done: boolean; skipped: boolean; keys: number; par: number; effort: number; par_effort: number;
     ms: number; first_key_ms: number | null; ghost_ms: number; stars: number | null; stopped: number; typed: string[];
 }
 export interface VimRunResult { run_key: string; lesson_id: string; completed: boolean; stars: number | null; reps: number; done_reps: number; keys: number; par: number; ms: number; ghost_ms: number; goal_ms: number }
-export interface VimPracticeRep extends VimRep { lesson: { id: string; n: string; title: string; track: string; section: string; ghost_pause: number; ghost_key: number } }
+export interface VimPracticeRep extends VimRep { lesson: { id: string; n: string; title: string; track: string; section: string; ghost_pause: number; ghost_per_key: number } }
 export interface VimKeyStat { key: string; ema_ms: number; samples: number; misses: number }
 export interface VimPractice { reps: VimPracticeRep[]; keys: VimKeyStat[]; due: { key: string; stage: number; due: string }[]; alpha: number }
 export interface VimStats {

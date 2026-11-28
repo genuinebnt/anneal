@@ -154,6 +154,8 @@ jobs:
           ANNEAL_SANDBOX: host
           ANNEAL_ADDR: 127.0.0.1:8791
           ANNEAL_WEB_DIST: web/dist
+          # Vim tracks not yet published (the practice tracks) are served too, so their pages are tested before they ship
+          ANNEAL_VIM_DRAFTS: "1"
         run: |
           ./target/debug/anneal-api > api.log 2>&1 &
           for i in $(seq 1 60); do curl -sf -o /dev/null http://127.0.0.1:8791/courses && exit 0; sleep 1; done
