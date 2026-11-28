@@ -6,6 +6,7 @@ import { MOVE_KEYS, vimKey } from "../keys.ts";
 import type { Typed } from "../score.ts";
 import type { DrillEngine, DrillOptions, RepSpec } from "../engine.ts";
 import { neovim, type NeovimHost } from "./host.ts";
+import { Grid } from "./grid.ts";
 import { GridCanvas } from "./render.ts";
 import { drillColors } from "./theme.ts";
 import { bufferText, gridFor, inputNotation, setupFor } from "./rep.ts";
@@ -32,9 +33,6 @@ export class NeovimEngine implements DrillEngine {
     private gen = 0;
     private frozen = false;
     private finished = false;
-    /** Keys and changes not yet told to the page: told once a frame, after the canvas has the new screen, so the
-     *  page's own rendering never holds up the next key's screen. */
-    private told: { keys: Typed[]; change: boolean; frame: number | null } = { keys: [], change: false, frame: null };
     private readonly off: (() => void)[] = [];
 
     constructor(
@@ -78,8 +76,6 @@ export class NeovimEngine implements DrillEngine {
     }
 
     load(rep: RepSpec) {
-        if (this.told.frame !== null) cancelAnimationFrame(this.told.frame);
-        this.told = { keys: [], change: false, frame: null };
         this.rep = rep;
         this.frozen = false;
         this.finished = false;
@@ -92,6 +88,8 @@ export class NeovimEngine implements DrillEngine {
         if (rep.target) this.box.dataset.target = rep.target.join(":");
         else delete this.box.dataset.target;
         this.show();
+        // the first drill of a visit, while Neovim still starts: the rep's text at once, and keys wait for Neovim
+        if (!this.host.boot) this.preview(rep);
         const gen = ++this.gen;
         const { spec, want } = setupFor(rep, this.opts.relative);
         void this.host.ready
@@ -123,13 +121,43 @@ export class NeovimEngine implements DrillEngine {
         this.opts.onChange?.();
     }
 
+    /** The space the grid may take, in pixels. */
+    private area(): [number, number] {
+        const pad = getComputedStyle(this.box);
+        return [this.box.clientWidth - parseFloat(pad.paddingLeft) - parseFloat(pad.paddingRight), this.box.clientHeight - parseFloat(pad.paddingTop) - parseFloat(pad.paddingBottom)];
+    }
+
+    /** The rep's start as Neovim will show it (numbered lines, the cursor), painted before Neovim is there. */
+    private preview(rep: RepSpec) {
+        this.applyFont();
+        const [w, h] = this.area();
+        const [cols, rows] = gridFor(rep, this.canvas.fits(w, h));
+        this.canvas.layout(cols, rows, w, h);
+        const colors = drillColors(this.parent);
+        const num = (c: string | undefined) => (c ? parseInt(c.slice(1), 16) : undefined);
+        const g = new Grid();
+        g.resize(cols, rows);
+        g.fg = num(colors.Normal?.fg) ?? g.fg;
+        g.bg = num(colors.Normal?.bg) ?? g.bg;
+        g.hl.set(1, { foreground: num(colors.LineNr?.fg) });
+        g.hl.set(2, { foreground: num(colors.EndOfBuffer?.fg) });
+        const lines = bufferText(rep.start).split("\n");
+        const width = Math.max(3, String(lines.length).length) + 1;
+        for (let r = 0; r < rows - 2; r++) {
+            const row = g.cells[r]!;
+            const line = lines[r];
+            const cells: [string, number][] = line === undefined ? [["~", 2]] : [...`${String(r + 1).padStart(width - 1)} `].map((c) => [c, 1] as [string, number]).concat([...line].map((c) => [c, 0] as [string, number]));
+            cells.slice(0, cols).forEach((c, i) => (row[i] = c));
+        }
+        g.cursor = { row: rep.cursor[0] - 1, col: width + rep.cursor[1] - 1 };
+        this.canvas.paint(g);
+    }
+
     /** The grid for the rep, and the canvas for the grid. */
     private async size() {
         if (!this.rep) return;
         this.applyFont();
-        const pad = getComputedStyle(this.box);
-        const w = this.box.clientWidth - parseFloat(pad.paddingLeft) - parseFloat(pad.paddingRight);
-        const h = this.box.clientHeight - parseFloat(pad.paddingTop) - parseFloat(pad.paddingBottom);
+        const [w, h] = this.area();
         const [cols, rows] = gridFor(this.rep, this.canvas.fits(w, h));
         await this.host.resize(cols, rows);
         this.canvas.layout(cols, rows, w, h);
@@ -163,30 +191,12 @@ export class NeovimEngine implements DrillEngine {
         this.show();
         const k = this.keys[count - 1];
         if (k) k.idle = st.idle;
+        this.opts.onChange?.();
         if (!this.finished && !this.frozen && st.done && count === this.sent) {
             this.finished = true;
             this.frozen = this.opts.freezeOnDone !== false;
-            this.tell(true);
             this.opts.onDone?.();
-            return;
         }
-        this.later({ change: true });
-    }
-
-    /** Queues a key or a change for the page, told on the next frame. */
-    private later(what: { key?: Typed; change?: boolean }) {
-        if (what.key) this.told.keys.push(what.key);
-        if (what.change) this.told.change = true;
-        this.told.frame ??= requestAnimationFrame(() => this.tell(false));
-    }
-
-    /** Tells the page what is queued (at once, `now`, before the rep's end is reported). */
-    private tell(now: boolean) {
-        if (now && this.told.frame !== null) cancelAnimationFrame(this.told.frame);
-        const { keys, change } = this.told;
-        this.told = { keys: [], change: false, frame: null };
-        for (const k of keys) this.opts.onKey?.(k);
-        if (change || keys.length) this.opts.onChange?.();
     }
 
     private show() {
@@ -223,8 +233,8 @@ export class NeovimEngine implements DrillEngine {
         const mode = this.mode();
         const typed: Typed = { key: k, t: performance.now(), text: mode === "insert" || mode === "replace" || mode === "command", idle: false };
         this.keys.push(typed);
+        this.opts.onKey?.(typed);
         this.send(k);
-        this.later({ key: typed });
     }
 
     private mouse(e: MouseEvent) {
@@ -296,7 +306,6 @@ export class NeovimEngine implements DrillEngine {
     }
 
     destroy() {
-        if (this.told.frame !== null) cancelAnimationFrame(this.told.frame);
         for (const f of this.off) f();
         void this.host.ready.then(() => this.host.lua("Drill.stop()")).catch(() => undefined);
         this.canvas.destroy();

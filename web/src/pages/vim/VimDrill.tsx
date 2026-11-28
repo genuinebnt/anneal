@@ -70,9 +70,11 @@ function Run({ view, again }: { view: VimLessonView; again: () => void }) {
     const habits = track.kind === "practice" ? vim.habits_practice : vim.habits_lessons;
     const focusEditor = () => setTimeout(() => pane.current?.focus(), 0);
 
+    // the reps sent and not yet stored: the run waits for them, or the server would count a rep as missing
+    const sending = useRef<Promise<unknown>[]>([]);
     const post = useCallback(
         (r: VimRep, o: Outcome) => {
-            void api.vimRep({
+            const sent = api.vimRep({
                 rep_id: r.id,
                 run_key: runKey.current,
                 source: "lesson",
@@ -85,6 +87,7 @@ function Run({ view, again }: { view: VimLessonView; again: () => void }) {
                 stopped: o.stopped.length,
                 typed: o.typed.map((k) => k.key),
             }).catch(() => undefined);
+            sending.current.push(sent);
         },
         [],
     );
@@ -113,8 +116,8 @@ function Run({ view, again }: { view: VimLessonView; again: () => void }) {
         const completed = lesson.reps.filter((r) => r.browser).every((r) => results[lesson.reps.indexOf(r)]?.done && !results[lesson.reps.indexOf(r)]?.skipped);
         const tally = totals(scoredReps.map((r) => results[lesson.reps.indexOf(r)]), completed, lessonGoal, lessonGhost);
         setFinish({ stars: lesson.stars_on && scoredReps.length ? starsFor(tally) : null, nextOpen: false });
-        void api
-            .vimRun({ run_key: runKey.current, lesson_id: lesson.id })
+        void Promise.all(sending.current)
+            .then(() => api.vimRun({ run_key: runKey.current, lesson_id: lesson.id }))
             .then((res) => {
                 setFinish({ stars: res.stars, nextOpen: res.next?.state !== "locked" && !!res.next });
                 void qc.invalidateQueries({ queryKey: ["vim"] });
