@@ -12,7 +12,7 @@ code = ["examples/perf/counting_allocator.rs"]
 [[sections]]
 heading = "Where you would use it"
 body = """
-<ul class="cb-g-uses"><li>stage 8</li><li>hot loops</li><li>finding hidden allocations (String/Vec/Box/clone/format!)</li></ul>
+hot loops, finding hidden allocations (String/Vec/Box/clone/format!).
 """
 
 [[sections]]

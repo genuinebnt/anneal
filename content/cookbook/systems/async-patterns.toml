@@ -12,7 +12,7 @@ code = ["examples/async/async_patterns.rs"]
 [[sections]]
 heading = "Where you would use it"
 body = """
-<ul class="cb-g-uses"><li>concurrent executor stages</li><li>API handlers that fan out</li><li>mixing CPU and IO work</li></ul>
+<ul class="cb-g-uses"><li>concurrent executors</li><li>API handlers that fan out</li><li>mixing CPU and IO work</li></ul>
 """
 
 [[sections]]

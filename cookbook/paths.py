@@ -81,7 +81,7 @@ TRACKS = {
    ("option_result_toolbox", "Combinators and ?."), ("error_enum", "A typed error enum with From."), ("anyhow_context", "Applications vs libraries."),
    ("error_chain_retryable", "Sources, classification, retryable vs fatal.")]),
  ("Structure and polish", "Code a reviewer would merge.", [
-   ("modules_visibility", "pub(crate), re-exports, layout."), ("newtype_ids", "Type-safe IDs (you need this in FlowForge)."),
+   ("modules_visibility", "pub(crate), re-exports, layout."), ("newtype_ids", "Type-safe IDs (a workflow engine needs these)."),
    ("pattern_matching", "Exhaustive matching and bindings."), ("smart_pointers", "Box/Rc/Arc/RefCell/Cow in practice."),
    ("library_api_polish", "API Guidelines checklist applied."), ("testing_patterns", "Unit, property and golden tests."),
    ("rust_ownership_borrowing_qa", "Self-test: close the file and answer first.")]),
@@ -108,7 +108,7 @@ TRACKS = {
    ("epoch_hazard_pointer_reclamation", "Safe memory reclamation."), ("seqlock_and_priority_inversion", "Optimistic reads.")]),
  ("Schedulers and structured concurrency", "Build the engine underneath.", [
    ("thread_pool_work_stealing", "Work stealing."), ("actor_model", "Message-passing design."), ("structured_concurrency_cancellation", "Scoped lifetimes for tasks."),
-   ("joinset_semaphore", "Bounded fan-out (needed for FlowForge's limit N).")]),
+   ("joinset_semaphore", "Bounded fan-out (needed for an executor with a limit N).")]),
  ("Async", "Understand futures before using them.", [
    ("futures_by_hand", "Poll, Pending, Waker."), ("waker_executor", "A tiny executor."), ("async_patterns", "Common async shapes."),
    ("select_cancel", "select! and what cancellation drops."), ("async_cancel_safety", "Cancel-safe vs not."), ("bounded_channel", "Backpressure."),
@@ -168,7 +168,7 @@ TRACKS = {
  ("Time and ordering", "No global clock.", [("vector_clocks_hlc", "Logical and hybrid clocks."), ("clock_sync_and_trace_context", "Clocks and tracing."), ("chandy_lamport_snapshot", "Consistent snapshots.")]),
  ("Partitioning and replication", "Spread and copy data.", [("consistent_hashing", "Placement."), ("hash_partitioning", "Partition schemes."), ("quorum_replication_dynamo", "Quorums."), ("crdts", "Merge without coordination."), ("operational_transform", "Collaborative editing.")]),
  ("Consensus and transactions", "Agree despite failure.", [("paxos_basic_and_multi", "Paxos."), ("raft_consensus", "Raft."), ("two_phase_commit", "2PC."), ("saga_orchestrator", "Sagas."), ("linearizability_checker", "Check your claims."), ("swim_gossip", "Failure detection.")]),
- ("Messaging and resilience", "What services actually use.", [("kafka_log_model", "Log-structured messaging."), ("record_batch_codec", "Batch formats."), ("retry_backoff_jitter", "Retries."), ("token_bucket", "Rate limiting."), ("lease_fencing_sim", "Leases and fencing (FlowForge)."), ("event_sourced_ledger", "Event sourcing.")]),
+ ("Messaging and resilience", "What services actually use.", [("kafka_log_model", "Log-structured messaging."), ("record_batch_codec", "Batch formats."), ("retry_backoff_jitter", "Retries."), ("token_bucket", "Rate limiting."), ("lease_fencing_sim", "Leases and fencing (workflow engines)."), ("event_sourced_ledger", "Event sourcing.")]),
 ]),
 "08_compilers_languages": ("Compilers and languages", "About 6-8 weeks. The flagship crate comes last.", [
  ("Lexing and parsing", "Text to trees.", [("zero_copy_lexer", "Tokens without allocation."), ("expression_parsing_three_ways", "Precedence climbing, Pratt, combinators."), ("pratt_parser", "Pratt in depth."),
@@ -195,10 +195,10 @@ TRACKS = {
 }
 
 BUILD = {
-"workflow_engine": ("A workflow / job orchestration engine (FlowForge)", "Read at the moment indicated; attempt your own version first.", [
- ("Stage 1-2: parse, count, bad input", "Load JSON, report errors without panics.", [("serde_defaults", "Optional fields and defaults."), ("serde_custom", "Custom (de)serialisation."), ("error_enum", "Typed errors."), ("clap_cli", "A CLI with exit codes."), ("diagnostics_spans", "Pointing at the bad token.")]),
- ("Stage 3-4: schema, ids, dependencies", "Validate before running anything.", [("newtype_ids", "TaskId newtype."), ("collections_tour", "HashMap vs BTreeMap (determinism)."), ("arena_ids", "Index instead of String lookups."), ("option_result_toolbox", "Chained validation.")]),
- ("Stage 5-8: graph order and scale", "Attempt the algorithm first; then compare.", [("index_graph", "Vec-index graph."), ("csr_graph", "Dense and large graphs."), ("heap_patterns", "Deterministic tie-breaking."), ("shrinking", "Shrink failing random DAGs."), ("cache_locality", "Why layout matters at 1M nodes."), ("bench_harness", "Measure.")]),
+"workflow_engine": ("A workflow / job orchestration engine", "Read at the moment indicated; attempt your own version first.", [
+ ("Parse, count, bad input", "Load JSON, report errors without panics.", [("serde_defaults", "Optional fields and defaults."), ("serde_custom", "Custom (de)serialisation."), ("error_enum", "Typed errors."), ("clap_cli", "A CLI with exit codes."), ("diagnostics_spans", "Pointing at the bad token.")]),
+ ("Schema, ids, dependencies", "Validate before running anything.", [("newtype_ids", "TaskId newtype."), ("collections_tour", "HashMap vs BTreeMap (determinism)."), ("arena_ids", "Index instead of String lookups."), ("option_result_toolbox", "Chained validation.")]),
+ ("Graph order and scale", "Attempt the algorithm first; then compare.", [("index_graph", "Vec-index graph."), ("csr_graph", "Dense and large graphs."), ("heap_patterns", "Deterministic tie-breaking."), ("shrinking", "Shrink failing random DAGs."), ("cache_locality", "Why layout matters at 1M nodes."), ("bench_harness", "Measure.")]),
  ("Executors", "Sequential, then concurrent with limit N.", [("threads_channels", "Basics."), ("joinset_semaphore", "Limit N."), ("thread_pool_work_stealing", "Pool."), ("structured_concurrency_cancellation", "Cancel on failure."), ("retry_backoff_jitter", "Task retries."), ("graceful_shutdown", "Drain.")]),
  ("Persistence and API", "Survive restarts; expose HTTP.", [("wal_append_log", "Durable log."), ("event_sourced_ledger", "Event sourcing."), ("lease_fencing_sim", "Prevent double-run."), ("saga_orchestrator", "Compensation."), ("axum_router_state", "REST."), ("axum_idempotency", "Idempotent submit."), ("job_service_axum", "Capstone."), ("tracing_logs", "Observability.")]),
 ]),
@@ -301,7 +301,7 @@ def main():
     for ch in sorted(chapters):
         idx.append(f"- [`{ch}`](folders/{ch}.md) ({len(chapters[ch])} recipes)")
     idx.append("\n## Suggested overall order\n\n"
-               "`01_rust_foundations` -> `04_data_structures_algorithms` (alongside FlowForge stages 1-8) -> `03_concurrency_async` -> `05_performance` -> "
+               "`01_rust_foundations` -> `04_data_structures_algorithms` (alongside your first project) -> `03_concurrency_async` -> `05_performance` -> "
                "then branch by interest: databases `06`, distributed `07`, compilers `08`, web `09`, search/vectors `10`, systems `11`. "
                "`02_memory_unsafe` only after foundations and some concurrency.\n")
     write(OUT / "README.md", "\n".join(idx))

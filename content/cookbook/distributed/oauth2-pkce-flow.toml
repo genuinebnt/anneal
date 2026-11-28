@@ -12,7 +12,7 @@ code = ["examples/web/oauth2_pkce_flow.rs"]
 [[sections]]
 heading = "Where you would use it"
 body = """
-auth stage (login with an identity provider, API access tokens).
+authentication (login with an identity provider, API access tokens).
 """
 
 [[sections]]

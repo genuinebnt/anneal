@@ -12,7 +12,7 @@ code = ["examples/language/collections_tour.rs"]
 [[sections]]
 heading = "Where you would use it"
 body = """
-every stage; choosing the right container is half of performance.
+every program; choosing the right container is half of performance.
 """
 
 [[sections]]

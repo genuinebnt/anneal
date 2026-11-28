@@ -1,6 +1,6 @@
 //! RECIPE 53 (async): join!, spawn, JoinSet, spawn_blocking, timeouts, and panic isolation in tokio.
 //! LEVEL: intermediate
-//! Use in: concurrent executor stages, API handlers that fan out, mixing CPU and IO work.   Run: cargo run --release --example async_patterns
+//! Use in: concurrent executors, API handlers that fan out, mixing CPU and IO work.   Run: cargo run --release --example async_patterns
 //! COMMON USES: fan-out API calls, mixing CPU and IO work, per-task timeouts and panic isolation in services.
 #![allow(dead_code)]
 //!

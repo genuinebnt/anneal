@@ -12,7 +12,7 @@ code = ["examples/distributed/token_bucket.rs"]
 [[sections]]
 heading = "Where you would use it"
 body = """
-rate-limiting track, API stage.
+rate limiting, public APIs.
 """
 
 [[sections]]

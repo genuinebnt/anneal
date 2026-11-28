@@ -6,10 +6,10 @@ header (the spec), `assert!`s (hidden tests) and a differential oracle (an answe
 
 ## The 7-step loop for one recipe (45-90 minutes)
 
-1. **Pick by need, not by number.** Start from `INDEX.md` "I want to..." or the chapter you are stuck in. If you are doing a FlowForge stage, attempt the
-   stage FIRST, then read the recipes its page lists to compare with how others solve the same sub-problem.
+1. **Pick by need, not by number.** Start from `INDEX.md` "I want to..." or the chapter you are stuck in. If you are building something of your own, attempt
+   your part FIRST, then read the related recipes to compare with how others solve the same sub-problem.
 2. **Read only the header.** `//! RECIPE`, `LEVEL`, `COMMON USES`, the design notes. Close the file. Write 3 sentences: what problem is this, what is the
-   trick, where would I use it in FlowForge?
+   trick, where would I use it in my own project?
 3. **Predict.** Open `main()` only. Read the `assert!`s: they are the specification. Write down what each one forces to be true and what the printed output
    will be. Wrong predictions are the valuable ones: note them in your notebook.
 4. **Attempt it blind.** `./study.sh <name>` makes a private copy in `examples/scratch/<name>_mine.rs`. Delete one or two function bodies (or the whole
@@ -63,9 +63,9 @@ generate) - `cargo asm` (see what the compiler did) - `RUST_BACKTRACE=1` - `dbg!
 
 ## A realistic 4-week plan (about 6 hours/week)
 
-- **Week 1: ownership and errors.** 6 recipes from `language/` + `errors/`; interview `rust_ownership_borrowing_qa` as a closed-book quiz. Finish FlowForge stages 1-3.
-- **Week 2: data structures.** Heaps, tries, LRU, graphs; implement each yourself from the Q-lines, compare with the cookbook. Finish stages 4-6.
-- **Week 3: concurrency and performance.** `atomics`, `locks_deadlocks`, `bounded_channel`, `worker_pool`, then measure `cache_locality` and `false_sharing`; stage 7-8 plus your own benchmark.
+- **Week 1: ownership and errors.** 6 recipes from `language/` + `errors/`; interview `rust_ownership_borrowing_qa` as a closed-book quiz.
+- **Week 2: data structures.** Heaps, tries, LRU, graphs; implement each yourself from the Q-lines, compare with the cookbook.
+- **Week 3: concurrency and performance.** `atomics`, `locks_deadlocks`, `bounded_channel`, `worker_pool`, then measure `cache_locality` and `false_sharing`, plus your own benchmark.
 - **Week 4: build something.** Pick a capstone, read its header, build the smallest slice of it yourself (a WAL; a regex engine; a rate limiter), then compare.
 
 If you only do one thing differently: **close the file and write it yourself before you read the answer.**

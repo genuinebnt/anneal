@@ -253,7 +253,7 @@ why = "Its early parts hand work between threads, and later parts return to wait
 
 [[connections]]
 kind = "project"
-title = "FlowForge task executor"
+title = "Your own task executor"
 why = "A scheduler that receives ready tasks faster than it can run them has to choose between waiting and refusing."
 
 [[sources]]

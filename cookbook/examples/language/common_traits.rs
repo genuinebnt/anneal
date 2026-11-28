@@ -108,7 +108,7 @@ fn main() {
         ..Default::default()
     };
     println!("{o:?}");
-    let n = Name("flowforge".into());
+    let n = Name("workflows".into());
     println!("{} {}", n.len(), n.to_uppercase()); // str methods via Deref
     println!(
         "{:>8}|{:<8}|{:^8}|{:08.3}|{:#x}|{:#?}",

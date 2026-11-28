@@ -39,8 +39,8 @@ understanding uses a parsing library: writing a complete JavaScript parser is no
 
 **Parsing is mainly in chapters 4 (read input), 5 (understand code) and 8 (build your own language).**
 
-**FlowForge:** chapters 2, 8 and 9 share ideas with FlowForge stages (task graphs, ordering, running work). Do those
-FlowForge stages first, and write these challenges so they do not give a FlowForge solution away.
+**Workflow engine:** chapters 2, 8 and 9 share ideas with the workflow engine series (task graphs, ordering, running work).
+Do those parts first, and write these challenges so they do not give a workflow engine solution away.
 
 ### 1 · Scope and safe collection (challenges 1–10)
 
@@ -93,7 +93,7 @@ FlowForge stages first, and write these challenges so they do not give a FlowFor
 ### 9 · Workflow engine (challenges 73–84)
 
 - **You can run:** a pipeline that connects tools and survives restarts.
-- **Warm up with:** job service, event ledger, FlowForge stages.
+- **Warm up with:** job service, event ledger, the workflow engine series.
 - **Challenges:** 73 run stages in dependency order · 74 spread work over many hosts with a limit · 75 pass results between stages · 76 a failed or empty stage, and what runs next · 77 shared rate and budget limits across stages · 78 cancellation and the kill switch · 79 restart without repeating finished work · 80 old runs keep their pipeline version · 81 stop for a person before continuing · 82 schedules · 83 report what a run covered and missed · 84 checkpoint: simulated crashes at every step
 
 ### 10 · Intelligence engine (challenges 85–96)

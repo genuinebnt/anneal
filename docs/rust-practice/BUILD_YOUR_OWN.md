@@ -137,7 +137,7 @@ By kind of series: core 385 parts, branch 9 parts, algorithm 31 parts, combinati
 - **Multi-file Cookbook crates** (`cb-compiler`, `cb-compiler-tools`, `cb-backend-reference` and the small ones): README openings and file lists only. **Their capstone entries and every composed capstone have outline stages and a provisional readiness list, not one built from reading code.**
 - `cookbook/projects/*.md` (about 80 project briefs): headings only. `cookbook/practice/*.md`: sampled.
 - **Existing anneal problems:** I read the opening 110 to 300 characters of the 248 Rust statements and matched by hand. "full", "partly" and "similar" coverage is that judgement. The DSA area was read only for its pattern and technique names.
-- **Staged drafts:** the 20 in `anneal-staging/rust-practice` by title, sidecar and one problem in full; the six new ones as written.
+- **Staged drafts:** the first batch of 20 (kept outside the repository) by title, sidecar and one problem in full; the six new ones as written.
 - Interview-sized scope: where a topic does not fit 120 minutes it was cut (the entry says so) or left to a capstone.
 
 ## 3. Series overview
@@ -6677,7 +6677,6 @@ If the goal in the next weeks is interviews, and not the whole path, take these 
 | `cap-lineage` Workflow lineage and recompute engine | composed, outline | 6 outline stages | not estimated | 0 / 0 / 5 (provisional, per part) | yes; the Cookbook has no page about lineage itself |
 | `cap-tsdb` Time-series database | composed, outline | 5 outline stages | not estimated | 1 / 1 / 3 (provisional, per part) | core yes in memory |
 | `cap-unsafekit` Your own unsafe containers crate | composed, outline | 6 outline stages | not estimated | 4 / 0 / 2 (provisional, per part) | yes for behaviour; soundness needs Miri and ordering needs loom, neither available |
-| **FlowForge** (its own path) | the owner's separate flowforge repository; plan in its `SERIES.md` | not mapped here | not estimated | not mapped | not applicable: built in its own repository |
 
 ### The 16 Cookbook capstones
 
@@ -8249,7 +8248,7 @@ Also: reference code copied from the Cookbook may use edition 2024 syntax (mini 
 
 ## 9. The six written problems
 
-Staged in the FlowForge folder `anneal-staging/build-your-own/` (see its `README.md` and `cookbook-refs.toml`). The earlier 20 are in `anneal-staging/rust-practice/`.
+Now in `content/tracks/`: `s5-queues-heaps`, `f4-hashing-structures` and `m2-machine-coding`. The earlier batch of 20 is kept outside the repository.
 
 | Problem id | Series part | Track | Time box | Parts before it in its series (all unwritten unless marked) |
 |---|---|---|---|---|
@@ -8284,9 +8283,7 @@ New problems still live in a track (S5, F4, M2, C1 and so on, following `docs/CU
 
 **Carrying your own code forward** (RUST_PRACTICE.md section 7.3). Today every part starts from its own starter, so skipping one blocks nothing. To offer "start from my passing previous part": a field naming the earlier problem id whose code carries over, an endpoint returning its last passing submit, a button that writes only the new draft and first copies any existing draft to `data_archive` with confirmation, and a verify step that each part's solution passes the earlier parts' tests too. Parts must then share an API that only grows. No migration. It helps most where one program grows: **Raft in DIST, the storage engine (STORE), LANG, ASYNC, the CRDT replica, and the capstones**. It helps little in COLL, PARSE's small formats or the algorithm series, where each part is a new program.
 
-## 11. FlowForge: its own path
+## 11. Series one at a time
 
-FlowForge, the workflow engine the owner builds separately, is a capstone path of its own. Its series plan is `SERIES.md` at the root of the flowforge repository. This catalogue writes no exercises or solutions for it. Ideas practised here (job scheduling, topological order, persistence, services) also appear there.
-
-**Series are built one at a time** (owner's decision). A separate piece of work writes the web server series (`anneal-staging/series/web-server/` in the FlowForge folder); the NET and WEB parts here are catalogue entries only and may be superseded by it. When a series is built, redo its capstone's readiness mapping then.
+**Series are built one at a time** (owner's decision). A separate piece of work writes the web server series (now `content/series/web-server.toml`); the NET and WEB parts here are catalogue entries only and may be superseded by it. When a series is built, redo its capstone's readiness mapping then.
 

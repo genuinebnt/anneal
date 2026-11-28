@@ -1,6 +1,6 @@
 //! RECIPE 11 (traits): trait with generics (static dispatch) vs `dyn` (dynamic dispatch), and fakes for tests.
 //! LEVEL: intermediate
-//! Use in: executor stages (a `TaskRunner` trait you can fake).   Run: cargo run --example dyn_vs_generic
+//! Use in: task executors (a `TaskRunner` trait you can fake).   Run: cargo run --example dyn_vs_generic
 //! COMMON USES: swappable backends and test fakes: storage, clocks, mailers; generics in hot paths, dyn at plugin boundaries.
 //!
 //! Pattern: define behaviour as a trait. Use a generic `<R: Runner>` when the type is known at compile

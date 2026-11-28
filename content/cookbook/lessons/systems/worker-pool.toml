@@ -261,7 +261,7 @@ why = "It builds worker pools with ordinary threads, then deals with overload an
 
 [[connections]]
 kind = "project"
-title = "FlowForge task executor"
+title = "Your own task executor"
 why = "An executor that runs at most N tasks needs these same choices about waiting, failure and results."
 
 [[sources]]

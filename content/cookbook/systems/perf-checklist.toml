@@ -12,7 +12,7 @@ code = ["examples/perf/perf_checklist.rs"]
 [[sections]]
 heading = "Where you would use it"
 body = """
-any time something is "too slow"; stage 8 and every later benchmark.
+any time something is "too slow"; every benchmark.
 """
 
 [[sections]]

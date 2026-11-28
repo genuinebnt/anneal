@@ -82,7 +82,7 @@ helpful = [
     { id = "c2-bounded-channel", why = "results come back through a channel", reveals_method = false, hidden = true },
 ]
 used_again = ["b7-turn-work-away", "b7-stop-a-listening-server", "b8-many-clients-and-overload"]
-real_uses = "rayon, web server worker pools, background job runners; later the FlowForge executor with a limit."
+real_uses = "rayon, web server worker pools, background job runners; later a workflow executor with a limit."
 cookbook = [
     { level = "related", page = "thread-pool-work-stealing", note = "A work-stealing pool beside a shared-queue pool. Jobs run under catch_unwind, and drop runs the accepted jobs and joins the workers.", hidden = true },
     { level = "related", page = "worker-pool", note = "An async pool with a bounded job queue, a limit on running jobs, panics returned as outcomes and a finish that drains.", hidden = true },
@@ -339,7 +339,7 @@ reuses = "atomics from part 15"
 required = ["c3-atomic-stats"]
 helpful = []
 used_again = ["b8-report-what-is-happening"]
-real_uses = "Prometheus histograms, HdrHistogram, latency SLOs; later FlowForge task timings."
+real_uses = "Prometheus histograms, HdrHistogram, latency SLOs; later task timings in a workflow engine."
 cookbook = [
     { level = "similar", page = "metrics-prometheus-histograms-load-testing", note = "A fixed-bucket Prometheus histogram with inclusive le bounds, plus a load-testing lab.", hidden = true },
     { level = "similar", page = "mini-http-server-thread-pool", note = "Histogram (log-linear). It has exact counters for the le buckets, covers all of u64 and saturates its sum. Its API differs.", source = "examples/capstones/mini_http_server_thread_pool.rs", hidden = true },

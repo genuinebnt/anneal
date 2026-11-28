@@ -12,7 +12,7 @@ code = ["examples/web/jsonrpc_graphql_dataloader.rs"]
 [[sections]]
 heading = "Where you would use it"
 body = """
-API styles stage (RPC vs query language vs REST).
+choosing an API style (RPC vs query language vs REST).
 """
 
 [[sections]]

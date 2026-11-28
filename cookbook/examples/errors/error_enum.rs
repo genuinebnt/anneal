@@ -1,7 +1,7 @@
 //! EXPECT-EXIT: 1   (this demo intentionally ends in an error; checker reads this marker)
 //! RECIPE 02 (errors): one error enum, `?` everywhere, and a thin `main`.
 //! LEVEL: simple
-//! Use in: stages 2 and 4.   Run: cargo run --example error_enum [path]
+//! Use in: reporting bad input and validation errors from a CLI.   Run: cargo run --example error_enum [path]
 //! COMMON USES: every CLI/service: one error enum per crate, `?` everywhere, only `main` maps errors to exit codes or HTTP statuses.
 //!
 //! Pattern: all logic lives in `run() -> Result<_, Error>`. Only `main` turns an error into an exit code.

@@ -628,7 +628,7 @@ fn ascii_preview(img: &Image, cols: usize, rows: usize) -> String {
 fn gallery_dir() -> PathBuf {
     let d = std::env::var_os("COOKBOOK_GALLERY")
         .map(PathBuf::from)
-        .unwrap_or_else(|| std::env::temp_dir().join("flowforge_gallery"));
+        .unwrap_or_else(|| std::env::temp_dir().join("cookbook_gallery"));
     std::fs::create_dir_all(&d).expect("create gallery dir");
     d
 }

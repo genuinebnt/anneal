@@ -7,9 +7,10 @@ import json
 import re
 from pathlib import Path
 
-ROOT = Path('/Users/genuinebasilnt/projects/learn-rust')
-SP = Path('/private/tmp/claude-501/-Users-genuinebasilnt-projects-learn-rust/ee7ba911-8d67-4b90-9d0e-68ff6877d299/scratchpad')
-OUT = SP / 'artifact'
+import os
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = Path(os.environ.get('MOCKUP_OUT', 'mockup-out'))
 
 data = json.load(open(ROOT / 'content/dsa/problems.json'))
 groups = list(data['company_groups'].keys())
@@ -504,7 +505,7 @@ home = (f'<title>anneal DSA</title>{fonts}<style>{root_css}{css}</style>' + body
 (OUT / 'dsa-tracker.html').write_text(home)
 
 # ---- the problem and pattern screens, sliced from the earlier single-file mockup
-old = (SP / 'old-dsa-tracker.html').read_text()
+old = (Path(os.environ.get('MOCKUP_OLD', OUT)) / 'old-dsa-tracker.html').read_text()
 old_css = old.split('<style>', 1)[1].split('</style>', 1)[0]
 problem_inner = old.split('<div data-show="problem" hidden>', 1)[1].split('</div>\n    <div data-show="pattern" hidden>', 1)[0]
 pattern_inner = old.split('<div data-show="pattern" hidden>', 1)[1].split('</div>\n  </div></div>\n  <div class="notes">', 1)[0]

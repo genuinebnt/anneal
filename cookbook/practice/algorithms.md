@@ -4,7 +4,7 @@ How to use this page: run the recipe first (`cargo run --release --example <name
 Every task names something you can check: an oracle, a measured exponent or a counterexample. If you cannot say how you would know you are right, you have not finished the task.
 Order: [S] about 30 minutes, [M] about 2 hours, [A] a weekend evening or more. No solutions are given here; write the brute-force oracle BEFORE the clever version.
 
-Note on FlowForge: the graph recipes touch ideas used by your stages (topological order, cycle detection, critical path). Attempt your stage first; use these recipes afterwards to compare designs, never to copy.
+Note on your own project: the graph recipes touch ideas a workflow engine needs (topological order, cycle detection, critical path). Attempt your own version first; use these recipes afterwards to compare designs, never to copy.
 
 Differential-testing loop used throughout: seeded xorshift generates small random inputs, `fast(x) == oracle(x)` for thousands of seeds, and on failure you print the seed and shrink the input by hand (or see `dev_tools/shrinking`).
 
@@ -148,7 +148,7 @@ Differential-testing loop used throughout: seeded xorshift generates small rando
 
 ## dp_count_paths
 
-Attempt your own FlowForge stage before this one; this recipe only shows the memo-vs-table SHAPE on a different domain.
+Attempt your own version before this one; this recipe only shows the memo-vs-table SHAPE on a different domain.
 
 **Prove you got it**
 1. Both `routes_top_down` and `routes_bottom_up` compute the same numbers. Name the order requirement of the bottom-up version and what input makes top-down overflow the call stack.
@@ -269,7 +269,7 @@ Attempt your own FlowForge stage before this one; this recipe only shows the mem
 
 ## index_graph
 
-Attempt your FlowForge stage before this one; the recipe uses BFS on a transit map precisely so it does not give the stage away.
+Attempt your own version before this one; the recipe uses BFS on a transit map precisely so it does not give your solution away.
 
 **Prove you got it**
 1. What is the type of `StopId` and why a newtype rather than a bare `usize`? Write a one-line misuse the compiler now rejects.
@@ -441,7 +441,7 @@ Attempt your FlowForge stage before this one; the recipe uses BFS on a transit m
 
 ## tarjan_scc
 
-Attempt your FlowForge cycle-detection stage first; Tarjan is the post-hoc generalisation.
+Attempt your own cycle detection first; Tarjan is the post-hoc generalisation.
 
 **Prove you got it**
 1. Why is the SCC condensation always a DAG? Give the one-line contradiction argument.

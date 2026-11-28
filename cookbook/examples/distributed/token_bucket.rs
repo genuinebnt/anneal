@@ -1,6 +1,6 @@
 //! RECIPE 15 (rate-limiting): token-bucket rate limiter with an injectable clock.
 //! LEVEL: intermediate
-//! Use in: rate-limiting track, API stage.   Run: cargo run --example token_bucket
+//! Use in: rate limiting, public APIs.   Run: cargo run --example token_bucket
 //! COMMON USES: API gateways, per-tenant quotas, login throttling, outbound call budgets.
 //!
 //! Pattern: tokens refill continuously up to `capacity`; each request spends one. Bursts up to `capacity`

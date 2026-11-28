@@ -1,6 +1,6 @@
 //! RECIPE 04 (graphs): index-based graph, interning names once, iterative BFS.
 //! LEVEL: intermediate
-//! Use in: stages 5, 7, 8 (representation, no recursion, no String hashing in hot loops).
+//! Use in: dependency checks, ordering and large graphs (representation, no recursion, no String hashing in hot loops).
 //! COMMON USES: road networks, dependency graphs, social graphs: intern names once, then run algorithms on dense integer ids.
 //! Run: cargo run --example index_graph
 //!

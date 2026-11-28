@@ -6,10 +6,10 @@
 > levels, closed until the learner opens them.
 >
 > **Progress:** the gap list is in [rust-practice/GAPS.md](rust-practice/GAPS.md). A first batch of 20 problems is written
-> and verified outside the repository, in the FlowForge folder `anneal-staging/rust-practice/` (with `cookbook-refs.toml`).
-> It is **not** in `content/` and waits for the owner's review. Integration steps are in that folder's `README.md`.
+> and verified outside the repository (each with a `cookbook-refs.toml`).
+> It is **not** in `content/` and waits for the owner's review.
 > The catalogue of everything to build, organised as series with a roadmap and capstones, is
-> [rust-practice/BUILD_YOUR_OWN.md](rust-practice/BUILD_YOUR_OWN.md). Six builds from it are staged in `anneal-staging/build-your-own/`.
+> [rust-practice/BUILD_YOUR_OWN.md](rust-practice/BUILD_YOUR_OWN.md). Six problems from it are now in `content/tracks/` (S5, F4 and M2).
 
 Plan only. Nothing here is built (apart from the staged problems above). Mockup: [mockups/rust-practice.html](mockups/rust-practice.html) (all progress numbers in it are samples).
 

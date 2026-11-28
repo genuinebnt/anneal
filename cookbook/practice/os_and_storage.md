@@ -2,7 +2,7 @@
 
 **How to use this page.** Run the recipe, then answer "Prove you got it" using real files, processes and (where allowed) `strace`/`dtruss`/`fs_usage`; the OS is the oracle, not the docs.
 Use a temp directory guard (as the recipes do) so experiments never leave files behind; crash tests should kill a CHILD process, never your test runner.
-Disk numbers are machine-specific and cached: print them, assert behaviour instead. FlowForge persistence stage: attempt your stage first; these tasks use other domains on purpose.
+Disk numbers are machine-specific and cached: print them, assert behaviour instead. Building persistence for your own project: attempt it first; these tasks use other domains on purpose.
 
 ## buffered_io_internals
 

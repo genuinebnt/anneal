@@ -12,7 +12,7 @@ code = ["examples/data_structures/heap_tiebreak.rs"]
 [[sections]]
 heading = "Where you would use it"
 body = """
-stage 7 (and later priority scheduling).
+deterministic ordering, priority scheduling.
 """
 
 [[sections]]

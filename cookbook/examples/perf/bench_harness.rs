@@ -1,6 +1,6 @@
 //! RECIPE 56 (perf): measuring properly: warm-up, many samples, median, `black_box`, release mode.
 //! LEVEL: intermediate
-//! Use in: stage 8 and every "is this faster?" question.   Run: cargo run --release --example bench_harness
+//! Use in: every "is this faster?" question.   Run: cargo run --release --example bench_harness
 //! COMMON USES: every performance question: warm-up, median, black_box, release mode.
 #![allow(dead_code)]
 //!

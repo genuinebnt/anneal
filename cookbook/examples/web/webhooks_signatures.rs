@@ -1,6 +1,6 @@
 //! RECIPE 306 (web): webhooks end to end: HMAC signatures, retries with backoff, replay protection, dead letters
 //! LEVEL: advanced
-//! Use in: webhook stage (event delivery to customer endpoints, payment/Git-host style callbacks).   Run: cargo run --release --example webhooks_signatures
+//! Use in: webhooks (event delivery to customer endpoints, payment/Git-host style callbacks).   Run: cargo run --release --example webhooks_signatures
 //!
 //! What: a SENDER that signs and delivers events, and a RECEIVER that must not trust the network.
 //!  * Signature (Stripe style): header `Webhook-Signature: t=<unix ts>,v1=<hex HMAC-SHA256(secret, "<t>.<raw body>")>`.

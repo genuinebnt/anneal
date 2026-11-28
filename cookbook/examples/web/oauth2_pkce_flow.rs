@@ -1,6 +1,6 @@
 //! RECIPE 307 (web): OAuth 2.0 authorization code flow with PKCE, three servers, full redirect chain
 //! LEVEL: advanced
-//! Use in: auth stage (login with an identity provider, API access tokens).   Run: cargo run --release --example oauth2_pkce_flow
+//! Use in: authentication (login with an identity provider, API access tokens).   Run: cargo run --release --example oauth2_pkce_flow
 //!
 //! What: three real axum servers on loopback, named in the transcripts `app.test` (client app / BFF),
 //! `as.test` (authorization server) and `rs.test` (resource server), plus a hand-driven "browser" that follows

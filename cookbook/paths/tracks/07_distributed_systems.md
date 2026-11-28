@@ -49,5 +49,5 @@ About 6 weeks.
 | 4.2 | [`record_batch_codec`](../../examples/distributed/record_batch_codec.rs) · intermediate | Batch formats. |
 | 4.3 | [`retry_backoff_jitter`](../../examples/distributed/retry_backoff_jitter.rs) · simple | Retries. |
 | 4.4 | [`token_bucket`](../../examples/distributed/token_bucket.rs) · intermediate | Rate limiting. |
-| 4.5 | [`lease_fencing_sim`](../../examples/capstones/lease_fencing_sim.rs) · capstone | Leases and fencing (FlowForge). |
+| 4.5 | [`lease_fencing_sim`](../../examples/capstones/lease_fencing_sim.rs) · capstone | Leases and fencing (workflow engines). |
 | 4.6 | [`event_sourced_ledger`](../../examples/capstones/event_sourced_ledger.rs) · capstone | Event sourcing. |

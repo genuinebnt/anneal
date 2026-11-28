@@ -2,7 +2,7 @@
 
 How to use this page: read `crates/cb-compiler-tools/README.md` and `docs/LSP.md`, `docs/FORMATTER.md`, `docs/HIGHLIGHTING.md`, then run `cargo run -q -p cb-compiler-tools -- fmt FILE --check` on a few `.peb` files.
 Each task ends with a test. Formatter tests are properties (idempotence, same AST, same output); LSP tests are transcripts in `tests/lsp/*.jsonl` plus property tests in `tests/lsp.rs`. `BLESS=1` refreshes goldens.
-No solutions here. S about 1 h, M about half a day, A about 2 days. Do not attempt FlowForge stages here; attempt your stage first.
+No solutions here. S about 1 h, M about half a day, A about 2 days.
 
 ## Prove you got it
 1. Why is the formatter built on a document algebra (`src/fmt/doc.rs`) instead of string building, and what does the "safety net" in `src/fmt/mod.rs` check before returning output?

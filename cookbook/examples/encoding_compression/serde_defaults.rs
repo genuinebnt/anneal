@@ -1,6 +1,6 @@
 //! RECIPE 01 (data): typed JSON parsing with defaults and strict rejection.
 //! LEVEL: simple
-//! Use in: stages 1 and 3.   Run: cargo run --example serde_defaults
+//! Use in: loading definition and config files, strict schemas.   Run: cargo run --example serde_defaults
 //! COMMON USES: config/API payload parsing (serde is the default for JSON/TOML/YAML in nearly every Rust service); strict schemas reject typos early.
 //!
 //! Pattern: let the *types* do the validating. `u32` cannot be negative, a missing `Vec` can default to

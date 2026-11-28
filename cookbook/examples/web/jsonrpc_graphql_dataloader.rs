@@ -1,6 +1,6 @@
 //! RECIPE 309 (web): JSON-RPC 2.0, a mini GraphQL executor, and the DataLoader fix for N+1
 //! LEVEL: advanced
-//! Use in: API styles stage (RPC vs query language vs REST).   Run: cargo run --release --example jsonrpc_graphql_dataloader
+//! Use in: choosing an API style (RPC vs query language vs REST).   Run: cargo run --release --example jsonrpc_graphql_dataloader
 //!
 //! What: three API styles over the same in-memory library (5 authors, 10 books), all behind a real axum server:
 //!  1. JSON-RPC 2.0 on `POST /rpc`: request/response objects, notifications (no response, HTTP 204), batches, and the

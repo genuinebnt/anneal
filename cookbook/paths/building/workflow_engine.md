@@ -1,10 +1,10 @@
-# Building: A workflow / job orchestration engine (FlowForge)
+# Building: A workflow / job orchestration engine
 
 Read at the moment indicated; attempt your own version first.
 
 Use this when you have a real project in front of you. For each stage: **attempt your design first**, then read the listed recipes to compare, steal what is better and note what you missed.
 
-### Step 1: Stage 1-2: parse, count, bad input
+### Step 1: Parse, count, bad input
 
 **Goal:** Load JSON, report errors without panics.
 
@@ -16,7 +16,7 @@ Use this when you have a real project in front of you. For each stage: **attempt
 | 1.4 | [`clap_cli`](../../examples/dev_tools/clap_cli.rs) · intermediate | A CLI with exit codes. |
 | 1.5 | [`diagnostics_spans`](../../examples/errors/diagnostics_spans.rs) · intermediate | Pointing at the bad token. |
 
-### Step 2: Stage 3-4: schema, ids, dependencies
+### Step 2: Schema, ids, dependencies
 
 **Goal:** Validate before running anything.
 
@@ -27,7 +27,7 @@ Use this when you have a real project in front of you. For each stage: **attempt
 | 2.3 | [`arena_ids`](../../examples/memory/arena_ids.rs) · simple | Index instead of String lookups. |
 | 2.4 | [`option_result_toolbox`](../../examples/errors/option_result_toolbox.rs) · simple | Chained validation. |
 
-### Step 3: Stage 5-8: graph order and scale
+### Step 3: Graph order and scale
 
 **Goal:** Attempt the algorithm first; then compare.
 

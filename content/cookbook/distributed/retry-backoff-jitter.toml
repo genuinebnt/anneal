@@ -12,7 +12,7 @@ code = ["examples/distributed/retry_backoff_jitter.rs"]
 [[sections]]
 heading = "Where you would use it"
 body = """
-retry stage.
+retrying failed calls and tasks.
 """
 
 [[sections]]

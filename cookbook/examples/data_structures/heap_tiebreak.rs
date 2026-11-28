@@ -1,6 +1,6 @@
 //! RECIPE 05 (data-structures): BinaryHeap as a min-heap with a deterministic tie-break.
 //! LEVEL: simple
-//! Use in: stage 7 (and later priority scheduling).   Run: cargo run --example heap_tiebreak
+//! Use in: deterministic ordering, priority scheduling.   Run: cargo run --example heap_tiebreak
 //! COMMON USES: schedulers and top-k trackers: BinaryHeap + Reverse + a sequence number gives deterministic priority queues.
 //!
 //! Pattern: `BinaryHeap` is a MAX-heap; wrap keys in `Reverse` for min-first. Tuples compare field by

@@ -2,7 +2,7 @@
 
 **How to use this page.** Run the recipe first (`cargo run --release --example <name>`), then work the sections top to bottom: answer "Prove you got it" by experiment before reading the code again, then do one "Try next" task per sitting.
 Put your work in a scratch crate or a copy of the example (never in the recipe itself), and keep every task honest with an assertion, a stress loop, or a benchmark. Write the prediction down before you run.
-Tasks never come with solutions; if stuck, re-read the recipe's header, then the linked real code. FlowForge stage work (for example the concurrent executor): attempt your stage first, then use these only to compare ideas.
+Tasks never come with solutions; if stuck, re-read the recipe's header, then the linked real code. Work on your own project (for example a concurrent executor): attempt it first, then use these only to compare ideas.
 
 Conventions: [S] small (under 30 min), [M] medium (an evening), [A] advanced (a weekend or more). "Measure it" questions need `--release`; run each measurement 5 times and look at the median and the spread, not one number.
 
@@ -75,7 +75,7 @@ Conventions: [S] small (under 30 min), [M] medium (an evening), [A] advanced (a 
 **Try next**
 - [S] Make the permit RAII-tied to the task result so a panicking task still releases it; assert `available_permits()` returns to the limit afterwards.
 - [M] Add a per-task timeout and a "first error cancels the rest" mode (`JoinSet::abort_all`); assert `max_seen <= limit` still holds and that aborted tasks never start after the abort.
-- [A] Rewrite as a dependency-ordered scheduler for a generic job graph in a DIFFERENT domain (for example a build system for C files and objects, not FlowForge tasks), with a seeded random graph and an invariant: no job starts before its prerequisites finish. (For FlowForge's own executor stage: attempt your stage first.)
+- [A] Rewrite as a dependency-ordered scheduler for a generic job graph in a DIFFERENT domain (for example a build system for C files and objects, not workflow tasks), with a seeded random graph and an invariant: no job starts before its prerequisites finish. (For your own workflow executor: attempt it first.)
 
 **Use it in**: crawlers and batch API callers that must respect a rate cap. Read how permits work in [tokio's semaphore](https://github.com/tokio-rs/tokio/blob/master/tokio/src/sync/semaphore.rs) and the [JoinSet source](https://github.com/tokio-rs/tokio/blob/master/tokio/src/task/join_set.rs).
 

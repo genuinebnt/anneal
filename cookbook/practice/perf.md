@@ -2,7 +2,7 @@
 
 **How to use this page.** Perf knowledge is only real once you have been surprised by a number, so write each prediction (with a ratio, not just "faster") before running, and keep a `lab-notes.md` of prediction versus result.
 Always `--release`, always median of at least 5 runs, always `black_box` the inputs and outputs (see `bench_harness`). Numbers differ per machine; the ratios and the reasons are the lesson.
-Where a task says "assert", prefer deterministic quantities (allocation counts, sizes, instruction-visible behaviour) over timings. FlowForge stage 8 (scale): attempt your stage first, then use these techniques on your own code.
+Where a task says "assert", prefer deterministic quantities (allocation counts, sizes, instruction-visible behaviour) over timings. Scaling your own project: attempt it first, then use these techniques on your own code.
 
 ## bench_harness
 

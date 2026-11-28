@@ -24,7 +24,7 @@ Recipes are never moved, so names and links elsewhere stay valid. 🔜 marks a r
 
 ## Building guides
 
-- [A workflow / job orchestration engine (FlowForge)](building/workflow_engine.md) (29 recipes)
+- [A workflow / job orchestration engine](building/workflow_engine.md) (29 recipes)
 - [A production-style REST service](building/rest_service.md) (20 recipes)
 - [A database / storage engine](building/database_engine.md) (18 recipes)
 - [A search engine or autocomplete](building/search_engine.md) (12 recipes)
@@ -66,4 +66,4 @@ Recipes are never moved, so names and links elsewhere stay valid. 🔜 marks a r
 
 ## Suggested overall order
 
-`01_rust_foundations` -> `04_data_structures_algorithms` (alongside FlowForge stages 1-8) -> `03_concurrency_async` -> `05_performance` -> then branch by interest: databases `06`, distributed `07`, compilers `08`, web `09`, search/vectors `10`, systems `11`. `02_memory_unsafe` only after foundations and some concurrency.
+`01_rust_foundations` -> `04_data_structures_algorithms` (alongside your first project) -> `03_concurrency_async` -> `05_performance` -> then branch by interest: databases `06`, distributed `07`, compilers `08`, web `09`, search/vectors `10`, systems `11`. `02_memory_unsafe` only after foundations and some concurrency.

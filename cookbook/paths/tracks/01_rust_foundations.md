@@ -58,7 +58,7 @@ About 3-4 weeks at 6 h/week.
 | # | Recipe | Why here |
 |---|---|---|
 | 5.1 | [`modules_visibility`](../../examples/language/modules_visibility.rs) · simple | pub(crate), re-exports, layout. |
-| 5.2 | [`newtype_ids`](../../examples/language/newtype_ids.rs) · simple | Type-safe IDs (you need this in FlowForge). |
+| 5.2 | [`newtype_ids`](../../examples/language/newtype_ids.rs) · simple | Type-safe IDs (a workflow engine needs these). |
 | 5.3 | [`pattern_matching`](../../examples/language/pattern_matching.rs) · simple | Exhaustive matching and bindings. |
 | 5.4 | [`smart_pointers`](../../examples/language/smart_pointers.rs) · simple | Box/Rc/Arc/RefCell/Cow in practice. |
 | 5.5 | [`library_api_polish`](../../examples/language/library_api_polish.rs) · intermediate | API Guidelines checklist applied. |

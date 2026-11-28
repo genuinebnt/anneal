@@ -1,6 +1,6 @@
 //! RECIPE 49 (testing): unit-test patterns: table-driven, Result-returning, should_panic, fakes, seeded randomness.
 //! LEVEL: intermediate
-//! Use in: every stage; unit tests live NEXT TO the code, black-box tests in `tests/`.   Run: cargo test --release --example testing_patterns
+//! Use in: every project; unit tests live NEXT TO the code, black-box tests in `tests/`.   Run: cargo test --release --example testing_patterns
 //! COMMON USES: every codebase: table-driven tests, injected fakes, seeded property tests.
 #![allow(dead_code)]
 //!

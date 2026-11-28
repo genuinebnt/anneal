@@ -1,5 +1,5 @@
 [package]
-name = "flowforge-cookbook"
+name = "cookbook"
 version = "0.0.0"
 edition = "2024"
 publish = false
@@ -8,7 +8,7 @@ autoexamples = false  # examples live in chapter folders; see gen_manifest.py
 [workspace]
 members = ["crates/*"]
 
-# Standalone crate: not part of the flowforge build. Run an example with
+# Standalone crate: not part of the main build. Run an example with
 #   cd cookbook && cargo run --example r01_serde_defaults
 [dependencies]
 serde = { version = "1", features = ["derive"] }

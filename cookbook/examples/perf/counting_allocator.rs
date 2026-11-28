@@ -1,6 +1,6 @@
 //! RECIPE 57 (perf): count heap allocations with a custom global allocator, then remove them.
 //! LEVEL: advanced
-//! Use in: stage 8, hot loops, finding hidden allocations (String/Vec/Box/clone/format!).   Run: cargo run --release --example counting_allocator
+//! Use in: hot loops, finding hidden allocations (String/Vec/Box/clone/format!).   Run: cargo run --release --example counting_allocator
 //! COMMON USES: finding hidden allocations in hot paths; asserting allocation counts in tests.
 #![allow(dead_code)]
 //!

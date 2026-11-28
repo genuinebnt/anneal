@@ -756,6 +756,37 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2459377285ad874054d797f3ccebf984978aa39129f6eafde5cdc8315b612f8"
 
 [[package]]
+name = "cookbook"
+version = "0.0.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "bytes",
+ "clap",
+ "crossbeam-channel",
+ "crossbeam-deque",
+ "crossbeam-utils",
+ "futures-util",
+ "http-body-util",
+ "libc",
+ "memmap2",
+ "mio",
+ "parking_lot",
+ "rayon",
+ "reqwest",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "smallvec",
+ "thiserror",
+ "tokio",
+ "tower",
+ "tower-http",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
 name = "cookie"
 version = "0.18.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1180,37 +1211,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b09cf3155332e944990140d967ff5eceb70df778b34f77d8075db46e4704e6d8"
 dependencies = [
  "num-traits",
-]
-
-[[package]]
-name = "flowforge-cookbook"
-version = "0.0.0"
-dependencies = [
- "anyhow",
- "axum",
- "bytes",
- "clap",
- "crossbeam-channel",
- "crossbeam-deque",
- "crossbeam-utils",
- "futures-util",
- "http-body-util",
- "libc",
- "memmap2",
- "mio",
- "parking_lot",
- "rayon",
- "reqwest",
- "rusqlite",
- "serde",
- "serde_json",
- "smallvec",
- "thiserror",
- "tokio",
- "tower",
- "tower-http",
- "tracing",
- "tracing-subscriber",
 ]
 
 [[package]]

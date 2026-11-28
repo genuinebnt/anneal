@@ -12,7 +12,7 @@ code = ["examples/dev_tools/testing_patterns.rs"]
 [[sections]]
 heading = "Where you would use it"
 body = """
-<ul class="cb-g-uses"><li>every stage</li><li>unit tests live <strong>next to</strong> the code</li><li>black-box tests in <code>tests/</code></li></ul>
+<ul class="cb-g-uses"><li>every project</li><li>unit tests live <strong>next to</strong> the code</li><li>black-box tests in <code>tests/</code></li></ul>
 """
 
 [[sections]]

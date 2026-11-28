@@ -944,7 +944,7 @@ fn main() {
 fn gallery_dir() -> std::path::PathBuf {
     let d = match std::env::var_os("COOKBOOK_GALLERY") {
         Some(p) => std::path::PathBuf::from(p),
-        None => std::env::temp_dir().join("flowforge_gallery"),
+        None => std::env::temp_dir().join("cookbook_gallery"),
     };
     std::fs::create_dir_all(&d).expect("create gallery dir");
     d

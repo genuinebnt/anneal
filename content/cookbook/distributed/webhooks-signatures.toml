@@ -12,7 +12,7 @@ code = ["examples/web/webhooks_signatures.rs"]
 [[sections]]
 heading = "Where you would use it"
 body = """
-webhook stage (event delivery to customer endpoints, payment/Git-host style callbacks).
+webhooks (event delivery to customer endpoints, payment/Git-host style callbacks).
 """
 
 [[sections]]

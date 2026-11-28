@@ -1,6 +1,6 @@
 //! RECIPE 91 (perf): the performance workflow and checklist: what to try, in what order, and how to verify.
 //! LEVEL: simple
-//! Use in: any time something is "too slow"; stage 8 and every later benchmark.   Run: cargo run --release --example perf_checklist
+//! Use in: any time something is "too slow"; every benchmark.   Run: cargo run --release --example perf_checklist
 //! COMMON USES: the workflow for any perf work: measure, algorithm, allocations, layout, branches, build flags, parallelism.
 #![allow(dead_code)]
 //!

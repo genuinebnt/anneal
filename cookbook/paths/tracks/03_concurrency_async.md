@@ -40,7 +40,7 @@ About 4 weeks.
 | 3.1 | [`thread_pool_work_stealing`](../../examples/concurrency/thread_pool_work_stealing.rs) · advanced | Work stealing. |
 | 3.2 | [`actor_model`](../../examples/concurrency/actor_model.rs) · advanced | Message-passing design. |
 | 3.3 | [`structured_concurrency_cancellation`](../../examples/concurrency/structured_concurrency_cancellation.rs) · advanced | Scoped lifetimes for tasks. |
-| 3.4 | [`joinset_semaphore`](../../examples/concurrency/joinset_semaphore.rs) · intermediate | Bounded fan-out (needed for FlowForge's limit N). |
+| 3.4 | [`joinset_semaphore`](../../examples/concurrency/joinset_semaphore.rs) · intermediate | Bounded fan-out (needed for an executor with a limit N). |
 
 ### Step 4: Async
 

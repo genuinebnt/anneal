@@ -12,7 +12,7 @@ code = ["examples/async/bounded_channel.rs"]
 [[sections]]
 heading = "Where you would use it"
 body = """
-worker pool / queue stages.
+worker pools, job queues.
 """
 
 [[sections]]
