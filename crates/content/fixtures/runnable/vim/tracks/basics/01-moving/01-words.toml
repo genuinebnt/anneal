@@ -1,0 +1,20 @@
+id = "basics/1"
+title = "Word by word"
+kind = "learn"
+new_keys = ["w", "b"]
+guided = 1
+why = "Words."
+
+[[rep]]
+goal = "Onto `b`."
+start = "a b c\n"
+cursor = [1, 1]
+target = [1, 3]
+par = "w"
+
+[[rep]]
+goal = "Onto `c`."
+start = "a b c\n"
+cursor = [1, 1]
+target = [1, 5]
+par = "w w"

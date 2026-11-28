@@ -1,0 +1,13 @@
+id = "jungle/1"
+title = "Words, blocked"
+kind = "level"
+phase = "blocked"
+ghost_key = 0.15
+unlock = ["basics/1"]
+
+[[rep]]
+goal = "Onto `c`."
+start = "a b c\n"
+cursor = [1, 1]
+target = [1, 5]
+par = "w w"

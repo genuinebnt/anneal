@@ -1,0 +1,11 @@
+id = "basics/2"
+title = "Test: moving"
+kind = "test"
+why = "No hints."
+
+[[rep]]
+goal = "Back onto `a`."
+start = "a b c\n"
+cursor = [1, 5]
+target = [1, 1]
+par = "2b"

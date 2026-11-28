@@ -1,0 +1,5 @@
+id = "basics"
+title = "Basics"
+kind = "teaches"
+summary = "Two sections for the API tests."
+published = true

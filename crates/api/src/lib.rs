@@ -34,6 +34,7 @@ pub mod sd;
 pub mod series;
 pub mod system;
 mod views;
+pub mod vim;
 
 use std::path::Path;
 use std::sync::Arc;
@@ -159,12 +160,19 @@ pub fn app(state: AppState, web_dist: Option<&Path>) -> Router {
         .route("/courses/{course}/reset", post(course::reset_progress))
         .route("/courses/{course}/solutions", put(course::put_solutions))
         .route("/courses/{course}/repo", get(course::get_repo).put(course::put_repo))
+        .route("/vim", get(vim::overview))
+        .route("/vim/lessons/{*id}", get(vim::lesson))
+        .route("/vim/reps", post(vim::post_rep))
+        .route("/vim/runs", post(vim::post_run))
+        .route("/vim/practice", get(vim::practice))
+        .route("/vim/stats", get(vim::stats))
         .route("/settings", get(settings::get))
         .route("/system", get(system::get))
         .route("/format", post(format::format))
         .route("/settings/editor", put(settings::put_editor))
         .route("/settings/appearance", put(settings::put_appearance))
         .route("/settings/srs", put(settings::put_srs))
+        .route("/settings/vim", put(settings::put_vim))
         .route("/lsp/{id}", get(routes::lsp))
         .route_layer(middleware::from_fn_with_state(state.clone(), auth::require));
     let api = Router::new()

@@ -40,11 +40,20 @@ pub struct EditorSettings {
     /// type, and the cursor and selection are placed per character.
     #[serde(default)]
     pub ligatures: bool,
+    /// Line height as a multiple of the font size. Absent in settings saved before it existed, which used 1.55.
+    #[serde(default = "line_height")]
+    pub line_height: f64,
 }
 
 fn on() -> bool {
     true
 }
+
+fn line_height() -> f64 {
+    1.55
+}
+
+pub const LINE_HEIGHTS: std::ops::RangeInclusive<f64> = 1.0..=2.5;
 
 impl Default for EditorSettings {
     fn default() -> Self {
@@ -58,6 +67,7 @@ impl Default for EditorSettings {
             live_clippy: true,
             format_on_pause: false,
             ligatures: false,
+            line_height: line_height(),
         }
     }
 }
@@ -76,10 +86,52 @@ impl Default for AppearanceSettings {
     }
 }
 
+/// The Vim tutor's drill settings. The font family, ligatures and line spacing are the editor's ([`EditorSettings`]).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct VimSettings {
+    /// Font size in drills; `None` is the editor's size plus 3.
+    pub drill_size: Option<u8>,
+    pub relative_numbers: bool,
+    /// The on-screen keyboard: `learning` (only in the reps that show the keys), `always` or `never`.
+    pub keyboard: String,
+    pub finger_guide: bool,
+    /// `off`, `quiet` or `loud`.
+    pub sound: String,
+    /// Vibrate on a stopped key (Android phones only).
+    pub haptics: bool,
+    /// Good habits in Basics lessons and in practice: `coach` lets a slow key through and shows a better way after the rep;
+    /// `strict` stops it.
+    pub habits_lessons: String,
+    pub habits_practice: String,
+    /// Arrow keys, Home, End and paging do not move the cursor in drills.
+    pub block_arrows: bool,
+    /// Mouse clicks do not move the cursor in drills, and a held-down key does not repeat.
+    pub block_mouse: bool,
+}
+
+impl Default for VimSettings {
+    fn default() -> Self {
+        VimSettings {
+            drill_size: None,
+            relative_numbers: true,
+            keyboard: "learning".into(),
+            finger_guide: true,
+            sound: "quiet".into(),
+            haptics: false,
+            habits_lessons: "coach".into(),
+            habits_practice: "strict".into(),
+            block_arrows: true,
+            block_mouse: true,
+        }
+    }
+}
+
 #[derive(Debug, Serialize)]
 pub struct Settings {
     pub editor: EditorSettings,
     pub appearance: AppearanceSettings,
+    pub vim: VimSettings,
     /// Review scheduling: retention, review days, the daily cap and the target date.
     pub srs: crate::reviews::Settings,
     pub accents: &'static [&'static str],
@@ -103,9 +155,11 @@ pub async fn get(State(s): State<AppState>) -> ApiResult<Json<Settings>> {
     let appearance: Option<Jsonb<AppearanceSettings>> = sqlx::query_scalar("SELECT value FROM settings WHERE key = 'appearance'")
         .fetch_optional(&s.db)
         .await?;
+    let vim: Option<Jsonb<VimSettings>> = sqlx::query_scalar("SELECT value FROM settings WHERE key = 'vim'").fetch_optional(&s.db).await?;
     Ok(Json(Settings {
         editor: editor.map(|j| j.0).unwrap_or_default(),
         appearance: appearance.map(|j| j.0).unwrap_or_default(),
+        vim: vim.map(|j| j.0).unwrap_or_default(),
         srs: srs(&s.db).await?,
         accents: ACCENTS,
         font_families: FONT_FAMILIES,
@@ -120,8 +174,24 @@ pub async fn put_editor(State(s): State<AppState>, Json(e): Json<EditorSettings>
     if !FONT_FAMILIES.contains(&e.font_family.as_str()) {
         return Err(ApiError::BadRequest(format!("font_family must be one of {}", FONT_FAMILIES.join(", "))));
     }
+    if !LINE_HEIGHTS.contains(&e.line_height) {
+        return Err(ApiError::BadRequest(format!("line_height must be {}–{}", LINE_HEIGHTS.start(), LINE_HEIGHTS.end())));
+    }
     store(&s, "editor", &e).await?;
     Ok(Json(e))
+}
+
+pub async fn put_vim(State(s): State<AppState>, Json(v): Json<VimSettings>) -> ApiResult<Json<VimSettings>> {
+    let one_of = |value: &str, allowed: &[&str], name: &str| if allowed.contains(&value) { Ok(()) } else { Err(ApiError::BadRequest(format!("{name} must be one of {}", allowed.join(", ")))) };
+    one_of(&v.keyboard, &["learning", "always", "never"], "keyboard")?;
+    one_of(&v.sound, &["off", "quiet", "loud"], "sound")?;
+    one_of(&v.habits_lessons, &["coach", "strict"], "habits_lessons")?;
+    one_of(&v.habits_practice, &["coach", "strict"], "habits_practice")?;
+    if v.drill_size.is_some_and(|n| !(12..=36).contains(&n)) {
+        return Err(ApiError::BadRequest("drill_size must be 12–36".into()));
+    }
+    store(&s, "vim", &v).await?;
+    Ok(Json(v))
 }
 
 pub async fn put_appearance(State(s): State<AppState>, Json(a): Json<AppearanceSettings>) -> ApiResult<Json<AppearanceSettings>> {
