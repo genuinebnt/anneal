@@ -147,7 +147,7 @@ for (const width of [320, 390, 760, 900]) {
         await expect(page.locator(".k-strip")).toBeVisible();
         await page.evaluate(() => document.fonts.ready);
         const links = dock.getByRole("link");
-        await expect(links).toHaveCount(6);
+        await expect(links).toHaveCount(7);
         await expect.poll(() => links.evaluateAll((all) => all.filter((e) => {
             const b = e.getBoundingClientRect();
             return !e.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2));
