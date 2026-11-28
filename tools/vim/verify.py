@@ -81,7 +81,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as d:
         inp, out = pathlib.Path(d, "in.json"), pathlib.Path(d, "out.json")
         inp.write_text(json.dumps([{k: r[k] for k in ("id", "lines", "cursor", "keys")} for r in reps]))
-        subprocess.run(["nvim", "--clean", "--headless", "-l", str(RUNNER), str(inp), str(out)], check=True, timeout=300)
+        subprocess.run(["nvim", "--clean", "--headless", "-l", str(RUNNER), str(inp), str(out)], check=True, timeout=300, capture_output=True)
         results = {r["id"]: r for r in json.loads(out.read_text())}
     problems = 0
     for r in reps:

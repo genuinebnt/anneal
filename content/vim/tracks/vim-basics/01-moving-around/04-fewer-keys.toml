@@ -12,7 +12,7 @@ out.push(line);
 """
 cursor = [1, 1]
 target = [2, 5]
-par = "j w w"
+par = "w j"
 
 [[rep]]
 goal = "Onto the `b` of `b: i32`."

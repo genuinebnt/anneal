@@ -281,3 +281,4 @@ in one function only (`*` `cgn` `.`, skipping one), strip debug prints (`:g/prin
 | `Ctrl-a` `Ctrl-x` numbers | dial: numbers, booleans, dates, words | Power 6 |
 | `p` `P` put | yanky: put, then `[y` `]y` cycle the history | 18 |
 | `Ctrl-h` `Ctrl-j` `Ctrl-k` `Ctrl-l` | move between windows and tmux panes | 92 |
+| `i` `a` text objects (`i"` `a(` `it` …) | mini.ai: the same objects, plus `f` function, `c` class, `a` argument, `n`/`l` next and last | 32, 33, 35, 37 |
