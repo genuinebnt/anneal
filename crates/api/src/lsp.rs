@@ -115,6 +115,7 @@ pub async fn session(
             hidden_tests: None,
             crates: &files.crates,
             perf: files.perf,
+            miri: None,
         },
         false,
     )?;

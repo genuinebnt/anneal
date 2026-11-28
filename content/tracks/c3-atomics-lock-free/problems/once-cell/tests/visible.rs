@@ -57,3 +57,23 @@ fn into_inner() {
         (Some("v".to_string()), None)
     );
 }
+
+#[test]
+fn miri_racers_share_one_value() {
+    // Small enough for Miri, which runs it again under many thread schedules and reports any data race.
+    let c = std::sync::Arc::new(Once::new());
+    let hs: Vec<_> = ["a", "b"]
+        .into_iter()
+        .map(|s| {
+            let c = c.clone();
+            std::thread::spawn(move || c.get_or_init(|| s.to_string()).clone())
+        })
+        .collect();
+    let got: Vec<String> = hs.into_iter().map(|h| h.join().unwrap()).collect();
+    let stored = c.get().cloned().unwrap();
+    check!(
+        "two threads race get_or_init, one storing a and one b",
+        got.iter().all(|g| *g == stored),
+        true
+    );
+}

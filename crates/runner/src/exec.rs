@@ -38,7 +38,7 @@ pub(crate) async fn cargo(
     args: &[&str],
     limit: Duration,
 ) -> Result<Captured, RunnerError> {
-    run(sandbox, work, target, Program::Cargo, args, limit).await
+    run_env(sandbox, work, target, Program::Cargo, args, &[], limit).await
 }
 
 pub(crate) async fn run(
@@ -47,6 +47,20 @@ pub(crate) async fn run(
     target: &Path,
     program: Program<'_>,
     args: &[&str],
+    limit: Duration,
+) -> Result<Captured, RunnerError> {
+    run_env(sandbox, work, target, program, args, &[], limit).await
+}
+
+/// [`run`] with extra environment variables (`MIRIFLAGS` for the Miri step), set on the host process or passed
+/// into the container with `-e`.
+pub(crate) async fn run_env(
+    sandbox: &Sandbox,
+    work: &Path,
+    target: &Path,
+    program: Program<'_>,
+    args: &[&str],
+    envs: &[(&str, String)],
     limit: Duration,
 ) -> Result<Captured, RunnerError> {
     let mut container = None;
@@ -67,7 +81,8 @@ pub(crate) async fn run(
                 .env("CARGO_INCREMENTAL", "0")
                 .env("RUSTC_BOOTSTRAP", "1")
                 // Own process group, so a timeout can kill the test binary cargo started too.
-                .process_group(0);
+                .process_group(0)
+                .envs(envs.iter().map(|(k, v)| (k, v)));
             c
         }
         Sandbox::Docker {
@@ -122,10 +137,9 @@ pub(crate) async fn run(
                     "PYTHONDONTWRITEBYTECODE=1",
                     "-e",
                     "PYTHONUNBUFFERED=1",
-                    "-w",
-                    "/work",
-                    image,
                 ])
+                .args(envs.iter().flat_map(|(k, v)| ["-e".to_owned(), format!("{k}={v}")]))
+                .args(["-w", "/work", image])
                 .arg(match program {
                     Program::Cargo => "cargo".to_owned(),
                     Program::Built(rel) => format!("/target/{rel}"),

@@ -30,3 +30,7 @@ text = "`Drop` must loop (`while self.pop_front().is_some() {}`): the derived re
 explanation = "`std::collections::LinkedList` is exactly this (and the 'Learn Rust With Entirely Too Many Linked Lists' book builds the same thing in stages). It exists in `std` mostly as a lesson: for real work a `VecDeque` is faster, and intrusive lists (the node lives inside the object, as in the Linux kernel's `list_head`) are where the technique pays off, for example in an LRU cache with O(1) unlink by handle."
 time = "O(1) per end operation"
 space = "O(n)"
+
+[miri]
+tests = ["miri_both_ends_and_drop", "miri_append_retain_and_iterate_back"]
+seeds = 1

@@ -103,3 +103,27 @@ fn retain_keeps_matches() {
         (vec![2, 4, 6, 8], 4)
     );
 }
+
+#[test]
+fn miri_both_ends_and_drop() {
+    // Small enough for Miri, which checks every pointer against the aliasing rules, every node freed once,
+    // and nothing leaked.
+    let mut l = List::new();
+    l.push_back(String::from("b"));
+    l.push_front(String::from("a"));
+    l.push_back(String::from("c"));
+    l.push_back(String::from("d"));
+    let back = l.pop_back();
+    let front = l.pop_front();
+    let rest: Vec<String> = l.iter().cloned().collect();
+    check!(
+        "push b, a at front, c, d; pop both ends",
+        (front, back, rest, l.len()),
+        (
+            Some(String::from("a")),
+            Some(String::from("d")),
+            vec![String::from("b"), String::from("c")],
+            2
+        )
+    );
+}

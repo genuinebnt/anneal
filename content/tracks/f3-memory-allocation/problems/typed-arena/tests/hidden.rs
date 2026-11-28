@@ -147,3 +147,19 @@ fn nested_arenas_hold_references_into_each_other() {
         ("s0", "s49")
     );
 }
+
+#[test]
+fn miri_values_freed_with_the_arena() {
+    // Under Miri, a String never dropped is a leak and one dropped twice is undefined behaviour.
+    let a = Arena::new();
+    let mut names: Vec<&mut String> = (0..6).map(|i| a.alloc(format!("v{i}"))).collect();
+    names[5].push('!');
+    let last = names[5].clone();
+    drop(names);
+    drop(a);
+    check!(
+        "six Strings over two chunks, one edited",
+        last,
+        String::from("v5!")
+    );
+}

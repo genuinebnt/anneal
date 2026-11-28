@@ -25,3 +25,7 @@ text = "Is a dangling pointer OK when len is 0? Read the function's safety secti
 explanation = "Once `Deref` to `[T]` exists, every slice method works through auto-deref, which is how `Vec` gets `sort`, `iter` and indexing."
 time = "O(1)"
 space = "O(1)"
+
+[miri]
+tests = ["miri_write_through_the_mutable_slice"]
+seeds = 1

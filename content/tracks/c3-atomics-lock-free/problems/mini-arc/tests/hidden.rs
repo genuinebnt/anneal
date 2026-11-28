@@ -241,3 +241,44 @@ fn not_sync_or_send_for_the_wrong_types() {
         (false, false, false, false)
     );
 }
+
+#[test]
+fn miri_try_unwrap_after_another_thread_lets_go() {
+    // try_unwrap succeeds once the other thread dropped its clone; the moved-out Vec must be the one it read.
+    let mut a = MiniArc::new(vec![1u32, 2]);
+    let b = a.clone();
+    let t = std::thread::spawn(move || b.iter().sum::<u32>());
+    let v = loop {
+        match MiniArc::try_unwrap(a) {
+            Ok(v) => break v,
+            Err(back) => {
+                a = back;
+                std::thread::yield_now();
+            }
+        }
+    };
+    let sum = t.join().unwrap();
+    check!(
+        "try_unwrap while a thread reads, then drops, its clone",
+        (sum, v),
+        (3, vec![1, 2])
+    );
+}
+
+#[test]
+fn miri_frees_each_allocation_once() {
+    // Under Miri a double free is undefined behaviour and an allocation never freed is a leak.
+    let a = MiniArc::new(vec![String::from("a")]);
+    let b = a.clone();
+    let mut c = MiniArc::new(String::from("c"));
+    let d = c.clone();
+    MiniArc::make_mut(&mut c).push('!');
+    drop(d);
+    let back = MiniArc::try_unwrap(a).err().unwrap();
+    drop(b);
+    check!(
+        "after clones, make_mut and try_unwrap",
+        (MiniArc::try_unwrap(back).ok(), (*c).clone()),
+        (Some(vec![String::from("a")]), String::from("c!"))
+    );
+}

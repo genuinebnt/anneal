@@ -34,6 +34,7 @@ pub(crate) struct Case {
     pub rules: Option<anneal_content::Rules>,
     pub crates: Vec<String>,
     pub perf: anneal_runner::Perf,
+    pub miri: Option<anneal_content::Miri>,
 }
 
 impl Case {
@@ -83,12 +84,13 @@ pub(crate) async fn verify(catalog: &Catalog, track: Option<&str>, jobs: usize) 
                 rules: p.meta.rules.clone(),
                 crates: p.meta.crates.clone(),
                 perf: crate::runner_perf(p.meta.perf),
+                miri: p.meta.miri.clone(),
             };
             let (runner, slots) = (runner.clone(), slots.clone());
             tasks.spawn(async move {
                 let _permit = slots.acquire_owned().await;
-                let issues = verify_one(&runner, &case).await;
-                (case.id, issues)
+                let (issues, note) = verify_one(&runner, &case).await;
+                (case.id, issues, note)
             });
         }
     }
@@ -97,10 +99,10 @@ pub(crate) async fn verify(catalog: &Catalog, track: Option<&str>, jobs: usize) 
         results.push(r?);
     }
     results.sort();
-    let failed = results.iter().filter(|(_, i)| !i.is_empty()).count();
-    for (id, issues) in &results {
+    let failed = results.iter().filter(|(_, i, _)| !i.is_empty()).count();
+    for (id, issues, note) in &results {
         if issues.is_empty() {
-            println!("ok    {id}");
+            println!("ok    {id}{note}");
         } else {
             println!("FAIL  {id}");
             for i in issues {
@@ -112,8 +114,10 @@ pub(crate) async fn verify(catalog: &Catalog, track: Option<&str>, jobs: usize) 
     Ok(if failed == 0 { ExitCode::SUCCESS } else { ExitCode::FAILURE })
 }
 
-pub(crate) async fn verify_one(runner: &Runner, c: &Case) -> Vec<String> {
+/// The problems with `c`, and a note for its ok line (how long Miri took on the solution).
+pub(crate) async fn verify_one(runner: &Runner, c: &Case) -> (Vec<String>, String) {
     let mut issues = Vec::new();
+    let mut note = String::new();
     let marker = if c.language == Language::Python { "\ndef test_" } else { "#[test]" };
     let count = |src: &str| format!("\n{src}").matches(marker).count();
     // The bar from the test-hardening pass (HANDOFF §6.1): enough visible tests to explain the problem, enough
@@ -128,7 +132,14 @@ pub(crate) async fn verify_one(runner: &Runner, c: &Case) -> Vec<String> {
         issues.push(format!("no wrong/<name>.{}; add a plausible wrong solution the tests reject", c.language.ext()));
     }
     issues.extend(fmt_issues(c).await);
-    let broken = |code: &str| c.rules.as_ref().map(|r| anneal_rules::check(code, &c.starter, r)).unwrap_or_default();
+    let broken = |code: &str| {
+        let mut v = c.rules.as_ref().map(|r| anneal_rules::check(code, &c.starter, r)).unwrap_or_default();
+        // Code checked by Miri may not ask whether it runs under Miri.
+        if c.miri.is_some() {
+            v.extend(anneal_rules::miri_cfg(code));
+        }
+        v
+    };
     // Clippy errors in a test file with the reference solution: they fail Submit for every learner.
     let mut in_tests = BTreeSet::new();
     // The solution's own clippy errors in src/lib.rs, by lint name: a fix-it starter's lint that is gone here was the bug.
@@ -146,6 +157,19 @@ pub(crate) async fn verify_one(runner: &Runner, c: &Case) -> Vec<String> {
             }
             for v in broken(&c.solution) {
                 issues.push(format!("solution breaks rule {}: {}", v.rule, v.message));
+            }
+            if let Some(listed) = c.miri.as_ref().map(|m| m.tests.len()) {
+                match &r.miri {
+                    Some(m) if m.unavailable => {
+                        issues.push(format!("solution: Miri is unavailable here: {}", m.detail.as_deref().unwrap_or("").replace('\n', " | ")))
+                    }
+                    Some(m) if m.ran == listed && m.listed == listed => {
+                        note = format!("  (miri {:.1}s, {} tests x {} seeds)", m.duration_ms as f64 / 1000.0, m.ran, m.seeds)
+                    }
+                    Some(m) => issues.push(format!("solution: Miri ran {} of the {listed} [miri] tests (found {} in the test files)", m.ran, m.listed)),
+                    None if r.status == RunStatus::Passed => issues.push("solution: Miri did not run".into()),
+                    None => {}
+                }
             }
         }
         Err(e) => issues.push(format!("solution: runner error {e}")),
@@ -170,6 +194,8 @@ pub(crate) async fn verify_one(runner: &Runner, c: &Case) -> Vec<String> {
     }
     // A wrong solution must be caught by a failing or timed-out test (or a broken rule), not by the compiler or clippy:
     // a clippy error stops the run before any test, so it would say nothing about the tests.
+    // With [miri], one of them must pass every native test and fail only under Miri: that is what Miri adds.
+    let mut miri_only = false;
     for (name, code) in &c.wrong {
         let file = format!("wrong/{name}.{}", c.language.ext());
         match submit(runner, c, code).await {
@@ -186,14 +212,17 @@ pub(crate) async fn verify_one(runner: &Runner, c: &Case) -> Vec<String> {
             Ok(r) if r.status == RunStatus::Passed && broken(code).is_empty() => {
                 issues.push(format!("{file} passes every test; add a test that catches it"));
             }
-            Ok(_) => {}
+            Ok(r) => miri_only |= r.miri.as_ref().is_some_and(|m| m.failed > 0 && !m.unavailable),
             Err(e) => issues.push(format!("{file}: runner error {e}")),
         }
     }
     for at in in_tests {
         issues.push(format!("a test file fails clippy with the solution, so Submit fails for every learner: {at}"));
     }
-    issues
+    if c.miri.is_some() && !miri_only {
+        issues.push("no wrong/*.rs fails under Miri only; add one that passes the native tests and that Miri catches".into());
+    }
+    (issues, note)
 }
 
 /// The errors of one run, sorted by who has to fix them.
@@ -345,7 +374,8 @@ async fn submit(runner: &Runner, c: &Case, code: &str) -> Result<RunResult, anne
     if c.language == Language::Python {
         return runner.run_python(&anneal_runner::PySubmission { code, visible_tests: &c.visible, hidden_tests: Some(&c.hidden) }).await;
     }
-    runner.run(&c.id, &Submission { lib_rs: code, visible_tests: &c.visible, hidden_tests: Some(&c.hidden), crates: &c.crates, perf: c.perf }).await
+    let sub = Submission { lib_rs: code, visible_tests: &c.visible, hidden_tests: Some(&c.hidden), crates: &c.crates, perf: c.perf, miri: crate::runner_miri(&c.miri) };
+    runner.run(&c.id, &sub).await
 }
 
 /// The first compiler error or failing test, for a one-line report.
@@ -380,7 +410,7 @@ mod tests {
     }
 
     fn compile_error(diagnostics: Vec<Diagnostic>) -> RunResult {
-        RunResult { status: RunStatus::CompileError, diagnostics, tests: Vec::new(), passed: 0, total: 0, duration_ms: 0 }
+        RunResult { status: RunStatus::CompileError, diagnostics, tests: Vec::new(), passed: 0, total: 0, duration_ms: 0, miri: None }
     }
 
     fn case(mode: Mode, starter: &str, solution: &str) -> Case {
@@ -397,6 +427,7 @@ mod tests {
             rules: None,
             crates: Vec::new(),
             perf: anneal_runner::Perf::default(),
+            miri: None,
         }
     }
 
@@ -488,7 +519,7 @@ mod tests {
     #[test]
     fn the_edition_is_the_one_problem_crates_are_built_with() {
         let dir = tempfile::tempdir().expect("temp dir");
-        let sub = Submission { lib_rs: "", visible_tests: "", hidden_tests: None, crates: &[], perf: anneal_runner::Perf::default() };
+        let sub = Submission { lib_rs: "", visible_tests: "", hidden_tests: None, crates: &[], perf: anneal_runner::Perf::default(), miri: None };
         anneal_runner::write_project(dir.path(), &sub, false).expect("write project");
         let manifest = std::fs::read_to_string(dir.path().join("Cargo.toml")).expect("Cargo.toml");
         assert!(manifest.contains(&format!("edition = \"{PROBLEM_EDITION}\"")), "{manifest}");

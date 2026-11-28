@@ -297,8 +297,24 @@ P.append(dict(
         T("layout_matches_size_of", "the numbers are the compiler's", "(layout().0 == std::mem::size_of::<Header>(), layout().1 == std::mem::align_of::<Header>())", "(true, true)"),
         T("size_is_a_multiple_of_alignment", "arrays of Header stay aligned", "layout().0 % layout().1", "0"),
         T("sum_of_fields_is_not_the_size", "1 + 4 + 2 = 7 is wrong", "layout().0 > 1 + 4 + 2", "true"),
+        """
+        #[test]
+        fn miri_from_bytes_at_every_offset() {
+            // Under Miri a typed read from a misaligned address is undefined behaviour, even where the CPU allows it.
+            let mut buf = Aligned([0u8; 20]);
+            let want = Header { tag: 9, len: 77, flags: 5 };
+            let mut got = Vec::new();
+            for off in 0..4 {
+                buf.0[off..off + 12].copy_from_slice(&to_bytes(&want));
+                got.push(from_bytes(&buf.0[off..off + 12]));
+            }
+            check!("from_bytes at offsets 0, 1, 2, 3", got, vec![Some(want); 4]);
+        }
+        """,
     ],
     wrong=dict(
+        # Passes every native test (x86 and ARM load from any address); Miri reports the misaligned read.
+        read_assumes_alignment="// WRONG: `ptr::read` needs an aligned pointer; a byte slice can start anywhere. x86 and ARM happen to load\n// from any address, so the tests pass natively, but the read is undefined behaviour and Miri reports it.\n" + sub(RC, "std::ptr::read_unaligned(b.as_ptr() as *const Header)", "std::ptr::read(b.as_ptr() as *const Header)"),
         layout_is_the_sum_of_fields=sub(RC, "    (size_of::<Header>(), align_of::<Header>(), [offset_of!(Header, tag), offset_of!(Header, len), offset_of!(Header, flags)])", "    (7, 1, [0, 1, 5])"),
         view_ignores_alignment=sub(RC, "    if b.len() < size_of::<Header>() || (b.as_ptr() as usize) % align_of::<Header>() != 0 {", "    if b.len() < size_of::<Header>() {"),
         view_copies_instead_of_aliasing=sub(RC, "    Some(unsafe { &*(b.as_ptr() as *const Header) })", "    Some(Box::leak(Box::new(from_bytes(b)?)))"),
@@ -306,6 +322,7 @@ P.append(dict(
         padding_is_not_zeroed=sub(RC, "    let mut out = [0u8; 12]; // zeroed first: the padding bytes stay 0", "    let mut out = [0xA5u8; 12];"),
         flags_in_the_wrong_place=sub(RC, "    let f = offset_of!(Header, flags);\n    out[f..f + 2]", "    let f = 6;\n    out[f..f + 2]"),
     ),
+    miri=dict(tests=["miri_from_bytes_at_every_offset"], seeds=1),
     hints=[("approach", "The layout rules: each field sits at the next multiple of its own alignment, and the struct's size is rounded up to a multiple of its largest field alignment. `offset_of!(Header, len)` and `size_of` give you the compiler's answer, so you never hard-code a number."),
            ("rust", "`to_bytes`: start from `[0u8; 12]` and copy each field's `to_ne_bytes()` at its `offset_of!`. `from_bytes`: `std::ptr::read_unaligned(b.as_ptr() as *const Header)`. `view`: check `(b.as_ptr() as usize) % align_of::<Header>() == 0` before `&*(ptr as *const Header)`."),
            ("edge", "`&*(ptr as *const Header)` on a misaligned address is **undefined behaviour** even on hardware that tolerates unaligned loads: the compiler may assume alignment and miscompile. For enums, `bool` or references inside the struct you would also need to validate the bit pattern; here every pattern is valid.")],

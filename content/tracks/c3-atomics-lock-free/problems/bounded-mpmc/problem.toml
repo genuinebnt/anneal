@@ -30,3 +30,8 @@ text = "Use wrapping arithmetic on positions. Put `head` and `tail` in `#[repr(a
 explanation = "The position CAS decides *who* owns a slot; the slot's sequence number (written with Release, read with Acquire) decides *when* the other side may touch it, which closes the claimed-but-not-written window that a naive head/tail design has. A full queue is detected without reading the other index: the slot still carries last lap's sequence, so `seq < pos`. The structure is lock-free (a stalled thread between claim and publish blocks only that slot's consumer, not the whole queue, but strict lock-freedom is debatable there) and is the basis of crossbeam's `ArrayQueue`."
 time = "O(1) per operation"
 space = "O(capacity)"
+
+[miri]
+tests = ["miri_two_producers_one_consumer", "miri_leftovers_dropped_exactly_once", "miri_spurious_cas_failures_are_retried"]
+seeds = 8
+flags = ["-Zmiri-compare-exchange-weak-failure-rate=0.5"]

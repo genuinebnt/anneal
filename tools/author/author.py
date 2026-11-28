@@ -147,6 +147,16 @@ def write_problem(tdir, p, order):
         for key, name in (("release", "release"), ("asm", "asm"), ("allocs", "count_allocs")):
             if pf.get(key):
                 t.append(f"{name} = true")
+    if p.get("miri"):
+        # miri=dict(tests=[...], seeds=8, flags=[...], timeout=60): tests that rerun under Miri once all pass (HANDOFF §5).
+        m = p["miri"]
+        t += ["", "[miri]", f"tests = {arr(m['tests'])}"]
+        if "seeds" in m:
+            t.append(f"seeds = {m['seeds']}")
+        if m.get("flags"):
+            t.append(f"flags = {arr(m['flags'])}")
+        if "timeout" in m:
+            t.append(f"timeout_secs = {m['timeout']}")
     with open(os.path.join(d, "problem.toml"), "w") as f:
         f.write("\n".join(t) + "\n")
     if not ready:

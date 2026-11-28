@@ -62,3 +62,39 @@ fn pop_makes_room() {
 fn empty_pop() {
     check!(r#"new queue"#, Queue::<i32>::new(4).pop(), None);
 }
+
+#[test]
+fn miri_two_producers_one_consumer() {
+    // Small enough for Miri, which runs it under many thread schedules and reports any data race on a slot.
+    let q = std::sync::Arc::new(Queue::new(2));
+    let producers: Vec<_> = (0..2)
+        .map(|p| {
+            let q = q.clone();
+            std::thread::spawn(move || {
+                for i in 0..3 {
+                    let mut v = format!("{p}-{i}");
+                    while let Err(back) = q.push(v) {
+                        v = back;
+                        std::thread::yield_now();
+                    }
+                }
+            })
+        })
+        .collect();
+    let mut got = Vec::new();
+    while got.len() < 6 {
+        match q.pop() {
+            Some(v) => got.push(v),
+            None => std::thread::yield_now(),
+        }
+    }
+    for h in producers {
+        h.join().unwrap();
+    }
+    got.sort();
+    check!(
+        "2 producers x 3 Strings through 2 slots, sorted",
+        got,
+        vec!["0-0", "0-1", "0-2", "1-0", "1-1", "1-2"]
+    );
+}

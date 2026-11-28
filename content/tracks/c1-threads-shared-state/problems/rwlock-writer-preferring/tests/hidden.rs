@@ -246,3 +246,21 @@ fn not_sync_or_send_for_the_wrong_types() {
         (false, false, false)
     );
 }
+
+#[test]
+fn miri_read_guards_overlap_on_one_thread() {
+    // Two live read guards: each deref must be a shared borrow, or the second invalidates the first.
+    let l = RwLock::new(String::from("shared"));
+    let a = l.read();
+    let b = l.read();
+    let (x, y): (&String, &String) = (&a, &b);
+    let lens = (y.len(), x.len());
+    drop(a);
+    drop(b);
+    l.write().push('!');
+    check!(
+        "two read guards, then a write",
+        (lens, l.into_inner()),
+        ((6, 6), String::from("shared!"))
+    );
+}

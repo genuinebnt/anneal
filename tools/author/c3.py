@@ -145,6 +145,28 @@ P.append(dict(
         T("several", "record 5, 2, 9", "{ let s = Stats::new(); for v in [5, 2, 9] { s.record(v); } s.snapshot() }", "Some(Snapshot { count: 3, sum: 16, min: 2, max: 9 })"),
         T("zero_is_a_value", "record 0, 4", "{ let s = Stats::new(); s.record(0); s.record(4); s.snapshot() }", "Some(Snapshot { count: 2, sum: 4, min: 0, max: 4 })"),
         T("take_resets", "record 3, take, take", "{ let s = Stats::new(); s.record(3); (s.take(), s.take(), s.snapshot()) }", "(Some(Snapshot { count: 1, sum: 3, min: 3, max: 3 }), None, None)"),
+        """
+        #[test]
+        fn miri_two_threads_lose_nothing() {
+            // Small enough for Miri, which runs it under many thread schedules and makes half of all
+            // compare_exchange_weak calls fail spuriously, as LL/SC hardware may.
+            let s = std::sync::Arc::new(Stats::new());
+            let hs: Vec<_> = (0..2u64)
+                .map(|t| {
+                    let s = s.clone();
+                    std::thread::spawn(move || {
+                        for v in 1..=10 {
+                            s.record(t * 100 + v);
+                        }
+                    })
+                })
+                .collect();
+            for h in hs {
+                h.join().unwrap();
+            }
+            check!("2 threads record 1..=10 and 101..=110", s.snapshot(), Some(Snapshot { count: 20, sum: 1110, min: 1, max: 110 }));
+        }
+        """,
     ],
     hidden=[
         T("snapshot_does_not_reset", "record 3, snapshot twice", "{ let s = Stats::new(); s.record(3); (s.snapshot(), s.snapshot()) }", "(Some(Snapshot { count: 1, sum: 3, min: 3, max: 3 }), Some(Snapshot { count: 1, sum: 3, min: 3, max: 3 }))"),
@@ -266,12 +288,22 @@ P.append(dict(
         """,
     ],
     wrong=dict(
+        # Passes every native test: x86 and ARM's CAS instruction never fail spuriously. Miri's do.
+        weak_cas_gives_up="// WRONG: retries the weak compare-exchange only when the value changed. A weak CAS may also fail spuriously\n// with the value unchanged (LL/SC hardware does), and then this drops the update. Only Miri catches it.\n" + sub(STATS, "let _ = self.sum.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |s| Some(s.saturating_add(v)));", """let mut cur = self.sum.load(Ordering::Relaxed);
+        loop {
+            match self.sum.compare_exchange_weak(cur, cur.saturating_add(v), Ordering::Relaxed, Ordering::Relaxed) {
+                Ok(_) => break,
+                Err(actual) if actual != cur => cur = actual, // someone else added: try again on their total
+                Err(_) => break,                              // "can't happen": nobody changed it
+            }
+        }"""),
         load_store_races=sub(STATS, "self.count.fetch_add(1, Ordering::Relaxed);",
                              "let c = self.count.load(Ordering::Relaxed);\n        std::thread::yield_now();\n        self.count.store(c + 1, Ordering::Relaxed);"),
         wrapping_sum=sub(STATS, "let _ = self.sum.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |s| Some(s.saturating_add(v)));",
                          "self.sum.fetch_add(v, Ordering::Relaxed);"),
         min_starts_at_zero=sub(STATS, "min: AtomicU64::new(u64::MAX)", "min: AtomicU64::new(0)"),
     ),
+    miri=dict(tests=["miri_two_threads_lose_nothing"], seeds=8, flags=["-Zmiri-compare-exchange-weak-failure-rate=0.5"]),
     hints=[("approach", "Every field is updated by one atomic operation, so `Ordering::Relaxed` is enough: no field publishes data for another."),
            ("rust", "`AtomicU64::fetch_update(set, fetch, |old| Some(new))` is the compare-exchange loop: use it where no single `fetch_*` method does the job."),
            ("edge", "An empty `min` must not look like a real value: start it at `u64::MAX`, and decide emptiness from `count`.")],
@@ -442,6 +474,23 @@ P.append(dict(
         T("second_init_ignored", "get_or_init(|| 1), get_or_init(|| 2)", "{ let c = Once::new(); c.get_or_init(|| 1); *c.get_or_init(|| 2) }", "1"),
         T("same_reference", "two calls return the same address", "{ let c = Once::new(); let a = c.get_or_init(|| String::from(\"x\")) as *const String; let b = c.get_or_init(|| String::from(\"y\")) as *const String; a == b }", "true"),
         T("into_inner", "init, into_inner; and an empty one", "{ let c = Once::new(); c.get_or_init(|| \"v\".to_string()); (c.into_inner(), Once::<u8>::new().into_inner()) }", "(Some(\"v\".to_string()), None)"),
+        """
+        #[test]
+        fn miri_racers_share_one_value() {
+            // Small enough for Miri, which runs it again under many thread schedules and reports any data race.
+            let c = std::sync::Arc::new(Once::new());
+            let hs: Vec<_> = ["a", "b"]
+                .into_iter()
+                .map(|s| {
+                    let c = c.clone();
+                    std::thread::spawn(move || c.get_or_init(|| s.to_string()).clone())
+                })
+                .collect();
+            let got: Vec<String> = hs.into_iter().map(|h| h.join().unwrap()).collect();
+            let stored = c.get().cloned().unwrap();
+            check!("two threads race get_or_init, one storing a and one b", got.iter().all(|g| *g == stored), true);
+        }
+        """,
     ],
     hidden=[
         DROP_COUNTER + """
@@ -555,8 +604,42 @@ P.append(dict(
             );
         }
         """,
+        """
+        #[test]
+        fn miri_value_reaches_a_reader_on_another_thread() {
+            // The reader only touches the value after `get` returned Some: the READY flag has to publish the write.
+            let c = std::sync::Arc::new(Once::new());
+            let writer = {
+                let c = c.clone();
+                std::thread::spawn(move || {
+                    c.get_or_init(|| vec![1u32, 2, 3]);
+                })
+            };
+            let seen = loop {
+                if let Some(v) = c.get() {
+                    break v.iter().sum::<u32>();
+                }
+                std::thread::yield_now();
+            };
+            writer.join().unwrap();
+            check!("sum of the Vec another thread stored", seen, 6);
+        }
+
+        #[test]
+        fn miri_into_inner_and_drop_free_everything() {
+            // Under Miri a double drop is undefined behaviour and a value never dropped is a leak.
+            let taken = Once::new();
+            taken.get_or_init(|| String::from("moved out"));
+            let kept = Once::new();
+            kept.get_or_init(|| vec![String::from("dropped with the cell")]);
+            check!("into_inner, then drop a full cell", taken.into_inner(), Some(String::from("moved out")));
+            drop(kept);
+        }
+        """,
     ],
     wrong=dict(
+        # Passes every native test; Miri reports the data race between the initializer's write and a reader.
+        relaxed_ready="// WRONG: READY is stored with `Relaxed`, so a reader that sees it has no happens-before edge with the write of\n// the value: a data race. Only Miri catches it.\n" + sub(ONCE, "self.state.store(READY, Ordering::Release);", "self.state.store(READY, Ordering::Relaxed);"),
         loose_send_sync="// WRONG: keeps the starter's loose bounds, so `Once<Cell<u32>>` is Sync (two threads share a `&Cell`) and\n// `Once<Rc<u8>>` is Send. Everything else is right.\n" + sub(sub(ONCE, "unsafe impl<T: Send + Sync> Sync for Once<T> {}", "unsafe impl<T> Sync for Once<T> {}"), "unsafe impl<T: Send> Send for Once<T> {}", "unsafe impl<T> Send for Once<T> {}"),
         every_racer_runs_f=sub(ONCE, "match self.state.compare_exchange(EMPTY, RUNNING, Ordering::Acquire, Ordering::Acquire) {",
                                "match (if self.state.load(Ordering::Acquire) == EMPTY { Ok(0) } else { Err(self.state.load(Ordering::Acquire)) }) {"),
@@ -566,6 +649,7 @@ P.append(dict(
     hints=[("approach", "Three states in one `AtomicU8`. `compare_exchange(EMPTY, RUNNING)` picks the single winner; losers see `RUNNING` and wait, or `READY` and return."),
            ("rust", "Store `READY` with `Release` after writing the slot, and load it with `Acquire` before reading: that pair is what makes the value visible. A small guard struct with `Drop` resets the state on unwind; `mem::forget` it on success."),
            ("edge", "`into_inner(self)` still runs `Drop` for the `Once`: set the state back to `EMPTY` (use `get_mut`, no atomics needed with `&mut self`) so the value isn't dropped twice.")],
+    miri=dict(tests=["miri_racers_share_one_value", "miri_value_reaches_a_reader_on_another_thread", "miri_into_inner_and_drop_free_everything"], seeds=8),
     notes=("The compare-exchange gives mutual exclusion for the write; Release/Acquire on READY gives visibility of what was written. Readers that see anything but READY never touch the slot. The reset guard is the panic story: without it a panicking initializer leaves RUNNING forever and every other caller spins. This is the shape of `std::sync::Once` and `OnceLock`, minus the futex parking.", "O(1) after init", "O(1)"),
     follow_up="1) Why `Send + Sync` (not just `Sync`) for `T`? Give a type that breaks if you only require `Sync`. 2) Replace the `yield_now` spin with parking: what does `std::sync::Once` do (futex on Linux), and why is spinning a problem when the initializer takes seconds? 3) What goes wrong if `f` calls `get_or_init` on the same cell (re-entrancy), and how does std react? 4) Which orderings could be weakened here, and which cannot? 5) How would you build `Lazy<T>` and a global `static` on top of it?",
     related=["S7", "Y2"],
@@ -739,6 +823,28 @@ P.append(dict(
         T("try_lock_fails_while_held", "try_lock while a guard lives", "{ let l = SpinLock::new(0); let g = l.lock(); let busy = l.try_lock().is_none(); drop(g); let again = l.try_lock().is_some(); (busy, again) }", "(true, true)"),
         T("drop_releases", "lock, drop, lock again", "{ let l = SpinLock::new(String::new()); l.lock().push('a'); l.lock().push('b'); let v = l.lock().clone(); v }", "\"ab\".to_string()"),
         T("into_inner", "value comes back", "SpinLock::new(vec![1, 2]).into_inner()", "vec![1, 2]"),
+        """
+        #[test]
+        fn miri_two_threads_share_a_counter() {
+            // Small enough for Miri, which runs it again under many thread schedules and reports any data race.
+            let l = std::sync::Arc::new(SpinLock::new(0u64));
+            let hs: Vec<_> = (0..2)
+                .map(|_| {
+                    let l = l.clone();
+                    std::thread::spawn(move || {
+                        for _ in 0..5 {
+                            *l.lock() += 1;
+                        }
+                    })
+                })
+                .collect();
+            for h in hs {
+                h.join().unwrap();
+            }
+            let total = *l.lock();
+            check!("2 threads x 5 increments of a plain u64", total, 10);
+        }
+        """,
     ],
     hidden=[
         T("get_mut_without_locking", "&mut access", "{ let mut l = SpinLock::new(1); *l.get_mut() = 8; l.into_inner() }", "8"),
@@ -861,6 +967,26 @@ P.append(dict(
         }
 
         #[test]
+        fn miri_writes_under_the_lock_reach_the_next_holder() {
+            // A String pushed under the lock by one thread is read whole by another: unlocking must publish it.
+            let l = std::sync::Arc::new(SpinLock::new(String::new()));
+            let writer = {
+                let l = l.clone();
+                std::thread::spawn(move || l.lock().push_str("written"))
+            };
+            let seen = loop {
+                if let Some(g) = l.try_lock() {
+                    if !g.is_empty() {
+                        break g.clone();
+                    }
+                }
+                std::hint::spin_loop();
+            };
+            writer.join().unwrap();
+            check!("a String pushed by another thread, read after try_lock", seen, "written".to_string());
+        }
+
+        #[test]
         fn guard_is_sync_only_for_sync_values() {
             use std::cell::Cell;
             // `&Guard` derefs to `&T`, so sharing a guard between threads shares `&T`: that needs `T: Sync`.
@@ -888,7 +1014,10 @@ P.append(dict(
         }"""),
         try_lock_always_succeeds=sub(SPIN, "if self.locked.compare_exchange(false, true, Ordering::Acquire, Ordering::Relaxed).is_ok() {",
                                      "self.locked.store(true, Ordering::Release);\n        if true {"),
+        # Passes every native test (x86 never reorders here, and ARM rarely does); Miri reports the data race.
+        relaxed_lock="// WRONG: taking the lock with `Relaxed` makes no happens-before edge with the last unlock, so the next holder\n// may not see what the last one wrote: a data race on the value. Only Miri catches it.\n" + sub(SPIN, "compare_exchange(false, true, Ordering::Acquire, Ordering::Relaxed)", "compare_exchange(false, true, Ordering::Relaxed, Ordering::Relaxed)"),
     ),
+    miri=dict(tests=["miri_two_threads_share_a_counter", "miri_writes_under_the_lock_reach_the_next_holder"], seeds=8),
     hints=[("approach", "`locked: AtomicBool`. `try_lock` is one `compare_exchange(false, true, Acquire, Relaxed)`. `Guard::drop` is one `store(false, Release)`."),
            ("rust", "`lock` loops on `try_lock`; between attempts spin on `load(Relaxed)` while it is still `true` (`std::hint::spin_loop()` inside), so waiting cores only read the cache line."),
            ("edge", "The `Sync` bound is `T: Send`, not `T: Sync`: the lock hands out `&mut T` to one thread at a time, so even a `Cell<u32>` is safe inside. The guard is the other way round: `&Guard` gives `&T` to whoever shares it, so write `unsafe impl<T: Sync> Sync for Guard<'_, T> {}` (an explicit impl replaces the one the compiler would derive from `T: Send`).")],
@@ -1104,6 +1233,23 @@ P.append(dict(
         T("count_goes_down", "clone, clone, drop one", "{ let a = MiniArc::new(1); let b = a.clone(); let c = a.clone(); drop(b); let n = MiniArc::strong_count(&a); drop(c); (n, MiniArc::strong_count(&a)) }", "(2, 1)"),
         T("get_mut_only_when_unique", "get_mut with and without a clone", "{ let mut a = MiniArc::new(1); let b = a.clone(); let shared = MiniArc::get_mut(&mut a).is_none(); drop(b); let unique = MiniArc::get_mut(&mut a).is_some(); (shared, unique) }", "(true, true)"),
         T("try_unwrap_unique_and_shared", "unique, then shared", "{ let a = MiniArc::new(7); let ok = MiniArc::try_unwrap(a).ok(); let b = MiniArc::new(8); let b2 = b.clone(); let err = MiniArc::try_unwrap(b).err().map(|x| *x); drop(b2); (ok, err) }", "(Some(7), Some(8))"),
+        """
+        #[test]
+        fn miri_last_clone_dropped_on_another_thread() {
+            // Small enough for Miri. Main drops its handle first, so a spawned thread frees the String while the
+            // other may just have read it: the free must happen after every other owner's last read.
+            let a = MiniArc::new(String::from("shared"));
+            let hs: Vec<_> = (0..2)
+                .map(|_| {
+                    let b = a.clone();
+                    std::thread::spawn(move || b.len())
+                })
+                .collect();
+            drop(a);
+            let lens: Vec<usize> = hs.into_iter().map(|h| h.join().unwrap()).collect();
+            check!("two threads read and drop their clones after main dropped its own", lens, vec![6, 6]);
+        }
+        """,
     ],
     hidden=[
         PROBE + """
@@ -1231,8 +1377,44 @@ P.append(dict(
             );
         }
         """,
+        """
+        #[test]
+        fn miri_try_unwrap_after_another_thread_lets_go() {
+            // try_unwrap succeeds once the other thread dropped its clone; the moved-out Vec must be the one it read.
+            let mut a = MiniArc::new(vec![1u32, 2]);
+            let b = a.clone();
+            let t = std::thread::spawn(move || b.iter().sum::<u32>());
+            let v = loop {
+                match MiniArc::try_unwrap(a) {
+                    Ok(v) => break v,
+                    Err(back) => {
+                        a = back;
+                        std::thread::yield_now();
+                    }
+                }
+            };
+            let sum = t.join().unwrap();
+            check!("try_unwrap while a thread reads, then drops, its clone", (sum, v), (3, vec![1, 2]));
+        }
+
+        #[test]
+        fn miri_frees_each_allocation_once() {
+            // Under Miri a double free is undefined behaviour and an allocation never freed is a leak.
+            let a = MiniArc::new(vec![String::from("a")]);
+            let b = a.clone();
+            let mut c = MiniArc::new(String::from("c"));
+            let d = c.clone();
+            MiniArc::make_mut(&mut c).push('!');
+            drop(d);
+            let back = MiniArc::try_unwrap(a).err().unwrap();
+            drop(b);
+            check!("after clones, make_mut and try_unwrap", (MiniArc::try_unwrap(back).ok(), (*c).clone()), (Some(vec![String::from("a")]), String::from("c!")));
+        }
+        """,
     ],
     wrong=dict(
+        # Passes every native test; Miri reports the free racing with another owner's read.
+        relaxed_drop="// WRONG: the decrement is `Relaxed` and the last owner frees without an Acquire fence, so the free is not\n// ordered after the other owners' reads of the value: a data race. Only Miri catches it.\n" + sub(ARC, "if self.inner().strong.fetch_sub(1, Ordering::Release) == 1 {\n            fence(Ordering::Acquire);", "if self.inner().strong.fetch_sub(1, Ordering::Relaxed) == 1 {"),
         box_like_bounds="// WRONG: copies `Box`'s bounds. But a `MiniArc` is shared: with `T: Send` only, two clones sent to two threads\n// both read the same `Cell`, so `Send` needs `T: Sync` too.\n" + sub(sub(ARC, "unsafe impl<T: Send + Sync> Send for MiniArc<T> {}", "unsafe impl<T: Send> Send for MiniArc<T> {}"), "unsafe impl<T: Send + Sync> Sync for MiniArc<T> {}", "unsafe impl<T: Sync> Sync for MiniArc<T> {}"),
         racy_decrement=sub(ARC, "if self.inner().strong.fetch_sub(1, Ordering::Release) == 1 {",
                            "let c = self.inner().strong.load(Ordering::Acquire);\n        std::thread::yield_now();\n        self.inner().strong.store(c - 1, Ordering::Release);\n        if c == 1 {"),
@@ -1242,6 +1424,7 @@ P.append(dict(
     hints=[("approach", "One heap block: `Inner { strong: AtomicUsize, data: T }`. `new` leaks a `Box` into a `NonNull`; the last owner rebuilds the box with `Box::from_raw` and drops it."),
            ("rust", "Clone: `fetch_add(1, Relaxed)`. Drop: `fetch_sub(1, Release) == 1`, and only then `fence(Acquire)` and free, so the freeing thread sees every other owner's writes. `try_unwrap`: `compare_exchange(1, 0)`, then move `data` out of the rebuilt box and `mem::forget` the handle."),
            ("edge", "`make_mut` on a shared handle replaces `*this` with a brand new `MiniArc` of a clone; assigning drops the old handle (and decrements the old count) for you.")],
+    miri=dict(tests=["miri_last_clone_dropped_on_another_thread", "miri_try_unwrap_after_another_thread_lets_go", "miri_frees_each_allocation_once"], seeds=8),
     notes=("Clone needs no ordering because holding a handle already proves the allocation is alive. Drop is the subtle part: Release on every decrement publishes each owner's last writes, and the thread that sees the count reach zero issues an Acquire fence before it destroys the data. `Send` and `Sync` both need `T: Send + Sync` because a `MiniArc` lets any thread both read the value and (as last owner) drop it. `Weak` adds a second count and is the next step.", "O(1) per clone or drop", "O(1) extra per allocation"),
     follow_up="1) Why is `Arc<RefCell<T>>` not `Send`, and `Arc<Mutex<T>>` is? 2) The `abort` when the count passes `isize::MAX`: what attack or bug does it prevent? 3) Add `Weak<T>`: how many counts, and why does `upgrade` need a compare-exchange loop and not `fetch_add`? 4) How would you support `MiniArc<dyn Trait>` and `MiniArc<[T]>` (unsized `NonNull<Inner<T>>`, `CoerceUnsized`)? 5) Why does `std::sync::Arc` use `Release` on drop and `Acquire` as a fence rather than `AcqRel` on every decrement?",
     related=["S7", "Y2"],
@@ -1480,6 +1663,31 @@ P.append(dict(
         T("exactly_capacity_fit", "capacity 3, three pushes succeed", "{ let (mut p, _c) = channel(3); (p.push(1).is_ok(), p.push(2).is_ok(), p.push(3).is_ok(), p.push(4).is_ok()) }", "(true, true, true, false)"),
         T("space_comes_back_after_pop", "capacity 1, push pop push", "{ let (mut p, mut c) = channel(1); p.push(1).unwrap(); let full = p.push(2).is_err(); let a = c.pop(); let ok = p.push(3).is_ok(); (full, a, ok, c.pop()) }", "(true, Some(1), true, Some(3))"),
         T("empty_pop", "nothing pushed", "{ let (_p, mut c) = channel::<u8>(2); c.pop() }", "None"),
+        """
+        #[test]
+        fn miri_strings_cross_threads_in_order() {
+            // Small enough for Miri, which runs it under many thread schedules and reports any data race on a slot.
+            let (mut p, mut c) = channel(2);
+            let producer = std::thread::spawn(move || {
+                for i in 0..5 {
+                    let mut v = format!("item {i}");
+                    while let Err(back) = p.push(v) {
+                        v = back;
+                        std::thread::yield_now();
+                    }
+                }
+            });
+            let mut got = Vec::new();
+            while got.len() < 5 {
+                match c.pop() {
+                    Some(v) => got.push(v),
+                    None => std::thread::yield_now(),
+                }
+            }
+            producer.join().unwrap();
+            check!("5 Strings through a ring of 2", got, (0..5).map(|i| format!("item {i}")).collect::<Vec<_>>());
+        }
+        """,
     ],
     hidden=[
         T("zero_capacity_panics", "capacity 0", "std::panic::catch_unwind(|| channel::<u8>(0)).is_err()", "true"),
@@ -1610,8 +1818,58 @@ P.append(dict(
             check!("consumer loops until abandoned and empty", (got, last_ok), (20_000, true));
         }
         """,
+        """
+        #[test]
+        fn miri_leftovers_dropped_with_the_ring() {
+            // Under Miri, a String never dropped is a leak and one dropped twice is undefined behaviour.
+            let (mut p, mut c) = channel(4);
+            for s in ["a", "b", "c"] {
+                p.push(s.to_string()).unwrap();
+            }
+            let first = c.pop();
+            let rejected = {
+                let (mut p1, _c1) = channel(1);
+                p1.push(String::from("kept")).unwrap();
+                p1.push(String::from("refused")).err()
+            };
+            drop(p);
+            drop(c);
+            check!("pop one of three, drop both ends; a refused push", (first, rejected), (Some(String::from("a")), Some(String::from("refused"))));
+        }
+
+        #[test]
+        fn miri_capacity_one_ping_pong() {
+            let (mut p, mut c) = channel::<Vec<u32>>(1);
+            let consumer = std::thread::spawn(move || {
+                let mut sum = 0;
+                let mut seen = 0;
+                while seen < 4 {
+                    match c.pop() {
+                        Some(v) => {
+                            sum += v.iter().sum::<u32>();
+                            seen += 1;
+                        }
+                        None => std::thread::yield_now(),
+                    }
+                }
+                sum
+            });
+            for v in [vec![1u32], vec![2, 3], vec![4], vec![5, 6]] {
+                let mut v = v;
+                while let Err(back) = p.push(v) {
+                    v = back;
+                    std::thread::yield_now();
+                }
+            }
+            check!("4 Vecs through a ring of 1, summed by the consumer", consumer.join().unwrap(), 21);
+        }
+        """,
     ],
     wrong=dict(
+        # Passes every native test; Miri's aliasing check reports the first write.
+        no_unsafe_cell="// WRONG: the slots are plain `MaybeUninit<T>` and `slot` casts a shared reference to a `*mut`. Writing through a\n// pointer that came from `&` is undefined behaviour (that is what `UnsafeCell` is for); it happens to work in a\n// debug build, and only Miri catches it.\n" + sub(sub(sub(sub(SPSC, "use std::cell::UnsafeCell;\n", ""), "buf: Box<[UnsafeCell<MaybeUninit<T>>]>,", "buf: Box<[MaybeUninit<T>]>,"), "self.buf[count & (self.buf.len() - 1)].get()", "&self.buf[count & (self.buf.len() - 1)] as *const MaybeUninit<T> as *mut MaybeUninit<T>"), """let buf: Box<[UnsafeCell<MaybeUninit<T>>]> = (0..slots)
+        .map(|_| UnsafeCell::new(MaybeUninit::uninit()))
+        .collect();""", """let buf: Box<[MaybeUninit<T>]> = (0..slots).map(|_| MaybeUninit::uninit()).collect();"""),
         one_slot_wasted=sub(SPSC, "if tail.wrapping_sub(head) == s.capacity {", "if tail.wrapping_sub(head) + 1 >= s.capacity {"),
         leaks_leftovers=sub(SPSC, "while i != tail {\n            unsafe { (*self.slot(i)).assume_init_drop() };\n            i = i.wrapping_add(1);\n        }", "let _ = (&mut i, tail);"),
         publishes_before_writing=sub(SPSC, """unsafe { (*s.slot(tail)).write(value) };
@@ -1619,6 +1877,7 @@ P.append(dict(
         std::thread::yield_now();
         unsafe { (*s.slot(tail)).write(value) };"""),
     ),
+    miri=dict(tests=["miri_strings_cross_threads_in_order", "miri_leftovers_dropped_with_the_ring", "miri_capacity_one_ping_pong"], seeds=8),
     hints=[("approach", "Two counters that only ever grow: `tail` (pushed so far, written by the producer) and `head` (popped so far, written by the consumer). Used = `tail.wrapping_sub(head)`; full means used == `capacity`. The counters will eventually wrap past `usize::MAX`: pick the number of slots, and the slot for count `i`, so that the slot sequence stays correct across the wrap (what does `i % 3` do when `i` goes from `usize::MAX` to 0?)."),
            ("rust", "Producer: load `tail` Relaxed (it is the only writer), load `head` Acquire, write the slot, then `tail.store(tail+1, Release)`. The consumer mirrors it. The `Release` store is what publishes the slot's contents."),
            ("edge", "Drop lives on the shared block (it runs when the second end goes away): drop the initialized range `head..tail` with `assume_init_drop`. `is_abandoned` must let the other side see everything this end did before it was dropped: `Arc::strong_count` reads with `Relaxed` and does not promise that. Give each end a `Drop` that sets a flag with `Release`, and read it with `Acquire`.")],
@@ -1781,6 +2040,34 @@ P.append(dict(
         T("pop_frees_a_slot", "fill, pop, push again", "{ let s = Stack::new(2); s.push(1).unwrap(); s.push(2).unwrap(); let a = s.pop(); let ok = s.push(3).is_ok(); (a, ok, s.pop(), s.pop(), s.pop()) }", "(Some(2), true, Some(3), Some(1), None)"),
         T("empty_pop", "new stack", "Stack::new(3).pop()", "None"),
         T("pack_roundtrip", "tag and index survive packing", "unpack(pack(7, 9))", "(7, 9)"),
+        """
+        #[test]
+        fn miri_values_cross_threads_through_two_slots() {
+            // Small enough for Miri, which runs it under many thread schedules and lets a Relaxed load return an
+            // older store when nothing orders it: each popped value must be the one pushed into that slot.
+            let s = std::sync::Arc::new(Stack::new(2));
+            let producer = {
+                let s = s.clone();
+                std::thread::spawn(move || {
+                    for v in 1..=6u64 {
+                        while s.push(v).is_err() {
+                            std::thread::yield_now();
+                        }
+                    }
+                })
+            };
+            let mut got = Vec::new();
+            while got.len() < 6 {
+                match s.pop() {
+                    Some(v) => got.push(v),
+                    None => std::thread::yield_now(),
+                }
+            }
+            producer.join().unwrap();
+            got.sort();
+            check!("6 values through a pool of 2 slots, sorted", got, vec![1, 2, 3, 4, 5, 6]);
+        }
+        """,
     ],
     hidden=[
         T("zero_capacity", "capacity 0", "{ let s = Stack::new(0); (s.push(1), s.pop(), s.capacity()) }", "(Err(1), None, 0)"),
@@ -1905,13 +2192,26 @@ P.append(dict(
             check!("3 producers x 30000 into 3 consumers: count and sum", (n, sum), (90_000, want));
         }
         """,
+        """
+        #[test]
+        fn miri_spurious_cas_failures_are_retried() {
+            // Under Miri half of all compare_exchange_weak calls fail with the value unchanged, as LL/SC hardware may.
+            let s = Stack::new(4);
+            let pushed: Vec<bool> = (1..=4u64).map(|v| s.push(v).is_ok()).collect();
+            let popped: Vec<Option<u64>> = (0..5).map(|_| s.pop()).collect();
+            check!("push 1..=4 into 4 slots, pop five times", (pushed, popped), (vec![true; 4], vec![Some(4), Some(3), Some(2), Some(1), None]));
+        }
+        """,
     ],
     wrong=dict(
+        # Passes every native test: x86 and ARM's CAS instruction never fail spuriously. Miri's do.
+        spurious_failure_means_empty="// WRONG: a weak compare-exchange that fails although the head is unchanged is taken to mean the list is empty.\n// That failure is spurious (LL/SC hardware has them), so `pop` and `push` give up on a list that has slots.\n// Only Miri catches it.\n" + sub(ISTACK, "            Err(seen) => cur = seen,\n        }\n    }\n}\n\nfn push_slot", "            Err(seen) if seen == cur => return None, // nobody changed the head: nothing to take\n            Err(seen) => cur = seen,\n        }\n    }\n}\n\nfn push_slot"),
         no_version_tag=sub(ISTACK, "pack(tag.wrapping_add(1), after)", "pack(tag, after)")
         .replace("pack(tag.wrapping_add(1), index)", "pack(tag, index)")
         .replace("let after = next[index as usize].load(Ordering::Relaxed);", "let after = next[index as usize].load(Ordering::Relaxed);\n        std::thread::yield_now();"),
         stack_ignores_capacity=sub(ISTACK, "let Some(slot) = pop_slot(&self.free, &self.next) else {\n            return Err(value);\n        };", "let Some(slot) = pop_slot(&self.free, &self.next) else {\n            return Ok(());\n        };"),
     ),
+    miri=dict(tests=["miri_values_cross_threads_through_two_slots", "miri_spurious_cas_failures_are_retried"], seeds=8, flags=["-Zmiri-compare-exchange-weak-failure-rate=0.5"]),
     hints=[("approach", "Slot `i` is a node: `values[i]` and `next[i]`. A list head is one `AtomicU64` = `(tag << 32) | index`, with index `NIL` for empty. `push` = take a slot off the free list, store the value, push the slot on `top`; `pop` is the reverse."),
            ("rust", "pop loop: `load` head, split it, read `next[index]`, `compare_exchange_weak(cur, pack(tag + 1, next), Acquire, Acquire)`; on `Err(seen)` retry with `seen`. push loop: write `next[index] = head_index` first, then CAS to `pack(tag + 1, index)` with `Release`."),
            ("edge", "Use `wrapping_add` on the tag. A reader can see a stale `next[index]`; that is harmless exactly because a stale read can only pair with a CAS that will then fail on the tag.")],
@@ -2144,6 +2444,39 @@ P.append(dict(
         T("full_gives_value_back", "capacity 2, third push", "{ let q = Queue::new(2); q.push('a').unwrap(); q.push('b').unwrap(); q.push('c') }", "Err('c')"),
         T("pop_makes_room", "fill, pop, push", "{ let q = Queue::new(2); q.push(1).unwrap(); q.push(2).unwrap(); let a = q.pop(); let ok = q.push(3).is_ok(); (a, ok, q.pop(), q.pop()) }", "(Some(1), true, Some(2), Some(3))"),
         T("empty_pop", "new queue", "Queue::<i32>::new(4).pop()", "None"),
+        """
+        #[test]
+        fn miri_two_producers_one_consumer() {
+            // Small enough for Miri, which runs it under many thread schedules and reports any data race on a slot.
+            let q = std::sync::Arc::new(Queue::new(2));
+            let producers: Vec<_> = (0..2)
+                .map(|p| {
+                    let q = q.clone();
+                    std::thread::spawn(move || {
+                        for i in 0..3 {
+                            let mut v = format!("{p}-{i}");
+                            while let Err(back) = q.push(v) {
+                                v = back;
+                                std::thread::yield_now();
+                            }
+                        }
+                    })
+                })
+                .collect();
+            let mut got = Vec::new();
+            while got.len() < 6 {
+                match q.pop() {
+                    Some(v) => got.push(v),
+                    None => std::thread::yield_now(),
+                }
+            }
+            for h in producers {
+                h.join().unwrap();
+            }
+            got.sort();
+            check!("2 producers x 3 Strings through 2 slots, sorted", got, vec!["0-0", "0-1", "0-2", "1-0", "1-1", "1-2"]);
+        }
+        """,
     ],
     hidden=[
         T("many_laps_single_thread", "capacity 4, 10000 push/pop pairs", "{ let q = Queue::new(4); let mut ok = true; for i in 0..10_000u32 { ok &= q.push(i).is_ok(); ok &= q.push(i + 1).is_ok(); ok &= q.pop() == Some(i); ok &= q.pop() == Some(i + 1); } (ok, q.pop()) }", "(true, None)"),
@@ -2321,13 +2654,48 @@ P.append(dict(
             );
         }
         """,
+        """
+        #[test]
+        fn miri_spurious_cas_failures_are_retried() {
+            // Under Miri half of all compare_exchange_weak calls fail with the value unchanged, as LL/SC hardware may.
+            let q = Queue::new(4);
+            let pushed: Vec<bool> = (1..=4u32).map(|v| q.push(v).is_ok()).collect();
+            let popped: Vec<Option<u32>> = (0..5).map(|_| q.pop()).collect();
+            check!("push 1..=4 into 4 slots, pop five times", (pushed, popped), (vec![true; 4], vec![Some(1), Some(2), Some(3), Some(4), None]));
+        }
+
+        #[test]
+        fn miri_leftovers_dropped_exactly_once() {
+            // Under Miri, a String never dropped is a leak and one dropped twice is undefined behaviour.
+            let q = Queue::new(4);
+            for s in ["a", "b", "c"] {
+                q.push(s.to_string()).unwrap();
+            }
+            let first = q.pop();
+            let full = Queue::new(2);
+            full.push(String::from("x")).unwrap();
+            full.push(String::from("y")).unwrap();
+            let refused = full.push(String::from("z")).err();
+            drop(q);
+            drop(full);
+            check!("pop one of three, then drop; a refused push", (first, refused), (Some(String::from("a")), Some(String::from("z"))));
+        }
+        """,
     ],
     wrong=dict(
+        # Passes every native test: x86 and ARM's CAS instruction never fail spuriously. Miri's do.
+        spurious_failure_means_empty="// WRONG: when the weak compare-exchange on `head` fails but `head` hasn't moved, `pop` decides the queue is\n// empty. That failure is spurious (LL/SC hardware has them), so `pop` returns `None` with items waiting.\n// Only Miri catches it.\n" + sub(MPMC, """                        return Some(value);
+                    }
+                    Err(now) => pos = now,""", """                        return Some(value);
+                    }
+                    Err(now) if now == pos => return None, // nobody else popped: it must be empty
+                    Err(now) => pos = now,"""),
         loose_send_sync="// WRONG: keeps the starter's loose bounds, so a `Queue<Rc<u8>>` moves an `Rc` from the pushing thread to the\n// popping thread.\n" + sub(sub(MPMC, "unsafe impl<T: Send> Send for Queue<T> {}", "unsafe impl<T> Send for Queue<T> {}"), "unsafe impl<T: Send> Sync for Queue<T> {}", "unsafe impl<T> Sync for Queue<T> {}"),
         claim_then_fill=MPMC_WRONG,
         no_drop=sub(MPMC, "while self.pop().is_some() {}", ""),
         capacity_not_rounded=sub(MPMC, "let cap = capacity.max(2).next_power_of_two();", "let cap = capacity.max(2);"),
     ),
+    miri=dict(tests=["miri_two_producers_one_consumer", "miri_leftovers_dropped_exactly_once", "miri_spurious_cas_failures_are_retried"], seeds=8, flags=["-Zmiri-compare-exchange-weak-failure-rate=0.5"]),
     hints=[("approach", "Slot `i` starts with `seq = i`. A push at position `pos` may use slot `pos & mask` when its `seq == pos`; after writing, store `seq = pos + 1`. A pop at `pos` needs `seq == pos + 1`; after reading, store `seq = pos + cap` so the slot is ready for the next lap's push."),
            ("rust", "Loop: load the slot's `seq` (Acquire), compute `diff = seq as isize - expected as isize`. `diff == 0`: try to CAS the position (`compare_exchange_weak`, Relaxed is enough: the slot's `seq` carries the ordering); success means the slot is yours. `diff < 0`: full (push) or empty (pop). `diff > 0`: another thread moved on, reload the position."),
            ("edge", "Use wrapping arithmetic on positions. Put `head` and `tail` in `#[repr(align(64))]` wrappers. `Drop` can simply pop until empty.")],

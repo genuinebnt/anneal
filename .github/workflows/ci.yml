@@ -254,6 +254,15 @@ jobs:
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
           cache-from: type=gha,scope=runner
           cache-to: type=gha,scope=runner,mode=max
+      # `[miri]` through the runner against the image just pushed: Miri runs offline in the sandbox and finds a data race.
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Check Miri in the runner image
+        env:
+          ANNEAL_RUNNER_IMAGE: ghcr.io/genuinebnt/anneal-runner:${{ github.sha }}
+          ANNEAL_DOCKER_CONTEXT: ""
+        run: |
+          docker pull --quiet "$ANNEAL_RUNNER_IMAGE"
+          cargo test -p anneal-runner --test miri --locked -- --ignored docker_sandbox_runs_miri_offline
 
   deploy:
     name: Deploy to production

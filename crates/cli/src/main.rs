@@ -233,6 +233,8 @@ async fn main() -> anyhow::Result<ExitCode> {
                         hidden_tests: hidden,
                         crates: &p.meta.crates,
                         perf: runner_perf(p.meta.perf),
+                        // Like the app: Miri checks a Submit, not a Run.
+                        miri: if submit { runner_miri(&p.meta.miri) } else { None },
                     },
                 )
                 .await?;
@@ -332,4 +334,9 @@ fn unknown_crates(catalog: &Catalog) -> Vec<String> {
 fn runner_perf(perf: Option<anneal_content::Perf>) -> anneal_runner::Perf {
     let p = perf.unwrap_or_default();
     anneal_runner::Perf { release: p.release, asm: p.asm, count_allocs: p.count_allocs }
+}
+
+/// A problem's `[miri]` as the runner takes it.
+fn runner_miri(m: &Option<anneal_content::Miri>) -> Option<anneal_runner::Miri<'_>> {
+    m.as_ref().map(|m| anneal_runner::Miri { tests: &m.tests, seeds: m.seeds, flags: &m.flags, timeout: std::time::Duration::from_secs(m.timeout_secs) })
 }

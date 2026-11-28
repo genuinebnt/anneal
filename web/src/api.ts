@@ -134,6 +134,18 @@ export interface RunView {
   tests: TestOutcome[];
   /** Fix-this rules broken; any one keeps a submit from solving the problem. */
   violations: Violation[];
+  /** The `[miri]` step of a Submit, for unsafe and atomics problems. */
+  miri?: MiriReport | null;
+}
+
+export interface MiriReport {
+  seeds: number;
+  listed: number;
+  ran: number;
+  failed: number;
+  timed_out: boolean;
+  unavailable: boolean;
+  duration_ms: number;
 }
 
 export interface Violation {

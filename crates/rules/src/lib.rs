@@ -22,6 +22,57 @@ pub struct Violation {
     pub line: Option<u32>,
 }
 
+/// For `[miri]` problems: code may not ask whether it runs under Miri (`cfg(miri)`, `cfg!(miri)`, `cfg_attr(miri, …)`,
+/// anywhere, macro bodies included), since that is how it would behave one way under the checker and another for
+/// real. Read as tokens, so comments and strings don't count. One violation per line.
+pub fn miri_cfg(code: &str) -> Vec<Violation> {
+    use proc_macro2::{TokenStream, TokenTree};
+
+    fn mentions_miri(ts: TokenStream, lines: &mut Vec<u32>) {
+        for t in ts {
+            match t {
+                TokenTree::Ident(i) if i == "miri" => lines.push(i.span().start().line as u32),
+                TokenTree::Group(g) => mentions_miri(g.stream(), lines),
+                _ => {}
+            }
+        }
+    }
+
+    fn walk(ts: TokenStream, lines: &mut Vec<u32>) {
+        let tokens: Vec<TokenTree> = ts.into_iter().collect();
+        for (i, t) in tokens.iter().enumerate() {
+            match t {
+                // `cfg(…)` / `cfg_attr(…)` in an attribute, or `cfg!(…)`: the group after the name, past a `!`.
+                TokenTree::Ident(id) if id == "cfg" || id == "cfg_attr" => {
+                    let mut next = tokens.get(i + 1);
+                    if matches!(next, Some(TokenTree::Punct(p)) if p.as_char() == '!') {
+                        next = tokens.get(i + 2);
+                    }
+                    if let Some(TokenTree::Group(g)) = next {
+                        mentions_miri(g.stream(), lines);
+                    }
+                }
+                TokenTree::Group(g) => walk(g.stream(), lines),
+                _ => {}
+            }
+        }
+    }
+
+    let Ok(ts) = code.parse::<TokenStream>() else { return Vec::new() };
+    let mut lines = Vec::new();
+    walk(ts, &mut lines);
+    lines.sort_unstable();
+    lines.dedup();
+    lines
+        .into_iter()
+        .map(|line| Violation {
+            rule: "cfg(miri)".into(),
+            message: "this problem is also checked under Miri, so code may not test cfg(miri): it has to be correct, not just quiet under the checker".into(),
+            line: Some(line),
+        })
+        .collect()
+}
+
 /// Every rule `code` breaks. `starter` is the broken program the attempt started from.
 pub fn check(code: &str, starter: &str, rules: &Rules) -> Vec<Violation> {
     let mut out = Vec::new();
@@ -227,6 +278,13 @@ fn lcs_len(a: &[String], b: &[String]) -> usize {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn cfg_miri_is_refused() {
+        let lines = |c: &str| super::miri_cfg(c).iter().map(|v| v.line.unwrap()).collect::<Vec<_>>();
+        let code = "fn a() { if cfg!( miri ) { return; } }\n#[cfg(\n miri)]\nfn b() {}\n#[cfg_attr(miri, ignore)]\nfn c() { let miri = 1; } // cfg(miri)\n/* cfg!(miri) */ fn d() -> &'static str { \"cfg!(miri)\" }\nmacro_rules! m { () => { cfg!(not(miri)) } }\n";
+        assert_eq!(lines(code), [1, 3, 5, 8]);
+    }
+
     use super::*;
 
     fn rules() -> Rules {

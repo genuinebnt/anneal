@@ -1,0 +1,18 @@
+# Built once in docker/runner.Dockerfile to prove Miri works offline in the image; not part of any run.
+[package]
+name = "miri-smoke"
+version = "0.1.0"
+edition = "2021"
+publish = false
+autotests = false
+
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+test = false
+doctest = false
+
+[[test]]
+name = "smoke"
+path = "tests/smoke.rs"

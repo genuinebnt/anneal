@@ -120,3 +120,20 @@ fn size_is_a_multiple_of_alignment() {
 fn sum_of_fields_is_not_the_size() {
     check!(r#"1 + 4 + 2 = 7 is wrong"#, layout().0 > 1 + 4 + 2, true);
 }
+
+#[test]
+fn miri_from_bytes_at_every_offset() {
+    // Under Miri a typed read from a misaligned address is undefined behaviour, even where the CPU allows it.
+    let mut buf = Aligned([0u8; 20]);
+    let want = Header {
+        tag: 9,
+        len: 77,
+        flags: 5,
+    };
+    let mut got = Vec::new();
+    for off in 0..4 {
+        buf.0[off..off + 12].copy_from_slice(&to_bytes(&want));
+        got.push(from_bytes(&buf.0[off..off + 12]));
+    }
+    check!("from_bytes at offsets 0, 1, 2, 3", got, vec![Some(want); 4]);
+}

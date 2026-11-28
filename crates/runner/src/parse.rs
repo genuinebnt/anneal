@@ -146,6 +146,16 @@ fn span(s: &Value) -> Option<Span> {
 /// libtest events don't name their binary, so suites are matched to the
 /// `Running tests/<name>.rs` lines cargo writes to stderr, in order.
 pub(crate) fn tests(stdout: &str, stderr: &str) -> Vec<TestOutcome> {
+    tests_in(stdout, stderr, None)
+}
+
+/// Like [`tests`], for a run of one test file whose suite is known: `cargo miri test --test <file>` with many seeds
+/// starts one suite per seed, interleaved, so every result belongs to `one_file` and replaces a placeholder by name.
+pub(crate) fn tests_of_one_file(stdout: &str, one_file: Suite) -> Vec<TestOutcome> {
+    tests_in(stdout, "", Some(one_file))
+}
+
+fn tests_in(stdout: &str, stderr: &str, one_file: Option<Suite>) -> Vec<TestOutcome> {
     let suites: Vec<Suite> = strip_ansi(stderr)
         .lines()
         .filter_map(|l| {
@@ -166,9 +176,7 @@ pub(crate) fn tests(stdout: &str, stderr: &str) -> Vec<TestOutcome> {
         match (v["type"].as_str(), v["event"].as_str()) {
             (Some("suite"), Some("started")) => suite_idx = Some(suite_idx.map_or(0, |i| i + 1)),
             (Some("test"), Some(event)) => {
-                let suite = suite_idx
-                    .and_then(|i| suites.get(i).copied())
-                    .unwrap_or(Suite::Visible);
+                let suite = one_file.unwrap_or_else(|| suite_idx.and_then(|i| suites.get(i).copied()).unwrap_or(Suite::Visible));
                 let name = v["name"].as_str().unwrap_or_default().to_owned();
                 let outcome = match event {
                     "started" => {
@@ -299,6 +307,37 @@ mod tests {
         let d = build_failure("\x1b[1m\x1b[91merror\x1b[0m: could not compile\n\x1b[0m\n  (signal: \x1b[1m9\x1b[0m, SIG\x1b[0mKILL)\n");
         assert!(d.message.contains("ran out of memory"), "{}", d.message);
         assert!(d.rendered.contains("\x1b[91merror"), "cargo's colours are kept: {:?}", d.rendered);
+    }
+
+    #[test]
+    fn interleaved_seeds_of_one_file_all_finish() {
+        // Two Miri seeds of tests/hidden.rs, interleaved: each prints its own suite line, which must not be read as
+        // a second file (that left a placeholder unfinished and failed a correct solution at random).
+        let stdout = r#"{ "type": "suite", "event": "started", "test_count": 2 }
+{ "type": "test", "event": "started", "name": "miri_ping_pong" }
+{ "type": "suite", "event": "started", "test_count": 2 }
+{ "type": "test", "event": "started", "name": "miri_ping_pong" }
+{ "type": "test", "name": "miri_ping_pong", "event": "ok" }
+{ "type": "test", "event": "started", "name": "miri_drops" }
+{ "type": "test", "name": "miri_ping_pong", "event": "ok" }
+{ "type": "test", "event": "started", "name": "miri_drops" }
+{ "type": "test", "name": "miri_drops", "event": "ok" }
+{ "type": "test", "name": "miri_drops", "event": "failed", "stdout": "thread 'miri_drops' panicked at tests/hidden.rs:3:5:\nboom\n" }
+"#;
+        let t = tests_of_one_file(stdout, Suite::Hidden);
+        let mut got: Vec<(Suite, &str, Outcome)> = t.iter().map(|t| (t.suite, t.name.as_str(), t.outcome)).collect();
+        got.sort_by_key(|g| (g.1, g.2 == Outcome::Failed));
+        assert_eq!(
+            got,
+            [
+                (Suite::Hidden, "miri_drops", Outcome::Passed),
+                (Suite::Hidden, "miri_drops", Outcome::Failed),
+                (Suite::Hidden, "miri_ping_pong", Outcome::Passed),
+                (Suite::Hidden, "miri_ping_pong", Outcome::Passed),
+            ]
+        );
+        // Read as two files, the second seed's results were tagged Visible and the Hidden placeholders stayed open.
+        assert!(tests(stdout, "     Running tests/hidden.rs (x)\n").iter().any(|t| t.outcome == Outcome::TimedOut));
     }
 
     #[test]

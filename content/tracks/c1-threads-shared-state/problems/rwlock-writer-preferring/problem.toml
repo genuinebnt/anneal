@@ -30,3 +30,7 @@ text = "`unsafe impl<T: Send + Sync> Sync`: a read guard shares `&T` between thr
 explanation = "Readers-preferring locks starve writers under steady read traffic; writer preference fixes that at the price of readers waiting behind a queued writer (and, if readers re-enter the lock recursively while holding a guard, a deadlock: a classic reason `std`'s `RwLock` documents that recursive reads may deadlock). The `writers_waiting` count is what turns 'a writer is blocked' into a state that new readers can see."
 time = "O(1) per operation"
 space = "O(1) extra"
+
+[miri]
+tests = ["miri_writer_and_reader_threads", "miri_read_guards_overlap_on_one_thread"]
+seeds = 4

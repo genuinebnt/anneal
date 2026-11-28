@@ -11,6 +11,10 @@
 //! time; `asm` first compiles the library alone and writes its assembly next to the test prelude, where
 //! `anneal_prelude::asm` reads it; `count_allocs` installs a counting global allocator in the tests.
 //!
+//! A problem's `[miri]` adds a last step once every test passed: the named tests run again under Miri
+//! (`cargo +nightly miri test`, several seeds), which fails them on undefined behaviour, data races and too-weak
+//! orderings (see `miri.rs`).
+//!
 //! Builds share a target directory per cache key, so repeated runs of the same
 //! problem compile incrementally. In [`Sandbox::Docker`] the container has no
 //! network, a read-only root filesystem, capped memory, CPU and processes, and
@@ -19,6 +23,7 @@
 mod ansi;
 mod deps;
 mod exec;
+mod miri;
 mod parse;
 mod project;
 mod python;
@@ -30,10 +35,11 @@ use std::time::{Duration, Instant};
 
 pub use ansi::strip_ansi;
 pub use deps::{VENDOR_DIR, known_crates};
+pub use miri::{MIRI_SYSROOT, MIRI_TOOLCHAIN};
 pub use project::write as write_project;
 pub use python::{PySubmission, SOLUTION_FILE as PYTHON_FILE};
 pub use result::{
-    Check, Diagnostic, Level, Outcome, RunResult, RunStatus, Span, Suite, TestOutcome,
+    Check, Diagnostic, Level, MiriReport, Outcome, RunResult, RunStatus, Span, Suite, TestOutcome,
 };
 
 /// What to run: the user's code plus the problem's tests.
@@ -47,6 +53,21 @@ pub struct Submission<'a> {
     pub crates: &'a [String],
     /// Release build, assembly and allocation counting for performance problems.
     pub perf: Perf,
+    /// Tests to run again under Miri once every test passes (`[miri]` in problem.toml).
+    pub miri: Option<Miri<'a>>,
+}
+
+/// `[miri]` in problem.toml: which tests run under Miri, and how.
+#[derive(Debug, Clone, Copy)]
+pub struct Miri<'a> {
+    /// Test function names, from either test file. Each runs under Miri where its file is part of the run.
+    pub tests: &'a [String],
+    /// Thread schedules per test: `-Zmiri-many-seeds=0..seeds`. 1 runs seed 0 only.
+    pub seeds: u32,
+    /// More `MIRIFLAGS`, e.g. `-Zmiri-compare-exchange-weak-failure-rate=0.5`.
+    pub flags: &'a [String],
+    /// For the whole Miri step, its build included.
+    pub timeout: Duration,
 }
 
 /// How a performance problem is built and measured (`[perf]` in problem.toml). All off by default.
@@ -152,11 +173,14 @@ pub struct RunnerConfig {
     pub clippy: bool,
     pub compile_timeout: Duration,
     pub test_timeout: Duration,
+    /// The nightly `[miri]` runs with: [`MIRI_TOOLCHAIN`], or `ANNEAL_MIRI_TOOLCHAIN` on the host.
+    pub miri_toolchain: String,
 }
 
 impl RunnerConfig {
     pub fn new(sandbox: Sandbox, work_root: impl Into<PathBuf>) -> Self {
         RunnerConfig {
+            miri_toolchain: miri::toolchain(&sandbox),
             sandbox,
             work_root: work_root.into(),
             clippy: true,
@@ -323,7 +347,7 @@ impl Runner {
             run.push("--test-threads=1");
         }
         let out = exec::cargo(&cfg.sandbox, work.path(), &target, &run, cfg.test_timeout).await?;
-        let tests = parse::tests(&out.stdout, &out.stderr);
+        let mut tests = parse::tests(&out.stdout, &out.stderr);
         let status = if out.timed_out {
             RunStatus::Timeout
         } else if !tests.is_empty() && tests.iter().all(|t| t.outcome == Outcome::Passed) {
@@ -331,7 +355,15 @@ impl Runner {
         } else {
             RunStatus::Failed
         };
-        Ok(finish(status, diagnostics, tests, start))
+        // Miri only looks at code that already passes: it is slow, and a wrong answer needs no interpreter.
+        let Some(m) = sub.miri.filter(|_| status == RunStatus::Passed) else {
+            return Ok(finish(status, diagnostics, tests, start));
+        };
+        let step = miri::run(&cfg.sandbox, &cfg.miri_toolchain, work.path(), &target, sub, m, offline, &mut tests).await?;
+        diagnostics.extend(step.diagnostics);
+        let mut result = finish(step.status, diagnostics, tests, start);
+        result.miri = Some(step.report);
+        Ok(result)
     }
 }
 
@@ -429,6 +461,7 @@ fn finish(
         passed,
         total,
         duration_ms: start.elapsed().as_millis() as u64,
+        miri: None,
     }
 }
 

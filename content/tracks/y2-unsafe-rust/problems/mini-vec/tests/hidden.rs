@@ -197,3 +197,22 @@ fn random_ops_vs_std_vec() {
     }
     check!("same contents", mine.to_vec(), model);
 }
+
+#[test]
+fn miri_zero_sized_and_cleared_vectors() {
+    // Under Miri: a zero-sized type never reaches the allocator, and a cleared vector still frees its buffer.
+    let mut units = MyVec::new();
+    for _ in 0..3 {
+        units.push(());
+    }
+    let mut words = MyVec::new();
+    words.push(vec![1u8, 2]);
+    words.push(vec![3]);
+    words.clear();
+    words.push(vec![4]);
+    check!(
+        "ZSTs pushed and popped; clear then push",
+        (units.pop(), units.len(), words.to_vec()),
+        (Some(()), 2, vec![vec![4u8]])
+    );
+}

@@ -265,3 +265,56 @@ fn consumer_drains_until_the_producer_is_gone() {
         (20_000, true)
     );
 }
+
+#[test]
+fn miri_leftovers_dropped_with_the_ring() {
+    // Under Miri, a String never dropped is a leak and one dropped twice is undefined behaviour.
+    let (mut p, mut c) = channel(4);
+    for s in ["a", "b", "c"] {
+        p.push(s.to_string()).unwrap();
+    }
+    let first = c.pop();
+    let rejected = {
+        let (mut p1, _c1) = channel(1);
+        p1.push(String::from("kept")).unwrap();
+        p1.push(String::from("refused")).err()
+    };
+    drop(p);
+    drop(c);
+    check!(
+        "pop one of three, drop both ends; a refused push",
+        (first, rejected),
+        (Some(String::from("a")), Some(String::from("refused")))
+    );
+}
+
+#[test]
+fn miri_capacity_one_ping_pong() {
+    let (mut p, mut c) = channel::<Vec<u32>>(1);
+    let consumer = std::thread::spawn(move || {
+        let mut sum = 0;
+        let mut seen = 0;
+        while seen < 4 {
+            match c.pop() {
+                Some(v) => {
+                    sum += v.iter().sum::<u32>();
+                    seen += 1;
+                }
+                None => std::thread::yield_now(),
+            }
+        }
+        sum
+    });
+    for v in [vec![1u32], vec![2, 3], vec![4], vec![5, 6]] {
+        let mut v = v;
+        while let Err(back) = p.push(v) {
+            v = back;
+            std::thread::yield_now();
+        }
+    }
+    check!(
+        "4 Vecs through a ring of 1, summed by the consumer",
+        consumer.join().unwrap(),
+        21
+    );
+}

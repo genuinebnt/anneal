@@ -30,3 +30,7 @@ text = "The `Sync` bound is `T: Send`, not `T: Sync`: the lock hands out `&mut T
 explanation = "Acquire on the successful swap and Release on unlock form the happens-before edge: all writes made under one hold are visible to the next holder, so the plain `u64` is safe. `Relaxed` is enough for the failure case and for the spin-wait load because neither reads protected data. The guard borrows the lock, so the borrow checker prevents using the data after unlock."
 time = "O(1) uncontended"
 space = "O(1)"
+
+[miri]
+tests = ["miri_two_threads_share_a_counter", "miri_writes_under_the_lock_reach_the_next_holder"]
+seeds = 8

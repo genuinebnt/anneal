@@ -258,3 +258,22 @@ fn random_ops_vs_vecdeque() {
     );
     check!("spare stayed empty", spare.len(), 0);
 }
+
+#[test]
+fn miri_append_retain_and_iterate_back() {
+    // Under Miri: relinking and freeing in the middle of the list keeps every pointer valid.
+    let mut a = List::new();
+    let mut b = List::new();
+    for i in 0..3 {
+        a.push_back(i);
+        b.push_back(10 + i);
+    }
+    a.append(&mut b);
+    a.retain(|x| x % 2 == 0);
+    let back: Vec<i32> = a.iter().rev().copied().collect();
+    check!(
+        "append 10..13 to 0..3, keep evens, iterate from the back",
+        (back, b.len(), a.front().copied(), a.back().copied()),
+        (vec![12, 10, 2, 0], 0, Some(0), Some(12))
+    );
+}

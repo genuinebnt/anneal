@@ -119,6 +119,7 @@ environment variables is in the doc comment at the top of `crates/api/src/main.r
 |---|---|
 | `ANNEAL_SANDBOX=host` | Runs code without Docker |
 | `ANNEAL_DOCKER_CONTEXT` | Docker context; defaults to `orbstack` |
+| `ANNEAL_MIRI_TOOLCHAIN` | Host runs only: the nightly `[miri]` problems use (default: the image's pin, `nightly-2026-09-07`) |
 | `ANNEAL_PASSPHRASE_HASH` | Turns on login |
 
 Day to day, the owner runs **`./scripts/restart.sh`** (stop the dev server, `git pull --rebase --autostash`, start
@@ -142,7 +143,10 @@ API on :8787 serves `web/dist`, so rebuild the web app after frontend changes.
 | Web type-check and build | Node + pnpm/npm | `cd web && npx tsc -b --noEmit && npm run build` |
 
 Notes on the cloud setup:
-- `anneal verify` always uses the **host** runner, so it doesn't need Docker.
+- `anneal verify` always uses the **host** runner, so it doesn't need Docker. Problems with `[miri]` (§5) also need the
+  pinned Miri nightly on the host: `rustup toolchain install nightly-2026-09-07 --profile minimal --component miri,rust-src`
+  (or `ANNEAL_MIRI_TOOLCHAIN=nightly` to use another nightly that has Miri; the first run builds Miri's sysroot, which
+  needs the network once).
 - Problems that list `crates = [...]` fetch them from crates.io when run on the host, so they need network access.
 - In a cloud session, content work and backend code are the safest things to do. UI work needs the owner's
   review anyway (§4).
@@ -253,6 +257,51 @@ helper their `[perf]` doesn't turn on.
 | `release = true` | `--release` build and run, `--test-threads=1` | `assert_faster(what, factor, runs, baseline, yours)`: medians, interleaved; prints the ratio and fails with a `check!`-style report. `median_time(runs, f)` works in any build |
 | `asm = true` (needs `release`) | compiles the library alone first (`cargo rustc --release -- --emit asm -C codegen-units=1 -Z cross-crate-inline-threshold=never`) into `tests/anneal/solution.s` | `asm::function("total")` or `asm::function("Matrix::mul")`: that function's instructions; `asm::calls(body, "panic_bounds_check")`, `asm::uses_simd(body)` (x86_64 and aarch64), `asm::instructions(body)`, `asm::functions()`. Handles legacy and v0 mangling (v0 is what the runner gets, because `RUSTC_BOOTSTRAP` is set). Only non-generic functions can be inspected |
 | `count_allocs = true` | installs a counting `#[global_allocator]` in the test binaries | `allocs(\|\| f())` → `(result, Allocs { count, bytes })`, this thread only. Leave it off when the solution defines its own global allocator |
+
+**`[miri]`: unsafe and atomics problems** (2026-11-28). No native test can see a wrong memory ordering or undefined
+behaviour: a spinlock locked with `Relaxed` passes every host test, and Miri flags it on every seed. So a problem can
+name small tests that run again under Miri once every test passed:
+
+```toml
+[miri]
+tests = ["miri_two_threads_share_a_counter"]   # tests in tests/visible.rs or tests/hidden.rs; one in a module is `module::name`
+seeds = 8                                       # thread schedules per test: -Zmiri-many-seeds=0..8 (default 8, max 64)
+flags = ["-Zmiri-compare-exchange-weak-failure-rate=0.5"]   # more MIRIFLAGS, each -Zmiri-…; not seeds (default none)
+timeout_secs = 60                               # the whole Miri step, its build included (default 60, max 120)
+```
+
+- **Runner** (`crates/runner/src/miri.rs`): on **Submit only** (the API and `anneal run` pass `[miri]` only then), after
+  the native run passes, one `cargo +nightly-2026-09-07 miri test --test <file> -- --exact <paths> --test-threads=1` per
+  test file that holds Miri tests, `MIRIFLAGS` from the keys. A test passes only if it ran and passed under every seed
+  that reached it and the process ended cleanly: a quiet crash (killed, out of memory, `process::exit` with any code), a
+  test that never finished, or a listed test that never ran all fail (`fold`, unit-tested). A failure replaces that
+  test's outcome with Miri's first error cut to the learner's files (`src/`, `tests/`, at most 40 lines and 4000
+  characters), the failing seed and how to reproduce it; the error is pinned on the test its backtrace or thread
+  names. When Miri can't start at all, the Miri tests fail with a "checker unavailable" note and no server output
+  (`MiriReport.unavailable`; the cause is kept in `detail`, which is never serialized). `RunResult.miri` holds the
+  step's summary (seeds, listed, ran, failed, timed out, unavailable, time); the API sends it and the test panel's
+  counts row shows `miri N seeds`.
+- **No `cfg(miri)`:** a `[miri]` problem's code may not mention `cfg(miri)`, `cfg!(miri)` or `cfg_attr(miri, …)`
+  (`anneal_rules::miri_cfg`, a rule violation like the fix-this rules, so a Submit that does it never solves the problem).
+- **Image:** `docker/runner.Dockerfile` installs the pinned nightly with `miri`, builds the sysroot into
+  `/opt/miri-sysroot` (`MIRI_SYSROOT`), drops `rust-src`, and proves it offline as an unprivileged user
+  (`docker/miri-smoke`). `MIRI_TOOLCHAIN` in `miri.rs` must match `ARG MIRI_TOOLCHAIN` (a unit test checks).
+- **Host:** the same pin, or `ANNEAL_MIRI_TOOLCHAIN`. Without it the step reports cargo's "toolchain not installed".
+- **`anneal verify`:** the reference must pass under Miri with every listed test run, and at least one `wrong/*.rs` must
+  pass every native test and fail under Miri (name it for the bug, with a `// WRONG:` header saying only Miri catches
+  it). The ok line shows Miri's time on the reference. A Miri-only wrong file must never fail natively, on x86 or ARM,
+  or verify turns flaky: prove it with 50 native Submits under load (a `Relaxed` ordering bug in C3 bounded-mpmc failed
+  2 in 12 on arm64 and was replaced).
+- **Writing Miri tests:** name them `miri_*`, keep them tiny (2 threads, a handful of items: Miri interprets roughly
+  1000x slower), use `String`/`Vec` values so leaks and double drops show, and `yield_now` in spin loops. Good Miri-only
+  bugs: a `Relaxed` where Acquire/Release is needed (data race), a retry that treats a spurious weak-CAS failure as
+  final (with the failure-rate flag), a `&mut` that invalidates earlier references, a write through a pointer made
+  from `&T`, a wrong layout to `dealloc`, a typed read from an unaligned address, a read past the buffer.
+- **On:** C3 (all 7), C1 rwlock-writer-preferring, F3 typed-arena, Y2 (all 3), S3 minivec-deref, Y3 repr-c-header.
+  Generators: `author.py` writes `miri=dict(tests=[...], seeds=8, flags=[...], timeout=60)`.
+- **Tests:** `cargo test -p anneal-runner --test miri` (skips with a note when the Miri toolchain is missing; `--ignored`
+  runs the Docker one against `ANNEAL_RUNNER_IMAGE`, in `ANNEAL_DOCKER_CONTEXT`). The owner ran the Docker one against the
+  new image locally (17 s); CI's images job runs it against the image it just pushed.
 
 The performance crates (bumpalo, smallvec, hashbrown, rustc-hash, ahash, memchr, bytemuck, arc-swap) were added to
 `docker/deps` on 2026-09-27: **rebuild the runner image** (`docker build -t anneal-runner:1.98 -f docker/runner.Dockerfile docker`)
@@ -417,4 +466,5 @@ Plan (approved):
 - With five file tabs open at 1280px, the tab list scrolls sideways (the scrollbar is hidden). It works, but
   isn't obvious.
 - `cargo test -p anneal-runner -- --ignored` (the Docker sandbox test) only runs where the runner image exists.
+- CI's `rust` job has no Miri toolchain, so the host Miri tests skip there; the images job checks the Docker path.
 - The web bundle is over 500 kB (Vite warns). Code-splitting CodeMirror would fix it; it's low priority.

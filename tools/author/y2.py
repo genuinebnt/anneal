@@ -265,6 +265,22 @@ P.append(dict(
         T("insert_and_remove", "shift right then left", "{ let mut v = MyVec::new(); for x in [1, 2, 4] { v.push(x); } v.insert(2, 3); v.insert(0, 0); v.insert(5, 5); let r = v.remove(1); (r, v.to_vec()) }", "(1, vec![0, 2, 3, 4, 5])"),
         T("capacity_sequence", "0, 4, 8, 16", "{ let mut v = MyVec::new(); let mut caps = vec![v.capacity()]; for i in 0..9 { v.push(i); if i == 0 || i == 4 || i == 8 { caps.push(v.capacity()); } } caps }", "vec![0, 4, 8, 16]"),
         T("empty_vec", "no allocation yet", "{ let mut v: MyVec<String> = MyVec::new(); (v.len(), v.is_empty(), v.capacity(), v.pop(), v.iter().count()) }", "(0, true, 0, None, 0)"),
+        """
+        #[test]
+        fn miri_grow_edit_and_drop_strings() {
+            // Small enough for Miri, which checks every allocation is freed once, with the layout it was made with,
+            // and that no slot is read before it is written.
+            let mut v = MyVec::new();
+            for i in 0..6 {
+                v.push(format!("s{i}"));
+            }
+            v.insert(0, String::from("first"));
+            let removed = v.remove(3);
+            v.truncate(4);
+            let popped = v.pop();
+            check!("push 6 (grows 4 -> 8), insert, remove, truncate, pop", (removed, popped, v.to_vec(), v.capacity()), (String::from("s2"), Some(String::from("s3")), vec![String::from("first"), String::from("s0"), String::from("s1")], 8));
+        }
+        """,
     ],
     hidden=[
         T("values_survive_reallocation", "strings with their own heap data", "{ let mut v = MyVec::new(); for i in 0..1000 { v.push(format!(\"item-{i}\")); } (v[0].clone(), v[999].clone(), v.iter().map(|s| s.len()).sum::<usize>()) }", "(\"item-0\".to_string(), \"item-999\".to_string(), 7890)"),
@@ -343,14 +359,42 @@ P.append(dict(
             check!("same contents", mine.to_vec(), model);
         }
         """,
+        """
+        #[test]
+        fn miri_zero_sized_and_cleared_vectors() {
+            // Under Miri: a zero-sized type never reaches the allocator, and a cleared vector still frees its buffer.
+            let mut units = MyVec::new();
+            for _ in 0..3 {
+                units.push(());
+            }
+            let mut words = MyVec::new();
+            words.push(vec![1u8, 2]);
+            words.push(vec![3]);
+            words.clear();
+            words.push(vec![4]);
+            check!("ZSTs pushed and popped; clear then push", (units.pop(), units.len(), words.to_vec()), (Some(()), 2, vec![vec![4u8]]));
+        }
+        """,
     ],
     wrong=dict(
+        # Passes every native test (malloc's free ignores the size); Miri reports the wrong layout.
+        dealloc_with_len="// WRONG: frees the buffer with a layout for `len` elements instead of `cap`. `dealloc` must get the layout the\n// memory was allocated with; the system allocator happens not to check, Miri does.\n" + sub(MYVEC, """        self.clear();
+        if self.cap != 0 && mem::size_of::<T>() != 0 {
+            // SAFETY: ptr was allocated with exactly this layout and is freed once.
+            unsafe { alloc::dealloc(self.ptr.as_ptr() as *mut u8, Layout::array::<T>(self.cap).unwrap()) };
+        }""", """        let layout = Layout::array::<T>(self.len).unwrap();
+        self.clear();
+        if self.cap != 0 && mem::size_of::<T>() != 0 {
+            // SAFETY: ptr was allocated by this allocator and is freed once.
+            unsafe { alloc::dealloc(self.ptr.as_ptr() as *mut u8, layout) };
+        }"""),
         forgets_to_drop_elements=sub(MYVEC, "    fn drop(&mut self) {\n        self.clear();\n", "    fn drop(&mut self) {\n"),
         grows_by_one=sub(MYVEC, "if self.cap == 0 { 4 } else { self.cap * 2 }", "self.cap + 1"),
         remove_loses_the_last_element=sub(MYVEC, "ptr::copy(p.add(1), p, self.len - index);\n            out", "ptr::copy(p.add(1), p, (self.len - index).saturating_sub(1));\n            out"),
         truncate_leaks=sub(MYVEC, "while self.len > new_len {\n            self.len -= 1;\n            // SAFETY: that slot was initialised and is no longer counted in len, so it is dropped once.\n            unsafe { ptr::drop_in_place(self.ptr.as_ptr().add(self.len)) };\n        }", "if new_len < self.len {\n            self.len = new_len;\n        }"),
         zst_goes_to_the_allocator=sub(MYVEC, "let cap = if mem::size_of::<T>() == 0 { usize::MAX } else { 0 };", "let cap = 0;"),
     ),
+    miri=dict(tests=["miri_grow_edit_and_drop_strings", "miri_zero_sized_and_cleared_vectors"], seeds=1),
     hints=[("approach", "Three fields: `ptr: NonNull<T>`, `cap`, `len`. `push` grows when `len == cap`, writes with `ptr::write(ptr.add(len), v)` and bumps `len`. `pop` decrements `len` first, then `ptr::read`s that slot. `insert`/`remove` use `ptr::copy` (memmove: overlapping is allowed) to shift the tail."),
            ("rust", "Grow: `Layout::array::<T>(new_cap)`; first time `alloc::alloc(layout)`, later `alloc::realloc(ptr as *mut u8, old_layout, new_layout.size())`; null means `handle_alloc_error(layout)`. `NonNull::dangling()` is the pointer for an empty or zero-sized vec. `Drop`: `truncate(0)` then `dealloc` with the layout for `cap`, only if `cap != 0` and `T` is not zero-sized."),
            ("edge", "Update `len` before running anything that could panic (a `Drop` impl): `truncate` decrements `len` first, then `drop_in_place`s. `remove` shifts `len - index - 1` elements *after* decrementing `len`, which is `len - index` afterwards. Never allocate with a zero-size layout: that is undefined behaviour.")],
@@ -750,6 +794,22 @@ P.append(dict(
         T("front_and_back", "peek", "{ let mut l = List::new(); l.push_back('a'); l.push_back('b'); (l.front().copied(), l.back().copied()) }", "(Some('a'), Some('b'))"),
         T("append_moves_everything", "other ends up empty", "{ let mut a = List::new(); let mut b = List::new(); a.push_back(1); b.push_back(2); b.push_back(3); a.append(&mut b); (a.iter().copied().collect::<Vec<_>>(), a.len(), b.len(), b.pop_front()) }", "(vec![1, 2, 3], 3, 0, None)"),
         T("retain_keeps_matches", "keep even numbers", "{ let mut l = List::new(); for x in 1..=8 { l.push_back(x); } l.retain(|x| x % 2 == 0); (l.iter().copied().collect::<Vec<_>>(), l.len()) }", "(vec![2, 4, 6, 8], 4)"),
+        """
+        #[test]
+        fn miri_both_ends_and_drop() {
+            // Small enough for Miri, which checks every pointer against the aliasing rules, every node freed once,
+            // and nothing leaked.
+            let mut l = List::new();
+            l.push_back(String::from("b"));
+            l.push_front(String::from("a"));
+            l.push_back(String::from("c"));
+            l.push_back(String::from("d"));
+            let back = l.pop_back();
+            let front = l.pop_front();
+            let rest: Vec<String> = l.iter().cloned().collect();
+            check!("push b, a at front, c, d; pop both ends", (front, back, rest, l.len()), (Some(String::from("a")), Some(String::from("d")), vec![String::from("b"), String::from("c")], 2));
+        }
+        """,
     ],
     hidden=[
         T("empty_list", "nothing there", "{ let mut l: List<u8> = List::new(); (l.pop_front(), l.pop_back(), l.front().copied(), l.back().copied(), l.is_empty(), l.iter().next().copied()) }", "(None, None, None, None, true, None)"),
@@ -835,14 +895,33 @@ P.append(dict(
             check!("spare stayed empty", spare.len(), 0);
         }
         """,
+        """
+        #[test]
+        fn miri_append_retain_and_iterate_back() {
+            // Under Miri: relinking and freeing in the middle of the list keeps every pointer valid.
+            let mut a = List::new();
+            let mut b = List::new();
+            for i in 0..3 {
+                a.push_back(i);
+                b.push_back(10 + i);
+            }
+            a.append(&mut b);
+            a.retain(|x| x % 2 == 0);
+            let back: Vec<i32> = a.iter().rev().copied().collect();
+            check!("append 10..13 to 0..3, keep evens, iterate from the back", (back, b.len(), a.front().copied(), a.back().copied()), (vec![12, 10, 2, 0], 0, Some(0), Some(12)));
+        }
+        """,
     ],
     wrong=dict(
+        # Passes every native test; Miri's aliasing check reports the write through a read-only pointer.
+        node_from_shared_ref="// WRONG: `push_back` makes the node pointer from a shared `&Node`, which only allows reads. Linking the next\n// node writes through it and popping frees through it: undefined behaviour that only Miri catches.\n" + sub(LIST, "let node = NonNull::from(Box::leak(Box::new(Node { elem, prev: self.tail, next: None })));", "let node = NonNull::from(&*Box::leak(Box::new(Node { elem, prev: self.tail, next: None })));"),
         drop_leaks_nodes=sub(LIST, "        while self.pop_front().is_some() {}\n", "        self.head = None;\n"),
         append_forgets_len=sub(LIST, "self.len += other.len;\n        other.head = None;", "other.head = None;"),
         next_back_walks_forward=sub(LIST, "                self.tail = (*t.as_ptr()).prev;\n                &(*t.as_ptr()).elem", "                self.tail = (*t.as_ptr()).next;\n                &(*t.as_ptr()).elem"),
         pop_back_keeps_len=sub(LIST, "            self.len -= 1;\n            boxed.elem\n        })\n    }\n\n    pub fn front", "            boxed.elem\n        })\n    }\n\n    pub fn front"),
         push_front_on_empty_forgets_tail=sub(LIST, "None => self.tail = Some(node),\n        }\n        self.head = Some(node);", "None => {}\n        }\n        self.head = Some(node);"),
     ),
+    miri=dict(tests=["miri_both_ends_and_drop", "miri_append_retain_and_iterate_back"], seeds=1),
     hints=[("approach", "Write the invariants as a comment: both ends `None` together, `head.prev == None`, `tail.next == None`, `n.next.prev == n`, `len` counts nodes. Every method is 'make the new links, then restore the invariants at the ends'. `push_front` on an empty list must set the tail too."),
            ("rust", "Create: `NonNull::from(Box::leak(Box::new(node)))`. Free: `Box::from_raw(ptr.as_ptr())` once, then read its `next`/`prev` fields before the box goes away. Iterators keep `head`, `tail` and a **remaining count**; stop when the count is 0 so `next` and `next_back` never hand out the same node."),
            ("edge", "`Drop` must loop (`while self.pop_front().is_some() {}`): the derived recursive drop of a `Box<Node>` chain overflows the stack at around 100k nodes. In `retain` read `next` before you free the current node.")],
@@ -1091,6 +1170,23 @@ P.append(dict(
         T("insert_and_remove_keep_order", "middle edits", "{ let mut v: ArrayVec<i32, 6> = ArrayVec::new(); for x in [1, 2, 4] { v.try_push(x).unwrap(); } v.try_insert(2, 3).unwrap(); v.try_insert(0, 0).unwrap(); let r = v.remove(1); (r, v.to_vec()) }", "(1, vec![0, 2, 3, 4])"),
         T("swap_remove_is_unordered", "last element fills the hole", "{ let mut v: ArrayVec<i32, 5> = ArrayVec::new(); for x in 1..=5 { v.try_push(x).unwrap(); } let r = v.swap_remove(1); (r, v.to_vec()) }", "(2, vec![1, 5, 3, 4])"),
         T("derefs_to_a_slice", "slice methods", "{ let mut v: ArrayVec<i32, 4> = ArrayVec::new(); for x in [3, 1, 2] { v.try_push(x).unwrap(); } v.sort(); (v.iter().sum::<i32>(), v.contains(&2), v.to_vec()) }", "(6, true, vec![1, 2, 3])"),
+        """
+        #[test]
+        fn miri_full_vec_edits_and_drops() {
+            // Small enough for Miri, which flags any read outside the buffer, any use of an uninitialised slot, a
+            // double drop or a leak. Strings make every slot own heap memory.
+            let mut v: ArrayVec<String, 4> = ArrayVec::new();
+            for s in ["a", "b", "c", "d"] {
+                v.try_push(s.to_string()).unwrap();
+            }
+            let refused = v.try_push("e".to_string()).err();
+            let removed = v.remove(1);
+            v.try_insert(0, "z".to_string()).unwrap();
+            let swapped = v.swap_remove(1);
+            let popped = v.pop();
+            check!("fill 4, refuse, remove(1), insert(0), swap_remove(1), pop", (refused, removed, swapped, popped, v.as_slice().to_vec()), (Some("e".to_string()), "b".to_string(), "a".to_string(), Some("c".to_string()), vec!["z".to_string(), "d".to_string()]));
+        }
+        """,
     ],
     hidden=[
         T("zero_capacity", "N = 0", "{ let mut v: ArrayVec<i32, 0> = ArrayVec::new(); (v.try_push(1), v.pop(), v.is_full(), v.is_empty(), v.capacity()) }", "(Err(1), None, true, true, 0)"),
@@ -1180,14 +1276,33 @@ P.append(dict(
             }
         }
         """,
+        """
+        #[test]
+        fn miri_into_array_and_remove_from_a_full_vec() {
+            // Under Miri: no slot read twice or past the end, nothing leaked.
+            let mut v: ArrayVec<Vec<u8>, 3> = ArrayVec::new();
+            for i in 0..3u8 {
+                v.try_push(vec![i]).unwrap();
+            }
+            let last = v.remove(2);
+            let first = v.remove(0);
+            v.try_push(vec![7]).unwrap();
+            v.try_push(vec![8]).unwrap();
+            let arr = v.into_array().ok().map(|a| a.concat());
+            check!("remove from a full vec, refill, into_array", (first, last, arr), (vec![0], vec![2], Some(vec![1, 7, 8])));
+        }
+        """,
     ],
     wrong=dict(
+        # Passes every native test (the extra slot read is the vector's own memory); Miri reports the read out of bounds.
+        remove_copies_one_past_the_end="// WRONG: `remove` slides one element too many, so removing from a full vector reads one slot past the end\n// of the buffer. Natively that reads whatever lies next to it and nobody notices; Miri reports it.\n" + sub(AVEC, "ptr::copy(p.add(1), p, self.len - index);", "ptr::copy(p.add(1), p, self.len - index + 1);"),
         drop_leaks=sub(AVEC, "        unsafe { ptr::drop_in_place(self.as_mut_slice()) };\n", "        let _ = &self.buf;\n"),
         full_push_swallows_the_value=sub(AVEC, "pub fn try_push(&mut self, value: T) -> Result<(), T> {\n        if self.len == N {\n            return Err(value);\n        }", "pub fn try_push(&mut self, value: T) -> Result<(), T> {\n        if self.len == N {\n            return Ok(());\n        }"),
         remove_loses_the_last_element=sub(AVEC, "ptr::copy(p.add(1), p, self.len - index);\n            out", "ptr::copy(p.add(1), p, (self.len - index).saturating_sub(1));\n            out"),
         swap_remove_keeps_order=sub(AVEC, "let last = self.len - 1;\n        self.as_mut_slice().swap(index, last);\n        self.pop().unwrap()", "self.remove(index)"),
         insert_at_len_rejected=sub(AVEC, "assert!(index <= self.len, \"index out of bounds\");\n        if self.len == N {\n            return Err(value);\n        }", "assert!(index < self.len, \"index out of bounds\");\n        if self.len == N {\n            return Err(value);\n        }"),
     ),
+    miri=dict(tests=["miri_full_vec_edits_and_drops", "miri_into_array_and_remove_from_a_full_vec"], seeds=1),
     hints=[("approach", "`buf: [MaybeUninit<T>; N]` and `len`; the invariant is 'exactly `buf[..len]` is initialised'. `try_push` writes into `buf[len]` with `MaybeUninit::write`; `pop` decrements `len` then `assume_init_read`s that slot; `insert`/`remove` shift the tail with `ptr::copy`."),
            ("rust", "Create the array with `unsafe { MaybeUninit::<[MaybeUninit<T>; N]>::uninit().assume_init() }` (sound because the inner type needs no init). View the prefix as `&[T]` with `slice::from_raw_parts(self.buf.as_ptr() as *const T, self.len)`. `Drop`: `ptr::drop_in_place(self.as_mut_slice())`."),
            ("edge", "`into_array`: after `ptr::read`ing all `N` slots as a `[T; N]` you must `mem::forget(self)`, or `Drop` drops the same elements again. `try_push` on a full vector must give the value back, not drop it. `N = 0` has to work.")],

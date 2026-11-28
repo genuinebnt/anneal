@@ -72,3 +72,24 @@ fn into_inner() {
         vec![1, 2]
     );
 }
+
+#[test]
+fn miri_two_threads_share_a_counter() {
+    // Small enough for Miri, which runs it again under many thread schedules and reports any data race.
+    let l = std::sync::Arc::new(SpinLock::new(0u64));
+    let hs: Vec<_> = (0..2)
+        .map(|_| {
+            let l = l.clone();
+            std::thread::spawn(move || {
+                for _ in 0..5 {
+                    *l.lock() += 1;
+                }
+            })
+        })
+        .collect();
+    for h in hs {
+        h.join().unwrap();
+    }
+    let total = *l.lock();
+    check!("2 threads x 5 increments of a plain u64", total, 10);
+}

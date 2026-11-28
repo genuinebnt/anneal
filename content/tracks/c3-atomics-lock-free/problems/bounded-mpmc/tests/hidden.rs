@@ -287,3 +287,40 @@ fn not_sync_or_send_for_the_wrong_types() {
         (false, false, true)
     );
 }
+
+#[test]
+fn miri_spurious_cas_failures_are_retried() {
+    // Under Miri half of all compare_exchange_weak calls fail with the value unchanged, as LL/SC hardware may.
+    let q = Queue::new(4);
+    let pushed: Vec<bool> = (1..=4u32).map(|v| q.push(v).is_ok()).collect();
+    let popped: Vec<Option<u32>> = (0..5).map(|_| q.pop()).collect();
+    check!(
+        "push 1..=4 into 4 slots, pop five times",
+        (pushed, popped),
+        (
+            vec![true; 4],
+            vec![Some(1), Some(2), Some(3), Some(4), None]
+        )
+    );
+}
+
+#[test]
+fn miri_leftovers_dropped_exactly_once() {
+    // Under Miri, a String never dropped is a leak and one dropped twice is undefined behaviour.
+    let q = Queue::new(4);
+    for s in ["a", "b", "c"] {
+        q.push(s.to_string()).unwrap();
+    }
+    let first = q.pop();
+    let full = Queue::new(2);
+    full.push(String::from("x")).unwrap();
+    full.push(String::from("y")).unwrap();
+    let refused = full.push(String::from("z")).err();
+    drop(q);
+    drop(full);
+    check!(
+        "pop one of three, then drop; a refused push",
+        (first, refused),
+        (Some(String::from("a")), Some(String::from("z")))
+    );
+}

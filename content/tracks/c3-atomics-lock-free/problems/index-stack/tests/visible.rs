@@ -58,3 +58,34 @@ fn pack_roundtrip() {
         (7, 9)
     );
 }
+
+#[test]
+fn miri_values_cross_threads_through_two_slots() {
+    // Small enough for Miri, which runs it under many thread schedules and lets a Relaxed load return an
+    // older store when nothing orders it: each popped value must be the one pushed into that slot.
+    let s = std::sync::Arc::new(Stack::new(2));
+    let producer = {
+        let s = s.clone();
+        std::thread::spawn(move || {
+            for v in 1..=6u64 {
+                while s.push(v).is_err() {
+                    std::thread::yield_now();
+                }
+            }
+        })
+    };
+    let mut got = Vec::new();
+    while got.len() < 6 {
+        match s.pop() {
+            Some(v) => got.push(v),
+            None => std::thread::yield_now(),
+        }
+    }
+    producer.join().unwrap();
+    got.sort();
+    check!(
+        "6 values through a pool of 2 slots, sorted",
+        got,
+        vec![1, 2, 3, 4, 5, 6]
+    );
+}

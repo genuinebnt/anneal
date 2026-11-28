@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use anneal_content::model::{CookbookLevel, Example, Hint, SolutionNotes};
 use anneal_content::{Band, Language, Mode, Problem, Rules, Section, Status, Tier, Track};
 use anneal_rules::Violation;
-use anneal_runner::{Diagnostic, RunResult, RunStatus, TestOutcome};
+use anneal_runner::{Diagnostic, MiriReport, RunResult, RunStatus, TestOutcome};
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 
@@ -355,6 +355,8 @@ pub struct RunView {
     pub tests: Vec<TestOutcome>,
     /// Fix-this rules this run broke. Any violation keeps a submit from solving the problem.
     pub violations: Vec<Violation>,
+    /// The `[miri]` step, when this run had one.
+    pub miri: Option<MiriReport>,
 }
 
 impl RunView {
@@ -366,6 +368,7 @@ impl RunView {
             passed,
             total,
             duration_ms,
+            miri,
         } = row.result.0;
         RunView {
             id: row.id,
@@ -379,6 +382,7 @@ impl RunView {
             diagnostics,
             tests,
             violations: row.violations.0,
+            miri,
         }
     }
 }

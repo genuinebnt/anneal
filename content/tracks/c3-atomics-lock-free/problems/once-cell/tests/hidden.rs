@@ -225,3 +225,38 @@ fn not_sync_or_send_for_the_wrong_types() {
         (false, false, false, true)
     );
 }
+
+#[test]
+fn miri_value_reaches_a_reader_on_another_thread() {
+    // The reader only touches the value after `get` returned Some: the READY flag has to publish the write.
+    let c = std::sync::Arc::new(Once::new());
+    let writer = {
+        let c = c.clone();
+        std::thread::spawn(move || {
+            c.get_or_init(|| vec![1u32, 2, 3]);
+        })
+    };
+    let seen = loop {
+        if let Some(v) = c.get() {
+            break v.iter().sum::<u32>();
+        }
+        std::thread::yield_now();
+    };
+    writer.join().unwrap();
+    check!("sum of the Vec another thread stored", seen, 6);
+}
+
+#[test]
+fn miri_into_inner_and_drop_free_everything() {
+    // Under Miri a double drop is undefined behaviour and a value never dropped is a leak.
+    let taken = Once::new();
+    taken.get_or_init(|| String::from("moved out"));
+    let kept = Once::new();
+    kept.get_or_init(|| vec![String::from("dropped with the cell")]);
+    check!(
+        "into_inner, then drop a full cell",
+        taken.into_inner(),
+        Some(String::from("moved out"))
+    );
+    drop(kept);
+}

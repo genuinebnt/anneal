@@ -10,6 +10,29 @@ pub struct RunResult {
     pub passed: usize,
     pub total: usize,
     pub duration_ms: u64,
+    /// What the `[miri]` step did; absent when the problem has none or a native test failed first.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub miri: Option<MiriReport>,
+}
+
+/// The `[miri]` step of a run. Its failures are also in [`RunResult::tests`], on the tests Miri ran.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MiriReport {
+    /// Seeds each test ran under.
+    pub seeds: u32,
+    /// `[miri]` tests in this run's test files, how many of them ran under Miri, and how many it failed.
+    #[serde(default)]
+    pub listed: usize,
+    pub ran: usize,
+    pub failed: usize,
+    pub timed_out: bool,
+    /// Miri itself could not start (no toolchain or sysroot): the Miri tests fail with a "checker unavailable" note.
+    #[serde(default)]
+    pub unavailable: bool,
+    pub duration_ms: u64,
+    /// Why Miri was unavailable, from cargo's output: for `anneal verify` and logs only, never stored or sent.
+    #[serde(skip)]
+    pub detail: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

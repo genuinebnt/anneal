@@ -67,3 +67,23 @@ fn try_unwrap_unique_and_shared() {
         (Some(7), Some(8))
     );
 }
+
+#[test]
+fn miri_last_clone_dropped_on_another_thread() {
+    // Small enough for Miri. Main drops its handle first, so a spawned thread frees the String while the
+    // other may just have read it: the free must happen after every other owner's last read.
+    let a = MiniArc::new(String::from("shared"));
+    let hs: Vec<_> = (0..2)
+        .map(|_| {
+            let b = a.clone();
+            std::thread::spawn(move || b.len())
+        })
+        .collect();
+    drop(a);
+    let lens: Vec<usize> = hs.into_iter().map(|h| h.join().unwrap()).collect();
+    check!(
+        "two threads read and drop their clones after main dropped its own",
+        lens,
+        vec![6, 6]
+    );
+}

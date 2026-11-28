@@ -74,3 +74,21 @@ fn write_through_as_mut_slice() {
         vec![9, 2]
     );
 }
+
+#[test]
+fn miri_write_through_the_mutable_slice() {
+    // Small enough for Miri, which checks every reference against the aliasing rules: a `&mut [T]` must come
+    // from `&mut self`, not from a shared slice.
+    let mut v = MiniVec::new();
+    for i in 1..=5 {
+        v.push(i * 10);
+    }
+    v[0] = 7;
+    v.as_mut_slice().reverse();
+    let doubled: Vec<i32> = v.iter().map(|x| x * 2).collect();
+    check!(
+        "set v[0], reverse in place, read through Deref",
+        doubled,
+        vec![100, 80, 60, 40, 14]
+    );
+}

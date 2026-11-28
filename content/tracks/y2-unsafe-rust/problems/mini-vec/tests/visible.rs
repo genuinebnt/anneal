@@ -86,3 +86,31 @@ fn empty_vec() {
         (0, true, 0, None, 0)
     );
 }
+
+#[test]
+fn miri_grow_edit_and_drop_strings() {
+    // Small enough for Miri, which checks every allocation is freed once, with the layout it was made with,
+    // and that no slot is read before it is written.
+    let mut v = MyVec::new();
+    for i in 0..6 {
+        v.push(format!("s{i}"));
+    }
+    v.insert(0, String::from("first"));
+    let removed = v.remove(3);
+    v.truncate(4);
+    let popped = v.pop();
+    check!(
+        "push 6 (grows 4 -> 8), insert, remove, truncate, pop",
+        (removed, popped, v.to_vec(), v.capacity()),
+        (
+            String::from("s2"),
+            Some(String::from("s3")),
+            vec![
+                String::from("first"),
+                String::from("s0"),
+                String::from("s1")
+            ],
+            8
+        )
+    );
+}

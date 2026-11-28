@@ -396,8 +396,8 @@ fn check_problem(
     if meta.rules.is_some() && meta.mode != Mode::Fix {
         issues.push(issue(file, "rules only apply to fix-this problems"));
     }
-    if meta.language == Language::Python && (meta.mode != Mode::Write || meta.rules.is_some() || !meta.crates.is_empty() || meta.perf.is_some()) {
-        issues.push(issue(file, "Python problems are write-it problems: no rules, crates or [perf]"));
+    if meta.language == Language::Python && (meta.mode != Mode::Write || meta.rules.is_some() || !meta.crates.is_empty() || meta.perf.is_some() || meta.miri.is_some()) {
+        issues.push(issue(file, "Python problems are write-it problems: no rules, crates, [perf] or [miri]"));
     }
     if track.section == Section::Practice {
         if meta.unlocked_by.is_empty() {
@@ -410,6 +410,7 @@ fn check_problem(
         issues.push(issue(file, "unlocked_by and warmup only apply to practice problems"));
     }
     check_perf(meta, files, file, issues);
+    check_miri(meta, files, file, issues);
     if meta.status == Status::Draft {
         return;
     }
@@ -462,6 +463,45 @@ fn check_perf(meta: &ProblemFile, files: &ProblemFiles, file: &Path, issues: &mu
     }
     if perf.asm && !perf.release {
         issues.push(issue(file, "[perf] asm = true inspects release code; set release = true too"));
+    }
+}
+
+/// `[miri]` names tests that exist, and its seeds, flags and time limit stay within what a run can afford.
+fn check_miri(meta: &ProblemFile, files: &ProblemFiles, file: &Path, issues: &mut Vec<Issue>) {
+    let Some(m) = &meta.miri else { return };
+    if m.tests.is_empty() {
+        issues.push(issue(file, "[miri] tests is empty: name the small tests Miri should run"));
+    }
+    let sources = [&files.visible_tests, &files.hidden_tests].into_iter().flatten().collect::<Vec<_>>();
+    for (i, name) in m.tests.iter().enumerate() {
+        // `name`, or `module::name` for a test inside a module: what libtest calls it, since the runner matches exactly.
+        let segments: Vec<&str> = name.split("::").collect();
+        let last = segments[segments.len() - 1];
+        let defined = |s: &&String| {
+            s.match_indices(&format!("fn {last}(")).any(|(at, _)| s[..at].chars().next_back().is_none_or(|c| !c.is_alphanumeric() && c != '_'))
+                && segments[..segments.len() - 1].iter().all(|m| s.contains(&format!("mod {m} ")) || s.contains(&format!("mod {m}{{")))
+        };
+        if segments.iter().any(|seg| seg.is_empty() || !seg.chars().all(|c| c.is_alphanumeric() || c == '_')) {
+            issues.push(issue(file, format!("[miri] test {name:?} must be a test's path: name, or module::name")));
+        } else if !sources.iter().any(defined) {
+            issues.push(issue(file, format!("[miri] test {name:?} is not a test in tests/visible.rs or tests/hidden.rs (one inside a module is listed as module::name)")));
+        }
+        if m.tests[..i].contains(name) {
+            issues.push(issue(file, format!("[miri] test {name:?} is listed twice")));
+        }
+    }
+    if !(1..=crate::model::Miri::MAX_SEEDS).contains(&m.seeds) {
+        issues.push(issue(file, format!("[miri] seeds must be 1 to {}", crate::model::Miri::MAX_SEEDS)));
+    }
+    if !(1..=crate::model::Miri::MAX_TIMEOUT_SECS).contains(&m.timeout_secs) {
+        issues.push(issue(file, format!("[miri] timeout_secs must be 1 to {}", crate::model::Miri::MAX_TIMEOUT_SECS)));
+    }
+    for f in &m.flags {
+        if !f.starts_with("-Zmiri-") || f.contains(char::is_whitespace) {
+            issues.push(issue(file, format!("[miri] flag {f:?} must be one -Zmiri-… flag")));
+        } else if f.starts_with("-Zmiri-many-seeds") || f.starts_with("-Zmiri-seed=") {
+            issues.push(issue(file, format!("[miri] flag {f:?}: set `seeds` instead")));
+        }
     }
 }
 

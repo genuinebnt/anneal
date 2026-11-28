@@ -214,3 +214,19 @@ fn producers_and_consumers_split() {
         (90_000, want)
     );
 }
+
+#[test]
+fn miri_spurious_cas_failures_are_retried() {
+    // Under Miri half of all compare_exchange_weak calls fail with the value unchanged, as LL/SC hardware may.
+    let s = Stack::new(4);
+    let pushed: Vec<bool> = (1..=4u64).map(|v| s.push(v).is_ok()).collect();
+    let popped: Vec<Option<u64>> = (0..5).map(|_| s.pop()).collect();
+    check!(
+        "push 1..=4 into 4 slots, pop five times",
+        (pushed, popped),
+        (
+            vec![true; 4],
+            vec![Some(4), Some(3), Some(2), Some(1), None]
+        )
+    );
+}

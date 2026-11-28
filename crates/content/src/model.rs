@@ -236,6 +236,9 @@ pub struct ProblemFile {
     /// How a performance problem (section F) is built and measured. Absent for everything else.
     #[serde(default)]
     pub perf: Option<Perf>,
+    /// Tests that run again under Miri once every test passes, for `unsafe` and atomics problems.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub miri: Option<Miri>,
     /// Cookbook pages to open when stuck. The workspace shows them closed, one level at a time.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub cookbook: Vec<CookbookRef>,
@@ -281,6 +284,38 @@ pub struct Perf {
     /// solution defines its own `#[global_allocator]`.
     #[serde(default)]
     pub count_allocs: bool,
+}
+
+/// `[miri]` in problem.toml: tests the runner repeats under Miri (a pinned nightly) after every test passed. Miri
+/// fails them on undefined behaviour, data races and orderings too weak for what the code relies on, which no
+/// native test can see. Keep them small: Miri interprets, roughly 1000x slower than a debug build.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Miri {
+    /// Test function names in tests/visible.rs or tests/hidden.rs.
+    pub tests: Vec<String>,
+    /// Thread schedules each test runs under (`-Zmiri-many-seeds=0..seeds`).
+    #[serde(default = "Miri::default_seeds")]
+    pub seeds: u32,
+    /// More `MIRIFLAGS`, each a `-Zmiri-…` flag, e.g. `-Zmiri-compare-exchange-weak-failure-rate=0.5`.
+    #[serde(default)]
+    pub flags: Vec<String>,
+    /// For the whole Miri step, its build included.
+    #[serde(default = "Miri::default_timeout")]
+    pub timeout_secs: u64,
+}
+
+impl Miri {
+    pub const MAX_SEEDS: u32 = 64;
+    pub const MAX_TIMEOUT_SECS: u64 = 120;
+
+    fn default_seeds() -> u32 {
+        8
+    }
+
+    fn default_timeout() -> u64 {
+        60
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

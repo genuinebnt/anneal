@@ -207,6 +207,30 @@ fn not_sync_or_send_for_the_wrong_types() {
 }
 
 #[test]
+fn miri_writes_under_the_lock_reach_the_next_holder() {
+    // A String pushed under the lock by one thread is read whole by another: unlocking must publish it.
+    let l = std::sync::Arc::new(SpinLock::new(String::new()));
+    let writer = {
+        let l = l.clone();
+        std::thread::spawn(move || l.lock().push_str("written"))
+    };
+    let seen = loop {
+        if let Some(g) = l.try_lock() {
+            if !g.is_empty() {
+                break g.clone();
+            }
+        }
+        std::hint::spin_loop();
+    };
+    writer.join().unwrap();
+    check!(
+        "a String pushed by another thread, read after try_lock",
+        seen,
+        "written".to_string()
+    );
+}
+
+#[test]
 fn guard_is_sync_only_for_sync_values() {
     use std::cell::Cell;
     // `&Guard` derefs to `&T`, so sharing a guard between threads shares `&T`: that needs `T: Sync`.

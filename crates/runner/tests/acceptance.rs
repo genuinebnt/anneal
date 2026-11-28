@@ -86,7 +86,7 @@ async fn submit(r: &Runner, id: &str, lib_rs: &str, visible: &str, hidden: &str)
             lib_rs,
             visible_tests: visible,
             hidden_tests: Some(hidden),
-        crates: &[], perf: Perf::default(),
+        crates: &[], perf: Perf::default(), miri: None,
         },
     )
     .await
@@ -163,7 +163,7 @@ async fn run_without_hidden_tests_reports_visible_only() {
         lib_rs: NETWORK_DELAY_SENTINEL_BUG,
         visible_tests: &visible,
         hidden_tests: None,
-        crates: &[], perf: Perf::default(),
+        crates: &[], perf: Perf::default(), miri: None,
     };
     let r = runner(Sandbox::Host)
         .run("d9-network-delay-time", &sub)
@@ -225,7 +225,7 @@ async fn prints_from_passing_tests_are_kept() {
         1,
     );
     let r = runner(Sandbox::Host);
-    let sub = Submission { lib_rs: &noisy, visible_tests: &visible, hidden_tests: None, crates: &[], perf: Perf::default() };
+    let sub = Submission { lib_rs: &noisy, visible_tests: &visible, hidden_tests: None, crates: &[], perf: Perf::default(), miri: None };
     let result = r.run("prints", &sub).await.unwrap();
     assert_eq!(result.status, RunStatus::Passed, "{result:#?}");
     let out: Vec<&str> = result.tests.iter().map(|t| t.stdout.as_str()).collect();
@@ -264,7 +264,7 @@ fn ranges() {
 }
 "#;
     let r = runner(Sandbox::Host);
-    let sub = Submission { lib_rs: "pub fn add(a: i32, b: i32) -> i32 { a + b }", visible_tests: tests, hidden_tests: None, crates: &[], perf: Perf::default() };
+    let sub = Submission { lib_rs: "pub fn add(a: i32, b: i32) -> i32 { a + b }", visible_tests: tests, hidden_tests: None, crates: &[], perf: Perf::default(), miri: None };
     let result = r.run("rng", &sub).await.unwrap();
     assert_eq!(result.status, RunStatus::Passed, "{result:#?}");
     assert_eq!(result.passed, 2);
@@ -338,7 +338,7 @@ fn timing() {
 "#;
     let r = runner(Sandbox::Host);
     let perf = Perf { release: true, asm: true, count_allocs: true };
-    let sub = Submission { lib_rs: PERF_LIB, visible_tests: tests, hidden_tests: None, crates: &[], perf };
+    let sub = Submission { lib_rs: PERF_LIB, visible_tests: tests, hidden_tests: None, crates: &[], perf, miri: None };
     let result = r.run("perf", &sub).await.unwrap();
     assert_eq!(result.status, RunStatus::Passed, "{result:#?}");
     assert_eq!(result.passed, 4);
@@ -353,7 +353,7 @@ fn timing() {
 }
 "#;
     let r = runner(Sandbox::Host);
-    let sub = Submission { lib_rs: "", visible_tests: tests, hidden_tests: None, crates: &[], perf: Perf::default() };
+    let sub = Submission { lib_rs: "", visible_tests: tests, hidden_tests: None, crates: &[], perf: Perf::default(), miri: None };
     let result = r.run("perf-debug", &sub).await.unwrap();
     assert_eq!(result.status, RunStatus::Failed, "{result:#?}");
     assert!(result.tests[0].panic.as_deref().unwrap_or("").contains("needs [perf] release = true"), "{result:#?}");
@@ -376,7 +376,7 @@ async fn infinite_loop_times_out_and_is_killed() {
                 lib_rs: spin,
                 visible_tests: &visible,
                 hidden_tests: None,
-        crates: &[], perf: Perf::default(),
+        crates: &[], perf: Perf::default(), miri: None,
             },
         )
         .await
@@ -455,7 +455,7 @@ fn crate_set() -> Vec<String> {
 
 async fn run_with_crates(sandbox: Sandbox) -> RunResult {
     let crates = crate_set();
-    let sub = Submission { lib_rs: CRATES_LIB, visible_tests: CRATES_TESTS, hidden_tests: None, crates: &crates, perf: Perf::default() };
+    let sub = Submission { lib_rs: CRATES_LIB, visible_tests: CRATES_TESTS, hidden_tests: None, crates: &crates, perf: Perf::default(), miri: None };
     runner(sandbox).run("crates-demo", &sub).await.unwrap()
 }
 
@@ -468,7 +468,7 @@ async fn problems_can_use_crates_from_the_set() {
 #[tokio::test]
 async fn crates_outside_the_set_are_refused() {
     let crates = vec!["left-pad".to_string()];
-    let sub = Submission { lib_rs: "", visible_tests: "", hidden_tests: None, crates: &crates, perf: Perf::default() };
+    let sub = Submission { lib_rs: "", visible_tests: "", hidden_tests: None, crates: &crates, perf: Perf::default(), miri: None };
     let err = runner(Sandbox::Host).run("crates-unknown", &sub).await.unwrap_err();
     assert!(matches!(err, anneal_runner::RunnerError::UnknownCrate(ref c) if c == "left-pad"), "{err}");
 }
@@ -510,7 +510,7 @@ async fn coloured_output_is_kept_and_still_parsed() {
         visible_tests: "use solution::*;\n#[test]\nfn t() { f(&mut vec![1]); }\n",
         hidden_tests: None,
         crates: &[],
-        perf: Perf::default(),
+        perf: Perf::default(), miri: None,
     };
     let r = runner(Sandbox::Host).run("colour-demo", &sub).await.unwrap();
     assert_eq!(r.status, RunStatus::CompileError, "{r:#?}");

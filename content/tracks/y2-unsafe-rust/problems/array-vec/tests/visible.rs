@@ -76,3 +76,29 @@ fn derefs_to_a_slice() {
         (6, true, vec![1, 2, 3])
     );
 }
+
+#[test]
+fn miri_full_vec_edits_and_drops() {
+    // Small enough for Miri, which flags any read outside the buffer, any use of an uninitialised slot, a
+    // double drop or a leak. Strings make every slot own heap memory.
+    let mut v: ArrayVec<String, 4> = ArrayVec::new();
+    for s in ["a", "b", "c", "d"] {
+        v.try_push(s.to_string()).unwrap();
+    }
+    let refused = v.try_push("e".to_string()).err();
+    let removed = v.remove(1);
+    v.try_insert(0, "z".to_string()).unwrap();
+    let swapped = v.swap_remove(1);
+    let popped = v.pop();
+    check!(
+        "fill 4, refuse, remove(1), insert(0), swap_remove(1), pop",
+        (refused, removed, swapped, popped, v.as_slice().to_vec()),
+        (
+            Some("e".to_string()),
+            "b".to_string(),
+            "a".to_string(),
+            Some("c".to_string()),
+            vec!["z".to_string(), "d".to_string()]
+        )
+    );
+}

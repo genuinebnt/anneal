@@ -73,3 +73,31 @@ fn empty_pop() {
         None
     );
 }
+
+#[test]
+fn miri_strings_cross_threads_in_order() {
+    // Small enough for Miri, which runs it under many thread schedules and reports any data race on a slot.
+    let (mut p, mut c) = channel(2);
+    let producer = std::thread::spawn(move || {
+        for i in 0..5 {
+            let mut v = format!("item {i}");
+            while let Err(back) = p.push(v) {
+                v = back;
+                std::thread::yield_now();
+            }
+        }
+    });
+    let mut got = Vec::new();
+    while got.len() < 5 {
+        match c.pop() {
+            Some(v) => got.push(v),
+            None => std::thread::yield_now(),
+        }
+    }
+    producer.join().unwrap();
+    check!(
+        "5 Strings through a ring of 2",
+        got,
+        (0..5).map(|i| format!("item {i}")).collect::<Vec<_>>()
+    );
+}

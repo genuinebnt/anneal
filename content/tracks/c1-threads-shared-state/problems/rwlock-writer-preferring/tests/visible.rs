@@ -79,3 +79,49 @@ fn released_on_drop() {
         2
     );
 }
+
+#[test]
+fn miri_writer_and_reader_threads() {
+    // Small enough for Miri, which runs it under many thread schedules and reports any data race or any
+    // reference that breaks the aliasing rules.
+    let l = std::sync::Arc::new(RwLock::new(Vec::new()));
+    let writer = {
+        let l = l.clone();
+        std::thread::spawn(move || {
+            for i in 0..3 {
+                l.write().push(i);
+            }
+        })
+    };
+    let reader = {
+        let l = l.clone();
+        std::thread::spawn(move || {
+            let mut longest = 0;
+            while longest < 3 {
+                longest = longest.max(l.read().len());
+                std::thread::yield_now();
+            }
+            longest
+        })
+    };
+    writer.join().unwrap();
+    let seen = reader.join().unwrap();
+    // Two threads read at once, each holding a reference into the value.
+    let readers: Vec<_> = (0..2)
+        .map(|_| {
+            let l = l.clone();
+            std::thread::spawn(move || {
+                let g = l.read();
+                let v: &Vec<i32> = &g;
+                std::thread::yield_now();
+                v.iter().sum::<i32>()
+            })
+        })
+        .collect();
+    let sums: Vec<i32> = readers.into_iter().map(|h| h.join().unwrap()).collect();
+    check!(
+        "a writer pushes 0, 1, 2 while a reader watches; then two readers at once",
+        (seen, sums),
+        (3, vec![3, 3])
+    );
+}

@@ -83,3 +83,33 @@ fn take_resets() {
         )
     );
 }
+
+#[test]
+fn miri_two_threads_lose_nothing() {
+    // Small enough for Miri, which runs it under many thread schedules and makes half of all
+    // compare_exchange_weak calls fail spuriously, as LL/SC hardware may.
+    let s = std::sync::Arc::new(Stats::new());
+    let hs: Vec<_> = (0..2u64)
+        .map(|t| {
+            let s = s.clone();
+            std::thread::spawn(move || {
+                for v in 1..=10 {
+                    s.record(t * 100 + v);
+                }
+            })
+        })
+        .collect();
+    for h in hs {
+        h.join().unwrap();
+    }
+    check!(
+        "2 threads record 1..=10 and 101..=110",
+        s.snapshot(),
+        Some(Snapshot {
+            count: 20,
+            sum: 1110,
+            min: 1,
+            max: 110
+        })
+    );
+}

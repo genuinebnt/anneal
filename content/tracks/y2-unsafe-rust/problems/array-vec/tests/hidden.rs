@@ -197,3 +197,22 @@ fn random_ops_vs_std_vec() {
         check!("same contents", mine.to_vec(), model.clone());
     }
 }
+
+#[test]
+fn miri_into_array_and_remove_from_a_full_vec() {
+    // Under Miri: no slot read twice or past the end, nothing leaked.
+    let mut v: ArrayVec<Vec<u8>, 3> = ArrayVec::new();
+    for i in 0..3u8 {
+        v.try_push(vec![i]).unwrap();
+    }
+    let last = v.remove(2);
+    let first = v.remove(0);
+    v.try_push(vec![7]).unwrap();
+    v.try_push(vec![8]).unwrap();
+    let arr = v.into_array().ok().map(|a| a.concat());
+    check!(
+        "remove from a full vec, refill, into_array",
+        (first, last, arr),
+        (vec![0], vec![2], Some(vec![1, 7, 8]))
+    );
+}
