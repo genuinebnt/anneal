@@ -238,7 +238,9 @@ function Sheet({ rep, o, n, starsOn, onNext, onRetry, last }: { rep: VimRep; o: 
     const split = timeSplitFrom(o);
     const total = Math.max(1, split.deciding + split.moving + split.typing);
     const first = useRef<HTMLButtonElement>(null);
-    useEffect(() => first.current?.focus({ preventScroll: true }), []);
+    useEffect(() => {
+        first.current?.focus({ preventScroll: true });
+    }, []);
     return (
         <div className={`vm-sheet${over ? " over" : ""}`} role="region" aria-label="How this rep went" data-testid="vim-sheet">
             <div className="vm-acts" style={{ justifyContent: "space-between" }}>
