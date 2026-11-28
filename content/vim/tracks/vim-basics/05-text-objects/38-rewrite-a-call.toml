@@ -2,7 +2,7 @@ id = "vim-basics/38"
 title = "Rewrite a call"
 kind = "golf"
 new_keys = []
-why = "One call, several changes, every key so far. Name what you change (a string, the inside of brackets, a word) instead of measuring it. Par is the fewest keys."
+why = "One call, several changes, every key so far. Name what you change (a string, the inside of brackets, a word) instead of measuring it. Par is the route that balances easy and fast: keys easy to type, few separate moves."
 
 [[rep]]
 goal = "Request `&url` and ask for `application/json`."
@@ -16,7 +16,7 @@ goal = "Read the clean 2026 file, split on `,`, and drop the other options."
 start = "df = pd.read_csv(\"data/raw/events_2025.csv\", sep=\";\", encoding=\"latin-1\", low_memory=False)\n"
 cursor = [1, 1]
 expect = "df = pd.read_csv(\"data/clean/events_2026.csv\", sep=\",\")\n"
-par = '8w cw "clean" <Esc> e e r6 f; r, e dt)'
+par = 'f/ l cw "clean" <Esc> e e r6 f; r, e dt)'
 
 [[rep]]
 goal = "Fetch `url` with only the `cache` option."

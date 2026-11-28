@@ -2,7 +2,7 @@ id = "vim-basics/29"
 title = "A long signature"
 kind = "golf"
 new_keys = []
-why = "One long line, several fixes, every key so far. Find each spot with `f`, `t` or `;`, change it, move on. Par is the fewest keys."
+why = "One long line, several fixes, every key so far. Find each spot with `f`, `t` or `;`, change it, move on. Par is the route that balances easy and fast: keys easy to type, few separate moves."
 
 [[rep]]
 goal = "Borrow the database immutably, take `&str` for both strings, drop `age`, and return `DbError`."
@@ -23,4 +23,4 @@ goal = "Type the key as `QueryKey`, then drop the `?` from `options` and default
 start = "export function useQuery<T>(key: string, fetcher: () => Promise<T>, options?: QueryOptions<T>): QueryResult<T> {\n"
 cursor = [1, 1]
 expect = "export function useQuery<T>(key: QueryKey, fetcher: () => Promise<T>, options: QueryOptions<T> = {}): QueryResult<T> {\n"
-par = '8w cw "QueryKey" <Esc> f? x f) i " = {}" <Esc>'
+par = '2fs cw "QueryKey" <Esc> f? x f) i " = {}" <Esc>'

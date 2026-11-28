@@ -2,7 +2,7 @@ id = "vim-basics/19"
 title = "Operators on real code"
 kind = "practice"
 new_keys = []
-why = "No new keys: `d`, `c` and `y` with the motions you know, `p` and `P`, and `.` to repeat. Par is the fewest keys, moves included."
+why = "No new keys: `d`, `c` and `y` with the motions you know, `p` and `P`, and `.` to repeat. Par, moves included, is the route that balances easy and fast: keys easy to type, few separate moves."
 
 [[rep]]
 goal = "Rename `calc` to `score` in the definition and the call."
@@ -78,7 +78,7 @@ fn load(path: &str) -> Result<Config, Error> {
     Ok(cfg)
 }
 """
-par = '7e c$ "?;" <Esc>'
+par = '5e e e c$ "?;" <Esc>'
 
 [[rep]]
 goal = "Delete the two commented-out imports."

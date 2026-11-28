@@ -2,7 +2,7 @@ id = "vim-basics/13"
 title = "Fix the typos"
 kind = "practice"
 new_keys = []
-why = "No new keys: swapped letters want two `r`, a missing letter wants `i`, a stray one `x`, wrong case `~`. Par is the fewest keys, moves included."
+why = "No new keys: swapped letters want two `r`, a missing letter wants `i`, a stray one `x`, wrong case `~`. Par, moves included, is the route that balances easy and fast: keys easy to type, few separate moves."
 
 [[rep]]
 goal = "Fix `mian` and `retrun`."

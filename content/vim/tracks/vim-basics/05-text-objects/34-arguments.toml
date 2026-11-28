@@ -4,7 +4,8 @@ kind = "practice"
 new_keys = []
 why = """
 No new keys: arguments are words, WORDs and bracket contents. To swap a word with the one before it, `daw`
-takes it with its space, `b` goes back a word and `P` puts it in front. Par is the fewest keys, moves included.
+takes it with its space, `b` goes back a word and `P` puts it in front.
+Par, moves included, is the route that balances easy and fast: keys easy to type, few separate moves.
 """
 
 [[rep]]

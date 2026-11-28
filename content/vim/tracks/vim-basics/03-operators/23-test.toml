@@ -26,7 +26,7 @@ goal = "Drop the `cc` parameter."
 start = "function send(to: string, cc: string, body: string) {\n"
 cursor = [1, 1]
 expect = "function send(to: string, body: string) {\n"
-par = "7w d4w"
+par = "5w w w d4w"
 
 [[rep]]
 goal = "Define `subtotal` first, and compute the tax from `rate` instead of `0.2`."

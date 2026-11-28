@@ -2,7 +2,7 @@ id = "vim-basics/22"
 title = "Tidy a function"
 kind = "golf"
 new_keys = []
-why = "Several fixes in one function, every key from sections 1 to 3. Plan the order before you start: top to bottom, and `.` wherever a change repeats. Par is the fewest keys."
+why = "Several fixes in one function, every key from sections 1 to 3. Plan the order before you start: top to bottom, and `.` wherever a change repeats. Par is the route that balances easy and fast: keys easy to type, few separate moves."
 
 [[rep]]
 goal = "Take a slice, drop `.iter()` and the debug print, use `+=`, and return `sum` without `return`."
@@ -26,7 +26,7 @@ fn total(items: &[Item]) -> u32 {
     sum
 }
 """
-par = '6w 3x r[ w w r] h j j 7x j 4w c3w "+=" <Esc> k dd G b x ^ dw'
+par = '5w w 3x r[ w w r] h j j 7x j 4w c3w "+=" <Esc> k dd G b x ^ dw'
 
 [[rep]]
 goal = "Fold the function into one line: `return sum(values) / len(values)`."

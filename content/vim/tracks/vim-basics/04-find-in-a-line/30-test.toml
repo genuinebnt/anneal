@@ -9,7 +9,7 @@ goal = "Print three decimals, and call them `records`."
 start = "print(f\"loaded {count} rows in {elapsed:.2f}s\")\n"
 cursor = [1, 1]
 expect = "print(f\"loaded {count} records in {elapsed:.3f}s\")\n"
-par = '8w cw "records" <Esc> f2 r3'
+par = '2fr cw "records" <Esc> f2 r3'
 
 [[rep]]
 goal = "Sum into a `u32`, and read `item.qty` instead of `item.quantity`."

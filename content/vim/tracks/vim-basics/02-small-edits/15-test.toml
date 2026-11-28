@@ -34,7 +34,7 @@ def mean(xs):
     total = sum(xs)
     return total / len(xs)
 """
-par = "j 6l rt l ra j ru l rr 5l rt l ra"
+par = "j 5l l rt l ra j ru l rr 5l rt l ra"
 
 [[rep]]
 goal = "Capitalize the heading and make the three steps a `- ` list."
@@ -67,7 +67,7 @@ name = "anneal"
 version = "0.2.0"
 edition = "2021"
 """
-par = 'G 6e r2 o "edition = \"2021\"" <Esc>'
+par = 'G 5w r2 o "edition = \"2021\"" <Esc>'
 
 [[rep]]
 goal = "Fix the line: lower-case `let`, no comma before `]`, a `;` at the end."

@@ -55,7 +55,7 @@ for x in xs {
 }
 println!("{sum}");
 """
-par = 'cw "sum" <Esc> 9w . 7w .'
+par = 'cw "sum" <Esc> j w w . G w w .'
 
 [[rep]]
 goal = "Widen every `i32` to `i64`."

@@ -35,7 +35,7 @@ goal = "Point both links at `#` until the pages exist."
 start = "See the [guide](https://anneal.dev/docs/guide) and the [API](https://anneal.dev/docs/api/v2).\n"
 cursor = [1, 1]
 expect = "See the [guide](#) and the [API](#).\n"
-par = '5w ct) "#" <Esc> 6w .'
+par = '5w ct) "#" <Esc> 5w w .'
 
 [[rep]]
 goal = "Set `host` and `port` to `None`; keep `user`."
