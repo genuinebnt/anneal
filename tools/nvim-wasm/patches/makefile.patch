@@ -1,0 +1,75 @@
+--- Makefile
++++ Makefile
+@@ -30,7 +30,7 @@
+ # Parallelism for deps build (pin to 1 to save memory); override via env
+ WASM_DEPS_JOBS ?= 1
+ # Optimization level for deps build (kept low because tree-sitter bundles are large)
+-WASM_DEPS_OPTFLAGS ?= -O0 -g0
++WASM_DEPS_OPTFLAGS ?= -O2 -g0
+ 
+ CMAKE_VERSION ?= 3.29.6
+ CMAKE_TAR := cmake-$(CMAKE_VERSION)-$(WASI_SDK_OS)-$(WASI_SDK_ARCH).tar.gz
+@@ -91,6 +91,8 @@
+ WASM_CFLAGS_COMMON = $(shell $(LUA) $(PWD)/scripts/config/wasm_flags.lua --field cflags-common --patch-dir $(PATCH_DIR) --eh "$(WASM_EH_FLAGS)")
+ WASM_LUA_CFLAGS = $(shell $(LUA) $(PWD)/scripts/config/wasm_flags.lua --field lua-cflags --patch-dir $(PATCH_DIR) --eh "$(WASM_EH_FLAGS)")
+ WASM_LUA_LDFLAGS = $(shell $(LUA) $(PWD)/scripts/config/wasm_flags.lua --field lua-ldflags --sysroot $(WASI_SDK_ROOT)/share/wasi-sysroot --eh "$(WASM_EH_FLAGS)")
++ANNEAL_TS_OBJS := $(wildcard $(PWD)/build-ts/*.o)
++WASM_LINK_FLAGS_NVIM = $(WASM_LINK_FLAGS) $(ANNEAL_TS_OBJS)
+ 
+ WASM_DEPS_BUILD := $(PWD)/build-wasm-deps
+ WASM_DEPS_DOWNLOAD := $(TOOLCHAIN_DIR)/.deps-download-wasm
+@@ -187,8 +189,8 @@
+ 		-DCMAKE_C_COMPILER_TARGET=wasm32-wasi \
+ 		-DFEATURES=normal \
+ 		-DCMAKE_C_FLAGS="$(WASM_CFLAGS_COMMON)" \
+-		-DCMAKE_C_FLAGS_RELEASE="-O0" \
+-		-DCMAKE_C_FLAGS_RELWITHDEBINFO="-O0" \
++		-DCMAKE_C_FLAGS_RELEASE="-O2" \
++		-DCMAKE_C_FLAGS_RELWITHDEBINFO="-O2 -g0" \
+ 		-DWASI_SHIM_DIR=$(PWD)/patches/wasi-shim/include \
+ 		-DCMAKE_PREFIX_PATH=$(WASM_DEPS_PREFIX) \
+ 		-DLUV_LIBRARY=$(WASM_LIB_DIR)/libluv.a \
+@@ -224,7 +226,7 @@
+ 		-DENABLE_JEMALLOC=OFF -DENABLE_WASMTIME=OFF \
+ 		-DENABLE_LTO=OFF \
+ 		-DDEPS_BUILD_DIR=$(WASM_DEPS_BUILD) \
+-		-DCMAKE_EXE_LINKER_FLAGS="$(WASM_LINK_FLAGS)" \
++		-DCMAKE_EXE_LINKER_FLAGS="$(WASM_LINK_FLAGS_NVIM)" \
+ 		-DCMAKE_SHARED_LINKER_FLAGS="$(WASM_LINK_FLAGS)"
+ 
+ wasm-deps: wasm-toolchain wasm-build-tools wasm-libs
+@@ -240,7 +242,7 @@
+ 		-DCMAKE_SYSROOT=$(WASI_SDK_ROOT)/share/wasi-sysroot \
+ 		-DCMAKE_BUILD_TYPE=Release \
+ 		-DCMAKE_PREFIX_PATH=$(WASM_DEPS_PREFIX) \
+-		-DUSE_BUNDLED_LUAJIT=OFF -DPREFER_LUA=ON -DUSE_BUNDLED_LUA=OFF -DUSE_BUNDLED_LIBUV=OFF -DUSE_BUNDLED_LUV=OFF \
++		-DUSE_BUNDLED_LUAJIT=OFF -DPREFER_LUA=ON -DUSE_BUNDLED_LUA=OFF -DUSE_BUNDLED_LIBUV=OFF -DUSE_BUNDLED_LUV=OFF -DUSE_BUNDLED_TS_PARSERS=OFF \
+ 		-DLUA_LIBRARY=$(WASM_LIB_DIR)/liblua.a \
+ 		-DLUA_INCLUDE_DIR=$(WASM_INCLUDE_DIR) \
+ 		-DLUV_LIBRARY=$(WASM_LIB_DIR)/libluv.a \
+@@ -280,6 +282,7 @@
+ 	@rm -rf $(LIBUV_SRC_DIR) $(LIBUV_BUILD_DIR)
+ 	tar -C $(WASM_DEPS_BUILD)/src -xf $(LIBUV_PATCHED_TAR)
+ 	@$(LUA) $(PWD)/scripts/patch/libuv_wasi_tail.lua $(LIBUV_SRC_DIR)
++	python3 $(ANNEAL_PATCHES)/patch_libuv_stub.py $(LIBUV_SRC_DIR)/src/wasi/stub.c $(ANNEAL_PATCHES)/libuv_stub_extra.c
+ 	$(CMAKE) -S $(LIBUV_SRC_DIR) -B $(LIBUV_BUILD_DIR) -G $(CMAKE_GENERATOR) \
+ 		-DCMAKE_PROJECT_INCLUDE=$(PWD)/cmake/wasm-overrides.cmake \
+ 		-DCMAKE_TOOLCHAIN_FILE=$(PWD)/cmake/toolchain-wasi.cmake \
+@@ -288,7 +291,7 @@
+ 	-DBUILD_TESTING=OFF \
+ 	-DBUILD_SHARED_LIBS=OFF \
+ 	-DCMAKE_INSTALL_PREFIX=$(WASM_DEPS_PREFIX) \
+-	-DCMAKE_C_FLAGS="$(WASM_EH_FLAGS) -D_WASI_EMULATED_SIGNAL -DNDEBUG -O0" \
++	-DCMAKE_C_FLAGS="$(WASM_EH_FLAGS) -D_WASI_EMULATED_SIGNAL -DNDEBUG -O2" \
+ 		-DCMAKE_EXE_LINKER_FLAGS="$(WASM_LINK_FLAGS)" \
+ 		-DCMAKE_SHARED_LINKER_FLAGS="$(WASM_LINK_FLAGS)"
+ 	$(CMAKE) --build $(LIBUV_BUILD_DIR) -- -j$(CMAKE_BUILD_JOBS)
+@@ -356,7 +359,7 @@
+ 		-DLIBUV_INCLUDE_DIR=$(WASM_INCLUDE_DIR) \
+ 		-DLUA_LIBRARY=$(WASM_LIB_DIR)/liblua.a \
+ 		-DLUA_INCLUDE_DIR=$(WASM_INCLUDE_DIR) \
+-		-DCMAKE_C_FLAGS="$(WASM_EH_FLAGS) -D_WASI_EMULATED_SIGNAL -DNDEBUG -O0 -I$(PATCH_DIR)/wasi-shim/include -include $(PATCH_DIR)/wasi-shim/wasi_env_shim.h" \
++		-DCMAKE_C_FLAGS="$(WASM_EH_FLAGS) -D_WASI_EMULATED_SIGNAL -DNDEBUG -O2 -I$(PATCH_DIR)/wasi-shim/include -include $(PATCH_DIR)/wasi-shim/wasi_env_shim.h" \
+ 		-DCMAKE_EXE_LINKER_FLAGS="$(WASM_LINK_FLAGS)" \
+ 		-DCMAKE_SHARED_LINKER_FLAGS="$(WASM_LINK_FLAGS)"
+ 	$(CMAKE) --build $(LUV_BUILD_DIR) -- -j$(CMAKE_BUILD_JOBS)
