@@ -1,3 +1,4 @@
+---@diagnostic disable: undefined-global
 -- Runs Vim tutor reps in a plain Neovim and records what each one leaves behind.
 -- Usage: nvim --clean --headless -l tools/vim/run_reps.lua IN.json OUT.json
 -- IN: [{id, lines: [..], cursor: [line, col] (1-based), keys: "vim key notation"}]

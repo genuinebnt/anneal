@@ -282,3 +282,13 @@ in one function only (`*` `cgn` `.`, skipping one), strip debug prints (`:g/prin
 | `p` `P` put | yanky: put, then `[y` `]y` cycle the history | 18 |
 | `Ctrl-h` `Ctrl-j` `Ctrl-k` `Ctrl-l` | move between windows and tmux panes | 92 |
 | `i` `a` text objects (`i"` `a(` `it` …) | mini.ai: the same objects, plus `f` function, `c` class, `a` argument, `n`/`l` next and last | 32, 33, 35, 37 |
+
+## Open follow-ups
+
+- Lowercase `a` (append after the cursor) is not taught in 01-05; add it to lesson 9 and re-check later pars.
+- `W` `B` `E` (WORD motions) are taught only as objects (`iW` `aW`); add them as motions, probably to lesson 3,
+  and re-run the par search on everything after it.
+- Lesson 12 (`u`, `Ctrl-r`) reps script a mistake first, because a rep starts with no undo history; skipping
+  the scripted mistake beats par. Needs a rep mode with a prepared undo history.
+- Lesson 34 swaps words separated by spaces (`daw b P`); comma-separated arguments are covered with `ci(`,
+  `daW` and `df<Space>`.

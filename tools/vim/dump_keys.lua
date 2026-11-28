@@ -1,3 +1,4 @@
+---@diagnostic disable: undefined-global
 local out = {}
 local function dump()
   local res = { maps = {}, groups = {} }
