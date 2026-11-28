@@ -20,19 +20,25 @@ Stats, Settings, Habits) in anneal's tokens. Content is `content/vim` (format an
 - **Progress (migration 0026, additive):** `vim_rep_results`, `vim_lesson_runs`, `vim_key_stats` (per-key EMA of rep time,
   alpha 0.1), `vim_key_reviews` (a key used in a rep over par comes back after 1, 3, 7, 21 days; a miss restarts it). All
   four are in the backup.
-- **Drill engine (`web/src/vim`, 2026-11-28): real Neovim, compiled to WebAssembly.** `tools/nvim-wasm/build.sh`
-  (Docker, pinned sources: MuNeNICK/nvim-wasm, Neovim c40cb2a, wasi-sdk 29) builds `nvim.wasm` (9.1 MB, 2.3 MB brotli)
-  and `nvim-runtime.tgz` (3.9 MB) into `web/public/nvim`; CI builds it once (cached by the folder's hash). The engine
-  (`web/src/vim/neovim`) runs it in a Worker on a SharedArrayBuffer stdin (the API sends COOP/COEP on every response),
-  draws its grid on a canvas in anneal's tokens and editor font, keeps one Neovim from the moment the Vim area opens,
-  and sets every rep up as `tools/vim/run_reps.lua` does (files, marks, windows; 24 by 160 for screen reps). A rep is
-  done when what verify.py checks holds. Keys are counted as typed; effort is a port of `tools/vim/effort.py`; stars,
-  ghost, goal time (1.5 times the ghost). Good habits: arrows, Home/End/paging and clicks stopped or marked; held keys do
-  not repeat. The CodeMirror drill engine is gone (the workspace editor keeps its own Vim mode).
+- **Drill engine (`web/src/vim`, 2026-11-28/29): real Neovim, compiled to WebAssembly.** `tools/nvim-wasm/build.sh`
+  (Docker, pinned sources and package versions: MuNeNICK/nvim-wasm, Neovim c40cb2a, wasi-sdk 29) builds `nvim.wasm`
+  (9.1 MB, 1.9 MB brotli) and `nvim-runtime.tar` (17 MB, 3.0 MB brotli), with `.br`/`.gz` beside each, into
+  `web/public/nvim`; CI builds it once (cached by the folder's hash); the web build stops without it; the API serves
+  `/nvim/` as built. The engine (`web/src/vim/neovim`) gives every rep a fresh Neovim in a Worker (the next boots while
+  a rep runs; module compiled once, runtime shared), set up by `rep.lua`, the module `tools/vim/run_reps.lua` uses for
+  the checker. A rep is done when Neovim, idle, reports verify.py's checks having read all the input sent. Screen reps
+  run on the checker's 24 rows; everything else fits the pane at the learner's font. The canvas shows text rows, the
+  status line only with two windows, the command line only in use. Keys are counted as typed; Option/AltGr characters
+  and input-method text are typed as text; `:q` restarts the rep with a notice; no isolation (Safari) is a message.
 - **Browser check:** `node tools/vim/verify_engine.mjs` types every published rep's par into that engine in headless
-  Chrome (CI job "Vim drills on the browser's Neovim"); `--native` compares every field with `nvim --clean`. Last run:
-  1,728 of 1,728 reps (Basics 568, Jungle 960, Get there 200) identical to native, 0 divergences. Every checked rep is
-  scored in the browser now; only `verify = false` reps are for your own Neovim. Run it after changing reps.
+  Chrome at a small pane and the owner's font (CI job "Vim drills on the browser's Neovim"); `--native` compares every
+  field with `nvim --clean`. Last run: 1,728 of 1,728 reps (Basics 568, Jungle 960, Get there 200) identical to
+  native, 0 divergences. Every checked rep is scored in the browser; only `verify = false` reps are for your own
+  Neovim. Run it after changing reps.
+- **Engine review (2026-11-29, scratchpad/REVIEW_ENGINE.md):** every item fixed with a test (e2e: click, Alt chord,
+  leaks across reps, `:q`, input method, look, split font, no isolation; API: `/nvim/` serving; unit: msgpack chunks,
+  keys, grid sizes). Not done: apt pinned by version, not by Ubuntu's snapshot (unreachable from the build); the x86
+  build checked only through its toolchain checksums and host build under emulation (CI builds it fully).
 - **Review fixes (2026-11-28):** the server works out par, effort, the ghost and stars (effort ported to Rust, checked on
   the shared fixture) and refuses Neovim-only reps, impossibly fast reps and locked lessons; every practised key is
   reviewed at 1/3/7/21 days; good habits coach (let through and marked) or strict (stopped); focus mode is one screen.
