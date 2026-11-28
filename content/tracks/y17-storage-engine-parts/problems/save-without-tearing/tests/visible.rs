@@ -88,7 +88,12 @@ impl Sim {
             ops.push(Op::SyncFile(name.clone()));
         }
         ops.push(Op::SyncDir);
-        Sim { files: files.clone(), ops, calls: 0, fail_at: None }
+        Sim {
+            files: files.clone(),
+            ops,
+            calls: 0,
+            fail_at: None,
+        }
     }
     fn step(&mut self) -> io::Result<()> {
         let n = self.calls;
@@ -99,7 +104,11 @@ impl Sim {
         Ok(())
     }
     fn exists(&self, name: &str) -> io::Result<()> {
-        if self.files.contains_key(name) { Ok(()) } else { Err(io::Error::from(io::ErrorKind::NotFound)) }
+        if self.files.contains_key(name) {
+            Ok(())
+        } else {
+            Err(io::Error::from(io::ErrorKind::NotFound))
+        }
     }
 }
 
@@ -113,7 +122,11 @@ impl Disk for Sim {
     fn write(&mut self, name: &str, bytes: &[u8]) -> io::Result<()> {
         let failed = self.step();
         self.exists(name)?;
-        let kept = if failed.is_err() { &bytes[..bytes.len() / 2] } else { bytes };
+        let kept = if failed.is_err() {
+            &bytes[..bytes.len() / 2]
+        } else {
+            bytes
+        };
         self.files.get_mut(name).unwrap().extend_from_slice(kept);
         self.ops.push(Op::Write(name.to_string(), kept.to_vec()));
         failed
@@ -158,7 +171,9 @@ impl Disk for Sim {
 
 #[allow(dead_code)]
 fn files(list: &[(&str, &[u8])]) -> Files {
-    list.iter().map(|(n, b)| (n.to_string(), b.to_vec())).collect()
+    list.iter()
+        .map(|(n, b)| (n.to_string(), b.to_vec()))
+        .collect()
 }
 
 /// Cuts the power at every moment of `ops` from `from` on. Every disk left behind must recover to one of `allowed`, and
@@ -170,10 +185,23 @@ fn every_cut(story: &str, ops: &[Op], from: usize, allowed: &[Option<(u64, Vec<u
             let mut disk = Sim::holding(&left);
             let got = recover(&mut disk).map_err(|e| e.kind());
             let ok = matches!(&got, Ok(found) if allowed.contains(found));
-            check!(format!("{story}; power cut after {:?}; disk then {left:?}; recover gave {got:?}", &ops[..cut]), ok, true);
+            check!(
+                format!(
+                    "{story}; power cut after {:?}; disk then {left:?}; recover gave {got:?}",
+                    &ops[..cut]
+                ),
+                ok,
+                true
+            );
             for again in after_power_cut(&disk.ops) {
                 let twice = recover(&mut Sim::holding(&again)).map_err(|e| e.kind());
-                check!(format!("{story}; disk {left:?}, recovered, then a second cut leaving {again:?}"), twice, got.clone());
+                check!(
+                    format!(
+                        "{story}; disk {left:?}, recovered, then a second cut leaving {again:?}"
+                    ),
+                    twice,
+                    got.clone()
+                );
             }
         }
     }
@@ -210,10 +238,21 @@ impl Drop for TempDir {
 fn versions_count_up() {
     let mut disk = Sim::default();
     check!("an empty disk", recover(&mut disk).unwrap(), None);
-    let numbers = (save(&mut disk, b"one").unwrap(), save(&mut disk, b"two").unwrap());
+    let numbers = (
+        save(&mut disk, b"one").unwrap(),
+        save(&mut disk, b"two").unwrap(),
+    );
     check!("two saves", numbers, (1, 2));
-    check!("recover", recover(&mut disk).unwrap(), Some((2, b"two".to_vec())));
-    check!("only the newest is kept", disk.files.clone(), files(&[("state-2", b"two")]));
+    check!(
+        "recover",
+        recover(&mut disk).unwrap(),
+        Some((2, b"two".to_vec()))
+    );
+    check!(
+        "only the newest is kept",
+        disk.files.clone(),
+        files(&[("state-2", b"two")])
+    );
 }
 
 #[test]
@@ -222,7 +261,12 @@ fn a_power_cut_during_the_second_save() {
     save(&mut disk, b"old").unwrap();
     let before = disk.ops.len();
     save(&mut disk, b"new").unwrap();
-    every_cut("old saved, saving new", &disk.ops, before, &[Some((1, b"old".to_vec())), Some((2, b"new".to_vec()))]);
+    every_cut(
+        "old saved, saving new",
+        &disk.ops,
+        before,
+        &[Some((1, b"old".to_vec())), Some((2, b"new".to_vec()))],
+    );
 }
 
 #[test]
@@ -231,15 +275,27 @@ fn after_ok_the_new_version_is_safe() {
     save(&mut disk, b"old").unwrap();
     save(&mut disk, b"new").unwrap();
     for left in after_power_cut(&disk.ops) {
-        check!(format!("{left:?}"), recover(&mut Sim::holding(&left)).unwrap(), Some((2, b"new".to_vec())));
+        check!(
+            format!("{left:?}"),
+            recover(&mut Sim::holding(&left)).unwrap(),
+            Some((2, b"new".to_vec()))
+        );
     }
 }
 
 #[test]
 fn an_unfinished_save_is_not_a_version() {
     let mut disk = Sim::holding(&files(&[("state-1", b"good"), ("state-2.tmp", b"ha")]));
-    check!("state-1 and a leftover", recover(&mut disk).unwrap(), Some((1, b"good".to_vec())));
-    check!("the leftover is removed", disk.files.clone(), files(&[("state-1", b"good")]));
+    check!(
+        "state-1 and a leftover",
+        recover(&mut disk).unwrap(),
+        Some((1, b"good".to_vec()))
+    );
+    check!(
+        "the leftover is removed",
+        disk.files.clone(),
+        files(&[("state-1", b"good")])
+    );
 }
 
 #[test]
@@ -249,5 +305,9 @@ fn a_real_directory() {
     save(&mut disk, b"a").unwrap();
     save(&mut disk, b"b").unwrap();
     let mut disk = DirDisk::open(dir.join("settings")).unwrap();
-    check!("saved twice, reopened", recover(&mut disk).unwrap(), Some((2, b"b".to_vec())));
+    check!(
+        "saved twice, reopened",
+        recover(&mut disk).unwrap(),
+        Some((2, b"b".to_vec()))
+    );
 }

@@ -15,10 +15,18 @@ fn parse(bytes: &[u8]) -> Parsed {
 fn whole(bytes: &[u8]) -> Request {
     match parse(bytes) {
         Parsed::Done(request, used) => {
-            assert_eq!(used, bytes.len(), "bytes used by {:?}", String::from_utf8_lossy(bytes));
+            assert_eq!(
+                used,
+                bytes.len(),
+                "bytes used by {:?}",
+                String::from_utf8_lossy(bytes)
+            );
             request
         }
-        other => panic!("expected a whole request from {:?}, got {other:?}", String::from_utf8_lossy(bytes)),
+        other => panic!(
+            "expected a whole request from {:?}, got {other:?}",
+            String::from_utf8_lossy(bytes)
+        ),
     }
 }
 
@@ -28,7 +36,14 @@ fn bad(status: u16, bytes: &[u8]) {
         Parsed::Bad(e) => Some(e.status()),
         _ => None,
     };
-    check!(format!("{:?}", String::from_utf8_lossy(&bytes[..bytes.len().min(200)])), got, Some(status));
+    check!(
+        format!(
+            "{:?}",
+            String::from_utf8_lossy(&bytes[..bytes.len().min(200)])
+        ),
+        got,
+        Some(status)
+    );
 }
 
 /// A request built by hand, for calling handlers directly.
@@ -39,7 +54,10 @@ fn request(method: &str, path: &str, headers: &[(&str, &str)]) -> Request {
         path: path.to_string(),
         query: String::new(),
         minor: 1,
-        headers: headers.iter().map(|(k, v)| (k.to_ascii_lowercase(), v.to_string())).collect(),
+        headers: headers
+            .iter()
+            .map(|(k, v)| (k.to_ascii_lowercase(), v.to_string()))
+            .collect(),
         body: Vec::new(),
     }
 }
@@ -56,10 +74,16 @@ struct Wire {
 #[allow(dead_code)]
 impl Wire {
     fn header(&self, name: &str) -> Option<&str> {
-        self.headers.iter().find(|(k, _)| k.eq_ignore_ascii_case(name)).map(|(_, v)| v.as_str())
+        self.headers
+            .iter()
+            .find(|(k, _)| k.eq_ignore_ascii_case(name))
+            .map(|(_, v)| v.as_str())
     }
     fn count(&self, name: &str) -> usize {
-        self.headers.iter().filter(|(k, _)| k.eq_ignore_ascii_case(name)).count()
+        self.headers
+            .iter()
+            .filter(|(k, _)| k.eq_ignore_ascii_case(name))
+            .count()
     }
     fn text(&self) -> String {
         String::from_utf8_lossy(&self.body).into_owned()
@@ -76,18 +100,27 @@ struct Reader<R: std::io::Read> {
 #[allow(dead_code)]
 impl<R: std::io::Read> Reader<R> {
     fn new(source: R) -> Self {
-        Reader { source, buf: Vec::new() }
+        Reader {
+            source,
+            buf: Vec::new(),
+        }
     }
 
     fn fill(&mut self) -> Result<(), String> {
         let mut chunk = [0u8; 8192];
         match self.source.read(&mut chunk) {
-            Ok(0) => Err(format!("the stream ended; unread bytes: {:?}", String::from_utf8_lossy(&self.buf))),
+            Ok(0) => Err(format!(
+                "the stream ended; unread bytes: {:?}",
+                String::from_utf8_lossy(&self.buf)
+            )),
             Ok(n) => {
                 self.buf.extend_from_slice(&chunk[..n]);
                 Ok(())
             }
-            Err(e) => Err(format!("read failed: {e}; unread bytes: {:?}", String::from_utf8_lossy(&self.buf))),
+            Err(e) => Err(format!(
+                "read failed: {e}; unread bytes: {:?}",
+                String::from_utf8_lossy(&self.buf)
+            )),
         }
     }
 
@@ -117,20 +150,34 @@ impl<R: std::io::Read> Reader<R> {
         if !first.starts_with("HTTP/1.1 ") {
             return Err(format!("bad status line {first:?}"));
         }
-        let status: u16 = first.split(' ').nth(1).and_then(|s| s.parse().ok()).ok_or_else(|| format!("bad status line {first:?}"))?;
+        let status: u16 = first
+            .split(' ')
+            .nth(1)
+            .and_then(|s| s.parse().ok())
+            .ok_or_else(|| format!("bad status line {first:?}"))?;
         let mut headers = Vec::new();
         for line in lines {
-            let (k, v) = line.split_once(':').ok_or_else(|| format!("bad header line {line:?}"))?;
+            let (k, v) = line
+                .split_once(':')
+                .ok_or_else(|| format!("bad header line {line:?}"))?;
             headers.push((k.trim().to_string(), v.trim().to_string()));
         }
-        let mut wire = Wire { status, headers, body: Vec::new() };
+        let mut wire = Wire {
+            status,
+            headers,
+            body: Vec::new(),
+        };
         if head_only || status < 200 || status == 204 || status == 304 {
             return Ok(wire);
         }
-        if wire.header("transfer-encoding").is_some_and(|v| v.eq_ignore_ascii_case("chunked")) {
+        if wire
+            .header("transfer-encoding")
+            .is_some_and(|v| v.eq_ignore_ascii_case("chunked"))
+        {
             loop {
                 let line = self.until(b"\r\n")?;
-                let size = usize::from_str_radix(&String::from_utf8_lossy(&line), 16).map_err(|e| format!("bad chunk size: {e}"))?;
+                let size = usize::from_str_radix(&String::from_utf8_lossy(&line), 16)
+                    .map_err(|e| format!("bad chunk size: {e}"))?;
                 if size == 0 {
                     if !self.until(b"\r\n")?.is_empty() {
                         return Err("unexpected trailer".into());
@@ -143,8 +190,12 @@ impl<R: std::io::Read> Reader<R> {
                 }
             }
         }
-        let length = wire.header("content-length").ok_or("a response with a body needs Content-Length or chunked encoding")?;
-        let n: usize = length.parse().map_err(|_| format!("bad Content-Length {length:?}"))?;
+        let length = wire
+            .header("content-length")
+            .ok_or("a response with a body needs Content-Length or chunked encoding")?;
+        let n: usize = length
+            .parse()
+            .map_err(|_| format!("bad Content-Length {length:?}"))?;
         wire.body = self.take(n)?;
         Ok(wire)
     }
@@ -164,7 +215,11 @@ impl<R: std::io::Read> Reader<R> {
 fn decode(bytes: &[u8], head_only: bool) -> Wire {
     let mut reader = Reader::new(bytes);
     let wire = reader.next(head_only).unwrap_or_else(|e| panic!("{e}"));
-    assert!(reader.at_end(), "bytes left after the response: {:?}", String::from_utf8_lossy(&reader.buf));
+    assert!(
+        reader.at_end(),
+        "bytes left after the response: {:?}",
+        String::from_utf8_lossy(&reader.buf)
+    );
     wire
 }
 
@@ -184,7 +239,9 @@ impl Client {
         s.set_read_timeout(Some(PATIENCE)).unwrap();
         s.set_write_timeout(Some(PATIENCE)).unwrap();
         s.set_nodelay(true).unwrap();
-        Client { reader: Reader::new(s) }
+        Client {
+            reader: Reader::new(s),
+        }
     }
     fn send(&mut self, bytes: &[u8]) {
         use std::io::Write as _;
@@ -213,7 +270,10 @@ impl Client {
         use std::io::Read as _;
         let mut out = std::mem::take(&mut self.reader.buf);
         if let Err(e) = self.reader.source.read_to_end(&mut out) {
-            panic!("the connection did not end cleanly: {e}; read so far: {:?}", String::from_utf8_lossy(&out));
+            panic!(
+                "the connection did not end cleanly: {e}; read so far: {:?}",
+                String::from_utf8_lossy(&out)
+            );
         }
         out
     }
@@ -258,14 +318,20 @@ impl Gate {
         let (lock, cv) = &*self.0;
         let state = lock.lock().unwrap();
         let (state, _) = cv.wait_timeout_while(state, PATIENCE, |s| s.1 < n).unwrap();
-        assert!(state.1 >= n, "only {} of {n} requests reached the handler", state.1);
+        assert!(
+            state.1 >= n,
+            "only {} of {n} requests reached the handler",
+            state.1
+        );
     }
 }
 
 fn app(gate: Gate) -> App {
     let mut r = Router::new();
     r.add("GET", "/hello", |_, _| Response::text(200, "hello"));
-    r.add("GET", "/echo/:word", |_, p| Response::text(200, p.get("word").unwrap_or("").to_string()));
+    r.add("GET", "/echo/:word", |_, p| {
+        Response::text(200, p.get("word").unwrap_or("").to_string())
+    });
     r.add("GET", "/block", move |_, _| {
         gate.pass();
         Response::text(200, "released")
@@ -275,7 +341,15 @@ fn app(gate: Gate) -> App {
 }
 
 fn start(workers: usize, queue_cap: usize, gate: &Gate) -> Server {
-    Server::start(Config { workers, queue_cap, ..Config::default() }, app(gate.clone())).expect("start")
+    Server::start(
+        Config {
+            workers,
+            queue_cap,
+            ..Config::default()
+        },
+        app(gate.clone()),
+    )
+    .expect("start")
 }
 
 fn ask(addr: std::net::SocketAddr, path: &str) -> Client {
@@ -297,9 +371,15 @@ fn exactly_the_queue_waits_and_the_rest_are_refused() {
         busy.push(ask(server.addr(), "/block"));
         gate.wait_for(n);
     }
-    let waiting: Vec<Client> = (0..3).map(|i| ask(server.addr(), &format!("/echo/w{i}"))).collect();
+    let waiting: Vec<Client> = (0..3)
+        .map(|i| ask(server.addr(), &format!("/echo/w{i}")))
+        .collect();
     for i in 0..4 {
-        check!(format!("extra {i}"), reply(ask(server.addr(), "/hello")).status, 503);
+        check!(
+            format!("extra {i}"),
+            reply(ask(server.addr(), "/hello")).status,
+            503
+        );
     }
     gate.open();
     for c in busy {
@@ -361,7 +441,11 @@ fn silent_refused_clients_do_not_stop_others_being_answered() {
     }
     gate.open();
     drop((reply(busy), reply(waiting)));
-    check!("and the server still serves", fetch(server.addr(), "/hello").status, 200);
+    check!(
+        "and the server still serves",
+        fetch(server.addr(), "/hello").status,
+        200
+    );
 }
 
 #[test]
@@ -385,7 +469,11 @@ fn many_clients_each_get_their_own_answer() {
     let server = start(4, 64, &gate);
     let addr = server.addr();
     let threads: Vec<_> = (0..8)
-        .map(|t| std::thread::spawn(move || (0..30).all(|i| fetch(addr, &format!("/echo/{t}x{i}")).text() == format!("{t}x{i}"))))
+        .map(|t| {
+            std::thread::spawn(move || {
+                (0..30).all(|i| fetch(addr, &format!("/echo/{t}x{i}")).text() == format!("{t}x{i}"))
+            })
+        })
         .collect();
     for (t, h) in threads.into_iter().enumerate() {
         check!(format!("client thread {t}"), h.join().unwrap(), true);
@@ -410,11 +498,17 @@ fn queued_connections_are_served_even_when_one_before_them_panics() {
     let busy = ask(server.addr(), "/block");
     gate.wait_for(1);
     let boom = ask(server.addr(), "/boom");
-    let after: Vec<Client> = (0..3).map(|i| ask(server.addr(), &format!("/echo/{i}"))).collect();
+    let after: Vec<Client> = (0..3)
+        .map(|i| ask(server.addr(), &format!("/echo/{i}")))
+        .collect();
     gate.open();
     drop((reply(busy), boom.everything()));
     for (i, c) in after.into_iter().enumerate() {
-        check!(format!("after the panic {i}"), reply(c).text(), i.to_string());
+        check!(
+            format!("after the panic {i}"),
+            reply(c).text(),
+            i.to_string()
+        );
     }
 }
 
@@ -423,7 +517,9 @@ fn one_worker_and_a_deep_queue() {
     let gate = Gate::default();
     gate.open();
     let server = start(1, 32, &gate);
-    let all: Vec<Client> = (0..20).map(|i| ask(server.addr(), &format!("/echo/{i}"))).collect();
+    let all: Vec<Client> = (0..20)
+        .map(|i| ask(server.addr(), &format!("/echo/{i}")))
+        .collect();
     for (i, c) in all.into_iter().enumerate() {
         check!(format!("{i}"), reply(c).text(), i.to_string());
     }

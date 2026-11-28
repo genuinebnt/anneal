@@ -26,5 +26,8 @@ where
     I: IntoIterator,
     I::Item: AsRef<str>,
 {
-    words.into_iter().filter(|w| w.as_ref().eq_ignore_ascii_case(needle)).count()
+    words
+        .into_iter()
+        .filter(|w| w.as_ref().eq_ignore_ascii_case(needle))
+        .count()
 }

@@ -1,16 +1,18 @@
 use solution::*;
 
-use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::panic::{catch_unwind, AssertUnwindSafe};
 
 #[test]
 fn nested_rollbacks() {
     let mut v = vec![];
     with_rollback(&mut v, |v| {
         v.push(1);
-        let _ = catch_unwind(AssertUnwindSafe(|| with_rollback(v, |v| {
-            v.push(2);
-            panic!("inner");
-        })));
+        let _ = catch_unwind(AssertUnwindSafe(|| {
+            with_rollback(v, |v| {
+                v.push(2);
+                panic!("inner");
+            })
+        }));
         v.push(3);
     });
     check!("outer keeps 1 and 3; inner rolls back 2", v, vec![1, 3]);
@@ -19,8 +21,12 @@ fn nested_rollbacks() {
 #[test]
 fn panic_keeps_propagating() {
     let mut v = vec![1];
-    let r = catch_unwind(AssertUnwindSafe(|| with_rollback(&mut v, |_| panic!("boom"))));
-    let msg = r.err().and_then(|e| e.downcast_ref::<&str>().map(|s| s.to_string()));
+    let r = catch_unwind(AssertUnwindSafe(|| {
+        with_rollback(&mut v, |_| panic!("boom"))
+    }));
+    let msg = r
+        .err()
+        .and_then(|e| e.downcast_ref::<&str>().map(|s| s.to_string()));
     check!("f panics with \"boom\"", msg, Some("boom".to_string()));
 }
 
@@ -40,10 +46,12 @@ fn outer_panic_undoes_inner_success() {
 #[test]
 fn empty_and_panic() {
     let mut v = vec![];
-    let _ = catch_unwind(AssertUnwindSafe(|| with_rollback(&mut v, |v| {
-        v.push(9);
-        panic!("boom");
-    })));
+    let _ = catch_unwind(AssertUnwindSafe(|| {
+        with_rollback(&mut v, |v| {
+            v.push(9);
+            panic!("boom");
+        })
+    }));
     check!("v = [], f pushes 9 then panics", v, Vec::<i32>::new());
 }
 
@@ -58,10 +66,12 @@ fn success_without_pushes() {
 fn success_then_panic() {
     let mut v = vec![];
     with_rollback(&mut v, |v| v.push(1));
-    let _ = catch_unwind(AssertUnwindSafe(|| with_rollback(&mut v, |v| {
-        v.push(2);
-        panic!("boom");
-    })));
+    let _ = catch_unwind(AssertUnwindSafe(|| {
+        with_rollback(&mut v, |v| {
+            v.push(2);
+            panic!("boom");
+        })
+    }));
     with_rollback(&mut v, |v| v.push(3));
     check!("push 1 ok, push 2 panics, push 3 ok", v, vec![1, 3]);
 }
@@ -69,11 +79,17 @@ fn success_then_panic() {
 #[test]
 fn big_rollback() {
     let mut v: Vec<i32> = (0..1000).collect();
-    let _ = catch_unwind(AssertUnwindSafe(|| with_rollback(&mut v, |v| {
-        v.extend(0..200_000);
-        panic!("boom");
-    })));
-    check!("v = 0..1000, f pushes 200000 then panics", (v.len(), v[999]), (1000, 999));
+    let _ = catch_unwind(AssertUnwindSafe(|| {
+        with_rollback(&mut v, |v| {
+            v.extend(0..200_000);
+            panic!("boom");
+        })
+    }));
+    check!(
+        "v = 0..1000, f pushes 200000 then panics",
+        (v.len(), v[999]),
+        (1000, 999)
+    );
 }
 
 #[test]
@@ -90,12 +106,14 @@ fn random_vs_model() {
             want.extend(&pushes);
         }
         let input = format!("v = {v:?}, f pushes {pushes:?}, panics: {fails}");
-        let _ = catch_unwind(AssertUnwindSafe(|| with_rollback(&mut v, |v| {
-            v.extend(&pushes);
-            if fails {
-                panic!("random");
-            }
-        })));
+        let _ = catch_unwind(AssertUnwindSafe(|| {
+            with_rollback(&mut v, |v| {
+                v.extend(&pushes);
+                if fails {
+                    panic!("random");
+                }
+            })
+        }));
         check!(input, v, want);
     }
 }

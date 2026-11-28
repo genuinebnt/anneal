@@ -1,3 +1,6 @@
+// This bug also trips a deny-by-default clippy lint, and Submit runs clippy first. The lint is allowed
+// here so that `anneal verify` sees a test catch the bug.
+#![allow(clippy::never_loop)]
 use std::future::Future;
 use std::pin::pin;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -25,7 +28,10 @@ impl Wake for ThreadWaker {
 /// Runs `fut` to completion on the current thread, sleeping (not spinning) while it is pending.
 pub fn block_on<F: Future>(fut: F) -> F::Output {
     let mut fut = pin!(fut); // pinned on this stack frame: the future never moves again
-    let tw = Arc::new(ThreadWaker { thread: thread::current(), woken: AtomicBool::new(false) });
+    let tw = Arc::new(ThreadWaker {
+        thread: thread::current(),
+        woken: AtomicBool::new(false),
+    });
     let waker = Waker::from(tw.clone());
     let mut cx = Context::from_waker(&waker);
     loop {

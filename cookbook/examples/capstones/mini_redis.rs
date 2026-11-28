@@ -6424,9 +6424,15 @@ fn t_regressions() {
 
 // ================================================================ 15. measurements and the demo session
 
+/// How long each benchmark cell runs. The benchmarks are TIME-BOXED (run for a fixed window, count the ops done)
+/// rather than op-boxed (do N ops, time them): ops/s comes out the same, but the run time no longer depends on how
+/// busy the machine is. A fixed op count under a loaded CPU (every round trip waits for the scheduler) can take
+/// 10x longer and trip the step watchdog. Only the printed numbers vary; nothing asserts on them.
+const BENCH_WINDOW: Duration = Duration::from_millis(250);
+
 /// The concurrency-model question in miniature (no sockets, so only the coordination cost is measured).
 fn bench_models() {
-    const OPS: usize = 100_000;
+    const OPS: usize = 100_000; // upper bound per thread; the time window usually ends the run first
     let executor = |threads: usize, batch: usize| -> f64 {
         let (tx, rx) = xc::unbounded::<(Vec<(u64, bool)>, xc::Sender<u64>)>();
         let exec = std::thread::spawn(move || {
@@ -6443,51 +6449,64 @@ fn bench_models() {
             }
         });
         let t0 = Instant::now();
-        std::thread::scope(|s| {
-            for t in 0..threads {
-                let tx = tx.clone();
-                s.spawn(move || {
-                    let (rtx, rrx) = xc::bounded(1);
-                    let mut rng = Rng(t as u64 + 1);
-                    let mut i = 0;
-                    while i < OPS {
-                        let k = batch.min(OPS - i);
-                        let reqs = (0..k)
-                            .map(|_| (rng.below(10_000), rng.chance(50)))
-                            .collect();
-                        tx.send((reqs, rtx.clone())).unwrap();
-                        rrx.recv().unwrap();
-                        i += k;
-                    }
-                });
-            }
+        let deadline = t0 + BENCH_WINDOW;
+        let done: usize = std::thread::scope(|s| {
+            let workers: Vec<_> = (0..threads)
+                .map(|t| {
+                    let tx = tx.clone();
+                    s.spawn(move || {
+                        let (rtx, rrx) = xc::bounded(1);
+                        let mut rng = Rng(t as u64 + 1);
+                        let mut i = 0;
+                        while i < OPS && Instant::now() < deadline {
+                            let k = batch.min(OPS - i);
+                            let reqs = (0..k)
+                                .map(|_| (rng.below(10_000), rng.chance(50)))
+                                .collect();
+                            tx.send((reqs, rtx.clone())).unwrap();
+                            rrx.recv().unwrap();
+                            i += k;
+                        }
+                        i
+                    })
+                })
+                .collect();
+            workers.into_iter().map(|w| w.join().unwrap()).sum()
         });
         drop(tx);
         exec.join().unwrap();
-        (threads * OPS) as f64 / t0.elapsed().as_secs_f64()
+        done as f64 / t0.elapsed().as_secs_f64()
     };
     let sharded = |threads: usize| -> f64 {
         let shards: Vec<parking_lot::Mutex<HashMap<u64, u64>>> =
             (0..16).map(|_| Default::default()).collect();
         let t0 = Instant::now();
-        std::thread::scope(|s| {
-            for t in 0..threads {
-                let shards = &shards;
-                s.spawn(move || {
-                    let mut rng = Rng(t as u64 + 1);
-                    for _ in 0..OPS {
-                        let (k, w) = (rng.below(10_000), rng.chance(50));
-                        let mut g = shards[(k % 16) as usize].lock();
-                        if w {
-                            g.insert(k, k);
-                        } else {
-                            g.get(&k);
+        let deadline = t0 + BENCH_WINDOW;
+        let done: usize = std::thread::scope(|s| {
+            let workers: Vec<_> = (0..threads)
+                .map(|t| {
+                    let shards = &shards;
+                    s.spawn(move || {
+                        let mut rng = Rng(t as u64 + 1);
+                        let mut i = 0;
+                        // check the clock once per 1024 ops: Instant::now() would otherwise dominate a lock+insert
+                        while i < OPS && (i % 1024 != 0 || Instant::now() < deadline) {
+                            let (k, w) = (rng.below(10_000), rng.chance(50));
+                            let mut g = shards[(k % 16) as usize].lock();
+                            if w {
+                                g.insert(k, k);
+                            } else {
+                                g.get(&k);
+                            }
+                            i += 1;
                         }
-                    }
-                });
-            }
+                        i
+                    })
+                })
+                .collect();
+            workers.into_iter().map(|w| w.join().unwrap()).sum()
         });
-        (threads * OPS) as f64 / t0.elapsed().as_secs_f64()
+        done as f64 / t0.elapsed().as_secs_f64()
     };
     println!(
         "  {:<44}{:>14}{:>14}",
@@ -6513,14 +6532,25 @@ fn bench_models() {
     );
 }
 
-async fn bench_ops(addr: SocketAddr, conns: usize, each: usize, set: bool, depth: usize) -> f64 {
+/// Ops/s: every connection sends pipelines of `depth` commands until it has sent `each` or the `window` closes
+/// (None = no window: always send all `each`), and the total completed is divided by the elapsed time.
+/// The last round trip may end after the window.
+async fn bench_ops(
+    addr: SocketAddr,
+    conns: usize,
+    each: usize,
+    set: bool,
+    depth: usize,
+    window: Option<Duration>,
+) -> f64 {
     let t0 = Instant::now();
+    let deadline = window.map(|w| t0 + w);
     let mut tasks = JoinSet::new();
     for t in 0..conns {
         tasks.spawn(async move {
             let mut c = Client::connect(addr).await.unwrap();
             let mut i = 0;
-            while i < each {
+            while i < each && deadline.is_none_or(|d| Instant::now() < d) {
                 let k = depth.min(each - i);
                 let cmds: Vec<Vec<String>> = (0..k)
                     .map(|j| {
@@ -6535,12 +6565,14 @@ async fn bench_ops(addr: SocketAddr, conns: usize, each: usize, set: bool, depth
                 c.pipeline(&cmds).await.unwrap();
                 i += k;
             }
+            i
         });
     }
+    let mut done = 0;
     while let Some(r) = tasks.join_next().await {
-        r.unwrap();
+        done += r.unwrap();
     }
-    (conns * each) as f64 / t0.elapsed().as_secs_f64()
+    done as f64 / t0.elapsed().as_secs_f64()
 }
 
 async fn t_server_shutdown_failure() {
@@ -6634,14 +6666,22 @@ async fn t_session_and_bench() {
         }
     }
     println!("  --- throughput (loopback, release build; machine dependent) ---");
-    let _ = bench_ops(srv.addr, 1, 2000, true, 1).await; // warm up
+    // warm up, and SET every bench key (1000 of them) so the GET runs below always hit
+    let _ = bench_ops(srv.addr, 1, 1000, true, 100, None).await;
+    assert_eq!(
+        c.cmd(&["EXISTS", "bench:0", "bench:999"]).await.unwrap(),
+        Frame::Int(2),
+        "warm-up did not set the bench keys"
+    );
+    // `each` is only a cap per connection: every cell runs for at most BENCH_WINDOW (plus one round trip)
+    let w = Some(BENCH_WINDOW);
     for (conns, each, depth, label) in [
         (1, 20_000, 1, "1 conn, no pipelining"),
         (50, 2_000, 1, "50 conns, no pipelining"),
         (1, 100_000, 100, "1 conn, pipeline depth 100"),
     ] {
-        let set = bench_ops(srv.addr, conns, each, true, depth).await;
-        let get = bench_ops(srv.addr, conns, each, false, depth).await;
+        let set = bench_ops(srv.addr, conns, each, true, depth, w).await;
+        let get = bench_ops(srv.addr, conns, each, false, depth, w).await;
         println!("  {label:<28} SET {set:>10.0} ops/s   GET {get:>10.0} ops/s");
     }
     srv.shutdown().await.unwrap();
@@ -6653,13 +6693,16 @@ async fn sub_first(sub: &mut Client, cmd: &[&str]) -> Frame {
 
 // ================================================================ 16. main
 
+/// A HANG detector, not a speed check: a deadlocked step fails with its name instead of running forever. It must sit
+/// far above the slowest honest run, because a step's wall time grows with CPU load and disk contention (the AOF step
+/// makes about a hundred fsyncs, F_FULLFSYNC on macOS, and restarts the server ~60 times: 2 s idle, up to ~18 s seen on
+/// a loaded machine). Benchmarks are time-boxed instead (BENCH_WINDOW), so they never get near it.
+const STEP_WATCHDOG: Duration = Duration::from_secs(60);
+
 async fn step<F: std::future::Future<Output = ()>>(name: &str, f: F) {
     println!("== {name}");
     let t0 = Instant::now();
-    if tokio::time::timeout(Duration::from_secs(25), f)
-        .await
-        .is_err()
-    {
+    if tokio::time::timeout(STEP_WATCHDOG, f).await.is_err() {
         panic!("step '{name}' timed out");
     }
     println!("   ({:.2}s)", t0.elapsed().as_secs_f64());

@@ -1,4 +1,4 @@
-from author import T, write_track
+from author import T, allow, write_track
 
 P = []
 
@@ -2722,7 +2722,7 @@ P.append(write(
     source="DP17", related=("L5", "L7", "M1"),
     wrong=dict(
         locks_on_second_failure=user_solution(lock_at="2"),
-        keeps_failures_after_success=user_solution(reset_on_success="self.failures"),
+        keeps_failures_after_success=allow(['self_assignment'], user_solution(reset_on_success="self.failures")),
         accepts_uppercase=user_solution(valid_tail="c.is_ascii_alphanumeric() || c == '_'"),
         default_username=user_solution(extra="\nimpl Default for Username {\n    fn default() -> Self {\n        Username(\"user\".to_string())\n    }\n}\n"),
     ),

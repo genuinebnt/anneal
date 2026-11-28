@@ -17,7 +17,16 @@ impl Books {
         let version = self.versions.entry(stream.into()).or_default();
         *version += 1;
         let new = NewEvent::current(cmd, 0, self.lines.len() as u64 * 1000, &event);
-        self.lines.push(Stored { pos: self.lines.len() as u64, stream: stream.into(), version: *version, cmd, print: 0, ts: new.ts, schema: new.schema, payload: new.payload });
+        self.lines.push(Stored {
+            pos: self.lines.len() as u64,
+            stream: stream.into(),
+            version: *version,
+            cmd,
+            print: 0,
+            ts: new.ts,
+            schema: new.schema,
+            payload: new.payload,
+        });
         self.lines.len() as u64 - 1
     }
     /// A line made by a client with a fresh id.
@@ -32,19 +41,45 @@ impl Books {
         }
     }
     fn send(&mut self, from: &str, to: &str, amount: i64) -> u64 {
-        self.add(from, Event::TransferredOut { transfer: 5, to: to.into(), amount })
+        self.add(
+            from,
+            Event::TransferredOut {
+                transfer: 5,
+                to: to.into(),
+                amount,
+            },
+        )
     }
     fn arrive(&mut self, sent: u64, from: &str, to: &str, amount: i64) -> u64 {
-        self.line(to, CmdId::Reaction(sent), Event::TransferredIn { transfer: 5, from: from.into(), amount })
+        self.line(
+            to,
+            CmdId::Reaction(sent),
+            Event::TransferredIn {
+                transfer: 5,
+                from: from.into(),
+                amount,
+            },
+        )
     }
     fn come_back(&mut self, sent: u64, from: &str, to: &str, amount: i64) -> u64 {
-        self.line(from, CmdId::Bounce(sent), Event::TransferredIn { transfer: 5, from: to.into(), amount })
+        self.line(
+            from,
+            CmdId::Bounce(sent),
+            Event::TransferredIn {
+                transfer: 5,
+                from: to.into(),
+                amount,
+            },
+        )
     }
 }
 
 #[allow(dead_code)]
 fn wd(amount: i64) -> Event {
-    Event::Withdrawn { amount, reason: "r".into() }
+    Event::Withdrawn {
+        amount,
+        reason: "r".into(),
+    }
 }
 
 /// Two accounts, one transfer that arrived and one that came back. Nothing is wrong.
@@ -58,13 +93,23 @@ fn clean() -> Books {
     let s = b.send("bo", "ghost", 10); // 6
     b.come_back(s, "bo", "ghost", 10); // 7
     b.add("ann", wd(20)); // 8: ann's version 4
-    b.add("ann", Event::Reversed { target: 4, delta: 20 }); // 9
+    b.add(
+        "ann",
+        Event::Reversed {
+            target: 4,
+            delta: 20,
+        },
+    ); // 9
     b
 }
 
 #[allow(dead_code)]
 fn only(b: &Books, finding: Finding) {
-    check!(format!("{finding:?} in {:?}", b.lines), audit(&b.lines, None, false), vec![finding]);
+    check!(
+        format!("{finding:?} in {:?}", b.lines),
+        audit(&b.lines, None, false),
+        vec![finding]
+    );
 }
 
 #[test]
@@ -73,11 +118,36 @@ fn every_rule_of_the_account_is_checked() {
         ("ann", Event::Opened),
         ("ann", Event::Deposited { amount: 0 }),
         ("ann", wd(-5)),
-        ("ann", Event::Reversed { target: 4, delta: 20 }),
-        ("ann", Event::Reversed { target: 1, delta: 0 }),
-        ("ann", Event::Reversed { target: 2, delta: -99 }),
+        (
+            "ann",
+            Event::Reversed {
+                target: 4,
+                delta: 20,
+            },
+        ),
+        (
+            "ann",
+            Event::Reversed {
+                target: 1,
+                delta: 0,
+            },
+        ),
+        (
+            "ann",
+            Event::Reversed {
+                target: 2,
+                delta: -99,
+            },
+        ),
         ("ann", Event::Deposited { amount: i64::MAX }),
-        ("ann", Event::TransferredOut { transfer: 1, to: "bo".into(), amount: 1_000 }),
+        (
+            "ann",
+            Event::TransferredOut {
+                transfer: 1,
+                to: "bo".into(),
+                amount: 1_000,
+            },
+        ),
         ("new", Event::Deposited { amount: 5 }),
     ];
     for (stream, event) in cases {
@@ -93,7 +163,14 @@ fn a_bad_line_still_counts_for_what_comes_after() {
     b.open("a", 10);
     let bad = b.add("a", wd(50)); // version 3, and the balance is now -40
     let next = b.add("a", wd(1));
-    check!("both", audit(&b.lines, None, false), vec![Finding::Impossible { at: bad }, Finding::Impossible { at: next }]);
+    check!(
+        "both",
+        audit(&b.lines, None, false),
+        vec![
+            Finding::Impossible { at: bad },
+            Finding::Impossible { at: next }
+        ]
+    );
 }
 
 #[test]
@@ -103,10 +180,24 @@ fn unreadable_lines_keep_their_place_in_the_history() {
     let junk = b.add("a", Event::Opened);
     b.lines[junk as usize].schema = 9;
     b.add("a", wd(4)); // version 4
-    b.add("a", Event::Reversed { target: 4, delta: 4 });
-    check!("only the junk", audit(&b.lines, None, false), vec![Finding::Unreadable { at: junk }]);
+    b.add(
+        "a",
+        Event::Reversed {
+            target: 4,
+            delta: 4,
+        },
+    );
+    check!(
+        "only the junk",
+        audit(&b.lines, None, false),
+        vec![Finding::Unreadable { at: junk }]
+    );
     let reports = Reports::default();
-    check!("reports cannot be trusted", audit(&b.lines, Some(&reports), false), vec![Finding::Unreadable { at: junk }, Finding::ReportsWrong]);
+    check!(
+        "reports cannot be trusted",
+        audit(&b.lines, Some(&reports), false),
+        vec![Finding::Unreadable { at: junk }, Finding::ReportsWrong]
+    );
 }
 
 #[test]
@@ -135,7 +226,11 @@ fn answers_that_do_not_fit_their_transfer() {
         let s = b.send("ann", "bo", 30);
         (b, s)
     };
-    let tin = |transfer, from: &str, amount| Event::TransferredIn { transfer, from: from.into(), amount };
+    let tin = |transfer, from: &str, amount| Event::TransferredIn {
+        transfer,
+        from: from.into(),
+        amount,
+    };
     let wrong: Vec<(&str, &str, u64, &str, i64)> = vec![
         // (what is wrong, the stream, transfer, from, amount)
         ("another account", "cy", 5, "ann", 30),
@@ -146,28 +241,52 @@ fn answers_that_do_not_fit_their_transfer() {
     for (what, stream, transfer, from, amount) in wrong {
         let (mut b, s) = base();
         let at = b.line(stream, CmdId::Reaction(s), tin(transfer, from, amount));
-        check!(what, audit(&b.lines, None, false), vec![Finding::Unexplained { at }]);
-        check!(format!("{what}: the transfer is still open"), audit(&b.lines, None, true), vec![Finding::Unexplained { at }, Finding::Unanswered { at: s }]);
+        check!(
+            what,
+            audit(&b.lines, None, false),
+            vec![Finding::Unexplained { at }]
+        );
+        check!(
+            format!("{what}: the transfer is still open"),
+            audit(&b.lines, None, true),
+            vec![Finding::Unexplained { at }, Finding::Unanswered { at: s }]
+        );
     }
     // after a wrong answer, the honest one is the first answer
     for (transfer, amount) in [(6, 30), (5, 31)] {
         let (mut b, s) = base();
         let at = b.line("bo", CmdId::Reaction(s), tin(transfer, "ann", amount));
         b.line("ann", CmdId::Bounce(s), tin(5, "bo", 30));
-        check!("wrong, then right", audit(&b.lines, None, true), vec![Finding::Unexplained { at }]);
+        check!(
+            "wrong, then right",
+            audit(&b.lines, None, true),
+            vec![Finding::Unexplained { at }]
+        );
     }
     // an answer that does not fit answers nothing
     let (mut b, s) = base();
     let at = b.line("cy", CmdId::Reaction(s), tin(5, "ann", 30));
-    check!("still open", audit(&b.lines, None, true), vec![Finding::Unexplained { at }, Finding::Unanswered { at: s }]);
+    check!(
+        "still open",
+        audit(&b.lines, None, true),
+        vec![Finding::Unexplained { at }, Finding::Unanswered { at: s }]
+    );
     // a return must go to the sender and say it came from the target
     let (mut b, s) = base();
     let at = b.line("bo", CmdId::Bounce(s), tin(5, "ann", 30));
-    check!("a return to the target", audit(&b.lines, None, false), vec![Finding::Unexplained { at }]);
+    check!(
+        "a return to the target",
+        audit(&b.lines, None, false),
+        vec![Finding::Unexplained { at }]
+    );
     // an id that points at a line which sent nothing
     let (mut b, _) = base();
     let at = b.line("bo", CmdId::Reaction(1), tin(5, "ann", 100));
-    check!("points at a deposit", audit(&b.lines, None, false), vec![Finding::Unexplained { at }]);
+    check!(
+        "points at a deposit",
+        audit(&b.lines, None, false),
+        vec![Finding::Unexplained { at }]
+    );
 }
 
 #[test]
@@ -177,7 +296,11 @@ fn an_answer_cannot_come_before_its_transfer() {
     b.open("bo", 0);
     let at = b.arrive(4, "ann", "bo", 30); // line 3
     b.send("ann", "bo", 30); // line 4
-    check!("too early", audit(&b.lines, None, false), vec![Finding::Unexplained { at }]);
+    check!(
+        "too early",
+        audit(&b.lines, None, false),
+        vec![Finding::Unexplained { at }]
+    );
 }
 
 #[test]
@@ -201,7 +324,11 @@ fn out_of_sequence_hides_everything_after_it() {
             1 => b.lines[5].version += 1,
             _ => b.lines.swap(5, 6),
         }
-        check!(change, audit(&b.lines, None, true), vec![Finding::OutOfSequence { at: 5 }]);
+        check!(
+            change,
+            audit(&b.lines, None, true),
+            vec![Finding::OutOfSequence { at: 5 }]
+        );
     }
 }
 
@@ -210,20 +337,43 @@ fn reports_that_lag_are_fine_and_reports_that_are_ahead_are_not() {
     let b = clean();
     for end in 0..=b.lines.len() {
         let r = Reports::from_log(&b.lines[..end]);
-        check!(format!("counted {end}"), audit(&b.lines, Some(&r), true), vec![]);
+        check!(
+            format!("counted {end}"),
+            audit(&b.lines, Some(&r), true),
+            vec![]
+        );
     }
     let all = Reports::from_log(&b.lines);
-    check!("ahead", audit(&b.lines[..6], Some(&all), false), vec![Finding::ReportsWrong]);
+    check!(
+        "ahead",
+        audit(&b.lines[..6], Some(&all), false),
+        vec![Finding::ReportsWrong]
+    );
 }
 
 #[test]
 fn several_findings_come_sorted() {
     let mut b = clean();
     let lost = b.send("ann", "bo", 1);
-    let fake = b.add("bo", Event::TransferredIn { transfer: 5, from: "ann".into(), amount: 9 });
+    let fake = b.add(
+        "bo",
+        Event::TransferredIn {
+            transfer: 5,
+            from: "ann".into(),
+            amount: 9,
+        },
+    );
     let over = b.add("ann", wd(10_000));
     let got = audit(&b.lines, None, true);
-    check!("all three", got, vec![Finding::Impossible { at: over }, Finding::Unexplained { at: fake }, Finding::Unanswered { at: lost }]);
+    check!(
+        "all three",
+        got,
+        vec![
+            Finding::Impossible { at: over },
+            Finding::Unexplained { at: fake },
+            Finding::Unanswered { at: lost }
+        ]
+    );
 }
 
 #[test]
@@ -270,15 +420,29 @@ fn random_honest_books_pass_and_one_forgery_is_caught() {
         }
         let input = format!("case {case}: {:?}", b.lines);
         let reports = Reports::from_log(&b.lines);
-        let mut open: Vec<Finding> = waiting.iter().map(|w| Finding::Unanswered { at: w.0 }).collect();
+        let mut open: Vec<Finding> = waiting
+            .iter()
+            .map(|w| Finding::Unanswered { at: w.0 })
+            .collect();
         open.sort();
-        check!(input.clone(), audit(&b.lines, Some(&reports), false), vec![]);
+        check!(
+            input.clone(),
+            audit(&b.lines, Some(&reports), false),
+            vec![]
+        );
         check!(input.clone(), audit(&b.lines, None, true), open);
         // forge one line
         let who = rng.below(3);
         let at = match rng.below(2) {
             0 => b.add(names[who], wd(balances[who] + 1)),
-            _ => b.add(names[who], Event::TransferredIn { transfer: 5, from: "a".into(), amount: 1 }),
+            _ => b.add(
+                names[who],
+                Event::TransferredIn {
+                    transfer: 5,
+                    from: "a".into(),
+                    amount: 1,
+                },
+            ),
         };
         let got = audit(&b.lines, None, false);
         check!(input, got.iter().any(|f| matches!(f, Finding::Impossible { at: x } | Finding::Unexplained { at: x } if *x == at)) && got.len() == 1, true);
@@ -311,7 +475,11 @@ fn returns_that_do_not_fit_their_transfer() {
         let s = b.send("ann", "bo", 30);
         (b, s)
     };
-    let tin = |transfer, from: &str, amount| Event::TransferredIn { transfer, from: from.into(), amount };
+    let tin = |transfer, from: &str, amount| Event::TransferredIn {
+        transfer,
+        from: from.into(),
+        amount,
+    };
     let wrong: Vec<(&str, &str, u64, &str, i64)> = vec![
         // (what is wrong, the stream, transfer, from, amount); an honest return is on "ann", from "bo"
         ("another account", "cy", 5, "bo", 30),
@@ -322,7 +490,11 @@ fn returns_that_do_not_fit_their_transfer() {
     for (what, stream, transfer, from, amount) in wrong {
         let (mut b, s) = base();
         let at = b.line(stream, CmdId::Bounce(s), tin(transfer, from, amount));
-        check!(what, audit(&b.lines, None, true), vec![Finding::Unexplained { at }, Finding::Unanswered { at: s }]);
+        check!(
+            what,
+            audit(&b.lines, None, true),
+            vec![Finding::Unexplained { at }, Finding::Unanswered { at: s }]
+        );
     }
 }
 
@@ -332,10 +504,24 @@ fn unreadable_lines_use_up_their_command_id_too() {
     let first = b.lines[1].cmd;
     let junk = b.line("ann", first, Event::Opened);
     b.lines[junk as usize].schema = 9;
-    check!("an unreadable repeat", audit(&b.lines, None, false), vec![Finding::Unreadable { at: junk }, Finding::CommandRepeated { at: junk }]);
+    check!(
+        "an unreadable repeat",
+        audit(&b.lines, None, false),
+        vec![
+            Finding::Unreadable { at: junk },
+            Finding::CommandRepeated { at: junk }
+        ]
+    );
     let mut b = clean();
     let junk = b.line("ann", CmdId::Client(500), Event::Opened);
     b.lines[junk as usize].schema = 9;
     let at = b.line("ann", CmdId::Client(500), wd(1));
-    check!("a repeat of an unreadable line", audit(&b.lines, None, false), vec![Finding::Unreadable { at: junk }, Finding::CommandRepeated { at }]);
+    check!(
+        "a repeat of an unreadable line",
+        audit(&b.lines, None, false),
+        vec![
+            Finding::Unreadable { at: junk },
+            Finding::CommandRepeated { at }
+        ]
+    );
 }

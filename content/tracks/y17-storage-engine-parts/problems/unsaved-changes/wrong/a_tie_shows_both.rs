@@ -25,7 +25,8 @@ impl<C: Catalogue> Draft<C> {
     }
 
     pub fn set(&mut self, key: &str, value: &str) {
-        self.changes.insert(key.to_string(), Some(value.to_string()));
+        self.changes
+            .insert(key.to_string(), Some(value.to_string()));
     }
 
     pub fn delete(&mut self, key: &str) {
@@ -68,8 +69,7 @@ impl<C: Catalogue> Draft<C> {
                 let Some((key, change)) = local.next() else {
                     return out;
                 };
-                if theirs.as_ref().is_some_and(|t| t.0 == *key) {
-                }
+                if theirs.as_ref().is_some_and(|t| t.0 == *key) {}
                 if let Some(value) = change {
                     out.push((key.clone(), value.clone()));
                 }

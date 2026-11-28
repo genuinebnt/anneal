@@ -1,3 +1,6 @@
+// This bug also trips a deny-by-default clippy lint, and Submit runs clippy first. The lint is allowed
+// here so that `anneal verify` sees a test catch the bug.
+#![allow(clippy::modulo_one)]
 /// A nullable `f64` column in Arrow's layout: a values buffer and a validity bitmap with one bit per row
 /// (set = present). A null row's value slot holds 0.0, so a kernel like `sum` runs over `values` without
 /// branching; anything that could see the placeholder (`count_gt`) masks with the bitmap.
@@ -10,7 +13,11 @@ pub struct Float64Column {
 impl Float64Column {
     /// Room for `rows` rows, reserved up front: two allocations, 8 bytes and 1 bit per row.
     pub fn with_capacity(rows: usize) -> Float64Column {
-        Float64Column { values: Vec::with_capacity(rows), validity: Vec::with_capacity(rows.div_ceil(1)), nulls: 0 }
+        Float64Column {
+            values: Vec::with_capacity(rows),
+            validity: Vec::with_capacity(rows.div_ceil(1)),
+            nulls: 0,
+        }
     }
 
     pub fn from_options(rows: &[Option<f64>]) -> Float64Column {

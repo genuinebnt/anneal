@@ -47,9 +47,7 @@ pub fn get<B: Blocks>(blocks: &B, key: &[u8]) -> Option<Vec<u8>> {
     // the only block that can hold the key is the last one that starts at or before it
     let block = starting_at_or_before(blocks, key).checked_sub(1)?;
     let mut records = blocks.fetch(block);
-    let at = records
-        .binary_search_by(|r| r.0.as_slice().cmp(key))
-        .ok()?;
+    let at = records.binary_search_by(|r| r.0.as_slice().cmp(key)).ok()?;
     Some(records.swap_remove(at).1)
 }
 

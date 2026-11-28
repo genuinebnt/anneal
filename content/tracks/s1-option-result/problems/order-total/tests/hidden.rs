@@ -2,32 +2,56 @@ use solution::*;
 
 #[test]
 fn zero_qty() {
-    check!(r#"lines = [("999", "0"), ("1", "1")]"#, order_total(&[("999", "0"), ("1", "1")]), Some(1));
+    check!(
+        r#"lines = [("999", "0"), ("1", "1")]"#,
+        order_total(&[("999", "0"), ("1", "1")]),
+        Some(1)
+    );
 }
 
 #[test]
 fn product_exactly_max() {
-    check!(r#"lines = [("4294967295", "4294967297")]"#, order_total(&[("4294967295", "4294967297")]), Some(u64::MAX));
+    check!(
+        r#"lines = [("4294967295", "4294967297")]"#,
+        order_total(&[("4294967295", "4294967297")]),
+        Some(u64::MAX)
+    );
 }
 
 #[test]
 fn sum_exactly_max() {
-    check!(r#"lines = [("18446744073709551614", "1"), ("1", "1")]"#, order_total(&[("18446744073709551614", "1"), ("1", "1")]), Some(u64::MAX));
+    check!(
+        r#"lines = [("18446744073709551614", "1"), ("1", "1")]"#,
+        order_total(&[("18446744073709551614", "1"), ("1", "1")]),
+        Some(u64::MAX)
+    );
 }
 
 #[test]
 fn sum_overflow_is_none() {
-    check!(r#"lines = [("18446744073709551615", "1"), ("1", "1")]"#, order_total(&[("18446744073709551615", "1"), ("1", "1")]), None);
+    check!(
+        r#"lines = [("18446744073709551615", "1"), ("1", "1")]"#,
+        order_total(&[("18446744073709551615", "1"), ("1", "1")]),
+        None
+    );
 }
 
 #[test]
 fn field_too_big() {
-    check!(r#"lines = [("18446744073709551616", "1")]"#, order_total(&[("18446744073709551616", "1")]), None);
+    check!(
+        r#"lines = [("18446744073709551616", "1")]"#,
+        order_total(&[("18446744073709551616", "1")]),
+        None
+    );
 }
 
 #[test]
 fn negative_price() {
-    check!(r#"lines = [("-1", "1")]"#, order_total(&[("-1", "1")]), None);
+    check!(
+        r#"lines = [("-1", "1")]"#,
+        order_total(&[("-1", "1")]),
+        None
+    );
 }
 
 #[test]
@@ -37,22 +61,38 @@ fn empty_field() {
 
 #[test]
 fn plus_sign_parses() {
-    check!(r#"lines = [("+5", "2")]"#, order_total(&[("+5", "2")]), Some(10));
+    check!(
+        r#"lines = [("+5", "2")]"#,
+        order_total(&[("+5", "2")]),
+        Some(10)
+    );
 }
 
 #[test]
 fn spaces_do_not_parse() {
-    check!(r#"lines = [("5", " 2")]"#, order_total(&[("5", " 2")]), None);
+    check!(
+        r#"lines = [("5", " 2")]"#,
+        order_total(&[("5", " 2")]),
+        None
+    );
 }
 
 #[test]
 fn full_width_digits() {
-    check!(r#"lines = [("５", "2")]"#, order_total(&[("５", "2")]), None);
+    check!(
+        r#"lines = [("５", "2")]"#,
+        order_total(&[("５", "2")]),
+        None
+    );
 }
 
 #[test]
 fn bad_line_first() {
-    check!(r#"lines = [("x", "1"), ("5", "2")]"#, order_total(&[("x", "1"), ("5", "2")]), None);
+    check!(
+        r#"lines = [("x", "1"), ("5", "2")]"#,
+        order_total(&[("x", "1"), ("5", "2")]),
+        None
+    );
 }
 
 fn brute(s: &str) -> Option<u128> {
@@ -60,7 +100,9 @@ fn brute(s: &str) -> Option<u128> {
     if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
         return None;
     }
-    let n = digits.bytes().fold(0u128, |n, b| (n * 10 + u128::from(b - b'0')).min(1 << 70));
+    let n = digits
+        .bytes()
+        .fold(0u128, |n, b| (n * 10 + u128::from(b - b'0')).min(1 << 70));
     (n <= u128::from(u64::MAX)).then_some(n)
 }
 
@@ -84,21 +126,41 @@ fn random_vs_brute_force() {
             let q = field(&mut rng);
             owned.push((p, q));
         }
-        let lines: Vec<(&str, &str)> = owned.iter().map(|(p, q)| (p.as_str(), q.as_str())).collect();
+        let lines: Vec<(&str, &str)> = owned
+            .iter()
+            .map(|(p, q)| (p.as_str(), q.as_str()))
+            .collect();
         let mut want = Some(0u128);
         for (p, q) in &lines {
             want = match (want, brute(p), brute(q)) {
-                (Some(t), Some(p), Some(q)) if p * q <= u128::from(u64::MAX) && t + p * q <= u128::from(u64::MAX) => Some(t + p * q),
+                (Some(t), Some(p), Some(q))
+                    if p * q <= u128::from(u64::MAX) && t + p * q <= u128::from(u64::MAX) =>
+                {
+                    Some(t + p * q)
+                }
                 _ => None,
             };
         }
-        check!(format!("lines = {lines:?}"), order_total(&lines), want.map(|t| t as u64));
+        check!(
+            format!("lines = {lines:?}"),
+            order_total(&lines),
+            want.map(|t| t as u64)
+        );
     }
 }
 
 #[test]
 fn scale_many_lines() {
-    let owned: Vec<(String, String)> = (0..200_000u64).map(|i| (i.to_string(), "2".to_string())).collect();
-    let lines: Vec<(&str, &str)> = owned.iter().map(|(p, q)| (p.as_str(), q.as_str())).collect();
-    check!("200000 lines (i, 2) for i below 200000", order_total(&lines), Some(39_999_800_000u64));
+    let owned: Vec<(String, String)> = (0..200_000u64)
+        .map(|i| (i.to_string(), "2".to_string()))
+        .collect();
+    let lines: Vec<(&str, &str)> = owned
+        .iter()
+        .map(|(p, q)| (p.as_str(), q.as_str()))
+        .collect();
+    check!(
+        "200000 lines (i, 2) for i below 200000",
+        order_total(&lines),
+        Some(39_999_800_000u64)
+    );
 }

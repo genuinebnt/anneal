@@ -1,5 +1,5 @@
-use solution::*;
 use anneal_prelude::Rng;
+use solution::*;
 
 #[allow(dead_code)]
 fn room(n: u8) -> Place {
@@ -75,7 +75,11 @@ fn random_buildings() {
                 best
             })
             .collect();
-        check!(format!("case {case}: {building:?}, notices {notices:?}"), hang(&building, &notices), want);
+        check!(
+            format!("case {case}: {building:?}, notices {notices:?}"),
+            hang(&building, &notices),
+            want
+        );
     }
 }
 
@@ -83,12 +87,20 @@ fn random_buildings() {
 fn room_numbers_the_building_cannot_have() {
     let b = wing(room(0), room(63));
     let notices = vec![vec![64], vec![0, 128], vec![255], vec![63], vec![62]];
-    check!("rooms 64, 128 and 255", hang(&b, &notices), vec![None, None, None, Some(vec![Turn::Right]), None]);
+    check!(
+        "rooms 64, 128 and 255",
+        hang(&b, &notices),
+        vec![None, None, None, Some(vec![Turn::Right]), None]
+    );
 }
 
 #[test]
 fn no_notices() {
-    check!("nothing to hang", hang(&room(0), &[]), Vec::<Option<Vec<Turn>>>::new());
+    check!(
+        "nothing to hang",
+        hang(&room(0), &[]),
+        Vec::<Option<Vec<Turn>>>::new()
+    );
 }
 
 #[test]
@@ -99,7 +111,10 @@ fn a_long_corridor_and_many_notices() {
     }
     let notices: Vec<Vec<u8>> = (0..20_000).map(|i| vec![(i % 64) as u8, 63]).collect();
     let got = hang(&building, &notices);
-    let lengths_ok = got.iter().enumerate().all(|(i, w)| w.as_ref().is_some_and(|w| w.len() == (i % 64)));
+    let lengths_ok = got
+        .iter()
+        .enumerate()
+        .all(|(i, w)| w.as_ref().is_some_and(|w| w.len() == (i % 64)));
     check!("20 000 notices in a corridor of 64 rooms", lengths_ok, true);
 }
 
@@ -107,21 +122,36 @@ fn a_long_corridor_and_many_notices() {
 fn every_room_alone_and_all_together() {
     let b = wing(wing(room(5), wing(room(9), room(1))), room(30));
     use Turn::{Left, Right};
-    let notices = vec![vec![5], vec![9], vec![1], vec![30], vec![5, 9, 1, 30], vec![5, 9, 1]];
-    check!("each room, everyone, and the left part", hang(&b, &notices), vec![
-        Some(vec![Left, Left]),
-        Some(vec![Left, Right, Left]),
-        Some(vec![Left, Right, Right]),
-        Some(vec![Right]),
-        Some(vec![]),
-        Some(vec![Left]),
-    ]);
+    let notices = vec![
+        vec![5],
+        vec![9],
+        vec![1],
+        vec![30],
+        vec![5, 9, 1, 30],
+        vec![5, 9, 1],
+    ];
+    check!(
+        "each room, everyone, and the left part",
+        hang(&b, &notices),
+        vec![
+            Some(vec![Left, Left]),
+            Some(vec![Left, Right, Left]),
+            Some(vec![Left, Right, Right]),
+            Some(vec![Right]),
+            Some(vec![]),
+            Some(vec![Left]),
+        ]
+    );
 }
 
 #[test]
 fn one_unknown_room_among_known_ones() {
     let b = wing(room(0), room(2));
-    check!("room 1 is missing", hang(&b, &[vec![0, 1, 2], vec![0, 2]]), vec![None, Some(vec![])]);
+    check!(
+        "room 1 is missing",
+        hang(&b, &[vec![0, 1, 2], vec![0, 2]]),
+        vec![None, Some(vec![])]
+    );
 }
 
 #[test]
@@ -134,12 +164,22 @@ fn sixty_four_rooms_in_a_balanced_building() {
         wing(build(from, mid), build(mid, to))
     }
     let got = hang(&build(0, 64), &[vec![0, 63], vec![32, 63], vec![63]]);
-    check!("depths", got.iter().map(|w| w.as_ref().map(Vec::len)).collect::<Vec<_>>(), vec![Some(0), Some(1), Some(6)]);
+    check!(
+        "depths",
+        got.iter()
+            .map(|w| w.as_ref().map(Vec::len))
+            .collect::<Vec<_>>(),
+        vec![Some(0), Some(1), Some(6)]
+    );
 }
 
 #[test]
 fn notices_keep_their_order() {
     let b = wing(room(0), room(1));
     use Turn::{Left, Right};
-    check!("right, left, right", hang(&b, &[vec![1], vec![0], vec![1]]), vec![Some(vec![Right]), Some(vec![Left]), Some(vec![Right])]);
+    check!(
+        "right, left, right",
+        hang(&b, &[vec![1], vec![0], vec![1]]),
+        vec![Some(vec![Right]), Some(vec![Left]), Some(vec![Right])]
+    );
 }

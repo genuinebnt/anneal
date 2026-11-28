@@ -49,13 +49,19 @@ impl Worker<World> for Scribe {
 
 #[allow(dead_code)]
 fn clerks(n: usize) -> (World, Workers<World>) {
-    let list = (0..n).map(|_| Box::new(Clerk { seen: None }) as Box<dyn Worker<World>>).collect();
+    let list = (0..n)
+        .map(|_| Box::new(Clerk { seen: None }) as Box<dyn Worker<World>>)
+        .collect();
     (World::default(), list)
 }
 
 #[allow(dead_code)]
 fn scribes(steps: &[usize]) -> (World, Workers<World>) {
-    let list = steps.iter().enumerate().map(|(name, &left)| Box::new(Scribe { name, left }) as Box<dyn Worker<World>>).collect();
+    let list = steps
+        .iter()
+        .enumerate()
+        .map(|(name, &left)| Box::new(Scribe { name, left }) as Box<dyn Worker<World>>)
+        .collect();
     (World::default(), list)
 }
 
@@ -68,13 +74,21 @@ fn nothing_lost(w: &World) -> bool {
 #[test]
 fn seed_zero_and_uneven_work() {
     let (mut world, mut workers) = scribes(&[3, 1, 2]);
-    check!("seed 0", run(&mut world, &mut workers, 0, 100).trace, vec![0, 0, 0, 1, 2, 2]);
+    check!(
+        "seed 0",
+        run(&mut world, &mut workers, 0, 100).trace,
+        vec![0, 0, 0, 1, 2, 2]
+    );
 }
 
 #[test]
 fn another_known_day() {
     let (mut world, mut workers) = scribes(&[4, 4]);
-    check!("seed 99", run(&mut world, &mut workers, 99, 100).trace, vec![1, 0, 1, 1, 1, 0, 0, 0]);
+    check!(
+        "seed 99",
+        run(&mut world, &mut workers, 99, 100).trace,
+        vec![1, 0, 1, 1, 1, 0, 0, 0]
+    );
 }
 
 #[test]
@@ -84,16 +98,41 @@ fn the_step_limit() {
     check!("three steps", (cut.trace.len(), cut.finished), (3, false));
     check!("world", world.log.len(), 3);
     let (mut world, mut workers) = scribes(&[2]);
-    check!("exactly enough", run(&mut world, &mut workers, 1, 2), Run { trace: vec![0, 0], finished: true });
+    check!(
+        "exactly enough",
+        run(&mut world, &mut workers, 1, 2),
+        Run {
+            trace: vec![0, 0],
+            finished: true
+        }
+    );
     let (mut world, mut workers) = scribes(&[2]);
-    check!("none allowed", run(&mut world, &mut workers, 1, 0), Run { trace: vec![], finished: false });
+    check!(
+        "none allowed",
+        run(&mut world, &mut workers, 1, 0),
+        Run {
+            trace: vec![],
+            finished: false
+        }
+    );
 }
 
 #[test]
 fn no_workers() {
     let (mut world, mut workers) = clerks(0);
-    check!("empty", run(&mut world, &mut workers, 3, 10), Run { trace: vec![], finished: true });
-    check!("nothing to break", hunt(0..5, 10, || clerks(0), |_| false), None);
+    check!(
+        "empty",
+        run(&mut world, &mut workers, 3, 10),
+        Run {
+            trace: vec![],
+            finished: true
+        }
+    );
+    check!(
+        "nothing to break",
+        hunt(0..5, 10, || clerks(0), |_| false),
+        None
+    );
 }
 
 #[test]
@@ -103,14 +142,22 @@ fn one_clerk_never_loses_anything() {
 
 #[test]
 fn an_empty_range_of_seeds() {
-    check!("no seeds", hunt(5..5, 100, || clerks(2), nothing_lost), None);
+    check!(
+        "no seeds",
+        hunt(5..5, 100, || clerks(2), nothing_lost),
+        None
+    );
 }
 
 #[test]
 fn a_broken_moment_that_heals_is_still_found() {
     // the rule is "the log never has exactly two lines"; every full run passes through that moment
     let found = hunt(7..9, 100, || scribes(&[3, 3]), |w| w.log.len() != 2);
-    check!("seed and length", found.map(|f| (f.seed, f.trace.len())), Some((7, 2)));
+    check!(
+        "seed and length",
+        found.map(|f| (f.seed, f.trace.len())),
+        Some((7, 2))
+    );
 }
 
 #[test]
@@ -128,7 +175,11 @@ fn hunt_reports_the_first_seed_and_stops_at_the_break() {
             }
         }
         // `replay` forgets who finished between calls, which is fine here: the trace came from `run`
-        let want = if seed == found.seed { Some(found.trace.clone()) } else { None };
+        let want = if seed == found.seed {
+            Some(found.trace.clone())
+        } else {
+            None
+        };
         check!(format!("seed {seed}"), first_break, want);
     }
 }
@@ -144,12 +195,24 @@ fn random_crews_replay_exactly() {
         let got = run(&mut world, &mut workers, seed, max);
         let total: usize = steps.iter().sum();
         let input = format!("steps {steps:?}, seed {seed}, max {max}");
-        check!(input.clone(), (got.trace.len(), got.finished), (total.min(max), total <= max));
+        check!(
+            input.clone(),
+            (got.trace.len(), got.finished),
+            (total.min(max), total <= max)
+        );
         for (i, &s) in steps.iter().enumerate() {
-            check!(input.clone(), got.trace.iter().filter(|&&w| w == i).count() <= s, true);
+            check!(
+                input.clone(),
+                got.trace.iter().filter(|&&w| w == i).count() <= s,
+                true
+            );
         }
         let (mut again, mut workers) = scribes(&steps);
-        check!(input.clone(), replay(&mut again, &mut workers, &got.trace), Ok(()));
+        check!(
+            input.clone(),
+            replay(&mut again, &mut workers, &got.trace),
+            Ok(())
+        );
         check!(input.clone(), again.log, world.log);
         // the same schedule, worked out from the rules with this crate's own dice
         let mut dice = Dice::new(seed);

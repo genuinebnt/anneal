@@ -23,7 +23,13 @@ pub struct Access {
     pub blocked: Vec<usize>,
 }
 
-fn visit(links: &[Vec<Link>], role: usize, context: Context, has: &mut [bool], closed: &mut [bool]) {
+fn visit(
+    links: &[Vec<Link>],
+    role: usize,
+    context: Context,
+    has: &mut [bool],
+    closed: &mut [bool],
+) {
     if std::mem::replace(&mut has[role], true) {
         return;
     }

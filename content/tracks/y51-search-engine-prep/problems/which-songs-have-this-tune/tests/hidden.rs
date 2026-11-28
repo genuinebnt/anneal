@@ -53,7 +53,11 @@ fn matches_reading_every_song() {
                     }
                 }
             }
-            check!(format!("songs {songs:?}, tune {tune:?}"), b.find(&tune), want);
+            check!(
+                format!("songs {songs:?}, tune {tune:?}"),
+                b.find(&tune),
+                want
+            );
         }
     }
 }
@@ -126,7 +130,11 @@ impl PlaceList for Counted {
     fn get(&self, i: usize) -> (u32, usize) {
         assert!(i < self.len, "get({i}) on a list of {}", self.len);
         self.reads.set(self.reads.get() + 1);
-        assert!(self.reads.get() <= self.budget, "more than the budget of {} reads", self.budget);
+        assert!(
+            self.reads.get() <= self.budget,
+            "more than the budget of {} reads",
+            self.budget
+        );
         match &self.given {
             Some(places) => places[i],
             None => {
@@ -143,7 +151,13 @@ enum Spec {
 }
 
 fn run(specs: Vec<Spec>) -> Vec<(u32, usize)> {
-    let lengths: Vec<usize> = specs.iter().map(|s| match s { Spec::Made(n, _) => *n, Spec::Given(v) => v.len() }).collect();
+    let lengths: Vec<usize> = specs
+        .iter()
+        .map(|s| match s {
+            Spec::Made(n, _) => *n,
+            Spec::Given(v) => v.len(),
+        })
+        .collect();
     let shortest = lengths.iter().copied().min().unwrap_or(0);
     let longest = lengths.iter().copied().max().unwrap_or(0);
     let bits = (usize::BITS - longest.leading_zeros()) as u64;
@@ -157,7 +171,13 @@ fn run(specs: Vec<Spec>) -> Vec<(u32, usize)> {
                 Spec::Made(_, made) => (made, None),
                 Spec::Given(v) => ((1, 0, 0), Some(v)),
             };
-            Counted { len, made, given, reads: reads.clone(), budget }
+            Counted {
+                len,
+                made,
+                given,
+                reads: reads.clone(),
+                budget,
+            }
         })
         .collect();
     let refs: Vec<&dyn PlaceList> = lists.iter().map(|l| l as &dyn PlaceList).collect();
@@ -171,7 +191,15 @@ fn counted_lists_made_from_small_songs() {
         let songs: Vec<Vec<u32>> = (0..rng.below(5))
             .map(|_| {
                 let len = rng.below(30);
-                (0..len).map(|_| if rng.below(12) == 0 { 2 } else { rng.below(2) as u32 }).collect()
+                (0..len)
+                    .map(|_| {
+                        if rng.below(12) == 0 {
+                            2
+                        } else {
+                            rng.below(2) as u32
+                        }
+                    })
+                    .collect()
             })
             .collect();
         let len = 1 + rng.below(4);
@@ -179,7 +207,11 @@ fn counted_lists_made_from_small_songs() {
         let places = |note: u32| {
             let mut out = Vec::new();
             for (s, song) in songs.iter().enumerate() {
-                out.extend((0..song.len()).filter(|&i| song[i] == note).map(|i| (s as u32, i)));
+                out.extend(
+                    (0..song.len())
+                        .filter(|&i| song[i] == note)
+                        .map(|i| (s as u32, i)),
+                );
             }
             out
         };
@@ -215,6 +247,13 @@ fn a_rare_note_in_any_place_of_the_tune() {
 
 #[test]
 fn nothing_in_a_list_and_no_lists() {
-    check!("one note unknown", run(vec![Spec::Made(1_000_000_000, (100, 1, 0)), Spec::Given(vec![])]), Vec::new());
+    check!(
+        "one note unknown",
+        run(vec![
+            Spec::Made(1_000_000_000, (100, 1, 0)),
+            Spec::Given(vec![])
+        ]),
+        Vec::new()
+    );
     check!("no notes", run(vec![]), Vec::new());
 }

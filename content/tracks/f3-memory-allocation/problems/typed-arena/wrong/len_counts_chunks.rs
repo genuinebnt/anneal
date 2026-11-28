@@ -9,7 +9,9 @@ pub struct Arena<T> {
 
 impl<T> Arena<T> {
     pub fn new() -> Self {
-        Arena { chunks: RefCell::new(Vec::new()) }
+        Arena {
+            chunks: RefCell::new(Vec::new()),
+        }
     }
 
     // `&self` in, `&mut T` out is what clippy's `mut_from_ref` (an error) flags, because it is usually a bug. Here it is

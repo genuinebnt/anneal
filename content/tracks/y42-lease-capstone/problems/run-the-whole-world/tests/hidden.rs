@@ -20,7 +20,10 @@ impl Script {
 impl Delays for Script {
     fn wait(&mut self, client: u32, kind: Wait) -> u64 {
         let nth = self.calls.entry((client, kind)).or_insert(0);
-        let value = self.listed.get(&(client, kind)).and_then(|v| v.get(*nth).copied());
+        let value = self
+            .listed
+            .get(&(client, kind))
+            .and_then(|v| v.get(*nth).copied());
         *nth += 1;
         value.unwrap_or(match kind {
             Wait::Start | Wait::Pause => 0,
@@ -49,7 +52,11 @@ fn run(config: &Config, script: &mut Script) -> Report {
 
 #[allow(dead_code)]
 fn lines(report: &Report) -> Vec<(u64, u32, What)> {
-    report.trace.iter().map(|e| (e.time, e.client, e.what)).collect()
+    report
+        .trace
+        .iter()
+        .map(|e| (e.time, e.client, e.what))
+        .collect()
 }
 
 #[test]
@@ -60,8 +67,27 @@ fn requests_that_arrive_together_are_served_in_planning_order() {
         .with(1, Wait::Start, &[3])
         .with(1, Wait::Net, &[3]);
     let report = run(&config(2, 1, 0, 100, false), &mut script);
-    check!("client 1 first", report.trace[0], Entry { time: 6, client: 1, what: What::Granted { token: 1, expires_at: 106 } });
-    check!("client 0 refused", report.trace[1], Entry { time: 6, client: 0, what: What::Refused });
+    check!(
+        "client 1 first",
+        report.trace[0],
+        Entry {
+            time: 6,
+            client: 1,
+            what: What::Granted {
+                token: 1,
+                expires_at: 106
+            }
+        }
+    );
+    check!(
+        "client 0 refused",
+        report.trace[1],
+        Entry {
+            time: 6,
+            client: 0,
+            what: What::Refused
+        }
+    );
 }
 
 #[test]
@@ -76,7 +102,18 @@ fn the_service_acts_when_the_request_arrives() {
     // the request spends 500 ms on its way: the lease counts from its arrival
     let mut script = Script::default().with(0, Wait::Net, &[500]);
     let report = run(&config(1, 1, 1, 100, false), &mut script);
-    check!("grant", report.trace[0], Entry { time: 500, client: 0, what: What::Granted { token: 1, expires_at: 600 } });
+    check!(
+        "grant",
+        report.trace[0],
+        Entry {
+            time: 500,
+            client: 0,
+            what: What::Granted {
+                token: 1,
+                expires_at: 600
+            }
+        }
+    );
     check!("write", report.arrived.first().map(|w| w.time), Some(503));
 }
 
@@ -86,18 +123,31 @@ fn work_ends_when_it_ends() {
     for (work, passed) in [(8, true), (9, false), (10, false)] {
         let mut script = Script::default().with(0, Wait::Work, &[work]);
         let report = run(&config(1, 1, 1, 10, false), &mut script);
-        check!(format!("work {work}"), report.trace[1], Entry { time: 2 + work, client: 0, what: What::Checked { passed } });
+        check!(
+            format!("work {work}"),
+            report.trace[1],
+            Entry {
+                time: 2 + work,
+                client: 0,
+                what: What::Checked { passed }
+            }
+        );
     }
 }
 
 #[test]
 fn values_are_given_when_sent() {
     // client 0 sends first, and its write takes so long that client 1's arrives before it
-    let mut script = Script::default()
-        .with(0, Wait::Net, &[1, 1, 400])
-        .with(1, Wait::Start, &[150]);
+    let mut script =
+        Script::default()
+            .with(0, Wait::Net, &[1, 1, 400])
+            .with(1, Wait::Start, &[150]);
     let report = run(&config(2, 1, 1, 100, true), &mut script);
-    let order: Vec<(u32, u64, u64)> = report.arrived.iter().map(|w| (w.client, w.token, w.value)).collect();
+    let order: Vec<(u32, u64, u64)> = report
+        .arrived
+        .iter()
+        .map(|w| (w.client, w.token, w.value))
+        .collect();
     check!("arrival order", order, vec![(1, 2, 2), (0, 1, 1)]);
     check!("accepted", report.accepted.len(), 1);
 }
@@ -107,16 +157,31 @@ fn a_renewal_that_comes_too_late() {
     // the answer to the write takes 200 ms
     let mut script = Script::default().with(0, Wait::Net, &[1, 1, 1, 200]);
     let report = run(&config(1, 1, 2, 100, false), &mut script);
-    check!("refused", report.trace.last().map(|e| e.what), Some(What::Renewal { token: 1, expires_at: None }));
+    check!(
+        "refused",
+        report.trace.last().map(|e| e.what),
+        Some(What::Renewal {
+            token: 1,
+            expires_at: None
+        })
+    );
     check!("one write only", report.arrived.len(), 1);
 }
 
 #[test]
 fn times_beyond_u64_are_an_error() {
     let mut script = Script::default().with(0, Wait::Start, &[u64::MAX]);
-    check!("on the first message", simulate(&config(1, 1, 1, 10, false), &mut script), Err(SimError::TimeOverflow));
+    check!(
+        "on the first message",
+        simulate(&config(1, 1, 1, 10, false), &mut script),
+        Err(SimError::TimeOverflow)
+    );
     let mut script = Script::default().with(0, Wait::Rest, &[u64::MAX]);
-    check!("at the very end", simulate(&config(1, 1, 1, 10, false), &mut script), Err(SimError::TimeOverflow));
+    check!(
+        "at the very end",
+        simulate(&config(1, 1, 1, 10, false), &mut script),
+        Err(SimError::TimeOverflow)
+    );
 }
 
 #[test]
@@ -138,7 +203,11 @@ impl Delays for Chance {
         let mix = self.seed * 1_000_000 + u64::from(client) * 10_000 + kind as u64 * 1000 + *nth;
         *nth += 1;
         let mut rng = anneal_prelude::Rng::new(mix);
-        let stall = if rng.below(5) == 0 { rng.int(20, 120) as u64 } else { 0 };
+        let stall = if rng.below(5) == 0 {
+            rng.int(20, 120) as u64
+        } else {
+            0
+        };
         let value = match kind {
             Wait::Start => rng.int(0, 10) as u64,
             Wait::Net => rng.int(1, 8) as u64,
@@ -159,12 +228,20 @@ fn random_worlds_keep_their_promises() {
         let ttl = 40;
         let mut reports = Vec::new();
         for guarded in [false, true] {
-            let mut chance = Chance { seed, calls: HashMap::new(), log: HashMap::new() };
+            let mut chance = Chance {
+                seed,
+                calls: HashMap::new(),
+                log: HashMap::new(),
+            };
             let cfg = config(3, 2, 3, ttl, guarded);
             let report = simulate(&cfg, &mut chance).expect("finishes");
             let label = format!("seed {seed}, guarded {guarded}");
 
-            check!(format!("{label}: time never goes back"), report.trace.windows(2).all(|p| p[0].time <= p[1].time), true);
+            check!(
+                format!("{label}: time never goes back"),
+                report.trace.windows(2).all(|p| p[0].time <= p[1].time),
+                true
+            );
             // the service: tokens count up, and no grant comes before the earlier lease has run out
             let (mut token, mut end, mut owner, mut grants) = (0, 0, 0, [0; 3]);
             let mut sent = 0;
@@ -174,17 +251,35 @@ fn random_worlds_keep_their_promises() {
             for e in &report.trace {
                 let c = e.client as usize;
                 match e.what {
-                    What::Granted { token: t, expires_at } => {
+                    What::Granted {
+                        token: t,
+                        expires_at,
+                    } => {
                         check!(format!("{label}: token at {e:?}"), t, token + 1);
-                        check!(format!("{label}: the lease before has run out at {e:?}"), e.time >= end, true);
+                        check!(
+                            format!("{label}: the lease before has run out at {e:?}"),
+                            e.time >= end,
+                            true
+                        );
                         check!(format!("{label}: end of {e:?}"), expires_at, e.time + ttl);
                         (token, end, owner) = (t, expires_at, e.client);
                         grants[c] += 1;
                     }
-                    What::Refused => check!(format!("{label}: refused only while held, {e:?}"), e.time < end, true),
-                    What::Renewal { token: t, expires_at } => {
+                    What::Refused => check!(
+                        format!("{label}: refused only while held, {e:?}"),
+                        e.time < end,
+                        true
+                    ),
+                    What::Renewal {
+                        token: t,
+                        expires_at,
+                    } => {
                         let live = t == token && owner == e.client && e.time < end;
-                        check!(format!("{label}: {e:?}"), expires_at, live.then_some(e.time + ttl));
+                        check!(
+                            format!("{label}: {e:?}"),
+                            expires_at,
+                            live.then_some(e.time + ttl)
+                        );
                         if let Some(new_end) = expires_at {
                             end = new_end;
                         }
@@ -202,27 +297,71 @@ fn random_worlds_keep_their_promises() {
                         sent += 1;
                         check!(format!("{label}: values count up at {e:?}"), value, sent);
                         let (at, pause) = checked[c].take().expect("a write needs a passed check");
-                        check!(format!("{label}: sent when the pause ends, {e:?}"), e.time, at + pause);
+                        check!(
+                            format!("{label}: sent when the pause ends, {e:?}"),
+                            e.time,
+                            at + pause
+                        );
                         on_the_way.insert(value, e.time);
                     }
-                    What::Stored { token, value, accepted } => {
+                    What::Stored {
+                        token,
+                        value,
+                        accepted,
+                    } => {
                         let travelled = e.time - on_the_way[&value];
-                        check!(format!("{label}: travel time of value {value}"), chance.log[&(e.client, Wait::Net)].contains(&travelled), true);
-                        stored.push((Write { time: e.time, client: e.client, token, value }, accepted));
+                        check!(
+                            format!("{label}: travel time of value {value}"),
+                            chance.log[&(e.client, Wait::Net)].contains(&travelled),
+                            true
+                        );
+                        stored.push((
+                            Write {
+                                time: e.time,
+                                client: e.client,
+                                token,
+                                value,
+                            },
+                            accepted,
+                        ));
                     }
                 }
             }
-            check!(format!("{label}: every client got its leases"), grants, [2, 2, 2]);
+            check!(
+                format!("{label}: every client got its leases"),
+                grants,
+                [2, 2, 2]
+            );
             for c in 0..3u32 {
                 let asked = chance.log.get(&(c, Wait::Pause)).map_or(0, Vec::len);
-                check!(format!("{label}: one Pause call per passed check, client {c}"), asked, pauses_seen[c as usize]);
-                check!(format!("{label}: one Start call, client {c}"), chance.log[&(c, Wait::Start)].len(), 1);
+                check!(
+                    format!("{label}: one Pause call per passed check, client {c}"),
+                    asked,
+                    pauses_seen[c as usize]
+                );
+                check!(
+                    format!("{label}: one Start call, client {c}"),
+                    chance.log[&(c, Wait::Start)].len(),
+                    1
+                );
             }
             let arrived: Vec<Write> = stored.iter().map(|s| s.0).collect();
             let accepted: Vec<Write> = stored.iter().filter(|s| s.1).map(|s| s.0).collect();
-            check!(format!("{label}: arrived matches the trace"), report.arrived.clone(), arrived);
-            check!(format!("{label}: accepted matches the trace"), report.accepted.clone(), accepted);
-            check!(format!("{label}: value"), report.value, report.accepted.last().map(|w| w.value));
+            check!(
+                format!("{label}: arrived matches the trace"),
+                report.arrived.clone(),
+                arrived
+            );
+            check!(
+                format!("{label}: accepted matches the trace"),
+                report.accepted.clone(),
+                accepted
+            );
+            check!(
+                format!("{label}: value"),
+                report.value,
+                report.accepted.last().map(|w| w.value)
+            );
             let verdict = judge(&report.arrived, &report.accepted, report.value);
             if guarded {
                 check!(format!("{label}: a guarded disk is safe"), verdict, Ok(()));
@@ -233,8 +372,16 @@ fn random_worlds_keep_their_promises() {
             reports.push(report);
         }
         let (open, guarded) = (&reports[0], &reports[1]);
-        check!(format!("seed {seed}: the disk does not change what is sent"), &guarded.arrived, &open.arrived);
-        check!(format!("seed {seed}: nor when the run ends"), guarded.end_time, open.end_time);
+        check!(
+            format!("seed {seed}: the disk does not change what is sent"),
+            &guarded.arrived,
+            &open.arrived
+        );
+        check!(
+            format!("seed {seed}: nor when the run ends"),
+            guarded.end_time,
+            open.end_time
+        );
     }
     check!("some unguarded runs break", open_bad > 20, true);
     check!("some writes are turned away", rejected > 20, true);
@@ -251,7 +398,11 @@ fn a_crowd_of_three_hundred() {
         script = script.with(c, Wait::Backoff, &[7; 3000]);
     }
     let report = simulate(&cfg, &mut script).expect("finishes");
-    let grants = report.trace.iter().filter(|e| matches!(e.what, What::Granted { .. })).count();
+    let grants = report
+        .trace
+        .iter()
+        .filter(|e| matches!(e.what, What::Granted { .. }))
+        .count();
     check!("one lease each", grants, 300);
     check!("a busy world", report.trace.len() > 10_000, true);
 }

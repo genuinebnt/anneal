@@ -8,7 +8,9 @@ fn table(a: &[char], b: &[char]) -> usize {
             d[i][j] = if i == 0 || j == 0 {
                 i + j
             } else {
-                let mut best = (d[i - 1][j - 1] + usize::from(a[i - 1] != b[j - 1])).min(d[i - 1][j] + 1).min(d[i][j - 1] + 1);
+                let mut best = (d[i - 1][j - 1] + usize::from(a[i - 1] != b[j - 1]))
+                    .min(d[i - 1][j] + 1)
+                    .min(d[i][j - 1] + 1);
                 if i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1] {
                     best = best.min(d[i - 2][j - 2] + 1);
                 }
@@ -24,8 +26,10 @@ fn chars(s: &str) -> Vec<char> {
 }
 
 fn brute(names: &[Vec<char>], typed: &[char], slips: usize) -> Vec<(usize, usize)> {
-    let mut out: Vec<(usize, usize)> =
-        (0..names.len()).map(|n| (n, table(typed, &names[n]))).filter(|&(_, d)| d <= slips).collect();
+    let mut out: Vec<(usize, usize)> = (0..names.len())
+        .map(|n| (n, table(typed, &names[n])))
+        .filter(|&(_, d)| d <= slips)
+        .collect();
     out.sort_by_key(|&(n, d)| (d, n));
     out
 }
@@ -67,7 +71,13 @@ struct Counts {
 }
 
 /// Runs one question and returns the answer and what it cost. A number compared twice fails the test.
-fn run(index: &Filed, names: &[Vec<char>], typed: &str, slips: usize, limit: &Counts) -> (Vec<(usize, usize)>, Counts) {
+fn run(
+    index: &Filed,
+    names: &[Vec<char>],
+    typed: &str,
+    slips: usize,
+    limit: &Counts,
+) -> (Vec<(usize, usize)>, Counts) {
     let t = chars(typed);
     let mut seen = HashSet::new();
     let (mut lists, mut numbers) = (0, 0);
@@ -76,25 +86,51 @@ fn run(index: &Filed, names: &[Vec<char>], typed: &str, slips: usize, limit: &Co
         slips,
         &mut |key| {
             lists += 1;
-            assert!(lists <= limit.lists, "more than {} calls of list, which is over the budget", limit.lists);
+            assert!(
+                lists <= limit.lists,
+                "more than {} calls of list, which is over the budget",
+                limit.lists
+            );
             let got = index.list(key);
             numbers += got.len();
-            assert!(numbers <= limit.numbers, "more than {} numbers fetched, which is over the budget", limit.numbers);
+            assert!(
+                numbers <= limit.numbers,
+                "more than {} numbers fetched, which is over the budget",
+                limit.numbers
+            );
             got
         },
         &mut |n| {
-            assert!(seen.insert(n), "compare({n}) was called twice in one question");
-            assert!(seen.len() <= limit.compares, "more than {} calls of compare, which is over the budget", limit.compares);
+            assert!(
+                seen.insert(n),
+                "compare({n}) was called twice in one question"
+            );
+            assert!(
+                seen.len() <= limit.compares,
+                "more than {} calls of compare, which is over the budget",
+                limit.compares
+            );
             let d = table(&t, &names[n]);
             (d <= slips).then_some(d)
         },
     );
     let compares = seen.len();
-    (answer, Counts { lists, numbers, compares })
+    (
+        answer,
+        Counts {
+            lists,
+            numbers,
+            compares,
+        },
+    )
 }
 
 /// For small catalogues, where the counts are not graded.
-const FREE: Counts = Counts { lists: 100_000, numbers: 1_000_000, compares: 100_000 };
+const FREE: Counts = Counts {
+    lists: 100_000,
+    numbers: 1_000_000,
+    compares: 100_000,
+};
 
 fn slip(rng: &mut anneal_prelude::Rng, word: &mut Vec<char>, letters: &[char]) {
     match rng.below(4) {
@@ -123,7 +159,11 @@ fn an_empty_catalogue_and_an_empty_text() {
     check!("no names", run(&filed(&[]), &[], "abc", 2, &FREE).0, vec![]);
     let names = vec![chars(""), chars("ab"), chars("abc")];
     let list = filed(&["", "ab", "abc"]);
-    check!("empty text, 2 slips", run(&list, &names, "", 2, &FREE).0, vec![(0, 0), (1, 2)]);
+    check!(
+        "empty text, 2 slips",
+        run(&list, &names, "", 2, &FREE).0,
+        vec![(0, 0), (1, 2)]
+    );
 }
 
 #[test]
@@ -132,30 +172,54 @@ fn a_huge_number_of_slips_returns_everything() {
     let names: Vec<Vec<char>> = words.iter().map(|w| chars(w)).collect();
     let list = filed(&words);
     for slips in [usize::MAX, usize::MAX / 2] {
-        check!(format!("slips = {slips}"), run(&list, &names, "qq", slips, &FREE).0, brute(&names, &chars("qq"), slips));
+        check!(
+            format!("slips = {slips}"),
+            run(&list, &names, "qq", slips, &FREE).0,
+            brute(&names, &chars("qq"), slips)
+        );
     }
 }
 
 #[test]
 fn repeated_letters() {
-    let words = ["aaaaaaaaaaaaaa", "aaaaaaaaaaaaa", "aaaaaabaaaaaaa", "abababababab", "bababababab", "ababababbaab"];
+    let words = [
+        "aaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaa",
+        "aaaaaabaaaaaaa",
+        "abababababab",
+        "bababababab",
+        "ababababbaab",
+    ];
     let names: Vec<Vec<char>> = words.iter().map(|w| chars(w)).collect();
     let list = filed(&words);
     for typed in words {
         for slips in 0..4 {
-            check!(format!("{typed} within {slips}"), run(&list, &names, typed, slips, &FREE).0, brute(&names, &chars(typed), slips));
+            check!(
+                format!("{typed} within {slips}"),
+                run(&list, &names, typed, slips, &FREE).0,
+                brute(&names, &chars(typed), slips)
+            );
         }
     }
 }
 
 #[test]
 fn other_alphabets_and_two_swaps() {
-    let words = ["東京タワー前駅", "東京タワ前ー駅", "ÉCOLE maternelle", "école maternelle"];
+    let words = [
+        "東京タワー前駅",
+        "東京タワ前ー駅",
+        "ÉCOLE maternelle",
+        "école maternelle",
+    ];
     let names: Vec<Vec<char>> = words.iter().map(|w| chars(w)).collect();
     let list = filed(&words);
     for typed in ["京東タワー駅前", "école maternelle", "東京タワー前駅"] {
         for slips in 0..3 {
-            check!(format!("{typed} within {slips}"), run(&list, &names, typed, slips, &FREE).0, brute(&names, &chars(typed), slips));
+            check!(
+                format!("{typed} within {slips}"),
+                run(&list, &names, typed, slips, &FREE).0,
+                brute(&names, &chars(typed), slips)
+            );
         }
     }
 }
@@ -174,13 +238,21 @@ fn nothing_close_is_missed_in_small_random_lists() {
             .collect();
         let strings: Vec<String> = names.iter().map(|w| w.iter().collect()).collect();
         let list = Filed::new(&strings);
-        let mut typed: Vec<char> = if count > 0 && rng.bool() { names[rng.below(count)].clone() } else { chars("abcabcabc") };
+        let mut typed: Vec<char> = if count > 0 && rng.bool() {
+            names[rng.below(count)].clone()
+        } else {
+            chars("abcabcabc")
+        };
         for _ in 0..rng.below(4) {
             slip(&mut rng, &mut typed, &letters);
         }
         let typed: String = typed.iter().collect();
         let slips = rng.below(4);
-        check!(format!("{strings:?} typed {typed:?} within {slips}"), run(&list, &names, &typed, slips, &FREE).0, brute(&names, &chars(&typed), slips));
+        check!(
+            format!("{strings:?} typed {typed:?} within {slips}"),
+            run(&list, &names, &typed, slips, &FREE).0,
+            brute(&names, &chars(&typed), slips)
+        );
     }
 }
 
@@ -194,7 +266,12 @@ fn a_large_catalogue_within_the_budget() {
             (0..n).map(|_| *rng.pick(&letters)).collect()
         })
         .collect();
-    let list = Filed::new(&names.iter().map(|w| w.iter().collect()).collect::<Vec<String>>());
+    let list = Filed::new(
+        &names
+            .iter()
+            .map(|w| w.iter().collect())
+            .collect::<Vec<String>>(),
+    );
     for round in 0..24 {
         let slips = round % 3;
         let mut typed: Vec<char> = if round % 8 == 7 {
@@ -211,7 +288,11 @@ fn a_large_catalogue_within_the_budget() {
         let typed: String = typed.iter().collect();
         // the expected answer, comparing only the names that could be close
         let want = brute_by_letters(&names, &chars(&typed), slips);
-        let limit = Counts { lists: 200, numbers: 1500, compares: want.len() + 500 };
+        let limit = Counts {
+            lists: 200,
+            numbers: 1500,
+            compares: want.len() + 500,
+        };
         let (answer, _) = run(&list, &names, &typed, slips, &limit);
         check!(format!("{typed} within {slips}"), answer, want);
     }
@@ -232,7 +313,12 @@ fn brute_by_letters(names: &[Vec<char>], typed: &[char], slips: usize) -> Vec<(u
         for &c in typed {
             count[c as usize] -= 1;
         }
-        if count.iter().map(|c| c.unsigned_abs() as usize).sum::<usize>() > 2 * slips {
+        if count
+            .iter()
+            .map(|c| c.unsigned_abs() as usize)
+            .sum::<usize>()
+            > 2 * slips
+        {
             continue;
         }
         let d = table(typed, name);
@@ -251,7 +337,11 @@ fn lengths_are_counted_in_characters() {
     let list = filed(&words);
     for typed in ["ée", "日", "éèêëx", "日本語テキス"] {
         for slips in 0..3 {
-            check!(format!("{typed} within {slips}"), run(&list, &names, typed, slips, &FREE).0, brute(&names, &chars(typed), slips));
+            check!(
+                format!("{typed} within {slips}"),
+                run(&list, &names, typed, slips, &FREE).0,
+                brute(&names, &chars(typed), slips)
+            );
         }
     }
 }
@@ -260,5 +350,9 @@ fn lengths_are_counted_in_characters() {
 fn equal_names_are_each_reported() {
     let names: Vec<Vec<char>> = (0..30).map(|_| chars("loratadine")).collect();
     let list = filed(&["loratadine"; 30]);
-    check!("all thirty", run(&list, &names, "loratadin", 1, &FREE).0, brute(&names, &chars("loratadin"), 1));
+    check!(
+        "all thirty",
+        run(&list, &names, "loratadin", 1, &FREE).0,
+        brute(&names, &chars("loratadin"), 1)
+    );
 }

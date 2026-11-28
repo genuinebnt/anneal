@@ -48,7 +48,10 @@ impl LogDevice for Fake {
         if std::mem::take(&mut d.plan.fail_truncate) {
             return Err(io::Error::from(io::ErrorKind::PermissionDenied));
         }
-        assert!(len as usize <= d.data.len(), "truncate must not grow the log");
+        assert!(
+            len as usize <= d.data.len(),
+            "truncate must not grow the log"
+        );
         d.data.truncate(len as usize);
         Ok(())
     }
@@ -115,8 +118,18 @@ fn records_are_framed_and_synced() {
     let (mut log, fake) = new_log();
     let results = (log.append(b"ab"), log.append(b""));
     let d = fake.0.borrow();
-    check!("append ab, then an empty record", (results, d.data.clone()), ((Ok(()), Ok(())), vec![2, 0, 0, 0, b'a', b'b', 0, 0, 0, 0]));
-    check!("one append and then a sync for each", d.calls.clone(), ["append 6", "sync", "append 4", "sync"].map(String::from).to_vec());
+    check!(
+        "append ab, then an empty record",
+        (results, d.data.clone()),
+        ((Ok(()), Ok(())), vec![2, 0, 0, 0, b'a', b'b', 0, 0, 0, 0])
+    );
+    check!(
+        "one append and then a sync for each",
+        d.calls.clone(),
+        ["append 6", "sync", "append 4", "sync"]
+            .map(String::from)
+            .to_vec()
+    );
 }
 
 #[test]
@@ -127,18 +140,41 @@ fn a_half_written_record_is_removed() {
     let failed = log.append(b"second");
     let after = log.append(b"third");
     let data = fake.0.borrow().data.clone();
-    check!("the second append stops after 3 bytes", (failed, after), (Err(AppendError::NotAdded(io::ErrorKind::StorageFull)), Ok(())));
-    check!("what a reader finds", records(&data), (vec![b"first".to_vec(), b"third".to_vec()], false));
+    check!(
+        "the second append stops after 3 bytes",
+        (failed, after),
+        (
+            Err(AppendError::NotAdded(io::ErrorKind::StorageFull)),
+            Ok(())
+        )
+    );
+    check!(
+        "what a reader finds",
+        records(&data),
+        (vec![b"first".to_vec(), b"third".to_vec()], false)
+    );
 }
 
 #[test]
 fn a_failed_sync_breaks_the_log() {
     let (mut log, fake) = new_log();
     fake.0.borrow_mut().plan.fail_sync = true;
-    check!("sync fails", log.append(b"x"), Err(AppendError::Broke(io::ErrorKind::Other)));
+    check!(
+        "sync fails",
+        log.append(b"x"),
+        Err(AppendError::Broke(io::ErrorKind::Other))
+    );
     let before = fake.0.borrow().calls.len();
-    check!("the next append", log.append(b"y"), Err(AppendError::Unusable));
-    check!("no further calls on the device", fake.0.borrow().calls.len(), before);
+    check!(
+        "the next append",
+        log.append(b"y"),
+        Err(AppendError::Unusable)
+    );
+    check!(
+        "no further calls on the device",
+        fake.0.borrow().calls.len(),
+        before
+    );
 }
 
 #[test]
@@ -155,5 +191,9 @@ fn a_real_file_keeps_what_it_has() {
     let mut device = FileDevice::open(&path).unwrap();
     device.append(b"new").unwrap();
     device.sync().unwrap();
-    check!("open, append", (std::fs::read(&path).unwrap(), device.len().unwrap()), (b"oldnew".to_vec(), 6));
+    check!(
+        "open, append",
+        (std::fs::read(&path).unwrap(), device.len().unwrap()),
+        (b"oldnew".to_vec(), 6)
+    );
 }

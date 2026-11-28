@@ -1,3 +1,6 @@
+// This bug also trips a deny-by-default clippy lint, and Submit runs clippy first. The lint is allowed
+// here so that `anneal verify` sees a test catch the bug.
+#![allow(clippy::absurd_extreme_comparisons)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ParseError {
     UnexpectedChar(usize),

@@ -31,10 +31,26 @@ fn armed_with_zero_the_first_write_fails() {
     disk.write_block(1, &filled(5)).unwrap();
     disk.arm(Some(0));
     check!("count restarts", disk.writes(), 0);
-    check!("write", disk.write_block(2, &filled(1)), Err(FsError::Crashed));
-    check!("write again", disk.write_block(2, &filled(1)), Err(FsError::Crashed));
-    check!("what was written before arming", sectors(&disk.post_crash_image(CrashMode::Prefix), 1), Some([5; 8]));
-    check!("the refused write is nowhere", sectors(&disk.post_crash_image(CrashMode::Prefix), 2), Some([0; 8]));
+    check!(
+        "write",
+        disk.write_block(2, &filled(1)),
+        Err(FsError::Crashed)
+    );
+    check!(
+        "write again",
+        disk.write_block(2, &filled(1)),
+        Err(FsError::Crashed)
+    );
+    check!(
+        "what was written before arming",
+        sectors(&disk.post_crash_image(CrashMode::Prefix), 1),
+        Some([5; 8])
+    );
+    check!(
+        "the refused write is nowhere",
+        sectors(&disk.post_crash_image(CrashMode::Prefix), 2),
+        Some([0; 8])
+    );
 }
 
 #[test]
@@ -45,10 +61,20 @@ fn a_sync_can_be_the_moment_of_the_cut() {
         for n in 0..k {
             disk.write_block(n, &filled(n as u8 + 1)).unwrap();
         }
-        check!(format!("k = {k}: the sync"), disk.sync(), Err(FsError::Crashed));
-        check!(format!("k = {k}: later writes"), disk.write_block(3, &filled(9)), Err(FsError::Crashed));
+        check!(
+            format!("k = {k}: the sync"),
+            disk.sync(),
+            Err(FsError::Crashed)
+        );
+        check!(
+            format!("k = {k}: later writes"),
+            disk.write_block(3, &filled(9)),
+            Err(FsError::Crashed)
+        );
         if k == 2 {
-            let lost = (0..100).any(|seed| sectors(&disk.post_crash_image(CrashMode::Chaos(seed)), 0) == Some([0; 8]));
+            let lost = (0..100).any(|seed| {
+                sectors(&disk.post_crash_image(CrashMode::Chaos(seed)), 0) == Some([0; 8])
+            });
             check!("the failed sync saved nothing", lost, true);
         }
     }
@@ -79,11 +105,23 @@ fn bad_block_numbers_are_not_writes() {
     let mut disk = FaultDisk::new(4);
     disk.arm(Some(1));
     for n in [4, 1 << 40, u64::MAX] {
-        check!(format!("write {n}"), matches!(disk.write_block(n, &filled(1)), Err(FsError::Io(_))), true);
-        check!(format!("read {n}"), matches!(disk.read_block(n, &mut zero_block()), Err(FsError::Io(_))), true);
+        check!(
+            format!("write {n}"),
+            matches!(disk.write_block(n, &filled(1)), Err(FsError::Io(_))),
+            true
+        );
+        check!(
+            format!("read {n}"),
+            matches!(disk.read_block(n, &mut zero_block()), Err(FsError::Io(_))),
+            true
+        );
     }
     check!("count", disk.writes(), 0);
-    check!("the one allowed write", disk.write_block(3, &filled(1)), Ok(()));
+    check!(
+        "the one allowed write",
+        disk.write_block(3, &filled(1)),
+        Ok(())
+    );
     disk.post_crash_image(CrashMode::Chaos(0));
 }
 
@@ -94,9 +132,17 @@ fn looking_at_the_crash_does_not_change_the_disk() {
     for seed in 0..30 {
         disk.post_crash_image(CrashMode::Chaos(seed));
     }
-    check!("the running program still sees it", read(&mut disk, 1)[0], 4);
+    check!(
+        "the running program still sees it",
+        read(&mut disk, 1)[0],
+        4
+    );
     disk.sync().unwrap();
-    check!("and a sync still saves it", sectors(&disk.post_crash_image(CrashMode::Chaos(9)), 1), Some([4; 8]));
+    check!(
+        "and a sync still saves it",
+        sectors(&disk.post_crash_image(CrashMode::Chaos(9)), 1),
+        Some([4; 8])
+    );
 }
 
 #[test]
@@ -105,7 +151,11 @@ fn from_image_starts_with_everything_safe() {
     image[BS..2 * BS].fill(6);
     let disk = FaultDisk::from_image(image.clone());
     check!("blocks", disk.num_blocks(), 3);
-    check!("same image", disk.post_crash_image(CrashMode::Chaos(5)) == image, true);
+    check!(
+        "same image",
+        disk.post_crash_image(CrashMode::Chaos(5)) == image,
+        true
+    );
 }
 
 /// What each of 2000 seeds leaves in the given blocks.
@@ -124,15 +174,31 @@ fn one_unsynced_write_may_be_lost_whole_or_torn() {
     disk.write_block(1, &filled(1)).unwrap();
     disk.sync().unwrap();
     disk.write_block(1, &filled(2)).unwrap();
-    let seen: BTreeSet<[u8; 8]> = outcomes(&disk, &[1]).into_iter().map(|o| o[0].expect("a tear inside a sector")).collect();
-    check!("every sector is old or new", seen.iter().all(|s| s.iter().all(|b| *b == 1 || *b == 2)), true);
+    let seen: BTreeSet<[u8; 8]> = outcomes(&disk, &[1])
+        .into_iter()
+        .map(|o| o[0].expect("a tear inside a sector"))
+        .collect();
+    check!(
+        "every sector is old or new",
+        seen.iter().all(|s| s.iter().all(|b| *b == 1 || *b == 2)),
+        true
+    );
     check!("lost on some seed", seen.contains(&[1; 8]), true);
     check!("whole on some seed", seen.contains(&[2; 8]), true);
-    check!("torn on some seed", seen.iter().any(|s| s.contains(&1) && s.contains(&2)), true);
-    check!("any sector can be the one that is old or new", (0..8).all(|i| {
-        let torn = |s: &&[u8; 8]| s.contains(&1) && s.contains(&2);
-        seen.iter().filter(torn).any(|s| s[i] == 1) && seen.iter().filter(torn).any(|s| s[i] == 2)
-    }), true);
+    check!(
+        "torn on some seed",
+        seen.iter().any(|s| s.contains(&1) && s.contains(&2)),
+        true
+    );
+    check!(
+        "any sector can be the one that is old or new",
+        (0..8).all(|i| {
+            let torn = |s: &&[u8; 8]| s.contains(&1) && s.contains(&2);
+            seen.iter().filter(torn).any(|s| s[i] == 1)
+                && seen.iter().filter(torn).any(|s| s[i] == 2)
+        }),
+        true
+    );
 }
 
 #[test]
@@ -143,7 +209,9 @@ fn two_blocks_fail_independently() {
     let seen: BTreeSet<(bool, bool)> = outcomes(&disk, &[1, 2])
         .into_iter()
         .filter_map(|o| match (o[0]?, o[1]?) {
-            (a, b) if (a == [0; 8] || a == [1; 8]) && (b == [0; 8] || b == [2; 8]) => Some((a == [1; 8], b == [2; 8])),
+            (a, b) if (a == [0; 8] || a == [1; 8]) && (b == [0; 8] || b == [2; 8]) => {
+                Some((a == [1; 8], b == [2; 8]))
+            }
             _ => None,
         })
         .collect();
@@ -155,15 +223,30 @@ fn two_writes_to_one_block_may_land_in_either_order() {
     let mut disk = FaultDisk::new(4);
     disk.write_block(1, &filled(1)).unwrap();
     disk.write_block(1, &filled(2)).unwrap();
-    let all: Vec<[u8; 8]> = outcomes(&disk, &[1]).into_iter().map(|o| o[0].expect("a tear inside a sector")).collect();
-    check!("sectors hold nothing, the first or the second", all.iter().all(|s| s.iter().all(|b| *b <= 2)), true);
+    let all: Vec<[u8; 8]> = outcomes(&disk, &[1])
+        .into_iter()
+        .map(|o| o[0].expect("a tear inside a sector"))
+        .collect();
+    check!(
+        "sectors hold nothing, the first or the second",
+        all.iter().all(|s| s.iter().all(|b| *b <= 2)),
+        true
+    );
     for end in [[0; 8], [1; 8], [2; 8]] {
-        check!(format!("some seed ends with {end:?}"), all.contains(&end), true);
+        check!(
+            format!("some seed ends with {end:?}"),
+            all.contains(&end),
+            true
+        );
     }
     // with both applied whole and in order only, the first could win only when the second is lost
     let first_wins = all.iter().filter(|s| **s == [1; 8]).count();
     let second_wins = all.iter().filter(|s| **s == [2; 8]).count();
-    check!(format!("first wins {first_wins} times, second {second_wins}: neither is rare"), first_wins * 2 > second_wins && second_wins * 2 > first_wins, true);
+    check!(
+        format!("first wins {first_wins} times, second {second_wins}: neither is rare"),
+        first_wins * 2 > second_wins && second_wins * 2 > first_wins,
+        true
+    );
 }
 
 #[test]
@@ -173,7 +256,11 @@ fn sync_makes_the_latest_content_safe() {
     disk.write_block(1, &filled(2)).unwrap();
     disk.sync().unwrap();
     for seed in 0..200 {
-        check!(format!("seed {seed}"), sectors(&disk.post_crash_image(CrashMode::Chaos(seed)), 1), Some([2; 8]));
+        check!(
+            format!("seed {seed}"),
+            sectors(&disk.post_crash_image(CrashMode::Chaos(seed)), 1),
+            Some([2; 8])
+        );
     }
 }
 
@@ -201,19 +288,39 @@ fn random_histories_only_leave_what_was_written() {
         let image = disk.post_crash_image(CrashMode::Chaos(seed));
         let prefix = disk.post_crash_image(CrashMode::Prefix);
         for n in 0..5 {
-            let newest = pending.iter().rev().find(|(m, _)| *m == n).map_or(safe[n], |(_, b)| *b);
-            check!(format!("round {round} block {n}: prefix"), sectors(&prefix, n), Some([newest; 8]));
-            check!(format!("round {round} block {n}: read"), read(&mut disk, n as u64)[BS - 1], newest);
+            let newest = pending
+                .iter()
+                .rev()
+                .find(|(m, _)| *m == n)
+                .map_or(safe[n], |(_, b)| *b);
+            check!(
+                format!("round {round} block {n}: prefix"),
+                sectors(&prefix, n),
+                Some([newest; 8])
+            );
+            check!(
+                format!("round {round} block {n}: read"),
+                read(&mut disk, n as u64)[BS - 1],
+                newest
+            );
             let got = sectors(&image, n).expect("a tear inside a sector");
             let allowed = |b: u8| b == safe[n] || pending.contains(&(n, b));
-            check!(format!("round {round} block {n} seed {seed}: {got:?}"), got.iter().all(|b| allowed(*b)), true);
+            check!(
+                format!("round {round} block {n} seed {seed}: {got:?}"),
+                got.iter().all(|b| allowed(*b)),
+                true
+            );
         }
     }
 }
 
 #[test]
 fn the_filesystem_runs_on_it() {
-    let g = Geometry { total_blocks: 64, inode_count: 16, journal_blocks: 16 };
+    let g = Geometry {
+        total_blocks: 64,
+        inode_count: 16,
+        journal_blocks: 16,
+    };
     let mut fs = Fs::mkfs(FaultDisk::new(64), &g).unwrap();
     fs.create("/f").unwrap();
     fs.write("/f", 0, b"kept").unwrap();
@@ -221,6 +328,10 @@ fn the_filesystem_runs_on_it() {
     for seed in 0..20 {
         let image = fs.device().post_crash_image(CrashMode::Chaos(seed));
         let mut back = Fs::mount(MemDisk::from_image(image)).unwrap();
-        check!(format!("seed {seed}"), back.read("/f", 0, 10), Ok(b"kept".to_vec()));
+        check!(
+            format!("seed {seed}"),
+            back.read("/f", 0, 10),
+            Ok(b"kept".to_vec())
+        );
     }
 }

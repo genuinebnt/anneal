@@ -81,7 +81,13 @@ async fn write(
     let current = pages.get(&slug).map(|(version, _)| *version);
     let next = match (if_match, current) {
         (None, None) => 1,
-        (Some(wanted), Some(v)) if wanted.to_str().is_ok_and(|w| w.trim_matches('"') == tag(v).trim_matches('"')) => v + 1,
+        (Some(wanted), Some(v))
+            if wanted
+                .to_str()
+                .is_ok_and(|w| w.trim_matches('"') == tag(v).trim_matches('"')) =>
+        {
+            v + 1
+        }
         (_, Some(v)) => {
             return (StatusCode::PRECONDITION_FAILED, [(header::ETAG, tag(v))]).into_response();
         }

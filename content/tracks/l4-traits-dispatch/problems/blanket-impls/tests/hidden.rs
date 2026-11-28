@@ -17,7 +17,11 @@ fn closure_captures_arc_counter() {
     for _ in 0..3 {
         r.dispatch("/c", "");
     }
-    check!(r#"closure counting calls; 3 dispatches"#, hits.load(std::sync::atomic::Ordering::SeqCst), 3);
+    check!(
+        r#"closure counting calls; 3 dispatches"#,
+        hits.load(std::sync::atomic::Ordering::SeqCst),
+        3
+    );
 }
 
 #[test]
@@ -30,35 +34,52 @@ fn arc_of_closure() {
 fn describe_dyn_arc() {
     let h: Arc<dyn Handler + Send + Sync> = Arc::new(Static(String::new()));
     let r = Router::default().route("/x", h);
-    check!(r#"Arc<dyn Handler> of a Static"#, r.describe(), vec!["/x: static"]);
+    check!(
+        r#"Arc<dyn Handler> of a Static"#,
+        r.describe(),
+        vec!["/x: static"]
+    );
 }
 
 #[test]
 fn nested_arc() {
     let r = Router::default().route("/n", Arc::new(Arc::new(Static("deep".into()))));
-    check!(r#"Arc<Arc<Static>>"#, (r.dispatch("/n", ""), r.describe()), ("deep".to_string(), vec!["/n: static".to_string()]));
+    check!(
+        r#"Arc<Arc<Static>>"#,
+        (r.dispatch("/n", ""), r.describe()),
+        ("deep".to_string(), vec!["/n: static".to_string()])
+    );
 }
 
 #[test]
 fn replaced_route() {
-    let r = Router::default().route("/r", Static("first".into())).route("/r", Static("second".into()));
+    let r = Router::default()
+        .route("/r", Static("first".into()))
+        .route("/r", Static("second".into()));
     check!(r#"route /r twice"#, r.dispatch("/r", ""), "second");
 }
 
 #[test]
 fn unicode_request() {
     let r = Router::default().route("/rev", |req: &str| req.chars().rev().collect::<String>());
-    check!(r#"closure echoing the request reversed"#, r.dispatch("/rev", "héllo"), "olléh");
+    check!(
+        r#"closure echoing the request reversed"#,
+        r.dispatch("/rev", "héllo"),
+        "olléh"
+    );
 }
 
 #[test]
 fn dispatch_from_threads() {
     let r = Router::default().route("/up", |req: &str| req.to_uppercase());
     let mut out: Vec<String> = std::thread::scope(|s| {
-        let hs: Vec<_> = ["a", "b", "c", "d"].iter().map(|q| {
-            let r = &r;
-            s.spawn(move || r.dispatch("/up", q))
-        }).collect();
+        let hs: Vec<_> = ["a", "b", "c", "d"]
+            .iter()
+            .map(|q| {
+                let r = &r;
+                s.spawn(move || r.dispatch("/up", q))
+            })
+            .collect();
         hs.into_iter().map(|h| h.join().unwrap()).collect()
     });
     out.sort();
@@ -80,9 +101,21 @@ fn random_vs_brute_force() {
             .route("/s2", shared);
         let len = rng.below(4);
         let req = rng.string(len, "ab");
-        check!(format!("/rep x{reps} {req:?}"), r.dispatch("/rep", &req), req.repeat(reps));
-        check!(format!("/tag {tag:?} {req:?}"), r.dispatch("/tag", &req), format!("{tag}{req}"));
-        check!(format!("/s1 and /s2 = {tag:?}"), (r.dispatch("/s1", &req), r.dispatch("/s2", &req)), (tag.clone(), tag.clone()));
+        check!(
+            format!("/rep x{reps} {req:?}"),
+            r.dispatch("/rep", &req),
+            req.repeat(reps)
+        );
+        check!(
+            format!("/tag {tag:?} {req:?}"),
+            r.dispatch("/tag", &req),
+            format!("{tag}{req}")
+        );
+        check!(
+            format!("/s1 and /s2 = {tag:?}"),
+            (r.dispatch("/s1", &req), r.dispatch("/s2", &req)),
+            (tag.clone(), tag.clone())
+        );
     }
 }
 

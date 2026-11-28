@@ -10,7 +10,11 @@ fn local_add_and_remove() {
     let (mut a, _) = pair();
     a.add("milk");
     a.add("eggs");
-    check!("remove eggs, then again", (a.remove(&"eggs"), a.remove(&"eggs"), a.items()), (true, false, vec!["milk"]));
+    check!(
+        "remove eggs, then again",
+        (a.remove(&"eggs"), a.remove(&"eggs"), a.items()),
+        (true, false, vec!["milk"])
+    );
 }
 
 #[test]
@@ -19,7 +23,11 @@ fn merge_is_a_union_of_additions() {
     a.add("x");
     b.add("y");
     a.merge(&b);
-    check!("a after merging b; b unchanged", (a.items(), b.items()), (vec!["x", "y"], vec!["y"]));
+    check!(
+        "a after merging b; b unchanged",
+        (a.items(), b.items()),
+        (vec!["x", "y"], vec!["y"])
+    );
 }
 
 #[test]
@@ -41,7 +49,11 @@ fn concurrent_add_wins() {
     b.add("jam");
     a.merge(&b);
     b.merge(&a);
-    check!("a removes while b adds again", (a.items(), b.items()), (vec!["jam"], vec!["jam"]));
+    check!(
+        "a removes while b adds again",
+        (a.items(), b.items()),
+        (vec!["jam"], vec!["jam"])
+    );
 }
 
 #[test]

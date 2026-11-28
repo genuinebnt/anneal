@@ -79,7 +79,8 @@ impl Caller {
                         self.open = None;
                         return vec![Output::Failed { request }];
                     }
-                    let wait_ms = (self.first_wait_ms << (open.latest - first + 1)).min(self.max_wait_ms);
+                    let wait_ms =
+                        (self.first_wait_ms << (open.latest - first + 1)).min(self.max_wait_ms);
                     self.attempt(request, first, wait_ms)
                 }
                 _ => Vec::new(),

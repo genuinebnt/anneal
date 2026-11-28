@@ -17,7 +17,11 @@ impl<V> OpenMap<V> {
     }
 
     fn with_slots(n: usize) -> Self {
-        OpenMap { slots: (0..n).map(|_| Slot::Empty).collect(), len: 0, used: 0 }
+        OpenMap {
+            slots: (0..n).map(|_| Slot::Empty).collect(),
+            len: 0,
+            used: 0,
+        }
     }
 
     /// Fibonacci hashing: multiply, then take the high bits.
@@ -45,7 +49,8 @@ impl<V> OpenMap<V> {
                 return Some(std::mem::replace(v, value));
             }
         }
-        if (self.len + 1) * 4 > self.slots.len() * 3 {  // Wrong: tombstones don't count.
+        if (self.len + 1) * 4 > self.slots.len() * 3 {
+            // Wrong: tombstones don't count.
             self.grow();
         }
         let mask = self.slots.len() - 1;

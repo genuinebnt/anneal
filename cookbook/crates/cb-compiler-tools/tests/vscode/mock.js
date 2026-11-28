@@ -67,6 +67,13 @@ const timer = setTimeout(() => {
   console.error('timed out waiting for the server');
   process.exit(1);
 }, 20000);
+// Without a listener, a failed spawn (ENOENT, EACCES) is an unhandled 'error' event that crashes
+// node with a stack trace; report it as a test failure instead.
+client.child.on('error', (err) => {
+  clearTimeout(timer);
+  console.error(`could not start ${serverPath}: ${err.message}`);
+  process.exit(1);
+});
 client.child.stdout.on('data', (chunk) => {
   output += chunk;
   if (output.includes('"serverInfo"')) {

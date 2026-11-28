@@ -1,6 +1,5 @@
 use solution::*;
 
-
 #[derive(Debug, PartialEq)]
 struct NotCopy(String);
 
@@ -35,7 +34,14 @@ fn equal_deadlines_go_in_the_order_they_came() {
     for id in [9, 2, 5, 1] {
         w.park(id, &["a"], Some(100), id);
     }
-    check!("order", w.expire(u64::MAX).into_iter().map(|(id, _)| id).collect::<Vec<_>>(), vec![9, 2, 5, 1]);
+    check!(
+        "order",
+        w.expire(u64::MAX)
+            .into_iter()
+            .map(|(id, _)| id)
+            .collect::<Vec<_>>(),
+        vec![9, 2, 5, 1]
+    );
 }
 
 #[test]
@@ -85,7 +91,11 @@ fn random_use_matches_a_plain_list() {
                     let deadline = rng.bool().then(|| now + rng.below(20) as u64);
                     history.push(format!("park {id} {wants:?} {deadline:?}"));
                     let fresh = model.iter().all(|m| m.0 != id);
-                    check!(format!("run {run}: {history:?}"), w.park(id, &wants, deadline, step), fresh);
+                    check!(
+                        format!("run {run}: {history:?}"),
+                        w.park(id, &wants, deadline, step),
+                        fresh
+                    );
                     if fresh {
                         model.push((id, wants, deadline, step));
                     }
@@ -102,7 +112,10 @@ fn random_use_matches_a_plain_list() {
                 3 => {
                     let id = rng.below(8) as u64;
                     history.push(format!("cancel {id}"));
-                    let want = model.iter().position(|m| m.0 == id).map(|i| model.remove(i).3);
+                    let want = model
+                        .iter()
+                        .position(|m| m.0 == id)
+                        .map(|i| model.remove(i).3);
                     check!(format!("run {run}: {history:?}"), w.cancel(id), want);
                 }
                 _ => {
@@ -121,7 +134,11 @@ fn random_use_matches_a_plain_list() {
             }
             let ctx = || format!("run {run}: after {history:?}");
             check!(ctx(), w.len(), model.len());
-            check!(ctx(), w.next_deadline(), model.iter().filter_map(|m| m.2).min());
+            check!(
+                ctx(),
+                w.next_deadline(),
+                model.iter().filter_map(|m| m.2).min()
+            );
             let probe = rng.below(8) as u64;
             check!(ctx(), w.contains(probe), model.iter().any(|m| m.0 == probe));
         }
@@ -148,7 +165,11 @@ fn many_waiters_stay_fast() {
         check!("wake", w.wake("also"), Some((id, id)));
     }
     for id in n / 4..n / 2 {
-        check!("expire one at a time", w.expire(1_000_000 + id), vec![(id, id)]);
+        check!(
+            "expire one at a time",
+            w.expire(1_000_000 + id),
+            vec![(id, id)]
+        );
     }
     check!("empty", w.len(), 0);
 }

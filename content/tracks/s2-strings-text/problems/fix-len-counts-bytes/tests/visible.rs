@@ -2,7 +2,11 @@ use solution::*;
 
 #[test]
 fn ascii() {
-    check!(r#""ab", 6, '*'"#, center("ab", 6, '*'), "**ab**".to_string());
+    check!(
+        r#""ab", 6, '*'"#,
+        center("ab", 6, '*'),
+        "**ab**".to_string()
+    );
 }
 
 #[test]
@@ -12,7 +16,11 @@ fn accented() {
 
 #[test]
 fn even_padding() {
-    check!(r#""abcd", 8, '-'"#, center("abcd", 8, '-'), "--abcd--".to_string());
+    check!(
+        r#""abcd", 8, '-'"#,
+        center("abcd", 8, '-'),
+        "--abcd--".to_string()
+    );
 }
 
 #[test]

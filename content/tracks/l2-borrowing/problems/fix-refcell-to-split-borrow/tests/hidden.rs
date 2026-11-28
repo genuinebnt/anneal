@@ -3,49 +3,127 @@ use solution::*;
 #[test]
 fn drop_everything() {
     let mut c = Cart::new();
-    check!(r#"add 3, 4; drop_above 0"#, { c.add(3); c.add(4); (c.drop_above(0), c.items(), c.total()) }, (2, vec![], 0));
+    check!(
+        r#"add 3, 4; drop_above 0"#,
+        {
+            c.add(3);
+            c.add(4);
+            (c.drop_above(0), c.items(), c.total())
+        },
+        (2, vec![], 0)
+    );
 }
 
 #[test]
 fn zero_price() {
     let mut c = Cart::new();
-    check!(r#"add 0; double"#, { c.add(0); c.double_all(); (c.total(), c.log()) }, (0, ["[1] add 0", "[1] double 0 -> 0"].map(String::from).to_vec()));
+    check!(
+        r#"add 0; double"#,
+        {
+            c.add(0);
+            c.double_all();
+            (c.total(), c.log())
+        },
+        (
+            0,
+            ["[1] add 0", "[1] double 0 -> 0"]
+                .map(String::from)
+                .to_vec()
+        )
+    );
 }
 
 #[test]
 fn add_after_drop() {
     let mut c = Cart::new();
-    check!(r#"add 9, 1; drop_above 5; add 2"#, { c.add(9); c.add(1); c.drop_above(5); c.add(2); c.log() }, ["[1] add 9", "[2] add 1", "[2] drop 9", "[2] add 2"].map(String::from).to_vec());
+    check!(
+        r#"add 9, 1; drop_above 5; add 2"#,
+        {
+            c.add(9);
+            c.add(1);
+            c.drop_above(5);
+            c.add(2);
+            c.log()
+        },
+        ["[1] add 9", "[2] add 1", "[2] drop 9", "[2] add 2"]
+            .map(String::from)
+            .to_vec()
+    );
 }
 
 #[test]
 fn keeps_order() {
     let mut c = Cart::new();
-    check!(r#"add 1, 9, 2, 8, 3; drop_above 5"#, { for p in [1, 9, 2, 8, 3] { c.add(p); } c.drop_above(5); c.items() }, vec![1, 2, 3]);
+    check!(
+        r#"add 1, 9, 2, 8, 3; drop_above 5"#,
+        {
+            for p in [1, 9, 2, 8, 3] {
+                c.add(p);
+            }
+            c.drop_above(5);
+            c.items()
+        },
+        vec![1, 2, 3]
+    );
 }
 
 #[test]
 fn large_prices() {
     let mut c = Cart::new();
-    check!(r#"add 1 << 30; double"#, { c.add(1 << 30); c.double_all(); (c.total(), c.items()) }, (1 << 31, vec![1 << 31]));
+    check!(
+        r#"add 1 << 30; double"#,
+        {
+            c.add(1 << 30);
+            c.double_all();
+            (c.total(), c.items())
+        },
+        (1 << 31, vec![1 << 31])
+    );
 }
 
 #[test]
 fn readers_side_by_side() {
     let mut c = Cart::new();
-    check!(r#"add 2; items, total and log read together"#, { c.add(2); let (i, t, l) = (c.items(), c.total(), c.log()); (i, t, l.len()) }, (vec![2], 2, 1));
+    check!(
+        r#"add 2; items, total and log read together"#,
+        {
+            c.add(2);
+            let (i, t, l) = (c.items(), c.total(), c.log());
+            (i, t, l.len())
+        },
+        (vec![2], 2, 1)
+    );
 }
 
 #[test]
 fn double_then_drop() {
     let mut c = Cart::new();
-    check!(r#"add 3, 6; double; drop_above 10"#, { c.add(3); c.add(6); c.double_all(); (c.drop_above(10), c.items(), c.total()) }, (1, vec![6], 6));
+    check!(
+        r#"add 3, 6; double; drop_above 10"#,
+        {
+            c.add(3);
+            c.add(6);
+            c.double_all();
+            (c.drop_above(10), c.items(), c.total())
+        },
+        (1, vec![6], 6)
+    );
 }
 
 #[test]
 fn log_count_is_before_dropping() {
     let mut c = Cart::new();
-    check!(r#"add 20, 30, 40; drop_above 25"#, { for p in [20, 30, 40] { c.add(p); } c.drop_above(25); c.log()[3..].to_vec() }, ["[3] drop 30", "[3] drop 40"].map(String::from).to_vec());
+    check!(
+        r#"add 20, 30, 40; drop_above 25"#,
+        {
+            for p in [20, 30, 40] {
+                c.add(p);
+            }
+            c.drop_above(25);
+            c.log()[3..].to_vec()
+        },
+        ["[3] drop 30", "[3] drop 40"].map(String::from).to_vec()
+    );
 }
 
 #[test]
@@ -87,7 +165,11 @@ fn random_vs_model() {
             }
         }
         let total: u32 = items.iter().sum();
-        check!(format!("{}; state", ops.join(", ")), (c.items(), c.total(), c.log()), (items, total, log));
+        check!(
+            format!("{}; state", ops.join(", ")),
+            (c.items(), c.total(), c.log()),
+            (items, total, log)
+        );
     }
 }
 
@@ -99,5 +181,9 @@ fn big_cart() {
     }
     c.double_all();
     let dropped = c.drop_above(10);
-    check!("100000 items of 0..9, doubled, drop above 10", (dropped, c.total(), c.log().len()), (40_000, 300_000, 240_000));
+    check!(
+        "100000 items of 0..9, doubled, drop above 10",
+        (dropped, c.total(), c.log().len()),
+        (40_000, 300_000, 240_000)
+    );
 }

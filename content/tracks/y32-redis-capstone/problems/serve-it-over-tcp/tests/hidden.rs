@@ -3,7 +3,6 @@ use solution::*;
 #[allow(unused_imports)]
 use anneal_prelude::Rng;
 
-
 #[allow(dead_code)]
 fn args(line: &str) -> Vec<Vec<u8>> {
     line.split(' ').map(|w| w.as_bytes().to_vec()).collect()
@@ -75,13 +74,21 @@ impl MemDisk {
     fn with(files: &[(&str, &[u8])]) -> MemDisk {
         let disk = MemDisk::default();
         for (name, data) in files {
-            let file = MemFile { data: data.to_vec(), synced: data.len() };
+            let file = MemFile {
+                data: data.to_vec(),
+                synced: data.len(),
+            };
             disk.0.lock().unwrap().files.insert(name.to_string(), file);
         }
         disk
     }
     fn file(&self, name: &str) -> Option<Vec<u8>> {
-        self.0.lock().unwrap().files.get(name).map(|f| f.data.clone())
+        self.0
+            .lock()
+            .unwrap()
+            .files
+            .get(name)
+            .map(|f| f.data.clone())
     }
     fn names(&self) -> Vec<String> {
         self.0.lock().unwrap().files.keys().cloned().collect()
@@ -109,7 +116,10 @@ impl MemDisk {
         let disk = MemDisk::default();
         for (name, file) in &state.files {
             let len = file.data.len().min(file.synced.saturating_add(extra));
-            let kept = MemFile { data: file.data[..len].to_vec(), synced: len };
+            let kept = MemFile {
+                data: file.data[..len].to_vec(),
+                synced: len,
+            };
             disk.0.lock().unwrap().files.insert(name.clone(), kept);
         }
         disk
@@ -119,7 +129,9 @@ impl MemDisk {
         let n = state.calls.len();
         state.calls.push(call);
         match state.fail_at {
-            Some(at) if n == at || (state.power_off && n > at) => Err(io::Error::from(io::ErrorKind::StorageFull)),
+            Some(at) if n == at || (state.power_off && n > at) => {
+                Err(io::Error::from(io::ErrorKind::StorageFull))
+            }
             _ => Ok(()),
         }
     }
@@ -145,13 +157,21 @@ impl Disk for MemDisk {
             Err(_) if first_failure => bytes.len() / 2,
             Err(_) => return result,
         };
-        state.files.entry(name.to_string()).or_default().data.extend_from_slice(&bytes[..keep]);
+        state
+            .files
+            .entry(name.to_string())
+            .or_default()
+            .data
+            .extend_from_slice(&bytes[..keep]);
         result
     }
     fn truncate(&mut self, name: &str, len: u64) -> io::Result<()> {
         let mut state = self.0.lock().unwrap();
         MemDisk::step(&mut state, format!("truncate {name}"))?;
-        let file = state.files.get_mut(name).ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?;
+        let file = state
+            .files
+            .get_mut(name)
+            .ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?;
         file.data.truncate(len as usize);
         file.synced = file.synced.min(file.data.len());
         Ok(())
@@ -159,14 +179,20 @@ impl Disk for MemDisk {
     fn sync(&mut self, name: &str) -> io::Result<()> {
         let mut state = self.0.lock().unwrap();
         MemDisk::step(&mut state, format!("sync {name}"))?;
-        let file = state.files.get_mut(name).ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?;
+        let file = state
+            .files
+            .get_mut(name)
+            .ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?;
         file.synced = file.data.len();
         Ok(())
     }
     fn rename(&mut self, from: &str, to: &str) -> io::Result<()> {
         let mut state = self.0.lock().unwrap();
         MemDisk::step(&mut state, format!("rename {from} {to}"))?;
-        let file = state.files.remove(from).ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?;
+        let file = state
+            .files
+            .remove(from)
+            .ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?;
         state.files.insert(to.to_string(), file);
         Ok(())
     }
@@ -190,9 +216,15 @@ const PATIENCE: Duration = Duration::from_secs(5);
 /// Runs a test body on a runtime with several threads, and gives up if it hangs.
 #[allow(dead_code)]
 fn run<F: std::future::Future<Output = ()>>(body: F) {
-    let runtime = tokio::runtime::Builder::new_multi_thread().worker_threads(4).enable_all().build().unwrap();
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(4)
+        .enable_all()
+        .build()
+        .unwrap();
     runtime.block_on(async {
-        tokio::time::timeout(Duration::from_secs(12), body).await.expect("the test hung");
+        tokio::time::timeout(Duration::from_secs(12), body)
+            .await
+            .expect("the test hung");
     });
 }
 
@@ -213,11 +245,19 @@ impl Hands {
 
 #[allow(dead_code)]
 fn config(hands: &Hands) -> Config {
-    Config { clock: hands.clock(), push_buffer: 16, limits: Limits::default() }
+    Config {
+        clock: hands.clock(),
+        push_buffer: 16,
+        limits: Limits::default(),
+    }
 }
 
 #[allow(dead_code)]
-async fn serve<D: Disk + Send + 'static>(core: Core, log: Option<Aof<D>>, config: Config) -> Server {
+async fn serve<D: Disk + Send + 'static>(
+    core: Core,
+    log: Option<Aof<D>>,
+    config: Config,
+) -> Server {
     let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
     start(listener, core, log, config).await.expect("start")
 }
@@ -252,26 +292,45 @@ struct Client {
 #[allow(dead_code)]
 impl Client {
     async fn connect(server: &Server) -> Client {
-        let stream = tokio::time::timeout(PATIENCE, TcpStream::connect(server.addr())).await.expect("connect in time").expect("connect");
+        let stream = tokio::time::timeout(PATIENCE, TcpStream::connect(server.addr()))
+            .await
+            .expect("connect in time")
+            .expect("connect");
         stream.set_nodelay(true).unwrap();
-        Client { stream, input: Vec::new() }
+        Client {
+            stream,
+            input: Vec::new(),
+        }
     }
     async fn write(&mut self, bytes: &[u8]) {
-        tokio::time::timeout(PATIENCE, self.stream.write_all(bytes)).await.expect("write in time").expect("write");
+        tokio::time::timeout(PATIENCE, self.stream.write_all(bytes))
+            .await
+            .expect("write in time")
+            .expect("write");
     }
     async fn send(&mut self, line: &str) {
         self.write(&encode_command(&args(line))).await;
     }
     /// The next reply, or `None` when the server has closed the connection.
     async fn next(&mut self) -> Option<Frame> {
-        let limits = Limits { max_bulk: 64 << 20, max_array: 1 << 24, max_depth: 8, max_line: 64 * 1024 };
+        let limits = Limits {
+            max_bulk: 64 << 20,
+            max_array: 1 << 24,
+            max_depth: 8,
+            max_line: 64 * 1024,
+        };
         loop {
-            if let Some((frame, used)) = parse_frame(&self.input, &limits).expect("the server must send valid frames") {
+            if let Some((frame, used)) =
+                parse_frame(&self.input, &limits).expect("the server must send valid frames")
+            {
                 self.input.drain(..used);
                 return Some(frame);
             }
             self.input.reserve(4096);
-            match tokio::time::timeout(PATIENCE, self.stream.read_buf(&mut self.input)).await.expect("a reply in time") {
+            match tokio::time::timeout(PATIENCE, self.stream.read_buf(&mut self.input))
+                .await
+                .expect("a reply in time")
+            {
                 Ok(0) | Err(_) => return None,
                 Ok(_) => {}
             }
@@ -287,10 +346,11 @@ impl Client {
     /// Reads, and throws away, until the server closes the connection.
     async fn drain_to_close(&mut self) {
         let mut sink = vec![0; 64 * 1024];
-        let reading = async {
-            while matches!(self.stream.read(&mut sink).await, Ok(n) if n > 0) {}
-        };
-        tokio::time::timeout(PATIENCE, reading).await.expect("the server should have closed the connection");
+        let reading =
+            async { while matches!(self.stream.read(&mut sink).await, Ok(n) if n > 0) {} };
+        tokio::time::timeout(PATIENCE, reading)
+            .await
+            .expect("the server should have closed the connection");
     }
 }
 
@@ -317,10 +377,19 @@ fn large_and_binary_values() {
         let (server, _) = memory_server().await;
         let mut c = Client::connect(&server).await;
         let value: Vec<u8> = (0..1_000_000u32).map(|i| (i % 256) as u8).collect();
-        c.write(&encode_command(&[b"SET".to_vec(), b"big".to_vec(), value.clone()])).await;
+        c.write(&encode_command(&[
+            b"SET".to_vec(),
+            b"big".to_vec(),
+            value.clone(),
+        ]))
+        .await;
         check!("SET", c.reply().await, ok());
         let reply = c.ask("GET big").await;
-        check!("GET gives the same megabyte", reply == Frame::Bulk(value), true);
+        check!(
+            "GET gives the same megabyte",
+            reply == Frame::Bulk(value),
+            true
+        );
         server.shutdown().await;
     });
 }
@@ -332,7 +401,11 @@ fn empty_commands_get_no_reply() {
         let mut c = Client::connect(&server).await;
         c.write(b"\r\n*0\r\n*-1\r\n   \r\nPING\r\n").await;
         check!("only PING answers", c.reply().await, simple("PONG"));
-        check!("and nothing else is queued", c.ask("ECHO x").await, bulk("x"));
+        check!(
+            "and nothing else is queued",
+            c.ask("ECHO x").await,
+            bulk("x")
+        );
         server.shutdown().await;
     });
 }
@@ -351,7 +424,11 @@ fn quit_replies_then_closes() {
         check!("QUIT", c.reply().await, ok());
         check!("closed", c.next().await, None);
         let mut other = Client::connect(&server).await;
-        check!("nothing after QUIT ran", other.ask("EXISTS a b").await, int(1));
+        check!(
+            "nothing after QUIT ran",
+            other.ask("EXISTS a b").await,
+            int(1)
+        );
         server.shutdown().await;
     });
 }
@@ -360,13 +437,28 @@ fn quit_replies_then_closes() {
 fn the_limits_of_the_config_apply() {
     run(async {
         let hands = Hands::default();
-        let small = Config { limits: Limits { max_bulk: 100, max_line: 100, ..Limits::default() }, ..config(&hands) };
+        let small = Config {
+            limits: Limits {
+                max_bulk: 100,
+                max_line: 100,
+                ..Limits::default()
+            },
+            ..config(&hands)
+        };
         let server = serve::<MemDisk>(Core::new(), None, small).await;
-        for attack in [b"*2\r\n$3\r\nGET\r\n$101\r\n".to_vec(), vec![b'a'; 200], b"*1000000\r\n".to_vec()] {
+        for attack in [
+            b"*2\r\n$3\r\nGET\r\n$101\r\n".to_vec(),
+            vec![b'a'; 200],
+            b"*1000000\r\n".to_vec(),
+        ] {
             let mut c = Client::connect(&server).await;
             c.write(&attack).await;
             let reply = c.reply().await;
-            check!(format!("{reply:?}"), is_error(&reply, "ERR Protocol error"), true);
+            check!(
+                format!("{reply:?}"),
+                is_error(&reply, "ERR Protocol error"),
+                true
+            );
             check!("closed", c.next().await, None);
         }
         let mut c = Client::connect(&server).await;
@@ -386,9 +478,19 @@ fn the_error_arrives_even_when_more_input_is_on_the_way() {
         // give a reset, if the server causes one, the time to overtake the reply
         tokio::time::sleep(Duration::from_millis(200)).await;
         let mut got = Vec::new();
-        let end = tokio::time::timeout(PATIENCE, c.stream.read_to_end(&mut got)).await.expect("the end in time");
-        check!(format!("a normal end of stream, not {end:?}"), end.is_ok(), true);
-        check!(format!("{:?}", String::from_utf8_lossy(&got)), got.starts_with(b"-ERR Protocol error"), true);
+        let end = tokio::time::timeout(PATIENCE, c.stream.read_to_end(&mut got))
+            .await
+            .expect("the end in time");
+        check!(
+            format!("a normal end of stream, not {end:?}"),
+            end.is_ok(),
+            true
+        );
+        check!(
+            format!("{:?}", String::from_utf8_lossy(&got)),
+            got.starts_with(b"-ERR Protocol error"),
+            true
+        );
         server.shutdown().await;
     });
 }
@@ -418,7 +520,10 @@ fn a_blocked_client_that_leaves_takes_nothing() {
         gone.send("BLPOP q 0").await;
         eventually("blocked", || server.stats().blocked == 1).await;
         drop(gone);
-        eventually("the server noticed", || server.stats().connected == 0 && server.stats().blocked == 0).await;
+        eventually("the server noticed", || {
+            server.stats().connected == 0 && server.stats().blocked == 0
+        })
+        .await;
         let mut c = Client::connect(&server).await;
         c.ask("RPUSH q kept").await;
         check!("the element is still there", c.ask("LLEN q").await, int(1));
@@ -483,7 +588,10 @@ fn many_clients_count_to_one_number() {
 fn transactions_and_watches_across_connections() {
     run(async {
         let (server, _) = memory_server().await;
-        let (mut a, mut b) = (Client::connect(&server).await, Client::connect(&server).await);
+        let (mut a, mut b) = (
+            Client::connect(&server).await,
+            Client::connect(&server).await,
+        );
         a.ask("WATCH k").await;
         b.ask("SET k b").await;
         a.ask("MULTI").await;
@@ -498,12 +606,27 @@ fn transactions_and_watches_across_connections() {
 fn published_messages_reach_other_connections() {
     run(async {
         let (server, _) = memory_server().await;
-        let (mut reader, mut writer) = (Client::connect(&server).await, Client::connect(&server).await);
-        check!("SUBSCRIBE", reader.ask("SUBSCRIBE c").await, Frame::Array(vec![bulk("subscribe"), bulk("c"), int(1)]));
+        let (mut reader, mut writer) = (
+            Client::connect(&server).await,
+            Client::connect(&server).await,
+        );
+        check!(
+            "SUBSCRIBE",
+            reader.ask("SUBSCRIBE c").await,
+            Frame::Array(vec![bulk("subscribe"), bulk("c"), int(1)])
+        );
         // many more than the push buffer, read as they come
         for i in 0..200 {
-            check!("PUBLISH", writer.ask(&format!("PUBLISH c m{i}")).await, int(1));
-            check!(format!("message {i}"), reader.reply().await, arr(&["message", "c", &format!("m{i}")]));
+            check!(
+                "PUBLISH",
+                writer.ask(&format!("PUBLISH c m{i}")).await,
+                int(1)
+            );
+            check!(
+                format!("message {i}"),
+                reader.reply().await,
+                arr(&["message", "c", &format!("m{i}")])
+            );
         }
         server.shutdown().await;
     });
@@ -526,16 +649,28 @@ fn a_reader_that_stops_reading_is_dropped_and_others_go_on() {
             writer.write(&command).await;
             let listeners = writer.reply().await;
             let got = healthy.reply().await;
-            check!(format!("message {i} reaches the healthy reader"), got == arr(&["message", "c", &payload]), true);
+            check!(
+                format!("message {i} reaches the healthy reader"),
+                got == arr(&["message", "c", &payload]),
+                true
+            );
             if listeners == int(1) {
                 dropped_after = Some(i);
                 break;
             }
             check!(format!("PUBLISH {i}"), listeners, int(2));
         }
-        check!("the stuck reader was dropped", dropped_after.is_some(), true);
+        check!(
+            "the stuck reader was dropped",
+            dropped_after.is_some(),
+            true
+        );
         eventually("two clients left", || server.stats().connected == 2).await;
-        check!("the writer still works", writer.ask("PING").await, simple("PONG"));
+        check!(
+            "the writer still works",
+            writer.ask("PING").await,
+            simple("PONG")
+        );
         // the stuck reader has still read nothing: only cancelling its write lets the server end
         server.shutdown().await;
         stuck.drain_to_close().await;
@@ -554,7 +689,10 @@ fn expired_keys_leave_even_if_nobody_asks() {
         hands.set(100);
         // the timer's cycle removes it and logs that
         eventually("the removal is logged", || {
-            disk.file(AOF).unwrap_or_default().windows(8).any(|w| w == b"$3\r\nDEL\r")
+            disk.file(AOF)
+                .unwrap_or_default()
+                .windows(8)
+                .any(|w| w == b"$3\r\nDEL\r")
         })
         .await;
         server.shutdown().await;
@@ -595,7 +733,10 @@ fn nothing_is_acknowledged_before_it_is_in_the_log() {
         let disk = MemDisk::default();
         let (log, core) = Aof::open(SlowDisk(disk.clone()), SyncPolicy::Always).expect("open");
         let server = serve(core, Some(log), config(&hands)).await;
-        let (mut a, mut reader) = (Client::connect(&server).await, Client::connect(&server).await);
+        let (mut a, mut reader) = (
+            Client::connect(&server).await,
+            Client::connect(&server).await,
+        );
         reader.ask("SUBSCRIBE c").await;
         let logged = |needle: String| {
             let log = disk.after_power_cut(0).file(AOF).unwrap_or_default();
@@ -603,7 +744,11 @@ fn nothing_is_acknowledged_before_it_is_in_the_log() {
         };
         for i in 0..10 {
             check!("SET", a.ask(&format!("SET key{i} v")).await, ok());
-            check!(format!("key{i} is synced when its reply arrives"), logged(format!("key{i}\r\n")), true);
+            check!(
+                format!("key{i} is synced when its reply arrives"),
+                logged(format!("key{i}\r\n")),
+                true
+            );
         }
         // a message sent by a transaction is not seen before the writes beside it are safe
         a.ask("MULTI").await;
@@ -611,7 +756,11 @@ fn nothing_is_acknowledged_before_it_is_in_the_log() {
         a.ask("SET published yes").await;
         a.send("EXEC").await;
         reader.reply().await;
-        check!("the write beside the message", logged("published\r\n".to_string()), true);
+        check!(
+            "the write beside the message",
+            logged("published\r\n".to_string()),
+            true
+        );
         server.shutdown().await;
     });
 }
@@ -633,7 +782,11 @@ fn many_commands_at_once_share_log_writes() {
             check!("SET", c.reply().await, ok());
         }
         let syncs = disk.count("sync");
-        check!(format!("{syncs} syncs for 1000 commands that arrived together"), syncs < 200, true);
+        check!(
+            format!("{syncs} syncs for 1000 commands that arrived together"),
+            syncs < 200,
+            true
+        );
         server.shutdown().await;
     });
 }
@@ -645,7 +798,10 @@ fn a_log_that_fails_stops_the_server_without_an_ok() {
         let disk = MemDisk::default();
         let (log, core) = Aof::open(disk.clone(), SyncPolicy::Always).expect("open");
         let server = serve(core, Some(log), config(&hands)).await;
-        let (mut a, mut idle) = (Client::connect(&server).await, Client::connect(&server).await);
+        let (mut a, mut idle) = (
+            Client::connect(&server).await,
+            Client::connect(&server).await,
+        );
         idle.ask("PING").await;
         check!("first", a.ask("SET a 1").await, ok());
         disk.fail_in(0, true);
@@ -667,7 +823,11 @@ fn what_was_acknowledged_survives_a_restart() {
             let (log, core) = recover(DirDisk::new(&dir), SyncPolicy::Always).expect("recover");
             let server = serve(core, Some(log), config(&hands)).await;
             let mut c = Client::connect(&server).await;
-            check!(format!("round {round}"), c.ask("INCR starts").await, int(round + 1));
+            check!(
+                format!("round {round}"),
+                c.ask("INCR starts").await,
+                int(round + 1)
+            );
             c.send("BLPOP q 0").await;
             eventually("blocked", || server.stats().blocked == 1).await;
             let mut other = Client::connect(&server).await;

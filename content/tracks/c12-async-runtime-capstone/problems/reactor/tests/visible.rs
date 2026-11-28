@@ -74,11 +74,20 @@ impl Source for Hand {
 #[allow(dead_code)]
 impl Hand {
     fn token(&self) -> usize {
-        self.seen.lock().unwrap().as_ref().expect("not registered").1
+        self.seen
+            .lock()
+            .unwrap()
+            .as_ref()
+            .expect("not registered")
+            .1
     }
     fn fire(&self, readable: bool, writable: bool) {
         let (poller, token) = self.seen.lock().unwrap().clone().expect("not registered");
-        poller.post(Event { token, readable, writable });
+        poller.post(Event {
+            token,
+            readable,
+            writable,
+        });
     }
 }
 
@@ -159,7 +168,10 @@ fn bytes_cross_a_socket_pair() {
         let (a, b) = pair(8);
         let (a, b) = (reactor.register(a), reactor.register(b));
         let server = rt.spawn(echo(b));
-        let ok = rt.block_on(round_trip(a, b"hello, reactor, this is longer than the buffer".to_vec()));
+        let ok = rt.block_on(round_trip(
+            a,
+            b"hello, reactor, this is longer than the buffer".to_vec(),
+        ));
         assert!(ok);
         assert_eq!(rt.block_on(server), Ok(46));
     });
@@ -172,7 +184,14 @@ fn register_and_drop_are_counted() {
     let io = reactor.register(hand.clone());
     check!("one", reactor.registered(), 1);
     drop(io);
-    check!("none", (reactor.registered(), hand.deregistered.load(Ordering::SeqCst)), (0, 1));
+    check!(
+        "none",
+        (
+            reactor.registered(),
+            hand.deregistered.load(Ordering::SeqCst)
+        ),
+        (0, 1)
+    );
 }
 
 #[test]
@@ -183,7 +202,9 @@ fn an_event_wakes_a_waiting_read() {
         let io = reactor.register(hand.clone());
         let (_b, waker, rings) = bell();
         let mut cx = Context::from_waker(&waker);
-        assert!(io.poll_read_with(&mut cx, |_| would_block::<()>()).is_pending());
+        assert!(io
+            .poll_read_with(&mut cx, |_| would_block::<()>())
+            .is_pending());
         hand.fire(true, false);
         assert!(rang(&rings), "the event woke nobody");
     });

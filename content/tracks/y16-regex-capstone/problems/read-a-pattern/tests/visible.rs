@@ -35,10 +35,26 @@ fn one_item_of_each_kind() {
 
 #[test]
 fn strengths() {
-    check!("ab|c", parse("ab|c"), Ok(alt(vec![cat(vec![lit('a'), lit('b')]), lit('c')])));
+    check!(
+        "ab|c",
+        parse("ab|c"),
+        Ok(alt(vec![cat(vec![lit('a'), lit('b')]), lit('c')]))
+    );
     check!("ab*", parse("ab*"), Ok(cat(vec![lit('a'), star(lit('b'))])));
-    check!("(ab)*", parse("(ab)*"), Ok(star(cat(vec![lit('a'), lit('b')]))));
-    check!("a(b|c)+d?", parse("a(b|c)+d?"), Ok(cat(vec![lit('a'), plus(alt(vec![lit('b'), lit('c')])), opt(lit('d'))])));
+    check!(
+        "(ab)*",
+        parse("(ab)*"),
+        Ok(star(cat(vec![lit('a'), lit('b')])))
+    );
+    check!(
+        "a(b|c)+d?",
+        parse("a(b|c)+d?"),
+        Ok(cat(vec![
+            lit('a'),
+            plus(alt(vec![lit('b'), lit('c')])),
+            opt(lit('d'))
+        ]))
+    );
 }
 
 #[test]
@@ -50,8 +66,16 @@ fn nothing_is_a_pattern_too() {
 
 #[test]
 fn groups_stay_one_item() {
-    check!("(ab)c", parse("(ab)c"), Ok(cat(vec![cat(vec![lit('a'), lit('b')]), lit('c')])));
-    check!("(a|b)|c", parse("(a|b)|c"), Ok(alt(vec![alt(vec![lit('a'), lit('b')]), lit('c')])));
+    check!(
+        "(ab)c",
+        parse("(ab)c"),
+        Ok(cat(vec![cat(vec![lit('a'), lit('b')]), lit('c')]))
+    );
+    check!(
+        "(a|b)|c",
+        parse("(a|b)|c"),
+        Ok(alt(vec![alt(vec![lit('a'), lit('b')]), lit('c')]))
+    );
     check!("((a))", parse("((a))"), Ok(lit('a')));
 }
 

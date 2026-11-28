@@ -21,7 +21,9 @@ impl Hold {
         let mut s = lock.lock().unwrap();
         s.1.push(item);
         cv.notify_all();
-        let _ = cv.wait_timeout_while(s, Duration::from_secs(4), |s| !s.0).unwrap();
+        let _ = cv
+            .wait_timeout_while(s, Duration::from_secs(4), |s| !s.0)
+            .unwrap();
     }
     fn open(&self) {
         let (lock, cv) = &*self.0;
@@ -32,8 +34,14 @@ impl Hold {
     fn wait_for(&self, n: usize) -> Vec<u32> {
         let (lock, cv) = &*self.0;
         let s = lock.lock().unwrap();
-        let (s, _) = cv.wait_timeout_while(s, Duration::from_secs(3), |s| s.1.len() < n).unwrap();
-        assert!(s.1.len() >= n, "only {} of {n} items reached a worker", s.1.len());
+        let (s, _) = cv
+            .wait_timeout_while(s, Duration::from_secs(3), |s| s.1.len() < n)
+            .unwrap();
+        assert!(
+            s.1.len() >= n,
+            "only {} of {n} items reached a worker",
+            s.1.len()
+        );
         s.1.clone()
     }
     fn service(&self, workers: usize, room: usize) -> Service<u32> {
@@ -57,7 +65,11 @@ fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> Option<T
 fn busy(hold: &Hold, workers: usize, room: usize) -> Service<u32> {
     let service = hold.service(workers, room);
     for i in 0..workers {
-        assert_eq!(service.offer(i as u32), Ok(()), "offering to an idle service");
+        assert_eq!(
+            service.offer(i as u32),
+            Ok(()),
+            "offering to an idle service"
+        );
         hold.wait_for(i + 1);
     }
     service
@@ -72,7 +84,11 @@ fn items_are_handled() {
         service.offer(i).unwrap();
     }
     service.close();
-    check!("five items, one worker", seen.lock().unwrap().clone(), vec![0, 1, 2, 3, 4]);
+    check!(
+        "five items, one worker",
+        seen.lock().unwrap().clone(),
+        vec![0, 1, 2, 3, 4]
+    );
 }
 
 #[test]
@@ -80,11 +96,20 @@ fn the_room_fills_and_then_offers_are_refused() {
     let hold = Hold::default();
     let service = busy(&hold, 1, 2);
     let got = within(move || {
-        let got = (service.offer(10), service.offer(11), service.offer(12), service.waiting());
+        let got = (
+            service.offer(10),
+            service.offer(11),
+            service.offer(12),
+            service.waiting(),
+        );
         hold.open();
         got
     });
-    check!("1 worker busy, room 2", got, Some((Ok(()), Ok(()), Err(12), 2)));
+    check!(
+        "1 worker busy, room 2",
+        got,
+        Some((Ok(()), Ok(()), Err(12), 2))
+    );
 }
 
 #[test]
@@ -105,7 +130,16 @@ fn close_handles_what_was_accepted() {
     }
     hold.open();
     let totals = within(move || service.close());
-    check!("totals", totals, Some(Totals { accepted: 5, refused: 0, handled: 5, panicked: 0 }));
+    check!(
+        "totals",
+        totals,
+        Some(Totals {
+            accepted: 5,
+            refused: 0,
+            handled: 5,
+            panicked: 0
+        })
+    );
 }
 
 #[test]
@@ -114,5 +148,14 @@ fn a_panic_costs_only_its_item() {
     for i in 0..4 {
         service.offer(i).unwrap();
     }
-    check!("totals", within(move || service.close()), Some(Totals { accepted: 4, refused: 0, handled: 3, panicked: 1 }));
+    check!(
+        "totals",
+        within(move || service.close()),
+        Some(Totals {
+            accepted: 4,
+            refused: 0,
+            handled: 3,
+            panicked: 1
+        })
+    );
 }

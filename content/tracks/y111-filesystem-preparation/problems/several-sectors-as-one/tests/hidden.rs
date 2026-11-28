@@ -17,12 +17,23 @@ struct Fake {
 
 impl Fake {
     fn from(sectors: Vec<Sector>) -> Fake {
-        Fake { safe: sectors.clone(), now: sectors, pending: Vec::new(), left: usize::MAX, dead: false, written: BTreeSet::new() }
+        Fake {
+            safe: sectors.clone(),
+            now: sectors,
+            pending: Vec::new(),
+            left: usize::MAX,
+            dead: false,
+            written: BTreeSet::new(),
+        }
     }
 
     /// Data sector `i` holds the byte `i + 1`; the spare area is zero.
     fn fresh() -> Fake {
-        Fake::from((0..TOTAL).map(|i| [if i < SPARE { 0 } else { (i - SPARE + 1) as u8 }; SECTOR]).collect())
+        Fake::from(
+            (0..TOTAL)
+                .map(|i| [if i < SPARE { 0 } else { (i - SPARE + 1) as u8 }; SECTOR])
+                .collect(),
+        )
     }
 
     fn data(&self) -> Vec<Sector> {
@@ -36,7 +47,8 @@ impl Fake {
             let (target, data) = &self.pending[i];
             for q in 0..4 {
                 if quarters >> q & 1 == 1 {
-                    disk[*target][q * 16..(q + 1) * 16].copy_from_slice(&data[q * 16..(q + 1) * 16]);
+                    disk[*target][q * 16..(q + 1) * 16]
+                        .copy_from_slice(&data[q * 16..(q + 1) * 16]);
                 }
             }
         };
@@ -46,7 +58,9 @@ impl Fake {
         for i in 0..(1usize << n.min(9)) {
             let mask = if n <= 9 { i as u64 } else { rng.next_u64() };
             let mut disk = self.safe.clone();
-            (0..n).filter(|w| mask >> (w % 64) & 1 == 1).for_each(|w| apply(&mut disk, w, 15));
+            (0..n)
+                .filter(|w| mask >> (w % 64) & 1 == 1)
+                .for_each(|w| apply(&mut disk, w, 15));
             found.push(disk);
         }
         // one write torn in each way, the others all there or all missing
@@ -54,7 +68,9 @@ impl Fake {
             for quarters in 1..15 {
                 for others in [0, 15] {
                     let mut disk = self.safe.clone();
-                    (0..n).for_each(|w| apply(&mut disk, w, if w == torn { quarters } else { others }));
+                    (0..n).for_each(|w| {
+                        apply(&mut disk, w, if w == torn { quarters } else { others })
+                    });
                     found.push(disk);
                 }
             }
@@ -65,7 +81,11 @@ impl Fake {
             let mut order: Vec<usize> = (0..n).collect();
             rng.shuffle(&mut order);
             for w in order {
-                apply(&mut disk, w, [0, 15, 15, rng.below(16) as u32][rng.below(4)]);
+                apply(
+                    &mut disk,
+                    w,
+                    [0, 15, 15, rng.below(16) as u32][rng.below(4)],
+                );
             }
             found.push(disk);
         }
@@ -150,19 +170,43 @@ fn every_cut(start: &Fake, list: &[(usize, Sector)]) {
         let result = update(&mut disk, list);
         let done = result.is_ok();
         if !done {
-            check!(format!("cut after {k} writes and syncs: the error"), result, Err(UpdateError::PowerLost));
+            check!(
+                format!("cut after {k} writes and syncs: the error"),
+                result,
+                Err(UpdateError::PowerLost)
+            );
         }
         for (i, found) in disk.after_cut(k as u64 + 7).into_iter().enumerate() {
             let after = restart(found);
             let got = after.data();
-            check!(format!("{} changes, cut after {k} writes and syncs, disk {i}: old or new", list.len()), got == old || got == new, true);
+            check!(
+                format!(
+                    "{} changes, cut after {k} writes and syncs, disk {i}: old or new",
+                    list.len()
+                ),
+                got == old || got == new,
+                true
+            );
             if done {
                 check!(format!("returned Ok, disk {i}: new"), got == new, true);
             }
             let allowed: BTreeSet<usize> = list.iter().map(|(t, _)| *t).collect();
-            check!("recover writes only the spare area and the update's sectors", after.written.iter().all(|s| *s < SPARE || allowed.contains(s)), true);
+            check!(
+                "recover writes only the spare area and the update's sectors",
+                after
+                    .written
+                    .iter()
+                    .all(|s| *s < SPARE || allowed.contains(s)),
+                true
+            );
         }
-        check!("update writes only the spare area and the listed sectors", disk.written.iter().all(|s| *s < SPARE || list.iter().any(|(t, _)| t == s)), true);
+        check!(
+            "update writes only the spare area and the listed sectors",
+            disk.written
+                .iter()
+                .all(|s| *s < SPARE || list.iter().any(|(t, _)| t == s)),
+            true
+        );
         if done {
             return;
         }
@@ -181,14 +225,21 @@ fn every_cut_of_two_changes() {
 
 #[test]
 fn every_cut_of_eight_changes() {
-    every_cut(&Fake::fresh(), &changes(&[31, 24, 39, 25, 33, 28, 36, 30], 120));
+    every_cut(
+        &Fake::fresh(),
+        &changes(&[31, 24, 39, 25, 33, 28, 36, 30], 120),
+    );
 }
 
 #[test]
 fn every_cut_of_an_update_after_another() {
     // what the first update left in the spare area is still there
     let mut disk = Fake::fresh();
-    update(&mut disk, &changes(&(SPARE..SPARE + 8).collect::<Vec<_>>(), 10)).unwrap();
+    update(
+        &mut disk,
+        &changes(&(SPARE..SPARE + 8).collect::<Vec<_>>(), 10),
+    )
+    .unwrap();
     every_cut(&disk, &changes(&[SPARE + 8, SPARE + 9, SPARE + 10], 140));
     every_cut(&disk, &changes(&[SPARE, SPARE + 1, SPARE + 2], 10));
 }
@@ -203,7 +254,12 @@ fn a_cut_during_recovery() {
         disk.left = k;
         let done = update(&mut disk, &list).is_ok();
         // start from a few of the disks the first cut can leave, and cut the recovery everywhere
-        for (i, found) in disk.after_cut(900 + k as u64).into_iter().step_by(11).enumerate() {
+        for (i, found) in disk
+            .after_cut(900 + k as u64)
+            .into_iter()
+            .step_by(11)
+            .enumerate()
+        {
             let first = restart(found.clone()).data();
             for j in 0..16 {
                 let mut again = Fake::from(found.clone());
@@ -211,7 +267,11 @@ fn a_cut_during_recovery() {
                 let _ = recover(&mut again);
                 for second in again.after_cut(j as u64).into_iter().step_by(5) {
                     let got = restart(second).data();
-                    check!(format!("update cut at {k}, disk {i}, recovery cut at {j}"), got == old || got == new, true);
+                    check!(
+                        format!("update cut at {k}, disk {i}, recovery cut at {j}"),
+                        got == old || got == new,
+                        true
+                    );
                     // once a recovery has decided on the new content, a later one may not go back
                     check!("done stays done", !done || got == new, true);
                 }
@@ -231,7 +291,11 @@ fn recovering_twice_is_the_same() {
         let mut once = restart(disk.now.clone());
         let data = once.data();
         check!("second recover", recover(&mut once), Ok(()));
-        check!(format!("cut after {k}: same data"), once.data() == data, true);
+        check!(
+            format!("cut after {k}: same data"),
+            once.data() == data,
+            true
+        );
     }
 }
 
@@ -251,12 +315,24 @@ fn rubbish_in_the_spare_area_is_ignored() {
             }
         }
         let before = disk.data();
-        check!(format!("round {round}: recover"), recover(&mut disk), Ok(()));
+        check!(
+            format!("round {round}: recover"),
+            recover(&mut disk),
+            Ok(())
+        );
         check!(format!("round {round}: data"), disk.data() == before, true);
         // and the disk still works
         let list = changes(&[SPARE + 1], 3);
-        check!(format!("round {round}: update"), update(&mut disk, &list), Ok(()));
-        check!(format!("round {round}: updated"), disk.data() == applied(&before, &list), true);
+        check!(
+            format!("round {round}: update"),
+            update(&mut disk, &list),
+            Ok(())
+        );
+        check!(
+            format!("round {round}: updated"),
+            disk.data() == applied(&before, &list),
+            true
+        );
     }
 }
 
@@ -279,12 +355,23 @@ fn a_long_history_of_updates_and_cuts() {
             rng.shuffle(&mut targets);
             targets.truncate(1 + rng.below(8));
             // few different values, so that old content turns up again
-            let list: Vec<(usize, Sector)> = targets.iter().map(|t| (*t, [rng.below(3) as u8; SECTOR])).collect();
+            let list: Vec<(usize, Sector)> = targets
+                .iter()
+                .map(|t| (*t, [rng.below(3) as u8; SECTOR]))
+                .collect();
             let new = applied(&data, &list);
-            disk.left = if rng.bool() { rng.below(30) } else { usize::MAX };
+            disk.left = if rng.bool() {
+                rng.below(30)
+            } else {
+                usize::MAX
+            };
             let done = update(&mut disk, &list).is_ok();
             if done {
-                check!(format!("round {round} step {step}"), disk.data() == new, true);
+                check!(
+                    format!("round {round} step {step}"),
+                    disk.data() == new,
+                    true
+                );
                 disk.left = usize::MAX;
                 if rng.bool() {
                     data = new;
@@ -295,7 +382,11 @@ fn a_long_history_of_updates_and_cuts() {
             let pick = rng.below(found.len());
             disk = restart(found.swap_remove(pick));
             let got = disk.data();
-            check!(format!("round {round} step {step}: old or new"), got == new || (!done && got == data), true);
+            check!(
+                format!("round {round} step {step}: old or new"),
+                got == new || (!done && got == data),
+                true
+            );
             data = got;
         }
     }

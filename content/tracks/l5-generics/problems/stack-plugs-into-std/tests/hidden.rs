@@ -8,7 +8,11 @@ fn extend_pushes_in_order() {
     let mut s = Stack::new();
     s.push(1);
     s.extend(vec![2, 3]);
-    check!(r#"push 1, extend [2, 3], pop"#, (s.pop(), s.len()), (Some(3), 2));
+    check!(
+        r#"push 1, extend [2, 3], pop"#,
+        (s.pop(), s.len()),
+        (Some(3), 2)
+    );
 }
 
 #[test]
@@ -22,19 +26,31 @@ fn display_nested() {
     let mut s: Stack<Stack<i32>> = Stack::new();
     s.push(vec![1, 2].into_iter().collect());
     s.push(Stack::new());
-    check!(r#"a Stack<Stack<i32>>: push [1, 2], then an empty stack"#, s.to_string(), "[[], [2, 1]]");
+    check!(
+        r#"a Stack<Stack<i32>>: push [1, 2], then an empty stack"#,
+        s.to_string(),
+        "[[], [2, 1]]"
+    );
 }
 
 #[test]
 fn empty_iterations() {
     let s: Stack<i32> = Stack::default();
-    check!(r#"empty Stack<i32>: by-ref and by-value iteration"#, ((&s).into_iter().count(), s.into_iter().count()), (0, 0));
+    check!(
+        r#"empty Stack<i32>: by-ref and by-value iteration"#,
+        ((&s).into_iter().count(), s.into_iter().count()),
+        (0, 0)
+    );
 }
 
 #[test]
 fn collect_empty() {
     let s: Stack<u8> = std::iter::empty().collect();
-    check!(r#"collect an empty iterator"#, (s.is_empty(), s.peek().is_none()), (true, true));
+    check!(
+        r#"collect an empty iterator"#,
+        (s.is_empty(), s.peek().is_none()),
+        (true, true)
+    );
 }
 
 #[test]
@@ -42,13 +58,21 @@ fn no_clone_needed() {
     let s: Stack<Token> = (1..=3).map(Token).collect();
     let by_ref: Vec<u32> = (&s).into_iter().map(|t| t.0).collect();
     let by_val: Vec<u32> = s.into_iter().map(|t| t.0).collect();
-    check!(r#"Tokens: collect, iterate by ref, then by value"#, (by_ref, by_val), (vec![3, 2, 1], vec![3, 2, 1]));
+    check!(
+        r#"Tokens: collect, iterate by ref, then by value"#,
+        (by_ref, by_val),
+        (vec![3, 2, 1], vec![3, 2, 1])
+    );
 }
 
 #[test]
 fn first_of_into_iter_is_peek() {
     let s: Stack<char> = "xyz".chars().collect();
-    check!(r#"collect "xyz" chars"#, (s.peek().copied(), s.into_iter().next()), (Some('z'), Some('z')));
+    check!(
+        r#"collect "xyz" chars"#,
+        (s.peek().copied(), s.into_iter().next()),
+        (Some('z'), Some('z'))
+    );
 }
 
 #[test]
@@ -59,7 +83,11 @@ fn extend_with_strings_by_ref_loop() {
     for w in &s {
         total += w.len();
     }
-    check!(r#"extend with words, then sum lengths by ref"#, (total, s.len()), (10, 3));
+    check!(
+        r#"extend with words, then sum lengths by ref"#,
+        (total, s.len()),
+        (10, 3)
+    );
 }
 
 #[test]
@@ -70,7 +98,11 @@ fn drops_unconsumed_items() {
     let first = it.next();
     drop(it);
     drop(first);
-    check!(r#"Rc clones: take one from into_iter, drop the rest"#, std::rc::Rc::strong_count(&rc), 1);
+    check!(
+        r#"Rc clones: take one from into_iter, drop the rest"#,
+        std::rc::Rc::strong_count(&rc),
+        1
+    );
 }
 
 #[test]
@@ -86,10 +118,21 @@ fn random_vs_vec_model() {
         let mut model = start.clone();
         model.extend(more.clone());
         let top_first: Vec<i32> = model.iter().rev().copied().collect();
-        let shown = format!("[{}]", top_first.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(", "));
+        let shown = format!(
+            "[{}]",
+            top_first
+                .iter()
+                .map(|x| x.to_string())
+                .collect::<Vec<_>>()
+                .join(", ")
+        );
         let by_ref: Vec<i32> = (&s).into_iter().copied().collect();
         let text = s.to_string();
         let by_val: Vec<i32> = s.into_iter().collect();
-        check!(format!("collect {start:?}, extend {more:?}"), (by_ref, text, by_val), (top_first.clone(), shown, top_first));
+        check!(
+            format!("collect {start:?}, extend {more:?}"),
+            (by_ref, text, by_val),
+            (top_first.clone(), shown, top_first)
+        );
     }
 }

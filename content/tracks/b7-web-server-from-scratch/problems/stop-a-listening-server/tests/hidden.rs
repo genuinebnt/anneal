@@ -80,7 +80,9 @@ impl Client {
     }
     fn line(&mut self) -> String {
         let mut line = String::new();
-        self.0.read_line(&mut line).unwrap_or_else(|e| panic!("no reply: {e}"));
+        self.0
+            .read_line(&mut line)
+            .unwrap_or_else(|e| panic!("no reply: {e}"));
         line
     }
     fn ask(&mut self, text: &str) -> String {
@@ -126,15 +128,21 @@ fn stop_waits_for_every_reply_in_progress() {
     let alive = Arc::new(());
     let s = server(&hold, &alive);
     let addr = s.addr();
-    let mut clients: Vec<Client> = (0..3).map(|i| {
-        let mut c = Client::connect(addr);
-        c.send(format!("hold {i}\n").as_bytes());
-        c
-    }).collect();
+    let mut clients: Vec<Client> = (0..3)
+        .map(|i| {
+            let mut c = Client::connect(addr);
+            c.send(format!("hold {i}\n").as_bytes());
+            c
+        })
+        .collect();
     hold.wait_for(3);
     let done = stopping(s);
     wait_until_refused(addr);
-    check!("not back while lines are being answered", done.recv_timeout(Duration::from_millis(150)).is_err(), true);
+    check!(
+        "not back while lines are being answered",
+        done.recv_timeout(Duration::from_millis(150)).is_err(),
+        true
+    );
     hold.open();
     for (i, c) in clients.iter_mut().enumerate() {
         check!(format!("client {i}"), c.rest(), format!("HOLD {i}\n"));
@@ -198,7 +206,11 @@ fn drop_stops_it_too() {
         drop(s);
         let _ = done.send(());
     });
-    check!("drop waits", dropped.recv_timeout(Duration::from_millis(150)).is_err(), true);
+    check!(
+        "drop waits",
+        dropped.recv_timeout(Duration::from_millis(150)).is_err(),
+        true
+    );
     hold.open();
     check!("drop returns", dropped.recv_timeout(PATIENCE).is_ok(), true);
     check!("reply", c.rest(), "HOLD\n".to_string());
@@ -226,8 +238,16 @@ fn a_panic_costs_only_its_connection() {
     bad.send(b"panic\n");
     let mut out = Vec::new();
     let _ = bad.0.read_to_end(&mut out);
-    check!("the other goes on", other.ask("after"), "AFTER\n".to_string());
-    check!("new clients too", Client::connect(s.addr()).ask("new"), "NEW\n".to_string());
+    check!(
+        "the other goes on",
+        other.ask("after"),
+        "AFTER\n".to_string()
+    );
+    check!(
+        "new clients too",
+        Client::connect(s.addr()).ask("new"),
+        "NEW\n".to_string()
+    );
     check!("stop", stopping(s).recv_timeout(PATIENCE).ok(), Some(3));
     check!("released", Arc::strong_count(&alive), 1);
 }
@@ -238,7 +258,11 @@ fn many_stops_in_a_row() {
         let s = plain();
         let mut c = Client::connect(s.addr());
         check!(format!("round {round}"), c.ask("r"), "R\n".to_string());
-        check!(format!("round {round} stops"), stopping(s).recv_timeout(PATIENCE).ok(), Some(1));
+        check!(
+            format!("round {round} stops"),
+            stopping(s).recv_timeout(PATIENCE).ok(),
+            Some(1)
+        );
     }
 }
 

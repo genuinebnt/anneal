@@ -16,7 +16,12 @@ impl Bloom {
         let n = expected.max(1) as f64;
         let m = (-(n * fp.ln()) / std::f64::consts::LN_2).ceil().max(1.0) as usize;
         let k = ((m as f64 / n) * std::f64::consts::LN_2).round().max(1.0) as u32;
-        Bloom { bits: vec![0; m.div_ceil(64)], m, k, inserted: 0 }
+        Bloom {
+            bits: vec![0; m.div_ceil(64)],
+            m,
+            k,
+            inserted: 0,
+        }
     }
 
     /// Two independent-enough 64-bit hashes from one `Hash` run; the k indices are `h1 + i * h2` (double hashing).

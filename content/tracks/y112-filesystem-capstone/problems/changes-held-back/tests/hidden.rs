@@ -20,7 +20,11 @@ impl Spy {
         for n in 0..64 {
             image[n * BS] = n as u8;
         }
-        Spy { disk: MemDisk::from_image(image), calls: Vec::new(), fail_write_to: None }
+        Spy {
+            disk: MemDisk::from_image(image),
+            calls: Vec::new(),
+            fail_write_to: None,
+        }
     }
 }
 
@@ -105,10 +109,18 @@ fn changed_blocks_are_never_forgotten() {
     // a clean block has no room: it is read each time
     first(&mut cache, 20);
     first(&mut cache, 20);
-    check!("block 20 twice", calls(&mut cache), vec![Call::Read(20), Call::Read(20)]);
+    check!(
+        "block 20 twice",
+        calls(&mut cache),
+        vec![Call::Read(20), Call::Read(20)]
+    );
     cache.flush().unwrap();
     let want: Vec<Call> = (0..10).map(Call::Write).collect();
-    check!("flush writes by rising number, without a sync", calls(&mut cache), want);
+    check!(
+        "flush writes by rising number, without a sync",
+        calls(&mut cache),
+        want
+    );
     check!("held after flush", cache.len(), 2);
 }
 
@@ -128,7 +140,11 @@ fn capacity_zero_keeps_only_changes() {
 #[test]
 fn a_failed_read_leaves_nothing_behind() {
     let mut cache = Cache::new(Spy::new(), 4);
-    check!("past the end", matches!(cache.read(64), Err(FsError::Io(_))), true);
+    check!(
+        "past the end",
+        matches!(cache.read(64), Err(FsError::Io(_))),
+        true
+    );
     check!("held", cache.len(), 0);
 }
 
@@ -145,7 +161,11 @@ fn a_failed_flush_keeps_what_was_not_written() {
     cache.device().fail_write_to = None;
     calls(&mut cache);
     check!("second flush", cache.flush(), Ok(()));
-    check!("writes only the rest", calls(&mut cache), vec![Call::Write(3), Call::Write(4)]);
+    check!(
+        "writes only the rest",
+        calls(&mut cache),
+        vec![Call::Write(3), Call::Write(4)]
+    );
     let mut disk = cache.into_device().disk;
     let mut b = zero_block();
     for n in 1..5 {
@@ -169,7 +189,8 @@ fn random_use_matches_a_simple_model() {
             match rng.below(10) {
                 0 => {
                     cache.flush().unwrap();
-                    let mut changed: Vec<(u64, u8)> = held.iter().filter(|e| e.2).map(|e| (e.0, e.1)).collect();
+                    let mut changed: Vec<(u64, u8)> =
+                        held.iter().filter(|e| e.2).map(|e| (e.0, e.1)).collect();
                     changed.sort();
                     for (n, byte) in changed {
                         disk[n as usize] = byte;
@@ -201,7 +222,11 @@ fn random_use_matches_a_simple_model() {
                             disk[n as usize]
                         }
                     };
-                    check!(format!("round {round} step {step}: read {n}"), first(&mut cache, n), want);
+                    check!(
+                        format!("round {round} step {step}: read {n}"),
+                        first(&mut cache, n),
+                        want
+                    );
                 }
             }
             while held.len() > capacity {
@@ -210,7 +235,11 @@ fn random_use_matches_a_simple_model() {
                     None => break,
                 };
             }
-            check!(format!("round {round} step {step}, capacity {capacity}: disk calls and size"), (calls(&mut cache), cache.len()), (expected, held.len()));
+            check!(
+                format!("round {round} step {step}, capacity {capacity}: disk calls and size"),
+                (calls(&mut cache), cache.len()),
+                (expected, held.len())
+            );
         }
     }
 }

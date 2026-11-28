@@ -18,7 +18,12 @@ pub struct Stats {
 
 impl Stats {
     pub fn new() -> Self {
-        Stats { count: AtomicU64::new(0), sum: AtomicU64::new(0), min: AtomicU64::new(u64::MAX), max: AtomicU64::new(0) }
+        Stats {
+            count: AtomicU64::new(0),
+            sum: AtomicU64::new(0),
+            min: AtomicU64::new(u64::MAX),
+            max: AtomicU64::new(0),
+        }
     }
 
     pub fn record(&self, v: u64) {
@@ -51,6 +56,11 @@ impl Stats {
         if count == 0 {
             return None;
         }
-        Some(Snapshot { count, sum, min, max })
+        Some(Snapshot {
+            count,
+            sum,
+            min,
+            max,
+        })
     }
 }

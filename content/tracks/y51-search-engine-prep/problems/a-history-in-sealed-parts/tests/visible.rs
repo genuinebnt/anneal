@@ -4,7 +4,11 @@ use solution::*;
 fn an_empty_history() {
     let h = History::new();
     check!("len, sizes", (h.len(), h.part_sizes()), (0, vec![]));
-    check!("message 0, mean", (h.message(0), h.mean_length()), (None, None));
+    check!(
+        "message 0, mean",
+        (h.message(0), h.mean_length()),
+        (None, None)
+    );
     check!("by_author", h.by_author(1), Vec::<usize>::new());
 }
 
@@ -49,7 +53,11 @@ fn a_snapshot_stays_as_it_was() {
     h.append(&[(1, "one")]);
     let old = h.snapshot();
     h.append(&[(1, "two")]);
-    check!("the snapshot", (old.len(), old.by_author(1), old.message(1)), (1, vec![0], None));
+    check!(
+        "the snapshot",
+        (old.len(), old.by_author(1), old.message(1)),
+        (1, vec![0], None)
+    );
     check!("the history", (h.len(), h.by_author(1)), (2, vec![0, 1]));
 }
 

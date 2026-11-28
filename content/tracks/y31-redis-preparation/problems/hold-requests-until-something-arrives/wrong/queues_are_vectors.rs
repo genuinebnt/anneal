@@ -8,7 +8,11 @@ pub struct Waiting<T> {
 
 impl<T> Waiting<T> {
     pub fn new() -> Waiting<T> {
-        Waiting { waiters: HashMap::new(), queues: HashMap::new(), parked: 0 }
+        Waiting {
+            waiters: HashMap::new(),
+            queues: HashMap::new(),
+            parked: 0,
+        }
     }
     pub fn park(&mut self, id: u64, wants: &[&str], deadline: Option<u64>, ticket: T) -> bool {
         if self.waiters.contains_key(&id) {
@@ -21,7 +25,8 @@ impl<T> Waiting<T> {
             self.queues.entry(w.clone()).or_default().push_back(id);
         }
         self.parked += 1;
-        self.waiters.insert(id, (self.parked, unique, deadline, ticket));
+        self.waiters
+            .insert(id, (self.parked, unique, deadline, ticket));
         true
     }
     pub fn cancel(&mut self, id: u64) -> Option<T> {
@@ -44,7 +49,9 @@ impl<T> Waiting<T> {
             .filter_map(|(&id, w)| w.2.filter(|&d| d <= now).map(|d| (d, w.0, id)))
             .collect();
         due.sort();
-        due.into_iter().filter_map(|(_, _, id)| self.cancel(id).map(|t| (id, t))).collect()
+        due.into_iter()
+            .filter_map(|(_, _, id)| self.cancel(id).map(|t| (id, t)))
+            .collect()
     }
     pub fn next_deadline(&self) -> Option<u64> {
         self.waiters.values().filter_map(|w| w.2).min()

@@ -48,7 +48,10 @@ impl LogDevice for Fake {
         if std::mem::take(&mut d.plan.fail_truncate) {
             return Err(io::Error::from(io::ErrorKind::PermissionDenied));
         }
-        assert!(len as usize <= d.data.len(), "truncate must not grow the log");
+        assert!(
+            len as usize <= d.data.len(),
+            "truncate must not grow the log"
+        );
         d.data.truncate(len as usize);
         Ok(())
     }
@@ -119,13 +122,29 @@ fn a_failed_truncate_breaks_the_log() {
         d.plan.short_append = Some(2);
         d.plan.fail_truncate = true;
     }
-    check!("append fails and cannot be undone: the append's error kind", log.append(b"lost"), Err(AppendError::Broke(io::ErrorKind::StorageFull)));
+    check!(
+        "append fails and cannot be undone: the append's error kind",
+        log.append(b"lost"),
+        Err(AppendError::Broke(io::ErrorKind::StorageFull))
+    );
     let before = (fake.0.borrow().calls.len(), fake.0.borrow().data.clone());
     for _ in 0..3 {
-        check!("afterwards", log.append(b"more"), Err(AppendError::Unusable));
+        check!(
+            "afterwards",
+            log.append(b"more"),
+            Err(AppendError::Unusable)
+        );
     }
-    check!("the device was left alone", (fake.0.borrow().calls.len(), fake.0.borrow().data.clone()), before.clone());
-    check!("the acknowledged record is still first", records(&before.1).0, vec![b"kept".to_vec()]);
+    check!(
+        "the device was left alone",
+        (fake.0.borrow().calls.len(), fake.0.borrow().data.clone()),
+        before.clone()
+    );
+    check!(
+        "the acknowledged record is still first",
+        records(&before.1).0,
+        vec![b"kept".to_vec()]
+    );
 }
 
 #[test]
@@ -134,8 +153,18 @@ fn nothing_follows_a_failed_sync() {
     log.append(b"a").unwrap();
     fake.0.borrow_mut().plan.fail_sync = true;
     let got = log.append(b"b");
-    check!("sync error", got, Err(AppendError::Broke(io::ErrorKind::Other)));
-    check!("the calls", fake.0.borrow().calls.clone(), ["append 5", "sync", "append 5", "sync"].map(String::from).to_vec());
+    check!(
+        "sync error",
+        got,
+        Err(AppendError::Broke(io::ErrorKind::Other))
+    );
+    check!(
+        "the calls",
+        fake.0.borrow().calls.clone(),
+        ["append 5", "sync", "append 5", "sync"]
+            .map(String::from)
+            .to_vec()
+    );
 }
 
 #[test]
@@ -143,11 +172,23 @@ fn several_failures_in_a_row() {
     let (mut log, fake) = new_log();
     for keep in [0, 1, 4, 5, 100] {
         fake.0.borrow_mut().plan.short_append = Some(keep);
-        check!(format!("failure keeping {keep} bytes"), log.append(b"zz"), Err(AppendError::NotAdded(io::ErrorKind::StorageFull)));
-        check!(format!("after keeping {keep}"), fake.0.borrow().data.clone(), Vec::<u8>::new());
+        check!(
+            format!("failure keeping {keep} bytes"),
+            log.append(b"zz"),
+            Err(AppendError::NotAdded(io::ErrorKind::StorageFull))
+        );
+        check!(
+            format!("after keeping {keep}"),
+            fake.0.borrow().data.clone(),
+            Vec::<u8>::new()
+        );
     }
     log.append(b"ok").unwrap();
-    check!("then one that works", records(&fake.0.borrow().data), (vec![b"ok".to_vec()], false));
+    check!(
+        "then one that works",
+        records(&fake.0.borrow().data),
+        (vec![b"ok".to_vec()], false)
+    );
 }
 
 #[test]
@@ -157,7 +198,11 @@ fn a_log_that_already_has_records() {
     let mut log = Log::new(fake.clone()).unwrap();
     fake.0.borrow_mut().plan.short_append = Some(3);
     let _ = log.append(b"abc");
-    check!("the old record survives a failed append", fake.0.borrow().data.clone(), vec![1, 0, 0, 0, 7]);
+    check!(
+        "the old record survives a failed append",
+        fake.0.borrow().data.clone(),
+        vec![1, 0, 0, 0, 7]
+    );
 }
 
 #[test]
@@ -205,9 +250,17 @@ fn random_failures_never_cost_an_acknowledged_record() {
             broken |= matches!(got, Err(AppendError::Broke(_)));
             let (found, junk) = records(&fake.0.borrow().data);
             if broken {
-                check!(format!("case {case}: acknowledged records come first. {story}"), found.starts_with(&acked), true);
+                check!(
+                    format!("case {case}: acknowledged records come first. {story}"),
+                    found.starts_with(&acked),
+                    true
+                );
             } else {
-                check!(format!("case {case}: exactly the acknowledged records. {story}"), (found, junk), (acked.clone(), false));
+                check!(
+                    format!("case {case}: exactly the acknowledged records. {story}"),
+                    (found, junk),
+                    (acked.clone(), false)
+                );
             }
         }
     }
@@ -222,12 +275,20 @@ fn a_real_file_appends_at_the_end_after_a_truncate() {
     device.append(b"abcdef").unwrap();
     device.truncate(2).unwrap();
     device.append(b"XY").unwrap();
-    check!("abcdef, cut to 2, then XY", std::fs::read(&path).unwrap(), b"abXY".to_vec());
+    check!(
+        "abcdef, cut to 2, then XY",
+        std::fs::read(&path).unwrap(),
+        b"abXY".to_vec()
+    );
     drop(device);
     let mut device = FileDevice::open(&path).unwrap();
     device.truncate(1).unwrap();
     device.append(b"Z").unwrap();
-    check!("reopened, cut to 1, then Z", std::fs::read(&path).unwrap(), b"aZ".to_vec());
+    check!(
+        "reopened, cut to 1, then Z",
+        std::fs::read(&path).unwrap(),
+        b"aZ".to_vec()
+    );
 }
 
 #[test]
@@ -238,12 +299,24 @@ fn a_log_on_a_real_file() {
         let mut log = Log::new(FileDevice::open(&path).unwrap()).unwrap();
         log.append(&[round]).unwrap();
     }
-    check!("three openings, one record each", records(&std::fs::read(&path).unwrap()), (vec![vec![0], vec![1], vec![2]], false));
+    check!(
+        "three openings, one record each",
+        records(&std::fs::read(&path).unwrap()),
+        (vec![vec![0], vec![1], vec![2]], false)
+    );
 }
 
 #[test]
 fn a_file_that_cannot_be_opened_is_an_error() {
     let dir = TempDir::new("append-noopen");
-    check!("a directory is not a log file", FileDevice::open(dir.path()).is_err(), true);
-    check!("a missing parent", FileDevice::open(&dir.join("no/such/log")).is_err(), true);
+    check!(
+        "a directory is not a log file",
+        FileDevice::open(dir.path()).is_err(),
+        true
+    );
+    check!(
+        "a missing parent",
+        FileDevice::open(&dir.join("no/such/log")).is_err(),
+        true
+    );
 }

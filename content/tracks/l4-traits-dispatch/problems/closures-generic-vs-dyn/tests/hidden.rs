@@ -8,10 +8,14 @@ fn apply_n_zero_times() {
 #[test]
 fn apply_n_stateful() {
     let mut k = 0;
-    check!(r#"apply_n(0, 4, add 1, 2, 3, 4)"#, apply_n(0, 4, |x| {
-        k += 1;
-        x + k
-    }), 10);
+    check!(
+        r#"apply_n(0, 4, add 1, 2, 3, 4)"#,
+        apply_n(0, 4, |x| {
+            k += 1;
+            x + k
+        }),
+        10
+    );
 }
 
 #[test]
@@ -21,7 +25,11 @@ fn apply_n_dyn_zero_calls() {
         calls += 1;
         x
     };
-    check!(r#"apply_n_dyn(5, 0, ..) doesn't call f"#, (apply_n_dyn(5, 0, &mut f), calls), (5, 0));
+    check!(
+        r#"apply_n_dyn(5, 0, ..) doesn't call f"#,
+        (apply_n_dyn(5, 0, &mut f), calls),
+        (5, 0)
+    );
 }
 
 #[test]
@@ -38,7 +46,11 @@ fn state_kept_between_runs() {
         total += x;
         total
     });
-    check!(r#"running total step; run(1), run(2), run(3)"#, (p.run(1), p.run(2), p.run(3)), (1, 3, 6));
+    check!(
+        r#"running total step; run(1), run(2), run(3)"#,
+        (p.run(1), p.run(2), p.run(3)),
+        (1, 3, 6)
+    );
 }
 
 #[test]
@@ -92,9 +104,19 @@ fn random_vs_brute_force() {
                 p.push(move |x| x * k);
             }
         }
-        let want = ops.iter().fold(start, |x, &(add, k)| if add { x + k } else { x * k });
-        check!(format!("ops = {ops:?}, start = {start}"), p.run(start), want);
+        let want = ops
+            .iter()
+            .fold(start, |x, &(add, k)| if add { x + k } else { x * k });
+        check!(
+            format!("ops = {ops:?}, start = {start}"),
+            p.run(start),
+            want
+        );
         let times = rng.below(8) as u32;
-        check!(format!("apply_n({start}, {times}, +3)"), apply_n(start, times, |x| x + 3), start + 3 * times as i64);
+        check!(
+            format!("apply_n({start}, {times}, +3)"),
+            apply_n(start, times, |x| x + 3),
+            start + 3 * times as i64
+        );
     }
 }

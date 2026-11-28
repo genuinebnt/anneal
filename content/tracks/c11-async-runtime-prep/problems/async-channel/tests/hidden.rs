@@ -86,9 +86,15 @@ fn a_cancelled_waiter_does_not_swallow_the_free_place() {
     assert!(poll(&mut a, &wa).is_pending());
     assert!(poll(&mut b, &wb).is_pending());
     check!("room appears", now(rx.recv()), Poll::Ready(Some(0)));
-    assert!(woken(&ca) + woken(&cb) >= 1, "nobody was woken although there is room");
+    assert!(
+        woken(&ca) + woken(&cb) >= 1,
+        "nobody was woken although there is room"
+    );
     drop(a); // cancelled after it may have been the one woken
-    assert!(woken(&cb) >= 1, "there is room, one send is still waiting, and it was never woken");
+    assert!(
+        woken(&cb) >= 1,
+        "there is room, one send is still waiting, and it was never woken"
+    );
     check!("the survivor sends", poll(&mut b, &wb), Poll::Ready(Ok(())));
     check!("its value", now(rx.recv()), Poll::Ready(Some(2)));
 }
@@ -119,7 +125,10 @@ fn the_latest_waker_of_a_send_is_woken() {
     assert!(poll(&mut send, &w_old).is_pending());
     assert!(poll(&mut send, &w_new).is_pending());
     let _ = now(rx.recv());
-    assert!(woken(&new) >= 1, "the waker of the latest poll was not woken");
+    assert!(
+        woken(&new) >= 1,
+        "the waker of the latest poll was not woken"
+    );
 }
 
 #[test]
@@ -131,7 +140,10 @@ fn the_latest_waker_of_recv_is_woken() {
     assert!(poll(&mut recv, &w_old).is_pending());
     assert!(poll(&mut recv, &w_new).is_pending());
     let _ = now(tx.send(1));
-    assert!(woken(&new) >= 1, "the waker of the latest poll was not woken");
+    assert!(
+        woken(&new) >= 1,
+        "the waker of the latest poll was not woken"
+    );
 }
 
 #[test]
@@ -142,10 +154,17 @@ fn dropping_the_last_sender_wakes_recv() {
     let mut recv = Box::pin(rx.recv());
     assert!(poll(&mut recv, &waker).is_pending());
     drop(tx);
-    check!("one sender is left, still waiting", poll(&mut recv, &waker), Poll::Pending);
+    check!(
+        "one sender is left, still waiting",
+        poll(&mut recv, &waker),
+        Poll::Pending
+    );
     let before = woken(&count);
     drop(tx2);
-    assert!(woken(&count) > before, "the last sender went away without waking the receiver");
+    assert!(
+        woken(&count) > before,
+        "the last sender went away without waking the receiver"
+    );
     check!("the end", poll(&mut recv, &waker), Poll::Ready(None));
 }
 
@@ -160,8 +179,15 @@ fn dropping_the_receiver_wakes_every_waiting_send() {
     }
     drop(rx);
     for (i, (send, (count, w))) in sends.iter_mut().zip(&wakers).enumerate() {
-        assert!(woken(count) >= 1, "send {i} was not woken when the receiver went away");
-        check!(format!("send {i} gets its value back"), poll(send, w), Poll::Ready(Err(i + 1)));
+        assert!(
+            woken(count) >= 1,
+            "send {i} was not woken when the receiver went away"
+        );
+        check!(
+            format!("send {i} gets its value back"),
+            poll(send, w),
+            Poll::Ready(Err(i + 1))
+        );
     }
 }
 
@@ -174,7 +200,11 @@ fn queued_values_are_dropped_with_the_receiver() {
     }
     check!("three in the queue", Arc::strong_count(&value), 4);
     drop(rx);
-    check!("released although a sender is alive", Arc::strong_count(&value), 1);
+    check!(
+        "released although a sender is alive",
+        Arc::strong_count(&value),
+        1
+    );
     drop(tx);
 }
 
@@ -188,7 +218,11 @@ fn a_cancelled_recv_loses_nothing() {
         let _ = now(tx.send(9));
         // woken, but cancelled before it is polled again
     }
-    check!("the value is still there", now(rx.recv()), Poll::Ready(Some(9)));
+    check!(
+        "the value is still there",
+        now(rx.recv()),
+        Poll::Ready(Some(9))
+    );
 }
 
 #[test]
@@ -200,7 +234,11 @@ fn repeated_polls_do_not_pile_up_wakers() {
         for _ in 0..1000 {
             assert!(poll(&mut recv, &waker).is_pending());
         }
-        assert!(Arc::strong_count(&count) <= 4, "recv keeps {} references to one waker", Arc::strong_count(&count));
+        assert!(
+            Arc::strong_count(&count) <= 4,
+            "recv keeps {} references to one waker",
+            Arc::strong_count(&count)
+        );
     }
     let _ = now(tx.send(0));
     let (count, waker) = counter();
@@ -208,7 +246,11 @@ fn repeated_polls_do_not_pile_up_wakers() {
     for _ in 0..1000 {
         assert!(poll(&mut send, &waker).is_pending());
     }
-    assert!(Arc::strong_count(&count) <= 4, "send keeps {} references to one waker", Arc::strong_count(&count));
+    assert!(
+        Arc::strong_count(&count) <= 4,
+        "send keeps {} references to one waker",
+        Arc::strong_count(&count)
+    );
 }
 
 #[test]
@@ -233,7 +275,13 @@ fn random_steps_keep_the_rules() {
         let capacity = 1 + rng.below(3);
         let (tx, mut rx) = channel::<u32>(capacity);
         let mut model = std::collections::VecDeque::new();
-        let mut waiting: Vec<(u32, Pin<Box<dyn Future<Output = Result<(), u32>> + '_>>, Arc<Count>, Waker, usize)> = Vec::new();
+        let mut waiting: Vec<(
+            u32,
+            Pin<Box<dyn Future<Output = Result<(), u32>> + '_>>,
+            Arc<Count>,
+            Waker,
+            usize,
+        )> = Vec::new();
         let mut next = 0u32;
         let mut history = Vec::new();
         for _ in 0..40 {
@@ -242,18 +290,29 @@ fn random_steps_keep_the_rules() {
                     let v = next;
                     next += 1;
                     let (count, waker) = counter();
-                    let mut send: Pin<Box<dyn Future<Output = Result<(), u32>> + '_>> = Box::pin(tx.send(v));
+                    let mut send: Pin<Box<dyn Future<Output = Result<(), u32>> + '_>> =
+                        Box::pin(tx.send(v));
                     let had_room = model.len() < capacity;
                     let got = poll(&mut send, &waker);
                     history.push(format!("start send {v}"));
                     match got {
                         Poll::Ready(r) => {
-                            check!(format!("round {round} {history:?}"), (r, had_room), (Ok(()), true));
+                            check!(
+                                format!("round {round} {history:?}"),
+                                (r, had_room),
+                                (Ok(()), true)
+                            );
                             model.push_back(v);
                         }
                         Poll::Pending => {
                             if waiting.is_empty() {
-                                check!(format!("round {round} {history:?}: waited although there was room"), had_room, false);
+                                check!(
+                                    format!(
+                                        "round {round} {history:?}: waited although there was room"
+                                    ),
+                                    had_room,
+                                    false
+                                );
                             }
                             waiting.push((v, send, count, waker, 0));
                         }
@@ -263,7 +322,11 @@ fn random_steps_keep_the_rules() {
                     let got = now(rx.recv());
                     history.push("recv".into());
                     match model.pop_front() {
-                        Some(v) => check!(format!("round {round} {history:?}"), got, Poll::Ready(Some(v))),
+                        Some(v) => check!(
+                            format!("round {round} {history:?}"),
+                            got,
+                            Poll::Ready(Some(v))
+                        ),
                         None => check!(format!("round {round} {history:?}"), got, Poll::Pending),
                     }
                 }
@@ -279,17 +342,28 @@ fn random_steps_keep_the_rules() {
                     let (v, got) = (entry.0, poll(&mut entry.1, &entry.3));
                     history.push(format!("poll send {v}"));
                     if let Poll::Ready(r) = got {
-                        check!(format!("round {round} {history:?}"), (r, model.len() < capacity), (Ok(()), true));
+                        check!(
+                            format!("round {round} {history:?}"),
+                            (r, model.len() < capacity),
+                            (Ok(()), true)
+                        );
                         model.push_back(v);
                         waiting.remove(i);
                     }
                 }
                 _ => {}
             }
-            check!(format!("round {round} {history:?}: queue length"), tx.len(), model.len());
+            check!(
+                format!("round {round} {history:?}: queue length"),
+                tx.len(),
+                model.len()
+            );
             if model.len() < capacity && !waiting.is_empty() {
                 let someone = waiting.iter().any(|w| woken(&w.2) > w.4);
-                assert!(someone, "round {round} {history:?}: room is free, sends are waiting, none was woken");
+                assert!(
+                    someone,
+                    "round {round} {history:?}: room is free, sends are waiting, none was woken"
+                );
             }
         }
     }
@@ -331,5 +405,9 @@ fn a_queued_value_may_hold_a_sender_of_its_own_channel() {
         drop(rx);
         tx.is_closed()
     });
-    check!("closed, and no deadlock while the queue was emptied", closed, true);
+    check!(
+        "closed, and no deadlock while the queue was emptied",
+        closed,
+        true
+    );
 }

@@ -16,6 +16,9 @@ impl<V> IntervalMap<V> {
     }
 
     pub fn get(&self, point: u32) -> Option<&V> {
-        self.items.iter().find(|(s, e, _)| *s <= point && point < *e).map(|(_, _, v)| v)
+        self.items
+            .iter()
+            .find(|(s, e, _)| *s <= point && point < *e)
+            .map(|(_, _, v)| v)
     }
 }

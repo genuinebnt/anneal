@@ -575,7 +575,8 @@ fn incremental_sync_applies_edits_in_the_clients_line_model_for_every_line_endin
 fn cli_fmt_preserves_crlf_and_check_mode_stays_strict() {
     let dir = std::env::temp_dir().join(format!("pebble_fmt_cli_{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let bin = env!("CARGO_BIN_EXE_pebble-tools");
+    let pinned = common::PinnedBin::new(); // not CARGO_BIN_EXE itself: see PinnedBin
+    let bin = pinned.path();
     let f = dir.join("crlf.peb");
     std::fs::write(&f, "fn main(){\r\nlet x=1;\r\n}\r\n").unwrap();
     let st = std::process::Command::new(bin)

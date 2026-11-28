@@ -22,7 +22,11 @@ fn a_refused_claim_changes_nothing() {
 #[test]
 fn choosing_a_size() {
     let r = Region::new(10);
-    check!("half of what is free", r.claim_with(|free| free / 2), Some(0..5));
+    check!(
+        "half of what is free",
+        r.claim_with(|free| free / 2),
+        Some(0..5)
+    );
     check!("half again", r.claim_with(|free| free / 2), Some(5..7));
     check!("more than offered", r.claim_with(|free| free + 1), None);
 }
@@ -61,5 +65,9 @@ fn somebody_closes_in_the_middle() {
         total.get_or_insert_with(|| r.close());
         3
     });
-    check!("closed first, so the claim fails", (total, got), (Some(2), None));
+    check!(
+        "closed first, so the claim fails",
+        (total, got),
+        (Some(2), None)
+    );
 }

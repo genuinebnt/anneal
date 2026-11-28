@@ -58,8 +58,15 @@ fn a_full_queue_makes_send_wait() {
     check!("no room", poll(&mut second, &waker), Poll::Pending);
     check!("the queue holds only one", tx.len(), 1);
     check!("take the first", now(rx.recv()), Poll::Ready(Some('a')));
-    assert!(woken(&count) >= 1, "the waiting send was not woken when room appeared");
-    check!("now it fits", poll(&mut second, &waker), Poll::Ready(Ok(())));
+    assert!(
+        woken(&count) >= 1,
+        "the waiting send was not woken when room appeared"
+    );
+    check!(
+        "now it fits",
+        poll(&mut second, &waker),
+        Poll::Ready(Ok(()))
+    );
     check!("and arrives", now(rx.recv()), Poll::Ready(Some('b')));
 }
 

@@ -20,7 +20,9 @@ impl<'a> Cursor<'a> {
         if len == 0 {
             return None;
         }
-        let n = rest.bytes().take(len).fold(0u64, |n, d| n.wrapping_mul(10).wrapping_add(u64::from(d - b'0')));
+        let n = rest.bytes().take(len).fold(0u64, |n, d| {
+            n.wrapping_mul(10).wrapping_add(u64::from(d - b'0'))
+        });
         self.pos = start + len;
         Some(n)
     }
@@ -30,10 +32,16 @@ impl<'a> Cursor<'a> {
         let start = self.skip_ws();
         let rest = &src[start..];
         let b = rest.as_bytes();
-        if !b.first().is_some_and(|c| c.is_ascii_alphabetic() || *c == b'_') {
+        if !b
+            .first()
+            .is_some_and(|c| c.is_ascii_alphabetic() || *c == b'_')
+        {
             return None;
         }
-        let len = b.iter().take_while(|c| c.is_ascii_alphanumeric() || **c == b'_').count();
+        let len = b
+            .iter()
+            .take_while(|c| c.is_ascii_alphanumeric() || **c == b'_')
+            .count();
         self.pos = start + len;
         Some(&rest[..len])
     }

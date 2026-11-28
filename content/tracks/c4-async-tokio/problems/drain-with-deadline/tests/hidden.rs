@@ -4,12 +4,17 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use tokio::sync::mpsc;
-use tokio::time::{Instant, sleep};
+use tokio::time::{sleep, Instant};
 use tokio_util::sync::CancellationToken;
 
 #[allow(dead_code)]
 fn run<F: std::future::Future>(f: F) -> F::Output {
-    tokio::runtime::Builder::new_current_thread().enable_time().start_paused(true).build().unwrap().block_on(f)
+    tokio::runtime::Builder::new_current_thread()
+        .enable_time()
+        .start_paused(true)
+        .build()
+        .unwrap()
+        .block_on(f)
 }
 
 #[allow(dead_code)]
@@ -28,7 +33,11 @@ fn queued(jobs: &[u64]) -> (mpsc::Sender<u64>, mpsc::Receiver<u64>) {
 
 #[allow(dead_code)]
 fn report(completed: &[u64], interrupted: Option<u64>, unstarted: &[u64]) -> Report<u64> {
-    Report { completed: completed.to_vec(), interrupted, unstarted: unstarted.to_vec() }
+    Report {
+        completed: completed.to_vec(),
+        interrupted,
+        unstarted: unstarted.to_vec(),
+    }
 }
 
 #[allow(dead_code)]
@@ -47,8 +56,17 @@ fn idle_worker_stops_at_once() {
         let token = CancellationToken::new();
         cancel_after(&token, 15);
         let start = Instant::now();
-        let got = tokio::time::timeout(Duration::from_secs(60), run_worker(rx, token, Duration::from_secs(10), work)).await.expect("never returned");
-        check!("nothing queued, cancel at 15 ms, grace 10 s", (got, start.elapsed()), (report(&[], None, &[]), Duration::from_millis(15)));
+        let got = tokio::time::timeout(
+            Duration::from_secs(60),
+            run_worker(rx, token, Duration::from_secs(10), work),
+        )
+        .await
+        .expect("never returned");
+        check!(
+            "nothing queued, cancel at 15 ms, grace 10 s",
+            (got, start.elapsed()),
+            (report(&[], None, &[]), Duration::from_millis(15))
+        );
     });
 }
 
@@ -60,7 +78,11 @@ fn drain_finishing_early_does_not_wait_for_the_deadline() {
         token.cancel();
         let start = Instant::now();
         let _ = run_worker(rx, token, Duration::from_secs(30), work).await;
-        check!("two 5 ms jobs, grace 30 s: elapsed", start.elapsed(), Duration::from_millis(10));
+        check!(
+            "two 5 ms jobs, grace 30 s: elapsed",
+            start.elapsed(),
+            Duration::from_millis(10)
+        );
     });
 }
 
@@ -72,7 +94,11 @@ fn deadline_counts_from_cancellation_not_from_the_job_end() {
         cancel_after(&token, 10);
         let start = Instant::now();
         let got = run_worker(rx, token, Duration::from_millis(100), work).await;
-        check!("cancel at 10 ms inside a 100 ms job, grace 100 ms", (got, start.elapsed()), (report(&[100], Some(15), &[]), Duration::from_millis(110)));
+        check!(
+            "cancel at 10 ms inside a 100 ms job, grace 100 ms",
+            (got, start.elapsed()),
+            (report(&[100], Some(15), &[]), Duration::from_millis(110))
+        );
     });
 }
 
@@ -84,7 +110,14 @@ fn one_deadline_for_the_whole_drain() {
         token.cancel();
         let start = Instant::now();
         let got = run_worker(rx, token, Duration::from_millis(50), work).await;
-        check!("ten 20 ms jobs, grace 50 ms", (got, start.elapsed()), (report(&[20, 20], Some(20), &[20; 7]), Duration::from_millis(50)));
+        check!(
+            "ten 20 ms jobs, grace 50 ms",
+            (got, start.elapsed()),
+            (
+                report(&[20, 20], Some(20), &[20; 7]),
+                Duration::from_millis(50)
+            )
+        );
     });
 }
 
@@ -113,7 +146,11 @@ fn interrupted_future_is_dropped() {
         })
         .await;
         sleep(Duration::from_secs(1)).await;
-        check!("(futures dropped, handlers that ran on afterwards)", (drops.load(Ordering::SeqCst), ran_on.load(Ordering::SeqCst)), (1, 0));
+        check!(
+            "(futures dropped, handlers that ran on afterwards)",
+            (drops.load(Ordering::SeqCst), ran_on.load(Ordering::SeqCst)),
+            (1, 0)
+        );
     });
 }
 
@@ -145,7 +182,17 @@ fn zero_grace() {
         let token = CancellationToken::new();
         token.cancel();
         let got = run_worker(rx, token, Duration::ZERO, work).await;
-        check!("grace 0: nothing may complete", (got.completed.len(), got.interrupted.into_iter().chain(got.unstarted).collect::<Vec<_>>()), (0, vec![5, 6]));
+        check!(
+            "grace 0: nothing may complete",
+            (
+                got.completed.len(),
+                got.interrupted
+                    .into_iter()
+                    .chain(got.unstarted)
+                    .collect::<Vec<_>>()
+            ),
+            (0, vec![5, 6])
+        );
     });
 }
 
@@ -158,8 +205,17 @@ fn jobs_arriving_during_work_are_processed() {
                 tx.send(j).await.unwrap();
             }
         });
-        let got = tokio::time::timeout(Duration::from_secs(60), run_worker(rx, CancellationToken::new(), Duration::ZERO, work)).await.expect("never returned");
-        check!("capacity 1, five jobs from a producer", got, report(&[1, 2, 3, 4, 5], None, &[]));
+        let got = tokio::time::timeout(
+            Duration::from_secs(60),
+            run_worker(rx, CancellationToken::new(), Duration::ZERO, work),
+        )
+        .await
+        .expect("never returned");
+        check!(
+            "capacity 1, five jobs from a producer",
+            got,
+            report(&[1, 2, 3, 4, 5], None, &[])
+        );
     });
 }
 
@@ -171,8 +227,12 @@ fn every_accepted_job_is_accounted_for() {
         let n = rng.below(10);
         let cancel = rng.int(0, 60) as u64 * 2 + 1;
         let grace = rng.int(0, 30) as u64 * 2;
-        let schedule: Vec<(u64, u64)> = (0..n).map(|_| (rng.int(0, 10) as u64 * 2, rng.int(1, 10) as u64 * 2)).collect();
-        let shown = format!("capacity {cap}, cancel at {cancel} ms, grace {grace} ms, (gap, duration) {schedule:?}");
+        let schedule: Vec<(u64, u64)> = (0..n)
+            .map(|_| (rng.int(0, 10) as u64 * 2, rng.int(1, 10) as u64 * 2))
+            .collect();
+        let shown = format!(
+            "capacity {cap}, cancel at {cancel} ms, grace {grace} ms, (gap, duration) {schedule:?}"
+        );
         let (accepted, got, took) = run(async {
             let (tx, rx) = mpsc::channel::<(usize, u64)>(cap);
             let accepted = Arc::new(Mutex::new(Vec::new()));
@@ -192,17 +252,45 @@ fn every_accepted_job_is_accounted_for() {
             let token = CancellationToken::new();
             cancel_after(&token, cancel);
             let start = Instant::now();
-            let r = tokio::time::timeout(Duration::from_secs(600), run_worker(rx, token, Duration::from_millis(grace), |(_, d): (usize, u64)| work(d))).await.expect("never returned");
+            let r = tokio::time::timeout(
+                Duration::from_secs(600),
+                run_worker(
+                    rx,
+                    token,
+                    Duration::from_millis(grace),
+                    |(_, d): (usize, u64)| work(d),
+                ),
+            )
+            .await
+            .expect("never returned");
             let took = start.elapsed().as_millis() as u64;
             sleep(Duration::from_millis(5)).await;
             let accepted = accepted.lock().unwrap().clone();
             (accepted, r, took)
         });
-        let all: Vec<usize> = got.completed.iter().chain(got.interrupted.iter()).chain(got.unstarted.iter()).map(|j| j.0).collect();
-        check!(format!("{shown}: accepted jobs in the report"), all, accepted);
-        check!(format!("{shown}: returned within the deadline"), took <= cancel + grace, true);
+        let all: Vec<usize> = got
+            .completed
+            .iter()
+            .chain(got.interrupted.iter())
+            .chain(got.unstarted.iter())
+            .map(|j| j.0)
+            .collect();
+        check!(
+            format!("{shown}: accepted jobs in the report"),
+            all,
+            accepted
+        );
+        check!(
+            format!("{shown}: returned within the deadline"),
+            took <= cancel + grace,
+            true
+        );
         if got.interrupted.is_some() {
-            check!(format!("{shown}: an interrupted job means the full grace was used"), took, cancel + grace);
+            check!(
+                format!("{shown}: an interrupted job means the full grace was used"),
+                took,
+                cancel + grace
+            );
         }
     }
 }

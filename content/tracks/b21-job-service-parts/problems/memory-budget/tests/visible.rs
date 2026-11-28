@@ -7,12 +7,17 @@ use std::sync::{Arc, Mutex};
 #[allow(unused_imports)]
 use std::time::Duration;
 #[allow(unused_imports)]
-use tokio::time::{Instant, sleep};
+use tokio::time::{sleep, Instant};
 
 #[allow(dead_code)]
 /// A current-thread runtime with a clock that jumps: no test waits in real time.
 pub fn run<F: std::future::Future>(f: F) -> F::Output {
-    tokio::runtime::Builder::new_current_thread().enable_time().start_paused(true).build().unwrap().block_on(f)
+    tokio::runtime::Builder::new_current_thread()
+        .enable_time()
+        .start_paused(true)
+        .build()
+        .unwrap()
+        .block_on(f)
 }
 
 #[allow(dead_code)]
@@ -60,18 +65,34 @@ impl Drop for Count {
 #[allow(clippy::new_without_default)]
 impl Probe {
     pub fn new() -> Self {
-        Probe { zero: Instant::now(), starts: Default::default(), ends: Default::default(), used: Default::default(), peak: Default::default(), alive: Default::default() }
+        Probe {
+            zero: Instant::now(),
+            starts: Default::default(),
+            ends: Default::default(),
+            used: Default::default(),
+            peak: Default::default(),
+            alive: Default::default(),
+        }
     }
 
     /// A job that records itself and takes `millis` of virtual time.
-    pub fn job(&self, id: u32, cost: u32, millis: u64) -> impl std::future::Future<Output = ()> + Send + 'static + use<> {
+    pub fn job(
+        &self,
+        id: u32,
+        cost: u32,
+        millis: u64,
+    ) -> impl std::future::Future<Output = ()> + Send + 'static + use<> {
         let p = self.clone();
         let alive = Count::new(&p.alive, 1);
         async move {
             let _alive = alive;
-            p.starts.lock().unwrap().push((p.zero.elapsed().as_millis() as u64, id));
+            p.starts
+                .lock()
+                .unwrap()
+                .push((p.zero.elapsed().as_millis() as u64, id));
             let _used = Count::new(&p.used, cost as usize);
-            p.peak.fetch_max(p.used.load(Ordering::SeqCst), Ordering::SeqCst);
+            p.peak
+                .fetch_max(p.used.load(Ordering::SeqCst), Ordering::SeqCst);
             sleep(ms(millis)).await;
             p.ends.lock().unwrap().push(id);
         }
@@ -93,7 +114,9 @@ impl Probe {
 #[allow(dead_code)]
 /// `idle()`, but a test failure instead of a hang.
 pub async fn idle(importer: &Importer) {
-    tokio::time::timeout(Duration::from_secs(3600), importer.idle()).await.expect("idle() did not return within an hour of virtual time");
+    tokio::time::timeout(Duration::from_secs(3600), importer.idle())
+        .await
+        .expect("idle() did not return within an hour of virtual time");
 }
 
 #[test]
@@ -104,7 +127,11 @@ fn jobs_that_fit_run_together() {
             check!("submit cost 3", imp.submit(3, p.job(id, 3, 50)), Ok(()));
         }
         idle(&imp).await;
-        check!("three jobs of cost 3 in a budget of 10: (start ms, id)", p.starts(), vec![(0, 0), (0, 1), (0, 2)]);
+        check!(
+            "three jobs of cost 3 in a budget of 10: (start ms, id)",
+            p.starts(),
+            vec![(0, 0), (0, 1), (0, 2)]
+        );
     });
 }
 
@@ -117,7 +144,11 @@ fn the_budget_is_not_exceeded() {
         }
         idle(&imp).await;
         check!("most cost in use at once", p.peak.load(Ordering::SeqCst), 8);
-        check!("(start ms, id)", p.starts(), vec![(0, 0), (0, 1), (10, 2), (10, 3), (20, 4), (20, 5)]);
+        check!(
+            "(start ms, id)",
+            p.starts(),
+            vec![(0, 0), (0, 1), (10, 2), (10, 3), (20, 4), (20, 5)]
+        );
     });
 }
 
@@ -129,7 +160,11 @@ fn a_large_job_is_not_overtaken() {
         imp.submit(10, p.job(1, 10, 20)).unwrap();
         imp.submit(1, p.job(2, 1, 20)).unwrap();
         idle(&imp).await;
-        check!("costs 6, 10, 1: (start ms, id)", p.starts(), vec![(0, 0), (20, 1), (40, 2)]);
+        check!(
+            "costs 6, 10, 1: (start ms, id)",
+            p.starts(),
+            vec![(0, 0), (20, 1), (40, 2)]
+        );
     });
 }
 

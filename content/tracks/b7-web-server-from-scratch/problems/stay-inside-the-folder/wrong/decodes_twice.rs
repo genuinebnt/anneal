@@ -42,7 +42,9 @@ pub fn resolve(root: &Path, raw: &str) -> Result<PathBuf, Denied> {
     }
     // the root is resolved too, or a linked root would make every file look outside
     let root = fs::canonicalize(root).map_err(|_| Denied::NotFound)?;
-    let wanted = parts.iter().fold(root.clone(), |path, part| path.join(part));
+    let wanted = parts
+        .iter()
+        .fold(root.clone(), |path, part| path.join(part));
     let real = fs::canonicalize(wanted).map_err(|_| Denied::NotFound)?;
     // `Path::starts_with` compares whole components, so `/srv/public-keys` is not inside `/srv/public`
     if !real.starts_with(&root) {

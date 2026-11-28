@@ -36,9 +36,19 @@ pub struct Timings {
 
 impl Timings {
     pub fn new(bounds: &[u64]) -> Timings {
-        assert!(bounds.windows(2).all(|w| w[0] < w[1]), "bounds must increase");
+        assert!(
+            bounds.windows(2).all(|w| w[0] < w[1]),
+            "bounds must increase"
+        );
         let zeros = |n: usize| (0..n).map(|_| AtomicU64::new(0)).collect();
-        Timings { bounds: bounds.to_vec(), within: zeros(bounds.len()), slots: zeros(SLOTS), count: AtomicU64::new(0), sum: AtomicU64::new(0), max: AtomicU64::new(0) }
+        Timings {
+            bounds: bounds.to_vec(),
+            within: zeros(bounds.len()),
+            slots: zeros(SLOTS),
+            count: AtomicU64::new(0),
+            sum: AtomicU64::new(0),
+            max: AtomicU64::new(0),
+        }
     }
 
     pub fn record(&self, v: u64) {
@@ -48,7 +58,9 @@ impl Timings {
             counter.fetch_add(1, Relaxed);
         }
         self.slots[slot_of(v)].fetch_add(1, Relaxed);
-        let _ = self.sum.fetch_update(Relaxed, Relaxed, |sum| Some(sum.saturating_add(v)));
+        let _ = self
+            .sum
+            .fetch_update(Relaxed, Relaxed, |sum| Some(sum.saturating_add(v)));
         self.max.fetch_max(v, Relaxed);
         self.count.fetch_add(1, Relaxed);
     }

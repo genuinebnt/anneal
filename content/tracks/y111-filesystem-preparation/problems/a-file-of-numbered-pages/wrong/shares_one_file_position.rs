@@ -88,13 +88,23 @@ impl PageFile {
 
     pub fn read(&self, n: u64, page: &mut [u8]) -> Result<(), PageError> {
         let at = self.place(n, page.len())?;
-        { use std::io::{Read, Seek, SeekFrom}; let mut f = &self.file; f.seek(SeekFrom::Start(at))?; f.read_exact(page)?; }
+        {
+            use std::io::{Read, Seek, SeekFrom};
+            let mut f = &self.file;
+            f.seek(SeekFrom::Start(at))?;
+            f.read_exact(page)?;
+        }
         Ok(())
     }
 
     pub fn write(&self, n: u64, page: &[u8]) -> Result<(), PageError> {
         let at = self.place(n, page.len())?;
-        { use std::io::{Write, Seek, SeekFrom}; let mut f = &self.file; f.seek(SeekFrom::Start(at))?; f.write_all(page)?; }
+        {
+            use std::io::{Seek, SeekFrom, Write};
+            let mut f = &self.file;
+            f.seek(SeekFrom::Start(at))?;
+            f.write_all(page)?;
+        }
         Ok(())
     }
 

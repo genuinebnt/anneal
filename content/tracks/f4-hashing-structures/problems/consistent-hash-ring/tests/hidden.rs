@@ -2,26 +2,68 @@ use solution::*;
 
 #[test]
 fn get_n_is_capped_by_membership() {
-    check!(r#"ask for more than exist"#, { let mut r = Ring::new(20); r.add_node("a"); r.add_node("b"); (r.get_n("k", 5).len(), r.get_n("k", 0).len()) }, (2, 0));
+    check!(
+        r#"ask for more than exist"#,
+        {
+            let mut r = Ring::new(20);
+            r.add_node("a");
+            r.add_node("b");
+            (r.get_n("k", 5).len(), r.get_n("k", 0).len())
+        },
+        (2, 0)
+    );
 }
 
 #[test]
 fn adding_twice_is_a_no_op() {
-    check!(r#"idempotent"#, { let mut r = Ring::new(20); r.add_node("a"); let before: Vec<_> = (0..20).map(|i| r.get(&format!("k{i}")).map(String::from)).collect(); r.add_node("a"); let after: Vec<_> = (0..20).map(|i| r.get(&format!("k{i}")).map(String::from)).collect(); (before == after, r.node_count()) }, (true, 1));
+    check!(
+        r#"idempotent"#,
+        {
+            let mut r = Ring::new(20);
+            r.add_node("a");
+            let before: Vec<_> = (0..20)
+                .map(|i| r.get(&format!("k{i}")).map(String::from))
+                .collect();
+            r.add_node("a");
+            let after: Vec<_> = (0..20)
+                .map(|i| r.get(&format!("k{i}")).map(String::from))
+                .collect();
+            (before == after, r.node_count())
+        },
+        (true, 1)
+    );
 }
 
 #[test]
 fn wraps_around_the_top() {
-    check!(r#"every key has an owner even past the last point"#, { let mut r = Ring::new(1); r.add_node("only"); (0..2000).all(|i| r.get(&format!("wrap-{i}")).is_some()) }, true);
+    check!(
+        r#"every key has an owner even past the last point"#,
+        {
+            let mut r = Ring::new(1);
+            r.add_node("only");
+            (0..2000).all(|i| r.get(&format!("wrap-{i}")).is_some())
+        },
+        true
+    );
 }
 
 #[test]
 fn removing_an_unknown_node() {
-    check!(r#"no change"#, { let mut r = Ring::new(10); r.add_node("a"); (r.remove_node("zzz"), r.node_count()) }, (false, 1));
+    check!(
+        r#"no change"#,
+        {
+            let mut r = Ring::new(10);
+            r.add_node("a");
+            (r.remove_node("zzz"), r.node_count())
+        },
+        (false, 1)
+    );
 }
 
 fn assignment(r: &Ring, keys: usize) -> Vec<String> {
-    (0..keys).map(|i| r.get(&format!("key-{i}")).unwrap().to_string()).collect()
+    (0..keys)
+        .map(|i| r.get(&format!("key-{i}")).unwrap().to_string())
+        .collect()
 }
 
 #[test]
@@ -38,7 +80,10 @@ fn load_is_balanced_with_virtual_nodes() {
     check!("all ten nodes own keys", counts.len(), 10);
     let fair = keys / 10;
     for (n, c) in &counts {
-        assert!(*c > fair * 6 / 10 && *c < fair * 14 / 10, "{n} owns {c} keys; fair share is {fair}");
+        assert!(
+            *c > fair * 6 / 10 && *c < fair * 14 / 10,
+            "{n} owns {c} keys; fair share is {fair}"
+        );
     }
 }
 
@@ -60,7 +105,10 @@ fn adding_a_node_moves_only_a_fair_share_to_the_new_node() {
         }
     }
     let fair = keys / 11;
-    assert!(moved > fair / 2 && moved < fair * 3 / 2, "{moved} keys moved; about {fair} expected");
+    assert!(
+        moved > fair / 2 && moved < fair * 3 / 2,
+        "{moved} keys moved; about {fair} expected"
+    );
 }
 
 #[test]

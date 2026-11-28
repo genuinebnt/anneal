@@ -15,21 +15,49 @@ fn side_by_side_and_dots_multiply() {
 
 #[test]
 fn a_product_binds_tighter_than_a_ratio() {
-    check!("J / kg K", parse("J / kg K"), unit(&[("J", 1), ("K", -1), ("kg", -1)]));
-    check!("J / (K.kg)", parse("J / (K.kg)"), unit(&[("J", 1), ("K", -1), ("kg", -1)]));
-    check!("a b / c d", parse("a b / c d"), unit(&[("a", 1), ("b", 1), ("c", -1), ("d", -1)]));
+    check!(
+        "J / kg K",
+        parse("J / kg K"),
+        unit(&[("J", 1), ("K", -1), ("kg", -1)])
+    );
+    check!(
+        "J / (K.kg)",
+        parse("J / (K.kg)"),
+        unit(&[("J", 1), ("K", -1), ("kg", -1)])
+    );
+    check!(
+        "a b / c d",
+        parse("a b / c d"),
+        unit(&[("a", 1), ("b", 1), ("c", -1), ("d", -1)])
+    );
 }
 
 #[test]
 fn ratios_read_from_the_left() {
-    check!("a / b / c", parse("a / b / c"), unit(&[("a", 1), ("b", -1), ("c", -1)]));
-    check!("a / (b / c)", parse("a / (b / c)"), unit(&[("a", 1), ("b", -1), ("c", 1)]));
+    check!(
+        "a / b / c",
+        parse("a / b / c"),
+        unit(&[("a", 1), ("b", -1), ("c", -1)])
+    );
+    check!(
+        "a / (b / c)",
+        parse("a / (b / c)"),
+        unit(&[("a", 1), ("b", -1), ("c", 1)])
+    );
 }
 
 #[test]
 fn powers_bind_to_one_factor() {
-    check!("kg m s^-2", parse("kg m s^-2"), unit(&[("kg", 1), ("m", 1), ("s", -2)]));
-    check!("(m / s)^ 2", parse("(m / s)^ 2"), unit(&[("m", 2), ("s", -2)]));
+    check!(
+        "kg m s^-2",
+        parse("kg m s^-2"),
+        unit(&[("kg", 1), ("m", 1), ("s", -2)])
+    );
+    check!(
+        "(m / s)^ 2",
+        parse("(m / s)^ 2"),
+        unit(&[("m", 2), ("s", -2)])
+    );
 }
 
 #[test]

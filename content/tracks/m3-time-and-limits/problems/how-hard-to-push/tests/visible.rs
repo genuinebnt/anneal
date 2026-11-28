@@ -6,7 +6,10 @@ fn run(b: &mut Batcher, max: u32, capacity: u32, rounds: u32) -> (u32, u64, u32)
     let (mut refused, mut units, mut largest) = (0, 0u64, 0);
     for round in 0..rounds {
         let size = b.next_size();
-        assert!(size >= 1 && size <= max, "round {round}: size {size} is outside 1..={max} (capacity {capacity})");
+        assert!(
+            size >= 1 && size <= max,
+            "round {round}: size {size} is outside 1..={max} (capacity {capacity})"
+        );
         let ok = size <= capacity;
         b.report(ok);
         if ok {
@@ -23,8 +26,14 @@ fn run(b: &mut Batcher, max: u32, capacity: u32, rounds: u32) -> (u32, u64, u32)
 fn check_steady(b: &mut Batcher, max: u32, capacity: u32, story: &str) {
     let (refused, units, _) = run(b, max, capacity, 2000);
     let best = 2000 * u64::from(capacity.min(max));
-    assert!(refused <= 300, "{story}, capacity {capacity}: {refused} of 2000 batches refused (at most 300)");
-    assert!(units * 100 >= best * 60, "{story}, capacity {capacity}: {units} units accepted, under 60% of {best}");
+    assert!(
+        refused <= 300,
+        "{story}, capacity {capacity}: {refused} of 2000 batches refused (at most 300)"
+    );
+    assert!(
+        units * 100 >= best * 60,
+        "{story}, capacity {capacity}: {units} units accepted, under 60% of {best}"
+    );
 }
 
 #[test]
@@ -59,7 +68,11 @@ fn a_rise() {
     let mut b = Batcher::new(1000);
     run(&mut b, 1000, 20, 1500);
     let (_, _, largest) = run(&mut b, 1000, 600, 700);
-    check!(format!("largest accepted in 700 rounds was {largest}"), largest >= 400, true);
+    check!(
+        format!("largest accepted in 700 rounds was {largest}"),
+        largest >= 400,
+        true
+    );
 }
 
 #[test]

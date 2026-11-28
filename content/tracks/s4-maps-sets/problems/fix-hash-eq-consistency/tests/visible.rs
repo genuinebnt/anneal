@@ -2,7 +2,11 @@ use solution::*;
 
 #[test]
 fn case_folds() {
-    check!(r#"["Alice", "alice", "Bob"]"#, distinct(&["Alice", "alice", "Bob"]), 2);
+    check!(
+        r#"["Alice", "alice", "Bob"]"#,
+        distinct(&["Alice", "alice", "Bob"]),
+        2
+    );
 }
 
 #[test]
@@ -12,7 +16,11 @@ fn already_distinct() {
 
 #[test]
 fn many_cases() {
-    check!(r#"["ADMIN", "admin", "Admin", "aDmIn"]"#, distinct(&["ADMIN", "admin", "Admin", "aDmIn"]), 1);
+    check!(
+        r#"["ADMIN", "admin", "Admin", "aDmIn"]"#,
+        distinct(&["ADMIN", "admin", "Admin", "aDmIn"]),
+        1
+    );
 }
 
 #[test]

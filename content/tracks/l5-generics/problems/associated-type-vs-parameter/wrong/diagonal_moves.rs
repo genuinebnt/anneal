@@ -32,7 +32,16 @@ impl Graph for Grid {
     fn neighbors(&self, node: &(usize, usize)) -> Vec<(usize, usize)> {
         let (r, c) = *node;
         let mut out = Vec::new();
-        for (dr, dc) in [(0, 1), (1, 0), (0, -1), (-1, 0), (1, 1), (-1, -1), (1, -1), (-1, 1)] {
+        for (dr, dc) in [
+            (0, 1),
+            (1, 0),
+            (0, -1),
+            (-1, 0),
+            (1, 1),
+            (-1, -1),
+            (1, -1),
+            (-1, 1),
+        ] {
             let (nr, nc) = (r as isize + dr, c as isize + dc);
             if nr < 0 || nc < 0 {
                 continue;
@@ -56,7 +65,9 @@ impl From<&str> for Grid {
 /// One string per row.
 impl From<Vec<&str>> for Grid {
     fn from(rows: Vec<&str>) -> Self {
-        Grid { cells: rows.iter().map(|r| r.as_bytes().to_vec()).collect() }
+        Grid {
+            cells: rows.iter().map(|r| r.as_bytes().to_vec()).collect(),
+        }
     }
 }
 

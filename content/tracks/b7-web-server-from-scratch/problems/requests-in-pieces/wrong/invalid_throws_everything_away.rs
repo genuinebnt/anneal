@@ -49,7 +49,12 @@ fn parse_head(head: &str) -> Option<(Message, usize)> {
         }
         headers.push((key, value.to_string()));
     }
-    let message = Message { verb: verb.to_string(), name: name.to_string(), headers, body: Vec::new() };
+    let message = Message {
+        verb: verb.to_string(),
+        name: name.to_string(),
+        headers,
+        body: Vec::new(),
+    };
     Some((message, length.unwrap_or(0)))
 }
 

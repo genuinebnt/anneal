@@ -67,7 +67,13 @@ impl Sessions {
                     break;
                 }
                 let index = dice.below(self.len());
-                let (id, ends_at) = self.items.iter().enumerate().find(|(i, (id, _))| *i == index && self.places.contains_key(id)).map(|(_, e)| e).expect("in range");
+                let (id, ends_at) = self
+                    .items
+                    .iter()
+                    .enumerate()
+                    .find(|(i, (id, _))| *i == index && self.places.contains_key(id))
+                    .map(|(_, e)| e)
+                    .expect("in range");
                 if *ends_at <= now {
                     let id = id.clone();
                     self.remove(&id);

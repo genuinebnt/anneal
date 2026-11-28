@@ -74,11 +74,20 @@ impl Source for Hand {
 #[allow(dead_code)]
 impl Hand {
     fn token(&self) -> usize {
-        self.seen.lock().unwrap().as_ref().expect("not registered").1
+        self.seen
+            .lock()
+            .unwrap()
+            .as_ref()
+            .expect("not registered")
+            .1
     }
     fn fire(&self, readable: bool, writable: bool) {
         let (poller, token) = self.seen.lock().unwrap().clone().expect("not registered");
-        poller.post(Event { token, readable, writable });
+        poller.post(Event {
+            token,
+            readable,
+            writable,
+        });
     }
 }
 
@@ -160,7 +169,10 @@ fn tokens_are_never_reused() {
         let hand = Hand::default();
         let io = reactor.register(hand.clone());
         let used = hand.seen.lock().unwrap().clone().unwrap();
-        assert!(Arc::ptr_eq(&used.0, &poller), "registered with another poller");
+        assert!(
+            Arc::ptr_eq(&used.0, &poller),
+            "registered with another poller"
+        );
         assert!(tokens.insert(used.1), "token {} used twice", used.1);
         drop(io);
     }
@@ -174,8 +186,18 @@ fn the_directions_are_independent() {
         let io = reactor.register(hand.clone());
         let (_r, read_waker, reads) = bell();
         let (_w, write_waker, writes) = bell();
-        assert!(io.poll_read_with(&mut Context::from_waker(&read_waker), |_| would_block::<()>()).is_pending());
-        assert!(io.poll_write_with(&mut Context::from_waker(&write_waker), |_| would_block::<()>()).is_pending());
+        assert!(io
+            .poll_read_with(
+                &mut Context::from_waker(&read_waker),
+                |_| would_block::<()>()
+            )
+            .is_pending());
+        assert!(io
+            .poll_write_with(
+                &mut Context::from_waker(&write_waker),
+                |_| would_block::<()>()
+            )
+            .is_pending());
         hand.fire(true, false);
         assert!(rang(&reads), "the reader was not woken");
         hand.fire(false, true);
@@ -191,7 +213,9 @@ fn two_waiters_in_one_direction_are_both_woken() {
         let io = reactor.register(hand.clone());
         let bells: Vec<_> = (0..2).map(|_| bell()).collect();
         for (_, waker, _) in &bells {
-            assert!(io.poll_read_with(&mut Context::from_waker(waker), |_| would_block::<()>()).is_pending());
+            assert!(io
+                .poll_read_with(&mut Context::from_waker(waker), |_| would_block::<()>())
+                .is_pending());
         }
         hand.fire(true, false);
         for (i, (_, _, rings)) in bells.iter().enumerate() {
@@ -207,9 +231,15 @@ fn repeated_polls_do_not_pile_up_wakers() {
     let io = reactor.register(hand);
     let (count, waker, _rings) = bell();
     for _ in 0..1000 {
-        assert!(io.poll_read_with(&mut Context::from_waker(&waker), |_| would_block::<()>()).is_pending());
+        assert!(io
+            .poll_read_with(&mut Context::from_waker(&waker), |_| would_block::<()>())
+            .is_pending());
     }
-    assert!(Arc::strong_count(&count) <= 4, "{} references to one waker", Arc::strong_count(&count));
+    assert!(
+        Arc::strong_count(&count) <= 4,
+        "{} references to one waker",
+        Arc::strong_count(&count)
+    );
 }
 
 /// The event of interest is handled by the reactor while `op` is still running. A second source, fired afterwards, shows
@@ -229,7 +259,12 @@ fn an_event_during_the_attempt_is_not_lost() {
                 return Ok("data");
             }
             let (_m, marker_waker, marked) = bell();
-            assert!(marker_io.poll_read_with(&mut Context::from_waker(&marker_waker), |_| would_block::<()>()).is_pending());
+            assert!(marker_io
+                .poll_read_with(
+                    &mut Context::from_waker(&marker_waker),
+                    |_| would_block::<()>()
+                )
+                .is_pending());
             mine.fire(true, false);
             marker.fire(true, false);
             assert!(rang(&marked));
@@ -237,7 +272,10 @@ fn an_event_during_the_attempt_is_not_lost() {
         });
         match got {
             Poll::Ready(v) => assert_eq!(v.unwrap(), "data"),
-            Poll::Pending => assert!(count.1.load(Ordering::SeqCst) >= 1, "pending, and the event is already gone"),
+            Poll::Pending => assert!(
+                count.1.load(Ordering::SeqCst) >= 1,
+                "pending, and the event is already gone"
+            ),
         }
     });
 }
@@ -256,9 +294,19 @@ fn interrupted_is_retried_and_errors_pass_through() {
             Ok(calls)
         }
     });
-    check!("retried", got.map(|r| r.map_err(|e| e.kind())), Poll::Ready(Ok(3)));
-    let got = io.poll_write_with(&mut cx, |_| Err::<(), _>(io::Error::from(ErrorKind::PermissionDenied)));
-    check!("passed on", got.map(|r| r.map_err(|e| e.kind())), Poll::Ready(Err(ErrorKind::PermissionDenied)));
+    check!(
+        "retried",
+        got.map(|r| r.map_err(|e| e.kind())),
+        Poll::Ready(Ok(3))
+    );
+    let got = io.poll_write_with(&mut cx, |_| {
+        Err::<(), _>(io::Error::from(ErrorKind::PermissionDenied))
+    });
+    check!(
+        "passed on",
+        got.map(|r| r.map_err(|e| e.kind())),
+        Poll::Ready(Err(ErrorKind::PermissionDenied))
+    );
 }
 
 #[test]
@@ -266,16 +314,25 @@ fn unknown_tokens_are_ignored() {
     within(8, || {
         let poller = Poller::new();
         let reactor = Reactor::start(poller.clone());
-        poller.post(Event { token: 12_345, readable: true, writable: true });
+        poller.post(Event {
+            token: 12_345,
+            readable: true,
+            writable: true,
+        });
         let hand = Hand::default();
         let io = reactor.register(hand.clone());
         let gone = Hand::default();
         drop(reactor.register(gone.clone()));
         gone.fire(true, true);
         let (_b, waker, rings) = bell();
-        assert!(io.poll_read_with(&mut Context::from_waker(&waker), |_| would_block::<()>()).is_pending());
+        assert!(io
+            .poll_read_with(&mut Context::from_waker(&waker), |_| would_block::<()>())
+            .is_pending());
         hand.fire(true, false);
-        assert!(rang(&rings), "the reactor stopped working after an unknown token");
+        assert!(
+            rang(&rings),
+            "the reactor stopped working after an unknown token"
+        );
     });
 }
 

@@ -17,7 +17,11 @@ impl<V> OpenMap<V> {
     }
 
     fn with_slots(n: usize) -> Self {
-        OpenMap { slots: (0..n).map(|_| Slot::Empty).collect(), len: 0, used: 0 }
+        OpenMap {
+            slots: (0..n).map(|_| Slot::Empty).collect(),
+            len: 0,
+            used: 0,
+        }
     }
 
     /// Fibonacci hashing: multiply, then take the high bits.
@@ -102,7 +106,7 @@ impl<V> OpenMap<V> {
     /// enough. Without that, insert-then-remove churn would double the table forever.
     fn grow(&mut self) {
         let n = self.slots.len();
-        let new_n = n * 2;  // Wrong: churn doubles the table forever.
+        let new_n = n * 2; // Wrong: churn doubles the table forever.
         let old = std::mem::replace(self, Self::with_slots(new_n));
         for slot in old.slots {
             if let Slot::Full(k, v) = slot {

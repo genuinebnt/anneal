@@ -14,7 +14,11 @@ fn make_find_and_list() {
     let live = t.find("/music/live").unwrap();
     check!("the top", t.find("/"), Ok(TOP));
     check!("dots", t.find("/books/../music/./live"), Ok(live));
-    check!("list", t.list("/"), Ok(vec!["books".to_string(), "music".to_string()]));
+    check!(
+        "list",
+        t.list("/"),
+        Ok(vec!["books".to_string(), "music".to_string()])
+    );
     check!("made twice", t.make("/music"), Err(TreeError::Exists));
     check!("no parent", t.make("/films/new"), Err(TreeError::NotFound));
 }
@@ -24,7 +28,11 @@ fn a_moved_folder_keeps_its_number_and_contents() {
     let mut t = tree(&["/a", "/a/b", "/a/b/c", "/x"]);
     let (b, c) = (t.find("/a/b").unwrap(), t.find("/a/b/c").unwrap());
     check!("rename", t.rename("/a/b", "/x/y"), Ok(()));
-    check!("same numbers", (t.find("/x/y"), t.find("/x/y/c")), (Ok(b), Ok(c)));
+    check!(
+        "same numbers",
+        (t.find("/x/y"), t.find("/x/y/c")),
+        (Ok(b), Ok(c))
+    );
     check!("new path", t.path_of(c), Some("/x/y/c".to_string()));
     check!("old path", t.find("/a/b"), Err(TreeError::NotFound));
 }
@@ -32,8 +40,16 @@ fn a_moved_folder_keeps_its_number_and_contents() {
 #[test]
 fn a_folder_cannot_move_into_itself() {
     let mut t = tree(&["/a", "/a/b"]);
-    check!("into itself", t.rename("/a", "/a/a2"), Err(TreeError::IntoItself));
-    check!("further down", t.rename("/a", "/a/b/a2"), Err(TreeError::IntoItself));
+    check!(
+        "into itself",
+        t.rename("/a", "/a/a2"),
+        Err(TreeError::IntoItself)
+    );
+    check!(
+        "further down",
+        t.rename("/a", "/a/b/a2"),
+        Err(TreeError::IntoItself)
+    );
     check!("still there", t.find("/a/b").is_ok(), true);
 }
 

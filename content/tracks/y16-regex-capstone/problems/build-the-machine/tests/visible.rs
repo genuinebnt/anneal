@@ -62,10 +62,13 @@ fn built(pattern: &str) -> Nfa {
 #[allow(dead_code)]
 fn whole(pattern: &str, texts: &[&str]) -> Vec<bool> {
     let nfa = built(pattern);
-    texts.iter().map(|t| {
-        let t: Vec<char> = t.chars().collect();
-        accepted(&nfa, &t, 0).contains(&t.len())
-    }).collect()
+    texts
+        .iter()
+        .map(|t| {
+            let t: Vec<char> = t.chars().collect();
+            accepted(&nfa, &t, 0).contains(&t.len())
+        })
+        .collect()
 }
 
 #[allow(dead_code)]
@@ -83,7 +86,11 @@ fn well_formed(nfa: &Nfa) -> bool {
 
 #[test]
 fn letters_in_a_row() {
-    check!("abc", whole("abc", &["abc", "ab", "abcd", "acb"]), vec![true, false, false, false]);
+    check!(
+        "abc",
+        whole("abc", &["abc", "ab", "abcd", "acb"]),
+        vec![true, false, false, false]
+    );
     check!("abc has 3 states and Match", built("abc").states.len(), 4);
 }
 
@@ -96,16 +103,40 @@ fn the_empty_pattern_is_just_match() {
 
 #[test]
 fn branches() {
-    check!("ab|c|", whole("ab|c|", &["ab", "c", "", "a", "abc"]), vec![true, true, true, false, false]);
-    check!("one state per letter and two splits", built("ab|c|").states.len(), 6);
+    check!(
+        "ab|c|",
+        whole("ab|c|", &["ab", "c", "", "a", "abc"]),
+        vec![true, true, true, false, false]
+    );
+    check!(
+        "one state per letter and two splits",
+        built("ab|c|").states.len(),
+        6
+    );
 }
 
 #[test]
 fn repetitions() {
-    check!("ab*", whole("ab*", &["a", "abbb", "", "abab"]), vec![true, true, false, false]);
-    check!("ab+", whole("ab+", &["a", "ab", "abbb"]), vec![false, true, true]);
-    check!("ab?", whole("ab?", &["a", "ab", "abb"]), vec![true, true, false]);
-    check!("(ab)+ has a, b, one split and Match", built("(ab)+").states.len(), 4);
+    check!(
+        "ab*",
+        whole("ab*", &["a", "abbb", "", "abab"]),
+        vec![true, true, false, false]
+    );
+    check!(
+        "ab+",
+        whole("ab+", &["a", "ab", "abbb"]),
+        vec![false, true, true]
+    );
+    check!(
+        "ab?",
+        whole("ab?", &["a", "ab", "abb"]),
+        vec![true, true, false]
+    );
+    check!(
+        "(ab)+ has a, b, one split and Match",
+        built("(ab)+").states.len(),
+        4
+    );
 }
 
 #[test]

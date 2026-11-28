@@ -111,16 +111,29 @@ fn a_thousand_timers_in_a_permuted_order() {
     let delays: Vec<u64> = (0..1000u64).map(|i| (i * 7919) % 1000 + 1).collect();
     let log = sleepers(&rt, &delays);
     rt.run_until_stalled();
-    let woken = || lines(&log).iter().map(|id| delays[id.parse::<usize>().unwrap()]).collect::<Vec<u64>>();
+    let woken = || {
+        lines(&log)
+            .iter()
+            .map(|id| delays[id.parse::<usize>().unwrap()])
+            .collect::<Vec<u64>>()
+    };
     rt.clock().advance(ms(499));
     rt.run_until_stalled();
-    check!("exactly the due ones, in order", woken(), (1..=499).collect::<Vec<_>>());
+    check!(
+        "exactly the due ones, in order",
+        woken(),
+        (1..=499).collect::<Vec<_>>()
+    );
     rt.clock().advance(ms(1));
     rt.run_until_stalled();
     check!("one more", woken().len(), 500);
     rt.clock().advance(ms(500));
     rt.run_until_stalled();
-    check!("all in deadline order", woken(), (1..=1000).collect::<Vec<_>>());
+    check!(
+        "all in deadline order",
+        woken(),
+        (1..=1000).collect::<Vec<_>>()
+    );
     check!("none left", rt.pending_timers(), 0);
 }
 
@@ -131,7 +144,11 @@ fn equal_deadlines_wake_in_the_order_they_started_waiting() {
     rt.run_until_stalled();
     rt.clock().advance(ms(5));
     rt.run_until_stalled();
-    check!("first come, first woken", lines(&log), (0..20).map(|i| i.to_string()).collect::<Vec<_>>());
+    check!(
+        "first come, first woken",
+        lines(&log),
+        (0..20).map(|i| i.to_string()).collect::<Vec<_>>()
+    );
 }
 
 #[test]
@@ -160,8 +177,16 @@ fn the_deadline_is_fixed_when_sleep_is_called() {
     let mut early = sleep(ms(10));
     let mut limited = Box::pin(timeout(ms(10), std::future::pending::<u8>()));
     rt.clock().advance(ms(10));
-    check!("sleep polled late is ready", peek(&mut early), Poll::Ready(()));
-    check!("timeout polled late has expired", peek(&mut limited), Poll::Ready(Err(Elapsed)));
+    check!(
+        "sleep polled late is ready",
+        peek(&mut early),
+        Poll::Ready(())
+    );
+    check!(
+        "timeout polled late has expired",
+        peek(&mut limited),
+        Poll::Ready(Err(Elapsed))
+    );
 }
 
 #[test]
@@ -171,7 +196,11 @@ fn zero_and_past_deadlines_are_ready_at_once() {
     rt.clock().advance(ms(100));
     check!("zero", peek(&mut sleep(ms(0))), Poll::Ready(()));
     check!("past", peek(&mut sleep_until(ms(40))), Poll::Ready(()));
-    check!("now", (peek(&mut sleep_until(ms(100))), now()), (Poll::Ready(()), ms(100)));
+    check!(
+        "now",
+        (peek(&mut sleep_until(ms(100))), now()),
+        (Poll::Ready(()), ms(100))
+    );
     check!("no entries", rt.pending_timers(), 0);
 }
 
@@ -224,7 +253,9 @@ fn a_dropped_sleep_never_wakes() {
     let count = Arc::new(Count(AtomicUsize::new(0)));
     let waker = Waker::from(count.clone());
     let mut wait = sleep(ms(5));
-    assert!(Pin::new(&mut wait).poll(&mut Context::from_waker(&waker)).is_pending());
+    assert!(Pin::new(&mut wait)
+        .poll(&mut Context::from_waker(&waker))
+        .is_pending());
     drop(wait);
     rt.clock().advance(ms(10));
     rt.run_until_stalled();
@@ -246,11 +277,17 @@ fn the_latest_waker_of_a_sleep_is_woken() {
     let mut wait = sleep(ms(5));
     for c in [&old, &new] {
         let waker = Waker::from(c.clone());
-        assert!(Pin::new(&mut wait).poll(&mut Context::from_waker(&waker)).is_pending());
+        assert!(Pin::new(&mut wait)
+            .poll(&mut Context::from_waker(&waker))
+            .is_pending());
     }
     rt.clock().advance(ms(5));
     rt.run_until_stalled();
-    check!("(old, new)", (old.0.load(Ordering::SeqCst), new.0.load(Ordering::SeqCst)), (0, 1));
+    check!(
+        "(old, new)",
+        (old.0.load(Ordering::SeqCst), new.0.load(Ordering::SeqCst)),
+        (0, 1)
+    );
 }
 
 #[test]
@@ -288,9 +325,17 @@ fn timeout_destroys_the_future_before_it_returns() {
             rt.clock().advance(ms(10));
         }
         let got = peek(&mut limited);
-        check!(format!("expires {expires}: result"), got, Poll::Ready(if expires { Err(Elapsed) } else { Ok(()) }));
+        check!(
+            format!("expires {expires}: result"),
+            got,
+            Poll::Ready(if expires { Err(Elapsed) } else { Ok(()) })
+        );
         // `limited` is still alive here
-        check!(format!("expires {expires}: inner future gone, no timer left"), (gone.load(Ordering::SeqCst), rt.pending_timers()), (true, 0));
+        check!(
+            format!("expires {expires}: inner future gone, no timer left"),
+            (gone.load(Ordering::SeqCst), rt.pending_timers()),
+            (true, 0)
+        );
     }
 }
 
@@ -332,12 +377,22 @@ fn interval_counts_from_its_creation() {
     rt.clock().advance(ms(7));
     let mut every = interval(ms(10));
     rt.clock().advance(ms(100));
-    let due: Vec<Duration> = (0..11).map(|_| match peek(&mut Box::pin(every.tick())) {
-        Poll::Ready(d) => d,
-        Poll::Pending => panic!("a late tick was skipped"),
-    }).collect();
-    check!("7, 17, ... 107", due, (0..11).map(|k| ms(7 + 10 * k)).collect::<Vec<_>>());
-    check!("the next is in the future", peek(&mut Box::pin(every.tick())), Poll::Pending);
+    let due: Vec<Duration> = (0..11)
+        .map(|_| match peek(&mut Box::pin(every.tick())) {
+            Poll::Ready(d) => d,
+            Poll::Pending => panic!("a late tick was skipped"),
+        })
+        .collect();
+    check!(
+        "7, 17, ... 107",
+        due,
+        (0..11).map(|k| ms(7 + 10 * k)).collect::<Vec<_>>()
+    );
+    check!(
+        "the next is in the future",
+        peek(&mut Box::pin(every.tick())),
+        Poll::Pending
+    );
 }
 
 #[test]
@@ -387,7 +442,10 @@ fn busy_tasks_do_not_stop_timers() {
                 rt.run_until_stalled();
             }
             assert!(done.set.load(Ordering::SeqCst));
-            assert!(!starved.load(Ordering::SeqCst), "block_on: {use_block_on}: a due timer waited behind a busy task");
+            assert!(
+                !starved.load(Ordering::SeqCst),
+                "block_on: {use_block_on}: a due timer waited behind a busy task"
+            );
         });
     }
 }
@@ -433,8 +491,18 @@ fn random_sleeps_match_a_model() {
         let log = sleepers(&rt, &delays);
         rt.run_until_stalled();
         let mut time = 0;
-        let mut want: Vec<(u64, usize)> = delays.iter().enumerate().filter(|(_, &d)| d == 0).map(|(i, &d)| (d, i)).collect();
-        let mut rest: Vec<(u64, usize)> = delays.iter().enumerate().filter(|(_, &d)| d > 0).map(|(i, &d)| (d, i)).collect();
+        let mut want: Vec<(u64, usize)> = delays
+            .iter()
+            .enumerate()
+            .filter(|(_, &d)| d == 0)
+            .map(|(i, &d)| (d, i))
+            .collect();
+        let mut rest: Vec<(u64, usize)> = delays
+            .iter()
+            .enumerate()
+            .filter(|(_, &d)| d > 0)
+            .map(|(i, &d)| (d, i))
+            .collect();
         rest.sort();
         for _ in 0..6 {
             let by = rng.below(8) as u64;
@@ -444,8 +512,16 @@ fn random_sleeps_match_a_model() {
             let due = rest.iter().take_while(|(d, _)| *d <= time).count();
             want.extend(rest.drain(..due));
             let ids: Vec<String> = want.iter().map(|(_, i)| i.to_string()).collect();
-            check!(format!("round {round}, delays {delays:?}, time {time}"), lines(&log), ids);
-            check!(format!("round {round}, time {time}: pending"), rt.pending_timers(), rest.len());
+            check!(
+                format!("round {round}, delays {delays:?}, time {time}"),
+                lines(&log),
+                ids
+            );
+            check!(
+                format!("round {round}, time {time}: pending"),
+                rt.pending_timers(),
+                rest.len()
+            );
         }
     }
 }
@@ -468,5 +544,9 @@ fn step_three_rules_still_hold() {
         cx.waker().wake_by_ref();
         Poll::Pending
     }));
-    check!("root and tasks alternate", lines(&log).concat(), "RaRbRcR".to_string());
+    check!(
+        "root and tasks alternate",
+        lines(&log).concat(),
+        "RaRbRcR".to_string()
+    );
 }

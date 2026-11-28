@@ -22,11 +22,22 @@ struct GateState {
 
 impl Gate {
     const fn new() -> Self {
-        Gate { state: Mutex::new(GateState { expected: 0, threads: Vec::new(), gave_up: false }), arrived: Condvar::new() }
+        Gate {
+            state: Mutex::new(GateState {
+                expected: 0,
+                threads: Vec::new(),
+                gave_up: false,
+            }),
+            arrived: Condvar::new(),
+        }
     }
 
     fn expect(&self, n: usize) {
-        *self.state.lock().unwrap() = GateState { expected: n, threads: Vec::new(), gave_up: false };
+        *self.state.lock().unwrap() = GateState {
+            expected: n,
+            threads: Vec::new(),
+            gave_up: false,
+        };
     }
 
     fn sum(&self, xs: &[u64]) -> u64 {
@@ -54,35 +65,62 @@ impl Gate {
         ids.sort_by_key(|id| format!("{id:?}"));
         ids.dedup();
         let own = ids.len() == s.threads.len() && !s.threads.contains(&thread::current().id());
-        (s.threads.len(), !s.gave_up && s.threads.len() == s.expected, own)
+        (
+            s.threads.len(),
+            !s.gave_up && s.threads.len() == s.expected,
+            own,
+        )
     }
 }
 
 #[test]
 fn chunks_in_order() {
-    check!(r#"sum_chunks([[1, 2], [3], [4, 5, 6]])"#, sum_chunks(vec![vec![1, 2], vec![3], vec![4, 5, 6]], add), vec![3, 3, 15]);
+    check!(
+        r#"sum_chunks([[1, 2], [3], [4, 5, 6]])"#,
+        sum_chunks(vec![vec![1, 2], vec![3], vec![4, 5, 6]], add),
+        vec![3, 3, 15]
+    );
 }
 
 #[test]
 fn no_chunks() {
-    check!(r#"sum_chunks([])"#, sum_chunks(vec![], add), Vec::<u64>::new());
+    check!(
+        r#"sum_chunks([])"#,
+        sum_chunks(vec![], add),
+        Vec::<u64>::new()
+    );
 }
 
 #[test]
 fn parts_split() {
     let data: Vec<u64> = (1..=10).collect();
-    check!(r#"sum_parts(1..=10, 3): pieces of 4, 3, 3"#, sum_parts(&data, 3, add), vec![10, 18, 27]);
+    check!(
+        r#"sum_parts(1..=10, 3): pieces of 4, 3, 3"#,
+        sum_parts(&data, 3, add),
+        vec![10, 18, 27]
+    );
 }
 
 #[test]
 fn data_still_usable() {
     let data = vec![1u64, 2, 3];
-    check!(r#"sum_parts borrows: data used afterwards"#, { let s = sum_parts(&data, 2, add); (s, data.len()) }, (vec![3, 3], 3));
+    check!(
+        r#"sum_parts borrows: data used afterwards"#,
+        {
+            let s = sum_parts(&data, 2, add);
+            (s, data.len())
+        },
+        (vec![3, 3], 3)
+    );
 }
 
 #[test]
 fn more_parts_than_items() {
-    check!(r#"sum_parts([5, 6], 4)"#, sum_parts(&[5, 6], 4, add), vec![5, 6, 0, 0]);
+    check!(
+        r#"sum_parts([5, 6], 4)"#,
+        sum_parts(&[5, 6], 4, add),
+        vec![5, 6, 0, 0]
+    );
 }
 
 static PARTS_GATE: Gate = Gate::new();

@@ -19,7 +19,14 @@ fn a_billion_half_lives_later() {
     c.report("a", 3, 999_999_990);
     c.report("b", 5, 999_999_990);
     c.report("c", 1, 999_999_994);
-    check!("scores are finite", (near(c.score("a", 1_000_000_000), 3.0 / 1024.0), near(c.score("c", 1_000_000_000), 1.0 / 64.0)), (true, true));
+    check!(
+        "scores are finite",
+        (
+            near(c.score("a", 1_000_000_000), 3.0 / 1024.0),
+            near(c.score("c", 1_000_000_000), 1.0 / 64.0)
+        ),
+        (true, true)
+    );
     check!("order", c.top(9), names(&["c", "b", "a"]));
 }
 
@@ -31,7 +38,11 @@ fn long_forgotten_songs_keep_their_order() {
     c.report("c", 1, 5_000);
     c.report("d", 1, 900_000_000);
     check!("order", c.top(9), names(&["d", "c", "b", "a"]));
-    check!("too small to show", near(c.score("a", 900_000_000), 0.0), true);
+    check!(
+        "too small to show",
+        near(c.score("a", 900_000_000), 0.0),
+        true
+    );
 }
 
 #[test]
@@ -41,17 +52,27 @@ fn nothing_overflows_after_years_of_reports() {
         c.report("daily", 1000, day * 86_400);
     }
     let want = 1000.0 / (1.0 - 0.5f64.powi(24));
-    check!("steady score", near(c.score("daily", 1999 * 86_400), want), true);
+    check!(
+        "steady score",
+        near(c.score("daily", 1999 * 86_400), want),
+        true
+    );
 }
 
 #[test]
 fn same_reports_tie_by_name() {
     let mut c = Chart::new(7);
-    for name in ["pear", "apple", "mango", "fig", "kiwi", "date", "lime", "plum", "sloe", "yuzu"] {
+    for name in [
+        "pear", "apple", "mango", "fig", "kiwi", "date", "lime", "plum", "sloe", "yuzu",
+    ] {
         c.report(name, 3, 100);
         c.report(name, 9, 40);
     }
-    check!("by name", c.top(10), names(&["apple", "date", "fig", "kiwi", "lime", "mango", "pear", "plum", "sloe", "yuzu"]));
+    check!(
+        "by name",
+        c.top(10),
+        names(&["apple", "date", "fig", "kiwi", "lime", "mango", "pear", "plum", "sloe", "yuzu"])
+    );
     check!("only three", c.top(3), names(&["apple", "date", "fig"]));
     check!("none", c.top(0), Vec::<String>::new());
     check!("huge n", c.top(usize::MAX).len(), 10);
@@ -63,7 +84,11 @@ fn the_longest_half_life() {
     c.report("a", u32::MAX, 0);
     c.report("a", u32::MAX, 0);
     c.report("b", 1, 1_000_000_000);
-    check!("a", near(c.score("a", 1_000_000_000), f64::from(u32::MAX)), true);
+    check!(
+        "a",
+        near(c.score("a", 1_000_000_000), f64::from(u32::MAX)),
+        true
+    );
     check!("order", c.top(2), names(&["a", "b"]));
 }
 
@@ -77,7 +102,10 @@ fn a_hundredth_of_a_percent_apart() {
 
 /// The sum from the statement, over the kept reports.
 fn exact(reports: &[(u32, u64)], half_life: u64, now: u64) -> f64 {
-    reports.iter().map(|&(p, at)| f64::from(p) * (-((now - at) as f64) / half_life as f64).exp2()).sum()
+    reports
+        .iter()
+        .map(|&(p, at)| f64::from(p) * (-((now - at) as f64) / half_life as f64).exp2())
+        .sum()
 }
 
 #[test]
@@ -105,17 +133,32 @@ fn agrees_with_adding_up_every_report() {
         for song in songs {
             let want = exact(kept.get(song).map_or(&[][..], |v| v), half_life, now);
             let got = c.score(song, now);
-            check!(format!("half_life {half_life}, score of {song} at {now}: got {got}, exact {want}"), near(got, want), true);
+            check!(
+                format!("half_life {half_life}, score of {song} at {now}: got {got}, exact {want}"),
+                near(got, want),
+                true
+            );
         }
         let top = c.top(10);
         let mut sorted = top.clone();
         sorted.sort();
-        check!("the songs listed", sorted, kept.keys().map(|s| s.to_string()).collect::<Vec<_>>());
+        check!(
+            "the songs listed",
+            sorted,
+            kept.keys().map(|s| s.to_string()).collect::<Vec<_>>()
+        );
         // compared at the latest report, where the larger scores are far from underflow
         for pair in top.windows(2) {
             let (first, second) = (&kept[pair[0].as_str()], &kept[pair[1].as_str()]);
-            let (a, b) = (exact(first, half_life, latest), exact(second, half_life, latest));
-            check!(format!("{pair:?} score {a} and {b}"), b <= a * (1.0 + 1e-5), true);
+            let (a, b) = (
+                exact(first, half_life, latest),
+                exact(second, half_life, latest),
+            );
+            check!(
+                format!("{pair:?} score {a} and {b}"),
+                b <= a * (1.0 + 1e-5),
+                true
+            );
             if first == second {
                 check!(format!("tie {pair:?}"), pair[0] < pair[1], true);
             }
@@ -130,7 +173,18 @@ fn many_small_reports_equal_one_large_one() {
         c.report("small", 1, 500_000_000);
     }
     c.report("large", 2000, 500_000_000);
-    check!("same score", (near(c.score("small", 500_000_000), 2000.0), near(c.score("large", 500_000_000), 2000.0)), (true, true));
+    check!(
+        "same score",
+        (
+            near(c.score("small", 500_000_000), 2000.0),
+            near(c.score("large", 500_000_000), 2000.0)
+        ),
+        (true, true)
+    );
     c.report("small", 1, 500_000_000);
-    check!("one more play wins", c.top(2), vec!["small".to_string(), "large".to_string()]);
+    check!(
+        "one more play wins",
+        c.top(2),
+        vec!["small".to_string(), "large".to_string()]
+    );
 }

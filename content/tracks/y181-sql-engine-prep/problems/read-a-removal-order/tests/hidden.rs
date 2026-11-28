@@ -7,19 +7,52 @@ fn bad(wanted: Wanted, start: usize, end: usize) -> Result<Order, Mistake> {
 
 #[test]
 fn fixed_words_are_not_names() {
-    check!("a thing called from", read("move 1 from from a to b"), bad(Wanted::Thing, 7, 11));
-    check!("a place called to", read("move 1 desk from To to b"), bad(Wanted::Place, 17, 19));
-    check!("a place called urgent", read("move 1 desk from a to urgent"), bad(Wanted::Place, 22, 28));
-    check!("digits in a name", read("move 1 desk2 from a to b"), bad(Wanted::Thing, 7, 12));
-    check!("letters beyond ASCII", read("move 1 café from a to b"), bad(Wanted::Thing, 7, 12));
+    check!(
+        "a thing called from",
+        read("move 1 from from a to b"),
+        bad(Wanted::Thing, 7, 11)
+    );
+    check!(
+        "a place called to",
+        read("move 1 desk from To to b"),
+        bad(Wanted::Place, 17, 19)
+    );
+    check!(
+        "a place called urgent",
+        read("move 1 desk from a to urgent"),
+        bad(Wanted::Place, 22, 28)
+    );
+    check!(
+        "digits in a name",
+        read("move 1 desk2 from a to b"),
+        bad(Wanted::Thing, 7, 12)
+    );
+    check!(
+        "letters beyond ASCII",
+        read("move 1 café from a to b"),
+        bad(Wanted::Thing, 7, 12)
+    );
 }
 
 #[test]
 fn counts() {
-    for (word, ok) in [("1", true), ("4294967295", true), ("007", true), ("0", false), ("4294967296", false), ("+5", false), ("-1", false), ("two", false)] {
+    for (word, ok) in [
+        ("1", true),
+        ("4294967295", true),
+        ("007", true),
+        ("0", false),
+        ("4294967296", false),
+        ("+5", false),
+        ("-1", false),
+        ("two", false),
+    ] {
         let got = read(&format!("move {word} desks from a to b"));
         if ok {
-            check!(word.to_string(), got.map(|o| o.items[0].0), Ok(word.parse::<u32>().unwrap()));
+            check!(
+                word.to_string(),
+                got.map(|o| o.items[0].0),
+                Ok(word.parse::<u32>().unwrap())
+            );
         } else {
             check!(word.to_string(), got, bad(Wanted::Count, 5, 5 + word.len()));
         }
@@ -28,21 +61,57 @@ fn counts() {
 
 #[test]
 fn commas() {
-    check!("a comma before from", read("move 1 desk, from a to b"), bad(Wanted::Count, 13, 17));
-    check!("two commas", read("move 1 desk,,2 pans from a to b"), bad(Wanted::Count, 12, 13));
-    check!("no comma", read("move 1 desk 2 pans from a to b"), bad(Wanted::From, 12, 13));
-    check!("commas without spaces", read("move 1 desk,2 pans from a to b").map(|o| o.items.len()), Ok(2));
-    check!("a comma after the end", read("move 1 desk from a to b,"), bad(Wanted::End, 23, 24));
+    check!(
+        "a comma before from",
+        read("move 1 desk, from a to b"),
+        bad(Wanted::Count, 13, 17)
+    );
+    check!(
+        "two commas",
+        read("move 1 desk,,2 pans from a to b"),
+        bad(Wanted::Count, 12, 13)
+    );
+    check!(
+        "no comma",
+        read("move 1 desk 2 pans from a to b"),
+        bad(Wanted::From, 12, 13)
+    );
+    check!(
+        "commas without spaces",
+        read("move 1 desk,2 pans from a to b").map(|o| o.items.len()),
+        Ok(2)
+    );
+    check!(
+        "a comma after the end",
+        read("move 1 desk from a to b,"),
+        bad(Wanted::End, 23, 24)
+    );
 }
 
 #[test]
 fn positions_are_bytes() {
-    check!("after a two-byte word", read("möve 1 desk"), bad(Wanted::Move, 0, 5));
-    check!("the end after wide letters", read("move 1 desk from a to é"), bad(Wanted::Place, 22, 24));
+    check!(
+        "after a two-byte word",
+        read("möve 1 desk"),
+        bad(Wanted::Move, 0, 5)
+    );
+    check!(
+        "the end after wide letters",
+        read("move 1 desk from a to é"),
+        bad(Wanted::Place, 22, 24)
+    );
 }
 
 const NAMES: [&str; 6] = ["desk", "bed", "mon", "shed", "x", "loft"];
-const DAYS: [(&str, Day); 7] = [("mon", Day::Mon), ("tue", Day::Tue), ("wed", Day::Wed), ("thu", Day::Thu), ("fri", Day::Fri), ("sat", Day::Sat), ("sun", Day::Sun)];
+const DAYS: [(&str, Day); 7] = [
+    ("mon", Day::Mon),
+    ("tue", Day::Tue),
+    ("wed", Day::Wed),
+    ("thu", Day::Thu),
+    ("fri", Day::Fri),
+    ("sat", Day::Sat),
+    ("sun", Day::Sun),
+];
 
 /// A correct order as its pieces. Each piece comes with what a reader wants in that place.
 fn order(rng: &mut Rng) -> (Vec<(String, Wanted)>, Order) {
@@ -73,7 +142,16 @@ fn order(rng: &mut Rng) -> (Vec<(String, Wanted)>, Order) {
     if urgent {
         words.push(("urgent".to_string(), Wanted::End));
     }
-    (words, Order { items, from, to, by: by.map(|d| d.1), urgent })
+    (
+        words,
+        Order {
+            items,
+            from,
+            to,
+            by: by.map(|d| d.1),
+            urgent,
+        },
+    )
 }
 
 /// Joins pieces with random space and random capitals. Returns the text and where each piece lies.
@@ -88,7 +166,11 @@ fn write(rng: &mut Rng, words: &[(String, Wanted)]) -> (String, Vec<(usize, usiz
         }
         let start = text.len();
         for c in word.chars() {
-            text.push(if rng.bool() { c.to_ascii_uppercase() } else { c });
+            text.push(if rng.bool() {
+                c.to_ascii_uppercase()
+            } else {
+                c
+            });
         }
         spans.push((start, text.len()));
     }
@@ -120,7 +202,11 @@ fn random_orders_cut_short() {
             check!(format!("{text:?} is complete"), got.is_ok(), true);
         } else {
             // a cut before a comma leaves a finished item: what is wanted next is `from`
-            check!(format!("{text:?}"), got, bad(words[keep].1, text.len(), text.len()));
+            check!(
+                format!("{text:?}"),
+                got,
+                bad(words[keep].1, text.len(), text.len())
+            );
         }
     }
 }
@@ -133,14 +219,20 @@ fn random_orders_with_one_spoiled_piece() {
         let at = rng.below(words.len());
         words[at].0 = "??".to_string();
         let (text, spans) = write(&mut rng, &words);
-        check!(format!("{text:?}"), read(&text), bad(words[at].1, spans[at].0, spans[at].1));
+        check!(
+            format!("{text:?}"),
+            read(&text),
+            bad(words[at].1, spans[at].0, spans[at].1)
+        );
     }
 }
 
 #[test]
 fn any_pieces_at_all() {
     let mut rng = Rng::new(18104);
-    let bits = ["move", "from", "to", "by", "urgent", ",", "0", "1", "desk", "é", "\u{3000}", "mon"];
+    let bits = [
+        "move", "from", "to", "by", "urgent", ",", "0", "1", "desk", "é", "\u{3000}", "mon",
+    ];
     for _ in 0..2000 {
         let len = rng.below(10);
         let text: Vec<&str> = (0..len).map(|_| *rng.pick(&bits)).collect();
@@ -155,5 +247,9 @@ fn any_pieces_at_all() {
 #[test]
 fn a_very_long_list() {
     let text = format!("move {}1 desk from a to b", "1 desk, ".repeat(70_000));
-    check!("70 001 items", read(&text).map(|o| o.items.len()), Ok(70_001));
+    check!(
+        "70 001 items",
+        read(&text).map(|o| o.items.len()),
+        Ok(70_001)
+    );
 }

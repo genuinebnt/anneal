@@ -8,7 +8,11 @@ pub struct Profile {
 
 impl Profile {
     pub fn new(name: &str, nickname: Option<&str>) -> Profile {
-        Profile { name: String::from(name), nickname: nickname.map(String::from), labels: HashMap::new() }
+        Profile {
+            name: String::from(name),
+            nickname: nickname.map(String::from),
+            labels: HashMap::new(),
+        }
     }
 
     /// The nickname, if any.
@@ -18,7 +22,10 @@ impl Profile {
 
     /// The label for `id`, if any.
     pub fn label(&self, id: u32) -> Option<&str> {
-        self.labels.get(&id).map(String::as_str).filter(|l| !l.is_empty())
+        self.labels
+            .get(&id)
+            .map(String::as_str)
+            .filter(|l| !l.is_empty())
     }
 }
 

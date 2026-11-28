@@ -59,7 +59,11 @@ fn compiled(statement: &Stmt, answers: &[bool]) -> Result<String, CompileError> 
 fn a_sequence_runs_in_order() {
     let s = seq(vec![emit('a'), emit('b'), emit('c')]);
     check!("a; b; c", compiled(&s, &[]), Ok("abc.".to_string()));
-    check!("an empty sequence", compiled(&nothing(), &[]), Ok(".".to_string()));
+    check!(
+        "an empty sequence",
+        compiled(&nothing(), &[]),
+        Ok(".".to_string())
+    );
 }
 
 #[test]
@@ -72,16 +76,33 @@ fn if_takes_one_side_and_carries_on() {
 #[test]
 fn while_tests_again_after_the_body() {
     let s = seq(vec![while_(2, emit('a')), emit('z')]);
-    check!("twice", compiled(&s, &[true, true, false]), Ok("2a2a2z.".to_string()));
+    check!(
+        "twice",
+        compiled(&s, &[true, true, false]),
+        Ok("2a2a2z.".to_string())
+    );
     check!("never", compiled(&s, &[false]), Ok("2z.".to_string()));
 }
 
 #[test]
 fn break_and_continue() {
-    let body = seq(vec![emit('a'), when(2, Break, nothing()), when(3, Continue, nothing()), emit('b')]);
+    let body = seq(vec![
+        emit('a'),
+        when(2, Break, nothing()),
+        when(3, Continue, nothing()),
+        emit('b'),
+    ]);
     let s = seq(vec![while_(1, body), emit('z')]);
-    check!("break out", compiled(&s, &[true, true]), Ok("1a2z.".to_string()));
-    check!("continue goes to the test", compiled(&s, &[true, false, true, false]), Ok("1a231z.".to_string()));
+    check!(
+        "break out",
+        compiled(&s, &[true, true]),
+        Ok("1a2z.".to_string())
+    );
+    check!(
+        "continue goes to the test",
+        compiled(&s, &[true, false, true, false]),
+        Ok("1a231z.".to_string())
+    );
 }
 
 #[test]
@@ -94,20 +115,40 @@ fn one_operation_per_emit_if_and_while() {
 
 #[test]
 fn a_jump_needs_a_loop() {
-    check!("break alone", compile(&Break).err(), Some(CompileError::JumpOutsideLoop));
-    check!("continue after a loop", compile(&seq(vec![while_(1, nothing()), Continue])).err(), Some(CompileError::JumpOutsideLoop));
+    check!(
+        "break alone",
+        compile(&Break).err(),
+        Some(CompileError::JumpOutsideLoop)
+    );
+    check!(
+        "continue after a loop",
+        compile(&seq(vec![while_(1, nothing()), Continue])).err(),
+        Some(CompileError::JumpOutsideLoop)
+    );
 }
 
 #[test]
 fn execute_returns_what_was_emitted() {
     let p = compile(&seq(vec![while_(1, emit('a')), emit('z')])).unwrap();
     let mut answers = [true, true, false].into_iter();
-    check!("two rounds", execute(&p, &mut |_| answers.next().unwrap_or(false), 100), Ok("aaz".to_string()));
+    check!(
+        "two rounds",
+        execute(&p, &mut |_| answers.next().unwrap_or(false), 100),
+        Ok("aaz".to_string())
+    );
 }
 
 #[test]
 fn a_run_that_hits_the_limit_has_no_output() {
     let p = compile(&seq(vec![emit('a'), emit('b'), emit('c')])).unwrap();
-    check!("three steps are enough", execute(&p, &mut |_| false, 3), Ok("abc".to_string()));
-    check!("two are not", execute(&p, &mut |_| false, 2), Err(OutOfSteps));
+    check!(
+        "three steps are enough",
+        execute(&p, &mut |_| false, 3),
+        Ok("abc".to_string())
+    );
+    check!(
+        "two are not",
+        execute(&p, &mut |_| false, 2),
+        Err(OutOfSteps)
+    );
 }

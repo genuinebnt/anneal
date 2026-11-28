@@ -53,7 +53,10 @@ fn count_through(rx: &Receiver<()>, expected: usize) -> usize {
 #[allow(dead_code, unused_imports)]
 fn read(script: &mut Script, size: usize) -> Result<Vec<u8>, ErrorKind> {
     let mut buf = vec![0u8; size];
-    script.read(&mut buf).map(|n| buf[..n].to_vec()).map_err(|e| e.kind())
+    script
+        .read(&mut buf)
+        .map(|n| buf[..n].to_vec())
+        .map_err(|e| e.kind())
 }
 
 #[allow(dead_code, unused_imports)]
@@ -66,14 +69,26 @@ fn the_test_can_wait_for_an_arrival() {
     let gate = Gate::new();
     let through = walker(&gate);
     check!("one arrival", gate.wait_for_arrivals(1, PATIENCE), true);
-    check!("not through yet", through.recv_timeout(Duration::from_millis(100)).is_err(), true);
+    check!(
+        "not through yet",
+        through.recv_timeout(Duration::from_millis(100)).is_err(),
+        true
+    );
     gate.open();
-    check!("through after open", through.recv_timeout(PATIENCE).is_ok(), true);
+    check!(
+        "through after open",
+        through.recv_timeout(PATIENCE).is_ok(),
+        true
+    );
 }
 
 #[test]
 fn waiting_for_arrivals_gives_up() {
-    check!("nobody comes", Gate::new().wait_for_arrivals(1, Duration::from_millis(50)), false);
+    check!(
+        "nobody comes",
+        Gate::new().wait_for_arrivals(1, Duration::from_millis(50)),
+        false
+    );
 }
 
 #[test]
@@ -90,15 +105,37 @@ fn release_lets_exactly_that_many_through() {
 #[test]
 fn a_script_delivers_in_pieces() {
     let mut s = Script::new(vec![data("hello"), data("!")]);
-    let got = (read(&mut s, 3), read(&mut s, 3), read(&mut s, 3), read(&mut s, 3));
-    check!("reads of 3", got, (Ok(b"hel".to_vec()), Ok(b"lo".to_vec()), Ok(b"!".to_vec()), Ok(vec![])));
+    let got = (
+        read(&mut s, 3),
+        read(&mut s, 3),
+        read(&mut s, 3),
+        read(&mut s, 3),
+    );
+    check!(
+        "reads of 3",
+        got,
+        (
+            Ok(b"hel".to_vec()),
+            Ok(b"lo".to_vec()),
+            Ok(b"!".to_vec()),
+            Ok(vec![])
+        )
+    );
 }
 
 #[test]
 fn quiet_and_interrupted() {
     let mut s = Script::new(vec![Event::Quiet, Event::Interrupt, data("a")]);
     let got = (read(&mut s, 9), read(&mut s, 9), read(&mut s, 9));
-    check!("three reads", got, (Err(ErrorKind::WouldBlock), Err(ErrorKind::Interrupted), Ok(b"a".to_vec())));
+    check!(
+        "three reads",
+        got,
+        (
+            Err(ErrorKind::WouldBlock),
+            Err(ErrorKind::Interrupted),
+            Ok(b"a".to_vec())
+        )
+    );
 }
 
 #[test]

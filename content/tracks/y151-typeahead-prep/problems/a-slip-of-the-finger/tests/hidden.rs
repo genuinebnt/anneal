@@ -12,7 +12,11 @@ struct Counted {
 impl PartialEq for Counted {
     fn eq(&self, other: &Self) -> bool {
         self.count.set(self.count.get() + 1);
-        assert!(self.count.get() <= self.limit, "more than {} comparisons, which is over the budget", self.limit);
+        assert!(
+            self.count.get() <= self.limit,
+            "more than {} comparisons, which is over the budget",
+            self.limit
+        );
         self.value == other.value
     }
 }
@@ -22,7 +26,13 @@ fn within_budget(a: &[u32], b: &[u32], max: usize) -> Option<usize> {
     let limit = 4 * (a.len() as u64 + 1) * w + 16;
     let count = Rc::new(Cell::new(0));
     let wrap = |s: &[u32]| -> Vec<Counted> {
-        s.iter().map(|&value| Counted { value, count: count.clone(), limit }).collect()
+        s.iter()
+            .map(|&value| Counted {
+                value,
+                count: count.clone(),
+                limit,
+            })
+            .collect()
     };
     slips(&wrap(a), &wrap(b), max)
 }
@@ -35,7 +45,9 @@ fn table(a: &[u32], b: &[u32]) -> usize {
             d[i][j] = if i == 0 || j == 0 {
                 i + j
             } else {
-                let mut best = (d[i - 1][j - 1] + usize::from(a[i - 1] != b[j - 1])).min(d[i - 1][j] + 1).min(d[i][j - 1] + 1);
+                let mut best = (d[i - 1][j - 1] + usize::from(a[i - 1] != b[j - 1]))
+                    .min(d[i - 1][j] + 1)
+                    .min(d[i][j - 1] + 1);
                 if i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1] {
                     best = best.min(d[i - 2][j - 2] + 1);
                 }
@@ -62,7 +74,11 @@ fn a_limit_of_nothing_means_equal() {
 
 #[test]
 fn any_limit_is_accepted() {
-    check!("usize::MAX", slips(&[1, 2, 3], &[3, 2, 1, 0], usize::MAX), Some(table(&[1, 2, 3], &[3, 2, 1, 0])));
+    check!(
+        "usize::MAX",
+        slips(&[1, 2, 3], &[3, 2, 1, 0], usize::MAX),
+        Some(table(&[1, 2, 3], &[3, 2, 1, 0]))
+    );
     check!("half of it", slips(&[7], &[8], usize::MAX / 2 + 1), Some(1));
 }
 
@@ -82,7 +98,11 @@ fn long_codes_that_share_nothing() {
     let a: Vec<u32> = (0..5000).collect();
     let b: Vec<u32> = (10_000..15_000).collect();
     check!("far apart", within_budget(&a, &b, 3), None);
-    check!("lengths too different", within_budget(&a, &b[..10], 3), None);
+    check!(
+        "lengths too different",
+        within_budget(&a, &b[..10], 3),
+        None
+    );
 }
 
 #[test]
@@ -94,7 +114,11 @@ fn many_slips_in_long_codes() {
         b[at] += 1000;
     }
     check!("20 replaced items", within_budget(&a, &b, 25), Some(20));
-    check!("20 replaced items, 19 allowed", within_budget(&a, &b, 19), None);
+    check!(
+        "20 replaced items, 19 allowed",
+        within_budget(&a, &b, 19),
+        None
+    );
 }
 
 #[test]
@@ -131,7 +155,11 @@ fn agrees_with_the_whole_table() {
         let max = rng.below(6);
         let real = table(&a, &b);
         let want = (real <= max).then_some(real);
-        check!(format!("slips({a:?}, {b:?}, {max})"), within_budget(&a, &b, max), want);
+        check!(
+            format!("slips({a:?}, {b:?}, {max})"),
+            within_budget(&a, &b, max),
+            want
+        );
     }
 }
 

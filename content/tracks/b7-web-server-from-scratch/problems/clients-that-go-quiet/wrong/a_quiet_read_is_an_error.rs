@@ -23,7 +23,11 @@ fn send<S: Write>(stream: &mut S, parts: &[&[u8]]) -> io::Result<()> {
     stream.flush()
 }
 
-pub fn serve<S: Read + Write>(stream: &mut S, now: impl Fn() -> Duration, limits: Limits) -> io::Result<Ending> {
+pub fn serve<S: Read + Write>(
+    stream: &mut S,
+    now: impl Fn() -> Duration,
+    limits: Limits,
+) -> io::Result<Ending> {
     let mut pending: Vec<u8> = Vec::new();
     let mut chunk = [0u8; 256];
     // two different moments: when the connection became idle, and when the unfinished line began

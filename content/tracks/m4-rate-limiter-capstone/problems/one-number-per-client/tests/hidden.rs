@@ -21,7 +21,11 @@ fn the_meter_ignores_a_clock_that_goes_back() {
     let mut l = LeakyMeter::new(1, 100);
     l.take(1000, 1).unwrap();
     check!("in the past", l.take(0, 1), Err(Some(100)));
-    check!("back again: nothing was earned", l.take(1000, 1), Err(Some(100)));
+    check!(
+        "back again: nothing was earned",
+        l.take(1000, 1),
+        Err(Some(100))
+    );
     check!("later", l.take(1100, 1), Ok(()));
 }
 
@@ -36,7 +40,11 @@ fn the_single_number_never_pays_twice() {
 #[test]
 fn extreme_values() {
     let m = u64::MAX;
-    let mut all: [Box<dyn Meter>; 3] = [Box::new(TokenBucket::new(u32::MAX, m)), Box::new(LeakyMeter::new(u32::MAX, m)), Box::new(Gcra::new(u32::MAX, m))];
+    let mut all: [Box<dyn Meter>; 3] = [
+        Box::new(TokenBucket::new(u32::MAX, m)),
+        Box::new(LeakyMeter::new(u32::MAX, m)),
+        Box::new(Gcra::new(u32::MAX, m)),
+    ];
     for meter in &mut all {
         check!("all at once", meter.take(0, u32::MAX), Ok(()));
         check!("a wait that does not fit", meter.take(0, 2), Err(Some(m)));
@@ -74,7 +82,11 @@ fn all_three_agree_on_random_traffic() {
         let mut now = rng.below(100) as u64;
         let mut calls = format!("burst {burst}, interval {interval}: (time, units)");
         for _ in 0..50 {
-            now += if rng.below(4) == 0 { rng.below(150) as u64 } else { rng.below(10) as u64 };
+            now += if rng.below(4) == 0 {
+                rng.below(150) as u64
+            } else {
+                rng.below(10) as u64
+            };
             let n = if rng.bool() { 1 } else { rng.below(7) as u32 };
             calls += &format!(" ({now}, {n})");
             let want = bucket.take(now, n);
@@ -93,7 +105,10 @@ fn the_meter_agrees_when_the_clock_jumps_about() {
     for _ in 0..400 {
         let burst = rng.below(5) as u32;
         let interval = 1 + rng.below(15) as u64;
-        let (mut bucket, mut leaky) = (TokenBucket::new(burst, interval), LeakyMeter::new(burst, interval));
+        let (mut bucket, mut leaky) = (
+            TokenBucket::new(burst, interval),
+            LeakyMeter::new(burst, interval),
+        );
         let mut calls = format!("burst {burst}, interval {interval}:");
         for _ in 0..40 {
             let (now, n) = (rng.below(200) as u64, rng.below(5) as u32);

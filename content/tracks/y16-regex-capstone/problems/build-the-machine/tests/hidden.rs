@@ -56,7 +56,9 @@ fn slow_find(ast: &Ast, text: &str) -> Option<(usize, usize)> {
 #[allow(dead_code)]
 fn random_pattern(rng: &mut Rng, depth: u32) -> String {
     if depth == 0 || rng.below(5) == 0 {
-        let atom = *rng.pick(&["a", "a", "b", "b", "c", ".", "[ab]", "[^a]", "[a-b]", r"\w", "^", "$", "()"]);
+        let atom = *rng.pick(&[
+            "a", "a", "b", "b", "c", ".", "[ab]", "[^a]", "[a-b]", r"\w", "^", "$", "()",
+        ]);
         return if rng.below(3) == 0 {
             format!("{atom}{}", rng.pick(&["*", "+", "?"]))
         } else {
@@ -143,10 +145,13 @@ fn built(pattern: &str) -> Nfa {
 #[allow(dead_code)]
 fn whole(pattern: &str, texts: &[&str]) -> Vec<bool> {
     let nfa = built(pattern);
-    texts.iter().map(|t| {
-        let t: Vec<char> = t.chars().collect();
-        accepted(&nfa, &t, 0).contains(&t.len())
-    }).collect()
+    texts
+        .iter()
+        .map(|t| {
+            let t: Vec<char> = t.chars().collect();
+            accepted(&nfa, &t, 0).contains(&t.len())
+        })
+        .collect()
 }
 
 #[allow(dead_code)]
@@ -165,19 +170,39 @@ fn well_formed(nfa: &Nfa) -> bool {
 #[test]
 fn loops_around_nothing() {
     check!("()*", whole("()*", &["", "a"]), vec![true, false]);
-    check!("(a*)*", whole("(a*)*", &["", "aaa", "b"]), vec![true, true, false]);
-    check!("(|a)+b", whole("(|a)+b", &["b", "aab", "a"]), vec![true, true, false]);
+    check!(
+        "(a*)*",
+        whole("(a*)*", &["", "aaa", "b"]),
+        vec![true, true, false]
+    );
+    check!(
+        "(|a)+b",
+        whole("(|a)+b", &["b", "aab", "a"]),
+        vec![true, true, false]
+    );
     check!("()+", whole("()+", &[""]), vec![true]);
     for pattern in ["()*", "(a*)*", "(|a)+b", "()+", "(^)*", "(()|())*"] {
         let nfa = built(pattern);
-        check!(format!("{pattern}: size and links"), (nfa.states.len(), well_formed(&nfa)), (size(&parse(pattern).unwrap()) + 1, true));
+        check!(
+            format!("{pattern}: size and links"),
+            (nfa.states.len(), well_formed(&nfa)),
+            (size(&parse(pattern).unwrap()) + 1, true)
+        );
     }
 }
 
 #[test]
 fn a_loop_goes_back_to_its_own_start() {
-    check!("(ab)*c", whole("(ab)*c", &["c", "ababc", "abac", "abbc"]), vec![true, true, false, false]);
-    check!("(a(bc)*d)*", whole("(a(bc)*d)*", &["adabcd", "abcbcdad", "abc", "bcd"]), vec![true, true, false, false]);
+    check!(
+        "(ab)*c",
+        whole("(ab)*c", &["c", "ababc", "abac", "abbc"]),
+        vec![true, true, false, false]
+    );
+    check!(
+        "(a(bc)*d)*",
+        whole("(a(bc)*d)*", &["adabcd", "abcbcdad", "abc", "bcd"]),
+        vec![true, true, false, false]
+    );
 }
 
 #[test]
@@ -187,13 +212,25 @@ fn random_patterns_accept_what_their_tree_means() {
         let pattern = random_pattern(&mut rng, 3);
         let tree = parse(&pattern).unwrap();
         let nfa = compile(&tree);
-        check!(format!("{pattern:?}: links and the single Match"), well_formed(&nfa), true);
-        check!(format!("{pattern:?}: number of states"), nfa.states.len(), size(&tree) + 1);
+        check!(
+            format!("{pattern:?}: links and the single Match"),
+            well_formed(&nfa),
+            true
+        );
+        check!(
+            format!("{pattern:?}: number of states"),
+            nfa.states.len(),
+            size(&tree) + 1
+        );
         for _ in 0..6 {
             let text = random_text(&mut rng);
             let chars: Vec<char> = text.chars().collect();
             let at = rng.below(chars.len() + 1);
-            check!(format!("{pattern:?} on {text:?} from {at}"), accepted(&nfa, &chars, at), ends(&tree, &chars, at));
+            check!(
+                format!("{pattern:?} on {text:?} from {at}"),
+                accepted(&nfa, &chars, at),
+                ends(&tree, &chars, at)
+            );
         }
     }
 }
@@ -201,24 +238,44 @@ fn random_patterns_accept_what_their_tree_means() {
 #[test]
 fn branches_that_are_empty_add_no_states_of_their_own() {
     check!("|||", built("|||").states.len(), 4);
-    check!("(|a|)b", whole("(|a|)b", &["b", "ab", "aab"]), vec![true, true, false]);
+    check!(
+        "(|a|)b",
+        whole("(|a|)b", &["b", "ab", "aab"]),
+        vec![true, true, false]
+    );
 }
 
 #[test]
 fn anchors_under_repetition() {
-    check!("(^a|b$)*", whole("(^a|b$)*", &["a", "b", "ab", "ba", "aa"]), vec![true, true, true, false, false]);
+    check!(
+        "(^a|b$)*",
+        whole("(^a|b$)*", &["a", "b", "ab", "ba", "aa"]),
+        vec![true, true, true, false, false]
+    );
 }
 
 #[test]
 fn size_stays_in_step_with_long_patterns() {
     let pattern = "(a|b)*c?".repeat(5_000);
-    check!("40 000 characters of pattern", built(&pattern).states.len(), 6 * 5_000 + 1);
+    check!(
+        "40 000 characters of pattern",
+        built(&pattern).states.len(),
+        6 * 5_000 + 1
+    );
 }
 
 #[test]
 fn very_wide_patterns_do_not_overflow_the_stack() {
-    check!("300 000 letters", built(&"a".repeat(300_000)).states.len(), 300_001);
-    check!("100 000 branches", built(&"a|".repeat(100_000)).states.len(), 200_001);
+    check!(
+        "300 000 letters",
+        built(&"a".repeat(300_000)).states.len(),
+        300_001
+    );
+    check!(
+        "100 000 branches",
+        built(&"a|".repeat(100_000)).states.len(),
+        200_001
+    );
 }
 
 #[test]
@@ -228,5 +285,9 @@ fn the_deepest_pattern_the_reader_allows() {
         pattern = format!("(b|c{pattern}+?*)");
     }
     let tree = parse(&pattern).unwrap();
-    check!("100 groups deep", compile(&tree).states.len(), size(&tree) + 1);
+    check!(
+        "100 groups deep",
+        compile(&tree).states.len(),
+        size(&tree) + 1
+    );
 }

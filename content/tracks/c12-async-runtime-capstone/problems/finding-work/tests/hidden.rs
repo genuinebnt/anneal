@@ -15,7 +15,10 @@ type Log = Arc<Mutex<Vec<u32>>>;
 fn add(pool: &Arc<Pool>, log: &Log, id: u32) {
     let log = log.clone();
     let scheduler: Arc<dyn Schedule> = pool.clone();
-    drop(spawn_on(&scheduler, async move { log.lock().unwrap().push(id) }));
+    drop(spawn_on(
+        &scheduler,
+        async move { log.lock().unwrap().push(id) },
+    ));
 }
 
 /// Adds from a thread that has entered no worker.
@@ -83,7 +86,11 @@ fn an_empty_shared_queue_on_the_61st_look_falls_back_to_own_work() {
     for id in 0..70 {
         add(&pool, &log, id);
     }
-    check!("nothing changes", drain(&mut w, &log), (0..70).collect::<Vec<_>>());
+    check!(
+        "nothing changes",
+        drain(&mut w, &log),
+        (0..70).collect::<Vec<_>>()
+    );
 }
 
 #[test]
@@ -95,7 +102,13 @@ fn without_a_special_look_own_work_wins_for_a_long_time() {
     for id in 0..60 {
         add(&pool, &log, id);
     }
-    check!("the first 60 looks take own tasks", (0..60).filter_map(|_| take(&mut w, &log)).collect::<Vec<_>>(), (0..60).collect::<Vec<_>>());
+    check!(
+        "the first 60 looks take own tasks",
+        (0..60)
+            .filter_map(|_| take(&mut w, &log))
+            .collect::<Vec<_>>(),
+        (0..60).collect::<Vec<_>>()
+    );
     check!("then the outside one", take(&mut w, &log), Some(1000));
 }
 
@@ -129,11 +142,19 @@ fn nested_enters_use_the_innermost() {
     drop(foreign);
     drop(outer); // out of order
     add(&a, &log, 3); // still worker 1
-    check!("worker 1 has its own two tasks", inner.has_local_tasks(), true);
+    check!(
+        "worker 1 has its own two tasks",
+        inner.has_local_tasks(),
+        true
+    );
     drop(inner);
     add(&a, &log, 4); // nobody entered: shared
     let mut w = second[0].enter();
-    check!("own 1 and 3 first, then shared 2 and 4", drain(&mut w, &log), vec![1, 3, 2, 4]);
+    check!(
+        "own 1 and 3 first, then shared 2 and 4",
+        drain(&mut w, &log),
+        vec![1, 3, 2, 4]
+    );
     drop(w);
     let _ = b;
 }
@@ -168,9 +189,17 @@ fn has_local_tasks_and_has_work() {
     add(&pool, &log, 1);
     check!("own", (w0.has_local_tasks(), pool.has_work()), (true, true));
     take(&mut w0, &log);
-    check!("drained", (w0.has_local_tasks(), pool.has_work()), (false, false));
+    check!(
+        "drained",
+        (w0.has_local_tasks(), pool.has_work()),
+        (false, false)
+    );
     add_outside(&pool, &log, 2);
-    check!("shared", (w0.has_local_tasks(), pool.has_work()), (false, true));
+    check!(
+        "shared",
+        (w0.has_local_tasks(), pool.has_work()),
+        (false, true)
+    );
 }
 
 #[test]
@@ -206,12 +235,23 @@ fn random_traffic_loses_and_repeats_nothing() {
                     let got = take(&mut w, &log);
                     history.push(format!("w{who} takes {got:?}"));
                     match got {
-                        Some(id) => assert!(waiting.remove(&id), "round {round}: {id} returned twice {history:?}"),
-                        None => check!(format!("round {round} {history:?}: None although tasks wait"), waiting.len(), 0),
+                        Some(id) => assert!(
+                            waiting.remove(&id),
+                            "round {round}: {id} returned twice {history:?}"
+                        ),
+                        None => check!(
+                            format!("round {round} {history:?}: None although tasks wait"),
+                            waiting.len(),
+                            0
+                        ),
                     }
                 }
             }
-            check!(format!("round {round} {history:?}: has_work"), pool.has_work(), !waiting.is_empty());
+            check!(
+                format!("round {round} {history:?}: has_work"),
+                pool.has_work(),
+                !waiting.is_empty()
+            );
         }
     }
 }
@@ -222,13 +262,21 @@ fn four_threads_run_a_tree_of_tasks() {
     const TOTAL: usize = 20_000;
     let runs: Arc<Vec<AtomicUsize>> = Arc::new((0..TOTAL).map(|_| AtomicUsize::new(0)).collect());
     let done = Arc::new(AtomicUsize::new(0));
-    fn node(pool: Arc<Pool>, runs: Arc<Vec<AtomicUsize>>, done: Arc<AtomicUsize>, id: usize) -> std::pin::Pin<Box<dyn std::future::Future<Output = ()> + Send>> {
+    fn node(
+        pool: Arc<Pool>,
+        runs: Arc<Vec<AtomicUsize>>,
+        done: Arc<AtomicUsize>,
+        id: usize,
+    ) -> std::pin::Pin<Box<dyn std::future::Future<Output = ()> + Send>> {
         Box::pin(async move {
             runs[id].fetch_add(1, Ordering::SeqCst);
             for child in [id * 2 + 2, id * 2 + 3] {
                 if child < runs.len() {
                     let scheduler: Arc<dyn Schedule> = pool.clone();
-                    drop(spawn_on(&scheduler, node(pool.clone(), runs.clone(), done.clone(), child)));
+                    drop(spawn_on(
+                        &scheduler,
+                        node(pool.clone(), runs.clone(), done.clone(), child),
+                    ));
                 }
             }
             done.fetch_add(1, Ordering::SeqCst);
@@ -254,10 +302,19 @@ fn four_threads_run_a_tree_of_tasks() {
     // two roots, from outside, while the workers are already looking
     for root in [0, 1] {
         let scheduler: Arc<dyn Schedule> = pool.clone();
-        drop(spawn_on(&scheduler, node(pool.clone(), runs.clone(), done.clone(), root)));
+        drop(spawn_on(
+            &scheduler,
+            node(pool.clone(), runs.clone(), done.clone(), root),
+        ));
     }
     threads.into_iter().for_each(|t| t.join().unwrap());
-    check!("every task ran once", runs.iter().filter(|r| r.load(Ordering::SeqCst) != 1).count(), 0);
+    check!(
+        "every task ran once",
+        runs.iter()
+            .filter(|r| r.load(Ordering::SeqCst) != 1)
+            .count(),
+        0
+    );
     check!("queues empty", pool.has_work(), false);
 }
 

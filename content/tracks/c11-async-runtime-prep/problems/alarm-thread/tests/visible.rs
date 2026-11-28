@@ -20,7 +20,8 @@ fn ms(n: u64) -> Duration {
 
 #[allow(dead_code)]
 fn got<T>(rx: &Receiver<T>) -> T {
-    rx.recv_timeout(PATIENCE).expect("an alarm that should have run did not")
+    rx.recv_timeout(PATIENCE)
+        .expect("an alarm that should have run did not")
 }
 
 #[test]
@@ -28,7 +29,9 @@ fn an_alarm_runs_and_not_early() {
     let clock = AlarmClock::start();
     let (tx, rx) = channel();
     let set = Instant::now();
-    clock.alarms().after(ms(30), move || tx.send(Instant::now()).unwrap());
+    clock
+        .alarms()
+        .after(ms(30), move || tx.send(Instant::now()).unwrap());
     let ran = got(&rx);
     assert!(ran >= set + ms(30), "ran after only {:?}", ran - set);
 }
@@ -37,8 +40,14 @@ fn an_alarm_runs_and_not_early() {
 fn it_runs_on_the_clocks_thread() {
     let clock = AlarmClock::start();
     let (tx, rx) = channel();
-    clock.alarms().after(ms(1), move || tx.send(std::thread::current().id()).unwrap());
-    check!("not the caller's thread", got(&rx) == std::thread::current().id(), false);
+    clock
+        .alarms()
+        .after(ms(1), move || tx.send(std::thread::current().id()).unwrap());
+    check!(
+        "not the caller's thread",
+        got(&rx) == std::thread::current().id(),
+        false
+    );
 }
 
 #[test]
@@ -48,9 +57,15 @@ fn alarms_run_in_time_order() {
     let base = Instant::now() + ms(200);
     for offset in [30u64, 10, 20, 5] {
         let tx = tx.clone();
-        clock.alarms().at(base + ms(offset), move || tx.send(offset).unwrap());
+        clock
+            .alarms()
+            .at(base + ms(offset), move || tx.send(offset).unwrap());
     }
-    check!("by time", (0..4).map(|_| got(&rx)).collect::<Vec<_>>(), vec![5, 10, 20, 30]);
+    check!(
+        "by time",
+        (0..4).map(|_| got(&rx)).collect::<Vec<_>>(),
+        vec![5, 10, 20, 30]
+    );
 }
 
 #[test]

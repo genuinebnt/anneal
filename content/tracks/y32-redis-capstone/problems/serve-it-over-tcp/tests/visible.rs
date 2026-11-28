@@ -3,7 +3,6 @@ use solution::*;
 #[allow(unused_imports)]
 use anneal_prelude::Rng;
 
-
 #[allow(dead_code)]
 fn args(line: &str) -> Vec<Vec<u8>> {
     line.split(' ').map(|w| w.as_bytes().to_vec()).collect()
@@ -75,13 +74,21 @@ impl MemDisk {
     fn with(files: &[(&str, &[u8])]) -> MemDisk {
         let disk = MemDisk::default();
         for (name, data) in files {
-            let file = MemFile { data: data.to_vec(), synced: data.len() };
+            let file = MemFile {
+                data: data.to_vec(),
+                synced: data.len(),
+            };
             disk.0.lock().unwrap().files.insert(name.to_string(), file);
         }
         disk
     }
     fn file(&self, name: &str) -> Option<Vec<u8>> {
-        self.0.lock().unwrap().files.get(name).map(|f| f.data.clone())
+        self.0
+            .lock()
+            .unwrap()
+            .files
+            .get(name)
+            .map(|f| f.data.clone())
     }
     fn names(&self) -> Vec<String> {
         self.0.lock().unwrap().files.keys().cloned().collect()
@@ -109,7 +116,10 @@ impl MemDisk {
         let disk = MemDisk::default();
         for (name, file) in &state.files {
             let len = file.data.len().min(file.synced.saturating_add(extra));
-            let kept = MemFile { data: file.data[..len].to_vec(), synced: len };
+            let kept = MemFile {
+                data: file.data[..len].to_vec(),
+                synced: len,
+            };
             disk.0.lock().unwrap().files.insert(name.clone(), kept);
         }
         disk
@@ -119,7 +129,9 @@ impl MemDisk {
         let n = state.calls.len();
         state.calls.push(call);
         match state.fail_at {
-            Some(at) if n == at || (state.power_off && n > at) => Err(io::Error::from(io::ErrorKind::StorageFull)),
+            Some(at) if n == at || (state.power_off && n > at) => {
+                Err(io::Error::from(io::ErrorKind::StorageFull))
+            }
             _ => Ok(()),
         }
     }
@@ -145,13 +157,21 @@ impl Disk for MemDisk {
             Err(_) if first_failure => bytes.len() / 2,
             Err(_) => return result,
         };
-        state.files.entry(name.to_string()).or_default().data.extend_from_slice(&bytes[..keep]);
+        state
+            .files
+            .entry(name.to_string())
+            .or_default()
+            .data
+            .extend_from_slice(&bytes[..keep]);
         result
     }
     fn truncate(&mut self, name: &str, len: u64) -> io::Result<()> {
         let mut state = self.0.lock().unwrap();
         MemDisk::step(&mut state, format!("truncate {name}"))?;
-        let file = state.files.get_mut(name).ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?;
+        let file = state
+            .files
+            .get_mut(name)
+            .ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?;
         file.data.truncate(len as usize);
         file.synced = file.synced.min(file.data.len());
         Ok(())
@@ -159,14 +179,20 @@ impl Disk for MemDisk {
     fn sync(&mut self, name: &str) -> io::Result<()> {
         let mut state = self.0.lock().unwrap();
         MemDisk::step(&mut state, format!("sync {name}"))?;
-        let file = state.files.get_mut(name).ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?;
+        let file = state
+            .files
+            .get_mut(name)
+            .ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?;
         file.synced = file.data.len();
         Ok(())
     }
     fn rename(&mut self, from: &str, to: &str) -> io::Result<()> {
         let mut state = self.0.lock().unwrap();
         MemDisk::step(&mut state, format!("rename {from} {to}"))?;
-        let file = state.files.remove(from).ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?;
+        let file = state
+            .files
+            .remove(from)
+            .ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?;
         state.files.insert(to.to_string(), file);
         Ok(())
     }
@@ -190,9 +216,15 @@ const PATIENCE: Duration = Duration::from_secs(5);
 /// Runs a test body on a runtime with several threads, and gives up if it hangs.
 #[allow(dead_code)]
 fn run<F: std::future::Future<Output = ()>>(body: F) {
-    let runtime = tokio::runtime::Builder::new_multi_thread().worker_threads(4).enable_all().build().unwrap();
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(4)
+        .enable_all()
+        .build()
+        .unwrap();
     runtime.block_on(async {
-        tokio::time::timeout(Duration::from_secs(12), body).await.expect("the test hung");
+        tokio::time::timeout(Duration::from_secs(12), body)
+            .await
+            .expect("the test hung");
     });
 }
 
@@ -213,11 +245,19 @@ impl Hands {
 
 #[allow(dead_code)]
 fn config(hands: &Hands) -> Config {
-    Config { clock: hands.clock(), push_buffer: 16, limits: Limits::default() }
+    Config {
+        clock: hands.clock(),
+        push_buffer: 16,
+        limits: Limits::default(),
+    }
 }
 
 #[allow(dead_code)]
-async fn serve<D: Disk + Send + 'static>(core: Core, log: Option<Aof<D>>, config: Config) -> Server {
+async fn serve<D: Disk + Send + 'static>(
+    core: Core,
+    log: Option<Aof<D>>,
+    config: Config,
+) -> Server {
     let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
     start(listener, core, log, config).await.expect("start")
 }
@@ -252,26 +292,45 @@ struct Client {
 #[allow(dead_code)]
 impl Client {
     async fn connect(server: &Server) -> Client {
-        let stream = tokio::time::timeout(PATIENCE, TcpStream::connect(server.addr())).await.expect("connect in time").expect("connect");
+        let stream = tokio::time::timeout(PATIENCE, TcpStream::connect(server.addr()))
+            .await
+            .expect("connect in time")
+            .expect("connect");
         stream.set_nodelay(true).unwrap();
-        Client { stream, input: Vec::new() }
+        Client {
+            stream,
+            input: Vec::new(),
+        }
     }
     async fn write(&mut self, bytes: &[u8]) {
-        tokio::time::timeout(PATIENCE, self.stream.write_all(bytes)).await.expect("write in time").expect("write");
+        tokio::time::timeout(PATIENCE, self.stream.write_all(bytes))
+            .await
+            .expect("write in time")
+            .expect("write");
     }
     async fn send(&mut self, line: &str) {
         self.write(&encode_command(&args(line))).await;
     }
     /// The next reply, or `None` when the server has closed the connection.
     async fn next(&mut self) -> Option<Frame> {
-        let limits = Limits { max_bulk: 64 << 20, max_array: 1 << 24, max_depth: 8, max_line: 64 * 1024 };
+        let limits = Limits {
+            max_bulk: 64 << 20,
+            max_array: 1 << 24,
+            max_depth: 8,
+            max_line: 64 * 1024,
+        };
         loop {
-            if let Some((frame, used)) = parse_frame(&self.input, &limits).expect("the server must send valid frames") {
+            if let Some((frame, used)) =
+                parse_frame(&self.input, &limits).expect("the server must send valid frames")
+            {
                 self.input.drain(..used);
                 return Some(frame);
             }
             self.input.reserve(4096);
-            match tokio::time::timeout(PATIENCE, self.stream.read_buf(&mut self.input)).await.expect("a reply in time") {
+            match tokio::time::timeout(PATIENCE, self.stream.read_buf(&mut self.input))
+                .await
+                .expect("a reply in time")
+            {
                 Ok(0) | Err(_) => return None,
                 Ok(_) => {}
             }
@@ -287,10 +346,11 @@ impl Client {
     /// Reads, and throws away, until the server closes the connection.
     async fn drain_to_close(&mut self) {
         let mut sink = vec![0; 64 * 1024];
-        let reading = async {
-            while matches!(self.stream.read(&mut sink).await, Ok(n) if n > 0) {}
-        };
-        tokio::time::timeout(PATIENCE, reading).await.expect("the server should have closed the connection");
+        let reading =
+            async { while matches!(self.stream.read(&mut sink).await, Ok(n) if n > 0) {} };
+        tokio::time::timeout(PATIENCE, reading)
+            .await
+            .expect("the server should have closed the connection");
     }
 }
 
@@ -329,7 +389,10 @@ fn many_commands_in_one_write() {
 fn a_push_wakes_a_client_on_another_connection() {
     run(async {
         let (server, _) = memory_server().await;
-        let (mut worker, mut boss) = (Client::connect(&server).await, Client::connect(&server).await);
+        let (mut worker, mut boss) = (
+            Client::connect(&server).await,
+            Client::connect(&server).await,
+        );
         worker.send("BLPOP jobs 0").await;
         eventually("the worker is blocked", || server.stats().blocked == 1).await;
         check!("RPUSH", boss.ask("RPUSH jobs j1").await, int(1));
@@ -366,10 +429,18 @@ fn a_broken_stream_is_told_so_and_closed() {
         c.write(&bytes).await;
         check!("the good command first", c.reply().await, ok());
         let reply = c.reply().await;
-        check!(format!("then {reply:?}"), is_error(&reply, "ERR Protocol error"), true);
+        check!(
+            format!("then {reply:?}"),
+            is_error(&reply, "ERR Protocol error"),
+            true
+        );
         check!("then the end", c.next().await, None);
         let mut other = Client::connect(&server).await;
-        check!("nothing after the bad bytes ran", other.ask("EXISTS never").await, int(0));
+        check!(
+            "nothing after the bad bytes ran",
+            other.ask("EXISTS never").await,
+            int(0)
+        );
         server.shutdown().await;
     });
 }
@@ -378,7 +449,10 @@ fn a_broken_stream_is_told_so_and_closed() {
 fn shutdown_closes_everything() {
     run(async {
         let (server, _) = memory_server().await;
-        let (mut idle, mut waiting) = (Client::connect(&server).await, Client::connect(&server).await);
+        let (mut idle, mut waiting) = (
+            Client::connect(&server).await,
+            Client::connect(&server).await,
+        );
         idle.ask("PING").await;
         waiting.send("BLPOP q 0").await;
         eventually("blocked", || server.stats().blocked == 1).await;
@@ -386,7 +460,9 @@ fn shutdown_closes_everything() {
         server.shutdown().await;
         check!("the idle client", idle.next().await, None);
         check!("the blocked client", waiting.next().await, None);
-        let again = tokio::time::timeout(PATIENCE, TcpStream::connect(addr)).await.expect("in time");
+        let again = tokio::time::timeout(PATIENCE, TcpStream::connect(addr))
+            .await
+            .expect("in time");
         check!("nobody is listening", again.is_err(), true);
     });
 }

@@ -20,7 +20,11 @@ impl Spy {
         for n in 0..64 {
             image[n * BS] = n as u8;
         }
-        Spy { disk: MemDisk::from_image(image), calls: Vec::new(), fail_write_to: None }
+        Spy {
+            disk: MemDisk::from_image(image),
+            calls: Vec::new(),
+            fail_write_to: None,
+        }
     }
 }
 
@@ -75,7 +79,11 @@ fn a_write_waits_for_a_flush() {
     check!("read back", first(&mut cache, 7), 70);
     check!("disk calls before flush", calls(&mut cache), vec![]);
     check!("flush", cache.flush(), Ok(()));
-    check!("disk calls of flush", calls(&mut cache), vec![Call::Write(7)]);
+    check!(
+        "disk calls of flush",
+        calls(&mut cache),
+        vec![Call::Write(7)]
+    );
     check!("changed blocks left", cache.dirty_blocks().len(), 0);
 }
 
@@ -94,7 +102,11 @@ fn changed_blocks_are_listed_in_order() {
     for n in [9, 2, 30, 2] {
         cache.write(n, &filled(n as u8 + 1));
     }
-    let listed: Vec<(u64, u8)> = cache.dirty_blocks().iter().map(|(n, b)| (*n, b[0])).collect();
+    let listed: Vec<(u64, u8)> = cache
+        .dirty_blocks()
+        .iter()
+        .map(|(n, b)| (*n, b[0]))
+        .collect();
     check!("dirty_blocks", listed, vec![(2, 3), (9, 10), (30, 31)]);
 }
 

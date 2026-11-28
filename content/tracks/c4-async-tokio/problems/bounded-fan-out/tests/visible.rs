@@ -1,13 +1,18 @@
 use solution::*;
 
-use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::Arc;
 use std::time::Duration;
-use tokio::time::{Instant, sleep};
+use tokio::time::{sleep, Instant};
 
 #[allow(dead_code)]
 fn run<F: std::future::Future>(f: F) -> F::Output {
-    tokio::runtime::Builder::new_current_thread().enable_time().start_paused(true).build().unwrap().block_on(f)
+    tokio::runtime::Builder::new_current_thread()
+        .enable_time()
+        .start_paused(true)
+        .build()
+        .unwrap()
+        .block_on(f)
 }
 
 #[test]
@@ -37,7 +42,11 @@ fn never_more_than_the_limit() {
             }
         })
         .await;
-        check!("20 inputs, limit 4: highest in flight", (got.map(|v| v.len()), peak.load(Ordering::SeqCst)), (Ok(20), 4));
+        check!(
+            "20 inputs, limit 4: highest in flight",
+            (got.map(|v| v.len()), peak.load(Ordering::SeqCst)),
+            (Ok(20), 4)
+        );
     });
 }
 
@@ -51,7 +60,11 @@ fn a_slow_input_does_not_block_the_rest() {
             Ok(())
         })
         .await;
-        check!("one 100 ms and ten 10 ms, limit 2: virtual time", start.elapsed(), Duration::from_millis(100));
+        check!(
+            "one 100 ms and ten 10 ms, limit 2: virtual time",
+            start.elapsed(),
+            Duration::from_millis(100)
+        );
     });
 }
 

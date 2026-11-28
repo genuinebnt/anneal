@@ -45,8 +45,15 @@ fn work<T>(intake: &Mutex<Receiver<T>>, counts: &Counts, handle: &(dyn Fn(T) + S
 }
 
 impl<T: Send + 'static> Service<T> {
-    pub fn start(workers: usize, room: usize, handle: impl Fn(T) + Send + Sync + 'static) -> Service<T> {
-        assert!(workers > 0 && room > 0, "need at least one worker and one place to wait");
+    pub fn start(
+        workers: usize,
+        room: usize,
+        handle: impl Fn(T) + Send + Sync + 'static,
+    ) -> Service<T> {
+        assert!(
+            workers > 0 && room > 0,
+            "need at least one worker and one place to wait"
+        );
         let (sender, receiver) = sync_channel(room.max(1_000_000));
         let receiver = Arc::new(Mutex::new(receiver));
         let counts = Arc::new(Counts::default());
@@ -57,7 +64,11 @@ impl<T: Send + 'static> Service<T> {
                 std::thread::spawn(move || work(&receiver, &counts, &*handle))
             })
             .collect();
-        Service { intake: Some(sender), workers, counts }
+        Service {
+            intake: Some(sender),
+            workers,
+            counts,
+        }
     }
 
     pub fn offer(&self, item: T) -> Result<(), T> {

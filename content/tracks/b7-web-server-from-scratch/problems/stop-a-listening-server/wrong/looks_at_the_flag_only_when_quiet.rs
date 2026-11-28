@@ -49,7 +49,14 @@ fn serve_client(mut stream: TcpStream, answer: &Answer, stopping: &AtomicBool) -
                 quiet = false;
                 pending.extend_from_slice(&chunk[..n]);
             }
-            Err(e) if matches!(e.kind(), ErrorKind::WouldBlock | ErrorKind::TimedOut | ErrorKind::Interrupted) => quiet = true,
+            Err(e)
+                if matches!(
+                    e.kind(),
+                    ErrorKind::WouldBlock | ErrorKind::TimedOut | ErrorKind::Interrupted
+                ) =>
+            {
+                quiet = true
+            }
             Err(e) => return Err(e),
         }
     }
@@ -88,7 +95,11 @@ impl Server {
         let stopping = Arc::new(AtomicBool::new(false));
         let (answer, flag): (Answer, _) = (Arc::new(answer), stopping.clone());
         let acceptor = std::thread::spawn(move || accept(listener, answer, flag));
-        Ok(Server { addr, stopping, acceptor: Some(acceptor) })
+        Ok(Server {
+            addr,
+            stopping,
+            acceptor: Some(acceptor),
+        })
     }
 
     pub fn addr(&self) -> SocketAddr {

@@ -5,12 +5,18 @@ use std::sync::{Arc, Mutex};
 
 #[allow(dead_code, unused_imports)]
 fn call(path: &str) -> Call {
-    Call { path: path.into(), notes: Vec::new() }
+    Call {
+        path: path.into(),
+        notes: Vec::new(),
+    }
 }
 
 #[allow(dead_code, unused_imports)]
 fn answer(status: u16, body: impl Into<String>) -> Answer {
-    Answer { status, body: body.into() }
+    Answer {
+        status,
+        body: body.into(),
+    }
 }
 
 /// Echoes the path and notes; `/boom` panics with a formatted message, `/lit` with a literal, `/odd` with a number.
@@ -36,7 +42,10 @@ impl Log {
     fn lines(&self) -> Vec<String> {
         self.0.lock().unwrap().clone()
     }
-    fn step(&self, name: &'static str) -> impl Fn(&Call, Next<'_>) -> Answer + Send + Sync + 'static {
+    fn step(
+        &self,
+        name: &'static str,
+    ) -> impl Fn(&Call, Next<'_>) -> Answer + Send + Sync + 'static {
         let log = self.clone();
         move |c, next| {
             log.add(format!("{name}>"));
@@ -57,18 +66,42 @@ impl Log {
 fn literal_and_unusual_payloads() {
     let log = Log::default();
     let p = Pipeline::new(handler).wrap(log.shield());
-    check!("literal", p.run(&call("/lit")), answer(500, "internal error"));
-    check!("a number", p.run(&call("/odd")), answer(500, "internal error"));
-    check!("reports", log.lines(), vec!["panic: secret literal".to_string(), "panic: unknown panic".to_string()]);
+    check!(
+        "literal",
+        p.run(&call("/lit")),
+        answer(500, "internal error")
+    );
+    check!(
+        "a number",
+        p.run(&call("/odd")),
+        answer(500, "internal error")
+    );
+    check!(
+        "reports",
+        log.lines(),
+        vec![
+            "panic: secret literal".to_string(),
+            "panic: unknown panic".to_string()
+        ]
+    );
 }
 
 #[test]
 fn steps_outside_see_an_ordinary_500() {
     let log = Log::default();
-    let p = Pipeline::new(handler).wrap(log.step("out")).wrap(log.shield()).wrap(log.step("in"));
+    let p = Pipeline::new(handler)
+        .wrap(log.step("out"))
+        .wrap(log.shield())
+        .wrap(log.step("in"));
     let out = p.run(&call("/lit"));
     check!("answer", out, answer(500, "internal error +out"));
-    check!("log", log.lines(), ["out>", "in>", "panic: secret literal", "<out 500"].map(String::from).to_vec());
+    check!(
+        "log",
+        log.lines(),
+        ["out>", "in>", "panic: secret literal", "<out 500"]
+            .map(String::from)
+            .to_vec()
+    );
 }
 
 #[test]
@@ -87,8 +120,14 @@ fn a_panic_outside_the_shield_goes_through() {
 
 #[test]
 fn a_panic_in_a_step_inside_is_caught() {
-    let p = Pipeline::new(handler).wrap(Log::default().shield()).wrap(|_: &Call, _: Next<'_>| panic!("inner step"));
-    check!("inner step", p.run(&call("/a")), answer(500, "internal error"));
+    let p = Pipeline::new(handler)
+        .wrap(Log::default().shield())
+        .wrap(|_: &Call, _: Next<'_>| panic!("inner step"));
+    check!(
+        "inner step",
+        p.run(&call("/a")),
+        answer(500, "internal error")
+    );
 }
 
 #[test]
@@ -105,7 +144,11 @@ fn next_can_be_called_again() {
     let p = Pipeline::new(move |_| {
         let mut n = t.lock().unwrap();
         *n += 1;
-        if *n < 3 { answer(503, "busy") } else { answer(200, "done") }
+        if *n < 3 {
+            answer(503, "busy")
+        } else {
+            answer(200, "done")
+        }
     })
     .wrap(|c: &Call, next: Next<'_>| {
         let mut out = next(c);
@@ -117,7 +160,11 @@ fn next_can_be_called_again() {
         }
         out
     });
-    check!("retried until it worked", (p.run(&call("/")), *tries.lock().unwrap()), (answer(200, "done"), 3));
+    check!(
+        "retried until it worked",
+        (p.run(&call("/")), *tries.lock().unwrap()),
+        (answer(200, "done"), 3)
+    );
 }
 
 #[test]
@@ -153,12 +200,19 @@ fn calls_run_at_the_same_time() {
             let mut n = lock.lock().unwrap();
             *n += 1;
             cv.notify_all();
-            let (n, _) = cv.wait_timeout_while(n, std::time::Duration::from_secs(3), |n| *n < 3).unwrap();
+            let (n, _) = cv
+                .wait_timeout_while(n, std::time::Duration::from_secs(3), |n| *n < 3)
+                .unwrap();
             answer(200, n.to_string())
         })
         .wrap(Log::default().shield()),
     );
-    let hs: Vec<_> = (0..3).map(|_| { let p = p.clone(); std::thread::spawn(move || p.run(&call("/")).body) }).collect();
+    let hs: Vec<_> = (0..3)
+        .map(|_| {
+            let p = p.clone();
+            std::thread::spawn(move || p.run(&call("/")).body)
+        })
+        .collect();
     let got: Vec<String> = hs.into_iter().map(|h| h.join().unwrap()).collect();
     check!("all three met inside", got, vec!["3".to_string(); 3]);
 }
@@ -177,7 +231,13 @@ fn random_stacks_against_a_model() {
                     let out = next(c);
                     answer(out.status, format!("{}.", out.body))
                 }),
-                1 => p.wrap(|c: &Call, next: Next<'_>| if c.path == "/x" { answer(403, "no") } else { next(c) }),
+                1 => p.wrap(|c: &Call, next: Next<'_>| {
+                    if c.path == "/x" {
+                        answer(403, "no")
+                    } else {
+                        next(c)
+                    }
+                }),
                 2 => p.wrap(shield(|_| {})),
                 _ => p.wrap(|c: &Call, next: Next<'_>| {
                     assert!(c.path != "/y", "step");
@@ -197,7 +257,12 @@ fn random_stacks_against_a_model() {
                 _ => model(rest, path),
             }
         }
-        let got = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| p.run(&call(path)))).ok();
-        check!(format!("steps {kinds:?} (0 tag, 1 block /x, 2 shield, 3 panic on /y), path {path}"), got, model(&kinds, path));
+        let got =
+            std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| p.run(&call(path)))).ok();
+        check!(
+            format!("steps {kinds:?} (0 tag, 1 block /x, 2 shield, 3 panic on /y), path {path}"),
+            got,
+            model(&kinds, path)
+        );
     }
 }

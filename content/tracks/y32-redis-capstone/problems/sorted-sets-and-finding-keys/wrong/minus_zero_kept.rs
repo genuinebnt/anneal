@@ -1202,10 +1202,7 @@ impl Engine {
             "ZREM" => {
                 let mut removed = 0;
                 if let Some(set) = self.sorted(&args[1], false)? {
-                    removed = args[2..]
-                        .iter()
-                        .filter(|m| set.remove(m).is_some())
-                        .count();
+                    removed = args[2..].iter().filter(|m| set.remove(m).is_some()).count();
                 }
                 if removed > 0 {
                     self.after_write(&args[1]);

@@ -9,8 +9,13 @@ pub trait Dice {
 pub enum Seat {
     Free,
     /// Held for a while by someone who has not paid.
-    Held { who: String, until: u64 },
-    Sold { who: String },
+    Held {
+        who: String,
+        until: u64,
+    },
+    Sold {
+        who: String,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -33,9 +38,17 @@ pub enum Reply {
 /// One change to the hall.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Effect {
-    Held { seat: usize, who: String, until: u64 },
-    Sold { seat: usize },
-    Freed { seat: usize },
+    Held {
+        seat: usize,
+        who: String,
+        until: u64,
+    },
+    Sold {
+        seat: usize,
+    },
+    Freed {
+        seat: usize,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq)]

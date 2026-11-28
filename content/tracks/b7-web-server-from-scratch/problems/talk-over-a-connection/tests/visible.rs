@@ -32,17 +32,24 @@ impl Client {
         s.set_read_timeout(Some(PATIENCE)).unwrap();
         s.set_write_timeout(Some(PATIENCE)).unwrap();
         s.set_nodelay(true).unwrap();
-        Client { stream: BufReader::new(s) }
+        Client {
+            stream: BufReader::new(s),
+        }
     }
     fn send(&mut self, bytes: &[u8]) {
-        self.stream.get_mut().write_all(bytes).expect("client write");
+        self.stream
+            .get_mut()
+            .write_all(bytes)
+            .expect("client write");
     }
     fn try_send(&mut self, bytes: &[u8]) {
         let _ = self.stream.get_mut().write_all(bytes);
     }
     fn line(&mut self) -> String {
         let mut line = String::new();
-        self.stream.read_line(&mut line).unwrap_or_else(|e| panic!("no reply line: {e}"));
+        self.stream
+            .read_line(&mut line)
+            .unwrap_or_else(|e| panic!("no reply line: {e}"));
         line
     }
     /// Everything until the server closes; a reset or a timeout fails the test.
@@ -69,12 +76,20 @@ fn exchange(addr: SocketAddr, bytes: &[u8]) -> String {
 
 #[test]
 fn one_line() {
-    check!("hello", exchange(shout(64), b"hello\n"), "HELLO\n".to_string());
+    check!(
+        "hello",
+        exchange(shout(64), b"hello\n"),
+        "HELLO\n".to_string()
+    );
 }
 
 #[test]
 fn many_lines_in_one_write() {
-    check!("three lines", exchange(shout(64), b"a\nb\r\nc\n"), "A\nB\nC\n".to_string());
+    check!(
+        "three lines",
+        exchange(shout(64), b"a\nb\r\nc\n"),
+        "A\nB\nC\n".to_string()
+    );
 }
 
 #[test]
@@ -90,11 +105,19 @@ fn a_reply_comes_before_more_input_is_sent() {
 fn clients_are_served_in_turn() {
     let addr = shout(64);
     for i in 0..5 {
-        check!(format!("client {i}"), exchange(addr, b"x\n"), "X\n".to_string());
+        check!(
+            format!("client {i}"),
+            exchange(addr, b"x\n"),
+            "X\n".to_string()
+        );
     }
 }
 
 #[test]
 fn a_line_that_is_too_long() {
-    check!("9 bytes, limit 8", exchange(shout(8), b"123456789\n"), "ERR too long\n".to_string());
+    check!(
+        "9 bytes, limit 8",
+        exchange(shout(8), b"123456789\n"),
+        "ERR too long\n".to_string()
+    );
 }

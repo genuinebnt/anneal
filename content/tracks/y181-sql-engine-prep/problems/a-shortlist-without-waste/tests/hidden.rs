@@ -13,7 +13,15 @@ struct Script {
 
 impl Script {
     fn call(&mut self, what: char, entry: u32) -> Result<(), Refusal> {
-        assert!(!self.calls.iter().rev().take(1).any(|&(w, e)| Some((w, e)) == self.refuses), "called again after a refusal");
+        assert!(
+            !self
+                .calls
+                .iter()
+                .rev()
+                .take(1)
+                .any(|&(w, e)| Some((w, e)) == self.refuses),
+            "called again after a refusal"
+        );
         self.calls.push((what, entry));
         if self.refuses == Some((what, entry)) {
             return Err(Refusal(format!("{what} {entry}")));
@@ -40,42 +48,101 @@ impl Judge for Script {
 #[test]
 fn a_refusal_that_is_needed_comes_back() {
     for what in ['q', 'c'] {
-        let mut s = Script { refuses: Some((what, 2)), ..Script::default() };
-        check!(format!("refused {what} 2"), shortlist(&[1, 2, 3], 3, false, &mut s), Err(Refusal(format!("{what} 2"))));
+        let mut s = Script {
+            refuses: Some((what, 2)),
+            ..Script::default()
+        };
+        check!(
+            format!("refused {what} 2"),
+            shortlist(&[1, 2, 3], 3, false, &mut s),
+            Err(Refusal(format!("{what} 2")))
+        );
         check!("no call after it", s.calls.last().copied(), Some((what, 2)));
     }
     for what in ['q', 's', 'c'] {
-        let mut s = Script { refuses: Some((what, 2)), ..Script::default() };
-        check!(format!("ranked, refused {what} 2"), shortlist(&[1, 2, 3], 3, true, &mut s), Err(Refusal(format!("{what} 2"))));
+        let mut s = Script {
+            refuses: Some((what, 2)),
+            ..Script::default()
+        };
+        check!(
+            format!("ranked, refused {what} 2"),
+            shortlist(&[1, 2, 3], 3, true, &mut s),
+            Err(Refusal(format!("{what} 2")))
+        );
         check!("no call after it", s.calls.last().copied(), Some((what, 2)));
     }
 }
 
 #[test]
 fn a_refusal_that_is_not_needed_never_happens() {
-    let mut s = Script { refuses: Some(('q', 3)), ..Script::default() };
-    check!("two are enough", shortlist(&[1, 2, 3], 2, false, &mut s), Ok(vec!["1".to_string(), "2".to_string()]));
-    let mut s = Script { refuses: Some(('c', 1)), scores: HashMap::from([(1, 9), (2, 1)]), ..Script::default() };
-    check!("1 is not on the ranked list", shortlist(&[1, 2], 1, true, &mut s), Ok(vec!["2".to_string()]));
+    let mut s = Script {
+        refuses: Some(('q', 3)),
+        ..Script::default()
+    };
+    check!(
+        "two are enough",
+        shortlist(&[1, 2, 3], 2, false, &mut s),
+        Ok(vec!["1".to_string(), "2".to_string()])
+    );
+    let mut s = Script {
+        refuses: Some(('c', 1)),
+        scores: HashMap::from([(1, 9), (2, 1)]),
+        ..Script::default()
+    };
+    check!(
+        "1 is not on the ranked list",
+        shortlist(&[1, 2], 1, true, &mut s),
+        Ok(vec!["2".to_string()])
+    );
     // ranked: every entry is needed, even one that cannot win
-    let mut s = Script { refuses: Some(('s', 3)), ..Script::default() };
-    check!("the last one could have been the best", shortlist(&[1, 2, 3], 1, true, &mut s), Err(Refusal("s 3".into())));
+    let mut s = Script {
+        refuses: Some(('s', 3)),
+        ..Script::default()
+    };
+    check!(
+        "the last one could have been the best",
+        shortlist(&[1, 2, 3], 1, true, &mut s),
+        Err(Refusal("s 3".into()))
+    );
 }
 
 #[test]
 fn equal_scores_keep_their_order_in_a_long_list() {
     let entries: Vec<u32> = (0..300).rev().collect();
-    let mut s = Script { scores: entries.iter().map(|&e| (e, u64::from(e % 3))).collect(), ..Script::default() };
-    let want: Vec<String> = entries.iter().filter(|&&e| e % 3 == 0).take(50).map(|e| e.to_string()).collect();
-    check!("score 0 first, in the order given", shortlist(&entries, 50, true, &mut s), Ok(want));
+    let mut s = Script {
+        scores: entries.iter().map(|&e| (e, u64::from(e % 3))).collect(),
+        ..Script::default()
+    };
+    let want: Vec<String> = entries
+        .iter()
+        .filter(|&&e| e % 3 == 0)
+        .take(50)
+        .map(|e| e.to_string())
+        .collect();
+    check!(
+        "score 0 first, in the order given",
+        shortlist(&entries, 50, true, &mut s),
+        Ok(want)
+    );
 }
 
 #[test]
 fn fewer_than_asked_for() {
     for ranked in [false, true] {
-        let mut s = Script { yes: HashMap::from([(1, false)]), ..Script::default() };
-        check!("n is huge", shortlist(&[1, 2, 1], usize::MAX, ranked, &mut s), Ok(vec!["2".to_string()]));
-        check!("nothing there", shortlist(&[], 5, ranked, &mut Script::default()), Ok(vec![]));
+        let mut s = Script {
+            yes: HashMap::from([(1, false)]),
+            ..Script::default()
+        };
+        check!(
+            "n is huge",
+            shortlist(&[1, 2, 1], usize::MAX, ranked, &mut s),
+            Ok(vec!["2".to_string()])
+        );
+        check!(
+            "nothing there",
+            shortlist(&[], 5, ranked, &mut Script::default()),
+            Ok(vec![])
+        );
     }
 }
 
@@ -93,7 +160,12 @@ fn expected(entries: &[u32], n: usize, ranked: bool, s: &Script) -> Expected {
                 plan.push(('s', *e));
             }
         }
-        let mut order: Vec<(u64, usize)> = entries.iter().enumerate().filter(|(_, e)| yes(e)).map(|(i, e)| (*s.scores.get(e).unwrap_or(&0), i)).collect();
+        let mut order: Vec<(u64, usize)> = entries
+            .iter()
+            .enumerate()
+            .filter(|(_, e)| yes(e))
+            .map(|(i, e)| (*s.scores.get(e).unwrap_or(&0), i))
+            .collect();
         order.sort_unstable();
         for (_, i) in order.into_iter().take(n) {
             plan.push(('c', entries[i]));
@@ -138,7 +210,10 @@ fn random_contests() {
         }
         let (calls, result) = expected(&entries, n, ranked, &s);
         let got = shortlist(&entries, n, ranked, &mut s);
-        let label = format!("{entries:?}, n = {n}, ranked = {ranked}, refuses {:?}", s.refuses);
+        let label = format!(
+            "{entries:?}, n = {n}, ranked = {ranked}, refuses {:?}",
+            s.refuses
+        );
         check!(format!("{label}: result"), got, result);
         check!(format!("{label}: calls"), s.calls, calls);
     }
@@ -148,19 +223,37 @@ fn random_contests() {
 fn a_large_contest() {
     let entries: Vec<u32> = (0..200_000).collect();
     let mut s = Script::default();
-    check!("one caption needs two calls", shortlist(&entries, 1, false, &mut s).map(|v| v.len()), Ok(1));
+    check!(
+        "one caption needs two calls",
+        shortlist(&entries, 1, false, &mut s).map(|v| v.len()),
+        Ok(1)
+    );
     check!("calls", s.calls.len(), 2);
 }
 
 #[test]
 fn without_a_ranking_there_are_no_scores() {
-    let mut s = Script { refuses: Some(('s', 1)), ..Script::default() };
-    check!("`score` is never called", shortlist(&[1, 2], 9, false, &mut s), Ok(vec!["1".to_string(), "2".to_string()]));
+    let mut s = Script {
+        refuses: Some(('s', 1)),
+        ..Script::default()
+    };
+    check!(
+        "`score` is never called",
+        shortlist(&[1, 2], 9, false, &mut s),
+        Ok(vec!["1".to_string(), "2".to_string()])
+    );
 }
 
 #[test]
 fn an_entry_that_does_not_qualify_is_left_alone() {
-    let mut s = Script { yes: HashMap::from([(1, false), (2, false)]), ..Script::default() };
-    check!("nobody qualifies", shortlist(&[1, 2], 1, true, &mut s), Ok(vec![]));
+    let mut s = Script {
+        yes: HashMap::from([(1, false), (2, false)]),
+        ..Script::default()
+    };
+    check!(
+        "nobody qualifies",
+        shortlist(&[1, 2], 1, true, &mut s),
+        Ok(vec![])
+    );
     check!("no score and no caption", s.calls, vec![('q', 1), ('q', 2)]);
 }

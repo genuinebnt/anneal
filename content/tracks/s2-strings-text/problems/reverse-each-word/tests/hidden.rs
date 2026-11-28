@@ -7,7 +7,11 @@ fn emoji() {
 
 #[test]
 fn extra_spaces() {
-    check!(r#""  a   bc ""#, reverse_each_word("  a   bc "), "a cb".to_string());
+    check!(
+        r#""  a   bc ""#,
+        reverse_each_word("  a   bc "),
+        "a cb".to_string()
+    );
 }
 
 #[test]
@@ -22,17 +26,29 @@ fn only_spaces() {
 
 #[test]
 fn tabs_and_newlines() {
-    check!(r#""ab\tcd\nef""#, reverse_each_word("ab\tcd\nef"), "ba dc fe".to_string());
+    check!(
+        r#""ab\tcd\nef""#,
+        reverse_each_word("ab\tcd\nef"),
+        "ba dc fe".to_string()
+    );
 }
 
 #[test]
 fn palindrome() {
-    check!(r#""abba x""#, reverse_each_word("abba x"), "abba x".to_string());
+    check!(
+        r#""abba x""#,
+        reverse_each_word("abba x"),
+        "abba x".to_string()
+    );
 }
 
 #[test]
 fn cjk() {
-    check!(r#""日本語 テスト""#, reverse_each_word("日本語 テスト"), "語本日 トステ".to_string());
+    check!(
+        r#""日本語 テスト""#,
+        reverse_each_word("日本語 テスト"),
+        "語本日 トステ".to_string()
+    );
 }
 
 #[test]
@@ -42,7 +58,11 @@ fn single_char() {
 
 #[test]
 fn punctuation_moves() {
-    check!(r#""a1! b2?""#, reverse_each_word("a1! b2?"), "!1a ?2b".to_string());
+    check!(
+        r#""a1! b2?""#,
+        reverse_each_word("a1! b2?"),
+        "!1a ?2b".to_string()
+    );
 }
 
 #[test]
@@ -72,5 +92,9 @@ fn random_vs_brute_force() {
 fn scale_200k_words() {
     let s = "abc ".repeat(200_000);
     let out = reverse_each_word(&s);
-    check!("s = \"abc abc …\" (200000 words)", (out.len(), &out[..7]), (799_999, "cba cba"));
+    check!(
+        "s = \"abc abc …\" (200000 words)",
+        (out.len(), &out[..7]),
+        (799_999, "cba cba")
+    );
 }

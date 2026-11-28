@@ -1,8 +1,16 @@
 use solution::*;
 
 #[allow(dead_code)]
-fn machine(positions: usize, silent: &[(usize, usize)], signals: &[(usize, char, usize)]) -> Machine {
-    Machine { positions, silent: silent.to_vec(), signals: signals.to_vec() }
+fn machine(
+    positions: usize,
+    silent: &[(usize, usize)],
+    signals: &[(usize, char, usize)],
+) -> Machine {
+    Machine {
+        positions,
+        silent: silent.to_vec(),
+        signals: signals.to_vec(),
+    }
 }
 
 /// The possible positions before the first signal and after each one.
@@ -22,19 +30,31 @@ use anneal_prelude::Rng;
 #[test]
 fn long_silent_chains_are_followed_to_the_end() {
     let m = machine(6, &[(4, 5), (3, 4), (2, 3), (1, 2), (0, 1)], &[(5, 'a', 0)]);
-    check!("listed back to front", trace(&m, 0, "aa"), vec![(0..6).collect::<Vec<_>>(); 3]);
+    check!(
+        "listed back to front",
+        trace(&m, 0, "aa"),
+        vec![(0..6).collect::<Vec<_>>(); 3]
+    );
 }
 
 #[test]
 fn a_signal_move_is_taken_once_per_signal() {
     let m = machine(3, &[], &[(0, 'a', 1), (1, 'a', 2)]);
-    check!("one a moves one step only", trace(&m, 0, "a"), vec![vec![0], vec![1]]);
+    check!(
+        "one a moves one step only",
+        trace(&m, 0, "a"),
+        vec![vec![0], vec![1]]
+    );
 }
 
 #[test]
 fn staying_where_you_are_needs_a_move() {
     let m = machine(2, &[(0, 1)], &[(1, 'a', 1)]);
-    check!("0 is left behind after a signal", trace(&m, 0, "a"), vec![vec![0, 1], vec![1]]);
+    check!(
+        "0 is left behind after a signal",
+        trace(&m, 0, "a"),
+        vec![vec![0, 1], vec![1]]
+    );
 }
 
 #[test]
@@ -45,7 +65,9 @@ fn random_machines_agree_with_marking_every_position_after_every_signal() {
         let k = rng.below(8);
         let silent: Vec<(usize, usize)> = (0..k).map(|_| (rng.below(n), rng.below(n))).collect();
         let k = rng.below(14);
-        let signals: Vec<(usize, char, usize)> = (0..k).map(|_| (rng.below(n), *rng.pick(&['a', 'b']), rng.below(n))).collect();
+        let signals: Vec<(usize, char, usize)> = (0..k)
+            .map(|_| (rng.below(n), *rng.pick(&['a', 'b']), rng.below(n)))
+            .collect();
         let start = rng.below(n);
         let len = rng.below(7);
         let heard = rng.string(len, "ab");
@@ -75,7 +97,11 @@ fn random_machines_agree_with_marking_every_position_after_every_signal() {
             set = next;
         }
         let m = machine(n, &silent, &signals);
-        check!(format!("{m:?} from {start} hearing {heard:?}"), trace(&m, start, &heard), want);
+        check!(
+            format!("{m:?} from {start} hearing {heard:?}"),
+            trace(&m, start, &heard),
+            want
+        );
     }
 }
 
@@ -105,7 +131,11 @@ fn a_large_ring_with_a_few_possibilities() {
     for _ in 0..200 {
         t.observe('a');
     }
-    check!("two histories, 200 signals on", t.possible(), vec![200, n / 2 + 200]);
+    check!(
+        "two histories, 200 signals on",
+        t.possible(),
+        vec![200, n / 2 + 200]
+    );
 }
 
 #[test]
@@ -113,7 +143,11 @@ fn a_very_long_silent_chain() {
     let n = 300_000;
     let silent: Vec<(usize, usize)> = (0..n - 1).map(|i| (i, i + 1)).collect();
     let m = machine(n, &silent, &[]);
-    check!("300 000 silent moves in a row", Tracker::new(&m, 0).possible().len(), n);
+    check!(
+        "300 000 silent moves in a row",
+        Tracker::new(&m, 0).possible().len(),
+        n
+    );
 }
 
 #[test]
@@ -123,5 +157,9 @@ fn two_trackers_do_not_share_anything() {
     let second = Tracker::new(&m, 1);
     first.observe('a');
     first.observe('a');
-    check!("each keeps its own set", (first.possible(), second.possible()), (vec![2], vec![1]));
+    check!(
+        "each keeps its own set",
+        (first.possible(), second.possible()),
+        (vec![2], vec![1])
+    );
 }

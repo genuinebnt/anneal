@@ -225,10 +225,8 @@ fn the_very_last_number_is_used() {
     let got = cut_in_four(usize::MAX - 2, &[[0, 1, 2]]);
     check!(
         "three new points, the last one numbered usize::MAX",
-        got.as_ref().map(|c| (
-            c.halfway.len(),
-            c.triangles.iter().flatten().copied().max()
-        )),
+        got.as_ref()
+            .map(|c| (c.halfway.len(), c.triangles.iter().flatten().copied().max())),
         Some((3, Some(usize::MAX)))
     );
 }

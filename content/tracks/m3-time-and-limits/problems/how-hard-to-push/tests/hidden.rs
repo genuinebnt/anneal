@@ -6,7 +6,10 @@ fn run(b: &mut Batcher, max: u32, capacity: u32, rounds: u32) -> (u32, u64, u32)
     let (mut refused, mut units, mut largest) = (0, 0u64, 0);
     for round in 0..rounds {
         let size = b.next_size();
-        assert!(size >= 1 && size <= max, "round {round}: size {size} is outside 1..={max} (capacity {capacity})");
+        assert!(
+            size >= 1 && size <= max,
+            "round {round}: size {size} is outside 1..={max} (capacity {capacity})"
+        );
         let ok = size <= capacity;
         b.report(ok);
         if ok {
@@ -23,15 +26,25 @@ fn run(b: &mut Batcher, max: u32, capacity: u32, rounds: u32) -> (u32, u64, u32)
 fn check_steady(b: &mut Batcher, max: u32, capacity: u32, story: &str) {
     let (refused, units, _) = run(b, max, capacity, 2000);
     let best = 2000 * u64::from(capacity.min(max));
-    assert!(refused <= 300, "{story}, capacity {capacity}: {refused} of 2000 batches refused (at most 300)");
-    assert!(units * 100 >= best * 60, "{story}, capacity {capacity}: {units} units accepted, under 60% of {best}");
+    assert!(
+        refused <= 300,
+        "{story}, capacity {capacity}: {refused} of 2000 batches refused (at most 300)"
+    );
+    assert!(
+        units * 100 >= best * 60,
+        "{story}, capacity {capacity}: {units} units accepted, under 60% of {best}"
+    );
 }
 
 #[test]
 fn the_first_batch_is_valid() {
     for max in [1, 2, 7, 1000, u32::MAX] {
         let size = Batcher::new(max).next_size();
-        check!(format!("max {max}: first size {size}"), size >= 1 && size <= max, true);
+        check!(
+            format!("max {max}: first size {size}"),
+            size >= 1 && size <= max,
+            true
+        );
     }
 }
 
@@ -41,7 +54,11 @@ fn a_small_max_under_a_large_capacity() {
         let mut b = Batcher::new(max);
         run(&mut b, max, max, max + 100);
         let (_, units, _) = run(&mut b, max, max, 2000);
-        check!(format!("max {max}: {units} units"), units * 100 >= 2000 * u64::from(max) * 95, true);
+        check!(
+            format!("max {max}: {units} units"),
+            units * 100 >= 2000 * u64::from(max) * 95,
+            true
+        );
     }
 }
 
@@ -51,7 +68,11 @@ fn the_service_recovers_twice() {
     for _ in 0..2 {
         run(&mut b, 1000, 20, 1500);
         let (_, _, largest) = run(&mut b, 1000, 600, 700);
-        check!(format!("largest accepted was {largest}"), largest >= 400, true);
+        check!(
+            format!("largest accepted was {largest}"),
+            largest >= 400,
+            true
+        );
         let (refused, _, _) = run(&mut b, 1000, 10, 16);
         check!("back down within 16 rounds", refused < 16, true);
     }
@@ -75,7 +96,11 @@ fn falls_from_every_height() {
         for extra in 0..40 {
             run(&mut b, 4000, high, extra);
             let (refused, _, _) = run(&mut b, 4000, 10, 16);
-            check!(format!("fall from {high} after {extra} more rounds"), refused < 16, true);
+            check!(
+                format!("fall from {high} after {extra} more rounds"),
+                refused < 16,
+                true
+            );
             run(&mut b, 4000, high, 3000);
         }
     }
@@ -88,7 +113,11 @@ fn an_outage_and_the_way_back() {
     let (refused, _, _) = run(&mut b, 1000, 0, 5000);
     check!("all refused", refused, 5000);
     let (_, _, largest) = run(&mut b, 1000, 600, 700);
-    check!(format!("largest accepted after the outage was {largest}"), largest >= 400, true);
+    check!(
+        format!("largest accepted after the outage was {largest}"),
+        largest >= 400,
+        true
+    );
     run(&mut b, 1000, 90, 1500);
     check_steady(&mut b, 1000, 90, "after an outage");
 }

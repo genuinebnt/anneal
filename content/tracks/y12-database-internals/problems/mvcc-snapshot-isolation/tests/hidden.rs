@@ -29,8 +29,28 @@ fn finished_transactions_reject_everything() {
     let t = db.begin();
     db.abort(t).unwrap();
     use TxError::NotActive;
-    check!("get, put, delete, commit, abort after abort", (db.get(t, "x"), db.put(t, "x", 1), db.delete(t, "x"), db.commit(t), db.abort(t)), (Err(NotActive), Err(NotActive), Err(NotActive), Err(NotActive), Err(NotActive)));
-    check!("an id never begun", db.get(TxId(999_999), "x"), Err(NotActive));
+    check!(
+        "get, put, delete, commit, abort after abort",
+        (
+            db.get(t, "x"),
+            db.put(t, "x", 1),
+            db.delete(t, "x"),
+            db.commit(t),
+            db.abort(t)
+        ),
+        (
+            Err(NotActive),
+            Err(NotActive),
+            Err(NotActive),
+            Err(NotActive),
+            Err(NotActive)
+        )
+    );
+    check!(
+        "an id never begun",
+        db.get(TxId(999_999), "x"),
+        Err(NotActive)
+    );
 }
 
 #[test]
@@ -51,7 +71,11 @@ fn abort_leaves_no_trace() {
     db.put(a, "x", 2).unwrap();
     db.put(b, "x", 3).unwrap();
     db.abort(a).unwrap();
-    check!("b commits after a aborts", (db.commit(b), db.versions()), (Ok(()), 2));
+    check!(
+        "b commits after a aborts",
+        (db.commit(b), db.versions()),
+        (Ok(()), 2)
+    );
 }
 
 #[test]
@@ -60,7 +84,11 @@ fn conflict_even_if_the_other_began_later() {
     let early = db.begin();
     db.put(early, "x", 1).unwrap();
     commit_one(&mut db, "x", Some(2));
-    check!("an earlier transaction loses to a later, faster one", db.commit(early), Err(TxError::Conflict));
+    check!(
+        "an earlier transaction loses to a later, faster one",
+        db.commit(early),
+        Err(TxError::Conflict)
+    );
 }
 
 #[test]
@@ -68,7 +96,11 @@ fn no_conflict_with_commits_before_the_start() {
     let mut db = with(&[("x", 1)]);
     let t = db.begin();
     db.put(t, "x", 2).unwrap();
-    check!("the only other commit happened before begin", db.commit(t), Ok(()));
+    check!(
+        "the only other commit happened before begin",
+        db.commit(t),
+        Ok(())
+    );
 }
 
 #[test]
@@ -88,7 +120,11 @@ fn deletes_are_writes() {
     check!("own delete is visible", db.get(a, "x"), Ok(None));
     db.put(b, "x", 2).unwrap();
     db.commit(a).unwrap();
-    check!("put loses to a committed delete", db.commit(b), Err(TxError::Conflict));
+    check!(
+        "put loses to a committed delete",
+        db.commit(b),
+        Err(TxError::Conflict)
+    );
 }
 
 #[test]
@@ -97,7 +133,11 @@ fn deleting_a_missing_key_conflicts_too() {
     let t = db.begin();
     db.put(t, "ghost", 1).unwrap();
     commit_one(&mut db, "ghost", None);
-    check!("against a delete of a key that never existed", db.commit(t), Err(TxError::Conflict));
+    check!(
+        "against a delete of a key that never existed",
+        db.commit(t),
+        Err(TxError::Conflict)
+    );
 }
 
 #[test]
@@ -117,7 +157,11 @@ fn vacuum_respects_old_snapshots() {
 fn vacuum_removes_a_dead_key_entirely() {
     let mut db = with(&[("x", 1)]);
     commit_one(&mut db, "x", None);
-    check!("a deleted key leaves nothing", (db.vacuum(), db.versions()), (2, 0));
+    check!(
+        "a deleted key leaves nothing",
+        (db.vacuum(), db.versions()),
+        (2, 0)
+    );
 }
 
 #[test]
@@ -125,7 +169,11 @@ fn vacuum_keeps_a_newer_delete_and_the_value_under_it() {
     let mut db = with(&[("x", 1)]);
     let old = db.begin();
     commit_one(&mut db, "x", None);
-    check!("nothing can go while the old snapshot sees 1", (db.vacuum(), db.get(old, "x")), (0, Ok(Some(1))));
+    check!(
+        "nothing can go while the old snapshot sees 1",
+        (db.vacuum(), db.get(old, "x")),
+        (0, Ok(Some(1)))
+    );
 }
 
 #[test]
@@ -135,7 +183,11 @@ fn vacuum_does_not_hide_conflicts() {
     db.put(t, "k", 1).unwrap();
     commit_one(&mut db, "k", None);
     db.vacuum();
-    check!("a delete newer than an active snapshot must survive vacuum", db.commit(t), Err(TxError::Conflict));
+    check!(
+        "a delete newer than an active snapshot must survive vacuum",
+        db.commit(t),
+        Err(TxError::Conflict)
+    );
 }
 
 /// The obvious model: every transaction clones the whole database when it begins.
@@ -160,7 +212,11 @@ impl Model {
         let keys: BTreeSet<&String> = self.log.iter().map(|e| &e.1).collect();
         keys.into_iter()
             .map(|k| {
-                let newer = self.log.iter().filter(|e| &e.1 == k && e.0 > horizon).count();
+                let newer = self
+                    .log
+                    .iter()
+                    .filter(|e| &e.1 == k && e.0 > horizon)
+                    .count();
                 let under = self.log.iter().rfind(|e| &e.1 == k && e.0 <= horizon);
                 newer + usize::from(under.is_some_and(|e| e.2.is_some()))
             })
@@ -182,7 +238,12 @@ fn random_histories_match_a_model() {
             if open.is_empty() || (action == 0 && open.len() < 4) {
                 let id = db.begin();
                 trace.push(format!("begin {}", id.0));
-                open.push(ModelTx { id, start: model.commits, view: model.data.clone(), wrote: BTreeMap::new() });
+                open.push(ModelTx {
+                    id,
+                    start: model.commits,
+                    view: model.data.clone(),
+                    wrote: BTreeMap::new(),
+                });
                 continue;
             }
             let i = rng.below(open.len());
@@ -209,8 +270,15 @@ fn random_histories_match_a_model() {
                 5 | 6 => {
                     let t = open.remove(i);
                     trace.push(format!("{} commit", id.0));
-                    let lost = model.log.iter().any(|(at, k, _)| *at > t.start && t.wrote.contains_key(k));
-                    check!(format!("{trace:?}"), db.commit(id), if lost { Err(TxError::Conflict) } else { Ok(()) });
+                    let lost = model
+                        .log
+                        .iter()
+                        .any(|(at, k, _)| *at > t.start && t.wrote.contains_key(k));
+                    check!(
+                        format!("{trace:?}"),
+                        db.commit(id),
+                        if lost { Err(TxError::Conflict) } else { Ok(()) }
+                    );
                     if !lost && !t.wrote.is_empty() {
                         model.commits += 1;
                         for (k, v) in t.wrote {
@@ -228,7 +296,11 @@ fn random_histories_match_a_model() {
                     let before = db.versions();
                     let removed = db.vacuum();
                     let want = model.expected_versions(horizon);
-                    check!(format!("{trace:?}: (versions after vacuum, removed)"), (db.versions(), removed), (want, before - want));
+                    check!(
+                        format!("{trace:?}: (versions after vacuum, removed)"),
+                        (db.versions(), removed),
+                        (want, before - want)
+                    );
                 }
             }
         }

@@ -1,5 +1,5 @@
-use solution::*;
 use anneal_prelude::Rng;
+use solution::*;
 
 #[allow(dead_code)]
 fn dot(n: u32) -> Shape {
@@ -55,11 +55,15 @@ fn untidy(s: &Shape) -> Option<&'static str> {
             if parts.len() == 1 {
                 return Some("a group of one");
             }
-            let moves: Vec<(i64, i64)> = parts.iter().filter_map(|p| match p {
-                Shape::Move(x, y, _) => Some((*x, *y)),
-                _ => None,
-            }).collect();
-            if parts.len() > 1 && moves.len() == parts.len() && moves.iter().all(|m| *m == moves[0]) {
+            let moves: Vec<(i64, i64)> = parts
+                .iter()
+                .filter_map(|p| match p {
+                    Shape::Move(x, y, _) => Some((*x, *y)),
+                    _ => None,
+                })
+                .collect();
+            if parts.len() > 1 && moves.len() == parts.len() && moves.iter().all(|m| *m == moves[0])
+            {
                 return Some("every part of a group makes the same move");
             }
             parts.iter().find_map(untidy)
@@ -82,7 +86,11 @@ fn random_shape(rng: &mut Rng, depth: usize) -> Shape {
             // parts that share a move
             let (x, y) = step(rng);
             let n = rng.below(4);
-            group((0..n).map(|_| moved(x, y, random_shape(rng, depth - 1))).collect())
+            group(
+                (0..n)
+                    .map(|_| moved(x, y, random_shape(rng, depth - 1)))
+                    .collect(),
+            )
         }
         _ => {
             let n = rng.below(4);
@@ -98,48 +106,97 @@ fn random_shapes_end_up_tidy_and_draw_the_same() {
         let shape = random_shape(&mut rng, 5);
         let result = tidy(shape.clone());
         let input = format!("tidy({shape:?}) = {result:?}");
-        check!(format!("{input}: drawing"), drawing(&result), drawing(&shape));
-        check!(format!("{input}: rules that still apply"), untidy(&result), None);
-        check!(format!("{input}: tidying twice"), tidy(result.clone()), result.clone());
+        check!(
+            format!("{input}: drawing"),
+            drawing(&result),
+            drawing(&shape)
+        );
+        check!(
+            format!("{input}: rules that still apply"),
+            untidy(&result),
+            None
+        );
+        check!(
+            format!("{input}: tidying twice"),
+            tidy(result.clone()),
+            result.clone()
+        );
     }
 }
 
 #[test]
 fn one_rule_makes_room_for_another() {
     // after the shared move comes out, the two inner moves are the same and come out too
-    let before = group(vec![moved(1, 0, moved(0, 2, dot(1))), moved(1, 0, moved(0, 2, dot(2)))]);
-    check!(format!("{before:?}"), tidy(before.clone()), moved(1, 2, group(vec![dot(1), dot(2)])));
+    let before = group(vec![
+        moved(1, 0, moved(0, 2, dot(1))),
+        moved(1, 0, moved(0, 2, dot(2))),
+    ]);
+    check!(
+        format!("{before:?}"),
+        tidy(before.clone()),
+        moved(1, 2, group(vec![dot(1), dot(2)]))
+    );
     // taking a move out leaves groups that have to be opened
-    let before = group(vec![moved(5, 5, group(vec![dot(1), dot(2)])), moved(5, 5, group(vec![dot(3), dot(4)]))]);
-    check!(format!("{before:?}"), tidy(before.clone()), moved(5, 5, group(vec![dot(1), dot(2), dot(3), dot(4)])));
+    let before = group(vec![
+        moved(5, 5, group(vec![dot(1), dot(2)])),
+        moved(5, 5, group(vec![dot(3), dot(4)])),
+    ]);
+    check!(
+        format!("{before:?}"),
+        tidy(before.clone()),
+        moved(5, 5, group(vec![dot(1), dot(2), dot(3), dot(4)]))
+    );
     // the moves left inside add up with the one taken out
     let before = moved(-3, 0, group(vec![moved(3, 0, dot(1)), moved(3, 0, dot(2))]));
-    check!(format!("{before:?}"), tidy(before.clone()), group(vec![dot(1), dot(2)]));
+    check!(
+        format!("{before:?}"),
+        tidy(before.clone()),
+        group(vec![dot(1), dot(2)])
+    );
 }
 
 #[test]
 fn one_part_with_a_move_stays_a_move() {
-    check!("a group of one move", tidy(group(vec![moved(1, 1, dot(7))])), moved(1, 1, dot(7)));
+    check!(
+        "a group of one move",
+        tidy(group(vec![moved(1, 1, dot(7))])),
+        moved(1, 1, dot(7))
+    );
 }
 
 #[test]
 fn a_move_by_nothing_made_by_adding() {
-    let before = group(vec![dot(0), moved(4, 4, moved(-4, -4, group(vec![dot(1), dot(2)])))]);
-    check!(format!("{before:?}"), tidy(before.clone()), group(vec![dot(0), dot(1), dot(2)]));
+    let before = group(vec![
+        dot(0),
+        moved(4, 4, moved(-4, -4, group(vec![dot(1), dot(2)]))),
+    ]);
+    check!(
+        format!("{before:?}"),
+        tidy(before.clone()),
+        group(vec![dot(0), dot(1), dot(2)])
+    );
 }
 
 #[test]
 fn two_hundred_levels() {
     let mut shape = dot(1);
     for i in 0..200 {
-        shape = if i % 2 == 0 { moved(1, 0, shape) } else { group(vec![shape, hidden(dot(2))]) };
+        shape = if i % 2 == 0 {
+            moved(1, 0, shape)
+        } else {
+            group(vec![shape, hidden(dot(2))])
+        };
     }
     check!("200 levels", tidy(shape), moved(100, 0, dot(1)));
 }
 
 #[test]
 fn a_very_wide_group() {
-    let shape = group((0..3000).map(|i| group(vec![moved(2, 2, dot(i))])).collect());
+    let shape = group(
+        (0..3000)
+            .map(|i| group(vec![moved(2, 2, dot(i))]))
+            .collect(),
+    );
     let result = tidy(shape);
     let ok = matches!(&result, Shape::Move(2, 2, inner) if matches!(&**inner, Shape::Group(p) if p.len() == 3000));
     check!("3000 parts that share a move", ok, true);
@@ -149,13 +206,21 @@ fn a_very_wide_group() {
 fn single_dots_and_empty_groups() {
     check!("a dot", tidy(dot(3)), dot(3));
     check!("nothing", tidy(group(vec![])), group(vec![]));
-    check!("groups of nothing", tidy(group(vec![group(vec![group(vec![])]), group(vec![])])), group(vec![]));
+    check!(
+        "groups of nothing",
+        tidy(group(vec![group(vec![group(vec![])]), group(vec![])])),
+        group(vec![])
+    );
     check!("hidden", tidy(hidden(hidden(dot(1)))), group(vec![]));
 }
 
 #[test]
 fn one_part_with_a_different_move_blocks_nothing_else() {
-    let before = group(vec![moved(1, 0, dot(1)), moved(1, 0, dot(2)), moved(2, 0, dot(3))]);
+    let before = group(vec![
+        moved(1, 0, dot(1)),
+        moved(1, 0, dot(2)),
+        moved(2, 0, dot(3)),
+    ]);
     check!(format!("{before:?}"), tidy(before.clone()), before.clone());
     let mixed = group(vec![moved(1, 0, dot(1)), dot(2)]);
     check!(format!("{mixed:?}"), tidy(mixed.clone()), mixed.clone());

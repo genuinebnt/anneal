@@ -14,7 +14,11 @@ fn same_rate_is_level() {
     let mut m = PaceMeter::new(1000);
     m.record(0, 1000);
     m.record(1499, 500);
-    check!("500 in the first 500 ms, after 1000 in 1000 ms", m.pace(1499), Pace::Level);
+    check!(
+        "500 in the first 500 ms, after 1000 in 1000 ms",
+        m.pace(1499),
+        Pace::Level
+    );
     check!("one ms later with nothing new", m.pace(1500), Pace::Slower);
     m.record(1500, 2);
     check!("502 in 501 ms", m.pace(1500), Pace::Faster);
@@ -41,7 +45,11 @@ fn a_skipped_period_is_empty() {
 fn periods_are_aligned_to_zero() {
     let mut m = PaceMeter::new(1000);
     m.record(1999, 4);
-    check!("the next millisecond starts a new period", m.totals(2000), (4, 0));
+    check!(
+        "the next millisecond starts a new period",
+        m.totals(2000),
+        (4, 0)
+    );
 }
 
 #[test]

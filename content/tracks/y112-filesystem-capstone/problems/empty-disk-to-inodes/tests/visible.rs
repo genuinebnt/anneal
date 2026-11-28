@@ -16,7 +16,11 @@ struct Spy {
 
 impl Spy {
     fn new(blocks: u64) -> Spy {
-        Spy { disk: MemDisk::from_image(vec![0xEE; blocks as usize * BS]), calls: Vec::new(), fail_in: None }
+        Spy {
+            disk: MemDisk::from_image(vec![0xEE; blocks as usize * BS]),
+            calls: Vec::new(),
+            fail_in: None,
+        }
     }
 }
 
@@ -44,7 +48,11 @@ impl BlockDevice for Spy {
 }
 
 /// 256 blocks, 32 inodes and a journal of 16: data starts at block 21.
-const SMALL: Geometry = Geometry { total_blocks: 256, inode_count: 32, journal_blocks: 16 };
+const SMALL: Geometry = Geometry {
+    total_blocks: 256,
+    inode_count: 32,
+    journal_blocks: 16,
+};
 
 fn new_fs() -> Fs<Spy> {
     Fs::format(Spy::new(256), &SMALL).unwrap()
@@ -76,7 +84,11 @@ fn an_inode_survives_a_remount() {
     check!("first inode number", ino, 1);
     let mut fs = Fs::mount(fs.into_device()).unwrap();
     let inode = fs.load_inode(ino).unwrap();
-    check!("kind, links, mode", (inode.kind, inode.nlink, inode.mode), (K_FILE, 1, 0o644));
+    check!(
+        "kind, links, mode",
+        (inode.kind, inode.nlink, inode.mode),
+        (K_FILE, 1, 0o644)
+    );
 }
 
 #[test]
@@ -95,5 +107,9 @@ fn a_failed_change_leaves_no_trace() {
 
 #[test]
 fn a_device_with_nothing_on_it_cannot_be_mounted() {
-    check!("mount a blank disk", Fs::mount(MemDisk::new(256)).err(), Some(FsError::BadMagic));
+    check!(
+        "mount a blank disk",
+        Fs::mount(MemDisk::new(256)).err(),
+        Some(FsError::BadMagic)
+    );
 }

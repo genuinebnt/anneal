@@ -9,7 +9,11 @@ fn merges_three_lists() {
 #[test]
 fn nothing_to_merge() {
     check!("no sources", merge(Vec::<Vec<u8>>::new()).next(), None);
-    check!("two empty sources", merge([Vec::<u8>::new(), Vec::new()]).next(), None);
+    check!(
+        "two empty sources",
+        merge([Vec::<u8>::new(), Vec::new()]).next(),
+        None
+    );
 }
 
 #[test]
@@ -24,20 +28,36 @@ fn infinite_sources() {
 #[derive(Debug)]
 struct Tagged(u8, &'static str);
 impl PartialEq for Tagged {
-    fn eq(&self, o: &Self) -> bool { self.0 == o.0 }
+    fn eq(&self, o: &Self) -> bool {
+        self.0 == o.0
+    }
 }
 impl Eq for Tagged {}
 impl PartialOrd for Tagged {
-    fn partial_cmp(&self, o: &Self) -> Option<std::cmp::Ordering> { Some(self.cmp(o)) }
+    fn partial_cmp(&self, o: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(o))
+    }
 }
 impl Ord for Tagged {
-    fn cmp(&self, o: &Self) -> std::cmp::Ordering { self.0.cmp(&o.0) }
+    fn cmp(&self, o: &Self) -> std::cmp::Ordering {
+        self.0.cmp(&o.0)
+    }
 }
 
 #[test]
 fn ties_come_out_in_source_order() {
-    let got: Vec<&str> = merge([vec![Tagged(1, "a1"), Tagged(2, "a2")], vec![Tagged(1, "b1"), Tagged(1, "b2")], vec![Tagged(1, "c1")]]).map(|t| t.1).collect();
-    check!("equal keys across three sources", got, vec!["a1", "b1", "b2", "c1", "a2"]);
+    let got: Vec<&str> = merge([
+        vec![Tagged(1, "a1"), Tagged(2, "a2")],
+        vec![Tagged(1, "b1"), Tagged(1, "b2")],
+        vec![Tagged(1, "c1")],
+    ])
+    .map(|t| t.1)
+    .collect();
+    check!(
+        "equal keys across three sources",
+        got,
+        vec!["a1", "b1", "b2", "c1", "a2"]
+    );
 }
 
 #[test]

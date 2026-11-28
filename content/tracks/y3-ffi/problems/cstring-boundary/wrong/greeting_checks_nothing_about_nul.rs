@@ -17,7 +17,9 @@ pub unsafe fn from_c(p: *const c_char) -> Option<String> {
 }
 
 pub fn make_greeting(name: &str) -> Result<*mut c_char, NulError> {
-    Ok(CString::new(format!("hello, {}", name.replace('\0', ""))).unwrap().into_raw())
+    Ok(CString::new(format!("hello, {}", name.replace('\0', "")))
+        .unwrap()
+        .into_raw())
 }
 
 pub unsafe fn free_greeting(p: *mut c_char) {
@@ -27,5 +29,7 @@ pub unsafe fn free_greeting(p: *mut c_char) {
 }
 
 pub fn c_prefix_len(buf: &[u8]) -> Option<usize> {
-    CStr::from_bytes_until_nul(buf).ok().map(|c| c.to_bytes().len())
+    CStr::from_bytes_until_nul(buf)
+        .ok()
+        .map(|c| c.to_bytes().len())
 }

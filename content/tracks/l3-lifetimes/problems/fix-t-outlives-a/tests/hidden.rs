@@ -2,17 +2,43 @@ use solution::*;
 
 #[test]
 fn pin_float() {
-    check!(r#"pin 1.5"#, { let mut b = Board::new(); b.pin(1.5); b.render() }, "<1.5>");
+    check!(
+        r#"pin 1.5"#,
+        {
+            let mut b = Board::new();
+            b.pin(1.5);
+            b.render()
+        },
+        "<1.5>"
+    );
 }
 
 #[test]
 fn pin_char_and_bool() {
-    check!(r#"pin 'c', true"#, { let mut b = Board::new(); b.pin('c'); b.pin(true); b.render() }, "<c> <true>");
+    check!(
+        r#"pin 'c', true"#,
+        {
+            let mut b = Board::new();
+            b.pin('c');
+            b.pin(true);
+            b.render()
+        },
+        "<c> <true>"
+    );
 }
 
 #[test]
 fn pin_all_empty() {
-    check!(r#"pin_all([])"#, { let items: Vec<u8> = vec![]; let mut b = Board::new(); pin_all(&mut b, &items); b.render() }, "");
+    check!(
+        r#"pin_all([])"#,
+        {
+            let items: Vec<u8> = vec![];
+            let mut b = Board::new();
+            pin_all(&mut b, &items);
+            b.render()
+        },
+        ""
+    );
 }
 
 #[test]
@@ -21,7 +47,11 @@ fn mixed_board() {
     let mut b = Board::new();
     b.pin(0);
     pin_all(&mut b, &items);
-    check!(r#"pin 0, then pin_all of Strings"#, b.render(), "<0> <p> <q>");
+    check!(
+        r#"pin 0, then pin_all of Strings"#,
+        b.render(),
+        "<0> <p> <q>"
+    );
 }
 
 #[test]
@@ -31,17 +61,33 @@ fn boxed_owned() {
 
 #[test]
 fn describe_each_empty() {
-    check!(r#"describe_each of an empty slice"#, describe_each::<u8>(&[]).count(), 0);
+    check!(
+        r#"describe_each of an empty slice"#,
+        describe_each::<u8>(&[]).count(),
+        0
+    );
 }
 
 #[test]
 fn boxed_forever_literal() {
-    check!(r#"boxed_forever("lit")"#, boxed_forever("lit").describe(), "<lit>");
+    check!(
+        r#"boxed_forever("lit")"#,
+        boxed_forever("lit").describe(),
+        "<lit>"
+    );
 }
 
 #[test]
 fn unicode() {
-    check!(r#"pin "日本""#, { let mut b = Board::new(); b.pin("日本"); b.render() }, "<日本>");
+    check!(
+        r#"pin "日本""#,
+        {
+            let mut b = Board::new();
+            b.pin("日本");
+            b.render()
+        },
+        "<日本>"
+    );
 }
 
 #[test]
@@ -62,6 +108,10 @@ fn random_vs_model() {
                 want.push(format!("<{}>", nums[i]));
             }
         }
-        check!(format!("pins over {owned:?} / {nums:?}"), b.render(), want.join(" "));
+        check!(
+            format!("pins over {owned:?} / {nums:?}"),
+            b.render(),
+            want.join(" ")
+        );
     }
 }

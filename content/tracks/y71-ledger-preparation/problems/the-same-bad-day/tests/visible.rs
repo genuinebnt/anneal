@@ -49,13 +49,19 @@ impl Worker<World> for Scribe {
 
 #[allow(dead_code)]
 fn clerks(n: usize) -> (World, Workers<World>) {
-    let list = (0..n).map(|_| Box::new(Clerk { seen: None }) as Box<dyn Worker<World>>).collect();
+    let list = (0..n)
+        .map(|_| Box::new(Clerk { seen: None }) as Box<dyn Worker<World>>)
+        .collect();
     (World::default(), list)
 }
 
 #[allow(dead_code)]
 fn scribes(steps: &[usize]) -> (World, Workers<World>) {
-    let list = steps.iter().enumerate().map(|(name, &left)| Box::new(Scribe { name, left }) as Box<dyn Worker<World>>).collect();
+    let list = steps
+        .iter()
+        .enumerate()
+        .map(|(name, &left)| Box::new(Scribe { name, left }) as Box<dyn Worker<World>>)
+        .collect();
     (World::default(), list)
 }
 
@@ -68,7 +74,11 @@ fn nothing_lost(w: &World) -> bool {
 #[test]
 fn the_first_rolls() {
     let mut d = Dice::new(1);
-    check!("seed 1", [d.next_u64(), d.next_u64(), d.next_u64()], [1082269761, 1152992998833853505, 11177516664432764457]);
+    check!(
+        "seed 1",
+        [d.next_u64(), d.next_u64(), d.next_u64()],
+        [1082269761, 1152992998833853505, 11177516664432764457]
+    );
     check!("seed 0", Dice::new(0).next_u64(), 15860402102123842989);
 }
 
@@ -98,15 +108,27 @@ fn the_same_seed_gives_the_same_day() {
 fn a_lost_update_is_found_and_replayed() {
     let found = hunt(0..1000, 100, || clerks(2), nothing_lost).expect("some seed loses an update");
     let (mut world, mut workers) = clerks(2);
-    check!("replay", replay(&mut world, &mut workers, &found.trace), Ok(()));
+    check!(
+        "replay",
+        replay(&mut world, &mut workers, &found.trace),
+        Ok(())
+    );
     check!("broken again", nothing_lost(&world), false);
 }
 
 #[test]
 fn replay_refuses_a_bad_trace() {
     let (mut world, mut workers) = scribes(&[1, 2]);
-    check!("a finished worker", replay(&mut world, &mut workers, &[0, 1, 0, 1]), Err(2));
+    check!(
+        "a finished worker",
+        replay(&mut world, &mut workers, &[0, 1, 0, 1]),
+        Err(2)
+    );
     check!("steps before it ran", world.log, vec![0, 1]);
     let (mut world, mut workers) = scribes(&[1]);
-    check!("no such worker", replay(&mut world, &mut workers, &[3]), Err(0));
+    check!(
+        "no such worker",
+        replay(&mut world, &mut workers, &[3]),
+        Err(0)
+    );
 }

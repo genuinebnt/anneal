@@ -7,12 +7,17 @@ use std::sync::{Arc, Mutex};
 #[allow(unused_imports)]
 use std::time::Duration;
 #[allow(unused_imports)]
-use tokio::time::{Instant, sleep};
+use tokio::time::{sleep, Instant};
 
 #[allow(dead_code)]
 /// A current-thread runtime with a clock that jumps: no test waits in real time.
 pub fn run<F: std::future::Future>(f: F) -> F::Output {
-    tokio::runtime::Builder::new_current_thread().enable_time().start_paused(true).build().unwrap().block_on(f)
+    tokio::runtime::Builder::new_current_thread()
+        .enable_time()
+        .start_paused(true)
+        .build()
+        .unwrap()
+        .block_on(f)
 }
 
 #[allow(dead_code)]
@@ -60,18 +65,34 @@ impl Drop for Count {
 #[allow(clippy::new_without_default)]
 impl Probe {
     pub fn new() -> Self {
-        Probe { zero: Instant::now(), starts: Default::default(), ends: Default::default(), used: Default::default(), peak: Default::default(), alive: Default::default() }
+        Probe {
+            zero: Instant::now(),
+            starts: Default::default(),
+            ends: Default::default(),
+            used: Default::default(),
+            peak: Default::default(),
+            alive: Default::default(),
+        }
     }
 
     /// A job that records itself and takes `millis` of virtual time.
-    pub fn job(&self, id: u32, cost: u32, millis: u64) -> impl std::future::Future<Output = ()> + Send + 'static + use<> {
+    pub fn job(
+        &self,
+        id: u32,
+        cost: u32,
+        millis: u64,
+    ) -> impl std::future::Future<Output = ()> + Send + 'static + use<> {
         let p = self.clone();
         let alive = Count::new(&p.alive, 1);
         async move {
             let _alive = alive;
-            p.starts.lock().unwrap().push((p.zero.elapsed().as_millis() as u64, id));
+            p.starts
+                .lock()
+                .unwrap()
+                .push((p.zero.elapsed().as_millis() as u64, id));
             let _used = Count::new(&p.used, cost as usize);
-            p.peak.fetch_max(p.used.load(Ordering::SeqCst), Ordering::SeqCst);
+            p.peak
+                .fetch_max(p.used.load(Ordering::SeqCst), Ordering::SeqCst);
             sleep(ms(millis)).await;
             p.ends.lock().unwrap().push(id);
         }
@@ -93,7 +114,9 @@ impl Probe {
 #[allow(dead_code)]
 /// `idle()`, but a test failure instead of a hang.
 pub async fn idle(importer: &Importer) {
-    tokio::time::timeout(Duration::from_secs(3600), importer.idle()).await.expect("idle() did not return within an hour of virtual time");
+    tokio::time::timeout(Duration::from_secs(3600), importer.idle())
+        .await
+        .expect("idle() did not return within an hour of virtual time");
 }
 
 #[test]
@@ -107,7 +130,11 @@ fn submit_does_not_run_the_job_itself() {
     run(async {
         let (imp, p) = (Importer::new(1), Probe::new());
         imp.submit(1, p.job(0, 1, 5)).unwrap();
-        check!("jobs started before submit's caller yielded", p.starts(), vec![]);
+        check!(
+            "jobs started before submit's caller yielded",
+            p.starts(),
+            vec![]
+        );
         idle(&imp).await;
     });
 }
@@ -132,7 +159,11 @@ fn idle_waits_for_queued_jobs_too() {
         }
         let start = Instant::now();
         idle(&imp).await;
-        check!("four 10 ms jobs one at a time: (ended, elapsed)", (p.ends(), start.elapsed()), (vec![0, 1, 2, 3], ms(40)));
+        check!(
+            "four 10 ms jobs one at a time: (ended, elapsed)",
+            (p.ends(), start.elapsed()),
+            (vec![0, 1, 2, 3], ms(40))
+        );
     });
 }
 
@@ -144,7 +175,11 @@ fn giving_up_on_idle_stops_nothing() {
             imp.submit(1, p.job(id, 1, 100)).unwrap();
         }
         let waited = tokio::time::timeout(ms(150), imp.idle()).await;
-        check!("idle() after 150 of 300 ms has not returned", waited.is_err(), true);
+        check!(
+            "idle() after 150 of 300 ms has not returned",
+            waited.is_err(),
+            true
+        );
         sleep(ms(1000)).await;
         check!("all jobs still ran", p.ends(), vec![0, 1, 2]);
     });
@@ -182,7 +217,11 @@ fn finished_jobs_are_not_kept() {
             }
             sleep(ms(10)).await;
             imp.submit(1, p.job(99, 1, 5)).unwrap();
-            check!(format!("round {round}: held() right after a submit, one job unfinished"), imp.held(), 1);
+            check!(
+                format!("round {round}: held() right after a submit, one job unfinished"),
+                imp.held(),
+                1
+            );
             sleep(ms(10)).await;
         }
     });
@@ -214,13 +253,21 @@ fn dropping_the_importer_cancels_everything() {
         settle().await;
         check!("futures still alive after the drop", p.alive(), 0);
         sleep(ms(1000)).await;
-        check!("(jobs that ever started, jobs that finished)", (p.starts().len(), p.ends().len()), (2, 0));
+        check!(
+            "(jobs that ever started, jobs that finished)",
+            (p.starts().len(), p.ends().len()),
+            (2, 0)
+        );
     });
 }
 
 #[test]
 fn works_on_a_multi_thread_runtime() {
-    let runtime = tokio::runtime::Builder::new_multi_thread().worker_threads(4).enable_time().build().unwrap();
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(4)
+        .enable_time()
+        .build()
+        .unwrap();
     runtime.block_on(async {
         let imp = Importer::new(7);
         let used = Arc::new(AtomicUsize::new(0));
@@ -239,8 +286,14 @@ fn works_on_a_multi_thread_runtime() {
             })
             .unwrap();
         }
-        tokio::time::timeout(Duration::from_secs(10), imp.idle()).await.expect("idle() never returned");
-        check!("jobs that ran within the budget", done.load(Ordering::SeqCst), 2000);
+        tokio::time::timeout(Duration::from_secs(10), imp.idle())
+            .await
+            .expect("idle() never returned");
+        check!(
+            "jobs that ran within the budget",
+            done.load(Ordering::SeqCst),
+            2000
+        );
     });
 }
 
@@ -250,7 +303,14 @@ fn random_loads_match_a_simulation() {
     for _ in 0..200 {
         let budget = 1 + rng.below(6) as u32;
         let n = rng.below(9);
-        let jobs: Vec<(u32, u64)> = (0..n).map(|_| (1 + rng.below(budget as usize) as u32, 1 + rng.below(9) as u64)).collect();
+        let jobs: Vec<(u32, u64)> = (0..n)
+            .map(|_| {
+                (
+                    1 + rng.below(budget as usize) as u32,
+                    1 + rng.below(9) as u64,
+                )
+            })
+            .collect();
         // The head of the queue starts as soon as it fits. `running` holds (end time, cost).
         let mut want = Vec::new();
         let mut running: Vec<(u64, u32)> = Vec::new();
@@ -273,6 +333,10 @@ fn random_loads_match_a_simulation() {
             starts.sort_by_key(|s| (s.0, s.1));
             starts
         });
-        check!(format!("budget {budget}, jobs (cost, ms) {jobs:?}: (start ms, id)"), got, want);
+        check!(
+            format!("budget {budget}, jobs (cost, ms) {jobs:?}: (start ms, id)"),
+            got,
+            want
+        );
     }
 }

@@ -1,4 +1,4 @@
-from author import T, write_track
+from author import T, allow, write_track
 
 P = []
 
@@ -2241,7 +2241,7 @@ P.append(dict(
     perf=dict(allocs=True),
     wrong=dict(
         heap_string=smallstr(heap_ty="String", heap_new="s.to_string()"),
-        derived_hash=smallstr(repr_derive="#[derive(Clone, Hash)]", str_derive="#[derive(Clone, Hash)]", hash_impl=""),
+        derived_hash=allow(['derived_hash_with_manual_eq'], smallstr(repr_derive="#[derive(Clone, Hash)]", str_derive="#[derive(Clone, Hash)]", hash_impl="")),
         derived_order=smallstr(repr_derive="#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]", ord_body="self.0.cmp(&other.0)"),
     ),
 ))
@@ -3844,8 +3844,8 @@ This is Arrow's in-memory format (arrow-rs `NullBuffer` over a `BooleanBuffer`),
     perf=dict(allocs=True),
     wrong=dict(
         nan_for_null=COLUMN_NAN,
-        unmasked_count=column_arrow(count_gt_mask="hits.count_ones() as usize + 0 * valid as usize"),
-        bool_validity=column_arrow(word="u8", bits=1, set_bit="1", count_gt_mask="(hits & valid).count_ones() as usize"),
+        unmasked_count=allow(['erasing_op'], column_arrow(count_gt_mask="hits.count_ones() as usize + 0 * valid as usize")),
+        bool_validity=allow(['modulo_one'], column_arrow(word="u8", bits=1, set_bit="1", count_gt_mask="(hits & valid).count_ones() as usize")),
     ),
 ))
 

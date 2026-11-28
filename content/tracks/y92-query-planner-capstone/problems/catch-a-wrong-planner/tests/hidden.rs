@@ -30,13 +30,23 @@ fn forced(kind: usize, query: &Query, catalog: &Catalog) -> Plan {
     let (mut own, mut between) = (Vec::new(), Vec::new());
     gather(&push_down(&naive_plan(query)), &mut own, &mut between);
     let leaf = |t: usize| {
-        let conditions: Vec<Cond> = own.iter().filter(|(x, _)| *x == t).map(|(_, c)| c.clone()).collect();
+        let conditions: Vec<Cond> = own
+            .iter()
+            .filter(|(x, _)| *x == t)
+            .map(|(_, c)| c.clone())
+            .collect();
         leaf_plans(catalog, t, &conditions).pop().unwrap()
     };
     let mut plan = leaf(query.tables[0]);
     for &t in &query.tables[1..] {
         let (seen, now) = (plan_tables(&plan), plan_tables(&plan) | (1 << t));
-        let on: Vec<Cond> = between.iter().filter(|c| tables_of(c) & !now == 0 && tables_of(c) & !seen != 0 && tables_of(c) & seen != 0).cloned().collect();
+        let on: Vec<Cond> = between
+            .iter()
+            .filter(|c| {
+                tables_of(c) & !now == 0 && tables_of(c) & !seen != 0 && tables_of(c) & seen != 0
+            })
+            .cloned()
+            .collect();
         let mut ways = join_plans(&plan, &leaf(t), &on, 1.0);
         let pick = kind.min(ways.len() - 1);
         plan = ways.swap_remove(pick);
@@ -94,7 +104,13 @@ fn faulty(fault: usize, query: &Query, catalog: &Catalog) -> Plan {
             p
         }),
         // a merge join over inputs nobody sorted
-        2 => change(good, &|mut p| if matches!(p.node, Node::Sort(_)) { p.inputs.remove(0) } else { p }),
+        2 => change(good, &|mut p| {
+            if matches!(p.node, Node::Sort(_)) {
+                p.inputs.remove(0)
+            } else {
+                p
+            }
+        }),
         // "<=" becomes "<"
         3 => conditions(good, &|c| match c {
             Cond::Compare(x, Cmp::Le, v) => Cond::Compare(x, Cmp::Lt, v),
@@ -115,11 +131,20 @@ fn faulty(fault: usize, query: &Query, catalog: &Catalog) -> Plan {
         }),
         // an index is read in place of a table even when no condition asks for it: rows with a missing value vanish
         6 => {
-            let indexed: Vec<Option<usize>> = catalog.tables.iter().map(|t| t.indexed.first().copied()).collect();
+            let indexed: Vec<Option<usize>> = catalog
+                .tables
+                .iter()
+                .map(|t| t.indexed.first().copied())
+                .collect();
             change(good, &|mut p| {
                 if let Node::Scan(t) = p.node {
                     if let Some(column) = indexed[t] {
-                        p.node = Node::IndexScan { table: t, column, low: i64::MIN, high: i64::MAX };
+                        p.node = Node::IndexScan {
+                            table: t,
+                            column,
+                            low: i64::MIN,
+                            high: i64::MAX,
+                        };
                     }
                 }
                 p
@@ -147,7 +172,10 @@ fn faulty(fault: usize, query: &Query, catalog: &Catalog) -> Plan {
             let first = query.tables[0];
             let mut p = good;
             let body = p.inputs.remove(0);
-            let again = Plan::new(Node::NestedLoop(None), vec![body, Plan::new(Node::Scan(first), vec![])]);
+            let again = Plan::new(
+                Node::NestedLoop(None),
+                vec![body, Plan::new(Node::Scan(first), vec![])],
+            );
             Plan::new(p.node, vec![again])
         }
     }
@@ -155,11 +183,18 @@ fn faulty(fault: usize, query: &Query, catalog: &Catalog) -> Plan {
 
 #[allow(dead_code)]
 fn proves_it(planner: &dyn Fn(&Query, &Catalog) -> Plan, case: &Case) -> Result<(), String> {
-    if case.tables.len() > CASE_TABLES || case.tables.iter().any(|t| t.rows.len() > CASE_ROWS || t.width > CASE_WIDTH) {
+    if case.tables.len() > CASE_TABLES
+        || case
+            .tables
+            .iter()
+            .any(|t| t.rows.len() > CASE_ROWS || t.width > CASE_WIDTH)
+    {
         return Err("the case is bigger than the limits".to_string());
     }
     let catalog = catalog_of(&case.tables);
-    if case.query.tables.iter().any(|&t| t >= case.tables.len()) || optimize(&case.query, &catalog).is_err() {
+    if case.query.tables.iter().any(|&t| t >= case.tables.len())
+        || optimize(&case.query, &catalog).is_err()
+    {
         return Err(format!("not a valid query: {:?}", case.query));
     }
     let plan = planner(&case.query, &catalog);
@@ -183,9 +218,21 @@ fn caught(fault: usize) {
             planner(q, c)
         };
         let found = find_wrong_answer(&counted, seed, 3000);
-        check!(format!("fault {fault}, seed {seed}: at most 3000 questions"), calls.get() <= 3000, true);
-        check!(format!("fault {fault}, seed {seed}: found"), found.is_some(), true);
-        check!(format!("fault {fault}, seed {seed}: the case proves it"), proves_it(&planner, &found.unwrap()), Ok(()));
+        check!(
+            format!("fault {fault}, seed {seed}: at most 3000 questions"),
+            calls.get() <= 3000,
+            true
+        );
+        check!(
+            format!("fault {fault}, seed {seed}: found"),
+            found.is_some(),
+            true
+        );
+        check!(
+            format!("fault {fault}, seed {seed}: the case proves it"),
+            proves_it(&planner, &found.unwrap()),
+            Ok(())
+        );
     }
 }
 
@@ -239,8 +286,16 @@ fn correct_planners_with_unusual_choices_are_not_accused() {
             forced(kind, q, c)
         };
         let found = find_wrong_answer(&planner, 5 + kind as u64, 60);
-        check!(format!("forced join kind {kind}: {found:?}"), found.is_none(), true);
-        check!(format!("forced join kind {kind}: asked at most 60 times, and at least once"), (1..=60).contains(&calls.get()), true);
+        check!(
+            format!("forced join kind {kind}: {found:?}"),
+            found.is_none(),
+            true
+        );
+        check!(
+            format!("forced join kind {kind}: asked at most 60 times, and at least once"),
+            (1..=60).contains(&calls.get()),
+            true
+        );
     }
 }
 
@@ -248,7 +303,11 @@ fn correct_planners_with_unusual_choices_are_not_accused() {
 fn the_same_seed_finds_the_same_case() {
     let planner = |q: &Query, c: &Catalog| faulty(3, q, c);
     let show = |c: Option<Case>| format!("{c:?}");
-    check!("seed 9 twice", show(find_wrong_answer(&planner, 9, 3000)), show(find_wrong_answer(&planner, 9, 3000)));
+    check!(
+        "seed 9 twice",
+        show(find_wrong_answer(&planner, 9, 3000)),
+        show(find_wrong_answer(&planner, 9, 3000))
+    );
 }
 
 #[test]

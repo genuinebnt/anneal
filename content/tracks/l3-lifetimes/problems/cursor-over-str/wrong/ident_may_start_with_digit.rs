@@ -26,7 +26,10 @@ impl<'a> Cursor<'a> {
         let src = self.src;
         let start = self.skip_ws();
         let rest = &src[start..];
-        let len = rest.bytes().take_while(|c| c.is_ascii_alphanumeric() || *c == b'_').count();
+        let len = rest
+            .bytes()
+            .take_while(|c| c.is_ascii_alphanumeric() || *c == b'_')
+            .count();
         if len == 0 {
             return None;
         }

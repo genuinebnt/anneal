@@ -3,7 +3,6 @@ use solution::*;
 #[allow(unused_imports)]
 use anneal_prelude::Rng;
 
-
 #[allow(dead_code)]
 fn args(line: &str) -> Vec<Vec<u8>> {
     line.split(' ').map(|w| w.as_bytes().to_vec()).collect()
@@ -54,7 +53,11 @@ fn run(engine: &mut Engine, line: &str) -> Frame {
 #[allow(dead_code)]
 fn script(engine: &mut Engine, steps: &[(&str, Frame)]) {
     for (i, (line, want)) in steps.iter().enumerate() {
-        check!(format!("command {} of the script: {line}", i + 1), run(engine, line), want.clone());
+        check!(
+            format!("command {} of the script: {line}", i + 1),
+            run(engine, line),
+            want.clone()
+        );
     }
 }
 
@@ -78,59 +81,71 @@ fn a_key_with_a_time_limit() {
 
 #[test]
 fn expire_ttl_persist() {
-    script(&mut Engine::new(), &[
-        ("TTL k", int(-2)),
-        ("EXPIRE k 10", int(0)),
-        ("SET k v", ok()),
-        ("TTL k", int(-1)),
-        ("PERSIST k", int(0)),
-        ("EXPIRE k 10", int(1)),
-        ("TTL k", int(10)),
-        ("PTTL k", int(10000)),
-        ("PERSIST k", int(1)),
-        ("TTL k", int(-1)),
-        ("PEXPIRE k 1500", int(1)),
-        ("TTL k", int(2)),
-        ("PEXPIREAT k 400", int(1)),
-        ("PTTL k", int(400)),
-        ("EXPIRE k -1", int(1)),
-        ("EXISTS k", int(0)),
-    ]);
+    script(
+        &mut Engine::new(),
+        &[
+            ("TTL k", int(-2)),
+            ("EXPIRE k 10", int(0)),
+            ("SET k v", ok()),
+            ("TTL k", int(-1)),
+            ("PERSIST k", int(0)),
+            ("EXPIRE k 10", int(1)),
+            ("TTL k", int(10)),
+            ("PTTL k", int(10000)),
+            ("PERSIST k", int(1)),
+            ("TTL k", int(-1)),
+            ("PEXPIRE k 1500", int(1)),
+            ("TTL k", int(2)),
+            ("PEXPIREAT k 400", int(1)),
+            ("PTTL k", int(400)),
+            ("EXPIRE k -1", int(1)),
+            ("EXISTS k", int(0)),
+        ],
+    );
 }
 
 #[test]
 fn set_options() {
-    script(&mut Engine::new(), &[
-        ("SET k a XX", Frame::Null),
-        ("SET k a nx", ok()),
-        ("SET k b NX", Frame::Null),
-        ("SET k b XX EX 5", ok()),
-        ("TTL k", int(5)),
-        ("SET k c KEEPTTL", ok()),
-        ("TTL k", int(5)),
-        ("SET k d", ok()),
-        ("TTL k", int(-1)),
-        ("SET k e NX XX", err("ERR syntax error")),
-        ("SET k e EX", err("ERR syntax error")),
-        ("SET k e EX 0", err("ERR invalid expire time in 'set' command")),
-        ("GET k", bulk("d")),
-    ]);
+    script(
+        &mut Engine::new(),
+        &[
+            ("SET k a XX", Frame::Null),
+            ("SET k a nx", ok()),
+            ("SET k b NX", Frame::Null),
+            ("SET k b XX EX 5", ok()),
+            ("TTL k", int(5)),
+            ("SET k c KEEPTTL", ok()),
+            ("TTL k", int(5)),
+            ("SET k d", ok()),
+            ("TTL k", int(-1)),
+            ("SET k e NX XX", err("ERR syntax error")),
+            ("SET k e EX", err("ERR syntax error")),
+            (
+                "SET k e EX 0",
+                err("ERR invalid expire time in 'set' command"),
+            ),
+            ("GET k", bulk("d")),
+        ],
+    );
 }
 
 #[test]
 fn changing_a_value_keeps_its_time_limit() {
-    script(&mut Engine::new(), &[
-        ("SET n 1 PX 100", ok()),
-        ("INCR n", int(2)),
-        ("APPEND n 0", int(2)),
-        ("PTTL n", int(100)),
-        ("RPUSH l a", int(1)),
-        ("PEXPIRE l 200", int(1)),
-        ("RPUSH l b", int(2)),
-        ("PTTL l", int(200)),
-        ("RENAME l n", ok()),
-        ("PTTL n", int(200)),
-    ]);
+    script(
+        &mut Engine::new(),
+        &[
+            ("SET n 1 PX 100", ok()),
+            ("INCR n", int(2)),
+            ("APPEND n 0", int(2)),
+            ("PTTL n", int(100)),
+            ("RPUSH l a", int(1)),
+            ("PEXPIRE l 200", int(1)),
+            ("RPUSH l b", int(2)),
+            ("PTTL l", int(200)),
+            ("RENAME l n", ok()),
+            ("PTTL n", int(200)),
+        ],
+    );
 }
 
 #[test]
@@ -139,7 +154,15 @@ fn a_cycle_removes_keys_nobody_asks_for() {
     for i in 0..10 {
         run(&mut e, &format!("SET k{i} v PX 10"));
     }
-    check!("nothing has expired at 9", e.cycle(9, &mut Seeded(Rng::new(1))), 0);
-    check!("all ten go at 10", e.cycle(10, &mut Seeded(Rng::new(1))), 10);
+    check!(
+        "nothing has expired at 9",
+        e.cycle(9, &mut Seeded(Rng::new(1))),
+        0
+    );
+    check!(
+        "all ten go at 10",
+        e.cycle(10, &mut Seeded(Rng::new(1))),
+        10
+    );
     check!("none are left", e.cycle(10, &mut Seeded(Rng::new(1))), 0);
 }

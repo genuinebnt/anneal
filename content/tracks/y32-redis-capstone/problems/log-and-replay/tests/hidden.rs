@@ -3,7 +3,6 @@ use solution::*;
 #[allow(unused_imports)]
 use anneal_prelude::Rng;
 
-
 #[allow(dead_code)]
 fn args(line: &str) -> Vec<Vec<u8>> {
     line.split(' ').map(|w| w.as_bytes().to_vec()).collect()
@@ -59,7 +58,11 @@ fn say(core: &mut Core, id: ClientId, line: &str) -> Frame {
 #[allow(dead_code)]
 fn session(core: &mut Core, id: ClientId, steps: &[(&str, Frame)]) {
     for (i, (line, want)) in steps.iter().enumerate() {
-        check!(format!("client {id}, command {}: {line}", i + 1), say(core, id, line), want.clone());
+        check!(
+            format!("client {id}, command {}: {line}", i + 1),
+            say(core, id, line),
+            want.clone()
+        );
     }
 }
 #[allow(dead_code)]
@@ -70,7 +73,10 @@ fn queued() -> Frame {
 /// The frames meant for one client, in order.
 #[allow(dead_code)]
 fn to(out: &[Delivery], id: ClientId) -> Vec<Frame> {
-    out.iter().filter(|d| d.to == id).map(|d| d.frame.clone()).collect()
+    out.iter()
+        .filter(|d| d.to == id)
+        .map(|d| d.frame.clone())
+        .collect()
 }
 #[allow(dead_code)]
 fn send(core: &mut Core, id: ClientId, line: &str) -> Vec<Delivery> {
@@ -114,13 +120,21 @@ impl MemDisk {
     fn with(files: &[(&str, &[u8])]) -> MemDisk {
         let disk = MemDisk::default();
         for (name, data) in files {
-            let file = MemFile { data: data.to_vec(), synced: data.len() };
+            let file = MemFile {
+                data: data.to_vec(),
+                synced: data.len(),
+            };
             disk.0.lock().unwrap().files.insert(name.to_string(), file);
         }
         disk
     }
     fn file(&self, name: &str) -> Option<Vec<u8>> {
-        self.0.lock().unwrap().files.get(name).map(|f| f.data.clone())
+        self.0
+            .lock()
+            .unwrap()
+            .files
+            .get(name)
+            .map(|f| f.data.clone())
     }
     fn names(&self) -> Vec<String> {
         self.0.lock().unwrap().files.keys().cloned().collect()
@@ -148,7 +162,10 @@ impl MemDisk {
         let disk = MemDisk::default();
         for (name, file) in &state.files {
             let len = file.data.len().min(file.synced.saturating_add(extra));
-            let kept = MemFile { data: file.data[..len].to_vec(), synced: len };
+            let kept = MemFile {
+                data: file.data[..len].to_vec(),
+                synced: len,
+            };
             disk.0.lock().unwrap().files.insert(name.clone(), kept);
         }
         disk
@@ -158,7 +175,9 @@ impl MemDisk {
         let n = state.calls.len();
         state.calls.push(call);
         match state.fail_at {
-            Some(at) if n == at || (state.power_off && n > at) => Err(io::Error::from(io::ErrorKind::StorageFull)),
+            Some(at) if n == at || (state.power_off && n > at) => {
+                Err(io::Error::from(io::ErrorKind::StorageFull))
+            }
             _ => Ok(()),
         }
     }
@@ -184,13 +203,21 @@ impl Disk for MemDisk {
             Err(_) if first_failure => bytes.len() / 2,
             Err(_) => return result,
         };
-        state.files.entry(name.to_string()).or_default().data.extend_from_slice(&bytes[..keep]);
+        state
+            .files
+            .entry(name.to_string())
+            .or_default()
+            .data
+            .extend_from_slice(&bytes[..keep]);
         result
     }
     fn truncate(&mut self, name: &str, len: u64) -> io::Result<()> {
         let mut state = self.0.lock().unwrap();
         MemDisk::step(&mut state, format!("truncate {name}"))?;
-        let file = state.files.get_mut(name).ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?;
+        let file = state
+            .files
+            .get_mut(name)
+            .ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?;
         file.data.truncate(len as usize);
         file.synced = file.synced.min(file.data.len());
         Ok(())
@@ -198,14 +225,20 @@ impl Disk for MemDisk {
     fn sync(&mut self, name: &str) -> io::Result<()> {
         let mut state = self.0.lock().unwrap();
         MemDisk::step(&mut state, format!("sync {name}"))?;
-        let file = state.files.get_mut(name).ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?;
+        let file = state
+            .files
+            .get_mut(name)
+            .ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?;
         file.synced = file.data.len();
         Ok(())
     }
     fn rename(&mut self, from: &str, to: &str) -> io::Result<()> {
         let mut state = self.0.lock().unwrap();
         MemDisk::step(&mut state, format!("rename {from} {to}"))?;
-        let file = state.files.remove(from).ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?;
+        let file = state
+            .files
+            .remove(from)
+            .ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?;
         state.files.insert(to.to_string(), file);
         Ok(())
     }
@@ -221,17 +254,23 @@ impl Disk for MemDisk {
 #[allow(dead_code)]
 fn dump(core: &mut Core, now: u64) -> Vec<String> {
     let id = core.connect();
-    let Frame::Array(keys) = say_at(core, id, now, "KEYS *") else { panic!("KEYS * must reply with an array") };
+    let Frame::Array(keys) = say_at(core, id, now, "KEYS *") else {
+        panic!("KEYS * must reply with an array")
+    };
     let mut out = Vec::new();
     for key in keys {
-        let Frame::Bulk(key) = key else { panic!("a key must be a bulk string") };
+        let Frame::Bulk(key) = key else {
+            panic!("a key must be a bulk string")
+        };
         let mut ask = |words: &[&str]| {
             let mut command = vec![words[0].as_bytes().to_vec(), key.clone()];
             command.extend(words[1..].iter().map(|w| w.as_bytes().to_vec()));
             let reply = core.request(id, command, now);
             reply[0].frame.clone()
         };
-        let Frame::Simple(kind) = ask(&["TYPE"]) else { panic!("TYPE must reply with a simple string") };
+        let Frame::Simple(kind) = ask(&["TYPE"]) else {
+            panic!("TYPE must reply with a simple string")
+        };
         let value = match kind.as_str() {
             "string" => ask(&["GET"]),
             "list" => ask(&["LRANGE", "0", "-1"]),
@@ -241,7 +280,10 @@ fn dump(core: &mut Core, now: u64) -> Vec<String> {
             other => panic!("unknown type {other}"),
         };
         let ttl = ask(&["PTTL"]);
-        out.push(format!("{:?} {kind} {value:?} {ttl:?}", String::from_utf8_lossy(&key)));
+        out.push(format!(
+            "{:?} {kind} {value:?} {ttl:?}",
+            String::from_utf8_lossy(&key)
+        ));
     }
     core.disconnect(id);
     out
@@ -295,12 +337,23 @@ fn random_command(rng: &mut Rng, now: u64) -> String {
 /// Records written as lines.
 #[allow(dead_code)]
 fn lines(records: &[Vec<Vec<u8>>]) -> Vec<String> {
-    records.iter().map(|r| r.iter().map(|a| String::from_utf8_lossy(a).into_owned()).collect::<Vec<_>>().join(" ")).collect()
+    records
+        .iter()
+        .map(|r| {
+            r.iter()
+                .map(|a| String::from_utf8_lossy(a).into_owned())
+                .collect::<Vec<_>>()
+                .join(" ")
+        })
+        .collect()
 }
 /// The log's bytes for these commands.
 #[allow(dead_code)]
 fn log_of(commands: &[&str]) -> Vec<u8> {
-    commands.iter().flat_map(|c| encode_command(&args(c))).collect()
+    commands
+        .iter()
+        .flat_map(|c| encode_command(&args(c)))
+        .collect()
 }
 /// Runs a command and returns what it put in the log.
 #[allow(dead_code)]
@@ -312,7 +365,11 @@ fn logged(core: &mut Core, id: ClientId, now: u64, line: &str) -> Vec<String> {
 fn open(disk: &MemDisk) -> (Aof<MemDisk>, Core) {
     match Aof::open(disk.clone(), SyncPolicy::Always) {
         Ok(opened) => opened,
-        Err(e) => panic!("the log did not open: {e:?}, log {:?}", disk.file(AOF).map(|b| String::from_utf8_lossy(&b).into_owned())),
+        Err(e) => panic!(
+            "the log did not open: {e:?}, log {:?}",
+            disk.file(AOF)
+                .map(|b| String::from_utf8_lossy(&b).into_owned())
+        ),
     }
 }
 /// The dump of a core rebuilt from these bytes.
@@ -375,7 +432,11 @@ fn records_of_every_kind_of_write() {
         (10, "SUBSCRIBE c", &[]),
     ];
     for &(now, line, want) in cases {
-        check!(format!("at {now}: {line}"), logged(&mut core, a, now, line), want.iter().map(|s| s.to_string()).collect::<Vec<_>>());
+        check!(
+            format!("at {now}: {line}"),
+            logged(&mut core, a, now, line),
+            want.iter().map(|s| s.to_string()).collect::<Vec<_>>()
+        );
     }
 }
 
@@ -385,7 +446,11 @@ fn take_log_empties_the_list() {
     let a = core.connect();
     core.request(a, args("SET a 1"), 0);
     core.request(a, args("SET b 2"), 0);
-    check!("both, in order", lines(&core.take_log()), vec!["SET a 1".to_string(), "SET b 2".to_string()]);
+    check!(
+        "both, in order",
+        lines(&core.take_log()),
+        vec!["SET a 1".to_string(), "SET b 2".to_string()]
+    );
     check!("then nothing", core.take_log().len(), 0);
 }
 
@@ -395,16 +460,32 @@ fn every_way_of_finding_a_key_expired_logs_its_removal_once() {
         let mut core = Core::new();
         let a = core.connect();
         logged(&mut core, a, 0, "SET k v PX 10");
-        check!(line, logged(&mut core, a, 10, line), vec!["DEL k".to_string()]);
-        check!(format!("{line} again"), logged(&mut core, a, 10, line), Vec::<String>::new());
+        check!(
+            line,
+            logged(&mut core, a, 10, line),
+            vec!["DEL k".to_string()]
+        );
+        check!(
+            format!("{line} again"),
+            logged(&mut core, a, 10, line),
+            Vec::<String>::new()
+        );
     }
     let mut core = Core::new();
     let a = core.connect();
     logged(&mut core, a, 0, "SET k v PX 10");
     check!("cycle", core.cycle(10, &mut Seeded(Rng::new(4))), 1);
-    check!("cycle's record", lines(&core.take_log()), vec!["DEL k".to_string()]);
+    check!(
+        "cycle's record",
+        lines(&core.take_log()),
+        vec!["DEL k".to_string()]
+    );
     logged(&mut core, a, 0, "SET j v PX 10");
-    check!("a refused command can still remove", logged(&mut core, a, 10, "RENAME j k"), vec!["DEL j".to_string()]);
+    check!(
+        "a refused command can still remove",
+        logged(&mut core, a, 10, "RENAME j k"),
+        vec!["DEL j".to_string()]
+    );
 }
 
 #[test]
@@ -412,10 +493,30 @@ fn blocking_pops_are_logged_as_plain_pops() {
     let mut core = Core::new();
     let [a, b] = clients(&mut core);
     logged(&mut core, a, 0, "RPUSH q 1");
-    check!("a pop that answers at once", logged(&mut core, a, 0, "BLPOP none q 0"), vec!["LPOP q".to_string()]);
-    check!("blocking logs nothing", logged(&mut core, a, 0, "BRPOP q 0"), Vec::<String>::new());
-    check!("the push, then the pop it served", logged(&mut core, b, 0, "RPUSH q 2 3"), vec!["RPUSH q 2 3".to_string(), "RPOP q".to_string()]);
-    check!("a timeout logs nothing", { core.request(a, args("BLPOP x 1"), 0); core.tick(5000); core.take_log().len() }, 0);
+    check!(
+        "a pop that answers at once",
+        logged(&mut core, a, 0, "BLPOP none q 0"),
+        vec!["LPOP q".to_string()]
+    );
+    check!(
+        "blocking logs nothing",
+        logged(&mut core, a, 0, "BRPOP q 0"),
+        Vec::<String>::new()
+    );
+    check!(
+        "the push, then the pop it served",
+        logged(&mut core, b, 0, "RPUSH q 2 3"),
+        vec!["RPUSH q 2 3".to_string(), "RPOP q".to_string()]
+    );
+    check!(
+        "a timeout logs nothing",
+        {
+            core.request(a, args("BLPOP x 1"), 0);
+            core.tick(5000);
+            core.take_log().len()
+        },
+        0
+    );
 }
 
 #[test]
@@ -431,21 +532,47 @@ fn how_a_transaction_is_wrapped() {
         }
         logged(&mut core, a, 0, "EXEC")
     };
-    check!("nothing to log", transaction(&["GET text", "PING"]), Vec::<String>::new());
-    check!("one record needs no wrapping", transaction(&["GET text", "SET a 1", "INCR text"]), vec!["SET a 1".to_string()]);
-    let two = ["MULTI", "SET a 1", "LPUSH l x", "EXEC"].map(String::from).to_vec();
-    check!("two records, a failed command between them", transaction(&["SET a 1", "INCR text", "LPUSH l x"]), two);
-    let popped = ["MULTI", "RPUSH l x", "LPOP l", "EXEC"].map(String::from).to_vec();
-    check!("a blocking pop inside", transaction(&["RPUSH l x", "BLPOP l 0"]), popped);
-    check!("two records from one command", {
-        let mut core = Core::new();
-        let a = core.connect();
-        core.request(a, args("SET n 1 PX 5"), 0);
-        core.take_log();
-        core.request(a, args("MULTI"), 0);
-        core.request(a, args("INCR n"), 0);
-        logged(&mut core, a, 9, "EXEC")
-    }, ["MULTI", "DEL n", "INCR n", "EXEC"].map(String::from).to_vec());
+    check!(
+        "nothing to log",
+        transaction(&["GET text", "PING"]),
+        Vec::<String>::new()
+    );
+    check!(
+        "one record needs no wrapping",
+        transaction(&["GET text", "SET a 1", "INCR text"]),
+        vec!["SET a 1".to_string()]
+    );
+    let two = ["MULTI", "SET a 1", "LPUSH l x", "EXEC"]
+        .map(String::from)
+        .to_vec();
+    check!(
+        "two records, a failed command between them",
+        transaction(&["SET a 1", "INCR text", "LPUSH l x"]),
+        two
+    );
+    let popped = ["MULTI", "RPUSH l x", "LPOP l", "EXEC"]
+        .map(String::from)
+        .to_vec();
+    check!(
+        "a blocking pop inside",
+        transaction(&["RPUSH l x", "BLPOP l 0"]),
+        popped
+    );
+    check!(
+        "two records from one command",
+        {
+            let mut core = Core::new();
+            let a = core.connect();
+            core.request(a, args("SET n 1 PX 5"), 0);
+            core.take_log();
+            core.request(a, args("MULTI"), 0);
+            core.request(a, args("INCR n"), 0);
+            logged(&mut core, a, 9, "EXEC")
+        },
+        ["MULTI", "DEL n", "INCR n", "EXEC"]
+            .map(String::from)
+            .to_vec()
+    );
 }
 
 #[test]
@@ -456,7 +583,9 @@ fn a_served_pop_comes_after_the_whole_transaction() {
     core.request(b, args("MULTI"), 0);
     core.request(b, args("RPUSH q 1"), 0);
     core.request(b, args("SET x 1"), 0);
-    let want = ["MULTI", "RPUSH q 1", "SET x 1", "EXEC", "LPOP q"].map(String::from).to_vec();
+    let want = ["MULTI", "RPUSH q 1", "SET x 1", "EXEC", "LPOP q"]
+        .map(String::from)
+        .to_vec();
     check!("EXEC", logged(&mut core, b, 0, "EXEC"), want);
 }
 
@@ -466,14 +595,31 @@ fn writing_makes_one_append_and_syncs_as_the_policy_says() {
         let disk = MemDisk::default();
         let (mut log, _) = Aof::open(disk.clone(), policy).expect("open an empty disk");
         let before = disk.calls().len();
-        log.write(&[args("SET a 1"), args("SET b 2")]).expect("write");
+        log.write(&[args("SET a 1"), args("SET b 2")])
+            .expect("write");
         log.write(&[]).expect("an empty write");
         log.write(&[args("DEL a")]).expect("write");
-        check!(format!("{policy:?}: the file"), disk.file(AOF), Some(log_of(&["SET a 1", "SET b 2", "DEL a"])));
+        check!(
+            format!("{policy:?}: the file"),
+            disk.file(AOF),
+            Some(log_of(&["SET a 1", "SET b 2", "DEL a"]))
+        );
         let calls = disk.calls()[before..].to_vec();
-        check!(format!("{policy:?}: appends in {calls:?}"), calls.iter().filter(|c| c.starts_with("append")).count(), 2);
-        check!(format!("{policy:?}: syncs in {calls:?}"), calls.iter().filter(|c| c.starts_with("sync")).count(), syncs);
-        check!(format!("{policy:?}: each sync follows its append"), calls.first().map(|c| c.starts_with("append")), Some(true));
+        check!(
+            format!("{policy:?}: appends in {calls:?}"),
+            calls.iter().filter(|c| c.starts_with("append")).count(),
+            2
+        );
+        check!(
+            format!("{policy:?}: syncs in {calls:?}"),
+            calls.iter().filter(|c| c.starts_with("sync")).count(),
+            syncs
+        );
+        check!(
+            format!("{policy:?}: each sync follows its append"),
+            calls.first().map(|c| c.starts_with("append")),
+            Some(true)
+        );
     }
 }
 
@@ -485,16 +631,32 @@ fn after_a_failed_write_the_log_takes_no_more() {
         log.write(&[args("SET a 1")]).expect("write");
         disk.fail_in(failing, false);
         let result = log.write(&[args("SET b 2")]);
-        check!(format!("call {failing} fails: {result:?}"), matches!(result, Err(AofError::Io(_))), true);
+        check!(
+            format!("call {failing} fails: {result:?}"),
+            matches!(result, Err(AofError::Io(_))),
+            true
+        );
         disk.heal();
         let calls = disk.calls().len();
         let result = log.write(&[args("SET c 3")]);
-        check!(format!("then {result:?}"), matches!(result, Err(AofError::Broken)), true);
+        check!(
+            format!("then {result:?}"),
+            matches!(result, Err(AofError::Broken)),
+            true
+        );
         check!("without touching the disk", disk.calls().len(), calls);
-        check!("an empty write is refused too", matches!(log.write(&[]), Err(AofError::Broken)), true);
+        check!(
+            "an empty write is refused too",
+            matches!(log.write(&[]), Err(AofError::Broken)),
+            true
+        );
         // whatever reached the file opens again
         let (_, mut core) = open(&disk);
-        check!("the first record survived", dump(&mut core, 0).iter().any(|k| k.starts_with("\"a\"")), true);
+        check!(
+            "the first record survived",
+            dump(&mut core, 0).iter().any(|k| k.starts_with("\"a\"")),
+            true
+        );
     }
 }
 
@@ -510,18 +672,36 @@ fn an_empty_or_missing_log_is_an_empty_server() {
 
 #[test]
 fn replaying_logs_nothing_and_leaves_a_whole_log_alone() {
-    let bytes = log_of(&["SET a 1 PXAT 50", "MULTI", "INCR a", "DEL a", "EXEC", "RPUSH l x", "LPOP l"]);
+    let bytes = log_of(&[
+        "SET a 1 PXAT 50",
+        "MULTI",
+        "INCR a",
+        "DEL a",
+        "EXEC",
+        "RPUSH l x",
+        "LPOP l",
+    ]);
     let disk = MemDisk::with(&[(AOF, &bytes)]);
     let (_, mut core) = open(&disk);
     check!("nothing to log", core.take_log().len(), 0);
-    check!("untouched", (disk.file(AOF), disk.calls().len()), (Some(bytes), 0));
+    check!(
+        "untouched",
+        (disk.file(AOF), disk.calls().len()),
+        (Some(bytes), 0)
+    );
     check!("no keys", dump(&mut core, 0), Vec::<String>::new());
 }
 
 #[test]
 fn the_log_decides_what_expired_not_the_clock() {
     // k was alive when the later commands ran, whatever the time is now
-    let bytes = log_of(&["RPUSH k a", "PEXPIREAT k 1000", "RPUSH k b", "SET n 5 PXAT 1000", "INCR n"]);
+    let bytes = log_of(&[
+        "RPUSH k a",
+        "PEXPIREAT k 1000",
+        "RPUSH k b",
+        "SET n 5 PXAT 1000",
+        "INCR n",
+    ]);
     let now_500 = vec![
         format!("{:?} list {:?} {:?}", "k", arr(&["a", "b"]), int(500)),
         format!("{:?} string {:?} {:?}", "n", bulk("6"), int(500)),
@@ -550,13 +730,25 @@ fn every_cut_of_a_log_opens_to_whole_records_and_transactions() {
         let disk = MemDisk::with(&[(AOF, &whole[..cut])]);
         let (mut log, mut core) = open(&disk);
         let good = *ends.iter().filter(|&&e| e <= cut).max().unwrap();
-        check!(format!("cut at {cut}: the file"), disk.file(AOF), Some(whole[..good].to_vec()));
-        check!(format!("cut at {cut}: the keys"), dump(&mut core, 0), reopened(&whole[..good], 0));
+        check!(
+            format!("cut at {cut}: the file"),
+            disk.file(AOF),
+            Some(whole[..good].to_vec())
+        );
+        check!(
+            format!("cut at {cut}: the keys"),
+            dump(&mut core, 0),
+            reopened(&whole[..good], 0)
+        );
         // and new records go on cleanly from there
         log.write(&[args("SET after cut")]).expect("write");
         let mut want = whole[..good].to_vec();
         want.extend(log_of(&["SET after cut"]));
-        check!(format!("cut at {cut}: after another write"), reopened(&disk.file(AOF).unwrap(), 0), reopened(&want, 0));
+        check!(
+            format!("cut at {cut}: after another write"),
+            reopened(&disk.file(AOF).unwrap(), 0),
+            reopened(&want, 0)
+        );
     }
 }
 
@@ -573,8 +765,14 @@ fn damage_is_not_a_torn_end() {
         ("EXEC with no MULTI", log_of(&["EXEC"])),
         ("MULTI inside MULTI", log_of(&["MULTI", "MULTI"])),
         ("an unknown command", log_of(&["NOPE x"])),
-        ("a command that fails", log_of(&["INCR text", "SET text v", "LPUSH text x"])),
-        ("a command that fails in a transaction", log_of(&["SET t v", "MULTI", "LPUSH t x", "EXEC"])),
+        (
+            "a command that fails",
+            log_of(&["INCR text", "SET text v", "LPUSH text x"]),
+        ),
+        (
+            "a command that fails in a transaction",
+            log_of(&["SET t v", "MULTI", "LPUSH t x", "EXEC"]),
+        ),
     ];
     for (what, bad) in damaged {
         // the damage is followed by a good record, so it cannot be a torn end
@@ -584,10 +782,18 @@ fn damage_is_not_a_torn_end() {
         let disk = MemDisk::with(&[(AOF, &bytes)]);
         let result = Aof::open(disk.clone(), SyncPolicy::Never).map(|_| ());
         match result {
-            Err(AofError::Corrupt(at)) => check!(format!("{what}: where"), at >= good.len() as u64 && at < (good.len() + bad.len()) as u64, true),
+            Err(AofError::Corrupt(at)) => check!(
+                format!("{what}: where"),
+                at >= good.len() as u64 && at < (good.len() + bad.len()) as u64,
+                true
+            ),
             other => panic!("{what}: expected Corrupt, got {other:?}"),
         }
-        check!(format!("{what}: the file is left alone"), disk.file(AOF), Some(bytes));
+        check!(
+            format!("{what}: the file is left alone"),
+            disk.file(AOF),
+            Some(bytes)
+        );
     }
 }
 
@@ -608,7 +814,11 @@ fn a_disk_that_cannot_be_read_is_an_error() {
     let disk = MemDisk::with(&[(AOF, b"*1\r\n")]);
     disk.fail_in(0, true);
     let result = Aof::open(disk, SyncPolicy::Always).map(|_| ());
-    check!(format!("{result:?}"), matches!(result, Err(AofError::Io(_))), true);
+    check!(
+        format!("{result:?}"),
+        matches!(result, Err(AofError::Io(_))),
+        true
+    );
 }
 
 #[test]
@@ -624,7 +834,11 @@ fn values_larger_than_a_clients_limit_replay() {
     let (mut log, _) = open(&disk);
     log.write(&core.take_log()).expect("write");
     let (_, mut again) = open(&disk);
-    check!("both came back", dump(&mut again, 0) == dump(&mut core, 0), true);
+    check!(
+        "both came back",
+        dump(&mut again, 0) == dump(&mut core, 0),
+        true
+    );
 }
 
 #[test]
@@ -661,12 +875,20 @@ fn random_histories_replay_to_the_same_keys() {
             let (_, mut again) = open(&disk);
             // compare on copies, so that looking does not change either side
             let (_, mut also) = open(&disk);
-            check!(format!("run {run_number}: two restarts agree at {later}, after {history:?}"), dump(&mut again, later), dump(&mut also, later));
+            check!(
+                format!("run {run_number}: two restarts agree at {later}, after {history:?}"),
+                dump(&mut again, later),
+                dump(&mut also, later)
+            );
             if later == now + 1000 {
                 check!(format!("run {run_number}: a restart at {later} matches the running server, after {history:?}"), dump(&mut also, later), dump(&mut core, later));
             }
         }
         let (_, mut again) = open(&disk);
-        check!(format!("run {run_number}: a restart at {now} matches, after {history:?}"), dump(&mut again, now), dump(&mut core, now));
+        check!(
+            format!("run {run_number}: a restart at {now} matches, after {history:?}"),
+            dump(&mut again, now),
+            dump(&mut core, now)
+        );
     }
 }

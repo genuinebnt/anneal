@@ -33,19 +33,31 @@ fn names<O: Order>(v: &SortedVec<Job, O>) -> Vec<&'static str> {
 #[test]
 fn contains() {
     let v: SortedVec<i32> = vec![9, 1, 5].into_iter().collect();
-    check!(r#"[1, 5, 9] contains 5 and 6"#, (v.contains(&5), v.contains(&6)), (true, false));
+    check!(
+        r#"[1, 5, 9] contains 5 and 6"#,
+        (v.contains(&5), v.contains(&6)),
+        (true, false)
+    );
 }
 
 #[test]
 fn contains_desc() {
     let v: SortedVec<i32, Desc> = vec![9, 1, 5].into_iter().collect();
-    check!(r#"Desc [1, 5, 9] contains 1 and 0"#, (v.contains(&1), v.contains(&0)), (true, false));
+    check!(
+        r#"Desc [1, 5, 9] contains 1 and 0"#,
+        (v.contains(&1), v.contains(&0)),
+        (true, false)
+    );
 }
 
 #[test]
 fn empty() {
     let v: SortedVec<String> = SortedVec::new();
-    check!(r#"new SortedVec<String>"#, (v.as_slice().len(), v.contains(&String::new())), (0, false));
+    check!(
+        r#"new SortedVec<String>"#,
+        (v.as_slice().len(), v.contains(&String::new())),
+        (0, false)
+    );
 }
 
 #[test]
@@ -54,36 +66,68 @@ fn strings() {
     for w in ["pear", "Apple", "fig"] {
         v.insert(w);
     }
-    check!(r#"insert "pear", "Apple", "fig""#, v.as_slice(), ["Apple", "fig", "pear"]);
+    check!(
+        r#"insert "pear", "Apple", "fig""#,
+        v.as_slice(),
+        ["Apple", "fig", "pear"]
+    );
 }
 
 #[test]
 fn your_own_strategy() {
-    let v: SortedVec<Job, Unordered> = vec![Job(2, "x"), Job(0, "y"), Job(1, "z")].into_iter().collect();
-    check!(r#"Unordered keeps insertion order"#, names(&v), vec!["x", "y", "z"]);
+    let v: SortedVec<Job, Unordered> = vec![Job(2, "x"), Job(0, "y"), Job(1, "z")]
+        .into_iter()
+        .collect();
+    check!(
+        r#"Unordered keeps insertion order"#,
+        names(&v),
+        vec!["x", "y", "z"]
+    );
 }
 
 #[test]
 fn reorder_back_and_forth() {
     let v: SortedVec<i32> = vec![2, 1, 3].into_iter().collect();
-    check!(r#"[2, 1, 3] asc -> desc -> asc"#, v.reorder::<Desc>().reorder::<Asc>().as_slice().to_vec(), vec![1, 2, 3]);
+    check!(
+        r#"[2, 1, 3] asc -> desc -> asc"#,
+        v.reorder::<Desc>().reorder::<Asc>().as_slice().to_vec(),
+        vec![1, 2, 3]
+    );
 }
 
 #[test]
 fn duplicates_in_desc() {
-    let v: SortedVec<Job, Desc> = vec![Job(0, "a"), Job(1, "b"), Job(0, "c")].into_iter().collect();
-    check!(r#"Desc jobs (0, a), (1, b), (0, c)"#, names(&v), vec!["b", "a", "c"]);
+    let v: SortedVec<Job, Desc> = vec![Job(0, "a"), Job(1, "b"), Job(0, "c")]
+        .into_iter()
+        .collect();
+    check!(
+        r#"Desc jobs (0, a), (1, b), (0, c)"#,
+        names(&v),
+        vec!["b", "a", "c"]
+    );
 }
 
 #[test]
 fn zero_sized_strategies() {
-    check!(r#"size_of Asc, Desc, Unordered"#, (std::mem::size_of::<Asc>(), std::mem::size_of::<Desc>(), std::mem::size_of::<Unordered>()), (0, 0, 0));
+    check!(
+        r#"size_of Asc, Desc, Unordered"#,
+        (
+            std::mem::size_of::<Asc>(),
+            std::mem::size_of::<Desc>(),
+            std::mem::size_of::<Unordered>()
+        ),
+        (0, 0, 0)
+    );
 }
 
 #[test]
 fn extremes() {
     let v: SortedVec<i64> = vec![i64::MAX, i64::MIN, 0].into_iter().collect();
-    check!(r#"i64::MIN, i64::MAX, 0"#, v.as_slice(), [i64::MIN, 0, i64::MAX]);
+    check!(
+        r#"i64::MIN, i64::MAX, 0"#,
+        v.as_slice(),
+        [i64::MIN, 0, i64::MAX]
+    );
 }
 
 #[test]
@@ -102,8 +146,21 @@ fn random_vs_stable_sort() {
         want_desc.sort_by(|a, b| b.0.cmp(&a.0));
         let probe = Job(rng.int(0, 4) as u8, "?");
         let has = pris.contains(&probe.0);
-        check!(format!("priorities = {pris:?}, probe = {}", probe.0), (names(&asc), names(&desc), asc.contains(&probe), desc.contains(&probe)),
-               (want_asc.iter().map(|j| j.1).collect::<Vec<_>>(), want_desc.iter().map(|j| j.1).collect::<Vec<_>>(), has, has));
+        check!(
+            format!("priorities = {pris:?}, probe = {}", probe.0),
+            (
+                names(&asc),
+                names(&desc),
+                asc.contains(&probe),
+                desc.contains(&probe)
+            ),
+            (
+                want_asc.iter().map(|j| j.1).collect::<Vec<_>>(),
+                want_desc.iter().map(|j| j.1).collect::<Vec<_>>(),
+                has,
+                has
+            )
+        );
     }
 }
 
@@ -112,7 +169,11 @@ fn scale_insert_and_lookup() {
     let n = 200_000u64;
     let v: SortedVec<u64> = (0..n).map(|x| x * 2).collect();
     let found = (0..2 * n).filter(|x| v.contains(x)).count();
-    check!("200000 sorted inserts, 400000 lookups", (v.as_slice().len(), found), (200_000, 200_000));
+    check!(
+        "200000 sorted inserts, 400000 lookups",
+        (v.as_slice().len(), found),
+        (200_000, 200_000)
+    );
 }
 
 std::thread_local! {

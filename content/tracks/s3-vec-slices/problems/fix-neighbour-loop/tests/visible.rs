@@ -12,7 +12,11 @@ fn one() {
 
 #[test]
 fn four() {
-    check!(r#"v = [1, 2, 3, 4]"#, pair_sums(&[1, 2, 3, 4]), vec![3, 5, 7]);
+    check!(
+        r#"v = [1, 2, 3, 4]"#,
+        pair_sums(&[1, 2, 3, 4]),
+        vec![3, 5, 7]
+    );
 }
 
 #[test]

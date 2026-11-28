@@ -9,8 +9,16 @@ fn two_names_one_item() {
     let mut shelf = Shelf::new();
     shelf.add("beach", Photo(1)).unwrap();
     check!("also", shelf.also("beach", "holiday"), Ok(()));
-    check!("both", (shelf.get("beach"), shelf.get("holiday")), (Some(&Photo(1)), Some(&Photo(1))));
-    check!("names and items", (shelf.names_of("holiday"), shelf.len()), (2, 1));
+    check!(
+        "both",
+        (shelf.get("beach"), shelf.get("holiday")),
+        (Some(&Photo(1)), Some(&Photo(1)))
+    );
+    check!(
+        "names and items",
+        (shelf.names_of("holiday"), shelf.len()),
+        (2, 1)
+    );
 }
 
 #[test]
@@ -38,15 +46,35 @@ fn renaming_onto_another_item_replaces_it() {
     shelf.add("new", Photo(2)).unwrap();
     shelf.add("old", Photo(1)).unwrap();
     check!("rename", shelf.rename("new", "old"), Ok(Some(Photo(1))));
-    check!("now", (shelf.get("old"), shelf.get("new")), (Some(&Photo(2)), None));
+    check!(
+        "now",
+        (shelf.get("old"), shelf.get("new")),
+        (Some(&Photo(2)), None)
+    );
 }
 
 #[test]
 fn errors() {
     let mut shelf = Shelf::new();
     shelf.add("a", Photo(1)).unwrap();
-    check!("add a taken name", shelf.add("a", Photo(2)), Err(ShelfError::Taken));
-    check!("second name for nothing", shelf.also("no", "x"), Err(ShelfError::Missing));
-    check!("remove nothing", shelf.remove("no"), Err(ShelfError::Missing));
-    check!("rename nothing", shelf.rename("no", "a"), Err(ShelfError::Missing));
+    check!(
+        "add a taken name",
+        shelf.add("a", Photo(2)),
+        Err(ShelfError::Taken)
+    );
+    check!(
+        "second name for nothing",
+        shelf.also("no", "x"),
+        Err(ShelfError::Missing)
+    );
+    check!(
+        "remove nothing",
+        shelf.remove("no"),
+        Err(ShelfError::Missing)
+    );
+    check!(
+        "rename nothing",
+        shelf.rename("no", "a"),
+        Err(ShelfError::Missing)
+    );
 }

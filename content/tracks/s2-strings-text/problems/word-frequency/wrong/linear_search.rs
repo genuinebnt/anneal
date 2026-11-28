@@ -5,7 +5,9 @@ pub fn word_frequencies<R: BufRead>(input: R) -> io::Result<Vec<(String, u32)>> 
     for line in input.lines() {
         let line = line?;
         for raw in line.split_whitespace() {
-            let word = raw.trim_matches(|c: char| !c.is_alphanumeric()).to_lowercase();
+            let word = raw
+                .trim_matches(|c: char| !c.is_alphanumeric())
+                .to_lowercase();
             if word.is_empty() {
                 continue;
             }

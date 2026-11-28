@@ -31,7 +31,11 @@ fn synced_writes_survive_every_cut() {
     disk.write_block(2, &filled(7)).unwrap();
     disk.sync().unwrap();
     for mode in [CrashMode::Prefix, CrashMode::Chaos(1), CrashMode::Chaos(2)] {
-        check!(format!("{mode:?}"), sectors(&disk.post_crash_image(mode), 2), Some([7; 8]));
+        check!(
+            format!("{mode:?}"),
+            sectors(&disk.post_crash_image(mode), 2),
+            Some([7; 8])
+        );
     }
 }
 
@@ -52,7 +56,11 @@ fn a_clean_cut_keeps_every_write_in_order() {
     disk.write_block(1, &filled(2)).unwrap();
     disk.write_block(3, &filled(9)).unwrap();
     let image = disk.post_crash_image(CrashMode::Prefix);
-    check!("blocks 1 and 3", (sectors(&image, 1), sectors(&image, 3)), (Some([2; 8]), Some([9; 8])));
+    check!(
+        "blocks 1 and 3",
+        (sectors(&image, 1), sectors(&image, 3)),
+        (Some([2; 8]), Some([9; 8]))
+    );
     check!("four blocks", image.len(), 4 * BS);
 }
 
@@ -62,8 +70,16 @@ fn an_armed_disk_dies_at_its_write() {
     disk.arm(Some(2));
     check!("first", disk.write_block(0, &filled(1)), Ok(()));
     check!("second", disk.write_block(1, &filled(1)), Ok(()));
-    check!("third", disk.write_block(2, &filled(1)), Err(FsError::Crashed));
-    check!("read afterwards", disk.read_block(0, &mut zero_block()), Err(FsError::Crashed));
+    check!(
+        "third",
+        disk.write_block(2, &filled(1)),
+        Err(FsError::Crashed)
+    );
+    check!(
+        "read afterwards",
+        disk.read_block(0, &mut zero_block()),
+        Err(FsError::Crashed)
+    );
     check!("sync afterwards", disk.sync(), Err(FsError::Crashed));
     check!("writes that succeeded", disk.writes(), 2);
 }
@@ -76,6 +92,10 @@ fn the_same_seed_gives_the_same_disk() {
     }
     for seed in 0..20 {
         let a = disk.post_crash_image(CrashMode::Chaos(seed));
-        check!(format!("seed {seed}"), a == disk.post_crash_image(CrashMode::Chaos(seed)), true);
+        check!(
+            format!("seed {seed}"),
+            a == disk.post_crash_image(CrashMode::Chaos(seed)),
+            true
+        );
     }
 }

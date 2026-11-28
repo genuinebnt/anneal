@@ -4,7 +4,16 @@ use solution::*;
 #[allow(dead_code)]
 fn sample(n: usize) -> Vec<Entry> {
     (0..n)
-        .map(|i| (format!("k{:04}", i * 2).into_bytes(), if i % 5 == 4 { None } else { Some(format!("value {i}").into_bytes()) }))
+        .map(|i| {
+            (
+                format!("k{:04}", i * 2).into_bytes(),
+                if i % 5 == 4 {
+                    None
+                } else {
+                    Some(format!("value {i}").into_bytes())
+                },
+            )
+        })
         .collect()
 }
 
@@ -75,25 +84,56 @@ impl Drop for TempDir {
 fn write_open_and_get() {
     let dir = TempDir::new("sst-basic");
     let written = SsTable::write(dir.path(), 7, &sample(40)).unwrap();
-    check!("the path", written.path().to_path_buf(), dir.join("sst_000007.sst"));
+    check!(
+        "the path",
+        written.path().to_path_buf(),
+        dir.join("sst_000007.sst")
+    );
     let t = SsTable::open(written.path(), 7).unwrap();
-    check!("a value, a delete, a key between and a key after", (looked_up(&t, b"k0000"), looked_up(&t, b"k0008"), looked_up(&t, b"k0001"), looked_up(&t, b"z")),
-        (Some(Some(Some(b"value 0".to_vec()))), Some(Some(None)), Some(None), Some(None)));
+    check!(
+        "a value, a delete, a key between and a key after",
+        (
+            looked_up(&t, b"k0000"),
+            looked_up(&t, b"k0008"),
+            looked_up(&t, b"k0001"),
+            looked_up(&t, b"z")
+        ),
+        (
+            Some(Some(Some(b"value 0".to_vec()))),
+            Some(Some(None)),
+            Some(None),
+            Some(None)
+        )
+    );
 }
 
 #[test]
 fn read_all_returns_what_was_written() {
     let dir = TempDir::new("sst-all");
     let written = SsTable::write(dir.path(), 1, &sample(35)).unwrap();
-    check!("35 entries", SsTable::open(written.path(), 1).unwrap().read_all().unwrap(), sample(35));
+    check!(
+        "35 entries",
+        SsTable::open(written.path(), 1)
+            .unwrap()
+            .read_all()
+            .unwrap(),
+        sample(35)
+    );
 }
 
 #[test]
 fn no_temporary_file_remains() {
     let dir = TempDir::new("sst-names");
     SsTable::write(dir.path(), 12, &sample(3)).unwrap();
-    let names: Vec<String> = std::fs::read_dir(dir.path()).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
-    check!("files after one write", names, vec!["sst_000012.sst".to_string()]);
+    let names: Vec<String> = std::fs::read_dir(dir.path())
+        .unwrap()
+        .map(|e| e.unwrap().file_name().into_string().unwrap())
+        .collect();
+    check!(
+        "files after one write",
+        names,
+        vec!["sst_000012.sst".to_string()]
+    );
 }
 
 #[test]
@@ -104,9 +144,21 @@ fn the_footer() {
     let f = &bytes[bytes.len() - 32..];
     let data_end = *record_offsets(&sample(20)).last().unwrap() as u64;
     // the index has two keys of five bytes: 4 + 2 * (4 + 5 + 8)
-    let numbers = [u64::from_le_bytes(f[0..8].try_into().unwrap()), u64::from_le_bytes(f[8..16].try_into().unwrap()), u64::from_le_bytes(f[16..24].try_into().unwrap())];
-    check!("data end, filter start, record count", numbers, [data_end, data_end + 38, 20]);
-    check!("the last four bytes", f[28..].to_vec(), 0x5353_5431u32.to_le_bytes().to_vec());
+    let numbers = [
+        u64::from_le_bytes(f[0..8].try_into().unwrap()),
+        u64::from_le_bytes(f[8..16].try_into().unwrap()),
+        u64::from_le_bytes(f[16..24].try_into().unwrap()),
+    ];
+    check!(
+        "data end, filter start, record count",
+        numbers,
+        [data_end, data_end + 38, 20]
+    );
+    check!(
+        "the last four bytes",
+        f[28..].to_vec(),
+        0x5353_5431u32.to_le_bytes().to_vec()
+    );
 }
 
 #[test]
@@ -116,5 +168,9 @@ fn a_flipped_byte_is_noticed() {
     let mut bytes = std::fs::read(t.path()).unwrap();
     bytes[3] ^= 1;
     std::fs::write(t.path(), bytes).unwrap();
-    check!("one bit in the data", matches!(SsTable::open(t.path(), 1), Err(KvError::Corrupt(_))), true);
+    check!(
+        "one bit in the data",
+        matches!(SsTable::open(t.path(), 1), Err(KvError::Corrupt(_))),
+        true
+    );
 }

@@ -1,9 +1,12 @@
 use solution::*;
 
-
 #[allow(dead_code)]
 fn lim() -> Limits {
-    Limits { max_bytes: 10, max_items: 3, max_depth: 3 }
+    Limits {
+        max_bytes: 10,
+        max_items: 3,
+        max_depth: 3,
+    }
 }
 #[allow(dead_code)]
 fn read(input: &str) -> Result<Option<(Value, usize)>, Error> {
@@ -11,10 +14,12 @@ fn read(input: &str) -> Result<Option<(Value, usize)>, Error> {
 }
 #[allow(dead_code)]
 fn whole(input: &str) -> Result<Option<Value>, Error> {
-    read(input).map(|r| r.map(|(v, used)| {
-        assert_eq!(used, input.len(), "all of {input:?} belongs to the value");
-        v
-    }))
+    read(input).map(|r| {
+        r.map(|(v, used)| {
+            assert_eq!(used, input.len(), "all of {input:?} belongs to the value");
+            v
+        })
+    })
 }
 #[allow(dead_code)]
 fn text(s: &str) -> Value {
@@ -24,7 +29,11 @@ fn text(s: &str) -> Value {
 #[allow(dead_code)]
 fn refused_at_the_last_byte(bad: &str, error: Error) {
     for cut in 0..bad.len() {
-        check!(format!("the first {cut} bytes of {bad:?} could still be valid"), decode(&bad.as_bytes()[..cut], &lim()), Ok(None));
+        check!(
+            format!("the first {cut} bytes of {bad:?} could still be valid"),
+            decode(&bad.as_bytes()[..cut], &lim()),
+            Ok(None)
+        );
     }
     check!(format!("{bad:?}"), read(bad), Err(error));
 }
@@ -34,7 +43,14 @@ fn the_three_kinds() {
     check!("an integer", whole("i-42e"), Ok(Some(Value::Int(-42))));
     check!("bytes", whole("5:he:ll"), Ok(Some(text("he:ll"))));
     check!("no bytes", whole("0:"), Ok(Some(text(""))));
-    check!("a list", whole("li1el2:abee"), Ok(Some(Value::List(vec![Value::Int(1), Value::List(vec![text("ab")])]))));
+    check!(
+        "a list",
+        whole("li1el2:abee"),
+        Ok(Some(Value::List(vec![
+            Value::Int(1),
+            Value::List(vec![text("ab")])
+        ])))
+    );
     check!("an empty list", whole("le"), Ok(Some(Value::List(vec![]))));
 }
 
@@ -47,7 +63,11 @@ fn only_the_first_value_is_taken() {
 fn an_unfinished_value_needs_more() {
     let input = "li-5e3:abcl0:ee";
     for cut in 0..input.len() {
-        check!(format!("{:?}", &input[..cut]), read(&input[..cut]), Ok(None));
+        check!(
+            format!("{:?}", &input[..cut]),
+            read(&input[..cut]),
+            Ok(None)
+        );
     }
 }
 

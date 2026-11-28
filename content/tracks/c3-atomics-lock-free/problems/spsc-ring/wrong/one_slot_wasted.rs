@@ -6,9 +6,9 @@ use std::sync::Arc;
 struct Shared<T> {
     /// A power-of-two number of slots, so that `count & (len - 1)` stays correct when a counter wraps past `usize::MAX`.
     buf: Box<[UnsafeCell<MaybeUninit<T>>]>,
-    capacity: usize,   // how many items may wait; `buf` may be larger
-    head: AtomicUsize, // next slot to pop: written only by the consumer
-    tail: AtomicUsize, // next slot to push: written only by the producer
+    capacity: usize,          // how many items may wait; `buf` may be larger
+    head: AtomicUsize,        // next slot to pop: written only by the consumer
+    tail: AtomicUsize,        // next slot to push: written only by the producer
     one_end_gone: AtomicBool, // set (Release) by whichever end is dropped first
 }
 

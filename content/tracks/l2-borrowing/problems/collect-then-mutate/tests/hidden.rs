@@ -37,42 +37,140 @@ fn allocs<R>(f: impl FnOnce() -> R) -> (R, usize) {
 
 #[test]
 fn empty() {
-    check!(r#"4x3, alive [], 2 steps"#, { let mut l = Life::new(4, 3, &[]); for _ in 0..2 { l.step(); } l.alive() }, vec![]);
+    check!(
+        r#"4x3, alive [], 2 steps"#,
+        {
+            let mut l = Life::new(4, 3, &[]);
+            for _ in 0..2 {
+                l.step();
+            }
+            l.alive()
+        },
+        vec![]
+    );
 }
 
 #[test]
 fn one_by_one() {
-    check!(r#"1x1, alive [(0, 0)], 1 steps"#, { let mut l = Life::new(1, 1, &[(0, 0)]); for _ in 0..1 { l.step(); } l.alive() }, vec![]);
+    check!(
+        r#"1x1, alive [(0, 0)], 1 steps"#,
+        {
+            let mut l = Life::new(1, 1, &[(0, 0)]);
+            for _ in 0..1 {
+                l.step();
+            }
+            l.alive()
+        },
+        vec![]
+    );
 }
 
 #[test]
 fn corner_birth() {
-    check!(r#"2x2, alive [(0, 0), (1, 0), (0, 1)], 1 steps"#, { let mut l = Life::new(2, 2, &[(0, 0), (1, 0), (0, 1)]); for _ in 0..1 { l.step(); } l.alive() }, vec![(0, 0), (1, 0), (0, 1), (1, 1)]);
+    check!(
+        r#"2x2, alive [(0, 0), (1, 0), (0, 1)], 1 steps"#,
+        {
+            let mut l = Life::new(2, 2, &[(0, 0), (1, 0), (0, 1)]);
+            for _ in 0..1 {
+                l.step();
+            }
+            l.alive()
+        },
+        vec![(0, 0), (1, 0), (0, 1), (1, 1)]
+    );
 }
 
 #[test]
 fn full_3x3() {
-    check!(r#"3x3, alive [(0, 0), (1, 0), (2, 0), (0, 1), (1, 1), (2, 1), (0, 2), (1, 2), (2, 2)], 1 steps"#, { let mut l = Life::new(3, 3, &[(0, 0), (1, 0), (2, 0), (0, 1), (1, 1), (2, 1), (0, 2), (1, 2), (2, 2)]); for _ in 0..1 { l.step(); } l.alive() }, vec![(0, 0), (2, 0), (0, 2), (2, 2)]);
+    check!(
+        r#"3x3, alive [(0, 0), (1, 0), (2, 0), (0, 1), (1, 1), (2, 1), (0, 2), (1, 2), (2, 2)], 1 steps"#,
+        {
+            let mut l = Life::new(
+                3,
+                3,
+                &[
+                    (0, 0),
+                    (1, 0),
+                    (2, 0),
+                    (0, 1),
+                    (1, 1),
+                    (2, 1),
+                    (0, 2),
+                    (1, 2),
+                    (2, 2),
+                ],
+            );
+            for _ in 0..1 {
+                l.step();
+            }
+            l.alive()
+        },
+        vec![(0, 0), (2, 0), (0, 2), (2, 2)]
+    );
 }
 
 #[test]
 fn glider_hits_wall() {
-    check!(r#"5x5, alive [(1, 0), (2, 1), (0, 2), (1, 2), (2, 2)], 12 steps"#, { let mut l = Life::new(5, 5, &[(1, 0), (2, 1), (0, 2), (1, 2), (2, 2)]); for _ in 0..12 { l.step(); } l.alive() }, vec![(3, 3), (4, 3), (3, 4), (4, 4)]);
+    check!(
+        r#"5x5, alive [(1, 0), (2, 1), (0, 2), (1, 2), (2, 2)], 12 steps"#,
+        {
+            let mut l = Life::new(5, 5, &[(1, 0), (2, 1), (0, 2), (1, 2), (2, 2)]);
+            for _ in 0..12 {
+                l.step();
+            }
+            l.alive()
+        },
+        vec![(3, 3), (4, 3), (3, 4), (4, 4)]
+    );
 }
 
 #[test]
 fn toad() {
-    check!(r#"6x6, alive [(2, 2), (3, 2), (4, 2), (1, 3), (2, 3), (3, 3)], 1 steps"#, { let mut l = Life::new(6, 6, &[(2, 2), (3, 2), (4, 2), (1, 3), (2, 3), (3, 3)]); for _ in 0..1 { l.step(); } l.alive() }, vec![(3, 1), (1, 2), (4, 2), (1, 3), (4, 3), (2, 4)]);
+    check!(
+        r#"6x6, alive [(2, 2), (3, 2), (4, 2), (1, 3), (2, 3), (3, 3)], 1 steps"#,
+        {
+            let mut l = Life::new(6, 6, &[(2, 2), (3, 2), (4, 2), (1, 3), (2, 3), (3, 3)]);
+            for _ in 0..1 {
+                l.step();
+            }
+            l.alive()
+        },
+        vec![(3, 1), (1, 2), (4, 2), (1, 3), (4, 3), (2, 4)]
+    );
 }
 
 #[test]
 fn wide_row() {
-    check!(r#"7x2, alive [(0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0), (6, 0)], 2 steps"#, { let mut l = Life::new(7, 2, &[(0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0), (6, 0)]); for _ in 0..2 { l.step(); } l.alive() }, vec![(1, 0), (5, 0), (1, 1), (5, 1)]);
+    check!(
+        r#"7x2, alive [(0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0), (6, 0)], 2 steps"#,
+        {
+            let mut l = Life::new(
+                7,
+                2,
+                &[(0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0), (6, 0)],
+            );
+            for _ in 0..2 {
+                l.step();
+            }
+            l.alive()
+        },
+        vec![(1, 0), (5, 0), (1, 1), (5, 1)]
+    );
 }
 
 #[test]
 fn tall() {
-    check!(r#"1x5, alive [(0, 1), (0, 2), (0, 3)], 1 steps"#, { let mut l = Life::new(1, 5, &[(0, 1), (0, 2), (0, 3)]); for _ in 0..1 { l.step(); } l.alive() }, vec![(0, 2)]);
+    check!(
+        r#"1x5, alive [(0, 1), (0, 2), (0, 3)], 1 steps"#,
+        {
+            let mut l = Life::new(1, 5, &[(0, 1), (0, 2), (0, 3)]);
+            for _ in 0..1 {
+                l.step();
+            }
+            l.alive()
+        },
+        vec![(0, 2)]
+    );
 }
 
 fn model(w: usize, h: usize, cells: &[bool]) -> Vec<bool> {
@@ -83,7 +181,13 @@ fn model(w: usize, h: usize, cells: &[bool]) -> Vec<bool> {
             for dy in -1i64..=1 {
                 for dx in -1i64..=1 {
                     let (nx, ny) = (x as i64 + dx, y as i64 + dy);
-                    if (dx, dy) != (0, 0) && nx >= 0 && ny >= 0 && (nx as usize) < w && (ny as usize) < h && cells[ny as usize * w + nx as usize] {
+                    if (dx, dy) != (0, 0)
+                        && nx >= 0
+                        && ny >= 0
+                        && (nx as usize) < w
+                        && (ny as usize) < h
+                        && cells[ny as usize * w + nx as usize]
+                    {
                         n += 1;
                     }
                 }
@@ -99,7 +203,10 @@ fn random_vs_brute_force() {
     let mut rng = anneal_prelude::Rng::new(6221);
     for _ in 0..200 {
         let (w, h) = (1 + rng.below(6), 1 + rng.below(6));
-        let alive: Vec<(usize, usize)> = (0..w * h).filter(|_| rng.below(3) == 0).map(|i| (i % w, i / w)).collect();
+        let alive: Vec<(usize, usize)> = (0..w * h)
+            .filter(|_| rng.below(3) == 0)
+            .map(|i| (i % w, i / w))
+            .collect();
         let mut cells = vec![false; w * h];
         for &(x, y) in &alive {
             cells[y * w + x] = true;
@@ -108,15 +215,28 @@ fn random_vs_brute_force() {
         for s in 1..=3 {
             cells = model(w, h, &cells);
             l.step();
-            let want: Vec<(usize, usize)> = (0..w * h).filter(|&i| cells[i]).map(|i| (i % w, i / w)).collect();
-            check!(format!("{w}x{h}, alive {alive:?}, {s} steps"), l.alive(), want);
+            let want: Vec<(usize, usize)> = (0..w * h)
+                .filter(|&i| cells[i])
+                .map(|i| (i % w, i / w))
+                .collect();
+            check!(
+                format!("{w}x{h}, alive {alive:?}, {s} steps"),
+                l.alive(),
+                want
+            );
         }
     }
 }
 
 #[test]
 fn step_does_not_allocate() {
-    let alive: Vec<(usize, usize)> = (0..300).flat_map(|y| (0..300).filter(move |x| (x * 7 + y * 13) % 5 < 2).map(move |x| (x, y))).collect();
+    let alive: Vec<(usize, usize)> = (0..300)
+        .flat_map(|y| {
+            (0..300)
+                .filter(move |x| (x * 7 + y * 13) % 5 < 2)
+                .map(move |x| (x, y))
+        })
+        .collect();
     let mut l = Life::new(300, 300, &alive);
     let (_, n) = allocs(|| {
         for _ in 0..4 {
@@ -131,5 +251,9 @@ fn step_does_not_allocate() {
     for _ in 0..4 {
         cells = model(300, 300, &cells);
     }
-    check!("300x300 grid, 4 steps: live cells", l.alive().len(), cells.iter().filter(|&&c| c).count());
+    check!(
+        "300x300 grid, 4 steps: live cells",
+        l.alive().len(),
+        cells.iter().filter(|&&c| c).count()
+    );
 }

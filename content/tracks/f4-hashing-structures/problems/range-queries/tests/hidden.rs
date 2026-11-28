@@ -37,7 +37,11 @@ fn core_random_sums_match_a_slice() {
             }
             let r = rng.below(n + 1);
             let l = rng.below(r + 1);
-            check!(format!("{v:?}: sum({l}, {r})"), s.sum(l, r), v[l..r].iter().sum());
+            check!(
+                format!("{v:?}: sum({l}, {r})"),
+                s.sum(l, r),
+                v[l..r].iter().sum()
+            );
         }
     }
 }
@@ -53,7 +57,11 @@ fn core_large_values() {
 fn part2_targets_at_or_below_zero() {
     check!("no slots", PrefixSums::new(&[]).first_reaching(0), None);
     let s = PrefixSums::new(&[0, 0, 4]);
-    check!("(0, -5, 1, 4, 5)", [0, -5, 1, 4, 5].map(|t| s.first_reaching(t)), [Some(0), Some(0), Some(2), Some(2), None]);
+    check!(
+        "(0, -5, 1, 4, 5)",
+        [0, -5, 1, 4, 5].map(|t| s.first_reaching(t)),
+        [Some(0), Some(0), Some(2), Some(2), None]
+    );
 }
 
 #[test]
@@ -74,7 +82,11 @@ fn part2_random_targets_match_a_walk() {
                 running += x;
                 running >= target
             });
-            check!(format!("{v:?}: first_reaching({target})"), s.first_reaching(target), want);
+            check!(
+                format!("{v:?}: first_reaching({target})"),
+                s.first_reaching(target),
+                want
+            );
         }
     }
 }
@@ -104,7 +116,11 @@ fn part3_random_ranges_match_concatenation() {
 #[test]
 fn part3_another_operation() {
     let t = Combine::new(&[Max(-3), Max(-9), Max(-1)]);
-    check!("(0..2, 1..3, empty)", (t.query(0, 2).0, t.query(1, 3).0, t.query(2, 2).0), (-3, -1, i64::MIN));
+    check!(
+        "(0..2, 1..3, empty)",
+        (t.query(0, 2).0, t.query(1, 3).0, t.query(2, 2).0),
+        (-3, -1, i64::MIN)
+    );
 }
 
 #[test]
@@ -145,7 +161,11 @@ fn part4_random_updates_match_a_slice() {
                 }
                 a.add_range(l, r, d);
             } else {
-                check!(format!("{trace:?}: sum({l}, {r})"), a.sum(l, r), v[l..r].iter().sum());
+                check!(
+                    format!("{trace:?}: sum({l}, {r})"),
+                    a.sum(l, r),
+                    v[l..r].iter().sum()
+                );
             }
         }
     }

@@ -15,15 +15,26 @@ fn dep(amount: i64) -> Event {
 }
 #[allow(dead_code)]
 fn wd(amount: i64) -> Event {
-    Event::Withdrawn { amount, reason: "r".into() }
+    Event::Withdrawn {
+        amount,
+        reason: "r".into(),
+    }
 }
 #[allow(dead_code)]
 fn out(amount: i64) -> Event {
-    Event::TransferredOut { transfer: 1, to: "z".into(), amount }
+    Event::TransferredOut {
+        transfer: 1,
+        to: "z".into(),
+        amount,
+    }
 }
 #[allow(dead_code)]
 fn inn(amount: i64) -> Event {
-    Event::TransferredIn { transfer: 1, from: "z".into(), amount }
+    Event::TransferredIn {
+        transfer: 1,
+        from: "z".into(),
+        amount,
+    }
 }
 #[allow(dead_code)]
 fn rev(delta: i64) -> Event {
@@ -32,7 +43,13 @@ fn rev(delta: i64) -> Event {
 
 #[allow(dead_code)]
 fn day(deposited: i128, withdrawn: i128, transferred: i128, reversed: i128, events: u64) -> Day {
-    Day { deposited, withdrawn, transferred, reversed, events }
+    Day {
+        deposited,
+        withdrawn,
+        transferred,
+        reversed,
+        events,
+    }
 }
 
 #[allow(dead_code)]
@@ -53,7 +70,11 @@ fn balances_and_days() {
     let s = sample();
     let mut r = Reports::default();
     r.catch_up(&s);
-    check!("balances", (r.balance("ann"), r.balance("bo"), r.balance("nobody")), (80, 20, 0));
+    check!(
+        "balances",
+        (r.balance("ann"), r.balance("bo"), r.balance("nobody")),
+        (80, 20, 0)
+    );
     check!("day 0", r.day(0), day(100, 30, 0, 0, 4));
     check!("day 1", r.day(1), day(0, 0, 20, 0, 2));
     check!("next", r.next_pos(), 7);
@@ -72,7 +93,11 @@ fn spending() {
     let mut r = Reports::default();
     r.catch_up(&sample());
     // ann: withdrew 30 (undone later) and sent 20; bo spent nothing
-    check!("top", r.top_spenders(5), vec![("ann".to_string(), 20), ("bo".to_string(), 0)]);
+    check!(
+        "top",
+        r.top_spenders(5),
+        vec![("ann".to_string(), 20), ("bo".to_string(), 0)]
+    );
     check!("top 1", r.top_spenders(1).len(), 1);
 }
 
@@ -93,5 +118,9 @@ fn as_it_was() {
     let r = Reports::as_of(&s, 4);
     check!("ann before the transfer", r.balance("ann"), 70);
     check!("next", r.next_pos(), 4);
-    check!("past the end", Reports::as_of(&s, 999), Reports::from_log(s.read_all(0)));
+    check!(
+        "past the end",
+        Reports::as_of(&s, 999),
+        Reports::from_log(s.read_all(0))
+    );
 }

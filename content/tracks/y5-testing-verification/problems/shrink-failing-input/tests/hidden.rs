@@ -25,13 +25,21 @@ fn violation(result: &[i64], mut fails: impl FnMut(&[i64]) -> bool) -> Option<St
 
 #[test]
 fn empty_input() {
-    check!("empty and failing", shrink(Vec::new(), |_| true), Vec::<i64>::new());
+    check!(
+        "empty and failing",
+        shrink(Vec::new(), |_| true),
+        Vec::<i64>::new()
+    );
 }
 
 #[test]
 fn negative_values_move_towards_zero() {
     let fails = |v: &[i64]| v.iter().any(|&x| x <= -37);
-    check!("fails when any element <= -37", shrink(vec![5, -1000, 12], fails), vec![-37]);
+    check!(
+        "fails when any element <= -37",
+        shrink(vec![5, -1000, 12], fails),
+        vec![-37]
+    );
 }
 
 #[test]
@@ -40,18 +48,32 @@ fn extremes_do_not_overflow() {
     let mut calls = 0usize;
     let got = shrink(vec![i64::MIN, i64::MAX], |v| {
         calls += 1;
-        assert!(calls <= 20_000, "more than 20 000 calls: moving one value takes too many steps");
+        assert!(
+            calls <= 20_000,
+            "more than 20 000 calls: moving one value takes too many steps"
+        );
         fails(v)
     });
-    check!("i64::MIN, within 20 000 calls", got, vec![-1_000_000_000_000_000_001]);
+    check!(
+        "i64::MIN, within 20 000 calls",
+        got,
+        vec![-1_000_000_000_000_000_001]
+    );
 }
 
 #[test]
 fn a_value_change_unlocks_a_removal() {
     // Fails with a lone 0..=3, or with any pair that sums to at least 50.
-    let fails = |v: &[i64]| (v.len() == 2 && v[0] + v[1] >= 50) || (v.len() == 1 && v[0] > 0 && v[0] <= 60 && v[0] % 7 == 0);
+    let fails = |v: &[i64]| {
+        (v.len() == 2 && v[0] + v[1] >= 50)
+            || (v.len() == 1 && v[0] > 0 && v[0] <= 60 && v[0] % 7 == 0)
+    };
     let got = shrink(vec![0, 56], fails);
-    check!(format!("one step enables another; got {got:?}"), violation(&got, fails), None);
+    check!(
+        format!("one step enables another; got {got:?}"),
+        violation(&got, fails),
+        None
+    );
 }
 
 #[test]
@@ -78,7 +100,11 @@ fn order_is_kept() {
         }
         next.is_none()
     };
-    check!("fails when 7, -3, 7 appear in this order", shrink(vec![1, 7, 7, 2, -3, -3, 5, 7, 7], fails), vec![7, -3, 7]);
+    check!(
+        "fails when 7, -3, 7 appear in this order",
+        shrink(vec![1, 7, 7, 2, -3, -3, 5, 7, 7], fails),
+        vec![7, -3, 7]
+    );
 }
 
 #[test]
@@ -118,7 +144,11 @@ fn never_asks_about_an_invented_list() {
         ok &= v.len() <= input.len() && v.iter().all(|x| x.abs() <= bound);
         v.len() >= 2
     });
-    check!("every candidate is no longer and no larger than the input", ok, true);
+    check!(
+        "every candidate is no longer and no larger than the input",
+        ok,
+        true
+    );
 }
 
 #[test]

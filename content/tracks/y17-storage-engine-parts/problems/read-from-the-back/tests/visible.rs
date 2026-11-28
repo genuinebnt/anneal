@@ -58,7 +58,14 @@ impl Seek for Counting {
 #[allow(dead_code)]
 fn counting(bytes: Vec<u8>, chunk: usize) -> (Counting, Rc<Cell<u64>>) {
     let read = Rc::new(Cell::new(0));
-    (Counting { inner: Cursor::new(bytes), read: read.clone(), chunk }, read)
+    (
+        Counting {
+            inner: Cursor::new(bytes),
+            read: read.clone(),
+            chunk,
+        },
+        read,
+    )
 }
 
 #[allow(dead_code)]
@@ -69,7 +76,11 @@ fn error_of(bytes: Vec<u8>) -> Option<BundleError> {
 #[test]
 fn read_two_entries() {
     let mut b = Bundle::open(Cursor::new(bundle(&[("a.txt", b"alpha"), ("b", b"")]))).unwrap();
-    check!("two entries", (b.get("a.txt"), b.get("b"), b.get("c")), (Ok(Some(b"alpha".to_vec())), Ok(Some(vec![])), Ok(None)));
+    check!(
+        "two entries",
+        (b.get("a.txt"), b.get("b"), b.get("c")),
+        (Ok(Some(b"alpha".to_vec())), Ok(Some(vec![])), Ok(None))
+    );
 }
 
 #[test]
@@ -80,7 +91,10 @@ fn the_names_in_directory_order() {
 
 #[test]
 fn the_exact_bytes() {
-    let bytes = [b'h', b'i', 1, 0, 0, 0, 1, 0, b'k', 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, b'B', b'N', b'D', b'1'];
+    let bytes = [
+        b'h', b'i', 1, 0, 0, 0, 1, 0, b'k', 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 2, 0,
+        0, 0, 0, 0, 0, 0, b'B', b'N', b'D', b'1',
+    ];
     let mut b = Bundle::open(Cursor::new(bytes.to_vec())).unwrap();
     check!(format!("{bytes:?}"), b.get("k"), Ok(Some(b"hi".to_vec())));
 }
@@ -100,5 +114,9 @@ fn only_what_is_needed_is_read() {
 
 #[test]
 fn too_short_is_corrupt() {
-    check!("an empty file", error_of(vec![]), Some(BundleError::Corrupt));
+    check!(
+        "an empty file",
+        error_of(vec![]),
+        Some(BundleError::Corrupt)
+    );
 }

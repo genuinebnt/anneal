@@ -12,7 +12,11 @@ fn crc(data: &[u8]) -> u32 {
     for &b in data {
         c ^= u32::from(b);
         for _ in 0..8 {
-            c = if c & 1 == 1 { (c >> 1) ^ 0xEDB8_8320 } else { c >> 1 };
+            c = if c & 1 == 1 {
+                (c >> 1) ^ 0xEDB8_8320
+            } else {
+                c >> 1
+            };
         }
     }
     !c
@@ -31,7 +35,12 @@ fn wrap(payload: &[u8]) -> Vec<u8> {
 
 #[allow(dead_code)]
 fn new_event(n: u64) -> NewEvent {
-    NewEvent::current(CmdId::Client(n), 0, n, &Event::Deposited { amount: n as i64 })
+    NewEvent::current(
+        CmdId::Client(n),
+        0,
+        n,
+        &Event::Deposited { amount: n as i64 },
+    )
 }
 
 /// A file in memory. Its next append can stop part way, and its next sync can fail.
@@ -79,10 +88,12 @@ fn log_of(sizes: &[usize]) -> (Vec<u8>, Vec<usize>, Vec<Stored>) {
     let mut n = 0;
     for (i, &size) in sizes.iter().enumerate() {
         let stream = if i % 2 == 0 { "ann" } else { "bo" };
-        let batch = (0..size).map(|_| {
-            n += 1;
-            new_event(n)
-        }).collect();
+        let batch = (0..size)
+            .map(|_| {
+                n += 1;
+                new_event(n)
+            })
+            .collect();
         let at = store.version(stream);
         store.append(stream, at, batch).unwrap();
         ends.push(disk.0.borrow().bytes.len());
@@ -130,15 +141,25 @@ fn a_frame_has_the_stated_layout() {
     check!("frame", frame(&stored), bytes.clone());
     let payload = &bytes[HEADER..];
     check!("layout", wrap(payload), bytes.clone());
-    check!("payload is the batch as JSON", serde_json::from_slice::<Vec<Stored>>(payload).unwrap(), stored);
+    check!(
+        "payload is the batch as JSON",
+        serde_json::from_slice::<Vec<Stored>>(payload).unwrap(),
+        stored
+    );
 }
 
 #[test]
 fn append_writes_once_and_then_syncs() {
     let disk = Fake::default();
     let mut store = FileStore::over(MemStore::new(), disk.clone());
-    store.append("ann", 0, vec![new_event(1), new_event(2)]).unwrap();
-    check!("calls", disk.0.borrow().calls.clone(), vec!["append", "sync"]);
+    store
+        .append("ann", 0, vec![new_event(1), new_event(2)])
+        .unwrap();
+    check!(
+        "calls",
+        disk.0.borrow().calls.clone(),
+        vec!["append", "sync"]
+    );
     check!("lines", store.read_all(0).len(), 2);
 }
 
@@ -155,14 +176,22 @@ fn a_torn_write_loses_its_whole_batch() {
     let (bytes, ends, stored) = log_of(&[1, 3]);
     let r = recover(&bytes[..bytes.len() - 1]).unwrap();
     check!("only the first batch", lines(&r), stored[..1].to_vec());
-    check!("keep, tail", (r.keep, r.tail), (ends[0], Tail::Torn { at: ends[0] }));
+    check!(
+        "keep, tail",
+        (r.keep, r.tail),
+        (ends[0], Tail::Torn { at: ends[0] })
+    );
 }
 
 #[test]
 fn damage_in_the_middle_is_refused() {
     let (mut bytes, _, _) = log_of(&[1, 1, 1]);
     bytes[HEADER + 3] ^= 1;
-    check!("first batch damaged", failure(&bytes), Some(LoadError::Damaged { at: 0 }));
+    check!(
+        "first batch damaged",
+        failure(&bytes),
+        Some(LoadError::Damaged { at: 0 })
+    );
 }
 
 #[test]
@@ -171,9 +200,23 @@ fn after_a_failed_write_the_store_takes_no_more() {
     let mut store = FileStore::over(MemStore::new(), disk.clone());
     store.append("ann", 0, vec![new_event(1)]).unwrap();
     disk.0.borrow_mut().short_write = Some(5);
-    check!("io", matches!(store.append("ann", 1, vec![new_event(2)]), Err(StoreError::Io(_))), true);
+    check!(
+        "io",
+        matches!(
+            store.append("ann", 1, vec![new_event(2)]),
+            Err(StoreError::Io(_))
+        ),
+        true
+    );
     disk.0.borrow_mut().calls.clear();
-    check!("poisoned", matches!(store.append("ann", 1, vec![new_event(3)]), Err(StoreError::Poisoned)), true);
+    check!(
+        "poisoned",
+        matches!(
+            store.append("ann", 1, vec![new_event(3)]),
+            Err(StoreError::Poisoned)
+        ),
+        true
+    );
     check!("no calls", disk.0.borrow().calls.len(), 0);
     check!("reads still work", store.read_all(0).len(), 1);
 }
@@ -186,5 +229,9 @@ fn a_real_file() {
     store.append("ann", 0, vec![new_event(1)]).unwrap();
     drop(store);
     let (store, tail) = FileStore::open(&dir.path()).unwrap();
-    check!("reopened", (tail, store.read_all(0).len()), (Tail::Clean, 1));
+    check!(
+        "reopened",
+        (tail, store.read_all(0).len()),
+        (Tail::Clean, 1)
+    );
 }

@@ -948,7 +948,9 @@ impl Writer<'_> {
         };
         let mut id = command_id(me, self.next);
         if report.conflicts > 0 {
-            id = CmdId::Client(((me as u64 + 1) << 32) | (self.next as u64 + 1000 * report.conflicts));
+            id = CmdId::Client(
+                ((me as u64 + 1) << 32) | (self.next as u64 + 1000 * report.conflicts),
+            );
         }
         match ledger.try_commit(stream, &loaded, id, command) {
             Ok(Outcome::Applied(_)) => report.applied += 1,

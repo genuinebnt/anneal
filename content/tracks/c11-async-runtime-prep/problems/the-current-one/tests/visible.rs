@@ -64,5 +64,9 @@ fn threads_do_not_share() {
 #[test]
 fn with_current_passes_it_in() {
     let _a = enter(named("a"));
-    check!("the name", with_current(|c| c.map(|c| c.name())), Some("a".to_string()));
+    check!(
+        "the name",
+        with_current(|c| c.map(|c| c.name())),
+        Some("a".to_string())
+    );
 }

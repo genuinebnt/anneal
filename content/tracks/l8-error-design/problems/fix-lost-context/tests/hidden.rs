@@ -6,7 +6,10 @@ use std::num::ParseIntError;
 
 #[allow(dead_code)]
 fn map(pairs: &[(&str, &str)]) -> HashMap<String, String> {
-    pairs.iter().map(|&(k, v)| (k.to_string(), v.to_string())).collect()
+    pairs
+        .iter()
+        .map(|&(k, v)| (k.to_string(), v.to_string()))
+        .collect()
 }
 
 #[allow(dead_code)]
@@ -33,21 +36,40 @@ impl std::error::Error for Wrapper {
 #[test]
 fn missing_second_key() {
     let err = load(&map(&[("api.workers", "1")]), "api").unwrap_err();
-    check!("queue absent", layers(&err), vec!["loading api".to_string(), "missing key `api.queue`".to_string()]);
+    check!(
+        "queue absent",
+        layers(&err),
+        vec![
+            "loading api".to_string(),
+            "missing key `api.queue`".to_string()
+        ]
+    );
 }
 
 #[test]
 fn the_root_is_a_missing_key_value() {
     let err = load(&map(&[]), "billing").unwrap_err();
     let key = err.downcast_ref::<MissingKey>().map(|m| m.0.clone());
-    check!("downcast_ref::<MissingKey>", key, Some("billing.workers".to_string()));
+    check!(
+        "downcast_ref::<MissingKey>",
+        key,
+        Some("billing.workers".to_string())
+    );
 }
 
 #[test]
 fn the_root_is_the_parse_error() {
     let err = load(&map(&[("api.workers", "1"), ("api.queue", "")]), "api").unwrap_err();
-    check!("empty queue value: downcast_ref::<ParseIntError>", err.downcast_ref::<ParseIntError>().is_some(), true);
-    check!("last layer", layers(&err).pop(), Some("cannot parse integer from empty string".to_string()));
+    check!(
+        "empty queue value: downcast_ref::<ParseIntError>",
+        err.downcast_ref::<ParseIntError>().is_some(),
+        true
+    );
+    check!(
+        "last layer",
+        layers(&err).pop(),
+        Some("cannot parse integer from empty string".to_string())
+    );
 }
 
 #[test]
@@ -59,7 +81,11 @@ fn a_value_that_says_missing_is_still_a_bad_number() {
 #[test]
 fn a_service_called_reading_missing() {
     let err = load(&map(&[("missing-reading.workers", "0")]), "missing-reading").unwrap_err();
-    check!("zero workers for a service with a misleading name", exit_code(&err), 1);
+    check!(
+        "zero workers for a service with a misleading name",
+        exit_code(&err),
+        1
+    );
 }
 
 #[test]
@@ -73,16 +99,28 @@ fn other_peoples_errors_around_the_cause() {
 #[test]
 fn unrelated_errors_are_one() {
     let plain = anyhow::anyhow!("missing key `looks.like.one`");
-    check!("a plain message that only looks like a missing key", exit_code(&plain), 1);
+    check!(
+        "a plain message that only looks like a missing key",
+        exit_code(&plain),
+        1
+    );
 }
 
 #[test]
 fn raw_and_number_work_alone() {
     let m = map(&[("a", " 7 ")]);
-    check!("raw keeps the text as stored", raw(&m, "a").ok(), Some(" 7 "));
+    check!(
+        "raw keeps the text as stored",
+        raw(&m, "a").ok(),
+        Some(" 7 ")
+    );
     check!("number trims", number(&m, "a").ok(), Some(7));
     let err = number(&m, "b").unwrap_err();
-    check!("number on an absent key has one layer", layers(&err), vec!["missing key `b`".to_string()]);
+    check!(
+        "number on an absent key has one layer",
+        layers(&err),
+        vec!["missing key `b`".to_string()]
+    );
 }
 
 #[test]
@@ -91,8 +129,16 @@ fn every_failure_has_the_right_depth() {
     let values = ["", "0", "1", "9", "-1", "q", "missing", "4294967296"];
     for _ in 0..300 {
         let mut m = HashMap::new();
-        let w = if rng.below(4) == 0 { None } else { Some(*rng.pick(&values)) };
-        let q = if rng.below(4) == 0 { None } else { Some(*rng.pick(&values)) };
+        let w = if rng.below(4) == 0 {
+            None
+        } else {
+            Some(*rng.pick(&values))
+        };
+        let q = if rng.below(4) == 0 {
+            None
+        } else {
+            Some(*rng.pick(&values))
+        };
         if let Some(w) = w {
             m.insert("s.workers".to_string(), w.to_string());
         }
@@ -108,7 +154,13 @@ fn every_failure_has_the_right_depth() {
             Ok(0) => Err((1, 2)),
             Ok(_) => class(q).map(|_| ()),
         };
-        let got = load(&m, "s").map(|_| ()).map_err(|e| (exit_code(&e), e.chain().count()));
-        check!(format!("workers={w:?} queue={q:?} (exit code, chain length)"), got, want);
+        let got = load(&m, "s")
+            .map(|_| ())
+            .map_err(|e| (exit_code(&e), e.chain().count()));
+        check!(
+            format!("workers={w:?} queue={q:?} (exit code, chain length)"),
+            got,
+            want
+        );
     }
 }

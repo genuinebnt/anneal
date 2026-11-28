@@ -3,7 +3,11 @@ use solution::*;
 #[test]
 fn pages_with_no_words_still_count() {
     let mut s = Shelf::new();
-    check!("numbers", (s.add(""), s.add("--- !!"), s.add("x")), (0, 1, 2));
+    check!(
+        "numbers",
+        (s.add(""), s.add("--- !!"), s.add("x")),
+        (0, 1, 2)
+    );
     check!("every page", s.find(&[], &[], &[]), vec![0, 1, 2]);
     check!("all but x", s.find(&[], &[], &["x"]), vec![0, 1]);
 }
@@ -26,7 +30,11 @@ fn the_same_word_twice_and_in_two_places() {
     s.add("a");
     check!("all: a, a", s.find(&["a", "A"], &[], &[]), vec![0, 1]);
     check!("any: b, b", s.find(&[], &["b", "b"], &[]), vec![0]);
-    check!("all and none", s.find(&["a"], &[], &["a"]), Vec::<u32>::new());
+    check!(
+        "all and none",
+        s.find(&["a"], &[], &["a"]),
+        Vec::<u32>::new()
+    );
 }
 
 #[test]
@@ -51,7 +59,8 @@ fn matches_reading_every_page() {
             pages.push(words);
         }
         for _ in 0..12 {
-            let mut ask = || -> Vec<&str> { (0..rng.below(3)).map(|_| *rng.pick(&vocab)).collect() };
+            let mut ask =
+                || -> Vec<&str> { (0..rng.below(3)).map(|_| *rng.pick(&vocab)).collect() };
             let (all, any, none) = (ask(), ask(), ask());
             let want: Vec<u32> = (0..pages.len())
                 .filter(|&i| {
@@ -62,7 +71,11 @@ fn matches_reading_every_page() {
                 })
                 .map(|i| i as u32)
                 .collect();
-            check!(format!("pages {pages:?}, all {all:?}, any {any:?}, none {none:?}"), s.find(&all, &any, &none), want);
+            check!(
+                format!("pages {pages:?}, all {all:?}, any {any:?}, none {none:?}"),
+                s.find(&all, &any, &none),
+                want
+            );
         }
     }
 }
@@ -77,8 +90,16 @@ fn many_pages_with_one_rare_word() {
         }
         s.add(&text);
     }
-    check!("with the rare word", s.find(&["the", "guide", "zebra"], &["setup", "to"], &["lion"]), vec![7, 507, 1007, 1507]);
-    check!("and excluding a common one", s.find(&["setup", "zebra"], &[], &["the"]), Vec::<u32>::new());
+    check!(
+        "with the rare word",
+        s.find(&["the", "guide", "zebra"], &["setup", "to"], &["lion"]),
+        vec![7, 507, 1007, 1507]
+    );
+    check!(
+        "and excluding a common one",
+        s.find(&["setup", "zebra"], &[], &["the"]),
+        Vec::<u32>::new()
+    );
 }
 
 #[test]
@@ -87,8 +108,16 @@ fn any_alone_gives_each_page_once_in_order() {
     for text in ["b c", "a", "a b", "c", "a b c"] {
         s.add(text);
     }
-    check!("any: c, a, b", s.find(&[], &["c", "a", "b"], &[]), vec![0, 1, 2, 3, 4]);
-    check!("any: b, a; none: c", s.find(&[], &["b", "a"], &["c"]), vec![1, 2]);
+    check!(
+        "any: c, a, b",
+        s.find(&[], &["c", "a", "b"], &[]),
+        vec![0, 1, 2, 3, 4]
+    );
+    check!(
+        "any: b, a; none: c",
+        s.find(&[], &["b", "a"], &["c"]),
+        vec![1, 2]
+    );
 }
 
 #[test]
@@ -117,7 +146,11 @@ impl PageList for Counted {
     fn get(&self, i: usize) -> u32 {
         assert!(i < self.len, "get({i}) on a list of {}", self.len);
         self.reads.set(self.reads.get() + 1);
-        assert!(self.reads.get() <= self.budget, "more than the budget of {} reads", self.budget);
+        assert!(
+            self.reads.get() <= self.budget,
+            "more than the budget of {} reads",
+            self.budget
+        );
         match &self.given {
             Some(numbers) => numbers[i],
             None => i as u32 * self.step + self.shift,
@@ -131,7 +164,13 @@ enum Spec {
 }
 
 fn run(specs: Vec<Spec>) -> Vec<u32> {
-    let lengths: Vec<usize> = specs.iter().map(|s| match s { Spec::Steps(n, _, _) => *n, Spec::Given(v) => v.len() }).collect();
+    let lengths: Vec<usize> = specs
+        .iter()
+        .map(|s| match s {
+            Spec::Steps(n, _, _) => *n,
+            Spec::Given(v) => v.len(),
+        })
+        .collect();
     let shortest = lengths.iter().copied().min().unwrap_or(0);
     let longest = lengths.iter().copied().max().unwrap_or(0);
     let bits = (usize::BITS - longest.leading_zeros()) as u64;
@@ -145,7 +184,14 @@ fn run(specs: Vec<Spec>) -> Vec<u32> {
                 Spec::Steps(_, step, shift) => (step, shift, None),
                 Spec::Given(v) => (0, 0, Some(v)),
             };
-            Counted { len, step, shift, given, reads: reads.clone(), budget }
+            Counted {
+                len,
+                step,
+                shift,
+                given,
+                reads: reads.clone(),
+                budget,
+            }
         })
         .collect();
     let refs: Vec<&dyn PageList> = lists.iter().map(|l| l as &dyn PageList).collect();
@@ -165,7 +211,11 @@ fn counted_lists_of_every_small_shape() {
             })
             .collect();
         let want: Vec<u32> = match lists.first() {
-            Some(first) => first.iter().copied().filter(|n| lists.iter().all(|l| l.contains(n))).collect(),
+            Some(first) => first
+                .iter()
+                .copied()
+                .filter(|n| lists.iter().all(|l| l.contains(n)))
+                .collect(),
             None => Vec::new(),
         };
         let got = run(lists.iter().cloned().map(Spec::Given).collect());
@@ -177,16 +227,38 @@ fn counted_lists_of_every_small_shape() {
 fn a_short_list_in_any_place_among_enormous_ones() {
     let big = 1_000_000_000;
     for place in 0..4 {
-        let mut specs = vec![Spec::Steps(big, 1, 0), Spec::Steps(big, 2, 0), Spec::Steps(big, 1, 0)];
-        specs.insert(place, Spec::Given(vec![0, 7, 500_000_000, 999_999_998, 1_999_999_999]));
-        check!(format!("the short list in place {place}"), run(specs), vec![0, 500_000_000, 999_999_998]);
+        let mut specs = vec![
+            Spec::Steps(big, 1, 0),
+            Spec::Steps(big, 2, 0),
+            Spec::Steps(big, 1, 0),
+        ];
+        specs.insert(
+            place,
+            Spec::Given(vec![0, 7, 500_000_000, 999_999_998, 1_999_999_999]),
+        );
+        check!(
+            format!("the short list in place {place}"),
+            run(specs),
+            vec![0, 500_000_000, 999_999_998]
+        );
     }
 }
 
 #[test]
 fn an_empty_list_and_a_list_that_ends_early() {
-    check!("one empty", run(vec![Spec::Steps(1_000_000_000, 1, 0), Spec::Given(vec![])]), Vec::<u32>::new());
-    check!("the long one ends first", run(vec![Spec::Steps(1_000, 1, 0), Spec::Given(vec![5, 999, 1_000, 5_000])]), vec![5, 999]);
+    check!(
+        "one empty",
+        run(vec![Spec::Steps(1_000_000_000, 1, 0), Spec::Given(vec![])]),
+        Vec::<u32>::new()
+    );
+    check!(
+        "the long one ends first",
+        run(vec![
+            Spec::Steps(1_000, 1, 0),
+            Spec::Given(vec![5, 999, 1_000, 5_000])
+        ]),
+        vec![5, 999]
+    );
     check!("no lists", run(vec![]), Vec::<u32>::new());
 }
 
@@ -194,6 +266,14 @@ fn an_empty_list_and_a_list_that_ends_early() {
 fn many_lists_and_equal_lengths() {
     let specs: Vec<Spec> = (0..12).map(|_| Spec::Steps(3_000, 3, 0)).collect();
     check!("twelve equal lists", run(specs).len(), 3_000);
-    let got = run(vec![Spec::Steps(2_000, 2, 0), Spec::Steps(2_000, 3, 0), Spec::Steps(100_000, 1, 0)]);
-    check!("multiples of 6", got, (0..4_000).step_by(6).collect::<Vec<u32>>());
+    let got = run(vec![
+        Spec::Steps(2_000, 2, 0),
+        Spec::Steps(2_000, 3, 0),
+        Spec::Steps(100_000, 1, 0),
+    ]);
+    check!(
+        "multiples of 6",
+        got,
+        (0..4_000).step_by(6).collect::<Vec<u32>>()
+    );
 }

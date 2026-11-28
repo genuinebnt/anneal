@@ -2,42 +2,133 @@ use solution::*;
 
 #[test]
 fn values_survive_reallocation() {
-    check!(r#"strings with their own heap data"#, { let mut v = MyVec::new(); for i in 0..1000 { v.push(format!("item-{i}")); } (v[0].clone(), v[999].clone(), v.iter().map(|s| s.len()).sum::<usize>()) }, ("item-0".to_string(), "item-999".to_string(), 7890));
+    check!(
+        r#"strings with their own heap data"#,
+        {
+            let mut v = MyVec::new();
+            for i in 0..1000 {
+                v.push(format!("item-{i}"));
+            }
+            (
+                v[0].clone(),
+                v[999].clone(),
+                v.iter().map(|s| s.len()).sum::<usize>(),
+            )
+        },
+        ("item-0".to_string(), "item-999".to_string(), 7890)
+    );
 }
 
 #[test]
 fn zero_sized_types() {
-    check!(r#"never allocates"#, { let mut v = MyVec::new(); for _ in 0..10_000 { v.push(()); } let n = v.len(); (n, v.capacity() == usize::MAX, v.pop(), v.len()) }, (10_000, true, Some(()), 9_999));
+    check!(
+        r#"never allocates"#,
+        {
+            let mut v = MyVec::new();
+            for _ in 0..10_000 {
+                v.push(());
+            }
+            let n = v.len();
+            (n, v.capacity() == usize::MAX, v.pop(), v.len())
+        },
+        (10_000, true, Some(()), 9_999)
+    );
 }
 
 #[test]
 fn remove_at_the_ends() {
-    check!(r#"first and last"#, { let mut v = MyVec::new(); for x in 1..=4 { v.push(x); } let a = v.remove(0); let b = v.remove(2); (a, b, v.to_vec()) }, (1, 4, vec![2, 3]));
+    check!(
+        r#"first and last"#,
+        {
+            let mut v = MyVec::new();
+            for x in 1..=4 {
+                v.push(x);
+            }
+            let a = v.remove(0);
+            let b = v.remove(2);
+            (a, b, v.to_vec())
+        },
+        (1, 4, vec![2, 3])
+    );
 }
 
 #[test]
 fn truncate_and_clear() {
-    check!(r#"shorten then empty"#, { let mut v = MyVec::new(); for x in 0..10 { v.push(x); } v.truncate(20); let a = v.len(); v.truncate(4); let b = v.to_vec(); v.clear(); (a, b, v.len()) }, (10, vec![0, 1, 2, 3], 0));
+    check!(
+        r#"shorten then empty"#,
+        {
+            let mut v = MyVec::new();
+            for x in 0..10 {
+                v.push(x);
+            }
+            v.truncate(20);
+            let a = v.len();
+            v.truncate(4);
+            let b = v.to_vec();
+            v.clear();
+            (a, b, v.len())
+        },
+        (10, vec![0, 1, 2, 3], 0)
+    );
 }
 
 #[test]
 fn insert_past_the_end_panics() {
-    check!(r#"index > len"#, std::panic::catch_unwind(|| { let mut v = MyVec::new(); v.push(1); v.insert(3, 2); }).is_err(), true);
+    check!(
+        r#"index > len"#,
+        std::panic::catch_unwind(|| {
+            let mut v = MyVec::new();
+            v.push(1);
+            v.insert(3, 2);
+        })
+        .is_err(),
+        true
+    );
 }
 
 #[test]
 fn remove_out_of_range_panics() {
-    check!(r#"index == len"#, std::panic::catch_unwind(|| { let mut v = MyVec::new(); v.push(1); v.remove(1); }).is_err(), true);
+    check!(
+        r#"index == len"#,
+        std::panic::catch_unwind(|| {
+            let mut v = MyVec::new();
+            v.push(1);
+            v.remove(1);
+        })
+        .is_err(),
+        true
+    );
 }
 
 #[test]
 fn deref_mut_writes() {
-    check!(r#"mutate through the slice"#, { let mut v = MyVec::new(); for x in 0..4 { v.push(x); } for x in v.iter_mut() { *x *= 10; } v.to_vec() }, vec![0, 10, 20, 30]);
+    check!(
+        r#"mutate through the slice"#,
+        {
+            let mut v = MyVec::new();
+            for x in 0..4 {
+                v.push(x);
+            }
+            for x in v.iter_mut() {
+                *x *= 10;
+            }
+            v.to_vec()
+        },
+        vec![0, 10, 20, 30]
+    );
 }
 
 #[test]
 fn is_send_and_sync() {
-    check!(r#"owning a Send type"#, { fn needs<X: Send + Sync>() {} needs::<MyVec<u32>>(); true }, true);
+    check!(
+        r#"owning a Send type"#,
+        {
+            fn needs<X: Send + Sync>() {}
+            needs::<MyVec<u32>>();
+            true
+        },
+        true
+    );
 }
 
 #[test]

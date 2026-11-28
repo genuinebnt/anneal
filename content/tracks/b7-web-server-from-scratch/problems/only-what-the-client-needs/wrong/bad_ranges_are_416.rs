@@ -23,7 +23,10 @@ pub enum Plan {
 
 fn is_current(ask: &Ask, file: &FileInfo) -> bool {
     match ask.if_none_match {
-        Some(tags) => tags.split(',').map(str::trim).any(|tag| tag == "*" || tag.strip_prefix("W/").unwrap_or(tag) == file.tag),
+        Some(tags) => tags
+            .split(',')
+            .map(str::trim)
+            .any(|tag| tag == "*" || tag.strip_prefix("W/").unwrap_or(tag) == file.tag),
         None => ask.if_modified_since == Some(file.last_modified),
     }
 }
@@ -38,7 +41,11 @@ fn number(text: &str) -> Option<u64> {
 
 /// `Whole` for a value that is not one of the three forms.
 fn part(value: &str, len: u64) -> Plan {
-    let Some((first, last)) = value.trim().strip_prefix("bytes=").and_then(|s| s.split_once('-')) else {
+    let Some((first, last)) = value
+        .trim()
+        .strip_prefix("bytes=")
+        .and_then(|s| s.split_once('-'))
+    else {
         return Plan::Whole;
     };
     // the last position in the file; an empty file has none
@@ -47,7 +54,10 @@ fn part(value: &str, len: u64) -> Plan {
         return match (number(last), end) {
             (None, _) => Plan::Whole,
             (Some(0), _) | (_, None) => Plan::Unsatisfiable,
-            (Some(n), Some(end)) => Plan::Part { first: len.saturating_sub(n), last: end },
+            (Some(n), Some(end)) => Plan::Part {
+                first: len.saturating_sub(n),
+                last: end,
+            },
         };
     }
     let Some(first) = number(first) else {
@@ -62,7 +72,10 @@ fn part(value: &str, len: u64) -> Plan {
         }
     };
     match end {
-        Some(end) if first <= end => Plan::Part { first, last: wanted_last.min(end) },
+        Some(end) if first <= end => Plan::Part {
+            first,
+            last: wanted_last.min(end),
+        },
         _ => Plan::Unsatisfiable,
     }
 }

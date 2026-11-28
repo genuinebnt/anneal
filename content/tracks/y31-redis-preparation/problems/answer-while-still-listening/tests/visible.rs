@@ -1,6 +1,5 @@
 use solution::*;
 
-
 use std::io;
 use std::pin::Pin;
 use std::task::{Context, Poll};
@@ -14,9 +13,15 @@ use tokio_util::sync::CancellationToken;
 /// The clock is paused, so a wait that nothing can end takes no real time.
 #[allow(dead_code)]
 fn run<F: std::future::Future<Output = ()>>(body: F) {
-    let runtime = tokio::runtime::Builder::new_current_thread().enable_time().start_paused(true).build().unwrap();
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_time()
+        .start_paused(true)
+        .build()
+        .unwrap();
     runtime.block_on(async {
-        timeout(Duration::from_secs(600), body).await.expect("the test hung");
+        timeout(Duration::from_secs(600), body)
+            .await
+            .expect("the test hung");
     });
 }
 
@@ -41,7 +46,13 @@ fn rig_with(pipe: usize, max_line: usize) -> Rig {
     let (notices, notices_rx) = mpsc::channel(16);
     let kill = CancellationToken::new();
     let task = tokio::spawn(serve(server, work_tx, notices_rx, kill.clone(), max_line));
-    Rig { client, work, notices, kill, task }
+    Rig {
+        client,
+        work,
+        notices,
+        kill,
+        task,
+    }
 }
 #[allow(dead_code)]
 fn rig() -> Rig {
@@ -51,11 +62,17 @@ fn rig() -> Rig {
 #[allow(dead_code)]
 impl Rig {
     async fn send(&mut self, text: &str) {
-        timeout(SOON, self.client.write_all(text.as_bytes())).await.expect("the server stopped reading").expect("write");
+        timeout(SOON, self.client.write_all(text.as_bytes()))
+            .await
+            .expect("the server stopped reading")
+            .expect("write");
     }
     /// The next batch the connection gives the worker.
     async fn batch(&mut self) -> Batch {
-        timeout(SOON, self.work.recv()).await.expect("no batch arrived").expect("the connection dropped the work channel")
+        timeout(SOON, self.work.recv())
+            .await
+            .expect("no batch arrived")
+            .expect("the connection dropped the work channel")
     }
     /// Answers the next batch with each line in upper case, and returns the lines.
     async fn answer(&mut self) -> Vec<String> {
@@ -68,7 +85,10 @@ impl Rig {
     async fn expect(&mut self, text: &str) {
         let mut got = vec![0; text.len()];
         let read = timeout(SOON, self.client.read_exact(&mut got)).await;
-        assert!(matches!(read, Ok(Ok(_))), "expected {text:?}, but the stream gave only part of it or ended");
+        assert!(
+            matches!(read, Ok(Ok(_))),
+            "expected {text:?}, but the stream gave only part of it or ended"
+        );
         assert_eq!(String::from_utf8_lossy(&got), text);
     }
     /// Checks that nothing arrives from the server while nothing else happens.
@@ -78,7 +98,10 @@ impl Rig {
         assert!(read.is_err(), "expected nothing, got {read:?} {byte:?}");
     }
     async fn ending(&mut self) -> Ending {
-        timeout(SOON, &mut self.task).await.expect("the connection did not end").expect("it panicked")
+        timeout(SOON, &mut self.task)
+            .await
+            .expect("the connection did not end")
+            .expect("it panicked")
     }
 }
 
@@ -95,7 +118,11 @@ fn lines_that_are_there_go_in_one_batch() {
         check!("batch", r.answer().await, words(&["one", "two"]));
         r.expect("ONE\nTWO\n").await;
         r.send("ee\n\n").await;
-        check!("the rest, and an empty line", r.answer().await, words(&["three", ""]));
+        check!(
+            "the rest, and an empty line",
+            r.answer().await,
+            words(&["three", ""])
+        );
         r.expect("THREE\n\n").await;
     });
 }
@@ -139,7 +166,11 @@ fn leaving_while_the_worker_is_busy() {
         let batch = r.batch().await;
         r.client.shutdown().await.unwrap();
         check!("noticed at once", r.ending().await, Ending::ClientLeft);
-        check!("the worker finds nobody waiting", batch.reply.send(vec![]).is_err(), true);
+        check!(
+            "the worker finds nobody waiting",
+            batch.reply.send(vec![]).is_err(),
+            true
+        );
     });
 }
 

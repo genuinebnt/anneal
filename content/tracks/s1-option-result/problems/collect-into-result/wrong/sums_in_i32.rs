@@ -9,7 +9,11 @@ pub fn parse_all(items: &[&str]) -> Result<Vec<i32>, String> {
 
 /// The sum of every item as an `i64`, or the error for the first bad one. No intermediate `Vec`.
 pub fn sum_all(items: &[&str]) -> Result<i64, String> {
-    items.iter().map(|s| parse(s)).sum::<Result<i32, String>>().map(i64::from)
+    items
+        .iter()
+        .map(|s| parse(s))
+        .sum::<Result<i32, String>>()
+        .map(i64::from)
 }
 
 /// Every item, or every error in order.
@@ -23,6 +27,9 @@ pub fn parse_every_error(items: &[&str]) -> Result<Vec<i32>, Vec<String>> {
 }
 
 /// Runs `check` on each item in order and stops at the first error.
-pub fn validate(items: &[&str], mut check: impl FnMut(&str) -> Result<(), String>) -> Result<(), String> {
+pub fn validate(
+    items: &[&str],
+    mut check: impl FnMut(&str) -> Result<(), String>,
+) -> Result<(), String> {
     items.iter().map(|s| check(s)).collect()
 }

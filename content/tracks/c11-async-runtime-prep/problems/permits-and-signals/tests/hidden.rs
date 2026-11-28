@@ -82,10 +82,19 @@ fn a_cancelled_acquire_does_not_strand_the_next() {
     assert!(poll(&mut a, &wa).is_pending());
     assert!(poll(&mut b, &wb).is_pending());
     drop(held);
-    assert!(woken(&ca) + woken(&cb) >= 1, "nobody was told about the free permit");
+    assert!(
+        woken(&ca) + woken(&cb) >= 1,
+        "nobody was told about the free permit"
+    );
     drop(a);
-    assert!(woken(&cb) >= 1, "a permit is free, one acquire waits, and it was never woken");
-    assert!(poll(&mut b, &wb).is_ready(), "the survivor must get the permit");
+    assert!(
+        woken(&cb) >= 1,
+        "a permit is free, one acquire waits, and it was never woken"
+    );
+    assert!(
+        poll(&mut b, &wb).is_ready(),
+        "the survivor must get the permit"
+    );
 }
 
 #[test]
@@ -131,7 +140,10 @@ fn a_dropped_woken_wait_passes_the_signal_on() {
     signal.signal();
     assert!(woken(&ca) + woken(&cb) >= 1);
     drop(a);
-    assert!(woken(&cb) >= 1, "the signal is unused and the remaining wait was never woken");
+    assert!(
+        woken(&cb) >= 1,
+        "the signal is unused and the remaining wait was never woken"
+    );
     check!("the survivor uses it", poll(&mut b, &wb), Poll::Ready(()));
 }
 
@@ -143,7 +155,11 @@ fn a_signal_left_by_a_cancelled_wait_serves_a_later_one() {
     assert!(poll(&mut a, &w).is_pending());
     signal.signal();
     drop(a);
-    check!("a new wait still sees it", now(signal.wait()), Poll::Ready(()));
+    check!(
+        "a new wait still sees it",
+        now(signal.wait()),
+        Poll::Ready(())
+    );
 }
 
 #[test]
@@ -155,7 +171,12 @@ fn one_signal_completes_exactly_one_of_three() {
         assert!(poll(f, w).is_pending());
     }
     signal.signal();
-    let done = waits.iter_mut().zip(&ws).filter_map(|(f, (c, w))| (woken(c) > 0).then(|| poll(f, w))).filter(Poll::is_ready).count();
+    let done = waits
+        .iter_mut()
+        .zip(&ws)
+        .filter_map(|(f, (c, w))| (woken(c) > 0).then(|| poll(f, w)))
+        .filter(Poll::is_ready)
+        .count();
     check!("exactly one wait finished", done, 1);
     check!("nothing is left over", now(signal.wait()), Poll::Pending);
 }
@@ -170,7 +191,10 @@ fn the_latest_waker_is_used() {
     assert!(poll(&mut a, &w_old).is_pending());
     assert!(poll(&mut a, &w_new).is_pending());
     drop(held);
-    assert!(woken(&new) >= 1, "semaphore: the newest waker was not woken");
+    assert!(
+        woken(&new) >= 1,
+        "semaphore: the newest waker was not woken"
+    );
     let signal = Signal::new();
     let (_old, w_old) = counter();
     let (new, w_new) = counter();
@@ -190,14 +214,22 @@ fn repeated_polls_do_not_pile_up_wakers() {
     for _ in 0..1000 {
         assert!(poll(&mut a, &w).is_pending());
     }
-    assert!(Arc::strong_count(&count) <= 4, "semaphore keeps {} references", Arc::strong_count(&count));
+    assert!(
+        Arc::strong_count(&count) <= 4,
+        "semaphore keeps {} references",
+        Arc::strong_count(&count)
+    );
     let signal = Signal::new();
     let (count, w) = counter();
     let mut b = Box::pin(signal.wait());
     for _ in 0..1000 {
         assert!(poll(&mut b, &w).is_pending());
     }
-    assert!(Arc::strong_count(&count) <= 4, "signal keeps {} references", Arc::strong_count(&count));
+    assert!(
+        Arc::strong_count(&count) <= 4,
+        "signal keeps {} references",
+        Arc::strong_count(&count)
+    );
 }
 
 #[test]
@@ -219,20 +251,29 @@ fn random_acquire_release_and_cancel() {
         let n = 1 + rng.below(3);
         let sem = Semaphore::new(n);
         let mut held = Vec::new();
-        type Waiting<'a> = (Pin<Box<dyn Future<Output = Permit<'a>> + 'a>>, Arc<Count>, Waker);
+        type Waiting<'a> = (
+            Pin<Box<dyn Future<Output = Permit<'a>> + 'a>>,
+            Arc<Count>,
+            Waker,
+        );
         let mut waiting: Vec<Waiting<'_>> = Vec::new();
         let mut history = Vec::new();
         for _ in 0..40 {
             match rng.below(4) {
                 0 => {
                     let (count, waker) = counter();
-                    let mut f: Pin<Box<dyn Future<Output = Permit<'_>> + '_>> = Box::pin(sem.acquire());
+                    let mut f: Pin<Box<dyn Future<Output = Permit<'_>> + '_>> =
+                        Box::pin(sem.acquire());
                     history.push("acquire");
                     match poll(&mut f, &waker) {
                         Poll::Ready(p) => held.push(p),
                         Poll::Pending => {
                             if waiting.is_empty() {
-                                check!(format!("round {round} {history:?}: waited with a free permit"), held.len(), n);
+                                check!(
+                                    format!("round {round} {history:?}: waited with a free permit"),
+                                    held.len(),
+                                    n
+                                );
                             }
                             waiting.push((f, count, waker));
                         }
@@ -267,8 +308,15 @@ fn random_acquire_release_and_cancel() {
                 }
                 assert!(progressed, "round {round} {history:?}: {} of {n} permits held, {} waiting, and nobody woken can proceed", held.len(), waiting.len());
             }
-            assert!(held.len() <= n, "round {round} {history:?}: too many permits");
-            check!(format!("round {round} {history:?}: available"), sem.available(), n - held.len());
+            assert!(
+                held.len() <= n,
+                "round {round} {history:?}: too many permits"
+            );
+            check!(
+                format!("round {round} {history:?}: available"),
+                sem.available(),
+                n - held.len()
+            );
         }
     }
 }

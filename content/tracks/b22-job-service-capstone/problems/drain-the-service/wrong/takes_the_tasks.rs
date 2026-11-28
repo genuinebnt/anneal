@@ -512,8 +512,7 @@ impl JobService {
     pub async fn shutdown(&self) -> ShutdownReport {
         self.store.close();
         // Only watches: giving up on this future leaves the workers alone, and many may wait.
-        let mut tasks =
-            std::mem::take(&mut *self.tasks.lock().unwrap_or_else(|e| e.into_inner()));
+        let mut tasks = std::mem::take(&mut *self.tasks.lock().unwrap_or_else(|e| e.into_inner()));
         while tasks.join_next().await.is_some() {}
         self.store.report()
     }

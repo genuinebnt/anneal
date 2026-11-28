@@ -70,7 +70,13 @@ and what's next, in order.
   chips, FAANG first and tinted, `+n`) and GROUP / COMPANY filter chips. Tags are approximate (commonly reported
   questions), and the page says so.
 - **Verifier:** `anneal verify` runs each problem's `wrong/*.rs` and fails if one passes or doesn't compile; the test
-  prelude has a seeded `anneal_prelude::Rng` for randomized brute-force comparisons.
+  prelude has a seeded `anneal_prelude::Rng` for randomized brute-force comparisons. Since 2026-11-28 it runs every submission
+  as Submit does, clippy on (`crates/cli/src/verify.rs`): the solution must pass clippy; a test file that fails clippy fails
+  the problem (with the solution: broken for everyone; with the starter: the learner's first run shows a lint in a file they
+  can't edit); a write or stage starter must be clippy-clean, and a fix-it starter's lint is the learner's job only when a line
+  diff to the solution changes a line in the lint's span or the lint is gone in the solution; a `wrong/` file rejected by
+  clippy instead of a test fails the problem. It also fails any `solution.rs`, `starter.rs`, `tests/*.rs` or `wrong/*.rs`
+  that rustfmt would change (`rustfmt --edition 2021`, as the editor's Format runs it). A wrong solution whose bug also trips a deny-by-default clippy lint (a `loop` that always returns: `never_loop`; `x * 0`: `erasing_op`) allows that one lint at the top of the file, after the note `author.allow([...], code)` writes, so a test and not clippy has to reject it.
 
 **Designed but not built** (all in `anneal-screens.html`): Today, Library, Readiness, the project pages. The DSA mock interview is built (docs/DSA.md decision 25); its Rust round is not.
 

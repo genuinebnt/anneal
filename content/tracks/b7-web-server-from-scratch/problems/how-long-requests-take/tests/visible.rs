@@ -19,19 +19,40 @@ fn check_quantile(t: &Timings, sorted: &[u64], q: f64) {
     let want = exact(sorted, q);
     let got = t.quantile(q);
     let top = want.saturating_add(want / 8).min(sorted[sorted.len() - 1]);
-    check!(format!("quantile({q}) of {} values: exact {want}, got {got:?}", sorted.len()), got.is_some_and(|g| g >= want && g <= top), true);
+    check!(
+        format!(
+            "quantile({q}) of {} values: exact {want}, got {got:?}",
+            sorted.len()
+        ),
+        got.is_some_and(|g| g >= want && g <= top),
+        true
+    );
 }
 
 #[test]
 fn empty() {
     let t = Timings::new(&[10]);
-    check!("nothing recorded", (t.count(), t.sum(), t.max(), t.quantile(0.5)), (0, 0, 0, None));
+    check!(
+        "nothing recorded",
+        (t.count(), t.sum(), t.max(), t.quantile(0.5)),
+        (0, 0, 0, None)
+    );
 }
 
 #[test]
 fn small_values_are_exact() {
     let t = filled(&[], &[3, 1, 4, 1, 5]);
-    check!("3 1 4 1 5", (t.count(), t.sum(), t.max(), t.quantile(0.5), t.quantile(1.0)), (5, 14, 5, Some(3), Some(5)));
+    check!(
+        "3 1 4 1 5",
+        (
+            t.count(),
+            t.sum(),
+            t.max(),
+            t.quantile(0.5),
+            t.quantile(1.0)
+        ),
+        (5, 14, 5, Some(3), Some(5))
+    );
 }
 
 #[test]

@@ -40,7 +40,12 @@ impl Decoder for CsvInts {
         if input.trim().is_empty() {
             return Some(Vec::new());
         }
-        Some(input.split(',').filter_map(|p| p.trim().parse().ok()).collect())
+        Some(
+            input
+                .split(',')
+                .filter_map(|p| p.trim().parse().ok())
+                .collect(),
+        )
     }
 }
 

@@ -14,7 +14,11 @@ pub struct Warehouse {
 
 impl Warehouse {
     pub fn new() -> Self {
-        Warehouse { items: HashMap::new(), last: None, log: Vec::new() }
+        Warehouse {
+            items: HashMap::new(),
+            last: None,
+            log: Vec::new(),
+        }
     }
 
     /// Remembers `name` as the last item touched.
@@ -32,7 +36,9 @@ impl Warehouse {
     /// nothing and isn't touched.
     pub fn reserve(&mut self, name: &str, qty: u32) -> u32 {
         self.touch(name);
-        let Some(s) = self.items.get_mut(name) else { return 0 };
+        let Some(s) = self.items.get_mut(name) else {
+            return 0;
+        };
         let n = qty.min(s.qty - s.reserved);
         s.reserved += n;
         n

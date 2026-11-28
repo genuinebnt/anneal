@@ -5,9 +5,9 @@ use futures::{FutureExt, Stream, StreamExt};
 #[allow(unused_imports)]
 use std::pin::Pin;
 #[allow(unused_imports)]
-use std::sync::Arc;
-#[allow(unused_imports)]
 use std::sync::atomic::{AtomicUsize, Ordering};
+#[allow(unused_imports)]
+use std::sync::Arc;
 #[allow(unused_imports)]
 use std::task::{Context, Poll};
 #[allow(unused_imports)]
@@ -15,7 +15,12 @@ use std::time::Duration;
 
 #[allow(dead_code)]
 pub fn run<F: std::future::Future>(f: F) -> F::Output {
-    tokio::runtime::Builder::new_current_thread().enable_time().start_paused(true).build().unwrap().block_on(f)
+    tokio::runtime::Builder::new_current_thread()
+        .enable_time()
+        .start_paused(true)
+        .build()
+        .unwrap()
+        .block_on(f)
 }
 
 #[allow(dead_code)]
@@ -53,7 +58,9 @@ pub fn entry(id: u64, text: &str) -> Got {
 #[allow(dead_code)]
 /// The next entry, waiting for it in virtual time.
 pub async fn next(stream: &mut Follow) -> Option<Entry> {
-    tokio::time::timeout(Duration::from_secs(3600), stream.next()).await.expect("the follower was never woken")
+    tokio::time::timeout(Duration::from_secs(3600), stream.next())
+        .await
+        .expect("the follower was never woken")
 }
 
 #[allow(dead_code)]
@@ -86,7 +93,11 @@ fn a_slow_follower_loses_nothing() {
         }
         feed.close();
         let ids = rest(slow).await;
-        check!("20,000 entries published before the follower looked again", (ids.len(), ids == (1..=20_000).collect::<Vec<u64>>()), (20_000, true));
+        check!(
+            "20,000 entries published before the follower looked again",
+            (ids.len(), ids == (1..=20_000).collect::<Vec<u64>>()),
+            (20_000, true)
+        );
     });
 }
 
@@ -97,7 +108,11 @@ fn beyond_the_end() {
         let mut s = follow(&feed, 3);
         for text in ["a", "b", "c"] {
             let _ = feed.publish(text);
-            check!(format!("after publishing {text}, follow(3)"), peek(&mut s), Got::Waiting);
+            check!(
+                format!("after publishing {text}, follow(3)"),
+                peek(&mut s),
+                Got::Waiting
+            );
         }
         let _ = feed.publish("d");
         check!("the fourth", peek(&mut s), entry(4, "d"));
@@ -116,7 +131,11 @@ fn a_closed_feed() {
         let _ = feed.publish("a");
         feed.close();
         feed.close();
-        check!("follow a closed feed", rest(follow(&feed, 0)).await, vec![1]);
+        check!(
+            "follow a closed feed",
+            rest(follow(&feed, 0)).await,
+            vec![1]
+        );
         check!("from its end", rest(follow(&feed, 1)).await, vec![]);
         check!("since still works", feed.since(0).len(), 1);
     });
@@ -173,16 +192,36 @@ fn waiting_does_not_spin() {
             tokio::task::yield_now().await;
         }
         tokio::time::sleep(Duration::from_secs(5)).await;
-        check!("quiet feed: (pending, wake-ups in 5 s)", (first, wakes.0.load(Ordering::SeqCst)), (true, 0));
+        check!(
+            "quiet feed: (pending, wake-ups in 5 s)",
+            (first, wakes.0.load(Ordering::SeqCst)),
+            (true, 0)
+        );
         let _ = feed.publish("x");
-        check!("woken by the publish", wakes.0.load(Ordering::SeqCst) > 0, true);
-        check!("and the entry is there", matches!(s.as_mut().poll_next(&mut cx), Poll::Ready(Some(_))), true);
+        check!(
+            "woken by the publish",
+            wakes.0.load(Ordering::SeqCst) > 0,
+            true
+        );
+        check!(
+            "and the entry is there",
+            matches!(s.as_mut().poll_next(&mut cx), Poll::Ready(Some(_))),
+            true
+        );
         let before = wakes.0.load(Ordering::SeqCst);
         let again = matches!(s.as_mut().poll_next(&mut cx), Poll::Pending);
         tokio::time::sleep(Duration::from_secs(5)).await;
-        check!("quiet again: (pending, new wake-ups)", (again, wakes.0.load(Ordering::SeqCst) - before), (true, 0));
+        check!(
+            "quiet again: (pending, new wake-ups)",
+            (again, wakes.0.load(Ordering::SeqCst) - before),
+            (true, 0)
+        );
         feed.close();
-        check!("woken by the close", wakes.0.load(Ordering::SeqCst) > before, true);
+        check!(
+            "woken by the close",
+            wakes.0.load(Ordering::SeqCst) > before,
+            true
+        );
     });
 }
 
@@ -190,18 +229,30 @@ fn waiting_does_not_spin() {
 fn the_stream_can_move_to_another_thread() {
     let feed = Feed::new();
     let stream = feed.follow(0);
-    let reader = std::thread::spawn(move || futures::executor::block_on(async move { Box::pin(stream).map(|e| e.id).collect::<Vec<_>>().await }));
+    let reader = std::thread::spawn(move || {
+        futures::executor::block_on(async move {
+            Box::pin(stream).map(|e| e.id).collect::<Vec<_>>().await
+        })
+    });
     let _ = feed.publish("a");
     let _ = feed.publish("b");
     feed.close();
-    check!("read on another thread, without tokio", reader.join().unwrap(), vec![1, 2]);
+    check!(
+        "read on another thread, without tokio",
+        reader.join().unwrap(),
+        vec![1, 2]
+    );
 }
 
 #[test]
 fn nothing_is_lost_while_threads_publish() {
     for round in 0..60 {
         let feed = Feed::new();
-        let runtime = tokio::runtime::Builder::new_multi_thread().worker_threads(3).enable_time().build().unwrap();
+        let runtime = tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(3)
+            .enable_time()
+            .build()
+            .unwrap();
         runtime.block_on(async {
             let writer = {
                 let feed = feed.clone();
@@ -221,7 +272,10 @@ fn nothing_is_lost_while_threads_publish() {
                 readers.push(tokio::spawn(async move {
                     let mut stream = stream;
                     let mut ids = Vec::new();
-                    while let Some(e) = tokio::time::timeout(Duration::from_secs(5), stream.next()).await.expect("a follower missed its wake-up") {
+                    while let Some(e) = tokio::time::timeout(Duration::from_secs(5), stream.next())
+                        .await
+                        .expect("a follower missed its wake-up")
+                    {
                         ids.push(e.id);
                     }
                     ids
@@ -231,7 +285,14 @@ fn nothing_is_lost_while_threads_publish() {
             for r in readers {
                 let ids = r.await.unwrap();
                 let whole = ids == (1..=300).collect::<Vec<u64>>();
-                check!(format!("round {round}: a follower got {} entries, in order and complete", ids.len()), whole, true);
+                check!(
+                    format!(
+                        "round {round}: a follower got {} entries, in order and complete",
+                        ids.len()
+                    ),
+                    whole,
+                    true
+                );
             }
             writer.await.unwrap();
         });
@@ -259,7 +320,11 @@ fn random_sessions_match_a_model() {
                             Ok(published)
                         };
                         log.push("publish".to_string());
-                        check!(format!("{log:?}"), feed.publish(&format!("t{published}")), want);
+                        check!(
+                            format!("{log:?}"),
+                            feed.publish(&format!("t{published}")),
+                            want
+                        );
                     }
                     2 => {
                         let after = rng.below(6) as u64;
@@ -325,13 +390,32 @@ fn news_right_after_a_look_still_wakes_the_follower() {
             }
         });
         let mut stream = follow(&feed, 0);
-        let runtime = tokio::runtime::Builder::new_current_thread().enable_time().build().unwrap();
-        let got = runtime.block_on(async { tokio::time::timeout(Duration::from_secs(5), stream.next()).await });
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .build()
+            .unwrap();
+        let got = runtime
+            .block_on(async { tokio::time::timeout(Duration::from_secs(5), stream.next()).await });
         let got = got.map(|e| e.map(|e| e.text));
-        let want = if closing { Ok(None) } else { Ok(Some("late".to_string())) };
+        let want = if closing {
+            Ok(None)
+        } else {
+            Ok(Some("late".to_string()))
+        };
         let what = if closing { "a close" } else { "a publish" };
-        check!(format!("{what} right after the follower's first look (Err: it slept through it)"), got, want);
-        check!("the hook was called (at least once, with no lock held)", (looks.load(Ordering::SeqCst) > 0, stuck.load(Ordering::SeqCst)), (true, false));
+        check!(
+            format!("{what} right after the follower's first look (Err: it slept through it)"),
+            got,
+            want
+        );
+        check!(
+            "the hook was called (at least once, with no lock held)",
+            (
+                looks.load(Ordering::SeqCst) > 0,
+                stuck.load(Ordering::SeqCst)
+            ),
+            (true, false)
+        );
     }
 }
 
@@ -353,9 +437,17 @@ fn the_hook_is_called_only_when_there_is_nothing_new() {
         for _ in 0..3 {
             ids.push(next(&mut stream).await.map(|e| e.id));
         }
-        check!("three entries, then (looks that found nothing)", (ids, looks.load(Ordering::SeqCst)), (vec![Some(1), Some(2), Some(3)], 0));
+        check!(
+            "three entries, then (looks that found nothing)",
+            (ids, looks.load(Ordering::SeqCst)),
+            (vec![Some(1), Some(2), Some(3)], 0)
+        );
         check!("a look at an empty tail", peek(&mut stream), Got::Waiting);
-        check!("the hook was called for that look", looks.load(Ordering::SeqCst) > 0, true);
+        check!(
+            "the hook was called for that look",
+            looks.load(Ordering::SeqCst) > 0,
+            true
+        );
         feed.close();
         check!("after the close", next(&mut stream).await, None);
     });

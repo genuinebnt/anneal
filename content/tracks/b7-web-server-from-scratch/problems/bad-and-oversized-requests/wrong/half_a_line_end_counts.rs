@@ -46,7 +46,11 @@ pub fn check_head(buf: &[u8], limits: &Limits) -> Result<Option<Head>, Refusal> 
         _ => {}
     }
     let Some(end) = find(buf, b"\r\n\r\n") else {
-        return if buf.len() > limits.max_head { Err(Refusal::HeadTooLarge) } else { Ok(None) };
+        return if buf.len() > limits.max_head {
+            Err(Refusal::HeadTooLarge)
+        } else {
+            Ok(None)
+        };
     };
     let head_len = end + 4;
     if head_len > limits.max_head {
@@ -59,7 +63,11 @@ pub fn check_head(buf: &[u8], limits: &Limits) -> Result<Option<Head>, Refusal> 
         return Err(Refusal::BadRequest);
     };
     let known = version == "HTTP/1.1" || version == "HTTP/1.0";
-    if method.is_empty() || !method.bytes().all(|b| b.is_ascii_uppercase()) || !target.starts_with('/') || !known {
+    if method.is_empty()
+        || !method.bytes().all(|b| b.is_ascii_uppercase())
+        || !target.starts_with('/')
+        || !known
+    {
         return Err(Refusal::BadRequest);
     }
     let mut headers: Vec<(String, String)> = Vec::new();
@@ -100,5 +108,11 @@ pub fn check_head(buf: &[u8], limits: &Limits) -> Result<Option<Head>, Refusal> 
     if body_len > limits.max_body {
         return Err(Refusal::BodyTooLarge);
     }
-    Ok(Some(Head { method: method.to_string(), target: target.to_string(), headers, head_len, body_len }))
+    Ok(Some(Head {
+        method: method.to_string(),
+        target: target.to_string(),
+        headers,
+        head_len,
+        body_len,
+    }))
 }

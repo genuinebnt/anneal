@@ -7,5 +7,8 @@ pub fn sum_everywhere(mut data: Vec<u64>, n: usize) -> Vec<u64> {
         let mine = std::mem::take(&mut data);
         handles.push(thread::spawn(move || mine.iter().sum::<u64>()));
     }
-    handles.into_iter().map(|h| h.join().expect("worker panicked")).collect()
+    handles
+        .into_iter()
+        .map(|h| h.join().expect("worker panicked"))
+        .collect()
 }

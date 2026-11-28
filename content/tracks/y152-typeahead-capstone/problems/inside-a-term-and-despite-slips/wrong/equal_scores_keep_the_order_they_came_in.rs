@@ -310,7 +310,10 @@ impl Index {
             .filter(|&n| !self.terms[n].key.starts_with(key))
             .filter_map(|n| judge(&self.terms[n].key).map(|(kind, dist)| (n, kind, dist)))
             .collect();
-        others.sort_by(|a, b| a.2.cmp(&b.2).then_with(|| self.terms[b.0].weight.total_cmp(&self.terms[a.0].weight)));
+        others.sort_by(|a, b| {
+            a.2.cmp(&b.2)
+                .then_with(|| self.terms[b.0].weight.total_cmp(&self.terms[a.0].weight))
+        });
         others.truncate(limit - found.len());
         found.extend(others);
         found

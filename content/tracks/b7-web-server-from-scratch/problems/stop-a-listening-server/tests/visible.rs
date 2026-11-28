@@ -80,7 +80,9 @@ impl Client {
     }
     fn line(&mut self) -> String {
         let mut line = String::new();
-        self.0.read_line(&mut line).unwrap_or_else(|e| panic!("no reply: {e}"));
+        self.0
+            .read_line(&mut line)
+            .unwrap_or_else(|e| panic!("no reply: {e}"));
         line
     }
     fn ask(&mut self, text: &str) -> String {
@@ -124,7 +126,11 @@ fn wait_until_refused(addr: SocketAddr) {
 fn it_answers() {
     let s = plain();
     let mut c = Client::connect(s.addr());
-    check!("two lines", (c.ask("a"), c.ask("b")), ("A\n".to_string(), "B\n".to_string()));
+    check!(
+        "two lines",
+        (c.ask("a"), c.ask("b")),
+        ("A\n".to_string(), "B\n".to_string())
+    );
 }
 
 #[test]
@@ -133,12 +139,20 @@ fn clients_are_served_at_the_same_time() {
     let mut first = Client::connect(s.addr());
     first.send(b"half a line");
     let mut second = Client::connect(s.addr());
-    check!("second while first is quiet", second.ask("x"), "X\n".to_string());
+    check!(
+        "second while first is quiet",
+        second.ask("x"),
+        "X\n".to_string()
+    );
 }
 
 #[test]
 fn stop_with_no_clients() {
-    check!("returns 0", stopping(plain()).recv_timeout(PATIENCE).ok(), Some(0));
+    check!(
+        "returns 0",
+        stopping(plain()).recv_timeout(PATIENCE).ok(),
+        Some(0)
+    );
 }
 
 #[test]
@@ -148,8 +162,16 @@ fn stop_closes_quiet_clients_and_counts_them() {
     let mut b = Client::connect(s.addr());
     a.ask("a");
     b.ask("b");
-    check!("two connections", stopping(s).recv_timeout(PATIENCE).ok(), Some(2));
-    check!("both closed", (a.rest(), b.rest()), (String::new(), String::new()));
+    check!(
+        "two connections",
+        stopping(s).recv_timeout(PATIENCE).ok(),
+        Some(2)
+    );
+    check!(
+        "both closed",
+        (a.rest(), b.rest()),
+        (String::new(), String::new())
+    );
 }
 
 #[test]

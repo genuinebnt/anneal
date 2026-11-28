@@ -142,9 +142,7 @@ impl Alarms {
         // cancelled entries are skipped when they surface; rebuild if they come to outnumber the rest
         if state.order.len() > 2 * state.rings.len() + 64 {
             let state = &mut *state;
-            state
-                .order
-                .retain(|(_, id)| state.rings.contains_key(id));
+            state.order.retain(|(_, id)| state.rings.contains_key(id));
         }
         drop(state);
         let cancelled = ring.is_some();

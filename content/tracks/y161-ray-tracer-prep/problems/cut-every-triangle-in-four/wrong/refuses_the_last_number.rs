@@ -22,7 +22,9 @@ pub fn cut_in_four(points: usize, triangles: &[[usize; 3]]) -> Option<Cut> {
             if let Some(&n) = known.get(&key) {
                 return Some(n);
             }
-            let number = points.checked_add(halfway.len()).filter(|&n| n < usize::MAX)?;
+            let number = points
+                .checked_add(halfway.len())
+                .filter(|&n| n < usize::MAX)?;
             halfway.push(key);
             known.insert(key, number);
             Some(number)

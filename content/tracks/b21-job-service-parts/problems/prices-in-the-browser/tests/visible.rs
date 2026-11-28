@@ -1,15 +1,15 @@
 use solution::*;
 
 #[allow(unused_imports)]
-use axum::Router;
-#[allow(unused_imports)]
 use axum::body::{Body, BodyDataStream};
 #[allow(unused_imports)]
 use axum::http::Request;
 #[allow(unused_imports)]
+use axum::Router;
+#[allow(unused_imports)]
 use futures::StreamExt;
 #[allow(unused_imports)]
-use serde_json::{Value, json};
+use serde_json::{json, Value};
 #[allow(unused_imports)]
 use std::time::Duration;
 #[allow(unused_imports)]
@@ -19,7 +19,12 @@ use tower::ServiceExt;
 
 #[allow(dead_code)]
 pub fn run<F: std::future::Future>(f: F) -> F::Output {
-    tokio::runtime::Builder::new_current_thread().enable_time().start_paused(true).build().unwrap().block_on(f)
+    tokio::runtime::Builder::new_current_thread()
+        .enable_time()
+        .start_paused(true)
+        .build()
+        .unwrap()
+        .block_on(f)
 }
 
 #[allow(dead_code)]
@@ -34,7 +39,10 @@ pub struct Block {
 
 #[allow(dead_code)]
 pub fn parse(text: &str) -> Block {
-    let mut block = Block { comment: true, ..Block::default() };
+    let mut block = Block {
+        comment: true,
+        ..Block::default()
+    };
     for line in text.lines() {
         if line.starts_with(':') || line.is_empty() {
             continue;
@@ -45,10 +53,12 @@ pub fn parse(text: &str) -> Block {
         match field {
             "event" => block.event = Some(value),
             "id" => block.id = Some(value),
-            "data" => block.data = Some(match block.data.take() {
-                Some(old) => format!("{old}\n{value}"),
-                None => value,
-            }),
+            "data" => {
+                block.data = Some(match block.data.take() {
+                    Some(old) => format!("{old}\n{value}"),
+                    None => value,
+                })
+            }
             _ => {}
         }
     }
@@ -71,7 +81,11 @@ pub struct Client {
 #[allow(dead_code)]
 #[derive(Debug, PartialEq)]
 pub enum Read {
-    Price { id: u64, symbol: String, cents: u64 },
+    Price {
+        id: u64,
+        symbol: String,
+        cents: u64,
+    },
     Missed(u64),
     /// Nothing but comments within a second.
     Quiet,
@@ -81,15 +95,31 @@ pub enum Read {
 
 #[allow(dead_code)]
 pub fn price(id: u64, symbol: &str, cents: u64) -> Read {
-    Read::Price { id, symbol: symbol.to_string(), cents }
+    Read::Price {
+        id,
+        symbol: symbol.to_string(),
+        cents,
+    }
 }
 
 #[allow(dead_code)]
 pub async fn connect(app: &Router, uri: &str) -> Client {
     let request = Request::builder().uri(uri).body(Body::empty()).unwrap();
-    let response = timeout(Duration::from_secs(1), app.clone().oneshot(request)).await.expect("no response: it must not wait for quotes").unwrap();
-    let content_type = response.headers().get("content-type").map(|v| v.to_str().unwrap().to_string()).unwrap_or_default();
-    Client { status: response.status().as_u16(), content_type, body: response.into_body().into_data_stream(), buffer: String::new() }
+    let response = timeout(Duration::from_secs(1), app.clone().oneshot(request))
+        .await
+        .expect("no response: it must not wait for quotes")
+        .unwrap();
+    let content_type = response
+        .headers()
+        .get("content-type")
+        .map(|v| v.to_str().unwrap().to_string())
+        .unwrap_or_default();
+    Client {
+        status: response.status().as_u16(),
+        content_type,
+        body: response.into_body().into_data_stream(),
+        buffer: String::new(),
+    }
 }
 
 #[allow(dead_code)]
@@ -104,7 +134,9 @@ impl Client {
             match timeout(wait, self.body.next()).await {
                 Err(_) => return Err(Silent),
                 Ok(None) => return Ok(None),
-                Ok(Some(bytes)) => self.buffer.push_str(std::str::from_utf8(&bytes.expect("body error")).expect("utf-8")),
+                Ok(Some(bytes)) => self
+                    .buffer
+                    .push_str(std::str::from_utf8(&bytes.expect("body error")).expect("utf-8")),
             }
         }
     }
@@ -124,7 +156,10 @@ impl Client {
             return match block.event.as_deref() {
                 Some("price") => {
                     let value: Value = serde_json::from_str(&data).unwrap_or(Value::Null);
-                    let (symbol, cents) = (value["symbol"].as_str().unwrap_or("?").to_string(), value["cents"].as_u64().unwrap_or(0));
+                    let (symbol, cents) = (
+                        value["symbol"].as_str().unwrap_or("?").to_string(),
+                        value["cents"].as_u64().unwrap_or(0),
+                    );
                     if value != json!({"symbol": symbol, "cents": cents}) {
                         return Read::Other(data);
                     }
@@ -133,7 +168,9 @@ impl Client {
                         None => Read::Other("a price without a numeric id".to_string()),
                     }
                 }
-                Some("missed") if block.id.is_none() => data.parse().map(Read::Missed).unwrap_or(Read::Other(data)),
+                Some("missed") if block.id.is_none() => {
+                    data.parse().map(Read::Missed).unwrap_or(Read::Other(data))
+                }
                 _ => Read::Other(format!("{block:?}")),
             };
         }
@@ -147,7 +184,11 @@ fn quotes_arrive_as_events() {
         let prices = Prices::new(16);
         let mut client = connect(&router(prices.clone()), "/prices").await;
         check!("status", client.status, 200);
-        check!("content type", client.content_type.starts_with("text/event-stream"), true);
+        check!(
+            "content type",
+            client.content_type.starts_with("text/event-stream"),
+            true
+        );
         check!("before any quote", client.read().await, Read::Quiet);
         prices.publish("ABC", 1250);
         check!("first", client.read().await, price(1, "ABC", 1250));
@@ -190,7 +231,11 @@ fn a_slow_client_is_told_what_it_missed() {
             prices.publish("A", cents);
         }
         check!("first read", client.read().await, Read::Missed(6));
-        check!("then the oldest kept", client.read().await, price(7, "A", 7));
+        check!(
+            "then the oldest kept",
+            client.read().await,
+            price(7, "A", 7)
+        );
     });
 }
 
@@ -202,6 +247,10 @@ fn every_client_gets_its_own_copy() {
         let mut a = connect(&app, "/prices").await;
         let mut b = connect(&app, "/prices").await;
         prices.publish("A", 1);
-        check!("both clients", (a.read().await, b.read().await), (price(1, "A", 1), price(1, "A", 1)));
+        check!(
+            "both clients",
+            (a.read().await, b.read().await),
+            (price(1, "A", 1), price(1, "A", 1))
+        );
     });
 }

@@ -11,7 +11,11 @@ fn max_of_values() {
 #[test]
 fn max_of_evaluates_once() {
     let mut numbers = [10, 20, 30].into_iter();
-    let got = max_of!(numbers.next().unwrap(), numbers.next().unwrap(), numbers.next().unwrap());
+    let got = max_of!(
+        numbers.next().unwrap(),
+        numbers.next().unwrap(),
+        numbers.next().unwrap()
+    );
     check!("three calls to next()", (got, numbers.next()), (30, None));
 }
 
@@ -21,7 +25,11 @@ fn map_with_trailing_comma() {
         "a" => 1,
         "b" => 2,
     };
-    check!(r#"map!{"a" => 1, "b" => 2,}"#, got, HashMap::from([("a", 1), ("b", 2)]));
+    check!(
+        r#"map!{"a" => 1, "b" => 2,}"#,
+        got,
+        HashMap::from([("a", 1), ("b", 2)])
+    );
 }
 
 fn half(n: u32) -> Result<u32, Failure> {
@@ -31,7 +39,11 @@ fn half(n: u32) -> Result<u32, Failure> {
 
 #[test]
 fn ensure_passes_and_fails() {
-    check!("half(4), half(5)", (half(4), half(5)), (Ok(2), Err(Failure("5 is odd".to_string()))));
+    check!(
+        "half(4), half(5)",
+        (half(4), half(5)),
+        (Ok(2), Err(Failure("5 is odd".to_string())))
+    );
 }
 
 #[test]
@@ -45,5 +57,9 @@ fn ensure_formats_only_on_failure() {
     }
     let mut n = 0;
     let passed = go(true, &mut n);
-    check!("condition true: times the argument ran", (passed, n), (Ok(()), 0));
+    check!(
+        "condition true: times the argument ran",
+        (passed, n),
+        (Ok(()), 0)
+    );
 }

@@ -7,7 +7,11 @@ fn empty_sets() {
     let mut a: OrSet<u8> = OrSet::new(1);
     let b = OrSet::new(2);
     a.merge(&b);
-    check!("two empty sets", (a.items(), a.contains(&0)), (vec![], false));
+    check!(
+        "two empty sets",
+        (a.items(), a.contains(&0)),
+        (vec![], false)
+    );
 }
 
 #[test]
@@ -38,7 +42,11 @@ fn remove_covers_every_seen_addition() {
     a.merge(&b);
     a.remove(&5);
     b.merge(&a);
-    check!("three additions seen, one remove", (a.items(), b.items()), (vec![], vec![]));
+    check!(
+        "three additions seen, one remove",
+        (a.items(), b.items()),
+        (vec![], vec![])
+    );
 }
 
 #[test]
@@ -48,7 +56,11 @@ fn same_item_added_independently() {
     b.add(1);
     a.remove(&1);
     a.merge(&b);
-    check!("a's remove does not cover b's unseen add", a.items(), vec![1]);
+    check!(
+        "a's remove does not cover b's unseen add",
+        a.items(),
+        vec![1]
+    );
 }
 
 #[test]
@@ -80,7 +92,11 @@ fn items_are_sorted_and_unique() {
 fn works_with_owned_strings() {
     let mut a: OrSet<String> = OrSet::new(1);
     a.add("é".to_string());
-    check!("a String element", (a.contains(&"é".to_string()), a.items()), (true, vec!["é".to_string()]));
+    check!(
+        "a String element",
+        (a.contains(&"é".to_string()), a.items()),
+        (true, vec!["é".to_string()])
+    );
 }
 
 #[test]
@@ -109,7 +125,11 @@ fn merge_laws_hold() {
             r
         };
         check!("commutative", join(a, b).items(), join(b, a).items());
-        check!("associative", join(&join(a, b), c).items(), join(a, &join(b, c)).items());
+        check!(
+            "associative",
+            join(&join(a, b), c).items(),
+            join(a, &join(b, c)).items()
+        );
         let ab = join(a, b);
         check!("idempotent", join(&ab, b).items(), ab.items());
         check!("merge with itself", join(a, a).items(), a.items());
@@ -125,7 +145,12 @@ struct Heard {
 
 impl Heard {
     fn items(&self) -> Vec<u8> {
-        let set: BTreeSet<u8> = self.adds.iter().filter(|(_, id)| !self.removed.contains(id)).map(|(x, _)| *x).collect();
+        let set: BTreeSet<u8> = self
+            .adds
+            .iter()
+            .filter(|(_, id)| !self.removed.contains(id))
+            .map(|(x, _)| *x)
+            .collect();
         set.into_iter().collect()
     }
 }
@@ -154,9 +179,18 @@ fn random_histories_match_the_definition() {
                 2 => {
                     trace.push(format!("r{i} remove {x}"));
                     let was = model[i].items().contains(&x);
-                    let seen: Vec<u32> = model[i].adds.iter().filter(|a| a.0 == x).map(|a| a.1).collect();
+                    let seen: Vec<u32> = model[i]
+                        .adds
+                        .iter()
+                        .filter(|a| a.0 == x)
+                        .map(|a| a.1)
+                        .collect();
                     model[i].removed.extend(seen);
-                    check!(format!("{trace:?}: remove returned"), sets[i].remove(&x), was);
+                    check!(
+                        format!("{trace:?}: remove returned"),
+                        sets[i].remove(&x),
+                        was
+                    );
                 }
                 3 => {
                     trace.push(format!("snapshot r{i} as message {}", mail.len()));

@@ -17,7 +17,16 @@ impl Books {
         let version = self.versions.entry(stream.into()).or_default();
         *version += 1;
         let new = NewEvent::current(cmd, 0, self.lines.len() as u64 * 1000, &event);
-        self.lines.push(Stored { pos: self.lines.len() as u64, stream: stream.into(), version: *version, cmd, print: 0, ts: new.ts, schema: new.schema, payload: new.payload });
+        self.lines.push(Stored {
+            pos: self.lines.len() as u64,
+            stream: stream.into(),
+            version: *version,
+            cmd,
+            print: 0,
+            ts: new.ts,
+            schema: new.schema,
+            payload: new.payload,
+        });
         self.lines.len() as u64 - 1
     }
     /// A line made by a client with a fresh id.
@@ -32,19 +41,45 @@ impl Books {
         }
     }
     fn send(&mut self, from: &str, to: &str, amount: i64) -> u64 {
-        self.add(from, Event::TransferredOut { transfer: 5, to: to.into(), amount })
+        self.add(
+            from,
+            Event::TransferredOut {
+                transfer: 5,
+                to: to.into(),
+                amount,
+            },
+        )
     }
     fn arrive(&mut self, sent: u64, from: &str, to: &str, amount: i64) -> u64 {
-        self.line(to, CmdId::Reaction(sent), Event::TransferredIn { transfer: 5, from: from.into(), amount })
+        self.line(
+            to,
+            CmdId::Reaction(sent),
+            Event::TransferredIn {
+                transfer: 5,
+                from: from.into(),
+                amount,
+            },
+        )
     }
     fn come_back(&mut self, sent: u64, from: &str, to: &str, amount: i64) -> u64 {
-        self.line(from, CmdId::Bounce(sent), Event::TransferredIn { transfer: 5, from: to.into(), amount })
+        self.line(
+            from,
+            CmdId::Bounce(sent),
+            Event::TransferredIn {
+                transfer: 5,
+                from: to.into(),
+                amount,
+            },
+        )
     }
 }
 
 #[allow(dead_code)]
 fn wd(amount: i64) -> Event {
-    Event::Withdrawn { amount, reason: "r".into() }
+    Event::Withdrawn {
+        amount,
+        reason: "r".into(),
+    }
 }
 
 /// Two accounts, one transfer that arrived and one that came back. Nothing is wrong.
@@ -58,7 +93,13 @@ fn clean() -> Books {
     let s = b.send("bo", "ghost", 10); // 6
     b.come_back(s, "bo", "ghost", 10); // 7
     b.add("ann", wd(20)); // 8: ann's version 4
-    b.add("ann", Event::Reversed { target: 4, delta: 20 }); // 9
+    b.add(
+        "ann",
+        Event::Reversed {
+            target: 4,
+            delta: 20,
+        },
+    ); // 9
     b
 }
 
@@ -66,7 +107,11 @@ fn clean() -> Books {
 fn clean_books() {
     let b = clean();
     let reports = Reports::from_log(&b.lines);
-    check!("drained, with reports", audit(&b.lines, Some(&reports), true), vec![]);
+    check!(
+        "drained, with reports",
+        audit(&b.lines, Some(&reports), true),
+        vec![]
+    );
     check!("empty books", audit(&[], None, true), vec![]);
 }
 
@@ -74,14 +119,29 @@ fn clean_books() {
 fn an_overdraft_that_slipped_through() {
     let mut b = clean();
     let at = b.add("ann", wd(1000));
-    check!("withdraw 1000", audit(&b.lines, None, true), vec![Finding::Impossible { at }]);
+    check!(
+        "withdraw 1000",
+        audit(&b.lines, None, true),
+        vec![Finding::Impossible { at }]
+    );
 }
 
 #[test]
 fn money_from_nowhere() {
     let mut b = clean();
-    let at = b.add("bo", Event::TransferredIn { transfer: 5, from: "ann".into(), amount: 30 });
-    check!("a client made it", audit(&b.lines, None, true), vec![Finding::Unexplained { at }]);
+    let at = b.add(
+        "bo",
+        Event::TransferredIn {
+            transfer: 5,
+            from: "ann".into(),
+            amount: 30,
+        },
+    );
+    check!(
+        "a client made it",
+        audit(&b.lines, None, true),
+        vec![Finding::Unexplained { at }]
+    );
 }
 
 #[test]
@@ -89,7 +149,11 @@ fn money_that_never_arrived() {
     let mut b = clean();
     let at = b.send("ann", "bo", 1);
     check!("on the way", audit(&b.lines, None, false), vec![]);
-    check!("after a drained day", audit(&b.lines, None, true), vec![Finding::Unanswered { at }]);
+    check!(
+        "after a drained day",
+        audit(&b.lines, None, true),
+        vec![Finding::Unanswered { at }]
+    );
 }
 
 #[test]
@@ -102,12 +166,20 @@ fn a_report_that_drifted() {
         other.lines[1].clone()
     };
     let wrong = Reports::from_log(&shorter);
-    check!("reports of other books", audit(&b.lines, Some(&wrong), true), vec![Finding::ReportsWrong]);
+    check!(
+        "reports of other books",
+        audit(&b.lines, Some(&wrong), true),
+        vec![Finding::ReportsWrong]
+    );
 }
 
 #[test]
 fn a_hole_in_the_journal() {
     let mut b = clean();
     b.lines.remove(3);
-    check!("line 3 is gone", audit(&b.lines, None, true), vec![Finding::OutOfSequence { at: 3 }]);
+    check!(
+        "line 3 is gone",
+        audit(&b.lines, None, true),
+        vec![Finding::OutOfSequence { at: 3 }]
+    );
 }

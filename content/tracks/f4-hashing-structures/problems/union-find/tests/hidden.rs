@@ -34,7 +34,11 @@ impl Model {
 #[test]
 fn core_one_machine() {
     let mut g = Groups::new(1);
-    check!("(connected to itself, union with itself, count)", (g.connected(0, 0), g.union(0, 0), g.count()), (true, false, 1));
+    check!(
+        "(connected to itself, union with itself, count)",
+        (g.connected(0, 0), g.union(0, 0), g.count()),
+        (true, false, 1)
+    );
 }
 
 #[test]
@@ -45,7 +49,11 @@ fn core_two_trees_merge_by_inner_nodes() {
     }
     check!("before", (g.count(), g.connected(0, 4)), (2, false));
     g.union(3, 7);
-    check!("after", (g.count(), g.connected(0, 4), g.connected(2, 6)), (1, true, true));
+    check!(
+        "after",
+        (g.count(), g.connected(0, 4), g.connected(2, 6)),
+        (1, true, true)
+    );
 }
 
 #[test]
@@ -62,7 +70,11 @@ fn core_random_unions_match_labels() {
                 trace.push(format!("union {a} {b}"));
                 check!(format!("{trace:?}"), g.union(a, b), model.union(a, b));
             } else {
-                check!(format!("{trace:?}: connected {a} {b}"), g.connected(a, b), model.0[a] == model.0[b]);
+                check!(
+                    format!("{trace:?}: connected {a} {b}"),
+                    g.connected(a, b),
+                    model.0[a] == model.0[b]
+                );
             }
             check!(format!("{trace:?}: count"), g.count(), model.count());
         }
@@ -105,7 +117,11 @@ fn part2_size_from_any_member() {
     for (a, b) in [(0, 1), (2, 3), (3, 4), (1, 4)] {
         g.union(a, b);
     }
-    check!("sizes", (0..6).map(|i| g.group_size(i)).collect::<Vec<_>>(), vec![5, 5, 5, 5, 5, 1]);
+    check!(
+        "sizes",
+        (0..6).map(|i| g.group_size(i)).collect::<Vec<_>>(),
+        vec![5, 5, 5, 5, 5, 1]
+    );
 }
 
 #[test]
@@ -143,7 +159,11 @@ fn part4_nested_and_repeated() {
     g.rollback(mid);
     check!("mid again", (g.count(), g.connected(3, 4)), (4, false));
     g.rollback(start);
-    check!("back to the start", (g.count(), g.largest(), g.connected(0, 1)), (5, 1, false));
+    check!(
+        "back to the start",
+        (g.count(), g.largest(), g.connected(0, 1)),
+        (5, 1, false)
+    );
 }
 
 #[test]
@@ -153,7 +173,11 @@ fn part4_added_machines_disappear() {
     let a = g.add();
     g.union(0, a);
     g.rollback(mark);
-    check!("(count, size of 0, largest)", (g.count(), g.group_size(0), g.largest()), (1, 1, 1));
+    check!(
+        "(count, size of 0, largest)",
+        (g.count(), g.group_size(0), g.largest()),
+        (1, 1, 1)
+    );
     check!("the id is free again", g.add(), 1);
 }
 
@@ -193,11 +217,23 @@ fn part4_random_scripts_match_saved_copies() {
                     check!(format!("{trace:?}"), g.union(a, b), model.union(a, b));
                 }
             }
-            check!(format!("{trace:?}: (count, largest)"), (g.count(), g.largest()), (model.count(), model.largest()));
+            check!(
+                format!("{trace:?}: (count, largest)"),
+                (g.count(), g.largest()),
+                (model.count(), model.largest())
+            );
             let len = model.0.len();
             let (a, b) = (rng.below(len), rng.below(len));
-            check!(format!("{trace:?}: connected {a} {b}"), g.connected(a, b), model.0[a] == model.0[b]);
-            check!(format!("{trace:?}: size of {a}"), g.group_size(a), model.size(a));
+            check!(
+                format!("{trace:?}: connected {a} {b}"),
+                g.connected(a, b),
+                model.0[a] == model.0[b]
+            );
+            check!(
+                format!("{trace:?}: size of {a}"),
+                g.group_size(a),
+                model.size(a)
+            );
         }
     }
 }
@@ -214,5 +250,9 @@ fn part4_scale_many_checkpoints() {
         g.union(n / 2 + i % (n / 2), (i * 31) % (n / 2));
         g.rollback(mark);
     }
-    check!("(count, largest)", (g.count(), g.largest()), (n - n / 2 + 1, n / 2));
+    check!(
+        "(count, largest)",
+        (g.count(), g.largest()),
+        (n - n / 2 + 1, n / 2)
+    );
 }

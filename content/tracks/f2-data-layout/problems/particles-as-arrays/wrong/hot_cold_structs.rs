@@ -42,12 +42,27 @@ pub struct Particles {
 
 impl Particles {
     pub fn with_capacity(n: usize) -> Particles {
-        Particles { hot: Vec::with_capacity(n), cold: Vec::with_capacity(n) }
+        Particles {
+            hot: Vec::with_capacity(n),
+            cold: Vec::with_capacity(n),
+        }
     }
 
     pub fn push(&mut self, p: Particle) {
-        self.hot.push(Hot { pos: p.pos, vel: p.vel, mass: p.mass });
-        self.cold.push(Cold { id: p.id, charge: p.charge, radius: p.radius, temperature: p.temperature, species: p.species, flags: p.flags, tag: p.tag });
+        self.hot.push(Hot {
+            pos: p.pos,
+            vel: p.vel,
+            mass: p.mass,
+        });
+        self.cold.push(Cold {
+            id: p.id,
+            charge: p.charge,
+            radius: p.radius,
+            temperature: p.temperature,
+            species: p.species,
+            flags: p.flags,
+            tag: p.tag,
+        });
     }
 
     pub fn len(&self) -> usize {
@@ -60,7 +75,18 @@ impl Particles {
 
     pub fn get(&self, i: usize) -> Particle {
         let (h, c) = (self.hot[i], self.cold[i]);
-        Particle { id: c.id, pos: h.pos, vel: h.vel, mass: h.mass, charge: c.charge, radius: c.radius, temperature: c.temperature, species: c.species, flags: c.flags, tag: c.tag }
+        Particle {
+            id: c.id,
+            pos: h.pos,
+            vel: h.vel,
+            mass: h.mass,
+            charge: c.charge,
+            radius: c.radius,
+            temperature: c.temperature,
+            species: c.species,
+            flags: c.flags,
+            tag: c.tag,
+        }
     }
 
     pub fn step(&mut self, dt: f32) {
@@ -77,6 +103,9 @@ impl Particles {
     }
 
     pub fn kinetic_energy(&self) -> f64 {
-        self.hot.iter().map(|p| 0.5 * p.mass as f64 * p.vel.iter().map(|&v| v as f64 * v as f64).sum::<f64>()).sum()
+        self.hot
+            .iter()
+            .map(|p| 0.5 * p.mass as f64 * p.vel.iter().map(|&v| v as f64 * v as f64).sum::<f64>())
+            .sum()
     }
 }

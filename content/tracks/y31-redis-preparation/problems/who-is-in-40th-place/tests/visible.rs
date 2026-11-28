@@ -1,6 +1,5 @@
 use solution::*;
 
-
 #[allow(dead_code)]
 fn pairs(items: &[(&str, i64)]) -> Vec<(String, i64)> {
     items.iter().map(|(n, s)| (n.to_string(), *s)).collect()
@@ -17,9 +16,17 @@ fn board(items: &[(&str, i64)]) -> Board {
 #[test]
 fn ordered_by_score_then_name() {
     let b = board(&[("cat", 5), ("bob", 2), ("ann", 5), ("dan", -1)]);
-    check!("the whole board", b.range(0, 10), pairs(&[("dan", -1), ("bob", 2), ("ann", 5), ("cat", 5)]));
+    check!(
+        "the whole board",
+        b.range(0, 10),
+        pairs(&[("dan", -1), ("bob", 2), ("ann", 5), ("cat", 5)])
+    );
     check!("ann's place", b.rank("ann"), Some(2));
-    check!("two from place 1", b.range(1, 2), pairs(&[("bob", 2), ("ann", 5)]));
+    check!(
+        "two from place 1",
+        b.range(1, 2),
+        pairs(&[("bob", 2), ("ann", 5)])
+    );
 }
 
 #[test]

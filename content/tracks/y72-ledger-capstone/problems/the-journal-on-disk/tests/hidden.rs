@@ -12,7 +12,11 @@ fn crc(data: &[u8]) -> u32 {
     for &b in data {
         c ^= u32::from(b);
         for _ in 0..8 {
-            c = if c & 1 == 1 { (c >> 1) ^ 0xEDB8_8320 } else { c >> 1 };
+            c = if c & 1 == 1 {
+                (c >> 1) ^ 0xEDB8_8320
+            } else {
+                c >> 1
+            };
         }
     }
     !c
@@ -31,7 +35,12 @@ fn wrap(payload: &[u8]) -> Vec<u8> {
 
 #[allow(dead_code)]
 fn new_event(n: u64) -> NewEvent {
-    NewEvent::current(CmdId::Client(n), 0, n, &Event::Deposited { amount: n as i64 })
+    NewEvent::current(
+        CmdId::Client(n),
+        0,
+        n,
+        &Event::Deposited { amount: n as i64 },
+    )
 }
 
 /// A file in memory. Its next append can stop part way, and its next sync can fail.
@@ -79,10 +88,12 @@ fn log_of(sizes: &[usize]) -> (Vec<u8>, Vec<usize>, Vec<Stored>) {
     let mut n = 0;
     for (i, &size) in sizes.iter().enumerate() {
         let stream = if i % 2 == 0 { "ann" } else { "bo" };
-        let batch = (0..size).map(|_| {
-            n += 1;
-            new_event(n)
-        }).collect();
+        let batch = (0..size)
+            .map(|_| {
+                n += 1;
+                new_event(n)
+            })
+            .collect();
         let at = store.version(stream);
         store.append(stream, at, batch).unwrap();
         ends.push(disk.0.borrow().bytes.len());
@@ -133,7 +144,11 @@ fn every_cut_keeps_exactly_the_whole_batches() {
         let keep = if whole == 0 { 0 } else { ends[whole - 1] };
         let r = recover(&bytes[..cut]).unwrap_or_else(|e| panic!("cut at {cut}: {e:?}"));
         let n = if whole == 0 { 0 } else { counts[whole - 1] };
-        let tail = if cut == keep { Tail::Clean } else { Tail::Torn { at: keep } };
+        let tail = if cut == keep {
+            Tail::Clean
+        } else {
+            Tail::Torn { at: keep }
+        };
         check!(format!("cut at {cut}"), (r.keep, r.tail), (keep, tail));
         check!(format!("cut at {cut}"), lines(&r), stored[..n].to_vec());
     }
@@ -146,9 +161,17 @@ fn zeros_after_the_data_are_a_torn_end() {
         let mut b = bytes.clone();
         b.resize(b.len() + zeros, 0);
         let r = recover(&b).unwrap_or_else(|e| panic!("{zeros} zeros: {e:?}"));
-        check!(format!("{zeros} zeros"), (r.keep, r.tail), (ends[1], Tail::Torn { at: ends[1] }));
+        check!(
+            format!("{zeros} zeros"),
+            (r.keep, r.tail),
+            (ends[1], Tail::Torn { at: ends[1] })
+        );
     }
-    check!("only zeros", recover(&[0; 40]).map(|r| (r.keep, r.tail)).ok(), Some((0, Tail::Torn { at: 0 })));
+    check!(
+        "only zeros",
+        recover(&[0; 40]).map(|r| (r.keep, r.tail)).ok(),
+        Some((0, Tail::Torn { at: 0 }))
+    );
 }
 
 #[test]
@@ -159,7 +182,11 @@ fn a_header_whose_data_never_arrived_is_a_torn_end() {
         let mut b = bytes[..ends[0] + have].to_vec();
         b.resize(bytes.len() + 30, 0);
         let r = recover(&b).unwrap_or_else(|e| panic!("{have}: {e:?}"));
-        check!(have, (r.keep, r.tail), (ends[0], Tail::Torn { at: ends[0] }));
+        check!(
+            have,
+            (r.keep, r.tail),
+            (ends[0], Tail::Torn { at: ends[0] })
+        );
     }
 }
 
@@ -169,7 +196,11 @@ fn every_flipped_bit_before_the_last_frame_is_damage() {
     for bit in 0..ends[0] * 8 {
         let mut b = bytes.clone();
         b[bit / 8] ^= 1 << (bit % 8);
-        check!(format!("bit {bit}"), failure(&b), Some(LoadError::Damaged { at: 0 }));
+        check!(
+            format!("bit {bit}"),
+            failure(&b),
+            Some(LoadError::Damaged { at: 0 })
+        );
     }
 }
 
@@ -182,9 +213,17 @@ fn flips_in_the_last_frame() {
         let got = recover(&b).map(|r| r.tail);
         if byte < ends[0] + 8 {
             // the header no longer vouches for itself, and it is not zeros
-            check!(format!("byte {byte}"), got.err(), Some(LoadError::Damaged { at: ends[0] }));
+            check!(
+                format!("byte {byte}"),
+                got.err(),
+                Some(LoadError::Damaged { at: ends[0] })
+            );
         } else {
-            check!(format!("byte {byte}"), got.ok(), Some(Tail::Torn { at: ends[0] }));
+            check!(
+                format!("byte {byte}"),
+                got.ok(),
+                Some(Tail::Torn { at: ends[0] })
+            );
         }
     }
 }
@@ -193,7 +232,11 @@ fn flips_in_the_last_frame() {
 fn a_huge_length_with_a_bad_header_checksum_is_damage() {
     let (mut bytes, ends, _) = log_of(&[1, 1]);
     bytes[ends[0] + 3] = 0xFF;
-    check!("length", failure(&bytes), Some(LoadError::Damaged { at: ends[0] }));
+    check!(
+        "length",
+        failure(&bytes),
+        Some(LoadError::Damaged { at: ends[0] })
+    );
 }
 
 #[test]
@@ -202,13 +245,21 @@ fn a_huge_length_that_vouches_for_itself_is_a_torn_end() {
     let mut b = len.to_vec();
     b.extend(crc(&len).to_le_bytes());
     b.extend([1; 20]);
-    check!("4 GB promised", recover(&b).map(|r| r.tail).ok(), Some(Tail::Torn { at: 0 }));
+    check!(
+        "4 GB promised",
+        recover(&b).map(|r| r.tail).ok(),
+        Some(Tail::Torn { at: 0 })
+    );
 }
 
 #[test]
 fn an_empty_frame_is_never_a_record() {
     let b = wrap(b"");
-    check!("a length of zero, then nothing else", failure(&b), Some(LoadError::Damaged { at: 0 }));
+    check!(
+        "a length of zero, then nothing else",
+        failure(&b),
+        Some(LoadError::Damaged { at: 0 })
+    );
 }
 
 #[test]
@@ -230,7 +281,11 @@ fn whole_frames_with_wrong_contents_are_refused() {
     for (name, second) in cases {
         let all = [first, &second].concat();
         // last or not, a whole frame with the wrong thing inside is not a torn write
-        check!(name, failure(&all), Some(LoadError::BadBatch { at: ends[0] }));
+        check!(
+            name,
+            failure(&all),
+            Some(LoadError::BadBatch { at: ends[0] })
+        );
     }
 }
 
@@ -239,10 +294,28 @@ fn a_failed_sync_also_ends_the_store() {
     let disk = Fake::default();
     let mut store = FileStore::over(MemStore::new(), disk.clone());
     disk.0.borrow_mut().fail_sync = true;
-    check!("io", matches!(store.append("ann", 0, vec![new_event(1)]), Err(StoreError::Io(_))), true);
-    check!("not committed", (store.read_all(0).len(), store.version("ann")), (0, 0));
+    check!(
+        "io",
+        matches!(
+            store.append("ann", 0, vec![new_event(1)]),
+            Err(StoreError::Io(_))
+        ),
+        true
+    );
+    check!(
+        "not committed",
+        (store.read_all(0).len(), store.version("ann")),
+        (0, 0)
+    );
     disk.0.borrow_mut().calls.clear();
-    check!("poisoned", matches!(store.append("ann", 0, vec![new_event(1)]), Err(StoreError::Poisoned)), true);
+    check!(
+        "poisoned",
+        matches!(
+            store.append("ann", 0, vec![new_event(1)]),
+            Err(StoreError::Poisoned)
+        ),
+        true
+    );
     check!("no calls, no second sync", disk.0.borrow().calls.len(), 0);
 }
 
@@ -266,13 +339,35 @@ fn every_short_write_leaves_a_log_that_opens() {
 fn refusals_do_not_touch_the_device_or_end_the_store() {
     let disk = Fake::default();
     let mut store = FileStore::over(MemStore::new(), disk.clone());
-    check!("conflict", matches!(store.append("ann", 4, vec![new_event(1)]), Err(StoreError::Conflict { .. })), true);
+    check!(
+        "conflict",
+        matches!(
+            store.append("ann", 4, vec![new_event(1)]),
+            Err(StoreError::Conflict { .. })
+        ),
+        true
+    );
     let mut bad = new_event(1);
     bad.schema = 7;
-    check!("bad event", matches!(store.append("ann", 0, vec![bad]), Err(StoreError::BadEvent(_))), true);
-    check!("empty", store.append("ann", 0, vec![]).map(|v| v.len()).ok(), Some(0));
+    check!(
+        "bad event",
+        matches!(
+            store.append("ann", 0, vec![bad]),
+            Err(StoreError::BadEvent(_))
+        ),
+        true
+    );
+    check!(
+        "empty",
+        store.append("ann", 0, vec![]).map(|v| v.len()).ok(),
+        Some(0)
+    );
     check!("no calls", disk.0.borrow().calls.len(), 0);
-    check!("still usable", store.append("ann", 0, vec![new_event(1)]).is_ok(), true);
+    check!(
+        "still usable",
+        store.append("ann", 0, vec![new_event(1)]).is_ok(),
+        true
+    );
 }
 
 #[test]
@@ -282,7 +377,11 @@ fn open_cuts_a_torn_end_and_carries_on() {
     std::fs::write(dir.path(), &bytes[..bytes.len() - 3]).unwrap();
     let (mut store, tail) = FileStore::open(&dir.path()).unwrap();
     check!("tail", tail, Tail::Torn { at: ends[0] });
-    check!("file cut", std::fs::read(dir.path()).unwrap().len(), ends[0]);
+    check!(
+        "file cut",
+        std::fs::read(dir.path()).unwrap().len(),
+        ends[0]
+    );
     store.append("bo", 0, vec![new_event(9)]).unwrap();
     store.append("bo", 1, vec![new_event(10)]).unwrap();
     drop(store);
@@ -299,7 +398,11 @@ fn open_leaves_a_damaged_file_alone() {
     let dir = Scratch::new("damaged");
     std::fs::write(dir.path(), &bytes).unwrap();
     let got = FileStore::open(&dir.path()).err();
-    check!("refused", matches!(got, Some(OpenError::Load(LoadError::Damaged { at: 0 }))), true);
+    check!(
+        "refused",
+        matches!(got, Some(OpenError::Load(LoadError::Damaged { at: 0 }))),
+        true
+    );
     check!("file untouched", std::fs::read(dir.path()).unwrap(), bytes);
 }
 
@@ -329,8 +432,16 @@ fn random_crashes_keep_every_acknowledged_batch() {
         }
         let r = recover(&bytes).unwrap_or_else(|e| panic!("case {case}: {e:?}"));
         let kept = r.store.read_all(0).len();
-        check!(format!("case {case}: no acknowledged line is lost"), kept >= acknowledged, true);
-        check!(format!("case {case}"), r.store.read_all(0)[..acknowledged].to_vec(), store.read_all(0).to_vec());
+        check!(
+            format!("case {case}: no acknowledged line is lost"),
+            kept >= acknowledged,
+            true
+        );
+        check!(
+            format!("case {case}"),
+            r.store.read_all(0)[..acknowledged].to_vec(),
+            store.read_all(0).to_vec()
+        );
     }
 }
 
@@ -348,12 +459,22 @@ fn hostile_bytes_never_panic() {
             assert!(r.keep <= bytes.len());
         }
         // junk in a frame whose checksums are right
-        let junk: Vec<u8> = (0..1 + rng.below(40)).map(|_| *rng.pick(b"[]{}\",:0123456789abnul ")).collect();
+        let junk: Vec<u8> = (0..1 + rng.below(40))
+            .map(|_| *rng.pick(b"[]{}\",:0123456789abnul "))
+            .collect();
         let got = recover(&wrap(&junk)).err();
-        check!(String::from_utf8_lossy(&junk), got, Some(LoadError::BadBatch { at: 0 }));
+        check!(
+            String::from_utf8_lossy(&junk),
+            got,
+            Some(LoadError::BadBatch { at: 0 })
+        );
     }
     let deep = "[".repeat(200_000);
-    check!("very deep JSON", failure(&wrap(deep.as_bytes())), Some(LoadError::BadBatch { at: 0 }));
+    check!(
+        "very deep JSON",
+        failure(&wrap(deep.as_bytes())),
+        Some(LoadError::BadBatch { at: 0 })
+    );
 }
 
 #[test]
@@ -363,7 +484,11 @@ fn a_zeroed_header_in_front_of_good_frames_is_damage() {
         let mut b = bytes.clone();
         b[at..at + HEADER].fill(0);
         // cutting here would throw away batches that were acknowledged
-        check!(format!("header at {at}"), failure(&b), Some(LoadError::Damaged { at }));
+        check!(
+            format!("header at {at}"),
+            failure(&b),
+            Some(LoadError::Damaged { at })
+        );
     }
 }
 
@@ -376,13 +501,21 @@ fn data_far_behind_a_bad_frame_still_counts() {
         *b.last_mut().unwrap() ^= 1;
         b.resize(b.len() + gap, 0);
         b.extend_from_slice(second);
-        check!(format!("bad frame, {gap} zeros, a good frame"), failure(&b), Some(LoadError::Damaged { at: 0 }));
+        check!(
+            format!("bad frame, {gap} zeros, a good frame"),
+            failure(&b),
+            Some(LoadError::Damaged { at: 0 })
+        );
     }
     let mut b = first.to_vec();
     *b.last_mut().unwrap() ^= 1;
     b.resize(b.len() + 4096, 0);
     b.push(1);
-    check!("bad frame, long zeros, one byte", failure(&b), Some(LoadError::Damaged { at: 0 }));
+    check!(
+        "bad frame, long zeros, one byte",
+        failure(&b),
+        Some(LoadError::Damaged { at: 0 })
+    );
 }
 
 #[test]
@@ -391,6 +524,10 @@ fn part_of_a_header_and_then_zeros_is_refused() {
     for have in [1, 4, 5, 7] {
         let mut b = bytes[..ends[0] + have].to_vec();
         b.resize(b.len() + 40, 0);
-        check!(format!("{have} header bytes"), failure(&b), Some(LoadError::Damaged { at: ends[0] }));
+        check!(
+            format!("{have} header bytes"),
+            failure(&b),
+            Some(LoadError::Damaged { at: ends[0] })
+        );
     }
 }

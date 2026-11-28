@@ -25,7 +25,11 @@ fn all_but(chars: &str) -> Result<String, ParseError> {
 
 #[test]
 fn escapes_as_range_ends() {
-    check!(r"[\t-\r]", members(r"[\t-\r]", PROBE), of("\t\n\r\u{b}\u{c}"));
+    check!(
+        r"[\t-\r]",
+        members(r"[\t-\r]", PROBE),
+        of("\t\n\r\u{b}\u{c}")
+    );
     check!(r"[\[-\]]", members(r"[\[-\]]", PROBE), of("[\\]"));
     check!("[+--]", members("[+--]", ",-.+"), Ok(",-+".to_string()));
 }
@@ -34,20 +38,33 @@ fn escapes_as_range_ends() {
 fn a_shorthand_cannot_be_a_range_end() {
     check!(r"[\d-z]", parse(r"[\d-z]"), Err(ParseError::BadRange(1)));
     check!(r"[a-\w]", parse(r"[a-\w]"), Err(ParseError::BadRange(1)));
-    check!(r"xy[0a-\s]", parse(r"xy[0a-\s]"), Err(ParseError::BadRange(4)));
+    check!(
+        r"xy[0a-\s]",
+        parse(r"xy[0a-\s]"),
+        Err(ParseError::BadRange(4))
+    );
     check!(r"[\d-]", members(r"[\d-]", PROBE), of("059-"));
 }
 
 #[test]
 fn special_characters_are_ordinary_inside_sets() {
-    check!("[.*+?|()$[]", members("[.*+?|()$[]", ".*+?|()$[a"), Ok(".*+?|()$[".to_string()));
-    check!("[]a is an empty set and then a", match parse("[]a") {
-        Ok(Ast::Cat(items)) => match items.as_slice() {
-            [Ast::Class(none), Ast::Class(a)] => Some((none.matches('a'), none.matches(']'), a.matches('a'))),
+    check!(
+        "[.*+?|()$[]",
+        members("[.*+?|()$[]", ".*+?|()$[a"),
+        Ok(".*+?|()$[".to_string())
+    );
+    check!(
+        "[]a is an empty set and then a",
+        match parse("[]a") {
+            Ok(Ast::Cat(items)) => match items.as_slice() {
+                [Ast::Class(none), Ast::Class(a)] =>
+                    Some((none.matches('a'), none.matches(']'), a.matches('a'))),
+                _ => None,
+            },
             _ => None,
         },
-        _ => None,
-    }, Some((false, false, true)));
+        Some((false, false, true))
+    );
     check!("] alone is ordinary", members("]", PROBE), of("]"));
 }
 
@@ -71,7 +88,12 @@ fn any_other_symbol_may_be_escaped() {
     for c in "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~ é€".chars() {
         let pattern = format!("\\{c}");
         let only_itself = match parse(&pattern) {
-            Ok(Ast::Class(set)) => set.matches(c) && !"a\\é1".chars().any(|other| other != c && set.matches(other)),
+            Ok(Ast::Class(set)) => {
+                set.matches(c)
+                    && !"a\\é1"
+                        .chars()
+                        .any(|other| other != c && set.matches(other))
+            }
             _ => false,
         };
         check!(format!("{pattern:?} is just {c:?}"), only_itself, true);
@@ -81,8 +103,16 @@ fn any_other_symbol_may_be_escaped() {
 #[test]
 fn quantifiers_and_groups_work_on_sets() {
     check!("[ab]+", matches!(parse("[ab]+"), Ok(Ast::Plus(_))), true);
-    check!(r"(\d|x)*", matches!(parse(r"(\d|x)*"), Ok(Ast::Star(_))), true);
-    check!("brackets inside a set do not open groups", parse(&("[".to_string() + &"(".repeat(500) + "]")).is_ok(), true);
+    check!(
+        r"(\d|x)*",
+        matches!(parse(r"(\d|x)*"), Ok(Ast::Star(_))),
+        true
+    );
+    check!(
+        "brackets inside a set do not open groups",
+        parse(&("[".to_string() + &"(".repeat(500) + "]")).is_ok(),
+        true
+    );
 }
 
 #[test]
@@ -96,8 +126,18 @@ fn step_one_still_holds() {
 fn random_sets_agree_with_a_list_of_members() {
     let mut rng = Rng::new(1602);
     let pieces: &[(&str, &str)] = &[
-        ("a", "a"), ("c", "c"), ("x", "x"), ("a-c", "abc"), ("x-z", "xyz"), ("0-5", "012345"),
-        (r"\d", "0123456789"), (r"\n", "\n"), (r"\]", "]"), (r"\-", "-"), (".", "."), ("[", "["),
+        ("a", "a"),
+        ("c", "c"),
+        ("x", "x"),
+        ("a-c", "abc"),
+        ("x-z", "xyz"),
+        ("0-5", "012345"),
+        (r"\d", "0123456789"),
+        (r"\n", "\n"),
+        (r"\]", "]"),
+        (r"\-", "-"),
+        (".", "."),
+        ("[", "["),
     ];
     let probe = "abcdwxyz0569\n]-.[^";
     for _ in 0..1500 {
@@ -110,7 +150,10 @@ fn random_sets_agree_with_a_list_of_members() {
             inside.push_str(set);
         }
         text.push(']');
-        let want: String = probe.chars().filter(|&c| inside.contains(c) != negated).collect();
+        let want: String = probe
+            .chars()
+            .filter(|&c| inside.contains(c) != negated)
+            .collect();
         check!(format!("{text:?}"), members(&text, probe), Ok(want));
     }
 }

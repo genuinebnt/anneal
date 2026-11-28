@@ -1,3 +1,4 @@
+from author import allow
 from y32_parts.common import *
 
 SOLUTION = solution(10)
@@ -687,7 +688,7 @@ PROBLEM = dict(
         "one_sync_per_command": broken(SOLUTION, (
             "                for args in commands {\n                    let now = (self.config.clock)();\n                    out.extend(self.core.request(id, args, now));\n                }",
             "                for args in commands {\n                    let now = (self.config.clock)();\n                    out.extend(self.core.request(id, args, now));\n                    let records = self.core.take_log();\n                    if let Some(log) = &mut self.log {\n                        let _ = log.write(&records);\n                    }\n                }")),
-        "push_queue_without_bound": broken(SOLUTION, ("            if peer.waiting.load(Ordering::SeqCst) >= self.config.push_buffer {", "            if peer.waiting.load(Ordering::SeqCst) >= usize::MAX {")),
+        "push_queue_without_bound": allow(['absurd_extreme_comparisons'], broken(SOLUTION, ("            if peer.waiting.load(Ordering::SeqCst) >= self.config.push_buffer {", "            if peer.waiting.load(Ordering::SeqCst) >= usize::MAX {"))),
         "dropped_reader_keeps_its_connection": broken(SOLUTION, ("        _ = close.cancelled() => false,\n", "")),
         "no_timer": broken(SOLUTION, ("                _ = timer.tick() => {", "                _ = timer.tick(), if false => {")),
         "leaving_is_not_told_to_the_core": broken(SOLUTION, ("    let _ = owner.send(Message::Gone(id));\n", "")),

@@ -58,7 +58,14 @@ impl Seek for Counting {
 #[allow(dead_code)]
 fn counting(bytes: Vec<u8>, chunk: usize) -> (Counting, Rc<Cell<u64>>) {
     let read = Rc::new(Cell::new(0));
-    (Counting { inner: Cursor::new(bytes), read: read.clone(), chunk }, read)
+    (
+        Counting {
+            inner: Cursor::new(bytes),
+            read: read.clone(),
+            chunk,
+        },
+        read,
+    )
 }
 
 #[allow(dead_code)]
@@ -104,7 +111,11 @@ fn short_reads_are_normal() {
     for chunk in [1, 2, 7] {
         let (reader, _) = counting(bundle(&[("one", b"0123456789"), ("two", b"abc")]), chunk);
         let got = Bundle::open(reader).and_then(|mut b| Ok((b.get("two")?, b.get("one")?)));
-        check!(format!("at most {chunk} bytes per read"), got, Ok((Some(b"abc".to_vec()), Some(b"0123456789".to_vec()))));
+        check!(
+            format!("at most {chunk} bytes per read"),
+            got,
+            Ok((Some(b"abc".to_vec()), Some(b"0123456789".to_vec())))
+        );
     }
 }
 
@@ -112,7 +123,11 @@ fn short_reads_are_normal() {
 fn every_shortened_file_is_corrupt() {
     let whole = bundle(&[("a", b"hello"), ("bb", b"world!")]);
     for keep in 0..whole.len() {
-        check!(format!("first {keep} bytes"), error_of(whole[..keep].to_vec()), Some(BundleError::Corrupt));
+        check!(
+            format!("first {keep} bytes"),
+            error_of(whole[..keep].to_vec()),
+            Some(BundleError::Corrupt)
+        );
     }
 }
 
@@ -125,19 +140,39 @@ fn wrong_magic_and_a_directory_past_the_end() {
         let mut bytes = bundle(&[("a", b"x")]);
         let at = bytes.len() - 12;
         bytes[at..at + 8].copy_from_slice(&start.to_le_bytes());
-        check!(format!("directory offset {start}"), error_of(bytes), Some(BundleError::Corrupt));
+        check!(
+            format!("directory offset {start}"),
+            error_of(bytes),
+            Some(BundleError::Corrupt)
+        );
     }
 }
 
 #[test]
 fn entries_must_stay_in_front_of_the_directory() {
-    for (offset, len) in [(0, 6), (5, 1), (6, 0), (1, u64::MAX), (u64::MAX, 2), (u64::MAX, u64::MAX), (0, 1 << 50)] {
+    for (offset, len) in [
+        (0, 6),
+        (5, 1),
+        (6, 0),
+        (1, u64::MAX),
+        (u64::MAX, 2),
+        (u64::MAX, u64::MAX),
+        (0, 1 << 50),
+    ] {
         let bytes = with_directory(b"hello", &[(b"k", offset, len)]);
-        check!(format!("offset {offset}, length {len}, data is 5 bytes"), error_of(bytes), Some(BundleError::Corrupt));
+        check!(
+            format!("offset {offset}, length {len}, data is 5 bytes"),
+            error_of(bytes),
+            Some(BundleError::Corrupt)
+        );
     }
     for (offset, len) in [(0, 5), (5, 0), (4, 1), (0, 0)] {
         let bytes = with_directory(b"hello", &[(b"k", offset, len)]);
-        check!(format!("offset {offset}, length {len} is fine"), error_of(bytes), None);
+        check!(
+            format!("offset {offset}, length {len} is fine"),
+            error_of(bytes),
+            None
+        );
     }
 }
 
@@ -177,7 +212,11 @@ fn no_allocation_much_larger_than_the_file() {
     lengths[at..at + 8].copy_from_slice(&(1u64 << 26).to_le_bytes());
     let _ = Bundle::open(Cursor::new(lengths));
     let largest = LARGEST.load(std::sync::atomic::Ordering::SeqCst);
-    check!(format!("largest single allocation: {largest} bytes"), largest < 4 << 20, true);
+    check!(
+        format!("largest single allocation: {largest} bytes"),
+        largest < 4 << 20,
+        true
+    );
 }
 
 #[test]
@@ -185,19 +224,43 @@ fn a_count_the_directory_cannot_hold() {
     for count in [2u32, 1000, u32::MAX] {
         let mut bytes = bundle(&[("a", b"x")]);
         bytes[1..5].copy_from_slice(&count.to_le_bytes());
-        check!(format!("count says {count}"), error_of(bytes), Some(BundleError::Corrupt));
+        check!(
+            format!("count says {count}"),
+            error_of(bytes),
+            Some(BundleError::Corrupt)
+        );
     }
     let mut bytes = bundle(&[("a", b"x"), ("b", b"y")]);
     bytes[2..6].copy_from_slice(&1u32.to_le_bytes());
-    check!("count says 1, bytes of a second entry are left over", error_of(bytes), Some(BundleError::Corrupt));
+    check!(
+        "count says 1, bytes of a second entry are left over",
+        error_of(bytes),
+        Some(BundleError::Corrupt)
+    );
 }
 
 #[test]
 fn bad_names() {
-    check!("not UTF-8", error_of(with_directory(b"", &[(&[0xff], 0, 0)])), Some(BundleError::Corrupt));
-    check!("the same name twice", error_of(with_directory(b"ab", &[(b"n", 0, 1), (b"n", 1, 1)])), Some(BundleError::Corrupt));
-    let mut b = Bundle::open(Cursor::new(with_directory(b"ab", &[("é".as_bytes(), 1, 1), (b"", 0, 2)]))).unwrap();
-    check!("an empty name and a two-byte one", (b.get("é"), b.get("")), (Ok(Some(b"b".to_vec())), Ok(Some(b"ab".to_vec()))));
+    check!(
+        "not UTF-8",
+        error_of(with_directory(b"", &[(&[0xff], 0, 0)])),
+        Some(BundleError::Corrupt)
+    );
+    check!(
+        "the same name twice",
+        error_of(with_directory(b"ab", &[(b"n", 0, 1), (b"n", 1, 1)])),
+        Some(BundleError::Corrupt)
+    );
+    let mut b = Bundle::open(Cursor::new(with_directory(
+        b"ab",
+        &[("é".as_bytes(), 1, 1), (b"", 0, 2)],
+    )))
+    .unwrap();
+    check!(
+        "an empty name and a two-byte one",
+        (b.get("é"), b.get("")),
+        (Ok(Some(b"b".to_vec())), Ok(Some(b"ab".to_vec())))
+    );
 }
 
 struct Broken;
@@ -214,7 +277,11 @@ impl Seek for Broken {
 
 #[test]
 fn reader_errors_are_not_called_corruption() {
-    check!("every read fails", Bundle::open(Broken).err(), Some(BundleError::Io(io::ErrorKind::PermissionDenied)));
+    check!(
+        "every read fails",
+        Bundle::open(Broken).err(),
+        Some(BundleError::Io(io::ErrorKind::PermissionDenied))
+    );
 }
 
 #[test]
@@ -223,7 +290,14 @@ fn a_real_file() {
     let path = dir.join("b.bin");
     std::fs::write(&path, bundle(&[("x", b"from disk")])).unwrap();
     let mut b = Bundle::open(std::fs::File::open(&path).unwrap()).unwrap();
-    check!("through a File, twice", (b.get("x"), b.get("x")), (Ok(Some(b"from disk".to_vec())), Ok(Some(b"from disk".to_vec()))));
+    check!(
+        "through a File, twice",
+        (b.get("x"), b.get("x")),
+        (
+            Ok(Some(b"from disk".to_vec())),
+            Ok(Some(b"from disk".to_vec()))
+        )
+    );
 }
 
 #[test]
@@ -237,13 +311,20 @@ fn random_bundles_and_random_damage() {
             let blob: Vec<u8> = rng.vec(len, 0, 255);
             blobs.push((format!("n{i}"), blob));
         }
-        let list: Vec<(&str, &[u8])> = blobs.iter().map(|(n, b)| (n.as_str(), b.as_slice())).collect();
+        let list: Vec<(&str, &[u8])> = blobs
+            .iter()
+            .map(|(n, b)| (n.as_str(), b.as_slice()))
+            .collect();
         let mut bytes = bundle(&list);
         let chunk = 1 + rng.below(9);
         let (reader, _) = counting(bytes.clone(), chunk);
         let mut b = Bundle::open(reader).unwrap();
         for (name, blob) in &blobs {
-            check!(format!("case {case}: {name}"), b.get(name), Ok(Some(blob.clone())));
+            check!(
+                format!("case {case}: {name}"),
+                b.get(name),
+                Ok(Some(blob.clone()))
+            );
         }
         // damage a few bytes: any answer is fine except a panic or a huge allocation
         for _ in 0..3 {

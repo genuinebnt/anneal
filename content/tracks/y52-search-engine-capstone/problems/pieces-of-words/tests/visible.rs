@@ -17,7 +17,10 @@ fn hits(candidates: usize, pages: &[u32]) -> PatternHits {
 
 #[test]
 fn inside_words_and_in_any_case() {
-    let i = index(&[&["Broadcast news", "weather forecast"], &["TYPECAST", "cats"]]);
+    let i = index(&[
+        &["Broadcast news", "weather forecast"],
+        &["TYPECAST", "cats"],
+    ]);
     check!("*cast*", i.find_pattern("*cast*"), hits(3, &[0, 1, 2]));
     check!("CAST", i.find_pattern("CAST"), hits(3, &[0, 1, 2]));
 }
@@ -25,7 +28,11 @@ fn inside_words_and_in_any_case() {
 #[test]
 fn pieces_in_order() {
     let i = index(&[&["memory ordering", "ordering memory"]]);
-    check!("mem*ring: both have the windows", i.find_pattern("mem*ring"), hits(2, &[0]));
+    check!(
+        "mem*ring: both have the windows",
+        i.find_pattern("mem*ring"),
+        hits(2, &[0])
+    );
 }
 
 #[test]

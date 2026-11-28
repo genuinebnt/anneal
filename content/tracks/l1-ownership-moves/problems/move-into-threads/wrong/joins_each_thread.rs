@@ -5,7 +5,11 @@ pub fn sum_chunks(chunks: Vec<Vec<u64>>, sum: fn(&[u64]) -> u64) -> Vec<u64> {
     // Wrong: each thread is joined before the next one starts, so they run one after another.
     chunks
         .into_iter()
-        .map(|chunk| thread::spawn(move || sum(&chunk)).join().expect("worker panicked"))
+        .map(|chunk| {
+            thread::spawn(move || sum(&chunk))
+                .join()
+                .expect("worker panicked")
+        })
         .collect()
 }
 

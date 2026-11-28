@@ -1,8 +1,8 @@
 use solution::*;
 
 const POOL: [char; 24] = [
-    'a', 'e', 's', 'S', 'É', 'é', 'ß', 'æ', 'Ł', 'İ', ' ', ' ', '\t', '\n', '\u{1}', '\u{7f}', '\u{300}', '\u{301}',
-    '\u{36f}', '\u{370}', '東', 'Σ', '\u{a0}', 'z',
+    'a', 'e', 's', 'S', 'É', 'é', 'ß', 'æ', 'Ł', 'İ', ' ', ' ', '\t', '\n', '\u{1}', '\u{7f}',
+    '\u{300}', '\u{301}', '\u{36f}', '\u{370}', '東', 'Σ', '\u{a0}', 'z',
 ];
 
 fn random_text(rng: &mut anneal_prelude::Rng, max: usize) -> String {
@@ -58,11 +58,27 @@ fn many_characters_give_a_key_that_is_its_own_key() {
 
 #[test]
 fn control_characters_vanish_and_whitespace_runs_join() {
-    check!("control inside a word", search_key("a\u{1}b\u{0}"), "ab".to_string());
-    check!("control between spaces", search_key("a \u{1} b"), "a b".to_string());
-    check!("controls that are whitespace", search_key("a\r\n\u{b}b"), "a b".to_string());
+    check!(
+        "control inside a word",
+        search_key("a\u{1}b\u{0}"),
+        "ab".to_string()
+    );
+    check!(
+        "control between spaces",
+        search_key("a \u{1} b"),
+        "a b".to_string()
+    );
+    check!(
+        "controls that are whitespace",
+        search_key("a\r\n\u{b}b"),
+        "a b".to_string()
+    );
     check!("only marks", search_key("\u{301}\u{302}"), String::new());
-    check!("the first character after the marks stays", search_key("a\u{370}"), "a\u{371}".to_string());
+    check!(
+        "the first character after the marks stays",
+        search_key("a\u{370}"),
+        "a\u{371}".to_string()
+    );
 }
 
 #[test]
@@ -74,15 +90,27 @@ fn half_of_a_double_letter_lights_the_whole() {
 
 #[test]
 fn a_space_is_matched_only_when_a_word_follows() {
-    check!("trailing space typed", typed_end("New York", "new "), Some(3));
-    check!("space then letter", typed_end("New   York", "new y"), Some("New   Y".len()));
+    check!(
+        "trailing space typed",
+        typed_end("New York", "new "),
+        Some(3)
+    );
+    check!(
+        "space then letter",
+        typed_end("New   York", "new y"),
+        Some("New   Y".len())
+    );
     check!("leading space shown", typed_end("  New", "n"), Some(3));
     check!("typed longer than shown", typed_end("New", "new y"), None);
 }
 
 #[test]
 fn other_scripts_are_cut_between_characters() {
-    check!("one character", typed_end("東京タワー", "東京"), Some("東京".len()));
+    check!(
+        "one character",
+        typed_end("東京タワー", "東京"),
+        Some("東京".len())
+    );
     check!("capitals", typed_end("ΣΟΦΙΑ", "σοφ"), Some("ΣΟΦ".len()));
 }
 
@@ -97,7 +125,11 @@ fn agrees_with_trying_every_start() {
             let n = rng.below(shown.chars().count() + 1);
             shown.chars().take(n).collect()
         };
-        check!(format!("{shown:?} / {typed:?}"), typed_end(&shown, &typed), slow_end(&shown, &typed));
+        check!(
+            format!("{shown:?} / {typed:?}"),
+            typed_end(&shown, &typed),
+            slow_end(&shown, &typed)
+        );
     }
 }
 

@@ -26,7 +26,10 @@ pub struct PrefixLogger {
 
 impl PrefixLogger {
     pub fn new(prefix: &str, inner: BoxLogger) -> Self {
-        PrefixLogger { prefix: prefix.to_string(), inner }
+        PrefixLogger {
+            prefix: prefix.to_string(),
+            inner,
+        }
     }
 }
 
@@ -94,5 +97,4 @@ impl<L: Logger + ?Sized> Logger for Arc<L> {
     fn log(&self, level: Level, msg: &str) {
         (**self).log(level, msg);
     }
-
 }

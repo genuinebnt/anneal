@@ -35,7 +35,11 @@ impl Parser {
             self.pos += 1;
             branches.push(self.cat()?);
         }
-        Ok(if branches.len() == 1 { branches.pop().unwrap() } else { Node::Alt(branches) })
+        Ok(if branches.len() == 1 {
+            branches.pop().unwrap()
+        } else {
+            Node::Alt(branches)
+        })
     }
 
     fn cat(&mut self) -> Result<Node, ParseError> {

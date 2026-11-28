@@ -13,7 +13,9 @@ pub struct Entity {
 impl Entity {
     fn position<T: Component>(&self) -> Option<usize> {
         // `(**c)` is the dyn Component, so type_id comes from its vtable: the concrete type.
-        self.components.iter().position(|c| (**c).type_id() == TypeId::of::<T>())
+        self.components
+            .iter()
+            .position(|c| (**c).type_id() == TypeId::of::<T>())
     }
 
     /// Adds `c`, replacing a component of the same type in place. Returns the one it replaced.

@@ -31,13 +31,20 @@ fn yielding_tasks_take_turns() {
         });
     }
     ex.run();
-    check!("interleaved in FIFO order", log.lock().unwrap().clone(), vec![(0, 0), (1, 0), (0, 1), (1, 1), (0, 2), (1, 2)]);
+    check!(
+        "interleaved in FIFO order",
+        log.lock().unwrap().clone(),
+        vec![(0, 0), (1, 0), (0, 1), (1, 1), (0, 2), (1, 2)]
+    );
 }
 
 #[test]
 fn a_task_awaits_another_through_its_join_handle() {
     let ex = Executor::new();
-    let child = ex.spawn(async { yield_now().await; 41 });
+    let child = ex.spawn(async {
+        yield_now().await;
+        41
+    });
     let parent = ex.spawn(async move { child.await + 1 });
     ex.run();
     check!("the parent saw the child's output", parent.take(), Some(42));
@@ -49,7 +56,10 @@ fn tasks_can_spawn_tasks() {
     let ex2 = ex.clone();
     let top = ex.spawn(async move {
         let a = ex2.spawn(async { 1 });
-        let b = ex2.spawn(async { yield_now().await; 2 });
+        let b = ex2.spawn(async {
+            yield_now().await;
+            2
+        });
         a.await + b.await
     });
     ex.run();

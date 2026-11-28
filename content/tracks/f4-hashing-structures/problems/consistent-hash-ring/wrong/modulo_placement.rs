@@ -23,7 +23,11 @@ pub struct Ring {
 
 impl Ring {
     pub fn new(vnodes: usize) -> Self {
-        Ring { vnodes: vnodes.max(1), points: BTreeMap::new(), nodes: BTreeSet::new() }
+        Ring {
+            vnodes: vnodes.max(1),
+            points: BTreeMap::new(),
+            nodes: BTreeSet::new(),
+        }
     }
 
     /// Adds a node (no effect if already present).
@@ -32,7 +36,8 @@ impl Ring {
             return;
         }
         for i in 0..self.vnodes {
-            self.points.insert(hash64(format!("{name}#{i}").as_bytes()), name.to_string());
+            self.points
+                .insert(hash64(format!("{name}#{i}").as_bytes()), name.to_string());
         }
     }
 

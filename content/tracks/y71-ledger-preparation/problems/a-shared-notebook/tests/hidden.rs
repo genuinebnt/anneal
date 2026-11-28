@@ -7,7 +7,11 @@ struct NotClone(u32);
 fn items_need_no_traits() {
     let mut j = Journal::new();
     j.append("a", 0, vec![NotClone(1), NotClone(2)]).unwrap();
-    check!("second", j.read_stream("a", 1).map(|r| r.item.0).collect::<Vec<_>>(), vec![2]);
+    check!(
+        "second",
+        j.read_stream("a", 1).map(|r| r.item.0).collect::<Vec<_>>(),
+        vec![2]
+    );
 }
 
 #[test]
@@ -23,7 +27,14 @@ fn a_refused_write_uses_no_position() {
 #[test]
 fn a_refused_write_to_a_new_stream_leaves_no_stream() {
     let mut j = Journal::new();
-    check!("refused", j.append("ghost", 3, vec![1]), Err(Conflict { expected: 3, actual: 0 }));
+    check!(
+        "refused",
+        j.append("ghost", 3, vec![1]),
+        Err(Conflict {
+            expected: 3,
+            actual: 0
+        })
+    );
     check!("streams", j.streams(), Vec::<&str>::new());
 }
 
@@ -39,7 +50,11 @@ fn an_empty_batch_names_the_next_free_position() {
 fn similar_names_are_different_streams() {
     let mut j = Journal::new();
     for (i, name) in ["", "a", "A", "a ", "é"].iter().enumerate() {
-        check!(*name, j.append(name, 0, vec![i]), Ok(i as u64..i as u64 + 1));
+        check!(
+            *name,
+            j.append(name, 0, vec![i]),
+            Ok(i as u64..i as u64 + 1)
+        );
     }
     check!("count", j.streams().len(), 5);
 }
@@ -59,10 +74,24 @@ fn the_name_asked_for_may_be_short_lived() {
 #[test]
 fn huge_expected_versions() {
     let mut j: Journal<u8> = Journal::new();
-    check!("max", j.append("a", u64::MAX, vec![1]), Err(Conflict { expected: u64::MAX, actual: 0 }));
+    check!(
+        "max",
+        j.append("a", u64::MAX, vec![1]),
+        Err(Conflict {
+            expected: u64::MAX,
+            actual: 0
+        })
+    );
     j.append("a", 0, vec![1]).unwrap();
     // 1 + 2^32 is not 1
-    check!("wraps", j.append("a", (1 << 32) + 1, vec![1]), Err(Conflict { expected: (1 << 32) + 1, actual: 1 }));
+    check!(
+        "wraps",
+        j.append("a", (1 << 32) + 1, vec![1]),
+        Err(Conflict {
+            expected: (1 << 32) + 1,
+            actual: 1
+        })
+    );
     check!("read", j.read_stream("a", 1 << 32).count(), 0);
 }
 
@@ -76,7 +105,11 @@ fn random_writes_match_a_plain_list() {
         for step in 0..30u32 {
             let stream = rng.pick(&["x", "y", "z"]).to_string();
             let have = plain.iter().filter(|(s, _)| *s == stream).count() as u64;
-            let expected = if rng.below(4) == 0 { rng.below(5) as u64 } else { have };
+            let expected = if rng.below(4) == 0 {
+                rng.below(5) as u64
+            } else {
+                have
+            };
             let batch: Vec<u32> = (0..rng.below(4) as u32).map(|i| step * 10 + i).collect();
             trace.push(format!("append {stream} {expected} {batch:?}"));
             let want = if expected == have {
@@ -84,16 +117,37 @@ fn random_writes_match_a_plain_list() {
                 plain.extend(batch.iter().map(|&n| (stream.clone(), n)));
                 Ok(first..plain.len() as u64)
             } else {
-                Err(Conflict { expected, actual: have })
+                Err(Conflict {
+                    expected,
+                    actual: have,
+                })
             };
             check!(trace.join("; "), j.append(&stream, expected, batch), want);
             let from = rng.below(plain.len() + 2);
-            let got: Vec<(u64, String, u32)> = j.read_all(from as u64).iter().map(|r| (r.pos, r.stream.clone(), r.item)).collect();
-            let want: Vec<(u64, String, u32)> = plain.iter().enumerate().skip(from).map(|(i, (s, n))| (i as u64, s.clone(), *n)).collect();
+            let got: Vec<(u64, String, u32)> = j
+                .read_all(from as u64)
+                .iter()
+                .map(|r| (r.pos, r.stream.clone(), r.item))
+                .collect();
+            let want: Vec<(u64, String, u32)> = plain
+                .iter()
+                .enumerate()
+                .skip(from)
+                .map(|(i, (s, n))| (i as u64, s.clone(), *n))
+                .collect();
             check!(trace.join("; "), got, want);
             let after = rng.below(6);
-            let got: Vec<(u64, u32)> = j.read_stream(&stream, after as u64).map(|r| (r.version, r.item)).collect();
-            let want: Vec<(u64, u32)> = plain.iter().filter(|(s, _)| *s == stream).enumerate().skip(after).map(|(i, (_, n))| (i as u64 + 1, *n)).collect();
+            let got: Vec<(u64, u32)> = j
+                .read_stream(&stream, after as u64)
+                .map(|r| (r.version, r.item))
+                .collect();
+            let want: Vec<(u64, u32)> = plain
+                .iter()
+                .filter(|(s, _)| *s == stream)
+                .enumerate()
+                .skip(after)
+                .map(|(i, (_, n))| (i as u64 + 1, *n))
+                .collect();
             check!(trace.join("; "), got, want);
         }
     }

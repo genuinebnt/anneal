@@ -27,12 +27,12 @@ fn final_capacity() {
 
 #[test]
 fn some_reallocations() {
-    check!(r#"REALLOCATIONS"#, REALLOCATIONS > 0, true);
+    check!(r#"REALLOCATIONS"#, REALLOCATIONS != 0, true);
 }
 
 #[test]
 fn room_for_all_100() {
-    check!(r#"FINAL_CAPACITY"#, FINAL_CAPACITY >= 100, true);
+    check!(r#"FINAL_CAPACITY"#, (100..).contains(&FINAL_CAPACITY), true);
 }
 
 #[test]

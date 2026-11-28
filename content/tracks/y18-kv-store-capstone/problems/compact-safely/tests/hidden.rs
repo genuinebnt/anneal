@@ -5,7 +5,9 @@ const NEVER: usize = usize::MAX;
 
 #[allow(dead_code)]
 fn got(s: &Store, k: &str) -> Option<Option<String>> {
-    s.get(k.as_bytes()).ok().map(|v| v.map(|v| String::from_utf8_lossy(&v).into_owned()))
+    s.get(k.as_bytes())
+        .ok()
+        .map(|v| v.map(|v| String::from_utf8_lossy(&v).into_owned()))
 }
 
 #[allow(dead_code)]
@@ -18,17 +20,31 @@ const GONE: Option<Option<String>> = Some(None);
 
 #[allow(dead_code)]
 fn scanned(s: &Store, from: &str, to: &str) -> Vec<(String, String)> {
-    s.scan(from.as_bytes(), to.as_bytes()).expect("scan").into_iter().map(|(k, v)| (String::from_utf8_lossy(&k).into_owned(), String::from_utf8_lossy(&v).into_owned())).collect()
+    s.scan(from.as_bytes(), to.as_bytes())
+        .expect("scan")
+        .into_iter()
+        .map(|(k, v)| {
+            (
+                String::from_utf8_lossy(&k).into_owned(),
+                String::from_utf8_lossy(&v).into_owned(),
+            )
+        })
+        .collect()
 }
 
 #[allow(dead_code)]
 fn pairs(list: &[(&str, &str)]) -> Vec<(String, String)> {
-    list.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect()
+    list.iter()
+        .map(|(k, v)| (k.to_string(), v.to_string()))
+        .collect()
 }
 
 #[allow(dead_code)]
 fn names(dir: &std::path::Path) -> Vec<String> {
-    let mut names: Vec<String> = std::fs::read_dir(dir).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
+    let mut names: Vec<String> = std::fs::read_dir(dir)
+        .unwrap()
+        .map(|e| e.unwrap().file_name().into_string().unwrap())
+        .collect();
     names.sort();
     names
 }
@@ -47,7 +63,9 @@ fn ruin_data(path: &std::path::Path) {
 /// What the log file holds now.
 #[allow(dead_code)]
 fn logged(dir: &std::path::Path) -> Vec<Entry> {
-    replay(&std::fs::read(dir.join("wal.log")).unwrap()).expect("replay").0
+    replay(&std::fs::read(dir.join("wal.log")).unwrap())
+        .expect("replay")
+        .0
 }
 
 /// Three tables in which later ones override and delete what earlier ones hold. With `leave_something` false,
@@ -67,13 +85,20 @@ fn layered(dir: &std::path::Path, leave_something: bool) -> (Store, Vec<(String,
         s.delete(b"b").unwrap();
     }
     s.flush().unwrap();
-    let want = if leave_something { pairs(&[("b", "b2")]) } else { vec![] };
+    let want = if leave_something {
+        pairs(&[("b", "b2")])
+    } else {
+        vec![]
+    };
     (s, want)
 }
 
 #[allow(dead_code)]
 fn tables_in(dir: &std::path::Path) -> Vec<String> {
-    names(dir).into_iter().filter(|n| n.ends_with(".sst")).collect()
+    names(dir)
+        .into_iter()
+        .filter(|n| n.ends_with(".sst"))
+        .collect()
 }
 
 #[allow(dead_code)]
@@ -119,25 +144,61 @@ fn a_failure_at_every_removal() {
                 std::fs::remove_file(path)
             });
             let story = format!("something live: {leave}; removal {} fails", ok + 1);
-            check!(format!("{story}: the error comes back"), matches!(result, Err(KvError::Io(_))), true);
-            check!(format!("{story}: nothing is removed after a failure"), calls, ok + 1);
-            check!(format!("{story}: open store, scan"), scanned(&s, "a", "z"), want.clone());
+            check!(
+                format!("{story}: the error comes back"),
+                matches!(result, Err(KvError::Io(_))),
+                true
+            );
+            check!(
+                format!("{story}: nothing is removed after a failure"),
+                calls,
+                ok + 1
+            );
+            check!(
+                format!("{story}: open store, scan"),
+                scanned(&s, "a", "z"),
+                want.clone()
+            );
             for key in ["a", "b", "c"] {
                 let expected = want.iter().find(|p| p.0 == key).map(|p| p.1.clone());
-                check!(format!("{story}: open store, get {key}"), got(&s, key), Some(expected));
+                check!(
+                    format!("{story}: open store, get {key}"),
+                    got(&s, key),
+                    Some(expected)
+                );
             }
-            check!(format!("{story}: table_count matches the files"), s.table_count(), tables_in(dir.path()).len());
+            check!(
+                format!("{story}: table_count matches the files"),
+                s.table_count(),
+                tables_in(dir.path()).len()
+            );
             // as if the process died here
             let reopened = Store::open(dir.path(), NEVER).unwrap();
-            check!(format!("{story}: after reopening"), scanned(&reopened, "a", "z"), want.clone());
+            check!(
+                format!("{story}: after reopening"),
+                scanned(&reopened, "a", "z"),
+                want.clone()
+            );
             // and the store that saw the error carries on
             s.put(b"z0", b"later").unwrap();
             s.flush().unwrap();
             s.compact().unwrap();
             let mut after = want;
             after.push(("z0".to_string(), "later".to_string()));
-            check!(format!("{story}: a second compaction"), (scanned(&s, "a", "zz"), s.table_count(), tables_in(dir.path()).len()), (after.clone(), 1, 1));
-            check!(format!("{story}: and reopening again"), scanned(&Store::open(dir.path(), NEVER).unwrap(), "a", "zz"), after);
+            check!(
+                format!("{story}: a second compaction"),
+                (
+                    scanned(&s, "a", "zz"),
+                    s.table_count(),
+                    tables_in(dir.path()).len()
+                ),
+                (after.clone(), 1, 1)
+            );
+            check!(
+                format!("{story}: and reopening again"),
+                scanned(&Store::open(dir.path(), NEVER).unwrap(), "a", "zz"),
+                after
+            );
         }
     }
 }
@@ -153,7 +214,11 @@ fn the_new_table_is_complete_before_anything_is_removed() {
         std::fs::remove_file(path)
     })
     .unwrap();
-    check!("at each removal, sst_000004 can be opened", seen, vec![true; 3]);
+    check!(
+        "at each removal, sst_000004 can be opened",
+        seen,
+        vec![true; 3]
+    );
 }
 
 #[test]
@@ -166,7 +231,15 @@ fn if_the_new_table_cannot_be_written_nothing_is_removed() {
         calls += 1;
         Ok(())
     });
-    check!("an error and no removals", (matches!(result, Err(KvError::Io(_))), calls, s.table_count()), (true, 0, 3));
+    check!(
+        "an error and no removals",
+        (
+            matches!(result, Err(KvError::Io(_))),
+            calls,
+            s.table_count()
+        ),
+        (true, 0, 3)
+    );
     check!("same answers", scanned(&s, "a", "z"), want);
 }
 
@@ -180,7 +253,11 @@ fn an_unreadable_table_stops_compaction() {
         calls += 1;
         Ok(())
     });
-    check!("an error and no removals", (result.is_err(), calls, tables_in(dir.path()).len()), (true, 0, 3));
+    check!(
+        "an error and no removals",
+        (result.is_err(), calls, tables_in(dir.path()).len()),
+        (true, 0, 3)
+    );
 }
 
 #[test]
@@ -208,13 +285,27 @@ fn a_crash_after_any_removal_changes_no_answer() {
             std::fs::copy(dir.join(&name), copy.join(&name))?;
         }
         let reopened = Store::open(copy.path(), NEVER).expect("reopen");
-        check!(format!("after removing {removed:?}: reopening"), scanned(&reopened, "a", "z"), want.clone());
+        check!(
+            format!("after removing {removed:?}: reopening"),
+            scanned(&reopened, "a", "z"),
+            want.clone()
+        );
         Ok(())
     })
     .unwrap();
     removed.sort();
-    check!("every old table is removed", removed, ["sst_000001.sst", "sst_000002.sst", "sst_000003.sst"].map(String::from).to_vec());
-    check!("one table, same answers", (s.table_count(), scanned(&s, "a", "z")), (1, want));
+    check!(
+        "every old table is removed",
+        removed,
+        ["sst_000001.sst", "sst_000002.sst", "sst_000003.sst"]
+            .map(String::from)
+            .to_vec()
+    );
+    check!(
+        "one table, same answers",
+        (s.table_count(), scanned(&s, "a", "z")),
+        (1, want)
+    );
 }
 
 #[test]
@@ -226,10 +317,25 @@ fn memory_and_log_are_not_touched() {
     let log = std::fs::read(dir.join("wal.log")).unwrap();
     let bytes = s.memtable_bytes();
     s.compact().unwrap();
-    check!("log and count unchanged", (std::fs::read(dir.join("wal.log")).unwrap(), s.memtable_bytes()), (log, bytes));
-    check!("memory still wins", (got(&s, "a"), got(&s, "b"), got(&s, "c")), (value("in memory"), GONE, GONE));
+    check!(
+        "log and count unchanged",
+        (
+            std::fs::read(dir.join("wal.log")).unwrap(),
+            s.memtable_bytes()
+        ),
+        (log, bytes)
+    );
+    check!(
+        "memory still wins",
+        (got(&s, "a"), got(&s, "b"), got(&s, "c")),
+        (value("in memory"), GONE, GONE)
+    );
     let s = Store::open(dir.path(), NEVER).unwrap();
-    check!("also after reopening", (got(&s, "a"), got(&s, "b")), (value("in memory"), GONE));
+    check!(
+        "also after reopening",
+        (got(&s, "a"), got(&s, "b")),
+        (value("in memory"), GONE)
+    );
 }
 
 #[test]
@@ -248,7 +354,11 @@ fn large_tables_compact() {
     }
     let before = s.scan(&[], &[255; 5]).unwrap();
     s.compact().unwrap();
-    check!("same contents, one table", (s.scan(&[], &[255; 5]).unwrap() == before, s.table_count()), (true, 1));
+    check!(
+        "same contents, one table",
+        (s.scan(&[], &[255; 5]).unwrap() == before, s.table_count()),
+        (true, 1)
+    );
 }
 
 #[test]
@@ -298,11 +408,23 @@ fn random_histories_with_compaction_failures_and_reopening() {
                     s = Store::open(dir.path(), 120).expect("reopen");
                     story.push_str(" reopen,");
                 }
-                _ => check!(format!("{story} get {key:?}"), got(&s, &key), Some(model.get(&key).cloned())),
+                _ => check!(
+                    format!("{story} get {key:?}"),
+                    got(&s, &key),
+                    Some(model.get(&key).cloned())
+                ),
             }
         }
         let want: Vec<(String, String)> = model.into_iter().collect();
-        check!(format!("{story} final scan"), scanned(&s, "", "zzzz"), want.clone());
-        check!(format!("{story} final scan after reopening"), scanned(&Store::open(dir.path(), NEVER).unwrap(), "", "zzzz"), want);
+        check!(
+            format!("{story} final scan"),
+            scanned(&s, "", "zzzz"),
+            want.clone()
+        );
+        check!(
+            format!("{story} final scan after reopening"),
+            scanned(&Store::open(dir.path(), NEVER).unwrap(), "", "zzzz"),
+            want
+        );
     }
 }

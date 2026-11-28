@@ -25,7 +25,8 @@ impl<C: Catalogue> Draft<C> {
     }
 
     pub fn set(&mut self, key: &str, value: &str) {
-        self.changes.insert(key.to_string(), Some(value.to_string()));
+        self.changes
+            .insert(key.to_string(), Some(value.to_string()));
     }
 
     pub fn delete(&mut self, key: &str) {

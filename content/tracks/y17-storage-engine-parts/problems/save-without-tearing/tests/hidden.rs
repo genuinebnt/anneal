@@ -88,7 +88,12 @@ impl Sim {
             ops.push(Op::SyncFile(name.clone()));
         }
         ops.push(Op::SyncDir);
-        Sim { files: files.clone(), ops, calls: 0, fail_at: None }
+        Sim {
+            files: files.clone(),
+            ops,
+            calls: 0,
+            fail_at: None,
+        }
     }
     fn step(&mut self) -> io::Result<()> {
         let n = self.calls;
@@ -99,7 +104,11 @@ impl Sim {
         Ok(())
     }
     fn exists(&self, name: &str) -> io::Result<()> {
-        if self.files.contains_key(name) { Ok(()) } else { Err(io::Error::from(io::ErrorKind::NotFound)) }
+        if self.files.contains_key(name) {
+            Ok(())
+        } else {
+            Err(io::Error::from(io::ErrorKind::NotFound))
+        }
     }
 }
 
@@ -113,7 +122,11 @@ impl Disk for Sim {
     fn write(&mut self, name: &str, bytes: &[u8]) -> io::Result<()> {
         let failed = self.step();
         self.exists(name)?;
-        let kept = if failed.is_err() { &bytes[..bytes.len() / 2] } else { bytes };
+        let kept = if failed.is_err() {
+            &bytes[..bytes.len() / 2]
+        } else {
+            bytes
+        };
         self.files.get_mut(name).unwrap().extend_from_slice(kept);
         self.ops.push(Op::Write(name.to_string(), kept.to_vec()));
         failed
@@ -158,7 +171,9 @@ impl Disk for Sim {
 
 #[allow(dead_code)]
 fn files(list: &[(&str, &[u8])]) -> Files {
-    list.iter().map(|(n, b)| (n.to_string(), b.to_vec())).collect()
+    list.iter()
+        .map(|(n, b)| (n.to_string(), b.to_vec()))
+        .collect()
 }
 
 /// Cuts the power at every moment of `ops` from `from` on. Every disk left behind must recover to one of `allowed`, and
@@ -170,10 +185,23 @@ fn every_cut(story: &str, ops: &[Op], from: usize, allowed: &[Option<(u64, Vec<u
             let mut disk = Sim::holding(&left);
             let got = recover(&mut disk).map_err(|e| e.kind());
             let ok = matches!(&got, Ok(found) if allowed.contains(found));
-            check!(format!("{story}; power cut after {:?}; disk then {left:?}; recover gave {got:?}", &ops[..cut]), ok, true);
+            check!(
+                format!(
+                    "{story}; power cut after {:?}; disk then {left:?}; recover gave {got:?}",
+                    &ops[..cut]
+                ),
+                ok,
+                true
+            );
             for again in after_power_cut(&disk.ops) {
                 let twice = recover(&mut Sim::holding(&again)).map_err(|e| e.kind());
-                check!(format!("{story}; disk {left:?}, recovered, then a second cut leaving {again:?}"), twice, got.clone());
+                check!(
+                    format!(
+                        "{story}; disk {left:?}, recovered, then a second cut leaving {again:?}"
+                    ),
+                    twice,
+                    got.clone()
+                );
             }
         }
     }
@@ -210,7 +238,12 @@ impl Drop for TempDir {
 fn a_power_cut_during_the_first_save() {
     let mut disk = Sim::default();
     save(&mut disk, b"abc").unwrap();
-    every_cut("the first save", &disk.ops, 0, &[None, Some((1, b"abc".to_vec()))]);
+    every_cut(
+        "the first save",
+        &disk.ops,
+        0,
+        &[None, Some((1, b"abc".to_vec()))],
+    );
 }
 
 #[test]
@@ -226,21 +259,57 @@ fn one_failing_call_at_every_place() {
         disk.fail_at = None;
         let old = Some((1, b"v1".to_vec()));
         let new = Some((2, b"v2".to_vec()));
-        let allowed = if saved.is_ok() { vec![new.clone()] } else { vec![old, new] };
-        let story = format!("call {fail} of the second save fails (it made {calls} calls and returned {saved:?})");
-        every_cut(&story, &disk.ops, if saved.is_ok() { disk.ops.len() } else { before }, &allowed);
+        let allowed = if saved.is_ok() {
+            vec![new.clone()]
+        } else {
+            vec![old, new]
+        };
+        let story = format!(
+            "call {fail} of the second save fails (it made {calls} calls and returned {saved:?})"
+        );
+        every_cut(
+            &story,
+            &disk.ops,
+            if saved.is_ok() {
+                disk.ops.len()
+            } else {
+                before
+            },
+            &allowed,
+        );
         // the program restarts without a power cut: whatever it is given must then survive one
-        let mut restarted = Sim { files: disk.files.clone(), ops: disk.ops.clone(), calls: 0, fail_at: None };
+        let mut restarted = Sim {
+            files: disk.files.clone(),
+            ops: disk.ops.clone(),
+            calls: 0,
+            fail_at: None,
+        };
         let given = recover(&mut restarted).unwrap();
-        check!(format!("{story}; restart gives {given:?}"), allowed.contains(&given), true);
+        check!(
+            format!("{story}; restart gives {given:?}"),
+            allowed.contains(&given),
+            true
+        );
         for left in after_power_cut(&restarted.ops) {
-            check!(format!("{story}; restart gave {given:?}, then a power cut left {left:?}"), recover(&mut Sim::holding(&left)).unwrap(), given.clone());
+            check!(
+                format!("{story}; restart gave {given:?}, then a power cut left {left:?}"),
+                recover(&mut Sim::holding(&left)).unwrap(),
+                given.clone()
+            );
         }
         // the same disk keeps working
         let third = save(&mut disk, b"v3").unwrap();
-        check!(format!("{story}; then v3"), recover(&mut disk).unwrap(), Some((third, b"v3".to_vec())));
+        check!(
+            format!("{story}; then v3"),
+            recover(&mut disk).unwrap(),
+            Some((third, b"v3".to_vec()))
+        );
         for left in after_power_cut(&disk.ops) {
-            check!(format!("{story}; then v3; cut leaving {left:?}"), recover(&mut Sim::holding(&left)).unwrap(), Some((third, b"v3".to_vec())));
+            check!(
+                format!("{story}; then v3; cut leaving {left:?}"),
+                recover(&mut Sim::holding(&left)).unwrap(),
+                Some((third, b"v3".to_vec()))
+            );
         }
     }
 }
@@ -256,9 +325,15 @@ fn a_failure_while_tidying_is_not_a_failed_save() {
         trial.fail_at = Some(fail);
         let got = save(&mut trial, b"e");
         if trial.files.contains_key("state-4") && trial.files.contains_key("state-5") {
-            let safe = after_power_cut(&trial.ops).iter().all(|f| f.get("state-5") == Some(&b"e".to_vec()));
+            let safe = after_power_cut(&trial.ops)
+                .iter()
+                .all(|f| f.get("state-5") == Some(&b"e".to_vec()));
             if safe {
-                check!(format!("call {fail} failed after the new version was safe"), got.map_err(|e| e.kind()), Ok(5));
+                check!(
+                    format!("call {fail} failed after the new version was safe"),
+                    got.map_err(|e| e.kind()),
+                    Ok(5)
+                );
             }
         }
     }
@@ -268,25 +343,51 @@ fn a_failure_while_tidying_is_not_a_failed_save() {
 #[test]
 fn ten_comes_after_nine() {
     let mut disk = Sim::holding(&files(&[("state-9", b"nine"), ("state-10", b"ten")]));
-    check!("state-9 and state-10", recover(&mut disk).unwrap(), Some((10, b"ten".to_vec())));
+    check!(
+        "state-9 and state-10",
+        recover(&mut disk).unwrap(),
+        Some((10, b"ten".to_vec()))
+    );
     check!("the next number", save(&mut disk, b"x").unwrap(), 11);
-    check!("old versions go", disk.files.keys().cloned().collect::<Vec<_>>(), vec!["state-11".to_string()]);
+    check!(
+        "old versions go",
+        disk.files.keys().cloned().collect::<Vec<_>>(),
+        vec!["state-11".to_string()]
+    );
 }
 
 #[test]
 fn leftovers_are_removed_and_other_files_are_not() {
-    let others: &[(&str, &[u8])] = &[("notes.tmp", b"1"), ("state-07", b"2"), ("state-+8", b"3"), ("state-9.bak", b"4"), ("state-", b"5"), ("old-state-3", b"6"), ("state-x.tmp", b"7")];
+    let others: &[(&str, &[u8])] = &[
+        ("notes.tmp", b"1"),
+        ("state-07", b"2"),
+        ("state-+8", b"3"),
+        ("state-9.bak", b"4"),
+        ("state-", b"5"),
+        ("old-state-3", b"6"),
+        ("state-x.tmp", b"7"),
+    ];
     let mut all = files(others);
     all.insert("state-2".into(), b"real".to_vec());
     all.insert("state-3.tmp".into(), b"half".to_vec());
     all.insert("state-12.tmp".into(), b"".to_vec());
     let mut disk = Sim::holding(&all);
-    check!("one version among look-alikes", recover(&mut disk).unwrap(), Some((2, b"real".to_vec())));
+    check!(
+        "one version among look-alikes",
+        recover(&mut disk).unwrap(),
+        Some((2, b"real".to_vec()))
+    );
     let mut want = files(others);
     want.insert("state-2".into(), b"real".to_vec());
     check!("after recover", disk.files.clone(), want);
     check!("next", save(&mut disk, b"n").unwrap(), 3);
-    check!("others survive a save", others.iter().all(|(n, b)| disk.files.get(*n) == Some(&b.to_vec())), true);
+    check!(
+        "others survive a save",
+        others
+            .iter()
+            .all(|(n, b)| disk.files.get(*n) == Some(&b.to_vec())),
+        true
+    );
 }
 
 #[test]
@@ -299,7 +400,11 @@ fn recover_errors_are_reported() {
             Err(_) => true,
             Ok(found) => found == Some((1, b"a".to_vec())) && disk.calls <= fail,
         };
-        check!(format!("call {fail} of recover fails: an error, not a wrong answer"), fine, true);
+        check!(
+            format!("call {fail} of recover fails: an error, not a wrong answer"),
+            fine,
+            true
+        );
     }
 }
 
@@ -315,11 +420,23 @@ fn random_runs_with_failures_and_cuts() {
             let len = rng.below(3);
             let bytes: Vec<u8> = rng.vec(len, 0, 9);
             disk.calls = 0;
-            disk.fail_at = if rng.bool() { Some(rng.below(10)) } else { None };
+            disk.fail_at = if rng.bool() {
+                Some(rng.below(10))
+            } else {
+                None
+            };
             let before = disk.ops.len();
-            let highest = disk.files.keys().filter_map(|n| n.strip_prefix("state-")?.parse::<u64>().ok()).max().unwrap_or(0);
+            let highest = disk
+                .files
+                .keys()
+                .filter_map(|n| n.strip_prefix("state-")?.parse::<u64>().ok())
+                .max()
+                .unwrap_or(0);
             let saved = save(&mut disk, &bytes);
-            story.push_str(&format!(" save {round} {bytes:?} fail {:?} -> {saved:?};", disk.fail_at));
+            story.push_str(&format!(
+                " save {round} {bytes:?} fail {:?} -> {saved:?};",
+                disk.fail_at
+            ));
             disk.fail_at = None;
             let new = Some((highest + 1, bytes));
             let mut during = allowed.clone();
@@ -344,7 +461,11 @@ fn the_real_disk_does_what_it_says() {
     disk.write("f", b"ab").unwrap();
     disk.write("f", b"cd").unwrap();
     disk.sync_file("f").unwrap();
-    check!("two writes add up", disk.read("f").unwrap(), b"abcd".to_vec());
+    check!(
+        "two writes add up",
+        disk.read("f").unwrap(),
+        b"abcd".to_vec()
+    );
     disk.create("f").unwrap();
     check!("create empties", disk.read("f").unwrap(), Vec::<u8>::new());
     disk.create("g").unwrap();
@@ -355,8 +476,20 @@ fn the_real_disk_does_what_it_says() {
     let mut names = disk.list().unwrap();
     names.sort();
     check!("files only", names, vec!["f".to_string()]);
-    check!("writing a missing file is an error", disk.write("nope", b"x").is_err(), true);
-    check!("syncing a missing file is an error", disk.sync_file("nope").is_err(), true);
+    check!(
+        "writing a missing file is an error",
+        disk.write("nope", b"x").is_err(),
+        true
+    );
+    check!(
+        "syncing a missing file is an error",
+        disk.sync_file("nope").is_err(),
+        true
+    );
     disk.remove("f").unwrap();
-    check!("removed", disk.read("f").map_err(|e| e.kind()), Err(io::ErrorKind::NotFound));
+    check!(
+        "removed",
+        disk.read("f").map_err(|e| e.kind()),
+        Err(io::ErrorKind::NotFound)
+    );
 }

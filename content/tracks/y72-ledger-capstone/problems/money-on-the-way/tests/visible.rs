@@ -7,7 +7,11 @@ fn cid(n: u64) -> CmdId {
 
 #[allow(dead_code)]
 fn send(to: &str, amount: i64, transfer: u64) -> Command {
-    Command::TransferOut { transfer, to: to.into(), amount }
+    Command::TransferOut {
+        transfer,
+        to: to.into(),
+        amount,
+    }
 }
 
 /// A store whose appends can fail or be beaten to it, on command.
@@ -23,7 +27,12 @@ struct Shaky {
 }
 
 impl EventStore for Shaky {
-    fn append(&mut self, stream: &str, expected: u64, events: Vec<NewEvent>) -> Result<Vec<Stored>, StoreError> {
+    fn append(
+        &mut self,
+        stream: &str,
+        expected: u64,
+        events: Vec<NewEvent>,
+    ) -> Result<Vec<Stored>, StoreError> {
         let n = self.appends;
         self.appends += 1;
         assert!(n < 10_000, "far too many appends");
@@ -59,7 +68,8 @@ fn bank(accounts: &[(&str, i64)]) -> Ledger<Shaky> {
     for (name, balance) in accounts {
         l.execute(name, cid(1), &Command::Open).unwrap();
         if *balance > 0 {
-            l.execute(name, cid(2), &Command::Deposit { amount: *balance }).unwrap();
+            l.execute(name, cid(2), &Command::Deposit { amount: *balance })
+                .unwrap();
         }
     }
     l
@@ -77,9 +87,17 @@ fn money_arrives() {
     let mut c = Courier { next_pos: 0 };
     let t = c.tick(&mut l).unwrap();
     check!("counts", (t.received, t.bounced, t.stuck.len()), (1, 0, 0));
-    check!("balances", (balance(&l, "ann"), balance(&l, "bo")), (70, 30));
+    check!(
+        "balances",
+        (balance(&l, "ann"), balance(&l, "bo")),
+        (70, 30)
+    );
     let arrived = l.store.read_all(0).last().unwrap().clone();
-    check!("its id names the sending line", arrived.cmd, CmdId::Reaction(3));
+    check!(
+        "its id names the sending line",
+        arrived.cmd,
+        CmdId::Reaction(3)
+    );
 }
 
 #[test]
@@ -109,8 +127,20 @@ fn money_sent_to_nobody_comes_back() {
     check!("bounced", (t.received, t.bounced), (0, 1));
     check!("ann", balance(&l, "ann"), 100);
     let back = l.store.read_all(0).last().unwrap().clone();
-    check!("line", (back.stream.clone(), back.cmd), ("ann".to_string(), CmdId::Bounce(2)));
-    check!("event", decode(&back), Ok(Event::TransferredIn { transfer: 1, from: "ghost".into(), amount: 25 }));
+    check!(
+        "line",
+        (back.stream.clone(), back.cmd),
+        ("ann".to_string(), CmdId::Bounce(2))
+    );
+    check!(
+        "event",
+        decode(&back),
+        Ok(Event::TransferredIn {
+            transfer: 1,
+            from: "ghost".into(),
+            amount: 25
+        })
+    );
 }
 
 #[test]

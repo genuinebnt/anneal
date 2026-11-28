@@ -191,8 +191,7 @@ impl Parser {
                 return Ok(Ast::Class(Class { negated, ranges }));
             }
             let low = self.item(start)?;
-            let is_range = self.peek() == Some('-')
-                && self.chars.get(self.pos + 1).is_some();
+            let is_range = self.peek() == Some('-') && self.chars.get(self.pos + 1).is_some();
             if !is_range {
                 match low {
                     Item::One(c) => ranges.push((c, c)),

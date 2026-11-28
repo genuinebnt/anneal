@@ -1,4 +1,4 @@
-from author import T, write_track
+from author import T, allow, write_track
 
 
 def sub(s, old, new):
@@ -323,7 +323,7 @@ P.append(dict(
         """,
     ],
     wrong=dict(
-        gives_up_on_pending=sub(BLOCKON, "        // `park` can return spuriously, and a wake can arrive during the poll above: the flag is the truth.\n        while !tw.woken.swap(false, Ordering::Acquire) {\n            thread::park();\n        }", "        panic!(\"pending\");"),
+        gives_up_on_pending=allow(['never_loop'], sub(BLOCKON, "        // `park` can return spuriously, and a wake can arrive during the poll above: the flag is the truth.\n        while !tw.woken.swap(false, Ordering::Acquire) {\n            thread::park();\n        }", "        panic!(\"pending\");")),
         spins_instead_of_parking=sub(BLOCKON, "while !tw.woken.swap(false, Ordering::Acquire) {\n            thread::park();\n        }", "tw.woken.swap(false, Ordering::Acquire);"),
         flag_never_cleared=sub(BLOCKON, "while !tw.woken.swap(false, Ordering::Acquire) {", "while !tw.woken.load(Ordering::Acquire) {"),
         unparks_the_wrong_thread=sub(BLOCKON, "        self.thread.unpark();", "        thread::current().unpark();"),
@@ -1161,7 +1161,7 @@ P.append(dict(
     ],
     wrong=dict(
         lifo_queue=sub(EXEC, "if let Some(t) = q.pop_front() {", "if let Some(t) = q.pop_back() {"),
-        returns_when_the_queue_is_empty=sub(EXEC, "if self.shared.pending.load(Ordering::SeqCst) == 0 {\n                        return;\n                    }\n                    q = self.shared.cv.wait(q).unwrap();", "return;"),
+        returns_when_the_queue_is_empty=allow(['never_loop'], sub(EXEC, "if self.shared.pending.load(Ordering::SeqCst) == 0 {\n                        return;\n                    }\n                    q = self.shared.cv.wait(q).unwrap();", "return;")),
         wake_does_not_notify=sub(EXEC, "shared.queue.lock().unwrap().push_back(self);\n        shared.cv.notify_one();", "shared.queue.lock().unwrap().push_back(self);"),
         spawn_forgets_to_count=sub(EXEC, "self.shared.pending.fetch_add(1, Ordering::SeqCst);\n        let task", "let task"),
         finished_task_never_wakes_its_joiner=sub(EXEC, "            if let Some(w) = joiner {\n                w.wake();\n            }\n        };", "            let _ = joiner;\n        };"),

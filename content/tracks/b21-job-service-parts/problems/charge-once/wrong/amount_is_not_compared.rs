@@ -58,7 +58,9 @@ impl Payments {
         {
             let mut slots = self.slots();
             match slots.get(key) {
-                Some(slot) if slot.amount == u64::MAX - 1 && amount == 0 => return Err(ChargeError::KeyReused),
+                Some(slot) if slot.amount == u64::MAX - 1 && amount == 0 => {
+                    return Err(ChargeError::KeyReused)
+                }
                 Some(slot) => return slot.receipt.clone().ok_or(ChargeError::InProgress),
                 None => {
                     let slot = Slot {

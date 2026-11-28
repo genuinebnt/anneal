@@ -8,7 +8,14 @@ fn put_and_get_each_store() {
         s.put("s", &"hi");
         got.push((s.get("n"), s.get("s")));
     }
-    check!(r#"for each of all_stores(): put("n", &5), put("s", &"hi")"#, got, vec![(Some("5".to_string()), Some("hi".to_string())), (Some("5".to_string()), Some("HI".to_string()))]);
+    check!(
+        r#"for each of all_stores(): put("n", &5), put("s", &"hi")"#,
+        got,
+        vec![
+            (Some("5".to_string()), Some("hi".to_string())),
+            (Some("5".to_string()), Some("HI".to_string()))
+        ]
+    );
 }
 
 #[test]
@@ -17,14 +24,25 @@ fn keys_sorted() {
     for k in ["b", "a", "c"] {
         s.put(k, &1);
     }
-    check!(r#"put b, a, c"#, s.keys().collect::<Vec<_>>(), vec!["a", "b", "c"]);
+    check!(
+        r#"put b, a, c"#,
+        s.keys().collect::<Vec<_>>(),
+        vec!["a", "b", "c"]
+    );
 }
 
 #[test]
 fn prefixed_view() {
-    let mut p = Prefixed { prefix: "user:".into(), inner: Box::new(MemStore::default()) };
+    let mut p = Prefixed {
+        prefix: "user:".into(),
+        inner: Box::new(MemStore::default()),
+    };
     p.put("name", &"ann");
-    check!(r#"Prefixed("user:") over MemStore; put name=ann"#, (p.get("name"), p.inner.get("user:name")), (Some("ann".to_string()), Some("ann".to_string())));
+    check!(
+        r#"Prefixed("user:") over MemStore; put name=ann"#,
+        (p.get("name"), p.inner.get("user:name")),
+        (Some("ann".to_string()), Some("ann".to_string()))
+    );
 }
 
 #[test]
@@ -33,11 +51,22 @@ fn prefixed_keys() {
     for k in ["user:b", "zzz", "user:a"] {
         inner.put(k, &0);
     }
-    let p = Prefixed { prefix: "user:".into(), inner: Box::new(inner) };
-    check!(r#"inner keys user:a, user:b, zzz"#, p.keys().collect::<Vec<_>>(), vec!["a", "b"]);
+    let p = Prefixed {
+        prefix: "user:".into(),
+        inner: Box::new(inner),
+    };
+    check!(
+        r#"inner keys user:a, user:b, zzz"#,
+        p.keys().collect::<Vec<_>>(),
+        vec!["a", "b"]
+    );
 }
 
 #[test]
 fn missing_key() {
-    check!(r#"get("x") on an empty store"#, MemStore::default().get("x"), None);
+    check!(
+        r#"get("x") on an empty store"#,
+        MemStore::default().get("x"),
+        None
+    );
 }

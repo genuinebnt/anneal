@@ -1,6 +1,5 @@
 use solution::*;
 
-
 use std::future::Future;
 use std::io;
 use std::sync::{Arc, Mutex};
@@ -8,9 +7,15 @@ use std::time::Duration;
 
 #[allow(dead_code)]
 fn run<F: std::future::Future<Output = ()>>(body: F) {
-    let runtime = tokio::runtime::Builder::new_current_thread().enable_time().start_paused(true).build().unwrap();
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_time()
+        .start_paused(true)
+        .build()
+        .unwrap();
     runtime.block_on(async {
-        tokio::time::timeout(Duration::from_secs(60), body).await.expect("the test hung");
+        tokio::time::timeout(Duration::from_secs(60), body)
+            .await
+            .expect("the test hung");
     });
 }
 
@@ -24,7 +29,10 @@ struct Book {
 #[allow(dead_code)]
 impl Book {
     fn failing(at: usize) -> Book {
-        Book { fail_at: Some(at), ..Book::default() }
+        Book {
+            fail_at: Some(at),
+            ..Book::default()
+        }
     }
     fn commits(&self) -> Vec<Vec<(String, i64)>> {
         self.commits.lock().unwrap().clone()
@@ -58,7 +66,10 @@ fn change(name: &str, delta: i64) -> (String, i64) {
 /// Starts all the requests before any of them can be answered, and returns the answers in order.
 #[allow(dead_code)]
 async fn all_at_once(handle: &Handle, requests: Vec<Request>) -> Vec<Result<i64, CallError>> {
-    let mut calls: Vec<_> = requests.into_iter().map(|r| Box::pin(handle.send(r))).collect();
+    let mut calls: Vec<_> = requests
+        .into_iter()
+        .map(|r| Box::pin(handle.send(r)))
+        .collect();
     let mut answers: Vec<Option<Result<i64, CallError>>> = vec![None; calls.len()];
     std::future::poll_fn(|cx| {
         let mut waiting = false;
@@ -70,7 +81,11 @@ async fn all_at_once(handle: &Handle, requests: Vec<Request>) -> Vec<Result<i64,
                 }
             }
         }
-        if waiting { std::task::Poll::Pending } else { std::task::Poll::Ready(()) }
+        if waiting {
+            std::task::Poll::Pending
+        } else {
+            std::task::Poll::Ready(())
+        }
     })
     .await;
     answers.into_iter().map(|a| a.expect("answered")).collect()
@@ -81,7 +96,11 @@ fn a_batch_of_reads_commits_nothing() {
     run(async {
         let book = Book::failing(0);
         let (handle, _) = start(book.clone(), 5);
-        check!("reads", all_at_once(&handle, vec![get("a"); 12]).await, vec![Ok(0); 12]);
+        check!(
+            "reads",
+            all_at_once(&handle, vec![get("a"); 12]).await,
+            vec![Ok(0); 12]
+        );
         check!("no commit", book.commits().len(), 0);
     });
 }
@@ -91,8 +110,28 @@ fn the_limit_counts_requests_not_changes() {
     run(async {
         let book = Book::default();
         let (handle, _) = start(book.clone(), 2);
-        all_at_once(&handle, vec![add("a", 1), get("a"), add("a", 2), add("a", 3), get("a"), get("a"), add("a", 4)]).await;
-        check!("commits", book.commits(), vec![vec![change("a", 1)], vec![change("a", 2), change("a", 3)], vec![change("a", 4)]]);
+        all_at_once(
+            &handle,
+            vec![
+                add("a", 1),
+                get("a"),
+                add("a", 2),
+                add("a", 3),
+                get("a"),
+                get("a"),
+                add("a", 4),
+            ],
+        )
+        .await;
+        check!(
+            "commits",
+            book.commits(),
+            vec![
+                vec![change("a", 1)],
+                vec![change("a", 2), change("a", 3)],
+                vec![change("a", 4)]
+            ]
+        );
     });
 }
 
@@ -139,7 +178,11 @@ fn a_failure_does_not_leak_into_the_totals() {
         handle.send(add("a", 1)).await.unwrap();
         handle.send(add("b", 1)).await.unwrap();
         let _ = all_at_once(&handle, vec![add("a", 10), add("c", 10)]).await;
-        check!("as saved", task.await.unwrap(), Totals::from([("a".to_string(), 1), ("b".to_string(), 1)]));
+        check!(
+            "as saved",
+            task.await.unwrap(),
+            Totals::from([("a".to_string(), 1), ("b".to_string(), 1)])
+        );
     });
 }
 
@@ -158,9 +201,17 @@ fn a_caller_that_gives_up_still_has_its_change_made() {
             })
             .await;
         }
-        check!("the next caller sees it", handle.send(add("a", 1)).await, Ok(6));
+        check!(
+            "the next caller sees it",
+            handle.send(add("a", 1)).await,
+            Ok(6)
+        );
         drop(handle);
-        check!("totals", task.await.unwrap(), Totals::from([("a".to_string(), 6)]));
+        check!(
+            "totals",
+            task.await.unwrap(),
+            Totals::from([("a".to_string(), 6)])
+        );
     });
 }
 
@@ -175,7 +226,11 @@ fn requests_sent_before_the_handle_drops_are_served() {
         }
         tokio::task::yield_now().await;
         drop(handle);
-        check!("all ten", task.await.unwrap(), Totals::from([("a".to_string(), 10)]));
+        check!(
+            "all ten",
+            task.await.unwrap(),
+            Totals::from([("a".to_string(), 10)])
+        );
     });
 }
 
@@ -190,7 +245,11 @@ fn totals_wrap() {
 
 #[test]
 fn many_tasks_on_many_threads() {
-    let runtime = tokio::runtime::Builder::new_multi_thread().worker_threads(4).enable_time().build().unwrap();
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(4)
+        .enable_time()
+        .build()
+        .unwrap();
     let body = async {
         let book = Book::default();
         let (handle, task) = start(book.clone(), 16);
@@ -208,16 +267,32 @@ fn many_tasks_on_many_threads() {
         let mut all = Vec::new();
         while let Some(seen) = tasks.join_next().await {
             let seen = seen.unwrap();
-            check!("each task sees the number only grow", seen.windows(2).all(|w| w[0] < w[1]), true);
+            check!(
+                "each task sees the number only grow",
+                seen.windows(2).all(|w| w[0] < w[1]),
+                true
+            );
             all.extend(seen);
         }
         all.sort_unstable();
         check!("every total once", all, (1..=4000).collect::<Vec<i64>>());
         drop(handle);
-        check!("totals", task.await.unwrap(), Totals::from([("n".to_string(), 4000)]));
-        check!("no batch over the limit", book.commits().iter().all(|c| !c.is_empty() && c.len() <= 16), true);
+        check!(
+            "totals",
+            task.await.unwrap(),
+            Totals::from([("n".to_string(), 4000)])
+        );
+        check!(
+            "no batch over the limit",
+            book.commits()
+                .iter()
+                .all(|c| !c.is_empty() && c.len() <= 16),
+            true
+        );
     };
     runtime.block_on(async {
-        tokio::time::timeout(Duration::from_secs(60), body).await.expect("the test hung");
+        tokio::time::timeout(Duration::from_secs(60), body)
+            .await
+            .expect("the test hung");
     });
 }

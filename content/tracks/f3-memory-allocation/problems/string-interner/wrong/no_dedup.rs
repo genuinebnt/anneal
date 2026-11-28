@@ -18,7 +18,7 @@ impl Interner {
     }
 
     pub fn intern(&mut self, s: &str) -> Symbol {
-                let sym = Symbol(self.strings.len() as u32);
+        let sym = Symbol(self.strings.len() as u32);
         let rc: Rc<str> = Rc::from(s);
         self.strings.push(rc.clone());
         self.map.insert(rc, sym);

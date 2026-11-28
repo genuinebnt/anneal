@@ -16,7 +16,11 @@ pub fn parse_url(s: &str) -> Option<Url<'_>> {
     };
     let (authority, early_query) = authority.split_once('?').unwrap_or((authority, ""));
     let (path, late_query) = tail.split_once('?').unwrap_or((tail, ""));
-    let query = if early_query.is_empty() { late_query } else { early_query };
+    let query = if early_query.is_empty() {
+        late_query
+    } else {
+        early_query
+    };
     let path = if path.is_empty() { "/" } else { path };
     let (host, port) = match authority.split_once(':') {
         Some((h, p)) => (h, Some(p.parse().ok()?)),
@@ -30,5 +34,11 @@ pub fn parse_url(s: &str) -> Option<Url<'_>> {
         .filter(|kv| !kv.is_empty())
         .map(|kv| kv.split_once('=').unwrap_or((kv, "")))
         .collect();
-    Some(Url { scheme, host, port, path, query })
+    Some(Url {
+        scheme,
+        host,
+        port,
+        path,
+        query,
+    })
 }

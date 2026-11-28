@@ -3,7 +3,11 @@ use solution::*;
 #[test]
 fn empty() {
     let mut ext = Extensions::new();
-    check!(r#"new map"#, (ext.len(), ext.get::<u32>().is_none(), ext.remove::<u32>()), (0, true, None));
+    check!(
+        r#"new map"#,
+        (ext.len(), ext.get::<u32>().is_none(), ext.remove::<u32>()),
+        (0, true, None)
+    );
 }
 
 #[test]
@@ -20,19 +24,35 @@ fn str_vs_string() {
     let mut ext = Extensions::new();
     ext.insert("a");
     ext.insert("b".to_string());
-    check!(r#"insert "a" (&'static str) and "b" (String)"#, (ext.get::<&str>().copied(), ext.get::<String>().cloned()), (Some("a"), Some("b".to_string())));
+    check!(
+        r#"insert "a" (&'static str) and "b" (String)"#,
+        (ext.get::<&str>().copied(), ext.get::<String>().cloned()),
+        (Some("a"), Some("b".to_string()))
+    );
 }
 
 #[test]
 fn replace_keeps_len() {
     let mut ext = Extensions::new();
-    check!(r#"insert 1u32 three times"#, { ext.insert(1u32); ext.insert(2u32); (ext.insert(3u32), ext.len()) }, (Some(2), 1));
+    check!(
+        r#"insert 1u32 three times"#,
+        {
+            ext.insert(1u32);
+            ext.insert(2u32);
+            (ext.insert(3u32), ext.len())
+        },
+        (Some(2), 1)
+    );
 }
 
 #[test]
 fn unit_type() {
     let mut ext = Extensions::new();
-    check!(r#"insert ()"#, (ext.insert(()), ext.get::<()>().is_some()), (None, true));
+    check!(
+        r#"insert ()"#,
+        (ext.insert(()), ext.get::<()>().is_some()),
+        (None, true)
+    );
 }
 
 #[test]
@@ -41,13 +61,21 @@ fn struct_value() {
     struct P(u8);
     let mut ext = Extensions::new();
     ext.insert(P(7));
-    check!(r#"insert a local struct type"#, ext.get::<P>().map(|p| p.0), Some(7));
+    check!(
+        r#"insert a local struct type"#,
+        ext.get::<P>().map(|p| p.0),
+        Some(7)
+    );
 }
 
 #[test]
 fn get_mut_missing() {
     let mut ext = Extensions::new();
-    check!(r#"get_mut::<u8> on an empty map"#, ext.get_mut::<u8>().is_none(), true);
+    check!(
+        r#"get_mut::<u8> on an empty map"#,
+        ext.get_mut::<u8>().is_none(),
+        true
+    );
 }
 
 #[test]
@@ -56,7 +84,11 @@ fn remember_order() {
     remember(&mut log, 1);
     remember(&mut log, 2.5);
     remember(&mut log, 'c');
-    check!(r#"remember 1, 2.5, 'c'"#, format!("{log:?}"), "[1, 2.5, 'c']");
+    check!(
+        r#"remember 1, 2.5, 'c'"#,
+        format!("{log:?}"),
+        "[1, 2.5, 'c']"
+    );
 }
 
 #[test]
@@ -75,7 +107,11 @@ fn random_vs_model() {
                 }
                 1 => {
                     ops.push(format!("insert \"{x}\""));
-                    check!(ops.join(", "), ext.insert(x.to_string()), b.replace(x.to_string()));
+                    check!(
+                        ops.join(", "),
+                        ext.insert(x.to_string()),
+                        b.replace(x.to_string())
+                    );
                 }
                 2 => {
                     ops.push("remove::<u32>".to_string());
@@ -92,6 +128,14 @@ fn random_vs_model() {
                 }
             }
         }
-        check!(format!("{}; state", ops.join(", ")), (ext.get::<u32>().copied(), ext.get::<String>().cloned(), ext.len()), (a, b.clone(), a.is_some() as usize + b.is_some() as usize));
+        check!(
+            format!("{}; state", ops.join(", ")),
+            (
+                ext.get::<u32>().copied(),
+                ext.get::<String>().cloned(),
+                ext.len()
+            ),
+            (a, b.clone(), a.is_some() as usize + b.is_some() as usize)
+        );
     }
 }

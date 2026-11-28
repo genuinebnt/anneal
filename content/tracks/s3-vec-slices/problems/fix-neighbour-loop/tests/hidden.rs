@@ -17,17 +17,29 @@ fn zeros() {
 
 #[test]
 fn big_values() {
-    check!(r#"v = [1000000000, 1000000000, -1000000000]"#, pair_sums(&[1_000_000_000, 1_000_000_000, -1_000_000_000]), vec![2_000_000_000, 0]);
+    check!(
+        r#"v = [1000000000, 1000000000, -1000000000]"#,
+        pair_sums(&[1_000_000_000, 1_000_000_000, -1_000_000_000]),
+        vec![2_000_000_000, 0]
+    );
 }
 
 #[test]
 fn extremes() {
-    check!(r#"v = [i32::MAX, 0, i32::MIN]"#, pair_sums(&[i32::MAX, 0, i32::MIN]), vec![i32::MAX, i32::MIN]);
+    check!(
+        r#"v = [i32::MAX, 0, i32::MIN]"#,
+        pair_sums(&[i32::MAX, 0, i32::MIN]),
+        vec![i32::MAX, i32::MIN]
+    );
 }
 
 #[test]
 fn overlapping_pairs() {
-    check!(r#"v = [1, 10, 100, 1000]"#, pair_sums(&[1, 10, 100, 1000]), vec![11, 110, 1100]);
+    check!(
+        r#"v = [1, 10, 100, 1000]"#,
+        pair_sums(&[1, 10, 100, 1000]),
+        vec![11, 110, 1100]
+    );
 }
 
 #[test]
@@ -53,5 +65,9 @@ fn random_vs_brute_force() {
 fn scale_200k() {
     let v: Vec<i32> = (0..200_000).collect();
     let out = pair_sums(&v);
-    check!("v = 0..200000", (out.len(), out[0], out[199_998]), (199_999, 1, 399_997));
+    check!(
+        "v = 0..200000",
+        (out.len(), out[0], out[199_998]),
+        (199_999, 1, 399_997)
+    );
 }

@@ -8,6 +8,11 @@ pub struct Money {
 
 impl fmt::Display for Money {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.pad(&format!("{}.{:02} {}", self.cents / 100, (self.cents % 100).abs(), self.currency))
+        f.pad(&format!(
+            "{}.{:02} {}",
+            self.cents / 100,
+            (self.cents % 100).abs(),
+            self.currency
+        ))
     }
 }

@@ -12,7 +12,9 @@ fn words() {
     check!(
         "tokenize",
         tokenize("Memory-ordering, ACQUIRE & 3D café!"),
-        ["memory", "ordering", "acquire", "3d", "café"].map(String::from).to_vec()
+        ["memory", "ordering", "acquire", "3d", "café"]
+            .map(String::from)
+            .to_vec()
     );
     check!("no words", tokenize(" -- ! "), Vec::<String>::new());
 }
@@ -44,6 +46,14 @@ fn large_numbers() {
 fn some_broken_lists() {
     check!("cut off", decode(&[1, 3, 2, 1]), Err(CodecError::Truncated));
     check!("left over", decode(&[0, 0]), Err(CodecError::TrailingBytes));
-    check!("page 3 twice", decode(&[2, 3, 1, 0, 0, 1, 0]), Err(CodecError::NotAscending));
-    check!("no positions", decode(&[1, 3, 0]), Err(CodecError::NoPositions));
+    check!(
+        "page 3 twice",
+        decode(&[2, 3, 1, 0, 0, 1, 0]),
+        Err(CodecError::NotAscending)
+    );
+    check!(
+        "no positions",
+        decode(&[1, 3, 0]),
+        Err(CodecError::NoPositions)
+    );
 }

@@ -24,7 +24,11 @@ impl FileDevice {
     /// Opens `path`, creating it if it is missing. What it already holds stays.
     pub fn open(path: &Path) -> io::Result<FileDevice> {
         // append mode: every write goes to the current end, also after the file was cut shorter
-        let file = OpenOptions::new().create(true).write(true).truncate(false).open(path)?;
+        let file = OpenOptions::new()
+            .create(true)
+            .write(true)
+            .truncate(false)
+            .open(path)?;
         let mut file = file;
         io::Seek::seek(&mut file, io::SeekFrom::End(0))?;
         Ok(FileDevice { file })

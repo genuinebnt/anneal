@@ -40,7 +40,11 @@ fn trailing_space() {
 
 #[test]
 fn unicode() {
-    check!(r#""héllo wörld" and greet("日本")"#, (first_word("héllo wörld"), greet("日本")), ("héllo", "Hello, 日本!".to_string()));
+    check!(
+        r#""héllo wörld" and greet("日本")"#,
+        (first_word("héllo wörld"), greet("日本")),
+        ("héllo", "Hello, 日本!".to_string())
+    );
 }
 
 #[test]
@@ -53,7 +57,11 @@ fn exclaim_empty() {
 #[test]
 fn borrows_input() {
     let s = String::from("abc def");
-    check!(r#"first_word points into its input"#, first_word(&s).as_ptr() == s.as_ptr(), true);
+    check!(
+        r#"first_word points into its input"#,
+        first_word(&s).as_ptr() == s.as_ptr(),
+        true
+    );
 }
 
 #[test]
@@ -68,6 +76,10 @@ fn random_vs_brute_force() {
         };
         let mut shouted = s.clone();
         exclaim(&mut shouted);
-        check!(format!("s = {s:?}"), (first_word(&s), greet(&s), shouted), (want, format!("Hello, {s}!"), format!("{s}!")));
+        check!(
+            format!("s = {s:?}"),
+            (first_word(&s), greet(&s), shouted),
+            (want, format!("Hello, {s}!"), format!("{s}!"))
+        );
     }
 }

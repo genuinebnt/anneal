@@ -1,7 +1,11 @@
 use solution::*;
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-const GEOMETRY: Geometry = Geometry { total_blocks: 512, inode_count: 128, journal_blocks: 32 };
+const GEOMETRY: Geometry = Geometry {
+    total_blocks: 512,
+    inode_count: 128,
+    journal_blocks: 32,
+};
 
 fn new_fs() -> Fs<MemDisk> {
     Fs::mkfs(MemDisk::new(512), &GEOMETRY).unwrap()
@@ -24,7 +28,9 @@ fn audit(fs: &mut Fs<MemDisk>) -> Result<(), String> {
     while let Some((path, parent)) = queue.pop() {
         let here = fs.stat(&path).map_err(|e| format!("stat {path}: {e}"))?;
         owned.insert(here.ino, here.blocks);
-        if fs.lookup(here.ino, "..") != Ok(Some(parent)) || fs.lookup(here.ino, ".") != Ok(Some(here.ino)) {
+        if fs.lookup(here.ino, "..") != Ok(Some(parent))
+            || fs.lookup(here.ino, ".") != Ok(Some(here.ino))
+        {
             return Err(format!("{path}: wrong '.' or '..'"));
         }
         let mut subdirs = 0;
@@ -43,7 +49,10 @@ fn audit(fs: &mut Fs<MemDisk>) -> Result<(), String> {
             }
         }
         if here.nlink != 2 + subdirs {
-            return Err(format!("{path}: {} links with {subdirs} subdirectories", here.nlink));
+            return Err(format!(
+                "{path}: {} links with {subdirs} subdirectories",
+                here.nlink
+            ));
         }
     }
     if let Some((n, (stored, found))) = file_names.iter().find(|(_, (a, b))| a != b) {
@@ -116,18 +125,36 @@ fn rename_table() {
         ("/e", "/a/b/c/e", None),
     ] {
         let mut fs = tree();
-        let before = (fs.free_blocks(), fs.readdir("/"), fs.readdir("/a"), fs.readdir("/a/b"));
+        let before = (
+            fs.free_blocks(),
+            fs.readdir("/"),
+            fs.readdir("/a"),
+            fs.readdir("/a/b"),
+        );
         let source = fs.stat(from).map(|s| s.ino);
         let got = fs.rename(from, to);
         let want = want.map(|e| std::mem::discriminant(&e));
         check!(format!("rename {from} {to}: {got:?}"), kind_of(&got), want);
         if want.is_none() {
-            check!(format!("{from} -> {to}: the same inode is at the new name"), fs.stat(to).map(|s| s.ino), source);
+            check!(
+                format!("{from} -> {to}: the same inode is at the new name"),
+                fs.stat(to).map(|s| s.ino),
+                source
+            );
         } else {
-            let after = (fs.free_blocks(), fs.readdir("/"), fs.readdir("/a"), fs.readdir("/a/b"));
+            let after = (
+                fs.free_blocks(),
+                fs.readdir("/"),
+                fs.readdir("/a"),
+                fs.readdir("/a/b"),
+            );
             check!(format!("{from} -> {to}: nothing changed"), after, before);
         }
-        check!(format!("{from} -> {to}: consistent"), audit(&mut fs), Ok(()));
+        check!(
+            format!("{from} -> {to}: consistent"),
+            audit(&mut fs),
+            Ok(())
+        );
     }
 }
 
@@ -144,8 +171,16 @@ fn a_prefix_in_the_text_is_not_a_parent() {
 fn two_names_of_one_file_are_left_alone() {
     let mut fs = tree();
     fs.link("/a/f", "/x/same").unwrap();
-    check!("rename onto the other name", fs.rename("/a/f", "/x/same"), Ok(()));
-    check!("both names stay", (links(&mut fs, "/a/f"), links(&mut fs, "/x/same")), (2, 2));
+    check!(
+        "rename onto the other name",
+        fs.rename("/a/f", "/x/same"),
+        Ok(())
+    );
+    check!(
+        "both names stay",
+        (links(&mut fs, "/a/f"), links(&mut fs, "/x/same")),
+        (2, 2)
+    );
     check!("consistent", audit(&mut fs), Ok(()));
 }
 
@@ -155,8 +190,16 @@ fn replacing_one_of_several_names_keeps_the_file() {
     fs.link("/a/b/g", "/x/g2").unwrap();
     fs.write("/x/g2", 0, b"kept").unwrap();
     check!("replace /x/g2", fs.rename("/a/f", "/x/g2"), Ok(()));
-    check!("new content at the target", fs.read("/x/g2", 0, 10), Ok(b"ff".to_vec()));
-    check!("the old file still has its other name", (fs.read("/a/b/g", 0, 10), links(&mut fs, "/a/b/g")), (Ok(b"kept".to_vec()), 1));
+    check!(
+        "new content at the target",
+        fs.read("/x/g2", 0, 10),
+        Ok(b"ff".to_vec())
+    );
+    check!(
+        "the old file still has its other name",
+        (fs.read("/a/b/g", 0, 10), links(&mut fs, "/a/b/g")),
+        (Ok(b"kept".to_vec()), 1)
+    );
     check!("consistent", audit(&mut fs), Ok(()));
 }
 
@@ -172,16 +215,48 @@ fn error_order_for_unlink_rmdir_and_link() {
         ("/a/f/x", FsError::NotDir, FsError::NotDir),
         ("rel", invalid(), invalid()),
     ] {
-        check!(format!("unlink {path}"), kind_of(&fs.unlink(path)), Some(std::mem::discriminant(&unlink)));
-        check!(format!("rmdir {path}"), kind_of(&fs.rmdir(path)), Some(std::mem::discriminant(&rmdir)));
+        check!(
+            format!("unlink {path}"),
+            kind_of(&fs.unlink(path)),
+            Some(std::mem::discriminant(&unlink))
+        );
+        check!(
+            format!("rmdir {path}"),
+            kind_of(&fs.rmdir(path)),
+            Some(std::mem::discriminant(&rmdir))
+        );
     }
-    check!("unlink a directory, even an empty one", fs.unlink("/e"), Err(FsError::IsDir));
+    check!(
+        "unlink a directory, even an empty one",
+        fs.unlink("/e"),
+        Err(FsError::IsDir)
+    );
     check!("rmdir a file", fs.rmdir("/a/f"), Err(FsError::NotDir));
-    check!("link a missing file", fs.link("/nope", "/a/f"), Err(FsError::NotFound));
-    check!("link a directory onto a taken name", fs.link("/a", "/x"), Err(FsError::IsDir));
-    check!("link onto a taken name", fs.link("/a/f", "/x"), Err(FsError::Exists));
-    check!("link onto itself", fs.link("/a/f", "/a/f"), Err(FsError::Exists));
-    check!("link into nowhere", fs.link("/a/f", "/nope/y"), Err(FsError::NotFound));
+    check!(
+        "link a missing file",
+        fs.link("/nope", "/a/f"),
+        Err(FsError::NotFound)
+    );
+    check!(
+        "link a directory onto a taken name",
+        fs.link("/a", "/x"),
+        Err(FsError::IsDir)
+    );
+    check!(
+        "link onto a taken name",
+        fs.link("/a/f", "/x"),
+        Err(FsError::Exists)
+    );
+    check!(
+        "link onto itself",
+        fs.link("/a/f", "/a/f"),
+        Err(FsError::Exists)
+    );
+    check!(
+        "link into nowhere",
+        fs.link("/a/f", "/nope/y"),
+        Err(FsError::NotFound)
+    );
     check!("one link still", links(&mut fs, "/a/f"), 1);
     check!("consistent", audit(&mut fs), Ok(()));
 }
@@ -193,7 +268,11 @@ fn the_link_count_has_a_limit() {
     let mut inode = fs.load_inode(f).unwrap();
     inode.nlink = u16::MAX;
     fs.tx(|fs| fs.store_inode(f, &inode)).unwrap();
-    check!("one more", matches!(fs.link("/a/f", "/x/more"), Err(FsError::Invalid(_))), true);
+    check!(
+        "one more",
+        matches!(fs.link("/a/f", "/x/more"), Err(FsError::Invalid(_))),
+        true
+    );
     check!("no new name", fs.stat("/x/more"), Err(FsError::NotFound));
 }
 
@@ -213,14 +292,26 @@ fn removing_a_large_sparse_file_frees_every_block() {
 
 #[test]
 fn names_and_blocks_can_be_used_for_ever() {
-    let g = Geometry { total_blocks: 48, inode_count: 8, journal_blocks: 12 };
+    let g = Geometry {
+        total_blocks: 48,
+        inode_count: 8,
+        journal_blocks: 12,
+    };
     let mut fs = Fs::mkfs(MemDisk::new(48), &g).unwrap();
     for round in 0..60 {
         let what = format!("round {round}");
-        check!(what.clone(), fs.mkdir("/d").is_ok() && fs.create("/d/f").is_ok(), true);
+        check!(
+            what.clone(),
+            fs.mkdir("/d").is_ok() && fs.create("/d/f").is_ok(),
+            true
+        );
         check!(what.clone(), fs.write("/d/f", 0, &vec![1; 15 * BS]), Ok(()));
         check!(what.clone(), fs.link("/d/f", "/h"), Ok(()));
-        check!(what.clone(), (fs.unlink("/d/f"), fs.rmdir("/d"), fs.unlink("/h")), (Ok(()), Ok(()), Ok(())));
+        check!(
+            what.clone(),
+            (fs.unlink("/d/f"), fs.rmdir("/d"), fs.unlink("/h")),
+            (Ok(()), Ok(()), Ok(()))
+        );
     }
 }
 
@@ -230,7 +321,11 @@ fn a_loop_of_parent_entries_is_an_error() {
     let c = ino(&mut fs, "/a/b/c");
     fs.tx(|fs| fs.set_entry(c, "..", c)).unwrap();
     let got = fs.rename("/x", "/a/b/c/x");
-    check!("'..' points at itself", matches!(got, Err(FsError::Corrupt(_))), true);
+    check!(
+        "'..' points at itself",
+        matches!(got, Err(FsError::Corrupt(_))),
+        true
+    );
     let b = ino(&mut fs, "/a/b");
     fs.tx(|fs| {
         fs.set_entry(c, "..", b)?;
@@ -238,11 +333,23 @@ fn a_loop_of_parent_entries_is_an_error() {
     })
     .unwrap();
     let got = fs.rename("/x", "/a/b/c/x");
-    check!("two directories point at each other", matches!(got, Err(FsError::Corrupt(_))), true);
+    check!(
+        "two directories point at each other",
+        matches!(got, Err(FsError::Corrupt(_))),
+        true
+    );
     fs.tx(|fs| fs.remove_entry(b, "..")).unwrap();
     let got = fs.rename("/x", "/a/b/c/x");
-    check!("'..' is missing", matches!(got, Err(FsError::Corrupt(_))), true);
-    check!("a file may still move there", fs.rename("/a/f", "/a/b/c/f"), Ok(()));
+    check!(
+        "'..' is missing",
+        matches!(got, Err(FsError::Corrupt(_))),
+        true
+    );
+    check!(
+        "a file may still move there",
+        fs.rename("/a/f", "/a/b/c/f"),
+        Ok(())
+    );
 }
 
 /// The model: paths to nodes, and file contents by number so that two names can share one.
@@ -262,7 +369,9 @@ impl Model {
         !self.nodes.keys().any(|k| k.starts_with(&prefix))
     }
     fn rename(&mut self, from: &str, to: &str) -> bool {
-        let Some(source) = self.nodes.get(from).copied() else { return false };
+        let Some(source) = self.nodes.get(from).copied() else {
+            return false;
+        };
         if !self.parent_is_dir(to) || (source.is_none() && to.starts_with(&format!("{from}/"))) {
             return false;
         }
@@ -276,12 +385,18 @@ impl Model {
             _ => return false,
         }
         let prefix = format!("{from}/");
-        let moved: Vec<String> = self.nodes.keys().filter(|k| k.starts_with(&prefix)).cloned().collect();
+        let moved: Vec<String> = self
+            .nodes
+            .keys()
+            .filter(|k| k.starts_with(&prefix))
+            .cloned()
+            .collect();
         self.nodes.remove(from);
         self.nodes.insert(to.to_string(), source);
         for old in moved {
             let node = self.nodes.remove(&old).unwrap();
-            self.nodes.insert(format!("{to}/{}", &old[prefix.len()..]), node);
+            self.nodes
+                .insert(format!("{to}/{}", &old[prefix.len()..]), node);
         }
         true
     }
@@ -296,9 +411,16 @@ fn random_operations_match_a_map_of_paths() {
         for step in 0..250 {
             let path = |rng: &mut anneal_prelude::Rng, model: &Model| -> String {
                 if !model.nodes.is_empty() && rng.bool() {
-                    model.nodes.keys().nth(rng.below(model.nodes.len())).unwrap().clone()
+                    model
+                        .nodes
+                        .keys()
+                        .nth(rng.below(model.nodes.len()))
+                        .unwrap()
+                        .clone()
                 } else {
-                    (0..1 + rng.below(3)).map(|_| format!("/{}", ["a", "b", "c"][rng.below(3)])).collect()
+                    (0..1 + rng.below(3))
+                        .map(|_| format!("/{}", ["a", "b", "c"][rng.below(3)]))
+                        .collect()
                 }
             };
             let (p, q) = (path(&mut rng, &model), path(&mut rng, &model));
@@ -326,8 +448,14 @@ fn random_operations_match_a_map_of_paths() {
                     if let Some(Some(f)) = node {
                         model.files[f] = vec![byte; len];
                     }
-                    let got = fs.truncate(&p, 0).and_then(|()| fs.write(&p, 0, &vec![byte; len]));
-                    (format!("rewrite {p}"), got.is_ok(), matches!(node, Some(Some(_))))
+                    let got = fs
+                        .truncate(&p, 0)
+                        .and_then(|()| fs.write(&p, 0, &vec![byte; len]));
+                    (
+                        format!("rewrite {p}"),
+                        got.is_ok(),
+                        matches!(node, Some(Some(_))),
+                    )
                 }
                 3 => {
                     let ok = matches!(node, Some(Some(_)));
@@ -355,13 +483,25 @@ fn random_operations_match_a_map_of_paths() {
                     (format!("rename {p} {q}"), fs.rename(&p, &q).is_ok(), ok)
                 }
             };
-            check!(format!("round {round} step {step}: {what} succeeds"), got, want);
+            check!(
+                format!("round {round} step {step}: {what} succeeds"),
+                got,
+                want
+            );
             if step % 50 == 49 {
-                check!(format!("round {round} step {step}: consistent"), audit(&mut fs), Ok(()));
+                check!(
+                    format!("round {round} step {step}: consistent"),
+                    audit(&mut fs),
+                    Ok(())
+                );
             }
         }
         let mut fs = Fs::mount(fs.into_device()).unwrap();
-        check!(format!("round {round}: consistent after a remount"), audit(&mut fs), Ok(()));
+        check!(
+            format!("round {round}: consistent after a remount"),
+            audit(&mut fs),
+            Ok(())
+        );
         let mut paths = Vec::new();
         let mut queue = vec![String::new()];
         while let Some(dir) = queue.pop() {
@@ -374,11 +514,22 @@ fn random_operations_match_a_map_of_paths() {
             }
         }
         paths.sort();
-        check!(format!("round {round}: paths"), paths, model.nodes.keys().cloned().collect::<Vec<_>>());
+        check!(
+            format!("round {round}: paths"),
+            paths,
+            model.nodes.keys().cloned().collect::<Vec<_>>()
+        );
         for (path, node) in &model.nodes {
             if let Some(f) = node {
                 let names = model.nodes.values().filter(|n| **n == Some(*f)).count();
-                check!(format!("round {round}: {path}"), (fs.read(path, 0, 10_000).unwrap() == model.files[*f], usize::from(links(&mut fs, path))), (true, names));
+                check!(
+                    format!("round {round}: {path}"),
+                    (
+                        fs.read(path, 0, 10_000).unwrap() == model.files[*f],
+                        usize::from(links(&mut fs, path))
+                    ),
+                    (true, names)
+                );
             }
         }
     }

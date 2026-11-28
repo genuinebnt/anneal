@@ -18,7 +18,11 @@ pub fn describe(batch: Batch) -> (String, Vec<String>) {
             long += 1;
         }
     }
-    let mut line = format!("{name}: {} items ({long} long), longest {}", batch.items.len(), longest.unwrap_or("-"));
+    let mut line = format!(
+        "{name}: {} items ({long} long), longest {}",
+        batch.items.len(),
+        longest.unwrap_or("-")
+    );
     if name.starts_with('#') {
         line.push_str(" [unlabelled]");
     }

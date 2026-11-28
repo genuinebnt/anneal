@@ -18,7 +18,15 @@ unsafe impl<T: Send> Sync for Queue<T> {}
 impl<T> Queue<T> {
     pub fn new(capacity: usize) -> Self {
         let cap = capacity.max(2).next_power_of_two();
-        Queue { slots: (0..cap).map(|_| Slot { value: UnsafeCell::new(None) }).collect(), head: AtomicUsize::new(0), tail: AtomicUsize::new(0) }
+        Queue {
+            slots: (0..cap)
+                .map(|_| Slot {
+                    value: UnsafeCell::new(None),
+                })
+                .collect(),
+            head: AtomicUsize::new(0),
+            tail: AtomicUsize::new(0),
+        }
     }
 
     pub fn capacity(&self) -> usize {
@@ -32,7 +40,11 @@ impl<T> Queue<T> {
             if tail - head >= self.slots.len() {
                 return Err(value);
             }
-            if self.tail.compare_exchange(tail, tail + 1, Ordering::AcqRel, Ordering::Relaxed).is_ok() {
+            if self
+                .tail
+                .compare_exchange(tail, tail + 1, Ordering::AcqRel, Ordering::Relaxed)
+                .is_ok()
+            {
                 std::thread::yield_now();
                 unsafe { *self.slots[tail % self.slots.len()].value.get() = Some(value) };
                 return Ok(());
@@ -47,7 +59,11 @@ impl<T> Queue<T> {
             if head >= tail {
                 return None;
             }
-            if self.head.compare_exchange(head, head + 1, Ordering::AcqRel, Ordering::Relaxed).is_ok() {
+            if self
+                .head
+                .compare_exchange(head, head + 1, Ordering::AcqRel, Ordering::Relaxed)
+                .is_ok()
+            {
                 return unsafe { (*self.slots[head % self.slots.len()].value.get()).take() };
             }
         }

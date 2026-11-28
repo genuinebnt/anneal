@@ -1,9 +1,9 @@
 use solution::*;
 
 #[allow(unused_imports)]
-use std::sync::Arc;
-#[allow(unused_imports)]
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
+#[allow(unused_imports)]
+use std::sync::Arc;
 #[allow(unused_imports)]
 use std::time::Duration;
 #[allow(unused_imports)]
@@ -11,7 +11,12 @@ use tokio::time::{sleep, timeout};
 
 #[allow(dead_code)]
 pub fn run<F: std::future::Future>(f: F) -> F::Output {
-    tokio::runtime::Builder::new_current_thread().enable_time().start_paused(true).build().unwrap().block_on(f)
+    tokio::runtime::Builder::new_current_thread()
+        .enable_time()
+        .start_paused(true)
+        .build()
+        .unwrap()
+        .block_on(f)
 }
 
 #[allow(dead_code)]
@@ -32,7 +37,10 @@ pub fn shutting_down(door: &Door) -> tokio::task::JoinHandle<u64> {
 
 #[allow(dead_code)]
 pub async fn returned(handle: tokio::task::JoinHandle<u64>) -> u64 {
-    timeout(Duration::from_secs(3600), handle).await.expect("shutdown never returned").unwrap()
+    timeout(Duration::from_secs(3600), handle)
+        .await
+        .expect("shutdown never returned")
+        .unwrap()
 }
 
 #[allow(dead_code)]
@@ -70,9 +78,25 @@ fn every_waiter_waits() {
         let second = shutting_down(&door);
         let third = shutting_down(&door);
         settle().await;
-        check!("one visitor: finished", [first.is_finished(), second.is_finished(), third.is_finished()], [false; 3]);
+        check!(
+            "one visitor: finished",
+            [
+                first.is_finished(),
+                second.is_finished(),
+                third.is_finished()
+            ],
+            [false; 3]
+        );
         drop(visit);
-        check!("results", (returned(first).await, returned(second).await, returned(third).await), (1, 1, 1));
+        check!(
+            "results",
+            (
+                returned(first).await,
+                returned(second).await,
+                returned(third).await
+            ),
+            (1, 1, 1)
+        );
         check!("a later one", door.shutdown().await, 1);
     });
 }
@@ -85,7 +109,11 @@ fn close_first_then_wait() {
         door.close();
         let waiting = shutting_down(&door);
         settle().await;
-        check!("finished with a visitor inside", waiting.is_finished(), false);
+        check!(
+            "finished with a visitor inside",
+            waiting.is_finished(),
+            false
+        );
         drop(visit);
         check!("result", returned(waiting).await, 1);
     });
@@ -97,7 +125,16 @@ fn giving_up_leaves_it_closed() {
         let door = Door::new();
         let visit = door.enter();
         let gave_up = timeout(ms(10), door.shutdown()).await.is_err();
-        check!("(gave up, closed, new visit refused, inside)", (gave_up, door.is_closed(), door.enter().is_none(), door.inside()), (true, true, true, 1));
+        check!(
+            "(gave up, closed, new visit refused, inside)",
+            (
+                gave_up,
+                door.is_closed(),
+                door.enter().is_none(),
+                door.inside()
+            ),
+            (true, true, true, 1)
+        );
         let again = shutting_down(&door);
         settle().await;
         check!("the second wait finished early", again.is_finished(), false);
@@ -116,7 +153,11 @@ fn a_panic_leaves_too() {
             sleep(ms(5)).await;
             panic!("handler bug");
         });
-        check!("shutdown after the panic", timeout(ms(100), door.shutdown()).await.ok(), Some(1));
+        check!(
+            "shutdown after the panic",
+            timeout(ms(100), door.shutdown()).await.ok(),
+            Some(1)
+        );
         check!("the task panicked", task.await.is_err(), true);
     });
 }
@@ -160,16 +201,32 @@ fn waiting_does_not_spin() {
             tokio::task::yield_now().await;
         }
         sleep(Duration::from_secs(5)).await;
-        check!("one visitor: (pending, wake-ups in 5 s)", (pending, wakes.0.load(Ordering::SeqCst)), (true, 0));
+        check!(
+            "one visitor: (pending, wake-ups in 5 s)",
+            (pending, wakes.0.load(Ordering::SeqCst)),
+            (true, 0)
+        );
         drop(visit);
-        check!("woken when the last visitor leaves", wakes.0.load(Ordering::SeqCst) > 0, true);
-        check!("and finished", waiting.as_mut().poll(&mut cx), Poll::Ready(1));
+        check!(
+            "woken when the last visitor leaves",
+            wakes.0.load(Ordering::SeqCst) > 0,
+            true
+        );
+        check!(
+            "and finished",
+            waiting.as_mut().poll(&mut cx),
+            Poll::Ready(1)
+        );
     });
 }
 
 #[test]
 fn nobody_gets_in_after_shutdown_returned() {
-    let runtime = tokio::runtime::Builder::new_multi_thread().worker_threads(2).enable_time().build().unwrap();
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(2)
+        .enable_time()
+        .build()
+        .unwrap();
     for round in 0..400 {
         let door = Door::new();
         let over = Arc::new(AtomicBool::new(false));
@@ -177,7 +234,8 @@ fn nobody_gets_in_after_shutdown_returned() {
         let late = Arc::new(AtomicUsize::new(0));
         let visitors: Vec<_> = (0..4)
             .map(|_| {
-                let (door, over, given, late) = (door.clone(), over.clone(), given.clone(), late.clone());
+                let (door, over, given, late) =
+                    (door.clone(), over.clone(), given.clone(), late.clone());
                 std::thread::spawn(move || {
                     while let Some(visit) = door.enter() {
                         given.fetch_add(1, Ordering::SeqCst);
@@ -194,12 +252,20 @@ fn nobody_gets_in_after_shutdown_returned() {
         while given.load(Ordering::SeqCst) < 5 + (round % 50) {
             std::hint::spin_loop();
         }
-        let total = runtime.block_on(async { timeout(Duration::from_secs(5), door.shutdown()).await.expect("shutdown never returned") });
+        let total = runtime.block_on(async {
+            timeout(Duration::from_secs(5), door.shutdown())
+                .await
+                .expect("shutdown never returned")
+        });
         over.store(true, Ordering::SeqCst);
         for v in visitors {
             v.join().unwrap();
         }
-        check!(format!("round {round}: (visits seen inside after shutdown returned, total reported)"), (late.load(Ordering::SeqCst), total), (0, given.load(Ordering::SeqCst)));
+        check!(
+            format!("round {round}: (visits seen inside after shutdown returned, total reported)"),
+            (late.load(Ordering::SeqCst), total),
+            (0, given.load(Ordering::SeqCst))
+        );
     }
 }
 
@@ -240,9 +306,17 @@ fn random_sessions_match_a_model() {
                     _ => {}
                 }
                 settle().await;
-                check!(format!("{log:?}: (inside, closed)"), (door.inside(), door.is_closed()), (visits.len(), closed));
+                check!(
+                    format!("{log:?}: (inside, closed)"),
+                    (door.inside(), door.is_closed()),
+                    (visits.len(), closed)
+                );
                 for w in &waiters {
-                    check!(format!("{log:?}: shutdown finished"), w.is_finished(), visits.is_empty());
+                    check!(
+                        format!("{log:?}: shutdown finished"),
+                        w.is_finished(),
+                        visits.is_empty()
+                    );
                 }
                 if visits.is_empty() {
                     for w in waiters.drain(..) {

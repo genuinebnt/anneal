@@ -137,7 +137,8 @@ pub fn first_bad_day(
     days: Range<u64>,
 ) -> Result<Option<BadDay>, FeedError> {
     for day in days {
-        if let Some((before, after)) = first_bad_reading(&feed.day(day).unwrap_or_default(), rules) {
+        if let Some((before, after)) = first_bad_reading(&feed.day(day).unwrap_or_default(), rules)
+        {
             return Ok(Some(BadDay { day, before, after }));
         }
     }

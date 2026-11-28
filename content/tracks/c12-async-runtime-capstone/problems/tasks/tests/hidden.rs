@@ -82,7 +82,12 @@ fn spawn(queue: &Arc<Queue>, future: impl Future<Output = ()> + Send + 'static) 
 
 #[allow(dead_code)]
 fn waker_of(probe: &Arc<Probe>) -> Waker {
-    probe.waker.lock().unwrap().clone().expect("the future has been polled")
+    probe
+        .waker
+        .lock()
+        .unwrap()
+        .clone()
+        .expect("the future has been polled")
 }
 
 #[allow(dead_code)]
@@ -126,7 +131,15 @@ fn schedule_is_never_called_during_a_poll() {
         strict.clone(),
     );
     while strict.queue.step() {}
-    check!("(violations, polls, entries made)", (n(&strict.violations), n(&strict.probe.polls), n(&strict.queue.scheduled)), (0, 4, 4));
+    check!(
+        "(violations, polls, entries made)",
+        (
+            n(&strict.violations),
+            n(&strict.probe.polls),
+            n(&strict.queue.scheduled)
+        ),
+        (0, 4, 4)
+    );
 }
 
 #[test]
@@ -153,7 +166,9 @@ fn schedule_may_run_the_task_at_once() {
         );
         tx.send(task.is_complete()).unwrap();
     });
-    let done = rx.recv_timeout(std::time::Duration::from_secs(5)).expect("deadlock or panic when schedule runs the task");
+    let done = rx
+        .recv_timeout(std::time::Duration::from_secs(5))
+        .expect("deadlock or panic when schedule runs the task");
     check!("ran to completion inside spawn", done, true);
 }
 
@@ -169,10 +184,13 @@ fn a_destructor_that_wakes_its_own_task() {
     }
     let queue = Arc::new(Queue::default());
     let mut guard = WakeOnDrop(None);
-    spawn(&queue, poll_fn(move |cx| {
-        guard.0 = Some(cx.waker().clone());
-        Poll::Ready(())
-    }));
+    spawn(
+        &queue,
+        poll_fn(move |cx| {
+            guard.0 = Some(cx.waker().clone());
+            Poll::Ready(())
+        }),
+    );
     queue.step();
     check!("nothing queued", queue.len(), 0);
 }
@@ -187,7 +205,11 @@ fn a_finished_future_is_dropped_while_wakers_live_on() {
     probe.finish.store(true, Ordering::SeqCst);
     kept.wake_by_ref();
     queue.step();
-    check!("dropped although a waker is alive", probe.dropped.load(Ordering::SeqCst), true);
+    check!(
+        "dropped although a waker is alive",
+        probe.dropped.load(Ordering::SeqCst),
+        true
+    );
     kept.wake();
     check!("nothing queued", queue.len(), 0);
 }
@@ -204,8 +226,16 @@ fn everything_is_freed_when_the_last_waker_goes() {
     check!("a waker keeps the task", weak.upgrade().is_some(), true);
     drop(waker);
     check!("the task is gone", weak.upgrade().is_none(), true);
-    check!("with its unfinished future", probe.dropped.load(Ordering::SeqCst), true);
-    check!("and its hold on the scheduler", Arc::strong_count(&queue), 1);
+    check!(
+        "with its unfinished future",
+        probe.dropped.load(Ordering::SeqCst),
+        true
+    );
+    check!(
+        "and its hold on the scheduler",
+        Arc::strong_count(&queue),
+        1
+    );
 }
 
 #[test]
@@ -254,9 +284,17 @@ fn random_wakes_and_runs_match_a_model() {
                     probes[i].finish.store(true, Ordering::SeqCst);
                 }
             }
-            check!(format!("round {round} {history:?}: queue length"), queue.len(), waiting.len());
+            check!(
+                format!("round {round} {history:?}: queue length"),
+                queue.len(),
+                waiting.len()
+            );
             for i in 0..4 {
-                check!(format!("round {round} {history:?}: task {i} complete"), tasks[i].is_complete(), complete[i]);
+                check!(
+                    format!("round {round} {history:?}: task {i} complete"),
+                    tasks[i].is_complete(),
+                    complete[i]
+                );
             }
         }
     }
@@ -283,7 +321,13 @@ fn hammered_by_many_threads() {
     impl Schedule for Checked {
         fn schedule(&self, task: Arc<Task>) {
             let key = Arc::as_ptr(&task) as usize;
-            let id = self.ids.lock().unwrap().iter().find(|(k, _)| *k == key).map(|p| p.1);
+            let id = self
+                .ids
+                .lock()
+                .unwrap()
+                .iter()
+                .find(|(k, _)| *k == key)
+                .map(|p| p.1);
             if let Some(id) = id {
                 if self.cells[id].queued.swap(true, Ordering::SeqCst) {
                     self.double.fetch_add(1, Ordering::SeqCst);
@@ -297,7 +341,12 @@ fn hammered_by_many_threads() {
             queue: Queue::default(),
             ids: Mutex::new(Vec::new()),
             cells: (0..TASKS)
-                .map(|_| Cell { probe: Arc::default(), written: AtomicUsize::new(0), seen: AtomicUsize::new(0), queued: AtomicBool::new(false) })
+                .map(|_| Cell {
+                    probe: Arc::default(),
+                    written: AtomicUsize::new(0),
+                    seen: AtomicUsize::new(0),
+                    queued: AtomicBool::new(false),
+                })
                 .collect(),
             double: AtomicUsize::new(0),
         });
@@ -311,7 +360,8 @@ fn hammered_by_many_threads() {
                         o.fetch_add(1, Ordering::SeqCst);
                     }
                     *cell.probe.waker.lock().unwrap() = Some(cx.waker().clone());
-                    cell.seen.store(cell.written.load(Ordering::Relaxed), Ordering::SeqCst);
+                    cell.seen
+                        .store(cell.written.load(Ordering::Relaxed), Ordering::SeqCst);
                     std::hint::spin_loop();
                     cell.probe.polling.store(false, Ordering::SeqCst);
                     Poll::Pending
@@ -319,7 +369,11 @@ fn hammered_by_many_threads() {
                 shared.clone(),
             );
             // the first schedule happened before the id was known
-            shared.ids.lock().unwrap().push((Arc::as_ptr(&task) as usize, id));
+            shared
+                .ids
+                .lock()
+                .unwrap()
+                .push((Arc::as_ptr(&task) as usize, id));
             shared.cells[id].queued.store(true, Ordering::SeqCst);
         }
         let wakers_done = Arc::new(AtomicUsize::new(0));
@@ -331,7 +385,14 @@ fn hammered_by_many_threads() {
                     match s.queue.pop() {
                         Some(task) => {
                             let key = Arc::as_ptr(&task) as usize;
-                            let id = s.ids.lock().unwrap().iter().find(|(k, _)| *k == key).unwrap().1;
+                            let id = s
+                                .ids
+                                .lock()
+                                .unwrap()
+                                .iter()
+                                .find(|(k, _)| *k == key)
+                                .unwrap()
+                                .1;
                             s.cells[id].queued.store(false, Ordering::SeqCst);
                             task.run();
                         }
@@ -365,7 +426,11 @@ fn hammered_by_many_threads() {
         check!("tasks polled by two threads at once", n(&overlaps), 0);
         for (id, cell) in shared.cells.iter().enumerate() {
             // every task has been polled at least once, so every write was followed by a wake
-            check!(format!("task {id}: writes seen by its last poll"), n(&cell.seen), n(&cell.written));
+            check!(
+                format!("task {id}: writes seen by its last poll"),
+                n(&cell.seen),
+                n(&cell.written)
+            );
         }
         for cell in &shared.cells {
             cell.probe.waker.lock().unwrap().take();

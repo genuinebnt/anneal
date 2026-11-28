@@ -262,7 +262,12 @@ fn only_the_angle_of_up_counts() {
         up: [0.0, 1e-12, 0.0],
         ..viewer()
     };
-    expect("short up", short, [0.0, 0.0, -3.0], Some((100.0, 50.0, 3.0)));
+    expect(
+        "short up",
+        short,
+        [0.0, 0.0, -3.0],
+        Some((100.0, 50.0, 3.0)),
+    );
     // A long up that is almost along the view is not: the sine is 1e-13.
     let along = Viewer {
         up: [0.0, 1e-7, -1e6],

@@ -6,9 +6,9 @@ pub type Run = Vec<(u32, Option<u32>)>;
 
 /// What the newest run that mentions `key` says about it.
 fn newest_entry(runs: &[Run], key: u32) -> Option<Option<u32>> {
-    runs.iter().rev().find_map(|run| {
-        run.iter().find(|e| e.0 == key).map(|e| e.1)
-    })
+    runs.iter()
+        .rev()
+        .find_map(|run| run.iter().find(|e| e.0 == key).map(|e| e.1))
 }
 
 /// The value of `key`: the newest run that mentions it decides. `runs` is ordered oldest first.

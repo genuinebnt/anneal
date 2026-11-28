@@ -209,6 +209,7 @@ fn radix_sort<K: RadixKey>(v: &mut Vec<K>) {
     }
 }
 
+/// O(n + max) time and memory: one counter per possible key, so it pays off only when `max` is small
 fn counting_sort(v: &[u32], max: u32) -> Vec<u32> {
     let mut count = vec![0usize; max as usize + 1];
     v.iter().for_each(|&x| count[x as usize] += 1);
@@ -444,9 +445,16 @@ fn main() {
                 [&a, &b, &c, &d, &e, &f].iter().all(|r| **r == want),
                 "shape {s} n {n}"
             );
-            if !data.is_empty() {
-                assert_eq!(counting_sort(&data, *data.iter().max().unwrap()).len(), n);
-            }
+            // counting sort is O(n + k) time AND memory, k = the largest key: only use it on a small key range.
+            // Called on the raw u32 data it would allocate and scan up to 2^32 counters (32 GiB).
+            let keys: Vec<u32> = data.iter().map(|x| x % 1024).collect();
+            let mut want_keys = keys.clone();
+            want_keys.sort();
+            assert_eq!(
+                counting_sort(&keys, 1023),
+                want_keys,
+                "counting sort, shape {s} n {n}"
+            );
         }
     }
     let wide: Vec<u64> = (0..3000).map(|_| rng.next() >> rng.below(40)).collect();

@@ -56,7 +56,9 @@ fn slow_find(ast: &Ast, text: &str) -> Option<(usize, usize)> {
 #[allow(dead_code)]
 fn random_pattern(rng: &mut Rng, depth: u32) -> String {
     if depth == 0 || rng.below(5) == 0 {
-        let atom = *rng.pick(&["a", "a", "b", "b", "c", ".", "[ab]", "[^a]", "[a-b]", r"\w", "^", "$", "()"]);
+        let atom = *rng.pick(&[
+            "a", "a", "b", "b", "c", ".", "[ab]", "[^a]", "[a-b]", r"\w", "^", "$", "()",
+        ]);
         return if rng.below(3) == 0 {
             format!("{atom}{}", rng.pick(&["*", "+", "?"]))
         } else {
@@ -100,8 +102,16 @@ fn giving_up_is_never_an_answer() {
     check!("find with no steps", bf("a", "a", 0), Err(StepLimit));
     let long = "a".repeat(40);
     for pattern in ["(a*)*b", "(a|a)*b", "(a|aa)*c", "(a+a+)+b"] {
-        check!(format!("is_match {pattern}"), bm(pattern, &long, 500_000), Err(StepLimit));
-        check!(format!("find {pattern}"), bf(pattern, &long, 500_000), Err(StepLimit));
+        check!(
+            format!("is_match {pattern}"),
+            bm(pattern, &long, 500_000),
+            Err(StepLimit)
+        );
+        check!(
+            format!("find {pattern}"),
+            bf(pattern, &long, 500_000),
+            Err(StepLimit)
+        );
     }
 }
 
@@ -114,10 +124,18 @@ fn small_limits_never_lie() {
         let text = random_text(&mut rng);
         let limit = rng.below(40) as u64;
         if let Ok(got) = backtrack_is_match(&tree, &text, limit) {
-            check!(format!("is_match {pattern:?} on {text:?} within {limit}"), got, slow_is_match(&tree, &text));
+            check!(
+                format!("is_match {pattern:?} on {text:?} within {limit}"),
+                got,
+                slow_is_match(&tree, &text)
+            );
         }
         if let Ok(got) = backtrack_find(&tree, &text, limit) {
-            check!(format!("find {pattern:?} in {text:?} within {limit}"), got, slow_find(&tree, &text));
+            check!(
+                format!("find {pattern:?} in {text:?} within {limit}"),
+                got,
+                slow_find(&tree, &text)
+            );
         }
     }
 }
@@ -131,31 +149,63 @@ fn anchors_use_the_real_text() {
 
 #[test]
 fn an_empty_round_is_refused_but_other_ways_are_still_tried() {
-    check!("the round's second choice reads", bm("(()|a)*b", "aaab", PLENTY), Ok(true));
-    check!("find sees the longest", bf("(()|a)+", "aaab", PLENTY), Ok(Some((0, 3))));
+    check!(
+        "the round's second choice reads",
+        bm("(()|a)*b", "aaab", PLENTY),
+        Ok(true)
+    );
+    check!(
+        "find sees the longest",
+        bf("(()|a)+", "aaab", PLENTY),
+        Ok(Some((0, 3)))
+    );
 }
 
 #[test]
 fn a_generous_limit_is_enough_for_ordinary_work() {
-    check!("60 letters, a few steps each", bm("(a|b)*c", &("ab".repeat(29) + "c"), 2_000), Ok(true));
-    check!("a plain word", bf("abc", &("x".repeat(57) + "abc"), 2_000), Ok(Some((57, 60))));
+    check!(
+        "60 letters, a few steps each",
+        bm("(a|b)*c", &("ab".repeat(29) + "c"), 2_000),
+        Ok(true)
+    );
+    check!(
+        "a plain word",
+        bf("abc", &("x".repeat(57) + "abc"), 2_000),
+        Ok(Some((57, 60)))
+    );
 }
 
 #[test]
 fn is_match_stops_at_the_first_way() {
     let a = "a".repeat(40);
-    check!("(a|aa)* on a^40: the first way works", bm("(a|aa)*", &a, 5_000), Ok(true));
+    check!(
+        "(a|aa)* on a^40: the first way works",
+        bm("(a|aa)*", &a, 5_000),
+        Ok(true)
+    );
     check!("(a*)* on a^40", bm("(a*)*", &a, 5_000), Ok(true));
     // Stopping the first loop early leaves the second loop an impossible job.
-    check!("a*((a|a)*b)? on a^40", bm("a*((a|a)*b)?", &a, 5_000), Ok(true));
+    check!(
+        "a*((a|a)*b)? on a^40",
+        bm("a*((a|a)*b)?", &a, 5_000),
+        Ok(true)
+    );
 }
 
 #[test]
 fn the_limit_covers_every_start_together() {
     // Each start alone is cheap; all sixty of them are not.
     let text = "a".repeat(60);
-    check!("a*a*b over 60 starts", bf("a*a*b", &text, 20_000), Err(StepLimit));
-    check!("with room to finish", bf("a*a*b", &text, 5_000_000), Ok(None));
+    check!(
+        "a*a*b over 60 starts",
+        bf("a*a*b", &text, 20_000),
+        Err(StepLimit)
+    );
+    check!(
+        "with room to finish",
+        bf("a*a*b", &text, 5_000_000),
+        Ok(None)
+    );
 }
 
 #[test]
@@ -175,16 +225,28 @@ fn random_patterns_agree_with_the_tree() {
             }
             if let Ok(got) = backtrack_find(&tree, &text, 200_000) {
                 compared += 1;
-                check!(format!("find {pattern:?} in {text:?}"), got, slow_find(&tree, &text));
+                check!(
+                    format!("find {pattern:?} in {text:?}"),
+                    got,
+                    slow_find(&tree, &text)
+                );
             }
         }
     }
-    check!(format!("you may give up only rarely: {compared} of 24000 answered, {yes} matches"), compared > 23_000 && yes > 500, true);
+    check!(
+        format!("you may give up only rarely: {compared} of 24000 answered, {yes} matches"),
+        compared > 23_000 && yes > 500,
+        true
+    );
 }
 
 #[test]
 fn the_question_mark_tries_the_item_first() {
     // Taking the `x` leads straight to `bb*`. Skipping it first sends `(b*)*c` over thirty b's, which never ends in time.
     let text = format!("x{}", "b".repeat(30));
-    check!("x?(x(b*)*c|bb*) on x and 30 b's", bm("x?(x(b*)*c|bb*)", &text, 1_000_000), Ok(true));
+    check!(
+        "x?(x(b*)*c|bb*) on x and 30 b's",
+        bm("x?(x(b*)*c|bb*)", &text, 1_000_000),
+        Ok(true)
+    );
 }

@@ -3,7 +3,11 @@ pub fn sizes(s: &str) -> (usize, usize) {
 }
 
 pub fn positions(s: &str, target: char) -> Vec<usize> {
-    s.chars().enumerate().filter(|&(_, c)| c == target).map(|(i, _)| i).collect()
+    s.chars()
+        .enumerate()
+        .filter(|&(_, c)| c == target)
+        .map(|(i, _)| i)
+        .collect()
 }
 
 pub fn nth_char(s: &str, n: usize) -> Option<char> {

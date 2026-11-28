@@ -915,11 +915,7 @@ impl Engine {
             "PTTL" => Frame::Int(self.remaining(&args[1])),
             "TTL" => {
                 let ms = self.remaining(&args[1]);
-                Frame::Int(if ms < 0 {
-                    ms
-                } else {
-                    ms / 1000
-                })
+                Frame::Int(if ms < 0 { ms } else { ms / 1000 })
             }
             "PERSIST" => {
                 let had = self.exists(&args[1]) && self.deadlines.remove(&args[1]);

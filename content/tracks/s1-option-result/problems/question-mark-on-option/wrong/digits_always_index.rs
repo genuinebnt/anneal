@@ -17,7 +17,9 @@ pub fn get<'a>(root: &'a Json, path: &str) -> Option<&'a Json> {
     let mut node = root;
     for seg in path.split('.') {
         node = match node {
-            Json::Obj(fields) if seg.parse::<usize>().is_err() => &fields.iter().find(|(k, _)| k == seg)?.1,
+            Json::Obj(fields) if seg.parse::<usize>().is_err() => {
+                &fields.iter().find(|(k, _)| k == seg)?.1
+            }
             Json::Arr(items) => {
                 if seg.is_empty() || !seg.bytes().all(|b| b.is_ascii_digit()) {
                     return None;

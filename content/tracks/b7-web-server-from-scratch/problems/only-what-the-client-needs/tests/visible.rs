@@ -5,17 +5,32 @@ const DATE: &str = "Thu, 01 Jan 2026 10:00:00 GMT";
 
 #[allow(dead_code, unused_imports)]
 fn file(len: u64) -> FileInfo<'static> {
-    FileInfo { tag: "\"v7\"", last_modified: DATE, len }
+    FileInfo {
+        tag: "\"v7\"",
+        last_modified: DATE,
+        len,
+    }
 }
 
 #[allow(dead_code, unused_imports)]
 fn get() -> Ask<'static> {
-    Ask { method: "GET", if_none_match: None, if_modified_since: None, range: None }
+    Ask {
+        method: "GET",
+        if_none_match: None,
+        if_modified_since: None,
+        range: None,
+    }
 }
 
 #[allow(dead_code, unused_imports)]
 fn range(value: &str, len: u64) -> Plan {
-    plan(&Ask { range: Some(value), ..get() }, &file(len))
+    plan(
+        &Ask {
+            range: Some(value),
+            ..get()
+        },
+        &file(len),
+    )
 }
 
 #[allow(dead_code, unused_imports)]
@@ -30,12 +45,29 @@ fn a_plain_request_gets_everything() {
 
 #[test]
 fn a_current_tag_means_not_modified() {
-    check!("If-None-Match: \"v7\"", plan(&Ask { if_none_match: Some("\"v7\""), ..get() }, &file(100)), Plan::NotModified);
+    check!(
+        "If-None-Match: \"v7\"",
+        plan(
+            &Ask {
+                if_none_match: Some("\"v7\""),
+                ..get()
+            },
+            &file(100)
+        ),
+        Plan::NotModified
+    );
 }
 
 #[test]
 fn the_first_ten_bytes() {
-    check!("bytes=0-9", (range("bytes=0-9", 100), content_range(range("bytes=0-9", 100), 100)), (part(0, 9), Some("bytes 0-9/100".to_string())));
+    check!(
+        "bytes=0-9",
+        (
+            range("bytes=0-9", 100),
+            content_range(range("bytes=0-9", 100), 100)
+        ),
+        (part(0, 9), Some("bytes 0-9/100".to_string()))
+    );
 }
 
 #[test]
@@ -45,7 +77,14 @@ fn the_last_ten_bytes() {
 
 #[test]
 fn past_the_end_cannot_be_served() {
-    check!("bytes=100-", (range("bytes=100-", 100), content_range(Plan::Unsatisfiable, 100)), (Plan::Unsatisfiable, Some("bytes */100".to_string())));
+    check!(
+        "bytes=100-",
+        (
+            range("bytes=100-", 100),
+            content_range(Plan::Unsatisfiable, 100)
+        ),
+        (Plan::Unsatisfiable, Some("bytes */100".to_string()))
+    );
 }
 
 #[test]

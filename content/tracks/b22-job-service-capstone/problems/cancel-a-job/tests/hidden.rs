@@ -5,17 +5,22 @@ use std::time::Duration;
 
 #[allow(dead_code)]
 pub fn run<F: std::future::Future>(f: F) -> F::Output {
-    tokio::runtime::Builder::new_current_thread().enable_time().start_paused(true).build().unwrap().block_on(f)
+    tokio::runtime::Builder::new_current_thread()
+        .enable_time()
+        .start_paused(true)
+        .build()
+        .unwrap()
+        .block_on(f)
 }
 
 #[allow(unused_imports)]
-use axum::Router;
-#[allow(unused_imports)]
-use axum::body::{Body, to_bytes};
+use axum::body::{to_bytes, Body};
 #[allow(unused_imports)]
 use axum::http::{HeaderMap, Request};
 #[allow(unused_imports)]
-use serde_json::{Value, json};
+use axum::Router;
+#[allow(unused_imports)]
+use serde_json::{json, Value};
 #[allow(unused_imports)]
 use tower::ServiceExt;
 
@@ -33,12 +38,20 @@ impl Reply {
     }
 
     pub fn header(&self, name: &str) -> Option<String> {
-        self.headers.get(name).map(|v| String::from_utf8_lossy(v.as_bytes()).into_owned())
+        self.headers
+            .get(name)
+            .map(|v| String::from_utf8_lossy(v.as_bytes()).into_owned())
     }
 
     /// (status, error code)
     pub fn error(&self) -> (u16, String) {
-        (self.status, self.json()["error"]["code"].as_str().unwrap_or("<no error code>").to_string())
+        (
+            self.status,
+            self.json()["error"]["code"]
+                .as_str()
+                .unwrap_or("<no error code>")
+                .to_string(),
+        )
     }
 }
 
@@ -48,7 +61,13 @@ pub fn failure(status: u16, code: &str) -> (u16, String) {
 }
 
 #[allow(dead_code)]
-pub async fn send(app: &Router, method: &str, uri: &str, headers: &[(&str, &str)], body: &str) -> Reply {
+pub async fn send(
+    app: &Router,
+    method: &str,
+    uri: &str,
+    headers: &[(&str, &str)],
+    body: &str,
+) -> Reply {
     let mut request = Request::builder().method(method).uri(uri);
     for (name, value) in headers {
         request = request.header(*name, *value);
@@ -59,9 +78,15 @@ pub async fn send(app: &Router, method: &str, uri: &str, headers: &[(&str, &str)
         let status = response.status().as_u16();
         let headers = response.headers().clone();
         let bytes = to_bytes(response.into_body(), 1 << 22).await.unwrap();
-        Reply { status, headers, body: String::from_utf8_lossy(&bytes).into_owned() }
+        Reply {
+            status,
+            headers,
+            body: String::from_utf8_lossy(&bytes).into_owned(),
+        }
     };
-    tokio::time::timeout(std::time::Duration::from_secs(3600), exchange).await.expect("the response did not finish")
+    tokio::time::timeout(std::time::Duration::from_secs(3600), exchange)
+        .await
+        .expect("the response did not finish")
 }
 
 #[allow(dead_code)]
@@ -81,7 +106,13 @@ pub fn job_json(source: &str, work_ms: u64) -> String {
 
 #[allow(dead_code)]
 pub fn spec(source: &str, work_ms: u64) -> Spec {
-    Spec { source: source.to_string(), width: 10, height: 20, format: "png".to_string(), work_ms }
+    Spec {
+        source: source.to_string(),
+        width: 10,
+        height: 20,
+        format: "png".to_string(),
+        work_ms,
+    }
 }
 
 #[allow(unused_imports)]
@@ -93,7 +124,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 #[allow(unused_imports)]
 use std::sync::{Arc, Mutex};
 #[allow(unused_imports)]
-use tokio::time::{Instant, sleep};
+use tokio::time::{sleep, Instant};
 
 #[allow(dead_code)]
 pub fn ms(n: u64) -> Duration {
@@ -136,7 +167,13 @@ pub type Work = Pin<Box<dyn Future<Output = Result<String, String>> + Send>>;
 #[allow(clippy::new_without_default)]
 impl Probe {
     pub fn new() -> Self {
-        Probe { zero: Instant::now(), calls: Default::default(), finished: Default::default(), alive: Default::default(), peak: Default::default() }
+        Probe {
+            zero: Instant::now(),
+            calls: Default::default(),
+            finished: Default::default(),
+            alive: Default::default(),
+            peak: Default::default(),
+        }
     }
 
     pub fn work(&self) -> impl Fn(Spec) -> Work + Send + Sync + 'static + use<> {
@@ -195,7 +232,11 @@ pub fn service(limit: usize) -> (JobService, Probe) {
 #[allow(dead_code)]
 /// Submits a new job and returns its id.
 pub fn add(service: &JobService, source: &str, work_ms: u64) -> u64 {
-    service.submit(source, spec(source, work_ms)).expect("accepted").0.id
+    service
+        .submit(source, spec(source, work_ms))
+        .expect("accepted")
+        .0
+        .id
 }
 
 #[allow(dead_code)]
@@ -217,7 +258,13 @@ pub fn ending(service: &JobService, id: u64) -> (Status, Option<String>, Option<
 
 #[allow(dead_code)]
 pub fn history(service: &JobService, id: u64) -> Vec<&'static str> {
-    service.store().events(id, 0).expect("the job exists").iter().map(|e| e.name).collect()
+    service
+        .store()
+        .events(id, 0)
+        .expect("the job exists")
+        .iter()
+        .map(|e| e.name)
+        .collect()
 }
 
 #[test]
@@ -230,8 +277,16 @@ fn errors_name_the_state() {
         let _ = s.store().cancel(gone);
         sleep(ms(20)).await;
         for (id, name) in [(ok, "succeeded"), (bad, "failed"), (gone, "cancelled")] {
-            check!(format!("cancel a job that {name}"), s.store().cancel(id), Err(ApiError::NotCancellable(name.to_string())));
-            check!(format!("job {id} is unchanged"), job(&s, id).status.as_str(), name);
+            check!(
+                format!("cancel a job that {name}"),
+                s.store().cancel(id),
+                Err(ApiError::NotCancellable(name.to_string()))
+            );
+            check!(
+                format!("job {id} is unchanged"),
+                job(&s, id).status.as_str(),
+                name
+            );
         }
     });
 }
@@ -243,9 +298,17 @@ fn bad_ids_over_http() {
         let app = router(s);
         for raw in ["1", "0", "abc", "-1", "%FF"] {
             let r = send(&app, "POST", &format!("/v1/jobs/{raw}/cancel"), &[], "").await;
-            check!(format!("POST /v1/jobs/{raw}/cancel"), r.error(), failure(404, "job_not_found"));
+            check!(
+                format!("POST /v1/jobs/{raw}/cancel"),
+                r.error(),
+                failure(404, "job_not_found")
+            );
         }
-        check!("GET on the cancel route", get(&app, "/v1/jobs/1/cancel").await.error(), failure(405, "method_not_allowed"));
+        check!(
+            "GET on the cancel route",
+            get(&app, "/v1/jobs/1/cancel").await.error(),
+            failure(405, "method_not_allowed")
+        );
     });
 }
 
@@ -258,7 +321,16 @@ fn cancelled_before_its_worker_ever_ran() {
             // Nothing has yielded since the submit, so no worker has run yet.
             let accepted = s.store().cancel(id).is_ok();
             settle().await;
-            check!(format!("attempt {attempt}: (accepted, status, work calls, history)"), (accepted, status(&s, id), p.called().len(), history(&s, id)), (true, Status::Cancelled, 0, vec!["job.queued", "job.cancelled"]));
+            check!(
+                format!("attempt {attempt}: (accepted, status, work calls, history)"),
+                (accepted, status(&s, id), p.called().len(), history(&s, id)),
+                (
+                    true,
+                    Status::Cancelled,
+                    0,
+                    vec!["job.queued", "job.cancelled"]
+                )
+            );
         }
     });
 }
@@ -282,7 +354,11 @@ fn an_accepted_cancel_wins_over_a_late_result() {
             done.notify_one();
             let accepted = s.store().cancel(1).is_ok();
             settle().await;
-            check!(format!("attempt {attempt}: (accepted, status, output)"), (accepted, status(&s, 1), job(&s, 1).output), (true, Status::Cancelled, None));
+            check!(
+                format!("attempt {attempt}: (accepted, status, output)"),
+                (accepted, status(&s, 1), job(&s, 1).output),
+                (true, Status::Cancelled, None)
+            );
         }
     });
 }
@@ -294,13 +370,32 @@ fn the_store_applies_the_same_rule() {
     store.submit("l", spec("b", 1)).unwrap();
     store.start(1);
     let _ = store.cancel(1);
-    check!("finish with success after an accepted cancel", store.finish(1, Outcome::Succeeded("x".into())), true);
+    check!(
+        "finish with success after an accepted cancel",
+        store.finish(1, Outcome::Succeeded("x".into())),
+        true
+    );
     let job = store.get(1).unwrap();
-    check!("(status, output)", (job.status, job.output), (Status::Cancelled, None));
+    check!(
+        "(status, output)",
+        (job.status, job.output),
+        (Status::Cancelled, None)
+    );
     let _ = store.cancel(2);
     check!("start after an accepted cancel", store.start(2), false);
-    check!("still queued until somebody finishes it", store.get(2).map(|j| j.status), Some(Status::Queued));
-    check!("finish it", (store.finish(2, Outcome::Cancelled), store.get(2).map(|j| j.status)), (true, Some(Status::Cancelled)));
+    check!(
+        "still queued until somebody finishes it",
+        store.get(2).map(|j| j.status),
+        Some(Status::Queued)
+    );
+    check!(
+        "finish it",
+        (
+            store.finish(2, Outcome::Cancelled),
+            store.get(2).map(|j| j.status)
+        ),
+        (true, Some(Status::Cancelled))
+    );
 }
 
 #[test]
@@ -311,9 +406,17 @@ fn cancelling_only_asks() {
         settle().await;
         let first = s.store().cancel(id).map(|j| j.status);
         let second = s.store().cancel(id).map(|j| j.status);
-        check!("two cancels before the worker reacts", (first, second), (Ok(Status::Running), Ok(Status::Running)));
+        check!(
+            "two cancels before the worker reacts",
+            (first, second),
+            (Ok(Status::Running), Ok(Status::Running))
+        );
         settle().await;
-        check!("one history entry for it", history(&s, id), vec!["job.queued", "job.started", "job.cancelled"]);
+        check!(
+            "one history entry for it",
+            history(&s, id),
+            vec!["job.queued", "job.started", "job.cancelled"]
+        );
     });
 }
 
@@ -326,7 +429,11 @@ fn the_slot_is_free_for_the_next_job() {
         sleep(ms(10)).await;
         let _ = s.store().cancel(a);
         sleep(ms(20)).await;
-        check!("(calls, status of b, most at once)", (p.called(), status(&s, 2), p.peak()), (vec!["a".to_string(), "b".to_string()], Status::Succeeded, 1));
+        check!(
+            "(calls, status of b, most at once)",
+            (p.called(), status(&s, 2), p.peak()),
+            (vec!["a".to_string(), "b".to_string()], Status::Succeeded, 1)
+        );
     });
 }
 
@@ -340,14 +447,34 @@ fn cancelled_queued_jobs_use_no_slot() {
             let _ = s.store().cancel(id);
         }
         sleep(ms(100)).await;
-        check!("(start ms, source)", p.calls(), vec![(0, "j0".to_string()), (10, "j5".to_string())]);
-        check!("statuses", ids.iter().map(|&id| status(&s, id)).collect::<Vec<_>>(), [Status::Succeeded, Status::Cancelled, Status::Cancelled, Status::Cancelled, Status::Cancelled, Status::Succeeded].to_vec());
+        check!(
+            "(start ms, source)",
+            p.calls(),
+            vec![(0, "j0".to_string()), (10, "j5".to_string())]
+        );
+        check!(
+            "statuses",
+            ids.iter().map(|&id| status(&s, id)).collect::<Vec<_>>(),
+            [
+                Status::Succeeded,
+                Status::Cancelled,
+                Status::Cancelled,
+                Status::Cancelled,
+                Status::Cancelled,
+                Status::Succeeded
+            ]
+            .to_vec()
+        );
     });
 }
 
 #[test]
 fn the_slot_waits_until_the_work_is_gone() {
-    let runtime = tokio::runtime::Builder::new_multi_thread().worker_threads(4).enable_time().build().unwrap();
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(4)
+        .enable_time()
+        .build()
+        .unwrap();
     runtime.block_on(async {
         let first_alive = Arc::new(AtomicUsize::new(0));
         let overlap = Arc::new(AtomicUsize::new(0));
@@ -398,9 +525,21 @@ fn the_slot_waits_until_the_work_is_gone() {
             }
             tokio::time::sleep(Duration::from_millis(5)).await;
         }
-        check!("while the cancelled work still holds its thread: (job 1, job 2)", early, (Status::Running, Status::Queued));
-        check!("work of job 1 alive when job 2 was called", overlap.load(Ordering::SeqCst), 0);
-        check!("in the end", (status(&s, 1), status(&s, 2)), (Status::Cancelled, Status::Succeeded));
+        check!(
+            "while the cancelled work still holds its thread: (job 1, job 2)",
+            early,
+            (Status::Running, Status::Queued)
+        );
+        check!(
+            "work of job 1 alive when job 2 was called",
+            overlap.load(Ordering::SeqCst),
+            0
+        );
+        check!(
+            "in the end",
+            (status(&s, 1), status(&s, 2)),
+            (Status::Cancelled, Status::Succeeded)
+        );
     });
 }
 
@@ -411,7 +550,9 @@ fn random_cancels_keep_the_promises() {
         let limit = 1 + rng.below(3);
         let n = 1 + rng.below(8);
         let durations: Vec<u64> = rng.vec(n, 1, 8);
-        let cancels: Vec<(u64, u64)> = (0..rng.below(6)).map(|_| (rng.below(30) as u64, 1 + rng.below(n) as u64)).collect();
+        let cancels: Vec<(u64, u64)> = (0..rng.below(6))
+            .map(|_| (rng.below(30) as u64, 1 + rng.below(n) as u64))
+            .collect();
         let shown = format!("limit {limit}, durations {durations:?}, cancels (ms, id) {cancels:?}");
         run(async {
             let (s, p) = service(limit);
@@ -427,17 +568,29 @@ fn random_cancels_keep_the_promises() {
                 now = at;
                 let was_final = status(&s, id).is_final();
                 let ok = s.store().cancel(id).is_ok();
-                check!(format!("{shown}: cancel {id} at {at} ms accepted"), ok, !was_final);
+                check!(
+                    format!("{shown}: cancel {id} at {at} ms accepted"),
+                    ok,
+                    !was_final
+                );
                 if ok {
                     accepted.insert(id);
                 }
             }
             sleep(ms(500)).await;
             for id in 1..=n as u64 {
-                let want = if accepted.contains(&id) { Status::Cancelled } else { Status::Succeeded };
+                let want = if accepted.contains(&id) {
+                    Status::Cancelled
+                } else {
+                    Status::Succeeded
+                };
                 check!(format!("{shown}: job {id}"), status(&s, id), want);
             }
-            check!(format!("{shown}: (alive, within limit)"), (p.alive(), p.peak() <= limit), (0, true));
+            check!(
+                format!("{shown}: (alive, within limit)"),
+                (p.alive(), p.peak() <= limit),
+                (0, true)
+            );
         });
     }
 }
@@ -457,12 +610,32 @@ fn a_queued_job_with_a_cancel_takes_any_finish() {
         store.finish(2, Outcome::Failed("boom".into())),
         store.finish(3, Outcome::Cancelled),
     );
-    check!("finish of three queued jobs after a cancel: (success, failure, cancel)", finished, (true, true, true));
+    check!(
+        "finish of three queued jobs after a cancel: (success, failure, cancel)",
+        finished,
+        (true, true, true)
+    );
     for id in 1..=3 {
         let job = store.get(id).unwrap();
-        check!(format!("job {id}: (status, output, error)"), (job.status, job.output, job.error), (Status::Cancelled, None, None));
+        check!(
+            format!("job {id}: (status, output, error)"),
+            (job.status, job.output, job.error),
+            (Status::Cancelled, None, None)
+        );
     }
-    let names: Vec<_> = store.events(1, 0).unwrap().into_iter().map(|e| e.name).collect();
+    let names: Vec<_> = store
+        .events(1, 0)
+        .unwrap()
+        .into_iter()
+        .map(|e| e.name)
+        .collect();
     check!("job 1 history", names, vec!["job.queued", "job.cancelled"]);
-    check!("a queued job without a cancel still refuses a success", { store.submit("d", spec("d", 1)).unwrap(); store.finish(4, Outcome::Succeeded("x".into())) }, false);
+    check!(
+        "a queued job without a cancel still refuses a success",
+        {
+            store.submit("d", spec("d", 1)).unwrap();
+            store.finish(4, Outcome::Succeeded("x".into()))
+        },
+        false
+    );
 }

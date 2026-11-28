@@ -3,7 +3,6 @@ use solution::*;
 #[allow(unused_imports)]
 use anneal_prelude::Rng;
 
-
 #[allow(dead_code)]
 fn args(line: &str) -> Vec<Vec<u8>> {
     line.split(' ').map(|w| w.as_bytes().to_vec()).collect()
@@ -59,7 +58,11 @@ fn say(core: &mut Core, id: ClientId, line: &str) -> Frame {
 #[allow(dead_code)]
 fn session(core: &mut Core, id: ClientId, steps: &[(&str, Frame)]) {
     for (i, (line, want)) in steps.iter().enumerate() {
-        check!(format!("client {id}, command {}: {line}", i + 1), say(core, id, line), want.clone());
+        check!(
+            format!("client {id}, command {}: {line}", i + 1),
+            say(core, id, line),
+            want.clone()
+        );
     }
 }
 #[allow(dead_code)]
@@ -82,33 +85,65 @@ fn every_client_gets_its_own_id() {
     let b = core.connect();
     core.disconnect(a);
     let c = core.connect();
-    check!(format!("ids {a}, {b}, {c}"), a != b && a != c && b != c, true);
-    check!("a client that left gets nothing", core.request(a, args("PING"), 0), vec![]);
-    check!("an unknown client gets nothing", core.request(999_999, args("PING"), 0), vec![]);
-    check!("no arguments get nothing", core.request(b, vec![], 0), vec![]);
+    check!(
+        format!("ids {a}, {b}, {c}"),
+        a != b && a != c && b != c,
+        true
+    );
+    check!(
+        "a client that left gets nothing",
+        core.request(a, args("PING"), 0),
+        vec![]
+    );
+    check!(
+        "an unknown client gets nothing",
+        core.request(999_999, args("PING"), 0),
+        vec![]
+    );
+    check!(
+        "no arguments get nothing",
+        core.request(b, vec![], 0),
+        vec![]
+    );
 }
 
 #[test]
 fn control_commands_out_of_place() {
     let mut core = Core::new();
     let a = core.connect();
-    session(&mut core, a, &[
-        ("EXEC", err("ERR EXEC without MULTI")),
-        ("DISCARD", err("ERR DISCARD without MULTI")),
-        ("UNWATCH", ok()),
-        ("MULTI", ok()),
-        ("SET k v", queued()),
-        ("MULTI", err("ERR MULTI calls can not be nested")),
-        ("WATCH k", err("ERR WATCH inside MULTI is not allowed")),
-        ("EXEC extra", err("ERR wrong number of arguments for 'exec' command")),
-        ("WATCH", err("ERR wrong number of arguments for 'watch' command")),
-        ("EXEC", Frame::Array(vec![ok()])),
-        ("MULTI", ok()),
-        ("EXEC", arr(&[])),
-        ("WATCH", err("ERR wrong number of arguments for 'watch' command")),
-        ("MULTI x", err("ERR wrong number of arguments for 'multi' command")),
-        ("EXEC", err("ERR EXEC without MULTI")),
-    ]);
+    session(
+        &mut core,
+        a,
+        &[
+            ("EXEC", err("ERR EXEC without MULTI")),
+            ("DISCARD", err("ERR DISCARD without MULTI")),
+            ("UNWATCH", ok()),
+            ("MULTI", ok()),
+            ("SET k v", queued()),
+            ("MULTI", err("ERR MULTI calls can not be nested")),
+            ("WATCH k", err("ERR WATCH inside MULTI is not allowed")),
+            (
+                "EXEC extra",
+                err("ERR wrong number of arguments for 'exec' command"),
+            ),
+            (
+                "WATCH",
+                err("ERR wrong number of arguments for 'watch' command"),
+            ),
+            ("EXEC", Frame::Array(vec![ok()])),
+            ("MULTI", ok()),
+            ("EXEC", arr(&[])),
+            (
+                "WATCH",
+                err("ERR wrong number of arguments for 'watch' command"),
+            ),
+            (
+                "MULTI x",
+                err("ERR wrong number of arguments for 'multi' command"),
+            ),
+            ("EXEC", err("ERR EXEC without MULTI")),
+        ],
+    );
 }
 
 #[test]
@@ -117,25 +152,55 @@ fn unknown_commands_spoil_the_transaction_and_it_ends_there() {
     let a = core.connect();
     say(&mut core, a, "MULTI");
     let reply = say(&mut core, a, "NOPE");
-    check!(format!("{reply:?}"), is_error(&reply, "ERR unknown command"), true);
-    session(&mut core, a, &[
-        ("SET k v", queued()),
-        ("EXEC", err("EXECABORT Transaction discarded because of previous errors.")),
-        ("EXISTS k", int(0)),
-        // the next transaction starts clean
-        ("MULTI", ok()),
-        ("PING", queued()),
-        ("EXEC", Frame::Array(vec![simple("PONG")])),
-    ]);
+    check!(
+        format!("{reply:?}"),
+        is_error(&reply, "ERR unknown command"),
+        true
+    );
+    session(
+        &mut core,
+        a,
+        &[
+            ("SET k v", queued()),
+            (
+                "EXEC",
+                err("EXECABORT Transaction discarded because of previous errors."),
+            ),
+            ("EXISTS k", int(0)),
+            // the next transaction starts clean
+            ("MULTI", ok()),
+            ("PING", queued()),
+            ("EXEC", Frame::Array(vec![simple("PONG")])),
+        ],
+    );
 }
 
 #[test]
 fn discard_forgets_everything() {
     let mut core = Core::new();
     let (a, b) = (core.connect(), core.connect());
-    session(&mut core, a, &[("WATCH k", ok()), ("MULTI", ok()), ("SET k v", queued()), ("NOPE", err("ERR unknown command")), ("DISCARD", ok()), ("GET k", Frame::Null)]);
+    session(
+        &mut core,
+        a,
+        &[
+            ("WATCH k", ok()),
+            ("MULTI", ok()),
+            ("SET k v", queued()),
+            ("NOPE", err("ERR unknown command")),
+            ("DISCARD", ok()),
+            ("GET k", Frame::Null),
+        ],
+    );
     session(&mut core, b, &[("SET k other", ok())]);
-    session(&mut core, a, &[("MULTI", ok()), ("GET k", queued()), ("EXEC", Frame::Array(vec![bulk("other")]))]);
+    session(
+        &mut core,
+        a,
+        &[
+            ("MULTI", ok()),
+            ("GET k", queued()),
+            ("EXEC", Frame::Array(vec![bulk("other")])),
+        ],
+    );
 }
 
 /// Client `a` watches `w`; `b` runs `line` after `setup`. Does `a`'s EXEC run?
@@ -153,7 +218,11 @@ fn survives(setup: &[&str], line: &str) -> bool {
     match say(&mut core, a, "EXEC") {
         Frame::NullArray => false,
         reply => {
-            assert_eq!(reply, Frame::Array(vec![simple("PONG")]), "after {setup:?} and {line}");
+            assert_eq!(
+                reply,
+                Frame::Array(vec![simple("PONG")]),
+                "after {setup:?} and {line}"
+            );
             true
         }
     }
@@ -162,31 +231,73 @@ fn survives(setup: &[&str], line: &str) -> bool {
 #[test]
 fn every_kind_of_change_to_a_watched_key_counts() {
     let cases: &[(&[&str], &str)] = &[
-        (&[], "SET w 1"), (&["SET w 1"], "SET w 1"), (&["SET w 1"], "DEL w"), (&["SET w 1"], "APPEND w x"),
-        (&["SET w 1"], "INCR w"), (&["SET w 1"], "MSET other 1 w 2"), (&["SET w 1"], "PEXPIRE w 1000"),
-        (&["SET w 1"], "PEXPIRE w -1"), (&["SET w 1 PX 1000"], "PERSIST w"), (&["SET w 1"], "RENAME w z"),
-        (&["SET z 1"], "RENAME z w"), (&["SET w 1"], "FLUSHALL"), (&[], "LPUSH w a"), (&["RPUSH w a b"], "LPOP w"),
-        (&["RPUSH w a b"], "RPOP w 2"), (&[], "HSET w f v"), (&["HSET w f v"], "HSET w f v"), (&["HSET w f v g v"], "HDEL w f"),
-        (&["HSET w f 1"], "HINCRBY w f 1"), (&[], "SADD w a"), (&["SADD w a b"], "SREM w a"), (&[], "ZADD w 1 a"),
-        (&["ZADD w 1 a"], "ZADD w 2 a"), (&["ZADD w 1 a 2 b"], "ZREM w a"), (&["ZADD w 1 a"], "ZINCRBY w 1 a"),
+        (&[], "SET w 1"),
+        (&["SET w 1"], "SET w 1"),
+        (&["SET w 1"], "DEL w"),
+        (&["SET w 1"], "APPEND w x"),
+        (&["SET w 1"], "INCR w"),
+        (&["SET w 1"], "MSET other 1 w 2"),
+        (&["SET w 1"], "PEXPIRE w 1000"),
+        (&["SET w 1"], "PEXPIRE w -1"),
+        (&["SET w 1 PX 1000"], "PERSIST w"),
+        (&["SET w 1"], "RENAME w z"),
+        (&["SET z 1"], "RENAME z w"),
+        (&["SET w 1"], "FLUSHALL"),
+        (&[], "LPUSH w a"),
+        (&["RPUSH w a b"], "LPOP w"),
+        (&["RPUSH w a b"], "RPOP w 2"),
+        (&[], "HSET w f v"),
+        (&["HSET w f v"], "HSET w f v"),
+        (&["HSET w f v g v"], "HDEL w f"),
+        (&["HSET w f 1"], "HINCRBY w f 1"),
+        (&[], "SADD w a"),
+        (&["SADD w a b"], "SREM w a"),
+        (&[], "ZADD w 1 a"),
+        (&["ZADD w 1 a"], "ZADD w 2 a"),
+        (&["ZADD w 1 a 2 b"], "ZREM w a"),
+        (&["ZADD w 1 a"], "ZINCRBY w 1 a"),
     ];
     for (setup, line) in cases {
-        check!(format!("{setup:?}, WATCH w, then {line}: does EXEC still run?"), survives(setup, line), false);
+        check!(
+            format!("{setup:?}, WATCH w, then {line}: does EXEC still run?"),
+            survives(setup, line),
+            false
+        );
     }
 }
 
 #[test]
 fn commands_that_change_nothing_do_not_count() {
     let cases: &[(&[&str], &str)] = &[
-        (&[], "DEL w"), (&[], "GET w"), (&["SET w 1"], "GET w"), (&["SET w 1"], "SET w 2 NX"), (&[], "SET w 2 XX"),
-        (&[], "LPOP w"), (&["RPUSH w a"], "LPOP w 0"), (&["RPUSH w a"], "LRANGE w 0 -1"), (&["SADD w a"], "SADD w a"),
-        (&["SADD w a"], "SREM w b"), (&["HSET w f v"], "HDEL w g"), (&["ZADD w 1 a"], "ZADD w 1 a"),
-        (&["ZADD w 1 a"], "ZREM w b"), (&["ZADD w 1 a"], "ZINCRBY w 0 a"), (&["SET w 1"], "PERSIST w"), (&[], "EXPIRE w 5"),
-        (&["SET w text"], "INCR w"), (&["SET w text"], "LPUSH w a"), (&[], "RENAME w z"), (&["SET w 1"], "SET other 1"),
-        (&["SET other 1"], "FLUSHALL"), (&[], "FLUSHALL"),
+        (&[], "DEL w"),
+        (&[], "GET w"),
+        (&["SET w 1"], "GET w"),
+        (&["SET w 1"], "SET w 2 NX"),
+        (&[], "SET w 2 XX"),
+        (&[], "LPOP w"),
+        (&["RPUSH w a"], "LPOP w 0"),
+        (&["RPUSH w a"], "LRANGE w 0 -1"),
+        (&["SADD w a"], "SADD w a"),
+        (&["SADD w a"], "SREM w b"),
+        (&["HSET w f v"], "HDEL w g"),
+        (&["ZADD w 1 a"], "ZADD w 1 a"),
+        (&["ZADD w 1 a"], "ZREM w b"),
+        (&["ZADD w 1 a"], "ZINCRBY w 0 a"),
+        (&["SET w 1"], "PERSIST w"),
+        (&[], "EXPIRE w 5"),
+        (&["SET w text"], "INCR w"),
+        (&["SET w text"], "LPUSH w a"),
+        (&[], "RENAME w z"),
+        (&["SET w 1"], "SET other 1"),
+        (&["SET other 1"], "FLUSHALL"),
+        (&[], "FLUSHALL"),
     ];
     for (setup, line) in cases {
-        check!(format!("{setup:?}, WATCH w, then {line}: does EXEC still run?"), survives(setup, line), true);
+        check!(
+            format!("{setup:?}, WATCH w, then {line}: does EXEC still run?"),
+            survives(setup, line),
+            true
+        );
     }
 }
 
@@ -194,31 +305,62 @@ fn commands_that_change_nothing_do_not_count() {
 fn a_clients_own_write_counts_too() {
     let mut core = Core::new();
     let a = core.connect();
-    session(&mut core, a, &[("WATCH k", ok()), ("SET k v", ok()), ("MULTI", ok()), ("PING", queued()), ("EXEC", Frame::NullArray)]);
+    session(
+        &mut core,
+        a,
+        &[
+            ("WATCH k", ok()),
+            ("SET k v", ok()),
+            ("MULTI", ok()),
+            ("PING", queued()),
+            ("EXEC", Frame::NullArray),
+        ],
+    );
 }
 
 #[test]
 fn writes_made_by_the_transaction_itself_do_not_abort_it() {
     let mut core = Core::new();
     let a = core.connect();
-    session(&mut core, a, &[
-        ("WATCH k", ok()), ("MULTI", ok()), ("SET k 1", queued()), ("INCR k", queued()),
-        ("EXEC", Frame::Array(vec![ok(), int(2)])),
-        // and nothing stays watched or dirty afterwards
-        ("MULTI", ok()), ("INCR k", queued()), ("EXEC", Frame::Array(vec![int(3)])),
-    ]);
+    session(
+        &mut core,
+        a,
+        &[
+            ("WATCH k", ok()),
+            ("MULTI", ok()),
+            ("SET k 1", queued()),
+            ("INCR k", queued()),
+            ("EXEC", Frame::Array(vec![ok(), int(2)])),
+            // and nothing stays watched or dirty afterwards
+            ("MULTI", ok()),
+            ("INCR k", queued()),
+            ("EXEC", Frame::Array(vec![int(3)])),
+        ],
+    );
 }
 
 #[test]
 fn exec_and_unwatch_end_the_watch() {
     let mut core = Core::new();
     let (a, b) = (core.connect(), core.connect());
-    session(&mut core, a, &[("WATCH k", ok()), ("MULTI", ok()), ("EXEC", arr(&[]))]);
+    session(
+        &mut core,
+        a,
+        &[("WATCH k", ok()), ("MULTI", ok()), ("EXEC", arr(&[]))],
+    );
     session(&mut core, b, &[("SET k 1", ok())]);
-    session(&mut core, a, &[("MULTI", ok()), ("EXEC", arr(&[])), ("WATCH k other", ok())]);
+    session(
+        &mut core,
+        a,
+        &[("MULTI", ok()), ("EXEC", arr(&[])), ("WATCH k other", ok())],
+    );
     session(&mut core, b, &[("SET other 1", ok())]);
     // the change already happened, but UNWATCH forgets it
-    session(&mut core, a, &[("UNWATCH", ok()), ("MULTI", ok()), ("EXEC", arr(&[]))]);
+    session(
+        &mut core,
+        a,
+        &[("UNWATCH", ok()), ("MULTI", ok()), ("EXEC", arr(&[]))],
+    );
 }
 
 #[test]
@@ -236,9 +378,27 @@ fn an_aborted_exec_also_unwatches() {
 fn unwatch_inside_a_transaction_is_queued_and_changes_nothing() {
     let mut core = Core::new();
     let (a, b) = (core.connect(), core.connect());
-    session(&mut core, a, &[("WATCH k", ok()), ("MULTI", ok()), ("UNWATCH", queued()), ("PING", queued())]);
+    session(
+        &mut core,
+        a,
+        &[
+            ("WATCH k", ok()),
+            ("MULTI", ok()),
+            ("UNWATCH", queued()),
+            ("PING", queued()),
+        ],
+    );
     session(&mut core, b, &[("SET k 1", ok())]);
-    session(&mut core, a, &[("EXEC", Frame::NullArray), ("MULTI", ok()), ("UNWATCH", queued()), ("EXEC", Frame::Array(vec![ok()]))]);
+    session(
+        &mut core,
+        a,
+        &[
+            ("EXEC", Frame::NullArray),
+            ("MULTI", ok()),
+            ("UNWATCH", queued()),
+            ("EXEC", Frame::Array(vec![ok()])),
+        ],
+    );
 }
 
 #[test]
@@ -249,7 +409,11 @@ fn a_watched_key_that_expires_counts_even_if_nobody_touches_it() {
     say(&mut core, a, "WATCH k");
     say(&mut core, a, "MULTI");
     say(&mut core, a, "PING");
-    check!("EXEC at 100, after the deadline", say_at(&mut core, a, 100, "EXEC"), Frame::NullArray);
+    check!(
+        "EXEC at 100, after the deadline",
+        say_at(&mut core, a, 100, "EXEC"),
+        Frame::NullArray
+    );
 }
 
 #[test]
@@ -260,7 +424,11 @@ fn a_key_that_had_already_expired_when_watched_does_not_count() {
     say_at(&mut core, a, 150, "WATCH k");
     say_at(&mut core, a, 150, "MULTI");
     say_at(&mut core, a, 150, "PING");
-    check!("EXEC", say_at(&mut core, a, 150, "EXEC"), Frame::Array(vec![simple("PONG")]));
+    check!(
+        "EXEC",
+        say_at(&mut core, a, 150, "EXEC"),
+        Frame::Array(vec![simple("PONG")])
+    );
 }
 
 #[test]
@@ -285,7 +453,11 @@ fn queued_commands_run_at_the_time_of_exec() {
     say(&mut core, a, "GET k");
     say(&mut core, a, "SET t v PX 10");
     say(&mut core, a, "PTTL t");
-    check!("EXEC at 500", say_at(&mut core, a, 500, "EXEC"), Frame::Array(vec![Frame::Null, ok(), int(10)]));
+    check!(
+        "EXEC at 500",
+        say_at(&mut core, a, 500, "EXEC"),
+        Frame::Array(vec![Frame::Null, ok(), int(10)])
+    );
 }
 
 #[test]
@@ -294,7 +466,16 @@ fn quit_inside_a_transaction() {
     let (a, b) = (core.connect(), core.connect());
     session(&mut core, a, &[("MULTI", ok()), ("SET k v", queued())]);
     let out = core.request(a, args("QUIT"), 0);
-    check!("QUIT is not queued", out, vec![Delivery { to: a, frame: ok(), published: false, close: true }]);
+    check!(
+        "QUIT is not queued",
+        out,
+        vec![Delivery {
+            to: a,
+            frame: ok(),
+            published: false,
+            close: true
+        }]
+    );
     session(&mut core, b, &[("EXISTS k", int(0))]);
 }
 
@@ -320,7 +501,13 @@ fn many_clients_transfer_money_without_losing_any() {
             .map(|_| {
                 let from = rng.below(accounts);
                 let to = (from + 1 + rng.below(accounts - 1)) % accounts;
-                Transfer { id: core.connect(), from, to, step: 0, balances: [0, 0] }
+                Transfer {
+                    id: core.connect(),
+                    from,
+                    to,
+                    step: 0,
+                    balances: [0, 0],
+                }
             })
             .collect();
         let mut done = 0;
@@ -343,7 +530,9 @@ fn many_clients_transfer_money_without_losing_any() {
             history.push(format!("{}: {line}", t.id));
             let reply = say(&mut core, t.id, &line);
             if t.step == 1 || t.step == 2 {
-                let Frame::Bulk(b) = &reply else { panic!("GET gave {reply:?}") };
+                let Frame::Bulk(b) = &reply else {
+                    panic!("GET gave {reply:?}")
+                };
                 t.balances[t.step - 1] = String::from_utf8_lossy(b).parse().expect("a number");
             }
             if t.step == 6 {
@@ -361,8 +550,16 @@ fn many_clients_transfer_money_without_losing_any() {
                 _ => 0,
             })
             .sum();
-        check!(format!("run {run_number}: total money after {history:?}"), total, 300);
-        check!(format!("run {run_number}: some transfers went through"), done > 0, true);
+        check!(
+            format!("run {run_number}: total money after {history:?}"),
+            total,
+            300
+        );
+        check!(
+            format!("run {run_number}: some transfers went through"),
+            done > 0,
+            true
+        );
     }
 }
 
@@ -384,6 +581,10 @@ fn many_watchers_and_many_writes_stay_fast() {
         }
         say(&mut core, id, "MULTI");
         let reply = say(&mut core, id, "EXEC");
-        check!(format!("watcher {i}"), reply == Frame::NullArray, i % 2 == 0);
+        check!(
+            format!("watcher {i}"),
+            reply == Frame::NullArray,
+            i % 2 == 0
+        );
     }
 }

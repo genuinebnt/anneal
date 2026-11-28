@@ -53,14 +53,22 @@ fn a_finished_job_cannot_begin() {
 #[test]
 fn a_panicking_call_changes_nothing() {
     let job = QueueState::new();
-    check!("end on idle", panics(|| {
-        job.end();
-    }), true);
+    check!(
+        "end on idle",
+        panics(|| {
+            job.end();
+        }),
+        true
+    );
     check!("finish on idle", panics(|| job.finish()), true);
     check!("still idle", job.request(), true);
-    check!("end while queued", panics(|| {
-        job.end();
-    }), true);
+    check!(
+        "end while queued",
+        panics(|| {
+            job.end();
+        }),
+        true
+    );
     check!("still queued", job.request(), false);
     job.begin();
     check!("begin while running", panics(|| job.begin()), true);
@@ -73,7 +81,11 @@ fn end_after_a_request_before_begin_is_false() {
     job.request();
     job.request();
     job.begin();
-    check!("the requests came before the run began, so that run covers them", job.end(), false);
+    check!(
+        "the requests came before the run began, so that run covers them",
+        job.end(),
+        false
+    );
 }
 
 #[test]
@@ -141,7 +153,13 @@ fn many_producers_one_job() {
         let start = Arc::new(Barrier::new(PRODUCERS));
         let producers: Vec<_> = (0..PRODUCERS)
             .map(|_| {
-                let (job, work, in_queue, queue, start) = (job.clone(), work.clone(), in_queue.clone(), queue.clone(), start.clone());
+                let (job, work, in_queue, queue, start) = (
+                    job.clone(),
+                    work.clone(),
+                    in_queue.clone(),
+                    queue.clone(),
+                    start.clone(),
+                );
                 std::thread::spawn(move || {
                     start.wait();
                     for i in 0..EACH {
@@ -166,7 +184,10 @@ fn many_producers_one_job() {
                 Ok(()) => {
                     assert_eq!(in_queue.fetch_sub(1, Ordering::SeqCst), 1, "queued twice");
                     runs += 1;
-                    assert!(runs <= PRODUCERS as u64 * EACH, "more runs than requests: the job is queued again without a new request");
+                    assert!(
+                        runs <= PRODUCERS as u64 * EACH,
+                        "more runs than requests: the job is queued again without a new request"
+                    );
                     job.begin();
                     seen = work.load(Ordering::Relaxed);
                     std::thread::yield_now();
@@ -184,8 +205,16 @@ fn many_producers_one_job() {
             }
         }
         producers.into_iter().for_each(|p| p.join().unwrap());
-        check!("times the job still counts as queued", in_queue.load(Ordering::SeqCst), 0);
-        check!("the last run saw all the work", seen, PRODUCERS as u64 * EACH);
+        check!(
+            "times the job still counts as queued",
+            in_queue.load(Ordering::SeqCst),
+            0
+        );
+        check!(
+            "the last run saw all the work",
+            seen,
+            PRODUCERS as u64 * EACH
+        );
     }
 }
 
@@ -205,7 +234,11 @@ fn a_request_racing_the_end_of_a_run_is_not_lost() {
         let again = job.end();
         let must_queue = other.join().unwrap();
         // exactly one of the two callers must be told to queue the job
-        check!(format!("round {round}: (end, request)"), again ^ must_queue, true);
+        check!(
+            format!("round {round}: (end, request)"),
+            again ^ must_queue,
+            true
+        );
     }
 }
 

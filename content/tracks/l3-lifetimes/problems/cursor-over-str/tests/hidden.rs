@@ -2,18 +2,30 @@ use solution::*;
 
 #[test]
 fn overflow() {
-    check!(r#""99999999999999999999""#, Cursor::new("99999999999999999999").number(), None);
+    check!(
+        r#""99999999999999999999""#,
+        Cursor::new("99999999999999999999").number(),
+        None
+    );
 }
 
 #[test]
 fn u64_max() {
-    check!(r#""18446744073709551615""#, Cursor::new("18446744073709551615").number(), Some(u64::MAX));
+    check!(
+        r#""18446744073709551615""#,
+        Cursor::new("18446744073709551615").number(),
+        Some(u64::MAX)
+    );
 }
 
 #[test]
 fn one_past_max_keeps_position() {
     let mut c = Cursor::new(" 18446744073709551616");
-    check!(r#"" 18446744073709551616": number, rest"#, (c.number(), c.rest()), (None, " 18446744073709551616"));
+    check!(
+        r#"" 18446744073709551616": number, rest"#,
+        (c.number(), c.rest()),
+        (None, " 18446744073709551616")
+    );
 }
 
 #[test]
@@ -24,13 +36,21 @@ fn leading_zeros() {
 #[test]
 fn number_then_ident_adjacent() {
     let mut c = Cursor::new("12ab");
-    check!(r#""12ab": number, ident, rest"#, (c.number(), c.ident(), c.rest()), (Some(12), Some("ab"), ""));
+    check!(
+        r#""12ab": number, ident, rest"#,
+        (c.number(), c.ident(), c.rest()),
+        (Some(12), Some("ab"), "")
+    );
 }
 
 #[test]
 fn ident_stops_at_punct() {
     let mut c = Cursor::new("a_1-b");
-    check!(r#""a_1-b": ident, rest"#, (c.ident(), c.rest()), (Some("a_1"), "-b"));
+    check!(
+        r#""a_1-b": ident, rest"#,
+        (c.ident(), c.rest()),
+        (Some("a_1"), "-b")
+    );
 }
 
 #[test]
@@ -42,13 +62,21 @@ fn non_ascii_ident_start() {
 #[test]
 fn tabs_and_newlines() {
     let mut c = Cursor::new("\t\n x \n 5");
-    check!(r#""\t\n x \n 5": ident, number, rest"#, (c.ident(), c.number(), c.rest()), (Some("x"), Some(5), ""));
+    check!(
+        r#""\t\n x \n 5": ident, number, rest"#,
+        (c.ident(), c.number(), c.rest()),
+        (Some("x"), Some(5), "")
+    );
 }
 
 #[test]
 fn minus_is_not_a_digit() {
     let mut c = Cursor::new("-5");
-    check!(r#""-5": number, rest"#, (c.number(), c.rest()), (None, "-5"));
+    check!(
+        r#""-5": number, rest"#,
+        (c.number(), c.rest()),
+        (None, "-5")
+    );
 }
 
 #[test]
@@ -78,30 +106,58 @@ fn random_vs_brute_force() {
         let mut c = Cursor::new(&src);
         for (is_ident, tok) in &tokens {
             if *is_ident {
-                check!(format!("src = {src:?}, number() where an ident is"), c.number(), None);
+                check!(
+                    format!("src = {src:?}, number() where an ident is"),
+                    c.number(),
+                    None
+                );
                 check!(format!("src = {src:?}"), c.ident(), Some(tok.as_str()));
             } else {
-                check!(format!("src = {src:?}, ident() where a number is"), c.ident(), None);
-                check!(format!("src = {src:?}"), c.number(), Some(tok.parse::<u64>().unwrap()));
+                check!(
+                    format!("src = {src:?}, ident() where a number is"),
+                    c.ident(),
+                    None
+                );
+                check!(
+                    format!("src = {src:?}"),
+                    c.number(),
+                    Some(tok.parse::<u64>().unwrap())
+                );
             }
         }
-        check!(format!("src = {src:?}: rest at the end"), c.rest().trim(), "");
+        check!(
+            format!("src = {src:?}: rest at the end"),
+            c.rest().trim(),
+            ""
+        );
     }
 }
 
 #[test]
 fn digit_first() {
     let mut c = Cursor::new("9abc");
-    check!(r#""9abc": ident, then number, then ident"#, (c.ident(), c.number(), c.ident()), (None, Some(9), Some("abc")));
+    check!(
+        r#""9abc": ident, then number, then ident"#,
+        (c.ident(), c.number(), c.ident()),
+        (None, Some(9), Some("abc"))
+    );
 }
 
 #[test]
 fn underscore() {
-    check!(r#""_x1 rest""#, Cursor::new("_x1 rest").ident(), Some("_x1"));
+    check!(
+        r#""_x1 rest""#,
+        Cursor::new("_x1 rest").ident(),
+        Some("_x1")
+    );
 }
 
 #[test]
 fn unicode_after() {
     let mut c = Cursor::new("n é");
-    check!(r#""n é": ident, rest"#, (c.ident(), c.rest()), (Some("n"), " é"));
+    check!(
+        r#""n é": ident, rest"#,
+        (c.ident(), c.rest()),
+        (Some("n"), " é")
+    );
 }

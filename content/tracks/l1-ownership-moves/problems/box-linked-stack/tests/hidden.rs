@@ -36,7 +36,14 @@ fn push_allocates_one_node() {
     for i in 1..=3 {
         s.push(i);
     }
-    check!(r#"push onto a stack of 3"#, { let (_, n) = allocs(|| s.push(4)); n }, 1);
+    check!(
+        r#"push onto a stack of 3"#,
+        {
+            let (_, n) = allocs(|| s.push(4));
+            n
+        },
+        1
+    );
 }
 
 #[test]
@@ -45,7 +52,14 @@ fn reverse_allocates_nothing() {
     for i in 0..100 {
         s.push(i);
     }
-    check!(r#"reverse a stack of 100"#, { let (_, n) = allocs(|| s.reverse()); (n, s.peek().copied(), s.len()) }, (0, Some(0), 100));
+    check!(
+        r#"reverse a stack of 100"#,
+        {
+            let (_, n) = allocs(|| s.reverse());
+            (n, s.peek().copied(), s.len())
+        },
+        (0, Some(0), 100)
+    );
 }
 
 #[test]
@@ -55,7 +69,18 @@ fn move_top_allocates_nothing() {
         a.push(i);
     }
     let mut b = Stack::new();
-    check!(r#"move_top_to 5 times"#, { let (_, n) = allocs(|| for _ in 0..5 { a.move_top_to(&mut b); }); (n, a.len(), b.len()) }, (0, 5, 5));
+    check!(
+        r#"move_top_to 5 times"#,
+        {
+            let (_, n) = allocs(|| {
+                for _ in 0..5 {
+                    a.move_top_to(&mut b);
+                }
+            });
+            (n, a.len(), b.len())
+        },
+        (0, 5, 5)
+    );
 }
 
 #[test]
@@ -64,7 +89,16 @@ fn value_stays_in_its_box() {
     for w in ["a", "b", "c"] {
         s.push(w.to_string());
     }
-    check!(r#"the top value's address before and after two reverses"#, { let before = s.peek().map(|v| v as *const String); s.reverse(); s.reverse(); s.peek().map(|v| v as *const String) == before }, true);
+    check!(
+        r#"the top value's address before and after two reverses"#,
+        {
+            let before = s.peek().map(|v| v as *const String);
+            s.reverse();
+            s.reverse();
+            s.peek().map(|v| v as *const String) == before
+        },
+        true
+    );
 }
 
 #[test]
@@ -72,7 +106,15 @@ fn reverse_empty_and_single() {
     let mut e: Stack<i32> = Stack::new();
     let mut o = Stack::new();
     o.push(7);
-    check!(r#"reverse [] and [7]"#, { e.reverse(); o.reverse(); (e.len(), o.into_vec()) }, (0, vec![7]));
+    check!(
+        r#"reverse [] and [7]"#,
+        {
+            e.reverse();
+            o.reverse();
+            (e.len(), o.into_vec())
+        },
+        (0, vec![7])
+    );
 }
 
 #[test]
@@ -82,7 +124,15 @@ fn len_after_moves() {
         a.push(i);
     }
     let mut b = Stack::new();
-    check!(r#"a = [1, 2, 3], move two to b, pop from b"#, { a.move_top_to(&mut b); a.move_top_to(&mut b); (b.pop(), a.len(), b.len()) }, (Some(2), 1, 1));
+    check!(
+        r#"a = [1, 2, 3], move two to b, pop from b"#,
+        {
+            a.move_top_to(&mut b);
+            a.move_top_to(&mut b);
+            (b.pop(), a.len(), b.len())
+        },
+        (Some(2), 1, 1)
+    );
 }
 
 #[test]
@@ -92,7 +142,14 @@ fn drops_every_value() {
     for _ in 0..3 {
         s.push(rc.clone());
     }
-    check!(r#"Rc values: drop a stack of 3 clones"#, { drop(s); std::rc::Rc::strong_count(&rc) }, 1);
+    check!(
+        r#"Rc values: drop a stack of 3 clones"#,
+        {
+            drop(s);
+            std::rc::Rc::strong_count(&rc)
+        },
+        1
+    );
 }
 
 #[test]
@@ -100,22 +157,35 @@ fn peek_after_pop() {
     let mut s = Stack::new();
     s.push("a".to_string());
     s.push("b".to_string());
-    check!(r#"push a, b; pop; peek"#, { s.pop(); s.peek().cloned() }, Some("a".to_string()));
+    check!(
+        r#"push a, b; pop; peek"#,
+        {
+            s.pop();
+            s.peek().cloned()
+        },
+        Some("a".to_string())
+    );
 }
 
 #[test]
 fn drop_a_million_nodes() {
     // Runs on its own thread with a small stack, so a recursive drop overflows.
-    let t = std::thread::Builder::new().stack_size(256 * 1024).spawn(|| {
-        let mut s = Stack::new();
-        for i in 0..1_000_000u64 {
-            s.push(i);
-        }
-        let top = s.peek().copied();
-        drop(s);
-        top
-    });
-    check!("drop a stack of 1000000 nodes", t.unwrap().join().ok(), Some(Some(999_999)));
+    let t = std::thread::Builder::new()
+        .stack_size(256 * 1024)
+        .spawn(|| {
+            let mut s = Stack::new();
+            for i in 0..1_000_000u64 {
+                s.push(i);
+            }
+            let top = s.peek().copied();
+            drop(s);
+            top
+        });
+    check!(
+        "drop a stack of 1000000 nodes",
+        t.unwrap().join().ok(),
+        Some(Some(999_999))
+    );
 }
 
 #[test]
@@ -126,7 +196,11 @@ fn into_vec_a_million_nodes() {
     }
     s.reverse();
     let v = s.into_vec();
-    check!("1000000 nodes, reversed, into_vec", (v.len(), v[0], v[999_999]), (1_000_000, 0, 999_999));
+    check!(
+        "1000000 nodes, reversed, into_vec",
+        (v.len(), v[0], v[999_999]),
+        (1_000_000, 0, 999_999)
+    );
 }
 
 #[test]
@@ -165,9 +239,20 @@ fn random_vs_vec_model() {
                     check!(format!("{ops:?}"), a.move_top_to(&mut b), want);
                 }
             }
-            check!(format!("{ops:?}: len, peek"), (a.len(), a.peek(), b.len(), b.peek()), (ma.len(), ma.last(), mb.len(), mb.last()));
+            check!(
+                format!("{ops:?}: len, peek"),
+                (a.len(), a.peek(), b.len(), b.peek()),
+                (ma.len(), ma.last(), mb.len(), mb.last())
+            );
         }
-        let (va, vb): (Vec<i32>, Vec<i32>) = (ma.iter().rev().copied().collect(), mb.iter().rev().copied().collect());
-        check!(format!("{ops:?}: into_vec"), (a.into_vec(), b.into_vec()), (va, vb));
+        let (va, vb): (Vec<i32>, Vec<i32>) = (
+            ma.iter().rev().copied().collect(),
+            mb.iter().rev().copied().collect(),
+        );
+        check!(
+            format!("{ops:?}: into_vec"),
+            (a.into_vec(), b.into_vec()),
+            (va, vb)
+        );
     }
 }

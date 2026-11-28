@@ -2,42 +2,106 @@ use solution::*;
 
 #[test]
 fn swap_backwards() {
-    check!(r#"["a", "b", "c"]; swap_items(2, 0)"#, { let mut v = ["a", "b", "c"].map(String::from); swap_items(&mut v, 2, 0); v }, ["c", "b", "a"].map(String::from));
+    check!(
+        r#"["a", "b", "c"]; swap_items(2, 0)"#,
+        {
+            let mut v = ["a", "b", "c"].map(String::from);
+            swap_items(&mut v, 2, 0);
+            v
+        },
+        ["c", "b", "a"].map(String::from)
+    );
 }
 
 #[test]
 fn swap_adjacent() {
-    check!(r#"["x", "y"]; swap_items(0, 1)"#, { let mut v = ["x", "y"].map(String::from); swap_items(&mut v, 0, 1); v }, ["y", "x"].map(String::from));
+    check!(
+        r#"["x", "y"]; swap_items(0, 1)"#,
+        {
+            let mut v = ["x", "y"].map(String::from);
+            swap_items(&mut v, 0, 1);
+            v
+        },
+        ["y", "x"].map(String::from)
+    );
 }
 
 #[test]
 fn swap_single() {
-    check!(r#"["only"]; swap_items(0, 0)"#, { let mut v = ["only"].map(String::from); swap_items(&mut v, 0, 0); v }, ["only"].map(String::from));
+    check!(
+        r#"["only"]; swap_items(0, 0)"#,
+        {
+            let mut v = ["only"].map(String::from);
+            swap_items(&mut v, 0, 0);
+            v
+        },
+        ["only"].map(String::from)
+    );
 }
 
 #[test]
 fn rotate3_reversed_indices() {
-    check!(r#"["x", "y", "z"]; rotate3(2, 1, 0)"#, { let mut v = ["x", "y", "z"].map(String::from); rotate3(&mut v, 2, 1, 0); v }, ["z", "x", "y"].map(String::from));
+    check!(
+        r#"["x", "y", "z"]; rotate3(2, 1, 0)"#,
+        {
+            let mut v = ["x", "y", "z"].map(String::from);
+            rotate3(&mut v, 2, 1, 0);
+            v
+        },
+        ["z", "x", "y"].map(String::from)
+    );
 }
 
 #[test]
 fn rotate3_spread() {
-    check!(r#"["a", "b", "c", "d"]; rotate3(0, 3, 1)"#, { let mut v = ["a", "b", "c", "d"].map(String::from); rotate3(&mut v, 0, 3, 1); v }, ["d", "a", "c", "b"].map(String::from));
+    check!(
+        r#"["a", "b", "c", "d"]; rotate3(0, 3, 1)"#,
+        {
+            let mut v = ["a", "b", "c", "d"].map(String::from);
+            rotate3(&mut v, 0, 3, 1);
+            v
+        },
+        ["d", "a", "c", "b"].map(String::from)
+    );
 }
 
 #[test]
 fn append_empty() {
-    check!(r#"["a", ""]; append_copy(0, 1)"#, { let mut v = ["a", ""].map(String::from); append_copy(&mut v, 0, 1); v }, ["a", ""].map(String::from));
+    check!(
+        r#"["a", ""]; append_copy(0, 1)"#,
+        {
+            let mut v = ["a", ""].map(String::from);
+            append_copy(&mut v, 0, 1);
+            v
+        },
+        ["a", ""].map(String::from)
+    );
 }
 
 #[test]
 fn append_empty_self() {
-    check!(r#"["a", ""]; append_copy(1, 1)"#, { let mut v = ["a", ""].map(String::from); append_copy(&mut v, 1, 1); v }, ["a", ""].map(String::from));
+    check!(
+        r#"["a", ""]; append_copy(1, 1)"#,
+        {
+            let mut v = ["a", ""].map(String::from);
+            append_copy(&mut v, 1, 1);
+            v
+        },
+        ["a", ""].map(String::from)
+    );
 }
 
 #[test]
 fn append_unicode() {
-    check!(r#"["日本", "-", "x"]; append_copy(2, 0)"#, { let mut v = ["日本", "-", "x"].map(String::from); append_copy(&mut v, 2, 0); v }, ["日本", "-", "x日本"].map(String::from));
+    check!(
+        r#"["日本", "-", "x"]; append_copy(2, 0)"#,
+        {
+            let mut v = ["日本", "-", "x"].map(String::from);
+            append_copy(&mut v, 2, 0);
+            v
+        },
+        ["日本", "-", "x日本"].map(String::from)
+    );
 }
 
 #[test]
@@ -45,7 +109,11 @@ fn strings_moved_not_copied() {
     let mut v = ["first", "second"].map(String::from);
     let (p0, p1) = (v[0].as_ptr(), v[1].as_ptr());
     swap_items(&mut v, 0, 1);
-    check!(r#"swap_items(0, 1) moves the Strings"#, (v[0].as_ptr() == p1, v[1].as_ptr() == p0), (true, true));
+    check!(
+        r#"swap_items(0, 1) moves the Strings"#,
+        (v[0].as_ptr() == p1, v[1].as_ptr() == p0),
+        (true, true)
+    );
 }
 
 #[test]

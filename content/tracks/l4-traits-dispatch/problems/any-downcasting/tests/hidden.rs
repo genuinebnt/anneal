@@ -31,7 +31,11 @@ fn replace_keeps_position() {
     e.insert(Health(1));
     e.insert(Tag("a"));
     e.insert(Health(2));
-    check!(r#"insert Pos, Health(1), Tag("a"); replace Health(2)"#, e.names(), vec!["pos", "health 2", "tag \"a\""]);
+    check!(
+        r#"insert Pos, Health(1), Tag("a"); replace Health(2)"#,
+        e.names(),
+        vec!["pos", "health 2", "tag \"a\""]
+    );
 }
 
 #[test]
@@ -41,17 +45,32 @@ fn remove_keeps_order() {
     e.insert(Health(9));
     e.insert(Tag(1u8));
     e.remove::<Health>();
-    check!(r#"insert Pos, Health, Tag(1u8); remove Health"#, (e.names(), e.get::<Tag<u8>>()), (vec!["pos".to_string(), "tag 1".to_string()], Some(&Tag(1u8))));
+    check!(
+        r#"insert Pos, Health, Tag(1u8); remove Health"#,
+        (e.names(), e.get::<Tag<u8>>()),
+        (
+            vec!["pos".to_string(), "tag 1".to_string()],
+            Some(&Tag(1u8))
+        )
+    );
 }
 
 #[test]
 fn remove_missing() {
-    check!(r#"remove::<Pos>() on empty"#, Entity::default().remove::<Pos>(), None);
+    check!(
+        r#"remove::<Pos>() on empty"#,
+        Entity::default().remove::<Pos>(),
+        None
+    );
 }
 
 #[test]
 fn empty_names() {
-    check!(r#"Entity::default().names()"#, Entity::default().names(), Vec::<String>::new());
+    check!(
+        r#"Entity::default().names()"#,
+        Entity::default().names(),
+        Vec::<String>::new()
+    );
 }
 
 #[test]
@@ -59,17 +78,29 @@ fn generic_types_are_distinct() {
     let mut e = Entity::default();
     e.insert(Tag(1u8));
     e.insert(Tag(2u16));
-    check!(r#"Tag(1u8) and Tag(1u16)"#, (e.get::<Tag<u8>>(), e.get::<Tag<u16>>(), e.names().len()), (Some(&Tag(1u8)), Some(&Tag(2u16)), 2));
+    check!(
+        r#"Tag(1u8) and Tag(1u16)"#,
+        (e.get::<Tag<u8>>(), e.get::<Tag<u16>>(), e.names().len()),
+        (Some(&Tag(1u8)), Some(&Tag(2u16)), 2)
+    );
 }
 
 #[test]
 fn insert_new_returns_none() {
-    check!(r#"insert Pos into empty"#, Entity::default().insert(Pos(5, 5)), None);
+    check!(
+        r#"insert Pos into empty"#,
+        Entity::default().insert(Pos(5, 5)),
+        None
+    );
 }
 
 #[test]
 fn get_mut_missing() {
-    check!(r#"get_mut::<Pos>() on empty"#, Entity::default().get_mut::<Pos>().is_none(), true);
+    check!(
+        r#"get_mut::<Pos>() on empty"#,
+        Entity::default().get_mut::<Pos>().is_none(),
+        true
+    );
 }
 
 #[test]
@@ -79,7 +110,11 @@ fn remove_then_insert_appends() {
     e.insert(Health(3));
     e.remove::<Pos>();
     e.insert(Pos(1, 1));
-    check!(r#"insert Pos, Health; remove Pos; insert Pos"#, e.names(), vec!["health 3", "pos"]);
+    check!(
+        r#"insert Pos, Health; remove Pos; insert Pos"#,
+        e.names(),
+        vec!["health 3", "pos"]
+    );
 }
 
 #[test]
@@ -118,7 +153,14 @@ fn random_vs_model() {
                 };
                 check!(log.join(", "), got, want);
             }
-            let want_names: Vec<String> = model.iter().map(|&(k, v)| match k { 0 => "pos".to_string(), 1 => format!("health {v}"), _ => format!("tag {v}") }).collect();
+            let want_names: Vec<String> = model
+                .iter()
+                .map(|&(k, v)| match k {
+                    0 => "pos".to_string(),
+                    1 => format!("health {v}"),
+                    _ => format!("tag {v}"),
+                })
+                .collect();
             check!(log.join(", "), e.names(), want_names);
         }
     }

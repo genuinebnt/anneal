@@ -53,43 +53,127 @@ fn the_truth_tables() {
     let or = [[t, t, t], [t, f, u], [t, u, u]];
     for (i, a) in TRUTHS.into_iter().enumerate() {
         for (j, b) in TRUTHS.into_iter().enumerate() {
-            check!(format!("{a:?} AND {b:?}"), value(&bin(Op::And, truth(a), truth(b))), out(and[i][j]));
-            check!(format!("{a:?} OR {b:?}"), value(&bin(Op::Or, truth(a), truth(b))), out(or[i][j]));
+            check!(
+                format!("{a:?} AND {b:?}"),
+                value(&bin(Op::And, truth(a), truth(b))),
+                out(and[i][j])
+            );
+            check!(
+                format!("{a:?} OR {b:?}"),
+                value(&bin(Op::Or, truth(a), truth(b))),
+                out(or[i][j])
+            );
         }
-        check!(format!("NOT {a:?}"), value(&not(truth(a))), out(a.map(|x| !x)));
-        let missing = E::IsNull { of: Box::new(truth(a)), negated: false };
-        check!(format!("{a:?} IS NULL"), value(&missing), Ok(Value::Bool(a.is_none())));
-        let present = E::IsNull { of: Box::new(truth(a)), negated: true };
-        check!(format!("{a:?} IS NOT NULL"), value(&present), Ok(Value::Bool(a.is_some())));
+        check!(
+            format!("NOT {a:?}"),
+            value(&not(truth(a))),
+            out(a.map(|x| !x))
+        );
+        let missing = E::IsNull {
+            of: Box::new(truth(a)),
+            negated: false,
+        };
+        check!(
+            format!("{a:?} IS NULL"),
+            value(&missing),
+            Ok(Value::Bool(a.is_none()))
+        );
+        let present = E::IsNull {
+            of: Box::new(truth(a)),
+            negated: true,
+        };
+        check!(
+            format!("{a:?} IS NOT NULL"),
+            value(&present),
+            Ok(Value::Bool(a.is_some()))
+        );
     }
 }
 
 #[test]
 fn which_side_runs() {
     let boom = || bin(Op::Eq, bin(Op::Div, int(1), int(0)), int(0));
-    check!("FALSE AND boom", value(&bin(Op::And, truth(Some(false)), boom())), Ok(Value::Bool(false)));
-    check!("TRUE OR boom", value(&bin(Op::Or, truth(Some(true)), boom())), Ok(Value::Bool(true)));
-    for (op, left) in [(Op::And, Some(true)), (Op::And, None), (Op::Or, Some(false)), (Op::Or, None), (Op::Eq, None)] {
-        check!(format!("{left:?} {op:?} boom"), value(&bin(op, truth(left), boom())), Err(Fault::DivisionByZero));
+    check!(
+        "FALSE AND boom",
+        value(&bin(Op::And, truth(Some(false)), boom())),
+        Ok(Value::Bool(false))
+    );
+    check!(
+        "TRUE OR boom",
+        value(&bin(Op::Or, truth(Some(true)), boom())),
+        Ok(Value::Bool(true))
+    );
+    for (op, left) in [
+        (Op::And, Some(true)),
+        (Op::And, None),
+        (Op::Or, Some(false)),
+        (Op::Or, None),
+        (Op::Eq, None),
+    ] {
+        check!(
+            format!("{left:?} {op:?} boom"),
+            value(&bin(op, truth(left), boom())),
+            Err(Fault::DivisionByZero)
+        );
     }
-    check!("boom AND FALSE: the left runs first", value(&bin(Op::And, boom(), truth(Some(false)))), Err(Fault::DivisionByZero));
-    let both = bin(Op::Add, bin(Op::Mul, int(i64::MAX), int(2)), bin(Op::Div, int(1), int(0)));
-    check!("two faults: the left one", value(&both), Err(Fault::Overflow));
+    check!(
+        "boom AND FALSE: the left runs first",
+        value(&bin(Op::And, boom(), truth(Some(false)))),
+        Err(Fault::DivisionByZero)
+    );
+    let both = bin(
+        Op::Add,
+        bin(Op::Mul, int(i64::MAX), int(2)),
+        bin(Op::Div, int(1), int(0)),
+    );
+    check!(
+        "two faults: the left one",
+        value(&both),
+        Err(Fault::Overflow)
+    );
     let nothing = bin(Op::Add, null(), bin(Op::Div, int(1), int(0)));
     check!("NULL + 1/0", value(&nothing), Err(Fault::DivisionByZero));
-    check!("NULL / 0", value(&bin(Op::Div, null(), int(0))), Ok(Value::Null));
-    check!("1 / NULL", value(&bin(Op::Div, int(1), null())), Ok(Value::Null));
+    check!(
+        "NULL / 0",
+        value(&bin(Op::Div, null(), int(0))),
+        Ok(Value::Null)
+    );
+    check!(
+        "1 / NULL",
+        value(&bin(Op::Div, int(1), null())),
+        Ok(Value::Null)
+    );
 }
 
 #[test]
 fn the_ends_of_the_integers() {
     let overflow = Err(Fault::Overflow);
-    check!("MIN - 1", value(&bin(Op::Sub, int(i64::MIN), int(1))), overflow.clone());
-    check!("MIN * -1", value(&bin(Op::Mul, int(i64::MIN), int(-1))), overflow.clone());
-    check!("MIN / -1", value(&bin(Op::Div, int(i64::MIN), int(-1))), overflow.clone());
+    check!(
+        "MIN - 1",
+        value(&bin(Op::Sub, int(i64::MIN), int(1))),
+        overflow.clone()
+    );
+    check!(
+        "MIN * -1",
+        value(&bin(Op::Mul, int(i64::MIN), int(-1))),
+        overflow.clone()
+    );
+    check!(
+        "MIN / -1",
+        value(&bin(Op::Div, int(i64::MIN), int(-1))),
+        overflow.clone()
+    );
     check!("- MIN", value(&neg(int(i64::MIN))), overflow);
-    check!("- MAX", value(&neg(int(i64::MAX))), Ok(Value::Int(-i64::MAX)));
-    check!("-7 / 2 rounds toward zero", value(&bin(Op::Div, int(-7), int(2))), Ok(Value::Int(-3)));
+    check!(
+        "- MAX",
+        value(&neg(int(i64::MAX))),
+        Ok(Value::Int(-i64::MAX))
+    );
+    check!(
+        "-7 / 2 rounds toward zero",
+        value(&bin(Op::Div, int(-7), int(2))),
+        Ok(Value::Int(-3))
+    );
     check!("- NULL", value(&neg(null())), Ok(Value::Null));
 }
 
@@ -97,40 +181,133 @@ fn the_ends_of_the_integers() {
 fn comparing_texts_and_booleans() {
     let text = |s: &str| E::Lit(Value::Text(s.to_string()));
     let yes = Ok(Value::Bool(true));
-    check!("bytes: Z before a", value(&bin(Op::Lt, text("Z"), text("a"))), yes.clone());
-    check!("a prefix comes first", value(&bin(Op::Lt, text("ab"), text("abc"))), yes.clone());
-    check!("FALSE < TRUE", value(&bin(Op::Lt, truth(Some(false)), truth(Some(true)))), yes.clone());
+    check!(
+        "bytes: Z before a",
+        value(&bin(Op::Lt, text("Z"), text("a"))),
+        yes.clone()
+    );
+    check!(
+        "a prefix comes first",
+        value(&bin(Op::Lt, text("ab"), text("abc"))),
+        yes.clone()
+    );
+    check!(
+        "FALSE < TRUE",
+        value(&bin(Op::Lt, truth(Some(false)), truth(Some(true)))),
+        yes.clone()
+    );
     check!("10 > 9", value(&bin(Op::Gt, int(10), int(9))), yes);
-    check!("\"10\" < \"9\"", value(&bin(Op::Lt, text("10"), text("9"))), Ok(Value::Bool(true)));
+    check!(
+        "\"10\" < \"9\"",
+        value(&bin(Op::Lt, text("10"), text("9"))),
+        Ok(Value::Bool(true))
+    );
 }
 
 #[test]
 fn what_each_operator_asks_for() {
-    let columns = [("i".to_string(), Type::Int), ("s".to_string(), Type::Text), ("b".to_string(), Type::Bool)];
-    check!("NOT i", refused(&not(col("i")), &columns), wrong(Type::Bool, Type::Int));
-    check!("- s", refused(&neg(col("s")), &columns), wrong(Type::Int, Type::Text));
-    check!("b AND i", refused(&bin(Op::And, col("b"), col("i")), &columns), wrong(Type::Bool, Type::Int));
-    check!("s OR i: the left first", refused(&bin(Op::Or, col("s"), col("i")), &columns), wrong(Type::Bool, Type::Text));
-    check!("i * b", refused(&bin(Op::Mul, col("i"), col("b")), &columns), wrong(Type::Int, Type::Bool));
-    check!("s < b", refused(&bin(Op::Lt, col("s"), col("b")), &columns), wrong(Type::Text, Type::Bool));
-    check!("NULL >= s", refused(&bin(Op::Ge, null(), col("s")), &columns), None);
-    check!("NOT (i + 1)", refused(&not(bin(Op::Add, col("i"), int(1))), &columns), wrong(Type::Bool, Type::Int));
-    check!("(NULL = s) + 1: the comparison is a Bool", refused(&bin(Op::Add, bin(Op::Eq, null(), col("s")), int(1)), &columns), wrong(Type::Int, Type::Bool));
-    check!("names match exactly", refused(&col("I"), &columns), Some(Fault::UnknownColumn("I".into())));
-    check!("i AND ghost: the right side is checked before the left is judged", refused(&bin(Op::And, col("i"), col("ghost")), &columns), Some(Fault::UnknownColumn("ghost".into())));
-    check!("(s + 1) = ghost: inside the left comes first", refused(&bin(Op::Eq, bin(Op::Add, col("s"), int(1)), col("ghost")), &columns), wrong(Type::Int, Type::Text));
-    check!("FALSE AND (1 = b) is refused although the right side would not run", refused(&bin(Op::And, truth(Some(false)), bin(Op::Eq, int(1), col("b"))), &columns), wrong(Type::Int, Type::Bool));
-    check!("1 / 0 compiles", refused(&bin(Op::Div, int(1), int(0)), &columns), None);
+    let columns = [
+        ("i".to_string(), Type::Int),
+        ("s".to_string(), Type::Text),
+        ("b".to_string(), Type::Bool),
+    ];
+    check!(
+        "NOT i",
+        refused(&not(col("i")), &columns),
+        wrong(Type::Bool, Type::Int)
+    );
+    check!(
+        "- s",
+        refused(&neg(col("s")), &columns),
+        wrong(Type::Int, Type::Text)
+    );
+    check!(
+        "b AND i",
+        refused(&bin(Op::And, col("b"), col("i")), &columns),
+        wrong(Type::Bool, Type::Int)
+    );
+    check!(
+        "s OR i: the left first",
+        refused(&bin(Op::Or, col("s"), col("i")), &columns),
+        wrong(Type::Bool, Type::Text)
+    );
+    check!(
+        "i * b",
+        refused(&bin(Op::Mul, col("i"), col("b")), &columns),
+        wrong(Type::Int, Type::Bool)
+    );
+    check!(
+        "s < b",
+        refused(&bin(Op::Lt, col("s"), col("b")), &columns),
+        wrong(Type::Text, Type::Bool)
+    );
+    check!(
+        "NULL >= s",
+        refused(&bin(Op::Ge, null(), col("s")), &columns),
+        None
+    );
+    check!(
+        "NOT (i + 1)",
+        refused(&not(bin(Op::Add, col("i"), int(1))), &columns),
+        wrong(Type::Bool, Type::Int)
+    );
+    check!(
+        "(NULL = s) + 1: the comparison is a Bool",
+        refused(
+            &bin(Op::Add, bin(Op::Eq, null(), col("s")), int(1)),
+            &columns
+        ),
+        wrong(Type::Int, Type::Bool)
+    );
+    check!(
+        "names match exactly",
+        refused(&col("I"), &columns),
+        Some(Fault::UnknownColumn("I".into()))
+    );
+    check!(
+        "i AND ghost: the right side is checked before the left is judged",
+        refused(&bin(Op::And, col("i"), col("ghost")), &columns),
+        Some(Fault::UnknownColumn("ghost".into()))
+    );
+    check!(
+        "(s + 1) = ghost: inside the left comes first",
+        refused(
+            &bin(Op::Eq, bin(Op::Add, col("s"), int(1)), col("ghost")),
+            &columns
+        ),
+        wrong(Type::Int, Type::Text)
+    );
+    check!(
+        "FALSE AND (1 = b) is refused although the right side would not run",
+        refused(
+            &bin(Op::And, truth(Some(false)), bin(Op::Eq, int(1), col("b"))),
+            &columns
+        ),
+        wrong(Type::Int, Type::Bool)
+    );
+    check!(
+        "1 / 0 compiles",
+        refused(&bin(Op::Div, int(1), int(0)), &columns),
+        None
+    );
 }
 
 #[test]
 fn the_type_of_the_whole() {
     let kind = |e: E| compile(&e, &[]).ok().map(|c| c.ty());
     check!("NULL", kind(null()), Some(None));
-    check!("NULL + NULL", kind(bin(Op::Add, null(), null())), Some(Some(Type::Int)));
+    check!(
+        "NULL + NULL",
+        kind(bin(Op::Add, null(), null())),
+        Some(Some(Type::Int))
+    );
     check!("NOT NULL", kind(not(null())), Some(Some(Type::Bool)));
     check!("- NULL", kind(neg(null())), Some(Some(Type::Int)));
-    check!("'a'", kind(E::Lit(Value::Text("a".into()))), Some(Some(Type::Text)));
+    check!(
+        "'a'",
+        kind(E::Lit(Value::Text("a".into()))),
+        Some(Some(Type::Text))
+    );
 }
 
 /// What a part is worth, worked out while the part is made.
@@ -180,7 +357,9 @@ fn typed(rng: &mut Rng, want: Type, depth: u32) -> (E, Worth) {
             let op = *rng.pick(&[Op::Add, Op::Sub, Op::Mul, Op::Div]);
             let worth = x.and_then(|x| {
                 Ok(match (x, y?) {
-                    (Value::Int(_), Value::Int(0)) if op == Op::Div => return Err(Fault::DivisionByZero),
+                    (Value::Int(_), Value::Int(0)) if op == Op::Div => {
+                        return Err(Fault::DivisionByZero)
+                    }
                     (Value::Int(x), Value::Int(y)) => {
                         let (x, y) = (i128::from(x), i128::from(y));
                         let wide = match op {
@@ -210,7 +389,13 @@ fn typed(rng: &mut Rng, want: Type, depth: u32) -> (E, Worth) {
                 let (a, x) = typed(rng, of, d);
                 let negated = rng.bool();
                 let y = x.map(|x| Value::Bool((x == Value::Null) != negated));
-                (E::IsNull { of: Box::new(a), negated }, y)
+                (
+                    E::IsNull {
+                        of: Box::new(a),
+                        negated,
+                    },
+                    y,
+                )
             }
             2 => {
                 let of = *rng.pick(&[Type::Int, Type::Text, Type::Bool]);
@@ -224,7 +409,14 @@ fn typed(rng: &mut Rng, want: Type, depth: u32) -> (E, Worth) {
                         return Ok(Value::Null);
                     }
                     // for each operator: does it hold when the left is smaller, equal, larger?
-                    let holds = [[false, true, false], [true, false, true], [true, false, false], [true, true, false], [false, false, true], [false, true, true]];
+                    let holds = [
+                        [false, true, false],
+                        [true, false, true],
+                        [true, false, false],
+                        [true, true, false],
+                        [false, false, true],
+                        [false, true, true],
+                    ];
                     let at = all.iter().position(|&o| o == op).unwrap();
                     Ok(Value::Bool(holds[at][(x.cmp(&y) as i8 + 1) as usize]))
                 });
@@ -256,7 +448,11 @@ fn typed(rng: &mut Rng, want: Type, depth: u32) -> (E, Worth) {
 
 #[test]
 fn random_expressions() {
-    let columns = [("i".to_string(), Type::Int), ("n".to_string(), Type::Int), ("s".to_string(), Type::Text)];
+    let columns = [
+        ("i".to_string(), Type::Int),
+        ("n".to_string(), Type::Int),
+        ("s".to_string(), Type::Text),
+    ];
     let row = [Value::Int(3), Value::Null, Value::Text("m".into())];
     let mut rng = Rng::new(18211);
     for _ in 0..4000 {
@@ -276,7 +472,11 @@ fn one_compiled_expression_serves_many_rows() {
     };
     for i in 0..20_000 {
         let got = compiled.eval(&[Value::Int(i % 150), Value::Int(i % 7)]);
-        check!(format!("row {i}"), got, Ok(Value::Bool(i % 150 + i % 7 < 100)));
+        check!(
+            format!("row {i}"),
+            got,
+            Ok(Value::Bool(i % 150 + i % 7 < 100))
+        );
     }
 }
 

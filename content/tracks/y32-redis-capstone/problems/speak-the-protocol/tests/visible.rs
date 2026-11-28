@@ -3,7 +3,6 @@ use solution::*;
 #[allow(unused_imports)]
 use anneal_prelude::Rng;
 
-
 #[allow(dead_code)]
 fn args(line: &str) -> Vec<Vec<u8>> {
     line.split(' ').map(|w| w.as_bytes().to_vec()).collect()
@@ -44,7 +43,12 @@ fn is_error(frame: &Frame, prefix: &str) -> bool {
 
 #[allow(dead_code)]
 fn lim() -> Limits {
-    Limits { max_line: 32, max_bulk: 16, max_array: 4, max_depth: 3 }
+    Limits {
+        max_line: 32,
+        max_bulk: 16,
+        max_array: 4,
+        max_depth: 3,
+    }
 }
 #[allow(dead_code)]
 fn frame(input: &[u8]) -> Result<Option<(Frame, usize)>, ProtoError> {
@@ -90,7 +94,10 @@ fn every_kind_of_frame() {
         (b"$0\r\n\r\n", bulk("")),
         (b"$-1\r\n", Frame::Null),
         (b"*-1\r\n", Frame::NullArray),
-        (b"*2\r\n:1\r\n*1\r\n$1\r\na\r\n", Frame::Array(vec![int(1), arr(&["a"])])),
+        (
+            b"*2\r\n:1\r\n*1\r\n$1\r\na\r\n",
+            Frame::Array(vec![int(1), arr(&["a"])]),
+        ),
     ];
     for (input, want) in cases {
         check!(show(input), frame(input), Ok(Some((want, input.len()))));
@@ -114,25 +121,60 @@ fn an_unfinished_frame_needs_more() {
 #[test]
 fn a_command_as_a_client_sends_it() {
     let bytes = encode_command(&args("SET key value"));
-    check!("encode_command", bytes.clone(), b"*3\r\n$3\r\nSET\r\n$3\r\nkey\r\n$5\r\nvalue\r\n".to_vec());
-    check!("parse it back", command(&bytes), Ok(Some((args("SET key value"), bytes.len()))));
+    check!(
+        "encode_command",
+        bytes.clone(),
+        b"*3\r\n$3\r\nSET\r\n$3\r\nkey\r\n$5\r\nvalue\r\n".to_vec()
+    );
+    check!(
+        "parse it back",
+        command(&bytes),
+        Ok(Some((args("SET key value"), bytes.len())))
+    );
 }
 
 #[test]
 fn an_inline_command() {
-    check!("PING", command(b"PING\r\nrest"), Ok(Some((args("PING"), 6))));
-    check!("bare newline, many spaces", command(b" get \t k  \n"), Ok(Some((args("get k"), 11))));
+    check!(
+        "PING",
+        command(b"PING\r\nrest"),
+        Ok(Some((args("PING"), 6)))
+    );
+    check!(
+        "bare newline, many spaces",
+        command(b" get \t k  \n"),
+        Ok(Some((args("get k"), 11)))
+    );
     check!("an empty line", command(b"\r\n"), Ok(Some((vec![], 2))));
 }
 
 #[test]
 fn encoding_every_kind() {
-    let frame = Frame::Array(vec![ok(), err("ERR x"), int(7), bulk("ab"), Frame::Null, Frame::NullArray]);
-    check!("encode", encoded(&frame), b"*6\r\n+OK\r\n-ERR x\r\n:7\r\n$2\r\nab\r\n$-1\r\n*-1\r\n".to_vec());
+    let frame = Frame::Array(vec![
+        ok(),
+        err("ERR x"),
+        int(7),
+        bulk("ab"),
+        Frame::Null,
+        Frame::NullArray,
+    ]);
+    check!(
+        "encode",
+        encoded(&frame),
+        b"*6\r\n+OK\r\n-ERR x\r\n:7\r\n$2\r\nab\r\n$-1\r\n*-1\r\n".to_vec()
+    );
 }
 
 #[test]
 fn a_length_over_the_limit_is_refused_at_once() {
-    check!("bulk of 17 with a limit of 16", frame(b"$17\r\n"), Err(ProtoError::TooLarge));
-    check!("array of 5 with a limit of 4", frame(b"*5\r\n"), Err(ProtoError::TooLarge));
+    check!(
+        "bulk of 17 with a limit of 16",
+        frame(b"$17\r\n"),
+        Err(ProtoError::TooLarge)
+    );
+    check!(
+        "array of 5 with a limit of 4",
+        frame(b"*5\r\n"),
+        Err(ProtoError::TooLarge)
+    );
 }

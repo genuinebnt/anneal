@@ -1,4 +1,4 @@
-from author import T, write_track
+from author import T, allow, write_track
 
 
 def sub(s, old, new):
@@ -810,7 +810,7 @@ P.append(dict(
         """,
     ],
     wrong=dict(
-        no_coalescing=sub(BUDDY, "if !self.free[k as usize].remove(&buddy) {\n                break;\n            }\n            off = off.min(buddy);\n            k += 1;", "break;"),
+        no_coalescing=allow(['never_loop', 'while_immutable_condition'], sub(BUDDY, "if !self.free[k as usize].remove(&buddy) {\n                break;\n            }\n            off = off.min(buddy);\n            k += 1;", "break;")),
         buddy_is_next_block=sub(BUDDY, "let buddy = off ^ (1 << k);", "let buddy = off + (1 << k);"),
         rounds_down=sub(BUDDY, "size.max(1).next_power_of_two().trailing_zeros()", "(usize::BITS - 1 - size.max(1).leading_zeros())"),
         split_leaks_the_upper_half=sub(BUDDY, "self.free[k as usize].insert(off + (1 << k)); // keep the lower half, free the upper half", "let _ = off + (1 << k);"),

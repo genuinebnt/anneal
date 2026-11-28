@@ -16,9 +16,17 @@ fn the_same_client_with_an_old_token() {
     let mut service = LeaseService::new(10);
     service.acquire(0, 4);
     check!("its second lease", service.acquire(10, 4), lease(2, 20));
-    check!("the first token no longer renews", service.renew(11, 4, 1), None);
+    check!(
+        "the first token no longer renews",
+        service.renew(11, 4, 1),
+        None
+    );
     check!("a token not yet granted", service.renew(11, 4, 3), None);
-    check!("the current one does", service.renew(11, 4, 2), lease(2, 21));
+    check!(
+        "the current one does",
+        service.renew(11, 4, 2),
+        lease(2, 21)
+    );
 }
 
 #[test]
@@ -43,11 +51,19 @@ fn refused_calls_use_no_token() {
 fn an_earlier_time_counts_as_the_latest_seen() {
     let mut service = LeaseService::new(100);
     service.acquire(500, 1);
-    check!("renew 'at 0' is at 500", service.renew(0, 1, 1), lease(1, 600));
+    check!(
+        "renew 'at 0' is at 500",
+        service.renew(0, 1, 1),
+        lease(1, 600)
+    );
     check!("holder at 900", service.holder(900), None);
     check!("'at 0' is now at 900: free", service.holder(0), None);
     check!("and cannot be renewed", service.renew(550, 1, 1), None);
-    check!("grant 'at 3' starts at 900", service.acquire(3, 2), lease(2, 1000));
+    check!(
+        "grant 'at 3' starts at 900",
+        service.acquire(3, 2),
+        lease(2, 1000)
+    );
 }
 
 #[test]
@@ -64,7 +80,11 @@ fn a_refused_acquire_moves_the_clock_too() {
     let mut service = LeaseService::new(100);
     service.acquire(0, 1);
     service.acquire(90, 2);
-    check!("renewal 'at 10' is at 90", service.renew(10, 1, 1), lease(1, 190));
+    check!(
+        "renewal 'at 10' is at 90",
+        service.renew(10, 1, 1),
+        lease(1, 190)
+    );
 }
 
 #[test]
@@ -99,7 +119,11 @@ fn matches_a_history_of_every_extension() {
                         grants.push((client, seen + ttl));
                         lease(grants.len() as u64, seen + ttl)
                     };
-                    check!(format!("{label}: acquire"), service.acquire(now, client), want);
+                    check!(
+                        format!("{label}: acquire"),
+                        service.acquire(now, client),
+                        want
+                    );
                 }
                 1 => {
                     let token = (grants.len() as i64 - rng.int(-1, 1)).max(0) as u64;
@@ -108,9 +132,17 @@ fn matches_a_history_of_every_extension() {
                         grants.last_mut().unwrap().1 = seen + ttl;
                         want = lease(token, seen + ttl);
                     }
-                    check!(format!("{label}: renew {token}"), service.renew(now, client, token), want);
+                    check!(
+                        format!("{label}: renew {token}"),
+                        service.renew(now, client, token),
+                        want
+                    );
                 }
-                _ => check!(format!("{label}: holder"), service.holder(now), live.map(|g| g.0)),
+                _ => check!(
+                    format!("{label}: holder"),
+                    service.holder(now),
+                    live.map(|g| g.0)
+                ),
             }
         }
     }

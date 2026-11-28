@@ -7,7 +7,10 @@ pub fn sum_chunks(chunks: Vec<Vec<u64>>, sum: fn(&[u64]) -> u64) -> Vec<u64> {
         .into_iter()
         .map(|chunk| thread::spawn(move || sum(&chunk)))
         .collect();
-    handles.into_iter().map(|h| h.join().expect("worker panicked")).collect()
+    handles
+        .into_iter()
+        .map(|h| h.join().expect("worker panicked"))
+        .collect()
 }
 
 /// Splits `data` into `parts` contiguous pieces whose lengths differ by at most one (longer pieces first),
@@ -25,6 +28,9 @@ pub fn sum_parts(data: &[u64], parts: usize, sum: fn(&[u64]) -> u64) -> Vec<u64>
             // `move` copies the `&[u64]` and the `fn` pointer into the thread; the data stays borrowed from the caller.
             handles.push(s.spawn(move || sum(piece)));
         }
-        handles.into_iter().map(|h| h.join().expect("worker panicked")).collect()
+        handles
+            .into_iter()
+            .map(|h| h.join().expect("worker panicked"))
+            .collect()
     })
 }

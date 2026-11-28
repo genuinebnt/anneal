@@ -2,6 +2,8 @@
 //! check and a run of `extension.js` against a mock of the VS Code API. None of this
 //! runs VS Code itself.
 
+mod common;
+
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -182,10 +184,12 @@ fn extension_js_parses_and_starts_the_client_against_a_mock_of_the_vs_code_api()
     );
     let Some(mut mock) = node() else { return };
     let script = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/vscode/mock.js");
+    // a private link, not CARGO_BIN_EXE itself: another cargo run can delete that path (see PinnedBin)
+    let server = common::PinnedBin::new();
     let out = mock
         .arg(script)
         .arg(extension.canonicalize().unwrap())
-        .arg(env!("CARGO_BIN_EXE_pebble-tools"))
+        .arg(server.path())
         .output()
         .unwrap();
     let stdout = String::from_utf8_lossy(&out.stdout);

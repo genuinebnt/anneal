@@ -6,6 +6,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import textwrap
 
 # content/tracks in this repo; ANNEAL_CONTENT_ROOT overrides it (e.g. to regenerate into a scratch copy and diff).
@@ -23,6 +24,23 @@ def arr(xs) -> str:
 
 def dedent(s: str) -> str:
     return textwrap.dedent(s).strip("\n") + "\n"
+
+
+def rustfmt(code: str, cwd: str) -> str:
+    """`code` as the editor's Format leaves it (crates/api/src/format.rs): rustfmt on stdin, edition 2021 like the problem
+    crates. `anneal verify` fails a problem whose Rust files rustfmt would change, so every .rs file goes through this."""
+    out = subprocess.run(["rustfmt", "--edition", "2021", "--emit", "stdout", "--quiet"], input=code, capture_output=True, text=True, cwd=cwd)
+    if out.returncode != 0:
+        raise SystemExit(f"rustfmt can't format a file for {cwd}:\n{out.stderr}\n{code}")
+    return out.stdout
+
+
+ALLOW_NOTE = "// This bug also trips a deny-by-default clippy lint, and Submit runs clippy first. The lint is allowed\n// here so that `anneal verify` sees a test catch the bug.\n"
+
+
+def allow(lints, code):
+    """A wrong solution whose bug clippy also rejects: allow those lints so the tests, not clippy, must catch it."""
+    return ALLOW_NOTE + "#![allow(" + ", ".join(f"clippy::{l}" for l in lints) + ")]\n" + dedent(code)
 
 
 def T(name, input_desc, call, expected, setup=""):
@@ -136,20 +154,20 @@ def write_problem(tdir, p, order):
     with open(os.path.join(d, "statement.md"), "w") as f:
         f.write(dedent(p["statement"]))
     with open(os.path.join(d, "starter.rs"), "w") as f:
-        f.write(dedent(p["starter"]))
+        f.write(rustfmt(dedent(p["starter"]), d))
     with open(os.path.join(d, "solution.rs"), "w") as f:
-        f.write(dedent(p["solution"]))
+        f.write(rustfmt(dedent(p["solution"]), d))
     use = p.get("use", "use solution::*;")
     with open(os.path.join(d, "tests", "visible.rs"), "w") as f:
-        f.write(render_tests(p["visible"], use))
+        f.write(rustfmt(render_tests(p["visible"], use), d))
     with open(os.path.join(d, "tests", "hidden.rs"), "w") as f:
-        f.write(render_tests(p["hidden"], use))
+        f.write(rustfmt(render_tests(p["hidden"], use), d))
     # Plausible but incorrect solutions that `anneal verify` checks the tests reject: {name: code}.
     if p.get("wrong"):
         os.makedirs(os.path.join(d, "wrong"))
         for name, code in p["wrong"].items():
             with open(os.path.join(d, "wrong", f"{name}.rs"), "w") as f:
-                f.write(dedent(code))
+                f.write(rustfmt(dedent(code), d))
 
 
 def draft(slug, title, mode, level, stage, tags):

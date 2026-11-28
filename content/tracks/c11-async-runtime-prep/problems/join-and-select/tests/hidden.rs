@@ -30,13 +30,22 @@ struct Script {
 
 #[allow(dead_code)]
 fn script(log: &Log, id: u32, waits: u32) -> Script {
-    Script { id, waits, done: false, log: log.clone() }
+    Script {
+        id,
+        waits,
+        done: false,
+        log: log.clone(),
+    }
 }
 
 impl Future for Script {
     type Output = u32;
     fn poll(mut self: Pin<&mut Self>, _: &mut Context<'_>) -> Poll<u32> {
-        assert!(!self.done, "child {} was polled again after it finished", self.id);
+        assert!(
+            !self.done,
+            "child {} was polled again after it finished",
+            self.id
+        );
         self.log.borrow_mut().push(format!("poll {}", self.id));
         if self.waits == 0 {
             self.done = true;
@@ -76,16 +85,26 @@ impl Wake for Counter {
 fn children_get_the_callers_waker() {
     let counter = Arc::new(Counter(AtomicUsize::new(0)));
     let waker = Waker::from(counter.clone());
-    let child = || std::future::poll_fn(|cx: &mut Context<'_>| {
-        cx.waker().wake_by_ref();
-        Poll::<()>::Pending
-    });
+    let child = || {
+        std::future::poll_fn(|cx: &mut Context<'_>| {
+            cx.waker().wake_by_ref();
+            Poll::<()>::Pending
+        })
+    };
     let mut all = Box::pin(join_all(vec![child(), child(), child()]));
     let _ = all.as_mut().poll(&mut Context::from_waker(&waker));
-    check!("each child woke the caller's waker", counter.0.load(Ordering::SeqCst), 3);
+    check!(
+        "each child woke the caller's waker",
+        counter.0.load(Ordering::SeqCst),
+        3
+    );
     let mut race = Box::pin(select(child(), child()));
     let _ = race.as_mut().poll(&mut Context::from_waker(&waker));
-    check!("both sides woke the caller's waker", counter.0.load(Ordering::SeqCst), 5);
+    check!(
+        "both sides woke the caller's waker",
+        counter.0.load(Ordering::SeqCst),
+        5
+    );
 }
 
 #[test]
@@ -101,7 +120,11 @@ fn polling_a_finished_join_all_panics() {
 fn polling_a_finished_select_panics() {
     let log = Log::default();
     let mut race = Box::pin(select(script(&log, 1, 0), script(&log, 2, 9)));
-    check!("finishes", step(race.as_mut()), Poll::Ready(Either::Left(1)));
+    check!(
+        "finishes",
+        step(race.as_mut()),
+        Poll::Ready(Either::Left(1))
+    );
     let again = catch_unwind(AssertUnwindSafe(|| step(race.as_mut())));
     check!("a second poll panics", again.is_err(), true);
 }
@@ -109,7 +132,11 @@ fn polling_a_finished_select_panics() {
 #[test]
 fn polling_an_empty_join_all_twice_panics_the_second_time() {
     let mut all = Box::pin(join_all(Vec::<Script>::new()));
-    check!("ready once", step(all.as_mut()), Poll::Ready(Vec::<u32>::new()));
+    check!(
+        "ready once",
+        step(all.as_mut()),
+        Poll::Ready(Vec::<u32>::new())
+    );
     let again = catch_unwind(AssertUnwindSafe(|| step(all.as_mut())));
     check!("a second poll panics", again.is_err(), true);
 }
@@ -138,9 +165,17 @@ fn dropping_join_all_drops_the_children_and_the_kept_outputs() {
     }
     let mut all = Box::pin(join_all(children));
     assert!(step(all.as_mut()).is_pending());
-    check!("nothing dropped while the join_all lives", (outputs.get(), guards.get()), (0, 0));
+    check!(
+        "nothing dropped while the join_all lives",
+        (outputs.get(), guards.get()),
+        (0, 0)
+    );
     drop(all);
-    check!("three kept outputs and four running children", (outputs.get(), guards.get()), (3, 4));
+    check!(
+        "three kept outputs and four running children",
+        (outputs.get(), guards.get()),
+        (3, 4)
+    );
 }
 
 #[test]
@@ -161,16 +196,30 @@ fn the_loser_is_dropped_when_the_left_side_wins() {
     let mut race = Box::pin(select(script(&log, 1, 1), script(&log, 2, 7)));
     let _ = step(race.as_mut());
     take(&log);
-    check!("left wins", step(race.as_mut()), Poll::Ready(Either::Left(1)));
+    check!(
+        "left wins",
+        step(race.as_mut()),
+        Poll::Ready(Either::Left(1))
+    );
     let mut seen = take(&log);
     seen.sort();
-    check!("the right side was not polled again, and both are gone", seen, vec!["drop 1", "drop 2", "poll 1"]);
+    check!(
+        "the right side was not polled again, and both are gone",
+        seen,
+        vec!["drop 1", "drop 2", "poll 1"]
+    );
 }
 
 #[test]
 fn select_sides_may_have_different_types() {
-    let mut race = Box::pin(select(std::future::pending::<u8>(), async { String::from("text") }));
-    check!("right wins with its own type", step(race.as_mut()), Poll::Ready(Either::<u8, String>::Right("text".into())));
+    let mut race = Box::pin(select(std::future::pending::<u8>(), async {
+        String::from("text")
+    }));
+    check!(
+        "right wins with its own type",
+        step(race.as_mut()),
+        Poll::Ready(Either::<u8, String>::Right("text".into()))
+    );
 }
 
 #[test]
@@ -180,7 +229,11 @@ fn nested_combinators() {
     let mut all = Box::pin(join_all(vec![inner(1, 2), inner(3, 4)]));
     assert!(step(all.as_mut()).is_pending());
     assert!(step(all.as_mut()).is_pending());
-    check!("third poll", step(all.as_mut()), Poll::Ready(vec![vec![1, 2], vec![3, 4]]));
+    check!(
+        "third poll",
+        step(all.as_mut()),
+        Poll::Ready(vec![vec![1, 2], vec![3, 4]])
+    );
 }
 
 #[test]
@@ -190,7 +243,11 @@ fn random_scripts_against_a_model() {
         let n = rng.below(7);
         let waits: Vec<u32> = (0..n).map(|_| rng.below(5) as u32).collect();
         let log = Log::default();
-        let children: Vec<Script> = waits.iter().enumerate().map(|(i, &w)| script(&log, i as u32, w)).collect();
+        let children: Vec<Script> = waits
+            .iter()
+            .enumerate()
+            .map(|(i, &w)| script(&log, i as u32, w))
+            .collect();
         let mut all = Box::pin(join_all(children));
         let rounds = waits.iter().copied().max().unwrap_or(0);
         for round in 0..=rounds {
@@ -204,9 +261,21 @@ fn random_scripts_against_a_model() {
                     }
                 }
             }
-            check!(format!("waits {waits:?}, round {round}: polls and drops"), take(&log), want);
-            let expected = if round == rounds { Poll::Ready((0..n as u32).collect()) } else { Poll::Pending };
-            check!(format!("waits {waits:?}, round {round}: result"), got, expected);
+            check!(
+                format!("waits {waits:?}, round {round}: polls and drops"),
+                take(&log),
+                want
+            );
+            let expected = if round == rounds {
+                Poll::Ready((0..n as u32).collect())
+            } else {
+                Poll::Pending
+            };
+            check!(
+                format!("waits {waits:?}, round {round}: result"),
+                got,
+                expected
+            );
         }
     }
 }
@@ -225,10 +294,22 @@ fn random_races() {
                 break v;
             }
         };
-        let want = if a <= b { Either::Left(1) } else { Either::Right(2) };
-        check!(format!("a waits {a}, b waits {b}"), (won, polls), (want, a.min(b) + 1));
+        let want = if a <= b {
+            Either::Left(1)
+        } else {
+            Either::Right(2)
+        };
+        check!(
+            format!("a waits {a}, b waits {b}"),
+            (won, polls),
+            (want, a.min(b) + 1)
+        );
         let right_polls = take(&log).iter().filter(|l| *l == "poll 2").count() as u32;
         let expected = if a <= b { a } else { b + 1 };
-        check!(format!("a waits {a}, b waits {b}: polls of the right side"), right_polls, expected);
+        check!(
+            format!("a waits {a}, b waits {b}: polls of the right side"),
+            right_polls,
+            expected
+        );
     }
 }

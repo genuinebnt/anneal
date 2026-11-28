@@ -33,9 +33,7 @@ pub fn load<S: Clone + Default>(
     bookmark: Option<&Bookmark<S>>,
     apply: impl FnMut(S, &Entry) -> S,
 ) -> S {
-    let good = bookmark.filter(|b| {
-        b.rules == rules && b.covers <= log.len()
-    });
+    let good = bookmark.filter(|b| b.rules == rules && b.covers <= log.len());
     let (start, tail) = match good {
         Some(b) => (b.state.clone(), &log[b.covers..]),
         None => (S::default(), log),

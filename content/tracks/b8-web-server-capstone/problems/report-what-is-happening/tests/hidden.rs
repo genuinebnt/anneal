@@ -15,10 +15,18 @@ fn parse(bytes: &[u8]) -> Parsed {
 fn whole(bytes: &[u8]) -> Request {
     match parse(bytes) {
         Parsed::Done(request, used) => {
-            assert_eq!(used, bytes.len(), "bytes used by {:?}", String::from_utf8_lossy(bytes));
+            assert_eq!(
+                used,
+                bytes.len(),
+                "bytes used by {:?}",
+                String::from_utf8_lossy(bytes)
+            );
             request
         }
-        other => panic!("expected a whole request from {:?}, got {other:?}", String::from_utf8_lossy(bytes)),
+        other => panic!(
+            "expected a whole request from {:?}, got {other:?}",
+            String::from_utf8_lossy(bytes)
+        ),
     }
 }
 
@@ -28,7 +36,14 @@ fn bad(status: u16, bytes: &[u8]) {
         Parsed::Bad(e) => Some(e.status()),
         _ => None,
     };
-    check!(format!("{:?}", String::from_utf8_lossy(&bytes[..bytes.len().min(200)])), got, Some(status));
+    check!(
+        format!(
+            "{:?}",
+            String::from_utf8_lossy(&bytes[..bytes.len().min(200)])
+        ),
+        got,
+        Some(status)
+    );
 }
 
 /// A request built by hand, for calling handlers directly.
@@ -39,7 +54,10 @@ fn request(method: &str, path: &str, headers: &[(&str, &str)]) -> Request {
         path: path.to_string(),
         query: String::new(),
         minor: 1,
-        headers: headers.iter().map(|(k, v)| (k.to_ascii_lowercase(), v.to_string())).collect(),
+        headers: headers
+            .iter()
+            .map(|(k, v)| (k.to_ascii_lowercase(), v.to_string()))
+            .collect(),
         body: Vec::new(),
     }
 }
@@ -56,10 +74,16 @@ struct Wire {
 #[allow(dead_code)]
 impl Wire {
     fn header(&self, name: &str) -> Option<&str> {
-        self.headers.iter().find(|(k, _)| k.eq_ignore_ascii_case(name)).map(|(_, v)| v.as_str())
+        self.headers
+            .iter()
+            .find(|(k, _)| k.eq_ignore_ascii_case(name))
+            .map(|(_, v)| v.as_str())
     }
     fn count(&self, name: &str) -> usize {
-        self.headers.iter().filter(|(k, _)| k.eq_ignore_ascii_case(name)).count()
+        self.headers
+            .iter()
+            .filter(|(k, _)| k.eq_ignore_ascii_case(name))
+            .count()
     }
     fn text(&self) -> String {
         String::from_utf8_lossy(&self.body).into_owned()
@@ -76,18 +100,27 @@ struct Reader<R: std::io::Read> {
 #[allow(dead_code)]
 impl<R: std::io::Read> Reader<R> {
     fn new(source: R) -> Self {
-        Reader { source, buf: Vec::new() }
+        Reader {
+            source,
+            buf: Vec::new(),
+        }
     }
 
     fn fill(&mut self) -> Result<(), String> {
         let mut chunk = [0u8; 8192];
         match self.source.read(&mut chunk) {
-            Ok(0) => Err(format!("the stream ended; unread bytes: {:?}", String::from_utf8_lossy(&self.buf))),
+            Ok(0) => Err(format!(
+                "the stream ended; unread bytes: {:?}",
+                String::from_utf8_lossy(&self.buf)
+            )),
             Ok(n) => {
                 self.buf.extend_from_slice(&chunk[..n]);
                 Ok(())
             }
-            Err(e) => Err(format!("read failed: {e}; unread bytes: {:?}", String::from_utf8_lossy(&self.buf))),
+            Err(e) => Err(format!(
+                "read failed: {e}; unread bytes: {:?}",
+                String::from_utf8_lossy(&self.buf)
+            )),
         }
     }
 
@@ -117,20 +150,34 @@ impl<R: std::io::Read> Reader<R> {
         if !first.starts_with("HTTP/1.1 ") {
             return Err(format!("bad status line {first:?}"));
         }
-        let status: u16 = first.split(' ').nth(1).and_then(|s| s.parse().ok()).ok_or_else(|| format!("bad status line {first:?}"))?;
+        let status: u16 = first
+            .split(' ')
+            .nth(1)
+            .and_then(|s| s.parse().ok())
+            .ok_or_else(|| format!("bad status line {first:?}"))?;
         let mut headers = Vec::new();
         for line in lines {
-            let (k, v) = line.split_once(':').ok_or_else(|| format!("bad header line {line:?}"))?;
+            let (k, v) = line
+                .split_once(':')
+                .ok_or_else(|| format!("bad header line {line:?}"))?;
             headers.push((k.trim().to_string(), v.trim().to_string()));
         }
-        let mut wire = Wire { status, headers, body: Vec::new() };
+        let mut wire = Wire {
+            status,
+            headers,
+            body: Vec::new(),
+        };
         if head_only || status < 200 || status == 204 || status == 304 {
             return Ok(wire);
         }
-        if wire.header("transfer-encoding").is_some_and(|v| v.eq_ignore_ascii_case("chunked")) {
+        if wire
+            .header("transfer-encoding")
+            .is_some_and(|v| v.eq_ignore_ascii_case("chunked"))
+        {
             loop {
                 let line = self.until(b"\r\n")?;
-                let size = usize::from_str_radix(&String::from_utf8_lossy(&line), 16).map_err(|e| format!("bad chunk size: {e}"))?;
+                let size = usize::from_str_radix(&String::from_utf8_lossy(&line), 16)
+                    .map_err(|e| format!("bad chunk size: {e}"))?;
                 if size == 0 {
                     if !self.until(b"\r\n")?.is_empty() {
                         return Err("unexpected trailer".into());
@@ -143,8 +190,12 @@ impl<R: std::io::Read> Reader<R> {
                 }
             }
         }
-        let length = wire.header("content-length").ok_or("a response with a body needs Content-Length or chunked encoding")?;
-        let n: usize = length.parse().map_err(|_| format!("bad Content-Length {length:?}"))?;
+        let length = wire
+            .header("content-length")
+            .ok_or("a response with a body needs Content-Length or chunked encoding")?;
+        let n: usize = length
+            .parse()
+            .map_err(|_| format!("bad Content-Length {length:?}"))?;
         wire.body = self.take(n)?;
         Ok(wire)
     }
@@ -164,7 +215,11 @@ impl<R: std::io::Read> Reader<R> {
 fn decode(bytes: &[u8], head_only: bool) -> Wire {
     let mut reader = Reader::new(bytes);
     let wire = reader.next(head_only).unwrap_or_else(|e| panic!("{e}"));
-    assert!(reader.at_end(), "bytes left after the response: {:?}", String::from_utf8_lossy(&reader.buf));
+    assert!(
+        reader.at_end(),
+        "bytes left after the response: {:?}",
+        String::from_utf8_lossy(&reader.buf)
+    );
     wire
 }
 
@@ -184,7 +239,9 @@ impl Client {
         s.set_read_timeout(Some(PATIENCE)).unwrap();
         s.set_write_timeout(Some(PATIENCE)).unwrap();
         s.set_nodelay(true).unwrap();
-        Client { reader: Reader::new(s) }
+        Client {
+            reader: Reader::new(s),
+        }
     }
     fn send(&mut self, bytes: &[u8]) {
         use std::io::Write as _;
@@ -213,7 +270,10 @@ impl Client {
         use std::io::Read as _;
         let mut out = std::mem::take(&mut self.reader.buf);
         if let Err(e) = self.reader.source.read_to_end(&mut out) {
-            panic!("the connection did not end cleanly: {e}; read so far: {:?}", String::from_utf8_lossy(&out));
+            panic!(
+                "the connection did not end cleanly: {e}; read so far: {:?}",
+                String::from_utf8_lossy(&out)
+            );
         }
         out
     }
@@ -258,7 +318,11 @@ impl Gate {
         let (lock, cv) = &*self.0;
         let state = lock.lock().unwrap();
         let (state, _) = cv.wait_timeout_while(state, PATIENCE, |s| s.1 < n).unwrap();
-        assert!(state.1 >= n, "only {} of {n} requests reached the handler", state.1);
+        assert!(
+            state.1 >= n,
+            "only {} of {n} requests reached the handler",
+            state.1
+        );
     }
 }
 
@@ -266,14 +330,20 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 fn value(report: &str, name: &str) -> Option<i64> {
-    report.lines().find_map(|l| l.strip_prefix(name)?.strip_prefix(' ')?.trim().parse().ok())
+    report
+        .lines()
+        .find_map(|l| l.strip_prefix(name)?.strip_prefix(' ')?.trim().parse().ok())
 }
 
 /// Waits for a number that changes when the server finishes something the client cannot see.
 fn settles(metrics: &Metrics, name: &str, want: i64) {
     let deadline = Instant::now() + PATIENCE;
     while value(&metrics.render(), name) != Some(want) {
-        assert!(Instant::now() < deadline, "{name} never became {want}: {:?}", value(&metrics.render(), name));
+        assert!(
+            Instant::now() < deadline,
+            "{name} never became {want}: {:?}",
+            value(&metrics.render(), name)
+        );
         std::thread::sleep(Duration::from_millis(2));
     }
 }
@@ -288,7 +358,10 @@ fn start(config: Config, gate: Gate) -> (Server, Arc<Metrics>) {
     });
     r.add("GET", "/boom", |_, _| panic!("x"));
     r.add("GET", "/metrics", metrics_handler(metrics.clone()));
-    (Server::start(config, App::new(r).wrap(catch_panics())).unwrap(), metrics)
+    (
+        Server::start(config, App::new(r).wrap(catch_panics())).unwrap(),
+        metrics,
+    )
 }
 
 #[test]
@@ -298,7 +371,9 @@ fn nearest_rank_within_an_eighth_for_random_values() {
         let h = Histogram::default();
         let n = 1 + rng.below(60);
         let scale = rng.below(60);
-        let mut values: Vec<u64> = (0..n).map(|_| rng.next_u64() >> (4 + rng.below(1 + scale))).collect();
+        let mut values: Vec<u64> = (0..n)
+            .map(|_| rng.next_u64() >> (4 + rng.below(1 + scale)))
+            .collect();
         for &v in &values {
             h.record(v);
         }
@@ -308,7 +383,11 @@ fn nearest_rank_within_an_eighth_for_random_values() {
             let exact = values[rank - 1];
             let got = h.quantile(q);
             let top = exact.saturating_add(exact / 8).min(values[n - 1]);
-            check!(format!("q={q} of {n} values, exact {exact}, got {got}"), got >= exact && got <= top, true);
+            check!(
+                format!("q={q} of {n} values, exact {exact}, got {got}"),
+                got >= exact && got <= top,
+                true
+            );
         }
     }
 }
@@ -319,27 +398,55 @@ fn the_whole_range_of_u64_is_accepted() {
     for v in [0, 1, 15, 16, 1 << 40, 1 << 50, u64::MAX / 2, u64::MAX] {
         h.record(v);
     }
-    check!("extremes", (h.quantile(1.0), h.quantile(0.0), h.count(), h.sum()), (u64::MAX, 0, 8, u64::MAX));
+    check!(
+        "extremes",
+        (h.quantile(1.0), h.quantile(0.0), h.count(), h.sum()),
+        (u64::MAX, 0, 8, u64::MAX)
+    );
     let h = Histogram::default();
     h.record(1 << 50);
     h.record(u64::MAX);
     let low = h.quantile(0.5);
-    check!(format!("a large value stays close: {low}"), (1u64 << 50..=(1u64 << 50) + (1 << 47)).contains(&low), true);
+    check!(
+        format!("a large value stays close: {low}"),
+        (1u64 << 50..=(1u64 << 50) + (1 << 47)).contains(&low),
+        true
+    );
 }
 
 #[test]
 fn an_empty_histogram() {
-    check!("empty", (Histogram::default().quantile(0.5), Histogram::default().count()), (0, 0));
+    check!(
+        "empty",
+        (
+            Histogram::default().quantile(0.5),
+            Histogram::default().count()
+        ),
+        (0, 0)
+    );
 }
 
 #[test]
 fn recording_from_many_threads_loses_nothing() {
     let h = Arc::new(Histogram::default());
-    let hs: Vec<_> = (0..4).map(|_| { let h = h.clone(); std::thread::spawn(move || for i in 0..20_000u64 { h.record(i % 500) }) }).collect();
+    let hs: Vec<_> = (0..4)
+        .map(|_| {
+            let h = h.clone();
+            std::thread::spawn(move || {
+                for i in 0..20_000u64 {
+                    h.record(i % 500)
+                }
+            })
+        })
+        .collect();
     for t in hs {
         t.join().unwrap();
     }
-    check!("count and sum", (h.count(), h.sum()), (80_000, 4 * 40 * (0..500u64).sum::<u64>()));
+    check!(
+        "count and sum",
+        (h.count(), h.sum()),
+        (80_000, 4 * 40 * (0..500u64).sum::<u64>())
+    );
 }
 
 #[test]
@@ -357,10 +464,27 @@ fn buckets_are_cumulative_and_never_decrease() {
             (name.to_string(), v.parse().unwrap())
         })
         .collect();
-    let names: Vec<String> = ["100", "250", "500", "1000", "2500", "5000", "10000", "50000", "100000", "+Inf"].iter().map(|le| format!("http_request_duration_us_bucket{{le=\"{le}\"}}")).collect();
-    check!("bucket lines in order", buckets.iter().map(|(n, _)| n.clone()).collect::<Vec<_>>(), names);
-    check!(format!("never decreasing: {buckets:?}"), buckets.windows(2).all(|w| w[0].1 <= w[1].1), true);
-    check!("last is the count", buckets.last().map(|b| b.1), value(&report, "http_request_duration_us_count"));
+    let names: Vec<String> = [
+        "100", "250", "500", "1000", "2500", "5000", "10000", "50000", "100000", "+Inf",
+    ]
+    .iter()
+    .map(|le| format!("http_request_duration_us_bucket{{le=\"{le}\"}}"))
+    .collect();
+    check!(
+        "bucket lines in order",
+        buckets.iter().map(|(n, _)| n.clone()).collect::<Vec<_>>(),
+        names
+    );
+    check!(
+        format!("never decreasing: {buckets:?}"),
+        buckets.windows(2).all(|w| w[0].1 <= w[1].1),
+        true
+    );
+    check!(
+        "last is the count",
+        buckets.last().map(|b| b.1),
+        value(&report, "http_request_duration_us_count")
+    );
     // handlers that only build a short string take far less than 100 ms
     check!("all within the largest bound", buckets[8].1, 20);
 }
@@ -376,14 +500,29 @@ fn a_slow_handler_lands_above_the_small_buckets() {
     gate.open();
     c.response();
     let report = metrics.render();
-    check!("not in le=10000", value(&report, "http_request_duration_us_bucket{le=\"10000\"}"), Some(0));
-    check!("sum is at least 15 ms", value(&report, "http_request_duration_us_sum").is_some_and(|s| s >= 15_000), true);
-    check!("p99 too", value(&report, "http_request_duration_us_p99").is_some_and(|s| s >= 15_000), true);
+    check!(
+        "not in le=10000",
+        value(&report, "http_request_duration_us_bucket{le=\"10000\"}"),
+        Some(0)
+    );
+    check!(
+        "sum is at least 15 ms",
+        value(&report, "http_request_duration_us_sum").is_some_and(|s| s >= 15_000),
+        true
+    );
+    check!(
+        "p99 too",
+        value(&report, "http_request_duration_us_p99").is_some_and(|s| s >= 15_000),
+        true
+    );
 }
 
 #[test]
 fn every_final_response_is_counted_including_refusals() {
-    let config = Config { request_timeout: Duration::from_millis(200), ..Config::default() };
+    let config = Config {
+        request_timeout: Duration::from_millis(200),
+        ..Config::default()
+    };
     let (server, metrics) = start(config, Gate::default());
     exchange(server.addr(), b"BAD\r\n\r\n");
     exchange(server.addr(), b"GET /slow HTTP/1.1\r\n");
@@ -394,14 +533,33 @@ fn every_final_response_is_counted_including_refusals() {
     c.send(b"x");
     check!("405", c.response().status, 405);
     let report = metrics.render();
-    check!("four final responses", value(&report, "http_requests_total"), Some(4));
-    check!("4xx and 5xx", (value(&report, "http_responses_total{class=\"4xx\"}"), value(&report, "http_responses_total{class=\"5xx\"}"), value(&report, "http_responses_total{class=\"1xx\"}")), (Some(3), Some(1), Some(0)));
+    check!(
+        "four final responses",
+        value(&report, "http_requests_total"),
+        Some(4)
+    );
+    check!(
+        "4xx and 5xx",
+        (
+            value(&report, "http_responses_total{class=\"4xx\"}"),
+            value(&report, "http_responses_total{class=\"5xx\"}"),
+            value(&report, "http_responses_total{class=\"1xx\"}")
+        ),
+        (Some(3), Some(1), Some(0))
+    );
 }
 
 #[test]
 fn gauges_follow_open_and_waiting_connections() {
     let gate = Gate::default();
-    let (server, metrics) = start(Config { workers: 2, queue_cap: 2, ..Config::default() }, gate.clone());
+    let (server, metrics) = start(
+        Config {
+            workers: 2,
+            queue_cap: 2,
+            ..Config::default()
+        },
+        gate.clone(),
+    );
     let mut busy = Vec::new();
     for n in 1..=2 {
         let mut c = Client::connect(server.addr());
@@ -410,7 +568,11 @@ fn gauges_follow_open_and_waiting_connections() {
         gate.wait_for(n);
     }
     settles(&metrics, "http_queue_depth", 0);
-    check!("two active", value(&metrics.render(), "http_connections_active"), Some(2));
+    check!(
+        "two active",
+        value(&metrics.render(), "http_connections_active"),
+        Some(2)
+    );
     let waiting: Vec<Client> = (0..2)
         .map(|_| {
             let mut c = Client::connect(server.addr());
@@ -422,7 +584,16 @@ fn gauges_follow_open_and_waiting_connections() {
     let refused = Client::connect(server.addr()).everything();
     check!("refused", decode(&refused, false).status, 503);
     let report = metrics.render();
-    check!("one refusal", (value(&report, "http_connections_rejected_total"), value(&report, "http_connections_accepted_total"), value(&report, "http_requests_total"), value(&report, "http_responses_total{class=\"5xx\"}")), (Some(1), Some(5), Some(1), Some(1)));
+    check!(
+        "one refusal",
+        (
+            value(&report, "http_connections_rejected_total"),
+            value(&report, "http_connections_accepted_total"),
+            value(&report, "http_requests_total"),
+            value(&report, "http_responses_total{class=\"5xx\"}")
+        ),
+        (Some(1), Some(5), Some(1), Some(1))
+    );
     gate.open();
     for c in busy.into_iter().chain(waiting) {
         c.everything();
@@ -436,18 +607,34 @@ fn the_report_does_not_count_the_request_that_asks_for_it() {
     let (server, _) = start(Config::default(), Gate::default());
     let first = fetch(server.addr(), "/metrics").text();
     let second = fetch(server.addr(), "/metrics").text();
-    check!("0 then 1", (value(&first, "http_requests_total"), value(&second, "http_requests_total")), (Some(0), Some(1)));
+    check!(
+        "0 then 1",
+        (
+            value(&first, "http_requests_total"),
+            value(&second, "http_requests_total")
+        ),
+        (Some(0), Some(1))
+    );
 }
 
 #[test]
 fn the_report_names_and_types() {
     let report = Metrics::default().render();
-    for line in ["# TYPE http_requests_total counter", "# TYPE http_connections_active gauge", "# TYPE http_queue_depth gauge", "# TYPE http_request_duration_us histogram"] {
+    for line in [
+        "# TYPE http_requests_total counter",
+        "# TYPE http_connections_active gauge",
+        "# TYPE http_queue_depth gauge",
+        "# TYPE http_request_duration_us histogram",
+    ] {
         check!(line, report.lines().any(|l| l == line), true);
     }
     let w = {
         let (server, _) = start(Config::default(), Gate::default());
         fetch(server.addr(), "/metrics")
     };
-    check!("content type", w.header("content-type").map(str::to_string), Some("text/plain; version=0.0.4".to_string()));
+    check!(
+        "content type",
+        w.header("content-type").map(str::to_string),
+        Some("text/plain; version=0.0.4".to_string())
+    );
 }

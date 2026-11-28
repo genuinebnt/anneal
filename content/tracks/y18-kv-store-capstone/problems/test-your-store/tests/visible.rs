@@ -40,7 +40,14 @@ struct Store {
 #[allow(dead_code)]
 impl Store {
     fn new(bug: Bug) -> Store {
-        Store { bug, tables: Default::default(), memtable: Table::new(), log: Vec::new(), junk_after: None, next_id: 1 }
+        Store {
+            bug,
+            tables: Default::default(),
+            memtable: Table::new(),
+            log: Vec::new(),
+            junk_after: None,
+            next_id: 1,
+        }
     }
     fn write(&mut self, key: u8, value: Option<u8>) {
         if !(self.bug == Bug::DeleteNotLogged && value.is_none()) {
@@ -103,7 +110,11 @@ impl Subject for Store {
             return;
         }
         let ids: Vec<u32> = self.tables.keys().copied().collect();
-        let first = if self.bug == Bug::MergeNewestTwoDropsDeletes { ids.len() - 2 } else { 0 };
+        let first = if self.bug == Bug::MergeNewestTwoDropsDeletes {
+            ids.len() - 2
+        } else {
+            0
+        };
         let mut merged = Table::new();
         let mut chosen: Vec<u32> = ids[first..].to_vec();
         if self.bug == Bug::MergeKeepsOlder {
@@ -163,17 +174,28 @@ fn accepts(bug: Bug) -> bool {
 
 #[allow(dead_code)]
 fn rejects(bug: Bug, what: &str) {
-    check!(format!("a store where {what}: check must panic"), accepts(bug), false);
+    check!(
+        format!("a store where {what}: check must panic"),
+        accepts(bug),
+        false
+    );
 }
 
 #[test]
 fn a_correct_store_passes() {
-    check!("a correct store: check must return", accepts(Bug::None), true);
+    check!(
+        "a correct store: check must return",
+        accepts(Bug::None),
+        true
+    );
 }
 
 #[test]
 fn a_delete_missing_from_the_log() {
-    rejects(Bug::DeleteNotLogged, "delete changes memory but not the log");
+    rejects(
+        Bug::DeleteNotLogged,
+        "delete changes memory but not the log",
+    );
 }
 
 #[test]
@@ -183,10 +205,16 @@ fn oldest_table_first() {
 
 #[test]
 fn deletes_lost_by_flush() {
-    rejects(Bug::FlushSkipsDeletes, "flush leaves delete markers out of the table");
+    rejects(
+        Bug::FlushSkipsDeletes,
+        "flush leaves delete markers out of the table",
+    );
 }
 
 #[test]
 fn torn_bytes_left_in_the_log() {
-    rejects(Bug::TornBytesStay, "the torn bytes stay in the log, so writes made after them are lost at a later restart");
+    rejects(
+        Bug::TornBytesStay,
+        "the torn bytes stay in the log, so writes made after them are lost at a later restart",
+    );
 }

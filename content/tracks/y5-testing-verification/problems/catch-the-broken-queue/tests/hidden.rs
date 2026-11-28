@@ -39,7 +39,16 @@ struct Faulty {
 
 #[allow(dead_code)]
 fn faulty(bug: Bug) -> impl Fn(usize) -> Faulty {
-    move |cap| Faulty { bug, cap, items: VecDeque::new(), pops: 0, popped_last: false, ghost: 0, times_full: 0, last_front: None }
+    move |cap| Faulty {
+        bug,
+        cap,
+        items: VecDeque::new(),
+        pops: 0,
+        popped_last: false,
+        ghost: 0,
+        times_full: 0,
+        last_front: None,
+    }
 }
 
 impl BoundedQueue for Faulty {
@@ -55,7 +64,11 @@ impl BoundedQueue for Faulty {
             if self.bug == Bug::FailedPushStillCounts {
                 self.ghost += 1;
             }
-            return Err(if self.bug == Bug::RefusesTheWrongValue { *self.items.back().unwrap() } else { v });
+            return Err(if self.bug == Bug::RefusesTheWrongValue {
+                *self.items.back().unwrap()
+            } else {
+                v
+            });
         }
         if self.bug == Bug::MaxIsRefused && v == u32::MAX {
             return Err(v);
@@ -84,7 +97,8 @@ impl BoundedQueue for Faulty {
             if self.bug == Bug::LenForgetsAPopAfterFull && was_full && self.cap >= 3 {
                 self.ghost += 1;
             }
-            if self.bug == Bug::LosesOrderAfterManyPops && self.pops == 100 && self.items.len() > 1 {
+            if self.bug == Bug::LosesOrderAfterManyPops && self.pops == 100 && self.items.len() > 1
+            {
                 self.items.rotate_left(1);
             }
         }
@@ -115,72 +129,128 @@ impl BoundedQueue for Faulty {
 
 #[test]
 fn accepts_the_same_queue_without_a_bug() {
-    check!("check(the correct version) panics", rejects(faulty(Bug::None)), false);
+    check!(
+        "check(the correct version) panics",
+        rejects(faulty(Bug::None)),
+        false
+    );
 }
 
 #[test]
 fn rejects_wrong_value_handed_back() {
-    check!("a full push returns some other value", rejects(faulty(Bug::RefusesTheWrongValue)), true);
+    check!(
+        "a full push returns some other value",
+        rejects(faulty(Bug::RefusesTheWrongValue)),
+        true
+    );
 }
 
 #[test]
 fn rejects_one_slot_short() {
-    check!("holds cap - 1 items", rejects(faulty(Bug::HoldsOneFewer)), true);
+    check!(
+        "holds cap - 1 items",
+        rejects(faulty(Bug::HoldsOneFewer)),
+        true
+    );
 }
 
 #[test]
 fn rejects_capacity_one_bug() {
-    check!("only capacity 1 is wrong", rejects(faulty(Bug::CapacityOneHoldsTwo)), true);
+    check!(
+        "only capacity 1 is wrong",
+        rejects(faulty(Bug::CapacityOneHoldsTwo)),
+        true
+    );
 }
 
 #[test]
 fn rejects_lost_duplicates() {
-    check!("an equal value pushed twice is stored once", rejects(faulty(Bug::MergesEqualNeighbours)), true);
+    check!(
+        "an equal value pushed twice is stored once",
+        rejects(faulty(Bug::MergesEqualNeighbours)),
+        true
+    );
 }
 
 #[test]
 fn rejects_zero_as_a_sentinel() {
-    check!("popping 0 reports empty", rejects(faulty(Bug::ZeroLooksEmpty)), true);
+    check!(
+        "popping 0 reports empty",
+        rejects(faulty(Bug::ZeroLooksEmpty)),
+        true
+    );
 }
 
 #[test]
 fn rejects_max_as_a_sentinel() {
-    check!("u32::MAX cannot be stored", rejects(faulty(Bug::MaxIsRefused)), true);
+    check!(
+        "u32::MAX cannot be stored",
+        rejects(faulty(Bug::MaxIsRefused)),
+        true
+    );
 }
 
 #[test]
 fn rejects_stale_len() {
-    check!("len drifts after popping from a full queue", rejects(faulty(Bug::LenForgetsAPopAfterFull)), true);
+    check!(
+        "len drifts after popping from a full queue",
+        rejects(faulty(Bug::LenForgetsAPopAfterFull)),
+        true
+    );
 }
 
 #[test]
 fn rejects_wrong_is_empty() {
-    check!("is_empty is true right after any pop", rejects(faulty(Bug::IsEmptyAfterAnyPop)), true);
+    check!(
+        "is_empty is true right after any pop",
+        rejects(faulty(Bug::IsEmptyAfterAnyPop)),
+        true
+    );
 }
 
 #[test]
 fn rejects_a_bug_after_a_hundred_pops() {
-    check!("order breaks at the 100th pop of one queue", rejects(faulty(Bug::LosesOrderAfterManyPops)), true);
+    check!(
+        "order breaks at the 100th pop of one queue",
+        rejects(faulty(Bug::LosesOrderAfterManyPops)),
+        true
+    );
 }
 
 #[test]
 fn rejects_counting_refused_pushes() {
-    check!("a refused push changes len", rejects(faulty(Bug::FailedPushStillCounts)), true);
+    check!(
+        "a refused push changes len",
+        rejects(faulty(Bug::FailedPushStillCounts)),
+        true
+    );
 }
 
 #[test]
 fn rejects_stale_peek_when_empty() {
-    check!("peek on a drained queue shows an old item", rejects(faulty(Bug::PeekStaleAfterDrain)), true);
+    check!(
+        "peek on a drained queue shows an old item",
+        rejects(faulty(Bug::PeekStaleAfterDrain)),
+        true
+    );
 }
 
 #[test]
 fn rejects_the_third_time_full() {
-    check!("order breaks the third time the queue fills", rejects(faulty(Bug::WrapsWrongWhenFullTwice)), true);
+    check!(
+        "order breaks the third time the queue fills",
+        rejects(faulty(Bug::WrapsWrongWhenFullTwice)),
+        true
+    );
 }
 
 #[test]
 fn rejects_a_hidden_maximum() {
-    check!("never holds more than 4, whatever the capacity", rejects(faulty(Bug::BigCapacityIsCut)), true);
+    check!(
+        "never holds more than 4, whatever the capacity",
+        rejects(faulty(Bug::BigCapacityIsCut)),
+        true
+    );
 }
 
 #[test]
@@ -190,16 +260,28 @@ fn is_deterministic() {
     impl BoundedQueue for Recorder<'_> {
         fn push(&mut self, v: u32) -> Result<(), u32> {
             self.2.borrow_mut().push((self.1, v));
-            if self.0.len() == self.1 { return Err(v); }
+            if self.0.len() == self.1 {
+                return Err(v);
+            }
             self.0.push_back(v);
             Ok(())
         }
-        fn pop(&mut self) -> Option<u32> { self.0.pop_front() }
-        fn peek(&self) -> Option<u32> { self.0.front().copied() }
-        fn len(&self) -> usize { self.0.len() }
+        fn pop(&mut self) -> Option<u32> {
+            self.0.pop_front()
+        }
+        fn peek(&self) -> Option<u32> {
+            self.0.front().copied()
+        }
+        fn len(&self) -> usize {
+            self.0.len()
+        }
     }
     let (a, b) = (RefCell::new(Vec::new()), RefCell::new(Vec::new()));
     check(|c| Recorder(VecDeque::new(), c, &a));
     check(|c| Recorder(VecDeque::new(), c, &b));
-    check!("two runs push the same values in the same order", *a.borrow() == *b.borrow(), true);
+    check!(
+        "two runs push the same values in the same order",
+        *a.borrow() == *b.borrow(),
+        true
+    );
 }

@@ -12,7 +12,11 @@ fn capacity_is_a_const() {
 #[test]
 fn empty_ring() {
     let r: Ring<i32, 3> = Ring::new();
-    check!(r#"Ring<i32, 3>::new()"#, (r.len(), r.iter().count()), (0, 0));
+    check!(
+        r#"Ring<i32, 3>::new()"#,
+        (r.len(), r.iter().count()),
+        (0, 0)
+    );
 }
 
 #[test]
@@ -21,19 +25,35 @@ fn wraps_many_times() {
     for i in 0..10 {
         r.push(i);
     }
-    check!(r#"Ring<u32, 3>: push 0..10"#, (r.len(), r.iter().copied().collect::<Vec<_>>()), (3, vec![7, 8, 9]));
+    check!(
+        r#"Ring<u32, 3>: push 0..10"#,
+        (r.len(), r.iter().copied().collect::<Vec<_>>()),
+        (3, vec![7, 8, 9])
+    );
 }
 
 #[test]
 fn zero_capacity_tokens() {
     let mut r: Ring<Token, 0> = Ring::new();
-    check!(r#"Ring<Token, 0>: push Token(9)"#, r.push(Token(9)).map(|t| t.0), Some(9));
+    check!(
+        r#"Ring<Token, 0>: push Token(9)"#,
+        r.push(Token(9)).map(|t| t.0),
+        Some(9)
+    );
 }
 
 #[test]
 fn capacity_one() {
     let mut r: Ring<char, 1> = Ring::new();
-    check!(r#"Ring<char, 1>: push a, b"#, (r.push('a'), r.push('b'), r.iter().copied().collect::<String>()), (None, Some('a'), "b".to_string()));
+    check!(
+        r#"Ring<char, 1>: push a, b"#,
+        (
+            r.push('a'),
+            r.push('b'),
+            r.iter().copied().collect::<String>()
+        ),
+        (None, Some('a'), "b".to_string())
+    );
 }
 
 #[test]
@@ -44,7 +64,11 @@ fn concat_empty() {
 
 #[test]
 fn concat_turbofish() {
-    check!(r#"concat::<char, 1, 2, 3>(['a'], ['b', 'c'])"#, concat::<char, 1, 2, 3>(['a'], ['b', 'c']), ['a', 'b', 'c']);
+    check!(
+        r#"concat::<char, 1, 2, 3>(['a'], ['b', 'c'])"#,
+        concat::<char, 1, 2, 3>(['a'], ['b', 'c']),
+        ['a', 'b', 'c']
+    );
 }
 
 #[test]
@@ -61,7 +85,11 @@ fn drops_evicted_and_remaining() {
         r.push(rc.clone());
     }
     drop(r);
-    check!(r#"Rc clones through a Ring<Rc<i32>, 2>, then drop it"#, std::rc::Rc::strong_count(&rc), 1);
+    check!(
+        r#"Rc clones through a Ring<Rc<i32>, 2>, then drop it"#,
+        std::rc::Rc::strong_count(&rc),
+        1
+    );
 }
 
 #[test]
@@ -73,11 +101,19 @@ fn random_vs_vecdeque() {
         let n = rng.below(12);
         let xs: Vec<i64> = rng.vec(n, -9, 9);
         for &x in &xs {
-            let want = if model.len() == 4 { model.pop_front() } else { None };
+            let want = if model.len() == 4 {
+                model.pop_front()
+            } else {
+                None
+            };
             model.push_back(x);
             check!(format!("push {xs:?} into Ring<_, 4>"), r.push(x), want);
         }
-        check!(format!("push {xs:?} into Ring<_, 4>"), (r.len(), r.iter().copied().collect::<Vec<_>>()), (model.len(), model.iter().copied().collect::<Vec<_>>()));
+        check!(
+            format!("push {xs:?} into Ring<_, 4>"),
+            (r.len(), r.iter().copied().collect::<Vec<_>>()),
+            (model.len(), model.iter().copied().collect::<Vec<_>>())
+        );
     }
 }
 
@@ -85,9 +121,17 @@ fn random_vs_vecdeque() {
 fn random_concat() {
     let mut rng = anneal_prelude::Rng::new(4511);
     for _ in 0..200 {
-        let a: [i32; 3] = [rng.int(-9, 9) as i32, rng.int(-9, 9) as i32, rng.int(-9, 9) as i32];
+        let a: [i32; 3] = [
+            rng.int(-9, 9) as i32,
+            rng.int(-9, 9) as i32,
+            rng.int(-9, 9) as i32,
+        ];
         let b: [i32; 2] = [rng.int(-9, 9) as i32, rng.int(-9, 9) as i32];
         let c: [i32; 5] = concat(a, b);
-        check!(format!("concat({a:?}, {b:?})"), c.to_vec(), [a.to_vec(), b.to_vec()].concat());
+        check!(
+            format!("concat({a:?}, {b:?})"),
+            c.to_vec(),
+            [a.to_vec(), b.to_vec()].concat()
+        );
     }
 }

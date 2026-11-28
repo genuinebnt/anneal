@@ -66,26 +66,54 @@ fn pairs(v: &[(&str, usize)]) -> Vec<(String, usize)> {
 
 #[test]
 fn counts_sorted() {
-    check!(r#""b a b c a b""#, word_counts("b a b c a b".as_bytes()).unwrap(), pairs(&[("b", 3), ("a", 2), ("c", 1)]));
+    check!(
+        r#""b a b c a b""#,
+        word_counts("b a b c a b".as_bytes()).unwrap(),
+        pairs(&[("b", 3), ("a", 2), ("c", 1)])
+    );
 }
 
 #[test]
 fn non_generic_worker() {
     let f: fn(&mut dyn Read) -> io::Result<Vec<(String, usize)>> = word_counts_dyn;
-    check!(r#"word_counts_dyn as a fn pointer, on a Cursor"#, f(&mut io::Cursor::new("x y x")).unwrap(), pairs(&[("x", 2), ("y", 1)]));
+    check!(
+        r#"word_counts_dyn as a fn pointer, on a Cursor"#,
+        f(&mut io::Cursor::new("x y x")).unwrap(),
+        pairs(&[("x", 2), ("y", 1)])
+    );
 }
 
 #[test]
 fn one_byte_at_a_time() {
-    check!(r#""héllo wörld héllo", one byte per read"#, word_counts(Trickle { data: "héllo wörld héllo".as_bytes(), step: 1 }).unwrap(), pairs(&[("héllo", 2), ("wörld", 1)]));
+    check!(
+        r#""héllo wörld héllo", one byte per read"#,
+        word_counts(Trickle {
+            data: "héllo wörld héllo".as_bytes(),
+            step: 1
+        })
+        .unwrap(),
+        pairs(&[("héllo", 2), ("wörld", 1)])
+    );
 }
 
 #[test]
 fn interrupted_is_retried() {
-    check!(r#""to be or not to be", Interrupted every other read"#, word_counts(Flaky { data: b"to be or not to be", fail_next: false }).unwrap(), pairs(&[("be", 2), ("to", 2), ("not", 1), ("or", 1)]));
+    check!(
+        r#""to be or not to be", Interrupted every other read"#,
+        word_counts(Flaky {
+            data: b"to be or not to be",
+            fail_next: false
+        })
+        .unwrap(),
+        pairs(&[("be", 2), ("to", 2), ("not", 1), ("or", 1)])
+    );
 }
 
 #[test]
 fn invalid_utf8() {
-    check!(r#"bytes [0x66, 0xFF]"#, word_counts(&[0x66u8, 0xFF][..]).map_err(|e| e.kind()), Err(io::ErrorKind::InvalidData));
+    check!(
+        r#"bytes [0x66, 0xFF]"#,
+        word_counts(&[0x66u8, 0xFF][..]).map_err(|e| e.kind()),
+        Err(io::ErrorKind::InvalidData)
+    );
 }

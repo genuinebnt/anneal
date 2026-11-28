@@ -1202,10 +1202,7 @@ impl Engine {
             "ZREM" => {
                 let mut removed = 0;
                 if let Some(set) = self.sorted(&args[1], false)? {
-                    removed = args[2..]
-                        .iter()
-                        .filter(|m| set.remove(m).is_some())
-                        .count();
+                    removed = args[2..].iter().filter(|m| set.remove(m).is_some()).count();
                 }
                 if removed > 0 {
                     self.after_write(&args[1]);
@@ -1531,7 +1528,10 @@ impl Core {
     /// A command for the keyspace alone.
     fn apply(&mut self, args: &[Vec<u8>], now: u64) -> Frame {
         let frame = self.engine.execute(args, now);
-        if !matches!(upper(&args[0]).as_str(), "GET" | "LRANGE" | "EXISTS" | "PING") {
+        if !matches!(
+            upper(&args[0]).as_str(),
+            "GET" | "LRANGE" | "EXISTS" | "PING"
+        ) {
             if let Some(key) = args.get(1) {
                 self.engine.changed.push(key.clone());
             }

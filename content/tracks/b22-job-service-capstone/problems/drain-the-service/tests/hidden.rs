@@ -5,17 +5,22 @@ use std::time::Duration;
 
 #[allow(dead_code)]
 pub fn run<F: std::future::Future>(f: F) -> F::Output {
-    tokio::runtime::Builder::new_current_thread().enable_time().start_paused(true).build().unwrap().block_on(f)
+    tokio::runtime::Builder::new_current_thread()
+        .enable_time()
+        .start_paused(true)
+        .build()
+        .unwrap()
+        .block_on(f)
 }
 
 #[allow(unused_imports)]
-use axum::Router;
-#[allow(unused_imports)]
-use axum::body::{Body, to_bytes};
+use axum::body::{to_bytes, Body};
 #[allow(unused_imports)]
 use axum::http::{HeaderMap, Request};
 #[allow(unused_imports)]
-use serde_json::{Value, json};
+use axum::Router;
+#[allow(unused_imports)]
+use serde_json::{json, Value};
 #[allow(unused_imports)]
 use tower::ServiceExt;
 
@@ -33,12 +38,20 @@ impl Reply {
     }
 
     pub fn header(&self, name: &str) -> Option<String> {
-        self.headers.get(name).map(|v| String::from_utf8_lossy(v.as_bytes()).into_owned())
+        self.headers
+            .get(name)
+            .map(|v| String::from_utf8_lossy(v.as_bytes()).into_owned())
     }
 
     /// (status, error code)
     pub fn error(&self) -> (u16, String) {
-        (self.status, self.json()["error"]["code"].as_str().unwrap_or("<no error code>").to_string())
+        (
+            self.status,
+            self.json()["error"]["code"]
+                .as_str()
+                .unwrap_or("<no error code>")
+                .to_string(),
+        )
     }
 }
 
@@ -48,7 +61,13 @@ pub fn failure(status: u16, code: &str) -> (u16, String) {
 }
 
 #[allow(dead_code)]
-pub async fn send(app: &Router, method: &str, uri: &str, headers: &[(&str, &str)], body: &str) -> Reply {
+pub async fn send(
+    app: &Router,
+    method: &str,
+    uri: &str,
+    headers: &[(&str, &str)],
+    body: &str,
+) -> Reply {
     let mut request = Request::builder().method(method).uri(uri);
     for (name, value) in headers {
         request = request.header(*name, *value);
@@ -59,9 +78,15 @@ pub async fn send(app: &Router, method: &str, uri: &str, headers: &[(&str, &str)
         let status = response.status().as_u16();
         let headers = response.headers().clone();
         let bytes = to_bytes(response.into_body(), 1 << 22).await.unwrap();
-        Reply { status, headers, body: String::from_utf8_lossy(&bytes).into_owned() }
+        Reply {
+            status,
+            headers,
+            body: String::from_utf8_lossy(&bytes).into_owned(),
+        }
     };
-    tokio::time::timeout(std::time::Duration::from_secs(3600), exchange).await.expect("the response did not finish")
+    tokio::time::timeout(std::time::Duration::from_secs(3600), exchange)
+        .await
+        .expect("the response did not finish")
 }
 
 #[allow(dead_code)]
@@ -81,7 +106,13 @@ pub fn job_json(source: &str, work_ms: u64) -> String {
 
 #[allow(dead_code)]
 pub fn spec(source: &str, work_ms: u64) -> Spec {
-    Spec { source: source.to_string(), width: 10, height: 20, format: "png".to_string(), work_ms }
+    Spec {
+        source: source.to_string(),
+        width: 10,
+        height: 20,
+        format: "png".to_string(),
+        work_ms,
+    }
 }
 
 #[allow(unused_imports)]
@@ -93,7 +124,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 #[allow(unused_imports)]
 use std::sync::{Arc, Mutex};
 #[allow(unused_imports)]
-use tokio::time::{Instant, sleep};
+use tokio::time::{sleep, Instant};
 
 #[allow(dead_code)]
 pub fn ms(n: u64) -> Duration {
@@ -136,7 +167,13 @@ pub type Work = Pin<Box<dyn Future<Output = Result<String, String>> + Send>>;
 #[allow(clippy::new_without_default)]
 impl Probe {
     pub fn new() -> Self {
-        Probe { zero: Instant::now(), calls: Default::default(), finished: Default::default(), alive: Default::default(), peak: Default::default() }
+        Probe {
+            zero: Instant::now(),
+            calls: Default::default(),
+            finished: Default::default(),
+            alive: Default::default(),
+            peak: Default::default(),
+        }
     }
 
     pub fn work(&self) -> impl Fn(Spec) -> Work + Send + Sync + 'static + use<> {
@@ -195,7 +232,11 @@ pub fn service(limit: usize) -> (JobService, Probe) {
 #[allow(dead_code)]
 /// Submits a new job and returns its id.
 pub fn add(service: &JobService, source: &str, work_ms: u64) -> u64 {
-    service.submit(source, spec(source, work_ms)).expect("accepted").0.id
+    service
+        .submit(source, spec(source, work_ms))
+        .expect("accepted")
+        .0
+        .id
 }
 
 #[allow(dead_code)]
@@ -217,7 +258,13 @@ pub fn ending(service: &JobService, id: u64) -> (Status, Option<String>, Option<
 
 #[allow(dead_code)]
 pub fn history(service: &JobService, id: u64) -> Vec<&'static str> {
-    service.store().events(id, 0).expect("the job exists").iter().map(|e| e.name).collect()
+    service
+        .store()
+        .events(id, 0)
+        .expect("the job exists")
+        .iter()
+        .map(|e| e.name)
+        .collect()
 }
 
 #[allow(unused_imports)]
@@ -252,8 +299,16 @@ pub enum Got {
 #[allow(dead_code)]
 /// The event the service sends for entry `id` of `job`.
 pub fn event(job: u64, id: u64, status: &str) -> Got {
-    let name = if status == "running" { "started" } else { status };
-    Got::Event(id, format!("job.{name}"), json!({"job_id": job, "status": status}))
+    let name = if status == "running" {
+        "started"
+    } else {
+        status
+    };
+    Got::Event(
+        id,
+        format!("job.{name}"),
+        json!({"job_id": job, "status": status}),
+    )
 }
 
 #[allow(dead_code)]
@@ -262,9 +317,24 @@ pub async fn listen(app: &Router, job: u64, last_event_id: Option<&str>) -> Clie
     if let Some(last) = last_event_id {
         request = request.header("last-event-id", last);
     }
-    let response = tokio::time::timeout(Duration::from_millis(5), app.clone().oneshot(request.body(Body::empty()).unwrap())).await.expect("no response: it must not wait for the job").unwrap();
-    let content_type = response.headers().get("content-type").map(|v| v.to_str().unwrap().to_string()).unwrap_or_default();
-    Client { status: response.status().as_u16(), content_type, body: response.into_body().into_data_stream(), buffer: String::new() }
+    let response = tokio::time::timeout(
+        Duration::from_millis(5),
+        app.clone().oneshot(request.body(Body::empty()).unwrap()),
+    )
+    .await
+    .expect("no response: it must not wait for the job")
+    .unwrap();
+    let content_type = response
+        .headers()
+        .get("content-type")
+        .map(|v| v.to_str().unwrap().to_string())
+        .unwrap_or_default();
+    Client {
+        status: response.status().as_u16(),
+        content_type,
+        body: response.into_body().into_data_stream(),
+        buffer: String::new(),
+    }
 }
 
 #[allow(dead_code)]
@@ -278,7 +348,9 @@ impl Client {
             match tokio::time::timeout(wait, self.body.next()).await {
                 Err(_) => return Err(Silent),
                 Ok(None) => return Ok(None),
-                Ok(Some(bytes)) => self.buffer.push_str(std::str::from_utf8(&bytes.expect("body error")).expect("utf-8")),
+                Ok(Some(bytes)) => self
+                    .buffer
+                    .push_str(std::str::from_utf8(&bytes.expect("body error")).expect("utf-8")),
             }
         }
     }
@@ -291,7 +363,10 @@ impl Client {
                 Ok(Some(text)) => text,
             };
             let (mut id, mut name, mut data) = (None, None, None);
-            for line in text.lines().filter(|l| !l.is_empty() && !l.starts_with(':')) {
+            for line in text
+                .lines()
+                .filter(|l| !l.is_empty() && !l.starts_with(':'))
+            {
                 let (field, value) = line.split_once(':').unwrap_or((line, ""));
                 let value = value.strip_prefix(' ').unwrap_or(value).to_string();
                 match field {
@@ -331,7 +406,13 @@ impl Client {
 
 #[allow(dead_code)]
 pub fn report(total: usize, succeeded: usize, failed: usize, cancelled: usize) -> ShutdownReport {
-    ShutdownReport { total, succeeded, failed, cancelled, unfinished: 0 }
+    ShutdownReport {
+        total,
+        succeeded,
+        failed,
+        cancelled,
+        unfinished: 0,
+    }
 }
 
 #[allow(dead_code)]
@@ -342,7 +423,10 @@ pub fn shutting_down(s: &JobService) -> tokio::task::JoinHandle<ShutdownReport> 
 
 #[allow(dead_code)]
 pub async fn returned(handle: tokio::task::JoinHandle<ShutdownReport>) -> ShutdownReport {
-    tokio::time::timeout(Duration::from_secs(3600), handle).await.expect("shutdown never returned").unwrap()
+    tokio::time::timeout(Duration::from_secs(3600), handle)
+        .await
+        .expect("shutdown never returned")
+        .unwrap()
 }
 
 #[test]
@@ -355,8 +439,20 @@ fn submit_itself_refuses() {
         let reuse = s.submit("a", spec("other", 5)).map(|r| r.1);
         let replay = s.submit("a", spec("a", 5)).map(|r| r.1);
         settle().await;
-        check!("(new key, reused key, retry)", (new, reuse, replay), (Err(ApiError::ShuttingDown), Err(ApiError::KeyReuse), Ok(false)));
-        check!("(jobs, work calls)", (s.store().get(2), p.called().len()), (None, 1));
+        check!(
+            "(new key, reused key, retry)",
+            (new, reuse, replay),
+            (
+                Err(ApiError::ShuttingDown),
+                Err(ApiError::KeyReuse),
+                Ok(false)
+            )
+        );
+        check!(
+            "(jobs, work calls)",
+            (s.store().get(2), p.called().len()),
+            (None, 1)
+        );
     });
 }
 
@@ -367,7 +463,11 @@ fn closing_starts_with_the_first_poll() {
         add(&s, "a", 1_000);
         let waiting = shutting_down(&s);
         settle().await;
-        check!("a submit during the drain", s.submit("b", spec("b", 1)).map(|r| r.1), Err(ApiError::ShuttingDown));
+        check!(
+            "a submit during the drain",
+            s.submit("b", spec("b", 1)).map(|r| r.1),
+            Err(ApiError::ShuttingDown)
+        );
         returned(waiting).await;
     });
 }
@@ -378,8 +478,18 @@ fn bad_requests_stay_bad_requests() {
         let (s, _) = service(1);
         let app = router(s.clone());
         returned(shutting_down(&s)).await;
-        check!("no key", send(&app, "POST", "/v1/jobs", &[], &job_json("a", 1)).await.error(), failure(400, "missing_idempotency_key"));
-        check!("bad job", post_job(&app, "k", "{}").await.error(), failure(422, "invalid_json"));
+        check!(
+            "no key",
+            send(&app, "POST", "/v1/jobs", &[], &job_json("a", 1))
+                .await
+                .error(),
+            failure(400, "missing_idempotency_key")
+        );
+        check!(
+            "bad job",
+            post_job(&app, "k", "{}").await.error(),
+            failure(422, "invalid_json")
+        );
     });
 }
 
@@ -401,8 +511,16 @@ fn cancel_and_follow_during_the_drain() {
         }
         let start = Instant::now();
         check!("report", returned(waiting).await, report(2, 0, 0, 2));
-        check!("cancelling ends the drain early", start.elapsed() < ms(100), true);
-        check!("the follower sees the end", c.rest().await, vec![event(2, 2, "cancelled")]);
+        check!(
+            "cancelling ends the drain early",
+            start.elapsed() < ms(100),
+            true
+        );
+        check!(
+            "the follower sees the end",
+            c.rest().await,
+            vec![event(2, 2, "cancelled")]
+        );
     });
 }
 
@@ -415,11 +533,23 @@ fn giving_up_on_shutdown_stops_no_job() {
         }
         let gave_up = tokio::time::timeout(ms(70), s.shutdown()).await.is_err();
         check!("a 70 ms limit on a 150 ms drain", gave_up, true);
-        check!("still closed", s.submit("d", spec("d", 1)).map(|r| r.1), Err(ApiError::ShuttingDown));
+        check!(
+            "still closed",
+            s.submit("d", spec("d", 1)).map(|r| r.1),
+            Err(ApiError::ShuttingDown)
+        );
         let start = Instant::now();
         let got = returned(shutting_down(&s)).await;
-        check!("second shutdown: (report, extra time)", (got, start.elapsed()), (report(3, 3, 0, 0), ms(80)));
-        check!("all work ran to its end", p.finished.lock().unwrap().len(), 3);
+        check!(
+            "second shutdown: (report, extra time)",
+            (got, start.elapsed()),
+            (report(3, 3, 0, 0), ms(80))
+        );
+        check!(
+            "all work ran to its end",
+            p.finished.lock().unwrap().len(),
+            3
+        );
     });
 }
 
@@ -432,9 +562,21 @@ fn every_caller_waits() {
         settle().await;
         let second = shutting_down(&s);
         settle().await;
-        check!("both still waiting", (first.is_finished(), second.is_finished()), (false, false));
-        check!("both reports", (returned(first).await, returned(second).await), (report(1, 1, 0, 0), report(1, 1, 0, 0)));
-        check!("and once more", returned(shutting_down(&s)).await, report(1, 1, 0, 0));
+        check!(
+            "both still waiting",
+            (first.is_finished(), second.is_finished()),
+            (false, false)
+        );
+        check!(
+            "both reports",
+            (returned(first).await, returned(second).await),
+            (report(1, 1, 0, 0), report(1, 1, 0, 0))
+        );
+        check!(
+            "and once more",
+            returned(shutting_down(&s)).await,
+            report(1, 1, 0, 0)
+        );
     });
 }
 
@@ -452,7 +594,11 @@ fn the_work_is_gone_when_shutdown_returns() {
 
 #[test]
 fn nothing_accepted_is_left_behind() {
-    let runtime = tokio::runtime::Builder::new_multi_thread().worker_threads(4).enable_time().build().unwrap();
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(4)
+        .enable_time()
+        .build()
+        .unwrap();
     runtime.block_on(async {
         for round in 0..400usize {
             let s = JobService::new(4, |_| async {
@@ -496,7 +642,11 @@ fn many_jobs_drain() {
         for i in 0..3_000 {
             add(&s, &format!("{i}"), 1);
         }
-        check!("report", returned(shutting_down(&s)).await, report(3_000, 3_000, 0, 0));
+        check!(
+            "report",
+            returned(shutting_down(&s)).await,
+            report(3_000, 3_000, 0, 0)
+        );
     });
 }
 
@@ -505,7 +655,9 @@ fn random_drains() {
     let mut rng = anneal_prelude::Rng::new(22007);
     for _ in 0..120 {
         let limit = 1 + rng.below(3);
-        let jobs: Vec<(u64, usize)> = (0..rng.below(9)).map(|_| (1 + rng.below(8) as u64, rng.below(3))).collect();
+        let jobs: Vec<(u64, usize)> = (0..rng.below(9))
+            .map(|_| (1 + rng.below(8) as u64, rng.below(3)))
+            .collect();
         let at = rng.below(20) as u64;
         // Slots are taken in id order, and the drain ends with the last job (or at once, if all are done).
         let mut free = vec![0u64; limit];
@@ -516,7 +668,10 @@ fn random_drains() {
             end = end.max(*slot);
         }
         let count = |k| jobs.iter().filter(|j| j.1 == k).count();
-        let want = (report(jobs.len(), count(0), count(1) + count(2), 0), end.max(at));
+        let want = (
+            report(jobs.len(), count(0), count(1) + count(2), 0),
+            end.max(at),
+        );
         let got = run(async {
             let (s, _) = service(limit);
             let start = Instant::now();
@@ -529,7 +684,11 @@ fn random_drains() {
             let r = returned(shutting_down(&s)).await;
             (r, start.elapsed().as_millis() as u64)
         });
-        check!(format!("limit {limit}, (ms, kind) {jobs:?}, shutdown at {at} ms: (report, end ms)"), got, want);
+        check!(
+            format!("limit {limit}, (ms, kind) {jobs:?}, shutdown at {at} ms: (report, end ms)"),
+            got,
+            want
+        );
     }
 }
 
@@ -554,12 +713,20 @@ fn closing_cannot_slip_between_the_check_and_the_creation() {
             *slot.lock().unwrap() = Some(thread);
         });
         let accepted = usize::from(s.submit("a", spec("a", 10)).is_ok());
-        let thread = closer.lock().unwrap().take().expect("submit did not call the on_admit hook for a new job");
+        let thread = closer
+            .lock()
+            .unwrap()
+            .take()
+            .expect("submit did not call the on_admit hook for a new job");
         if let Some(report) = thread.join().expect("shutdown panicked") {
             check!("a shutdown that returned while \"a\" was being admitted: (jobs in its report, jobs accepted)", report.total, accepted);
         }
         let report = returned(shutting_down(&s)).await;
-        check!("in the end: (jobs in the report, jobs accepted)", report.total, accepted);
+        check!(
+            "in the end: (jobs in the report, jobs accepted)",
+            report.total,
+            accepted
+        );
     });
 }
 
@@ -577,7 +744,11 @@ fn the_admission_hook_is_only_for_new_jobs() {
         let _ = s.submit("a", spec("other", 1));
         returned(shutting_down(&s)).await;
         let _ = s.submit("late", spec("late", 1));
-        check!("hook calls for one new job, a retry, a reused key and a refused key", calls.load(Ordering::SeqCst), 1);
+        check!(
+            "hook calls for one new job, a retry, a reused key and a refused key",
+            calls.load(Ordering::SeqCst),
+            1
+        );
     });
 }
 
@@ -596,12 +767,32 @@ fn a_queued_job_with_a_cancel_takes_any_finish() {
         store.finish(2, Outcome::Failed("boom".into())),
         store.finish(3, Outcome::Cancelled),
     );
-    check!("finish of three queued jobs after a cancel: (success, failure, cancel)", finished, (true, true, true));
+    check!(
+        "finish of three queued jobs after a cancel: (success, failure, cancel)",
+        finished,
+        (true, true, true)
+    );
     for id in 1..=3 {
         let job = store.get(id).unwrap();
-        check!(format!("job {id}: (status, output, error)"), (job.status, job.output, job.error), (Status::Cancelled, None, None));
+        check!(
+            format!("job {id}: (status, output, error)"),
+            (job.status, job.output, job.error),
+            (Status::Cancelled, None, None)
+        );
     }
-    let names: Vec<_> = store.events(1, 0).unwrap().into_iter().map(|e| e.name).collect();
+    let names: Vec<_> = store
+        .events(1, 0)
+        .unwrap()
+        .into_iter()
+        .map(|e| e.name)
+        .collect();
     check!("job 1 history", names, vec!["job.queued", "job.cancelled"]);
-    check!("a queued job without a cancel still refuses a success", { store.submit("d", spec("d", 1)).unwrap(); store.finish(4, Outcome::Succeeded("x".into())) }, false);
+    check!(
+        "a queued job without a cancel still refuses a success",
+        {
+            store.submit("d", spec("d", 1)).unwrap();
+            store.finish(4, Outcome::Succeeded("x".into()))
+        },
+        false
+    );
 }

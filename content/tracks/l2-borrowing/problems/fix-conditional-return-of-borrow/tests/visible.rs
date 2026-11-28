@@ -26,7 +26,11 @@ fn depth(root: &mut Node, path: &str) -> usize {
         }
         d += 1;
     }
-    if std::ptr::eq(cur, target) { d } else { usize::MAX }
+    if std::ptr::eq(cur, target) {
+        d
+    } else {
+        usize::MAX
+    }
 }
 
 fn words(xs: &[&str]) -> Vec<String> {
@@ -36,7 +40,11 @@ fn words(xs: &[&str]) -> Vec<String> {
 #[test]
 fn deepest_example() {
     let mut root = build(&["car", "cat"]);
-    check!(r#"trie {car, cat}; path "cart""#, depth(&mut root, "cart"), 3);
+    check!(
+        r#"trie {car, cat}; path "cart""#,
+        depth(&mut root, "cart"),
+        3
+    );
 }
 
 #[test]
@@ -48,19 +56,41 @@ fn deepest_missing_first() {
 #[test]
 fn grow_one_node_at_a_time() {
     let mut root = Node::default();
-    check!(r#"trie {}; grow "ab" three times"#, (grow(&mut root, "ab").count, grow(&mut root, "ab").count, grow(&mut root, "ab").count), (1, 1, 2));
+    check!(
+        r#"trie {}; grow "ab" three times"#,
+        (
+            grow(&mut root, "ab").count,
+            grow(&mut root, "ab").count,
+            grow(&mut root, "ab").count
+        ),
+        (1, 1, 2)
+    );
 }
 
 #[test]
 fn first_long() {
     let mut v = words(&["a", "long", "longer"]);
-    check!(r#"["a", "long", "longer"], n 2: append "!""#, { first_long_or_push(&mut v, 2).push('!'); v }, words(&["a", "long!", "longer"]));
+    check!(
+        r#"["a", "long", "longer"], n 2: append "!""#,
+        {
+            first_long_or_push(&mut v, 2).push('!');
+            v
+        },
+        words(&["a", "long!", "longer"])
+    );
 }
 
 #[test]
 fn fallback() {
     let mut v = words(&["a"]);
-    check!(r#"["a"], n 5: append "?""#, { first_long_or_push(&mut v, 5).push('?'); v }, words(&["a", "fallback?"]));
+    check!(
+        r#"["a"], n 5: append "?""#,
+        {
+            first_long_or_push(&mut v, 5).push('?');
+            v
+        },
+        words(&["a", "fallback?"])
+    );
 }
 
 #[test]

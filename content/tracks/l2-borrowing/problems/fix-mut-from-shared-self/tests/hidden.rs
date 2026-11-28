@@ -3,7 +3,11 @@ use solution::*;
 #[test]
 fn empty_warehouse() {
     let mut w = Warehouse::new();
-    check!(r#"new warehouse"#, (w.count_low(1), w.ship_all(), w.log().len(), w.last()), (0, 0, 0, None));
+    check!(
+        r#"new warehouse"#,
+        (w.count_low(1), w.ship_all(), w.log().len(), w.last()),
+        (0, 0, 0, None)
+    );
 }
 
 #[test]
@@ -18,7 +22,11 @@ fn receive_adds_up() {
     let mut w = Warehouse::new();
     w.receive("a", 2);
     w.receive("a", 3);
-    check!(r#"receive a 2, a 3"#, (w.available("a"), w.last()), (5, Some("a")));
+    check!(
+        r#"receive a 2, a 3"#,
+        (w.available("a"), w.last()),
+        (5, Some("a"))
+    );
 }
 
 #[test]
@@ -26,7 +34,11 @@ fn reserve_zero_touches() {
     let mut w = Warehouse::new();
     w.receive("bolt", 10);
     w.receive("nut", 4);
-    check!(r#"receive bolt 10, nut 4; reserve bolt 0"#, (w.reserve("bolt", 0), w.last()), (0, Some("bolt")));
+    check!(
+        r#"receive bolt 10, nut 4; reserve bolt 0"#,
+        (w.reserve("bolt", 0), w.last()),
+        (0, Some("bolt"))
+    );
 }
 
 #[test]
@@ -35,7 +47,11 @@ fn reserve_when_all_reserved() {
     w.receive("bolt", 10);
     w.receive("nut", 4);
     w.reserve("nut", 4);
-    check!(r#"receive bolt 10, nut 4; reserve nut 4, then nut 1"#, (w.reserve("nut", 1), w.last(), w.available("nut")), (0, Some("nut"), 0));
+    check!(
+        r#"receive bolt 10, nut 4; reserve nut 4, then nut 1"#,
+        (w.reserve("nut", 1), w.last(), w.available("nut")),
+        (0, Some("nut"), 0)
+    );
 }
 
 #[test]
@@ -44,7 +60,16 @@ fn ship_twice() {
     w.receive("bolt", 10);
     w.receive("nut", 4);
     w.reserve("bolt", 10);
-    check!(r#"receive bolt 10, nut 4; reserve bolt 10; ship_all twice"#, (w.ship_all(), w.ship_all(), w.available("bolt"), w.log().len()), (1, 0, 0, 1));
+    check!(
+        r#"receive bolt 10, nut 4; reserve bolt 10; ship_all twice"#,
+        (
+            w.ship_all(),
+            w.ship_all(),
+            w.available("bolt"),
+            w.log().len()
+        ),
+        (1, 0, 0, 1)
+    );
 }
 
 #[test]
@@ -57,7 +82,11 @@ fn log_accumulates() {
     w.reserve("bolt", 1);
     w.reserve("nut", 1);
     w.ship_all();
-    check!(r#"receive bolt 10, nut 4; reserve nut 1; ship; reserve bolt 1, nut 1; ship"#, w.log().to_vec(), vec!["nut: 1", "bolt: 1", "nut: 1"]);
+    check!(
+        r#"receive bolt 10, nut 4; reserve nut 1; ship; reserve bolt 1, nut 1; ship"#,
+        w.log().to_vec(),
+        vec!["nut: 1", "bolt: 1", "nut: 1"]
+    );
 }
 
 #[test]
@@ -66,7 +95,11 @@ fn count_low_counts_reserved() {
     w.receive("bolt", 10);
     w.receive("nut", 4);
     w.reserve("bolt", 9);
-    check!(r#"receive bolt 10, nut 4; reserve bolt 9; count_low(2), count_low(5), count_low(0)"#, (w.count_low(2), w.count_low(5), w.count_low(0)), (1, 2, 0));
+    check!(
+        r#"receive bolt 10, nut 4; reserve bolt 9; count_low(2), count_low(5), count_low(0)"#,
+        (w.count_low(2), w.count_low(5), w.count_low(0)),
+        (1, 2, 0)
+    );
 }
 
 #[test]
@@ -76,7 +109,11 @@ fn tag_then_receive() {
     w.receive("nut", 4);
     w.tag_last("!");
     w.receive("bolt", 1);
-    check!(r#"receive bolt 10, nut 4; tag_last "!"; receive bolt 1"#, (w.last(), w.available("bolt")), (Some("bolt"), 11));
+    check!(
+        r#"receive bolt 10, nut 4; tag_last "!"; receive bolt 1"#,
+        (w.last(), w.available("bolt")),
+        (Some("bolt"), 11)
+    );
 }
 
 #[test]
@@ -133,10 +170,18 @@ fn random_vs_model() {
                 }
             }
         }
-        check!(format!("{}; last, log", ops.join(", ")), (w.last(), w.log().to_vec()), (last.as_deref(), log.clone()));
+        check!(
+            format!("{}; last, log", ops.join(", ")),
+            (w.last(), w.log().to_vec()),
+            (last.as_deref(), log.clone())
+        );
         for n in names {
             let want = model.get(n).map_or(0, |s| s.0 - s.1);
-            check!(format!("{}; available({n})", ops.join(", ")), w.available(n), want);
+            check!(
+                format!("{}; available({n})", ops.join(", ")),
+                w.available(n),
+                want
+            );
         }
     }
 }

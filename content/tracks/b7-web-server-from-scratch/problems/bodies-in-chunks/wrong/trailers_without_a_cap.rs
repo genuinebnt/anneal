@@ -26,7 +26,9 @@ fn size_of(line: &[u8]) -> Option<usize> {
     if digits.is_empty() || digits.len() > 8 {
         return None;
     }
-    digits.iter().try_fold(0usize, |n, &d| Some(n * 16 + (d as char).to_digit(16)? as usize))
+    digits.iter().try_fold(0usize, |n, &d| {
+        Some(n * 16 + (d as char).to_digit(16)? as usize)
+    })
 }
 
 pub fn decode(buf: &[u8], max_body: usize) -> Result<Option<(Vec<u8>, usize)>, ChunkError> {
@@ -68,7 +70,8 @@ fn trailers(buf: &[u8], start: usize) -> Result<Option<usize>, ChunkError> {
         // what is left of the section's allowance, keeping two bytes for this line's CRLF
         let room = 0;
         let _ = (start, room);
-        let Some(text) = line(&buf[at..], usize::MAX).map_err(|()| ChunkError::TrailerTooLong)? else {
+        let Some(text) = line(&buf[at..], usize::MAX).map_err(|()| ChunkError::TrailerTooLong)?
+        else {
             return Ok(None);
         };
         at += text.len() + 2;

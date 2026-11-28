@@ -48,7 +48,11 @@ fn huge_n() {
 #[test]
 fn borrows_input() {
     let s = String::from("héllo");
-    check!(r#"prefix points into its input"#, prefix(&s, 2).as_ptr() == s.as_ptr(), true);
+    check!(
+        r#"prefix points into its input"#,
+        prefix(&s, 2).as_ptr() == s.as_ptr(),
+        true
+    );
 }
 
 #[test]
@@ -66,5 +70,9 @@ fn random_vs_brute_force() {
 #[test]
 fn scale_200k_chars() {
     let s = "é".repeat(200_000);
-    check!("s = 200000 × 'é', n = 150000", prefix(&s, 150_000).len(), 300_000);
+    check!(
+        "s = 200000 × 'é', n = 150000",
+        prefix(&s, 150_000).len(),
+        300_000
+    );
 }

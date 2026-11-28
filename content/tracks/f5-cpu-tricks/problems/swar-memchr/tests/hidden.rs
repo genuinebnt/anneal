@@ -2,7 +2,11 @@ use solution::*;
 
 #[test]
 fn exact_above_a_zero() {
-    check!(r#"lane 0 is zero, lane 1 is 0x01 (a borrow would flag it)"#, zero_bytes(0x1111_1111_1111_0100), 0x0000_0000_0000_0080u64);
+    check!(
+        r#"lane 0 is zero, lane 1 is 0x01 (a borrow would flag it)"#,
+        zero_bytes(0x1111_1111_1111_0100),
+        0x0000_0000_0000_0080u64
+    );
 }
 
 #[test]
@@ -17,27 +21,55 @@ fn match_in_first_byte_of_a_word() {
 
 #[test]
 fn match_in_the_tail() {
-    check!(r#"index 18 of 19"#, find_byte(b"abcdefghijklmnopqrX", b'X'), Some(18));
+    check!(
+        r#"index 18 of 19"#,
+        find_byte(b"abcdefghijklmnopqrX", b'X'),
+        Some(18)
+    );
 }
 
 #[test]
 fn zero_needle() {
-    check!(r#"NUL bytes"#, (find_byte(&[1, 2, 3, 4, 5, 6, 7, 8, 0, 9], 0), rfind_byte(&[0, 2, 3, 4, 5, 6, 7, 8, 0, 9], 0), count_byte(&[0; 20], 0)), (Some(8), Some(8), 20));
+    check!(
+        r#"NUL bytes"#,
+        (
+            find_byte(&[1, 2, 3, 4, 5, 6, 7, 8, 0, 9], 0),
+            rfind_byte(&[0, 2, 3, 4, 5, 6, 7, 8, 0, 9], 0),
+            count_byte(&[0; 20], 0)
+        ),
+        (Some(8), Some(8), 20)
+    );
 }
 
 #[test]
 fn high_bytes() {
-    check!(r#"0xFF and 0x80"#, (find_byte(&[0x80, 0xFF, 1, 2, 3, 4, 5, 6, 0xFF], 0xFF), rfind_byte(&[0x80, 0xFF, 1, 2, 3, 4, 5, 6, 0xFF], 0xFF), count_byte(&[0xFF; 17], 0xFF)), (Some(1), Some(8), 17));
+    check!(
+        r#"0xFF and 0x80"#,
+        (
+            find_byte(&[0x80, 0xFF, 1, 2, 3, 4, 5, 6, 0xFF], 0xFF),
+            rfind_byte(&[0x80, 0xFF, 1, 2, 3, 4, 5, 6, 0xFF], 0xFF),
+            count_byte(&[0xFF; 17], 0xFF)
+        ),
+        (Some(1), Some(8), 17)
+    );
 }
 
 #[test]
 fn count_is_exact_with_ones_above_zeros() {
-    check!(r#"needle 0 over bytes 0,1,0,1..."#, count_byte(&[0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1], 0), 8);
+    check!(
+        r#"needle 0 over bytes 0,1,0,1..."#,
+        count_byte(&[0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1], 0),
+        8
+    );
 }
 
 #[test]
 fn rfind_in_a_full_word() {
-    check!(r#"last of several in one word"#, rfind_byte(b"aXbXcXdXeeeeeeee", b'X'), Some(7));
+    check!(
+        r#"last of several in one word"#,
+        rfind_byte(b"aXbXcXdXeeeeeeee", b'X'),
+        Some(7)
+    );
 }
 
 #[test]
@@ -51,7 +83,15 @@ fn random_vs_naive_every_offset() {
                 let f = s.iter().position(|&b| b == needle);
                 let r = s.iter().rposition(|&b| b == needle);
                 let c = s.iter().filter(|&&b| b == needle).count();
-                check!("find/rfind/count agree with a byte loop", (find_byte(s, needle), rfind_byte(s, needle), count_byte(s, needle)), (f, r, c));
+                check!(
+                    "find/rfind/count agree with a byte loop",
+                    (
+                        find_byte(s, needle),
+                        rfind_byte(s, needle),
+                        count_byte(s, needle)
+                    ),
+                    (f, r, c)
+                );
             }
         }
     }
@@ -63,7 +103,12 @@ fn zero_bytes_random_words() {
     for _ in 0..20_000 {
         let mut w = 0u64;
         for lane in 0..8 {
-            let b = match rng.below(4) { 0 => 0, 1 => 1, 2 => 0x80, _ => rng.below(256) as u8 };
+            let b = match rng.below(4) {
+                0 => 0,
+                1 => 1,
+                2 => 0x80,
+                _ => rng.below(256) as u8,
+            };
             w |= (b as u64) << (8 * lane);
         }
         let mut want = 0u64;

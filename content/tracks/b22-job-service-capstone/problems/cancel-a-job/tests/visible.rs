@@ -5,17 +5,22 @@ use std::time::Duration;
 
 #[allow(dead_code)]
 pub fn run<F: std::future::Future>(f: F) -> F::Output {
-    tokio::runtime::Builder::new_current_thread().enable_time().start_paused(true).build().unwrap().block_on(f)
+    tokio::runtime::Builder::new_current_thread()
+        .enable_time()
+        .start_paused(true)
+        .build()
+        .unwrap()
+        .block_on(f)
 }
 
 #[allow(unused_imports)]
-use axum::Router;
-#[allow(unused_imports)]
-use axum::body::{Body, to_bytes};
+use axum::body::{to_bytes, Body};
 #[allow(unused_imports)]
 use axum::http::{HeaderMap, Request};
 #[allow(unused_imports)]
-use serde_json::{Value, json};
+use axum::Router;
+#[allow(unused_imports)]
+use serde_json::{json, Value};
 #[allow(unused_imports)]
 use tower::ServiceExt;
 
@@ -33,12 +38,20 @@ impl Reply {
     }
 
     pub fn header(&self, name: &str) -> Option<String> {
-        self.headers.get(name).map(|v| String::from_utf8_lossy(v.as_bytes()).into_owned())
+        self.headers
+            .get(name)
+            .map(|v| String::from_utf8_lossy(v.as_bytes()).into_owned())
     }
 
     /// (status, error code)
     pub fn error(&self) -> (u16, String) {
-        (self.status, self.json()["error"]["code"].as_str().unwrap_or("<no error code>").to_string())
+        (
+            self.status,
+            self.json()["error"]["code"]
+                .as_str()
+                .unwrap_or("<no error code>")
+                .to_string(),
+        )
     }
 }
 
@@ -48,7 +61,13 @@ pub fn failure(status: u16, code: &str) -> (u16, String) {
 }
 
 #[allow(dead_code)]
-pub async fn send(app: &Router, method: &str, uri: &str, headers: &[(&str, &str)], body: &str) -> Reply {
+pub async fn send(
+    app: &Router,
+    method: &str,
+    uri: &str,
+    headers: &[(&str, &str)],
+    body: &str,
+) -> Reply {
     let mut request = Request::builder().method(method).uri(uri);
     for (name, value) in headers {
         request = request.header(*name, *value);
@@ -59,9 +78,15 @@ pub async fn send(app: &Router, method: &str, uri: &str, headers: &[(&str, &str)
         let status = response.status().as_u16();
         let headers = response.headers().clone();
         let bytes = to_bytes(response.into_body(), 1 << 22).await.unwrap();
-        Reply { status, headers, body: String::from_utf8_lossy(&bytes).into_owned() }
+        Reply {
+            status,
+            headers,
+            body: String::from_utf8_lossy(&bytes).into_owned(),
+        }
     };
-    tokio::time::timeout(std::time::Duration::from_secs(3600), exchange).await.expect("the response did not finish")
+    tokio::time::timeout(std::time::Duration::from_secs(3600), exchange)
+        .await
+        .expect("the response did not finish")
 }
 
 #[allow(dead_code)]
@@ -81,7 +106,13 @@ pub fn job_json(source: &str, work_ms: u64) -> String {
 
 #[allow(dead_code)]
 pub fn spec(source: &str, work_ms: u64) -> Spec {
-    Spec { source: source.to_string(), width: 10, height: 20, format: "png".to_string(), work_ms }
+    Spec {
+        source: source.to_string(),
+        width: 10,
+        height: 20,
+        format: "png".to_string(),
+        work_ms,
+    }
 }
 
 #[allow(unused_imports)]
@@ -93,7 +124,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 #[allow(unused_imports)]
 use std::sync::{Arc, Mutex};
 #[allow(unused_imports)]
-use tokio::time::{Instant, sleep};
+use tokio::time::{sleep, Instant};
 
 #[allow(dead_code)]
 pub fn ms(n: u64) -> Duration {
@@ -136,7 +167,13 @@ pub type Work = Pin<Box<dyn Future<Output = Result<String, String>> + Send>>;
 #[allow(clippy::new_without_default)]
 impl Probe {
     pub fn new() -> Self {
-        Probe { zero: Instant::now(), calls: Default::default(), finished: Default::default(), alive: Default::default(), peak: Default::default() }
+        Probe {
+            zero: Instant::now(),
+            calls: Default::default(),
+            finished: Default::default(),
+            alive: Default::default(),
+            peak: Default::default(),
+        }
     }
 
     pub fn work(&self) -> impl Fn(Spec) -> Work + Send + Sync + 'static + use<> {
@@ -195,7 +232,11 @@ pub fn service(limit: usize) -> (JobService, Probe) {
 #[allow(dead_code)]
 /// Submits a new job and returns its id.
 pub fn add(service: &JobService, source: &str, work_ms: u64) -> u64 {
-    service.submit(source, spec(source, work_ms)).expect("accepted").0.id
+    service
+        .submit(source, spec(source, work_ms))
+        .expect("accepted")
+        .0
+        .id
 }
 
 #[allow(dead_code)]
@@ -217,7 +258,13 @@ pub fn ending(service: &JobService, id: u64) -> (Status, Option<String>, Option<
 
 #[allow(dead_code)]
 pub fn history(service: &JobService, id: u64) -> Vec<&'static str> {
-    service.store().events(id, 0).expect("the job exists").iter().map(|e| e.name).collect()
+    service
+        .store()
+        .events(id, 0)
+        .expect("the job exists")
+        .iter()
+        .map(|e| e.name)
+        .collect()
 }
 
 #[test]
@@ -226,10 +273,22 @@ fn cancel_a_running_job() {
         let (s, p) = service(1);
         let id = add(&s, "long", 5_000);
         settle().await;
-        check!("cancel is accepted", s.store().cancel(id).map(|j| j.id), Ok(id));
+        check!(
+            "cancel is accepted",
+            s.store().cancel(id).map(|j| j.id),
+            Ok(id)
+        );
         settle().await;
-        check!("(status, work futures alive)", (status(&s, id), p.alive()), (Status::Cancelled, 0));
-        check!("history", history(&s, id), vec!["job.queued", "job.started", "job.cancelled"]);
+        check!(
+            "(status, work futures alive)",
+            (status(&s, id), p.alive()),
+            (Status::Cancelled, 0)
+        );
+        check!(
+            "history",
+            history(&s, id),
+            vec!["job.queued", "job.started", "job.cancelled"]
+        );
     });
 }
 
@@ -242,9 +301,20 @@ fn cancel_a_queued_job() {
         settle().await;
         let _ = s.store().cancel(id);
         settle().await;
-        check!("cancelled without waiting for a slot", status(&s, id), Status::Cancelled);
+        check!(
+            "cancelled without waiting for a slot",
+            status(&s, id),
+            Status::Cancelled
+        );
         sleep(ms(200)).await;
-        check!("it never ran", (p.called(), history(&s, id)), (vec!["first".to_string()], vec!["job.queued", "job.cancelled"]));
+        check!(
+            "it never ran",
+            (p.called(), history(&s, id)),
+            (
+                vec!["first".to_string()],
+                vec!["job.queued", "job.cancelled"]
+            )
+        );
     });
 }
 
@@ -256,9 +326,17 @@ fn over_http() {
         post_job(&app, "k", &job_json("a", 500)).await;
         settle().await;
         let r = send(&app, "POST", "/v1/jobs/1/cancel", &[], "").await;
-        check!("cancel: (status, job id)", (r.status, r.json()["id"].clone()), (202, json!(1)));
+        check!(
+            "cancel: (status, job id)",
+            (r.status, r.json()["id"].clone()),
+            (202, json!(1))
+        );
         settle().await;
-        check!("later", get(&app, "/v1/jobs/1").await.json()["status"].clone(), json!("cancelled"));
+        check!(
+            "later",
+            get(&app, "/v1/jobs/1").await.json()["status"].clone(),
+            json!("cancelled")
+        );
     });
 }
 
@@ -270,7 +348,11 @@ fn a_finished_job_cannot_be_cancelled() {
         sleep(ms(10)).await;
         let app = router(s);
         let r = send(&app, "POST", "/v1/jobs/1/cancel", &[], "").await;
-        check!("cancel after success", r.error(), failure(409, "not_cancellable"));
+        check!(
+            "cancel after success",
+            r.error(),
+            failure(409, "not_cancellable")
+        );
     });
 }
 
@@ -278,6 +360,10 @@ fn a_finished_job_cannot_be_cancelled() {
 fn an_unknown_job() {
     run(async {
         let (s, _) = service(1);
-        check!("cancel(5) on an empty store", s.store().cancel(5), Err(ApiError::NotFound("5".to_string())));
+        check!(
+            "cancel(5) on an empty store",
+            s.store().cancel(5),
+            Err(ApiError::NotFound("5".to_string()))
+        );
     });
 }

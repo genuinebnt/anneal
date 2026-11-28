@@ -26,7 +26,10 @@ pub struct PrefixLogger {
 
 impl PrefixLogger {
     pub fn new(prefix: &str, inner: BoxLogger) -> Self {
-        PrefixLogger { prefix: prefix.to_string(), inner }
+        PrefixLogger {
+            prefix: prefix.to_string(),
+            inner,
+        }
     }
 }
 
@@ -81,7 +84,6 @@ impl Logger for Tee {
             s.log(level, msg);
         }
     }
-
 }
 
 /// Lets one logger be shared by several wrappers.

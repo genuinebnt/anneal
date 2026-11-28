@@ -13,19 +13,37 @@ fn tokens(sql: &str) -> Result<Vec<T>, SyntaxError> {
 
 #[allow(dead_code)]
 fn bad(problem: Problem, start: usize, end: usize) -> Result<Vec<T>, SyntaxError> {
-    Err(SyntaxError { problem, start, end })
+    Err(SyntaxError {
+        problem,
+        start,
+        end,
+    })
 }
 
 #[test]
 fn words_numbers_and_symbols_with_their_places() {
-    let want = vec![(word("select"), 0, 6), (word("a_1"), 7, 10), (T::Symbol("<="), 10, 12), (T::Number(42), 12, 14), (T::Symbol(";"), 14, 15)];
+    let want = vec![
+        (word("select"), 0, 6),
+        (word("a_1"), 7, 10),
+        (T::Symbol("<="), 10, 12),
+        (T::Number(42), 12, 14),
+        (T::Symbol(";"), 14, 15),
+    ];
     check!("SELECT A_1<=42;", lex("SELECT A_1<=42;"), Ok(want));
 }
 
 #[test]
 fn a_text_with_quotes_inside() {
-    check!("'It''s Ok'", lex("'It''s Ok'"), Ok(vec![(T::Text("It's Ok".into()), 0, 10)]));
-    check!("an empty text", tokens("''"), Ok(vec![T::Text(String::new())]));
+    check!(
+        "'It''s Ok'",
+        lex("'It''s Ok'"),
+        Ok(vec![(T::Text("It's Ok".into()), 0, 10)])
+    );
+    check!(
+        "an empty text",
+        tokens("''"),
+        Ok(vec![T::Text(String::new())])
+    );
 }
 
 #[test]
@@ -43,5 +61,9 @@ fn a_character_that_starts_nothing() {
 #[test]
 fn text_and_numbers_that_go_wrong() {
     check!("open", tokens("x 'oops"), bad(Problem::UnclosedText, 2, 7));
-    check!("huge", tokens("9223372036854775808"), bad(Problem::NumberTooLarge, 0, 19));
+    check!(
+        "huge",
+        tokens("9223372036854775808"),
+        bad(Problem::NumberTooLarge, 0, 19)
+    );
 }

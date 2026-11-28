@@ -1202,10 +1202,7 @@ impl Engine {
             "ZREM" => {
                 let mut removed = 0;
                 if let Some(set) = self.sorted(&args[1], false)? {
-                    removed = args[2..]
-                        .iter()
-                        .filter(|m| set.remove(m).is_some())
-                        .count();
+                    removed = args[2..].iter().filter(|m| set.remove(m).is_some()).count();
                 }
                 if removed > 0 {
                     self.after_write(&args[1]);
@@ -1281,7 +1278,12 @@ impl Engine {
         let bad_cursor = || error("ERR invalid cursor");
         let after: Option<usize> = match args[1].as_slice() {
             b"0" => None,
-            other => Some(std::str::from_utf8(other).ok().and_then(|s| s.parse().ok()).ok_or_else(bad_cursor)?),
+            other => Some(
+                std::str::from_utf8(other)
+                    .ok()
+                    .and_then(|s| s.parse().ok())
+                    .ok_or_else(bad_cursor)?,
+            ),
         };
         let (mut count, mut pattern) = (10, None);
         for option in args[2..].chunks(2) {

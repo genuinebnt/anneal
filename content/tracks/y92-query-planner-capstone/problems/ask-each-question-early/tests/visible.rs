@@ -32,14 +32,25 @@ fn join(c: Cond, a: Logical, b: Logical) -> Logical {
 #[test]
 fn tables_a_condition_reads() {
     check!("t0 = t3", tables_of(&same(0, 3)), 0b1001);
-    check!("any(t1, t2)", tables_of(&Cond::Any(vec![small(1), small(2)])), 0b110);
+    check!(
+        "any(t1, t2)",
+        tables_of(&Cond::Any(vec![small(1), small(2)])),
+        0b110
+    );
     check!("all of nothing", tables_of(&Cond::All(vec![])), 0);
 }
 
 #[test]
 fn each_condition_sinks_to_its_table_and_equalities_become_joins() {
-    let plan = filter(Cond::All(vec![same(0, 1), small(0), small(1)]), cross(scan(0), scan(1)));
-    let want = join(same(0, 1), filter(small(0), scan(0)), filter(small(1), scan(1)));
+    let plan = filter(
+        Cond::All(vec![same(0, 1), small(0), small(1)]),
+        cross(scan(0), scan(1)),
+    );
+    let want = join(
+        same(0, 1),
+        filter(small(0), scan(0)),
+        filter(small(1), scan(1)),
+    );
     check!(format!("{plan:?}"), push_down(&plan), want);
 }
 
@@ -53,7 +64,11 @@ fn a_condition_stops_at_the_lowest_node_with_all_its_tables() {
 #[test]
 fn nothing_to_move() {
     check!("one table", push_down(&scan(5)), scan(5));
-    check!("a cross product", push_down(&cross(scan(0), scan(1))), cross(scan(0), scan(1)));
+    check!(
+        "a cross product",
+        push_down(&cross(scan(0), scan(1))),
+        cross(scan(0), scan(1))
+    );
 }
 
 #[test]
@@ -63,5 +78,9 @@ fn two_parts_for_one_table_share_a_filter() {
     let pushed = push_down(&plan);
     let ok = matches!(&pushed, Logical::Filter(Cond::All(parts), input)
         if parts.len() == 2 && parts.contains(&small(0)) && parts.contains(&other) && **input == scan(0));
-    check!(format!("{pushed:?}: one Filter with an All of the two parts"), ok, true);
+    check!(
+        format!("{pushed:?}: one Filter with an All of the two parts"),
+        ok,
+        true
+    );
 }

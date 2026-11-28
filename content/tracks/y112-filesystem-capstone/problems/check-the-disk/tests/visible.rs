@@ -2,7 +2,11 @@ use solution::Problem::*;
 use solution::*;
 use std::collections::{BTreeMap, HashSet};
 
-const G: Geometry = Geometry { total_blocks: 96, inode_count: 32, journal_blocks: 16 };
+const G: Geometry = Geometry {
+    total_blocks: 96,
+    inode_count: 32,
+    journal_blocks: 16,
+};
 
 /// /d with the files /d/f (3 blocks) and /d/g (1 block), the empty directory /d/sub and the file /top (1 block).
 /// The inode numbers: / 1, /d 2, /d/f 3, /d/g 4, /d/sub 5, /top 6.
@@ -33,7 +37,8 @@ fn edit_inode(fs: &mut Fs<MemDisk>, ino: u32, change: impl FnOnce(&mut Inode)) {
 
 fn inode_bit(fs: &mut Fs<MemDisk>, ino: u32, value: bool) {
     let start = fs.superblock().ibm_start;
-    fs.tx(|fs| fs.set_bit(start, u64::from(ino), value)).unwrap();
+    fs.tx(|fs| fs.set_bit(start, u64::from(ino), value))
+        .unwrap();
 }
 
 fn block_bit(fs: &mut Fs<MemDisk>, block: u64, value: bool) {
@@ -55,7 +60,9 @@ fn files(fs: &mut Fs<MemDisk>) -> BTreeMap<String, (u64, Vec<u8>)> {
     let mut seen = HashSet::new();
     let mut queue = vec![String::new()];
     while let Some(dir) = queue.pop() {
-        let Ok(names) = fs.readdir(&format!("{dir}/")) else { continue };
+        let Ok(names) = fs.readdir(&format!("{dir}/")) else {
+            continue;
+        };
         for (name, ino) in names {
             let path = format!("{dir}/{name}");
             match fs.stat(&path) {
@@ -89,7 +96,15 @@ fn a_healthy_tree_has_no_problems() {
 fn a_wrong_link_count_is_found_and_fixed() {
     let mut fs = tree();
     edit_inode(&mut fs, 3, |i| i.nlink = 7);
-    check!("found", problems(&mut fs), vec![LinkCount { ino: 3, stored: 7, found: 1 }]);
+    check!(
+        "found",
+        problems(&mut fs),
+        vec![LinkCount {
+            ino: 3,
+            stored: 7,
+            found: 1
+        }]
+    );
     check!("repaired", fs.fsck(true).map(|r| r.repaired), Ok(1));
     check!("now clean", problems(&mut fs), vec![]);
 }
@@ -100,7 +115,11 @@ fn a_leaked_block_and_a_block_marked_free() {
     let used = first_block(&mut fs, 4);
     block_bit(&mut fs, used, false);
     block_bit(&mut fs, 95, true);
-    check!("found", problems(&mut fs), vec![UnmarkedBlock { block: used }, LeakedBlock { block: 95 }]);
+    check!(
+        "found",
+        problems(&mut fs),
+        vec![UnmarkedBlock { block: used }, LeakedBlock { block: 95 }]
+    );
     check!("repaired", fs.fsck(true).map(|r| r.repaired), Ok(2));
     check!("now clean", problems(&mut fs), vec![]);
 }
@@ -127,8 +146,24 @@ fn a_directory_that_cannot_be_read_costs_nothing() {
     .unwrap();
     let free = fs.free_blocks().unwrap();
     let report = fs.fsck(true).unwrap();
-    check!("the bad directory", report.problems.contains(&BadDirectory { ino: 2 }), true);
-    check!("its files are orphans for now", report.problems.contains(&OrphanInode { ino: 3 }), true);
-    check!("but nothing is freed", (report.repaired, fs.free_blocks()), (0, Ok(free)));
-    check!("the hidden file is intact", fs.load_inode(3).map(|i| i.size), Ok(3 * BS as u64));
+    check!(
+        "the bad directory",
+        report.problems.contains(&BadDirectory { ino: 2 }),
+        true
+    );
+    check!(
+        "its files are orphans for now",
+        report.problems.contains(&OrphanInode { ino: 3 }),
+        true
+    );
+    check!(
+        "but nothing is freed",
+        (report.repaired, fs.free_blocks()),
+        (0, Ok(free))
+    );
+    check!(
+        "the hidden file is intact",
+        fs.load_inode(3).map(|i| i.size),
+        Ok(3 * BS as u64)
+    );
 }

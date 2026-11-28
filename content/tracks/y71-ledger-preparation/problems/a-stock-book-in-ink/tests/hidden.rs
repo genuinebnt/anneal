@@ -9,7 +9,11 @@ fn undo_is_judged_by_todays_stock() {
     let mut book = StockBook::new();
     book.receive("nut", 10).unwrap();
     book.ship("nut", 10).unwrap();
-    check!("all gone", book.undo(0), Err(Refused::Short { have: 0, need: 10 }));
+    check!(
+        "all gone",
+        book.undo(0),
+        Err(Refused::Short { have: 0, need: 10 })
+    );
     book.receive("nut", 10).unwrap();
     check!("new goods cover it", book.undo(0), Ok(3));
     check!("stock", book.stock("nut"), 0);
@@ -20,9 +24,17 @@ fn items_are_separate() {
     let mut book = StockBook::new();
     book.receive("nut", 3).unwrap();
     book.receive("bolt", 8).unwrap();
-    check!("ship nuts", book.ship("nut", 4), Err(Refused::Short { have: 3, need: 4 }));
+    check!(
+        "ship nuts",
+        book.ship("nut", 4),
+        Err(Refused::Short { have: 3, need: 4 })
+    );
     book.ship("nut", 3).unwrap();
-    check!("bolts cannot cover nuts", book.undo(0), Err(Refused::Short { have: 0, need: 3 }));
+    check!(
+        "bolts cannot cover nuts",
+        book.undo(0),
+        Err(Refused::Short { have: 0, need: 3 })
+    );
     check!("bolts untouched", book.stock("bolt"), 8);
 }
 
@@ -37,7 +49,11 @@ fn already_undone_comes_before_short() {
     let mut book = StockBook::new();
     book.receive("nut", 2).unwrap();
     book.undo(0).unwrap();
-    check!("again, with no stock", book.undo(0), Err(Refused::AlreadyUndone));
+    check!(
+        "again, with no stock",
+        book.undo(0),
+        Err(Refused::AlreadyUndone)
+    );
 }
 
 #[test]
@@ -50,13 +66,25 @@ fn big_quantities() {
     book.ship("nut", u32::MAX).unwrap();
     book.undo(0).unwrap();
     check!("after", book.stock("nut"), 3 * u64::from(u32::MAX));
-    check!("last line", book.entries()[6].clone(), Entry::Undo { of: 0, item: s("nut"), change: -i64::from(u32::MAX) });
+    check!(
+        "last line",
+        book.entries()[6].clone(),
+        Entry::Undo {
+            of: 0,
+            item: s("nut"),
+            change: -i64::from(u32::MAX)
+        }
+    );
 }
 
 #[test]
 fn an_entry_number_far_out_of_range() {
     let mut book = StockBook::new();
-    check!("empty book", book.undo(usize::MAX), Err(Refused::NoSuchEntry));
+    check!(
+        "empty book",
+        book.undo(usize::MAX),
+        Err(Refused::NoSuchEntry)
+    );
     book.receive("nut", 1).unwrap();
     check!("one past", book.undo(1), Err(Refused::NoSuchEntry));
 }
@@ -98,7 +126,10 @@ impl Slow {
     fn short(&self, item: &str, need: i64) -> Result<(), Refused> {
         let have = self.stock(item);
         if have < need {
-            return Err(Refused::Short { have: have as u64, need: need as u64 });
+            return Err(Refused::Short {
+                have: have as u64,
+                need: need as u64,
+            });
         }
         Ok(())
     }
@@ -122,11 +153,19 @@ impl Slow {
             Some(Entry::In { item, qty }) => (item.clone(), -i64::from(*qty)),
             Some(Entry::Out { item, qty }) => (item.clone(), i64::from(*qty)),
         };
-        if self.0.iter().any(|e| matches!(e, Entry::Undo { of, .. } if *of == n)) {
+        if self
+            .0
+            .iter()
+            .any(|e| matches!(e, Entry::Undo { of, .. } if *of == n))
+        {
             return Err(Refused::AlreadyUndone);
         }
         self.short(&item, -change)?;
-        self.push(Entry::Undo { of: n, item, change })
+        self.push(Entry::Undo {
+            of: n,
+            item,
+            change,
+        })
     }
 }
 

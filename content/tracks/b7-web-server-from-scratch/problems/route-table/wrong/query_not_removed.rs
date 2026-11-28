@@ -6,7 +6,10 @@ pub struct Params<'path> {
 
 impl Params<'_> {
     pub fn get(&self, name: &str) -> Option<&str> {
-        self.values.iter().find(|(n, _)| n == name).map(|(_, v)| v.as_ref())
+        self.values
+            .iter()
+            .find(|(n, _)| n == name)
+            .map(|(_, v)| v.as_ref())
     }
 
     pub fn len(&self) -> usize {
@@ -49,7 +52,9 @@ impl<T> Route<T> {
                     params.values.push((name.clone(), (*value).into()));
                 }
                 Segment::Rest(name) => {
-                    params.values.push((name.clone(), path.get(i..)?.join("/").into()));
+                    params
+                        .values
+                        .push((name.clone(), path.get(i..)?.join("/").into()));
                     return Some(params);
                 }
             }
@@ -87,10 +92,18 @@ impl<T> Table<T> {
                 }
             })
             .collect();
-        self.routes.push(Route { method: method.to_string(), pattern, value });
+        self.routes.push(Route {
+            method: method.to_string(),
+            pattern,
+            value,
+        });
     }
 
-    pub fn find<'table, 'path>(&'table self, method: &str, path: &'path str) -> Found<'table, 'path, T> {
+    pub fn find<'table, 'path>(
+        &'table self,
+        method: &str,
+        path: &'path str,
+    ) -> Found<'table, 'path, T> {
         let path = path;
         let segments: Vec<&str> = path.split('/').skip(1).collect();
         let mut allowed: Vec<&str> = Vec::new();

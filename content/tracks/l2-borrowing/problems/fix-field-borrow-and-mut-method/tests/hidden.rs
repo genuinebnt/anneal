@@ -6,22 +6,37 @@ fn cut_replaces_clipboard() {
     e.cut();
     e.text.push_str("two");
     e.cut();
-    check!(r#"text "one"; cut; text = "two"; cut"#, (e.clipboard.as_str(), e.text.as_str()), ("two", ""));
+    check!(
+        r#"text "one"; cut; text = "two"; cut"#,
+        (e.clipboard.as_str(), e.text.as_str()),
+        ("two", "")
+    );
 }
 
 #[test]
 fn cut_empty() {
     let mut e = Editor::new("");
     e.cut();
-    check!(r#"text ""; cut"#, e.log().to_vec(), vec!["1. cut 0 bytes".to_string()]);
+    check!(
+        r#"text ""; cut"#,
+        e.log().to_vec(),
+        vec!["1. cut 0 bytes".to_string()]
+    );
 }
 
 #[test]
 fn macros_see_earlier_macros() {
     let mut e = Editor::new("a");
-    e.macros = vec![Macro::Append("a".to_string()), Macro::Replace("aa".to_string(), "b".to_string())];
+    e.macros = vec![
+        Macro::Append("a".to_string()),
+        Macro::Replace("aa".to_string(), "b".to_string()),
+    ];
     e.run_macros();
-    check!(r#"text "a"; [Append "a", Replace "aa" with "b"]"#, e.text.as_str(), "b");
+    check!(
+        r#"text "a"; [Append "a", Replace "aa" with "b"]"#,
+        e.text.as_str(),
+        "b"
+    );
 }
 
 #[test]
@@ -33,14 +48,22 @@ fn macros_kept_in_order() {
     e.text = "X".to_string();
     e.run_macros();
     e.text.push('Z');
-    check!(r#"run once, then add a macro and run"#, e.text.as_str(), "XY!Z");
+    check!(
+        r#"run once, then add a macro and run"#,
+        e.text.as_str(),
+        "XY!Z"
+    );
 }
 
 #[test]
 fn unicode_cut() {
     let mut e = Editor::new("日本");
     e.cut();
-    check!(r#"text "日本"; cut"#, e.log().to_vec(), vec!["1. cut 6 bytes".to_string()]);
+    check!(
+        r#"text "日本"; cut"#,
+        e.log().to_vec(),
+        vec!["1. cut 6 bytes".to_string()]
+    );
 }
 
 #[test]
@@ -48,7 +71,11 @@ fn paste_after_cut_restores() {
     let mut e = Editor::new("abc");
     e.cut();
     e.paste();
-    check!(r#"text "abc"; cut; paste"#, (e.text.as_str(), e.clipboard.as_str()), ("abc", "abc"));
+    check!(
+        r#"text "abc"; cut; paste"#,
+        (e.text.as_str(), e.clipboard.as_str()),
+        ("abc", "abc")
+    );
 }
 
 #[test]
@@ -58,7 +85,13 @@ fn log_numbering_continues() {
     e.paste();
     e.macros = vec![Macro::Upper];
     e.run_macros();
-    check!(r#"cut, paste, run [Upper]"#, e.log().to_vec(), ["1. cut 1 bytes", "2. paste q", "3. upper"].map(String::from).to_vec());
+    check!(
+        r#"cut, paste, run [Upper]"#,
+        e.log().to_vec(),
+        ["1. cut 1 bytes", "2. paste q", "3. upper"]
+            .map(String::from)
+            .to_vec()
+    );
 }
 
 #[test]
@@ -67,7 +100,11 @@ fn macro_pointer_stable() {
     e.macros = vec![Macro::Upper, Macro::Upper];
     let p = e.macros.as_ptr();
     e.run_macros();
-    check!(r#"the macros Vec is the same allocation after run_macros"#, p == e.macros.as_ptr(), true);
+    check!(
+        r#"the macros Vec is the same allocation after run_macros"#,
+        p == e.macros.as_ptr(),
+        true
+    );
 }
 
 #[test]
@@ -94,7 +131,10 @@ fn random_vs_model() {
                     ops.push("paste");
                 }
                 _ => {
-                    e.macros = vec![Macro::Replace("a".to_string(), "b".to_string()), Macro::Append("a".to_string())];
+                    e.macros = vec![
+                        Macro::Replace("a".to_string(), "b".to_string()),
+                        Macro::Append("a".to_string()),
+                    ];
                     e.run_macros();
                     text = text.replace('a', "b") + "a";
                     log.push(format!("{}. replace a with b", log.len() + 1));
@@ -103,7 +143,11 @@ fn random_vs_model() {
                 }
             }
         }
-        check!(format!("text {start:?}; {}", ops.join(", ")), (e.text.clone(), e.clipboard.clone(), e.log().to_vec()), (text, clip, log));
+        check!(
+            format!("text {start:?}; {}", ops.join(", ")),
+            (e.text.clone(), e.clipboard.clone(), e.log().to_vec()),
+            (text, clip, log)
+        );
     }
 }
 

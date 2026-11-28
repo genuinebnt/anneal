@@ -36,7 +36,10 @@ impl Tracker {
     fn close(&self, mut work: Vec<usize>) -> Vec<usize> {
         let mut seen = vec![false; self.silent.len()];
         let mut set = Vec::new();
-        let more: Vec<usize> = work.iter().flat_map(|&at| self.silent[at].clone()).collect();
+        let more: Vec<usize> = work
+            .iter()
+            .flat_map(|&at| self.silent[at].clone())
+            .collect();
         work.extend(more);
         while let Some(at) = work.pop() {
             if std::mem::replace(&mut seen[at], true) {

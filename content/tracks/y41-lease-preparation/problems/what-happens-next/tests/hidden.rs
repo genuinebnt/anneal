@@ -9,7 +9,11 @@ fn the_event_needs_no_traits() {
     let mut agenda = Agenda::new();
     agenda.after(2, Plain(1));
     agenda.after(1, Plain(2));
-    check!("second planned comes first", agenda.next().map(|(t, e)| (t, e.0)), Some((1, 2)));
+    check!(
+        "second planned comes first",
+        agenda.next().map(|(t, e)| (t, e.0)),
+        Some((1, 2))
+    );
 }
 
 #[test]
@@ -18,11 +22,23 @@ fn exactly_the_budget_is_enough() {
     for i in 0..4 {
         agenda.after(i, i);
     }
-    check!("4 events, 4 steps", run(&mut agenda, 4, |_, _, _| {}), Stop::Finished);
-    check!("empty, no steps", run(&mut agenda, 0, |_, _, _| {}), Stop::Finished);
+    check!(
+        "4 events, 4 steps",
+        run(&mut agenda, 4, |_, _, _| {}),
+        Stop::Finished
+    );
+    check!(
+        "empty, no steps",
+        run(&mut agenda, 0, |_, _, _| {}),
+        Stop::Finished
+    );
     agenda.after(1, 9);
     let mut handled = 0;
-    check!("no budget", run(&mut agenda, 0, |_, _, _| handled += 1), Stop::OutOfSteps);
+    check!(
+        "no budget",
+        run(&mut agenda, 0, |_, _, _| handled += 1),
+        Stop::OutOfSteps
+    );
     check!("nothing was touched", (handled, agenda.len()), (0, 1));
 }
 
@@ -38,8 +54,16 @@ fn only_cancelled_events_left_means_finished() {
         }
     });
     check!("stop", stop, Stop::Finished);
-    check!("the clock did not move to the cancelled one", agenda.now(), 1);
-    check!("nothing", (agenda.next().is_none(), agenda.now(), agenda.is_empty()), (true, 1, true));
+    check!(
+        "the clock did not move to the cancelled one",
+        agenda.now(),
+        1
+    );
+    check!(
+        "nothing",
+        (agenda.next().is_none(), agenda.now(), agenda.is_empty()),
+        (true, 1, true)
+    );
 }
 
 #[test]
@@ -49,7 +73,11 @@ fn a_time_beyond_u64_is_refused() {
     agenda.next();
     check!("too far", agenda.after(u64::MAX, 'b').is_none(), true);
     check!("nothing planned", agenda.len(), 0);
-    check!("the last time that fits", agenda.after(u64::MAX - 10, 'c').is_some(), true);
+    check!(
+        "the last time that fits",
+        agenda.after(u64::MAX - 10, 'c').is_some(),
+        true
+    );
     check!("comes out", agenda.next(), Some((u64::MAX, 'c')));
     check!("zero still fits", agenda.after(0, 'd').is_some(), true);
     check!("one does not", agenda.after(1, 'e').is_none(), true);
@@ -88,7 +116,11 @@ fn matches_a_plain_list() {
                     let which = rng.below(tickets.len());
                     let at = model.iter().position(|&(_, n, _)| n == which);
                     let want = at.map(|i| model.remove(i).1);
-                    check!(format!("{label}: cancel {which}"), agenda.cancel(tickets[which]), want);
+                    check!(
+                        format!("{label}: cancel {which}"),
+                        agenda.cancel(tickets[which]),
+                        want
+                    );
                 }
                 _ => {
                     let at = (0..model.len()).min_by_key(|&i| (model[i].0, model[i].1));
@@ -99,7 +131,11 @@ fn matches_a_plain_list() {
                     check!(format!("{label}: next"), agenda.next(), want);
                 }
             }
-            check!(format!("{label}: now and len"), (agenda.now(), agenda.len()), (now, model.len()));
+            check!(
+                format!("{label}: now and len"),
+                (agenda.now(), agenda.len()),
+                (now, model.len())
+            );
         }
     }
 }
@@ -111,12 +147,20 @@ fn many_pending_events_stay_fast() {
     let tickets: Vec<Ticket> = (0..200_000u32)
         .map(|i| agenda.after(rng.below(1000) as u64, i).unwrap())
         .collect();
-    let cancelled = tickets.iter().step_by(2).filter(|&&t| agenda.cancel(t).is_some()).count();
+    let cancelled = tickets
+        .iter()
+        .step_by(2)
+        .filter(|&&t| agenda.cancel(t).is_some())
+        .count();
     check!("cancelled", cancelled, 100_000);
     let mut last = (0, 0);
     let mut count = 0;
     while let Some((time, i)) = agenda.next() {
-        check!("in order of time, then of planning", (time, i) > last || count == 0, true);
+        check!(
+            "in order of time, then of planning",
+            (time, i) > last || count == 0,
+            true
+        );
         last = (time, i);
         count += 1;
     }

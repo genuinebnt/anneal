@@ -12,7 +12,15 @@ fn filter_case_sensitive() {
 
 #[test]
 fn checks_all_pass() {
-    check!(r#"one check that always passes"#, { let mut c = Checks::new(); c.add("any", |_| true); c.failures("q").len() }, 0);
+    check!(
+        r#"one check that always passes"#,
+        {
+            let mut c = Checks::new();
+            c.add("any", |_| true);
+            c.failures("q").len()
+        },
+        0
+    );
 }
 
 #[test]
@@ -21,14 +29,22 @@ fn checks_order() {
     c.add("c", |_| false);
     c.add("a", |_| false);
     c.add("b", |w| w.is_empty());
-    check!(r#"three failing checks"#, c.failures("z"), vec!["c", "a", "b"]);
+    check!(
+        r#"three failing checks"#,
+        c.failures("z"),
+        vec!["c", "a", "b"]
+    );
 }
 
 #[test]
 fn checks_static_closure() {
     let mut c = Checks::new();
     c.add("digit", |w| w.chars().all(|ch| ch.is_ascii_digit()));
-    check!(r#"a check with no borrows"#, (c.failures("12"), c.failures("1a")), (Vec::<&str>::new(), vec!["digit"]));
+    check!(
+        r#"a check with no borrows"#,
+        (c.failures("12"), c.failures("1a")),
+        (Vec::<&str>::new(), vec!["digit"])
+    );
 }
 
 #[test]
@@ -44,7 +60,11 @@ fn labels_empty() {
 #[test]
 fn labels_point_into_names() {
     let names = vec![String::from("a"), String::from("b")];
-    check!(r#"a label displays the name it borrows"#, format!("{}{}", labels(&names)[1], labels(&names)[0]), "ba".to_string());
+    check!(
+        r#"a label displays the name it borrows"#,
+        format!("{}{}", labels(&names)[1], labels(&names)[0]),
+        "ba".to_string()
+    );
 }
 
 #[test]
@@ -56,7 +76,11 @@ fn random_vs_brute_force() {
         let allowed: Vec<&str> = (0..k).map(|_| *rng.pick(&pool)).collect();
         let f = make_filter(&allowed);
         let w = *rng.pick(&pool);
-        check!(format!("allowed {allowed:?}; {w}"), f(w), allowed.contains(&w));
+        check!(
+            format!("allowed {allowed:?}; {w}"),
+            f(w),
+            allowed.contains(&w)
+        );
         let min = rng.below(3);
         let mut c = Checks::new();
         c.add("min", |x| x.len() >= min);
@@ -68,6 +92,10 @@ fn random_vs_brute_force() {
         if !allowed.contains(&w) {
             want.push("allowed");
         }
-        check!(format!("allowed {allowed:?}, min {min}; failures({w})"), c.failures(w), want);
+        check!(
+            format!("allowed {allowed:?}, min {min}; failures({w})"),
+            c.failures(w),
+            want
+        );
     }
 }

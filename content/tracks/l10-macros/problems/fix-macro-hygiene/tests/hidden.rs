@@ -39,7 +39,11 @@ fn map_works_without_imports() {
 #[test]
 fn namesakes_do_not_confuse_the_macros() {
     check!("positive(3)", namesakes::positive(3).ok(), Some(3));
-    check!("positive(-1)", namesakes::positive(-1).map_err(|e| e.0), std::result::Result::Err("-1 is not positive".to_string()));
+    check!(
+        "positive(-1)",
+        namesakes::positive(-1).map_err(|e| e.0),
+        std::result::Result::Err("-1 is not positive".to_string())
+    );
     check!("map! beside a local HashMap", namesakes::build(), 1);
 }
 
@@ -74,7 +78,11 @@ fn max_of_order_of_evaluation() {
         x
     };
     let got = max_of!(note(5), note(9), note(7), note(1));
-    check!("max and order for 5, 9, 7, 1", (got, log), (9, vec![5, 9, 7, 1]));
+    check!(
+        "max and order for 5, 9, 7, 1",
+        (got, log),
+        (9, vec![5, 9, 7, 1])
+    );
 }
 
 #[test]
@@ -100,13 +108,27 @@ impl PartialOrd for Tagged {
 
 #[test]
 fn first_of_equal_values_wins() {
-    check!("keys 2, 7, 7, 3", max_of!(Tagged(2, 'a'), Tagged(7, 'b'), Tagged(7, 'c'), Tagged(3, 'd')).1, 'b');
+    check!(
+        "keys 2, 7, 7, 3",
+        max_of!(
+            Tagged(2, 'a'),
+            Tagged(7, 'b'),
+            Tagged(7, 'c'),
+            Tagged(3, 'd')
+        )
+        .1,
+        'b'
+    );
 }
 
 #[test]
 fn incomparable_values_keep_the_first() {
     check!("max_of!(1.0, NaN)", max_of!(1.0, f64::NAN), 1.0);
-    check!("max_of!(NaN, 1.0) is NaN", max_of!(f64::NAN, 1.0).is_nan(), true);
+    check!(
+        "max_of!(NaN, 1.0) is NaN",
+        max_of!(f64::NAN, 1.0).is_nan(),
+        true
+    );
 }
 
 #[test]
@@ -115,7 +137,11 @@ fn max_of_with_names_the_macro_might_use() {
     let rest = 8;
     let a = 1;
     let b = 2;
-    check!("variables called first, rest, a, b", max_of!(a, first, rest, b), 8);
+    check!(
+        "variables called first, rest, a, b",
+        max_of!(a, first, rest, b),
+        8
+    );
 }
 
 #[test]
@@ -142,7 +168,16 @@ fn ensure_negates_the_whole_condition() {
         ensure!(a || b, "neither");
         Ok(())
     }
-    check!("a || b for all four", (go(false, false).is_ok(), go(true, false).is_ok(), go(false, true).is_ok(), go(true, true).is_ok()), (false, true, true, true));
+    check!(
+        "a || b for all four",
+        (
+            go(false, false).is_ok(),
+            go(true, false).is_ok(),
+            go(false, true).is_ok(),
+            go(true, true).is_ok()
+        ),
+        (false, true, true, true)
+    );
 }
 
 #[test]

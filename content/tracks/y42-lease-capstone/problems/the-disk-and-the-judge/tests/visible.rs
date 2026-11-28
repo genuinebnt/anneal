@@ -33,7 +33,14 @@ fn an_unguarded_disk_takes_a_stale_write() {
     disk.write(w(2, 10));
     check!("taken", disk.write(w(1, 11)), true);
     check!("value", disk.value(), Some(11));
-    check!("verdict", judged(&disk), Err(Breach::StaleWrite { newer: w(2, 10), stale: w(1, 11) }));
+    check!(
+        "verdict",
+        judged(&disk),
+        Err(Breach::StaleWrite {
+            newer: w(2, 10),
+            stale: w(1, 11)
+        })
+    );
 }
 
 #[test]
@@ -58,7 +65,14 @@ fn the_same_holder_writes_again() {
 fn a_disk_that_loses_the_newest_write() {
     // the broken disk accepted both, then shows the older value
     let writes = [w(1, 1), w(2, 2)];
-    check!("lost", judge(&writes, &writes, Some(1)), Err(Breach::NewestLost { newest: w(2, 2), found: Some(1) }));
+    check!(
+        "lost",
+        judge(&writes, &writes, Some(1)),
+        Err(Breach::NewestLost {
+            newest: w(2, 2),
+            found: Some(1)
+        })
+    );
 }
 
 #[test]

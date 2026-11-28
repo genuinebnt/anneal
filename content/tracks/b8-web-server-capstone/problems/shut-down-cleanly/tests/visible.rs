@@ -15,10 +15,18 @@ fn parse(bytes: &[u8]) -> Parsed {
 fn whole(bytes: &[u8]) -> Request {
     match parse(bytes) {
         Parsed::Done(request, used) => {
-            assert_eq!(used, bytes.len(), "bytes used by {:?}", String::from_utf8_lossy(bytes));
+            assert_eq!(
+                used,
+                bytes.len(),
+                "bytes used by {:?}",
+                String::from_utf8_lossy(bytes)
+            );
             request
         }
-        other => panic!("expected a whole request from {:?}, got {other:?}", String::from_utf8_lossy(bytes)),
+        other => panic!(
+            "expected a whole request from {:?}, got {other:?}",
+            String::from_utf8_lossy(bytes)
+        ),
     }
 }
 
@@ -28,7 +36,14 @@ fn bad(status: u16, bytes: &[u8]) {
         Parsed::Bad(e) => Some(e.status()),
         _ => None,
     };
-    check!(format!("{:?}", String::from_utf8_lossy(&bytes[..bytes.len().min(200)])), got, Some(status));
+    check!(
+        format!(
+            "{:?}",
+            String::from_utf8_lossy(&bytes[..bytes.len().min(200)])
+        ),
+        got,
+        Some(status)
+    );
 }
 
 /// A request built by hand, for calling handlers directly.
@@ -39,7 +54,10 @@ fn request(method: &str, path: &str, headers: &[(&str, &str)]) -> Request {
         path: path.to_string(),
         query: String::new(),
         minor: 1,
-        headers: headers.iter().map(|(k, v)| (k.to_ascii_lowercase(), v.to_string())).collect(),
+        headers: headers
+            .iter()
+            .map(|(k, v)| (k.to_ascii_lowercase(), v.to_string()))
+            .collect(),
         body: Vec::new(),
     }
 }
@@ -56,10 +74,16 @@ struct Wire {
 #[allow(dead_code)]
 impl Wire {
     fn header(&self, name: &str) -> Option<&str> {
-        self.headers.iter().find(|(k, _)| k.eq_ignore_ascii_case(name)).map(|(_, v)| v.as_str())
+        self.headers
+            .iter()
+            .find(|(k, _)| k.eq_ignore_ascii_case(name))
+            .map(|(_, v)| v.as_str())
     }
     fn count(&self, name: &str) -> usize {
-        self.headers.iter().filter(|(k, _)| k.eq_ignore_ascii_case(name)).count()
+        self.headers
+            .iter()
+            .filter(|(k, _)| k.eq_ignore_ascii_case(name))
+            .count()
     }
     fn text(&self) -> String {
         String::from_utf8_lossy(&self.body).into_owned()
@@ -76,18 +100,27 @@ struct Reader<R: std::io::Read> {
 #[allow(dead_code)]
 impl<R: std::io::Read> Reader<R> {
     fn new(source: R) -> Self {
-        Reader { source, buf: Vec::new() }
+        Reader {
+            source,
+            buf: Vec::new(),
+        }
     }
 
     fn fill(&mut self) -> Result<(), String> {
         let mut chunk = [0u8; 8192];
         match self.source.read(&mut chunk) {
-            Ok(0) => Err(format!("the stream ended; unread bytes: {:?}", String::from_utf8_lossy(&self.buf))),
+            Ok(0) => Err(format!(
+                "the stream ended; unread bytes: {:?}",
+                String::from_utf8_lossy(&self.buf)
+            )),
             Ok(n) => {
                 self.buf.extend_from_slice(&chunk[..n]);
                 Ok(())
             }
-            Err(e) => Err(format!("read failed: {e}; unread bytes: {:?}", String::from_utf8_lossy(&self.buf))),
+            Err(e) => Err(format!(
+                "read failed: {e}; unread bytes: {:?}",
+                String::from_utf8_lossy(&self.buf)
+            )),
         }
     }
 
@@ -117,20 +150,34 @@ impl<R: std::io::Read> Reader<R> {
         if !first.starts_with("HTTP/1.1 ") {
             return Err(format!("bad status line {first:?}"));
         }
-        let status: u16 = first.split(' ').nth(1).and_then(|s| s.parse().ok()).ok_or_else(|| format!("bad status line {first:?}"))?;
+        let status: u16 = first
+            .split(' ')
+            .nth(1)
+            .and_then(|s| s.parse().ok())
+            .ok_or_else(|| format!("bad status line {first:?}"))?;
         let mut headers = Vec::new();
         for line in lines {
-            let (k, v) = line.split_once(':').ok_or_else(|| format!("bad header line {line:?}"))?;
+            let (k, v) = line
+                .split_once(':')
+                .ok_or_else(|| format!("bad header line {line:?}"))?;
             headers.push((k.trim().to_string(), v.trim().to_string()));
         }
-        let mut wire = Wire { status, headers, body: Vec::new() };
+        let mut wire = Wire {
+            status,
+            headers,
+            body: Vec::new(),
+        };
         if head_only || status < 200 || status == 204 || status == 304 {
             return Ok(wire);
         }
-        if wire.header("transfer-encoding").is_some_and(|v| v.eq_ignore_ascii_case("chunked")) {
+        if wire
+            .header("transfer-encoding")
+            .is_some_and(|v| v.eq_ignore_ascii_case("chunked"))
+        {
             loop {
                 let line = self.until(b"\r\n")?;
-                let size = usize::from_str_radix(&String::from_utf8_lossy(&line), 16).map_err(|e| format!("bad chunk size: {e}"))?;
+                let size = usize::from_str_radix(&String::from_utf8_lossy(&line), 16)
+                    .map_err(|e| format!("bad chunk size: {e}"))?;
                 if size == 0 {
                     if !self.until(b"\r\n")?.is_empty() {
                         return Err("unexpected trailer".into());
@@ -143,8 +190,12 @@ impl<R: std::io::Read> Reader<R> {
                 }
             }
         }
-        let length = wire.header("content-length").ok_or("a response with a body needs Content-Length or chunked encoding")?;
-        let n: usize = length.parse().map_err(|_| format!("bad Content-Length {length:?}"))?;
+        let length = wire
+            .header("content-length")
+            .ok_or("a response with a body needs Content-Length or chunked encoding")?;
+        let n: usize = length
+            .parse()
+            .map_err(|_| format!("bad Content-Length {length:?}"))?;
         wire.body = self.take(n)?;
         Ok(wire)
     }
@@ -164,7 +215,11 @@ impl<R: std::io::Read> Reader<R> {
 fn decode(bytes: &[u8], head_only: bool) -> Wire {
     let mut reader = Reader::new(bytes);
     let wire = reader.next(head_only).unwrap_or_else(|e| panic!("{e}"));
-    assert!(reader.at_end(), "bytes left after the response: {:?}", String::from_utf8_lossy(&reader.buf));
+    assert!(
+        reader.at_end(),
+        "bytes left after the response: {:?}",
+        String::from_utf8_lossy(&reader.buf)
+    );
     wire
 }
 
@@ -184,7 +239,9 @@ impl Client {
         s.set_read_timeout(Some(PATIENCE)).unwrap();
         s.set_write_timeout(Some(PATIENCE)).unwrap();
         s.set_nodelay(true).unwrap();
-        Client { reader: Reader::new(s) }
+        Client {
+            reader: Reader::new(s),
+        }
     }
     fn send(&mut self, bytes: &[u8]) {
         use std::io::Write as _;
@@ -213,7 +270,10 @@ impl Client {
         use std::io::Read as _;
         let mut out = std::mem::take(&mut self.reader.buf);
         if let Err(e) = self.reader.source.read_to_end(&mut out) {
-            panic!("the connection did not end cleanly: {e}; read so far: {:?}", String::from_utf8_lossy(&out));
+            panic!(
+                "the connection did not end cleanly: {e}; read so far: {:?}",
+                String::from_utf8_lossy(&out)
+            );
         }
         out
     }
@@ -258,7 +318,11 @@ impl Gate {
         let (lock, cv) = &*self.0;
         let state = lock.lock().unwrap();
         let (state, _) = cv.wait_timeout_while(state, PATIENCE, |s| s.1 < n).unwrap();
-        assert!(state.1 >= n, "only {} of {n} requests reached the handler", state.1);
+        assert!(
+            state.1 >= n,
+            "only {} of {n} requests reached the handler",
+            state.1
+        );
     }
 }
 
@@ -268,20 +332,45 @@ mod step01 {
     #[test]
     fn a_simple_get() {
         let r = whole(b"GET /hello HTTP/1.1\r\nHost: example\r\n\r\n");
-        check!("GET /hello", (r.method.as_str(), r.path.as_str(), r.query.as_str(), r.minor, r.body.len()), ("GET", "/hello", "", 1, 0));
+        check!(
+            "GET /hello",
+            (
+                r.method.as_str(),
+                r.path.as_str(),
+                r.query.as_str(),
+                r.minor,
+                r.body.len()
+            ),
+            ("GET", "/hello", "", 1, 0)
+        );
     }
 
     #[test]
     fn headers_are_lower_cased_and_trimmed() {
         let r = whole(b"GET / HTTP/1.1\r\nHost:  a.example \r\nX-Tag:\tone\r\n\r\n");
-        check!("two headers", r.headers.clone(), vec![("host".to_string(), "a.example".to_string()), ("x-tag".to_string(), "one".to_string())]);
-        check!("lookup in any case", (r.header("X-TAG"), r.header("x-tag"), r.header("missing")), (Some("one"), Some("one"), None));
+        check!(
+            "two headers",
+            r.headers.clone(),
+            vec![
+                ("host".to_string(), "a.example".to_string()),
+                ("x-tag".to_string(), "one".to_string())
+            ]
+        );
+        check!(
+            "lookup in any case",
+            (r.header("X-TAG"), r.header("x-tag"), r.header("missing")),
+            (Some("one"), Some("one"), None)
+        );
     }
 
     #[test]
     fn the_query_is_split_off_at_the_first_question_mark() {
         let r = whole(b"GET /find?q=a?b&x=1 HTTP/1.1\r\nHost: h\r\n\r\n");
-        check!("/find?q=a?b&x=1", (r.path.as_str(), r.query.as_str()), ("/find", "q=a?b&x=1"));
+        check!(
+            "/find?q=a?b&x=1",
+            (r.path.as_str(), r.query.as_str()),
+            ("/find", "q=a?b&x=1")
+        );
     }
 
     #[test]
@@ -308,7 +397,13 @@ mod step02 {
 
     #[test]
     fn half_a_request_is_incomplete() {
-        check!("head without the blank line", parse(b"GET / HTTP/1.1\r\nHost: a\r\n"), Parsed::Incomplete { expect_continue: false });
+        check!(
+            "head without the blank line",
+            parse(b"GET / HTTP/1.1\r\nHost: a\r\n"),
+            Parsed::Incomplete {
+                expect_continue: false
+            }
+        );
     }
 
     #[test]
@@ -322,7 +417,10 @@ mod step02 {
 
     #[test]
     fn a_long_request_line_is_414() {
-        bad(414, format!("GET /{} HTTP/1.1\r\nHost: h\r\n\r\n", "a".repeat(3000)).as_bytes());
+        bad(
+            414,
+            format!("GET /{} HTTP/1.1\r\nHost: h\r\n\r\n", "a".repeat(3000)).as_bytes(),
+        );
     }
 
     #[test]
@@ -338,15 +436,22 @@ mod step02 {
 
     #[test]
     fn a_huge_length_is_refused_before_the_body() {
-        bad(413, b"POST / HTTP/1.1\r\nHost: h\r\nContent-Length: 10000000\r\n\r\n");
+        bad(
+            413,
+            b"POST / HTTP/1.1\r\nHost: h\r\nContent-Length: 10000000\r\n\r\n",
+        );
     }
 
     #[test]
     fn waiting_for_a_body_after_expect_continue() {
         check!(
             "head complete, body absent",
-            parse(b"POST / HTTP/1.1\r\nHost: h\r\nContent-Length: 4\r\nExpect: 100-continue\r\n\r\n"),
-            Parsed::Incomplete { expect_continue: true }
+            parse(
+                b"POST / HTTP/1.1\r\nHost: h\r\nContent-Length: 4\r\nExpect: 100-continue\r\n\r\n"
+            ),
+            Parsed::Incomplete {
+                expect_continue: true
+            }
         );
     }
 }
@@ -356,7 +461,8 @@ mod step03 {
 
     fn send(response: Response, head_only: bool, keep_alive: bool) -> Vec<u8> {
         let mut out = Vec::new();
-        let n = write_response(&mut out, response, head_only, keep_alive).expect("writing to a Vec");
+        let n =
+            write_response(&mut out, response, head_only, keep_alive).expect("writing to a Vec");
         assert_eq!(n as usize, out.len(), "returned byte count");
         out
     }
@@ -364,32 +470,76 @@ mod step03 {
     #[test]
     fn a_text_response() {
         let w = decode(&send(Response::text(200, "hi"), false, true), false);
-        check!("200 text", (w.status, w.text(), w.header("content-length"), w.header("connection")), (200, "hi".to_string(), Some("2"), Some("keep-alive")));
+        check!(
+            "200 text",
+            (
+                w.status,
+                w.text(),
+                w.header("content-length"),
+                w.header("connection")
+            ),
+            (200, "hi".to_string(), Some("2"), Some("keep-alive"))
+        );
     }
 
     #[test]
     fn the_status_line_has_the_reason() {
         let out = send(Response::new(404), false, false);
-        check!("first line", String::from_utf8_lossy(&out).lines().next().map(str::to_string), Some("HTTP/1.1 404 Not Found".to_string()));
-        check!("closing", decode(&out, false).header("connection").map(str::to_string), Some("close".to_string()));
+        check!(
+            "first line",
+            String::from_utf8_lossy(&out)
+                .lines()
+                .next()
+                .map(str::to_string),
+            Some("HTTP/1.1 404 Not Found".to_string())
+        );
+        check!(
+            "closing",
+            decode(&out, false).header("connection").map(str::to_string),
+            Some("close".to_string())
+        );
     }
 
     #[test]
     fn head_sends_the_length_but_no_body() {
         let w = decode(&send(Response::text(200, "hello"), true, true), true);
-        check!("HEAD", (w.header("content-length"), w.body.len()), (Some("5"), 0));
+        check!(
+            "HEAD",
+            (w.header("content-length"), w.body.len()),
+            (Some("5"), 0)
+        );
     }
 
     #[test]
     fn a_stream_is_sent_in_chunks() {
         let pieces = (0..3).map(|i| format!("line {i}\n").into_bytes());
         let w = decode(&send(Response::new(200).stream(pieces), false, true), false);
-        check!("three pieces", (w.header("transfer-encoding"), w.header("content-length"), w.text()), (Some("chunked"), None, "line 0\nline 1\nline 2\n".to_string()));
+        check!(
+            "three pieces",
+            (
+                w.header("transfer-encoding"),
+                w.header("content-length"),
+                w.text()
+            ),
+            (
+                Some("chunked"),
+                None,
+                "line 0\nline 1\nline 2\n".to_string()
+            )
+        );
     }
 
     #[test]
     fn error_responses_carry_their_status() {
-        check!("431", decode(&send(error_response(HttpError::HeaderTooLarge), false, false), false).status, 431);
+        check!(
+            "431",
+            decode(
+                &send(error_response(HttpError::HeaderTooLarge), false, false),
+                false
+            )
+            .status,
+            431
+        );
     }
 }
 
@@ -400,9 +550,22 @@ mod step04 {
         let mut r = Router::new();
         r.add("GET", "/", |_, _| Response::text(200, "root"));
         r.add("GET", "/hello", |_, _| Response::text(200, "hello"));
-        r.add("GET", "/users/:id/posts/:post", |_, p| Response::text(200, format!("{} {}", p.get("id").unwrap_or("?"), p.get("post").unwrap_or("?"))));
-        r.add("GET", "/files/*path", |_, p| Response::text(200, format!("[{}]", p.get("path").unwrap_or("?"))));
-        r.add("POST", "/hello", |req, _| Response::new(200).bytes(req.body.clone()));
+        r.add("GET", "/users/:id/posts/:post", |_, p| {
+            Response::text(
+                200,
+                format!(
+                    "{} {}",
+                    p.get("id").unwrap_or("?"),
+                    p.get("post").unwrap_or("?")
+                ),
+            )
+        });
+        r.add("GET", "/files/*path", |_, p| {
+            Response::text(200, format!("[{}]", p.get("path").unwrap_or("?")))
+        });
+        r.add("POST", "/hello", |req, _| {
+            Response::new(200).bytes(req.body.clone())
+        });
         r.add("PUT", "/only-put", |_, _| Response::new(204));
         r
     }
@@ -422,12 +585,20 @@ mod step04 {
 
     #[test]
     fn literal_routes() {
-        check!("/ and /hello", (get(&sample(), "/"), get(&sample(), "/hello")), ((200, "root".to_string()), (200, "hello".to_string())));
+        check!(
+            "/ and /hello",
+            (get(&sample(), "/"), get(&sample(), "/hello")),
+            ((200, "root".to_string()), (200, "hello".to_string()))
+        );
     }
 
     #[test]
     fn path_values_are_captured() {
-        check!("/users/7/posts/42", get(&sample(), "/users/7/posts/42"), (200, "7 42".to_string()));
+        check!(
+            "/users/7/posts/42",
+            get(&sample(), "/users/7/posts/42"),
+            (200, "7 42".to_string())
+        );
     }
 
     #[test]
@@ -438,7 +609,11 @@ mod step04 {
     #[test]
     fn a_known_path_with_another_method_is_405() {
         let out = sample().dispatch(&request("DELETE", "/hello", &[]));
-        check!("DELETE /hello", (out.status, out.header_value("allow").map(str::to_string)), (405, Some("GET, POST".to_string())));
+        check!(
+            "DELETE /hello",
+            (out.status, out.header_value("allow").map(str::to_string)),
+            (405, Some("GET, POST".to_string()))
+        );
     }
 
     #[test]
@@ -446,16 +621,29 @@ mod step04 {
         let mut r = Router::new();
         r.add("GET", "/boom", |_, _| panic!("handler bug"));
         let app = App::new(r).wrap(catch_panics());
-        check!("/boom", app.handle(&request("GET", "/boom", &[])).status, 500);
+        check!(
+            "/boom",
+            app.handle(&request("GET", "/boom", &[])).status,
+            500
+        );
     }
 
     #[test]
     fn request_ids_are_kept_or_made() {
         let app = App::new(sample()).wrap(request_ids());
         let kept = app.handle(&request("GET", "/hello", &[("X-Request-Id", "abc-1_2")]));
-        check!("the client's id", kept.header_value("x-request-id").map(str::to_string), Some("abc-1_2".to_string()));
+        check!(
+            "the client's id",
+            kept.header_value("x-request-id").map(str::to_string),
+            Some("abc-1_2".to_string())
+        );
         let made = app.handle(&request("GET", "/hello", &[]));
-        check!("a new id", made.header_value("x-request-id").map(|v| v.starts_with("req-")), Some(true));
+        check!(
+            "a new id",
+            made.header_value("x-request-id")
+                .map(|v| v.starts_with("req-")),
+            Some(true)
+        );
     }
 }
 
@@ -465,8 +653,12 @@ mod step05 {
     fn app() -> App {
         let mut r = Router::new();
         r.add("GET", "/hello", |_, _| Response::text(200, "hello"));
-        r.add("POST", "/echo", |req, _| Response::new(200).bytes(req.body.clone()));
-        r.add("GET", "/count", |_, _| Response::new(200).stream((0..3).map(|i| format!("{i};").into_bytes())));
+        r.add("POST", "/echo", |req, _| {
+            Response::new(200).bytes(req.body.clone())
+        });
+        r.add("GET", "/count", |_, _| {
+            Response::new(200).stream((0..3).map(|i| format!("{i};").into_bytes()))
+        });
         r.add("GET", "/boom", |_, _| panic!("handler bug"));
         App::new(r)
     }
@@ -479,7 +671,11 @@ mod step05 {
     fn serves_a_request() {
         let server = start();
         let w = fetch(server.addr(), "/hello");
-        check!("GET /hello", (w.status, w.text(), w.header("connection")), (200, "hello".to_string(), Some("close")));
+        check!(
+            "GET /hello",
+            (w.status, w.text(), w.header("connection")),
+            (200, "hello".to_string(), Some("close"))
+        );
     }
 
     #[test]
@@ -497,13 +693,21 @@ mod step05 {
         for byte in b"GET /hello HTTP/1.1\r\nHost: t\r\nConnection: close\r\n\r\n" {
             c.send(&[*byte]);
         }
-        check!("one byte per write", decode(&c.everything(), false).text(), "hello".to_string());
+        check!(
+            "one byte per write",
+            decode(&c.everything(), false).text(),
+            "hello".to_string()
+        );
     }
 
     #[test]
     fn a_bad_request_gets_its_status() {
         let server = start();
-        check!("garbage", exchange(server.addr(), b"BOGUS\r\n\r\n").status, 400);
+        check!(
+            "garbage",
+            exchange(server.addr(), b"BOGUS\r\n\r\n").status,
+            400
+        );
     }
 
     #[test]
@@ -512,7 +716,11 @@ mod step05 {
         let mut c = Client::connect(server.addr());
         c.send(b"HEAD /hello HTTP/1.1\r\nHost: t\r\nConnection: close\r\n\r\n");
         let w = decode(&c.everything(), true);
-        check!("HEAD /hello", (w.status, w.header("content-length")), (200, Some("5")));
+        check!(
+            "HEAD /hello",
+            (w.status, w.header("content-length")),
+            (200, Some("5"))
+        );
     }
 }
 
@@ -531,7 +739,15 @@ mod step06 {
     }
 
     fn start(workers: usize, queue_cap: usize, gate: &Gate) -> Server {
-        Server::start(Config { workers, queue_cap, ..Config::default() }, app(gate.clone())).expect("start")
+        Server::start(
+            Config {
+                workers,
+                queue_cap,
+                ..Config::default()
+            },
+            app(gate.clone()),
+        )
+        .expect("start")
     }
 
     fn ask(addr: std::net::SocketAddr, path: &str) -> Client {
@@ -550,7 +766,11 @@ mod step06 {
         let server = start(2, 4, &gate);
         let slow = ask(server.addr(), "/block");
         gate.wait_for(1);
-        check!("served while the first is still inside", fetch(server.addr(), "/hello").status, 200);
+        check!(
+            "served while the first is still inside",
+            fetch(server.addr(), "/hello").status,
+            200
+        );
         gate.open();
         check!("the slow one", reply(slow).text(), "released".to_string());
     }
@@ -575,9 +795,17 @@ mod step06 {
         gate.wait_for(1);
         let waiting = ask(server.addr(), "/hello");
         let w = reply(ask(server.addr(), "/hello"));
-        check!("the third", (w.status, w.header("retry-after"), w.header("connection")), (503, Some("1"), Some("close")));
+        check!(
+            "the third",
+            (w.status, w.header("retry-after"), w.header("connection")),
+            (503, Some("1"), Some("close"))
+        );
         gate.open();
-        check!("accepted work is done", (reply(busy).status, reply(waiting).status), (200, 200));
+        check!(
+            "accepted work is done",
+            (reply(busy).status, reply(waiting).status),
+            (200, 200)
+        );
     }
 
     #[test]
@@ -600,7 +828,11 @@ mod step06 {
         for _ in 0..3 {
             drop(ask(server.addr(), "/boom").everything());
         }
-        check!("the only worker is alive", fetch(server.addr(), "/hello").status, 200);
+        check!(
+            "the only worker is alive",
+            fetch(server.addr(), "/hello").status,
+            200
+        );
     }
 }
 
@@ -611,8 +843,12 @@ mod step07 {
 
     fn app() -> App {
         let mut r = Router::new();
-        r.add("GET", "/echo/:word", |_, p| Response::text(200, p.get("word").unwrap_or("").to_string()));
-        r.add("POST", "/echo", |req, _| Response::new(200).bytes(req.body.clone()));
+        r.add("GET", "/echo/:word", |_, p| {
+            Response::text(200, p.get("word").unwrap_or("").to_string())
+        });
+        r.add("POST", "/echo", |req, _| {
+            Response::new(200).bytes(req.body.clone())
+        });
         App::new(r)
     }
 
@@ -631,7 +867,11 @@ mod step07 {
         for i in 0..5 {
             c.send(&get(&format!("/echo/{i}")));
             let w = c.response();
-            check!(format!("request {i}"), (w.text(), w.header("connection").map(str::to_string)), (i.to_string(), Some("keep-alive".to_string())));
+            check!(
+                format!("request {i}"),
+                (w.text(), w.header("connection").map(str::to_string)),
+                (i.to_string(), Some("keep-alive".to_string()))
+            );
         }
     }
 
@@ -641,7 +881,11 @@ mod step07 {
         let mut c = Client::connect(server.addr());
         c.send(&[get("/echo/one"), get("/echo/two"), get("/echo/three")].concat());
         let got: Vec<String> = (0..3).map(|_| c.response().text()).collect();
-        check!("three in one write", got, vec!["one".to_string(), "two".to_string(), "three".to_string()]);
+        check!(
+            "three in one write",
+            got,
+            vec!["one".to_string(), "two".to_string(), "three".to_string()]
+        );
     }
 
     #[test]
@@ -649,13 +893,20 @@ mod step07 {
         let server = start(Config::default());
         let mut c = Client::connect(server.addr());
         c.send(b"GET /echo/bye HTTP/1.1\r\nHost: t\r\nConnection: Close\r\n\r\n");
-        check!("says close", c.response().header("connection").map(str::to_string), Some("close".to_string()));
+        check!(
+            "says close",
+            c.response().header("connection").map(str::to_string),
+            Some("close".to_string())
+        );
         check!("and closes", c.closed(), true);
     }
 
     #[test]
     fn an_idle_connection_is_closed_quietly() {
-        let server = start(Config { idle_timeout: Duration::from_millis(250), ..Config::default() });
+        let server = start(Config {
+            idle_timeout: Duration::from_millis(250),
+            ..Config::default()
+        });
         let mut c = Client::connect(server.addr());
         c.send(&get("/echo/x"));
         check!("served", c.response().status, 200);
@@ -664,7 +915,10 @@ mod step07 {
 
     #[test]
     fn half_a_request_times_out_with_408() {
-        let server = start(Config { request_timeout: Duration::from_millis(250), ..Config::default() });
+        let server = start(Config {
+            request_timeout: Duration::from_millis(250),
+            ..Config::default()
+        });
         let mut c = Client::connect(server.addr());
         c.send(b"GET /echo/x HTTP/1.1\r\nX-Slow: ");
         check!("408", c.response().status, 408);
@@ -675,7 +929,9 @@ mod step07 {
     fn continue_is_sent_before_the_body() {
         let server = start(Config::default());
         let mut c = Client::connect(server.addr());
-        c.send(b"POST /echo HTTP/1.1\r\nHost: t\r\nContent-Length: 5\r\nExpect: 100-continue\r\n\r\n");
+        c.send(
+            b"POST /echo HTTP/1.1\r\nHost: t\r\nContent-Length: 5\r\nExpect: 100-continue\r\n\r\n",
+        );
         check!("interim reply", c.response().status, 100);
         c.send(b"hello");
         check!("final reply", c.response().text(), "hello".to_string());
@@ -695,8 +951,12 @@ mod step08 {
         fn new() -> Site {
             static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
             let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
-            let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-            let base = std::env::temp_dir().join(format!("site-{}-{n}-{nanos}", std::process::id()));
+            let nanos = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos();
+            let base =
+                std::env::temp_dir().join(format!("site-{}-{n}-{nanos}", std::process::id()));
             let root = base.join("public");
             std::fs::create_dir_all(root.join("sub")).unwrap();
             std::fs::create_dir_all(base.join("public-private")).unwrap();
@@ -709,7 +969,8 @@ mod step08 {
             std::fs::write(base.join("secret.txt"), "TOP SECRET").unwrap();
             std::fs::write(base.join("public-private/key.txt"), "TOP SECRET").unwrap();
             std::os::unix::fs::symlink(base.join("secret.txt"), root.join("escape.txt")).unwrap();
-            std::os::unix::fs::symlink(base.join("public-private"), root.join("neighbour")).unwrap();
+            std::os::unix::fs::symlink(base.join("public-private"), root.join("neighbour"))
+                .unwrap();
             std::os::unix::fs::symlink(root.join("index.txt"), root.join("alias.txt")).unwrap();
             Site { base, root }
         }
@@ -745,8 +1006,29 @@ mod step08 {
     fn a_file_is_served_with_validators() {
         let site = Site::new();
         let r = site.get("index.txt", &[]);
-        check!("index.txt", (r.status, data(&r), header(&r, "content-type"), header(&r, "accept-ranges")), (200, b"hello from a file\n".to_vec(), "text/plain; charset=utf-8".to_string(), "bytes".to_string()));
-        check!("quoted ETag and a GMT date", (header(&r, "etag").starts_with('"'), header(&r, "last-modified").ends_with("GMT")), (true, true));
+        check!(
+            "index.txt",
+            (
+                r.status,
+                data(&r),
+                header(&r, "content-type"),
+                header(&r, "accept-ranges")
+            ),
+            (
+                200,
+                b"hello from a file\n".to_vec(),
+                "text/plain; charset=utf-8".to_string(),
+                "bytes".to_string()
+            )
+        );
+        check!(
+            "quoted ETag and a GMT date",
+            (
+                header(&r, "etag").starts_with('"'),
+                header(&r, "last-modified").ends_with("GMT")
+            ),
+            (true, true)
+        );
     }
 
     #[test]
@@ -773,7 +1055,15 @@ mod step08 {
     fn a_range_gives_part_of_the_file() {
         let site = Site::new();
         let r = site.get("big.bin", &[("Range", "bytes=0-9")]);
-        check!("first ten bytes", (r.status, data(&r), header(&r, "content-range")), (206, Site::big()[..10].to_vec(), "bytes 0-9/1000".to_string()));
+        check!(
+            "first ten bytes",
+            (r.status, data(&r), header(&r, "content-range")),
+            (
+                206,
+                Site::big()[..10].to_vec(),
+                "bytes 0-9/1000".to_string()
+            )
+        );
     }
 
     #[test]
@@ -781,10 +1071,20 @@ mod step08 {
         let site = Site::new();
         let mut router = Router::new();
         let root = site.root.clone();
-        router.add("GET", "/static/*path", move |req, p| serve_static(&root, p.get("path").unwrap_or(""), req));
+        router.add("GET", "/static/*path", move |req, p| {
+            serve_static(&root, p.get("path").unwrap_or(""), req)
+        });
         let server = Server::start(Config::default(), App::new(router)).unwrap();
-        check!("nested file", fetch(server.addr(), "/static/sub/nested.json").text(), "{}".to_string());
-        check!("outside", fetch(server.addr(), "/static/%2e%2e/secret.txt").status, 403);
+        check!(
+            "nested file",
+            fetch(server.addr(), "/static/sub/nested.json").text(),
+            "{}".to_string()
+        );
+        check!(
+            "outside",
+            fetch(server.addr(), "/static/%2e%2e/secret.txt").status,
+            403
+        );
     }
 }
 
@@ -795,7 +1095,9 @@ mod step09 {
 
     /// The value on the line that starts with `name` and a space.
     fn value(report: &str, name: &str) -> Option<u64> {
-        report.lines().find_map(|l| l.strip_prefix(name)?.strip_prefix(' ')?.trim().parse().ok())
+        report
+            .lines()
+            .find_map(|l| l.strip_prefix(name)?.strip_prefix(' ')?.trim().parse().ok())
     }
 
     fn start(workers: usize) -> (Server, Arc<Metrics>) {
@@ -803,7 +1105,15 @@ mod step09 {
         let mut r = Router::new();
         r.add("GET", "/hello", |_, _| Response::text(200, "hello"));
         r.add("GET", "/metrics", metrics_handler(metrics.clone()));
-        let server = Server::start(Config { workers, metrics: metrics.clone(), ..Config::default() }, App::new(r)).unwrap();
+        let server = Server::start(
+            Config {
+                workers,
+                metrics: metrics.clone(),
+                ..Config::default()
+            },
+            App::new(r),
+        )
+        .unwrap();
         (server, metrics)
     }
 
@@ -813,7 +1123,11 @@ mod step09 {
         for v in 1..=10 {
             h.record(v);
         }
-        check!("1 to 10", (h.count(), h.sum(), h.quantile(0.5), h.quantile(1.0)), (10, 55, 5, 10));
+        check!(
+            "1 to 10",
+            (h.count(), h.sum(), h.quantile(0.5), h.quantile(1.0)),
+            (10, 55, 5, 10)
+        );
     }
 
     #[test]
@@ -823,7 +1137,11 @@ mod step09 {
             h.record(v);
         }
         let p99 = h.quantile(0.99);
-        check!(format!("p99 = {p99}, wanted 9900 to 11137"), (9_900..=11_137).contains(&p99), true);
+        check!(
+            format!("p99 = {p99}, wanted 9900 to 11137"),
+            (9_900..=11_137).contains(&p99),
+            true
+        );
     }
 
     #[test]
@@ -834,7 +1152,14 @@ mod step09 {
         }
         let report = fetch(server.addr(), "/metrics").text();
         check!("requests", value(&report, "http_requests_total"), Some(3));
-        check!("classes", (value(&report, "http_responses_total{class=\"2xx\"}"), value(&report, "http_responses_total{class=\"4xx\"}")), (Some(2), Some(1)));
+        check!(
+            "classes",
+            (
+                value(&report, "http_responses_total{class=\"2xx\"}"),
+                value(&report, "http_responses_total{class=\"4xx\"}")
+            ),
+            (Some(2), Some(1))
+        );
     }
 
     #[test]
@@ -846,7 +1171,14 @@ mod step09 {
             c.response();
         }
         let report = metrics.render();
-        check!("one connection, four requests", (value(&report, "http_connections_accepted_total"), value(&report, "http_requests_reused_total")), (Some(1), Some(3)));
+        check!(
+            "one connection, four requests",
+            (
+                value(&report, "http_connections_accepted_total"),
+                value(&report, "http_requests_reused_total")
+            ),
+            (Some(1), Some(3))
+        );
     }
 
     #[test]
@@ -856,7 +1188,14 @@ mod step09 {
             fetch(server.addr(), "/hello");
         }
         let report = metrics.render();
-        check!("count and +Inf", (value(&report, "http_request_duration_us_count"), value(&report, "http_request_duration_us_bucket{le=\"+Inf\"}")), (Some(5), Some(5)));
+        check!(
+            "count and +Inf",
+            (
+                value(&report, "http_request_duration_us_count"),
+                value(&report, "http_request_duration_us_bucket{le=\"+Inf\"}")
+            ),
+            (Some(5), Some(5))
+        );
     }
 }
 
@@ -897,7 +1236,10 @@ mod step10 {
             std::net::TcpStream::connect_timeout(&addr, Duration::from_millis(200)),
             Err(e) if e.kind() == std::io::ErrorKind::ConnectionRefused
         ) {
-            assert!(Instant::now() < deadline, "new connections are still accepted after shutdown was called");
+            assert!(
+                Instant::now() < deadline,
+                "new connections are still accepted after shutdown was called"
+            );
             std::thread::sleep(Duration::from_millis(5));
         }
     }
@@ -907,7 +1249,13 @@ mod step10 {
         let server = start(Config::default(), Gate::default(), Arc::new(()));
         let addr = server.addr();
         check!("before", fetch(addr, "/hello").status, 200);
-        check!("returns", shut_down(server).recv_timeout(Duration::from_secs(3)).is_ok(), true);
+        check!(
+            "returns",
+            shut_down(server)
+                .recv_timeout(Duration::from_secs(3))
+                .is_ok(),
+            true
+        );
         wait_until_refused(addr);
     }
 
@@ -923,29 +1271,63 @@ mod step10 {
         wait_until_refused(addr);
         gate.open();
         let w = c.response();
-        check!("in flight", (w.text(), w.header("connection").map(str::to_string)), ("released".to_string(), Some("close".to_string())));
+        check!(
+            "in flight",
+            (w.text(), w.header("connection").map(str::to_string)),
+            ("released".to_string(), Some("close".to_string()))
+        );
         check!("then closed", c.closed(), true);
-        check!("shutdown returns", finished.recv_timeout(Duration::from_secs(3)).is_ok(), true);
+        check!(
+            "shutdown returns",
+            finished.recv_timeout(Duration::from_secs(3)).is_ok(),
+            true
+        );
     }
 
     #[test]
     fn an_idle_connection_does_not_hold_it_up() {
-        let server = start(Config { idle_timeout: Duration::from_secs(60), ..Config::default() }, Gate::default(), Arc::new(()));
+        let server = start(
+            Config {
+                idle_timeout: Duration::from_secs(60),
+                ..Config::default()
+            },
+            Gate::default(),
+            Arc::new(()),
+        );
         let mut c = Client::connect(server.addr());
         c.send(b"GET /hello HTTP/1.1\r\nHost: t\r\n\r\n");
         c.response();
-        check!("returns promptly", shut_down(server).recv_timeout(Duration::from_secs(3)).is_ok(), true);
+        check!(
+            "returns promptly",
+            shut_down(server)
+                .recv_timeout(Duration::from_secs(3))
+                .is_ok(),
+            true
+        );
         check!("the idle client is closed", c.closed(), true);
     }
 
     #[test]
     fn everything_the_server_held_is_released() {
         let alive = Arc::new(());
-        let server = start(Config { idle_timeout: Duration::from_secs(60), ..Config::default() }, Gate::default(), alive.clone());
+        let server = start(
+            Config {
+                idle_timeout: Duration::from_secs(60),
+                ..Config::default()
+            },
+            Gate::default(),
+            alive.clone(),
+        );
         let mut c = Client::connect(server.addr());
         c.send(b"GET /hello HTTP/1.1\r\nHost: t\r\n\r\n");
         c.response();
-        check!("returns", shut_down(server).recv_timeout(Duration::from_secs(3)).is_ok(), true);
+        check!(
+            "returns",
+            shut_down(server)
+                .recv_timeout(Duration::from_secs(3))
+                .is_ok(),
+            true
+        );
         check!("owners of the handlers' data", Arc::strong_count(&alive), 1);
     }
 

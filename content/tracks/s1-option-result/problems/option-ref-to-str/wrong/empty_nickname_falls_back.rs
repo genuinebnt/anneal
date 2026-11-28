@@ -8,7 +8,11 @@ pub struct Profile {
 
 impl Profile {
     pub fn new(name: &str, nickname: Option<&str>) -> Profile {
-        Profile { name: String::from(name), nickname: nickname.map(String::from), labels: HashMap::new() }
+        Profile {
+            name: String::from(name),
+            nickname: nickname.map(String::from),
+            labels: HashMap::new(),
+        }
     }
 
     /// The nickname, if any.
@@ -24,7 +28,10 @@ impl Profile {
 
 /// "Hello, <nickname>!" if there is a nickname, else "Hello, <name>!".
 pub fn greeting(name: &str, nickname: Option<&str>) -> String {
-    format!("Hello, {}!", nickname.filter(|n| !n.is_empty()).unwrap_or(name))
+    format!(
+        "Hello, {}!",
+        nickname.filter(|n| !n.is_empty()).unwrap_or(name)
+    )
 }
 
 /// The label for `id`, or `default`.

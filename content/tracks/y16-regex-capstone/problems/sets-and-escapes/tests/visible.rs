@@ -57,7 +57,11 @@ fn dashes_and_carets() {
 fn escapes_inside_sets() {
     check!(r"[\d_]", members(r"[\d_]", PROBE), of("059_"));
     check!(r"[\]\-]", members(r"[\]\-]", PROBE), of("]-"));
-    check!(r"[^\s]", members(r"[^\s]", PROBE), all_but(" \t\n\r\u{b}\u{c}"));
+    check!(
+        r"[^\s]",
+        members(r"[^\s]", PROBE),
+        all_but(" \t\n\r\u{b}\u{c}")
+    );
 }
 
 #[test]

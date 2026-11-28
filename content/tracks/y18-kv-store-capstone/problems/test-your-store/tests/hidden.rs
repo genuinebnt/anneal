@@ -40,7 +40,14 @@ struct Store {
 #[allow(dead_code)]
 impl Store {
     fn new(bug: Bug) -> Store {
-        Store { bug, tables: Default::default(), memtable: Table::new(), log: Vec::new(), junk_after: None, next_id: 1 }
+        Store {
+            bug,
+            tables: Default::default(),
+            memtable: Table::new(),
+            log: Vec::new(),
+            junk_after: None,
+            next_id: 1,
+        }
     }
     fn write(&mut self, key: u8, value: Option<u8>) {
         if !(self.bug == Bug::DeleteNotLogged && value.is_none()) {
@@ -103,7 +110,11 @@ impl Subject for Store {
             return;
         }
         let ids: Vec<u32> = self.tables.keys().copied().collect();
-        let first = if self.bug == Bug::MergeNewestTwoDropsDeletes { ids.len() - 2 } else { 0 };
+        let first = if self.bug == Bug::MergeNewestTwoDropsDeletes {
+            ids.len() - 2
+        } else {
+            0
+        };
         let mut merged = Table::new();
         let mut chosen: Vec<u32> = ids[first..].to_vec();
         if self.bug == Bug::MergeKeepsOlder {
@@ -163,27 +174,44 @@ fn accepts(bug: Bug) -> bool {
 
 #[allow(dead_code)]
 fn rejects(bug: Bug, what: &str) {
-    check!(format!("a store where {what}: check must panic"), accepts(bug), false);
+    check!(
+        format!("a store where {what}: check must panic"),
+        accepts(bug),
+        false
+    );
 }
 
 #[test]
 fn a_correct_store_that_never_merges_also_passes() {
-    check!("compact does nothing: that is allowed", accepts(Bug::LazyCompaction), true);
+    check!(
+        "compact does nothing: that is allowed",
+        accepts(Bug::LazyCompaction),
+        true
+    );
 }
 
 #[test]
 fn merge_keeps_the_older_value() {
-    rejects(Bug::MergeKeepsOlder, "compaction keeps the older version of a key");
+    rejects(
+        Bug::MergeKeepsOlder,
+        "compaction keeps the older version of a key",
+    );
 }
 
 #[test]
 fn partial_merge_drops_deletes() {
-    rejects(Bug::MergeNewestTwoDropsDeletes, "compaction merges only the two newest tables and still drops delete markers");
+    rejects(
+        Bug::MergeNewestTwoDropsDeletes,
+        "compaction merges only the two newest tables and still drops delete markers",
+    );
 }
 
 #[test]
 fn table_ids_reused_after_restart() {
-    rejects(Bug::RestartReusesTableId, "after a restart a new table can overwrite an old one");
+    rejects(
+        Bug::RestartReusesTableId,
+        "after a restart a new table can overwrite an old one",
+    );
 }
 
 #[test]
@@ -193,7 +221,10 @@ fn compaction_throws_the_log_away() {
 
 #[test]
 fn flush_keeps_the_log() {
-    rejects(Bug::FlushKeepsLog, "flush does not empty the log, which shows when its end is torn");
+    rejects(
+        Bug::FlushKeepsLog,
+        "flush does not empty the log, which shows when its end is torn",
+    );
 }
 
 #[test]
@@ -203,17 +234,26 @@ fn replay_in_the_wrong_order() {
 
 #[test]
 fn a_tear_loses_two_writes() {
-    rejects(Bug::TearTakesTwo, "a torn last record also loses the one before it");
+    rejects(
+        Bug::TearTakesTwo,
+        "a torn last record also loses the one before it",
+    );
 }
 
 #[test]
 fn only_the_start_of_the_log_is_replayed() {
-    rejects(Bug::ReplayStopsAtEight, "only the first eight log records are replayed");
+    rejects(
+        Bug::ReplayStopsAtEight,
+        "only the first eight log records are replayed",
+    );
 }
 
 #[test]
 fn a_torn_delete_is_applied() {
-    rejects(Bug::TornDeleteStillApplies, "a torn delete is applied anyway, until the next restart");
+    rejects(
+        Bug::TornDeleteStillApplies,
+        "a torn delete is applied anyway, until the next restart",
+    );
 }
 
 #[test]
@@ -223,7 +263,19 @@ fn a_torn_end_empties_the_log() {
 
 #[test]
 fn same_answer_every_time() {
-    let first: Vec<bool> = [Bug::None, Bug::MergeNewestTwoDropsDeletes, Bug::RestartReusesTableId].map(accepts).to_vec();
-    let again: Vec<bool> = [Bug::None, Bug::MergeNewestTwoDropsDeletes, Bug::RestartReusesTableId].map(accepts).to_vec();
+    let first: Vec<bool> = [
+        Bug::None,
+        Bug::MergeNewestTwoDropsDeletes,
+        Bug::RestartReusesTableId,
+    ]
+    .map(accepts)
+    .to_vec();
+    let again: Vec<bool> = [
+        Bug::None,
+        Bug::MergeNewestTwoDropsDeletes,
+        Bug::RestartReusesTableId,
+    ]
+    .map(accepts)
+    .to_vec();
     check!("check is deterministic", first, again);
 }

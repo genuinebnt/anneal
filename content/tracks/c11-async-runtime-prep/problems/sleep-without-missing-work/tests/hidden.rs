@@ -1,13 +1,13 @@
 use solution::*;
 
 #[allow(dead_code, unused_imports)]
+use std::collections::VecDeque;
+#[allow(dead_code, unused_imports)]
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 #[allow(dead_code, unused_imports)]
 use std::sync::mpsc::{channel, Receiver};
 #[allow(dead_code, unused_imports)]
 use std::sync::{Arc, Mutex};
-#[allow(dead_code, unused_imports)]
-use std::collections::VecDeque;
 #[allow(dead_code, unused_imports)]
 use std::time::Duration;
 
@@ -81,7 +81,10 @@ fn a_cancelled_ticket_with_a_sleeper() {
     std::thread::sleep(Duration::from_millis(20));
     gate.notify_one();
     gate.cancel(other);
-    assert!(released(&rx), "the notification vanished with the cancelled ticket");
+    assert!(
+        released(&rx),
+        "the notification vanished with the cancelled ticket"
+    );
 }
 
 #[test]
@@ -103,7 +106,10 @@ fn a_ticket_prepared_after_notify_all_is_not_covered() {
     gate.notify_all();
     let late = sleeper(&gate, gate.prepare());
     gate.sleep(early);
-    assert!(stays_asleep(&late), "released by a notification older than its ticket");
+    assert!(
+        stays_asleep(&late),
+        "released by a notification older than its ticket"
+    );
     gate.notify_all();
     assert!(released(&late));
 }
@@ -176,7 +182,8 @@ fn no_work_is_ever_slept_through() {
             let stop = Arc::new(AtomicBool::new(false));
             let threads: Vec<_> = (0..consumers)
                 .map(|_| {
-                    let (gate, queue, taken, stop) = (gate.clone(), queue.clone(), taken.clone(), stop.clone());
+                    let (gate, queue, taken, stop) =
+                        (gate.clone(), queue.clone(), taken.clone(), stop.clone());
                     std::thread::spawn(move || loop {
                         let pop = || queue.lock().unwrap().pop_front() as Option<usize>;
                         if pop().is_some() {
@@ -253,7 +260,10 @@ fn bursts_from_several_producers() {
                 })
             })
             .collect();
-        producers.into_iter().chain(consumers).for_each(|t| t.join().unwrap());
+        producers
+            .into_iter()
+            .chain(consumers)
+            .for_each(|t| t.join().unwrap());
     });
 }
 
@@ -339,7 +349,11 @@ fn a_wake_up_for_no_reason_releases_nothing() {
         let _ = tx.send("returned");
     });
     let next = || rx.recv_timeout(Duration::from_secs(5));
-    assert_eq!(next(), Ok("asleep"), "`sleep` must wait again on the given `Signal` after a wake-up for no reason");
+    assert_eq!(
+        next(),
+        Ok("asleep"),
+        "`sleep` must wait again on the given `Signal` after a wake-up for no reason"
+    );
     gate.notify_one();
     assert_eq!(next(), Ok("returned"));
 }

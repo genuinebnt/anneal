@@ -1200,8 +1200,8 @@ P.append(dict(
             check!("capacity after 100 pushes", FINAL_CAPACITY, w.capacity());
         }
         """,
-        T("some_reallocations", "REALLOCATIONS", "REALLOCATIONS > 0", "true"),
-        T("room_for_all_100", "FINAL_CAPACITY", "FINAL_CAPACITY >= 100", "true"),
+        T("some_reallocations", "REALLOCATIONS", "REALLOCATIONS != 0", "true"),
+        T("room_for_all_100", "FINAL_CAPACITY", "(100..).contains(&FINAL_CAPACITY)", "true"),
         T("capacity_is_a_power_of_two", "FINAL_CAPACITY", "FINAL_CAPACITY.is_power_of_two()", "true"),
     ],
     hidden=[
@@ -1211,7 +1211,7 @@ P.append(dict(
             let mut v: Vec<u32> = Vec::with_capacity(100);
             let cap = v.capacity();
             v.extend(0..100u32);
-            check!("Vec::with_capacity(100) then 100 pushes", (REALLOCATIONS > 0, v.capacity() == cap), (true, true));
+            check!("Vec::with_capacity(100) then 100 pushes", (REALLOCATIONS != 0, v.capacity() == cap), (true, true));
         }
 
         fn run() -> (usize, usize) {

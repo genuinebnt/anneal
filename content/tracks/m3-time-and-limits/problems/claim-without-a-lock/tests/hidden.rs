@@ -43,7 +43,11 @@ fn too_large_a_region_panics() {
 #[test]
 fn the_largest_region() {
     let r = Region::new(usize::MAX / 2);
-    check!("all of it", r.claim(usize::MAX / 2), Some(0..usize::MAX / 2));
+    check!(
+        "all of it",
+        r.claim(usize::MAX / 2),
+        Some(0..usize::MAX / 2)
+    );
     check!("close", r.close(), usize::MAX / 2);
     check!("and stays closed", r.claim(0), None);
 }
@@ -57,14 +61,16 @@ fn random_calls_inside_random_calls_match_a_counter() {
         let (mut used, mut closed) = (0usize, false);
         let mut calls = format!("len {len}");
         for _ in 0..12 {
-            let (kind, want, meanwhile, extra) = (rng.below(5), rng.below(9), rng.below(4), rng.below(7));
+            let (kind, want, meanwhile, extra) =
+                (rng.below(5), rng.below(9), rng.below(4), rng.below(7));
             if kind == 0 && rng.below(4) == 0 {
                 calls += ", close";
                 check!(&calls, r.close(), used);
                 closed = true;
                 continue;
             }
-            calls += &format!(", claim_with(min(free, {want})) with action {meanwhile}({extra}) inside");
+            calls +=
+                &format!(", claim_with(min(free, {want})) with action {meanwhile}({extra}) inside");
             let closed_before = closed;
             let mut done = false;
             let got = r.claim_with(|free| {
@@ -72,7 +78,11 @@ fn random_calls_inside_random_calls_match_a_counter() {
                     done = true;
                     // something else happens while the caller is thinking
                     if meanwhile == 1 && !closed && extra <= len - used {
-                        assert_eq!(r.claim(extra), Some(used..used + extra), "{calls}: the inner claim");
+                        assert_eq!(
+                            r.claim(extra),
+                            Some(used..used + extra),
+                            "{calls}: the inner claim"
+                        );
                         used += extra;
                     } else if meanwhile == 2 {
                         assert_eq!(r.close(), used, "{calls}: the inner close");
@@ -145,9 +155,17 @@ fn threads_never_share_a_unit() {
         pieces.sort_by_key(|p| p.start);
         let mut next = 0;
         for p in &pieces {
-            check!(format!("round {round}: piece {p:?} starts where the one before ended"), p.start, next);
+            check!(
+                format!("round {round}: piece {p:?} starts where the one before ended"),
+                p.start,
+                next
+            );
             next = p.end;
         }
-        check!(format!("round {round}: close counted every piece"), total, next);
+        check!(
+            format!("round {round}: close counted every piece"),
+            total,
+            next
+        );
     }
 }

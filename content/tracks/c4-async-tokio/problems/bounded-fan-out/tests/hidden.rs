@@ -3,11 +3,16 @@ use solution::*;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
-use tokio::time::{Instant, sleep};
+use tokio::time::{sleep, Instant};
 
 #[allow(dead_code)]
 fn run<F: std::future::Future>(f: F) -> F::Output {
-    tokio::runtime::Builder::new_current_thread().enable_time().start_paused(true).build().unwrap().block_on(f)
+    tokio::runtime::Builder::new_current_thread()
+        .enable_time()
+        .start_paused(true)
+        .build()
+        .unwrap()
+        .block_on(f)
 }
 
 /// Counts the futures that exist: created and not yet dropped.
@@ -41,7 +46,11 @@ fn f_is_called_only_when_a_slot_is_free() {
             }
         })
         .await;
-        check!("30 inputs, limit 3: most futures alive at once", peak.load(Ordering::SeqCst), 3);
+        check!(
+            "30 inputs, limit 3: most futures alive at once",
+            peak.load(Ordering::SeqCst),
+            3
+        );
     });
 }
 
@@ -71,12 +80,20 @@ fn error_leaves_nothing_running() {
             async move {
                 let _guard = guard;
                 sleep(Duration::from_millis(if i == 2 { 5 } else { 1000 })).await;
-                if i == 2 { Err("two") } else { Ok(()) }
+                if i == 2 {
+                    Err("two")
+                } else {
+                    Ok(())
+                }
             }
         })
         .await;
         let left = alive.load(Ordering::SeqCst);
-        check!("error from input 2: (result, futures still alive on return)", (got, left), (Err("two"), 0));
+        check!(
+            "error from input 2: (result, futures still alive on return)",
+            (got, left),
+            (Err("two"), 0)
+        );
     });
 }
 
@@ -86,10 +103,18 @@ fn error_does_not_wait_for_the_others() {
         let start = Instant::now();
         let got: Result<Vec<()>, ()> = fan_out(vec![10_000u64, 5], 2, |ms| async move {
             sleep(Duration::from_millis(ms)).await;
-            if ms == 5 { Err(()) } else { Ok(()) }
+            if ms == 5 {
+                Err(())
+            } else {
+                Ok(())
+            }
         })
         .await;
-        check!("a 10 s task and a 5 ms failure", (got, start.elapsed()), (Err(()), Duration::from_millis(5)));
+        check!(
+            "a 10 s task and a 5 ms failure",
+            (got, start.elapsed()),
+            (Err(()), Duration::from_millis(5))
+        );
     });
 }
 
@@ -101,11 +126,19 @@ fn no_input_is_started_after_the_error() {
             calls.fetch_add(1, Ordering::SeqCst);
             async move {
                 sleep(Duration::from_millis(if i == 0 { 1 } else { 50 })).await;
-                if i == 0 { Err(i) } else { Ok(()) }
+                if i == 0 {
+                    Err(i)
+                } else {
+                    Ok(())
+                }
             }
         })
         .await;
-        check!("input 0 fails at once, limit 2: (result, calls to f)", (got, calls.load(Ordering::SeqCst)), (Err(0), 2));
+        check!(
+            "input 0 fails at once, limit 2: (result, calls to f)",
+            (got, calls.load(Ordering::SeqCst)),
+            (Err(0), 2)
+        );
     });
 }
 
@@ -118,7 +151,11 @@ fn limit_one_is_sequential() {
             Ok(ms)
         })
         .await;
-        check!("four 5 ms tasks, limit 1", (got, start.elapsed()), (Ok(vec![5; 4]), Duration::from_millis(20)));
+        check!(
+            "four 5 ms tasks, limit 1",
+            (got, start.elapsed()),
+            (Ok(vec![5; 4]), Duration::from_millis(20))
+        );
     });
 }
 
@@ -131,7 +168,11 @@ fn limit_larger_than_input_runs_all_together() {
             Ok(())
         })
         .await;
-        check!("ten 7 ms tasks, limit 1000", start.elapsed(), Duration::from_millis(7));
+        check!(
+            "ten 7 ms tasks, limit 1000",
+            start.elapsed(),
+            Duration::from_millis(7)
+        );
     });
 }
 
@@ -140,10 +181,17 @@ fn work_runs_on_spawned_tasks() {
     run(async {
         let caller = tokio::spawn(async {
             let me = tokio::task::id();
-            let ids: Result<Vec<bool>, ()> = fan_out(vec![1, 2, 3], 2, move |_| async move { Ok(tokio::task::id() != me) }).await;
+            let ids: Result<Vec<bool>, ()> = fan_out(vec![1, 2, 3], 2, move |_| async move {
+                Ok(tokio::task::id() != me)
+            })
+            .await;
             ids
         });
-        check!("each input ran on another task", caller.await.unwrap(), Ok(vec![true; 3]));
+        check!(
+            "each input ran on another task",
+            caller.await.unwrap(),
+            Ok(vec![true; 3])
+        );
     });
 }
 
@@ -166,7 +214,12 @@ fn a_panic_is_passed_on() {
 #[should_panic]
 fn zero_limit_panics() {
     run(async {
-        let _: Result<Vec<u8>, ()> = tokio::time::timeout(Duration::from_secs(1), fan_out(vec![1u8], 0, |x| async move { Ok(x) })).await.unwrap_or(Ok(Vec::new()));
+        let _: Result<Vec<u8>, ()> = tokio::time::timeout(
+            Duration::from_secs(1),
+            fan_out(vec![1u8], 0, |x| async move { Ok(x) }),
+        )
+        .await
+        .unwrap_or(Ok(Vec::new()));
     });
 }
 
@@ -193,6 +246,10 @@ fn random_schedules_match_a_simulation() {
             .await;
             (got, start.elapsed().as_millis() as u64)
         });
-        check!(format!("delays {delays:?}, limit {limit}: (outputs, virtual ms)"), (got, took), (Ok(delays.clone()), want_time));
+        check!(
+            format!("delays {delays:?}, limit {limit}: (outputs, virtual ms)"),
+            (got, took),
+            (Ok(delays.clone()), want_time)
+        );
     }
 }

@@ -32,7 +32,12 @@ impl Drop for Held {
 }
 
 #[allow(dead_code)]
-fn setup() -> (Seen, Arc<AtomicBool>, Held, Box<dyn FnOnce(Ending<u32>) + Send>) {
+fn setup() -> (
+    Seen,
+    Arc<AtomicBool>,
+    Held,
+    Box<dyn FnOnce(Ending<u32>) + Send>,
+) {
     let seen = Seen::default();
     let gone = Arc::new(AtomicBool::new(false));
     let (s, g) = (seen.clone(), gone.clone());
@@ -73,15 +78,27 @@ impl Future for Explosive {
 }
 
 fn explosive(ready: Option<u32>, panic_in_poll: bool) -> Explosive {
-    Explosive { ready, panic_in_poll, _bomb: Bomb("from drop") }
+    Explosive {
+        ready,
+        panic_in_poll,
+        _bomb: Bomb("from drop"),
+    }
 }
 
 #[test]
 fn a_destructor_panic_after_ready_replaces_the_value() {
     let (seen, _, _held, report) = setup();
     let mut task = Box::pin(watched(explosive(Some(5), false), report));
-    check!("nothing escapes", catch_unwind(AssertUnwindSafe(|| step(&mut task))).ok(), Some(Poll::Ready(())));
-    check!("the ending", seen_of(&seen).into_iter().map(|e| e.0).collect::<Vec<_>>(), vec![Ending::Panicked("from drop".into())]);
+    check!(
+        "nothing escapes",
+        catch_unwind(AssertUnwindSafe(|| step(&mut task))).ok(),
+        Some(Poll::Ready(()))
+    );
+    check!(
+        "the ending",
+        seen_of(&seen).into_iter().map(|e| e.0).collect::<Vec<_>>(),
+        vec![Ending::Panicked("from drop".into())]
+    );
 }
 
 #[test]
@@ -91,15 +108,27 @@ fn a_destructor_panic_during_an_early_drop_does_not_escape() {
     let _ = step(&mut task);
     let escaped = catch_unwind(AssertUnwindSafe(move || drop(task))).is_err();
     check!("nothing escapes the drop", escaped, false);
-    check!("the ending", seen_of(&seen).into_iter().map(|e| e.0).collect::<Vec<_>>(), vec![Ending::Panicked("from drop".into())]);
+    check!(
+        "the ending",
+        seen_of(&seen).into_iter().map(|e| e.0).collect::<Vec<_>>(),
+        vec![Ending::Panicked("from drop".into())]
+    );
 }
 
 #[test]
 fn the_first_panic_wins() {
     let (seen, _, _held, report) = setup();
     let mut task = Box::pin(watched(explosive(None, true), report));
-    check!("nothing escapes", catch_unwind(AssertUnwindSafe(|| step(&mut task))).ok(), Some(Poll::Ready(())));
-    check!("the message from poll", seen_of(&seen).into_iter().map(|e| e.0).collect::<Vec<_>>(), vec![Ending::Panicked("from poll".into())]);
+    check!(
+        "nothing escapes",
+        catch_unwind(AssertUnwindSafe(|| step(&mut task))).ok(),
+        Some(Poll::Ready(()))
+    );
+    check!(
+        "the message from poll",
+        seen_of(&seen).into_iter().map(|e| e.0).collect::<Vec<_>>(),
+        vec![Ending::Panicked("from poll".into())]
+    );
 }
 
 #[test]
@@ -111,7 +140,11 @@ fn dropped_while_the_thread_is_unwinding() {
         panic!("outer");
     }));
     let payload = outer.expect_err("the outer panic continues");
-    check!("and it is still the outer one", payload.downcast_ref::<&str>().copied(), Some("outer"));
+    check!(
+        "and it is still the outer one",
+        payload.downcast_ref::<&str>().copied(),
+        Some("outer")
+    );
     check!("reported once", seen_of(&seen).len(), 1);
 }
 
@@ -130,10 +163,26 @@ fn message_kinds() {
         let _ = step(&mut task);
         seen_of(&seen).into_iter().map(|e| e.0).collect()
     }
-    check!("a literal", ending_of(|| panic!("plain")), vec![Ending::Panicked("plain".into())]);
-    check!("formatted", ending_of(|| panic!("n = {}", 3)), vec![Ending::Panicked("n = 3".into())]);
-    check!("a String payload", ending_of(|| std::panic::panic_any(String::from("owned"))), vec![Ending::Panicked("owned".into())]);
-    check!("something else", ending_of(|| std::panic::panic_any(17u8)), vec![Ending::Panicked("non-string panic".into())]);
+    check!(
+        "a literal",
+        ending_of(|| panic!("plain")),
+        vec![Ending::Panicked("plain".into())]
+    );
+    check!(
+        "formatted",
+        ending_of(|| panic!("n = {}", 3)),
+        vec![Ending::Panicked("n = 3".into())]
+    );
+    check!(
+        "a String payload",
+        ending_of(|| std::panic::panic_any(String::from("owned"))),
+        vec![Ending::Panicked("owned".into())]
+    );
+    check!(
+        "something else",
+        ending_of(|| std::panic::panic_any(17u8)),
+        vec![Ending::Panicked("non-string panic".into())]
+    );
 }
 
 #[test]
@@ -163,7 +212,11 @@ fn polling_after_ready_panics_without_a_second_report() {
     let (seen, _, _held, report) = setup();
     let mut task = Box::pin(watched(async { 1 }, report));
     let _ = step(&mut task);
-    check!("panics", catch_unwind(AssertUnwindSafe(|| step(&mut task))).is_err(), true);
+    check!(
+        "panics",
+        catch_unwind(AssertUnwindSafe(|| step(&mut task))).is_err(),
+        true
+    );
     drop(task);
     check!("one report", seen_of(&seen).len(), 1);
 }
@@ -180,7 +233,11 @@ fn a_panicked_future_is_destroyed_before_the_report() {
     }
     let mut task = Box::pin(watched(PanicThenHold(held), report));
     let _ = step(&mut task);
-    check!("gone at report time", seen_of(&seen), vec![(Ending::Panicked("x".into()), true)]);
+    check!(
+        "gone at report time",
+        seen_of(&seen),
+        vec![(Ending::Panicked("x".into()), true)]
+    );
 }
 
 #[test]
@@ -224,7 +281,11 @@ fn random_endings() {
                 finished = step(&mut task).is_ready();
             }
         }
-        check!(format!("waits {waits}, polls {polls}"), finished, polls > waits);
+        check!(
+            format!("waits {waits}, polls {polls}"),
+            finished,
+            polls > waits
+        );
         drop(task);
         let want = if !finished {
             Ending::Dropped
@@ -233,7 +294,11 @@ fn random_endings() {
         } else {
             Ending::Finished(round)
         };
-        check!(format!("waits {waits}, polls {polls}, fails {fails}"), seen_of(&seen), vec![(want, true)]);
+        check!(
+            format!("waits {waits}, polls {polls}, fails {fails}"),
+            seen_of(&seen),
+            vec![(want, true)]
+        );
         assert!(gone.load(Ordering::SeqCst));
     }
 }
