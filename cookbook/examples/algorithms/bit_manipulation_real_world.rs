@@ -9,7 +9,7 @@
 //! small, self-contained sections, each a real use of bits, each with an ORACLE (an obviously-correct slow version, an exhaustive loop, or seeded random
 //! inputs). To avoid duplication it only re-derives a trick when the application needs it; see also
 //! examples/algorithms/heuristics_zoo.rs (Held-Karp TSP as an exact oracle) and examples/data_structures/bitset_rank_select_roaring.rs (the full
-//! rank/select + Roaring story; section 12 here is the 40-line version). Interview versions: examples/interview/intervals_greedy_bit_questions.rs.
+//! rank/select + Roaring story; section 12 here is the 40-line version). Interview versions: examples/interview/key_bit_tricks_questions.rs and key_bit_tricks_with_rust_pitfalls.rs.
 //!
 //! SECTIONS: 1 flag sets  2 CIDR + longest-prefix match  3 packed headers + toy CPU  4 Snowflake/ULID ids  5 varint/zigzag/gamma/Rice bit streams
 //! 6 chess bitboards + perft  7 bitmask DP (TSP, subset sum, SOS)  8 Gray code, bit reversal, popcount (+ timing)  9 branchless tricks (exhaustive)

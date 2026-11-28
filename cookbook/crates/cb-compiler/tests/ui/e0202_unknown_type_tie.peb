@@ -1,0 +1,10 @@
+// `C` is one edit away from both `B` and `A`: the hint names `A`, the first by name,
+// whatever order the type table happens to hold them in.
+struct B { v: int }
+struct A { v: int }
+fn get(x: C) -> int { 0 }
+fn main() {
+    let a = A { v: 1 };
+    let b = B { v: 2 };
+    println(to_str(a.v + b.v + get(0)));
+}

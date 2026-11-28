@@ -3,6 +3,8 @@
 
 use std::path::{Path, PathBuf};
 
+pub mod fixtures; // the navigation program, position helpers, random edits
+
 /// A private name for the built `pebble-tools` binary, for tests that spawn it.
 ///
 /// `CARGO_BIN_EXE_pebble-tools` is `target/<profile>/pebble-tools`, and EVERY cargo command that
@@ -424,7 +426,7 @@ impl Gen {
             return;
         }
         match self.rng.below(16) {
-            0 | 1 | 2 => {
+            0..=2 => {
                 self.atom();
                 let op = *self
                     .rng
@@ -527,7 +529,7 @@ impl Gen {
 
     fn pat(&mut self, k: usize) {
         match self.rng.below(6) {
-            0 => self.out.push_str("_"),
+            0 => self.out.push('_'),
             1 => self.out.push_str(&format!("{}", k as i64 - 1)),
             2 => self.out.push_str("E0::B(x, _)"),
             3 => self.out.push_str("1 | 2 | 3"),

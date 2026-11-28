@@ -60,10 +60,10 @@ Use this when you have a real project in front of you. For each stage: **attempt
 | # | Recipe | Why here |
 |---|---|---|
 | 5.1 | [`wal_append_log`](../../examples/os_and_storage/wal_append_log.rs) · advanced | Durable log. |
-| 5.2 | [`event_sourced_ledger`](../../examples/capstones/event_sourced_ledger.rs) · capstone | Event sourcing. |
+| 5.2 | [`event_sourced_ledger`](../../crates/cb-event-sourced-ledger/) · capstone | Event sourcing. |
 | 5.3 | [`lease_fencing_sim`](../../examples/capstones/lease_fencing_sim.rs) · capstone | Prevent double-run. |
 | 5.4 | [`saga_orchestrator`](../../examples/distributed/saga_orchestrator.rs) · advanced | Compensation. |
 | 5.5 | [`axum_router_state`](../../examples/web/axum_router_state.rs) · intermediate | REST. |
 | 5.6 | [`axum_idempotency`](../../examples/web/axum_idempotency.rs) · intermediate | Idempotent submit. |
-| 5.7 | [`job_service_axum`](../../examples/capstones/job_service_axum.rs) · capstone | Capstone. |
+| 5.7 | [`job_service_axum`](../../crates/cb-job-service-axum/) · capstone | Capstone. |
 | 5.8 | [`tracing_logs`](../../examples/dev_tools/tracing_logs.rs) · intermediate | Observability. |

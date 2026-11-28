@@ -14,7 +14,7 @@ About 4 weeks.
 | 1.2 | [`autocomplete_engine`](../../examples/search_vectors/autocomplete_engine.rs) · advanced | Prefix completion. |
 | 1.3 | [`bloom_filter`](../../examples/search_vectors/bloom_filter.rs) · intermediate | Skip lookups. |
 | 1.4 | [`search_engine`](../../examples/capstones/search_engine.rs) · capstone | Capstone. |
-| 1.5 | [`typeahead_service`](../../examples/capstones/typeahead_service.rs) · capstone | Capstone. |
+| 1.5 | [`typeahead_service`](../../crates/cb-typeahead-service/) · capstone | Capstone. |
 
 ### Step 2: Vector search
 

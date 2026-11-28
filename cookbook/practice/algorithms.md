@@ -227,7 +227,7 @@ Attempt your own version before this one; this recipe only shows the memo-vs-tab
 - [M] Return the actual coins and prove minimality with a brute-force enumerator for amounts <= 60.
 - [A] Reproduce the three DP styles (top-down HashMap, top-down Vec, bottom-up) on a problem of your own (e.g. minimum number of perfect squares summing to n) and benchmark each at n = 10^4 .. 10^6 with `criterion`-style repeated timing.
 
-**Use in**: first-pass DP for any "minimum count" question. Compare with `interview/dp_and_backtracking_questions` (Coin Change).
+**Use in**: first-pass DP for any "minimum count" question. Compare with `interview/dp_knapsack_coin_change_questions` (Coin Change).
 
 **Pitfall**: using `usize::MAX` as infinity and then adding 1 to it. Use `Option` or a sentinel like `amount + 1`.
 
@@ -552,7 +552,7 @@ Attempt your own cycle detection first; Tarjan is the post-hoc generalisation.
 **Try next**
 - [S] Add the closed-versus-open interval toggle to a booking checker and write the 4 boundary cases (touching at one point) with expected answers.
 - [M] Implement weighted interval scheduling with DP and show the greedy-by-weight failure; oracle: brute force over subsets for n <= 15.
-- [A] Build a meeting-room allocator over a real calendar export (ICS) and verify against `rooms_sweep` depth; compare to `interview/stacks_queues_heaps_questions` Q259.
+- [A] Build a meeting-room allocator over a real calendar export (ICS) and verify against `rooms_sweep` depth; compare to `interview/heaps_streams_scheduling_questions` Q19.
 
 **Use in**: schedulers, calendars, Huffman coding (`encoding_compression/compression_lz77_huffman`). Real: [petgraph](https://github.com/petgraph/petgraph) Kruskal-style greedy MST.
 
@@ -571,7 +571,7 @@ Attempt your own cycle detection first; Tarjan is the post-hoc generalisation.
 - [M] Implement merge path partitioning to split merging of two arrays across 4 threads; assert the concatenation equals the sequential merge.
 - [A] Merge 64 sorted files of 10^6 records each from disk with block buffers; report IO counts for different buffer sizes and relate to `algorithms/sorting_networks_external_sort`.
 
-**Use in**: LSM compaction, external sort, log merging. Real: [extsort-rs](https://github.com/appaquet/extsort-rs) and std `BinaryHeap`-based merges; related interview file `interview/stacks_queues_heaps_questions` (Q256).
+**Use in**: LSM compaction, external sort, log merging. Real: [extsort-rs](https://github.com/appaquet/extsort-rs) and std `BinaryHeap`-based merges; related interview file `interview/heaps_top_k_merge_questions` (Q16, merge k sorted arrays).
 
 **Pitfall**: not stabilising ties by source index, so equal keys swap order between runs.
 

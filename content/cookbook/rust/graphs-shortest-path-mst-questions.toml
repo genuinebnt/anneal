@@ -1,0 +1,65 @@
+title = "Shortest path and MST questions"
+module = "Worked questions"
+module_order = 14
+chapter = "Coding and design questions"
+chapter_order = 2
+order = 708
+kind = "recipe"
+lede = "Weighted graphs: Network Delay Time (Dijkstra), Cheapest Flights (Bellman-Ford rounds), minimax paths, Prim's MST."
+level = "advanced"
+code = ["examples/interview/graphs_shortest_path_mst_questions.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+Weighted graphs need a choice of algorithm. The weights and the limits pick it for you.
+
+Network Delay Time is Dijkstra: non-negative weights and a heap. Cheapest Flights Within K Stops limits the number of edges, so Bellman-Ford rounds fit. Path With Minimum Effort and Swim in Rising Water minimise the largest step instead of the sum.
+
+Min Cost to Connect All Points is a minimum spanning tree, with Prim's algorithm on a dense graph and Kruskal's as the check.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>on-sites</li><li>routing</li><li>network latency</li><li>cheapest itineraries</li><li>cabling and clustering</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://www.techinterviewhandbook.org/grind75" target="_blank" rel="noreferrer">https://www.techinterviewhandbook.org/grind75</a></li><li><a href="https://neetcode.io/practice" target="_blank" rel="noreferrer">https://neetcode.io/practice</a></li><li><a href="https://interviewing.io/rust-interview-questions" target="_blank" rel="noreferrer">https://interviewing.io/rust-interview-questions</a></li><li><a href="https://cp-algorithms.com/" target="_blank" rel="noreferrer">https://cp-algorithms.com/</a></li></ul>
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The questions**
+
+- Q18. Network Delay Time (Dijkstra). [Medium] [asked: very common]
+- Q19. Cheapest Flights Within K Stops (Bellman-Ford rounds). [Medium] [asked: very common]
+- Q20. Path With Minimum Effort and Swim in Rising Water (minimax Dijkstra). [Medium] [asked: common]
+- Q21. Min Cost to Connect All Points (Prim's MST). [Medium] [asked: common]
+
+Every question: statement, approach (brute force then optimal, complexity, pattern), Rust wrinkle, solution(s), a brute-force oracle with 2000 seeded xorshift cases plus edge cases, and what the interviewer is really testing.
+
+**Graph checklist** (say it first in the interview): is it directed? weighted (non-negative? negative?) ? connected? how big are V and E? "shortest" with unit edges -> BFS; non-negative weights -> Dijkstra; at most k edges -> Bellman-Ford rounds; "are these connected" with merges -> union-find; implicit states (locks, words, boards) -> BFS over generated neighbours.
+
+**The graphs set** shares one question numbering, so a note such as "(Q2)" may point to another page of the set: <a href="/cookbook/p/graphs-basics-questions">graph basics</a> · <a href="/cookbook/p/graphs-grid-dfs-questions">islands and flood fill</a> · <a href="/cookbook/p/graphs-grid-bfs-questions">grid BFS</a> · <a href="/cookbook/p/graphs-grid-border-questions">searching from the border</a> · <a href="/cookbook/p/graphs-implicit-bfs-questions">implicit state graphs</a> · <a href="/cookbook/p/graphs-coloring-bridges-euler-questions">colouring, bridges and Euler paths</a> · <a href="/cookbook/p/graphs-and-union-find-questions">union-find</a> · <b>shortest paths and MST</b>.
+"""
+
+[[sources]]
+title = "techinterviewhandbook.org/grind75"
+url = "https://www.techinterviewhandbook.org/grind75"
+
+[[sources]]
+title = "neetcode.io/practice"
+url = "https://neetcode.io/practice"
+
+[[sources]]
+title = "interviewing.io/rust-interview-questions"
+url = "https://interviewing.io/rust-interview-questions"
+
+[[sources]]
+title = "cp-algorithms.com"
+url = "https://cp-algorithms.com/"

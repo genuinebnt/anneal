@@ -108,6 +108,31 @@ class Study(Folder):
         with self.assertRaises(SystemExit):
             study_crate.scratch_copy(self.root, "calc", self.root / "mine")
 
+    def test_blank_keeps_checks_study_keep_const_fn_and_impl_trait(self):
+        import study_crate
+        self.write("Cargo.toml", '[workspace]\nmembers = ["crates/*"]\n')
+        self.crate("cb-calc", "[package.metadata.cookbook]\nexample = 'calc'\nchapter = 'capstones'\n"
+                   "study_keep = ['src/demos.rs']\n")
+        self.write("crates/cb-calc/src/lib.rs", LIB)
+        self.write("crates/cb-calc/src/checks/model.rs", "pub fn check() { assert!(true); }\n")
+        self.write("crates/cb-calc/src/demos.rs", "pub fn demo() -> u8 { 1 }\n")
+        self.write("crates/cb-calc/src/ops.rs", "pub const fn one() -> u8 { 1 }\n"
+                   "pub fn evens() -> impl Iterator<Item = u8> { (0..9).step_by(2) }\n"
+                   "pub fn two() -> u8 { 2 }\n")
+        blanked = study_crate.scratch_copy(self.root, "calc", self.root / "mine", blank=True)
+        self.assertEqual(blanked, ["src/ops.rs"])
+        ops = (self.root / "mine/src/ops.rs").read_text()
+        self.assertIn("pub const fn one() -> u8 { 1 }", ops)
+        self.assertIn("{ (0..9).step_by(2) }", ops)
+        self.assertIn('pub fn two() -> u8 { todo!("write me") }', ops)
+        self.assertEqual((self.root / "mine/src/checks/model.rs").read_text(), "pub fn check() { assert!(true); }\n")
+
+    def test_study_keep_must_name_files_that_exist(self):
+        self.crate("cb-calc", "[package.metadata.cookbook]\nexample = 'calc'\nchapter = 'capstones'\n"
+                   "study_keep = ['src/nope.rs']\n")
+        with self.assertRaisesRegex(ValueError, "do not exist"):
+            split_meta.metadata(self.root / "crates/cb-calc")
+
 
 class Generated(unittest.TestCase):
     """index.py (and the courses.py and paths.py it runs) on a copy of the real cookbook: the split example keeps its

@@ -3,11 +3,11 @@ module = "Complete projects"
 module_order = 13
 chapter = "Capstones"
 chapter_order = 1
-order = 647
+order = 665
 kind = "capstone"
 lede = "an event-sourced bank ledger with CQRS projections, snapshots, upcasters and an outbox"
 level = "capstone"
-code = ["examples/capstones/event_sourced_ledger.rs"]
+code = ["crates/cb-event-sourced-ledger/src/lib.rs", "crates/cb-event-sourced-ledger/src/main.rs", "crates/cb-event-sourced-ledger/README.md", "crates/cb-event-sourced-ledger/Cargo.toml", "crates/cb-event-sourced-ledger/src/util.rs", "crates/cb-event-sourced-ledger/src/domain.rs", "crates/cb-event-sourced-ledger/src/stored.rs", "crates/cb-event-sourced-ledger/src/store.rs", "crates/cb-event-sourced-ledger/src/file_store.rs", "crates/cb-event-sourced-ledger/src/ledger.rs", "crates/cb-event-sourced-ledger/src/projections.rs", "crates/cb-event-sourced-ledger/src/reactor.rs", "crates/cb-event-sourced-ledger/src/outbox.rs", "crates/cb-event-sourced-ledger/src/sim.rs", "crates/cb-event-sourced-ledger/src/demos.rs", "crates/cb-event-sourced-ledger/src/checks.rs", "crates/cb-event-sourced-ledger/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

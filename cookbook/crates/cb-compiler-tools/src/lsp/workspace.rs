@@ -191,17 +191,17 @@ impl Workspace {
             3 => {
                 self.files.remove(&p);
             }
-            1 | 2 => {
-                if self.inside(&p) && (self.files.len() < MAX_FILES || self.files.contains_key(&p))
-                {
-                    self.files.insert(
-                        p,
-                        FileEntry {
-                            stamp: None,
-                            symbols: None,
-                        },
-                    );
-                }
+            1 | 2
+                if self.inside(&p)
+                    && (self.files.len() < MAX_FILES || self.files.contains_key(&p)) =>
+            {
+                self.files.insert(
+                    p,
+                    FileEntry {
+                        stamp: None,
+                        symbols: None,
+                    },
+                );
             }
             _ => {}
         }
@@ -277,9 +277,12 @@ pub fn symbols_of(s: &Snapshot) -> Vec<WsSymbol> {
     out
 }
 
+/// A candidate with its fuzzy score and its tie-break key (name, uri, position).
+type Ranked = (Score, (String, String, (u64, u64)), WsSymbol);
+
 /// `workspace/symbol`: fuzzy-rank `query` over all candidates, best first, capped.
 pub fn query(query: &str, candidates: impl IntoIterator<Item = Rc<Vec<WsSymbol>>>) -> Value {
-    let mut scored: Vec<(Score, (String, String, (u64, u64)), WsSymbol)> = Vec::new();
+    let mut scored: Vec<Ranked> = Vec::new();
     for set in candidates {
         for sym in set.iter() {
             if let Some(sc) = fuzzy::score(query, &sym.name) {

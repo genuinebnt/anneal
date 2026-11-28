@@ -56,5 +56,5 @@ About 4 weeks.
 | 4.6 | [`bounded_channel`](../../examples/async/bounded_channel.rs) · intermediate | Backpressure. |
 | 4.7 | [`worker_pool`](../../examples/async/worker_pool.rs) · advanced | Pool with graceful shutdown. |
 | 4.8 | [`graceful_shutdown`](../../examples/async/graceful_shutdown.rs) · intermediate | Draining on SIGTERM. |
-| 4.9 | [`mini_async_runtime`](../../examples/capstones/mini_async_runtime.rs) · capstone | Capstone: runtime from scratch. |
+| 4.9 | [`mini_async_runtime`](../../crates/cb-mini-async-runtime/) · capstone | Capstone: runtime from scratch. |
 | 4.10 | [`rust_async_qa`](../../examples/interview/rust_async_qa.rs) · advanced | Self-test. |

@@ -1,0 +1,64 @@
+title = "Implicit graph BFS questions"
+module = "Worked questions"
+module_order = 14
+chapter = "Coding and design questions"
+chapter_order = 2
+order = 705
+kind = "recipe"
+lede = "BFS over states you generate: Word Ladder (and bidirectional BFS), Open the Lock, Snakes and Ladders."
+level = "advanced"
+code = ["examples/interview/graphs_implicit_bfs_questions.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+Some graphs are never stored. You generate a node's neighbours when you need them.
+
+Word Ladder's nodes are words, and an edge changes one letter. Open the Lock's nodes are wheel positions. Snakes and Ladders numbers the board in a zigzag and jumps along the ladders.
+
+BFS finds the fewest moves in each. Bidirectional BFS searches from both ends and meets in the middle, which shrinks the frontier a lot.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>on-sites</li><li>puzzle solvers</li><li>word games</li><li>shortest sequences of moves</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://www.techinterviewhandbook.org/grind75" target="_blank" rel="noreferrer">https://www.techinterviewhandbook.org/grind75</a></li><li><a href="https://neetcode.io/practice" target="_blank" rel="noreferrer">https://neetcode.io/practice</a></li><li><a href="https://interviewing.io/rust-interview-questions" target="_blank" rel="noreferrer">https://interviewing.io/rust-interview-questions</a></li><li><a href="https://cp-algorithms.com/" target="_blank" rel="noreferrer">https://cp-algorithms.com/</a></li></ul>
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The questions**
+
+- Q8. Word Ladder (BFS and bidirectional BFS). [Hard] [asked: very common]
+- Q10. Open the Lock (BFS over an implicit state graph). [Medium] [asked: common]
+- Q11. Snakes and Ladders (BFS with board numbering). [Medium] [asked: common]
+
+Every question: statement, approach (brute force then optimal, complexity, pattern), Rust wrinkle, solution(s), a brute-force oracle with 2000 seeded xorshift cases plus edge cases, and what the interviewer is really testing.
+
+**Graph checklist** (say it first in the interview): is it directed? weighted (non-negative? negative?) ? connected? how big are V and E? "shortest" with unit edges -> BFS; non-negative weights -> Dijkstra; at most k edges -> Bellman-Ford rounds; "are these connected" with merges -> union-find; implicit states (locks, words, boards) -> BFS over generated neighbours.
+
+**The graphs set** shares one question numbering, so a note such as "(Q2)" may point to another page of the set: <a href="/cookbook/p/graphs-basics-questions">graph basics</a> · <a href="/cookbook/p/graphs-grid-dfs-questions">islands and flood fill</a> · <a href="/cookbook/p/graphs-grid-bfs-questions">grid BFS</a> · <a href="/cookbook/p/graphs-grid-border-questions">searching from the border</a> · <b>implicit state graphs</b> · <a href="/cookbook/p/graphs-coloring-bridges-euler-questions">colouring, bridges and Euler paths</a> · <a href="/cookbook/p/graphs-and-union-find-questions">union-find</a> · <a href="/cookbook/p/graphs-shortest-path-mst-questions">shortest paths and MST</a>.
+"""
+
+[[sources]]
+title = "techinterviewhandbook.org/grind75"
+url = "https://www.techinterviewhandbook.org/grind75"
+
+[[sources]]
+title = "neetcode.io/practice"
+url = "https://neetcode.io/practice"
+
+[[sources]]
+title = "interviewing.io/rust-interview-questions"
+url = "https://interviewing.io/rust-interview-questions"
+
+[[sources]]
+title = "cp-algorithms.com"
+url = "https://cp-algorithms.com/"

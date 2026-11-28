@@ -1,0 +1,66 @@
+title = "Stack parsing questions"
+module = "Worked questions"
+module_order = 14
+chapter = "Coding and design questions"
+chapter_order = 2
+order = 714
+kind = "recipe"
+lede = "Parsing with a stack: valid parentheses, reverse Polish notation, a basic calculator, decode string, simplify path."
+level = "intermediate"
+code = ["examples/interview/stacks_parsing_questions.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+A stack remembers what is still open. That makes it the tool for anything nested.
+
+Valid parentheses pushes the closer it expects. Reverse Polish notation pushes numbers and pops two for each operator. The basic calculator saves the sign and the total when it meets a bracket.
+
+Decode String repeats what is inside the brackets. Simplify Path pops a directory for each `..`.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>parsers and calculators</li><li>bracket matching in editors</li><li>template expansion</li><li>path normalisation</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://www.techinterviewhandbook.org/grind75" target="_blank" rel="noreferrer">https://www.techinterviewhandbook.org/grind75</a></li><li><a href="https://interviewing.io/rust-interview-questions" target="_blank" rel="noreferrer">https://interviewing.io/rust-interview-questions</a></li><li><a href="https://dev.to/seanchen1991/implementing-an-lru-cache-in-rust-33pp" target="_blank" rel="noreferrer">https://dev.to/seanchen1991/implementing-an-lru-cache-in-rust-33pp</a></li><li><a href="https://rust-unofficial.github.io/too-many-lists/" target="_blank" rel="noreferrer">https://rust-unofficial.github.io/too-many-lists/</a></li><li><a href="https://www.techinterview.org/post/3233460609/linked-list-interview-patterns/" target="_blank" rel="noreferrer">https://www.techinterview.org/post/3233460609/linked-list-interview-patterns/</a></li></ul>
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The questions**
+
+- Q1. Valid parentheses: are the brackets ()[]{} in a string balanced and properly nested? [Easy] [asked: very common]
+- Q4. Evaluate an expression in reverse Polish notation. [Medium] [asked: very common]
+- Q5. Basic calculator: evaluate a string with + - ( ) and spaces (including unary minus). [Hard] [asked: common]
+- Q6. Decode string: "3[a2[c]]" becomes "accaccacc". [Medium] [asked: common]
+- Q7. Simplify a Unix absolute path ("/a/./b/../../c/" becomes "/c"). [Medium] [asked: common]
+
+**The stacks, queues and heaps set** shares one question numbering, so a note such as "(Q2)" may point to another page of the set: <b>parsing with a stack</b> · <a href="/cookbook/p/stacks-queues-design-questions">designing stacks and queues</a> · <a href="/cookbook/p/stacks-monotonic-deque-questions">monotonic stacks and deques</a> · <a href="/cookbook/p/heaps-top-k-merge-questions">top k and k-way merge</a> · <a href="/cookbook/p/heaps-streams-scheduling-questions">medians and scheduling</a> · <a href="/cookbook/p/stacks-queues-heaps-questions">building a heap</a>.
+"""
+
+[[sources]]
+title = "techinterviewhandbook.org/grind75"
+url = "https://www.techinterviewhandbook.org/grind75"
+
+[[sources]]
+title = "interviewing.io/rust-interview-questions"
+url = "https://interviewing.io/rust-interview-questions"
+
+[[sources]]
+title = "dev.to/seanchen1991/implementing-an-lru-cache-in-rust-33pp"
+url = "https://dev.to/seanchen1991/implementing-an-lru-cache-in-rust-33pp"
+
+[[sources]]
+title = "rust-unofficial.github.io/too-many-lists"
+url = "https://rust-unofficial.github.io/too-many-lists/"
+
+[[sources]]
+title = "techinterview.org/post/3233460609/linked-list-interview-patterns"
+url = "https://www.techinterview.org/post/3233460609/linked-list-interview-patterns/"

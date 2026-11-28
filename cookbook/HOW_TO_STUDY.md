@@ -43,7 +43,7 @@ Full ordered curricula, project-based guides and per-folder reading orders are g
 |---|---|
 | Solid Rust foundations | `language/` (lifetimes, strings, closures, smart pointers, pattern matching) -> `errors/` -> `patterns/` -> `interview/rust_*_qa` as a self-test |
 | Think in ownership and memory | `language/borrowck_patterns` -> `memory/` -> `unsafe_ffi/` (only after the above) |
-| Concurrency | `concurrency/` atomics and locks -> `async/futures_by_hand` -> `async/` patterns -> `capstones/mini_async_runtime` |
+| Concurrency | `concurrency/` atomics and locks -> `async/futures_by_hand` -> `async/` patterns -> `crates/cb-mini-async-runtime` |
 | Data structures and algorithms | `data_structures/` -> `algorithms/` (graphs, dp, strings) -> `interview/` question files as timed practice |
 | Systems and databases | `os_and_storage/` -> `database/` -> `capstones/` (kv store, filesystem, SQL engine) |
 | Distributed systems | `distributed/` (consistent hashing, CRDT, clocks, SWIM, quorums, Raft) -> `capstones/lease_fencing_sim`, `event_sourced_ledger` |

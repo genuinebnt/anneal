@@ -1,0 +1,21 @@
+[package]
+name = "cb-mini-redis"
+version = "0.1.0"
+edition = "2024"
+description = "A mini Redis: RESP2 over TCP, five data types, expiry, pub/sub, transactions, AOF + snapshots, checked against a reference model."
+publish = false
+
+[lib]
+name = "mini_redis"
+
+[dependencies]
+crossbeam-channel = "0.5"
+parking_lot = "0.12"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "io-util", "net"] }
+
+# This crate was split from the single example file examples/capstones/mini_redis.rs. The cookbook's tools
+# (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's address
+# stay the same.
+[package.metadata.cookbook]
+example = "mini_redis"
+chapter = "capstones"

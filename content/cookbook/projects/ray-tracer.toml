@@ -3,11 +3,11 @@ module = "Complete projects"
 module_order = 13
 chapter = "Capstones"
 chapter_order = 1
-order = 656
+order = 674
 kind = "capstone"
 lede = "a Whitted + path-tracing ray tracer with BVH, glass, soft shadows, depth of field and PNG output"
 level = "capstone"
-code = ["examples/capstones/ray_tracer.rs"]
+code = ["crates/cb-ray-tracer/src/lib.rs", "crates/cb-ray-tracer/src/main.rs", "crates/cb-ray-tracer/README.md", "crates/cb-ray-tracer/Cargo.toml", "crates/cb-ray-tracer/src/math.rs", "crates/cb-ray-tracer/src/shapes.rs", "crates/cb-ray-tracer/src/bvh.rs", "crates/cb-ray-tracer/src/scene.rs", "crates/cb-ray-tracer/src/camera.rs", "crates/cb-ray-tracer/src/integrators.rs", "crates/cb-ray-tracer/src/render.rs", "crates/cb-ray-tracer/src/image.rs", "crates/cb-ray-tracer/src/corpus/scenes.rs", "crates/cb-ray-tracer/src/checks.rs", "crates/cb-ray-tracer/src/gallery.rs", "crates/cb-ray-tracer/tests/checks.rs", "crates/cb-ray-tracer/src/corpus/mod.rs"]
 
 [[sections]]
 heading = "Where you would use it"

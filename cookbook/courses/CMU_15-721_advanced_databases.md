@@ -6,8 +6,8 @@ Coverage: 35 of 35 recipe slots exist.
 
 | Lecture / topic | Recipes |
 |---|---|
-| Architecture of a Database System (Hellerstein, Stonebraker, Hamilton) | [`mini_kv_store`](../examples/capstones/mini_kv_store.rs) ✅<br>[`tiny_sql_engine`](../examples/capstones/tiny_sql_engine.rs) ✅<br>[`toy_filesystem`](../examples/capstones/toy_filesystem.rs) ✅ |
-| Query optimization: Selinger / System R; extensible optimisers; join enumeration | [`query_optimizer`](../examples/capstones/query_optimizer.rs) ✅<br>[`cascades_memo_optimizer`](../examples/database/cascades_memo_optimizer.rs) ✅<br>[`join_enumeration_dpccp_dphyp`](../examples/database/join_enumeration_dpccp_dphyp.rs) ✅ |
+| Architecture of a Database System (Hellerstein, Stonebraker, Hamilton) | [`mini_kv_store`](../examples/capstones/mini_kv_store.rs) ✅<br>[`tiny_sql_engine`](../crates/cb-tiny-sql-engine/) ✅<br>[`toy_filesystem`](../crates/cb-toy-filesystem/) ✅ |
+| Query optimization: Selinger / System R; extensible optimisers; join enumeration | [`query_optimizer`](../crates/cb-query-optimizer/) ✅<br>[`cascades_memo_optimizer`](../examples/database/cascades_memo_optimizer.rs) ✅<br>[`join_enumeration_dpccp_dphyp`](../examples/database/join_enumeration_dpccp_dphyp.rs) ✅ |
 | Adaptive query processing: Eddies, sideways information passing, robust plans | [`adaptive_query_processing_eddies_sip`](../examples/database/adaptive_query_processing_eddies_sip.rs) ✅ |
 | High-performance query processing: MonetDB/X100, compiled vs vectorized | [`volcano_vectorized_push`](../examples/database/volcano_vectorized_push.rs) ✅<br>[`vector_distance_kernels_simd`](../examples/search_vectors/vector_distance_kernels_simd.rs) ✅ |
 | Joins: equi-join comparison, to-partition-or-not | [`join_algorithms`](../examples/database/join_algorithms.rs) ✅<br>[`radix_partitioned_hash_join`](../examples/database/radix_partitioned_hash_join.rs) ✅ |

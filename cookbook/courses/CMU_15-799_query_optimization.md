@@ -6,8 +6,8 @@ Coverage: 22 of 22 recipe slots exist.
 
 | Lecture / topic | Recipes |
 |---|---|
-| 01 Intro to Query Optimization | [`query_optimizer`](../examples/capstones/query_optimizer.rs) ✅ |
-| 02 IBM System R (Selinger DP) | [`query_optimizer`](../examples/capstones/query_optimizer.rs) ✅ |
+| 01 Intro to Query Optimization | [`query_optimizer`](../crates/cb-query-optimizer/) ✅ |
+| 02 IBM System R (Selinger DP) | [`query_optimizer`](../crates/cb-query-optimizer/) ✅ |
 | 03 IBM Starburst (rule-based rewrite) | [`query_rewrite_rules_magic_sets`](../examples/database/query_rewrite_rules_magic_sets.rs) ✅ |
 | 04 Volcano optimizer generator | [`cascades_memo_optimizer`](../examples/database/cascades_memo_optimizer.rs) ✅ |
 | 05 Cascades | [`cascades_memo_optimizer`](../examples/database/cascades_memo_optimizer.rs) ✅ |

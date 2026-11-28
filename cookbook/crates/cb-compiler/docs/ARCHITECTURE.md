@@ -5,17 +5,17 @@
 1. `src/source.rs` - spans, `SourceFile`, `LineIndex` (UTF-8 / char / UTF-16 columns).
 2. `src/diag/mod.rs`, `codes.rs`, `render.rs` - the diagnostic model, the code catalogue, the renderer and JSON.
 3. `src/syntax/token.rs`, `lexer.rs` - never-failing lexer, comment side table.
-4. `src/syntax/ast.rs` - the tree and the `Node` walker; then `parser.rs` (recursive descent + Pratt, recovery).
+4. `src/syntax/ast.rs` - the tree and the `Node` walker; then `src/syntax/parser/` (recursive descent + Pratt, recovery): `mod.rs` (entry point, limits), `cursor.rs`, `items.rs`, `types.rs`, `patterns.rs`, `blocks.rs`, `expr.rs` (binding powers), `primary.rs`.
 5. `src/sema/types.rs`, `unify.rs` - types and unification.
 6. `src/sema/resolve.rs` - declaration collection and type lowering.
-7. `src/sema/check.rs`, `pattern.rs` - body checking, locals, inference, typed HIR (`hir.rs`).
+7. `src/sema/check/`, `pattern.rs` - body checking, locals, inference, typed HIR (`hir.rs`). `check/mod.rs` holds the `Checker` and the entry point; then `driver.rs`, `scopes.rs`, `unification.rs`, `blocks.rs`, `expr.rs`, `control.rs`, `names.rs`, `calls.rs`, `places.rs`, `fields.rs`, each adding its own `impl Checker` block.
 8. `src/sema/exhaustive.rs` - Maranget usefulness.
 9. `src/sema/index.rs` - editor queries.
-10. `src/interp.rs` - the reference interpreter (the oracle); `src/main.rs` - the driver.
+10. `src/interp/` - the reference interpreter (the oracle): `mod.rs` (errors, limits, `run`), `value.rs`, `calls.rs`, `eval.rs`, `matching.rs`, `builtins.rs`; `src/main.rs` - the driver.
 
 Stage 2 reading order (back end):
 
-11. `docs/MIR.md`, then `src/mir/mod.rs` (data types), `src/mir/lower.rs` (HIR to CFG, monomorphisation), `src/mir/verify.rs`.
+11. `docs/MIR.md`, then `src/mir/mod.rs` (data types), `src/mir/lower/` (HIR to CFG, monomorphisation: `mod.rs` is the worklist, then `builders.rs`, `expr.rs`, `control.rs`, `places.rs`, `matching.rs`), `src/mir/verify.rs`.
 12. `docs/OPTIMISATIONS.md`, then `src/opt/mod.rs` (pass manager), `cfg.rs`, `prop.rs`, `live.rs`, `dce.rs`, `cse.rs`, `strength.rs`, `inline.rs`, `loops.rs` (tail calls, bounds checks).
 13. `docs/BYTECODE.md`, then `src/bc/mod.rs` (instruction set macro), `codegen.rs` (register allocation, selection), `text.rs`, `verify.rs`.
 14. `src/vm/mod.rs` (the interpreter loop), `src/driver.rs` (pipeline + benchmarks), `tests/backend.rs`.

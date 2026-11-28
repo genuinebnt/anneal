@@ -171,50 +171,20 @@ path = "examples/async/waker_executor.rs"
 name = "worker_pool"
 path = "examples/async/worker_pool.rs"
 [[example]]
-name = "event_sourced_ledger"
-path = "examples/capstones/event_sourced_ledger.rs"
-[[example]]
-name = "job_service_axum"
-path = "examples/capstones/job_service_axum.rs"
-[[example]]
 name = "lease_fencing_sim"
 path = "examples/capstones/lease_fencing_sim.rs"
-[[example]]
-name = "mini_async_runtime"
-path = "examples/capstones/mini_async_runtime.rs"
-[[example]]
-name = "mini_http_server_thread_pool"
-path = "examples/capstones/mini_http_server_thread_pool.rs"
 [[example]]
 name = "mini_kv_store"
 path = "examples/capstones/mini_kv_store.rs"
 [[example]]
-name = "mini_redis"
-path = "examples/capstones/mini_redis.rs"
-[[example]]
-name = "query_optimizer"
-path = "examples/capstones/query_optimizer.rs"
-[[example]]
 name = "rate_limiter_lab"
 path = "examples/capstones/rate_limiter_lab.rs"
-[[example]]
-name = "ray_tracer"
-path = "examples/capstones/ray_tracer.rs"
 [[example]]
 name = "regex_nfa_engine"
 path = "examples/capstones/regex_nfa_engine.rs"
 [[example]]
 name = "search_engine"
 path = "examples/capstones/search_engine.rs"
-[[example]]
-name = "tiny_sql_engine"
-path = "examples/capstones/tiny_sql_engine.rs"
-[[example]]
-name = "toy_filesystem"
-path = "examples/capstones/toy_filesystem.rs"
-[[example]]
-name = "typeahead_service"
-path = "examples/capstones/typeahead_service.rs"
 [[example]]
 name = "abstract_interpretation_intervals"
 path = "examples/compilers_runtimes/abstract_interpretation_intervals.rs"
@@ -771,11 +741,29 @@ path = "examples/hpc/scaling_laws_amdahl_gustafson_roofline.rs"
 name = "sparse_kernels_spmv_csr"
 path = "examples/hpc/sparse_kernels_spmv_csr.rs"
 [[example]]
+name = "arrays_in_place_bit_questions"
+path = "examples/interview/arrays_in_place_bit_questions.rs"
+[[example]]
+name = "arrays_kadane_stock_interval_questions"
+path = "examples/interview/arrays_kadane_stock_interval_questions.rs"
+[[example]]
+name = "arrays_matrix_binary_search_questions"
+path = "examples/interview/arrays_matrix_binary_search_questions.rs"
+[[example]]
 name = "arrays_strings_hashmap_questions"
 path = "examples/interview/arrays_strings_hashmap_questions.rs"
 [[example]]
-name = "binary_trees_in_rust"
-path = "examples/interview/binary_trees_in_rust.rs"
+name = "arrays_two_pointers_questions"
+path = "examples/interview/arrays_two_pointers_questions.rs"
+[[example]]
+name = "backtracking_constraint_questions"
+path = "examples/interview/backtracking_constraint_questions.rs"
+[[example]]
+name = "backtracking_strings_grid_questions"
+path = "examples/interview/backtracking_strings_grid_questions.rs"
+[[example]]
+name = "backtracking_subsets_permutations_questions"
+path = "examples/interview/backtracking_subsets_permutations_questions.rs"
 [[example]]
 name = "concurrency_interview_questions"
 path = "examples/interview/concurrency_interview_questions.rs"
@@ -783,8 +771,50 @@ path = "examples/interview/concurrency_interview_questions.rs"
 name = "dp_and_backtracking_questions"
 path = "examples/interview/dp_and_backtracking_questions.rs"
 [[example]]
+name = "dp_grid_questions"
+path = "examples/interview/dp_grid_questions.rs"
+[[example]]
+name = "dp_knapsack_coin_change_questions"
+path = "examples/interview/dp_knapsack_coin_change_questions.rs"
+[[example]]
+name = "dp_matching_interval_questions"
+path = "examples/interview/dp_matching_interval_questions.rs"
+[[example]]
+name = "dp_state_machine_questions"
+path = "examples/interview/dp_state_machine_questions.rs"
+[[example]]
+name = "dp_two_string_questions"
+path = "examples/interview/dp_two_string_questions.rs"
+[[example]]
 name = "graphs_and_union_find_questions"
 path = "examples/interview/graphs_and_union_find_questions.rs"
+[[example]]
+name = "graphs_basics_questions"
+path = "examples/interview/graphs_basics_questions.rs"
+[[example]]
+name = "graphs_coloring_bridges_euler_questions"
+path = "examples/interview/graphs_coloring_bridges_euler_questions.rs"
+[[example]]
+name = "graphs_grid_bfs_questions"
+path = "examples/interview/graphs_grid_bfs_questions.rs"
+[[example]]
+name = "graphs_grid_border_questions"
+path = "examples/interview/graphs_grid_border_questions.rs"
+[[example]]
+name = "graphs_grid_dfs_questions"
+path = "examples/interview/graphs_grid_dfs_questions.rs"
+[[example]]
+name = "graphs_implicit_bfs_questions"
+path = "examples/interview/graphs_implicit_bfs_questions.rs"
+[[example]]
+name = "graphs_shortest_path_mst_questions"
+path = "examples/interview/graphs_shortest_path_mst_questions.rs"
+[[example]]
+name = "heaps_streams_scheduling_questions"
+path = "examples/interview/heaps_streams_scheduling_questions.rs"
+[[example]]
+name = "heaps_top_k_merge_questions"
+path = "examples/interview/heaps_top_k_merge_questions.rs"
 [[example]]
 name = "implement_std_from_scratch"
 path = "examples/interview/implement_std_from_scratch.rs"
@@ -792,8 +822,35 @@ path = "examples/interview/implement_std_from_scratch.rs"
 name = "intervals_greedy_bit_questions"
 path = "examples/interview/intervals_greedy_bit_questions.rs"
 [[example]]
+name = "intervals_sweep_questions"
+path = "examples/interview/intervals_sweep_questions.rs"
+[[example]]
+name = "jump_game_and_greedy_questions"
+path = "examples/interview/jump_game_and_greedy_questions.rs"
+[[example]]
+name = "key_bit_tricks_questions"
+path = "examples/interview/key_bit_tricks_questions.rs"
+[[example]]
+name = "key_bit_tricks_with_rust_pitfalls"
+path = "examples/interview/key_bit_tricks_with_rust_pitfalls.rs"
+[[example]]
 name = "linked_lists_in_rust"
 path = "examples/interview/linked_lists_in_rust.rs"
+[[example]]
+name = "linked_lists_one_pass_edits"
+path = "examples/interview/linked_lists_one_pass_edits.rs"
+[[example]]
+name = "linked_lists_puzzles"
+path = "examples/interview/linked_lists_puzzles.rs"
+[[example]]
+name = "linked_lists_shapes_beyond_box"
+path = "examples/interview/linked_lists_shapes_beyond_box.rs"
+[[example]]
+name = "linked_lists_stack_and_drop"
+path = "examples/interview/linked_lists_stack_and_drop.rs"
+[[example]]
+name = "linked_lists_with_back_pointers"
+path = "examples/interview/linked_lists_with_back_pointers.rs"
 [[example]]
 name = "rust_async_qa"
 path = "examples/interview/rust_async_qa.rs"
@@ -813,8 +870,23 @@ path = "examples/interview/rust_traits_generics_dispatch_qa.rs"
 name = "rust_unsafe_memory_layout_qa"
 path = "examples/interview/rust_unsafe_memory_layout_qa.rs"
 [[example]]
+name = "stacks_monotonic_deque_questions"
+path = "examples/interview/stacks_monotonic_deque_questions.rs"
+[[example]]
+name = "stacks_parsing_questions"
+path = "examples/interview/stacks_parsing_questions.rs"
+[[example]]
+name = "stacks_queues_design_questions"
+path = "examples/interview/stacks_queues_design_questions.rs"
+[[example]]
 name = "stacks_queues_heaps_questions"
 path = "examples/interview/stacks_queues_heaps_questions.rs"
+[[example]]
+name = "strings_parsing_questions"
+path = "examples/interview/strings_parsing_questions.rs"
+[[example]]
+name = "strings_sliding_window_questions"
+path = "examples/interview/strings_sliding_window_questions.rs"
 [[example]]
 name = "systems_design_in_code"
 path = "examples/interview/systems_design_in_code.rs"
@@ -822,8 +894,38 @@ path = "examples/interview/systems_design_in_code.rs"
 name = "tries_advanced_questions"
 path = "examples/interview/tries_advanced_questions.rs"
 [[example]]
+name = "tries_binary_xor_questions"
+path = "examples/interview/tries_binary_xor_questions.rs"
+[[example]]
+name = "tries_bulk_pattern_matching"
+path = "examples/interview/tries_bulk_pattern_matching.rs"
+[[example]]
+name = "tries_classic_design_questions"
+path = "examples/interview/tries_classic_design_questions.rs"
+[[example]]
+name = "tries_combining_words"
+path = "examples/interview/tries_combining_words.rs"
+[[example]]
+name = "tries_consistent_with_a_cache"
+path = "examples/interview/tries_consistent_with_a_cache.rs"
+[[example]]
 name = "tries_core_questions"
 path = "examples/interview/tries_core_questions.rs"
+[[example]]
+name = "tries_core_search_tricks"
+path = "examples/interview/tries_core_search_tricks.rs"
+[[example]]
+name = "tries_core_sums_suffixes_and_top_k"
+path = "examples/interview/tries_core_sums_suffixes_and_top_k.rs"
+[[example]]
+name = "tries_core_typing_and_spelling"
+path = "examples/interview/tries_core_typing_and_spelling.rs"
+[[example]]
+name = "tries_core_variants_and_tradeoffs"
+path = "examples/interview/tries_core_variants_and_tradeoffs.rs"
+[[example]]
+name = "tries_core_with_unicode_and_routes"
+path = "examples/interview/tries_core_with_unicode_and_routes.rs"
 [[example]]
 name = "borrowck_patterns"
 path = "examples/language/borrowck_patterns.rs"

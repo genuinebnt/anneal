@@ -307,7 +307,7 @@ fn exit_without_shutdown_is_code_one_and_eof_does_not_hang() {
 /// Collect the exact bytes of a whole session so it can be replayed with any chunking.
 fn session_bytes() -> Vec<u8> {
     let td = json!({"uri": URI});
-    let msgs = vec![
+    let msgs = [
         json!({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"capabilities": {}}}),
         json!({"jsonrpc": "2.0", "method": "initialized", "params": {}}),
         json!({"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": URI, "languageId": "pebble", "version": 1, "text": DOC}}}),

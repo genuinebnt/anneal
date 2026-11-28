@@ -1,0 +1,65 @@
+title = "Monotonic stack and deque questions"
+module = "Worked questions"
+module_order = 14
+chapter = "Coding and design questions"
+chapter_order = 2
+order = 716
+kind = "recipe"
+lede = "Monotonic stacks and deques: next greater element, daily temperatures, largest rectangle, trapping rain water, sliding window maximum."
+level = "intermediate"
+code = ["examples/interview/stacks_monotonic_deque_questions.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+A monotonic stack keeps its values sorted by popping everything smaller before a push. Each pop answers a question: the popped value has just met its next greater element.
+
+That one idea gives next greater element, daily temperatures, the largest rectangle in a histogram and trapping rain water, each in O(n).
+
+Sliding window maximum uses the same trick on a deque, so old values can also leave from the front.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>next-greater problems</li><li>stock spans</li><li>skyline and histogram questions</li><li>windowed maxima in streams</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://www.techinterviewhandbook.org/grind75" target="_blank" rel="noreferrer">https://www.techinterviewhandbook.org/grind75</a></li><li><a href="https://interviewing.io/rust-interview-questions" target="_blank" rel="noreferrer">https://interviewing.io/rust-interview-questions</a></li><li><a href="https://dev.to/seanchen1991/implementing-an-lru-cache-in-rust-33pp" target="_blank" rel="noreferrer">https://dev.to/seanchen1991/implementing-an-lru-cache-in-rust-33pp</a></li><li><a href="https://rust-unofficial.github.io/too-many-lists/" target="_blank" rel="noreferrer">https://rust-unofficial.github.io/too-many-lists/</a></li><li><a href="https://www.techinterview.org/post/3233460609/linked-list-interview-patterns/" target="_blank" rel="noreferrer">https://www.techinterview.org/post/3233460609/linked-list-interview-patterns/</a></li></ul>
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The questions**
+
+- Q8. Next greater element (I, circular II) and daily temperatures with a monotonic stack. [Medium] [asked: very common]
+- Q9. Largest rectangle in a histogram, and the maximal rectangle of 1s in a binary matrix. [Hard] [asked: common]
+- Q10. Trapping rain water: two pointers and monotonic stack. [Hard] [asked: very common]
+- Q11. Sliding window maximum with a deque in O(n). [Hard] [asked: very common]
+
+**The stacks, queues and heaps set** shares one question numbering, so a note such as "(Q2)" may point to another page of the set: <a href="/cookbook/p/stacks-parsing-questions">parsing with a stack</a> · <a href="/cookbook/p/stacks-queues-design-questions">designing stacks and queues</a> · <b>monotonic stacks and deques</b> · <a href="/cookbook/p/heaps-top-k-merge-questions">top k and k-way merge</a> · <a href="/cookbook/p/heaps-streams-scheduling-questions">medians and scheduling</a> · <a href="/cookbook/p/stacks-queues-heaps-questions">building a heap</a>.
+"""
+
+[[sources]]
+title = "techinterviewhandbook.org/grind75"
+url = "https://www.techinterviewhandbook.org/grind75"
+
+[[sources]]
+title = "interviewing.io/rust-interview-questions"
+url = "https://interviewing.io/rust-interview-questions"
+
+[[sources]]
+title = "dev.to/seanchen1991/implementing-an-lru-cache-in-rust-33pp"
+url = "https://dev.to/seanchen1991/implementing-an-lru-cache-in-rust-33pp"
+
+[[sources]]
+title = "rust-unofficial.github.io/too-many-lists"
+url = "https://rust-unofficial.github.io/too-many-lists/"
+
+[[sources]]
+title = "techinterview.org/post/3233460609/linked-list-interview-patterns"
+url = "https://www.techinterview.org/post/3233460609/linked-list-interview-patterns/"

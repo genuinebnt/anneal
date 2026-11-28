@@ -94,7 +94,12 @@ Two optional keys copy the old file's check.sh markers:
 expect_exit = 1          # the file had //! EXPECT-EXIT: 1: check.sh expects the binary to exit with 1
 overflow_checks = true   # the file had //! OVERFLOW-CHECKS (ray_tracer): check.sh runs the tests again with
                          # overflow checks on for this package only (--config profile.release.package.<pkg>.overflow-checks=true)
+study_keep = ["src/demos.rs"]   # files outside src/checks/ that the checks need: ./study.sh --blank keeps them
 ```
+
+`./study.sh <stem> --blank` keeps `lib.rs`, `main.rs`, `checks.rs`, everything under `src/checks/` and `src/corpus/`,
+and the `study_keep` files, and blanks the rest. So put what states the behaviour (checks, scenarios, demos the checks
+run) in `src/checks/`, or name it in `study_keep`.
 
 `cookbook/split_meta.py` is the one reader of this table (tomllib, so any valid TOML works). Every tool goes through
 it: `layout.py`, `index.py`, `paths.py`, `courses.py`, `check.sh`, `study.sh` and `tools/cookbook/code_pages.py`. An

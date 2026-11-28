@@ -6,10 +6,10 @@ chapter_order = 1
 order = 647
 kind = "lesson"
 level = "capstone"
-code = ["examples/capstones/event_sourced_ledger.rs"]
+code = ["crates/cb-event-sourced-ledger/src/lib.rs", "crates/cb-event-sourced-ledger/src/main.rs", "crates/cb-event-sourced-ledger/README.md", "crates/cb-event-sourced-ledger/Cargo.toml", "crates/cb-event-sourced-ledger/src/util.rs", "crates/cb-event-sourced-ledger/src/domain.rs", "crates/cb-event-sourced-ledger/src/stored.rs", "crates/cb-event-sourced-ledger/src/store.rs", "crates/cb-event-sourced-ledger/src/file_store.rs", "crates/cb-event-sourced-ledger/src/ledger.rs", "crates/cb-event-sourced-ledger/src/projections.rs", "crates/cb-event-sourced-ledger/src/reactor.rs", "crates/cb-event-sourced-ledger/src/outbox.rs", "crates/cb-event-sourced-ledger/src/sim.rs", "crates/cb-event-sourced-ledger/src/demos.rs", "crates/cb-event-sourced-ledger/src/checks.rs", "crates/cb-event-sourced-ledger/tests/checks.rs"]
 code_spoils = ["/rust/series/event-ledger"]
 lede = "A bank ledger that never stores a balance. It stores what happened, and works out everything else from that."
-summary = """In **event sourcing**, facts are the data: deposits, withdrawals, transfers and corrections, appended to a log and never changed. A balance is computed by replaying them. This project builds the whole system in one file, from accounts and a crash-safe file to read models, transfers and an outbox. A full history costs more moving parts, and a seeded simulation checks that they agree."""
+summary = """In **event sourcing**, facts are the data: deposits, withdrawals, transfers and corrections, appended to a log and never changed. A balance is computed by replaying them. This project builds the whole system in one crate, one module per part, from accounts and a crash-safe file to read models, transfers and an outbox. A full history costs more moving parts, and a seeded simulation checks that they agree."""
 
 [[sections]]
 heading = "Why store events instead of a balance?"
@@ -147,42 +147,66 @@ body = """
 
 :::deeper Walk through the code (gives away much of "From a stock book to a bank ledger")
 ```walkthrough
-file = "examples/capstones/event_sourced_ledger.rs"
+file = "crates/cb-event-sourced-ledger/src/domain.rs"
 [[step]]
 title = "decide"
-lines = "228-298"
+lines = "147-217"
 text = "Each command is checked against the state. Amounts must be positive, balances must fit, and a reversal needs a known, unreversed change."
 [[step]]
 title = "evolve"
-lines = "300-322"
+lines = "219-241"
 text = "Applies a fact without checks. It saturates instead of panicking, for facts that `decide` did not make."
+```
+
+```walkthrough
+file = "crates/cb-event-sourced-ledger/src/stored.rs"
 [[step]]
 title = "Upcast old events on read"
-lines = "360-390"
+lines = "46-76"
 text = "One step per schema version, on a JSON value. The stored bytes stay as they were."
+```
+
+```walkthrough
+file = "crates/cb-event-sourced-ledger/src/store.rs"
 [[step]]
 title = "Check the expected version"
-lines = "453-487"
+lines = "52-86"
 text = "A stale version is a conflict. Every event is decoded before anything is stored."
+```
+
+```walkthrough
+file = "crates/cb-event-sourced-ledger/src/file_store.rs"
 [[step]]
 title = "Frames and the scan"
-lines = "562-611"
+lines = "30-79"
 text = "The length is trusted only after its own check passes. Only zeros after a bad frame mean a torn write. Anything else is damage."
 [[step]]
 title = "Write ahead, then remember"
-lines = "699-723"
+lines = "167-191"
 text = "The frame reaches the file before memory changes. A failed write or sync poisons the store."
+```
+
+```walkthrough
+file = "crates/cb-event-sourced-ledger/src/ledger.rs"
 [[step]]
 title = "One commit attempt"
-lines = "801-849"
+lines = "76-124"
 text = "Known ids are answered first. A refusal on stale state becomes a conflict, and crossing a multiple of N keeps a snapshot."
+```
+
+```walkthrough
+file = "crates/cb-event-sourced-ledger/src/reactor.rs"
 [[step]]
 title = "Deliver a transfer"
-lines = "1001-1040"
+lines = "54-93"
 text = "The receive uses the event's position as its id. If it is refused, the money goes back under a second id."
+```
+
+```walkthrough
+file = "crates/cb-event-sourced-ledger/src/sim.rs"
 [[step]]
 title = "No money appears or vanishes"
-lines = "1270-1309"
+lines = "181-220"
 text = "Balances plus money in flight must equal what entered minus what left."
 ```
 :::

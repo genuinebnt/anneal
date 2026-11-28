@@ -446,6 +446,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-binary-trees-in-rust"
+version = "0.1.0"
+
+[[package]]
 name = "cb-build-script"
 version = "0.1.0"
 dependencies = [
@@ -535,10 +539,35 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-event-sourced-ledger"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
 name = "cb-features-workspace"
 version = "0.1.0"
 dependencies = [
  "serde_json",
+]
+
+[[package]]
+name = "cb-job-service-axum"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "futures-util",
+ "http-body-util",
+ "serde",
+ "serde_json",
+ "thiserror",
+ "tokio",
+ "tower",
+ "tracing",
+ "tracing-subscriber",
 ]
 
 [[package]]
@@ -559,7 +588,41 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-mini-async-runtime"
+version = "0.1.0"
+dependencies = [
+ "crossbeam-deque",
+ "mio",
+ "parking_lot",
+ "tokio",
+]
+
+[[package]]
+name = "cb-mini-http-server-thread-pool"
+version = "0.1.0"
+dependencies = [
+ "tokio",
+]
+
+[[package]]
+name = "cb-mini-redis"
+version = "0.1.0"
+dependencies = [
+ "crossbeam-channel",
+ "parking_lot",
+ "tokio",
+]
+
+[[package]]
 name = "cb-no-std"
+version = "0.1.0"
+
+[[package]]
+name = "cb-query-optimizer"
+version = "0.1.0"
+
+[[package]]
+name = "cb-ray-tracer"
 version = "0.1.0"
 
 [[package]]
@@ -574,8 +637,30 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-tiny-sql-engine"
+version = "0.1.0"
+dependencies = [
+ "thiserror",
+]
+
+[[package]]
+name = "cb-toy-filesystem"
+version = "0.1.0"
+
+[[package]]
 name = "cb-toy-language-interpreter"
 version = "0.1.0"
+
+[[package]]
+name = "cb-typeahead-service"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "tokio",
+]
 
 [[package]]
 name = "cc"

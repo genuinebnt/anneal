@@ -79,8 +79,8 @@ About 12-16 weeks. Course maps in ../../courses/ list every lecture; this is the
 | 5.8 | [`adaptive_feedback_reoptimization`](../../examples/database/adaptive_feedback_reoptimization.rs) · advanced | Feedback. |
 | 5.9 | [`adaptive_query_processing_eddies_sip`](../../examples/database/adaptive_query_processing_eddies_sip.rs) · advanced | Runtime adaptivity. |
 | 5.10 | [`plan_cache_multiplan_trial`](../../examples/database/plan_cache_multiplan_trial.rs) · advanced | Plan caching. |
-| 5.11 | [`query_optimizer`](../../examples/capstones/query_optimizer.rs) · capstone | Capstone. |
-| 5.12 | [`tiny_sql_engine`](../../examples/capstones/tiny_sql_engine.rs) · capstone | Capstone: end to end. |
+| 5.11 | [`query_optimizer`](../../crates/cb-query-optimizer/) · capstone | Capstone. |
+| 5.12 | [`tiny_sql_engine`](../../crates/cb-tiny-sql-engine/) · capstone | Capstone: end to end. |
 
 ### Step 6: Distributed and cloud databases
 

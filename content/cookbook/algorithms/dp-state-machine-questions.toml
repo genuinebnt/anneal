@@ -1,0 +1,62 @@
+title = "DP state machine questions"
+module = "Data structures and algorithms"
+module_order = 5
+chapter = "Dynamic programming, greedy and search"
+chapter_order = 5
+order = 204
+kind = "recipe"
+lede = "DP as a state machine: stock with cooldown, Jump Game I and II, Maximum Product Subarray as a table."
+level = "advanced"
+code = ["examples/interview/dp_state_machine_questions.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+Some DP questions are easiest as a small state machine. On each day you hold a share, have just sold, or are free. Write the moves between states and the table writes itself.
+
+Stock with cooldown is the classic. Jump Game shows when a greedy reach beats the table. Maximum Product Subarray keeps two states, the largest and the smallest product, because a negative number swaps them.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>phone screens and on-sites</li><li>trading rules</li><li>reachability</li><li>signed products</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://www.techinterviewhandbook.org/grind75" target="_blank" rel="noreferrer">https://www.techinterviewhandbook.org/grind75</a></li><li><a href="https://neetcode.io/practice" target="_blank" rel="noreferrer">https://neetcode.io/practice</a></li><li><a href="https://interviewing.io/rust-interview-questions" target="_blank" rel="noreferrer">https://interviewing.io/rust-interview-questions</a></li><li><a href="https://cp-algorithms.com/" target="_blank" rel="noreferrer">https://cp-algorithms.com/</a></li></ul>
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The questions**
+
+- Q13. Best Time to Buy and Sell Stock with Cooldown (state machine). [Medium] [asked: common]
+- Q14. Jump Game I and II. [Medium] [asked: very common]
+- Q15. Maximum Product Subarray as a DP table. [Medium] [asked: common]
+
+Every question: statement, approach (brute force then optimal, complexity, pattern), Rust wrinkle, the solution(s), a brute-force oracle with 2000 seeded xorshift cases plus edge cases, and what the interviewer is really testing.
+
+**DP recipe** (say it out loud in the interview): (1) define the **state** in words ("best[i] = ... using the first i items"), (2) write the **transition**, (3) base cases, (4) iteration **order** (which neighbours must be ready), (5) the answer cell, (6) optimise space only after it is correct (a row depends only on the previous row -> keep one or two rows).
+
+**The dynamic programming and backtracking set** shares one question numbering, so a note such as "(Q2)" may point to another page of the set: <a href="/cookbook/p/dp-and-backtracking-questions">one-dimensional DP</a> · <a href="/cookbook/p/dp-knapsack-coin-change-questions">coin change and knapsack</a> · <a href="/cookbook/p/dp-two-string-questions">two-string tables</a> · <a href="/cookbook/p/dp-grid-questions">grid DP</a> · <b>state machines and jumps</b> · <a href="/cookbook/p/dp-matching-interval-questions">matching and interval DP</a> · <a href="/cookbook/p/backtracking-subsets-permutations-questions">subsets, permutations, combinations</a> · <a href="/cookbook/p/backtracking-strings-grid-questions">strings and grids</a> · <a href="/cookbook/p/backtracking-constraint-questions">constraint search</a>.
+"""
+
+[[sources]]
+title = "techinterviewhandbook.org/grind75"
+url = "https://www.techinterviewhandbook.org/grind75"
+
+[[sources]]
+title = "neetcode.io/practice"
+url = "https://neetcode.io/practice"
+
+[[sources]]
+title = "interviewing.io/rust-interview-questions"
+url = "https://interviewing.io/rust-interview-questions"
+
+[[sources]]
+title = "cp-algorithms.com"
+url = "https://cp-algorithms.com/"

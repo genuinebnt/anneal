@@ -1,0 +1,65 @@
+title = "Streaming and scheduling heap questions"
+module = "Worked questions"
+module_order = 14
+chapter = "Coding and design questions"
+chapter_order = 2
+order = 718
+kind = "recipe"
+lede = "Heaps over time: median of a stream (two heaps), task scheduler, reorganize string, meeting rooms II, smallest range."
+level = "intermediate"
+code = ["examples/interview/heaps_streams_scheduling_questions.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+These heaps keep a running answer while items arrive or time moves on.
+
+The median of a stream keeps two heaps, a max-heap for the low half and a min-heap for the high half. The task scheduler and Reorganize String always take the most frequent item that is allowed next.
+
+Meeting Rooms II keeps the end times of the rooms in use. Smallest Range keeps one value from each list and moves the smallest forward.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>streaming statistics</li><li>task schedulers</li><li>room and resource booking</li><li>merging sorted feeds</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://www.techinterviewhandbook.org/grind75" target="_blank" rel="noreferrer">https://www.techinterviewhandbook.org/grind75</a></li><li><a href="https://interviewing.io/rust-interview-questions" target="_blank" rel="noreferrer">https://interviewing.io/rust-interview-questions</a></li><li><a href="https://dev.to/seanchen1991/implementing-an-lru-cache-in-rust-33pp" target="_blank" rel="noreferrer">https://dev.to/seanchen1991/implementing-an-lru-cache-in-rust-33pp</a></li><li><a href="https://rust-unofficial.github.io/too-many-lists/" target="_blank" rel="noreferrer">https://rust-unofficial.github.io/too-many-lists/</a></li><li><a href="https://www.techinterview.org/post/3233460609/linked-list-interview-patterns/" target="_blank" rel="noreferrer">https://www.techinterview.org/post/3233460609/linked-list-interview-patterns/</a></li></ul>
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The questions**
+
+- Q17. Find the median of a data stream (two heaps) and the median of every sliding window. [Hard] [asked: very common]
+- Q18. Task scheduler with cooldown, and reorganize a string so no two neighbours are equal (heap + greedy). [Medium] [asked: common]
+- Q19. Meeting rooms II: the minimum number of rooms for a set of intervals. [Medium] [asked: very common]
+- Q22. Smallest range that includes at least one number from each of k sorted lists. [Hard] [asked: occasional]
+
+**The stacks, queues and heaps set** shares one question numbering, so a note such as "(Q2)" may point to another page of the set: <a href="/cookbook/p/stacks-parsing-questions">parsing with a stack</a> · <a href="/cookbook/p/stacks-queues-design-questions">designing stacks and queues</a> · <a href="/cookbook/p/stacks-monotonic-deque-questions">monotonic stacks and deques</a> · <a href="/cookbook/p/heaps-top-k-merge-questions">top k and k-way merge</a> · <b>medians and scheduling</b> · <a href="/cookbook/p/stacks-queues-heaps-questions">building a heap</a>.
+"""
+
+[[sources]]
+title = "techinterviewhandbook.org/grind75"
+url = "https://www.techinterviewhandbook.org/grind75"
+
+[[sources]]
+title = "interviewing.io/rust-interview-questions"
+url = "https://interviewing.io/rust-interview-questions"
+
+[[sources]]
+title = "dev.to/seanchen1991/implementing-an-lru-cache-in-rust-33pp"
+url = "https://dev.to/seanchen1991/implementing-an-lru-cache-in-rust-33pp"
+
+[[sources]]
+title = "rust-unofficial.github.io/too-many-lists"
+url = "https://rust-unofficial.github.io/too-many-lists/"
+
+[[sources]]
+title = "techinterview.org/post/3233460609/linked-list-interview-patterns"
+url = "https://www.techinterview.org/post/3233460609/linked-list-interview-patterns/"

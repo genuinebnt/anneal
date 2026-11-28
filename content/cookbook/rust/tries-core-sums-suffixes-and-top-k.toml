@@ -1,0 +1,67 @@
+title = "Trie questions in Rust: prefix sums, suffixes and top-k"
+module = "Worked questions"
+module_order = 14
+chapter = "Coding and design questions"
+chapter_order = 2
+order = 728
+kind = "recipe"
+lede = "Map Sum Pairs, counting the distinct substrings of a string three ways, and top-k autocomplete with a per-node cache versus a DFS with a heap."
+level = "advanced"
+code = ["examples/interview/tries_core_sums_suffixes_and_top_k.rs"]
+
+[[sections]]
+heading = "What is in it"
+body = """
+Tries can carry more than an end-of-word flag. Map Sum stores a running sum in each node, so a prefix query is one walk. Autocomplete stores the top k words in each node, so a query reads one list.
+
+Counting distinct substrings shows the limits of a trie. A suffix trie works but grows with the square of the input. A suffix array and a suffix automaton give the same count with far less memory, and the file checks all three against each other.
+
+Every answer is compared with a brute-force oracle on seeded random words.
+
+- **Q8.** Map Sum Pairs: insert(key, val) with overwrite, sum(prefix) (LeetCode 677). [Medium] [asked: common]
+- **Q9.** Count the distinct substrings of a string with a suffix trie; why are a suffix array and a suffix automaton better? [Hard] [asked: occasional]
+- **Q10.** Autocomplete: top-k most frequent words for a prefix, with a per-node top-k cache versus DFS plus a heap (LeetCode 642 idea). [Hard] [asked: very common]
+"""
+
+[[sections]]
+heading = "The whole set"
+body = """
+These questions are one part of a set. Read the parts in this order:
+
+- Q1-Q3: [Trie questions in Rust: three ways to build one](/cookbook/p/tries-core-questions)
+- Q4-Q7: [Trie questions in Rust: search tricks](/cookbook/p/tries-core-search-tricks)
+- Q8-Q10: this page
+- Q11-Q14: [Trie questions in Rust: typing and spelling](/cookbook/p/tries-core-typing-and-spelling)
+- Q15-Q16: [Trie questions in Rust: radix trees and trade-offs](/cookbook/p/tries-core-variants-and-tradeoffs)
+- Q17-Q18: [Trie questions in Rust: Unicode and IP routes](/cookbook/p/tries-core-with-unicode-and-routes)
+"""
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+coding interviews (LeetCode 677 and the top-k idea of 642) and autocomplete, substring statistics and prefix aggregates.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>prefix sums over keys</li><li>substring statistics</li><li>autocomplete with per-node top-k caches</li><li>ranking by frequency</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://www.techinterview.org/post/3233463531/trie-interview-patterns-autocomplete/" target="_blank" rel="noreferrer">https://www.techinterview.org/post/3233463531/trie-interview-patterns-autocomplete/</a></li><li><a href="https://www.techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition/" target="_blank" rel="noreferrer">https://www.techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition/</a></li><li><a href="https://rust-unofficial.github.io/too-many-lists/" target="_blank" rel="noreferrer">https://rust-unofficial.github.io/too-many-lists/</a> See also: examples/data_structures/trie_radix.rs, examples/search_vectors/autocomplete_engine.rs, examples/interview/tries_advanced_questions.rs</li></ul>
+"""
+
+[[sources]]
+title = "techinterview.org/post/3233463531/trie-interview-patterns-autocomplete"
+url = "https://www.techinterview.org/post/3233463531/trie-interview-patterns-autocomplete/"
+
+[[sources]]
+title = "techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition"
+url = "https://www.techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition/"
+
+[[sources]]
+title = "rust-unofficial.github.io/too-many-lists"
+url = "https://rust-unofficial.github.io/too-many-lists/"

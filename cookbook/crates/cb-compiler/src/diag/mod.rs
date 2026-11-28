@@ -182,6 +182,9 @@ pub fn edit_distance(a: &str, b: &str) -> usize {
 /// The candidate most similar to `name`, if any is close enough to be a plausible typo.
 /// A case-insensitive exact match always wins; otherwise the distance must be at most
 /// `max(1, len/3)` (the same rule of thumb rustc uses).
+///
+/// Equally close candidates are broken by name order, so the answer depends only on the
+/// set of candidates, never on their order (callers often pass `HashMap` keys).
 pub fn closest_match<'a, I>(name: &str, candidates: I) -> Option<&'a str>
 where
     I: IntoIterator<Item = &'a str>,
@@ -197,9 +200,24 @@ where
         } else {
             edit_distance(name, c)
         };
-        if d <= limit && best.is_none_or(|(bd, _)| d < bd) {
+        if d <= limit && best.is_none_or(|(bd, bc)| (d, c) < (bd, bc)) {
             best = Some((d, c));
         }
     }
     best.map(|(_, c)| c)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::closest_match;
+
+    #[test]
+    fn equally_close_candidates_are_broken_by_name_order() {
+        // `C` is one edit from both `A` and `B`: the answer must not depend on the order.
+        assert_eq!(closest_match("C", ["B", "A"]), Some("A"));
+        assert_eq!(closest_match("C", ["A", "B"]), Some("A"));
+        // A closer candidate still wins over an earlier name.
+        assert_eq!(closest_match("lenght", ["apple", "length"]), Some("length"));
+        assert_eq!(closest_match("Pointt", ["Point", "Pointe"]), Some("Point"));
+    }
 }

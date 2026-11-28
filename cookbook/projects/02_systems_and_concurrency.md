@@ -112,7 +112,7 @@ Testing rule for this theme: concurrency bugs hide. Every project needs (a) a de
 
 **Goal.** A single-threaded async runtime: `block_on`, `spawn`, `JoinHandle`, a timer wheel, `sleep`, and non-blocking TCP (via `mio` or raw kqueue/epoll) with an echo server benchmarked against tokio.
 **Learn.** `Future`/`Waker`/`Pin`, task state machines, reactor + executor split, cancellation by drop, why `select!` needs cancel safety.
-**Read before.** `async/futures_by_hand`, `async/waker_executor`, `networking/mio_event_loop`. **During.** `capstones/mini_async_runtime`, `networking/kqueue_epoll_raw`, `unsafe_ffi/pin_projection`, `os_and_storage/timing_wheel`.
+**Read before.** `async/futures_by_hand`, `async/waker_executor`, `networking/mio_event_loop`. **During.** `crates/cb-mini-async-runtime`, `networking/kqueue_epoll_raw`, `unsafe_ffi/pin_projection`, `os_and_storage/timing_wheel`.
 **Milestones.**
 1. `block_on` driving a hand-written `Future` (countdown of 3 polls).
 2. `spawn` with a run queue and wakers that re-enqueue the task (`Arc<Task>` + `Wake`).

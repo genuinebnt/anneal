@@ -52,7 +52,7 @@ helpful = [
 used_again = ["y92-what-to-remember-about-a-column"]
 real_uses = "Database statistics, latency percentiles, monitoring dashboards."
 cookbook = [
-    { level = "similar", page = "query-optimizer", note = "ColStats keeps equal-count cuts too, and reads a value's share by interpolation.", source = "examples/capstones/query_optimizer.rs", hidden = true },
+    { level = "similar", page = "query-optimizer", note = "ColStats keeps equal-count cuts too, and reads a value's share by interpolation.", source = "crates/cb-query-optimizer/src/catalog.rs", hidden = true },
 ]
 
 [[part]]
@@ -68,7 +68,7 @@ required = []
 used_again = ["y92-how-many-rows-will-pass", "y92-ways-to-read-one-table"]
 real_uses = "Index range scans, partition pruning, validation rules."
 cookbook = [
-    { level = "similar", page = "query-optimizer", note = "bounds and sargable do this for a planner. The file's last checks cover the end-of-range cases that once broke them.", source = "examples/capstones/query_optimizer.rs", hidden = true },
+    { level = "similar", page = "query-optimizer", note = "bounds and sargable do this for a planner (sargable is in physical.rs). Its regression checks cover the end-of-range cases that once broke them.", source = "crates/cb-query-optimizer/src/estimate.rs", hidden = true },
 ]
 
 [[part]]
@@ -87,7 +87,7 @@ helpful = [
 used_again = ["y92-ask-each-question-early"]
 real_uses = "Compiler passes, query rewriters, formatters."
 cookbook = [
-    { level = "similar", page = "query-optimizer", note = "Its rule engine rewrites query plans until they stop changing.", source = "examples/capstones/query_optimizer.rs", hidden = true },
+    { level = "similar", page = "query-optimizer", note = "Its rule engine rewrites query plans until they stop changing.", source = "crates/cb-query-optimizer/src/rules.rs", hidden = true },
 ]
 
 [[part]]
@@ -103,7 +103,7 @@ required = []
 used_again = ["y92-ask-each-question-early", "y92-ways-to-join-two-inputs", "y92-which-tables-first"]
 real_uses = "Placing filters in plans, routing events to subtrees, ownership checks."
 cookbook = [
-    { level = "similar", page = "query-optimizer", note = "etables and r_pushdown use table bits to move conditions down.", source = "examples/capstones/query_optimizer.rs", hidden = true },
+    { level = "similar", page = "query-optimizer", note = "etables and r_pushdown use table bits to move conditions down (etables is in expr.rs).", source = "crates/cb-query-optimizer/src/rules.rs", hidden = true },
 ]
 
 [[part]]
@@ -184,7 +184,7 @@ new_idea = "Cuts at equal counts, a list of frequent values, and estimates from 
 prepared_by = ["y91-a-guess-from-a-few-numbers"]
 required = ["y91-a-guess-from-a-few-numbers"]
 cookbook = [
-    { level = "similar", page = "query-optimizer", note = "ColStats works out the same kind of summary in fractions, marks a missing value with a special number, and keeps cuts for an empty column.", source = "examples/capstones/query_optimizer.rs", hidden = true },
+    { level = "similar", page = "query-optimizer", note = "ColStats works out the same kind of summary in fractions, marks a missing value with a special number, and keeps cuts for an empty column.", source = "crates/cb-query-optimizer/src/catalog.rs", hidden = true },
 ]
 helpful = [
     { id = "s4-most-common-word", why = "counting how often each value appears", reveals_method = false, hidden = true },
@@ -200,7 +200,7 @@ new_idea = "Combining estimates, and treating bounds on one column as one range"
 prepared_by = ["y91-which-values-get-through", "y91-tidy-a-drawing"]
 required = ["y92-what-to-remember-about-a-column", "y91-which-values-get-through"]
 cookbook = [
-    { level = "similar", page = "query-optimizer", note = "sel and sel_conj use these rules, but never let an estimate fall below 0.000000001, and give 1 for two columns with no values. This step wants 0 in both cases.", source = "examples/capstones/query_optimizer.rs", hidden = true },
+    { level = "similar", page = "query-optimizer", note = "sel and sel_conj use these rules, but never let an estimate fall below 0.000000001, and give 1 for two columns with no values. This step wants 0 in both cases.", source = "crates/cb-query-optimizer/src/estimate.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -213,7 +213,7 @@ new_idea = "Sinking each part of a condition to the lowest node with all its tab
 prepared_by = ["y91-tidy-a-drawing", "y91-hang-each-notice-low"]
 required = ["y92-how-many-rows-will-pass", "y91-hang-each-notice-low"]
 cookbook = [
-    { level = "similar", page = "query-optimizer", note = "It moves conditions down with rules, and builds nested filters instead of one per node.", source = "examples/capstones/query_optimizer.rs", hidden = true },
+    { level = "similar", page = "query-optimizer", note = "It moves conditions down with rules, and builds nested filters instead of one per node.", source = "crates/cb-query-optimizer/src/rules.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -226,7 +226,7 @@ new_idea = "Operators that all offer \"next row\" and pull from each other"
 prepared_by = ["l3-fix-box-dyn-fn-borrows", "s6-merge-sorted-streams"]
 required = ["l3-fix-box-dyn-fn-borrows", "s6-merge-sorted-streams"]
 cookbook = [
-    { level = "similar", page = "query-optimizer", note = "The same shape, with a special number for missing values and no promise about reads.", source = "examples/capstones/query_optimizer.rs", hidden = true },
+    { level = "similar", page = "query-optimizer", note = "The same shape, with a special number for missing values and no promise about reads.", source = "crates/cb-query-optimizer/src/exec.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -239,7 +239,7 @@ new_idea = "A hash join, a streaming merge join and a sort"
 prepared_by = ["s6-merge-sorted-streams"]
 required = ["y92-run-a-plan-row-by-row"]
 cookbook = [
-    { level = "similar", page = "query-optimizer", note = "Its merge join reads both inputs completely first, which this step does not allow.", source = "examples/capstones/query_optimizer.rs", hidden = true },
+    { level = "similar", page = "query-optimizer", note = "Its merge join reads both inputs completely first, which this step does not allow.", source = "crates/cb-query-optimizer/src/exec.rs", hidden = true },
 ]
 helpful = [
     { id = "s4-group-by-length", why = "a map from a key to a list", reveals_method = false, hidden = true },
@@ -255,7 +255,7 @@ new_idea = "A cost model, and index ranges made from the conditions"
 prepared_by = ["y91-which-values-get-through"]
 required = ["y92-two-quicker-ways-to-match-rows", "y91-which-values-get-through"]
 cookbook = [
-    { level = "exact", page = "query-optimizer", note = "leaf_plans, index_scan and sargable, with the same costs.", source = "examples/capstones/query_optimizer.rs", hidden = true },
+    { level = "exact", page = "query-optimizer", note = "leaf_plans, index_scan and sargable, with the same costs.", source = "crates/cb-query-optimizer/src/physical.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -268,7 +268,7 @@ new_idea = "Join costs, sorts only where needed, and the cheapest plan for each 
 prepared_by = ["y91-cheapest-way-through-the-workshop", "y91-hang-each-notice-low"]
 required = ["y92-ways-to-read-one-table", "y91-cheapest-way-through-the-workshop"]
 cookbook = [
-    { level = "exact", page = "query-optimizer", note = "join_candidates and PlanSet.", source = "examples/capstones/query_optimizer.rs", hidden = true },
+    { level = "exact", page = "query-optimizer", note = "join_candidates and PlanSet.", source = "crates/cb-query-optimizer/src/physical.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -281,7 +281,7 @@ new_idea = "The best plans for every set of tables, built from two smaller sets"
 prepared_by = ["y91-as-few-vans-as-possible", "y91-cheapest-way-through-the-workshop"]
 required = ["y92-ways-to-join-two-inputs", "y91-as-few-vans-as-possible"]
 cookbook = [
-    { level = "exact", page = "query-optimizer", note = "dp with the bushy shape. Its join step is fixed, not passed in.", source = "examples/capstones/query_optimizer.rs", hidden = true },
+    { level = "exact", page = "query-optimizer", note = "dp with the bushy shape. Its join step is fixed, not passed in.", source = "crates/cb-query-optimizer/src/join_order.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -294,7 +294,7 @@ new_idea = "One pipeline from checked input to a printed plan"
 prepared_by = ["y15-print-it-so-it-reads-back"]
 required = ["y92-which-tables-first", "y92-ask-each-question-early"]
 cookbook = [
-    { level = "similar", page = "query-optimizer", note = "optimize and explain. Its limits, errors and printed format differ.", source = "examples/capstones/query_optimizer.rs", hidden = true },
+    { level = "similar", page = "query-optimizer", note = "optimize and explain. Its limits, errors and printed format differ.", source = "crates/cb-query-optimizer/src/join_order.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -307,7 +307,7 @@ new_idea = "Differential testing with made-up databases and queries"
 prepared_by = ["y15-print-it-so-it-reads-back"]
 required = ["y92-from-query-to-plan", "y15-print-it-so-it-reads-back"]
 cookbook = [
-    { level = "similar", page = "query-optimizer", note = "rand_db, rand_query and the comparison loop in main. They compare the file's own planner only.", source = "examples/capstones/query_optimizer.rs", hidden = true },
+    { level = "similar", page = "query-optimizer", note = "rand_db, rand_query and the comparison loop in optimised_matches_naive. They compare the crate's own planner only.", source = "crates/cb-query-optimizer/src/checks/differential.rs", hidden = true },
 ]
 helpful = [
     { id = "y5-catch-the-broken-queue", why = "testing code you cannot see against a trusted model", reveals_method = false, hidden = true },

@@ -3,11 +3,11 @@ module = "Complete projects"
 module_order = 13
 chapter = "Capstones"
 chapter_order = 1
-order = 654
+order = 672
 kind = "capstone"
 lede = "Statistics -> cardinality estimates -> rewrite rules -> physical costing -> join ordering -> Volcano execution."
 level = "capstone"
-code = ["examples/capstones/query_optimizer.rs"]
+code = ["crates/cb-query-optimizer/src/lib.rs", "crates/cb-query-optimizer/src/main.rs", "crates/cb-query-optimizer/README.md", "crates/cb-query-optimizer/Cargo.toml", "crates/cb-query-optimizer/src/util.rs", "crates/cb-query-optimizer/src/catalog.rs", "crates/cb-query-optimizer/src/expr.rs", "crates/cb-query-optimizer/src/estimate.rs", "crates/cb-query-optimizer/src/data.rs", "crates/cb-query-optimizer/src/logical.rs", "crates/cb-query-optimizer/src/rules.rs", "crates/cb-query-optimizer/src/physical.rs", "crates/cb-query-optimizer/src/join_graph.rs", "crates/cb-query-optimizer/src/join_order.rs", "crates/cb-query-optimizer/src/explain.rs", "crates/cb-query-optimizer/src/exec.rs", "crates/cb-query-optimizer/src/demo.rs", "crates/cb-query-optimizer/src/checks/brute_force.rs", "crates/cb-query-optimizer/src/checks/generate.rs", "crates/cb-query-optimizer/src/checks/differential.rs", "crates/cb-query-optimizer/src/checks/regressions.rs", "crates/cb-query-optimizer/tests/checks.rs", "crates/cb-query-optimizer/tests/api.rs", "crates/cb-query-optimizer/src/checks/mod.rs"]
 
 [[sections]]
 heading = "Where you would use it"
@@ -18,7 +18,7 @@ body = """
 [[sections]]
 heading = "What it is"
 body = """
-the pipeline every cost-based optimizer shares, in one standalone file (std only, seeded xorshift, deterministic): 1 **catalog** + **statistics**   row counts, NDV, min/max, null fraction, equi-height histograms, most-common-values (MCV) from generated data. 2 **cardinality estimation** selectivity for = &lt; range IN AND(independence) OR(inclusion-exclusion), join sel 1/max(ndv);
+the pipeline every cost-based optimizer shares, in one small crate, one module per stage (std only, seeded xorshift, deterministic): 1 **catalog** + **statistics**   row counts, NDV, min/max, null fraction, equi-height histograms, most-common-values (MCV) from generated data. 2 **cardinality estimation** selectivity for = &lt; range IN AND(independence) OR(inclusion-exclusion), join sel 1/max(ndv);
 
 Compared with **true** counts (q-error). 3 **logical plan** + **rules**   a rule engine run to a FIXPOINT: constant folding, conjunction splitting, predicate pushdown, join extraction. A projection pruning rule is shown too, but the final pipeline does not use it. 4 **physical** + **cost model**  SeqScan / IndexScan / NestedLoop / HashJoin / SortMergeJoin(+Sort), cost = io pages + cpu per tuple, interesting orders. 5 **join ordering**          Selinger DP over bitmask subsets (left-deep and bushy, no cross products unless forced) + greedy **goo** heuristic.
 

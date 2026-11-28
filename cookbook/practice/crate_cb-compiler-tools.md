@@ -1,14 +1,14 @@
 # Practice: crate cb-compiler-tools (formatter, highlighter, LSP)
 
 How to use this page: read `crates/cb-compiler-tools/README.md` and `docs/LSP.md`, `docs/FORMATTER.md`, `docs/HIGHLIGHTING.md`, then run `cargo run -q -p cb-compiler-tools -- fmt FILE --check` on a few `.peb` files.
-Each task ends with a test. Formatter tests are properties (idempotence, same AST, same output); LSP tests are transcripts in `tests/lsp/*.jsonl` plus property tests in `tests/lsp.rs`. `BLESS=1` refreshes goldens.
+Each task ends with a test. Formatter tests are properties (idempotence, same AST, same output); LSP tests are transcripts in `tests/lsp/*.jsonl` plus property tests in `tests/lsp_*.rs` (one file per topic). `BLESS=1` refreshes goldens.
 No solutions here. S about 1 h, M about half a day, A about 2 days.
 
 ## Prove you got it
 1. Why is the formatter built on a document algebra (`src/fmt/doc.rs`) instead of string building, and what does the "safety net" in `src/fmt/mod.rs` check before returning output?
 2. Where do UTF-8 byte offsets become UTF-16 columns, and what happens for a column that lands inside a surrogate pair?
 
-## formatter (`src/fmt/doc.rs`, `build.rs`, `mod.rs`)
+## formatter (`src/fmt/doc.rs`, `build/`, `mod.rs`)
 - [S] Change the line width and observe which constructs break first; write a test that a program with a 79-column expression is untouched at width 80 and broken at 78.
 - [M] Make trailing commas in multi-line struct literals mandatory and assert idempotence over all `.peb` files in `cb-compiler` (the existing property test harness shows how).
 - [A] Add range formatting that preserves everything outside the range byte-for-byte, and prove it with a property: formatting a random range then the whole file equals formatting the whole file.
@@ -22,7 +22,7 @@ No solutions here. S about 1 h, M about half a day, A about 2 days.
 **Use it in:** editors and docs. Real code: [tree-sitter/tree-sitter](https://github.com/tree-sitter/tree-sitter).
 **Pitfall:** regex-based grammars disagree with the real lexer on corner cases (nested comments).
 
-## language server (`src/lsp/server.rs`, `features.rs`, `completion.rs`, `snapshot.rs`, `semtok.rs`, `transport.rs`)
+## language server (`src/lsp/server.rs`, `features/`, `completion.rs`, `snapshot.rs`, `semtok.rs`, `transport.rs`)
 - [S] Add `textDocument/documentHighlight` (listed as unimplemented): same-symbol read and write ranges. Test via a `.jsonl` transcript.
 - [M] Add `workspace/symbol` over open documents and a test that closed documents disappear; assert one analysis build per edit burst using `Server::analyses`.
 - [A] Add multi-file projects (the docs list them as unsupported): resolve `import`-like references across documents, with a design note on cache invalidation, and a fuzz test of 500 random edits across 3 files comparing incremental and from-scratch results.

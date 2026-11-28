@@ -9,6 +9,7 @@ A split crate's Cargo.toml has this table; nothing else marks it:
     chapter = "capstones"                  # the old examples/<chapter>/ folder
     expect_exit = 0                        # optional: the exit code the binary must end with (the file's EXPECT-EXIT)
     overflow_checks = false                # optional: check.sh also runs the tests with overflow checks on (OVERFLOW-CHECKS)
+    study_keep = ["src/demos.rs"]          # optional: more files `./study.sh --blank` keeps (the checks need them)
 
 Cargo.toml is read with tomllib, so any valid TOML works (comments, blank lines, single quotes, inline tables). A table
 that is there but incomplete is an error, never a crate silently left out.
@@ -32,9 +33,15 @@ def metadata(crate):
     # bool is an int in Python: `expect_exit = true` must not pass as exit code 1
     if type(exit_code) is not int or not isinstance(table.get("overflow_checks", False), bool):
         raise ValueError(f"{manifest}: expect_exit is a number and overflow_checks is true or false")
-    unknown = set(table) - {"example", "chapter", "expect_exit", "overflow_checks"}
+    unknown = set(table) - {"example", "chapter", "expect_exit", "overflow_checks", "study_keep"}
     if unknown:
         raise ValueError(f"{manifest}: [package.metadata.cookbook] has unknown keys {sorted(unknown)}")
+    keep = table.get("study_keep", [])
+    if not (isinstance(keep, list) and all(isinstance(p, str) for p in keep)):
+        raise ValueError(f"{manifest}: study_keep is a list of paths inside the crate")
+    gone = [p for p in keep if not (pathlib.Path(crate) / p).is_file()]
+    if gone:
+        raise ValueError(f"{manifest}: study_keep names files that do not exist: {gone}")
     return table
 
 

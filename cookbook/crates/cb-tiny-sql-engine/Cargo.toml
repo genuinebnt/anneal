@@ -1,0 +1,19 @@
+[package]
+name = "cb-tiny-sql-engine"
+version = "0.1.0"
+edition = "2024"
+description = "A tiny in-memory SQL engine: lexer, Pratt parser, binder with static types and three-valued logic, a planner and volcano operators, checked against a brute-force oracle."
+publish = false
+
+[lib]
+name = "tiny_sql_engine"
+
+[dependencies]
+thiserror = "2"
+
+# This crate was split from the single example file examples/capstones/tiny_sql_engine.rs. The cookbook's tools
+# (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's address
+# stay the same.
+[package.metadata.cookbook]
+example = "tiny_sql_engine"
+chapter = "capstones"

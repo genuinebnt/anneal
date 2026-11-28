@@ -10,7 +10,7 @@ Test strategy: run the real server on port 0 (OS-assigned) inside the test, driv
 
 **Goal.** Parse HTTP/1.1 requests from a TCP stream (request line, headers, `Content-Length` and chunked bodies), serve files from a directory with correct `Content-Type`, `ETag`, range requests and keep-alive, with path-traversal protection.
 **Learn.** Incremental parsing from partial reads, header limits, framing rules, `304` and `206` semantics, security of path joins.
-**Read before.** `networking/http1_parser`, `networking/tcp_framed_server`, `web/http_caching_conditional`. **During.** `capstones/mini_http_server_thread_pool`, `os_and_storage/zero_copy_sendfile_splice`.
+**Read before.** `networking/http1_parser`, `networking/tcp_framed_server`, `web/http_caching_conditional`. **During.** `crates/cb-mini-http-server-thread-pool`, `os_and_storage/zero_copy_sendfile_splice`.
 **Milestones.**
 1. Parse a complete request in one buffer; 20 table-driven valid and 20 invalid cases (400).
 2. Handle requests split across arbitrary read boundaries (feed 1 byte at a time in a test).

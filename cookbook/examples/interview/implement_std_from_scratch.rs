@@ -826,7 +826,7 @@ fn q4() {
 // Rust wrinkle: the default recursive Drop of a `Box` chain recurses once per node and overflows the stack around 100k nodes: write an iterative
 // Drop that unlinks nodes one at a time. And `IterMut::next` must `take()` its cursor: `self.next.as_deref_mut()` alone would not compile because the
 // returned `&mut T` would overlap the cursor's own borrow.
-// Interviewer is testing: Option/Box ownership dance, lifetimes on iterator structs, the Drop overflow trap. (See linked_lists_in_rust.rs for more.)
+// Interviewer is testing: Option/Box ownership dance, lifetimes on iterator structs, the Drop overflow trap. (See linked_lists_stack_and_drop.rs for the Drop trap.)
 // Mistakes: forgetting `take()` in pop (fights the borrow checker); recursive Drop; `peek` returning a clone.
 // Follow-ups: a persistent `Rc` list with structural sharing; doubly linked list (Rc/Weak, or unsafe NonNull); queue with a tail pointer.
 // ---------------------------------------------------------------------------------------------------------------------

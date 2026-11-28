@@ -1,0 +1,77 @@
+title = "Bit-manipulation questions in Rust, part two, and two Rust pitfalls"
+module = "Worked questions"
+module_order = 14
+chapter = "Coding and design questions"
+chapter_order = 2
+order = 713
+kind = "recipe"
+lede = "Add without +, subsets by bitmask, Hamming distance and total Hamming distance, the AND of a range, UTF-8 validation, and the Rust traps in sort keys and shift counts."
+level = "intermediate"
+code = ["examples/interview/key_bit_tricks_with_rust_pitfalls.rs"]
+
+[[sections]]
+heading = "What is in it"
+body = """
+The first six questions use masks. Every subset of n items is a number below 2^n. Addition is XOR plus a shifted carry. The AND of a range keeps only the common prefix of its ends.
+
+The last two are about Rust itself. Sorting with `a - b` as a comparator overflows. Shifting a `u32` by 32 panics in debug builds, and `31 - leading_zeros()` breaks on zero. The file shows the safe forms: `sort_by_key` with `Reverse`, `checked_shl` and `checked_ilog2`.
+
+- **Q23.** Sum of two integers (LC 371): add without + or -. [Medium] [asked: common]
+- **Q24.** Subsets (LC 78) by bitmask: all subsets of a distinct-element array. [Medium] [asked: very common]
+- **Q25.** Hamming distance (LC 461): the number of differing bit positions. [Easy] [asked: common]
+- **Q26.** Total Hamming distance (LC 477): the sum over all pairs in O(32 n). [Medium] [asked: occasional]
+- **Q27.** Bitwise AND of numbers range (LC 201): AND of every integer in [m, n]. [Medium] [asked: common]
+- **Q28.** UTF-8 validation (LC 393): is a byte sequence valid under the problem's UTF-8 rules? [Medium] [asked: occasional]
+- **Q29.** Rust: sorting intervals correctly: sort_by_key with Reverse, comparators, `a - b` overflow, and f64 keys. [Medium] [asked: very common]
+- **Q30.** Rust: shift counts and zero inputs: `1u32 &lt;&lt; 32`, `31 - leading_zeros`, `ilog2(0)`, checked_/wrapping_ shifts. [Medium] [asked: common]
+"""
+
+[[sections]]
+heading = "The whole set"
+body = """
+These questions are one part of a set. Read the parts in this order:
+
+- Q1-Q5: [Interval questions in Rust: merge, insert, rooms and arrows](/cookbook/p/intervals-greedy-bit-questions)
+- Q6-Q9: [Interval questions in Rust: sweeps](/cookbook/p/intervals-sweep-questions)
+- Q10-Q14: [Greedy questions in Rust: jump game to candy](/cookbook/p/jump-game-and-greedy-questions)
+- Q15-Q22: [Bit-manipulation questions in Rust: the key tricks](/cookbook/p/key-bit-tricks-questions)
+- Q23-Q30: this page
+"""
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+<ul class="cb-g-uses"><li>coding interviews (LeetCode "intervals", "greedy", "bit manipulation" tags)</li><li>calendar and scheduling code</li><li>low-level protocol and flag handling</li></ul>
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>subset enumeration</li><li>Hamming distance in error-correcting codes</li><li>UTF-8 and varint decoders</li><li>safe shifts with checked_shl and checked_ilog2</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://www.techinterviewhandbook.org/grind75" target="_blank" rel="noreferrer">https://www.techinterviewhandbook.org/grind75</a> (confirmed reachable, HTTP 200)</li><li><a href="https://neetcode.io/practice" target="_blank" rel="noreferrer">https://neetcode.io/practice</a> (HTTP 200)</li><li><a href="https://graphics.stanford.edu/~seander/bithacks.html" target="_blank" rel="noreferrer">https://graphics.stanford.edu/~seander/bithacks.html</a></li><li><a href="https://doc.rust-lang.org/std/primitive.u32.html" target="_blank" rel="noreferrer">https://doc.rust-lang.org/std/primitive.u32.html</a></li><li><a href="https://doc.rust-lang.org/std/primitive.slice.html#method.sort_by_key" target="_blank" rel="noreferrer">https://doc.rust-lang.org/std/primitive.slice.html#method.sort_by_key</a> FREQUENCY TAGS ARE EDITORIAL JUDGMENT: the LeetCode problem-list pages answered HTTP 403 to curl, so per-company counts could not be confirmed</li><li>The question SELECTION follows the interval/greedy/bit sections of the Grind 75 and NeetCode lists linked above (pages reachable</li><li>the exact membership of each problem was not machine-checked)</li><li>and <code>[asked: ...]</code> is my own estimate</li><li>See also: examples/algorithms/greedy_and_interval_algorithms.rs (the proofs and counterexamples behind these)</li><li>examples/algorithms/bit_manipulation_real_world.rs and bit_tricks.rs (the bit toolbox)</li><li>examples/interview/heaps_streams_scheduling_questions.rs (Q18/Q19 task scheduler and meeting rooms with heaps)</li><li>examples/interview/tries_advanced_questions.rs (Maximum XOR lives there, deliberately not here)</li></ul>
+"""
+
+[[sources]]
+title = "techinterviewhandbook.org/grind75"
+url = "https://www.techinterviewhandbook.org/grind75"
+
+[[sources]]
+title = "neetcode.io/practice"
+url = "https://neetcode.io/practice"
+
+[[sources]]
+title = "graphics.stanford.edu/~seander/bithacks.html"
+url = "https://graphics.stanford.edu/~seander/bithacks.html"
+
+[[sources]]
+title = "doc.rust-lang.org/std/primitive.u32.html"
+url = "https://doc.rust-lang.org/std/primitive.u32.html"
+
+[[sources]]
+title = "doc.rust-lang.org/std/primitive.slice.html#method.sort_by_key"
+url = "https://doc.rust-lang.org/std/primitive.slice.html#method.sort_by_key"

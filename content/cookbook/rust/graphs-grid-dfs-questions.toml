@@ -1,0 +1,64 @@
+title = "Island and flood fill questions"
+module = "Worked questions"
+module_order = 14
+chapter = "Coding and design questions"
+chapter_order = 2
+order = 702
+kind = "recipe"
+lede = "Grids as graphs: Number of Islands (DFS, BFS, union-find), Max Area, Flood Fill, Shortest Bridge."
+level = "advanced"
+code = ["examples/interview/graphs_grid_dfs_questions.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+A grid is a graph. Each cell is a node, and its four neighbours are the edges.
+
+Number of Islands counts the regions of land. Flood one region and it is never counted again. The page does it three ways: DFS with an explicit stack, BFS, and union-find. Max Area and Flood Fill are the same walk.
+
+Shortest Bridge combines the two searches: DFS to find one island, then BFS outwards until you reach the other.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>phone screens and on-sites</li><li>image editors (paint bucket)</li><li>map and game boards</li><li>connected regions</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://www.techinterviewhandbook.org/grind75" target="_blank" rel="noreferrer">https://www.techinterviewhandbook.org/grind75</a></li><li><a href="https://neetcode.io/practice" target="_blank" rel="noreferrer">https://neetcode.io/practice</a></li><li><a href="https://interviewing.io/rust-interview-questions" target="_blank" rel="noreferrer">https://interviewing.io/rust-interview-questions</a></li><li><a href="https://cp-algorithms.com/" target="_blank" rel="noreferrer">https://cp-algorithms.com/</a></li></ul>
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The questions**
+
+- Q1. Number of Islands (DFS with an explicit stack, BFS, union-find) and Max Area of Island. [Medium] [asked: very common]
+- Q2. Flood Fill. [Easy] [asked: common]
+- Q12. Shortest Bridge (DFS to find an island, then BFS outward). [Medium] [asked: occasional]
+
+Every question: statement, approach (brute force then optimal, complexity, pattern), Rust wrinkle, solution(s), a brute-force oracle with 2000 seeded xorshift cases plus edge cases, and what the interviewer is really testing.
+
+**Graph checklist** (say it first in the interview): is it directed? weighted (non-negative? negative?) ? connected? how big are V and E? "shortest" with unit edges -> BFS; non-negative weights -> Dijkstra; at most k edges -> Bellman-Ford rounds; "are these connected" with merges -> union-find; implicit states (locks, words, boards) -> BFS over generated neighbours.
+
+**The graphs set** shares one question numbering, so a note such as "(Q2)" may point to another page of the set: <a href="/cookbook/p/graphs-basics-questions">graph basics</a> · <b>islands and flood fill</b> · <a href="/cookbook/p/graphs-grid-bfs-questions">grid BFS</a> · <a href="/cookbook/p/graphs-grid-border-questions">searching from the border</a> · <a href="/cookbook/p/graphs-implicit-bfs-questions">implicit state graphs</a> · <a href="/cookbook/p/graphs-coloring-bridges-euler-questions">colouring, bridges and Euler paths</a> · <a href="/cookbook/p/graphs-and-union-find-questions">union-find</a> · <a href="/cookbook/p/graphs-shortest-path-mst-questions">shortest paths and MST</a>.
+"""
+
+[[sources]]
+title = "techinterviewhandbook.org/grind75"
+url = "https://www.techinterviewhandbook.org/grind75"
+
+[[sources]]
+title = "neetcode.io/practice"
+url = "https://neetcode.io/practice"
+
+[[sources]]
+title = "interviewing.io/rust-interview-questions"
+url = "https://interviewing.io/rust-interview-questions"
+
+[[sources]]
+title = "cp-algorithms.com"
+url = "https://cp-algorithms.com/"

@@ -102,7 +102,7 @@ required = []
 used_again = ["y182-refuse-before-any-row"]
 real_uses = "Query binders, template checkers, spreadsheet validation, compilers."
 cookbook = [
-    { level = "similar", page = "tiny-sql-engine", note = "bind and expect_ty check a query's expressions the same way.", source = "examples/capstones/tiny_sql_engine.rs", hidden = true },
+    { level = "similar", page = "tiny-sql-engine", note = "bind and expect_ty check a query's expressions the same way.", source = "crates/cb-tiny-sql-engine/src/bind.rs", hidden = true },
 ]
 
 [[part]]
@@ -118,7 +118,7 @@ required = []
 used_again = ["y182-refuse-before-any-row", "y182-keep-tables-and-answer"]
 real_uses = "SQL's NULL, rule engines, forms, feature flags with unknown inputs."
 cookbook = [
-    { level = "similar", page = "tiny-sql-engine", note = "apply and eval follow the same truth tables for a query.", source = "examples/capstones/tiny_sql_engine.rs", hidden = true },
+    { level = "similar", page = "tiny-sql-engine", note = "apply and eval follow the same truth tables for a query.", source = "crates/cb-tiny-sql-engine/src/bind.rs", hidden = true },
 ]
 
 [[part]]
@@ -173,7 +173,7 @@ new_idea = "Tokens with their bytes, quoted text, and the longer symbol first"
 prepared_by = ["l3-zero-copy-tokenizer", "y181-read-one-exported-line"]
 required = ["y181-read-one-exported-line"]
 cookbook = [
-    { level = "similar", page = "tiny-sql-engine", note = "lex does this. Its errors carry messages.", source = "examples/capstones/tiny_sql_engine.rs", hidden = true },
+    { level = "similar", page = "tiny-sql-engine", note = "lex does this. Its errors carry messages.", source = "crates/cb-tiny-sql-engine/src/lexer.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -189,7 +189,7 @@ helpful = [
     { id = "y15-expand-the-braces", why = "a depth limit against hostile nesting", reveals_method = false, hidden = true },
 ]
 cookbook = [
-    { level = "similar", page = "tiny-sql-engine", note = "Parser reads the same statements. Its errors carry messages, and its tree types differ.", source = "examples/capstones/tiny_sql_engine.rs", hidden = true },
+    { level = "similar", page = "tiny-sql-engine", note = "Parser reads the same statements. Its errors carry messages, and its tree types differ.", source = "crates/cb-tiny-sql-engine/src/parser.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -205,7 +205,7 @@ helpful = [
     { id = "s1-order-total", why = "adding and multiplying without overflow", reveals_method = false, hidden = true },
 ]
 cookbook = [
-    { level = "similar", page = "tiny-sql-engine", note = "bind and eval. Its AND and OR always run both sides, which this step does not allow.", source = "examples/capstones/tiny_sql_engine.rs", hidden = true },
+    { level = "similar", page = "tiny-sql-engine", note = "bind and eval. Its AND and OR always run both sides, which this step does not allow.", source = "crates/cb-tiny-sql-engine/src/bind.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -218,7 +218,7 @@ new_idea = "All checks first, inserts that are all or nothing, and the order of 
 prepared_by = ["s1-collect-into-result", "y181-a-shortlist-without-waste"]
 required = ["y182-refuse-before-any-row", "y181-a-shortlist-without-waste"]
 cookbook = [
-    { level = "similar", page = "tiny-sql-engine", note = "Database and plan_plain, built from operators that pull rows. Its error kinds differ.", source = "examples/capstones/tiny_sql_engine.rs", hidden = true },
+    { level = "similar", page = "tiny-sql-engine", note = "Database and plan_plain, built from operators that pull rows. Its error kinds differ.", source = "crates/cb-tiny-sql-engine/src/database.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -234,7 +234,7 @@ helpful = [
     { id = "s4-group-by-length", why = "a map from a key to what belongs to it", reveals_method = false, hidden = true },
 ]
 cookbook = [
-    { level = "similar", page = "tiny-sql-engine", note = "Acc, Aggregate and plan_aggregate. Its error kinds differ.", source = "examples/capstones/tiny_sql_engine.rs", hidden = true },
+    { level = "similar", page = "tiny-sql-engine", note = "Acc, Aggregate and plan_aggregate. Its error kinds differ.", source = "crates/cb-tiny-sql-engine/src/operators.rs", hidden = true },
 ]
 
 [[revisit]]

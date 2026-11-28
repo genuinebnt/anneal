@@ -1,0 +1,68 @@
+title = "Trie questions in Rust: typing and spelling"
+module = "Worked questions"
+module_order = 14
+chapter = "Coding and design questions"
+chapter_order = 2
+order = 729
+kind = "recipe"
+lede = "Search suggestions after each typed letter, word break, the words a T9 digit sequence spells, and a spell checker within k edits."
+level = "intermediate"
+code = ["examples/interview/tries_core_typing_and_spelling.rs"]
+
+[[sections]]
+heading = "What is in it"
+body = """
+These four questions are about text a person types. Search suggestions return the three smallest matches after every letter: a sorted array with binary search is a strong rival to the trie.
+
+Word break walks the trie from every position. T9 walks every child whose letter sits on the pressed key. The spell checker carries one row of the Levenshtein table down the trie and prunes a branch as soon as the whole row is over k.
+
+The questions reuse the array trie from the first page; the file carries its own copy.
+
+- **Q11.** Search suggestions system: after each typed letter, the 3 lexicographically smallest products with that prefix (LeetCode 1268): sorted array vs trie. [Medium] [asked: very common]
+- **Q12.** Word break: can a string be split into dictionary words? Use a trie to walk (LeetCode 139). [Medium] [asked: very common]
+- **Q13.** T9 phone keypad: all dictionary words that a digit sequence can spell. [Medium] [asked: occasional]
+- **Q14.** Spell checker: all dictionary words within edit distance k of a typo, pruning the trie with a Levenshtein row. [Hard] [asked: occasional]
+"""
+
+[[sections]]
+heading = "The whole set"
+body = """
+These questions are one part of a set. Read the parts in this order:
+
+- Q1-Q3: [Trie questions in Rust: three ways to build one](/cookbook/p/tries-core-questions)
+- Q4-Q7: [Trie questions in Rust: search tricks](/cookbook/p/tries-core-search-tricks)
+- Q8-Q10: [Trie questions in Rust: prefix sums, suffixes and top-k](/cookbook/p/tries-core-sums-suffixes-and-top-k)
+- Q11-Q14: this page
+- Q15-Q16: [Trie questions in Rust: radix trees and trade-offs](/cookbook/p/tries-core-variants-and-tradeoffs)
+- Q17-Q18: [Trie questions in Rust: Unicode and IP routes](/cookbook/p/tries-core-with-unicode-and-routes)
+"""
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+coding interviews (LeetCode 1268, 139) and search boxes, keypads and spell checkers.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>search-as-you-type</li><li>segmenting text into words</li><li>phone keypads</li><li>did-you-mean suggestions pruned with a Levenshtein row</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://www.techinterview.org/post/3233463531/trie-interview-patterns-autocomplete/" target="_blank" rel="noreferrer">https://www.techinterview.org/post/3233463531/trie-interview-patterns-autocomplete/</a></li><li><a href="https://www.techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition/" target="_blank" rel="noreferrer">https://www.techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition/</a></li><li><a href="https://rust-unofficial.github.io/too-many-lists/" target="_blank" rel="noreferrer">https://rust-unofficial.github.io/too-many-lists/</a> See also: examples/data_structures/trie_radix.rs, examples/search_vectors/autocomplete_engine.rs, examples/interview/tries_advanced_questions.rs</li></ul>
+"""
+
+[[sources]]
+title = "techinterview.org/post/3233463531/trie-interview-patterns-autocomplete"
+url = "https://www.techinterview.org/post/3233463531/trie-interview-patterns-autocomplete/"
+
+[[sources]]
+title = "techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition"
+url = "https://www.techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition/"
+
+[[sources]]
+title = "rust-unofficial.github.io/too-many-lists"
+url = "https://rust-unofficial.github.io/too-many-lists/"

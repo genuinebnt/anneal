@@ -1,0 +1,64 @@
+title = "Subsets, permutations and combinations"
+module = "Data structures and algorithms"
+module_order = 5
+chapter = "Dynamic programming, greedy and search"
+chapter_order = 5
+order = 206
+kind = "recipe"
+lede = "Backtracking basics: Subsets I and II, Permutations I and II, Combination Sum I and II."
+level = "advanced"
+code = ["examples/interview/backtracking_subsets_permutations_questions.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+Backtracking has one shape. Choose an option, explore with it, then unchoose it and try the next.
+
+Subsets, permutations and combination sums are that shape with different rules for the next option. The versions with duplicate input add one more rule: sort, and skip an equal sibling at the same depth.
+
+Never dedupe by putting the results in a set. It hides the bug and costs the time you saved.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>phone screens and on-sites</li><li>generating test cases</li><li>search spaces</li><li>configuration enumeration</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://www.techinterviewhandbook.org/grind75" target="_blank" rel="noreferrer">https://www.techinterviewhandbook.org/grind75</a></li><li><a href="https://neetcode.io/practice" target="_blank" rel="noreferrer">https://neetcode.io/practice</a></li><li><a href="https://interviewing.io/rust-interview-questions" target="_blank" rel="noreferrer">https://interviewing.io/rust-interview-questions</a></li><li><a href="https://cp-algorithms.com/" target="_blank" rel="noreferrer">https://cp-algorithms.com/</a></li></ul>
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The questions**
+
+- Q21. Subsets I and II (with duplicates). [Medium] [asked: very common]
+- Q22. Permutations I and II (with duplicates). [Medium] [asked: very common]
+- Q23. Combination Sum I and II. [Medium] [asked: very common]
+
+Every question: statement, approach (brute force then optimal, complexity, pattern), Rust wrinkle, the solution(s), a brute-force oracle with 2000 seeded xorshift cases plus edge cases, and what the interviewer is really testing.
+
+**Backtracking recipe**: **choose** (push), **explore** (recurse), **unchoose** (pop); prune early; dedupe duplicates by sorting and skipping equal siblings (`j > start && v[j] == v[j - 1]`), never by hashing results.
+
+**The dynamic programming and backtracking set** shares one question numbering, so a note such as "(Q2)" may point to another page of the set: <a href="/cookbook/p/dp-and-backtracking-questions">one-dimensional DP</a> · <a href="/cookbook/p/dp-knapsack-coin-change-questions">coin change and knapsack</a> · <a href="/cookbook/p/dp-two-string-questions">two-string tables</a> · <a href="/cookbook/p/dp-grid-questions">grid DP</a> · <a href="/cookbook/p/dp-state-machine-questions">state machines and jumps</a> · <a href="/cookbook/p/dp-matching-interval-questions">matching and interval DP</a> · <b>subsets, permutations, combinations</b> · <a href="/cookbook/p/backtracking-strings-grid-questions">strings and grids</a> · <a href="/cookbook/p/backtracking-constraint-questions">constraint search</a>.
+"""
+
+[[sources]]
+title = "techinterviewhandbook.org/grind75"
+url = "https://www.techinterviewhandbook.org/grind75"
+
+[[sources]]
+title = "neetcode.io/practice"
+url = "https://neetcode.io/practice"
+
+[[sources]]
+title = "interviewing.io/rust-interview-questions"
+url = "https://interviewing.io/rust-interview-questions"
+
+[[sources]]
+title = "cp-algorithms.com"
+url = "https://cp-algorithms.com/"

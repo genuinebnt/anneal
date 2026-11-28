@@ -12,12 +12,12 @@ Coverage: 41 of 60 recipe slots exist.
 | 15-213 Shell lab: processes, signals, job control | `unix_shell_job_control` 🔜<br>[`process_pipes_signals`](../examples/os_and_storage/process_pipes_signals.rs) ✅ |
 | 15-213 Linking, loading, ELF/Mach-O | `elf_linking_loading` 🔜 |
 | 15-213 Attack lab (defensive simulation: stack smashing, canaries, ROP) | `buffer_overflow_rop_simulation` 🔜 |
-| 15-213 Proxy lab and network programming | [`tcp_framed_server`](../examples/networking/tcp_framed_server.rs) ✅<br>[`mini_http_server_thread_pool`](../examples/capstones/mini_http_server_thread_pool.rs) ✅<br>[`reverse_proxy_load_balancer`](../examples/web/reverse_proxy_load_balancer.rs) ✅ |
+| 15-213 Proxy lab and network programming | [`tcp_framed_server`](../examples/networking/tcp_framed_server.rs) ✅<br>[`mini_http_server_thread_pool`](../crates/cb-mini-http-server-thread-pool/) ✅<br>[`reverse_proxy_load_balancer`](../examples/web/reverse_proxy_load_balancer.rs) ✅ |
 | 15-213/18-447 Microarchitecture: branch prediction, pipelines | `branch_predictor_pipeline_sim` 🔜 |
 | 15-410 Kernel: context switch, syscalls, scheduling | `kernel_context_switch_sim` 🔜<br>[`scheduler_policies`](../examples/os_and_storage/scheduler_policies.rs) ✅<br>[`syscalls_portable`](../examples/os_and_storage/syscalls_portable.rs) ✅ |
 | 15-410 Virtual memory: paging, COW fork, ZFOD | [`virtual_memory_sim`](../examples/os_and_storage/virtual_memory_sim.rs) ✅<br>`copy_on_write_fork_zfod` 🔜 |
 | 15-410 Synchronisation primitives and thread library | [`mutex_condvar_channel`](../examples/concurrency/mutex_condvar_channel.rs) ✅<br>[`locks_deadlocks`](../examples/concurrency/locks_deadlocks.rs) ✅<br>[`atomics_ordering`](../examples/concurrency/atomics_ordering.rs) ✅ |
-| 15-410 File systems | [`toy_filesystem`](../examples/capstones/toy_filesystem.rs) ✅<br>[`file_disk_io_patterns`](../examples/os_and_storage/file_disk_io_patterns.rs) ✅ |
+| 15-410 File systems | [`toy_filesystem`](../crates/cb-toy-filesystem/) ✅<br>[`file_disk_io_patterns`](../examples/os_and_storage/file_disk_io_patterns.rs) ✅ |
 | 15-418 Cache coherence, memory consistency | `cache_coherence_mesi_sim` 🔜<br>[`memory_ordering_litmus`](../examples/concurrency/memory_ordering_litmus.rs) ✅ |
 | 15-418 GPU/SIMT execution model | `gpu_simt_warp_model` 🔜<br>[`simd_intrinsics`](../examples/perf/simd_intrinsics.rs) ✅ |
 | 15-418 Transactional memory, lock-free | `software_transactional_memory` 🔜<br>[`lockfree_stack_aba`](../examples/concurrency/lockfree_stack_aba.rs) ✅<br>[`epoch_hazard_pointer_reclamation`](../examples/concurrency/epoch_hazard_pointer_reclamation.rs) ✅ |

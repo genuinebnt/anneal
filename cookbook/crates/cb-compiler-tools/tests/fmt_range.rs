@@ -247,7 +247,7 @@ fn best_effort_invariants_on_mutated_programs() {
                 }
                 1 => text.insert_str(
                     at,
-                    *rng.pick(&["{", "}", "(", ")", "@", "\"", "let", ";;", "fn", "=>"]),
+                    rng.pick(&["{", "}", "(", ")", "@", "\"", "let", ";;", "fn", "=>"]),
                 ),
                 _ => {}
             }

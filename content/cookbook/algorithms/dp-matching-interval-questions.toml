@@ -1,0 +1,65 @@
+title = "Matching and interval DP questions"
+module = "Data structures and algorithms"
+module_order = 5
+chapter = "Dynamic programming, greedy and search"
+chapter_order = 5
+order = 205
+kind = "recipe"
+lede = "Hard DP: regex and wildcard matching, interleaving strings, distinct subsequences, Burst Balloons, egg dropping."
+level = "advanced"
+code = ["examples/interview/dp_matching_interval_questions.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+These are the hard DP questions. The trick is the state or the loop order, and once you see it the code is short.
+
+Regex and wildcard matching fill a table over the string and the pattern; `*` is the cell that looks back. Interleaving String and Distinct Subsequences are two-string tables with a twist.
+
+Burst Balloons is interval DP: choose the last balloon to burst, not the first. Egg Dropping turns the question around: how many floors can k eggs and m moves cover?
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>on-sites</li><li>glob and pattern matchers</li><li>merge checks</li><li>interval and game DP</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://www.techinterviewhandbook.org/grind75" target="_blank" rel="noreferrer">https://www.techinterviewhandbook.org/grind75</a></li><li><a href="https://neetcode.io/practice" target="_blank" rel="noreferrer">https://neetcode.io/practice</a></li><li><a href="https://interviewing.io/rust-interview-questions" target="_blank" rel="noreferrer">https://interviewing.io/rust-interview-questions</a></li><li><a href="https://cp-algorithms.com/" target="_blank" rel="noreferrer">https://cp-algorithms.com/</a></li></ul>
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The questions**
+
+- Q16. Regular Expression Matching and Wildcard Matching (2-D DP). [Hard] [asked: common]
+- Q17. Interleaving String and Distinct Subsequences. [Hard] [asked: occasional]
+- Q18. Burst Balloons (interval DP). [Hard] [asked: common]
+- Q19. Egg Dropping (O(k n&#94;2) table and the O(k log n) idea). [Hard] [asked: common]
+
+Every question: statement, approach (brute force then optimal, complexity, pattern), Rust wrinkle, the solution(s), a brute-force oracle with 2000 seeded xorshift cases plus edge cases, and what the interviewer is really testing.
+
+**DP recipe** (say it out loud in the interview): (1) define the **state** in words ("best[i] = ... using the first i items"), (2) write the **transition**, (3) base cases, (4) iteration **order** (which neighbours must be ready), (5) the answer cell, (6) optimise space only after it is correct (a row depends only on the previous row -> keep one or two rows).
+
+**The dynamic programming and backtracking set** shares one question numbering, so a note such as "(Q2)" may point to another page of the set: <a href="/cookbook/p/dp-and-backtracking-questions">one-dimensional DP</a> · <a href="/cookbook/p/dp-knapsack-coin-change-questions">coin change and knapsack</a> · <a href="/cookbook/p/dp-two-string-questions">two-string tables</a> · <a href="/cookbook/p/dp-grid-questions">grid DP</a> · <a href="/cookbook/p/dp-state-machine-questions">state machines and jumps</a> · <b>matching and interval DP</b> · <a href="/cookbook/p/backtracking-subsets-permutations-questions">subsets, permutations, combinations</a> · <a href="/cookbook/p/backtracking-strings-grid-questions">strings and grids</a> · <a href="/cookbook/p/backtracking-constraint-questions">constraint search</a>.
+"""
+
+[[sources]]
+title = "techinterviewhandbook.org/grind75"
+url = "https://www.techinterviewhandbook.org/grind75"
+
+[[sources]]
+title = "neetcode.io/practice"
+url = "https://neetcode.io/practice"
+
+[[sources]]
+title = "interviewing.io/rust-interview-questions"
+url = "https://interviewing.io/rust-interview-questions"
+
+[[sources]]
+title = "cp-algorithms.com"
+url = "https://cp-algorithms.com/"

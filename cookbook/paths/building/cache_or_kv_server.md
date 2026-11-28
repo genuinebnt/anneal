@@ -36,4 +36,4 @@ Use this when you have a real project in front of you. For each stage: **attempt
 |---|---|---|
 | 3.1 | [`wal_append_log`](../../examples/os_and_storage/wal_append_log.rs) · advanced | AOF. |
 | 3.2 | [`snapshot_cow_rcu`](../../examples/concurrency/snapshot_cow_rcu.rs) · advanced | Snapshots. |
-| 3.3 | [`mini_redis`](../../examples/capstones/mini_redis.rs) · capstone | Capstone. |
+| 3.3 | [`mini_redis`](../../crates/cb-mini-redis/) · capstone | Capstone. |

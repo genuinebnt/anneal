@@ -122,7 +122,7 @@ used_again = ["y32-sorted-sets-and-finding-keys"]
 real_uses = "Leaderboards, Redis sorted sets, order statistics in query engines."
 cookbook = [
     { level = "similar", page = "skiplist", note = "An arena skip list without counts, so it cannot answer ranks. The struct and its helpers were read.", source = "examples/data_structures/skiplist.rs", hidden = true },
-    { level = "similar", page = "mini-redis", note = "SkipList keeps spans on its links and does rank and select. It shows the whole method.", source = "examples/capstones/mini_redis.rs", hidden = true },
+    { level = "similar", page = "mini-redis", note = "SkipList keeps spans on its links and does rank and select. It shows the whole method.", source = "crates/cb-mini-redis/src/zset.rs", hidden = true },
 ]
 
 [[part]]
@@ -139,7 +139,7 @@ helpful = []
 used_again = ["y32-sorted-sets-and-finding-keys", "y32-publish-and-subscribe"]
 real_uses = "KEYS and SCAN in Redis, shell globs, ignore files, route filters."
 cookbook = [
-    { level = "similar", page = "mini-redis", note = "Glob compiles the pattern first. Same rules in most places; it shows the method.", source = "examples/capstones/mini_redis.rs", hidden = true },
+    { level = "similar", page = "mini-redis", note = "Glob compiles the pattern first. Same rules in most places; it shows the method.", source = "crates/cb-mini-redis/src/glob.rs", hidden = true },
 ]
 
 [[part]]
@@ -171,7 +171,7 @@ helpful = []
 used_again = ["y32-keys-that-expire"]
 real_uses = "Redis active expiry, cache cleanup, load balancers that pick at random."
 cookbook = [
-    { level = "similar", page = "mini-redis", note = "Expires and active_expire_cycle. They show the whole method.", source = "examples/capstones/mini_redis.rs", hidden = true },
+    { level = "similar", page = "mini-redis", note = "Expires (in engine.rs) and active_expire_cycle. They show the whole method.", source = "crates/cb-mini-redis/src/expiry.rs", hidden = true },
 ]
 
 [[part]]
@@ -206,7 +206,7 @@ helpful = [
 used_again = ["y32-blocking-pops"]
 real_uses = "Blocking queue pops, long polling, lock wait queues, connection pools."
 cookbook = [
-    { level = "similar", page = "mini-redis", note = "bpop, block, unblock and serve_waiters. Mixed in with the server; they show the method.", source = "examples/capstones/mini_redis.rs", hidden = true },
+    { level = "similar", page = "mini-redis", note = "bpop (in commands/lists.rs), block, unblock and serve_waiters. Mixed in with the server; they show the method.", source = "crates/cb-mini-redis/src/dispatch.rs", hidden = true },
 ]
 
 [[part]]
@@ -225,7 +225,7 @@ helpful = [
 used_again = ["y32-publish-and-subscribe", "y32-serve-it-over-tcp"]
 real_uses = "Pub/sub brokers, live dashboards, chat servers, change feeds."
 cookbook = [
-    { level = "similar", page = "mini-redis", note = "c_publish uses try_send into bounded queues and disconnects on overflow.", source = "examples/capstones/mini_redis.rs", hidden = true },
+    { level = "similar", page = "mini-redis", note = "c_publish uses try_send into bounded queues and disconnects on overflow.", source = "crates/cb-mini-redis/src/commands/pubsub.rs", hidden = true },
 ]
 
 [[part]]
@@ -259,7 +259,7 @@ helpful = []
 used_again = ["y32-log-and-replay"]
 real_uses = "Redis AOF rewriting of commands, database redo logs, event sourcing."
 cookbook = [
-    { level = "similar", page = "mini-redis", note = "propagate, delete_expired and c_exec record rewritten commands. They show the idea.", source = "examples/capstones/mini_redis.rs", hidden = true },
+    { level = "similar", page = "mini-redis", note = "propagate, delete_expired and c_exec (in commands/transactions.rs) record rewritten commands. They show the idea.", source = "crates/cb-mini-redis/src/expiry.rs", hidden = true },
 ]
 
 [[part]]
@@ -313,7 +313,7 @@ helpful = [
 used_again = ["y32-snapshots-and-rewrite"]
 real_uses = "Redis AOF rewrite, Kafka log compaction, manifest swaps in storage engines."
 cookbook = [
-    { level = "similar", page = "mini-redis", note = "start_rewrite and bg_done. The same two halves, on a background thread.", source = "examples/capstones/mini_redis.rs", hidden = true },
+    { level = "similar", page = "mini-redis", note = "start_rewrite and bg_done. The same two halves, on a background thread.", source = "crates/cb-mini-redis/src/persistence.rs", hidden = true },
     { level = "similar", page = "file-locking-atomic-replace", note = "Its atomic replace overwrites one file by the same steps; that part was read. The locks are another subject.", source = "examples/os_and_storage/file_locking_atomic_replace.rs", hidden = true },
 ]
 
@@ -364,7 +364,7 @@ helpful = [
 used_again = ["y32-serve-it-over-tcp"]
 real_uses = "Group commit in databases, Redis's single thread, actor services."
 cookbook = [
-    { level = "similar", page = "mini-redis", note = "Engine::run drains its channel, flushes once, then sends the replies.", source = "examples/capstones/mini_redis.rs", hidden = true },
+    { level = "similar", page = "mini-redis", note = "Engine::run drains its channel, flushes once, then sends the replies.", source = "crates/cb-mini-redis/src/dispatch.rs", hidden = true },
     { level = "related", page = "actor-model", note = "An actor that owns its state, with a mailbox and oneshot replies; the page's description was read, not the code. It does not batch.", hidden = true },
 ]
 
@@ -382,7 +382,7 @@ helpful = []
 used_again = ["y32-serve-it-over-tcp"]
 real_uses = "Database and cache servers, proxies, websocket handlers."
 cookbook = [
-    { level = "similar", page = "mini-redis", note = "conn_loop. It reads while a reply is pending and can be killed during a write.", source = "examples/capstones/mini_redis.rs", hidden = true },
+    { level = "similar", page = "mini-redis", note = "conn_loop. It reads while a reply is pending and can be killed during a write.", source = "crates/cb-mini-redis/src/server.rs", hidden = true },
 ]
 
 [[part]]
@@ -418,7 +418,7 @@ real_uses = "Any TCP service or client."
 know_first = "This part uses std's blocking sockets. Tokio's are used the same way, with .await"
 cookbook = [
     { level = "related", page = "std-net-tcp-udp-ip-addr", note = "A std::net lookup page. Its bounded line reader is folded, and it does not drain unread input before closing.", hidden = true },
-    { level = "similar", page = "mini-http-server-thread-pool", note = "lingering_close and the read loop of serve_connection.", source = "examples/capstones/mini_http_server_thread_pool.rs", hidden = true },
+    { level = "similar", page = "mini-http-server-thread-pool", note = "lingering_close and the read loop of serve_connection.", source = "crates/cb-mini-http-server-thread-pool/src/connection.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -431,7 +431,7 @@ new_idea = "RESP2: nested frames and inline commands, with every error at its ea
 prepared_by = ["b4-length-prefixed-codec", "b7-requests-in-pieces", "y31-a-value-inside-a-value"]
 required = []
 cookbook = [
-    { level = "similar", page = "mini-redis", note = "Section 1. It reports some errors later than this step asks.", source = "examples/capstones/mini_redis.rs", hidden = true },
+    { level = "similar", page = "mini-redis", note = "The parser in protocol.rs. It reports some errors later than this step asks.", source = "crates/cb-mini-redis/src/protocol.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -444,7 +444,7 @@ new_idea = "One keyspace of typed values, with one door for the wrong kind"
 prepared_by = ["s4-btreemap-ranges"]
 required = ["y32-speak-the-protocol"]
 cookbook = [
-    { level = "similar", page = "mini-redis", note = "Sections 4 to 6. More commands than this step, and a table of function pointers.", source = "examples/capstones/mini_redis.rs", hidden = true },
+    { level = "similar", page = "mini-redis", note = "engine.rs, dispatch.rs and commands/. More commands than this step, and a table of function pointers.", source = "crates/cb-mini-redis/src/commands/mod.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -457,7 +457,7 @@ new_idea = "Lazy expiry on every path, with sampling for the rest"
 prepared_by = ["y31-throw-out-the-stale"]
 required = ["y32-values-and-commands"]
 cookbook = [
-    { level = "similar", page = "mini-redis", note = "The expiry code of section 5.", source = "examples/capstones/mini_redis.rs", hidden = true },
+    { level = "similar", page = "mini-redis", note = "The expiry code in expiry.rs.", source = "crates/cb-mini-redis/src/expiry.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -470,7 +470,7 @@ new_idea = "Score ranges as two counts, and a cursor that survives changes"
 prepared_by = ["y31-who-is-in-40th-place", "y31-which-names-fit", "s4-btreemap-ranges"]
 required = ["y32-keys-that-expire"]
 cookbook = [
-    { level = "similar", page = "mini-redis", note = "Sections 2, 3 and 6.", source = "examples/capstones/mini_redis.rs", hidden = true },
+    { level = "similar", page = "mini-redis", note = "glob.rs, zset.rs and commands/zsets.rs.", source = "crates/cb-mini-redis/src/zset.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -483,7 +483,7 @@ new_idea = "A core with many clients: queued commands and watched keys"
 prepared_by = ["y12-mvcc-snapshot-isolation"]
 required = ["y32-sorted-sets-and-finding-keys"]
 cookbook = [
-    { level = "similar", page = "mini-redis", note = "The transaction code of section 6.", source = "examples/capstones/mini_redis.rs", hidden = true },
+    { level = "similar", page = "mini-redis", note = "The transaction code in commands/transactions.rs.", source = "crates/cb-mini-redis/src/commands/transactions.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -496,7 +496,7 @@ new_idea = "Parked requests with held commands, resumed in a fixed order"
 prepared_by = ["y31-hold-requests-until-something-arrives"]
 required = ["y32-transactions"]
 cookbook = [
-    { level = "similar", page = "mini-redis", note = "bpop to settle. Its order differs from this step: it serves blocked clients only after the pushing pipeline batch has finished.", source = "examples/capstones/mini_redis.rs", hidden = true },
+    { level = "similar", page = "mini-redis", note = "bpop to settle. Its order differs from this step: it serves blocked clients only after the pushing pipeline batch has finished.", source = "crates/cb-mini-redis/src/dispatch.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -509,7 +509,7 @@ new_idea = "A connection mode, and fan-out indexed by name"
 prepared_by = ["y31-tell-everyone-without-waiting", "y31-which-names-fit"]
 required = ["y32-blocking-pops"]
 cookbook = [
-    { level = "similar", page = "mini-redis", note = "The pub/sub code of section 6.", source = "examples/capstones/mini_redis.rs", hidden = true },
+    { level = "similar", page = "mini-redis", note = "The pub/sub code in commands/pubsub.rs.", source = "crates/cb-mini-redis/src/commands/pubsub.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -522,7 +522,7 @@ new_idea = "Redis's records: commands rewritten so that replay needs no clock"
 prepared_by = ["y9-kv-store-wal", "y31-write-down-what-happened"]
 required = ["y32-publish-and-subscribe"]
 cookbook = [
-    { level = "similar", page = "mini-redis", note = "Section 7. During replay it switches expiry off with a flag instead of this step's method.", source = "examples/capstones/mini_redis.rs", hidden = true },
+    { level = "similar", page = "mini-redis", note = "persistence.rs. During replay it switches expiry off with a flag instead of this step's method.", source = "crates/cb-mini-redis/src/persistence.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -535,7 +535,7 @@ new_idea = "A checked binary snapshot, an online rewrite and a safe first start"
 prepared_by = ["l5-const-fn-crc-table", "y18-records-and-frames", "y31-shrink-a-log-while-it-is-written"]
 required = ["y32-log-and-replay"]
 cookbook = [
-    { level = "similar", page = "mini-redis", note = "Section 7. Its snapshot format, files and interfaces differ from this step, and it has no power-cut tests; its disk-failure checks only make syncs and one append fail.", source = "examples/capstones/mini_redis.rs", hidden = true },
+    { level = "similar", page = "mini-redis", note = "snapshot.rs and persistence.rs. Its snapshot format, files and interfaces differ from this step, and it has no power-cut tests; its disk-failure checks only make syncs and one append fail.", source = "crates/cb-mini-redis/src/snapshot.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -548,7 +548,7 @@ new_idea = "One owner task, replies after the log, bounded pushes and a clean st
 prepared_by = ["c4-bounded-fan-out", "c4-fix-cancel-safe-reader", "y31-one-owner-one-sync", "y31-answer-while-still-listening", "c4-drain-with-deadline", "b7-talk-over-a-connection"]
 required = ["y32-snapshots-and-rewrite"]
 cookbook = [
-    { level = "similar", page = "mini-redis", note = "Sections 8 and 9. It runs the data on its own thread rather than a task.", source = "examples/capstones/mini_redis.rs", hidden = true },
+    { level = "similar", page = "mini-redis", note = "server.rs and client.rs. It runs the data on its own thread rather than a task.", source = "crates/cb-mini-redis/src/server.rs", hidden = true },
 ]
 
 [[revisit]]

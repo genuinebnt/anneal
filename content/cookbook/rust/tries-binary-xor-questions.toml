@@ -1,0 +1,68 @@
+title = "Binary-trie questions in Rust: maximum XOR"
+module = "Worked questions"
+module_order = 14
+chapter = "Coding and design questions"
+chapter_order = 2
+order = 721
+kind = "recipe"
+lede = "Maximum XOR of a pair, XOR queries with an upper bound, the maximum XOR subarray, and counting pairs whose XOR falls in a range."
+level = "advanced"
+code = ["examples/interview/tries_binary_xor_questions.rs"]
+
+[[sections]]
+heading = "What is in it"
+body = """
+A binary trie stores numbers by their bits, highest bit first. To maximise `x ^ y` you walk down and take the opposite bit whenever the trie has it. That greedy walk answers all four questions here.
+
+Queries with a bound are sorted offline, so the trie holds only the numbers allowed so far. Subarrays become prefix XORs. Counting pairs in a range keeps a count in every node.
+
+Each answer is checked against an O(n^2) brute force on seeded random inputs.
+
+- **Q2.** Maximum XOR of two numbers in an array with a binary trie (LeetCode 421). [Medium] [asked: very common]
+- **Q3.** Maximum XOR with an element not exceeding m, for many queries (offline sort + binary trie, LeetCode 1707). [Hard] [asked: common]
+- **Q4.** Maximum XOR of any non-empty subarray (prefix XORs + binary trie). [Medium] [asked: common]
+- **Q5.** Count pairs whose XOR lies in [low, high] (binary trie with subtree counts, LeetCode 1803). [Hard] [asked: occasional]
+"""
+
+[[sections]]
+heading = "The whole set"
+body = """
+These questions are one part of a set. Read the parts in this order:
+
+- Q1: [Advanced trie questions in Rust: Word Search II](/cookbook/p/tries-advanced-questions)
+- Q2-Q5: this page
+- Q6-Q8: [Trie questions in Rust: many patterns at once](/cookbook/p/tries-bulk-pattern-matching)
+- Q9-Q11: [Trie questions in Rust: Concatenated Words and two designs](/cookbook/p/tries-classic-design-questions)
+- Q12-Q14: [Trie questions in Rust: putting words together](/cookbook/p/tries-combining-words)
+- Q15: [Trie questions in Rust: a cache in front of the trie](/cookbook/p/tries-consistent-with-a-cache)
+"""
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+coding interviews (LeetCode 421, 1707, 1803) and any search for the best bitwise match among stored numbers.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>XOR maximisation</li><li>a trie over the bits of integers</li><li>offline queries sorted by a bound</li><li>prefix XORs</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://www.techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition/" target="_blank" rel="noreferrer">https://www.techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition/</a></li><li><a href="https://www.techinterview.org/post/3233463531/trie-interview-patterns-autocomplete/" target="_blank" rel="noreferrer">https://www.techinterview.org/post/3233463531/trie-interview-patterns-autocomplete/</a></li><li><a href="https://rust-unofficial.github.io/too-many-lists/" target="_blank" rel="noreferrer">https://rust-unofficial.github.io/too-many-lists/</a> See also: examples/interview/tries_core_questions.rs (the basics: three trie layouts, wildcards, top-k autocomplete, radix tries)</li></ul>
+"""
+
+[[sources]]
+title = "techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition"
+url = "https://www.techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition/"
+
+[[sources]]
+title = "techinterview.org/post/3233463531/trie-interview-patterns-autocomplete"
+url = "https://www.techinterview.org/post/3233463531/trie-interview-patterns-autocomplete/"
+
+[[sources]]
+title = "rust-unofficial.github.io/too-many-lists"
+url = "https://rust-unofficial.github.io/too-many-lists/"

@@ -1,0 +1,16 @@
+[package]
+name = "cb-toy-filesystem"
+version = "0.1.0"
+edition = "2024"
+description = "A toy UNIX filesystem on a block device: inodes, indirect blocks, directories, a write-ahead journal, fsck and a buffer cache, checked against a model and at every crash point (std only)."
+publish = false
+
+[lib]
+name = "toy_filesystem"
+
+# This crate was split from the single example file examples/capstones/toy_filesystem.rs. The cookbook's tools
+# (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's address
+# stay the same.
+[package.metadata.cookbook]
+example = "toy_filesystem"
+chapter = "capstones"

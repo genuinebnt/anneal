@@ -1,0 +1,64 @@
+title = "Trie questions in Rust: radix trees and trade-offs"
+module = "Worked questions"
+module_order = 14
+chapter = "Coding and design questions"
+chapter_order = 2
+order = 730
+kind = "recipe"
+lede = "Compress a trie into a radix (Patricia) tree, and compare a trie, a HashSet and a sorted Vec for prefix queries by speed and memory."
+level = "advanced"
+code = ["examples/interview/tries_core_variants_and_tradeoffs.rs"]
+
+[[sections]]
+heading = "What is in it"
+body = """
+A plain trie spends one node per letter. A radix tree puts a whole run of letters on one edge and splits the edge when a new word diverges, so it never needs more than 2n nodes for n words.
+
+The second question asks the design question behind every trie answer: is it worth it? The file checks that all three give the same prefix counts, then estimates the memory of a trie and a sorted `Vec` for 5,000 words and prints the numbers. The trie is the big one.
+
+- **Q15.** Compress a trie into a radix (Patricia) tree: split edges on insert, and prove it uses at most 2n nodes. [Hard] [asked: common]
+- **Q16.** Trie vs hash set vs sorted Vec: which wins for prefix queries, and what does each cost in memory? [Medium] [asked: common]
+"""
+
+[[sections]]
+heading = "The whole set"
+body = """
+These questions are one part of a set. Read the parts in this order:
+
+- Q1-Q3: [Trie questions in Rust: three ways to build one](/cookbook/p/tries-core-questions)
+- Q4-Q7: [Trie questions in Rust: search tricks](/cookbook/p/tries-core-search-tricks)
+- Q8-Q10: [Trie questions in Rust: prefix sums, suffixes and top-k](/cookbook/p/tries-core-sums-suffixes-and-top-k)
+- Q11-Q14: [Trie questions in Rust: typing and spelling](/cookbook/p/tries-core-typing-and-spelling)
+- Q15-Q16: this page
+- Q17-Q18: [Trie questions in Rust: Unicode and IP routes](/cookbook/p/tries-core-with-unicode-and-routes)
+"""
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+system-design follow-ups to trie questions: choosing a prefix index for memory and speed, radix trees in routers and key-value stores.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>radix trees in routers and key-value stores</li><li>choosing a prefix index by memory and speed</li><li>binary search for prefix ranges</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://www.techinterview.org/post/3233463531/trie-interview-patterns-autocomplete/" target="_blank" rel="noreferrer">https://www.techinterview.org/post/3233463531/trie-interview-patterns-autocomplete/</a></li><li><a href="https://www.techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition/" target="_blank" rel="noreferrer">https://www.techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition/</a></li><li><a href="https://rust-unofficial.github.io/too-many-lists/" target="_blank" rel="noreferrer">https://rust-unofficial.github.io/too-many-lists/</a> See also: examples/data_structures/trie_radix.rs, examples/search_vectors/autocomplete_engine.rs, examples/interview/tries_advanced_questions.rs</li></ul>
+"""
+
+[[sources]]
+title = "techinterview.org/post/3233463531/trie-interview-patterns-autocomplete"
+url = "https://www.techinterview.org/post/3233463531/trie-interview-patterns-autocomplete/"
+
+[[sources]]
+title = "techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition"
+url = "https://www.techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition/"
+
+[[sources]]
+title = "rust-unofficial.github.io/too-many-lists"
+url = "https://rust-unofficial.github.io/too-many-lists/"

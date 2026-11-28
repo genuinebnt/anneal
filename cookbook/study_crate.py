@@ -8,8 +8,9 @@ The copy is renamed `<name>_mine`, loses its [package.metadata.cookbook] table (
 are replaced by the cookbook workspace's own entry, with the crate's extra keys (features, optional) merged in.
 
 --blank: every function body in src/ becomes `todo!()`, except in the files that are the specification: lib.rs and
-main.rs, checks.rs, anything under a corpus/ folder, and every `#[cfg(test)]` module. tests/ is kept as it is. Then make
-the tests pass again.
+main.rs, checks.rs, anything under a checks/ or corpus/ folder, the files the table's `study_keep` names, and every
+`#[cfg(test)]` module. tests/ is kept as it is. A `const fn` and a function returning `impl Trait` keep their bodies,
+because `todo!()` cannot stand in for them. Then make the tests pass again.
 """
 import pathlib, re, shutil, sys, tomllib
 
@@ -154,6 +155,13 @@ def blank_bodies(src):
                 out.append(src[i:k])
                 i = k
                 continue
+            # left as written: a const fn cannot call todo!(), and todo!() is no value of an `impl Trait` return type
+            line_start = src.rfind("\n", 0, i) + 1
+            if re.search(r"\bconst\s+(unsafe\s+)?$", src[line_start:i]) or re.search(r"->\s*impl\b", src[m.end():body]):
+                end = matching_brace(body) + 1
+                out.append(src[i:end])
+                i = end
+                continue
             out.append(src[i:body] + '{ todo!("write me") }')
             i = matching_brace(body) + 1
             continue
@@ -162,10 +170,11 @@ def blank_bodies(src):
     return "".join(out)
 
 
-def is_spec(rel):
+def is_spec(rel, keep=()):
     """Files --blank leaves alone: what states what the code must do."""
     parts = rel.parts
-    return parts[0] != "src" or rel.name in ("lib.rs", "main.rs", "checks.rs", "mod.rs") or "corpus" in parts
+    return (parts[0] != "src" or rel.name in ("lib.rs", "main.rs", "checks.rs", "mod.rs") or "corpus" in parts
+            or "checks" in parts or rel.as_posix() in keep)
 
 
 def scratch_copy(root, name, dst, blank=False):
@@ -185,9 +194,10 @@ def scratch_copy(root, name, dst, blank=False):
     (dst / "Cargo.toml").write_text(f"# SCRATCH COPY of {crates[name][1]}: edit freely. The original is untouched.\n" + manifest)
     blanked = []
     if blank:
+        keep = set(split_meta.metadata(crate).get("study_keep", []))
         for f in sorted(dst.rglob("*.rs")):
             rel = f.relative_to(dst)
-            if not is_spec(rel):
+            if not is_spec(rel, keep):
                 f.write_text(blank_bodies(f.read_text()))
                 blanked.append(str(rel))
     return blanked

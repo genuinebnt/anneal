@@ -25,7 +25,7 @@ Use this when you have a real project in front of you. For each stage: **attempt
 | 2.2 | [`autocomplete_engine`](../../examples/search_vectors/autocomplete_engine.rs) · advanced | Completion. |
 | 2.3 | [`string_algos`](../../examples/algorithms/string_algos.rs) · advanced | Edit distance/automata. |
 | 2.4 | [`search_engine`](../../examples/capstones/search_engine.rs) · capstone | Capstone. |
-| 2.5 | [`typeahead_service`](../../examples/capstones/typeahead_service.rs) · capstone | Service version. |
+| 2.5 | [`typeahead_service`](../../crates/cb-typeahead-service/) · capstone | Service version. |
 
 ### Step 3: Scale
 

@@ -1,0 +1,75 @@
+title = "Linked-list questions in Rust that Box cannot hold"
+module = "Worked questions"
+module_order = 14
+chapter = "Coding and design questions"
+chapter_order = 2
+order = 735
+kind = "recipe"
+lede = "Detect a cycle and find its start, deep-copy a list with random pointers, and flatten a list of child lists."
+level = "intermediate"
+code = ["examples/interview/linked_lists_shapes_beyond_box.rs"]
+
+[[sections]]
+heading = "What is in it"
+body = """
+A `Box` list is a straight line with one owner per node. Three classic questions break that shape: a list with a cycle, nodes with a second random pointer, and nodes with child lists.
+
+The answers say how you hold such shapes in Rust. A cycle lives in an index array (or in `Rc` nodes, where it leaks). Random pointers become indices too, so the deep copy is a map from old index to new. Child lists stay boxed, because they are still a tree.
+
+Floyd's tortoise and hare is checked against a `HashSet` of visited nodes on thousands of random shapes.
+
+- **Q15.** Detect a cycle and find where it starts (Floyd). Why can't you build one with Box? [Medium] [asked: very common]
+- **Q16.** Deep-copy a list whose nodes have a random pointer. [Medium] [asked: very common]
+- **Q17.** Flatten a multilevel list (nodes with child lists). [Medium] [asked: common]
+"""
+
+[[sections]]
+heading = "The whole set"
+body = """
+These questions are one part of a set. Read the parts in this order:
+
+- Q1-Q5: [Linked-list questions in Rust: reverse and merge](/cookbook/p/linked-lists-in-rust)
+- Q6-Q10: [Linked-list questions in Rust: one-pass edits](/cookbook/p/linked-lists-one-pass-edits)
+- Q11-Q14: [Linked-list puzzles in Rust](/cookbook/p/linked-lists-puzzles)
+- Q15-Q17: this page
+- Q18-Q19: [Linked-list questions in Rust: Drop and a generic stack](/cookbook/p/linked-lists-stack-and-drop)
+- Q20-Q21: [Doubly linked lists in Rust: Rc and Weak, or an arena](/cookbook/p/linked-lists-with-back-pointers)
+"""
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+<ul class="cb-g-uses"><li>coding interviews (LeetCode-style <code>Option&lt;Box&lt;ListNode&gt;&gt;</code>)</li><li>any code that builds lists</li><li>stacks or deques by hand</li></ul>
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>cycle detection in index graphs and iterators</li><li>deep-copying graphs of nodes</li><li>flattening nested structures</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://www.techinterview.org/post/3233460609/linked-list-interview-patterns/" target="_blank" rel="noreferrer">https://www.techinterview.org/post/3233460609/linked-list-interview-patterns/</a></li><li><a href="https://rust-unofficial.github.io/too-many-lists/" target="_blank" rel="noreferrer">https://rust-unofficial.github.io/too-many-lists/</a></li><li><a href="https://dev.to/seanchen1991/implementing-an-lru-cache-in-rust-33pp" target="_blank" rel="noreferrer">https://dev.to/seanchen1991/implementing-an-lru-cache-in-rust-33pp</a></li><li><a href="https://interviewing.io/rust-interview-questions" target="_blank" rel="noreferrer">https://interviewing.io/rust-interview-questions</a></li><li><a href="https://www.techinterviewhandbook.org/grind75" target="_blank" rel="noreferrer">https://www.techinterviewhandbook.org/grind75</a> See also (unsafe doubly linked list, not rewritten here): examples/unsafe_ffi/nonnull_linked_list.rs</li></ul>
+"""
+
+[[sources]]
+title = "techinterview.org/post/3233460609/linked-list-interview-patterns"
+url = "https://www.techinterview.org/post/3233460609/linked-list-interview-patterns/"
+
+[[sources]]
+title = "rust-unofficial.github.io/too-many-lists"
+url = "https://rust-unofficial.github.io/too-many-lists/"
+
+[[sources]]
+title = "dev.to/seanchen1991/implementing-an-lru-cache-in-rust-33pp"
+url = "https://dev.to/seanchen1991/implementing-an-lru-cache-in-rust-33pp"
+
+[[sources]]
+title = "interviewing.io/rust-interview-questions"
+url = "https://interviewing.io/rust-interview-questions"
+
+[[sources]]
+title = "techinterviewhandbook.org/grind75"
+url = "https://www.techinterviewhandbook.org/grind75"

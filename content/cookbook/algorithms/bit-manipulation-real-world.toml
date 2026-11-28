@@ -3,7 +3,7 @@ module = "Data structures and algorithms"
 module_order = 5
 chapter = "Sorting, strings, bits and theory"
 chapter_order = 6
-order = 221
+order = 229
 kind = "recipe"
 lede = "Flags, CIDR, packed headers, Snowflake/ULID ids, bit streams, chess bitboards, bitmask DP, XOR tricks, Rust pitfalls."
 level = "intermediate"
@@ -28,7 +28,7 @@ examples/algorithms/bit_tricks.rs is the &#42;toolbox&#42; (popcount, SWAR, Mort
 
 To avoid duplication it only re-derives a trick when the application needs it; see also examples/algorithms/heuristics_zoo.rs (Held-Karp TSP as an exact oracle) and examples/data_structures/bitset_rank_select_roaring.rs (the full rank/select + Roaring story; section 12 here is the 40-line version).
 
-Interview versions: examples/interview/intervals_greedy_bit_questions.rs.
+Interview versions: examples/interview/key_bit_tricks_questions.rs and key_bit_tricks_with_rust_pitfalls.rs.
 """
 
 [[sections]]

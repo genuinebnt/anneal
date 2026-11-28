@@ -3,7 +3,7 @@ module = "Data structures and algorithms"
 module_order = 5
 chapter = "Dynamic programming, greedy and search"
 chapter_order = 5
-order = 207
+order = 215
 kind = "recipe"
 lede = "greedy algorithms and interval problems, each with its proof technique AND a counterexample where the tempting greedy fails."
 level = "intermediate"
@@ -36,7 +36,7 @@ Seeing the failure is the point: "greedy works here" is a theorem, not a feeling
 
 Conventions: intervals are **half-open** [s, e) unless a section says closed; [1,2) and [2,3) do not overlap. Mixing the two conventions is the commonest interval bug, section 3 tests both.
 
-Related files: examples/algorithms/bit_tricks.rs is unrelated; see examples/interview/intervals_greedy_bit_questions.rs for the interview-phrased versions of these problems, examples/algorithms/heuristics_zoo.rs for approximation ratios (set cover appears there too; here it is checked against the exact optimum with the H(d) bound asserted), examples/interview/stacks_queues_heaps_questions.rs (Q19 meeting rooms II, Q18 task scheduler) for the heap-centred writeups.
+Related files: examples/algorithms/bit_tricks.rs is unrelated; see examples/interview/intervals_greedy_bit_questions.rs, intervals_sweep_questions.rs and jump_game_and_greedy_questions.rs for the interview-phrased versions of these problems, examples/algorithms/heuristics_zoo.rs for approximation ratios (set cover appears there too; here it is checked against the exact optimum with the H(d) bound asserted), examples/interview/heaps_streams_scheduling_questions.rs (Q19 meeting rooms II, Q18 task scheduler) for the heap-centred writeups.
 """
 
 [[sections]]
