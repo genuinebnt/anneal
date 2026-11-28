@@ -250,6 +250,8 @@ export interface EditorSettings {
   live_clippy: boolean;
   /** rustfmt after a 1.5 s pause in typing, not only on ⌘S / ⇧⌥F. */
   format_on_pause: boolean;
+  /** Line height as a multiple of the font size (1.55 before it was a setting). */
+  line_height: number;
 }
 
 export type Accent = "red" | "teal" | "orange" | "blue" | "purple" | "yellow" | "copper" | "rose" | "sky" | "custom";
@@ -285,6 +287,7 @@ export interface SrsSettings {
 export interface Settings {
   editor: EditorSettings;
   appearance: AppearanceSettings;
+  vim: VimSettings;
   srs: SrsSettings;
   accents: Accent[];
   font_families: string[];
@@ -1037,7 +1040,64 @@ export interface CbConnection { kind: "before" | "practise" | "returns" | "proje
 export interface CbNear { id: string; title: string; chapter: string }
 export interface CbPageView { page: CbPage; previous: CbNear | null; next: CbNear | null; linked_from: CbRow[] }
 
+// ---- the Vim tutor (crates/api/src/vim.rs, content/vim) ----
+export interface VimSettings {
+    /** null: the editor's size plus 3. */
+    drill_size: number | null;
+    relative_numbers: boolean;
+    keyboard: "learning" | "always" | "never";
+    finger_guide: boolean;
+    sound: "off" | "quiet" | "loud";
+    haptics: boolean;
+    habits_lessons: "coach" | "strict";
+    habits_practice: "coach" | "strict";
+    block_arrows: boolean;
+    block_mouse: boolean;
+}
+export type VimState = "done" | "open" | "locked";
+export interface VimBest { runs: number; completed: boolean; stars: number | null; keys: number | null; par: number | null; ms: number | null }
+export interface VimLessonRow {
+    id: string; n: string; title: string; kind: string; new_keys: string[]; phase: string | null; stars_on: boolean; reps: number; browser_reps: number; ghost_key: number;
+    state: VimState; why: string | null; best: VimBest | null; rep_stars: (number | null)[];
+}
+export interface VimSectionRow { id: string; title: string; summary: string; lessons: VimLessonRow[] }
+export interface VimTrackRow {
+    id: string; title: string; kind: string; summary: string; engine: string; published: boolean; practises: string | null; lessons: number; exercises: number; done: number; stars: number; stars_max: number;
+    next: { id: string; n: string; title: string; new_keys: string[] } | null; sections: VimSectionRow[];
+}
+export interface VimOverview {
+    tracks: VimTrackRow[];
+    today: { due_keys: number };
+    totals: { reps: number; epm: number | null; pause_ms: number | null };
+    profile: { name: string; leader: string; leader_keys: number } | null;
+}
+export interface VimRep { id: string; goal: string; start: string; cursor: [number, number]; expect: string | null; target: [number, number] | null; par: string; verify: boolean; browser: boolean; stars: boolean; keys: string[] }
+export interface VimLesson { id: string; n: string; title: string; kind: string; new_keys: string[]; guided: number; why: string; config_note: string | null; stars_on: boolean; phase: string | null; ghost_pause: number; ghost_key: number; reps: VimRep[] }
+export interface VimLessonView { track: { id: string; title: string; kind: string }; section: { id: string; title: string }; lesson: VimLesson; state: VimState; best: VimBest | null; rep_stars: (number | null)[]; next: VimLessonRow | null }
+export interface VimRepResult {
+    rep_id: string; run_key: string | null; source: "lesson" | "practice"; done: boolean; skipped: boolean; keys: number; par: number; effort: number; par_effort: number;
+    ms: number; first_key_ms: number | null; ghost_ms: number; stars: number | null; stopped: number; typed: string[];
+}
+export interface VimRunResult { run_key: string; lesson_id: string; completed: boolean; stars: number | null; reps: number; done_reps: number; keys: number; par: number; ms: number; ghost_ms: number; goal_ms: number }
+export interface VimPracticeRep extends VimRep { lesson: { id: string; n: string; title: string; track: string; section: string; ghost_pause: number; ghost_key: number } }
+export interface VimKeyStat { key: string; ema_ms: number; samples: number; misses: number }
+export interface VimPractice { reps: VimPracticeRep[]; keys: VimKeyStat[]; due: { key: string; stage: number; due: string }[]; alpha: number }
+export interface VimStats {
+    days: { day: string; reps: number; at_par: number; epm: number | null; pause_ms: number | null }[];
+    streak: { current: number; longest: number };
+    totals: { reps: number; at_par: number; ms: number };
+    lessons: { id: string; n: string; title: string; track: string; stars_on: boolean; best: VimBest | null }[];
+    keys: (VimKeyStat & { stage: number | null; due: string | null })[];
+}
+
 export const api = {
+    vim: () => request<VimOverview>("GET", "/vim"),
+    vimLesson: (id: string) => request<VimLessonView>("GET", `/vim/lessons/${id.split("/").map(encodeURIComponent).join("/")}`),
+    vimRep: (r: VimRepResult) => request<{ id: number }>("POST", "/vim/reps", r),
+    vimRun: (r: VimRunResult) => request<{ best: VimBest | null; state: VimState; next: VimLessonRow | null }>("POST", "/vim/runs", r),
+    vimPractice: () => request<VimPractice>("GET", "/vim/practice"),
+    vimStats: () => request<VimStats>("GET", "/vim/stats"),
+    saveVim: (v: VimSettings) => request<VimSettings>("PUT", "/settings/vim", v),
     cookbook: () => request<CbIndex>("GET", "/cookbook"),
     cookbookPage: (id: string) => request<CbPageView>("GET", `/cookbook/pages/${encodeURIComponent(id)}`),
   tracks: () => request<TrackSummary[]>("GET", "/tracks"),

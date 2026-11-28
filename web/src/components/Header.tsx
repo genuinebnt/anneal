@@ -16,23 +16,25 @@ import { THEMES, applyTheme, storedTheme, type Theme } from "../theme";
 // the three areas as one switcher with their progress, a search field, the date and time, the focus timer, the accent, and the tools. The second answers "what can I do here": the pages of the current area,
 // a breadcrumb and a few counters. On a phone the areas move to a bar at the bottom.
 
-type AreaId = "dsa" | "rust" | "courses" | "sd" | "cb";
+type AreaId = "dsa" | "rust" | "courses" | "sd" | "cb" | "vim";
 
-const AREAS: { id: AreaId; label: string; short?: string; to: "/dsa" | "/rust" | "/courses" | "/sd" | "/cookbook"; color: string }[] = [
+const AREAS: { id: AreaId; label: string; short?: string; to: "/dsa" | "/rust" | "/courses" | "/sd" | "/cookbook" | "/vim"; color: string }[] = [
     { id: "dsa", label: "DSA", to: "/dsa", color: "var(--acc)" },
     { id: "rust", label: "Rust", to: "/rust", color: "var(--vio)" },
     { id: "courses", label: "Courses", to: "/courses", color: "var(--grn)" },
     { id: "sd", label: "System design", short: "Design", to: "/sd", color: "var(--warn)" },
     { id: "cb", label: "Cookbook", to: "/cookbook", color: "var(--mac)" },
+    { id: "vim", label: "Vim", to: "/vim", color: "var(--fn)" },
 ];
 
-/** One drawing per area, for the icon-only switcher: a tree, a gear, a mortarboard, connected boxes and an open book. */
+/** One drawing per area, for the icon-only switcher: a tree, a gear, a mortarboard, connected boxes, an open book and a keyboard. */
 const AREA_ICONS: Record<AreaId, string> = {
     dsa: "M8 5v2.5M8 7.5 4 10.5M8 7.5l4 3M8 5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM4 13.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM12 13.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z",
     rust: "M8 10.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4zM8 3.6a4.4 4.4 0 1 0 0 8.8 4.4 4.4 0 0 0 0-8.8zM8 1.5v2.1M8 12.4v2.1M1.5 8h2.1M12.4 8h2.1M3.4 3.4l1.5 1.5M11.1 11.1l1.5 1.5M12.6 3.4l-1.5 1.5M4.9 11.1l-1.5 1.5",
     courses: "M1.5 6 8 3l6.5 3L8 9zM4 7.5v3.2c1 .9 2.4 1.5 4 1.5s3-.6 4-1.5V7.5M14.5 6v4",
     sd: "M5.5 2.5h5v3.5h-5zM1.5 10.5h5V14h-5zM9.5 10.5h5V14h-5zM8 6v2.3M4 10.5V8.3h8v2.2",
     cb: "M8 4.2C6.6 3.2 4.8 2.8 2 2.8v9.6c2.8 0 4.6.4 6 1.4 1.4-1 3.2-1.4 6-1.4V2.8c-2.8 0-4.6.4-6 1.4zM8 4.2v9.6",
+    vim: "M1.5 4.5h13v7.5h-13zM4 7h.01M6.5 7h.01M9 7h.01M11.5 7h.01M5 9.7h6",
 };
 
 function AreaIcon({ id }: { id: AreaId }) {
@@ -46,7 +48,7 @@ function AreaIcon({ id }: { id: AreaId }) {
 /** How long the Mock page's data counts as fresh, so coming back to it within a minute shows it at once. */
 export const MOCK_FRESH = 60_000;
 
-type Tab = { to: "/dsa" | "/dsa/plan" | "/dsa/review" | "/dsa/calendar" | "/dsa/company" | "/dsa/mock" | "/dsa/graph" | "/dsa/read" | "/progress" | "/analytics" | "/settings" | "/log" | "/rust" | "/courses" | "/sd" | "/sd/learn" | "/sd/problems" | "/sd/review" | "/cookbook"; label: string; match: (path: string) => boolean; badge?: "due" };
+type Tab = { to: "/vim" | "/vim/practice" | "/vim/stats" | "/dsa" | "/dsa/plan" | "/dsa/review" | "/dsa/calendar" | "/dsa/company" | "/dsa/mock" | "/dsa/graph" | "/dsa/read" | "/progress" | "/analytics" | "/settings" | "/log" | "/rust" | "/courses" | "/sd" | "/sd/learn" | "/sd/problems" | "/sd/review" | "/cookbook"; label: string; match: (path: string) => boolean; badge?: "due" };
 
 /** Pages about everything, not one area: Progress covers DSA, Rust and Courses; it has its own place beside the areas. */
 const GLOBAL: Tab[] = [
@@ -93,14 +95,20 @@ const TABS: Record<AreaId, Tab[]> = {
         { to: "/cookbook/testing" as Tab["to"], label: "Testing", match: (p) => p === "/cookbook/testing" },
         { to: "/cookbook/projects" as Tab["to"], label: "Projects", match: (p) => p === "/cookbook/projects" },
     ],
+    vim: [
+        { to: "/vim", label: "Tracks", match: (p) => p.startsWith("/vim") && !p.startsWith("/vim/practice") && !p.startsWith("/vim/stats") },
+        { to: "/vim/practice", label: "Infinite practice", match: (p) => p.startsWith("/vim/practice") },
+        { to: "/vim/stats", label: "Stats", match: (p) => p.startsWith("/vim/stats") },
+    ],
 };
 
 /** Pages that are designed but not built yet; dimmed, in the area they belong to. */
-const LATER: Record<AreaId, string[]> = { dsa: [], rust: ["Library"], courses: ["Readiness"], sd: ["Stories", "Mock interview"], cb: [] };
+const LATER: Record<AreaId, string[]> = { dsa: [], rust: ["Library"], courses: ["Readiness"], sd: ["Stories", "Mock interview"], cb: [], vim: ["Speed tests"] };
 
 const AREA_KEY = "anneal.area";
 const areaFromPath = (path: string): AreaId | null => {
     if (path.startsWith("/cookbook")) return "cb";
+    if (path.startsWith("/vim")) return "vim";
     if (path.startsWith("/courses")) return "courses";
     if (path.startsWith("/sd")) return "sd";
     if (path.startsWith("/rust") || path.startsWith("/t/") || path.startsWith("/p/")) return "rust";
@@ -139,6 +147,7 @@ export function Header({ area, compact = false, stats = true }: { area?: AreaId;
     const progress = useQuery({ queryKey: ["progress"], queryFn: api.progress });
     const sd = useQuery({ queryKey: ["sd"], queryFn: api.sd, staleTime: 60_000 });
     const cookbook = useQuery({ queryKey: ["cookbook"], queryFn: api.cookbook, staleTime: 5 * 60_000 });
+    const vimTracks = useQuery({ queryKey: ["vim"], queryFn: api.vim, staleTime: 60_000 });
     const streaks = useStreaks();
     const activity = useQuery({ queryKey: ["activity", "header"], queryFn: () => api.activity(["D"]), enabled: current === "dsa" });
     const [paletteOpen, setPaletteOpen] = useState(false);
@@ -160,6 +169,8 @@ export function Header({ area, compact = false, stats = true }: { area?: AreaId;
         sd: { done: sd.data ? sd.data.concepts.reduce((n, c) => n + Math.min(c.checked, c.checks), 0) + sd.data.problems.filter((p) => p.attempts > 0).length : undefined, total: sd.data ? sd.data.concepts.reduce((n, c) => n + c.checks, 0) + sd.data.problems.length : 0 },
         // the cookbook keeps no progress: the number is how many pages it has, and its ring stays empty
         cb: { done: cookbook.data ? cookbook.data.subjects.reduce((n, s) => n + s.pages.length, 0) + cookbook.data.samples.length : undefined, total: 0 },
+        // the Vim tutor: lessons and levels done, over all there are in the published tracks
+        vim: { done: vimTracks.data?.tracks.reduce((n, t) => n + t.done, 0), total: vimTracks.data?.tracks.reduce((n, t) => n + t.lessons, 0) ?? 0 },
     };
 
     // The page measures itself against the header: layouts that stick below it read --hdr-h.
@@ -316,7 +327,7 @@ export function Header({ area, compact = false, stats = true }: { area?: AreaId;
                     </div>
                 )}
             </header>
-            {stats && !compact && current !== "cb" && <StatsBar area={current} />}
+            {stats && !compact && current !== "cb" && current !== "vim" && <StatsBar area={current} />}
             <nav className="hd-dock" ref={dock} aria-label="Areas">
                 {AREAS.map((a) => (
                     <Link key={a.id} to={a.to} className={!global && a.id === current ? "on" : ""} style={{ "--c": a.color } as React.CSSProperties} aria-current={!global && a.id === current ? "page" : undefined} aria-label={a.label} title={areaTitle(a.label, counts[a.id])}>
@@ -371,7 +382,7 @@ function AreaSwitcher({ current, counts, progress }: { current: AreaId | null; c
         void document.fonts?.ready.then(place);
         addEventListener("resize", place);
         return () => removeEventListener("resize", place);
-    }, [current, progress, counts.dsa.done, counts.rust.done, counts.courses.done, counts.sd.done, counts.cb.done]);
+    }, [current, progress, counts.dsa.done, counts.rust.done, counts.courses.done, counts.sd.done, counts.cb.done, counts.vim.done]);
     const color = current ? AREAS.find((a) => a.id === current)!.color : "var(--acc)";
     return (
         <nav className="hd-areas" ref={box} aria-label="Areas">

@@ -175,6 +175,7 @@ export class Drill {
     private rep: RepSpec | null = null;
     private frozen = false;
     private finished = false;
+    private pendingKeys = 0;
     private readonly listen: (e: KeyboardEvent) => void;
     private readonly mouse: (e: MouseEvent) => void;
     private readonly release = drillMaps();
@@ -359,14 +360,18 @@ export class Drill {
         const text = mode === "insert" || mode === "replace" || mode === "command";
         const d = this.view && drills.get(this.view);
         if (d && !text && (k === "o" || k === "O")) d.open = k;
-        const at = performance.now();
-        // Vim handles the key in this same event; text arrives with the input event after it
+        // the key counts now; whether Vim is idle after it is known once Vim has handled it (in this same event) and its text
+        // has arrived (with the input event after it)
+        const typed: Typed = { key: k, t: performance.now(), text, idle: false };
+        this.opts.onKey?.(typed);
+        this.pendingKeys++;
         setTimeout(() => {
+            this.pendingKeys--;
             if (!this.view) return;
-            const idle = this.idle();
-            if (idle) this.view.dispatch({ annotations: isolateHistory.of("after") });
-            this.opts.onKey?.({ key: k, t: at, text, idle });
-            this.changed();
+            typed.idle = this.idle();
+            if (typed.idle) this.view.dispatch({ annotations: isolateHistory.of("after") });
+            // keys typed faster than this check runs are all counted before the rep can end
+            if (this.pendingKeys === 0) this.changed();
         }, 0);
     }
 
