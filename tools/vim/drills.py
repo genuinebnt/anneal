@@ -15,15 +15,47 @@ import re
 from dataclasses import dataclass, field
 
 from corpus import IDENT, big_words, cls, words
+from effort import DECIDE, effort10
+from verify import par_keys
+
+
+def tokens(par: str) -> list[str]:
+    return re.findall(r'"(?:[^"\\]|\\.)*"|\S+', par)
+
+
+def par_cost(par: str) -> int:
+    """Effort of a whole par in tenths, as effort.py counts it: reach of every key, quick repeats, one
+    decision per command (typed text belongs to its command)."""
+    notation, _ = par_keys(par)
+    total, prev = effort10(notation), None
+    for t in tokens(par):
+        if t.startswith('"'):
+            continue
+        if t != prev:
+            total += DECIDE
+        prev = t
+    return total
 
 # ---------------------------------------------------------------------------------------------------------
 # Plans
 
 
 @dataclass
+class Leg:
+    cols: list[tuple[int, int]]  # (line, col), 0-based: where the route of this leg may end
+    par: str                      # what is typed there
+    visual: bool = False          # it starts Visual mode: the next leg's route extends the selection
+    jump: bool = False            # its route must start with a jump (so `<C-o>` and `''` lead back)
+
+
+@dataclass
 class Alt:
     cols: list[tuple[int, int]]  # (line, col), 0-based: where the command can start
     par: str                      # the command in par notation: `cw "data" <Esc>`, `.`, `dd`
+    legs: list[Leg] | None = None  # or several routes and commands in a row (`V` ... `>`)
+
+    def all_legs(self) -> list[Leg]:
+        return self.legs if self.legs is not None else [Leg(self.cols, self.par)]
 
 
 @dataclass
@@ -35,6 +67,11 @@ class Plan:
     expect: list[str]
     variants: list[list[list[Alt]]]       # variant -> steps -> alternatives
     source: str = ""
+    extra: dict = field(default_factory=dict)  # more rep fields: fixtures (file, files, marks, windows,
+    #                                            alternate) and checks (end_file, layout, target, ...)
+    suffix: str = ""          # typed after the routed steps, not run while routing (`gf`: it opens files)
+    keep_expect: bool = True  # write `expect` into the rep (False: the checks in `extra` say it all)
+    fixed: str | None = None  # the whole par, worked out without routing (window and buffer commands)
 
 
 @dataclass
@@ -661,7 +698,7 @@ def b_D(ctx: Ctx) -> Plan | None:
     return Plan("D", goal, start, start_cursor(ctx.rng, start), expect, [steps], sn.source)
 
 
-def _line_move(ctx: Ctx, below: bool) -> Plan | None:
+def _line_move(ctx: Ctx, below: bool, ex: bool = False) -> Plan | None:
     sn = ctx.snippet(lo=5)
     if not sn:
         return None
@@ -686,9 +723,14 @@ def _line_move(ctx: Ctx, below: bool) -> Plan | None:
     lines.insert(d2 + 1 if below else d2, moved)
     cmd = "p" if below else "P"
     steps = [[Alt(whole_line(s, sn.lines[s]), "yy" if copy else "dd")], [Alt(whole_line(d2, sn.lines[d]), cmd)]]
+    variants = [steps]
+    if ctx.has(":m"):
+        # `:m N` / `:t N` put the line below line N of the text as it is now (0 is the top).
+        exc = f': "{"t" if copy else "m"}{d + 1 if below else d}" <CR>'
+        variants.insert(0 if ex else 1, [[Alt(whole_line(s, sn.lines[s]), exc)]])
     verb = "Copy" if copy else "Move"
     goal = f"{verb} line {s + 1} {'below' if below else 'above'} line {d + 1}."
-    return Plan(cmd, goal, sn.lines, start_cursor(ctx.rng, sn.lines), lines, [steps], sn.source)
+    return Plan(cmd, goal, sn.lines, start_cursor(ctx.rng, sn.lines), lines, variants, sn.source)
 
 
 def b_p(ctx):

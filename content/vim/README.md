@@ -93,15 +93,25 @@ Vim Jungle (`tracks/vim-jungle`) and Get there (`tracks/get-there`) are generate
 `tools/vim/generate.py` cuts snippets of real code out of this repository (the globs in `tools/vim/corpus.py`:
 the BusTub reference, track solutions, cookbook examples, the crates, the tools, Cargo and CI files,
 migrations, docs and the web app; no lock files, nothing that looks like a secret), and a drill per pattern
-(`tools/vim/drills.py`, named like the `new_keys` of Vim Basics: `cw`, `{n}dd`, `ci"`, `f`) turns one into a
-rep: it decides the edit and the text it leaves, or, for a move, picks a target. The routes come from the
-same motion search `par_search.py` uses (`tools/vim/motion_search.lua`), with the keys the level allows,
-so a par balances easy and fast by construction. A rep is kept only if Neovim ends with the drill's text,
+(`tools/vim/drills.py` for Basics 01-05, `tools/vim/drills2.py` for 06-12, named like the `new_keys` of Vim
+Basics: `cw`, `{n}dd`, `ci"`, `f`, `qa`, `:%s`) turns one into a rep: it decides the edit and the text it
+leaves, or, for a move, picks a target. The routes come from the same motion search `par_search.py` uses
+(`tools/vim/motion_search.lua`), with the keys the level allows, so a par balances easy and fast by
+construction. On top of par_search's motions the generator's search (`tools/vim/generate.lua`) proposes typed
+searches (`/pat<CR>`, `?pat<CR>`, then `n`; `/pat/e`, `/pat/+2`; the typed text costs its keys), marks set in
+the rep (`` `a `` `'a`), and the keys that go back (`''` ``` `` ```, `Ctrl-o`, `g;` `` `. ``, `n` after an
+earlier search). A command that is the easy route only beyond a few places (a macro, `:g`, `:%s`, `:norm`,
+a Visual block, a register) comes with the plain way as another variant; the cheaper one is par, so a rep
+is kept only where the drill's command wins. A rep is kept only if Neovim ends with the drill's text,
 the par uses the drill's key, `verify.py`'s runner passes it and `par_search.py` finds no clearly easier
-route. Regenerate (about a quarter of an hour on eight cores; the output is deterministic for a seed and a state of the repository):
+route (par_search skips reps on files, marks or windows, as it does for lessons; verify.py checks them with
+its fixtures). Window, buffer and file reps (section 12) run on real files, and their pars are worked out in
+the generator: the window or buffer command and the cheapest line jump. Regenerate (about an hour on eight
+cores; the output is deterministic for a seed and a state of the repository):
 
     python3 tools/vim/generate.py levels                       # both tracks, seed 1
     python3 tools/vim/generate.py levels --track get-there --seed 2
+    python3 tools/vim/generate.py levels --track vim-jungle --only /11-,/12-04   # just these levels
     python3 tools/vim/verify.py vim-jungle && python3 tools/vim/par_search.py vim-jungle
     python3 tools/vim/verify.py get-there && python3 tools/vim/par_search.py get-there
 
@@ -131,10 +141,10 @@ par = 'k k 5w cw "file" <Esc> j b . j b .'
 Each Basics section gets blocked levels (four drills a level, each four times in a row), one serial level
 (the section's drills in a fixed order), one mixed level (shuffled, about a third of the reps from earlier
 sections) and one mixed level against a faster ghost: from 0.2 s a key after 0.6 s on level 1 to 0.12 s a
-key and no pause on level 40 (`JUNGLE_PLANNED` in generate.py). Get there levels go by tool (lines,
-words, the ends of the line, find, brackets and paragraphs, the word under the cursor, anywhere so far),
-20 targets each. Search, screen, marks and jump-list levels need longer files and motions the search does
-not propose yet.
+key and no pause on the last level. Get there levels go by tool (lines, words, the ends of the line, find,
+brackets and paragraphs, the word under the cursor, search, the screen, marks, search offsets, anywhere so
+far), 20 targets each. Search, screen and mark reps use snippets of up to 40 lines. CURRICULUM.md lists the
+levels per section and the keys no drill covers.
 
 Fresh reps for infinite practice come from the same generator:
 
@@ -145,6 +155,7 @@ Fresh reps for infinite practice come from the same generator:
 `reps` prints a JSON list of checked reps in the format above (without `_` fields), for the drills given
 that the lessons up to `--upto` unlock; `--weights` draws a drill more often (the app passes higher weights
 for the keys a learner is slow or wrong on, Keybr-style), and `--seed` makes the list repeatable. It needs
-`nvim` on the PATH and takes about half a second a rep, so the app should keep a small pool per drill and
+`nvim` on the PATH and takes from half a second a rep (Basics 01-05) to several seconds (long snippets, all
+of Basics), so the app should keep a small pool per drill and
 refill it in the background (or port the drills and the search; the browser engine cannot run the search,
 but it can serve reps that were checked here).

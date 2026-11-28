@@ -13,7 +13,7 @@ why = 'Two keys to any character on the line: `f` `F` `t` `T`, and `;` `,` to go
 
 [[rep]]
 drill = 't'
-goal = 'Onto `u64` on line 7.'
+goal = 'Onto the end of `u64` on line 5.'
 source = 'cookbook/examples/os_and_storage/timing_wheel.rs:220'
 start = '''
 // ---- injectable clock + a service that maps wall time to ticks ----
@@ -28,8 +28,8 @@ impl ManualClock {
 }
 '''
 cursor = [3, 15]
-target = [7, 27]
-par = 't; 4j'
+target = [5, 27]
+par = 't; j j'
 
 [[rep]]
 drill = 'F'
@@ -69,7 +69,7 @@ par = '4k Fe'
 
 [[rep]]
 drill = 't'
-goal = 'Onto `std`.'
+goal = 'Onto `marker`.'
 source = 'courses/bustub/reference/src/execution/rewindable.rs:5'
 start = '''
 pub struct Rewindable<I: Iterator> {
@@ -88,12 +88,12 @@ impl<I: Iterator> Rewindable<I>
 where
 '''
 cursor = [14, 5]
-target = [9, 18]
-par = '5k tt'
+target = [9, 23]
+par = '5k ta'
 
 [[rep]]
 drill = 'f'
-goal = 'Onto the end of `only`.'
+goal = 'Onto `only`.'
 source = 'content/tracks/y32-redis-capstone/problems/log-and-replay/solution.rs:2248'
 start = '''
 /// The append-only log of a core.
@@ -104,8 +104,8 @@ pub struct Aof<D: Disk> {
 }
 '''
 cursor = [2, 6]
-target = [1, 19]
-par = 'k fy'
+target = [1, 16]
+par = 'k fo'
 
 [[rep]]
 drill = 't'
@@ -163,7 +163,7 @@ par = 'k fn'
 
 [[rep]]
 drill = 'f'
-goal = 'Onto the end of `str`.'
+goal = 'Onto the end of `op` on line 2.'
 source = 'content/tracks/y14-parsers-languages/problems/pratt-parser/solution.rs:56'
 start = '''
 /// `(left, right)` binding powers.
@@ -181,12 +181,12 @@ fn infix(op: &str) -> Option<(u8, u8)> {
 }
 '''
 cursor = [1, 1]
-target = [2, 17]
-par = 'j fr'
+target = [2, 11]
+par = 'j fp'
 
 [[rep]]
 drill = 't'
-goal = 'Onto `from` on line 5.'
+goal = 'Onto the `&` on line 5.'
 source = 'content/tracks/y15-regex-preparation/problems/where-could-it-be-now/solution.rs:49'
 start = '''
 pub fn observe(&mut self, signal: char) {
@@ -203,8 +203,8 @@ pub fn observe(&mut self, signal: char) {
 /// Sorted, without repeats.
 '''
 cursor = [1, 1]
-target = [5, 21]
-par = '4j tr'
+target = [5, 27]
+par = 'ti 4j'
 
 [[rep]]
 drill = 't'
@@ -222,28 +222,24 @@ par = 'G t"'
 
 [[rep]]
 drill = 'F'
-goal = 'Onto the end of `//`.'
-source = 'cookbook/examples/unsafe_ffi/maybeuninit_fixedvec.rs:156'
+goal = 'Onto the end of `//!`.'
+source = 'courses/bustub/reference/src/storage/disk/coalesce.rs:1'
 start = '''
-// basics
-let mut fv: FixedVec<String, 3> = FixedVec::new();
-for w in ["a", "b", "c"] {
-    fv.push(w.to_string()).unwrap();
+//! Merging queued disk operations without changing what any read sees.
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Op {
+    Write(u32, u8),
+    Read(u32),
 }
-assert_eq!(fv.push("d".into()), Err("d".to_string()));
-assert_eq!(fv.iter().cloned().collect::<String>(), "abc");
-assert_eq!(fv.pop().as_deref(), Some("c"));
-assert_eq!(fv.get(1).map(String::as_str), Some("b"));
-assert!(fv.get(2).is_none());
-drop(fv);
 '''
-cursor = [3, 14]
-target = [1, 2]
-par = 'Fo gg'
+cursor = [4, 10]
+target = [1, 3]
+par = 'Fb gg'
 
 [[rep]]
 drill = 'f'
-goal = 'Onto the end of `))`.'
+goal = 'Onto the end of `byte` on line 8.'
 source = 'content/tracks/y161-ray-tracer-prep/problems/pack-bytes-the-zip-way/solution.rs:1'
 start = '''
 /// The most bytes one block can hold.
@@ -262,8 +258,8 @@ pub fn adler32(data: &[u8]) -> u32 {
 /// `data` as a zlib stream that compresses nothing.
 '''
 cursor = [4, 3]
-target = [8, 33]
-par = '4j fe e'
+target = [8, 31]
+par = '4j fe'
 
 [[rep]]
 drill = 'F'
@@ -332,7 +328,7 @@ par = 'tt 5j'
 
 [[rep]]
 drill = 'f'
-goal = 'Onto `data`.'
+goal = 'Onto the end of `data`.'
 source = 'content/tracks/l1-ownership-moves/problems/fix-moved-into-closure-in-loop/solution.rs:1'
 start = '''
 use std::sync::Arc;
@@ -341,12 +337,12 @@ use std::thread;
 /// `n` threads each sum `data`; returns every thread's result.
 '''
 cursor = [1, 1]
-target = [4, 27]
-par = 'G fd ;'
+target = [4, 30]
+par = 'G 4fa'
 
 [[rep]]
 drill = 'f'
-goal = 'Onto `Self`.'
+goal = 'Onto `->`.'
 source = 'courses/bustub/reference/src/primer/shared_list.rs:58'
 start = '''
 impl Default for PList {
@@ -356,8 +352,8 @@ impl Default for PList {
 }
 '''
 cursor = [1, 1]
-target = [2, 21]
-par = 'fs j'
+target = [2, 18]
+par = 'j f-'
 
 [[rep]]
 drill = 'F'

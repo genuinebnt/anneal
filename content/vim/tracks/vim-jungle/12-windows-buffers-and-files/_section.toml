@@ -1,0 +1,3 @@
+id = "12"
+title = 'Windows, buffers and files'
+summary = 'Splits, closing and moving windows, buffers, the alternate file, `gf` and `%:h`.'
