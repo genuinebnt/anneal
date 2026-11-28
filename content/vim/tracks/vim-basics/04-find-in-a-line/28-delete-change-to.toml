@@ -1,0 +1,86 @@
+id = "vim-basics/28"
+title = "Delete and change up to it"
+kind = "learn"
+new_keys = ["dt)", "df,", "ct_", "cf_"]
+guided = 3
+why = """
+`d`, `c` and `y` take `f` and `t` like any motion: `dt)` deletes up to the bracket, `df,` through the comma,
+`ct_` changes one segment of a `snake_case` name. The text is named by where it ends, not by its length, so
+`.` repeats the same edit on a longer or shorter stretch. Use `t` to keep the character, `f` to take it too.
+"""
+
+[[rep]]
+goal = "Change `user` to `account` in `get_user_by_id`."
+start = "let u = get_user_by_id(id)?;\n"
+cursor = [1, 9]
+expect = "let u = get_account_by_id(id)?;\n"
+par = 'fu ct_ "account" <Esc>'
+
+[[rep]]
+goal = "Empty the argument lists; keep the brackets."
+start = """
+setup(config, logger, metrics)
+run(config)
+teardown(config, logger)
+"""
+cursor = [1, 1]
+expect = """
+setup()
+run()
+teardown()
+"""
+par = "2w dt) j b . 3w ."
+
+[[rep]]
+goal = "Drop the name column, comma included."
+start = """
+Ada Lovelace,ada@example.com,admin
+Alan Turing,alan@example.com,viewer
+Grace Brewster Hopper,grace@example.com,editor
+"""
+cursor = [1, 1]
+expect = """
+ada@example.com,admin
+alan@example.com,viewer
+grace@example.com,editor
+"""
+par = "df, j . j ."
+
+[[rep]]
+goal = "Both lookups become `find_`: change the first segment of each name."
+start = """
+let user = get_user_by_id(id)?;
+let order = fetch_order_by_id(id)?;
+"""
+cursor = [1, 1]
+expect = """
+let user = find_user_by_id(id)?;
+let order = find_order_by_id(id)?;
+"""
+par = '3w ct_ "find" <Esc> j b .'
+
+[[rep]]
+goal = "Move both calls to the `v2` module: `old_parse` and `legacy_render` become `v2::parse` and `v2::render`."
+start = """
+let ast = old_parse(&src)?;
+let html = legacy_render(&ast);
+"""
+cursor = [1, 1]
+expect = """
+let ast = v2::parse(&src)?;
+let html = v2::render(&ast);
+"""
+par = '3w cf_ "v2::" <Esc> j b .'
+
+[[rep]]
+goal = "Return the errors with `?` instead of `.unwrap()` and `.expect(...)`."
+start = """
+let cfg = read_config(path).unwrap();
+let db = connect(&cfg.url).expect("no database");
+"""
+cursor = [1, 1]
+expect = """
+let cfg = read_config(path)?;
+let db = connect(&cfg.url)?;
+"""
+par = 'f. cf) "?" <Esc> j h .'

@@ -1,0 +1,53 @@
+id = "vim-basics/24"
+title = "Find a character"
+kind = "learn"
+new_keys = ["f", "F"]
+guided = 3
+why = """
+`f` and a character jump forward to the next place that character appears on the line; `F` jumps back. Two
+keys reach any spot you can see, even in the middle of a word, where `w` and `e` cannot stop. Aim at a
+character that is rare on the line, so the first match is the one you want; a count takes the third match
+(`3f,`).
+"""
+
+[[rep]]
+goal = "Onto the `U` of `avatarUrl`."
+start = "const src = user.profile.avatarUrl;\n"
+cursor = [1, 1]
+target = [1, 32]
+par = "fU"
+
+[[rep]]
+goal = "Onto `path`."
+start = "log::info!(\"loaded {} users from {} in {} ms\", n, path, elapsed);\n"
+cursor = [1, 1]
+target = [1, 51]
+par = "fp"
+
+[[rep]]
+goal = "Back onto `price`."
+start = "let total = items.iter().map(|i| i.price * i.qty).sum::<u32>();\n"
+cursor = [1, 63]
+target = [1, 36]
+par = "Fp"
+
+[[rep]]
+goal = "Fix the spelling: `recieve` is `receive`."
+start = "pub async fn recieve(&mut self) -> Option<Message> {\n"
+cursor = [1, 1]
+expect = "pub async fn receive(&mut self) -> Option<Message> {\n"
+par = "fi re l ri"
+
+[[rep]]
+goal = "The flags use dashes: turn each `_` into `-`."
+start = "cargo run -- --max_retries 3 --dry_run --log_level debug\n"
+cursor = [1, 1]
+expect = "cargo run -- --max-retries 3 --dry-run --log-level debug\n"
+par = "f_ r- f_ . f_ ."
+
+[[rep]]
+goal = "Rename `Name` to `Login` in both identifiers, starting from the end of the line."
+start = "const userName = getUserName(user);\n"
+cursor = [1, 35]
+expect = "const userLogin = getUserLogin(user);\n"
+par = 'FN cw "Login" <Esc> FN .'

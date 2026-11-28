@@ -1,0 +1,81 @@
+id = "vim-basics/13"
+title = "Fix the typos"
+kind = "practice"
+new_keys = []
+why = "No new keys: swapped letters want two `r`, a missing letter wants `i`, a stray one `x`, wrong case `~`. Par is the fewest keys, moves included."
+
+[[rep]]
+goal = "Fix `mian` and `retrun`."
+start = """
+def mian():
+    retrun 0
+"""
+cursor = [1, 1]
+expect = """
+def main():
+    return 0
+"""
+par = "w l ra l ri j l ru l rr"
+
+[[rep]]
+goal = "Fix `totl` twice and `itms` once."
+start = """
+let mut totl = 0;
+for x in itms {
+    totl += x;
+}
+"""
+cursor = [1, 1]
+expect = """
+let mut total = 0;
+for x in items {
+    total += x;
+}
+"""
+par = '3e i "a" <Esc> j i "e" <Esc> 3e i "a" <Esc>'
+
+[[rep]]
+goal = "SQL keywords in capitals: `SELECT` and `FROM`."
+start = "select id, name from users;\n"
+cursor = [1, 1]
+expect = "SELECT id, name FROM users;\n"
+par = "6~ 4w 4~"
+
+[[rep]]
+goal = "Close the header with `:` and the call with `)`."
+start = """
+if x > 0
+    print("positive"
+"""
+cursor = [1, 1]
+expect = """
+if x > 0:
+    print("positive")
+"""
+par = 'A ":" <Esc> j A ")" <Esc>'
+
+[[rep]]
+goal = "Fix `cosnt` and `consloe`."
+start = """
+cosnt name = "anneal";
+consloe.log(name);
+"""
+cursor = [1, 1]
+expect = """
+const name = "anneal";
+console.log(name);
+"""
+par = "2l rn l rs j l ro l rl"
+
+[[rep]]
+goal = "Capitalize the heading and delete the doubled `the`."
+start = """
+# getting started
+Read the the guide first.
+"""
+cursor = [1, 1]
+expect = """
+# Getting started
+Read the guide first.
+"""
+par = "w ~ j l 4x"

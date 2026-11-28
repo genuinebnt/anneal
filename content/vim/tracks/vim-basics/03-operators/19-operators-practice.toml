@@ -1,0 +1,100 @@
+id = "vim-basics/19"
+title = "Operators on real code"
+kind = "practice"
+new_keys = []
+why = "No new keys: `d`, `c` and `y` with the motions you know, `p` and `P`, and `.` to repeat. Par is the fewest keys, moves included."
+
+[[rep]]
+goal = "Rename `calc` to `score` in the definition and the call."
+start = """
+def calc(xs):
+    return sum(xs)
+
+print(calc([1, 2, 3]))
+"""
+cursor = [1, 1]
+expect = """
+def score(xs):
+    return sum(xs)
+
+print(score([1, 2, 3]))
+"""
+par = 'w cw "score" <Esc> G b .'
+
+[[rep]]
+goal = "Drop the `verbose` parameter and its default."
+start = "def run(cmd, verbose=False):\n"
+cursor = [1, 1]
+expect = "def run(cmd):\n"
+par = "4w d4w"
+
+[[rep]]
+goal = "Move the `use` line to the top of the file."
+start = """
+// Reads the config file.
+use std::fs;
+
+fn load() -> String {
+    fs::read_to_string("anneal.toml").unwrap()
+}
+"""
+cursor = [1, 1]
+expect = """
+use std::fs;
+// Reads the config file.
+
+fn load() -> String {
+    fs::read_to_string("anneal.toml").unwrap()
+}
+"""
+par = "dd p"
+
+[[rep]]
+goal = "Copy the build step and make the copy run the tests."
+start = """
+- name: build
+  run: cargo build
+"""
+cursor = [1, 1]
+expect = """
+- name: build
+  run: cargo build
+- name: test
+  run: cargo test
+"""
+par = 'yj j p 3w cw "test" <Esc> j w .'
+
+[[rep]]
+goal = "Return the error instead of panicking: replace everything after `let cfg = `."
+start = """
+fn load(path: &str) -> Result<Config, Error> {
+    let cfg = parse(path).expect("bad config");
+    Ok(cfg)
+}
+"""
+cursor = [2, 5]
+expect = """
+fn load(path: &str) -> Result<Config, Error> {
+    let cfg = parse(path)?;
+    Ok(cfg)
+}
+"""
+par = '7e c$ "?;" <Esc>'
+
+[[rep]]
+goal = "Delete the two commented-out lines and the empty line after them."
+start = """
+import os
+# import sys
+# import json
+
+def main():
+    print(os.getcwd())
+"""
+cursor = [1, 1]
+expect = """
+import os
+def main():
+    print(os.getcwd())
+"""
+par = "j d2j"

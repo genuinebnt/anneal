@@ -1,0 +1,26 @@
+id = "vim-basics/29"
+title = "A long signature"
+kind = "golf"
+new_keys = []
+why = "One long line, several fixes, every key so far. Find each spot with `f`, `t` or `;`, change it, move on. Par is the fewest keys."
+
+[[rep]]
+goal = "Borrow the database immutably, take `&str` for both strings, drop `age`, and return `DbError`."
+start = "pub fn create_user(db: &mut Database, name: String, email: String, age: u32, admin: bool) -> Result<User, Error> {\n"
+cursor = [1, 1]
+expect = "pub fn create_user(db: &Database, name: &str, email: &str, admin: bool) -> Result<User, DbError> {\n"
+par = 'fm dw fS cw "&str" <Esc> ; . fa d4w fE i "Db" <Esc>'
+
+[[rep]]
+goal = "Train for `20` epochs at `lr=3e-4` with batches of `64`, drop `verbose`, and seed with `42`."
+start = "def train(model, data, epochs=10, lr=0.001, batch_size=32, verbose=False, seed=None):\n"
+cursor = [1, 1]
+expect = "def train(model, data, epochs=20, lr=3e-4, batch_size=64, seed=42):\n"
+par = 'f1 r2 4w ct, "3e-4" <Esc> f3 r6 l r4 fv d4w fN cw "42" <Esc>'
+
+[[rep]]
+goal = "Type the key as `QueryKey`, make `options` required, and give it a default of `{}`."
+start = "export function useQuery<T>(key: string, fetcher: () => Promise<T>, options?: QueryOptions<T>): QueryResult<T> {\n"
+cursor = [1, 1]
+expect = "export function useQuery<T>(key: QueryKey, fetcher: () => Promise<T>, options: QueryOptions<T> = {}): QueryResult<T> {\n"
+par = '8w cw "QueryKey" <Esc> f? x f) i " = {}" <Esc>'

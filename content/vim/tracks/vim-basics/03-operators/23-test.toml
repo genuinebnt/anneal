@@ -1,0 +1,67 @@
+id = "vim-basics/23"
+title = "Test: operators"
+kind = "test"
+new_keys = []
+why = "Every key from this section, no hints. Three stars or more marks the section as done."
+
+[[rep]]
+goal = "Rename `res` to `result` everywhere."
+start = """
+def area(w, h):
+    res = w * h
+    print(res)
+    return res
+"""
+cursor = [2, 5]
+expect = """
+def area(w, h):
+    result = w * h
+    print(result)
+    return result
+"""
+par = 'cw "result" <Esc> j w . j b .'
+
+[[rep]]
+goal = "Drop the `cc` parameter."
+start = "function send(to: string, cc: string, body: string) {\n"
+cursor = [1, 1]
+expect = "function send(to: string, body: string) {\n"
+par = "7w d4w"
+
+[[rep]]
+goal = "Define `subtotal` first, and compute the tax from `rate` instead of `0.2`."
+start = """
+let tax = subtotal * 0.2;
+let subtotal = 100;
+"""
+cursor = [1, 1]
+expect = """
+let subtotal = 100;
+let tax = subtotal * rate;
+"""
+par = 'dd p 5w C "rate;" <Esc>'
+
+[[rep]]
+goal = "Hard-code the port: everything after `= ` becomes `8080;`."
+start = "let port: u16 = env::var(\"PORT\").unwrap().parse().unwrap();\n"
+cursor = [1, 1]
+expect = "let port: u16 = 8080;\n"
+par = '5w C "8080;" <Esc>'
+
+[[rep]]
+goal = "Add a second assert: `parse(\"42\")` gives `Ok(42)`."
+start = """
+#[test]
+fn parses_numbers() {
+    assert_eq!(parse("1"), Ok(1));
+}
+"""
+cursor = [3, 5]
+expect = """
+#[test]
+fn parses_numbers() {
+    assert_eq!(parse("1"), Ok(1));
+    assert_eq!(parse("42"), Ok(42));
+}
+"""
+par = 'yy p 4w cw "42" <Esc> 4w .'

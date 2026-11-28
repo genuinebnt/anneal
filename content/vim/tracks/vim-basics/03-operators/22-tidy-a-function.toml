@@ -1,0 +1,67 @@
+id = "vim-basics/22"
+title = "Tidy a function"
+kind = "golf"
+new_keys = []
+why = "Several fixes in one function, every key from sections 1 to 3. Plan the order before you start: top to bottom, and `.` wherever a change repeats. Par is the fewest keys."
+
+[[rep]]
+goal = "Take a slice, drop `.iter()` and the debug print, use `+=`, and return `sum` without `return`."
+start = """
+fn total(items: &Vec<Item>) -> u32 {
+    let mut sum = 0;
+    for item in items.iter() {
+        println!("{:?}", item);
+        sum = sum + item.price;
+    }
+    return sum;
+}
+"""
+cursor = [1, 1]
+expect = """
+fn total(items: &[Item]) -> u32 {
+    let mut sum = 0;
+    for item in items {
+        sum += item.price;
+    }
+    sum
+}
+"""
+par = '6w 3x r[ 2w r] 2j h 7x j dd 4b c3w "+=" <Esc> 3$ x ^ dw'
+
+[[rep]]
+goal = "Fold the function into one line: `return sum(values) / len(values)`."
+start = """
+def mean(values):
+    total = 0
+    for v in values:
+        total = total + v
+    result = total / len(values)
+    return result
+"""
+cursor = [1, 1]
+expect = """
+def mean(values):
+    return sum(values) / len(values)
+"""
+par = 'j 3dd w c3w "return sum(values)" <Esc> j dd'
+
+[[rep]]
+goal = "Rename the interface to `PublicUser`, make the fields `readonly`, and drop `password` and `createdAt`."
+start = """
+interface User {
+  id: number;
+  name: string;
+  email: string;
+  password: string;
+  createdAt: Date;
+}
+"""
+cursor = [1, 1]
+expect = """
+interface PublicUser {
+  readonly id: number;
+  readonly name: string;
+  readonly email: string;
+}
+"""
+par = 'w i "Public" <Esc> j I "readonly " <Esc> j . j . j dj'

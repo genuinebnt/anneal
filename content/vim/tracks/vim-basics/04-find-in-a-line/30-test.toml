@@ -1,0 +1,40 @@
+id = "vim-basics/30"
+title = "Test: find in a line"
+kind = "test"
+new_keys = []
+why = "Every key from this section, no hints. Three stars or more marks the section as done."
+
+[[rep]]
+goal = "Print three decimals, and call them `records`."
+start = "print(f\"loaded {count} rows in {elapsed:.2f}s\")\n"
+cursor = [1, 1]
+expect = "print(f\"loaded {count} records in {elapsed:.3f}s\")\n"
+par = '8w cw "records" <Esc> f2 r3'
+
+[[rep]]
+goal = "Sum into a `u32`, and read `item.qty` instead of `item.quantity`."
+start = "let total: u64 = items.iter().map(|item| item.price * item.quantity).sum();\n"
+cursor = [1, 1]
+expect = "let total: u32 = items.iter().map(|item| item.price * item.qty).sum();\n"
+par = 'f6 r3 l r2 fq cw "qty" <Esc>'
+
+[[rep]]
+goal = "Delete the three type annotations."
+start = "function scale(shape: Shape, factor: number, origin: Point) {\n"
+cursor = [1, 1]
+expect = "function scale(shape, factor, origin) {\n"
+par = "f: d2w ; . ; ."
+
+[[rep]]
+goal = "Connect as `admin` on port `22`."
+start = "ssh -i ~/.ssh/id_ed25519 -p 2222 deploy@203.0.113.7\n"
+cursor = [1, 1]
+expect = "ssh -i ~/.ssh/id_ed25519 -p 22 admin@203.0.113.7\n"
+par = '9w 2x w cw "admin" <Esc>'
+
+[[rep]]
+goal = "Link to the `guide` in `v2`."
+start = "[Read the docs](https://docs.example.com/v1/start)\n"
+cursor = [1, 1]
+expect = "[Read the guide](https://docs.example.com/v2/start)\n"
+par = '3w cw "guide" <Esc> f1 r2'

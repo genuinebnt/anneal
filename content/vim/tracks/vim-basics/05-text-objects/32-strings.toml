@@ -1,0 +1,71 @@
+id = "vim-basics/32"
+title = "Strings"
+kind = "learn"
+new_keys = ["i\"", "a\"", "i'", "i`"]
+guided = 3
+why = """
+`i"` is the text inside the quotes and `a"` the string with its quotes (and a space next to it); `i'` and
+`` i` `` do the same for single quotes and backticks. The cursor can be anywhere in the string, and when it is
+before the string, Vim looks ahead on the line for the next one.
+"""
+config_note = 'In your LazyVim, mini.ai provides the quote objects: it also finds the next string on later lines, and `a"` takes only the quotes, not the space next to them.'
+
+[[rep]]
+goal = "Rename the project to `kiln`; the cursor is inside the string."
+start = "let name = \"anneal-cli\";\n"
+cursor = [1, 16]
+expect = "let name = \"kiln\";\n"
+par = 'ci" "kiln" <Esc>'
+
+[[rep]]
+goal = "Turn the path into the constant `CONFIG_PATH`, quotes and all."
+start = "let cfg = load(Path::new(\"config/anneal.toml\"))?;\n"
+cursor = [1, 1]
+expect = "let cfg = load(Path::new(CONFIG_PATH))?;\n"
+par = 'ca" "CONFIG_PATH" <Esc>'
+
+[[rep]]
+goal = "Build in `release` mode."
+start = "mode = 'debug'\n"
+cursor = [1, 1]
+expect = "mode = 'release'\n"
+par = "ci' \"release\" <Esc>"
+
+[[rep]]
+goal = "Show `just check` as the command."
+start = "Run `cargo test` before you push.\n"
+cursor = [1, 1]
+expect = "Run `just check` before you push.\n"
+par = 'ci` "just check" <Esc>'
+
+[[rep]]
+goal = "Blank out all three URLs; keep the quotes."
+start = """
+{
+  "api": "http://localhost:3000",
+  "web": "http://localhost:5173",
+  "docs": "http://localhost:4000/docs"
+}
+"""
+cursor = [2, 15]
+expect = """
+{
+  "api": "",
+  "web": "",
+  "docs": ""
+}
+"""
+par = 'di" j . j .'
+
+[[rep]]
+goal = "Drop the message from both asserts, with the comma before it."
+start = """
+assert!(ok, "expected the parse to succeed");
+assert!(done, "worker never finished");
+"""
+cursor = [1, 20]
+expect = """
+assert!(ok);
+assert!(done);
+"""
+par = 'da" X j da" X'

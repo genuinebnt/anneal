@@ -1,0 +1,77 @@
+id = "vim-basics/15"
+title = "Test: small edits"
+kind = "test"
+new_keys = []
+why = "Every key from this section, no hints. Three stars or more marks the section as done."
+
+[[rep]]
+goal = "Make the struct public and end both fields with `,`."
+start = """
+struct User {
+    id: u64
+    name: String
+}
+"""
+cursor = [1, 1]
+expect = """
+pub struct User {
+    id: u64,
+    name: String,
+}
+"""
+par = 'I "pub " <Esc> j A "," <Esc> j .'
+
+[[rep]]
+goal = "Fix `toatl` twice and `retrun` once."
+start = """
+def mean(xs):
+    toatl = sum(xs)
+    retrun toatl / len(xs)
+"""
+cursor = [1, 1]
+expect = """
+def mean(xs):
+    total = sum(xs)
+    return total / len(xs)
+"""
+par = "j 6l rt l ra j ru l rr 5l rt l ra"
+
+[[rep]]
+goal = "Capitalize the heading and make the three steps a `- ` list."
+start = """
+## release steps
+bump the version
+update the changelog
+tag the commit
+"""
+cursor = [1, 1]
+expect = """
+## Release steps
+- bump the version
+- update the changelog
+- tag the commit
+"""
+par = 'w ~ j I "- " <Esc> j . j .'
+
+[[rep]]
+goal = "Bump the version to `0.2.0` and add `edition = \"2021\"` below it."
+start = """
+[package]
+name = "anneal"
+version = "0.1.0"
+"""
+cursor = [1, 1]
+expect = """
+[package]
+name = "anneal"
+version = "0.2.0"
+edition = "2021"
+"""
+par = 'G 6e r2 o "edition = \"2021\"" <Esc>'
+
+[[rep]]
+goal = "Fix the line: lower-case `let`, no comma before `]`, a `;` at the end."
+start = "Let x = vec![1, 2, 3,]\n"
+cursor = [1, 1]
+expect = "let x = vec![1, 2, 3];\n"
+par = '~ $ X A ";" <Esc>'

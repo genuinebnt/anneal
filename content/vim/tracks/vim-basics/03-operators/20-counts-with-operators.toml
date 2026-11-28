@@ -1,0 +1,77 @@
+id = "vim-basics/20"
+title = "Counts with operators"
+kind = "learn"
+new_keys = ["d{n}w", "{n}dd", "c{n}w"]
+guided = 3
+why = """
+A count goes with the motion or the operator: `d3w` deletes three words, `3dd` three lines, `c2w` changes two
+words. Count words, not characters, and `.` repeats the whole command, count included, wherever the words are
+longer or shorter. (`dj` also deletes two lines, this one and the next.)
+"""
+
+[[rep]]
+goal = "`HashMap` is imported now: delete the `std::collections::` path."
+start = "let mut seen: std::collections::HashMap<String, u32> = HashMap::new();\n"
+cursor = [1, 15]
+expect = "let mut seen: HashMap<String, u32> = HashMap::new();\n"
+par = "d4w"
+
+[[rep]]
+goal = "Delete the three debug lines."
+start = """
+fn main() {
+    let cfg = load();
+    dbg!(&cfg);
+    eprintln!("loaded");
+    eprintln!("{:?}", cfg.port);
+    run(cfg);
+}
+"""
+cursor = [3, 5]
+expect = """
+fn main() {
+    let cfg = load();
+    run(cfg);
+}
+"""
+par = "3dd"
+
+[[rep]]
+goal = "It retries once now: change `three times` to `once`."
+start = "# Retries the request three times before failing.\n"
+cursor = [1, 23]
+expect = "# Retries the request once before failing.\n"
+par = 'c2w "once" <Esc>'
+
+[[rep]]
+goal = "Delete `pub(crate) ` from all three fields."
+start = """
+pub struct Config {
+    pub(crate) name: String,
+    pub(crate) port: u16,
+    pub(crate) debug: bool,
+}
+"""
+cursor = [2, 5]
+expect = """
+pub struct Config {
+    name: String,
+    port: u16,
+    debug: bool,
+}
+"""
+par = "d4w j . j ."
+
+[[rep]]
+goal = "Delete the three type hints, `: list`, `: float` and `: bool`."
+start = "def plot(xs: list, scale: float, log: bool):\n"
+cursor = [1, 1]
+expect = "def plot(xs, scale, log):\n"
+par = "4w d2w 2w . 2w ."
+
+[[rep]]
+goal = "Select only `id`: change `name, email` to `id`."
+start = "SELECT name, email FROM users;\n"
+cursor = [1, 1]
+expect = "SELECT id FROM users;\n"
+par = 'w c3w "id" <Esc>'

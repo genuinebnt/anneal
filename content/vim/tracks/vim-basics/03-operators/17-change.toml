@@ -1,0 +1,88 @@
+id = "vim-basics/17"
+title = "Change a word"
+kind = "learn"
+new_keys = ["c", "cw", "cc"]
+guided = 3
+why = """
+`c` deletes like `d` and then enters Insert mode, so one command replaces text. On a word, `cw` changes to the
+end of the word and keeps the space after it (it acts like `ce`, an old Vim rule). `cc` replaces the whole
+line and keeps its indent; `c$` replaces the rest of it.
+"""
+
+[[rep]]
+goal = "Rename `tmp` to `sum`."
+start = "let tmp = a + b;\n"
+cursor = [1, 5]
+expect = "let sum = a + b;\n"
+par = 'cw "sum" <Esc>'
+
+[[rep]]
+goal = "Replace the whole print line with `run();`."
+start = """
+fn main() {
+    println!("hello");
+}
+"""
+cursor = [2, 10]
+expect = """
+fn main() {
+    run();
+}
+"""
+par = 'cc "run();" <Esc>'
+
+[[rep]]
+goal = "Swap the image for `redis:7`."
+start = "image: postgres:15-alpine\n"
+cursor = [1, 1]
+expect = "image: redis:7\n"
+par = '2w c$ "redis:7" <Esc>'
+
+[[rep]]
+goal = "Rename `tmp` to `sum` everywhere."
+start = """
+let mut tmp = 0;
+for x in xs {
+    tmp += x;
+}
+println!("{tmp}");
+"""
+cursor = [1, 9]
+expect = """
+let mut sum = 0;
+for x in xs {
+    sum += x;
+}
+println!("{sum}");
+"""
+par = 'cw "sum" <Esc> 9w . 7w .'
+
+[[rep]]
+goal = "Widen every `i32` to `i64`."
+start = "fn add(a: i32, b: i32) -> i32 {\n"
+cursor = [1, 11]
+expect = "fn add(a: i64, b: i64) -> i64 {\n"
+par = 'cw "i64" <Esc> 4w . 3w .'
+
+[[rep]]
+goal = "Stub out both function bodies with `todo!()`."
+start = """
+fn parse(s: &str) -> Config {
+    serde_json::from_str(s).unwrap()
+}
+
+fn render(c: &Config) -> String {
+    format!("{c:?}")
+}
+"""
+cursor = [2, 5]
+expect = """
+fn parse(s: &str) -> Config {
+    todo!()
+}
+
+fn render(c: &Config) -> String {
+    todo!()
+}
+"""
+par = 'cc "todo!()" <Esc> 4j .'

@@ -1,0 +1,155 @@
+id = "vim-basics/36"
+title = "Paragraphs"
+kind = "learn"
+new_keys = ["ip", "ap"]
+guided = 3
+why = """
+A paragraph is a run of lines with no blank line in it. `ip` is the paragraph the cursor is on and `ap` is
+the paragraph with the blank line after it, so `dap` removes a block and its spacing, `yap` copies a whole
+function and `cip` rewrites a block of declarations. The cursor can be on any line of the block.
+"""
+
+[[rep]]
+goal = "Delete the debug block and the empty line after it."
+start = """
+fn main() {
+    let cfg = load();
+
+    println!("{cfg:?}");
+    dbg!(&cfg);
+
+    run(cfg);
+}
+"""
+cursor = [5, 5]
+expect = """
+fn main() {
+    let cfg = load();
+
+    run(cfg);
+}
+"""
+par = "dap"
+
+[[rep]]
+goal = "Copy `add` above itself and turn the copy into `sub`."
+start = """
+fn add(a: i32, b: i32) -> i32 {
+    a + b
+}
+
+fn main() {}
+"""
+cursor = [2, 5]
+expect = """
+fn sub(a: i32, b: i32) -> i32 {
+    a - b
+}
+
+fn add(a: i32, b: i32) -> i32 {
+    a + b
+}
+
+fn main() {}
+"""
+par = 'yap P w cw "sub" <Esc> j l r-'
+
+[[rep]]
+goal = "Replace the three constants with `const LIMIT: u32 = 3;`."
+start = """
+use std::fs;
+
+const A: u32 = 1;
+const B: u32 = 2;
+const C: u32 = 3;
+
+fn main() {}
+"""
+cursor = [4, 7]
+expect = """
+use std::fs;
+
+const LIMIT: u32 = 3;
+
+fn main() {}
+"""
+par = 'cip "const LIMIT: u32 = 3;" <Esc>'
+
+[[rep]]
+goal = "Drop the two patch releases, `0.2.1` and `0.1.1`."
+start = """
+## 0.3.0
+- Vim tutor
+
+## 0.2.1
+- Fix login
+
+## 0.2.0
+- Courses
+
+## 0.1.1
+- Fix typo
+"""
+cursor = [4, 1]
+expect = """
+## 0.3.0
+- Vim tutor
+
+## 0.2.0
+- Courses
+"""
+par = "dap G ."
+
+[[rep]]
+goal = "Updating is reinstalling: copy the three install steps under `## Update`."
+start = """
+## Install
+
+cargo install anneal
+anneal init
+anneal doctor
+
+## Update
+
+"""
+cursor = [4, 3]
+expect = """
+## Install
+
+cargo install anneal
+anneal init
+anneal doctor
+
+## Update
+
+cargo install anneal
+anneal init
+anneal doctor
+"""
+par = "yip G p"
+
+[[rep]]
+goal = "Delete the two deprecated functions."
+start = """
+def old_load(path):
+    return load(path, strict=False)
+
+def load(path, strict=True):
+    ...
+
+def old_save(data):
+    log.warning("old_save is deprecated")
+    return save(data, fmt="v1")
+
+def save(data, fmt="v2"):
+    ...
+"""
+cursor = [1, 1]
+expect = """
+def load(path, strict=True):
+    ...
+
+def save(data, fmt="v2"):
+    ...
+"""
+par = "dap 3j ."

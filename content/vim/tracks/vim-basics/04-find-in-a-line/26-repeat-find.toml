@@ -1,0 +1,52 @@
+id = "vim-basics/26"
+title = "Again, and back"
+kind = "learn"
+new_keys = [";", ","]
+guided = 3
+why = """
+`;` repeats the last `f`, `F`, `t` or `T`, and `,` repeats it the other way. Together with `.` they make a
+two-key loop: `;` to the next match, `.` to repeat the edit. In Neovim `;` after a `t` moves on to the next
+match instead of sticking in front of the one you are at.
+"""
+
+[[rep]]
+goal = "The flags use dashes: turn each `_` into `-`."
+start = "cargo run -- --max_retries 3 --dry_run --log_level debug\n"
+cursor = [1, 1]
+expect = "cargo run -- --max-retries 3 --dry-run --log-level debug\n"
+par = "f_ r- ; . ; ."
+
+[[rep]]
+goal = "Dashes on both sides of `2026`: one ahead of the cursor, one behind."
+start = "cp report_2026_final.pdf out/\n"
+cursor = [1, 12]
+expect = "cp report-2026-final.pdf out/\n"
+par = "f_ r- , ."
+
+[[rep]]
+goal = "The table alias is `u`: fix the three column prefixes."
+start = "SELECT a.id, a.name, a.email FROM users u;\n"
+cursor = [1, 1]
+expect = "SELECT u.id, u.name, u.email FROM users u;\n"
+par = "t. ru ; . ; ."
+
+[[rep]]
+goal = "Delete the digit separators."
+start = "let limit = 1_000_000_000;\n"
+cursor = [1, 1]
+expect = "let limit = 1000000000;\n"
+par = "f_ x ; . ; ."
+
+[[rep]]
+goal = "Anchors use dashes: from the end, turn each `_` into `-`."
+start = "[Install](#getting_started_on_macos)\n"
+cursor = [1, 36]
+expect = "[Install](#getting-started-on-macos)\n"
+par = "F_ r- ; . ; ."
+
+[[rep]]
+goal = "YAML keys here use dashes: fix both `_` around the cursor."
+start = "max_retry_count: 5\n"
+cursor = [1, 8]
+expect = "max-retry-count: 5\n"
+par = "f_ r- , ."
