@@ -1,0 +1,4720 @@
+{
+ "notation": [
+  {
+   "keys": "jjj",
+   "effort10": 22
+  },
+  {
+   "keys": "3j",
+   "effort10": 23
+  },
+  {
+   "keys": "4j",
+   "effort10": 23
+  },
+  {
+   "keys": "jjjj",
+   "effort10": 28
+  },
+  {
+   "keys": "5b",
+   "effort10": 23
+  },
+  {
+   "keys": "2G 5w",
+   "effort10": 59
+  },
+  {
+   "keys": "jj",
+   "effort10": 16
+  },
+  {
+   "keys": "2j",
+   "effort10": 23
+  },
+  {
+   "keys": "<C-d>",
+   "effort10": 16
+  },
+  {
+   "keys": "<C-r>",
+   "effort10": 16
+  },
+  {
+   "keys": "f(",
+   "effort10": 28
+  },
+  {
+   "keys": "dt)",
+   "effort10": 38
+  },
+  {
+   "keys": ":%s/a/b/g<CR>",
+   "effort10": 121
+  },
+  {
+   "keys": "<lt>",
+   "effort10": 16
+  },
+  {
+   "keys": "<Space>",
+   "effort10": 8
+  },
+  {
+   "keys": "{}",
+   "effort10": 34
+  },
+  {
+   "keys": "\"ayy",
+   "effort10": 43
+  },
+  {
+   "keys": "~",
+   "effort10": 17
+  },
+  {
+   "keys": "`a",
+   "effort10": 23
+  },
+  {
+   "keys": "'a",
+   "effort10": 22
+  },
+  {
+   "keys": ";",
+   "effort10": 10
+  },
+  {
+   "keys": ",",
+   "effort10": 11
+  },
+  {
+   "keys": ".",
+   "effort10": 11
+  },
+  {
+   "keys": "/",
+   "effort10": 12
+  },
+  {
+   "keys": "?",
+   "effort10": 16
+  },
+  {
+   "keys": "<>",
+   "effort10": 32
+  },
+  {
+   "keys": "!@#$%^&*()",
+   "effort10": 180
+  },
+  {
+   "keys": "[]'-=\\",
+   "effort10": 72
+  },
+  {
+   "keys": "_+|",
+   "effort10": 51
+  },
+  {
+   "keys": "é",
+   "effort10": 10
+  },
+  {
+   "keys": "<BS><Tab>",
+   "effort10": 27
+  }
+ ],
+ "par": [
+  {
+   "par": "$",
+   "notation": "$",
+   "count": 1,
+   "tokens": [
+    "$"
+   ],
+   "run_cost10": 21
+  },
+  {
+   "par": "$ X",
+   "notation": "$X",
+   "count": 2,
+   "tokens": [
+    "$",
+    "X"
+   ],
+   "run_cost10": 39
+  },
+  {
+   "par": "$ b b",
+   "notation": "$bb",
+   "count": 3,
+   "tokens": [
+    "$",
+    "b",
+    "b"
+   ],
+   "run_cost10": 40
+  },
+  {
+   "par": "$ x j $ . j $ .",
+   "notation": "$xj$.j$.",
+   "count": 8,
+   "tokens": [
+    "$",
+    "x",
+    "j",
+    "$",
+    ".",
+    "j",
+    "$",
+    "."
+   ],
+   "run_cost10": 130
+  },
+  {
+   "par": "'C f3 cw \"60\" <Esc> <C-o>",
+   "notation": "'Cf3cw60<Esc><C-o>",
+   "count": 10,
+   "tokens": [
+    "'C",
+    "f3",
+    "cw",
+    "60",
+    "<Esc>",
+    "<C-o>"
+   ],
+   "run_cost10": 145
+  },
+  {
+   "par": "/ \"#/+\" <CR> I \"# \" <Esc> n .",
+   "notation": "/#/+<CR>I# <Esc>n.",
+   "count": 11,
+   "tokens": [
+    "/",
+    "#/+",
+    "<CR>",
+    "I",
+    "# ",
+    "<Esc>",
+    "n",
+    "."
+   ],
+   "run_cost10": 172
+  },
+  {
+   "par": "/ \"#/+\" <CR> I \"# \" <Esc> n . n .",
+   "notation": "/#/+<CR>I# <Esc>n.n.",
+   "count": 13,
+   "tokens": [
+    "/",
+    "#/+",
+    "<CR>",
+    "I",
+    "# ",
+    "<Esc>",
+    "n",
+    ".",
+    "n",
+    "."
+   ],
+   "run_cost10": 199
+  },
+  {
+   "par": "/ \"D/+\" <CR> I \"// \" <Esc> n . n .",
+   "notation": "/D/+<CR>I// <Esc>n.n.",
+   "count": 14,
+   "tokens": [
+    "/",
+    "D/+",
+    "<CR>",
+    "I",
+    "// ",
+    "<Esc>",
+    "n",
+    ".",
+    "n",
+    "."
+   ],
+   "run_cost10": 196
+  },
+  {
+   "par": "/ \"alue/e\" <CR> a \".trim()\" <Esc> n . n .",
+   "notation": "/alue/e<CR>a.trim()<Esc>n.n.",
+   "count": 21,
+   "tokens": [
+    "/",
+    "alue/e",
+    "<CR>",
+    "a",
+    ".trim()",
+    "<Esc>",
+    "n",
+    ".",
+    "n",
+    "."
+   ],
+   "run_cost10": 270
+  },
+  {
+   "par": "/ \"i3\" <CR> cw \"i64\" <Esc> n . n . n . 3u",
+   "notation": "/i3<CR>cwi64<Esc>n.n.n.3u",
+   "count": 18,
+   "tokens": [
+    "/",
+    "i3",
+    "<CR>",
+    "cw",
+    "i64",
+    "<Esc>",
+    "n",
+    ".",
+    "n",
+    ".",
+    "n",
+    ".",
+    "3u"
+   ],
+   "run_cost10": 243
+  },
+  {
+   "par": "/ \"k()/e\" <CR> a \".unwrap()\" <Esc> n . n n .",
+   "notation": "/k()/e<CR>a.unwrap()<Esc>n.nn.",
+   "count": 23,
+   "tokens": [
+    "/",
+    "k()/e",
+    "<CR>",
+    "a",
+    ".unwrap()",
+    "<Esc>",
+    "n",
+    ".",
+    "n",
+    "n",
+    "."
+   ],
+   "run_cost10": 302
+  },
+  {
+   "par": "/ \"w/+\" <CR> I \"-- \" <Esc> n .",
+   "notation": "/w/+<CR>I-- <Esc>n.",
+   "count": 12,
+   "tokens": [
+    "/",
+    "w/+",
+    "<CR>",
+    "I",
+    "-- ",
+    "<Esc>",
+    "n",
+    "."
+   ],
+   "run_cost10": 164
+  },
+  {
+   "par": "/ \"xt/e\" <CR> a \".strip()\" <Esc> n n . n .",
+   "notation": "/xt/e<CR>a.strip()<Esc>nn.n.",
+   "count": 21,
+   "tokens": [
+    "/",
+    "xt/e",
+    "<CR>",
+    "a",
+    ".strip()",
+    "<Esc>",
+    "n",
+    "n",
+    ".",
+    "n",
+    "."
+   ],
+   "run_cost10": 266
+  },
+  {
+   "par": "/ \"y/+\" <CR> I \"# \" <Esc> n .",
+   "notation": "/y/+<CR>I# <Esc>n.",
+   "count": 11,
+   "tokens": [
+    "/",
+    "y/+",
+    "<CR>",
+    "I",
+    "# ",
+    "<Esc>",
+    "n",
+    "."
+   ],
+   "run_cost10": 164
+  },
+  {
+   "par": "0",
+   "notation": "0",
+   "count": 1,
+   "tokens": [
+    "0"
+   ],
+   "run_cost10": 16
+  },
+  {
+   "par": "2e l Y 2j p G .",
+   "notation": "2elY2jpG.",
+   "count": 9,
+   "tokens": [
+    "2e",
+    "l",
+    "Y",
+    "2j",
+    "p",
+    "G",
+    "."
+   ],
+   "run_cost10": 128
+  },
+  {
+   "par": "2f, dt] 5w .",
+   "notation": "2f,dt]5w.",
+   "count": 9,
+   "tokens": [
+    "2f,",
+    "dt]",
+    "5w",
+    "."
+   ],
+   "run_cost10": 112
+  },
+  {
+   "par": "2l rn l rs j l ro l rl",
+   "notation": "2lrnlrsjlrolrl",
+   "count": 14,
+   "tokens": [
+    "2l",
+    "rn",
+    "l",
+    "rs",
+    "j",
+    "l",
+    "ro",
+    "l",
+    "rl"
+   ],
+   "run_cost10": 170
+  },
+  {
+   "par": "2w c$ \"redis:7\" <Esc>",
+   "notation": "2wc$redis:7<Esc>",
+   "count": 12,
+   "tokens": [
+    "2w",
+    "c$",
+    "redis:7",
+    "<Esc>"
+   ],
+   "run_cost10": 156
+  },
+  {
+   "par": "2w ct\" \"bad config\" <Esc>",
+   "notation": "2wct\"bad config<Esc>",
+   "count": 16,
+   "tokens": [
+    "2w",
+    "ct\"",
+    "bad config",
+    "<Esc>"
+   ],
+   "run_cost10": 185
+  },
+  {
+   "par": "2w dt) j b . 3w .",
+   "notation": "2wdt)jb.3w.",
+   "count": 11,
+   "tokens": [
+    "2w",
+    "dt)",
+    "j",
+    "b",
+    ".",
+    "3w",
+    "."
+   ],
+   "run_cost10": 147
+  },
+  {
+   "par": "3dd",
+   "notation": "3dd",
+   "count": 3,
+   "tokens": [
+    "3dd"
+   ],
+   "run_cost10": 32
+  },
+  {
+   "par": "3e i \"a\" <Esc> j i \"e\" <Esc> 3e i \"a\" <Esc>",
+   "notation": "3eia<Esc>jie<Esc>3eia<Esc>",
+   "count": 14,
+   "tokens": [
+    "3e",
+    "i",
+    "a",
+    "<Esc>",
+    "j",
+    "i",
+    "e",
+    "<Esc>",
+    "3e",
+    "i",
+    "a",
+    "<Esc>"
+   ],
+   "run_cost10": 197
+  },
+  {
+   "par": "3j",
+   "notation": "3j",
+   "count": 2,
+   "tokens": [
+    "3j"
+   ],
+   "run_cost10": 26
+  },
+  {
+   "par": "3k",
+   "notation": "3k",
+   "count": 2,
+   "tokens": [
+    "3k"
+   ],
+   "run_cost10": 26
+  },
+  {
+   "par": "3w",
+   "notation": "3w",
+   "count": 2,
+   "tokens": [
+    "3w"
+   ],
+   "run_cost10": 26
+  },
+  {
+   "par": "3w C \"n.to_string();\" <Esc>",
+   "notation": "3wCn.to_string();<Esc>",
+   "count": 18,
+   "tokens": [
+    "3w",
+    "C",
+    "n.to_string();",
+    "<Esc>"
+   ],
+   "run_cost10": 229
+  },
+  {
+   "par": "3w D 4w . j .",
+   "notation": "3wD4w.j.",
+   "count": 8,
+   "tokens": [
+    "3w",
+    "D",
+    "4w",
+    ".",
+    "j",
+    "."
+   ],
+   "run_cost10": 111
+  },
+  {
+   "par": "3w cf_ \"v2::\" <Esc> j b .",
+   "notation": "3wcf_v2::<Esc>jb.",
+   "count": 13,
+   "tokens": [
+    "3w",
+    "cf_",
+    "v2::",
+    "<Esc>",
+    "j",
+    "b",
+    "."
+   ],
+   "run_cost10": 171
+  },
+  {
+   "par": "3w ct_ \"find\" <Esc> j b .",
+   "notation": "3wct_find<Esc>jb.",
+   "count": 13,
+   "tokens": [
+    "3w",
+    "ct_",
+    "find",
+    "<Esc>",
+    "j",
+    "b",
+    "."
+   ],
+   "run_cost10": 167
+  },
+  {
+   "par": "3w cw \"guide\" <Esc> f1 r2",
+   "notation": "3wcwguide<Esc>f1r2",
+   "count": 14,
+   "tokens": [
+    "3w",
+    "cw",
+    "guide",
+    "<Esc>",
+    "f1",
+    "r2"
+   ],
+   "run_cost10": 172
+  },
+  {
+   "par": "4G",
+   "notation": "4G",
+   "count": 2,
+   "tokens": [
+    "4G"
+   ],
+   "run_cost10": 31
+  },
+  {
+   "par": "4G yi\" <C-o> P",
+   "notation": "4Gyi\"<C-o>P",
+   "count": 7,
+   "tokens": [
+    "4G",
+    "yi\"",
+    "<C-o>",
+    "P"
+   ],
+   "run_cost10": 108
+  },
+  {
+   "par": "4e",
+   "notation": "4e",
+   "count": 2,
+   "tokens": [
+    "4e"
+   ],
+   "run_cost10": 26
+  },
+  {
+   "par": "4l df<Space> 5w . j .",
+   "notation": "4ldf<Space>5w.j.",
+   "count": 10,
+   "tokens": [
+    "4l",
+    "df<Space>",
+    "5w",
+    ".",
+    "j",
+    "."
+   ],
+   "run_cost10": 124
+  },
+  {
+   "par": "4w d2w 2w . 2w .",
+   "notation": "4wd2w2w.2w.",
+   "count": 11,
+   "tokens": [
+    "4w",
+    "d2w",
+    "2w",
+    ".",
+    "2w",
+    "."
+   ],
+   "run_cost10": 142
+  },
+  {
+   "par": "4w d4w",
+   "notation": "4wd4w",
+   "count": 5,
+   "tokens": [
+    "4w",
+    "d4w"
+   ],
+   "run_cost10": 62
+  },
+  {
+   "par": "4w r-",
+   "notation": "4wr-",
+   "count": 4,
+   "tokens": [
+    "4w",
+    "r-"
+   ],
+   "run_cost10": 51
+  },
+  {
+   "par": "5G",
+   "notation": "5G",
+   "count": 2,
+   "tokens": [
+    "5G"
+   ],
+   "run_cost10": 31
+  },
+  {
+   "par": "5b",
+   "notation": "5b",
+   "count": 2,
+   "tokens": [
+    "5b"
+   ],
+   "run_cost10": 26
+  },
+  {
+   "par": "5e l D",
+   "notation": "5elD",
+   "count": 4,
+   "tokens": [
+    "5e",
+    "l",
+    "D"
+   ],
+   "run_cost10": 57
+  },
+  {
+   "par": "5e l d$",
+   "notation": "5eld$",
+   "count": 5,
+   "tokens": [
+    "5e",
+    "l",
+    "d$"
+   ],
+   "run_cost10": 70
+  },
+  {
+   "par": "5j",
+   "notation": "5j",
+   "count": 2,
+   "tokens": [
+    "5j"
+   ],
+   "run_cost10": 26
+  },
+  {
+   "par": "5w C \"8080;\" <Esc>",
+   "notation": "5wC8080;<Esc>",
+   "count": 9,
+   "tokens": [
+    "5w",
+    "C",
+    "8080;",
+    "<Esc>"
+   ],
+   "run_cost10": 127
+  },
+  {
+   "par": "5w ct) \"#\" <Esc> 6w .",
+   "notation": "5wct)#<Esc>6w.",
+   "count": 10,
+   "tokens": [
+    "5w",
+    "ct)",
+    "#",
+    "<Esc>",
+    "6w",
+    "."
+   ],
+   "run_cost10": 146
+  },
+  {
+   "par": "5w dt\" 5w . 5w .",
+   "notation": "5wdt\"5w.5w.",
+   "count": 11,
+   "tokens": [
+    "5w",
+    "dt\"",
+    "5w",
+    ".",
+    "5w",
+    "."
+   ],
+   "run_cost10": 146
+  },
+  {
+   "par": "6G yi\" <C-o> P $ F` G 0 yi\" <C-o> P",
+   "notation": "6Gyi\"<C-o>P$F`G0yi\"<C-o>P",
+   "count": 17,
+   "tokens": [
+    "6G",
+    "yi\"",
+    "<C-o>",
+    "P",
+    "$",
+    "F`",
+    "G",
+    "0",
+    "yi\"",
+    "<C-o>",
+    "P"
+   ],
+   "run_cost10": 271
+  },
+  {
+   "par": "6j 3b cw \"lines\" <Esc> 3e i \"a\" <Esc> fq a \"uanti\" <Esc>",
+   "notation": "6j3bcwlines<Esc>3eia<Esc>fqauanti<Esc>",
+   "count": 26,
+   "tokens": [
+    "6j",
+    "3b",
+    "cw",
+    "lines",
+    "<Esc>",
+    "3e",
+    "i",
+    "a",
+    "<Esc>",
+    "fq",
+    "a",
+    "uanti",
+    "<Esc>"
+   ],
+   "run_cost10": 323
+  },
+  {
+   "par": "6w 3x r[ 2w r] 2j h 7x j dd 4b c3w \"+=\" <Esc> 3$ x ^ dw",
+   "notation": "6w3xr[2wr]2jh7xjdd4bc3w+=<Esc>3$x^dw",
+   "count": 32,
+   "tokens": [
+    "6w",
+    "3x",
+    "r[",
+    "2w",
+    "r]",
+    "2j",
+    "h",
+    "7x",
+    "j",
+    "dd",
+    "4b",
+    "c3w",
+    "+=",
+    "<Esc>",
+    "3$",
+    "x",
+    "^",
+    "dw"
+   ],
+   "run_cost10": 428
+  },
+  {
+   "par": "6~ 4w 4~",
+   "notation": "6~4w4~",
+   "count": 6,
+   "tokens": [
+    "6~",
+    "4w",
+    "4~"
+   ],
+   "run_cost10": 92
+  },
+  {
+   "par": "7G yiW <C-o> P 3f) G yiW <C-o> P",
+   "notation": "7GyiW<C-o>P3f)GyiW<C-o>P",
+   "count": 16,
+   "tokens": [
+    "7G",
+    "yiW",
+    "<C-o>",
+    "P",
+    "3f)",
+    "G",
+    "yiW",
+    "<C-o>",
+    "P"
+   ],
+   "run_cost10": 243
+  },
+  {
+   "par": "7e c$ \"?;\" <Esc>",
+   "notation": "7ec$?;<Esc>",
+   "count": 7,
+   "tokens": [
+    "7e",
+    "c$",
+    "?;",
+    "<Esc>"
+   ],
+   "run_cost10": 104
+  },
+  {
+   "par": "7w cw \"number\" <Esc> f| w cw \"undefined\" <Esc>",
+   "notation": "7wcwnumber<Esc>f|wcwundefined<Esc>",
+   "count": 26,
+   "tokens": [
+    "7w",
+    "cw",
+    "number",
+    "<Esc>",
+    "f|",
+    "w",
+    "cw",
+    "undefined",
+    "<Esc>"
+   ],
+   "run_cost10": 307
+  },
+  {
+   "par": "7w d4w",
+   "notation": "7wd4w",
+   "count": 5,
+   "tokens": [
+    "7w",
+    "d4w"
+   ],
+   "run_cost10": 62
+  },
+  {
+   "par": "8j fh a \", newline=\\\"\\\"\" <Esc> 4e G a \"int(\" <Esc> f] a \")\" <Esc>",
+   "notation": "8jfha, newline=\"\"<Esc>4eGaint(<Esc>f]a)<Esc>",
+   "count": 32,
+   "tokens": [
+    "8j",
+    "fh",
+    "a",
+    ", newline=\"\"",
+    "<Esc>",
+    "4e",
+    "G",
+    "a",
+    "int(",
+    "<Esc>",
+    "f]",
+    "a",
+    ")",
+    "<Esc>"
+   ],
+   "run_cost10": 410
+  },
+  {
+   "par": "8w cw \"QueryKey\" <Esc> f? x f) i \" = {}\" <Esc>",
+   "notation": "8wcwQueryKey<Esc>f?xf)i = {}<Esc>",
+   "count": 25,
+   "tokens": [
+    "8w",
+    "cw",
+    "QueryKey",
+    "<Esc>",
+    "f?",
+    "x",
+    "f)",
+    "i",
+    " = {}",
+    "<Esc>"
+   ],
+   "run_cost10": 329
+  },
+  {
+   "par": "8w cw \"clean\" <Esc> f5 r6 f; r, e dt)",
+   "notation": "8wcwclean<Esc>f5r6f;r,edt)",
+   "count": 22,
+   "tokens": [
+    "8w",
+    "cw",
+    "clean",
+    "<Esc>",
+    "f5",
+    "r6",
+    "f;",
+    "r,",
+    "e",
+    "dt)"
+   ],
+   "run_cost10": 273
+  },
+  {
+   "par": "8w cw \"records\" <Esc> f2 r3",
+   "notation": "8wcwrecords<Esc>f2r3",
+   "count": 16,
+   "tokens": [
+    "8w",
+    "cw",
+    "records",
+    "<Esc>",
+    "f2",
+    "r3"
+   ],
+   "run_cost10": 192
+  },
+  {
+   "par": "8~ j b . j b .",
+   "notation": "8~jb.jb.",
+   "count": 8,
+   "tokens": [
+    "8~",
+    "j",
+    "b",
+    ".",
+    "j",
+    "b",
+    "."
+   ],
+   "run_cost10": 113
+  },
+  {
+   "par": "8~ j b 8~",
+   "notation": "8~jb8~",
+   "count": 6,
+   "tokens": [
+    "8~",
+    "j",
+    "b",
+    "8~"
+   ],
+   "run_cost10": 92
+  },
+  {
+   "par": "9G f3 ye <C-o> P <C-i> cw \"120\" <Esc>",
+   "notation": "9Gf3ye<C-o>P<C-i>cw120<Esc>",
+   "count": 15,
+   "tokens": [
+    "9G",
+    "f3",
+    "ye",
+    "<C-o>",
+    "P",
+    "<C-i>",
+    "cw",
+    "120",
+    "<Esc>"
+   ],
+   "run_cost10": 219
+  },
+  {
+   "par": "9w 2x w cw \"admin\" <Esc>",
+   "notation": "9w2xwcwadmin<Esc>",
+   "count": 13,
+   "tokens": [
+    "9w",
+    "2x",
+    "w",
+    "cw",
+    "admin",
+    "<Esc>"
+   ],
+   "run_cost10": 159
+  },
+  {
+   "par": ": \"$m.\" <CR>",
+   "notation": ":$m.<CR>",
+   "count": 5,
+   "tokens": [
+    ":",
+    "$m.",
+    "<CR>"
+   ],
+   "run_cost10": 75
+  },
+  {
+   "par": ": \"%norm I# \" <CR>",
+   "notation": ":%norm I# <CR>",
+   "count": 11,
+   "tokens": [
+    ":",
+    "%norm I# ",
+    "<CR>"
+   ],
+   "run_cost10": 143
+  },
+  {
+   "par": ": \"%norm I- \" <CR>",
+   "notation": ":%norm I- <CR>",
+   "count": 11,
+   "tokens": [
+    ":",
+    "%norm I- ",
+    "<CR>"
+   ],
+   "run_cost10": 137
+  },
+  {
+   "par": ": \"%norm I- [ ] \" <CR>",
+   "notation": ":%norm I- [ ] <CR>",
+   "count": 15,
+   "tokens": [
+    ":",
+    "%norm I- [ ] ",
+    "<CR>"
+   ],
+   "run_cost10": 177
+  },
+  {
+   "par": ": \"%norm I// \" <CR>",
+   "notation": ":%norm I// <CR>",
+   "count": 12,
+   "tokens": [
+    ":",
+    "%norm I// ",
+    "<CR>"
+   ],
+   "run_cost10": 143
+  },
+  {
+   "par": ": \"%norm gUe\" <CR>",
+   "notation": ":%norm gUe<CR>",
+   "count": 11,
+   "tokens": [
+    ":",
+    "%norm gUe",
+    "<CR>"
+   ],
+   "run_cost10": 137
+  },
+  {
+   "par": ": \"%s/\" <C-r><C-w> \"/Severity/g\" <CR> : \"1m$\" <CR>",
+   "notation": ":%s/<C-r><C-w>/Severity/g<CR>:1m$<CR>",
+   "count": 23,
+   "tokens": [
+    ":",
+    "%s/",
+    "<C-r><C-w>",
+    "/Severity/g",
+    "<CR>",
+    ":",
+    "1m$",
+    "<CR>"
+   ],
+   "run_cost10": 310
+  },
+  {
+   "par": ": \"%s/\" <C-r><C-w> \"/base\" <CR>",
+   "notation": ":%s/<C-r><C-w>/base<CR>",
+   "count": 12,
+   "tokens": [
+    ":",
+    "%s/",
+    "<C-r><C-w>",
+    "/base",
+    "<CR>"
+   ],
+   "run_cost10": 166
+  },
+  {
+   "par": ": \"%s/\" <C-r><C-w> \"/port_from/g\" <CR> : \"b mai\" <CR> : \"%s/parse_port/port_from/g\" <CR> : \"b tes\" <CR> : \"%s/parse_port/port_from/g\" <CR>",
+   "notation": ":%s/<C-r><C-w>/port_from/g<CR>:b mai<CR>:%s/parse_port/port_from/g<CR>:b tes<CR>:%s/parse_port/port_from/g<CR>",
+   "count": 87,
+   "tokens": [
+    ":",
+    "%s/",
+    "<C-r><C-w>",
+    "/port_from/g",
+    "<CR>",
+    ":",
+    "b mai",
+    "<CR>",
+    ":",
+    "%s/parse_port/port_from/g",
+    "<CR>",
+    ":",
+    "b tes",
+    "<CR>",
+    ":",
+    "%s/parse_port/port_from/g",
+    "<CR>"
+   ],
+   "run_cost10": 1041
+  },
+  {
+   "par": ": \"%s/\" <C-r><C-w> \"/selected\" <CR>",
+   "notation": ":%s/<C-r><C-w>/selected<CR>",
+   "count": 16,
+   "tokens": [
+    ":",
+    "%s/",
+    "<C-r><C-w>",
+    "/selected",
+    "<CR>"
+   ],
+   "run_cost10": 206
+  },
+  {
+   "par": ": \"%s/\" <C-r><C-w> \"/txs/g\" <CR>",
+   "notation": ":%s/<C-r><C-w>/txs/g<CR>",
+   "count": 13,
+   "tokens": [
+    ":",
+    "%s/",
+    "<C-r><C-w>",
+    "/txs/g",
+    "<CR>"
+   ],
+   "run_cost10": 178
+  },
+  {
+   "par": ": \"%s/\" <C-r><C-w> \"/who\" <CR> : \"g/so/d\" <CR>",
+   "notation": ":%s/<C-r><C-w>/who<CR>:g/so/d<CR>",
+   "count": 19,
+   "tokens": [
+    ":",
+    "%s/",
+    "<C-r><C-w>",
+    "/who",
+    "<CR>",
+    ":",
+    "g/so/d",
+    "<CR>"
+   ],
+   "run_cost10": 256
+  },
+  {
+   "par": ": \"%s/*/-\" <CR>",
+   "notation": ":%s/*/-<CR>",
+   "count": 8,
+   "tokens": [
+    ":",
+    "%s/*/-",
+    "<CR>"
+   ],
+   "run_cost10": 118
+  },
+  {
+   "par": ": \"%s/10485760/\" <C-r><C-w> <CR>",
+   "notation": ":%s/10485760/<C-r><C-w><CR>",
+   "count": 16,
+   "tokens": [
+    ":",
+    "%s/10485760/",
+    "<C-r><C-w>",
+    "<CR>"
+   ],
+   "run_cost10": 227
+  },
+  {
+   "par": ": \"%s/4.2/5.0\" <CR>",
+   "notation": ":%s/4.2/5.0<CR>",
+   "count": 12,
+   "tokens": [
+    ":",
+    "%s/4.2/5.0",
+    "<CR>"
+   ],
+   "run_cost10": 162
+  },
+  {
+   "par": ": \"%s/DIR/WORK\" <CR>",
+   "notation": ":%s/DIR/WORK<CR>",
+   "count": 13,
+   "tokens": [
+    ":",
+    "%s/DIR/WORK",
+    "<CR>"
+   ],
+   "run_cost10": 193
+  },
+  {
+   "par": ": \"%s/MemStore/\" <C-r><C-w> <CR>",
+   "notation": ":%s/MemStore/<C-r><C-w><CR>",
+   "count": 16,
+   "tokens": [
+    ":",
+    "%s/MemStore/",
+    "<C-r><C-w>",
+    "<CR>"
+   ],
+   "run_cost10": 213
+  },
+  {
+   "par": ": \"%s/cfg/settings/g\" <CR>",
+   "notation": ":%s/cfg/settings/g<CR>",
+   "count": 19,
+   "tokens": [
+    ":",
+    "%s/cfg/settings/g",
+    "<CR>"
+   ],
+   "run_cost10": 216
+  },
+  {
+   "par": ": \"%s/print/log.debug/c\" <CR> n a",
+   "notation": ":%s/print/log.debug/c<CR>na",
+   "count": 24,
+   "tokens": [
+    ":",
+    "%s/print/log.debug/c",
+    "<CR>",
+    "n",
+    "a"
+   ],
+   "run_cost10": 277
+  },
+  {
+   "par": ": \"%s/props/card\" <CR>",
+   "notation": ":%s/props/card<CR>",
+   "count": 15,
+   "tokens": [
+    ":",
+    "%s/props/card",
+    "<CR>"
+   ],
+   "run_cost10": 178
+  },
+  {
+   "par": ": \"%s/users/accounts/i\" <CR>",
+   "notation": ":%s/users/accounts/i<CR>",
+   "count": 21,
+   "tokens": [
+    ":",
+    "%s/users/accounts/i",
+    "<CR>"
+   ],
+   "run_cost10": 236
+  },
+  {
+   "par": ": \",+2s/\" <C-r><C-w> \"/reply/g\" <CR>",
+   "notation": ":,+2s/<C-r><C-w>/reply/g<CR>",
+   "count": 17,
+   "tokens": [
+    ":",
+    ",+2s/",
+    "<C-r><C-w>",
+    "/reply/g",
+    "<CR>"
+   ],
+   "run_cost10": 221
+  },
+  {
+   "par": ": \"-,+s/32/64/g\" <CR>",
+   "notation": ":-,+s/32/64/g<CR>",
+   "count": 14,
+   "tokens": [
+    ":",
+    "-,+s/32/64/g",
+    "<CR>"
+   ],
+   "run_cost10": 184
+  },
+  {
+   "par": ": \"3,5s/toml/yaml/g\" <CR>",
+   "notation": ":3,5s/toml/yaml/g<CR>",
+   "count": 18,
+   "tokens": [
+    ":",
+    "3,5s/toml/yaml/g",
+    "<CR>"
+   ],
+   "run_cost10": 209
+  },
+  {
+   "par": ": \"3,5t.\" <CR>",
+   "notation": ":3,5t.<CR>",
+   "count": 7,
+   "tokens": [
+    ":",
+    "3,5t.",
+    "<CR>"
+   ],
+   "run_cost10": 94
+  },
+  {
+   "par": ": \"3t.\" <CR>",
+   "notation": ":3t.<CR>",
+   "count": 5,
+   "tokens": [
+    ":",
+    "3t.",
+    "<CR>"
+   ],
+   "run_cost10": 70
+  },
+  {
+   "par": ": \"4,6s/;/,/g\" <CR>",
+   "notation": ":4,6s/;/,/g<CR>",
+   "count": 12,
+   "tokens": [
+    ":",
+    "4,6s/;/,/g",
+    "<CR>"
+   ],
+   "run_cost10": 150
+  },
+  {
+   "par": ": \"4,7s/var/let\" <CR>",
+   "notation": ":4,7s/var/let<CR>",
+   "count": 14,
+   "tokens": [
+    ":",
+    "4,7s/var/let",
+    "<CR>"
+   ],
+   "run_cost10": 167
+  },
+  {
+   "par": ": \"5t.\" <CR>",
+   "notation": ":5t.<CR>",
+   "count": 5,
+   "tokens": [
+    ":",
+    "5t.",
+    "<CR>"
+   ],
+   "run_cost10": 70
+  },
+  {
+   "par": ": \"b mod\" <CR> <C-^>",
+   "notation": ":b mod<CR><C-^>",
+   "count": 8,
+   "tokens": [
+    ":",
+    "b mod",
+    "<CR>",
+    "<C-^>"
+   ],
+   "run_cost10": 103
+  },
+  {
+   "par": ": \"b rou\" <CR> <C-^>",
+   "notation": ":b rou<CR><C-^>",
+   "count": 8,
+   "tokens": [
+    ":",
+    "b rou",
+    "<CR>",
+    "<C-^>"
+   ],
+   "run_cost10": 103
+  },
+  {
+   "par": ": \"b sch\" <CR> / \"exp\" <CR> yiw <C-^> P",
+   "notation": ":b sch<CR>/exp<CR>yiw<C-^>P",
+   "count": 17,
+   "tokens": [
+    ":",
+    "b sch",
+    "<CR>",
+    "/",
+    "exp",
+    "<CR>",
+    "yiw",
+    "<C-^>",
+    "P"
+   ],
+   "run_cost10": 217
+  },
+  {
+   "par": ": \"b test\" <CR> yy <C-^> P",
+   "notation": ":b test<CR>yy<C-^>P",
+   "count": 12,
+   "tokens": [
+    ":",
+    "b test",
+    "<CR>",
+    "yy",
+    "<C-^>",
+    "P"
+   ],
+   "run_cost10": 150
+  },
+  {
+   "par": ": \"e %:h\" <CR>",
+   "notation": ":e %:h<CR>",
+   "count": 7,
+   "tokens": [
+    ":",
+    "e %:h",
+    "<CR>"
+   ],
+   "run_cost10": 97
+  },
+  {
+   "par": ": \"e %:h/BACKUP.md\" <CR> <C-^>",
+   "notation": ":e %:h/BACKUP.md<CR><C-^>",
+   "count": 18,
+   "tokens": [
+    ":",
+    "e %:h/BACKUP.md",
+    "<CR>",
+    "<C-^>"
+   ],
+   "run_cost10": 249
+  },
+  {
+   "par": ": \"e %:h/auth.rs\" <CR>",
+   "notation": ":e %:h/auth.rs<CR>",
+   "count": 15,
+   "tokens": [
+    ":",
+    "e %:h/auth.rs",
+    "<CR>"
+   ],
+   "run_cost10": 180
+  },
+  {
+   "par": ": \"e %:h/cache.rs\" <CR>",
+   "notation": ":e %:h/cache.rs<CR>",
+   "count": 16,
+   "tokens": [
+    ":",
+    "e %:h/cache.rs",
+    "<CR>"
+   ],
+   "run_cost10": 190
+  },
+  {
+   "par": ": \"e %:r.test.ts\" <CR>",
+   "notation": ":e %:r.test.ts<CR>",
+   "count": 15,
+   "tokens": [
+    ":",
+    "e %:r.test.ts",
+    "<CR>"
+   ],
+   "run_cost10": 179
+  },
+  {
+   "par": ": \"e %:r:r.down.sql\" <CR>",
+   "notation": ":e %:r:r.down.sql<CR>",
+   "count": 18,
+   "tokens": [
+    ":",
+    "e %:r:r.down.sql",
+    "<CR>"
+   ],
+   "run_cost10": 214
+  },
+  {
+   "par": ": \"g/!/d\" <CR>",
+   "notation": ":g/!/d<CR>",
+   "count": 7,
+   "tokens": [
+    ":",
+    "g/!/d",
+    "<CR>"
+   ],
+   "run_cost10": 98
+  },
+  {
+   "par": ": \"g/!/norm I// \" <CR>",
+   "notation": ":g/!/norm I// <CR>",
+   "count": 15,
+   "tokens": [
+    ":",
+    "g/!/norm I// ",
+    "<CR>"
+   ],
+   "run_cost10": 177
+  },
+  {
+   "par": ": \"g/#/d\" <CR>",
+   "notation": ":g/#/d<CR>",
+   "count": 7,
+   "tokens": [
+    ":",
+    "g/#/d",
+    "<CR>"
+   ],
+   "run_cost10": 98
+  },
+  {
+   "par": ": \"g/\\\"/d\" <CR>",
+   "notation": ":g/\"/d<CR>",
+   "count": 7,
+   "tokens": [
+    ":",
+    "g/\"/d",
+    "<CR>"
+   ],
+   "run_cost10": 97
+  },
+  {
+   "par": ": \"g/^$/d\" <CR>",
+   "notation": ":g/^$/d<CR>",
+   "count": 8,
+   "tokens": [
+    ":",
+    "g/^$/d",
+    "<CR>"
+   ],
+   "run_cost10": 116
+  },
+  {
+   "par": ": \"g/^/m0\" <CR>",
+   "notation": ":g/^/m0<CR>",
+   "count": 8,
+   "tokens": [
+    ":",
+    "g/^/m0",
+    "<CR>"
+   ],
+   "run_cost10": 111
+  },
+  {
+   "par": ": \"g/p/d\" <CR> : \"%s/user/account/g\" <CR>",
+   "notation": ":g/p/d<CR>:%s/user/account/g<CR>",
+   "count": 26,
+   "tokens": [
+    ":",
+    "g/p/d",
+    "<CR>",
+    ":",
+    "%s/user/account/g",
+    "<CR>"
+   ],
+   "run_cost10": 306
+  },
+  {
+   "par": ": \"g/x/m$\" <CR>",
+   "notation": ":g/x/m$<CR>",
+   "count": 8,
+   "tokens": [
+    ":",
+    "g/x/m$",
+    "<CR>"
+   ],
+   "run_cost10": 108
+  },
+  {
+   "par": ": \"ls\" <CR> : \"b rout\" <CR>",
+   "notation": ":ls<CR>:b rout<CR>",
+   "count": 12,
+   "tokens": [
+    ":",
+    "ls",
+    "<CR>",
+    ":",
+    "b rout",
+    "<CR>"
+   ],
+   "run_cost10": 150
+  },
+  {
+   "par": ": \"ls\" <CR> : \"b3\" <CR>",
+   "notation": ":ls<CR>:b3<CR>",
+   "count": 8,
+   "tokens": [
+    ":",
+    "ls",
+    "<CR>",
+    ":",
+    "b3",
+    "<CR>"
+   ],
+   "run_cost10": 115
+  },
+  {
+   "par": ": \"m0\" <CR>",
+   "notation": ":m0<CR>",
+   "count": 4,
+   "tokens": [
+    ":",
+    "m0",
+    "<CR>"
+   ],
+   "run_cost10": 59
+  },
+  {
+   "par": ": \"s/<a>/b/\" <CR>",
+   "notation": ":s/<lt>a>/b/<CR>",
+   "count": 10,
+   "tokens": [
+    ":",
+    "s/<lt>a>/b/",
+    "<CR>"
+   ],
+   "run_cost10": 134
+  },
+  {
+   "par": ": \"s/get_all/list\" <CR> : \"e %:h/store.rs\" <CR> : \"%s/get_all/list/g\" <CR> <C-^>",
+   "notation": ":s/get_all/list<CR>:e %:h/store.rs<CR>:%s/get_all/list/g<CR><C-^>",
+   "count": 52,
+   "tokens": [
+    ":",
+    "s/get_all/list",
+    "<CR>",
+    ":",
+    "e %:h/store.rs",
+    "<CR>",
+    ":",
+    "%s/get_all/list/g",
+    "<CR>",
+    "<C-^>"
+   ],
+   "run_cost10": 615
+  },
+  {
+   "par": ": \"s/item/row/g\" <CR>",
+   "notation": ":s/item/row/g<CR>",
+   "count": 14,
+   "tokens": [
+    ":",
+    "s/item/row/g",
+    "<CR>"
+   ],
+   "run_cost10": 162
+  },
+  {
+   "par": ": \"s/order/cart/g\" <CR>",
+   "notation": ":s/order/cart/g<CR>",
+   "count": 16,
+   "tokens": [
+    ":",
+    "s/order/cart/g",
+    "<CR>"
+   ],
+   "run_cost10": 182
+  },
+  {
+   "par": ": \"s/pt/v/g\" <CR>",
+   "notation": ":s/pt/v/g<CR>",
+   "count": 10,
+   "tokens": [
+    ":",
+    "s/pt/v/g",
+    "<CR>"
+   ],
+   "run_cost10": 122
+  },
+  {
+   "par": ": \"s/px/rem/g\" <CR>",
+   "notation": ":s/px/rem/g<CR>",
+   "count": 12,
+   "tokens": [
+    ":",
+    "s/px/rem/g",
+    "<CR>"
+   ],
+   "run_cost10": 142
+  },
+  {
+   "par": ": \"s/src/lib/g\" <CR>",
+   "notation": ":s/src/lib/g<CR>",
+   "count": 13,
+   "tokens": [
+    ":",
+    "s/src/lib/g",
+    "<CR>"
+   ],
+   "run_cost10": 152
+  },
+  {
+   "par": ": \"s/u8/f32/g\" <CR>",
+   "notation": ":s/u8/f32/g<CR>",
+   "count": 12,
+   "tokens": [
+    ":",
+    "s/u8/f32/g",
+    "<CR>"
+   ],
+   "run_cost10": 151
+  },
+  {
+   "par": ": \"v/#/d\" <CR>",
+   "notation": ":v/#/d<CR>",
+   "count": 7,
+   "tokens": [
+    ":",
+    "v/#/d",
+    "<CR>"
+   ],
+   "run_cost10": 98
+  },
+  {
+   "par": ": \"v/x/d\" <CR>",
+   "notation": ":v/x/d<CR>",
+   "count": 7,
+   "tokens": [
+    ":",
+    "v/x/d",
+    "<CR>"
+   ],
+   "run_cost10": 90
+  },
+  {
+   "par": "<C-^> <C-^>",
+   "notation": "<C-^><C-^>",
+   "count": 2,
+   "tokens": [
+    "<C-^>",
+    "<C-^>"
+   ],
+   "run_cost10": 25
+  },
+  {
+   "par": "<C-^> yi\" <C-^> P",
+   "notation": "<C-^>yi\"<C-^>P",
+   "count": 6,
+   "tokens": [
+    "<C-^>",
+    "yi\"",
+    "<C-^>",
+    "P"
+   ],
+   "run_cost10": 96
+  },
+  {
+   "par": "<C-w>=",
+   "notation": "<C-w>=",
+   "count": 2,
+   "tokens": [
+    "<C-w>="
+   ],
+   "run_cost10": 31
+  },
+  {
+   "par": "<C-w>f",
+   "notation": "<C-w>f",
+   "count": 2,
+   "tokens": [
+    "<C-w>f"
+   ],
+   "run_cost10": 29
+  },
+  {
+   "par": "<C-w>f <C-w>J <C-w>o",
+   "notation": "<C-w>f<C-w>J<C-w>o",
+   "count": 6,
+   "tokens": [
+    "<C-w>f",
+    "<C-w>J",
+    "<C-w>o"
+   ],
+   "run_cost10": 92
+  },
+  {
+   "par": "<C-w>f <C-w>c",
+   "notation": "<C-w>f<C-w>c",
+   "count": 4,
+   "tokens": [
+    "<C-w>f",
+    "<C-w>c"
+   ],
+   "run_cost10": 58
+  },
+  {
+   "par": "<C-w>o",
+   "notation": "<C-w>o",
+   "count": 2,
+   "tokens": [
+    "<C-w>o"
+   ],
+   "run_cost10": 29
+  },
+  {
+   "par": "<C-w>o <C-w>v <C-w>L",
+   "notation": "<C-w>o<C-w>v<C-w>L",
+   "count": 6,
+   "tokens": [
+    "<C-w>o",
+    "<C-w>v",
+    "<C-w>L"
+   ],
+   "run_cost10": 92
+  },
+  {
+   "par": "<C-w>s : \"b READ\" <CR> yy <C-w>j p",
+   "notation": "<C-w>s:b READ<CR>yy<C-w>jp",
+   "count": 15,
+   "tokens": [
+    "<C-w>s",
+    ":",
+    "b READ",
+    "<CR>",
+    "yy",
+    "<C-w>j",
+    "p"
+   ],
+   "run_cost10": 204
+  },
+  {
+   "par": "<C-w>s <C-w>L",
+   "notation": "<C-w>s<C-w>L",
+   "count": 4,
+   "tokens": [
+    "<C-w>s",
+    "<C-w>L"
+   ],
+   "run_cost10": 63
+  },
+  {
+   "par": "<C-w>s <C-w>_ <C-w>=",
+   "notation": "<C-w>s<C-w>_<C-w>=",
+   "count": 6,
+   "tokens": [
+    "<C-w>s",
+    "<C-w>_",
+    "<C-w>="
+   ],
+   "run_cost10": 96
+  },
+  {
+   "par": "<C-w>s <C-w>j G <C-w>k",
+   "notation": "<C-w>s<C-w>jG<C-w>k",
+   "count": 7,
+   "tokens": [
+    "<C-w>s",
+    "<C-w>j",
+    "G",
+    "<C-w>k"
+   ],
+   "run_cost10": 105
+  },
+  {
+   "par": "<C-w>s gg <C-w>c",
+   "notation": "<C-w>sgg<C-w>c",
+   "count": 6,
+   "tokens": [
+    "<C-w>s",
+    "gg",
+    "<C-w>c"
+   ],
+   "run_cost10": 77
+  },
+  {
+   "par": "<C-w>s gg <C-w>j",
+   "notation": "<C-w>sgg<C-w>j",
+   "count": 6,
+   "tokens": [
+    "<C-w>s",
+    "gg",
+    "<C-w>j"
+   ],
+   "run_cost10": 77
+  },
+  {
+   "par": "<C-w>s gg yy <C-w>c p",
+   "notation": "<C-w>sggyy<C-w>cp",
+   "count": 9,
+   "tokens": [
+    "<C-w>s",
+    "gg",
+    "yy",
+    "<C-w>c",
+    "p"
+   ],
+   "run_cost10": 109
+  },
+  {
+   "par": "<C-w>s gg yy <C-w>j P",
+   "notation": "<C-w>sggyy<C-w>jP",
+   "count": 9,
+   "tokens": [
+    "<C-w>s",
+    "gg",
+    "yy",
+    "<C-w>j",
+    "P"
+   ],
+   "run_cost10": 114
+  },
+  {
+   "par": "<C-w>v",
+   "notation": "<C-w>v",
+   "count": 2,
+   "tokens": [
+    "<C-w>v"
+   ],
+   "run_cost10": 29
+  },
+  {
+   "par": "<C-w>v : \"e %:r.test.ts\" <CR>",
+   "notation": "<C-w>v:e %:r.test.ts<CR>",
+   "count": 17,
+   "tokens": [
+    "<C-w>v",
+    ":",
+    "e %:r.test.ts",
+    "<CR>"
+   ],
+   "run_cost10": 208
+  },
+  {
+   "par": "<C-w>v <C-w>J",
+   "notation": "<C-w>v<C-w>J",
+   "count": 4,
+   "tokens": [
+    "<C-w>v",
+    "<C-w>J"
+   ],
+   "run_cost10": 63
+  },
+  {
+   "par": "<C-w>v <C-w>K <C-w>j",
+   "notation": "<C-w>v<C-w>K<C-w>j",
+   "count": 6,
+   "tokens": [
+    "<C-w>v",
+    "<C-w>K",
+    "<C-w>j"
+   ],
+   "run_cost10": 92
+  },
+  {
+   "par": "<C-w>v <C-w>T",
+   "notation": "<C-w>v<C-w>T",
+   "count": 4,
+   "tokens": [
+    "<C-w>v",
+    "<C-w>T"
+   ],
+   "run_cost10": 63
+  },
+  {
+   "par": "<C-w>v <C-w>l <C-w>c",
+   "notation": "<C-w>v<C-w>l<C-w>c",
+   "count": 6,
+   "tokens": [
+    "<C-w>v",
+    "<C-w>l",
+    "<C-w>c"
+   ],
+   "run_cost10": 87
+  },
+  {
+   "par": "<C-w>v <C-w>l <C-w>h",
+   "notation": "<C-w>v<C-w>l<C-w>h",
+   "count": 6,
+   "tokens": [
+    "<C-w>v",
+    "<C-w>l",
+    "<C-w>h"
+   ],
+   "run_cost10": 87
+  },
+  {
+   "par": "<C-w>v <C-w>s <C-w>l",
+   "notation": "<C-w>v<C-w>s<C-w>l",
+   "count": 6,
+   "tokens": [
+    "<C-w>v",
+    "<C-w>s",
+    "<C-w>l"
+   ],
+   "run_cost10": 87
+  },
+  {
+   "par": "<C-w>v <C-w>s <C-w>o",
+   "notation": "<C-w>v<C-w>s<C-w>o",
+   "count": 6,
+   "tokens": [
+    "<C-w>v",
+    "<C-w>s",
+    "<C-w>o"
+   ],
+   "run_cost10": 87
+  },
+  {
+   "par": "<C-w>v <C-w>| <C-w>=",
+   "notation": "<C-w>v<C-w>|<C-w>=",
+   "count": 6,
+   "tokens": [
+    "<C-w>v",
+    "<C-w>|",
+    "<C-w>="
+   ],
+   "run_cost10": 96
+  },
+  {
+   "par": "A \":\" <Esc>",
+   "notation": "A:<Esc>",
+   "count": 3,
+   "tokens": [
+    "A",
+    ":",
+    "<Esc>"
+   ],
+   "run_cost10": 54
+  },
+  {
+   "par": "A \":\" <Esc> j A \")\" <Esc>",
+   "notation": "A:<Esc>jA)<Esc>",
+   "count": 7,
+   "tokens": [
+    "A",
+    ":",
+    "<Esc>",
+    "j",
+    "A",
+    ")",
+    "<Esc>"
+   ],
+   "run_cost10": 124
+  },
+  {
+   "par": "A \";\" <Esc>",
+   "notation": "A;<Esc>",
+   "count": 3,
+   "tokens": [
+    "A",
+    ";",
+    "<Esc>"
+   ],
+   "run_cost10": 49
+  },
+  {
+   "par": "A \";\" <Esc> j . j .",
+   "notation": "A;<Esc>j.j.",
+   "count": 7,
+   "tokens": [
+    "A",
+    ";",
+    "<Esc>",
+    "j",
+    ".",
+    "j",
+    "."
+   ],
+   "run_cost10": 103
+  },
+  {
+   "par": "A \";\" <Esc> j A \";\" <Esc> j A \";\" <Esc>",
+   "notation": "A;<Esc>jA;<Esc>jA;<Esc>",
+   "count": 11,
+   "tokens": [
+    "A",
+    ";",
+    "<Esc>",
+    "j",
+    "A",
+    ";",
+    "<Esc>",
+    "j",
+    "A",
+    ";",
+    "<Esc>"
+   ],
+   "run_cost10": 173
+  },
+  {
+   "par": "A \";\" <Esc> u <C-r>",
+   "notation": "A;<Esc>u<C-r>",
+   "count": 5,
+   "tokens": [
+    "A",
+    ";",
+    "<Esc>",
+    "u",
+    "<C-r>"
+   ],
+   "run_cost10": 81
+  },
+  {
+   "par": "C \"\\\"error\\\",\" <Esc> 3w . 3w .",
+   "notation": "C\"error\",<Esc>3w.3w.",
+   "count": 16,
+   "tokens": [
+    "C",
+    "\"error\",",
+    "<Esc>",
+    "3w",
+    ".",
+    "3w",
+    "."
+   ],
+   "run_cost10": 210
+  },
+  {
+   "par": "FN cw \"Login\" <Esc> FN .",
+   "notation": "FNcwLogin<Esc>FN.",
+   "count": 13,
+   "tokens": [
+    "FN",
+    "cw",
+    "Login",
+    "<Esc>",
+    "FN",
+    "."
+   ],
+   "run_cost10": 179
+  },
+  {
+   "par": "F_ r- ; . ; .",
+   "notation": "F_r-;.;.",
+   "count": 8,
+   "tokens": [
+    "F_",
+    "r-",
+    ";",
+    ".",
+    ";",
+    "."
+   ],
+   "run_cost10": 114
+  },
+  {
+   "par": "Fp",
+   "notation": "Fp",
+   "count": 2,
+   "tokens": [
+    "Fp"
+   ],
+   "run_cost10": 28
+  },
+  {
+   "par": "G",
+   "notation": "G",
+   "count": 1,
+   "tokens": [
+    "G"
+   ],
+   "run_cost10": 18
+  },
+  {
+   "par": "G 6e r2 o \"edition = \\\"2021\\\"\" <Esc>",
+   "notation": "G6er2oedition = \"2021\"<Esc>",
+   "count": 23,
+   "tokens": [
+    "G",
+    "6e",
+    "r2",
+    "o",
+    "edition = \"2021\"",
+    "<Esc>"
+   ],
+   "run_cost10": 288
+  },
+  {
+   "par": "G b yt; <C-o> P",
+   "notation": "Gbyt;<C-o>P",
+   "count": 7,
+   "tokens": [
+    "G",
+    "b",
+    "yt;",
+    "<C-o>",
+    "P"
+   ],
+   "run_cost10": 101
+  },
+  {
+   "par": "G yiW <C-o> P",
+   "notation": "GyiW<C-o>P",
+   "count": 6,
+   "tokens": [
+    "G",
+    "yiW",
+    "<C-o>",
+    "P"
+   ],
+   "run_cost10": 93
+  },
+  {
+   "par": "I \"# \" <Esc> j . j . j . : \"earlier 3\" <CR> : \"later 1\" <CR>",
+   "notation": "I# <Esc>j.j.j.:earlier 3<CR>:later 1<CR>",
+   "count": 30,
+   "tokens": [
+    "I",
+    "# ",
+    "<Esc>",
+    "j",
+    ".",
+    "j",
+    ".",
+    "j",
+    ".",
+    ":",
+    "earlier 3",
+    "<CR>",
+    ":",
+    "later 1",
+    "<CR>"
+   ],
+   "run_cost10": 380
+  },
+  {
+   "par": "I \"**\" <Esc> A \"**\" <Esc>",
+   "notation": "I**<Esc>A**<Esc>",
+   "count": 8,
+   "tokens": [
+    "I",
+    "**",
+    "<Esc>",
+    "A",
+    "**",
+    "<Esc>"
+   ],
+   "run_cost10": 126
+  },
+  {
+   "par": "I \"- \" <Esc> j I \"- \" <Esc> j I \"- \" <Esc>",
+   "notation": "I- <Esc>jI- <Esc>jI- <Esc>",
+   "count": 14,
+   "tokens": [
+    "I",
+    "- ",
+    "<Esc>",
+    "j",
+    "I",
+    "- ",
+    "<Esc>",
+    "j",
+    "I",
+    "- ",
+    "<Esc>"
+   ],
+   "run_cost10": 203
+  },
+  {
+   "par": "I \"// \" <Esc> j . j .",
+   "notation": "I// <Esc>j.j.",
+   "count": 9,
+   "tokens": [
+    "I",
+    "// ",
+    "<Esc>",
+    "j",
+    ".",
+    "j",
+    "."
+   ],
+   "run_cost10": 119
+  },
+  {
+   "par": "I \"// \" <Esc> j . j . j . : \"earlier 2\" <CR>",
+   "notation": "I// <Esc>j.j.j.:earlier 2<CR>",
+   "count": 22,
+   "tokens": [
+    "I",
+    "// ",
+    "<Esc>",
+    "j",
+    ".",
+    "j",
+    ".",
+    "j",
+    ".",
+    ":",
+    "earlier 2",
+    "<CR>"
+   ],
+   "run_cost10": 273
+  },
+  {
+   "par": "I \"pub \" <Esc>",
+   "notation": "Ipub <Esc>",
+   "count": 6,
+   "tokens": [
+    "I",
+    "pub ",
+    "<Esc>"
+   ],
+   "run_cost10": 77
+  },
+  {
+   "par": "I \"pub \" <Esc> j A \",\" <Esc> j .",
+   "notation": "Ipub <Esc>jA,<Esc>j.",
+   "count": 12,
+   "tokens": [
+    "I",
+    "pub ",
+    "<Esc>",
+    "j",
+    "A",
+    ",",
+    "<Esc>",
+    "j",
+    "."
+   ],
+   "run_cost10": 167
+  },
+  {
+   "par": "I \"pub \" <Esc> u j I \"pub \" <Esc>",
+   "notation": "Ipub <Esc>ujIpub <Esc>",
+   "count": 14,
+   "tokens": [
+    "I",
+    "pub ",
+    "<Esc>",
+    "u",
+    "j",
+    "I",
+    "pub ",
+    "<Esc>"
+   ],
+   "run_cost10": 180
+  },
+  {
+   "par": "O \"#[test]\" <Esc> 5j .",
+   "notation": "O#[test]<Esc>5j.",
+   "count": 12,
+   "tokens": [
+    "O",
+    "#[test]",
+    "<Esc>",
+    "5j",
+    "."
+   ],
+   "run_cost10": 161
+  },
+  {
+   "par": "O \"#[test]\" <Esc> 5j O \"#[test]\" <Esc>",
+   "notation": "O#[test]<Esc>5jO#[test]<Esc>",
+   "count": 20,
+   "tokens": [
+    "O",
+    "#[test]",
+    "<Esc>",
+    "5j",
+    "O",
+    "#[test]",
+    "<Esc>"
+   ],
+   "run_cost10": 268
+  },
+  {
+   "par": "O \"/// Area of a circle.\" <Esc>",
+   "notation": "O/// Area of a circle.<Esc>",
+   "count": 23,
+   "tokens": [
+    "O",
+    "/// Area of a circle.",
+    "<Esc>"
+   ],
+   "run_cost10": 241
+  },
+  {
+   "par": "T_",
+   "notation": "T_",
+   "count": 2,
+   "tokens": [
+    "T_"
+   ],
+   "run_cost10": 35
+  },
+  {
+   "par": "Y j $ p",
+   "notation": "Yj$p",
+   "count": 4,
+   "tokens": [
+    "Y",
+    "j",
+    "$",
+    "p"
+   ],
+   "run_cost10": 65
+  },
+  {
+   "par": "^",
+   "notation": "^",
+   "count": 1,
+   "tokens": [
+    "^"
+   ],
+   "run_cost10": 21
+  },
+  {
+   "par": "`R yi\" <C-o> P",
+   "notation": "`Ryi\"<C-o>P",
+   "count": 7,
+   "tokens": [
+    "`R",
+    "yi\"",
+    "<C-o>",
+    "P"
+   ],
+   "run_cost10": 108
+  },
+  {
+   "par": "a \" \" <Esc> k 3w y$ `^ P",
+   "notation": "a <Esc>k3wy$`^P",
+   "count": 11,
+   "tokens": [
+    "a",
+    " ",
+    "<Esc>",
+    "k",
+    "3w",
+    "y$",
+    "`^",
+    "P"
+   ],
+   "run_cost10": 164
+  },
+  {
+   "par": "b b",
+   "notation": "bb",
+   "count": 2,
+   "tokens": [
+    "b",
+    "b"
+   ],
+   "run_cost10": 19
+  },
+  {
+   "par": "c2w \"once\" <Esc>",
+   "notation": "c2wonce<Esc>",
+   "count": 8,
+   "tokens": [
+    "c2w",
+    "once",
+    "<Esc>"
+   ],
+   "run_cost10": 97
+  },
+  {
+   "par": "ca\" \"CONFIG_PATH\" <Esc>",
+   "notation": "ca\"CONFIG_PATH<Esc>",
+   "count": 15,
+   "tokens": [
+    "ca\"",
+    "CONFIG_PATH",
+    "<Esc>"
+   ],
+   "run_cost10": 228
+  },
+  {
+   "par": "ca` \"url\" <Esc> fm dtc f, df}",
+   "notation": "ca`url<Esc>fmdtcf,df}",
+   "count": 17,
+   "tokens": [
+    "ca`",
+    "url",
+    "<Esc>",
+    "fm",
+    "dtc",
+    "f,",
+    "df}"
+   ],
+   "run_cost10": 207
+  },
+  {
+   "par": "ca{ \"defaults()\" <Esc>",
+   "notation": "ca{defaults()<Esc>",
+   "count": 14,
+   "tokens": [
+    "ca{",
+    "defaults()",
+    "<Esc>"
+   ],
+   "run_cost10": 177
+  },
+  {
+   "par": "cc \"run();\" <Esc>",
+   "notation": "ccrun();<Esc>",
+   "count": 9,
+   "tokens": [
+    "cc",
+    "run();",
+    "<Esc>"
+   ],
+   "run_cost10": 116
+  },
+  {
+   "par": "cc \"todo!()\" <Esc> 4j .",
+   "notation": "cctodo!()<Esc>4j.",
+   "count": 13,
+   "tokens": [
+    "cc",
+    "todo!()",
+    "<Esc>",
+    "4j",
+    "."
+   ],
+   "run_cost10": 174
+  },
+  {
+   "par": "ci\" \"Kiln\" <Esc> j ci\" \"A Vim trainer\" <Esc>",
+   "notation": "ci\"Kiln<Esc>jci\"A Vim trainer<Esc>",
+   "count": 26,
+   "tokens": [
+    "ci\"",
+    "Kiln",
+    "<Esc>",
+    "j",
+    "ci\"",
+    "A Vim trainer",
+    "<Esc>"
+   ],
+   "run_cost10": 316
+  },
+  {
+   "par": "ci\" \"debug\" <Esc> ci\" \"info\" <Esc> ci\" \"warn\" <Esc> 2g-",
+   "notation": "ci\"debug<Esc>ci\"info<Esc>ci\"warn<Esc>2g-",
+   "count": 28,
+   "tokens": [
+    "ci\"",
+    "debug",
+    "<Esc>",
+    "ci\"",
+    "info",
+    "<Esc>",
+    "ci\"",
+    "warn",
+    "<Esc>",
+    "2g-"
+   ],
+   "run_cost10": 351
+  },
+  {
+   "par": "ci\" \"kiln\" <Esc>",
+   "notation": "ci\"kiln<Esc>",
+   "count": 8,
+   "tokens": [
+    "ci\"",
+    "kiln",
+    "<Esc>"
+   ],
+   "run_cost10": 101
+  },
+  {
+   "par": "ci\" \"{}\" <Esc>",
+   "notation": "ci\"{}<Esc>",
+   "count": 6,
+   "tokens": [
+    "ci\"",
+    "{}",
+    "<Esc>"
+   ],
+   "run_cost10": 95
+  },
+  {
+   "par": "ci' \"ada@example.com\" <Esc>",
+   "notation": "ci'ada@example.com<Esc>",
+   "count": 19,
+   "tokens": [
+    "ci'",
+    "ada@example.com",
+    "<Esc>"
+   ],
+   "run_cost10": 215
+  },
+  {
+   "par": "ci' \"release\" <Esc>",
+   "notation": "ci'release<Esc>",
+   "count": 11,
+   "tokens": [
+    "ci'",
+    "release",
+    "<Esc>"
+   ],
+   "run_cost10": 126
+  },
+  {
+   "par": "ci( \"&url\" <Esc> f/ ci\" \"application/json\" <Esc>",
+   "notation": "ci(&url<Esc>f/ci\"application/json<Esc>",
+   "count": 30,
+   "tokens": [
+    "ci(",
+    "&url",
+    "<Esc>",
+    "f/",
+    "ci\"",
+    "application/json",
+    "<Esc>"
+   ],
+   "run_cost10": 354
+  },
+  {
+   "par": "ci( \"msg\" <Esc>",
+   "notation": "ci(msg<Esc>",
+   "count": 7,
+   "tokens": [
+    "ci(",
+    "msg",
+    "<Esc>"
+   ],
+   "run_cost10": 92
+  },
+  {
+   "par": "ci( \"req\" <Esc>",
+   "notation": "ci(req<Esc>",
+   "count": 7,
+   "tokens": [
+    "ci(",
+    "req",
+    "<Esc>"
+   ],
+   "run_cost10": 92
+  },
+  {
+   "par": "ciW \"$DATA_DIR\" <Esc> j . j .",
+   "notation": "ciW$DATA_DIR<Esc>j.j.",
+   "count": 17,
+   "tokens": [
+    "ciW",
+    "$DATA_DIR",
+    "<Esc>",
+    "j",
+    ".",
+    "j",
+    "."
+   ],
+   "run_cost10": 253
+  },
+  {
+   "par": "ciW \"url\" <Esc>",
+   "notation": "ciWurl<Esc>",
+   "count": 7,
+   "tokens": [
+    "ciW",
+    "url",
+    "<Esc>"
+   ],
+   "run_cost10": 89
+  },
+  {
+   "par": "ci[ \"n\" <Esc>",
+   "notation": "ci[n<Esc>",
+   "count": 5,
+   "tokens": [
+    "ci[",
+    "n",
+    "<Esc>"
+   ],
+   "run_cost10": 66
+  },
+  {
+   "par": "ci` \"just check\" <Esc>",
+   "notation": "ci`just check<Esc>",
+   "count": 14,
+   "tokens": [
+    "ci`",
+    "just check",
+    "<Esc>"
+   ],
+   "run_cost10": 155
+  },
+  {
+   "par": "cip \"const LIMIT: u32 = 3;\" <Esc>",
+   "notation": "cipconst LIMIT: u32 = 3;<Esc>",
+   "count": 25,
+   "tokens": [
+    "cip",
+    "const LIMIT: u32 = 3;",
+    "<Esc>"
+   ],
+   "run_cost10": 297
+  },
+  {
+   "par": "cit \"--\" <Esc> j . j .",
+   "notation": "cit--<Esc>j.j.",
+   "count": 10,
+   "tokens": [
+    "cit",
+    "--",
+    "<Esc>",
+    "j",
+    ".",
+    "j",
+    "."
+   ],
+   "run_cost10": 126
+  },
+  {
+   "par": "cit \"Docs\" <Esc>",
+   "notation": "citDocs<Esc>",
+   "count": 8,
+   "tokens": [
+    "cit",
+    "Docs",
+    "<Esc>"
+   ],
+   "run_cost10": 99
+  },
+  {
+   "par": "cit \"Save\" <Esc> j .",
+   "notation": "citSave<Esc>j.",
+   "count": 10,
+   "tokens": [
+    "cit",
+    "Save",
+    "<Esc>",
+    "j",
+    "."
+   ],
+   "run_cost10": 126
+  },
+  {
+   "par": "ciw \"attempts\" <Esc> j w .",
+   "notation": "ciwattempts<Esc>jw.",
+   "count": 15,
+   "tokens": [
+    "ciw",
+    "attempts",
+    "<Esc>",
+    "j",
+    "w",
+    "."
+   ],
+   "run_cost10": 170
+  },
+  {
+   "par": "ciw \"n\" <Esc>",
+   "notation": "ciwn<Esc>",
+   "count": 5,
+   "tokens": [
+    "ciw",
+    "n",
+    "<Esc>"
+   ],
+   "run_cost10": 64
+  },
+  {
+   "par": "ci{ \"todo!()\" <Esc>",
+   "notation": "ci{todo!()<Esc>",
+   "count": 11,
+   "tokens": [
+    "ci{",
+    "todo!()",
+    "<Esc>"
+   ],
+   "run_cost10": 155
+  },
+  {
+   "par": "cw \"count\" <Esc> u cw \"total\" <Esc> g-",
+   "notation": "cwcount<Esc>ucwtotal<Esc>g-",
+   "count": 19,
+   "tokens": [
+    "cw",
+    "count",
+    "<Esc>",
+    "u",
+    "cw",
+    "total",
+    "<Esc>",
+    "g-"
+   ],
+   "run_cost10": 226
+  },
+  {
+   "par": "cw \"count\" <Esc> u cw \"total\" <Esc> g- g+",
+   "notation": "cwcount<Esc>ucwtotal<Esc>g-g+",
+   "count": 21,
+   "tokens": [
+    "cw",
+    "count",
+    "<Esc>",
+    "u",
+    "cw",
+    "total",
+    "<Esc>",
+    "g-",
+    "g+"
+   ],
+   "run_cost10": 256
+  },
+  {
+   "par": "cw \"i64\" <Esc> 4w . 3w .",
+   "notation": "cwi64<Esc>4w.3w.",
+   "count": 12,
+   "tokens": [
+    "cw",
+    "i64",
+    "<Esc>",
+    "4w",
+    ".",
+    "3w",
+    "."
+   ],
+   "run_cost10": 160
+  },
+  {
+   "par": "cw \"left\" <Esc> u cw \"lhs\" <Esc> : \"earlier 1\" <CR>",
+   "notation": "cwleft<Esc>ucwlhs<Esc>:earlier 1<CR>",
+   "count": 25,
+   "tokens": [
+    "cw",
+    "left",
+    "<Esc>",
+    "u",
+    "cw",
+    "lhs",
+    "<Esc>",
+    ":",
+    "earlier 1",
+    "<CR>"
+   ],
+   "run_cost10": 298
+  },
+  {
+   "par": "cw \"result\" <Esc> j w . j b .",
+   "notation": "cwresult<Esc>jw.jb.",
+   "count": 15,
+   "tokens": [
+    "cw",
+    "result",
+    "<Esc>",
+    "j",
+    "w",
+    ".",
+    "j",
+    "b",
+    "."
+   ],
+   "run_cost10": 184
+  },
+  {
+   "par": "cw \"sum\" <Esc>",
+   "notation": "cwsum<Esc>",
+   "count": 6,
+   "tokens": [
+    "cw",
+    "sum",
+    "<Esc>"
+   ],
+   "run_cost10": 74
+  },
+  {
+   "par": "cw \"sum\" <Esc> 9w . 7w .",
+   "notation": "cwsum<Esc>9w.7w.",
+   "count": 12,
+   "tokens": [
+    "cw",
+    "sum",
+    "<Esc>",
+    "9w",
+    ".",
+    "7w",
+    "."
+   ],
+   "run_cost10": 154
+  },
+  {
+   "par": "cw \"the\" <Esc> j x x U",
+   "notation": "cwthe<Esc>jxxU",
+   "count": 10,
+   "tokens": [
+    "cw",
+    "the",
+    "<Esc>",
+    "j",
+    "x",
+    "x",
+    "U"
+   ],
+   "run_cost10": 124
+  },
+  {
+   "par": "d2at X",
+   "notation": "d2atX",
+   "count": 5,
+   "tokens": [
+    "d2at",
+    "X"
+   ],
+   "run_cost10": 64
+  },
+  {
+   "par": "d4w",
+   "notation": "d4w",
+   "count": 3,
+   "tokens": [
+    "d4w"
+   ],
+   "run_cost10": 36
+  },
+  {
+   "par": "d4w j . j .",
+   "notation": "d4wj.j.",
+   "count": 7,
+   "tokens": [
+    "d4w",
+    "j",
+    ".",
+    "j",
+    "."
+   ],
+   "run_cost10": 90
+  },
+  {
+   "par": "dG",
+   "notation": "dG",
+   "count": 2,
+   "tokens": [
+    "dG"
+   ],
+   "run_cost10": 28
+  },
+  {
+   "par": "da\" X j da\" X",
+   "notation": "da\"Xjda\"X",
+   "count": 9,
+   "tokens": [
+    "da\"",
+    "X",
+    "j",
+    "da\"",
+    "X"
+   ],
+   "run_cost10": 129
+  },
+  {
+   "par": "da(",
+   "notation": "da(",
+   "count": 3,
+   "tokens": [
+    "da("
+   ],
+   "run_cost10": 41
+  },
+  {
+   "par": "da( j .",
+   "notation": "da(j.",
+   "count": 5,
+   "tokens": [
+    "da(",
+    "j",
+    "."
+   ],
+   "run_cost10": 68
+  },
+  {
+   "par": "da( j . j .",
+   "notation": "da(j.j.",
+   "count": 7,
+   "tokens": [
+    "da(",
+    "j",
+    ".",
+    "j",
+    "."
+   ],
+   "run_cost10": 95
+  },
+  {
+   "par": "daW",
+   "notation": "daW",
+   "count": 3,
+   "tokens": [
+    "daW"
+   ],
+   "run_cost10": 38
+  },
+  {
+   "par": "dap",
+   "notation": "dap",
+   "count": 3,
+   "tokens": [
+    "dap"
+   ],
+   "run_cost10": 33
+  },
+  {
+   "par": "dap 3j .",
+   "notation": "dap3j.",
+   "count": 6,
+   "tokens": [
+    "dap",
+    "3j",
+    "."
+   ],
+   "run_cost10": 73
+  },
+  {
+   "par": "dap G .",
+   "notation": "dapG.",
+   "count": 5,
+   "tokens": [
+    "dap",
+    "G",
+    "."
+   ],
+   "run_cost10": 65
+  },
+  {
+   "par": "dat X",
+   "notation": "datX",
+   "count": 4,
+   "tokens": [
+    "dat",
+    "X"
+   ],
+   "run_cost10": 51
+  },
+  {
+   "par": "daw",
+   "notation": "daw",
+   "count": 3,
+   "tokens": [
+    "daw"
+   ],
+   "run_cost10": 33
+  },
+  {
+   "par": "daw b P",
+   "notation": "dawbP",
+   "count": 5,
+   "tokens": [
+    "daw",
+    "b",
+    "P"
+   ],
+   "run_cost10": 64
+  },
+  {
+   "par": "daw j . j .",
+   "notation": "dawj.j.",
+   "count": 7,
+   "tokens": [
+    "daw",
+    "j",
+    ".",
+    "j",
+    "."
+   ],
+   "run_cost10": 87
+  },
+  {
+   "par": "dd",
+   "notation": "dd",
+   "count": 2,
+   "tokens": [
+    "dd"
+   ],
+   "run_cost10": 19
+  },
+  {
+   "par": "dd . .",
+   "notation": "dd..",
+   "count": 4,
+   "tokens": [
+    "dd",
+    ".",
+    "."
+   ],
+   "run_cost10": 39
+  },
+  {
+   "par": "dd j . . 2u",
+   "notation": "ddj..2u",
+   "count": 7,
+   "tokens": [
+    "dd",
+    "j",
+    ".",
+    ".",
+    "2u"
+   ],
+   "run_cost10": 78
+  },
+  {
+   "par": "dd j . 3j .",
+   "notation": "ddj.3j.",
+   "count": 7,
+   "tokens": [
+    "dd",
+    "j",
+    ".",
+    "3j",
+    "."
+   ],
+   "run_cost10": 86
+  },
+  {
+   "par": "dd p",
+   "notation": "ddp",
+   "count": 3,
+   "tokens": [
+    "dd",
+    "p"
+   ],
+   "run_cost10": 32
+  },
+  {
+   "par": "dd p 5w C \"rate;\" <Esc>",
+   "notation": "ddp5wCrate;<Esc>",
+   "count": 12,
+   "tokens": [
+    "dd",
+    "p",
+    "5w",
+    "C",
+    "rate;",
+    "<Esc>"
+   ],
+   "run_cost10": 147
+  },
+  {
+   "par": "df) w w . U u",
+   "notation": "df)ww.Uu",
+   "count": 8,
+   "tokens": [
+    "df)",
+    "w",
+    "w",
+    ".",
+    "U",
+    "u"
+   ],
+   "run_cost10": 105
+  },
+  {
+   "par": "df, j . j .",
+   "notation": "df,j.j.",
+   "count": 7,
+   "tokens": [
+    "df,",
+    "j",
+    ".",
+    "j",
+    "."
+   ],
+   "run_cost10": 88
+  },
+  {
+   "par": "di\" j . j .",
+   "notation": "di\"j.j.",
+   "count": 7,
+   "tokens": [
+    "di\"",
+    "j",
+    ".",
+    "j",
+    "."
+   ],
+   "run_cost10": 94
+  },
+  {
+   "par": "di(",
+   "notation": "di(",
+   "count": 3,
+   "tokens": [
+    "di("
+   ],
+   "run_cost10": 41
+  },
+  {
+   "par": "di( j . j .",
+   "notation": "di(j.j.",
+   "count": 7,
+   "tokens": [
+    "di(",
+    "j",
+    ".",
+    "j",
+    "."
+   ],
+   "run_cost10": 95
+  },
+  {
+   "par": "dit j . j .",
+   "notation": "ditj.j.",
+   "count": 7,
+   "tokens": [
+    "dit",
+    "j",
+    ".",
+    "j",
+    "."
+   ],
+   "run_cost10": 87
+  },
+  {
+   "par": "diw k 3w y$ `. P",
+   "notation": "diwk3wy$`.P",
+   "count": 11,
+   "tokens": [
+    "diw",
+    "k",
+    "3w",
+    "y$",
+    "`.",
+    "P"
+   ],
+   "run_cost10": 148
+  },
+  {
+   "par": "diw k b y$ g; P",
+   "notation": "diwkby$g;P",
+   "count": 10,
+   "tokens": [
+    "diw",
+    "k",
+    "b",
+    "y$",
+    "g;",
+    "P"
+   ],
+   "run_cost10": 131
+  },
+  {
+   "par": "diw k w w ya( g; P",
+   "notation": "diwkwwya(g;P",
+   "count": 12,
+   "tokens": [
+    "diw",
+    "k",
+    "w",
+    "w",
+    "ya(",
+    "g;",
+    "P"
+   ],
+   "run_cost10": 147
+  },
+  {
+   "par": "diw k w w ya[ g; p",
+   "notation": "diwkwwya[g;p",
+   "count": 12,
+   "tokens": [
+    "diw",
+    "k",
+    "w",
+    "w",
+    "ya[",
+    "g;",
+    "p"
+   ],
+   "run_cost10": 136
+  },
+  {
+   "par": "diw k ya( g; P",
+   "notation": "diwkya(g;P",
+   "count": 10,
+   "tokens": [
+    "diw",
+    "k",
+    "ya(",
+    "g;",
+    "P"
+   ],
+   "run_cost10": 128
+  },
+  {
+   "par": "diw k ya{ g; P",
+   "notation": "diwkya{g;P",
+   "count": 10,
+   "tokens": [
+    "diw",
+    "k",
+    "ya{",
+    "g;",
+    "P"
+   ],
+   "run_cost10": 127
+  },
+  {
+   "par": "diw k ya{ g; P G b diw k ya{ g; P",
+   "notation": "diwkya{g;PGbdiwkya{g;P",
+   "count": 22,
+   "tokens": [
+    "diw",
+    "k",
+    "ya{",
+    "g;",
+    "P",
+    "G",
+    "b",
+    "diw",
+    "k",
+    "ya{",
+    "g;",
+    "P"
+   ],
+   "run_cost10": 285
+  },
+  {
+   "par": "diw k yi( `. P j j j b b diw k yi( `. P",
+   "notation": "diwkyi(`.Pjjjbbdiwkyi(`.P",
+   "count": 25,
+   "tokens": [
+    "diw",
+    "k",
+    "yi(",
+    "`.",
+    "P",
+    "j",
+    "j",
+    "j",
+    "b",
+    "b",
+    "diw",
+    "k",
+    "yi(",
+    "`.",
+    "P"
+   ],
+   "run_cost10": 308
+  },
+  {
+   "par": "diw k yiW g; P",
+   "notation": "diwkyiWg;P",
+   "count": 10,
+   "tokens": [
+    "diw",
+    "k",
+    "yiW",
+    "g;",
+    "P"
+   ],
+   "run_cost10": 125
+  },
+  {
+   "par": "diw k yt; g; P",
+   "notation": "diwkyt;g;P",
+   "count": 10,
+   "tokens": [
+    "diw",
+    "k",
+    "yt;",
+    "g;",
+    "P"
+   ],
+   "run_cost10": 120
+  },
+  {
+   "par": "dw",
+   "notation": "dw",
+   "count": 2,
+   "tokens": [
+    "dw"
+   ],
+   "run_cost10": 23
+  },
+  {
+   "par": "dw j . j .",
+   "notation": "dwj.j.",
+   "count": 6,
+   "tokens": [
+    "dw",
+    "j",
+    ".",
+    "j",
+    "."
+   ],
+   "run_cost10": 77
+  },
+  {
+   "par": "e",
+   "notation": "e",
+   "count": 1,
+   "tokens": [
+    "e"
+   ],
+   "run_cost10": 13
+  },
+  {
+   "par": "e e",
+   "notation": "ee",
+   "count": 2,
+   "tokens": [
+    "e",
+    "e"
+   ],
+   "run_cost10": 19
+  },
+  {
+   "par": "e x",
+   "notation": "ex",
+   "count": 2,
+   "tokens": [
+    "e",
+    "x"
+   ],
+   "run_cost10": 26
+  },
+  {
+   "par": "f\" ct, \"None\" <Esc> f5 .",
+   "notation": "f\"ct,None<Esc>f5.",
+   "count": 13,
+   "tokens": [
+    "f\"",
+    "ct,",
+    "None",
+    "<Esc>",
+    "f5",
+    "."
+   ],
+   "run_cost10": 170
+  },
+  {
+   "par": "f. cf) \"?\" <Esc> j h .",
+   "notation": "f.cf)?<Esc>jh.",
+   "count": 10,
+   "tokens": [
+    "f.",
+    "cf)",
+    "?",
+    "<Esc>",
+    "j",
+    "h",
+    "."
+   ],
+   "run_cost10": 142
+  },
+  {
+   "par": "f/ a \"db/\" <Esc> gf <C-^> : \"b READ\" <CR> : \"%s/schema.sql/db\\/schema.sql/\" <CR>",
+   "notation": "f/adb/<Esc>gf<C-^>:b READ<CR>:%s/schema.sql/db\\/schema.sql/<CR>",
+   "count": 49,
+   "tokens": [
+    "f/",
+    "a",
+    "db/",
+    "<Esc>",
+    "gf",
+    "<C-^>",
+    ":",
+    "b READ",
+    "<CR>",
+    ":",
+    "%s/schema.sql/db\\/schema.sql/",
+    "<CR>"
+   ],
+   "run_cost10": 593
+  },
+  {
+   "par": "f/ gf",
+   "notation": "f/gf",
+   "count": 4,
+   "tokens": [
+    "f/",
+    "gf"
+   ],
+   "run_cost10": 48
+  },
+  {
+   "par": "f1 r2 4w ct, \"3e-4\" <Esc> f3 r6 l r4 fv d4w fN cw \"42\" <Esc>",
+   "notation": "f1r24wct,3e-4<Esc>f3r6lr4fvd4wfNcw42<Esc>",
+   "count": 33,
+   "tokens": [
+    "f1",
+    "r2",
+    "4w",
+    "ct,",
+    "3e-4",
+    "<Esc>",
+    "f3",
+    "r6",
+    "l",
+    "r4",
+    "fv",
+    "d4w",
+    "fN",
+    "cw",
+    "42",
+    "<Esc>"
+   ],
+   "run_cost10": 429
+  },
+  {
+   "par": "f1 r3 fF cw \"True\" <Esc>",
+   "notation": "f1r3fFcwTrue<Esc>",
+   "count": 13,
+   "tokens": [
+    "f1",
+    "r3",
+    "fF",
+    "cw",
+    "True",
+    "<Esc>"
+   ],
+   "run_cost10": 169
+  },
+  {
+   "par": "f1 r6 f5 cw \"100\" <Esc>",
+   "notation": "f1r6f5cw100<Esc>",
+   "count": 12,
+   "tokens": [
+    "f1",
+    "r6",
+    "f5",
+    "cw",
+    "100",
+    "<Esc>"
+   ],
+   "run_cost10": 154
+  },
+  {
+   "par": "f6 r3 l r2 fq cw \"qty\" <Esc>",
+   "notation": "f6r3lr2fqcwqty<Esc>",
+   "count": 15,
+   "tokens": [
+    "f6",
+    "r3",
+    "l",
+    "r2",
+    "fq",
+    "cw",
+    "qty",
+    "<Esc>"
+   ],
+   "run_cost10": 188
+  },
+  {
+   "par": "f8 r3 ; r0 $ r7",
+   "notation": "f8r3;r0$r7",
+   "count": 10,
+   "tokens": [
+    "f8",
+    "r3",
+    ";",
+    "r0",
+    "$",
+    "r7"
+   ],
+   "run_cost10": 138
+  },
+  {
+   "par": "f: d2w ; . ; .",
+   "notation": "f:d2w;.;.",
+   "count": 9,
+   "tokens": [
+    "f:",
+    "d2w",
+    ";",
+    ".",
+    ";",
+    "."
+   ],
+   "run_cost10": 118
+  },
+  {
+   "par": "fU",
+   "notation": "fU",
+   "count": 2,
+   "tokens": [
+    "fU"
+   ],
+   "run_cost10": 28
+  },
+  {
+   "par": "f_ r- , .",
+   "notation": "f_r-,.",
+   "count": 6,
+   "tokens": [
+    "f_",
+    "r-",
+    ",",
+    "."
+   ],
+   "run_cost10": 83
+  },
+  {
+   "par": "f_ r- ; . ; .",
+   "notation": "f_r-;.;.",
+   "count": 8,
+   "tokens": [
+    "f_",
+    "r-",
+    ";",
+    ".",
+    ";",
+    "."
+   ],
+   "run_cost10": 109
+  },
+  {
+   "par": "f_ r- f_ . f_ .",
+   "notation": "f_r-f_.f_.",
+   "count": 10,
+   "tokens": [
+    "f_",
+    "r-",
+    "f_",
+    ".",
+    "f_",
+    "."
+   ],
+   "run_cost10": 143
+  },
+  {
+   "par": "f_ x ; . ; .",
+   "notation": "f_x;.;.",
+   "count": 7,
+   "tokens": [
+    "f_",
+    "x",
+    ";",
+    ".",
+    ";",
+    "."
+   ],
+   "run_cost10": 97
+  },
+  {
+   "par": "fi re l ri",
+   "notation": "firelri",
+   "count": 7,
+   "tokens": [
+    "fi",
+    "re",
+    "l",
+    "ri"
+   ],
+   "run_cost10": 82
+  },
+  {
+   "par": "fm dw fS cw \"&str\" <Esc> ; . fa d4w fE i \"Db\" <Esc>",
+   "notation": "fmdwfScw&str<Esc>;.fad4wfEiDb<Esc>",
+   "count": 26,
+   "tokens": [
+    "fm",
+    "dw",
+    "fS",
+    "cw",
+    "&str",
+    "<Esc>",
+    ";",
+    ".",
+    "fa",
+    "d4w",
+    "fE",
+    "i",
+    "Db",
+    "<Esc>"
+   ],
+   "run_cost10": 339
+  },
+  {
+   "par": "fp",
+   "notation": "fp",
+   "count": 2,
+   "tokens": [
+    "fp"
+   ],
+   "run_cost10": 23
+  },
+  {
+   "par": "fs re l rs fp cw \"commit\" <Esc>",
+   "notation": "fsrelrsfpcwcommit<Esc>",
+   "count": 18,
+   "tokens": [
+    "fs",
+    "re",
+    "l",
+    "rs",
+    "fp",
+    "cw",
+    "commit",
+    "<Esc>"
+   ],
+   "run_cost10": 205
+  },
+  {
+   "par": "fu ct_ \"account\" <Esc>",
+   "notation": "fuct_account<Esc>",
+   "count": 13,
+   "tokens": [
+    "fu",
+    "ct_",
+    "account",
+    "<Esc>"
+   ],
+   "run_cost10": 150
+  },
+  {
+   "par": "fv daW",
+   "notation": "fvdaW",
+   "count": 5,
+   "tokens": [
+    "fv",
+    "daW"
+   ],
+   "run_cost10": 61
+  },
+  {
+   "par": "gf : \"%s/8080/9090\" <CR> <C-o>",
+   "notation": "gf:%s/8080/9090<CR><C-o>",
+   "count": 17,
+   "tokens": [
+    "gf",
+    ":",
+    "%s/8080/9090",
+    "<CR>",
+    "<C-o>"
+   ],
+   "run_cost10": 234
+  },
+  {
+   "par": "gf <C-^>",
+   "notation": "gf<C-^>",
+   "count": 3,
+   "tokens": [
+    "gf",
+    "<C-^>"
+   ],
+   "run_cost10": 42
+  },
+  {
+   "par": "gf <C-o>",
+   "notation": "gf<C-o>",
+   "count": 3,
+   "tokens": [
+    "gf",
+    "<C-o>"
+   ],
+   "run_cost10": 42
+  },
+  {
+   "par": "gg",
+   "notation": "gg",
+   "count": 2,
+   "tokens": [
+    "gg"
+   ],
+   "run_cost10": 19
+  },
+  {
+   "par": "gg 3b y$ <C-o> P",
+   "notation": "gg3by$<C-o>P",
+   "count": 8,
+   "tokens": [
+    "gg",
+    "3b",
+    "y$",
+    "<C-o>",
+    "P"
+   ],
+   "run_cost10": 113
+  },
+  {
+   "par": "gg O \"use std::fmt;\" <Esc>",
+   "notation": "ggOuse std::fmt;<Esc>",
+   "count": 17,
+   "tokens": [
+    "gg",
+    "O",
+    "use std::fmt;",
+    "<Esc>"
+   ],
+   "run_cost10": 187
+  },
+  {
+   "par": "gg yi( <C-o> P",
+   "notation": "ggyi(<C-o>P",
+   "count": 7,
+   "tokens": [
+    "gg",
+    "yi(",
+    "<C-o>",
+    "P"
+   ],
+   "run_cost10": 97
+  },
+  {
+   "par": "guiw w . w . 2u",
+   "notation": "guiww.w.2u",
+   "count": 10,
+   "tokens": [
+    "guiw",
+    "w",
+    ".",
+    "w",
+    ".",
+    "2u"
+   ],
+   "run_cost10": 119
+  },
+  {
+   "par": "h h",
+   "notation": "hh",
+   "count": 2,
+   "tokens": [
+    "h",
+    "h"
+   ],
+   "run_cost10": 19
+  },
+  {
+   "par": "i \" \" <Esc> k ya( `^ P",
+   "notation": "i <Esc>kya(`^P",
+   "count": 10,
+   "tokens": [
+    "i",
+    " ",
+    "<Esc>",
+    "k",
+    "ya(",
+    "`^",
+    "P"
+   ],
+   "run_cost10": 148
+  },
+  {
+   "par": "i \", \" <Esc> k ya( `^ P",
+   "notation": "i, <Esc>kya(`^P",
+   "count": 11,
+   "tokens": [
+    "i",
+    ", ",
+    "<Esc>",
+    "k",
+    "ya(",
+    "`^",
+    "P"
+   ],
+   "run_cost10": 159
+  },
+  {
+   "par": "i \", headers=\" <Esc> k ya{ `^ P",
+   "notation": "i, headers=<Esc>kya{`^P",
+   "count": 19,
+   "tokens": [
+    "i",
+    ", headers=",
+    "<Esc>",
+    "k",
+    "ya{",
+    "`^",
+    "P"
+   ],
+   "run_cost10": 240
+  },
+  {
+   "par": "i \", headers=\" <Esc> k ya{ `^ P G i \", params=\" <Esc> k ya{ `^ P",
+   "notation": "i, headers=<Esc>kya{`^PGi, params=<Esc>kya{`^P",
+   "count": 38,
+   "tokens": [
+    "i",
+    ", headers=",
+    "<Esc>",
+    "k",
+    "ya{",
+    "`^",
+    "P",
+    "G",
+    "i",
+    ", params=",
+    "<Esc>",
+    "k",
+    "ya{",
+    "`^",
+    "P"
+   ],
+   "run_cost10": 488
+  },
+  {
+   "par": "i \",\" <Esc> k tl yt] `^ P",
+   "notation": "i,<Esc>ktlyt]`^P",
+   "count": 12,
+   "tokens": [
+    "i",
+    ",",
+    "<Esc>",
+    "k",
+    "tl",
+    "yt]",
+    "`^",
+    "P"
+   ],
+   "run_cost10": 168
+  },
+  {
+   "par": "i \"0, \" <Esc>",
+   "notation": "i0, <Esc>",
+   "count": 5,
+   "tokens": [
+    "i",
+    "0, ",
+    "<Esc>"
+   ],
+   "run_cost10": 66
+  },
+  {
+   "par": "i \"A \" <Esc>",
+   "notation": "iA <Esc>",
+   "count": 4,
+   "tokens": [
+    "i",
+    "A ",
+    "<Esc>"
+   ],
+   "run_cost10": 57
+  },
+  {
+   "par": "i \"a \\\"b\\\" <c>\" <Esc>",
+   "notation": "ia \"b\" <lt>c><Esc>",
+   "count": 11,
+   "tokens": [
+    "i",
+    "a \"b\" <lt>c>",
+    "<Esc>"
+   ],
+   "run_cost10": 146
+  },
+  {
+   "par": "i \"big \" <Esc>",
+   "notation": "ibig <Esc>",
+   "count": 6,
+   "tokens": [
+    "i",
+    "big ",
+    "<Esc>"
+   ],
+   "run_cost10": 72
+  },
+  {
+   "par": "i \"mut \" <Esc>",
+   "notation": "imut <Esc>",
+   "count": 6,
+   "tokens": [
+    "i",
+    "mut ",
+    "<Esc>"
+   ],
+   "run_cost10": 72
+  },
+  {
+   "par": "i \"my-\" <Esc>",
+   "notation": "imy-<Esc>",
+   "count": 5,
+   "tokens": [
+    "i",
+    "my-",
+    "<Esc>"
+   ],
+   "run_cost10": 66
+  },
+  {
+   "par": "i \"pub \" <Esc>",
+   "notation": "ipub <Esc>",
+   "count": 6,
+   "tokens": [
+    "i",
+    "pub ",
+    "<Esc>"
+   ],
+   "run_cost10": 72
+  },
+  {
+   "par": "j",
+   "notation": "j",
+   "count": 1,
+   "tokens": [
+    "j"
+   ],
+   "run_cost10": 13
+  },
+  {
+   "par": "j $",
+   "notation": "j$",
+   "count": 2,
+   "tokens": [
+    "j",
+    "$"
+   ],
+   "run_cost10": 34
+  },
+  {
+   "par": "j 3dd w c3w \"return sum(values)\" <Esc> j dd",
+   "notation": "j3ddwc3wreturn sum(values)<Esc>jdd",
+   "count": 30,
+   "tokens": [
+    "j",
+    "3dd",
+    "w",
+    "c3w",
+    "return sum(values)",
+    "<Esc>",
+    "j",
+    "dd"
+   ],
+   "run_cost10": 341
+  },
+  {
+   "par": "j 6l rt l ra j ru l rr 5l rt l ra",
+   "notation": "j6lrtlrajrulrr5lrtlra",
+   "count": 21,
+   "tokens": [
+    "j",
+    "6l",
+    "rt",
+    "l",
+    "ra",
+    "j",
+    "ru",
+    "l",
+    "rr",
+    "5l",
+    "rt",
+    "l",
+    "ra"
+   ],
+   "run_cost10": 251
+  },
+  {
+   "par": "j ^",
+   "notation": "j^",
+   "count": 2,
+   "tokens": [
+    "j",
+    "^"
+   ],
+   "run_cost10": 34
+  },
+  {
+   "par": "j d2j",
+   "notation": "jd2j",
+   "count": 4,
+   "tokens": [
+    "j",
+    "d2j"
+   ],
+   "run_cost10": 49
+  },
+  {
+   "par": "j e",
+   "notation": "je",
+   "count": 2,
+   "tokens": [
+    "j",
+    "e"
+   ],
+   "run_cost10": 26
+  },
+  {
+   "par": "j j",
+   "notation": "jj",
+   "count": 2,
+   "tokens": [
+    "j",
+    "j"
+   ],
+   "run_cost10": 19
+  },
+  {
+   "par": "j j l l l l l l l l l l l",
+   "notation": "jjlllllllllll",
+   "count": 13,
+   "tokens": [
+    "j",
+    "j",
+    "l",
+    "l",
+    "l",
+    "l",
+    "l",
+    "l",
+    "l",
+    "l",
+    "l",
+    "l",
+    "l"
+   ],
+   "run_cost10": 92
+  },
+  {
+   "par": "j l l l l l l l l",
+   "notation": "jllllllll",
+   "count": 9,
+   "tokens": [
+    "j",
+    "l",
+    "l",
+    "l",
+    "l",
+    "l",
+    "l",
+    "l",
+    "l"
+   ],
+   "run_cost10": 68
+  },
+  {
+   "par": "j o \"pub retries: u32,\" <Esc> : \"e %:h/defaults.rs\" <CR> / \"ti\" <CR> o \"retries: 3,\" <Esc> <C-^>",
+   "notation": "jopub retries: u32,<Esc>:e %:h/defaults.rs<CR>/ti<CR>oretries: 3,<Esc><C-^>",
+   "count": 57,
+   "tokens": [
+    "j",
+    "o",
+    "pub retries: u32,",
+    "<Esc>",
+    ":",
+    "e %:h/defaults.rs",
+    "<CR>",
+    "/",
+    "ti",
+    "<CR>",
+    "o",
+    "retries: 3,",
+    "<Esc>",
+    "<C-^>"
+   ],
+   "run_cost10": 668
+  },
+  {
+   "par": "jj",
+   "notation": "jj",
+   "count": 2,
+   "tokens": [
+    "jj"
+   ],
+   "run_cost10": 19
+  },
+  {
+   "par": "k",
+   "notation": "k",
+   "count": 1,
+   "tokens": [
+    "k"
+   ],
+   "run_cost10": 13
+  },
+  {
+   "par": "l l l l l",
+   "notation": "lllll",
+   "count": 5,
+   "tokens": [
+    "l",
+    "l",
+    "l",
+    "l",
+    "l"
+   ],
+   "run_cost10": 37
+  },
+  {
+   "par": "mC 'M 'C",
+   "notation": "mC'M'C",
+   "count": 6,
+   "tokens": [
+    "mC",
+    "'M",
+    "'C"
+   ],
+   "run_cost10": 88
+  },
+  {
+   "par": "mM 'C `M",
+   "notation": "mM'C`M",
+   "count": 6,
+   "tokens": [
+    "mM",
+    "'C",
+    "`M"
+   ],
+   "run_cost10": 89
+  },
+  {
+   "par": "mS 'Q 'S <C-o>",
+   "notation": "mS'Q'S<C-o>",
+   "count": 7,
+   "tokens": [
+    "mS",
+    "'Q",
+    "'S",
+    "<C-o>"
+   ],
+   "run_cost10": 107
+  },
+  {
+   "par": "mT 'S / \"+ 1\" <CR> ll r2 'T",
+   "notation": "mT'S/+ 1<CR>llr2'T",
+   "count": 15,
+   "tokens": [
+    "mT",
+    "'S",
+    "/",
+    "+ 1",
+    "<CR>",
+    "ll",
+    "r2",
+    "'T"
+   ],
+   "run_cost10": 204
+  },
+  {
+   "par": "o \"- run: cargo clippy\" <Esc>",
+   "notation": "o- run: cargo clippy<Esc>",
+   "count": 21,
+   "tokens": [
+    "o",
+    "- run: cargo clippy",
+    "<Esc>"
+   ],
+   "run_cost10": 221
+  },
+  {
+   "par": "o \"println!(\\\"{x}\\\");\" <Esc>",
+   "notation": "oprintln!(\"{x}\");<Esc>",
+   "count": 18,
+   "tokens": [
+    "o",
+    "println!(\"{x}\");",
+    "<Esc>"
+   ],
+   "run_cost10": 246
+  },
+  {
+   "par": "o <Esc> j j o <Esc>",
+   "notation": "o<Esc>jjo<Esc>",
+   "count": 6,
+   "tokens": [
+    "o",
+    "<Esc>",
+    "j",
+    "j",
+    "o",
+    "<Esc>"
+   ],
+   "run_cost10": 81
+  },
+  {
+   "par": "r* j . j . j .",
+   "notation": "r*j.j.j.",
+   "count": 8,
+   "tokens": [
+    "r*",
+    "j",
+    ".",
+    "j",
+    ".",
+    "j",
+    "."
+   ],
+   "run_cost10": 112
+  },
+  {
+   "par": "r* j r* j r*",
+   "notation": "r*jr*jr*",
+   "count": 8,
+   "tokens": [
+    "r*",
+    "j",
+    "r*",
+    "j",
+    "r*"
+   ],
+   "run_cost10": 119
+  },
+  {
+   "par": "r* j r* j r* 2u",
+   "notation": "r*jr*jr*2u",
+   "count": 10,
+   "tokens": [
+    "r*",
+    "j",
+    "r*",
+    "j",
+    "r*",
+    "2u"
+   ],
+   "run_cost10": 145
+  },
+  {
+   "par": "r* j r* j r* 3u 2<C-r>",
+   "notation": "r*jr*jr*3u2<C-r>",
+   "count": 12,
+   "tokens": [
+    "r*",
+    "j",
+    "r*",
+    "j",
+    "r*",
+    "3u",
+    "2<C-r>"
+   ],
+   "run_cost10": 177
+  },
+  {
+   "par": "r+ u r/",
+   "notation": "r+ur/",
+   "count": 5,
+   "tokens": [
+    "r+",
+    "u",
+    "r/"
+   ],
+   "run_cost10": 68
+  },
+  {
+   "par": "t. 7j a \"_or\" <Esc> l a \"&3000\" <Esc> G 5b ct; \"args.get(1)\" <Esc>",
+   "notation": "t.7ja_or<Esc>la&3000<Esc>G5bct;args.get(1)<Esc>",
+   "count": 35,
+   "tokens": [
+    "t.",
+    "7j",
+    "a",
+    "_or",
+    "<Esc>",
+    "l",
+    "a",
+    "&3000",
+    "<Esc>",
+    "G",
+    "5b",
+    "ct;",
+    "args.get(1)",
+    "<Esc>"
+   ],
+   "run_cost10": 452
+  },
+  {
+   "par": "t. ru ; . ; .",
+   "notation": "t.ru;.;.",
+   "count": 8,
+   "tokens": [
+    "t.",
+    "ru",
+    ";",
+    ".",
+    ";",
+    "."
+   ],
+   "run_cost10": 101
+  },
+  {
+   "par": "tU",
+   "notation": "tU",
+   "count": 2,
+   "tokens": [
+    "tU"
+   ],
+   "run_cost10": 28
+  },
+  {
+   "par": "vip : \"s/'/\\\"/g\" <CR>",
+   "notation": "vip:s/'/\"/g<CR>",
+   "count": 12,
+   "tokens": [
+    "vip",
+    ":",
+    "s/'/\"/g",
+    "<CR>"
+   ],
+   "run_cost10": 154
+  },
+  {
+   "par": "vip : \"s/NULL/DEFAULT/g\" <CR>",
+   "notation": "vip:s/NULL/DEFAULT/g<CR>",
+   "count": 21,
+   "tokens": [
+    "vip",
+    ":",
+    "s/NULL/DEFAULT/g",
+    "<CR>"
+   ],
+   "run_cost10": 281
+  },
+  {
+   "par": "vip : \"s/cur/node/g\" <CR>",
+   "notation": "vip:s/cur/node/g<CR>",
+   "count": 17,
+   "tokens": [
+    "vip",
+    ":",
+    "s/cur/node/g",
+    "<CR>"
+   ],
+   "run_cost10": 195
+  },
+  {
+   "par": "vi{ : \"norm I// \" <CR>",
+   "notation": "vi{:norm I// <CR>",
+   "count": 14,
+   "tokens": [
+    "vi{",
+    ":",
+    "norm I// ",
+    "<CR>"
+   ],
+   "run_cost10": 165
+  },
+  {
+   "par": "w",
+   "notation": "w",
+   "count": 1,
+   "tokens": [
+    "w"
+   ],
+   "run_cost10": 13
+  },
+  {
+   "par": "w c3w \"id\" <Esc>",
+   "notation": "wc3wid<Esc>",
+   "count": 7,
+   "tokens": [
+    "w",
+    "c3w",
+    "id",
+    "<Esc>"
+   ],
+   "run_cost10": 90
+  },
+  {
+   "par": "w cw \"score\" <Esc> G b .",
+   "notation": "wcwscore<Esc>Gb.",
+   "count": 12,
+   "tokens": [
+    "w",
+    "cw",
+    "score",
+    "<Esc>",
+    "G",
+    "b",
+    "."
+   ],
+   "run_cost10": 152
+  },
+  {
+   "par": "w i \"Public\" <Esc> j I \"readonly \" <Esc> j . j . j dj",
+   "notation": "wiPublic<Esc>jIreadonly <Esc>j.j.jdj",
+   "count": 28,
+   "tokens": [
+    "w",
+    "i",
+    "Public",
+    "<Esc>",
+    "j",
+    "I",
+    "readonly ",
+    "<Esc>",
+    "j",
+    ".",
+    "j",
+    ".",
+    "j",
+    "dj"
+   ],
+   "run_cost10": 342
+  },
+  {
+   "par": "w j",
+   "notation": "wj",
+   "count": 2,
+   "tokens": [
+    "w",
+    "j"
+   ],
+   "run_cost10": 26
+  },
+  {
+   "par": "w l ra l ri j l ru l rr",
+   "notation": "wlralrijlrulrr",
+   "count": 14,
+   "tokens": [
+    "w",
+    "l",
+    "ra",
+    "l",
+    "ri",
+    "j",
+    "l",
+    "ru",
+    "l",
+    "rr"
+   ],
+   "run_cost10": 166
+  },
+  {
+   "par": "w w w",
+   "notation": "www",
+   "count": 3,
+   "tokens": [
+    "w",
+    "w",
+    "w"
+   ],
+   "run_cost10": 25
+  },
+  {
+   "par": "w w w w w w w",
+   "notation": "wwwwwww",
+   "count": 7,
+   "tokens": [
+    "w",
+    "w",
+    "w",
+    "w",
+    "w",
+    "w",
+    "w"
+   ],
+   "run_cost10": 49
+  },
+  {
+   "par": "w ~",
+   "notation": "w~",
+   "count": 2,
+   "tokens": [
+    "w",
+    "~"
+   ],
+   "run_cost10": 33
+  },
+  {
+   "par": "w ~ j I \"- \" <Esc> j . j .",
+   "notation": "w~jI- <Esc>j.j.",
+   "count": 11,
+   "tokens": [
+    "w",
+    "~",
+    "j",
+    "I",
+    "- ",
+    "<Esc>",
+    "j",
+    ".",
+    "j",
+    "."
+   ],
+   "run_cost10": 159
+  },
+  {
+   "par": "w ~ j l 4x",
+   "notation": "w~jl4x",
+   "count": 6,
+   "tokens": [
+    "w",
+    "~",
+    "j",
+    "l",
+    "4x"
+   ],
+   "run_cost10": 85
+  },
+  {
+   "par": "x k b b b dw U",
+   "notation": "xkbbbdwU",
+   "count": 8,
+   "tokens": [
+    "x",
+    "k",
+    "b",
+    "b",
+    "b",
+    "dw",
+    "U"
+   ],
+   "run_cost10": 92
+  },
+  {
+   "par": "x x x u",
+   "notation": "xxxu",
+   "count": 4,
+   "tokens": [
+    "x",
+    "x",
+    "x",
+    "u"
+   ],
+   "run_cost10": 38
+  },
+  {
+   "par": "y2w 4w P",
+   "notation": "y2w4wP",
+   "count": 6,
+   "tokens": [
+    "y2w",
+    "4w",
+    "P"
+   ],
+   "run_cost10": 80
+  },
+  {
+   "par": "yap P w cw \"sub\" <Esc> j l r-",
+   "notation": "yapPwcwsub<Esc>jlr-",
+   "count": 15,
+   "tokens": [
+    "yap",
+    "P",
+    "w",
+    "cw",
+    "sub",
+    "<Esc>",
+    "j",
+    "l",
+    "r-"
+   ],
+   "run_cost10": 189
+  },
+  {
+   "par": "yip G p",
+   "notation": "yipGp",
+   "count": 5,
+   "tokens": [
+    "yip",
+    "G",
+    "p"
+   ],
+   "run_cost10": 64
+  },
+  {
+   "par": "yit k t/ P",
+   "notation": "yitkt/P",
+   "count": 7,
+   "tokens": [
+    "yit",
+    "k",
+    "t/",
+    "P"
+   ],
+   "run_cost10": 89
+  },
+  {
+   "par": "yj j p 3w cw \"test\" <Esc> j w .",
+   "notation": "yjjp3wcwtest<Esc>jw.",
+   "count": 16,
+   "tokens": [
+    "yj",
+    "j",
+    "p",
+    "3w",
+    "cw",
+    "test",
+    "<Esc>",
+    "j",
+    "w",
+    "."
+   ],
+   "run_cost10": 195
+  },
+  {
+   "par": "yw 4w P j b .",
+   "notation": "yw4wPjb.",
+   "count": 8,
+   "tokens": [
+    "yw",
+    "4w",
+    "P",
+    "j",
+    "b",
+    "."
+   ],
+   "run_cost10": 107
+  },
+  {
+   "par": "yy G P",
+   "notation": "yyGP",
+   "count": 4,
+   "tokens": [
+    "yy",
+    "G",
+    "P"
+   ],
+   "run_cost10": 55
+  },
+  {
+   "par": "yy p",
+   "notation": "yyp",
+   "count": 3,
+   "tokens": [
+    "yy",
+    "p"
+   ],
+   "run_cost10": 32
+  },
+  {
+   "par": "yy p 4w cw \"42\" <Esc> 4w .",
+   "notation": "yyp4wcw42<Esc>4w.",
+   "count": 13,
+   "tokens": [
+    "yy",
+    "p",
+    "4w",
+    "cw",
+    "42",
+    "<Esc>",
+    "4w",
+    "."
+   ],
+   "run_cost10": 168
+  },
+  {
+   "par": "yy p ry p rz",
+   "notation": "yypryprz",
+   "count": 8,
+   "tokens": [
+    "yy",
+    "p",
+    "ry",
+    "p",
+    "rz"
+   ],
+   "run_cost10": 91
+  },
+  {
+   "par": "~ $ X A \";\" <Esc>",
+   "notation": "~$XA;<Esc>",
+   "count": 6,
+   "tokens": [
+    "~",
+    "$",
+    "X",
+    "A",
+    ";",
+    "<Esc>"
+   ],
+   "run_cost10": 108
+  }
+ ]
+}
