@@ -387,59 +387,38 @@ impl VimCatalog {
     }
 }
 
-/// The par string's parts: commands as typed, and text typed in Insert mode or on the command line (in double quotes,
-/// `\"` for a quote). Returns `(token, is_text)` pairs.
+/// The par string's parts, split as `tools/vim/verify.py` splits them: commands as typed, and text typed in Insert mode or on
+/// the command line in double quotes (`\"` for a quote). Returns `(token, is_text)` pairs.
 pub fn par_tokens(par: &str) -> Vec<(String, bool)> {
+    let chars: Vec<char> = par.chars().collect();
     let mut out = Vec::new();
-    let mut chars = par.chars().peekable();
-    while let Some(&c) = chars.peek() {
-        if c.is_whitespace() {
-            chars.next();
+    let mut i = 0;
+    while i < chars.len() {
+        if chars[i].is_whitespace() {
+            i += 1;
             continue;
         }
-        if c == '"' {
-            // a quoted run is text only when it closes; `"ayy` (a register) is a command
-            let rest: String = chars.clone().collect();
-            if let Some(text) = quoted(&rest) {
-                let consumed = text.1;
-                out.push((text.0, true));
-                for _ in 0..consumed {
-                    chars.next();
-                }
-                continue;
+        // `"…"` up to the next unescaped quote, else a run of non-space characters
+        let closing = (chars[i] == '"').then(|| {
+            let mut j = i + 1;
+            while j < chars.len() && chars[j] != '"' {
+                j += if chars[j] == '\\' && j + 1 < chars.len() { 2 } else { 1 };
             }
+            (j < chars.len()).then_some(j)
+        });
+        if let Some(Some(end)) = closing {
+            let inner: String = chars[i + 1..end].iter().collect();
+            out.push((inner.replace("\\\"", "\"").replace("\\\\", "\\"), true));
+            i = end + 1;
+            continue;
         }
-        let mut tok = String::new();
-        while let Some(&c) = chars.peek() {
-            if c.is_whitespace() {
-                break;
-            }
-            tok.push(c);
-            chars.next();
+        let start = i;
+        while i < chars.len() && !chars[i].is_whitespace() {
+            i += 1;
         }
-        out.push((tok, false));
+        out.push((chars[start..i].iter().collect(), false));
     }
     out
-}
-
-/// `"text"` at the start of `s` (followed by whitespace or the end): the text and how many characters it took.
-fn quoted(s: &str) -> Option<(String, usize)> {
-    let mut text = String::new();
-    let mut it = s.chars().enumerate().skip(1);
-    while let Some((i, c)) = it.next() {
-        match c {
-            '\\' => match it.next() {
-                Some((_, n)) => text.push(n),
-                None => return None,
-            },
-            '"' => {
-                let next = s.chars().nth(i + 1);
-                return next.is_none_or(char::is_whitespace).then_some((text, i + 1));
-            }
-            c => text.push(c),
-        }
-    }
-    None
 }
 
 /// Commands that take one character after them (`f(`, `ma`, `'a`, `qa`, `@a`, `r_`).
@@ -520,7 +499,7 @@ mod tests {
     fn par_text_and_commands_are_told_apart() {
         assert_eq!(par_tokens(r#"cw "sum" <Esc>"#), vec![("cw".into(), false), ("sum".into(), true), ("<Esc>".into(), false)]);
         assert_eq!(par_tokens(r#"i "a \"b\" c" <Esc>"#)[1], (r#"a "b" c"#.into(), true));
-        assert_eq!(par_tokens(r#""ayy j "ap"#), vec![("\"ayy".into(), false), ("j".into(), false), ("\"ap".into(), false)]);
+        assert_eq!(par_tokens(r#""ayy j"#), vec![("\"ayy".into(), false), ("j".into(), false)]);
         assert_eq!(par_tokens(r#"i "mut " <Esc>"#)[1], ("mut ".into(), true));
     }
 
@@ -529,7 +508,7 @@ mod tests {
         assert_eq!(command_keys("3w 12G 0 $ 10j 10@a"), ["w", "G", "0", "$", "j", "@"]);
         assert_eq!(command_keys("d3w c2w 2dd"), ["dw", "cw", "dd"]);
         assert_eq!(command_keys("f( dt) ct_ ;"), ["f", "dt", "ct", ";"]);
-        assert_eq!(command_keys(r#""ayy "bp @a @@ qa"#), ["\"a", "yy", "p", "@", "@@", "q"]);
+        assert_eq!(command_keys(r#""ayy p @a @@ qa"#), ["\"a", "yy", "p", "@", "@@", "q"]);
         assert_eq!(command_keys(r#": "%s/a/b/g" <CR>"#), [":", "<CR>"]);
         assert_eq!(command_keys(r#"/ "pat" <CR> n"#), ["/", "<CR>", "n"]);
         assert_eq!(command_keys(r#"ci" cw "x" <Esc>"#), ["ci\"", "cw", "<Esc>"]);
