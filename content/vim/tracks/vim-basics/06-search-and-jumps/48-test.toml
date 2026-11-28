@@ -5,7 +5,7 @@ new_keys = []
 why = "Every key from this section, no hints. Three stars or more marks the section as done."
 
 [[rep]]
-goal = "Onto `Exit`."
+goal = "Back up onto `Args`."
 start = """
 package main
 
@@ -24,12 +24,12 @@ func main() {
 	fmt.Println(len(data))
 }
 """
-cursor = [1, 1]
-target = [13, 6]
-par = '/ "E" <CR>'
+cursor = [16, 2]
+target = [9, 13]
+par = '? "A" <CR>'
 
 [[rep]]
-goal = "Rename `trimmed` to `s`."
+goal = "Rename `trimmed` to `s`, starting from its last use."
 start = """
 fn parse_port(raw: &str) -> Option<u16> {
     let trimmed = raw.trim();
@@ -39,7 +39,7 @@ fn parse_port(raw: &str) -> Option<u16> {
     trimmed.parse().ok()
 }
 """
-cursor = [2, 9]
+cursor = [6, 5]
 expect = """
 fn parse_port(raw: &str) -> Option<u16> {
     let s = raw.trim();
@@ -49,7 +49,7 @@ fn parse_port(raw: &str) -> Option<u16> {
     s.parse().ok()
 }
 """
-par = '* cw "s" <Esc> n . n .'
+par = '# cw "s" <Esc> n . n .'
 
 [[rep]]
 goal = "Turn off retries: replace the whole `retry` object with `null`."
@@ -74,7 +74,7 @@ expect = """
 par = 'c% "null" <Esc>'
 
 [[rep]]
-goal = "Onto the blank line after `test`."
+goal = "Up onto the blank line above `test()`."
 start = """
 #!/usr/bin/env bash
 set -euo pipefail
@@ -92,40 +92,40 @@ deploy() {
     ssh "$HOST" systemctl restart relay
 }
 """
-cursor = [5, 5]
-target = [11, 1]
-par = '} }'
+cursor = [14, 5]
+target = [7, 1]
+par = '{ {'
 
 [[rep]]
-goal = "Give the `lint` job a checkout step: copy it from `test`, above `cargo clippy`."
+goal = "Remove the `--verbose` option: it is the middle line on the screen."
 start = """
-name: ci
-on: [push]
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: cargo test
-  lint:
-    runs-on: ubuntu-latest
-    steps:
-      - run: cargo clippy -- -D warnings
+# relay
+
+## Usage
+    relay --listen 0.0.0.0:9000 --to db:5432
+## Options
+    --retries N   retry a failed connect N times
+    --verbose     log every packet
+    --timeout S   give up after S seconds
+## Contributing
+Pull requests welcome; run `cargo test` first.
+Open an issue before large changes.
+## Licence
+MIT
 """
-cursor = [12, 9]
+cursor = [1, 1]
 expect = """
-name: ci
-on: [push]
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: cargo test
-  lint:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: cargo clippy -- -D warnings
+# relay
+
+## Usage
+    relay --listen 0.0.0.0:9000 --to db:5432
+## Options
+    --retries N   retry a failed connect N times
+    --timeout S   give up after S seconds
+## Contributing
+Pull requests welcome; run `cargo test` first.
+Open an issue before large changes.
+## Licence
+MIT
 """
-par = "7G yy '' P"
+par = 'M dd'

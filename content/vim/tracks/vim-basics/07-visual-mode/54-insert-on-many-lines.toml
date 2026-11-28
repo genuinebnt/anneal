@@ -1,12 +1,13 @@
 id = "vim-basics/54"
 title = "Insert on many lines"
 kind = "learn"
-new_keys = ["Ctrl-v I", "Ctrl-v A", "Ctrl-v $A"]
+new_keys = ["Ctrl-v I", "Ctrl-v A", "Ctrl-v $A", "gv"]
 guided = 3
 why = """
 In a `Ctrl-v` block, `I` inserts before the block on every line and `A` appends after it: type once, and the
 text appears on every line when you press `Esc`. `$` in a block reaches the end of every line however long it
-is, so `Ctrl-v 3j $A` adds the same ending to four jagged lines.
+is, so `Ctrl-v 3j $A` adds the same ending to four jagged lines. `gv` selects the last block again, so a second
+`I` or `$A` on the same lines needs no new selection.
 """
 
 [[rep]]
@@ -113,6 +114,44 @@ docker run \
   ghcr.io/acme/relay:latest
 '''
 par = '<C-v> 3j $A " \\" <Esc>'
+
+[[rep]]
+goal = "Quote the regions and end each with a comma."
+start = """
+let regions = [
+    eu-west-1
+    us-east-2
+    ap-south-1
+];
+"""
+cursor = [2, 5]
+expect = """
+let regions = [
+    "eu-west-1",
+    "us-east-2",
+    "ap-south-1",
+];
+"""
+par = '<C-v> j j I "\"" <Esc> gv $A "\"," <Esc>'
+
+[[rep]]
+goal = "Comment out the three declarations with `/* ` and ` */`."
+start = """
+.card {
+  border: 1px solid #ddd;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s;
+}
+"""
+cursor = [2, 3]
+expect = """
+.card {
+  /* border: 1px solid #ddd; */
+  /* box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1); */
+  /* transition: transform 0.2s; */
+}
+"""
+par = '<C-v> j j I "/* " <Esc> gv $A " */" <Esc>'
 
 [[rep]]
 goal = "Comment out every step after the checkout."

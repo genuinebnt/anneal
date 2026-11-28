@@ -73,15 +73,11 @@ par = 'A <C-w> "true" <Esc> j . j .'
 [[rep]]
 goal = "Order by `id` instead."
 start = """
-SELECT id, email
-FROM users
-ORDER BY created_at DESC
+SELECT id, email, plan FROM users WHERE active AND plan <> 'free' ORDER BY created_at DESC
 """
-cursor = [3, 1]
+cursor = [1, 1]
 expect = """
-SELECT id, email
-FROM users
-ORDER BY id
+SELECT id, email, plan FROM users WHERE active AND plan <> 'free' ORDER BY id
 """
 par = 'A <C-w> <C-w> "id" <Esc>'
 

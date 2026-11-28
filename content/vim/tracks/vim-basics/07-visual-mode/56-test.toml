@@ -18,56 +18,42 @@ let replica = PgPool::connect(&cfg.replica_url).await?;
 par = 'yt( j vt(p'
 
 [[rep]]
-goal = "Replace the last assertion with a copy of the one above it."
+goal = "Indent the two lines inside the `if`."
 start = """
-def test_parse_empty():
-    assert parse("") == []
-
-def test_parse_one():
-    assert parse("a") == ["a"]
-
-def test_parse_many():
-    assert parse("a,b") == ["b", "a"]
-
-def test_parse_spaces():
-    assert parse(" a ") == ["a"]
+func handle(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+	http.Error(w, "method not allowed", 405)
+	return
+	}
+}
 """
-cursor = [5, 5]
+cursor = [3, 2]
 expect = """
-def test_parse_empty():
-    assert parse("") == []
-
-def test_parse_one():
-    assert parse("a") == ["a"]
-
-def test_parse_many():
-    assert parse("a") == ["a"]
-
-def test_parse_spaces():
-    assert parse(" a ") == ["a"]
+func handle(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "method not allowed", 405)
+		return
+	}
+}
 """
-par = 'yy * Vp'
+par = '>j'
 
 [[rep]]
-goal = "Comment out the `export` lines with `# `."
+goal = "Make every flag bold."
 start = """
-export PATH="$HOME/.cargo/bin:$PATH"
-export RUSTFLAGS="-D warnings"
-export CARGO_INCREMENTAL=0
-export RUST_BACKTRACE=1
-export SCCACHE_DIR="$HOME/.cache/sccache"
-exec "$@"
+Flags:
+- verbose
+- dry-run
+- force
 """
-cursor = [1, 1]
+cursor = [2, 3]
 expect = """
-# export PATH="$HOME/.cargo/bin:$PATH"
-# export RUSTFLAGS="-D warnings"
-# export CARGO_INCREMENTAL=0
-# export RUST_BACKTRACE=1
-# export SCCACHE_DIR="$HOME/.cache/sccache"
-exec "$@"
+Flags:
+- **verbose**
+- **dry-run**
+- **force**
 """
-par = '<C-v> 4j I "# " <Esc>'
+par = '<C-v> G I "**" <Esc> gv $A "**" <Esc>'
 
 [[rep]]
 goal = "End every import with `;`."
@@ -91,12 +77,18 @@ export default { a, b, c, d, e };
 par = '<C-v> 3j $A ";" <Esc>'
 
 [[rep]]
-goal = "Replace the byte string, `b` and all, with `key_bytes`."
+goal = "Uppercase the country codes."
 start = """
-key = hmac.new(secret, b"bot dev secret key bytes 0001 to rotate yearly", msg, hashlib.sha256)
+de  Germany
+fr  France
+it  Italy
+es  Spain
 """
-cursor = [1, 66]
+cursor = [1, 1]
 expect = """
-key = hmac.new(secret, key_bytes, msg, hashlib.sha256)
+DE  Germany
+FR  France
+IT  Italy
+ES  Spain
 """
-par = 'va"oh c "key_bytes" <Esc>'
+par = '<C-v> l G U'

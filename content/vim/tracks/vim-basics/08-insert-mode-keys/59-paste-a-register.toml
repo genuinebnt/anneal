@@ -91,4 +91,4 @@ expect = """
 SELECT * FROM invoices WHERE tenant_id = '7f3c2a91-4b1e-4c0a-9d55-2e8f6b7a1c03';
 SELECT * FROM payments WHERE tenant_id = '7f3c2a91-4b1e-4c0a-9d55-2e8f6b7a1c03';
 """
-par = "y$ j f' ci' <C-r>0 <Esc> j h ."
+par = "y$ j ci' <C-r>0 <Esc> j h ."

@@ -2,13 +2,14 @@ id = "vim-basics/46"
 title = "Marks"
 kind = "learn"
 new_keys = ["ma", "'a", "`a", "''", "``"]
-guided = 3
+guided = 4
 why = """
 `ma` sets mark `a` where the cursor is; `'a` jumps back to that line, `` `a `` to the exact column. Any jump
 (`G`, `/`, `n`, `%`, `{`, `H`...) also leaves a mark behind: `''` returns to the line you jumped from and
 ``` `` ``` to the exact spot, so after one jump you need no mark at all. Set a mark when you will jump more than
 once before coming back.
 """
+stars = false
 
 [[rep]]
 goal = "Copy the `#[derive(...)]` line onto `struct Line`: jump to it, yank it, `''` back, put it above."
@@ -109,12 +110,13 @@ services:
       DATABASE_URL: postgres://db/app
     depends_on:
       - db
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
-      interval: 10s
-      retries: 3
   db:
     image: postgres:16
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  cache:
+    image: redis:7
 """
 cursor = [12, 18]
 expect = """
@@ -133,14 +135,54 @@ services:
       DATABASE_URL: postgres://db/app
     depends_on:
       - db
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
-      interval: 10s
-      retries: 3
   db:
     image: postgres:17
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  cache:
+    image: redis:7
 """
-par = 'ma e 8k r8 } r7 `a cw "debug" <Esc>'
+par = 'ma e 8k r8 6L l r7 `a cw "debug" <Esc>'
+
+[[rep]]
+goal = "Mark the debug line with `ma`. Add `import sys` above the first line, fix `retrun` on the last line, then `'a` back and delete the debug line."
+start = """
+import os
+
+def load(path):
+    with open(path) as f:
+        text = f.read()
+    print("DEBUG", text[:80])
+    rows = [l.split(",") for l in text.splitlines()]
+    return rows
+
+def main():
+    rows = load(os.environ["DATA"])
+    retrun len(rows)
+
+if __name__ == "__main__":
+    main()
+"""
+cursor = [6, 5]
+expect = """
+import sys
+import os
+
+def load(path):
+    with open(path) as f:
+        text = f.read()
+    rows = [l.split(",") for l in text.splitlines()]
+    return rows
+
+def main():
+    rows = load(os.environ["DATA"])
+    return len(rows)
+
+if __name__ == "__main__":
+    main()
+"""
+par = "ma gg O \"import sys\" <Esc> 4L b cw \"return\" <Esc> 'a dd"
 
 [[rep]]
 goal = "Move `Rotate the signing key`, then `Drop Python 3.8`, to the end of the Done list."
@@ -188,7 +230,7 @@ expect = """
 par = "5G dd '' p 7G dd '' p"
 
 [[rep]]
-goal = "Use the constants: `MAX_BODY` for `1024`, `DEFAULT_PORT` for `80`. Each is one trip up and ``` `` ``` back."
+goal = "Use the constants: `MAX_BODY` for `1024`, `DEFAULT_PORT` for `80`."
 start = """
 const MAX_BODY: usize = 1 << 20;
 const DEFAULT_PORT: u16 = 8080;
@@ -229,7 +271,7 @@ impl Default for Config {
 par = 'de / "M" <CR> yw `` P k b de 2G b yw `` P'
 
 [[rep]]
-goal = "Fill in the first argument: yank `CONFIG_PATH`, then ``` `` ``` back and put it in front of the comma."
+goal = "Fill in the empty first argument with `CONFIG_PATH`."
 start = """
 const CONFIG_PATH = "./relay.yaml";
 const ENCODING = "utf8";
@@ -238,7 +280,7 @@ import { readFile } from "node:fs/promises";
 import { parse } from "yaml";
 
 export async function loadConfig() {
-  const text = await readFile(, );
+  const text = await readFile(, ENCODING);
   return parse(text);
 }
 """
@@ -251,8 +293,8 @@ import { readFile } from "node:fs/promises";
 import { parse } from "yaml";
 
 export async function loadConfig() {
-  const text = await readFile(CONFIG_PATH, );
+  const text = await readFile(CONFIG_PATH, ENCODING);
   return parse(text);
 }
 """
-par = 'H 0 w ye `` P'
+par = '* k ye `` P'

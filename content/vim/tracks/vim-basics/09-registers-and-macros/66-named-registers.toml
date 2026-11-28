@@ -8,9 +8,10 @@ why = """
 or delete next, and `"ap` puts it back. A capital letter appends instead of replacing: `"Ayy` adds the line to
 what `a` already holds, which gathers lines from all over a file into one put.
 """
+stars = false
 
 [[rep]]
-goal = "Collect the three TODO comments under `## TODO`: yank the first into `a`, append the others with `\"A`, put `a` at the end."
+goal = "Collect the three TODO comments under `// Open items:`: yank the first into `a`, append the others with `\"A`, put `a` at the end."
 start = """
 // TODO: handle timeouts
 fn connect(addr: &str) -> io::Result<TcpStream> {
@@ -27,7 +28,7 @@ fn serve(l: TcpListener) {
     for s in l.incoming() { handle(s) }
 }
 
-## TODO
+// Open items:
 """
 cursor = [1, 1]
 expect = """
@@ -46,12 +47,45 @@ fn serve(l: TcpListener) {
     for s in l.incoming() { handle(s) }
 }
 
-## TODO
+// Open items:
 // TODO: handle timeouts
 // TODO: retry on EAGAIN
 // TODO: close idle sockets
 """
-par = '"\"ayy" 5j "\"Ayy" 5j "\"Ayy" G "\"ap"'
+par = '\"ayy 5j \"Ayy 5j \"Ayy G \"ap'
+
+[[rep]]
+goal = "Keep the derive line in `d` and the serde line in `s`, then put each where it is missing: both above `TeamId`, serde above `Invite`, derive above `OrgId`."
+start = """
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[serde(rename_all = "camelCase")]
+pub struct UserId(String);
+
+pub struct TeamId(String);
+
+#[derive(Serialize)]
+pub struct Invite { team: TeamId, user: UserId }
+
+pub struct OrgId(String);
+"""
+cursor = [1, 1]
+expect = """
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[serde(rename_all = "camelCase")]
+pub struct UserId(String);
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[serde(rename_all = "camelCase")]
+pub struct TeamId(String);
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Invite { team: TeamId, user: UserId }
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct OrgId(String);
+"""
+par = '\"dyy j \"syy j j \"dp \"sp 3j \"sp G \"dP'
 
 [[rep]]
 goal = "Gather the three `CREATE INDEX` lines under `-- indexes`: delete each into `a` (`\"add`, then `\"Add`), put them below the comment."
@@ -76,10 +110,10 @@ CREATE TABLE orders (id BIGINT, user_id BIGINT);
 
 CREATE TABLE refunds (id BIGINT, order_id BIGINT);
 """
-par = '"\"add" k k "\"Add" 3k "\"Add" k "\"ap"'
+par = '\"add k k \"Add 3k \"Add k \"ap'
 
 [[rep]]
-goal = "Copy the two `Added` entries under the new heading: yank the first into `a`, append the second, put."
+goal = "Copy the two `Added` entries under the new heading."
 start = """
 # Changelog
 
@@ -105,37 +139,45 @@ expect = """
 - Added: retries
 - Added: metrics endpoint
 """
-par = '"\"ayy" j j "\"Ayy" G "\"ap"'
+par = '\"ayy j j \"Ayy G \"ap'
 
 [[rep]]
-goal = "Put both URLs inside each object: yank the two lines into `u`, then put `u` twice."
+goal = "Give `staging` and `preview` the same `api` and `cdn` lines as `prod`."
 start = """
-const API = "https://api.example.com/v2";
-const CDN = "https://cdn.example.com/assets";
-
 export const prod = {
+  api: "https://api.example.com/v2",
+  cdn: "https://cdn.example.com/assets",
+  debug: false,
 };
 export const staging = {
+  debug: true,
+};
+export const preview = {
+  debug: true,
 };
 """
-cursor = [1, 1]
+cursor = [2, 1]
 expect = """
-const API = "https://api.example.com/v2";
-const CDN = "https://cdn.example.com/assets";
-
 export const prod = {
-const API = "https://api.example.com/v2";
-const CDN = "https://cdn.example.com/assets";
+  api: "https://api.example.com/v2",
+  cdn: "https://cdn.example.com/assets",
+  debug: false,
 };
 export const staging = {
-const API = "https://api.example.com/v2";
-const CDN = "https://cdn.example.com/assets";
+  api: "https://api.example.com/v2",
+  cdn: "https://cdn.example.com/assets",
+  debug: true,
+};
+export const preview = {
+  api: "https://api.example.com/v2",
+  cdn: "https://cdn.example.com/assets",
+  debug: true,
 };
 """
-par = '"\"u2yy" M "\"up" 3j "\"up"'
+par = '\"u2yy M \"up 4j \"up'
 
 [[rep]]
-goal = "Yank `db = connect(DB_URL)` from the comment into `c`, delete the unused `REDIS_URL` line, then type it into both tests with `Ctrl-r c`."
+goal = "Use `db = connect(DB_URL)` from the comment in both tests, and delete the unused `REDIS_URL` line on the way."
 start = """
 # fixtures: db = connect(DB_URL)
 DB_URL = "postgres://localhost/test"
@@ -160,37 +202,4 @@ def test_orders():
     db = connect(DB_URL)
     pass
 """
-par = '"\"cy$" j j dd j j O <C-r>c <Esc> L .'
-
-[[rep]]
-goal = "Collect both doc comments at the end of the file: yank one into `d`, append the other, put `d`."
-start = """
-package store
-
-// Open connects to the database at url.
-func Open(url string) (*DB, error) {
-	return sql.Open("postgres", url)
-}
-
-// Close closes the pool.
-func Close(db *DB) error {
-	return db.Close()
-}
-"""
-cursor = [3, 1]
-expect = """
-package store
-
-// Open connects to the database at url.
-func Open(url string) (*DB, error) {
-	return sql.Open("postgres", url)
-}
-
-// Close closes the pool.
-func Close(db *DB) error {
-	return db.Close()
-}
-// Open connects to the database at url.
-// Close closes the pool.
-"""
-par = '"\"dyy" 5j "\"Dyy" G "\"dp"'
+par = '\"cy$ j j dd j j O <C-r>c <Esc> G .'

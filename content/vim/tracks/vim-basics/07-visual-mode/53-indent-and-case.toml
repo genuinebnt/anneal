@@ -9,6 +9,7 @@ make text upper or lower case. They work on a selection, and as operators on a m
 line, `<2j` for three lines, `gui"` inside quotes. In a block they act on its columns only, so `Ctrl-v 3j ~` can
 capitalise the start of four lines. Stock Vim indents with a tab, 8 columns wide.
 """
+config_note = "In your LazyVim, Visual `<` and `>` keep the selection (they are mapped to `<gv` and `>gv`), so you can press them again."
 
 [[rep]]
 goal = "Indent the `return` inside the `if`."
@@ -127,3 +128,54 @@ CREATE TABLE events (
 );
 """
 par = '<C-v> 3j e U'
+
+[[rep]]
+goal = "Add an empty column after `service`."
+start = """
+service	port	region
+api	8080	eu-west-1
+worker	9090	us-east-2
+cron	-	eu-west-1
+"""
+cursor = [1, 9]
+expect = """
+service		port	region
+api		8080	eu-west-1
+worker		9090	us-east-2
+cron		-	eu-west-1
+"""
+par = '<C-v> G >'
+
+[[rep]]
+goal = "Remove the empty second column."
+start = """
+id		email	plan
+1		ana@example.com	pro
+2		bo@example.com	free
+"""
+cursor = [1, 4]
+expect = """
+id	email	plan
+1	ana@example.com	pro
+2	bo@example.com	free
+"""
+par = '<C-v> G <'
+
+[[rep]]
+goal = "Lowercase the three type names."
+start = """
+CREATE TABLE events (
+    id      BIGINT      PRIMARY KEY,
+    kind    TEXT        NOT NULL,
+    payload JSONB       NOT NULL
+);
+"""
+cursor = [2, 13]
+expect = """
+CREATE TABLE events (
+    id      bigint      PRIMARY KEY,
+    kind    text        NOT NULL,
+    payload jsonb       NOT NULL
+);
+"""
+par = '<C-v> e j j u'
