@@ -16,6 +16,8 @@ for _, rep in ipairs(reps) do
     pcall(vim.fn.setreg, regs:sub(i, i), "")
   end
   vim.cmd("clearjumps")
+  vim.fn.setcharsearch({ char = "", forward = 1, ["until"] = 0 })
+  vim.cmd("delmarks!")
   vim.cmd("nohlsearch")
   vim.api.nvim_buf_set_lines(0, 0, -1, false, rep.lines)
   vim.api.nvim_win_set_cursor(0, { rep.cursor[1], rep.cursor[2] - 1 })
