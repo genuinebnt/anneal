@@ -47,3 +47,63 @@ Par is the route that balances easy and fast, using only keys taught so far (`to
 - A route only replaces par when it is at least 0.5 easier; smaller differences are noise, and both are fine.
 
 `python3 tools/vim/par_search.py [track]` looks for a clearly easier motion route in every rep.
+
+## Practice
+
+Vim Jungle (`tracks/vim-jungle`) and Get there (`tracks/get-there`) are generated, not written by hand:
+`tools/vim/generate.py` cuts snippets of real code out of this repository (the globs in `tools/vim/corpus.py`:
+the BusTub reference, track solutions, cookbook examples, the crates, the tools, Cargo and CI files,
+migrations, docs and the web app; no lock files, nothing that looks like a secret), and a drill per pattern
+(`tools/vim/drills.py`, named like the `new_keys` of Vim Basics: `cw`, `{n}dd`, `ci"`, `f`) turns one into a
+rep: it decides the edit and the text it leaves, or, for a move, picks a target. The routes come from the
+same motion search `par_search.py` uses (`tools/vim/motion_search.lua`), with the keys the level allows,
+so a par balances easy and fast by construction. A rep is kept only if Neovim ends with the drill's text,
+the par uses the drill's key, `verify.py`'s runner passes it and `par_search.py` finds no clearly easier
+route. Regenerate (about seven minutes on eight cores; the output is deterministic for a seed and a state of the repository):
+
+    python3 tools/vim/generate.py levels                       # both tracks, seed 1
+    python3 tools/vim/generate.py levels --track get-there --seed 2
+    python3 tools/vim/verify.py vim-jungle && python3 tools/vim/par_search.py vim-jungle
+    python3 tools/vim/verify.py get-there && python3 tools/vim/par_search.py get-there
+
+A level is a lesson file with `kind = "practice"` and these fields:
+
+```toml
+id = "vim-jungle/03-02"
+title = "Blocked: cw · c3w · cc · C"
+phase = "blocked"         # blocked | serial | mixed | ghost
+requires = ["vim-basics/14", "vim-basics/17", "vim-basics/20", "vim-basics/21"]   # it opens when these pass
+drills = ["cw", "c{n}w", "cc", "C"]
+keys = ["i", "Esc", "h", ...]   # every key Basics has taught by the last lesson in `requires`; pars use only these
+ghost_per_key = 0.192     # the ghost types the par at this many seconds a key
+ghost_pause = 0.58        # after this long to think
+seed = 1234
+
+[[rep]]
+drill = "cw"              # the pattern this rep practises
+source = "courses/bustub/reference/src/buffer/lru_k_replacer.rs:40"   # where the snippet comes from
+goal = "Rename `path` to `file`."
+start = """..."""
+cursor = [1, 1]
+expect = """..."""        # or target = [line, col] for a move
+par = 'k k 5w cw "file" <Esc> j b . j b .'
+```
+
+Each Basics section gets blocked levels (four drills a level, each four times in a row), one serial level
+(the section's drills in a fixed order), one mixed level (shuffled, about a third of the reps from earlier
+sections) and one mixed level against a faster ghost: from 0.2 s a key after 0.6 s on level 1 to 0.12 s a
+key and no pause on level 40, the last level of the planned Jungle. Get there levels go by tool (lines,
+words, the ends of the line, find, anywhere so far), 20 targets each.
+
+Fresh reps for infinite practice come from the same generator:
+
+    python3 tools/vim/generate.py reps --drill cw --drill dd --drill f --upto vim-basics/26 \
+        --count 10 --seed 42 --weights cw=3,dd=1,f=2
+    python3 tools/vim/generate.py drills    # every drill: name, title, kind, lessons, section
+
+`reps` prints a JSON list of checked reps in the format above (without `_` fields), for the drills given
+that the lessons up to `--upto` unlock; `--weights` draws a drill more often (the app passes higher weights
+for the keys a learner is slow or wrong on, Keybr-style), and `--seed` makes the list repeatable. It needs
+`nvim` on the PATH and takes about half a second a rep, so the app should keep a small pool per drill and
+refill it in the background (or port the drills and the search; the browser engine cannot run the search,
+but it can serve reps that were checked here).

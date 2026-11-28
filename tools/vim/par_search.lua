@@ -18,41 +18,9 @@ vim.o.showtabline = 0
 vim.o.shortmess = vim.o.shortmess .. "s"
 local regs = "abcdefghijklmnopqrstuvwxyz0123456789-\"/"
 
-local function tc(s) return vim.api.nvim_replace_termcodes(s, true, false, true) end
-
--- Typing effort in tenths of a keystroke; the same table as tools/vim/effort.py (keep them in step).
-local NAMED = { ["<Esc>"] = 15, ["<CR>"] = 12, ["<Enter>"] = 12, ["<Space>"] = 8, [" "] = 8, ["<BS>"] = 14,
-  ["<Tab>"] = 13, ["<lt>"] = 16 }
-local function key_cost(k)
-  if NAMED[k] then return NAMED[k] end
-  if #k > 1 and k:sub(1, 1) == "<" then return 16 end
-  if k:match("^%l$") then return 10 end
-  if k:match("^%u$") then return 15 end
-  if k:match("^%d$") then return 13 end
-  if ("!@#$%^&*()"):find(k, 1, true) then return 18 end
-  if ("[]'-=\\"):find(k, 1, true) then return 12 end
-  if k == "`" then return 13 end
-  if k == ";" then return 10 end
-  if k == "," or k == "." then return 11 end
-  if k == "/" then return 12 end
-  if ('{}"_+|~'):find(k, 1, true) then return 17 end
-  if k == ":" then return 15 end
-  if k == "<" or k == ">" or k == "?" then return 16 end
-  return 12
-end
--- Each separate command also costs a decision (0.3 keystrokes); a key repeated straight after itself is one.
-local DECIDE = 3
--- A route has to beat par by this much (tenths of a keystroke) before it counts as easier.
-local MARGIN = 5
-local function effort10(s)
-  local total, prev, i = 0, nil, 1
-  while i <= #s do
-    local k = s:match("^<[^>]+>", i) or s:sub(i, i)
-    total = total + (k == prev and 6 or key_cost(k))
-    prev, i = k, i + #k
-  end
-  return total
-end
+local here = debug.getinfo(1, "S").source:sub(2):match("(.*/)") or "./"
+local ms = dofile(here .. "motion_search.lua")
+local tc, effort10, DECIDE, MARGIN = ms.tc, ms.effort10, ms.DECIDE, ms.MARGIN
 
 local function fresh(lines, cursor)
   vim.cmd("enew!")
@@ -83,80 +51,10 @@ local function passes(rep, keys)
   return true
 end
 
-local function motions_for(vocab, lines)
-  local m = {}
-  local function add(k, label) table.insert(m, { tc(k), effort10(k) + DECIDE, label or k }) end
-  for _, k in ipairs(vocab.simple) do
-    add(k[1])
-  end
-  -- A motion pressed again and again (`jjj`): each repeat is a quick tap, so it is one search step.
-  for _, k in ipairs(vocab.countable) do
-    for r = 2, 4 do add(k[1]:rep(r), vim.trim((k[1] .. " "):rep(r))) end
-  end
-  if vocab.counts then
-    -- Line counts can be read off the relative line numbers, so they go up to 30; counts on word and
-    -- character motions stop at 5, because nobody counts 25 words faster than they type a few motions.
-    local by_line = { j = true, k = true, ["+"] = true, ["-"] = true, _ = true, ["{"] = true, ["}"] = true,
-      H = true, L = true, ["<C-d>"] = true, ["<C-u>"] = true, ["<C-f>"] = true, ["<C-b>"] = true }
-    for _, k in ipairs(vocab.countable) do
-      for c = 2, by_line[k[1]] and 30 or 5 do add(c .. k[1]) end
-    end
-  end
-  if vocab.line_jumps then
-    for _, k in ipairs(vocab.line_jumps) do
-      for n = 1, #lines do add(n .. k[1]) end
-    end
-  end
-  if #vocab.find > 0 then
-    local seen = {}
-    for _, l in ipairs(lines) do
-      for ch in l:gmatch(".") do seen[ch] = true end
-    end
-    for ch in pairs(seen) do
-      local key = ch == "<" and "<lt>" or ch == " " and "<Space>" or ch
-      for _, op in ipairs(vocab.find) do
-        add(op .. key)
-        if vocab.counts then
-          for c = 2, 5 do add(c .. op .. key) end
-        end
-      end
-    end
-  end
-  return m
-end
+local function motions_for(vocab, lines) return ms.motions_for(vocab, lines) end
 
 -- Cheapest-first search from the view `from` to the line and column of `to`, cost below `limit`.
-local function search(mot, from, to, limit)
-  local function key(v) return v.lnum .. ":" .. v.col .. ":" .. v.curswant .. ":" .. v.topline end
-  local start = { lnum = from.lnum, col = from.col, curswant = from.curswant, topline = from.topline }
-  local dist, path = { [key(start)] = 0 }, { [key(start)] = "" }
-  local buckets = { [0] = { start } }
-  for c = 0, limit - 1 do
-    for _, s in ipairs(buckets[c] or {}) do
-      local ks = key(s)
-      if dist[ks] == c then
-        if c > 0 and s.lnum == to.lnum and s.col == to.col then return c, path[ks] end
-        for _, mv in ipairs(mot) do
-          local nc = c + mv[2]
-          if nc < limit then
-            vim.fn.winrestview(s)
-            pcall(vim.api.nvim_feedkeys, mv[1], "nx", false)
-            local v = vim.fn.winsaveview()
-            local n = { lnum = v.lnum, col = v.col, curswant = v.curswant, topline = v.topline }
-            local kn = key(n)
-            if dist[kn] == nil or dist[kn] > nc then
-              dist[kn] = nc
-              path[kn] = path[ks] .. " " .. mv[3]
-              buckets[nc] = buckets[nc] or {}
-              table.insert(buckets[nc], n)
-            end
-          end
-        end
-      end
-    end
-  end
-  return nil
-end
+local function search(mot, from, to, limit) return ms.search(mot, from, to, limit) end
 
 vim.cmd("tabnew")
 local search_tab = vim.api.nvim_get_current_tabpage()

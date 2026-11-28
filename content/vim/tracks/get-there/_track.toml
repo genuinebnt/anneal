@@ -1,0 +1,8 @@
+id = "get-there"
+title = "Get there"
+kind = "practice"
+practice_for = "vim-basics"
+summary = "Navigation only: land on the highlighted target with the easiest route the motions so far allow."
+engine = "browser"
+stock = true   # stock Vim and Neovim behaviour only; verified in `nvim --clean`
+generated = "python3 tools/vim/generate.py levels --track get-there"

@@ -72,18 +72,14 @@ def collect(only: str | None):
     return reps
 
 
-def main() -> int:
-    only = sys.argv[1] if len(sys.argv) > 1 else None
-    reps = collect(only)
-    if not reps:
-        print("no reps found")
-        return 1
+def check(reps: list[dict]) -> list[tuple[dict, list[str]]]:
+    """Run reps (as collect() makes them) in a clean Neovim; return each failing rep with its reasons."""
     with tempfile.TemporaryDirectory() as d:
         inp, out = pathlib.Path(d, "in.json"), pathlib.Path(d, "out.json")
         inp.write_text(json.dumps([{k: r[k] for k in ("id", "lines", "cursor", "keys")} for r in reps]))
         subprocess.run(["nvim", "--clean", "--headless", "-l", str(RUNNER), str(inp), str(out)], check=True, timeout=300, capture_output=True)
         results = {r["id"]: r for r in json.loads(out.read_text())}
-    problems = 0
+    failures = []
     for r in reps:
         got = results[r["id"]]
         why = []
@@ -100,10 +96,22 @@ def main() -> int:
         if r["declared"] is not None and r["declared"] != r["count"]:
             why.append(f"par_keys says {r['declared']}, par has {r['count']}")
         if why:
-            problems += 1
-            print(f"FAIL {r['id']} ({r['path']})")
-            for w in why:
-                print("   ", w)
+            failures.append((r, why))
+    return failures
+
+
+def main() -> int:
+    only = sys.argv[1] if len(sys.argv) > 1 else None
+    reps = collect(only)
+    if not reps:
+        print("no reps found")
+        return 1
+    failures = check(reps)
+    for r, why in failures:
+        print(f"FAIL {r['id']} ({r['path']})")
+        for w in why:
+            print("   ", w)
+    problems = len(failures)
     print(f"{len(reps)} reps, {problems} problems" + (f", {len(skipped)} not checkable here (verify = false)" if skipped else ""))
     return 1 if problems else 0
 

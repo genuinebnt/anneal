@@ -1,0 +1,8 @@
+id = "vim-jungle"
+title = "Vim Jungle"
+kind = "practice"
+practice_for = "vim-basics"
+summary = "Muscle memory for every Vim Basics section: each pattern blocked, then in order, then mixed with older ones, then against the ghost."
+engine = "browser"
+stock = true   # stock Vim and Neovim behaviour only; verified in `nvim --clean`
+generated = "python3 tools/vim/generate.py levels --track vim-jungle"
