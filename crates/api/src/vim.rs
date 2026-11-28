@@ -181,7 +181,7 @@ fn lesson_row(l: &VimLesson, st: Option<&LessonState>, best: Option<&Best>, reps
         "drills": l.drills,
         "stars_on": l.stars,
         "reps": l.reps.len(),
-        "browser_reps": l.reps.iter().filter(|r| r.browser).count(),
+        "browser_reps": l.reps.iter().filter(|r| r.verify).count(),
         "ghost_per_key": l.ghost_per_key,
         "state": state.as_str(),
         "why": st.and_then(|s| s.why.clone()),
@@ -212,9 +212,9 @@ pub async fn overview(State(s): State<AppState>) -> ApiResult<Json<Value>> {
             };
             // only what can be earned here: browser reps, and lessons with stars and at least one rep that scores
             let stars_max: usize = if t.kind == "practice" {
-                lessons.iter().filter(|l| l.stars).map(|l| l.reps.iter().filter(|r| r.browser && r.stars).count() * 5).sum()
+                lessons.iter().filter(|l| l.stars).map(|l| l.reps.iter().filter(|r| r.verify && r.stars).count() * 5).sum()
             } else {
-                lessons.iter().filter(|l| l.stars && l.reps.iter().any(|r| r.browser && r.stars)).count() * 5
+                lessons.iter().filter(|l| l.stars && l.reps.iter().any(|r| r.verify && r.stars)).count() * 5
             };
             json!({
                 "id": t.id,
@@ -267,8 +267,8 @@ fn rep_json(r: &VimRep) -> Value {
     };
     json!({
         "id": r.id, "goal": r.goal, "start": r.start, "cursor": r.cursor, "expect": expect, "target": target, "par": r.par, "verify": r.verify,
-        "browser": r.browser, "neovim": r.neovim, "stars": r.stars, "keys": r.keys, "shares": r.shares, "file": r.file, "drill": r.drill, "source": r.source,
-        "fixtures": r.fixtures, "checks": r.checks, "screen": r.screen,
+        "stars": r.stars, "keys": r.keys, "shares": r.shares, "file": r.file, "drill": r.drill, "source": r.source,
+        "fixtures": r.fixtures, "checks": r.checks, "screen": r.screen, "wide": r.wide,
     })
 }
 
@@ -386,7 +386,7 @@ pub async fn post_rep(State(s): State<AppState>, Json(b): Json<RepBody>) -> ApiR
     if !matches!(b.source.as_str(), "lesson" | "practice") {
         return Err(bad("source is lesson or practice"));
     }
-    if !rep.browser {
+    if !rep.verify {
         return Err(bad("this rep runs in your own Neovim, not in the browser"));
     }
     if [b.keys, b.effort, b.stopped].iter().any(|n| !(0..=100_000).contains(n)) || !(0..=HOUR_MS).contains(&b.ms) || b.first_key_ms.is_some_and(|f| !(0..=HOUR_MS).contains(&f)) {
@@ -521,8 +521,8 @@ pub async fn post_run(State(s): State<AppState>, Json(b): Json<RunBody>) -> ApiR
     .await?;
     let got: HashMap<&str, &Row> = rows.iter().map(|r| (r.0.as_str(), r)).collect();
     let done = |id: &str| got.get(id).is_some_and(|r| r.1 && !r.2);
-    let completed = l.reps.iter().filter(|r| r.browser).all(|r| done(&r.id));
-    let scored: Vec<&VimRep> = l.reps.iter().filter(|r| r.browser && r.stars).collect();
+    let completed = l.reps.iter().filter(|r| r.verify).all(|r| done(&r.id));
+    let scored: Vec<&VimRep> = l.reps.iter().filter(|r| r.verify && r.stars).collect();
     let (mut keys, mut par, mut ms, mut ghost) = (0i64, 0i64, 0i64, 0i64);
     for r in &scored {
         par += par_count(&r.par) as i64;
@@ -589,7 +589,7 @@ pub async fn practice(State(s): State<AppState>) -> ApiResult<Json<Value>> {
         if !ok {
             continue;
         }
-        for r in l.reps.iter().filter(|r| r.browser) {
+        for r in l.reps.iter().filter(|r| r.verify) {
             let mut v = rep_json(r);
             v["stars"] = json!(r.stars && l.stars);
             v["lesson"] = json!({ "id": l.id, "n": number(&l.id), "title": l.title, "track": t.title, "section": sec.title, "ghost_pause": l.ghost_pause, "ghost_per_key": l.ghost_per_key, "stars_on": l.stars });

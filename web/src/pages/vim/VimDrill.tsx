@@ -64,7 +64,7 @@ function Run({ view, again }: { view: VimLessonView; again: () => void }) {
     const guide = guideOn ?? (vim.keyboard === "always" || (vim.keyboard === "learning" && guided));
     const spent = results.reduce((n, r) => n + (r && !r.nv ? r.ms : 0), 0);
     // the lesson's ghost and goal count the reps that score, the same reps as its keys and time (and as the server's)
-    const scoredReps = lesson.reps.filter((r) => r.browser && r.stars);
+    const scoredReps = lesson.reps.filter((r) => r.verify && r.stars);
     const lessonGhost = scoredReps.reduce((n, r) => n + ghostOf(r, ghost), 0);
     const lessonGoal = goalMs(lessonGhost, true);
     const habits = track.kind === "practice" ? vim.habits_practice : vim.habits_lessons;
@@ -113,7 +113,7 @@ function Run({ view, again }: { view: VimLessonView; again: () => void }) {
     useEffect(() => {
         if (phase !== "result" || finish) return;
         // shown at once, then as the server works it out from the reps it stored
-        const completed = lesson.reps.filter((r) => r.browser).every((r) => results[lesson.reps.indexOf(r)]?.done && !results[lesson.reps.indexOf(r)]?.skipped);
+        const completed = lesson.reps.filter((r) => r.verify).every((r) => results[lesson.reps.indexOf(r)]?.done && !results[lesson.reps.indexOf(r)]?.skipped);
         const tally = totals(scoredReps.map((r) => results[lesson.reps.indexOf(r)]), completed, lessonGoal, lessonGhost);
         setFinish({ stars: lesson.stars_on && scoredReps.length ? starsFor(tally) : null, nextOpen: false });
         void Promise.all(sending.current)
@@ -139,15 +139,15 @@ function Run({ view, again }: { view: VimLessonView; again: () => void }) {
             } else if (e.key === "F6" && phase === "rep") {
                 e.preventDefault();
                 e.stopPropagation();
-                if (!rep.browser) return advance();
+                if (!rep.verify) return advance();
                 const o = { ...pane.current!.snapshot(), skipped: true };
                 post(rep, o);
                 record(o);
                 advance();
-            } else if (e.key === "Enter" && (phase === "sheet" || (phase === "rep" && !rep.browser))) {
+            } else if (e.key === "Enter" && (phase === "sheet" || (phase === "rep" && !rep.verify))) {
                 e.preventDefault();
                 e.stopPropagation();
-                if (!rep.browser) record({ ...EMPTY, nv: true });
+                if (!rep.verify) record({ ...EMPTY, nv: true });
                 advance();
             }
         };
@@ -165,7 +165,7 @@ function Run({ view, again }: { view: VimLessonView; again: () => void }) {
     const dotClass = (k: number) => {
         const r = results[k];
         if (k === i && phase !== "result") return phase === "sheet" && r ? (r.keys > r.par ? "over" : "ok") : "cur";
-        if (!r) return lesson.reps[k]!.browser ? "" : "nv";
+        if (!r) return lesson.reps[k]!.verify ? "" : "nv";
         if (r.nv) return "nv";
         if (r.skipped) return "skip";
         return r.keys > r.par ? "over" : "ok";
@@ -202,10 +202,10 @@ function Run({ view, again }: { view: VimLessonView; again: () => void }) {
                 <>
                     <section className="vm-goal" aria-label="Goal">
                         <span className={`vm-eb${phase === "sheet" && results[i] && results[i]!.keys > results[i]!.par ? " over" : ""}`}>
-                            Rep {i + 1}{phase === "sheet" ? ` · done · ${results[i]!.keys > results[i]!.par ? "over par" : "at par"}` : guided ? " · guided" : ""}{!rep.browser ? " · in your own Neovim" : ""}
+                            Rep {i + 1}{phase === "sheet" ? ` · done · ${results[i]!.keys > results[i]!.par ? "over par" : "at par"}` : guided ? " · guided" : ""}{!rep.verify ? " · in your own Neovim" : ""}
                         </span>
                         <p><Goal text={rep.goal} /></p>
-                        {guide && rep.browser && phase === "rep" && <GuideLine par={rep.par} />}
+                        {guide && rep.verify && phase === "rep" && <GuideLine par={rep.par} />}
                         {guided && i === lesson.guided - 1 && phase === "rep" && <span className="vm-dim">the keys hide from the next rep</span>}
                     </section>
                     {info && (
@@ -214,7 +214,7 @@ function Run({ view, again }: { view: VimLessonView; again: () => void }) {
                             {lesson.config_note && <p className="vm-dim" style={{ fontSize: 13, fontWeight: 400 }}><Goal text={lesson.config_note} /></p>}
                         </section>
                     )}
-                    {rep.browser ? (
+                    {rep.verify ? (
                         <DrillPane ref={pane} rep={rep} ghost={ghost} settings={vim} size={size} lineHeight={editor.line_height} guide={guide && phase === "rep"} habits={habits} file={bufferName(rep)} onDone={onDone} clock={{ spent, goal: lessonGoal }}>
                             {phase === "sheet" && results[i] && <Sheet rep={rep} o={results[i]!} n={i + 1} starsOn={lesson.stars_on && rep.stars} onNext={advance} onRetry={retry} last={i + 1 === lesson.reps.length} />}
                         </DrillPane>
@@ -302,8 +302,8 @@ function timeSplitFrom(o: Outcome) {
 function Result({ view, results, finish, goal, ghost, again }: { view: VimLessonView; results: (RepResult | undefined)[]; finish: { stars: number | null; nextOpen: boolean } | null; goal: number; ghost: number; again: () => void }) {
     const { lesson, track, next } = view;
     const rows = lesson.reps.map((r, k) => ({ r, o: results[k] }));
-    const scored = rows.filter((x) => x.r.browser && x.r.stars);
-    const completed = rows.filter((x) => x.r.browser).every((x) => x.o?.done && !x.o.skipped);
+    const scored = rows.filter((x) => x.r.verify && x.r.stars);
+    const completed = rows.filter((x) => x.r.verify).every((x) => x.o?.done && !x.o.skipped);
     const t = totals(scored.map((x) => x.o), completed, goal, ghost);
     const stars = finish ? finish.stars : lesson.stars_on && scored.length ? starsFor(t) : null;
     const want = nextStar(t);
@@ -319,8 +319,8 @@ function Result({ view, results, finish, goal, ghost, again }: { view: VimLesson
                 {stars !== null && <StarRow n={stars} big />}
                 <h1>{lesson.title}, {completed ? "done" : "not finished"}.</h1>
                 <p>
-                    {!rows.some((x) => x.r.browser) ? <>Every rep of this lesson is for your own Neovim, so none is scored here.</> : completed ? <>Every rep done, with <b>{t.keys} keys</b> where {t.par} would do{want ? <>. The next star: <b>{want}</b>.</> : ", faster than the ghost."}</> : <>Some reps were skipped: finish every rep for a star.</>}
-                    {rows.some((x) => x.r.browser) && rows.some((x) => !x.r.browser) && <> {rows.filter((x) => !x.r.browser).length} reps were for your own Neovim and are not scored.</>}
+                    {!rows.some((x) => x.r.verify) ? <>Every rep of this lesson is for your own Neovim, so none is scored here.</> : completed ? <>Every rep done, with <b>{t.keys} keys</b> where {t.par} would do{want ? <>. The next star: <b>{want}</b>.</> : ", faster than the ghost."}</> : <>Some reps were skipped: finish every rep for a star.</>}
+                    {rows.some((x) => x.r.verify) && rows.some((x) => !x.r.verify) && <> {rows.filter((x) => !x.r.verify).length} reps were for your own Neovim and are not scored.</>}
                 </p>
                 <div className="vm-acts">
                     {next && finish?.nextOpen && <Link className="vm-btn" to="/vim/$track/$lesson" params={{ track: track.id, lesson: next.n }}>Next: {track.kind === "practice" ? "level" : "lesson"} {next.n}, {next.title}</Link>}
@@ -350,11 +350,11 @@ function Result({ view, results, finish, goal, ghost, again }: { view: VimLesson
                                 <tr key={r.id} className={over ? "over" : ""}>
                                     <td className="m">{k + 1}</td>
                                     <td><Goal text={r.goal} /></td>
-                                    <td className="m k">{!r.browser ? "Neovim" : !o ? "–" : o.skipped ? "skipped" : `${o.keys}  ${compress(o.typed.map((x) => x.key)).slice(0, 8).map((y) => (y.n > 1 ? `${y.key}×${y.n}` : y.key)).join(" ")}`}</td>
-                                    <td className="m">{r.browser && o ? o.par : ""}</td>
-                                    <td className="m">{o && r.browser && !o.skipped ? mmss(o.ms) : ""}</td>
-                                    <td className="m" style={{ color: "var(--dim)" }}>{o && r.browser ? mmss(o.ghostMs) : ""}</td>
-                                    <td className="m better">{over || !r.browser ? r.par : ""}</td>
+                                    <td className="m k">{!r.verify ? "Neovim" : !o ? "–" : o.skipped ? "skipped" : `${o.keys}  ${compress(o.typed.map((x) => x.key)).slice(0, 8).map((y) => (y.n > 1 ? `${y.key}×${y.n}` : y.key)).join(" ")}`}</td>
+                                    <td className="m">{r.verify && o ? o.par : ""}</td>
+                                    <td className="m">{o && r.verify && !o.skipped ? mmss(o.ms) : ""}</td>
+                                    <td className="m" style={{ color: "var(--dim)" }}>{o && r.verify ? mmss(o.ghostMs) : ""}</td>
+                                    <td className="m better">{over || !r.verify ? r.par : ""}</td>
                                 </tr>
                             );
                         })}

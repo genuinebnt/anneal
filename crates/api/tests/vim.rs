@@ -95,11 +95,10 @@ async fn only_published_tracks_are_served_and_one_lesson_opens_the_next(db: PgPo
     let l = get(&app, "/api/vim/lessons/basics/3").await;
     assert_eq!(l["lesson"]["reps"][0]["expect"], "x b\n");
     assert_eq!(l["lesson"]["reps"][0]["keys"], json!(["cw", "<Esc>"]));
-    assert_eq!(l["lesson"]["reps"][1]["browser"], false);
-    assert_eq!(l["lesson"]["reps"][1]["neovim"], "unchecked");
+    assert_eq!(l["lesson"]["reps"][1]["verify"], false, "a rep with no check is for your own Neovim");
     // a rep set up on windows runs in the browser's Neovim, which gets its set-up and its checks
     let w = &l["lesson"]["reps"][2];
-    assert_eq!((w["browser"].clone(), w["neovim"].clone(), w["screen"].clone()), (json!(true), Value::Null, json!(true)));
+    assert_eq!((w["verify"].clone(), w["screen"].clone(), w["wide"].clone()), (json!(true), json!(false), json!(false)));
     assert_eq!(w["fixtures"], json!({ "file": "scratch.txt", "windows": ["vsplit"] }));
     assert_eq!(w["checks"], json!({ "layout": ["col", [["row", ["leaf", "leaf"]], "leaf"]] }));
     assert_eq!(l["section"]["title"], "Edits");

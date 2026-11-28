@@ -99,14 +99,10 @@ pub struct VimRep {
     pub end: RepEnd,
     /// The par route in the lesson notation: commands, and typed text in double quotes.
     pub par: String,
-    /// Checked in Neovim (false for a rep its checker cannot run).
+    /// Checked in Neovim, and so run and scored in the browser's Neovim (false: a rep to do in your own Neovim).
     pub verify: bool,
     /// Whether the rep counts toward stars.
     pub stars: bool,
-    /// Runs in the browser: every checked rep does, on the same Neovim the checker uses.
-    pub browser: bool,
-    /// Why a rep runs only in your own Neovim: `unchecked` (it has no check), or nothing.
-    pub neovim: Option<&'static str>,
     /// The set-up a rep runs on (content/vim/README.md, "Files, marks and windows"): `file`, `files`, `alternate`,
     /// `marks`, `windows`. A rep with any of them runs on real files, as `tools/vim/verify.py` runs it; `None` for a
     /// rep in a scratch buffer.
@@ -114,9 +110,13 @@ pub struct VimRep {
     /// What else is checked at the end: `expect_files`, `end_file`, `end_alternate`, `layout`, `end_window`, `tabs`,
     /// `top_line`, `equal`.
     pub checks: Option<serde_json::Value>,
-    /// The result depends on the screen's size (a key such as `H` or `Ctrl-d`, windows, or a check of scrolling or the
-    /// window layout), so the rep runs on the checker's 24 by 160 screen.
+    /// The result depends on the screen's height (a key such as `H` or `Ctrl-d`, a window resized or evened out, a check
+    /// of scrolling or of even splits), so the rep runs on the checker's 24 rows; every other rep fits the pane at the
+    /// learner's font (tools/vim/verify_engine.mjs checks every rep at a small pane against native Neovim).
     pub screen: bool,
+    /// The result depends on the screen's width too (windows side by side in a rep whose keys or checks depend on the
+    /// screen), so it runs on the checker's 160 columns as well; every other rep fits the pane at the learner's font.
+    pub wide: bool,
     /// How the rep's time is shared among its keys ([`key_shares`]).
     pub shares: Vec<(String, f64)>,
     /// The buffer's file name, when the rep names one.
@@ -390,14 +390,19 @@ fn lesson(track: &str, path: &Path, f: LessonFile) -> Result<VimLesson, String> 
             return Err(format!("{rid} has no par"));
         }
         let keys = command_keys(&r.par);
-        let windows = [&r.windows, &r.layout, &r.equal, &r.end_window, &r.tabs].iter().any(|f| f.is_some());
-        let screen = uses_screen(&r.par) || r.top_line.is_some() || windows || r.par.contains("<C-w>");
+        let resized = |c: &str| c.contains("res") || ["<C-w>_", "<C-w>+", "<C-w>-", "<C-w>=", "<C-w>|"].iter().any(|k| c.contains(k));
+        let windows_resized = match &r.windows {
+            Some(toml::Value::String(c)) => resized(c),
+            Some(toml::Value::Array(cs)) => cs.iter().any(|c| c.as_str().is_some_and(resized)),
+            _ => false,
+        };
+        let screen = uses_screen(&r.par) || r.top_line.is_some() || r.equal.is_some() || windows_resized || resized(&r.par);
+        let wide = side_by_side(&r) && (uses_screen(&r.par) || r.top_line.is_some());
         reps.push(VimRep {
-            neovim: (!r.verify).then_some("unchecked"),
-            browser: r.verify,
             fixtures,
             checks,
             screen,
+            wide,
             shares: key_shares(&r.par),
             file: r.file,
             drill: r.drill,
@@ -616,6 +621,19 @@ pub fn key_shares(par: &str) -> Vec<(String, f64)> {
     weights
 }
 
+/// Whether a rep puts windows side by side: in its set-up, its keys or the layout it checks.
+fn side_by_side(r: &RepFile) -> bool {
+    let vertical = |c: &str| ["vs", "vsplit", "vnew", "vert"].iter().any(|v| c.trim_start().trim_start_matches(':').starts_with(v));
+    let windows = match &r.windows {
+        Some(toml::Value::String(c)) => vertical(c),
+        Some(toml::Value::Array(cs)) => cs.iter().any(|c| c.as_str().is_some_and(vertical)),
+        _ => false,
+    };
+    let keys = ["<C-w>v", "<C-w>H", "<C-w>L", ":vs", ":vert", ":vnew", "\"vs", "\"vert", "\"vnew"].iter().any(|k| r.par.contains(k));
+    let layout = r.layout.as_ref().is_some_and(|l| l.to_string().contains("\"row\""));
+    windows || keys || layout
+}
+
 /// Keys whose result depends on the window's height (`H` `M` `L`, scrolling, `zt` `zz` `zb`). A rep that uses one is
 /// checked in Neovim's 24-row screen, so the browser runs it on a screen of that size too.
 const SCREEN_KEYS: &[&str] = &["H", "M", "L", "<C-d>", "<C-u>", "<C-f>", "<C-b>", "<C-e>", "<C-y>", "zt", "zz", "zb", "z.", "z-", "z<CR>"];
@@ -814,17 +832,19 @@ mod tests {
         assert_eq!(lesson_with("cursor = [1, 2]\nverify = false").unwrap().reps[0].end, RepEnd::Goal);
         let windows = lesson_with("cursor = [1, 2]\nwindows = \"split\"\nend_window = 2\nmarks = { A = [\"b.rs\", 1, 1] }").unwrap();
         let w = &windows.reps[0];
-        assert!(w.browser && w.neovim.is_none(), "windows run in the browser's Neovim");
+        assert!(w.verify, "windows run in the browser's Neovim");
         assert_eq!(w.end, RepEnd::Goal);
         assert_eq!(w.fixtures, Some(serde_json::json!({ "file": "scratch.txt", "windows": ["split"], "marks": { "A": ["b.rs", 1, 1] } })));
         assert_eq!(w.checks, Some(serde_json::json!({ "end_window": 2 })));
-        assert!(w.screen, "windows split the checker's 24 by 160 screen");
+        assert!(!w.screen, "a split alone does not depend on the screen's height");
+        let resized = lesson_with("cursor = [1, 2]\nwindows = [\"split\", \"resize 5\"]\nend_window = 1").unwrap();
+        assert!(resized.reps[0].screen, "a resized window does");
         let named = lesson_with("cursor = [1, 2]\nexpect = \"a\"\nfile = \"src/a.rs\"").unwrap();
         assert_eq!(named.reps[0].fixtures, Some(serde_json::json!({ "file": "src/a.rs" })), "a named rep runs on its file, as verify.py runs it");
         assert!(!named.reps[0].screen);
         let scrolled = lesson_with("cursor = [1, 2]\ntop_line = 1").unwrap();
         assert!(scrolled.reps[0].screen, "a check of scrolling runs on the checker's screen");
-        assert_eq!(lesson_with("cursor = [1, 2]\nexpect = \"a\"\nverify = false").unwrap().reps[0].neovim, Some("unchecked"));
+        assert!(!lesson_with("cursor = [1, 2]\nexpect = \"a\"\nverify = false").unwrap().reps[0].verify);
         assert!(lesson_with("cursor = [1, 2]\nexpect = \"a\"\ntarget = [1, 1]").unwrap_err().contains("both"));
         assert!(lesson_with("cursor = [2, 1]\nexpect = \"a\"").unwrap_err().contains("outside"));
         assert!(lesson_with("cursor = [1, 9]\nexpect = \"a\"").is_ok(), "past the end of the line is the last character");
