@@ -56,8 +56,12 @@ local function motions_for(vocab, lines)
     add(k[1], k[2])
   end
   if vocab.counts then
+    -- Line counts can be read off the relative line numbers, so they go up to 30; counts on word and
+    -- character motions stop at 5, because nobody counts 25 words faster than they type a few motions.
+    local by_line = { j = true, k = true, ["+"] = true, ["-"] = true, _ = true, ["{"] = true, ["}"] = true,
+      H = true, L = true, ["<C-d>"] = true, ["<C-u>"] = true, ["<C-f>"] = true, ["<C-b>"] = true }
     for _, k in ipairs(vocab.countable) do
-      for c = 2, 30 do add(c .. k[1], #tostring(c) + k[2]) end
+      for c = 2, by_line[k[1]] and 30 or 5 do add(c .. k[1], #tostring(c) + k[2]) end
     end
   end
   if vocab.line_jumps then

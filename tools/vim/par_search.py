@@ -18,7 +18,8 @@ Keys taught so far: lessons are read in curriculum order (the order of their pat
 `NN-section/NN-lesson.toml`), and a lesson may use the `new_keys` of every lesson before it in the same
 track and its own. Of those keys, the search uses the motions it knows: `h j k l w b e ge W B E gE 0 ^ $ g_
 gg G { } ( ) % H M L _ + -`, `Ctrl-d Ctrl-u Ctrl-f Ctrl-b`, `* #`, and `f F t T` with every character in the
-buffer. Counts (2 to 30, and `{n}G`/`{n}gg` for every line) come in with the first `new_keys` entry that
+buffer. Counts (2 to 30 on line motions such as `j` `k` `}`, which relative numbers show; 2 to 5 on word and
+character motions such as `w` `e` `l`, which nobody counts at a glance; `{n}G`/`{n}gg` for every line) come in with the first `new_keys` entry that
 contains `{n}`. A track whose lessons declare no `new_keys` at all (a practice track) gets every motion
 above, with counts.
 
