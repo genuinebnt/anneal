@@ -33,6 +33,6 @@ for _, rep in ipairs(reps) do
   })
   vim.cmd("stopinsert")
 end
-local f = io.open(outp, "w")
+local f = assert(io.open(outp, "w"))
 f:write(vim.json.encode(results))
 f:close()

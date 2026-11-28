@@ -183,6 +183,6 @@ for _, rep in ipairs(reps) do
   end
   table.insert(results, res)
 end
-local f = io.open(outp, "w")
+local f = assert(io.open(outp, "w"))
 f:write(vim.json.encode(results))
 f:close()
