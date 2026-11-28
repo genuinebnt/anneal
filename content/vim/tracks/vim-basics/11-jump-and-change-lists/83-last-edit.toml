@@ -56,7 +56,7 @@ def fetch(url):
         except (ConnectionError, TimeoutError):
             sleep(2 ** attempt)
 """
-par = "diw k f( ya( g; P"
+par = "diw k w w ya( g; P"
 
 [[rep]]
 goal = "Put the path from the comment into the template string."
@@ -101,4 +101,4 @@ expect = """
 # same as dev: ["serde", "tokio", "tracing"]
 features = ["serde", "tokio", "tracing"]
 """
-par = "diw k f[ ya[ g; p"
+par = "diw k w w ya[ g; p"

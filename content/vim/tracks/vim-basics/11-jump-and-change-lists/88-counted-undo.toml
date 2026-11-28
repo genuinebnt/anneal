@@ -61,7 +61,7 @@ fn main() {
     println!("{total}");
 }
 """
-par = "x k ^ w dw U"
+par = "x k b b b dw U"
 
 [[rep]]
 goal = "Fix `teh` on line 1 with `cw`, mangle line 2 with two `x`, then restore line 2 alone with `U`."
@@ -102,4 +102,4 @@ fn pair(v: &Value) -> (Value, Value) {
     (v, v)
 }
 """
-par = "df) f. . U u"
+par = "df) w w . U u"

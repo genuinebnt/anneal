@@ -40,7 +40,7 @@ def main(path):
 def total(rows):
     return sum(int(r["amount"]) for r in rows)
 """
-par = '9G fh a ", newline=\"\"" <Esc> G F( a "int(" <Esc> f] a ")" <Esc>'
+par = '8j fh a ", newline=\"\"" <Esc> 4e G a "int(" <Esc> f] a ")" <Esc>'
 
 [[rep]]
 goal = "Fix both panics: `unwrap_or(&3000)` on line 8, and `args.get(1)` instead of `&args[1]` on line 11."

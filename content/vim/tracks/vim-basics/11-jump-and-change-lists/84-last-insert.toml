@@ -54,18 +54,18 @@ struct Vec2 { x: f32, y: f32 }
 #[derive(Debug, Clone, Default)]
 struct Camera { pos: Vec2, zoom: f32 }
 """
-par = "diw k yi( `. P 3j 2b diw k yi( `. P"
+par = "diw k yi( `. P j j j b b diw k yi( `. P"
 
 [[rep]]
 goal = "Add the column list from the comment to the index, after a space."
 start = """
 -- the index: (account_id, created_at DESC)
-CREATE INDEX ON events;
+CREATE INDEX ON events; -- for the activity feed
 """
 cursor = [2, 23]
 expect = """
 -- the index: (account_id, created_at DESC)
-CREATE INDEX ON events (account_id, created_at DESC);
+CREATE INDEX ON events (account_id, created_at DESC); -- for the activity feed
 """
 par = 'i " " <Esc> k ya( `^ P'
 
