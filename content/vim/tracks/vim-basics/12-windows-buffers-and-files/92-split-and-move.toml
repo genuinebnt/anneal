@@ -7,12 +7,12 @@ why = """
 `Ctrl-w s` splits the window in two, one above the other, and `Ctrl-w v` side by side; both show the same file
 at first, so you can read one part while you edit another. `Ctrl-w h` `j` `k` `l` move to the window on the
 left, below, above and right, like `h` `j` `k` `l` for the cursor. Windows need a real Neovim, so these reps run
-there; the keys and the result are given in each goal.
+there; each goal ends with the exact layout and cursor to reach.
 """
 config_note = "In your LazyVim, `Ctrl-h` `Ctrl-j` `Ctrl-k` `Ctrl-l` (without the `w`) move between windows and tmux panes."
 
 [[rep]]
-goal = "Split side by side with `Ctrl-w v`: the same file in two windows, the cursor in the new left one."
+goal = "Split side by side with `Ctrl-w v`. Ends: two windows side by side on this file, the cursor in the new left one on line 1, column 8."
 start = """
 pub fn parse(input: &str) -> Result<Expr, ParseError> {
     let tokens = lex(input)?;
@@ -25,7 +25,7 @@ par = "<C-w>v"
 verify = false
 
 [[rep]]
-goal = "Split with `Ctrl-w s`, read the imports with `gg` in the new top window, then go back down with `Ctrl-w j`."
+goal = "Split with `Ctrl-w s`, read the imports with `gg` in the new top window, then go back down with `Ctrl-w j`. Ends: two stacked windows, the top one at line 1, the cursor in the bottom one on line 6, column 5."
 start = """
 use std::collections::BTreeMap;
 use serde::Deserialize;
@@ -41,7 +41,7 @@ par = "<C-w>s gg <C-w>j"
 verify = false
 
 [[rep]]
-goal = "Copy the `use` line into the code below through a split: `Ctrl-w s`, `gg`, `yy`, `Ctrl-w j`, `P`."
+goal = "Copy the `use` line into the tests through a split: `Ctrl-w s`, `gg`, `yy`, `Ctrl-w j`, `P`. Ends: two stacked windows, the `use` line copied above `#[test]`, the cursor on it in the bottom window (line 8, column 1)."
 start = """
 use std::time::Duration;
 
@@ -76,7 +76,7 @@ par = "<C-w>s gg yy <C-w>j P"
 verify = false
 
 [[rep]]
-goal = "Split side by side, then move to the right window with `Ctrl-w l` and back to the left one with `Ctrl-w h`."
+goal = "Open a second window on this file to the right and finish in it. Ends: two windows side by side, the cursor in the right one on line 2, column 5."
 start = """
 export function sum(xs: number[]): number {
     return xs.reduce((a, b) => a + b, 0);
@@ -84,11 +84,11 @@ export function sum(xs: number[]): number {
 """
 cursor = [2, 5]
 target = [2, 5]
-par = "<C-w>v <C-w>l <C-w>h"
+par = "<C-w>v <C-w>l"
 verify = false
 
 [[rep]]
-goal = "Split, jump to the end of the file in the lower window with `Ctrl-w j` and `G`, then return up with `Ctrl-w k`."
+goal = "Keep this window on the table and show the end of the file in a window below it. Ends: two stacked windows, the bottom one on the last line, the cursor back in the top one on line 1, column 14."
 start = """
 CREATE TABLE attempts (
     id bigserial PRIMARY KEY,
@@ -104,7 +104,7 @@ par = "<C-w>s <C-w>j G <C-w>k"
 verify = false
 
 [[rep]]
-goal = "Make three windows: `Ctrl-w v`, then `Ctrl-w s` in the left one; go to the right one with `Ctrl-w l`."
+goal = "Make three windows on this file: two stacked on the left, one on the right. Ends: three windows, the cursor in the right one on line 2, column 1."
 start = """
 [server]
 port = 8080

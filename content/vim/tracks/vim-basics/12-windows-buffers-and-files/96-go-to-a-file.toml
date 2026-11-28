@@ -6,12 +6,12 @@ guided = 3
 why = """
 `gf` opens the file whose name is under the cursor, looked up next to the current file and in the working
 directory (the `path` option); `Ctrl-w f` opens it in a new split instead, so the file you came from stays in
-view. It is a jump, so `Ctrl-o` (or `Ctrl-^`) brings you back. Put the cursor anywhere on the path, not only on
-its first letter. These reps run in your Neovim.
+view. It is a jump, so `Ctrl-o` (or `Ctrl-^`) brings you back, and the cursor can be anywhere on the path. These
+reps run in your Neovim; each goal ends with the exact result.
 """
 
 [[rep]]
-goal = "Open the schema the query includes with `gf`, then come back with `Ctrl-o`."
+goal = "Open the query file with `gf`, then come back with `Ctrl-o`. Ends: this file, the cursor on line 1, column 45; `src/sql/attempts.sql` is loaded as a buffer."
 start = """
 let rows = sqlx::query(include_str!("sql/attempts.sql"))
     .fetch_all(&pool)
@@ -23,7 +23,7 @@ par = "gf <C-o>"
 verify = false
 
 [[rep]]
-goal = "Open the stylesheet in a split with `Ctrl-w f`, so the component stays visible below it."
+goal = "Open the stylesheet in a split with `Ctrl-w f`. Ends: two stacked windows, `Card.module.css` in the new top one with the cursor on line 1, column 1, this component below."
 start = """
 import styles from "./Card.module.css";
 
@@ -36,7 +36,7 @@ par = "<C-w>f"
 verify = false
 
 [[rep]]
-goal = "Follow the link in the docs with `gf`, then go back to the docs with `Ctrl-^`."
+goal = "Follow the path in the docs with `gf`, then flip back with `Ctrl-^`. Ends: this file, the cursor on line 1, column 10, `docs/DEPLOY.md` the alternate file."
 start = """
 Read docs/DEPLOY.md before you ship, and take a backup first.
 """
@@ -46,7 +46,7 @@ par = "gf <C-^>"
 verify = false
 
 [[rep]]
-goal = "Get onto the path with `f/` and open it with `gf`."
+goal = "Open the settings file the comment names. Ends: the window shows `config/anneal.toml`, the cursor on line 1, column 1."
 start = """
 # Settings are read from config/anneal.toml, then from the environment.
 """
@@ -55,7 +55,7 @@ par = "f/ gf"
 verify = false
 
 [[rep]]
-goal = "Open the module file in a split from the `mod` comment, read it, close the split with `Ctrl-w c`."
+goal = "Read the lexer the comment names in a split, then close the split. Ends: one window on this file, the cursor on line 1, column 21."
 start = """
 // lexer lives in src/lex.rs
 mod lex;
@@ -67,11 +67,12 @@ par = "<C-w>f <C-w>c"
 verify = false
 
 [[rep]]
-goal = "Open the CI workflow the README names with `gf`, change nothing, and return with `Ctrl-o`."
+goal = "Open the imported component in a split, then keep only that window. Ends: one window showing `./Card.tsx` (next to this file), the cursor on line 1, column 1."
 start = """
-CI runs `.github/workflows/ci.yml` on every push to master.
+import { Card } from "./Card.tsx";
+
+export const Home = () => <Card title="anneal" />;
 """
-cursor = [1, 20]
-target = [1, 20]
-par = "gf <C-o>"
+cursor = [1, 25]
+par = "<C-w>f <C-w>o"
 verify = false

@@ -4,22 +4,23 @@ kind = "practice"
 new_keys = []
 why = """
 No new keys: splits, buffers, `gf` and file names together, with the edits from earlier sections. Each rep moves
-between files of a small project; the goal names the files and the change. These reps run in your Neovim.
+between files of a small project; the goal names the files, the change and the exact end state. These reps run
+in your Neovim.
 """
 
 [[rep]]
-goal = "Put the test beside the code: split side by side, and open `cart.test.ts` (next to `cart.ts`) in the new window."
+goal = "You are in `src/cart.rs`: put its tests, `src/cart/tests.rs`, side by side with it. Ends: two windows side by side, `src/cart/tests.rs` in the left one with the cursor, `src/cart.rs` on the right."
 start = """
-export function total(lines: Line[]): number {
-    return lines.reduce((sum, l) => sum + l.price * l.quantity, 0);
+pub fn total(lines: &[Line]) -> u64 {
+    lines.iter().map(|l| l.price * l.quantity).sum()
 }
 """
-cursor = [1, 17]
-par = '<C-w>v : "e %:r.test.ts" <CR>'
+cursor = [1, 8]
+par = '<C-w>v : "e %:r/tests.rs" <CR>'
 verify = false
 
 [[rep]]
-goal = "Follow the config path with `gf`, change the port from 8080 to 9090 there, and come back with `Ctrl-o`."
+goal = "Follow the config path on line 3, change the port in that file from 8080 to 9090, and come back. Ends: `config/anneal.toml` says 9090, the cursor back here on line 3, column 25."
 start = """
 // Reads config/anneal.toml at startup.
 pub fn load() -> Config {
@@ -28,11 +29,11 @@ pub fn load() -> Config {
 """
 cursor = [3, 25]
 target = [3, 25]
-par = 'gf : "%s/8080/9090" <CR> <C-o>'
+par = 'gf : "%s/8080/9090" <CR> <C-^>'
 verify = false
 
 [[rep]]
-goal = "Copy the column name from the schema buffer: `:b sch`, find `expires_at`, yank it, `Ctrl-^` back, and put it in the empty `ORDER BY`."
+goal = "Copy the column name `expires_at` from the open schema buffer (`schema.sql`) into the empty `ORDER BY`. Ends: `ORDER BY expires_at;` here, the cursor on the `t` of `at`."
 start = """
 SELECT id, account_id FROM sessions ORDER BY ;
 """
@@ -44,7 +45,7 @@ par = ': "b sch" <CR> / "exp" <CR> yiw <C-^> P'
 verify = false
 
 [[rep]]
-goal = "Open `lex.rs` from the comment in a split, make that split full width at the bottom with `Ctrl-w J`, then keep only it with `Ctrl-w o`."
+goal = "Open the lexer the comment names in a split, then make it the only window. Ends: one window showing `src/lex.rs`, the cursor on line 1, column 1."
 start = """
 // tokens come from src/lex.rs
 mod lex;
@@ -54,7 +55,7 @@ par = "<C-w>f <C-w>J <C-w>o"
 verify = false
 
 [[rep]]
-goal = "Rename `get_all` to `list` here and in the sibling `store.rs`: `:s` here, `:e %:h/store.rs`, `:%s` there, `Ctrl-^` back."
+goal = "Rename `get_all` to `list` here and in the sibling file `store.rs`, and end here. Ends: both files say `list`, this file in the window with `src/store.rs` the alternate."
 start = """
 let sessions = store.get_all(account_id).await?;
 """
@@ -66,7 +67,7 @@ par = ': "s/get_all/list" <CR> : "e %:h/store.rs" <CR> : "%s/get_all/list/g" <CR
 verify = false
 
 [[rep]]
-goal = "Split, switch the new window to the README with `:b READ`, copy its first line, go back down with `Ctrl-w j` and put it below the cursor."
+goal = "Copy the first line of the open `README.md` (`# anneal`) below line 1 here, through a split that shows the README above. Ends: two stacked windows, the README on top, this file below with `# anneal` as line 2 and the cursor on it."
 start = """
 //! anneal-cli
 """

@@ -2,16 +2,17 @@ id = "vim-basics/85"
 title = "Global marks"
 kind = "learn"
 new_keys = ["mA", "'A", "`A"]
-guided = 3
+guided = 6
+stars = false
 why = """
-A capital mark belongs to the file as well as the line: `mA` sets it, and `'A` (the line) or `` `A `` (the exact
-spot) jumps back to it from any file, opening that file if it has to. Lowercase marks stay inside one file. Keep
-a few for the places you return to all day: `mC` on the config, `mT` on the test you are fixing. Neovim keeps
-them between sessions (in the ShaDa file). These reps span several files, so they run in your Neovim.
+A capital mark belongs to a file as well as a line: `mA` sets it, and `'A` (the line) or `` `A `` (the exact spot)
+jumps back to it from any file, opening the file if needed. Keep a few for the places you return to all day, `mC`
+on the config and `mT` on the test you are fixing; Neovim keeps them between sessions. These reps span several
+files, so they run in your Neovim and follow the steps in the goal.
 """
 
 [[rep]]
-goal = "In `main.rs`, mark the call with `mM`, jump to `config.rs` with `'C` (you set `mC` there earlier), and come back to the call with `` `M ``."
+goal = "In `main.rs`, mark the call with `mM`, jump to `config.rs` with `'C` (you set `mC` there earlier), and come back to the call with `` `M ``. Ends in `main.rs` on line 3, column 5 (`serve`)."
 start = """
 fn main() -> anyhow::Result<()> {
     let config = Config::load("anneal.toml")?;
@@ -24,7 +25,7 @@ par = "mM 'C `M"
 verify = false
 
 [[rep]]
-goal = "In `config.rs`, mark the `port` line with `mC`; jump to `main.rs` with `'M` (set there earlier), then back to the port line with `'C`."
+goal = "In `config.rs`, mark the `port` line with `mC`; jump to `main.rs` with `'M` (set there earlier), then back to the port line with `'C`. Ends in `config.rs` on line 3, column 5 (`pub`), the line's first non-blank."
 start = """
 pub struct Config {
     pub host: String,
@@ -38,7 +39,7 @@ par = "mC 'M 'C"
 verify = false
 
 [[rep]]
-goal = "Mark the failing test with `mT`, jump to the code it tests with `'S` (marked earlier, already open), fix `+ 1` to `+ 2`, and go back to the test with `'T`."
+goal = "Mark the failing test with `mT`, jump to the code it tests with `'S` (marked earlier, already open), fix `+ 1` to `+ 2`, and go back to the test with `'T`. Ends with `src/math.rs` holding `+ 2`, the cursor back in the test on line 2, column 1."
 start = """
 #[test]
 fn next_even_skips_odd() {
@@ -52,7 +53,7 @@ par = "mT 'S / \"+ 1\" <CR> ll r2 'T"
 verify = false
 
 [[rep]]
-goal = "You set `mC` on the config earlier: from this handler, jump there with `'C`, change the timeout to `60`, and come back with `Ctrl-o`."
+goal = "You set `mC` on the config earlier: from this handler, jump there with `'C`, change the timeout to `60`, and come back with `Ctrl-o`. Ends with the config's timeout at `60`, the cursor back in the handler on line 2, column 36."
 start = """
 async fn handler(State(cfg): State<Config>) -> impl IntoResponse {
     let deadline = Instant::now() + cfg.timeout;
@@ -65,7 +66,7 @@ par = "'C f3 cw \"60\" <Esc> <C-o>"
 verify = false
 
 [[rep]]
-goal = "Mark the schema with `mS`, jump to the query file with `'Q` (marked earlier), peek at the columns with `'S`, then go back to the query with `Ctrl-o`."
+goal = "Mark the schema with `mS`, jump to the query file with `'Q` (marked earlier), peek at the columns with `'S`, then go back to the query with `Ctrl-o`. Ends in the query file, on the spot where `'Q` put you; the schema is unchanged."
 start = """
 CREATE TABLE sessions (
     id uuid PRIMARY KEY,
@@ -78,7 +79,7 @@ par = "mS 'Q 'S <C-o>"
 verify = false
 
 [[rep]]
-goal = "Copy the route path from `routes.rs` (marked `mR` earlier) into the test: `` `R ``, `yi\"`, `Ctrl-o`, `P`."
+goal = "Copy the route path from `routes.rs` (marked `mR` earlier) into the test: `` `R ``, `yi\"`, `Ctrl-o`, `P`. Ends in the test, the path `/api/health` inside `get(\"\")`, the cursor on its last `h`."
 start = """
 #[tokio::test]
 async fn health_is_ok() {

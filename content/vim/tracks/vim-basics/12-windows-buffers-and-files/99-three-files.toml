@@ -4,12 +4,11 @@ kind = "golf"
 new_keys = []
 why = """
 One change that touches three files. Switch with `:b part`, `Ctrl-^` and `%:h`, change with `:%s` and the keys
-from earlier sections, and use `Ctrl-r Ctrl-w` while the cursor is still on the name. Par is the fewest keys
-with what Basics teaches; these reps run in your Neovim.
+from earlier sections, and use `Ctrl-r Ctrl-w` while the cursor is still on the name. Par is the easiest fast route with what Basics teaches; these reps run in your Neovim.
 """
 
 [[rep]]
-goal = "Rename `parse_port` to `port_from` in `config.rs` (here), `main.rs` and `tests/config.rs`."
+goal = "Rename `parse_port` to `port_from` in `config.rs` (here) and in the open `main.rs` and `tests/config.rs`. Ends: no `parse_port` left in the three files, the window on `tests/config.rs`."
 start = """
 pub fn parse_port(text: &str) -> Result<u16, ConfigError> {
     text.parse().map_err(|_| ConfigError::Port(text.into()))
@@ -25,7 +24,7 @@ par = ': "%s/" <C-r><C-w> "/port_from/g" <CR> : "b mai" <CR> : "%s/parse_port/po
 verify = false
 
 [[rep]]
-goal = "The schema moved to `db/schema.sql`: fix the path here, follow it with `gf` to check it opens, and come back with `Ctrl-^`; then fix it in `README.md` with `:b READ`."
+goal = "The schema moved to `db/schema.sql`: fix the path here, check that it opens, come back, then fix the path in the open `README.md`. Ends: both files say `db/schema.sql`, the window on `README.md`."
 start = """
 const SCHEMA: &str = include_str!("../schema.sql");
 """
@@ -37,7 +36,7 @@ par = 'f/ a "db/" <Esc> gf <C-^> : "b READ" <CR> : "%s/schema.sql/db\/schema.sql
 verify = false
 
 [[rep]]
-goal = "Add a `retries: u32` field: to the struct here (below `timeout`), then in `%:h/defaults.rs` add `retries: 3,` below `timeout`, and come back with `Ctrl-^`."
+goal = "Add a `retries` field: `pub retries: u32,` below `timeout` in the struct here, then `retries: 3,` below the `timeout` line of the sibling `defaults.rs`, and end here. Ends: both files changed, this file in the window."
 start = """
 pub struct Config {
     pub timeout: Duration,
