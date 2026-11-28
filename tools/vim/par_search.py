@@ -145,6 +145,19 @@ def collect(only: str | None) -> list[dict]:
     return reps
 
 
+OVER_CAP = re.compile(r"^([0-9]+)(w|b|e|ge|W|B|E|gE|h|l|[fFtT].)$")
+
+
+def over_cap(par: str) -> list[str]:
+    """Par tokens with a count above 5 on a word or character motion (nobody counts that far at a glance)."""
+    bad = []
+    for tok in re.findall(r'"(?:[^"\\]|\\.)*"|\S+', par):
+        m = OVER_CAP.match(tok)
+        if m and int(m.group(1)) > 5:
+            bad.append(tok)
+    return bad
+
+
 def main() -> int:
     only = sys.argv[1] if len(sys.argv) > 1 else None
     reps = collect(only)
@@ -161,6 +174,10 @@ def main() -> int:
     shorter = 0
     for r in reps:
         got = results[r["id"]]
+        bad = over_cap(r["par"])
+        if bad:
+            shorter += 1
+            print(f"OVER CAP {r['id']} ({r['path']})\n    par  {r['par']}\n    counts above 5 on word or character motions: {' '.join(bad)}")
         if not got["ok"]:
             print(f"SKIP {r['id']} ({r['path']}): {got['error']}")
             continue
@@ -169,7 +186,7 @@ def main() -> int:
             print(f"SHORTER {r['id']} ({r['path']})\n    par  {r['par']}")
             for f in got["finds"]:
                 print(f"    '{f['run']}' (effort {f['run_cost'] / 10:.1f}) can be '{f['path']}' ({f['path_cost'] / 10:.1f})")
-    print(f"{len(reps)} reps checked, {shorter} with a shorter par")
+    print(f"{len(reps)} reps checked, {shorter} with a shorter par or a count above 5")
     return 1 if shorter else 0
 
 
