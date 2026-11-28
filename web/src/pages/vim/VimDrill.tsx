@@ -232,21 +232,14 @@ function totals(os: (Outcome | undefined)[], done: boolean, goal: number, ghost:
     return { done, keys: os.reduce((n, o) => n + (o?.keys ?? 0), 0), par: os.reduce((n, o) => n + (o?.par ?? 0), 0), ms: os.reduce((n, o) => n + (o?.ms ?? 0), 0), goal, ghost };
 }
 
-const NEOVIM_WHY: Record<string, string> = {
-    unchecked: "It needs windows, buffers or files, which only a real Neovim has.",
-    files: "It sets up files, marks or windows, which only a real Neovim has.",
-    screen: "It depends on the height of the screen (H, M, L, scrolling), which the browser does not reproduce, so it is not scored here.",
-    engine: "The browser's Vim engine does not run these keys the way Neovim does, so this rep is not scored here.",
-};
-
-/** A rep that needs a real Neovim (windows, buffers, files) or that the browser's Vim runs differently. */
+/** A rep with no check the drill could run, done in your own Neovim. */
 function NeovimCard({ rep, onNext }: { rep: VimRep; onNext: () => void }) {
     return (
         <section className="vm-win" aria-label="A rep for your own Neovim">
             <div className="vm-bl"><span className="on">in your own Neovim</span></div>
             <div className="vm-nv">
                 <h2>Do this one in your own Neovim</h2>
-                <p>{NEOVIM_WHY[rep.neovim ?? "engine"]} Start from this file with the cursor on line {rep.cursor[0]}, column {rep.cursor[1]}:</p>
+                <p>It has nothing the drill can check, so it is not scored here. Start from this file with the cursor on line {rep.cursor[0]}, column {rep.cursor[1]}:</p>
                 <pre>{rep.start}</pre>
                 <p>The keys:</p>
                 <span className="vm-keys">{parTokens(rep.par).map((t, k) => <Kc key={k} k={t.keys} cls={t.text ? "" : "new"} />)}</span>

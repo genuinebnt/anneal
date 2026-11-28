@@ -107,7 +107,7 @@ export const DrillPane = forwardRef<PaneHandle, Props>(function DrillPane({ rep,
         end.current = null;
         start.current = performance.now();
         const { rep } = live.current;
-        drill.current?.load({ start: rep.start, cursor: rep.cursor, expect: rep.expect, target: rep.target });
+        drill.current?.load({ start: rep.start, cursor: rep.cursor, expect: rep.expect, target: rep.target, fixtures: rep.fixtures, checks: rep.checks, screen: rep.screen });
         setTick((n) => n + 1);
     };
 

@@ -1071,7 +1071,11 @@ export interface VimOverview {
     totals: { reps: number; rpm: number | null; pause_ms: number | null };
     profile: { name: string; leader: string; leader_keys: number } | null;
 }
-export interface VimRep { id: string; goal: string; file: string | null; drill: string | null; source: string | null; neovim: "unchecked" | "files" | "screen" | "engine" | null; shares: [string, number][]; start: string; cursor: [number, number]; expect: string | null; target: [number, number] | null; par: string; verify: boolean; browser: boolean; stars: boolean; keys: string[] }
+/** A rep's set-up on files, marks and windows (content/vim/README.md, "Files, marks and windows"). */
+export interface VimRepFixtures { file: string; files?: Record<string, string>; alternate?: string; marks?: Record<string, [number, number] | [string, number, number]>; windows?: string[] }
+/** What a rep checks at the end besides its text or cursor. */
+export interface VimRepChecks { expect_files?: Record<string, string>; end_file?: string; end_alternate?: string; layout?: unknown; end_window?: number; tabs?: number; top_line?: number; equal?: boolean }
+export interface VimRep { id: string; goal: string; file: string | null; drill: string | null; source: string | null; neovim: "unchecked" | null; shares: [string, number][]; start: string; cursor: [number, number]; expect: string | null; target: [number, number] | null; par: string; verify: boolean; browser: boolean; stars: boolean; keys: string[]; fixtures: VimRepFixtures | null; checks: VimRepChecks | null; screen: boolean }
 export interface VimLesson { id: string; n: string; title: string; kind: string; new_keys: string[]; guided: number; why: string; config_note: string | null; stars_on: boolean; phase: string | null; requires: string[]; drills: string[]; ghost_pause: number; ghost_per_key: number; reps: VimRep[] }
 export interface VimLessonView { track: { id: string; title: string; kind: string }; section: { id: string; title: string }; lesson: VimLesson; state: VimState; why: string | null; best: VimBest | null; rep_stars: (number | null)[]; next: VimLessonRow | null }
 /** What a drill reports about a rep; par, the ghost and stars are the server's to work out. */

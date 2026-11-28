@@ -7,6 +7,8 @@ import { capsFor, vimKey } from "./vim/keys.ts";
 import { costTokens, parCount, parKeys, parNotation, compress } from "./vim/par.ts";
 import { focusKey, pick, updated, weakest } from "./vim/pick.ts";
 import { commands, ghostMs, goalMs, nextStar, stars, timeSplit, typedEffort, type Typed } from "./vim/score.ts";
+import { Grid } from "./vim/neovim/grid.ts";
+import { goalLines, gridFor, inputNotation, setupFor } from "./vim/neovim/rep.ts";
 
 type Fixture = { notation: { keys: string; effort10: number }[]; par: { par: string; notation: string; count: number; tokens: string[]; run_cost10: number }[] };
 
@@ -119,4 +121,43 @@ test("practice leans on the slowest key, a due review, or a key never practised"
     assert.notEqual(pick(pool, stats, [], ["a", "c"], () => 0)!.rep.id, "a");
     assert.deepEqual(updated(undefined, 2000), { ema_ms: 2000, samples: 1 });
     assert.deepEqual(updated({ ema_ms: 2000, samples: 1 }, 1000), { ema_ms: 1900, samples: 2 });
+});
+
+test("Neovim's redraw events build the screen the drill paints", () => {
+    const g = new Grid();
+    const flushed = g.apply([
+        ["grid_resize", [1, 6, 2]],
+        ["default_colors_set", [0xc0caf5, 0x16161e, 0xff0000, 0, 0]],
+        ["hl_attr_define", [3, { foreground: 0x112233, bold: true }, {}, []]],
+        ["grid_line", [1, 0, 0, [["a"], ["b", 3], ["c"], [" ", 0, 3]], false]],
+        ["grid_cursor_goto", [1, 0, 2]],
+    ]);
+    assert.equal(flushed, false, "no flush yet: the screen is half drawn");
+    assert.equal(g.rowText(0), "abc   ");
+    assert.deepEqual(g.cells[0]!.slice(0, 3), [["a", 0], ["b", 3], ["c", 3]], "a cell without a highlight keeps the one before");
+    assert.equal(g.hl.get(3)!.bold, true);
+    assert.deepEqual(g.cursor, { row: 0, col: 2 });
+    // a scroll up by one moves row 1 into row 0
+    g.apply([["grid_line", [1, 1, 0, [["x", 0, 6]], false]], ["grid_scroll", [1, 0, 2, 0, 6, 1, 0]], ["flush", []]]);
+    assert.equal(g.rowText(0), "xxxxxx");
+    g.apply([["mode_info_set", [true, [{ name: "normal", cursor_shape: "block" }, { name: "insert", cursor_shape: "vertical", cell_percentage: 25 }]]], ["mode_change", ["insert", 1]]]);
+    assert.deepEqual(g.cursorShape(), { shape: "vertical", percent: 25 });
+});
+
+test("a rep goes to the drill's Neovim as run_reps.lua sets it up, and keys as nvim_input reads them", () => {
+    const rep = { start: "fn main() {\n    let x = 1;\n}\n", cursor: [2, 9] as [number, number], expect: "fn main() {\n    let y = 1;\n}\n", target: null };
+    const { spec, want } = setupFor(rep, true);
+    assert.deepEqual(spec, { lines: ["fn main() {", "    let x = 1;", "}"], cursor: [2, 9], relative: true, syntax: "rust", goal_lines: [2] });
+    assert.deepEqual(want, { expect: "fn main() {\n    let y = 1;\n}" });
+    // a rep on files: no syntax guess (the file name sets the filetype), the set-up passed on, nothing null
+    const files = setupFor({ start: "a\n", cursor: [1, 1], expect: null, target: [1, 1], fixtures: { file: "src/a.rs", windows: ["split"] }, checks: { end_window: 2, expect_files: { "b.rs": "x\n" } } }, false);
+    assert.deepEqual(files.spec, { lines: ["a"], cursor: [1, 1], relative: false, file: "src/a.rs", windows: ["split"], target: [1, 1] });
+    assert.deepEqual(files.want, { target: [1, 1], end_window: 2, expect_files: { "b.rs": "x" } });
+    assert.deepEqual(goalLines("a\nb\nc\n", "a\nc\n"), [2], "a deleted line: the first that differs");
+    // the checker's screen when the size can change the result, else the pane's, wide enough for the longest line
+    assert.deepEqual(gridFor({ ...rep, screen: true }, [90, 20]), [160, 24]);
+    assert.deepEqual(gridFor({ ...rep, fixtures: { file: "a" } }, [90, 20]), [90, 20], "a file alone does not change the screen");
+    assert.deepEqual(gridFor(rep, [90, 20]), [90, 20]);
+    assert.deepEqual(gridFor({ ...rep, start: "x".repeat(120) }, [90, 20]), [126, 20]);
+    assert.deepEqual([" ", "<", "w", "<Esc>", "<C-r>"].map(inputNotation), ["<Space>", "<lt>", "w", "<Esc>", "<C-r>"]);
 });

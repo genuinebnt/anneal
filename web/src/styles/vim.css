@@ -182,13 +182,10 @@
 .vm-bl span{padding:6px 14px;border-radius:8px 8px 0 0;font:500 12.5px var(--mono);color:var(--dim)}
 .vm-bl span.on{background:var(--ed,var(--bg));color:var(--fg)}
 .vm-ed{position:relative;min-height:0;overflow:hidden}
-.vm-ed>.cm-editor{position:absolute;inset:0}
-.vm-ed .cm-editor{height:100%}
-.vm-ed .cm-scroller{overflow:auto}
-/* the engine's own status line is ours; its panel shows only the command line and messages */
-.vm-ed .cm-panels:not(:has(.cm-vim-panel>div)){display:none}
-.vm-ed .cm-vim-panel>span{display:none}
-.vm-ed .cm-vim-message{color:var(--warn) !important}
+.vm-ed>.vd-nvim{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:flex-start;padding:10px 0 0 4px;outline:none;cursor:text;overflow:hidden}
+.vm-ed .vd-text{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:pre}
+.vm-ed .vd-error{margin:16px;color:var(--bad);font:500 14px var(--sans);white-space:normal}
+/* the drill's status line under the editor (Neovim's own sits inside the grid) */
 .vm-sl{display:flex;align-items:stretch;flex-wrap:wrap;font:600 12.5px var(--mono);background:var(--panel)}
 .vm-sl>span{display:flex;align-items:center;gap:8px;padding:6px 14px;color:var(--mut)}
 .vm-sl .md{background:var(--vc);color:var(--on-acc);font-weight:700;letter-spacing:.06em}

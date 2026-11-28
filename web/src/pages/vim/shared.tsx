@@ -5,6 +5,7 @@ import { api, type EditorSettings, type Settings, type VimSettings } from "../..
 import { fontLabel, loadFont, useEditorSettings } from "../../settings";
 import { useDialog } from "../../components/useDialog";
 import { keyLabel } from "../../vim/par";
+import { neovim, neovimSupported } from "../../vim/engine";
 
 export const DEFAULT_VIM: VimSettings = {
     drill_size: null,
@@ -21,10 +22,21 @@ export const DEFAULT_VIM: VimSettings = {
 
 let saving: Promise<unknown> = Promise.resolve();
 
-export const useVim = () => useQuery({ queryKey: ["vim"], queryFn: api.vim, staleTime: 30_000 });
+/** Starts the drills' Neovim in the background when the Vim area opens, so a drill opens without waiting. */
+function usePreloadNeovim() {
+    useEffect(() => {
+        if (neovimSupported()) neovim();
+    }, []);
+}
+
+export const useVim = () => {
+    usePreloadNeovim();
+    return useQuery({ queryKey: ["vim"], queryFn: api.vim, staleTime: 30_000 });
+};
 
 /** The drill settings and the editor's text settings they share, with setters that save them. */
 export function useDrillSettings() {
+    usePreloadNeovim();
     const qc = useQueryClient();
     const settings = useQuery({ queryKey: ["settings"], queryFn: api.settings, staleTime: Infinity });
     const ed = useEditorSettings();

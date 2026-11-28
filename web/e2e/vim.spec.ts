@@ -8,9 +8,10 @@ const noSideScroll = (page: Page) => page.evaluate(() => document.documentElemen
 
 type Rep = { id: string; goal: string; par: string; browser: boolean };
 
-/** Types a par route the way a person would, key by key, once the rep's editor has the keyboard. */
+/** Types a par route the way a person would, key by key, once the rep's editor (Neovim, set up for the rep) has the
+ *  keyboard. */
 async function typePar(page: Page, par: string) {
-    await expect(page.locator(".vm-ed .cm-editor.cm-focused")).toHaveCount(1);
+    await expect(page.locator(".vm-ed .vd-nvim[data-ready]:focus")).toHaveCount(1);
     const named: Record<string, string> = { "<Esc>": "Escape", "<CR>": "Enter", "<BS>": "Backspace", "<Tab>": "Tab", "<Space>": " ", "<lt>": "<" };
     for (const k of parKeys(par)) {
         // no faster than a quick typist (the server refuses reps typed faster than a person can)
@@ -78,7 +79,7 @@ test("a drill: typing each rep's par finishes it, the sheet slides up, and the r
     await expect(page.locator(".hdr")).toHaveCount(0);
     await expect(page.locator(".vm-dots i")).toHaveCount(reps.length);
     await expect(page.locator(".vm-kb")).toBeVisible(); // the first reps are guided
-    await expect(page.locator(".vm-ed .cm-content")).toBeVisible();
+    await expect(page.locator(".vm-ed .vd-nvim[data-ready]")).toBeVisible();
     for (const [i, rep] of reps.entries()) {
         await expect(page.locator(".vm-goal p").first()).toHaveText(rep.goal.replaceAll("`", ""));
         if (!rep.browser) {
@@ -125,7 +126,7 @@ test("a rep over par shows a shorter way; F5 restarts it and, with strict habits
 
 async function overPar(page: Page, rep: Rep) {
     await page.goto("/vim/vim-basics/02");
-    await expect(page.locator(".vm-ed .cm-content")).toBeVisible();
+    await expect(page.locator(".vm-ed .vd-nvim[data-ready]")).toBeVisible();
     await page.keyboard.press("ArrowDown");
     await expect(page.locator(".vm-sl .stop")).toContainText("1 key stopped");
     await expect(page.getByTestId("vim-count")).toContainText("0 keys");
@@ -188,7 +189,7 @@ test("infinite practice draws reps from passed lessons, counts a rep at par, and
     const goal = flat(await page.locator(".vm-goal p").first().innerText());
     const rep = pool.reps.find((r: Rep) => flat(r.goal) === goal) as Rep;
     expect(rep, goal).toBeTruthy();
-    await expect(page.locator(".vm-ed .cm-content")).toBeVisible();
+    await expect(page.locator(".vm-ed .vd-nvim[data-ready]")).toBeVisible();
     await typePar(page, rep.par);
     await expect(page.getByTestId("vim-flash")).toContainText("at par");
     await expect(page.getByTestId("vim-session").locator(".vm-stat").first()).toContainText("1");
@@ -288,7 +289,7 @@ test("Get there: navigation levels with a target to land on, played to the end",
     await expect(page.locator(".vm-lvl").first()).not.toHaveClass(/locked/);
     await page.goto(`/vim/get-there/${first.n}`);
     // a move rep underlines its target
-    await expect(page.locator(".vm-ed .vd-target")).toHaveCount(1);
+    await expect(page.locator(".vm-ed .vd-nvim[data-target]")).toHaveCount(1);
     const { result } = await playLevel(page, "get-there", first.n);
     await expect(result.locator(".vm-res-hero h1")).toContainText(`${first.title}, done.`);
 });
@@ -296,7 +297,7 @@ test("Get there: navigation levels with a target to land on, played to the end",
 test("focus mode is one screen: the bars stay in view and the editor scrolls inside", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 600 });
     await page.goto("/vim/vim-basics/01");
-    await expect(page.locator(".vm-ed .cm-content")).toBeVisible();
+    await expect(page.locator(".vm-ed .vd-nvim[data-ready]")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(0);
     const bar = (await page.locator(".vm-sl").boundingBox())!;
     expect(bar.y + bar.height).toBeLessThanOrEqual(600);
@@ -307,18 +308,18 @@ test("trying a rep again from the sheet starts it over, and the guide and info b
     const view = await (await page.request.get("/api/vim/lessons/vim-basics/01")).json();
     const rep: Rep = view.lesson.reps[0];
     await page.goto("/vim/vim-basics/01");
-    await expect(page.locator(".vm-ed .cm-content")).toBeVisible();
+    await expect(page.locator(".vm-ed .vd-nvim[data-ready]")).toBeVisible();
     // the toggles do not take the keyboard away from the editor
     await page.getByRole("button", { name: "Keyboard guide" }).click();
     await page.getByRole("button", { name: "About this lesson" }).click();
     await typePar(page, rep.par);
     const sheet = page.getByTestId("vim-sheet");
     await expect(sheet).toBeVisible();
-    const start = (await page.locator(".vm-ed .cm-content").innerText()).trim();
+    const start = (await page.locator(".vm-ed .vd-text").textContent())!.trim();
     await sheet.getByRole("button", { name: /Try rep 1 again/ }).click();
     await expect(sheet).toHaveCount(0);
     await expect(page.getByTestId("vim-count")).toContainText("0 keys");
-    expect((await page.locator(".vm-ed .cm-content").innerText()).trim()).not.toBe(start);
+    expect((await page.locator(".vm-ed .vd-text").textContent())!.trim()).not.toBe(start);
     await typePar(page, rep.par);
     await expect(page.getByTestId("vim-sheet")).toBeVisible();
     // F5 on the sheet does the same
@@ -328,7 +329,7 @@ test("trying a rep again from the sheet starts it over, and the guide and info b
     await page.getByRole("button", { name: "Settings and good habits" }).click();
     await expect(page.getByRole("dialog", { name: "Drill settings" })).toBeVisible();
     await page.keyboard.press("Escape");
-    await expect(page.locator(".vm-ed .cm-editor.cm-focused")).toHaveCount(1);
+    await expect(page.locator(".vm-ed .vd-nvim[data-ready]:focus")).toHaveCount(1);
 });
 
 test("a locked lesson does not open by its address", async ({ page }) => {
@@ -344,11 +345,44 @@ test("good habits: strict stops an arrow key, coach lets it through and marks it
     try {
         await page.request.put("/api/settings/vim", { data: { ...before.vim, block_arrows: true, habits_lessons: "coach" } });
         await page.goto("/vim/vim-basics/01");
-        await expect(page.locator(".vm-ed .cm-editor.cm-focused")).toHaveCount(1);
+        await expect(page.locator(".vm-ed .vd-nvim[data-ready]:focus")).toHaveCount(1);
         await page.keyboard.press("ArrowRight");
         await expect(page.getByTestId("vim-habits")).toContainText("1 slow key let through");
         await expect(page.getByTestId("vim-count")).toContainText("1 keys");
     } finally {
         await page.request.put("/api/settings/vim", { data: before.vim });
     }
+});
+
+test("the drill runs real Neovim: a rep set up on split windows ends on the layout it checks", async ({ page }) => {
+    const view = await (await page.request.get("/api/vim/lessons/vim-basics/94")).json();
+    const rep = view.lesson.reps[0];
+    expect(rep.fixtures.windows).toEqual(["split"]);
+    expect(rep.browser).toBe(true);
+    await pass(page, ["vim-basics/93"]);
+    await page.goto("/vim/vim-basics/94");
+    await typePar(page, rep.par);
+    const sheet = page.getByTestId("vim-sheet");
+    await expect(sheet).toBeVisible();
+    await expect(sheet).not.toHaveClass(/over/);
+});
+
+test("a rep that depends on the screen's height (Ctrl-d) finishes at par on the checker's 24-row screen", async ({ page }) => {
+    const view = await (await page.request.get("/api/vim/lessons/vim-basics/45")).json();
+    const rep = view.lesson.reps[4];
+    expect(rep.id).toBe("vim-basics/45#5");
+    expect(rep.screen).toBe(true);
+    await pass(page, ["vim-basics/44"]);
+    await page.goto("/vim/vim-basics/45");
+    // skip to rep 5
+    for (let i = 0; i < 4; i++) {
+        await expect(page.locator(".vm-ed .vd-nvim[data-ready]:focus")).toHaveCount(1);
+        await page.keyboard.press("F6");
+    }
+    await expect(page.locator(".vm-goal p").first()).toHaveText(rep.goal.replaceAll("`", ""));
+    await typePar(page, rep.par);
+    const sheet = page.getByTestId("vim-sheet");
+    await expect(sheet).toBeVisible();
+    await expect(sheet).not.toHaveClass(/over/);
+    await expect(page.getByTestId("vim-count")).toContainText(`${parKeys(rep.par).length} keys`);
 });
