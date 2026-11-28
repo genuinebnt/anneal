@@ -1,0 +1,78 @@
+id = "vim-basics/33"
+title = "Brackets"
+kind = "learn"
+new_keys = ["i(", "a(", "i[", "i{", "a{"]
+guided = 3
+why = """
+`i(` is everything inside the parentheses and `a(` includes them; `i[`, `i{` and `a{` work the same way
+(`ib` and `iB` are other names for `i(` and `i{`). The cursor can be anywhere inside, even in a nested call,
+or before the brackets on the line. On a block whose braces sit on their own lines, `ci{` replaces the
+lines in between and keeps the indent.
+"""
+config_note = 'In your LazyVim, mini.ai provides the bracket objects: it also finds the next pair on later lines, and `ib` means any bracket, not just `(`.'
+
+[[rep]]
+goal = "Pass a single `msg` instead of the three arguments."
+start = "send(to, subject, body)\n"
+cursor = [1, 10]
+expect = "send(msg)\n"
+par = 'ci( "msg" <Esc>'
+
+[[rep]]
+goal = "Index with `n` instead."
+start = "let last = items[items.len() - 1];\n"
+cursor = [1, 1]
+expect = "let last = items[n];\n"
+par = 'ci[ "n" <Esc>'
+
+[[rep]]
+goal = "Replace the whole body with `todo!()`."
+start = """
+fn parse(input: &str) -> Ast {
+    let tokens = lex(input);
+    let tree = build(&tokens);
+    tree.simplify()
+}
+"""
+cursor = [3, 10]
+expect = """
+fn parse(input: &str) -> Ast {
+    todo!()
+}
+"""
+par = 'ci{ "todo!()" <Esc>'
+
+[[rep]]
+goal = "Empty all three argument lists."
+start = """
+setup(config, logger, metrics)
+run(config)
+teardown(config, logger)
+"""
+cursor = [1, 1]
+expect = """
+setup()
+run()
+teardown()
+"""
+par = "di( j . j ."
+
+[[rep]]
+goal = "Replace the object literal, braces included, with `defaults()`."
+start = "const opts = { retries: 3, timeout: 1000 };\n"
+cursor = [1, 1]
+expect = "const opts = defaults();\n"
+par = 'ca{ "defaults()" <Esc>'
+
+[[rep]]
+goal = "Delete both casts, brackets included."
+start = """
+int w = (int)width;
+long n = (long)count;
+"""
+cursor = [1, 11]
+expect = """
+int w = width;
+long n = count;
+"""
+par = "da( j ."

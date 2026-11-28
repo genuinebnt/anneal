@@ -1,0 +1,75 @@
+id = "vim-basics/37"
+title = "Change inside, delete around"
+kind = "learn"
+new_keys = ["ci\"", "da("]
+guided = 3
+why = """
+When the cursor is before a string or a bracket pair, `ci"`, `ci(`, `da(` and the rest look ahead on the
+line and act on the first one they find, so you rarely need to move first: from the start of the line,
+`ci"` rewrites the first string. Neovim does this for quotes and for brackets; older Vims only for quotes.
+"""
+config_note = 'In your LazyVim, mini.ai provides these objects and looks further: past the end of the line to the next string or bracket pair.'
+
+[[rep]]
+goal = "Rename the package to `kiln`, from the start of the line."
+start = "let name = \"anneal\";\n"
+cursor = [1, 1]
+expect = "let name = \"kiln\";\n"
+par = 'ci" "kiln" <Esc>'
+
+[[rep]]
+goal = "Drop the cast, brackets included."
+start = "int n = (int)strlen(s);\n"
+cursor = [1, 1]
+expect = "int n = strlen(s);\n"
+par = "da("
+
+[[rep]]
+goal = "Look up `ada@example.com` instead."
+start = "SELECT * FROM users WHERE email = 'old@example.com';\n"
+cursor = [1, 1]
+expect = "SELECT * FROM users WHERE email = 'ada@example.com';\n"
+par = "ci' \"ada@example.com\" <Esc>"
+
+[[rep]]
+goal = "Empty all three values; keep the quotes."
+start = """
+name = "anneal"
+version = "0.1.0"
+license = "MIT"
+"""
+cursor = [1, 1]
+expect = """
+name = ""
+version = ""
+license = ""
+"""
+par = 'di" j . j .'
+
+[[rep]]
+goal = "Drop all three casts."
+start = """
+int w = (int)width;
+long n = (long)count;
+float r = (float)ratio;
+"""
+cursor = [1, 1]
+expect = """
+int w = width;
+long n = count;
+float r = ratio;
+"""
+par = "da( j . j ."
+
+[[rep]]
+goal = "Retitle the site `Kiln`, described as `A Vim trainer`."
+start = """
+title = "Anneal"
+description = "Personal Rust practice"
+"""
+cursor = [1, 1]
+expect = """
+title = "Kiln"
+description = "A Vim trainer"
+"""
+par = 'ci" "Kiln" <Esc> j ci" "A Vim trainer" <Esc>'

@@ -1,0 +1,100 @@
+id = "vim-basics/18"
+title = "Yank and put"
+kind = "learn"
+new_keys = ["y", "yy", "p", "P"]
+guided = 3
+why = """
+`y` copies (yanks) what a motion covers and `yy` copies the line. `p` puts after the cursor, `P` before it;
+whole lines go below or above the current one. Deleted text is kept too, so `dd p` moves a line down.
+"""
+config_note = "In your LazyVim, yanky handles `p` and `P`: after a put, `[y` and `]y` cycle through earlier yanks."
+
+[[rep]]
+goal = "Duplicate the `assert_eq!` line."
+start = """
+#[test]
+fn parses() {
+    assert_eq!(parse("1"), 1);
+}
+"""
+cursor = [3, 9]
+expect = """
+#[test]
+fn parses() {
+    assert_eq!(parse("1"), 1);
+    assert_eq!(parse("1"), 1);
+}
+"""
+par = "yy p"
+
+[[rep]]
+goal = "Swap the two lines: `a` has to exist before `b` uses it."
+start = """
+let b = a + 1;
+let a = 1;
+"""
+cursor = [1, 1]
+expect = """
+let a = 1;
+let b = a + 1;
+"""
+par = "dd p"
+
+[[rep]]
+goal = "Copy `self.` and put it before `count`."
+start = "self.total += count;\n"
+cursor = [1, 1]
+expect = "self.total += self.count;\n"
+par = "y2w 4w P"
+
+[[rep]]
+goal = "Add `y` and `z` fields: copy the `x` line twice and change the letter."
+start = """
+struct Point {
+    x: f64,
+}
+"""
+cursor = [2, 5]
+expect = """
+struct Point {
+    x: f64,
+    y: f64,
+    z: f64,
+}
+"""
+par = "yy p ry p rz"
+
+[[rep]]
+goal = "Make both fields public: yank `pub ` from the first line and put it before each field."
+start = """
+pub struct User {
+    id: u64,
+    name: String,
+}
+"""
+cursor = [1, 1]
+expect = """
+pub struct User {
+    pub id: u64,
+    pub name: String,
+}
+"""
+par = "yw 4w P j b ."
+
+[[rep]]
+goal = "Copy the derive line above `struct Size` too."
+start = """
+#[derive(Debug, Clone)]
+struct Point { x: i32, y: i32 }
+
+struct Size { w: i32, h: i32 }
+"""
+cursor = [1, 1]
+expect = """
+#[derive(Debug, Clone)]
+struct Point { x: i32, y: i32 }
+
+#[derive(Debug, Clone)]
+struct Size { w: i32, h: i32 }
+"""
+par = "yy G P"

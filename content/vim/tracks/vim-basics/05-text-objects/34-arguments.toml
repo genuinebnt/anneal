@@ -1,0 +1,58 @@
+id = "vim-basics/34"
+title = "Arguments"
+kind = "practice"
+new_keys = []
+why = """
+No new keys: arguments are words, WORDs and bracket contents. To swap a word with the one before it, `daw`
+takes it with its space, `b` goes back a word and `P` puts it in front. Par is the fewest keys, moves included.
+"""
+
+[[rep]]
+goal = "Build before you test: swap `build` and `test`."
+start = "release: test build package\n"
+cursor = [1, 16]
+expect = "release: build test package\n"
+par = "daw b P"
+
+[[rep]]
+goal = "`foldr` takes the function first: swap `(+)` and `0`."
+start = "total = foldr 0 (+) xs\n"
+cursor = [1, 18]
+expect = "total = foldr (+) 0 xs\n"
+par = "daw b P"
+
+[[rep]]
+goal = "The request is built already: send `req` instead of all five arguments."
+start = "resp = session.send(prepare(\"GET\", url, None, headers, 30))\n"
+cursor = [1, 1]
+expect = "resp = session.send(req)\n"
+par = 'ci( "req" <Esc>'
+
+[[rep]]
+goal = "Drop `--verbose`."
+start = "cargo build --release --verbose --locked\n"
+cursor = [1, 1]
+expect = "cargo build --release --locked\n"
+par = "fv daW"
+
+[[rep]]
+goal = "The context is global now: delete it, and the space after it, from all three calls."
+start = """
+log(&ctx, "starting");
+fetch(ctx.clone(), url);
+spawn(Arc::clone(&ctx), job);
+"""
+cursor = [1, 1]
+expect = """
+log("starting");
+fetch(url);
+spawn(job);
+"""
+par = "4l df<Space> 5w . j ."
+
+[[rep]]
+goal = "Width first: swap `solid` and `1px`."
+start = "border: solid 1px #ccc;\n"
+cursor = [1, 15]
+expect = "border: 1px solid #ccc;\n"
+par = "daw b P"

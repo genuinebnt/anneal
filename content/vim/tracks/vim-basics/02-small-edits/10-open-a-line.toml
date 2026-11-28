@@ -1,0 +1,132 @@
+id = "vim-basics/10"
+title = "Open a line"
+kind = "learn"
+new_keys = ["o", "O"]
+guided = 3
+why = """
+`o` opens a new line below the cursor and enters Insert mode; `O` opens one above. It works from any column,
+and Neovim has `autoindent` on, so the new line starts at the indent of the line you were on. It is one key
+where `A` and Enter would be two.
+"""
+
+[[rep]]
+goal = "Print `x` on a new line below the `let`."
+start = """
+fn main() {
+    let x = 5;
+}
+"""
+cursor = [2, 5]
+expect = """
+fn main() {
+    let x = 5;
+    println!("{x}");
+}
+"""
+par = 'o "println!(\"{x}\");" <Esc>'
+
+[[rep]]
+goal = "Add a doc comment above the function: `/// Area of a circle.`"
+start = """
+fn area(r: f64) -> f64 {
+    3.14 * r * r
+}
+"""
+cursor = [1, 4]
+expect = """
+/// Area of a circle.
+fn area(r: f64) -> f64 {
+    3.14 * r * r
+}
+"""
+par = 'O "/// Area of a circle." <Esc>'
+
+[[rep]]
+goal = "Add a `cargo clippy` step after the test step; the indent comes for free."
+start = """
+steps:
+  - run: cargo build
+  - run: cargo test
+"""
+cursor = [3, 10]
+expect = """
+steps:
+  - run: cargo build
+  - run: cargo test
+  - run: cargo clippy
+"""
+par = 'o "- run: cargo clippy" <Esc>'
+
+[[rep]]
+goal = "Mark both functions as tests: `#[test]` above each."
+start = """
+mod tests {
+    use super::*;
+
+    fn adds() {
+        assert_eq!(add(1, 2), 3);
+    }
+
+    fn subtracts() {
+        assert_eq!(sub(3, 2), 1);
+    }
+}
+"""
+cursor = [4, 8]
+expect = """
+mod tests {
+    use super::*;
+
+    #[test]
+    fn adds() {
+        assert_eq!(add(1, 2), 3);
+    }
+
+    #[test]
+    fn subtracts() {
+        assert_eq!(sub(3, 2), 1);
+    }
+}
+"""
+par = 'O "#[test]" <Esc> 5j O "#[test]" <Esc>'
+
+[[rep]]
+goal = "Put an empty line above `[dependencies]` and above `[dev-dependencies]`."
+start = """
+[package]
+name = "anneal"
+[dependencies]
+serde = "1"
+[dev-dependencies]
+proptest = "1"
+"""
+cursor = [2, 1]
+expect = """
+[package]
+name = "anneal"
+
+[dependencies]
+serde = "1"
+
+[dev-dependencies]
+proptest = "1"
+"""
+par = "o <Esc> j j o <Esc>"
+
+[[rep]]
+goal = "Add `use std::fmt;` as the first line."
+start = """
+struct Point {
+    x: i32,
+    y: i32,
+}
+"""
+cursor = [3, 5]
+expect = """
+use std::fmt;
+struct Point {
+    x: i32,
+    y: i32,
+}
+"""
+par = 'gg O "use std::fmt;" <Esc>'

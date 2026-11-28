@@ -1,0 +1,73 @@
+id = "vim-basics/31"
+title = "A word, inner and around"
+kind = "learn"
+new_keys = ["iw", "aw", "iW", "aW"]
+guided = 3
+why = """
+After an operator, `iw` is the word under the cursor and `aw` the word with the space after it, wherever the
+cursor sits inside it. `iW` and `aW` do the same for a WORD: everything between spaces, so
+`user.profile.avatarUrl` is one WORD and five words. `ciw` and `daw` work from the middle, and `.` repeats
+them from the middle too.
+"""
+
+[[rep]]
+goal = "Rename `total_count` to `n`; the cursor is in the middle of it."
+start = "let total_count = items.len();\n"
+cursor = [1, 11]
+expect = "let n = items.len();\n"
+par = 'ciw "n" <Esc>'
+
+[[rep]]
+goal = "Delete the doubled `the`."
+start = "// Returns the the parsed value.\n"
+cursor = [1, 17]
+expect = "// Returns the parsed value.\n"
+par = "daw"
+
+[[rep]]
+goal = "Replace `user.profile.avatarUrl` with `url`."
+start = "img.src = user.profile.avatarUrl ?? fallback;\n"
+cursor = [1, 16]
+expect = "img.src = url ?? fallback;\n"
+par = 'ciW "url" <Esc>'
+
+[[rep]]
+goal = "Drop `--no-verify`, so the hooks run."
+start = "git commit --no-verify -m \"wip\"\n"
+cursor = [1, 17]
+expect = "git commit -m \"wip\"\n"
+par = "daW"
+
+[[rep]]
+goal = "Remove `async` from all three methods."
+start = """
+trait Store {
+    async fn load(&self) -> Data;
+    async fn save(&self, d: Data);
+    async fn sync(&self);
+}
+"""
+cursor = [2, 7]
+expect = """
+trait Store {
+    fn load(&self) -> Data;
+    fn save(&self, d: Data);
+    fn sync(&self);
+}
+"""
+par = "daw j . j ."
+
+[[rep]]
+goal = "Use `$DATA_DIR` for the path on all three lines."
+start = """
+mkdir -p /var/lib/anneal/data
+chown anneal /var/lib/anneal/data
+chmod 700 /var/lib/anneal/data
+"""
+cursor = [1, 20]
+expect = """
+mkdir -p $DATA_DIR
+chown anneal $DATA_DIR
+chmod 700 $DATA_DIR
+"""
+par = 'ciW "$DATA_DIR" <Esc> j . j .'

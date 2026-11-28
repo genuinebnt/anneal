@@ -1,0 +1,66 @@
+id = "vim-basics/39"
+title = "Test: text objects"
+kind = "test"
+new_keys = []
+why = "Every key from this section, no hints. Three stars or more marks the section as done."
+
+[[rep]]
+goal = "Rename `retries` to `attempts` on both lines."
+start = """
+let retries = config.retries.unwrap_or(3);
+for _ in 0..retries {
+"""
+cursor = [1, 8]
+expect = """
+let attempts = config.retries.unwrap_or(3);
+for _ in 0..attempts {
+"""
+par = 'ciw "attempts" <Esc> j w .'
+
+[[rep]]
+goal = "Print only the name: the format string becomes `{}`."
+start = "println!(\"Hello, {}!\", user.name);\n"
+cursor = [1, 1]
+expect = "println!(\"{}\", user.name);\n"
+par = 'ci" "{}" <Esc>'
+
+[[rep]]
+goal = "Call `render` with no arguments."
+start = "let html = render(&template, &context, Options::default());\n"
+cursor = [1, 1]
+expect = "let html = render();\n"
+par = "di("
+
+[[rep]]
+goal = "Rename both buttons `Save`."
+start = """
+<button type="submit">Submit form</button>
+<button type="button">Store draft</button>
+"""
+cursor = [1, 1]
+expect = """
+<button type="submit">Save</button>
+<button type="button">Save</button>
+"""
+par = 'cit "Save" <Esc> j .'
+
+[[rep]]
+goal = "Delete the commented-out block and the empty line after it."
+start = """
+import os
+
+# import sys
+# import json
+# import time
+
+def main():
+    print(os.getcwd())
+"""
+cursor = [4, 3]
+expect = """
+import os
+
+def main():
+    print(os.getcwd())
+"""
+par = "dap"

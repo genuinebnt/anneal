@@ -1,0 +1,26 @@
+id = "vim-basics/38"
+title = "Rewrite a call"
+kind = "golf"
+new_keys = []
+why = "One call, several changes, every key so far. Name what you change (a string, the inside of brackets, a word) instead of measuring it. Par is the fewest keys."
+
+[[rep]]
+goal = "Request `&url` and ask for `application/json`."
+start = "let resp = client.get(&format!(\"{}/users/{}\", base, id)).header(\"Accept\", \"text/plain\").send().await?;\n"
+cursor = [1, 1]
+expect = "let resp = client.get(&url).header(\"Accept\", \"application/json\").send().await?;\n"
+par = 'ci( "&url" <Esc> f/ ci" "application/json" <Esc>'
+
+[[rep]]
+goal = "Read the clean 2026 file, split on `,`, and drop the other options."
+start = "df = pd.read_csv(\"data/raw/events_2025.csv\", sep=\";\", encoding=\"latin-1\", low_memory=False)\n"
+cursor = [1, 1]
+expect = "df = pd.read_csv(\"data/clean/events_2026.csv\", sep=\",\")\n"
+par = '8w cw "clean" <Esc> f5 r6 f; r, e dt)'
+
+[[rep]]
+goal = "Fetch `url` with only the `cache` option."
+start = "await fetch(`${API}/items?limit=${limit}`, { method: \"GET\", cache: \"no-store\", headers: { Accept: \"application/json\" } });\n"
+cursor = [1, 1]
+expect = "await fetch(url, { cache: \"no-store\" });\n"
+par = 'ca` "url" <Esc> fm dtc f, df}'

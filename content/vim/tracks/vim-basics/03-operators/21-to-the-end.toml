@@ -1,0 +1,91 @@
+id = "vim-basics/21"
+title = "To the end of the line"
+kind = "learn"
+new_keys = ["D", "C", "Y"]
+guided = 3
+why = """
+`D` deletes to the end of the line, `C` changes to the end of it, and `Y` yanks to the end of it: one key
+each for `d$`, `c$` and `y$`. In Neovim `Y` is `y$`; in classic Vim it yanks the whole line, like `yy`.
+"""
+
+[[rep]]
+goal = "Delete the comment and the space before it."
+start = "let port = 8080; // TODO read it from the environment\n"
+cursor = [1, 1]
+expect = "let port = 8080;\n"
+par = "5e l D"
+
+[[rep]]
+goal = "Build the message with `n.to_string()` instead of `format!`."
+start = "let msg = format!(\"{}\", n);\n"
+cursor = [1, 1]
+expect = "let msg = n.to_string();\n"
+par = '3w C "n.to_string();" <Esc>'
+
+[[rep]]
+goal = "Copy the URL from the cursor to the end of the line, and put it after `TEST_DATABASE_URL=`."
+start = """
+DATABASE_URL=postgres://localhost/anneal
+TEST_DATABASE_URL=
+"""
+cursor = [1, 14]
+expect = """
+DATABASE_URL=postgres://localhost/anneal
+TEST_DATABASE_URL=postgres://localhost/anneal
+"""
+par = "Y j $ p"
+
+[[rep]]
+goal = "Delete the three secret values; keep each `=`."
+start = """
+export API_KEY=k_93fd02
+export API_SECRET=s_1c8e77
+export API_TOKEN=t_5ab9d4
+"""
+cursor = [1, 1]
+expect = """
+export API_KEY=
+export API_SECRET=
+export API_TOKEN=
+"""
+par = "3w D 4w . j ."
+
+[[rep]]
+goal = "Every arm returns `\"error\",` now."
+start = """
+match code {
+    404 => "not found",
+    500 => "server error",
+    503 => "unavailable",
+}
+"""
+cursor = [2, 12]
+expect = """
+match code {
+    404 => "error",
+    500 => "error",
+    503 => "error",
+}
+"""
+par = 'C "\"error\"," <Esc> 3w . 3w .'
+
+[[rep]]
+goal = "Give `web` and `docs` the same base URL as `api`: yank it with its leading space."
+start = """
+api:
+  base_url: https://api.example.com/v2
+web:
+  base_url:
+docs:
+  base_url:
+"""
+cursor = [2, 1]
+expect = """
+api:
+  base_url: https://api.example.com/v2
+web:
+  base_url: https://api.example.com/v2
+docs:
+  base_url: https://api.example.com/v2
+"""
+par = "2e l Y 2j p G ."

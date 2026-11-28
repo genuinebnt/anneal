@@ -1,0 +1,52 @@
+id = "vim-basics/25"
+title = "Till a character"
+kind = "learn"
+new_keys = ["t", "T"]
+guided = 3
+why = """
+`t` stops one character before the match and `T` (backwards) one character after it. On their own they reach
+the letter next to a rare character; with an operator they are the everyday tool: `ct"` changes the rest of
+a string and `dt)` empties the arguments, without touching the quote or the bracket.
+"""
+
+[[rep]]
+goal = "Onto the `r` just before `Url`."
+start = "const src = user.profile.avatarUrl;\n"
+cursor = [1, 1]
+target = [1, 31]
+par = "tU"
+
+[[rep]]
+goal = "Back onto `text`, just after the last `_`."
+start = "let n = parse_count(input_text, Mode::Strict);\n"
+cursor = [1, 46]
+target = [1, 27]
+par = "T_"
+
+[[rep]]
+goal = "Shorten the message to `bad config`; keep the quotes."
+start = "panic!(\"could not read the config file at the given path\");\n"
+cursor = [1, 1]
+expect = "panic!(\"bad config\");\n"
+par = '2w ct" "bad config" <Esc>'
+
+[[rep]]
+goal = "Point both links at `#` until the pages exist."
+start = "See the [guide](https://anneal.dev/docs/guide) and the [API](https://anneal.dev/docs/api/v2).\n"
+cursor = [1, 1]
+expect = "See the [guide](#) and the [API](#).\n"
+par = '5w ct) "#" <Esc> 6w .'
+
+[[rep]]
+goal = "Set `host` and `port` to `None`; keep `user`."
+start = "connect(host=\"db.internal\", port=5432, user=\"anneal\")\n"
+cursor = [1, 1]
+expect = "connect(host=None, port=None, user=\"anneal\")\n"
+par = 'f" ct, "None" <Esc> f5 .'
+
+[[rep]]
+goal = "Blank out the three values before you commit the file; keep the quotes."
+start = "{ \"host\": \"db.internal\", \"user\": \"app\", \"password\": \"hunter2\" }\n"
+cursor = [1, 1]
+expect = "{ \"host\": \"\", \"user\": \"\", \"password\": \"\" }\n"
+par = '5w dt" 5w . 5w .'

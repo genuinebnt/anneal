@@ -1,0 +1,129 @@
+id = "vim-basics/14"
+title = "Do it again"
+kind = "learn"
+new_keys = ["."]
+guided = 3
+why = """
+`.` repeats the last change: an `A` with its text, an `r*`, an `8~`, an `x`. Make the edit once, move, press
+`.`. When the same fix appears in several places, this is the cheapest way through them.
+"""
+
+[[rep]]
+goal = "End all three statements with `;`."
+start = """
+fn main() {
+    let a = 1
+    let b = 2
+    println!("{}", a + b)
+}
+"""
+cursor = [2, 5]
+expect = """
+fn main() {
+    let a = 1;
+    let b = 2;
+    println!("{}", a + b);
+}
+"""
+par = 'A ";" <Esc> j . j .'
+
+[[rep]]
+goal = "Turn all four bullets into `*`."
+start = """
+- build
+- test
+- lint
+- ship
+"""
+cursor = [1, 1]
+expect = """
+* build
+* test
+* lint
+* ship
+"""
+par = "r* j . j . j ."
+
+[[rep]]
+goal = "Comment out the three debug lines with `// `."
+start = """
+fn run(cfg: &Config) {
+    println!("{cfg:?}");
+    dbg!(cfg.port);
+    eprintln!("starting");
+    serve(cfg);
+}
+"""
+cursor = [2, 9]
+expect = """
+fn run(cfg: &Config) {
+    // println!("{cfg:?}");
+    // dbg!(cfg.port);
+    // eprintln!("starting");
+    serve(cfg);
+}
+"""
+par = 'I "// " <Esc> j . j .'
+
+[[rep]]
+goal = "Mark both functions as tests: `#[test]` above each."
+start = """
+mod tests {
+    use super::*;
+
+    fn adds() {
+        assert_eq!(add(1, 2), 3);
+    }
+
+    fn subtracts() {
+        assert_eq!(sub(3, 2), 1);
+    }
+}
+"""
+cursor = [4, 8]
+expect = """
+mod tests {
+    use super::*;
+
+    #[test]
+    fn adds() {
+        assert_eq!(add(1, 2), 3);
+    }
+
+    #[test]
+    fn subtracts() {
+        assert_eq!(sub(3, 2), 1);
+    }
+}
+"""
+par = 'O "#[test]" <Esc> 5j .'
+
+[[rep]]
+goal = "Python needs no `;`: delete all three."
+start = """
+x = 1;
+y = 2;
+z = x + y;
+"""
+cursor = [1, 1]
+expect = """
+x = 1
+y = 2
+z = x + y
+"""
+par = "$ x j $ . j $ ."
+
+[[rep]]
+goal = "Constants are upper case: fix all three names."
+start = """
+const max_size: usize = 64;
+const min_size: usize = 8;
+const def_size: usize = 16;
+"""
+cursor = [1, 7]
+expect = """
+const MAX_SIZE: usize = 64;
+const MIN_SIZE: usize = 8;
+const DEF_SIZE: usize = 16;
+"""
+par = "8~ j b . j b ."

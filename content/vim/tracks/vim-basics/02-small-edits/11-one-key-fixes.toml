@@ -1,0 +1,67 @@
+id = "vim-basics/11"
+title = "One-key fixes"
+kind = "learn"
+new_keys = ["x", "r", "~", "X"]
+guided = 3
+why = """
+`x` deletes the character under the cursor and `X` the one before it. `r` replaces the character under the
+cursor with the next key you type and stays in Normal mode; `~` flips its case and steps right, so `8~` flips
+eight. (`s` deletes the character and enters Insert mode; it is not drilled here.)
+"""
+config_note = "In your LazyVim, `s` and `S` are leap (jump to a spot on the screen), not substitute."
+
+[[rep]]
+goal = "Delete the extra `s` in `itemss`."
+start = "let count = itemss.len();\n"
+cursor = [1, 13]
+expect = "let count = items.len();\n"
+par = "e x"
+
+[[rep]]
+goal = "The delta is a difference: replace the `+` with `-`."
+start = "let delta = total + spent;\n"
+cursor = [1, 1]
+expect = "let delta = total - spent;\n"
+par = "4w r-"
+
+[[rep]]
+goal = "Capitalize the heading."
+start = "# getting started\n"
+cursor = [1, 1]
+expect = "# Getting started\n"
+par = "w ~"
+
+[[rep]]
+goal = "Delete the space before the `;`."
+start = "let n = items.len() ;\n"
+cursor = [1, 1]
+expect = "let n = items.len();\n"
+par = "$ X"
+
+[[rep]]
+goal = "Turn all three bullets into `*`."
+start = """
+- build
+- test
+- ship
+"""
+cursor = [1, 1]
+expect = """
+* build
+* test
+* ship
+"""
+par = "r* j r* j r*"
+
+[[rep]]
+goal = "Constants are upper case: fix both names."
+start = """
+const max_size: usize = 64;
+const min_size: usize = 8;
+"""
+cursor = [1, 7]
+expect = """
+const MAX_SIZE: usize = 64;
+const MIN_SIZE: usize = 8;
+"""
+par = "8~ j b 8~"

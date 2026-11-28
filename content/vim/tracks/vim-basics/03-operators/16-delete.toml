@@ -1,0 +1,114 @@
+id = "vim-basics/16"
+title = "Delete with a motion"
+kind = "learn"
+new_keys = ["d", "dw", "dd"]
+guided = 3
+why = """
+`d` is an operator: it waits for a motion and deletes the text the motion moves over. `dw` deletes to the
+start of the next word, `d$` to the end of the line, `dG` to the end of the file, and `dd` the whole line.
+Every motion you know is now also a way to delete, and `.` repeats the whole thing.
+"""
+
+[[rep]]
+goal = "Delete `protected ` so the field is public."
+start = """
+class User {
+  protected name: string;
+}
+"""
+cursor = [2, 3]
+expect = """
+class User {
+  name: string;
+}
+"""
+par = "dw"
+
+[[rep]]
+goal = "Delete the debug print."
+start = """
+fn area(r: f64) -> f64 {
+    println!("debug {r}");
+    3.14 * r * r
+}
+"""
+cursor = [2, 10]
+expect = """
+fn area(r: f64) -> f64 {
+    3.14 * r * r
+}
+"""
+par = "dd"
+
+[[rep]]
+goal = "Delete the comment and the space before it."
+start = "let port = 8080; // TODO read it from the environment\n"
+cursor = [1, 1]
+expect = "let port = 8080;\n"
+par = "5e l d$"
+
+[[rep]]
+goal = "Delete the three access modifiers."
+start = """
+class User {
+  public name: string;
+  private age: number;
+  protected id: string;
+}
+"""
+cursor = [2, 3]
+expect = """
+class User {
+  name: string;
+  age: number;
+  id: string;
+}
+"""
+par = "dw j . j ."
+
+[[rep]]
+goal = "Delete all three debug prints."
+start = """
+fn total(xs: &[i32]) -> i32 {
+    println!("start");
+    let mut t = 0;
+    println!("loop");
+    for x in xs {
+        t += x;
+    }
+    println!("end");
+    t
+}
+"""
+cursor = [2, 5]
+expect = """
+fn total(xs: &[i32]) -> i32 {
+    let mut t = 0;
+    for x in xs {
+        t += x;
+    }
+    t
+}
+"""
+par = "dd j . 3j ."
+
+[[rep]]
+goal = "Delete the test module and the empty line above it: everything to the end of the file."
+start = """
+pub fn add(a: i32, b: i32) -> i32 {
+    a + b
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn adds() { assert_eq!(super::add(1, 2), 3); }
+}
+"""
+cursor = [4, 1]
+expect = """
+pub fn add(a: i32, b: i32) -> i32 {
+    a + b
+}
+"""
+par = "dG"
