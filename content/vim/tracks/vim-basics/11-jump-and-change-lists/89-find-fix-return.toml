@@ -8,38 +8,38 @@ an edit, `` `^ `` after typing, and a search offset to land next to the thing yo
 """
 
 [[rep]]
-goal = "Bind to the VPS address from the comment at the bottom."
+goal = "Fill the empty description with the text after `anneal-cli: ` in the release message."
 start = """
-import uvicorn
+[package]
+name = "anneal-cli"
+description = ""
 
-if __name__ == "__main__":
-    uvicorn.run("app:api", host="", port=8080)
-
-# bind address for the VPS: 10.0.0.12
+[package.metadata.release]
+tag-message = "anneal-cli: run Vim tutor reps from your own Neovim"
 """
-cursor = [4, 34]
+cursor = [3, 16]
 expect = """
-import uvicorn
+[package]
+name = "anneal-cli"
+description = "run Vim tutor reps from your own Neovim"
 
-if __name__ == "__main__":
-    uvicorn.run("app:api", host="10.0.0.12", port=8080)
-
-# bind address for the VPS: 10.0.0.12
+[package.metadata.release]
+tag-message = "anneal-cli: run Vim tutor reps from your own Neovim"
 """
-par = "G yiW <C-o> P"
+par = 'L fr yt" <C-o> P'
 
 [[rep]]
-goal = "Sort by the key the comment gives instead of `TODO`."
+goal = "Start the cursor at the centre of the board, from the comment below, instead of `TODO`."
 start = """
-// sorted by: (a.priority, a.created_at)
-jobs.sort_by_key(|a| TODO);
+let start = Point::new(TODO);
+// centre of the board: (BOARD_W / 2, BOARD_H / 2)
 """
-cursor = [2, 22]
+cursor = [1, 24]
 expect = """
-// sorted by: (a.priority, a.created_at)
-jobs.sort_by_key(|a| (a.priority, a.created_at));
+let start = Point::new(BOARD_W / 2, BOARD_H / 2);
+// centre of the board: (BOARD_W / 2, BOARD_H / 2)
 """
-par = "diw k ya( g; P"
+par = "di( j yi( g; P"
 
 [[rep]]
 goal = "Comment out the line after each `TODO(remove)`, at its own indent."
@@ -77,11 +77,15 @@ goal = "Select only the listed fields: type `, ` before the `)`, then copy the t
 start = """
 # fields: ("id", "email", "created_at")
 rows = db.select("users")
+
+db.close()
 """
 cursor = [2, 25]
 expect = """
 # fields: ("id", "email", "created_at")
 rows = db.select("users", ("id", "email", "created_at"))
+
+db.close()
 """
 par = 'i ", " <Esc> k ya( `^ P'
 

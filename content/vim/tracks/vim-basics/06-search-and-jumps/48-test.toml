@@ -1,0 +1,131 @@
+id = "vim-basics/48"
+title = "Test: search and jumps"
+kind = "test"
+new_keys = []
+why = "Every key from this section, no hints. Three stars or more marks the section as done."
+
+[[rep]]
+goal = "Back up onto `Args`."
+start = """
+package main
+
+import (
+	"fmt"
+	"os"
+)
+
+func main() {
+	path := os.Args[1]
+	data, err := os.ReadFile(path)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	fmt.Println(len(data))
+}
+"""
+cursor = [16, 2]
+target = [9, 13]
+par = '? "A" <CR>'
+
+[[rep]]
+goal = "Rename `trimmed` to `s`, starting from its last use."
+start = """
+fn parse_port(raw: &str) -> Option<u16> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    trimmed.parse().ok()
+}
+"""
+cursor = [6, 5]
+expect = """
+fn parse_port(raw: &str) -> Option<u16> {
+    let s = raw.trim();
+    if s.is_empty() {
+        return None;
+    }
+    s.parse().ok()
+}
+"""
+par = '# cw "s" <Esc> n . n .'
+
+[[rep]]
+goal = "Turn off retries: replace the whole `retry` object with `null`."
+start = """
+{
+  "name": "relay",
+  "retry": {
+    "attempts": 5,
+    "backoff": { "base_ms": 100, "max_ms": 5000 }
+  },
+  "log": "info"
+}
+"""
+cursor = [3, 12]
+expect = """
+{
+  "name": "relay",
+  "retry": null,
+  "log": "info"
+}
+"""
+par = 'c% "null" <Esc>'
+
+[[rep]]
+goal = "Up onto the blank line above `test()`."
+start = """
+#!/usr/bin/env bash
+set -euo pipefail
+
+build() {
+    cargo build --release
+}
+
+test() {
+    cargo test --workspace
+}
+
+deploy() {
+    rsync -a target/release/relay "$HOST:/opt/relay/"
+    ssh "$HOST" systemctl restart relay
+}
+"""
+cursor = [14, 5]
+target = [7, 1]
+par = '{ {'
+
+[[rep]]
+goal = "Remove the `--verbose` option: it is the middle line on the screen."
+start = """
+# relay
+
+## Usage
+    relay --listen 0.0.0.0:9000 --to db:5432
+## Options
+    --retries N   retry a failed connect N times
+    --verbose     log every packet
+    --timeout S   give up after S seconds
+## Contributing
+Pull requests welcome; run `cargo test` first.
+Open an issue before large changes.
+## Licence
+MIT
+"""
+cursor = [1, 1]
+expect = """
+# relay
+
+## Usage
+    relay --listen 0.0.0.0:9000 --to db:5432
+## Options
+    --retries N   retry a failed connect N times
+    --timeout S   give up after S seconds
+## Contributing
+Pull requests welcome; run `cargo test` first.
+Open an issue before large changes.
+## Licence
+MIT
+"""
+par = 'M dd'

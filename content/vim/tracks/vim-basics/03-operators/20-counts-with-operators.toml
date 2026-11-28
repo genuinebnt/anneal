@@ -1,12 +1,12 @@
 id = "vim-basics/20"
 title = "Counts with operators"
 kind = "learn"
-new_keys = ["d{n}w", "{n}dd", "c{n}w"]
+new_keys = ["{n}dd", "{n}cc", "d{n}w"]
 guided = 3
 why = """
-A count goes with the motion or the operator: `d3w` deletes three words, `3dd` three lines, `c2w` changes two
-words. Count words, not characters, and `.` repeats the whole command, count included, wherever the words are
-longer or shorter. (`dj` also deletes two lines, this one and the next.)
+A count before a line command repeats it: `3dd` deletes three lines, `2cc` replaces two with one. A count
+before the motion counts the motion: `d3w` deletes three words, `c2w` changes two. Count words, not
+characters, and `.` repeats the whole command, count included, wherever the words are longer or shorter.
 """
 
 [[rep]]
@@ -37,11 +37,20 @@ fn main() {
 par = "3dd"
 
 [[rep]]
-goal = "It retries once now: change `three times` to `once`."
-start = "# Retries the request three times before failing.\n"
-cursor = [1, 23]
-expect = "# Retries the request once before failing.\n"
-par = 'c2w "once" <Esc>'
+goal = "Use the library's `PI`: replace both body lines with `std::f64::consts::PI * r * r`."
+start = """
+fn area(r: f64) -> f64 {
+    let pi = 3.14159;
+    pi * r * r
+}
+"""
+cursor = [2, 5]
+expect = """
+fn area(r: f64) -> f64 {
+    std::f64::consts::PI * r * r
+}
+"""
+par = '2cc "std::f64::consts::PI * r * r" <Esc>'
 
 [[rep]]
 goal = "Delete `pub(crate) ` from all three fields."
@@ -67,11 +76,11 @@ goal = "Delete the three type hints, `: list`, `: float` and `: bool`."
 start = "def plot(xs: list, scale: float, log: bool):\n"
 cursor = [1, 1]
 expect = "def plot(xs, scale, log):\n"
-par = "4w d2w 2w . 2w ."
+par = "4w d2w w w . w w ."
 
 [[rep]]
-goal = "Select only `id`: change `name, email` to `id`."
-start = "SELECT name, email FROM users;\n"
-cursor = [1, 1]
-expect = "SELECT id FROM users;\n"
-par = 'w c3w "id" <Esc>'
+goal = "It retries once now: change `three times` to `once`."
+start = "# Retries the request three times before failing.\n"
+cursor = [1, 23]
+expect = "# Retries the request once before failing.\n"
+par = 'c2w "once" <Esc>'

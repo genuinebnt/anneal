@@ -4,7 +4,7 @@ kind = "golf"
 new_keys = []
 why = """
 Each rep is a small refactor in two command lines. Pick the order with care: `Ctrl-r Ctrl-w` needs the cursor on
-the name, and `:g` and `:m` move the cursor, so rename first. Par is the fewest keys.
+the name, and `:g` and `:m` move the cursor, so rename first. Par is the easiest fast route.
 """
 
 [[rep]]

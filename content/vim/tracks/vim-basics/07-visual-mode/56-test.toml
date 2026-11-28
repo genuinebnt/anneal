@@ -1,0 +1,94 @@
+id = "vim-basics/56"
+title = "Test: visual mode"
+kind = "test"
+new_keys = []
+why = "Every key from this section, no hints. Three stars or more marks the section as done."
+
+[[rep]]
+goal = "Make the replica use `PgPool::connect` too."
+start = """
+let primary = PgPool::connect(&cfg.primary_url).await?;
+let replica = connect_slow(&cfg.replica_url).await?;
+"""
+cursor = [1, 15]
+expect = """
+let primary = PgPool::connect(&cfg.primary_url).await?;
+let replica = PgPool::connect(&cfg.replica_url).await?;
+"""
+par = 'yt( j vt(p'
+
+[[rep]]
+goal = "Indent the two lines inside the `if`."
+start = """
+func handle(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+	http.Error(w, "method not allowed", 405)
+	return
+	}
+}
+"""
+cursor = [3, 2]
+expect = """
+func handle(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "method not allowed", 405)
+		return
+	}
+}
+"""
+par = '>j'
+
+[[rep]]
+goal = "Make every flag bold."
+start = """
+Flags:
+- verbose
+- dry-run
+- force
+"""
+cursor = [2, 3]
+expect = """
+Flags:
+- **verbose**
+- **dry-run**
+- **force**
+"""
+par = '<C-v> G I "**" <Esc> gv $A "**" <Esc>'
+
+[[rep]]
+goal = "End every import with `;`."
+start = """
+import a from "./a"
+import b from "./b"
+import { c, d } from "./cd"
+import e from "../shared/e"
+
+export default { a, b, c, d, e };
+"""
+cursor = [1, 1]
+expect = """
+import a from "./a";
+import b from "./b";
+import { c, d } from "./cd";
+import e from "../shared/e";
+
+export default { a, b, c, d, e };
+"""
+par = '<C-v> 3j $A ";" <Esc>'
+
+[[rep]]
+goal = "Uppercase the country codes."
+start = """
+de  Germany
+fr  France
+it  Italy
+es  Spain
+"""
+cursor = [1, 1]
+expect = """
+DE  Germany
+FR  France
+IT  Italy
+ES  Spain
+"""
+par = '<C-v> l G U'

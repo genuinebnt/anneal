@@ -11,39 +11,33 @@ why = """
 [[rep]]
 goal = "End all three statements with `;`."
 start = """
-fn main() {
-    let a = 1
-    let b = 2
-    println!("{}", a + b)
-}
-"""
-cursor = [2, 5]
-expect = """
-fn main() {
-    let a = 1;
-    let b = 2;
-    println!("{}", a + b);
-}
-"""
-par = 'A ";" <Esc> j . j .'
-
-[[rep]]
-goal = "Turn all four bullets into `*`."
-start = """
-- build
-- test
-- lint
-- ship
+const host = "localhost"
+const port = 8080
+export default { host, port }
 """
 cursor = [1, 1]
 expect = """
-* build
-* test
-* lint
-* ship
+const host = "localhost";
+const port = 8080;
+export default { host, port };
 """
-par = "r* j . j . j ."
-
+par = 'A ";" <Esc> j . j .'
+[[rep]]
+goal = "Uncomment all four imports: delete each `#`."
+start = """
+#import os
+#import sys
+#import json
+#import time
+"""
+cursor = [1, 1]
+expect = """
+import os
+import sys
+import json
+import time
+"""
+par = "x j . j . j ."
 [[rep]]
 goal = "Comment out the three debug lines with `// `."
 start = """
@@ -66,64 +60,52 @@ fn run(cfg: &Config) {
 par = 'I "// " <Esc> j . j .'
 
 [[rep]]
-goal = "Mark both functions as tests: `#[test]` above each."
+goal = "Make both methods static: `@staticmethod` above each."
 start = """
-mod tests {
-    use super::*;
+class Paths:
+    def home():
+        return "~"
 
-    fn adds() {
-        assert_eq!(add(1, 2), 3);
-    }
-
-    fn subtracts() {
-        assert_eq!(sub(3, 2), 1);
-    }
-}
+    def config():
+        return "~/.config"
 """
-cursor = [4, 8]
+cursor = [2, 5]
 expect = """
-mod tests {
-    use super::*;
+class Paths:
+    @staticmethod
+    def home():
+        return "~"
 
-    #[test]
-    fn adds() {
-        assert_eq!(add(1, 2), 3);
-    }
-
-    #[test]
-    fn subtracts() {
-        assert_eq!(sub(3, 2), 1);
-    }
-}
+    @staticmethod
+    def config():
+        return "~/.config"
 """
-par = 'O "#[test]" <Esc> 5j .'
-
+par = 'O "@staticmethod" <Esc> 4j .'
 [[rep]]
 goal = "Python needs no `;`: delete all three."
 start = """
-x = 1;
-y = 2;
-z = x + y;
+total = 0;
+count = len(items);
+mean = total / count if count else 0;
 """
 cursor = [1, 1]
 expect = """
-x = 1
-y = 2
-z = x + y
+total = 0
+count = len(items)
+mean = total / count if count else 0
 """
 par = "$ x j $ . j $ ."
-
 [[rep]]
-goal = "Constants are upper case: fix all three names."
+goal = "Environment variables are upper case: fix all three names."
 start = """
-const max_size: usize = 64;
-const min_size: usize = 8;
-const def_size: usize = 16;
+export db_host=localhost
+export db_port=5432
+export db_name=anneal
 """
-cursor = [1, 7]
+cursor = [1, 8]
 expect = """
-const MAX_SIZE: usize = 64;
-const MIN_SIZE: usize = 8;
-const DEF_SIZE: usize = 16;
+export DB_HOST=localhost
+export DB_PORT=5432
+export DB_NAME=anneal
 """
-par = "8~ j b . j b ."
+par = "7~ j b . j b ."

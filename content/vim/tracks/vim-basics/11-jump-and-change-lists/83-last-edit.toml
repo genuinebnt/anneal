@@ -13,14 +13,14 @@ placeholder, walk off to copy the real text, `g;`, put it. (`Ctrl-o` does the sa
 goal = "Replace `TODO` with the `Duration::from_secs(30)` from the line above."
 start = """
 const DEFAULT_TIMEOUT: Duration = Duration::from_secs(30);
-const REQUEST_TIMEOUT: Duration = TODO;
+const UPLOAD_REQUEST_TIMEOUT: Duration = TODO;
 """
-cursor = [2, 35]
+cursor = [2, 42]
 expect = """
 const DEFAULT_TIMEOUT: Duration = Duration::from_secs(30);
-const REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
+const UPLOAD_REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
 """
-par = "diw k yt; g; P"
+par = "diw k b yt; g; P"
 
 [[rep]]
 goal = "Replace `TODO` with the condition the comment gives."
@@ -33,7 +33,7 @@ expect = """
 -- active users: WHERE deleted_at IS NULL AND banned = false
 SELECT id, email FROM users WHERE deleted_at IS NULL AND banned = false ORDER BY id;
 """
-par = "diw k b y$ g; P"
+par = "de k b y$ g; P"
 
 [[rep]]
 goal = "Catch the exceptions the comment lists instead of `TODO`."
@@ -56,7 +56,7 @@ def fetch(url):
         except (ConnectionError, TimeoutError):
             sleep(2 ** attempt)
 """
-par = "diw k w w ya( g; P"
+par = "dt: k w w ya( g; P"
 
 [[rep]]
 goal = "Put the path from the comment into the template string."
@@ -69,7 +69,7 @@ expect = """
 // GET /api/v1/users/:id/sessions?active=true
 const url = `/api/v1/users/:id/sessions?active=true`;
 """
-par = "diw k yiW g; P"
+par = "di` k yiW g; P"
 
 [[rep]]
 goal = "Replace both `TODO`s with the shapes from the comments above them."
@@ -101,4 +101,4 @@ expect = """
 # same as dev: ["serde", "tokio", "tracing"]
 features = ["serde", "tokio", "tracing"]
 """
-par = "diw k w w ya[ g; p"
+par = "D k w w ya[ g; p"

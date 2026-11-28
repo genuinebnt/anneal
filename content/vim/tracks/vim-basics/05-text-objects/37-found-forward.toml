@@ -4,72 +4,78 @@ kind = "learn"
 new_keys = ["ci\"", "da("]
 guided = 3
 why = """
-When the cursor is before a string or a bracket pair, `ci"`, `ci(`, `da(` and the rest look ahead on the
-line and act on the first one they find, so you rarely need to move first: from the start of the line,
-`ci"` rewrites the first string. Neovim does this for quotes and for brackets; older Vims only for quotes.
+Text objects look ahead in different ways, and knowing which saves a move. Bracket objects search forward
+past the end of the line: from a comment, `di(` empties the call below it. Tag objects do not look ahead at
+all; they act on the element around the cursor, so step onto the tag first. Quote objects look ahead on the
+line, but with the cursor between two strings `ci"` takes the gap between them (` + `), so step into the string.
 """
-config_note = 'In your LazyVim, mini.ai provides these objects and looks further: past the end of the line to the next string or bracket pair.'
+config_note = 'In your LazyVim, mini.ai provides these objects and looks ahead for all of them, tags and quotes on later lines too; between two strings it takes the next string, not the gap.'
 
 [[rep]]
-goal = "Rename the package to `kiln`, from the start of the line."
-start = "let name = \"anneal\";\n"
-cursor = [1, 1]
-expect = "let name = \"kiln\";\n"
-par = 'ci" "kiln" <Esc>'
-
-[[rep]]
-goal = "Drop the cast, brackets included."
-start = "int n = (int)strlen(s);\n"
-cursor = [1, 1]
-expect = "int n = strlen(s);\n"
-par = "da("
-
-[[rep]]
-goal = "Look up `ada@example.com` instead."
-start = "SELECT * FROM users WHERE email = 'old@example.com';\n"
-cursor = [1, 1]
-expect = "SELECT * FROM users WHERE email = 'ada@example.com';\n"
-par = "ci' \"ada@example.com\" <Esc>"
-
-[[rep]]
-goal = "Empty all three values; keep the quotes."
+goal = "Use the defaults: empty the `Client::new` arguments without leaving the comment line."
 start = """
-name = "anneal"
-version = "0.1.0"
-license = "MIT"
+// Use the defaults from now on.
+let client = Client::new(Duration::from_secs(30), 3, true);
 """
 cursor = [1, 1]
 expect = """
-name = ""
-version = ""
-license = ""
+// Use the defaults from now on.
+let client = Client::new();
 """
-par = 'di" j . j .'
+par = "di("
 
 [[rep]]
-goal = "Drop all three casts."
+goal = "Drop `(optional)` from the item under the heading, from the heading line."
 start = """
-int w = (int)width;
-long n = (long)count;
-float r = (float)ratio;
+## Flags
+- `--verbose` (optional) prints every step
 """
 cursor = [1, 1]
 expect = """
-int w = width;
-long n = count;
-float r = ratio;
+## Flags
+- `--verbose` prints every step
 """
-par = "da( j . j ."
+par = "da( x"
 
 [[rep]]
-goal = "Retitle the site `Kiln`, described as `A Vim trainer`."
+goal = "Remove the `draft` badge and the space before it; step onto `<span>` first, or `dat` takes the whole `<li>`."
+start = "<li>Release notes <span class=\"tag\">draft</span></li>\n"
+cursor = [1, 5]
+expect = "<li>Release notes</li>\n"
+par = "w w dat X"
+
+[[rep]]
+goal = "Greet with `Hi, `; the cursor is between the strings, where `ci\"` would take the gap."
+start = "msg = \"Hello, \" + name + \"!\"\n"
+cursor = [1, 19]
+expect = "msg = \"Hi, \" + name + \"!\"\n"
+par = 'b b ci" "Hi, " <Esc>'
+
+[[rep]]
+goal = "Both values are `TBD` for now; get inside each `<b>` first."
 start = """
-title = "Anneal"
-description = "Personal Rust practice"
+<p>Status: <b>draft</b></p>
+<p>Owner: <b>nobody</b></p>
 """
 cursor = [1, 1]
 expect = """
-title = "Kiln"
-description = "A Vim trainer"
+<p>Status: <b>TBD</b></p>
+<p>Owner: <b>TBD</b></p>
 """
-par = 'ci" "Kiln" <Esc> j ci" "A Vim trainer" <Esc>'
+par = 'td cit "TBD" <Esc> j .'
+
+[[rep]]
+goal = "Replace the whole object with `sharedOpts`, from the comment line."
+start = """
+// Shared with the worker now.
+const opts = {
+  retries: 3,
+  timeout: 1000,
+};
+"""
+cursor = [1, 1]
+expect = """
+// Shared with the worker now.
+const opts = sharedOpts;
+"""
+par = 'ca{ "sharedOpts" <Esc>'

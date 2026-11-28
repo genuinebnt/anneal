@@ -2,7 +2,7 @@ id = "vim-basics/13"
 title = "Fix the typos"
 kind = "practice"
 new_keys = []
-why = "No new keys: swapped letters want two `r`, a missing letter wants `i`, a stray one `x`, wrong case `~`. Par is the fewest keys, moves included."
+why = "No new keys: swapped letters want two `r`, a missing letter wants `i`, a stray one `x`, wrong case `~`. Par, moves included, is the route that balances easy and fast: keys easy to type, few separate moves."
 
 [[rep]]
 goal = "Fix `mian` and `retrun`."
@@ -65,7 +65,7 @@ expect = """
 const name = "anneal";
 console.log(name);
 """
-par = "2l rn l rs j l ro l rl"
+par = "l l rn l rs j l ro l rl"
 
 [[rep]]
 goal = "Capitalize the heading and delete the doubled `the`."

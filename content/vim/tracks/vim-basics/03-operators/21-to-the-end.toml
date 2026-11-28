@@ -33,7 +33,7 @@ expect = """
 DATABASE_URL=postgres://localhost/anneal
 TEST_DATABASE_URL=postgres://localhost/anneal
 """
-par = "Y j $ p"
+par = "Y j w p"
 
 [[rep]]
 goal = "Delete the three secret values; keep each `=`."
@@ -51,7 +51,7 @@ export API_TOKEN=
 par = "3w D 4w . j ."
 
 [[rep]]
-goal = "Every arm returns `\"error\",` now."
+goal = "Every arm returns `\"error\"`."
 start = """
 match code {
     404 => "not found",
@@ -88,4 +88,4 @@ web:
 docs:
   base_url: https://api.example.com/v2
 """
-par = "2e l Y 2j p G ."
+par = "e l l Y j j p G ."

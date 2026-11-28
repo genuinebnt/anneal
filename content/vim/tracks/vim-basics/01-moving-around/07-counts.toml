@@ -3,45 +3,103 @@ title = "Counts"
 kind = "learn"
 new_keys = ["{n}j", "{n}w", "{n}e"]
 guided = 3
-why = "A number before a motion repeats it: `5j` is five lines down, `3w` three words on. Read the distance off the relative line numbers instead of counting."
-
-[[rep]]
-goal = "Five lines down, onto `Some`."
-start = """
-fn first(xs: &[i32]) -> Option<i32> {
-    if xs.is_empty() {
-        return None;
-    }
-    let x = xs[0];
-    Some(x)
-}
+why = """
+A number before a motion repeats it: `9j` is nine lines down, `5w` five words on. Read the distance off the
+relative line numbers instead of counting. For two or three steps, pressing the key again is as quick; the
+count pays off from four or five on.
 """
-cursor = [1, 5]
-target = [6, 5]
-par = "5j"
 
 [[rep]]
-goal = "Onto `items`, three words on."
-start = "let total_count = items.len();\n"
+goal = "Nine lines down, onto `rows`."
+start = """
+import csv
+import sys
+
+
+def load(path):
+    with open(path, newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def total(rows):
+    return sum(float(r["amount"]) for r in rows)
+
+
+def main():
+    rows = load(sys.argv[1])
+    print(f"{len(rows)} rows, total {total(rows):.2f}")
+
+
+if __name__ == "__main__":
+    main()
+"""
+cursor = [6, 5]
+target = [15, 5]
+par = "9j"
+
+[[rep]]
+goal = "Onto `orders`, five words on."
+start = "let total: u64 = orders.iter().map(|o| o.amount).sum();\n"
 cursor = [1, 1]
-target = [1, 19]
-par = "3w"
+target = [1, 18]
+par = "5w"
 
 [[rep]]
-goal = "Onto the end of `items`."
-start = "let total_count = items.len();\n"
+goal = "Onto the end of `FROM`, five word ends on."
+start = "SELECT name, email FROM users WHERE active;\n"
 cursor = [1, 1]
 target = [1, 23]
-par = "4e"
+par = "5e"
 
 [[rep]]
-goal = "Three lines up."
+goal = "Six lines up, onto `total`."
 start = """
-a = 1
-b = 2
-c = 3
-d = 4
+import csv
+import sys
+
+
+def load(path):
+    with open(path, newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def total(rows):
+    return sum(float(r["amount"]) for r in rows)
+
+
+def main():
+    rows = load(sys.argv[1])
+    print(f"{len(rows)} rows, total {total(rows):.2f}")
+
+
+if __name__ == "__main__":
+    main()
 """
-cursor = [4, 1]
-target = [1, 1]
-par = "3k"
+cursor = [16, 5]
+target = [10, 5]
+par = "6k"
+
+[[rep]]
+goal = "Onto `dtolnay` in the toolchain step."
+start = """
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --workspace
+      - run: cargo clippy -- -D warnings
+"""
+cursor = [2, 1]
+target = [8, 15]
+par = "6j 4w"
+
+[[rep]]
+goal = "Back onto `trim`, five words before the cursor."
+start = "let user = User { name: name.trim().to_lowercase(), age };\n"
+cursor = [1, 57]
+target = [1, 30]
+par = "5b"

@@ -13,12 +13,13 @@
 local inp, outp = arg[1], arg[2]
 local reps = vim.json.decode(io.open(inp):read("a"), { luanil = { object = true, array = true } })
 local results = {}
+vim.o.columns = 160 -- the same screen as run_reps.lua
 vim.o.showmode = false
 vim.o.showtabline = 0
 vim.o.shortmess = vim.o.shortmess .. "s"
 local regs = "abcdefghijklmnopqrstuvwxyz0123456789-\"/"
 
-local function tc(s) return vim.api.nvim_replace_termcodes(s, true, false, true) end
+local function tc(s) return vim.api.nvim_replace_termcodes(s, true, true, true) end
 
 -- Typing effort in tenths of a keystroke; the same table as tools/vim/effort.py (keep them in step).
 local NAMED = { ["<Esc>"] = 15, ["<CR>"] = 12, ["<Enter>"] = 12, ["<Space>"] = 8, [" "] = 8, ["<BS>"] = 14,

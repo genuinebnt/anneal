@@ -39,19 +39,19 @@ expect = "let n = items.len();\n"
 par = "$ X"
 
 [[rep]]
-goal = "Turn all three bullets into `*`."
+goal = "Tick all three boxes: `[ ]` becomes `[x]`."
 start = """
-- build
-- test
-- ship
+- [ ] write the parser
+- [ ] add the tests
+- [ ] update the docs
 """
-cursor = [1, 1]
+cursor = [1, 4]
 expect = """
-* build
-* test
-* ship
+- [x] write the parser
+- [x] add the tests
+- [x] update the docs
 """
-par = "r* j r* j r*"
+par = "rx j rx j rx"
 
 [[rep]]
 goal = "Constants are upper case: fix both names."

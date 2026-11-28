@@ -4,7 +4,7 @@ kind = "golf"
 new_keys = []
 why = """
 The errors at the top name lines and columns. Read them all first, go to each line with `12G` or a short count,
-land on the spot with a find, fix it, and move on; order the fixes so each hop is short. Par is the fewest keys.
+land on the spot with a find, fix it, and move on; order the fixes so each hop is short. Par is the easiest fast route.
 """
 
 [[rep]]
@@ -40,7 +40,7 @@ def main(path):
 def total(rows):
     return sum(int(r["amount"]) for r in rows)
 """
-par = '8j fh a ", newline=\"\"" <Esc> 4e G a "int(" <Esc> f] a ")" <Esc>'
+par = '8j fh a ", newline=\"\"" <Esc> L % a "int(" <Esc> f] a ")" <Esc>'
 
 [[rep]]
 goal = "Fix both panics: `unwrap_or(&3000)` on line 8, and `args.get(1)` instead of `&args[1]` on line 11."
@@ -102,4 +102,4 @@ export function total(cart: Cart): number {
     return total;
 }
 """
-par = '6j 3b cw "lines" <Esc> 3e i "a" <Esc> fq a "uanti" <Esc>'
+par = 'fi * cw "lines" <Esc> 3e i "a" <Esc> fq a "uanti" <Esc>'

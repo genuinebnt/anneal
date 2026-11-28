@@ -2,13 +2,13 @@ id = "vim-basics/87"
 title = "Undo in time"
 kind = "learn"
 new_keys = [":earlier", ":later", "g-", "g+"]
-guided = 3
+guided = 6
+stars = false
 why = """
-`u` walks back along the current line of changes; a change made after an undo starts a new branch, and `u` can
-no longer reach the old one. `g-` and `g+` step back and forward through every state in the order you made
-them, branches included; `:earlier 3` and `:later 1` take counts. They also take time and saves:
-`:earlier 10m` is the file as it was ten minutes ago, `:later 30s`, and `:earlier 1f` is the last write. These
-reps follow the steps in the goal, because the clock cannot wait ten minutes here.
+A change made after an undo starts a new branch, which `u` can no longer reach. `g-` and `g+` step back and
+forward through every state in the order you made them, branches included, and `:earlier 3` and `:later 1` take
+counts. They also take time and writes: `:earlier 10m` is the file ten minutes ago and `:earlier 1f` the last
+write. These reps follow the steps in the goal, because the clock cannot wait ten minutes here.
 """
 
 [[rep]]

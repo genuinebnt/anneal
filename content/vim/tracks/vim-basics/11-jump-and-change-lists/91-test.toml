@@ -20,17 +20,17 @@ Practice daily. See [Rust interview drills](https://anneal.dev/rust).
 par = "gg 3b y$ <C-o> P"
 
 [[rep]]
-goal = "Search with the query from the comment instead of `TODO`."
+goal = "Filter with the dict from the comment below instead of `TODO`."
 start = """
-# query: {"status": "open", "assignee": None}
-issues = api.search(TODO)
+issues = api.search(TODO, limit=50)
+# filter: {"status": "open", "assignee": None}
 """
-cursor = [2, 21]
+cursor = [1, 21]
 expect = """
-# query: {"status": "open", "assignee": None}
-issues = api.search({"status": "open", "assignee": None})
+issues = api.search({"status": "open", "assignee": None}, limit=50)
+# filter: {"status": "open", "assignee": None}
 """
-par = "diw k ya{ g; P"
+par = "dt, j ya{ g; P"
 
 [[rep]]
 goal = "Comment out the line after each `# legacy`, at its own indent."
@@ -64,14 +64,29 @@ class Client:
 par = '/ "y/+" <CR> I "# " <Esc> n .'
 
 [[rep]]
-goal = "Clean the two folders from the comment too: type a space after `dist/`, then copy them in."
+goal = "Clean `build/` and the two folders from the comment too: type ` build/` after `dist/`, then copy the rest in."
 start = """
-# also clean these: target/ node_modules/
+# and these: target/ node_modules/
 rm -rf dist/  # build output
 """
 cursor = [2, 12]
 expect = """
-# also clean these: target/ node_modules/
-rm -rf dist/ target/ node_modules/  # build output
+# and these: target/ node_modules/
+rm -rf dist/ build/ target/ node_modules/  # build output
 """
-par = 'a " " <Esc> k 3w y$ `^ P'
+par = 'a " build/" <Esc> k F<Space> y$ `^ P'
+
+[[rep]]
+goal = "Add `?` after every `.await`."
+start = """
+let user = repo.user(id).await;
+let perms = auth.wait_ready().await.check(&user);
+let feed = feeds.load(&user).await;
+"""
+cursor = [1, 1]
+expect = """
+let user = repo.user(id).await?;
+let perms = auth.wait_ready().await?.check(&user);
+let feed = feeds.load(&user).await?;
+"""
+par = '/ "ait/e" <CR> a "?" <Esc> n n . n .'

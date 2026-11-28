@@ -11,18 +11,30 @@ them from the middle too.
 """
 
 [[rep]]
-goal = "Rename `total_count` to `n`; the cursor is in the middle of it."
-start = "let total_count = items.len();\n"
-cursor = [1, 11]
-expect = "let n = items.len();\n"
-par = 'ciw "n" <Esc>'
+goal = "Rename `total_count` to `count` on both lines; the cursor is in the middle of it."
+start = """
+total_count = len(items)
+total_count += len(extra)
+"""
+cursor = [1, 7]
+expect = """
+count = len(items)
+count += len(extra)
+"""
+par = 'ciw "count" <Esc> j .'
 
 [[rep]]
-goal = "Delete the doubled `the`."
-start = "// Returns the the parsed value.\n"
+goal = "Delete the doubled `the` and the doubled `if`."
+start = """
+// Returns the the parsed value,
+// or None if if the input is empty.
+"""
 cursor = [1, 17]
-expect = "// Returns the parsed value.\n"
-par = "daw"
+expect = """
+// Returns the parsed value,
+// or None if the input is empty.
+"""
+par = "daw j ."
 
 [[rep]]
 goal = "Replace `user.profile.avatarUrl` with `url`."
@@ -39,23 +51,23 @@ expect = "git commit -m \"wip\"\n"
 par = "daW"
 
 [[rep]]
-goal = "Remove `async` from all three methods."
+goal = "Remove `async` everywhere; nothing here awaits."
 start = """
-trait Store {
-    async fn load(&self) -> Data;
-    async fn save(&self, d: Data);
-    async fn sync(&self);
+impl Store {
+    pub async fn load(&self) -> Data { todo!() }
+    async fn save(&self, d: Data) { todo!() }
 }
+async fn sync(store: &Store) { todo!() }
 """
-cursor = [2, 7]
+cursor = [2, 11]
 expect = """
-trait Store {
-    fn load(&self) -> Data;
-    fn save(&self, d: Data);
-    fn sync(&self);
+impl Store {
+    pub fn load(&self) -> Data { todo!() }
+    fn save(&self, d: Data) { todo!() }
 }
+fn sync(store: &Store) { todo!() }
 """
-par = "daw j . j ."
+par = "daw j . j j ."
 
 [[rep]]
 goal = "Use `$DATA_DIR` for the path on all three lines."

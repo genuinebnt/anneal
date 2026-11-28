@@ -1,0 +1,178 @@
+id = "vim-basics/69"
+title = "Replay again"
+kind = "learn"
+new_keys = ["@@", "{n}@a"]
+guided = 3
+why = """
+A count before `@a` replays the macro that many times, `10@a` for ten lines, and `@@` replays the last macro
+you ran. If a motion inside the macro fails (`j` on the last line, `n` with no next match) the replay stops,
+so a count that is too big is safe, with one catch: `n` wraps round the file, so end the macro with `n` only
+when the edit removes the match it was on.
+"""
+
+[[rep]]
+goal = "Indent each column name and end it with a comma: record on the first line, then `11@a` for the rest."
+start = """
+id
+email
+name
+created_at
+updated_at
+deleted_at
+plan
+seats
+trial_ends_at
+owner_id
+region
+locale
+"""
+cursor = [1, 1]
+expect = """
+    id,
+    email,
+    name,
+    created_at,
+    updated_at,
+    deleted_at,
+    plan,
+    seats,
+    trial_ends_at,
+    owner_id,
+    region,
+    locale,
+"""
+par = 'qa I "    " <Esc> A "," <Esc> j q 11@a'
+
+[[rep]]
+goal = "Drop each `#[allow(dead_code)]` and make its function `pub`: search, record on the first, then `n @a` and `n @@`."
+start = """
+#[allow(dead_code)]
+fn parse_header(raw: &str) -> Header {
+    Header::from(raw)
+}
+
+#[allow(dead_code)]
+fn parse_body(raw: &[u8]) -> Body {
+    Body::from(raw)
+}
+
+#[allow(dead_code)]
+fn parse_trailer(raw: &str) -> Trailer {
+    Trailer::from(raw)
+}
+"""
+cursor = [1, 1]
+expect = """
+pub fn parse_header(raw: &str) -> Header {
+    Header::from(raw)
+}
+
+pub fn parse_body(raw: &[u8]) -> Body {
+    Body::from(raw)
+}
+
+pub fn parse_trailer(raw: &str) -> Trailer {
+    Trailer::from(raw)
+}
+"""
+par = '/ "dead" <CR> qa dd I "pub " <Esc> q n @a n @@'
+
+[[rep]]
+goal = "Switch every `log.debug(` to `logger.info(`: put `n` at the end of the macro and let a big count run it out."
+start = """
+log.debug("start")
+x = load()
+log.debug("loaded %d", len(x))
+y = transform(x)
+log.debug("transformed")
+save(y)
+log.debug("saved")
+"""
+cursor = [1, 1]
+expect = """
+logger.info("start")
+x = load()
+logger.info("loaded %d", len(x))
+y = transform(x)
+logger.info("transformed")
+save(y)
+logger.info("saved")
+"""
+par = '/ "log.d" <CR> qa ct( "logger.info" <Esc> n q 9@a'
+
+[[rep]]
+goal = "Turn every `assert_eq!` into `assert_ne!`."
+start = """
+assert_eq!(parse("1"), 1);
+debug_assert_eq!(parse("22"), 22);
+assert_eq!(parse("333"), 333);
+assert_eq!(parse("4444"), 4444);
+debug_assert_eq!(parse("55555"), 55555);
+assert_eq!(parse("6"), 6);
+assert_eq!(parse("77"), 77);
+debug_assert_eq!(parse("888"), 888);
+assert_eq!(parse("9999"), 9999);
+assert_eq!(parse("10"), 10);
+debug_assert_eq!(parse("11"), 11);
+assert_eq!(parse("12"), 12);
+"""
+cursor = [1, 1]
+expect = """
+assert_ne!(parse("1"), 1);
+debug_assert_ne!(parse("22"), 22);
+assert_ne!(parse("333"), 333);
+assert_ne!(parse("4444"), 4444);
+debug_assert_ne!(parse("55555"), 55555);
+assert_ne!(parse("6"), 6);
+assert_ne!(parse("77"), 77);
+debug_assert_ne!(parse("888"), 888);
+assert_ne!(parse("9999"), 9999);
+assert_ne!(parse("10"), 10);
+debug_assert_ne!(parse("11"), 11);
+assert_ne!(parse("12"), 12);
+"""
+par = 'qa $ F_ l r n l r e j q 11@a'
+
+[[rep]]
+goal = "Make each route a list item: the method in bold, the path in backticks."
+start = """
+## API
+GET /users
+POST /users
+GET /users/:id
+DELETE /users/:id
+GET /teams
+POST /teams
+"""
+cursor = [2, 1]
+expect = """
+## API
+- **GET** `/users`
+- **POST** `/users`
+- **GET** `/users/:id`
+- **DELETE** `/users/:id`
+- **GET** `/teams`
+- **POST** `/teams`
+"""
+par = 'qa I "- **" <Esc> f<Space> x i "** `" <Esc> A "`" <Esc> j q 5@a'
+
+[[rep]]
+goal = "Turn each entry into `host: name`, without the `.internal` suffix."
+start = """
+hosts:
+  - eu-west-1.internal
+  - us-1.internal
+  - ap-southeast-2.internal
+  - sa-1.internal
+  - me-central-1.internal
+"""
+cursor = [2, 1]
+expect = """
+hosts:
+  - host: eu-west-1
+  - host: us-1
+  - host: ap-southeast-2
+  - host: sa-1
+  - host: me-central-1
+"""
+par = 'qa ^ w i "host: " <Esc> f. D j q 4@a'

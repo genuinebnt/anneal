@@ -20,6 +20,18 @@ every one of them in a real Neovim.
   files). Those lessons still teach and score inside anneal as far as they can (a recorded screen, the goal,
   the keys), and the exercise itself runs in the owner's Neovim through a small CLI (proposal:
   `anneal vim`, the way `anneal course` runs BusTub stages), which reports keys, time and the result back.
+- **Every track that teaches keys has practice that builds muscle memory**, served from the day its lessons are:
+
+  | Teaching track | Its practice |
+  |---|---|
+  | Vim Basics | Vim Jungle (levels per section: blocked, serial, mixed, against the ghost) and Get there (navigation) |
+  | Vim Power, Underrated Vim | Power Jungle (levels per Power section) |
+  | LazyVim Basics | LazyVim Jungle |
+  | Coding tracks, Vim config | inside each exercise: one pattern many times, earlier patterns mixed in, three rounds |
+  | every track | infinite practice weighted to the weakest keys, and spaced review of every passed key (1, 3, 7, 21 days) |
+
+  Practice exercises are generated (`tools/vim/generate.py`) from real code in this repository and per-key
+  generators, and every generated rep passes `verify.py` (and the browser-engine check) before it is served.
 - **Practice beats teaching.** Teaching tracks are short; practice tracks are long and mostly generated: about
   10% teaching to 90% practice (research notes: TypingClub's Jungle is about two thirds practice; blocked, then
   serial, then mixed practice retains best; short daily sessions beat long ones).
@@ -38,6 +50,7 @@ every one of them in a real Neovim.
 | Vim Basics | teaches | 100 lessons, 12 sections | browser |
 | Vim Jungle | practice | 640 exercises, 40 levels | browser |
 | Get there | practice | 200 exercises, 10 levels | browser |
+| Power Jungle | practice | generated, levels per Vim Power section | browser |
 | Vim Power | teaches | 26 sections, about 150 lessons | browser, some neovim |
 | Underrated Vim | tips | 60 tips, 5 reps each | browser |
 | Vim config and autocmds | coding | 40 exercises, 6 chapters | neovim |
@@ -291,6 +304,7 @@ in one function only (`*` `cgn` `.`, skipping one), strip debug prints (`:g/prin
 - `W` `B` `E` (WORD motions) are taught only as objects (`iW` `aW`); add them as motions, probably to lesson 3,
   and re-run the par search on everything after it.
 - Lesson 12 (`u`, `Ctrl-r`) reps script a mistake first, because a rep starts with no undo history; skipping
-  the scripted mistake beats par. Needs a rep mode with a prepared undo history.
+  the scripted mistake beats par. For now the lesson has `stars = false` (practised, not starred) and each goal
+  says the mistake is part of the exercise; starring it needs a rep mode with a prepared undo history.
 - Lesson 34 swaps words separated by spaces (`daw b P`); comma-separated arguments are covered with `ci(`,
   `daW` and `df<Space>`.

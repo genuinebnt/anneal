@@ -1,0 +1,205 @@
+id = "vim-basics/50"
+title = "Select lines"
+kind = "learn"
+new_keys = ["V"]
+guided = 3
+why = """
+`V` selects whole lines, from the cursor's line to wherever a motion takes it. It is the way to act on lines
+whose end you find by jumping (`V%` from a `{` line takes the whole block, blank lines and all), and with `p` it
+replaces whole lines with the lines you yanked. As with `v`, `P` keeps the yank for the next place.
+"""
+
+[[rep]]
+goal = "Give `can_delete` the same guard as `can_edit`: yank the line, then replace the `if not user:` line with it."
+start = """
+def can_edit(user, doc):
+    if user is None or not user.is_active:
+        return False
+    return doc.owner_id == user.id
+
+
+def can_delete(user, doc):
+    if not user:
+        return False
+    return user.is_admin
+"""
+cursor = [2, 5]
+expect = """
+def can_edit(user, doc):
+    if user is None or not user.is_active:
+        return False
+    return doc.owner_id == user.id
+
+
+def can_delete(user, doc):
+    if user is None or not user.is_active:
+        return False
+    return user.is_admin
+"""
+par = 'yy * Vp'
+
+[[rep]]
+goal = "Give the test database the dev settings: yank the three lines, then replace the `url` line with them."
+start = """
+[dev.database]
+url = "postgres://localhost/app_dev"
+pool = 5
+timeout_s = 30
+
+[test.database]
+url = "sqlite::memory:"
+"""
+cursor = [2, 1]
+expect = """
+[dev.database]
+url = "postgres://localhost/app_dev"
+pool = 5
+timeout_s = 30
+
+[test.database]
+url = "postgres://localhost/app_dev"
+pool = 5
+timeout_s = 30
+"""
+par = '3yy G Vp'
+
+[[rep]]
+goal = "Delete the whole `skip_ws` method, blank lines and all: from its `{`."
+start = """
+struct Parser {
+    pos: usize,
+}
+
+impl Parser {
+    fn skip_ws(&mut self, src: &str) {
+        let bytes = src.as_bytes();
+
+        while self.pos < bytes.len() {
+            if !bytes[self.pos].is_ascii_whitespace() {
+                break;
+            }
+
+            self.pos += 1;
+        }
+    }
+}
+"""
+cursor = [6, 41]
+expect = """
+struct Parser {
+    pos: usize,
+}
+
+impl Parser {
+}
+"""
+par = 'V%d'
+
+[[rep]]
+goal = "Give `fetch_team` and `fetch_org` the same retry policy: yank the first decorator, `VP` on each of the others."
+start = """
+@retry(times=3, backoff=2.0)
+def fetch_user(uid):
+    return api.get(f"/users/{uid}")
+
+
+@retry(times=1)
+def fetch_team(tid):
+    return api.get(f"/teams/{tid}")
+
+
+@retry(times=1)
+def fetch_org(oid):
+    return api.get(f"/orgs/{oid}")
+"""
+cursor = [1, 1]
+expect = """
+@retry(times=3, backoff=2.0)
+def fetch_user(uid):
+    return api.get(f"/users/{uid}")
+
+
+@retry(times=3, backoff=2.0)
+def fetch_team(tid):
+    return api.get(f"/teams/{tid}")
+
+
+@retry(times=3, backoff=2.0)
+def fetch_org(oid):
+    return api.get(f"/orgs/{oid}")
+"""
+par = 'yy 5j VP 5j VP'
+
+[[rep]]
+goal = "Replace the worker's two `debug` lines with the server's `log` line."
+start = """
+[server]
+port = 8080
+log = "info"
+
+[worker]
+debug = true
+debug_level = 3
+threads = 4
+"""
+cursor = [3, 1]
+expect = """
+[server]
+port = 8080
+log = "info"
+
+[worker]
+log = "info"
+threads = 4
+"""
+par = 'yy 3j Vjp'
+
+[[rep]]
+goal = "Copy the whole `/users` handler above itself, as a start for the next route."
+start = """
+func (s *Server) routes() {
+	s.mux.HandleFunc("/health", s.health)
+
+	s.mux.HandleFunc("/users", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			http.Error(w, "method not allowed", 405)
+			return
+		}
+
+		users := s.store.ListUsers()
+
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(users)
+	})
+}
+"""
+cursor = [4, 2]
+expect = """
+func (s *Server) routes() {
+	s.mux.HandleFunc("/health", s.health)
+
+	s.mux.HandleFunc("/users", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			http.Error(w, "method not allowed", 405)
+			return
+		}
+
+		users := s.store.ListUsers()
+
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(users)
+	})
+	s.mux.HandleFunc("/users", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			http.Error(w, "method not allowed", 405)
+			return
+		}
+
+		users := s.store.ListUsers()
+
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(users)
+	})
+}
+"""
+par = 'V%y P'

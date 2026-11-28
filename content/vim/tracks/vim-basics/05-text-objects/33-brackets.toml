@@ -5,11 +5,11 @@ new_keys = ["i(", "a(", "i[", "i{", "a{"]
 guided = 3
 why = """
 `i(` is everything inside the parentheses and `a(` includes them; `i[`, `i{` and `a{` work the same way
-(`ib` and `iB` are other names for `i(` and `i{`). The cursor can be anywhere inside, even in a nested call,
-or before the brackets on the line. On a block whose braces sit on their own lines, `ci{` replaces the
-lines in between and keeps the indent.
+(`ib` and `iB` are other names for `i(` and `i{`). The cursor can be anywhere inside, even in a nested call;
+outside any pair, Neovim looks ahead for the next one, on this line or a later one. On a block whose braces
+sit on their own lines, `ci{` replaces the lines in between and keeps the indent.
 """
-config_note = 'In your LazyVim, mini.ai provides the bracket objects: it also finds the next pair on later lines, and `ib` means any bracket, not just `(`.'
+config_note = 'In your LazyVim, mini.ai provides the bracket objects, and `ib` means any bracket, not just `(`.'
 
 [[rep]]
 goal = "Pass a single `msg` instead of the three arguments."
@@ -43,19 +43,19 @@ fn parse(input: &str) -> Ast {
 par = 'ci{ "todo!()" <Esc>'
 
 [[rep]]
-goal = "Empty all three argument lists."
+goal = "Pass the one `ctx` to all three hooks."
 start = """
-setup(config, logger, metrics)
-run(config)
-teardown(config, logger)
+on_start(app, config, logger)
+on_request(app, config, logger)
+on_stop(app, config, logger)
 """
 cursor = [1, 1]
 expect = """
-setup()
-run()
-teardown()
+on_start(ctx)
+on_request(ctx)
+on_stop(ctx)
 """
-par = "di( j . j ."
+par = 'ci( "ctx" <Esc> j . j .'
 
 [[rep]]
 goal = "Replace the object literal, braces included, with `defaults()`."

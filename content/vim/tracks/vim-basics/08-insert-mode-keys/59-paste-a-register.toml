@@ -1,0 +1,94 @@
+id = "vim-basics/59"
+title = "Paste a register"
+kind = "learn"
+new_keys = ["Ctrl-r \"", "Ctrl-r 0"]
+guided = 3
+why = """
+In Insert mode `Ctrl-r` followed by a register name types that register's text: `Ctrl-r "` the last yank or
+delete, `Ctrl-r 0` the last yank. `0` matters when you change text: `ciw` itself fills `"` with the word it
+removed, but `0` still holds what you yanked, so `ciw Ctrl-r 0 Esc` replaces a word with the yank, and `.` repeats
+it anywhere.
+"""
+
+[[rep]]
+goal = "Below, add `dbg!(connection_timeout);`: yank the name, then `Ctrl-r \"` while typing."
+start = """
+let connection_timeout = cfg.timeout();
+"""
+cursor = [1, 5]
+expect = """
+let connection_timeout = cfg.timeout();
+dbg!(connection_timeout);
+"""
+par = 'yiw o "dbg!(" <C-r>" ");" <Esc>'
+
+[[rep]]
+goal = "Point the other two at `primary_url`: yank it, `ciw` each `replica_url` and `Ctrl-r 0` (the change put `replica_url` in `\"`)."
+start = """
+let primary = connect(&cfg.primary_url)?;
+let audit = connect(&cfg.replica_url)?;
+let reports = connect(&cfg.replica_url)?;
+"""
+cursor = [1, 28]
+expect = """
+let primary = connect(&cfg.primary_url)?;
+let audit = connect(&cfg.primary_url)?;
+let reports = connect(&cfg.primary_url)?;
+"""
+par = 'yiw / "ic" <CR> ciw <C-r>0 <Esc> n .'
+
+[[rep]]
+goal = "Replace each `TODO_HOST` with `PRIMARY`."
+start = """
+const PRIMARY: &str = "db-eu-1";
+let read_a = connect(TODO_HOST);
+let read_b = connect(TODO_HOST);
+let read_c = connect(TODO_HOST);
+"""
+cursor = [1, 7]
+expect = """
+const PRIMARY: &str = "db-eu-1";
+let read_a = connect(PRIMARY);
+let read_b = connect(PRIMARY);
+let read_c = connect(PRIMARY);
+"""
+par = 'yiw / "T" <CR> ciw <C-r>0 <Esc> j . j .'
+
+[[rep]]
+goal = "Log the value under its own name: yank it, then use it twice in the new line."
+start = """
+retry_after_seconds = int(resp.headers["Retry-After"])
+"""
+cursor = [1, 1]
+expect = """
+retry_after_seconds = int(resp.headers["Retry-After"])
+log.debug("retry_after_seconds=%s", retry_after_seconds)
+"""
+par = 'yiw o "log.debug(\"" <C-r>" "=%s\", " <C-r>" ")" <Esc>'
+
+[[rep]]
+goal = "Start a test named after the function."
+start = """
+export function formatBytes(n: number): string {
+"""
+cursor = [1, 17]
+expect = """
+export function formatBytes(n: number): string {
+it("formatBytes rounds to one decimal", () => {
+"""
+par = 'yiw o "it(\"" <C-r>" " rounds to one decimal\", () => {" <Esc>'
+
+[[rep]]
+goal = "Use the tenant id from the comment in both queries (quotes stay)."
+start = """
+-- tenant: 7f3c2a91-4b1e-4c0a-9d55-2e8f6b7a1c03
+SELECT * FROM invoices WHERE tenant_id = 'x';
+SELECT * FROM payments WHERE tenant_id = 'x';
+"""
+cursor = [1, 12]
+expect = """
+-- tenant: 7f3c2a91-4b1e-4c0a-9d55-2e8f6b7a1c03
+SELECT * FROM invoices WHERE tenant_id = '7f3c2a91-4b1e-4c0a-9d55-2e8f6b7a1c03';
+SELECT * FROM payments WHERE tenant_id = '7f3c2a91-4b1e-4c0a-9d55-2e8f6b7a1c03';
+"""
+par = "y$ j ci' <C-r>0 <Esc> j h ."

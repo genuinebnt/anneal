@@ -1,0 +1,94 @@
+id = "vim-basics/64"
+title = "Test: insert mode keys"
+kind = "test"
+new_keys = []
+why = "Every key from this section, no hints. Three stars or more marks the section as done."
+
+[[rep]]
+goal = "Set the level to `info`."
+start = """
+logging:
+  handlers: [console, file]
+  level: warn
+"""
+cursor = [3, 1]
+expect = """
+logging:
+  handlers: [console, file]
+  level: info
+"""
+par = 'A <C-w> "info" <Esc>'
+
+[[rep]]
+goal = "Export it, make it `async`, and add an `opts` parameter."
+start = """
+function load(path) {
+  return readFile(path, "utf8");
+}
+"""
+cursor = [1, 1]
+expect = """
+export async function load(path, opts) {
+  return readFile(path, "utf8");
+}
+"""
+par = 'I "export async " <C-o> f) ", opts" <Esc>'
+
+[[rep]]
+goal = "Use `settings.http.request_timeout` for both `30`s."
+start = """
+# both waits come from settings.http.request_timeout
+def fetch(self, url):
+    r = self.session.get(url, timeout=30)
+    if r.status_code == 429:
+        time.sleep(30)
+    return r
+"""
+cursor = [1, 24]
+expect = """
+# both waits come from settings.http.request_timeout
+def fetch(self, url):
+    r = self.session.get(url, timeout=settings.http.request_timeout)
+    if r.status_code == 429:
+        time.sleep(settings.http.request_timeout)
+    return r
+"""
+par = 'y$ / "30" <CR> ciw <C-r>0 <Esc> n .'
+
+[[rep]]
+goal = "Indent the `log.Fatal` line two levels and add a `\"run\"` argument."
+start = """
+func main() {
+	if err := run(); err != nil {
+log.Fatal(err)
+	}
+}
+"""
+cursor = [3, 1]
+expect = """
+func main() {
+	if err := run(); err != nil {
+		log.Fatal(err, "run")
+	}
+}
+"""
+par = 'A <C-t> <C-t> <C-h> ", \"run\")" <Esc>'
+
+[[rep]]
+goal = "Write the same query for refunds below, reusing the `WHERE` and `ORDER BY` lines."
+start = """
+SELECT * FROM orders
+WHERE deleted_at IS NULL AND tenant_id = $1
+ORDER BY created_at DESC;
+"""
+cursor = [3, 1]
+expect = """
+SELECT * FROM orders
+WHERE deleted_at IS NULL AND tenant_id = $1
+ORDER BY created_at DESC;
+
+SELECT * FROM refunds
+WHERE deleted_at IS NULL AND tenant_id = $1
+ORDER BY created_at DESC;
+"""
+par = 'o <CR> "SELECT * FROM refunds" <CR> "W" <C-x> <C-l> <CR> "O" <C-x> <C-l> <Esc>'

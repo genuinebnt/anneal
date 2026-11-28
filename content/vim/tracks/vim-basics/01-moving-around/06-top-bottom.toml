@@ -11,59 +11,155 @@ can (the `startofline` option is off); in classic Vim it lands on the first non-
 [[rep]]
 goal = "To the first line."
 start = """
-use std::io;
+use std::collections::HashMap;
+use std::io::{self, BufRead};
 
 fn main() {
-    let mut s = String::new();
-    io::stdin().read_line(&mut s).unwrap();
-    println!("{s}");
+    let stdin = io::stdin();
+    let mut counts: HashMap<String, usize> = HashMap::new();
+    for line in stdin.lock().lines() {
+        let line = line.unwrap();
+        for word in line.split_whitespace() {
+            *counts.entry(word.to_string()).or_default() += 1;
+        }
+    }
+    let mut words: Vec<_> = counts.into_iter().collect();
+    words.sort_by(|a, b| b.1.cmp(&a.1));
+    for (word, n) in words.iter().take(10) {
+        println!("{n:>6} {word}");
+    }
 }
 """
-cursor = [6, 1]
+cursor = [16, 1]
 target = [1, 1]
 par = "gg"
 
 [[rep]]
 goal = "To the last line."
 start = """
-use std::io;
+use std::collections::HashMap;
+use std::io::{self, BufRead};
 
 fn main() {
-    let mut s = String::new();
-    io::stdin().read_line(&mut s).unwrap();
-    println!("{s}");
+    let stdin = io::stdin();
+    let mut counts: HashMap<String, usize> = HashMap::new();
+    for line in stdin.lock().lines() {
+        let line = line.unwrap();
+        for word in line.split_whitespace() {
+            *counts.entry(word.to_string()).or_default() += 1;
+        }
+    }
+    let mut words: Vec<_> = counts.into_iter().collect();
+    words.sort_by(|a, b| b.1.cmp(&a.1));
+    for (word, n) in words.iter().take(10) {
+        println!("{n:>6} {word}");
+    }
 }
 """
-cursor = [1, 1]
-target = [7, 1]
+cursor = [2, 1]
+target = [18, 1]
 par = "G"
 
 [[rep]]
-goal = "To line 5."
+goal = "To line 5, onto `let`."
 start = """
-use std::io;
+use std::collections::HashMap;
+use std::io::{self, BufRead};
 
 fn main() {
-    let mut s = String::new();
-    io::stdin().read_line(&mut s).unwrap();
-    println!("{s}");
+    let stdin = io::stdin();
+    let mut counts: HashMap<String, usize> = HashMap::new();
+    for line in stdin.lock().lines() {
+        let line = line.unwrap();
+        for word in line.split_whitespace() {
+            *counts.entry(word.to_string()).or_default() += 1;
+        }
+    }
+    let mut words: Vec<_> = counts.into_iter().collect();
+    words.sort_by(|a, b| b.1.cmp(&a.1));
+    for (word, n) in words.iter().take(10) {
+        println!("{n:>6} {word}");
+    }
 }
 """
-cursor = [1, 1]
-target = [5, 1]
+cursor = [17, 5]
+target = [5, 5]
 par = "5G"
 
 [[rep]]
-goal = "To line 4, keeping the column: onto the `l` of `let`."
+goal = "To line 6, keeping the column: onto `mut`."
 start = """
-use std::io;
+use std::collections::HashMap;
+use std::io::{self, BufRead};
 
 fn main() {
-    let mut s = String::new();
-    io::stdin().read_line(&mut s).unwrap();
-    println!("{s}");
+    let stdin = io::stdin();
+    let mut counts: HashMap<String, usize> = HashMap::new();
+    for line in stdin.lock().lines() {
+        let line = line.unwrap();
+        for word in line.split_whitespace() {
+            *counts.entry(word.to_string()).or_default() += 1;
+        }
+    }
+    let mut words: Vec<_> = counts.into_iter().collect();
+    words.sort_by(|a, b| b.1.cmp(&a.1));
+    for (word, n) in words.iter().take(10) {
+        println!("{n:>6} {word}");
+    }
 }
 """
-cursor = [6, 5]
-target = [4, 5]
-par = "4G"
+cursor = [16, 9]
+target = [6, 9]
+par = "6G"
+
+[[rep]]
+goal = "Back to the top, keeping the column: onto the first `std`."
+start = """
+use std::collections::HashMap;
+use std::io::{self, BufRead};
+
+fn main() {
+    let stdin = io::stdin();
+    let mut counts: HashMap<String, usize> = HashMap::new();
+    for line in stdin.lock().lines() {
+        let line = line.unwrap();
+        for word in line.split_whitespace() {
+            *counts.entry(word.to_string()).or_default() += 1;
+        }
+    }
+    let mut words: Vec<_> = counts.into_iter().collect();
+    words.sort_by(|a, b| b.1.cmp(&a.1));
+    for (word, n) in words.iter().take(10) {
+        println!("{n:>6} {word}");
+    }
+}
+"""
+cursor = [14, 5]
+target = [1, 5]
+par = "gg"
+
+[[rep]]
+goal = "To line 8."
+start = """
+use std::collections::HashMap;
+use std::io::{self, BufRead};
+
+fn main() {
+    let stdin = io::stdin();
+    let mut counts: HashMap<String, usize> = HashMap::new();
+    for line in stdin.lock().lines() {
+        let line = line.unwrap();
+        for word in line.split_whitespace() {
+            *counts.entry(word.to_string()).or_default() += 1;
+        }
+    }
+    let mut words: Vec<_> = counts.into_iter().collect();
+    words.sort_by(|a, b| b.1.cmp(&a.1));
+    for (word, n) in words.iter().take(10) {
+        println!("{n:>6} {word}");
+    }
+}
+"""
+cursor = [18, 1]
+target = [8, 1]
+par = "8G"

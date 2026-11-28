@@ -1,0 +1,3 @@
+id = "08"
+title = "Insert mode keys"
+summary = "Fix, paste, indent and complete without leaving Insert mode."
