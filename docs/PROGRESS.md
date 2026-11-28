@@ -7,7 +7,7 @@ this file says where the work stands today.
 **Keep it current.** At the end of every batch: add a line to "Done" (newest first, with the commit), update "Now" and "Next", and set
 the date below. Do not let it drift: a wrong line here costs the next agent more than a missing one.
 
-Last updated: **2026-11-28** (the Vim area, phase 1, see its section below; before it, 2026-11-27: BusTub review branch, see its section below; before it, 2026-11-02: SQL course modules 5 to 7, which finish part I; system design in depth and the reading view, error screens, the crash fix, the SQL performance course pilot with its plan pipeline and plan view; see section 0 for what to do next).
+Last updated: **2026-11-28** (the Vim area, phase 1, now on real Neovim in wasm, see its section below; before it, 2026-11-27: BusTub review branch, see its section below; before it, 2026-11-02: SQL course modules 5 to 7, which finish part I; system design in depth and the reading view, error screens, the crash fix, the SQL performance course pilot with its plan pipeline and plan view; see section 0 for what to do next).
 
 ## Vim area, phase 1 (branch `vim-tutor/app`, not pushed; 2026-11-28)
 
@@ -20,27 +20,32 @@ Stats, Settings, Habits) in anneal's tokens. Content is `content/vim` (format an
 - **Progress (migration 0026, additive):** `vim_rep_results`, `vim_lesson_runs`, `vim_key_stats` (per-key EMA of rep time,
   alpha 0.1), `vim_key_reviews` (a key used in a rep over par comes back after 1, 3, 7, 21 days; a miss restarts it). All
   four are in the backup.
-- **Drill engine (`web/src/vim`):** CodeMirror + `@replit/codemirror-vim` behind a `DrillEngine` interface, set to behave
-  like stock Neovim where cheap (autoindent, tabs of 8, one undo step a command, G/gg keep the column, Y is y$, block
-  mode). Keys are counted as typed; effort is a port of `tools/vim/effort.py` (tested against it); stars, ghost, goal time
-  (1.5 times the ghost). Good habits, phase 1: arrows, Home/End/paging and clicks do not move the cursor; held keys do
-  not repeat. The workspace editor's jk/kj/Space w mappings are lifted while a drill is open.
-- **Browser check:** `node tools/vim/verify_cm.mjs` types every par into the engine in headless Chrome and writes the reps
-  that end differently from Neovim to `content/vim/browser_skip.json` (126 of 1,058 at the last run; 58 more set up
-  files, marks or windows, and 24 use keys that depend on the screen's height). Those are shown as reps for your own
-  Neovim. Run it after changing reps.
+- **Drill engine (`web/src/vim`, 2026-11-28): real Neovim, compiled to WebAssembly.** `tools/nvim-wasm/build.sh`
+  (Docker, pinned sources: MuNeNICK/nvim-wasm, Neovim c40cb2a, wasi-sdk 29) builds `nvim.wasm` (9.1 MB, 2.3 MB brotli)
+  and `nvim-runtime.tgz` (3.9 MB) into `web/public/nvim`; CI builds it once (cached by the folder's hash). The engine
+  (`web/src/vim/neovim`) runs it in a Worker on a SharedArrayBuffer stdin (the API sends COOP/COEP on every response),
+  draws its grid on a canvas in anneal's tokens and editor font, keeps one Neovim from the moment the Vim area opens,
+  and sets every rep up as `tools/vim/run_reps.lua` does (files, marks, windows; 24 by 160 for screen reps). A rep is
+  done when what verify.py checks holds. Keys are counted as typed; effort is a port of `tools/vim/effort.py`; stars,
+  ghost, goal time (1.5 times the ghost). Good habits: arrows, Home/End/paging and clicks stopped or marked; held keys do
+  not repeat. The CodeMirror drill engine is gone (the workspace editor keeps its own Vim mode).
+- **Browser check:** `node tools/vim/verify_engine.mjs` types every published rep's par into that engine in headless
+  Chrome (CI job "Vim drills on the browser's Neovim"); `--native` compares every field with `nvim --clean`. Last run:
+  1,728 of 1,728 reps (Basics 568, Jungle 960, Get there 200) identical to native, 0 divergences. Every checked rep is
+  scored in the browser now; only `verify = false` reps are for your own Neovim. Run it after changing reps.
 - **Review fixes (2026-11-28):** the server works out par, effort, the ghost and stars (effort ported to Rust, checked on
   the shared fixture) and refuses Neovim-only reps, impossibly fast reps and locked lessons; every practised key is
   reviewed at 1/3/7/21 days; good habits coach (let through and marked) or strict (stopped); focus mode is one screen.
-  The engine-fidelity items of the review wait for the owner's engine choice (CodeMirror or Neovim in wasm).
+  The engine-fidelity items of the review are settled by the move to Neovim in wasm.
 - **Practice tracks:** Vim Jungle and Get there (generated, not yet published) load with the generator's fields (`phase`,
   `requires`, `drills`, `keys`, `ghost_per_key`, `ghost_pause`, `seed`; `drill` and `source` on reps). CI's e2e job serves
   unpublished Vim tracks (`ANNEAL_VIM_DRAFTS=1`) so a Jungle level and a Get there level are played to the end there.
 - **Settings:** line spacing is a new editor setting (`line_height`, default 1.55, the old spacing; the workspace editor
   uses it); drill settings live in `settings.vim`.
 - **Tests:** content and API unit tests, `crates/api/tests/vim.rs`, `web/src/vim.test.ts`, `web/e2e/vim.spec.ts`.
-- **Next:** the repeat limit and pattern hints (good habits), F7 watch the ghost, Speed tests, LazyVim tracks, the
-  `anneal vim` CLI for Neovim reps (or a Neovim-in-wasm engine, being evaluated), more Jungle and Get there levels (sections 06-12), publishing them.
+- **Next:** the repeat limit and pattern hints (good habits), F7 watch the ghost, Speed tests, LazyVim tracks (the
+  wasm Neovim first needs its PUC Lua patched for `goto` and `\x` escapes, and a fuller libuv), and a first CI run of the
+  nvim-wasm job on GitHub (about half an hour uncached).
 
 ## BusTub course: review and fixes (branch `review/bustub-assessment`, not merged or released; 2026-11-27)
 
