@@ -2,7 +2,8 @@ id = "vim-basics/88"
 title = "Counted undo"
 kind = "learn"
 new_keys = ["{n}u", "U"]
-guided = 3
+guided = 6
+stars = false
 why = """
 A count undoes several changes at once: `3u` takes back the last three, and `3 Ctrl-r` redoes them. `U` undoes
 every recent change on the last line you changed, in one step, and is itself a change, so `u` undoes the `U`.

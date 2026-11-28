@@ -5,7 +5,7 @@ new_keys = []
 why = "Every key from this section, no hints. Three stars or more marks the section as done. These reps run in your Neovim."
 
 [[rep]]
-goal = "Copy the first line into the line below the cursor through a split, and close the split."
+goal = "Show this file in two windows side by side, go into the right one, and make it the only window. Ends: one window, the cursor on line 4, column 5."
 start = """
 #!/usr/bin/env bash
 set -euo pipefail
@@ -14,50 +14,45 @@ deploy() {
 }
 """
 cursor = [4, 5]
-expect = """
-#!/usr/bin/env bash
-set -euo pipefail
-deploy() {
-    rsync -az dist/ "$TARGET"
-#!/usr/bin/env bash
-}
-"""
-par = "<C-w>s gg yy <C-w>c p"
+target = [4, 5]
+par = "<C-w>v <C-w>l <C-w>o"
 verify = false
 
 [[rep]]
-goal = "Open the test file beside this one in a side-by-side split: `cart.ts` has `cart.test.ts` next to it."
+goal = "You are in `web/src/cart.ts`: open `types.ts` from the same folder. Ends: the window shows `web/src/types.ts`, `web/src/cart.ts` the alternate file."
 start = """
 export const empty: Cart = { lines: [] };
 """
 cursor = [1, 14]
-par = '<C-w>v : "e %:r.test.ts" <CR>'
+par = ': "e %:h/types.ts" <CR>'
 verify = false
 
 [[rep]]
-goal = "Follow the path under the cursor, then come back to where you were."
+goal = "Read the doc the comment names in a split above this file. Ends: two stacked windows, `docs/HANDOFF.md` in the top one with the cursor on line 1, column 1."
 start = """
 // see docs/HANDOFF.md, section 6.0
 """
 cursor = [1, 10]
-target = [1, 10]
-par = "gf <C-o>"
+par = "<C-w>f"
 verify = false
 
 [[rep]]
-goal = "Switch to the open `routes.rs` buffer by part of its name, then back to this file."
+goal = "`:ls` lists `CHANGELOG.md` as buffer 2: copy its first line (`# Changelog`) above line 1 here. Ends: `# Changelog` is line 1 of this file, the cursor on it."
 start = """
-fn main() {
-    anneal_api::serve();
-}
+## 0.5.0
+- Vim tutor
 """
-cursor = [2, 5]
-target = [2, 5]
-par = ': "b rou" <CR> <C-^>'
+cursor = [1, 1]
+expect = """
+# Changelog
+## 0.5.0
+- Vim tutor
+"""
+par = ': "b2" <CR> yy <C-^> P'
 verify = false
 
 [[rep]]
-goal = "Two splits are open; make this window the only one, then split it side by side and move the new window to the far right."
+goal = "Two splits are open: make this window the only one, then split it side by side so that the window you end in is on the right. Ends: two windows side by side, the cursor in the right one on line 2, column 1."
 start = """
 [workspace]
 members = ["crates/*"]
