@@ -122,8 +122,9 @@ expect = """
 
 Design: docs/design.md
 """
+file = "NOTES.md"
+files = { "docs/design.md" = "# Design\n", "docs/api.md" = "# API\n" }
 par = 'A " docs/de" <C-x> <C-f> <Esc>'
-verify = false
 
 [[rep]]
 goal = "Source `./scripts/env.sh`, the only file in `scripts/`: complete the folder, then the file."
@@ -136,5 +137,6 @@ expect = """
 #!/bin/sh
 . ./scripts/env.sh
 """
+file = "run.sh"
+files = { "scripts/env.sh" = "export APP_ENV=dev\n" }
 par = 'A "./scr" <C-x> <C-f> <C-x> <C-f> <Esc>'
-verify = false

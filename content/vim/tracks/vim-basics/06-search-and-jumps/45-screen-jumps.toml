@@ -133,7 +133,6 @@ mod tests {
 cursor = [1, 5]
 target = [22, 5]
 par = 'L'
-verify = false
 
 [[rep]]
 goal = "Down a window's height in two half-window steps. In a 22-line window you land on line 23."
@@ -195,7 +194,6 @@ mod tests {
 cursor = [1, 1]
 target = [23, 1]
 par = '<C-d> <C-d>'
-verify = false
 
 [[rep]]
 goal = "Up half a window. With line 45 at the bottom of a 22-line window, you land on line 34."
@@ -257,7 +255,6 @@ mod tests {
 cursor = [45, 1]
 target = [34, 1]
 par = '<C-u>'
-verify = false
 
 [[rep]]
 goal = "Make `pub fn render` the top line of the window, then go to the bottom line: line 53 in a 22-line window."
@@ -319,7 +316,6 @@ mod tests {
 cursor = [32, 1]
 target = [53, 1]
 par = 'zt L'
-verify = false
 
 [[rep]]
 goal = "Centre `pub fn render` in the window, then go to the top line: line 22 in a 22-line window."
@@ -381,7 +377,6 @@ mod tests {
 cursor = [32, 1]
 target = [22, 1]
 par = 'zz H'
-verify = false
 
 [[rep]]
 goal = "Make the lone `out` at the end of `render` the bottom line of the window, then go to the top line: line 19 in a 22-line window."
@@ -443,4 +438,3 @@ mod tests {
 cursor = [40, 1]
 target = [19, 1]
 par = 'zb H'
-verify = false
