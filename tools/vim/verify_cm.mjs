@@ -26,17 +26,23 @@ const only = process.argv[2] ?? null;
 const reps = JSON.parse(
     execFileSync("python3", ["-c", `
 import json, pathlib, sys, tomllib
+# set-up and checks only a real Neovim has (content/vim/README.md, "Files, marks and windows"); the app serves these reps
+# as reps for your own Neovim without running them here (crates/content/src/vim.rs, needs_neovim)
+NEOVIM = ("files", "alternate", "marks", "windows", "expect_files", "end_file", "end_alternate", "layout", "end_window", "tabs", "top_line", "equal")
 out = []
 for path in sorted(pathlib.Path(sys.argv[1]).rglob("*.toml")):
     if path.name.startswith("_"):
         continue
     lesson = tomllib.loads(path.read_text())
     for i, rep in enumerate(lesson.get("rep", []), 1):
-        out.append({"id": f"{lesson['id']}#{i}", "path": str(path), "verify": rep.get("verify", True), "start": rep["start"], "cursor": rep["cursor"],
+        neovim = any(k in rep for k in NEOVIM)
+        out.append({"id": f"{lesson['id']}#{i}", "path": str(path), "verify": rep.get("verify", True), "neovim": neovim, "start": rep["start"], "cursor": rep["cursor"],
                     "expect": rep.get("expect"), "target": rep.get("target"), "par": rep["par"]})
 print(json.dumps(out))
 `, join(root, "content", "vim", "tracks")], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }),
 ).filter((r) => r.verify && (!only || r.path.includes(`/${only}/`)));
+const neovim = reps.filter((r) => r.neovim);
+reps.splice(0, reps.length, ...reps.filter((r) => !r.neovim));
 
 // par → keys, as verify.py reads it
 const { parKeys } = await import(pathToFileURL(join(web, "src", "vim", "par.ts")).href);
@@ -102,7 +108,7 @@ for (const rep of reps) {
 }
 await browser.close();
 await server.close();
-console.log(`${reps.length} reps run in the browser, ${differs.length} differ from Neovim`);
+console.log(`${reps.length} reps run in the browser, ${differs.length} differ from Neovim; ${neovim.length} set up files, marks or windows and are not run here`);
 if (!only) {
     const file = join(root, "content", "vim", "browser_skip.json");
     const body = {

@@ -1,4 +1,4 @@
-//! The Vim tutor (`content/vim`, docs/VIM.md): its tracks with what is done and open, lessons to drill, the results of reps and
+//! The Vim tutor (`content/vim`; content/vim/README.md, "In the app"): its tracks with what is done and open, lessons to drill, the results of reps and
 //! runs, infinite practice drawn toward the slowest keys, spaced review of keys and the stats.
 //!
 //! Only tracks with `published = true` are served; `ANNEAL_VIM_DRAFTS=1` serves the others too (the browser tests use it).
@@ -259,7 +259,7 @@ fn rep_json(r: &VimRep) -> Value {
         RepEnd::Cursor(c) => (None, Some(*c)),
         RepEnd::Goal => (None, None),
     };
-    json!({ "id": r.id, "goal": r.goal, "start": r.start, "cursor": r.cursor, "expect": expect, "target": target, "par": r.par, "verify": r.verify, "browser": r.browser, "stars": r.stars, "keys": r.keys })
+    json!({ "id": r.id, "goal": r.goal, "start": r.start, "cursor": r.cursor, "expect": expect, "target": target, "par": r.par, "verify": r.verify, "browser": r.browser, "stars": r.stars, "keys": r.keys, "file": r.file })
 }
 
 /// `GET /api/vim/lessons/{*id}`: one lesson or level, every rep, where it sits, and what comes after it.

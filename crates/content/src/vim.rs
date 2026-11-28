@@ -98,8 +98,11 @@ pub struct VimRep {
     pub verify: bool,
     /// Whether the rep counts toward stars.
     pub stars: bool,
-    /// Runs in the browser: checked, and the browser's Vim engine gives Neovim's result.
+    /// Runs in the browser: checked, with no files, marks or windows to set up, and the browser's Vim engine gives
+    /// Neovim's result.
     pub browser: bool,
+    /// The buffer's file name, when the rep names one.
+    pub file: Option<String>,
     /// The keys the par route exercises, normalised (`3w` is `w`, `f(` is `f`); see [`command_keys`].
     pub keys: Vec<String>,
 }
@@ -170,6 +173,31 @@ struct RepFile {
     verify: bool,
     #[serde(default = "yes")]
     stars: bool,
+    /// The buffer's file name; with it alone the rep still runs in the browser.
+    file: Option<String>,
+    /// Set-up and checks that need a real Neovim: other files, the alternate file, marks, windows, and what is checked
+    /// about them at the end (content/vim/README.md, "Files, marks and windows").
+    files: Option<toml::Value>,
+    alternate: Option<toml::Value>,
+    marks: Option<toml::Value>,
+    windows: Option<toml::Value>,
+    expect_files: Option<toml::Value>,
+    end_file: Option<toml::Value>,
+    end_alternate: Option<toml::Value>,
+    layout: Option<toml::Value>,
+    end_window: Option<toml::Value>,
+    tabs: Option<toml::Value>,
+    top_line: Option<toml::Value>,
+    equal: Option<toml::Value>,
+}
+
+impl RepFile {
+    /// Whether the rep sets up or checks files, marks or windows, which only a real Neovim has.
+    fn needs_neovim(&self) -> bool {
+        [&self.files, &self.alternate, &self.marks, &self.windows, &self.expect_files, &self.end_file, &self.end_alternate, &self.layout, &self.end_window, &self.tabs, &self.top_line, &self.equal]
+            .iter()
+            .any(|f| f.is_some())
+    }
 }
 
 fn yes() -> bool {
@@ -290,16 +318,19 @@ fn lesson(track: &str, path: &Path, f: LessonFile, skip: &HashSet<String>) -> Re
     let mut reps = Vec::new();
     for (i, r) in f.rep.into_iter().enumerate() {
         let rid = format!("{id}#{}", i + 1);
-        let end = match (r.expect, r.target) {
+        let neovim = r.needs_neovim();
+        let end = match (r.expect.clone(), r.target) {
             (Some(text), None) => RepEnd::Text(text),
             (None, Some(at)) => RepEnd::Cursor(at),
             (Some(_), Some(_)) => return Err(format!("{rid} has both expect and target")),
-            (None, None) if !r.verify => RepEnd::Goal,
+            (None, None) if !r.verify || neovim => RepEnd::Goal,
             (None, None) => return Err(format!("{rid} has neither expect nor target")),
         };
         let lines = lines_of(&r.start);
         let fits = |[line, col]: [u32; 2]| line >= 1 && col >= 1 && lines.get(line as usize - 1).is_some_and(|l| col as usize <= l.len().max(1));
-        if !fits(r.cursor) {
+        // a start column past the end of its line is where Neovim puts the cursor anyway: on the last character
+        let on_a_line = |[line, col]: [u32; 2]| line >= 1 && col >= 1 && (line as usize) <= lines.len();
+        if !on_a_line(r.cursor) {
             return Err(format!("{rid}: the cursor {:?} is outside the start text", r.cursor));
         }
         if let RepEnd::Cursor(at) = end
@@ -312,7 +343,8 @@ fn lesson(track: &str, path: &Path, f: LessonFile, skip: &HashSet<String>) -> Re
         }
         let keys = command_keys(&r.par);
         reps.push(VimRep {
-            browser: r.verify && !skip.contains(&rid),
+            browser: r.verify && !neovim && !skip.contains(&rid),
+            file: r.file,
             id: rid,
             goal: r.goal,
             start: r.start,
@@ -416,7 +448,8 @@ pub fn par_tokens(par: &str) -> Vec<(String, bool)> {
         while i < chars.len() && !chars[i].is_whitespace() {
             i += 1;
         }
-        out.push((chars[start..i].iter().collect(), false));
+        // a register prefix outside quotes is written `\"2p`
+        out.push((chars[start..i].iter().collect::<String>().replace("\\\"", "\""), false));
     }
     out
 }
@@ -499,7 +532,7 @@ mod tests {
     fn par_text_and_commands_are_told_apart() {
         assert_eq!(par_tokens(r#"cw "sum" <Esc>"#), vec![("cw".into(), false), ("sum".into(), true), ("<Esc>".into(), false)]);
         assert_eq!(par_tokens(r#"i "a \"b\" c" <Esc>"#)[1], (r#"a "b" c"#.into(), true));
-        assert_eq!(par_tokens(r#""ayy j"#), vec![("\"ayy".into(), false), ("j".into(), false)]);
+        assert_eq!(par_tokens(r#"\"ayy j"#), vec![("\"ayy".into(), false), ("j".into(), false)]);
         assert_eq!(par_tokens(r#"i "mut " <Esc>"#)[1], ("mut ".into(), true));
     }
 
@@ -508,7 +541,7 @@ mod tests {
         assert_eq!(command_keys("3w 12G 0 $ 10j 10@a"), ["w", "G", "0", "$", "j", "@"]);
         assert_eq!(command_keys("d3w c2w 2dd"), ["dw", "cw", "dd"]);
         assert_eq!(command_keys("f( dt) ct_ ;"), ["f", "dt", "ct", ";"]);
-        assert_eq!(command_keys(r#""ayy p @a @@ qa"#), ["\"a", "yy", "p", "@", "@@", "q"]);
+        assert_eq!(command_keys(r#"\"ayy p @a @@ qa"#), ["\"a", "yy", "p", "@", "@@", "q"]);
         assert_eq!(command_keys(r#": "%s/a/b/g" <CR>"#), [":", "<CR>"]);
         assert_eq!(command_keys(r#"/ "pat" <CR> n"#), ["/", "<CR>", "n"]);
         assert_eq!(command_keys(r#"ci" cw "x" <Esc>"#), ["ci\"", "cw", "<Esc>"]);
@@ -535,8 +568,14 @@ mod tests {
         assert!(lesson_with("cursor = [1, 2]\nexpect = \"a\\n\"").is_ok());
         assert!(lesson_with("cursor = [1, 2]").unwrap_err().contains("neither"));
         assert_eq!(lesson_with("cursor = [1, 2]\nverify = false").unwrap().reps[0].end, RepEnd::Goal);
+        let windows = lesson_with("cursor = [1, 2]\nwindows = [\"split\"]\nend_window = 2").unwrap();
+        assert!(!windows.reps[0].browser, "windows need a real Neovim");
+        assert_eq!(windows.reps[0].end, RepEnd::Goal);
+        let named = lesson_with("cursor = [1, 2]\nexpect = \"a\"\nfile = \"src/a.rs\"").unwrap();
+        assert!(named.reps[0].browser, "a file name alone still runs in the browser");
         assert!(lesson_with("cursor = [1, 2]\nexpect = \"a\"\ntarget = [1, 1]").unwrap_err().contains("both"));
         assert!(lesson_with("cursor = [2, 1]\nexpect = \"a\"").unwrap_err().contains("outside"));
+        assert!(lesson_with("cursor = [1, 9]\nexpect = \"a\"").is_ok(), "past the end of the line is the last character");
         assert!(lesson_with("cursor = [1, 1]\ntarget = [1, 9]").unwrap_err().contains("outside"));
     }
 }

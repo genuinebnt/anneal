@@ -200,7 +200,7 @@ function Session({ data, review }: { data: PracticeData; review: boolean }) {
                         <p><Goal text={rep.goal} /></p>
                         {flash ? <span className={`vm-flash${flash.ok ? "" : " over"}`} data-testid="vim-flash">{flash.ok ? "at par" : `${flash.keys - flash.par} over par`} · {(flash.ms / 1000).toFixed(1)} s · Enter for the next</span> : <span className="vm-dim vm-mono" style={{ fontSize: 12.5 }}>{rep.lesson.track} · {rep.lesson.n} {rep.lesson.title}{cur?.focus ? due.includes(cur.focus) ? ` · ${cur.focus} is due for review` : ` · ${cur.focus} is your slowest key right now` : ""}</span>}
                     </section>
-                    <DrillPane key={turn} ref={pane} rep={rep} ghost={{ pause: rep.lesson.ghost_pause, key: rep.lesson.ghost_key }} settings={vim} size={size} lineHeight={editor.line_height} guide={vim.keyboard === "always"} file={fileFor(rep.start)} onDone={onDone} />
+                    <DrillPane key={turn} ref={pane} rep={rep} ghost={{ pause: rep.lesson.ghost_pause, key: rep.lesson.ghost_key }} settings={vim} size={size} lineHeight={editor.line_height} guide={vim.keyboard === "always"} file={rep.file?.split("/").pop() ?? fileFor(rep.start)} onDone={onDone} />
                     {sheet}
                 </>
             )}

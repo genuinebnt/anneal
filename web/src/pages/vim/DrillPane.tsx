@@ -3,7 +3,7 @@
 // both use it; the page decides what happens when a rep is done.
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type ReactNode } from "react";
 import type { VimRep, VimSettings } from "../../api";
-import { Drill } from "../../vim/engine";
+import { createDrill, type DrillEngine } from "../../vim/engine";
 import { KEY_ROWS, capsFor, finger } from "../../vim/keys";
 import { parCount, parEffort, parKeys, parTokens } from "../../vim/par";
 import { ghostMs, goalMs, stars as starsFor, typedEffort, type Typed } from "../../vim/score";
@@ -58,7 +58,7 @@ export function fileFor(text: string): string {
 
 export const DrillPane = forwardRef<PaneHandle, Props>(function DrillPane({ rep, ghost, settings, size, lineHeight, guide, file, onDone, children, clock }, ref) {
     const host = useRef<HTMLDivElement>(null);
-    const drill = useRef<Drill | null>(null);
+    const drill = useRef<DrillEngine | null>(null);
     const typed = useRef<Typed[]>([]);
     const stopped = useRef<string[]>([]);
     const start = useRef(performance.now());
@@ -116,7 +116,7 @@ export const DrillPane = forwardRef<PaneHandle, Props>(function DrillPane({ rep,
     useImperativeHandle(ref, () => ({ restart: load, snapshot: () => snapshot(false) }));
 
     useEffect(() => {
-        const d = new Drill(host.current!, {
+        const d = createDrill(host.current!, {
             relative: settings.relative_numbers,
             blockArrows: settings.block_arrows,
             blockMouse: settings.block_mouse,

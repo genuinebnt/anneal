@@ -7,16 +7,6 @@
    "why": "text differs:"
   },
   {
-   "id": "vim-basics/22#1",
-   "par": "6w 3x r[ 2w r] 2j h 7x j dd 4b c3w \"+=\" <Esc> 3$ x ^ dw",
-   "why": "text differs:"
-  },
-  {
-   "id": "vim-basics/22#2",
-   "par": "j 3dd w c3w \"return sum(values)\" <Esc> j dd",
-   "why": "text differs:"
-  },
-  {
    "id": "vim-basics/32#5",
    "par": "di\" j . j .",
    "why": "text differs:"
@@ -72,8 +62,278 @@
    "why": "text differs:"
   },
   {
+   "id": "vim-basics/37#3",
+   "par": "w w dat X",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/37#5",
+   "par": "td cit \"TBD\" <Esc> j .",
+   "why": "text differs:"
+  },
+  {
    "id": "vim-basics/39#4",
    "par": "cit \"Save\" <Esc> j .",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/40#6",
+   "par": "/ \"t\" <CR>",
+   "why": "cursor [9,5], want [1,22]"
+  },
+  {
+   "id": "vim-basics/44#3",
+   "par": "y} P",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/44#4",
+   "par": "d}",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/44#5",
+   "par": "d} j j .",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/45#1",
+   "par": "H",
+   "why": "cursor [1,1], want [1,9]"
+  },
+  {
+   "id": "vim-basics/45#2",
+   "par": "M",
+   "why": "cursor [5,5], want [5,1]"
+  },
+  {
+   "id": "vim-basics/45#4",
+   "par": "L",
+   "why": "cursor [22,13], want [22,5]"
+  },
+  {
+   "id": "vim-basics/45#6",
+   "par": "<C-u>",
+   "why": "cursor [26,1], want [34,1]"
+  },
+  {
+   "id": "vim-basics/45#8",
+   "par": "zz H",
+   "why": "cursor [21,13], want [22,1]"
+  },
+  {
+   "id": "vim-basics/45#9",
+   "par": "zb H",
+   "why": "cursor [18,9], want [19,1]"
+  },
+  {
+   "id": "vim-basics/46#2",
+   "par": "H b yw `` P",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/46#3",
+   "par": "ma e 8k r8 6L l r7 `a cw \"debug\" <Esc>",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/46#4",
+   "par": "ma gg O \"import sys\" <Esc> 4L b cw \"return\" <Esc> 'a dd",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/47#3",
+   "par": "/ \"0\" <CR> r1 / \"th\" <CR> cw \"fat\" <Esc> { y} } P 4w cw \"bench\" <Esc> G 2t<Space> dt]",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/49#2",
+   "par": "yi\" M vi\"P j b vi\"P j vi\"P",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/49#4",
+   "par": "y% j % v%p",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/50#4",
+   "par": "yy 5j VP 5j VP",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/53#7",
+   "par": "<C-v> G >",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/53#8",
+   "par": "<C-v> G <",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/55#2",
+   "par": "<C-v> M I \"           \" <Esc> j <C-v> t| r- } b i \"    \" <Esc>",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/57#2",
+   "par": "i <C-u> \"return \" <Esc>",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/57#4",
+   "par": "A <C-w> \"true\" <Esc> j . j .",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/57#6",
+   "par": "A <C-h> \" {\" <Esc> j . j .",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/59#2",
+   "par": "yiw / \"ic\" <CR> ciw <C-r>0 <Esc> n .",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/59#3",
+   "par": "yiw / \"T\" <CR> ciw <C-r>0 <Esc> j . j .",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/59#6",
+   "par": "y$ j ci' <C-r>0 <Esc> j h .",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/60#4",
+   "par": "A <C-t> \",\" <Esc> j .",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/61#1",
+   "par": "o \"conn\" <C-n> \".get()?;\" <Esc>",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/61#2",
+   "par": "A \"e\" <C-p> \"[t.currency]\" <Esc>",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/61#3",
+   "par": "A \"createRa\" <C-n> \"({ perMinute: 60 });\" <Esc>",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/61#4",
+   "par": "% i \"subscribed\" <C-p> <Esc>",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/61#5",
+   "par": "$ i \"requestI\" <C-p> <Esc>",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/61#6",
+   "par": "A \" promoti\" <C-p> \" is logged.\" <Esc>",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/61#7",
+   "par": "A \"user_\" <C-p> \" * 2;\" <Esc>",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/61#8",
+   "par": "A \"user_\" <C-n> \".len();\" <Esc>",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/62#1",
+   "par": "o <CR> \"fn delete(id: u64) -> Result<()> {\" <CR> \"    let s\" <C-x> <C-l> <CR> \"let _\" <C-x> <C-l> <CR> \"db().remove(id)\" <CR> <C-d> \"}\" <Esc>",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/62#2",
+   "par": "o <CR> <C-d> \"def test_delete():\" <CR> \"    cl\" <C-x> <C-l> <CR> \"resp = client.delete(\\\"/items/1\\\")\" <CR> \"as\" <C-x> <C-l> <C-w> \"204\" <Esc>",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/62#3",
+   "par": "o <CR> \"SELECT o.id, r.amount\" <CR> \"FROM refunds r\" <CR> \"JOIN orders o ON o.id = r.order_id\" <CR> \"JOIN c\" <C-x> <C-l> <CR> \"W\" <C-x> <C-l> <Esc>",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/62#4",
+   "par": "o <C-d> \"  lint:\" <CR> \"  r\" <C-x> <C-l> <CR> \"ti\" <C-x> <C-l> <CR> \"s\" <C-x> <C-l> <CR> \"  - u\" <C-x> <C-l> <CR> \"- run: cargo clippy\" <Esc>",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/63#1",
+   "par": "i \": str\" <Esc> w w w i <C-a> \" = \\\"\\\"\" <Esc>",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/63#2",
+   "par": "i \" NOT NULL\" <Esc> j i <C-a> \" DEFAULT now()\" <Esc>",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/63#3",
+   "par": "i \"ctx context.Context, \" <Esc> j 5w i <C-a> \"limit int, \" <Esc>",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/63#5",
+   "par": "i \"ghcr.io/acme/\" <Esc> * i <C-a> \"workers/\" <Esc>",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/64#3",
+   "par": "y$ / \"30\" <CR> ciw <C-r>0 <Esc> n .",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/64#5",
+   "par": "o <CR> \"SELECT * FROM refunds\" <CR> \"W\" <C-x> <C-l> <CR> \"O\" <C-x> <C-l> <Esc>",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/66#3",
+   "par": "\\\"add k k \\\"Add 3k \\\"Add k \\\"ap",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/66#6",
+   "par": "\\\"cy$ j j dd j j O <C-r>c <Esc> G .",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/67#3",
+   "par": "yiw j w w \\\"_df\" P j h h \\\"_df\" P",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/67#5",
+   "par": "y$ j \\\"_2dd } \\\"_diw p",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/69#3",
+   "par": "/ \"log.d\" <CR> qa ct( \"logger.info\" <Esc> n q 9@a",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/72#1",
+   "par": "qa f\" yi\" w w ct; \"context(\\\"\" <C-r>0 \"\\\")?\" <Esc> w q @a j j @@",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/72#4",
+   "par": "qa $ yiw o \"  url: http://\" <C-r>0 \".internal\" <Esc> j j q 2@a",
    "why": "text differs:"
   },
   {
@@ -178,22 +438,22 @@
   },
   {
    "id": "vim-basics/83#1",
-   "par": "diw k yt; g; P",
+   "par": "diw k b yt; g; P",
    "why": "text differs:"
   },
   {
    "id": "vim-basics/83#2",
-   "par": "diw k b y$ g; P",
+   "par": "de k b y$ g; P",
    "why": "text differs:"
   },
   {
    "id": "vim-basics/83#3",
-   "par": "diw k w w ya( g; P",
+   "par": "dt: k w w ya( g; P",
    "why": "text differs:"
   },
   {
    "id": "vim-basics/83#4",
-   "par": "diw k yiW g; P",
+   "par": "di` k yiW g; P",
    "why": "text differs:"
   },
   {
@@ -203,7 +463,7 @@
   },
   {
    "id": "vim-basics/83#6",
-   "par": "diw k w w ya[ g; p",
+   "par": "D k w w ya[ g; p",
    "why": "text differs:"
   },
   {
@@ -213,17 +473,17 @@
   },
   {
    "id": "vim-basics/84#4",
-   "par": "i \" \" <Esc> k ya( `^ P",
+   "par": "i \" USING btree \" <Esc> k ya( `^ P",
    "why": "text differs:"
   },
   {
    "id": "vim-basics/84#5",
-   "par": "i \", headers=\" <Esc> k ya{ `^ P G i \", params=\" <Esc> k ya{ `^ P",
+   "par": "i \", headers=\" <Esc> k ya{ `^ P j j i \", params=\" <Esc> k ya{ `^ P",
    "why": "text differs:"
   },
   {
    "id": "vim-basics/84#6",
-   "par": "i \",\" <Esc> k tl yt] `^ P",
+   "par": "i \", \" <Esc> k ya{ `^ P",
    "why": "text differs:"
   },
   {
@@ -303,7 +563,7 @@
   },
   {
    "id": "vim-basics/89#2",
-   "par": "diw k ya( g; P",
+   "par": "di( j yi( g; P",
    "why": "text differs:"
   },
   {
@@ -317,8 +577,13 @@
    "why": "text differs:"
   },
   {
+   "id": "vim-basics/90#1",
+   "par": "8j fh a \", newline=\\\"\\\"\" <Esc> L % a \"int(\" <Esc> f] a \")\" <Esc>",
+   "why": "text differs:"
+  },
+  {
    "id": "vim-basics/91#2",
-   "par": "diw k ya{ g; P",
+   "par": "dt, j ya{ g; P",
    "why": "text differs:"
   },
   {
@@ -328,7 +593,12 @@
   },
   {
    "id": "vim-basics/91#4",
-   "par": "a \" \" <Esc> k 3w y$ `^ P",
+   "par": "a \" build/\" <Esc> k F<Space> y$ `^ P",
+   "why": "text differs:"
+  },
+  {
+   "id": "vim-basics/91#5",
+   "par": "/ \"ait/e\" <CR> a \"?\" <Esc> n n . n .",
    "why": "text differs:"
   }
  ]

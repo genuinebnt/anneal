@@ -1,7 +1,7 @@
 // The page tools/vim/verify_cm.mjs drives: one drill editor, loaded with a rep, then typed into by a real (headless) browser.
-import { Drill, type RepSpec } from "./engine.ts";
+import { createDrill, type DrillEngine, type RepSpec } from "./engine.ts";
 
-let drill: Drill | null = null;
+let drill: DrillEngine | null = null;
 
 declare global {
     interface Window {
@@ -11,7 +11,7 @@ declare global {
 
 window.vimCheck = {
     load(rep) {
-        drill ??= new Drill(document.getElementById("host")!, { relative: true, blockArrows: false, blockMouse: false, freezeOnDone: false });
+        drill ??= createDrill(document.getElementById("host")!, { relative: true, blockArrows: false, blockMouse: false, freezeOnDone: false });
         drill.load(rep);
     },
     state() {

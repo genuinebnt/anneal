@@ -4,7 +4,7 @@
 // tools/vim/verify_cm.mjs drives this same engine to find the reps the browser runs differently from Neovim.
 import { CodeMirror, Vim, getCM, vim } from "@replit/codemirror-vim";
 import { EditorState, RangeSetBuilder, StateEffect, StateField, type Extension } from "@codemirror/state";
-import { Decoration, EditorView, GutterMarker, gutter, keymap, type DecorationSet } from "@codemirror/view";
+import { Decoration, EditorView, GutterMarker, drawSelection, gutter, keymap, type DecorationSet } from "@codemirror/view";
 import { history, insertNewlineKeepIndent, isolateHistory } from "@codemirror/commands";
 import { HighlightStyle, indentUnit, syntaxHighlighting } from "@codemirror/language";
 import { rust } from "@codemirror/lang-rust";
@@ -169,8 +169,27 @@ const theme = EditorView.theme({
     "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection": { backgroundColor: "color-mix(in oklch, var(--vc) 28%, transparent) !important" },
 });
 
+/** What the drill pages need from an editor that runs Vim. The CodeMirror engine below is one; another (Neovim compiled to
+ *  WebAssembly, say) can take its place behind `createDrill`. */
+export interface DrillEngine {
+    /** Starts a rep (from `text` and the cursor kept, when given). */
+    load(rep: RepSpec, text?: string): void;
+    setOptions(opts: Partial<DrillOptions>): void;
+    mode(): string;
+    idle(): boolean;
+    pending(): string;
+    text(): string;
+    cursor(): [number, number];
+    reached(): boolean;
+    freeze(on?: boolean): void;
+    destroy(): void;
+}
+
+/** A drill editor in `parent`. */
+export const createDrill = (parent: HTMLElement, opts: DrillOptions): DrillEngine => new Drill(parent, opts);
+
 /** One drill editor in `parent`. Call `load` for each rep; it starts a fresh editor, so marks, undo and registers start empty. */
-export class Drill {
+export class Drill implements DrillEngine {
     view: EditorView | null = null;
     private rep: RepSpec | null = null;
     private frozen = false;
@@ -217,7 +236,9 @@ export class Drill {
         const lines = doc.split("\n");
         const [l, c] = rep.cursor;
         const lineFrom = lines.slice(0, l - 1).reduce((n, s) => n + s.length + 1, 0);
-        const at = keep ?? Math.min(doc.length, lineFrom + charOffset(lines[l - 1] ?? "", c));
+        // past the end of the line is the last character, as in Neovim
+        const lineText = lines[l - 1] ?? "";
+        const at = keep ?? Math.min(doc.length, lineFrom + Math.min(charOffset(lineText, c), Math.max(0, lineText.length - 1)));
         const state = EditorState.create({
             doc,
             selection: { anchor: at },
@@ -225,6 +246,9 @@ export class Drill {
                 vim({ status: true }),
                 // one undo step a command, as in Vim: changes merge until a command ends (see `key`)
                 history({ newGroupDelay: 1e9 }),
+                // Visual block mode edits every line of the block through one cursor a line
+                EditorState.allowMultipleSelections.of(true),
+                drawSelection(),
                 // stock Neovim: tabs of 8 for `>>` and Ctrl-t, and Enter keeps the line's indent (autoindent)
                 indentUnit.of("\t"),
                 EditorState.tabSize.of(8),

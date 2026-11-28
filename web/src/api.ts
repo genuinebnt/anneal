@@ -1071,7 +1071,7 @@ export interface VimOverview {
     totals: { reps: number; epm: number | null; pause_ms: number | null };
     profile: { name: string; leader: string; leader_keys: number } | null;
 }
-export interface VimRep { id: string; goal: string; start: string; cursor: [number, number]; expect: string | null; target: [number, number] | null; par: string; verify: boolean; browser: boolean; stars: boolean; keys: string[] }
+export interface VimRep { id: string; goal: string; file: string | null; start: string; cursor: [number, number]; expect: string | null; target: [number, number] | null; par: string; verify: boolean; browser: boolean; stars: boolean; keys: string[] }
 export interface VimLesson { id: string; n: string; title: string; kind: string; new_keys: string[]; guided: number; why: string; config_note: string | null; stars_on: boolean; phase: string | null; ghost_pause: number; ghost_key: number; reps: VimRep[] }
 export interface VimLessonView { track: { id: string; title: string; kind: string }; section: { id: string; title: string }; lesson: VimLesson; state: VimState; best: VimBest | null; rep_stars: (number | null)[]; next: VimLessonRow | null }
 export interface VimRepResult {

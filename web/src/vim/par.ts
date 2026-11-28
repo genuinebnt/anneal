@@ -1,5 +1,5 @@
 // A rep's par route, read the way tools/vim/verify.py reads it: space-separated commands as typed (`w`, `cw`, `12G`, `<Esc>`,
-// `<C-r>`), and text typed in Insert mode or on the command line in double quotes (`"sum"`, `"%s/a/b/g"`).
+// `<C-r>`, `\"ayy` for a register), and text typed in Insert mode or on the command line in double quotes (`"sum"`, `"%s/a/b/g"`).
 import { keysOf, runCost10 } from "./effort.ts";
 
 export type ParToken = { keys: string; text: boolean };
@@ -9,7 +9,8 @@ export function parTokens(par: string): ParToken[] {
     const out: ParToken[] = [];
     for (const tok of par.match(/"(?:[^"\\]|\\.)*"|\S+/g) ?? []) {
         if (tok.startsWith('"') && tok.length >= 2 && tok.endsWith('"')) out.push({ keys: tok.slice(1, -1).replaceAll('\\"', '"').replaceAll("\\\\", "\\"), text: true });
-        else out.push({ keys: tok, text: false });
+        // a register prefix outside quotes is written `\"2p`
+        else out.push({ keys: tok.replaceAll('\\"', '"'), text: false });
     }
     return out;
 }

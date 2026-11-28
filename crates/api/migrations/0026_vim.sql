@@ -1,4 +1,4 @@
--- The Vim tutor's progress (docs/VIM.md). New tables only; rows are added and, for the per-key tables, updated, never deleted.
+-- The Vim tutor's progress (content/vim/README.md, "In the app"). New tables only; rows are added and, for the per-key tables, updated, never deleted.
 --
 -- One row per rep played: in a lesson or a practice level (`run_key` ties the reps of one run together) or in infinite practice.
 -- `rep_id` is `<lesson id>#<n>`. Keys and effort are what was typed; `par` and `par_effort` are the par route's. Effort is in tenths

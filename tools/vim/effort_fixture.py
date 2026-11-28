@@ -20,7 +20,7 @@ from verify import par_keys  # noqa: E402
 
 EXTRA = ["jjj", "3j", "4j", "jjjj", "5b", "2G 5w", "jj", "2j", "<C-d>", "<C-r>", "f(", "dt)", ":%s/a/b/g<CR>", "<lt>", "<Space>",
          "{}", "\"ayy", "~", "`a", "'a", ";", ",", ".", "/", "?", "<>", "!@#$%^&*()", "[]'-=\\", "_+|", "é", "<BS><Tab>"]
-EXTRA_PARS = ['cw "sum" <Esc>', 'i "a \\"b\\" <c>" <Esc>', ': "s/<a>/b/" <CR>', '$ b b', 'jj', '3j', 'dd . .']
+EXTRA_PARS = ['\\"ayy j \\"ap', 'cw "sum" <Esc>', 'i "a \\"b\\" <c>" <Esc>', ': "s/<a>/b/" <CR>', '$ b b', 'jj', '3j', 'dd . .']
 
 
 def tokens(par: str) -> list[str]:
@@ -29,7 +29,7 @@ def tokens(par: str) -> list[str]:
         if tok.startswith('"') and len(tok) >= 2 and tok.endswith('"'):
             out.append(tok[1:-1].replace('\\"', '"').replace("\\\\", "\\").replace("<", "<lt>"))
         else:
-            out.append(tok)
+            out.append(tok.replace('\\"', '"'))
     return out
 
 

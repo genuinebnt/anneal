@@ -192,7 +192,7 @@ function Run({ view, again }: { view: VimLessonView; again: () => void }) {
                         </section>
                     )}
                     {rep.browser ? (
-                        <DrillPane ref={pane} rep={rep} ghost={ghost} settings={vim} size={size} lineHeight={editor.line_height} guide={guide && phase === "rep"} file={fileFor(rep.start)} onDone={onDone} clock={{ spent, goal: lessonGoal }}>
+                        <DrillPane ref={pane} rep={rep} ghost={ghost} settings={vim} size={size} lineHeight={editor.line_height} guide={guide && phase === "rep"} file={rep.file?.split("/").pop() ?? fileFor(rep.start)} onDone={onDone} clock={{ spent, goal: lessonGoal }}>
                             {phase === "sheet" && results[i] && <Sheet rep={rep} o={results[i]!} n={i + 1} starsOn={lesson.stars_on && rep.stars} onNext={advance} onRetry={() => setPhase("rep")} last={i + 1 === lesson.reps.length} />}
                         </DrillPane>
                     ) : (

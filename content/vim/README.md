@@ -86,3 +86,18 @@ Par is the route that balances easy and fast, using only keys taught so far (`to
 - A route only replaces par when it is at least 0.5 easier; smaller differences are noise, and both are fine.
 
 `python3 tools/vim/par_search.py [track]` looks for a clearly easier motion route in every rep.
+
+## In the app
+
+The Vim area (`/vim`) shows a track only when its `_track.toml` says `published = true` (the default is false;
+`ANNEAL_VIM_DRAFTS=1` on the API shows the others too). A practice track (`kind = "practice"`) holds levels in
+the lesson format, with `phase` (`blocked`, `serial`, `mixed`, `ghost`), `ghost_key` and `ghost_pause` (seconds
+a key and before the first; 0.2 and 0.6 by default) and `unlock` (the lessons that open the level).
+
+Drills run in the browser's Vim engine (CodeMirror with `@replit/codemirror-vim`, made to behave like stock
+Neovim where that is cheap: autoindent, tabs of 8, one undo step a command, `G` and `gg` keep the column, `Y` is
+`y$`). `node tools/vim/verify_cm.mjs` types every rep's par into it and writes the reps that end differently from
+Neovim to `browser_skip.json`; run it after changing reps. Those reps, the `verify = false` ones and the ones that
+set up files, marks or windows are shown as reps to do in your own Neovim, with the goal and the keys, and are
+not scored. Rep and lesson results, per-key averages and key reviews are stored by rep and lesson id
+(migration 0026), so keep ids stable.
