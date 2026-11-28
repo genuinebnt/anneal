@@ -16,12 +16,13 @@ It prints each rep that has a shorter par and exits non-zero if there is any.
 
 Keys taught so far: lessons are read in curriculum order (the order of their paths in the track:
 `NN-section/NN-lesson.toml`), and a lesson may use the `new_keys` of every lesson before it in the same
-track and its own. Of those keys, the search uses the motions it knows: `h j k l w b e ge W B E gE 0 ^ $ g_
+track and its own; a practice level (Vim Jungle, Get there) lists the keys its pars may use in `keys`
+instead. Of those keys, the search uses the motions it knows: `h j k l w b e ge W B E gE 0 ^ $ g_
 gg G { } ( ) % H M L _ + -`, `Ctrl-d Ctrl-u Ctrl-f Ctrl-b`, `* #`, and `f F t T` with every character in the
 buffer. Counts (2 to 30 on line motions such as `j` `k` `}`, which relative numbers show; 2 to 5 on word and
 character motions such as `w` `e` `l`, which nobody counts at a glance; `{n}G`/`{n}gg` for every line) come in with the first `new_keys` entry that
-contains `{n}`. A track whose lessons declare no `new_keys` at all (a practice track) gets every motion
-above, with counts.
+contains `{n}`. A track whose lessons declare neither `new_keys` nor `keys` gets every motion above, with
+counts.
 
 Limits:
 - It searches the motions between edits, not the edits. The edit commands, their order and where they start
@@ -136,7 +137,8 @@ def collect(only: str | None) -> list[dict]:
             taught |= set(lesson.get("new_keys", []))
             if only and only not in str(path.relative_to(TRACKS)):
                 continue
-            vocab = vocab_for(taught, everything)
+            # A practice level names the keys its pars may use (`keys`); a lesson uses what was taught.
+            vocab = vocab_for(set(lesson["keys"]), False) if "keys" in lesson else vocab_for(taught, everything)
             for i, rep in enumerate(lesson.get("rep", []), 1):
                 if rep.get("verify") is False or any(k in rep for k in FIXTURES):
                     continue  # reps on files, marks or windows need verify.py's fixtures and checks
@@ -167,19 +169,24 @@ def over_cap(par: str) -> list[str]:
     return bad
 
 
-def main() -> int:
-    only = sys.argv[1] if len(sys.argv) > 1 else None
-    reps = collect(only)
-    if not reps:
-        print("no reps found")
-        return 1
+def search(reps: list[dict]) -> dict:
+    """Run the search on reps (as collect() makes them); return the Lua results by rep id."""
     with tempfile.TemporaryDirectory() as d:
         inp, out = pathlib.Path(d, "in.json"), pathlib.Path(d, "out.json")
         payload = [{k: r[k] for k in ("id", "lines", "cursor", "segs", "vocab", "expect", "target")} for r in reps]
         inp.write_text(json.dumps(payload))
         subprocess.run(["nvim", "--clean", "--headless", "-l", str(RUNNER), str(inp), str(out)],
                        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3600)
-        results = {r["id"]: r for r in json.loads(out.read_text())}
+        return {r["id"]: r for r in json.loads(out.read_text())}
+
+
+def main() -> int:
+    only = sys.argv[1] if len(sys.argv) > 1 else None
+    reps = collect(only)
+    if not reps:
+        print("no reps found")
+        return 1
+    results = search(reps)
     shorter = 0
     for r in reps:
         got = results[r["id"]]
