@@ -4,23 +4,31 @@ kind = "practice"
 new_keys = []
 why = """
 No new keys: splits, buffers, `gf` and file names together, with the edits from earlier sections. Each rep moves
-between files of a small project; the goal names the files, the change and the exact end state. These reps run
-in your Neovim.
+between files of a small project; the goal names the files, the change and the exact end state.
 """
 
 [[rep]]
 goal = "You are in `src/cart.rs`: put its tests, `src/cart/tests.rs`, side by side with it. Ends: two windows side by side, `src/cart/tests.rs` in the left one with the cursor, `src/cart.rs` on the right."
+file = "src/cart.rs"
 start = """
 pub fn total(lines: &[Line]) -> u64 {
     lines.iter().map(|l| l.price * l.quantity).sum()
 }
 """
 cursor = [1, 8]
+end_file = "src/cart/tests.rs"
+layout = ["row", ["src/cart/tests.rs", "src/cart.rs"]]
 par = '<C-w>v : "e %:r/tests.rs" <CR>'
-verify = false
+
+[rep.files]
+"src/cart/tests.rs" = """
+#[test]
+fn empty_cart_is_free() {}
+"""
 
 [[rep]]
 goal = "Follow the config path on line 3, change the port in that file from 8080 to 9090, and come back. Ends: `config/anneal.toml` says 9090, the cursor back here on line 3, column 25."
+file = "src/config.rs"
 start = """
 // Reads config/anneal.toml at startup.
 pub fn load() -> Config {
@@ -29,33 +37,63 @@ pub fn load() -> Config {
 """
 cursor = [3, 25]
 target = [3, 25]
+end_file = "src/config.rs"
 par = 'gf : "%s/8080/9090" <CR> <C-^>'
-verify = false
+
+[rep.files]
+"config/anneal.toml" = """
+host = "127.0.0.1"
+port = 8080
+"""
+
+[rep.expect_files]
+"config/anneal.toml" = """
+host = "127.0.0.1"
+port = 9090
+"""
 
 [[rep]]
-goal = "Copy the column name `expires_at` from the open schema buffer (`schema.sql`) into the empty `ORDER BY`. Ends: `ORDER BY expires_at;` here, the cursor on the `t` of `at`."
+goal = "Copy the column name `expires_at` from the open `db/schema.sql` into the empty `ORDER BY`. Ends: `ORDER BY expires_at;` here, with this file in the window."
+file = "queries/recent.sql"
 start = """
 SELECT id, account_id FROM sessions ORDER BY ;
 """
-cursor = [1, 45]
+cursor = [1, 46]
 expect = """
 SELECT id, account_id FROM sessions ORDER BY expires_at;
 """
+end_file = "queries/recent.sql"
 par = ': "b sch" <CR> / "exp" <CR> yiw <C-^> P'
-verify = false
+
+[rep.files]
+"db/schema.sql" = """
+CREATE TABLE sessions (
+    id uuid PRIMARY KEY,
+    account_id bigint NOT NULL,
+    expires_at timestamptz NOT NULL
+);
+"""
 
 [[rep]]
-goal = "Open the lexer the comment names in a split, then make it the only window. Ends: one window showing `src/lex.rs`, the cursor on line 1, column 1."
+goal = "Open the lexer the comment names in a split below this file. Ends: two stacked windows, this file on top, `src/lex.rs` below with the cursor."
+file = "src/main.rs"
 start = """
 // tokens come from src/lex.rs
 mod lex;
 """
 cursor = [1, 22]
-par = "<C-w>f <C-w>J <C-w>o"
-verify = false
+end_file = "src/lex.rs"
+layout = ["col", ["src/main.rs", "src/lex.rs"]]
+par = "<C-w>f <C-w>J"
+
+[rep.files]
+"src/lex.rs" = """
+pub fn lex(input: &str) -> Vec<Token> { todo!() }
+"""
 
 [[rep]]
 goal = "Rename `get_all` to `list` here and in the sibling file `store.rs`, and end here. Ends: both files say `list`, this file in the window with `src/store.rs` the alternate."
+file = "src/handler.rs"
 start = """
 let sessions = store.get_all(account_id).await?;
 """
@@ -63,11 +101,31 @@ cursor = [1, 22]
 expect = """
 let sessions = store.list(account_id).await?;
 """
+end_file = "src/handler.rs"
+end_alternate = "src/store.rs"
 par = ': "s/get_all/list" <CR> : "e %:h/store.rs" <CR> : "%s/get_all/list/g" <CR> <C-^>'
-verify = false
+
+[rep.files]
+"src/store.rs" = """
+impl Store {
+    pub async fn get_all(&self, account: i64) -> Vec<Session> {
+        self.sessions.get_all(account).await
+    }
+}
+"""
+
+[rep.expect_files]
+"src/store.rs" = """
+impl Store {
+    pub async fn list(&self, account: i64) -> Vec<Session> {
+        self.sessions.list(account).await
+    }
+}
+"""
 
 [[rep]]
-goal = "Copy the first line of the open `README.md` (`# anneal`) below line 1 here, through a split that shows the README above. Ends: two stacked windows, the README on top, this file below with `# anneal` as line 2 and the cursor on it."
+goal = "Copy the first line of the open `README.md` below line 1 here, through a split that keeps the README in view above. Ends: two stacked windows, the README on top, this file below with the cursor and `# anneal` as its line 2."
+file = "src/lib.rs"
 start = """
 //! anneal-cli
 """
@@ -76,5 +134,13 @@ expect = """
 //! anneal-cli
 # anneal
 """
+layout = ["col", ["README.md", "src/lib.rs"]]
+end_window = 2
 par = '<C-w>s : "b READ" <CR> yy <C-w>j p'
-verify = false
+
+[rep.files]
+"README.md" = """
+# anneal
+
+Personal interview-prep platform.
+"""

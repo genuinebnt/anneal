@@ -8,11 +8,12 @@ why = """
 A capital mark belongs to a file as well as a line: `mA` sets it, and `'A` (the line) or `` `A `` (the exact spot)
 jumps back to it from any file, opening the file if needed. Keep a few for the places you return to all day, `mC`
 on the config and `mT` on the test you are fixing; Neovim keeps them between sessions. These reps span several
-files, so they run in your Neovim and follow the steps in the goal.
+files, which are open with the marks already set where the goal says.
 """
 
 [[rep]]
-goal = "In `main.rs`, mark the call with `mM`, jump to `config.rs` with `'C` (you set `mC` there earlier), and come back to the call with `` `M ``. Ends in `main.rs` on line 3, column 5 (`serve`)."
+goal = "In `src/main.rs`, mark the call with `mM`, jump to the config with `'C` (set earlier), and come back to the call with `` `M ``. Ends in `src/main.rs` on line 3, column 5, with `src/config.rs` the alternate file."
+file = "src/main.rs"
 start = """
 fn main() -> anyhow::Result<()> {
     let config = Config::load("anneal.toml")?;
@@ -21,11 +22,24 @@ fn main() -> anyhow::Result<()> {
 """
 cursor = [3, 5]
 target = [3, 5]
+end_file = "src/main.rs"
+end_alternate = "src/config.rs"
 par = "mM 'C `M"
-verify = false
+
+[rep.files]
+"src/config.rs" = """
+pub struct Config {
+    pub host: String,
+    pub port: u16,
+}
+"""
+
+[rep.marks]
+C = ["src/config.rs", 3, 5]
 
 [[rep]]
-goal = "In `config.rs`, mark the `port` line with `mC`; jump to `main.rs` with `'M` (set there earlier), then back to the port line with `'C`. Ends in `config.rs` on line 3, column 5 (`pub`), the line's first non-blank."
+goal = "In `src/config.rs`, mark the `port` line with `mC`; jump to `src/main.rs` with `'M` (set earlier), then back to the port line with `'C`. Ends in `src/config.rs` on line 3, column 5, with `src/main.rs` the alternate file."
+file = "src/config.rs"
 start = """
 pub struct Config {
     pub host: String,
@@ -35,11 +49,23 @@ pub struct Config {
 """
 cursor = [3, 9]
 target = [3, 5]
+end_file = "src/config.rs"
+end_alternate = "src/main.rs"
 par = "mC 'M 'C"
-verify = false
+
+[rep.files]
+"src/main.rs" = """
+fn main() {
+    let config = Config::load("anneal.toml").unwrap();
+}
+"""
+
+[rep.marks]
+M = ["src/main.rs", 2, 5]
 
 [[rep]]
-goal = "Mark the failing test with `mT`, jump to the code it tests with `'S` (marked earlier, already open), fix `+ 1` to `+ 2`, and go back to the test with `'T`. Ends with `src/math.rs` holding `+ 2`, the cursor back in the test on line 2, column 1."
+goal = "Mark the failing test with `mT`, jump to the code with `'S` (set earlier), fix `+ 1` to `+ 2`, and go back to the test with `'T`. Ends with `src/math.rs` holding `+ 2`, the cursor in the test on line 2, column 1."
+file = "tests/math.rs"
 start = """
 #[test]
 fn next_even_skips_odd() {
@@ -49,11 +75,29 @@ fn next_even_skips_odd() {
 """
 cursor = [2, 4]
 target = [2, 1]
+end_file = "tests/math.rs"
 par = "mT 'S / \"+ 1\" <CR> ll r2 'T"
-verify = false
+
+[rep.files]
+"src/math.rs" = """
+pub fn next_even(n: u32) -> u32 {
+    n - n % 2 + 1
+}
+"""
+
+[rep.marks]
+S = ["src/math.rs", 1, 1]
+
+[rep.expect_files]
+"src/math.rs" = """
+pub fn next_even(n: u32) -> u32 {
+    n - n % 2 + 2
+}
+"""
 
 [[rep]]
-goal = "You set `mC` on the config earlier: from this handler, jump there with `'C`, change the timeout to `60`, and come back with `Ctrl-o`. Ends with the config's timeout at `60`, the cursor back in the handler on line 2, column 36."
+goal = "Jump to the config with `'C` (set earlier), change the timeout to `60`, and come back with `Ctrl-o`. Ends with the config's timeout at `60`, the cursor back in the handler on line 2, column 36."
+file = "src/handler.rs"
 start = """
 async fn handler(State(cfg): State<Config>) -> impl IntoResponse {
     let deadline = Instant::now() + cfg.timeout;
@@ -62,11 +106,33 @@ async fn handler(State(cfg): State<Config>) -> impl IntoResponse {
 """
 cursor = [2, 36]
 target = [2, 36]
+end_file = "src/handler.rs"
 par = "'C f3 cw \"60\" <Esc> <C-o>"
-verify = false
+
+[rep.files]
+"src/config.rs" = """
+pub fn defaults() -> Config {
+    Config {
+        timeout: Duration::from_secs(30),
+    }
+}
+"""
+
+[rep.marks]
+C = ["src/config.rs", 3, 9]
+
+[rep.expect_files]
+"src/config.rs" = """
+pub fn defaults() -> Config {
+    Config {
+        timeout: Duration::from_secs(60),
+    }
+}
+"""
 
 [[rep]]
-goal = "Mark the schema with `mS`, jump to the query file with `'Q` (marked earlier), peek at the columns with `'S`, then go back to the query with `Ctrl-o`. Ends in the query file, on the spot where `'Q` put you; the schema is unchanged."
+goal = "Mark the schema with `mS`, jump to the query with `'Q` (set earlier), peek at the columns with `'S`, then go back to the query with `Ctrl-o`. Ends in `queries/sessions.sql` on line 1, column 1, with the schema the alternate file."
+file = "db/schema.sql"
 start = """
 CREATE TABLE sessions (
     id uuid PRIMARY KEY,
@@ -75,11 +141,22 @@ CREATE TABLE sessions (
 );
 """
 cursor = [1, 14]
+target = [1, 1]
+end_file = "queries/sessions.sql"
+end_alternate = "db/schema.sql"
 par = "mS 'Q 'S <C-o>"
-verify = false
+
+[rep.files]
+"queries/sessions.sql" = """
+SELECT id FROM sessions WHERE account_id = $1;
+"""
+
+[rep.marks]
+Q = ["queries/sessions.sql", 1, 1]
 
 [[rep]]
-goal = "Copy the route path from `routes.rs` (marked `mR` earlier) into the test: `` `R ``, `yi\"`, `Ctrl-o`, `P`. Ends in the test, the path `/api/health` inside `get(\"\")`, the cursor on its last `h`."
+goal = "Copy the route path from `src/routes.rs` (marked `R` earlier, inside the path) into the test: `` `R ``, `yi\"`, `Ctrl-o`, `P`. Ends in the test with `get(\"/api/health\")`."
+file = "tests/health.rs"
 start = """
 #[tokio::test]
 async fn health_is_ok() {
@@ -87,7 +164,7 @@ async fn health_is_ok() {
     assert_eq!(res.status(), 200);
 }
 """
-cursor = [3, 33]
+cursor = [3, 34]
 expect = """
 #[tokio::test]
 async fn health_is_ok() {
@@ -95,5 +172,15 @@ async fn health_is_ok() {
     assert_eq!(res.status(), 200);
 }
 """
+end_file = "tests/health.rs"
 par = '`R yi" <C-o> P'
-verify = false
+
+[rep.files]
+"src/routes.rs" = """
+pub fn app() -> Router {
+    Router::new().route("/api/health", get(health))
+}
+"""
+
+[rep.marks]
+R = ["src/routes.rs", 2, 26]

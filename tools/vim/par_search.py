@@ -114,6 +114,10 @@ def segments(par: str) -> list[dict]:
     return segs
 
 
+FIXTURES = ("file", "files", "alternate", "marks", "windows",
+            "expect_files", "end_file", "end_alternate", "layout", "end_window", "tabs", "top_line", "equal")
+
+
 def lines_of(text: str) -> list[str]:
     return text.removesuffix("\n").split("\n")
 
@@ -134,8 +138,8 @@ def collect(only: str | None) -> list[dict]:
                 continue
             vocab = vocab_for(taught, everything)
             for i, rep in enumerate(lesson.get("rep", []), 1):
-                if rep.get("verify") is False:
-                    continue
+                if rep.get("verify") is False or any(k in rep for k in FIXTURES):
+                    continue  # reps on files, marks or windows need verify.py's fixtures and checks
                 reps.append({
                     "id": f"{lesson['id']}#{i}",
                     "path": str(path.relative_to(ROOT)),

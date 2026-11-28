@@ -31,6 +31,43 @@ par = 'cw "sum" <Esc>'    # the easiest fast route with what has been taught; ty
                           # a register prefix outside quotes is written \"a (e.g. '\"ayy j \"ap')
 ```
 
+## Files, marks and windows
+
+A rep can run on real files, with marks and windows set up first, and check more than the current buffer. All
+these fields are optional; a rep without them runs in an unnamed scratch buffer as above.
+
+```toml
+[[rep]]
+file = "src/main.rs"              # the current buffer's name; `start` is written there, so % and %:h work
+alternate = "src/config.rs"       # the alternate file (#) at the start, for Ctrl-^
+windows = ["split", "normal! gg"] # Ex commands run before the keys, after the cursor is set; the keys start
+                                  # in the window they leave current (for split and vsplit, the new one)
+start = """..."""
+cursor = [3, 5]
+par = "mM 'C `M"
+# checks, besides expect and target (which are about the starting buffer and the final cursor):
+end_file = "src/main.rs"          # the file in the window at the end (a netrw listing reports its folder)
+end_alternate = "src/config.rs"   # the alternate file at the end
+layout = ["row", ["leaf", "leaf"]] # winlayout() at the end: "row"/"col" splits, a leaf is a file name or "leaf"
+end_window = 2                    # winnr() at the end
+tabs = 2                          # number of tab pages
+top_line = 5                      # line('w0'): the first line on screen
+equal = true                      # every split shares its space evenly (Ctrl-w =)
+
+[rep.files]                       # other files, written next to `file` and loaded as listed buffers
+"src/config.rs" = """..."""
+
+[rep.marks]                       # capital marks name a file; lowercase marks are [line, col] in `file`
+C = ["src/config.rs", 3, 5]
+
+[rep.expect_files]                # other files' text at the end (their buffers, written or not)
+"src/config.rs" = """..."""
+```
+
+`verify.py` writes the files to a fresh folder per rep and runs the rep there. The screen is fixed at 24 rows
+(the headless default) and 160 columns, so `H` `M` `L`, `Ctrl-d`, `line('w0')` and window sizes are the same on
+every machine. `par_search.py` skips reps that use these fields.
+
 ## Checking
 
 `python3 tools/vim/verify.py [track]` runs every rep in `nvim --clean` (stock behaviour, no config): it types
