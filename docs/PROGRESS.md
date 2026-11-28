@@ -26,8 +26,13 @@ Stats, Settings, Habits) in anneal's tokens. Content is `content/vim` (format an
   (1.5 times the ghost). Good habits, phase 1: arrows, Home/End/paging and clicks do not move the cursor; held keys do
   not repeat. The workspace editor's jk/kj/Space w mappings are lifted while a drill is open.
 - **Browser check:** `node tools/vim/verify_cm.mjs` types every par into the engine in headless Chrome and writes the reps
-  that end differently from Neovim to `content/vim/browser_skip.json` (143 of 1,082 at the last run, 121 of them in Vim
-  Basics; 58 more set up files, marks or windows). Those are shown as reps for your own Neovim. Run it after changing reps.
+  that end differently from Neovim to `content/vim/browser_skip.json` (126 of 1,058 at the last run; 58 more set up
+  files, marks or windows, and 24 use keys that depend on the screen's height). Those are shown as reps for your own
+  Neovim. Run it after changing reps.
+- **Review fixes (2026-11-28):** the server works out par, effort, the ghost and stars (effort ported to Rust, checked on
+  the shared fixture) and refuses Neovim-only reps, impossibly fast reps and locked lessons; every practised key is
+  reviewed at 1/3/7/21 days; good habits coach (let through and marked) or strict (stopped); focus mode is one screen.
+  The engine-fidelity items of the review wait for the owner's engine choice (CodeMirror or Neovim in wasm).
 - **Practice tracks:** Vim Jungle and Get there (generated, not yet published) load with the generator's fields (`phase`,
   `requires`, `drills`, `keys`, `ghost_per_key`, `ghost_pause`, `seed`; `drill` and `source` on reps). CI's e2e job serves
   unpublished Vim tracks (`ANNEAL_VIM_DRAFTS=1`) so a Jungle level and a Get there level are played to the end there.
