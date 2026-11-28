@@ -81,14 +81,82 @@ jobs:
       - name: Run the pattern lesson templates
         run: python3 tools/neetcode/check_lessons.py
 
+  # Neovim compiled to WebAssembly for the Vim drills (tools/nvim-wasm): rebuilt only when tools/nvim-wasm changes (its pins
+  # and patches), else restored from the cache; the web build serves it from web/public/nvim.
+  nvim-wasm:
+    name: Neovim as WebAssembly
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: nvim
+        with:
+          path: web/public/nvim
+          key: nvim-wasm-${{ hashFiles('tools/nvim-wasm/**') }}
+      - name: Build
+        if: steps.nvim.outputs.cache-hit != 'true'
+        run: tools/nvim-wasm/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nvim-wasm
+          path: web/public/nvim
+          if-no-files-found: error
+
+  # Every rep of the published Vim tracks through the drill editor's Neovim in a headless Chrome, typed for real: each must
+  # end as verify.py checks in a native `nvim --clean`.
+  vim-engine:
+    name: Vim drills on the browser's Neovim
+    needs: [nvim-wasm]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: nvim-wasm
+          path: web/public/nvim
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+        working-directory: web
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: vim-engine
+      - run: cargo build --locked -p anneal-cli
+      - uses: actions/cache@v4
+        id: browsers
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ hashFiles('web/pnpm-lock.yaml') }}
+      - run: pnpm exec playwright install --with-deps chromium
+        if: steps.browsers.outputs.cache-hit != 'true'
+        working-directory: web
+      - run: pnpm exec playwright install-deps chromium
+        if: steps.browsers.outputs.cache-hit == 'true'
+        working-directory: web
+      - run: node tools/vim/verify_engine.mjs
+        env:
+          ANNEAL_CLI: target/debug/anneal
+
   web:
     name: Web (typecheck, build)
+    needs: [nvim-wasm]
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: web
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: nvim-wasm
+          path: web/public/nvim
       - uses: pnpm/action-setup@v4
         with:
           version: 9.15.4
@@ -104,6 +172,7 @@ jobs:
 
   e2e:
     name: Browser tests (${{ matrix.shard }}/4)
+    needs: [nvim-wasm]
     runs-on: ubuntu-latest
     # Four shards, each with its own database and API, so the tests stay one worker per database but run four at once.
     strategy:
@@ -122,6 +191,10 @@ jobs:
           --health-cmd "pg_isready -U anneal" --health-interval 2s --health-timeout 3s --health-retries 30
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: nvim-wasm
+          path: web/public/nvim
       - uses: pnpm/action-setup@v4
         with:
           version: 9.15.4
@@ -213,13 +286,18 @@ jobs:
   images:
     name: Build the images
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-    needs: [cli]
+    needs: [cli, nvim-wasm]
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
     steps:
       - uses: actions/checkout@v4
+      # The web app serves the drills' Neovim (Dockerfile: COPY web/ brings web/public/nvim into the build).
+      - uses: actions/download-artifact@v4
+        with:
+          name: nvim-wasm
+          path: web/public/nvim
       # The app image carries the installers' binaries (Dockerfile: COPY dist-cli /app/downloads).
       - uses: actions/download-artifact@v4
         with:
@@ -260,7 +338,7 @@ jobs:
   deploy:
     name: Deploy to production
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-    needs: [rust, web, e2e, images]
+    needs: [rust, web, e2e, vim-engine, images]
     runs-on: ubuntu-latest
     # One deploy at a time; a newer commit waits and then ships, older queued ones are skipped.
     concurrency:

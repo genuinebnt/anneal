@@ -8,6 +8,9 @@ anneal runs at **https://anneal.genuinebasil.dev** on the Hetzner VM (`deploy@46
 ```
 push to master ──► GitHub Actions (.github/workflows/ci.yml)
                    ├─ rust: clippy -D warnings, cargo test (Postgres service), anneal validate
+                   ├─ nvim-wasm: Neovim as WebAssembly for the Vim drills (tools/nvim-wasm; cached by its hash)
+                   │    ├─ vim-engine: every published Vim rep through it in headless Chrome (0 divergences)
+                   │    └─ its files go into web/public/nvim for web, e2e and the app image
                    ├─ web: pnpm install, tsc + vite build
                    └─ deploy (master only, after both pass)
                         ├─ build + push ghcr.io/genuinebnt/anneal:<sha>         (Dockerfile)
@@ -23,6 +26,9 @@ VM
      └─ postgres     postgres:18-alpine, volume anneal_pgdata
 ```
 
+- **Cross-origin isolation:** the API sends `Cross-Origin-Opener-Policy: same-origin` and
+  `Cross-Origin-Embedder-Policy: credentialless` on every response, so pages may use SharedArrayBuffer (the Vim
+  drills' Neovim runs on one). Anything embedded from another origin must not need credentials.
 - **Images** are built in CI, never on the VM (a release build would starve the other sites of memory).
   Dependencies are cached with cargo-chef and the GitHub Actions cache, so a code-only change rebuilds quickly.
 - **The deploy key** in the `DEPLOY_SSH_KEY` secret is a dedicated key, not anyone's personal one. On the VM,
