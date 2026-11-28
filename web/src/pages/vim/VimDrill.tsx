@@ -282,7 +282,7 @@ function Result({ view, results, finish, goal, ghost, again }: { view: VimLesson
     const scored = rows.filter((x) => x.r.browser && x.r.stars);
     const completed = rows.filter((x) => x.r.browser).every((x) => x.o?.done && !x.o.skipped);
     const t = totals(scored.map((x) => x.o), completed, goal, ghost);
-    const stars = finish?.stars ?? (lesson.stars_on ? starsFor(t) : null);
+    const stars = finish ? finish.stars : lesson.stars_on && scored.length ? starsFor(t) : null;
     const want = nextStar(t);
     const deciding = scored.reduce((n, x) => n + (x.o?.firstKeyMs ?? 0), 0);
     const doneReps = rows.filter((x) => x.o?.done).length;
@@ -296,8 +296,8 @@ function Result({ view, results, finish, goal, ghost, again }: { view: VimLesson
                 {stars !== null && <StarRow n={stars} big />}
                 <h1>{lesson.title}, {completed ? "done" : "not finished"}.</h1>
                 <p>
-                    {completed ? <>Every rep done, with <b>{t.keys} keys</b> where {t.par} would do{want ? <>. The next star: <b>{want}</b>.</> : ", faster than the ghost."}</> : <>Some reps were skipped: finish every rep for a star.</>}
-                    {rows.some((x) => !x.r.browser) && <> {rows.filter((x) => !x.r.browser).length} reps were for your own Neovim and are not scored.</>}
+                    {!rows.some((x) => x.r.browser) ? <>Every rep of this lesson is for your own Neovim, so none is scored here.</> : completed ? <>Every rep done, with <b>{t.keys} keys</b> where {t.par} would do{want ? <>. The next star: <b>{want}</b>.</> : ", faster than the ghost."}</> : <>Some reps were skipped: finish every rep for a star.</>}
+                    {rows.some((x) => x.r.browser) && rows.some((x) => !x.r.browser) && <> {rows.filter((x) => !x.r.browser).length} reps were for your own Neovim and are not scored.</>}
                 </p>
                 <div className="vm-acts">
                     {next && finish?.nextOpen && <Link className="vm-btn" to="/vim/$track/$lesson" params={{ track: track.id, lesson: next.n }}>Next: {track.kind === "practice" ? "level" : "lesson"} {next.n}, {next.title}</Link>}
@@ -305,18 +305,18 @@ function Result({ view, results, finish, goal, ghost, again }: { view: VimLesson
                     <Link className="vm-btn sec" {...back}>Back to {track.title}</Link>
                 </div>
             </section>
-            {lesson.stars_on && (
+            {lesson.stars_on && stars !== null && (
                 <section className="vm-ladder" aria-label="How stars are earned">
                     {steps.map(([s, what], k) => <div key={s} className={stars !== null && k < stars ? "got" : stars === k ? "next" : ""}><b>{s}</b>{what}</div>)}
                 </section>
             )}
-            <dl className="vm-tiles">
+            {scored.length > 0 && <dl className="vm-tiles">
                 <div><dt>Keys</dt><dd>{t.keys} <small>par {t.par}</small></dd></div>
                 <div><dt>Time</dt><dd>{mmss(t.ms)} <small>goal {mmss(goal)}</small></dd></div>
                 <div><dt>Ghost</dt><dd>{mmss(ghost)}</dd></div>
                 <div><dt>Deciding</dt><dd>{Math.round(deciding / 1000)}<small>s · {t.ms ? Math.round((100 * deciding) / t.ms) : 0}%</small></dd></div>
                 <div><dt>Edits a minute</dt><dd>{epm.toFixed(1)} <small>ghost {ghostEpm.toFixed(1)}</small></dd></div>
-            </dl>
+            </dl>}
             <section className="vm-tblw">
                 <table className="vm-tbl">
                     <thead><tr><th>Rep</th><th>Goal</th><th>Your keys</th><th>Par</th><th>Time</th><th>Ghost</th><th>Par route</th></tr></thead>
