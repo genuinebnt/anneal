@@ -11,7 +11,7 @@ declare global {
 
 window.vimCheck = {
     load(rep) {
-        drill ??= createDrill(document.getElementById("host")!, { relative: true, blockArrows: false, blockMouse: false, freezeOnDone: false });
+        drill ??= createDrill(document.getElementById("host")!, { relative: true, blockArrows: false, blockMouse: false, habits: "strict", freezeOnDone: false });
         drill.load(rep);
     },
     state() {

@@ -1068,22 +1068,23 @@ export interface VimTrackRow {
 export interface VimOverview {
     tracks: VimTrackRow[];
     today: { due_keys: number };
-    totals: { reps: number; epm: number | null; pause_ms: number | null };
+    totals: { reps: number; rpm: number | null; pause_ms: number | null };
     profile: { name: string; leader: string; leader_keys: number } | null;
 }
-export interface VimRep { id: string; goal: string; file: string | null; drill: string | null; source: string | null; start: string; cursor: [number, number]; expect: string | null; target: [number, number] | null; par: string; verify: boolean; browser: boolean; stars: boolean; keys: string[] }
+export interface VimRep { id: string; goal: string; file: string | null; drill: string | null; source: string | null; neovim: "unchecked" | "files" | "screen" | "engine" | null; shares: [string, number][]; start: string; cursor: [number, number]; expect: string | null; target: [number, number] | null; par: string; verify: boolean; browser: boolean; stars: boolean; keys: string[] }
 export interface VimLesson { id: string; n: string; title: string; kind: string; new_keys: string[]; guided: number; why: string; config_note: string | null; stars_on: boolean; phase: string | null; requires: string[]; drills: string[]; ghost_pause: number; ghost_per_key: number; reps: VimRep[] }
-export interface VimLessonView { track: { id: string; title: string; kind: string }; section: { id: string; title: string }; lesson: VimLesson; state: VimState; best: VimBest | null; rep_stars: (number | null)[]; next: VimLessonRow | null }
+export interface VimLessonView { track: { id: string; title: string; kind: string }; section: { id: string; title: string }; lesson: VimLesson; state: VimState; why: string | null; best: VimBest | null; rep_stars: (number | null)[]; next: VimLessonRow | null }
+/** What a drill reports about a rep; par, the ghost and stars are the server's to work out. */
 export interface VimRepResult {
-    rep_id: string; run_key: string | null; source: "lesson" | "practice"; done: boolean; skipped: boolean; keys: number; par: number; effort: number; par_effort: number;
-    ms: number; first_key_ms: number | null; ghost_ms: number; stars: number | null; stopped: number; typed: string[];
+    rep_id: string; run_key: string | null; source: "lesson" | "practice"; done: boolean; skipped: boolean; keys: number; effort: number;
+    ms: number; first_key_ms: number | null; stopped: number; typed: string[];
 }
-export interface VimRunResult { run_key: string; lesson_id: string; completed: boolean; stars: number | null; reps: number; done_reps: number; keys: number; par: number; ms: number; ghost_ms: number; goal_ms: number }
-export interface VimPracticeRep extends VimRep { lesson: { id: string; n: string; title: string; track: string; section: string; ghost_pause: number; ghost_per_key: number } }
+export interface VimRunDone { completed: boolean; stars: number | null; keys: number; par: number; ms: number; ghost_ms: number; goal_ms: number; best: VimBest | null; state: VimState; next: VimLessonRow | null }
+export interface VimPracticeRep extends VimRep { lesson: { id: string; n: string; title: string; track: string; section: string; ghost_pause: number; ghost_per_key: number; stars_on: boolean } }
 export interface VimKeyStat { key: string; ema_ms: number; samples: number; misses: number }
 export interface VimPractice { reps: VimPracticeRep[]; keys: VimKeyStat[]; due: { key: string; stage: number; due: string }[]; alpha: number }
 export interface VimStats {
-    days: { day: string; reps: number; at_par: number; epm: number | null; pause_ms: number | null }[];
+    days: { day: string; reps: number; at_par: number; rpm: number | null; pause_ms: number | null }[];
     streak: { current: number; longest: number };
     totals: { reps: number; at_par: number; ms: number };
     lessons: { id: string; n: string; title: string; track: string; stars_on: boolean; best: VimBest | null }[];
@@ -1093,8 +1094,8 @@ export interface VimStats {
 export const api = {
     vim: () => request<VimOverview>("GET", "/vim"),
     vimLesson: (id: string) => request<VimLessonView>("GET", `/vim/lessons/${id.split("/").map(encodeURIComponent).join("/")}`),
-    vimRep: (r: VimRepResult) => request<{ id: number }>("POST", "/vim/reps", r),
-    vimRun: (r: VimRunResult) => request<{ best: VimBest | null; state: VimState; next: VimLessonRow | null }>("POST", "/vim/runs", r),
+    vimRep: (r: VimRepResult) => request<{ id: number; par: number; ghost_ms: number; stars: number | null }>("POST", "/vim/reps", r),
+    vimRun: (r: { run_key: string; lesson_id: string }) => request<VimRunDone>("POST", "/vim/runs", r),
     vimPractice: () => request<VimPractice>("GET", "/vim/practice"),
     vimStats: () => request<VimStats>("GET", "/vim/stats"),
     saveVim: (v: VimSettings) => request<VimSettings>("PUT", "/settings/vim", v),

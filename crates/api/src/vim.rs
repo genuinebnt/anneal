@@ -12,7 +12,7 @@ use chrono::NaiveDate;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
-use anneal_content::vim::{RepEnd, VimCatalog, VimLesson, VimRep, VimTrack};
+use anneal_content::vim::{RepEnd, VimCatalog, VimLesson, VimRep, VimTrack, par_count, par_effort};
 
 use crate::AppState;
 use crate::activity::today;
@@ -210,7 +210,12 @@ pub async fn overview(State(s): State<AppState>) -> ApiResult<Json<Value>> {
             } else {
                 lessons.iter().filter_map(|l| best.get(&l.id).and_then(|b| b.stars)).map(i64::from).sum()
             };
-            let stars_max: usize = if t.kind == "practice" { lessons.iter().map(|l| l.reps.len() * 5).sum() } else { lessons.iter().filter(|l| l.stars).count() * 5 };
+            // only what can be earned here: browser reps, and lessons with stars and at least one rep that scores
+            let stars_max: usize = if t.kind == "practice" {
+                lessons.iter().filter(|l| l.stars).map(|l| l.reps.iter().filter(|r| r.browser && r.stars).count() * 5).sum()
+            } else {
+                lessons.iter().filter(|l| l.stars && l.reps.iter().any(|r| r.browser && r.stars)).count() * 5
+            };
             json!({
                 "id": t.id,
                 "title": t.title,
@@ -244,13 +249,13 @@ pub async fn overview(State(s): State<AppState>) -> ApiResult<Json<Value>> {
     Ok(Json(json!({
         "tracks": tracks,
         "today": { "due_keys": due },
-        "totals": { "reps": totals.0, "epm": edits_a_minute(totals.0, totals.1.unwrap_or(0)), "pause_ms": totals.2.map(|p| p.round() as i64) },
+        "totals": { "reps": totals.0, "rpm": reps_a_minute(totals.0, totals.1.unwrap_or(0)), "pause_ms": totals.2.map(|p| p.round() as i64) },
         "profile": profile,
     })))
 }
 
 /// Reps done a minute, to one decimal place.
-fn edits_a_minute(reps: i64, ms: i64) -> Option<f64> {
+fn reps_a_minute(reps: i64, ms: i64) -> Option<f64> {
     (ms > 0).then(|| (reps as f64 * 60_000.0 / ms as f64 * 10.0).round() / 10.0)
 }
 
@@ -260,7 +265,39 @@ fn rep_json(r: &VimRep) -> Value {
         RepEnd::Cursor(c) => (None, Some(*c)),
         RepEnd::Goal => (None, None),
     };
-    json!({ "id": r.id, "goal": r.goal, "start": r.start, "cursor": r.cursor, "expect": expect, "target": target, "par": r.par, "verify": r.verify, "browser": r.browser, "stars": r.stars, "keys": r.keys, "file": r.file, "drill": r.drill, "source": r.source })
+    json!({
+        "id": r.id, "goal": r.goal, "start": r.start, "cursor": r.cursor, "expect": expect, "target": target, "par": r.par, "verify": r.verify,
+        "browser": r.browser, "neovim": r.neovim, "stars": r.stars, "keys": r.keys, "shares": r.shares, "file": r.file, "drill": r.drill, "source": r.source,
+    })
+}
+
+/// The ghost's time on a rep: its thinking time, then the par keys at its pace, in milliseconds.
+pub fn ghost_ms(l: &VimLesson, r: &VimRep) -> i32 {
+    ((l.ghost_pause + l.ghost_per_key * par_count(&r.par) as f64) * 1000.0).round() as i32
+}
+
+/// The goal time: half again the ghost's, rounded up to a whole second for a rep and to ten seconds for a lesson.
+pub fn goal_ms(ghost: i32, lesson: bool) -> i32 {
+    let step = if lesson { 10_000 } else { 1000 };
+    ((f64::from(ghost) * 1.5) / f64::from(step)).ceil() as i32 * step
+}
+
+/// Stars (content/vim/CURRICULUM.md): 1 done · 2 keys within 25% of par · 3 within 5% · 4 and under the goal time · 5 and
+/// faster than the ghost; each needs the ones before it. The web app shows the same rule (web/src/vim/score.ts).
+pub fn stars_for(done: bool, keys: i64, par: i64, ms: i64, goal: i64, ghost: i64) -> i16 {
+    if !done {
+        0
+    } else if keys as f64 > par as f64 * 1.25 {
+        1
+    } else if keys as f64 > par as f64 * 1.05 {
+        2
+    } else if ms > goal {
+        3
+    } else if ms >= ghost {
+        4
+    } else {
+        5
+    }
 }
 
 /// `GET /api/vim/lessons/{*id}`: one lesson or level, every rep, where it sits, and what comes after it.
@@ -295,12 +332,15 @@ pub async fn lesson(State(s): State<AppState>, Path(id): Path<String>) -> ApiRes
             "reps": l.reps.iter().map(rep_json).collect::<Vec<_>>(),
         },
         "state": st.get(&l.id).map_or("locked", |x| x.state.as_str()),
+        "why": st.get(&l.id).and_then(|x| x.why.clone()),
         "best": best_json(best.get(&l.id)),
         "rep_stars": l.reps.iter().map(|r| reps.get(&r.id).copied()).collect::<Vec<_>>(),
         "next": next,
     })))
 }
 
+/// What the browser reports about a rep: what was typed and how long it took. Par, effort, the ghost and stars are worked
+/// out here, from the content.
 #[derive(Deserialize)]
 pub struct RepBody {
     rep_id: String,
@@ -310,13 +350,9 @@ pub struct RepBody {
     #[serde(default)]
     skipped: bool,
     keys: i32,
-    par: i32,
     effort: i32,
-    par_effort: i32,
     ms: i32,
     first_key_ms: Option<i32>,
-    ghost_ms: i32,
-    stars: Option<i16>,
     #[serde(default)]
     stopped: i32,
     #[serde(default)]
@@ -324,23 +360,51 @@ pub struct RepBody {
 }
 
 const HOUR_MS: i32 = 3_600_000;
+/// Faster than this a key is not typed by a person: such a rep is refused rather than counted.
+const FASTEST_KEY_MS: i32 = 15;
 
 fn bad(msg: &str) -> ApiError {
     ApiError::BadRequest(msg.into())
 }
 
+/// Whether a rep of `lesson` may be recorded from `source`: a lesson's reps while it is not locked; in infinite practice,
+/// the reps of a passed lesson or of an open practice level.
+fn may_record(t: &VimTrack, st: Option<&LessonState>, source: &str) -> bool {
+    match (source, st.map(|x| x.state)) {
+        (_, Some(State3::Done)) => true,
+        (_, Some(State3::Open)) => source == "lesson" || t.kind == "practice",
+        _ => false,
+    }
+}
+
 /// `POST /api/vim/reps`: records one rep, and moves its keys' averages and reviews.
 pub async fn post_rep(State(s): State<AppState>, Json(b): Json<RepBody>) -> ApiResult<Json<Value>> {
-    let (lesson, rep) = s.catalog.vim.rep(&b.rep_id).ok_or_else(|| ApiError::NotFound(format!("Vim rep {}", b.rep_id)))?;
+    let cat = &s.catalog.vim;
+    let (lesson, rep) = cat.rep(&b.rep_id).ok_or_else(|| ApiError::NotFound(format!("Vim rep {}", b.rep_id)))?;
+    let (track, _, _) = cat.lesson(&lesson.id).ok_or_else(|| ApiError::NotFound(format!("Vim lesson {}", lesson.id)))?;
     if !matches!(b.source.as_str(), "lesson" | "practice") {
         return Err(bad("source is lesson or practice"));
     }
-    if [b.keys, b.par, b.effort, b.par_effort, b.ghost_ms, b.stopped].iter().any(|n| !(0..=100_000).contains(n)) || !(0..=HOUR_MS).contains(&b.ms) || b.first_key_ms.is_some_and(|f| !(0..=HOUR_MS).contains(&f)) {
+    if !rep.browser {
+        return Err(bad("this rep runs in your own Neovim, not in the browser"));
+    }
+    if [b.keys, b.effort, b.stopped].iter().any(|n| !(0..=100_000).contains(n)) || !(0..=HOUR_MS).contains(&b.ms) || b.first_key_ms.is_some_and(|f| !(0..=HOUR_MS).contains(&f)) {
         return Err(bad("keys, effort and times must be positive and under an hour"));
     }
-    if b.stars.is_some_and(|n| !(0..=5).contains(&n)) || b.typed.len() > 5_000 || b.typed.iter().any(|k| k.len() > 32) || b.run_key.as_ref().is_some_and(|k| k.is_empty() || k.len() > 80) {
-        return Err(bad("stars are 0 to 5, and at most 5,000 typed keys of up to 32 characters"));
+    if b.typed.len() > 5_000 || b.typed.iter().any(|k| k.len() > 32) || b.run_key.as_ref().is_some_and(|k| k.is_empty() || k.len() > 80) {
+        return Err(bad("at most 5,000 typed keys of up to 32 characters"));
     }
+    if b.done && (b.keys == 0 || b.ms < b.keys * FASTEST_KEY_MS) {
+        return Err(bad("a rep done that fast was not typed by hand"));
+    }
+    let st = states(cat, &bests(&s.db).await?);
+    if !may_record(track, st.get(&lesson.id), &b.source) {
+        return Err(ApiError::Locked(format!("{} is not open yet", lesson.id)));
+    }
+    let par = par_count(&rep.par) as i32;
+    let ghost = ghost_ms(lesson, rep);
+    let scored = b.done && !b.skipped && lesson.stars && rep.stars;
+    let stars = scored.then(|| stars_for(true, b.keys.into(), par.into(), b.ms.into(), goal_ms(ghost, false).into(), ghost.into()));
     let day = today();
     let mut tx = s.db.begin().await?;
     let id: i64 = sqlx::query_scalar(
@@ -355,27 +419,28 @@ pub async fn post_rep(State(s): State<AppState>, Json(b): Json<RepBody>) -> ApiR
     .bind(b.done)
     .bind(b.skipped)
     .bind(b.keys)
-    .bind(b.par)
+    .bind(par)
     .bind(b.effort)
-    .bind(b.par_effort)
+    .bind(par_effort(&rep.par) as i32)
     .bind(b.ms)
     .bind(b.first_key_ms)
-    .bind(b.ghost_ms)
-    .bind(b.stars)
+    .bind(ghost)
+    .bind(stars)
     .bind(b.stopped)
     .bind(sqlx::types::Json(&b.typed))
     .fetch_one(&mut *tx)
     .await?;
-    let over = b.skipped || (b.done && b.keys > b.par);
+    let over = b.skipped || (b.done && b.keys > par);
     if b.done && !b.skipped {
-        for key in &rep.keys {
+        // each key is timed by its share of the rep's keystrokes, so a key in long reps is not slow for being in them
+        for (key, share) in &rep.shares {
             sqlx::query(
                 "INSERT INTO vim_key_stats (key, ema_ms, samples, misses) VALUES ($1, $2, 1, $3)
                  ON CONFLICT (key) DO UPDATE SET ema_ms = vim_key_stats.ema_ms * (1 - $4) + $2 * $4, samples = vim_key_stats.samples + 1,
                      misses = vim_key_stats.misses + $3, updated_at = now()",
             )
             .bind(key)
-            .bind(f64::from(b.ms) as f32)
+            .bind((f64::from(b.ms) * share) as f32)
             .bind(i32::from(over))
             .bind(EMA_ALPHA as f32)
             .execute(&mut *tx)
@@ -388,15 +453,16 @@ pub async fn post_rep(State(s): State<AppState>, Json(b): Json<RepBody>) -> ApiR
         }
     }
     tx.commit().await?;
-    Ok(Json(json!({ "id": id })))
+    Ok(Json(json!({ "id": id, "par": par, "ghost_ms": ghost, "stars": stars })))
 }
 
-/// The next review of a key after a rep: a miss schedules it (again) for tomorrow; a rep at par on or after the day it is due
-/// moves it to the next interval, and after the last one it is learned. A rep at par before it is due changes nothing.
+/// The next review of a key after a rep (content/vim/CURRICULUM.md): every key comes back 1, 3, 7 and 21 days after it is
+/// first practised. A rep at par on or after the day it is due moves it to the next interval, and after the last one it is
+/// learned; a rep at par before it is due changes nothing; a miss (over par, or skipped) starts it again from tomorrow.
 pub fn next_review(current: Option<(i16, Option<NaiveDate>)>, over: bool, day: NaiveDate) -> Option<(i16, Option<NaiveDate>, bool)> {
     let after = |stage: i16| REVIEW_DAYS.get(stage as usize).map(|&d| day + chrono::Duration::days(d));
     match (current, over) {
-        (None, false) => None,
+        (None, false) => Some((0, after(0), false)),
         (current, true) => Some((0, after(0), current.is_some())),
         (Some((stage, Some(due))), false) if due <= day => {
             let stage = stage + 1;
@@ -424,32 +490,50 @@ async fn review(tx: &mut sqlx::Transaction<'_, sqlx::Postgres>, key: &str, over:
     Ok(())
 }
 
+/// A run of a lesson or level ends: its reps were sent one by one under `run_key`.
 #[derive(Deserialize)]
 pub struct RunBody {
     run_key: String,
     lesson_id: String,
-    completed: bool,
-    stars: Option<i16>,
-    reps: i32,
-    done_reps: i32,
-    keys: i32,
-    par: i32,
-    ms: i32,
-    ghost_ms: i32,
-    goal_ms: i32,
 }
 
-/// `POST /api/vim/runs`: records a finished run of a lesson or level (its reps were sent one by one), and returns what it opened.
+/// `POST /api/vim/runs`: records a finished run of a lesson or level from the reps stored under its key (the latest result of
+/// each rep): it is complete when every browser rep is done, and its stars come from the reps that score. Returns them, and
+/// what the run opened.
 pub async fn post_run(State(s): State<AppState>, Json(b): Json<RunBody>) -> ApiResult<Json<Value>> {
     let cat = &s.catalog.vim;
     let (t, _, l) = cat.lesson(&b.lesson_id).ok_or_else(|| ApiError::NotFound(format!("Vim lesson {}", b.lesson_id)))?;
     if b.run_key.is_empty() || b.run_key.len() > 80 {
         return Err(bad("run_key is 1 to 80 characters"));
     }
-    if [b.reps, b.done_reps, b.keys, b.par, b.ghost_ms, b.goal_ms].iter().any(|n| !(0..=1_000_000).contains(n)) || !(0..=10 * HOUR_MS).contains(&b.ms) || b.done_reps > b.reps {
-        return Err(bad("counts and times must be positive"));
+    let before = states(cat, &bests(&s.db).await?);
+    if !may_record(t, before.get(&l.id), "lesson") {
+        return Err(ApiError::Locked(format!("{} is not open yet", l.id)));
     }
-    let stars = if l.stars { b.stars.map(|n| n.clamp(0, 5)) } else { None };
+    type Row = (String, bool, bool, i32, i32);
+    let rows: Vec<Row> = sqlx::query_as(
+        "SELECT DISTINCT ON (rep_id) rep_id, done, skipped, keys, ms FROM vim_rep_results WHERE run_key = $1 AND lesson_id = $2 ORDER BY rep_id, id DESC",
+    )
+    .bind(&b.run_key)
+    .bind(&l.id)
+    .fetch_all(&s.db)
+    .await?;
+    let got: HashMap<&str, &Row> = rows.iter().map(|r| (r.0.as_str(), r)).collect();
+    let done = |id: &str| got.get(id).is_some_and(|r| r.1 && !r.2);
+    let completed = l.reps.iter().filter(|r| r.browser).all(|r| done(&r.id));
+    let scored: Vec<&VimRep> = l.reps.iter().filter(|r| r.browser && r.stars).collect();
+    let (mut keys, mut par, mut ms, mut ghost) = (0i64, 0i64, 0i64, 0i64);
+    for r in &scored {
+        par += par_count(&r.par) as i64;
+        ghost += i64::from(ghost_ms(l, r));
+        if let Some(row) = got.get(r.id.as_str()) {
+            keys += i64::from(row.3);
+            ms += i64::from(row.4);
+        }
+    }
+    let goal = i64::from(goal_ms(ghost as i32, true));
+    let stars = (l.stars && !scored.is_empty()).then(|| stars_for(completed, keys, par, ms, goal, ghost));
+    let done_reps = l.reps.iter().filter(|r| done(&r.id)).count() as i32;
     sqlx::query(
         "INSERT INTO vim_lesson_runs (run_key, lesson_id, day, completed, stars, reps, done_reps, keys, par, ms, ghost_ms, goal_ms)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) ON CONFLICT (run_key) DO NOTHING",
@@ -457,15 +541,15 @@ pub async fn post_run(State(s): State<AppState>, Json(b): Json<RunBody>) -> ApiR
     .bind(&b.run_key)
     .bind(&l.id)
     .bind(today())
-    .bind(b.completed)
+    .bind(completed)
     .bind(stars)
-    .bind(b.reps)
-    .bind(b.done_reps)
-    .bind(b.keys)
-    .bind(b.par)
-    .bind(b.ms)
-    .bind(b.ghost_ms)
-    .bind(b.goal_ms)
+    .bind(l.reps.len() as i32)
+    .bind(done_reps)
+    .bind(keys as i32)
+    .bind(par as i32)
+    .bind(ms.min(i64::from(i32::MAX)) as i32)
+    .bind(ghost as i32)
+    .bind(goal as i32)
     .execute(&s.db)
     .await?;
     let best = bests(&s.db).await?;
@@ -474,6 +558,13 @@ pub async fn post_run(State(s): State<AppState>, Json(b): Json<RunBody>) -> ApiR
     let order: Vec<&VimLesson> = t.sections.iter().flat_map(|x| &x.lessons).collect();
     let at = order.iter().position(|x| x.id == l.id).unwrap_or(0);
     Ok(Json(json!({
+        "completed": completed,
+        "stars": stars,
+        "keys": keys,
+        "par": par,
+        "ms": ms,
+        "ghost_ms": ghost,
+        "goal_ms": goal,
         "best": best_json(best.get(&l.id)),
         "state": st.get(&l.id).map_or("locked", |x| x.state.as_str()),
         "next": order.get(at + 1).map(|n| lesson_row(n, st.get(&n.id), best.get(&n.id), &reps)),
@@ -499,7 +590,8 @@ pub async fn practice(State(s): State<AppState>) -> ApiResult<Json<Value>> {
         }
         for r in l.reps.iter().filter(|r| r.browser) {
             let mut v = rep_json(r);
-            v["lesson"] = json!({ "id": l.id, "n": number(&l.id), "title": l.title, "track": t.title, "section": sec.title, "ghost_pause": l.ghost_pause, "ghost_per_key": l.ghost_per_key });
+            v["stars"] = json!(r.stars && l.stars);
+            v["lesson"] = json!({ "id": l.id, "n": number(&l.id), "title": l.title, "track": t.title, "section": sec.title, "ghost_pause": l.ghost_pause, "ghost_per_key": l.ghost_per_key, "stars_on": l.stars });
             pool.push(v);
         }
     }
@@ -560,7 +652,7 @@ pub async fn stats(State(s): State<AppState>) -> ApiResult<Json<Value>> {
         sqlx::query_as("SELECT k.key, k.ema_ms, k.samples, k.misses, r.stage, r.due FROM vim_key_stats k LEFT JOIN vim_key_reviews r USING (key) ORDER BY k.key").fetch_all(&s.db).await?;
     let (reps, at_par, ms): (i64, i64, i64) = days.iter().fold((0, 0, 0), |(a, b, c), d| (a + d.1, b + d.2, c + d.5));
     Ok(Json(json!({
-        "days": days.iter().map(|(day, reps, at_par, ms, pause, _)| json!({ "day": day, "reps": reps, "at_par": at_par, "epm": edits_a_minute(*reps, ms.unwrap_or(0)), "pause_ms": pause.map(|p| p.round() as i64) })).collect::<Vec<_>>(),
+        "days": days.iter().map(|(day, reps, at_par, ms, pause, _)| json!({ "day": day, "reps": reps, "at_par": at_par, "rpm": reps_a_minute(*reps, ms.unwrap_or(0)), "pause_ms": pause.map(|p| p.round() as i64) })).collect::<Vec<_>>(),
         "streak": { "current": current, "longest": longest },
         "totals": { "reps": reps, "at_par": at_par, "ms": ms },
         "lessons": lessons,
@@ -579,7 +671,7 @@ mod tests {
     #[test]
     fn a_missed_key_comes_back_after_one_three_seven_and_twenty_one_days() {
         let day = d("2026-11-01");
-        assert_eq!(next_review(None, false, day), None, "a key never missed has no review");
+        assert_eq!(next_review(None, false, day), Some((0, Some(d("2026-11-02")), false)), "a key passed for the first time comes back tomorrow");
         assert_eq!(next_review(None, true, day), Some((0, Some(d("2026-11-02")), false)));
         let mut cur = (0, Some(d("2026-11-02")));
         assert_eq!(next_review(Some(cur), false, day), None, "at par before the day it is due changes nothing");
@@ -592,6 +684,14 @@ mod tests {
         }
         assert_eq!(next_review(Some(cur), false, on), Some((4, None, false)), "after the fourth review the key is learned");
         assert_eq!(next_review(Some((2, Some(d("2026-12-01")))), true, day), Some((0, Some(d("2026-11-02")), true)), "a miss restarts it");
+    }
+
+    #[test]
+    fn stars_ghost_and_goal_follow_the_curriculum_as_the_web_app_shows_them() {
+        assert_eq!(goal_ms(2200, false), 4000);
+        assert_eq!(goal_ms(98_000, true), 150_000);
+        let s = |keys, ms| stars_for(true, keys, 10, ms, 3000, 2000);
+        assert_eq!([stars_for(false, 10, 10, 1, 3000, 2000), s(13, 1), s(12, 1), s(11, 100), s(10, 4000), s(10, 2500), s(10, 1000)], [0, 1, 2, 2, 3, 4, 5]);
     }
 
     #[test]

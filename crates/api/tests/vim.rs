@@ -64,15 +64,17 @@ fn lesson<'a>(overview: &'a Value, id: &str) -> &'a Value {
     overview["tracks"].as_array().unwrap().iter().flat_map(|t| t["sections"].as_array().unwrap()).flat_map(|s| s["lessons"].as_array().unwrap()).find(|l| l["id"] == id).unwrap_or_else(|| panic!("no lesson {id}"))
 }
 
-fn rep(rep_id: &str, run: Option<&str>, keys: i64, par: i64, ms: i64) -> Value {
-    json!({ "rep_id": rep_id, "run_key": run, "source": if run.is_some() { "lesson" } else { "practice" }, "done": true, "keys": keys, "par": par, "effort": keys * 10, "par_effort": par * 10, "ms": ms, "first_key_ms": 400, "ghost_ms": 1000, "stars": 3, "typed": ["w"] })
+fn rep(rep_id: &str, run: Option<&str>, keys: i64, ms: i64) -> Value {
+    // par, the ghost and stars are the server's to work out: what the browser claims for them is ignored
+    json!({ "rep_id": rep_id, "run_key": run, "source": "lesson", "done": true, "keys": keys, "par": 999, "effort": keys * 10, "par_effort": 1, "ms": ms, "first_key_ms": 400, "ghost_ms": 1, "stars": 5, "typed": ["w"] })
 }
 
 /// Plays every rep of `basics/1` and finishes the run.
-async fn pass_words(app: &Router, run: &str, stars: i64) {
-    post(app, "/api/vim/reps", rep("basics/1#1", Some(run), 1, 1, 1500)).await;
-    post(app, "/api/vim/reps", rep("basics/1#2", Some(run), 2, 2, 1800)).await;
-    post(app, "/api/vim/runs", json!({ "run_key": run, "lesson_id": "basics/1", "completed": true, "stars": stars, "reps": 2, "done_reps": 2, "keys": 3, "par": 3, "ms": 3300, "ghost_ms": 2000, "goal_ms": 3000 })).await;
+async fn pass_words(app: &Router, run: &str) -> Value {
+    post(app, "/api/vim/reps", rep("basics/1#1", Some(run), 1, 1500)).await;
+    post(app, "/api/vim/reps", rep("basics/1#2", Some(run), 2, 1800)).await;
+    // what the browser says about the run is ignored too
+    post(app, "/api/vim/runs", json!({ "run_key": run, "lesson_id": "basics/1", "completed": false, "stars": 1 })).await
 }
 
 #[sqlx::test(migrator = "anneal_api::MIGRATOR")]
@@ -96,26 +98,31 @@ async fn only_published_tracks_are_served_and_one_lesson_opens_the_next(db: PgPo
     assert_eq!(l["lesson"]["reps"][1]["browser"], false);
     assert_eq!(l["section"]["title"], "Edits");
 
-    pass_words(&app, "run-1", 2).await;
+    let run = pass_words(&app, "run-1").await;
+    // 3 keys at par, 3.3 s against the ghost's 1.8 s and a goal of 10 s: four stars
+    assert_eq!((run["completed"].clone(), run["stars"].clone(), run["par"].clone(), run["ghost_ms"].clone()), (json!(true), json!(4), json!(3), json!(1800)));
     let o = get(&app, "/api/vim").await;
     assert_eq!(lesson(&o, "basics/1")["state"], "done");
-    assert_eq!(lesson(&o, "basics/1")["best"]["stars"], 2);
+    assert_eq!(lesson(&o, "basics/1")["best"]["stars"], 4);
     assert_eq!(lesson(&o, "basics/1")["best"]["keys"], 3);
     assert_eq!(lesson(&o, "jungle/1")["state"], "open", "the level opens with the lesson it names");
     assert_eq!(lesson(&o, "basics/3")["state"], "locked", "the test still stands between the sections");
 
     // the same run sent twice is stored once
-    post(&app, "/api/vim/runs", json!({ "run_key": "run-1", "lesson_id": "basics/1", "completed": true, "stars": 5, "reps": 2, "done_reps": 2, "keys": 3, "par": 3, "ms": 3300, "ghost_ms": 2000, "goal_ms": 3000 })).await;
+    post(&app, "/api/vim/runs", json!({ "run_key": "run-1", "lesson_id": "basics/1" })).await;
     let o = get(&app, "/api/vim").await;
     assert_eq!(lesson(&o, "basics/1")["best"]["runs"], 1);
-    assert_eq!(lesson(&o, "basics/1")["best"]["stars"], 2);
+    assert_eq!(lesson(&o, "basics/1")["best"]["stars"], 4);
+    // what can be earned: one lesson's five stars per lesson with a rep that scores (basics/3's Neovim rep does not count)
+    assert_eq!(o["tracks"][0]["stars_max"], 15);
+    assert_eq!(o["tracks"][1]["stars_max"], 5, "a level without stars adds nothing");
 }
 
 #[sqlx::test(migrator = "anneal_api::MIGRATOR")]
 async fn a_key_missed_at_par_is_due_tomorrow_and_its_average_moves_by_a_tenth(db: PgPool) {
     let app = vim_app(db.clone());
-    post(&app, "/api/vim/reps", rep("basics/1#2", None, 4, 2, 2000)).await;
-    post(&app, "/api/vim/reps", rep("basics/1#2", None, 2, 2, 1000)).await;
+    post(&app, "/api/vim/reps", rep("basics/1#2", None, 4, 2000)).await;
+    post(&app, "/api/vim/reps", rep("basics/1#2", None, 2, 1000)).await;
     let (ema, samples, misses): (f32, i32, i32) = sqlx::query_as("SELECT ema_ms, samples, misses FROM vim_key_stats WHERE key = 'w'").fetch_one(&db).await.unwrap();
     assert_eq!((ema.round(), samples, misses), (1900.0, 2, 1), "2000, then 0.9 * 2000 + 0.1 * 1000");
     let (stage, due): (i16, Option<chrono::NaiveDate>) = sqlx::query_as("SELECT stage, due FROM vim_key_reviews WHERE key = 'w'").fetch_one(&db).await.unwrap();
@@ -123,16 +130,16 @@ async fn a_key_missed_at_par_is_due_tomorrow_and_its_average_moves_by_a_tenth(db
     assert_eq!(due, Some(chrono::Local::now().date_naive() + chrono::Duration::days(1)), "at par the same day does not move it");
 
     // a rep that is not a rep is refused; bad numbers too
-    let (status, _) = call(&app, Method::POST, "/api/vim/reps", Some(rep("basics/1#9", None, 1, 1, 1))).await;
+    let (status, _) = call(&app, Method::POST, "/api/vim/reps", Some(rep("basics/1#9", None, 1, 1000))).await;
     assert_eq!(status, StatusCode::NOT_FOUND);
-    let (status, _) = call(&app, Method::POST, "/api/vim/reps", Some(rep("basics/1#1", None, -1, 1, 1))).await;
+    let (status, _) = call(&app, Method::POST, "/api/vim/reps", Some(rep("basics/1#1", None, -1, 1000))).await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
 
     let stats = get(&app, "/api/vim/stats").await;
     assert_eq!(stats["streak"]["current"], 1);
     assert_eq!(stats["totals"]["reps"], 2);
     assert_eq!(stats["totals"]["at_par"], 1);
-    assert_eq!(stats["days"][0]["epm"], 40.0, "two reps in three seconds");
+    assert_eq!(stats["days"][0]["rpm"], 40.0, "two reps in three seconds");
     assert!(stats["keys"].as_array().unwrap().iter().any(|k| k["key"] == "w" && k["stage"] == 0));
 
     let backup = get(&app, "/api/export").await;
@@ -145,13 +152,15 @@ async fn practice_draws_from_passed_lessons_and_open_levels(db: PgPool) {
     let app = vim_app(db);
     let p = get(&app, "/api/vim/practice").await;
     assert_eq!(p["reps"].as_array().unwrap().len(), 0, "nothing is passed yet");
-    pass_words(&app, "run-2", 1).await;
+    pass_words(&app, "run-2").await;
     let p = get(&app, "/api/vim/practice").await;
     let ids: Vec<&str> = p["reps"].as_array().unwrap().iter().map(|r| r["id"].as_str().unwrap()).collect();
-    assert_eq!(ids, ["basics/1#1", "basics/1#2", "jungle/1#1"]);
+    assert_eq!(ids, ["basics/1#1", "basics/1#2", "jungle/1#1", "jungle/2#1"]);
+    assert_eq!(p["reps"][3]["stars"], false, "a rep of a lesson without stars gives none");
     assert_eq!(p["reps"][2]["lesson"]["ghost_per_key"], 0.15);
     assert_eq!(p["reps"][2]["drill"], "w");
     assert_eq!(p["reps"][2]["source"], "src/lib.rs:3");
+    assert_eq!(p["reps"][2]["shares"], json!([["w", 1.0]]));
     assert!(p["keys"].as_array().unwrap().iter().any(|k| k["key"] == "w" && k["samples"] == 2));
 }
 
@@ -185,4 +194,53 @@ async fn drill_settings_have_defaults_and_the_editor_gains_line_spacing(db: PgPo
     e["line_height"] = json!(4.0);
     let (status, _) = call(&app, Method::PUT, "/api/settings/editor", Some(e)).await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
+}
+
+#[sqlx::test(migrator = "anneal_api::MIGRATOR")]
+async fn the_server_works_out_par_stars_and_the_run_and_refuses_what_it_cannot_trust(db: PgPool) {
+    let app = vim_app(db.clone());
+    // a Neovim-only rep, a rep typed impossibly fast, and a locked lesson are refused
+    let (status, _) = call(&app, Method::POST, "/api/vim/reps", Some(rep("basics/3#2", None, 2, 2000))).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "a rep for your own Neovim is not recorded from the browser");
+    let (status, _) = call(&app, Method::POST, "/api/vim/reps", Some(rep("basics/1#2", None, 2, 10))).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "two keys in 10 ms");
+    let (status, _) = call(&app, Method::POST, "/api/vim/reps", Some(rep("basics/3#1", Some("r"), 3, 2000))).await;
+    assert_eq!(status, StatusCode::LOCKED, "basics/3 opens after the section test");
+    let (status, _) = call(&app, Method::POST, "/api/vim/runs", Some(json!({ "run_key": "x", "lesson_id": "basics/3" }))).await;
+    assert_eq!(status, StatusCode::LOCKED, "a locked lesson's run does not count");
+    let l = get(&app, "/api/vim/lessons/basics/3").await;
+    assert_eq!((l["state"].clone(), l["why"].clone()), (json!("locked"), json!("after lesson 2")));
+    // infinite practice may not use a lesson that is only open, not passed
+    let mut practice = rep("basics/1#1", None, 1, 1000);
+    practice["source"] = json!("practice");
+    let (status, _) = call(&app, Method::POST, "/api/vim/reps", Some(practice.clone())).await;
+    assert_eq!(status, StatusCode::LOCKED);
+
+    // par and stars come from the content, whatever the browser says
+    let r = post(&app, "/api/vim/reps", rep("basics/1#2", Some("run-a"), 2, 1800)).await;
+    assert_eq!((r["par"].clone(), r["ghost_ms"].clone(), r["stars"].clone()), (json!(2), json!(1000), json!(4)));
+    let stored: (i32, i32, Option<i16>) = sqlx::query_as("SELECT par, ghost_ms, stars FROM vim_rep_results WHERE id = $1").bind(r["id"].as_i64().unwrap()).fetch_one(&db).await.unwrap();
+    assert_eq!(stored, (2, 1000, Some(4)));
+    // a run missing a rep is not complete, whatever it claims, and gives no star
+    let run = post(&app, "/api/vim/runs", json!({ "run_key": "run-a", "lesson_id": "basics/1", "completed": true, "stars": 5 })).await;
+    assert_eq!((run["completed"].clone(), run["stars"].clone()), (json!(false), json!(0)));
+    assert_eq!(get(&app, "/api/vim").await["tracks"][0]["sections"][0]["lessons"][0]["state"], "open");
+
+    // a lesson without stars: its reps and runs store none
+    pass_words(&app, "run-b").await;
+    post(&app, "/api/vim/reps", practice).await;
+    let r = post(&app, "/api/vim/reps", rep("jungle/2#1", Some("run-c"), 1, 900)).await;
+    assert_eq!(r["stars"], Value::Null);
+    let run = post(&app, "/api/vim/runs", json!({ "run_key": "run-c", "lesson_id": "jungle/2" })).await;
+    assert_eq!((run["completed"].clone(), run["stars"].clone()), (json!(true), Value::Null));
+}
+
+#[sqlx::test(migrator = "anneal_api::MIGRATOR")]
+async fn every_key_passed_comes_back_for_review(db: PgPool) {
+    let app = vim_app(db.clone());
+    post(&app, "/api/vim/reps", rep("basics/1#1", None, 1, 1500)).await;
+    let (stage, due): (i16, Option<chrono::NaiveDate>) = sqlx::query_as("SELECT stage, due FROM vim_key_reviews WHERE key = 'w'").fetch_one(&db).await.unwrap();
+    assert_eq!((stage, due), (0, Some(chrono::Local::now().date_naive() + chrono::Duration::days(1))), "a key passed at par comes back tomorrow");
+    let due_now = get(&app, "/api/vim/practice").await["due"].as_array().unwrap().len();
+    assert_eq!(due_now, 0, "not due today");
 }

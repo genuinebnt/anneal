@@ -5,23 +5,38 @@ import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, type VimLessonView, type VimRep } from "../../api";
-import { compress, parTokens } from "../../vim/par";
-import { goalMs, nextStar, stars as starsFor, timeSplit, type Tally } from "../../vim/score";
-import { DrillPane, Goal, GuideLine, bufferName, type Outcome, type PaneHandle } from "./DrillPane";
+import { compress, parCount, parTokens } from "../../vim/par";
+import { ghostMs, goalMs, nextStar, stars as starsFor, timeSplit, type Tally } from "../../vim/score";
+import { DrillPane, Goal, GuideLine, bufferName, habitsLine, type Outcome, type PaneHandle } from "./DrillPane";
 import { Icon, Kc, SettingsPopover, StarRow, mmss, useDrillSettings } from "./shared";
 
 export function VimDrill({ track, lesson }: { track: string; lesson: string }) {
     const id = `${track}/${lesson}`;
     const q = useQuery({ queryKey: ["vim-lesson", id], queryFn: () => api.vimLesson(id), staleTime: Infinity, refetchOnMount: "always" });
     const [run, setRun] = useState(0);
+    // the drill starts with the saved settings (good habits, line numbers), never the defaults while they load
+    const { ready } = useDrillSettings();
     if (q.isError)
         return (
-            <div className="vm-drill vm-page">
+            <div className="vm-drill vm-page scroll">
                 <header className="vm-dbar"><Link className="vm-back" to="/vim"><Icon name="back" size={22} /><span>Vim</span></Link></header>
                 <main className="vm-res"><section className="vm-empty" role="alert"><h2>This lesson is not here</h2><p>There is no published Vim lesson {id}. <Link to="/vim">See every track</Link></p></section></main>
             </div>
         );
-    if (!q.data) return <div className="vm-drill vm-page" aria-busy="true"><div className="vm-skel" style={{ padding: 24 }}><i /><i /></div></div>;
+    if (!q.data || !ready) return <div className="vm-drill vm-page scroll" aria-busy="true"><div className="vm-skel" style={{ padding: 24 }}><i /><i /></div></div>;
+    if (q.data.state === "locked")
+        return (
+            <div className="vm-drill vm-page scroll">
+                <header className="vm-dbar"><Link className="vm-back" to="/vim/$track" params={{ track: q.data.track.id }} search={{ s: q.data.section.id }}><Icon name="back" size={22} /><span>{q.data.lesson.n}. {q.data.lesson.title}</span></Link></header>
+                <main className="vm-res">
+                    <section className="vm-empty" role="alert" data-testid="vim-locked">
+                        <h2><Icon name="lock" size={18} /> Not open yet</h2>
+                        <p>This {q.data.track.kind === "practice" ? "level" : "lesson"} opens {q.data.why ? q.data.why.replace(/^opens /, "") : "after the one before it"}.</p>
+                        <Link className="vm-btn sec" to="/vim/$track" params={{ track: q.data.track.id }} search={{ s: q.data.section.id }}>Back to {q.data.track.title}</Link>
+                    </section>
+                </main>
+            </div>
+        );
     return <Run key={`${id}:${run}`} view={q.data} again={() => setRun((n) => n + 1)} />;
 }
 
@@ -48,9 +63,12 @@ function Run({ view, again }: { view: VimLessonView; again: () => void }) {
     const guided = i < lesson.guided && lesson.kind !== "test";
     const guide = guideOn ?? (vim.keyboard === "always" || (vim.keyboard === "learning" && guided));
     const spent = results.reduce((n, r) => n + (r && !r.nv ? r.ms : 0), 0);
-    const browserReps = lesson.reps.filter((r) => r.browser);
-    const lessonGhost = browserReps.reduce((n, r) => n + ghostOf(r, ghost), 0);
+    // the lesson's ghost and goal count the reps that score, the same reps as its keys and time (and as the server's)
+    const scoredReps = lesson.reps.filter((r) => r.browser && r.stars);
+    const lessonGhost = scoredReps.reduce((n, r) => n + ghostOf(r, ghost), 0);
     const lessonGoal = goalMs(lessonGhost, true);
+    const habits = track.kind === "practice" ? vim.habits_practice : vim.habits_lessons;
+    const focusEditor = () => setTimeout(() => pane.current?.focus(), 0);
 
     const post = useCallback(
         (r: VimRep, o: Outcome) => {
@@ -61,21 +79,23 @@ function Run({ view, again }: { view: VimLessonView; again: () => void }) {
                 done: o.done,
                 skipped: o.skipped,
                 keys: o.keys,
-                par: o.par,
                 effort: o.effort,
-                par_effort: o.parEffort,
                 ms: o.ms,
                 first_key_ms: o.firstKeyMs,
-                ghost_ms: o.ghostMs,
-                stars: lesson.stars_on && r.stars && o.done ? o.stars : null,
                 stopped: o.stopped.length,
                 typed: o.typed.map((k) => k.key),
             }).catch(() => undefined);
         },
-        [lesson.stars_on],
+        [],
     );
 
     const record = (o: RepResult) => setResults((all) => Object.assign([...all], { [i]: o }));
+
+    // back to the rep: a fresh editor from the start text, so the rep can be done again
+    const retry = useCallback(() => {
+        setPhase("rep");
+        pane.current?.restart();
+    }, []);
 
     const advance = useCallback(() => {
         if (i + 1 < lesson.reps.length) {
@@ -89,30 +109,30 @@ function Run({ view, again }: { view: VimLessonView; again: () => void }) {
     // the run, once the result shows
     useEffect(() => {
         if (phase !== "result" || finish) return;
-        const scored = lesson.reps.map((r, k) => ({ r, o: results[k] })).filter((x) => x.r.browser);
-        const completed = scored.every((x) => x.o?.done && !x.o.skipped);
-        const tally = totals(scored.filter((x) => x.r.stars).map((x) => x.o), completed, lessonGoal, lessonGhost);
-        const stars = lesson.stars_on && scored.length ? starsFor(tally) : null;
-        setFinish({ stars, nextOpen: false });
+        // shown at once, then as the server works it out from the reps it stored
+        const completed = lesson.reps.filter((r) => r.browser).every((r) => results[lesson.reps.indexOf(r)]?.done && !results[lesson.reps.indexOf(r)]?.skipped);
+        const tally = totals(scoredReps.map((r) => results[lesson.reps.indexOf(r)]), completed, lessonGoal, lessonGhost);
+        setFinish({ stars: lesson.stars_on && scoredReps.length ? starsFor(tally) : null, nextOpen: false });
         void api
-            .vimRun({ run_key: runKey.current, lesson_id: lesson.id, completed, stars, reps: lesson.reps.length, done_reps: results.filter((r) => r?.done).length, keys: tally.keys, par: tally.par, ms: tally.ms, ghost_ms: lessonGhost, goal_ms: lessonGoal })
+            .vimRun({ run_key: runKey.current, lesson_id: lesson.id })
             .then((res) => {
-                setFinish({ stars, nextOpen: res.next?.state !== "locked" && !!res.next });
+                setFinish({ stars: res.stars, nextOpen: res.next?.state !== "locked" && !!res.next });
                 void qc.invalidateQueries({ queryKey: ["vim"] });
                 void qc.invalidateQueries({ queryKey: ["vim-lesson"] });
             })
             .catch(() => undefined);
-    }, [phase, finish, lesson, results, lessonGoal, lessonGhost, qc]);
+    }, [phase, finish, lesson, results, lessonGoal, lessonGhost, scoredReps, qc]);
 
     // F5 restart, F6 skip, Enter next: before the editor sees them
     useEffect(() => {
         const key = (e: KeyboardEvent) => {
+            // the browser never reloads or searches on F5 and F6 here, even with the settings open
+            if (e.key === "F5" || e.key === "F6") e.preventDefault();
             if (open) return;
             if (e.key === "F5") {
-                e.preventDefault();
                 e.stopPropagation();
                 if (phase === "rep") pane.current?.restart();
-                if (phase === "sheet") setPhase("rep");
+                if (phase === "sheet") retry();
             } else if (e.key === "F6" && phase === "rep") {
                 e.preventDefault();
                 e.stopPropagation();
@@ -149,7 +169,7 @@ function Run({ view, again }: { view: VimLessonView; again: () => void }) {
     };
     const done = results.filter((r) => r?.done).length;
     return (
-        <div className="vm-drill vm-page">
+        <div className={`vm-drill vm-page${phase === "result" ? " scroll" : ""}`}>
             <header className="vm-dbar">
                 <Link className="vm-back" {...back} aria-label={`Back to ${track.title}, ${section.title}`}>
                     <Icon name="back" size={22} />
@@ -165,13 +185,13 @@ function Run({ view, again }: { view: VimLessonView; again: () => void }) {
                 <span className="vm-sp" />
                 {phase !== "result" && (
                     <>
-                        <button type="button" className={`vm-ib${info ? " on" : ""}`} aria-label="About this lesson" aria-pressed={info} onClick={() => setInfo(!info)}><Icon name="info" /></button>
-                        <button type="button" className="vm-ib" aria-label="Restart this rep (F5)" title="Restart this rep (F5)" onClick={() => (phase === "sheet" ? setPhase("rep") : pane.current?.restart())}><Icon name="restart" /></button>
-                        <button type="button" className={`vm-ib${guide ? " on" : ""}`} aria-label="Keyboard guide" aria-pressed={guide} onClick={() => setGuideOn(!guide)}><Icon name="keyboard" /></button>
+                        <button type="button" className={`vm-ib${info ? " on" : ""}`} aria-label="About this lesson" aria-pressed={info} onMouseDown={(e) => e.preventDefault()} onClick={() => { setInfo(!info); focusEditor(); }}><Icon name="info" /></button>
+                        <button type="button" className="vm-ib" aria-label="Restart this rep (F5)" title="Restart this rep (F5)" onMouseDown={(e) => e.preventDefault()} onClick={() => (phase === "sheet" ? retry() : pane.current?.restart())}><Icon name="restart" /></button>
+                        <button type="button" className={`vm-ib${guide ? " on" : ""}`} aria-label="Keyboard guide" aria-pressed={guide} onMouseDown={(e) => e.preventDefault()} onClick={() => { setGuideOn(!guide); focusEditor(); }}><Icon name="keyboard" /></button>
                     </>
                 )}
                 <button type="button" ref={gear} className={`vm-ib${open ? " open" : ""}`} aria-label="Settings and good habits" aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="gear" /></button>
-                {open && <SettingsPopover onClose={() => setOpen(false)} anchor={gear} />}
+                {open && <SettingsPopover onClose={() => { setOpen(false); focusEditor(); }} anchor={gear} />}
             </header>
             {phase === "result" ? (
                 <Result view={view} results={results} finish={finish} goal={lessonGoal} ghost={lessonGhost} again={again} />
@@ -192,8 +212,8 @@ function Run({ view, again }: { view: VimLessonView; again: () => void }) {
                         </section>
                     )}
                     {rep.browser ? (
-                        <DrillPane ref={pane} rep={rep} ghost={ghost} settings={vim} size={size} lineHeight={editor.line_height} guide={guide && phase === "rep"} file={bufferName(rep)} onDone={onDone} clock={{ spent, goal: lessonGoal }}>
-                            {phase === "sheet" && results[i] && <Sheet rep={rep} o={results[i]!} n={i + 1} starsOn={lesson.stars_on && rep.stars} onNext={advance} onRetry={() => setPhase("rep")} last={i + 1 === lesson.reps.length} />}
+                        <DrillPane ref={pane} rep={rep} ghost={ghost} settings={vim} size={size} lineHeight={editor.line_height} guide={guide && phase === "rep"} habits={habits} file={bufferName(rep)} onDone={onDone} clock={{ spent, goal: lessonGoal }}>
+                            {phase === "sheet" && results[i] && <Sheet rep={rep} o={results[i]!} n={i + 1} starsOn={lesson.stars_on && rep.stars} onNext={advance} onRetry={retry} last={i + 1 === lesson.reps.length} />}
                         </DrillPane>
                     ) : (
                         <NeovimCard rep={rep} onNext={() => { record({ ...EMPTY, nv: true }); advance(); }} />
@@ -206,14 +226,18 @@ function Run({ view, again }: { view: VimLessonView; again: () => void }) {
 
 const EMPTY: Outcome = { done: false, skipped: false, keys: 0, par: 0, effort: 0, parEffort: 0, ms: 0, firstKeyMs: null, ghostMs: 0, goalMs: 0, typed: [], stopped: [], stars: 0 };
 
-const ghostOf = (r: VimRep, g: { pause: number; key: number }) => {
-    const keys = parTokens(r.par).reduce((n, t) => n + (t.text ? [...t.keys].length : (t.keys.match(/<[^>]+>|./g) ?? []).length), 0);
-    return Math.round((g.pause + g.key * keys) * 1000);
-};
+const ghostOf = (r: VimRep, g: { pause: number; key: number }) => ghostMs(parCount(r.par), g.pause, g.key);
 
 function totals(os: (Outcome | undefined)[], done: boolean, goal: number, ghost: number): Tally {
     return { done, keys: os.reduce((n, o) => n + (o?.keys ?? 0), 0), par: os.reduce((n, o) => n + (o?.par ?? 0), 0), ms: os.reduce((n, o) => n + (o?.ms ?? 0), 0), goal, ghost };
 }
+
+const NEOVIM_WHY: Record<string, string> = {
+    unchecked: "It needs windows, buffers or files, which only a real Neovim has.",
+    files: "It sets up files, marks or windows, which only a real Neovim has.",
+    screen: "It depends on the height of the screen (H, M, L, scrolling), which the browser does not reproduce, so it is not scored here.",
+    engine: "The browser's Vim engine does not run these keys the way Neovim does, so this rep is not scored here.",
+};
 
 /** A rep that needs a real Neovim (windows, buffers, files) or that the browser's Vim runs differently. */
 function NeovimCard({ rep, onNext }: { rep: VimRep; onNext: () => void }) {
@@ -222,7 +246,7 @@ function NeovimCard({ rep, onNext }: { rep: VimRep; onNext: () => void }) {
             <div className="vm-bl"><span className="on">in your own Neovim</span></div>
             <div className="vm-nv">
                 <h2>Do this one in your own Neovim</h2>
-                <p>{rep.verify ? "The browser's Vim engine does not run these keys the way Neovim does, so this rep is not scored here." : "It needs windows, buffers or files, which only a real Neovim has."} Start from this file with the cursor on line {rep.cursor[0]}, column {rep.cursor[1]}:</p>
+                <p>{NEOVIM_WHY[rep.neovim ?? "engine"]} Start from this file with the cursor on line {rep.cursor[0]}, column {rep.cursor[1]}:</p>
                 <pre>{rep.start}</pre>
                 <p>The keys:</p>
                 <span className="vm-keys">{parTokens(rep.par).map((t, k) => <Kc key={k} k={t.keys} cls={t.text ? "" : "new"} />)}</span>
@@ -251,7 +275,8 @@ function Sheet({ rep, o, n, starsOn, onNext, onRetry, last }: { rep: VimRep; o: 
                 <div>
                     <h3>Your keys · {o.keys}</h3>
                     <div className="vm-keys">{yours.map((y, k) => <Kc key={k} k={y.key} n={y.n} cls={over && y.n >= 3 && WASTE.has(y.key) ? "waste" : ""} />)}</div>
-                    <p>Effort {(o.effort / 10).toFixed(1)} against par's {(o.parEffort / 10).toFixed(1)}{o.stopped.length ? `; ${o.stopped.length} ${o.stopped.length === 1 ? "key was" : "keys were"} stopped (${[...new Set(o.stopped)].join(" ")})` : ""}.</p>
+                    <p>Effort {(o.effort / 10).toFixed(1)} against par's {(o.parEffort / 10).toFixed(1)}{o.stopped.length ? `; ${habitsLine(o.stopped)} (${[...new Set(o.stopped.map((x) => x.key))].join(" ")})` : ""}.</p>
+                    {o.stopped.some((x) => x.passed) && <p>Arrow keys, clicks and held keys move one step at a time; the keys on the right get there in fewer.</p>}
                 </div>
                 <div>
                     <h3>{over ? "A shorter way" : "Par"} · {o.par}</h3>
@@ -289,7 +314,7 @@ function Result({ view, results, finish, goal, ghost, again }: { view: VimLesson
     const deciding = scored.reduce((n, x) => n + (x.o?.firstKeyMs ?? 0), 0);
     const doneReps = rows.filter((x) => x.o?.done).length;
     const epm = t.ms ? (doneReps * 60_000) / t.ms : 0;
-    const ghostEpm = ghost ? (scored.length * 60_000) / ghost : 0;
+    const ghostRpm = ghost ? (scored.length * 60_000) / ghost : 0;
     const steps: [string, string][] = [["★", "every rep done"], ["★★", "keys within 25% of par"], ["★★★", `within 5% of par · ${Math.floor(t.par * 1.05)} keys`], ["★★★★", `and under ${mmss(goal)}`], ["★★★★★", "and faster than the ghost"]];
     const back = { to: "/vim/$track" as const, params: { track: track.id }, search: { s: view.section.id } };
     return (
@@ -317,7 +342,7 @@ function Result({ view, results, finish, goal, ghost, again }: { view: VimLesson
                 <div><dt>Time</dt><dd>{mmss(t.ms)} <small>goal {mmss(goal)}</small></dd></div>
                 <div><dt>Ghost</dt><dd>{mmss(ghost)}</dd></div>
                 <div><dt>Deciding</dt><dd>{Math.round(deciding / 1000)}<small>s · {t.ms ? Math.round((100 * deciding) / t.ms) : 0}%</small></dd></div>
-                <div><dt>Edits a minute</dt><dd>{epm.toFixed(1)} <small>ghost {ghostEpm.toFixed(1)}</small></dd></div>
+                <div><dt>Reps a minute</dt><dd>{epm.toFixed(1)} <small>ghost {ghostRpm.toFixed(1)}</small></dd></div>
             </dl>}
             <section className="vm-tblw">
                 <table className="vm-tbl">

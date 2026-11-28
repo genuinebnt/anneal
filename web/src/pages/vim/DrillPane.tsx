@@ -8,6 +8,7 @@ import { KEY_ROWS, capsFor, finger } from "../../vim/keys";
 import { parCount, parEffort, parKeys, parTokens } from "../../vim/par";
 import { ghostMs, goalMs, stars as starsFor, typedEffort, type Typed } from "../../vim/score";
 import { Kc, beep, buzz, mmss } from "./shared";
+import { fileFor } from "../../vim/lang";
 
 export type Outcome = {
     done: boolean;
@@ -21,11 +22,12 @@ export type Outcome = {
     ghostMs: number;
     goalMs: number;
     typed: Typed[];
-    stopped: string[];
+    /** Slow habits: keys stopped (strict), or let through and marked (coach), and clicks. */
+    stopped: { key: string; passed: boolean }[];
     stars: number;
 };
 
-export type PaneHandle = { restart: () => void; snapshot: () => Outcome };
+export type PaneHandle = { restart: () => void; snapshot: () => Outcome; focus: () => void };
 
 type Props = {
     rep: VimRep;
@@ -35,6 +37,8 @@ type Props = {
     lineHeight: number;
     /** Show the keyboard and the keys to press. */
     guide: boolean;
+    /** What slow habits do here (the lesson or the practice setting). */
+    habits: "strict" | "coach";
     /** The rep's file name in the buffer line. */
     file: string;
     onDone: (o: Outcome) => void;
@@ -50,23 +54,11 @@ export function bufferName(rep: VimRep): string {
     return path?.split("/").pop() || fileFor(rep.start);
 }
 
-/** A file name for the buffer line, from the text: `main.rs`, `app.py`, `notes.md`. */
-export function fileFor(text: string): string {
-    if (/\b(fn|let|impl|pub|use|struct|match)\b|::/.test(text)) return "main.rs";
-    if (/^\s*(def|class|import|from)\b/m.test(text)) return "app.py";
-    if (/^\s*(SELECT|CREATE|INSERT|UPDATE)\b/im.test(text)) return "query.sql";
-    if (/^\s*(const|function|export|interface)\b/m.test(text)) return "index.ts";
-    if (/^\s*#{1,3} |^\s*- \[/m.test(text)) return "notes.md";
-    if (/^\s*\[[\w.-]+\]\s*$/m.test(text)) return "config.toml";
-    if (/^\s*\w+:\s/m.test(text)) return "config.yaml";
-    return "scratch.txt";
-}
-
-export const DrillPane = forwardRef<PaneHandle, Props>(function DrillPane({ rep, ghost, settings, size, lineHeight, guide, file, onDone, children, clock }, ref) {
+export const DrillPane = forwardRef<PaneHandle, Props>(function DrillPane({ rep, ghost, settings, size, lineHeight, guide, habits, file, onDone, children, clock }, ref) {
     const host = useRef<HTMLDivElement>(null);
     const drill = useRef<DrillEngine | null>(null);
     const typed = useRef<Typed[]>([]);
-    const stopped = useRef<string[]>([]);
+    const stopped = useRef<{ key: string; passed: boolean }[]>([]);
     const start = useRef(performance.now());
     const end = useRef<number | null>(null);
     const [, setTick] = useState(0);
@@ -119,19 +111,20 @@ export const DrillPane = forwardRef<PaneHandle, Props>(function DrillPane({ rep,
         setTick((n) => n + 1);
     };
 
-    useImperativeHandle(ref, () => ({ restart: load, snapshot: () => snapshot(false) }));
+    useImperativeHandle(ref, () => ({ restart: load, snapshot: () => snapshot(false), focus: () => drill.current?.focus() }));
 
     useEffect(() => {
         const d = createDrill(host.current!, {
             relative: settings.relative_numbers,
             blockArrows: settings.block_arrows,
             blockMouse: settings.block_mouse,
+            habits,
             onKey: (k) => {
                 typed.current.push(k);
                 setTick((n) => n + 1);
             },
-            onStopped: (k, why) => {
-                if (why !== "mouse") stopped.current.push(k);
+            onStopped: (k, why, passed) => {
+                stopped.current.push({ key: why === "mouse" ? "click" : k, passed });
                 beep("stop", sound.current);
                 buzz(haptics.current);
                 setTick((n) => n + 1);
@@ -153,8 +146,8 @@ export const DrillPane = forwardRef<PaneHandle, Props>(function DrillPane({ rep,
     }, []);
 
     useEffect(() => {
-        drill.current?.setOptions({ blockArrows: settings.block_arrows, blockMouse: settings.block_mouse });
-    }, [settings.block_arrows, settings.block_mouse]);
+        drill.current?.setOptions({ blockArrows: settings.block_arrows, blockMouse: settings.block_mouse, habits });
+    }, [settings.block_arrows, settings.block_mouse, habits]);
     useEffect(() => {
         drill.current?.setOptions({ relative: settings.relative_numbers });
     }, [settings.relative_numbers]);
@@ -195,7 +188,7 @@ export const DrillPane = forwardRef<PaneHandle, Props>(function DrillPane({ rep,
                     </span>
                     <span className="vm-sp" style={{ padding: 0 }} />
                     <span data-testid="vim-count"><b>{keysTyped.length}</b> keys · par {par}</span>
-                    {stopped.current.length > 0 && <span className="stop">{stopped.current.length} {stopped.current.length === 1 ? "key" : "keys"} stopped</span>}
+                    {stopped.current.length > 0 && <span className="stop" data-testid="vim-habits">{habitsLine(stopped.current)}</span>}
                     <span>
                         <span className="vm-race" role="img" aria-label={`The ghost has typed ${ghostTyped} of ${pk.length} keys`}>
                             <i style={{ left: `${Math.min(100, (keysTyped.length / Math.max(1, par)) * 100)}%`, background: "var(--fg)" }} />
@@ -232,6 +225,14 @@ export const DrillPane = forwardRef<PaneHandle, Props>(function DrillPane({ rep,
         </>
     );
 });
+
+/** Slow habits in a few words: "2 keys stopped", "3 slow keys let through". */
+export function habitsLine(stopped: { passed: boolean }[]): string {
+    const n = (k: number, one: string, many: string) => `${k} ${k === 1 ? one : many}`;
+    const passed = stopped.filter((x) => x.passed).length;
+    const blocked = stopped.length - passed;
+    return [blocked && `${n(blocked, "key", "keys")} stopped`, passed && `${n(passed, "slow key", "slow keys")} let through`].filter(Boolean).join(" · ");
+}
 
 /** The keys to press, in words: "Press c w, type sum, Esc". */
 export function GuideLine({ par }: { par: string }) {

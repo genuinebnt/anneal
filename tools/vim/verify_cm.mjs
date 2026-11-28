@@ -45,7 +45,19 @@ const neovim = reps.filter((r) => r.neovim);
 reps.splice(0, reps.length, ...reps.filter((r) => !r.neovim));
 
 // par → keys, as verify.py reads it
-const { parKeys } = await import(pathToFileURL(join(web, "src", "vim", "par.ts")).href);
+const { parKeys, parTokens } = await import(pathToFileURL(join(web, "src", "vim", "par.ts")).href);
+
+// Keys whose result depends on the window's height: Neovim checked them in its 24-row screen, and the app serves such reps
+// for your own Neovim (crates/content/src/vim.rs, uses_screen), so they are not run here.
+const SCREEN = new Set(["H", "M", "L", "<C-d>", "<C-u>", "<C-f>", "<C-b>", "<C-e>", "<C-y>", "zt", "zz", "zb", "z.", "z-", "z<CR>"]);
+const usesScreen = (par) =>
+    parTokens(par).some((t) => {
+        if (t.text) return false;
+        const k = t.keys.replace(/^"./, "").replace(/^[1-9]\d*/, "");
+        return SCREEN.has(k) || (k.length === 2 && "dcyv".includes(k[0]) && "HML".includes(k[1]));
+    });
+const screen = reps.filter((r) => usesScreen(r.par));
+reps.splice(0, reps.length, ...reps.filter((r) => !usesScreen(r.par)));
 
 /** A Vim key as Playwright presses it. */
 function press(k) {
@@ -57,7 +69,7 @@ function press(k) {
     return { type: k };
 }
 
-const html = `<!doctype html><html><head><meta charset="utf-8"></head><body><div id="host" style="width:900px;height:700px"></div><script type="module" src="/src/vim/check.ts"></script></body></html>`;
+const html = `<!doctype html><html><head><meta charset="utf-8"></head><body><div id="host" style="width:1400px;height:640px"></div><script type="module" src="/src/vim/check.ts"></script></body></html>`;
 const server = await createServer({
     root: web,
     configFile: false,
@@ -77,7 +89,8 @@ const server = await createServer({
 await server.listen();
 const url = `http://127.0.0.1:${server.httpServer.address().port}/__vimcheck`;
 const browser = await chromium.launch(process.env.E2E_CHROME ? { channel: "chrome" } : {}).catch(() => chromium.launch({ channel: "chrome" }));
-const page = await browser.newPage();
+// the drill's own size: a full-width editor in a 1440 by 900 window
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 await page.goto(url);
 await page.waitForFunction(() => window.vimCheck !== undefined);
 
@@ -103,12 +116,12 @@ for (const rep of reps) {
     if (got.mode !== "normal" || !got.idle) why.push(`ends in ${got.mode}${got.idle ? "" : " with keys pending"}`);
     if (rep.expect != null && got.text !== lines(rep.expect)) why.push(`text differs:\n      want ${JSON.stringify(lines(rep.expect).split("\n"))}\n      got  ${JSON.stringify(got.text.split("\n"))}`);
     if (rep.target && (got.cursor[0] !== rep.target[0] || got.cursor[1] !== rep.target[1])) why.push(`cursor ${JSON.stringify(got.cursor)}, want ${JSON.stringify(rep.target)}`);
-    differs.push({ id: rep.id, par: rep.par, why: why.join("; ").split("\n")[0] });
+    differs.push({ id: rep.id, par: rep.par, why: why.join("\n") });
     console.log(`DIFFERS ${rep.id} (${rep.path.slice(root.length + 1)})\n    par ${rep.par}\n    ${why.join("\n    ")}`);
 }
 await browser.close();
 await server.close();
-console.log(`${reps.length} reps run in the browser, ${differs.length} differ from Neovim; ${neovim.length} set up files, marks or windows and are not run here`);
+console.log(`${reps.length} reps run in the browser, ${differs.length} differ from Neovim; not run here: ${neovim.length} set up files, marks or windows, ${screen.length} depend on the screen's height`);
 if (!only) {
     const file = join(root, "content", "vim", "browser_skip.json");
     const body = {

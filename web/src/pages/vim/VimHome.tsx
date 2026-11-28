@@ -64,7 +64,7 @@ export function VimHome() {
                         <dl className="vm-tiles">
                             <div><dt>Lessons</dt><dd>{done}<small>/{lessons}</small></dd></div>
                             <div><dt>Stars</dt><dd>{stars}</dd></div>
-                            <div><dt>Edits a minute</dt><dd>{data.totals.epm ?? "–"}</dd></div>
+                            <div><dt>Reps a minute</dt><dd>{data.totals.rpm ?? "–"}</dd></div>
                             <div><dt>Pause before a key</dt><dd>{data.totals.pause_ms === null ? "–" : (data.totals.pause_ms / 1000).toFixed(1)}<small>s</small></dd></div>
                         </dl>
                     )}
@@ -112,7 +112,7 @@ export function VimHome() {
                                 <span className="vm-thumb" aria-hidden="true"><code>weakest key{"\n"}in most reps</code></span>
                             </Link>
                             <Link className="vm-mini" to="/vim/stats" style={{ "--c": "var(--warn)" } as React.CSSProperties}>
-                                <span><span className="vm-mini-m"><b>Stats</b> · day by day</span><span className="vm-mini-t">{data.totals.epm ? `${data.totals.epm} edits a minute` : "No reps yet"}</span><span className="vm-mini-d">Edits a minute, the pause before the first key, the streak and every lesson's stars.</span></span>
+                                <span><span className="vm-mini-m"><b>Stats</b> · day by day</span><span className="vm-mini-t">{data.totals.rpm ? `${data.totals.rpm} reps a minute` : "No reps yet"}</span><span className="vm-mini-d">Reps a minute, the pause before the first key, the streak and every lesson's stars.</span></span>
                                 <span className="vm-thumb" aria-hidden="true"><code>{data.totals.reps} reps</code></span>
                             </Link>
                         </div>

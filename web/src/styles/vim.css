@@ -150,7 +150,10 @@
 .vm-ex.lock{border-style:dashed;border-color:var(--line2)}
 
 /* ---- the drill, focus mode (Lesson, RepOverPar, Result, Practice) ---- */
-.vm-drill{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--fg)}
+/* focus mode is exactly one screen: the bars stay put and the editor scrolls inside; the result and summaries scroll */
+.vm-drill{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;background:var(--bg);color:var(--fg)}
+.vm-drill>*{flex:none}
+.vm-drill.scroll{height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
 .vm-dbar{display:flex;align-items:center;gap:16px;height:56px;padding:0 20px;position:relative}
 .vm-back{display:flex;align-items:center;gap:12px;min-width:0;font-size:16px;font-weight:600;color:var(--fg);text-decoration:none}
 .vm-back svg{flex:none;color:var(--mut)}
@@ -171,13 +174,15 @@
 .vm-goal p{margin:0;font-size:20px;font-weight:600;letter-spacing:-.01em}
 .vm-goal code{font:500 .9em var(--code);font-variant-ligatures:none;padding:1px 7px;border-radius:6px;background:var(--inset)}
 .vm-guide{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;color:var(--mut)}
-.vm-win{position:relative;flex:1 1 auto;display:grid;grid-template-rows:auto minmax(0,1fr) auto;margin:0 20px;border:1px solid var(--line2);border-radius:14px;overflow:hidden;background:var(--ed,color-mix(in oklab,var(--bg) 88%,black));min-height:320px}
+.vm-drill>.vm-win{flex:1 1 auto;min-height:0}
+.vm-win{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;margin:0 20px;border:1px solid var(--line2);border-radius:14px;overflow:hidden;background:var(--ed,color-mix(in oklab,var(--bg) 88%,black));min-height:0}
 :root[data-theme="light"] .vm-win{--ed:var(--panel)}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .vm-win{--ed:var(--panel)}}
 .vm-bl{display:flex;align-items:flex-end;gap:2px;padding:6px 8px 0;background:var(--panel)}
 .vm-bl span{padding:6px 14px;border-radius:8px 8px 0 0;font:500 12.5px var(--mono);color:var(--dim)}
 .vm-bl span.on{background:var(--ed,var(--bg));color:var(--fg)}
 .vm-ed{position:relative;min-height:0;overflow:hidden}
+.vm-ed>.cm-editor{position:absolute;inset:0}
 .vm-ed .cm-editor{height:100%}
 .vm-ed .cm-scroller{overflow:auto}
 /* the engine's own status line is ours; its panel shows only the command line and messages */
@@ -216,7 +221,7 @@
 .vm-split{display:flex;height:30px;border-radius:8px;overflow:hidden;font:600 12px var(--mono)}
 .vm-split span{display:flex;align-items:center;padding:0 12px;white-space:nowrap;overflow:hidden;min-width:0}
 .vm-acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.vm-nv{display:grid;gap:14px;align-content:start;padding:28px;font:15px/1.6 var(--sans)}
+.vm-nv{display:grid;gap:14px;align-content:start;padding:28px;overflow:auto;min-height:0;font:15px/1.6 var(--sans)}
 .vm-nv h2{margin:0;font-size:20px}
 .vm-nv p{margin:0;color:var(--mut);max-width:70ch}
 .vm-nv pre{margin:0;padding:12px 16px;border-radius:10px;background:var(--inset);font:500 14px/1.6 var(--code);font-variant-ligatures:none;white-space:pre;overflow:auto;max-height:260px}
@@ -339,3 +344,5 @@
 }
 .vm-ks .vm-kc{display:inline-flex;align-items:center;height:26px;gap:6px}
 .vm-ks .vm-kc small{font-weight:500;opacity:.8}
+/* the Vim pages' row of tabs fits a phone: the page designed for later is left out there */
+@media (max-width:480px){.hdr[data-area="vim"] .hd-later{display:none}}

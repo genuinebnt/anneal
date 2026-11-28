@@ -103,9 +103,13 @@ pub struct VimRep {
     pub verify: bool,
     /// Whether the rep counts toward stars.
     pub stars: bool,
-    /// Runs in the browser: checked, with no files, marks or windows to set up, and the browser's Vim engine gives
-    /// Neovim's result.
+    /// Runs in the browser: checked, with no files, marks or windows to set up, no key that depends on the screen's
+    /// height, and the browser's Vim engine gives Neovim's result.
     pub browser: bool,
+    /// Why a rep runs only in your own Neovim: `unchecked`, `files` (files, marks or windows), `screen` or `engine`.
+    pub neovim: Option<&'static str>,
+    /// How the rep's time is shared among its keys ([`key_shares`]).
+    pub shares: Vec<(String, f64)>,
     /// The buffer's file name, when the rep names one.
     pub file: Option<String>,
     /// A practice rep's pattern, and where its snippet comes from (`path:line`).
@@ -366,7 +370,19 @@ fn lesson(track: &str, path: &Path, f: LessonFile, skip: &HashSet<String>) -> Re
         }
         let keys = command_keys(&r.par);
         reps.push(VimRep {
-            browser: r.verify && !neovim && !skip.contains(&rid),
+            neovim: if !r.verify {
+                Some("unchecked")
+            } else if neovim {
+                Some("files")
+            } else if uses_screen(&r.par) {
+                Some("screen")
+            } else if skip.contains(&rid) {
+                Some("engine")
+            } else {
+                None
+            },
+            browser: r.verify && !neovim && !uses_screen(&r.par) && !skip.contains(&rid),
+            shares: key_shares(&r.par),
             file: r.file,
             drill: r.drill,
             source: r.source,
@@ -490,66 +506,222 @@ const CHAR_ARG: &[char] = &['f', 'F', 't', 'T', 'r', 'm', '\'', '`', 'q', '@'];
 /// reduced to its kind (`"ayy` is `"a` and `yy`), and the command line and search as `:` `/` `?`.
 pub fn command_keys(par: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
-    let mut push = |k: String| {
-        if !k.is_empty() && !out.contains(&k) {
-            out.push(k);
-        }
-    };
     for (tok, text) in par_tokens(par) {
         if text {
             continue;
         }
-        let mut t: &str = &tok;
-        // a register first
-        if let Some(rest) = t.strip_prefix('"')
-            && let Some(r) = rest.chars().next()
-        {
-            push(match r {
-                'a'..='z' | 'A'..='Z' => "\"a".into(),
-                '0'..='9' => "\"0".into(),
-                other => format!("\"{other}"),
-            });
-            t = &rest[r.len_utf8()..];
+        for k in token_keys(&tok) {
+            if !out.contains(&k) {
+                out.push(k);
+            }
         }
-        // a count first (`0` alone is a motion)
-        let t = match t.strip_prefix(|c: char| c.is_ascii_digit() && c != '0') {
-            Some(rest) => rest.trim_start_matches(|c: char| c.is_ascii_digit()),
-            None => t,
-        };
-        if t.is_empty() {
-            continue;
-        }
-        let t = t.to_owned();
-        if t.starts_with(':') {
-            push(":".into());
-            continue;
-        }
-        if t.starts_with('/') || t.starts_with('?') {
-            push(t[..1].to_owned());
-            continue;
-        }
-        if t.starts_with('<') {
-            push(t);
-            continue;
-        }
-        // an operator, maybe a count, then a motion: drop the count
-        let mut chars: Vec<char> = t.chars().collect();
-        if chars.len() > 2 && matches!(chars[0], 'd' | 'c' | 'y' | '>' | '<' | '=') {
-            let digits = chars[1..].iter().take_while(|c| c.is_ascii_digit()).count();
-            chars.drain(1..1 + digits);
-        }
-        // the character a command takes
-        let cut = chars.iter().position(|c| CHAR_ARG.contains(c));
-        if let Some(i) = cut
-            && i + 2 == chars.len()
-            && (i == 0 || matches!(chars[0], 'd' | 'c' | 'y' | 'v' | 'g'))
-            && !(chars[i] == '@' && chars[i + 1] == '@')
-        {
-            chars.truncate(i + 1);
-        }
-        push(chars.into_iter().collect());
     }
     out
+}
+
+/// The keys one command token exercises (see [`command_keys`]): none, one, or a register and a command.
+fn token_keys(tok: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut t: &str = tok;
+    // a register first
+    if let Some(rest) = t.strip_prefix('"')
+        && let Some(r) = rest.chars().next()
+    {
+        out.push(match r {
+            'a'..='z' | 'A'..='Z' => "\"a".into(),
+            '0'..='9' => "\"0".into(),
+            other => format!("\"{other}"),
+        });
+        t = &rest[r.len_utf8()..];
+    }
+    // a count first (`0` alone is a motion)
+    let t = match t.strip_prefix(|c: char| c.is_ascii_digit() && c != '0') {
+        Some(rest) => rest.trim_start_matches(|c: char| c.is_ascii_digit()),
+        None => t,
+    };
+    if t.is_empty() {
+        return out;
+    }
+    if t.starts_with(':') {
+        out.push(":".into());
+        return out;
+    }
+    if t.starts_with('/') || t.starts_with('?') {
+        out.push(t[..1].to_owned());
+        return out;
+    }
+    if t.starts_with('<') {
+        out.push(t.to_owned());
+        return out;
+    }
+    // an operator, maybe a count, then a motion: drop the count
+    let mut chars: Vec<char> = t.chars().collect();
+    if chars.len() > 2 && matches!(chars[0], 'd' | 'c' | 'y' | '>' | '<' | '=') {
+        let digits = chars[1..].iter().take_while(|c| c.is_ascii_digit()).count();
+        chars.drain(1..1 + digits);
+    }
+    // the character a command takes
+    let cut = chars.iter().position(|c| CHAR_ARG.contains(c));
+    if let Some(i) = cut
+        && i + 2 == chars.len()
+        && (i == 0 || matches!(chars[0], 'd' | 'c' | 'y' | 'v' | 'g'))
+        && !(chars[i] == '@' && chars[i + 1] == '@')
+    {
+        chars.truncate(i + 1);
+    }
+    out.push(chars.into_iter().collect());
+    out
+}
+
+/// How a rep's time is shared among the keys it exercises: each key's share of the par's keystrokes, the text typed
+/// after a command counted with that command (`cw "sum" <Esc>`: `cw` has 5 of 6, `<Esc>` 1). Shares add up to 1.
+pub fn key_shares(par: &str) -> Vec<(String, f64)> {
+    let mut weights: Vec<(String, f64)> = Vec::new();
+    let mut last: Vec<String> = Vec::new();
+    let add = |weights: &mut Vec<(String, f64)>, keys: &[String], w: f64| {
+        if keys.is_empty() {
+            return;
+        }
+        for k in keys {
+            match weights.iter_mut().find(|(x, _)| x == k) {
+                Some((_, v)) => *v += w / keys.len() as f64,
+                None => weights.push((k.clone(), w / keys.len() as f64)),
+            }
+        }
+    };
+    for (tok, text) in par_tokens(par) {
+        if text {
+            add(&mut weights, &last, tok.chars().count() as f64);
+            continue;
+        }
+        last = token_keys(&tok);
+        add(&mut weights, &last, keys_of(&tok).len() as f64);
+    }
+    let total: f64 = weights.iter().map(|(_, w)| w).sum();
+    if total > 0.0 {
+        for (_, w) in &mut weights {
+            *w /= total;
+        }
+    }
+    weights
+}
+
+/// Keys whose result depends on the window's height (`H` `M` `L`, scrolling, `zt` `zz` `zb`). A rep that uses one is
+/// checked in Neovim's 24-row screen, which the browser does not reproduce, so it runs only in your own Neovim.
+const SCREEN_KEYS: &[&str] = &["H", "M", "L", "<C-d>", "<C-u>", "<C-f>", "<C-b>", "<C-e>", "<C-y>", "zt", "zz", "zb", "z.", "z-", "z<CR>"];
+
+/// Whether a par uses a key whose result depends on the screen's height.
+pub fn uses_screen(par: &str) -> bool {
+    command_keys(par).iter().any(|k| SCREEN_KEYS.contains(&k.as_str()) || (k.len() == 2 && matches!(&k[..1], "d" | "c" | "y" | "v") && matches!(&k[1..], "H" | "M" | "L")))
+}
+
+/// The keys of a string in Vim notation: `<...>` is one key, every other character one (`tools/vim/effort.py`).
+pub fn keys_of(notation: &str) -> Vec<&str> {
+    let mut out = Vec::new();
+    let mut rest = notation;
+    while let Some(c) = rest.chars().next() {
+        let len = if c == '<' { rest.find('>').filter(|&e| e > 1).map_or(1, |e| e + 1) } else { c.len_utf8() };
+        if c != '\n' {
+            out.push(&rest[..len]);
+        }
+        rest = &rest[len..];
+    }
+    out
+}
+
+/// The effort table of `tools/vim/effort.py` (tenths of a plain keystroke), and the web app's port of it.
+pub mod effort {
+    use super::keys_of;
+
+    /// Deciding on a command costs this much.
+    pub const DECIDE: u32 = 3;
+
+    pub fn key_cost(k: &str) -> u32 {
+        match k {
+            "<Esc>" => return 15,
+            "<CR>" | "<Enter>" => return 12,
+            "<Space>" | " " => return 8,
+            "<BS>" => return 14,
+            "<Tab>" => return 13,
+            "<lt>" => return 16,
+            _ => {}
+        }
+        if k.starts_with('<') && k.len() > 1 {
+            return 16;
+        }
+        let mut chars = k.chars();
+        let (Some(c), None) = (chars.next(), chars.next()) else { return 12 };
+        let lower = c.is_lowercase();
+        let upper = c.is_uppercase();
+        if lower && !upper {
+            10
+        } else if upper && !lower {
+            15
+        } else if c.is_ascii_digit() {
+            13
+        } else if "!@#$%^&*()".contains(c) {
+            18
+        } else if "[]'-=\\".contains(c) {
+            12
+        } else if c == '`' {
+            13
+        } else if c == ';' {
+            10
+        } else if ",.".contains(c) {
+            11
+        } else if c == '/' {
+            12
+        } else if "{}\"_+|~".contains(c) {
+            17
+        } else if c == ':' {
+            15
+        } else if "<>?".contains(c) {
+            16
+        } else {
+            12
+        }
+    }
+
+    /// Effort of a key string in Vim notation, in tenths: the same key again straight away costs 6.
+    pub fn effort10(notation: &str) -> u32 {
+        let mut prev: Option<&str> = None;
+        keys_of(notation)
+            .into_iter()
+            .map(|k| {
+                let c = if prev == Some(k) { 6 } else { key_cost(k) };
+                prev = Some(k);
+                c
+            })
+            .sum()
+    }
+
+    /// The effort of a run of commands plus one decision a command; a command repeated straight away is the same decision.
+    pub fn run_cost10(tokens: &[String]) -> u32 {
+        let mut prev: Option<&str> = None;
+        let mut decide = 0;
+        for t in tokens {
+            if prev != Some(t.as_str()) {
+                decide += DECIDE;
+            }
+            prev = Some(t);
+        }
+        effort10(&tokens.concat()) + decide
+    }
+}
+
+/// The par route's tokens as effort counts them: commands, and each typed text in Vim notation (`<` as `<lt>`).
+pub fn cost_tokens(par: &str) -> Vec<String> {
+    par_tokens(par).into_iter().map(|(t, text)| if text { t.replace('<', "<lt>") } else { t }).collect()
+}
+
+/// How many keys par is: every character of a text, every `<...>`, every other character (`verify.py`'s count).
+pub fn par_count(par: &str) -> usize {
+    par_tokens(par).iter().map(|(t, text)| if *text { t.chars().count() } else { keys_of(t).len() }).sum()
+}
+
+/// The par route's effort in tenths (`effort.py`'s `run_cost10` over the par's tokens).
+pub fn par_effort(par: &str) -> u32 {
+    effort::run_cost10(&cost_tokens(par))
 }
 
 #[cfg(test)]
@@ -574,6 +746,32 @@ mod tests {
         assert_eq!(command_keys(r#"/ "pat" <CR> n"#), ["/", "<CR>", "n"]);
         assert_eq!(command_keys(r#"ci" cw "x" <Esc>"#), ["ci\"", "cw", "<Esc>"]);
         assert_eq!(command_keys("ma 'a `a gg"), ["m", "'", "`", "gg"]);
+    }
+
+    #[test]
+    fn the_effort_table_matches_effort_py_on_the_shared_fixture() {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tools/vim/effort_fixture.json");
+        let f: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        for n in f["notation"].as_array().unwrap() {
+            assert_eq!(u64::from(effort::effort10(n["keys"].as_str().unwrap())), n["effort10"].as_u64().unwrap(), "{n}");
+        }
+        for p in f["par"].as_array().unwrap() {
+            let par = p["par"].as_str().unwrap();
+            assert_eq!(serde_json::json!(cost_tokens(par)), p["tokens"], "{par}");
+            assert_eq!(par_count(par) as u64, p["count"].as_u64().unwrap(), "{par}");
+            assert_eq!(u64::from(par_effort(par)), p["run_cost10"].as_u64().unwrap(), "{par}");
+        }
+    }
+
+    #[test]
+    fn a_reps_time_is_shared_by_its_keystrokes_and_screen_keys_need_neovim() {
+        let shares = key_shares(r#"cw "sum" <Esc>"#);
+        assert_eq!(shares.iter().map(|(k, _)| k.as_str()).collect::<Vec<_>>(), ["cw", "<Esc>"]);
+        assert!((shares[0].1 - 5.0 / 6.0).abs() < 1e-9 && (shares[1].1 - 1.0 / 6.0).abs() < 1e-9, "{shares:?}");
+        let total: f64 = key_shares("3j w w dd .").iter().map(|(_, w)| w).sum();
+        assert!((total - 1.0).abs() < 1e-9);
+        assert!(uses_screen("<C-d> <C-d>") && uses_screen("zt L") && uses_screen("3H") && uses_screen("dL"));
+        assert!(!uses_screen("G gg w") && !uses_screen(r#"i "Hello" <Esc>"#) && !uses_screen("fL"));
     }
 
     #[test]

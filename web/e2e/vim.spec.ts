@@ -13,6 +13,8 @@ async function typePar(page: Page, par: string) {
     await expect(page.locator(".vm-ed .cm-editor.cm-focused")).toHaveCount(1);
     const named: Record<string, string> = { "<Esc>": "Escape", "<CR>": "Enter", "<BS>": "Backspace", "<Tab>": "Tab", "<Space>": " ", "<lt>": "<" };
     for (const k of parKeys(par)) {
+        // no faster than a quick typist (the server refuses reps typed faster than a person can)
+        await page.waitForTimeout(25);
         const chord = /^<C-(.)>$/.exec(k);
         if (named[k]) await page.keyboard.press(named[k]);
         else if (chord) await page.keyboard.press(`Control+${chord[1]}`);
@@ -109,10 +111,19 @@ test("a drill: typing each rep's par finishes it, the sheet slides up, and the r
     expect(lessons[1].state).not.toBe("locked");
 });
 
-test("a rep over par shows a shorter way; F5 restarts it and arrow keys do not move the cursor", async ({ page }) => {
+test("a rep over par shows a shorter way; F5 restarts it and, with strict habits, arrow keys do not move the cursor", async ({ page }) => {
     const view = await (await page.request.get("/api/vim/lessons/vim-basics/02")).json();
     test.skip(view.state === "locked", "lesson 2 opens once lesson 1 is passed");
-    const rep: Rep = view.lesson.reps[0];
+    const before = await (await page.request.get("/api/settings")).json();
+    await page.request.put("/api/settings/vim", { data: { ...before.vim, block_arrows: true, habits_lessons: "strict" } });
+    try {
+        await overPar(page, view.lesson.reps[0]);
+    } finally {
+        await page.request.put("/api/settings/vim", { data: before.vim });
+    }
+});
+
+async function overPar(page: Page, rep: Rep) {
     await page.goto("/vim/vim-basics/02");
     await expect(page.locator(".vm-ed .cm-content")).toBeVisible();
     await page.keyboard.press("ArrowDown");
@@ -132,7 +143,7 @@ test("a rep over par shows a shorter way; F5 restarts it and arrow keys do not m
     await expect(sheet).toHaveClass(/over/);
     await expect(sheet.locator("h3").nth(1)).toContainText("A shorter way");
     await expect(page.locator(".vm-goal .vm-eb")).toContainText("over par");
-});
+}
 
 test("the settings popover: text shared with the editor, drill options, good habits", async ({ page }) => {
     const before = await (await page.request.get("/api/settings")).json();
@@ -194,11 +205,24 @@ test("stats: the day streak, the charts and every lesson's stars", async ({ page
     expect(await noSideScroll(page)).toBe(0);
 });
 
-/** Marks lessons passed, as a finished run of each would (the e2e database only). */
+/** Passes the Vim Basics lessons in order up to the last of `ids`, by sending each browser rep at par and finishing the run,
+ *  as playing them would (the e2e database only). */
 async function pass(page: Page, ids: string[]) {
-    for (const id of ids) {
-        const r = await page.request.post("/api/vim/runs", { data: { run_key: `e2e-${id}-${Date.now()}`, lesson_id: id, completed: true, stars: 1, reps: 1, done_reps: 1, keys: 1, par: 1, ms: 1000, ghost_ms: 1000, goal_ms: 2000 } });
-        expect(r.ok(), id).toBe(true);
+    const o = await (await page.request.get("/api/vim")).json();
+    const order: { id: string; state: string }[] = o.tracks.find((t: { id: string }) => t.id === "vim-basics").sections.flatMap((s: { lessons: unknown[] }) => s.lessons);
+    const last = Math.max(...ids.map((id) => order.findIndex((l) => l.id === id)));
+    for (const l of order.slice(0, last + 1)) {
+        if (l.state === "done") continue;
+        const view = await (await page.request.get(`/api/vim/lessons/${l.id}`)).json();
+        const run = `e2e-${l.id}-${Date.now()}`;
+        for (const r of view.lesson.reps as Rep[]) {
+            if (!r.browser) continue;
+            const keys = parKeys(r.par).length;
+            const res = await page.request.post("/api/vim/reps", { data: { rep_id: r.id, run_key: run, source: "lesson", done: true, keys, effort: 0, ms: Math.max(2000, keys * 100), typed: [] } });
+            expect(res.ok(), r.id).toBe(true);
+        }
+        const done = await (await page.request.post("/api/vim/runs", { data: { run_key: run, lesson_id: l.id } })).json();
+        expect(done.completed, l.id).toBe(true);
     }
 }
 
@@ -267,4 +291,64 @@ test("Get there: navigation levels with a target to land on, played to the end",
     await expect(page.locator(".vm-ed .vd-target")).toHaveCount(1);
     const { result } = await playLevel(page, "get-there", first.n);
     await expect(result.locator(".vm-res-hero h1")).toContainText(`${first.title}, done.`);
+});
+
+test("focus mode is one screen: the bars stay in view and the editor scrolls inside", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 600 });
+    await page.goto("/vim/vim-basics/01");
+    await expect(page.locator(".vm-ed .cm-content")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(0);
+    const bar = (await page.locator(".vm-sl").boundingBox())!;
+    expect(bar.y + bar.height).toBeLessThanOrEqual(600);
+    expect((await page.locator(".vm-dbar").boundingBox())!.y).toBeGreaterThanOrEqual(0);
+});
+
+test("trying a rep again from the sheet starts it over, and the guide and info buttons leave the keys with the editor", async ({ page }) => {
+    const view = await (await page.request.get("/api/vim/lessons/vim-basics/01")).json();
+    const rep: Rep = view.lesson.reps[0];
+    await page.goto("/vim/vim-basics/01");
+    await expect(page.locator(".vm-ed .cm-content")).toBeVisible();
+    // the toggles do not take the keyboard away from the editor
+    await page.getByRole("button", { name: "Keyboard guide" }).click();
+    await page.getByRole("button", { name: "About this lesson" }).click();
+    await typePar(page, rep.par);
+    const sheet = page.getByTestId("vim-sheet");
+    await expect(sheet).toBeVisible();
+    const start = (await page.locator(".vm-ed .cm-content").innerText()).trim();
+    await sheet.getByRole("button", { name: /Try rep 1 again/ }).click();
+    await expect(sheet).toHaveCount(0);
+    await expect(page.getByTestId("vim-count")).toContainText("0 keys");
+    expect((await page.locator(".vm-ed .cm-content").innerText()).trim()).not.toBe(start);
+    await typePar(page, rep.par);
+    await expect(page.getByTestId("vim-sheet")).toBeVisible();
+    // F5 on the sheet does the same
+    await page.keyboard.press("F5");
+    await expect(page.getByTestId("vim-count")).toContainText("0 keys");
+    // closing the settings with Escape gives the keys back to the editor
+    await page.getByRole("button", { name: "Settings and good habits" }).click();
+    await expect(page.getByRole("dialog", { name: "Drill settings" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".vm-ed .cm-editor.cm-focused")).toHaveCount(1);
+});
+
+test("a locked lesson does not open by its address", async ({ page }) => {
+    const view = await (await page.request.get("/api/vim/lessons/vim-basics/100")).json();
+    test.skip(view.state !== "locked", "lesson 100 is open in this database");
+    await page.goto("/vim/vim-basics/100");
+    await expect(page.getByTestId("vim-locked")).toContainText("Not open yet");
+    await expect(page.locator(".vm-ed")).toHaveCount(0);
+});
+
+test("good habits: strict stops an arrow key, coach lets it through and marks it", async ({ page }) => {
+    const before = await (await page.request.get("/api/settings")).json();
+    try {
+        await page.request.put("/api/settings/vim", { data: { ...before.vim, block_arrows: true, habits_lessons: "coach" } });
+        await page.goto("/vim/vim-basics/01");
+        await expect(page.locator(".vm-ed .cm-editor.cm-focused")).toHaveCount(1);
+        await page.keyboard.press("ArrowRight");
+        await expect(page.getByTestId("vim-habits")).toContainText("1 slow key let through");
+        await expect(page.getByTestId("vim-count")).toContainText("1 keys");
+    } finally {
+        await page.request.put("/api/settings/vim", { data: before.vim });
+    }
 });

@@ -13,13 +13,15 @@ const SPRINT_MS = 120_000;
 export function VimPractice({ review = false }: { review?: boolean }) {
     // `review` (the tracks page's Today list): reps on keys due for review only, until none is due
     const q = useQuery({ queryKey: ["vim-practice"], queryFn: api.vimPractice, staleTime: Infinity, refetchOnMount: "always" });
+    // the drill starts with the saved settings, never the defaults while they load
+    const { ready } = useDrillSettings();
     if (q.isError)
         return (
             <Shell>
                 <section className="vm-empty" role="alert" style={{ margin: 20 }}><h2>Practice could not be loaded</h2><p><button type="button" className="vm-btn sec" onClick={() => void q.refetch()}>Try again</button></p></section>
             </Shell>
         );
-    if (!q.data) return <Shell><div className="vm-skel" style={{ padding: 24 }}><i /><i /></div></Shell>;
+    if (!q.data || !ready) return <Shell><div className="vm-skel" style={{ padding: 24 }}><i /><i /></div></Shell>;
     if (!q.data.reps.length)
         return (
             <Shell>
@@ -35,7 +37,7 @@ export function VimPractice({ review = false }: { review?: boolean }) {
 
 function Shell({ children }: { children: React.ReactNode }) {
     return (
-        <div className="vm-drill vm-page" style={{ "--vc": "var(--mac)" } as React.CSSProperties}>
+        <div className="vm-drill vm-page scroll" style={{ "--vc": "var(--mac)" } as React.CSSProperties}>
             <header className="vm-dbar"><Link className="vm-back" to="/vim"><Icon name="back" size={22} /><span>Infinite practice</span></Link></header>
             {children}
         </div>
@@ -67,7 +69,10 @@ function Session({ data, review }: { data: PracticeData; review: boolean }) {
     const gear = useRef<HTMLButtonElement>(null);
     const rep = cur!.rep;
 
+    // the rep that just ended, until the next one shows (read by the timer that moves on)
+    const flashing = useRef<Done | null>(null);
     const nextRep = (s = stats, d = due, r = recent) => {
+        flashing.current = null;
         setFlash(null);
         setTurn((n) => n + 1);
         setCur(pick(poolFor(d), s, d, r));
@@ -75,14 +80,15 @@ function Session({ data, review }: { data: PracticeData; review: boolean }) {
 
     const send = (o: Outcome, r: VimPracticeRep) =>
         void api
-            .vimRep({ rep_id: r.id, run_key: null, source: "practice", done: o.done, skipped: o.skipped, keys: o.keys, par: o.par, effort: o.effort, par_effort: o.parEffort, ms: o.ms, first_key_ms: o.firstKeyMs, ghost_ms: o.ghostMs, stars: r.stars ? o.stars : null, stopped: o.stopped.length, typed: o.typed.map((k) => k.key) })
+            .vimRep({ rep_id: r.id, run_key: null, source: "practice", done: o.done, skipped: o.skipped, keys: o.keys, effort: o.effort, ms: o.ms, first_key_ms: o.firstKeyMs, stopped: o.stopped.length, typed: o.typed.map((k) => k.key) })
             .catch(() => undefined);
 
     const onDone = (o: Outcome) => {
         send(o, rep);
         const ok = o.keys <= o.par;
         const s = { ...stats };
-        for (const k of rep.keys) s[k] = updated(s[k], o.ms, data.alpha);
+        // each key is timed by its share of the rep's keystrokes, as the server times it
+        for (const [k, share] of rep.shares) s[k] = updated(s[k], o.ms * share, data.alpha);
         const d = ok ? due.filter((k) => !rep.keys.includes(k)) : [...new Set([...due, ...rep.keys])];
         const r = [...recent, rep.id];
         const entry = { id: rep.id, ms: o.ms, keys: o.keys, par: o.par, ok };
@@ -91,8 +97,9 @@ function Session({ data, review }: { data: PracticeData; review: boolean }) {
         setRecent(r);
         setDone((all) => [...all, entry]);
         setFlash(entry);
+        flashing.current = entry;
         if (mode === "sprint" && sprintEnd === null) setSprintEnd(Date.now() + SPRINT_MS);
-        setTimeout(() => setFlash((f) => (f === entry ? (nextRep(s, d, r), null) : f)), ok ? 700 : 1400);
+        setTimeout(() => flashing.current === entry && nextRep(s, d, r), ok ? 700 : 1400);
     };
 
     // the sprint's clock
@@ -107,6 +114,7 @@ function Session({ data, review }: { data: PracticeData; review: boolean }) {
 
     useEffect(() => {
         const key = (e: KeyboardEvent) => {
+            if (e.key === "F5" || e.key === "F6") e.preventDefault();
             if (open) return;
             if (e.key === "F9" || (summary && e.key === "Escape")) {
                 e.preventDefault();
@@ -157,14 +165,14 @@ function Session({ data, review }: { data: PracticeData; review: boolean }) {
         <div className="vm-session" role="status" aria-label="This session" data-testid="vim-session">
             <span className="vm-stat"><h3>Reps</h3><span className="v">{done.length}</span></span>
             <span className="vm-stat"><h3>At par</h3><span className="v">{done.length ? Math.round((100 * atPar) / done.length) : 0}<small>%</small></span></span>
-            <span className="vm-stat"><h3>Edits a minute</h3><span className="v">{epm.toFixed(1)}</span></span>
+            <span className="vm-stat"><h3>Reps a minute</h3><span className="v">{epm.toFixed(1)}</span></span>
             <span className="vm-stat"><h3>At-par streak</h3><span className="v">{streak}<small>best {best}</small></span></span>
             <span className="vm-stat"><h3>Weakest now</h3><span className="vm-weak">{weak.length ? weak.map((k) => <span key={k} className="vm-wchip">{k}<small>{(stats[k]!.ema_ms / 1000).toFixed(1)} s</small></span>) : <span className="vm-dim">after a few reps</span>}</span></span>
             <span className="vm-stat"><h3>Time a rep</h3><span className="vm-spark" role="img" aria-label={`Rep times over the session; ${done.length - atPar} over par`}>{done.slice(-40).map((d, k) => <i key={k} className={d.ok ? "" : "over"} style={{ height: `${Math.max(8, (100 * d.ms) / maxMs)}%` }} />)}</span></span>
         </div>
     );
     return (
-        <div className="vm-drill vm-page" style={{ "--vc": "var(--mac)" } as React.CSSProperties}>
+        <div className={`vm-drill vm-page${summary ? " scroll" : ""}`} style={{ "--vc": "var(--mac)" } as React.CSSProperties}>
             <header className="vm-dbar">
                 <Link className="vm-back" to="/vim" aria-label="Back to the Vim tracks">
                     <Icon name="back" size={22} />
@@ -179,7 +187,7 @@ function Session({ data, review }: { data: PracticeData; review: boolean }) {
                 <span className="vm-sp" />
                 <button type="button" className="vm-stopbtn" onClick={() => setSummary(!summary)}>{summary ? "Keep going" : "Stop and see the session"} <kbd>F9</kbd></button>
                 <button type="button" ref={gear} className={`vm-ib${open ? " open" : ""}`} aria-label="Settings and good habits" aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="gear" /></button>
-                {open && <SettingsPopover onClose={() => setOpen(false)} anchor={gear} />}
+                {open && <SettingsPopover onClose={() => { setOpen(false); setTimeout(() => pane.current?.focus(), 0); }} anchor={gear} />}
             </header>
             {summary ? (
                 <main className="vm-res">
@@ -200,7 +208,7 @@ function Session({ data, review }: { data: PracticeData; review: boolean }) {
                         <p><Goal text={rep.goal} /></p>
                         {flash ? <span className={`vm-flash${flash.ok ? "" : " over"}`} data-testid="vim-flash">{flash.ok ? "at par" : `${flash.keys - flash.par} over par`} · {(flash.ms / 1000).toFixed(1)} s · Enter for the next</span> : <span className="vm-dim vm-mono" style={{ fontSize: 12.5 }}>{rep.lesson.track} · {rep.lesson.n} {rep.lesson.title}{cur?.focus ? due.includes(cur.focus) ? ` · ${cur.focus} is due for review` : ` · ${cur.focus} is your slowest key right now` : ""}</span>}
                     </section>
-                    <DrillPane key={turn} ref={pane} rep={rep} ghost={{ pause: rep.lesson.ghost_pause, key: rep.lesson.ghost_per_key }} settings={vim} size={size} lineHeight={editor.line_height} guide={vim.keyboard === "always"} file={bufferName(rep)} onDone={onDone} />
+                    <DrillPane key={turn} ref={pane} habits={vim.habits_practice} rep={rep} ghost={{ pause: rep.lesson.ghost_pause, key: rep.lesson.ghost_per_key }} settings={vim} size={size} lineHeight={editor.line_height} guide={vim.keyboard === "always"} file={bufferName(rep)} onDone={onDone} />
                     {sheet}
                 </>
             )}

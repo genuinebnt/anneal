@@ -1,4 +1,4 @@
-// Vim stats (mockup Stats, the simple version): the day streak, edits a minute and the pause before the first key over time,
+// Vim stats (mockup Stats, the simple version): the day streak, reps a minute and the pause before the first key over time,
 // every lesson's stars, and every key met with how it stands.
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -26,9 +26,9 @@ export function VimStats() {
 
 function Body({ s }: { s: Stats }) {
     const last = s.days.slice(-30);
-    const epm = last.filter((d) => d.epm !== null);
+    const epm = last.filter((d) => d.rpm !== null);
     const pause = last.filter((d) => d.pause_ms !== null);
-    const recentEpm = epm.at(-1)?.epm ?? null;
+    const recentRpm = epm.at(-1)?.rpm ?? null;
     const recentPause = pause.at(-1)?.pause_ms ?? null;
     const atPar = s.totals.reps ? Math.round((100 * s.totals.at_par) / s.totals.reps) : null;
     return (
@@ -36,13 +36,13 @@ function Body({ s }: { s: Stats }) {
             <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: 16 }}>
                 <h1>
                     {s.streak.current} {s.streak.current === 1 ? "day" : "days"} in a row.{" "}
-                    {recentEpm !== null && <span className="vm-rgb">{recentEpm} edits a minute.</span>}
+                    {recentRpm !== null && <span className="vm-rgb">{recentRpm} reps a minute.</span>}
                 </h1>
                 <span className="vm-mono vm-dim" style={{ fontSize: 12.5 }}>{s.days.length ? `since ${s.days[0]!.day}` : "no reps yet"}</span>
             </div>
             <dl className="vm-tiles">
                 <div><dt>Day streak</dt><dd>{s.streak.current} <small>best {s.streak.longest}</small></dd><span className="up">a day counts with one rep done</span></div>
-                <div><dt>Edits a minute</dt><dd>{recentEpm ?? "–"}</dd><span className="up">reps done a minute, on the last day played</span></div>
+                <div><dt>Reps a minute</dt><dd>{recentRpm ?? "–"}</dd><span className="up">reps done a minute, on the last day played</span></div>
                 <div><dt>Pause before a key</dt><dd>{recentPause === null ? "–" : (recentPause / 1000).toFixed(1)}<small>s</small></dd><span className="up">from the rep showing to the first key</span></div>
                 <div><dt>At par</dt><dd>{atPar ?? "–"}<small>%</small></dd><span className="up">{s.totals.at_par} of {s.totals.reps} reps</span></div>
                 <div><dt>Practised</dt><dd>{(s.totals.ms / 3_600_000).toFixed(1)}<small>h</small></dd><span className="up">{s.totals.reps.toLocaleString()} reps</span></div>
@@ -54,8 +54,8 @@ function Body({ s }: { s: Stats }) {
                     <p>Short and daily beats long and weekly: ten minutes most days does more than an hour on Sunday.</p>
                 </section>
                 <section className="vm-panel">
-                    <h2>Speed <small>edits a minute, day by day</small></h2>
-                    <Chart points={epm.map((d) => ({ x: d.day, y: d.epm! }))} unit="" label="Edits a minute" />
+                    <h2>Speed <small>reps a minute, day by day</small></h2>
+                    <Chart points={epm.map((d) => ({ x: d.day, y: d.rpm! }))} unit="" label="Reps a minute" />
                 </section>
                 <section className="vm-panel">
                     <h2>Pause before the first key <small>seconds, day by day</small></h2>

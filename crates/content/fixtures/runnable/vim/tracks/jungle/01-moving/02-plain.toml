@@ -1,0 +1,20 @@
+id = "jungle/2"
+title = "Words, no stars"
+kind = "practice"
+phase = "serial"
+requires = ["basics/1"]
+drills = ["w"]
+keys = ["w", "b"]
+ghost_per_key = 0.2
+ghost_pause = 0.6
+seed = 8
+stars = false
+
+[[rep]]
+drill = "w"
+source = "src/lib.rs:9"
+goal = "Onto `b`."
+start = "a b c\n"
+cursor = [1, 1]
+target = [1, 3]
+par = "w"

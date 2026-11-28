@@ -5,12 +5,13 @@
 import { CodeMirror, Vim, getCM, vim } from "@replit/codemirror-vim";
 import { EditorState, RangeSetBuilder, StateEffect, StateField, type Extension } from "@codemirror/state";
 import { Decoration, EditorView, GutterMarker, drawSelection, gutter, keymap, type DecorationSet } from "@codemirror/view";
-import { history, insertNewlineKeepIndent, isolateHistory } from "@codemirror/commands";
+import { history, insertNewlineKeepIndent, insertTab, isolateHistory } from "@codemirror/commands";
 import { HighlightStyle, indentUnit, syntaxHighlighting } from "@codemirror/language";
 import { rust } from "@codemirror/lang-rust";
 import { python } from "@codemirror/lang-python";
 import { tags as t } from "@lezer/highlight";
 import { MOVE_KEYS, vimKey } from "./keys.ts";
+import { guessLanguage } from "./lang.ts";
 import { drillMaps } from "./maps.ts";
 import type { Typed } from "./score.ts";
 
@@ -18,14 +19,16 @@ export type RepSpec = { start: string; cursor: [number, number]; expect: string 
 
 export type DrillOptions = {
     relative: boolean;
-    /** Arrow keys, Home, End and paging do nothing. */
+    /** Arrow keys, Home, End and paging are slow habits. */
     blockArrows: boolean;
-    /** Clicks do not move the cursor and a held-down key does not repeat. */
+    /** Clicks and a held-down key's repeats are slow habits. */
     blockMouse: boolean;
+    /** What a slow habit does: `strict` stops the key; `coach` lets it through and reports it. */
+    habits: "strict" | "coach";
     /** Every key typed (not the stopped ones), as it was typed. */
     onKey?: (k: Typed) => void;
-    /** A key good habits stopped. */
-    onStopped?: (key: string, why: "move" | "repeat" | "mouse") => void;
+    /** A slow habit: stopped (`strict`), or let through and marked (`coach`, `passed`). */
+    onStopped?: (key: string, why: "move" | "repeat" | "mouse", passed: boolean) => void;
     /** The rep is done. */
     onDone?: () => void;
     /** Anything changed: mode, text, cursor, pending keys. */
@@ -66,7 +69,7 @@ type Pos = { line: number; ch: number };
 type MotionArgs = { forward: boolean; repeat: number; repeatIsExplicit?: boolean };
 type MotionCM = CM & { lastLine: () => number; firstLine: () => number; getLine: (n: number) => string; getOption: (name: string) => number };
 const PosClass = (CodeMirror as unknown as { Pos: new (line: number, ch: number) => Pos }).Pos;
-(Vim as unknown as { defineMotion: (name: string, fn: (cm: MotionCM, head: Pos, args: MotionArgs, vim: { lastHPos: number }) => Pos) => void }).defineMotion("moveToLineOrEdgeOfDocument", (cm, head, args) => {
+(Vim as unknown as { defineMotion: (name: string, fn: (cm: MotionCM, head: Pos, args: MotionArgs) => Pos) => void }).defineMotion("moveToLineOrEdgeOfDocument", (cm, head, args) => {
     let line = args.forward ? cm.lastLine() : cm.firstLine();
     if (args.repeatIsExplicit) line = args.repeat - cm.getOption("firstLineNumber");
     line = Math.max(cm.firstLine(), Math.min(cm.lastLine(), line));
@@ -103,11 +106,10 @@ const highlight = HighlightStyle.define([
     { tag: [t.comment, t.lineComment, t.blockComment, t.docComment], color: "var(--com)", fontStyle: "italic" },
 ]);
 
-/** A language for the colours, guessed from the text: Rust, Python, or none. */
+/** Colours for the text's language: Rust or Python, else none. */
 function language(text: string): Extension {
-    if (/\b(fn|let|impl|pub|use|struct|enum|match)\b|::|->/.test(text)) return rust();
-    if (/^\s*(def|class|import|from)\b|:\s*$/m.test(text)) return python();
-    return [];
+    const lang = guessLanguage(text);
+    return lang === "rust" ? rust() : lang === "python" ? python() : [];
 }
 
 class Num extends GutterMarker {
@@ -182,6 +184,8 @@ export interface DrillEngine {
     cursor(): [number, number];
     reached(): boolean;
     freeze(on?: boolean): void;
+    /** Gives the editor the keyboard. */
+    focus(): void;
     destroy(): void;
 }
 
@@ -205,12 +209,15 @@ export class Drill implements DrillEngine {
     ) {
         this.listen = (e) => this.key(e);
         this.mouse = (e) => {
-            if (!this.opts.blockMouse || !this.view) return;
-            // the click focuses the editor but does not move its cursor or select
+            if (!this.opts.blockMouse || !this.view || this.frozen) return;
             if (this.view.dom.contains(e.target as Node) && !(e.target as HTMLElement).closest("input")) {
-                e.preventDefault();
-                this.view.focus();
-                if (e.type === "mousedown") this.opts.onStopped?.("click", "mouse");
+                // strict: the click focuses the editor but does not move its cursor or select; coach: it does, and is marked
+                const coach = this.opts.habits === "coach";
+                if (!coach) {
+                    e.preventDefault();
+                    this.view.focus();
+                }
+                if (e.type === "mousedown") this.opts.onStopped?.("click", "mouse", coach);
             }
         };
         parent.addEventListener("keydown", this.listen, true);
@@ -252,7 +259,11 @@ export class Drill implements DrillEngine {
                 // stock Neovim: tabs of 8 for `>>` and Ctrl-t, and Enter keeps the line's indent (autoindent)
                 indentUnit.of("\t"),
                 EditorState.tabSize.of(8),
-                keymap.of([{ key: "Enter", run: insertNewlineKeepIndent }]),
+                // Enter keeps the line's indent; Tab types a tab in Insert mode and never takes the focus out of the drill
+                keymap.of([
+                    { key: "Enter", run: insertNewlineKeepIndent },
+                    { key: "Tab", run: (v) => ((getCM(v) as unknown as CM | null)?.state.vim?.insertMode ? insertTab(v) : true) },
+                ]),
                 numbers(this.opts.relative),
                 language(doc),
                 syntaxHighlighting(highlight),
@@ -351,6 +362,10 @@ export class Drill implements DrillEngine {
     }
 
     /** After each key: the rep may be done. */
+    focus() {
+        if (!this.frozen) this.view?.focus();
+    }
+
     private changed() {
         this.opts.onChange?.();
         if (!this.finished && !this.frozen && this.reached()) {
@@ -368,17 +383,15 @@ export class Drill implements DrillEngine {
             e.stopPropagation();
             return;
         }
-        if (e.repeat && this.opts.blockMouse) {
-            e.preventDefault();
-            e.stopPropagation();
-            this.opts.onStopped?.(k, "repeat");
-            return;
-        }
-        if (this.opts.blockArrows && MOVE_KEYS.has(k.replace(/^<C-/, "<"))) {
-            e.preventDefault();
-            e.stopPropagation();
-            this.opts.onStopped?.(k, "move");
-            return;
+        const slow = e.repeat && this.opts.blockMouse ? "repeat" : this.opts.blockArrows && MOVE_KEYS.has(k.replace(/^<C-/, "<")) ? "move" : null;
+        if (slow) {
+            const coach = this.opts.habits === "coach";
+            this.opts.onStopped?.(k, slow, coach);
+            if (!coach) {
+                e.preventDefault();
+                e.stopPropagation();
+                return;
+            }
         }
         const mode = this.mode();
         const text = mode === "insert" || mode === "replace" || mode === "command";
