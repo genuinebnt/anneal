@@ -17,3 +17,11 @@ start = "a\n"
 cursor = [1, 1]
 par = "<C-w>s"
 verify = false
+
+[[rep]]
+goal = "Split the window (the drill's Neovim sets up the first split)."
+start = "a\n"
+cursor = [1, 1]
+par = "<C-w>s"
+windows = ["vsplit"]
+layout = ["col", [["row", ["leaf", "leaf"]], "leaf"]]

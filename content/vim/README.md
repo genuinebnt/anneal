@@ -66,7 +66,8 @@ C = ["src/config.rs", 3, 5]
 
 `verify.py` writes the files to a fresh folder per rep and runs the rep there. The screen is fixed at 24 rows
 (the headless default) and 160 columns, so `H` `M` `L`, `Ctrl-d`, `line('w0')` and window sizes are the same on
-every machine. `par_search.py` skips reps that use these fields.
+every machine. `par_search.py` skips reps that use these fields. The app serves the set-up and the checks with the rep, and the
+browser's Neovim runs them the same way.
 
 ## Checking
 
@@ -167,10 +168,12 @@ The Vim area (`/vim`) shows a track only when its `_track.toml` says `published 
 is shown as a map of levels (the fields under "Practice"); the ghost types at the level's `ghost_per_key` after
 `ghost_pause` (0.2 and 0.6 s when a lesson has none), and a level opens when the lessons in `requires` pass.
 
-Drills run in the browser's Vim engine (CodeMirror with `@replit/codemirror-vim`, made to behave like stock
-Neovim where that is cheap: autoindent, tabs of 8, one undo step a command, `G` and `gg` keep the column, `Y` is
-`y$`). `node tools/vim/verify_cm.mjs` types every rep's par into it and writes the reps that end differently from
-Neovim to `browser_skip.json`; run it after changing reps. Those reps, the `verify = false` ones and the ones that
-set up files, marks or windows are shown as reps to do in your own Neovim, with the goal and the keys, and are
-not scored. Rep and lesson results, per-key averages and key reviews are stored by rep and lesson id
+Drills run on real Neovim in the browser: the same Neovim compiled to WebAssembly (`tools/nvim-wasm/build.sh`,
+built and cached by CI and served from `web/public/nvim`), started in the background when the Vim area opens and
+kept between reps. A rep is set up exactly as `tools/vim/run_reps.lua` sets it up for the checker (files, marks,
+windows; a rep whose result depends on the screen's size runs on the checker's 24 by 160 screen) and is done when
+what `verify.py` checks holds. `node tools/vim/verify_engine.mjs` (CI's "Vim drills on the browser's Neovim") types
+every published rep's par into that engine in a headless Chrome and fails on any rep that ends differently;
+`--native` also compares every field with a native `nvim --clean`. Only `verify = false` reps are shown as reps to do
+in your own Neovim, not scored. Rep and lesson results, per-key averages and key reviews are stored by rep and lesson id
 (migration 0026), so keep ids stable.

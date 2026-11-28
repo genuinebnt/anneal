@@ -211,7 +211,18 @@ pub fn app(state: AppState, web_dist: Option<&Path>) -> Router {
         router = router.merge(assets).merge(pages);
     }
     // Large answers (the problem list is over a megabyte of JSON, the app itself over one of script) are sent compressed.
-    router.layer(CompressionLayer::new()).layer(TraceLayer::new_for_http())
+    router.layer(CompressionLayer::new()).layer(middleware::from_fn(cross_origin_isolated)).layer(TraceLayer::new_for_http())
+}
+
+/// Every page is cross-origin isolated, so it may use SharedArrayBuffer: the Vim drills run Neovim (compiled to
+/// WebAssembly) on one. `credentialless` keeps cross-origin loads that need no credentials working without their
+/// consent (the Google Fonts stylesheet and font files).
+async fn cross_origin_isolated(req: Request, next: Next) -> Response {
+    let mut res = next.run(req).await;
+    let h = res.headers_mut();
+    h.insert("cross-origin-opener-policy", HeaderValue::from_static("same-origin"));
+    h.insert("cross-origin-embedder-policy", HeaderValue::from_static("credentialless"));
+    res
 }
 
 const INSTALL_SH: &str = include_str!("install.sh");

@@ -54,6 +54,12 @@ enum Command {
     },
     /// List tracks, or the problems in one track.
     List { track: Option<String> },
+    /// Print every rep of the published Vim tracks as JSON, as the app serves them (tools/vim/verify_engine.mjs reads it).
+    VimReps {
+        /// Unpublished tracks too.
+        #[arg(long)]
+        drafts: bool,
+    },
     /// Check every ready problem end to end: the reference solution passes every test
     /// without breaking a rule, the starter doesn't pass, a write-it starter compiles, there are
     /// at least 5 visible and 8 hidden tests, and every `wrong/<name>.rs` (at least one) compiles but fails Submit.
@@ -173,6 +179,16 @@ async fn main() -> anyhow::Result<ExitCode> {
             Ok(ExitCode::SUCCESS)
         }
         Command::Verify { track, jobs } => verify(&catalog, track.as_deref(), jobs).await,
+        Command::VimReps { drafts } => {
+            let reps: Vec<serde_json::Value> = catalog
+                .vim
+                .lessons()
+                .filter(|(t, _, _)| drafts || t.published)
+                .flat_map(|(t, _, l)| l.reps.iter().map(move |r| serde_json::json!({ "track": t.id, "rep": r })))
+                .collect();
+            println!("{}", serde_json::to_string(&reps)?);
+            Ok(ExitCode::SUCCESS)
+        }
         Command::Run {
             problem,
             code,

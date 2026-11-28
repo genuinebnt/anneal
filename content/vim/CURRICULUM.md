@@ -15,9 +15,9 @@ every one of them in a real Neovim.
   The current list is under "Stock keys your config changes" below.
 - **Neovim-only built-ins** (`gcc`, `grn`, `gra`, `grr`, `gO`, `[d`, …) belong to the Vim tracks, marked
   *Neovim*, because they work in a plain `nvim --clean`.
-- **Where it runs.** `browser`: the tutor's own editor (CodeMirror with the Vim engine) can run and check it.
-  `neovim`: it needs a real Neovim (windows, buffers, quickfix, the shell, the terminal, files, sessions, undo
-  files). Those lessons still teach and score inside anneal as far as they can (a recorded screen, the goal,
+- **Where it runs.** `browser`: the tutor's own editor runs and checks it: real Neovim, compiled to WebAssembly,
+  with the rep's files, marks and windows set up as the checker sets them up. `neovim`: it needs what that
+  Neovim cannot have (the shell, the terminal, quickfix from real tools, sessions, undo files across restarts). Those lessons still teach and score inside anneal as far as they can (a recorded screen, the goal,
   the keys), and the exercise itself runs in the owner's Neovim through a small CLI (proposal:
   `anneal vim`, the way `anneal course` runs BusTub stages), which reports keys, time and the result back.
 - **Every track that teaches keys has practice that builds muscle memory**, served from the day its lessons are:

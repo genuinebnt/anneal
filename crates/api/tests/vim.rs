@@ -90,12 +90,18 @@ async fn only_published_tracks_are_served_and_one_lesson_opens_the_next(db: PgPo
     assert_eq!(lesson(&o, "basics/2")["state"], "open", "a section test is open with its section");
     assert_eq!(lesson(&o, "basics/3")["state"], "locked");
     assert_eq!(lesson(&o, "jungle/1")["state"], "locked");
-    assert_eq!(lesson(&o, "basics/3")["browser_reps"], 1, "the Neovim-only rep is not a browser rep");
+    assert_eq!(lesson(&o, "basics/3")["browser_reps"], 2, "the unchecked rep is not a browser rep; the one with windows is");
 
     let l = get(&app, "/api/vim/lessons/basics/3").await;
     assert_eq!(l["lesson"]["reps"][0]["expect"], "x b\n");
     assert_eq!(l["lesson"]["reps"][0]["keys"], json!(["cw", "<Esc>"]));
     assert_eq!(l["lesson"]["reps"][1]["browser"], false);
+    assert_eq!(l["lesson"]["reps"][1]["neovim"], "unchecked");
+    // a rep set up on windows runs in the browser's Neovim, which gets its set-up and its checks
+    let w = &l["lesson"]["reps"][2];
+    assert_eq!((w["browser"].clone(), w["neovim"].clone(), w["screen"].clone()), (json!(true), Value::Null, json!(true)));
+    assert_eq!(w["fixtures"], json!({ "file": "scratch.txt", "windows": ["vsplit"] }));
+    assert_eq!(w["checks"], json!({ "layout": ["col", [["row", ["leaf", "leaf"]], "leaf"]] }));
     assert_eq!(l["section"]["title"], "Edits");
 
     let run = pass_words(&app, "run-1").await;
@@ -194,6 +200,16 @@ async fn drill_settings_have_defaults_and_the_editor_gains_line_spacing(db: PgPo
     e["line_height"] = json!(4.0);
     let (status, _) = call(&app, Method::PUT, "/api/settings/editor", Some(e)).await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
+}
+
+#[sqlx::test(migrator = "anneal_api::MIGRATOR")]
+async fn every_response_is_cross_origin_isolated_for_the_drills_neovim(db: PgPool) {
+    let app = vim_app(db);
+    for path in ["/api/vim", "/api/settings", "/api/no-such-thing"] {
+        let res = app.clone().oneshot(Request::builder().uri(path).body(Body::empty()).unwrap()).await.unwrap();
+        assert_eq!(res.headers()["cross-origin-opener-policy"], "same-origin", "{path}");
+        assert_eq!(res.headers()["cross-origin-embedder-policy"], "credentialless", "{path}");
+    }
 }
 
 #[sqlx::test(migrator = "anneal_api::MIGRATOR")]

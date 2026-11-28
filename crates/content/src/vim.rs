@@ -3,8 +3,8 @@
 //! A teaching track (`kind = "teaches"`) holds lessons; a practice track (`kind = "practice"`, such as Vim Jungle) holds
 //! levels in the same format, with a `phase`, the ghost's speed and the lessons that open each level (`requires`). A rep starts from a
 //! file and a cursor and is done when the text equals `expect` or the cursor reaches `target`, in Normal mode. The format
-//! is described in `content/vim/README.md`; `tools/vim/verify.py` checks every rep in Neovim and `tools/vim/verify_cm.mjs`
-//! in the browser's Vim engine, which writes the reps it runs differently to `browser_skip.json`.
+//! is described in `content/vim/README.md`; `tools/vim/verify.py` checks every rep in Neovim and
+//! `tools/vim/verify_engine.mjs` runs every one through the browser's Neovim (compiled to WebAssembly) the same way.
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -99,15 +99,24 @@ pub struct VimRep {
     pub end: RepEnd,
     /// The par route in the lesson notation: commands, and typed text in double quotes.
     pub par: String,
-    /// Checked in Neovim (false for reps that need windows, buffers or files).
+    /// Checked in Neovim (false for a rep its checker cannot run).
     pub verify: bool,
     /// Whether the rep counts toward stars.
     pub stars: bool,
-    /// Runs in the browser: checked, with no files, marks or windows to set up, no key that depends on the screen's
-    /// height, and the browser's Vim engine gives Neovim's result.
+    /// Runs in the browser: every checked rep does, on the same Neovim the checker uses.
     pub browser: bool,
-    /// Why a rep runs only in your own Neovim: `unchecked`, `files` (files, marks or windows), `screen` or `engine`.
+    /// Why a rep runs only in your own Neovim: `unchecked` (it has no check), or nothing.
     pub neovim: Option<&'static str>,
+    /// The set-up a rep runs on (content/vim/README.md, "Files, marks and windows"): `file`, `files`, `alternate`,
+    /// `marks`, `windows`. A rep with any of them runs on real files, as `tools/vim/verify.py` runs it; `None` for a
+    /// rep in a scratch buffer.
+    pub fixtures: Option<serde_json::Value>,
+    /// What else is checked at the end: `expect_files`, `end_file`, `end_alternate`, `layout`, `end_window`, `tabs`,
+    /// `top_line`, `equal`.
+    pub checks: Option<serde_json::Value>,
+    /// The result depends on the screen's size (a key such as `H` or `Ctrl-d`, windows, or a check of scrolling or the
+    /// window layout), so the rep runs on the checker's 24 by 160 screen.
+    pub screen: bool,
     /// How the rep's time is shared among its keys ([`key_shares`]).
     pub shares: Vec<(String, f64)>,
     /// The buffer's file name, when the rep names one.
@@ -191,10 +200,10 @@ struct RepFile {
     /// A practice rep's pattern, and the file and line its snippet was cut from.
     drill: Option<String>,
     source: Option<String>,
-    /// The buffer's file name; with it alone the rep still runs in the browser.
+    /// The buffer's file name: the rep runs on that file, as `tools/vim/verify.py` runs it.
     file: Option<String>,
-    /// Set-up and checks that need a real Neovim: other files, the alternate file, marks, windows, and what is checked
-    /// about them at the end (content/vim/README.md, "Files, marks and windows").
+    /// Set-up and checks on files, marks and windows: other files, the alternate file, marks, windows, and what is
+    /// checked about them at the end (content/vim/README.md, "Files, marks and windows").
     files: Option<toml::Value>,
     alternate: Option<toml::Value>,
     marks: Option<toml::Value>,
@@ -210,11 +219,42 @@ struct RepFile {
 }
 
 impl RepFile {
-    /// Whether the rep sets up or checks files, marks or windows, which only a real Neovim has.
-    fn needs_neovim(&self) -> bool {
-        [&self.files, &self.alternate, &self.marks, &self.windows, &self.expect_files, &self.end_file, &self.end_alternate, &self.layout, &self.end_window, &self.tabs, &self.top_line, &self.equal]
-            .iter()
-            .any(|f| f.is_some())
+    /// The rep's set-up on files, marks and windows, as JSON, or `None` when it runs in a scratch buffer. The file is
+    /// `scratch.txt` when the rep names none, as `tools/vim/verify.py` names it.
+    fn fixtures(&self) -> Option<serde_json::Value> {
+        let set = [("files", &self.files), ("alternate", &self.alternate), ("marks", &self.marks), ("windows", &self.windows)];
+        if self.file.is_none() && set.iter().all(|(_, v)| v.is_none()) {
+            return None;
+        }
+        let mut out = serde_json::Map::new();
+        out.insert("file".into(), self.file.clone().unwrap_or_else(|| "scratch.txt".into()).into());
+        for (k, v) in set {
+            if let Some(v) = v {
+                // one window command may be written as a string
+                let v = match (k, v) {
+                    ("windows", toml::Value::String(s)) => serde_json::json!([s]),
+                    _ => serde_json::to_value(v).unwrap_or_default(),
+                };
+                out.insert(k.into(), v);
+            }
+        }
+        Some(out.into())
+    }
+
+    /// The end checks besides `expect` and `target`, as JSON, or `None`.
+    fn checks(&self) -> Option<serde_json::Value> {
+        let all = [
+            ("expect_files", &self.expect_files),
+            ("end_file", &self.end_file),
+            ("end_alternate", &self.end_alternate),
+            ("layout", &self.layout),
+            ("end_window", &self.end_window),
+            ("tabs", &self.tabs),
+            ("top_line", &self.top_line),
+            ("equal", &self.equal),
+        ];
+        let out: serde_json::Map<String, serde_json::Value> = all.into_iter().filter_map(|(k, v)| v.as_ref().map(|v| (k.to_owned(), serde_json::to_value(v).unwrap_or_default()))).collect();
+        (!out.is_empty()).then(|| out.into())
     }
 }
 
@@ -259,16 +299,6 @@ pub fn lines_of(text: &str) -> Vec<&str> {
 /// Loads `<root>/vim`. A missing folder is an empty catalog; every problem with a file is an issue, and that file is left out.
 pub(crate) fn load(root: &Path, issues: &mut Vec<Issue>) -> VimCatalog {
     let dir = root.join("vim");
-    let skip: HashSet<String> = match std::fs::read_to_string(dir.join("browser_skip.json")) {
-        Ok(text) => match serde_json::from_str::<BrowserSkip>(&text) {
-            Ok(s) => s.reps.into_iter().map(|r| r.id).collect(),
-            Err(e) => {
-                issues.push(Issue { path: dir.join("browser_skip.json"), message: e.to_string() });
-                HashSet::new()
-            }
-        },
-        Err(_) => HashSet::new(),
-    };
     let profile = std::fs::read_to_string(dir.join("profiles").join("mine.json")).ok().and_then(|t| serde_json::from_str(&t).ok());
     let mut tracks = Vec::new();
     for tdir in sorted(&dir.join("tracks"), true) {
@@ -281,7 +311,7 @@ pub(crate) fn load(root: &Path, issues: &mut Vec<Issue>) -> VimCatalog {
                     continue;
                 }
                 let Some(lf) = read::<LessonFile>(&path, issues) else { continue };
-                match lesson(&tid, &path, lf, &skip) {
+                match lesson(&tid, &path, lf) {
                     Ok(l) => lessons.push(l),
                     Err(message) => issues.push(Issue { path, message }),
                 }
@@ -311,25 +341,15 @@ pub(crate) fn load(root: &Path, issues: &mut Vec<Issue>) -> VimCatalog {
         });
     }
     let cat = VimCatalog { tracks, profile };
-    check(&dir, &cat, &skip, issues);
+    check(&dir, &cat, issues);
     cat
-}
-
-#[derive(Deserialize)]
-struct BrowserSkip {
-    reps: Vec<SkipEntry>,
-}
-
-#[derive(Deserialize)]
-struct SkipEntry {
-    id: String,
 }
 
 fn name_of(p: &Path) -> String {
     p.file_name().and_then(|n| n.to_str()).unwrap_or_default().to_owned()
 }
 
-fn lesson(track: &str, path: &Path, f: LessonFile, skip: &HashSet<String>) -> Result<VimLesson, String> {
+fn lesson(track: &str, path: &Path, f: LessonFile) -> Result<VimLesson, String> {
     let id = f.id.unwrap_or_else(|| {
         let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or_default();
         format!("{track}/{}", stem.split('-').next().unwrap_or(stem))
@@ -345,12 +365,13 @@ fn lesson(track: &str, path: &Path, f: LessonFile, skip: &HashSet<String>) -> Re
     let mut reps = Vec::new();
     for (i, r) in f.rep.into_iter().enumerate() {
         let rid = format!("{id}#{}", i + 1);
-        let neovim = r.needs_neovim();
+        let fixtures = r.fixtures();
+        let checks = r.checks();
         let end = match (r.expect.clone(), r.target) {
             (Some(text), None) => RepEnd::Text(text),
             (None, Some(at)) => RepEnd::Cursor(at),
             (Some(_), Some(_)) => return Err(format!("{rid} has both expect and target")),
-            (None, None) if !r.verify || neovim => RepEnd::Goal,
+            (None, None) if !r.verify || checks.is_some() => RepEnd::Goal,
             (None, None) => return Err(format!("{rid} has neither expect nor target")),
         };
         let lines = lines_of(&r.start);
@@ -369,19 +390,14 @@ fn lesson(track: &str, path: &Path, f: LessonFile, skip: &HashSet<String>) -> Re
             return Err(format!("{rid} has no par"));
         }
         let keys = command_keys(&r.par);
+        let windows = [&r.windows, &r.layout, &r.equal, &r.end_window, &r.tabs].iter().any(|f| f.is_some());
+        let screen = uses_screen(&r.par) || r.top_line.is_some() || windows || r.par.contains("<C-w>");
         reps.push(VimRep {
-            neovim: if !r.verify {
-                Some("unchecked")
-            } else if neovim {
-                Some("files")
-            } else if uses_screen(&r.par) {
-                Some("screen")
-            } else if skip.contains(&rid) {
-                Some("engine")
-            } else {
-                None
-            },
-            browser: r.verify && !neovim && !uses_screen(&r.par) && !skip.contains(&rid),
+            neovim: (!r.verify).then_some("unchecked"),
+            browser: r.verify,
+            fixtures,
+            checks,
+            screen,
             shares: key_shares(&r.par),
             file: r.file,
             drill: r.drill,
@@ -417,8 +433,8 @@ fn lesson(track: &str, path: &Path, f: LessonFile, skip: &HashSet<String>) -> Re
     })
 }
 
-/// Ids are unique, a level's `requires` names lessons that exist, and `browser_skip.json` names reps that exist.
-fn check(dir: &Path, cat: &VimCatalog, skip: &HashSet<String>, issues: &mut Vec<Issue>) {
+/// Ids are unique, and a level's `requires` names lessons that exist.
+fn check(dir: &Path, cat: &VimCatalog, issues: &mut Vec<Issue>) {
     let mut seen = HashSet::new();
     for t in &cat.tracks {
         if !seen.insert(format!("track {}", t.id)) {
@@ -436,12 +452,6 @@ fn check(dir: &Path, cat: &VimCatalog, skip: &HashSet<String>, issues: &mut Vec<
                 issues.push(Issue { path: dir.join("tracks").join(&t.id), message: format!("{} opens after {u}, which does not exist", l.id) });
             }
         }
-    }
-    let reps: HashSet<&str> = cat.lessons().flat_map(|(_, _, l)| &l.reps).map(|r| r.id.as_str()).collect();
-    let mut gone: Vec<&String> = skip.iter().filter(|id| !reps.contains(id.as_str())).collect();
-    gone.sort();
-    for id in gone {
-        issues.push(Issue { path: dir.join("browser_skip.json"), message: format!("{id} is not a rep; run tools/vim/verify_cm.mjs again") });
     }
 }
 
@@ -607,7 +617,7 @@ pub fn key_shares(par: &str) -> Vec<(String, f64)> {
 }
 
 /// Keys whose result depends on the window's height (`H` `M` `L`, scrolling, `zt` `zz` `zb`). A rep that uses one is
-/// checked in Neovim's 24-row screen, which the browser does not reproduce, so it runs only in your own Neovim.
+/// checked in Neovim's 24-row screen, so the browser runs it on a screen of that size too.
 const SCREEN_KEYS: &[&str] = &["H", "M", "L", "<C-d>", "<C-u>", "<C-f>", "<C-b>", "<C-e>", "<C-y>", "zt", "zz", "zb", "z.", "z-", "z<CR>"];
 
 /// Whether a par uses a key whose result depends on the screen's height.
@@ -764,7 +774,7 @@ mod tests {
     }
 
     #[test]
-    fn a_reps_time_is_shared_by_its_keystrokes_and_screen_keys_need_neovim() {
+    fn a_reps_time_is_shared_by_its_keystrokes_and_screen_keys_are_found() {
         let shares = key_shares(r#"cw "sum" <Esc>"#);
         assert_eq!(shares.iter().map(|(k, _)| k.as_str()).collect::<Vec<_>>(), ["cw", "<Esc>"]);
         assert!((shares[0].1 - 5.0 / 6.0).abs() < 1e-9 && (shares[1].1 - 1.0 / 6.0).abs() < 1e-9, "{shares:?}");
@@ -797,16 +807,24 @@ mod tests {
     fn a_rep_needs_exactly_one_end_and_a_cursor_inside_the_text() {
         let lesson_with = |rep: &str| -> Result<VimLesson, String> {
             let f: LessonFile = toml::from_str(&format!("id = \"t/1\"\ntitle = \"x\"\n[[rep]]\ngoal = \"g\"\nstart = \"ab\\n\"\npar = \"x\"\n{rep}")).unwrap();
-            lesson("t", Path::new("t/01-x.toml"), f, &HashSet::new())
+            lesson("t", Path::new("t/01-x.toml"), f)
         };
         assert!(lesson_with("cursor = [1, 2]\nexpect = \"a\\n\"").is_ok());
         assert!(lesson_with("cursor = [1, 2]").unwrap_err().contains("neither"));
         assert_eq!(lesson_with("cursor = [1, 2]\nverify = false").unwrap().reps[0].end, RepEnd::Goal);
-        let windows = lesson_with("cursor = [1, 2]\nwindows = [\"split\"]\nend_window = 2").unwrap();
-        assert!(!windows.reps[0].browser, "windows need a real Neovim");
-        assert_eq!(windows.reps[0].end, RepEnd::Goal);
+        let windows = lesson_with("cursor = [1, 2]\nwindows = \"split\"\nend_window = 2\nmarks = { A = [\"b.rs\", 1, 1] }").unwrap();
+        let w = &windows.reps[0];
+        assert!(w.browser && w.neovim.is_none(), "windows run in the browser's Neovim");
+        assert_eq!(w.end, RepEnd::Goal);
+        assert_eq!(w.fixtures, Some(serde_json::json!({ "file": "scratch.txt", "windows": ["split"], "marks": { "A": ["b.rs", 1, 1] } })));
+        assert_eq!(w.checks, Some(serde_json::json!({ "end_window": 2 })));
+        assert!(w.screen, "windows split the checker's 24 by 160 screen");
         let named = lesson_with("cursor = [1, 2]\nexpect = \"a\"\nfile = \"src/a.rs\"").unwrap();
-        assert!(named.reps[0].browser, "a file name alone still runs in the browser");
+        assert_eq!(named.reps[0].fixtures, Some(serde_json::json!({ "file": "src/a.rs" })), "a named rep runs on its file, as verify.py runs it");
+        assert!(!named.reps[0].screen);
+        let scrolled = lesson_with("cursor = [1, 2]\ntop_line = 1").unwrap();
+        assert!(scrolled.reps[0].screen, "a check of scrolling runs on the checker's screen");
+        assert_eq!(lesson_with("cursor = [1, 2]\nexpect = \"a\"\nverify = false").unwrap().reps[0].neovim, Some("unchecked"));
         assert!(lesson_with("cursor = [1, 2]\nexpect = \"a\"\ntarget = [1, 1]").unwrap_err().contains("both"));
         assert!(lesson_with("cursor = [2, 1]\nexpect = \"a\"").unwrap_err().contains("outside"));
         assert!(lesson_with("cursor = [1, 9]\nexpect = \"a\"").is_ok(), "past the end of the line is the last character");

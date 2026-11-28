@@ -268,6 +268,7 @@ fn rep_json(r: &VimRep) -> Value {
     json!({
         "id": r.id, "goal": r.goal, "start": r.start, "cursor": r.cursor, "expect": expect, "target": target, "par": r.par, "verify": r.verify,
         "browser": r.browser, "neovim": r.neovim, "stars": r.stars, "keys": r.keys, "shares": r.shares, "file": r.file, "drill": r.drill, "source": r.source,
+        "fixtures": r.fixtures, "checks": r.checks, "screen": r.screen,
     })
 }
 
