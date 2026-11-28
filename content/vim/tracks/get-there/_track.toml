@@ -6,3 +6,4 @@ summary = "Navigation only: land on the highlighted target with the easiest rout
 engine = "browser"
 stock = true   # stock Vim and Neovim behaviour only; verified in `nvim --clean`
 generated = "python3 tools/vim/generate.py levels --track get-there"
+published = true

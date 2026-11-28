@@ -6,3 +6,4 @@ summary = "Muscle memory for every Vim Basics section: each pattern blocked, the
 engine = "browser"
 stock = true   # stock Vim and Neovim behaviour only; verified in `nvim --clean`
 generated = "python3 tools/vim/generate.py levels --track vim-jungle"
+published = true
