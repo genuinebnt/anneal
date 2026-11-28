@@ -26,7 +26,8 @@ start = """..."""         # the file at the start
 cursor = [2, 13]          # line, column; both start at 1
 expect = """..."""        # the file at the end (edit reps)
 target = [3, 5]           # or: where the cursor must end (move reps)
-par = 'cw "sum" <Esc>'    # the easiest fast route with what has been taught; typed text in double quotes
+par = 'cw "sum" <Esc>'    # the easiest fast route with what has been taught; typed text in double quotes;
+                          # a register prefix outside quotes is written \"a (e.g. '\"ayy j \"ap')
 ```
 
 ## Checking

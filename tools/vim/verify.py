@@ -25,8 +25,8 @@ def par_keys(par: str) -> tuple[str, int]:
     """Turn a par string into Vim key notation and a key count.
 
     Par is space-separated: commands as typed (`w`, `cw`, `12G`, `<Esc>`, `<C-r>`), and text typed in Insert
-    mode or on the command line in double quotes (`"sum"`, `"%s/a/b/g"`). `<...>` counts as one key; every
-    other character counts as one key.
+    mode or on the command line in double quotes (`"sum"`, `"%s/a/b/g"`). A register prefix outside quotes is
+    written with a backslash: `\\"2p`, `\\"Ayy`. `<...>` counts as one key; every other character counts as one key.
     """
     keys, count = [], 0
     for tok in re.findall(r'"(?:[^"\\]|\\.)*"|\S+', par):
@@ -35,8 +35,8 @@ def par_keys(par: str) -> tuple[str, int]:
             count += len(text)
             keys.append(text.replace("<", "<lt>"))
         else:
-            count += len(re.findall(r"<[^>]+>|.", tok))
-            keys.append(tok)
+            count += len(re.findall(r'<[^>]+>|\\"|.', tok))
+            keys.append(tok.replace('\\"', '"'))
     return "".join(keys), count
 
 

@@ -98,7 +98,8 @@ def segments(par: str) -> list[dict]:
             seg = {"keys": text.replace("<", "<lt>"), "cost": effort10(text.replace("<", "<lt>")), "motion": False}
         else:
             motion = bool(MOTION_TOKEN.match(tok)) and not (prev and PENDING.match(prev))
-            seg = {"keys": tok, "cost": effort10(tok), "motion": motion}
+            keys = tok.replace('\\"', '"')
+            seg = {"keys": keys, "cost": effort10(keys), "motion": motion}
         if segs and not seg["motion"] and not segs[-1]["motion"]:
             segs[-1]["keys"] += seg["keys"]
             segs[-1]["cost"] += seg["cost"]

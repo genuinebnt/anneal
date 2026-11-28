@@ -18,7 +18,7 @@ vim.o.showtabline = 0
 vim.o.shortmess = vim.o.shortmess .. "s"
 local regs = "abcdefghijklmnopqrstuvwxyz0123456789-\"/"
 
-local function tc(s) return vim.api.nvim_replace_termcodes(s, true, false, true) end
+local function tc(s) return vim.api.nvim_replace_termcodes(s, true, true, true) end
 
 -- Typing effort in tenths of a keystroke; the same table as tools/vim/effort.py (keep them in step).
 local NAMED = { ["<Esc>"] = 15, ["<CR>"] = 12, ["<Enter>"] = 12, ["<Space>"] = 8, [" "] = 8, ["<BS>"] = 14,

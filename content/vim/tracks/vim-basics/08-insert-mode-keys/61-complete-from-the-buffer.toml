@@ -9,6 +9,8 @@ why = """
 matches, press the key, and keep typing. Names you have written once never need typing in full again.
 """
 
+config_note = "In your LazyVim, blink.cmp opens its own menu as you type: Ctrl-n and Ctrl-p move through it, Tab cycles, Enter accepts."
+
 [[rep]]
 goal = "Below, start `connection_pool.get()?;`: type the start of the name and `Ctrl-n`."
 start = """
