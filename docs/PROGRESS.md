@@ -26,13 +26,16 @@ Stats, Settings, Habits) in anneal's tokens. Content is `content/vim` (format an
   (1.5 times the ghost). Good habits, phase 1: arrows, Home/End/paging and clicks do not move the cursor; held keys do
   not repeat. The workspace editor's jk/kj/Space w mappings are lifted while a drill is open.
 - **Browser check:** `node tools/vim/verify_cm.mjs` types every par into the engine in headless Chrome and writes the reps
-  that end differently from Neovim to `content/vim/browser_skip.json` (120 of 510 at the last run; 58 more set up files,
-  marks or windows). Those are shown as reps for your own Neovim. Run it after changing reps.
+  that end differently from Neovim to `content/vim/browser_skip.json` (143 of 1,082 at the last run, 121 of them in Vim
+  Basics; 58 more set up files, marks or windows). Those are shown as reps for your own Neovim. Run it after changing reps.
+- **Practice tracks:** Vim Jungle and Get there (generated, not yet published) load with the generator's fields (`phase`,
+  `requires`, `drills`, `keys`, `ghost_per_key`, `ghost_pause`, `seed`; `drill` and `source` on reps). CI's e2e job serves
+  unpublished Vim tracks (`ANNEAL_VIM_DRAFTS=1`) so a Jungle level and a Get there level are played to the end there.
 - **Settings:** line spacing is a new editor setting (`line_height`, default 1.55, the old spacing; the workspace editor
   uses it); drill settings live in `settings.vim`.
 - **Tests:** content and API unit tests, `crates/api/tests/vim.rs`, `web/src/vim.test.ts`, `web/e2e/vim.spec.ts`.
 - **Next:** the repeat limit and pattern hints (good habits), F7 watch the ghost, Speed tests, LazyVim tracks, the
-  `anneal vim` CLI for Neovim reps (or a Neovim-in-wasm engine, being evaluated), Jungle and Get there content.
+  `anneal vim` CLI for Neovim reps (or a Neovim-in-wasm engine, being evaluated), more Jungle and Get there levels (sections 06-12), publishing them.
 
 ## BusTub course: review and fixes (branch `review/bustub-assessment`, not merged or released; 2026-11-27)
 
