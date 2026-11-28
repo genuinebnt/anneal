@@ -25,7 +25,7 @@ let saving: Promise<unknown> = Promise.resolve();
 /** Starts the drills' Neovim in the background when the Vim area opens, so a drill opens without waiting. */
 function usePreloadNeovim() {
     useEffect(() => {
-        if (neovimSupported()) neovim();
+        if (neovimSupported()) neovim().warm();
     }, []);
 }
 

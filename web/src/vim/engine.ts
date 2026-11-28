@@ -15,8 +15,10 @@ export type RepSpec = {
     fixtures?: VimRepFixtures | null;
     /** What else must hold at the end: other files, the window layout, the file in the window, scrolling. */
     checks?: VimRepChecks | null;
-    /** The result depends on the screen's size: run at the checker's 24 rows by 160 columns. */
+    /** The result depends on the screen's height: run at the checker's 24 rows. */
     screen?: boolean;
+    /** And on its width: run at the checker's 160 columns too. */
+    wide?: boolean;
 };
 
 export type DrillOptions = {
@@ -37,6 +39,8 @@ export type DrillOptions = {
     onChange?: () => void;
     /** Keys after the rep is done are ignored (true unless a checker wants the end state of a whole key sequence). */
     freezeOnDone?: boolean;
+    /** Neovim stopped mid-rep (`:q`, `ZZ`, a crash): the page starts the rep again (without it, the editor does). */
+    onLost?: () => void;
 };
 
 /** What the drill pages need from an editor that runs Vim. */

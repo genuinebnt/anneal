@@ -9,6 +9,8 @@ import { focusKey, pick, updated, weakest } from "./vim/pick.ts";
 import { commands, ghostMs, goalMs, nextStar, stars, timeSplit, typedEffort, type Typed } from "./vim/score.ts";
 import { Grid } from "./vim/neovim/grid.ts";
 import { goalLines, gridFor, inputNotation, setupFor } from "./vim/neovim/rep.ts";
+import { StreamDecoder } from "./vim/neovim/msgpack.ts";
+import { encode } from "@msgpack/msgpack";
 
 type Fixture = { notation: { keys: string; effort10: number }[]; par: { par: string; notation: string; count: number; tokens: string[]; run_cost10: number }[] };
 
@@ -141,7 +143,7 @@ test("Neovim's redraw events build the screen the drill paints", () => {
     g.apply([["grid_line", [1, 1, 0, [["x", 0, 6]], false]], ["grid_scroll", [1, 0, 2, 0, 6, 1, 0]], ["flush", []]]);
     assert.equal(g.rowText(0), "xxxxxx");
     g.apply([["mode_info_set", [true, [{ name: "normal", cursor_shape: "block" }, { name: "insert", cursor_shape: "vertical", cell_percentage: 25 }]]], ["mode_change", ["insert", 1]]]);
-    assert.deepEqual(g.cursorShape(), { shape: "vertical", percent: 25 });
+    assert.deepEqual(g.cursorShape(), { shape: "vertical", percent: 25, attr: 0 });
 });
 
 test("a rep goes to the drill's Neovim as run_reps.lua sets it up, and keys as nvim_input reads them", () => {
@@ -154,10 +156,37 @@ test("a rep goes to the drill's Neovim as run_reps.lua sets it up, and keys as n
     assert.deepEqual(files.spec, { lines: ["a"], cursor: [1, 1], relative: false, file: "src/a.rs", windows: ["split"], target: [1, 1] });
     assert.deepEqual(files.want, { target: [1, 1], end_window: 2, expect_files: { "b.rs": "x" } });
     assert.deepEqual(goalLines("a\nb\nc\n", "a\nc\n"), [2], "a deleted line: the first that differs");
-    // the checker's screen when the size can change the result, else the pane's, wide enough for the longest line
-    assert.deepEqual(gridFor({ ...rep, screen: true }, [90, 20]), [160, 24]);
-    assert.deepEqual(gridFor({ ...rep, fixtures: { file: "a" } }, [90, 20]), [90, 20], "a file alone does not change the screen");
+    // the checker's 24 rows when the screen's height can change the result, and its 160 text columns (plus line
+    // numbers) only for windows side by side on such a screen; else what fits, never narrower than the longest line
+    assert.deepEqual(gridFor({ ...rep, screen: true }, [90, 20]), [90, 24]);
+    assert.deepEqual(gridFor({ ...rep, screen: true, wide: true }, [90, 20]), [164, 24]);
+    assert.deepEqual(gridFor({ ...rep, fixtures: { file: "a", windows: ["vsplit"] } }, [90, 20]), [90, 20], "side by side, but nothing depends on the screen");
     assert.deepEqual(gridFor(rep, [90, 20]), [90, 20]);
-    assert.deepEqual(gridFor({ ...rep, start: "x".repeat(120) }, [90, 20]), [126, 20]);
+    assert.deepEqual(gridFor({ ...rep, start: "x".repeat(120) }, [90, 20]), [125, 20]);
     assert.deepEqual([" ", "<", "w", "<Esc>", "<C-r>"].map(inputNotation), ["<Space>", "<lt>", "w", "<Esc>", "<C-r>"]);
+});
+
+test("Neovim's output is read message by message however its chunks are cut, extensions as numbers", () => {
+    const msgs = [[2, "redraw", [["grid_line", [1, 0, 0, [["é", 3, 2]], false]], ["flush", []]]], [1, 7, null, { mode: "n", n: -5, big: 70000, f: 1.5, s: "x".repeat(300) }], [2, "drill", [{ ok: true }]]];
+    const bytes = new Uint8Array([...msgs.flatMap((m) => [...encode(m)]), 0xd4, 1, 5]); // and a Window handle: fixext1, type 1, 5
+    for (let cut = 1; cut < bytes.length; cut += 7) {
+        const got: unknown[] = [];
+        const d = new StreamDecoder();
+        for (let i = 0; i < bytes.length; i += cut) d.push(bytes.slice(i, i + cut), (m) => got.push(m));
+        assert.deepEqual(got, [...msgs, 5], `chunks of ${cut}`);
+    }
+});
+
+test("Option and AltGr characters are typed as characters; Alt with a key's own character is a chord", () => {
+    const e = (key: string, code: string, mods: Partial<{ ctrlKey: boolean; altKey: boolean; metaKey: boolean; altGraph: boolean }> = {}) => ({
+        key, code, ctrlKey: !!mods.ctrlKey, altKey: !!mods.altKey, metaKey: !!mods.metaKey, getModifierState: (k: string) => k === "AltGraph" && !!mods.altGraph,
+    });
+    assert.equal(vimKey(e("{", "Digit8", { altKey: true })), "{", "Option-8 on a German Mac layout");
+    assert.equal(vimKey(e("~", "KeyN", { altKey: true })), "~");
+    assert.equal(vimKey(e("|", "Digit7", { altKey: true })), "|");
+    assert.equal(vimKey(e("[", "Digit8", { ctrlKey: true, altKey: true, altGraph: true })), "[", "AltGr on Windows is Ctrl and Alt");
+    assert.equal(vimKey(e("j", "KeyJ", { altKey: true })), "<A-j>");
+    assert.equal(vimKey(e("J", "KeyJ", { altKey: true })), "<A-J>");
+    assert.equal(vimKey(e("r", "KeyR", { ctrlKey: true })), "<C-r>");
+    assert.equal(vimKey(e("Process", "KeyA")), null, "an input method's key: its text comes when it is done");
 });

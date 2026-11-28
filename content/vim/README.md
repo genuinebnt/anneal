@@ -169,8 +169,9 @@ is shown as a map of levels (the fields under "Practice"); the ghost types at th
 `ghost_pause` (0.2 and 0.6 s when a lesson has none), and a level opens when the lessons in `requires` pass.
 
 Drills run on real Neovim in the browser: the same Neovim compiled to WebAssembly (`tools/nvim-wasm/build.sh`,
-built and cached by CI and served from `web/public/nvim`), started in the background when the Vim area opens and
-kept between reps. A rep is set up exactly as `tools/vim/run_reps.lua` sets it up for the checker (files, marks,
+built and cached by CI and served from `web/public/nvim`), a fresh one for every rep (the next boots while a rep runs,
+so nothing of one rep reaches the next). A rep is set up by `web/src/vim/neovim/rep.lua`, the module
+`tools/vim/run_reps.lua` runs for the checker (files, marks,
 windows; a rep whose result depends on the screen's size runs on the checker's 24 by 160 screen) and is done when
 what `verify.py` checks holds. `node tools/vim/verify_engine.mjs` (CI's "Vim drills on the browser's Neovim") types
 every published rep's par into that engine in a headless Chrome and fails on any rep that ends differently;

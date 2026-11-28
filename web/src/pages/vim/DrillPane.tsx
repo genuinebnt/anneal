@@ -48,9 +48,10 @@ type Props = {
     clock?: { spent: number; goal: number };
 };
 
-/** The buffer line's name: the rep's file, the file its snippet was cut from, or a guess from the text. */
+/** The buffer line's name: the rep's file (the one Neovim edits), the file its snippet was cut from, or a guess from
+ *  the text. */
 export function bufferName(rep: VimRep): string {
-    const path = rep.file ?? rep.source?.replace(/:\d+$/, "");
+    const path = rep.fixtures?.file ?? rep.file ?? rep.source?.replace(/:\d+$/, "");
     return path?.split("/").pop() || fileFor(rep.start);
 }
 
@@ -107,9 +108,12 @@ export const DrillPane = forwardRef<PaneHandle, Props>(function DrillPane({ rep,
         end.current = null;
         start.current = performance.now();
         const { rep } = live.current;
-        drill.current?.load({ start: rep.start, cursor: rep.cursor, expect: rep.expect, target: rep.target, fixtures: rep.fixtures, checks: rep.checks, screen: rep.screen });
+        drill.current?.load({ start: rep.start, cursor: rep.cursor, expect: rep.expect, target: rep.target, fixtures: rep.fixtures, checks: rep.checks, screen: rep.screen, wide: rep.wide });
         setTick((n) => n + 1);
     };
+
+    const loadRef = useRef(load);
+    loadRef.current = load;
 
     useImperativeHandle(ref, () => ({ restart: load, snapshot: () => snapshot(false), focus: () => drill.current?.focus() }));
 
@@ -130,6 +134,8 @@ export const DrillPane = forwardRef<PaneHandle, Props>(function DrillPane({ rep,
                 setTick((n) => n + 1);
             },
             onChange: () => setTick((n) => n + 1),
+            // Neovim stopped (`:q`): the rep starts again, with nothing counted
+            onLost: () => loadRef.current(),
             onDone: () => {
                 end.current = performance.now();
                 const o = snapshot(true);

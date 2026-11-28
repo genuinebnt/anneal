@@ -1,6 +1,6 @@
 // Keyboard events in Vim's notation, the keys good habits stop, and the fingers and rows of the on-screen keyboard.
 
-type KeyLike = { key: string; ctrlKey: boolean; altKey: boolean; metaKey: boolean };
+type KeyLike = { key: string; code?: string; ctrlKey: boolean; altKey: boolean; metaKey: boolean; getModifierState?: (k: string) => boolean };
 
 const IGNORED = new Set(["Shift", "Control", "Alt", "Meta", "CapsLock", "Dead", "Unidentified", "Process", "Compose", "Fn", "OS", "Hyper", "Super"]);
 const NAMED: Record<string, string> = {
@@ -20,13 +20,27 @@ const NAMED: Record<string, string> = {
     Insert: "<Insert>",
 };
 
+/** The character a key's position types with no modifier on a US layout: `KeyJ` j, `Digit7` 7, `BracketLeft` [. */
+function plain(code: string | undefined): string | null {
+    if (!code) return null;
+    const m = /^(?:Key([A-Z])|Digit(\d))$/.exec(code);
+    if (m) return (m[1] ?? m[2])!.toLowerCase();
+    const other: Record<string, string> = { Minus: "-", Equal: "=", BracketLeft: "[", BracketRight: "]", Backslash: "\\", Semicolon: ";", Quote: "'", Backquote: "`", Comma: ",", Period: ".", Slash: "/", Space: " " };
+    return other[code] ?? null;
+}
+
 /** The key an event types, in Vim notation (`w`, `<Esc>`, `<C-r>`), or null for a modifier alone, a ⌘ shortcut or a
- *  function key (the drill's own F5, F6 and F9). Space is `" "`. */
+ *  function key (the drill's own F5, F6 and F9). Space is `" "`. A character made with Option (macOS) or AltGr
+ *  (Windows: Ctrl and Alt) is the character, as on a layout where they type `{ [ | ~`; Alt with a key's own
+ *  character is an Alt chord. */
 export function vimKey(e: KeyLike): string | null {
     if (IGNORED.has(e.key) || e.metaKey || /^F\d+$/.test(e.key)) return null;
     const named = NAMED[e.key];
     if (named) return e.ctrlKey ? `<C-${named.slice(1, -1)}>` : named;
     if ([...e.key].length !== 1) return null;
+    const base = plain(e.code);
+    const composed = e.altKey && (e.getModifierState?.("AltGraph") || (base !== null && e.key.toLowerCase() !== base && e.key !== base));
+    if (composed) return e.key;
     if (e.ctrlKey) return `<C-${e.key.toLowerCase()}>`;
     if (e.altKey) return `<A-${e.key}>`;
     return e.key;

@@ -47,7 +47,9 @@ function press(k) {
 }
 
 const lines = (t) => (t.endsWith("\n") ? t.slice(0, -1) : t).split("\n");
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/** Equal as JSON, an object's keys in any order. */
+const sorted = (v) => (Array.isArray(v) ? v.map(sorted) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted(v[k])])) : v);
+const same = (a, b) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
 function layoutMatches(want, got) {
     if (typeof want === "string") return typeof got === "string" && (want === "leaf" || want === got);
     if (!Array.isArray(got) || want.length !== 2 || got.length !== 2 || want[0] !== got[0]) return false;
@@ -94,7 +96,10 @@ function nativeResults() {
     return new Map(out.map((r) => [r.id, r]));
 }
 
-const html = `<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#16161e"><div id="host" style="width:1300px;height:640px;--vd-size:15px;--vd-line:1.4;--editor-font:monospace"></div><script type="module" src="/src/vim/neovim/checker.ts"></script></body></html>`;
+// a small drill pane at the owner's font: 1180 by 360 px (the pane of a guided rep at 1440 by 900), 19 px text, 1.55
+// line spacing; reps that do not depend on the screen run on what fits it (14 rows), so this checks that fitting
+// changes nothing
+const html = `<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#16161e"><div id="host" style="position:relative;width:1180px;height:360px;--vd-size:19px;--vd-line:1.55;--editor-font:monospace"></div><script type="module" src="/src/vim/neovim/checker.ts"></script></body></html>`;
 const server = await createServer({
     root: web,
     configFile: join(web, "vite.config.ts"),
@@ -132,7 +137,7 @@ const t0 = Date.now();
 const failed = [];
 let compared = 0;
 for (const rep of reps) {
-    await page.evaluate((r) => window.vimCheck.load({ start: r.start, cursor: r.cursor, expect: r.end.text ?? null, target: r.end.cursor ?? null, fixtures: r.fixtures, checks: r.checks, screen: r.screen }), rep);
+    await page.evaluate((r) => window.vimCheck.load({ start: r.start, cursor: r.cursor, expect: r.end.text ?? null, target: r.end.cursor ?? null, fixtures: r.fixtures, checks: r.checks, screen: r.screen, wide: r.wide }), rep);
     const why = [];
     try {
         for (const k of parKeys(rep.par)) {
@@ -151,8 +156,9 @@ for (const rep of reps) {
         const want = nat?.get(rep.id);
         if (want) {
             compared++;
-            // the first line on screen only where the screen is the checker's (other reps run on the pane's height)
-            for (const k of ["lines", "cursor", "mode", "bufname", "alternate", "layout", "winnr", "tabs", ...(rep.screen ? ["topline"] : []), "equal", "files"]) {
+            // the first line on screen and the windows' sizes only where the screen is the checker's: other reps run on
+            // the pane's size, where nothing they check depends on it
+            for (const k of ["lines", "cursor", "mode", "bufname", "alternate", "layout", "winnr", "tabs", ...(rep.screen ? ["topline", "equal"] : []), "files"]) {
                 const w = k === "files" && Array.isArray(want[k]) ? {} : want[k];
                 const g = k === "files" && Array.isArray(got[k]) ? {} : got[k];
                 if (!same(w, g)) why.push(`${k} differs from native: ${JSON.stringify(g)} vs ${JSON.stringify(w)}`);
@@ -164,8 +170,9 @@ for (const rep of reps) {
         console.log(`DIVERGES ${rep.id}\n    par ${rep.par}\n    ${why.join("\n    ")}`);
     }
 }
+const started = await page.evaluate(() => window.vimCheck.started()).catch(() => 0);
 await browser.close();
 await server.close();
 const secs = ((Date.now() - t0) / 1000).toFixed(1);
-console.log(`${reps.length} reps through the browser's Neovim in ${secs} s (boot ${JSON.stringify(boot)})${nat ? `, ${compared} compared field by field with native nvim --clean` : ""}: ${failed.length} diverge`);
+console.log(`${reps.length} reps through the browser's Neovim (${started} fresh Neovims) in ${secs} s (files ${JSON.stringify(boot)})${nat ? `, ${compared} compared field by field with native nvim --clean` : ""}: ${failed.length} diverge`);
 process.exit(failed.length ? 1 : 0);

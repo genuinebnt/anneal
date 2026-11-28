@@ -1,22 +1,24 @@
-// Runs Neovim (nvim.wasm, built by tools/nvim-wasm) in a Worker under a WASI shim. Its stdin is a ring in a
-// SharedArrayBuffer the page writes msgpack-RPC into; its stdout goes back to the page as raw chunks. The runtime
-// files come from one gzipped tar and live in memory; /drill is the writable folder reps run in.
+// Runs one Neovim (nvim.wasm, built by tools/nvim-wasm) in a Worker under a WASI shim. The page hands it the module,
+// compiled once, and the runtime files as one tar in a SharedArrayBuffer (shared by every Neovim, never copied). Its
+// stdin is a ring in another SharedArrayBuffer the page writes msgpack-RPC into; its stdout goes back to the page in
+// chunks, each stamped with how many input bytes Neovim had read when it wrote them. /drill is the writable folder
+// a rep runs in.
 import { Directory, Fd, File, OpenDirectory, OpenFile, PreopenDirectory, WASI, wasi } from "@bjorn3/browser_wasi_shim";
 
 export type StartMessage = {
     type: "start";
     input: SharedArrayBuffer;
-    wasm: string;
-    runtime: string;
-    /** Cache Storage name; the files are kept there under their URLs, which carry their content hash. */
-    cache: string;
+    module: WebAssembly.Module;
+    /** The runtime as an uncompressed tar. */
+    tar: SharedArrayBuffer;
     args: string[];
     env: string[];
 };
 
 export type WorkerMessage =
-    | { type: "out"; chunk: Uint8Array }
-    | { type: "boot"; marks: Record<string, number>; cached: { wasm: boolean; runtime: boolean } }
+    /** `read`: the input bytes Neovim had read when it wrote this chunk. */
+    | { type: "out"; chunk: Uint8Array; read: number }
+    | { type: "boot"; ms: number }
     | { type: "stderr"; text: string }
     | { type: "exit"; code: number; error?: string };
 
@@ -39,6 +41,8 @@ for (const C of [OpenFile, OpenDirectory, PreopenDirectory] as unknown as { prot
 class RingIn extends Fd {
     readonly ctrl: Int32Array;
     private readonly data: Uint8Array;
+    /** Every byte read so far (the ring's head goes round; this does not). */
+    read = 0;
     constructor(buffer: SharedArrayBuffer) {
         super();
         this.ctrl = new Int32Array(buffer, 0, 2);
@@ -64,6 +68,7 @@ class RingIn extends Fd {
             head = (head + 1) % cap;
         }
         Atomics.store(this.ctrl, 0, head);
+        this.read += n;
         return { ret: 0, data: out.subarray(0, n) };
     }
 }
@@ -112,35 +117,13 @@ class Rooted extends PreopenDirectory {
     }
 }
 
-const marks: Record<string, number> = {};
-const mark = (k: string) => (marks[k] = Math.round(performance.now()));
-
-async function cached(cache: string, url: string): Promise<{ res: Response; hit: boolean }> {
-    try {
-        const c = await caches.open(cache);
-        const hit = await c.match(url);
-        if (hit) return { res: hit, hit: true };
-        const res = await fetch(url);
-        if (!res.ok) throw new Error(`${url}: ${res.status}`);
-        await c.put(url, res.clone());
-        return { res, hit: false };
-    } catch {
-        // no Cache Storage (an insecure origin): the network, as the browser's own cache allows
-        const res = await fetch(url).catch((e) => {
-            throw new Error(`${url}: ${e}`);
-        });
-        if (!res.ok) throw new Error(`${url}: ${res.status}`);
-        return { res, hit: false };
-    }
-}
-
 /** The files of a tar archive (regular files and folders; GNU long names) as a tree under `root`. */
 function untar(root: Directory, tar: Uint8Array) {
     const dec = new TextDecoder();
     const str = (at: number, len: number) => {
         let e = at;
         while (e < at + len && tar[e] !== 0) e++;
-        return dec.decode(tar.subarray(at, e));
+        return dec.decode(tar.slice(at, e)); // a copy: a decoder takes no shared memory
     };
     let off = 0;
     let long: string | null = null;
@@ -153,7 +136,7 @@ function untar(root: Directory, tar: Uint8Array) {
         const body = tar.subarray(off + 512, off + 512 + size);
         off += 512 + Math.ceil(size / 512) * 512;
         if (type === 76) {
-            long = dec.decode(body).replace(/\0+$/, "");
+            long = dec.decode(body.slice()).replace(/\0+$/, "");
             continue;
         }
         if (type === 120 || type === 103) continue;
@@ -185,27 +168,17 @@ function folder(root: Directory, parts: string[]): Directory {
 self.onmessage = async (ev: MessageEvent<StartMessage>) => {
     const m = ev.data;
     if (m?.type !== "start") return;
+    const post = (msg: WorkerMessage, transfer: Transferable[] = []) => (self as unknown as Worker).postMessage(msg, transfer);
     try {
-        mark("start");
-        const wasm = cached(m.cache, m.wasm);
-        const runtime = await cached(m.cache, m.runtime);
-        // gzipped, unless something on the way (a dev server, a proxy) already decoded it
-        const raw = new Uint8Array(await runtime.res.arrayBuffer());
-        const tar = raw[0] === 0x1f && raw[1] === 0x8b ? new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()) : raw;
-        mark("runtime");
+        const t0 = performance.now();
         const nvim = new Directory(new Map());
-        untar(nvim, tar);
-        mark("fs");
-        const w = await wasm;
-        const module = await WebAssembly.compileStreaming(w.res);
-        mark("compiled");
-
+        untar(nvim, new Uint8Array(m.tar));
         const stdin = new RingIn(m.input);
         const stdout = new Sink((b) => {
             const c = b.slice();
-            (self as unknown as Worker).postMessage({ type: "out", chunk: c } satisfies WorkerMessage, [c.buffer]);
+            post({ type: "out", chunk: c, read: stdin.read }, [c.buffer]);
         });
-        const stderr = new Sink((b) => (self as unknown as Worker).postMessage({ type: "stderr", text: new TextDecoder().decode(b) } satisfies WorkerMessage));
+        const stderr = new Sink((b) => post({ type: "stderr", text: new TextDecoder().decode(b) }));
         const dirs = { nvim, drill: new Directory(new Map()), home: new Directory(new Map()), tmp: new Directory(new Map()) };
         const pre = Object.entries(dirs).map(([name, d]) => new Rooted(name, d.contents));
         const shim = new WASI(m.args, m.env, [stdin, stdout, stderr, ...pre], { debug: false });
@@ -224,12 +197,11 @@ self.onmessage = async (ev: MessageEvent<StartMessage>) => {
             return poll!(inPtr, outPtr, n);
         };
         const env = { flock: () => 0, getpid: () => 1, uv_utf16_length_as_wtf8: () => 0, clock: () => 0 };
-        const inst = await WebAssembly.instantiate(module, { wasi_snapshot_preview1: shim.wasiImport, env });
-        mark("instantiated");
-        (self as unknown as Worker).postMessage({ type: "boot", marks, cached: { wasm: w.hit, runtime: runtime.hit } } satisfies WorkerMessage);
+        const inst = await WebAssembly.instantiate(m.module, { wasi_snapshot_preview1: shim.wasiImport, env });
+        post({ type: "boot", ms: Math.round(performance.now() - t0) });
         const code = shim.start(inst as unknown as { exports: { memory: WebAssembly.Memory; _start: () => unknown } });
-        (self as unknown as Worker).postMessage({ type: "exit", code } satisfies WorkerMessage);
+        post({ type: "exit", code });
     } catch (e) {
-        (self as unknown as Worker).postMessage({ type: "exit", code: 1, error: String((e as Error)?.stack ?? e) } satisfies WorkerMessage);
+        post({ type: "exit", code: 1, error: String((e as Error)?.stack ?? e) });
     }
 };

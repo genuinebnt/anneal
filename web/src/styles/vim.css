@@ -183,8 +183,11 @@
 .vm-bl span.on{background:var(--ed,var(--bg));color:var(--fg)}
 .vm-ed{position:relative;min-height:0;overflow:hidden}
 .vm-ed>.vd-nvim{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:flex-start;padding:10px 0 0 4px;outline:none;cursor:text;overflow:hidden}
+.vm-ed .vd-input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;border:0;padding:0;resize:none;caret-color:transparent;pointer-events:none}
+.vm-ed .vd-cmd{position:absolute;left:4px;bottom:0}
+.vm-ed .vd-notice{position:absolute;right:12px;top:8px;padding:4px 10px;border-radius:8px;background:var(--raise);color:var(--mut);font:500 12.5px var(--sans)}
 .vm-ed .vd-text{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:pre}
-.vm-ed .vd-error{margin:16px;color:var(--bad);font:500 14px var(--sans);white-space:normal}
+.vm-ed .vd-error{position:absolute;inset:auto 0 auto 0;top:0;margin:24px;max-width:56ch;color:var(--mut);font:500 15px/1.5 var(--sans);white-space:normal}
 /* the drill's status line under the editor (Neovim's own sits inside the grid) */
 .vm-sl{display:flex;align-items:stretch;flex-wrap:wrap;font:600 12.5px var(--mono);background:var(--panel)}
 .vm-sl>span{display:flex;align-items:center;gap:8px;padding:6px 14px;color:var(--mut)}

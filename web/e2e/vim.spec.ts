@@ -6,12 +6,12 @@ import { parKeys } from "../src/vim/par.ts";
 
 const noSideScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
-type Rep = { id: string; goal: string; par: string; browser: boolean };
+type Rep = { id: string; goal: string; par: string; verify: boolean };
 
 /** Types a par route the way a person would, key by key, once the rep's editor (Neovim, set up for the rep) has the
  *  keyboard. */
 async function typePar(page: Page, par: string) {
-    await expect(page.locator(".vm-ed .vd-nvim[data-ready]:focus")).toHaveCount(1);
+    await expect(page.locator(".vm-ed .vd-nvim[data-ready]:focus-within")).toHaveCount(1);
     const named: Record<string, string> = { "<Esc>": "Escape", "<CR>": "Enter", "<BS>": "Backspace", "<Tab>": "Tab", "<Space>": " ", "<lt>": "<" };
     for (const k of parKeys(par)) {
         // no faster than a quick typist (the server refuses reps typed faster than a person can)
@@ -82,7 +82,7 @@ test("a drill: typing each rep's par finishes it, the sheet slides up, and the r
     await expect(page.locator(".vm-ed .vd-nvim[data-ready]")).toBeVisible();
     for (const [i, rep] of reps.entries()) {
         await expect(page.locator(".vm-goal p").first()).toHaveText(rep.goal.replaceAll("`", ""));
-        if (!rep.browser) {
+        if (!rep.verify) {
             await page.keyboard.press("Enter");
             continue;
         }
@@ -217,7 +217,7 @@ async function pass(page: Page, ids: string[]) {
         const view = await (await page.request.get(`/api/vim/lessons/${l.id}`)).json();
         const run = `e2e-${l.id}-${Date.now()}`;
         for (const r of view.lesson.reps as Rep[]) {
-            if (!r.browser) continue;
+            if (!r.verify) continue;
             const keys = parKeys(r.par).length;
             const res = await page.request.post("/api/vim/reps", { data: { rep_id: r.id, run_key: run, source: "lesson", done: true, keys, effort: 0, ms: Math.max(2000, keys * 100), typed: [] } });
             expect(res.ok(), r.id).toBe(true);
@@ -235,7 +235,7 @@ async function playLevel(page: Page, track: string, n: string) {
     await expect(page.locator(".vm-dots i")).toHaveCount(reps.length);
     for (const rep of reps) {
         await expect(page.locator(".vm-goal p").first()).toHaveText(rep.goal.replaceAll("`", ""));
-        if (!rep.browser) {
+        if (!rep.verify) {
             await page.keyboard.press("Enter");
             continue;
         }
@@ -329,7 +329,7 @@ test("trying a rep again from the sheet starts it over, and the guide and info b
     await page.getByRole("button", { name: "Settings and good habits" }).click();
     await expect(page.getByRole("dialog", { name: "Drill settings" })).toBeVisible();
     await page.keyboard.press("Escape");
-    await expect(page.locator(".vm-ed .vd-nvim[data-ready]:focus")).toHaveCount(1);
+    await expect(page.locator(".vm-ed .vd-nvim[data-ready]:focus-within")).toHaveCount(1);
 });
 
 test("a locked lesson does not open by its address", async ({ page }) => {
@@ -345,7 +345,7 @@ test("good habits: strict stops an arrow key, coach lets it through and marks it
     try {
         await page.request.put("/api/settings/vim", { data: { ...before.vim, block_arrows: true, habits_lessons: "coach" } });
         await page.goto("/vim/vim-basics/01");
-        await expect(page.locator(".vm-ed .vd-nvim[data-ready]:focus")).toHaveCount(1);
+        await expect(page.locator(".vm-ed .vd-nvim[data-ready]:focus-within")).toHaveCount(1);
         await page.keyboard.press("ArrowRight");
         await expect(page.getByTestId("vim-habits")).toContainText("1 slow key let through");
         await expect(page.getByTestId("vim-count")).toContainText("1 keys");
@@ -358,7 +358,7 @@ test("the drill runs real Neovim: a rep set up on split windows ends on the layo
     const view = await (await page.request.get("/api/vim/lessons/vim-basics/94")).json();
     const rep = view.lesson.reps[0];
     expect(rep.fixtures.windows).toEqual(["split"]);
-    expect(rep.browser).toBe(true);
+    expect(rep.verify).toBe(true);
     await pass(page, ["vim-basics/93"]);
     await page.goto("/vim/vim-basics/94");
     await typePar(page, rep.par);
@@ -376,7 +376,7 @@ test("a rep that depends on the screen's height (Ctrl-d) finishes at par on the 
     await page.goto("/vim/vim-basics/45");
     // skip to rep 5
     for (let i = 0; i < 4; i++) {
-        await expect(page.locator(".vm-ed .vd-nvim[data-ready]:focus")).toHaveCount(1);
+        await expect(page.locator(".vm-ed .vd-nvim[data-ready]:focus-within")).toHaveCount(1);
         await page.keyboard.press("F6");
     }
     await expect(page.locator(".vm-goal p").first()).toHaveText(rep.goal.replaceAll("`", ""));
@@ -385,4 +385,142 @@ test("a rep that depends on the screen's height (Ctrl-d) finishes at par on the 
     await expect(sheet).toBeVisible();
     await expect(sheet).not.toHaveClass(/over/);
     await expect(page.getByTestId("vim-count")).toContainText(`${parKeys(rep.par).length} keys`);
+});
+
+/** Opens a lesson's first rep (passing the lessons before it through the API) and waits for its Neovim. */
+async function openLesson(page: Page, id: string) {
+    const view = await (await page.request.get(`/api/vim/lessons/${id}`)).json();
+    if (view.state === "locked") {
+        const o = await (await page.request.get("/api/vim")).json();
+        const order: { id: string }[] = o.tracks.find((t: { id: string }) => t.id === "vim-basics").sections.flatMap((s: { lessons: unknown[] }) => s.lessons);
+        const before = order[order.findIndex((l) => l.id === id) - 1];
+        if (before) await pass(page, [before.id]);
+    }
+    await page.goto(`/vim/${id}`);
+    await expect(page.locator(".vm-ed .vd-nvim[data-ready]:focus-within")).toHaveCount(1);
+    return (await (await page.request.get(`/api/vim/lessons/${id}`)).json()).lesson.reps as (Rep & { cursor: [number, number]; start: string })[];
+}
+
+/** Clicks the cell of a line and column (both from 1) in the drill's Neovim. */
+async function clickCell(page: Page, line: number, col: number) {
+    const box = page.locator(".vm-ed .vd-nvim");
+    const [w, h] = (await box.getAttribute("data-cell"))!.split(",").map(Number);
+    const c = (await page.locator(".vm-ed .vd-canvas").boundingBox())!;
+    await page.mouse.click(c.x + (4 + col - 0.5) * w!, c.y + (line - 0.5) * h!);
+}
+
+test("a click does not leave a rep unfinishable: the coach passes it, and the par still ends the rep", async ({ page }) => {
+    const before = await (await page.request.get("/api/settings")).json();
+    try {
+        await page.request.put("/api/settings/vim", { data: { ...before.vim, block_mouse: true, habits_lessons: "coach" } });
+        const reps = await openLesson(page, "vim-basics/03");
+        expect(reps[0]!.cursor).toEqual([1, 1]);
+        await clickCell(page, 1, 1);
+        await expect(page.getByTestId("vim-habits")).toContainText("1 slow key let through");
+        await typePar(page, reps[0]!.par);
+        await expect(page.getByTestId("vim-sheet")).toBeVisible();
+    } finally {
+        await page.request.put("/api/settings/vim", { data: before.vim });
+    }
+});
+
+test("an Alt chord (Meta) in Insert mode does not leave a rep unfinishable", async ({ page }) => {
+    const reps = await openLesson(page, "vim-basics/01");
+    // Alt-j in Insert mode is Esc then j in Neovim: one key typed, two keys run
+    await page.keyboard.press("i");
+    await page.keyboard.press("Alt+j");
+    await page.keyboard.press("F5");
+    await typePar(page, reps[0]!.par);
+    await expect(page.getByTestId("vim-sheet")).toBeVisible();
+});
+
+test("nothing of a rep reaches the next: a mode, recording, and . start fresh", async ({ page }) => {
+    const reps = await openLesson(page, "vim-basics/01");
+    const start = reps[0]!.start.replace(/\n$/, "");
+    const text = () => page.locator(".vm-ed .vd-text").textContent();
+    // Insert mode, then F5: the rep starts in Normal mode, so x deletes
+    for (const leftover of [["i"], ["q", "q"], [":", "e", "c"], ["d"], ["v"]]) {
+        for (const k of leftover) await page.keyboard.press(k);
+        await page.keyboard.press("F5");
+        await expect(page.locator(".vm-ed .vd-nvim[data-ready]:focus-within")).toHaveCount(1);
+        await expect(page.locator(".vm-ed .vd-nvim")).toHaveAttribute("data-mode", "normal");
+        expect(await text(), `after ${leftover.join("")} and F5`).toBe(start);
+    }
+    // . after the rep before deleted a word: nothing to repeat in a fresh Neovim
+    await page.keyboard.press("d");
+    await page.keyboard.press("w");
+    await expect.poll(text).not.toBe(start);
+    await page.keyboard.press("F5");
+    await expect(page.locator(".vm-ed .vd-nvim[data-ready]:focus-within")).toHaveCount(1);
+    await page.keyboard.press(".");
+    await page.waitForTimeout(200);
+    expect(await text()).toBe(start);
+    await typePar(page, reps[0]!.par);
+    await expect(page.getByTestId("vim-sheet")).toBeVisible();
+});
+
+test(":q in a drill says so and starts the rep again on a fresh Neovim", async ({ page }) => {
+    const reps = await openLesson(page, "vim-basics/01");
+    for (const k of [":", "q"]) await page.keyboard.press(k);
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".vm-ed .vd-notice")).toContainText("Neovim quit (:q), so the rep starts again.");
+    await expect(page.getByTestId("vim-count")).toContainText("0 keys");
+    await typePar(page, reps[0]!.par);
+    await expect(page.getByTestId("vim-sheet")).toBeVisible();
+});
+
+test("text from an input method (no keydown) is typed into Neovim", async ({ page }) => {
+    const reps = await openLesson(page, "vim-basics/01");
+    await page.keyboard.press("i");
+    await page.keyboard.insertText("mut ");
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("vim-sheet")).toBeVisible();
+    expect(reps[0]!.par).toBe('i "mut " <Esc>');
+});
+
+test("the drill looks like the mockup: one file name, no empty Neovim lines, the command line only in use, the theme at once", async ({ page }) => {
+    await openLesson(page, "vim-basics/01");
+    // the tab names the file; Neovim's own status line is not shown for one window
+    await expect(page.locator(".vm-bl span.on")).toHaveText("main.rs");
+    await expect(page.locator(".vm-ed .vd-cmd")).toBeHidden();
+    await page.keyboard.press(":");
+    await expect(page.locator(".vm-ed .vd-cmd")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".vm-ed .vd-cmd")).toBeHidden();
+    // the owner's font size, not shrunk
+    const size = await page.locator(".vm-win").evaluate((e) => parseFloat(getComputedStyle(e).getPropertyValue("--vd-size")));
+    await expect(page.locator(".vm-ed .vd-nvim")).toHaveAttribute("data-font-size", String(size));
+    // a theme change repaints the editor at once
+    const corner = () => page.locator(".vm-ed .vd-canvas").evaluate((c: HTMLCanvasElement) => [...c.getContext("2d")!.getImageData(c.width - 2, c.height - 2, 1, 1).data].slice(0, 3).join(","));
+    const before = await corner();
+    const light = await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme.includes("light"));
+    await page.evaluate((to) => document.documentElement.setAttribute("data-theme", to), light ? "dark" : "light");
+    await expect.poll(corner).not.toBe(before);
+});
+
+test("a split-window rep keeps the owner's font size", async ({ page }) => {
+    const view = await (await page.request.get("/api/vim/lessons/vim-basics/94")).json();
+    await pass(page, ["vim-basics/93"]);
+    await page.goto("/vim/vim-basics/94");
+    await expect(page.locator(".vm-ed .vd-nvim[data-ready]:focus-within")).toHaveCount(1);
+    expect(view.lesson.reps[0].fixtures.windows).toEqual(["split"]);
+    const size = await page.locator(".vm-win").evaluate((e) => parseFloat(getComputedStyle(e).getPropertyValue("--vd-size")));
+    await expect(page.locator(".vm-ed .vd-nvim")).toHaveAttribute("data-font-size", String(size));
+});
+
+test("without cross-origin isolation the drill says what it needs instead of failing", async ({ page }) => {
+    await page.route("**/vim/vim-basics/01", async (route) => {
+        const res = await route.fetch();
+        const headers = { ...res.headers() };
+        delete headers["cross-origin-opener-policy"];
+        delete headers["cross-origin-embedder-policy"];
+        await route.fulfill({ response: res, headers });
+    });
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto("/vim/vim-basics/01");
+    await expect(page.locator(".vm-ed .vd-error")).toContainText("Open anneal in Chrome, Edge or Firefox for the drills.");
+    await page.keyboard.press("F5");
+    await page.waitForTimeout(300);
+    expect(errors).toEqual([]);
 });

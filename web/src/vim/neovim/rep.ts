@@ -46,10 +46,17 @@ export function setupFor(rep: RepSpec, relative: boolean): { spec: Record<string
     return { spec, want };
 }
 
-/** The grid a rep needs: the checker's 24 by 160 screen when the screen's size can change the result (H M L,
- *  scrolling, windows), else what fits the pane, wide enough for the longest line. */
+/** The columns Neovim's line numbers take for a text of `lines` lines (`numberwidth` 4, wider past 999 lines). */
+export const numberWidth = (lines: number) => Math.max(4, String(lines).length + 1);
+
+/** The grid a rep needs, given what fits the pane: the checker's 24 rows when the screen's height can change the
+ *  result (H M L, scrolling, windows), and its 160 text columns (plus the line numbers the checker has not) when
+ *  the width can too (`wide`); else the pane's width at the learner's font, never narrower than the longest line,
+ *  so no line wraps that would not wrap in the checker. */
 export function gridFor(rep: RepSpec, fit: [number, number]): [number, number] {
-    if (rep.screen) return [160, 24];
-    const longest = Math.max(...bufferText(rep.start).split("\n").map((l) => [...l].length));
-    return [Math.max(fit[0], longest + 6), fit[1]];
+    const lines = bufferText(rep.start).split("\n");
+    const nw = numberWidth(lines.length);
+    const longest = Math.max(...lines.map((l) => [...l].length));
+    const cols = rep.wide ? 160 + nw : Math.max(fit[0], longest + nw + 1);
+    return [cols, rep.screen ? 24 : fit[1]];
 }

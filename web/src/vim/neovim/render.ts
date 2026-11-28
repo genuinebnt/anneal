@@ -1,6 +1,9 @@
 // Paints Neovim's grid on a canvas in the page's editor font: dirty rows only, each run of cells in one highlight
 // drawn at once when ligatures are on (a monospace ligature keeps the cells' width) and cell by cell when they are
-// off, so the text sits exactly on Neovim's columns.
+// off, so the text sits exactly on Neovim's columns. Only what the drill needs is shown: the text rows; the status
+// line when there is more than one window (one window's name is already the drill's own tab); and the command line
+// in a strip at the bottom, only while it holds something (a command being typed, a message). Neovim still has every
+// row, so a rep whose result depends on the screen sees the checker's screen.
 import type { Grid, HlAttr } from "./grid.ts";
 
 export type Font = { family: string; size: number; lineHeight: number; ligatures: boolean };
@@ -9,13 +12,20 @@ const hex = (n: number) => `#${(n >>> 0).toString(16).padStart(6, "0").slice(-6)
 
 export class GridCanvas {
     readonly canvas: HTMLCanvasElement;
+    /** The command line, shown only while it holds something. */
+    readonly cmd: HTMLCanvasElement;
     private readonly ctx: CanvasRenderingContext2D;
+    private readonly cctx: CanvasRenderingContext2D;
     private font: Font = { family: "monospace", size: 16, lineHeight: 1.5, ligatures: false };
     /** The font size actually drawn (smaller than the setting when a fixed-size screen must fit). */
-    private drawSize = 16;
+    drawSize = 16;
     cellW = 9.6;
     cellH = 24;
     private dpr = 1;
+    private cols = 0;
+    private rows = 0;
+    /** The status line row is shown (more than one window, or tabs). */
+    private chrome = false;
     focused = false;
 
     constructor(parent: HTMLElement) {
@@ -24,7 +34,13 @@ export class GridCanvas {
         this.canvas.setAttribute("aria-hidden", "true");
         this.canvas.style.display = "block";
         parent.appendChild(this.canvas);
+        this.cmd = document.createElement("canvas");
+        this.cmd.className = "vd-cmd";
+        this.cmd.setAttribute("aria-hidden", "true");
+        this.cmd.hidden = true;
+        parent.appendChild(this.cmd);
         this.ctx = this.canvas.getContext("2d", { alpha: false })!;
+        this.cctx = this.cmd.getContext("2d", { alpha: false })!;
     }
 
     setFont(font: Font) {
@@ -43,35 +59,56 @@ export class GridCanvas {
         return `${italic ? "italic " : ""}${bold ? "600 " : ""}${this.drawSize}px ${this.font.family}`;
     }
 
-    /** The grid that fits `w` by `h` pixels at the set font: [columns, rows]. */
+    /** The grid that fits `w` by `h` pixels at the set font: [columns, rows] (the status and command lines, hidden
+     *  in a one-window rep, come on top of the rows that fit). */
     fits(w: number, h: number): [number, number] {
         this.measure(this.font.size);
-        return [Math.max(20, Math.floor(w / this.cellW)), Math.max(5, Math.floor(h / this.cellH))];
+        return [Math.max(20, Math.floor(w / this.cellW)), Math.max(5, Math.floor(h / this.cellH)) + 2];
+    }
+
+    /** The rows painted on the main canvas: all but the command line, and but the status line unless `chrome`. */
+    private shown() {
+        return Math.max(1, this.rows - (this.chrome ? 1 : 2));
     }
 
     /** Sizes the canvas for a `cols` by `rows` grid inside `w` by `h` pixels, shrinking the font if it must. */
-    layout(cols: number, rows: number, w: number, h: number) {
+    layout(cols: number, rows: number, w: number, h: number, chrome: boolean) {
+        this.cols = cols;
+        this.rows = rows;
+        this.chrome = chrome;
         this.measure(this.font.size);
-        const scale = Math.min(1, w / (cols * this.cellW), h / (rows * this.cellH));
+        const scale = Math.min(1, w / (cols * this.cellW), h / (this.shown() * this.cellH));
         if (scale < 1) this.measure(Math.max(6, Math.floor(this.font.size * scale * 10) / 10));
         this.dpr = window.devicePixelRatio || 1;
         const cw = Math.ceil(cols * this.cellW);
-        const ch = rows * this.cellH;
+        const ch = this.shown() * this.cellH;
         this.canvas.style.width = `${cw}px`;
         this.canvas.style.height = `${ch}px`;
         this.canvas.width = Math.ceil(cw * this.dpr);
         this.canvas.height = Math.ceil(ch * this.dpr);
+        this.cmd.style.width = `${cw}px`;
+        this.cmd.style.height = `${this.cellH}px`;
+        this.cmd.width = Math.ceil(cw * this.dpr);
+        this.cmd.height = Math.ceil(this.cellH * this.dpr);
     }
 
     /** Paints what changed since the last paint (everything after a resize or a colour change). */
     paint(g: Grid) {
-        const ctx = this.ctx;
-        ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-        ctx.textBaseline = "middle";
+        for (const c of [this.ctx, this.cctx]) {
+            c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+            c.textBaseline = "middle";
+        }
         const rows = g.all ? [...Array(g.height).keys()] : [...g.dirty];
         g.all = false;
         g.dirty.clear();
-        for (const r of rows) this.row(g, r);
+        const last = g.height - 1;
+        for (const r of rows) {
+            if (r === last) this.row(this.cctx, g, r, 0);
+            else if (r < this.shown()) this.row(this.ctx, g, r, r * this.cellH);
+        }
+        // the command line while it is in use: a command typed, a search, a message
+        const text = g.rowText(last).trim();
+        this.cmd.hidden = !(g.mode.startsWith("cmdline") || text !== "");
         this.cursor(g);
     }
 
@@ -83,11 +120,9 @@ export class GridCanvas {
         return { fg, bg, sp: a.special ?? (a.undercurl ? g.sp : fg), a };
     }
 
-    private row(g: Grid, r: number) {
+    private row(ctx: CanvasRenderingContext2D, g: Grid, r: number, y: number) {
         const cells = g.cells[r];
         if (!cells) return;
-        const ctx = this.ctx;
-        const y = r * this.cellH;
         let c = 0;
         while (c < g.width) {
             const id = cells[c]![1];
@@ -131,14 +166,20 @@ export class GridCanvas {
         const { row, col } = g.cursor;
         const cell = g.cells[row]?.[col];
         if (!cell) return;
-        const ctx = this.ctx;
-        const { fg, bg } = this.colors(g, cell[1]);
+        const onCmd = row === g.height - 1;
+        if (!onCmd && row >= this.shown()) return;
+        const ctx = onCmd ? this.cctx : this.ctx;
         const x = col * this.cellW;
-        const y = row * this.cellH;
-        const { shape, percent } = g.cursorShape();
-        ctx.fillStyle = hex(fg);
+        const y = onCmd ? 0 : row * this.cellH;
+        const { shape, percent, attr } = g.cursorShape();
+        // the mode's cursor colour (Neovim's Cursor group), else the text's colours swapped
+        const under = this.colors(g, cell[1]);
+        const own = attr ? g.hl.get(attr) : undefined;
+        const fill = own?.background ?? under.fg;
+        const text = own?.foreground ?? under.bg;
+        ctx.fillStyle = hex(fill);
         if (!this.focused) {
-            ctx.strokeStyle = hex(fg);
+            ctx.strokeStyle = hex(fill);
             ctx.lineWidth = 1;
             ctx.strokeRect(x + 0.5, y + 0.5, this.cellW - 1, this.cellH - 1);
             return;
@@ -150,7 +191,7 @@ export class GridCanvas {
             ctx.fillRect(x, y + this.cellH - h, this.cellW, h);
         } else {
             ctx.fillRect(x, y, this.cellW, this.cellH);
-            ctx.fillStyle = hex(bg);
+            ctx.fillStyle = hex(text);
             ctx.font = this.fontCss(false, false);
             if (cell[0] && cell[0] !== " ") ctx.fillText(cell[0], x, y + this.cellH / 2);
         }
@@ -162,7 +203,13 @@ export class GridCanvas {
         return [Math.floor((clientY - r.top) / this.cellH), Math.floor((clientX - r.left) / this.cellW)];
     }
 
+    /** The size the grid has now: [columns, rows]. */
+    size(): [number, number] {
+        return [this.cols, this.rows];
+    }
+
     destroy() {
         this.canvas.remove();
+        this.cmd.remove();
     }
 }

@@ -122,10 +122,10 @@ export class Grid {
         return (this.cells[row] ?? []).map(([t]) => t).join("");
     }
 
-    /** The cursor's shape in the current mode. */
-    cursorShape(): { shape: "block" | "horizontal" | "vertical"; percent: number } {
+    /** The cursor's shape in the current mode, and the highlight it is drawn in (0: the text's colours swapped). */
+    cursorShape(): { shape: "block" | "horizontal" | "vertical"; percent: number; attr: number } {
         const mi = this.modeInfo[this.modeIdx] ?? {};
-        return { shape: mi.cursor_shape ?? "block", percent: mi.cell_percentage ?? 100 };
+        return { shape: mi.cursor_shape ?? "block", percent: mi.cell_percentage ?? 100, attr: mi.attr_id ?? 0 };
     }
 }
 
