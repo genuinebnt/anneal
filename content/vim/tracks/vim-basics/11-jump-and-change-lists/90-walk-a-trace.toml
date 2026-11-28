@@ -40,7 +40,7 @@ def main(path):
 def total(rows):
     return sum(int(r["amount"]) for r in rows)
 """
-par = '9G fh a ", newline=\"\"" <Esc> 4j F( a "int(" <Esc> f] a ")" <Esc>'
+par = '9G fh a ", newline=\"\"" <Esc> G F( a "int(" <Esc> f] a ")" <Esc>'
 
 [[rep]]
 goal = "Fix both panics: `unwrap_or(&3000)` on line 8, and `args.get(1)` instead of `&args[1]` on line 11."
@@ -73,7 +73,7 @@ fn main() {
     let mode = args.get(1);
 }
 """
-par = '8G fu e a "_or" <Esc> l a "&3000" <Esc> 3j F& ct; "args.get(1)" <Esc>'
+par = 't. 7j a "_or" <Esc> l a "&3000" <Esc> G 5b ct; "args.get(1)" <Esc>'
 
 [[rep]]
 goal = "Fix the three compiler errors the comments list, leaving the comments as they are."
@@ -102,4 +102,4 @@ export function total(cart: Cart): number {
     return total;
 }
 """
-par = '6G f. w cw "lines" <Esc> j Fl i "a" <Esc> fq a "uanti" <Esc>'
+par = '6j 3b cw "lines" <Esc> 3e i "a" <Esc> fq a "uanti" <Esc>'

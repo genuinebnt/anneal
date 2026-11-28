@@ -60,13 +60,13 @@ goal = "Add `.unwrap()` after every `.lock()`."
 start = """
 let mut cache = self.cache.lock();
 let stats = self.stats.lock().clone();
-self.check().then(|| self.queue.lock().push(job));
+self.check().then(|| self.jobs.lock().push(job));
 """
 cursor = [1, 1]
 expect = """
 let mut cache = self.cache.lock().unwrap();
 let stats = self.stats.lock().unwrap().clone();
-self.check().then(|| self.queue.lock().unwrap().push(job));
+self.check().then(|| self.jobs.lock().unwrap().push(job));
 """
 par = '/ "k()/e" <CR> a ".unwrap()" <Esc> n . n n .'
 

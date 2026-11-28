@@ -11,7 +11,7 @@ them between sessions (in the ShaDa file). These reps span several files, so the
 """
 
 [[rep]]
-goal = "In `main.rs`, mark the call with `mM`, open `config.rs`, and come back to the call with `` `M ``."
+goal = "In `main.rs`, mark the call with `mM`, jump to `config.rs` with `'C` (you set `mC` there earlier), and come back to the call with `` `M ``."
 start = """
 fn main() -> anyhow::Result<()> {
     let config = Config::load("anneal.toml")?;
@@ -20,11 +20,11 @@ fn main() -> anyhow::Result<()> {
 """
 cursor = [3, 5]
 target = [3, 5]
-par = 'mM : "e src/config.rs" <CR> `M'
+par = "mM 'C `M"
 verify = false
 
 [[rep]]
-goal = "In `config.rs`, mark the `port` line with `mC`; from `main.rs` (`:e src/main.rs`), jump back to it with `'C`."
+goal = "In `config.rs`, mark the `port` line with `mC`; jump to `main.rs` with `'M` (set there earlier), then back to the port line with `'C`."
 start = """
 pub struct Config {
     pub host: String,
@@ -34,11 +34,11 @@ pub struct Config {
 """
 cursor = [3, 9]
 target = [3, 5]
-par = "mC : \"e src/main.rs\" <CR> 'C"
+par = "mC 'M 'C"
 verify = false
 
 [[rep]]
-goal = "Mark the failing test with `mT`, open the code it tests, fix `+ 1` to `+ 2`, and go back to the test with `'T`."
+goal = "Mark the failing test with `mT`, jump to the code it tests with `'S` (marked earlier, already open), fix `+ 1` to `+ 2`, and go back to the test with `'T`."
 start = """
 #[test]
 fn next_even_skips_odd() {
@@ -48,7 +48,7 @@ fn next_even_skips_odd() {
 """
 cursor = [2, 4]
 target = [2, 1]
-par = "mT : \"e src/math.rs\" <CR> / \"+ 1\" <CR> ll r2 'T"
+par = "mT 'S / \"+ 1\" <CR> ll r2 'T"
 verify = false
 
 [[rep]]
@@ -65,7 +65,7 @@ par = "'C f3 cw \"60\" <Esc> <C-o>"
 verify = false
 
 [[rep]]
-goal = "Mark the schema with `mS` and open the query file; peek at the columns with `'S`, then go back to the query with `Ctrl-o`."
+goal = "Mark the schema with `mS`, jump to the query file with `'Q` (marked earlier), peek at the columns with `'S`, then go back to the query with `Ctrl-o`."
 start = """
 CREATE TABLE sessions (
     id uuid PRIMARY KEY,
@@ -74,7 +74,7 @@ CREATE TABLE sessions (
 );
 """
 cursor = [1, 14]
-par = "mS : \"e queries/sessions.sql\" <CR> 'S <C-o>"
+par = "mS 'Q 'S <C-o>"
 verify = false
 
 [[rep]]

@@ -8,7 +8,7 @@ Every jump (`G`, `gg`, `12G`, a search, `*`, `%`, `{`, `}`) leaves the old spot 
 back to it, at the exact column, and `Ctrl-i` goes forward again. Jump away to copy something, `Ctrl-o`, put it:
 the way back costs one key. Plain moves like `j` and `w` are not jumps and are not remembered.
 """
-config_note = "In your LazyVim, `Tab` goes to the next buffer, and most terminals send `Tab` for `Ctrl-i`, so `Ctrl-i` may switch buffers there instead of jumping forward."
+config_note = "In your LazyVim, `Tab` is the next buffer and shares a key code with `Ctrl-i`, so jump forward with `gB`; `gb` jumps back (`Ctrl-o` still works)."
 
 [[rep]]
 goal = "Copy the error message from line 4 into the empty `match=\"\"`."

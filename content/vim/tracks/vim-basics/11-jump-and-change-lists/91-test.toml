@@ -66,12 +66,12 @@ par = '/ "y/+" <CR> I "# " <Esc> n .'
 [[rep]]
 goal = "Clean the two folders from the comment too: type a space after `dist/`, then copy them in."
 start = """
-# also clean: target/ node_modules/
-rm -rf dist/
+# also clean these: target/ node_modules/
+rm -rf dist/  # build output
 """
 cursor = [2, 12]
 expect = """
-# also clean: target/ node_modules/
-rm -rf dist/ target/ node_modules/
+# also clean these: target/ node_modules/
+rm -rf dist/ target/ node_modules/  # build output
 """
-par = 'a " " <Esc> k w y$ `^ p'
+par = 'a " " <Esc> k 3w y$ `^ P'

@@ -84,17 +84,17 @@ def get(url): return session.get(url, headers={"Accept": "application/json"})
 DEFAULT_PARAMS = {"per_page": 100, "sort": "updated"}
 def page(url): return session.get(url, params={"per_page": 100, "sort": "updated"})
 """
-par = 'i ", headers=" <Esc> k ya{ `^ P 2j i ", params=" <Esc> k ya{ `^ P'
+par = 'i ", headers=" <Esc> k ya{ `^ P G i ", params=" <Esc> k ya{ `^ P'
 
 [[rep]]
 goal = "Build for arm64 too: add `, linux/arm64` to the list, copying the platform from the comment."
 start = """
 # arm64 too: platforms: [linux/amd64, linux/arm64]
-    platforms: [linux/amd64]
+    platforms: [linux/amd64]  # built with buildx
 """
 cursor = [2, 28]
 expect = """
 # arm64 too: platforms: [linux/amd64, linux/arm64]
-    platforms: [linux/amd64, linux/arm64]
+    platforms: [linux/amd64, linux/arm64]  # built with buildx
 """
-par = 'i "," <Esc> k $ F<Space> yt] `^ P'
+par = 'i "," <Esc> k tl yt] `^ P'

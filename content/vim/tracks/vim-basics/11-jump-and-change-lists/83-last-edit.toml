@@ -86,7 +86,7 @@ type User = { id: string; email: string };
 // shape: { items: User[]; next?: string }
 type Page = { items: User[]; next?: string };
 """
-par = "diw k ya{ g; P 2j b diw k ya{ g; P"
+par = "diw k ya{ g; P G b diw k ya{ g; P"
 
 [[rep]]
 goal = "Give `features` the same list as dev, from the comment."
