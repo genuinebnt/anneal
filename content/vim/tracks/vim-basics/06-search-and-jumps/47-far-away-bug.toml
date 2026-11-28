@@ -3,7 +3,7 @@ title = "Fix a far-away bug"
 kind = "golf"
 new_keys = []
 why = """
-No new keys: get to each fix with a search, `*`, `%`, `{` `}` or a mark, then edit. Par is the fewest keys found with everything from this section and before.
+No new keys: get to each fix with a search, `*`, `%`, `{` `}` or a mark, then edit. Par is the easiest fast route found with everything from this section and before.
 """
 
 [[rep]]
@@ -99,4 +99,4 @@ lto = "fat"
 [workspace]
 members = ["crates/api", "crates/runner"]
 """
-par = '/ "0" <CR> r1 / "th" <CR> cw "fat" <Esc> { y} } P 4w cw "bench" <Esc> L 2t<Space> dt]'
+par = '/ "0" <CR> r1 / "th" <CR> cw "fat" <Esc> { y} } P 4w cw "bench" <Esc> G 2t<Space> dt]'

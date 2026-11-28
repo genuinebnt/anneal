@@ -33,7 +33,7 @@ async def fetch(url, timeout):
 par = 'I "async " <C-o> f) ", timeout" <Esc>'
 
 [[rep]]
-goal = "Add `id, ` before `name`, then `Ctrl-o w` and `active_` before `users`."
+goal = "Add `id, ` before `name`, then `Ctrl-o 2w` and `active_` before `users`."
 start = """
 SELECT name FROM users;
 """

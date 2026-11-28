@@ -84,24 +84,28 @@ DATABASE_URL=postgres://localhost/app
 par = 'qa 0 d^ x w x r= l x x $ x x j q 2@a'
 
 [[rep]]
-goal = "Make the exports local `let`s."
+goal = "Make every field `readonly` and optional."
 start = """
-export const userCount = 0;
-export const teamName = "";
-export const isAdmin = false;
-export const lastSeen = null;
+interface User {
+  id: string;
+  email: string;
+  displayName: string;
+  createdAt: Date;
+}
 """
-cursor = [1, 1]
+cursor = [2, 1]
 expect = """
-let userCount = 0;
-let teamName = "";
-let isAdmin = false;
-let lastSeen = null;
+interface User {
+  readonly id?: string;
+  readonly email?: string;
+  readonly displayName?: string;
+  readonly createdAt?: Date;
+}
 """
-par = 'qa 0 cw "let" <Esc> w dw j q 3@a'
+par = 'qa I "readonly " <Esc> w w i "?" <Esc> j q 3@a'
 
 [[rep]]
-goal = "Switch the prints to the logger."
+goal = "Switch the prints to `slog.Info` with a `\"phase\", \"boot\"` pair."
 start = """
 fmt.Println("starting")
 fmt.Println("listening")
@@ -109,8 +113,8 @@ fmt.Println("ready")
 """
 cursor = [1, 1]
 expect = """
-log.Info().Msg("starting")
-log.Info().Msg("listening")
-log.Info().Msg("ready")
+slog.Info("starting", "phase", "boot")
+slog.Info("listening", "phase", "boot")
+slog.Info("ready", "phase", "boot")
 """
-par = 'qa 0 ct( "log.Info().Msg" <Esc> j q 2@a'
+par = 'qa 0 ct( "slog.Info" <Esc> $ i ", \"phase\", \"boot\"" <Esc> j q 2@a'

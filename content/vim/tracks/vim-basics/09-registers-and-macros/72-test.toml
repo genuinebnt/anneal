@@ -5,23 +5,23 @@ new_keys = []
 why = "Every key from this section, no hints. Three stars or more marks the section as done."
 
 [[rep]]
-goal = "Yank the `#[test]` line, black-hole the comment, put the yank at the end."
+goal = "Turn each `.unwrap()` into `.context(\"key\")?` with the key from the same line, except the one under the comment."
 start = """
-#[test]
-fn parses_empty() {}
-// remove me
-#[test]
-fn parses_one() {}
+let a = cfg.get("timeout").unwrap();
+let b = cfg.get("retries").unwrap();
+// keep: tests rely on this panic
+let c = cfg.get("region").unwrap();
+let d = cfg.get("zone").unwrap();
 """
 cursor = [1, 1]
 expect = """
-#[test]
-fn parses_empty() {}
-#[test]
-fn parses_one() {}
-#[test]
+let a = cfg.get("timeout").context("timeout")?;
+let b = cfg.get("retries").context("retries")?;
+// keep: tests rely on this panic
+let c = cfg.get("region").unwrap();
+let d = cfg.get("zone").context("zone")?;
 """
-par = 'yy j j "\"_dd" j p'
+par = 'qa f" yi" w w ct; "context(\"" <C-r>0 "\")?" <Esc> w q @a j j @@'
 
 [[rep]]
 goal = "Copy the three `fix` lines under `## Fixes`."
@@ -45,26 +45,7 @@ expect = """
 - fix crash on empty cart (#219)
 - fix timezone in reports (#230)
 """
-par = '"\"ayy" j j "\"Ayy" j j "\"Ayy" j "\"ap"'
-
-[[rep]]
-goal = "Prefix every call with `logger.`."
-start = """
-debug("a");
-debug("b");
-debug("c");
-debug("d");
-debug("e");
-"""
-cursor = [1, 1]
-expect = """
-logger.debug("a");
-logger.debug("b");
-logger.debug("c");
-logger.debug("d");
-logger.debug("e");
-"""
-par = '<C-v> L I "logger." <Esc>'
+par = '\"ayy j j \"Ayy j j \"Ayy j \"ap'
 
 [[rep]]
 goal = "Turn the CSV rows into `INSERT` statements."
@@ -84,14 +65,27 @@ INSERT INTO users VALUES (3, 'carol');
 par = "qa I \"INSERT INTO users VALUES (\" <Esc> f, l i \" '\" <Esc> A \"');\" <Esc> j q 2@a"
 
 [[rep]]
-goal = "Yank the version, black-hole the `?`, put the version."
+goal = "Give every service a `url: http://<name>.internal` line under its name."
 start = """
-Version: 3.2.1
-Notes for ?
+services:
+  - name: api
+    port: 8080
+  - name: worker
+    port: 9090
+  - name: admin
+    port: 7070
 """
-cursor = [1, 10]
+cursor = [2, 1]
 expect = """
-Version: 3.2.1
-Notes for 3.2.1
+services:
+  - name: api
+    url: http://api.internal
+    port: 8080
+  - name: worker
+    url: http://worker.internal
+    port: 9090
+  - name: admin
+    url: http://admin.internal
+    port: 7070
 """
-par = 'y$ } "\"_x" p'
+par = 'qa $ yiw o "  url: http://" <C-r>0 ".internal" <Esc> j j q 2@a'

@@ -27,18 +27,18 @@ par = 'qa I "(\"" <Esc> f<Space> i "\"," <Esc> w i "\"" <Esc> f<Space> i "\"," <
 goal = "Drop the `get_` prefix from every getter."
 start = """
 pub fn get_name(&self) -> &str { &self.name }
-pub fn get_email(&self) -> &str { &self.email }
-pub fn get_plan(&self) -> &Plan { &self.plan }
+pub(crate) fn get_email(&self) -> &str { &self.email }
+fn get_plan(&self) -> &Plan { &self.plan }
 pub fn get_seats(&self) -> u32 { self.seats }
 """
 cursor = [1, 1]
 expect = """
 pub fn name(&self) -> &str { &self.name }
-pub fn email(&self) -> &str { &self.email }
-pub fn plan(&self) -> &Plan { &self.plan }
+pub(crate) fn email(&self) -> &str { &self.email }
+fn plan(&self) -> &Plan { &self.plan }
 pub fn seats(&self) -> u32 { self.seats }
 """
-par = 'qa 0 2w dt_ x j q 3@a'
+par = 'qa 0 fg dt_ x j q 3@a'
 
 [[rep]]
 goal = "Turn each route pair into an object `{ path: ..., component: ... }`."

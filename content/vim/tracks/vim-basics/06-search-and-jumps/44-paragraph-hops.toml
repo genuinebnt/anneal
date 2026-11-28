@@ -36,7 +36,7 @@ target = [8, 1]
 par = '}'
 
 [[rep]]
-goal = "Up onto the blank line just above `def save`."
+goal = "Up onto the blank line above `def save`."
 start = """
 import json
 

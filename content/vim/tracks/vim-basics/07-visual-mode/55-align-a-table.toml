@@ -2,7 +2,9 @@ id = "vim-basics/55"
 title = "Align a table"
 kind = "golf"
 new_keys = []
-why = "No new keys: blocks, `I`, `A`, `$A`, `r` and `gv` from this section. Par is the fewest keys found."
+why = """
+No new keys: blocks, `I`, `A`, `$A`, `r` and `gv` from this section. Par is the easiest fast route found.
+"""
 
 [[rep]]
 goal = "Capitalise the names, quote them and end each with a comma."
@@ -33,6 +35,8 @@ start = """
 | tokio   | 1.41    |
 | serde   | 1.0     |
 | tracing-subscriber | 0.3 |
+
+Versions are the minimum supported.
 """
 cursor = [1, 11]
 expect = """
@@ -41,8 +45,10 @@ expect = """
 | tokio              | 1.41    |
 | serde              | 1.0     |
 | tracing-subscriber | 0.3     |
+
+Versions are the minimum supported.
 """
-par = '<C-v> 3j I "           " <Esc> j <C-v> t| r- } i "    " <Esc>'
+par = '<C-v> M I "           " <Esc> j <C-v> t| r- } b i "    " <Esc>'
 
 [[rep]]
 goal = "Indent the columns, prefix each with `t.`, and put commas after all but the last."

@@ -7,6 +7,7 @@ why = """
 `"_` is the black-hole register: `"_d` deletes without putting the text anywhere, so `"` and `"0` keep what
 you yanked before. Delete junk with `"_dd` or `"_diw` and `p` still puts your yank.
 """
+stars = false
 
 [[rep]]
 goal = "Yank the full derive line, delete the comment and the short derive into the black hole, then put the yank above `Line`."
@@ -24,7 +25,7 @@ pub struct Point { x: f64, y: f64 }
 #[derive(Debug, Clone, PartialEq)]
 pub struct Line { a: Point, b: Point }
 """
-par = 'yy j j "\"_2dd" P'
+par = 'yy j j \"_2dd P'
 
 [[rep]]
 goal = "Yank `TIMEOUT`, black-hole the two debug prints, then put `TIMEOUT` in place of the `10`."
@@ -39,7 +40,7 @@ expect = """
 TIMEOUT = 30
 def fetch(url, timeout=TIMEOUT):
 """
-par = 'yiw j "\"_2dd" f1 "\"_diw" P'
+par = 'yiw j \"_2dd f1 \"_diw P'
 
 [[rep]]
 goal = "Yank `base`, then replace each localhost string: delete it into the black hole and `P` the yank, twice."
@@ -54,7 +55,7 @@ const base = "https://api.example.com";
 const users = base + "/users";
 const orders = base + "/orders";
 """
-par = 'yiw j w w "\"_df\"" P j h h "\"_df\"" P'
+par = 'yiw j w w \"_df" P j h h \"_df" P'
 
 [[rep]]
 goal = "Yank the condition from the comment, then replace `1 = 1` in both queries without losing it."
@@ -69,7 +70,7 @@ expect = """
 SELECT * FROM users WHERE deleted_at IS NULL;
 SELECT * FROM teams WHERE deleted_at IS NULL;
 """
-par = 'y$ w j "\"_dt;" P j b b b "\"_dt;" P'
+par = 'y$ w j \"_dt; P j b b b \"_dt; P'
 
 [[rep]]
 goal = "Yank the pinned image, black-hole the two commented lines, put the yank over `TODO`."
@@ -88,7 +89,7 @@ services:
   api:
     image: ghcr.io/acme/relay:1.9.2
 """
-par = 'y$ j "\"_2dd" } "\"_diw" p'
+par = 'y$ j \"_2dd } \"_diw p'
 
 [[rep]]
 goal = "Yank the version, drop the `bump` item into the black hole, then replace the `v?`."
@@ -104,4 +105,4 @@ Release: **v2.3.0**
 
 - [ ] notes for v2.3.0
 """
-par = 'yt* j j "\"_dd" $ "\"_x" p'
+par = 'yt* j j \"_dd $ \"_x p'

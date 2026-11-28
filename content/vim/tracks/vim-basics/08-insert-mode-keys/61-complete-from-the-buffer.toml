@@ -8,7 +8,6 @@ why = """
 `Ctrl-p` searches backward, so it finds the nearest match above. Type enough of a long name that one word
 matches, press the key, and keep typing. Names you have written once never need typing in full again.
 """
-
 config_note = "In your LazyVim, blink.cmp opens its own menu as you type: Ctrl-n and Ctrl-p move through it, Tab cycles, Enter accepts."
 
 [[rep]]
@@ -117,3 +116,33 @@ Deployments go through the staging cluster first. Once the smoke tests pass, pro
 as a promotion with `relay promote`. Rollbacks use the same command with `--previous`. Every promotion is logged.
 """
 par = 'A " promoti" <C-p> " is logged." <Esc>'
+
+[[rep]]
+goal = "Finish the line as `let total = user_count * 2;`. Two names start with `user_`: the one you want is above."
+start = """
+let user_count = users.len();
+let total = 
+let user_cache = Cache::new(user_count);
+"""
+cursor = [2, 1]
+expect = """
+let user_count = users.len();
+let total = user_count * 2;
+let user_cache = Cache::new(user_count);
+"""
+par = 'A "user_" <C-p> " * 2;" <Esc>'
+
+[[rep]]
+goal = "Finish the line as `let cached = user_cache.len();`. This time the name you want is below."
+start = """
+let user_count = users.len();
+let cached = 
+let user_cache = Cache::new(user_count);
+"""
+cursor = [2, 1]
+expect = """
+let user_count = users.len();
+let cached = user_cache.len();
+let user_cache = Cache::new(user_count);
+"""
+par = 'A "user_" <C-n> ".len();" <Esc>'

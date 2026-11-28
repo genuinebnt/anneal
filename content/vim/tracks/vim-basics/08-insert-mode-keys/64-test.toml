@@ -5,47 +5,55 @@ new_keys = []
 why = "Every key from this section, no hints. Three stars or more marks the section as done."
 
 [[rep]]
-goal = "Switch the log format to `json`."
+goal = "Set the level to `info`."
 start = """
-[server]
-bind = "0.0.0.0"
-log_format = "pretty"
+logging:
+  handlers: [console, file]
+  level: warn
 """
 cursor = [3, 1]
 expect = """
-[server]
-bind = "0.0.0.0"
-log_format = "json"
+logging:
+  handlers: [console, file]
+  level: info
 """
-par = 'A <C-h> <C-w> "json\"" <Esc>'
+par = 'A <C-w> "info" <Esc>'
 
 [[rep]]
-goal = "Make the handler `async` and `await` the call."
+goal = "Export it, make it `async`, and add an `opts` parameter."
 start = """
-def handler(event, context):
-    return respond(200)
+function load(path) {
+  return readFile(path, "utf8");
+}
 """
 cursor = [1, 1]
 expect = """
-async def handler(event, context):
-    return await respond(200)
+export async function load(path, opts) {
+  return readFile(path, "utf8");
+}
 """
-par = 'I "async " <Esc> j w i "await " <Esc>'
+par = 'I "export async " <C-o> f) ", opts" <Esc>'
 
 [[rep]]
-goal = "Replace both `TODO`s with `read_timeout_ms`."
+goal = "Use `settings.http.request_timeout` for both `30`s."
 start = """
-let read_timeout_ms = 2_500;
-let a = Client::new().timeout(TODO);
-let b = Client::new().timeout(TODO);
+# both waits come from settings.http.request_timeout
+def fetch(self, url):
+    r = self.session.get(url, timeout=30)
+    if r.status_code == 429:
+        time.sleep(30)
+    return r
 """
-cursor = [1, 5]
+cursor = [1, 24]
 expect = """
-let read_timeout_ms = 2_500;
-let a = Client::new().timeout(read_timeout_ms);
-let b = Client::new().timeout(read_timeout_ms);
+# both waits come from settings.http.request_timeout
+def fetch(self, url):
+    r = self.session.get(url, timeout=settings.http.request_timeout)
+    if r.status_code == 429:
+        time.sleep(settings.http.request_timeout)
+    return r
 """
-par = 'yiw / "T" <CR> ciw <C-r>0 <Esc> n .'
+par = 'y$ / "30" <CR> ciw <C-r>0 <Esc> n .'
 
 [[rep]]
 goal = "Indent the `log.Fatal` line two levels and add a `\"run\"` argument."
@@ -67,15 +75,20 @@ func main() {
 par = 'A <C-t> <C-t> <C-h> ", \"run\")" <Esc>'
 
 [[rep]]
-goal = "Copy the orders query to the end."
+goal = "Write the same query for refunds below, reusing the `WHERE` and `ORDER BY` lines."
 start = """
-SELECT * FROM orders WHERE deleted_at IS NULL AND tenant_id = $1;
-SELECT * FROM refunds;
+SELECT * FROM orders
+WHERE deleted_at IS NULL AND tenant_id = $1
+ORDER BY created_at DESC;
 """
-cursor = [2, 1]
+cursor = [3, 1]
 expect = """
-SELECT * FROM orders WHERE deleted_at IS NULL AND tenant_id = $1;
-SELECT * FROM refunds;
-SELECT * FROM orders WHERE deleted_at IS NULL AND tenant_id = $1;
+SELECT * FROM orders
+WHERE deleted_at IS NULL AND tenant_id = $1
+ORDER BY created_at DESC;
+
+SELECT * FROM refunds
+WHERE deleted_at IS NULL AND tenant_id = $1
+ORDER BY created_at DESC;
 """
-par = 'o "SELECT * FROM o" <C-x> <C-l> <Esc>'
+par = 'o <CR> "SELECT * FROM refunds" <CR> "W" <C-x> <C-l> <CR> "O" <C-x> <C-l> <Esc>'

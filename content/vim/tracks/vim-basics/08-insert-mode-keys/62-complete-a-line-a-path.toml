@@ -4,97 +4,84 @@ kind = "learn"
 new_keys = ["Ctrl-x  Ctrl-l", "Ctrl-x  Ctrl-f"]
 guided = 3
 why = """
-`Ctrl-x Ctrl-l` completes a whole line: type the start of a line that is already in the file and it fills in
-the rest, a faster copy than going there to yank it. `Ctrl-x Ctrl-f` completes a file name from the disk,
-relative to the current directory, one path segment at a time. Type enough that only one line or file matches.
+`Ctrl-x Ctrl-l` completes a whole line: while you type new code, the start of a line that is already in the file
+fills in the rest, so you never leave Insert mode to go and copy it. `Ctrl-x Ctrl-f` completes a file name from
+the disk, relative to the current directory, one path segment at a time. Type enough that only one line or file
+matches.
 """
 
 [[rep]]
-goal = "Instrument `save` too: open a line above `db().put` and complete the `let span` line from `load`."
+goal = "Write `delete` below `load`, with the same two tracing lines: type the start of each and `Ctrl-x Ctrl-l`."
 start = """
 fn load(id: u64) -> Result<Item> {
-    let span = tracing::info_span!("load", id = %id);
+    let span = tracing::info_span!("db", id = %id);
+    let _guard = span.enter();
+    db().get(id)
+}
+"""
+cursor = [5, 1]
+expect = """
+fn load(id: u64) -> Result<Item> {
+    let span = tracing::info_span!("db", id = %id);
     let _guard = span.enter();
     db().get(id)
 }
 
-fn save(item: &Item) -> Result<()> {
-    db().put(item)
-}
-"""
-cursor = [8, 5]
-expect = """
-fn load(id: u64) -> Result<Item> {
-    let span = tracing::info_span!("load", id = %id);
+fn delete(id: u64) -> Result<()> {
+    let span = tracing::info_span!("db", id = %id);
     let _guard = span.enter();
-    db().get(id)
-}
-
-fn save(item: &Item) -> Result<()> {
-    let span = tracing::info_span!("load", id = %id);
-    db().put(item)
+    db().remove(id)
 }
 """
-par = 'O "let s" <C-x> <C-l> <Esc>'
+par = 'o <CR> "fn delete(id: u64) -> Result<()> {" <CR> "    let s" <C-x> <C-l> <CR> "let _" <C-x> <C-l> <CR> "db().remove(id)" <CR> <C-d> "}" <Esc>'
 
 [[rep]]
-goal = "Give `test_parse_float` the same `parametrize` line."
+goal = "Add `test_delete`: the same client line, a `delete` call, and the status check ending in `204`."
 start = """
-import pytest
-
-@pytest.mark.parametrize("raw, expected", [("1", 1), ("-2", -2), ("0x10", 16)])
-def test_parse_int(raw, expected):
-    assert parse_int(raw) == expected
-
-
-def test_parse_float(raw, expected):
-    assert parse_float(raw) == expected
+def test_create():
+    client = make_client(token="t0k3n", base_url=LOCAL, timeout=5)
+    resp = client.post("/items", json={"name": "lamp"})
+    assert resp.status_code == 201
 """
-cursor = [8, 1]
+cursor = [4, 1]
 expect = """
-import pytest
+def test_create():
+    client = make_client(token="t0k3n", base_url=LOCAL, timeout=5)
+    resp = client.post("/items", json={"name": "lamp"})
+    assert resp.status_code == 201
 
-@pytest.mark.parametrize("raw, expected", [("1", 1), ("-2", -2), ("0x10", 16)])
-def test_parse_int(raw, expected):
-    assert parse_int(raw) == expected
-
-
-@pytest.mark.parametrize("raw, expected", [("1", 1), ("-2", -2), ("0x10", 16)])
-def test_parse_float(raw, expected):
-    assert parse_float(raw) == expected
+def test_delete():
+    client = make_client(token="t0k3n", base_url=LOCAL, timeout=5)
+    resp = client.delete("/items/1")
+    assert resp.status_code == 204
 """
-par = 'O "@" <C-x> <C-l> <Esc>'
+par = 'o <CR> <C-d> "def test_delete():" <CR> "    cl" <C-x> <C-l> <CR> "resp = client.delete(\"/items/1\")" <CR> "as" <C-x> <C-l> <C-w> "204" <Esc>'
 
 [[rep]]
-goal = "Skip deleted customers in the refunds query too: complete the `JOIN customers` line below its `JOIN orders`."
+goal = "Write a second query for refunds with the same `JOIN customers` and `WHERE` lines."
 start = """
 SELECT o.id, o.total
 FROM orders o
 JOIN customers c ON c.id = o.customer_id AND c.deleted_at IS NULL
-WHERE o.status = 'paid';
-
-SELECT r.id, r.amount
-FROM refunds r
-JOIN orders o ON o.id = r.order_id
-WHERE r.created_at > now() - interval '30 days';
+WHERE o.created_at >= now() - interval '30 days';
 """
-cursor = [8, 1]
+cursor = [4, 1]
 expect = """
 SELECT o.id, o.total
 FROM orders o
 JOIN customers c ON c.id = o.customer_id AND c.deleted_at IS NULL
-WHERE o.status = 'paid';
+WHERE o.created_at >= now() - interval '30 days';
 
-SELECT r.id, r.amount
+SELECT o.id, r.amount
 FROM refunds r
 JOIN orders o ON o.id = r.order_id
 JOIN customers c ON c.id = o.customer_id AND c.deleted_at IS NULL
-WHERE r.created_at > now() - interval '30 days';
+WHERE o.created_at >= now() - interval '30 days';
 """
-par = 'o "JOIN c" <C-x> <C-l> <Esc>'
+par = 'o <CR> "SELECT o.id, r.amount" <CR> "FROM refunds r" <CR> "JOIN orders o ON o.id = r.order_id" <CR> "JOIN c" <C-x> <C-l> <CR> "W" <C-x> <C-l> <Esc>'
 
 [[rep]]
-goal = "Give `lint` the same timeout as `test`."
+goal = "Add a `lint` job with the same runner, timeout and checkout step, then `cargo clippy`."
 start = """
 jobs:
   test:
@@ -102,12 +89,9 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-  lint:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
+      - run: cargo test
 """
-cursor = [8, 5]
+cursor = [7, 1]
 expect = """
 jobs:
   test:
@@ -115,16 +99,18 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - run: cargo test
   lint:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - run: cargo clippy
 """
-par = 'o "ti" <C-x> <C-l> <Esc>'
+par = 'o <C-d> "  lint:" <CR> "  r" <C-x> <C-l> <CR> "ti" <C-x> <C-l> <CR> "s" <C-x> <C-l> <CR> "  - u" <C-x> <C-l> <CR> "- run: cargo clippy" <Esc>'
 
 [[rep]]
-goal = "Point at the design doc: type ` docs/de`, then `Ctrl-x Ctrl-f` completes `docs/design.md` from the disk (the only file in `docs/` that starts with `de`)."
+goal = "Point at the design doc, `docs/design.md`; it is the only file in `docs/` that starts with `de`."
 start = """
 # Notes
 
@@ -140,7 +126,7 @@ par = 'A " docs/de" <C-x> <C-f> <Esc>'
 verify = false
 
 [[rep]]
-goal = "Source the env file: type `./scr` and `Ctrl-x Ctrl-f` to complete `./scripts/`, then `Ctrl-x Ctrl-f` again for `env.sh`, the only file in it."
+goal = "Source `./scripts/env.sh`, the only file in `scripts/`: complete the folder, then the file."
 start = """
 #!/bin/sh
 . 

@@ -107,7 +107,7 @@ test:
 par = 'A <C-t> " --locked" <Esc>'
 
 [[rep]]
-goal = "Close the loop: open a line below `process(f)`, type `}`, and `Ctrl-d` it back to the level of `for`."
+goal = "Close the loop with a `}` below `process(f)`, at the level of `for`."
 start = """
 func main() {
 	for _, f := range files {

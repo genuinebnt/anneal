@@ -116,7 +116,7 @@ target = [7, 26]
 par = '/ "f" <CR>'
 
 [[rep]]
-goal = "Onto `derive`: from the top, `?` wraps round to the bottom."
+goal = "Onto `derive`, searching up from the top: the search wraps round to the bottom."
 start = """
 [package]
 name = "relay"
@@ -140,7 +140,7 @@ target = [8, 39]
 par = '? "d" <CR>'
 
 [[rep]]
-goal = "Onto `total` on the first line: `/` wraps from the end to the top."
+goal = "Onto `total` on the first line, searching down from the last: the search wraps to the top."
 start = """
 SELECT c.name, SUM(o.total) AS spent
 FROM customers c

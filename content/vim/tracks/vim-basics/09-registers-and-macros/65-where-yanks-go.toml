@@ -9,6 +9,7 @@ to `"1`, pushing the older ones down to `"2` ... `"9`. So after you yank and the
 the yank, and `"2p` brings back the line you deleted before the last one.
 """
 config_note = "In your LazyVim, yanky keeps a yank history too: after a put, `[y` and `]y` cycle through it."
+stars = false
 
 [[rep]]
 goal = "Yank the `timeout_ms` line, then go down and delete the legacy `timeout` line: the delete takes `\"`, so put the yank below with `\"0p`."
@@ -29,16 +30,16 @@ retries = 3
 [client.legacy]
 timeout_ms = 2500
 """
-par = 'yy G dd "\"0p"'
+par = 'yy G dd \"0p'
 
 [[rep]]
-goal = "Move `import json` to the top: delete it (it lands in `\"1`) and put it above line 1."
+goal = "Delete the `import json` line, fix `improt` with `x` and `p` (that takes `\"`), then put the deleted line at the top with `\"1P`."
 start = """
 import logging
 import os
 import sys
 import json
-import time
+improt time
 """
 cursor = [4, 1]
 expect = """
@@ -48,10 +49,10 @@ import os
 import sys
 import time
 """
-par = 'dd gg "\"1P"'
+par = 'dd fr x p gg \"1P'
 
 [[rep]]
-goal = "Delete both `println!` lines, then put them at the end in their old order: the first delete is now in `\"2`, the second in `\"1`."
+goal = "Delete both `println!` lines, then put them back together before `serve`: the first delete is now in `\"2`, the second in `\"1`."
 start = """
 fn main() {
     let cfg = Config::from_env();
@@ -66,15 +67,15 @@ expect = """
 fn main() {
     let cfg = Config::from_env();
     let db = Db::open(&cfg.db_path);
-    serve(cfg, db);
-}
     println!("cfg = {cfg:?}");
     println!("db open");
+    serve(cfg, db);
+}
 """
-par = 'dd j dd j "\"2p" "\"1p"'
+par = 'dd j dd \"2P \"1p'
 
 [[rep]]
-goal = "Delete the `profile` line, then the `debug` line, then put `profile` (now in `\"2`) at the end of `env`."
+goal = "Delete the `profile` line, then the `debug` line, then put `profile` at the end of `env`."
 start = """
 app:
   profile: dev
@@ -91,35 +92,39 @@ env:
   RUST_LOG: info
   profile: dev
 """
-par = 'dd j dd j "\"2p"'
+par = 'dd j dd j \"2p'
 
 [[rep]]
-goal = "Delete `set -x` and the first `echo`, then put `set -x` back at the end: it is in `\"2` now."
+goal = "The shebang must come first: delete `set -x`, delete the debug `echo`, then put `set -x` back under the shebang."
 start = """
 set -x
+#!/bin/sh
 echo "debug: $PWD"
 cargo build --release
-echo "debug: done"
 """
 cursor = [1, 1]
 expect = """
-cargo build --release
-echo "debug: done"
+#!/bin/sh
 set -x
+cargo build --release
 """
-par = 'dd dd j "\"2p"'
+par = 'dd j dd k \"2p'
 
 [[rep]]
-goal = "Swap the first two items: delete the first, then put it below the next."
+goal = "Move the first item to the end, after fixing the doubled `e` at the end of the last one."
 start = """
 - [ ] write tests
 - [ ] update the changelog
-- [ ] tag the release
+- [ ] tag the releasee
+
+Owner: the release team.
 """
 cursor = [1, 1]
 expect = """
 - [ ] update the changelog
-- [ ] write tests
 - [ ] tag the release
+- [ ] write tests
+
+Owner: the release team.
 """
-par = 'dd "\"1p"'
+par = 'dd j $ x \"1p'
