@@ -7,11 +7,11 @@ why = """
 `Ctrl-w c` closes the window you are in (the file stays open as a buffer), `Ctrl-w o` closes every other
 window so only this one is left, and `Ctrl-w =` makes all windows the same size again after you have resized
 some or the terminal changed. Open a split to look something up, then close it: the split should not outlive
-the question. These reps run in your Neovim; each goal ends with the exact layout and cursor.
+the question.
 """
 
 [[rep]]
-goal = "Look up the struct in a split and close it again: `Ctrl-w s`, `gg`, `Ctrl-w c`. Ends: one window, the cursor on line 8, column 9."
+goal = "You looked up the struct in the top window: close it with `Ctrl-w c`. Ends: one window, the cursor on line 8, column 9."
 start = """
 pub struct Lesson {
     pub id: String,
@@ -25,47 +25,53 @@ impl Lesson {
 }
 """
 cursor = [8, 9]
+windows = ["split", "normal! gg"]
 target = [8, 9]
-par = "<C-w>s gg <C-w>c"
-verify = false
+layout = "leaf"
+par = "<C-w>c"
 
 [[rep]]
-goal = "Four windows are open from a long session: keep only this one with `Ctrl-w o`. Ends: one window on this file, the cursor on line 2, column 5."
+goal = "Four windows are open from a long session: keep only this one with `Ctrl-w o`. Ends: one window, the cursor on line 2, column 5."
 start = """
 fn main() {
     anneal_api::serve().unwrap();
 }
 """
 cursor = [2, 5]
+windows = ["split", "vsplit", "split"]
 target = [2, 5]
+layout = "leaf"
 par = "<C-w>o"
-verify = false
 
 [[rep]]
-goal = "After the terminal was resized the three windows are uneven: even them out with `Ctrl-w =`. Ends: three windows of the same size, the cursor still on line 3, column 3."
+goal = "The three stacked windows are uneven: even them out with `Ctrl-w =`. Ends: three windows of the same height, the cursor still on line 3, column 3."
 start = """
 # Progress
 
 - Vim Basics: sections 01 to 12 written
 """
 cursor = [3, 3]
+windows = ["split", "split", "resize 3"]
 target = [3, 3]
+layout = ["col", ["leaf", "leaf", "leaf"]]
+equal = true
 par = "<C-w>="
-verify = false
 
 [[rep]]
-goal = "Open a side-by-side split, move into the right window and close it. Ends: one window, the new left one, the cursor on line 2, column 5."
+goal = "Three windows side by side; you are in the left one. Close the window on the far right. Ends: two windows side by side, the cursor in the right one of them on line 2, column 5."
 start = """
 def test_parse_port():
     assert parse_port("8080") == 8080
 """
 cursor = [2, 5]
+windows = ["vsplit", "vsplit"]
 target = [2, 5]
-par = "<C-w>v <C-w>l <C-w>c"
-verify = false
+layout = ["row", ["leaf", "leaf"]]
+end_window = 2
+par = "<C-w>l <C-w>l <C-w>c"
 
 [[rep]]
-goal = "Copy the header row from the top through a split that you close again, and put it below the cursor. Ends: one window, the header repeated as line 6, the cursor on it."
+goal = "The top window shows the header row; copy it, close that window, and put the header below the cursor in the window that stays. Ends: one window, the header repeated as line 6."
 start = """
 id,name,email
 1,ada,ada@example.com
@@ -74,6 +80,7 @@ id,name,email
 4,ken,ken@example.com
 """
 cursor = [5, 1]
+windows = ["split", "normal! gg"]
 expect = """
 id,name,email
 1,ada,ada@example.com
@@ -82,15 +89,17 @@ id,name,email
 4,ken,ken@example.com
 id,name,email
 """
-par = "<C-w>s gg yy <C-w>c p"
-verify = false
+layout = "leaf"
+par = "yy <C-w>c p"
 
 [[rep]]
-goal = "Split side by side, then split the new window stacked, then get back to one window. Ends: one window on this file, the cursor on line 1, column 30."
+goal = "Two windows side by side, the left one squeezed narrow: make them the same width again. Ends: two windows side by side of the same width, the cursor in the left one on line 1, column 30."
 start = """
 export const routes = ["/", "/rust", "/dsa", "/vim"];
 """
 cursor = [1, 30]
+windows = ["vsplit", "vertical resize 20"]
 target = [1, 30]
-par = "<C-w>v <C-w>s <C-w>o"
-verify = false
+layout = ["row", ["leaf", "leaf"]]
+equal = true
+par = "<C-w>="

@@ -13,6 +13,7 @@
 local inp, outp = arg[1], arg[2]
 local reps = vim.json.decode(io.open(inp):read("a"), { luanil = { object = true, array = true } })
 local results = {}
+vim.o.columns = 160 -- the same screen as run_reps.lua
 vim.o.showmode = false
 vim.o.showtabline = 0
 vim.o.shortmess = vim.o.shortmess .. "s"

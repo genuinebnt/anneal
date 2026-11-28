@@ -6,12 +6,12 @@ guided = 3
 why = """
 `gf` opens the file whose name is under the cursor, looked up next to the current file and in the working
 directory (the `path` option); `Ctrl-w f` opens it in a new split instead, so the file you came from stays in
-view. It is a jump, so `Ctrl-o` (or `Ctrl-^`) brings you back, and the cursor can be anywhere on the path. These
-reps run in your Neovim; each goal ends with the exact result.
+view. It is a jump, so `Ctrl-o` (or `Ctrl-^`) brings you back, and the cursor can be anywhere on the path.
 """
 
 [[rep]]
-goal = "Open the query file with `gf`, then come back with `Ctrl-o`. Ends: this file, the cursor on line 1, column 45; `src/sql/attempts.sql` is loaded as a buffer."
+goal = "Open the query file with `gf`, then come back with `Ctrl-o`. Ends: this file, the cursor on line 1, column 45, with `src/sql/attempts.sql` the alternate file."
+file = "src/stats.rs"
 start = """
 let rows = sqlx::query(include_str!("sql/attempts.sql"))
     .fetch_all(&pool)
@@ -19,11 +19,18 @@ let rows = sqlx::query(include_str!("sql/attempts.sql"))
 """
 cursor = [1, 45]
 target = [1, 45]
+end_file = "src/stats.rs"
+end_alternate = "src/sql/attempts.sql"
 par = "gf <C-o>"
-verify = false
+
+[rep.files]
+"src/sql/attempts.sql" = """
+SELECT lesson, keys, ms FROM attempts;
+"""
 
 [[rep]]
-goal = "Open the stylesheet in a split with `Ctrl-w f`. Ends: two stacked windows, `Card.module.css` in the new top one with the cursor on line 1, column 1, this component below."
+goal = "Open the stylesheet in a split with `Ctrl-w f`. Ends: two stacked windows, `src/Card.module.css` in the new top one with the cursor, the component below."
+file = "src/Card.tsx"
 start = """
 import styles from "./Card.module.css";
 
@@ -32,30 +39,51 @@ export function Card({ title }: { title: string }) {
 }
 """
 cursor = [1, 24]
+end_file = "src/Card.module.css"
+layout = ["col", ["src/Card.module.css", "src/Card.tsx"]]
 par = "<C-w>f"
-verify = false
+
+[rep.files]
+"src/Card.module.css" = """
+.card { padding: 1rem; }
+"""
 
 [[rep]]
-goal = "Follow the path in the docs with `gf`, then flip back with `Ctrl-^`. Ends: this file, the cursor on line 1, column 10, `docs/DEPLOY.md` the alternate file."
+goal = "Follow the path in the notes with `gf`, then flip back with `Ctrl-^`. Ends: this file, the cursor on line 1, column 10, with `docs/DEPLOY.md` the alternate file."
+file = "NOTES.md"
 start = """
 Read docs/DEPLOY.md before you ship, and take a backup first.
 """
 cursor = [1, 10]
 target = [1, 10]
+end_file = "NOTES.md"
+end_alternate = "docs/DEPLOY.md"
 par = "gf <C-^>"
-verify = false
+
+[rep.files]
+"docs/DEPLOY.md" = """
+# Deploy
+"""
 
 [[rep]]
 goal = "Open the settings file the comment names. Ends: the window shows `config/anneal.toml`, the cursor on line 1, column 1."
+file = "settings.py"
 start = """
-# Settings are read from config/anneal.toml, then from the environment.
+# Settings are read from config/anneal.toml and then from the environment.
 """
 cursor = [1, 1]
+target = [1, 1]
+end_file = "config/anneal.toml"
 par = "f/ gf"
-verify = false
+
+[rep.files]
+"config/anneal.toml" = """
+port = 8080
+"""
 
 [[rep]]
-goal = "Read the lexer the comment names in a split, then close the split. Ends: one window on this file, the cursor on line 1, column 21."
+goal = "Open the lexer the comment names in a split above, and go back down to this file. Ends: two stacked windows, `src/lex.rs` on top, the cursor below in this file on line 1, column 21."
+file = "src/main.rs"
 start = """
 // lexer lives in src/lex.rs
 mod lex;
@@ -63,16 +91,29 @@ mod parse;
 """
 cursor = [1, 21]
 target = [1, 21]
-par = "<C-w>f <C-w>c"
-verify = false
+layout = ["col", ["src/lex.rs", "src/main.rs"]]
+end_window = 2
+par = "<C-w>f <C-w>j"
+
+[rep.files]
+"src/lex.rs" = """
+pub fn lex(input: &str) -> Vec<Token> { todo!() }
+"""
 
 [[rep]]
-goal = "Open the imported component in a split, then keep only that window. Ends: one window showing `./Card.tsx` (next to this file), the cursor on line 1, column 1."
+goal = "Open the imported component in a split, then keep only that window. Ends: one window showing `src/Card.tsx`."
+file = "src/Home.tsx"
 start = """
 import { Card } from "./Card.tsx";
 
 export const Home = () => <Card title="anneal" />;
 """
 cursor = [1, 25]
+end_file = "src/Card.tsx"
+layout = "src/Card.tsx"
 par = "<C-w>f <C-w>o"
-verify = false
+
+[rep.files]
+"src/Card.tsx" = """
+export function Card({ title }: { title: string }) { return title; }
+"""

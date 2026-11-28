@@ -6,12 +6,13 @@ guided = 3
 why = """
 Every file you open stays loaded as a buffer, even when no window shows it. `:ls` lists them with numbers, `:b`
 followed by any unique part of a name (`:b rout` for `src/routes.rs`) or a number (`:b3`) switches to one, and
-`Ctrl-^` flips back to the file you were in before, the alternate file (`#` in `:ls`). These reps run in your
-Neovim with the named files already open; each goal ends with the exact result.
+`Ctrl-^` flips back to the file you were in before, the alternate file (`#` in `:ls`). In these reps the other
+files named in the goal are already open.
 """
 
 [[rep]]
-goal = "List the buffers with `:ls`, then switch to `src/routes.rs` with `:b rout`. Ends: the window shows `src/routes.rs` where you last left it, and `src/main.rs` is the alternate file."
+goal = "`:ls` shows `src/routes.rs` among the open buffers: switch to it with `:b rout`. Ends: the window shows `src/routes.rs`, with `src/main.rs` the alternate file."
+file = "src/main.rs"
 start = """
 fn main() {
     let app = anneal_api::app();
@@ -19,32 +20,56 @@ fn main() {
 }
 """
 cursor = [2, 9]
-par = ': "ls" <CR> : "b rout" <CR>'
-verify = false
+end_file = "src/routes.rs"
+end_alternate = "src/main.rs"
+par = ': "b rout" <CR>'
+
+[rep.files]
+"src/routes.rs" = """
+pub fn app() -> Router {
+    Router::new().route("/health", get(health))
+}
+"""
 
 [[rep]]
-goal = "You came here from `config.rs`: go back with `Ctrl-^`, then return with `Ctrl-^`. Ends: this file, the cursor on line 2, column 25, `config.rs` the alternate file."
+goal = "You came here from `src/config.rs`: flip back to it with `Ctrl-^`. Ends: the window shows `src/config.rs`, with `src/app.rs` the alternate file."
+file = "src/app.rs"
+alternate = "src/config.rs"
 start = """
 pub fn app() -> Router {
     Router::new().route("/health", get(health))
 }
 """
 cursor = [2, 25]
-target = [2, 25]
-par = "<C-^> <C-^>"
-verify = false
+end_file = "src/config.rs"
+end_alternate = "src/app.rs"
+par = "<C-^>"
+
+[rep.files]
+"src/config.rs" = """
+pub struct Config {
+    pub port: u16,
+}
+"""
 
 [[rep]]
-goal = "`:ls` shows `sql/attempts.sql` as buffer 3: switch to it with `:b3`. Ends: the window shows `sql/attempts.sql`, this file is the alternate."
+goal = "Switch to the query this code includes, open as a buffer, by the start of its file name: `:b att`. Ends: the window shows `src/sql/attempts.sql`."
+file = "src/stats.rs"
 start = """
 let rows = sqlx::query_as::<_, Attempt>(include_str!("sql/attempts.sql"))
 """
 cursor = [1, 5]
-par = ': "ls" <CR> : "b3" <CR>'
-verify = false
+end_file = "src/sql/attempts.sql"
+par = ': "b att" <CR>'
+
+[rep.files]
+"src/sql/attempts.sql" = """
+SELECT lesson, keys, ms FROM attempts ORDER BY id DESC;
+"""
 
 [[rep]]
-goal = "Copy the first line of the open `tests/parse.rs` (it is `use crate::parse::parse;`) above line 1 here. Ends: that line is line 1 of this file, the cursor on it."
+goal = "Copy the first line of the open `tests/parse.rs` above line 1 here. Ends: `use crate::parse::parse;` is line 1 of this file, which is in the window."
+file = "src/lib.rs"
 start = """
 mod parse;
 mod lex;
@@ -55,11 +80,22 @@ use crate::parse::parse;
 mod parse;
 mod lex;
 """
+end_file = "src/lib.rs"
 par = ': "b test" <CR> yy <C-^> P'
-verify = false
+
+[rep.files]
+"tests/parse.rs" = """
+use crate::parse::parse;
+
+#[test]
+fn parses_a_number() {
+    assert!(parse("1").is_ok());
+}
+"""
 
 [[rep]]
-goal = "In the open `models.py`, line 5 is a leftover `print(\"loaded\")`: delete it and come back here. Ends: `models.py` without that line, the cursor back here on line 4, column 11."
+goal = "In the open `models.py`, line 5 is a leftover debug print: delete it and come back here. Ends: `models.py` without that line, the cursor back here on line 4, column 11."
+file = "main.py"
 start = """
 from models import User
 
@@ -68,23 +104,47 @@ def main():
 """
 cursor = [4, 11]
 target = [4, 11]
+end_file = "main.py"
 par = ': "b mod" <CR> 5G dd <C-^>'
-verify = false
+
+[rep.files]
+"models.py" = """
+class User:
+    @classmethod
+    def count(cls):
+        return len(cls.all())
+print("loaded")
+"""
+
+[rep.expect_files]
+"models.py" = """
+class User:
+    @classmethod
+    def count(cls):
+        return len(cls.all())
+"""
 
 [[rep]]
-goal = "The buffer you came from, `routes.rs`, has its cursor on the line `.route(\"/health\", get(health))`: copy that path into the empty string. Ends: `get(\"/health\")` here, the cursor on its last `h`."
+goal = "The file you came from, `src/routes.rs`, has the route path on its first line: copy that path into the empty string here. Ends: `get(\"/health\")` in this file, which is in the window."
+file = "tests/health.rs"
+alternate = "src/routes.rs"
 start = """
 #[tokio::test]
 async fn health_is_ok() {
     let res = app().oneshot(get("")).await.unwrap();
 }
 """
-cursor = [3, 33]
+cursor = [3, 34]
 expect = """
 #[tokio::test]
 async fn health_is_ok() {
     let res = app().oneshot(get("/health")).await.unwrap();
 }
 """
+end_file = "tests/health.rs"
 par = '<C-^> yi" <C-^> P'
-verify = false
+
+[rep.files]
+"src/routes.rs" = """
+    .route("/health", get(health))
+"""

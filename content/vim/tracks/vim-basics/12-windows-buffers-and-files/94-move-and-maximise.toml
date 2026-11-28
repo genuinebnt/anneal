@@ -7,23 +7,25 @@ why = """
 Capital letters move the window itself: `Ctrl-w H` puts it on the far left at full height, `Ctrl-w J` at the
 bottom at full width, `K` at the top and `L` on the right, so a stacked split becomes a side-by-side one in one
 key. `Ctrl-w T` takes the window out into a new tab, and `Ctrl-w _` and `Ctrl-w |` make it as tall or as wide
-as it can be. These reps run in your Neovim; each goal ends with the exact layout and cursor.
+as it can be; `Ctrl-w =` evens them out again.
 """
 
 [[rep]]
-goal = "Turn a stacked split into a side-by-side one: `Ctrl-w s`, then `Ctrl-w L`. Ends: two windows side by side, the cursor in the right one on line 2, column 5."
+goal = "Two stacked windows; you are in the top one. Make them side by side with `Ctrl-w L`. Ends: two windows side by side, the cursor in the right one on line 2, column 5."
 start = """
 fn lerp(a: f32, b: f32, t: f32) -> f32 {
     a + (b - a) * t
 }
 """
 cursor = [2, 5]
+windows = ["split"]
 target = [2, 5]
-par = "<C-w>s <C-w>L"
-verify = false
+layout = ["row", ["leaf", "leaf"]]
+end_window = 2
+par = "<C-w>L"
 
 [[rep]]
-goal = "Give the test the whole height for a moment, then even out: `Ctrl-w s`, `Ctrl-w _`, `Ctrl-w =`. Ends: two stacked windows of the same height, the cursor in the top one on line 3, column 9."
+goal = "Two stacked windows: give the top one, the test, the whole height with `Ctrl-w _`. Ends: the top window as tall as it can be, the other one squeezed, the cursor on line 3, column 9."
 start = """
 #[test]
 fn golf_par_is_easy() {
@@ -32,49 +34,61 @@ fn golf_par_is_easy() {
 }
 """
 cursor = [3, 9]
+windows = ["split"]
 target = [3, 9]
-par = "<C-w>s <C-w>_ <C-w>="
-verify = false
+layout = ["col", ["leaf", "leaf"]]
+end_window = 1
+equal = false
+par = "<C-w>_"
 
 [[rep]]
-goal = "Take a split out into its own tab: `Ctrl-w v`, then `Ctrl-w T`. Ends: two tabs, each with one window on this file; the cursor in the new tab on line 1, column 1."
+goal = "Two windows side by side: take the one you are in out into its own tab with `Ctrl-w T`. Ends: two tabs, each with one window on this file, the cursor in the new tab on line 1, column 1."
 start = """
 SELECT lesson, avg(ms) FROM attempts GROUP BY lesson;
 """
 cursor = [1, 1]
+windows = ["vsplit"]
 target = [1, 1]
-par = "<C-w>v <C-w>T"
-verify = false
+tabs = 2
+layout = "leaf"
+par = "<C-w>T"
 
 [[rep]]
-goal = "From one window, end with two stacked windows where the one you are in is at the bottom at full width. Ends: the cursor in the bottom window on line 2, column 1."
+goal = "Two windows side by side; you are in the left one. Send it to the bottom at full width. Ends: two stacked windows, the cursor in the bottom one on line 2, column 1."
 start = """
 [profile.release]
 lto = true
 codegen-units = 1
 """
 cursor = [2, 1]
+windows = ["vsplit"]
 target = [2, 1]
-par = "<C-w>v <C-w>J"
-verify = false
+layout = ["col", ["leaf", "leaf"]]
+end_window = 2
+par = "<C-w>J"
 
 [[rep]]
-goal = "Split side by side, make the left window as wide as it can be to read the long line, then even both out. Ends: two windows side by side of the same width, the cursor in the left one on line 1, column 7."
+goal = "Two windows side by side; widen the left one as far as it goes to read the long line. Ends: the left window as wide as it can be, the cursor in it on line 1, column 7."
 start = """
 const longLine = "a line too long to read in half a screen, so widen the window for a moment";
 """
 cursor = [1, 7]
+windows = ["vsplit"]
 target = [1, 7]
-par = "<C-w>v <C-w>| <C-w>="
-verify = false
+layout = ["row", ["leaf", "leaf"]]
+end_window = 1
+equal = false
+par = "<C-w>|"
 
 [[rep]]
-goal = "Split side by side, move the new window to the top at full width, and finish in the window below it. Ends: two stacked windows, the cursor in the bottom one on line 1, column 7."
+goal = "Two windows side by side; you are in the left one. Move it to the top at full width. Ends: two stacked windows, the cursor in the top one on line 1, column 7."
 start = """
 - [ ] write the window lessons
 - [ ] mock up the Vim page
 """
 cursor = [1, 7]
+windows = ["vsplit"]
 target = [1, 7]
-par = "<C-w>v <C-w>K <C-w>j"
-verify = false
+layout = ["col", ["leaf", "leaf"]]
+end_window = 1
+par = "<C-w>K"

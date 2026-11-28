@@ -22,7 +22,8 @@ pub fn parse(input: &str) -> Result<Expr, ParseError> {
 cursor = [1, 8]
 target = [1, 8]
 par = "<C-w>v"
-verify = false
+layout = ["row", ["leaf", "leaf"]]
+end_window = 1
 
 [[rep]]
 goal = "Split with `Ctrl-w s`, read the imports with `gg` in the new top window, then go back down with `Ctrl-w j`. Ends: two stacked windows, the top one at line 1, the cursor in the bottom one on line 6, column 5."
@@ -38,7 +39,8 @@ pub struct Manifest {
 cursor = [6, 5]
 target = [6, 5]
 par = "<C-w>s gg <C-w>j"
-verify = false
+layout = ["col", ["leaf", "leaf"]]
+end_window = 2
 
 [[rep]]
 goal = "Copy the `use` line into the tests through a split: `Ctrl-w s`, `gg`, `yy`, `Ctrl-w j`, `P`. Ends: two stacked windows, the `use` line copied above `#[test]`, the cursor on it in the bottom window (line 8, column 1)."
@@ -73,7 +75,8 @@ use std::time::Duration;
 }
 """
 par = "<C-w>s gg yy <C-w>j P"
-verify = false
+layout = ["col", ["leaf", "leaf"]]
+end_window = 2
 
 [[rep]]
 goal = "Open a second window on this file to the right and finish in it. Ends: two windows side by side, the cursor in the right one on line 2, column 5."
@@ -85,10 +88,11 @@ export function sum(xs: number[]): number {
 cursor = [2, 5]
 target = [2, 5]
 par = "<C-w>v <C-w>l"
-verify = false
+layout = ["row", ["leaf", "leaf"]]
+end_window = 2
 
 [[rep]]
-goal = "Keep this window on the table and show the end of the file in a window below it. Ends: two stacked windows, the bottom one on the last line, the cursor back in the top one on line 1, column 14."
+goal = "Keep this window on the table and look at the end of the file in a window below it. Ends: two stacked windows, the cursor in the bottom one on the last line, column 14."
 start = """
 CREATE TABLE attempts (
     id bigserial PRIMARY KEY,
@@ -99,9 +103,10 @@ CREATE TABLE attempts (
 -- read by stats.rs
 """
 cursor = [1, 14]
-target = [1, 14]
-par = "<C-w>s <C-w>j G <C-w>k"
-verify = false
+target = [7, 14]
+par = "<C-w>s <C-w>j G"
+layout = ["col", ["leaf", "leaf"]]
+end_window = 2
 
 [[rep]]
 goal = "Make three windows on this file: two stacked on the left, one on the right. Ends: three windows, the cursor in the right one on line 2, column 1."
@@ -112,4 +117,5 @@ port = 8080
 cursor = [2, 1]
 target = [2, 1]
 par = "<C-w>v <C-w>s <C-w>l"
-verify = false
+layout = ["row", [["col", ["leaf", "leaf"]], "leaf"]]
+end_window = 3
