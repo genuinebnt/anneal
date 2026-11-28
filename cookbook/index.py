@@ -1,12 +1,20 @@
 #!/usr/bin/env python3
 """Generate chapter READMEs (examples/<chapter>/README.md) and the root INDEX.md (chapters, quick-find tasks, crate index).
 Usage:  python3 index.py        (re-run after adding or moving examples; see also gen_manifest.py)"""
-import collections, os
+import collections, os, sys
+import layout
 from layout import CHAPTERS, parse, folder_for, all_files
 
-files = [parse(f) for f in all_files() if f.count("/") == 2]
+# single files sit two levels down (examples/<chapter>/<name>.rs); a split example is its crate's src/lib.rs
+files = [parse(f) for f in all_files() if f.count("/") == 2 or f.startswith("crates/")]
 by_id = {d["id"]: d for d in files}
-chapter_of = {d["id"]: d["path"].split("/")[1] for d in files}
+# the header number is the example's id here (r12, c16): two files with one number would hide one of them
+seen = {}
+for d in files:
+    if d["id"] in seen:
+        sys.exit(f"index.py: {seen[d['id']]} and {d['path']} both use number {d['id']} (`//! RECIPE/CAPSTONE NN`); give one a free number")
+    seen[d["id"]] = d["path"]
+chapter_of = {d["id"]: layout.chapter_of(d) for d in files}
 
 # "I want to ..." quick find (ids are validated; unknown ids are skipped with a warning)
 QUICK = [
@@ -76,6 +84,9 @@ QUICK = [
 
 LEVEL_ORDER = {"simple": 0, "intermediate": 1, "advanced": 2, "capstone": 3}
 def link(d, base=""):
+    """A link to an example from INDEX.md (base "examples/"): a single file, or the crate a split example became."""
+    if d["href"] != d["path"]:
+        return f"[`{d['name']}`]({d['href']})"
     return f"[`{d['name']}`]({base}{chapter_of[d['id']]}/{d['file']})"
 
 # --- chapter READMEs ---
@@ -86,6 +97,11 @@ for folder, title, intro in CHAPTERS:
     out = [f"# {title}", "", intro, "", "Run any recipe from the `cookbook/` directory: `cargo run --release --example <name>` "
            "(the name is the file name without `.rs`). Each file starts with a header: what it shows, `LEVEL`, `COMMON USES` and `Read:` links.", "",
            f"{len(items)} examples.", "", "| Example | What it shows | Level | Common uses | Crates |", "|---|---|---|---|---|"]
+    split = [d for d in items if d["href"] != d["path"]]
+    if split:
+        # an example split into a crate is run by its package name; its checks are its tests
+        out[out.index(f"{len(items)} examples.")] += (" A link to a folder is an example split into a crate under `crates/`: run it with "
+                                                     "`cargo run --release -p <crate>` and check it with `cargo test -p <crate>`.")
     for d in items:
         crates = ", ".join(d["crates"]) if d["crates"] else "std only"
         common = d.get("common", "").replace("|", "/")
@@ -134,7 +150,7 @@ for lvl in ["simple", "intermediate", "advanced", "capstone"]:
 o += ["## Old id lookup", "", "Recipes were first numbered (`RECIPE NN` in each header). Files are now named by topic; this maps the old id to the file.", "",
       "| id | example | chapter |", "|---|---|---|"]
 for d in sorted(files, key=lambda d: (d["id"][0], d["num"])):
-    o.append(f"| {d['id']} | [`{d['name']}`](examples/{chapter_of[d['id']]}/{d['file']}) | {chapter_of[d['id']]} |")
+    o.append(f"| {d['id']} | {link(d, 'examples/')} | {chapter_of[d['id']]} |")
 open("INDEX.md", "w").write("\n".join(o))
 print(f"{len(files)} examples, {len([c for c in CHAPTERS if any(chapter_of[d['id']] == c[0] for d in files)])} chapters")
 

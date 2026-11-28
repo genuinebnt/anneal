@@ -28,4 +28,4 @@ About 4 weeks.
 | 2.4 | [`hnsw_lite`](../../examples/search_vectors/hnsw_lite.rs) · advanced | Graph index. |
 | 2.5 | [`vamana_diskann_lite`](../../examples/search_vectors/vamana_diskann_lite.rs) · advanced | Disk-friendly graph. |
 | 2.6 | [`minhash_simhash_lsh`](../../examples/data_structures/minhash_simhash_lsh.rs) · advanced | Near duplicates. |
-| 2.7 | `mini_vector_database` 🔜 | Capstone (planned). |
+| 2.7 | [`mini_vector_database`](../../examples/search_vectors/mini_vector_database.rs) · capstone | Capstone (planned). |

@@ -213,9 +213,6 @@ path = "examples/capstones/tiny_sql_engine.rs"
 name = "toy_filesystem"
 path = "examples/capstones/toy_filesystem.rs"
 [[example]]
-name = "toy_language_interpreter"
-path = "examples/capstones/toy_language_interpreter.rs"
-[[example]]
 name = "typeahead_service"
 path = "examples/capstones/typeahead_service.rs"
 [[example]]

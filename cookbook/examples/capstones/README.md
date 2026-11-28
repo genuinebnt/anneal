@@ -4,7 +4,7 @@
 
 Run any recipe from the `cookbook/` directory: `cargo run --release --example <name>` (the name is the file name without `.rs`). Each file starts with a header: what it shows, `LEVEL`, `COMMON USES` and `Read:` links.
 
-16 examples.
+16 examples. A link to a folder is an example split into a crate under `crates/`: run it with `cargo run --release -p <crate>` and check it with `cargo test -p <crate>`.
 
 | Example | What it shows | Level | Common uses | Crates |
 |---|---|---|---|---|
@@ -22,5 +22,5 @@ Run any recipe from the `cookbook/` directory: `cargo run --release --example <n
 | [`ray_tracer`](ray_tracer.rs) | a Whitted + path-tracing ray tracer with BVH, glass, soft shadows, depth of field and PNG output | capstone | film and product-visualisation offline renderers (the same ideas as PBRT/Cycles), game-engine lightmap | std only |
 | [`mini_http_server_thread_pool`](mini_http_server_thread_pool.rs) | a mini multithreaded HTTP/1.1 server from scratch on std::net (thread pool, keep-alive, pipelining, router, static files) | capstone | the shape of Apache's worker MPM, Tomcat's connector (acceptor + executor + bounded accept queue), | tokio |
 | [`typeahead_service`](typeahead_service.rs) | a type-ahead service (axum): prefix trie + trigram typo index, merged ranking, LRU cache, live updates | capstone | search-as-you-type in e-commerce, IDE/command palettes, address and contact pickers, "frecency" ranking | axum, reqwest, serde, serde-json, tokio |
-| [`mini_redis`](mini_redis.rs) | a mini Redis: RESP2 over TCP, five data types, expiry, pub/sub, transactions, AOF + snapshots | capstone | Redis is used as a cache (GET/SET with TTL), a session store, a job/message queue (lists, BLPOP), a rate limiter | crossbeam-channel, parking-lot, tokio |
-| [`toy_language_interpreter`](toy_language_interpreter.rs) | a Lox-style scripting language: scanner, Pratt/recursive-descent parser, resolver, tree-walk interpreter AND a bytecode VM, differentially tested | capstone | game/engine scripting, configuration DSLs, rule engines, formula languages, teaching compilers; the same stages appear in | std only |
+| [`mini_redis`](mini_redis.rs) | a mini Redis: RESP2 over TCP, five data types, expiry, pub/sub, transactions, AOF + snapshots | capstone |  | crossbeam-channel, parking-lot, tokio |
+| [`toy_language_interpreter`](../../crates/cb-toy-language-interpreter/) | a Lox-style scripting language: scanner, Pratt/recursive-descent parser, resolver, tree-walk interpreter AND a bytecode VM, differentially tested | capstone | game/engine scripting, configuration DSLs, rule engines, formula languages, teaching compilers; the same stages appear in | std only |

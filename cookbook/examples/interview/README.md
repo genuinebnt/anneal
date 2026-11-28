@@ -4,7 +4,7 @@ Common Rust conceptual questions and coding questions (lists, trees, tries, cach
 
 Run any recipe from the `cookbook/` directory: `cargo run --release --example <name>` (the name is the file name without `.rs`). Each file starts with a header: what it shows, `LEVEL`, `COMMON USES` and `Read:` links.
 
-15 examples.
+18 examples.
 
 | Example | What it shows | Level | Common uses | Crates |
 |---|---|---|---|---|
@@ -23,3 +23,6 @@ Run any recipe from the `cookbook/` directory: `cargo run --release --example <n
 | [`tries_core_questions`](tries_core_questions.rs) | trie interview questions in Rust: three ways to build a trie, wildcards, prefix tricks, autocomplete, radix tries, Unicode | intermediate | autocomplete/typeahead, spell checkers, T9 keypads, dictionary lookups, IP longest-prefix routing, search suggestions, word games. | std only |
 | [`tries_advanced_questions`](tries_advanced_questions.rs) | advanced trie interview questions in Rust: Word Search II, XOR tries, Aho-Corasick streams, prefix+suffix search, palindrome pairs, word squares | advanced | boggle/crossword solvers, XOR maximization, log/keyword scanning (Aho-Corasick), autocomplete state machines, path trees, palindromic word pairs. | std only |
 | [`implement_std_from_scratch`](implement_std_from_scratch.rs) | "implement it yourself" Rust questions: Vec, Box, Rc/Weak, HashMap, String, iterator adapters, Mutex, scope, Cow, errors, operators | advanced | understanding std containers, writing custom collections and smart pointers, lock primitives, library-style iterator and operator APIs. | std only |
+| [`intervals_greedy_bit_questions`](intervals_greedy_bit_questions.rs) | interval, greedy and bit-manipulation interview questions in Rust (sort + sweep, exchange arguments, XOR/mask tricks), each checked against a brute-force oracle | intermediate | calendar and meeting-room booking, merging log or time windows, capacity planning (car pooling, rooms), schedulers and cooldown queues, parity/chec... | std only |
+| [`concurrency_interview_questions`](concurrency_interview_questions.rs) | concurrency interview questions: blocking queue, rate limiter, LRU, RW lock, philosophers, barriers, pools, orderings, Send/Sync | advanced | every primitive here is something production code re-implements or wraps: bounded channels, token buckets in API gateways, sharded caches, thread p... | tokio |
+| [`systems_design_in_code`](systems_design_in_code.rs) | "design it, then code the core": 16 systems-design questions, each with requirements, numbers, a tested core and failure modes | advanced | URL shorteners, API gateways (rate limits), Memcached/Redis clusters, WAL-backed stores, SQS-style queues, notification pipelines, autocomplete, cr... | std only |

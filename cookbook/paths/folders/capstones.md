@@ -18,5 +18,5 @@ Ordered simple -> intermediate -> advanced (then alphabetical). Skim `Use in:` a
 | 12 | [`search_engine`](../../examples/capstones/search_engine.rs) | capstone | search_engine |
 | 13 | [`tiny_sql_engine`](../../examples/capstones/tiny_sql_engine.rs) | capstone | tiny_sql_engine |
 | 14 | [`toy_filesystem`](../../examples/capstones/toy_filesystem.rs) | capstone | toy_filesystem |
-| 15 | [`toy_language_interpreter`](../../examples/capstones/toy_language_interpreter.rs) | capstone | toy_language_interpreter |
+| 15 | [`toy_language_interpreter`](../../crates/cb-toy-language-interpreter/) | capstone | toy_language_interpreter |
 | 16 | [`typeahead_service`](../../examples/capstones/typeahead_service.rs) | capstone | typeahead_service |

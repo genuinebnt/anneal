@@ -1835,7 +1835,7 @@
      "examples/capstones/search_engine.rs",
      "examples/capstones/tiny_sql_engine.rs",
      "examples/capstones/toy_filesystem.rs",
-     "examples/capstones/toy_language_interpreter.rs",
+     "crates/cb-toy-language-interpreter",
      "examples/capstones/typeahead_service.rs"
     ]
    },

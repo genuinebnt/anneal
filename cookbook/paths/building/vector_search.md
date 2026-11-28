@@ -12,7 +12,7 @@ Use this when you have a real project in front of you. For each stage: **attempt
 |---|---|---|
 | 1.1 | [`knn_bruteforce`](../../examples/search_vectors/knn_bruteforce.rs) · intermediate | Baseline. |
 | 1.2 | [`simd_intrinsics`](../../examples/perf/simd_intrinsics.rs) · advanced | Fast distance kernels. |
-| 1.3 | `vector_distance_kernels_simd` 🔜 | Distance kernels (planned). |
+| 1.3 | [`vector_distance_kernels_simd`](../../examples/search_vectors/vector_distance_kernels_simd.rs) · intermediate | Distance kernels (planned). |
 
 ### Step 2: Indexes
 
@@ -31,7 +31,7 @@ Use this when you have a real project in front of you. For each stage: **attempt
 
 | # | Recipe | Why here |
 |---|---|---|
-| 3.1 | `scalar_binary_quantization_rescoring` 🔜 | Rescoring (planned). |
-| 3.2 | `filtered_ann_hybrid_search` 🔜 | Filters and hybrid (planned). |
-| 3.3 | `mini_vector_database` 🔜 | Capstone (planned). |
+| 3.1 | [`scalar_binary_quantization_rescoring`](../../examples/search_vectors/scalar_binary_quantization_rescoring.rs) · intermediate | Rescoring (planned). |
+| 3.2 | [`filtered_ann_hybrid_search`](../../examples/search_vectors/filtered_ann_hybrid_search.rs) · advanced | Filters and hybrid (planned). |
+| 3.3 | [`mini_vector_database`](../../examples/search_vectors/mini_vector_database.rs) · capstone | Capstone (planned). |
 | 3.4 | [`trigram_index`](../../examples/search_vectors/trigram_index.rs) · advanced | Hybrid keyword leg. |

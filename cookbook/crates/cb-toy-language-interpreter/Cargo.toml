@@ -1,0 +1,16 @@
+[package]
+name = "cb-toy-language-interpreter"
+version = "0.1.0"
+edition = "2024"
+description = "A Lox-style scripting language: scanner, Pratt/recursive-descent parser, resolver, tree-walk interpreter AND a bytecode VM, differentially tested (std only)."
+publish = false
+
+[lib]
+name = "toy_language_interpreter"
+
+# This crate was split from the single example file examples/capstones/toy_language_interpreter.rs. The cookbook's tools
+# (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's address
+# stay the same.
+[package.metadata.cookbook]
+example = "toy_language_interpreter"
+chapter = "capstones"

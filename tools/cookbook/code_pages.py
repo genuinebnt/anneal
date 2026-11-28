@@ -1,8 +1,11 @@
 """Pages for the code in `cookbook/`: one per example file and one per multi-file project. The code is not copied into
 the page: the page names the files (`code = [...]`, relative to `cookbook/`) and its text is the file's own notes."""
-import pathlib, re
+import pathlib, re, sys
 
 import notes as layout
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "cookbook"))
+import split_meta  # noqa: E402  (cookbook/split_meta.py)
 
 KINDS = {"RECIPE": "recipe", "CAPSTONE": "capstone", "INTERVIEW": "questions"}
 # notes that start with one of these, in capitals, are sections of their own
@@ -209,6 +212,19 @@ def read_notes(text, stem):
     return dict(kind=kind, title=title, lede=lede, level=level, run=run, sections=sections, sources=sources)
 
 
+def split_example(root, entry):
+    """The old name of an example that was split into a crate, when an outline recipe names that crate (`crates/<name>`);
+    None for a single file. It is `example` in the crate's [package.metadata.cookbook] table (read by
+    cookbook/split_meta.py, the one reader every tool shares), so the page keeps the address it had as one file, and the
+    notes come from the crate's src/lib.rs, which keeps the file's header."""
+    if not entry.startswith("crates/"):
+        return None
+    table = split_meta.metadata(root / entry)
+    if table is None:
+        raise SystemExit(f"{entry}: a recipe that is a crate needs `example = \"...\"` in its [package.metadata.cookbook]")
+    return table["example"]
+
+
 def crate_files(root, name):
     base = root / "crates" / name
     keep = []
@@ -218,7 +234,13 @@ def crate_files(root, name):
             keep.append(rel.as_posix())
     # the code first, then what describes it
     first = ["src/lib.rs", "src/main.rs", "README.md", "Cargo.toml"]
-    keep.sort(key=lambda f: (first.index(f) if f in first else len(first), f))
+    # a split example's README lists its files in reading order (`src/lexer.rs`, ...): the viewer shows them in that order
+    readme = base / "README.md"
+    order = []
+    if split_meta.metadata(base) is not None and readme.exists():
+        order = [f for f in re.findall(r"`((?:src|tests)/[\w/.-]+\.rs)`", readme.read_text()) if f in keep and f not in first]
+        order = list(dict.fromkeys(order))
+    keep.sort(key=lambda f: (first.index(f) if f in first else len(first), order.index(f) if f in order else len(order), f))
     return [f"crates/{name}/{f}" for f in keep]
 
 

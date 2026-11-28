@@ -10,7 +10,7 @@ Run any recipe from the `cookbook/` directory: `cargo run --release --example <n
 |---|---|---|---|---|
 | [`select_cancel`](select_cancel.rs) | cancellation with `select!`, and timeouts | intermediate | request timeouts, shutdown signals, racing a cache against a database: select!/timeout drop the loser. | tokio |
 | [`bounded_channel`](bounded_channel.rs) | bounded channels and backpressure | intermediate | producer/consumer queues where memory must stay bounded: backpressure is the whole point. | tokio |
-| [`graceful_shutdown`](graceful_shutdown.rs) | graceful shutdown: stop accepting work, drain what is queued, then exit | intermediate | servers and workers: finish in-flight work on SIGTERM instead of dropping jobs (Kubernetes rolling deploys). | tokio |
+| [`graceful_shutdown`](graceful_shutdown.rs) | graceful shutdown: stop accepting work, drain what is queued, then exit | intermediate | servers and workers: finish accepted work before a restart or deploy instead of dropping it. This | tokio |
 | [`futures_by_hand`](futures_by_hand.rs) | what a Future really is: poll it by hand with a 10-line executor | advanced | debugging stuck async tasks, writing executors/combinators, understanding cancellation. | std only |
 | [`async_patterns`](async_patterns.rs) | join!, spawn, JoinSet, spawn_blocking, timeouts, and panic isolation in tokio | intermediate | fan-out API calls, mixing CPU and IO work, per-task timeouts and panic isolation in services. | tokio |
 | [`waker_executor`](waker_executor.rs) | build a real executor: tasks, wakers, a ready-queue, and a timer future that wakes from another thread | advanced | understanding tokio internals; custom executors for embedded/real-time/test harnesses. | std only |

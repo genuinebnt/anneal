@@ -1,7 +1,8 @@
 """Shared layout for the cookbook: chapters (folders), category mapping, header parsing.
 Modelled on the Rust Cookbook (chapters of 'how do I...' recipes, a task index and a crate index), tweaked for concept
 recipes (rNN) and capstone mini-projects (cNN)."""
-import glob, os, re
+import functools, glob, os, re
+from split_meta import split_crates  # examples split into a crate: {name: (chapter, "crates/<folder>")}
 
 # (folder, title, intro)
 CHAPTERS = [
@@ -76,10 +77,20 @@ EXTERNAL = ["serde", "serde_json", "thiserror", "anyhow", "tokio", "axum", "towe
             "clap", "tracing", "tracing_subscriber", "libc", "memmap2", "mio", "rayon", "crossbeam_channel", "crossbeam_deque",
             "crossbeam_utils", "bytes", "parking_lot", "smallvec", "reqwest"]
 
+@functools.lru_cache
+def _split_libs(cwd):
+    """{"crates/<folder>/src/lib.rs": (example name, chapter, "crates/<folder>")} for the cookbook at `cwd`."""
+    return {f"{c}/src/lib.rs": (name, ch, c) for name, (ch, c) in split_crates(cwd).items()}
+
 def parse(path):
     text = open(path).read()
     head = text.split("\n")[:60]
-    d = {"path": path, "file": os.path.basename(path), "name": os.path.basename(path)[:-3]}
+    d = {"path": path, "file": os.path.basename(path), "name": os.path.basename(path)[:-3], "href": path}
+    split = _split_libs(os.getcwd())
+    if path in split:
+        # a split example: listed in its chapter under its old name, linked to its crate
+        name, ch, crate = split[path]
+        d.update(name=name, file=os.path.relpath(crate, f"examples/{ch}") + "/", href=crate + "/", chapter=ch)
     for l in head:
         m = HEADER_RE.match(l)
         if m:
@@ -99,4 +110,10 @@ def folder_for(d):
     return CAT.get(d["cat"], "misc")
 
 def all_files():
-    return sorted(f for f in glob.glob("examples/*/*.rs") + glob.glob("examples/*.rs") if "/scratch/" not in f)
+    """Every example: the single files under examples/, then the src/lib.rs of each example split into a crate."""
+    files = sorted(f for f in glob.glob("examples/*/*.rs") + glob.glob("examples/*.rs") if "/scratch/" not in f)
+    return files + [f"{crate}/src/lib.rs" for _, crate in split_crates().values()]
+
+def chapter_of(d):
+    """The chapter folder an example is listed in."""
+    return d.get("chapter") or d["path"].split("/")[1]

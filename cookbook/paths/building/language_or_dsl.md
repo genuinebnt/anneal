@@ -31,7 +31,7 @@ Use this when you have a real project in front of you. For each stage: **attempt
 | # | Recipe | Why here |
 |---|---|---|
 | 3.1 | [`bytecode_vm`](../../examples/text_and_parsing/bytecode_vm.rs) · advanced | VM. |
-| 3.2 | [`toy_language_interpreter`](../../examples/capstones/toy_language_interpreter.rs) · capstone | Interpreter. |
+| 3.2 | [`toy_language_interpreter`](../../crates/cb-toy-language-interpreter/) · capstone | Interpreter. |
 | 3.3 | [`wasm_binary_interpreter`](../../examples/compilers_runtimes/wasm_binary_interpreter.rs) · advanced | Target WASM. |
 
 ### Step 4: Tooling

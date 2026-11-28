@@ -15,11 +15,16 @@ ROOT = pathlib.Path(__file__).parent
 EX = ROOT / "examples"
 OUT = ROOT / "paths"
 
+sys.path.insert(0, str(ROOT))
+from split_meta import split_crates
+
+# examples that were split into a crate keep their name: they are listed in their chapter and linked to the crate
+SPLIT = split_crates(ROOT)  # name -> (chapter, crate folder)
 info = {}  # name -> (chapter, level, title)
-for f in sorted(EX.glob("*/*.rs")):
-    if f.parent.name == "scratch":
-        continue
-    level, title = "?", f.stem
+sources = [(f.stem, f.parent.name, f) for f in sorted(EX.glob("*/*.rs")) if f.parent.name != "scratch"]
+sources += [(name, ch, ROOT / crate / "src/lib.rs") for name, (ch, crate) in SPLIT.items()]
+for stem, chapter, f in sources:
+    level, title = "?", stem
     for line in f.read_text().splitlines()[:12]:
         m = re.match(r"//! RECIPE \d+ \([^)]*\): (.*)", line)
         if m:
@@ -27,7 +32,7 @@ for f in sorted(EX.glob("*/*.rs")):
         m = re.match(r"//! LEVEL: *(\w+)", line)
         if m:
             level = m.group(1)
-    info[f.stem] = (f.parent.name, level, title)
+    info[stem] = (chapter, level, title)
 crates = {d.name for d in (ROOT / "crates").iterdir() if (d / "Cargo.toml").exists()}
 PLANNED = {  # recipes referenced by a path but not written yet
     "mini_vector_database", "timeseries_gorilla", "tsm_time_series_engine", "stream_processing_windows",
@@ -37,11 +42,15 @@ PLANNED = {  # recipes referenced by a path but not written yet
 }
 errors = []
 
+def href(name):
+    """Where an example is, from the cookbook root: its file, or the crate it was split into."""
+    return f"{SPLIT[name][1]}/" if name in SPLIT else f"examples/{info[name][0]}/{name}.rs"
+
 def link(name, depth):
     up = "../" * depth
     if name in info:
         ch, lv, title = info[name]
-        return f"[`{name}`]({up}examples/{ch}/{name}.rs) · {lv}", title
+        return f"[`{name}`]({up}{href(name)}) · {lv}", title
     if name in crates:
         return f"[`{name}`]({up}crates/{name}/) · crate", "multi-file crate"
     if name in PLANNED:
@@ -281,7 +290,7 @@ def main():
                  "Cross-chapter order is in [the tracks](../tracks/).\n",
                  "| # | Recipe | Level | What it is |", "|---|---|---|---|"]
         for i, (_, name, lv, title) in enumerate(rows, 1):
-            lines.append(f"| {i} | [`{name}`](../../examples/{ch}/{name}.rs) | {lv} | {title} |")
+            lines.append(f"| {i} | [`{name}`](../../{href(name)}) | {lv} | {title} |")
         write(OUT / "folders" / f"{ch}.md", "\n".join(lines) + "\n")
     idx = ["# Learning paths\n",
            "Three ways in. Pick by your situation:\n",
@@ -310,4 +319,5 @@ def main():
         sys.exit(1)
     print(f"paths: {len(TRACKS)} tracks, {len(BUILD)} building guides, {len(chapters)} folder guides")
 
-main()
+if __name__ == "__main__":
+    main()
