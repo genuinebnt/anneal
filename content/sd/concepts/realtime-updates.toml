@@ -1,8 +1,8 @@
 title = "Realtime updates"
 group = "pattern"
 order = 4
-minutes = 20
-lede = "Getting new data to a client as it happens: polling, long polling, server-sent events or WebSockets on the last hop, and a pub/sub layer behind them when there are many servers. The connection is the easy part; the design questions are what a client missed while it was disconnected and how one event reaches the right million sockets."
+minutes = 18
+lede = "Realtime updates get new data to a client as it happens. The last hop is polling, long polling, server-sent events or WebSockets; behind it, a pub/sub layer joins many servers. The connection is the easy part; the design questions are what a client missed while disconnected and how one event reaches the right million sockets. It comes up in chat, live comments, notifications, ride tracking, collaborative editing and dashboards."
 say = "Viewers hold a server-sent events stream to a gateway; each gateway subscribes once per live video to a Redis channel and writes new comments to its local sockets; comments are stored first, carry an id, and a reconnecting client sends Last-Event-ID to get what it missed."
 related = ["queues-and-streams", "api-styles", "load-balancing", "resilience", "redis"]
 
@@ -17,41 +17,85 @@ summary = [
 [[sections]]
 heading = "Four ways"
 body = """
-| Way | How | Fits |
-|---|---|---|
-| Polling | ask every few seconds | rare updates, simplest |
-| Long polling | the server holds the request until there is news | modest scale, no special infrastructure |
-| Server-sent events | one long HTTP response the server writes to | one-way updates: feeds, prices, notifications |
-| WebSocket | a two-way connection | chat, games, collaboration |
-
-How they compare on what matters in a design:
+Four transports carry updates on the last hop, and the table compares them on what a design needs.
 
 | | Polling | Long polling | SSE | WebSocket |
 |---|---|---|---|---|
+| how | ask every few seconds | the server holds the request until there is news | one long HTTP response the server writes to | a two-way connection after an HTTP Upgrade |
 | direction | client asks | client asks, server answers when ready | server to client | both ways |
 | latency of an update | up to one interval | about one network trip | about one network trip | about one network trip |
 | cost while idle | a request per client per interval | one open request per client | one open connection per client | one open connection per client |
 | resume after a drop | the client sends its cursor | the client sends its cursor | built in: `Last-Event-ID` | yours to build |
-| through proxies and HTTP tooling | plain HTTP | plain HTTP, watch idle timeouts | plain HTTP, watch idle timeouts | needs the Upgrade to be passed through |
+| through proxies | plain HTTP | plain HTTP, watch idle timeouts | plain HTTP, watch idle timeouts | the Upgrade must be passed through |
+| fits | rare updates, simplest | modest scale, no special infrastructure | feeds, prices, notifications, progress | chat, games, collaboration |
 
-Load is the arithmetic interviewers like: a million clients polling every five seconds is **200,000 requests a second**, nearly all answering "nothing new". The same clients on SSE are a million open connections and a request only when something actually happens.
+The arithmetic interviewers like: a million clients polling every five seconds is **200,000 requests a second**, nearly all answering "nothing new". On SSE the same clients are a million open connections and a write only when something happens.
+
+**WebRTC** is the fifth option and a different shape: peer-to-peer audio, video and data between browsers. Peers exchange connection details over your own signalling channel, often a WebSocket. They find each other with ICE and STUN, and relay through a TURN server when NAT blocks a direct path. Use it for calls and screen sharing, not for server push.
 """
 
 [[sections]]
 heading = "Polling and long polling"
 body = """
-**Polling** asks on a timer: `GET /notifications?since=812` every N seconds. It works through every proxy and cache, needs no connection state on the server, and is the right answer when updates are rare and a delay of N seconds is fine (a build status page, an export that takes minutes). The `since` cursor is essential: without it, the client either re-downloads everything or misses what changed between polls.
+**Polling** asks on a timer: `GET /notifications?since=812` every N seconds. It works through every proxy and cache and keeps no connection state. It is right when updates are rare and N seconds of delay is fine, as on a build status page. The `since` cursor is essential: without it the client re-downloads everything or misses changes between polls.
 
-**Long polling** makes the server hold the request open until there is something to say (or a timeout, say 30 seconds, after which it answers "nothing" and the client asks again at once). Updates arrive about one network trip after they happen, using nothing but ordinary HTTP. RFC 6202 lists its costs: every message pays for a full HTTP request and response with headers; after each answer there is a gap while the next request is sent, so bursts are delivered one round trip at a time; and intermediaries may cut held requests off. It is a sound fallback where streaming is blocked, and simple to run at modest scale.
+**Long polling** holds the request open until there is news or a timeout (say 30 s). On a timeout the server answers "nothing" and the client asks again at once. RFC 6202 lists its costs:
+
+- Every message pays for a full HTTP request and response.
+- After each answer there is a gap while the next request is sent, so bursts arrive one round trip at a time.
+- Intermediaries may cut held requests off.
+
+Long polling stays a sound fallback where a proxy blocks streaming.
 """
 
 [[sections]]
 heading = "Server-sent events"
 body = """
-SSE is a single HTTP response that never ends. The server sends `Content-Type: text/event-stream` and then writes events as lines of text; the browser's `EventSource` parses them and reconnects on its own when the connection drops. It is defined in the HTML standard.
+SSE is an HTTP response that never ends. The server sends `Content-Type: text/event-stream` and writes events as lines of text. The browser's `EventSource` parses them and reconnects by itself. It is defined in the HTML standard. The wire format, from a small server that sends three comments and drops the connection, then a reconnect:
 
-The wire format, from a small server in plain Rust that sends three comments per connection and then drops the connection (as a restart or a load balancer would). It honours the `Last-Event-ID` request header:
+```text title=first_connection
+$ curl -N http://127.0.0.1:47913/videos/42/comments
+retry: 2000
 
+id: 1
+event: comment
+data: {"video":42,"text":"comment 1"}
+
+id: 2
+event: comment
+data: {"video":42,"text":"comment 2"}
+
+id: 3
+event: comment
+data: {"video":42,"text":"comment 3"}
+
+: a comment line keeps idle proxies from closing the connection
+```
+
+```text title=reconnect
+$ curl -N -H "Last-Event-ID: 3" http://127.0.0.1:47913/videos/42/comments
+retry: 2000
+
+id: 4
+event: comment
+data: {"video":42,"text":"comment 4"}
+…
+```
+
+| Field | Does |
+|---|---|
+| `data:` | the payload; several `data:` lines join with newlines; a blank line ends the event |
+| `id:` | sets the last event ID, which the browser sends back as `Last-Event-ID` on reconnect, so the server resumes there |
+| `event:` | names the type, so the page can listen for `comment` separately from `presence` |
+| `retry:` | milliseconds the browser waits before reconnecting |
+| `: …` | a comment, ignored; the standard suggests one every 15 seconds or so because some proxies drop quiet connections |
+| status 204 | tells the client to stop reconnecting for good |
+
+### Limits
+
+Text only, one way: the client sends with ordinary `POST`s. Over HTTP/1.1 a browser opens about six connections per domain, per MDN, and each `EventSource` holds one. Several tabs can starve each other; Chrome and Firefox treat this as won't-fix. Over HTTP/2 the streams share one connection (commonly 100 streams), and the problem goes away.
+
+:::deeper The server, in plain std Rust | 1 min
 ```rust title=sse.rs
 use std::io::{BufRead, BufReader, Write};
 use std::net::TcpListener;
@@ -88,55 +132,13 @@ fn main() -> std::io::Result<()> {
     Ok(())
 }
 ```
-
-```text title=first_connection
-$ curl -N http://127.0.0.1:47913/videos/42/comments
-retry: 2000
-
-id: 1
-event: comment
-data: {"video":42,"text":"comment 1"}
-
-id: 2
-event: comment
-data: {"video":42,"text":"comment 2"}
-
-id: 3
-event: comment
-data: {"video":42,"text":"comment 3"}
-
-: a comment line keeps idle proxies from closing the connection
-```
-
-```text title=reconnect
-$ curl -N -H "Last-Event-ID: 3" http://127.0.0.1:47913/videos/42/comments
-retry: 2000
-
-id: 4
-event: comment
-data: {"video":42,"text":"comment 4"}
-…
-```
-
-What each field does:
-
-- `data:` is the payload; several `data:` lines join with newlines; a blank line ends the event.
-- `id:` sets the stream's **last event ID**. When the browser reconnects, it sends it back as the `Last-Event-ID` header, so the server can resume where the client left off. This is the feature that makes SSE pleasant: resume is in the protocol.
-- `event:` names the event type, so the page can listen for `comment` separately from `presence`.
-- `retry:` sets how many milliseconds the browser waits before reconnecting (otherwise a browser default, which the standard expects to be a few seconds).
-- A line starting with `:` is a comment, ignored by the client. The standard suggests sending one **every 15 seconds or so**, because some proxies drop connections that stay quiet.
-- To tell a client to stop reconnecting for good, answer with **204 No Content**.
-
-**The limits.** SSE carries text only, one way: the client sends with ordinary `POST`s, which suits comments, notifications, prices and progress bars. Over HTTP/1.1 a browser opens only a few connections per server (six in common browsers, per MDN), and each open `EventSource` holds one, so several tabs of the same site can starve each other; over HTTP/2 the streams share one connection and the problem goes away.
-
-
-> [!NOTE]
-> **How these were checked.** The MDN documentation (GitHub: mdn/content) states that over HTTP/1.1 the limit is about six connections per browser and domain, that Chrome and Firefox treat it as won't-fix, and that HTTP/2 negotiates the stream count (commonly 100). Redis 7.0 added sharded pub/sub (`SPUBLISH`), present in the Redis source."""
+:::
+"""
 
 [[sections]]
 heading = "WebSockets"
 body = """
-A WebSocket (RFC 6455) starts as an HTTP/1.1 request asking to switch protocols, then becomes a two-way stream of **frames** on the same TCP connection:
+A WebSocket (RFC 6455) starts as an HTTP/1.1 request to switch protocols, then carries two-way **frames** on the same TCP connection:
 
 ```http title=handshake
 GET /chat HTTP/1.1
@@ -152,8 +154,18 @@ Connection: Upgrade
 Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=
 ```
 
-The accept value proves the server understood the WebSocket handshake (rather than being an HTTP server that echoes headers): it is the base64 SHA-1 of the client's key joined to a fixed GUID from the RFC.
+The accept value, the base64 SHA-1 of the client's key joined to a GUID fixed by the RFC, proves the server understood the handshake rather than echoing headers. After it, either side sends text or binary messages, and client frames are masked. **Ping** and **pong** frames check liveness. A close frame carries a code: 1000 normal, 1001 going away.
 
+What WebSockets leave to you:
+
+- Resume: no `Last-Event-ID`. Number messages and have the client send the last number it saw on reconnect.
+- Authentication: the browser's `WebSocket` constructor takes no custom headers, so no `Authorization` bearer token. Use a cookie, a short-lived token in the URL, or an auth message as the first frame (close the socket if it does not come).
+- Proxies: `Upgrade` is hop-by-hop, so a reverse proxy must pass it on. NGINX needs `proxy_set_header Upgrade $http_upgrade` and `Connection "upgrade"`, and by default closes a proxied WebSocket that is silent for 60 seconds; server pings reset the timer.
+- Back pressure: a slow client's socket buffer fills. Drop messages for it, coalesce them (send only the latest state), or disconnect it; never buffer without limit in the gateway.
+
+Choose WebSockets when the client also streams (typing indicators, games, collaborative cursors) or needs binary frames. When only the server pushes, SSE gives the same latency with less to build.
+
+:::deeper Computing Sec-WebSocket-Accept | 1 min
 ```python title=ws_accept.py
 import base64
 import hashlib
@@ -168,46 +180,40 @@ def accept(key: str) -> str:
 
 print(accept("dGhlIHNhbXBsZSBub25jZQ=="))   # s3pPLMBiTxaQ9kYGzzhZRbK+xOo=
 ```
-
-After the handshake, either side sends text or binary messages at any time; frames from the client are masked; **ping** and **pong** frames check the connection is alive; a **close** frame carries a status code (1000 normal, 1001 going away, for example a server shutting down).
-
-What WebSockets leave to you:
-
-- **Resume**: there is no `Last-Event-ID`. Number your messages and have the client send the last number it saw when it reconnects, exactly as with SSE but hand-built.
-- **Authentication**: the browser's `WebSocket` constructor takes a URL and subprotocols, not custom headers, so a bearer token cannot go in an `Authorization` header. Use a cookie, a short-lived token in the URL, or an auth message as the first frame (and close the socket if it does not come).
-- **Proxies**: `Upgrade` is a hop-by-hop header, so a reverse proxy must pass it on explicitly. NGINX, for example, needs `proxy_set_header Upgrade $http_upgrade` and `Connection "upgrade"`, and by default closes a proxied WebSocket whose server sends nothing for **60 seconds**; server pings reset that timer.
-- **Back pressure**: a slow client's socket buffer fills; decide whether to drop messages for it, coalesce them (send only the latest state), or disconnect it, rather than buffering without limit in the gateway.
-
-Choose WebSockets when the client also streams (chat typing indicators, multiplayer games, collaborative editing cursors) or needs binary frames. When only the server pushes, SSE gives the same latency with less to build.
+:::
 """
 
 [[sections]]
 heading = "Many servers"
 body = """
-A user's connection lives on one gateway server, but the event happens elsewhere. Gateways **subscribe** to the topics their connected users care about (Redis pub/sub, or a stream), and services **publish** to them. Keep a map of user to gateway if you need to target one user.
+A user's connection lives on one gateway; the event happens elsewhere. Clients hold connections to a fleet of stateless **gateways** behind a load balancer. Each gateway keeps an in-memory map from topic to its local sockets (`video:42` → 9,000 sockets). It subscribes to a topic on the pub/sub layer when its first local client joins. It unsubscribes when the last one leaves. A service publishes an event once; every subscribed gateway receives it once and writes it to its sockets.
 
-Connections are long-lived: plan for reconnects (clients resume from the last event id), load balancers that support them, and the memory each connection holds.
+### Fan-out arithmetic
 
-**The usual shape**: clients hold connections to a fleet of stateless **gateways** behind a load balancer. A gateway keeps an in-memory map from topic to its local sockets (`video:42` → 9,000 sockets). When the first local client joins a topic, the gateway subscribes to it on the pub/sub layer; when the last leaves, it unsubscribes. A service that creates an event publishes it once to the topic; every subscribed gateway receives it once and writes it to its local sockets.
+1,000,000 viewers of one live video over 100 gateways. A new comment is published **once**, received by **100** gateways, written to **10,000** sockets on each. The pub/sub layer moves 100 messages, not a million. For a topic with hundreds of comments a second, batch (one frame per 100 ms of comments) or sample (show a subset to huge audiences).
 
-**Fan-out arithmetic**: a live video with 1,000,000 viewers spread over 100 gateways. A new comment is published **once**, received by **100** gateways, and written to **10,000** sockets on each. The pub/sub layer moves 100 messages, not a million; the gateways do the wide part, in parallel. For a very busy topic, batch (send the comments of the last 100 ms in one frame) or sample (show a representative subset to huge audiences).
+| Routing layer | Delivery | Fits | Costs |
+|---|---|---|---|
+| Redis pub/sub | at most once: a subscriber disconnected or slow at publish time never gets the message | live hints behind store-first catch-up | lost messages on gateway restarts |
+| Redis sharded pub/sub (`SSUBSCRIBE`, `SPUBLISH`, Redis 7.0+) | the same | a busy Redis Cluster | none extra: messages stay in the shard that owns the channel's slot instead of crossing every node |
+| a log (Kafka, Redis Streams, NATS JetStream) | at least once, from a position | gateways that must not miss messages across restarts | tracking positions |
+| consistent hashing of topics to gateways | direct | chat rooms or documents where every member should share one server | connections move when gateways are added or removed |
 
-**Which pub/sub**:
+To target one user (a DM, a notification), keep a **registry** of user → gateway. It is written on connect, with a TTL refreshed by heartbeats, so a crashed gateway's entries expire. The sender publishes to that gateway's channel. Or give every user a channel (`user:7`) that their gateway subscribes to while they are connected.
 
-- **Redis pub/sub** is fast and simple, and its documentation is explicit that delivery is **at most once**: a subscriber that is disconnected or slow when a message is published never gets it. Since Redis 7.0, **sharded pub/sub** (`SSUBSCRIBE`, `SPUBLISH`) keeps a channel's messages within the cluster shard that owns its slot, so a busy cluster does not broadcast every message to every node.
-- **A log** (Kafka, Redis Streams, NATS JetStream) when gateways must not miss messages during a restart, at the cost of tracking positions.
+### Ordering across servers
 
-**Targeting one user** (a direct message, a notification): keep a **registry** of user → gateway(s), written when a connection opens, with a TTL refreshed by heartbeats so a crashed gateway's entries expire. The sender looks up the gateway and publishes to that gateway's own channel; or every user has a channel (`user:7`) that their gateway subscribes to while they are connected.
+Assign each event an increasing id per topic when it is stored (step 1 below). Clients order and dedupe by that id, because arrival order through different gateways is not reliable.
 """
 
 [[sections]]
 heading = "Missing nothing: store first, push second"
 body = """
-The live connection will drop: phones change networks, laptops sleep, gateways restart. A design that only pushes loses whatever happened in the gap. The standard answer has three parts:
+The live connection will drop: phones change networks, laptops sleep, gateways restart. A design that only pushes loses whatever happened in the gap. The standard answer:
 
-1. **Store the event first**, in the system of record (the comments table, the messages table), with an increasing id per conversation or topic.
-2. **Push it as a hint**: publish to the pub/sub layer for the gateways. If a push is lost, nothing is lost for good.
-3. **Catch up on reconnect**: the client sends the last id it saw (`Last-Event-ID` for SSE, a field in the first frame for a WebSocket, `since=` for polling); the gateway replays from storage everything after it, then switches to live.
+1. Store the event first, in the system of record, with an increasing id per conversation or topic.
+2. Push it as a hint through the pub/sub layer. A lost push loses nothing for good.
+3. Catch up on reconnect: the client sends the last id it saw (`Last-Event-ID`, a first-frame field, or `since=`). The gateway replays everything after it from storage, then switches to live.
 
 :::steps A phone loses signal in a busy chat
 - client | last seen message 812 | The socket drops in a tunnel.
@@ -216,27 +222,59 @@ The live connection will drop: phones change networks, laptops sleep, gateways r
 - gateway | replays 813-815, then live | Nothing is missed and nothing is shown twice.
 :::
 
-Client-side dedup by message id makes it safe for a message to arrive both in the replay and live.
+Client-side dedup by id makes it safe for a message to arrive both in the replay and live.
 """
 
 [[sections]]
 heading = "Running long-lived connections"
 body = """
-- **Heartbeats** in both directions (SSE comment lines, WebSocket pings) every 15 to 30 seconds keep idle proxies and NAT tables from dropping connections, and let each side notice a dead peer.
-- **Load balancing**: connections are long, so a new gateway gets only new connections and old gateways stay loaded. Balance on current connection count, and rebalance slowly by asking some clients to reconnect.
-- **Deploys and draining**: a gateway being replaced should stop accepting new connections, tell clients to reconnect elsewhere (a WebSocket close with 1001 "going away", or a final SSE event), and close them gradually over a minute or two rather than all at once.
-- **Reconnect storms**: if 500,000 clients lose their gateway at once and all reconnect immediately, the new gateways, the auth service and the catch-up queries are hit at the same instant. Clients must reconnect with **exponential backoff and random jitter** (see resilience), and the server can set the SSE `retry:` value per client to spread them.
-- **Capacity per gateway** is set by memory per connection (socket buffers, subscription state, the user's session) and file descriptors. Measure it for your gateway and plan in connections per box, separately from requests per second.
+Long-lived connections fail in ways short requests do not, so plan for five things.
+
+- Heartbeats both ways (SSE comment lines, WebSocket pings) every 15 to 30 seconds keep idle proxies and NAT tables from dropping connections. They also let each side notice a dead peer.
+- Load balancing: a new gateway gets only new connections, so old ones stay loaded. Balance on current connection count, and rebalance slowly by asking some clients to reconnect.
+- Draining on deploys: stop accepting new connections and tell clients to reconnect elsewhere (close code 1001, or a final SSE event). Close them over a minute or two, not all at once.
+- Reconnect storms: if 500,000 clients lose their gateway and reconnect at once, gateways, auth and catch-up queries are hit in the same instant. Clients reconnect with exponential backoff and random jitter (see resilience); the server can spread them with per-client SSE `retry:` values.
+- Capacity per gateway is set by memory per connection (socket buffers, subscriptions, session) and file descriptors. Measure it and plan in connections per box, separately from requests per second.
+"""
+
+[[sections]]
+heading = "Simpler first, and what fails"
+body = """
+Start with the simplest transport that meets the latency target.
+
+| Start with | Enough until (revisit point) | Then |
+|---|---|---|
+| polling every N seconds | clients × poll rate dwarfs the real update rate (a million clients at 5 s is 200,000 requests a second) | long polling or SSE |
+| SSE | the client must stream too, or needs binary frames | WebSockets |
+| one gateway with an in-memory topic map | a second gateway is needed | a pub/sub layer between gateways |
+| Redis pub/sub as the only path | users must not miss messages across disconnects | store first, catch up from the last id |
+
+| Failure | What happens | Handling |
+|---|---|---|
+| a gateway restarts | its clients drop; Redis pub/sub drops what was sent meanwhile | reconnect with jitter; replay from storage after the last id |
+| a deploy or outage drops 500,000 connections | a reconnect storm hits gateways, auth and catch-up queries | backoff with jitter, gradual draining, cheap bounded catch-up |
+| one viewer's network is slow | the gateway's buffer for that socket grows | drop, coalesce to the latest state, or disconnect it |
+| a proxy closes idle connections at 60 s | silent clients drop every minute | heartbeats every 15 to 30 seconds |
+
+> [!ASIDE]
+> Slack's realtime path (2023) hashes each channel id to one stateful channel server on a consistent-hash ring. Gateway servers in several regions hold the WebSocket subscriptions. A message goes from the web app to its channel's server, then to every gateway subscribed to that channel, then to clients. Slack reports about 16 million channels per host at peak, replacement servers ready in under 20 seconds, and delivery worldwide in about 500 ms.
 """
 
 [[sections]]
 heading = "In the interview"
 body = """
-1. Choose the **last hop** from the traffic's direction: SSE for server-to-client, WebSocket when the client streams too, polling when updates are rare.
-2. Draw the **gateways** and the **pub/sub** behind them, and show one event reaching the right sockets (topic subscriptions, or a user → gateway registry).
-3. Say what happens **during a disconnect**: events stored first, ids, catch-up on reconnect.
-4. Do the **fan-out arithmetic** for the biggest topic.
-5. Mention **heartbeats, draining and jittered reconnects**.
+Raise realtime updates when users must see changes within a second or two without refreshing.
+
+1. Choose the last hop from the traffic's direction: SSE for server-to-client, WebSocket when the client streams too, polling when updates are rare.
+2. Draw the gateways and the pub/sub behind them, and show one event reaching the right sockets (topic subscriptions, or a user → gateway registry).
+3. Say what happens during a disconnect: events stored first, ids, catch-up on reconnect.
+4. Do the fan-out arithmetic for the biggest topic.
+5. Mention heartbeats, draining and jittered reconnects.
+
+> [!WARNING]
+> Common mistakes: WebSockets by reflex for a one-way feed. Pushing without storing, so a reconnect loses messages. Calling Redis pub/sub reliable. One publish per viewer instead of per gateway. Sticky sessions as the only routing plan. No answer for a deploy that drops every connection.
+
+Do not add push when updates are rare and a delay of seconds is fine.
 
 > [!INTERVIEW]
 > "Comments are POSTed, written to the comments table with an id, then published to Redis channel video:42. Each gateway subscribed to that channel pushes to its SSE clients. A reconnecting viewer sends Last-Event-ID and the gateway replays newer comments from the table. For a million viewers that's one publish, a hundred gateway deliveries, and ten thousand socket writes per gateway."
@@ -354,6 +392,18 @@ title = "Redis: pub/sub"
 kind = "docs"
 url = "https://redis.io/docs/latest/develop/pubsub/"
 note = "at-most-once delivery, sharded pub/sub"
+
+[[sources]]
+title = "MDN: WebRTC protocols"
+kind = "docs"
+url = "https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API/Protocols"
+note = "ICE, STUN and TURN for connecting peers through NAT"
+
+[[sources]]
+title = "Real-time Messaging (Slack Engineering, 2023)"
+kind = "article"
+url = "https://slack.engineering/real-time-messaging/"
+note = "channel servers on a consistent-hash ring, regional gateway servers, 16 million channels per host, 500 ms delivery"
 
 [[figures]]
 name = "realtime-ways"

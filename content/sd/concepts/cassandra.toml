@@ -1,15 +1,15 @@
 title = "Cassandra"
 group = "technology"
 order = 4
-minutes = 24
-lede = "A wide-column store built for writes at any scale: data is spread over a ring of equal nodes by partition key, every write is an append to a log-structured engine, and you choose per query how many replicas must answer."
+minutes = 22
+lede = "A wide-column store for write-heavy data: chat messages, events, time series. Rows spread over a ring of equal nodes by partition key, every write is an append, and each query chooses how many replicas must answer."
 say = "Messages go in Cassandra, partitioned by conversation id and clustered by time descending, so loading a chat is one partition read; I'd write and read at LOCAL_QUORUM with a replication factor of 3."
 related = ["storage-engines", "quorums", "consistent-hashing", "data-modeling", "leases-and-fencing", "clocks-and-ordering"]
 
 summary = [
-  "Cassandra is a **leaderless ring** of equal nodes over a **log-structured** engine: writes are appends, so it takes very high write rates and survives losing nodes or whole data centres.",
+  "Cassandra is a **leaderless ring** of equal nodes over a **log-structured** engine. Writes are appends, so it takes very high write rates and survives losing nodes or data centres.",
   "You **design the table for the query**: the partition key picks the nodes, the clustering columns sort inside the partition. No joins; denormalise and write each fact to several tables.",
-  "**Partition size is the main design risk**: keep it near 100 MB or 100,000 cells at most, bucket the key by time or hash when it would grow without bound.",
+  "**Partition size is the main design risk**: keep it under about 100 MB or 100,000 rows. Bucket the key by time or hash when it would grow without bound.",
   "Consistency is **per request**: `R + W > RF` gives read-your-writes; `LOCAL_QUORUM` for both is the usual production setting. Conflicts resolve by **last write wins**.",
   "Deletes are **tombstones** kept for `gc_grace_seconds` (10 days); skipping repair for longer than that can bring deleted data back.",
 ]
@@ -17,7 +17,7 @@ summary = [
 [[sections]]
 heading = "The data model: design for the query"
 body = """
-A table has a **primary key** of two parts: the **partition key** decides which nodes hold the row, and the **clustering columns** sort rows inside the partition.
+The **primary key** has two parts: the **partition key** decides which nodes hold the row; the **clustering columns** sort rows inside the partition.
 
 ```sql
 CREATE TABLE messages (
@@ -31,110 +31,173 @@ CREATE TABLE messages (
 
 `SELECT * FROM messages WHERE conversation_id = ? LIMIT 50` reads one partition, already sorted: the fastest query Cassandra has.
 
-- There are **no joins** and secondary indexes are weak. Model **one table per query** and write the same data to several tables (denormalise on write).
-- A query must name the full partition key. Filtering on anything else is a full-cluster scan (`ALLOW FILTERING` is the warning sign).
-- Keep partitions bounded: a few hundred thousand rows or ~100 MB at most. A partition that grows forever (all events of a busy user) needs a **bucket** in the key, such as `(user_id, day)`.
+- No joins: model **one table per query** and write the same data to each (denormalise on write). "A user's conversations by recent activity" becomes a second table, written alongside `messages`.
+- Name the full partition key: anything else scans the cluster; `ALLOW FILTERING` is the warning sign.
+- Bound every partition: about 100 MB or 100,000 rows at most. A partition that grows forever (every event of a busy user) needs a **bucket** in the key, such as `(user_id, day)`.
 
 > [!WARNING]
-> An unbounded partition is the most common Cassandra mistake in interviews and in production: it makes one node hot and reads slow.
+> An unbounded partition is the most common Cassandra mistake, in interviews and in production: one node goes hot and reads slow down.
 """
 
 [[sections]]
 heading = "The ring and replication"
 body = """
-Nodes sit on a **consistent-hash ring**; each owns ranges of token values (many small ranges per node, called vnodes, so load spreads evenly and a new node takes a little from everyone). A row lives on the node owning `hash(partition key)` and the next **RF − 1** nodes (replication factor, usually 3), placed in different racks or zones.
+Nodes sit on a **consistent-hash ring**, each owning many small token ranges (**vnodes**), so a new node takes a little load from everyone. A row lives on the node owning `hash(partition key)` and the next **RF − 1** nodes (replication factor, usually 3) in other racks or zones.
 
-There is **no leader**: any node can take any request and act as the **coordinator**, forwarding to the replicas. Nodes learn who is up through **gossip**.
+There is **no leader**: any node can take a request as **coordinator** and forward it to the replicas. Nodes learn who is up through **gossip**.
 """
 
 [[sections]]
 heading = "Tunable consistency"
 body = """
-Each read and write names a **consistency level**: how many replicas must answer.
+Each read and write names a consistency level: how many replicas must answer.
 
 | Level | Meaning | Use |
 |---|---|---|
 | `ONE` | one replica | fastest, may read stale data |
-| `QUORUM` | a majority of RF (2 of 3) | consistent if both reads and writes use it |
-| `LOCAL_QUORUM` | a majority in the local data centre | the usual production choice across regions |
-| `ALL` | every replica | one node down makes it fail |
+| `QUORUM` | a majority of RF (2 of 3) | consistent if reads and writes both use it |
+| `LOCAL_QUORUM` | a majority in the local data centre | the usual production choice |
+| `ALL` | every replica | one node down fails the request |
 
-With replication factor N, writes to W replicas and reads from R: if **R + W > N**, every read overlaps the latest write. QUORUM + QUORUM with N = 3 gives 2 + 2 > 3.
+With N replicas, W per write and R per read, every read overlaps the latest write when
 
-Conflicts are settled by **last write wins** on the write's timestamp, so clock skew between clients can lose an update. For compare-and-set (a username is unique), **lightweight transactions** (`INSERT … IF NOT EXISTS`) run Paxos among the replicas, about four round trips: use them rarely.
+$$R + W > N$$
+
+QUORUM for both at N = 3 gives 2 + 2 > 3.
+
+Conflicts are settled by last write wins on the write timestamp, per column, so clock skew between clients can drop an update.
+
+> [!NOTE]
+> Overlap is not linearizability. A write that fails after reaching one replica can still appear in a later read, and last write wins can discard an acknowledged write. For compare-and-set, use a lightweight transaction.
 """
 
 [[sections]]
 heading = "The write and read path"
 body = """
-**Write**: append to the **commit log** (durability), insert into the in-memory **memtable**, acknowledge. When the memtable fills it is flushed to an immutable **SSTable** on disk. No read before write, no in-place update: that is why writes are so cheap.
+Cassandra stores data in a log-structured merge tree: writes append, and reads merge several files.
 
-**Read**: check the memtable, then the SSTables that might hold the key (each has a **Bloom filter** to skip the ones that do not), merge the versions, newest timestamp wins. **Compaction** merges SSTables in the background so reads touch fewer files:
+### Write path
 
-- size-tiered (the default; good for writes),
-- leveled (good for reads and updates),
-- time-window (time series with TTLs: whole old files are dropped).
+1. Append the write to the commit log on disk.
+2. Insert it into the in-memory memtable, then acknowledge.
+3. When the memtable fills, flush it to an immutable SSTable.
 
-**Deletes** write a **tombstone**, kept for `gc_grace_seconds` (10 days by default) so that a replica that was down learns about the delete. Many tombstones in a partition (a queue modelled as a table) make reads scan dead rows: a known anti-pattern.
+There is no read before write and no in-place update. That is why writes are cheap.
+
+### Read path
+
+A read checks the memtable, then each SSTable that may hold the key. A Bloom filter per SSTable skips the rest. The versions are merged, and the newest timestamp wins.
+
+### Compaction
+
+Compaction merges SSTables in the background, so reads touch fewer files. The strategy is set per table:
+
+| Strategy | Fits |
+|---|---|
+| size-tiered (STCS, the default) | write-heavy tables; needs spare disk for big merges |
+| leveled (LCS) | read-heavy and update-heavy tables; more compaction I/O |
+| time-window (TWCS) | time series with TTLs: whole expired files are dropped |
+| unified (UCS, new in 5.0) | one tunable strategy spanning tiered to leveled; the docs recommend it for most workloads |
+
+### Deletes
+
+A delete writes a tombstone, kept for `gc_grace_seconds` (10 days) so a replica that was down learns of the delete. A read must step over every tombstone in its range.
 """
 
 [[sections]]
 heading = "Repair: how replicas converge"
 body = """
-- **Hinted handoff**: a coordinator holds writes for a replica that is down and replays them when it returns (for a limited window, three hours by default).
-- **Read repair**: a read that sees replicas disagree sends the newest value to the stale ones.
-- **Anti-entropy repair**: replicas compare **Merkle trees** of their data and stream only the ranges that differ. Run it regularly, within `gc_grace_seconds`, or deleted data can come back.
+Replicas drift apart when nodes miss writes, and three mechanisms bring them back.
+
+- Hinted handoff: the coordinator stores writes for a down replica and replays them when it returns, for up to 3 hours by default.
+- Read repair: a read that finds replicas disagreeing writes the newest value to the stale ones.
+- Anti-entropy repair: replicas compare Merkle trees and stream only the ranges that differ. Run it on every node within `gc_grace_seconds`, or deleted data can return.
 """
 
 [[sections]]
 heading = "When to pick it, and when not"
 body = """
+Cassandra earns its operational cost only at high write rates or multi-region scale.
+
 | Good fit | Poor fit |
 |---|---|
-| very high write rates (events, messages, IoT, time series) | ad-hoc queries and joins, reporting |
-| known access patterns, read by key and range | strong consistency across rows, multi-row transactions |
-| multi-region active-active | small data (operational cost is high) |
-| availability over consistency | counters that must be exact, queues |
+| tens of thousands of writes/s and up (events, messages, IoT) | ad-hoc queries, joins, reporting |
+| known access patterns: read by key and range | multi-row transactions, strong consistency across rows |
+| multi-region active-active | small data (the operational cost is high) |
+| availability over consistency | exact counters, queues |
 
 > [!INTERVIEW]
-> Name the partition key and the clustering order out loud, say how big a partition gets, and say which consistency level you read and write at.
+> Name the partition key and clustering order out loud. Say how big a partition gets and which consistency levels you read and write at.
 """
 
 [[sections]]
 heading = "Operating it: what goes wrong"
 body = """
-Most Cassandra incidents are one of these, so name them when you pick it:
+Most Cassandra incidents are one of six kinds, so name them when you pick it.
 
-- **Wide or hot partitions.** One partition far larger than the rest makes one replica set do most of the work; reads page through huge sorted data and compaction of that partition is slow. Check with `nodetool tablehistograms`. Fix the key, not the hardware.
-- **Tombstone storms.** A read must skip every tombstone in the range it scans. Cassandra logs a warning at 1,000 tombstones in one read and fails the query at 100,000 (`tombstone_warn_threshold`, `tombstone_failure_threshold`). Queues, "delete then insert" status columns and TTL-heavy tables on size-tiered compaction cause them; time-window compaction with a bounded partition avoids it.
-- **Compaction falling behind.** Under size-tiered compaction a big merge needs temporary free disk (plan to keep disks well under 50% full); when pending compactions pile up, reads touch more files and latency climbs.
-- **Zombie data.** A replica down longer than `gc_grace_seconds` rejoins holding values whose tombstones were already purged elsewhere; repair then copies the old values back. Rebuild such a node instead of letting it rejoin, and schedule repair at least once inside the grace period.
-- **Clock skew.** Last write wins on timestamps, so a client with a clock 5 seconds ahead overwrites newer writes from correct clients for that long. Run NTP, and let the server assign timestamps for single writes where you can.
-- **Read-before-write.** Counters, lightweight transactions and collection updates by index read first and lose the cheap write path.
+- Wide or hot partitions: one oversized partition makes one replica set do most of the work. Find it with `nodetool tablehistograms` and fix the key.
+- Tombstone storms: a read warns at 1,000 tombstones and fails at 100,000. Queues and delete-then-insert status rows cause them.
+- Compaction falling behind: size-tiered merges need spare disk, so keep disks under half full. A backlog means more files per read.
+- Clock skew: a write stamped 5 s fast beats every correct write to that cell for the next 5 s. Run NTP, and let the server assign timestamps.
+- Read-before-write: counters, lightweight transactions and list updates by index read first and lose the cheap write path.
+- Zombie data: deleted rows come back (below).
 
+> [!WARNING]
+> A replica down longer than `gc_grace_seconds` rejoins with values whose tombstones were purged elsewhere. Repair then copies the deleted values back. Rebuild such a node instead of letting it rejoin.
 
-> [!NOTE]
-> **How these figures were checked.** Checked against the apache/cassandra repository on GitHub: `gc_grace_seconds` 864000 (10 days), `max_hint_window` 3 hours, tombstone warn 1,000 and failure 100,000 thresholds, size-tiered compaction as the default, and storage-attached indexes in 5.0. Cassandra's own documentation (in the repository) confirms that lightweight transactions use Paxos and carry a "non-negligible performance cost". Not verified: the roughly 100 MB partition guideline (community advice, not a limit), the 50% free-disk rule of thumb and the count of four round trips for a lightweight transaction."""
+Bounded partitions on time-window compaction avoid most tombstone storms. Wide partitions and slow replicas still hurt at large scale, as Discord found.
+
+> [!ASIDE]
+> Discord, 2017 to 2022. Messages grew from 12 Cassandra nodes holding billions to 177 nodes holding trillions. One busy channel made its replicas slow, and quorum reads spread that latency to other channels. GC pauses and a compaction backlog needed manual node rotations. In May 2022 they moved to ScyllaDB on 72 nodes with the same data model, plus a Rust service that coalesces identical reads. Historical-message p99 fell from 40-125 ms to 15 ms. ([Discord engineering](https://discord.com/blog/how-discord-stores-trillions-of-messages))
+
+:::deeper How these figures were checked | 1 min
+Against the apache/cassandra repository and the 5.0 documentation (November 2026):
+
+| Fact | Value |
+|---|---|
+| `gc_grace_seconds` | 864,000 (10 days) |
+| `max_hint_window` | 3 hours |
+| tombstone warn / fail | 1,000 / 100,000 |
+| default compaction | size-tiered; UCS "recommended for most workloads" |
+| current release | 5.0.9 (August 2026); 6.0 in alpha |
+
+Not verified: the 100 MB partition guideline (community advice, not a limit) and the free-disk rule of thumb. The four round trips (two with Paxos v2) come from the CEP-14 proposal for Cassandra 4.1.
+:::
+"""
 
 [[sections]]
 heading = "Multi-data-centre, counters and transactions"
 body = """
-`NetworkTopologyStrategy` sets the replication factor **per data centre** (say 3 in each of two regions). With `LOCAL_QUORUM` a request is served by the local data centre without waiting for the far one, and the other region is brought up to date in the background, so both regions take writes (**active-active**) and a whole region can fail. The price: two regions can accept conflicting writes to the same row, and last write wins decides.
+`NetworkTopologyStrategy` sets the replication factor per data centre (say 3 in each of two regions). With `LOCAL_QUORUM` a request waits only for the local data centre; the other is updated in the background. Both regions take writes (active-active) and a region can fail; concurrent writes to one cell in two regions are settled by last write wins.
 
-- **Lightweight transactions** (`IF NOT EXISTS`, `IF col = ?`) run Paxos among the replicas of that partition, around four round trips, and reads at `SERIAL` consistency. Use them for rare unique claims (a username), not for every write.
-- **Counters** (`UPDATE … SET views = views + 1`) are a special column type, not idempotent: a retried increment after a timeout may count twice, so treat them as approximate.
-- **Batches** in Cassandra mean atomicity (all or none eventually) for writes to several tables, **not** speed. A `LOGGED` batch across partitions costs more, not less; batch only the denormalised copies of one logical write.
-- **Secondary indexes.** The classic ones work poorly at scale; Cassandra 5.0 adds storage-attached indexes (SAI), which are better, but a query by partition key stays the model to design for.
+- Lightweight transactions (`INSERT … IF NOT EXISTS`, `UPDATE … IF col = ?`) run Paxos among the partition's replicas: four round trips, or two with Paxos v2 (4.1+, `paxos_variant: v2`). Read the claimed value back at `SERIAL`. Use them for rare unique claims (a username), not every write.
+- Counters (`SET views = views + 1`) are not idempotent: a retried increment may count twice. Treat them as approximate.
+- Batches give atomicity (all or none, eventually) across tables, not speed. A `LOGGED` batch over many partitions is slower; batch only the denormalised copies of one logical write.
+- Storage-attached indexes (SAI, 5.0) replace the old secondary indexes. Each node indexes its own memtables and SSTables and rebuilds the index during compaction. They support equality, numeric ranges, `AND`/`OR` and vector search. A query without the partition key still asks every token range, so it suits occasional filtered lookups, not the main access path.
+- Vector search (5.0): a `vector<float, n>` column with an SAI index answers nearest-neighbour queries, for embeddings stored beside the data.
+- Accord (Cassandra 6, in alpha in 2026) adds multi-partition ACID transactions with strict serializability. Until it is generally available, design as if transactions stop at one partition.
 """
 
 [[sections]]
 heading = "In the interview"
 body = """
-- Open with the **queries**, then the **tables**: "load a conversation" gives `PRIMARY KEY ((conversation_id), sent_at)`; "a user's conversations by recent activity" gives a second table written alongside.
-- Give a partition size estimate: rows per partition times row bytes, and the bucket you add if it exceeds roughly 100 MB.
-- State the replication factor and the consistency level for reads and writes, and why `R + W > RF` holds.
-- Say what you give up: joins, ad-hoc queries, cheap updates and deletes, strong cross-row consistency, simple operations.
-- If the data is small, relational and transactional, say Postgres instead; Cassandra earns its cost at write rates and sizes one primary cannot hold.
+Raise Cassandra when writes run to tens of thousands a second (events, messages, IoT), access is by key and range, or the system must run active-active across regions.
+
+What to say:
+
+1. The queries first, then one table per query.
+2. The partition key and clustering order, and the bucket that bounds each partition.
+3. The partition size: rows times row bytes, kept under about 100 MB.
+4. The replication factor and consistency levels, and why `R + W > RF` holds.
+5. What you give up: joins, ad-hoc queries, cross-partition transactions.
+
+What gets probed:
+
+- "A group chat gets 50 messages a second." Its partition passes 100 MB in under three hours. Add a day or numbered bucket to the key.
+- "A replica was down for two weeks." It may hold deleted rows whose tombstones are gone. Rebuild it rather than repair it back in.
+- "Make usernames unique." Use a lightweight transaction, `INSERT … IF NOT EXISTS`, for this rare claim only.
+
+When not to use it: data that one Postgres primary holds, or queries you cannot list up front. Revisit when writes or size outgrow one primary with replicas (tens of thousands of writes a second, several terabytes).
 """
 
 [[checks]]
@@ -164,6 +227,10 @@ answer = "LOCAL_QUORUM for reads and writes: 2 of the 3 local replicas, so R + W
 [[checks]]
 prompt = "Estimate: a chat service stores 200-byte messages in partitions keyed by conversation id. One busy group chat gets 50 messages a second. How long until its partition passes 100 MB, and what do you do?"
 answer = "100 MB is 500,000 messages at 200 bytes (ignoring overhead); at 50 a second that is 10,000 seconds, under three hours, so this partition would become huge. Bucket the key, for example (conversation_id, day) or a numbered bucket, so each partition covers a bounded time and the read for recent messages touches the newest one or two buckets."
+
+[[checks]]
+prompt = "Product wants to look up messages by sender across all conversations, on a table partitioned by conversation id. What are your options in Cassandra 5, and which do you pick for a hot path?"
+answer = "A storage-attached index on sender_id answers it, but without a partition key the query goes to every token range and each node searches its own SSTables, so cost grows with cluster size: fine for an occasional admin lookup. For a hot path, write a second table keyed by (sender_id, time bucket) with the message id, denormalised on write, so the query reads one partition."
 
 [[terms]]
 term = "Partition key"
@@ -232,6 +299,33 @@ url = "https://cassandra.apache.org/doc/latest/cassandra/managing/operating/comp
 note = "tombstone thresholds and gc_grace_seconds"
 
 [[sources]]
+title = "Apache Cassandra 5.0 documentation: what's new"
+kind = "docs"
+url = "https://cassandra.apache.org/doc/latest/cassandra/new/index.html"
+note = "SAI, vector type, UCS, trie memtables and SSTables, JDK 17"
+
+[[sources]]
+title = "Apache Cassandra 5.0 documentation: unified compaction strategy"
+kind = "docs"
+url = "https://cassandra.apache.org/doc/5.0/cassandra/managing/operating/compaction/ucs.html"
+
+[[sources]]
+title = "Apache Cassandra 5.0 documentation: SAI concepts"
+kind = "docs"
+url = "https://cassandra.apache.org/doc/5.0/cassandra/developing/cql/indexing/sai/sai-concepts.html"
+
+[[sources]]
+title = "Instaclustr: Apache Cassandra 6 Accord transactions (April 2026)"
+kind = "article"
+url = "https://www.instaclustr.com/blog/apache-cassandra-6-accord-transactions-what-you-need-to-know/"
+note = "Accord status in the 6.0 alpha"
+
+[[sources]]
+title = "Discord: How Discord stores trillions of messages (2023)"
+kind = "article"
+url = "https://discord.com/blog/how-discord-stores-trillions-of-messages"
+
+[[sources]]
 title = "Lakshman and Malik: Cassandra, a decentralized structured storage system (2009)"
 kind = "paper"
 url = "https://www.cs.cornell.edu/projects/ladis2009/papers/lakshman-ladis2009.pdf"
@@ -242,3 +336,18 @@ kind = "paper"
 url = "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf"
 note = "the ring, quorums, hinted handoff"
 
+
+[[figures]]
+name = "hash-ring"
+after = "The ring and replication"
+caption = "Each partition key hashes to a point on the ring; the next RF nodes clockwise hold its replicas."
+
+[[figures]]
+name = "quorum"
+after = "Tunable consistency"
+caption = "With RF 3, a write to 2 and a read from 2 always share at least one replica."
+
+[[figures]]
+name = "lsm-tree"
+after = "The write and read path"
+caption = "Writes go to the commit log and memtable; flushes make SSTables that compaction merges."

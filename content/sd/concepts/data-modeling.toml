@@ -2,25 +2,25 @@ title = "Data modeling"
 group = "core"
 order = 1
 minutes = 20
-lede = "Choosing what to store, how to key it, and which database fits the way it is read and written. In an interview the model is judged by one test: can every hot read and write be served by one lookup or one range scan, at the expected scale, while the rules that must never break are enforced by the database itself."
-say = "Links go in Postgres keyed by short code; clicks are append-only and huge, so they go to a column store and get rolled up by day."
+lede = "Data modeling decides what you store, how you key it, and which database fits the way it is read and written. In an interview your model faces one test. Every hot read and write must be one lookup or one range scan at the expected scale. And the database itself must enforce the rules that must never break."
+say = "Links go in Postgres keyed by short code. Clicks are append-only and huge, so they go to a column store and get rolled up by day."
 related = ["indexes", "sharding", "postgres", "cassandra", "dynamodb", "unique-ids", "api-styles"]
 credit = "The reasons for SQL and for NoSQL, the kinds of data suited to NoSQL, and parts of the section on denormalisation are adapted from [The System Design Primer](https://github.com/donnemartin/system-design-primer#sql-or-nosql) by Donne Martin, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The rest is written for anneal."
 
 summary = [
   "Start from the **queries**: list the hot reads and writes, then shape tables and keys so each is one lookup or one range scan.",
-  "Keep the source of truth **normalised**; add **denormalised** copies only for hot reads, and say how they stay in sync.",
-  "Let the database enforce invariants: **unique**, **foreign key**, **check** and **exclusion** constraints beat application checks under concurrency.",
-  "In key-value and wide-column stores the **partition key** decides where data lives and what can be queried: one table per query, partitions bounded.",
+  "Keep the source of truth normalised. Add denormalised copies only for hot reads, and say how they stay in sync.",
+  "Let the database enforce invariants: unique, foreign key, check and exclusion constraints beat application checks under concurrency.",
+  "In key-value and wide-column stores the partition key decides where data lives and what can be queried. Use one table per query and keep partitions bounded.",
   "Change schemas by **expand and contract**: add, backfill, switch reads, and only then stop using the old shape.",
 ]
 
 [[sections]]
 heading = "Start from the queries"
 body = """
-A relational schema can answer questions nobody planned for; at scale, the questions you did plan for must be cheap. So list the access patterns first, with rough rates, and make each one a single lookup or a single range scan.
+A relational schema can answer questions nobody planned for, but at scale the questions you did plan for must be cheap. So list the **access patterns** first, with rough rates. Then make each one a single lookup or a single range scan.
 
-For a URL shortener:
+For a URL shortener, the table lists each pattern with its rate and the shape of query it needs:
 
 | Access pattern | Rate | Shape |
 |---|---|---|
@@ -29,7 +29,13 @@ For a URL shortener:
 | a user's links, newest first | 50/s | range scan by `owner_id`, ordered by time |
 | clicks per link per day | 10,000 writes/s, a few reads | append, then aggregate |
 
-Each line becomes a key or an index: `code` is the primary key; `(owner_id, created_at DESC)` is an index; clicks are not rows in `links` at all (see "Append-only data"). A model that is elegant but needs a join across shards, or a scan, on the hot path is wrong for the interview.
+Each line becomes a key or an index:
+
+- `code` is the primary key.
+- `(owner_id, created_at DESC)` is an index.
+- Clicks are not rows in `links` at all (see "Append-only data").
+
+A model can be elegant and still be wrong for the interview. That happens when the hot path needs a join across shards, or a scan.
 
 > [!TIP]
 > Say the access patterns out loud before drawing tables. It shows the interviewer why each key exists, and it catches the query your model cannot answer before they do.
@@ -38,11 +44,28 @@ Each line becomes a key or an index: `code` is the primary key; `(owner_id, crea
 [[sections]]
 heading = "Entities, keys and relationships"
 body = """
-The **core entities** from the requirements (User, Link, Click) become tables, documents or items. For each one decide:
+The core entities from the requirements, such as User, Link and Click, become tables, documents or items. For each one you decide three things: its primary key, its relationships and its invariants.
 
-- **The primary key.** A **surrogate** key (a generated number or UUID) never changes and says nothing; a **natural** key (an email, a short code) carries meaning but can change. Use a natural key only when it is immutable and is how reads arrive, like a short code. See "Unique ID generation" for which ids sort by time and fit 64 bits.
-- **Relationships.** One-to-many: a foreign key on the "many" side (`links.owner_id`). Many-to-many: a join table whose primary key is both ids (`link_tags (code, tag_id)`). One-to-one: usually the same table, unless one side is large and rarely read.
-- **Invariants**, the rules that must never break: an email belongs to one user, a seat is sold once, a room is not double-booked. Put them in the database as constraints. An application check ("is it free? then insert") races with another request doing the same; a constraint is checked atomically with the write.
+### Surrogate or natural keys
+
+A **surrogate** key is a generated number or UUID that never changes and says nothing. A natural key, such as an email or a short code, carries meaning. It breaks when the value changes, as an email can. Use a natural key only when it is immutable and is how reads arrive, like a short code. See "Unique ID generation" for which ids sort by time and fit 64 bits.
+
+### Relationships
+
+Each kind of relationship has a standard shape:
+
+- One-to-many: a foreign key on the "many" side (`links.owner_id`).
+- Many-to-many: a **join table** whose primary key is both ids (`link_tags (code, tag_id)`).
+- One-to-one: usually the same table, unless one side is large and rarely read.
+
+### Invariants as constraints
+
+Invariants are the rules that must never break. An email belongs to one user, a seat is sold once, and a room is not double-booked. Put them in the database as constraints.
+
+> [!WARNING]
+> An application check ("is it free? then insert") races with another request doing the same. Both see the room free, and both insert. A constraint is checked atomically with the write, so the second insert fails.
+
+The URL shortener's schema puts its keys, relationships and invariants into the database:
 
 ```sql title=schema.sql
 CREATE TABLE users (
@@ -68,7 +91,7 @@ CREATE TABLE link_tags (
 );
 ```
 
-An **exclusion constraint** (Postgres) states "no two rows may overlap" directly, which is what a booking system needs:
+An **exclusion constraint** (Postgres) states "no two rows may overlap" directly. That is what a booking system needs:
 
 ```sql title=bookings.sql
 CREATE EXTENSION btree_gist;   -- lets the gist index compare room_id with =
@@ -83,6 +106,8 @@ INSERT INTO bookings (room_id, during) VALUES (7, '[2026-11-01 14:30, 2026-11-01
 INSERT INTO bookings (room_id, during) VALUES (7, '[2026-11-01 15:00, 2026-11-01 16:00)');  -- ok: [ ) ranges touch, they do not overlap
 ```
 
+The second insert overlaps the first and is refused:
+
 ```text title=output
 ERROR:  conflicting key value violates exclusion constraint "bookings_room_id_during_excl"
 DETAIL:  Key (room_id, during)=(7, ["2026-11-01 14:30:00+00","2026-11-01 16:00:00+00")) conflicts with existing key (room_id, during)=(7, ["2026-11-01 14:00:00+00","2026-11-01 15:00:00+00")).
@@ -92,17 +117,31 @@ DETAIL:  Key (room_id, during)=(7, ["2026-11-01 14:30:00+00","2026-11-01 16:00:0
 [[sections]]
 heading = "Normalise, then denormalise on purpose"
 body = """
-**Normalised** means each fact is stored once and joined at read time. The first three normal forms, informally: every column holds one value (no lists in a cell); every column depends on the whole key; and on nothing but the key (a customer's address lives in `customers`, not copied into every `orders` row). Writes touch one place, and copies cannot disagree.
+Every fact can live in one place or in several, and the choice trades write work against read speed.
 
-**Denormalised** means a fact is copied to where it is read, so a hot read is one lookup instead of a join: the author's name stored on each post, a precomputed home timeline, a `comment_count` column. In most systems reads outnumber writes 100 to 1 or even 1,000 to 1, and a read that joins several large tables can spend most of its time on disk. Once data is spread across machines by federation or sharding, joins across them get harder still, and a copy avoids them.
+### Normalised
 
-The costs:
+**Normalised** means each fact is stored once and joined at read time. The first three normal forms, informally:
 
-- data is duplicated, so storage grows;
-- every write must update each copy, so writes get slower, and a heavily written denormalised table can perform worse than the normalised one;
-- copies can disagree, so something must keep them in sync.
+1. Every column holds one value (no lists in a cell).
+2. Every column depends on the whole key.
+3. Every column depends on nothing but the key.
 
-Ways to keep copies in sync, from tightest to loosest:
+So a customer's address lives in `customers`, not copied into every `orders` row. Writes touch one place, and copies cannot disagree. The cost is a join on every read that needs facts from several tables. Use it for the source of truth.
+
+### Denormalised
+
+**Denormalised** means a fact is copied to where it is read, so a hot read is one lookup instead of a join. Examples are the author's name on each post, a precomputed home timeline and a `comment_count` column. The cost is threefold:
+
+- More storage.
+- Slower writes, because every copy is updated. A heavily written denormalised table can be slower than the normalised one.
+- Copies that can disagree.
+
+Use it when reads outnumber writes 100 or 1,000 to 1. Once data is sharded, also use it when the join would cross machines.
+
+### Keeping copies in sync
+
+The table lists the ways to keep copies in sync, from tightest to loosest:
 
 | Method | Staleness | Cost |
 |---|---|---|
@@ -111,13 +150,13 @@ Ways to keep copies in sync, from tightest to loosest:
 | trigger or change data capture feeding the copy | seconds | another moving part |
 | background job rebuilds it | minutes | simplest; visibly stale |
 
-The rule: **the normalised data stays the source of truth**; every copy can be rebuilt from it, and you say how stale each copy may be.
+Whichever you pick, **the normalised data stays the source of truth**. Every copy can be rebuilt from it, and you say how stale each copy may be.
 """
 
 [[sections]]
 heading = "Choosing a database"
 body = """
-Default to a relational database and name the reason that would make you leave it.
+Default to a relational database, and name the reason that would make you leave it. The table maps each need to the store that usually fits it:
 
 | Need | Usually | Why |
 |---|---|---|
@@ -129,11 +168,15 @@ Default to a relational database and name the reason that would make you leave i
 | metrics and events over time, aggregates | a time-series or column store (ClickHouse, TimescaleDB) | compression, fast scans of few columns |
 | relationships many hops deep | a graph database, only if traversals dominate | follows edges without joins |
 
-Reasons for **SQL**: structured data and a strict schema; relational data and complex joins; transactions; clear patterns for scaling (replicas, partitioning); lookups by index are very fast; and the most established developers, community, code and tools.
+Each row below the first names a reason to leave the default or add to it. The System Design Primer sums up the case for each side:
 
-Reasons for **NoSQL**: semi-structured data or a schema that changes often; no need for joins; many terabytes or petabytes; very data-intensive workloads with very high throughput.
+| Pick SQL for | Pick NoSQL for |
+|---|---|
+| a strict schema, joins, transactions, ad-hoc queries | semi-structured data or a schema that changes often, no joins |
+| known scaling paths (replicas, partitioning) and the deepest tooling | many terabytes to petabytes, writes beyond one primary |
+| | clickstream and log ingest, leaderboards, carts and other temporary data, hot lookup tables |
 
-Data that suits NoSQL well: rapid ingest of clickstream and log data; leaderboards and scores; temporary data such as a shopping cart; very hot tables; metadata and lookup tables.
+Without a reason from the NoSQL column, stay with SQL.
 
 > [!INTERVIEW]
 > "Postgres, until writes outgrow one primary" is a complete answer. Picking Cassandra for 100 writes a second, or MongoDB "because it scales", without numbers, is a red flag.
@@ -142,12 +185,14 @@ Data that suits NoSQL well: rapid ingest of clickstream and log data; leaderboar
 [[sections]]
 heading = "Key-value and wide-column stores"
 body = """
-Cassandra and DynamoDB store rows grouped by a **partition key**, hashed to decide which machine holds them, and sorted inside the partition by a **clustering** (Cassandra) or **sort** (DynamoDB) key. That gives exactly two cheap operations:
+Cassandra and DynamoDB store rows grouped by a **partition key**, hashed to decide which machine holds them. Inside the partition, rows are sorted by a **clustering key** (Cassandra) or sort key (DynamoDB). That gives you exactly two cheap operations:
 
-- get one partition, or one row in it, by key;
-- read a range of a partition in sort order.
+- Get one partition, or one row in it, by key.
+- Read a range of a partition in sort order.
 
-Anything else (a query by another column, a join, a scan) is either impossible or expensive, so you **model one table per query** and write the data into each table that needs it. For chat messages read as "the latest 50 in this channel":
+### One table per query
+
+Anything else, such as a query by another column, a join or a scan, is either impossible or expensive. So you model one table per query and write the data into each table that needs it. For chat messages read as "the latest 50 in this channel":
 
 ```sql title=messages.cql
 -- Cassandra: one partition per channel and day, newest first inside it
@@ -166,7 +211,7 @@ SELECT * FROM messages_by_channel WHERE channel_id = 42 AND day = '2026-11-01' L
 SELECT * FROM messages_by_channel WHERE author_id = 1;
 ```
 
-Run on Cassandra 5.0, the first query returns the channel's messages newest first; the second is refused outright:
+Run on Cassandra 5.0, the first query returns the channel's messages newest first. The second is refused outright:
 
 ```text title=output
 InvalidRequest: Error from server: code=2200 [Invalid query] message="Cannot execute this query as it might
@@ -176,20 +221,32 @@ the performance unpredictability, use ALLOW FILTERING"
 
 "Messages by author" needs its own table, `messages_by_author`, written alongside the first.
 
-Rules that keep it healthy:
+### Hot partitions
 
-- **Spread the load**: a key with few values, or one hugely popular value, makes a hot partition that one machine must serve. DynamoDB documents each partition as delivering at most 3,000 read units and 1,000 write units a second, so a single hot key cannot exceed that, however large the table.
-- **Bound every partition**: a partition that grows forever (all messages of a busy channel, ever) becomes slow to read and repair. Add a **time bucket** to the key, as `day` does above; readers walk back one bucket at a time.
-- **Secondary access patterns** need their own table, or a global secondary index (DynamoDB), which is a second copy maintained asynchronously, so reads from it are eventually consistent.
-- **Item and value size**: DynamoDB items are limited to 400 KB; large blobs go to object storage with a pointer in the item.
+A key with few values, or one hugely popular value, makes a hot partition that one machine must serve. DynamoDB documents each partition as delivering at most 3,000 read units and 1,000 write units a second. A single hot key cannot exceed that, however large the table. Spread the load with a key that has many evenly used values.
 
-DynamoDB users often go further with **single-table design**: several entity types in one table, with keys like `PK = USER#42` and `SK = ORDER#2026-11-01#9`, so one query fetches a user and their recent orders together.
+### Unbounded partitions
+
+A partition that grows forever, such as all messages of a busy channel, becomes slow to read and repair. Add a **time bucket** to the key, as `day` does above. Readers then walk back one bucket at a time.
+
+> [!ASIDE]
+> Discord stores messages in Cassandra with the key `((channel_id, bucket), message_id)`. A bucket holds about 10 days of a channel's messages. That kept partitions under 100 MB, because large partitions put GC pressure on Cassandra during compaction and cluster expansion.
+
+### Other access patterns and large items
+
+A secondary access pattern needs its own table, or a global secondary index in DynamoDB. That index is a second copy maintained asynchronously, so reads from it are eventually consistent.
+
+DynamoDB items are limited to 400 KB. Large blobs go to object storage with a pointer in the item.
+
+### Single-table design
+
+DynamoDB users often go further with **single-table design**: several entity types in one table. Keys look like `PK = USER#42` and `SK = ORDER#2026-11-01#9`. One query then fetches a user and their recent orders together.
 """
 
 [[sections]]
 heading = "Documents: embed or reference"
 body = """
-Document databases (MongoDB, or a JSONB column in Postgres) store a nested object per record. The modelling question is **embed or reference**:
+Document databases, such as MongoDB or a JSONB column in Postgres, store a nested object per record. Your modelling question is whether to embed a child or reference it. The table shows when each fits:
 
 | Embed (nested inside the parent) | Reference (an id pointing elsewhere) |
 |---|---|
@@ -197,17 +254,31 @@ Document databases (MongoDB, or a JSONB column in Postgres) store a nested objec
 | bounded in number (a user's 3 addresses) | unbounded (a post's comments, a user's orders) |
 | changes with the parent | changes independently, or shared by many |
 
-Embedding makes the common read one fetch with no join. Unbounded embedding fails: documents have a size limit (16 MB in MongoDB) and every update rewrites a growing document. A Postgres `jsonb` column is a good middle ground for attributes that vary by row (product specifications) next to normal columns for everything you filter or join on.
+Embed what is small and read with its parent, and reference the rest.
+
+### Embed
+
+Embedding nests the child data inside the parent document. The common read becomes one fetch with no join. It breaks when the children are unbounded. Documents have a size limit (16 MB in MongoDB), and every update rewrites a growing document. Use it when the children are bounded, read with the parent and changed with it.
+
+### Reference
+
+A reference stores an id that points to a record elsewhere. Use it when the children are unbounded, read on their own, or shared by many parents.
+
+### A middle ground
+
+A Postgres `jsonb` column suits attributes that vary by row, such as product specifications. Keep normal columns for everything you filter or join on.
 """
 
 [[sections]]
 heading = "Append-only data"
 body = """
-Clicks, page views, sensor readings, audit logs: written once, never updated, read as aggregates. Do not put them in the table of the thing they describe (a `click_count` updated 10,000 times a second on hot rows is a lock fight).
+Clicks, page views, sensor readings and audit logs are written once, never updated, and read as aggregates. Do not put them in the table of the thing they describe. A `click_count` updated 10,000 times a second on hot rows is a lock fight. Instead:
 
-- Write raw events to a **log** (Kafka) and into a store built for appends and scans: a column store (ClickHouse, BigQuery) or a time-partitioned table.
-- Keep **rollups** for what is read: clicks per link per day, maintained by a stream job or by batched upserts.
-- Partition raw data **by time** so old data is dropped or archived by whole partitions, never row by row.
+- Write raw events to a log (Kafka) and to an append-and-scan store: a column store (ClickHouse, BigQuery) or a time-partitioned table.
+- Keep **rollups** for what is read: clicks per link per day, kept by a stream job or batched upserts.
+- Partition raw data by time, so you drop or archive old data by whole partitions, never row by row.
+
+The rollup table adds each batch of counted clicks in one statement per `(code, day)`:
 
 ```sql title=rollup.sql
 CREATE TABLE clicks_daily (
@@ -227,13 +298,15 @@ A dashboard reading "clicks per day for this link" is then one range scan of a f
 [[sections]]
 heading = "Changing the schema"
 body = """
-Production schemas change while old and new code run side by side, so every change goes through **expand and contract**:
+Production schemas change while old and new code run side by side. So every change goes through **expand and contract**:
 
-1. **Expand**: add the new column or table, nullable or with a default. Old code ignores it.
-2. **Write both**: deploy code that writes the old and the new shape.
-3. **Backfill** existing rows in small batches.
-4. **Switch reads** to the new shape.
-5. **Contract**: stop writing the old shape; remove it only once nothing reads it (or keep it, unread).
+1. Expand: add the new column or table, nullable or with a default. Old code ignores it.
+2. Write both: deploy code that writes the old and the new shape.
+3. Backfill existing rows in small batches.
+4. Switch reads to the new shape.
+5. Contract: stop writing the old shape. Remove it only once nothing reads it (or keep it, unread).
+
+### Which changes rewrite the table
 
 Some changes are cheap and some rewrite the whole table. Measured on Postgres 18 with a 1-million-row table (a 4-core cloud VM):
 
@@ -244,43 +317,71 @@ Some changes are cheap and some rewrite the whole table. Measured on Postgres 18
 | `ADD CONSTRAINT … CHECK (…) NOT VALID` | 3.1 ms | no: only new rows are checked |
 | `VALIDATE CONSTRAINT …` | 125 ms | no: scans old rows without blocking writes |
 
-The rewrite holds an exclusive lock for its whole duration, so on a large table a "simple" migration is an outage. Build indexes with `CREATE INDEX CONCURRENTLY`, add constraints `NOT VALID` and validate them separately, and test migrations on a copy of production-sized data.
+The rewrite holds an exclusive lock for its whole duration, so on a large table a "simple" migration is an outage. To avoid that:
+
+- Build indexes with `CREATE INDEX CONCURRENTLY`.
+- Add constraints `NOT VALID` and validate them separately.
+- Test migrations on a copy of production-sized data.
 """
 
 [[sections]]
 heading = "In the interview"
 body = """
-1. List the **access patterns** with rates, reads and writes separately.
-2. Name the **entities** and their keys; draw the relationships.
-3. Pick the **store per kind of data** (often two or three: Postgres for core data, Redis for hot counters, object storage for blobs, a column store for events), each with a reason.
-4. Write the **key tables** next to the database in the diagram: primary key, the indexes, the partition key.
-5. Say which **invariants** the database enforces (unique, foreign key, exclusion) and where you **denormalise**, with how the copy stays in sync.
+Data modeling comes up in every design, because each screen and each write must map to a query. Write the key tables next to the database as soon as the diagram has one.
+
+### What to say
+
+1. List the access patterns with rates, reads and writes separately.
+2. Name the entities and their keys, and draw the relationships.
+3. Pick the store per kind of data, each with a reason. Often that is Postgres for core data, Redis for hot counters, object storage for blobs and a column store for events.
+4. Write the key tables next to the database in the diagram: primary key, the indexes, the partition key.
+5. Say which invariants the database enforces (unique, foreign key, exclusion), and where you denormalise and how the copy stays in sync.
 6. Name what happens at 10× scale: which table is sharded, by which key.
+
+### What gets probed
+
+The interviewer tests whether your model serves the screens and survives growth.
+
+> [!INTERVIEW]
+> The probe is usually "show me the query for this screen". Have the index or partition key ready, not only the tables.
+
+- "What happens at 10×?" Say which table is sharded, by which key, and how you migrate to it without downtime.
+- "How do you add a column to a live table?" Expand and contract, with a constant default or a nullable column. Add constraints `NOT VALID`, then validate them separately.
+
+### What separates levels
+
+A mid-level candidate gives tables and keys that answer the query.
+
+A senior candidate gives the index or partition key that makes it one range scan, and the invariant the database enforces.
+
+A staff candidate says how the model changes at 10× and how to migrate to it without downtime.
+
+Do not draw every table. The two or three that carry the hot path, with their keys, are what gets marked.
 """
 
 [[checks]]
 prompt = "Clicks on short links: 4,000 a second, never updated, queried as counts per link per day. How would you store them?"
-answer = "Append-only events, not rows in the links table: write them to a log or queue and into a store built for heavy writes and aggregation (a column store, or Cassandra), and keep a rolled-up count per link per day for the dashboard."
+answer = "Append-only events, not rows in the links table. Write them to a log or queue and into a store built for heavy writes and aggregation (a column store, or Cassandra). Keep a rolled-up count per link per day for the dashboard."
 
 [[checks]]
 prompt = "When is a denormalised copy worth its cost?"
-answer = "When a hot read would otherwise need joins or many lookups and reads far outnumber writes, such as a home timeline; the copy is rebuilt or updated on write, and the normalised data stays the source of truth."
+answer = "When a hot read would otherwise need joins or many lookups, and reads far outnumber writes, such as a home timeline. The copy is rebuilt or updated on write, and the normalised data stays the source of truth."
 
 [[checks]]
 prompt = "A booking service checks that a room is free, then inserts the booking. Under load it sometimes double-books. Why, and how should the data model prevent it?"
-answer = "Check-then-insert is a race: two requests both see the room free before either inserts. Let the database enforce the invariant atomically with the write: an exclusion constraint on (room, time range) in Postgres, or a unique constraint on (room, slot) when slots are fixed, so the second insert fails and the application reports the room taken."
+answer = "Check-then-insert is a race: two requests both see the room free before either inserts. Let the database enforce the invariant atomically with the write. Use an exclusion constraint on (room, time range) in Postgres, or a unique constraint on (room, slot) when slots are fixed. The second insert then fails, and the application reports the room taken."
 
 [[checks]]
 prompt = "In Cassandra you store a chat channel's messages with channel_id as the partition key. A busy channel slows down after a year. What went wrong and how do you change the key?"
-answer = "The partition is unbounded: every message the channel ever had lives in one partition on the same replicas, so it grows without limit, reads and repairs of it get slow, and the channel's traffic all lands on one set of nodes. Add a time bucket to the partition key, such as (channel_id, day), so each partition is bounded; readers fetch the latest bucket and walk back one bucket at a time."
+answer = "The partition is unbounded. Every message the channel ever had lives in one partition on the same replicas, so it grows without limit. Reads and repairs of it get slow, and the channel's traffic all lands on one set of nodes. Add a time bucket to the partition key, such as (channel_id, day), so each partition is bounded. Readers fetch the latest bucket and walk back one bucket at a time."
 
 [[checks]]
 prompt = "You need a new NOT NULL column on a 500-million-row Postgres table that serves live traffic. How do you add it without an outage?"
-answer = "Expand and contract: add the column with a constant default (a catalogue-only change since Postgres 11, no rewrite) or as nullable; deploy code that writes it; backfill old rows in small batches; then add the NOT NULL rule as a CHECK constraint NOT VALID and VALIDATE it separately, which scans without blocking writes. Avoid a volatile default or anything that rewrites the table under an exclusive lock."
+answer = "Expand and contract. Add the column as nullable, or with a constant default (a catalogue-only change since Postgres 11, no rewrite). Deploy code that writes it. Backfill old rows in small batches. Then add the NOT NULL rule as a CHECK constraint NOT VALID and VALIDATE it separately. Validation scans without blocking writes. Avoid a volatile default or anything that rewrites the table under an exclusive lock."
 
 [[checks]]
 prompt = "In a document store, would you embed a blog post's comments in the post document? Why or why not?"
-answer = "No: comments are unbounded and change independently, so the document would grow without limit (MongoDB documents are capped at 16 MB) and every new comment would rewrite it. Store comments separately with a reference to the post, indexed by (post id, time). Embed only small, bounded data that is read with the parent, such as a few addresses."
+answer = "No: comments are unbounded and change independently. The document would grow without limit (MongoDB documents are capped at 16 MB), and every new comment would rewrite it. Store comments separately with a reference to the post, indexed by (post id, time). Embed only small, bounded data that is read with the parent, such as a few addresses."
 
 [[terms]]
 term = "Access pattern"
@@ -349,6 +450,12 @@ url = "https://github.com/donnemartin/system-design-primer#sql-or-nosql"
 note = "CC BY 4.0"
 
 [[sources]]
+title = "Discord: How Discord stores billions of messages (2017)"
+kind = "article"
+url = "https://discord.com/blog/how-discord-stores-billions-of-messages"
+note = "Cassandra key (channel_id, bucket), message_id; 10-day buckets under 100 MB"
+
+[[sources]]
 title = "PostgreSQL: constraints"
 kind = "docs"
 url = "https://www.postgresql.org/docs/current/ddl-constraints.html"
@@ -389,3 +496,8 @@ title = "MongoDB: data modeling"
 kind = "docs"
 url = "https://www.mongodb.com/docs/manual/data-modeling/"
 note = "embedding against references"
+
+[[figures]]
+name = "write-fanout"
+after = "Append-only data"
+caption = "Writes land in a log, workers batch them, the database gets a steady trickle."

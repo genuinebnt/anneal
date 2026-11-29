@@ -2,7 +2,7 @@ title = "Notification system"
 kind = "hld"
 order = 12
 minutes = 35
-prompt = "Design a service that other teams call to notify users by push, SMS and email: transactional messages (a password reset, an order shipped) and large campaigns to millions, respecting each user's preferences."
+prompt = "Design a service that other teams call to notify users by push, SMS and email. It sends transactional messages, such as a password reset, and campaigns to millions. It respects each user's preferences."
 uses = ["delivery-framework", "queues-and-streams", "resilience", "multi-step-processes", "redis"]
 companies = ["Meta", "Amazon", "Uber", "Airbnb"]
 hints = [
@@ -16,34 +16,44 @@ name = "Requirements"
 minutes = 5
 prompt = "Functional requirements, the non-functional ones made measurable, and an estimate."
 reference = """
+A notification service is a pipeline whose average load is tiny, so the requirements must name the spike and the priority rule.
+
 **Functional**:
 
-1. Other services send a notification to **a user** (or a **segment** for campaigns) over **push** (APNs for Apple devices, FCM for Android), **SMS** and **email**.
-2. **Templates** per channel and locale, filled with variables.
-3. **Preferences**: opt-outs per category and channel, quiet hours in the user's time zone; legally required ones (an unsubscribe link in marketing email) always honoured.
-4. **Scheduled** sends and **campaigns**; delivery **status** queryable.
-
-Out of scope unless asked: the in-app inbox, A/B testing of copy, the campaign editor UI.
+1. Calling services can notify a user by push, SMS or email, from a template per channel and locale.
+2. Calling services can schedule sends and run campaigns to segments of millions.
+3. Users can opt out per category and channel, and set quiet hours in their time zone.
+4. Calling services and support staff can see the status of every delivery.
 
 **Non-functional**:
 
 | Requirement | Target |
 |---|---|
-| Transactional latency | a password reset or one-time code reaches the provider in under ~5 s p99 |
-| Isolation | a campaign of millions never delays transactional messages |
-| Delivery | **at-least-once**, with deduplication so the user sees each message once; exactly-once across an external provider is not achievable, so say so |
-| Provider limits | never exceed a provider's send rate; survive a provider outage |
-| Audit | every attempt recorded (support needs "did the user get the code?") |
+| Transactional latency | reset or login code at the provider in under 5 s p99 |
+| Isolation | a campaign adds 0 s to transactional latency |
+| Delivery | at least once, deduplicated over 24 h |
+| Provider limits | never above a provider's rate; survive one provider down |
+| Audit | every attempt kept for 90 days |
 
-**Estimate** (assumptions labelled):
+**Below the line**:
+
+Park the in-app inbox, A/B tests of copy, the campaign editor and content moderation. The in-app inbox would be one more channel worker reading the same queues.
+
+The spike, not the average, drives the worker count.
 
 ```text
 daily volume     10M push + 1M SMS + 5M email = 16M/day ≈ 185/s on average
 campaign spike   20M pushes released at 50,000/s → 400 s to drain
+peak egress      50,000/s × ~1 KB per provider request ≈ 50 MB/s ≈ 400 Mbit/s
+preference reads one per send; at a 99% cache hit ratio the DB sees 500 reads/s at peak
+                 cold at campaign start: 50,000 reads/s, a stampede
 delivery log     16M/day × ~300 B ≈ 4.8 GB/day; 90 days ≈ 430 GB
 ```
 
-The average is tiny; the design is shaped by the **spike** (50,000 a second is 270 times the average, for minutes) and by **cost asymmetry** (a duplicate push is an annoyance, a duplicate SMS costs money and a duplicate one-time code confuses).
+Cost is asymmetric across channels. A duplicate push annoys the user, a duplicate SMS costs money, and a duplicate login code confuses.
+
+> [!INTERVIEW]
+> Say the priority rule before drawing anything: "Transactional and bulk never share a queue, and a campaign must add nothing to a password reset's latency."
 """
 [[steps.points]]
 id = "req-priority"
@@ -57,21 +67,27 @@ level = "mid"
 id = "req-dupes"
 text = "At-least-once delivery with deduplication, not exactly once"
 level = "senior"
+[[steps.points]]
+id = "req-below-line"
+text = "Out of scope named (in-app inbox, A/B tests, editor), with the inbox as one more channel"
+level = "mid"
 
 [[steps]]
 name = "Core entities"
 minutes = 3
 prompt = "Name the things the system stores."
 reference = """
-| Entity | Fields | Notes |
-|---|---|---|
-| `Notification` | id, user_id or segment, category (`security`, `order`, `marketing`), template_id, data, priority, send_at, **idempotency_key**, created_by service | the request, written once |
-| `Template` | id, channel, locale, subject, body with variables, version | rendered per channel |
-| `Preference` | user × category × channel → on/off; quiet hours and time zone | read on every send: cached |
-| `Device` | user, platform, push token, app version, last seen | a user has several; tokens go stale |
-| `Delivery` | notification × channel × device: status (`queued`, `sending`, `sent`, `delivered`, `failed`, `suppressed`), provider message id, attempts, last error | **one notification fans out to several deliveries** |
+One request becomes several sends, so the design separates the request from each delivery.
 
-`Delivery` is separate from `Notification` because one request becomes several sends (push to two phones and an email), each with its own provider, retries and outcome. The state machine on `Delivery` is what deduplication and support both read.
+| Entity | Key fields | Relationships |
+|---|---|---|
+| `Notification` | id, user or segment, category, template, data, priority, send_at, idempotency key | has many deliveries |
+| `Template` | id, channel, locale, subject, body, version | used by many notifications |
+| `Preference` | user, category, channel, on/off, quiet hours, time zone | one user; read on every send |
+| `Device` | user, platform, push token, last seen | one user; tokens go stale |
+| `Delivery` | notification, channel, device, status, provider id, attempts, last error | one notification; one device or address |
+
+A push to two phones plus an email is three deliveries, each with its own provider, retries and outcome. The delivery status moves through `queued`, `sending`, `sent`, then `delivered`, `failed`, `suppressed` or `expired`. Deduplication and support both read that state.
 """
 [[steps.points]]
 id = "ent-delivery"
@@ -83,28 +99,43 @@ name = "API"
 minutes = 4
 prompt = "How do other services call it?"
 reference = """
-```http
-POST /v1/notifications
-Idempotency-Key: order-81723-shipped
-Content-Type: application/json
+Callers get an asynchronous API, because delivery can take hours when quiet hours or campaign throttles apply.
 
+```http title=send
+POST /v1/notifications
+Authorization: Bearer <service token>
+Idempotency-Key: order-81723-shipped
 { "user_id": "u_42", "category": "order", "template_id": "order_shipped",
   "data": { "order": "81723", "eta": "Tuesday" }, "priority": "high" }
 
-202 Accepted
-{ "id": "ntf_9f2c", "status": "queued" }
+-> 202 { "id": "ntf_9f2c", "status": "queued" }
 ```
 
-```http
+```http title=status
 GET /v1/notifications/ntf_9f2c
-200 { "id": "ntf_9f2c", "deliveries": [ { "channel": "push", "device": "d_1", "status": "delivered" },
-                                        { "channel": "email", "status": "sent" } ] }
+Authorization: Bearer <service token>
+
+-> 200 { "id": "ntf_9f2c", "deliveries": [ { "channel": "push", "device": "d_1", "status": "delivered" },
+                                           { "channel": "email", "status": "sent" } ] }
 ```
 
-- **Idempotency key**: the caller's own retry (their request timed out) must not send twice. The API stores the key with the notification id; a repeat returns the same `202 { id }`. Key it per calling service, keep it for a day or two.
-- **202, not 200**: the request is accepted and queued; delivery happens later and can take minutes (quiet hours, a campaign's throttle). The status endpoint, or an optional callback, reports the outcome.
-- **Campaigns** use a separate endpoint (`POST /v1/campaigns { segment_id, template_id, send_window }`) so a segment of millions is never expanded inside a request.
-- **Provider webhooks** come in the other direction: delivery receipts and bounces update `Delivery`.
+```http title=campaign
+POST /v1/campaigns
+Authorization: Bearer <service token>
+{ "segment_id": "seg_spring", "template_id": "spring_sale", "send_window": { "start": "09:00", "end": "11:00", "zone": "local" } }
+
+-> 202 { "campaign_id": "cmp_77", "status": "scheduled" }
+```
+
+```http title=provider-webhook
+POST /v1/webhooks/sms-provider
+X-Signature: t=1732860000,v1=5d2c...
+{ "message_id": "SM9a1", "client_reference": "dlv_310", "status": "delivered" }
+
+-> 204
+```
+
+The idempotency key is scoped to the calling service and kept for a day or two. A caller that retries after a timeout gets the same `202` and id instead of a second send. Campaigns have their own endpoint, so a segment of millions is never expanded inside one request.
 """
 [[steps.points]]
 id = "api-idem"
@@ -116,14 +147,45 @@ text = "Accepted asynchronously (202) with a status endpoint"
 level = "mid"
 
 [[steps]]
+name = "Data flow"
+minutes = 4
+prompt = "Trace one notification through the pipeline, stage by stage, with the state it leaves behind."
+reference = """
+The pipeline has six stages, and each one leaves a durable record before the next begins.
+
+1. Intake: the API writes the notification and an outbox row in one transaction, then returns 202.
+2. Relay: a relay publishes outbox rows to the intake queue.
+3. Router: it applies preferences, quiet hours and templates, then writes one `queued` delivery per channel and device.
+4. Channel queues: each delivery job goes to a queue for its channel and priority, such as `push.high`.
+5. Workers: a worker claims the delivery as `sending`, calls the provider, and records `sent`.
+6. Feedback: provider webhooks move the delivery to `delivered` or `failed`, and clean up stale tokens.
+
+The trace below follows a password reset sent during a campaign.
+
+:::steps A password reset during a campaign
+- auth service | POST /notifications (security, high) | 202 in a few ms; the notification and its outbox row commit together.
+- router | prefs: the security category cannot be disabled | Renders push and email; writes two queued deliveries.
+- push.high worker | claim dlv_310 as sending; APNs request | Its queue is short: the 20M campaign jobs sit in push.bulk.
+- APNs | 200 | The worker records sent; the user has the code in seconds.
+- webhook | email provider reports delivered | The email delivery moves from sent to delivered.
+:::
+
+A crash at any stage is safe because the previous stage's record survives. The relay republishes, the queue redelivers, and the delivery state tells the next worker what already happened.
+"""
+[[steps.points]]
+id = "flow-states"
+text = "Traced the pipeline stage by stage with the delivery state each stage records (queued, sending, sent, delivered)"
+level = "senior"
+
+[[steps]]
 name = "High-level design"
-minutes = 13
+minutes = 9
 prompt = "Draw the path from a request to a phone."
 reference = """
-**The diagram**:
+We add components one requirement at a time on top of the pipeline from the data flow.
 
 ```text
-service ─► API ─► notifications DB
+service ─► API ─► notifications DB + outbox
             │
             ▼
          intake queue ─► router ─► push.high  ─► push workers ─► APNs / FCM
@@ -135,21 +197,35 @@ service ─► API ─► notifications DB
                                               delivery log ◄── provider webhooks
 ```
 
-1. **API**: validates, checks the idempotency key, writes the `Notification`, publishes to an intake queue, returns 202.
-2. **Router**: loads the user's preferences, quiet hours and devices (from a cache in front of the database), drops channels the user turned off (recording `suppressed`, so support can see why), delays those inside quiet hours to the next allowed time in the user's zone, renders the template per channel and locale, and enqueues **one job per channel and device**.
-3. **Queues per channel and priority**: `push.high`, `push.bulk`, `sms.high`, ... Transactional and bulk never share a queue, and high-priority queues get their own workers (or strict priority), so 20M campaign jobs cannot sit in front of a password reset.
-4. **Channel workers** call the providers: per-provider **rate limits** (a token bucket at the provider's allowed rate), **retries** with exponential backoff and jitter for transient errors, a **circuit breaker** per provider, and failover to a second SMS provider.
-5. **Delivery log**: every attempt; provider webhooks update the final status. Permanent errors clean up data: Apple's 410 `Unregistered` means the token is no longer valid for the app, so the worker deletes that `Device`.
-6. **Campaign scheduler**: expands a segment page by page (10,000 users at a time) into the bulk queues at a controlled rate.
+### FR1: Calling services can notify a user
 
-:::steps A password reset during a campaign
-- auth service | POST /notifications (security, high) | 202 in a few ms; the job enters the intake queue.
-- router | prefs: security category cannot be disabled | Renders the push and email; enqueues to push.high and email.high.
-- push.high worker | APNs request, apns-priority 10 | Its queue is short: the 20M campaign jobs are in push.bulk.
-- APNs | 200 | The worker records sent; the user has the code in seconds.
-:::
+The data flow above is FR1's path. Channel workers then call the providers. Each worker holds a token bucket at the provider's allowed rate, retries transient errors with backoff, and has a circuit breaker per provider. A second SMS provider takes over when the first is down.
 
-**Platform details worth naming**: push providers let you **collapse** notifications (APNs `apns-collapse-id`, FCM `collapse_key`): a newer message replaces an older undelivered one with the same key, which suits "your order status changed" updates. FCM keeps undeliverable messages for up to 28 days by default; a one-time code should set a short TTL instead, since a code that arrives tomorrow is useless.
+### FR2: Calling services can run campaigns
+
+The campaign scheduler expands a segment 10,000 users at a time into the bulk queues. It releases them at a set rate across the send window. Scheduled sends wait in a delay queue until `send_at`.
+
+### FR3: Users can set preferences and quiet hours
+
+The router reads preferences, quiet hours and devices from a cache in front of the database. A disabled channel becomes a `suppressed` delivery, so support can see why nothing arrived. A send inside quiet hours is deferred to the user's local morning.
+
+### FR4: Callers can see delivery status
+
+Every attempt goes to the delivery log, and the status endpoint reads it. Permanent errors clean the data: APNs `410 Unregistered` means the token is inactive, so the worker deletes that device, and a hard email bounce suppresses the address.
+
+> [!TIP]
+> Push providers can collapse updates. With the same `apns-collapse-id` or FCM `collapse_key`, a newer message replaces an undelivered older one. FCM keeps undeliverable messages for up to 28 days by default, so give a login code a TTL of minutes.
+
+### When the simpler option is enough
+
+Each component replaces a simpler one that works at low volume.
+
+| Choice | Simpler option | Switch when (assumed) |
+|---|---|---|
+| queues per channel and priority | one queue | the first campaign shares workers with transactional sends |
+| outbox | publish after commit | any lost notification is a support ticket |
+| Redis dedup | unique index on deliveries | deliveries pass a few thousand a second |
+| second SMS provider | one provider | login codes depend on SMS |
 """
 [[steps.points]]
 id = "hld-queues"
@@ -173,26 +249,118 @@ name = "Deep dives"
 minutes = 10
 prompt = "Duplicates, provider failure, and campaign scale."
 reference = """
-**1. Duplicates.** Queues deliver at least once, so a worker can get a job twice; and a worker can call the provider, crash before recording it, and have the job redelivered.
+Each deep dive defends one non-functional target: isolation, delivery, provider limits, or the user's patience.
+
+### 1. How does a 20M campaign avoid delaying a password reset?
+
+This tests the isolation target. At 9:00 a campaign enqueues 20M pushes, and at 9:01 a reset arrives.
+
+### Bad: one FIFO queue
+
+**Approach**: Every notification goes on one queue, and a pool of workers drains it in order.
+
+**Challenges**: The reset waits behind 20M jobs. At 50,000 a second, that is 400 s, far past the 5 s target.
+
+### Good: a priority field in one queue
+
+**Approach**: One queue serves high-priority jobs first, for example with a priority queue or separate partitions read in order.
+
+**Challenges**: Workers and provider rate limits are still shared. A campaign that fills the provider's token bucket still slows the reset.
+
+### Great: queues and quota per channel and priority
+
+**Approach**: Each channel has `high` and `bulk` queues with their own workers. Each provider bucket reserves part of its rate for `high`. The campaign scheduler releases bulk jobs below the provider's limit, in each user's local morning, with a kill switch. 20M pushes spread over an hour is about 5,600 a second, well under the 50,000 peak.
+
+**Challenges**: More queues to run and watch. Reserved quota sits idle when there are no transactional sends.
+
+### 2. How do you send each message once, and never zero times?
+
+This tests the delivery target. Queues deliver at least once, and a worker can crash between the provider call and its record.
+
+### Bad: retry on every error
+
+**Approach**: A worker that gets an error or timeout puts the job back on the queue.
+
+**Challenges**: A timeout does not mean the send failed. An SMS provider that times out after sending charges twice, and the user gets two codes.
+
+### Good: a dedup key per delivery
+
+**Approach**: Before sending, the worker sets `SET NX` on `(notification, channel, device)` in Redis for a day. A second worker sees the key and skips the job. A day of keys is 16M × ~100 B ≈ 1.6 GB.
+
+**Challenges**: A worker that crashes after setting the key but before sending loses the message. The key alone cannot tell "sending" from "sent".
+
+### Great: a claim, a state machine and an outbox
+
+**Approach**: The worker claims the delivery as `sending`, passes the delivery id to the provider as its reference, and records `sent` after. A redelivered job that finds `sending` asks the provider for status instead of resending. The intake outbox guarantees the job exists at all.
+
+**Challenges**: Not every provider supports a client reference or a status lookup. There, retry pushes and wait for the webhook on SMS.
+
+The race this prevents looks like this:
 
 :::steps The duplicate the state machine prevents
-- worker A | SET NX sending:{delivery_id} EX 600 | Claims the delivery; only one worker can hold it.
+- worker A | claim dlv_310 as sending, lease 10 min | Only one worker can hold the claim.
 - worker A | provider call → 200 | The message is out.
 - worker A | crashes before writing sent | The queue redelivers the job.
-- worker B | SET NX fails; reads Delivery | It sees sending with a recent claim, and checks the provider's status (by our reference) instead of resending.
+- worker B | finds sending with a live claim | It checks the provider's status by our reference instead of resending.
 :::
 
-- Record `sending` before the call and `sent` after it; dedup on `(notification, channel, device)` in Redis for a day (16M keys × ~100 B ≈ 1.6 GB).
-- Pass our delivery id to the provider as its client reference where the API supports it, so status can be looked up after a timeout.
-- Decide by cost: a rare duplicate push is tolerated (retry on timeout); an SMS is not retried blindly after a timeout (check status or wait for the webhook first).
+> [!WARNING]
+> Promising exactly-once delivery across an external provider is a common mistake. Once a provider call times out, you cannot know whether it sent, so the honest promise is at least once with deduplication.
 
-**2. Provider outage.** The circuit breaker opens after a burst of errors, and workers stop calling: jobs stay in their queues (that is what the queues are for). Transactional SMS fails over to the backup provider; bulk waits. When the provider recovers, the breaker half-opens, and **high-priority queues drain first**. Messages with a deadline (a one-time code valid for 10 minutes) are dropped once expired rather than sent late.
+### 3. What happens when a provider fails or slows down?
 
-**3. Campaigns to 20M users.** Expand the segment in pages, never all at once. Release at a rate under the provider's limit and spread over the send window: 20M over an hour is 20,000,000 ÷ 3,600 ≈ 5,600 a second, well under the 50,000 peak. Send in each user's **local** morning (bucket the segment by time zone). Render once per template and locale, not per user, where the text does not vary. Keep a **kill switch** that stops the expansion and drains the campaign's queued jobs, for the campaign that goes out with a wrong link.
+This tests the provider-limits target. Providers throttle, time out and go down, and APNs returns 429 when one token gets too many pushes.
 
-**4. Per-user volume.** Many teams sending many notifications become spam even if each one is reasonable. Cap notifications per user per category per day, and collapse similar ones ("5 people liked your post"). LinkedIn describes routing almost all notifications through one gateway (its Air Traffic Controller) that drops duplicates, caps volume and decides per member what is worth sending.
+### Bad: retry immediately
 
-**5. Email rules.** Bulk email to Gmail users has requirements: Google's sender guidelines ask bulk senders for authenticated mail (SPF, DKIM, DMARC), one-click unsubscribe in marketing mail, and a low reported spam rate. Handle bounces and complaints from the provider's webhooks by suppressing those addresses.
+**Approach**: A failed call is retried at once, in a loop, until it succeeds.
+
+**Challenges**: Thousands of workers retrying together turn a slow provider into a dead one. The retries also burn the rate limit.
+
+### Good: exponential backoff with jitter
+
+**Approach**: Retries wait 1 s, 2 s, 4 s and so on, each with random jitter, up to a cap.
+
+**Challenges**: During a full outage, every job still retries until it gives up. Login codes also arrive after they expire.
+
+### Great: breakers, failover and deadlines
+
+**Approach**: A circuit breaker per provider opens after a burst of errors, and jobs wait in their queues. Transactional SMS fails over to the backup provider, while bulk waits. On recovery the breaker half-opens, and high-priority queues drain first.
+
+**Challenges**: Jobs need deadlines. A 10-minute login code still queued after 10 minutes is dropped as `expired`.
+
+Two more failure scenarios belong here. A cold preference cache at campaign start would send 50,000 reads a second to the database, so the scheduler bulk-loads preferences per segment page. A campaign with a wrong link is stopped by the kill switch, which halts expansion and drains its queued jobs.
+
+### 4. How do many reasonable senders avoid adding up to spam?
+
+This tests the user's tolerance, which no single team can see.
+
+### Bad: each team sends what it wants
+
+**Approach**: Every calling service decides its own volume.
+
+**Challenges**: Ten teams sending two a day each give the user twenty notifications. The user then turns off push for the whole app.
+
+### Great: caps and aggregation in one gateway
+
+**Approach**: Cap sends per user per category per day, and collapse similar ones into one, such as "5 people liked your post".
+
+**Challenges**: Teams compete for the cap, so it needs an owner and a ranking rule.
+
+> [!ASIDE]
+> LinkedIn routes almost all notifications through one service, Air Traffic Controller, built on Samza, Kafka and RocksDB. It dedups, caps volume, aggregates and picks the channel and time per member. LinkedIn reports it cut member complaints in half.
+
+:::deeper Gmail rules for bulk email | 1 min
+Gmail's bulk-sender rules apply above 5,000 messages a day to personal accounts. Senders need SPF, DKIM and DMARC, and one-click unsubscribe on marketing mail. The spam rate in Postmaster Tools must stay under 0.3%, and Google recommends 0.1%. Suppress addresses that bounce or complain.
+:::
+
+### Level expectations
+
+**Mid** (about 80% breadth, 20% depth). Builds the pipeline with an async API and an idempotency key, preferences, templates and channel workers, and cleans up dead tokens. The interviewer drives the deep dives. The bar is Good on isolation; duplicates may need prompting.
+
+**Senior** (about 60/40). Separates queues by priority without being asked and reaches Great on isolation. Reaches Great on duplicates with the outbox, traces the data flow with its states, and reaches Great on provider failure. Names per-user caps when asked about volume.
+
+**Staff** (about 40/60). Drives the session and takes three deep dives to Great. Raises the campaign kill switch, local-time sending and the cold preference cache unprompted, and says which pieces a small product can skip.
 """
 [[steps.points]]
 id = "dd-dupes"
@@ -210,28 +378,42 @@ level = "staff"
 id = "dd-cap"
 text = "Per-user caps and collapsing so many senders do not add up to spam"
 level = "senior"
+[[steps.points]]
+id = "dd-outbox"
+text = "The notification row and its queue message written atomically (outbox), so a crash after 202 loses nothing"
+level = "senior"
 
 [[probes]]
 question = "A marketing campaign enqueues 20 million pushes at 9:00, and a user's password reset arrives at 9:01. How long does the reset wait in your design?"
-answer = "Seconds: the reset goes into the high-priority queue, which has its own workers (or is always served first), while the campaign drains through the bulk queue at a throttled rate."
+answer = "Seconds. The reset goes into the high-priority queue, which has its own workers and reserved provider quota. The campaign drains through the bulk queue at a throttled rate."
 
 [[probes]]
 question = "The SMS provider's API times out after you sent the request. What does the worker do?"
-answer = "It cannot know whether the SMS was sent. Retry with the same idempotency or client reference if the provider supports it; otherwise check the delivery status or wait for the webhook before retrying, accepting a rare duplicate only for low-cost channels."
+answer = "It cannot know whether the SMS was sent. If the provider supports it, look up the status by our client reference. Otherwise wait for the webhook before retrying, and accept a rare duplicate only on cheap channels such as push."
 
 [[probes]]
 question = "Where do you check quiet hours and opt-outs, and why there?"
-answer = "In the router before enqueueing per channel, using cached preferences, so no work is done for channels the user disabled; quiet hours delay the job (schedule it for the morning in the user's time zone) rather than drop it, for categories that allow delay."
+answer = "In the router, before any channel job is enqueued, using cached preferences. No work is then spent on channels the user disabled. Quiet hours delay the job to the user's local morning rather than drop it."
 
 [[probes]]
 question = "A one-time login code is stuck behind a provider outage for 20 minutes. Should it still be sent when the provider recovers?"
-answer = "No: the code expired after a few minutes, so sending it only confuses the user. Give time-bound messages a deadline (and a short push TTL); workers drop expired jobs and record them as expired, and the user simply asks for a new code."
+answer = "No. The code expired after a few minutes, so sending it only confuses the user. Give time-bound messages a deadline and a short push TTL, and let workers drop expired jobs as expired."
+
+[[probes]]
+question = "The API commits the notification row, returns 202, and crashes before publishing to the queue. What happens?"
+answer = "With a separate publish, the notification is stored but never sent. Write an outbox row in the same transaction and let a relay publish it. The relay may publish twice, which the per-delivery dedup absorbs."
 
 [[sources]]
 title = "Firebase Cloud Messaging: set the lifespan of a message"
 kind = "docs"
 url = "https://firebase.google.com/docs/cloud-messaging/customize-messages/setting-message-lifespan"
 note = "TTL up to 28 days by default; collapse keys replace pending messages"
+
+[[sources]]
+title = "Apple: Handling notification responses from APNs"
+kind = "docs"
+url = "https://developer.apple.com/documentation/usernotifications/handling-notification-responses-from-apns"
+note = "410 Unregistered: token inactive, stop sending; 429 too many requests for one token"
 
 [[sources]]
 title = "Apple Developer Forums: what to do when APNs returns 410 Unregistered"
@@ -242,11 +424,11 @@ note = "an Apple engineer: a final error, remove the token"
 [[sources]]
 title = "LinkedIn: Air Traffic Controller, member-first notifications"
 kind = "article"
-url = "https://engineering.linkedin.com/blog/2018/03/air-traffic-controller--member-first-notifications-at-linkedin"
-note = "one gateway that dedups, caps and chooses per member"
+url = "https://www.linkedin.com/blog/engineering/messaging-notifications/air-traffic-controller-member-first-notifications-at-linkedin"
+note = "one gateway that dedups, caps and chooses per member; Samza, Kafka, RocksDB; complaints halved"
 
 [[sources]]
 title = "Google: Email sender guidelines"
 kind = "docs"
 url = "https://support.google.com/mail/answer/81126"
-note = "authentication, one-click unsubscribe and spam rate for bulk senders"
+note = "over 5,000 a day: SPF, DKIM, DMARC, one-click unsubscribe, spam rate under 0.3%"

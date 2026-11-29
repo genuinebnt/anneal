@@ -2,14 +2,14 @@ title = "CRDTs and OT"
 group = "advanced"
 order = 2
 minutes = 20
-lede = "How several people edit the same document at once and end up with the same text: operational transformation rewrites concurrent edits against each other on a server; CRDTs make edits that commute, so any order gives the same result, even offline."
-say = "Edits go to a document server that orders them and transforms concurrent ones (OT), so every client converges; for offline-first I'd use a CRDT like Yjs instead."
+lede = "How several people edit one document at once and end up with the same text. Operational transformation rewrites concurrent edits on a server. CRDTs make edits commute, so any order gives the same result, even offline."
+say = "Edits go to a document server that orders them and transforms concurrent ones (OT), so every client converges. For offline-first I'd use a CRDT like Yjs."
 related = ["realtime-updates", "consistency-cap", "clocks-and-ordering", "quorums"]
 
 summary = [
   "Concurrent edits by **position** diverge: an insert at 3 means a different place once someone deleted at 1.",
   "**OT** rewrites each edit against the concurrent ones it missed; a **central server** orders them, as in Google Docs.",
-  "A **CRDT** gives every element a unique id and makes operations **commute**, so replicas that saw the same edits hold the same state, in any order, offline or peer to peer.",
+  "A **CRDT** gives every element a unique id and makes operations **commute**. Replicas that saw the same edits hold the same state, in any order, even offline.",
   "State-based CRDTs merge with a function that is **commutative, associative and idempotent**; text CRDTs pay with **ids and tombstones**.",
   "Use a library (**Yjs**, **Automerge**) and spend the design on transport, presence, storage and compaction.",
 ]
@@ -17,7 +17,9 @@ summary = [
 [[sections]]
 heading = "The problem"
 body = """
-Alice inserts "x" at position 3 while Bob deletes position 1. If each applies the other's edit as sent, Alice's insert lands one place off on Bob's screen. Positions shift under concurrent edits, so naive replay diverges.
+This is the core deep dive of "design Google Docs" and of any collaborative or offline-first editor (whiteboards, notes). The interviewer wants three things: the failure named, OT or CRDT chosen by connectivity, and the server around it designed (sessions, storage, presence). Nobody expects a transform function written out.
+
+Alice inserts "x" at position 3 while Bob deletes position 1. Positions shift under concurrent edits, so replaying each other's edits as sent diverges:
 
 :::steps Two edits by position, replayed as sent
 - start | both see "abcdef" | The same text on two screens.
@@ -27,18 +29,13 @@ Alice inserts "x" at position 3 while Bob deletes position 1. If each applies th
 - Bob receives | inserts x at 3: "acdxef" | Index 3 now means a different place: the screens disagree for good.
 :::
 
-That is exactly what the code below printed for naive replay. Two families of fixes exist: rewrite the positions (OT), or stop using positions (CRDTs).
+Two families of fixes: rewrite the positions (OT), or stop using positions (CRDTs).
 """
 
 [[sections]]
 heading = "Operational transformation (OT)"
 body = """
-A server receives edits in some order and **transforms** each against the concurrent edits already applied (Bob's delete shifts Alice's insert from 3 to 2), then broadcasts. Clients do the same with their pending edits. Google Docs works this way.
-
-- Needs a central server to order operations.
-- The transform functions are subtle to get right for every pair of operation types.
-
-The transform for inserts and deletes of single characters:
+A server receives edits in some order and **transforms** each against the concurrent edits already applied, then broadcasts it. Bob's delete shifts Alice's insert from 3 to 2. Clients transform their pending edits the same way. Google Docs works like this. The transform must be right for every pair of operation types; for single-character inserts and deletes:
 
 ```rust title=ot.rs hl=12-16
 /// Operational transformation for the same two kinds of edit, by position.
@@ -49,7 +46,8 @@ pub enum Edit {
 }
 
 /// Rewrite `a` so it can be applied after `b`, which was made concurrently on the same text.
-/// (Two inserts at the same position need a tie-break, here by replica id; omitted for brevity.)
+/// Omitted for brevity: two inserts at one position need a tie-break (by replica id), and two deletes of one
+/// position must turn the second into a no-op.
 pub fn transform(a: Edit, b: Edit) -> Edit {
     match (a, b) {
         (Edit::Ins(p, c), Edit::Ins(q, _)) if q <= p => Edit::Ins(p + 1, c),
@@ -61,27 +59,40 @@ pub fn transform(a: Edit, b: Edit) -> Edit {
 }
 ```
 
-Run on the example: Alice applies her insert, then Bob's delete transformed against it; Bob applies his delete, then Alice's insert transformed against it (3 becomes 2). Both screens read **"acxdef"**.
+Run on the example: Alice applies her insert, then Bob's delete transformed against it. Bob applies his delete, then Alice's insert transformed against it (3 becomes 2). Both screens read "acxdef".
 
-OT dates from Ellis and Gibbs (1989). Transforming correctly when every peer may see edits in a different order is the hard case; the Jupiter system (1995) avoided it by having **one server** decide the order, so each client only transforms its own pending edits against the server's sequence. Server-ordered OT is the design behind production editors such as Google Docs. The cost is that server: editing needs a connection to it, and each document's edits flow through one place.
+OT dates from Ellis and Gibbs (1989). The hard case is transforming correctly when every peer may see edits in a different order. The Jupiter system (1995) avoided it with one server that decides the order. Each client then transforms only its own pending edits against the server's sequence.
+
+Production editors use this server-ordered form. The cost: editing needs a connection to that server, and each document's edits flow through one place.
+
+> [!WARNING]
+> Last write wins is not a text merge. Two people typing in one paragraph would each lose the other's words. Use LWW only for fields that are replaced whole (a title, a colour), never for text.
 """
 
 [[sections]]
 heading = "CRDTs"
 body = """
-A **conflict-free replicated data type** designs the data so concurrent changes **merge** the same way in any order. For text, each character gets a unique, ordered id (not an index); inserts go between ids, deletes leave a tombstone. Any two replicas that saw the same edits hold the same text.
+A **conflict-free replicated data type** designs the data so concurrent changes merge the same way in any order. For text, each character gets a unique, ordered id (not an index); inserts go between ids, deletes leave a tombstone. Any two replicas that saw the same edits hold the same text.
 
 | | OT | CRDT |
 |---|---|---|
 | Server | required to order edits | optional; peers can sync directly |
 | Offline | hard | natural: merge when back |
 | Cost | small operations | ids and tombstones grow the document |
-| Examples | Google Docs | Figma (custom), Yjs, Automerge |
+| Examples | Google Docs | Yjs, Automerge |
 
 Shapiro, Preguiça, Baquero and Zawirski (2011) formalised two styles, which are equivalent in power:
 
-- **State-based**: replicas send their whole state (or a delta), and a **merge** combines two states. Convergence needs the merge to be **commutative** (order does not matter), **associative** (grouping does not matter) and **idempotent** (merging the same state twice changes nothing): a join in a semilattice. Messages can then be lost, repeated and reordered.
-- **Operation-based**: replicas send operations, which must **commute** when concurrent; the network must deliver each operation once and in causal order (an operation after those it depends on).
+- **State-based**: replicas send their whole state (or a delta), and a merge combines two states. Messages can then be lost, repeated and reordered.
+- **Operation-based**: replicas send operations, which must **commute** when concurrent. The network must deliver each operation exactly once, in causal order (after the operations it depends on).
+
+A state-based merge must be a join in a semilattice:
+
+| Property | Means | Buys |
+|---|---|---|
+| commutative | merge(A, B) = merge(B, A) | message order does not matter |
+| associative | the grouping of merges does not matter | states can combine through any path |
+| idempotent | merging the same state twice changes nothing | repeated messages are harmless |
 
 The smallest example, a grow-only counter, keeps one slot per replica and merges by taking the larger value of each slot:
 
@@ -105,7 +116,7 @@ impl GCounter {
 }
 ```
 
-Run: replica A counts 3, replica B counts 2; merging A into B, B into A, or merging twice all give **5**.
+Run: replica A counts 3, replica B counts 2; merging A into B, B into A, or merging twice all give 5.
 
 | Type | State | Merge or rule | Use |
 |---|---|---|---|
@@ -115,13 +126,20 @@ Run: replica A counts 3, replica B counts 2; merging A into B, B into A, or merg
 | MV-Register | values with version vectors | keep all concurrent values | a field where conflicts are shown to the user |
 | OR-Set (add-wins) | elements with unique add tags | a remove deletes only the tags it saw | a shopping cart, tags, members |
 | Sequence (RGA, YATA) | elements with unique ids and tombstones | order by ids | text, lists |
+
+Every merge starts by telling a later edit from a concurrent one. The figure shows how version vectors do it.
 """
 
 [[sections]]
 heading = "A text CRDT in code"
 body = """
-Replicated Growable Arrays (RGA; Roh and colleagues, 2011) insert each character **after** the id of the character to its left. Concurrent inserts after the same character are ordered by their ids, larger first, and every replica applies the same rule:
+In the figure's concurrent pair, neither vector is behind the other, so the merge has to decide. A text CRDT decides by ids.
 
+Replicated Growable Arrays (RGA; Roh and colleagues, 2011) insert each character after the id of the character to its left. Concurrent inserts after the same character are ordered by their ids, larger first, and every replica applies the same rule.
+
+Run on the example, both replicas read "acxdef". A fuzz test ran 200 rounds of random edits on 3 replicas, delivered in shuffled order. All replicas ended equal, and 44% of stored characters were tombstones.
+
+:::deeper A text CRDT in 80 lines, and what testing it found | 5 min
 ```rust title=text_crdt.rs hl=67-83
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -213,79 +231,120 @@ What it did when run:
 
 | Test | Result |
 |---|---|
-| the example: Alice inserts x at 3, Bob deletes index 1 | both replicas read **"acxdef"** |
+| the example: Alice inserts x at 3, Bob deletes index 1 | both replicas read "acxdef" |
 | Alice types "123" and Bob types "XYZ" at the same spot | both read "abXYZ123cdef": each run stays together |
 | 200 rounds of 50 random edits on 3 replicas, then every operation delivered to each replica in a shuffled order | all replicas equal in every round |
-| characters stored against characters visible after those rounds | 6,777 stored, 3,775 visible: **44% tombstones** |
+| characters stored against characters visible after those rounds | 6,777 stored, 3,775 visible: 44% tombstones |
 
 The fuzz test earned its place: the first version of `apply` failed it. A second delivery of an insert overwrote its character's tombstone and brought a deleted letter back on one replica only. Idempotence is a property to test, not to assume.
+:::
 
-**Interleaving.** Keeping each person's run together is not automatic. Kleppmann and colleagues (2019) showed that some text CRDTs (Logoot and LSEQ among them) can interleave two users' concurrently typed words character by character; RGA-style "insert after" keeps a forward-typed run contiguous, as the test above shows.
+### Interleaving
 
-**Tombstones** are the price: a deleted character must stay as long as some replica might still send an operation that refers to it. Systems compact them once every replica has seen the delete, or keep a compact form: Yjs replaces deleted content with a small record of its length.
+Keeping each person's run together is not automatic. Kleppmann and colleagues (2019) showed that some text CRDTs, Logoot and LSEQ among them, can interleave two users' concurrent words character by character. RGA-style "insert after" keeps a forward-typed run contiguous, as the test above shows.
+
+### Tombstones
+
+**Tombstones** are the price. A deleted character must stay while some replica might still send an operation that refers to it. Systems compact tombstones once every replica has seen the delete. Yjs instead keeps a compact form: a small record of the deleted content's length.
+
+> [!WARNING]
+> Forgetting compaction is the classic CRDT mistake. Tombstones and the operation log only grow, so a long-lived document gets slower to load every week. Snapshot periodically and drop tombstones every replica has seen.
 """
 
 [[sections]]
 heading = "Real libraries"
 body = """
+You should use a library rather than write a sequence CRDT. Two dominate; the table shows what each is built on.
+
 | Library | Algorithm | Notes |
 |---|---|---|
-| Yjs | YATA (Nicolaescu and colleagues, 2016), with an extra `originRight` reference | every insert gets an id `(clientID, clock)`, a Lamport-style pair; a run of characters typed by one client is one item; deletions are kept in a compact delete set; text, arrays and maps are all built on its list |
+| Yjs | YATA (Nicolaescu and colleagues, 2016), with an extra `originRight` reference | ids are `(clientID, clock)` pairs; a run typed by one client is one item; deletions live in a compact delete set; text, arrays and maps share one list type |
 | Automerge | a JSON document of CRDTs (maps, lists, text, counters), after Kleppmann and Beresford (2017) | core written in Rust and compiled to WebAssembly; a compressed storage format and a sync protocol; aimed at local-first applications |
 
-Not every collaborative product needs a text CRDT. A design tool whose objects have properties (position, colour, name) can give each property last-writer-wins semantics and let a server order the changes; text needs a sequence CRDT or OT because characters are merged, not replaced.
+Both ship text, lists and maps, so the choice is mostly ecosystem. Not every collaborative product needs a text CRDT, though. Text needs a sequence CRDT or OT, because characters are merged, not replaced. Objects with properties can be simpler.
+
+> [!ASIDE]
+> Figma's multiplayer (Evan Wallace, 2019): Figma says it isn't using true CRDTs. Its server is the central authority. For each property of each object, the server keeps the newest value any client sent. That works like a last-writer-wins register, but needs no timestamps, because the server orders events.
 """
 
 [[sections]]
 heading = "Around the algorithm"
 body = """
-- **Transport**: a WebSocket per open document; a document server (or shard) owns each document's session.
-- **Presence**: cursors and selections are ephemeral; send them separately and do not persist them.
-- **Storage**: periodic snapshots plus the operation log since; compact old tombstones.
+The merge algorithm is a library call; most of your design time goes on the server around it. Five decisions shape it:
 
-A few more decisions make or break the design:
+1. One owner per document. Each open document gets a WebSocket, routed to its owning server by consistent hashing on the document id. Ordering and fan-out then happen in one process. With a CRDT, that server is a relay and a store, not an authority.
+2. Presence. Cursors and selections are ephemeral: send them on a separate channel and never persist them.
+3. Storage and load on open. Store periodic snapshots plus the operation log since. A client loads the latest snapshot and the operations after it. When the tail grows long, compute a fresh snapshot in the background.
+4. Undo per user. Undo *my* last edit as a new operation, not as a rollback of the shared state.
+5. Permissions. The server checks every operation, CRDT or not, because a peer cannot be trusted to merge only what it may edit.
 
-- **One owner per document.** Route every connection for a document to the same server (consistent hashing on the document id), so ordering and fan-out happen in one process; with a CRDT that server is a relay and a store, not an authority.
-- **Load on open.** Load the latest snapshot and the operations after it; compute a fresh snapshot in the background when the tail gets long.
-- **Undo** is per user: undo *my* last edit, expressed as a new operation, not a rollback of the shared state.
-- **Permissions** are still checked on the server for every operation, CRDT or not; a peer cannot be trusted to merge only what it may edit.
+Edits flow both ways, so the transport matters. The figure compares the four ways to push updates: only a WebSocket lets the client send on the connection it already holds open.
 """
 
 [[sections]]
 heading = "In the interview"
 body = """
-1. **Name the problem**: concurrent edits by position diverge.
-2. **Pick by connectivity**: always online with a server, OT or a server-ordered CRDT; offline or peer to peer, a CRDT.
-3. **Use a library** (Yjs, Automerge) and say so; the design work is the session server, persistence, compaction and presence.
-4. **Say the costs**: OT needs the server for every edit; CRDTs carry ids and tombstones that need compaction.
+Raise this topic when the prompt says several people edit one document, or when it says "works offline". Then say:
+
+1. The problem: concurrent edits by position diverge.
+2. The choice by connectivity: always online with a server, OT or a server-ordered CRDT; offline or peer to peer, a CRDT.
+3. The cost: OT needs the server for every edit, and CRDTs carry ids and tombstones that need compaction.
+4. The library (Yjs, Automerge), and where the real design goes: session server, persistence, compaction, presence.
+
+Start simple, and know when to move up. Each row names the simplest choice and the condition that outgrows it.
+
+| Content | Simplest that works | Move up when |
+|---|---|---|
+| objects with properties (shapes, cards, form fields) | the server orders changes; last writer wins per property, as Figma does | users edit text inside the objects at the same time |
+| text, users always online | server-ordered OT, as Google Docs does | editing must work offline or peer to peer |
+| text, offline or peer to peer | a sequence CRDT library (Yjs, Automerge) | the document's ids and tombstones outgrow memory: compact them |
+
+The middle row is where most interview designs land. Failures still happen, and the design should absorb each one:
+
+| Failure | What happens | Handling |
+|---|---|---|
+| the document's server crashes | open editors lose their connection | clients keep pending edits; the next owner loads the snapshot and log, and clients resend |
+| a client reconnects and resends edits the server already has | an insert arrives twice | `apply` is idempotent, so the repeat changes nothing (the fuzz test caught a version that was not) |
+| a document is edited for months | tombstones and the log grow (44% tombstones in the test above) | periodic snapshots, and compaction of tombstones every replica has seen |
+
+Each handling relies on the same property: applying an operation twice, or late, changes nothing.
 
 > [!INTERVIEW]
-> "Each document's editors connect to the server that owns the document; it relays Yjs updates, appends them to a log and snapshots every few thousand updates. Clients edit offline and merge on reconnect; cursors go over a separate presence channel and are never stored."
+> "Each document's editors connect to the server that owns it. It relays Yjs updates, appends them to a log, and snapshots every few thousand updates. Cursors go over a separate presence channel and are never stored."
+
+The probe that separates levels is "what happens when two people edit the same word?". A mid-level answer says "the server orders it". A senior answer names OT or a sequence CRDT and the tombstone cost. A staff answer adds compaction, undo per user, per-operation permission checks, and the hot document whose fan-out outgrows one server.
+
+Two more probes come up often:
+
+- "Why not last write wins on the whole document?" Every concurrent edit would wipe out the other person's typing. LWW suits whole-value fields only.
+- "Where do tombstones go?" They stay until every replica has seen the delete. Snapshots then compact them away.
+
+When not to use a CRDT: if every user is online and a server already orders edits, server-ordered OT or LWW per property is simpler. Do not add a CRDT for a form whose fields are replaced whole.
 """
 
 [[checks]]
 prompt = "Why do concurrent text edits go wrong if each client simply replays the others' edits?"
-answer = "Edits refer to positions, and concurrent edits shift positions: an insert at 3 means a different place once another user deleted at 1, so replicas apply edits at different spots and diverge."
+answer = "Edits refer to positions, and concurrent edits shift positions. An insert at 3 means a different place once another user deleted at 1. Replicas apply the edit at different spots and diverge."
 
 [[checks]]
 prompt = "When would you pick a CRDT over OT?"
-answer = "When editing must work offline or peer to peer without a central server ordering operations, since CRDT merges converge in any order; OT suits a central server with always-online clients and keeps operations small."
+answer = "When editing must work offline or peer to peer, with no central server ordering operations. CRDT merges converge in any order. OT suits a central server with always-online clients, and keeps operations small."
 
 [[checks]]
 prompt = "What three properties must a state-based CRDT's merge function have, and what does each buy?"
-answer = "Commutative (merging A into B equals B into A, so the order of messages does not matter), associative (how merges are grouped does not matter, so states can be combined through any path), and idempotent (merging the same state twice changes nothing, so repeated messages are harmless). Together replicas converge however states are lost, repeated or reordered."
+answer = "Commutative: merging A into B equals merging B into A, so message order does not matter. Associative: the grouping of merges does not matter, so states can combine through any path. Idempotent: merging the same state twice changes nothing, so repeated messages are harmless. Together, replicas converge however states are lost, repeated or reordered."
 
 [[checks]]
 prompt = "Why does a text CRDT keep deleted characters as tombstones, and what does that cost?"
-answer = "Other replicas may still send inserts positioned relative to the deleted character's id, or the delete itself may arrive before the insert; without the element the operation could not be placed. The cost is size: after random editing a test document stored 6,777 elements for 3,775 visible characters, so tombstones are compacted once every replica has seen the delete, or replaced with compact markers."
+answer = "Other replicas may still send inserts positioned after the deleted character's id. The delete itself may also arrive before the insert. Without the element, such an operation could not be placed. The cost is size: after random editing, a test document stored 6,777 elements for 3,775 visible characters. So tombstones are compacted once every replica has seen the delete, or replaced with compact markers."
 
 [[checks]]
 prompt = "Two users edit a document's title at the same time. Compare an LWW-Register and an MV-Register for that field."
-answer = "An LWW-Register keeps the value with the larger timestamp and silently drops the other edit; simple, and fine when losing a concurrent edit is acceptable. An MV-Register keeps both concurrent values (detected with version vectors) and lets the application or the user choose or merge, so nothing is lost but the UI must handle a conflict."
+answer = "An LWW-Register keeps the value with the larger timestamp and silently drops the other edit; simple, and fine when losing a concurrent edit is acceptable. An MV-Register keeps both concurrent values, detected with version vectors. The application or the user then chooses or merges them. Nothing is lost, but the UI must handle a conflict."
 
 [[checks]]
 prompt = "Your CRDT passes unit tests but replicas occasionally diverge in production. What property would you test first, and how?"
-answer = "That applying operations is order-independent and idempotent: fuzz test by generating random concurrent edits on several replicas, delivering every operation to each replica in a shuffled order and sometimes twice, and checking all replicas end equal. Duplicated delivery is a common culprit: a re-delivered insert overwriting its tombstone brought a deleted character back in one test."
+answer = "That applying operations is order-independent and idempotent. Fuzz test it: generate random concurrent edits on several replicas, and deliver every operation to each replica in shuffled order, sometimes twice. Then check that all replicas end equal. Duplicated delivery is a common culprit: a re-delivered insert overwriting its tombstone brought a deleted character back in one test."
 
 [[terms]]
 term = "Operational transformation"
@@ -373,6 +432,12 @@ kind = "paper"
 url = "https://arxiv.org/abs/1608.03960"
 
 [[sources]]
+title = "Wallace: How Figma's multiplayer technology works (Figma blog, 2019)"
+kind = "article"
+url = "https://www.figma.com/blog/how-figmas-multiplayer-technology-works/"
+note = "not true CRDTs; the server orders last-writer-wins properties"
+
+[[sources]]
 title = "Automerge"
 kind = "docs"
 url = "https://automerge.org/"
@@ -381,3 +446,13 @@ url = "https://automerge.org/"
 title = "Kleppmann et al.: Local-first software (Ink & Switch, 2019)"
 kind = "article"
 url = "https://www.inkandswitch.com/local-first/"
+
+[[figures]]
+name = "vector-clocks"
+after = "CRDTs"
+caption = "Version vectors separate a later edit from a concurrent one, which a merge combines."
+
+[[figures]]
+name = "realtime-ways"
+after = "Around the algorithm"
+caption = "Polling, long polling, SSE and WebSocket: only the WebSocket sends both ways."
