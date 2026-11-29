@@ -94,6 +94,16 @@ test("a drill: typing each rep's par finishes it, the sheet slides up, and the r
             // the keys counted are the keys typed
             await expect(page.getByTestId("vim-count")).toContainText(`${parKeys(rep.par).length} keys`);
             await expect(sheet.locator(".vm-split")).toBeVisible();
+            // a part of the time bar shows its label whole or not at all; the tooltip always has it
+            const parts = await sheet.locator(".vm-split > span").evaluateAll((spans) =>
+                spans.map((s) => {
+                    const b = s.querySelector("b")!;
+                    const pad = parseFloat(getComputedStyle(s).paddingLeft) + parseFloat(getComputedStyle(s).paddingRight);
+                    return { shown: getComputedStyle(b).visibility === "visible", whole: b.offsetWidth + pad <= s.clientWidth + 0.5, title: s.title === b.textContent };
+                }),
+            );
+            expect(parts).toHaveLength(3);
+            for (const p of parts) expect(p.title && (!p.shown || p.whole)).toBe(true);
         }
         await page.keyboard.press("Enter");
     }
@@ -506,6 +516,35 @@ test("a split-window rep keeps the owner's font size", async ({ page }) => {
     expect(view.lesson.reps[0].fixtures.windows).toEqual(["split"]);
     const size = await page.locator(".vm-win").evaluate((e) => parseFloat(getComputedStyle(e).getPropertyValue("--vd-size")));
     await expect(page.locator(".vm-ed .vd-nvim")).toHaveAttribute("data-font-size", String(size));
+});
+
+/** Reddish pixels (the target's undercurl) along the bottom of grid row `row`, columns `from` to `to` (from 0). */
+async function redUnder(page: Page, row: number, from: number, to: number) {
+    return page.locator(".vm-ed .vd-canvas").evaluate((c: HTMLCanvasElement, [row, from, to]) => {
+        const [w, h] = c.closest<HTMLElement>(".vd-nvim")!.dataset.cell!.split(",").map(Number);
+        const d = c.width / c.getBoundingClientRect().width;
+        const x = Math.floor(from * w! * d);
+        const px = c.getContext("2d")!.getImageData(x, Math.floor((row + 1) * h! * d - 6 * d), Math.ceil((to + 1) * w! * d) - x, Math.ceil(6 * d)).data;
+        let n = 0;
+        for (let i = 0; i < px.length; i += 4) if (px[i]! > px[i + 1]! + 60 && px[i]! > px[i + 2]! + 60) n++;
+        return n;
+    }, [row, from, to]);
+}
+
+test("the target is marked only in the current window, not in another window on the same file", async ({ page }) => {
+    await pass(page, ["vim-basics/93"]);
+    await page.goto("/vim/vim-basics/94");
+    await expect(page.locator(".vm-ed .vd-nvim[data-ready]:focus-within")).toHaveCount(1);
+    // two stacked windows, the cursor on the target (line 2, the a at column 5): move it off so the mark shows
+    await page.keyboard.press("k");
+    await expect(page.locator(".vm-ed .vd-nvim")).toHaveAttribute("data-mode", "normal");
+    await expect.poll(() => redUnder(page, 1, 8, 8)).toBeGreaterThan(0);
+    // side by side: the left window shows the same file, without the mark; the right one, current, keeps it
+    await page.keyboard.press("Control+w");
+    await page.keyboard.press("Shift+L");
+    const cols = Number((await page.locator(".vm-ed .vd-nvim").getAttribute("data-grid"))!.split("x")[0]);
+    await expect.poll(() => redUnder(page, 1, Math.floor(cols / 2) + 1, cols - 1)).toBeGreaterThan(0);
+    expect(await redUnder(page, 1, 0, Math.floor(cols / 2) - 2)).toBe(0);
 });
 
 test("without cross-origin isolation the drill says what it needs instead of failing", async ({ page }) => {

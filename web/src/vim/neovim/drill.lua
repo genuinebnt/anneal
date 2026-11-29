@@ -6,6 +6,32 @@ local M = {}
 
 local home = "/drill"
 local ns = vim.api.nvim_create_namespace("anneal_drill")
+-- Where a move rep ends: a mark without a highlight, so it moves with edits; drawn only in the current window (a
+-- buffer's extmarks show in every window on it, and in another window the mark would read as a cursor left behind).
+local target_ns = vim.api.nvim_create_namespace("anneal_drill_target")
+local target = nil -- { buf, id }
+
+vim.api.nvim_set_decoration_provider(target_ns, {
+  on_win = function(_, win, buf)
+    if not target or buf ~= target[1] or win ~= vim.api.nvim_get_current_win() then return false end
+    local at = vim.api.nvim_buf_get_extmark_by_id(buf, target_ns, target[2], { details = true })
+    if not at[1] then return false end
+    vim.api.nvim_buf_set_extmark(buf, target_ns, at[1], at[2], {
+      end_row = at[3].end_row, end_col = at[3].end_col, hl_group = "AnnealTarget", priority = 300, ephemeral = true,
+    })
+    return false
+  end,
+})
+
+-- the window left keeps its last drawing until told to draw again
+vim.api.nvim_create_autocmd("WinLeave", {
+  callback = function()
+    local win = vim.api.nvim_get_current_win()
+    vim.schedule(function()
+      if vim.api.nvim_win_is_valid(win) then pcall(vim.api.nvim__redraw, { win = win, valid = false }) end
+    end)
+  end,
+})
 
 -- Stock Neovim, as `nvim --clean` starts and as run_reps.lua sets it: no swap files, one message line that never
 -- waits for Enter. The rest only changes how the screen looks: line numbers, and a status line with the file name
@@ -45,6 +71,7 @@ vim.api.nvim_create_autocmd("SafeState", {
 --- syntax?, relative, target?, goal_lines?}; checks: what M.state checks. A rep with `file` runs on real files.
 function M.setup(rep, checks)
   Rep.reset(home)
+  target = nil
   local r = { lines = rep.lines, cursor = rep.cursor, marks = rep.marks, windows = rep.windows }
   if rep.file then
     r.root, r.file, r.alternate, r.files = home .. "/rep", rep.file, rep.alternate, {}
@@ -64,7 +91,7 @@ function M.setup(rep, checks)
       if #line > 0 then
         local col = math.min(rep.target[2] - 1, #line - 1)
         local stop = col + #(vim.fn.strcharpart(line:sub(col + 1), 0, 1))
-        vim.api.nvim_buf_set_extmark(buf, ns, rep.target[1] - 1, col, { end_col = stop, hl_group = "AnnealTarget", priority = 300 })
+        target = { buf, vim.api.nvim_buf_set_extmark(buf, target_ns, rep.target[1] - 1, col, { end_col = stop }) }
       end
     end
     for _, l in ipairs(rep.goal_lines or {}) do
