@@ -2,7 +2,7 @@ title = "Typeahead (search autocomplete)"
 kind = "hld"
 order = 10
 minutes = 35
-prompt = "Design search autocomplete: as a user types in the search box, show the ten most likely completions within a few milliseconds, for billions of searches a day."
+prompt = "Design search autocomplete. As a user types in the search box, show the ten most likely completions within a few milliseconds. The system serves billions of searches a day."
 uses = ["delivery-framework", "typeahead-tries", "caching", "estimation"]
 companies = ["Google", "Amazon", "Meta", "LinkedIn"]
 hints = [
@@ -14,35 +14,40 @@ hints = [
 [[steps]]
 name = "Requirements"
 minutes = 5
-prompt = "Functional requirements, measurable non-functional ones, and an estimate."
+prompt = "Functional requirements, measurable non-functional ones, what is below the line, and an estimate."
 reference = """
+Autocomplete answers on every keystroke, so the typing speed sets the latency budget and the keystroke count sets the load.
+
 **Functional**:
 
-1. For the prefix typed so far, return the **top 10 completions**, ranked by popularity.
-2. Suggestions reflect **new trends** within an hour at most (minutes is better: a breaking news query should appear while it is news).
-3. Unsafe or policy-violating completions are never shown.
-
-Out of scope unless asked: spelling correction ("did you mean"), per-user personalisation beyond a re-rank, multiple languages (say each language or market gets its own data set).
+1. Users can see the top 10 completions for the prefix they have typed, ranked by popularity.
+2. Users see a newly trending query among the suggestions within minutes.
+3. Users never see an unsafe or policy-violating completion.
 
 **Non-functional**:
 
-| Requirement | Target | Reasoning |
-|---|---|---|
-| Latency | the list redraws before the next keystroke: aim for ~50 ms end to end, so **~10 ms on the server** | at ~5 characters a second (assumption) keys come every ~200 ms; most of the budget is the user's network |
-| Availability | high; a failure shows no suggestions, search still works | autocomplete degrades gracefully: fail silent |
-| Freshness | stale by minutes to an hour is fine | lets the ranking be computed offline |
-| Consistency | none needed: two users may see slightly different lists | |
+| Requirement | Target |
+|---|---|
+| Latency | ~50 ms end to end; ~10 ms p99 on the server |
+| Availability | 99.9%; on failure, no suggestions but search works |
+| Freshness | trends within ~5 min; the base list within ~1 hour |
+| Consistency | none: two users may see different lists |
+| Scale | ~700,000 requests/s at peak |
 
-**Estimate** (assumptions labelled):
+The latency target comes from typing speed. At ~5 characters a second (assumption), keys arrive every ~200 ms, and the user's network takes most of the budget.
+
+**Below the line**: spelling correction ("did you mean"), personalisation beyond a re-rank, search results themselves. Each language or market gets its own data set.
 
 ```text
-searches       5B a day (assumption)
-keystrokes     ~6 requests per search (assumption; after debouncing)
-requests       5B × 6 / 86,400 s ≈ 347,000/s, ×2 at peak ≈ 700,000/s
-read/write     reads only on the request path; writes are a batch job
+searches     5B a day (assumption)
+read QPS     ~6 requests per search after debouncing → 5B × 6 ÷ 86,400 ≈ 347,000/s, ~700,000/s peak
+write QPS    the search log: 5B events ÷ 86,400 ≈ 58,000/s, off the request path
+storage      logs 5B × ~100 B ≈ 500 GB/day; one snapshot ≈ 32 GB (sized below)
+bandwidth    700,000/s × ~1 KB response ≈ 700 MB/s ≈ 5.6 Gbit/s at peak
+cache hit    the first 3 of ~6 requests per search are prefixes of ≤ 3 characters → ~50% at the CDN
 ```
 
-The estimate says: this is a **read-only, latency-bound** service at hundreds of thousands of requests a second. Nothing can be computed per request that could have been computed before.
+So this is a read-only service at ~700k requests/s with a 10 ms budget. Anything that can be precomputed must be.
 """
 [[steps.points]]
 id = "req-latency"
@@ -52,21 +57,31 @@ level = "mid"
 id = "req-qps"
 text = "Request rate estimated from searches × keystrokes"
 level = "senior"
+[[steps.points]]
+id = "req-functional"
+text = "Functional requirements as user actions: top 10 for a prefix, trends within minutes, no unsafe completions"
+level = "mid"
+[[steps.points]]
+id = "req-below-line"
+text = "Out of scope stated (spelling correction, deep personalisation, results) before designing"
+level = "mid"
 
 [[steps]]
 name = "Core entities"
 minutes = 2
-prompt = "Name the things the system stores."
+prompt = "Name the things the system stores, their key fields and how they relate."
 reference = """
-| Entity | What it holds | Lifetime |
-|---|---|---|
-| Search log event | query text, time, market, (user id) | raw input, kept days to weeks |
-| `QueryCount` | normalised query, decayed score, market | rebuilt by the aggregation job |
-| `Trie` snapshot | the prefix tree with the **top 10 completions stored at every node** | an immutable file, versioned, replaced every build |
-| Blocklist | terms and patterns never to suggest | edited by people; applied in the build |
-| Recent history (optional) | a user's last searches | per user, for a re-rank on the device or server |
+Serving reads one immutable trie snapshot, and everything else exists to build it.
 
-The snapshot is the key entity: serving reads only it, it is built offline from `QueryCount`, and because it is immutable a server can swap the whole thing atomically (load the new version, flip a pointer, drop the old).
+| Entity | Key fields | Relationships |
+|---|---|---|
+| `SearchEvent` | query, time, market, user id | raw input; aggregated into `QueryCount` |
+| `QueryCount` | normalised query, decayed score, market | rebuilt each run; feeds the `Trie` |
+| `Trie` snapshot | version, market, nodes with a top-10 list each | built from `QueryCount` minus `Blocklist` |
+| `Blocklist` | term or pattern, reason | edited by people; applied in the build |
+| `TrendingList` | prefix, queries with recent scores | from the stream job; merged at serve time |
+
+A snapshot is immutable, so a server swaps it atomically. It loads the new version, flips a pointer and drops the old one.
 """
 [[steps.points]]
 id = "ent-snapshot"
@@ -78,17 +93,26 @@ name = "API"
 minutes = 5
 prompt = "The suggestion endpoint."
 reference = """
+One endpoint serves the box, and it is a `GET` so every layer can cache it.
+
 ```http
 GET /suggest?q=ca&limit=10&market=en-GB
 
 200 OK
 Cache-Control: public, max-age=300
-{ "q": "ca", "suggestions": ["camera", "car insurance", "calculator", "canva", "cafe near me", ...] }
+{ "q": "ca", "suggestions": ["camera", "car insurance", "calculator", "canva", "cafe near me", "…"] }
 ```
 
-- **A `GET` keyed by the prefix** (and market), so every layer can cache it: the browser, the CDN, the server. The response does not depend on who asks (personalisation, if any, is a re-rank on top), which is what makes the shared cache possible.
-- **Client behaviour** cuts load more than any server change: **debounce** (send only after ~50-150 ms without a keystroke), **cancel** the in-flight request when a new key arrives (an `AbortController`), ignore responses for a prefix that is no longer in the box, and keep a small client cache so backspace costs nothing.
-- Normalise the prefix before it becomes a key (lowercase, trim, collapse spaces): "Ca", "ca " and "ca" must hit the same cache entry.
+The answer is the same for everyone, which is what lets the browser, the CDN and the server share it. Personalisation, if any, re-ranks on top.
+
+The client cuts more load than any server change:
+
+- debounce, sending only after ~50-150 ms without a keystroke;
+- cancel the in-flight request on a new key with an `AbortController`;
+- drop responses for a prefix no longer in the box;
+- cache locally, so backspace is free.
+
+Normalise before keying: lowercase, trim and collapse spaces, so "Ca", "ca " and "ca" hit one entry.
 """
 [[steps.points]]
 id = "api-cache"
@@ -102,30 +126,73 @@ level = "mid"
 [[steps]]
 name = "High-level design"
 minutes = 15
-prompt = "Building and serving suggestions."
+prompt = "Build it one functional requirement at a time: top 10 for a prefix, trends, safety."
 reference = """
-**The diagram**: two separate paths, an offline build and an online read.
+The design has two paths: an hourly offline build and an online read that never writes.
 
 ```text
 OFFLINE (hourly)
 search logs ─► aggregate + decay ─► filter ─► trie builder
                                                   │
                                     snapshot v42 ─► object storage
-ONLINE
-browser ─► CDN ─► LB ─► suggest servers (snapshot in RAM)
-                            ▲ load v42, swap pointer
+STREAM (every minute)
+search logs ─► windowed counts ─► trending lists ─┐
+ONLINE                                             ▼
+browser ─► CDN ─► LB ─► suggest servers (snapshot in RAM + trending)
 ```
 
-**Offline pipeline** (batch, e.g. hourly):
+### FR1: users see the top 10 for their prefix
 
-1. **Aggregate** the search logs into a score per normalised query with **time decay**, so last week's queries count more than last year's: score = Σ count × 0.5^(age ÷ half-life). With a 7-day half-life, 10,000 searches 28 days ago score 10,000 × 0.5^4 = 625, less than 1,000 searches today.
-2. **Filter**: drop queries below a minimum count (long-tail and private ones such as a person's address), and anything matching the blocklist.
-3. **Build the trie** and store the top 10 completions at **every node**, computed bottom-up: a node's top 10 is the best 10 among its own query and its children's lists. A lookup is then a walk down the prefix (at most its length in steps) and a read: no search of the subtree at request time.
-4. **Publish** the snapshot to object storage with a version number.
+The offline build runs in four steps.
 
-**Serving**: suggestion servers download the snapshot, load it into memory, then answer `GET /suggest` by walking the prefix. Microseconds per lookup; the rest of the 10 ms is HTTP.
+1. Aggregate the logs into a score per normalised query, with **time decay**.
+2. Drop queries under a minimum count, which removes the long tail and private ones like an address.
+3. Build the trie with the top 10 stored at every node, bottom-up.
+4. Publish the versioned snapshot to object storage.
 
-**Sizing** (assumptions labelled):
+Decay uses a half-life: score = Σ count × 0.5^(age ÷ half-life). With a 7-day half-life, 10,000 searches 28 days ago score 10,000 × 0.5^4 = 625, below 1,000 today.
+
+Servers load the snapshot into memory and walk the prefix. A lookup takes microseconds, and HTTP takes the rest of the 10 ms.
+
+:::deeper Top-K at every node, built bottom-up | 2 min
+```python title=topk_trie.py
+import heapq
+
+K = 10
+
+def build(scores: dict[str, float]):
+    root = {}
+    for q in scores:                                   # insert every query
+        node = root
+        for ch in q:
+            node = node.setdefault(ch, {})
+        node["$"] = q                                  # "$" marks the end of a query
+    def fill(node):                                    # post-order: children first
+        cands = [(scores[node["$"]], node["$"])] if "$" in node else []
+        for ch, child in node.items():
+            if ch not in ("$", "top"):
+                cands += fill(child)
+        node["top"] = heapq.nlargest(K, cands)
+        return node["top"]
+    fill(root)
+    return root
+
+def suggest(root, prefix):
+    node = root
+    for ch in prefix:
+        node = node.get(ch)
+        if node is None:
+            return []
+    return [q for _, q in node["top"]]
+
+t = build({"camera": 90, "car insurance": 70, "calculator": 60, "cat": 40, "dog": 50})
+print(suggest(t, "ca"))   # ['camera', 'car insurance', 'calculator', 'cat']
+```
+
+Each node merges at most K entries per child, so the build is linear in trie size times K.
+:::
+
+The snapshot is sized from the kept queries, with labelled assumptions.
 
 ```text
 queries kept     100M (above the count threshold)
@@ -135,11 +202,30 @@ memory           500M × 64 B ≈ 32 GB  → fits one server's RAM
 servers          700,000/s ÷ ~50,000/s per server (assumption) ≈ 14, plus headroom, per region
 ```
 
-Because one snapshot fits one machine, **replicate it whole** rather than shard: every server can answer every prefix, any server can die, and adding capacity is adding copies. Shard by prefix range only when the snapshot outgrows RAM (more markets, more queries), and then by **first characters**, so one lookup still hits one shard.
+It fits one machine, so we replicate it whole. Any server answers any prefix, and a dead server costs only capacity. Shard by leading characters only when it outgrows RAM, so a lookup still hits one shard.
 
-**Caching**: short prefixes are few and hot. Prefixes of up to 3 characters from 37 symbols (letters, digits, space) number 37 + 37² + 37³ = 52,059: cache all of them at the CDN with a 5-minute TTL, and most requests (the first keystrokes of every search) never reach a server.
+Short prefixes are few: up to 3 characters over 37 symbols gives 37 + 37² + 37³ = 52,059. The CDN caches all of them for 5 minutes.
 
-**Alternatives rejected**: a SQL `LIKE 'ca%' ORDER BY count DESC` per keystroke (an index range scan plus a sort on every request; far over budget at 700k a second); a search engine's completion feature (Elasticsearch's completion suggester keeps an in-memory FST per segment, which is a fine way to build this if you already run it, but it is the same idea with a cluster to operate).
+### FR2: users see trends within minutes
+
+A stream job reads the search log and counts queries over the last 15-60 minutes. Every minute it publishes a small trending list per prefix. Servers merge it with the snapshot's top 10 by score (deep dive 2).
+
+### FR3: users never see an unsafe completion
+
+Blocklists and classifiers run in the build, so a bad completion is never published. Servers also check a small kill-switch list per request (deep dive 3).
+
+### Why each extra box
+
+Each component replaces a simpler option, and each simple option has a scale where it stops working.
+
+| Choice | Simpler option | Revisit point (estimate) |
+|---|---|---|
+| Offline trie snapshot | SQL `LIKE 'ca%'` per keystroke | ~1,000 requests/s |
+| CDN cache of short prefixes | every request to a server | ~100k requests/s, or users far away |
+| Whole-snapshot replication | shard by prefix | a snapshot over ~100 GB of RAM |
+| Real-time trending layer | the hourly build alone | when "within minutes" is a requirement |
+
+Only the last row depends on a product decision; the others follow from 700k requests/s.
 """
 [[steps.points]]
 id = "hld-offline"
@@ -150,30 +236,122 @@ id = "hld-memory"
 text = "Served from memory, top-K per node, sharded and replicated"
 level = "mid"
 [[steps.points]]
+id = "hld-cdn-prefix"
+text = "Short prefixes counted (about 52,000 up to three characters) and cached whole at the CDN"
+level = "senior"
+[[steps.points]]
 id = "hld-decay"
 text = "Scores decay with age (a half-life), so recent searches outrank old ones"
 level = "senior"
+[[steps.points]]
+id = "hld-revisit"
+text = "The snapshot, CDN cache, replication and trending layer each justified against the simpler option with a revisit point"
+level = "staff"
 
 [[steps]]
 name = "Deep dives"
 minutes = 8
-prompt = "Freshness, size, quality."
+prompt = "Take the non-functional requirements one at a time: latency, freshness, safety."
 reference = """
-**1. Trends within minutes.** An hourly batch cannot show a query that exploded five minutes ago. Add a **real-time layer**:
+Interviewers push on three targets: the 10 ms budget, freshness and safety.
 
-- A stream processor reads the search log and keeps counts per query over the last ~15-60 minutes (sliding windows), flagging queries whose recent rate is far above their usual rate.
-- It publishes a small **trending list** per prefix (or per first character) every minute; suggestion servers poll it.
-- At serving time, merge the offline top 10 with the trending candidates for the prefix by score and return the top 10.
+> [!INTERVIEW]
+> Say the budget split aloud: 10 ms on the server leaves 40 ms of the 50 ms end-to-end target for the network. That number rules out a database query per keystroke.
 
-The small layer keeps the large snapshot simple: the batch job stays the source of truth; the stream only adds.
+### 1. How do you answer in 10 ms at 700,000 requests a second?
 
-**2. Size.** The minimum-count threshold does most of the work (the long tail is huge and rarely typed again). Then: store query ids, not strings, in the per-node lists; compress the trie (merge single-child chains into one node, a radix tree); build one snapshot per market. Shard by prefix only when a market outgrows one machine.
+This targets latency, on every keystroke.
 
-**3. Quality and safety.** Autocomplete puts words in front of people who did not type them, so it is held to a stricter bar than search results. Google, for one, describes removing predictions under published policies (for example sexually explicit, hateful, harassing or dangerous content), with automated systems and enforcement teams behind them. In the design: a blocklist and classifiers run in the **build pipeline** (so a bad completion is never published), plus a fast **kill switch** list that servers check at request time so a single prediction can be removed within minutes without a rebuild.
+### Bad: a database query per keystroke
 
-**4. Personalisation** (if asked): keep the shared, cacheable list as the base and re-rank on the device with the user's recent searches. LinkedIn's Cleo is a published example of the split: a generic typeahead ranked the same for everyone and a network typeahead ranked by each member's connections.
+**Approach**: Run `SELECT query FROM counts WHERE query LIKE 'ca%' ORDER BY score DESC LIMIT 10`.
 
-**5. Rollout of a new snapshot.** Load it beside the old one, check it (size, a set of known prefixes return sane lists), then swap the pointer; keep the previous version so a bad build rolls back in seconds.
+**Challenges**: Each request scans an index range and sorts it. The prefix "a" matches millions of rows, and 700k such queries a second overwhelm any database.
+
+### Good: a trie, searched at request time
+
+**Approach**: Keep a trie of queries with scores in memory. Walk to the prefix's node, then search its subtree for the 10 best.
+
+**Challenges**: It looks fine for "camer". For "a", the subtree holds millions of queries, so the slowest keystrokes are the first ones.
+
+### Great: top 10 precomputed per node, replicated, short prefixes at the CDN
+
+**Approach**: The offline build stores the top 10 at every node, so a lookup is a walk and one read. The 32 GB snapshot is replicated whole, and the 52,059 prefixes of up to 3 characters are cached at the CDN.
+
+**Challenges**: Memory grows by 10 ids per node, about 40 B, and every build recomputes the lists. Results are only as fresh as the last build.
+
+> [!WARNING]
+> Personalising the base list per user destroys the shared CDN cache, since every response becomes unique. Re-rank on the device instead.
+
+### 2. A query exploded five minutes ago. Why is it missing, and how do you fix it?
+
+This targets freshness: trends within ~5 min.
+
+### Bad: rebuild the trie more often
+
+**Approach**: Run the hourly build every 5 minutes.
+
+**Challenges**: The build reads days of logs and writes a 32 GB snapshot. It takes tens of minutes, so it cannot run every 5.
+
+### Good: update the live trie on every search
+
+**Approach**: Each search increments its query's score in the serving trie and refreshes the top-10 lists up the tree.
+
+**Challenges**: It puts 58,000 writes a second on the read path. Each write locks nodes that 700k reads a second are walking.
+
+### Great: a small trending layer merged at serve time
+
+**Approach**: A stream job counts the last 15-60 minutes and flags queries far above their usual rate. Every minute it publishes a trending list per prefix. Servers merge it with the snapshot's top 10 by score.
+
+**Challenges**: A spike of bots can push a junk query into trends. The stream job applies the same blocklist and a minimum count of distinct users.
+
+### 3. How do you keep a harmful suggestion off the screen?
+
+This targets safety. Autocomplete shows words to people who did not type them, so its bar is stricter than for results.
+
+### Bad: a classifier on every response
+
+**Approach**: Run each response's 10 suggestions through a classifier before returning them.
+
+**Challenges**: A model call per request breaks the 10 ms budget, and CDN-cached responses skip it.
+
+### Good: blocklists and classifiers in the build
+
+**Approach**: The build drops every completion that matches a blocklist or a classifier, so it is never published.
+
+**Challenges**: A harmful completion found at 10:05 stays live until the next build at 11:00.
+
+### Great: build-time filters plus a request-time kill switch
+
+**Approach**: Filters run in the build. A small kill-switch list is pushed to servers, with a CDN purge, and removes one prediction within minutes.
+
+**Challenges**: The kill switch must be tiny to check per request, so its entries move into the blocklist at the next build.
+
+Google publishes the policies it removes predictions under: sexually explicit, hateful, harassing or dangerous ones.
+
+> [!ASIDE]
+> LinkedIn's Cleo split typeahead in two. Generic typeahead ranks the same for everyone, while network typeahead ranks by the searcher's connections. With over 150 million members, network typeahead answered in ~20 ms on average.
+
+### Failures
+
+The failure scenarios below follow from this design.
+
+| Scenario | Handling |
+|---|---|
+| A bad snapshot is built | check size and known prefixes; keep the old version |
+| Hot prefixes expire together at the CDN | jittered TTLs; serve stale while one request refreshes |
+| The stream job is down | serve the snapshot alone; trends go stale |
+| A suggest server dies | replicas hold the whole snapshot; the LB drops it |
+
+The worst case is stale suggestions; search itself never fails.
+
+### Level expectations
+
+**Mid**: Spend about 80% on breadth and 20% on depth, and expect the interviewer to drive the deep dives. The bar is a trie built offline from logs, served from memory with the top 10 per node. Reaching Great on latency with prompting and Good on freshness is enough.
+
+**Senior**: Split about 60/40, and size the request rate yourself. The bar is Great on latency and freshness, with decayed scores and the CDN prefix cache. You also reach Good on safety and handle two failure scenarios.
+
+**Staff**: Split about 40/60, and drive the session. The bar is Great on all three deep dives, including the kill switch. You size the snapshot, justify replicating over sharding, and give each box's revisit point unprompted.
 """
 [[steps.points]]
 id = "dd-trend"
@@ -187,23 +365,31 @@ level = "senior"
 id = "dd-killswitch"
 text = "A request-time kill switch removes a bad prediction without waiting for a rebuild"
 level = "staff"
+[[steps.points]]
+id = "dd-failures"
+text = "At least two failure scenarios handled (bad snapshot, CDN expiry stampede, stream outage, server loss)"
+level = "senior"
 
 [[probes]]
 question = "Why not run a database query like WHERE query LIKE 'ca%' ORDER BY count DESC LIMIT 10 per keystroke?"
-answer = "At 350k requests a second with a 50 ms budget, scanning and sorting a large range per request is far too slow and costly; a trie with top-K precomputed per node answers in microseconds from memory."
+answer = "At 350k requests a second with a 50 ms budget, a range scan and sort per request is far too slow and costly. A trie with top-K precomputed per node answers in microseconds from memory."
 
 [[probes]]
 question = "A news event makes a new query explode. How long until it is suggested, and how do you shorten that?"
-answer = "With only the hourly rebuild, up to an hour; a streaming counter of recent queries feeds a small real-time trie or list that is merged with the offline results at serving time, so it appears within minutes."
+answer = "With only the hourly rebuild, up to an hour. A streaming counter of recent queries feeds a small trending list. Servers merge it with the offline results at serving time, so the query appears within minutes."
 
 [[probes]]
 question = "Your snapshot is 32 GB. Do you shard it or replicate it?"
-answer = "Replicate it whole: it fits one machine's memory, so every server can answer every prefix, a failed server costs nothing but capacity, and capacity grows by adding copies. Shard by leading characters only when it no longer fits, so each lookup still touches one shard."
+answer = "Replicate it whole, because it fits one machine's memory. Every server answers every prefix, and a failed server costs only capacity. Capacity grows by adding copies. Shard by leading characters only when it no longer fits, so each lookup still touches one shard."
+
+[[probes]]
+question = "Storing the top 10 at every trie node: what does it cost, and what does it buy?"
+answer = "Memory and build time. Every node holds ten query ids (about 40 B), and the lists are recomputed bottom-up on every build. It buys a lookup that walks the prefix and reads one list. Without it, a short prefix like 'a' means searching a subtree of millions of queries. The cost lands on the offline build, not on the request."
 
 [[sources]]
 title = "Google: How Google autocomplete works in Search"
 kind = "article"
-url = "https://blog.google/products/search/how-google-autocomplete-works-search/"
+url = "https://blog.google/products-and-platforms/products/search/how-google-autocomplete-works-search/"
 note = "predictions from common and trending searches, and the policies for removing them"
 
 [[sources]]
@@ -215,8 +401,8 @@ note = "the categories of predictions that are removed"
 [[sources]]
 title = "LinkedIn: Cleo, the open source technology behind LinkedIn's typeahead search"
 kind = "article"
-url = "https://engineering.linkedin.com/open-source/cleo-open-source-technology-behind-linkedins-typeahead-search"
-note = "generic versus network typeahead"
+url = "https://web.archive.org/web/20231003035555/https://engineering.linkedin.com/open-source/cleo-open-source-technology-behind-linkedins-typeahead-search"
+note = "generic versus network typeahead (archived copy; the original post now returns 404)"
 
 [[sources]]
 title = "Elastic: You complete me"

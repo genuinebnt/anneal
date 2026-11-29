@@ -2,7 +2,7 @@ title = "YouTube (video)"
 kind = "hld"
 order = 8
 minutes = 45
-prompt = "Design a video platform like YouTube: creators upload videos, which are processed and then streamed smoothly to viewers on any device and network around the world."
+prompt = "Design a video platform like YouTube. Creators upload videos, which are processed. Viewers anywhere then stream them smoothly on any device and network."
 uses = ["delivery-framework", "large-blobs", "queues-and-streams", "caching", "scaling-reads"]
 companies = ["Google", "Netflix", "Meta", "TikTok"]
 hints = [
@@ -14,37 +14,45 @@ hints = [
 [[steps]]
 name = "Requirements"
 minutes = 5
-prompt = "Functional requirements, measurable non-functional ones, and an estimate."
+prompt = "Functional requirements, measurable non-functional ones, what is below the line, and an estimate."
 reference = """
+A video platform is decided by one ratio: it serves about 50 times the bytes it ingests.
+
 **Functional**:
 
-1. Creators **upload** videos (up to hours long, up to 4K).
-2. Viewers **watch** on any device, with quality that **adapts** to their network.
-3. Video **metadata** (title, description, channel), **search**, and **view counts**.
-
-Out of scope unless asked: recommendations (a separate system that only needs view events), comments, live streaming (name the difference: segments produced in real time), monetisation.
+1. Users can upload a video, hours long and up to 4K.
+2. Users can watch a video on any device, with quality that adapts to their network.
+3. Users can see a video's details and view count.
 
 **Non-functional**:
 
 | Requirement | Target |
 |---|---|
-| Start time | playback starts in under ~2 s |
-| Smoothness | rare rebuffering, even when bandwidth drops mid-video |
-| Upload | durable and resumable; a 10 GB upload survives a dropped connection |
-| Processing | watchable within minutes of upload (low resolutions first) |
-| Reach | a global audience; a viral video must not melt anything |
+| Start time | under ~2 s p90 |
+| Smoothness | rebuffering under ~1% of watch time (assumption) |
+| Upload | a drop loses at most one 64 MiB part |
+| Processing | a 10-minute upload plays at 360p within ~5 min |
+| Availability | playback 99.99%; a view count may lag |
+| Scale | 500 hours uploaded a minute; 5B views a day |
 
-**Estimate** (assumptions labelled):
+**Below the line**: search (an index fed from the metadata), recommendations (fed by view events), comments, monetisation, live streaming (segments produced in real time).
 
 ```text
-uploads    500 hours of video a minute (the figure YouTube has cited publicly) = 720,000 hours/day
-renditions ~10 Mbit/s summed over the whole ladder (assumption) → 4.5 GB per video hour
-           720,000 h × 4.5 GB ≈ 3.2 PB/day of renditions, + originals at ~20 Mbit/s ≈ 6.5 PB/day
-views      5B a day (assumption) ≈ 58,000 starts/s; 5 min average at ~2.5 Mbit/s
-egress     5B × 300 s × 2.5 Mbit/s ÷ 8 ≈ 470 PB/day ≈ 43 Tbit/s on average
+uploads      500 hours a minute (YouTube's public figure) = 720,000 hours/day
+write QPS    ÷ ~10 min per video (assumption) ≈ 3,000 videos/min ≈ 50 uploads/s
+storage      renditions ~10 Mbit/s over the whole ladder → 4.5 GB per video hour
+             720,000 h × 4.5 GB ≈ 3.2 PB/day + originals at ~20 Mbit/s ≈ 6.5 PB/day
+             ≈ 10 PB/day ≈ 3.6 EB/year
+read QPS     5B views ÷ 86,400 ≈ 58,000 starts/s; 5 min each at ~2.5 Mbit/s
+             300 s ÷ 6 s = 50 segments a view → ~2.9M segment GETs/s
+bandwidth    5B × 300 s × 2.5 Mbit/s ÷ 8 ≈ 470 PB/day ≈ 43 Tbit/s average, ~90 Tbit/s at a 2× peak
+cache hit    CDN byte hit ratio ≥ 95% (target) → origin ≤ ~4.5 Tbit/s at peak
 ```
 
-The comparison is the answer: **storage grows by ~10 PB a day, but egress is ~470 PB a day**, about fifty times more bytes leaving than arriving. Delivery (the CDN), not storage or processing, is the cost and the scale problem.
+So ~10 PB/day is stored and ~470 PB/day served, about 50× more bytes out than in. Delivery through the CDN is the cost and scale problem, not storage or processing.
+
+> [!INTERVIEW]
+> Saying "egress is 50× ingest, so the CDN is the design" is what a senior estimate adds. A mid-level estimate stops at storage.
 """
 [[steps.points]]
 id = "req-adaptive"
@@ -54,21 +62,40 @@ level = "mid"
 id = "req-egress"
 text = "Bandwidth (egress) identified as the dominant cost and scale problem"
 level = "senior"
+[[steps.points]]
+id = "req-functional"
+text = "Functional requirements as user actions: upload, watch with adaptive quality, see details and views"
+level = "mid"
+[[steps.points]]
+id = "req-below-line"
+text = "Out of scope stated (search, recommendations, comments, live) before designing"
+level = "mid"
+[[steps.points]]
+id = "req-cache-hit"
+text = "Segment request rate and a CDN hit-ratio target estimated, giving the origin's share of egress"
+level = "staff"
 
 [[steps]]
 name = "Core entities"
 minutes = 2
-prompt = "Name the things the system stores."
+prompt = "Name the things the system stores, their key fields and how they relate."
 reference = """
-| Entity | Fields | Store |
-|---|---|---|
-| `Video` | id, owner, title, description, **status** (`uploading`, `processing`, `ready`, `failed`), duration, created_at | metadata DB |
-| Original | the uploaded file, exactly as received | object storage (kept: re-encode later with better codecs) |
-| `Rendition` | video_id, resolution, codec, bitrate, status | metadata DB |
-| Segments and manifests | 2-6 s pieces of each rendition; a manifest (HLS `.m3u8` or DASH `.mpd`) listing them | object storage, served through the CDN |
-| View counts | per video: a counter fed by events | a stream plus a counter store |
+A video is one kept original plus many derived renditions, each cut into segments.
 
-The original and the renditions are separate: the original is the source of truth that is rarely read; renditions are derived, re-creatable, and read billions of times. A typical ladder (assumption) is 240p, 360p, 480p, 720p and 1080p (plus 1440p and 4K for sources that have them), each in one or two codecs (H.264 for every device, VP9 or AV1 where supported for fewer bits at the same quality).
+| Entity | Key fields | Relationships |
+|---|---|---|
+| `User` | id, channel | uploads `Video`s |
+| `Video` | id, owner, title, status, duration | one `Original`; many `Rendition`s |
+| `Original` | video_id, object key, size, codec | source of every `Rendition` |
+| `Rendition` | video_id, resolution, codec, bitrate, status | many `Segment`s; one playlist |
+| `Segment` | rendition_id, number, object key | listed by its rendition's playlist |
+| `ViewCount` | video_id, count, as_of | one per `Video`, fed by events |
+
+`Video.status` moves through `uploading`, `processing`, `ready` and `failed`. Originals and segments live in object storage; segments are served by the CDN. Rows live in the metadata DB, and counts in a counter store.
+
+The original is the rarely read source of truth. Renditions are derived, re-creatable and read billions of times.
+
+A typical ladder (assumption) runs from 240p to 1080p, plus 1440p and 4K when the source has them. Each rung is in H.264 for every device, and in VP9 or AV1 where supported.
 """
 [[steps.points]]
 id = "ent-rendition"
@@ -78,23 +105,63 @@ level = "mid"
 [[steps]]
 name = "API"
 minutes = 5
-prompt = "Uploading and watching."
+prompt = "Uploading, watching, and reading a video's details."
 reference = """
+Every call takes the user from the bearer token. An upload starts a multipart upload and returns presigned part URLs.
+
 ```http
-POST /v1/videos   { "title": "Keynote", "size": 8589934592, "content_type": "video/mp4" }
--> 201 { "video_id": "v_19", "upload_id": "up_3", "part_size": 67108864,
-         "part_urls": ["https://storage…/v_19/orig?partNumber=1&uploadId=…&X-Signature=…", "…"] }
+POST /v1/videos
+{ "title": "Keynote", "size": 8589934592, "content_type": "video/mp4" }
 
-PUT  <part url>   (each 64 MiB part straight to object storage; retry a failed part alone)
-POST /v1/videos/v_19/complete   { "parts": [ { "n": 1, "etag": "…" }, … ] }   -> 202 { "status": "processing" }
-
-GET  /v1/videos/v_19   -> { "title": "…", "status": "ready", "manifest_url": "https://cdn…/v_19/master.m3u8" }
-GET  https://cdn…/v_19/master.m3u8        (the CDN; lists one playlist per rendition)
-GET  https://cdn…/v_19/720p/seg_00042.m4s (the player picks a rendition per segment)
+201 Created
+{ "video_id": "v_19", "upload_id": "up_3", "part_size": 67108864,
+  "part_urls": ["https://storage…/v_19/orig?partNumber=1&uploadId=…&X-Signature=…", "…"] }
 ```
 
-- **Uploads bypass the API servers** as multipart uploads with presigned URLs: an 8 GiB file is 128 parts of 64 MiB, each retried alone. `complete` returns **202**: processing takes minutes.
-- **Playback is plain HTTP GETs of a manifest and segments**, which is exactly what CDNs cache best. HLS is standardised in RFC 8216; Apple's authoring specification for its devices asks for target segment durations of 6 seconds.
+Each 64 MiB part goes straight to object storage by `PUT`. On resume, the server lists the parts it already has (S3 `ListParts`) rather than trusting the client. Then:
+
+```http
+POST /v1/videos/v_19/complete
+{ "parts": [ { "n": 1, "etag": "…" }, … ] }
+
+202 Accepted
+{ "status": "processing" }
+```
+
+Watching starts with the video's details, which carry the manifest URL.
+
+```http
+GET /v1/videos/v_19
+
+200 OK
+{ "title": "Keynote", "status": "ready", "views": 1204331,
+  "manifest_url": "https://cdn…/v_19/master.m3u8" }
+```
+
+The player then fetches the manifest and segments from the CDN.
+
+```http
+GET https://cdn…/v_19/master.m3u8           (one variant playlist per rendition)
+GET https://cdn…/v_19/720p/seg_00042.m4s    (the player picks a rendition per segment)
+```
+
+Playback is plain HTTP GETs of a manifest and segments, which is what CDNs cache best. HLS is RFC 8216; Apple's authoring spec targets 6 s segments.
+
+:::deeper What the player reads first | 1 min
+The master playlist lists one variant per rendition, with its peak bit rate. The player picks one, then reads that variant's playlist of segments.
+
+```text title=master.m3u8
+#EXTM3U
+#EXT-X-STREAM-INF:BANDWIDTH=800000,RESOLUTION=640x360,CODECS="avc1.4d401e,mp4a.40.2"
+360p/index.m3u8
+#EXT-X-STREAM-INF:BANDWIDTH=2800000,RESOLUTION=1280x720,CODECS="avc1.4d401f,mp4a.40.2"
+720p/index.m3u8
+#EXT-X-STREAM-INF:BANDWIDTH=5000000,RESOLUTION=1920x1080,CODECS="avc1.640028,mp4a.40.2"
+1080p/index.m3u8
+```
+
+`BANDWIDTH` is in bits per second. A player measuring 3 Mbit/s with a healthy buffer picks the 720p variant.
+:::
 """
 [[steps.points]]
 id = "api-manifest"
@@ -104,13 +171,47 @@ level = "mid"
 id = "api-multipart"
 text = "Uploads as presigned multipart parts straight to storage, completed with a 202"
 level = "mid"
+[[steps.points]]
+id = "api-resume-verify"
+text = "Resumed uploads skip parts the server confirms it already has, rather than trusting the client"
+level = "mid"
+
+[[steps]]
+name = "Data flow"
+minutes = 3
+prompt = "Trace one video's bytes from the creator's disk to a viewer's screen: what each stage reads, writes and stores."
+reference = """
+The table traces a 10-minute 1080p upload, about 1.5 GB at ~20 Mbit/s, from disk to screen.
+
+| # | Stage | Reads | Writes | Where |
+|---|---|---|---|---|
+| 1 | Upload | the file, in 24 parts of 64 MiB | the original | object storage |
+| 2 | Complete | part ETags | `status = processing`; an "uploaded" event | metadata DB; queue |
+| 3 | Inspect | the original's headers | codec, resolution, duration | metadata DB |
+| 4 | Split | the original | 60 chunks of 10 s, cut at keyframes | object storage (scratch) |
+| 5 | Transcode | each chunk | 60 chunks × ~6 rungs, in parallel | object storage (scratch) |
+| 6 | Package | encoded chunks | 6 s segments; a playlist per rung; a master playlist | object storage |
+| 7 | Publish | rung status | `status = ready` once 360p exists; more rungs as they finish | metadata DB |
+| 8 | Watch | metadata, manifest, segments | nothing | API (cached); CDN |
+| 9 | Count | view events | per-minute aggregates | Kafka → counter store |
+
+Each stage writes its output under a key made of video, chunk and rung. A retried stage overwrites the same key, so retries are safe.
+"""
+[[steps.points]]
+id = "df-stages"
+text = "Traced a video through upload, split, transcode, package, publish and watch, with where each output is stored"
+level = "mid"
+[[steps.points]]
+id = "df-idempotent"
+text = "Stage outputs keyed by video, chunk and rendition so a retried task overwrites instead of duplicating"
+level = "senior"
 
 [[steps]]
 name = "High-level design"
 minutes = 15
-prompt = "Upload, processing, playback."
+prompt = "Build it one functional requirement at a time: upload, watch, details and views."
 reference = """
-**The diagram**:
+We build the design one requirement at a time, on the boxes below.
 
 ```text
 creator ─► object storage (original) ─► "uploaded" event ─► queue
@@ -123,17 +224,13 @@ object storage (segments, manifests) ─► CDN edges ─► viewers
 metadata DB (videos, status) ◄── API ◄─────┘ (player asks for manifest_url)
 ```
 
-**Upload**: multipart, presigned, straight to object storage. Completion publishes an event to a **queue**; the API never touches the bytes.
+### FR1: users can upload a video
 
-**Processing pipeline** (asynchronous, a DAG of tasks):
+A stateless video service issues presigned part URLs, and parts go straight to object storage. `complete` puts the video on a queue, and a workflow orchestrator runs the processing DAG. The DAG inspects, splits at keyframes, transcodes chunks in parallel, packages segments and playlists, then marks the video `ready`. Thumbnails, captions and content checks are sibling tasks.
 
-1. **Inspect** the original (codec, resolution, duration); reject or flag what is broken.
-2. **Split** it into chunks at keyframes (GOP boundaries) so each can be encoded independently.
-3. **Transcode** each chunk into every rendition of the ladder, in parallel across many workers.
-4. **Package**: cut into 2-6 s **segments** and write a **manifest** per rendition and a master manifest.
-5. Mark the video `ready`; publish the manifest URL. Thumbnails, captions and content checks run as sibling tasks.
+### FR2: users can watch with adaptive quality
 
-**Playback**: the player fetches the master manifest, picks a rendition, and downloads segments from the **CDN**. After each segment it measures throughput and buffer level and picks the next segment's rendition: that is **adaptive bitrate (ABR)**. A drop from fibre to 3G changes the quality at the next segment boundary instead of stalling.
+The player reads the master manifest and fetches segments from the CDN. After each segment it measures throughput and buffer level, then picks the next rendition. This is adaptive bitrate (**ABR**).
 
 :::steps Bandwidth drops mid-video
 - player | 1080p segment 41 in 1.2 s for 6 s of video | Plenty of headroom; the buffer holds 20 s.
@@ -142,7 +239,28 @@ metadata DB (videos, status) ◄── API ◄─────┘ (player asks fo
 - viewer | sees a softer picture, no spinner | The manifest made the switch possible at a segment boundary.
 :::
 
-**Metadata** (titles, status, renditions) in a sharded relational or wide-column store; it is small next to the video bytes. **Search** in a search index fed from it. **View counts** through a stream (deep dives).
+The viewer never stalls, because every rendition is cut at the same segment boundaries.
+
+> [!WARNING]
+> A common mistake is one MP4 file per resolution, served whole. The player then cannot switch quality mid-video, and a CDN caches gigabyte objects instead of small segments.
+
+### FR3: users see details and a view count
+
+`GET /videos/v_19` reads a cache in front of the metadata store, which is partitioned by video id. View events go to Kafka, and a stream job aggregates them into a counter store (deep dive 4).
+
+### Why each extra box
+
+Each component replaces a simpler option, and each simple option has a scale where it stops working.
+
+| Choice | Simpler option | Revisit point (estimate) |
+|---|---|---|
+| CDN | segments from object storage | day one: 43 Tbit/s |
+| Queue and DAG | transcode inside the request | videos over ~1 min outlast a timeout |
+| Chunked parallel transcode | one worker per video | long videos miss the 5 min target |
+| Metadata cache | read the database | ~10k reads/s on one video |
+| Stream-aggregated counts | one row update per view | ~1,000 increments/s on one row |
+
+At 5B views a day, every row is past its revisit point.
 """
 [[steps.points]]
 id = "hld-pipeline"
@@ -152,29 +270,115 @@ level = "mid"
 id = "hld-cdn"
 text = "Segments served from a CDN, with adaptive bitrate in the player"
 level = "mid"
+[[steps.points]]
+id = "hld-revisit"
+text = "The CDN, queue, chunked transcoding and stream counts each justified against the simpler option with a revisit point"
+level = "staff"
 
 [[steps]]
 name = "Deep dives"
 minutes = 15
-prompt = "Speed, cost, and the long tail."
+prompt = "Take the non-functional requirements one at a time: processing time, egress cost, storage cost, view counts at scale."
 reference = """
-**1. Fast processing by parallelism.** A 3-hour video in 10 s chunks is 3 × 3,600 ÷ 10 = **1,080 chunks**. Encoded serially it takes hours; spread over 1,000 workers, the wall time is roughly one chunk's encode plus splitting and stitching. Run it as a **DAG** in a workflow engine (each task retried alone, a failed chunk re-encoded without redoing the rest). Do the **low renditions first** and publish the manifest as renditions complete: the video is watchable at 360p in minutes while 4K finishes. At YouTube's scale the encoding itself moved to hardware: Google's ASPLOS 2021 paper describes a video coding unit (VCU) accelerator deployed in its data centres, reporting 20-33× the efficiency of a well-tuned software baseline.
+Interviewers push on four targets: processing time, egress, view counts and the cost of storage.
 
-**2. Encode smarter, not only faster.** A fixed ladder wastes bits on simple content (a slide deck at 5 Mbit/s) and starves complex content (sport). **Per-title** (and per-shot) encoding chooses each video's ladder from test encodes, a technique Netflix pioneered in 2015. Spend the most encoding effort where it is watched most: re-encode popular videos with costlier codecs (AV1), because every bit saved is multiplied by millions of views.
+### 1. How is a 3-hour 4K upload watchable within minutes?
 
-**3. The CDN and the long tail.** Popularity is extremely skewed:
+This targets processing: a 10-minute video should play at 360p within ~5 min.
 
-| Tier | Holds | Serves |
-|---|---|---|
-| edge caches (in or near ISPs) | the currently popular segments | the bulk of the 43 Tbit/s |
-| regional caches | the warm middle | edge misses |
-| origin (object storage) | everything, every rendition | the long tail and first requests |
+### Bad: one worker per video
 
-Pre-position (push) a video's segments to edges when it starts trending, or for scheduled premieres. Netflix's Open Connect is the extreme case: appliances embedded **inside ISPs**, filled proactively during off-peak hours, so the busiest traffic never crosses the internet. Request coalescing at each tier (one fetch upstream for many concurrent misses on the same segment) keeps a viral video's first minutes from stampeding the origin.
+**Approach**: A worker downloads the original and encodes every rung of the ladder, one after another.
 
-**4. Cost of storage.** Renditions of videos nobody watches are cold: move them to cheaper storage classes, or delete rare renditions of cold videos and **re-create on demand** from the original (a few seconds of delay for a very rare viewer, against storing petabytes forever).
+**Challenges**: A 3-hour 4K source takes many hours to encode serially. One crash near the end starts the whole video again.
 
-**5. View counts.** 58,000 view starts a second must not be 58,000 row updates on hot rows. Players send view events to a log (Kafka); a stream job **filters** (a "view" needs some seconds watched; duplicate and bot views dropped) and **aggregates** per video per minute, then adds the batch to a counter store. The count shown is approximate and a little behind; the exact count (for creators' payments) is recomputed in batch from the log.
+### Good: one worker per rung
+
+**Approach**: Each rung of the ladder gets its own worker, and all run in parallel.
+
+**Challenges**: The video is as slow as its slowest rung, and 4K is several times slower than 360p.
+
+### Great: chunks times rungs, low rungs first
+
+**Approach**: Split at keyframes into 10 s chunks: a 3-hour video is 3 × 3,600 ÷ 10 = 1,080 chunks. Encode chunks times rungs across workers, and retry only a failed chunk. Publish the manifest as rungs finish, so 360p plays in minutes.
+
+**Challenges**: Splitting and stitching add work, and chunk edges must align on keyframes. The orchestrator tracks thousands of tasks per video.
+
+> [!ASIDE]
+> At YouTube's scale encoding moved to custom hardware. Google's video coding unit (ASPLOS 2021) reports 20-33× the efficiency of well-tuned software encoding.
+
+### 2. Egress is 43 Tbit/s. How do you cut it?
+
+This targets cost and start time, since bytes served dwarf bytes stored.
+
+### Bad: serve segments from the origin
+
+**Approach**: Players fetch segments straight from object storage.
+
+**Challenges**: Every view crosses the internet from one region. A viral video sends millions of identical reads to the origin.
+
+### Good: a pull-through CDN
+
+**Approach**: Edges cache segments on first request. Popular segments then come from near the viewer.
+
+**Challenges**: A video that goes viral in one country causes thousands of simultaneous edge misses. That stampede still reaches the origin.
+
+### Great: tiered caches, pushed and coalesced, fewer bits
+
+**Approach**: Edges sit near ISPs, with regional tiers behind them shielding the origin. Each tier coalesces concurrent misses into one upstream fetch. Trending videos are pushed to edges early. Popular videos also get per-title ladders and AV1, so each view needs fewer bits.
+
+**Challenges**: Pushing guesses popularity, and a wrong guess wastes edge space. AV1 encodes are slow, so they are worth it only for videos with many views.
+
+> [!ASIDE]
+> Netflix's old fixed ladder topped out at 1080p and 5,800 kbit/s for every title. Per-title encoding test-encodes each title and keeps the convex hull of quality against bit rate. A viewer capped at 1,750 kbit/s could then watch a cartoon in HD instead of SD.
+
+Netflix's Open Connect goes furthest: appliances inside ISPs, filled during off-peak hours.
+
+### 3. How do you count 58,000 views a second?
+
+This targets FR3 at scale, with a count that may lag but must not be gamed.
+
+### Bad: one row update per view
+
+**Approach**: Each view runs `UPDATE videos SET views = views + 1`.
+
+**Challenges**: A viral video puts thousands of writes a second on one row. Row locks queue them, and bots inflate the count.
+
+### Good: sharded counters
+
+**Approach**: Each view increments one of N keys for the video, such as `INCR views:v_19:7`. A read sums the N keys.
+
+**Challenges**: It scales, but it still counts bots, replays and three-second views.
+
+### Great: events through a stream job
+
+**Approach**: Players emit view events to Kafka. A stream job drops views under a minimum watch time, duplicates and bots. It adds per-minute totals to a counter store.
+
+**Challenges**: The shown count lags by a minute or so. The exact count for creator payments is recomputed in batch from the log.
+
+### Storage and failures
+
+Storage grows by 3.6 EB a year. Move cold renditions to cheaper storage classes, or delete rare rungs of cold videos and re-create them from the kept original. A rare viewer waits seconds, and you avoid storing petabytes forever.
+
+The failure scenarios below follow from this design.
+
+| Scenario | Handling |
+|---|---|
+| A video goes viral in one country | coalesce misses per tier; push to that region |
+| An upload surge backs up the queue | autoscale on queue depth; defer 4K and AV1 |
+| A transcode worker dies mid-chunk | the DAG retries that chunk; its key is overwritten |
+| A CDN edge site fails | DNS or anycast steers to the next edge |
+| One video's metadata gets ~10k reads/s | cache with a short TTL; coalesce refreshes |
+
+None of these loses an upload, and only the surge delays processing past its target.
+
+### Level expectations
+
+**Mid**: Spend about 80% on breadth and 20% on depth, and expect the interviewer to drive the deep dives. The bar is presigned multipart uploads, an async pipeline and HLS segments on a CDN. Reaching Good on processing and egress is enough.
+
+**Senior**: Split about 60/40, and raise processing time yourself. You say egress dominates, from the estimate. The bar is Great on processing, with chunked parallel transcoding and outputs keyed so a retried chunk overwrites. You also reach Good on egress plus request coalescing at the tiers, and handle a queue backlog.
+
+**Staff**: Split about 40/60, and drive the session. The bar is Great on three deep dives, including stream-counted views. You spend encode effort by popularity, quantify the CDN hit ratio, and tier cold renditions unprompted. You also give the revisit point for each extra box.
 """
 [[steps.points]]
 id = "dd-parallel"
@@ -196,22 +400,30 @@ level = "staff"
 id = "dd-coalesce"
 text = "Request coalescing at cache tiers so a viral video's misses do not stampede the origin"
 level = "senior"
+[[steps.points]]
+id = "dd-cold-renditions"
+text = "Cold renditions tiered to cheaper storage or deleted and re-created on demand from the kept original"
+level = "staff"
+[[steps.points]]
+id = "dd-backlog"
+text = "A transcode queue backlog handled by autoscaling on queue depth and deferring high rungs"
+level = "senior"
 
 [[probes]]
 question = "Why cut videos into 2 to 6 second segments?"
-answer = "So the player can change quality at every segment boundary as bandwidth changes, start playback after the first segment instead of the whole file, seek quickly, and so CDNs cache small, reusable pieces."
+answer = "So the player can change quality at every segment boundary as bandwidth changes. Playback starts after the first segment, not the whole file. Seeking is quick, and CDNs cache small, reusable pieces."
 
 [[probes]]
 question = "A creator uploads a 3-hour 4K stream. How do you have it watchable in minutes, not hours?"
-answer = "Split the source into chunks at keyframes and transcode them in parallel across many workers, starting with the lower resolutions so playback can begin while higher ones finish; stitch the segments and publish the manifest as renditions complete."
+answer = "Split the source into chunks at keyframes and transcode them in parallel across many workers. Start with the lower resolutions so playback can begin while higher ones finish. Publish the manifest as each rendition completes."
 
 [[probes]]
 question = "A video goes viral in one country. What keeps the origin from melting?"
-answer = "The CDN: segments are cached at edges near viewers, so after the first requests the origin is barely touched; pre-warm or push the video's segments to edges in that region once its views spike."
+answer = "The CDN. Segments are cached at edges near viewers, so after the first requests the origin is barely touched. Push the video's segments to edges in that region once its views spike."
 
 [[probes]]
 question = "Your estimate says 43 Tbit/s of egress on average. Where does the next 10% saving come from?"
-answer = "From the bits, not the servers: better codecs (VP9, AV1) and per-title ladders for the most-watched videos, since a saving on a popular video is multiplied by every view; and from where the bits travel: higher cache hit ratios at edges inside ISPs, so less traffic crosses paid transit."
+answer = "From the bits, not the servers. Use better codecs (VP9, AV1) and per-title ladders for the most-watched videos, since a saving there is multiplied by every view. Then raise cache hit ratios at edges inside ISPs, so less traffic crosses paid transit."
 
 [[sources]]
 title = "RFC 8216: HTTP Live Streaming"
@@ -222,7 +434,7 @@ note = "playlists, segments and variant streams"
 [[sources]]
 title = "Apple: HLS authoring specification for Apple devices"
 kind = "docs"
-url = "https://developer.apple.com/documentation/http-live-streaming/hls-authoring-specification-for-apple-devices"
+url = "https://developer.apple.com/streaming/hls-authoring-specification-for-apple-devices.html"
 note = "6-second target durations, codecs, the variant ladder"
 
 [[sources]]

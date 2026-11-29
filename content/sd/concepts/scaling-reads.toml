@@ -1,8 +1,8 @@
 title = "Scaling reads"
 group = "pattern"
 order = 1
-minutes = 20
-lede = "Most products read far more than they write, and reads are the easy half: data can be copied as many times as you like, while each write must happen in one place. The moves, in the order to reach for them: make each read cheap, cache the hot set, add read replicas, precompute the answers, and serve what is shared from the edge."
+minutes = 18
+lede = "Most products read far more than they write. Reads are the easy half: data can be copied freely, while each write must happen in one place. Reach for the moves in order: make each read cheap, cache the hot set, add read replicas, precompute answers, serve shared content from the edge."
 say = "Reads are a hundred times writes, so: the lookup is one index probe, Redis in front takes about 95% of reads, two replicas take the misses with a lag check, the follower counts are kept on write instead of counted per read, and popular redirects are cached at the CDN."
 related = ["caching", "replication", "indexes", "consistency-cap", "scaling-writes", "elasticsearch"]
 credit = "\"Edge: CDNs, push and pull\" and the benchmarking advice in \"Make each read cheap\" are adapted from [The System Design Primer](https://github.com/donnemartin/system-design-primer#content-delivery-network) by Donne Martin, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The rest is written for anneal."
@@ -18,88 +18,101 @@ summary = [
 [[sections]]
 heading = "Reads are the easy half"
 body = """
-A read changes nothing, so any up-to-date copy of the data can answer it. That single fact is why read scaling has so many tools and write scaling so few: every technique on this page is a way of keeping a **copy** closer to the reader or cheaper to read, and of deciding how stale that copy may be.
+A read changes nothing, so any up-to-date copy can answer it. Every technique here keeps a **copy** closer to the reader or cheaper to read. The design question is always how stale that copy may be.
 
-Read-heavy is the normal case. Facebook's TAO, the store behind its social graph, was described in 2013 as handling **a billion reads and millions of writes a second**. Twitter's timeline service in 2012 served about **300,000 timeline reads a second**. A URL shortener, a product catalogue or a news site sees similar skews.
+Read-heavy is the normal case:
 
-Know the capacity of one node before adding more. On a 4-vCPU container, Postgres 18 served **35,029 primary-key lookups a second** (`pgbench -S`, 16 clients, 2 million rows, all in memory) at 0.46 ms average latency. Real queries are heavier than a primary-key fetch, but the order of magnitude matters: one well-indexed database handles tens of thousands of simple reads a second, so many designs need fewer replicas than people first draw.
+- Facebook's TAO, its social-graph store, handled a billion reads and millions of writes a second (2013).
+- Twitter's timeline service served about 300,000 timeline reads a second (2012).
+- URL shorteners, catalogues and news sites show the same skew.
+
+Know one node's capacity before adding more. On a 4-vCPU container, Postgres 18 served **35,029 primary-key lookups a second** at 0.46 ms average (`pgbench -S`, 16 clients, 2 million rows in memory). Real queries are heavier, but one well-indexed database handles tens of thousands of simple reads a second. Many designs need fewer replicas than people first draw.
 """
 
 [[sections]]
 heading = "In order"
 body = """
-1. **Make each read cheap**: the right index, fewer round trips, only the fields needed.
-2. **Cache** hot reads in memory (cache-aside with TTLs).
-3. **Read replicas** for the long tail the cache misses; mind replication lag.
-4. **Precompute**: store the answer the page needs (a feed, a count) instead of computing it per read.
-5. **CDN / edge** for content that is the same for everyone.
+The table lists the five moves in the order to reach for them.
 
 | Move | What it costs | What you gain | Where it stops helping |
 |---|---|---|---|
-| cheap queries | engineering time, an index's write cost | 10× to 1000× on the slow queries | the query is already one index probe |
-| cache | a cache cluster, invalidation, stale reads | most hot reads never reach the database | unique or write-heavy reads; a cold or failed cache |
-| read replicas | machines, replication lag | reads spread over N copies | every replica still replays every write |
-| precompute | write-time work, a second copy to keep correct | an expensive read becomes a lookup | data that changes faster than it is read |
-| CDN / edge | cache keys, purges, cost per GB | requests answered near users, never reaching you | personalised or fast-changing responses |
+| 1. cheap queries: the right index, fewer round trips, only the fields needed | engineering time, an index's write cost | 10× to 1000× on the slow queries | the query is already one index probe |
+| 2. cache hot reads (cache-aside, TTLs) | a cache cluster, invalidation, stale reads | most hot reads never reach the database | unique or write-heavy reads; a cold or failed cache |
+| 3. read replicas for the misses | machines, replication lag | reads spread over N copies | every replica still replays every write |
+| 4. precompute the answer (a feed, a count) | write-time work, a second copy to keep correct | an expensive read becomes a lookup | data that changes faster than it is read |
+| 5. CDN / edge for content shared by everyone | cache keys, purges, cost per GB | requests answered near users | personalised or fast-changing responses |
 
-The order is cheapest first and fewest new moving parts first. Each step also makes the next cheaper: a cache in front of an indexed query refills faster after a miss, and replicas behind a cache need to serve only the misses.
+The order is cheapest and fewest moving parts first. Each step makes the next cheaper: replicas behind a cache serve only the misses.
 """
 
 [[sections]]
 heading = "Make each read cheap"
 body = """
-Before adding machines, find out what each read costs. **Benchmark** to simulate load and **profile** to find the slow queries: in Postgres, `pg_stat_statements` ranks queries by total time and `EXPLAIN (ANALYZE, BUFFERS)` shows where one spends it.
+Before adding machines, measure what each read costs. **Benchmark** to simulate load and **profile** to find slow queries. In Postgres, `pg_stat_statements` ranks queries by total time. `EXPLAIN (ANALYZE, BUFFERS)` shows where one query spends it.
 
-What usually turns up:
-
-- **A missing or wrong index**: a sequential scan where an index lookup would do. See the indexes page; a composite index in the order of the query's equality columns, then its range or sort column, fixes most.
-- **N+1 queries**: the page loads 50 posts, then each post's author in its own query: 51 round trips. At 1 ms per round trip that is 51 ms before any work. Load the authors in one query (`WHERE id = ANY($1)`) or join.
-- **Fetching too much**: `SELECT *` of a row with a large `jsonb` column when the page needs the title. Select the columns you use; an index containing all of them (a covering index) answers without touching the table.
-- **Deep `OFFSET` pagination**: `OFFSET 100000` reads and throws away 100,000 rows. Paginate by key (`WHERE id < $last ORDER BY id DESC LIMIT 20`).
-- **Too many connections**: Postgres starts one backend process per connection (its "process per user" model) and defaults to about 100 connections. Thousands of app processes each holding a connection waste memory and time; a pooler such as PgBouncer in transaction mode lets them share a few dozen.
-- **Hot and cold data mixed**: move rarely read history out of the hot table (partition by time, or archive) so the hot part fits in memory.
+| What turns up | Cost | Fix |
+|---|---|---|
+| a missing or wrong index | a sequential scan where an index lookup would do | a composite index: equality columns first, then the range or sort column (see indexes) |
+| N+1 queries | 50 posts, then 50 author queries: 51 round trips, 51 ms at 1 ms each | one query (`WHERE id = ANY($1)`) or a join |
+| fetching too much | `SELECT *` pulls a large `jsonb` column the page never shows | select the columns used; a covering index answers without the table |
+| deep `OFFSET` pagination | `OFFSET 100000` reads and discards 100,000 rows | keyset pagination: `WHERE id < $last ORDER BY id DESC LIMIT 20` |
+| too many connections | one Postgres backend process per connection; the default cap is about 100 | a pooler such as PgBouncer in transaction mode, sharing a few dozen |
+| hot and cold data mixed | the hot part no longer fits in memory | partition by time, or archive history |
 
 > [!TIP]
-> Fixing a query is the only scaling move with no consistency cost: the answer is exactly as fresh as before, just cheaper.
+> Fixing a query is the only scaling move with no consistency cost. The answer is exactly as fresh as before and costs less.
 """
 
 [[sections]]
 heading = "Cache the hot set"
 body = """
-Access is skewed: a small share of keys gets most reads. A cache in memory holding that share answers most requests in well under a millisecond, and the database sees only the misses. The caching page covers it in full; the parts that matter for read scaling:
+Access is skewed: a small share of keys gets most reads. A memory cache holding that share answers in well under a millisecond. The database sees only the misses. (The caching page covers it in full.)
 
-- **Database load is proportional to the miss ratio.** At 100,000 reads a second, a 95% hit ratio sends 5,000 a second to the database; 99% sends 1,000.
-- **Where**: a shared cache (Redis, Memcached) for application objects; a small in-process cache for the very hottest keys; the CDN for whole responses that are the same for everyone.
-- **Freshness**: cache-aside with a TTL plus jitter and delete-on-write; change data capture when staleness must be tight.
-- **Hot keys and stampedes**: one key can outgrow one cache node, and an expiring popular key can send thousands of identical misses to the database at once. Replicate hot keys, coalesce concurrent misses, and refresh popular keys before they expire.
+- Database load follows the miss ratio. At 100,000 reads a second, a 95% hit ratio sends 5,000 to the database; 99% sends 1,000.
+- Where: a shared cache (Redis, Memcached) for application objects. A small in-process cache for the hottest few keys. The CDN for whole responses identical for everyone.
+- Freshness: cache-aside with a jittered TTL and delete-on-write. Change data capture when staleness must be tight.
+- Hot keys: one key can outgrow one cache node. Replicate it under several names, or keep a short in-process copy.
+- Stampedes: an expiring popular key can send thousands of identical misses at once. Coalesce concurrent misses into one query, and refresh popular keys before they expire.
+
+> [!ASIDE]
+> Discord put Rust "data services" between its API and its message database (2023). If many users request the same row at once, the service queries the database once and shares the result. Requests are routed by channel id with consistent hashing, so all reads of one channel reach one instance and coalesce there. Together with a move from 177 Cassandra nodes to 72 ScyllaDB nodes, p99 for fetching history fell from 40-125 ms to about 15 ms.
 """
 
 [[sections]]
 heading = "Read replicas"
 body = """
-A replica is a full copy of the database that applies the primary's changes and serves reads. Postgres streams its write-ahead log to **hot standbys**; MySQL ships its binary log. The replication page covers the mechanics; for read scaling, four facts decide the design:
+A replica is a full copy of the database that applies the primary's changes and serves reads. Postgres streams its write-ahead log to **hot standbys**; MySQL ships its binary log. Four facts decide the design:
 
-1. **Every replica replays every write.** Replicas multiply read capacity, not write capacity: if the primary is busy writing, so is each replica.
-2. **Replicas lag.** Asynchronous replicas are usually milliseconds behind and, under heavy write load or a long-running query, can be seconds or minutes behind. Anything read from a replica may be stale.
-3. **Route by the staleness each read accepts.** A user's own data right after they change it goes to the primary (read-your-writes); public timelines, search pages and analytics go to replicas.
-4. **Long queries on a replica can be cancelled.** When the primary cleans up old row versions that a replica's query still needs, the replica must either delay applying the log or cancel the query. Postgres waits up to `max_standby_streaming_delay` (**30 seconds** by default) and then cancels the query. Raising the delay lets reports finish but lets the replica fall further behind; `hot_standby_feedback` stops the conflicts by holding back cleanup on the primary, at the cost of table bloat there.
+1. Every replica replays every write. Replicas multiply read capacity, never write capacity.
+2. Replicas lag. Usually by milliseconds; under heavy writes or a long query, by seconds or minutes.
+3. Route by the staleness each read accepts. A user's own data right after they change it goes to the primary (read-your-writes). Public pages and analytics go to replicas.
+4. Long replica queries can be cancelled. The primary may clean up row versions a replica query still needs. Postgres then waits up to `max_standby_streaming_delay` (30 seconds by default) and cancels the query.
+
+The fourth has two escape hatches, each with a cost:
+
+| Setting | Effect | Cost |
+|---|---|---|
+| a longer `max_standby_streaming_delay` | long reports finish | the replica falls further behind while they run |
+| `hot_standby_feedback = on` | no cancellations | the primary holds back cleanup and its tables bloat |
 
 | Read | Where it goes | Why |
 |---|---|---|
-| the profile a user just edited | primary, for a few seconds after their write | they must see their own change |
+| the profile a user edited seconds ago | primary, for a few seconds after their write | they must see their own change |
 | a public profile | cache, then a replica | seconds of staleness are invisible |
 | the balance before a transfer | primary, in the transaction | the decision must use current data |
-| a nightly report | a dedicated replica with a long delay | its long queries must not be cancelled, and must not slow users' reads |
+| a nightly report | a dedicated replica with a long delay | its queries must not be cancelled or slow users' reads |
 
-**How many replicas?** Divide the read load that reaches the database by what one replica serves for **your** queries (measure it), then add one so a replica can fail or be rebuilt without overloading the rest.
+### How many replicas
+
+Divide the read load reaching the database by what one replica serves for **your** queries (measure it). Add one so a replica can fail or rebuild without overloading the rest.
 """
 
 [[sections]]
 heading = "Precompute the answer"
 body = """
-Some reads are expensive however good the index: counting, aggregating, ranking, assembling a feed from hundreds of sources. If such a read is far more frequent than the writes that change its answer, compute the answer when the data changes and store it.
+Some reads are expensive however good the index: counts, aggregates, rankings, feeds assembled from hundreds of sources. If the read is far more frequent than the writes that change it, compute the answer on write and store it.
 
-Measured on Postgres 18, with a `follows` table of 5 million rows, one celebrity with a million followers, and an index on `(followee, follower)`:
+Measured on Postgres 18: a `follows` table of 5 million rows, one celebrity with a million followers, an index on `(followee, follower)`.
 
 | Read | Time (warm, repeated) | Work |
 |---|---|---|
@@ -107,11 +120,13 @@ Measured on Postgres 18, with a `follows` table of 5 million rows, one celebrity
 | `SELECT count(*) … WHERE followee = 50` (40 followers) | 0.3 to 0.5 ms | a short index range |
 | `SELECT n FROM follower_counts WHERE user_id = 1` | 0.15 ms | one index probe, 3 buffers |
 
-The count is cheap for most users and four hundred times more expensive for the celebrity, whose profile is also the most viewed. Three ways to precompute it:
+The count is cheap for most users and 400 times dearer for the celebrity, whose profile is also the most viewed. Three ways to precompute it:
 
-**Maintain it on write.** Update `follower_counts` in the same transaction as the follow (measured: 2.5 ms for the `UPDATE`). Always current; every follow now writes a second row, and a celebrity's counter row becomes a hot row under a follow storm (see contention: split it into sub-counters).
-
-**A materialized view**, refreshed on a schedule:
+| Way | Freshness | Cost |
+|---|---|---|
+| maintain on write: update `follower_counts` in the follow's transaction (2.5 ms measured) | always current | a second row per follow; the celebrity's counter becomes a hot row (split it, see contention) |
+| materialized view, refreshed on a schedule | minutes old | each refresh recomputes the whole query |
+| separate read model fed by events or CDC (CQRS) | seconds behind | a second store, eventual consistency, a rebuild procedure for consumer bugs |
 
 ```sql title=follower_counts_mv.sql
 CREATE MATERIALIZED VIEW follower_counts_mv AS
@@ -122,24 +137,31 @@ REFRESH MATERIALIZED VIEW follower_counts_mv;              -- 0.57 s, blocks rea
 REFRESH MATERIALIZED VIEW CONCURRENTLY follower_counts_mv; -- 1.83 s, readers carry on
 ```
 
-A follow inserted after a refresh was invisible in the view (still 1,000,000) until the next refresh made it 1,000,001. Every refresh recomputes the whole query, so the cost grows with the table, not with the number of changes. The plain refresh is faster but locks out readers while it runs; `CONCURRENTLY` lets reads continue, needs a unique index on plain columns, and only one refresh can run at a time. Fits dashboards and leaderboards that may be minutes old.
+A follow inserted after a refresh stayed invisible (1,000,000) until the next refresh made it 1,000,001. Refresh cost grows with the table, not with the number of changes. `CONCURRENTLY` lets reads continue, needs a unique index on plain columns, and allows one refresh at a time. It fits dashboards and leaderboards that may be minutes old.
 
-**A separate read model**, fed by events or change data capture: the write side keeps the normalised tables, and a consumer builds whatever shape the reads need, in whatever store suits them: feeds in Redis lists, full-text search in Elasticsearch, counts in a key-value table. This is the idea behind CQRS (separate models for commands and queries). It scales reads furthest and costs the most: a second store to run, eventual consistency between them, and a rebuild procedure for when the consumer has a bug.
+A **read model** suits reads that need another shape or store: feeds in Redis lists, full-text search in Elasticsearch, counts in a key-value table. It scales reads furthest and costs the most.
 
-**Feeds** are the classic case. **Fan-out on write** pushes each new post into every follower's precomputed timeline, so reading a timeline is one lookup; a celebrity with tens of millions of followers would make one post into tens of millions of writes, so their posts are instead **pulled at read time** and merged in: a hybrid of the two.
+**Feeds** are the classic case. **Fan-out on write** pushes each new post into every follower's stored timeline, so a timeline read is one lookup. A celebrity with tens of millions of followers would turn one post into tens of millions of writes. Their posts are **pulled at read time** and merged in instead: a hybrid.
 """
 
 [[sections]]
 heading = "Edge: CDNs, push and pull"
 body = """
-A content delivery network is a globally distributed set of proxy servers that serve content from locations close to the user. Static files (scripts, styles, images, video) are the usual content; many CDNs also cache dynamic responses. It helps twice: users get responses from a nearby data centre, and your servers never see the requests the CDN answers.
+A content delivery network is a global set of proxy servers that serve content close to users. Static files (scripts, styles, images, video) are the usual content; many CDNs also cache dynamic responses. Users get nearby responses, and your servers never see the requests the CDN answers.
 
-- **Push CDN**: you upload content to the CDN whenever it changes, and rewrite URLs to point at it. Content is uploaded only when new or changed, which minimises traffic but uses the most storage. Fits sites with little traffic or content that rarely changes.
-- **Pull CDN**: the CDN fetches from your server the first time a user asks, then keeps it for its TTL. The first request is slower, storage holds only what was recently requested, and files that expire before they change are fetched again for nothing. Fits sites with heavy traffic.
+| | Push CDN | Pull CDN |
+|---|---|---|
+| how | you upload content whenever it changes, and point URLs at the CDN | the CDN fetches from your server on the first request, then keeps it for its TTL |
+| traffic to you | only new or changed content | every expiry refetches, even unchanged files |
+| storage | the most: everything you pushed | only what was recently requested |
+| first request | fast | slow (a miss) |
+| fits | little traffic, or content that rarely changes | heavy traffic |
 
-The costs: CDN bills can be significant (weigh them against serving the traffic yourself), content can be stale until its TTL ends or you purge it, and static URLs must point at the CDN.
+Costs either way: CDN bills, content stale until its TTL ends or you purge it, and URLs that must point at the CDN.
 
-**What to put there**: anything identical for many users. A URL shortener's redirect for a popular code, a product page's shared parts, the images of a news article. Personalised pages can still use it: serve the shared shell from the CDN and fetch the user's part separately. HTTP's `Cache-Control: s-maxage` and `stale-while-revalidate` control how CDNs keep and refresh responses (see the caching page).
+### What to put there
+
+Anything identical for many users. A shortener's redirect for a popular code, a product page's shared parts, a news article's images. Personalised pages can serve the shared shell from the CDN and fetch the user's part separately. `Cache-Control: s-maxage` and `stale-while-revalidate` control how CDNs keep and refresh responses (see caching).
 """
 
 [[sections]]
@@ -147,11 +169,11 @@ heading = "Worked example: sizing the read path"
 body = """
 A link-in-bio service: 2 million daily users, 100,000 profile views a second at peak, 50 profile edits a second.
 
-1. **CDN**: profiles are public and identical for every viewer. With a 60-second TTL and purge-on-edit, suppose the CDN answers 80% of views: 20,000 a second reach the app.
-2. **Cache**: profiles are small JSON objects; the hot set fits in a few GB of Redis. At a 95% hit ratio, 1,000 reads a second reach the database.
-3. **Database**: one primary-key read each. If one replica serves 10,000 of these a second in your benchmark, one replica is plenty for the warm case.
-4. **The cold case**: if the cache is flushed, 20,000 reads a second arrive at once, two replicas' worth. Either run three replicas, or rate-limit the refill and let the CDN serve stale pages (`stale-if-error`) while the cache warms.
-5. **Writes**: 50 a second, on the primary, each deleting the profile's cache key and purging its CDN URL. The editor's next reads go to the primary for a few seconds.
+1. CDN: profiles are public and identical for every viewer. With a 60-second TTL and purge-on-edit, suppose the CDN answers 80%. Then 20,000 a second reach the app.
+2. Cache: profiles are small JSON objects, and the hot set fits in a few GB of Redis. At 95% hits, 1,000 reads a second reach the database.
+3. Database: one primary-key read each. If one replica serves 10,000 of these a second in your benchmark, one is plenty when warm.
+4. The cold case: a flushed cache sends 20,000 reads a second at once, two replicas' worth. Run three replicas, or rate-limit the refill and let the CDN serve stale pages (`stale-if-error`) while the cache warms.
+5. Writes: 50 a second on the primary. Each deletes the profile's cache key and purges its CDN URL. The editor's next reads go to the primary for a few seconds.
 
 :::steps Where 100,000 profile views a second end up
 - CDN | answers 80,000 a second | Public, identical responses never leave the edge.
@@ -164,27 +186,55 @@ A link-in-bio service: 2 million daily users, 100,000 profile views a second at 
 [[sections]]
 heading = "The traps"
 body = """
-- **Hot keys** that one cache node or replica cannot serve: replicate the key under several names, or keep a short in-process copy.
-- **Stale data the product cannot tolerate** (prices at checkout, a balance before a transfer): read those from the primary, inside the transaction that acts on them; use cached copies only for display.
-- **Stampedes on expiry**: one rebuilder, early refresh, TTL jitter.
-- **Precomputed views that are expensive to keep current** when writes spike (a celebrity post fanned out to 50 million feeds): pull the heavy cases at read time.
-- **Staleness that adds up**: a cache filled from a replica that was 5 seconds behind holds a value up to TTL + 5 seconds old. Fill caches from the primary when that matters.
-- **Replicas that look healthy but are far behind**: alert on lag, and take a replica out of the read pool past a threshold.
-- **The cold start**: a flushed cache or a new region sends everything to the database. Size for it or warm gradually.
+Every copy brings a way to fail, and these seven come up most.
+
+| Trap | What happens | Fix |
+|---|---|---|
+| hot keys | one cache node or replica cannot serve one key | replicate the key under several names, or a short in-process copy |
+| stale data the product cannot tolerate | a price or balance read from a cache drives a decision | read it from the primary, inside the transaction that acts on it |
+| stampedes on expiry | thousands of identical misses hit the database | one rebuilder, early refresh, TTL jitter |
+| precomputed views under a write spike | a celebrity post fans out to 50 million feeds | pull the heavy cases at read time |
+| staleness that adds up | a cache filled from a replica 5 s behind holds values up to TTL + 5 s old | fill caches from the primary when it matters |
+| replicas far behind but "healthy" | users read minutes-old data | alert on lag; drop a replica from the pool past a threshold |
+| the cold start | a flushed cache or a new region sends everything to the database | size for it, or warm gradually |
+"""
+
+[[sections]]
+heading = "Simpler first, and what fails"
+body = """
+Each move below earns its place only past its revisit point.
+
+| Start with | Enough until (revisit point) | Then |
+|---|---|---|
+| one indexed primary | reads near what it serves for your queries (35,029 primary-key lookups a second measured on 4 vCPUs) | a cache in front |
+| a cache | the misses still exceed one node, or reads need history the cache lacks | read replicas for the misses |
+| counting on read | a count's read is frequent and costs tens of milliseconds (60 ms for a million followers) | maintain it on write, or precompute |
+| your servers for static content | the same responses are read by many users far away | a CDN |
+
+The failures (cold cache, stale reads, hot keys, lagging replicas) are in the traps table above.
 """
 
 [[sections]]
 heading = "In the interview"
 body = """
-1. State the **read:write ratio** and the peak read rate with a number.
-2. Say what makes **one read cheap** (the index, the query shape) before adding machines.
-3. Put a **cache** in front, say the expected hit ratio and what reaches the database.
-4. Add **replicas** for the misses and say which reads must not go to them.
-5. **Precompute** the expensive reads (counts, feeds) and say how the precomputed copy stays current.
-6. Say what happens when the **cache is cold**.
+Raise read scaling when reads outnumber writes by ten or more and the peak passes one node.
+
+1. State the read:write ratio and the peak read rate with a number.
+2. Say what makes one read cheap (the index, the query shape) before adding machines.
+3. Put a cache in front, give the expected hit ratio and what reaches the database.
+4. Add replicas for the misses and say which reads must not go to them.
+5. Precompute the expensive reads (counts, feeds) and say how the copy stays current.
+6. Say what happens when the cache is cold.
+
+> [!WARNING]
+> Common mistakes: drawing five replicas before checking what one indexed node serves. Caching a value that then drives a payment. Sizing only for a warm cache. Sending read-your-writes traffic to a lagging replica. Fanning out a celebrity's posts on write.
+
+Do not add caches or replicas before measuring what one indexed node serves.
 
 > [!INTERVIEW]
-> "Profile reads are 2,000 times writes. Each is one primary-key lookup. The CDN serves public profiles with a one-minute TTL and a purge on edit; Redis takes 95% of the rest; two replicas serve misses, with a third so a cache flush doesn't take us down. Follower counts are maintained on write, sharded for celebrities."
+> "Profile reads are 2,000 times writes. Each is one primary-key lookup. The CDN serves public profiles with a one-minute TTL and a purge on edit. Redis takes 95% of the rest. Two replicas serve misses, with a third so a cache flush doesn't take us down. Follower counts are maintained on write, sharded for celebrities."
+>
+> The probe that separates levels: "the cache cluster restarts at peak; what happens?" A senior answer gives the cold-start numbers. It also gives the plan: stale-if-error, rate-limited refill, coalesced misses.
 """
 
 [[checks]]
@@ -319,7 +369,23 @@ kind = "docs"
 url = "https://www.pgbouncer.org/features.html"
 note = "session, transaction and statement pooling"
 
+[[sources]]
+title = "How Discord Stores Trillions of Messages (2023)"
+kind = "article"
+url = "https://discord.com/blog/how-discord-stores-trillions-of-messages"
+note = "request coalescing in Rust data services, routing by channel id, 177 Cassandra nodes to 72 ScyllaDB nodes"
+
 [[figures]]
 name = "read-layers"
 after = "Worked example: sizing the read path"
 caption = "Each layer answers what it can; only the misses travel further, so the database sees a small share of the reads."
+
+[[figures]]
+name = "cache-stampede"
+after = "Cache the hot set"
+caption = "One popular key expires and every concurrent miss hits the database at once."
+
+[[figures]]
+name = "replication"
+after = "Read replicas"
+caption = "The primary streams its log; a lagging replica serves an older value."

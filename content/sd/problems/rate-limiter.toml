@@ -2,7 +2,7 @@ title = "Distributed rate limiter"
 kind = "hld"
 order = 2
 minutes = 35
-prompt = "Design a rate limiter that sits in front of an API used by millions of clients: each client gets a limit such as 100 requests a minute, enforced across many API servers."
+prompt = "Design a rate limiter in front of an API used by millions of clients. Each client gets a limit, such as 100 requests a minute. The limit holds across many API servers."
 uses = ["delivery-framework", "redis", "consistency-cap", "api-styles"]
 companies = ["Stripe", "Amazon", "Google", "Cloudflare"]
 hints = [
@@ -16,35 +16,42 @@ name = "Requirements"
 minutes = 5
 prompt = "Functional requirements, the non-functional ones made measurable, and an estimate if it matters."
 reference = """
+A rate limiter protects an API from clients that send more than their share, so the requirements fix who is counted and how strictly.
+
 **Functional**:
 
-1. Limit requests **per client**, identified by API key (best), user id (after login) or IP address (for anonymous traffic, knowing that one office or mobile carrier can share an IP).
-2. Limits come from **rules** per plan and per endpoint: 100 a minute on `POST /charges`, 1,000 a minute on reads, 5 a minute on `POST /login`.
-3. A limited request is rejected with **429** and the client is told when to retry; allowed requests learn how much quota is left.
-
-Out of scope unless asked: billing quotas over months (a different, durable system), DDoS protection at the network edge (packet-level, before any of this runs).
+1. FR1: API owners can set rules per plan and endpoint, such as 100/min on `POST /charges` and 5/min on `POST /login`.
+2. FR2: The API can limit each client by API key, user id or IP. Rules layer, and the strictest matching rule decides.
+3. FR3: Clients can see their remaining quota, and a refused client gets 429 with a time to retry.
 
 **Non-functional**:
 
 | Requirement | Target | Consequence |
 |---|---|---|
-| Added latency | under 1-2 ms at p99 | one in-memory round trip at most; no database on the path |
-| Global limit | the limit holds across all 50 gateways | per-server counting would allow 50 × the limit |
-| Availability | the API must not go down because the limiter did | a failure policy decided in advance |
-| Accuracy | a small overshoot (a few percent) is acceptable | lets us trade exactness for speed and availability |
+| Added latency | under 2 ms p99 | one in-memory round trip at most |
+| Global limit | holds across all 50 gateways | per-server counting allows 50 × the limit |
+| Availability | 99.99%; a limiter fault never takes the API down | a failure policy per rule |
+| Accuracy | at most ~5% overshoot | trades exactness for speed |
+| Rule changes | live on every gateway within ~5 s | an emergency limit lands fast |
 
-**Estimate** (assumptions labelled):
+**Below the line**:
+
+- monthly billing quotas, which need a durable store;
+- DDoS protection at the network edge, which drops packets before any of this runs;
+- analytics on who was limited.
+
+The estimate sizes the counter store; say each line aloud as an assumption.
 
 ```text
-peak traffic        1,000,000 requests/s (assumption), one check each
-active clients      10M keys a day (assumption)
-state per client    ~100 B in Redis (two fields + key + overhead)
-memory              10M × 100 B = 1 GB: fits one node; sharding is for throughput
-throughput          1M checks/s ÷ ~100k scripts/s per Redis node
-                    (assumption; measure it) ≈ 10 shards, more with replicas
+checks         1,000,000 requests/s at peak, one check each: 1M reads + 1M writes/s on counters
+clients        10M active keys a day
+storage        10M × ~100 B per bucket = 1 GB; no growth, because TTLs expire idle buckets
+throughput     1M checks/s ÷ ~100k scripts/s per Redis node ≈ 10 shards
+bandwidth      1M × ~200 B request + reply ≈ 200 MB/s to Redis, ~20 MB/s per shard
+cache          rules: 100% hits in gateway memory; over-limit keys answered locally
 ```
 
-The estimate says: memory is trivial, **operations per second** are the constraint, so the design is about where the counter lives and how many round trips each request pays.
+Memory is trivial at 1 GB. Operations per second are the constraint, so the design is about where the counter lives and how many round trips each request pays.
 """
 [[steps.points]]
 id = "req-identity"
@@ -58,19 +65,34 @@ level = "mid"
 id = "req-overshoot"
 text = "Said a small overshoot is acceptable, trading exactness for speed"
 level = "senior"
+[[steps.points]]
+id = "req-layered"
+text = "Rules layer (per key, per IP, per endpoint, global) and the most restrictive matching rule decides"
+level = "senior"
+[[steps.points]]
+id = "req-below-line"
+text = "Out of scope named: billing quotas and network-level DDoS protection are different systems"
+level = "mid"
 
 [[steps]]
 name = "Core entities"
 minutes = 2
 prompt = "Name the things the system stores."
 reference = """
-| Entity | Fields | Where it lives | Changes |
-|---|---|---|---|
-| `Rule` | match (plan, endpoint, method), limit, window or refill rate, burst, failure mode | a config store (a table, or a file in git), cached in every gateway | rarely; pushed or polled every few seconds |
-| `Bucket` (counter state) | key `rl:{client}:{rule}`, tokens, last refill time | Redis, with a TTL | on every request |
-| `Request` | client id, endpoint, cost (usually 1; an expensive search can cost 10) | nowhere: it is checked, not stored | |
+The limiter stores two kinds of state that differ in every way that matters.
 
-Rules and state are kept apart because they differ in every way that matters: a few hundred rules read on every request and changed by people, against millions of counters written a million times a second and safe to lose (losing a bucket only resets a client's quota). The TTL means idle clients cost nothing: a bucket nobody touches expires once it would be full again anyway.
+| Entity | Key fields | Where it lives |
+|---|---|---|
+| `Rule` | id, match (plan, endpoint, method), limit, refill rate, burst, failure mode | config store, cached in every gateway |
+| `Client` | id (API key, user id or IP), plan | the auth service |
+| `Bucket` | key `rl:{client}:{rule}`, tokens, last refill time | Redis, with a TTL |
+| `Request` | client id, endpoint, cost (usually 1) | not stored: checked only |
+
+A `Client` has one `Bucket` per matching `Rule`, and each `Request` is checked against every `Rule` that matches it.
+
+There are a few hundred rules, edited by people and read on every request. There are millions of buckets, written 1M times a second and safe to lose. A lost bucket only resets one client's quota.
+
+The TTL makes idle clients free, because a bucket expires once it would be full anyway.
 """
 [[steps.points]]
 id = "ent-rule"
@@ -82,33 +104,59 @@ name = "API"
 minutes = 5
 prompt = "How do services call it, and what does a client see when it is limited?"
 reference = """
-**Inside the system**, a function the gateway calls, not a service with its own network hop:
+The check is a function the gateway calls, not a service with its own network hop.
 
 ```rust title=limiter.rs
 pub struct Decision { pub allowed: bool, pub limit: u32, pub remaining: u32, pub reset_after: Duration }
 
-/// One check: finds the rule for the request, then takes `cost` tokens from the client's bucket.
+/// Finds the rules matching the request, then takes `cost` tokens from each matching bucket.
 async fn check(&self, client: &ClientId, route: &Route, cost: u32) -> Decision;
 ```
 
-Running it inside the gateway (or as a sidecar on the same host) keeps the cost to the one Redis round trip it needs. A separate rate-limit service is also common (Envoy's global rate limit service is one): it centralises rules, at the price of an extra hop, so it must be close and fast.
+Inside the gateway or a sidecar, the only network cost is the Redis round trip. A separate service, such as Envoy's global rate limit service, centralises rules for one more hop.
 
-**What the client sees** when limited:
+An allowed request carries its remaining quota, which serves FR3.
 
 ```http
-HTTP/1.1 429 Too Many Requests
+GET /v1/charges?limit=10
+Authorization: Bearer sk_live_...
+
+200 OK
+X-RateLimit-Limit: 100
+X-RateLimit-Remaining: 41
+X-RateLimit-Reset: 37
+```
+
+A refused request gets 429 and a time to come back.
+
+```http
+POST /v1/charges
+Authorization: Bearer sk_live_...
+
+429 Too Many Requests
 Retry-After: 12
 X-RateLimit-Limit: 100
 X-RateLimit-Remaining: 0
 X-RateLimit-Reset: 12
-Content-Type: application/json
 
 { "error": "rate_limited", "message": "100 requests per minute; retry in 12 s" }
 ```
 
-429 is defined in RFC 6585, with `Retry-After` to say when to come back. Allowed responses carry the remaining quota too, so a well-behaved client slows down before it is cut off. The `X-RateLimit-*` names are a convention many APIs share, not a standard (some send the reset as seconds, some as a Unix time: document which); the IETF is standardising `RateLimit` and `RateLimit-Policy` fields, still a draft, so say which convention you follow.
+Rules (FR1) change through an internal admin endpoint.
 
-Never return 503 for a client's own excess: 503 says the **server** is in trouble, and clients and load balancers react to it by retrying elsewhere.
+```http
+PUT /admin/rules/charges-standard
+Authorization: Bearer <admin token>
+{ "match": { "plan": "standard", "route": "POST /v1/charges" },
+  "limit": 100, "per": "minute", "burst": 20, "on_store_failure": "open" }
+
+200 OK
+{ "id": "charges-standard", "version": 18 }
+```
+
+Only 429 and `Retry-After` are standard, from RFC 6585. The `X-RateLimit-*` names are a convention, and the IETF `RateLimit` fields are still a draft in late 2026.
+
+Never answer a client's excess with 503. A 503 says the server is failing, and clients retry elsewhere.
 """
 [[steps.points]]
 id = "api-429"
@@ -124,31 +172,7 @@ name = "High-level design"
 minutes = 15
 prompt = "Choose an algorithm and draw where the check and the counts live."
 reference = """
-**The algorithms compared** (limit 100 a minute):
-
-| Algorithm | State per client | Bursts | Accuracy | Verdict |
-|---|---|---|---|---|
-| Fixed window | one counter per minute | up to **2×** at a window edge: 100 at 0:59.9 and 100 at 1:00.1 | exact per window, wrong across edges | rejected for public APIs; fine for coarse daily quotas |
-| Sliding log | every request's timestamp | none | exact | rejected: 100 entries per client, 10M clients × 100 × 16 B = 16 GB, and a sorted-set trim on every request |
-| Sliding window counter | this minute's and last minute's counters | smoothed | approximate (assumes last minute's requests were spread evenly) | good; Cloudflare's choice |
-| **Token bucket** | tokens left, last refill time | up to the capacity, then the average | exact for its model | **kept**: two numbers, bursts are an explicit setting |
-| Leaky bucket | a queue | none: output is smoothed | exact | for shaping outgoing traffic, not for rejecting requests |
-
-**Sliding window counter**, worked: 84 requests last minute, 36 so far this minute, 15 s into it. Estimated rate = 84 × (1 − 15/60) + 36 = 63 + 36 = **99**: one more request is allowed.
-
-**Token bucket**: capacity 20 (the burst), refill 100/60 ≈ 1.67 tokens a second. A client that has been idle can send 20 at once; the 21st is refused with `Retry-After` 0.6 s (the time to refill one token); after that it gets one every 0.6 s, which is 100 a minute.
-
-```python title=token_bucket.py
-def take(state, now, capacity, rate, cost=1):
-    # state is (tokens, last) or None for a new client; returns (allowed, new_state, retry_after_s)
-    tokens, last = state if state else (capacity, now)
-    tokens = min(capacity, tokens + (now - last) * rate)  # refill for the time since the last call
-    if tokens >= cost:
-        return True, (tokens - cost, now), 0.0
-    return False, (tokens, now), (cost - tokens) / rate   # when enough will have refilled
-```
-
-**The diagram**:
+We build the design one functional requirement at a time, on this layout.
 
 ```text
 client ──► LB ──► gateway (×50) ──────────► API services
@@ -156,20 +180,78 @@ client ──► LB ──► gateway (×50) ──────────► A
                    │  EVALSHA bucket.lua
                    ▼
              Redis Cluster (shards by key)
-                   ▲
-     rules store ──┘ (gateways poll it, not Redis)
+     rules store ──► gateways (push, polled as backstop)
 ```
 
-- Every gateway runs the check before forwarding. Rules are cached in memory and refreshed every few seconds.
-- The bucket lives in **Redis**, shared by all gateways, so the limit is global.
-- The read, refill, take and write run as **one Lua script** (`EVALSHA`): Redis runs a script to completion before any other command, so two gateways cannot both see "one token left". Stripe published exactly this pattern: a token bucket in a Lua script that stores tokens and a timestamp, with a TTL of twice the time to fill the bucket.
+### FR1: API owners can set rules
+
+Rules live in a config store and travel to every gateway ahead of the request.
+
+1. An owner edits a rule through the admin API, or a reviewed file in git.
+2. The change is pushed to every gateway, which keeps all rules in memory.
+3. A request matches rules from memory, with no network call.
+
+An expensive search can cost 10 tokens instead of 1. Separate buckets per endpoint class stop bulk reads from starving writes.
+
+### FR2: The API limits each client across every gateway
+
+The algorithm decides what state each client needs. This table compares the five for a limit of 100 a minute.
+
+| Algorithm | State per client | Bursts | Verdict |
+|---|---|---|---|
+| Fixed window | one counter | up to 2× at a window edge | coarse daily quotas only |
+| Sliding log | every timestamp | none | 16 GB for 10M clients: rejected |
+| Sliding window counter | two counters | smoothed | good; approximate |
+| Token bucket | tokens, last refill | up to capacity | kept: burst is an explicit setting |
+| Leaky bucket | a queue | none | shapes outgoing traffic |
+
+The token bucket wins because it needs two numbers and makes the burst a setting you choose.
+
+Take capacity 20 and a refill of 100/60 ≈ 1.67 tokens a second. An idle client sends 20 at once, and the 21st gets 429 with `Retry-After` 0.6 s. After that it gets one request every 0.6 s, which is 100 a minute.
+
+```python title=token_bucket.py
+def take(state, now, capacity, rate, cost=1):
+    # state is (tokens, last) or None for a new client; returns (allowed, new_state, retry_after_s)
+    tokens, last = state if state else (capacity, now)
+    tokens = min(capacity, tokens + max(0, now - last) * rate)  # a clock behind `last` adds nothing
+    if tokens >= cost:
+        return True, (tokens - cost, now), 0.0
+    return False, (tokens, now), (cost - tokens) / rate         # when enough will have refilled
+```
+
+The bucket must live where every gateway sees it, and the update must be atomic.
+
+1. The gateway identifies the client and finds the matching rules.
+2. It runs the bucket script on Redis: read, refill, take, write, set TTL.
+3. Redis blocks every other command while a script runs, so the five steps are one.
+
+Stripe published this pattern as a Redis Lua script that stores tokens and a timestamp, with a TTL of twice the fill time. Two gateways racing without the script show why it matters.
 
 :::steps Why the script must be atomic
 - gateway A | GET bucket → 1 token | A plans to take it.
 - gateway B | GET bucket → 1 token | B reads before A writes.
 - gateway A | SET bucket 0, allow | A forwards its request.
-- gateway B | SET bucket 0, allow | B forwards too: two requests for one token. In one script, B's read happens after A's write.
+- gateway B | SET bucket 0, allow | Two requests for one token.
 :::
+
+Inside one script, B's read happens after A's write, so B sees zero tokens and refuses.
+
+> [!WARNING]
+> The most common mistake is counting in each gateway's memory. With 50 gateways behind a round-robin balancer, a client gets 50 times its limit.
+
+:::deeper Why the sliding window counter is approximate | 1 min
+It weights last window's count by the part of it still inside the sliding window.
+
+$$\\text{rate} = c_{\\text{prev}} \\cdot \\left(1 - \\frac{t_{\\text{elapsed}}}{T}\\right) + c_{\\text{cur}}$$
+
+With 84 requests last minute, 36 so far and 15 s elapsed, the estimate is 84 × 0.75 + 36 = 99. The weight assumes last window's requests were spread evenly. If they all came in its final second, a burst slips through.
+
+Cloudflare measured the cost on 400 million requests from 270,000 sources. Only 0.003% were wrongly allowed or limited, and the estimated rate was off by 6% on average.
+:::
+
+### FR3: Clients can see their quota
+
+The script returns the tokens left and the time until the next token. The gateway turns them into `X-RateLimit-Remaining` on allowed requests and `Retry-After` on refused ones.
 """
 [[steps.points]]
 id = "hld-algo"
@@ -193,26 +275,142 @@ name = "Deep dives"
 minutes = 10
 prompt = "Scale, failure, and fairness."
 reference = """
-**1. Scale: shard by client.** A Redis Cluster maps every key to one of 16,384 hash slots (CRC16 of the key), and slots to nodes. Keep everything one check touches in one slot with a **hash tag**: `rl:{key_42}:tokens` and `rl:{key_42}:ts` hash only `key_42`, so the Lua script can touch both. One client's check is one round trip to one node; adding nodes adds throughput linearly. With the estimate's 1M checks a second and an assumed 100k a node, that is about 10 primaries, each with a replica for failover.
+Each deep dive answers one non-functional requirement, starting from the answer most candidates give first.
 
-**2. Redis down: decide per rule, in advance.**
+### 1. How do you serve 1M checks a second?
 
-| Endpoint kind | Failure mode | Why |
+This is the scale requirement: 1M checks a second at under 2 ms each.
+
+### Bad: one Redis primary
+
+**Approach**: Every gateway runs the script against one Redis primary with a replica for failover. It is the simplest correct design, and it is what most candidates draw first.
+
+**Challenges**: One node runs about 100k scripts a second. At 1M checks a second it saturates at a tenth of the load, and latency climbs for every client.
+
+### Good: Redis Cluster sharded by client
+
+**Approach**: Redis Cluster maps each key to one of 16,384 slots by CRC16, and slots to nodes. Each check touches one client's keys, so it is one round trip to one node. At 100k checks per node, about 10 primaries carry 1M a second.
+
+**Challenges**: A script that touches two keys fails with `CROSSSLOT` when they hash to different slots. One client sending 50,000 requests a second still lands on one node.
+
+### Great: cluster, hash tags and a local over-limit cache
+
+**Approach**: A hash tag keeps one client's keys in one slot. `rl:{key_42}:tokens` and `rl:{key_42}:ts` hash only `key_42`, so the script is legal and stays one round trip. Storing both fields in one Redis hash does the same with one key.
+
+**Challenges**: Sharding spreads clients, not one client. A client sending 50,000 requests a second still saturates its node, which is deep dive 3.
+
+### 2. What happens when Redis is down?
+
+This is the availability requirement. Take a 30-second outage of the shard holding a busy client.
+
+### Bad: call Redis with no timeout
+
+**Approach**: The gateway calls Redis and waits, trusting the client library's defaults. Errors propagate like any other dependency failure.
+
+**Challenges**: Each request now waits seconds and then fails. The limiter has turned a cache blip into a full API outage.
+
+### Good: a short timeout, then fail open
+
+**Approach**: Every call has a 5 ms timeout. On a timeout or error the gateway allows the request, logs it and alerts.
+
+**Challenges**: Login and SMS endpoints are now unlimited for 30 seconds. That is long enough for a credential-stuffing run or a large SMS bill.
+
+### Great: a failure mode per rule, with a local fallback
+
+**Approach**: Each rule names its failure mode. Ordinary reads and writes fail open. Login, password reset, signup and SMS fail closed with 503. Every gateway also keeps a local bucket at limit ÷ 50, which holds a rough cap while Redis is away.
+
+**Challenges**: The local fallback is uneven when the load balancer skews traffic. One gateway with twice its share refuses clients early.
+
+> [!ASIDE]
+> Stripe runs four limiters: a request rate limiter, at most 20 concurrent requests per user, and two load shedders. The fleet shedder reserves 20% of capacity for critical calls such as creating charges. Each was dark-launched first, and every error in the limiter code fails open.
+
+### 3. How do you keep latency under 2 ms for one client sending 50,000 requests a second?
+
+This is the latency requirement under a hot key, which one shard must serve alone.
+
+### Bad: every request goes to Redis
+
+**Approach**: Every request runs the script, whatever the client did a moment ago. It is correct and simple.
+
+**Challenges**: 50,000 scripts a second on one key saturate half a node. Every other client on that shard slows down with it.
+
+### Good: cache "blocked" locally until the reset time
+
+**Approach**: Once a gateway learns a client is over its limit, it refuses that client from memory until `reset_after`. Cloudflare and Envoy's rate limit service both work this way. A refused client costs one Redis call per gateway, so 50 calls instead of 50,000.
+
+**Challenges**: It only helps once the client is over the limit. A large customer with a 1M-a-minute limit stays under it and still sends every request to Redis.
+
+### Great: blocked cache plus a local allowance for large limits
+
+**Approach**: For limits of thousands a second, each gateway takes tokens from Redis in batches of 100 and spends them locally. Redis sees 1% of the traffic for that client.
+
+**Challenges**: Gateways learn the true count late, so the client overshoots. At 10,000 requests a second and a 200 ms sync, that is 2,000 requests past the limit.
+
+### 4. How does a rule change reach 50 gateways within 5 seconds?
+
+This is the rule-change requirement, which matters most during an attack on one key.
+
+### Bad: rules compiled into the gateway
+
+**Approach**: Rules ship in the gateway's config file, reviewed and deployed with the code.
+
+**Challenges**: An emergency limit waits for a deploy of minutes or hours. That is too slow while an abusive key floods the API.
+
+### Good: poll the rules store
+
+**Approach**: Every gateway reloads rules from the store every 5 to 30 seconds.
+
+**Challenges**: A change takes up to one interval. Reads on the store grow with gateways times poll rate.
+
+### Great: push, with a slow poll as backstop
+
+**Approach**: Gateways watch the rules in etcd or ZooKeeper, or subscribe through Redis pub/sub. A change arrives in about a second, and a poll every minute repairs a missed push. Rules are validated before they publish.
+
+**Challenges**: Validation must catch a limit typed as 0. A bad rule pushed to every gateway in one second is an outage in one second.
+
+### 5. How do you limit a client that calls three regions?
+
+This is the latency requirement again, now across regions tens of milliseconds apart.
+
+### Bad: one global counter
+
+**Approach**: All regions check one Redis cluster in one region.
+
+**Challenges**: Every request outside that region pays a cross-region round trip of 50 to 100 ms. The 2 ms target is gone.
+
+### Good: independent limits per region
+
+**Approach**: Each region runs its own cluster and enforces the full limit.
+
+**Challenges**: A client spread over three regions gets three times its limit.
+
+### Great: per-region shares, rebalanced
+
+**Approach**: Each region gets a share of the limit by its traffic. A background job rebalances shares every few minutes from aggregated counts.
+
+**Challenges**: A client that shifts all traffic to one region is limited too early until the next rebalance.
+
+### Revisit points
+
+Each choice beats its simpler option only past the scale in the last column.
+
+| Choice | Simpler option | Revisit when |
 |---|---|---|
-| ordinary reads and writes | **fail open**: allow, and log it | an outage of the limiter must not become an outage of the API |
-| login, password reset, signup, SMS sends | **fail closed**: refuse with 503 | abuse is costlier than a few minutes of refusals |
-| all | fall back to a **local** limiter per gateway, at limit ÷ number of gateways | keeps a rough cap while Redis is away |
+| Redis Cluster | one primary | checks pass ~100k/s |
+| local allowance | Redis per request | one key passes a shard's capacity |
+| pushed rules | polled rules | an emergency change must land in seconds |
+| regional shares | one region | traffic is served from 2+ regions |
 
-Bound the call with a short timeout (a few ms) so a slow Redis fails fast instead of adding latency to every request. Envoy's rate limit service, for one, returns an error at the deadline and leaves the failure mode to the caller.
+> [!INTERVIEW]
+> The probe that separates levels is "Redis has a 30-second outage; what do users see?" A senior answer picks the mode per endpoint and bounds the call with a timeout. A staff answer adds the dark launch and the overshoot in numbers.
 
-**3. Hot clients and latency.** A single customer sending 50,000 requests a second makes one key hot on one node.
+### Level expectations
 
-- **Cache "blocked" locally**: once a gateway learns a client is over its limit, it refuses that client from memory until the reset time, without asking Redis. A flood from one abusive key then never reaches Redis at all.
-- **Local allowance, synced**: each gateway takes tokens in batches (say 100 at a time) or counts locally and syncs every 100-200 ms. The cost is overshoot: with a 200 ms sync, a client at 10,000 requests a second can get up to 10,000 × 0.2 = 2,000 requests past the limit before every gateway learns of it. Use it for very large limits, where 2,000 is a small percentage, not for 100 a minute.
+**Mid**: About 80% breadth and 20% depth, with the interviewer driving the deep dives. You pick a token bucket or sliding window, put buckets in Redis with a TTL, and return 429 with headers. The bar is Good on Redis failure: a timeout, then fail open.
 
-**4. Fairness and cost.** Not all requests cost the same: charge an expensive search 10 tokens. Separate buckets per endpoint class stop a client's bulk reads from starving its writes. Stripe describes running, besides the per-client rate limiter, a **concurrency limiter** (only so many requests in flight per client) and **load shedders** that drop low-priority traffic when the fleet itself is overloaded: limits protect fairness between clients; load shedding protects the service.
+**Senior**: About 60% breadth and 40% depth, and you drive the high-level design. You make the update atomic, layer rules, and accept a stated overshoot. The bar is Good on throughput (a cluster sharded by client), plus Great on Redis failure and on rule changes.
 
-**5. Multi-region.** A truly global limit would put a cross-region round trip (tens of ms) on every request. Instead give each region its own share of the limit (by its traffic share) and rebalance shares every few minutes from aggregated counts: approximate, fast, and each region survives the others' outages.
+**Staff**: About 40% breadth and 60% depth, and you drive throughout. You reach Great on throughput, the hot client and multiple regions, and quote the overshoot as a number. You raise dark launches and load shedding without being asked.
 """
 [[steps.points]]
 id = "dd-shard"
@@ -234,28 +432,36 @@ level = "staff"
 id = "dd-region"
 text = "Multi-region limits split per region instead of a cross-region round trip per request"
 level = "staff"
+[[steps.points]]
+id = "dd-config"
+text = "Rule changes reach every gateway quickly (push with a polled backstop) and are validated before publishing"
+level = "senior"
 
 [[probes]]
 question = "With a fixed one-minute window and a limit of 100, how can a client send 200 requests in two seconds?"
-answer = "100 in the last second of one window and 100 in the first second of the next; both windows allow them. A sliding window or a token bucket smooths this out."
+answer = "It sends 100 in the last second of one window and 100 in the first second of the next. Both windows allow them. A sliding window or a token bucket smooths this out."
 
 [[probes]]
 question = "Two gateways read the bucket at the same moment, both see one token left, and both allow the request. How do you stop it?"
-answer = "Make the read-modify-write atomic in Redis: a Lua script (or a single INCR with a check) runs as one command on the single-threaded server, so the second caller sees the updated value."
+answer = "Make the read-modify-write atomic in Redis. A Lua script (or a single INCR with a check) runs as one command. Every other command waits until it finishes, so the second caller sees the updated value."
 
 [[probes]]
 question = "Redis has a 30-second outage. What do your users see?"
-answer = "That depends on the choice made in advance: fail open, so traffic continues unlimited (with a local per-server limiter as a rough guard), or fail closed for sensitive endpoints like login, where blocking is safer than abuse."
+answer = "They see what was decided in advance. Most endpoints fail open: traffic continues, with a local per-gateway limiter as a rough guard. Sensitive endpoints like login fail closed, because blocking is safer than abuse. A few-ms timeout keeps a slow Redis from adding latency to every request."
 
 [[probes]]
 question = "Your token bucket script stores two keys per client. In Redis Cluster the script fails with CROSSSLOT. Why, and what is the fix?"
-answer = "A script may only touch keys in one hash slot, and the two keys hash to different slots. Put the client id in a hash tag (`rl:{key_42}:tokens`, `rl:{key_42}:ts`) so only the tag is hashed, or store both fields in one hash key."
+answer = "A script may only touch keys in one hash slot, and the two keys hash to different slots. Put the client id in a hash tag (`rl:{key_42}:tokens`, `rl:{key_42}:ts`) so only the tag is hashed. Or store both fields in one hash key."
+
+[[probes]]
+question = "The gateways' clocks differ by 300 ms and each passes its own `now` to the script. What goes wrong, and what do you change?"
+answer = "A gateway that is behind computes a negative or small elapsed time. One that is ahead refills tokens early. So the limit drifts with whichever gateway answers. Read the time inside the script with Redis TIME, so one clock serves every caller. At the least, clamp elapsed time to zero and never move `last` backwards."
 
 [[sources]]
 title = "Stripe: Scaling your API with rate limiters"
 kind = "article"
 url = "https://stripe.com/blog/rate-limiters"
-note = "request rate and concurrency limiters, two load shedders"
+note = "request rate and concurrency limiters, two load shedders, dark launches, failing open"
 
 [[sources]]
 title = "Stripe's example limiters (gist)"
@@ -267,7 +473,7 @@ note = "the token bucket as a Redis Lua script, TTL twice the fill time"
 title = "Cloudflare: Counting things, a lot of different things"
 kind = "article"
 url = "https://blog.cloudflare.com/counting-things-a-lot-of-different-things/"
-note = "the sliding window counter and why it is an approximation"
+note = "the sliding window counter; 0.003% wrong decisions over 400M requests; mitigation flags cached locally"
 
 [[sources]]
 title = "Envoy rate limit service"
@@ -285,10 +491,22 @@ note = "429 Too Many Requests and Retry-After"
 title = "IETF draft: RateLimit header fields for HTTP"
 kind = "standard"
 url = "https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-ratelimit-headers"
-note = "RateLimit and RateLimit-Policy; still a draft"
+note = "RateLimit, RateLimit-Policy, RateLimit-Partition; draft -12 (November 2026), not yet an RFC"
 
 [[sources]]
 title = "Redis: cluster specification"
 kind = "docs"
 url = "https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/"
 note = "16,384 hash slots, CRC16, hash tags for multi-key operations"
+
+[[sources]]
+title = "Redis: scripting with Lua"
+kind = "docs"
+url = "https://redis.io/docs/latest/develop/programmability/eval-intro/"
+note = "scripts run atomically, blocking the server; keys passed as KEYS; TIME usable under effects replication"
+
+[[sources]]
+title = "Hello Interview: Design a distributed rate limiter"
+kind = "guide"
+url = "https://www.hellointerview.com/learn/system-design/problem-breakdowns/distributed-rate-limiter"
+note = "placement options, push vs poll rule configuration, level expectations"

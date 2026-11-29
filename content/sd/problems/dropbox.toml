@@ -2,7 +2,7 @@ title = "Dropbox (file sync)"
 kind = "hld"
 order = 7
 minutes = 45
-prompt = "Design a file storage and sync service like Dropbox: users upload files from any device, see them on all their devices, share them, and edits sync quickly even for large files."
+prompt = "Design a file storage and sync service like Dropbox. Users upload files from any device and see them on all their devices. They share files, and edits sync quickly, even for large files."
 uses = ["delivery-framework", "large-blobs", "data-modeling", "realtime-updates", "consistency-cap"]
 companies = ["Dropbox", "Google", "Microsoft", "Box"]
 hints = [
@@ -14,37 +14,47 @@ hints = [
 [[steps]]
 name = "Requirements"
 minutes = 5
-prompt = "Functional requirements, measurable non-functional ones, and an estimate."
+prompt = "Functional requirements, measurable non-functional ones, what is below the line, and an estimate."
 reference = """
+A sync service is judged on two things: no file is ever lost, and a change on one device shows on the others within seconds.
+
 **Functional**:
 
-1. **Upload** and **download** files from any device; files up to tens of GB.
-2. **Sync**: a change on one device appears on the user's other devices.
-3. **Share** files and folders with other users (view or edit).
-4. **Versions**: restore an earlier version of a file.
-
-Out of scope unless asked: in-browser editing, search inside files, previews and thumbnails (name them as async jobs).
+1. Users can upload a file from any device, up to ~50 GB.
+2. Users can download any file they own or that is shared with them.
+3. Users can share a file or folder with other users, to view or to edit.
+4. Users' files sync automatically, so a change on one device appears on their others.
 
 **Non-functional**:
 
 | Requirement | Target |
 |---|---|
-| Durability | a file acknowledged as saved is **never lost**: the blocks and the metadata that names them |
-| Sync latency | a change appears on other online devices within a few seconds |
-| Resumability | a dropped upload of a 10 GB file resumes, not restarts |
-| Efficiency | an edit uploads roughly what changed, not the whole file; identical content stored once |
-| Consistency | a user's view of a folder is consistent; concurrent edits never silently lose one |
+| Durability | 99.999999999% a year, the S3 design figure |
+| Sync latency | other online devices see a change within ~5 s |
+| Resumability | a dropped upload re-sends at most one 4 MB block |
+| Efficiency | a 1-byte edit to 1 GB uploads under 1% |
+| Consistency | 0 concurrent edits silently lost |
+| Security | download links expire within ~15 min |
 
-**Estimate** (assumptions labelled):
+**Below the line**: in-browser editing, search inside files, previews and thumbnails, version-history UI, storage quotas.
 
 ```text
-storage      500M users × 2 GB average = 1 EB (before dedup and compression)
-blocks       1 EB ÷ 4 MB ≈ 250 billion blocks; index of hash → location ≈ 250B × 64 B = 16 TB
-metadata     500M users × 1,000 files × ~300 B ≈ 150 TB of file rows (sharded)
-ingress      100M files changed a day × 10 MB ≈ 1 PB/day ≈ 11.6 GB/s
+users        500M registered, 100M daily active (assumption)
+storage      500M × 2 GB average = 1 EB before dedup and compression
+blocks       1 EB ÷ 4 MB ≈ 250B blocks; hash → location index ≈ 250B × 64 B = 16 TB
+metadata     500M users × 1,000 files × ~300 B ≈ 150 TB of rows
+write QPS    100M commits/day ÷ 86,400 ≈ 1,200/s average, ~3,500/s at a 3× peak
+read QPS     each commit wakes ~3 devices → ~3,600 change-feed reads/s; downloads ≈ 2× uploads
+connections  100M devices online at peak (assumption) = 100M held long-polls
+bandwidth    ingress 100M files × 10 MB = 1 PB/day ≈ 93 Gbit/s average, ~280 Gbit/s peak
+             (an upper bound: deltas and dedup cut it); egress ≈ 2× ingress
+cache hit    a device's own block cache serves most re-reads; a CDN helps only shared files (~20-30%, assumption)
 ```
 
-What it decides: the bytes go to **object storage** (an exabyte is not a database's job), and they must **not pass through the API servers** (11.6 GB/s). The interesting system is the **metadata**: which blocks make up which version of which file, and who has seen what.
+So the bytes go to object storage and never pass through the API servers. The hard part is the metadata: which blocks make which version, and which device has seen what.
+
+> [!WARNING]
+> The most common mistake is a `POST /upload` that streams the file through the API servers. At 93 Gbit/s that is a proxy fleet with no purpose, and a dropped connection restarts a 10 GB upload.
 """
 [[steps.points]]
 id = "req-durable"
@@ -54,57 +64,115 @@ level = "mid"
 id = "req-size"
 text = "Large files and total size estimated: object storage, not a database"
 level = "senior"
+[[steps.points]]
+id = "req-functional"
+text = "Functional requirements as user actions: upload, download, share, sync"
+level = "mid"
+[[steps.points]]
+id = "req-below-line"
+text = "Out of scope stated (editing, search, previews, quotas) before designing"
+level = "mid"
+[[steps.points]]
+id = "req-qps-bandwidth"
+text = "Commit and change-feed QPS, held connections and peak bandwidth estimated with numbers"
+level = "senior"
 
 [[steps]]
 name = "Core entities"
 minutes = 2
-prompt = "Name the things the system stores."
+prompt = "Name the things the system stores, their key fields and how they relate."
 reference = """
-| Entity | Fields | Store |
-|---|---|---|
-| `File` | id, namespace (the user's or a shared folder's), path, latest version | metadata DB |
-| `FileVersion` | file_id, version, size, **blocklist** (ordered list of block hashes), base version, device, created_at | metadata DB, append-only |
-| `Block` | **SHA-256 of the content** (the key), size, storage location, reference count | object storage holds the bytes; an index holds hash → location |
-| `Namespace` change log | namespace, **cursor** (a sequence number), the change (file, version, path) | metadata DB, per namespace |
-| `Device` | user, last cursor seen per namespace | metadata DB |
-| `Share` | namespace, user, permission | metadata DB |
+A file is metadata plus a list of content-addressed blocks, and everything else hangs off that split.
 
-A file is **metadata plus a list of content-addressed blocks**. That one decision gives dedup (the same block is stored once, whoever uploads it), cheap versions (a new version shares every unchanged block with the old one), and integrity (the hash checks the bytes). Dropbox described exactly this in 2014: every file split into 4 MB blocks, each hashed with SHA-256, and the list of hashes, a *blocklist*, identifies the file's contents.
+| Entity | Key fields | Relationships |
+|---|---|---|
+| `User` | id, plan | owns a root `Namespace`; has `Device`s |
+| `Namespace` | id, owner | a root or shared folder; has `File`s and a change log |
+| `File` | id, namespace_id, path, latest_version | in one `Namespace`; has `FileVersion`s |
+| `FileVersion` | file_id, version, blocklist, base_version | lists `Block`s in order; append-only |
+| `Block` | SHA-256 of the content, size, location, refcount | shared by any number of versions |
+| `Change` | namespace_id, cursor, file_id, version | one row per commit, ordered per namespace |
+| `Device` | id, user_id, cursor per namespace | belongs to one `User` |
+| `Share` | namespace_id, user_id, permission | links a `User` to a shared `Namespace` |
+
+Block bytes live in object storage; every other row lives in the metadata DB. Dropbox uses 4 MB blocks, hashes each with SHA-256, and calls the ordered list a **blocklist**.
+
+That one decision gives three things:
+
+- dedup, since a block is stored once whoever uploads it;
+- cheap versions, since a new version shares every unchanged block;
+- integrity, since the hash checks the bytes.
 """
 [[steps.points]]
 id = "ent-chunk"
 text = "Files described by metadata plus a list of content-addressed chunks"
 level = "senior"
+[[steps.points]]
+id = "ent-namespace"
+text = "A namespace (user root or shared folder) owns files and a change log, so sharing is one relationship"
+level = "senior"
 
 [[steps]]
 name = "API"
 minutes = 5
-prompt = "Uploading, downloading, syncing."
+prompt = "Uploading, downloading, sharing, syncing."
 reference = """
-```http
+Every call takes the user from the bearer token, never from the body. Upload is a two-phase, idempotent commit: the first call says which blocks the server lacks.
+
+```http title=commit.http
 POST /v1/files/commit
+Authorization: Bearer <token>
 { "namespace": "ns_42", "path": "/talks/keynote.mp4", "base_version": 6,
   "blocklist": ["9f86d0…", "3a7bd3…", "…"], "size": 2147483648 }
 
-200 { "status": "need_blocks", "missing": ["3a7bd3…"],
-      "upload_urls": { "3a7bd3…": "https://storage…/blocks/3a7bd3…?X-Signature=…" } }
-
-PUT  https://storage…/blocks/3a7bd3…       (each missing block, straight to object storage)
-
-POST /v1/files/commit   (the same body again)
-200 { "status": "committed", "version": 7, "cursor": 98811 }
+200 OK
+{ "status": "need_blocks", "missing": ["3a7bd3…"],
+  "upload_urls": { "3a7bd3…": "https://storage…/blocks/3a7bd3…?X-Expires=900&X-Signature=…" } }
 ```
+
+The device PUTs each missing block to its URL, straight to object storage. Then it sends the same commit again.
 
 ```http
-GET  /v1/files/{id}/versions/7            -> { "blocklist": [...], "download_urls": {...} }
-GET  /v1/changes?namespace=ns_42&cursor=98790   -> { "changes": [...], "cursor": 98811, "has_more": false }
-GET  /v1/notify?cursors=ns_42:98811       (long-poll: returns when something changed, or after ~60 s)
+POST /v1/files/commit        (same body)
+
+200 OK
+{ "status": "committed", "version": 7, "cursor": 98811 }
 ```
 
-- **Presigned URLs**: the API servers hand out short-lived signed URLs, and the bytes go between the device and object storage directly. The servers only handle hashes and metadata.
-- **Commit is idempotent and two-phase**: the first commit answers "need blocks" for what the server lacks; once they are uploaded, the same commit succeeds. Dropbox's own protocol works this way (a commit that returns "need blocks").
-- **`base_version`** says which version the edit started from: the hook for conflict detection.
-- **The change feed** is read by cursor, so a device asks "what changed since 98790?" and gets exactly that, whether it was away for a minute or a month.
+A download reads the version's blocklist and gets a signed URL per block.
+
+```http
+GET /v1/files/f_77/versions/7
+
+200 OK
+{ "blocklist": ["9f86d0…", "3a7bd3…"], "download_urls": { "9f86d0…": "https://cdn…/9f86d0…?X-Signature=…" } }
+```
+
+Sharing adds a member to a shared folder's namespace.
+
+```http
+POST /v1/namespaces/ns_42/shares
+{ "user": "u_9", "permission": "edit" }
+
+201 Created
+{ "share_id": "sh_5" }
+```
+
+Sync is a long-poll that wakes on a change, then a read of the change feed from the device's cursor.
+
+```http
+GET /v1/notify?cursors=ns_42:98790        (held up to ~60 s)
+
+200 OK
+{ "changed": ["ns_42"] }
+
+GET /v1/changes?namespace=ns_42&cursor=98790
+
+200 OK
+{ "changes": [ { "file": "f_77", "version": 7, "path": "/talks/keynote.mp4" } ], "cursor": 98811, "has_more": false }
+```
+
+Three fields carry the design. Presigned URLs keep bytes off the API servers. `base_version` names the version an edit started from, which is the hook for conflicts. The cursor answers "what changed since 98790?" after a minute or a month away.
 """
 [[steps.points]]
 id = "api-presigned"
@@ -113,25 +181,27 @@ level = "mid"
 [[steps.points]]
 id = "api-changes"
 text = "A change feed with a cursor for devices to sync from"
-level = "senior"
+level = "mid"
 
 [[steps]]
 name = "High-level design"
 minutes = 15
-prompt = "Upload, sync, download."
+prompt = "Build it one functional requirement at a time: upload, download, share, sync."
 reference = """
-**The diagram**:
+We build the design one requirement at a time, on the boxes below.
 
 ```text
-device ─(hashes)─► metadata svc ─► metadata DB (by namespace)
-  │                     │          files, versions, change log
+device ─(hashes)─► metadata svc ─► metadata DB (sharded by namespace)
+  │                     │          files, versions, change log, shares
   │ presigned PUT/GET   │ commit → notify
   ▼                     ▼
 object storage      notification svc ═══ long-poll ═══ other devices
-(blocks by hash)
+(blocks by hash) ─► CDN (shared files)
 ```
 
-**Upload**:
+### FR1: users can upload a file
+
+The client splits the file into blocks and hashes each one. The metadata service checks a block index (hash → location, refcount) and asks only for missing blocks.
 
 :::steps Saving an edit to a 1 GB file
 - laptop | split into 4 MB blocks, SHA-256 each | 1,024 MB ÷ 4 MB = 256 hashes; one block changed.
@@ -139,18 +209,39 @@ object storage      notification svc ═══ long-poll ═══ other devices
 - metadata svc | need_blocks: 1 of 256 | Only the changed block is missing.
 - laptop | PUT 4 MB to the presigned URL | 4 MB uploaded, not 1 GB.
 - laptop | commit again → version 7, cursor 98811 | Version 7 shares 255 blocks with version 6.
-- notification svc | wake the user's other devices | They pull the change feed from their cursor.
 :::
 
-**Metadata service and DB**: Postgres (or MySQL), **sharded by namespace** (a user's root, or a shared folder), so a folder's files, versions and change log live together and a commit is one local transaction: insert the version, update the file's latest version **only if** it still equals `base_version`, append to the namespace change log. 150 TB of metadata is many shards; one namespace is small.
+The upload is safe to retry at any step, because blocks are keyed by hash and the commit is idempotent.
 
-**Block storage**: object storage keyed by hash (S3, or Dropbox's own Magic Pocket, which Dropbox built to hold its multi-exabyte store). A **block index** (hash → location, reference count) answers "do we have this?" for the commit.
+The metadata DB is Postgres or MySQL, sharded by namespace. A commit is then one local transaction. It inserts the version, sets `latest = 7` only if it still equals `base_version`, and appends to the change log.
 
-**Sync**: every commit appends to the namespace's change log with an increasing cursor. Idle devices hold a **long-poll** to the notification service (Dropbox's clients do the same: a long-poll connection to a notification server); a commit wakes them; they call `/changes?cursor=` and download any blocks they lack.
+### FR2: users can download a file
 
-**Download**: fetch the version's blocklist, skip blocks the device already has (from another file or an older version), fetch the rest by presigned GET, served through a CDN for popular shared files.
+The device reads the version's blocklist and skips blocks it already holds. It fetches the rest by presigned GET and reassembles them in order. Popular shared files go through a CDN.
 
-**Alternatives rejected**: uploading whole files through the API (servers become a 11.6 GB/s proxy, and a dropped connection restarts the upload); storing files in the database (an exabyte of blobs in a database is cost and pain with no benefit); polling for changes every few seconds (millions of idle devices asking "anything new?" for nothing).
+### FR3: users can share a file or folder
+
+A shared folder is its own `Namespace`, mounted in each member's tree, and a `Share` row links each member. A change in it is one append to one log, whatever the member count. Members' devices follow that namespace's cursor too.
+
+### FR4: users' files sync across devices
+
+The notification service holds one long-poll per device. A commit wakes the owner's and members' devices, and each calls `/changes?cursor=` and downloads what it lacks. A `/changes` poll every few minutes covers a lost wake-up.
+
+### Why each extra box
+
+Each component replaces a simpler option, and each simple option has a scale where it stops working.
+
+| Choice | Simpler option | Revisit point (estimate) |
+|---|---|---|
+| Metadata sharded by namespace | one Postgres primary | a few TB or thousands of commits/s |
+| Long-poll notification | poll `/changes` every 60 s | 1.7M polls/s at 100M devices |
+| CDN for downloads | GET from object storage | one file fetched by many |
+| Block-level commit | upload whole files | files over ~100 MB, or small edits |
+
+At 150 TB of metadata and 100M devices, all four are past their revisit points.
+
+> [!ASIDE]
+> Dropbox's 2014 streaming sync let a receiving client prefetch blocks of a file whose commit had not landed yet. Dropbox reported up to 2× faster sync, and about 25% in its two-machine test.
 """
 [[steps.points]]
 id = "hld-delta"
@@ -164,23 +255,167 @@ level = "mid"
 id = "hld-namespace"
 text = "Metadata sharded by namespace so a commit is one local transaction with its change log"
 level = "senior"
+[[steps.points]]
+id = "hld-revisit"
+text = "Each extra component (sharding, long-poll, CDN) justified against the simpler option with a revisit point"
+level = "staff"
 
 [[steps]]
 name = "Deep dives"
 minutes = 15
-prompt = "Conflicts, large files, and sharing."
+prompt = "Take the non-functional requirements one at a time: resumability, efficiency, consistency, sync latency, durability, security."
 reference = """
-**1. Conflicts.** Two laptops edit `report.docx` offline, both based on version 6. The first to commit wins: the update `SET latest = 7 WHERE id = $f AND latest = 6` succeeds. The second commit also says `base_version = 6`, but `latest` is now 7, so the conditional update fails. The server does **not** overwrite: it saves the second edit as `report (Alice's conflicted copy).docx` and both appear everywhere. Merging is left to the user (or to the application, for formats it understands). Silent last-writer-wins would lose a person's work, which breaks the durability promise.
+Interviewers push on four targets: resumability, edit efficiency, consistency under conflict, and sync latency.
 
-**2. Resumable uploads of huge files.** Blocks are independent: a dropped connection loses at most the block in flight, and the next commit asks only for what is still missing. Object stores support the same for single large objects (S3 multipart upload: up to 10,000 parts of 5 MiB to 5 GiB each, each retried alone). The commit happens only when every block exists, so a half-uploaded file is never visible.
+> [!INTERVIEW]
+> The probe that separates levels is "two laptops edited the same file offline; what does each user see?" A senior answer commits against a base version and keeps a conflicted copy instead of silently overwriting.
 
-**3. Edits that shift bytes.** Fixed 4 MB blocks have a weakness: insert one byte at the start of a file and every block boundary moves, so every hash changes. **Content-defined chunking** (boundaries chosen where a rolling hash of the content matches a pattern) keeps boundaries anchored to the content, so an insertion changes only the blocks around it. Fixed blocks are simpler and fine for most files (media is rarely edited in the middle); name the trade-off.
+### 1. How do you upload 10 GB over a flaky link?
 
-**4. Dedup, and its privacy edge.** Cross-user dedup saves storage, but a commit that answers "I already have every block" tells the uploader that **someone** already stored that exact file. Dedupe within a user or a team only, or always ask for the upload and dedupe silently on the server side.
+This targets resumability. A laptop on hotel Wi-Fi drops its connection every few minutes.
 
-**5. Sharing.** A shared folder is its own **namespace** with its own change log, mounted into each member's tree. A change in it is one append to one log; each member's devices follow that namespace's cursor too. Nothing is copied per member, so a folder shared with 1,000 people costs one write per change.
+### Bad: one POST of the whole file
 
-**6. Durability and cost.** Store blocks with **erasure coding** rather than full replicas: a Reed-Solomon code with 6 data and 3 parity pieces stores 9 ÷ 6 = **1.5×** the data and survives any 3 lost pieces, against 3× for three full copies. Dropbox's posts on Magic Pocket describe a variant of Reed-Solomon erasure coding. Cold blocks move to cheaper tiers; garbage collection deletes a block only when no version references it, after a grace period (deleted files stay restorable for the retention window).
+**Approach**: The client sends the file in one request, and the server streams it to storage.
+
+**Challenges**: A 10 GB upload at 20 Mbit/s takes over an hour. One drop restarts it from zero, and the API servers proxy every byte.
+
+### Good: S3 multipart through presigned part URLs
+
+**Approach**: The server starts a multipart upload and hands out a URL per part. The client uploads parts in parallel and retries any part alone.
+
+**Challenges**: The client must remember the upload id across restarts. An unchanged block in a new version is uploaded again, since parts are not content-addressed.
+
+### Great: content-addressed blocks, committed last
+
+**Approach**: Blocks are keyed by hash, and the commit asks only for missing ones. A drop loses one block. The server checks which blocks exist itself, never trusting the client. The commit lands only when every block exists, so a half-uploaded file is never visible.
+
+**Challenges**: Blocks uploaded for a commit that never arrives become orphans. Garbage collection removes unreferenced blocks after a grace period.
+
+### 2. How does a small edit avoid re-uploading the file?
+
+This targets efficiency: a 1-byte edit to a 1 GB file should upload under 1%.
+
+### Bad: re-upload the changed file
+
+**Approach**: Any change uploads the whole file again.
+
+**Challenges**: Editing one slide of a 1 GB deck sends 1 GB.
+
+### Good: fixed 4 MB blocks with hash dedup
+
+**Approach**: Only blocks whose hash changed are uploaded. An in-place overwrite of one block sends 4 MB.
+
+**Challenges**: An insert near the start shifts every later boundary. Every hash after the insert changes, so the whole tail is re-uploaded.
+
+### Great: content-defined chunking
+
+**Approach**: A boundary falls wherever a rolling hash of the last few bytes matches a pattern. The hash sees only local content, so an insert moves only nearby boundaries. Upload blocks in parallel, and compress text before encrypting.
+
+**Challenges**: Block sizes vary, and the index grows with more, smaller blocks. Media files are rarely edited in place, so fixed blocks stay right for them.
+
+:::deeper Content-defined chunking in a few lines | 2 min
+A boundary falls wherever the hash's low 12 bits are zero.
+
+```python title=cdc.py
+import random
+
+random.seed(7)
+GEAR = [random.getrandbits(32) for _ in range(256)]  # one random value per byte value
+MASK = (1 << 12) - 1                                  # past min_size, a boundary every ~4 KiB on average
+
+def chunks(data: bytes, min_size=1024, max_size=16384):
+    out, start, h = [], 0, 0
+    for i, b in enumerate(data):
+        h = ((h << 1) + GEAR[b]) & 0xFFFFFFFF          # older bytes shift out of the 32-bit window
+        size = i - start + 1
+        if (size >= min_size and h & MASK == 0) or size >= max_size:
+            out.append(data[start:i + 1])
+            start, h = i + 1, 0
+    if start < len(data):
+        out.append(data[start:])
+    return out
+
+base = random.randbytes(200_000)
+edited = base[:50] + b"X" + base[50:]                  # one byte inserted near the start
+a, b = chunks(base), chunks(edited)
+print(len(a), "chunks;", len(set(a) & set(b)), "unchanged after the insert")
+```
+
+It prints `42 chunks; 41 unchanged after the insert`. Fixed 4 KiB blocks would change every block after byte 50.
+:::
+
+### 3. Two laptops edit report.docx offline. What happens?
+
+This targets consistency: no edit is silently lost. Both laptops started from version 6.
+
+### Bad: last writer wins
+
+**Approach**: Whichever commit arrives second overwrites the first.
+
+**Challenges**: One person's afternoon of work disappears without a trace.
+
+### Good: merge on the server
+
+**Approach**: The server merges both edits into version 8.
+
+**Challenges**: It works only for formats the server understands. A merged binary file such as a `.psd` is corrupt.
+
+### Great: conditional commit plus a conflicted copy
+
+**Approach**: The commit runs `UPDATE files SET latest = 7 WHERE id = $f AND latest = 6`. The first commit wins. The second fails the condition and is saved as `report (Alice's conflicted copy).docx`.
+
+**Challenges**: Users must merge by hand. Conflicts must stay rare, which fast sync keeps them.
+
+### 4. How does a change reach other devices in 5 seconds?
+
+This targets sync latency at 100M online devices.
+
+### Bad: poll every 5 seconds
+
+**Approach**: Each device asks `/changes` every 5 s.
+
+**Challenges**: 100M devices ÷ 5 s = 20M requests a second, nearly all answering "nothing new".
+
+### Good: a long-poll per device
+
+**Approach**: Each device holds a request open, and the server answers when its namespace changes.
+
+**Challenges**: A notification server that dies loses its wake-ups. Those devices see nothing until the next change.
+
+### Great: long-poll, cursor and a slow catch-up poll
+
+**Approach**: Wake-ups arrive at once, and the cursor makes catch-up exact. A poll every few minutes covers any lost wake-up.
+
+**Challenges**: 100M held connections need ~1,000 servers at 100k each. A server restart sends 100k devices reconnecting, so they back off with jitter.
+
+### Durability, security and failures
+
+Blocks are stored with erasure coding rather than full copies. Reed-Solomon with 6 data and 3 parity pieces stores 1.5× and survives any 3 lost pieces. Three replicas store 3×.
+
+> [!ASIDE]
+> Magic Pocket, Dropbox's own block store, writes new blocks replicated, which is fast. Later it groups them into 1 GB buckets and erasure-codes those, which is cheap.
+
+For security, check the `Share` table before issuing any URL. A presigned URL is a bearer token, so keep it to ~15 min. Scope dedup to one user or team, since "I already have every block" tells an uploader that someone stored that file.
+
+The failure scenarios below follow from this design.
+
+| Scenario | Handling |
+|---|---|
+| Notification server dies | devices reconnect with jitter; the cursor catches up |
+| Blocks uploaded, commit never sent | file stays invisible; GC removes orphans |
+| Hot namespace: 50,000-member company folder | coalesce wake-ups per device; split giant folders |
+| Metadata shard primary fails | promote a synchronous replica; clients retry the commit |
+
+Each case either loses no data or only delays it.
+
+### Level expectations
+
+**Mid**: Spend about 80% on breadth and 20% on depth, and expect the interviewer to drive the deep dives. The bar is a working design with presigned uploads, only missing blocks uploaded, a metadata DB and a change feed. Reaching Good on resumability and sync latency is enough.
+
+**Senior**: Split about 60/40, and raise resumability and conflicts yourself. You make shared folders namespaces and shard metadata by namespace, so a commit is one local transaction. The bar is Great on resumability and consistency: commit-last blocks and the conditional update. You also check access before issuing a URL, and handle two failure scenarios such as a lost wake-up and orphaned blocks.
+
+**Staff**: Split about 40/60, and drive the session. The bar is Great on three deep dives without prompting, including content-defined chunking. You also give the revisit point for each extra box, and you raise erasure coding and the dedup leak.
 """
 [[steps.points]]
 id = "dd-conflict"
@@ -198,22 +433,38 @@ level = "staff"
 id = "dd-erasure"
 text = "Erasure coding instead of full replicas for storage cost, with its overhead worked out"
 level = "staff"
+[[steps.points]]
+id = "dd-security"
+text = "Access checked before a short-lived signed URL is issued (a bearer token); encryption in transit and at rest"
+level = "senior"
+[[steps.points]]
+id = "dd-dedup-leak"
+text = "Cross-user dedup named as an information leak, with a scoped or server-side alternative"
+level = "staff"
+[[steps.points]]
+id = "dd-failures"
+text = "At least two failure scenarios handled (lost wake-up, orphaned blocks, hot namespace, shard failover)"
+level = "senior"
 
 [[probes]]
 question = "Two of my laptops edit the same file offline and both come online. What does the server do?"
-answer = "Each commit names the version it was based on; the first one wins and becomes the new version, the second is based on a stale version, so it is saved as a conflicted copy for the user to merge rather than overwriting."
+answer = "Each commit names the version it was based on. The first one wins and becomes the new version. The second is based on a stale version, so it is saved as a conflicted copy for the user to merge, never overwritten."
 
 [[probes]]
 question = "How does the phone find out a file changed on the laptop within seconds without polling constantly?"
-answer = "It keeps a long-poll or WebSocket open to a notification service; a commit publishes a 'changed' signal for the user, and the phone then calls the change feed with its cursor to get exactly what changed."
+answer = "It keeps a long-poll or WebSocket open to a notification service. A commit publishes a 'changed' signal for the user. The phone then calls the change feed with its cursor and gets exactly what changed."
 
 [[probes]]
 question = "Ten users upload the same 1 GB video. How much do you store?"
-answer = "One copy: chunks are named by content hash, so the second to tenth uploads find every chunk already present and only add metadata pointing at them."
+answer = "One copy. Chunks are named by their content hash. The second to tenth uploads find every chunk present and only add metadata pointing at them."
 
 [[probes]]
 question = "A user deletes a file. When can its blocks be removed from storage?"
-answer = "Only when no version of any file still references them and the restore window has passed. Keep a reference count (or periodically mark from all live versions and sweep), and delete after a grace period, so a restore, another user's identical file or an in-flight commit never points at a block that is gone."
+answer = "Only when no version of any file still references them and the restore window has passed. Keep a reference count, or periodically mark from all live versions and sweep. Delete after a grace period. Then a restore, another user's identical file or an in-flight commit never points at a missing block."
+
+[[probes]]
+question = "The desktop client sees that report.docx on disk differs from the server's copy. How does it know whether to upload or download?"
+answer = "It keeps a third record: the last state both sides agreed on (Dropbox's Nucleus calls it the Synced tree, beside the Remote and Local trees). If the disk matches that base and the server differs, the change came from the server: download. If the server matches the base and the disk differs, upload. If both differ, it is a conflict. Without the base, a file deleted locally looks the same as a file added remotely."
 
 [[sources]]
 title = "Dropbox: Streaming file synchronization"
@@ -238,3 +489,21 @@ title = "Amazon S3: multipart upload limits"
 kind = "docs"
 url = "https://docs.aws.amazon.com/AmazonS3/latest/userguide/qfacts.html"
 note = "up to 10,000 parts of 5 MiB to 5 GiB"
+
+[[sources]]
+title = "Dropbox: Testing sync at Dropbox"
+kind = "article"
+url = "https://dropbox.tech/infrastructure/-testing-our-new-sync-engine"
+note = "Nucleus keeps Remote, Local and Synced trees; the Synced tree is the merge base that gives a change its direction"
+
+[[sources]]
+title = "Dropbox: Rewriting the heart of our sync engine"
+kind = "article"
+url = "https://dropbox.tech/infrastructure/rewriting-the-heart-of-our-sync-engine"
+note = "Nucleus, the 2020 rewrite in Rust; globally unique file ids and atomic moves"
+
+[[sources]]
+title = "Amazon S3: data durability"
+kind = "docs"
+url = "https://docs.aws.amazon.com/AmazonS3/latest/userguide/DataDurability.html"
+note = "designed for 99.999999999% durability and 99.99% availability a year"

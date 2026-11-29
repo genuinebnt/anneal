@@ -2,33 +2,42 @@ title = "SOLID and design patterns"
 group = "lld"
 order = 1
 minutes = 20
-lede = "The vocabulary of a low-level design round: how classes relate, the five SOLID principles as tests a design should pass, the simplicity principles that keep it small, and the handful of patterns that come up again and again (strategy, observer, factory, state, decorator). Patterns are answers to recurring forces; name the force first and the pattern second."
-say = "Pricing is a strategy behind a trait, so adding surge pricing is a new type, not an edit to the parking lot; the lot only depends on the trait."
+lede = "The vocabulary of a low-level design round. It covers how classes relate and the five SOLID principles as tests a design should pass. It adds the simplicity principles that keep a design small. Last come the few patterns that come up again and again (strategy, observer, factory, state, decorator). Patterns are answers to recurring forces. Name the force first and the pattern second."
+say = "Pricing is a strategy behind a trait. Adding surge pricing is a new type, not an edit to the parking lot. The lot only depends on the trait."
 related = ["concurrency-primitives", "rust-design-patterns", "delivery-framework"]
 
 summary = [
-  "Prefer **composition** to inheritance; know association, aggregation, composition and dependency.",
+  "Prefer **composition** to inheritance. Know association, aggregation, composition and dependency.",
   "SOLID as tests: one reason to change, **extend without editing**, substitutable implementations, small interfaces, **depend on abstractions**.",
   "**DRY, KISS, YAGNI**: remove duplicated knowledge, keep it simple, build only what is asked.",
-  "The recurring patterns: **strategy, observer, factory, state, decorator** (plus builder, adapter, command); avoid **singletons**.",
+  "The recurring patterns: **strategy, observer, factory, state, decorator** (plus builder, adapter, command). Avoid **singletons**.",
   "Run the round: requirements, entities, relationships, the core flows in code, then show it **absorbs a change**.",
 ]
 
 [[sections]]
 heading = "What the round tests"
 body = """
-A low-level design (LLD or object-oriented design) round asks for the classes, interfaces and core code of a small system: a parking lot, an elevator, a vending machine, an LRU cache, a rate limiter, a booking system. Interviewers look for:
+A low-level design (LLD) round asks for the classes, interfaces and core code of a small system. Typical systems are a parking lot, an elevator, a vending machine, an LRU cache, a rate limiter or a booking system. Interviewers look for four things.
 
-- **a model that matches the domain**: the right entities, with clear responsibilities and relationships;
-- **extension points where change is likely**: a new vehicle type, pricing rule or payment method should be an addition, not an edit across the code;
-- **correct core logic**, often including concurrency (two people booking the same seat);
-- **restraint**: no pattern, layer or interface without a reason.
+- A model that matches the domain: the right entities, with clear responsibilities and relationships.
+- Extension points where change is likely, so a new vehicle type, pricing rule or payment method is an addition.
+- Correct core logic, often including concurrency (two people booking the same seat).
+- Restraint: no pattern, layer or interface without a reason.
+
+An extension point fails the test when the new case needs an edit across the code.
 """
 
 [[sections]]
 heading = "Objects and their relationships"
 body = """
-The four ideas of object-oriented design, briefly: **encapsulation** (state is changed only through the object's methods, which keep its invariants), **abstraction** (callers see what an object does, not how), **polymorphism** (callers use one interface, many implementations answer), and **inheritance** (a type reuses and extends another's implementation).
+Object-oriented design rests on four ideas.
+
+- **Encapsulation**: state is changed only through the object's methods, which keep its invariants.
+- Abstraction: callers see what an object does, not how.
+- Polymorphism: callers use one interface, and many implementations answer.
+- Inheritance: a type reuses and extends another's implementation.
+
+Classes relate to each other in five ways. The table gives each one's meaning, an example and its UML symbol.
 
 | Relationship | Meaning | Example | UML class diagram |
 |---|---|---|---|
@@ -38,13 +47,19 @@ The four ideas of object-oriented design, briefly: **encapsulation** (state is c
 | composition | the whole owns its parts; they live and die with it | a `Lot` owns its `Floor`s | filled diamond |
 | inheritance / implementation | is-a: a subtype of a class or an implementation of an interface | `Hourly` implements `Pricing` | hollow triangle |
 
-**Prefer composition to inheritance.** Inheritance couples a subclass to its parent's implementation, so a change in the parent can break every child, and deep hierarchies force awkward "is-a" claims (is a `Van` a kind of `Car`?). Composing an object from parts behind interfaces gives the same reuse with looser coupling. Rust has no implementation inheritance at all: types compose structs and implement traits, which is the same advice made compulsory.
+In **composition** the parts live and die with the whole. In **aggregation** they also exist on their own.
+
+### Prefer composition to inheritance
+
+Inheritance couples a subclass to its parent's implementation, so a change in the parent can break every child. Deep hierarchies also force awkward "is-a" claims (is a `Van` a kind of `Car`?).
+
+Composing an object from parts behind interfaces gives the same reuse with looser coupling. Rust has no implementation inheritance at all. Types compose structs and implement traits, which is the same advice made compulsory.
 """
 
 [[sections]]
 heading = "SOLID, as questions"
 body = """
-Robert C. Martin collected these five principles of object-oriented class design; the acronym came later. Treat each as a question to ask of a design:
+Robert C. Martin collected these five principles of object-oriented class design, and the acronym came later. Treat each as a question you ask of a design:
 
 | Principle | Ask of your design |
 |---|---|
@@ -54,27 +69,66 @@ Robert C. Martin collected these five principles of object-oriented class design
 | Interface segregation | does any client depend on methods it never calls? |
 | Dependency inversion | do high-level types depend on traits, not concrete classes? |
 
-- **Single responsibility**: Martin phrases it as one *reason to change*, that is, one group of people whose requests change it. A `Ticket` that prices itself, prints itself and saves itself to the database changes when finance, design or the database team ask for something; split pricing, rendering and storage out.
-- **Open/closed** (Bertrand Meyer's phrase): open for extension, closed for modification. An `if kind == Car … else if kind == Van …` chain must be edited for every new kind; a `Pricing` trait with one implementation per rule is extended by adding a type.
-- **Liskov substitution** (Barbara Liskov; formalised with Jeannette Wing in 1994): a subtype must honour its parent's contract: accept every input the parent accepts, keep every promise it makes. A `Pricing` implementation that panics for motorcycles breaks every caller that trusted the trait. The textbook violation is `Square` extending `Rectangle`: setting a square's width also changes its height, which a caller of `Rectangle` does not expect.
-- **Interface segregation**: many small interfaces beat one large one. A `Printer` interface with `print`, `scan` and `fax` forces a simple printer to fake `fax`; split it into `Print`, `Scan`, `Fax`.
-- **Dependency inversion**: high-level policy (the lot) and low-level detail (a specific pricing, a specific database) both depend on an abstraction, owned by the high-level side. That is also what makes a type testable: pass a fake clock or an in-memory store.
+A "no" to any question points at the principle to apply. Each one is explained below.
+
+### Single responsibility
+
+Martin phrases it as one *reason to change*, that is, one group of people whose requests change a type. A `Ticket` might price itself, print itself and save itself to the database. It then changes whenever finance, design or the database team ask for something. Split pricing, rendering and storage out.
+
+### Open/closed
+
+Open/closed, Bertrand Meyer's phrase, means open for extension and closed for modification. An `if kind == Car … else if kind == Van …` chain must be edited for every new kind. A `Pricing` trait with one implementation per rule is extended by adding a type.
+
+### Liskov substitution
+
+Liskov substitution says a subtype must honour its parent's contract. It must accept every input the parent accepts and keep every promise it makes. Barbara Liskov stated it, and she formalised it with Jeannette Wing in 1994.
+
+A `Pricing` implementation that panics for motorcycles breaks every caller that trusted the trait. The textbook violation is `Square` extending `Rectangle`. Setting a square's width also changes its height, which a caller of `Rectangle` does not expect.
+
+### Interface segregation
+
+Interface segregation says many small interfaces beat one large one. A `Printer` interface with `print`, `scan` and `fax` forces a simple printer to fake `fax`. Split it into `Print`, `Scan`, `Fax`.
+
+### Dependency inversion
+
+With dependency inversion, high-level policy and low-level detail both depend on an abstraction. The policy is the lot, and the detail is a specific pricing or database. The high-level side owns the abstraction. That is also what makes a type testable: you pass in a fake clock or an in-memory store.
 """
 
 [[sections]]
 heading = "DRY, KISS, YAGNI"
 body = """
-- **DRY**, don't repeat yourself (Hunt and Thomas, *The Pragmatic Programmer*): every piece of **knowledge** has one authoritative place. It is about knowledge, not text: two functions that happen to look alike but encode different rules should stay separate, or a change to one rule silently changes the other.
-- **KISS**, keep it simple: the simplest design that meets the requirements is easiest to explain, test and change. In an interview, simple and correct beats clever and half-finished.
-- **YAGNI**, you aren't gonna need it (from Extreme Programming): do not build for features nobody has asked for. Martin Fowler's distinction is useful: build for a presumptive feature only if it costs little now and much later; an extension point you can justify by the requirements is not YAGNI, an abstraction for an imagined future is.
+Three simplicity principles keep a design small, and they pull against SOLID taken too far.
 
-These pull against SOLID taken too far: an interface for every class and a factory for every object is its own failure. Add an abstraction where the requirements show variation.
+### DRY
+
+DRY, don't repeat yourself, comes from Hunt and Thomas's *The Pragmatic Programmer*. Every piece of knowledge has one authoritative place.
+
+It is about knowledge, not text. Two functions may look alike but encode different rules. They should stay separate, or a change to one rule silently changes the other.
+
+### KISS
+
+KISS, keep it simple, says the simplest design that meets the requirements is the easiest to explain, test and change. In an interview, simple and correct beats clever and half-finished.
+
+### YAGNI
+
+YAGNI, you aren't gonna need it, comes from Extreme Programming: do not build for features nobody has asked for. Martin Fowler's distinction helps. Build for a presumptive feature only if it costs little now and much later.
+
+An extension point you can justify by the requirements is not YAGNI. An abstraction for an imagined future is.
+
+> [!WARNING]
+> An interface for every class and a factory for every object is its own failure. Add an abstraction only where the requirements show variation.
 """
 
 [[sections]]
 heading = "The patterns that recur"
 body = """
-The 1994 *Design Patterns* book by Gamma, Helm, Johnson and Vlissides catalogued 23 patterns in three groups: **creational** (how objects are made), **structural** (how they are composed) and **behavioural** (how they interact). A handful come up in nearly every LLD round:
+The 1994 *Design Patterns* book by Gamma, Helm, Johnson and Vlissides catalogued 23 patterns in three groups.
+
+- Creational patterns decide how objects are made.
+- Structural patterns decide how they are composed.
+- Behavioural patterns decide how they interact.
+
+A handful come up in nearly every LLD round. Read the table by the force in the middle column:
 
 | Pattern | Use it when | Example |
 |---|---|---|
@@ -88,8 +142,23 @@ The 1994 *Design Patterns* book by Gamma, Helm, Johnson and Vlissides catalogued
 | Adapter | an existing type has the wrong interface | wrapping a third-party payment SDK in your `PaymentGateway` trait |
 | Command | an action as an object: queued, logged, undone | an editor's undo stack, a job queue |
 
-One small parking lot, in Rust, using five of them:
+Only the singleton is marked to avoid. A **circuit breaker** is the State pattern in a production system: closed, open and half-open, each allowing different calls.
 
+### One parking lot, five patterns
+
+One small parking lot in Rust uses five of them, and the full program is below.
+
+- Strategy: `Pricing` with `Hourly` and `Surge`. The lot holds a `Box<dyn Pricing>` and never names a concrete rule.
+- Decorator: `Logged<P>` wraps any `Pricing` and is itself a `Pricing`. `Surge<P>` also adjusts another pricing's result.
+- Factory: `pricing_from_config` is the one place that builds a pricing from configuration.
+- Observer: the lot publishes `Event`s to whatever `Observer`s are registered.
+- State: a `Ticket` is `Active`, `Paid` or `Closed`, and each operation accepts only the states it allows.
+
+Adding weekend pricing is a new type (open/closed), and the lot depends only on the trait (dependency inversion). The display board and the revenue counter know nothing about each other, and the lot knows nothing about them.
+
+Exiting with an unpaid ticket is an error, not a forgotten `if`. In Rust the states can even be separate types, so invalid moves do not compile. This is typestate (see "Design patterns in Rust").
+
+:::deeper The parking lot program | 4 min
 ```rust title=parking_lot.rs
 //! A small parking lot showing the patterns an LLD round asks for: strategy, factory, decorator, observer, state.
 use std::collections::HashMap;
@@ -276,37 +345,66 @@ surge:
   revenue so far: 1050 cents
   exit without paying: cannot exit with a ticket that is Active { spot: 1, kind: Van, entered_min: 10 }
 ```
-
-Where each pattern sits:
-
-- **Strategy**: `Pricing` with `Hourly` and `Surge`; the lot holds a `Box<dyn Pricing>` and never names a concrete rule. Adding weekend pricing is a new type (open/closed), and the lot depends only on the trait (dependency inversion).
-- **Decorator**: `Logged<P>` wraps any `Pricing` and is itself a `Pricing`; `Surge<P>` is a decorator too, adjusting another pricing's result.
-- **Factory**: `pricing_from_config` is the one place that knows how to build a pricing from configuration.
-- **Observer**: the lot publishes `Event`s to whatever `Observer`s are registered; the display board and the revenue counter know nothing about each other, and the lot knows nothing about them.
-- **State**: a `Ticket` is `Active`, `Paid` or `Closed`, and each operation accepts only the states it allows: exiting with an unpaid ticket is an error, not a forgotten `if`. In Rust the states can even be separate types so invalid moves do not compile (typestate; see "Design patterns in Rust").
+:::
 """
 
 [[sections]]
 heading = "Singletons, and what to do instead"
 body = """
-A singleton guarantees one instance and gives global access to it. The guarantee is rarely the problem; the **global access** is:
+A singleton guarantees one instance and gives global access to it. The guarantee is rarely the problem. The global access is, for three reasons.
 
-- every user of the singleton depends on it invisibly: nothing in a function's signature says it reads the configuration or writes to the database;
-- tests cannot substitute a fake, and tests that share it leak state into each other;
-- it hides lifetime and initialisation order problems.
+- Every user depends on it invisibly, because no signature says it reads the configuration or writes to the database.
+- Tests cannot substitute a fake, and tests that share it leak state into each other.
+- It hides lifetime and initialisation order problems.
 
-Create the one instance at startup and **pass it in** (dependency injection by constructor): `Lot::new(pricing, clock, store)`. Where a true process-wide value is justified (a logger, a metrics registry), Rust's `std::sync::OnceLock` or `LazyLock` makes initialisation thread-safe; keep such globals few and read-mostly.
+Instead, create the one instance at startup and pass it in: `Lot::new(pricing, clock, store)`. That is **dependency injection** by constructor.
+
+A true process-wide value is sometimes justified, such as a logger or a metrics registry. There, Rust's `std::sync::OnceLock` or `LazyLock` makes initialisation thread-safe. Keep such globals few and read-mostly.
 """
 
 [[sections]]
 heading = "How to run the round"
 body = """
-1. **Clarify requirements and scope** (what is out): "one lot with several floors; cars, motorcycles and vans; pay on exit; no reservations".
-2. **Name the entities** and their relationships: `Lot` owns `Floor`s, which own `Spot`s; a `Ticket` refers to a `Spot`; pricing is a strategy.
-3. **Sketch the classes or traits** and the main methods, with who calls whom.
-4. **Walk through the key use cases** against the sketch: enter, pay, exit, lot full.
-5. **Code the core paths**; handle edge cases (no free spot, lost ticket, paying twice) and **concurrency** if asked (two cars taking the last spot: one lock per lot or per floor, or an atomic claim of the spot).
-6. **Extend**: show the design absorbs a new requirement with little change (a new vehicle type, surge pricing, a new notification channel).
+You run the round in six steps, in this order.
+
+1. Clarify requirements and scope, including what is out: "one lot with several floors; cars, motorcycles and vans; pay on exit; no reservations".
+2. Name the entities and their relationships: `Lot` owns `Floor`s, which own `Spot`s, and a `Ticket` refers to a `Spot`.
+3. Sketch the classes or traits and the main methods, with who calls whom.
+4. Walk through the key use cases against the sketch: enter, pay, exit, lot full.
+5. Code the core paths, and handle edge cases: no free spot, lost ticket, paying twice.
+6. Extend: show the design absorbs a new requirement with little change.
+
+In step 2, pricing is a strategy. In step 5, handle concurrency if asked. For two cars taking the last spot, use one lock per lot or per floor, or an atomic claim of the spot.
+
+The new requirement in step 6 might be a new vehicle type, surge pricing or a new notification channel.
+"""
+
+
+[[sections]]
+heading = "In the interview"
+body = """
+The signal is the interviewer's "now add X". That is when you show the design absorbs it and name the principle you apply.
+
+What to say:
+
+1. Follow the six steps above, and say each transition aloud.
+2. Where change is likely, and the trait that absorbs it (pricing as a strategy).
+3. The concurrency story when two users can reach the same resource, such as the last spot.
+4. How a new requirement lands as one new type, and which principle that is.
+
+> [!INTERVIEW]
+> The separating probe is "now add X" (a vehicle type, a payment method). Mid edits several classes to add it, and Senior adds one type behind an existing trait and names the principle. Staff also says which variations the design deliberately does not support, and why.
+
+Another probe is "why not a singleton?". It is hidden global state that couples everything to one instance and makes tests hard to isolate, so you pass the dependency in.
+
+Common mistakes:
+
+- Coding before the entities are agreed: twenty minutes of code for the wrong model.
+- Patterns without a force: an interface, a factory and a singleton for every class. Name the variation each abstraction absorbs.
+- God objects: a `ParkingLot` that prices, prints, stores and notifies. Split by reason to change.
+- Unhandled edge cases: a full lot, paying twice, exiting with an unpaid ticket.
+
+Do not add a pattern where the requirements show no variation. That is the YAGNI rule from above.
 """
 
 [[checks]]
@@ -315,23 +413,23 @@ answer = "Open/closed: every new vehicle type means editing the chain. Put prici
 
 [[checks]]
 prompt = "Why do interviewers frown on singletons?"
-answer = "They are hidden global state: they couple everything to one instance, make tests hard to isolate, and hide dependencies; passing the dependency in (dependency injection) keeps it explicit and swappable."
+answer = "They are hidden global state. They couple everything to one instance, make tests hard to isolate, and hide dependencies. Passing the dependency in (dependency injection) keeps it explicit and swappable."
 
 [[checks]]
 prompt = "Square extends Rectangle, overriding setWidth to also set the height. Which principle does this break, and what goes wrong for a caller?"
-answer = "Liskov substitution: code written for Rectangle may set the width to 5 and the height to 4 and expect an area of 20, but a Square passed in returns 16 or 25. The subtype changes the parent's contract, so it is not substitutable. Model them as separate types (or immutable shapes) sharing an interface for what they really have in common, such as area."
+answer = "Liskov substitution. Code written for Rectangle may set the width to 5 and the height to 4 and expect an area of 20. A Square passed in returns 16 or 25. The subtype changes the parent's contract, so it is not substitutable. Model them as separate types (or immutable shapes) sharing an interface for what they really have in common, such as area."
 
 [[checks]]
 prompt = "In a notification system, a new channel (push) means editing the service that sends emails and SMS. Which patterns would you use so that adding a channel is an addition, not an edit?"
-answer = "A Channel trait (strategy) with one implementation per channel (email, SMS, push), created by a factory from configuration or user preferences, with the service depending only on the trait. Cross-cutting behaviour such as retries or rate limiting can wrap any channel as a decorator, and the service can publish events to registered observers rather than calling each consumer directly."
+answer = "A Channel trait (strategy) with one implementation per channel (email, SMS, push). A factory creates them from configuration or user preferences, and the service depends only on the trait. Cross-cutting behaviour such as retries or rate limiting can wrap any channel as a decorator. The service can also publish events to registered observers rather than calling each consumer directly."
 
 [[checks]]
 prompt = "What is the difference between composition and aggregation, and why is composition usually preferred to inheritance?"
-answer = "Both are has-a relationships: in composition the whole owns its parts and they live and die with it (a lot and its floors), in aggregation the parts exist independently (a team and its players). Composition is preferred to inheritance because it reuses behaviour through interfaces without tying a type to a parent's implementation, so parents can change without breaking children and hierarchies do not force false is-a claims."
+answer = "Both are has-a relationships. In composition the whole owns its parts, and they live and die with it (a lot and its floors). In aggregation the parts exist independently (a team and its players). Composition is preferred to inheritance because it reuses behaviour through interfaces without tying a type to a parent's implementation. Parents can then change without breaking children, and hierarchies do not force false is-a claims."
 
 [[checks]]
 prompt = "A vending machine's methods are full of checks such as 'if state == NO_COIN then … else if state == HAS_COIN …'. How would the state pattern change it?"
-answer = "Each state becomes its own type (or enum variant) that handles the operations valid in that state and returns the next state: inserting a coin in NoCoin moves to HasCoin, selecting a product in HasCoin moves to Dispensing, and invalid operations are rejected in one place. The scattered conditionals disappear, and adding a state means adding a type rather than editing every method."
+answer = "Each state becomes its own type (or enum variant). It handles the operations valid in that state and returns the next state. Inserting a coin in NoCoin moves to HasCoin, and selecting a product in HasCoin moves to Dispensing. Invalid operations are rejected in one place. The scattered conditionals disappear, and adding a state means adding a type rather than editing every method."
 
 [[terms]]
 term = "Encapsulation"
@@ -421,3 +519,8 @@ title = "Rust standard library: OnceLock"
 kind = "docs"
 url = "https://doc.rust-lang.org/std/sync/struct.OnceLock.html"
 note = "thread-safe one-time initialisation"
+
+[[figures]]
+name = "circuit-breaker"
+after = "The patterns that recur"
+caption = "Failures open the breaker; after a rest one trial call decides whether it closes."

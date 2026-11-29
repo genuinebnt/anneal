@@ -2,7 +2,7 @@ title = "Uber (ride matching)"
 kind = "hld"
 order = 6
 minutes = 45
-prompt = "Design the core of a ride-hailing app like Uber: riders request a ride, nearby drivers are matched and notified, a driver accepts, and both see each other's location until the trip ends."
+prompt = "Design the core of a ride-hailing app like Uber. Riders request a ride, and nearby drivers are matched and notified. A driver accepts, and both see each other's location until the trip ends."
 uses = ["delivery-framework", "proximity-search", "realtime-updates", "contention", "redis", "sharding"]
 companies = ["Uber", "Lyft", "Google", "Amazon"]
 hints = [
@@ -16,33 +16,42 @@ name = "Requirements"
 minutes = 5
 prompt = "Functional requirements, measurable non-functional ones, and the estimate."
 reference = """
+Ride matching mixes a firehose of location data with a few writes that must be exactly right, and the requirements should expose both.
+
 **Functional**:
 
-1. A rider enters pickup and destination and sees a **fare estimate** and pickup ETA.
-2. The rider **requests** a ride; the system **matches** a nearby available driver, who **accepts or declines**.
-3. Rider and driver see each other's **live location** until pickup, then the trip is tracked until it **ends** and is paid.
-
-Out of scope unless asked: pooling, scheduled rides, ratings, payments internals (a payment service is called at the end).
+1. Riders can enter a pickup and destination and see a fare estimate and pickup ETA.
+2. Riders can request a ride and be matched with a nearby available driver.
+3. Drivers can accept or decline a ride offer.
+4. Riders and drivers can see each other's live location until the trip ends.
 
 **Non-functional**:
 
 | Requirement | Target |
 |---|---|
-| Match latency | a driver offered the ride within a few seconds of the request |
-| Assignment consistency | **a driver is never assigned two rides at once**; a ride never gets two drivers |
-| Location freshness | positions on the map a few seconds old at most |
-| Availability | a city keeps working if another region fails; matching degrades rather than stops |
+| Match latency | first offer within 5 s; matched or "no driver" within 60 s |
+| Consistency | 0 drivers holding two rides; 0 rides with two drivers |
+| Location freshness | map positions at most 5 s old |
+| Availability | 99.99% per region; 0 requests lost at a 10× spike |
+| Scale | 5M drivers online, 20M rides a day (assumed) |
 
-**Estimate** (assumptions labelled):
+**Below the line**:
+
+Park pooling, scheduled rides, ratings, ride categories and payment internals. Payment is one call to a payment service when the trip ends.
+
+The estimate uses assumed rates, and it splits the system into two workloads.
 
 ```text
-location writes   5M drivers online × 1 update every 4 s (assumption) = 1.25M writes/s
-payload           ~100 B each → 125 MB/s in; latest positions 5M × 100 B = 500 MB
-ride requests     20M rides/day (assumption) ≈ 230/s, ×5 at peak ≈ 1,200/s
-nearby search     one per request plus re-searches: thousands/s, each a small area
+location writes   5M drivers × 1 update every 4 s = 1.25M writes/s
+ingress           1.25M × ~100 B ≈ 125 MB/s ≈ 1 Gbit/s
+latest positions  5M × 100 B = 500 MB: fits in memory
+ride requests     20M/day ≈ 230/s average, ×5 at peak ≈ 1,200/s
+ETA lookups       1,200 requests/s × 20 candidates = 24,000/s; an 80% cache hit
+                  on (cell, cell) pairs leaves 4,800/s for the routing service
+ride storage      20M × ~1 KB ≈ 20 GB/day ≈ 7 TB/year
 ```
 
-The estimate shows the shape: **location updates are a firehose** (a thousand times the ride requests) of data that is stale in seconds, while **rides are few and must be exactly right**. Two different stores follow from that.
+Locations are a thousand times the ride requests and stale within seconds, so they live in memory. Rides are few and must be exactly right, so they live in a durable database.
 """
 [[steps.points]]
 id = "req-one-ride"
@@ -52,20 +61,31 @@ level = "mid"
 id = "req-loc-rate"
 text = "Location update rate estimated and called out as the write-heavy part"
 level = "senior"
+[[steps.points]]
+id = "req-flow"
+text = "Fare estimate, request, match, accept and live location listed as the core flow"
+level = "mid"
+[[steps.points]]
+id = "req-below-line"
+text = "Out of scope named (pooling, scheduling, ratings, payments), with payment as one call at trip end"
+level = "mid"
 
 [[steps]]
 name = "Core entities"
 minutes = 2
 prompt = "Name the things the system stores."
 reference = """
-| Entity | Fields | Store |
-|---|---|---|
-| `Rider` | id, payment method, rating | database |
-| `Driver` | id, vehicle, **status** (`offline`, `available`, `offered`, `on_trip`), current cell | status in the database and mirrored in memory |
-| `DriverLocation` | driver_id, lat, lng, heading, timestamp | **in memory only, latest value**; traces written in batches for history |
-| `Ride` | id, rider, driver, pickup, destination, fare estimate, **status** | durable database |
+Five entities cover the flow, and two of them carry a status that drives everything else.
 
-**The ride's state machine**:
+| Entity | Key fields | Relationships |
+|---|---|---|
+| `Rider` | id, payment method, rating | has many rides |
+| `Driver` | id, vehicle, status, current cell | has many rides; one location |
+| `DriverLocation` | driver_id, lat, lng, heading, timestamp | one driver; latest value only |
+| `Fare` | id, rider, pickup, destination, price, expires_at | one rider; at most one ride |
+| `Ride` | id, rider, driver, fare_id, status | one rider, one driver, one fare |
+
+A driver's status moves between `offline`, `available`, `offered` and `on_trip`. A ride moves through the states below.
 
 ```text
 requested ─► matching ─► driver_assigned ─► arrived ─► in_progress ─► completed
@@ -73,7 +93,7 @@ requested ─► matching ─► driver_assigned ─► arrived ─► in_progre
                 └──► no_driver_found / cancelled
 ```
 
-Every transition is a conditional update (`... WHERE status = 'matching'`), so two actors cannot move a ride in conflicting directions.
+Every transition is a conditional update, such as `... WHERE status = 'matching'`. Two actors therefore cannot move a ride in conflicting directions.
 """
 [[steps.points]]
 id = "ent-ride"
@@ -85,20 +105,42 @@ name = "API"
 minutes = 5
 prompt = "Rider, driver and location endpoints."
 reference = """
-```http
-POST  /fare-estimates   { "pickup": {"lat": 51.5007, "lng": -0.1246}, "destination": {...} }
--> 200 { "estimate_id": "est_4", "price": { "amount": 1840, "currency": "GBP" }, "pickup_eta_s": 240, "expires_at": "..." }
+Four endpoints cover the requirements, and identity, price and time always come from the server, never from the client.
 
-POST  /rides            { "estimate_id": "est_4" }         -> 201 { "ride_id": "r_77", "status": "matching" }
-POST  /drivers/me/location  { "lat": ..., "lng": ..., "heading": 90, "ts": ... }   -> 204   (every few seconds)
-PATCH /rides/r_77       { "action": "accept" }              (driver)  -> 200 | 409 if the offer expired
-PATCH /rides/r_77       { "action": "arrived" | "start" | "end" | "cancel" }
+```http title=fare-estimate
+POST /v1/fares
+Authorization: Bearer <rider token>
+{ "pickup": { "lat": 51.5007, "lng": -0.1246 }, "destination": { "lat": 51.5194, "lng": -0.1270 } }
+
+-> 201 { "fare_id": "est_4", "price": { "amount": 1840, "currency": "GBP" }, "pickup_eta_s": 240, "expires_at": "2026-11-29T08:42:00Z" }
 ```
 
-- The **estimate** is created first and the ride request refers to it, so the price the rider agreed to is the price charged, and an estimate cannot be reused after it expires.
-- Driver location goes up on a **persistent connection** in practice (a WebSocket or a long-lived HTTP/2 stream from the app), since an update every few seconds over fresh HTTPS requests wastes battery and handshakes.
-- **Server to app** (a ride offer to a driver, the driver's position to the rider): over the same persistent connection, with **push notifications** as a fallback when the app is in the background.
-- `accept` returns 409 if the offer has already expired or gone to someone else: the driver app shows "missed" instead of a ride that is not theirs.
+```http title=request-ride
+POST /v1/rides
+Authorization: Bearer <rider token>
+{ "fare_id": "est_4" }
+
+-> 201 { "ride_id": "r_77", "status": "matching" }
+```
+
+```http title=driver-location
+POST /v1/drivers/me/location
+Authorization: Bearer <driver token>
+{ "lat": 51.5011, "lng": -0.1239, "heading": 90 }
+
+-> 204
+```
+
+```http title=accept-offer
+PATCH /v1/rides/r_77
+Authorization: Bearer <driver token>
+{ "action": "accept" }
+
+-> 200 { "ride_id": "r_77", "status": "driver_assigned" }
+-> 409 { "error": "offer_expired" }
+```
+
+The ride refers to a stored fare, so the price the rider agreed to is the price charged. In production, location updates and offers travel over one persistent connection per app, with push notifications when the app is in the background. A `409` tells the driver app that the offer went elsewhere.
 """
 [[steps.points]]
 id = "api-flow"
@@ -114,7 +156,7 @@ name = "High-level design"
 minutes = 15
 prompt = "Locations, matching, and notifying."
 reference = """
-**The diagram**:
+We build the design one requirement at a time, starting with the price a rider sees.
 
 ```text
 driver app ═══ gateway (WebSocket) ─► location svc ─► geo index (memory,
@@ -126,32 +168,62 @@ rider app  ═════════╝                                       
                                     └────────────┘
 ```
 
-**Location service.** Each update replaces the driver's position in an in-memory **geospatial index**: only the latest point is kept. Two ways to index:
+### FR1: Riders can see a fare estimate
+
+The ride service asks a routing service for distance and duration, and a pricing service for the price. It stores the fare with an expiry of a few minutes and returns its id.
+
+### FR2: Riders can request a ride and be matched
+
+Each driver update overwrites that driver's latest position in an in-memory geospatial index. Two index designs fit.
 
 | Index | How | Fits |
 |---|---|---|
-| Redis `GEOADD` / `GEOSEARCH` | a sorted set scored by a 52-bit geohash; search by radius | simple; one set per city or cell range |
-| a grid of cells (H3 hexagons, S2 cells, geohash) | driver → cell id; cell → set of drivers | the scalable one: cells are also the shard key |
+| Redis `GEOSEARCH` | sorted set scored by a 52-bit geohash | one set per city |
+| grid of cells (H3, S2) | driver → cell; cell → drivers | cells are also the shard key |
 
-With H3 at resolution 8, cells average 0.737 km² with edges of about 0.53 km, and neighbouring centres are about 0.92 km apart. A 2 km search is the pickup's cell plus 3 rings of neighbours: 1 + 3·3·4 = **37 cells**. At an assumed 20 available drivers per km² in a city centre, a 2 km circle (π × 2² ≈ 12.6 km²) holds about 250 candidates: rank those, not the city.
+For a worked search, H3 resolution 8 cells average 0.737 km², and neighbouring centres sit about 0.92 km apart. A 2 km search then covers the pickup cell plus 3 rings, which is 37 cells (27 km²). At an assumed 20 drivers per km², about 250 drivers lie inside the 2 km circle. Uber also counts supply and demand per H3 hexagon to set surge prices.
 
-**Matching service.** On a request:
+The matching service then works through four steps.
 
-1. Find available drivers in the cells around the pickup.
-2. Rank by **ETA** (road distance and traffic from a routing service), not straight-line distance: a driver 500 m away across a river can be 15 minutes out.
-3. **Offer** the ride to the best driver with a timeout (say 10-15 s). On decline or timeout, offer to the next. After N tries, widen the radius or report no driver.
+1. Find available drivers in those cells, plus drivers finishing a trip nearby.
+2. Rank the nearest 20 by ETA from the routing service, on the road graph.
+3. Offer the ride to the best driver, with a 15 s timeout.
+4. On decline or timeout, offer it to the next; after N tries, widen the radius.
+
+> [!WARNING]
+> Ranking by straight-line distance is the common mistake. A driver 500 m away across a river can be 15 minutes out by road.
+
+### FR3: Drivers can accept or decline
+
+The offer reaches the driver over their socket, found through a registry of driver to gateway. Taking the driver is an atomic claim with an expiry, which deep dive 2 covers.
 
 :::steps One match
 - rider | POST /rides | The ride is stored as matching; the matching service gets the request.
 - matching svc | cells around pickup → 250 drivers → top 5 by ETA | The routing service gives ETAs for the short list only.
-- matching svc | lock driver d1 (status available → offered, 15 s) | A conditional update: exactly one ride can win d1.
+- matching svc | claim driver d1 (available → offered, 15 s) | A conditional update: exactly one ride can win d1.
 - driver d1 | offer arrives over the socket | 15 s to accept.
 - driver d1 | accept | ride → driver_assigned, d1 → on_trip; the rider sees the driver's position from now on.
 :::
 
-**Ride service** stores rides in a durable database (Postgres or a key-value store), sharded by city or region: the low-volume, must-be-right data.
+This is safe because both claims are conditional writes. A second matcher that tries d1 sees `offered` and moves on.
 
-**Notifications** travel over the persistent connections; a connection registry (driver → gateway node) tells the matching service where to send an offer.
+### FR4: Riders and drivers see each other live
+
+During a trip, the location service forwards each driver update to the rider's gateway. The rider's app sends its own position the same way, so the driver can find the pickup.
+
+> [!ASIDE]
+> Uber's 2015 dispatch system sharded supply and demand by S2 cells of about 3.31 km². Ringpop, a consistent-hash ring over the SWIM membership protocol, routed each cell to its owner. The matcher chose the shortest ETA, counting drivers about to finish a trip.
+
+### When the simpler option is enough
+
+Each piece of this design replaces something simpler that works in one small city.
+
+| Choice | Simpler option | Switch when (assumed) |
+|---|---|---|
+| in-memory geo index | PostGIS with a spatial index | writes pass ~10-20k/s on one primary |
+| sharding by cell | one Redis `GEOSEARCH` set | one node's ~100k writes/s is reached |
+| regional queue for requests | in-process matching | a crashed matcher loses rides users notice |
+| ETA cache by cell pair | routing call per candidate | routing calls pass the routing budget |
 """
 [[steps.points]]
 id = "hld-geo"
@@ -171,22 +243,119 @@ name = "Deep dives"
 minutes = 15
 prompt = "Double-assignment, scale and failure."
 reference = """
-**1. One driver, one ride.** Two matchers pick the same driver for two riders in the same second. Make taking the driver an atomic, expiring claim:
+Each deep dive defends one non-functional target: freshness at scale, consistency, match latency or availability.
 
-- In Redis: `SET driver:{id}:offer {ride_id} NX EX 15`: only one `SET NX` succeeds; the expiry frees the driver if the offer is never answered.
-- Or in the database: `UPDATE drivers SET status = 'offered', offer_ride = $ride, offer_until = now() + interval '15 seconds' WHERE id = $d AND (status = 'available' OR (status = 'offered' AND offer_until < now()))`, checked by row count.
+### 1. How do you absorb 1.25M location writes a second and still answer "who is near?"
 
-The loser moves to its next candidate. The ride side is symmetric: `UPDATE rides SET driver = $d, status = 'driver_assigned' WHERE id = $r AND status = 'matching'` means a ride can only be accepted once.
+This tests location freshness at the estimated scale. One durable database cannot take this write rate.
 
-**2. Sharding the firehose.** 1.25M writes a second do not fit one node. Shard the location index **by cell**: each shard owns a set of cells (a city centre may be several shards, a rural region one). A search computes the cells covering the radius and asks each owning shard, then merges. Uber's dispatch system (as described in a 2015 QCon talk by Matt Ranney) sharded supply and demand by Google S2 cells, about 3.31 km² each at level 12, with Ringpop, its consistent-hashing library, routing each cell to its owner.
+### Bad: write every update to Postgres
 
-**3. Moving drivers.** A driver crossing a cell boundary is removed from one cell's set and added to the next; if the cells are on different shards, the old entry is left to expire (a TTL of a few update intervals) rather than coordinating a cross-shard move.
+**Approach**: Each update is a row update on `drivers` with a spatial index on the position. Searches query the index.
 
-**4. Offers that time out.** A driver whose app is in a tunnel never answers. The offer's expiry (15 s) frees both the driver and the matcher, which moves on; the rider sees "still looking", not a frozen screen. A driver who repeatedly lets offers lapse is marked unavailable.
+**Challenges**: 1.25M index updates a second is far past one primary. The data is stale in 4 s, so durability buys nothing.
 
-**5. Surge.** Counts of open requests and available drivers **per cell** over the last few minutes feed a pricing service. Uber described using H3 hexagons for exactly this: measuring supply and demand per hexagon to set dynamic prices.
+### Good: batch updates into a spatial database
 
-**6. Failure.** The location index is **rebuildable**: lose a shard and drivers' next updates (within 4 s) repopulate it. Rides are durable; matching state (offers in flight) is short-lived and recoverable from the ride's status. Trip traces for receipts and disputes are written asynchronously in batches to a log or column store (at an assumed 40 B per point for the half of updates sent during trips, about 2 TB a day), never on the update path.
+**Approach**: The location service buffers updates for a few seconds and writes them in batches to PostGIS or a quadtree.
+
+**Challenges**: Batching adds seconds of staleness on top of the 4 s interval. The write rate still grows with every new driver.
+
+### Great: an in-memory index sharded by cell
+
+**Approach**: Each shard owns a set of cells and keeps only the latest position per driver. A search asks the shards that own the covering cells and merges the results. The device also adapts its rate: every ~4 s when moving or on a trip, every 30 s when parked.
+
+**Challenges**: A lost shard holds no data until drivers next report, within 4 s. A stadium emptying makes one cell hot, so busy areas use finer cells or more shards.
+
+A driver crossing into a cell on another shard is added there, and the old entry expires by TTL. Trip traces for receipts go to a log in batches, never on the update path. If half the drivers are on a trip, that is about 2 TB a day at an assumed 40 B a point.
+
+### 2. How do you guarantee a driver never holds two rides?
+
+This tests the consistency target. Two matchers pick the same driver for two riders in the same second.
+
+### Bad: a lock inside the matcher
+
+**Approach**: Each matcher keeps an in-memory set of drivers it has offered rides to.
+
+**Challenges**: Other matcher instances cannot see that set. A second instance offers the same driver a ride, and a crash loses the lock.
+
+### Good: a status column, no expiry
+
+**Approach**: The matcher sets `status = 'offered'` with a conditional update. Only one update succeeds.
+
+**Challenges**: A matcher that crashes after the update leaves the driver `offered` forever. A sweeper job must then find and free stuck drivers.
+
+### Great: an atomic claim with an expiry
+
+**Approach**: The claim succeeds for one matcher and frees itself after 15 s. In Redis this is `SET driver:{id}:offer {ride} NX EX 15`. In the database it is the conditional update below.
+
+**Challenges**: The Redis form depends on Redis staying up. The database form costs a write per offer, which 1,200 requests a second easily allows.
+
+```sql title=claim_driver.sql
+UPDATE drivers
+SET status = 'offered', offer_ride = $ride, offer_until = now() + interval '15 seconds'
+WHERE id = $driver
+  AND (status = 'available'
+       OR (status = 'offered' AND offer_until < now()));
+-- one row updated: this matcher owns the offer; zero rows: try the next driver
+```
+
+The ride side is symmetric: `UPDATE rides ... WHERE id = $r AND status = 'matching'` accepts a ride once.
+
+> [!INTERVIEW]
+> Expect the probe "two matchers pick the same driver in the same second". A mid answer names a lock. A senior answer gives the conditional write and says what frees a driver whose matcher crashed.
+
+### 3. What happens when a driver never answers?
+
+This tests match latency. A driver whose phone is in a tunnel never accepts or declines.
+
+### Bad: wait for the answer
+
+**Approach**: The matcher waits until the driver responds before trying anyone else.
+
+**Challenges**: A silent driver stalls the rider indefinitely, and the 60 s target is missed.
+
+### Good: a delayed reassignment job
+
+**Approach**: Each offer schedules a job, for example on a delay queue, that reassigns the ride after 15 s.
+
+**Challenges**: An accept that arrives as the job fires races with the reassignment. You also need to cancel the job on accept.
+
+### Great: the claim's expiry drives the loop
+
+**Approach**: The 15 s claim expiry frees the driver, and the matcher's own timer moves to the next candidate. The rider sees "still looking" rather than a frozen screen. Repeated lapses mark the driver unavailable.
+
+**Challenges**: The accept must check the claim is still held, which the conditional update already does.
+
+### 4. How do you keep requests when a matcher crashes or demand jumps 10×?
+
+This tests availability. A concert ending sends 10 times the normal requests from one area within minutes.
+
+### Bad: match in memory, first come first served
+
+**Approach**: Each matcher instance keeps its open requests in memory and works through them.
+
+**Challenges**: A crash loses every open request on that instance. A spike past its capacity also drops requests.
+
+### Good: a queue per region
+
+**Approach**: Requests go to a durable queue, such as Kafka, partitioned by region. The matcher commits the offset only after a match or a final "no driver".
+
+**Challenges**: One hot region forms a backlog, and requests at the head block those behind them.
+
+### Great: a queue plus a durable workflow
+
+**Approach**: Each ride's offer loop runs as a durable workflow, for example in Temporal. Its timers and retries survive a crash. The regional queue still absorbs the spike.
+
+**Challenges**: A workflow engine is one more system to run. For a short offer loop, the queue alone is often enough.
+
+### Level expectations
+
+**Mid** (about 80% breadth, 20% depth). Builds the flow from fare to match with an in-memory geo index, and states that a driver never holds two rides. The interviewer drives the deep dives. The bar is Good on locations; the atomic claim may need prompting.
+
+**Senior** (about 60/40). Raises the write rate from the estimate, ranks by ETA and offers one driver at a time, unprompted. Reaches Great on locations and on double assignment, and Good on durable requests.
+
+**Staff** (about 40/60). Drives the session and takes three deep dives to Great, including the silent driver. Raises adaptive update rates, hot cells, and the crashed-matcher scenario unprompted, and says when one PostGIS database is enough.
 """
 [[steps.points]]
 id = "dd-lock"
@@ -204,22 +373,34 @@ level = "staff"
 id = "dd-rebuild"
 text = "The location index is rebuildable from the next updates; traces written asynchronously"
 level = "senior"
+[[steps.points]]
+id = "dd-durable-match"
+text = "Ride requests survive a matcher crash and demand spikes (a queue per region, or a durable workflow)"
+level = "senior"
+[[steps.points]]
+id = "dd-adaptive-loc"
+text = "Location update rate adapted on the device by driver state and motion to shrink the firehose"
+level = "staff"
 
 [[probes]]
 question = "Why not store every location update in Postgres?"
-answer = "1.25M writes a second of data that is stale in four seconds; a durable database would be the bottleneck and gains nothing. Keep only the latest position in memory and write trip traces asynchronously in batches."
+answer = "It is 1.25M writes a second of data that is stale in four seconds. A durable database would be the bottleneck and gains nothing. Keep the latest position in memory and write trip traces asynchronously in batches."
 
 [[probes]]
 question = "Two matchers pick the same driver for two riders in the same second. What happens?"
-answer = "Both try to take the driver's offer lock (SET NX with a 10-second expiry, or UPDATE drivers SET status='offered' WHERE id=… AND status='available'); exactly one succeeds, the other moves to its next candidate."
+answer = "Both try to take the driver's claim, with SET NX and a 15-second expiry or a conditional UPDATE. Exactly one succeeds. The other moves to its next candidate."
 
 [[probes]]
 question = "A rider is near the edge of two location shards. How do you still find drivers across the line?"
-answer = "Query by cells, not by shard: compute the cells covering the search radius (the cell and its neighbours) and send each cell's query to whichever shard owns it, then merge and rank the results."
+answer = "Query by cells, not by shard. Compute the cells covering the search radius and send each cell's query to the shard that owns it. Then merge and rank the results."
 
 [[probes]]
 question = "The nearest driver by distance is 400 m away but across a river with the bridge 3 km off. How does your design avoid offering them first?"
-answer = "Distance only builds the candidate list from the nearby cells; the ranking uses ETAs from a routing service on the road network, computed for the short list only (say the 20 nearest), so the driver across the river ranks below a farther driver on the right side."
+answer = "Distance only builds the candidate list from nearby cells. Ranking uses ETAs from a routing service on the road network, for the 20 nearest only. The driver across the river then ranks below a farther driver on the right side."
+
+[[probes]]
+question = "The matching service instance handling 300 open requests crashes. What do those riders see?"
+answer = "If requests lived only in its memory, they are lost and riders wait forever. With a regional queue, the offset is committed only after a match, so a new instance picks up the 300. The ride's stored status and the expiring driver claim prevent double offers."
 
 [[sources]]
 title = "H3: tables of cell statistics across resolutions"
@@ -237,7 +418,7 @@ note = "why hexagons; supply and demand per hexagon for pricing"
 title = "InfoQ: Uber's real-time market platform (QCon London 2015)"
 kind = "article"
 url = "https://www.infoq.com/news/2015/03/uber-realtime-market-platform"
-note = "dispatch sharded by S2 cells, Ringpop"
+note = "dispatch sharded by ~3.31 km² S2 cells, Ringpop (consistent hash ring, SWIM), ETA including drivers finishing trips"
 
 [[sources]]
 title = "Ringpop"

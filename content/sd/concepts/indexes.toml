@@ -2,50 +2,71 @@ title = "Indexes"
 group = "core"
 order = 2
 minutes = 17
-lede = "A sorted structure beside a table that turns a full scan into a few page reads, at the cost of slower writes and more storage. Choosing indexes from the queries, reading a query plan, and knowing the special kinds are what separate a design that works on day one from one that works at a billion rows."
+lede = "A sorted structure beside a table that turns a full scan into a few page reads, at the cost of slower writes and more storage. Three skills separate a design that works on day one from one that works at a billion rows. You choose indexes from the queries, read the query plan, and know the special kinds."
 say = "An index on (user_id, created_at desc) serves 'a user's newest links' as one range scan."
 related = ["data-modeling", "postgres", "storage-engines", "elasticsearch", "proximity-search"]
 credit = "The points on what to index and what indexes cost draw on the \"Use good indices\" notes in [The System Design Primer](https://github.com/donnemartin/system-design-primer#sql-tuning) by Donne Martin, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The rest is written for anneal."
 
 summary = [
-  "An index is a **sorted copy** of some columns pointing at rows: lookups and ranges read a few pages instead of the table.",
-  "Composite indexes follow the **leftmost prefix**: equality columns first, then the range or sort column.",
-  "**Covering, partial and expression** indexes make hot queries cheaper still.",
-  "Every index **slows every write**; index the hot queries, measure with `EXPLAIN ANALYZE`.",
-  "Special data gets special indexes: **GIN** for JSON and text, **GiST** for geometry, **BRIN** for huge append-only tables.",
+  "An index is a sorted copy of some columns pointing at rows. Lookups and ranges read a few pages instead of the table.",
+  "Composite indexes follow the leftmost prefix: equality columns first, then the range or sort column.",
+  "Covering, partial and expression indexes make hot queries cheaper still.",
+  "Every index slows every write. Index the hot queries, and measure with `EXPLAIN ANALYZE`.",
+  "Special data gets special indexes: GIN for JSON and text, GiST for geometry, BRIN for huge append-only tables.",
 ]
 
 [[sections]]
 heading = "B-tree"
 body = """
-The default in Postgres and MySQL. Keys are kept sorted in a shallow tree of pages (three or four levels for millions of rows), so a lookup or a range reads a handful of pages. Good for equality, ranges, sorting and prefixes of a composite key.
+The **B-tree** is the default index in Postgres and MySQL. It keeps keys sorted in a shallow tree of pages, three or four levels for millions of rows. A lookup or a range reads a handful of pages. It serves equality, ranges, sorting and prefixes of a composite key.
 
-Each page holds hundreds of keys, so the tree is wide and shallow: with 300 keys per page, three levels index 27 million rows and four index 8 billion. The top levels stay in memory, so a lookup usually costs one or two disk reads.
+Each page holds hundreds of keys, so the tree is wide and shallow. With 300 keys per page, three levels index 27 million rows and four index 8 billion. The top levels stay in memory, so a lookup usually costs one or two disk reads.
 """
 
 [[sections]]
 heading = "Composite keys"
 body = """
-An index on `(user_id, created_at)` serves "by user" and "by user, newest first", but not "by created_at" alone: the leftmost column has to be used. Put the equality column first, then the range or sort column.
+A composite index follows the **leftmost prefix**: a query must constrain its first column to use it. An index on `(user_id, created_at)` serves "by user" and "by user, newest first", but not "by created_at" alone. Put the equality column first, then the range or sort column.
+
+The table shows which queries that index serves:
 
 | Query | Uses `(user_id, created_at)`? |
 |---|---|
 | `WHERE user_id = 7` | yes (leftmost prefix) |
 | `WHERE user_id = 7 ORDER BY created_at DESC LIMIT 20` | yes: one range scan, already sorted, stops after 20 |
 | `WHERE user_id = 7 AND created_at > now() - interval '7 days'` | yes |
-| `WHERE created_at > now() - interval '7 days'` | no (the leading column is not constrained) |
+| `WHERE created_at > now() - interval '7 days'` | no: the leading column is unconstrained (see skip scan below) |
 | `WHERE user_id IN (7, 8) ORDER BY created_at` | partly: two ranges that must be merged and sorted |
 
-**Rule of thumb**: equality columns first (most selective first among them), then one range or sort column. Columns after a range condition cannot narrow the scan further.
+Postgres 18 can **skip scan** the `created_at`-only query, but it pays off only when `user_id` has few distinct values.
+
+So the rule of thumb is equality columns first, the most selective first among them, then one range or sort column. Columns after a range condition cannot narrow the scan further.
 """
 
 [[sections]]
 heading = "Making hot queries cheaper"
 body = """
-- **Covering index**: include every column the query reads, so it is answered from the index without visiting the table (an *index-only scan*). In Postgres: `CREATE INDEX ON links (user_id, created_at DESC) INCLUDE (code, title);`. Postgres can skip the table only for pages its visibility map marks all-visible, so frequent vacuuming matters.
-- **Partial index**: index only the rows queries look at. `CREATE INDEX ON jobs (run_at) WHERE status = 'pending';` stays tiny even when millions of finished jobs sit in the table.
-- **Expression index**: index a computed value. `CREATE INDEX ON users (lower(email));` serves `WHERE lower(email) = $1`; a plain index on `email` would not.
-- **Unique index**: enforces uniqueness and serves lookups; a partial unique index can say "one active subscription per user".
+Four kinds of index make a hot query cheaper than a plain B-tree does. Each one trades a narrower index for a specific query.
+
+### Covering index
+
+A covering index includes every column the query reads. The query is then answered from the index without visiting the table, an *index-only scan*. In Postgres you add the extra columns with `INCLUDE`.
+
+It breaks when the table's pages are not marked all-visible. Postgres can skip the table only for pages its visibility map marks all-visible, so frequent vacuuming matters. Use it when a hot query reads a few columns.
+
+### Partial index
+
+A partial index holds only the rows queries look at. An index on `jobs (run_at) WHERE status = 'pending'` stays tiny even when millions of finished jobs sit in the table. Use it when queries look at a small, fixed share of the rows, as a job queue does.
+
+### Expression index
+
+An expression index stores a computed value. An index on `lower(email)` serves `WHERE lower(email) = $1`, and a plain index on `email` would not. Use it when the query filters on a function of a column.
+
+### Unique index
+
+A unique index enforces uniqueness and serves lookups. A partial unique index can say "one active subscription per user". Use it when a rule about duplicates belongs in the database.
+
+The three index definitions below serve a user's newest links, the job queue and a case-insensitive login:
 
 ```sql title=hot_queries.sql
 -- a user's newest links, answered from the index alone
@@ -73,25 +94,38 @@ SELECT code, title FROM links WHERE user_id = 7 ORDER BY created_at DESC LIMIT 2
 --          Heap Fetches: 0
 ```
 
-What to look for:
+Four signs in a plan point to an index problem:
 
-- **Seq Scan** on a big table for a selective query: a missing or unusable index.
-- **Index Scan** vs **Index Only Scan**: the second never touched the table (`Heap Fetches: 0`).
-- **Rows estimated vs actual** far apart: stale statistics (`ANALYZE`), or correlated columns the planner cannot see.
-- **Sort** above an index scan: the index order does not match `ORDER BY`.
+- `Seq Scan` on a big table for a selective query: a missing or unusable index.
+- `Index Scan` where an `Index Only Scan` would do: each row visits the table. `Heap Fetches: 0` means none did.
+- Rows estimated against actual, far apart: stale statistics (`ANALYZE`), or correlated columns the planner cannot see.
+- `Sort` above an index scan: the index order does not match `ORDER BY`.
 
-The planner skips an index when a query matches a large share of the table (say "status = 'active'" on 90% of rows): reading the whole table sequentially is then cheaper than jumping around through the index. Indexes pay off for **selective** conditions.
+The planner skips an index when a query matches a large share of the table, say "status = 'active'" on 90% of rows. Reading the whole table sequentially is then cheaper than jumping around through the index. Indexes pay off for conditions with high **selectivity**: they match a small share of rows.
 """
 
 [[sections]]
 heading = "Other kinds"
 body = """
-- **Hash**: equality only.
-- **LSM tree** (Cassandra, RocksDB): writes go to memory and are flushed and merged in sorted files; very fast writes, reads may check several files.
-- **Inverted index** (Elasticsearch): word to list of documents, for text search.
-- **Geospatial** (geohash, R-tree): points near a place.
+Beyond the B-tree, some workloads and data types need their own structure. Two of them have their own pages. An **inverted index** (Elasticsearch) maps each word to a list of documents, for text search. A geospatial index (geohash, R-tree) finds points near a place.
 
-Postgres has several built-in index types beyond the B-tree:
+### LSM tree
+
+An LSM tree (Cassandra, RocksDB) turns writes into sequential appends to sorted files. Writes go to memory, then are flushed and merged in sorted files. They never update pages in place, so writes are fast and cheap.
+
+The cost moves to reads, which may check several files, and to background compaction. Use it when the workload is write-heavy.
+
+### Secondary indexes on sharded data
+
+Once data is sharded, an index on another column comes in two kinds. A local index lives inside each shard, so a query without the shard key asks every shard. A global index is partitioned by the indexed value, so one shard answers.
+
+The cost of the global index is consistency: it is a separate copy updated asynchronously. DynamoDB's global secondary indexes support only eventually consistent reads. Its local ones allow strong reads but must be created with the table.
+
+Use local indexes for a rare query, where scatter-gather is fine, and a global index for a hot one.
+
+### Postgres index types
+
+Postgres has several built-in index types beyond the B-tree, each for a shape of data:
 
 | Type | For | Example |
 |---|---|---|
@@ -101,22 +135,59 @@ Postgres has several built-in index types beyond the B-tree:
 | BRIN | huge tables whose physical order follows a column (time-series, logs) | a few kilobytes summarising each block range of an append-only `events` table |
 | hash | equality only | rarely better than a B-tree |
 
-**MySQL InnoDB** stores the table itself as a B-tree ordered by the primary key (a **clustered index**); every secondary index stores the primary key, so a secondary lookup is two tree walks and a long primary key makes every index bigger. A random UUID primary key also scatters inserts across the tree; a time-ordered key appends.
+Pick the type by what the query asks: containment goes to GIN, distance and overlap to GiST.
+
+### Clustered index (InnoDB)
+
+MySQL InnoDB stores the table itself as a B-tree ordered by the primary key, a **clustered index**. Every secondary index stores the primary key, so a secondary lookup is two tree walks.
+
+The cost is that a long primary key makes every index bigger. A random UUID primary key also scatters inserts across the tree, while a time-ordered key appends. Use a short, time-ordered primary key.
 """
 
 [[sections]]
 heading = "The cost"
 body = """
-Every index is updated on every write. A write-heavy table with ten indexes writes ten times. Index what the hot queries need, nothing more.
+Every index is updated on every write. An insert into a table with ten indexes makes eleven writes: the row and ten index entries. Index what the hot queries need, nothing more.
 
-- **Writes**: each insert updates every index; an update that changes an indexed column rewrites index entries too. (Postgres can skip index updates for an update that changes no indexed column and fits on the same page: a HOT update.)
-- **Space and memory**: indexes compete with data for the cache; an index that does not fit in memory loses much of its speed.
-- **Building on a live table**: a plain `CREATE INDEX` blocks writes to the table while it builds; `CREATE INDEX CONCURRENTLY` (Postgres) builds without blocking writes, more slowly, and cannot run inside a transaction.
-- **Bulk loads**: loading millions of rows is often faster with indexes dropped and rebuilt afterwards.
-- **Unused indexes**: find them (Postgres: `pg_stat_user_indexes.idx_scan = 0`) and drop them.
+The cost shows up in four places:
+
+- Writes: each insert updates every index. An update that changes an indexed column rewrites index entries too.
+- Space and memory: indexes compete with data for the cache. An index that does not fit in memory loses much of its speed.
+- Bulk loads: loading millions of rows is often faster with indexes dropped and rebuilt afterwards.
+- Unused indexes: find them (Postgres: `pg_stat_user_indexes.idx_scan = 0`) and drop them.
+
+Postgres can skip index updates for an update that changes no indexed column and fits on the same page. This is a HOT update.
+
+> [!WARNING]
+> A plain `CREATE INDEX` blocks writes to the table while it builds. On a live table use `CREATE INDEX CONCURRENTLY` (Postgres). It builds without blocking writes, more slowly, and cannot run inside a transaction.
+
+Write amplification can decide which database you run, as it did at Uber.
+
+> [!ASIDE]
+> Uber cited index write amplification when it moved from Postgres to MySQL in 2016. Postgres indexes point at a row version's physical location. So an update to one indexed field had to reach all 12 of a table's indexes. The extra writes also flowed into physical replication, which used costly cross-country bandwidth.
+"""
+
+[[sections]]
+heading = "In the interview"
+body = """
+Raise indexes whenever you write down a hot query or a data model. A strong answer says, for each hot query:
+
+1. The index that serves it, column order included.
+2. Whether it covers the query, or needs the table.
+3. Whether a partial index can keep it small.
+4. The write cost on the tables it slows.
+5. Local against global, once the data is sharded.
+6. How you build it on a live table.
 
 > [!INTERVIEW]
-> For each hot query in your design, name the index that serves it, column order included, and say whether it covers the query.
+> What separates levels. Mid: "add an index on user_id". Senior: the composite order, covering columns, and the write cost. Staff: local against global indexes once data is sharded, and how to build one on a live table.
+
+Expect probes on the plan and on operations:
+
+- "Why does the planner ignore your index?" The condition is not selective, so reading the whole table sequentially is cheaper. Check the row estimates against the actual counts.
+- "How do you add that index to a live table?" With `CREATE INDEX CONCURRENTLY`, which builds without blocking writes. It is slower and cannot run inside a transaction.
+
+Skip the extra index when the table is write-heavy and no hot query needs it, or when the condition matches most rows.
 """
 
 [[checks]]
@@ -125,19 +196,23 @@ answer = "A B-tree is sorted by its leftmost column first, so user_id is scatter
 
 [[checks]]
 prompt = "Why do LSM trees suit write-heavy workloads?"
-answer = "Writes go to memory and are flushed sequentially to sorted files, never updating pages in place on disk, so writes are cheap; the cost moves to reads (several files) and background compaction."
+answer = "Writes go to memory and are flushed sequentially to sorted files. They never update pages in place on disk, so writes are cheap. The cost moves to reads (several files) and background compaction."
 
 [[checks]]
 prompt = "A jobs table has 50 million finished rows and a few thousand pending ones. The worker runs WHERE status = 'pending' ORDER BY run_at LIMIT 100. What index do you add?"
-answer = "A partial index on run_at WHERE status = 'pending'. It holds only the pending rows, so it stays tiny and in memory, and it is already sorted by run_at, so the query reads the first 100 entries and stops."
+answer = "A partial index on run_at WHERE status = 'pending'. It holds only the pending rows, so it stays tiny and in memory. It is already sorted by run_at, so the query reads the first 100 entries and stops."
 
 [[checks]]
 prompt = "EXPLAIN shows a Seq Scan for WHERE status = 'active' even though status is indexed. Is that a bug?"
-answer = "Probably not: if most rows are active, the condition is not selective, and reading the whole table sequentially is cheaper than following the index to most of its pages. Indexes pay off for conditions that match a small share of rows; check the row estimates, and only worry if the estimate is far from the actual count."
+answer = "Probably not. If most rows are active, the condition is not selective. Reading the whole table sequentially is then cheaper than following the index to most of its pages. Indexes pay off for conditions that match a small share of rows. Check the row estimates, and only worry if the estimate is far from the actual count."
 
 [[checks]]
 prompt = "Why does a long random primary key hurt every index in MySQL InnoDB?"
-answer = "InnoDB clusters the table by primary key and stores the primary key in every secondary index entry, so a long key makes every index larger; and random keys insert at random places in the clustered B-tree, causing page splits and poor cache use, whereas time-ordered keys append at the end."
+answer = "InnoDB clusters the table by primary key and stores the primary key in every secondary index entry. So a long key makes every index larger. Random keys also insert at random places in the clustered B-tree, which causes page splits and poor cache use. Time-ordered keys append at the end."
+
+[[checks]]
+prompt = "Orders are sharded by customer_id. A new feature needs 'orders with status = disputed, newest first' across all customers. Compare a local index on each shard with a global index on status."
+answer = "A local index (status, created_at) on each shard is updated in the same write, so it is always consistent. But the query must ask every shard and merge the results. This is scatter-gather, as slow as the slowest shard. A global index partitioned by status sends the query to one place. But it is a separate copy updated asynchronously, so a just-disputed order may be missing for a moment. Each write now also touches two partitions. For a rare admin query, scatter-gather over local indexes is usually fine. For a hot one, use the global index."
 
 [[terms]]
 term = "B-tree"
@@ -201,6 +276,24 @@ kind = "docs"
 url = "https://www.postgresql.org/docs/current/sql-createindex.html"
 
 [[sources]]
+title = "Uber: Why Uber Engineering switched from Postgres to MySQL (2016)"
+kind = "article"
+url = "https://www.uber.com/blog/postgres-to-mysql-migration/"
+note = "write amplification across 12 indexes and in physical replication"
+
+[[sources]]
+title = "PostgreSQL 18: multicolumn indexes"
+kind = "docs"
+url = "https://www.postgresql.org/docs/18/indexes-multicolumn.html"
+note = "skip scan when the leading column has few distinct values"
+
+[[sources]]
+title = "Amazon DynamoDB: secondary indexes"
+kind = "docs"
+url = "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/SecondaryIndexes.html"
+note = "global indexes are eventually consistent; local ones share the partition key"
+
+[[sources]]
 title = "MySQL: clustered and secondary indexes"
 kind = "docs"
 url = "https://dev.mysql.com/doc/refman/8.4/en/innodb-index-types.html"
@@ -221,3 +314,8 @@ note = "what to index and what it costs (CC BY 4.0)"
 name = "btree-index"
 after = "B-tree"
 caption = "A lookup walks a few levels of sorted pages instead of scanning every row."
+
+[[figures]]
+name = "lsm-tree"
+after = "Other kinds"
+caption = "Writes fill the memtable, which flushes to sorted files; compaction merges them."

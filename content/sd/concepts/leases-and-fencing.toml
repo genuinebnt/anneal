@@ -2,13 +2,13 @@ title = "Leases, locks and fencing tokens"
 group = "distributed"
 order = 6
 minutes = 18
-lede = "A distributed lock is really a lease: ownership that expires unless renewed. Because a holder can pause and wake up after its lease ran out, safety comes from a fencing token that the protected resource checks, not from the lock alone."
-say = "Workers take a lease on the job from etcd; the lease's revision is a fencing token sent with every write to storage, which rejects any token older than the last one it saw."
+lede = "A distributed lock is really a lease: ownership that expires unless renewed. A holder can pause and wake up after its lease ran out. So safety comes from a fencing token that the protected resource checks, not from the lock alone."
+say = "Workers take a lease on the job from etcd. The lock key's revision is a fencing token sent with every write to storage. Storage rejects any token older than the last one it saw."
 related = ["coordination-services", "consensus-raft", "clocks-and-ordering", "contention", "isolation-anomalies"]
 
 summary = [
   "A distributed lock must **expire**, or a crashed holder blocks everyone forever: that makes it a **lease**.",
-  "A holder can **pause past its lease** (GC, VM migration, slow disk) and wake up still believing it holds the lock; no lock service can stop that alone.",
+  "A holder can **pause past its lease** (GC, VM migration, slow disk) and wake up still believing it holds the lock. No lock service can stop that alone.",
   "**Fencing**: every grant carries a token that only grows, and the **resource rejects** writes with a token older than the newest it has seen.",
   "Say whether a lock is for **efficiency** (a rare double is harmless) or **correctness** (it must never happen); only the second needs consensus and fencing.",
   "For one row or one object, the database's own **conditional write** is often the whole lock.",
@@ -17,40 +17,52 @@ summary = [
 [[sections]]
 heading = "Why locks become leases"
 body = """
-A lock held by a process that crashes would block everyone forever, so a distributed lock always carries a **time limit**: the holder owns it for, say, 10 seconds and must renew before then. That is a **lease**. If the holder dies, the lease expires and someone else can take it.
+Locks come up in interviews as "only one worker may run this job", "only one buyer may hold this seat", "elect a leader". The probe that separates levels: what happens when the holder pauses?
 
-Gray and Cheriton introduced leases in 1989 for keeping file caches consistent: a server promises a client that the data will not change without warning for a term, and a failed or unreachable client costs at most one term of waiting. Their analysis made the trade explicit:
+A lock whose holder crashes would block everyone forever. So a distributed lock always carries a time limit: the holder owns it for, say, 10 seconds and must renew before then. That is a **lease** (Gray and Cheriton, 1989): a dead holder costs at most one term of waiting.
 
-- **Short leases** recover quickly from a dead holder but cost renewal traffic and make a slow network look like a lost lease.
-- **Long leases** are cheap to keep but leave the resource unowned for longer after the holder dies.
+| Lease length | Gains | Costs |
+|---|---|---|
+| short | quick recovery from a dead holder | renewal traffic; a slow network looks like a lost lease |
+| long | cheap to keep | the resource stays unowned longer after the holder dies |
 
-Leases need **no synchronised clocks**, only clocks that run at about the same **rate**. The holder starts its own countdown when it *sends* the request (so the network delay only shortens its view of the lease) and stops a little early to allow for drift; the service waits the full term, measured from when it granted it. Redis's lock documentation spells out the same rule for Redlock: the validity is the lease time minus the time spent acquiring it, minus a margin for drift.
+Leases need **no synchronised clocks**, only clocks that run at about the same **rate**. The holder starts its countdown when it *sends* the request, and stops a little early to allow for drift. The service waits the full term from when it granted it. Redis's Redlock uses the same rule: validity is the lease time minus the time spent acquiring, minus a margin for drift.
 """
 
 [[sections]]
 heading = "The paused holder"
 body = """
-1. Client 1 takes the lease (10 s) and starts writing a file.
-2. Client 1 stops for 15 s: a garbage-collection pause, a VM migration, a slow disk.
-3. The lease expires; client 2 takes it and writes the file.
-4. Client 1 wakes up, still believing it holds the lease, and writes too. The file is now corrupt.
+A lease protects nothing on its own, because the holder cannot tell that time passed while it was stopped. Follow one pause:
 
-Checking "do I still hold it?" before writing does not help: the pause can happen right after the check. **No lock service can prevent this on its own.**
+:::steps A paused holder corrupts the file
+- client 1 | takes the lease (10 s, token 33) | It starts writing a file.
+- client 1 | stops for 15 s | A garbage-collection pause, a VM migration, a slow disk. It does not know it stopped.
+- lock service | lease expires at 10 s | Client 2 takes the lease (token 34) and writes the file.
+- client 1 | wakes at 15 s and writes | It still believes it holds the lease. The file is now corrupt.
+:::
 
-The pauses are real. Stop-the-world garbage collection, a VM being live-migrated, the process being swapped out, a `SIGSTOP`, a write blocked on a full disk or a slow network file system, or a packet delayed in a queue: each can stop a thread for seconds between two lines of code, and none of them tells the thread it was stopped.
+Checking "do I still hold it?" before writing does not help: the pause can come right after the check. **No lock service can prevent this on its own.**
+
+Many things can stop a thread for seconds between two lines of code, without the thread noticing:
+
+- stop-the-world GC, VM live migration, swapping, `SIGSTOP`;
+- a write blocked on a slow disk;
+- a delayed packet.
+
+> [!ASIDE]
+> Kleppmann, on exactly this scenario: "This bug is not theoretical: HBase used to have this problem". He also notes that stop-the-world GC pauses have sometimes lasted several minutes. ([How to do distributed locking](https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html))
 """
 
 [[sections]]
 heading = "Fencing tokens"
 body = """
-Every time the lease is granted, the lock service hands out a **token that only increases** (33, then 34). The client sends the token with every write, and the **resource** (the storage or database) remembers the highest token it has accepted and **rejects anything lower**.
+Every time the lease is granted, the lock service hands out a **token that only increases** (33, then 34). The client sends the token with every write. The **resource** (the storage or database) remembers the highest token it has accepted and **rejects anything lower**.
 
 In the story above, client 2 writes with token 34; client 1 wakes and writes with 33, and storage rejects it. Safety now rests on the resource's check, which is not affected by pauses.
 
-- etcd: the key's revision; ZooKeeper: the zxid or znode version; a database: a version column in a conditional update (`UPDATE … WHERE token < :new`).
+Each store already has such a number. In etcd it is the lock key's revision, in ZooKeeper the zxid or znode version. In a database it is a version column checked by a conditional update (`UPDATE … WHERE fence <= :token`).
 
-The whole mechanism, run as the story above (a 10-second lease, a pause until 15 s):
-
+:::deeper The mechanism in code, run as the story above (10 s lease, pause until 15 s) | 2 min
 ```rust title=fencing.rs hl=29-31
 /// The lock service: grants a lease for `ttl` milliseconds and, with every grant, a token that only grows.
 pub struct LockService {
@@ -94,8 +106,9 @@ impl Storage {
 |---|---|---|
 | without the check | accepted | client 1's first half, client 2's file, client 1's second half: corrupt |
 | with the check | `token 33 is older than 34` | client 2's file stands |
+:::
 
-In a relational database the check is one conditional statement. Run on Postgres 18, client 2's write with 34 updated the row and client 1's late write with 33 updated **0 rows**:
+In a relational database the check is one conditional statement. Run on Postgres 18, client 2's write with 34 updated the row and client 1's late write with 33 updated 0 rows:
 
 ```sql title=fenced_write.sql
 UPDATE files SET body = 'from client 2', fence = 34 WHERE name = 'report' AND fence <= 34;  -- UPDATE 1
@@ -108,75 +121,132 @@ The application treats "0 rows" as "you no longer hold the lock" and stops.
 [[sections]]
 heading = "Where the token comes from"
 body = """
-The token must come from the same place that grants the lease, and that place must never hand out the same or a smaller number twice, even across its own failures. Consensus stores do this naturally, because every change gets the next index in a replicated log.
+The token must come from the same place that grants the lease. That place must never hand out the same or a smaller number twice, even across its own failures. Consensus stores do this naturally, because every change gets the next index in a replicated log.
+
+Four common sources compare as follows:
 
 | Service | The lease | The token |
 |---|---|---|
-| etcd | a lease with a TTL, kept alive by the client (the Go client's session defaults to 60 s); each contender writes a key under the lock's prefix, the key with the lowest creation revision holds the lock, and each waiter watches only the key just before its own | the key's revision |
-| ZooKeeper | an ephemeral sequential znode that disappears with the client's session; the lowest sequence number holds the lock and each waiter watches its predecessor | the znode's version or the transaction id (zxid) |
-| Chubby | locks held through a session with keep-alives | a **sequencer**: the lock's name, mode and generation number, which servers can check |
-| a database row | a lease column (`locked_until`) set with a conditional update | a version column incremented by the same update |
+| etcd | a TTL lease the client keeps alive (60 s default in Go) | the lock key's revision |
+| ZooKeeper | an ephemeral sequential znode, gone with the session | the znode version or zxid |
+| Chubby | a session with keep-alives | a **sequencer**: lock name, mode, generation number |
+| a database row | a `locked_until` column set by a conditional update | a version column bumped by that update |
 
-Watching only the predecessor means a release wakes one waiter, not all of them: no thundering herd.
+etcd and ZooKeeper queue contenders the same way. Each writes its own key under the lock's prefix, and the lowest creation revision or sequence number holds the lock. Each waiter watches only the key just before its own, so a release wakes one waiter, not all of them: no thundering herd.
 
-**When the resource cannot check a token** (an old service, a third-party API), the options are weaker. Chubby added a **lock-delay**: when a holder fails rather than releasing, nobody else may take the lock for a period the client chooses, up to one minute, so delayed messages from the old holder probably arrive first. Probably is the word: it lowers the risk, it does not remove it. The better fix is to make the operation itself safe to repeat or conditional (an idempotency key, a compare-and-set on a version).
+When the resource cannot check a token (a third-party API), your options are weaker. Chubby's **lock-delay** is one: when a holder fails rather than releasing, nobody may take the lock for a while. The client chooses the period, up to one minute, so the old holder's delayed messages probably land first. That lowers the risk without removing it; better to make the operation safe to repeat or conditional (an idempotency key, a compare-and-set on a version).
 """
 
 [[sections]]
 heading = "Choosing a lock"
 body = """
+Pick the simplest lock that fits, then move up one step at a time. The question at each step is what a duplicate costs.
+
 | Purpose | Choice |
 |---|---|
-| efficiency (avoid doing work twice; an occasional double is harmless) | a Redis `SET key value NX PX 10000` lease is fine |
-| correctness (two holders would corrupt data or double-charge) | a consensus store (etcd, ZooKeeper) **plus** fencing tokens checked by the resource |
-| one row or seat | often no lock service at all: a conditional write or `SELECT … FOR UPDATE` in the database |
+| efficiency (an occasional double is harmless) | a Redis `SET key value NX PX 10000` lease |
+| correctness (two holders corrupt data or double-charge) | a consensus store (etcd, ZooKeeper) plus fencing tokens |
+| one row or seat | no lock service: a conditional write or `SELECT … FOR UPDATE` |
 
-> [!NOTE]
-> Redlock (taking a Redis lock on a majority of independent nodes) was debated publicly: it depends on bounded clock drift and pauses and produces no fencing token, so it does not make a correctness lock safe.
+Most designs need only the first or last row. The options below explain each.
 
-**The single-instance Redis lock**, as Redis documents it: `SET resource random_value NX PX 30000` takes the lock only if nobody holds it, with a 30-second expiry; the random value identifies the holder, so releasing deletes the key **only if it still holds that value** (`DELEX key IFEQ value` from Redis 8.4, or a short Lua script on older versions). Without that check a client whose lease already expired would delete the next holder's lock.
+### A conditional write in the database
 
-**Redlock** runs the same `SET` on N independent Redis primaries (five in the documentation's example) and counts the lock as held if a majority accepted it and the time spent acquiring it was well under the lease. Martin Kleppmann argued in 2016 that this is unsafe for correctness: it assumes bounded pauses, network delays and clock jumps, and it produces no fencing token. Salvatore Sanfilippo (antirez), Redis's author, replied that the assumptions are reasonable in practice. Redis's documentation links both and, for anyone who needs correctness, says to implement fencing tokens, and warns that Redis expires keys by the wall clock rather than a monotonic one, so a clock change can hand one lock to two processes.
+The database row is the lock: an `UPDATE … WHERE` that matches only if nobody holds it. It has no lease to expire and no extra service to run. It breaks when the protected thing is not one database row, such as a file or a job on another system. Use it when the state already lives in one database.
+
+### A Redis lease
+
+A single Redis key with an expiry is a lease for efficiency. Redis documents it in three steps:
+
+1. `SET resource random_value NX PX 30000` takes the lock only if nobody holds it, with a 30-second expiry.
+2. The random value identifies the holder.
+3. Release deletes the key only if it still holds that value: `DELEX key IFEQ value` from Redis 8.4, or a short Lua script before that.
+
+Without the value check, a client whose lease already expired would delete the next holder's lock. It breaks when a primary fails over. Replication is asynchronous, so the lock key may not reach the promoted replica, and a second client takes the same lock. Use it when a duplicate costs only repeated work, such as a cron job that should usually run once.
+
+### Redlock
+
+Redlock runs the same `SET` on N independent Redis primaries (five in the documentation's example). The lock counts as held if a majority accepted it in well under the lease time. Martin Kleppmann argued in 2016 that it is unsafe for correctness: it assumes bounded pauses, network delays and clock jumps, and gives no fencing token. Antirez, Redis's author, replied that the assumptions are reasonable in practice.
+
+Redis's documentation links both and tells you to implement fencing tokens if you need correctness. It also warns that Redis expires keys by the wall clock, so a clock change can hand one lock to two processes. Use it when you want a Redis lock that survives one node's loss, and only for efficiency.
+
+### A consensus store plus a fencing token
+
+etcd or ZooKeeper grants the lease and a token that only grows; the resource checks the token on every write. The cost is a three- or five-node cluster and a resource that can check tokens. Use it when two holders would corrupt data or charge twice.
+
+> [!WARNING]
+> The most common mistake is "the lock makes it safe". A lease only says who should act; only the resource's token check stops a paused holder.
+
+Three smaller mistakes follow from it. Releasing with a plain `DEL` can free a lock that has already passed to someone else. Treating Redis with a replica as safe ignores asynchronous replication. Retrying a refused write with the old token ignores what the refusal means: you lost the lock, so stop.
 
 > [!INTERVIEW]
-> Say whether the lock is for efficiency or correctness; for correctness, name the fencing token and who checks it.
+> Say whether the lock is for efficiency or correctness; for correctness, name the fencing token and who checks it. Kleppmann frames every lock this way: it is "for efficiency or for correctness". If it fails, the first costs duplicated work; the second lets processes step on each other's toes.
+
+The figure contrasts the two database answers. Notice that the lock makes B wait, while the version check makes B redo its work.
 """
 
 [[sections]]
 heading = "In the interview"
 body = """
-1. **Do you need a lock at all?** One row, one seat, one object: a conditional write in the database is simpler and has no lease to expire.
-2. **Efficiency or correctness?** For efficiency (a cron job that should usually run once), a Redis lease with a TTL is enough. For correctness, a consensus store and a fencing token.
-3. **The lease's length**: long enough to cover normal work plus renewals, short enough that a dead holder does not stall the system; renew in the background at a third or half of the TTL.
-4. **Who checks the token**, and what the holder does when its write is refused (stop, do not retry with the old token).
+Raise a lock when the design says "only one": one worker per job, one buyer per seat, one leader. Say four things:
+
+1. Whether you need a lock at all: for one row, one seat or one object, a conditional write is simpler.
+2. Efficiency or correctness: a Redis lease for the first, a consensus store and a fencing token for the second.
+3. The lease's length: long enough for normal work, short enough that a dead holder does not stall the system. Renew at a third or half of the TTL.
+4. Who checks the token, and that a holder whose write is refused stops.
 
 > [!INTERVIEW]
-> "Only one scheduler may run a job. Each instance campaigns in etcd; the winner's key revision is the fencing token, the jobs table update includes `WHERE fence <= $token`, and a paused ex-leader's update matches no rows."
+> "Only one scheduler may run a job. Each instance campaigns in etcd, and the winner's key revision is the fencing token. The jobs table update includes `WHERE fence <= $token`. A paused ex-leader's update matches no rows."
+
+### Failures to plan for
+
+Four failures cover most follow-ups. The handling column is what you say.
+
+| Failure | What happens | Handling |
+|---|---|---|
+| holder pauses past its lease | a second holder writes; the first wakes and writes too | a fencing token; a refused write stops the holder |
+| holder crashes | nobody renews; the lease expires after its TTL (10 s here) | the next contender takes it; Chubby adds a lock-delay |
+| Redis primary fails over | the lock key may not reach the promoted replica | accept it for efficiency; consensus and fencing for correctness |
+| the Redis server's wall clock jumps | keys expire early; one lock goes to two processes | fencing tokens, NTP set up properly (Redis's advice) |
+
+Only the first row needs a new mechanism; the others are choices you state.
+
+### What gets probed
+
+"The lock holder pauses for 30 seconds in GC: what happens?" The lease expires, someone else takes the lock, and the paused holder still writes. A fencing token that the resource checks rejects that write.
+
+"The resource is a third-party API that cannot check tokens: now what?" Keep work short, use a lock-delay, and send an idempotency key. Or use a conditional operation the API offers, such as an ETag.
+
+Mid candidates stop at "the lease expires". Senior candidates name the fencing token and who checks it. Staff candidates ask whether the resource can check a token at all.
+
+### When not to use it
+
+Do not add a lock service for one database row; a conditional write is the lock. Do not use etcd and fencing for work where a duplicate only costs time: a Redis lease is enough.
 """
 
 [[checks]]
 prompt = "Client 1 holds a lease, pauses for longer than the lease, then writes. Client 2 already took the lease and wrote. How do fencing tokens stop client 1's write from doing damage?"
-answer = "Each grant comes with an increasing token (client 1 got 33, client 2 got 34). The storage records the highest token it has accepted; after client 2's write with 34 it rejects client 1's late write carrying 33, so the stale holder cannot overwrite."
+answer = "Each grant comes with an increasing token (client 1 got 33, client 2 got 34). The storage records the highest token it has accepted. After client 2's write with 34, it rejects client 1's late write carrying 33. The stale holder cannot overwrite."
 
 [[checks]]
 prompt = "When is a simple Redis SET NX lock good enough?"
-answer = "When it is only for efficiency: it prevents most duplicate work, and the rare case of two holders (after a failover or a pause) causes extra work but no corruption, such as two workers regenerating the same cache entry."
+answer = "When it is only for efficiency. It prevents most duplicate work. The rare case of two holders (after a failover or a pause) causes extra work but no corruption. An example: two workers regenerate the same cache entry."
 
 [[checks]]
 prompt = "A colleague proposes checking 'do I still hold the lease?' right before every write instead of using fencing tokens. Why is that not enough?"
-answer = "The pause can come between the check and the write: the check passes, the process stops for a GC pause or a VM migration, the lease expires and another client takes it, and then the write goes out. Only a check made by the resource at the moment it applies the write, against the newest token it has seen, closes that gap."
+answer = "The pause can come between the check and the write. The check passes, then the process stops for a GC pause or a VM migration. The lease expires and another client takes it. Then the write goes out. Only a check made by the resource at the moment it applies the write, against the newest token it has seen, closes that gap."
 
 [[checks]]
 prompt = "Why does a Redis lock store a random value, and why must the release compare it before deleting?"
-answer = "The value identifies the holder. A client whose lease expired during a pause may try to release a lock that now belongs to another client; deleting the key unconditionally would free someone else's lock. Releasing only if the stored value is still yours (DELEX in Redis 8.4, or a Lua script) prevents that."
+answer = "The value identifies the holder. A client whose lease expired during a pause may try to release a lock that now belongs to another client. Deleting the key unconditionally would free someone else's lock. Releasing only if the stored value is still yours (DELEX in Redis 8.4, or a Lua script) prevents that."
 
 [[checks]]
 prompt = "How does an etcd lock avoid waking every waiter when the holder releases, and what serves as its fencing token?"
-answer = "Each contender writes a key under the lock's prefix with its lease; the key with the lowest creation revision holds the lock, and each waiter watches only the key created just before its own, so a release wakes exactly one waiter. The holder's key revision only grows across grants, so it is the fencing token the resource checks."
+answer = "Each contender writes a key under the lock's prefix with its lease. The key with the lowest creation revision holds the lock. Each waiter watches only the key created just before its own, so a release wakes exactly one waiter. The holder's key revision only grows across grants, so it is the fencing token the resource checks."
 
 [[checks]]
 prompt = "The resource you protect is a third-party API that cannot check tokens. What can you still do?"
-answer = "Lower the risk and make repeats harmless: keep work under a lock short and well within the lease; use a lock-delay after a holder fails (as Chubby does) so its delayed requests probably land first; send an idempotency key so a duplicate request has no second effect; or use a conditional operation the API does offer (compare on a version or ETag). A plain lock alone cannot make it safe."
+answer = "Lower the risk and make repeats harmless. Keep work under a lock short and well within the lease. Use a lock-delay after a holder fails (as Chubby does), so its delayed requests probably land first. Send an idempotency key, so a duplicate request has no second effect. Or use a conditional operation the API does offer (compare on a version or ETag). A plain lock alone cannot make it safe."
 
 [[terms]]
 term = "Lease"
@@ -256,3 +326,8 @@ url = "https://zookeeper.apache.org/doc/current/recipes.html"
 name = "fencing-token"
 after = "Fencing tokens"
 caption = "A paused holder wakes after its lease expired; its write carries an old token and the storage refuses it."
+
+[[figures]]
+name = "lock-vs-version"
+after = "Choosing a lock"
+caption = "Lock and wait, or write with a version check and retry."

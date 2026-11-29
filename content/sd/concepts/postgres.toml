@@ -1,8 +1,8 @@
 title = "Postgres"
 group = "technology"
 order = 3
-minutes = 22
-lede = "The default relational database: transactions, joins, constraints and rich indexes, MVCC so readers never block writers, and a write-ahead log that makes commits durable and feeds replicas."
+minutes = 20
+lede = "The default relational database: transactions, joins, constraints and rich indexes. MVCC keeps readers from blocking writers, and a write-ahead log makes commits durable and feeds replicas. In most designs it is the system of record for users, orders, bookings and payments."
 say = "Postgres for links and users: a unique index on the code enforces no duplicates, and a primary with two streaming replicas carries the reads."
 related = ["indexes", "replication", "contention", "data-modeling", "storage-engines", "isolation-anomalies", "sharding"]
 
@@ -10,7 +10,7 @@ summary = [
   "Postgres is the default choice for a system of record: **ACID transactions**, constraints, joins and many index types. Start here unless the workload says otherwise.",
   "**MVCC**: an `UPDATE` writes a **new row version** and leaves the old one for readers who still need it, so readers never block writers. The cost is **bloat** that `VACUUM` must clean (measured: three full-table updates grew 13 MB to 54 MB).",
   "Every commit appends to the **write-ahead log** and flushes it; the same log feeds replicas and point-in-time recovery.",
-  "The default isolation is **Read Committed**, which does not stop lost updates or double booking by itself: use `FOR UPDATE`, a conditional `UPDATE`, a unique constraint, or `SERIALIZABLE` with retries.",
+  "The default isolation, **Read Committed**, does not stop lost updates or double booking. Use `FOR UPDATE`, a conditional `UPDATE`, a unique constraint, or `SERIALIZABLE` with retries.",
   "One primary takes all writes. Grow with **read replicas** (asynchronous, so lagging), a **connection pooler** (each connection is a process), **partitioning**, then sharding.",
 ]
 
@@ -18,100 +18,136 @@ summary = [
 [[sections]]
 heading = "Inside: the heap, MVCC and vacuum"
 body = """
-A table is a **heap** of 8 KB pages holding row versions ("tuples"). Each tuple carries a header with `xmin` (the transaction that created it) and `xmax` (the one that deleted or replaced it). A query takes a **snapshot**: it sees the versions created by transactions that committed before the snapshot and not yet deleted by one. That is MVCC, and it is why a long `SELECT` and a stream of `UPDATE`s do not block each other.
+A table is a **heap** of 8 KB pages holding row versions ("tuples"). Each tuple records `xmin` (the transaction that created it) and `xmax` (the one that deleted or replaced it). A query's **snapshot** sees versions committed before it started and not yet deleted. That is MVCC: a long `SELECT` and a stream of `UPDATE`s do not block each other.
 
-An `UPDATE` is an insert of a new version plus marking the old one dead. The old version stays until **vacuum** removes it once no snapshot can still see it. **Measured** (Postgres 16.15, 100,000 rows of about 130 bytes):
+An `UPDATE` inserts a new version and marks the old one dead; **vacuum** removes it once no snapshot can see it. **Measured** (Postgres 16.15, 100,000 rows of about 130 bytes):
 
 | step | table size |
 |---|---|
 | after inserting 100,000 rows | 13 MB |
 | after 3 updates of every row, no vacuum | 54 MB |
-| after plain `VACUUM` | 54 MB (the space is reusable, but not returned to the OS) |
-| after `VACUUM FULL` (rewrites the table, takes an exclusive lock) | 13 MB |
+| after plain `VACUUM` | 54 MB (space reusable, not returned to the OS) |
+| after `VACUUM FULL` (rewrites the table under an exclusive lock) | 13 MB |
 
-Three consequences for design:
+Postgres 19 adds `REPACK (CONCURRENTLY)`, which rewrites the table to reclaim that space without blocking reads or writes; it replaces `VACUUM FULL` and `CLUSTER`.
 
-- **Updates are not cheap in place.** A row updated a million times is a million dead versions waiting for vacuum. Counters that change on every request belong in Redis or a batched write, not in a hot row.
-- **Long transactions hold vacuum back.** An old snapshot, a forgotten `idle in transaction` session or a stalled replica with `hot_standby_feedback` keeps every newer dead version alive, and the table and indexes bloat. Set `idle_in_transaction_session_timeout`.
-- **Autovacuum must keep up.** It runs when dead rows exceed a fraction of the table (20% by default); on very large, busy tables lower `autovacuum_vacuum_scale_factor` for that table.
+What this means for design:
 
-**HOT updates.** If an update changes no indexed column and the new version fits on the same page, Postgres makes a **heap-only tuple** and does not touch the indexes at all, which saves a lot of write work. Free space on the page is the condition, and a full page (the default `fillfactor` is 100) leaves none. **Measured:** updating every row of a full table gave 31 HOT updates out of 400,000 across four passes; with `fillfactor = 70`, **45,000 of 100,000** were HOT on the first pass. When the updated column was itself indexed, **0** were. So an index on a frequently updated column has a hidden price on every update.
+- A hot row is expensive: a row updated a million times leaves a million dead versions. Counters bumped on every request belong in Redis or a batched write.
+- Long transactions hold vacuum back: an old snapshot, an `idle in transaction` session or a replica with `hot_standby_feedback` keeps every newer dead version alive. Set `idle_in_transaction_session_timeout`.
+- Autovacuum must keep up: a table is vacuumed after 50 + 20% of its rows are dead, capped at 100 million (`autovacuum_vacuum_max_threshold`). On large busy tables lower `autovacuum_vacuum_scale_factor` per table.
 
-Transaction ids are 32 bits and wrap around; vacuum "freezes" old rows to keep them visible forever. If autovacuum is blocked for too long, Postgres stops accepting writes near the limit to protect the data: a known production incident worth being able to name.
+### HOT updates
+
+An update that changes no indexed column and fits on the same page becomes a **heap-only tuple**. No index is touched. A full page (default `fillfactor` 100) leaves no room. Measured, HOT updates when updating every row:
+
+| Table | HOT updates |
+|---|---|
+| full pages (`fillfactor` 100), four passes | 31 of 400,000 |
+| `fillfactor = 70`, first pass | **45,000 of 100,000** |
+| the updated column is indexed | **0** |
+
+An index on a frequently updated column taxes every update.
+
+> [!WARNING]
+> Wraparound. Transaction ids are 32 bits, so vacuum must "freeze" old rows at least every 2 billion transactions. Postgres warns 100 million before the limit. Below 3 million it **refuses all writes** until a vacuum completes.
+
+Recovery means vacuuming the oldest tables while writes are refused, which can take hours on large tables.
+
+> [!ASIDE]
+> Sentry, 20 July 2015. A write-heavy Postgres with large tables hit wraparound protection and went read-only for most of a US working day. Autovacuum had been throttled by cost delay, only 3 workers ran, and one huge table never finished. Recovery came only after they truncated a large mapping table. They then ran 6 workers with no cost delay and a lower freeze age. ([Sentry post-mortem](https://blog.sentry.io/transaction-id-wraparound-in-postgres/))
 """
 
 [[sections]]
 heading = "The write-ahead log, durability and replication"
 body = """
-Every change is written to the **WAL** and flushed (`fsync`) before the commit returns; data pages are written later by the background writer and checkpoints. A crash replays the log from the last checkpoint. See the storage engines page for torn pages and `full_page_writes`.
+Every change is written to the **WAL** and flushed (`fsync`) before the commit returns; data pages are written later by the background writer and checkpoints. After a crash Postgres replays the WAL from the last checkpoint (storage engines page).
 
-- **`synchronous_commit = off`** returns before the flush: up to a few hundred milliseconds of commits can be lost in a crash, but the database stays consistent. A fair trade for non-critical events, never for payments.
-- **Streaming replication** ships WAL to replicas that replay it. By default it is **asynchronous**: a replica lags by the network plus replay time, and a promoted replica may lack the last commits. `synchronous_standby_names` makes a commit wait for a replica's flush, trading latency and availability for no loss.
-- **Reads from replicas see old data.** After a write, a read on a replica may not show it. Route "read your own writes" to the primary, or remember the WAL position (LSN) and wait for the replica to pass it.
-- **Replay conflicts.** A long query on a replica can be cancelled because replay needs to remove rows it still reads, unless `hot_standby_feedback` is on (which then delays vacuum on the primary).
-- **Logical replication** sends row changes by table. It carries data between major versions, to another system (Debezium reads it for change data capture), or into a different shape; physical replication copies the whole cluster byte for byte.
-- **Backups and point-in-time recovery**: a base backup plus archived WAL restores the database to any moment, such as the minute before a bad deploy. Test the restore; an untested backup is a hope.
+| Option | Gains | Costs |
+|---|---|---|
+| `synchronous_commit = off` | commits return before the flush | a crash loses the last few hundred ms of commits (data stays consistent); fine for non-critical events, never payments |
+| streaming replication (asynchronous, default) | read replicas, failover | replicas lag; a promoted replica may lack the last commits |
+| `synchronous_standby_names` | no loss on failover | every commit waits for a standby; a dead standby blocks commits |
+| logical replication | row changes per table: across major versions, into other systems (Debezium CDC) | more setup; DDL is not replicated |
+
+- Replica reads can be stale: send read-your-own-writes to the primary, or record the commit's WAL position (LSN) and make the replica wait for it. Postgres 19 adds `WAIT FOR LSN` on standbys for this.
+- Replay conflicts: a long replica query can be cancelled when replay must remove rows it reads. `hot_standby_feedback` prevents that but delays vacuum on the primary.
+- Point-in-time recovery: a base backup plus archived WAL restores to any moment, such as the minute before a bad deploy. Test the restore.
 """
 
 [[sections]]
 heading = "Transactions and isolation"
 body = """
-- **Read committed** (the default): each statement sees committed data; two transactions can both read a value and both write based on it.
-- **Repeatable read** / **serializable**: stronger; serializable aborts one of two conflicting transactions, which the app retries.
-- `SELECT … FOR UPDATE` locks the rows you read, the usual way to stop a double booking.
-- Constraints (unique, foreign keys, checks) are enforced by the database even when the code forgets.
+**Read Committed** (the default): each statement sees data committed before it began. Two transactions can both read a value and both write based on it: a lost update. **Repeatable Read** gives one snapshot for the whole transaction; Serializable also aborts one of two transactions whose combined effect no serial order could produce.
 
-The tools, from cheapest to strongest, for "only one of these two requests may win":
+The tools for "only one of two requests may win", cheapest first:
 
-1. **A conditional update**: `UPDATE seats SET holder = $1 WHERE id = $2 AND holder IS NULL`, then check the row count. One statement, atomic, no explicit lock.
-2. **A unique constraint** on the thing that must be unique (`(event_id, seat)`): the second insert fails with a unique violation you catch.
-3. **`SELECT … FOR UPDATE`** inside a transaction: later transactions wait for the lock. Add `NOWAIT` to fail at once or `SKIP LOCKED` to let workers take different rows (a job queue).
-4. **A version column** (optimistic): `UPDATE … SET …, version = version + 1 WHERE id = $1 AND version = $2`. Zero rows updated means someone else got there first; retry.
-5. **`SERIALIZABLE`**: Postgres detects dangerous patterns (serializable snapshot isolation) and aborts one transaction with SQLSTATE `40001`. Your code must retry the whole transaction.
+1. Conditional update: `UPDATE seats SET holder = $1 WHERE id = $2 AND holder IS NULL`, then check the row count. One atomic statement.
+2. Unique constraint on what must be unique (`(event_id, seat)`): the second insert fails with a unique violation. Postgres 19's `INSERT … ON CONFLICT DO SELECT` returns the existing row for get-or-create.
+3. `SELECT … FOR UPDATE` in a transaction: later transactions wait. `NOWAIT` fails at once; `SKIP LOCKED` lets workers take different rows (a job queue).
+4. Version column (optimistic): `UPDATE … SET …, version = version + 1 WHERE id = $1 AND version = $2`. Zero rows means someone else won; retry.
+5. `SERIALIZABLE`: serializable snapshot isolation aborts one transaction with SQLSTATE `40001`; the code must retry the whole transaction.
 
-Deadlocks happen when two transactions lock rows in opposite orders; Postgres detects them after `deadlock_timeout` (1 s) and aborts one. Lock rows in a consistent order. The contention and isolation anomalies pages show these running.
+Deadlocks come from locking rows in opposite orders; Postgres detects them after `deadlock_timeout` (1 s) and aborts one. Lock in a consistent order. The contention and isolation anomalies pages run these.
 """
 
 [[sections]]
 heading = "Indexes and the planner"
 body = """
-B-tree is the default and serves equality, range and `ORDER BY`. Others: **GIN** (arrays, JSONB, full-text), **GiST** and **SP-GiST** (geometry, ranges, nearest neighbour), **BRIN** (tiny index for huge, naturally ordered tables such as time series), **hash** (equality only).
+Postgres offers several index types; the B-tree serves most queries.
 
-Ways to make an index smaller or faster:
+| Index | Serves |
+|---|---|
+| B-tree (default) | equality, range, `ORDER BY` |
+| GIN | arrays, JSONB, full-text |
+| GiST / SP-GiST | geometry, ranges, nearest neighbour |
+| BRIN | huge, naturally ordered tables (time series), at a tiny size |
+| hash | equality only |
 
-- A **composite** index `(a, b)` serves `WHERE a = ?` and `WHERE a = ? AND b = ?` but not `WHERE b = ?` alone. Put equality columns first, then the range or sort column.
-- A **partial** index (`WHERE status = 'pending'`) indexes only the rows a query cares about.
-- A **covering** index (`INCLUDE (col)`) lets Postgres answer from the index alone: an **index-only scan**. **Measured** on 1 million rows with 1,000 rows matching: reading just `id` from an index on `(a, id)` took **0.19 ms** with 7 buffers; reading the 200-byte `pad` column from the same match took **3.5 ms** with about 1,000 heap pages. The visibility map must be up to date (vacuum) for index-only scans to skip the heap.
-- Each index costs: space, and work on every insert and non-HOT update. Drop the ones nothing uses (`pg_stat_user_indexes.idx_scan = 0`).
+- Composite `(a, b)`: put equality columns first, then the range or sort column. It serves `WHERE a = ?` and `a = ? AND b = ?`. For `WHERE b = ?` alone, Postgres 18's skip scan helps only when `a` has few distinct values. Otherwise add an index on `b`.
+- Partial (`WHERE status = 'pending'`): index only the rows a query needs.
+- Covering (`INCLUDE (col)`): an index-only scan skips the heap. Measured on 1 million rows, 1,000 matching, index on `(a, id)`. Reading `id` took 0.19 ms and 7 buffers. Reading a 200-byte column outside the index took 3.5 ms and about 1,000 heap pages. It needs a current visibility map (vacuum).
+- Key choice: random UUIDv4 keys scatter inserts over the whole B-tree. `uuidv7()` (built in since Postgres 18) is time-ordered, so inserts land at the right edge.
+- Every index costs space and work on each insert and non-HOT update. Drop unused ones (`pg_stat_user_indexes.idx_scan = 0`).
 
-Use `EXPLAIN (ANALYZE, BUFFERS)` and read the plan: a sequential scan on a big table, a nested loop over millions of rows, or estimated rows far from actual rows (stale statistics; run `ANALYZE`) point at the fix.
+Read plans with `EXPLAIN (ANALYZE, BUFFERS)`. Look for a sequential scan of a big table, a nested loop over millions of rows, or estimates far from actual rows (stale statistics: run `ANALYZE`).
 """
 
 [[sections]]
 heading = "Limits and how to grow"
 body = """
-One primary takes all writes (thousands to tens of thousands a second). Grow with read replicas, connection pooling (PgBouncer: each connection is a process), partitioning big tables by time, and finally sharding (Citus, or by hand). Many products never need the last step.
+One primary takes all writes. A well-tuned primary holds several terabytes and tens of thousands of simple transactions a second. Say so before reaching for a distributed database. In order of effort:
 
-In order of effort:
+1. Fix queries and indexes. Most "Postgres is slow" problems are a missing index or a bad plan.
+2. Pool connections. Each connection is an OS process (default `max_connections` 100). Many app instances go through PgBouncer in transaction mode. Session state (`SET`, `LISTEN`, session advisory locks, SQL `PREPARE`) does not survive it. Protocol-level prepared statements work once `max_prepared_statements` is set.
+3. Read replicas for reads that tolerate lag; cache the hottest.
+4. Partition big tables (`PARTITION BY RANGE (created_at)`): queries on the key prune partitions. Dropping an old partition is instant; `DELETE` plus vacuum is not.
+5. Move odd workloads out: search to Elasticsearch, analytics to a warehouse, counters to Redis, events to Kafka, fed by logical replication or an outbox.
+6. Shard (Citus, or by tenant in code) when one primary's writes or disk are the limit. Cross-shard joins and transactions go, so delay it as long as the numbers allow.
 
-1. **Fix queries and indexes.** Most "Postgres is slow" problems are a missing index or a bad plan.
-2. **Pool connections.** Each connection is an OS process with its own memory (default `max_connections` is 100). Thousands of app instances must go through **PgBouncer** in transaction mode; remember that session state (`SET`, prepared statements, advisory locks) does not survive transaction pooling.
-3. **Read replicas** for reads that tolerate lag; cache the hottest ones.
-4. **Partition** a big table (`PARTITION BY RANGE (created_at)`): queries on the key prune partitions, and dropping an old partition is instant, where `DELETE` plus vacuum is not.
-5. **Move heavy or odd workloads out**: search to Elasticsearch, analytics to a warehouse, counters to Redis, events to Kafka, fed by logical replication or an outbox table.
-6. **Shard** (Citus, or by tenant in your own code) when one primary's writes or disk are the limit. This is a large step: cross-shard joins and transactions go, so push it off as long as the numbers allow.
-
-A single well-tuned primary on current hardware holds several terabytes and tens of thousands of simple transactions a second; say so before reaching for a distributed database.
+Postgres 18 added asynchronous I/O (`io_method = worker` by default, or `io_uring`). It speeds sequential scans, bitmap heap scans and vacuum, up to 3 times in the project's benchmarks. It does not lift the single-writer limit. The current major version is 19 (November 2026).
 """
 
 [[sections]]
 heading = "In the interview"
 body = """
-- Default to Postgres for users, orders, bookings and anything that needs transactions or constraints, and say why: ACID, a unique index to enforce rules, mature tooling.
-- Name the **write path** (WAL, then pages) and the **read path** (snapshot, indexes), and say that replicas are asynchronous.
-- Pick a concurrency tool on purpose: conditional update, unique constraint, `FOR UPDATE`, version column or serializable with retry, and say what the loser sees.
-- Show you know the costs of MVCC: bloat, vacuum, long transactions, and that a hot row updated constantly is a bad fit.
-- Give the growth path: indexes, pooling, replicas, partitions, then sharding, and the point at which you would switch technology.
+Raise Postgres as the default for any data that needs transactions, constraints or joins: users, orders, bookings, payments.
+
+What to say:
+
+1. Why: ACID, a unique index that enforces the rule, mature tooling.
+2. The concurrency tool for each race, and what the loser sees.
+3. The write path (WAL, then pages) and that replicas lag.
+4. The size: rows times row bytes, against one primary's few terabytes.
+5. The growth path: indexes, pooling, replicas, partitions, then sharding.
+
+What gets probed:
+
+- "Two users book the last seat." A conditional `UPDATE … WHERE holder IS NULL` lets one win. The other sees zero rows updated and is told the seat is gone.
+- "Reads after a write show old data." The replica has not replayed the WAL yet. Read from the primary briefly, or wait for the commit's LSN.
+- "Writes grow 10 times." Partition by time first, then shard by tenant. Each step costs cross-partition queries.
+
+When not to use it: a write rate or data size beyond one primary (tens of thousands of writes a second, tens of terabytes), or full-text relevance search. Say the revisit point before you switch.
 """
 
 [[checks]]
@@ -124,7 +160,7 @@ answer = "MVCC: writers create new row versions and readers keep reading the sna
 
 [[checks]]
 prompt = "A table with 100,000 rows grows from 13 MB to 54 MB after three updates of every row, and stays 54 MB after VACUUM. Explain both, and what would return the space."
-answer = "An UPDATE writes a new row version and leaves the old one for readers with older snapshots, so three updates leave about four versions of each row. VACUUM marks the dead versions' space reusable for new rows but does not shrink the file. VACUUM FULL (or pg_repack) rewrites the table compactly, at the cost of an exclusive lock for the first; the better fix is fewer updates, a lower fillfactor so updates can be HOT, and autovacuum tuned to keep up."
+answer = "An UPDATE writes a new row version and leaves the old one for readers with older snapshots, so three updates leave about four versions of each row. VACUUM marks the dead versions' space reusable for new rows but does not shrink the file. VACUUM FULL (or pg_repack, or REPACK (CONCURRENTLY) in Postgres 19) rewrites the table compactly, at the cost of an exclusive lock for the first; the better fix is fewer updates, a lower fillfactor so updates can be HOT, and autovacuum tuned to keep up."
 
 [[checks]]
 prompt = "Why can an index on a frequently updated column make writes slower even if the query never uses it?"
@@ -132,7 +168,7 @@ answer = "An update of an indexed column cannot be a HOT update, so Postgres wri
 
 [[checks]]
 prompt = "Users read a page right after saving and sometimes see the old data. The reads go to a streaming replica. What is happening and how do you fix it?"
-answer = "Streaming replication is asynchronous, so the replica has not replayed the write yet. Send reads that follow a write (read your own writes) to the primary for a short time, or record the WAL position (LSN) of the commit and have the replica wait until it has replayed past it. Synchronous replication removes the lag at a cost in latency and availability."
+answer = "Streaming replication is asynchronous, so the replica has not replayed the write yet. Send reads that follow a write (read your own writes) to the primary for a short time, or record the WAL position (LSN) of the commit and have the replica wait until it has replayed past it. Synchronous replication removes the lag at a cost in latency and availability. Postgres 19's WAIT FOR LSN does the waiting on the standby."
 
 [[checks]]
 prompt = "Your app opens 2,000 connections to Postgres and it falls over although the queries are light. Why, and what do you do?"
@@ -141,6 +177,14 @@ answer = "Each connection is a separate server process with its own memory and t
 [[checks]]
 prompt = "You must delete a year of old rows from a 2 TB events table without hours of locking and bloat. How?"
 answer = "Partition the table by time. Dropping or detaching an old partition is a metadata change that frees the files at once, where DELETE writes dead versions, generates WAL, and leaves bloat for vacuum to clean. Without partitions, delete in small batches and let autovacuum run, but that is the slow path."
+
+[[checks]]
+prompt = "An orders table uses random UUIDv4 primary keys and insert throughput falls as it grows past memory. Why, and what key would you choose instead?"
+answer = "Each random key lands on a random leaf page of the B-tree, so once the index is bigger than memory most inserts read a cold page, dirty it and split pages all over the tree, multiplying I/O and WAL. A time-ordered key (uuidv7(), built in since Postgres 18, or a bigint sequence) puts new keys at the right edge of the index, where the pages are hot and appends are cheap, while staying globally unique."
+
+[[checks]]
+prompt = "Autovacuum on a busy table has been blocked for weeks by a forgotten idle-in-transaction session. What is the worst outcome, and how do you prevent it?"
+answer = "Vacuum cannot freeze old rows, so the oldest transaction id creeps toward the 32-bit wraparound limit: Postgres warns 100 million transactions before it and, with fewer than 3 million left, refuses all writes until a database-wide vacuum finishes, an outage. Before that, the table and its indexes bloat. Prevent it with idle_in_transaction_session_timeout, alerts on the age of the oldest transaction and on age(relfrozenxid), and autovacuum tuned to keep up."
 
 [[terms]]
 term = "Heap"
@@ -232,7 +276,51 @@ kind = "docs"
 url = "https://www.postgresql.org/docs/current/ddl-partitioning.html"
 
 [[sources]]
+title = "PostgreSQL 18 released (September 2025)"
+kind = "docs"
+url = "https://www.postgresql.org/about/news/postgresql-18-released-3142/"
+note = "asynchronous I/O, uuidv7(), B-tree skip scan"
+
+[[sources]]
+title = "PostgreSQL 19 released (November 2026)"
+kind = "docs"
+url = "https://www.postgresql.org/about/news/postgresql-19-released-3449/"
+note = "REPACK (CONCURRENTLY), WAIT FOR LSN, INSERT ON CONFLICT DO SELECT"
+
+[[sources]]
+title = "PostgreSQL: Multicolumn indexes (skip scan)"
+kind = "docs"
+url = "https://www.postgresql.org/docs/current/indexes-multicolumn.html"
+
+[[sources]]
+title = "PostgreSQL: Automatic vacuuming settings"
+kind = "docs"
+url = "https://www.postgresql.org/docs/current/runtime-config-vacuum.html"
+note = "threshold 50, scale factor 0.2, max threshold 100 million"
+
+[[sources]]
+title = "PgBouncer features"
+kind = "docs"
+url = "https://www.pgbouncer.org/features.html"
+note = "what transaction pooling does not support"
+
+[[sources]]
+title = "Sentry: Transaction ID wraparound in Postgres (2015)"
+kind = "article"
+url = "https://blog.sentry.io/transaction-id-wraparound-in-postgres/"
+
+[[sources]]
 title = "Ports and Grittner: Serializable snapshot isolation in PostgreSQL (VLDB 2012)"
 kind = "paper"
 url = "https://arxiv.org/abs/1208.4179"
 
+
+[[figures]]
+name = "btree-index"
+after = "Indexes and the planner"
+caption = "A lookup walks from the root to one leaf; a range scan then follows the sorted leaves."
+
+[[figures]]
+name = "replication"
+after = "The write-ahead log, durability and replication"
+caption = "The primary streams its WAL to replicas, which replay it a little behind."

@@ -2,8 +2,8 @@ title = "Consistent hashing"
 group = "core"
 order = 6
 minutes = 15
-lede = "A way to spread keys over servers so that adding or removing one server moves only about 1/N of the keys, instead of almost all of them. Caches, Dynamo-style databases, load balancers and CDNs all rely on it, in one of four variants."
-say = "The cache nodes sit on a consistent-hash ring with virtual nodes, so adding a node moves only its share of keys and the rest stay cached."
+lede = "A way to spread keys over servers so that adding or removing one moves only about 1/N of the keys. Modulo hashing moves almost all of them. Caches, Dynamo-style databases, load balancers and CDNs all rely on it, in one of four variants."
+say = "The cache nodes sit on a consistent-hash ring with virtual nodes. Adding a node moves only its share of keys, and the rest stay cached."
 related = ["sharding", "caching", "quorums", "load-balancing", "cassandra"]
 
 summary = [
@@ -17,18 +17,34 @@ summary = [
 [[sections]]
 heading = "The problem with modulo"
 body = """
-`server = hash(key) % N` spreads keys evenly, but when N changes from 4 to 5, about 80% of keys map to a different server: every cache misses at once and the database takes the full load.
+The simplest scheme is `server = hash(key) % N`, and it spreads keys evenly. When N changes from 4 to 5, though, about 80% of keys map to a different server. Every cache misses at once, and the database takes the full load.
 
-A key stays put only if `hash % 4 == hash % 5`, which happens for one key in five. In general, going from N to N+1 servers keeps about 1/(N+1) of keys and moves the rest: almost everything, every time the fleet changes.
+A key stays put only if `hash % 4 == hash % 5`, which happens for one key in five. In general, going from N to N+1 servers keeps about 1/(N+1) of keys and moves the rest.
+
+> [!TIP]
+> Modulo is fine while the server count never changes, such as a fixed number of logical shards. Revisit when servers join, leave or fail as a matter of routine, as cache nodes do.
 """
 
 [[sections]]
 heading = "The ring"
 body = """
-Hash servers and keys onto the same circle (0 to 2³²). A key belongs to the **first server clockwise** from it. Add a server and it takes keys only from its clockwise neighbour; remove one and its keys go to the next server.
+Hash servers and keys onto the same circle (0 to 2³²). A key belongs to the first server clockwise from it. Add a server, and it takes keys only from its clockwise neighbour. Remove one, and its keys go to the next server.
 
-Lookup is a search in a sorted list of server positions, O(log n):
+:::steps A server joins the ring
+- before | A at 100, B at 200, C at 300 | Keys from 101 to 200 belong to B.
+- join | D takes position 150 | D's point falls inside B's arc.
+- move | keys 101-150 copy from B to D | Only that slice moves.
+- after | A, C and keys 151-200 unchanged | Every other key stays where it was.
+:::
 
+The join is cheap because only the arc D now owns changes hands.
+
+> [!WARNING]
+> Hash with a stable function such as Murmur3 or xxHash. A hash that differs between processes or releases sends the same key to different servers from different clients.
+
+Lookup is a binary search in a sorted list of server positions, so it costs O(log n) in the number of points.
+
+:::deeper A ring with virtual nodes in Rust | 2 min
 ```rust title=ring.rs
 use std::collections::BTreeMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
@@ -67,37 +83,44 @@ impl Ring {
     }
 }
 ```
+:::
 """
 
 [[sections]]
 heading = "Virtual nodes"
 body = """
-With few servers, their points on the ring are uneven and one server gets a big arc. Give each server many points (100 to 200 **virtual nodes**): the load evens out, and when a server leaves, its keys spread across many servers instead of one. Bigger machines can get more virtual nodes.
+With one point per server, the arcs are uneven, and one server can own twice its share. **Virtual nodes** fix this: you give each server many points, typically 100 to 200.
 
-Used by Dynamo-style databases (Cassandra, DynamoDB), CDNs, and distributed caches.
+The load then evens out. A leaving server's keys spread over many servers instead of landing on one neighbour. A bigger machine gets more points, so it takes a bigger share.
 
-The trade-off: more points mean a more even spread but a bigger ring to keep in memory and gossip. Cassandra now defaults to 16 tokens per node (with an allocation algorithm that places them well) instead of the random 256 it once used.
+The cost is a bigger ring to store, gossip and search. Cassandra defaults to 16 tokens per node (`num_tokens`), placed by an allocation algorithm rather than at random. Before version 4.0 the default was 256 random tokens.
 """
 
 [[sections]]
 heading = "Replicas on the ring"
 body = """
-To store N copies, put a key on its owner and the next **N − 1 distinct servers** clockwise, skipping extra virtual nodes of servers already chosen. Rack- or zone-aware placement also skips servers in a rack or zone already used, so one failed rack never takes all copies. This list of servers for a key is what Dynamo calls the **preference list**, and it is how Cassandra places replicas.
+To store N copies, put a key on its owner and on the next N − 1 distinct servers clockwise. The walk skips further virtual nodes of servers already chosen. Rack- or zone-aware placement also skips racks or zones already used. Dynamo calls this list the **preference list**, and Cassandra places replicas the same way.
 
-When a server leaves, each of its ranges now belongs to the next server, which must receive that data (streamed from the remaining replicas) before it can serve it.
+When a server leaves, each of its ranges passes to the next server. That server must first receive the data, streamed from the remaining replicas.
 """
 
 [[sections]]
 heading = "Other schemes"
 body = """
+The ring is one of four ways to map keys to servers, and each suits a different cluster:
+
 | Scheme | How a key finds its server | Strengths | Limits |
 |---|---|---|---|
 | ring with virtual nodes | next point clockwise | general purpose, any server can leave | memory for points; spread is only statistically even |
 | rendezvous (highest random weight) | score every server with `hash(key, server)`, take the highest | no ring, perfect balance in expectation, trivial to add weights | O(N) per lookup (fine for tens of servers) |
-| jump consistent hash | a few arithmetic steps map a key to a bucket 0..N-1 | no memory, very fast, near-perfect balance | buckets are numbered: you can only add or remove the last one (fits sharded storage, not caches whose nodes fail at random) |
+| jump consistent hash | a few arithmetic steps map a key to a bucket 0..N-1 | no memory, about ln N steps, near-perfect balance | only the last bucket can be added or removed (fits shards, not caches) |
 | Maglev hashing | a precomputed lookup table, filled so each backend gets an equal share | O(1) lookups at line rate, minimal disruption | table must be rebuilt on changes (built for load balancers) |
 
-**Bounded loads**: a plain ring lets a hot key or an unlucky arc overload one server. *Consistent hashing with bounded loads* caps each server at (1 + ε) times the average load and sends overflow to the next server clockwise, keeping most keys in place while preventing hot spots.
+Rendezvous and jump hashing need no ring, and Maglev trades a rebuild on every change for O(1) lookups.
+
+### Jump hashing
+
+Jump hashing needs no memory, only a few arithmetic steps per key:
 
 ```python title=jump_hash.py
 def jump_hash(key: int, buckets: int) -> int:
@@ -109,18 +132,70 @@ def jump_hash(key: int, buckets: int) -> int:
         j = int((b + 1) * ((1 << 31) / ((key >> 33) + 1)))
     return b
 ```
+
+### Bounded loads
+
+A plain ring lets a hot key or an unlucky arc overload one server. *Consistent hashing with bounded loads* caps each server at (1 + ε) times the average load and sends overflow to the next server clockwise. Most keys stay in place, and no server becomes a hot spot.
+
+> [!ASIDE]
+> Vimeo's Andrew Rodland added bounded loads to HAProxy for Vimeo's video caches. Google's research blog reports that cache bandwidth fell by a factor of almost 8.
+"""
+
+[[sections]]
+heading = "When things fail"
+body = """
+Four failures recur on a ring, and each has a standard handling:
+
+| Scenario | What happens | Handling |
+|---|---|---|
+| a cache node dies | its ranges pass to the next points clockwise; those keys miss until refilled | virtual nodes spread the misses over many servers; protect the database from the burst (leases, rate limits) |
+| a node flaps (up, down, up) | its keys move away and back, emptying caches twice | wait several failed health checks before removing it from the ring |
+| one key gets most traffic | the owner of that key saturates while others idle | bounded loads, a replicated hot key, or a short in-process cache |
+| clients disagree on membership | the same key goes to different servers from different clients | one source of membership (a config service, gossip), and a stable hash function |
+
+The hot-key row is the one the ring cannot solve alone: it spreads keys, not traffic.
 """
 
 [[sections]]
 heading = "Where it is used"
 body = """
-- **Caches**: Memcached clients (ketama) and Redis Cluster-style routing keep most keys in place when nodes come and go. (Redis Cluster itself uses 16,384 fixed hash slots assigned to nodes, a related idea: a fixed key space split into movable pieces.)
-- **Dynamo-style databases**: Cassandra, Riak and the original Dynamo place data and replicas on a ring.
-- **Load balancers**: sticky routing of a user or a connection to the same backend (Maglev, Envoy's ring-hash and Maglev balancers, HAProxy with bounded loads).
-- **CDNs and object stores**: choosing which cache or storage node holds an object.
+Four kinds of system use consistent hashing or a close relative:
+
+- Caches: Memcached clients (ketama) put servers on a ring. Redis Cluster uses the related fixed-slot scheme instead: 16,384 hash slots assigned to nodes, moved one slot at a time.
+- Dynamo-style databases: Cassandra, Riak and the original Dynamo place data and replicas on a ring. DynamoDB, despite the name, does not. It splits each table into partitions, each replicated by its own Multi-Paxos group with a leader.
+- Load balancers: sticky routing of a user or a connection to the same backend (Maglev, Envoy's ring-hash and Maglev balancers, HAProxy with bounded loads).
+- CDNs and object stores: choosing which cache or storage node holds an object.
+
+To choose a scheme, match it to how your nodes change:
+
+| Choose | When |
+|---|---|
+| ring with virtual nodes | nodes join and fail at random (caches, Dynamo-style stores) |
+| fixed slots or logical shards mapped by a table | an operator moves data deliberately (Redis Cluster, sharded SQL) |
+| rendezvous | tens of nodes, weights, simplest code |
+| jump hash | numbered shards that only grow at the end |
+
+When in doubt, a ring with virtual nodes is the general-purpose default.
+"""
+
+[[sections]]
+heading = "In the interview"
+body = """
+Raise consistent hashing when servers join, leave or fail as a matter of routine, as cache nodes do. Say these things:
+
+1. Why modulo fails: changing N moves almost every key.
+2. The ring, always "with virtual nodes", so the load evens out.
+3. What happens when a node leaves: its ranges go to the next nodes, which take over its data.
+4. How replicas are placed: the next distinct servers clockwise, in different racks or zones.
+5. The hot-key fix: bounded loads, a replicated hot key or a local cache.
+6. A stable hash function and one source of membership.
 
 > [!INTERVIEW]
-> When you say "consistent hashing", also say "with virtual nodes", what happens when a node leaves (its ranges go to the next nodes, which take over its data), and how replicas are placed.
+> The usual follow-up is "one server is hot although the keys are spread evenly: why?". The ring spreads keys, not traffic, so name bounded loads, a replicated hot key or a local cache.
+
+What separates levels. Mid: the ring and why modulo fails. Senior: virtual nodes, replica placement and the hot-key fix. Staff: when a fixed slot table or rendezvous hashing is the better choice, and the cost of rebalancing data.
+
+Skip it when the server count never changes, such as a fixed number of logical shards: modulo is fine there.
 """
 
 [[checks]]
@@ -133,7 +208,7 @@ answer = "Uneven arcs: with one point per server some servers own much more of t
 
 [[checks]]
 prompt = "Why is jump consistent hashing a poor fit for a cache cluster where any node can fail?"
-answer = "Jump hashing numbers its buckets 0..N-1 and only handles adding or removing the last bucket; if node 3 of 10 dies you cannot remove bucket 3 without renumbering, which moves many keys. It fits sharded storage where shards are added at the end, while a ring or rendezvous hashing handles arbitrary nodes leaving."
+answer = "Jump hashing numbers its buckets 0..N-1 and only handles adding or removing the last bucket. If node 3 of 10 dies, you cannot remove bucket 3 without renumbering, which moves many keys. It fits sharded storage where shards are added at the end. A ring or rendezvous hashing handles arbitrary nodes leaving."
 
 [[checks]]
 prompt = "With replication factor 3 on a ring with virtual nodes, how do you choose a key's three replicas, and what extra rule keeps a rack failure from losing all three?"
@@ -141,11 +216,15 @@ answer = "Walk clockwise from the key and take the first three distinct servers,
 
 [[checks]]
 prompt = "A cache cluster grows from 10 to 11 nodes. About what share of keys change owner with hash(key) mod N, and about what share with a consistent hash ring? Roughly how much should move at the least?"
-answer = "With mod N about 91% of keys move (measured on 100,000 keys: 90.9%), because the remainder changes for almost every key. A ring with 200 points per node moved 9.6%, close to the ideal of 1/11, about 9.1%: the new node takes only the ranges it now owns, a little from each existing node. 1/(N+1) is the minimum, since the new node must end up with its fair share."
+answer = "With mod N about 91% of keys move (measured on 100,000 keys: 90.9%). The remainder changes for almost every key. A ring with 200 points per node moved 9.6%, close to the ideal of 1/11, about 9.1%. The new node takes only the ranges it now owns, a little from each existing node. 1/(N+1) is the minimum, since the new node must end up with its fair share."
 
 [[checks]]
 prompt = "Ten nodes sit on a ring. How does the busiest node's load compare with the average as each node gets 1, 10, 100 or 1,000 points?"
-answer = "With 100,000 random keys and SHA-256 points the busiest node carried 1.94, 1.57, 1.09 and 1.05 times the average load for 1, 10, 100 and 1,000 points per node (one run, so the exact digits vary). A single point per node leaves very uneven arcs; more points average the arcs out, at the price of a bigger ring to store, gossip and search."
+answer = "The test used 100,000 random keys and SHA-256 points, in one run, so the exact digits vary. The busiest node carried 1.94, 1.57, 1.09 and 1.05 times the average load for 1, 10, 100 and 1,000 points per node. A single point per node leaves badly uneven arcs. More points average the arcs out, at the price of a bigger ring to store, gossip and search."
+
+[[checks]]
+prompt = "A cache ring with 200 virtual nodes per server spreads keys within a few percent, yet one server runs at 100% CPU while the rest idle. Why, and what are two fixes?"
+answer = "A hot key. The ring balances the number of keys, not the traffic, and one key (a celebrity profile, a flash-sale item) lives on one server. One fix is to copy the hot key under several suffixed keys, so reads spread over several servers. Another is a short-lived copy in each application server's memory. A third is consistent hashing with bounded loads, so overflow goes to the next server clockwise."
 
 [[terms]]
 term = "Hash ring"
@@ -199,6 +278,18 @@ url = "https://research.google/pubs/maglev-a-fast-and-reliable-software-network-
 title = "Mirrokni, Thorup and Zadimoghaddam: Consistent hashing with bounded loads"
 kind = "paper"
 url = "https://arxiv.org/abs/1608.01350"
+
+[[sources]]
+title = "Google Research: Consistent hashing with bounded loads (2017)"
+kind = "article"
+url = "https://research.google/blog/consistent-hashing-with-bounded-loads/"
+note = "Vimeo's HAProxy implementation cut cache bandwidth by almost 8 times"
+
+[[sources]]
+title = "Brooker: The DynamoDB paper (2022)"
+kind = "article"
+url = "https://brooker.co.za/blog/2022/07/12/dynamodb.html"
+note = "partitions replicated by Multi-Paxos groups; little of Dynamo's architecture"
 
 [[sources]]
 title = "Cassandra: cassandra.yaml (num_tokens)"

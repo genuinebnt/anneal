@@ -2,70 +2,102 @@ title = "Consistency and CAP"
 group = "core"
 order = 7
 minutes = 18
-lede = "When the network splits, a distributed system either refuses some requests to stay consistent, or answers them all and lets copies disagree for a while. Partitions are rare; the everyday trade is latency against consistency, and it is made per feature, not per system."
-say = "Seat booking must be consistent, so it goes through one primary with a transaction; the event listing can be eventually consistent and served from replicas and a cache."
+lede = "When the network splits, a distributed system must choose. It refuses some requests to stay consistent, or it answers them all and lets copies disagree for a while. Partitions are rare, so your everyday trade is latency against consistency. You make that trade per feature, not per system."
+say = "Seat booking must be consistent, so it goes through one primary with a transaction. The event listing can be eventually consistent, served from replicas and a cache."
 related = ["replication", "contention", "quorums", "clocks-and-ordering", "isolation-anomalies"]
 credit = "The CAP choices and the weak, eventual and strong consistency patterns are adapted from [The System Design Primer](https://github.com/donnemartin/system-design-primer#availability-vs-consistency) by Donne Martin, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The rest is written for anneal."
 
 summary = [
-  "CAP: during a **partition**, choose to refuse requests (consistent) or answer with possibly stale data (available).",
-  "Without a partition the real trade is **latency vs consistency** (PACELC).",
-  "**Linearizable** means one up-to-date copy as far as anyone can tell; it costs coordination and round trips.",
-  "Between strong and eventual sit **read-your-writes, monotonic reads and causal** consistency, often all a product needs.",
+  "CAP: during a **partition**, you either refuse requests (consistent) or answer with possibly stale data (available).",
+  "Without a partition the real trade is latency against consistency, which PACELC names.",
+  "Linearizable means one up-to-date copy as far as anyone can tell. It costs coordination and round trips.",
+  "Between strong and eventual sit read-your-writes, monotonic reads and causal consistency, often all a product needs.",
   "Decide **per feature**: booking a seat is strong, a like count is eventual.",
 ]
 
 [[sections]]
 heading = "CAP in one line"
 body = """
-During a network **partition**, choose **consistency** (every read sees the latest write, or gets an error) or **availability** (every request gets an answer, possibly stale). Without a partition you can have both; the real everyday trade is latency against consistency.
+During a network **partition**, a replicated system must choose between two answers. It refuses some requests, or it answers them with possibly stale data. The theorem uses three properties, each with a precise meaning:
 
-The three properties, as the theorem means them:
+- Consistency: every read receives the most recent write or an error.
+- Availability: every request to a non-failing node receives a response, though it may not hold the latest write.
+- Partition tolerance: the system keeps operating when the network drops or delays messages between nodes.
 
-- **Consistency**: every read receives the most recent write or an error. (Formally, *linearizability*: the system behaves as if there were one copy.)
-- **Availability**: every request to a non-failing node receives a response, without a guarantee that it holds the latest write.
-- **Partition tolerance**: the system keeps operating when the network drops or delays messages between nodes.
+Formally, CAP's consistency is **linearizability**: the system behaves as if there were one copy. It is not the C of ACID. That C means a transaction leaves the database's own rules, such as constraints, intact.
 
-Networks do fail, so partition tolerance is not optional; the real choice is what to give up *while* a partition lasts.
+Networks do fail, so partition tolerance is not optional. Your real choice is what to give up *while* a partition lasts. Without a partition you can have both, and the everyday trade is latency (see PACELC).
 """
 
 [[sections]]
 heading = "CP and AP, concretely"
 body = """
-- **CP (consistent under partition)**: a node cut off from the majority refuses or times out rather than serve something that may be stale. Choose it when correctness depends on atomic reads and writes: balances, seat holds, unique usernames, leader election. Examples: etcd, ZooKeeper, a single-primary relational database, Spanner.
-- **AP (available under partition)**: every node keeps answering with the newest version it has; writes made on both sides are reconciled after the partition heals. Choose it when the business tolerates eventual consistency, or must keep working through failures: shopping carts, likes, presence, DNS. Examples: Cassandra and DynamoDB at default settings, Dynamo-style stores.
+The two choices differ in what a cut-off node does with a request it cannot confirm. Take two replicas, A and B, that both hold x = 1:
 
 :::steps A partition forces the choice
 - before | x = 1 on replicas A and B | Both replicas agree and the network between them works.
 - partition | the link between A and B drops | Clients can still reach each replica on its own side.
 - write on A | client sets x = 2 on A | A cannot pass the change to B.
 - read on B · CP | B answers "unavailable" | B cannot confirm it has the latest value, so it refuses rather than mislead.
-- read on B · AP | B answers x = 1 | B answers with what it has; the stale value is reconciled after the link returns.
+- read on B · AP | B answers x = 1 | B answers with what it has. The stale value is reconciled after the link returns.
 :::
 
+B's reply is the whole difference. A CP design returns an error, and an AP design returns the old value.
+
+### CP: consistent under partition
+
+A CP system refuses a request rather than risk serving stale data. How it works:
+
+1. A node loses contact with the majority.
+2. A client sends it a read or a write.
+3. The node refuses or times out, because it cannot confirm it holds the latest value.
+
+The cost is errors on the cut-off side: users there get a refusal, never a wrong answer. Use it when correctness depends on atomic reads and writes: balances, seat holds, unique usernames, leader election. Examples are etcd, ZooKeeper, a single-primary relational database and Spanner.
+
+### AP: available under partition
+
+An AP system keeps every node answering, even while copies disagree. How it works:
+
+1. Every node keeps answering with the newest version it has.
+2. Nodes on both sides of the partition accept writes.
+3. The writes made on both sides are reconciled after the partition heals.
+
+It breaks when a read must be current, because a user may see a stale value. Use it when the business tolerates eventual consistency, or must keep working through failures: shopping carts, likes, presence, DNS. Examples are Cassandra and Riak at their usual consistency levels, and Dynamo-style stores.
+
+> [!ASIDE]
+> Amazon's Dynamo paper (2007) chose availability for the shopping cart. An "add to cart" is never lost, and divergent carts are merged. The price: deleted items can resurface.
+
+### Labels are rough
+
+Real stores rarely fit one label. DynamoDB fits neither cleanly. Each partition's writes go through a Paxos leader, but its default reads may come from any replica.
+
 > [!NOTE]
-> Labels like "MongoDB is CP" are rough at best: most systems let you choose per operation (read and write concerns, consistency levels), and their behaviour depends on configuration. Describe the guarantee an operation needs instead.
+> Labels like "MongoDB is CP" are rough at best. Most systems let you choose per operation, through read and write concerns or consistency levels. Their behaviour also depends on configuration, so describe the guarantee an operation needs instead.
 """
 
 [[sections]]
 heading = "PACELC: the everyday trade"
 body = """
-Partitions are rare; latency is constant. Daniel Abadi's **PACELC** extends CAP: *if there is a Partition, choose Availability or Consistency; Else, choose Latency or Consistency.*
+Partitions are rare, but you pay latency on every request. Daniel Abadi's **PACELC** extends CAP: *if there is a Partition, choose Availability or Consistency; Else, choose Latency or Consistency.*
 
-A strongly consistent read must reach the leader or a quorum, possibly in another region (a cross-continent round trip is 70-150 ms); a local replica answers in a millisecond but may be behind.
+A strongly consistent read must reach the leader or a quorum, possibly in another region. A cross-continent round trip costs 70-150 ms. A local replica answers in a millisecond, but it may be behind.
+
+The table shows how four common systems make each half of the choice:
 
 | System | When partitioned | Otherwise |
 |---|---|---|
-| DynamoDB (default reads) | available | low latency (eventually consistent reads; strongly consistent reads on request, at twice the read cost) |
+| DynamoDB | writes need the leader; default reads from any replica | latency: eventual reads by default; strong reads cost twice |
 | Cassandra | available | latency or consistency, chosen per query by consistency level |
 | Spanner | consistent | consistency, paying commit-wait and quorum latency |
 | single-primary Postgres with async replicas | primary side consistent | reads from replicas trade consistency for latency |
+
+Spanner pays for consistency on every write and every strong read. The others let you trade it for latency per read or per query.
 """
 
 [[sections]]
 heading = "The ladder of consistency models"
 body = """
-From strongest to weakest; each is cheaper and more available than the one above:
+Consistency is not one property but a ladder of models. The table runs roughly from strongest to weakest. Linearizable and serializable are not ranked against each other: each promises something the other does not.
 
 | Model | Guarantee | Typical cost |
 |---|---|---|
@@ -76,73 +108,118 @@ From strongest to weakest; each is cheaper and more available than the one above
 | read-your-writes, monotonic reads | a session sees its own writes and never goes back in time | session routing or versions |
 | eventual | if writes stop, all copies converge | asynchronous replication |
 
-**Linearizable vs serializable**: linearizability is about single objects and real time ("I wrote x, then you read x: you see my write"); serializability is about multi-object transactions and says nothing about real time. A serializable database can still show you a stale snapshot.
+The lower you go, the less coordination each operation needs.
 
-**The primer's three patterns** map onto the ladder:
+### Linearizable vs serializable
 
-- **Weak**: after a write, reads may or may not see it; best effort (memcached; voice and video calls, live games, where lost moments are skipped).
-- **Eventual**: reads see the write eventually, usually within milliseconds; replication is asynchronous (DNS, email, most replicated stores).
-- **Strong**: reads see the write immediately; replication is synchronous (file systems, relational databases, transactional systems).
+Linearizability is about single objects and real time. If I write x and you then read x, you see my write. Serializability is about multi-object transactions and says nothing about real time. So a serializable database can still show you a stale snapshot.
+
+### The primer's three patterns
+
+The System Design Primer names three patterns, and each maps onto the ladder:
+
+- Weak: reads may never see a write, as in memcached, live video and games.
+- Eventual: asynchronous replication, as in DNS and email.
+- Strong: synchronous replication, as in relational databases.
 """
 
 [[sections]]
 heading = "Choosing per feature"
 body = """
+You choose a consistency level per feature, because one product holds data with different needs. The table sorts common features into the two groups:
+
 | Needs strong consistency | Fine with eventual |
 |---|---|
 | booking a seat, payments, inventory | likes and view counts |
 | unique usernames | a news feed |
 | a bank balance | search results, recommendations |
 
-Say it per requirement: "No double booking, so this write is strongly consistent; the browse page can be seconds behind."
+State it per requirement: "No double booking, so this write is strongly consistent. The browse page can be seconds behind."
+
+> [!WARNING]
+> Do not make the whole system strongly consistent because one feature needs it. Every read then pays a leader or quorum round trip, often across regions.
 """
 
 [[sections]]
 heading = "Levels in between"
 body = """
-- **Read your own writes**: you always see what you wrote.
-- **Monotonic reads**: you never see time go backwards.
-- **Causal**: a reply never appears before the message it answers.
-- **Eventual**: copies agree if writes stop.
+The session guarantees and causal consistency fix most product complaints at a fraction of the cost of linearizability. Two typical complaints are "I posted and it vanished" and "a reply appeared before the message". Each guarantee has a cheap way to get it:
 
-These session guarantees cover most product complaints ("I posted and it vanished") at a fraction of the cost of linearizability: route a user's reads by their last write's version, or pin a session to one replica.
+| Guarantee | Cheap way to get it |
+|---|---|
+| read-your-writes | read from the leader for a few seconds after the user writes, or only from replicas past the write's log position |
+| monotonic reads | pin each user to one replica |
+| causal | keep a conversation on one partition, or carry version vectors or hybrid clocks |
+
+Each one routes requests or tags them with versions, instead of coordinating every read.
 
 :::deeper Why "eventual" needs a merge rule | 1 min
-Eventual consistency only says copies *converge*; it does not say to what. If two replicas accepted different writes during a partition, something must pick or combine: last write wins (drops one), version vectors that keep both for the application to merge, or CRDTs whose merges are defined so every replica reaches the same result. Saying "eventually consistent" in an interview invites the follow-up "and how do conflicts resolve?".
+Eventual consistency only says copies *converge*, not to what. If two replicas accepted different writes during a partition, something must pick or combine them:
+
+- Last write wins, which drops one write.
+- Version vectors, which keep both for the application to merge.
+- CRDTs, whose merges are defined so every replica reaches the same result.
+
+Say "eventually consistent" in an interview and expect the follow-up "and how do conflicts resolve?".
 :::
 """
 
 [[sections]]
 heading = "In the interview"
 body = """
-1. Classify each **operation**, not the system: which writes must never conflict, which reads may be stale and by how much.
-2. Put strong operations on a **single leader or a consensus store**; serve the rest from replicas and caches.
-3. Give users **read-your-writes** on their own data.
-4. For eventual data, say how **conflicts** resolve.
+Raise consistency when a requirement says something must never happen twice, such as a double booking. Then say what each operation needs, not what the system is.
+
+### What to say
+
+1. Classify each operation, not the system: which writes must never conflict, and how stale each read may be.
+2. Put strong operations on a single leader or a consensus store.
+3. Serve the rest from replicas and caches.
+4. Give users read-your-writes on their own data.
+5. For eventual data, say how conflicts resolve.
 
 > [!INTERVIEW]
-> "Seat holds are linearizable: a conditional write on the primary. Seat maps for browsing come from replicas and a cache, seconds behind; the purchase re-checks the seat."
+> "Seat holds are linearizable: a conditional write on the primary. Seat maps for browsing come from replicas and a cache, seconds behind. The purchase re-checks the seat."
+
+### What gets probed
+
+- "Is that the same C as in ACID?" No. CAP's C is linearizability across copies, while ACID's C keeps the database's own rules intact.
+- "And how do conflicts resolve?" Name the merge rule: last write wins, version vectors, or CRDTs.
+- "Why not make everything strongly consistent?" Every read would then pay a leader or quorum round trip, often across regions.
+
+Leave CAP out for a single-node database. With one copy, no partition can force the choice.
+
+### What separates levels
+
+A mid-level candidate names CP or AP per feature.
+
+A senior candidate says how stale each read may be, gives users read-your-writes, and says how conflicts merge.
+
+A staff candidate prices the trade in latency per region and failure modes. They also know which guarantee each store gives in practice.
 """
 
 [[checks]]
 prompt = "For a ticketing site, which parts need strong consistency and which can be eventual?"
-answer = "Holding and buying a seat must be strongly consistent (one owner per seat, through a transaction or a lock on one primary). Event pages, search and seat maps for browsing can be eventually consistent, served from replicas or a cache, with the final check at purchase."
+answer = "Holding and buying a seat must be strongly consistent: one owner per seat, through a transaction or a lock on one primary. Event pages, search and seat maps for browsing can be eventually consistent. They are served from replicas or a cache, with the final check at purchase."
 
 [[checks]]
 prompt = "Why is 'we chose AP' an incomplete answer for a whole system?"
-answer = "Different features need different guarantees; the answer is per feature and per operation, and most of the time the trade is latency against consistency, not a partition."
+answer = "Different features need different guarantees, so the answer is per feature and per operation. Most of the time the trade is latency against consistency, not a partition."
 
 [[checks]]
 prompt = "What is the difference between linearizable and serializable?"
-answer = "Linearizability concerns single operations on single objects in real time: once a write completes, every later read sees it, as if there were one copy. Serializability concerns transactions over many objects: they behave as if run one at a time in some order, which need not match real time, so a serializable system may still return stale data. Having both is strict serializability."
+answer = "Linearizability concerns single operations on single objects in real time. Once a write completes, every later read sees it, as if there were one copy. Serializability concerns transactions over many objects. They behave as if run one at a time in some order. That order need not match real time, so a serializable system may still return stale data. Having both is strict serializability."
 
 [[checks]]
 prompt = "A replica in Europe is cut off from the primary in the US. A European user reads their balance. What does a CP design do, and what does an AP design do?"
-answer = "CP: the replica refuses or times out, because it cannot confirm it has the latest balance; the user sees an error but never a wrong number. AP: the replica answers with the last balance it has, possibly missing recent transactions; writes made during the partition are reconciled afterwards."
+answer = "CP: the replica refuses or times out, because it cannot confirm it has the latest balance. The user sees an error but never a wrong number. AP: the replica answers with the last balance it has, possibly missing recent transactions. Writes made during the partition are reconciled afterwards."
 
 [[checks]]
 prompt = "What does PACELC add to CAP, and why does it matter more day to day?"
-answer = "It adds the case without a partition: even when everything works, you choose between lower latency (answer from a nearby replica, maybe stale) and consistency (coordinate with a leader or quorum, slower). Partitions are rare but that latency trade happens on every request."
+answer = "It adds the case without a partition. Even when everything works, you choose between lower latency and consistency. Lower latency means answering from a nearby replica, maybe stale. Consistency means coordinating with a leader or quorum, which is slower. Partitions are rare, but that latency trade happens on every request."
+
+[[checks]]
+prompt = "An interviewer asks what the C in CAP means, and whether it is the same as the C in ACID. What do you answer?"
+answer = "CAP's consistency is linearizability: every read sees the latest completed write, as if there were one copy of the data. ACID's consistency is different: a transaction takes the database from one state that satisfies its rules (constraints, invariants) to another. A single-node database can be ACID-consistent without any replication question arising. CAP is only about copies that can be cut off from each other."
 
 [[terms]]
 term = "Partition"
@@ -219,6 +296,29 @@ kind = "article"
 url = "https://www.allthingsdistributed.com/2008/12/eventually_consistent.html"
 
 [[sources]]
+title = "Brooker: The DynamoDB paper (2022)"
+kind = "article"
+url = "https://brooker.co.za/blog/2022/07/12/dynamodb.html"
+note = "per-partition Multi-Paxos; only the leader serves writes and strongly consistent reads"
+
+[[sources]]
+title = "Vogels: Amazon's Dynamo (2007)"
+kind = "paper"
+url = "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html"
+note = "the shopping cart: adds never lost, deleted items can resurface"
+
+[[sources]]
+title = "Designing Data-Intensive Applications, chapters 7 and 9"
+kind = "book"
+url = "https://dataintensive.net/"
+note = "ACID's consistency against linearizability"
+
+[[sources]]
 title = "DynamoDB: read consistency"
 kind = "docs"
 url = "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html"
+
+[[figures]]
+name = "quorum"
+after = "PACELC: the everyday trade"
+caption = "Two of three replicas acknowledge the write; a read of two always meets one of them."

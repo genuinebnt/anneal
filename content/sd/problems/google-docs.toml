@@ -2,7 +2,7 @@ title = "Google Docs (collaborative editing)"
 kind = "hld"
 order = 9
 minutes = 45
-prompt = "Design a collaborative document editor like Google Docs: several people edit the same document at the same time, see each other's changes and cursors live, and everyone ends with the same text."
+prompt = "Design a collaborative document editor like Google Docs. Several people edit one document at the same time. Each sees the others' changes and cursors live, and everyone ends with the same text."
 uses = ["delivery-framework", "crdts", "realtime-updates", "data-modeling"]
 companies = ["Google", "Microsoft", "Figma", "Notion"]
 hints = [
@@ -14,38 +14,45 @@ hints = [
 [[steps]]
 name = "Requirements"
 minutes = 5
-prompt = "Functional requirements, measurable non-functional ones."
+prompt = "Functional requirements, measurable non-functional ones, what is below the line, and an estimate."
 reference = """
+A collaborative editor is judged on convergence: everyone ends with the same text, and nobody waits on anyone else.
+
 **Functional**:
 
-1. Create, open and edit rich-text documents.
-2. **Many people edit at once** and see each other's changes and **cursors** live.
-3. **Version history**: see and restore earlier versions.
-4. Share with view, comment or edit permission.
-
-Out of scope unless asked: comments and suggestions (they are anchored ranges, the same machinery), spreadsheets, offline-first mobile.
+1. Users can create and open a text document.
+2. Users can edit one document at the same time as others.
+3. Users can see others' edits live.
+4. Users can see others' cursors and who is present.
 
 **Non-functional**:
 
 | Requirement | Target |
 |---|---|
-| Convergence | **every editor ends with the same document**, whatever order edits arrive in |
-| Intention | an edit means what its author meant: text typed at "after the word *cat*" stays after *cat* even if someone inserted text earlier |
-| Latency | your own typing is instant (applied locally first); others' edits appear within ~100-300 ms |
-| Durability | an acknowledged edit is never lost |
-| Open time | a document opens in about a second, even after years and millions of edits |
+| Convergence | 0 divergent replicas once edits stop |
+| Intention | text typed after "cat" stays after "cat" |
+| Latency | own typing at once; others' within ~300 ms p99 |
+| Durability | 0 acknowledged edits lost |
+| Open time | under ~1 s p95, after millions of edits |
+| Scale | ~5M open documents; 100 editors per document |
 
-**Shape** (assumptions labelled):
+**Below the line**: comments and suggestions (the same machinery), version-history UI, rich layout, spreadsheets, offline-first mobile.
 
 ```text
-documents   ~1B stored, most idle; ~5M open at peak
-editors     up to ~100 concurrent per document; ~3 on average → ~15M connections
-ops         ~0.2 ops/s per connected editor (keystrokes batched) → ~3M ops/s
-op log      3M/s × ~100 B ≈ 300 MB/s ≈ 26 TB/day before compaction
-in memory   5M open documents × ~100 KB ≈ 500 GB across the document servers
+documents    ~1B stored, most idle; ~5M open at peak
+editors      ~3 per open document on average → ~15M WebSocket connections
+write QPS    ~0.2 ops/s per editor (keystrokes batched) → ~3M ops/s
+read QPS     ~100M document opens/day ÷ 86,400 ≈ 1,200/s, ~3,500/s at peak
+storage      3M ops/s × ~100 B ≈ 300 MB/s ≈ 26 TB/day of op log before compaction
+bandwidth    each op fans out to ~2 other editors: 3M × 2 × 100 B ≈ 600 MB/s ≈ 5 Gbit/s
+memory       5M open documents × ~100 KB ≈ 500 GB across the document servers
+cache hit    ops for an open document hit the owner's memory 100%; an open reads one snapshot + < 1,000 ops
 ```
 
-The shape says: the problem is not total volume but **ordering concurrent edits within one document**, millions of times over, independently. Each document is a small, hot, self-contained world.
+So volume is easy. The problem is ordering concurrent edits within one document, for millions of independent documents.
+
+> [!WARNING]
+> Two common wrong answers are a paragraph lock and last-save-wins. A lock makes others wait on every keystroke, and last-save-wins drops one person's typing.
 """
 [[steps.points]]
 id = "req-converge"
@@ -55,21 +62,34 @@ level = "mid"
 id = "req-latency"
 text = "Low-latency collaboration and fast open of long-lived documents"
 level = "senior"
+[[steps.points]]
+id = "req-functional"
+text = "Functional requirements as user actions: create, edit concurrently, see edits and cursors live"
+level = "mid"
+[[steps.points]]
+id = "req-below-line"
+text = "Out of scope stated (comments, history UI, offline-first) before designing"
+level = "mid"
+[[steps.points]]
+id = "req-estimate"
+text = "Ops per second, connections and op-log growth estimated, showing volume is not the hard part"
+level = "senior"
 
 [[steps]]
 name = "Core entities"
 minutes = 2
-prompt = "Name the things the system stores."
+prompt = "Name the things the system stores, their key fields and how they relate."
 reference = """
-| Entity | Fields | Notes |
-|---|---|---|
-| `Document` | id, owner, title, ACL, latest revision, latest snapshot pointer | metadata |
-| `Operation` | doc_id, **revision** (assigned by the server, 1, 2, 3...), author, client_op_id, base_revision, the op (insert "X" at 41, delete 3 at 17, set bold on 5..9) | the **op log**: append-only, the source of truth |
-| `Snapshot` | doc_id, revision, the full document at that revision | written every N ops; makes opening fast |
-| `Session` | user, doc, connection, cursor and selection | in memory only; never stored |
-| `Version` | doc_id, revision, name, created_at | a label on a revision, for history |
+The document is its operation log, and a snapshot is a cached replay of that log.
 
-The document **is** its op log; the text anyone sees is a replay of it, and a snapshot is a cached replay. History, undo and "who wrote this" all come from the log.
+| Entity | Key fields | Relationships |
+|---|---|---|
+| `Document` | id, owner, ACL, latest_revision, latest_snapshot | has `Operation`s and `Snapshot`s |
+| `Operation` | doc_id, revision, author, client_op_id, base_revision, op | ordered by revision; append-only |
+| `Snapshot` | doc_id, revision, full content | stands in for ops up to its revision |
+| `Session` | user, doc_id, connection, cursor | one per open tab; memory only |
+
+The server assigns revisions 1, 2, 3 in order. An `op` reads like `insert "X" at 41`, `delete 3 at 17` or `bold 5..9`. History and "who wrote this" come from the log.
 """
 [[steps.points]]
 id = "ent-oplog"
@@ -79,26 +99,45 @@ level = "senior"
 [[steps]]
 name = "API"
 minutes = 5
-prompt = "Opening a document and exchanging edits."
+prompt = "Creating and opening a document, and exchanging edits and cursors."
 reference = """
+Create and open are plain HTTP calls, with the user taken from the bearer token.
+
 ```http
-GET /v1/docs/d_8     -> { "snapshot": {...}, "revision": 18204, "ops_after": [ ... ] }
+POST /v1/docs
+Authorization: Bearer <token>
+{ "title": "Q3 plan" }
+
+201 Created
+{ "doc_id": "d_8", "revision": 0 }
 ```
 
-Then one **WebSocket per open document** (the server pushes others' edits as they happen):
+Opening returns the latest snapshot, the ops after it, and the server to connect to.
 
-```text
+```http
+GET /v1/docs/d_8
+
+200 OK
+{ "snapshot": { "revision": 18000, "content": "…" }, "ops_after": [ … ], "revision": 18204,
+  "socket": "wss://doc-17.example.com/docs/d_8" }
+```
+
+Edits, live updates and cursors share one WebSocket per open document, and the server pushes others' edits as they happen.
+
+```text title=websocket
 → { "op": {"ins": "X", "at": 41}, "base": 18204, "client_op_id": "u3-551" }
-← { "ack": "u3-551", "revision": 18206 }
 ← { "op": {"del": 2, "at": 10}, "revision": 18205, "author": "u7" }
+← { "ack": "u3-551", "revision": 18206 }
 → { "cursor": { "at": 42 } }
 ← { "cursor": { "user": "u7", "at": 11 } }
 ```
 
-- Every op carries the **revision it was made against** (`base`): the server needs it to know which concurrent ops it must be transformed past.
-- `client_op_id` makes a resend after a dropped connection idempotent.
-- A client has **at most one op in flight** and buffers the rest until the ack, a common protocol design that keeps the transforms between one client and the server simple.
-- Cursors are separate, lossy, throttled messages (a few per second): losing one does not matter.
+Four rules make the protocol work:
+
+- the `base` revision tells the server which concurrent ops to transform past;
+- `client_op_id` makes a resend after a reconnect idempotent;
+- one op is in flight per client, and the rest wait for its ack;
+- cursors are separate, throttled and lossy, since a lost cursor update does not matter.
 """
 [[steps.points]]
 id = "api-ws"
@@ -112,9 +151,9 @@ level = "senior"
 [[steps]]
 name = "High-level design"
 minutes = 15
-prompt = "Where edits meet, how they merge, how they are stored."
+prompt = "Build it one functional requirement at a time: create and open, edit concurrently, see edits live, see cursors."
 reference = """
-**The diagram**:
+We build the design one requirement at a time, on the boxes below.
 
 ```text
 editors ═══ WebSocket ═══ gateway ─► document server owning d_8
@@ -125,9 +164,13 @@ editors ═══ WebSocket ═══ gateway ─► document server owning d_8
                                       op log (by doc)   snapshots
 ```
 
-**1. One owner per active document.** All sessions of a document connect (through gateways) to the **document server that owns it**, chosen by consistent hashing of the document id plus a lease, so ownership is exclusive. The owner holds the document in memory. One owner means one place that puts concurrent operations in a single order.
+### FR1: users can create and open a document
 
-**2. Operational transformation (OT) on the server.** An op arrives saying "insert *Y* at 1, based on revision r". If other ops were applied since r, the server **transforms** the new op past each of them, applies it, gives it revision r + k, appends it to the op log, acks the author and broadcasts it. Clients do the mirror image for their own pending op.
+A document service keeps metadata, and snapshots sit in object storage. Opening returns the latest snapshot plus at most N ops after it. Every N ops (say 1,000) or few minutes, the owner writes a new snapshot.
+
+### FR2: users can edit at the same time as others
+
+One document server owns each open document. Consistent hashing on the document id picks it, and a lease makes ownership exclusive. An op based on revision r arrives, and the owner transforms it past every op applied since r. This is operational transformation (**OT**). The owner applies the op as the next revision and appends it to the log, and only then acks.
 
 :::steps Alice and Bob both insert at position 1 of "abc"
 - alice | ins "X" at 1, base r | The server applies it first: "aXbc", revision r+1.
@@ -136,6 +179,8 @@ editors ═══ WebSocket ═══ gateway ─► document server owning d_8
 - server | apply → "aXYbc", revision r+2 | Broadcast both ops.
 - alice and bob | each transforms the other's op past its own | Both screens show "aXYbc": converged.
 :::
+
+Both screens converge because the server applies ops in one order and every client transforms the same pairs.
 
 ```python title=ot.py
 def transform(op, against):
@@ -150,13 +195,55 @@ def transform(op, against):
     return (kind, pos, text, user)
 ```
 
-This is a toy (inserts against inserts and deletes only); real editors also transform deletes against deletes and formatting ranges, which is where OT gets hard. Google described using OT for the editor it launched in 2010.
+This toy covers inserts only against inserts and deletes. Real editors also transform delete against delete and formatting ranges, which is where OT gets hard. Google Docs has used OT since its 2010 editor.
 
-**3. Storage.** The op log in a database partitioned by document id, ordered by revision (append-only, so it is cheap to write). Every N ops (say 1,000) or every few minutes, the owner writes a **snapshot**. Opening = the latest snapshot plus at most N ops, not a replay of millions.
+:::deeper Delete against delete | 1 min
+Start from "abcdef". Alice deletes 2 at 1 ("bc"). Bob, concurrently, deletes 3 at 2 ("cde"). The two ranges overlap on "c".
 
-**4. Cursors and presence** are broadcast by the owner and never stored.
+| Step | Alice's screen | Bob's screen |
+|---|---|---|
+| own op applied | "adef" | "abf" |
+| other's op, transformed | Bob's minus "c", shifted left 2: delete 2 at 1 | Alice's minus "c": delete 1 at 1 |
+| result | "af" | "af" |
 
-**Alternatives**: a **CRDT** (Yjs, Automerge): every character gets a unique id and a position defined relative to its neighbours, so replicas merge in any order without a central transform; no single owner is needed for correctness, and offline edits merge naturally, at the cost of extra metadata per character. **Figma** chose neither for its design files: a central server keeps the latest value per property of each object (last writer wins per property), which suits shapes, not running text.
+The transform must remove the overlap from the second op. Without that, "c" would be deleted twice and a correct letter would go with it.
+:::
+
+### FR3: users see others' edits live
+
+After the append, the owner broadcasts the op with its revision. Each client transforms it past its own pending op and applies it.
+
+### FR4: users see others' cursors
+
+The owner keeps each `Session` in memory. Cursor messages are throttled to a few a second, transformed like positions and broadcast, and never stored.
+
+### Which merge model
+
+Three merge models exist, and the kind of document picks one.
+
+| Model | Converges by | Costs | Fits |
+|---|---|---|---|
+| OT, central server | server orders and transforms ops | one owner per document | live text (Google Docs) |
+| CRDT (Yjs, Automerge) | unique ids per character; any order | per-character metadata, tombstones | offline-first, peer-to-peer |
+| Last writer wins per property | latest value per object property | concurrent edits to one property: one lost | design tools (Figma) |
+
+For running text edited online, OT with a central owner is the simplest model that converges.
+
+> [!ASIDE]
+> Figma rejected OT as too complex for a design tool. Its server runs one process per multiplayer document and keeps the last value received for each property. Figma calls the design CRDT-inspired, made simpler by a central server.
+
+### Why each extra box
+
+Each component replaces a simpler option, and each simple option has a scale where it stops working.
+
+| Choice | Simpler option | Revisit point (estimate) |
+|---|---|---|
+| A stateful owner per document | lock the document row per op | ~10 ops/s on one document |
+| WebSocket push | poll for new ops every second | 15M polls/s and 1 s lag |
+| Snapshots every N ops | replay the whole log on open | ~10k ops, when replay passes 1 s |
+| A viewer fan-out tier | everyone on the owner's sockets | ~100 people on one document |
+
+A few editors on a small document would be fine with the simpler options. The estimate is past every revisit point.
 """
 [[steps.points]]
 id = "hld-owner"
@@ -169,28 +256,147 @@ level = "senior"
 [[steps.points]]
 id = "hld-snap"
 text = "Op log plus periodic snapshots for fast opening"
-level = "senior"
+level = "mid"
 [[steps.points]]
 id = "hld-alternatives"
 text = "OT, CRDT and per-property last-writer-wins compared for the kind of document"
+level = "staff"
+[[steps.points]]
+id = "hld-revisit"
+text = "The stateful owner and WebSocket push justified against stateless servers and polling, with a revisit point"
 level = "staff"
 
 [[steps]]
 name = "Deep dives"
 minutes = 15
-prompt = "Failures, offline, and scale."
+prompt = "Take the non-functional requirements one at a time: durability through failure, convergence offline, scale, open time."
 reference = """
-**1. The owner dies.** The op log is durable: an op is acked only after it is appended. Another server takes the document's lease, loads the latest snapshot plus the ops after it, and starts accepting connections. Clients reconnect, say "I have revision 18206", receive the ops they missed, and **resend their unacknowledged op** with the same `client_op_id`; the new owner recognises a duplicate and acks it without applying it twice. The lease (with a fencing token on log appends) stops a slow old owner from appending after the new one has started.
+Interviewers push on four targets: durability through a crash, convergence offline, scale, and open time.
 
-**2. Offline editing.** A user edits on a plane for two hours, making thousands of ops against a revision that is now thousands behind. Server-side OT can transform them, but it is expensive and the result can surprise. A **CRDT** merges offline work naturally: each replica's edits carry their own ids and positions, and merging is a set union. This is the case where CRDTs clearly beat OT; Yjs, for one, is built for it (offline editing and network-agnostic sync).
+> [!INTERVIEW]
+> The probe that separates levels: "the owner pauses for 30 s, a new owner takes over, then the old one wakes up." A staff answer names the fencing token that rejects the old owner's writes.
 
-**3. The hot document.** A company all-hands doc with 2,000 people open. Editors still go through one owner (order needs one place), but **viewers** do not need to send anything: give them a read-only fan-out stream (the owner publishes to a topic; edge servers fan out), and cap live cursors to those near your viewport.
+### 1. The owner of a document dies mid-edit. What is lost?
 
-**4. Scale overall.** Documents are independent, so the system scales by **adding owners**: 5M open documents spread over document servers by consistent hashing, each server owning thousands. Idle documents cost only storage. When a document closes, the owner writes a final snapshot and drops it from memory.
+This targets durability: 0 acknowledged edits lost. Ten people are typing when the owner's process is killed.
 
-**5. Log growth and history.** 26 TB a day of raw ops is mostly typing. Compact: after a snapshot, older ops are merged into coarser history checkpoints (Version history needs "the document at 3pm", not every keystroke) and moved to cheaper storage. **Restoring** an old version is a new op (replace the content with the old snapshot), so history itself is never rewritten.
+### Bad: the document lives in the owner's memory
 
-**6. Permissions.** Check edit rights when the socket opens and on every op (a revoked editor's next op is rejected), since an op stream outlives the moment access was granted.
+**Approach**: The owner applies ops in memory and saves the document every few seconds.
+
+**Challenges**: A crash loses every edit since the last save, even though each was acked.
+
+### Good: ack after the log append, reload on failover
+
+**Approach**: The owner acks an op only after it is appended to the op log. A new owner loads the latest snapshot and the ops after it.
+
+**Challenges**: A long GC pause can make the old owner look dead. When it wakes, two servers append to the same log: split brain.
+
+### Great: a lease with a fencing token, and idempotent resends
+
+**Approach**: Each takeover raises a fencing token, and the log rejects appends with an older one. Clients reconnect, fetch the ops they missed, and resend their unacked op with the same `client_op_id`.
+
+**Challenges**: Failover takes a few seconds of the lease timeout, during which typing queues on the client.
+
+:::steps Failover
+- op log | an op is acked only after it is appended | Nothing acked is lost.
+- new owner | takes the lease with a higher fencing token | Loads snapshot + later ops.
+- clients | reconnect with "I have 18206" | Receive the ops they missed.
+- clients | resend the unacked op, same `client_op_id` | The new owner sees a duplicate and acks without reapplying.
+- old owner | wakes from a pause, appends with the old token | The log rejects it; it drops its sockets.
+:::
+
+No op is lost or doubled, because the log takes only the newest token and dedupes by `client_op_id`.
+
+### 2. A user edits for two hours on a plane. How does it merge?
+
+This targets convergence when thousands of ops arrive against a revision thousands behind.
+
+### Bad: last writer wins on reconnect
+
+**Approach**: The reconnecting client uploads its copy, and it replaces the server's.
+
+**Challenges**: Everyone else's two hours of work is lost.
+
+### Good: server OT on reconnect
+
+**Approach**: The server transforms the offline ops past every op applied since they were made.
+
+**Challenges**: Naively, 3,000 ops past 20,000 is 60M pairwise transforms. The result can also surprise when both sides rewrote one paragraph.
+
+### Great: a CRDT for documents that must edit offline
+
+**Approach**: Each character carries a unique id and a position relative to its neighbours. Merging is a set union, in any order. Yjs is built for this case.
+
+**Challenges**: Every character carries an id, and deleted characters stay as tombstones until garbage-collected. Yjs merges runs of characters to keep this small, but it is still more state than OT. Use it only where offline editing is a requirement.
+
+### 3. How do you serve 15M connections and a 2,000-person document?
+
+This targets scale: ~5M open documents at ~0.2 ops/s per editor.
+
+### Bad: any gateway, every op to every server
+
+**Approach**: Clients connect to any server, and each op is published to all of them.
+
+**Challenges**: Every server sees all 3M ops a second, and ordering needs a global lock.
+
+### Good: route each document to its owner
+
+**Approach**: Consistent hashing sends all of a document's sockets to its owner. Ordering and broadcast stay on one machine.
+
+**Challenges**: One owner carries a viral document alone. A 2,000-person all-hands doc means 2,000 sockets and broadcasts on one process.
+
+### Great: owners plus a read-only viewer tier
+
+**Approach**: Editors go through the owner. Viewers send nothing, so the owner publishes to a topic and edge servers fan out. Live cursors show only near your viewport.
+
+**Challenges**: Viewers lag editors by one extra hop, about 50-100 ms.
+
+> [!ASIDE]
+> Google caps live collaboration at 100 people with view, comment or edit access at once. For a larger audience, Google suggests publishing the document as a web page, which is a read-only fan-out.
+
+### 4. How does a document with 5M edits open in 1 second?
+
+This targets open time, with 26 TB of new ops a day.
+
+### Bad: replay the full log
+
+**Approach**: Opening replays every op from revision 1.
+
+**Challenges**: Open time grows with the document's age. Five million ops take minutes.
+
+### Good: snapshots every N ops
+
+**Approach**: The owner writes a snapshot every 1,000 ops. Opening reads one snapshot plus under 1,000 ops.
+
+**Challenges**: The full op log still grows by 26 TB a day on hot storage.
+
+### Great: snapshots plus compacted history
+
+**Approach**: After a snapshot, old ops merge into coarse history checkpoints on cheap storage. History needs "the doc at 3pm", not keystrokes. Restore is a new op, so history is never rewritten.
+
+**Challenges**: Per-keystroke authorship is lost for compacted ranges.
+
+### Failures and permissions
+
+Check permissions on socket open and on every op, so a revoked editor's next op is rejected. The failure scenarios below follow from this design.
+
+| Scenario | Handling |
+|---|---|
+| Owner crashes | new owner takes the lease; clients resend |
+| Owner pauses, then wakes: split brain | log rejects the old fencing token |
+| Gateway redeploy: 15M sockets reconnect | jittered backoff; capped admission rate |
+| One document goes viral | editors capped; viewers on the fan-out tier |
+
+Each case delays edits by seconds at most and loses none.
+
+### Level expectations
+
+**Mid**: Spend about 80% on breadth and 20% on depth, and expect the interviewer to drive the deep dives. The bar is a working design: a WebSocket per document, one owner that orders ops, and snapshots for fast open. Reaching Good on open time is enough, and durability may need prompting.
+
+**Senior**: Split about 60/40, and walk the OT transform without prompting. You explain why the base revision is on every op and why the log has revisions. The bar is Good on durability plus resends deduped by `client_op_id`, and Great on open time with compaction. Good on scale is enough.
+
+**Staff**: Split about 40/60, and drive the session. The bar is Great on three deep dives, including the fencing token and the viewer tier. You choose OT or CRDT by whether offline editing is required, justify the stateful owner with a revisit point, and handle a reconnect storm unprompted.
 """
 [[steps.points]]
 id = "dd-failover"
@@ -203,23 +409,39 @@ level = "staff"
 [[steps.points]]
 id = "dd-viewers"
 text = "Viewers of a hot document served from a read-only fan-out, apart from the editors' path"
+level = "staff"
+[[steps.points]]
+id = "dd-fencing"
+text = "Ownership is a lease with a fencing token checked on every log append, so a paused old owner cannot write"
+level = "staff"
+[[steps.points]]
+id = "dd-compaction"
+text = "Op log compacted into snapshots and coarse history checkpoints; restore is a new op"
 level = "senior"
+[[steps.points]]
+id = "dd-reconnect-storm"
+text = "A reconnect storm after a deploy handled with jittered backoff and capped admission"
+level = "staff"
 
 [[probes]]
 question = "Alice and Bob both type at position 10 at the same instant. Walk through what the server does."
-answer = "Both ops say base revision r. The server applies Alice's first (revision r+1), then transforms Bob's against hers (his position shifts past her insert, tie broken by user id), applies it as r+2 and broadcasts both; each client transforms the other's op against its own pending one, so both screens show the same text."
+answer = "Both ops say base revision r. The server applies Alice's first as revision r+1. It transforms Bob's against hers: his position shifts past her insert, with the tie broken by user id. It applies Bob's as r+2 and broadcasts both. Each client transforms the other's op against its own pending one, so both screens match."
 
 [[probes]]
 question = "Why route every editor of a document to the same server?"
-answer = "OT needs one place that orders the operations; with the document in one server's memory, ordering, transforming and broadcasting are local and fast. The cost is a failover step when that server dies."
+answer = "OT needs one place that orders the operations. With the document in one server's memory, ordering, transforming and broadcasting are local and fast. The cost is a failover step when that server dies."
 
 [[probes]]
 question = "A document has had 5 million edits. How does it still open in under a second?"
-answer = "From the latest snapshot plus only the few ops after it, not by replaying 5 million operations; snapshots are written every N ops or minutes, and old ops can be archived."
+answer = "From the latest snapshot plus the few ops after it, not by replaying 5 million operations. Snapshots are written every N ops or few minutes, and old ops are archived."
 
 [[probes]]
 question = "The old owner of a document was only paused, not dead, and wakes up after a new owner took over. What stops it corrupting the log?"
-answer = "Ownership is a lease with a fencing token that increases on every takeover; each append to the op log carries the owner's token and the log rejects tokens older than the newest it has seen. The paused owner's appends fail, it learns it lost the lease, and it drops its connections so clients reconnect to the new owner."
+answer = "Ownership is a lease with a fencing token that rises on every takeover. Each append to the op log carries the owner's token. The log rejects any token older than the newest it has seen. The paused owner's appends fail, it learns it lost the lease, and it drops its connections so clients reconnect to the new owner."
+
+[[probes]]
+question = "Alice sees Bob's cursor at position 42. Alice inserts five characters at position 10. Where does Bob's cursor show on her screen, and on his?"
+answer = "At 47 on both: a cursor is a position like any op's, so it is transformed past concurrent inserts and deletes before it is drawn. Positions that are not transformed drift onto the wrong text after every remote edit. CRDT editors avoid the arithmetic by anchoring the cursor to a character id instead of an offset."
 
 [[sources]]
 title = "Google Drive blog: What's different about the new Google Docs, conflict resolution (2010)"
@@ -244,3 +466,9 @@ title = "Figma: How Figma's multiplayer technology works"
 kind = "article"
 url = "https://www.figma.com/blog/how-figmas-multiplayer-technology-works/"
 note = "a central server, not OT: the latest value per property wins"
+
+[[sources]]
+title = "Google Workspace Admin Help: share files with up to 100 people at once"
+kind = "docs"
+url = "https://support.google.com/a/users/answer/9305685?hl=en"
+note = "up to 100 people with view, comment or edit access at the same time; publish as a web page for more"

@@ -1,100 +1,142 @@
 title = "etcd and ZooKeeper"
 group = "technology"
 order = 8
-minutes = 20
-lede = "Small, strongly consistent stores replicated by consensus, used to coordinate other systems: leader election, locks with leases, configuration, service discovery and membership. Kubernetes keeps all its state in etcd; older Kafka and HBase used ZooKeeper."
-say = "The scheduler instances elect a leader through an etcd lease: whoever holds the key runs the dispatch loop, the lease expires if it dies, and every write it makes carries the lease revision as a fencing token."
+minutes = 18
+lede = "Small, strongly consistent stores replicated by consensus, used to coordinate other systems: leader election, locks with leases, configuration, service discovery and membership. Kubernetes keeps all its state in etcd; Hadoop, HBase and Kafka before 4.0 used ZooKeeper. In a design they answer one question: how do you make sure exactly one instance acts?"
+say = "The scheduler instances elect a leader through an etcd lease: whoever holds the key runs the dispatch loop, the lease expires if it dies, and every write it makes carries the key's creation revision as a fencing token."
 related = ["consensus-raft", "leases-and-fencing", "replication", "quorums"]
 
 summary = [
-  "etcd and ZooKeeper are **small, strongly consistent stores** run by a Raft or ZAB quorum, used by other systems for leader election, locks, service discovery and configuration.",
+  "etcd and ZooKeeper are **small, strongly consistent stores** run by a Raft or ZAB quorum. Other systems use them for leader election, locks, discovery and configuration.",
   "The primitives are a **lease or session** (liveness), **ordered revisions**, **watches** and **compare-and-set transactions**; recipes are built from them.",
-  "They are for **kilobytes of critical metadata**, thousands of writes a second, not user data.",
+  "They hold **megabytes of critical metadata** (etcd: 1.5 MiB per request, 2 GiB default total) at thousands of writes a second, never user data.",
   "A lock held through a lease can be **wrongly held** after a pause; protect the resource with a **fencing token**.",
-  "Run **3 or 5** nodes (odd). Losing the quorum makes the service unavailable for writes, by design.",
+  "Run **3 or 5** nodes. Losing the quorum stops writes, by design.",
 ]
 
 [[sections]]
 heading = "What they give you"
 body = """
-Both run on three or five nodes with a consensus protocol (Raft in etcd, ZAB in ZooKeeper), so every write is agreed by a majority and reads can be **linearizable**. On top of a small key-value tree they offer:
+Both run on three or five nodes with a consensus protocol (Raft in etcd, ZAB in ZooKeeper). Every write is agreed by a majority, and reads can be **linearizable**. On top of a small key-value tree they offer:
 
 | Need | etcd | ZooKeeper |
 |---|---|---|
-| liveness tied to a client | **lease** with a TTL, kept alive by heartbeats; keys attached to it vanish when it expires | **ephemeral znode**, deleted when the client's session ends |
-| ordering | every change gets a global **revision** | **sequential znodes** get an increasing suffix; `zxid` orders changes |
-| be told of changes | **watch** a key or prefix from a revision (a stream) | **watches** (one-shot, re-registered) |
-| atomic compare-and-set | **transactions**: `if (rev == x) then put else …` | versioned `setData` |
+| liveness tied to a client | **lease** with a TTL, kept alive by heartbeats; attached keys vanish when it expires | **ephemeral znode**, deleted when the client's session ends |
+| ordering | every change gets one global **revision** | **sequential znodes** get an increasing suffix; `zxid` orders changes |
+| be told of changes | **watch** a key or prefix from a revision, as a stream | **watches**: one-shot, or persistent and recursive since 3.6 |
+| compare-and-set | **transactions**: `if (mod_revision == x) then put else …` | versioned `setData` |
+
+### When not to use them
+
+A lock that only avoids duplicate work is simpler as a database row with a unique constraint, or a Redis `SET NX`. Reach for etcd or ZooKeeper when correctness needs exactly one active owner, or when you need a watch stream. Kubernetes already gives you etcd-backed `Lease` objects; use those instead of running a second cluster.
 """
 
 [[sections]]
 heading = "Recipes"
 body = """
-- **Leader election**: every candidate tries to create the key `/svc/leader` attached to its lease, only if absent; the winner is leader while it keeps the lease alive; the others watch the key and try again when it disappears. In ZooKeeper, each creates an ephemeral sequential node and the lowest number leads; each watches only the node just before it, so a failure wakes one waiter, not all (no herd).
-- **Distributed lock**: the same, with the lock key; release by deleting it, or let the lease expire if the holder dies.
-- **Service discovery**: each instance registers `/services/api/<id>` with its address on a lease; clients watch the prefix.
-- **Configuration**: put config under a key; services watch it and reload.
+Every coordination recipe combines a lease, a conditional create and a watch.
+
+- Leader election (etcd): each candidate creates `/svc/leader` on its lease, only if absent. The winner leads while it renews the lease; the others watch the key and retry when it disappears.
+- Leader election (ZooKeeper): each candidate creates an ephemeral sequential node, and the lowest number leads. Each watches only the node just before its own, so a failure wakes one waiter, not all (no herd).
+- Distributed lock: the same recipe on a lock key. Release by deleting it, or let the lease expire if the holder dies.
+- Service discovery: each instance registers `/services/api/<id>` with its address on a lease; clients watch the prefix.
+- Configuration: services watch a config key and reload when it changes.
 """
 
 [[sections]]
 heading = "Limits"
 body = """
-- They are for **small, important data**: kilobytes per key, a few GB in total (etcd's default request limit is 1.5 MiB). Never put user data or high-rate counters in them.
-- Every write goes through the leader and a majority: thousands of writes a second, not millions.
-- A lease or session only says "the holder stopped heartbeating". A holder paused by garbage collection may still think it owns the lock: guard the protected resource with a **fencing token** (the revision or zxid).
-- An odd number of nodes: 3 tolerate one failure, 5 tolerate two.
+These stores are small and slow on purpose; the limits keep them that way.
 
-> [!INTERVIEW]
-> When a design needs exactly one active worker or a lock that survives crashes, name etcd or ZooKeeper, a lease, and a fencing token.
+| Limit | Value |
+|---|---|
+| etcd request size | 1.5 MiB by default (`--max-request-bytes`) |
+| etcd total size | 2 GiB default quota, 8 GiB suggested maximum |
+| ZooKeeper znode data | about 1 MB (`jute.maxbuffer`) |
+| write throughput | 583/s from one client, 44,341/s from 1,000 (etcd's 3-node benchmark) |
+| failures tolerated | 1 with 3 nodes, 2 with 5 |
+
+Every write goes through the leader and waits for a majority to fsync, so batching many clients is what lifts throughput. Plan for thousands of writes a second, not millions.
 """
 
 [[sections]]
 heading = "How the quorum behaves"
 body = """
-A write goes to the leader, is appended to the log and acknowledged once a **majority** has stored it, so with three nodes one failure is tolerated and with five two are. Fewer than a majority alive means **no writes** (and, for linearizable reads, no reads): the service chooses consistency over availability, exactly what you want for leader election, where two leaders is worse than none.
+A write goes to the leader, is appended to its log and is acknowledged once a **majority** has stored it. Fewer than a majority alive means no writes, and no linearizable reads. For leader election that is right: two leaders are worse than none.
 
-- **Why not four or six?** A quorum of 4 is 3, so four nodes tolerate one failure, the same as three, with more messages. Even sizes add cost without adding tolerance.
-- **Latency.** A write costs a round trip to a majority plus a disk fsync on each; across regions that is tens of milliseconds, so keep the quorum in one region or close ones. A single etcd cluster stretched across oceans is slow and fragile.
-- **Reads.** etcd reads are linearizable by default (confirmed with the leader); `serializable` reads are served by any member and can be stale but are faster. ZooKeeper reads are served by the connected server and may lag; `sync` before a read gets the latest.
-- **Membership changes** (adding or removing a node) go through the same consensus; do one at a time and keep a majority healthy.
-
-The consensus and leases pages explain the protocols; here the point is what to expect from the service.
+- Why not four or six? A majority of 4 is 3, so four nodes tolerate one failure, like three, with more messages per write.
+- Latency: a write costs a round trip to a majority plus an fsync on each. Across regions that is tens of milliseconds, so keep the quorum in one region or close ones.
+- Reads: etcd reads are linearizable by default and go through consensus. A `serializable` read is served by any member, faster but possibly stale. ZooKeeper reads come from the connected server and may lag; call `sync` first for the latest.
+- Membership changes go through consensus too. Change one node at a time and keep a majority healthy.
 """
 
 [[sections]]
 heading = "Sessions, leases and time"
 body = """
-A client proves it is alive by keeping a **session** (ZooKeeper) or **lease** (etcd) alive with heartbeats. If the heartbeats stop for the timeout (etcd leases are typically 10 to 60 seconds; ZooKeeper session timeouts between 2 and 20 times the tick time), the server deletes everything tied to it: the leader key, the lock, the service registration. Choosing the timeout trades speed of failover against false failovers when a node is merely slow (GC pause, network blip).
+A client stays alive by heartbeating a session (ZooKeeper) or lease (etcd). When heartbeats stop for the timeout, the server deletes everything tied to it: the leader key, the lock, the registration.
 
-The server decides expiry by its own clocks, but the **client** only learns it lost the lease the next time it talks to the server. During that gap a paused leader can still act. That is the fencing problem: attach a monotonically increasing number to each grant (etcd's key revision, ZooKeeper's `zxid` or the sequential node number) and make the protected store reject writes with a lower number than the highest it has seen.
+- Timeouts: ZooKeeper bounds a session between 2 and 20 times the server's tick time. etcd leases are commonly 10 to 60 seconds.
+- The trade-off: a short timeout fails over fast but also fires on a slow node (GC pause, network blip).
+
+The server judges expiry by its own clock, but the client learns it lost the lease only on its next call. In that gap a paused leader can still act. That is the fencing problem. Guard the resource with a **fencing token**: a growing number attached to each grant (etcd's key revision, ZooKeeper's `zxid` or sequence number). The protected store rejects any write with a lower number than the highest it has seen.
 """
 
 [[sections]]
 heading = "Where you meet them"
 body = """
-- **Kubernetes** stores all cluster state in etcd; the API server is the only client, and the control plane stalls when etcd is unhealthy.
-- **Kafka** used ZooKeeper for controller election and metadata until KRaft (its own Raft quorum) replaced it; Kafka 4.0 removed ZooKeeper entirely. Older clusters still run it.
-- **HBase, ClickHouse (Keeper), Solr, older Hadoop** use ZooKeeper for coordination; **Consul** offers service discovery and a KV store over Raft; **Chubby** is Google's original lock service whose paper started the field.
-- **Application use.** A cron job that must run on exactly one instance, a cluster-wide feature flag with instant propagation, shard-to-node assignment tables: small, rare changes that every node must agree on.
+You rarely run these stores for your own code; you meet them inside other systems.
 
-If you only need a lock for efficiency (avoiding duplicate work), a row in the database with a unique constraint or a Redis `SET NX` is simpler. Reach for etcd or ZooKeeper when correctness depends on one active owner and you already run them, or when you need the watch stream.
+- Kubernetes stores all cluster state in etcd. The API server is its only client, and the control plane stalls when etcd is unhealthy.
+- Kafka used ZooKeeper for controller election and metadata until KRaft, its own Raft quorum; Kafka 4.0 (March 2025) removed ZooKeeper entirely.
+- HBase, Solr and older Hadoop use ZooKeeper, and ClickHouse Keeper speaks its protocol.
+- Consul offers discovery and a KV store over Raft. Chubby is Google's lock service, whose paper started the field.
+- Application use: a cron job on exactly one instance, a feature flag every node must see at once, a shard-to-node table. Small, rare changes that every node must agree on.
 """
 
 [[sections]]
 heading = "Failure modes and operations"
 body = """
-- **Disk latency kills the cluster.** Every write fsyncs; a slow or shared disk makes heartbeats miss, elects new leaders repeatedly and stalls clients. Give etcd fast, dedicated SSDs and watch `wal_fsync_duration`.
-- **Database size.** etcd keeps a history of revisions: compact it and defragment, or it hits its space quota (2 GiB by default; 8 GiB suggested maximum) and goes read-only until cleaned.
-- **Watch storms.** Thousands of clients watching the same key all wake on one change; ZooKeeper's herd effect on a lock is avoided by having each waiter watch only its predecessor sequential node rather than the lock itself.
-- **Too many small keys or writes.** A service that writes a heartbeat key every second per instance turns the quorum into a metrics database.
-- **Backups.** Snapshot regularly; restoring from snapshot creates a new cluster and loses newer writes.
+Most incidents come from slow disks, unbounded history or treating the store as a database.
 
-> [!INTERVIEW]
-> Say what is stored (metadata, not data), why it needs a quorum, how a crashed holder is detected (lease timeout), and how you stop a stale holder from corrupting data (fencing token).
+> [!WARNING]
+> Disk latency kills the cluster. Every write fsyncs, so a slow or shared disk delays heartbeats and triggers repeated elections. Give etcd dedicated SSDs and alert on `wal_fsync_duration_seconds`.
 
+- Running out of space: etcd keeps every revision until compacted. Without compaction and defragmentation it hits its 2 GiB quota, raises a `NOSPACE` alarm and refuses writes.
+- Watch storms: thousands of clients watching one key all wake on each change. ZooKeeper locks avoid the herd by watching only the predecessor.
+- Abuse as a database: a heartbeat key rewritten every second by every instance turns the quorum into a metrics store. Use leases instead.
+- Backups: snapshot regularly. Restoring a snapshot creates a new cluster and loses newer writes.
 
-> [!NOTE]
-> **How these figures were checked.** Checked against the etcd website repository and the Apache ZooKeeper source on GitHub: etcd's 1.5 MiB request limit, 2 GiB default and 8 GiB suggested storage quota, ZooKeeper's 1 MB (`jute.maxbuffer`) limit, session timeouts bounded between 2 and 20 ticks, and persistent watches. Not verified: typical lease lengths of 10 to 60 seconds, which are common practice rather than a documented default."""
+Partial network failures are the hardest case, because every node looks healthy to someone.
+
+> [!ASIDE]
+> Cloudflare, 2 November 2020. A switch failed partially: control traffic kept flowing while data packets were dropped. One etcd node lost its path to the leader but not to the others. It kept calling elections and voting for itself, so no stable leader formed and the cluster went read-only. The Postgres high-availability system could no longer confirm its primaries through etcd and failed them over. A replica-rebuild defect then left the authentication database overloaded, and the API and dashboard were degraded for 6 hours 33 minutes. Raft's optional pre-vote and check-quorum features target this kind of disruptive node. ([Cloudflare post](https://blog.cloudflare.com/a-byzantine-failure-in-the-real-world/))
+
+:::deeper How these figures were checked | 1 min
+Checked (November 2026): the etcd v3.7 limits and API guarantees pages (1.5 MiB requests, 2 GiB default and 8 GiB suggested quota, linearizable reads by default, one revision per transaction), the ZooKeeper 3.9 programmer's guide (session timeout 2 to 20 ticks, persistent recursive watches since 3.6) and the Kafka 4.0 announcement. Not verified: typical lease lengths of 10 to 60 seconds, which are practice rather than a default.
+:::
+"""
+
+[[sections]]
+heading = "In the interview"
+body = """
+Raise etcd or ZooKeeper when correctness needs exactly one active worker, a lock that survives crashes, or membership every node agrees on.
+
+What to say:
+
+1. What is stored: small metadata, never user data.
+2. Why a quorum: two leaders are worse than none.
+3. The recipe: a key created on a lease, only if absent.
+4. How a crashed holder is detected: the lease expires.
+5. How a stale holder is stopped: a fencing token checked by the resource.
+
+What gets probed:
+
+- "The leader pauses longer than its lease." Another node takes over while the old one still writes. The store rejects the old leader's lower token.
+- "Why five nodes, not four?" Four tolerate one failure, like three. Five tolerate two.
+- "Why not Redis `SET NX`?" Fine for avoiding duplicate work. It offers no consensus and no fencing token, so not for correctness.
+
+When not to use it: a lock for efficiency only (a database row or Redis), or anything written more than a few thousand times a second.
+"""
 
 [[checks]]
 prompt = "In a ZooKeeper leader election, why does each candidate watch only its predecessor's node rather than the leader's?"
@@ -115,6 +157,10 @@ answer = "The lease expired and another node became leader, but the old leader m
 [[checks]]
 prompt = "A lock built on one ZooKeeper node causes a stampede of 5,000 waiters every time it is released. How do you fix it?"
 answer = "Use the sequential-ephemeral recipe: each waiter creates /lock/n- as an ephemeral sequential node and watches only the node immediately before it. When the lock holder's node disappears, only the next waiter wakes, so each release notifies one client."
+
+[[checks]]
+prompt = "Your etcd cluster suddenly rejects every write with a NOSPACE alarm, although the keys you store add up to a few megabytes. What happened, and how do you recover and prevent it?"
+answer = "etcd keeps the history of every revision until it is compacted, so frequent updates (a heartbeat key per instance, say) grow the database to the 2 GiB default quota even when the current data is tiny; at the quota it raises NOSPACE and goes read-only. Recover by compacting old revisions, defragmenting each member and disarming the alarm. Prevent it with automatic compaction, regular defragmentation, leases instead of rewritten heartbeat keys, and an alert well below the quota."
 
 [[terms]]
 term = "Quorum"
@@ -158,6 +204,18 @@ url = "https://etcd.io/docs/latest/learning/api_guarantees/"
 note = "linearizable and serializable reads, revisions"
 
 [[sources]]
+title = "etcd documentation: system limits"
+kind = "docs"
+url = "https://etcd.io/docs/latest/dev-guide/limit/"
+note = "1.5 MiB requests, 2 GiB default and 8 GiB suggested storage"
+
+[[sources]]
+title = "Cloudflare: A Byzantine failure in the real world (November 2020)"
+kind = "article"
+url = "https://blog.cloudflare.com/a-byzantine-failure-in-the-real-world/"
+note = "an etcd cluster without a stable leader under a partial network failure"
+
+[[sources]]
 title = "etcd documentation: FAQ (cluster size, disk, space quota)"
 kind = "docs"
 url = "https://etcd.io/docs/latest/faq/"
@@ -170,7 +228,7 @@ url = "https://etcd.io/docs/latest/learning/api/#lease-api"
 [[sources]]
 title = "Apache ZooKeeper: programmer's guide"
 kind = "docs"
-url = "https://zookeeper.apache.org/doc/current/zookeeperProgrammers.html"
+url = "https://zookeeper.apache.org/doc/r3.9.4/zookeeperProgrammers.html"
 note = "znodes, sessions, watches"
 
 [[sources]]
@@ -194,3 +252,13 @@ title = "Ongaro and Ousterhout: In search of an understandable consensus algorit
 kind = "paper"
 url = "https://raft.github.io/raft.pdf"
 
+
+[[figures]]
+name = "raft-log"
+after = "How the quorum behaves"
+caption = "The leader appends each write and commits it once a majority has stored it."
+
+[[figures]]
+name = "fencing-token"
+after = "Sessions, leases and time"
+caption = "A paused holder wakes with an old token; the store has seen a higher one and refuses its write."
