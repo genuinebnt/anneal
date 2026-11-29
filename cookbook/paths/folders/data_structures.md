@@ -18,7 +18,7 @@ Ordered simple -> intermediate -> advanced (then alphabetical). Skim `Use in:` a
 | 12 | [`bitset_rank_select_roaring`](../../examples/data_structures/bitset_rank_select_roaring.rs) | advanced | bitsets, rank/select, and Roaring-style compressed bitmaps. |
 | 13 | [`bplus_tree`](../../examples/data_structures/bplus_tree.rs) | advanced | an in-memory B+ tree map with leaf chain, split, borrow and merge, arena-based |
 | 14 | [`btree_bulk_load_prefix_compression`](../../examples/data_structures/btree_bulk_load_prefix_compression.rs) | advanced | production B+tree features: bulk loading, prefix compression, suffix truncation, duplicates, split policy. |
-| 15 | [`bw_tree_latch_free`](../../examples/data_structures/bw_tree_latch_free.rs) | advanced | a Bw-tree style latch-free B+tree: mapping table, delta chains, consolidation, split deltas, epochs. |
+| 15 | [`bw_tree_latch_free`](../../crates/cb-bw-tree-latch-free/) | advanced | a Bw-tree style latch-free B+tree: mapping table, delta chains, consolidation, split deltas, epochs. |
 | 16 | [`cache_policy_zoo`](../../examples/data_structures/cache_policy_zoo.rs) | advanced | a cache replacement policy zoo: FIFO, LRU, LFU, CLOCK, 2Q, ARC, SIEVE, W-TinyLFU-lite and Belady's OPT |
 | 17 | [`cuckoo_hashing`](../../examples/data_structures/cuckoo_hashing.rs) | advanced | cuckoo hashing: a two-table cuckoo hash map AND a cuckoo filter (approximate membership with delete). |
 | 18 | [`gist_generalized_search_tree`](../../examples/data_structures/gist_generalized_search_tree.rs) | advanced | GiST, the Generalized Search Tree: ONE balanced tree, two index types (B-tree-like ranges and an R-tree). |

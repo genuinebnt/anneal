@@ -1,0 +1,16 @@
+[package]
+name = "cb-cardinality-estimation-lab"
+version = "0.1.0"
+edition = "2024"
+description = "Five cardinality estimators (independence, histogram join, wander join, Fast-AGMS, learned ridge) on a skewed IMDB-like schema, scored by q-error and plan regret (std only)."
+publish = false
+
+[lib]
+name = "cardinality_estimation_lab"
+
+# This crate was split from the single example file examples/database/cardinality_estimation_lab.rs. The cookbook's tools
+# (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's address
+# stay the same.
+[package.metadata.cookbook]
+example = "cardinality_estimation_lab"
+chapter = "database"

@@ -258,7 +258,7 @@ par = '% h'
 [[rep]]
 drill = '{}'
 goal = 'Onto the `+` on line 3.'
-source = 'cookbook/examples/capstones/mini_http_server_thread_pool.rs:695'
+source = 'cookbook/crates/cb-mini-http-server-thread-pool/src/router.rs:22'
 start = '''
 type Handler = Arc<dyn Fn(&Request, &Params) -> Response + Send + Sync>;
 type Next<'a> = &'a dyn Fn(&Request) -> Response;

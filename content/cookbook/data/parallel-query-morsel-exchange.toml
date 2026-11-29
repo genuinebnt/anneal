@@ -7,7 +7,7 @@ order = 395
 kind = "recipe"
 lede = "Morsel-driven pipelines, exchange operators, parallel build/probe, sample sort."
 level = "advanced"
-code = ["examples/database/parallel_query_morsel_exchange.rs"]
+code = ["crates/cb-parallel-query-morsel-exchange/src/lib.rs", "crates/cb-parallel-query-morsel-exchange/src/main.rs", "crates/cb-parallel-query-morsel-exchange/README.md", "crates/cb-parallel-query-morsel-exchange/Cargo.toml", "crates/cb-parallel-query-morsel-exchange/src/tables.rs", "crates/cb-parallel-query-morsel-exchange/src/morsels.rs", "crates/cb-parallel-query-morsel-exchange/src/hash_build.rs", "crates/cb-parallel-query-morsel-exchange/src/queries.rs", "crates/cb-parallel-query-morsel-exchange/src/exchange.rs", "crates/cb-parallel-query-morsel-exchange/src/skew.rs", "crates/cb-parallel-query-morsel-exchange/src/checks/mod.rs", "crates/cb-parallel-query-morsel-exchange/src/checks/correctness.rs", "crates/cb-parallel-query-morsel-exchange/src/checks/measure.rs", "crates/cb-parallel-query-morsel-exchange/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

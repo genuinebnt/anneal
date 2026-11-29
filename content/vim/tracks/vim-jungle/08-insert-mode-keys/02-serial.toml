@@ -326,7 +326,7 @@ par = 'j tt yiw M o "dbg!(" <C-r>" ");" <Esc>'
 [[rep]]
 drill = 'Ctrl-n'
 goal = 'Under line 4, add `dbg!(PartialEq);`: type `Pa` and complete the rest.'
-source = 'cookbook/examples/search_vectors/mini_vector_database.rs:995'
+source = 'cookbook/crates/cb-mini-vector-database/src/graph.rs:28'
 start = '''
 #[derive(PartialEq)]
 struct Graph {

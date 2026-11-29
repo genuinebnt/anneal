@@ -7,7 +7,7 @@ order = 543
 kind = "recipe"
 lede = "JSON-RPC 2.0, a mini GraphQL executor, and the DataLoader fix for N+1"
 level = "advanced"
-code = ["examples/web/jsonrpc_graphql_dataloader.rs"]
+code = ["crates/cb-jsonrpc-graphql-dataloader/src/lib.rs", "crates/cb-jsonrpc-graphql-dataloader/src/main.rs", "crates/cb-jsonrpc-graphql-dataloader/README.md", "crates/cb-jsonrpc-graphql-dataloader/Cargo.toml", "crates/cb-jsonrpc-graphql-dataloader/src/jsonrpc.rs", "crates/cb-jsonrpc-graphql-dataloader/src/data.rs", "crates/cb-jsonrpc-graphql-dataloader/src/loader.rs", "crates/cb-jsonrpc-graphql-dataloader/src/parser.rs", "crates/cb-jsonrpc-graphql-dataloader/src/executor.rs", "crates/cb-jsonrpc-graphql-dataloader/src/server.rs", "crates/cb-jsonrpc-graphql-dataloader/src/transcript.rs", "crates/cb-jsonrpc-graphql-dataloader/src/checks/world.rs", "crates/cb-jsonrpc-graphql-dataloader/src/checks/rpc.rs", "crates/cb-jsonrpc-graphql-dataloader/src/checks/graphql.rs", "crates/cb-jsonrpc-graphql-dataloader/src/checks/dataloader.rs", "crates/cb-jsonrpc-graphql-dataloader/src/checks/rest.rs", "crates/cb-jsonrpc-graphql-dataloader/tests/checks.rs", "crates/cb-jsonrpc-graphql-dataloader/src/checks/mod.rs"]
 
 [[sections]]
 heading = "Where you would use it"

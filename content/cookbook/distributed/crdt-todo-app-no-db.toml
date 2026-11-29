@@ -7,7 +7,7 @@ order = 523
 kind = "recipe"
 lede = "Composed CRDTs + three list orderings (RGA, Logoot/LSEQ, Fugue)."
 level = "intermediate"
-code = ["examples/distributed/crdt_todo_app_no_db.rs"]
+code = ["crates/cb-crdt-todo-app-no-db/src/lib.rs", "crates/cb-crdt-todo-app-no-db/src/main.rs", "crates/cb-crdt-todo-app-no-db/README.md", "crates/cb-crdt-todo-app-no-db/Cargo.toml", "crates/cb-crdt-todo-app-no-db/src/ids.rs", "crates/cb-crdt-todo-app-no-db/src/registers.rs", "crates/cb-crdt-todo-app-no-db/src/codec.rs", "crates/cb-crdt-todo-app-no-db/src/seq/mod.rs", "crates/cb-crdt-todo-app-no-db/src/seq/tree.rs", "crates/cb-crdt-todo-app-no-db/src/seq/logoot.rs", "crates/cb-crdt-todo-app-no-db/src/doc.rs", "crates/cb-crdt-todo-app-no-db/src/replica.rs", "crates/cb-crdt-todo-app-no-db/src/checks/mod.rs", "crates/cb-crdt-todo-app-no-db/src/checks/sim.rs", "crates/cb-crdt-todo-app-no-db/src/checks/demos.rs", "crates/cb-crdt-todo-app-no-db/src/checks/random.rs", "crates/cb-crdt-todo-app-no-db/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

@@ -7,7 +7,7 @@ order = 524
 kind = "recipe"
 lede = "Fugue (and a YATA/Yjs-style integrate to compare) with an O(log n) order-statistic treap, run-length ops, stable cursors, undo/redo and a diff adapter."
 level = "advanced"
-code = ["examples/distributed/crdt_fugue_text_editor.rs"]
+code = ["crates/cb-crdt-fugue-text-editor/src/lib.rs", "crates/cb-crdt-fugue-text-editor/src/main.rs", "crates/cb-crdt-fugue-text-editor/README.md", "crates/cb-crdt-fugue-text-editor/Cargo.toml", "crates/cb-crdt-fugue-text-editor/src/engine.rs", "crates/cb-crdt-fugue-text-editor/src/treap.rs", "crates/cb-crdt-fugue-text-editor/src/fugue.rs", "crates/cb-crdt-fugue-text-editor/src/yata.rs", "crates/cb-crdt-fugue-text-editor/src/diff.rs", "crates/cb-crdt-fugue-text-editor/src/peer.rs", "crates/cb-crdt-fugue-text-editor/src/wire.rs", "crates/cb-crdt-fugue-text-editor/src/checks/mod.rs", "crates/cb-crdt-fugue-text-editor/src/checks/random.rs", "crates/cb-crdt-fugue-text-editor/src/checks/treap.rs", "crates/cb-crdt-fugue-text-editor/src/checks/cursors.rs", "crates/cb-crdt-fugue-text-editor/src/checks/editing.rs", "crates/cb-crdt-fugue-text-editor/src/checks/wire.rs", "crates/cb-crdt-fugue-text-editor/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

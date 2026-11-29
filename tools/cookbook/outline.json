@@ -379,7 +379,7 @@
      ]
     ],
     "recipes": [
-     "examples/database/consistent_snapshots_sql_logic_tests.rs"
+     "crates/cb-consistent-snapshots-sql-logic-tests"
     ]
    },
    {
@@ -445,7 +445,7 @@
      "examples/data_structures/bplus_tree.rs",
      "examples/data_structures/b_epsilon_tree.rs",
      "examples/data_structures/btree_bulk_load_prefix_compression.rs",
-     "examples/data_structures/bw_tree_latch_free.rs",
+     "crates/cb-bw-tree-latch-free",
      "examples/data_structures/optimistic_lock_coupling_btree.rs",
      "examples/data_structures/adaptive_radix_tree.rs",
      "examples/data_structures/trie_radix.rs",
@@ -749,8 +749,8 @@
      ]
     ],
     "recipes": [
-     "examples/database/relational_algebra_engine.rs",
-     "examples/database/sql_window_functions_ctes.rs"
+     "crates/cb-relational-algebra-engine",
+     "crates/cb-sql-window-functions-ctes"
     ]
    },
    {
@@ -810,13 +810,13 @@
      ]
     ],
     "recipes": [
-     "examples/database/slotted_pages_heap_file.rs",
-     "examples/database/storage_models_nsm_dsm_pax.rs",
-     "examples/database/columnar_encodings.rs",
+     "crates/cb-slotted-pages-heap-file",
+     "crates/cb-storage-models-nsm-dsm-pax",
+     "crates/cb-columnar-encodings",
      "examples/database/buffer_pool_clock.rs",
-     "examples/database/lru_k_replacer_disk_scheduler.rs",
-     "examples/database/buffer_management_vmcache_swizzling.rs",
-     "examples/database/lsm_compaction_strategies.rs"
+     "crates/cb-lru-k-replacer-disk-scheduler",
+     "crates/cb-buffer-management-vmcache-swizzling",
+     "crates/cb-lsm-compaction-strategies"
     ]
    },
    {
@@ -864,7 +864,7 @@
      ]
     ],
     "recipes": [
-     "examples/database/hash_and_bitmap_indexes.rs",
+     "crates/cb-hash-and-bitmap-indexes",
      "examples/database/succinct_wavelet_fm_index.rs",
      "examples/database/database_cracking_zone_maps_imprints.rs",
      "examples/database/bitweaving_bit_sliced_scans.rs"
@@ -955,7 +955,7 @@
      "examples/database/join_algorithms.rs",
      "examples/database/radix_partitioned_hash_join.rs",
      "examples/database/external_sort_hash_aggregation.rs",
-     "examples/database/parallel_query_morsel_exchange.rs",
+     "crates/cb-parallel-query-morsel-exchange",
      "crates/cb-query-compilation-data-centric-codegen",
      "examples/database/leapfrog_triejoin_worst_case_optimal.rs",
      "examples/database/dremel_nested_columnar_shredding.rs",
@@ -1023,16 +1023,16 @@
      ]
     ],
     "recipes": [
-     "examples/database/cascades_memo_optimizer.rs",
-     "examples/database/join_enumeration_dpccp_dphyp.rs",
-     "examples/database/cardinality_estimation_lab.rs",
+     "crates/cb-cascades-memo-optimizer",
+     "crates/cb-join-enumeration-dpccp-dphyp",
+     "crates/cb-cardinality-estimation-lab",
      "examples/database/statistics_histograms_sketches.rs",
-     "examples/database/subquery_unnesting_decorrelation.rs",
-     "examples/database/query_rewrite_rules_magic_sets.rs",
+     "crates/cb-subquery-unnesting-decorrelation",
+     "crates/cb-query-rewrite-rules-magic-sets",
      "examples/database/parametric_query_optimization.rs",
      "examples/database/adaptive_feedback_reoptimization.rs",
      "examples/database/adaptive_query_processing_eddies_sip.rs",
-     "examples/database/plan_cache_multiplan_trial.rs"
+     "crates/cb-plan-cache-multiplan-trial"
     ]
    },
    {
@@ -1072,8 +1072,8 @@
      "examples/database/lock_manager_deadlock.rs",
      "examples/database/timestamp_ordering_occ.rs",
      "examples/database/mvcc_snapshot_isolation.rs",
-     "examples/database/mvcc_version_storage_gc.rs",
-     "examples/database/hybrid_logical_clock_snapshots_percolator.rs"
+     "crates/cb-mvcc-version-storage-gc",
+     "crates/cb-hybrid-logical-clock-snapshots-percolator"
     ]
    },
    {
@@ -1098,7 +1098,7 @@
     ],
     "recipes": [
      "examples/database/aries_recovery.rs",
-     "examples/database/logging_schemes_group_commit.rs"
+     "crates/cb-logging-schemes-group-commit"
     ]
    },
    {
@@ -1154,12 +1154,12 @@
      ]
     ],
     "recipes": [
-     "examples/database/tsm_time_series_engine.rs",
-     "examples/database/hypertables_continuous_aggregates.rs",
-     "examples/database/asof_joins_gap_filling.rs",
-     "examples/database/timeseries_sketches_downsampling_anomaly.rs",
+     "crates/cb-tsm-time-series-engine",
+     "crates/cb-hypertables-continuous-aggregates",
+     "crates/cb-asof-joins-gap-filling",
+     "crates/cb-timeseries-sketches-downsampling-anomaly",
      "examples/database/incremental_view_maintenance_dbsp.rs",
-     "examples/database/datalog_engine_semi_naive.rs",
+     "crates/cb-datalog-engine-semi-naive",
      "examples/database/delta_lake_transaction_log.rs",
      "examples/database/cloud_warehouse_micro_partitions.rs",
      "examples/database/cdc_logical_replication_log.rs",
@@ -1370,9 +1370,9 @@
     ],
     "recipes": [
      "examples/distributed/crdts.rs",
-     "examples/distributed/crdt_todo_app_no_db.rs",
-     "examples/distributed/crdt_fugue_text_editor.rs",
-     "examples/distributed/crdt_block_editor_notion_like.rs",
+     "crates/cb-crdt-todo-app-no-db",
+     "crates/cb-crdt-fugue-text-editor",
+     "crates/cb-crdt-block-editor-notion-like",
      "examples/distributed/operational_transform.rs"
     ]
    },
@@ -1382,7 +1382,7 @@
     "recipes": [
      "examples/distributed/kafka_log_model.rs",
      "examples/distributed/record_batch_codec.rs",
-     "examples/distributed/stream_processing_windows.rs",
+     "crates/cb-stream-processing-windows",
      "examples/distributed/retry_backoff_jitter.rs",
      "examples/distributed/token_bucket.rs"
     ]
@@ -1413,29 +1413,29 @@
      "examples/web/axum_middleware.rs",
      "examples/web/axum_router_state.rs",
      "examples/web/axum_sse_replay.rs",
-     "examples/web/rest_api_patterns.rs",
+     "crates/cb-rest-api-patterns",
      "examples/web/backend_request_validation_extractors.rs",
-     "examples/web/jsonrpc_graphql_dataloader.rs",
-     "examples/web/multipart_forms_uploads.rs",
-     "examples/web/webhooks_signatures.rs",
-     "examples/web/http_caching_conditional.rs",
+     "crates/cb-jsonrpc-graphql-dataloader",
+     "crates/cb-multipart-forms-uploads",
+     "crates/cb-webhooks-signatures",
+     "crates/cb-http-caching-conditional",
      "examples/web/http_client_resilience.rs",
      "examples/web/polite_fetching.rs",
      "examples/web/http_client_server_loopback.rs",
-     "examples/web/reverse_proxy_load_balancer.rs"
+     "crates/cb-reverse-proxy-load-balancer"
     ]
    },
    {
     "title": "Authentication and web security",
     "sections": [],
     "recipes": [
-     "examples/web/auth_basic_bearer_jwt.rs",
-     "examples/web/oauth2_pkce_flow.rs",
-     "examples/web/cookies_sessions_csrf.rs",
+     "crates/cb-auth-basic-bearer-jwt",
+     "crates/cb-oauth2-pkce-flow",
+     "crates/cb-cookies-sessions-csrf",
      "examples/web/cors_security_headers.rs",
      "examples/web/backend_authz_rbac_abac_policies.rs",
      "examples/web/backend_password_accounts_totp_mfa.rs",
-     "examples/web/security_pitfalls_secure_coding.rs",
+     "crates/cb-security-pitfalls-secure-coding",
      "examples/web/fetch_policy.rs"
     ]
    },

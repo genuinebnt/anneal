@@ -1,0 +1,25 @@
+[package]
+name = "cb-http-caching-conditional"
+version = "0.1.0"
+edition = "2024"
+description = "HTTP caching and conditional requests (axum): strong ETags, Last-Modified, Cache-Control on a client cache with an injectable clock, Vary and gzip, byte ranges, a resumed download, and If-Match against lost updates."
+publish = false
+
+[lib]
+name = "http_caching_conditional"
+
+[dependencies]
+axum = "0.8"
+bytes = "1"
+futures-util = "0.3"
+reqwest = { version = "0.12", default-features = false, features = ["gzip"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "net"] }
+tower-http = { version = "0.6", features = ["compression-gzip"] }
+
+# This crate was split from the single example file examples/web/http_caching_conditional.rs. The cookbook's tools
+# (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's address
+# stay the same.
+[package.metadata.cookbook]
+example = "http_caching_conditional"
+chapter = "web"
+study_keep = ["src/transcript.rs"]   # the loopback server and printer the checks need: ./study.sh --blank keeps it

@@ -7,7 +7,7 @@ order = 356
 kind = "recipe"
 lede = "Pointer swizzling + cooling FIFO (LeanStore), page-state words + optimistic latches (vmcache)"
 level = "advanced"
-code = ["examples/database/buffer_management_vmcache_swizzling.rs"]
+code = ["crates/cb-buffer-management-vmcache-swizzling/src/lib.rs", "crates/cb-buffer-management-vmcache-swizzling/src/main.rs", "crates/cb-buffer-management-vmcache-swizzling/README.md", "crates/cb-buffer-management-vmcache-swizzling/Cargo.toml", "crates/cb-buffer-management-vmcache-swizzling/src/swizzling/mod.rs", "crates/cb-buffer-management-vmcache-swizzling/src/swizzling/node.rs", "crates/cb-buffer-management-vmcache-swizzling/src/swizzling/tree.rs", "crates/cb-buffer-management-vmcache-swizzling/src/swizzling/swizzle_pool.rs", "crates/cb-buffer-management-vmcache-swizzling/src/swizzling/hash_pool.rs", "crates/cb-buffer-management-vmcache-swizzling/src/vmcache/mod.rs", "crates/cb-buffer-management-vmcache-swizzling/src/vmcache/page.rs", "crates/cb-buffer-management-vmcache-swizzling/src/vmcache/cache.rs", "crates/cb-buffer-management-vmcache-swizzling/src/checks/mod.rs", "crates/cb-buffer-management-vmcache-swizzling/src/checks/workload.rs", "crates/cb-buffer-management-vmcache-swizzling/src/checks/swizzling.rs", "crates/cb-buffer-management-vmcache-swizzling/src/checks/vmcache.rs", "crates/cb-buffer-management-vmcache-swizzling/tests/checks.rs", "crates/cb-buffer-management-vmcache-swizzling/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"

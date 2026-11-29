@@ -7,7 +7,7 @@ order = 172
 kind = "recipe"
 lede = "Mapping table, delta chains, consolidation, split deltas, epochs."
 level = "advanced"
-code = ["examples/data_structures/bw_tree_latch_free.rs"]
+code = ["crates/cb-bw-tree-latch-free/src/lib.rs", "crates/cb-bw-tree-latch-free/src/main.rs", "crates/cb-bw-tree-latch-free/README.md", "crates/cb-bw-tree-latch-free/Cargo.toml", "crates/cb-bw-tree-latch-free/src/chain.rs", "crates/cb-bw-tree-latch-free/src/epoch.rs", "crates/cb-bw-tree-latch-free/src/tree.rs", "crates/cb-bw-tree-latch-free/src/smo.rs", "crates/cb-bw-tree-latch-free/src/checks/mod.rs", "crates/cb-bw-tree-latch-free/src/checks/sequential.rs", "crates/cb-bw-tree-latch-free/src/checks/concurrent.rs", "crates/cb-bw-tree-latch-free/tests/checks.rs", "crates/cb-bw-tree-latch-free/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"

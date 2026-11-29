@@ -7,7 +7,7 @@ order = 460
 kind = "recipe"
 lede = "Parser, safety checks, stratified negation/aggregation, naive vs semi-naive, indexes, magic sets."
 level = "advanced"
-code = ["examples/database/datalog_engine_semi_naive.rs"]
+code = ["crates/cb-datalog-engine-semi-naive/src/lib.rs", "crates/cb-datalog-engine-semi-naive/src/main.rs", "crates/cb-datalog-engine-semi-naive/README.md", "crates/cb-datalog-engine-semi-naive/Cargo.toml", "crates/cb-datalog-engine-semi-naive/src/program.rs", "crates/cb-datalog-engine-semi-naive/src/parser.rs", "crates/cb-datalog-engine-semi-naive/src/stratify.rs", "crates/cb-datalog-engine-semi-naive/src/relation.rs", "crates/cb-datalog-engine-semi-naive/src/plan.rs", "crates/cb-datalog-engine-semi-naive/src/eval.rs", "crates/cb-datalog-engine-semi-naive/src/magic.rs", "crates/cb-datalog-engine-semi-naive/src/corpus/mod.rs", "crates/cb-datalog-engine-semi-naive/src/checks/oracle.rs", "crates/cb-datalog-engine-semi-naive/src/checks/mod.rs", "crates/cb-datalog-engine-semi-naive/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

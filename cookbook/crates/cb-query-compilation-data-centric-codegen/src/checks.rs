@@ -1,5 +1,5 @@
 //! The checks and the measurements. The demo binary runs them all and prints what they return; `cargo test` runs each
-//! one as a test (`tests/checks.rs`). Each check panics with the old message when something is wrong, and returns the
+//! one as a test (`tests/checks.rs`). Each check panics with a clear message when something is wrong, and returns the
 //! counts the report prints. Counters (`Stats`) measure the DESIGN: calls through a vtable or a boxed closure, and
 //! interpreter `match` dispatches. They are counted only in the `COUNT = true` instantiation of each engine, so the timed
 //! runs carry none. Timings are printed, never asserted.

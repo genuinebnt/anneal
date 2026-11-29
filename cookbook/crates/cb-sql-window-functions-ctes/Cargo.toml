@@ -1,0 +1,16 @@
+[package]
+name = "cb-sql-window-functions-ctes"
+version = "0.1.0"
+edition = "2024"
+description = "Modern SQL over in-memory tables: window functions over ROWS and RANGE frames (prefix sums, segment tree), CTEs, semi-naive recursive CTEs, LATERAL and GROUPING SETS, each checked against a naive reference (std only)."
+publish = false
+
+[lib]
+name = "sql_window_functions_ctes"
+
+# This crate was split from the single example file examples/database/sql_window_functions_ctes.rs.
+# The cookbook's tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links
+# and the page's address stay the same.
+[package.metadata.cookbook]
+example = "sql_window_functions_ctes"
+chapter = "database"

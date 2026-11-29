@@ -1401,12 +1401,12 @@ Source is the file under `cookbook/` (or the guide page) the idea comes from. Al
 | Id | Title | Kind | Level | Concept | Source | Crates | State |
 |---|---|---|---|---|---|---|---|
 | `b1-api-error-response` | One error shape for the whole API | implement | medium | IntoResponse and rejections | `examples/web/axum_errors.rs` | axum, tokio, serde, serde_json, tower | **written (batch one)** |
-| `b1-conditional-requests` | ETag, If-None-Match and If-Match | implement | medium | HTTP preconditions | `examples/web/http_caching_conditional.rs` | - | proposed |
+| `b1-conditional-requests` | ETag, If-None-Match and If-Match | implement | medium | HTTP preconditions | `crates/cb-http-caching-conditional/src/validators.rs` | - | proposed |
 | `b1-crud-with-state` | CRUD with shared state | implement | easy | extractors and State | `examples/web/axum_router_state.rs` | axum, tokio, serde, serde_json, tower | proposed |
-| `b1-cursor-pagination` | Cursor pagination that survives inserts | implement | medium | pagination | `examples/web/rest_api_patterns.rs` | - | proposed |
+| `b1-cursor-pagination` | Cursor pagination that survives inserts | implement | medium | pagination | `crates/cb-rest-api-patterns` | - | proposed |
 | `b1-custom-extractor` | A validating extractor that reports every field | implement | hard | FromRequest | `examples/web/backend_request_validation_extractors.rs` | axum, tokio, serde, serde_json, tower | proposed |
-| `b1-dataloader-batching` | Fix N+1 with a batching loader | implement | hard | request batching | `examples/web/jsonrpc_graphql_dataloader.rs` | tokio | proposed |
-| `b1-multipart-parser` | Parse multipart/form-data in chunks | implement | hard | boundary parsing | `examples/web/multipart_forms_uploads.rs` | - | proposed |
+| `b1-dataloader-batching` | Fix N+1 with a batching loader | implement | hard | request batching | `crates/cb-jsonrpc-graphql-dataloader/src/loader.rs` | tokio | proposed |
+| `b1-multipart-parser` | Parse multipart/form-data in chunks | implement | hard | boundary parsing | `crates/cb-multipart-forms-uploads/src/multipart.rs` | - | proposed |
 | `b1-sse-replay` | Resume a stream from Last-Event-ID | implement | hard | SSE | `examples/web/axum_sse_replay.rs` | axum, tokio, tower, futures | proposed |
 
 ### B2 Tower & middleware
@@ -1424,7 +1424,7 @@ Source is the file under `cookbook/` (or the guide page) the idea comes from. Al
 | `b4-dns-name-compression` | DNS names with compression, loop-proof | implement | hard | binary parsing | `examples/networking/dns_message_codec.rs` | - | proposed |
 | `b4-framed-echo-over-duplex` | A framed server over an in-memory stream | implement | medium | per-connection tasks | `examples/networking/tcp_framed_server.rs` | tokio, tokio-util | blocked by the runner |
 | `b4-ipv4-checksum` | IPv4 and TCP headers with checksums | implement | medium | packet parsing | `crates/cb-packet-parsing-checksums` | - | proposed |
-| `b4-load-balancer-picker` | Power of two choices with health | implement | medium | load balancing | `examples/web/reverse_proxy_load_balancer.rs` | - | proposed |
+| `b4-load-balancer-picker` | Power of two choices with health | implement | medium | load balancing | `crates/cb-reverse-proxy-load-balancer` | - | proposed |
 | `b4-pg-messages` | Frame PostgreSQL wire messages | implement | medium | protocol framing | `page the-postgresql-wire-protocol` | - | proposed |
 | `b4-protobuf-wire` | Protobuf wire format with unknown fields | implement | medium | schema evolution | `crates/cb-protobuf-grpc-wire-format` | - | proposed |
 | `b4-reno-window` | Reno's congestion window | implement | medium | congestion control | `examples/networking/tcp_congestion_control_sim.rs` | - | proposed |
@@ -1438,7 +1438,7 @@ Source is the file under `cookbook/` (or the guide page) the idea comes from. Al
 |---|---|---|---|---|---|---|---|
 | `b5-circuit-breaker` | A circuit breaker with a half-open probe | implement | medium | circuit breaking | `examples/microservices/api_gateway_service_discovery.rs` | - | proposed |
 | `b5-fencing-token-store` | A store that rejects a stale leader | implement | medium | fencing tokens | `examples/microservices/idempotency_dedup_leader_fencing_store.rs` | - | proposed |
-| `b5-fix-webhook-verify` | Fix: a webhook check that lets forgeries in | fix the bug | medium | HMAC and replay | `examples/web/webhooks_signatures.rs` | sha2, hex | **written (batch one)** |
+| `b5-fix-webhook-verify` | Fix: a webhook check that lets forgeries in | fix the bug | medium | HMAC and replay | `crates/cb-webhooks-signatures/src/signature.rs` | sha2, hex | **written (batch one)** |
 | `b5-gcra-limiter` | GCRA: one timestamp per key | implement | medium | rate limiting | `crates/cb-rate-limiter-lab/src/buckets.rs` | - | proposed |
 | `b5-idempotency-keys` | Idempotency keys under concurrent retries | implement | hard | idempotency | `examples/microservices/idempotency_dedup_leader_fencing_store.rs` | - | proposed |
 | `b5-retry-with-budget` | Retries with jitter and a retry budget | implement | medium | backoff | `examples/distributed/retry_backoff_jitter.rs` | tokio | proposed |
@@ -1460,15 +1460,15 @@ Source is the file under `cookbook/` (or the guide page) the idea comes from. Al
 | `b7-authz-policy` | A policy that fails closed | implement | medium | authorisation | `examples/web/backend_authz_rbac_abac_policies.rs` | - | proposed |
 | `b7-der-reader` | A strict DER reader | implement | hard | TLV parsing | `crates/cb-tls-handshake-x509-der` | - | proposed |
 | `b7-fix-cors-reflection` | Fix: CORS that reflects any origin | fix the bug | easy | CORS | `examples/web/cors_security_headers.rs` | - | proposed |
-| `b7-fix-injection-trio` | Fix: traversal, injection and SSRF | fix the bug | medium | input trust | `examples/web/security_pitfalls_secure_coding.rs` | - | proposed |
+| `b7-fix-injection-trio` | Fix: traversal, injection and SSRF | fix the bug | medium | input trust | `crates/cb-security-pitfalls-secure-coding/` | - | proposed |
 | `b7-hkdf-derive` | Derive keys with HKDF | implement | medium | key derivation | `examples/cryptography/hmac_hkdf_pbkdf2.rs` | sha2 | proposed |
 | `b7-merkle-proofs` | Merkle inclusion proofs | implement | medium | hash trees | `examples/cryptography/merkle_tree.rs` | sha2 | proposed |
 | `b7-password-record` | A password record with salt and upgrade | implement | medium | credential storage | `examples/cryptography/secure_random_and_passwords.rs` | sha2, rand | proposed |
-| `b7-pkce-code-exchange` | PKCE: bind the code to its requester | implement | medium | OAuth | `examples/web/oauth2_pkce_flow.rs` | sha2, base64 | proposed |
+| `b7-pkce-code-exchange` | PKCE: bind the code to its requester | implement | medium | OAuth | `crates/cb-oauth2-pkce-flow` | sha2, base64 | proposed |
 | `b7-scram-exchange` | Verify a SCRAM-SHA-256 exchange | implement | hard | challenge and response | `page passwords-and-scram` | sha2, base64 | proposed |
-| `b7-session-cookie-csrf` | Sessions, cookie flags and CSRF tokens | implement | medium | web sessions | `examples/web/cookies_sessions_csrf.rs` | sha2, hex | proposed |
+| `b7-session-cookie-csrf` | Sessions, cookie flags and CSRF tokens | implement | medium | web sessions | `crates/cb-cookies-sessions-csrf` | sha2, hex | proposed |
 | `b7-totp` | TOTP with a clock window and no reuse | implement | medium | TOTP | `examples/web/backend_password_accounts_totp_mfa.rs` | sha2 | proposed |
-| `b7-verify-jwt-hs256` | Verify a JWT without trusting its header | fix the bug | hard | token verification | `examples/web/auth_basic_bearer_jwt.rs` | sha2, base64, serde_json | proposed |
+| `b7-verify-jwt-hs256` | Verify a JWT without trusting its header | fix the bug | hard | token verification | `crates/cb-auth-basic-bearer-jwt` | sha2, base64, serde_json | proposed |
 
 ### C1 Threads & shared state
 
@@ -1715,7 +1715,7 @@ Source is the file under `cookbook/` (or the guide page) the idea comes from. Al
 | `s7-copy-on-write-config` | Snapshot a config with Arc::make_mut | implement | medium | clone on write | `examples/std_tour/std_smart_pointers_use_cases.rs` | - | proposed |
 | `s7-fix-observer-leak` | Fix: dropped, but still listening | fix the bug | medium | Rc cycles and Weak | `examples/language/smart_pointers.rs` | - | **written (batch one)** |
 | `s7-pick-the-pointer` | Fix: Arc<Mutex<..>> everywhere | fix the bug | medium | cheapest correct pointer | `examples/std_tour/std_smart_pointers_use_cases.rs` | - | proposed |
-| `s7-tree-with-weak-parents` | A tree with parent links that does not leak | implement | medium | Rc, RefCell, Weak | `examples/interview/binary_trees_in_rust.rs` | - | proposed |
+| `s7-tree-with-weak-parents` | A tree with parent links that does not leak | implement | medium | Rc, RefCell, Weak | `crates/cb-binary-trees-in-rust/src/rust_ownership.rs` | - | proposed |
 
 ### S8 The core traits
 
@@ -1777,7 +1777,7 @@ Source is the file under `cookbook/` (or the guide page) the idea comes from. Al
 |---|---|---|---|---|---|---|---|
 | `y5-catch-the-broken-queue` | Write the test that catches every broken queue | write the tests | medium | model-based testing | `examples/dev_tools/testing_patterns.rs` | - | **written (batch one)** |
 | `y5-codec-properties` | Properties that break six codecs | write the tests | medium | proptest | `crates/cb-crate-tour/examples/criterion_proptest_insta_testing.rs` | proptest | proposed |
-| `y5-differential-query-test` | Differential testing of a tiny query engine | write the tests | hard | oracles for databases | `examples/database/consistent_snapshots_sql_logic_tests.rs` | - | proposed |
+| `y5-differential-query-test` | Differential testing of a tiny query engine | write the tests | hard | oracles for databases | `crates/cb-consistent-snapshots-sql-logic-tests/src/oracles.rs` | - | proposed |
 | `y5-fake-the-clock` | Make it testable: inject the clock and the mailer | implement | medium | traits for test fakes | `examples/language/dyn_vs_generic.rs` | - | proposed |
 | `y5-find-the-missed-bug` | Write the test the unit tests missed | write the tests | medium | boundary cases | `examples/dev_tools/testing_patterns.rs` | - | proposed |
 | `y5-fuzz-by-hand` | Write a mutation fuzzer that finds the planted crash | write the tests | hard | fuzz loop with a corpus | `(chapter without example files)` | - | blocked by the runner |
@@ -1814,41 +1814,41 @@ Source is the file under `cookbook/` (or the guide page) the idea comes from. Al
 | `y12-buffer-pool-guards` | A buffer pool with pin guards | implement | hard | RAII pins and dirty write-back | `examples/database/buffer_pool_clock.rs` | - | proposed |
 | `y12-bulk-load-and-separators` | Bulk load with shortest separators | implement | medium | bulk loading | `examples/data_structures/btree_bulk_load_prefix_compression.rs` | - | proposed |
 | `y12-choose-join-distribution` | Shuffle or broadcast? | implement | medium | cost of data movement | `examples/database/distributed_query_shuffle_broadcast_join.rs` | - | proposed |
-| `y12-compaction-picker` | Pick what to compact: tiered against levelled | implement | hard | amplification accounting | `examples/database/lsm_compaction_strategies.rs` | - | proposed |
+| `y12-compaction-picker` | Pick what to compact: tiered against levelled | implement | hard | amplification accounting | `crates/cb-lsm-compaction-strategies/src/compaction.rs` | - | proposed |
 | `y12-compile-expr-to-closures` | Compile a predicate to closures | implement | medium | closure compilation | `crates/cb-query-compilation-data-centric-codegen/src/closures.rs` | - | proposed |
 | `y12-conflict-serializable` | Is this schedule conflict serializable? | implement | medium | precedence graph | `examples/database/transaction_theory_serializability.rs` | - | proposed |
 | `y12-cow-trie` | A copy-on-write trie with cheap snapshots | implement | medium | structural sharing with Arc | `page more-primers` | - | proposed |
-| `y12-delta-version-chains` | Version chains as deltas | implement | hard | version storage | `examples/database/mvcc_version_storage_gc.rs` | - | proposed |
-| `y12-dictionary-rle-scan` | Scan dictionary and run-length data without decoding | implement | medium | encoded execution | `examples/database/columnar_encodings.rs` | - | proposed |
+| `y12-delta-version-chains` | Version chains as deltas | implement | hard | version storage | `crates/cb-mvcc-version-storage-gc/src/storage/delta.rs` | - | proposed |
+| `y12-dictionary-rle-scan` | Scan dictionary and run-length data without decoding | implement | medium | encoded execution | `crates/cb-columnar-encodings/src/encodings.rs` | - | proposed |
 | `y12-dremel-levels` | Shred nested records into levels | implement | hard | repetition and definition levels | `examples/database/dremel_nested_columnar_shredding.rs` | - | proposed |
 | `y12-equi-depth-histogram` | Equi-depth histograms and selectivity | implement | medium | statistics | `examples/database/statistics_histograms_sketches.rs` | - | proposed |
-| `y12-extendible-hashing` | Extendible hashing: split one bucket at a time | implement | hard | directory doubling | `examples/database/hash_and_bitmap_indexes.rs` | - | proposed |
+| `y12-extendible-hashing` | Extendible hashing: split one bucket at a time | implement | hard | directory doubling | `crates/cb-hash-and-bitmap-indexes/src/extendible.rs` | - | proposed |
 | `y12-external-merge-sort` | External merge sort with a page budget | implement | hard | runs and k-way merge | `examples/algorithms/sorting_networks_external_sort.rs` | - | proposed |
 | `y12-gist-trait` | One tree, two index types through a trait | implement | hard | trait-generic index | `examples/data_structures/gist_generalized_search_tree.rs` | - | proposed |
 | `y12-grace-hash-join` | Grace hash join with a memory budget | implement | hard | partition and recurse | `page grace-hash-join-and-spilling` | - | proposed |
-| `y12-group-commit` | Group commit: one fsync for many | implement | hard | Condvar batching | `examples/database/logging_schemes_group_commit.rs` | - | proposed |
+| `y12-group-commit` | Group commit: one fsync for many | implement | hard | Condvar batching | `crates/cb-logging-schemes-group-commit/src/group_commit.rs` | - | proposed |
 | `y12-halloween-update` | Fix: an update that visits its own output | fix the bug | medium | iterator stability | `page table-heap` | - | proposed |
 | `y12-hash-and-merge-join` | Hash join and merge join, with duplicates | implement | medium | joins | `examples/database/join_algorithms.rs` | - | proposed |
-| `y12-join-order-dp` | Join ordering by subset DP | implement | hard | DP over subsets | `examples/database/join_enumeration_dpccp_dphyp.rs` | - | proposed |
+| `y12-join-order-dp` | Join ordering by subset DP | implement | hard | DP over subsets | `crates/cb-join-enumeration-dpccp-dphyp/src/bottom_up.rs` | - | proposed |
 | `y12-leapfrog-intersect` | Leapfrog intersection of sorted lists | implement | hard | worst-case optimal joins | `examples/database/leapfrog_triejoin_worst_case_optimal.rs` | - | proposed |
 | `y12-learned-index` | A piecewise-linear index with an error bound | implement | hard | learned index | `examples/data_structures/learned_index_rmi.rs` | - | proposed |
 | `y12-lock-manager-wait-die` | A lock table with wait-die | implement | hard | deadlock prevention | `examples/database/lock_manager_deadlock.rs` | - | proposed |
 | `y12-lsm-compaction-merge` | Compaction: newest wins, tombstones go at the bottom | implement | medium | LSM merge | `examples/algorithms/kway_merge_family.rs` | - | proposed |
-| `y12-memo-groups` | A memo that shares subplans | implement | hard | memoisation in optimisers | `examples/database/cascades_memo_optimizer.rs` | - | proposed |
-| `y12-morsel-driven-aggregate` | Morsels: parallel aggregation that balances itself | implement | hard | morsel parallelism | `examples/database/parallel_query_morsel_exchange.rs` | - | proposed |
+| `y12-memo-groups` | A memo that shares subplans | implement | hard | memoisation in optimisers | `crates/cb-cascades-memo-optimizer/src/memo.rs` | - | proposed |
+| `y12-morsel-driven-aggregate` | Morsels: parallel aggregation that balances itself | implement | hard | morsel parallelism | `crates/cb-parallel-query-morsel-exchange/src/morsels.rs` | - | proposed |
 | `y12-mvcc-snapshot-isolation` | Snapshot isolation over versioned keys | implement | hard | MVCC | `examples/database/mvcc_snapshot_isolation.rs` | - | **written (batch one)** |
 | `y12-mvto` | Multi-version timestamp ordering | implement | hard | read timestamps | `page mvcc-protocols-compared` | - | proposed |
 | `y12-occ-validation` | Optimistic concurrency: validate at commit | implement | hard | OCC | `examples/database/timestamp_ordering_occ.rs` | - | proposed |
-| `y12-pax-page` | A PAX page: columns inside a page | implement | medium | storage layout | `examples/database/storage_models_nsm_dsm_pax.rs` | - | proposed |
-| `y12-plan-cache-key` | Normalise SQL into a plan-cache key | implement | medium | normalisation | `examples/database/plan_cache_multiplan_trial.rs` | - | proposed |
-| `y12-predicate-pushdown` | Push filters through joins without changing results | implement | hard | rewrite soundness | `examples/database/query_rewrite_rules_magic_sets.rs` | - | proposed |
+| `y12-pax-page` | A PAX page: columns inside a page | implement | medium | storage layout | `crates/cb-storage-models-nsm-dsm-pax/src/pax.rs` | - | proposed |
+| `y12-plan-cache-key` | Normalise SQL into a plan-cache key | implement | medium | normalisation | `crates/cb-plan-cache-multiplan-trial/src/query.rs` | - | proposed |
+| `y12-predicate-pushdown` | Push filters through joins without changing results | implement | hard | rewrite soundness | `crates/cb-query-rewrite-rules-magic-sets/src/rules.rs` | - | proposed |
 | `y12-radix-partition` | Partition before you join | make it fit a budget | hard | cache-sized partitions | `examples/database/radix_partitioned_hash_join.rs` | - | proposed |
 | `y12-spilling-aggregation` | Hash aggregation with a memory budget | implement | hard | spilling | `examples/database/external_sort_hash_aggregation.rs` | - | proposed |
 | `y12-sql-binder` | Bind names to columns with precise errors | implement | medium | binding and scopes | `page sql-front-end` | - | proposed |
-| `y12-three-valued-filter` | NULL logic in a filter evaluator | implement | medium | three-valued logic | `examples/database/relational_algebra_engine.rs` | - | proposed |
+| `y12-three-valued-filter` | NULL logic in a filter evaluator | implement | medium | three-valued logic | `crates/cb-relational-algebra-engine/src/expr.rs` | - | proposed |
 | `y12-top-n` | Top-N with a bounded heap | implement | easy | bounded heaps | `page sort-top-n-limit-window` | - | proposed |
 | `y12-volcano-operators` | Pull-based operators over a trait | implement | medium | iterator model | `examples/database/volcano_vectorized_push.rs` | - | proposed |
-| `y12-window-functions` | ROW_NUMBER, RANK and running sums | implement | medium | window frames | `examples/database/sql_window_functions_ctes.rs` | - | proposed |
+| `y12-window-functions` | ROW_NUMBER, RANK and running sums | implement | medium | window frames | `crates/cb-sql-window-functions-ctes/src/window/fast.rs` | - | proposed |
 | `y12-z-order-keys` | Z-order keys and range skipping | implement | hard | Morton codes | `examples/math_science/space_filling_curves_zorder_hilbert.rs` | - | proposed |
 | `y12-zone-maps` | Skip blocks with min and max | implement | easy | zone maps | `examples/database/database_cracking_zone_maps_imprints.rs` | - | proposed |
 
@@ -1859,16 +1859,16 @@ Source is the file under `cookbook/` (or the guide page) the idea comes from. Al
 | `y13-chandy-lamport` | A consistent cut on FIFO channels | implement | hard | snapshots | `examples/distributed/chandy_lamport_snapshot.rs` | - | proposed |
 | `y13-commit-wait` | Commit wait with an uncertain clock | implement | medium | TrueTime | `examples/distributed/spanner_truetime_commit_wait.rs` | - | proposed |
 | `y13-consumer-group-offsets` | Offsets, rebalances and at-least-once | implement | hard | log consumption | `examples/distributed/kafka_log_model.rs` | - | proposed |
-| `y13-fractional-positions` | List order that merges: fractional positions | implement | hard | list CRDT | `examples/distributed/crdt_todo_app_no_db.rs` | - | proposed |
+| `y13-fractional-positions` | List order that merges: fractional positions | implement | hard | list CRDT | `crates/cb-crdt-todo-app-no-db/src/seq/logoot.rs` | - | proposed |
 | `y13-hybrid-logical-clock` | A hybrid logical clock | implement | medium | HLC | `examples/distributed/vector_clocks_hlc.rs` | - | proposed |
 | `y13-jump-and-rendezvous` | Rendezvous and jump hashing | implement | medium | partitioning | `examples/distributed/hash_partitioning.rs` | - | proposed |
-| `y13-movable-tree` | Moving nodes in a replicated tree without cycles | implement | hard | tree move CRDT | `examples/distributed/crdt_block_editor_notion_like.rs` | - | proposed |
+| `y13-movable-tree` | Moving nodes in a replicated tree without cycles | implement | hard | tree move CRDT | `crates/cb-crdt-block-editor-notion-like/src/tree.rs` | - | proposed |
 | `y13-or-set-crdt` | A set that replicas can edit offline | implement | medium | OR-Set | `examples/distributed/crdts.rs` | - | **written (batch one)** |
 | `y13-paxos-acceptor` | The Paxos acceptor and proposer rules | implement | hard | Paxos | `examples/distributed/paxos_basic_and_multi.rs` | - | proposed |
-| `y13-percolator-commit` | Percolator: a primary lock decides | implement | hard | client-driven commit | `examples/database/hybrid_logical_clock_snapshots_percolator.rs` | - | proposed |
+| `y13-percolator-commit` | Percolator: a primary lock decides | implement | hard | client-driven commit | `crates/cb-hybrid-logical-clock-snapshots-percolator/src/percolator/store.rs` | - | proposed |
 | `y13-pn-counter-lww` | Counters and last-writer-wins registers | implement | easy | merge laws | `examples/distributed/crdts.rs` | - | proposed |
 | `y13-quorum-read-repair` | Quorum reads with read repair | implement | hard | N, R, W | `examples/distributed/quorum_replication_dynamo.rs` | - | proposed |
-| `y13-rga-sequence` | An RGA text CRDT | implement | hard | sequence CRDT | `examples/distributed/crdt_fugue_text_editor.rs` | - | proposed |
+| `y13-rga-sequence` | An RGA text CRDT | implement | hard | sequence CRDT | `crates/cb-crdt-todo-app-no-db/src/seq/tree.rs` | - | proposed |
 | `y13-saga-compensation` | A saga that compensates after a crash | implement | medium | sagas | `examples/distributed/saga_orchestrator.rs` | - | proposed |
 | `y13-swim-membership` | SWIM member states and incarnations | implement | hard | failure detection | `examples/distributed/swim_gossip.rs` | - | proposed |
 | `y13-two-phase-commit` | 2PC with a log and crash recovery | implement | hard | atomic commit | `examples/distributed/two_phase_commit.rs` | - | proposed |
@@ -1941,13 +1941,13 @@ Source is the file under `cookbook/` (or the guide page) the idea comes from. Al
 
 | Id | Title | Kind | Level | Concept | Source | Crates | State |
 |---|---|---|---|---|---|---|---|
-| `y17-asof-join` | AS-OF join and gap filling | implement | medium | time alignment | `examples/database/asof_joins_gap_filling.rs` | - | proposed |
+| `y17-asof-join` | AS-OF join and gap filling | implement | medium | time alignment | `crates/cb-asof-joins-gap-filling/src/asof.rs` | - | proposed |
 | `y17-cdc-commit-order` | Emit changes in commit order | implement | medium | logical decoding | `examples/database/cdc_logical_replication_log.rs` | - | proposed |
-| `y17-continuous-aggregate` | A materialised rollup that stays correct | implement | medium | incremental aggregation | `examples/database/hypertables_continuous_aggregates.rs` | - | proposed |
-| `y17-lttb-downsample` | Downsample a chart without losing the spikes | implement | medium | LTTB | `examples/database/timeseries_sketches_downsampling_anomaly.rs` | - | proposed |
-| `y17-semi-naive-datalog` | Semi-naive transitive closure | implement | hard | fixpoint evaluation | `examples/database/datalog_engine_semi_naive.rs` | - | proposed |
-| `y17-series-head-block` | A time series head block with a tag index | implement | hard | postings and blocks | `examples/database/tsm_time_series_engine.rs` | - | proposed |
+| `y17-continuous-aggregate` | A materialised rollup that stays correct | implement | medium | incremental aggregation | `crates/cb-hypertables-continuous-aggregates/src/cagg.rs` | - | proposed |
+| `y17-lttb-downsample` | Downsample a chart without losing the spikes | implement | medium | LTTB | `crates/cb-timeseries-sketches-downsampling-anomaly/src/downsample.rs` | - | proposed |
+| `y17-semi-naive-datalog` | Semi-naive transitive closure | implement | hard | fixpoint evaluation | `crates/cb-datalog-engine-semi-naive/src/eval.rs` | - | proposed |
+| `y17-series-head-block` | A time series head block with a tag index | implement | hard | postings and blocks | `crates/cb-tsm-time-series-engine/src/engine.rs` | - | proposed |
 | `y17-table-log-occ` | A table format commit with conflict detection | implement | medium | log with optimistic concurrency | `examples/database/delta_lake_transaction_log.rs` | - | proposed |
-| `y17-watermark-windows` | Event-time windows with late data | implement | hard | watermarks | `examples/distributed/stream_processing_windows.rs` | - | proposed |
+| `y17-watermark-windows` | Event-time windows with late data | implement | hard | watermarks | `crates/cb-stream-processing-windows/src/window.rs` | - | proposed |
 | `y17-zset-incremental-join` | Incremental join with z-sets | implement | hard | IVM | `examples/database/incremental_view_maintenance_dbsp.rs` | - | proposed |
 

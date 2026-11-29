@@ -234,7 +234,7 @@ par = 'k yy # dd \"0P'
 [[rep]]
 drill = 'qa'
 goal = 'Lines 11 to 17: Quote each name: `Add,` becomes `"Add",`.'
-source = 'cookbook/examples/compilers_runtimes/ssa_register_allocation.rs:62'
+source = 'cookbook/crates/cb-ssa-register-allocation/src/ir.rs:7'
 start = '''
 type Var = usize;
 

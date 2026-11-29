@@ -7,7 +7,7 @@ order = 423
 kind = "recipe"
 lede = "plan cache, plan baselines, MongoDB-style multi-plan trial, UDF optimisation and hints."
 level = "advanced"
-code = ["examples/database/plan_cache_multiplan_trial.rs"]
+code = ["crates/cb-plan-cache-multiplan-trial/src/lib.rs", "crates/cb-plan-cache-multiplan-trial/src/main.rs", "crates/cb-plan-cache-multiplan-trial/README.md", "crates/cb-plan-cache-multiplan-trial/Cargo.toml", "crates/cb-plan-cache-multiplan-trial/src/catalog.rs", "crates/cb-plan-cache-multiplan-trial/src/query.rs", "crates/cb-plan-cache-multiplan-trial/src/optimizer.rs", "crates/cb-plan-cache-multiplan-trial/src/cache.rs", "crates/cb-plan-cache-multiplan-trial/src/trial.rs", "crates/cb-plan-cache-multiplan-trial/src/udf.rs", "crates/cb-plan-cache-multiplan-trial/src/checks/caching.rs", "crates/cb-plan-cache-multiplan-trial/src/checks/baselines.rs", "crates/cb-plan-cache-multiplan-trial/src/checks/trial.rs", "crates/cb-plan-cache-multiplan-trial/src/checks/udfs.rs", "crates/cb-plan-cache-multiplan-trial/src/checks/hints.rs", "crates/cb-plan-cache-multiplan-trial/tests/checks.rs", "crates/cb-plan-cache-multiplan-trial/src/checks/mod.rs"]
 
 [[sections]]
 heading = "Where you would use it"

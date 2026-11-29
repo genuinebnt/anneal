@@ -531,7 +531,7 @@ par = 'j yy 4j dd \"0P'
 [[rep]]
 drill = 'qa'
 goal = 'Lines 7 to 14: Quote each name: `Eq,` becomes `"Eq",`.'
-source = 'cookbook/examples/database/consistent_snapshots_sql_logic_tests.rs:70'
+source = 'cookbook/crates/cb-consistent-snapshots-sql-logic-tests/src/sql.rs:6'
 start = '''
 // ================= values, expressions, queries =================
 type Val = Option<i64>; // None = SQL NULL; booleans are 1 / 0 / NULL
@@ -574,7 +574,7 @@ par = '6j qa I "\"" <Esc> $ i "\"" <Esc> j q 7@a'
 [[rep]]
 drill = '"0'
 goal = 'Replace line 1 with a copy of line 15.'
-source = 'cookbook/examples/capstones/mini_async_runtime.rs:1465'
+source = 'cookbook/crates/cb-mini-async-runtime/src/combinators.rs:24'
 start = '''
 // ---- combinators ----
 enum MaybeDone<F: Future> {

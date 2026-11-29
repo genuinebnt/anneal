@@ -1,7 +1,7 @@
 //! Account flows: registration, email verification, login, refresh rotation, API keys, members.
 //!
 //! Each state change is one transaction that also writes its audit row.
-//! Recipes: `examples/web/backend_password_accounts_totp_mfa.rs`, `examples/web/auth_basic_bearer_jwt.rs`.
+//! Recipes: `examples/web/backend_password_accounts_totp_mfa.rs`, `crates/cb-auth-basic-bearer-jwt`.
 
 use serde::Serialize;
 use serde_json::json;

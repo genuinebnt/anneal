@@ -7,7 +7,7 @@ order = 529
 kind = "recipe"
 lede = "Event-time windows, watermarks, triggers, late data, aligned checkpoint barriers, exactly-once effects, stream-stream joins, backpressure."
 level = "advanced"
-code = ["examples/distributed/stream_processing_windows.rs"]
+code = ["crates/cb-stream-processing-windows/src/lib.rs", "crates/cb-stream-processing-windows/src/main.rs", "crates/cb-stream-processing-windows/README.md", "crates/cb-stream-processing-windows/Cargo.toml", "crates/cb-stream-processing-windows/src/model.rs", "crates/cb-stream-processing-windows/src/window.rs", "crates/cb-stream-processing-windows/src/join.rs", "crates/cb-stream-processing-windows/src/sink.rs", "crates/cb-stream-processing-windows/src/runtime.rs", "crates/cb-stream-processing-windows/src/checks/mod.rs", "crates/cb-stream-processing-windows/src/checks/generate.rs", "crates/cb-stream-processing-windows/src/checks/oracle.rs", "crates/cb-stream-processing-windows/src/checks/assigners.rs", "crates/cb-stream-processing-windows/src/checks/demos.rs", "crates/cb-stream-processing-windows/src/checks/random.rs", "crates/cb-stream-processing-windows/src/checks/join.rs", "crates/cb-stream-processing-windows/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

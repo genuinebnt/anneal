@@ -55,7 +55,7 @@ other. They walk the plan the same way, and only what they emit differs, so you 
 
 The page tells readers to `cargo run` the recipe and see every check pass. So the binary has to run the checks, and the
 tests have to run the same ones. Both can only reach the library, so `src/checks.rs` lives there. Each check panics with
-the old message when something is wrong, and returns the counts the binary prints.
+a clear message when something is wrong, and returns the counts the binary prints.
 
 ## What is public
 

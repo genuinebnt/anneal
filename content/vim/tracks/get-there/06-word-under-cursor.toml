@@ -370,7 +370,7 @@ par = 'j j *'
 [[rep]]
 drill = '*#'
 goal = 'Onto the `0` on line 4.'
-source = 'cookbook/examples/database/parallel_query_morsel_exchange.rs:63'
+source = 'cookbook/crates/cb-parallel-query-morsel-exchange/src/tables.rs:4'
 start = '''
 struct Rng(u64);
 impl Rng {

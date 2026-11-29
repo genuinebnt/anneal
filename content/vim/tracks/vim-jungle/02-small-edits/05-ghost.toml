@@ -199,7 +199,7 @@ par = '7j o "// NOTE: checked" <Esc> G .'
 [[rep]]
 drill = 'I'
 goal = 'Comment out lines 9 and 11: put `// ` before the text.'
-source = 'cookbook/examples/compilers_runtimes/abstract_interpretation_intervals.rs:548'
+source = 'cookbook/crates/cb-abstract-interpretation-intervals/src/domains/sign.rs:7'
 start = '''
 const NEG: u8 = 1;
 const ZERO: u8 = 2;

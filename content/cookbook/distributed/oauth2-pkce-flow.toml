@@ -7,7 +7,7 @@ order = 552
 kind = "recipe"
 lede = "OAuth 2.0 authorization code flow with PKCE, three servers, full redirect chain"
 level = "advanced"
-code = ["examples/web/oauth2_pkce_flow.rs"]
+code = ["crates/cb-oauth2-pkce-flow/src/lib.rs", "crates/cb-oauth2-pkce-flow/src/main.rs", "crates/cb-oauth2-pkce-flow/README.md", "crates/cb-oauth2-pkce-flow/Cargo.toml", "crates/cb-oauth2-pkce-flow/src/transcript.rs", "crates/cb-oauth2-pkce-flow/src/crypto.rs", "crates/cb-oauth2-pkce-flow/src/protocol.rs", "crates/cb-oauth2-pkce-flow/src/auth_server.rs", "crates/cb-oauth2-pkce-flow/src/resource_server.rs", "crates/cb-oauth2-pkce-flow/src/client_app.rs", "crates/cb-oauth2-pkce-flow/src/checks/browser.rs", "crates/cb-oauth2-pkce-flow/src/checks/mod.rs", "crates/cb-oauth2-pkce-flow/src/checks/login.rs", "crates/cb-oauth2-pkce-flow/src/checks/attacks.rs", "crates/cb-oauth2-pkce-flow/tests/checks.rs", "crates/cb-oauth2-pkce-flow/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"

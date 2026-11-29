@@ -7,7 +7,7 @@ order = 414
 kind = "recipe"
 lede = "Memo of groups, transformation + implementation rules, enforcers, branch-and-bound."
 level = "advanced"
-code = ["examples/database/cascades_memo_optimizer.rs"]
+code = ["crates/cb-cascades-memo-optimizer/src/lib.rs", "crates/cb-cascades-memo-optimizer/src/main.rs", "crates/cb-cascades-memo-optimizer/README.md", "crates/cb-cascades-memo-optimizer/Cargo.toml", "crates/cb-cascades-memo-optimizer/src/query.rs", "crates/cb-cascades-memo-optimizer/src/cost.rs", "crates/cb-cascades-memo-optimizer/src/memo.rs", "crates/cb-cascades-memo-optimizer/src/search.rs", "crates/cb-cascades-memo-optimizer/src/rules.rs", "crates/cb-cascades-memo-optimizer/src/plan.rs", "crates/cb-cascades-memo-optimizer/src/brute.rs", "crates/cb-cascades-memo-optimizer/src/exec.rs", "crates/cb-cascades-memo-optimizer/src/corpus/mod.rs", "crates/cb-cascades-memo-optimizer/src/checks/mod.rs", "crates/cb-cascades-memo-optimizer/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

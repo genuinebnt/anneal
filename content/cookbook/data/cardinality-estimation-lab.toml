@@ -7,7 +7,7 @@ order = 416
 kind = "recipe"
 lede = "Independence, histogram-join, wander-join sampling, Fast-AGMS sketches and a learned regressor on an IMDB-like schema."
 level = "advanced"
-code = ["examples/database/cardinality_estimation_lab.rs"]
+code = ["crates/cb-cardinality-estimation-lab/src/lib.rs", "crates/cb-cardinality-estimation-lab/src/main.rs", "crates/cb-cardinality-estimation-lab/README.md", "crates/cb-cardinality-estimation-lab/Cargo.toml", "crates/cb-cardinality-estimation-lab/src/schema.rs", "crates/cb-cardinality-estimation-lab/src/query.rs", "crates/cb-cardinality-estimation-lab/src/stats.rs", "crates/cb-cardinality-estimation-lab/src/classic.rs", "crates/cb-cardinality-estimation-lab/src/wander.rs", "crates/cb-cardinality-estimation-lab/src/sketch.rs", "crates/cb-cardinality-estimation-lab/src/learned.rs", "crates/cb-cardinality-estimation-lab/src/planner.rs", "crates/cb-cardinality-estimation-lab/src/checks/workload.rs", "crates/cb-cardinality-estimation-lab/src/checks/mod.rs", "crates/cb-cardinality-estimation-lab/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

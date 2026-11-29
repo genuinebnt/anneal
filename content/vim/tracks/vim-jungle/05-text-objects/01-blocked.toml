@@ -231,7 +231,7 @@ par = 'w w 5j daw w 4j .'
 [[rep]]
 drill = 'daw'
 goal = 'Delete the doubled words: `base base`, `id id` and `fn fn`.'
-source = 'cookbook/examples/capstones/search_engine.rs:544'
+source = 'cookbook/crates/cb-search-engine/src/index.rs:43'
 start = '''
 fn doc_len(&self, id: u32) -> u32 {
     let seg = self

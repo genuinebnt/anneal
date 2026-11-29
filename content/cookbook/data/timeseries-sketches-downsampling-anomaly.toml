@@ -7,7 +7,7 @@ order = 458
 kind = "recipe"
 lede = "LTTB / min-max downsampling, DDSketch and t-digest quantiles, irregular EWMA, Holt-Winters, anomaly detectors, change points, forecasting."
 level = "advanced"
-code = ["examples/database/timeseries_sketches_downsampling_anomaly.rs"]
+code = ["crates/cb-timeseries-sketches-downsampling-anomaly/src/lib.rs", "crates/cb-timeseries-sketches-downsampling-anomaly/src/main.rs", "crates/cb-timeseries-sketches-downsampling-anomaly/README.md", "crates/cb-timeseries-sketches-downsampling-anomaly/Cargo.toml", "crates/cb-timeseries-sketches-downsampling-anomaly/src/downsample.rs", "crates/cb-timeseries-sketches-downsampling-anomaly/src/ddsketch.rs", "crates/cb-timeseries-sketches-downsampling-anomaly/src/tdigest.rs", "crates/cb-timeseries-sketches-downsampling-anomaly/src/smoothing.rs", "crates/cb-timeseries-sketches-downsampling-anomaly/src/anomaly.rs", "crates/cb-timeseries-sketches-downsampling-anomaly/src/changepoint.rs", "crates/cb-timeseries-sketches-downsampling-anomaly/src/checks/mod.rs", "crates/cb-timeseries-sketches-downsampling-anomaly/src/checks/rng.rs", "crates/cb-timeseries-sketches-downsampling-anomaly/src/checks/downsampling.rs", "crates/cb-timeseries-sketches-downsampling-anomaly/src/checks/sketches.rs", "crates/cb-timeseries-sketches-downsampling-anomaly/src/checks/smoothing.rs", "crates/cb-timeseries-sketches-downsampling-anomaly/src/checks/detectors.rs", "crates/cb-timeseries-sketches-downsampling-anomaly/tests/checks.rs", "crates/cb-timeseries-sketches-downsampling-anomaly/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"

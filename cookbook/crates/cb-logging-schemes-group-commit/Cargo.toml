@@ -1,0 +1,15 @@
+[package]
+name = "cb-logging-schemes-group-commit"
+version = "0.1.0"
+edition = "2024"
+description = "Write-ahead logging three ways (physical, physiological, logical) crash-tested with checkpoints, then group commit with real threads, asynchronous commit and a lock-free log buffer ring (std only)."
+publish = false
+
+[lib]
+name = "logging_schemes_group_commit"
+
+# This crate was split from the single example file examples/database/logging_schemes_group_commit.rs. The cookbook's
+# tools list it under that name and chapter, so links and the page's address stay the same.
+[package.metadata.cookbook]
+example = "logging_schemes_group_commit"
+chapter = "database"

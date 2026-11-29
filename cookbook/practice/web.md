@@ -5,6 +5,8 @@ Most checks here are an in-process request (`oneshot`) or a `curl -v` against th
 No solutions here. S about 30 min, M about 2 h, A about a day. Recipe files are in `examples/web/`.
 
 ## auth_basic_bearer_jwt
+This recipe is a crate: `crates/cb-auth-basic-bearer-jwt/` (run it with `cargo run --release -p cb-auth-basic-bearer-jwt`; its README gives the reading order).
+
 **Prove you got it**
 1. What status and header must a 401 carry for Basic?
 2. Why must a JWT verifier fix the accepted algorithm instead of reading `alg` from the token?
@@ -83,6 +85,8 @@ No solutions here. S about 30 min, M about 2 h, A about a day. Recipe files are 
 **Pitfall:** replaying and subscribing in the wrong order loses events.
 
 ## cookies_sessions_csrf
+This recipe is a crate: `crates/cb-cookies-sessions-csrf/` (run it with `cargo run --release -p cb-cookies-sessions-csrf`; its README gives the reading order).
+
 **Prove you got it**
 1. Which cookie attributes defend against XSS theft and cross-site sends?
 2. Why do signed cookies need a MAC check in constant time?
@@ -174,6 +178,8 @@ No solutions here. S about 30 min, M about 2 h, A about a day. Recipe files are 
 **Pitfall:** trusting the client filename (path traversal).
 
 ## oauth2_pkce_flow
+This recipe is a crate: `crates/cb-oauth2-pkce-flow/` (run it with `cargo run --release -p cb-oauth2-pkce-flow`; its README gives the reading order).
+
 **Prove you got it**
 1. What attack does PKCE stop?
 2. Why check `state`?
@@ -187,6 +193,8 @@ No solutions here. S about 30 min, M about 2 h, A about a day. Recipe files are 
 **Pitfall:** open redirect through unvalidated `redirect_uri`.
 
 ## rest_api_patterns
+This recipe is a crate: `crates/cb-rest-api-patterns/` (run it with `cargo run --release -p cb-rest-api-patterns`; its README gives the reading order).
+
 **Prove you got it**
 1. Why does offset pagination duplicate or skip rows?
 2. When do you use 409 vs 412?
@@ -200,6 +208,8 @@ No solutions here. S about 30 min, M about 2 h, A about a day. Recipe files are 
 **Pitfall:** returning 200 with an error body.
 
 ## reverse_proxy_load_balancer
+This recipe is a crate: `crates/cb-reverse-proxy-load-balancer/` (run it with `cargo run --release -p cb-reverse-proxy-load-balancer`; its README gives the reading order).
+
 **Prove you got it**
 1. Which headers are hop-by-hop?
 2. Why buffer small bodies?

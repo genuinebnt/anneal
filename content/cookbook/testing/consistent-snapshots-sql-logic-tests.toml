@@ -7,7 +7,7 @@ order = 154
 kind = "recipe"
 lede = "Sqllogictest scripts, differential testing, TLP and NoREC, test-case reduction, coverage-guided fuzzing."
 level = "intermediate"
-code = ["examples/database/consistent_snapshots_sql_logic_tests.rs"]
+code = ["crates/cb-consistent-snapshots-sql-logic-tests/src/lib.rs", "crates/cb-consistent-snapshots-sql-logic-tests/src/main.rs", "crates/cb-consistent-snapshots-sql-logic-tests/README.md", "crates/cb-consistent-snapshots-sql-logic-tests/Cargo.toml", "crates/cb-consistent-snapshots-sql-logic-tests/src/sql.rs", "crates/cb-consistent-snapshots-sql-logic-tests/src/parser.rs", "crates/cb-consistent-snapshots-sql-logic-tests/src/engine.rs", "crates/cb-consistent-snapshots-sql-logic-tests/src/runner.rs", "crates/cb-consistent-snapshots-sql-logic-tests/src/oracles.rs", "crates/cb-consistent-snapshots-sql-logic-tests/src/reduce.rs", "crates/cb-consistent-snapshots-sql-logic-tests/src/fuzz.rs", "crates/cb-consistent-snapshots-sql-logic-tests/src/corpus/mod.rs", "crates/cb-consistent-snapshots-sql-logic-tests/src/corpus/script.rs", "crates/cb-consistent-snapshots-sql-logic-tests/src/checks/mod.rs", "crates/cb-consistent-snapshots-sql-logic-tests/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

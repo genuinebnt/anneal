@@ -6,7 +6,7 @@ chapter_order = 1
 order = 519
 kind = "lesson"
 level = "advanced"
-code = ["examples/web/webhooks_signatures.rs", "examples/web/webhooks_inbox.rs"]
+code = ["crates/cb-webhooks-signatures/src/lib.rs", "crates/cb-webhooks-signatures/src/main.rs", "crates/cb-webhooks-signatures/README.md", "crates/cb-webhooks-signatures/Cargo.toml", "crates/cb-webhooks-signatures/src/crypto.rs", "crates/cb-webhooks-signatures/src/signature.rs", "crates/cb-webhooks-signatures/src/receiver.rs", "crates/cb-webhooks-signatures/src/sender.rs", "crates/cb-webhooks-signatures/src/transcript.rs", "crates/cb-webhooks-signatures/src/checks/primitives.rs", "crates/cb-webhooks-signatures/src/checks/receiver.rs", "crates/cb-webhooks-signatures/src/checks/world.rs", "crates/cb-webhooks-signatures/src/checks/delivery.rs", "crates/cb-webhooks-signatures/src/checks/retries.rs", "crates/cb-webhooks-signatures/src/checks/rotation.rs", "crates/cb-webhooks-signatures/tests/checks.rs", "crates/cb-webhooks-signatures/src/checks/mod.rs", "examples/web/webhooks_inbox.rs"]
 code_spoils = ["/p/b5-fix-webhook-verify"]
 lede = "A signature shows that a holder of the secret signed some bytes, and your receiver must do the rest."
 summary = """
@@ -149,18 +149,21 @@ result = "It prints `false`. This shows the logic only. It gives no timing guara
 ```
 
 ```walkthrough
-file = "examples/web/webhooks_signatures.rs"
+file = "crates/cb-webhooks-signatures/src/crypto.rs"
 [[step]]
 title = "Compare without an early exit"
-lines = "301-309"
+lines = "85-93"
 text = "The length check comes first. The loop over the contents has no early return in the source."
+```
+```walkthrough
+file = "crates/cb-webhooks-signatures/src/signature.rs"
 [[step]]
 title = "Read the header strictly"
-lines = "327-357"
+lines = "23-53"
 text = "Limit its size, collect the signatures, and refuse a second or non-numeric `t`."
 [[step]]
 title = "Check the MAC, then the time"
-lines = "358-378"
+lines = "54-74"
 text = "The signed bytes reuse the timestamp's text. `abs_diff` measures the window in both directions."
 ```
 :::
@@ -268,7 +271,7 @@ I also put mistakes into the code one at a time, to see that the checks for them
 This is not a security review, and nothing measures timing. There is no rate limit or secret store, and the SHA-256 is for study.
 
 ```sh
-cargo run --release --example webhooks_signatures
+cargo run --release -p cb-webhooks-signatures
 cargo run --release --example webhooks_inbox
 ```
 """

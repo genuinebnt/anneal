@@ -401,7 +401,7 @@ par = '4k e X $ h j j j x 5w l x 4j 4e X'
 [[rep]]
 drill = 'X'
 goal = 'Fix the doubled letters: `strucct`, `seelf` and `sellf`.'
-source = 'cookbook/examples/compilers_runtimes/algebraic_effects_handlers.rs:45'
+source = 'cookbook/crates/cb-algebraic-effects-handlers/src/checks/mod.rs:30'
 start = '''
 strucct Rng(u64);
 impl Rng {

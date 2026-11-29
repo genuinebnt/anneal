@@ -1,0 +1,24 @@
+[package]
+name = "cb-multipart-forms-uploads"
+version = "0.1.0"
+edition = "2024"
+description = "Form posts and file uploads (axum), parsed from scratch: strict urlencoded decoding, a streaming multipart parser with a bounded buffer, uploads streamed to disk with a size limit, untrusted filenames and sniffed content types."
+publish = false
+
+[lib]
+name = "multipart_forms_uploads"
+
+[dependencies]
+axum = "0.8"
+futures-util = "0.3"
+reqwest = { version = "0.12", default-features = false, features = ["json", "stream"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "io-util", "net", "fs"] }
+
+# This crate was split from the single example file examples/web/multipart_forms_uploads.rs. The cookbook's tools
+# (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's address
+# stay the same.
+[package.metadata.cookbook]
+example = "multipart_forms_uploads"
+chapter = "web"
+study_keep = ["src/transcript.rs", "src/client.rs"]   # the printer and the client the checks need: ./study.sh --blank keeps them

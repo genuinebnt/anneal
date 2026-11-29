@@ -14,7 +14,7 @@ why = 'Mixed reps against a faster ghost: it types the par keys with less time t
 [[rep]]
 drill = 'HML'
 goal = 'Onto the end of `VALUES` on line 2.'
-source = 'cookbook/examples/database/consistent_snapshots_sql_logic_tests.rs:806'
+source = 'cookbook/crates/cb-consistent-snapshots-sql-logic-tests/src/corpus/script.rs:11'
 start = '''
 statement ok
 INSERT INTO t VALUES (1, 10), (2, NULL), (3, 30), (NULL, 40)

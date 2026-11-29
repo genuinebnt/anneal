@@ -7,7 +7,7 @@ order = 352
 kind = "recipe"
 lede = "Row store (NSM), column store (DSM) and PAX, with an IO and cache-line cost meter."
 level = "advanced"
-code = ["examples/database/storage_models_nsm_dsm_pax.rs"]
+code = ["crates/cb-storage-models-nsm-dsm-pax/src/lib.rs", "crates/cb-storage-models-nsm-dsm-pax/src/main.rs", "crates/cb-storage-models-nsm-dsm-pax/README.md", "crates/cb-storage-models-nsm-dsm-pax/Cargo.toml", "crates/cb-storage-models-nsm-dsm-pax/src/row.rs", "crates/cb-storage-models-nsm-dsm-pax/src/meter.rs", "crates/cb-storage-models-nsm-dsm-pax/src/layout.rs", "crates/cb-storage-models-nsm-dsm-pax/src/nsm.rs", "crates/cb-storage-models-nsm-dsm-pax/src/dsm.rs", "crates/cb-storage-models-nsm-dsm-pax/src/pax.rs", "crates/cb-storage-models-nsm-dsm-pax/src/checks/workload.rs", "crates/cb-storage-models-nsm-dsm-pax/src/checks/mod.rs", "crates/cb-storage-models-nsm-dsm-pax/tests/checks.rs", "crates/cb-storage-models-nsm-dsm-pax/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"

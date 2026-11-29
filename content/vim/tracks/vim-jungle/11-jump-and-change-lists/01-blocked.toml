@@ -61,7 +61,7 @@ par = '/ "lo" <CR> yiw <C-o> P'
 [[rep]]
 drill = 'Ctrl-o'
 goal = 'Copy `assert_eq` from line 2 into the quotes at the cursor (line 15), and come back to put it.'
-source = 'cookbook/examples/compilers_runtimes/cps_closure_conversion_lambda_lifting.rs:1792'
+source = 'cookbook/crates/cb-cps-closure-conversion-lambda-lifting/src/checks/random.rs:105'
 start = '''
 let d = Defun::from_cps(&one);
 assert_eq!(d.run(None).0, want, "defunctionalised: {}", show(src));
@@ -226,7 +226,7 @@ par = '} w w yiw <C-o> P'
 [[rep]]
 drill = 'Ctrl-o'
 goal = 'Copy `Mutex` from line 11 into the quotes at the cursor (line 22), and come back to put it.'
-source = 'cookbook/examples/capstones/mini_async_runtime.rs:1271'
+source = 'cookbook/crates/cb-mini-async-runtime/src/sync/mpsc.rs:11'
 start = '''
 // ---- bounded mpsc with waker-based backpressure ----
 struct ChanSt<T> {

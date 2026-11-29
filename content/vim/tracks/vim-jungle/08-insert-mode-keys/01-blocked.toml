@@ -456,7 +456,7 @@ par = 'k o "dbg!(ex" <C-n> ");" <Esc>'
 [[rep]]
 drill = 'Ctrl-n'
 goal = 'Under line 4, add `dbg!(PartialEq);`: type `Pa` and complete the rest.'
-source = 'cookbook/examples/compilers_runtimes/algebraic_effects_handlers.rs:58'
+source = 'cookbook/crates/cb-algebraic-effects-handlers/src/syntax.rs:12'
 start = '''
 // ---------------------------------------------------------------- syntax
 

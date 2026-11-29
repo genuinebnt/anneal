@@ -154,7 +154,7 @@ par = '? "el" <CR>'
 [[rep]]
 drill = '/'
 goal = 'Onto the `|` on line 30.'
-source = 'cookbook/examples/interview/binary_trees_in_rust.rs:138'
+source = 'cookbook/crates/cb-binary-trees-in-rust/src/corpus/tree.rs:92'
 start = '''
 fn levels(t: &T) -> Vec<Option<i32>> {
     let mut out = Vec::new();

@@ -1,0 +1,16 @@
+[package]
+name = "cb-lsm-compaction-strategies"
+version = "0.1.0"
+edition = "2024"
+description = "Four LSM compaction policies (leveled, size-tiered, lazy leveling, FIFO) with exact write, read and space amplification and Monkey bloom filters (std only)."
+publish = false
+
+[lib]
+name = "lsm_compaction_strategies"
+
+# This crate was split from the single example file examples/database/lsm_compaction_strategies.rs. The cookbook's tools
+# (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's address
+# stay the same.
+[package.metadata.cookbook]
+example = "lsm_compaction_strategies"
+chapter = "database"

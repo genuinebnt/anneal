@@ -53,7 +53,7 @@ par = '<C-v> 5j $A ";" <Esc>'
 [[rep]]
 drill = 'Ctrl-v $A'
 goal = 'Add `;` at the end of lines 6 to 10.'
-source = 'cookbook/examples/database/join_enumeration_dpccp_dphyp.rs:794'
+source = 'cookbook/crates/cb-join-enumeration-dpccp-dphyp/src/heuristics.rs:100'
 start = '''
 fn left_deep_cost(q: &Query, order: &[usize]) -> f64 {
     let mut cl = single(q, order[0]);

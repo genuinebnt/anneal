@@ -7,7 +7,7 @@ order = 415
 kind = "recipe"
 lede = "DPsize, DPsub, DPccp, DPhyp, top-down partitioning, and GOO/IDP/linearised heuristics for huge queries"
 level = "advanced"
-code = ["examples/database/join_enumeration_dpccp_dphyp.rs"]
+code = ["crates/cb-join-enumeration-dpccp-dphyp/src/lib.rs", "crates/cb-join-enumeration-dpccp-dphyp/src/main.rs", "crates/cb-join-enumeration-dpccp-dphyp/README.md", "crates/cb-join-enumeration-dpccp-dphyp/Cargo.toml", "crates/cb-join-enumeration-dpccp-dphyp/src/util.rs", "crates/cb-join-enumeration-dpccp-dphyp/src/graph.rs", "crates/cb-join-enumeration-dpccp-dphyp/src/query.rs", "crates/cb-join-enumeration-dpccp-dphyp/src/bottom_up.rs", "crates/cb-join-enumeration-dpccp-dphyp/src/top_down.rs", "crates/cb-join-enumeration-dpccp-dphyp/src/heuristics.rs", "crates/cb-join-enumeration-dpccp-dphyp/src/checks/correctness.rs", "crates/cb-join-enumeration-dpccp-dphyp/src/checks/tables.rs", "crates/cb-join-enumeration-dpccp-dphyp/tests/checks.rs", "crates/cb-join-enumeration-dpccp-dphyp/src/checks/mod.rs"]
 
 [[sections]]
 heading = "Where you would use it"

@@ -7,7 +7,7 @@ order = 418
 kind = "recipe"
 lede = "subquery unnesting and decorrelation with dependent joins (correlated scalar/EXISTS/IN/ANY/ALL/LATERAL -> joins)."
 level = "advanced"
-code = ["examples/database/subquery_unnesting_decorrelation.rs"]
+code = ["crates/cb-subquery-unnesting-decorrelation/src/lib.rs", "crates/cb-subquery-unnesting-decorrelation/src/main.rs", "crates/cb-subquery-unnesting-decorrelation/README.md", "crates/cb-subquery-unnesting-decorrelation/Cargo.toml", "crates/cb-subquery-unnesting-decorrelation/src/expr.rs", "crates/cb-subquery-unnesting-decorrelation/src/plan.rs", "crates/cb-subquery-unnesting-decorrelation/src/exec.rs", "crates/cb-subquery-unnesting-decorrelation/src/decorrelate.rs", "crates/cb-subquery-unnesting-decorrelation/src/shapes.rs", "crates/cb-subquery-unnesting-decorrelation/src/checks/mod.rs", "crates/cb-subquery-unnesting-decorrelation/src/checks/random.rs", "crates/cb-subquery-unnesting-decorrelation/src/checks/demos.rs", "crates/cb-subquery-unnesting-decorrelation/src/checks/differential.rs", "crates/cb-subquery-unnesting-decorrelation/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

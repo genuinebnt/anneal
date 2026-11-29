@@ -1,6 +1,6 @@
 //! Conditional requests (RFC 9110 section 13). One mechanism, two jobs:
 //! `If-None-Match` saves bandwidth on reads (304), `If-Match` prevents lost updates on writes (412).
-//! Recipe: `examples/web/http_caching_conditional.rs`.
+//! Recipe: `crates/cb-http-caching-conditional/src/validators.rs`.
 
 use axum::Json;
 use axum::http::{HeaderMap, HeaderValue, StatusCode, header};

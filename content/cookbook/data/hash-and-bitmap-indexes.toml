@@ -7,7 +7,7 @@ order = 368
 kind = "recipe"
 lede = "hash indexes (extendible, linear) and compressed bitmap indexes (equality/range encoded, WAH-style)."
 level = "advanced"
-code = ["examples/database/hash_and_bitmap_indexes.rs"]
+code = ["crates/cb-hash-and-bitmap-indexes/src/lib.rs", "crates/cb-hash-and-bitmap-indexes/src/main.rs", "crates/cb-hash-and-bitmap-indexes/README.md", "crates/cb-hash-and-bitmap-indexes/Cargo.toml", "crates/cb-hash-and-bitmap-indexes/src/extendible.rs", "crates/cb-hash-and-bitmap-indexes/src/linear.rs", "crates/cb-hash-and-bitmap-indexes/src/wah.rs", "crates/cb-hash-and-bitmap-indexes/src/bitmap_index.rs", "crates/cb-hash-and-bitmap-indexes/src/checks/mod.rs", "crates/cb-hash-and-bitmap-indexes/src/checks/hash.rs", "crates/cb-hash-and-bitmap-indexes/src/checks/bitmaps.rs", "crates/cb-hash-and-bitmap-indexes/tests/checks.rs", "crates/cb-hash-and-bitmap-indexes/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"

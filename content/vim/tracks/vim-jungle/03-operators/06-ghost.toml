@@ -204,7 +204,7 @@ par = 'j j e e'
 [[rep]]
 drill = 'dw'
 goal = 'Delete the doubled words: `enum enum` and `i64 i64`.'
-source = 'cookbook/examples/database/tsm_time_series_engine.rs:532'
+source = 'cookbook/crates/cb-tsm-time-series-engine/src/disk.rs:155'
 start = '''
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum enum Failpoint {

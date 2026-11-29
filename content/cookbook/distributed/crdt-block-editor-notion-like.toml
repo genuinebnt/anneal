@@ -7,7 +7,7 @@ order = 525
 kind = "recipe"
 lede = "A movable block TREE, Fugue text per block, Peritext-style marks, split/merge, undo and Markdown/HTML rendering."
 level = "advanced"
-code = ["examples/distributed/crdt_block_editor_notion_like.rs"]
+code = ["crates/cb-crdt-block-editor-notion-like/src/lib.rs", "crates/cb-crdt-block-editor-notion-like/src/main.rs", "crates/cb-crdt-block-editor-notion-like/README.md", "crates/cb-crdt-block-editor-notion-like/Cargo.toml", "crates/cb-crdt-block-editor-notion-like/src/model.rs", "crates/cb-crdt-block-editor-notion-like/src/text.rs", "crates/cb-crdt-block-editor-notion-like/src/tree.rs", "crates/cb-crdt-block-editor-notion-like/src/doc.rs", "crates/cb-crdt-block-editor-notion-like/src/render.rs", "crates/cb-crdt-block-editor-notion-like/src/replica.rs", "crates/cb-crdt-block-editor-notion-like/src/editing.rs", "crates/cb-crdt-block-editor-notion-like/src/checks/mod.rs", "crates/cb-crdt-block-editor-notion-like/src/checks/marks.rs", "crates/cb-crdt-block-editor-notion-like/src/checks/structure.rs", "crates/cb-crdt-block-editor-notion-like/src/checks/net.rs", "crates/cb-crdt-block-editor-notion-like/src/checks/convergence.rs", "crates/cb-crdt-block-editor-notion-like/src/checks/session.rs", "crates/cb-crdt-block-editor-notion-like/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

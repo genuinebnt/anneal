@@ -23,20 +23,20 @@ Paths are relative to the crate's `src/`.
 
 ## Standalone recipes
 
-Smaller, self-contained programs on the same ideas, under `cookbook/examples/`:
+Smaller, self-contained programs on the same ideas, under `cookbook/examples/` and `cookbook/crates/`:
 
 | Topic | Recipe |
 |---|---|
 | Passwords, accounts, TOTP | [backend_password_accounts_totp_mfa](../../../examples/web/backend_password_accounts_totp_mfa.rs) |
 | Authorization models | [backend_authz_rbac_abac_policies](../../../examples/web/backend_authz_rbac_abac_policies.rs) |
 | Validation extractors | [backend_request_validation_extractors](../../../examples/web/backend_request_validation_extractors.rs) |
-| Bearer tokens | [auth_basic_bearer_jwt](../../../examples/web/auth_basic_bearer_jwt.rs) |
+| Bearer tokens | [auth_basic_bearer_jwt](../../cb-auth-basic-bearer-jwt/) (a crate) |
 | Middleware | [axum_middleware](../../../examples/web/axum_middleware.rs) |
 | CORS and security headers | [cors_security_headers](../../../examples/web/cors_security_headers.rs) |
-| Conditional requests | [http_caching_conditional](../../../examples/web/http_caching_conditional.rs) |
+| Conditional requests | [http_caching_conditional](../../cb-http-caching-conditional/src/validators.rs) |
 | Idempotency | [axum_idempotency](../../../examples/web/axum_idempotency.rs) |
 | Outbox and inbox | [transactional_outbox_inbox_sqlite](../../../examples/microservices/transactional_outbox_inbox_sqlite.rs) |
-| Webhook signatures | [webhooks_signatures](../../../examples/web/webhooks_signatures.rs) |
-| Multipart uploads | [multipart_forms_uploads](../../../examples/web/multipart_forms_uploads.rs) |
+| Webhook signatures | [webhooks_signatures](../../cb-webhooks-signatures/src/signature.rs) |
+| Multipart uploads | [multipart_forms_uploads](../../cb-multipart-forms-uploads/src/multipart.rs) |
 | SSE replay | [axum_sse_replay](../../../examples/web/axum_sse_replay.rs) |
 | Graceful shutdown | [graceful_shutdown](../../../examples/async/graceful_shutdown.rs) |

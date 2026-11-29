@@ -1,0 +1,16 @@
+[package]
+name = "cb-crdt-fugue-text-editor"
+version = "0.1.0"
+edition = "2024"
+description = "A collaborative plain-text engine: Fugue and a YATA/Yjs-style integrate on one trait, an O(log n) order-statistic treap, run-length ops, stable cursors, undo/redo and a diff adapter, checked on 2000 random schedules per engine (std only)."
+publish = false
+
+[lib]
+name = "crdt_fugue_text_editor"
+
+# This crate was split from the single example file examples/distributed/crdt_fugue_text_editor.rs. The cookbook's
+# tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's
+# address stay the same.
+[package.metadata.cookbook]
+example = "crdt_fugue_text_editor"
+chapter = "distributed"

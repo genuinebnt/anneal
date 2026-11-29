@@ -4,7 +4,7 @@ Heaps, trees, tries, skip lists, hash tables, probabilistic structures, caches, 
 
 Run any recipe from the `cookbook/` directory: `cargo run --release --example <name>` (the name is the file name without `.rs`). Each file starts with a header: what it shows, `LEVEL`, `COMMON USES` and `Read:` links.
 
-27 examples.
+27 examples. A link to a folder is an example split into a crate under `crates/`: run it with `cargo run --release -p <crate>` and check it with `cargo test -p <crate>`.
 
 | Example | What it shows | Level | Common uses | Crates |
 |---|---|---|---|---|
@@ -30,7 +30,7 @@ Run any recipe from the `cookbook/` directory: `cargo run --release --example <n
 | [`bdd_zdd`](bdd_zdd.rs) | reduced ordered BDDs (Bryant) and ZDDs (Minato): canonical boolean functions and families of sets | advanced | symbolic model checking and hardware equivalence checking (the original motivation for BDDs), static | std only |
 | [`btree_bulk_load_prefix_compression`](btree_bulk_load_prefix_compression.rs) | production B+tree features: bulk loading, prefix compression, suffix truncation, duplicates, split policy | advanced | PostgreSQL btree (deduplication and suffix truncation since v12/13), InnoDB and SQLite index builds from a | std only |
 | [`adaptive_radix_tree`](adaptive_radix_tree.rs) | the Adaptive Radix Tree (ART): Node4/16/48/256, path compression, lazy leaf expansion, ordered scans | advanced | HyPer and DuckDB use ART for indexes; the Linux kernel's XArray/IDR and many routing-table implementations use | std only |
-| [`bw_tree_latch_free`](bw_tree_latch_free.rs) | a Bw-tree style latch-free B+tree: mapping table, delta chains, consolidation, split deltas, epochs | advanced | the Bw-tree is the index in Microsoft's Hekaton (SQL Server in-memory OLTP), Azure Cosmos DB's indexing and the | std only |
+| [`bw_tree_latch_free`](../../crates/cb-bw-tree-latch-free/) | a Bw-tree style latch-free B+tree: mapping table, delta chains, consolidation, split deltas, epochs | advanced | the Bw-tree is the index in Microsoft's Hekaton (SQL Server in-memory OLTP), Azure Cosmos DB's indexing and the | std only |
 | [`optimistic_lock_coupling_btree`](optimistic_lock_coupling_btree.rs) | B+tree concurrency control: latch crabbing, optimistic crabbing, and optimistic lock coupling (OLC) | advanced | OLC is used by main-memory index research systems (ART/B+tree in HyPer and Umbra); latch crabbing is the | std only |
 | [`gist_generalized_search_tree`](gist_generalized_search_tree.rs) | GiST, the Generalized Search Tree: ONE balanced tree, two index types (B-tree-like ranges and an R-tree) | advanced | PostgreSQL's GiST (PostGIS geometry indexes, range types, trigram and full-text indexes) is this framework; | std only |
 | [`b_epsilon_tree`](b_epsilon_tree.rs) | the B^epsilon-tree: a B-tree whose internal nodes carry a MESSAGE BUFFER, trading a little read cost for far fewer writes | advanced | TokuDB / PerconaFT and BetrFS (a file system built on it) use B^epsilon-trees; the same buffering idea appears in | std only |

@@ -7,7 +7,7 @@ order = 357
 kind = "recipe"
 lede = "LSM compaction strategies (leveled, size-tiered, lazy leveling, FIFO) with exact amplification accounting and Monkey-style bloom filters."
 level = "advanced"
-code = ["examples/database/lsm_compaction_strategies.rs"]
+code = ["crates/cb-lsm-compaction-strategies/src/lib.rs", "crates/cb-lsm-compaction-strategies/src/main.rs", "crates/cb-lsm-compaction-strategies/README.md", "crates/cb-lsm-compaction-strategies/Cargo.toml", "crates/cb-lsm-compaction-strategies/src/bloom.rs", "crates/cb-lsm-compaction-strategies/src/sst.rs", "crates/cb-lsm-compaction-strategies/src/tree.rs", "crates/cb-lsm-compaction-strategies/src/compaction.rs", "crates/cb-lsm-compaction-strategies/src/checks/workload.rs", "crates/cb-lsm-compaction-strategies/src/checks/mod.rs", "crates/cb-lsm-compaction-strategies/tests/checks.rs", "crates/cb-lsm-compaction-strategies/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"

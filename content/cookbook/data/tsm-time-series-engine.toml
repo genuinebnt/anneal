@@ -7,7 +7,7 @@ order = 455
 kind = "recipe"
 lede = "Tag index with postings, WAL + head, immutable blocks, compaction, retention, tombstones, downsampling queries."
 level = "advanced"
-code = ["examples/database/tsm_time_series_engine.rs"]
+code = ["crates/cb-tsm-time-series-engine/src/lib.rs", "crates/cb-tsm-time-series-engine/src/main.rs", "crates/cb-tsm-time-series-engine/README.md", "crates/cb-tsm-time-series-engine/Cargo.toml", "crates/cb-tsm-time-series-engine/src/codec.rs", "crates/cb-tsm-time-series-engine/src/matchers.rs", "crates/cb-tsm-time-series-engine/src/postings.rs", "crates/cb-tsm-time-series-engine/src/query.rs", "crates/cb-tsm-time-series-engine/src/disk.rs", "crates/cb-tsm-time-series-engine/src/engine.rs", "crates/cb-tsm-time-series-engine/src/compaction.rs", "crates/cb-tsm-time-series-engine/src/recovery.rs", "crates/cb-tsm-time-series-engine/src/corpus/mod.rs", "crates/cb-tsm-time-series-engine/src/checks/oracle.rs", "crates/cb-tsm-time-series-engine/src/checks/workload.rs", "crates/cb-tsm-time-series-engine/src/checks/mod.rs", "crates/cb-tsm-time-series-engine/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

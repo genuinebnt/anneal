@@ -350,7 +350,7 @@ par = 'j j j h h x p j h h h x p'
 [[rep]]
 drill = 'dw'
 goal = 'Delete the doubled words: `let let`, `days days` and `secs secs`.'
-source = 'cookbook/examples/web/cookies_sessions_csrf.rs:422'
+source = 'cookbook/crates/cb-cookies-sessions-csrf/src/dates.rs:29'
 start = '''
 /// Epoch seconds -> "Sun, 06 Nov 1994 08:49:37 GMT".
 fn fmt_http_date(t: i64) -> String {
@@ -387,7 +387,7 @@ par = 'k k k b b dw 4j w w w . j j b b .'
 [[rep]]
 drill = 'd{n}w'
 goal = 'Drop `self.` on lines 2 and 5.'
-source = 'cookbook/examples/database/cascades_memo_optimizer.rs:722'
+source = 'cookbook/crates/cb-cascades-memo-optimizer/src/rules.rs:119'
 start = '''
 fn add_expr(&mut self, op: LOp) -> GroupId {
     let (g, new) = self.memo.insert(op);

@@ -176,7 +176,7 @@ happens concurrently with termination, which is why the drain delay exists. Keep
 - Put a request id and trace id on a span around each request, and propagate the incoming trace context to outbound
   calls (OpenTelemetry). Use `.instrument(span)` for futures; do not hold `span.enter()` across an `.await`.
 - Do not log secrets, tokens or request bodies with personal data. Escape user-controlled text (see
-  `examples/web/security_pitfalls_secure_coding.rs`).
+  `crates/cb-security-pitfalls-secure-coding/src/injection.rs`).
 - Logging must not block the runtime. If you buffer through a background writer, flush it during shutdown.
 
 ## 8. Resource limits

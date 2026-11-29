@@ -7,7 +7,7 @@ order = 419
 kind = "recipe"
 lede = "query rewrite rules over a Query Graph Model (view merging, pushdown, join/DISTINCT elimination, outer-join simplification, unnesting) and magic sets"
 level = "advanced"
-code = ["examples/database/query_rewrite_rules_magic_sets.rs"]
+code = ["crates/cb-query-rewrite-rules-magic-sets/src/lib.rs", "crates/cb-query-rewrite-rules-magic-sets/src/main.rs", "crates/cb-query-rewrite-rules-magic-sets/README.md", "crates/cb-query-rewrite-rules-magic-sets/Cargo.toml", "crates/cb-query-rewrite-rules-magic-sets/src/qgm.rs", "crates/cb-query-rewrite-rules-magic-sets/src/exec.rs", "crates/cb-query-rewrite-rules-magic-sets/src/rules.rs", "crates/cb-query-rewrite-rules-magic-sets/src/scheduler.rs", "crates/cb-query-rewrite-rules-magic-sets/src/magic.rs", "crates/cb-query-rewrite-rules-magic-sets/src/corpus/demos.rs", "crates/cb-query-rewrite-rules-magic-sets/src/corpus/random.rs", "crates/cb-query-rewrite-rules-magic-sets/src/checks.rs", "crates/cb-query-rewrite-rules-magic-sets/tests/checks.rs", "crates/cb-query-rewrite-rules-magic-sets/tests/api.rs", "crates/cb-query-rewrite-rules-magic-sets/src/corpus/mod.rs"]
 
 [[sections]]
 heading = "Where you would use it"

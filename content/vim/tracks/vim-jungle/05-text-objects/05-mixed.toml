@@ -131,7 +131,7 @@ par = 'k ci" "TODO" <Esc> j . j .'
 [[rep]]
 drill = 'i('
 goal = 'Empty the argument lists on lines 3 and 6; keep the brackets.'
-source = 'cookbook/examples/web/reverse_proxy_load_balancer.rs:232'
+source = 'cookbook/crates/cb-reverse-proxy-load-balancer/src/backends.rs:41'
 start = '''
 fn json_resp(status: u16, hs: &[(&str, String)], v: Value) -> Response {
     let mut b = Response::builder()

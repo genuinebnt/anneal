@@ -7,7 +7,7 @@ order = 442
 kind = "recipe"
 lede = "Write-ahead logging schemes (physical, logical, physiological), group commit, async commit, log ring buffer, checkpoints."
 level = "advanced"
-code = ["examples/database/logging_schemes_group_commit.rs"]
+code = ["crates/cb-logging-schemes-group-commit/src/lib.rs", "crates/cb-logging-schemes-group-commit/src/main.rs", "crates/cb-logging-schemes-group-commit/README.md", "crates/cb-logging-schemes-group-commit/Cargo.toml", "crates/cb-logging-schemes-group-commit/src/records.rs", "crates/cb-logging-schemes-group-commit/src/db.rs", "crates/cb-logging-schemes-group-commit/src/recovery.rs", "crates/cb-logging-schemes-group-commit/src/group_commit.rs", "crates/cb-logging-schemes-group-commit/src/ring.rs", "crates/cb-logging-schemes-group-commit/src/checks/part1_schemes.rs", "crates/cb-logging-schemes-group-commit/src/checks/part2_group_commit.rs", "crates/cb-logging-schemes-group-commit/src/checks/part3_ring.rs", "crates/cb-logging-schemes-group-commit/tests/checks.rs", "crates/cb-logging-schemes-group-commit/src/checks/mod.rs"]
 
 [[sections]]
 heading = "Where you would use it"

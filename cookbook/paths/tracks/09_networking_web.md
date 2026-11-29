@@ -37,10 +37,10 @@ About 4 weeks.
 | 3.1 | [`axum_router_state`](../../examples/web/axum_router_state.rs) · intermediate | Routing and state. |
 | 3.2 | [`axum_errors`](../../examples/web/axum_errors.rs) · intermediate | Error responses. |
 | 3.3 | [`axum_middleware`](../../examples/web/axum_middleware.rs) · intermediate | Layers. |
-| 3.4 | [`rest_api_patterns`](../../examples/web/rest_api_patterns.rs) · advanced | Pagination, versions. |
+| 3.4 | [`rest_api_patterns`](../../crates/cb-rest-api-patterns/) · advanced | Pagination, versions. |
 | 3.5 | [`axum_idempotency`](../../examples/web/axum_idempotency.rs) · intermediate | Safe retries. |
-| 3.6 | [`auth_basic_bearer_jwt`](../../examples/web/auth_basic_bearer_jwt.rs) · advanced | AuthN. |
+| 3.6 | [`auth_basic_bearer_jwt`](../../crates/cb-auth-basic-bearer-jwt/) · advanced | AuthN. |
 | 3.7 | [`http_client_resilience`](../../examples/web/http_client_resilience.rs) · advanced | Timeouts/retries. |
-| 3.8 | [`reverse_proxy_load_balancer`](../../examples/web/reverse_proxy_load_balancer.rs) · advanced | Proxying. |
-| 3.9 | [`webhooks_signatures`](../../examples/web/webhooks_signatures.rs) · advanced | Verify callbacks. |
+| 3.8 | [`reverse_proxy_load_balancer`](../../crates/cb-reverse-proxy-load-balancer/) · advanced | Proxying. |
+| 3.9 | [`webhooks_signatures`](../../crates/cb-webhooks-signatures/) · advanced | Verify callbacks. |
 | 3.10 | [`job_service_axum`](../../crates/cb-job-service-axum/) · capstone | Capstone. |

@@ -7,7 +7,7 @@ order = 550
 kind = "recipe"
 lede = "a reverse proxy / load balancer in front of three backends (axum + reqwest)"
 level = "advanced"
-code = ["examples/web/reverse_proxy_load_balancer.rs"]
+code = ["crates/cb-reverse-proxy-load-balancer/src/lib.rs", "crates/cb-reverse-proxy-load-balancer/src/main.rs", "crates/cb-reverse-proxy-load-balancer/README.md", "crates/cb-reverse-proxy-load-balancer/Cargo.toml", "crates/cb-reverse-proxy-load-balancer/src/transcript.rs", "crates/cb-reverse-proxy-load-balancer/src/backends.rs", "crates/cb-reverse-proxy-load-balancer/src/strategy.rs", "crates/cb-reverse-proxy-load-balancer/src/upstream.rs", "crates/cb-reverse-proxy-load-balancer/src/proxy.rs", "crates/cb-reverse-proxy-load-balancer/src/checks/mod.rs", "crates/cb-reverse-proxy-load-balancer/src/checks/forwarding.rs", "crates/cb-reverse-proxy-load-balancer/src/checks/balancing.rs", "crates/cb-reverse-proxy-load-balancer/src/checks/health.rs", "crates/cb-reverse-proxy-load-balancer/tests/checks.rs", "crates/cb-reverse-proxy-load-balancer/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"

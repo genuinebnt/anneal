@@ -268,7 +268,7 @@ par = ': "3,14s/pos/offset/g" <CR>'
 [[rep]]
 drill = 'dw'
 goal = 'Delete the doubled words: `enum enum` and `Indexes Indexes`.'
-source = 'cookbook/examples/database/hash_and_bitmap_indexes.rs:756'
+source = 'cookbook/crates/cb-hash-and-bitmap-indexes/src/bitmap_index.rs:71'
 start = '''
 #[derive(Clone, Debug)]
 enum enum Q {

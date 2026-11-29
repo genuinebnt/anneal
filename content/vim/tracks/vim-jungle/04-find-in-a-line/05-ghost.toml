@@ -115,7 +115,7 @@ par = 'ff j j'
 [[rep]]
 drill = 'ct_'
 goal = 'Change `state` to `status` in `state_of`: it becomes `status_of`.'
-source = 'cookbook/examples/database/buffer_management_vmcache_swizzling.rs:824'
+source = 'cookbook/crates/cb-buffer-management-vmcache-swizzling/src/vmcache/page.rs:21'
 start = '''
 fn state_of(w: u64) -> u64 {
     w >> 56

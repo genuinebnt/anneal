@@ -56,7 +56,7 @@ par = '<C-d> w w'
 [[rep]]
 drill = 'HML'
 goal = 'Onto the end of `)]`.'
-source = 'cookbook/examples/database/buffer_management_vmcache_swizzling.rs:114'
+source = 'cookbook/crates/cb-buffer-management-vmcache-swizzling/src/swizzling/node.rs:44'
 start = '''
 #[derive(Clone, Debug)]
 enum Node {
@@ -618,7 +618,7 @@ par = 'M k b b'
 [[rep]]
 drill = 'Ctrl-d'
 goal = 'Onto the end of `::` on line 35.'
-source = 'cookbook/examples/compilers_runtimes/symbolic_execution_smt_lite.rs:539'
+source = 'cookbook/crates/cb-symbolic-execution-smt-lite/src/lang.rs:50'
 start = '''
 fn v(i: usize) -> Expr {
     Expr::Var(i)

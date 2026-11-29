@@ -7,7 +7,7 @@ order = 336
 kind = "recipe"
 lede = "Bags vs sets, operators, a typed expression evaluator, equivalence rewrites."
 level = "intermediate"
-code = ["examples/database/relational_algebra_engine.rs"]
+code = ["crates/cb-relational-algebra-engine/src/lib.rs", "crates/cb-relational-algebra-engine/src/main.rs", "crates/cb-relational-algebra-engine/README.md", "crates/cb-relational-algebra-engine/Cargo.toml", "crates/cb-relational-algebra-engine/src/relation.rs", "crates/cb-relational-algebra-engine/src/expr.rs", "crates/cb-relational-algebra-engine/src/plan.rs", "crates/cb-relational-algebra-engine/src/eval.rs", "crates/cb-relational-algebra-engine/src/rules.rs", "crates/cb-relational-algebra-engine/src/checks/random.rs", "crates/cb-relational-algebra-engine/src/checks/oracles.rs", "crates/cb-relational-algebra-engine/src/checks/rewrites.rs", "crates/cb-relational-algebra-engine/tests/checks.rs", "crates/cb-relational-algebra-engine/src/checks/mod.rs"]
 
 [[sections]]
 heading = "Where you would use it"

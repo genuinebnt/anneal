@@ -7,7 +7,7 @@ order = 435
 kind = "recipe"
 lede = "Version storage (append-only O2N/N2O, time-travel, delta), garbage collection, index pointers."
 level = "advanced"
-code = ["examples/database/mvcc_version_storage_gc.rs"]
+code = ["crates/cb-mvcc-version-storage-gc/src/lib.rs", "crates/cb-mvcc-version-storage-gc/src/main.rs", "crates/cb-mvcc-version-storage-gc/README.md", "crates/cb-mvcc-version-storage-gc/Cargo.toml", "crates/cb-mvcc-version-storage-gc/src/visibility.rs", "crates/cb-mvcc-version-storage-gc/src/storage/mod.rs", "crates/cb-mvcc-version-storage-gc/src/storage/chain.rs", "crates/cb-mvcc-version-storage-gc/src/storage/time_travel.rs", "crates/cb-mvcc-version-storage-gc/src/storage/delta.rs", "crates/cb-mvcc-version-storage-gc/src/engine/mod.rs", "crates/cb-mvcc-version-storage-gc/src/engine/gc.rs", "crates/cb-mvcc-version-storage-gc/src/checks/mod.rs", "crates/cb-mvcc-version-storage-gc/src/checks/histories.rs", "crates/cb-mvcc-version-storage-gc/src/checks/perf.rs", "crates/cb-mvcc-version-storage-gc/tests/checks.rs", "crates/cb-mvcc-version-storage-gc/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"

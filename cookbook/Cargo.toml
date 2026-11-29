@@ -360,9 +360,6 @@ path = "examples/data_structures/bplus_tree.rs"
 name = "btree_bulk_load_prefix_compression"
 path = "examples/data_structures/btree_bulk_load_prefix_compression.rs"
 [[example]]
-name = "bw_tree_latch_free"
-path = "examples/data_structures/bw_tree_latch_free.rs"
-[[example]]
 name = "cache_policy_zoo"
 path = "examples/data_structures/cache_policy_zoo.rs"
 [[example]]
@@ -432,23 +429,11 @@ path = "examples/database/adaptive_query_processing_eddies_sip.rs"
 name = "aries_recovery"
 path = "examples/database/aries_recovery.rs"
 [[example]]
-name = "asof_joins_gap_filling"
-path = "examples/database/asof_joins_gap_filling.rs"
-[[example]]
 name = "bitweaving_bit_sliced_scans"
 path = "examples/database/bitweaving_bit_sliced_scans.rs"
 [[example]]
-name = "buffer_management_vmcache_swizzling"
-path = "examples/database/buffer_management_vmcache_swizzling.rs"
-[[example]]
 name = "buffer_pool_clock"
 path = "examples/database/buffer_pool_clock.rs"
-[[example]]
-name = "cardinality_estimation_lab"
-path = "examples/database/cardinality_estimation_lab.rs"
-[[example]]
-name = "cascades_memo_optimizer"
-path = "examples/database/cascades_memo_optimizer.rs"
 [[example]]
 name = "cdc_logical_replication_log"
 path = "examples/database/cdc_logical_replication_log.rs"
@@ -456,17 +441,8 @@ path = "examples/database/cdc_logical_replication_log.rs"
 name = "cloud_warehouse_micro_partitions"
 path = "examples/database/cloud_warehouse_micro_partitions.rs"
 [[example]]
-name = "columnar_encodings"
-path = "examples/database/columnar_encodings.rs"
-[[example]]
-name = "consistent_snapshots_sql_logic_tests"
-path = "examples/database/consistent_snapshots_sql_logic_tests.rs"
-[[example]]
 name = "database_cracking_zone_maps_imprints"
 path = "examples/database/database_cracking_zone_maps_imprints.rs"
-[[example]]
-name = "datalog_engine_semi_naive"
-path = "examples/database/datalog_engine_semi_naive.rs"
 [[example]]
 name = "delta_lake_transaction_log"
 path = "examples/database/delta_lake_transaction_log.rs"
@@ -483,23 +459,11 @@ path = "examples/database/evidence_log.rs"
 name = "external_sort_hash_aggregation"
 path = "examples/database/external_sort_hash_aggregation.rs"
 [[example]]
-name = "hash_and_bitmap_indexes"
-path = "examples/database/hash_and_bitmap_indexes.rs"
-[[example]]
-name = "hybrid_logical_clock_snapshots_percolator"
-path = "examples/database/hybrid_logical_clock_snapshots_percolator.rs"
-[[example]]
-name = "hypertables_continuous_aggregates"
-path = "examples/database/hypertables_continuous_aggregates.rs"
-[[example]]
 name = "incremental_view_maintenance_dbsp"
 path = "examples/database/incremental_view_maintenance_dbsp.rs"
 [[example]]
 name = "join_algorithms"
 path = "examples/database/join_algorithms.rs"
-[[example]]
-name = "join_enumeration_dpccp_dphyp"
-path = "examples/database/join_enumeration_dpccp_dphyp.rs"
 [[example]]
 name = "leapfrog_triejoin_worst_case_optimal"
 path = "examples/database/leapfrog_triejoin_worst_case_optimal.rs"
@@ -507,35 +471,14 @@ path = "examples/database/leapfrog_triejoin_worst_case_optimal.rs"
 name = "lock_manager_deadlock"
 path = "examples/database/lock_manager_deadlock.rs"
 [[example]]
-name = "logging_schemes_group_commit"
-path = "examples/database/logging_schemes_group_commit.rs"
-[[example]]
-name = "lru_k_replacer_disk_scheduler"
-path = "examples/database/lru_k_replacer_disk_scheduler.rs"
-[[example]]
-name = "lsm_compaction_strategies"
-path = "examples/database/lsm_compaction_strategies.rs"
-[[example]]
 name = "mvcc_snapshot_isolation"
 path = "examples/database/mvcc_snapshot_isolation.rs"
-[[example]]
-name = "mvcc_version_storage_gc"
-path = "examples/database/mvcc_version_storage_gc.rs"
 [[example]]
 name = "online_schema_change"
 path = "examples/database/online_schema_change.rs"
 [[example]]
-name = "parallel_query_morsel_exchange"
-path = "examples/database/parallel_query_morsel_exchange.rs"
-[[example]]
 name = "parametric_query_optimization"
 path = "examples/database/parametric_query_optimization.rs"
-[[example]]
-name = "plan_cache_multiplan_trial"
-path = "examples/database/plan_cache_multiplan_trial.rs"
-[[example]]
-name = "query_rewrite_rules_magic_sets"
-path = "examples/database/query_rewrite_rules_magic_sets.rs"
 [[example]]
 name = "radix_partitioned_hash_join"
 path = "examples/database/radix_partitioned_hash_join.rs"
@@ -543,38 +486,17 @@ path = "examples/database/radix_partitioned_hash_join.rs"
 name = "record_matching"
 path = "examples/database/record_matching.rs"
 [[example]]
-name = "relational_algebra_engine"
-path = "examples/database/relational_algebra_engine.rs"
-[[example]]
-name = "slotted_pages_heap_file"
-path = "examples/database/slotted_pages_heap_file.rs"
-[[example]]
-name = "sql_window_functions_ctes"
-path = "examples/database/sql_window_functions_ctes.rs"
-[[example]]
 name = "statistics_histograms_sketches"
 path = "examples/database/statistics_histograms_sketches.rs"
 [[example]]
-name = "storage_models_nsm_dsm_pax"
-path = "examples/database/storage_models_nsm_dsm_pax.rs"
-[[example]]
-name = "subquery_unnesting_decorrelation"
-path = "examples/database/subquery_unnesting_decorrelation.rs"
-[[example]]
 name = "succinct_wavelet_fm_index"
 path = "examples/database/succinct_wavelet_fm_index.rs"
-[[example]]
-name = "timeseries_sketches_downsampling_anomaly"
-path = "examples/database/timeseries_sketches_downsampling_anomaly.rs"
 [[example]]
 name = "timestamp_ordering_occ"
 path = "examples/database/timestamp_ordering_occ.rs"
 [[example]]
 name = "transaction_theory_serializability"
 path = "examples/database/transaction_theory_serializability.rs"
-[[example]]
-name = "tsm_time_series_engine"
-path = "examples/database/tsm_time_series_engine.rs"
 [[example]]
 name = "volcano_vectorized_push"
 path = "examples/database/volcano_vectorized_push.rs"
@@ -605,15 +527,6 @@ path = "examples/distributed/clock_sync_and_trace_context.rs"
 [[example]]
 name = "consistent_hashing"
 path = "examples/distributed/consistent_hashing.rs"
-[[example]]
-name = "crdt_block_editor_notion_like"
-path = "examples/distributed/crdt_block_editor_notion_like.rs"
-[[example]]
-name = "crdt_fugue_text_editor"
-path = "examples/distributed/crdt_fugue_text_editor.rs"
-[[example]]
-name = "crdt_todo_app_no_db"
-path = "examples/distributed/crdt_todo_app_no_db.rs"
 [[example]]
 name = "crdts"
 path = "examples/distributed/crdts.rs"
@@ -653,9 +566,6 @@ path = "examples/distributed/saga_orchestrator.rs"
 [[example]]
 name = "spanner_truetime_commit_wait"
 path = "examples/distributed/spanner_truetime_commit_wait.rs"
-[[example]]
-name = "stream_processing_windows"
-path = "examples/distributed/stream_processing_windows.rs"
 [[example]]
 name = "swim_gossip"
 path = "examples/distributed/swim_gossip.rs"
@@ -1530,9 +1440,6 @@ path = "examples/unsafe_ffi/unsafe_basics.rs"
 name = "unsafecell_cells"
 path = "examples/unsafe_ffi/unsafecell_cells.rs"
 [[example]]
-name = "auth_basic_bearer_jwt"
-path = "examples/web/auth_basic_bearer_jwt.rs"
-[[example]]
 name = "axum_errors"
 path = "examples/web/axum_errors.rs"
 [[example]]
@@ -1557,17 +1464,11 @@ path = "examples/web/backend_password_accounts_totp_mfa.rs"
 name = "backend_request_validation_extractors"
 path = "examples/web/backend_request_validation_extractors.rs"
 [[example]]
-name = "cookies_sessions_csrf"
-path = "examples/web/cookies_sessions_csrf.rs"
-[[example]]
 name = "cors_security_headers"
 path = "examples/web/cors_security_headers.rs"
 [[example]]
 name = "fetch_policy"
 path = "examples/web/fetch_policy.rs"
-[[example]]
-name = "http_caching_conditional"
-path = "examples/web/http_caching_conditional.rs"
 [[example]]
 name = "http_client_resilience"
 path = "examples/web/http_client_resilience.rs"
@@ -1575,30 +1476,9 @@ path = "examples/web/http_client_resilience.rs"
 name = "http_client_server_loopback"
 path = "examples/web/http_client_server_loopback.rs"
 [[example]]
-name = "jsonrpc_graphql_dataloader"
-path = "examples/web/jsonrpc_graphql_dataloader.rs"
-[[example]]
-name = "multipart_forms_uploads"
-path = "examples/web/multipart_forms_uploads.rs"
-[[example]]
-name = "oauth2_pkce_flow"
-path = "examples/web/oauth2_pkce_flow.rs"
-[[example]]
 name = "polite_fetching"
 path = "examples/web/polite_fetching.rs"
 [[example]]
-name = "rest_api_patterns"
-path = "examples/web/rest_api_patterns.rs"
-[[example]]
-name = "reverse_proxy_load_balancer"
-path = "examples/web/reverse_proxy_load_balancer.rs"
-[[example]]
-name = "security_pitfalls_secure_coding"
-path = "examples/web/security_pitfalls_secure_coding.rs"
-[[example]]
 name = "webhooks_inbox"
 path = "examples/web/webhooks_inbox.rs"
-[[example]]
-name = "webhooks_signatures"
-path = "examples/web/webhooks_signatures.rs"
 # END GENERATED EXAMPLES

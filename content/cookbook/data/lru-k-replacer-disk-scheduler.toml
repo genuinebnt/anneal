@@ -7,7 +7,7 @@ order = 355
 kind = "recipe"
 lede = "LRU-K replacer, a background disk scheduler with futures, and a concurrent buffer pool with page guards."
 level = "advanced"
-code = ["examples/database/lru_k_replacer_disk_scheduler.rs"]
+code = ["crates/cb-lru-k-replacer-disk-scheduler/src/lib.rs", "crates/cb-lru-k-replacer-disk-scheduler/src/main.rs", "crates/cb-lru-k-replacer-disk-scheduler/README.md", "crates/cb-lru-k-replacer-disk-scheduler/Cargo.toml", "crates/cb-lru-k-replacer-disk-scheduler/src/replacer.rs", "crates/cb-lru-k-replacer-disk-scheduler/src/scheduler.rs", "crates/cb-lru-k-replacer-disk-scheduler/src/pool.rs", "crates/cb-lru-k-replacer-disk-scheduler/src/checks/mod.rs", "crates/cb-lru-k-replacer-disk-scheduler/src/checks/replacer.rs", "crates/cb-lru-k-replacer-disk-scheduler/src/checks/pool.rs", "crates/cb-lru-k-replacer-disk-scheduler/src/checks/hit_ratio.rs", "crates/cb-lru-k-replacer-disk-scheduler/tests/checks.rs", "crates/cb-lru-k-replacer-disk-scheduler/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"

@@ -7,7 +7,7 @@ order = 457
 kind = "recipe"
 lede = "ASOF/window/interval joins, resampling and gap filling, ordering and duplicate policies, DST-safe integer time math."
 level = "intermediate"
-code = ["examples/database/asof_joins_gap_filling.rs"]
+code = ["crates/cb-asof-joins-gap-filling/src/lib.rs", "crates/cb-asof-joins-gap-filling/src/main.rs", "crates/cb-asof-joins-gap-filling/README.md", "crates/cb-asof-joins-gap-filling/Cargo.toml", "crates/cb-asof-joins-gap-filling/src/events.rs", "crates/cb-asof-joins-gap-filling/src/asof.rs", "crates/cb-asof-joins-gap-filling/src/window.rs", "crates/cb-asof-joins-gap-filling/src/resample.rs", "crates/cb-asof-joins-gap-filling/src/civil_time.rs", "crates/cb-asof-joins-gap-filling/src/checks/mod.rs", "crates/cb-asof-joins-gap-filling/src/checks/random.rs", "crates/cb-asof-joins-gap-filling/src/checks/joins.rs", "crates/cb-asof-joins-gap-filling/src/checks/resample.rs", "crates/cb-asof-joins-gap-filling/src/checks/policies.rs", "crates/cb-asof-joins-gap-filling/src/checks/time_zones.rs", "crates/cb-asof-joins-gap-filling/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

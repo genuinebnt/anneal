@@ -7,7 +7,7 @@ order = 353
 kind = "recipe"
 lede = "column-store encodings, zone maps and vectorised scans over encoded data."
 level = "advanced"
-code = ["examples/database/columnar_encodings.rs"]
+code = ["crates/cb-columnar-encodings/src/lib.rs", "crates/cb-columnar-encodings/src/main.rs", "crates/cb-columnar-encodings/README.md", "crates/cb-columnar-encodings/Cargo.toml", "crates/cb-columnar-encodings/src/bitpack.rs", "crates/cb-columnar-encodings/src/encodings.rs", "crates/cb-columnar-encodings/src/chooser.rs", "crates/cb-columnar-encodings/src/segment.rs", "crates/cb-columnar-encodings/src/checks/mod.rs", "crates/cb-columnar-encodings/src/checks/random.rs", "crates/cb-columnar-encodings/src/checks/round_trips.rs", "crates/cb-columnar-encodings/src/checks/dictionaries.rs", "crates/cb-columnar-encodings/src/checks/speed.rs", "crates/cb-columnar-encodings/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

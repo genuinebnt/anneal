@@ -295,7 +295,7 @@ par = '4H qa ^ dw w w i "Option<" <Esc> $ i ">" <Esc> j q 3@a'
 [[rep]]
 drill = 'qa'
 goal = 'Lines 4 to 7: Quote each name: `Inner,` becomes `"Inner",`.'
-source = 'cookbook/examples/database/subquery_unnesting_decorrelation.rs:275'
+source = 'cookbook/crates/cb-subquery-unnesting-decorrelation/src/plan.rs:7'
 start = '''
 // ---------- plans ----------
 #[derive(Clone, Copy, PartialEq, Debug)]

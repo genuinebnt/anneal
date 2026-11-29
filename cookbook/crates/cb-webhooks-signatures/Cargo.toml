@@ -1,0 +1,23 @@
+[package]
+name = "cb-webhooks-signatures"
+version = "0.1.0"
+edition = "2024"
+description = "Webhooks end to end (axum): HMAC-SHA256 signatures over the raw bytes, a replay window, dedupe by event id, retries with backoff and jitter on a virtual clock, dead letters and secret rotation."
+publish = false
+
+[lib]
+name = "webhooks_signatures"
+
+[dependencies]
+axum = "0.8"
+reqwest = { version = "0.12", default-features = false, features = ["json"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "net"] }
+
+# This crate was split from the single example file examples/web/webhooks_signatures.rs. The cookbook's tools
+# (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's address
+# stay the same.
+[package.metadata.cookbook]
+example = "webhooks_signatures"
+chapter = "web"
+study_keep = ["src/transcript.rs"]   # the loopback server and printer the checks need: ./study.sh --blank keeps it

@@ -7,7 +7,7 @@ order = 456
 kind = "recipe"
 lede = "Time/space chunking, chunk exclusion, columnar chunk compression, retention, continuous aggregates, gapfill."
 level = "advanced"
-code = ["examples/database/hypertables_continuous_aggregates.rs"]
+code = ["crates/cb-hypertables-continuous-aggregates/src/lib.rs", "crates/cb-hypertables-continuous-aggregates/src/main.rs", "crates/cb-hypertables-continuous-aggregates/README.md", "crates/cb-hypertables-continuous-aggregates/Cargo.toml", "crates/cb-hypertables-continuous-aggregates/src/rows.rs", "crates/cb-hypertables-continuous-aggregates/src/segment.rs", "crates/cb-hypertables-continuous-aggregates/src/hypertable.rs", "crates/cb-hypertables-continuous-aggregates/src/cagg.rs", "crates/cb-hypertables-continuous-aggregates/src/db.rs", "crates/cb-hypertables-continuous-aggregates/src/gapfill.rs", "crates/cb-hypertables-continuous-aggregates/src/checks/mod.rs", "crates/cb-hypertables-continuous-aggregates/src/checks/random.rs", "crates/cb-hypertables-continuous-aggregates/src/checks/oracle.rs", "crates/cb-hypertables-continuous-aggregates/src/checks/workload.rs", "crates/cb-hypertables-continuous-aggregates/src/checks/demos.rs", "crates/cb-hypertables-continuous-aggregates/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

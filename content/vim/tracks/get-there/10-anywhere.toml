@@ -214,7 +214,7 @@ par = 'b 5j'
 [[rep]]
 drill = 'hjkl'
 goal = 'Onto `assert_eq`.'
-source = 'cookbook/examples/web/oauth2_pkce_flow.rs:1202'
+source = 'cookbook/crates/cb-oauth2-pkce-flow/src/checks/login.rs:14'
 start = '''
 println!("==== 1. the happy path: full redirect chain ====");
 let (done, cookie) = app_login(&env, "notes:read").await;

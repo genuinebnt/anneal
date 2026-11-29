@@ -12,7 +12,7 @@ Coverage: 41 of 60 recipe slots exist.
 | 15-213 Shell lab: processes, signals, job control | `unix_shell_job_control` 🔜<br>[`process_pipes_signals`](../examples/os_and_storage/process_pipes_signals.rs) ✅ |
 | 15-213 Linking, loading, ELF/Mach-O | `elf_linking_loading` 🔜 |
 | 15-213 Attack lab (defensive simulation: stack smashing, canaries, ROP) | `buffer_overflow_rop_simulation` 🔜 |
-| 15-213 Proxy lab and network programming | [`tcp_framed_server`](../examples/networking/tcp_framed_server.rs) ✅<br>[`mini_http_server_thread_pool`](../crates/cb-mini-http-server-thread-pool/) ✅<br>[`reverse_proxy_load_balancer`](../examples/web/reverse_proxy_load_balancer.rs) ✅ |
+| 15-213 Proxy lab and network programming | [`tcp_framed_server`](../examples/networking/tcp_framed_server.rs) ✅<br>[`mini_http_server_thread_pool`](../crates/cb-mini-http-server-thread-pool/) ✅<br>[`reverse_proxy_load_balancer`](../crates/cb-reverse-proxy-load-balancer/) ✅ |
 | 15-213/18-447 Microarchitecture: branch prediction, pipelines | `branch_predictor_pipeline_sim` 🔜 |
 | 15-410 Kernel: context switch, syscalls, scheduling | `kernel_context_switch_sim` 🔜<br>[`scheduler_policies`](../examples/os_and_storage/scheduler_policies.rs) ✅<br>[`syscalls_portable`](../examples/os_and_storage/syscalls_portable.rs) ✅ |
 | 15-410 Virtual memory: paging, COW fork, ZFOD | [`virtual_memory_sim`](../examples/os_and_storage/virtual_memory_sim.rs) ✅<br>`copy_on_write_fork_zfod` 🔜 |
@@ -32,7 +32,7 @@ Coverage: 41 of 60 recipe slots exist.
 | 15-451 Randomised and approximation algorithms, LP | [`approximation_randomized_algorithms`](../examples/algorithms/approximation_randomized_algorithms.rs) ✅<br>[`linear_programming_simplex`](../examples/algorithms/linear_programming_simplex.rs) ✅<br>[`max_flow_dinic`](../examples/algorithms/max_flow_dinic.rs) ✅ |
 | 15-746 SSDs and flash translation layers | `ssd_ftl_simulator` 🔜 |
 | 15-746 Erasure coding, RAID, deduplication | `erasure_coding_reed_solomon` 🔜<br>[`disk_scheduling_raid`](../examples/os_and_storage/disk_scheduling_raid.rs) ✅<br>`dedup_content_defined_chunking` 🔜 |
-| 15-746 Write-optimised structures (LSM, B-epsilon) | [`lsm_compaction_strategies`](../examples/database/lsm_compaction_strategies.rs) ✅<br>[`b_epsilon_tree`](../examples/data_structures/b_epsilon_tree.rs) ✅ |
+| 15-746 Write-optimised structures (LSM, B-epsilon) | [`lsm_compaction_strategies`](../crates/cb-lsm-compaction-strategies/) ✅<br>[`b_epsilon_tree`](../examples/data_structures/b_epsilon_tree.rs) ✅ |
 | 15-719 Cluster scheduling and autoscaling | `autoscaling_cluster_scheduler` 🔜<br>[`rate_limiter_lab`](../crates/cb-rate-limiter-lab/) ✅ |
 
 How to use: read the lecture's papers, attempt the recipe's asserts yourself (see ../HOW_TO_STUDY.md), then compare.

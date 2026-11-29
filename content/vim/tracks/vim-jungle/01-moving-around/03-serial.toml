@@ -287,7 +287,7 @@ par = '0 k k 4b'
 [[rep]]
 drill = 'G'
 goal = 'Onto the end of `");`.'
-source = 'cookbook/examples/database/asof_joins_gap_filling.rs:1146'
+source = 'cookbook/crates/cb-asof-joins-gap-filling/src/main.rs:9'
 start = '''
 fn main() {
     let mut rng = Rng(0xA50F_6A95_0863);

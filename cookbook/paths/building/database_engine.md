@@ -11,7 +11,7 @@ Use this when you have a real project in front of you. For each stage: **attempt
 | # | Recipe | Why here |
 |---|---|---|
 | 1.1 | [`file_disk_io_patterns`](../../examples/os_and_storage/file_disk_io_patterns.rs) · advanced | I/O costs. |
-| 1.2 | [`slotted_pages_heap_file`](../../examples/database/slotted_pages_heap_file.rs) · advanced | Pages. |
+| 1.2 | [`slotted_pages_heap_file`](../../crates/cb-slotted-pages-heap-file/) · advanced | Pages. |
 | 1.3 | [`wal_append_log`](../../examples/os_and_storage/wal_append_log.rs) · advanced | WAL. |
 | 1.4 | [`file_locking_atomic_replace`](../../examples/os_and_storage/file_locking_atomic_replace.rs) · intermediate | Atomic file updates. |
 | 1.5 | [`buffer_pool_clock`](../../examples/database/buffer_pool_clock.rs) · advanced | Cache pages. |
@@ -23,7 +23,7 @@ Use this when you have a real project in front of you. For each stage: **attempt
 | # | Recipe | Why here |
 |---|---|---|
 | 2.1 | [`bplus_tree`](../../examples/data_structures/bplus_tree.rs) · advanced | Ordered index. |
-| 2.2 | [`lsm_compaction_strategies`](../../examples/database/lsm_compaction_strategies.rs) · advanced | Or an LSM. |
+| 2.2 | [`lsm_compaction_strategies`](../../crates/cb-lsm-compaction-strategies/) · advanced | Or an LSM. |
 | 2.3 | [`bloom_filter`](../../examples/search_vectors/bloom_filter.rs) · intermediate | Skip SSTables. |
 | 2.4 | [`mini_kv_store`](../../crates/cb-mini-kv-store/) · capstone | Capstone. |
 

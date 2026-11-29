@@ -109,7 +109,7 @@ par = "'a b b"
 [[rep]]
 drill = 'Ctrl-o'
 goal = 'Copy `BTreeMap` from line 24 into the quotes at the cursor (line 10), and come back to put it.'
-source = 'cookbook/examples/compilers_runtimes/system_f_bidirectional_typing.rs:54'
+source = 'cookbook/crates/cb-system-f-bidirectional-typing/src/types.rs:10'
 start = '''
 struct Rng(u64);
 impl Rng {
@@ -748,7 +748,7 @@ par = '* j yiw <C-o> P'
 [[rep]]
 drill = '`a'
 goal = 'Onto the end of `Vec` on line 4 Mark `a` is on line 1.'
-source = 'cookbook/examples/compilers_runtimes/term_rewriting_unification_logic_programming.rs:64'
+source = 'cookbook/crates/cb-term-rewriting-unification-logic-programming/src/terms.rs:5'
 start = '''
 #[derive(Clone, PartialEq, Eq, Hash, Debug)]
 enum T {

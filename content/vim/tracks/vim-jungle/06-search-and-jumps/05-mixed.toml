@@ -286,7 +286,7 @@ par = '5H w yiw `` P'
 [[rep]]
 drill = '%'
 goal = 'Onto the `)` on line 1.'
-source = 'cookbook/examples/web/reverse_proxy_load_balancer.rs:232'
+source = 'cookbook/crates/cb-reverse-proxy-load-balancer/src/backends.rs:41'
 start = '''
 fn json_resp(status: u16, hs: &[(&str, String)], v: Value) -> Response {
     let mut b = Response::builder()

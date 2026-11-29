@@ -20,7 +20,7 @@ Each has an acceptance test to write **first**. Use `testkit::TestApp`. Copy `pr
    its `Last-Event-ID` is older than the oldest event? Design that answer.
 7. **Another auth provider.** Add OpenID Connect login (authorization code with PKCE) behind an
    `IdentityProvider` trait with a fake issuer for tests. Decide how external identities link to users, and
-   why linking by unverified email is an account takeover. Start from `examples/web/oauth2_pkce_flow.rs`.
+   why linking by unverified email is an account takeover. Start from `crates/cb-oauth2-pkce-flow/`.
 
 ## Advanced
 8. **Atomic idempotency.** Store the response in the handler's own transaction. Prove it with a fault

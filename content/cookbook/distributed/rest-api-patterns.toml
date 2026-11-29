@@ -7,7 +7,7 @@ order = 541
 kind = "recipe"
 lede = "REST API design patterns, shown as real HTTP transcripts"
 level = "advanced"
-code = ["examples/web/rest_api_patterns.rs"]
+code = ["crates/cb-rest-api-patterns/src/lib.rs", "crates/cb-rest-api-patterns/src/main.rs", "crates/cb-rest-api-patterns/README.md", "crates/cb-rest-api-patterns/Cargo.toml", "crates/cb-rest-api-patterns/src/patch.rs", "crates/cb-rest-api-patterns/src/store.rs", "crates/cb-rest-api-patterns/src/pagination.rs", "crates/cb-rest-api-patterns/src/items.rs", "crates/cb-rest-api-patterns/src/jobs.rs", "crates/cb-rest-api-patterns/src/versioning.rs", "crates/cb-rest-api-patterns/src/transcript.rs", "crates/cb-rest-api-patterns/src/checks/mod.rs", "crates/cb-rest-api-patterns/src/checks/pagination.rs", "crates/cb-rest-api-patterns/src/checks/updates.rs", "crates/cb-rest-api-patterns/src/checks/lifecycle.rs", "crates/cb-rest-api-patterns/src/checks/hostile.rs", "crates/cb-rest-api-patterns/tests/checks.rs", "crates/cb-rest-api-patterns/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"

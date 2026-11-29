@@ -10,12 +10,12 @@ About 12-16 weeks. Course maps in ../../courses/ list every lecture; this is the
 
 | # | Recipe | Why here |
 |---|---|---|
-| 1.1 | [`slotted_pages_heap_file`](../../examples/database/slotted_pages_heap_file.rs) · advanced | Pages and record ids. |
-| 1.2 | [`storage_models_nsm_dsm_pax`](../../examples/database/storage_models_nsm_dsm_pax.rs) · advanced | Row vs column layouts. |
+| 1.1 | [`slotted_pages_heap_file`](../../crates/cb-slotted-pages-heap-file/) · advanced | Pages and record ids. |
+| 1.2 | [`storage_models_nsm_dsm_pax`](../../crates/cb-storage-models-nsm-dsm-pax/) · advanced | Row vs column layouts. |
 | 1.3 | [`buffer_pool_clock`](../../examples/database/buffer_pool_clock.rs) · advanced | Eviction basics. |
-| 1.4 | [`lru_k_replacer_disk_scheduler`](../../examples/database/lru_k_replacer_disk_scheduler.rs) · advanced | LRU-K and a disk scheduler. |
+| 1.4 | [`lru_k_replacer_disk_scheduler`](../../crates/cb-lru-k-replacer-disk-scheduler/) · advanced | LRU-K and a disk scheduler. |
 | 1.5 | [`wal_append_log`](../../examples/os_and_storage/wal_append_log.rs) · advanced | Logging basics. |
-| 1.6 | [`columnar_encodings`](../../examples/database/columnar_encodings.rs) · advanced | Dictionary, RLE, bit-packing. |
+| 1.6 | [`columnar_encodings`](../../crates/cb-columnar-encodings/) · advanced | Dictionary, RLE, bit-packing. |
 
 ### Step 2: Indexes
 
@@ -25,12 +25,12 @@ About 12-16 weeks. Course maps in ../../courses/ list every lecture; this is the
 |---|---|---|
 | 2.1 | [`bplus_tree`](../../examples/data_structures/bplus_tree.rs) · advanced | The baseline. |
 | 2.2 | [`btree_bulk_load_prefix_compression`](../../examples/data_structures/btree_bulk_load_prefix_compression.rs) · advanced | Engineering a B+tree. |
-| 2.3 | [`hash_and_bitmap_indexes`](../../examples/database/hash_and_bitmap_indexes.rs) · advanced | Hash and bitmap. |
+| 2.3 | [`hash_and_bitmap_indexes`](../../crates/cb-hash-and-bitmap-indexes/) · advanced | Hash and bitmap. |
 | 2.4 | [`adaptive_radix_tree`](../../examples/data_structures/adaptive_radix_tree.rs) · advanced | ART. |
 | 2.5 | [`optimistic_lock_coupling_btree`](../../examples/data_structures/optimistic_lock_coupling_btree.rs) · advanced | Concurrent B+trees. |
-| 2.6 | [`bw_tree_latch_free`](../../examples/data_structures/bw_tree_latch_free.rs) · advanced | Latch-free index. |
+| 2.6 | [`bw_tree_latch_free`](../../crates/cb-bw-tree-latch-free/) · advanced | Latch-free index. |
 | 2.7 | [`b_epsilon_tree`](../../examples/data_structures/b_epsilon_tree.rs) · advanced | Write-optimised. |
-| 2.8 | [`lsm_compaction_strategies`](../../examples/database/lsm_compaction_strategies.rs) · advanced | LSM trade-offs. |
+| 2.8 | [`lsm_compaction_strategies`](../../crates/cb-lsm-compaction-strategies/) · advanced | LSM trade-offs. |
 | 2.9 | [`learned_index_rmi`](../../examples/data_structures/learned_index_rmi.rs) · advanced | Learned indexes. |
 | 2.10 | [`gist_generalized_search_tree`](../../examples/data_structures/gist_generalized_search_tree.rs) · advanced | Extensible indexing. |
 
@@ -40,14 +40,14 @@ About 12-16 weeks. Course maps in ../../courses/ list every lecture; this is the
 
 | # | Recipe | Why here |
 |---|---|---|
-| 3.1 | [`relational_algebra_engine`](../../examples/database/relational_algebra_engine.rs) · intermediate | Algebra and rewrites. |
+| 3.1 | [`relational_algebra_engine`](../../crates/cb-relational-algebra-engine/) · intermediate | Algebra and rewrites. |
 | 3.2 | [`volcano_vectorized_push`](../../examples/database/volcano_vectorized_push.rs) · advanced | Execution models. |
 | 3.3 | [`join_algorithms`](../../examples/database/join_algorithms.rs) · advanced | Join algorithms. |
 | 3.4 | [`external_sort_hash_aggregation`](../../examples/database/external_sort_hash_aggregation.rs) · advanced | Sort and aggregate beyond memory. |
 | 3.5 | [`radix_partitioned_hash_join`](../../examples/database/radix_partitioned_hash_join.rs) · advanced | Cache-conscious joins. |
 | 3.6 | [`bitweaving_bit_sliced_scans`](../../examples/database/bitweaving_bit_sliced_scans.rs) · advanced | Scans on codes. |
-| 3.7 | [`sql_window_functions_ctes`](../../examples/database/sql_window_functions_ctes.rs) · advanced | Windows and recursion. |
-| 3.8 | [`parallel_query_morsel_exchange`](../../examples/database/parallel_query_morsel_exchange.rs) · advanced | Morsel-driven parallelism. |
+| 3.7 | [`sql_window_functions_ctes`](../../crates/cb-sql-window-functions-ctes/) · advanced | Windows and recursion. |
+| 3.8 | [`parallel_query_morsel_exchange`](../../crates/cb-parallel-query-morsel-exchange/) · advanced | Morsel-driven parallelism. |
 
 ### Step 4: Transactions and recovery
 
@@ -59,8 +59,8 @@ About 12-16 weeks. Course maps in ../../courses/ list every lecture; this is the
 | 4.2 | [`lock_manager_deadlock`](../../examples/database/lock_manager_deadlock.rs) · advanced | 2PL. |
 | 4.3 | [`timestamp_ordering_occ`](../../examples/database/timestamp_ordering_occ.rs) · advanced | T/O and OCC. |
 | 4.4 | [`mvcc_snapshot_isolation`](../../examples/database/mvcc_snapshot_isolation.rs) · advanced | MVCC basics. |
-| 4.5 | [`mvcc_version_storage_gc`](../../examples/database/mvcc_version_storage_gc.rs) · advanced | MVCC design space. |
-| 4.6 | [`logging_schemes_group_commit`](../../examples/database/logging_schemes_group_commit.rs) · advanced | Logging schemes. |
+| 4.5 | [`mvcc_version_storage_gc`](../../crates/cb-mvcc-version-storage-gc/) · advanced | MVCC design space. |
+| 4.6 | [`logging_schemes_group_commit`](../../crates/cb-logging-schemes-group-commit/) · advanced | Logging schemes. |
 | 4.7 | [`aries_recovery`](../../examples/database/aries_recovery.rs) · advanced | ARIES. |
 
 ### Step 5: Query optimisation
@@ -70,15 +70,15 @@ About 12-16 weeks. Course maps in ../../courses/ list every lecture; this is the
 | # | Recipe | Why here |
 |---|---|---|
 | 5.1 | [`statistics_histograms_sketches`](../../examples/database/statistics_histograms_sketches.rs) · advanced | Statistics. |
-| 5.2 | [`cardinality_estimation_lab`](../../examples/database/cardinality_estimation_lab.rs) · advanced | Where estimates fail. |
-| 5.3 | [`query_rewrite_rules_magic_sets`](../../examples/database/query_rewrite_rules_magic_sets.rs) · advanced | Rewrites. |
-| 5.4 | [`subquery_unnesting_decorrelation`](../../examples/database/subquery_unnesting_decorrelation.rs) · advanced | Decorrelation. |
-| 5.5 | [`join_enumeration_dpccp_dphyp`](../../examples/database/join_enumeration_dpccp_dphyp.rs) · advanced | Join ordering. |
-| 5.6 | [`cascades_memo_optimizer`](../../examples/database/cascades_memo_optimizer.rs) · advanced | Cascades. |
+| 5.2 | [`cardinality_estimation_lab`](../../crates/cb-cardinality-estimation-lab/) · advanced | Where estimates fail. |
+| 5.3 | [`query_rewrite_rules_magic_sets`](../../crates/cb-query-rewrite-rules-magic-sets/) · advanced | Rewrites. |
+| 5.4 | [`subquery_unnesting_decorrelation`](../../crates/cb-subquery-unnesting-decorrelation/) · advanced | Decorrelation. |
+| 5.5 | [`join_enumeration_dpccp_dphyp`](../../crates/cb-join-enumeration-dpccp-dphyp/) · advanced | Join ordering. |
+| 5.6 | [`cascades_memo_optimizer`](../../crates/cb-cascades-memo-optimizer/) · advanced | Cascades. |
 | 5.7 | [`parametric_query_optimization`](../../examples/database/parametric_query_optimization.rs) · advanced | Parametric plans. |
 | 5.8 | [`adaptive_feedback_reoptimization`](../../examples/database/adaptive_feedback_reoptimization.rs) · advanced | Feedback. |
 | 5.9 | [`adaptive_query_processing_eddies_sip`](../../examples/database/adaptive_query_processing_eddies_sip.rs) · advanced | Runtime adaptivity. |
-| 5.10 | [`plan_cache_multiplan_trial`](../../examples/database/plan_cache_multiplan_trial.rs) · advanced | Plan caching. |
+| 5.10 | [`plan_cache_multiplan_trial`](../../crates/cb-plan-cache-multiplan-trial/) · advanced | Plan caching. |
 | 5.11 | [`query_optimizer`](../../crates/cb-query-optimizer/) · capstone | Capstone. |
 | 5.12 | [`tiny_sql_engine`](../../crates/cb-tiny-sql-engine/) · capstone | Capstone: end to end. |
 

@@ -190,7 +190,7 @@ par = 'j j A " // NOTE: hot path" <Esc> j .'
 [[rep]]
 drill = '~'
 goal = 'Fix the case: `keY` is `key`, `preV` is `prev` and `beFore` is `before`.'
-source = 'cookbook/examples/capstones/mini_kv_store.rs:700'
+source = 'cookbook/crates/cb-mini-kv-store/src/checks/model.rs:13'
 start = '''
 struct LastMutation {
     keY: Key,

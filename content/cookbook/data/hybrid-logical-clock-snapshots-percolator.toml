@@ -7,7 +7,7 @@ order = 436
 kind = "recipe"
 lede = "PERCOLATOR (client-driven snapshot isolation) and CALVIN (deterministic ordering)"
 level = "advanced"
-code = ["examples/database/hybrid_logical_clock_snapshots_percolator.rs"]
+code = ["crates/cb-hybrid-logical-clock-snapshots-percolator/src/lib.rs", "crates/cb-hybrid-logical-clock-snapshots-percolator/src/main.rs", "crates/cb-hybrid-logical-clock-snapshots-percolator/README.md", "crates/cb-hybrid-logical-clock-snapshots-percolator/Cargo.toml", "crates/cb-hybrid-logical-clock-snapshots-percolator/src/percolator/mod.rs", "crates/cb-hybrid-logical-clock-snapshots-percolator/src/percolator/store.rs", "crates/cb-hybrid-logical-clock-snapshots-percolator/src/percolator/client.rs", "crates/cb-hybrid-logical-clock-snapshots-percolator/src/percolator/sim.rs", "crates/cb-hybrid-logical-clock-snapshots-percolator/src/percolator/oracle.rs", "crates/cb-hybrid-logical-clock-snapshots-percolator/src/calvin/mod.rs", "crates/cb-hybrid-logical-clock-snapshots-percolator/src/calvin/procedures.rs", "crates/cb-hybrid-logical-clock-snapshots-percolator/src/calvin/lock_manager.rs", "crates/cb-hybrid-logical-clock-snapshots-percolator/src/calvin/sequencer.rs", "crates/cb-hybrid-logical-clock-snapshots-percolator/src/calvin/replica.rs", "crates/cb-hybrid-logical-clock-snapshots-percolator/src/checks/mod.rs", "crates/cb-hybrid-logical-clock-snapshots-percolator/src/checks/percolator.rs", "crates/cb-hybrid-logical-clock-snapshots-percolator/src/checks/calvin.rs", "crates/cb-hybrid-logical-clock-snapshots-percolator/tests/checks.rs", "crates/cb-hybrid-logical-clock-snapshots-percolator/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"

@@ -7,7 +7,7 @@ order = 544
 kind = "recipe"
 lede = "Urlencoded + multipart/form-data parsed from scratch"
 level = "intermediate"
-code = ["examples/web/multipart_forms_uploads.rs"]
+code = ["crates/cb-multipart-forms-uploads/src/lib.rs", "crates/cb-multipart-forms-uploads/src/main.rs", "crates/cb-multipart-forms-uploads/README.md", "crates/cb-multipart-forms-uploads/Cargo.toml", "crates/cb-multipart-forms-uploads/src/urlencoded.rs", "crates/cb-multipart-forms-uploads/src/multipart.rs", "crates/cb-multipart-forms-uploads/src/safety.rs", "crates/cb-multipart-forms-uploads/src/server.rs", "crates/cb-multipart-forms-uploads/src/transcript.rs", "crates/cb-multipart-forms-uploads/src/client.rs", "crates/cb-multipart-forms-uploads/src/checks/world.rs", "crates/cb-multipart-forms-uploads/src/checks/forms.rs", "crates/cb-multipart-forms-uploads/src/checks/parsing.rs", "crates/cb-multipart-forms-uploads/src/checks/streaming.rs", "crates/cb-multipart-forms-uploads/src/checks/hostile.rs", "crates/cb-multipart-forms-uploads/tests/checks.rs", "crates/cb-multipart-forms-uploads/src/checks/mod.rs"]
 
 [[sections]]
 heading = "Where you would use it"

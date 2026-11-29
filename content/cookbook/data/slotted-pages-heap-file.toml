@@ -7,7 +7,7 @@ order = 351
 kind = "recipe"
 lede = "Variable-length tuples, stable record ids, compaction, forwarding, overflow pages."
 level = "advanced"
-code = ["examples/database/slotted_pages_heap_file.rs"]
+code = ["crates/cb-slotted-pages-heap-file/src/lib.rs", "crates/cb-slotted-pages-heap-file/src/main.rs", "crates/cb-slotted-pages-heap-file/README.md", "crates/cb-slotted-pages-heap-file/Cargo.toml", "crates/cb-slotted-pages-heap-file/src/page.rs", "crates/cb-slotted-pages-heap-file/src/store.rs", "crates/cb-slotted-pages-heap-file/src/record.rs", "crates/cb-slotted-pages-heap-file/src/heap.rs", "crates/cb-slotted-pages-heap-file/src/invariants.rs", "crates/cb-slotted-pages-heap-file/src/checks/mod.rs", "crates/cb-slotted-pages-heap-file/src/checks/random.rs", "crates/cb-slotted-pages-heap-file/src/checks/demos.rs", "crates/cb-slotted-pages-heap-file/src/checks/model.rs", "crates/cb-slotted-pages-heap-file/src/checks/workloads.rs", "crates/cb-slotted-pages-heap-file/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

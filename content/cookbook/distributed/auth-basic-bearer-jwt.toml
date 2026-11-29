@@ -7,7 +7,7 @@ order = 551
 kind = "recipe"
 lede = "Basic, API keys, Bearer tokens and a from-scratch HS256 JWT"
 level = "advanced"
-code = ["examples/web/auth_basic_bearer_jwt.rs"]
+code = ["crates/cb-auth-basic-bearer-jwt/src/lib.rs", "crates/cb-auth-basic-bearer-jwt/src/main.rs", "crates/cb-auth-basic-bearer-jwt/README.md", "crates/cb-auth-basic-bearer-jwt/Cargo.toml", "crates/cb-auth-basic-bearer-jwt/src/crypto.rs", "crates/cb-auth-basic-bearer-jwt/src/jwt.rs", "crates/cb-auth-basic-bearer-jwt/src/service.rs", "crates/cb-auth-basic-bearer-jwt/src/routes.rs", "crates/cb-auth-basic-bearer-jwt/src/transcript.rs", "crates/cb-auth-basic-bearer-jwt/src/checks/mod.rs", "crates/cb-auth-basic-bearer-jwt/src/checks/jwt_rules.rs", "crates/cb-auth-basic-bearer-jwt/src/checks/schemes.rs", "crates/cb-auth-basic-bearer-jwt/src/checks/jwt_http.rs", "crates/cb-auth-basic-bearer-jwt/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

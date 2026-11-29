@@ -299,7 +299,7 @@ par = '<C-w>s gg'
 [[rep]]
 drill = ';'
 goal = 'Turn each `_` on line 2 into `-`.'
-source = 'cookbook/examples/compilers_runtimes/parser_generators_lr_peg_earley.rs:1165'
+source = 'cookbook/crates/cb-parser-generators-lr-peg-earley/src/checks/lr.rs:92'
 start = '''
 // Conflict reporting on grammars that are not SLR(1).
 let lr_dangling = build_slr(&dangling, None);

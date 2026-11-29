@@ -307,7 +307,7 @@ par = '7j <C-v> j j $A ";" <Esc>'
 [[rep]]
 drill = 'ct_'
 goal = 'Change `request` to `req` in `request_cancel`: it becomes `req_cancel`.'
-source = 'cookbook/examples/capstones/job_service_axum.rs:1220'
+source = 'cookbook/crates/cb-job-service-axum/src/checks.rs:154'
 start = '''
 println!("== edge: a refused change leaves the clock alone");
 block_on(async {

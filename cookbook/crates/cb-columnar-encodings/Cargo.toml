@@ -1,0 +1,15 @@
+[package]
+name = "cb-columnar-encodings"
+version = "0.1.0"
+edition = "2024"
+description = "Column-store encodings (plain, RLE, ordered dictionary, frame of reference, delta, delta of delta) with bit packing, a size-exact chooser, zone maps and scans on encoded data, checked against plain scans (std only)."
+publish = false
+
+[lib]
+name = "columnar_encodings"
+
+# This crate was split from the single example file examples/database/columnar_encodings.rs. The cookbook's tools list
+# it under that name and chapter, so links and the page's address stay the same.
+[package.metadata.cookbook]
+example = "columnar_encodings"
+chapter = "database"

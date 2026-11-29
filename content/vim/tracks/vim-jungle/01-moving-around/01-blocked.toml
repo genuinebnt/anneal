@@ -195,7 +195,7 @@ par = 'j j j b b'
 [[rep]]
 drill = 'b'
 goal = 'Onto `Debug` on line 1.'
-source = 'cookbook/examples/database/sql_window_functions_ctes.rs:101'
+source = 'cookbook/crates/cb-sql-window-functions-ctes/src/window/spec.rs:47'
 start = '''
 #[derive(Clone, Debug)]
 struct WindowSpec {

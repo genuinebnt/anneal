@@ -7,7 +7,7 @@ order = 553
 kind = "recipe"
 lede = "cookies, server-side sessions, signed cookies and CSRF protection, by hand"
 level = "advanced"
-code = ["examples/web/cookies_sessions_csrf.rs"]
+code = ["crates/cb-cookies-sessions-csrf/src/lib.rs", "crates/cb-cookies-sessions-csrf/src/main.rs", "crates/cb-cookies-sessions-csrf/README.md", "crates/cb-cookies-sessions-csrf/Cargo.toml", "crates/cb-cookies-sessions-csrf/src/crypto.rs", "crates/cb-cookies-sessions-csrf/src/dates.rs", "crates/cb-cookies-sessions-csrf/src/cookie.rs", "crates/cb-cookies-sessions-csrf/src/jar.rs", "crates/cb-cookies-sessions-csrf/src/sessions.rs", "crates/cb-cookies-sessions-csrf/src/app.rs", "crates/cb-cookies-sessions-csrf/src/transcript.rs", "crates/cb-cookies-sessions-csrf/src/checks/mod.rs", "crates/cb-cookies-sessions-csrf/src/checks/pure.rs", "crates/cb-cookies-sessions-csrf/src/checks/flows.rs", "crates/cb-cookies-sessions-csrf/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

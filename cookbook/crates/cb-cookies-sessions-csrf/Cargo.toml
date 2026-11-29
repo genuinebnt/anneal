@@ -1,0 +1,24 @@
+[package]
+name = "cb-cookies-sessions-csrf"
+version = "0.1.0"
+edition = "2024"
+description = "Cookies, server-side sessions, signed cookies and CSRF protection by hand: Set-Cookie parsing, an RFC 6265 cookie jar with SameSite, session rotation and timeouts on an injectable clock, HMAC-signed values, and login, CSRF and logout flows through a real axum server."
+publish = false
+
+[lib]
+name = "cookies_sessions_csrf"
+
+[dependencies]
+axum = "0.8"
+bytes = "1"
+reqwest = { version = "0.12", default-features = false, features = ["gzip"] }
+serde = { version = "1", features = ["derive"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "net"] }
+
+# This crate was split from the single example file examples/web/cookies_sessions_csrf.rs. The cookbook's tools
+# (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's address
+# stay the same.
+[package.metadata.cookbook]
+example = "cookies_sessions_csrf"
+chapter = "web"
+study_keep = ["src/transcript.rs"]   # the loopback server and transcript printer the checks run on

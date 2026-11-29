@@ -1,0 +1,15 @@
+[package]
+name = "cb-parallel-query-morsel-exchange"
+version = "0.1.0"
+edition = "2024"
+description = "Parallel query execution: morsel-driven pipelines, work stealing, serial/striped/partitioned hash builds, hash/broadcast/gather exchanges and sample sort, checked against row-at-a-time oracles on 1 to 8 workers (std only)."
+publish = false
+
+[lib]
+name = "parallel_query_morsel_exchange"
+
+# This crate was split from the single example file examples/database/parallel_query_morsel_exchange.rs. The cookbook's
+# tools list it under that name and chapter, so links and the page's address stay the same.
+[package.metadata.cookbook]
+example = "parallel_query_morsel_exchange"
+chapter = "database"

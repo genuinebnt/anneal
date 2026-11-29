@@ -6,7 +6,7 @@ chapter_order = 2
 order = 530
 kind = "lesson"
 level = "intermediate"
-code = ["examples/web/security_pitfalls_secure_coding.rs"]
+code = ["crates/cb-security-pitfalls-secure-coding/src/lib.rs", "crates/cb-security-pitfalls-secure-coding/src/main.rs", "crates/cb-security-pitfalls-secure-coding/README.md", "crates/cb-security-pitfalls-secure-coding/Cargo.toml", "crates/cb-security-pitfalls-secure-coding/src/injection.rs", "crates/cb-security-pitfalls-secure-coding/src/files.rs", "crates/cb-security-pitfalls-secure-coding/src/urls.rs", "crates/cb-security-pitfalls-secure-coding/src/redos.rs", "crates/cb-security-pitfalls-secure-coding/src/limits.rs", "crates/cb-security-pitfalls-secure-coding/src/secrets.rs", "crates/cb-security-pitfalls-secure-coding/src/requests.rs", "crates/cb-security-pitfalls-secure-coding/src/rng.rs", "crates/cb-security-pitfalls-secure-coding/src/tempdir.rs", "crates/cb-security-pitfalls-secure-coding/src/checks/mod.rs", "crates/cb-security-pitfalls-secure-coding/src/checks/injection.rs", "crates/cb-security-pitfalls-secure-coding/src/checks/files.rs", "crates/cb-security-pitfalls-secure-coding/src/checks/urls.rs", "crates/cb-security-pitfalls-secure-coding/src/checks/redos.rs", "crates/cb-security-pitfalls-secure-coding/src/checks/limits.rs", "crates/cb-security-pitfalls-secure-coding/src/checks/secrets.rs", "crates/cb-security-pitfalls-secure-coding/src/checks/requests.rs", "crates/cb-security-pitfalls-secure-coding/tests/checks.rs"]
 code_spoils = ["/p/b7-stay-inside-the-folder", "/p/b8-serve-files", "/rust/series/regex-engine", "/p/y8-regex-nfa-matcher"]
 lede = "Sixteen ways input from outside goes wrong, each with an attack that works and a fix that stops it."
 summary = """Most of these bugs happen when data from outside is read as code or structure: a query, a command, a path, a page. Others come from trusting a sender's sizes, or from secrets that leak. The code pairs a broken function with a repaired one and tests both. Use it to review your own handlers, not as a security library."""
@@ -26,7 +26,7 @@ Rust does not do this for you. Safe Rust stops out-of-bounds reads, use-after-fr
 [[sections]]
 heading = "How do you know a fix works?"
 body = """
-A test that only shows the fixed code refusing an attack proves little. Perhaps the attack never worked. So each pair in the file is built to show these things:
+A test that only shows the fixed code refusing an attack proves little. Perhaps the attack never worked. So each pair in the crate is built to show these things:
 
 1. The attack works on the broken version.
 2. The same attack fails on the fixed one.
@@ -157,46 +157,58 @@ For the second row, the example uses `O_NOFOLLOW`. It refuses a symbolic link on
 [[sections]]
 heading = "How does the code show each attack?"
 body = """
-The file is long, with one section per topic and a `main` that runs them in turn. Its path code gives away much of [Stay inside the folder](/p/b7-stay-inside-the-folder) and the path part of [Serve files](/p/b8-serve-files). Its pattern matchers give away much of the series [Build a regular-expression engine](/rust/series/regex-engine) and of [its side exercise](/p/y8-regex-nfa-matcher). Its token comparison shows one requirement of [the webhook fix](/p/b5-fix-webhook-verify).
+The crate has one module for each group of topics, a `checks` folder with the attacks, and a `main` that runs them in turn. Its path code gives away much of [Stay inside the folder](/p/b7-stay-inside-the-folder) and the path part of [Serve files](/p/b8-serve-files). Its pattern matchers give away much of the series [Build a regular-expression engine](/rust/series/regex-engine) and of [its side exercise](/p/y8-regex-nfa-matcher). Its token comparison shows one requirement of [the webhook fix](/p/b5-fix-webhook-verify).
 
 :::deeper Walk through selected pairs (gives away the two folder exercises and the regex series, and part of the webhook fix)
 ```walkthrough
-file = "examples/web/security_pitfalls_secure_coding.rs"
+file = "crates/cb-security-pitfalls-secure-coding/src/injection.rs"
 [[step]]
 title = "Paste or bind"
-lines = "68-76"
+lines = "20-28"
 text = "The first function builds SQL from text. The second sends the values separately."
 [[step]]
+title = "Guard what grep will read"
+lines = "61-73"
+text = "It refuses an empty pattern or one with a newline before starting the program."
+```
+```walkthrough
+file = "crates/cb-security-pitfalls-secure-coding/src/files.rs"
+[[step]]
 title = "Four path fixes that fail"
-lines = "143-165"
+lines = "8-30"
 text = "Each has a matching attack in the test below it."
 [[step]]
 title = "Check the text, then the real place"
-lines = "166-181"
+lines = "31-46"
 text = "It accepts ordinary names only, then follows links and checks containment by whole components. Delete that last check and the run fails with `\\\"shortcut\\\" must be refused`. The folder can still change between this check and your open."
 [[step]]
 title = "One call checks and opens"
-lines = "249-261"
+lines = "60-76"
 text = "The flag acts on the final path component only. This function does not stop a hard link."
-[[step]]
-title = "Guard what grep will read"
-lines = "309-321"
-text = "It refuses an empty pattern or one with a newline before starting the program."
+```
+```walkthrough
+file = "crates/cb-security-pitfalls-secure-coding/src/urls.rs"
 [[step]]
 title = "Check the resolved address"
-lines = "555-568"
+lines = "86-103"
 text = "The function returns an address. The caller must connect to that one, because resolving the name again could give another."
+```
+```walkthrough
+file = "crates/cb-security-pitfalls-secure-coding/src/limits.rs"
 [[step]]
 title = "Refuse truncated input and cap output"
-lines = "912-925"
+lines = "29-42"
 text = "An odd number of bytes is malformed. The cap is checked before the output grows."
 [[step]]
 title = "Read only what arrived"
-lines = "949-970"
+lines = "66-90"
 text = "The fixed method refuses a payload larger than the buffer, then limits the reply to this request's bytes."
+```
+```walkthrough
+file = "crates/cb-security-pitfalls-secure-coding/src/secrets.rs"
 [[step]]
 title = "Compare without an early exit"
-lines = "1067-1077"
+lines = "19-29"
 text = "This shows the idea and counts work. It cannot promise constant time after compiler optimisation."
 ```
 :::

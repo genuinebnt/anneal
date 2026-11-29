@@ -7,7 +7,7 @@ order = 337
 kind = "recipe"
 lede = "Window functions, CTEs, recursive CTEs, LATERAL, GROUPING SETS."
 level = "advanced"
-code = ["examples/database/sql_window_functions_ctes.rs"]
+code = ["crates/cb-sql-window-functions-ctes/src/lib.rs", "crates/cb-sql-window-functions-ctes/src/main.rs", "crates/cb-sql-window-functions-ctes/README.md", "crates/cb-sql-window-functions-ctes/Cargo.toml", "crates/cb-sql-window-functions-ctes/src/window/mod.rs", "crates/cb-sql-window-functions-ctes/src/window/spec.rs", "crates/cb-sql-window-functions-ctes/src/window/segtree.rs", "crates/cb-sql-window-functions-ctes/src/window/fast.rs", "crates/cb-sql-window-functions-ctes/src/window/naive.rs", "crates/cb-sql-window-functions-ctes/src/cte.rs", "crates/cb-sql-window-functions-ctes/src/grouping.rs", "crates/cb-sql-window-functions-ctes/src/checks/mod.rs", "crates/cb-sql-window-functions-ctes/src/checks/tables.rs", "crates/cb-sql-window-functions-ctes/src/checks/window.rs", "crates/cb-sql-window-functions-ctes/src/checks/cte.rs", "crates/cb-sql-window-functions-ctes/src/checks/lateral.rs", "crates/cb-sql-window-functions-ctes/src/checks/grouping.rs", "crates/cb-sql-window-functions-ctes/tests/checks.rs", "crates/cb-sql-window-functions-ctes/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"

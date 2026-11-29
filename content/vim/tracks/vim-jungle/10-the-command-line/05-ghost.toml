@@ -279,7 +279,7 @@ par = '/ "," <CR>'
 [[rep]]
 drill = ':m'
 goal = 'Copy line 5 above line 3.'
-source = 'cookbook/examples/distributed/crdt_todo_app_no_db.rs:310'
+source = 'cookbook/crates/cb-crdt-todo-app-no-db/src/seq/tree.rs:27'
 start = '''
 enum Fr {
     Kids(Id, u8),
@@ -344,7 +344,7 @@ par = ': "7,9s/port/socket/g" <CR>'
 [[rep]]
 drill = ':g'
 goal = 'Keep only the lines with `i64`: delete the other 21.'
-source = 'cookbook/examples/compilers_runtimes/loop_optimizations.rs:50'
+source = 'cookbook/crates/cb-loop-optimizations/src/checks/generate.rs:14'
 start = '''
 struct Rng(u64);
 impl Rng {
