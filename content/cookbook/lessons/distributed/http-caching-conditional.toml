@@ -179,11 +179,11 @@ text = "One lock covers reading the tag and replacing the note. The three checks
 file = "crates/cb-http-caching-conditional/src/cache.rs"
 [[step]]
 title = "Use a fresh copy"
-lines = "72-84"
+lines = "74-86"
 text = "A fresh entry returns with no request. Otherwise the cache sends the stored tag."
 [[step]]
 title = "Update what is stored"
-lines = "97-125"
+lines = "99-127"
 text = "A 304 keeps the old body and restarts its age. Directives change only if it sends a new `Cache-Control`. Only a 200 response is stored, so an error page cannot replace the resource."
 ```
 :::

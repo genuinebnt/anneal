@@ -557,7 +557,7 @@ par = '* A " // see " <Esc> <C-d> * yiw `^ p'
 [[rep]]
 drill = 'Ctrl-o'
 goal = 'Copy `write` from line 5 into the quotes at the cursor (line 19), and come back to put it.'
-source = 'cookbook/examples/text_and_parsing/json_parser.rs:279'
+source = 'cookbook/examples/text_and_parsing/json_parser.rs:283'
 start = '''
 fn write_json(v: &Json, out: &mut String) {
     match v {
