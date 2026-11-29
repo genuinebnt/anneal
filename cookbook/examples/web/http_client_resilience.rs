@@ -1,6 +1,6 @@
 //! RECIPE 308 (web): a resilient HTTP client against a deliberately flaky server
 //! LEVEL: advanced
-//! Use in: client stage (calling other services, downloading artifacts, surviving partial outages).   Run: cargo run --release --example http_client_resilience
+//! Use in: HTTP clients (calling other services, downloading artifacts, surviving partial outages).   Run: cargo run --release --example http_client_resilience
 //!
 //! What: a scripted FLAKY server (hand-written HTTP/1.1 over TCP so it can really drop connections, truncate bodies
 //! and count accepted connections) and a reqwest-based client that survives it:

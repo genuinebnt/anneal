@@ -217,12 +217,13 @@ fn string_pieces(src: &str, sp: Span, out: &mut Vec<HlToken>) {
         if let Some(&(j, n)) = chars.peek() {
             chars.next();
             end = j + n.len_utf8();
-            if n == 'u' && text[end..].starts_with('{') {
-                if let Some(close) = text[end..].find('}') {
-                    end += close + 1;
-                    while chars.peek().is_some_and(|&(k, _)| k < end) {
-                        chars.next();
-                    }
+            if n == 'u'
+                && text[end..].starts_with('{')
+                && let Some(close) = text[end..].find('}')
+            {
+                end += close + 1;
+                while chars.peek().is_some_and(|&(k, _)| k < end) {
+                    chars.next();
                 }
             }
         }

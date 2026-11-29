@@ -1,6 +1,5 @@
 use solution::*;
 
-
 #[allow(dead_code)]
 fn pairs(items: &[(&str, i64)]) -> Vec<(String, i64)> {
     items.iter().map(|(n, s)| (n.to_string(), *s)).collect()
@@ -28,19 +27,31 @@ fn nobody_there() {
 fn the_same_score_again() {
     let mut b = board(&[("a", 1), ("b", 1), ("c", 1)]);
     check!("set b to 1 again", b.set("b", 1), Some(1));
-    check!("nothing moved", b.range(0, 9), pairs(&[("a", 1), ("b", 1), ("c", 1)]));
+    check!(
+        "nothing moved",
+        b.range(0, 9),
+        pairs(&[("a", 1), ("b", 1), ("c", 1)])
+    );
 }
 
 #[test]
 fn names_are_compared_as_bytes_and_may_be_any_text() {
     let b = board(&[("b", 0), ("B", 0), ("", 0), ("é", 0), ("a b", 0)]);
-    check!("byte order", b.range(0, 9), pairs(&[("", 0), ("B", 0), ("a b", 0), ("b", 0), ("é", 0)]));
+    check!(
+        "byte order",
+        b.range(0, 9),
+        pairs(&[("", 0), ("B", 0), ("a b", 0), ("b", 0), ("é", 0)])
+    );
 }
 
 #[test]
 fn extreme_scores() {
     let b = board(&[("hi", i64::MAX), ("lo", i64::MIN), ("mid", 0)]);
-    check!("order", b.range(0, 9), pairs(&[("lo", i64::MIN), ("mid", 0), ("hi", i64::MAX)]));
+    check!(
+        "order",
+        b.range(0, 9),
+        pairs(&[("lo", i64::MIN), ("mid", 0), ("hi", i64::MAX)])
+    );
     check!("below max", b.count_below(i64::MAX), 2);
 }
 
@@ -69,12 +80,29 @@ fn random_changes_match_a_sorted_model() {
             let ctx = || format!("run {run}: after {history:?}");
             check!(ctx(), b.len(), model.len());
             let probe = format!("p{}", rng.below(names));
-            check!(format!("{}, rank {probe}", ctx()), b.rank(&probe), model.iter().position(|(_, n)| *n == probe));
+            check!(
+                format!("{}, rank {probe}", ctx()),
+                b.rank(&probe),
+                model.iter().position(|(_, n)| *n == probe)
+            );
             let cut = rng.int(-7, 7);
-            check!(format!("{}, count_below {cut}", ctx()), b.count_below(cut), model.iter().filter(|(s, _)| *s < cut).count());
+            check!(
+                format!("{}, count_below {cut}", ctx()),
+                b.count_below(cut),
+                model.iter().filter(|(s, _)| *s < cut).count()
+            );
             let (start, count) = (rng.below(model.len() + 2), rng.below(6));
-            let want: Vec<(String, i64)> = model.iter().skip(start).take(count).map(|(s, n)| (n.clone(), *s)).collect();
-            check!(format!("{}, range {start} {count}", ctx()), b.range(start, count), want);
+            let want: Vec<(String, i64)> = model
+                .iter()
+                .skip(start)
+                .take(count)
+                .map(|(s, n)| (n.clone(), *s))
+                .collect();
+            check!(
+                format!("{}, range {start} {count}", ctx()),
+                b.range(start, count),
+                want
+            );
         }
     }
 }
@@ -84,7 +112,11 @@ fn one_player_over_and_over() {
     let mut b = Board::new();
     for i in 0..1000 {
         b.set("solo", i);
-        check!("first and only", (b.len(), b.rank("solo"), b.range(0, 5)), (1, Some(0), pairs(&[("solo", i)])));
+        check!(
+            "first and only",
+            (b.len(), b.rank("solo"), b.range(0, 5)),
+            (1, Some(0), pairs(&[("solo", i)]))
+        );
     }
     b.remove("solo");
     check!("empty again", (b.len(), b.range(0, 5)), (0, vec![]));
@@ -113,9 +145,21 @@ fn a_large_board_stays_fast() {
     for i in 0..n {
         let score = (i * 7919) % n;
         let name = format!("p{i:06}");
-        check!(format!("rank of {name}"), b.rank(&name), Some(score as usize));
-        check!(format!("count_below {score}"), b.count_below(score), score as usize);
-        check!(format!("range {score} 1"), b.range(score as usize, 1), vec![(name.clone(), score)]);
+        check!(
+            format!("rank of {name}"),
+            b.rank(&name),
+            Some(score as usize)
+        );
+        check!(
+            format!("count_below {score}"),
+            b.count_below(score),
+            score as usize
+        );
+        check!(
+            format!("range {score} 1"),
+            b.range(score as usize, 1),
+            vec![(name.clone(), score)]
+        );
     }
     // every player moves to the front and back again
     for i in 0..n {

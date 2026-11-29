@@ -20,8 +20,8 @@ Use this when you have a real project in front of you. For each stage: **attempt
 
 | # | Recipe | Why here |
 |---|---|---|
-| 2.1 | [`mini_async_runtime`](../../examples/capstones/mini_async_runtime.rs) · capstone | Runtime. |
-| 2.2 | [`mini_http_server_thread_pool`](../../examples/capstones/mini_http_server_thread_pool.rs) · capstone | Threaded baseline. |
+| 2.1 | [`mini_async_runtime`](../../crates/cb-mini-async-runtime/) · capstone | Runtime. |
+| 2.2 | [`mini_http_server_thread_pool`](../../crates/cb-mini-http-server-thread-pool/) · capstone | Threaded baseline. |
 | 2.3 | [`http1_parser`](../../examples/networking/http1_parser.rs) · advanced | Protocol. |
 | 2.4 | [`async_streams_concurrency`](../../examples/async/async_streams_concurrency.rs) · intermediate | Streams. |
 | 2.5 | [`graceful_shutdown`](../../examples/async/graceful_shutdown.rs) · intermediate | Shutdown. |

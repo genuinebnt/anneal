@@ -5,7 +5,11 @@ fn with_capacity_never_reallocates() {
     let mut v: Vec<u32> = Vec::with_capacity(100);
     let cap = v.capacity();
     v.extend(0..100u32);
-    check!("Vec::with_capacity(100) then 100 pushes", (REALLOCATIONS > 0, v.capacity() == cap), (true, true));
+    check!(
+        "Vec::with_capacity(100) then 100 pushes",
+        (REALLOCATIONS != 0, v.capacity() == cap),
+        (true, true)
+    );
 }
 
 fn run() -> (usize, usize) {
@@ -23,12 +27,20 @@ fn run() -> (usize, usize) {
 
 #[test]
 fn both_constants() {
-    check!("(REALLOCATIONS, FINAL_CAPACITY) for 100 pushes", (REALLOCATIONS, FINAL_CAPACITY), run());
+    check!(
+        "(REALLOCATIONS, FINAL_CAPACITY) for 100 pushes",
+        (REALLOCATIONS, FINAL_CAPACITY),
+        run()
+    );
 }
 
 #[test]
 fn first_capacity_is_not_one() {
-    check!("FINAL_CAPACITY >> (REALLOCATIONS - 1): the first capacity", FINAL_CAPACITY >> REALLOCATIONS.saturating_sub(1), 4);
+    check!(
+        "FINAL_CAPACITY >> (REALLOCATIONS - 1): the first capacity",
+        FINAL_CAPACITY >> REALLOCATIONS.saturating_sub(1),
+        4
+    );
 }
 
 #[test]
@@ -38,7 +50,11 @@ fn not_an_exact_fit() {
 
 #[test]
 fn doubling_steps() {
-    check!("REALLOCATIONS as doublings from 4", REALLOCATIONS, (FINAL_CAPACITY / 4).trailing_zeros() as usize + 1);
+    check!(
+        "REALLOCATIONS as doublings from 4",
+        REALLOCATIONS,
+        (FINAL_CAPACITY / 4).trailing_zeros() as usize + 1
+    );
 }
 
 #[test]

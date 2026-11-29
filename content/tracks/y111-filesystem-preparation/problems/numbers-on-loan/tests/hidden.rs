@@ -5,24 +5,48 @@ use std::collections::BTreeSet;
 fn nothing_to_lend() {
     for (count, reserved) in [(0, 0), (0, 5), (4, 4), (4, u32::MAX)] {
         let mut lender = Lender::new(count, reserved);
-        check!(format!("count {count}, reserved {reserved}"), (lender.free(), lender.take(), lender.bytes().len()), (0, None, count.div_ceil(8) as usize));
+        check!(
+            format!("count {count}, reserved {reserved}"),
+            (lender.free(), lender.take(), lender.bytes().len()),
+            (0, None, count.div_ceil(8) as usize)
+        );
     }
 }
 
 #[test]
 fn a_map_that_is_too_short_is_refused() {
-    check!("17 bits in 2 bytes", Lender::from_bytes(&[0, 0], 17, 0).is_none(), true);
-    check!("16 bits in 2 bytes", Lender::from_bytes(&[0, 0], 16, 0).is_some(), true);
+    check!(
+        "17 bits in 2 bytes",
+        Lender::from_bytes(&[0, 0], 17, 0).is_none(),
+        true
+    );
+    check!(
+        "16 bits in 2 bytes",
+        Lender::from_bytes(&[0, 0], 16, 0).is_some(),
+        true
+    );
     // refused without trying to make a map of that size
-    check!("u32::MAX bits in 3 bytes", Lender::from_bytes(&[0, 0, 0], u32::MAX, 0).is_none(), true);
-    check!("nothing for nothing", Lender::from_bytes(&[], 0, 0).map(|l| l.free()), Some(0));
+    check!(
+        "u32::MAX bits in 3 bytes",
+        Lender::from_bytes(&[0, 0, 0], u32::MAX, 0).is_none(),
+        true
+    );
+    check!(
+        "nothing for nothing",
+        Lender::from_bytes(&[], 0, 0).map(|l| l.free()),
+        Some(0)
+    );
 }
 
 #[test]
 fn bytes_and_bits_past_the_end_mean_nothing() {
     let mut lender = Lender::from_bytes(&[0b1111_1000, 0xAA, 0xBB], 3, 0).unwrap();
     check!("free", lender.free(), 3);
-    check!("only one byte is kept, with the extra bits cleared", lender.bytes().to_vec(), vec![0]);
+    check!(
+        "only one byte is kept, with the extra bits cleared",
+        lender.bytes().to_vec(),
+        vec![0]
+    );
     let got: Vec<Option<u32>> = (0..4).map(|_| lender.take()).collect();
     check!("takes", got, vec![Some(0), Some(1), Some(2), None]);
     check!("bytes", lender.bytes().to_vec(), vec![0b111]);
@@ -48,7 +72,11 @@ fn the_last_free_number_is_found_wherever_it_is() {
         let mut lender = Lender::new(41, 2);
         while lender.take().is_some() {}
         lender.give_back(hole).unwrap();
-        check!(format!("hole at {hole}"), (lender.take(), lender.take()), (Some(hole), None));
+        check!(
+            format!("hole at {hole}"),
+            (lender.take(), lender.take()),
+            (Some(hole), None)
+        );
     }
 }
 
@@ -60,7 +88,11 @@ fn a_number_given_back_just_behind_is_found_after_a_full_round() {
     }
     lender.give_back(19).unwrap();
     let got: Vec<Option<u32>> = (0..6).map(|_| lender.take()).collect();
-    check!("20 to 23, then 19", got, vec![Some(20), Some(21), Some(22), Some(23), Some(19), None]);
+    check!(
+        "20 to 23, then 19",
+        got,
+        vec![Some(20), Some(21), Some(22), Some(23), Some(19), None]
+    );
 }
 
 #[test]
@@ -77,7 +109,11 @@ fn a_million_numbers() {
     }
     check!("free", lender.free(), 1000);
     let again: Vec<u32> = std::iter::from_fn(|| lender.take()).collect();
-    check!("each came back once, in order", again, (17..1_000_000).step_by(1000).collect::<Vec<u32>>());
+    check!(
+        "each came back once, in order",
+        again,
+        (17..1_000_000).step_by(1000).collect::<Vec<u32>>()
+    );
 }
 
 #[test]
@@ -113,12 +149,20 @@ fn random_use_matches_a_set() {
                 };
                 check!(format!("{what}: give back {n}"), lender.give_back(n), want);
             }
-            check!(format!("{what}: free"), lender.free(), count - first - lent.len() as u32);
+            check!(
+                format!("{what}: free"),
+                lender.free(),
+                count - first - lent.len() as u32
+            );
         }
         let mut map = vec![0u8; count.div_ceil(8) as usize];
         for n in (0..first).chain(lent.iter().copied()) {
             map[n as usize / 8] |= 1 << (n % 8);
         }
-        check!(format!("round {round}: bytes"), lender.bytes().to_vec(), map);
+        check!(
+            format!("round {round}: bytes"),
+            lender.bytes().to_vec(),
+            map
+        );
     }
 }

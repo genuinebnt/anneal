@@ -599,7 +599,10 @@ impl<T> Waiting<T> {
         let order = self.parked;
         self.parked += 1;
         for key in keys {
-            self.queues.entry(key.clone()).or_default().insert(order, id);
+            self.queues
+                .entry(key.clone())
+                .or_default()
+                .insert(order, id);
         }
         if let Some(at) = deadline {
             self.deadlines.insert((at, order, id));
@@ -1307,10 +1310,7 @@ impl Engine {
             "ZREM" => {
                 let mut removed = 0;
                 if let Some(set) = self.sorted(&args[1], false)? {
-                    removed = args[2..]
-                        .iter()
-                        .filter(|m| set.remove(m).is_some())
-                        .count();
+                    removed = args[2..].iter().filter(|m| set.remove(m).is_some()).count();
                 }
                 if removed > 0 {
                     self.after_write(&args[1]);
@@ -1633,7 +1633,13 @@ impl Core {
     }
 
     /// BLPOP and BRPOP. `None` means the client now waits.
-    fn blocking_pop(&mut self, id: ClientId, args: &[Vec<u8>], left: bool, now: u64) -> Option<Frame> {
+    fn blocking_pop(
+        &mut self,
+        id: ClientId,
+        args: &[Vec<u8>],
+        left: bool,
+        now: u64,
+    ) -> Option<Frame> {
         // `f64` only checks that the text is a finite number; its value comes from the digits,
         // because in `f64` a tiny timeout such as 1e-400 is 0, which would mean forever
         let finite = std::str::from_utf8(&args[args.len() - 1])
@@ -1690,10 +1696,19 @@ impl Core {
             _ => (false, exponent),
         };
         // a huge exponent only makes the result saturate or round up to 1, so it is capped
-        let exponent = exponent.iter().fold(0i64, |e, &d| (e * 10 + i64::from(d - b'0')).min(1 << 20));
+        let exponent = exponent
+            .iter()
+            .fold(0i64, |e, &d| (e * 10 + i64::from(d - b'0')).min(1 << 20));
         let exponent = if down { -exponent } else { exponent };
-        let point = number.iter().position(|&b| b == b'.').unwrap_or(number.len());
-        let digits: Vec<u64> = number.iter().filter(|&&b| b != b'.').map(|&b| u64::from(b - b'0')).collect();
+        let point = number
+            .iter()
+            .position(|&b| b == b'.')
+            .unwrap_or(number.len());
+        let digits: Vec<u64> = number
+            .iter()
+            .filter(|&&b| b != b'.')
+            .map(|&b| u64::from(b - b'0'))
+            .collect();
         // the first `whole` digits, padded with zeros, are the whole milliseconds
         let whole = point as i64 + exponent + 3;
         let mut millis: u64 = 0;

@@ -1,0 +1,19 @@
+[package]
+name = "cb-mini-http-server-thread-pool"
+version = "0.1.0"
+edition = "2024"
+description = "A multithreaded HTTP/1.1 server from scratch on std::net: thread pool, bounded queue, keep-alive, pipelining, router, static files, metrics, compared with tokio."
+publish = false
+
+[lib]
+name = "mini_http_server_thread_pool"
+
+[dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "io-util", "net"] }
+
+# This crate was split from the single example file examples/capstones/mini_http_server_thread_pool.rs. The cookbook's
+# tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's
+# address stay the same.
+[package.metadata.cookbook]
+example = "mini_http_server_thread_pool"
+chapter = "capstones"

@@ -1,7 +1,11 @@
 use solution::*;
 
 fn geometry(total_blocks: u64, inode_count: u32, journal_blocks: u32) -> Geometry {
-    Geometry { total_blocks, inode_count, journal_blocks }
+    Geometry {
+        total_blocks,
+        inode_count,
+        journal_blocks,
+    }
 }
 
 fn new_fs() -> Fs<MemDisk> {
@@ -9,7 +13,11 @@ fn new_fs() -> Fs<MemDisk> {
 }
 
 fn names(fs: &mut Fs<MemDisk>, path: &str) -> Vec<String> {
-    fs.readdir(path).unwrap().into_iter().map(|(n, _)| n).collect()
+    fs.readdir(path)
+        .unwrap()
+        .into_iter()
+        .map(|(n, _)| n)
+        .collect()
 }
 
 /// An entry as it is stored: inode, name length, name.
@@ -61,7 +69,11 @@ fn errors_for_new_names() {
         let before = names(&mut fs, "/");
         check!(format!("create {path:?}"), kind(fs.create(path)), want);
         if want.is_some() {
-            check!(format!("after create {path:?}"), (fs.free_blocks().unwrap(), names(&mut fs, "/")), (free, before));
+            check!(
+                format!("after create {path:?}"),
+                (fs.free_blocks().unwrap(), names(&mut fs, "/")),
+                (free, before)
+            );
             check!(format!("mkdir {path:?}"), kind(fs.mkdir(path)), want);
         }
     }
@@ -72,22 +84,62 @@ fn errors_for_old_names() {
     let mut fs = new_fs();
     fs.mkdir("/d").unwrap();
     fs.create("/f").unwrap();
-    check!("read a directory", fs.read("/d", 0, 10), Err(FsError::IsDir));
-    check!("write a directory", fs.write("/d", 0, b"x"), Err(FsError::IsDir));
-    check!("truncate a directory", fs.truncate("/d", 0), Err(FsError::IsDir));
-    check!("write nothing to a missing file", fs.write("/no", 0, b""), Err(FsError::NotFound));
+    check!(
+        "read a directory",
+        fs.read("/d", 0, 10),
+        Err(FsError::IsDir)
+    );
+    check!(
+        "write a directory",
+        fs.write("/d", 0, b"x"),
+        Err(FsError::IsDir)
+    );
+    check!(
+        "truncate a directory",
+        fs.truncate("/d", 0),
+        Err(FsError::IsDir)
+    );
+    check!(
+        "write nothing to a missing file",
+        fs.write("/no", 0, b""),
+        Err(FsError::NotFound)
+    );
     check!("read missing", fs.read("/no", 0, 1), Err(FsError::NotFound));
     check!("through a file", fs.stat("/f/x"), Err(FsError::NotDir));
     check!("'..' of a file", fs.stat("/f/.."), Err(FsError::NotDir));
     check!("list a file", fs.readdir("/f"), Err(FsError::NotDir));
-    check!("relative", matches!(fs.stat("d"), Err(FsError::Invalid(_))), true);
-    check!("truncate too far", fs.truncate("/f", MAX_FILE_SIZE + 1), Err(FsError::FileTooBig));
-    check!("write too far", fs.write("/f", MAX_FILE_SIZE - 1, b"ab"), Err(FsError::FileTooBig));
-    check!("write past u64", fs.write("/f", u64::MAX, b"ab"), Err(FsError::FileTooBig));
+    check!(
+        "relative",
+        matches!(fs.stat("d"), Err(FsError::Invalid(_))),
+        true
+    );
+    check!(
+        "truncate too far",
+        fs.truncate("/f", MAX_FILE_SIZE + 1),
+        Err(FsError::FileTooBig)
+    );
+    check!(
+        "write too far",
+        fs.write("/f", MAX_FILE_SIZE - 1, b"ab"),
+        Err(FsError::FileTooBig)
+    );
+    check!(
+        "write past u64",
+        fs.write("/f", u64::MAX, b"ab"),
+        Err(FsError::FileTooBig)
+    );
     check!("size unchanged", fs.stat("/f").map(|s| s.size), Ok(0));
     // the path is checked before the size
-    check!("too far into a missing file", fs.write("/no", u64::MAX, b"ab"), Err(FsError::NotFound));
-    check!("too far into a directory", fs.write("/d", MAX_FILE_SIZE, b"x"), Err(FsError::IsDir));
+    check!(
+        "too far into a missing file",
+        fs.write("/no", u64::MAX, b"ab"),
+        Err(FsError::NotFound)
+    );
+    check!(
+        "too far into a directory",
+        fs.write("/d", MAX_FILE_SIZE, b"x"),
+        Err(FsError::IsDir)
+    );
 }
 
 #[test]
@@ -134,17 +186,45 @@ fn a_cleared_slot_is_used_again() {
     let size = fs.stat("/").unwrap().size;
     fs.tx(|fs| fs.remove_entry(ROOT, "a")).unwrap();
     check!("a is gone", fs.resolve("/a"), Err(FsError::NotFound));
-    check!("the directory keeps its size", fs.stat("/").map(|s| s.size), Ok(size));
+    check!(
+        "the directory keeps its size",
+        fs.stat("/").map(|s| s.size),
+        Ok(size)
+    );
     fs.tx(|fs| fs.add_entry(ROOT, "z", 9)).unwrap();
-    check!("z took the first free slot", fs.stat("/").map(|s| s.size), Ok(size));
+    check!(
+        "z took the first free slot",
+        fs.stat("/").map(|s| s.size),
+        Ok(size)
+    );
     let root = fs.load_inode(ROOT).unwrap();
-    check!("slot 2", fs.read_at(&root, 128, 64), Ok(raw_entry(9, b"z").to_vec()));
-    check!("remove what is not there", fs.tx(|fs| fs.remove_entry(ROOT, "a")), Err(FsError::NotFound));
-    check!("point z elsewhere", fs.tx(|fs| fs.set_entry(ROOT, "z", 7)), Ok(()));
+    check!(
+        "slot 2",
+        fs.read_at(&root, 128, 64),
+        Ok(raw_entry(9, b"z").to_vec())
+    );
+    check!(
+        "remove what is not there",
+        fs.tx(|fs| fs.remove_entry(ROOT, "a")),
+        Err(FsError::NotFound)
+    );
+    check!(
+        "point z elsewhere",
+        fs.tx(|fs| fs.set_entry(ROOT, "z", 7)),
+        Ok(())
+    );
     check!("lookup", fs.lookup(ROOT, "z"), Ok(Some(7)));
-    check!("point nothing elsewhere", fs.tx(|fs| fs.set_entry(ROOT, "a", 7)), Err(FsError::NotFound));
+    check!(
+        "point nothing elsewhere",
+        fs.tx(|fs| fs.set_entry(ROOT, "a", 7)),
+        Err(FsError::NotFound)
+    );
     for bad in ["", &"y".repeat(60)] {
-        check!(format!("add {} bytes", bad.len()), fs.tx(|fs| fs.add_entry(ROOT, bad, 7)), Err(FsError::NameTooLong));
+        check!(
+            format!("add {} bytes", bad.len()),
+            fs.tx(|fs| fs.add_entry(ROOT, bad, 7)),
+            Err(FsError::NameTooLong)
+        );
     }
 }
 
@@ -160,7 +240,11 @@ fn a_directory_grows_past_one_block_and_past_twelve() {
     // 802 entries of 64 bytes are 13 blocks: 13 data blocks and the indirect block
     check!("size and blocks", (s.size, s.blocks), (802 * 64, 14));
     let listed = names(&mut fs, "/many");
-    check!("all listed", (listed.len(), listed[0].clone(), listed[799].clone()), (800, "n0000".into(), "n0799".into()));
+    check!(
+        "all listed",
+        (listed.len(), listed[0].clone(), listed[799].clone()),
+        (800, "n0000".into(), "n0799".into())
+    );
 }
 
 #[test]
@@ -170,15 +254,27 @@ fn running_out_leaves_no_trace() {
         fs.create(name).unwrap();
     }
     let free = fs.free_blocks().unwrap();
-    check!("no inode left", (fs.create("/d"), fs.mkdir("/d")), (Err(FsError::NoInodes), Err(FsError::NoInodes)));
-    check!("nothing changed", (names(&mut fs, "/").len(), fs.free_blocks()), (3, Ok(free)));
+    check!(
+        "no inode left",
+        (fs.create("/d"), fs.mkdir("/d")),
+        (Err(FsError::NoInodes), Err(FsError::NoInodes))
+    );
+    check!(
+        "nothing changed",
+        (names(&mut fs, "/").len(), fs.free_blocks()),
+        (3, Ok(free))
+    );
     // a new directory needs a block: fill the disk first
     let mut fs = Fs::mkfs(MemDisk::new(28), &geometry(28, 8, 12)).unwrap();
     fs.create("/f").unwrap();
     let data = vec![1; fs.free_blocks().unwrap() as usize * BS];
     fs.write("/f", 0, &data).unwrap();
     let root = fs.stat("/").unwrap();
-    check!("mkdir on a full disk", fs.mkdir("/d"), Err(FsError::NoSpace));
+    check!(
+        "mkdir on a full disk",
+        fs.mkdir("/d"),
+        Err(FsError::NoSpace)
+    );
     check!("root unchanged", fs.stat("/"), Ok(root));
     check!("an empty file still fits", fs.create("/g").is_ok(), true);
 }
@@ -191,13 +287,29 @@ fn a_long_write_is_cut_into_whole_pieces() {
         fs.create("/f").unwrap();
         let offset = 3 * BS as u64 + 100;
         let data = vec![8; 400 * BS];
-        check!(format!("journal {journal}: too much"), fs.write("/f", offset, &data), Err(FsError::NoSpace));
+        check!(
+            format!("journal {journal}: too much"),
+            fs.write("/f", offset, &data),
+            Err(FsError::NoSpace)
+        );
         let size = fs.stat("/f").unwrap().size;
         let blocks = size / BS as u64 - 3;
-        check!(format!("journal {journal}: size {size} ends on a piece"), (size % BS as u64, blocks % piece, blocks > 0), (0, 0, true));
+        check!(
+            format!("journal {journal}: size {size} ends on a piece"),
+            (size % BS as u64, blocks % piece, blocks > 0),
+            (0, 0, true)
+        );
         let free = fs.free_blocks().unwrap();
-        check!(format!("journal {journal}: stopped only when a piece did not fit"), free < piece + 1, true);
-        check!(format!("journal {journal}: the kept part"), fs.read("/f", offset, 10), Ok(vec![8; 10]));
+        check!(
+            format!("journal {journal}: stopped only when a piece did not fit"),
+            free < piece + 1,
+            true
+        );
+        check!(
+            format!("journal {journal}: the kept part"),
+            fs.read("/f", offset, 10),
+            Ok(vec![8; 10])
+        );
     }
 }
 
@@ -210,15 +322,29 @@ fn a_write_is_one_transaction_per_piece() {
             self.0.get()
         }
     }
-    let disk = Fs::mkfs(MemDisk::new(256), &geometry(256, 8, 14)).unwrap().into_device();
+    let disk = Fs::mkfs(MemDisk::new(256), &geometry(256, 8, 14))
+        .unwrap()
+        .into_device();
     let count = std::rc::Rc::new(std::cell::Cell::new(0));
     let mut fs = Fs::mount_with_clock(disk, Box::new(Ticks(count.clone()))).unwrap();
     fs.create("/f").unwrap();
     // pieces of 4 blocks: from byte 100 the first piece ends at 4 * 4096
-    for (offset, len, pieces) in [(100, 4 * BS - 100, 1), (100, 4 * BS - 99, 2), (100, 12 * BS, 4), (0, 12 * BS, 3), (4095, 4 * BS, 2), (7, 1, 1), (7, 0, 0)] {
+    for (offset, len, pieces) in [
+        (100, 4 * BS - 100, 1),
+        (100, 4 * BS - 99, 2),
+        (100, 12 * BS, 4),
+        (0, 12 * BS, 3),
+        (4095, 4 * BS, 2),
+        (7, 1, 1),
+        (7, 0, 0),
+    ] {
         let before = count.get();
         fs.write("/f", offset as u64, &vec![1; len]).unwrap();
-        check!(format!("write {len} at {offset}"), count.get() - before, pieces);
+        check!(
+            format!("write {len} at {offset}"),
+            count.get() - before,
+            pieces
+        );
     }
 }
 
@@ -244,9 +370,21 @@ fn damaged_directories_are_errors() {
         fs.mkdir("/d").unwrap();
         let d = fs.resolve("/d").unwrap();
         poke(&mut fs, d, 128, &entry);
-        check!(format!("{what}: list"), matches!(fs.readdir("/d"), Err(FsError::Corrupt(_))), true);
-        check!(format!("{what}: walk"), matches!(fs.resolve("/d/x"), Err(FsError::Corrupt(_))), true);
-        check!(format!("{what}: create"), matches!(fs.create("/d/x"), Err(FsError::Corrupt(_))), true);
+        check!(
+            format!("{what}: list"),
+            matches!(fs.readdir("/d"), Err(FsError::Corrupt(_))),
+            true
+        );
+        check!(
+            format!("{what}: walk"),
+            matches!(fs.resolve("/d/x"), Err(FsError::Corrupt(_))),
+            true
+        );
+        check!(
+            format!("{what}: create"),
+            matches!(fs.create("/d/x"), Err(FsError::Corrupt(_))),
+            true
+        );
     }
 }
 
@@ -255,15 +393,41 @@ fn damaged_sizes_and_numbers_are_errors() {
     let mut fs = new_fs();
     let d = fs.mkdir("/d").unwrap();
     let sound = fs.load_inode(d).unwrap();
-    for size in [100, 1u64 << 31, MAX_FILE_SIZE - 64, (256 - 36) * BS as u64 + 64] {
-        fs.tx(|fs| fs.store_inode(d, &Inode { size, ..sound.clone() })).unwrap();
-        check!(format!("directory of size {size}"), matches!(fs.readdir("/d"), Err(FsError::Corrupt(_))), true);
+    for size in [
+        100,
+        1u64 << 31,
+        MAX_FILE_SIZE - 64,
+        (256 - 36) * BS as u64 + 64,
+    ] {
+        fs.tx(|fs| {
+            fs.store_inode(
+                d,
+                &Inode {
+                    size,
+                    ..sound.clone()
+                },
+            )
+        })
+        .unwrap();
+        check!(
+            format!("directory of size {size}"),
+            matches!(fs.readdir("/d"), Err(FsError::Corrupt(_))),
+            true
+        );
     }
     fs.tx(|fs| fs.store_inode(d, &sound)).unwrap();
     for ino in [65, 1000, u32::MAX] {
         fs.tx(|fs| fs.add_entry(d, "bad", ino)).unwrap();
-        check!(format!("entry to inode {ino}"), matches!(fs.stat("/d/bad"), Err(FsError::Corrupt(_))), true);
-        check!(format!("walk through inode {ino}"), matches!(fs.stat("/d/bad/x"), Err(FsError::Corrupt(_))), true);
+        check!(
+            format!("entry to inode {ino}"),
+            matches!(fs.stat("/d/bad"), Err(FsError::Corrupt(_))),
+            true
+        );
+        check!(
+            format!("walk through inode {ino}"),
+            matches!(fs.stat("/d/bad/x"), Err(FsError::Corrupt(_))),
+            true
+        );
         fs.tx(|fs| fs.remove_entry(d, "bad")).unwrap();
     }
 }
@@ -278,7 +442,9 @@ fn random_trees_match_a_map_of_paths() {
         let mut model: BTreeMap<String, Option<Vec<u8>>> = BTreeMap::new();
         for step in 0..150 {
             let pick = |rng: &mut anneal_prelude::Rng| ["a", "b", "c"][rng.below(3)];
-            let path: String = (0..1 + rng.below(3)).map(|_| format!("/{}", pick(&mut rng))).collect();
+            let path: String = (0..1 + rng.below(3))
+                .map(|_| format!("/{}", pick(&mut rng)))
+                .collect();
             let parent = &path[..path.rfind('/').unwrap()];
             let parent_ok = parent.is_empty() || model.get(parent) == Some(&None);
             let what = format!("round {round} step {step}");
@@ -286,8 +452,16 @@ fn random_trees_match_a_map_of_paths() {
                 0 | 1 => {
                     let dir = rng.bool();
                     let free = parent_ok && !model.contains_key(&path);
-                    let got = if dir { fs.mkdir(&path) } else { fs.create(&path) };
-                    check!(format!("{what}: new {path} (dir: {dir})"), got.is_ok(), free);
+                    let got = if dir {
+                        fs.mkdir(&path)
+                    } else {
+                        fs.create(&path)
+                    };
+                    check!(
+                        format!("{what}: new {path} (dir: {dir})"),
+                        got.is_ok(),
+                        free
+                    );
                     if free {
                         model.insert(path.clone(), (!dir).then(Vec::new));
                     }
@@ -331,12 +505,27 @@ fn random_trees_match_a_map_of_paths() {
                         .filter(|rest| !rest.contains('/'))
                         .collect();
                     want.sort();
-                    let subdirs = want.iter().filter(|n| model[&format!("{path}/{n}")].is_none()).count();
-                    check!(format!("round {round}: {path}"), (stat.kind, names(&mut fs, path), usize::from(stat.nlink)), (Kind::Dir, want.into_iter().map(String::from).collect(), 2 + subdirs));
+                    let subdirs = want
+                        .iter()
+                        .filter(|n| model[&format!("{path}/{n}")].is_none())
+                        .count();
+                    check!(
+                        format!("round {round}: {path}"),
+                        (stat.kind, names(&mut fs, path), usize::from(stat.nlink)),
+                        (
+                            Kind::Dir,
+                            want.into_iter().map(String::from).collect(),
+                            2 + subdirs
+                        )
+                    );
                 }
                 Some(data) => {
                     let got = fs.read(path, 0, 100_000).unwrap();
-                    check!(format!("round {round}: {path}, {} bytes", data.len()), (stat.size, got == *data), (data.len() as u64, true));
+                    check!(
+                        format!("round {round}: {path}, {} bytes", data.len()),
+                        (stat.size, got == *data),
+                        (data.len() as u64, true)
+                    );
                 }
             }
         }

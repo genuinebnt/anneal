@@ -1,7 +1,7 @@
 use solution::*;
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::mpsc::{Receiver, Sender, channel};
+use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
@@ -45,11 +45,17 @@ fn service(capacity: usize) -> (Arc<Service>, Arc<Hooks>) {
 }
 
 fn terms(a: &Answer) -> String {
-    a.items.iter().map(|s| s.term.as_str()).collect::<Vec<_>>().join(", ")
+    a.items
+        .iter()
+        .map(|s| s.term.as_str())
+        .collect::<Vec<_>>()
+        .join(", ")
 }
 
 /// Runs `job` on a thread; the channel gets a message when it ends.
-fn start<T: Send + 'static>(job: impl FnOnce() -> T + Send + 'static) -> (thread::JoinHandle<T>, Receiver<()>) {
+fn start<T: Send + 'static>(
+    job: impl FnOnce() -> T + Send + 'static,
+) -> (thread::JoinHandle<T>, Receiver<()>) {
     let (done, is_done) = channel();
     let thread = thread::spawn(move || {
         let out = job();
@@ -72,23 +78,47 @@ fn a_cached_answer_asks_the_judge_nothing() {
     s.suggest("script", 5, 0);
     let before = hooks.calls.load(Ordering::SeqCst);
     let again = s.suggest("SCRIPT", 5, 0);
-    check!("cached and silent", (again.cached, hooks.calls.load(Ordering::SeqCst) - before), (true, 0));
+    check!(
+        "cached and silent",
+        (again.cached, hooks.calls.load(Ordering::SeqCst) - before),
+        (true, 0)
+    );
 }
 
 #[test]
 fn a_term_not_yet_listed_still_spoils_an_answer() {
     let (s, _) = service(8);
     s.add(&[("sprint", 50), ("blueprint", 40)], 0);
-    check!("before", terms(&s.suggest("print", 2, 0)), "sprint, blueprint".to_string());
-    check!("empty before", terms(&s.suggest("zeb", 2, 0)), String::new());
+    check!(
+        "before",
+        terms(&s.suggest("print", 2, 0)),
+        "sprint, blueprint".to_string()
+    );
+    check!(
+        "empty before",
+        terms(&s.suggest("zeb", 2, 0)),
+        String::new()
+    );
     s.add(&[("footprint", 100), ("zebra", 1)], 0);
-    check!("a better term", terms(&s.suggest("print", 2, 0)), "footprint, sprint".to_string());
-    check!("no longer empty", terms(&s.suggest("zeb", 2, 0)), "zebra".to_string());
+    check!(
+        "a better term",
+        terms(&s.suggest("print", 2, 0)),
+        "footprint, sprint".to_string()
+    );
+    check!(
+        "no longer empty",
+        terms(&s.suggest("zeb", 2, 0)),
+        "zebra".to_string()
+    );
     check!("known", s.choose("blueprint", 0), true);
     for _ in 0..70 {
         s.choose("blueprint", 0);
     }
-    check!("it climbed in", terms(&s.suggest("print", 2, 0)), "blueprint, footprint".to_string());
+    check!(
+        "it climbed in",
+        terms(&s.suggest("print", 2, 0)),
+        "blueprint, footprint".to_string()
+    );
 }
 
 #[test]
@@ -103,7 +133,10 @@ fn writes_that_match_nothing_drop_nothing() {
     check!("unknown", s.choose("zig", 9), false);
     check!("unknown but matching", s.choose("python", 9), false);
     s.add(&[], 9);
-    let kept: Vec<bool> = ["script", "ru", "pyt"].iter().map(|t| s.suggest(t, 5, 9).cached).collect();
+    let kept: Vec<bool> = ["script", "ru", "pyt"]
+        .iter()
+        .map(|t| s.suggest(t, 5, 9).cached)
+        .collect();
     check!("all kept", kept, vec![true; 3]);
 }
 
@@ -126,7 +159,11 @@ fn huge_limits_and_capacities() {
     s.add(&[("ab", 1)], 0);
     s.suggest("a", usize::MAX, 0);
     let again = s.suggest("a", 20, 0);
-    check!("same stored answer", (again.cached, terms(&again)), (true, "ab".to_string()));
+    check!(
+        "same stored answer",
+        (again.cached, terms(&again)),
+        (true, "ab".to_string())
+    );
     check!("limit 0", s.suggest("a", 0, 0).items, vec![]);
 }
 
@@ -140,7 +177,9 @@ fn a_write_during_a_search_leaves_nothing_old_behind() {
         let s = s.clone();
         start(move || s.suggest("script", 5, 0))
     };
-    arrived.recv_timeout(Duration::from_secs(10)).expect("the search never asked the judge");
+    arrived
+        .recv_timeout(Duration::from_secs(10))
+        .expect("the search never asked the judge");
     let writer = {
         let s = s.clone();
         start(move || s.add(&[("typescript", 9)], 0))
@@ -150,7 +189,11 @@ fn a_write_during_a_search_leaves_nothing_old_behind() {
     let _ = release.send(());
     reader.0.join().unwrap();
     writer.0.join().unwrap();
-    check!("after the write", terms(&s.suggest("script", 5, 0)), "typescript, javascript".to_string());
+    check!(
+        "after the write",
+        terms(&s.suggest("script", 5, 0)),
+        "typescript, javascript".to_string()
+    );
 }
 
 /// A write is stopped inside the judge (if it asks while it cleans up) while a search arrives.
@@ -183,7 +226,11 @@ fn a_search_during_a_write_leaves_nothing_old_behind() {
     }
     hooks.disarm();
     writer.0.join().unwrap();
-    check!("after the write", terms(&s.suggest("script", 5, 0)), "typescript, javascript".to_string());
+    check!(
+        "after the write",
+        terms(&s.suggest("script", 5, 0)),
+        "typescript, javascript".to_string()
+    );
 }
 
 fn word(rng: &mut anneal_prelude::Rng, max: usize) -> String {
@@ -193,7 +240,12 @@ fn word(rng: &mut anneal_prelude::Rng, max: usize) -> String {
 
 fn same(a: &[Suggestion], b: &[Suggestion]) -> bool {
     a.len() == b.len()
-        && a.iter().zip(b).all(|(x, y)| x.term == y.term && x.kind == y.kind && x.dist == y.dist && (x.score - y.score).abs() <= y.score * 2e-5)
+        && a.iter().zip(b).all(|(x, y)| {
+            x.term == y.term
+                && x.kind == y.kind
+                && x.dist == y.dist
+                && (x.score - y.score).abs() <= y.score * 2e-5
+        })
 }
 
 /// The same writes go to a service with a cache and to one without.
@@ -213,15 +265,28 @@ fn agrees_with_a_service_that_never_caches() {
                     let text = word(&mut rng, 7);
                     let a = cached.choose(&text, now);
                     check!("choose", a, fresh.choose(&text, now));
-                    if a { vec![text.to_lowercase()] } else { vec![] }
+                    if a {
+                        vec![text.to_lowercase()]
+                    } else {
+                        vec![]
+                    }
                 } else {
                     let n = rng.below(3);
-                    let batch: Vec<(String, u32)> = (0..n).map(|_| (word(&mut rng, 7), rng.below(5) as u32)).collect();
-                    let pairs: Vec<(&str, u32)> = batch.iter().map(|(t, c)| (t.as_str(), *c)).collect();
+                    let batch: Vec<(String, u32)> = (0..n)
+                        .map(|_| (word(&mut rng, 7), rng.below(5) as u32))
+                        .collect();
+                    let pairs: Vec<(&str, u32)> =
+                        batch.iter().map(|(t, c)| (t.as_str(), *c)).collect();
                     check!("add", cached.add(&pairs, now), fresh.add(&pairs, now));
-                    batch.iter().map(|(t, _)| t.to_lowercase()).filter(|k| !k.is_empty()).collect()
+                    batch
+                        .iter()
+                        .map(|(t, _)| t.to_lowercase())
+                        .filter(|k| !k.is_empty())
+                        .collect()
                 };
-                must.retain(|(typed, _), _| !named.iter().any(|term| classify(typed, term).is_some()));
+                must.retain(|(typed, _), _| {
+                    !named.iter().any(|term| classify(typed, term).is_some())
+                });
                 check!("len", cached.len(), fresh.len());
             } else {
                 let typed = word(&mut rng, 5);
@@ -233,7 +298,11 @@ fn agrees_with_a_service_that_never_caches() {
                 check!("a service without a cache says cached", want.cached, false);
                 let key = (typed.to_lowercase(), limit);
                 if must.contains_key(&key) {
-                    check!(format!("{label}: should have been cached"), got.cached, true);
+                    check!(
+                        format!("{label}: should have been cached"),
+                        got.cached,
+                        true
+                    );
                 }
                 must.insert(key, ());
             }
@@ -245,7 +314,15 @@ fn agrees_with_a_service_that_never_caches() {
 fn many_threads_end_in_the_right_state() {
     let (s, _) = service(16);
     let (fresh, _) = service(0);
-    let words: Vec<String> = (0..40).map(|i| format!("{}script{}", ["java", "type", "coffee", "post"][i % 4], i / 4)).collect();
+    let words: Vec<String> = (0..40)
+        .map(|i| {
+            format!(
+                "{}script{}",
+                ["java", "type", "coffee", "post"][i % 4],
+                i / 4
+            )
+        })
+        .collect();
     let mut workers = Vec::new();
     for w in 0..3 {
         let (s, words) = (s.clone(), words.clone());
@@ -269,7 +346,14 @@ fn many_threads_end_in_the_right_state() {
         }
     }
     for typed in ["script", "java", "scirpt", "type"] {
-        check!(typed.to_string(), same(&s.suggest(typed, 20, 0).items, &fresh.suggest(typed, 20, 0).items), true);
+        check!(
+            typed.to_string(),
+            same(
+                &s.suggest(typed, 20, 0).items,
+                &fresh.suggest(typed, 20, 0).items
+            ),
+            true
+        );
     }
 }
 
@@ -308,7 +392,10 @@ fn no_old_answer_once_a_write_has_finished() {
             done.store(n, Ordering::SeqCst);
         }
         stop.store(true, Ordering::SeqCst);
-        let wrong: Vec<String> = askers.into_iter().filter_map(|a| a.join().unwrap()).collect();
+        let wrong: Vec<String> = askers
+            .into_iter()
+            .filter_map(|a| a.join().unwrap())
+            .collect();
         check!("old answers served", wrong.first().cloned(), None);
     }
 }
@@ -337,7 +424,13 @@ fn a_write_between_the_search_and_the_store() {
         let armed = Arc::new(AtomicBool::new(true));
         let writer: Arc<Mutex<Option<thread::JoinHandle<Added>>>> = Arc::new(Mutex::new(None));
         {
-            let (s2, mine, seen, armed, writer) = (s.clone(), mine.clone(), seen.clone(), armed.clone(), writer.clone());
+            let (s2, mine, seen, armed, writer) = (
+                s.clone(),
+                mine.clone(),
+                seen.clone(),
+                armed.clone(),
+                writer.clone(),
+            );
             s.on_searched(move || {
                 seen.lock().unwrap().push(mine.load(Ordering::SeqCst));
                 if armed.swap(false, Ordering::SeqCst) {
@@ -351,13 +444,35 @@ fn a_write_between_the_search_and_the_store() {
         }
         let first = s.suggest("script", 5, 0);
         let after = mine.load(Ordering::SeqCst);
-        check!(format!("round {round}: the hook ran once, after the last call of the judge"), seen.lock().unwrap().clone(), vec![after]);
-        check!(format!("round {round}: the search asked the judge"), (after > 0, first.cached), (true, false));
-        writer.lock().unwrap().take().expect("the hook started no write").join().unwrap();
+        check!(
+            format!("round {round}: the hook ran once, after the last call of the judge"),
+            seen.lock().unwrap().clone(),
+            vec![after]
+        );
+        check!(
+            format!("round {round}: the search asked the judge"),
+            (after > 0, first.cached),
+            (true, false)
+        );
+        writer
+            .lock()
+            .unwrap()
+            .take()
+            .expect("the hook started no write")
+            .join()
+            .unwrap();
         let again = s.suggest("script", 5, 0);
-        check!(format!("round {round}: after the write"), terms(&again), "typescript, javascript".to_string());
+        check!(
+            format!("round {round}: after the write"),
+            terms(&again),
+            "typescript, javascript".to_string()
+        );
         let count = seen.lock().unwrap().len();
         let third = s.suggest("script", 5, 0);
-        check!(format!("round {round}: a cached answer does not call the hook"), (third.cached, seen.lock().unwrap().len()), (true, count));
+        check!(
+            format!("round {round}: a cached answer does not call the hook"),
+            (third.cached, seen.lock().unwrap().len()),
+            (true, count)
+        );
     }
 }

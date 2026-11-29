@@ -37,7 +37,11 @@ fn would_block<T>() -> io::Result<T> {
 
 /// Polls once; `Some(value)` when ready. Errors are shown by their kind.
 #[allow(dead_code)]
-fn attempt<T>(r: &Readiness, waker: &Waker, op: impl FnMut() -> io::Result<T>) -> Option<Result<T, io::ErrorKind>> {
+fn attempt<T>(
+    r: &Readiness,
+    waker: &Waker,
+    op: impl FnMut() -> io::Result<T>,
+) -> Option<Result<T, io::ErrorKind>> {
     match poll_io(r, &mut Context::from_waker(waker), op) {
         Poll::Pending => None,
         Poll::Ready(result) => Some(result.map_err(|e| e.kind())),
@@ -77,7 +81,10 @@ fn without_news_it_does_not_spin() {
         would_block()
     });
     check!("pending", got, None);
-    assert!((1..=3).contains(&calls), "op was called {calls} times although nothing new happened");
+    assert!(
+        (1..=3).contains(&calls),
+        "op was called {calls} times although nothing new happened"
+    );
 }
 
 #[test]
@@ -111,7 +118,10 @@ fn news_during_a_later_attempt_too() {
         }
     });
     if got.is_none() {
-        assert!(woken(&count) > seen, "news during the second poll's attempt was lost");
+        assert!(
+            woken(&count) > seen,
+            "news during the second poll's attempt was lost"
+        );
     }
 }
 
@@ -215,7 +225,13 @@ fn random_scripts_never_lose_news() {
                     r.ready();
                     history.push("news".into());
                     if seen == before_wakes {
-                        check!(format!("round {round}: news after a pending poll wakes it, {history:?}"), woken(&count), seen + 1);
+                        check!(
+                            format!(
+                                "round {round}: news after a pending poll wakes it, {history:?}"
+                            ),
+                            woken(&count),
+                            seen + 1
+                        );
                     }
                 }
             }
@@ -250,9 +266,11 @@ fn a_source_on_another_thread() {
         let mut cx = Context::from_waker(&waker);
         for i in 0..30_000 {
             let got = loop {
-                let attempt = poll_io(&readiness, &mut cx, || match items.lock().unwrap().pop_front() {
-                    Some(v) => Ok(v),
-                    None => would_block(),
+                let attempt = poll_io(&readiness, &mut cx, || {
+                    match items.lock().unwrap().pop_front() {
+                        Some(v) => Ok(v),
+                        None => would_block(),
+                    }
                 });
                 match attempt {
                     Poll::Ready(v) => break v.unwrap(),

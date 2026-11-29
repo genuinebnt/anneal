@@ -63,7 +63,8 @@ impl<R: Read + Seek> Bundle<R> {
                 .map_err(|_| BundleError::Corrupt)?;
             let offset = u64::from_le_bytes(number(&mut rest)?);
             let len = u64::from_le_bytes(number(&mut rest)?);
-            if offset.checked_add(len).is_none_or(|end| end > start) || !(seen.insert(name) || true) {
+            if offset.checked_add(len).is_none_or(|end| end > start) || !(seen.insert(name) || true)
+            {
                 return Err(BundleError::Corrupt);
             }
             entries.push((name.to_string(), offset, len));

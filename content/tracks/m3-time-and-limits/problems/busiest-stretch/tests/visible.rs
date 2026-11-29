@@ -3,14 +3,38 @@ use solution::*;
 #[test]
 fn a_burst_across_a_round_number() {
     let log = [(100, 1), (950, 4), (990, 4), (1010, 4), (1900, 1)];
-    check!("span 100", busiest(&log, 100), Some(Stretch { start_ms: 950, total: 12, events: 3 }));
+    check!(
+        "span 100",
+        busiest(&log, 100),
+        Some(Stretch {
+            start_ms: 950,
+            total: 12,
+            events: 3
+        })
+    );
 }
 
 #[test]
 fn exactly_one_span_apart_is_outside() {
     let log = [(0, 5), (10, 5)];
-    check!("span 10", busiest(&log, 10), Some(Stretch { start_ms: 0, total: 5, events: 1 }));
-    check!("span 11", busiest(&log, 11), Some(Stretch { start_ms: 0, total: 10, events: 2 }));
+    check!(
+        "span 10",
+        busiest(&log, 10),
+        Some(Stretch {
+            start_ms: 0,
+            total: 5,
+            events: 1
+        })
+    );
+    check!(
+        "span 11",
+        busiest(&log, 11),
+        Some(Stretch {
+            start_ms: 0,
+            total: 10,
+            events: 2
+        })
+    );
 }
 
 #[test]
@@ -22,7 +46,15 @@ fn an_empty_log() {
 #[test]
 fn ties_go_to_the_earliest() {
     let log = [(0, 3), (100, 1), (101, 2)];
-    check!("span 5", busiest(&log, 5), Some(Stretch { start_ms: 0, total: 3, events: 1 }));
+    check!(
+        "span 5",
+        busiest(&log, 5),
+        Some(Stretch {
+            start_ms: 0,
+            total: 3,
+            events: 1
+        })
+    );
 }
 
 #[test]
@@ -36,6 +68,18 @@ fn the_first_event_over_budget() {
 #[test]
 fn events_at_the_same_time() {
     let log = [(7, 1), (7, 1), (7, 1)];
-    check!("span 1", busiest(&log, 1), Some(Stretch { start_ms: 7, total: 3, events: 3 }));
-    check!("the second one breaks a budget of 1", first_over(&log, 1, 1), Some(1));
+    check!(
+        "span 1",
+        busiest(&log, 1),
+        Some(Stretch {
+            start_ms: 7,
+            total: 3,
+            events: 3
+        })
+    );
+    check!(
+        "the second one breaks a budget of 1",
+        first_over(&log, 1, 1),
+        Some(1)
+    );
 }

@@ -6,7 +6,10 @@ pub struct User {
 
 /// The nickname if there is one, else the name.
 pub fn display_name(user: &User) -> &str {
-    user.nickname.as_deref().filter(|n| !n.is_empty()).unwrap_or(&user.name)
+    user.nickname
+        .as_deref()
+        .filter(|n| !n.is_empty())
+        .unwrap_or(&user.name)
 }
 
 /// The first email, if the user has any.

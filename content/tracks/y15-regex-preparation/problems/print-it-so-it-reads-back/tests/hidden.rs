@@ -95,7 +95,12 @@ fn with_a_pair_removed(text: &str) -> Vec<String> {
             open.push(i);
         } else if c == ')' {
             if let Some(o) = open.pop() {
-                out.push(format!("{}{}{}", &text[..o], &text[o + 1..i], &text[i + 1..]));
+                out.push(format!(
+                    "{}{}{}",
+                    &text[..o],
+                    &text[o + 1..i],
+                    &text[i + 1..]
+                ));
             }
         }
     }
@@ -108,9 +113,17 @@ fn random_trees_read_back_and_no_bracket_can_go() {
     for _ in 0..2000 {
         let f = random(&mut rng, 5);
         let text = to_text(&f);
-        check!(format!("{f:?} printed as {text:?} reads back"), read(&text), Some(f.clone()));
+        check!(
+            format!("{f:?} printed as {text:?} reads back"),
+            read(&text),
+            Some(f.clone())
+        );
         for fewer in with_a_pair_removed(&text) {
-            check!(format!("{text:?} could be {fewer:?}"), read(&fewer) == Some(f.clone()), false);
+            check!(
+                format!("{text:?} could be {fewer:?}"),
+                read(&fewer) == Some(f.clone()),
+                false
+            );
         }
     }
 }
@@ -120,7 +133,11 @@ fn every_sample_is_well_formed_and_not_too_tall() {
     for max in 1..=6 {
         for seed in 0..300 {
             let f = sample(seed, max);
-            check!(format!("sample({seed}, {max}) = {f:?}"), (well_formed(&f), height(&f) <= max), (true, true));
+            check!(
+                format!("sample({seed}, {max}) = {f:?}"),
+                (well_formed(&f), height(&f) <= max),
+                (true, true)
+            );
         }
     }
     check!("the largest seed", well_formed(&sample(u64::MAX, 4)), true);
@@ -153,14 +170,22 @@ fn pairs(f: &Formula, seen: &mut HashSet<(&'static str, &'static str)>) {
 fn many_seeds_explore_the_shapes() {
     let all: Vec<Formula> = (0..2000).map(|s| sample(s, 4)).collect();
     let distinct: HashSet<&Formula> = all.iter().collect();
-    check!(format!("{} different formulas", distinct.len()), distinct.len() >= 500, true);
+    check!(
+        format!("{} different formulas", distinct.len()),
+        distinct.len() >= 500,
+        true
+    );
     let tops: HashSet<&str> = all.iter().map(kind).collect();
     check!(format!("forms at the top: {tops:?}"), tops.len(), 4);
     let mut seen = HashSet::new();
     all.iter().for_each(|f| pairs(f, &mut seen));
     for outer in ["not", "and", "or"] {
         for inner in ["letter", "not", "and", "or"] {
-            check!(format!("{inner} directly inside {outer}"), seen.contains(&(outer, inner)), true);
+            check!(
+                format!("{inner} directly inside {outer}"),
+                seen.contains(&(outer, inner)),
+                true
+            );
         }
     }
 }
@@ -181,17 +206,29 @@ fn all_three_letters_and_all_list_lengths_appear() {
     }
     let (mut letters, mut lengths) = (HashSet::new(), HashSet::new());
     (0..2000).for_each(|s| walk(&sample(s, 4), &mut letters, &mut lengths));
-    check!("letters and lengths", (letters.len(), lengths.len()), (3, 3));
+    check!(
+        "letters and lengths",
+        (letters.len(), lengths.len()),
+        (3, 3)
+    );
 }
 
 #[test]
 fn nots_around_each_form() {
-    check!("!(a|b)&!c", to_text(&And(vec![not(Or(vec![v('a'), v('b')])), not(v('c'))])), "!(a|b)&!c".to_string());
+    check!(
+        "!(a|b)&!c",
+        to_text(&And(vec![not(Or(vec![v('a'), v('b')])), not(v('c'))])),
+        "!(a|b)&!c".to_string()
+    );
 }
 
 #[test]
 fn a_not_of_a_letter_needs_nothing() {
-    check!("!a|!b", to_text(&Or(vec![not(v('a')), not(v('b'))])), "!a|!b".to_string());
+    check!(
+        "!a|!b",
+        to_text(&Or(vec![not(v('a')), not(v('b'))])),
+        "!a|!b".to_string()
+    );
 }
 
 #[test]

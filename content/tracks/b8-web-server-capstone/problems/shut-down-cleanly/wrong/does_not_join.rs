@@ -15,7 +15,12 @@ pub struct Limits {
 
 impl Default for Limits {
     fn default() -> Self {
-        Limits { max_request_line: 2048, max_header_bytes: 8192, max_headers: 64, max_body: 64 * 1024 }
+        Limits {
+            max_request_line: 2048,
+            max_header_bytes: 8192,
+            max_headers: 64,
+            max_body: 64 * 1024,
+        }
     }
 }
 
@@ -67,7 +72,10 @@ impl HttpError {
 impl Request {
     /// The first header with this name, compared without regard to case.
     pub fn header(&self, name: &str) -> Option<&str> {
-        self.headers.iter().find(|(k, _)| k.eq_ignore_ascii_case(name)).map(|(_, v)| v.as_str())
+        self.headers
+            .iter()
+            .find(|(k, _)| k.eq_ignore_ascii_case(name))
+            .map(|(_, v)| v.as_str())
     }
 }
 
@@ -85,14 +93,20 @@ fn open_line_len(tail: &[u8]) -> usize {
 /// Reads one request from the front of `buf`. Pure: call it again whenever more bytes have arrived.
 pub fn parse_request(buf: &[u8], limits: &Limits) -> Parsed {
     use HttpError::*;
-    let incomplete = Parsed::Incomplete { expect_continue: false };
+    let incomplete = Parsed::Incomplete {
+        expect_continue: false,
+    };
     match find(buf, b"\r\n") {
         Some(line_end) if line_end > limits.max_request_line => return Parsed::Bad(UriTooLong),
         None if open_line_len(buf) > limits.max_request_line => return Parsed::Bad(UriTooLong),
         _ => {}
     }
     let Some(head_end) = find(buf, b"\r\n\r\n") else {
-        return if buf.len() > limits.max_header_bytes { Parsed::Bad(HeaderTooLarge) } else { incomplete };
+        return if buf.len() > limits.max_header_bytes {
+            Parsed::Bad(HeaderTooLarge)
+        } else {
+            incomplete
+        };
     };
     let head_len = head_end + 4;
     if head_len > limits.max_header_bytes {
@@ -106,7 +120,10 @@ pub fn parse_request(buf: &[u8], limits: &Limits) -> Parsed {
     let [method, target, version] = parts[..] else {
         return Parsed::Bad(BadRequest);
     };
-    if method.is_empty() || !method.bytes().all(|b| b.is_ascii_uppercase()) || !target.starts_with('/') {
+    if method.is_empty()
+        || !method.bytes().all(|b| b.is_ascii_uppercase())
+        || !target.starts_with('/')
+    {
         return Parsed::Bad(BadRequest);
     }
     let minor = match version {
@@ -128,10 +145,20 @@ pub fn parse_request(buf: &[u8], limits: &Limits) -> Parsed {
         if name.is_empty() || name.bytes().any(|b| b <= b' ' || b == 0x7f) {
             return Parsed::Bad(BadRequest);
         }
-        headers.push((name.to_ascii_lowercase(), value.trim_matches([' ', '\t']).to_string()));
+        headers.push((
+            name.to_ascii_lowercase(),
+            value.trim_matches([' ', '\t']).to_string(),
+        ));
     }
     let (path, query) = target.split_once('?').unwrap_or((target, ""));
-    let mut req = Request { method: method.to_string(), path: path.to_string(), query: query.to_string(), minor, headers, body: Vec::new() };
+    let mut req = Request {
+        method: method.to_string(),
+        path: path.to_string(),
+        query: query.to_string(),
+        minor,
+        headers,
+        body: Vec::new(),
+    };
     if minor == 1 && req.header("host").is_none() {
         return Parsed::Bad(BadRequest);
     }
@@ -157,8 +184,12 @@ pub fn parse_request(buf: &[u8], limits: &Limits) -> Parsed {
     if encodings > 0 && (encodings > 1 || !chunked || length.is_some() || minor == 0) {
         return Parsed::Bad(BadRequest);
     }
-    let expects = req.header("expect").is_some_and(|v| v.eq_ignore_ascii_case("100-continue"));
-    let waiting = Parsed::Incomplete { expect_continue: expects };
+    let expects = req
+        .header("expect")
+        .is_some_and(|v| v.eq_ignore_ascii_case("100-continue"));
+    let waiting = Parsed::Incomplete {
+        expect_continue: expects,
+    };
     if chunked {
         return match decode_chunks(&buf[head_len..], limits) {
             Err(e) => Parsed::Bad(e),
@@ -190,7 +221,11 @@ fn decode_chunks(buf: &[u8], limits: &Limits) -> Result<Decoded, HttpError> {
     loop {
         let rest = &buf[pos..];
         let Some(end) = find(rest, b"\r\n") else {
-            return if open_line_len(rest) > MAX_CHUNK_LINE { Err(HttpError::BadRequest) } else { Ok(None) };
+            return if open_line_len(rest) > MAX_CHUNK_LINE {
+                Err(HttpError::BadRequest)
+            } else {
+                Ok(None)
+            };
         };
         if end > MAX_CHUNK_LINE {
             return Err(HttpError::BadRequest);
@@ -199,14 +234,20 @@ fn decode_chunks(buf: &[u8], limits: &Limits) -> Result<Decoded, HttpError> {
         if digits.is_empty() || digits.len() > 8 || !digits.iter().all(u8::is_ascii_hexdigit) {
             return Err(HttpError::BadRequest);
         }
-        let size = digits.iter().fold(0usize, |n, &d| n * 16 + (d as char).to_digit(16).unwrap_or(0) as usize);
+        let size = digits.iter().fold(0usize, |n, &d| {
+            n * 16 + (d as char).to_digit(16).unwrap_or(0) as usize
+        });
         pos += end + 2;
         if size == 0 {
             let trailers = pos;
             loop {
                 let rest = &buf[pos..];
                 let Some(end) = find(rest, b"\r\n") else {
-                    return if buf.len() - trailers > limits.max_header_bytes { Err(HttpError::HeaderTooLarge) } else { Ok(None) };
+                    return if buf.len() - trailers > limits.max_header_bytes {
+                        Err(HttpError::HeaderTooLarge)
+                    } else {
+                        Ok(None)
+                    };
                 };
                 pos += end + 2;
                 if pos - trailers > limits.max_header_bytes {
@@ -223,7 +264,11 @@ fn decode_chunks(buf: &[u8], limits: &Limits) -> Result<Decoded, HttpError> {
         let have = &buf[pos..];
         if have.len() < size + 2 {
             // the CR may already be here and wrong
-            return if have.len() > size && have[size] != b'\r' { Err(HttpError::BadRequest) } else { Ok(None) };
+            return if have.len() > size && have[size] != b'\r' {
+                Err(HttpError::BadRequest)
+            } else {
+                Ok(None)
+            };
         }
         if &have[size..size + 2] != b"\r\n" {
             return Err(HttpError::BadRequest);
@@ -274,12 +319,18 @@ pub fn reason(status: u16) -> &'static str {
 impl Response {
     /// A response with no headers and an empty body.
     pub fn new(status: u16) -> Response {
-        Response { status, headers: Vec::new(), body: Body::Empty }
+        Response {
+            status,
+            headers: Vec::new(),
+            body: Body::Empty,
+        }
     }
 
     /// A plain-text response.
     pub fn text(status: u16, text: impl Into<String>) -> Response {
-        Response::new(status).header("Content-Type", "text/plain; charset=utf-8").bytes(text.into().into_bytes())
+        Response::new(status)
+            .header("Content-Type", "text/plain; charset=utf-8")
+            .bytes(text.into().into_bytes())
     }
 
     pub fn header(mut self, name: &str, value: impl Into<String>) -> Response {
@@ -299,17 +350,34 @@ impl Response {
 
     /// The first header with this name, compared without regard to case.
     pub fn header_value(&self, name: &str) -> Option<&str> {
-        self.headers.iter().find(|(k, _)| k.eq_ignore_ascii_case(name)).map(|(_, v)| v.as_str())
+        self.headers
+            .iter()
+            .find(|(k, _)| k.eq_ignore_ascii_case(name))
+            .map(|(_, v)| v.as_str())
     }
 }
 
 /// Sends `response`. Returns the number of bytes written.
-pub fn write_response<W: Write>(out: &mut W, response: Response, head_only: bool, keep_alive: bool) -> io::Result<u64> {
-    let mut head = format!("HTTP/1.1 {} {}\r\n", response.status, reason(response.status)).into_bytes();
+pub fn write_response<W: Write>(
+    out: &mut W,
+    response: Response,
+    head_only: bool,
+    keep_alive: bool,
+) -> io::Result<u64> {
+    let mut head = format!(
+        "HTTP/1.1 {} {}\r\n",
+        response.status,
+        reason(response.status)
+    )
+    .into_bytes();
     for (name, value) in &response.headers {
         write!(head, "{name}: {value}\r\n")?;
     }
-    write!(head, "Connection: {}\r\n", if keep_alive { "keep-alive" } else { "close" })?;
+    write!(
+        head,
+        "Connection: {}\r\n",
+        if keep_alive { "keep-alive" } else { "close" }
+    )?;
     let bodyless = response.status / 100 == 1 || response.status == 204 || response.status == 304;
     let bytes = match response.body {
         Body::Stream(pieces) if !bodyless => {
@@ -356,9 +424,9 @@ pub fn error_response(error: HttpError) -> Response {
 }
 // ============================================================ routes and shared steps (step 4)
 
-use std::panic::{AssertUnwindSafe, catch_unwind};
-use std::sync::Arc;
+use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Arc;
 
 /// The values a route's pattern captured from the path.
 #[derive(Debug, Default)]
@@ -366,7 +434,10 @@ pub struct Params(Vec<(String, String)>);
 
 impl Params {
     pub fn get(&self, name: &str) -> Option<&str> {
-        self.0.iter().find(|(n, _)| n == name).map(|(_, v)| v.as_str())
+        self.0
+            .iter()
+            .find(|(n, _)| n == name)
+            .map(|(_, v)| v.as_str())
     }
 }
 
@@ -395,7 +466,9 @@ impl Route {
                     }
                 }
                 Segment::Param(name) => match path.get(i) {
-                    Some(value) if !value.is_empty() => found.push((name.clone(), value.to_string())),
+                    Some(value) if !value.is_empty() => {
+                        found.push((name.clone(), value.to_string()))
+                    }
                     _ => return None,
                 },
                 Segment::Rest(name) => {
@@ -429,7 +502,12 @@ impl Router {
     }
 
     /// `pattern`: segments separated by `/`; `:name` matches one non-empty segment, `*name` (last) the rest of the path.
-    pub fn add(&mut self, method: &str, pattern: &str, handler: impl Fn(&Request, &Params) -> Response + Send + Sync + 'static) {
+    pub fn add(
+        &mut self,
+        method: &str,
+        pattern: &str,
+        handler: impl Fn(&Request, &Params) -> Response + Send + Sync + 'static,
+    ) {
         let pattern = pattern
             .split('/')
             .skip(1)
@@ -443,7 +521,11 @@ impl Router {
                 }
             })
             .collect();
-        self.routes.push(Route { method: method.to_string(), pattern, handler: Box::new(handler) });
+        self.routes.push(Route {
+            method: method.to_string(),
+            pattern,
+            handler: Box::new(handler),
+        });
     }
 
     pub fn dispatch(&self, request: &Request) -> Response {
@@ -483,11 +565,17 @@ fn run_steps(steps: &[Step], request: &Request, router: &Router) -> Response {
 
 impl App {
     pub fn new(router: Router) -> App {
-        App { router, steps: Vec::new() }
+        App {
+            router,
+            steps: Vec::new(),
+        }
     }
 
     /// Adds a step around the router. The first one added is the outermost.
-    pub fn wrap(mut self, step: impl Fn(&Request, Next<'_>) -> Response + Send + Sync + 'static) -> App {
+    pub fn wrap(
+        mut self,
+        step: impl Fn(&Request, Next<'_>) -> Response + Send + Sync + 'static,
+    ) -> App {
         self.steps.push(Box::new(step));
         self
     }
@@ -509,7 +597,12 @@ pub fn catch_panics() -> impl Fn(&Request, Next<'_>) -> Response + Send + Sync +
 pub fn request_ids() -> impl Fn(&Request, Next<'_>) -> Response + Send + Sync + 'static {
     let counter = Arc::new(AtomicU64::new(1));
     move |request, next| {
-        let sane = |v: &str| !v.is_empty() && v.len() <= 64 && v.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_');
+        let sane = |v: &str| {
+            !v.is_empty()
+                && v.len() <= 64
+                && v.bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+        };
         let id = match request.header("x-request-id") {
             Some(v) if sane(v) => v.to_string(),
             _ => format!("req-{}", counter.fetch_add(1, Ordering::Relaxed)),
@@ -521,12 +614,12 @@ pub fn request_ids() -> impl Fn(&Request, Next<'_>) -> Response + Send + Sync + 
 
 use std::io::{ErrorKind, Read};
 use std::net::{Shutdown, SocketAddr, TcpListener, TcpStream};
-use std::thread;
-use std::time::{Duration, Instant};
-use std::sync::Mutex;
-use std::sync::mpsc::{Receiver, SyncSender, TrySendError, sync_channel};
 use std::sync::atomic::AtomicBool;
+use std::sync::mpsc::{sync_channel, Receiver, SyncSender, TrySendError};
+use std::sync::Mutex;
+use std::thread;
 use std::thread::JoinHandle;
+use std::time::{Duration, Instant};
 #[derive(Clone)]
 pub struct Config {
     pub limits: Limits,
@@ -577,18 +670,38 @@ impl Server {
         let workers = config.workers.max(1);
         let (sender, receiver) = sync_channel::<TcpStream>(config.queue_cap);
         let (reject_sender, reject_receiver) = sync_channel::<TcpStream>(64);
-        let shared = Arc::new(Shared { app, config, stopping: AtomicBool::new(false) });
+        let shared = Arc::new(Shared {
+            app,
+            config,
+            stopping: AtomicBool::new(false),
+        });
         let receiver = Arc::new(Mutex::new(receiver));
         let mut threads = Vec::new();
         let s = shared.clone();
-        threads.push(thread::Builder::new().name("acceptor".into()).spawn(move || acceptor(listener, &s, sender, reject_sender))?);
+        threads.push(
+            thread::Builder::new()
+                .name("acceptor".into())
+                .spawn(move || acceptor(listener, &s, sender, reject_sender))?,
+        );
         for i in 0..workers {
             let (shared, receiver) = (shared.clone(), receiver.clone());
-            threads.push(thread::Builder::new().name(format!("worker-{i}")).spawn(move || worker(&shared, &receiver))?);
+            threads.push(
+                thread::Builder::new()
+                    .name(format!("worker-{i}"))
+                    .spawn(move || worker(&shared, &receiver))?,
+            );
         }
         let metrics = shared.config.metrics.clone();
-        threads.push(thread::Builder::new().name("rejector".into()).spawn(move || reject_all(reject_receiver, &metrics))?);
-        Ok(Server { addr, shared, threads })
+        threads.push(
+            thread::Builder::new()
+                .name("rejector".into())
+                .spawn(move || reject_all(reject_receiver, &metrics))?,
+        );
+        Ok(Server {
+            addr,
+            shared,
+            threads,
+        })
     }
 
     pub fn addr(&self) -> SocketAddr {
@@ -610,7 +723,12 @@ impl Drop for Server {
     }
 }
 
-fn acceptor(listener: TcpListener, shared: &Shared, workers: SyncSender<TcpStream>, rejector: SyncSender<TcpStream>) {
+fn acceptor(
+    listener: TcpListener,
+    shared: &Shared,
+    workers: SyncSender<TcpStream>,
+    rejector: SyncSender<TcpStream>,
+) {
     let metrics = &shared.config.metrics;
     for stream in listener.incoming() {
         if shared.stopping.load(Ordering::SeqCst) {
@@ -683,7 +801,12 @@ fn fit_to_version(mut response: Response, minor: u8) -> Response {
 }
 fn wants_keep_alive(request: &Request) -> bool {
     let has = |token: &str| {
-        request.headers.iter().filter(|(k, _)| k == "connection").flat_map(|(_, v)| v.split(',')).any(|t| t.trim().eq_ignore_ascii_case(token))
+        request
+            .headers
+            .iter()
+            .filter(|(k, _)| k == "connection")
+            .flat_map(|(_, v)| v.split(','))
+            .any(|t| t.trim().eq_ignore_ascii_case(token))
     };
     !has("close") && (request.minor == 1 || has("keep-alive"))
 }
@@ -725,8 +848,12 @@ fn serve_connection(shared: &Shared, mut stream: TcpStream) {
                     let response = fit_to_version(shared.app.handle(&request), request.minor);
                     metrics.durations.record(began.elapsed().as_micros() as u64);
                     metrics.count_response(response.status);
-                    let keep = wants_keep_alive(&request) && served < config.max_requests_per_conn && !shared.stopping.load(Ordering::SeqCst);
-                    if write_response(&mut stream, response, request.method == "HEAD", keep).is_err() {
+                    let keep = wants_keep_alive(&request)
+                        && served < config.max_requests_per_conn
+                        && !shared.stopping.load(Ordering::SeqCst);
+                    if write_response(&mut stream, response, request.method == "HEAD", keep)
+                        .is_err()
+                    {
                         return;
                     }
                     if !keep {
@@ -760,7 +887,11 @@ fn serve_connection(shared: &Shared, mut stream: TcpStream) {
         let left = deadline.saturating_duration_since(Instant::now());
         if left.is_zero() {
             if started.is_some() {
-                final_reply(stream, Response::text(408, "408 Request Timeout\n"), metrics);
+                final_reply(
+                    stream,
+                    Response::text(408, "408 Request Timeout\n"),
+                    metrics,
+                );
             }
             return;
         }
@@ -792,7 +923,10 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 /// `Thu, 01 Jan 1970 00:00:00 GMT`: the date format HTTP headers use.
 pub fn http_date(t: SystemTime) -> String {
-    let secs = t.duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0) as i64;
+    let secs = t
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0) as i64;
     let (days, rem) = (secs.div_euclid(86_400), secs.rem_euclid(86_400));
     // days since 1970-01-01 to year, month, day (Howard Hinnant's civil_from_days)
     let z = days + 719_468;
@@ -805,7 +939,9 @@ pub fn http_date(t: SystemTime) -> String {
     let month = if mp < 10 { mp + 3 } else { mp - 9 };
     let year = yoe + era * 400 + i64::from(month <= 2);
     const WEEKDAY: [&str; 7] = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-    const MONTH: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const MONTH: [&str; 12] = [
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    ];
     format!(
         "{}, {:02} {} {} {:02}:{:02}:{:02} GMT",
         WEEKDAY[(days + 4).rem_euclid(7) as usize],
@@ -843,11 +979,16 @@ enum Range {
 }
 
 fn byte_range(header: &str, len: usize) -> Range {
-    let Some((first, last)) = header.trim().strip_prefix("bytes=").and_then(|s| s.split_once('-')) else {
+    let Some((first, last)) = header
+        .trim()
+        .strip_prefix("bytes=")
+        .and_then(|s| s.split_once('-'))
+    else {
         return Range::Whole;
     };
     let number = |s: &str| -> Option<usize> {
-        (!s.is_empty() && s.bytes().all(|b| b.is_ascii_digit())).then(|| s.parse().unwrap_or(usize::MAX))
+        (!s.is_empty() && s.bytes().all(|b| b.is_ascii_digit()))
+            .then(|| s.parse().unwrap_or(usize::MAX))
     };
     if first.is_empty() {
         return match number(last) {
@@ -902,12 +1043,22 @@ pub fn serve_static(root: &Path, raw: &str, request: &Request) -> Response {
         return missing();
     };
     let modified = meta.modified().unwrap_or(UNIX_EPOCH);
-    let nanos = modified.duration_since(UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
+    let nanos = modified
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
     let etag = format!("\"{:x}-{:x}\"", data.len(), nanos);
     let last_modified = http_date(modified);
-    let validators = |r: Response| r.header("ETag", etag.clone()).header("Last-Modified", last_modified.clone()).header("Accept-Ranges", "bytes");
+    let validators = |r: Response| {
+        r.header("ETag", etag.clone())
+            .header("Last-Modified", last_modified.clone())
+            .header("Accept-Ranges", "bytes")
+    };
     let unchanged = match request.header("if-none-match") {
-        Some(tags) => tags.split(',').map(str::trim).any(|t| t == "*" || t.strip_prefix("W/").unwrap_or(t) == etag),
+        Some(tags) => tags
+            .split(',')
+            .map(str::trim)
+            .any(|t| t == "*" || t.strip_prefix("W/").unwrap_or(t) == etag),
         None => request.header("if-modified-since") == Some(last_modified.as_str()),
     };
     if unchanged {
@@ -924,12 +1075,18 @@ pub fn serve_static(root: &Path, raw: &str, request: &Request) -> Response {
         _ => Range::Whole,
     };
     match range {
-        Range::Whole => validators(Response::new(200)).header("Content-Type", content_type).bytes(data),
+        Range::Whole => validators(Response::new(200))
+            .header("Content-Type", content_type)
+            .bytes(data),
         Range::Part(start, end) => validators(Response::new(206))
             .header("Content-Type", content_type)
-            .header("Content-Range", format!("bytes {start}-{end}/{}", data.len()))
+            .header(
+                "Content-Range",
+                format!("bytes {start}-{end}/{}", data.len()),
+            )
             .bytes(data[start..=end].to_vec()),
-        Range::Unsatisfiable => validators(Response::text(416, "416 Range Not Satisfiable\n")).header("Content-Range", format!("bytes */{}", data.len())),
+        Range::Unsatisfiable => validators(Response::text(416, "416 Range Not Satisfiable\n"))
+            .header("Content-Range", format!("bytes */{}", data.len())),
     }
 }
 // ============================================================ metrics (step 9)
@@ -966,14 +1123,23 @@ fn slot_top(slot: usize) -> u64 {
 
 impl Default for Histogram {
     fn default() -> Self {
-        Histogram { slots: (0..SLOTS).map(|_| AtomicU64::new(0)).collect(), count: AtomicU64::new(0), sum: AtomicU64::new(0), max: AtomicU64::new(0) }
+        Histogram {
+            slots: (0..SLOTS).map(|_| AtomicU64::new(0)).collect(),
+            count: AtomicU64::new(0),
+            sum: AtomicU64::new(0),
+            max: AtomicU64::new(0),
+        }
     }
 }
 
 impl Histogram {
     pub fn record(&self, v: u64) {
         self.slots[slot_of(v)].fetch_add(1, Ordering::SeqCst);
-        let _ = self.sum.fetch_update(Ordering::SeqCst, Ordering::SeqCst, |s| Some(s.saturating_add(v)));
+        let _ = self
+            .sum
+            .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |s| {
+                Some(s.saturating_add(v))
+            });
         self.max.fetch_max(v, Ordering::SeqCst);
         self.count.fetch_add(1, Ordering::SeqCst);
     }
@@ -1047,34 +1213,84 @@ impl Metrics {
         let mut line = |name: &str, kind: &str, value: String| {
             out.push_str(&format!("# TYPE {name} {kind}\n{name} {value}\n"));
         };
-        line("http_connections_accepted_total", "counter", load(&self.accepted).to_string());
-        line("http_connections_rejected_total", "counter", load(&self.rejected).to_string());
-        line("http_connections_active", "gauge", self.active.load(Ordering::SeqCst).to_string());
-        line("http_queue_depth", "gauge", self.queued.load(Ordering::SeqCst).to_string());
-        line("http_requests_total", "counter", load(&self.requests).to_string());
-        line("http_requests_reused_total", "counter", load(&self.reused).to_string());
+        line(
+            "http_connections_accepted_total",
+            "counter",
+            load(&self.accepted).to_string(),
+        );
+        line(
+            "http_connections_rejected_total",
+            "counter",
+            load(&self.rejected).to_string(),
+        );
+        line(
+            "http_connections_active",
+            "gauge",
+            self.active.load(Ordering::SeqCst).to_string(),
+        );
+        line(
+            "http_queue_depth",
+            "gauge",
+            self.queued.load(Ordering::SeqCst).to_string(),
+        );
+        line(
+            "http_requests_total",
+            "counter",
+            load(&self.requests).to_string(),
+        );
+        line(
+            "http_requests_reused_total",
+            "counter",
+            load(&self.reused).to_string(),
+        );
         let h = &self.durations.histogram;
-        line("http_request_duration_us_p50", "gauge", h.quantile(0.5).to_string());
-        line("http_request_duration_us_p99", "gauge", h.quantile(0.99).to_string());
+        line(
+            "http_request_duration_us_p50",
+            "gauge",
+            h.quantile(0.5).to_string(),
+        );
+        line(
+            "http_request_duration_us_p99",
+            "gauge",
+            h.quantile(0.99).to_string(),
+        );
         out.push_str("# TYPE http_responses_total counter\n");
         for class in 1..=5 {
-            out.push_str(&format!("http_responses_total{{class=\"{class}xx\"}} {}\n", load(&self.classes[class])));
+            out.push_str(&format!(
+                "http_responses_total{{class=\"{class}xx\"}} {}\n",
+                load(&self.classes[class])
+            ));
         }
         out.push_str("# TYPE http_request_duration_us histogram\n");
         let mut cumulative = 0;
         for (i, bound) in BOUNDS.iter().enumerate() {
             cumulative += load(&self.durations.buckets[i]);
-            out.push_str(&format!("http_request_duration_us_bucket{{le=\"{bound}\"}} {cumulative}\n"));
+            out.push_str(&format!(
+                "http_request_duration_us_bucket{{le=\"{bound}\"}} {cumulative}\n"
+            ));
         }
-        out.push_str(&format!("http_request_duration_us_bucket{{le=\"+Inf\"}} {}\n", h.count()));
-        out.push_str(&format!("http_request_duration_us_sum {}\nhttp_request_duration_us_count {}\n", h.sum(), h.count()));
+        out.push_str(&format!(
+            "http_request_duration_us_bucket{{le=\"+Inf\"}} {}\n",
+            h.count()
+        ));
+        out.push_str(&format!(
+            "http_request_duration_us_sum {}\nhttp_request_duration_us_count {}\n",
+            h.sum(),
+            h.count()
+        ));
         out
     }
 }
 
 /// A handler that serves the report, for a route such as `GET /metrics`.
-pub fn metrics_handler(metrics: Arc<Metrics>) -> impl Fn(&Request, &Params) -> Response + Send + Sync + 'static {
-    move |_, _| Response::new(200).header("Content-Type", "text/plain; version=0.0.4").bytes(metrics.render().into_bytes())
+pub fn metrics_handler(
+    metrics: Arc<Metrics>,
+) -> impl Fn(&Request, &Params) -> Response + Send + Sync + 'static {
+    move |_, _| {
+        Response::new(200)
+            .header("Content-Type", "text/plain; version=0.0.4")
+            .bytes(metrics.render().into_bytes())
+    }
 }
 
 /// Counts one up now and one down when dropped, however the scope is left.

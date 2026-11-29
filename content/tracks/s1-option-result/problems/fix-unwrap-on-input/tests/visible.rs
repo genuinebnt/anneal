@@ -7,7 +7,11 @@ fn three() {
 
 #[test]
 fn bad_item() {
-    check!(r#""1, x""#, average("1, x"), Err("not a number: x".to_string()));
+    check!(
+        r#""1, x""#,
+        average("1, x"),
+        Err("not a number: x".to_string())
+    );
 }
 
 #[test]
@@ -22,5 +26,9 @@ fn single() {
 
 #[test]
 fn empty_item_is_not_a_number() {
-    check!(r#""1,,2""#, average("1,,2"), Err("not a number: ".to_string()));
+    check!(
+        r#""1,,2""#,
+        average("1,,2"),
+        Err("not a number: ".to_string())
+    );
 }

@@ -27,7 +27,11 @@ fn now() -> Option<String> {
 fn current_is_the_same_arc() {
     let mine = named("a");
     let _g = enter(mine.clone());
-    check!("same allocation", Arc::ptr_eq(&mine, &current().unwrap()), true);
+    check!(
+        "same allocation",
+        Arc::ptr_eq(&mine, &current().unwrap()),
+        true
+    );
 }
 
 #[test]
@@ -48,7 +52,11 @@ fn the_arc_is_released_with_the_guard() {
     let ga = enter(a.clone());
     let gb = enter(b.clone());
     drop(ga);
-    check!("a released although b was entered after it", Arc::strong_count(&a), 1);
+    check!(
+        "a released although b was entered after it",
+        Arc::strong_count(&a),
+        1
+    );
     drop(gb);
     check!("b released", Arc::strong_count(&b), 1);
 }
@@ -92,7 +100,15 @@ fn a_destructor_may_use_the_functions() {
     let _outer = enter(named("outer"));
     let guard = enter(Arc::new(Nosy(log.clone())));
     drop(guard);
-    check!("seen from the destructor", log.lock().unwrap().clone(), vec![Some("outer".into()), Some("temp".into()), Some("outer".into())]);
+    check!(
+        "seen from the destructor",
+        log.lock().unwrap().clone(),
+        vec![
+            Some("outer".into()),
+            Some("temp".into()),
+            Some("outer".into())
+        ]
+    );
 }
 
 #[test]
@@ -106,7 +122,11 @@ fn with_current_allows_reentry() {
         drop(slot.take()); // the guard of the very context we hold
         (ctx.map(|c| c.name()), during, now())
     });
-    check!("held context, nested one, after dropping its guard", seen, (Some("a".into()), Some("b".into()), None));
+    check!(
+        "held context, nested one, after dropping its guard",
+        seen,
+        (Some("a".into()), Some("b".into()), None)
+    );
 }
 
 #[test]
@@ -149,7 +169,11 @@ fn random_enters_and_drops() {
                 history.push(format!("drop {name}"));
                 drop(guard);
             }
-            check!(format!("round {round} {history:?}"), now(), live.last().map(|(n, _)| n.clone()));
+            check!(
+                format!("round {round} {history:?}"),
+                now(),
+                live.last().map(|(n, _)| n.clone())
+            );
         }
         // leave the thread clean for the next round
         live.clear();

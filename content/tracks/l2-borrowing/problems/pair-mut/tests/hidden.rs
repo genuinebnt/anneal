@@ -2,42 +2,103 @@ use solution::*;
 
 #[test]
 fn pair_adjacent() {
-    check!(r#"v = [1, 2], pair (1, 0), a += 10"#, { let mut v = [1, 2]; let (a, _) = pair_mut(&mut v, 1, 0).unwrap(); *a += 10; v }, [1, 12]);
+    check!(
+        r#"v = [1, 2], pair (1, 0), a += 10"#,
+        {
+            let mut v = [1, 2];
+            let (a, _) = pair_mut(&mut v, 1, 0).unwrap();
+            *a += 10;
+            v
+        },
+        [1, 12]
+    );
 }
 
 #[test]
 fn pair_at_end() {
-    check!(r#"pair (0, len - 1) of 5"#, { let mut v = [0, 1, 2, 3, 4]; let (a, b) = pair_mut(&mut v, 0, 4).unwrap(); (*a, *b) }, (0, 4));
+    check!(
+        r#"pair (0, len - 1) of 5"#,
+        {
+            let mut v = [0, 1, 2, 3, 4];
+            let (a, b) = pair_mut(&mut v, 0, 4).unwrap();
+            (*a, *b)
+        },
+        (0, 4)
+    );
 }
 
 #[test]
 fn pair_empty() {
-    check!(r#"pair (0, 1) of []"#, pair_mut(&mut [0u8; 0], 0, 1).is_none(), true);
+    check!(
+        r#"pair (0, 1) of []"#,
+        pair_mut(&mut [0u8; 0], 0, 1).is_none(),
+        true
+    );
 }
 
 #[test]
 fn pair_i_out() {
-    check!(r#"pair (3, 0) of 3"#, pair_mut(&mut [1, 2, 3], 3, 0).is_none(), true);
+    check!(
+        r#"pair (3, 0) of 3"#,
+        pair_mut(&mut [1, 2, 3], 3, 0).is_none(),
+        true
+    );
 }
 
 #[test]
 fn pair_strings() {
-    check!(r#"pair (1, 0) of ["a", "b"], push b onto a"#, { let mut v = ["a", "b"].map(String::from); let (b, a) = pair_mut(&mut v, 1, 0).unwrap(); a.push_str(b); v }, ["ab", "b"].map(String::from));
+    check!(
+        r#"pair (1, 0) of ["a", "b"], push b onto a"#,
+        {
+            let mut v = ["a", "b"].map(String::from);
+            let (b, a) = pair_mut(&mut v, 1, 0).unwrap();
+            a.push_str(b);
+            v
+        },
+        ["ab", "b"].map(String::from)
+    );
 }
 
 #[test]
 fn prefix_sums() {
-    check!(r#"[1, 2, 3, 4], b += a"#, { let mut v = [1, 2, 3, 4]; for_each_adjacent_mut(&mut v, |a, b| *b += *a); v }, [1, 3, 6, 10]);
+    check!(
+        r#"[1, 2, 3, 4], b += a"#,
+        {
+            let mut v = [1, 2, 3, 4];
+            for_each_adjacent_mut(&mut v, |a, b| *b += *a);
+            v
+        },
+        [1, 3, 6, 10]
+    );
 }
 
 #[test]
 fn visits_in_order() {
-    check!(r#"record pairs of [1, 2, 3]"#, { let mut seen = vec![]; for_each_adjacent_mut(&mut [1, 2, 3], |a, b| seen.push((*a, *b))); seen }, vec![(1, 2), (2, 3)]);
+    check!(
+        r#"record pairs of [1, 2, 3]"#,
+        {
+            let mut seen = vec![];
+            for_each_adjacent_mut(&mut [1, 2, 3], |a, b| seen.push((*a, *b)));
+            seen
+        },
+        vec![(1, 2), (2, 3)]
+    );
 }
 
 #[test]
 fn carry_through_nines() {
-    check!(r#"digits [10, 9, 9, 0]"#, { let mut v = [10u32, 9, 9, 0]; for_each_adjacent_mut(&mut v, |a: &mut u32, b: &mut u32| { *b += *a / 10; *a %= 10; }); v }, [0, 0, 0, 1]);
+    check!(
+        r#"digits [10, 9, 9, 0]"#,
+        {
+            let mut v = [10u32, 9, 9, 0];
+            for_each_adjacent_mut(&mut v, |a: &mut u32, b: &mut u32| {
+                *b += *a / 10;
+                *a %= 10;
+            });
+            v
+        },
+        [0, 0, 0, 1]
+    );
 }
 
 #[test]
@@ -63,7 +124,11 @@ fn random_vs_brute_force() {
         } else {
             None
         };
-        check!(format!("pair_mut({v:?}, {i}, {j})"), (pair, got), (want_pair, want));
+        check!(
+            format!("pair_mut({v:?}, {i}, {j})"),
+            (pair, got),
+            (want_pair, want)
+        );
 
         let mut got = v.clone();
         for_each_adjacent_mut(&mut got, |a, b| {
@@ -75,7 +140,11 @@ fn random_vs_brute_force() {
             want[k] = want[k] * 2 - want[k - 1];
             want[k - 1] += 1;
         }
-        check!(format!("for_each_adjacent_mut({v:?}, b = 2b - a, a += 1)"), got, want);
+        check!(
+            format!("for_each_adjacent_mut({v:?}, b = 2b - a, a += 1)"),
+            got,
+            want
+        );
     }
 }
 
@@ -83,5 +152,9 @@ fn random_vs_brute_force() {
 fn long_slice() {
     let mut v = vec![1u64; 200_000];
     for_each_adjacent_mut(&mut v, |a, b| *b += *a);
-    check!("prefix sums of 200000 ones", (v[0], v[199_999]), (1, 200_000));
+    check!(
+        "prefix sums of 200000 ones",
+        (v[0], v[199_999]),
+        (1, 200_000)
+    );
 }

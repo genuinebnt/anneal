@@ -8,7 +8,12 @@ pub struct Queue {
 
 impl Queue {
     pub fn new(name: &str, items: Vec<String>) -> Self {
-        Queue { name: String::from(name), items, current: None, done: Vec::new() }
+        Queue {
+            name: String::from(name),
+            items,
+            current: None,
+            done: Vec::new(),
+        }
     }
 
     /// Moves the first item out, leaving "" in its slot so the other items keep their positions.
@@ -19,7 +24,11 @@ impl Queue {
 
     /// Makes the last item current and returns the job that was current before, if any.
     pub fn start_next(&mut self) -> Option<String> {
-        let next = if self.items.is_empty() { None } else { Some(self.items.remove(0)) };
+        let next = if self.items.is_empty() {
+            None
+        } else {
+            Some(self.items.remove(0))
+        };
         std::mem::replace(&mut self.current, next)
     }
 

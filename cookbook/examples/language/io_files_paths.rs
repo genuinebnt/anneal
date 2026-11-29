@@ -44,7 +44,7 @@ fn main() -> io::Result<()> {
     println!("{}", count_lines(Cursor::new("x\ny\n"))?);
 
     // real files
-    let dir: PathBuf = std::env::temp_dir().join("flowforge_cookbook_io");
+    let dir: PathBuf = std::env::temp_dir().join("cookbook_io");
     fs::create_dir_all(&dir)?;
     let file = dir.join("state.json");
     atomic_write(&file, br#"{"version":1}"#)?;

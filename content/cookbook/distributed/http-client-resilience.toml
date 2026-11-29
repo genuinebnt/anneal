@@ -3,7 +3,7 @@ module = "Web, networking and security"
 module_order = 11
 chapter = "Web services"
 chapter_order = 1
-order = 521
+order = 533
 kind = "recipe"
 lede = "a resilient HTTP client against a deliberately flaky server"
 level = "advanced"
@@ -12,7 +12,7 @@ code = ["examples/web/http_client_resilience.rs"]
 [[sections]]
 heading = "Where you would use it"
 body = """
-client stage (calling other services, downloading artifacts, surviving partial outages).
+HTTP clients (calling other services, downloading artifacts, surviving partial outages).
 """
 
 [[sections]]

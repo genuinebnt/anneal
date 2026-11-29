@@ -30,3 +30,7 @@ text = "`into_array`: after `ptr::read`ing all `N` slots as a `[T; N]` you must 
 explanation = "This is the core of the `arrayvec` and `heapless` crates, and `smallvec` adds a spill-to-heap case. Const generics move the capacity into the type, so there is no allocation, no pointer chase and the size is known at compile time: the right shape for per-packet scratch lists, embedded firmware, or the small-neighbours case of a graph node."
 time = "O(1) push/pop, O(n) insert/remove"
 space = "inline: N * size_of::<T>() + 8"
+
+[miri]
+tests = ["miri_full_vec_edits_and_drops", "miri_into_array_and_remove_from_a_full_vec"]
+seeds = 1

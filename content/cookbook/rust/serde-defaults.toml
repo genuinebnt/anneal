@@ -12,7 +12,7 @@ code = ["examples/encoding_compression/serde_defaults.rs"]
 [[sections]]
 heading = "Where you would use it"
 body = """
-stages 1 and 3.
+loading definition and config files, strict schemas.
 """
 
 [[sections]]

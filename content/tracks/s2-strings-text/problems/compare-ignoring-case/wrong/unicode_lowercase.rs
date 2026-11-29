@@ -3,5 +3,7 @@ pub fn is_command(input: &str, command: &str) -> bool {
 }
 
 pub fn count_word(text: &str, word: &str) -> usize {
-    text.split_whitespace().filter(|w| w.to_lowercase() == word.to_lowercase()).count()
+    text.split_whitespace()
+        .filter(|w| w.to_lowercase() == word.to_lowercase())
+        .count()
 }

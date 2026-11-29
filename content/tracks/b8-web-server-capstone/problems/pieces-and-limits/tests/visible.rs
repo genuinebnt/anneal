@@ -15,10 +15,18 @@ fn parse(bytes: &[u8]) -> Parsed {
 fn whole(bytes: &[u8]) -> Request {
     match parse(bytes) {
         Parsed::Done(request, used) => {
-            assert_eq!(used, bytes.len(), "bytes used by {:?}", String::from_utf8_lossy(bytes));
+            assert_eq!(
+                used,
+                bytes.len(),
+                "bytes used by {:?}",
+                String::from_utf8_lossy(bytes)
+            );
             request
         }
-        other => panic!("expected a whole request from {:?}, got {other:?}", String::from_utf8_lossy(bytes)),
+        other => panic!(
+            "expected a whole request from {:?}, got {other:?}",
+            String::from_utf8_lossy(bytes)
+        ),
     }
 }
 
@@ -28,7 +36,14 @@ fn bad(status: u16, bytes: &[u8]) {
         Parsed::Bad(e) => Some(e.status()),
         _ => None,
     };
-    check!(format!("{:?}", String::from_utf8_lossy(&bytes[..bytes.len().min(200)])), got, Some(status));
+    check!(
+        format!(
+            "{:?}",
+            String::from_utf8_lossy(&bytes[..bytes.len().min(200)])
+        ),
+        got,
+        Some(status)
+    );
 }
 
 /// A request built by hand, for calling handlers directly.
@@ -39,7 +54,10 @@ fn request(method: &str, path: &str, headers: &[(&str, &str)]) -> Request {
         path: path.to_string(),
         query: String::new(),
         minor: 1,
-        headers: headers.iter().map(|(k, v)| (k.to_ascii_lowercase(), v.to_string())).collect(),
+        headers: headers
+            .iter()
+            .map(|(k, v)| (k.to_ascii_lowercase(), v.to_string()))
+            .collect(),
         body: Vec::new(),
     }
 }
@@ -48,7 +66,13 @@ const TWO: &[u8] = b"GET /a HTTP/1.1\r\nHost: h\r\n\r\nGET /b HTTP/1.1\r\nHost: 
 
 #[test]
 fn half_a_request_is_incomplete() {
-    check!("head without the blank line", parse(b"GET / HTTP/1.1\r\nHost: a\r\n"), Parsed::Incomplete { expect_continue: false });
+    check!(
+        "head without the blank line",
+        parse(b"GET / HTTP/1.1\r\nHost: a\r\n"),
+        Parsed::Incomplete {
+            expect_continue: false
+        }
+    );
 }
 
 #[test]
@@ -62,7 +86,10 @@ fn pipelined_requests_report_the_bytes_used() {
 
 #[test]
 fn a_long_request_line_is_414() {
-    bad(414, format!("GET /{} HTTP/1.1\r\nHost: h\r\n\r\n", "a".repeat(3000)).as_bytes());
+    bad(
+        414,
+        format!("GET /{} HTTP/1.1\r\nHost: h\r\n\r\n", "a".repeat(3000)).as_bytes(),
+    );
 }
 
 #[test]
@@ -78,7 +105,10 @@ fn a_chunked_body_is_joined() {
 
 #[test]
 fn a_huge_length_is_refused_before_the_body() {
-    bad(413, b"POST / HTTP/1.1\r\nHost: h\r\nContent-Length: 10000000\r\n\r\n");
+    bad(
+        413,
+        b"POST / HTTP/1.1\r\nHost: h\r\nContent-Length: 10000000\r\n\r\n",
+    );
 }
 
 #[test]
@@ -86,6 +116,8 @@ fn waiting_for_a_body_after_expect_continue() {
     check!(
         "head complete, body absent",
         parse(b"POST / HTTP/1.1\r\nHost: h\r\nContent-Length: 4\r\nExpect: 100-continue\r\n\r\n"),
-        Parsed::Incomplete { expect_continue: true }
+        Parsed::Incomplete {
+            expect_continue: true
+        }
     );
 }

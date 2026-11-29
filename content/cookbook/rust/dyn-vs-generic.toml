@@ -12,7 +12,7 @@ code = ["examples/language/dyn_vs_generic.rs"]
 [[sections]]
 heading = "Where you would use it"
 body = """
-executor stages (a `TaskRunner` trait you can fake).
+task executors (a `TaskRunner` trait you can fake).
 """
 
 [[sections]]

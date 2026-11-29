@@ -372,14 +372,14 @@ impl MemStore {
                     e.schema = SCHEMA;
                 }
                 Stored {
-                pos: self.log.len() as u64 + i,
-                stream: stream.into(),
-                version: expected + 1 + i,
-                cmd: e.cmd,
-                print: e.print,
-                ts: e.ts,
-                schema: e.schema,
-                payload: e.payload,
+                    pos: self.log.len() as u64 + i,
+                    stream: stream.into(),
+                    version: expected + 1 + i,
+                    cmd: e.cmd,
+                    print: e.print,
+                    ts: e.ts,
+                    schema: e.schema,
+                    payload: e.payload,
                 }
             })
             .collect();

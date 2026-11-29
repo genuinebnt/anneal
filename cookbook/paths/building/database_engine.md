@@ -47,5 +47,5 @@ Use this when you have a real project in front of you. For each stage: **attempt
 | 4.1 | [`expression_parsing_three_ways`](../../examples/text_and_parsing/expression_parsing_three_ways.rs) · advanced | Parse. |
 | 4.2 | [`volcano_vectorized_push`](../../examples/database/volcano_vectorized_push.rs) · advanced | Execute. |
 | 4.3 | [`join_algorithms`](../../examples/database/join_algorithms.rs) · advanced | Join. |
-| 4.4 | [`query_optimizer`](../../examples/capstones/query_optimizer.rs) · capstone | Optimise. |
-| 4.5 | [`tiny_sql_engine`](../../examples/capstones/tiny_sql_engine.rs) · capstone | End to end. |
+| 4.4 | [`query_optimizer`](../../crates/cb-query-optimizer/) · capstone | Optimise. |
+| 4.5 | [`tiny_sql_engine`](../../crates/cb-tiny-sql-engine/) · capstone | End to end. |

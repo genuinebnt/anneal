@@ -17,7 +17,11 @@ fn a_play_halves_every_half_life() {
 fn part_of_a_half_life_counts() {
     let mut c = Chart::new(100);
     c.report("a", 10, 0);
-    check!("half a half-life", near(c.score("a", 50), 10.0 * 0.5f64.sqrt()), true);
+    check!(
+        "half a half-life",
+        near(c.score("a", 50), 10.0 * 0.5f64.sqrt()),
+        true
+    );
 }
 
 #[test]
@@ -25,7 +29,11 @@ fn new_plays_overtake_old_ones() {
     let mut c = Chart::new(10);
     c.report("old", 100, 0);
     c.report("new", 30, 20);
-    check!("old is 25 at 20, new is 30", c.top(2), vec!["new".to_string(), "old".to_string()]);
+    check!(
+        "old is 25 at 20, new is 30",
+        c.top(2),
+        vec!["new".to_string(), "old".to_string()]
+    );
 }
 
 #[test]

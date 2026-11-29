@@ -8,7 +8,11 @@ fn the_previous_window_fades_out() {
     }
     check!("at 100 all four are in view", c.check(100), false);
     check!("at 124 the estimate is 3.04", c.check(124), false);
-    check!("at 125 it is exactly 3", [c.check(125), c.check(125)], [true, false]);
+    check!(
+        "at 125 it is exactly 3",
+        [c.check(125), c.check(125)],
+        [true, false]
+    );
 }
 
 #[test]
@@ -33,7 +37,11 @@ fn retry_in_the_next_window() {
 fn retry_after_both_windows() {
     let mut c = SlidingCounter::new(1, 100);
     c.check(30);
-    check!("the next window is blocked entirely", c.retry_after_ms(30), Some(170));
+    check!(
+        "the next window is blocked entirely",
+        c.retry_after_ms(30),
+        Some(170)
+    );
 }
 
 #[test]
@@ -41,7 +49,11 @@ fn a_gap_forgets_everything() {
     let mut c = SlidingCounter::new(2, 100);
     c.check(0);
     c.check(0);
-    check!("two windows later", [c.check(200), c.check(200), c.check(200)], [true, true, false]);
+    check!(
+        "two windows later",
+        [c.check(200), c.check(200), c.check(200)],
+        [true, true, false]
+    );
 }
 
 #[test]

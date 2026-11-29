@@ -4,7 +4,7 @@ axum routing, state, errors, SSE, middleware, idempotency; HTTP clients, caching
 
 Run any recipe from the `cookbook/` directory: `cargo run --release --example <name>` (the name is the file name without `.rs`). Each file starts with a header: what it shows, `LEVEL`, `COMMON USES` and `Read:` links.
 
-17 examples.
+24 examples.
 
 | Example | What it shows | Level | Common uses | Crates |
 |---|---|---|---|---|
@@ -25,3 +25,10 @@ Run any recipe from the `cookbook/` directory: `cargo run --release --example <n
 | [`jsonrpc_graphql_dataloader`](jsonrpc_graphql_dataloader.rs) | JSON-RPC 2.0, a mini GraphQL executor, and the DataLoader fix for N+1 | advanced | GraphQL gateways (GitHub, Shopify), BFFs for mobile clients, JSON-RPC in Ethereum nodes / LSP / MCP / editors, | axum, futures-util, reqwest, serde-json, tokio |
 | [`multipart_forms_uploads`](multipart_forms_uploads.rs) | form posts and file uploads: urlencoded + multipart/form-data parsed from scratch | intermediate | avatar/document/video uploads, CSV import, HTML form handling, API gateways that must bound memory, antivirus/scan queues. | axum, futures-util, reqwest, serde-json, tokio |
 | [`reverse_proxy_load_balancer`](reverse_proxy_load_balancer.rs) | a reverse proxy / load balancer in front of three backends (axum + reqwest) | advanced | nginx/HAProxy/Envoy-style edge proxies, API gateways, canary routing, per-tenant sticky routing, service-mesh sidecars. | axum, bytes, futures-util, reqwest, serde-json, tokio |
+| [`security_pitfalls_secure_coding`](security_pitfalls_secure_coding.rs) | security pitfalls as testable vulnerable/fixed pairs: injection, traversal, SSRF, XSS, ReDoS, timing, randomness, limits, CSRF | intermediate | any service that takes input from outside: web handlers, file servers, webhooks that fetch URLs, protocol parsers, admin tools. | libc, serde, serde-json |
+| [`backend_request_validation_extractors`](backend_request_validation_extractors.rs) | request parsing + validation: custom extractors, composable rules, problem+json `errors` map | intermediate | signup/checkout forms, public REST APIs, internal admin APIs; same shape as Stripe/GitHub style field errors. | axum, http-body-util, serde, serde-json, tokio, tower |
+| [`backend_authz_rbac_abac_policies`](backend_authz_rbac_abac_policies.rs) | authorisation: RBAC + ABAC + ownership + tenant scoping as a pure, truth-table-tested policy | advanced | SaaS admin consoles, document/project tools, internal platforms, API keys with scopes, audit-sensitive systems. | axum, http-body-util, parking-lot, serde-json, tokio, tower |
+| [`backend_password_accounts_totp_mfa`](backend_password_accounts_totp_mfa.rs) | account lifecycle: password hashing (PBKDF2 from scratch), email verify, reset, lockout, sessions, TOTP + recovery codes | advanced | SaaS signup/login, admin consoles with 2FA, "forgot password" flows, remember-me cookies, authenticator-app MFA. | axum, parking-lot, serde-json, tokio, tower |
+| [`fetch_policy`](fetch_policy.rs) | control what a program may fetch | intermediate | link previews, webhooks, import-from-address features, link checkers, collectors. | reqwest, tokio |
+| [`polite_fetching`](polite_fetching.rs) | collect pages politely | intermediate | link checkers, feed readers, documentation indexers, importers. | reqwest, tokio |
+| [`webhooks_inbox`](webhooks_inbox.rs) | after the signature passes, remember the event before you answer | intermediate | payment and Git host webhooks, message consumers ("inbox" tables). | std only |

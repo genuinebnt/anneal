@@ -3,7 +3,7 @@ module = "Web, networking and security"
 module_order = 11
 chapter = "Web services"
 chapter_order = 1
-order = 517
+order = 529
 kind = "recipe"
 lede = "JSON-RPC 2.0, a mini GraphQL executor, and the DataLoader fix for N+1"
 level = "advanced"
@@ -12,7 +12,7 @@ code = ["examples/web/jsonrpc_graphql_dataloader.rs"]
 [[sections]]
 heading = "Where you would use it"
 body = """
-API styles stage (RPC vs query language vs REST).
+choosing an API style (RPC vs query language vs REST).
 """
 
 [[sections]]

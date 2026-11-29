@@ -75,19 +75,38 @@ fn transparent<L: Forget>(name: &str, seed: u64, make: impl Fn(u32, u64) -> L) {
         let (mut now, mut latest) = (0u64, 0u64);
         let keys = 1 + rng.below(150);
         for step in 0..600 {
-            now = if rng.below(10) == 0 { now.saturating_sub(rng.below(40) as u64) } else { now + rng.below(4) as u64 };
+            now = if rng.below(10) == 0 {
+                now.saturating_sub(rng.below(40) as u64)
+            } else {
+                now + rng.below(4) as u64
+            };
             latest = latest.max(now);
             if rng.below(9) == 0 {
                 let want = keyed.len();
                 let removed = keyed.sweep(now);
-                check!(format!("{name} step {step}: sweep says what it removed"), want - keyed.len(), removed);
+                check!(
+                    format!("{name} step {step}: sweep says what it removed"),
+                    want - keyed.len(),
+                    removed
+                );
             }
             let key = rng.below(keys) as u32;
-            let want = kept.entry(key).or_insert_with(|| make(limit, window)).check(latest);
-            check!(format!("{name} limit {limit}, window {window}, step {step}: key {key} at {now}"), keyed.check(&key, now), want);
+            let want = kept
+                .entry(key)
+                .or_insert_with(|| make(limit, window))
+                .check(latest);
+            check!(
+                format!("{name} limit {limit}, window {window}, step {step}: key {key} at {now}"),
+                keyed.check(&key, now),
+                want
+            );
         }
         keyed.sweep(latest);
-        check!(format!("{name}: after a sweep only limiters that still matter are held"), keyed.len(), kept.values().filter(|l| !l.is_fresh(latest)).count());
+        check!(
+            format!("{name}: after a sweep only limiters that still matter are held"),
+            keyed.len(),
+            kept.values().filter(|l| !l.is_fresh(latest)).count()
+        );
     }
 }
 
@@ -125,13 +144,19 @@ fn memory_follows_the_keys_that_still_matter() {
     let alive = Rc::new(Cell::new(0));
     let mut keyed = Keyed::new(|| {
         alive.set(alive.get() + 1);
-        Counted { inner: FixedWindow::new(1, 10), alive: alive.clone() }
+        Counted {
+            inner: FixedWindow::new(1, 10),
+            alive: alive.clone(),
+        }
     });
     // 100 keys a millisecond window of 10 ms: never more than 1000 matter at once
     for i in 0..100_000u64 {
         keyed.check(&i, i / 100);
         let held = keyed.len();
-        assert!(held <= 2 * 1000 + 64, "{held} limiters held after {i} calls");
+        assert!(
+            held <= 2 * 1000 + 64,
+            "{held} limiters held after {i} calls"
+        );
         assert_eq!(alive.get(), held, "a forgotten limiter must be dropped");
     }
 }

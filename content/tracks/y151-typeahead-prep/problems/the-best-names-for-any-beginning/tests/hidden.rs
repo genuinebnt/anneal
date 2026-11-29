@@ -15,7 +15,15 @@ struct Remote {
 
 impl Remote {
     fn new(k: usize) -> Remote {
-        Remote { k, lists: HashMap::new(), raised: HashMap::new(), loads: 0, saves: 0, load_limit: u64::MAX, save_limit: u64::MAX }
+        Remote {
+            k,
+            lists: HashMap::new(),
+            raised: HashMap::new(),
+            loads: 0,
+            saves: 0,
+            load_limit: u64::MAX,
+            save_limit: u64::MAX,
+        }
     }
 
     fn allow(&mut self, loads: u64, saves: u64) {
@@ -40,21 +48,43 @@ impl Remote {
 impl Store for Remote {
     fn load(&mut self, key: &str) -> Vec<(String, u64)> {
         self.loads += 1;
-        assert!(self.loads <= self.load_limit, "more than {} calls of load, which is over the budget", self.load_limit);
+        assert!(
+            self.loads <= self.load_limit,
+            "more than {} calls of load, which is over the budget",
+            self.load_limit
+        );
         self.lists.get(key).cloned().unwrap_or_default()
     }
 
     fn save(&mut self, key: &str, list: Vec<(String, u64)>) {
         self.saves += 1;
-        assert!(self.saves <= self.save_limit, "more than {} calls of save, which is over the budget", self.save_limit);
-        assert!(list.len() <= self.k, "a list of {} pairs was saved, but k is {}", list.len(), self.k);
+        assert!(
+            self.saves <= self.save_limit,
+            "more than {} calls of save, which is over the budget",
+            self.save_limit
+        );
+        assert!(
+            list.len() <= self.k,
+            "a list of {} pairs was saved, but k is {}",
+            list.len(),
+            self.k
+        );
         let mut names: Vec<&String> = list.iter().map(|(n, _)| n).collect();
         names.sort();
         names.dedup();
-        assert!(names.len() == list.len(), "a saved list names a player twice: {list:?}");
+        assert!(
+            names.len() == list.len(),
+            "a saved list names a player twice: {list:?}"
+        );
         for (name, score) in &list {
-            let real = self.raised.get(name).is_some_and(|scores| scores.contains(score));
-            assert!(real, "({name:?}, {score}) is not a player with a score it was raised with");
+            let real = self
+                .raised
+                .get(name)
+                .is_some_and(|scores| scores.contains(score));
+            assert!(
+                real,
+                "({name:?}, {score}) is not a player with a score it was raised with"
+            );
         }
         self.lists.insert(key.to_string(), list);
     }
@@ -75,8 +105,12 @@ impl Slow {
         *held = (*held).max(score);
     }
     fn best(&self, beginning: &str, k: usize) -> Vec<String> {
-        let mut fit: Vec<(&String, u64)> =
-            self.0.iter().filter(|(n, _)| n.starts_with(beginning)).map(|(n, &s)| (n, s)).collect();
+        let mut fit: Vec<(&String, u64)> = self
+            .0
+            .iter()
+            .filter(|(n, _)| n.starts_with(beginning))
+            .map(|(n, &s)| (n, s))
+            .collect();
         fit.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(b.0)));
         fit.into_iter().take(k).map(|(n, _)| n.clone()).collect()
     }
@@ -108,7 +142,11 @@ fn someone_below_the_list_climbs_back_in() {
     r.raise(&[("p1", 10), ("p2", 20), ("p3", 30)]);
     check!("p1 is out", joined(r.best("p")), "p3, p2".to_string());
     r.raise(&[("p1", 5)]);
-    check!("a lower score does not bring it back", joined(r.best("p")), "p3, p2".to_string());
+    check!(
+        "a lower score does not bring it back",
+        joined(r.best("p")),
+        "p3, p2".to_string()
+    );
     r.raise(&[("p1", 40)]);
     check!("p1 is back", joined(r.best("p")), "p1, p3".to_string());
 }
@@ -125,7 +163,11 @@ fn names_in_other_scripts() {
     let mut r = Remote::new(4);
     r.raise(&[("東京", 2), ("東", 1), ("éa", 3), ("e\u{301}a", 4)]);
     check!("東", joined(r.best("東")), "東京, 東".to_string());
-    check!("é is not e with a mark", joined(r.best("é")), "éa".to_string());
+    check!(
+        "é is not e with a mark",
+        joined(r.best("é")),
+        "éa".to_string()
+    );
 }
 
 #[test]
@@ -155,7 +197,9 @@ fn a_long_beginning_has_its_own_best() {
     let mut slow = Slow::default();
     let stem = "the same long beginning for every one of them ";
     // twenty strong players share all but the last part of the name with three weak ones
-    let mut names: Vec<(String, u64)> = (0..20).map(|i| (format!("{stem}strong {i:02}"), 1000 + i)).collect();
+    let mut names: Vec<(String, u64)> = (0..20)
+        .map(|i| (format!("{stem}strong {i:02}"), 1000 + i))
+        .collect();
     names.extend((0..3).map(|i| (format!("{stem}weak {i}"), i)));
     for (name, score) in &names {
         r.raise(&[(name.as_str(), *score)]);
@@ -164,7 +208,11 @@ fn a_long_beginning_has_its_own_best() {
     for end in 0..=stem.len() + 6 {
         let beginning = format!("{stem}weak 1");
         let beginning = &beginning[..end.min(beginning.len())];
-        check!(format!("best({beginning:?})"), r.best(beginning), slow.best(beginning, 3));
+        check!(
+            format!("best({beginning:?})"),
+            r.best(beginning),
+            slow.best(beginning, 3)
+        );
     }
 }
 
@@ -175,12 +223,18 @@ fn agrees_with_sorting_everyone() {
     for round in 0..400 {
         let k = rng.below(5);
         // short names that collide often, then long ones with long shared beginnings
-        let (longest, letters): (usize, &[char]) = if round % 2 == 0 { (3, &letters) } else { (9, &letters[..2]) };
+        let (longest, letters): (usize, &[char]) = if round % 2 == 0 {
+            (3, &letters)
+        } else {
+            (9, &letters[..2])
+        };
         let mut r = Remote::new(k);
         let mut slow = Slow::default();
         for _ in 0..rng.below(12) {
             let n = rng.below(8);
-            let batch: Vec<(String, u64)> = (0..n).map(|_| (word(&mut rng, letters, longest), rng.below(12) as u64)).collect();
+            let batch: Vec<(String, u64)> = (0..n)
+                .map(|_| (word(&mut rng, letters, longest), rng.below(12) as u64))
+                .collect();
             let changes: Vec<(&str, u64)> = batch.iter().map(|(n, s)| (n.as_str(), *s)).collect();
             r.raise(&changes);
             for (name, score) in &batch {
@@ -188,7 +242,11 @@ fn agrees_with_sorting_everyone() {
             }
             for _ in 0..4 {
                 let beginning = word(&mut rng, letters, longest);
-                check!(format!("k {k}, after {batch:?}, best({beginning:?})"), r.best(&beginning), slow.best(&beginning, k));
+                check!(
+                    format!("k {k}, after {batch:?}, best({beginning:?})"),
+                    r.best(&beginning),
+                    slow.best(&beginning, k)
+                );
             }
         }
     }
@@ -202,7 +260,11 @@ fn five_thousand_players_within_the_budget() {
     let mut slow = Slow::default();
     let mut names: Vec<String> = Vec::new();
     while names.len() < 5000 {
-        let name = format!("{}{}", word(&mut rng, &letters, 6), word(&mut rng, &letters, 6));
+        let name = format!(
+            "{}{}",
+            word(&mut rng, &letters, 6),
+            word(&mut rng, &letters, 6)
+        );
         if !slow.0.contains_key(&name) {
             slow.raise(&name, 0);
             names.push(name);
@@ -213,11 +275,18 @@ fn five_thousand_players_within_the_budget() {
         // the first 500 calls add everyone, ten at a time; the rest raise known players
         let batch: Vec<(String, u64)> = (0..10)
             .map(|i| {
-                let name = if round < 500 { names[round * 10 + i].clone() } else { names[rng.below(5000)].clone() };
+                let name = if round < 500 {
+                    names[round * 10 + i].clone()
+                } else {
+                    names[rng.below(5000)].clone()
+                };
                 (name, rng.below(1_000_000) as u64)
             })
             .collect();
-        let limit: u64 = batch.iter().map(|(n, _)| 4 * (n.chars().count() as u64 + 1)).sum();
+        let limit: u64 = batch
+            .iter()
+            .map(|(n, _)| 4 * (n.chars().count() as u64 + 1))
+            .sum();
         let changes: Vec<(&str, u64)> = batch.iter().map(|(n, s)| (n.as_str(), *s)).collect();
         r.allow(limit, limit);
         r.raise(&changes);
@@ -225,7 +294,10 @@ fn five_thousand_players_within_the_budget() {
             slow.raise(name, *score);
         }
         if round % 30 == 29 {
-            let mut beginnings: Vec<String> = ["", "a", "ab", "fff", "zz"].iter().map(|b| b.to_string()).collect();
+            let mut beginnings: Vec<String> = ["", "a", "ab", "fff", "zz"]
+                .iter()
+                .map(|b| b.to_string())
+                .collect();
             // longer beginnings of players who are there, up to a whole name
             let known: Vec<&String> = slow.0.keys().collect();
             for length in 4..=12 {
@@ -235,7 +307,11 @@ fn five_thousand_players_within_the_budget() {
             for beginning in &beginnings {
                 r.allow(8, 0);
                 let got = r.best(beginning);
-                check!(format!("best({beginning:?}) after {round} lists"), got, slow.best(beginning, 10));
+                check!(
+                    format!("best({beginning:?}) after {round} lists"),
+                    got,
+                    slow.best(beginning, 10)
+                );
             }
         }
     }

@@ -3,7 +3,7 @@ module = "Distributed systems"
 module_order = 10
 chapter = "Streams, messaging and reliability"
 chapter_order = 4
-order = 505
+order = 517
 kind = "recipe"
 lede = "token-bucket rate limiter with an injectable clock."
 level = "intermediate"
@@ -12,7 +12,7 @@ code = ["examples/distributed/token_bucket.rs"]
 [[sections]]
 heading = "Where you would use it"
 body = """
-rate-limiting track, API stage.
+rate limiting, public APIs.
 """
 
 [[sections]]

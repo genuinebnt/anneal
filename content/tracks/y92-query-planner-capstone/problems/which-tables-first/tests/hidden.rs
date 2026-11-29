@@ -1,5 +1,5 @@
-use solution::*;
 use anneal_prelude::Rng;
+use solution::*;
 use std::collections::HashMap;
 
 #[allow(dead_code)]
@@ -23,7 +23,8 @@ fn made_up(seed: u64, a: &Plan, b: &Plan, on: &[Cond], rows: f64) -> Vec<Plan> {
         z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
         z ^ (z >> 31)
     };
-    let base = mix(mix(mix(seed ^ plan_tables(a)) ^ plan_tables(b)) ^ ((order_code(a.order) << 8) | order_code(b.order)));
+    let base = mix(mix(mix(seed ^ plan_tables(a)) ^ plan_tables(b))
+        ^ ((order_code(a.order) << 8) | order_code(b.order)));
     let ways = 1 + (mix(base ^ 99) % 3) as usize;
     (0..ways)
         .map(|k| {
@@ -35,11 +36,15 @@ fn made_up(seed: u64, a: &Plan, b: &Plan, on: &[Cond], rows: f64) -> Vec<Plan> {
             };
             // the made-up plan only has to say which tables it reads, which keeps the tests quick
             let tables = plan_tables(a) | plan_tables(b);
-            let scans = (0..64).filter(|t| tables >> t & 1 == 1).map(|t| Plan::new(Node::Scan(t), vec![])).collect();
+            let scans = (0..64)
+                .filter(|t| tables >> t & 1 == 1)
+                .map(|t| Plan::new(Node::Scan(t), vec![]))
+                .collect();
             let mut plan = Plan::new(Node::NestedLoop(None), scans);
             plan.rows = rows;
             plan.order = order;
-            plan.cost = a.cost + b.cost + (r % 1000) as f64 + rows.min(1e6) * 0.001 + on.len() as f64;
+            plan.cost =
+                a.cost + b.cost + (r % 1000) as f64 + rows.min(1e6) * 0.001 + on.len() as f64;
             plan
         })
         .collect()
@@ -67,7 +72,11 @@ fn random_graph(rng: &mut Rng, n: usize) -> JoinGraph {
     let mut edges: Vec<Edge> = Vec::new();
     let add = |bits: u64, edges: &mut Vec<Edge>, s: f64| {
         let id = edges.len() as i64;
-        edges.push(Edge { leaves: bits, condition: Cond::Compare(col(0, 0), Cmp::Eq, id), selectivity: s });
+        edges.push(Edge {
+            leaves: bits,
+            condition: Cond::Compare(col(0, 0), Cmp::Eq, id),
+            selectivity: s,
+        });
     };
     if n > 1 {
         let style = rng.below(5);
@@ -77,7 +86,11 @@ fn random_graph(rng: &mut Rng, n: usize) -> JoinGraph {
                 continue;
             }
             let j = rng.below(i);
-            add((1 << i) | (1 << j), &mut edges, 1.0 / rng.int(1, 100) as f64);
+            add(
+                (1 << i) | (1 << j),
+                &mut edges,
+                1.0 / rng.int(1, 100) as f64,
+            );
         }
         for _ in 0..rng.below(3) {
             let (i, j) = (rng.below(n), rng.below(n));
@@ -92,10 +105,18 @@ fn random_graph(rng: &mut Rng, n: usize) -> JoinGraph {
             if rng.bool() {
                 edges.clear();
             }
-            add((1 << ids[0]) | (1 << ids[1]) | (1 << ids[2]), &mut edges, 0.5);
+            add(
+                (1 << ids[0]) | (1 << ids[1]) | (1 << ids[2]),
+                &mut edges,
+                0.5,
+            );
         }
     }
-    JoinGraph { leaves, leaf_rows, edges }
+    JoinGraph {
+        leaves,
+        leaf_rows,
+        edges,
+    }
 }
 
 #[allow(dead_code)]
@@ -175,7 +196,10 @@ fn against_every_tree_on_small_graphs() {
         let mut join = |a: &Plan, b: &Plan, on: &[Cond], rows: f64| {
             let (x, y) = (plan_tables(a), plan_tables(b));
             let mut got: Vec<String> = on.iter().map(|c| format!("{c:?}")).collect();
-            let mut want: Vec<String> = crossing(&graph, x, y).iter().map(|c| format!("{c:?}")).collect();
+            let mut want: Vec<String> = crossing(&graph, x, y)
+                .iter()
+                .map(|c| format!("{c:?}"))
+                .collect();
             got.sort();
             want.sort();
             if x & y != 0 || got != want || !close(rows, own_rows(&graph, x | y)) {
@@ -184,7 +208,15 @@ fn against_every_tree_on_small_graphs() {
             made_up(seed, a, b, on, rows)
         };
         let found = best_order(&graph, &mut join);
-        let input = format!("case {case}: {n} tables, rows {:?}, edges {:?}", graph.leaf_rows, graph.edges.iter().map(|e| (e.leaves, e.selectivity)).collect::<Vec<_>>());
+        let input = format!(
+            "case {case}: {n} tables, rows {:?}, edges {:?}",
+            graph.leaf_rows,
+            graph
+                .edges
+                .iter()
+                .map(|e| (e.leaves, e.selectivity))
+                .collect::<Vec<_>>()
+        );
         check!(format!("{input}: what the join was asked"), wrong, None);
         let mut oracle = every_plan(&graph, full, false, seed);
         if oracle.is_empty() {
@@ -192,9 +224,21 @@ fn against_every_tree_on_small_graphs() {
         }
         let got = by_order(found.plans());
         let want = by_order(&oracle);
-        let same = got.len() == want.len() && got.iter().zip(&want).all(|(g, w)| g.0 == w.0 && close(g.1, w.1));
-        check!(format!("{input}: (order, cheapest cost) was {got:?}, over every tree it is {want:?}"), same, true);
-        check!(format!("{input}: one plan for each order"), found.plans().len(), want.len());
+        let same = got.len() == want.len()
+            && got
+                .iter()
+                .zip(&want)
+                .all(|(g, w)| g.0 == w.0 && close(g.1, w.1));
+        check!(
+            format!("{input}: (order, cheapest cost) was {got:?}, over every tree it is {want:?}"),
+            same,
+            true
+        );
+        check!(
+            format!("{input}: one plan for each order"),
+            found.plans().len(),
+            want.len()
+        );
     }
 }
 
@@ -206,7 +250,11 @@ fn rows_of_matches_the_definition() {
         let graph = random_graph(&mut rng, n);
         for set in 1..(1u64 << n) {
             let (got, want) = (rows_of(&graph, set), own_rows(&graph, set));
-            check!(format!("case {case}, set {set:#b}: got {got}, wanted {want}"), close(got, want), true);
+            check!(
+                format!("case {case}, set {set:#b}: got {got}, wanted {want}"),
+                close(got, want),
+                true
+            );
         }
     }
 }
@@ -261,7 +309,11 @@ fn within_budget(graph: &JoinGraph, seed: u64) -> PlanSet {
     let mut calls = 0;
     let mut join = |a: &Plan, b: &Plan, on: &[Cond], rows: f64| {
         calls += 1;
-        assert!(calls <= budget, "the join was called more than {budget} times for {} tables", graph.leaves.len());
+        assert!(
+            calls <= budget,
+            "the join was called more than {budget} times for {} tables",
+            graph.leaves.len()
+        );
         made_up(seed, a, b, on, rows)
     };
     best_order(graph, &mut join)
@@ -273,7 +325,11 @@ fn seven_tables_within_the_call_budget() {
     for _ in 0..8 {
         let graph = random_graph(&mut rng, 7);
         let found = within_budget(&graph, rng.next_u64());
-        check!("a plan over all seven", found.cheapest().map(plan_tables), Some(127));
+        check!(
+            "a plan over all seven",
+            found.cheapest().map(plan_tables),
+            Some(127)
+        );
     }
 }
 
@@ -283,7 +339,11 @@ fn shaped(n: usize, pairs: &[(usize, usize)]) -> JoinGraph {
     let mut graph = random_graph(&mut rng, n);
     graph.edges = pairs
         .iter()
-        .map(|&(a, b)| Edge { leaves: (1 << a) | (1 << b), condition: Cond::Same(col(a, 0), col(b, 0)), selectivity: 0.05 })
+        .map(|&(a, b)| Edge {
+            leaves: (1 << a) | (1 << b),
+            condition: Cond::Same(col(a, 0), col(b, 0)),
+            selectivity: 0.05,
+        })
         .collect();
     graph
 }
@@ -295,7 +355,11 @@ fn ten_tables_in_a_chain_and_a_star() {
     for pairs in [chain, star] {
         let graph = shaped(MAX_TABLES, &pairs);
         let found = within_budget(&graph, 7);
-        check!("all ten tables", found.cheapest().map(plan_tables), Some((1u64 << MAX_TABLES) - 1));
+        check!(
+            "all ten tables",
+            found.cheapest().map(plan_tables),
+            Some((1u64 << MAX_TABLES) - 1)
+        );
     }
 }
 
@@ -308,13 +372,23 @@ fn eight_tables_with_no_conditions_at_all() {
 
 #[test]
 fn no_tables_and_too_many_tables() {
-    let empty = JoinGraph { leaves: vec![], leaf_rows: vec![], edges: vec![] };
+    let empty = JoinGraph {
+        leaves: vec![],
+        leaf_rows: vec![],
+        edges: vec![],
+    };
     check!("no tables", within_budget(&empty, 1).plans().len(), 0);
     let mut rng = Rng::new(9804);
     for n in [MAX_TABLES + 1, 40, 64] {
         let graph = random_graph(&mut rng, n.min(40));
-        let mut join = |_: &Plan, _: &Plan, _: &[Cond], _: f64| -> Vec<Plan> { panic!("too many tables: the join must not be called") };
-        check!(format!("{} tables", graph.leaves.len()), best_order(&graph, &mut join).plans().len(), 0);
+        let mut join = |_: &Plan, _: &Plan, _: &[Cond], _: f64| -> Vec<Plan> {
+            panic!("too many tables: the join must not be called")
+        };
+        check!(
+            format!("{} tables", graph.leaves.len()),
+            best_order(&graph, &mut join).plans().len(),
+            0
+        );
     }
 }
 
@@ -328,7 +402,11 @@ fn two_pairs_joined_to_each_other() {
         set.insert(plan);
         set
     };
-    let edge = |a: usize, b: usize, s: f64| Edge { leaves: (1 << a) | (1 << b), condition: Cond::Same(col(a, 0), col(b, 0)), selectivity: s };
+    let edge = |a: usize, b: usize, s: f64| Edge {
+        leaves: (1 << a) | (1 << b),
+        condition: Cond::Same(col(a, 0), col(b, 0)),
+        selectivity: s,
+    };
     let sizes = [10.0, 10000.0, 10000.0, 10.0];
     let graph = JoinGraph {
         leaves: (0..4).map(|i| leaf(i, sizes[i])).collect(),
@@ -351,7 +429,15 @@ fn two_pairs_joined_to_each_other() {
 fn a_condition_over_three_tables_needs_the_second_search() {
     let mut rng = Rng::new(9805);
     let mut graph = random_graph(&mut rng, 3);
-    graph.edges = vec![Edge { leaves: 7, condition: Cond::All(vec![]), selectivity: 0.5 }];
+    graph.edges = vec![Edge {
+        leaves: 7,
+        condition: Cond::All(vec![]),
+        selectivity: 0.5,
+    }];
     let found = within_budget(&graph, 3);
-    check!("a plan over all three", found.cheapest().map(plan_tables), Some(7));
+    check!(
+        "a plan over all three",
+        found.cheapest().map(plan_tables),
+        Some(7)
+    );
 }

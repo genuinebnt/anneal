@@ -5,7 +5,11 @@ pub fn count_long(words: &[String], min: usize) -> usize {
 
 /// The longest word, borrowed; the last of the longest on a tie.
 pub fn longest(words: &[String]) -> Option<&str> {
-    words.iter().rev().max_by_key(|w| w.len()).map(|w| w.as_str())
+    words
+        .iter()
+        .rev()
+        .max_by_key(|w| w.len())
+        .map(|w| w.as_str())
 }
 
 /// Uppercases every word in place.

@@ -5,7 +5,9 @@ pub struct Float64Column {
 
 impl Float64Column {
     pub fn with_capacity(rows: usize) -> Float64Column {
-        Float64Column { values: Vec::with_capacity(rows) }
+        Float64Column {
+            values: Vec::with_capacity(rows),
+        }
     }
 
     pub fn from_options(rows: &[Option<f64>]) -> Float64Column {
@@ -38,7 +40,10 @@ impl Float64Column {
     }
 
     pub fn sum(&self) -> f64 {
-        self.values.iter().filter(|v| !v.is_nan()).fold(0.0, |acc, v| acc + v)
+        self.values
+            .iter()
+            .filter(|v| !v.is_nan())
+            .fold(0.0, |acc, v| acc + v)
     }
 
     pub fn mean(&self) -> Option<f64> {

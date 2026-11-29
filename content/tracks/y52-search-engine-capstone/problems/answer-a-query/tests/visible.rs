@@ -23,13 +23,21 @@ fn and_or_not() {
 #[test]
 fn phrases_and_patterns() {
     let i = sample();
-    check!("\"memory ordering\"", ask(&i, "\"memory ordering\""), vec![1]);
+    check!(
+        "\"memory ordering\"",
+        ask(&i, "\"memory ordering\""),
+        vec![1]
+    );
     check!("*cast* OR *tim*", ask(&i, "*cast* OR *tim*"), vec![0, 2]);
 }
 
 #[test]
 fn brackets() {
-    check!("(rust OR go) async", ask(&sample(), "(rust OR go) async"), vec![0, 2]);
+    check!(
+        "(rust OR go) async",
+        ask(&sample(), "(rust OR go) async"),
+        vec![0, 2]
+    );
 }
 
 #[test]

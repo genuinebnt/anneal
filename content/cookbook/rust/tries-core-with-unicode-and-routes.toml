@@ -1,0 +1,64 @@
+title = "Trie questions in Rust: Unicode and IP routes"
+module = "Worked questions"
+module_order = 14
+chapter = "Coding and design questions"
+chapter_order = 2
+order = 731
+kind = "recipe"
+lede = "Should a trie walk bytes or chars, and what breaks with normalization and case folding; then longest-prefix match for IPv4-style routes with a binary trie."
+level = "intermediate"
+code = ["examples/interview/tries_core_with_unicode_and_routes.rs"]
+
+[[sections]]
+heading = "What is in it"
+body = """
+Rust strings are UTF-8, so a trie can walk bytes or `char`s. Bytes need no decoding and give a fixed alphabet of 256. Chars give fewer, wider nodes. Neither one solves normalization: "é" can be one code point or two.
+
+The last question uses a binary trie, one bit per level. A router stores prefixes like 10.1.0.0/16 and answers each address with the longest prefix that matches.
+
+- **Q17.** Unicode: should the trie walk bytes or chars? What breaks with normalization and case folding? [Medium] [asked: common]
+- **Q18.** Longest-prefix match for IPv4-style routing with a binary trie. [Medium] [asked: common]
+"""
+
+[[sections]]
+heading = "The whole set"
+body = """
+These questions are one part of a set. Read the parts in this order:
+
+- Q1-Q3: [Trie questions in Rust: three ways to build one](/cookbook/p/tries-core-questions)
+- Q4-Q7: [Trie questions in Rust: search tricks](/cookbook/p/tries-core-search-tricks)
+- Q8-Q10: [Trie questions in Rust: prefix sums, suffixes and top-k](/cookbook/p/tries-core-sums-suffixes-and-top-k)
+- Q11-Q14: [Trie questions in Rust: typing and spelling](/cookbook/p/tries-core-typing-and-spelling)
+- Q15-Q16: [Trie questions in Rust: radix trees and trade-offs](/cookbook/p/tries-core-variants-and-tradeoffs)
+- Q17-Q18: this page
+"""
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+trie follow-ups about text encoding, and IP routing tables with longest-prefix match.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>tries over UTF-8 text</li><li>normalisation and case-folding pitfalls</li><li>IP routing tables</li><li>longest-prefix lookups</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://www.techinterview.org/post/3233463531/trie-interview-patterns-autocomplete/" target="_blank" rel="noreferrer">https://www.techinterview.org/post/3233463531/trie-interview-patterns-autocomplete/</a></li><li><a href="https://www.techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition/" target="_blank" rel="noreferrer">https://www.techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition/</a></li><li><a href="https://rust-unofficial.github.io/too-many-lists/" target="_blank" rel="noreferrer">https://rust-unofficial.github.io/too-many-lists/</a> See also: examples/data_structures/trie_radix.rs, examples/search_vectors/autocomplete_engine.rs, examples/interview/tries_advanced_questions.rs</li></ul>
+"""
+
+[[sources]]
+title = "techinterview.org/post/3233463531/trie-interview-patterns-autocomplete"
+url = "https://www.techinterview.org/post/3233463531/trie-interview-patterns-autocomplete/"
+
+[[sources]]
+title = "techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition"
+url = "https://www.techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition/"
+
+[[sources]]
+title = "rust-unofficial.github.io/too-many-lists"
+url = "https://rust-unofficial.github.io/too-many-lists/"

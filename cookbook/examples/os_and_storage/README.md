@@ -4,7 +4,7 @@ Processes, signals, mmap, virtual memory, syscalls, buffered IO, file locking, d
 
 Run any recipe from the `cookbook/` directory: `cargo run --release --example <name>` (the name is the file name without `.rs`). Each file starts with a header: what it shows, `LEVEL`, `COMMON USES` and `Read:` links.
 
-14 examples.
+15 examples.
 
 | Example | What it shows | Level | Common uses | Crates |
 |---|---|---|---|---|
@@ -22,3 +22,4 @@ Run any recipe from the `cookbook/` directory: `cargo run --release --example <n
 | [`buffered_io_internals`](buffered_io_internals.rs) | buffered IO internals: build BufReader, BufWriter, LineWriter and a prefetching reader from scratch | advanced | log/CSV/JSON-lines writers, line-oriented protocol parsers (Redis/SMTP-style), file copy tools, | bytes |
 | [`disk_scheduling_raid`](disk_scheduling_raid.rs) | disk-head scheduling (FCFS/SSTF/SCAN/C-SCAN/LOOK/C-LOOK), RAID 0/1/5, and checksum scrubbing | intermediate | OS schedulers (Linux has mq-deadline/BFQ/none; NVMe usually uses none), storage arrays, home NAS, | std only |
 | [`zero_copy_sendfile_splice`](zero_copy_sendfile_splice.rs) | zero-copy IO: read/write loop vs sendfile, io::copy, clonefile/copy_file_range, mmap, splice, bytes::Bytes | intermediate | nginx/Apache static files (`sendfile on;`), Kafka brokers serving consumer fetches straight from the page cache, | bytes, libc, memmap2 |
+| [`running_tools_safely`](running_tools_safely.rs) | run an outside tool with limits | intermediate | converters, linters, version control, archive and media tools. | libc |

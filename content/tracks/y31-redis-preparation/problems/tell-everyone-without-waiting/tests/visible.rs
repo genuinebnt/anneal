@@ -1,6 +1,5 @@
 use solution::*;
 
-
 use tokio::sync::mpsc::error::TryRecvError;
 use tokio::sync::mpsc::Receiver;
 
@@ -18,7 +17,10 @@ fn drain<M>(queue: &mut Receiver<M>) -> (Vec<M>, bool) {
 }
 #[allow(dead_code)]
 fn report(delivered: usize, evicted: &[MemberId]) -> Delivery {
-    Delivery { delivered, evicted: evicted.to_vec() }
+    Delivery {
+        delivered,
+        evicted: evicted.to_vec(),
+    }
 }
 
 #[test]
@@ -42,9 +44,21 @@ fn a_reader_that_falls_behind_is_removed() {
     hub.subscribe(slow, "t");
     hub.publish("t", 1);
     hub.publish("t", 2);
-    check!("the third does not fit", hub.publish("t", 3), report(0, &[slow]));
-    check!("what was queued can still be read, then the end", drain(&mut q), (vec![1, 2], true));
-    check!("gone", (hub.members(), hub.publish("t", 4)), (0, report(0, &[])));
+    check!(
+        "the third does not fit",
+        hub.publish("t", 3),
+        report(0, &[slow])
+    );
+    check!(
+        "what was queued can still be read, then the end",
+        drain(&mut q),
+        (vec![1, 2], true)
+    );
+    check!(
+        "gone",
+        (hub.members(), hub.publish("t", 4)),
+        (0, report(0, &[]))
+    );
 }
 
 #[test]
@@ -67,7 +81,11 @@ fn leaving() {
     check!("leave", hub.leave(a), true);
     check!("twice", hub.leave(a), false);
     check!("no topics left", (hub.topics(), hub.members()), (0, 0));
-    check!("publish reaches nobody", hub.publish("x", 'm'), report(0, &[]));
+    check!(
+        "publish reaches nobody",
+        hub.publish("x", 'm'),
+        report(0, &[])
+    );
     check!("the queue has ended", drain(&mut q), (vec![], true));
 }
 

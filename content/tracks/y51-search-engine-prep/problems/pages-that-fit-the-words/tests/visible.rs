@@ -27,7 +27,11 @@ fn one_word() {
     let s = shelf(&HELP);
     check!("password", s.pages_with("password"), vec![0, 1]);
     check!("RESET, in any case", s.pages_with("RESET"), vec![0, 3]);
-    check!("a word on no page", s.pages_with("printer"), Vec::<u32>::new());
+    check!(
+        "a word on no page",
+        s.pages_with("printer"),
+        Vec::<u32>::new()
+    );
 }
 
 #[test]
@@ -41,8 +45,16 @@ fn punctuation_splits_words_and_a_page_is_listed_once() {
 #[test]
 fn all_any_and_none() {
     let s = shelf(&HELP);
-    check!("all: wi, password", s.find(&["wi", "password"], &[], &[]), vec![1]);
-    check!("any: router, billing", s.find(&[], &["router", "billing"], &[]), vec![3, 4]);
+    check!(
+        "all: wi, password",
+        s.find(&["wi", "password"], &[], &[]),
+        vec![1]
+    );
+    check!(
+        "any: router, billing",
+        s.find(&[], &["router", "billing"], &[]),
+        vec![3, 4]
+    );
     check!("none: wi", s.find(&[], &[], &["wi"]), vec![0, 3, 4]);
     check!(
         "all: reset; any: router, password; none: your",
@@ -53,14 +65,30 @@ fn all_any_and_none() {
 
 #[test]
 fn nothing_asked_means_every_page() {
-    check!("three empty lists", shelf(&HELP).find(&[], &[], &[]), vec![0, 1, 2, 3, 4]);
-    check!("an empty shelf", Shelf::new().find(&[], &[], &[]), Vec::<u32>::new());
+    check!(
+        "three empty lists",
+        shelf(&HELP).find(&[], &[], &[]),
+        vec![0, 1, 2, 3, 4]
+    );
+    check!(
+        "an empty shelf",
+        Shelf::new().find(&[], &[], &[]),
+        Vec::<u32>::new()
+    );
 }
 
 #[test]
 fn a_missing_word_in_each_place() {
     let s = shelf(&HELP);
-    check!("in all", s.find(&["reset", "printer"], &[], &[]), Vec::<u32>::new());
-    check!("alone in any", s.find(&[], &["printer"], &[]), Vec::<u32>::new());
+    check!(
+        "in all",
+        s.find(&["reset", "printer"], &[], &[]),
+        Vec::<u32>::new()
+    );
+    check!(
+        "alone in any",
+        s.find(&[], &["printer"], &[]),
+        Vec::<u32>::new()
+    );
     check!("in none", s.find(&["reset"], &[], &["printer"]), vec![0, 3]);
 }

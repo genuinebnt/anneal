@@ -30,3 +30,8 @@ text = "An empty `min` must not look like a real value: start it at `u64::MAX`, 
 explanation = "Four independent counters, each updated by one atomic read-modify-write. `Relaxed` still guarantees each counter's own total order and no lost updates; it only promises nothing about how different counters line up with each other, which is why `snapshot` can see a count that is one ahead of the sum. The saturating add is the pattern behind every custom atomic update: load, compute, compare-exchange, retry on conflict."
 time = "O(1) per record"
 space = "O(1)"
+
+[miri]
+tests = ["miri_two_threads_lose_nothing"]
+seeds = 8
+flags = ["-Zmiri-compare-exchange-weak-failure-rate=0.5"]

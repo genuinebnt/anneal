@@ -38,7 +38,11 @@ fn the_whole_path_must_match() {
 #[test]
 fn a_trailing_slash_is_part_of_the_pattern() {
     let t = table(&[("GET", "/dir/"), ("GET", "/dir")]);
-    check!("both", (ask(&t, "GET", "/dir/", &[]), ask(&t, "GET", "/dir", &[])), ("0".to_string(), "1".to_string()));
+    check!(
+        "both",
+        (ask(&t, "GET", "/dir/", &[]), ask(&t, "GET", "/dir", &[])),
+        ("0".to_string(), "1".to_string())
+    );
 }
 
 #[test]
@@ -46,46 +50,95 @@ fn the_rest_may_be_empty() {
     let t = table(&[("GET", "/s/*p")]);
     check!("/s/", ask(&t, "GET", "/s/", &["p"]), "0 p=".to_string());
     check!("/s", ask(&t, "GET", "/s", &["p"]), "0 p=".to_string());
-    check!("/s//x", ask(&t, "GET", "/s//x", &["p"]), "0 p=/x".to_string());
+    check!(
+        "/s//x",
+        ask(&t, "GET", "/s//x", &["p"]),
+        "0 p=/x".to_string()
+    );
     check!("/sx", ask(&t, "GET", "/sx", &["p"]), "404".to_string());
 }
 
 #[test]
 fn earlier_routes_win_among_those_with_the_method() {
     let t = table(&[("GET", "/a/new"), ("GET", "/a/:id")]);
-    check!("literal first", ask(&t, "GET", "/a/new", &["id"]), "0".to_string());
+    check!(
+        "literal first",
+        ask(&t, "GET", "/a/new", &["id"]),
+        "0".to_string()
+    );
     let t = table(&[("GET", "/a/:id"), ("GET", "/a/new")]);
-    check!("capture first", ask(&t, "GET", "/a/new", &["id"]), "0 id=new".to_string());
+    check!(
+        "capture first",
+        ask(&t, "GET", "/a/new", &["id"]),
+        "0 id=new".to_string()
+    );
     let t = table(&[("GET", "/a/:id"), ("POST", "/a/new")]);
-    check!("a later route with the method", ask(&t, "POST", "/a/new", &["id"]), "1".to_string());
+    check!(
+        "a later route with the method",
+        ask(&t, "POST", "/a/new", &["id"]),
+        "1".to_string()
+    );
 }
 
 #[test]
 fn allowed_methods_once_each_in_order_of_adding() {
-    let t = table(&[("PUT", "/x/:a"), ("GET", "/x/y"), ("PUT", "/x/y"), ("GET", "/other")]);
-    check!("DELETE /x/y", ask(&t, "DELETE", "/x/y", &[]), "405 PUT,GET".to_string());
+    let t = table(&[
+        ("PUT", "/x/:a"),
+        ("GET", "/x/y"),
+        ("PUT", "/x/y"),
+        ("GET", "/other"),
+    ]);
+    check!(
+        "DELETE /x/y",
+        ask(&t, "DELETE", "/x/y", &[]),
+        "405 PUT,GET".to_string()
+    );
 }
 
 #[test]
 fn head_falls_back_to_get() {
     let t = table(&[("GET", "/a/:x"), ("GET", "/a/b")]);
-    check!("first GET", ask(&t, "HEAD", "/a/b", &["x"]), "0 x=b".to_string());
+    check!(
+        "first GET",
+        ask(&t, "HEAD", "/a/b", &["x"]),
+        "0 x=b".to_string()
+    );
     let t = table(&[("GET", "/a"), ("HEAD", "/a")]);
-    check!("own HEAD route even if later", ask(&t, "HEAD", "/a", &[]), "1".to_string());
-    check!("HEAD where only POST", ask(&table(&[("POST", "/p")]), "HEAD", "/p", &[]), "405 POST".to_string());
-    check!("GET does not use HEAD", ask(&table(&[("HEAD", "/p")]), "GET", "/p", &[]), "405 HEAD".to_string());
+    check!(
+        "own HEAD route even if later",
+        ask(&t, "HEAD", "/a", &[]),
+        "1".to_string()
+    );
+    check!(
+        "HEAD where only POST",
+        ask(&table(&[("POST", "/p")]), "HEAD", "/p", &[]),
+        "405 POST".to_string()
+    );
+    check!(
+        "GET does not use HEAD",
+        ask(&table(&[("HEAD", "/p")]), "GET", "/p", &[]),
+        "405 HEAD".to_string()
+    );
 }
 
 #[test]
 fn methods_are_exact() {
-    check!("get is not GET", ask(&table(&[("GET", "/a")]), "get", "/a", &[]), "405 GET".to_string());
+    check!(
+        "get is not GET",
+        ask(&table(&[("GET", "/a")]), "get", "/a", &[]),
+        "405 GET".to_string()
+    );
 }
 
 #[test]
 fn capture_count_and_unknown_names() {
     let t = table(&[("GET", "/:a/*b")]);
     match t.find("GET", "/1/2/3") {
-        Found::Route(_, p) => check!("two captures", (p.len(), p.is_empty(), p.get("a"), p.get("b"), p.get("c")), (2, false, Some("1"), Some("2/3"), None)),
+        Found::Route(_, p) => check!(
+            "two captures",
+            (p.len(), p.is_empty(), p.get("a"), p.get("b"), p.get("c")),
+            (2, false, Some("1"), Some("2/3"), None)
+        ),
         other => panic!("{other:?}"),
     }
 }
@@ -106,7 +159,11 @@ fn the_table_holds_any_type() {
 
 #[test]
 fn an_empty_table() {
-    check!("nothing", ask(&Table::new(), "GET", "/", &[]), "404".to_string());
+    check!(
+        "nothing",
+        ask(&Table::new(), "GET", "/", &[]),
+        "404".to_string()
+    );
 }
 
 #[test]
@@ -117,13 +174,17 @@ fn random_tables_against_a_model() {
         for _ in 0..rng.below(5) {
             let method = *rng.pick(&["GET", "PUT", "HEAD"]);
             let len = 1 + rng.below(3);
-            let mut pattern: Vec<&str> = (0..len).map(|_| *rng.pick(&["a", "b", ":x", ""])).collect();
+            let mut pattern: Vec<&str> =
+                (0..len).map(|_| *rng.pick(&["a", "b", ":x", ""])).collect();
             if rng.below(4) == 0 {
                 pattern.push("*r");
             }
             routes.push((method, pattern));
         }
-        let patterns: Vec<(String, String)> = routes.iter().map(|(m, p)| (m.to_string(), format!("/{}", p.join("/")))).collect();
+        let patterns: Vec<(String, String)> = routes
+            .iter()
+            .map(|(m, p)| (m.to_string(), format!("/{}", p.join("/"))))
+            .collect();
         let mut t = Table::new();
         for (i, (m, p)) in patterns.iter().enumerate() {
             t.add(m, p, i.to_string());
@@ -157,8 +218,16 @@ fn random_tables_against_a_model() {
             }
             Some(got)
         };
-        let matching: Vec<(usize, &str, String)> = routes.iter().enumerate().filter_map(|(i, (m, p))| fit(p).map(|c| (i, *m, c))).collect();
-        let chosen = matching.iter().find(|(_, m, _)| *m == method).or_else(|| matching.iter().find(|(_, m, _)| method == "HEAD" && *m == "GET"));
+        let matching: Vec<(usize, &str, String)> = routes
+            .iter()
+            .enumerate()
+            .filter_map(|(i, (m, p))| fit(p).map(|c| (i, *m, c)))
+            .collect();
+        let chosen = matching.iter().find(|(_, m, _)| *m == method).or_else(|| {
+            matching
+                .iter()
+                .find(|(_, m, _)| method == "HEAD" && *m == "GET")
+        });
         let want = match chosen {
             Some((i, _, captures)) => format!("{i}{captures}"),
             None if matching.is_empty() => "404".to_string(),
@@ -172,6 +241,10 @@ fn random_tables_against_a_model() {
                 format!("405 {}", allow.join(","))
             }
         };
-        check!(format!("{method} {path} in {patterns:?}"), ask(&t, method, &path, &["x", "r"]), want);
+        check!(
+            format!("{method} {path} in {patterns:?}"),
+            ask(&t, method, &path, &["x", "r"]),
+            want
+        );
     }
 }

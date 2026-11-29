@@ -31,36 +31,92 @@ fn splitting_comes_first() {
     check!(") é", parse(") é"), Err(UnitError::BadChar(2)));
     check!("m - s", parse("m - s"), Err(UnitError::BadChar(2)));
     check!("m^-", parse("m^-"), Err(UnitError::BadChar(2)));
-    check!("a written number too large, then a bad character", parse("m^99999999999 ?"), Err(UnitError::TooBig));
-    check!("the other order", parse("? m^99999999999"), Err(UnitError::BadChar(0)));
+    check!(
+        "a written number too large, then a bad character",
+        parse("m^99999999999 ?"),
+        Err(UnitError::TooBig)
+    );
+    check!(
+        "the other order",
+        parse("? m^99999999999"),
+        Err(UnitError::BadChar(0))
+    );
 }
 
 #[test]
 fn the_ends_of_the_range() {
     check!("i32::MIN", parse("m^-2147483648"), unit(&[("m", i32::MIN)]));
     check!("i32::MAX", parse("m^2147483647"), unit(&[("m", i32::MAX)]));
-    check!("one too many by writing", parse("m^2147483648"), Err(UnitError::TooBig));
-    check!("by multiplying", parse("m^2147483647 m"), Err(UnitError::TooBig));
-    check!("by raising", parse("(m^65536)^65536"), Err(UnitError::TooBig));
-    check!("by dividing", parse("1 / m^-2147483648"), Err(UnitError::TooBig));
-    check!("overflow comes before a later mistake", parse("(m^65536)^65536 )"), Err(UnitError::TooBig));
-    check!("a mistake before the overflow", parse(") (m^65536)^65536"), Err(UnitError::Unexpected(0)));
+    check!(
+        "one too many by writing",
+        parse("m^2147483648"),
+        Err(UnitError::TooBig)
+    );
+    check!(
+        "by multiplying",
+        parse("m^2147483647 m"),
+        Err(UnitError::TooBig)
+    );
+    check!(
+        "by raising",
+        parse("(m^65536)^65536"),
+        Err(UnitError::TooBig)
+    );
+    check!(
+        "by dividing",
+        parse("1 / m^-2147483648"),
+        Err(UnitError::TooBig)
+    );
+    check!(
+        "overflow comes before a later mistake",
+        parse("(m^65536)^65536 )"),
+        Err(UnitError::TooBig)
+    );
+    check!(
+        "a mistake before the overflow",
+        parse(") (m^65536)^65536"),
+        Err(UnitError::Unexpected(0))
+    );
 }
 
 #[test]
 fn brackets_have_a_limit() {
     let nested = |n: usize| format!("{}m{}", "(".repeat(n), ")".repeat(n));
     check!("40 open", parse(&nested(MAX_OPEN)), unit(&[("m", 1)]));
-    check!("41 open", parse(&nested(MAX_OPEN + 1)), Err(UnitError::TooDeep(40)));
-    check!("200000 open", parse(&nested(200_000)), Err(UnitError::TooDeep(40)));
-    check!("200000 never closed", parse(&"(".repeat(200_000)), Err(UnitError::TooDeep(40)));
-    check!("many groups side by side", parse(&"(m)".repeat(5_000)), unit(&[("m", 5_000)]));
+    check!(
+        "41 open",
+        parse(&nested(MAX_OPEN + 1)),
+        Err(UnitError::TooDeep(40))
+    );
+    check!(
+        "200000 open",
+        parse(&nested(200_000)),
+        Err(UnitError::TooDeep(40))
+    );
+    check!(
+        "200000 never closed",
+        parse(&"(".repeat(200_000)),
+        Err(UnitError::TooDeep(40))
+    );
+    check!(
+        "many groups side by side",
+        parse(&"(m)".repeat(5_000)),
+        unit(&[("m", 5_000)])
+    );
 }
 
 #[test]
 fn long_flat_chains() {
-    check!("200000 factors", parse(&"m ".repeat(200_000)), unit(&[("m", 200_000)]));
-    check!("100000 divisions", parse(&format!("m{}", "/m".repeat(100_000))), unit(&[("m", -99_999)]));
+    check!(
+        "200000 factors",
+        parse(&"m ".repeat(200_000)),
+        unit(&[("m", 200_000)])
+    );
+    check!(
+        "100000 divisions",
+        parse(&format!("m{}", "/m".repeat(100_000))),
+        unit(&[("m", -99_999)])
+    );
 }
 
 #[derive(Debug)]
@@ -75,8 +131,14 @@ fn random(rng: &mut anneal_prelude::Rng, depth: usize) -> Tree {
     let pick = if depth == 0 { 0 } else { rng.below(5) };
     match pick {
         0 | 1 => Tree::Name(*rng.pick(&["a", "b", "c"])),
-        2 => Tree::Mul(Box::new(random(rng, depth - 1)), Box::new(random(rng, depth - 1))),
-        3 => Tree::Div(Box::new(random(rng, depth - 1)), Box::new(random(rng, depth - 1))),
+        2 => Tree::Mul(
+            Box::new(random(rng, depth - 1)),
+            Box::new(random(rng, depth - 1)),
+        ),
+        3 => Tree::Div(
+            Box::new(random(rng, depth - 1)),
+            Box::new(random(rng, depth - 1)),
+        ),
         _ => Tree::Pow(Box::new(random(rng, depth - 1)), rng.int(-3, 3) as i32),
     }
 }
@@ -130,12 +192,20 @@ fn matches_trees_written_out_as_text() {
 
 #[test]
 fn spaces_are_optional() {
-    check!("J/(kg.K)^2m", parse("J/(kg.K)^2m"), unit(&[("J", 1), ("K", -2), ("kg", -2), ("m", -1)]));
+    check!(
+        "J/(kg.K)^2m",
+        parse("J/(kg.K)^2m"),
+        unit(&[("J", 1), ("K", -2), ("kg", -2), ("m", -1)])
+    );
     check!("   m   ", parse("   m   "), unit(&[("m", 1)]));
 }
 
 #[test]
 fn names_are_whole_runs_of_letters() {
-    check!("mm m Mm", parse("mm m Mm"), unit(&[("Mm", 1), ("m", 1), ("mm", 1)]));
+    check!(
+        "mm m Mm",
+        parse("mm m Mm"),
+        unit(&[("Mm", 1), ("m", 1), ("mm", 1)])
+    );
     check!("m1m", parse("m1m"), unit(&[("m", 2)]));
 }

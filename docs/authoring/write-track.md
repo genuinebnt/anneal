@@ -38,7 +38,11 @@ THE TEST BAR (every problem)
 - A scale test sized so the wrong complexity times out (15 s cap, debug build) while the reference stays well under
   1 s; skip only where complexity isn't the point. Put big inputs on the heap (`vec![..]`, never large `[x; n]`).
 - 1–3 `wrong` solutions (plausible: the naive complexity, the classic bug, the misread statement). `verify` fails if a
-  wrong solution compiles and passes; then a test is missing — add one.
+  wrong solution compiles and passes; then a test is missing — add one. `verify` runs clippy as Submit does: it also fails
+  when a wrong solution is rejected by clippy instead of a test. If the bug itself trips a deny-by-default lint, wrap it
+  as `allow(["never_loop"], code)` (`from author import allow`), which allows that one lint in the file.
+- `verify` fails a Rust file rustfmt would change. `write_problem` in author.py runs rustfmt (edition 2021) on every .rs it
+  writes, so a spec needs no manual formatting; the solution and the test files must also pass clippy.
 - Exponential problems (backtracking) have no "scale" in the usual sense: size the largest test so a solution without
   the key pruning/memo times out, if there is such a solution; otherwise skip the scale test.
 
@@ -52,7 +56,7 @@ CHECKING
 - Pitfalls: `Rng` calls can't nest (bind the length first); `rng.pick(&strs)` into a `&str` param needs `*`; `check!`
   takes values, so clone what's still borrowed; a test name must not equal a function it calls; double-check every
   hand-computed expected value (compute with python3); look at the generated .rs after regenerating, Python escaping is
-  easy to get wrong. Don't run prettier/cargo fmt. Match d1.py's style.
+  easy to get wrong. Don't run prettier or cargo fmt on the repo (author.py formats the generated .rs files itself). Match d1.py's style.
 - NEVER use `pkill -f`/`killall`. Touch only `tools/author/{SPEC}` and `content/tracks/{FOLDER}/`.
 
 COMMITS (other agents share this checkout, branch master; commit often so work survives a container restart)

@@ -45,32 +45,58 @@ fn len_sq<V: Dot + Copy>(v: V) -> V::Output {
 
 #[test]
 fn add() {
-    check!(r#"(1, 2) + (3, 4)"#, Vec2::new(1, 2) + Vec2::new(3, 4), Vec2::new(4, 6));
+    check!(
+        r#"(1, 2) + (3, 4)"#,
+        Vec2::new(1, 2) + Vec2::new(3, 4),
+        Vec2::new(4, 6)
+    );
 }
 
 #[test]
 fn scale() {
-    check!(r#"(1.5, -2.0) * 2.0"#, Vec2::new(1.5, -2.0) * 2.0, Vec2::new(3.0, -4.0));
+    check!(
+        r#"(1.5, -2.0) * 2.0"#,
+        Vec2::new(1.5, -2.0) * 2.0,
+        Vec2::new(3.0, -4.0)
+    );
 }
 
 #[test]
 fn neg_and_sub() {
-    check!(r#"-(1, 2) - (3, 4)"#, -Vec2::new(1, 2) - Vec2::new(3, 4), Vec2::new(-4, -6));
+    check!(
+        r#"-(1, 2) - (3, 4)"#,
+        -Vec2::new(1, 2) - Vec2::new(3, 4),
+        Vec2::new(-4, -6)
+    );
 }
 
 #[test]
 fn sum() {
-    check!(r#"[(1, 1), (2, 3), (-1, 0)].sum()"#, vec![Vec2::new(1, 1), Vec2::new(2, 3), Vec2::new(-1, 0)].into_iter().sum::<Vec2<i32>>(), Vec2::new(2, 4));
+    check!(
+        r#"[(1, 1), (2, 3), (-1, 0)].sum()"#,
+        vec![Vec2::new(1, 1), Vec2::new(2, 3), Vec2::new(-1, 0)]
+            .into_iter()
+            .sum::<Vec2<i32>>(),
+        Vec2::new(2, 4)
+    );
 }
 
 #[test]
 fn dot_with_default_rhs() {
-    check!(r#"len_sq((3, 4)), where len_sq takes V: Dot"#, len_sq(Vec2::new(3, 4)), 25);
+    check!(
+        r#"len_sq((3, 4)), where len_sq takes V: Dot"#,
+        len_sq(Vec2::new(3, 4)),
+        25
+    );
 }
 
 #[test]
 fn no_copy_needed() {
     let mut v = Vec2::new(Big(1), Big(2)) + Vec2::new(Big(3), Big(4)) - Vec2::new(Big(0), Big(1));
     v += Vec2::new(Big(2), Big(4));
-    check!(r#"Big values: (a + b - c), then += and neg"#, -v, Vec2::new(Big(-6), Big(-9)));
+    check!(
+        r#"Big values: (a + b - c), then += and neg"#,
+        -v,
+        Vec2::new(Big(-6), Big(-9))
+    );
 }

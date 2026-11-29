@@ -240,7 +240,7 @@ Model-based test recipe used below: seeded xorshift generates 10^5 random operat
 - [M] Add priority aging (priority decreases with wait); oracle: sort all items by effective priority at each pop for 10^3 ops.
 - [A] Write a small job-queue simulator with 3 classes and report starvation without aging versus with aging over 10^5 jobs.
 
-**Use in**: deterministic schedulers. (FlowForge stage 7 uses this pattern; attempt your own stage first.)
+**Use in**: deterministic schedulers. (A deterministic workflow order uses this pattern; attempt your own version first.)
 
 **Pitfall**: `f64` priorities (not `Ord`); wrap in a total-order type and decide NaN policy.
 

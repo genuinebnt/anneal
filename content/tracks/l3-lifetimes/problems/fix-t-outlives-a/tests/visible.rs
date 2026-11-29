@@ -7,7 +7,11 @@ fn pin_owned_and_borrowed() {
     b.pin(1);
     b.pin(String::from("owned"));
     b.pin(local.as_str());
-    check!(r#"pin 1, a String and a &str into a local String"#, b.render(), "<1> <owned> <local>");
+    check!(
+        r#"pin 1, a String and a &str into a local String"#,
+        b.render(),
+        "<1> <owned> <local>"
+    );
 }
 
 #[test]
@@ -27,12 +31,20 @@ fn boxed_borrowed() {
 #[test]
 fn boxed_forever_owned() {
     let v: Vec<Box<dyn Describe + 'static>> = vec![boxed_forever(String::from("kept"))];
-    check!(r#"boxed_forever(String), kept in a 'static Vec"#, v[0].describe(), "<kept>");
+    check!(
+        r#"boxed_forever(String), kept in a 'static Vec"#,
+        v[0].describe(),
+        "<kept>"
+    );
 }
 
 #[test]
 fn describe_each_example() {
-    check!(r#"describe_each(["a", "b"])"#, describe_each(&["a", "b"]).collect::<Vec<_>>(), vec!["<a>".to_string(), "<b>".to_string()]);
+    check!(
+        r#"describe_each(["a", "b"])"#,
+        describe_each(&["a", "b"]).collect::<Vec<_>>(),
+        vec!["<a>".to_string(), "<b>".to_string()]
+    );
 }
 
 #[test]

@@ -1,6 +1,5 @@
 use solution::*;
 
-
 use anneal_prelude::Rng;
 
 /// Real randomness, from a seed. It remembers every question.
@@ -12,7 +11,10 @@ struct Seeded {
 #[allow(dead_code)]
 impl Seeded {
     fn new(seed: u64) -> Seeded {
-        Seeded { rng: Rng::new(seed), asked: Vec::new() }
+        Seeded {
+            rng: Rng::new(seed),
+            asked: Vec::new(),
+        }
     }
 }
 impl Dice for Seeded {
@@ -71,7 +73,11 @@ fn if_all_have_ended_they_all_go() {
 fn if_none_has_ended_one_round_is_enough() {
     let mut s = sessions(100, 100);
     let mut dice = Seeded::new(2);
-    check!("nothing at 9", s.sweep(9, &mut dice, 100), Vec::<String>::new());
+    check!(
+        "nothing at 9",
+        s.sweep(9, &mut dice, 100),
+        Vec::<String>::new()
+    );
     check!("twenty looks", dice.asked.len(), 20);
 }
 
@@ -85,7 +91,15 @@ fn a_small_store_needs_fewer_looks() {
 #[test]
 fn zero_rounds_and_an_empty_store() {
     let mut dice = Seeded::new(4);
-    check!("no rounds", sessions(5, 5).sweep(10, &mut dice, 0), Vec::<String>::new());
-    check!("nothing to look at", Sessions::new().sweep(10, &mut dice, 5), Vec::<String>::new());
+    check!(
+        "no rounds",
+        sessions(5, 5).sweep(10, &mut dice, 0),
+        Vec::<String>::new()
+    );
+    check!(
+        "nothing to look at",
+        Sessions::new().sweep(10, &mut dice, 5),
+        Vec::<String>::new()
+    );
     check!("no dice were thrown", dice.asked.len(), 0);
 }

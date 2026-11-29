@@ -16,7 +16,7 @@ Finish with a Chapter project. Run unsafe parts under Miri when you can (`cargo 
 - [M] Add `fn depth(&self, id: ExprId) -> usize` written iteratively with an explicit `Vec` stack and call it on a chain of 1,000,000 `Add` nodes. Failure mode: write the recursive version first and show it overflowing in a thread spawned with `stack_size(256 * 1024)`.
 - [A] Write a tiny parser for `+ - * /` and parentheses that builds nodes in the arena; acceptance: `eval` equals a recursive-descent oracle that returns `Box<Expr>` trees on 10,000 seeded random expression strings, and `perf/counting_allocator` shows the arena version doing O(log n) allocations (Vec growth) against one per node.
 
-**Use it in:** an AST or IR for a DSL compiler. Real: rustc's arenas <https://github.com/rust-lang/rust/tree/master/compiler/rustc_arena> and oxc <https://github.com/oxc-project/oxc>. (If this feeds a FlowForge DSL stage: attempt your stage first.)
+**Use it in:** an AST or IR for a DSL compiler. Real: rustc's arenas <https://github.com/rust-lang/rust/tree/master/compiler/rustc_arena> and oxc <https://github.com/oxc-project/oxc>. (If this feeds your own DSL: attempt it first.)
 
 **Pitfall:** mixing `ExprId`s from two different arenas; nothing in the types stops it unless you brand the ids.
 

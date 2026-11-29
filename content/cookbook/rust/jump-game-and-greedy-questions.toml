@@ -1,0 +1,76 @@
+title = "Greedy questions in Rust: jump game to candy"
+module = "Worked questions"
+module_order = 14
+chapter = "Coding and design questions"
+chapter_order = 2
+order = 711
+kind = "recipe"
+lede = "Jump game I and II, gas station, task scheduler, partition labels and candy, each checked against a slower oracle."
+level = "intermediate"
+code = ["examples/interview/jump_game_and_greedy_questions.rs"]
+
+[[sections]]
+heading = "What is in it"
+body = """
+A greedy answer makes the best local choice and never looks back. It is fast and short, and often wrong. These five questions are the ones where it is right, and the file says why for each.
+
+Jump game tracks the farthest reachable index. Gas station restarts after any prefix with a negative sum. Task scheduler counts the idle slots the most frequent task forces. Candy makes two passes, left then right.
+
+Each greedy answer is compared with a DP, a BFS or a fixpoint on seeded random inputs.
+
+- **Q10.** Jump game I and II (LC 55, 45): can you reach the end, and in how few jumps? [Medium] [asked: very common]
+- **Q11.** Gas station (LC 134): which starting station completes the circuit? [Medium] [asked: common]
+- **Q12.** Task scheduler (LC 621): the least time to run all tasks with a cooldown between equal tasks. [Medium] [asked: very common]
+- **Q13.** Partition labels (LC 763): split a string into as many parts as possible so each letter appears in only one part. [Medium] [asked: common]
+- **Q14.** Candy (LC 135): distribute minimum candies so higher-rated neighbours get more. [Hard] [asked: common]
+"""
+
+[[sections]]
+heading = "The whole set"
+body = """
+These questions are one part of a set. Read the parts in this order:
+
+- Q1-Q5: [Interval questions in Rust: merge, insert, rooms and arrows](/cookbook/p/intervals-greedy-bit-questions)
+- Q6-Q9: [Interval questions in Rust: sweeps](/cookbook/p/intervals-sweep-questions)
+- Q10-Q14: this page
+- Q15-Q22: [Bit-manipulation questions in Rust: the key tricks](/cookbook/p/key-bit-tricks-questions)
+- Q23-Q30: [Bit-manipulation questions in Rust, part two, and two Rust pitfalls](/cookbook/p/key-bit-tricks-with-rust-pitfalls)
+"""
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+<ul class="cb-g-uses"><li>coding interviews (LeetCode "intervals", "greedy", "bit manipulation" tags)</li><li>calendar and scheduling code</li><li>low-level protocol and flag handling</li></ul>
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>reachability in one pass</li><li>cooldown scheduling</li><li>splitting by last occurrence</li><li>two-pass constraints (left then right)</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://www.techinterviewhandbook.org/grind75" target="_blank" rel="noreferrer">https://www.techinterviewhandbook.org/grind75</a> (confirmed reachable, HTTP 200)</li><li><a href="https://neetcode.io/practice" target="_blank" rel="noreferrer">https://neetcode.io/practice</a> (HTTP 200)</li><li><a href="https://graphics.stanford.edu/~seander/bithacks.html" target="_blank" rel="noreferrer">https://graphics.stanford.edu/~seander/bithacks.html</a></li><li><a href="https://doc.rust-lang.org/std/primitive.u32.html" target="_blank" rel="noreferrer">https://doc.rust-lang.org/std/primitive.u32.html</a></li><li><a href="https://doc.rust-lang.org/std/primitive.slice.html#method.sort_by_key" target="_blank" rel="noreferrer">https://doc.rust-lang.org/std/primitive.slice.html#method.sort_by_key</a> FREQUENCY TAGS ARE EDITORIAL JUDGMENT: the LeetCode problem-list pages answered HTTP 403 to curl, so per-company counts could not be confirmed</li><li>The question SELECTION follows the interval/greedy/bit sections of the Grind 75 and NeetCode lists linked above (pages reachable</li><li>the exact membership of each problem was not machine-checked)</li><li>and <code>[asked: ...]</code> is my own estimate</li><li>See also: examples/algorithms/greedy_and_interval_algorithms.rs (the proofs and counterexamples behind these)</li><li>examples/algorithms/bit_manipulation_real_world.rs and bit_tricks.rs (the bit toolbox)</li><li>examples/interview/heaps_streams_scheduling_questions.rs (Q18/Q19 task scheduler and meeting rooms with heaps)</li><li>examples/interview/tries_advanced_questions.rs (Maximum XOR lives there, deliberately not here)</li></ul>
+"""
+
+[[sources]]
+title = "techinterviewhandbook.org/grind75"
+url = "https://www.techinterviewhandbook.org/grind75"
+
+[[sources]]
+title = "neetcode.io/practice"
+url = "https://neetcode.io/practice"
+
+[[sources]]
+title = "graphics.stanford.edu/~seander/bithacks.html"
+url = "https://graphics.stanford.edu/~seander/bithacks.html"
+
+[[sources]]
+title = "doc.rust-lang.org/std/primitive.u32.html"
+url = "https://doc.rust-lang.org/std/primitive.u32.html"
+
+[[sources]]
+title = "doc.rust-lang.org/std/primitive.slice.html#method.sort_by_key"
+url = "https://doc.rust-lang.org/std/primitive.slice.html#method.sort_by_key"

@@ -41,14 +41,38 @@ for f in examples/*/${1:-}*.rs; do
     fi
   fi
 done
-# multi-crate recipes (crates/*): run their tests
+# multi-crate recipes (crates/*): run their tests. An example split into a crate (see split_meta.py) also has its
+# binary run, as the single file was.
+split=$(python3 split_meta.py) || { echo "FAIL  split_meta.py could not read the crates"; exit 1; }
 for d in crates/*/; do
   [ -f "$d/Cargo.toml" ] || continue
   n=$(basename "$d")
-  if cargo test -q --release -p "$(grep -m1 '^name' "$d/Cargo.toml" | cut -d'"' -f2)" >"$logs/crate_$n.out" 2>&1; then
+  pkg=$(grep -m1 '^name' "$d/Cargo.toml" | cut -d'"' -f2)
+  if cargo test -q --release -p "$pkg" >"$logs/crate_$n.out" 2>&1; then
     echo "ok    crates/$n"; pass=$((pass + 1))
   else
     echo "FAIL  crates/$n (see $logs/crate_$n.out)"; fail=$((fail + 1)); failed+=("crates/$n")
+  fi
+  # columns: example chapter crate expect_exit overflow_checks
+  meta=$(printf '%s\n' "$split" | awk -v c="crates/$n" '$3 == c')
+  if [ -n "$meta" ] && [ -f "$d/src/main.rs" ]; then
+    want=$(echo "$meta" | awk '{print $4}')
+    cargo build -q --release -p "$pkg" --bin "$pkg" >"$logs/crate_$n.build" 2>&1 &&
+      perl -e "alarm $limit; exec @ARGV" "$target_dir/release/$pkg" >"$logs/crate_$n.run" 2>&1
+    got=$?
+    if [ "$got" = "$want" ]; then
+      echo "ok    crates/$n (run)"; pass=$((pass + 1))
+    else
+      echo "FAIL  crates/$n run exit=$got want=$want (see $logs/crate_$n.build and $logs/crate_$n.run)"; fail=$((fail + 1)); failed+=("crates/$n:run")
+    fi
+  fi
+  if [ "$(echo "$meta" | awk '{print $5}')" = "true" ]; then
+    # release builds wrap on integer overflow: run the tests once more with the checks on, for this package only
+    if cargo test -q --release -p "$pkg" --config "profile.release.package.$pkg.overflow-checks=true" >"$logs/crate_$n.overflow" 2>&1; then
+      echo "ok    crates/$n (overflow checks on)"; pass=$((pass + 1))
+    else
+      echo "FAIL  crates/$n with overflow checks on (see $logs/crate_$n.overflow)"; fail=$((fail + 1)); failed+=("crates/$n:overflow")
+    fi
   fi
 done
 # unit tests that live inside examples (e.g. r49)

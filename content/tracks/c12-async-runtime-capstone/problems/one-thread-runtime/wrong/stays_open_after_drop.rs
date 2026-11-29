@@ -33,7 +33,8 @@ impl QueueState {
     }
 
     fn step(&self, next: impl FnMut(u8) -> Option<u8>) -> Result<u8, u8> {
-        self.0.fetch_update(Ordering::AcqRel, Ordering::Acquire, next)
+        self.0
+            .fetch_update(Ordering::AcqRel, Ordering::Acquire, next)
     }
 
     /// `true`: the caller must queue the job now.
@@ -544,4 +545,3 @@ impl Drop for LocalRuntime {
         drop(queued);
     }
 }
-

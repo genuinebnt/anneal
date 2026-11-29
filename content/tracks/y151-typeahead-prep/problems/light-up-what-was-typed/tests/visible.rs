@@ -2,9 +2,21 @@ use solution::*;
 
 #[test]
 fn case_accents_and_spaces() {
-    check!("key", search_key("  CAFÉ\t Crème "), "cafe creme".to_string());
-    check!("two letters from one", search_key("Straße"), "strasse".to_string());
-    check!("é sent as two characters", search_key("cafe\u{301}"), "cafe".to_string());
+    check!(
+        "key",
+        search_key("  CAFÉ\t Crème "),
+        "cafe creme".to_string()
+    );
+    check!(
+        "two letters from one",
+        search_key("Straße"),
+        "strasse".to_string()
+    );
+    check!(
+        "é sent as two characters",
+        search_key("cafe\u{301}"),
+        "cafe".to_string()
+    );
 }
 
 #[test]
@@ -18,7 +30,11 @@ fn the_typed_part_is_lit_up() {
 
 #[test]
 fn a_letter_keeps_its_mark() {
-    check!("e + mark", typed_end("Re\u{301}sume\u{301}", "re"), Some("Re\u{301}".len()));
+    check!(
+        "e + mark",
+        typed_end("Re\u{301}sume\u{301}", "re"),
+        Some("Re\u{301}".len())
+    );
 }
 
 #[test]

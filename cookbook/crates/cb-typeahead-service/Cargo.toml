@@ -1,0 +1,23 @@
+[package]
+name = "cb-typeahead-service"
+version = "0.1.0"
+edition = "2024"
+description = "A type-ahead service (axum): prefix trie with cached top-K, trigram index for infix and typo matches, one ranked merge, an LRU with targeted invalidation, and live updates, checked against a brute-force oracle."
+publish = false
+
+[lib]
+name = "typeahead_service"
+
+[dependencies]
+axum = "0.8"
+reqwest = { version = "0.12", default-features = false, features = ["json"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "net"] }
+
+# This crate was split from the single example file examples/capstones/typeahead_service.rs. The cookbook's tools
+# (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's address
+# stay the same.
+[package.metadata.cookbook]
+example = "typeahead_service"
+chapter = "capstones"

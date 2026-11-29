@@ -2,7 +2,11 @@ use solution::*;
 use std::collections::BTreeMap;
 
 /// 64 blocks, 16 inodes, a journal of 16: data starts at block 20.
-const G: Geometry = Geometry { total_blocks: 64, inode_count: 16, journal_blocks: 16 };
+const G: Geometry = Geometry {
+    total_blocks: 64,
+    inode_count: 16,
+    journal_blocks: 16,
+};
 
 fn filled(byte: u8) -> Box<Block> {
     let mut b = zero_block();
@@ -74,7 +78,11 @@ fn clean_header(sequence: u64) -> Vec<u8> {
 }
 
 fn mounted(image: Vec<u8>) -> Vec<u8> {
-    Fs::mount(MemDisk::from_image(image)).unwrap().into_device().image().to_vec()
+    Fs::mount(MemDisk::from_image(image))
+        .unwrap()
+        .into_device()
+        .image()
+        .to_vec()
 }
 
 fn block(image: &[u8], n: usize) -> &[u8] {
@@ -86,8 +94,16 @@ fn a_committed_transaction_is_finished_at_mount() {
     let mut image = base();
     journal(&mut image, 90, &[(50, 5), (60, 6)], true);
     let after = mounted(image);
-    check!("blocks 50 and 60", (block(&after, 50)[100], block(&after, 60)[100]), (5, 6));
-    check!("the journal is clean and keeps the number", block(&after, 1) == &clean_header(90)[..], true);
+    check!(
+        "blocks 50 and 60",
+        (block(&after, 50)[100], block(&after, 60)[100]),
+        (5, 6)
+    );
+    check!(
+        "the journal is clean and keeps the number",
+        block(&after, 1) == &clean_header(90)[..],
+        true
+    );
 }
 
 #[test]
@@ -95,8 +111,16 @@ fn without_a_commit_record_nothing_happens() {
     let mut image = base();
     journal(&mut image, 90, &[(50, 5), (60, 6)], false);
     let after = mounted(image);
-    check!("blocks 50 and 60", (block(&after, 50)[100], block(&after, 60)[100]), (0, 0));
-    check!("the journal is clean", block(&after, 1) == &clean_header(90)[..], true);
+    check!(
+        "blocks 50 and 60",
+        (block(&after, 50)[100], block(&after, 60)[100]),
+        (0, 0)
+    );
+    check!(
+        "the journal is clean",
+        block(&after, 1) == &clean_header(90)[..],
+        true
+    );
 }
 
 #[test]
@@ -105,8 +129,16 @@ fn a_transaction_too_large_for_the_journal_is_refused() {
     let before = fs.device().image().to_vec();
     let got = fs.tx(|fs| (30..45).try_for_each(|n| fs.write_block(n, &filled(1))));
     check!("15 blocks, 14 fit", got, Err(FsError::TxTooBig));
-    check!("the disk is untouched", fs.device().image() == &before[..], true);
-    check!("and the filesystem goes on", fs.tx(|fs| (30..44).try_for_each(|n| fs.write_block(n, &filled(1)))), Ok(()));
+    check!(
+        "the disk is untouched",
+        fs.device().image() == &before[..],
+        true
+    );
+    check!(
+        "and the filesystem goes on",
+        fs.tx(|fs| (30..44).try_for_each(|n| fs.write_block(n, &filled(1)))),
+        Ok(())
+    );
 }
 
 #[test]
@@ -122,7 +154,11 @@ fn a_cut_during_create_gives_before_or_after() {
         let done = fs.create("/new").is_ok();
         let cut = fs.device().post_crash_image(CrashMode::Prefix);
         let got = snapshot(&mut Fs::mount(MemDisk::from_image(cut)).unwrap());
-        check!(format!("after {k} writes: old or new"), got == old || got == new, true);
+        check!(
+            format!("after {k} writes: old or new"),
+            got == old || got == new,
+            true
+        );
         if done {
             check!(format!("after {k} writes: it said done"), got == new, true);
         }
@@ -145,5 +181,9 @@ fn an_image_in_a_real_file() {
     fs.write("/docs/a", 100_000, b"tail").unwrap();
     drop(fs);
     let mut fs = Fs::mount(FileDevice::open(&path.0).unwrap()).unwrap();
-    check!("read after reopening", fs.read("/docs/a", 100_000, 10), Ok(b"tail".to_vec()));
+    check!(
+        "read after reopening",
+        fs.read("/docs/a", 100_000, 10),
+        Ok(b"tail".to_vec())
+    );
 }

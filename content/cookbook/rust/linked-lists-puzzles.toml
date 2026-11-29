@@ -1,0 +1,76 @@
+title = "Linked-list puzzles in Rust"
+module = "Worked questions"
+module_order = 14
+chapter = "Coding and design questions"
+chapter_order = 2
+order = 734
+kind = "recipe"
+lede = "Is a list a palindrome in O(1) space, add two numbers stored as digit lists, group odd and even positions, and find where two lists meet."
+level = "intermediate"
+code = ["examples/interview/linked_lists_puzzles.rs"]
+
+[[sections]]
+heading = "What is in it"
+body = """
+These are the puzzles that combine the basics. The palindrome check reverses half the list, compares, and puts it back. Adding two numbers walks both lists with a carry.
+
+The last question needs shared nodes. With `Box` a node has one owner, so two lists cannot share a tail. Here the lists use `Rc`, and `Rc::ptr_eq` tells you when two cursors stand on the same node.
+
+The palindrome answer reuses `reverse` from the first page; the file carries its own copy.
+
+- **Q11.** Is a linked list a palindrome? O(n) time, O(1) extra space. [Easy] [asked: very common]
+- **Q12.** Add two numbers stored as reversed-digit lists. [Medium] [asked: very common]
+- **Q13.** Group the odd-indexed nodes together followed by the even-indexed nodes. [Medium] [asked: occasional]
+- **Q14.** Find the node where two lists intersect (shared tail). [Easy] [asked: common]
+"""
+
+[[sections]]
+heading = "The whole set"
+body = """
+These questions are one part of a set. Read the parts in this order:
+
+- Q1-Q5: [Linked-list questions in Rust: reverse and merge](/cookbook/p/linked-lists-in-rust)
+- Q6-Q10: [Linked-list questions in Rust: one-pass edits](/cookbook/p/linked-lists-one-pass-edits)
+- Q11-Q14: this page
+- Q15-Q17: [Linked-list questions in Rust that Box cannot hold](/cookbook/p/linked-lists-shapes-beyond-box)
+- Q18-Q19: [Linked-list questions in Rust: Drop and a generic stack](/cookbook/p/linked-lists-stack-and-drop)
+- Q20-Q21: [Doubly linked lists in Rust: Rc and Weak, or an arena](/cookbook/p/linked-lists-with-back-pointers)
+"""
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+<ul class="cb-g-uses"><li>coding interviews (LeetCode-style <code>Option&lt;Box&lt;ListNode&gt;&gt;</code>)</li><li>any code that builds lists</li><li>stacks or deques by hand</li></ul>
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>reversing half a list and putting it back</li><li>digit-by-digit arithmetic with a carry</li><li>shared tails with <code>Rc::ptr_eq</code></li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://www.techinterview.org/post/3233460609/linked-list-interview-patterns/" target="_blank" rel="noreferrer">https://www.techinterview.org/post/3233460609/linked-list-interview-patterns/</a></li><li><a href="https://rust-unofficial.github.io/too-many-lists/" target="_blank" rel="noreferrer">https://rust-unofficial.github.io/too-many-lists/</a></li><li><a href="https://dev.to/seanchen1991/implementing-an-lru-cache-in-rust-33pp" target="_blank" rel="noreferrer">https://dev.to/seanchen1991/implementing-an-lru-cache-in-rust-33pp</a></li><li><a href="https://interviewing.io/rust-interview-questions" target="_blank" rel="noreferrer">https://interviewing.io/rust-interview-questions</a></li><li><a href="https://www.techinterviewhandbook.org/grind75" target="_blank" rel="noreferrer">https://www.techinterviewhandbook.org/grind75</a> See also (unsafe doubly linked list, not rewritten here): examples/unsafe_ffi/nonnull_linked_list.rs</li></ul>
+"""
+
+[[sources]]
+title = "techinterview.org/post/3233460609/linked-list-interview-patterns"
+url = "https://www.techinterview.org/post/3233460609/linked-list-interview-patterns/"
+
+[[sources]]
+title = "rust-unofficial.github.io/too-many-lists"
+url = "https://rust-unofficial.github.io/too-many-lists/"
+
+[[sources]]
+title = "dev.to/seanchen1991/implementing-an-lru-cache-in-rust-33pp"
+url = "https://dev.to/seanchen1991/implementing-an-lru-cache-in-rust-33pp"
+
+[[sources]]
+title = "interviewing.io/rust-interview-questions"
+url = "https://interviewing.io/rust-interview-questions"
+
+[[sources]]
+title = "techinterviewhandbook.org/grind75"
+url = "https://www.techinterviewhandbook.org/grind75"

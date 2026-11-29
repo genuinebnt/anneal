@@ -1,0 +1,66 @@
+title = "Top k and k-way merge questions"
+module = "Worked questions"
+module_order = 14
+chapter = "Coding and design questions"
+chapter_order = 2
+order = 717
+kind = "recipe"
+lede = "Heaps for top k and merging: kth largest, top k frequent, merge k sorted arrays, k closest points, connect ropes."
+level = "intermediate"
+code = ["examples/interview/heaps_top_k_merge_questions.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+A heap always knows its smallest or largest item. That is all you need to keep the best k of a stream.
+
+Kth largest keeps a min-heap of size k, and quickselect is the alternative. Top k frequent counts first. K closest points compares squared distances.
+
+Merging k sorted arrays keeps one head per array in a heap. The page counts comparisons to show why that beats merging one by one. Connect ropes is Huffman's greedy merge.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>top-k dashboards</li><li>k-way merge (external sort</li><li>LSM compaction)</li><li>nearest-neighbour shortlists</li><li>Huffman coding</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://www.techinterviewhandbook.org/grind75" target="_blank" rel="noreferrer">https://www.techinterviewhandbook.org/grind75</a></li><li><a href="https://interviewing.io/rust-interview-questions" target="_blank" rel="noreferrer">https://interviewing.io/rust-interview-questions</a></li><li><a href="https://dev.to/seanchen1991/implementing-an-lru-cache-in-rust-33pp" target="_blank" rel="noreferrer">https://dev.to/seanchen1991/implementing-an-lru-cache-in-rust-33pp</a></li><li><a href="https://rust-unofficial.github.io/too-many-lists/" target="_blank" rel="noreferrer">https://rust-unofficial.github.io/too-many-lists/</a></li><li><a href="https://www.techinterview.org/post/3233460609/linked-list-interview-patterns/" target="_blank" rel="noreferrer">https://www.techinterview.org/post/3233460609/linked-list-interview-patterns/</a></li><li>See also: examples/interview/linked_lists_in_rust.rs (merge k lists on Box lists).</li></ul>
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The questions**
+
+- Q14. Kth largest element: min-heap of size k versus quickselect. [Medium] [asked: very common]
+- Q15. Top k frequent elements: heap and bucket sort. [Medium] [asked: very common]
+- Q16. Merge k sorted arrays: heap with Reverse, divide and conquer, and counting comparisons. [Hard] [asked: very common]
+- Q20. K closest points to the origin. [Medium] [asked: very common]
+- Q21. Connect ropes with minimum total cost (Huffman-like merging). [Medium] [asked: common]
+
+**The stacks, queues and heaps set** shares one question numbering, so a note such as "(Q2)" may point to another page of the set: <a href="/cookbook/p/stacks-parsing-questions">parsing with a stack</a> · <a href="/cookbook/p/stacks-queues-design-questions">designing stacks and queues</a> · <a href="/cookbook/p/stacks-monotonic-deque-questions">monotonic stacks and deques</a> · <b>top k and k-way merge</b> · <a href="/cookbook/p/heaps-streams-scheduling-questions">medians and scheduling</a> · <a href="/cookbook/p/stacks-queues-heaps-questions">building a heap</a>.
+"""
+
+[[sources]]
+title = "techinterviewhandbook.org/grind75"
+url = "https://www.techinterviewhandbook.org/grind75"
+
+[[sources]]
+title = "interviewing.io/rust-interview-questions"
+url = "https://interviewing.io/rust-interview-questions"
+
+[[sources]]
+title = "dev.to/seanchen1991/implementing-an-lru-cache-in-rust-33pp"
+url = "https://dev.to/seanchen1991/implementing-an-lru-cache-in-rust-33pp"
+
+[[sources]]
+title = "rust-unofficial.github.io/too-many-lists"
+url = "https://rust-unofficial.github.io/too-many-lists/"
+
+[[sources]]
+title = "techinterview.org/post/3233460609/linked-list-interview-patterns"
+url = "https://www.techinterview.org/post/3233460609/linked-list-interview-patterns/"

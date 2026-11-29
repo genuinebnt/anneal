@@ -7,17 +7,29 @@ fn sum_all_empty() {
 
 #[test]
 fn all_cancel() {
-    check!(r#"&[1, -1] + &[-1, 1]"#, &Poly(vec![1, -1]) + &Poly(vec![-1, 1]), Poly(vec![]));
+    check!(
+        r#"&[1, -1] + &[-1, 1]"#,
+        &Poly(vec![1, -1]) + &Poly(vec![-1, 1]),
+        Poly(vec![])
+    );
 }
 
 #[test]
 fn zero_plus_zero() {
-    check!(r#"Poly [] + &Poly []"#, Poly(vec![]) + &Poly(vec![]), Poly(vec![]));
+    check!(
+        r#"Poly [] + &Poly []"#,
+        Poly(vec![]) + &Poly(vec![]),
+        Poly(vec![])
+    );
 }
 
 #[test]
 fn longer_right() {
-    check!(r#"[1] + &[0, 0, 0, 4]"#, Poly(vec![1]) + &Poly(vec![0, 0, 0, 4]), Poly(vec![1, 0, 0, 4]));
+    check!(
+        r#"[1] + &[0, 0, 0, 4]"#,
+        Poly(vec![1]) + &Poly(vec![0, 0, 0, 4]),
+        Poly(vec![1, 0, 0, 4])
+    );
 }
 
 #[test]
@@ -38,7 +50,11 @@ fn add_assign_self_copy() {
 
 #[test]
 fn owned_by_value_still_works() {
-    check!(r#"Poly [1] + Poly [2]"#, Poly(vec![1]) + Poly(vec![2]), Poly(vec![3]));
+    check!(
+        r#"Poly [1] + Poly [2]"#,
+        Poly(vec![1]) + Poly(vec![2]),
+        Poly(vec![3])
+    );
 }
 
 #[test]
@@ -50,7 +66,11 @@ fn chained() {
 #[test]
 fn sum_all_many() {
     let ps: Vec<Poly> = (0..1000).map(|_| Poly(vec![1, -1, 2])).collect();
-    check!(r#"sum_all of 1000 copies of [1, -1, 2]"#, sum_all(&ps), Poly(vec![1000, -1000, 2000]));
+    check!(
+        r#"sum_all of 1000 copies of [1, -1, 2]"#,
+        sum_all(&ps),
+        Poly(vec![1000, -1000, 2000])
+    );
 }
 
 #[test]
@@ -104,5 +124,9 @@ fn owned_plus_ref_reuses_the_buffer() {
     let p = Poly(vec![1, 2, 3]);
     let before = p.0.as_ptr();
     let sum = p + &Poly(vec![1, 1]);
-    check!(r#"[1, 2, 3] + &[1, 1]: same buffer as the left side"#, (sum.0.as_ptr() == before, sum), (true, Poly(vec![2, 3, 3])));
+    check!(
+        r#"[1, 2, 3] + &[1, 1]: same buffer as the left side"#,
+        (sum.0.as_ptr() == before, sum),
+        (true, Poly(vec![2, 3, 3]))
+    );
 }

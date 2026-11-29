@@ -1,3 +1,6 @@
+// This bug also trips a deny-by-default clippy lint, and Submit runs clippy first. The lint is allowed
+// here so that `anneal verify` sees a test catch the bug.
+#![allow(clippy::erasing_op)]
 /// The step between two states of the generator.
 const STEP: u64 = 0x9E37_79B9_7F4A_7C15;
 

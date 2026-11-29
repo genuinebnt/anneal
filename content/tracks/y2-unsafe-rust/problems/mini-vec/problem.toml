@@ -30,3 +30,7 @@ text = "Update `len` before running anything that could panic (a `Drop` impl): `
 explanation = "This is `RawVec` plus `Vec` from the standard library in about 100 lines, the same shape as the Rustonomicon's 'Implementing Vec' chapter. The skill it builds is stating an invariant (live prefix, dead suffix, allocation layout) and checking each `unsafe` block against it: that habit is what makes unsafe code in a database buffer pool or a lock-free queue reviewable."
 time = "O(1) amortised push, O(n) insert/remove"
 space = "O(capacity)"
+
+[miri]
+tests = ["miri_grow_edit_and_drop_strings", "miri_zero_sized_and_cleared_vectors"]
+seeds = 1

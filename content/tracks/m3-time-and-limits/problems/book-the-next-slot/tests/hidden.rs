@@ -40,7 +40,11 @@ fn send_times_beyond_the_largest_time() {
     check!("backlog still fits", p.backlog_ms(11), u64::MAX - 1);
     check!("later too", p.book(u64::MAX, 1), Err(u64::MAX));
     let mut q = Pacer::new(5);
-    check!("the last millisecond", q.book(u64::MAX, u64::MAX), Ok(u64::MAX));
+    check!(
+        "the last millisecond",
+        q.book(u64::MAX, u64::MAX),
+        Ok(u64::MAX)
+    );
     check!("backlog is capped", q.backlog_ms(u64::MAX), u64::MAX);
 }
 
@@ -71,7 +75,11 @@ fn matches_a_plan_that_keeps_every_message() {
         let (mut now, mut latest) = (0u64, 0u64);
         let mut calls = format!("max_wait {max_wait}");
         for _ in 0..40 {
-            now = if rng.below(8) == 0 { now.saturating_sub(rng.below(20) as u64) } else { now + rng.below(12) as u64 };
+            now = if rng.below(8) == 0 {
+                now.saturating_sub(rng.below(20) as u64)
+            } else {
+                now + rng.below(12) as u64
+            };
             latest = latest.max(now);
             let free = plan.iter().map(|m| m.1).fold(paused, u64::max);
             let start = free.max(latest);

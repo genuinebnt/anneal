@@ -49,7 +49,11 @@ fn locked_then_unlocked() {
         Err(LoginError::Locked(u)) => u,
         _ => panic!("expected Locked"),
     };
-    check!(r#"three failures, then unlock"#, (locked.failures(), locked.unlock().failures()), (3, 0));
+    check!(
+        r#"three failures, then unlock"#,
+        (locked.failures(), locked.unlock().failures()),
+        (3, 0)
+    );
 }
 
 #[test]
@@ -59,7 +63,11 @@ fn unlocked_user_can_log_in() {
         _ => panic!("expected Locked"),
     };
     let u = locked.unlock();
-    check!(r#"lock, unlock, log in with the right password"#, u.login("pw").ok().map(|u| (u.dashboard(), u.failures())), Some(("dashboard:bob".to_string(), 0)));
+    check!(
+        r#"lock, unlock, log in with the right password"#,
+        u.login("pw").ok().map(|u| (u.dashboard(), u.failures())),
+        Some(("dashboard:bob".to_string(), 0))
+    );
 }
 
 #[test]
@@ -67,43 +75,86 @@ fn change_password() {
     let mut u = user("cyd", "pw").login("pw").ok().unwrap();
     u.change_password("new");
     let u = u.logout();
-    check!(r#"log in, change to "new", log out, log in with old then new"#, outcome(wrong(u.login("pw")).login("new")), ("in", 0));
+    check!(
+        r#"log in, change to "new", log out, log in with old then new"#,
+        outcome(wrong(u.login("pw")).login("new")),
+        ("in", 0)
+    );
 }
 
 #[test]
 fn failures_count_up() {
-    check!(r#"two wrong passwords"#, wrong(wrong(user("ada", "pw").login("a")).login("b")).failures(), 2);
+    check!(
+        r#"two wrong passwords"#,
+        wrong(wrong(user("ada", "pw").login("a")).login("b")).failures(),
+        2
+    );
 }
 
 #[test]
 fn password_is_case_sensitive() {
-    check!(r#"password "PW", login "pw""#, outcome(user("ada", "PW").login("pw")), ("wrong", 1));
+    check!(
+        r#"password "PW", login "pw""#,
+        outcome(user("ada", "PW").login("pw")),
+        ("wrong", 1)
+    );
 }
 
 #[test]
 fn name_in_every_state() {
     let u = user("dora", "p");
-    check!(r#"name() while logged out and in"#, (u.name().as_str().to_string(), u.login("p").ok().map(|u| u.name().clone())), ("dora".to_string(), Username::parse("dora")));
+    check!(
+        r#"name() while logged out and in"#,
+        (
+            u.name().as_str().to_string(),
+            u.login("p").ok().map(|u| u.name().clone())
+        ),
+        ("dora".to_string(), Username::parse("dora"))
+    );
 }
 
 #[test]
 fn length_limits() {
-    check!(r#"3, 16 and 17 characters"#, ["abc", "a234567890123456", "a2345678901234567"].map(|s| Username::parse(s).is_some()), [true, true, false]);
+    check!(
+        r#"3, 16 and 17 characters"#,
+        ["abc", "a234567890123456", "a2345678901234567"].map(|s| Username::parse(s).is_some()),
+        [true, true, false]
+    );
 }
 
 #[test]
 fn non_ascii_rejected() {
-    check!(r#""josé", "ünï", "abc ""#, ["josé", "ünï", "abc "].map(|s| Username::parse(s).is_some()), [false, false, false]);
+    check!(
+        r#""josé", "ünï", "abc ""#,
+        ["josé", "ünï", "abc "].map(|s| Username::parse(s).is_some()),
+        [false, false, false]
+    );
 }
 
 #[test]
 fn empty_and_underscore_start() {
-    check!(r#""", "_ab", "a__""#, ["", "_ab", "a__"].map(|s| Username::parse(s).is_some()), [false, false, true]);
+    check!(
+        r#""", "_ab", "a__""#,
+        ["", "_ab", "a__"].map(|s| Username::parse(s).is_some()),
+        [false, false, true]
+    );
 }
 
 #[test]
 fn zero_cost_states() {
-    check!(r#"size_of User<LoggedOut>, User<LoggedIn>, User<Locked>"#, (std::mem::size_of::<User<LoggedIn>>(), std::mem::size_of::<User<Locked>>(), std::mem::size_of::<LoggedIn>()), (std::mem::size_of::<User<LoggedOut>>(), std::mem::size_of::<User<LoggedOut>>(), 0));
+    check!(
+        r#"size_of User<LoggedOut>, User<LoggedIn>, User<Locked>"#,
+        (
+            std::mem::size_of::<User<LoggedIn>>(),
+            std::mem::size_of::<User<Locked>>(),
+            std::mem::size_of::<LoggedIn>()
+        ),
+        (
+            std::mem::size_of::<User<LoggedOut>>(),
+            std::mem::size_of::<User<LoggedOut>>(),
+            0
+        )
+    );
 }
 
 enum Any {
@@ -177,7 +228,12 @@ fn random_usernames_vs_rules() {
         let b = s.as_bytes();
         let want = (3..=16).contains(&b.len())
             && b[0].is_ascii_lowercase()
-            && b.iter().all(|&c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'_');
-        check!(format!("{s:?}"), Username::parse(&s).map(|u| u.as_str().to_string()), want.then(|| s.clone()));
+            && b.iter()
+                .all(|&c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'_');
+        check!(
+            format!("{s:?}"),
+            Username::parse(&s).map(|u| u.as_str().to_string()),
+            want.then(|| s.clone())
+        );
     }
 }

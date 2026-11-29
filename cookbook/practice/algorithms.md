@@ -4,7 +4,7 @@ How to use this page: run the recipe first (`cargo run --release --example <name
 Every task names something you can check: an oracle, a measured exponent or a counterexample. If you cannot say how you would know you are right, you have not finished the task.
 Order: [S] about 30 minutes, [M] about 2 hours, [A] a weekend evening or more. No solutions are given here; write the brute-force oracle BEFORE the clever version.
 
-Note on FlowForge: the graph recipes touch ideas used by your stages (topological order, cycle detection, critical path). Attempt your stage first; use these recipes afterwards to compare designs, never to copy.
+Note on your own project: the graph recipes touch ideas a workflow engine needs (topological order, cycle detection, critical path). Attempt your own version first; use these recipes afterwards to compare designs, never to copy.
 
 Differential-testing loop used throughout: seeded xorshift generates small random inputs, `fast(x) == oracle(x)` for thousands of seeds, and on failure you print the seed and shrink the input by hand (or see `dev_tools/shrinking`).
 
@@ -148,7 +148,7 @@ Differential-testing loop used throughout: seeded xorshift generates small rando
 
 ## dp_count_paths
 
-Attempt your own FlowForge stage before this one; this recipe only shows the memo-vs-table SHAPE on a different domain.
+Attempt your own version before this one; this recipe only shows the memo-vs-table SHAPE on a different domain.
 
 **Prove you got it**
 1. Both `routes_top_down` and `routes_bottom_up` compute the same numbers. Name the order requirement of the bottom-up version and what input makes top-down overflow the call stack.
@@ -227,7 +227,7 @@ Attempt your own FlowForge stage before this one; this recipe only shows the mem
 - [M] Return the actual coins and prove minimality with a brute-force enumerator for amounts <= 60.
 - [A] Reproduce the three DP styles (top-down HashMap, top-down Vec, bottom-up) on a problem of your own (e.g. minimum number of perfect squares summing to n) and benchmark each at n = 10^4 .. 10^6 with `criterion`-style repeated timing.
 
-**Use in**: first-pass DP for any "minimum count" question. Compare with `interview/dp_and_backtracking_questions` (Coin Change).
+**Use in**: first-pass DP for any "minimum count" question. Compare with `interview/dp_knapsack_coin_change_questions` (Coin Change).
 
 **Pitfall**: using `usize::MAX` as infinity and then adding 1 to it. Use `Option` or a sentinel like `amount + 1`.
 
@@ -269,7 +269,7 @@ Attempt your own FlowForge stage before this one; this recipe only shows the mem
 
 ## index_graph
 
-Attempt your FlowForge stage before this one; the recipe uses BFS on a transit map precisely so it does not give the stage away.
+Attempt your own version before this one; the recipe uses BFS on a transit map precisely so it does not give your solution away.
 
 **Prove you got it**
 1. What is the type of `StopId` and why a newtype rather than a bare `usize`? Write a one-line misuse the compiler now rejects.
@@ -441,7 +441,7 @@ Attempt your FlowForge stage before this one; the recipe uses BFS on a transit m
 
 ## tarjan_scc
 
-Attempt your FlowForge cycle-detection stage first; Tarjan is the post-hoc generalisation.
+Attempt your own cycle detection first; Tarjan is the post-hoc generalisation.
 
 **Prove you got it**
 1. Why is the SCC condensation always a DAG? Give the one-line contradiction argument.
@@ -552,7 +552,7 @@ Attempt your FlowForge cycle-detection stage first; Tarjan is the post-hoc gener
 **Try next**
 - [S] Add the closed-versus-open interval toggle to a booking checker and write the 4 boundary cases (touching at one point) with expected answers.
 - [M] Implement weighted interval scheduling with DP and show the greedy-by-weight failure; oracle: brute force over subsets for n <= 15.
-- [A] Build a meeting-room allocator over a real calendar export (ICS) and verify against `rooms_sweep` depth; compare to `interview/stacks_queues_heaps_questions` Q259.
+- [A] Build a meeting-room allocator over a real calendar export (ICS) and verify against `rooms_sweep` depth; compare to `interview/heaps_streams_scheduling_questions` Q19.
 
 **Use in**: schedulers, calendars, Huffman coding (`encoding_compression/compression_lz77_huffman`). Real: [petgraph](https://github.com/petgraph/petgraph) Kruskal-style greedy MST.
 
@@ -571,7 +571,7 @@ Attempt your FlowForge cycle-detection stage first; Tarjan is the post-hoc gener
 - [M] Implement merge path partitioning to split merging of two arrays across 4 threads; assert the concatenation equals the sequential merge.
 - [A] Merge 64 sorted files of 10^6 records each from disk with block buffers; report IO counts for different buffer sizes and relate to `algorithms/sorting_networks_external_sort`.
 
-**Use in**: LSM compaction, external sort, log merging. Real: [extsort-rs](https://github.com/appaquet/extsort-rs) and std `BinaryHeap`-based merges; related interview file `interview/stacks_queues_heaps_questions` (Q256).
+**Use in**: LSM compaction, external sort, log merging. Real: [extsort-rs](https://github.com/appaquet/extsort-rs) and std `BinaryHeap`-based merges; related interview file `interview/heaps_top_k_merge_questions` (Q16, merge k sorted arrays).
 
 **Pitfall**: not stabilising ties by source index, so equal keys swap order between runs.
 

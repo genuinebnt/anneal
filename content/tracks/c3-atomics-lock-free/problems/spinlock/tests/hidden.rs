@@ -2,22 +2,62 @@ use solution::*;
 
 #[test]
 fn get_mut_without_locking() {
-    check!(r#"&mut access"#, { let mut l = SpinLock::new(1); *l.get_mut() = 8; l.into_inner() }, 8);
+    check!(
+        r#"&mut access"#,
+        {
+            let mut l = SpinLock::new(1);
+            *l.get_mut() = 8;
+            l.into_inner()
+        },
+        8
+    );
 }
 
 #[test]
 fn try_lock_guard_gives_access() {
-    check!(r#"try_lock succeeds and mutates"#, { let l = SpinLock::new(1); if let Some(mut g) = l.try_lock() { *g = 6; } let v = *l.lock(); v }, 6);
+    check!(
+        r#"try_lock succeeds and mutates"#,
+        {
+            let l = SpinLock::new(1);
+            if let Some(mut g) = l.try_lock() {
+                *g = 6;
+            }
+            let v = *l.lock();
+            v
+        },
+        6
+    );
 }
 
 #[test]
 fn two_locks_independent() {
-    check!(r#"holding one does not block the other"#, { let a = SpinLock::new(1); let b = SpinLock::new(2); let _ga = a.lock(); let v = *b.lock(); v }, 2);
+    check!(
+        r#"holding one does not block the other"#,
+        {
+            let a = SpinLock::new(1);
+            let b = SpinLock::new(2);
+            let _ga = a.lock();
+            let v = *b.lock();
+            v
+        },
+        2
+    );
 }
 
 #[test]
 fn guard_derefs_to_methods() {
-    check!(r#"vec methods through the guard"#, { let l = SpinLock::new(Vec::new()); l.lock().push(3); l.lock().push(4); let n = l.lock().len(); let second = l.lock()[1]; (n, second) }, (2, 4));
+    check!(
+        r#"vec methods through the guard"#,
+        {
+            let l = SpinLock::new(Vec::new());
+            l.lock().push(3);
+            l.lock().push(4);
+            let n = l.lock().len();
+            let second = l.lock()[1];
+            (n, second)
+        },
+        (2, 4)
+    );
 }
 
 #[test]
@@ -52,7 +92,11 @@ fn plain_counter_is_exact_across_threads() {
         h.join().unwrap();
     }
     let total = *l.lock();
-    check!("8 threads x 50000 increments of a plain u64", total, 400_000);
+    check!(
+        "8 threads x 50000 increments of a plain u64",
+        total,
+        400_000
+    );
 }
 
 #[test]
@@ -79,7 +123,11 @@ fn long_critical_sections_stay_exclusive() {
         .collect();
     let torn: u32 = hs.into_iter().map(|h| h.join().unwrap()).sum();
     let g = l.lock();
-    check!("4 threads, two-step updates", (torn, g.0, g.1), (0, 80_000, 80_000));
+    check!(
+        "4 threads, two-step updates",
+        (torn, g.0, g.1),
+        (0, 80_000, 80_000)
+    );
 }
 
 #[test]
@@ -108,7 +156,11 @@ fn try_lock_contention_never_double_grants() {
         })
         .collect();
     let got: u32 = hs.into_iter().map(|h| h.join().unwrap()).sum();
-    check!("six threads try_lock in a loop: overlapping holders", overlap.load(Ordering::SeqCst), 0);
+    check!(
+        "six threads try_lock in a loop: overlapping holders",
+        overlap.load(Ordering::SeqCst),
+        0
+    );
     assert!(got > 0, "nobody ever got the lock");
 }
 
@@ -145,8 +197,36 @@ fn not_sync_or_send_for_the_wrong_types() {
     // An Rc inside the lock could be cloned under the lock and the clone kept, so it must stay on one thread.
     check!(
         "(SpinLock<Rc<u8>>: Sync, SpinLock<Rc<u8>>: Send, SpinLock<Cell<u32>>: Sync)",
-        (Is::<SpinLock<Rc<u8>>>::SYNC, Is::<SpinLock<Rc<u8>>>::SEND, Is::<SpinLock<Cell<u32>>>::SYNC),
+        (
+            Is::<SpinLock<Rc<u8>>>::SYNC,
+            Is::<SpinLock<Rc<u8>>>::SEND,
+            Is::<SpinLock<Cell<u32>>>::SYNC
+        ),
         (false, false, true)
+    );
+}
+
+#[test]
+fn miri_writes_under_the_lock_reach_the_next_holder() {
+    // A String pushed under the lock by one thread is read whole by another: unlocking must publish it.
+    let l = std::sync::Arc::new(SpinLock::new(String::new()));
+    let writer = {
+        let l = l.clone();
+        std::thread::spawn(move || l.lock().push_str("written"))
+    };
+    let seen = loop {
+        if let Some(g) = l.try_lock() {
+            if !g.is_empty() {
+                break g.clone();
+            }
+        }
+        std::hint::spin_loop();
+    };
+    writer.join().unwrap();
+    check!(
+        "a String pushed by another thread, read after try_lock",
+        seen,
+        "written".to_string()
     );
 }
 
@@ -156,7 +236,10 @@ fn guard_is_sync_only_for_sync_values() {
     // `&Guard` derefs to `&T`, so sharing a guard between threads shares `&T`: that needs `T: Sync`.
     check!(
         "(Guard<Cell<u32>>: Sync, Guard<u64>: Sync)",
-        (Is::<Guard<'static, Cell<u32>>>::SYNC, Is::<Guard<'static, u64>>::SYNC),
+        (
+            Is::<Guard<'static, Cell<u32>>>::SYNC,
+            Is::<Guard<'static, u64>>::SYNC
+        ),
         (false, true)
     );
 }

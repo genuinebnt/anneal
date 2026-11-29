@@ -12,7 +12,7 @@ code = ["examples/perf/bench_harness.rs"]
 [[sections]]
 heading = "Where you would use it"
 body = """
-stage 8 and every "is this faster?" question.
+every "is this faster?" question.
 """
 
 [[sections]]

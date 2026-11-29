@@ -1,13 +1,41 @@
-title = "Intervals greedy bit questions"
+title = "Interval questions in Rust: merge, insert, rooms and arrows"
 module = "Worked questions"
 module_order = 14
 chapter = "Coding and design questions"
 chapter_order = 2
-order = 678
+order = 709
 kind = "recipe"
-lede = "interval, greedy and bit-manipulation interview questions in Rust (sort + sweep, exchange arguments, XOR/mask tricks), each checked against a brute-force oracle."
+lede = "Merge intervals, insert one into a sorted list, remove the fewest to stop overlaps, count meeting rooms and burst balloons with the fewest arrows."
 level = "intermediate"
 code = ["examples/interview/intervals_greedy_bit_questions.rs"]
+
+[[sections]]
+heading = "What is in it"
+body = """
+Interval questions almost always start the same way: sort, then sweep. Sort by start to merge and insert. Sort by end to keep the most intervals or shoot the fewest arrows.
+
+The interesting part is the proof. Why does sorting by end give the optimum? An exchange argument: any optimal answer can be changed, one step at a time, into the greedy one without getting worse.
+
+Every answer is checked against a brute-force oracle on seeded random intervals. The other pages of this set cover sweeps, greedy choices and bit tricks.
+
+- **Q1.** Merge intervals (LC 56): given a list of [start, end] intervals, merge all overlapping ones. [Medium] [asked: very common]
+- **Q2.** Insert interval (LC 57): insert a new interval into a sorted, non-overlapping list and merge if needed. [Medium] [asked: very common]
+- **Q3.** Non-overlapping intervals (LC 435): the minimum number of intervals to remove so the rest do not overlap. [Medium] [asked: common]
+- **Q4.** Meeting rooms I and II (LC 252, 253): can one person attend all meetings, and how many rooms are needed? [Medium] [asked: very common]
+- **Q5.** Minimum number of arrows to burst balloons (LC 452). [Medium] [asked: common]
+"""
+
+[[sections]]
+heading = "The whole set"
+body = """
+These questions are one part of a set. Read the parts in this order:
+
+- Q1-Q5: this page
+- Q6-Q9: [Interval questions in Rust: sweeps](/cookbook/p/intervals-sweep-questions)
+- Q10-Q14: [Greedy questions in Rust: jump game to candy](/cookbook/p/jump-game-and-greedy-questions)
+- Q15-Q22: [Bit-manipulation questions in Rust: the key tricks](/cookbook/p/key-bit-tricks-questions)
+- Q23-Q30: [Bit-manipulation questions in Rust, part two, and two Rust pitfalls](/cookbook/p/key-bit-tricks-with-rust-pitfalls)
+"""
 
 [[sections]]
 heading = "Where you would use it"
@@ -18,13 +46,13 @@ body = """
 [[sections]]
 heading = "Common uses"
 body = """
-<ul class="cb-g-uses"><li>calendar and meeting-room booking</li><li>merging log or time windows</li><li>capacity planning (car pooling, rooms)</li><li>schedulers and cooldown queues</li><li>parity/checksum and flag fields</li><li>subset enumeration</li><li>UTF-8 and varint decoders</li></ul>
+<ul class="cb-g-uses"><li>calendar and meeting-room booking</li><li>merging log or time windows</li><li>activity selection</li><li>counting the rooms a schedule needs</li></ul>
 """
 
 [[sections]]
 heading = "Further reading"
 body = """
-<ul class="cb-g-reading"><li><a href="https://www.techinterviewhandbook.org/grind75" target="_blank" rel="noreferrer">https://www.techinterviewhandbook.org/grind75</a> (confirmed reachable, HTTP 200)</li><li><a href="https://neetcode.io/practice" target="_blank" rel="noreferrer">https://neetcode.io/practice</a> (HTTP 200)</li><li><a href="https://graphics.stanford.edu/~seander/bithacks.html" target="_blank" rel="noreferrer">https://graphics.stanford.edu/~seander/bithacks.html</a></li><li><a href="https://doc.rust-lang.org/std/primitive.u32.html" target="_blank" rel="noreferrer">https://doc.rust-lang.org/std/primitive.u32.html</a></li><li><a href="https://doc.rust-lang.org/std/primitive.slice.html#method.sort_by_key" target="_blank" rel="noreferrer">https://doc.rust-lang.org/std/primitive.slice.html#method.sort_by_key</a> FREQUENCY TAGS ARE EDITORIAL JUDGMENT: the LeetCode problem-list pages answered HTTP 403 to curl, so per-company counts could not be confirmed</li><li>The question SELECTION follows the interval/greedy/bit sections of the Grind 75 and NeetCode lists linked above (pages reachable</li><li>the exact membership of each problem was not machine-checked)</li><li>and <code>[asked: ...]</code> is my own estimate</li><li>See also: examples/algorithms/greedy_and_interval_algorithms.rs (the proofs and counterexamples behind these)</li><li>examples/algorithms/bit_manipulation_real_world.rs and bit_tricks.rs (the bit toolbox)</li><li>examples/interview/stacks_queues_heaps_questions.rs (Q18/Q19 task scheduler and meeting rooms with heaps)</li><li>examples/interview/tries_advanced_questions.rs (Maximum XOR lives there, deliberately not here)</li></ul>
+<ul class="cb-g-reading"><li><a href="https://www.techinterviewhandbook.org/grind75" target="_blank" rel="noreferrer">https://www.techinterviewhandbook.org/grind75</a> (confirmed reachable, HTTP 200)</li><li><a href="https://neetcode.io/practice" target="_blank" rel="noreferrer">https://neetcode.io/practice</a> (HTTP 200)</li><li><a href="https://graphics.stanford.edu/~seander/bithacks.html" target="_blank" rel="noreferrer">https://graphics.stanford.edu/~seander/bithacks.html</a></li><li><a href="https://doc.rust-lang.org/std/primitive.u32.html" target="_blank" rel="noreferrer">https://doc.rust-lang.org/std/primitive.u32.html</a></li><li><a href="https://doc.rust-lang.org/std/primitive.slice.html#method.sort_by_key" target="_blank" rel="noreferrer">https://doc.rust-lang.org/std/primitive.slice.html#method.sort_by_key</a> FREQUENCY TAGS ARE EDITORIAL JUDGMENT: the LeetCode problem-list pages answered HTTP 403 to curl, so per-company counts could not be confirmed</li><li>The question SELECTION follows the interval/greedy/bit sections of the Grind 75 and NeetCode lists linked above (pages reachable</li><li>the exact membership of each problem was not machine-checked)</li><li>and <code>[asked: ...]</code> is my own estimate</li><li>See also: examples/algorithms/greedy_and_interval_algorithms.rs (the proofs and counterexamples behind these)</li><li>examples/algorithms/bit_manipulation_real_world.rs and bit_tricks.rs (the bit toolbox)</li><li>examples/interview/heaps_streams_scheduling_questions.rs (Q18/Q19 task scheduler and meeting rooms with heaps)</li><li>examples/interview/tries_advanced_questions.rs (Maximum XOR lives there, deliberately not here)</li></ul>
 """
 
 [[sources]]

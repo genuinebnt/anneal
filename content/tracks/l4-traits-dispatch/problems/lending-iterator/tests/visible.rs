@@ -16,25 +16,45 @@ fn prefix_sums() {
     while let Some(w) = it.next() {
         w[1] += w[0];
     }
-    check!(r#"windows of 2 over [1, 2, 3, 4], w[1] += w[0]"#, v, vec![1, 3, 6, 10]);
+    check!(
+        r#"windows of 2 over [1, 2, 3, 4], w[1] += w[0]"#,
+        v,
+        vec![1, 3, 6, 10]
+    );
 }
 
 #[test]
 fn window_count() {
-    check!(r#"count(windows_mut(&mut [0; 5], 3))"#, count(windows_mut(&mut [0; 5], 3)), 3);
+    check!(
+        r#"count(windows_mut(&mut [0; 5], 3))"#,
+        count(windows_mut(&mut [0; 5], 3)),
+        3
+    );
 }
 
 #[test]
 fn too_big() {
-    check!(r#"count(windows_mut(&mut [1, 2], 3))"#, count(windows_mut(&mut [1, 2], 3)), 0);
+    check!(
+        r#"count(windows_mut(&mut [1, 2], 3))"#,
+        count(windows_mut(&mut [1, 2], 3)),
+        0
+    );
 }
 
 #[test]
 fn upper() {
-    check!(r#"upper_lines(" ab\ncd ")"#, collect_upper(" ab\ncd "), vec!["AB", "CD"]);
+    check!(
+        r#"upper_lines(" ab\ncd ")"#,
+        collect_upper(" ab\ncd "),
+        vec!["AB", "CD"]
+    );
 }
 
 #[test]
 fn upper_count() {
-    check!(r#"count(upper_lines("a\nb\nc"))"#, count(upper_lines("a\nb\nc")), 3);
+    check!(
+        r#"count(upper_lines("a\nb\nc"))"#,
+        count(upper_lines("a\nb\nc")),
+        3
+    );
 }

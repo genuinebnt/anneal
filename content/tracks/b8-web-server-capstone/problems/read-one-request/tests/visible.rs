@@ -15,10 +15,18 @@ fn parse(bytes: &[u8]) -> Parsed {
 fn whole(bytes: &[u8]) -> Request {
     match parse(bytes) {
         Parsed::Done(request, used) => {
-            assert_eq!(used, bytes.len(), "bytes used by {:?}", String::from_utf8_lossy(bytes));
+            assert_eq!(
+                used,
+                bytes.len(),
+                "bytes used by {:?}",
+                String::from_utf8_lossy(bytes)
+            );
             request
         }
-        other => panic!("expected a whole request from {:?}, got {other:?}", String::from_utf8_lossy(bytes)),
+        other => panic!(
+            "expected a whole request from {:?}, got {other:?}",
+            String::from_utf8_lossy(bytes)
+        ),
     }
 }
 
@@ -28,7 +36,14 @@ fn bad(status: u16, bytes: &[u8]) {
         Parsed::Bad(e) => Some(e.status()),
         _ => None,
     };
-    check!(format!("{:?}", String::from_utf8_lossy(&bytes[..bytes.len().min(200)])), got, Some(status));
+    check!(
+        format!(
+            "{:?}",
+            String::from_utf8_lossy(&bytes[..bytes.len().min(200)])
+        ),
+        got,
+        Some(status)
+    );
 }
 
 /// A request built by hand, for calling handlers directly.
@@ -39,7 +54,10 @@ fn request(method: &str, path: &str, headers: &[(&str, &str)]) -> Request {
         path: path.to_string(),
         query: String::new(),
         minor: 1,
-        headers: headers.iter().map(|(k, v)| (k.to_ascii_lowercase(), v.to_string())).collect(),
+        headers: headers
+            .iter()
+            .map(|(k, v)| (k.to_ascii_lowercase(), v.to_string()))
+            .collect(),
         body: Vec::new(),
     }
 }
@@ -47,20 +65,45 @@ fn request(method: &str, path: &str, headers: &[(&str, &str)]) -> Request {
 #[test]
 fn a_simple_get() {
     let r = whole(b"GET /hello HTTP/1.1\r\nHost: example\r\n\r\n");
-    check!("GET /hello", (r.method.as_str(), r.path.as_str(), r.query.as_str(), r.minor, r.body.len()), ("GET", "/hello", "", 1, 0));
+    check!(
+        "GET /hello",
+        (
+            r.method.as_str(),
+            r.path.as_str(),
+            r.query.as_str(),
+            r.minor,
+            r.body.len()
+        ),
+        ("GET", "/hello", "", 1, 0)
+    );
 }
 
 #[test]
 fn headers_are_lower_cased_and_trimmed() {
     let r = whole(b"GET / HTTP/1.1\r\nHost:  a.example \r\nX-Tag:\tone\r\n\r\n");
-    check!("two headers", r.headers.clone(), vec![("host".to_string(), "a.example".to_string()), ("x-tag".to_string(), "one".to_string())]);
-    check!("lookup in any case", (r.header("X-TAG"), r.header("x-tag"), r.header("missing")), (Some("one"), Some("one"), None));
+    check!(
+        "two headers",
+        r.headers.clone(),
+        vec![
+            ("host".to_string(), "a.example".to_string()),
+            ("x-tag".to_string(), "one".to_string())
+        ]
+    );
+    check!(
+        "lookup in any case",
+        (r.header("X-TAG"), r.header("x-tag"), r.header("missing")),
+        (Some("one"), Some("one"), None)
+    );
 }
 
 #[test]
 fn the_query_is_split_off_at_the_first_question_mark() {
     let r = whole(b"GET /find?q=a?b&x=1 HTTP/1.1\r\nHost: h\r\n\r\n");
-    check!("/find?q=a?b&x=1", (r.path.as_str(), r.query.as_str()), ("/find", "q=a?b&x=1"));
+    check!(
+        "/find?q=a?b&x=1",
+        (r.path.as_str(), r.query.as_str()),
+        ("/find", "q=a?b&x=1")
+    );
 }
 
 #[test]

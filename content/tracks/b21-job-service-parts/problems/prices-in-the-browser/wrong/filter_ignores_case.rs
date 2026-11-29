@@ -87,7 +87,10 @@ async fn stream_prices(
         loop {
             let event = match receiver.recv().await {
                 Ok(quote) => {
-                    if wanted.as_ref().is_some_and(|w| !w.eq_ignore_ascii_case(&quote.symbol)) {
+                    if wanted
+                        .as_ref()
+                        .is_some_and(|w| !w.eq_ignore_ascii_case(&quote.symbol))
+                    {
                         continue;
                     }
                     let data = json!({"symbol": quote.symbol, "cents": quote.cents});

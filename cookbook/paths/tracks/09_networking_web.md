@@ -43,4 +43,4 @@ About 4 weeks.
 | 3.7 | [`http_client_resilience`](../../examples/web/http_client_resilience.rs) · advanced | Timeouts/retries. |
 | 3.8 | [`reverse_proxy_load_balancer`](../../examples/web/reverse_proxy_load_balancer.rs) · advanced | Proxying. |
 | 3.9 | [`webhooks_signatures`](../../examples/web/webhooks_signatures.rs) · advanced | Verify callbacks. |
-| 3.10 | [`job_service_axum`](../../examples/capstones/job_service_axum.rs) · capstone | Capstone. |
+| 3.10 | [`job_service_axum`](../../crates/cb-job-service-axum/) · capstone | Capstone. |

@@ -13,7 +13,8 @@ impl Model {
         let (w, k) = (self.window, now / self.window);
         let count = |i: u64| self.admitted.iter().filter(|&&t| t / w == i).count() as u128;
         let previous = if k == 0 { 0 } else { count(k - 1) };
-        previous * u128::from(w - now % w) + (count(k) + 1) * u128::from(w) <= self.limit * u128::from(w)
+        previous * u128::from(w - now % w) + (count(k) + 1) * u128::from(w)
+            <= self.limit * u128::from(w)
     }
     fn check(&mut self, now: u64) -> bool {
         self.latest = self.latest.max(now);
@@ -83,16 +84,29 @@ fn random_calls_match_the_rule_over_a_full_log() {
         let limit = rng.below(7) as u32;
         let window = 1 + rng.below(20) as u64;
         let mut c = SlidingCounter::new(limit, window);
-        let mut m = Model { limit: limit.into(), window, latest: 0, admitted: Vec::new() };
+        let mut m = Model {
+            limit: limit.into(),
+            window,
+            latest: 0,
+            admitted: Vec::new(),
+        };
         let mut now = 0u64;
         let mut calls = format!("limit {limit}, window {window}: check at");
         for _ in 0..40 {
-            now = if rng.below(9) == 0 { now.saturating_sub(rng.below(25) as u64) } else { now + rng.below(7) as u64 };
+            now = if rng.below(9) == 0 {
+                now.saturating_sub(rng.below(25) as u64)
+            } else {
+                now + rng.below(7) as u64
+            };
             if rng.below(3) == 0 {
                 m.latest = m.latest.max(now);
                 // by definition: the first time at or after now that would pass (two whole windows always suffice)
                 let want = (0..=2 * window).find(|d| m.would_pass(m.latest + d));
-                check!(format!("{calls}; retry_after_ms({now})"), c.retry_after_ms(now), want);
+                check!(
+                    format!("{calls}; retry_after_ms({now})"),
+                    c.retry_after_ms(now),
+                    want
+                );
             } else {
                 calls += &format!(" {now}");
                 check!(&calls, c.check(now), m.check(now));

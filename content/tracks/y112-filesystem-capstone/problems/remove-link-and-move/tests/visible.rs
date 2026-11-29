@@ -1,7 +1,11 @@
 use solution::*;
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-const GEOMETRY: Geometry = Geometry { total_blocks: 512, inode_count: 128, journal_blocks: 32 };
+const GEOMETRY: Geometry = Geometry {
+    total_blocks: 512,
+    inode_count: 128,
+    journal_blocks: 32,
+};
 
 fn new_fs() -> Fs<MemDisk> {
     Fs::mkfs(MemDisk::new(512), &GEOMETRY).unwrap()
@@ -24,7 +28,9 @@ fn audit(fs: &mut Fs<MemDisk>) -> Result<(), String> {
     while let Some((path, parent)) = queue.pop() {
         let here = fs.stat(&path).map_err(|e| format!("stat {path}: {e}"))?;
         owned.insert(here.ino, here.blocks);
-        if fs.lookup(here.ino, "..") != Ok(Some(parent)) || fs.lookup(here.ino, ".") != Ok(Some(here.ino)) {
+        if fs.lookup(here.ino, "..") != Ok(Some(parent))
+            || fs.lookup(here.ino, ".") != Ok(Some(here.ino))
+        {
             return Err(format!("{path}: wrong '.' or '..'"));
         }
         let mut subdirs = 0;
@@ -43,7 +49,10 @@ fn audit(fs: &mut Fs<MemDisk>) -> Result<(), String> {
             }
         }
         if here.nlink != 2 + subdirs {
-            return Err(format!("{path}: {} links with {subdirs} subdirectories", here.nlink));
+            return Err(format!(
+                "{path}: {} links with {subdirs} subdirectories",
+                here.nlink
+            ));
         }
     }
     if let Some((n, (stored, found))) = file_names.iter().find(|(_, (a, b))| a != b) {
@@ -89,14 +98,25 @@ fn unlink_gives_everything_back() {
     check!("unlink", fs.unlink("/f"), Ok(()));
     check!("gone", fs.stat("/f"), Err(FsError::NotFound));
     check!("the tree is consistent", audit(&mut fs), Ok(()));
-    check!("free blocks (the root keeps its one)", fs.free_blocks(), Ok(free));
+    check!(
+        "free blocks (the root keeps its one)",
+        fs.free_blocks(),
+        Ok(free)
+    );
 }
 
 #[test]
 fn a_file_lives_while_it_has_a_name() {
     let mut fs = tree();
     check!("link", fs.link("/a/f", "/x/h"), Ok(()));
-    check!("two links, one inode", (links(&mut fs, "/x/h"), ino(&mut fs, "/x/h") == ino(&mut fs, "/a/f")), (2, true));
+    check!(
+        "two links, one inode",
+        (
+            links(&mut fs, "/x/h"),
+            ino(&mut fs, "/x/h") == ino(&mut fs, "/a/f")
+        ),
+        (2, true)
+    );
     fs.write("/x/h", 1, b"X").unwrap();
     check!("unlink the first name", fs.unlink("/a/f"), Ok(()));
     check!("still there", fs.read("/x/h", 0, 10), Ok(b"fX".to_vec()));
@@ -119,7 +139,11 @@ fn moving_a_directory_takes_its_contents() {
     check!("rename", fs.rename("/a/b", "/x/b2"), Ok(()));
     check!("old name", fs.stat("/a/b"), Err(FsError::NotFound));
     check!("'..' follows", fs.resolve("/x/b2/.."), fs.resolve("/x"));
-    check!("links of /a and /x", (links(&mut fs, "/a"), links(&mut fs, "/x")), (2, 3));
+    check!(
+        "links of /a and /x",
+        (links(&mut fs, "/a"), links(&mut fs, "/x")),
+        (2, 3)
+    );
     check!("consistent", audit(&mut fs), Ok(()));
 }
 

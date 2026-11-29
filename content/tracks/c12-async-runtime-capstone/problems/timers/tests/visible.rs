@@ -110,7 +110,11 @@ fn nothing_fires_before_the_clock_moves() {
     let rt = LocalRuntime::new();
     let log = sleepers(&rt, &[10, 20]);
     rt.run_until_stalled();
-    check!("waiting", (lines(&log), rt.pending_timers()), (Vec::<String>::new(), 2));
+    check!(
+        "waiting",
+        (lines(&log), rt.pending_timers()),
+        (Vec::<String>::new(), 2)
+    );
 }
 
 #[test]
@@ -120,7 +124,14 @@ fn timers_fire_in_deadline_order() {
     rt.run_until_stalled();
     rt.clock().advance(ms(100));
     rt.run_until_stalled();
-    check!("by deadline", lines(&log), vec!["1", "2", "0"].into_iter().map(String::from).collect::<Vec<_>>());
+    check!(
+        "by deadline",
+        lines(&log),
+        vec!["1", "2", "0"]
+            .into_iter()
+            .map(String::from)
+            .collect::<Vec<_>>()
+    );
 }
 
 #[test]
@@ -166,7 +177,14 @@ fn interval_ticks_in_bursts_when_late() {
     check!("the first tick at once", lines(&log), vec!["0".to_string()]);
     rt.clock().advance(ms(35));
     rt.run_until_stalled();
-    check!("three late ticks", lines(&log), vec!["0", "10", "20", "30"].into_iter().map(String::from).collect::<Vec<_>>());
+    check!(
+        "three late ticks",
+        lines(&log),
+        vec!["0", "10", "20", "30"]
+            .into_iter()
+            .map(String::from)
+            .collect::<Vec<_>>()
+    );
 }
 
 #[test]

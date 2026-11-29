@@ -15,7 +15,14 @@ struct Checked {
 
 impl Checked {
     fn new(fan: usize, limit: usize) -> Checked {
-        Checked { fan, limit, nodes: BTreeMap::new(), next: 1, reads: Cell::new(0), allowed: Cell::new(u64::MAX) }
+        Checked {
+            fan,
+            limit,
+            nodes: BTreeMap::new(),
+            next: 1,
+            reads: Cell::new(0),
+            allowed: Cell::new(u64::MAX),
+        }
     }
     /// Reads made by `call`, which may make at most `budget`.
     fn reads_of<T>(&mut self, budget: u64, call: impl FnOnce(&mut Checked) -> T) -> (T, u64) {
@@ -41,23 +48,39 @@ impl Pool for Checked {
         Some(id)
     }
     fn free(&mut self, node: NodeId) {
-        assert!(self.nodes.remove(&node).is_some(), "node {node} is not in use: freed twice?");
+        assert!(
+            self.nodes.remove(&node).is_some(),
+            "node {node} is not in use: freed twice?"
+        );
     }
     fn get(&self, node: NodeId, slot: usize) -> u32 {
         self.reads.set(self.reads.get() + 1);
-        assert!(self.allowed.get() > 0, "too many reads: see the limits in the statement");
+        assert!(
+            self.allowed.get() > 0,
+            "too many reads: see the limits in the statement"
+        );
         self.allowed.set(self.allowed.get() - 1);
-        self.nodes.get(&node).unwrap_or_else(|| panic!("node {node} is not in use"))[slot]
+        self.nodes
+            .get(&node)
+            .unwrap_or_else(|| panic!("node {node} is not in use"))[slot]
     }
     fn set(&mut self, node: NodeId, slot: usize, value: u32) {
-        self.nodes.get_mut(&node).unwrap_or_else(|| panic!("node {node} is not in use"))[slot] = value;
+        self.nodes
+            .get_mut(&node)
+            .unwrap_or_else(|| panic!("node {node} is not in use"))[slot] = value;
     }
 }
 
 /// How many nodes a tree needs to hold values at exactly these indices.
 fn needed(fan: u64, levels: u32, indices: impl Iterator<Item = u64> + Clone) -> usize {
     (1..=levels)
-        .map(|height| indices.clone().map(|i| i / fan.pow(height)).collect::<BTreeSet<u64>>().len())
+        .map(|height| {
+            indices
+                .clone()
+                .map(|i| i / fan.pow(height))
+                .collect::<BTreeSet<u64>>()
+                .len()
+        })
         .sum()
 }
 
@@ -65,7 +88,16 @@ fn needed(fan: u64, levels: u32, indices: impl Iterator<Item = u64> + Clone) -> 
 fn an_empty_list_is_all_zeros_and_uses_nothing() {
     let pool = Checked::new(4, 100);
     let list = List::new(3);
-    check!("values", [list.get(&pool, 0), list.get(&pool, 63), list.get(&pool, 64), list.get(&pool, u64::MAX)], [0; 4]);
+    check!(
+        "values",
+        [
+            list.get(&pool, 0),
+            list.get(&pool, 63),
+            list.get(&pool, 64),
+            list.get(&pool, u64::MAX)
+        ],
+        [0; 4]
+    );
     check!("root and nodes", (list.root(), pool.nodes.len()), (0, 0));
 }
 
@@ -113,6 +145,10 @@ fn cutting_drops_the_end() {
         list.set(&mut pool, i, i as u32 + 1).unwrap();
     }
     list.cut(&mut pool, 6);
-    check!("kept and dropped", (list.get(&pool, 5), list.get(&pool, 6), list.get(&pool, 39)), (6, 0, 0));
+    check!(
+        "kept and dropped",
+        (list.get(&pool, 5), list.get(&pool, 6), list.get(&pool, 39)),
+        (6, 0, 0)
+    );
     check!("the root, one middle node, two leaves", pool.nodes.len(), 4);
 }

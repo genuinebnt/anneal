@@ -1,5 +1,5 @@
-use solution::*;
 use anneal_prelude::Rng;
+use solution::*;
 
 #[allow(dead_code)]
 fn col(table: usize) -> Column {
@@ -26,7 +26,9 @@ fn bare(p: &Logical) -> Logical {
     match p {
         Logical::Scan(t) => Logical::Scan(*t),
         Logical::Filter(_, x) => bare(x),
-        Logical::Cross(a, b) | Logical::Join(_, a, b) => Logical::Cross(boxed(bare(a)), boxed(bare(b))),
+        Logical::Cross(a, b) | Logical::Join(_, a, b) => {
+            Logical::Cross(boxed(bare(a)), boxed(bare(b)))
+        }
     }
 }
 
@@ -62,8 +64,13 @@ fn every_part(p: &Logical, out: &mut Vec<String>) {
 #[allow(dead_code)]
 fn node_parts(c: &Cond) -> Result<Vec<Cond>, String> {
     match c {
-        Cond::All(parts) if parts.len() < 2 => Err(format!("a list of {} parts should not be written as All", parts.len())),
-        Cond::All(parts) if parts.iter().any(|p| matches!(p, Cond::All(_))) => Err("an All inside an All".to_string()),
+        Cond::All(parts) if parts.len() < 2 => Err(format!(
+            "a list of {} parts should not be written as All",
+            parts.len()
+        )),
+        Cond::All(parts) if parts.iter().any(|p| matches!(p, Cond::All(_))) => {
+            Err("an All inside an All".to_string())
+        }
         Cond::All(parts) => Ok(parts.clone()),
         other => Ok(vec![other.clone()]),
     }
@@ -135,7 +142,10 @@ fn meaning(p: &Logical, tables: usize) -> Vec<Vec<i64>> {
                 row
             })
             .collect(),
-        Logical::Filter(c, x) => meaning(x, tables).into_iter().filter(|r| holds_for(c, r)).collect(),
+        Logical::Filter(c, x) => meaning(x, tables)
+            .into_iter()
+            .filter(|r| holds_for(c, r))
+            .collect(),
         Logical::Cross(a, b) | Logical::Join(_, a, b) => {
             let right = meaning(b, tables);
             let mut out = Vec::new();
@@ -155,7 +165,11 @@ fn meaning(p: &Logical, tables: usize) -> Vec<Vec<i64>> {
 #[allow(dead_code)]
 fn random_cond(rng: &mut Rng, ids: &[usize], depth: usize) -> Cond {
     match rng.below(if depth == 0 { 2 } else { 4 }) {
-        0 => Cond::Compare(col(*rng.pick(ids)), *rng.pick(&[Cmp::Eq, Cmp::Ne, Cmp::Lt, Cmp::Ge]), rng.int(0, 2)),
+        0 => Cond::Compare(
+            col(*rng.pick(ids)),
+            *rng.pick(&[Cmp::Eq, Cmp::Ne, Cmp::Lt, Cmp::Ge]),
+            rng.int(0, 2),
+        ),
         1 => Cond::Same(col(*rng.pick(ids)), col(*rng.pick(ids))),
         2 => {
             let n = rng.below(3);
@@ -203,7 +217,9 @@ fn in_one_order(p: &Logical) -> Logical {
         Logical::Scan(t) => Logical::Scan(*t),
         Logical::Filter(c, x) => Logical::Filter(tidy(c), boxed(in_one_order(x))),
         Logical::Cross(a, b) => Logical::Cross(boxed(in_one_order(a)), boxed(in_one_order(b))),
-        Logical::Join(c, a, b) => Logical::Join(tidy(c), boxed(in_one_order(a)), boxed(in_one_order(b))),
+        Logical::Join(c, a, b) => {
+            Logical::Join(tidy(c), boxed(in_one_order(a)), boxed(in_one_order(b)))
+        }
     }
 }
 
@@ -217,17 +233,33 @@ fn random_plans_keep_their_meaning_and_nothing_can_go_lower() {
         let plan = random_plan(&mut rng, &ids);
         let pushed = push_down(&plan);
         let input = format!("push_down({plan:?}) = {pushed:?}");
-        check!(format!("{input}: same tree of tables"), bare(&pushed), bare(&plan));
+        check!(
+            format!("{input}: same tree of tables"),
+            bare(&pushed),
+            bare(&plan)
+        );
         let (mut before, mut after) = (Vec::new(), Vec::new());
         every_part(&plan, &mut before);
         every_part(&pushed, &mut after);
         before.sort();
         after.sort();
-        check!(format!("{input}: the same parts, none lost or repeated"), after, before);
+        check!(
+            format!("{input}: the same parts, none lost or repeated"),
+            after,
+            before
+        );
         check!(format!("{input}: placement"), lowest(&pushed), Ok(()));
-        check!(format!("{input}: the same combinations survive"), meaning(&pushed, n), meaning(&plan, n));
+        check!(
+            format!("{input}: the same combinations survive"),
+            meaning(&pushed, n),
+            meaning(&plan, n)
+        );
         let again = push_down(&pushed);
-        check!(format!("{input}: running it again changes only the order inside a node"), in_one_order(&again), in_one_order(&pushed));
+        check!(
+            format!("{input}: running it again changes only the order inside a node"),
+            in_one_order(&again),
+            in_one_order(&pushed)
+        );
     }
 }
 
@@ -236,28 +268,69 @@ fn a_condition_that_reads_no_table_ends_up_on_some_table() {
     let never = Cond::Any(vec![]);
     let plan = Logical::Filter(
         never.clone(),
-        boxed(Logical::Cross(boxed(Logical::Cross(boxed(Logical::Scan(2)), boxed(Logical::Scan(0)))), boxed(Logical::Scan(1)))),
+        boxed(Logical::Cross(
+            boxed(Logical::Cross(
+                boxed(Logical::Scan(2)),
+                boxed(Logical::Scan(0)),
+            )),
+            boxed(Logical::Scan(1)),
+        )),
     );
     let pushed = push_down(&plan);
     let mut parts = Vec::new();
     every_part(&pushed, &mut parts);
-    check!(format!("any of nothing: {pushed:?}"), (parts, lowest(&pushed)), (vec![format!("{never:?}")], Ok(())));
+    check!(
+        format!("any of nothing: {pushed:?}"),
+        (parts, lowest(&pushed)),
+        (vec![format!("{never:?}")], Ok(()))
+    );
     let always = Logical::Filter(Cond::All(vec![Cond::All(vec![])]), boxed(Logical::Scan(0)));
-    check!("all of nothing disappears", push_down(&always), Logical::Scan(0));
+    check!(
+        "all of nothing disappears",
+        push_down(&always),
+        Logical::Scan(0)
+    );
 }
 
 #[test]
 fn an_or_is_never_taken_apart() {
-    let either = Cond::Any(vec![Cond::Compare(col(0), Cmp::Eq, 1), Cond::Compare(col(1), Cmp::Eq, 1)]);
-    let plan = Logical::Filter(either.clone(), boxed(Logical::Cross(boxed(Logical::Scan(0)), boxed(Logical::Scan(1)))));
-    check!("t0 = 1 or t1 = 1", push_down(&plan), Logical::Join(either, boxed(Logical::Scan(0)), boxed(Logical::Scan(1))));
+    let either = Cond::Any(vec![
+        Cond::Compare(col(0), Cmp::Eq, 1),
+        Cond::Compare(col(1), Cmp::Eq, 1),
+    ]);
+    let plan = Logical::Filter(
+        either.clone(),
+        boxed(Logical::Cross(
+            boxed(Logical::Scan(0)),
+            boxed(Logical::Scan(1)),
+        )),
+    );
+    check!(
+        "t0 = 1 or t1 = 1",
+        push_down(&plan),
+        Logical::Join(either, boxed(Logical::Scan(0)), boxed(Logical::Scan(1)))
+    );
 }
 
 #[test]
 fn table_sixty_three_has_a_bit_of_its_own() {
-    check!("t63", tables_of(&Cond::Compare(col(63), Cmp::Eq, 0)), 1u64 << 63);
-    let plan = Logical::Filter(Cond::Same(col(63), col(31)), boxed(Logical::Cross(boxed(Logical::Scan(31)), boxed(Logical::Scan(63)))));
-    let want = Logical::Join(Cond::Same(col(63), col(31)), boxed(Logical::Scan(31)), boxed(Logical::Scan(63)));
+    check!(
+        "t63",
+        tables_of(&Cond::Compare(col(63), Cmp::Eq, 0)),
+        1u64 << 63
+    );
+    let plan = Logical::Filter(
+        Cond::Same(col(63), col(31)),
+        boxed(Logical::Cross(
+            boxed(Logical::Scan(31)),
+            boxed(Logical::Scan(63)),
+        )),
+    );
+    let want = Logical::Join(
+        Cond::Same(col(63), col(31)),
+        boxed(Logical::Scan(31)),
+        boxed(Logical::Scan(63)),
+    );
     check!("tables 31 and 63", push_down(&plan), want);
 }
 
@@ -270,18 +343,32 @@ fn five_hundred_stacked_filters() {
     let pushed = push_down(&plan);
     let mut parts = Vec::new();
     every_part(&pushed, &mut parts);
-    check!("500 parts under one Filter", (parts.len(), lowest(&pushed)), (500, Ok(())));
+    check!(
+        "500 parts under one Filter",
+        (parts.len(), lowest(&pushed)),
+        (500, Ok(()))
+    );
 }
 
 #[test]
 fn conditions_on_old_joins_move_too() {
     let low = Cond::Compare(col(0), Cmp::Lt, 5);
     let on = Cond::Same(col(2), col(0));
-    let old = Logical::Join(low.clone(), boxed(Logical::Scan(0)), boxed(Logical::Scan(1)));
-    let plan = Logical::Filter(on.clone(), boxed(Logical::Cross(boxed(old), boxed(Logical::Scan(2)))));
+    let old = Logical::Join(
+        low.clone(),
+        boxed(Logical::Scan(0)),
+        boxed(Logical::Scan(1)),
+    );
+    let plan = Logical::Filter(
+        on.clone(),
+        boxed(Logical::Cross(boxed(old), boxed(Logical::Scan(2)))),
+    );
     let want = Logical::Join(
         on,
-        boxed(Logical::Cross(boxed(Logical::Filter(low, boxed(Logical::Scan(0)))), boxed(Logical::Scan(1)))),
+        boxed(Logical::Cross(
+            boxed(Logical::Filter(low, boxed(Logical::Scan(0)))),
+            boxed(Logical::Scan(1)),
+        )),
         boxed(Logical::Scan(2)),
     );
     check!(format!("{plan:?}"), push_down(&plan), want);
@@ -291,7 +378,11 @@ fn conditions_on_old_joins_move_too() {
 fn a_bushy_tree() {
     let pair = |a, b| Logical::Cross(boxed(Logical::Scan(a)), boxed(Logical::Scan(b)));
     let plan = Logical::Filter(
-        Cond::All(vec![Cond::Same(col(3), col(2)), Cond::Same(col(0), col(1)), Cond::Same(col(1), col(3))]),
+        Cond::All(vec![
+            Cond::Same(col(3), col(2)),
+            Cond::Same(col(0), col(1)),
+            Cond::Same(col(1), col(3)),
+        ]),
         boxed(Logical::Cross(boxed(pair(0, 1)), boxed(pair(2, 3)))),
     );
     let side = |on, a, b| Logical::Join(on, boxed(Logical::Scan(a)), boxed(Logical::Scan(b)));
@@ -300,14 +391,33 @@ fn a_bushy_tree() {
         boxed(side(Cond::Same(col(0), col(1)), 0, 1)),
         boxed(side(Cond::Same(col(3), col(2)), 2, 3)),
     );
-    check!("two pairs and one condition between them", push_down(&plan), want);
+    check!(
+        "two pairs and one condition between them",
+        push_down(&plan),
+        want
+    );
 }
 
 #[test]
 fn a_condition_over_three_tables_waits_for_all_three() {
     let three = Cond::Any(vec![Cond::Same(col(0), col(1)), Cond::Same(col(1), col(2))]);
-    let tree = |a, b| Logical::Cross(boxed(Logical::Cross(boxed(a), boxed(b))), boxed(Logical::Scan(2)));
-    let plan = Logical::Filter(three.clone(), boxed(tree(Logical::Scan(0), Logical::Scan(1))));
-    let want = Logical::Join(three, boxed(Logical::Cross(boxed(Logical::Scan(0)), boxed(Logical::Scan(1)))), boxed(Logical::Scan(2)));
+    let tree = |a, b| {
+        Logical::Cross(
+            boxed(Logical::Cross(boxed(a), boxed(b))),
+            boxed(Logical::Scan(2)),
+        )
+    };
+    let plan = Logical::Filter(
+        three.clone(),
+        boxed(tree(Logical::Scan(0), Logical::Scan(1))),
+    );
+    let want = Logical::Join(
+        three,
+        boxed(Logical::Cross(
+            boxed(Logical::Scan(0)),
+            boxed(Logical::Scan(1)),
+        )),
+        boxed(Logical::Scan(2)),
+    );
     check!("t0 = t1 or t1 = t2", push_down(&plan), want);
 }

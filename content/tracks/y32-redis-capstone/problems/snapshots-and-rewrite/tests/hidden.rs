@@ -3,7 +3,6 @@ use solution::*;
 #[allow(unused_imports)]
 use anneal_prelude::Rng;
 
-
 #[allow(dead_code)]
 fn args(line: &str) -> Vec<Vec<u8>> {
     line.split(' ').map(|w| w.as_bytes().to_vec()).collect()
@@ -59,7 +58,11 @@ fn say(core: &mut Core, id: ClientId, line: &str) -> Frame {
 #[allow(dead_code)]
 fn session(core: &mut Core, id: ClientId, steps: &[(&str, Frame)]) {
     for (i, (line, want)) in steps.iter().enumerate() {
-        check!(format!("client {id}, command {}: {line}", i + 1), say(core, id, line), want.clone());
+        check!(
+            format!("client {id}, command {}: {line}", i + 1),
+            say(core, id, line),
+            want.clone()
+        );
     }
 }
 #[allow(dead_code)]
@@ -70,7 +73,10 @@ fn queued() -> Frame {
 /// The frames meant for one client, in order.
 #[allow(dead_code)]
 fn to(out: &[Delivery], id: ClientId) -> Vec<Frame> {
-    out.iter().filter(|d| d.to == id).map(|d| d.frame.clone()).collect()
+    out.iter()
+        .filter(|d| d.to == id)
+        .map(|d| d.frame.clone())
+        .collect()
 }
 #[allow(dead_code)]
 fn send(core: &mut Core, id: ClientId, line: &str) -> Vec<Delivery> {
@@ -114,13 +120,21 @@ impl MemDisk {
     fn with(files: &[(&str, &[u8])]) -> MemDisk {
         let disk = MemDisk::default();
         for (name, data) in files {
-            let file = MemFile { data: data.to_vec(), synced: data.len() };
+            let file = MemFile {
+                data: data.to_vec(),
+                synced: data.len(),
+            };
             disk.0.lock().unwrap().files.insert(name.to_string(), file);
         }
         disk
     }
     fn file(&self, name: &str) -> Option<Vec<u8>> {
-        self.0.lock().unwrap().files.get(name).map(|f| f.data.clone())
+        self.0
+            .lock()
+            .unwrap()
+            .files
+            .get(name)
+            .map(|f| f.data.clone())
     }
     fn names(&self) -> Vec<String> {
         self.0.lock().unwrap().files.keys().cloned().collect()
@@ -148,7 +162,10 @@ impl MemDisk {
         let disk = MemDisk::default();
         for (name, file) in &state.files {
             let len = file.data.len().min(file.synced.saturating_add(extra));
-            let kept = MemFile { data: file.data[..len].to_vec(), synced: len };
+            let kept = MemFile {
+                data: file.data[..len].to_vec(),
+                synced: len,
+            };
             disk.0.lock().unwrap().files.insert(name.clone(), kept);
         }
         disk
@@ -158,7 +175,9 @@ impl MemDisk {
         let n = state.calls.len();
         state.calls.push(call);
         match state.fail_at {
-            Some(at) if n == at || (state.power_off && n > at) => Err(io::Error::from(io::ErrorKind::StorageFull)),
+            Some(at) if n == at || (state.power_off && n > at) => {
+                Err(io::Error::from(io::ErrorKind::StorageFull))
+            }
             _ => Ok(()),
         }
     }
@@ -184,13 +203,21 @@ impl Disk for MemDisk {
             Err(_) if first_failure => bytes.len() / 2,
             Err(_) => return result,
         };
-        state.files.entry(name.to_string()).or_default().data.extend_from_slice(&bytes[..keep]);
+        state
+            .files
+            .entry(name.to_string())
+            .or_default()
+            .data
+            .extend_from_slice(&bytes[..keep]);
         result
     }
     fn truncate(&mut self, name: &str, len: u64) -> io::Result<()> {
         let mut state = self.0.lock().unwrap();
         MemDisk::step(&mut state, format!("truncate {name}"))?;
-        let file = state.files.get_mut(name).ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?;
+        let file = state
+            .files
+            .get_mut(name)
+            .ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?;
         file.data.truncate(len as usize);
         file.synced = file.synced.min(file.data.len());
         Ok(())
@@ -198,14 +225,20 @@ impl Disk for MemDisk {
     fn sync(&mut self, name: &str) -> io::Result<()> {
         let mut state = self.0.lock().unwrap();
         MemDisk::step(&mut state, format!("sync {name}"))?;
-        let file = state.files.get_mut(name).ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?;
+        let file = state
+            .files
+            .get_mut(name)
+            .ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?;
         file.synced = file.data.len();
         Ok(())
     }
     fn rename(&mut self, from: &str, to: &str) -> io::Result<()> {
         let mut state = self.0.lock().unwrap();
         MemDisk::step(&mut state, format!("rename {from} {to}"))?;
-        let file = state.files.remove(from).ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?;
+        let file = state
+            .files
+            .remove(from)
+            .ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?;
         state.files.insert(to.to_string(), file);
         Ok(())
     }
@@ -221,17 +254,23 @@ impl Disk for MemDisk {
 #[allow(dead_code)]
 fn dump(core: &mut Core, now: u64) -> Vec<String> {
     let id = core.connect();
-    let Frame::Array(keys) = say_at(core, id, now, "KEYS *") else { panic!("KEYS * must reply with an array") };
+    let Frame::Array(keys) = say_at(core, id, now, "KEYS *") else {
+        panic!("KEYS * must reply with an array")
+    };
     let mut out = Vec::new();
     for key in keys {
-        let Frame::Bulk(key) = key else { panic!("a key must be a bulk string") };
+        let Frame::Bulk(key) = key else {
+            panic!("a key must be a bulk string")
+        };
         let mut ask = |words: &[&str]| {
             let mut command = vec![words[0].as_bytes().to_vec(), key.clone()];
             command.extend(words[1..].iter().map(|w| w.as_bytes().to_vec()));
             let reply = core.request(id, command, now);
             reply[0].frame.clone()
         };
-        let Frame::Simple(kind) = ask(&["TYPE"]) else { panic!("TYPE must reply with a simple string") };
+        let Frame::Simple(kind) = ask(&["TYPE"]) else {
+            panic!("TYPE must reply with a simple string")
+        };
         let value = match kind.as_str() {
             "string" => ask(&["GET"]),
             "list" => ask(&["LRANGE", "0", "-1"]),
@@ -241,7 +280,10 @@ fn dump(core: &mut Core, now: u64) -> Vec<String> {
             other => panic!("unknown type {other}"),
         };
         let ttl = ask(&["PTTL"]);
-        out.push(format!("{:?} {kind} {value:?} {ttl:?}", String::from_utf8_lossy(&key)));
+        out.push(format!(
+            "{:?} {kind} {value:?} {ttl:?}",
+            String::from_utf8_lossy(&key)
+        ));
     }
     core.disconnect(id);
     out
@@ -295,12 +337,23 @@ fn random_command(rng: &mut Rng, now: u64) -> String {
 /// Records written as lines.
 #[allow(dead_code)]
 fn lines(records: &[Vec<Vec<u8>>]) -> Vec<String> {
-    records.iter().map(|r| r.iter().map(|a| String::from_utf8_lossy(a).into_owned()).collect::<Vec<_>>().join(" ")).collect()
+    records
+        .iter()
+        .map(|r| {
+            r.iter()
+                .map(|a| String::from_utf8_lossy(a).into_owned())
+                .collect::<Vec<_>>()
+                .join(" ")
+        })
+        .collect()
 }
 /// The log's bytes for these commands.
 #[allow(dead_code)]
 fn log_of(commands: &[&str]) -> Vec<u8> {
-    commands.iter().flat_map(|c| encode_command(&args(c))).collect()
+    commands
+        .iter()
+        .flat_map(|c| encode_command(&args(c)))
+        .collect()
 }
 /// Runs a command and returns what it put in the log.
 #[allow(dead_code)]
@@ -312,7 +365,11 @@ fn logged(core: &mut Core, id: ClientId, now: u64, line: &str) -> Vec<String> {
 fn open(disk: &MemDisk) -> (Aof<MemDisk>, Core) {
     match Aof::open(disk.clone(), SyncPolicy::Always) {
         Ok(opened) => opened,
-        Err(e) => panic!("the log did not open: {e:?}, log {:?}", disk.file(AOF).map(|b| String::from_utf8_lossy(&b).into_owned())),
+        Err(e) => panic!(
+            "the log did not open: {e:?}, log {:?}",
+            disk.file(AOF)
+                .map(|b| String::from_utf8_lossy(&b).into_owned())
+        ),
     }
 }
 /// The dump of a core rebuilt from these bytes.
@@ -336,8 +393,14 @@ fn core_with(commands: &[&str]) -> Core {
 }
 #[allow(dead_code)]
 const EVERY_KIND: &[&str] = &[
-    "SET s hello", "SET t gone PX 10", "SET u later PX 9000", "RPUSH l c a b a", "HSET h b 2 a 1", "SADD set z y x",
-    "ZADD z 2.5 b -inf a inf c 2.5 a2", "PEXPIRE z 7000",
+    "SET s hello",
+    "SET t gone PX 10",
+    "SET u later PX 9000",
+    "RPUSH l c a b a",
+    "HSET h b 2 a 1",
+    "SADD set z y x",
+    "ZADD z 2.5 b -inf a inf c 2.5 a2",
+    "PEXPIRE z 7000",
 ];
 /// Runs a command, writes what it logged, and returns the reply.
 #[allow(dead_code)]
@@ -408,7 +471,11 @@ fn every_kind_in_the_snapshot_format() {
     check!("encode", encode_snapshot(&core, 0), sealed(body));
     let mut empty = b"RSNAP1".to_vec();
     empty.push(0xFF);
-    check!("an empty keyspace", encode_snapshot(&Core::new(), 0), sealed(empty));
+    check!(
+        "an empty keyspace",
+        encode_snapshot(&Core::new(), 0),
+        sealed(empty)
+    );
 }
 
 #[test]
@@ -416,27 +483,43 @@ fn a_sorted_set_is_saved_in_its_order_and_lists_as_they_are() {
     let core = core_with(&["ZADD z 2 a 1 b"]);
     let bytes = encode_snapshot(&core, 0);
     let position = |needle: &[u8]| bytes.windows(needle.len()).position(|w| w == needle);
-    check!("b, with the lower score, comes first", position(&blob(b"b")) < position(&blob(b"a")), true);
+    check!(
+        "b, with the lower score, comes first",
+        position(&blob(b"b")) < position(&blob(b"a")),
+        true
+    );
 }
 
 #[test]
 fn expired_keys_are_left_out() {
     let core = core_with(&["SET gone v PX 10", "SET kept v PX 11"]);
     let mut again = decode_snapshot(&encode_snapshot(&core, 10)).expect("decode");
-    check!("only the live key, even at time 0", dump(&mut again, 0).len(), 1);
+    check!(
+        "only the live key, even at time 0",
+        dump(&mut again, 0).len(),
+        1
+    );
 }
 
 #[test]
 fn every_truncation_and_bit_flip_is_refused() {
     let bytes = encode_snapshot(&core_with(EVERY_KIND), 0);
     for cut in 0..bytes.len() {
-        check!(format!("cut at {cut}"), decode_snapshot(&bytes[..cut]).is_err(), true);
+        check!(
+            format!("cut at {cut}"),
+            decode_snapshot(&bytes[..cut]).is_err(),
+            true
+        );
     }
     for at in 0..bytes.len() {
         for bit in 0..8 {
             let mut bad = bytes.clone();
             bad[at] ^= 1 << bit;
-            check!(format!("byte {at}, bit {bit}"), decode_snapshot(&bad).is_err(), true);
+            check!(
+                format!("byte {at}, bit {bit}"),
+                decode_snapshot(&bad).is_err(),
+                true
+            );
         }
     }
 }
@@ -463,38 +546,138 @@ fn a_correct_checksum_does_not_make_bad_contents_good() {
         ("bytes after the end", build(&[&string_k, &[0xFF, 0]])),
         ("an unknown type", build(&[&[5, 0], &k, &one, &v, &[0xFF]])),
         ("a deadline flag of 2", build(&[&[0, 2], &k, &v, &[0xFF]])),
-        ("a key length that lies", build(&[&[0, 0], &lie, b"k", &[0xFF]])),
-        ("a list count that lies", build(&[&[1, 0], &k, &lie, &v, &[0xFF]])),
-        ("a hash count that lies", build(&[&[2, 0], &k, &lie, &[0xFF]])),
+        (
+            "a key length that lies",
+            build(&[&[0, 0], &lie, b"k", &[0xFF]]),
+        ),
+        (
+            "a list count that lies",
+            build(&[&[1, 0], &k, &lie, &v, &[0xFF]]),
+        ),
+        (
+            "a hash count that lies",
+            build(&[&[2, 0], &k, &lie, &[0xFF]]),
+        ),
         ("an empty list", build(&[&[1, 0], &k, &zero, &[0xFF]])),
         ("an empty sorted set", build(&[&[4, 0], &k, &zero, &[0xFF]])),
         ("an empty hash", build(&[&[2, 0], &k, &zero, &[0xFF]])),
         ("an empty set", build(&[&[3, 0], &k, &zero, &[0xFF]])),
-        ("a score that is NaN", build(&[&[4, 0], &k, &one, &nan, &v, &[0xFF]])),
-        ("a score with the bits of -0.0", build(&[&[4, 0], &k, &one, &(-0.0f64).to_bits().to_le_bytes(), &v, &[0xFF]])),
+        (
+            "a score that is NaN",
+            build(&[&[4, 0], &k, &one, &nan, &v, &[0xFF]]),
+        ),
+        (
+            "a score with the bits of -0.0",
+            build(&[
+                &[4, 0],
+                &k,
+                &one,
+                &(-0.0f64).to_bits().to_le_bytes(),
+                &v,
+                &[0xFF],
+            ]),
+        ),
         ("a key twice", build(&[&string_k, &string_k, &[0xFF]])),
-        ("a set member twice", build(&[&[3, 0], &k, &2u32.to_le_bytes(), &v, &v, &[0xFF]])),
-        ("a hash field twice", build(&[&[2, 0], &k, &2u32.to_le_bytes(), &v, &v, &v, &v, &[0xFF]])),
-        ("a sorted member twice", build(&[&[4, 0], &k, &2u32.to_le_bytes(), &score, &v, &score, &v, &[0xFF]])),
+        (
+            "a set member twice",
+            build(&[&[3, 0], &k, &2u32.to_le_bytes(), &v, &v, &[0xFF]]),
+        ),
+        (
+            "a hash field twice",
+            build(&[&[2, 0], &k, &2u32.to_le_bytes(), &v, &v, &v, &v, &[0xFF]]),
+        ),
+        (
+            "a sorted member twice",
+            build(&[
+                &[4, 0],
+                &k,
+                &2u32.to_le_bytes(),
+                &score,
+                &v,
+                &score,
+                &v,
+                &[0xFF],
+            ]),
+        ),
         ("a wrong magic", sealed(b"RSNAP2\xff".to_vec())),
-        ("keys out of byte order", build(&[&[0, 0], &blob(b"m"), &v, &string_k, &[0xFF]])),
-        ("set members out of byte order", build(&[&[3, 0], &k, &2u32.to_le_bytes(), &blob(b"w"), &v, &[0xFF]])),
-        ("hash fields out of byte order", build(&[&[2, 0], &k, &2u32.to_le_bytes(), &blob(b"w"), &v, &v, &v, &[0xFF]])),
-        ("a higher score first", build(&[&[4, 0], &k, &2u32.to_le_bytes(), &2f64.to_bits().to_le_bytes(), &blob(b"a"), &score, &blob(b"b"), &[0xFF]])),
-        ("equal scores, members out of order", build(&[&[4, 0], &k, &2u32.to_le_bytes(), &score, &blob(b"w"), &score, &v, &[0xFF]])),
+        (
+            "keys out of byte order",
+            build(&[&[0, 0], &blob(b"m"), &v, &string_k, &[0xFF]]),
+        ),
+        (
+            "set members out of byte order",
+            build(&[&[3, 0], &k, &2u32.to_le_bytes(), &blob(b"w"), &v, &[0xFF]]),
+        ),
+        (
+            "hash fields out of byte order",
+            build(&[
+                &[2, 0],
+                &k,
+                &2u32.to_le_bytes(),
+                &blob(b"w"),
+                &v,
+                &v,
+                &v,
+                &[0xFF],
+            ]),
+        ),
+        (
+            "a higher score first",
+            build(&[
+                &[4, 0],
+                &k,
+                &2u32.to_le_bytes(),
+                &2f64.to_bits().to_le_bytes(),
+                &blob(b"a"),
+                &score,
+                &blob(b"b"),
+                &[0xFF],
+            ]),
+        ),
+        (
+            "equal scores, members out of order",
+            build(&[
+                &[4, 0],
+                &k,
+                &2u32.to_le_bytes(),
+                &score,
+                &blob(b"w"),
+                &score,
+                &v,
+                &[0xFF],
+            ]),
+        ),
     ];
     for (what, bytes) in cases {
         check!(what, decode_snapshot(&bytes).is_err(), true);
     }
     let good = build(&[&string_k, &[0xFF]]);
-    check!("the same pieces put right are accepted", decode_snapshot(&good).is_ok(), true);
+    check!(
+        "the same pieces put right are accepted",
+        decode_snapshot(&good).is_ok(),
+        true
+    );
     let ordered = build(&[
         &string_k,
-        &[3, 0], &blob(b"m"), &2u32.to_le_bytes(), &v, &blob(b"w"),
-        &[4, 0], &blob(b"z"), &2u32.to_le_bytes(), &score, &blob(b"b"), &2f64.to_bits().to_le_bytes(), &blob(b"a"),
+        &[3, 0],
+        &blob(b"m"),
+        &2u32.to_le_bytes(),
+        &v,
+        &blob(b"w"),
+        &[4, 0],
+        &blob(b"z"),
+        &2u32.to_le_bytes(),
+        &score,
+        &blob(b"b"),
+        &2f64.to_bits().to_le_bytes(),
+        &blob(b"a"),
         &[0xFF],
     ]);
-    check!("keys, members and scores in order are accepted", decode_snapshot(&ordered).is_ok(), true);
+    check!(
+        "keys, members and scores in order are accepted",
+        decode_snapshot(&ordered).is_ok(),
+        true
+    );
 }
 
 #[test]
@@ -516,9 +699,17 @@ fn random_keyspaces_survive_a_snapshot_and_a_rewrite() {
         let commands = rewrite_commands(&core, now);
         let want = dump(&mut core, now);
         let mut from_snapshot = decode_snapshot(&snapshot).expect("our own snapshot");
-        check!(format!("run {run_number}: snapshot after {history:?}"), dump(&mut from_snapshot, now), want.clone());
+        check!(
+            format!("run {run_number}: snapshot after {history:?}"),
+            dump(&mut from_snapshot, now),
+            want.clone()
+        );
         let (_, mut from_log) = open(&MemDisk::with(&[(AOF, &commands)]));
-        check!(format!("run {run_number}: rewrite after {history:?}"), dump(&mut from_log, now), want);
+        check!(
+            format!("run {run_number}: rewrite after {history:?}"),
+            dump(&mut from_log, now),
+            want
+        );
     }
 }
 
@@ -527,40 +718,80 @@ fn a_rewrite_has_no_record_without_bound_and_no_history() {
     let mut core = Core::new();
     let id = core.connect();
     for i in 0..1000 {
-        for line in [format!("RPUSH l {i}"), format!("SADD s {i}"), format!("HSET h {i} {i}"), format!("ZADD z {i} m{i}"), "INCR n".to_string()] {
+        for line in [
+            format!("RPUSH l {i}"),
+            format!("SADD s {i}"),
+            format!("HSET h {i} {i}"),
+            format!("ZADD z {i} m{i}"),
+            "INCR n".to_string(),
+        ] {
             core.request(id, args(&line), 0);
         }
     }
     core.request(id, args("SET dead v PX 1"), 0);
     core.take_log();
     let bytes = rewrite_commands(&core, 5);
-    let limits = Limits { max_array: 1 << 20, ..Limits::default() };
+    let limits = Limits {
+        max_array: 1 << 20,
+        ..Limits::default()
+    };
     let (mut at, mut commands, mut longest) = (0, 0, 0);
     while at < bytes.len() {
-        let (command, used) = parse_command(&bytes[at..], &limits).expect("valid commands").expect("whole commands");
+        let (command, used) = parse_command(&bytes[at..], &limits)
+            .expect("valid commands")
+            .expect("whole commands");
         at += used;
         commands += 1;
         longest = longest.max(command.len());
-        check!("no expired key", command.iter().any(|a| a == b"dead"), false);
+        check!(
+            "no expired key",
+            command.iter().any(|a| a == b"dead"),
+            false
+        );
     }
-    check!(format!("the longest command has {longest} arguments"), longest <= 130, true);
-    check!(format!("{commands} commands for 5 keys of 1000 elements"), commands <= 100, true);
+    check!(
+        format!("the longest command has {longest} arguments"),
+        longest <= 130,
+        true
+    );
+    check!(
+        format!("{commands} commands for 5 keys of 1000 elements"),
+        commands <= 100,
+        true
+    );
     let (_, mut again) = open(&MemDisk::with(&[(AOF, &bytes)]));
-    check!("the same keys", dump(&mut again, 5) == dump(&mut core, 5), true);
+    check!(
+        "the same keys",
+        dump(&mut again, 5) == dump(&mut core, 5),
+        true
+    );
 }
 
 #[test]
 fn rewrite_calls_out_of_turn() {
     let disk = MemDisk::default();
     let (mut aof, core) = open(&disk);
-    check!("finish with none", matches!(aof.finish_rewrite(Vec::new()), Err(AofError::NotRewriting)), true);
+    check!(
+        "finish with none",
+        matches!(aof.finish_rewrite(Vec::new()), Err(AofError::NotRewriting)),
+        true
+    );
     let base = aof.begin_rewrite(&core, 0).expect("begin");
-    check!("a second begin", matches!(aof.begin_rewrite(&core, 0).map(|_| ()), Err(AofError::Busy)), true);
-    aof.finish_rewrite(base).expect("the first one still finishes");
+    check!(
+        "a second begin",
+        matches!(aof.begin_rewrite(&core, 0).map(|_| ()), Err(AofError::Busy)),
+        true
+    );
+    aof.finish_rewrite(base)
+        .expect("the first one still finishes");
     aof.begin_rewrite(&core, 0).expect("begin again");
     aof.cancel_rewrite();
     aof.cancel_rewrite();
-    check!("finish after cancel", matches!(aof.finish_rewrite(Vec::new()), Err(AofError::NotRewriting)), true);
+    check!(
+        "finish after cancel",
+        matches!(aof.finish_rewrite(Vec::new()), Err(AofError::NotRewriting)),
+        true
+    );
     aof.begin_rewrite(&core, 0).expect("begin after cancel");
 }
 
@@ -578,7 +809,11 @@ fn a_cancelled_rewrite_changes_nothing_and_leaves_no_tail_behind() {
     let base = aof.begin_rewrite(&core, 0).expect("begin");
     aof.finish_rewrite(base).expect("finish");
     let (_, mut again) = open(&disk);
-    check!("nothing counted twice", dump(&mut again, 0), dump(&mut core, 0));
+    check!(
+        "nothing counted twice",
+        dump(&mut again, 0),
+        dump(&mut core, 0)
+    );
 }
 
 #[test]
@@ -589,10 +824,25 @@ fn a_broken_log_cannot_be_rewritten() {
     let id = core.connect();
     core.request(id, args("SET a 1"), 0);
     disk.fail_in(0, false);
-    check!("the write fails", aof.write(&core.take_log()).is_err(), true);
+    check!(
+        "the write fails",
+        aof.write(&core.take_log()).is_err(),
+        true
+    );
     disk.heal();
-    check!("finish", matches!(aof.finish_rewrite(base), Err(AofError::Broken)), true);
-    check!("begin", matches!(aof.begin_rewrite(&core, 0).map(|_| ()), Err(AofError::Broken)), true);
+    check!(
+        "finish",
+        matches!(aof.finish_rewrite(base), Err(AofError::Broken)),
+        true
+    );
+    check!(
+        "begin",
+        matches!(
+            aof.begin_rewrite(&core, 0).map(|_| ()),
+            Err(AofError::Broken)
+        ),
+        true
+    );
 }
 
 #[test]
@@ -603,7 +853,13 @@ fn a_power_cut_or_error_at_any_point_of_a_rewrite_loses_nothing() {
                 let disk = MemDisk::default();
                 if let Some(junk) = leftover {
                     // an earlier rewrite that never finished left its temporary file
-                    disk.0.lock().unwrap().files.insert("appendonly.aof.tmp".to_string(), MemFile { data: junk.to_vec(), synced: junk.len() });
+                    disk.0.lock().unwrap().files.insert(
+                        "appendonly.aof.tmp".to_string(),
+                        MemFile {
+                            data: junk.to_vec(),
+                            synced: junk.len(),
+                        },
+                    );
                 }
                 let (mut aof, mut core) = open(&disk);
                 let id = core.connect();
@@ -614,11 +870,18 @@ fn a_power_cut_or_error_at_any_point_of_a_rewrite_loses_nothing() {
                 let want = dump(&mut core, 0);
                 disk.fail_in(failing, power_cut);
                 let result = aof.finish_rewrite(base);
-                let case = format!("call {failing} of finish fails (power cut: {power_cut}, stale temp: {})", leftover.is_some());
+                let case = format!(
+                    "call {failing} of finish fails (power cut: {power_cut}, stale temp: {})",
+                    leftover.is_some()
+                );
                 if power_cut {
                     for extra in [0, 7, usize::MAX] {
                         let (_, mut again) = open(&disk.after_power_cut(extra));
-                        check!(format!("{case}, {extra} unsynced bytes survive"), dump(&mut again, 0), want.clone());
+                        check!(
+                            format!("{case}, {extra} unsynced bytes survive"),
+                            dump(&mut again, 0),
+                            want.clone()
+                        );
                     }
                 } else {
                     disk.heal();
@@ -628,11 +891,19 @@ fn a_power_cut_or_error_at_any_point_of_a_rewrite_loses_nothing() {
                     // the log is still usable, and a rewrite can be tried again
                     durable(&mut aof, &mut core, id, 0, "INCR n");
                     let (_, mut again) = open(&disk);
-                    check!(format!("{case}: then another write"), dump(&mut again, 0), dump(&mut core, 0));
+                    check!(
+                        format!("{case}: then another write"),
+                        dump(&mut again, 0),
+                        dump(&mut core, 0)
+                    );
                     let base = aof.begin_rewrite(&core, 0).expect("begin again");
                     aof.finish_rewrite(base).expect("finish again");
                     let (_, mut again) = open(&disk.after_power_cut(0));
-                    check!(format!("{case}: after a second rewrite"), dump(&mut again, 0), dump(&mut core, 0));
+                    check!(
+                        format!("{case}: after a second rewrite"),
+                        dump(&mut again, 0),
+                        dump(&mut core, 0)
+                    );
                 }
             }
         }
@@ -641,25 +912,43 @@ fn a_power_cut_or_error_at_any_point_of_a_rewrite_loses_nothing() {
 
 #[test]
 fn saving_a_snapshot_never_leaves_a_half_written_one() {
-    let (old, new) = (core_with(&["SET version old"]), core_with(&["SET version new", "RPUSH more x y z"]));
+    let (old, new) = (
+        core_with(&["SET version old"]),
+        core_with(&["SET version new", "RPUSH more x y z"]),
+    );
     for failing in 0..10 {
         for leftover in [false, true] {
             let disk = MemDisk::default();
             save_snapshot(&mut disk.clone(), &old, 0).expect("first save");
             if leftover {
-                disk.0.lock().unwrap().files.insert("dump.snap.tmp".to_string(), MemFile { data: b"junk".to_vec(), synced: 4 });
+                disk.0.lock().unwrap().files.insert(
+                    "dump.snap.tmp".to_string(),
+                    MemFile {
+                        data: b"junk".to_vec(),
+                        synced: 4,
+                    },
+                );
             }
             disk.fail_in(failing, true);
             let result = save_snapshot(&mut disk.clone(), &new, 0);
             for extra in [0, 1, 20, usize::MAX] {
                 let kept = disk.after_power_cut(extra);
                 let bytes = kept.file(SNAPSHOT).unwrap_or_default();
-                let what = format!("call {failing} fails, then power cut with {extra} unsynced bytes");
+                let what =
+                    format!("call {failing} fails, then power cut with {extra} unsynced bytes");
                 let ok_old = bytes == encode_snapshot(&old, 0);
                 let ok_new = bytes == encode_snapshot(&new, 0);
-                check!(format!("{what}: the snapshot is the old or the new one"), ok_old || ok_new, true);
+                check!(
+                    format!("{what}: the snapshot is the old or the new one"),
+                    ok_old || ok_new,
+                    true
+                );
                 if result.is_ok() {
-                    check!(format!("{what}: a save that returned Ok is kept"), ok_new, true);
+                    check!(
+                        format!("{what}: a save that returned Ok is kept"),
+                        ok_new,
+                        true
+                    );
                 }
             }
         }
@@ -677,24 +966,47 @@ fn recovery_in_every_starting_state() {
     let from_log = dump(&mut core_with(&["SET l log"]), 0);
     let from_snapshot = dump(&mut core_with(&["SET s snap"]), 0);
     check!("nothing", keys(&MemDisk::default()), Vec::<String>::new());
-    check!("both", keys(&MemDisk::with(&[(AOF, &log), (SNAPSHOT, &snapshot)])), from_log.clone());
-    check!("an empty log", keys(&MemDisk::with(&[(AOF, b""), (SNAPSHOT, &snapshot)])), from_snapshot.clone());
-    check!("a log and a damaged snapshot", keys(&MemDisk::with(&[(AOF, &log), (SNAPSHOT, b"junk")])), from_log);
+    check!(
+        "both",
+        keys(&MemDisk::with(&[(AOF, &log), (SNAPSHOT, &snapshot)])),
+        from_log.clone()
+    );
+    check!(
+        "an empty log",
+        keys(&MemDisk::with(&[(AOF, b""), (SNAPSHOT, &snapshot)])),
+        from_snapshot.clone()
+    );
+    check!(
+        "a log and a damaged snapshot",
+        keys(&MemDisk::with(&[(AOF, &log), (SNAPSHOT, b"junk")])),
+        from_log
+    );
     let damaged = recover(MemDisk::with(&[(SNAPSHOT, b"junk")]), SyncPolicy::Always).map(|_| ());
-    check!(format!("only a damaged snapshot: {damaged:?}"), matches!(damaged, Err(AofError::BadSnapshot)), true);
+    check!(
+        format!("only a damaged snapshot: {damaged:?}"),
+        matches!(damaged, Err(AofError::BadSnapshot)),
+        true
+    );
 }
 
 #[test]
 fn a_crash_while_starting_from_a_snapshot_loses_nothing() {
     let core = core_with(EVERY_KIND);
-    let want = dump(&mut decode_snapshot(&encode_snapshot(&core, 0)).expect("decode"), 0);
+    let want = dump(
+        &mut decode_snapshot(&encode_snapshot(&core, 0)).expect("decode"),
+        0,
+    );
     for failing in 0..10 {
         let disk = MemDisk::with(&[(SNAPSHOT, &encode_snapshot(&core, 0))]);
         disk.fail_in(failing, true);
         let _ = recover(disk.clone(), SyncPolicy::Always);
         for extra in [0, 1, 30, 100, usize::MAX] {
             let (_, mut again) = recovered(&disk.after_power_cut(extra));
-            check!(format!("call {failing} fails, {extra} unsynced bytes survive: the next start"), dump(&mut again, 0), want.clone());
+            check!(
+                format!("call {failing} fails, {extra} unsynced bytes survive: the next start"),
+                dump(&mut again, 0),
+                want.clone()
+            );
         }
     }
 }
@@ -705,7 +1017,8 @@ fn a_real_directory() {
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let want = {
-        let (mut aof, mut core) = recover(DirDisk::new(&dir), SyncPolicy::Always).expect("first start");
+        let (mut aof, mut core) =
+            recover(DirDisk::new(&dir), SyncPolicy::Always).expect("first start");
         let id = core.connect();
         for line in ["SET a 1", "INCR a", "RPUSH l x y"] {
             core.request(id, args(line), 0);
@@ -721,7 +1034,8 @@ fn a_real_directory() {
     let (_, mut again) = recover(DirDisk::new(&dir), SyncPolicy::Always).expect("second start");
     check!("from the log", dump(&mut again, 0), want.clone());
     std::fs::remove_file(dir.join(AOF)).unwrap();
-    let (_, mut again) = recover(DirDisk::new(&dir), SyncPolicy::Always).expect("start from the snapshot");
+    let (_, mut again) =
+        recover(DirDisk::new(&dir), SyncPolicy::Always).expect("start from the snapshot");
     check!("from the snapshot", dump(&mut again, 0), want);
     let _ = std::fs::remove_dir_all(&dir);
 }

@@ -33,9 +33,10 @@ impl Model {
     }
 }
 
-
 fn take_all(a: &Adaptive) -> Vec<Ticket> {
-    std::iter::from_fn(|| a.try_acquire()).take(10_000).collect()
+    std::iter::from_fn(|| a.try_acquire())
+        .take(10_000)
+        .collect()
 }
 
 #[test]
@@ -85,7 +86,11 @@ fn after_a_cut_the_gate_waits_for_room() {
     let a = Adaptive::new(8, 1, 10);
     let mut held = take_all(&a);
     held.pop().unwrap().overload();
-    check!("(limit, in flight, more)", (a.limit(), a.in_flight(), a.try_acquire().is_some()), (4, 7, false));
+    check!(
+        "(limit, in flight, more)",
+        (a.limit(), a.in_flight(), a.try_acquire().is_some()),
+        (4, 7, false)
+    );
     held.truncate(3);
     let again = a.try_acquire();
     check!("one place", (again.is_some(), a.in_flight()), (true, 4));
@@ -120,7 +125,13 @@ fn random_work_matches_the_rules() {
         let max = min + rng.below(10) as u32;
         let initial = rng.below(15) as u32;
         let a = Adaptive::new(initial, min, max);
-        let mut m = Model { limit: initial.clamp(min, max), min, max, cuts: 0, out: Vec::new() };
+        let mut m = Model {
+            limit: initial.clamp(min, max),
+            min,
+            max,
+            cuts: 0,
+            out: Vec::new(),
+        };
         let mut held: Vec<Ticket> = Vec::new();
         let mut calls = format!("new({initial}, {min}, {max}):");
         for _ in 0..80 {
@@ -142,7 +153,11 @@ fn random_work_matches_the_rules() {
                 }
                 m.report(i, what);
             }
-            check!(&calls, (a.limit(), a.in_flight()), (m.limit, m.out.len() as u32));
+            check!(
+                &calls,
+                (a.limit(), a.in_flight()),
+                (m.limit, m.out.len() as u32)
+            );
         }
     }
 }

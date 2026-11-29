@@ -15,11 +15,16 @@ ROOT = pathlib.Path(__file__).parent
 EX = ROOT / "examples"
 OUT = ROOT / "paths"
 
+sys.path.insert(0, str(ROOT))
+from split_meta import split_crates
+
+# examples that were split into a crate keep their name: they are listed in their chapter and linked to the crate
+SPLIT = split_crates(ROOT)  # name -> (chapter, crate folder)
 info = {}  # name -> (chapter, level, title)
-for f in sorted(EX.glob("*/*.rs")):
-    if f.parent.name == "scratch":
-        continue
-    level, title = "?", f.stem
+sources = [(f.stem, f.parent.name, f) for f in sorted(EX.glob("*/*.rs")) if f.parent.name != "scratch"]
+sources += [(name, ch, ROOT / crate / "src/lib.rs") for name, (ch, crate) in SPLIT.items()]
+for stem, chapter, f in sources:
+    level, title = "?", stem
     for line in f.read_text().splitlines()[:12]:
         m = re.match(r"//! RECIPE \d+ \([^)]*\): (.*)", line)
         if m:
@@ -27,7 +32,7 @@ for f in sorted(EX.glob("*/*.rs")):
         m = re.match(r"//! LEVEL: *(\w+)", line)
         if m:
             level = m.group(1)
-    info[f.stem] = (f.parent.name, level, title)
+    info[stem] = (chapter, level, title)
 crates = {d.name for d in (ROOT / "crates").iterdir() if (d / "Cargo.toml").exists()}
 PLANNED = {  # recipes referenced by a path but not written yet
     "mini_vector_database", "timeseries_gorilla", "tsm_time_series_engine", "stream_processing_windows",
@@ -37,11 +42,15 @@ PLANNED = {  # recipes referenced by a path but not written yet
 }
 errors = []
 
+def href(name):
+    """Where an example is, from the cookbook root: its file, or the crate it was split into."""
+    return f"{SPLIT[name][1]}/" if name in SPLIT else f"examples/{info[name][0]}/{name}.rs"
+
 def link(name, depth):
     up = "../" * depth
     if name in info:
         ch, lv, title = info[name]
-        return f"[`{name}`]({up}examples/{ch}/{name}.rs) · {lv}", title
+        return f"[`{name}`]({up}{href(name)}) · {lv}", title
     if name in crates:
         return f"[`{name}`]({up}crates/{name}/) · crate", "multi-file crate"
     if name in PLANNED:
@@ -81,7 +90,7 @@ TRACKS = {
    ("option_result_toolbox", "Combinators and ?."), ("error_enum", "A typed error enum with From."), ("anyhow_context", "Applications vs libraries."),
    ("error_chain_retryable", "Sources, classification, retryable vs fatal.")]),
  ("Structure and polish", "Code a reviewer would merge.", [
-   ("modules_visibility", "pub(crate), re-exports, layout."), ("newtype_ids", "Type-safe IDs (you need this in FlowForge)."),
+   ("modules_visibility", "pub(crate), re-exports, layout."), ("newtype_ids", "Type-safe IDs (a workflow engine needs these)."),
    ("pattern_matching", "Exhaustive matching and bindings."), ("smart_pointers", "Box/Rc/Arc/RefCell/Cow in practice."),
    ("library_api_polish", "API Guidelines checklist applied."), ("testing_patterns", "Unit, property and golden tests."),
    ("rust_ownership_borrowing_qa", "Self-test: close the file and answer first.")]),
@@ -108,7 +117,7 @@ TRACKS = {
    ("epoch_hazard_pointer_reclamation", "Safe memory reclamation."), ("seqlock_and_priority_inversion", "Optimistic reads.")]),
  ("Schedulers and structured concurrency", "Build the engine underneath.", [
    ("thread_pool_work_stealing", "Work stealing."), ("actor_model", "Message-passing design."), ("structured_concurrency_cancellation", "Scoped lifetimes for tasks."),
-   ("joinset_semaphore", "Bounded fan-out (needed for FlowForge's limit N).")]),
+   ("joinset_semaphore", "Bounded fan-out (needed for an executor with a limit N).")]),
  ("Async", "Understand futures before using them.", [
    ("futures_by_hand", "Poll, Pending, Waker."), ("waker_executor", "A tiny executor."), ("async_patterns", "Common async shapes."),
    ("select_cancel", "select! and what cancellation drops."), ("async_cancel_safety", "Cancel-safe vs not."), ("bounded_channel", "Backpressure."),
@@ -129,9 +138,27 @@ TRACKS = {
    ("string_algos", "KMP, Z, rolling hash."), ("aho_corasick", "Multi-pattern search."), ("tries_core_questions", "Interview trie set."), ("tries_advanced_questions", "Word Search II, XOR tries."),
    ("bloom_filter", "Probabilistic membership.")]),
  ("Interview practice", "Retrieval practice: timer, scratch file, oracle.", [
-   ("arrays_strings_hashmap_questions", "Arrays, strings, hashing."), ("stacks_queues_heaps_questions", "Stacks, queues, heaps."),
-   ("linked_lists_in_rust", "Why linked lists are hard in Rust."), ("graphs_and_union_find_questions", "Graph questions."),
-   ("dp_and_backtracking_questions", "DP and backtracking."), ("implement_std_from_scratch", "Implement Vec, Rc, HashMap.")]),
+   ("arrays_strings_hashmap_questions", "Hash maps and prefix sums."), ("arrays_two_pointers_questions", "Two pointers."),
+   ("arrays_kadane_stock_interval_questions", "Running best and sorted sweeps."), ("arrays_in_place_bit_questions", "In-place tricks and bits."),
+   ("strings_sliding_window_questions", "Sliding windows and palindromes."), ("strings_parsing_questions", "Parsing and building strings."),
+   ("arrays_matrix_binary_search_questions", "Matrices and binary search."),
+   ("stacks_parsing_questions", "Parsing with a stack."), ("stacks_queues_design_questions", "Stack and queue designs."),
+   ("stacks_monotonic_deque_questions", "Monotonic stacks and deques."), ("heaps_top_k_merge_questions", "Heaps for top k and merging."),
+   ("heaps_streams_scheduling_questions", "Heaps over time."), ("stacks_queues_heaps_questions", "Build a binary heap."),
+   ("linked_lists_in_rust", "Why linked lists are hard in Rust."), ("linked_lists_one_pass_edits", "One-pass list edits."),
+   ("linked_lists_puzzles", "List puzzles."), ("linked_lists_shapes_beyond_box", "Shapes Box cannot hold."),
+   ("linked_lists_stack_and_drop", "Why dropping a long list overflows."), ("linked_lists_with_back_pointers", "Doubly linked lists."),
+   ("graphs_basics_questions", "Graph basics."), ("graphs_grid_dfs_questions", "Grids as graphs."), ("graphs_grid_bfs_questions", "BFS on grids."),
+   ("graphs_grid_border_questions", "Search from the border."), ("graphs_implicit_bfs_questions", "BFS over generated states."),
+   ("graphs_coloring_bridges_euler_questions", "DFS structure."), ("graphs_and_union_find_questions", "Union-find."),
+   ("graphs_shortest_path_mst_questions", "Weighted graphs."),
+   ("dp_and_backtracking_questions", "DP on a line."), ("dp_knapsack_coin_change_questions", "Coin change and knapsack."),
+   ("dp_two_string_questions", "DP over two strings."), ("dp_grid_questions", "DP on grids."), ("dp_state_machine_questions", "DP as a state machine."),
+   ("dp_matching_interval_questions", "Hard DP."), ("backtracking_subsets_permutations_questions", "Backtracking basics."),
+   ("backtracking_strings_grid_questions", "Backtracking over strings and grids."), ("backtracking_constraint_questions", "Constraint search."),
+   ("intervals_greedy_bit_questions", "Intervals."), ("intervals_sweep_questions", "Intervals with a sweep."),
+   ("jump_game_and_greedy_questions", "Greedy."), ("key_bit_tricks_questions", "Bit tricks."), ("key_bit_tricks_with_rust_pitfalls", "Bit tricks, part two."),
+   ("implement_std_from_scratch", "Implement Vec, Rc, HashMap.")]),
 ]),
 "05_performance": ("Performance engineering", "Measure first. About 3 weeks.", [
  ("Measure", "Never optimise unmeasured.", [("bench_harness", "A trustworthy micro-benchmark."), ("counting_allocator", "Count allocations."), ("perf_checklist", "Order of investigation.")]),
@@ -168,7 +195,7 @@ TRACKS = {
  ("Time and ordering", "No global clock.", [("vector_clocks_hlc", "Logical and hybrid clocks."), ("clock_sync_and_trace_context", "Clocks and tracing."), ("chandy_lamport_snapshot", "Consistent snapshots.")]),
  ("Partitioning and replication", "Spread and copy data.", [("consistent_hashing", "Placement."), ("hash_partitioning", "Partition schemes."), ("quorum_replication_dynamo", "Quorums."), ("crdts", "Merge without coordination."), ("operational_transform", "Collaborative editing.")]),
  ("Consensus and transactions", "Agree despite failure.", [("paxos_basic_and_multi", "Paxos."), ("raft_consensus", "Raft."), ("two_phase_commit", "2PC."), ("saga_orchestrator", "Sagas."), ("linearizability_checker", "Check your claims."), ("swim_gossip", "Failure detection.")]),
- ("Messaging and resilience", "What services actually use.", [("kafka_log_model", "Log-structured messaging."), ("record_batch_codec", "Batch formats."), ("retry_backoff_jitter", "Retries."), ("token_bucket", "Rate limiting."), ("lease_fencing_sim", "Leases and fencing (FlowForge)."), ("event_sourced_ledger", "Event sourcing.")]),
+ ("Messaging and resilience", "What services actually use.", [("kafka_log_model", "Log-structured messaging."), ("record_batch_codec", "Batch formats."), ("retry_backoff_jitter", "Retries."), ("token_bucket", "Rate limiting."), ("lease_fencing_sim", "Leases and fencing (workflow engines)."), ("event_sourced_ledger", "Event sourcing.")]),
 ]),
 "08_compilers_languages": ("Compilers and languages", "About 6-8 weeks. The flagship crate comes last.", [
  ("Lexing and parsing", "Text to trees.", [("zero_copy_lexer", "Tokens without allocation."), ("expression_parsing_three_ways", "Precedence climbing, Pratt, combinators."), ("pratt_parser", "Pratt in depth."),
@@ -195,10 +222,10 @@ TRACKS = {
 }
 
 BUILD = {
-"workflow_engine": ("A workflow / job orchestration engine (FlowForge)", "Read at the moment indicated; attempt your own version first.", [
- ("Stage 1-2: parse, count, bad input", "Load JSON, report errors without panics.", [("serde_defaults", "Optional fields and defaults."), ("serde_custom", "Custom (de)serialisation."), ("error_enum", "Typed errors."), ("clap_cli", "A CLI with exit codes."), ("diagnostics_spans", "Pointing at the bad token.")]),
- ("Stage 3-4: schema, ids, dependencies", "Validate before running anything.", [("newtype_ids", "TaskId newtype."), ("collections_tour", "HashMap vs BTreeMap (determinism)."), ("arena_ids", "Index instead of String lookups."), ("option_result_toolbox", "Chained validation.")]),
- ("Stage 5-8: graph order and scale", "Attempt the algorithm first; then compare.", [("index_graph", "Vec-index graph."), ("csr_graph", "Dense and large graphs."), ("heap_patterns", "Deterministic tie-breaking."), ("shrinking", "Shrink failing random DAGs."), ("cache_locality", "Why layout matters at 1M nodes."), ("bench_harness", "Measure.")]),
+"workflow_engine": ("A workflow / job orchestration engine", "Read at the moment indicated; attempt your own version first.", [
+ ("Parse, count, bad input", "Load JSON, report errors without panics.", [("serde_defaults", "Optional fields and defaults."), ("serde_custom", "Custom (de)serialisation."), ("error_enum", "Typed errors."), ("clap_cli", "A CLI with exit codes."), ("diagnostics_spans", "Pointing at the bad token.")]),
+ ("Schema, ids, dependencies", "Validate before running anything.", [("newtype_ids", "TaskId newtype."), ("collections_tour", "HashMap vs BTreeMap (determinism)."), ("arena_ids", "Index instead of String lookups."), ("option_result_toolbox", "Chained validation.")]),
+ ("Graph order and scale", "Attempt the algorithm first; then compare.", [("index_graph", "Vec-index graph."), ("csr_graph", "Dense and large graphs."), ("heap_patterns", "Deterministic tie-breaking."), ("shrinking", "Shrink failing random DAGs."), ("cache_locality", "Why layout matters at 1M nodes."), ("bench_harness", "Measure.")]),
  ("Executors", "Sequential, then concurrent with limit N.", [("threads_channels", "Basics."), ("joinset_semaphore", "Limit N."), ("thread_pool_work_stealing", "Pool."), ("structured_concurrency_cancellation", "Cancel on failure."), ("retry_backoff_jitter", "Task retries."), ("graceful_shutdown", "Drain.")]),
  ("Persistence and API", "Survive restarts; expose HTTP.", [("wal_append_log", "Durable log."), ("event_sourced_ledger", "Event sourcing."), ("lease_fencing_sim", "Prevent double-run."), ("saga_orchestrator", "Compensation."), ("axum_router_state", "REST."), ("axum_idempotency", "Idempotent submit."), ("job_service_axum", "Capstone."), ("tracing_logs", "Observability.")]),
 ]),
@@ -281,7 +308,7 @@ def main():
                  "Cross-chapter order is in [the tracks](../tracks/).\n",
                  "| # | Recipe | Level | What it is |", "|---|---|---|---|"]
         for i, (_, name, lv, title) in enumerate(rows, 1):
-            lines.append(f"| {i} | [`{name}`](../../examples/{ch}/{name}.rs) | {lv} | {title} |")
+            lines.append(f"| {i} | [`{name}`](../../{href(name)}) | {lv} | {title} |")
         write(OUT / "folders" / f"{ch}.md", "\n".join(lines) + "\n")
     idx = ["# Learning paths\n",
            "Three ways in. Pick by your situation:\n",
@@ -301,7 +328,7 @@ def main():
     for ch in sorted(chapters):
         idx.append(f"- [`{ch}`](folders/{ch}.md) ({len(chapters[ch])} recipes)")
     idx.append("\n## Suggested overall order\n\n"
-               "`01_rust_foundations` -> `04_data_structures_algorithms` (alongside FlowForge stages 1-8) -> `03_concurrency_async` -> `05_performance` -> "
+               "`01_rust_foundations` -> `04_data_structures_algorithms` (alongside your first project) -> `03_concurrency_async` -> `05_performance` -> "
                "then branch by interest: databases `06`, distributed `07`, compilers `08`, web `09`, search/vectors `10`, systems `11`. "
                "`02_memory_unsafe` only after foundations and some concurrency.\n")
     write(OUT / "README.md", "\n".join(idx))
@@ -310,4 +337,5 @@ def main():
         sys.exit(1)
     print(f"paths: {len(TRACKS)} tracks, {len(BUILD)} building guides, {len(chapters)} folder guides")
 
-main()
+if __name__ == "__main__":
+    main()

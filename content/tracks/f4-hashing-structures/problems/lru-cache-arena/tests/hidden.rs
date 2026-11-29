@@ -6,14 +6,22 @@ use std::rc::Rc;
 #[test]
 fn capacity_zero() {
     let mut c = LruCache::new(0);
-    check!("put into nothing", (c.put(1, 2), c.len(), c.get(&1).copied()), (Put::Evicted(1, 2), 0, None));
+    check!(
+        "put into nothing",
+        (c.put(1, 2), c.len(), c.get(&1).copied()),
+        (Put::Evicted(1, 2), 0, None)
+    );
 }
 
 #[test]
 fn capacity_one() {
     let mut c = LruCache::new(1);
     c.put('a', 1);
-    check!("(replace, evict)", (c.put('a', 2), c.put('b', 3)), (Put::Replaced(1), Put::Evicted('a', 2)));
+    check!(
+        "(replace, evict)",
+        (c.put('a', 2), c.put('b', 3)),
+        (Put::Replaced(1), Put::Evicted('a', 2))
+    );
     check!("recency", c.keys_by_recency(), vec!['b']);
 }
 
@@ -45,7 +53,11 @@ fn empty_it_and_start_again() {
 #[test]
 fn missing_keys() {
     let mut c: LruCache<u8, u8> = LruCache::new(2);
-    check!("get, peek, remove on nothing", (c.get(&1).copied(), c.peek(&1).copied(), c.remove(&1)), (None, None, None));
+    check!(
+        "get, peek, remove on nothing",
+        (c.get(&1).copied(), c.peek(&1).copied(), c.remove(&1)),
+        (None, None, None)
+    );
 }
 
 #[test]
@@ -112,7 +124,11 @@ fn scale_operations_are_constant_time() {
     for i in 0..n / 2 {
         c.put(3 * n + i, i);
     }
-    check!("(sum of 100 000 gets, final len)", (sum, c.len()), (n * (n - 1) / 2, n as usize));
+    check!(
+        "(sum of 100 000 gets, final len)",
+        (sum, c.len()),
+        (n * (n - 1) / 2, n as usize)
+    );
 }
 
 #[test]
@@ -163,7 +179,11 @@ fn random_operations_match_a_vec_model() {
                     check!(format!("{trace:?}"), cache.put(key, step), want);
                 }
             }
-            check!(format!("{trace:?}: (len, recency)"), (cache.len(), cache.keys_by_recency()), (model.len(), model.iter().map(|e| e.0).collect::<Vec<_>>()));
+            check!(
+                format!("{trace:?}: (len, recency)"),
+                (cache.len(), cache.keys_by_recency()),
+                (model.len(), model.iter().map(|e| e.0).collect::<Vec<_>>())
+            );
         }
     }
 }

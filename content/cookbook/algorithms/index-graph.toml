@@ -12,7 +12,7 @@ code = ["examples/algorithms/index_graph.rs"]
 [[sections]]
 heading = "Where you would use it"
 body = """
-<ul class="cb-g-uses"><li>stages 5</li><li>7</li><li>8 (representation, no recursion, no String hashing in hot loops)</li></ul>
+dependency checks, ordering and large graphs (representation, no recursion, no String hashing in hot loops).
 """
 
 [[sections]]

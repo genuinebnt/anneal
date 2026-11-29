@@ -83,7 +83,10 @@ async fn forever(guard: DropFlag) -> u32 {
 
 /// Holds `guard` and never finishes. It leaves its waker in `keep`, so the task stays wakeable.
 #[allow(dead_code)]
-fn parked(guard: DropFlag, keep: &Arc<Mutex<Option<Waker>>>) -> impl Future<Output = u32> + Send + 'static {
+fn parked(
+    guard: DropFlag,
+    keep: &Arc<Mutex<Option<Waker>>>,
+) -> impl Future<Output = u32> + Send + 'static {
     let keep = keep.clone();
     poll_fn(move |cx| {
         let _ = &guard;
@@ -104,7 +107,11 @@ impl Wake for Count {
 fn the_output_arrives() {
     let (queue, sched) = new_queue();
     let mut handle = spawn_on(&sched, async { 21 * 2 });
-    check!("not run yet", (queue.len(), handle.is_finished()), (1, false));
+    check!(
+        "not run yet",
+        (queue.len(), handle.is_finished()),
+        (1, false)
+    );
     queue.drain();
     check!("finished", handle.is_finished(), true);
     check!("the result", peek(&mut handle), Poll::Ready(Ok(42)));
@@ -120,7 +127,11 @@ fn a_panic_becomes_an_error_and_run_survives() {
         0u32
     });
     queue.drain();
-    check!("the message", peek(&mut handle), Poll::Ready(Err(JoinError::Panicked("boom 7".into()))));
+    check!(
+        "the message",
+        peek(&mut handle),
+        Poll::Ready(Err(JoinError::Panicked("boom 7".into())))
+    );
 }
 
 #[test]
@@ -131,11 +142,19 @@ fn abort_cancels_at_the_next_run() {
     let mut handle = spawn_on(&sched, parked(guard, &keep));
     queue.drain();
     handle.abort();
-    check!("not destroyed by abort itself", gone.load(Ordering::SeqCst), false);
+    check!(
+        "not destroyed by abort itself",
+        gone.load(Ordering::SeqCst),
+        false
+    );
     check!("but scheduled", queue.len(), 1);
     queue.drain();
     check!("destroyed by the run", gone.load(Ordering::SeqCst), true);
-    check!("cancelled", peek(&mut handle), Poll::Ready(Err(JoinError::Cancelled)));
+    check!(
+        "cancelled",
+        peek(&mut handle),
+        Poll::Ready(Err(JoinError::Cancelled))
+    );
 }
 
 #[test]
@@ -155,7 +174,11 @@ fn dropping_the_handle_detaches() {
     drop(spawn_on(&sched, async move {
         let _guard = guard;
     }));
-    check!("still alive and queued", (queue.len(), gone.load(Ordering::SeqCst)), (1, false));
+    check!(
+        "still alive and queued",
+        (queue.len(), gone.load(Ordering::SeqCst)),
+        (1, false)
+    );
     queue.drain();
     check!("it ran", gone.load(Ordering::SeqCst), true);
 }
@@ -166,5 +189,9 @@ fn a_task_awaits_another() {
     let child = spawn_on(&sched, async { 4 });
     let mut parent = spawn_on(&sched, async move { child.await.map(|v| v * 10) });
     queue.drain();
-    check!("through the handle", peek(&mut parent), Poll::Ready(Ok(Ok(40))));
+    check!(
+        "through the handle",
+        peek(&mut parent),
+        Poll::Ready(Ok(Ok(40)))
+    );
 }

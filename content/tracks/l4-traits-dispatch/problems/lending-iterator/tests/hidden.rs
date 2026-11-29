@@ -14,22 +14,38 @@ fn reuses_one_buffer() {
     let mut it = upper_lines("hello\nhi");
     let p1 = it.next().unwrap().as_ptr() as usize;
     let p2 = it.next().unwrap().as_ptr() as usize;
-    check!(r#"addresses of the first and second item of "hello\nhi""#, p1 == p2, true);
+    check!(
+        r#"addresses of the first and second item of "hello\nhi""#,
+        p1 == p2,
+        true
+    );
 }
 
 #[test]
 fn whole_slice_window() {
-    check!(r#"windows of 3 over [1, 2, 3]"#, count(windows_mut(&mut [1, 2, 3], 3)), 1);
+    check!(
+        r#"windows of 3 over [1, 2, 3]"#,
+        count(windows_mut(&mut [1, 2, 3], 3)),
+        1
+    );
 }
 
 #[test]
 fn empty_slice() {
-    check!(r#"windows of 1 over []"#, count(windows_mut(&mut Vec::<i32>::new(), 1)), 0);
+    check!(
+        r#"windows of 1 over []"#,
+        count(windows_mut(&mut Vec::<i32>::new(), 1)),
+        0
+    );
 }
 
 #[test]
 fn zero_size_panics() {
-    check!(r#"windows_mut(&mut [1], 0)"#, std::panic::catch_unwind(|| count(windows_mut(&mut [1], 0))).is_err(), true);
+    check!(
+        r#"windows_mut(&mut [1], 0)"#,
+        std::panic::catch_unwind(|| count(windows_mut(&mut [1], 0))).is_err(),
+        true
+    );
 }
 
 #[test]
@@ -39,17 +55,29 @@ fn windows_see_earlier_writes() {
     while let Some(w) = it.next() {
         w[2] = w[0] + w[1] + 1;
     }
-    check!(r#"windows of 3 over [1, 0, 0, 0, 0]: w[2] = w[0] + w[1] + 1"#, v, vec![1, 0, 2, 3, 6]);
+    check!(
+        r#"windows of 3 over [1, 0, 0, 0, 0]: w[2] = w[0] + w[1] + 1"#,
+        v,
+        vec![1, 0, 2, 3, 6]
+    );
 }
 
 #[test]
 fn upper_unicode() {
-    check!(r#"upper_lines("straße\n  é ")"#, collect_upper("straße\n  é "), vec!["STRASSE", "É"]);
+    check!(
+        r#"upper_lines("straße\n  é ")"#,
+        collect_upper("straße\n  é "),
+        vec!["STRASSE", "É"]
+    );
 }
 
 #[test]
 fn upper_empty_lines() {
-    check!(r#"upper_lines("a\n\n b")"#, collect_upper("a\n\n b"), vec!["A", "", "B"]);
+    check!(
+        r#"upper_lines("a\n\n b")"#,
+        collect_upper("a\n\n b"),
+        vec!["A", "", "B"]
+    );
 }
 
 #[test]
@@ -62,7 +90,10 @@ fn a_new_lending_iterator() {
     // count accepts any implementation, including items that don't borrow at all.
     struct Countdown(u32);
     impl LendingIterator for Countdown {
-        type Item<'a> = u32 where Self: 'a;
+        type Item<'a>
+            = u32
+        where
+            Self: 'a;
         fn next(&mut self) -> Option<u32> {
             self.0 = self.0.checked_sub(1)?;
             Some(self.0)

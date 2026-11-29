@@ -3,7 +3,7 @@ module = "Web, networking and security"
 module_order = 11
 chapter = "Web services"
 chapter_order = 1
-order = 515
+order = 527
 kind = "recipe"
 lede = "REST API design patterns, shown as real HTTP transcripts"
 level = "advanced"
@@ -12,7 +12,7 @@ code = ["examples/web/rest_api_patterns.rs"]
 [[sections]]
 heading = "Where you would use it"
 body = """
-REST API stage (pagination, **patch**, ETags, async jobs, problem+json).
+REST APIs (pagination, **patch**, ETags, async jobs, problem+json).
 """
 
 [[sections]]

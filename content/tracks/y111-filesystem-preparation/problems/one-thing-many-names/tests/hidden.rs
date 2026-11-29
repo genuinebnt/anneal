@@ -19,7 +19,11 @@ fn renaming_between_two_names_of_one_item_changes_nothing() {
     shelf.add("a", 1).unwrap();
     shelf.also("a", "b").unwrap();
     check!("a -> b", shelf.rename("a", "b"), Ok(None));
-    check!("both names stay", (shelf.names_of("a"), shelf.names_of("b")), (2, 2));
+    check!(
+        "both names stay",
+        (shelf.names_of("a"), shelf.names_of("b")),
+        (2, 2)
+    );
 }
 
 #[test]
@@ -27,8 +31,16 @@ fn renaming_a_name_onto_itself() {
     let mut shelf = Shelf::new();
     shelf.add("a", 1).unwrap();
     check!("a -> a", shelf.rename("a", "a"), Ok(None));
-    check!("still there", (shelf.get("a"), shelf.names_of("a")), (Some(&1), 1));
-    check!("missing onto itself", shelf.rename("z", "z"), Err(ShelfError::Missing));
+    check!(
+        "still there",
+        (shelf.get("a"), shelf.names_of("a")),
+        (Some(&1), 1)
+    );
+    check!(
+        "missing onto itself",
+        shelf.rename("z", "z"),
+        Err(ShelfError::Missing)
+    );
 }
 
 #[test]
@@ -38,8 +50,16 @@ fn replacing_one_of_two_names_keeps_the_item() {
     shelf.also("x", "y").unwrap();
     shelf.add("z", 2).unwrap();
     check!("rename z onto y", shelf.rename("z", "y"), Ok(None));
-    check!("x keeps the first item, y has the second", (shelf.get("x"), shelf.get("y"), shelf.get("z")), (Some(&1), Some(&2), None));
-    check!("counts", (shelf.names_of("x"), shelf.names_of("y"), shelf.len()), (1, 1, 2));
+    check!(
+        "x keeps the first item, y has the second",
+        (shelf.get("x"), shelf.get("y"), shelf.get("z")),
+        (Some(&1), Some(&2), None)
+    );
+    check!(
+        "counts",
+        (shelf.names_of("x"), shelf.names_of("y"), shelf.len()),
+        (1, 1, 2)
+    );
 }
 
 #[test]
@@ -48,14 +68,26 @@ fn rename_to_a_free_name_keeps_the_count() {
     shelf.add("a", 1).unwrap();
     shelf.also("a", "b").unwrap();
     check!("a -> c", shelf.rename("a", "c"), Ok(None));
-    check!("counts", (shelf.names_of("a"), shelf.names_of("b"), shelf.names_of("c")), (0, 2, 2));
+    check!(
+        "counts",
+        (
+            shelf.names_of("a"),
+            shelf.names_of("b"),
+            shelf.names_of("c")
+        ),
+        (0, 2, 2)
+    );
 }
 
 #[test]
 fn also_checks_the_old_name_first() {
     let mut shelf = Shelf::new();
     shelf.add("a", 1).unwrap();
-    check!("both wrong", shelf.also("no", "a"), Err(ShelfError::Missing));
+    check!(
+        "both wrong",
+        shelf.also("no", "a"),
+        Err(ShelfError::Missing)
+    );
     check!("onto itself", shelf.also("a", "a"), Err(ShelfError::Taken));
     check!("one name", shelf.names_of("a"), 1);
 }
@@ -65,7 +97,11 @@ fn a_refused_add_drops_only_the_new_item() {
     let log = Rc::new(RefCell::new(Vec::new()));
     let mut shelf = Shelf::new();
     shelf.add("a", Traced(1, log.clone())).unwrap();
-    check!("taken", shelf.add("a", Traced(2, log.clone())), Err(ShelfError::Taken));
+    check!(
+        "taken",
+        shelf.add("a", Traced(2, log.clone())),
+        Err(ShelfError::Taken)
+    );
     check!("dropped", log.borrow().clone(), vec![2]);
 }
 
@@ -108,15 +144,21 @@ fn random_operations_match_a_model() {
         let mut model: BTreeMap<String, u64> = BTreeMap::new();
         let mut made = 0;
         for step in 0..100 {
-            let name = |rng: &mut anneal_prelude::Rng| ["a", "b", "c", "d"][rng.below(4)].to_string();
+            let name =
+                |rng: &mut anneal_prelude::Rng| ["a", "b", "c", "d"][rng.below(4)].to_string();
             let (p, q) = (name(&mut rng), name(&mut rng));
             let what = format!("round {round} step {step} ({p}, {q})");
-            let count = |m: &BTreeMap<String, u64>, id: u64| m.values().filter(|v| **v == id).count();
+            let count =
+                |m: &BTreeMap<String, u64>, id: u64| m.values().filter(|v| **v == id).count();
             let gone = |m: &BTreeMap<String, u64>, id: u64| (count(m, id) == 0).then_some(id);
             match rng.below(4) {
                 0 => {
                     made += 1;
-                    let want = if model.contains_key(&p) { Err(ShelfError::Taken) } else { Ok(()) };
+                    let want = if model.contains_key(&p) {
+                        Err(ShelfError::Taken)
+                    } else {
+                        Ok(())
+                    };
                     check!(format!("{what}: add"), shelf.add(&p, made), want);
                     if want.is_ok() {
                         model.insert(p.clone(), made);
@@ -134,7 +176,10 @@ fn random_operations_match_a_model() {
                     check!(format!("{what}: also"), shelf.also(&p, &q), want);
                 }
                 2 => {
-                    let want = model.remove(&p).map(|id| gone(&model, id)).ok_or(ShelfError::Missing);
+                    let want = model
+                        .remove(&p)
+                        .map(|id| gone(&model, id))
+                        .ok_or(ShelfError::Missing);
                     check!(format!("{what}: remove"), shelf.remove(&p), want);
                 }
                 _ => {
@@ -153,10 +198,18 @@ fn random_operations_match_a_model() {
             let mut items: Vec<u64> = model.values().copied().collect();
             items.sort();
             items.dedup();
-            check!(format!("{what}: items kept"), (shelf.len(), shelf.is_empty()), (items.len(), items.is_empty()));
+            check!(
+                format!("{what}: items kept"),
+                (shelf.len(), shelf.is_empty()),
+                (items.len(), items.is_empty())
+            );
             for name in ["a", "b", "c", "d"] {
                 let want = model.get(name).copied();
-                check!(format!("{what}: {name}"), (shelf.get(name).copied(), shelf.names_of(name)), (want, want.map_or(0, |id| count(&model, id))));
+                check!(
+                    format!("{what}: {name}"),
+                    (shelf.get(name).copied(), shelf.names_of(name)),
+                    (want, want.map_or(0, |id| count(&model, id)))
+                );
             }
         }
     }

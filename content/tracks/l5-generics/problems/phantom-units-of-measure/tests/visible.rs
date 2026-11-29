@@ -49,26 +49,55 @@ fn close(a: f64, b: f64) -> bool {
 
 #[test]
 fn same_unit_adds() {
-    check!(r#"2.5 m + 1 m"#, (Length::<Meters>::new(2.5) + Length::<Meters>::new(1.0)).value(), 3.5);
+    check!(
+        r#"2.5 m + 1 m"#,
+        (Length::<Meters>::new(2.5) + Length::<Meters>::new(1.0)).value(),
+        3.5
+    );
 }
 
 #[test]
 fn mixed_units_dont_add() {
-    check!(r#"does Length<Meters> + Length<Feet> compile? and Meters + Meters?"#, (Probe::<Length<Meters>, Length<Feet>>::ADDS, Probe::<Length<Meters>, Length<Meters>>::ADDS), (false, true));
+    check!(
+        r#"does Length<Meters> + Length<Feet> compile? and Meters + Meters?"#,
+        (
+            Probe::<Length<Meters>, Length<Feet>>::ADDS,
+            Probe::<Length<Meters>, Length<Meters>>::ADDS
+        ),
+        (false, true)
+    );
 }
 
 #[test]
 fn convert_then_add() {
-    check!(r#"1 km + 500 m, in metres"#, close((Length::<Kilometers>::new(1.0).to::<Meters>() + Length::<Meters>::new(500.0)).value(), 1500.0), true);
+    check!(
+        r#"1 km + 500 m, in metres"#,
+        close(
+            (Length::<Kilometers>::new(1.0).to::<Meters>() + Length::<Meters>::new(500.0)).value(),
+            1500.0
+        ),
+        true
+    );
 }
 
 #[test]
 fn copy_for_any_unit() {
     let a = Length::<Inches>::new(2.5);
-    check!(r#"Inches (no derives): a + a, compare, Debug"#, (a + a == Length::new(5.0), a < a * 2.0, format!("{a:?}")), (true, true, "2.5 in".to_string()));
+    check!(
+        r#"Inches (no derives): a + a, compare, Debug"#,
+        (a + a == Length::new(5.0), a < a * 2.0, format!("{a:?}")),
+        (true, true, "2.5 in".to_string())
+    );
 }
 
 #[test]
 fn send_sync_for_any_unit() {
-    check!(r#"is Length<Handle> Send + Sync?"#, (Probe::<Length<Handle>>::SEND_SYNC, Probe::<Length<Meters>>::SEND_SYNC), (true, true));
+    check!(
+        r#"is Length<Handle> Send + Sync?"#,
+        (
+            Probe::<Length<Handle>>::SEND_SYNC,
+            Probe::<Length<Meters>>::SEND_SYNC
+        ),
+        (true, true)
+    );
 }

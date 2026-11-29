@@ -1047,7 +1047,7 @@ fn composite() -> Canvas {
     }
     flood_fill(&mut c, ox + 38, oy + 55, [0.3, 0.7, 0.4], false);
     flood_fill(&mut c, ox + 98, oy + 40, [0.8, 0.4, 0.3], false);
-    draw_text(&mut c, ox + 8, oy + 100, "FLOWFORGE", 2, [0.95, 0.95, 1.0]);
+    draw_text(&mut c, ox + 8, oy + 100, "WORKFLOWS", 2, [0.95, 0.95, 1.0]);
     draw_text(
         &mut c,
         ox + 8,
@@ -1083,7 +1083,7 @@ fn main() {
 fn gallery_dir() -> std::path::PathBuf {
     let d = match std::env::var_os("COOKBOOK_GALLERY") {
         Some(p) => std::path::PathBuf::from(p),
-        None => std::env::temp_dir().join("flowforge_gallery"),
+        None => std::env::temp_dir().join("cookbook_gallery"),
     };
     std::fs::create_dir_all(&d).expect("create gallery dir");
     d

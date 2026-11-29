@@ -33,7 +33,9 @@ pub unsafe extern "C" fn counter_new(name: *const c_char) -> *mut Counter {
     let name = if name.is_null() {
         "counter".to_string()
     } else {
-        unsafe { CStr::from_ptr(name) }.to_string_lossy().into_owned()
+        unsafe { CStr::from_ptr(name) }
+            .to_string_lossy()
+            .into_owned()
     };
     Box::into_raw(Box::new(Counter { name, value: 0 })) // ownership moves to the caller
 }

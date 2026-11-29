@@ -7,7 +7,7 @@ order = 651
 kind = "lesson"
 level = "capstone"
 lede = "A small HTTP server built only on the standard library, and the decisions that hold it together."
-code = ["examples/capstones/mini_http_server_thread_pool.rs"]
+code = ["crates/cb-mini-http-server-thread-pool/src/lib.rs", "crates/cb-mini-http-server-thread-pool/src/main.rs", "crates/cb-mini-http-server-thread-pool/README.md", "crates/cb-mini-http-server-thread-pool/Cargo.toml", "crates/cb-mini-http-server-thread-pool/src/histogram.rs", "crates/cb-mini-http-server-thread-pool/src/parser.rs", "crates/cb-mini-http-server-thread-pool/src/response.rs", "crates/cb-mini-http-server-thread-pool/src/metrics.rs", "crates/cb-mini-http-server-thread-pool/src/router.rs", "crates/cb-mini-http-server-thread-pool/src/static_files.rs", "crates/cb-mini-http-server-thread-pool/src/app.rs", "crates/cb-mini-http-server-thread-pool/src/server.rs", "crates/cb-mini-http-server-thread-pool/src/connection.rs", "crates/cb-mini-http-server-thread-pool/src/tokio_server.rs", "crates/cb-mini-http-server-thread-pool/src/client.rs", "crates/cb-mini-http-server-thread-pool/src/checks/mod.rs", "crates/cb-mini-http-server-thread-pool/src/checks/building_blocks.rs", "crates/cb-mini-http-server-thread-pool/src/checks/main_server.rs", "crates/cb-mini-http-server-thread-pool/src/checks/connections.rs", "crates/cb-mini-http-server-thread-pool/src/checks/overload.rs", "crates/cb-mini-http-server-thread-pool/src/checks/load.rs", "crates/cb-mini-http-server-thread-pool/tests/checks.rs", "crates/cb-mini-http-server-thread-pool/tests/api.rs"]
 code_spoils = ["/rust/series/web-server"]
 summary = """
 This project is a small HTTP/1.1 server with no HTTP library, in which a fixed set of worker threads serves the connections and a full server refuses new ones. Read it to see how a server's parts fit together. In its simple blocking design, every open connection occupies a worker. It is a study program, not a server to put on the internet.
@@ -42,7 +42,7 @@ Libraries such as hyper normally handle this for you. Here the program does it a
 | Report on itself | `/metrics` lists counts and request times as plain text |
 | Stop cleanly | Requests in progress finish before the server returns |
 
-The file also holds a second server on Tokio, which reuses the same parser and routes. It is there for comparison. It has fewer defences than the threaded one, so don't read it as the safe async version.
+The crate also holds a second server on Tokio, which reuses the same parser and routes. It is there for comparison. It has fewer defences than the threaded one, so don't read it as the safe async version.
 """
 
 [[sections]]
@@ -117,40 +117,40 @@ The first row explains many of the others. Idle timeouts and a cap on requests p
 [[sections]]
 heading = "How can you read the code without spoiling a step?"
 body = """
-Open only the fold for work you have finished. Each fold below explains one area, with its lines highlighted. A fold draws the whole file, so scrolling inside it shows other areas too.
+Open only the fold for work you have finished. Each fold below explains one area, with its lines highlighted. A fold draws the whole file it points into, so scrolling inside it shows other areas too.
 
 :::deeper Taking connections (gives away capstone steps 6 and 10, and the parts "Say no when you are full" and "Stop a server that is waiting")
 The waiting room is a bounded standard channel. The acceptor must never wait, so it can't use a send that waits for room.
 
 ```walkthrough
-file = "examples/capstones/mini_http_server_thread_pool.rs"
+file = "crates/cb-mini-http-server-thread-pool/src/server.rs"
 [[step]]
 title = "Wake up and leave"
-lines = "1409-1420"
+lines = "167-178"
 text = "`accept` blocks. To stop, the server sets a flag and connects to itself, so the loop gets a chance to see the flag."
 [[step]]
 title = "Offer, never wait"
-lines = "1424-1440"
+lines = "182-198"
 text = "`try_send` returns at once. A full channel hands the socket back, and the acceptor turns it into a refusal."
 [[step]]
 title = "Refuse politely"
-lines = "1471-1482"
+lines = "229-240"
 text = "Closing a socket with unread input can reset the connection and destroy the reply. So this ends only the sending side and passes the socket on."
 [[step]]
 title = "Close refused sockets on one thread"
-lines = "1489-1523"
+lines = "247-281"
 text = "One thread reads and discards from all of them, so a slow refused client holds up nobody. Time, bytes and the number held are limited."
 [[step]]
 title = "Share one receiver"
-lines = "1526-1535"
+lines = "284-293"
 text = "Workers share the receiving end through a mutex. The guard is dropped at the end of the `let`, before the job runs."
 [[step]]
 title = "Refuse first, then wait"
-lines = "1460-1466"
+lines = "218-224"
 text = "The listener is dropped before any join, so new connects are refused while old requests still run. Dropping the sender lets workers drain the queue."
 [[step]]
 title = "Stop and join"
-lines = "1374-1391"
+lines = "132-149"
 text = "`shutdown` sets the flag, wakes `accept`, then joins the acceptor and the workers."
 ```
 :::
@@ -161,26 +161,26 @@ The parser answers one of three ways: incomplete, done with a count of bytes use
 The subtle rule is that a limit must not depend on where the network cut the bytes. An unfinished line may end in the first half of its line ending, so that byte is not counted.
 
 ```walkthrough
-file = "examples/capstones/mini_http_server_thread_pool.rs"
+file = "crates/cb-mini-http-server-thread-pool/src/parser.rs"
 [[step]]
 title = "Measure an unfinished line"
-lines = "224-228"
+lines = "80-84"
 text = "A trailing carriage return is left out of the length."
 [[step]]
 title = "Refuse before the end arrives"
-lines = "240-260"
+lines = "96-116"
 text = "The line and header limits apply even when the line or the header block has no end yet."
 [[step]]
 title = "Check each header"
-lines = "285-308"
+lines = "141-164"
 text = "A name may hold only the characters HTTP allows. A value may not hold a carriage return, line feed or zero byte. Only spaces and tabs are trimmed."
 [[step]]
 title = "Refuse two readings"
-lines = "341-357"
+lines = "197-213"
 text = "A repeated or unknown transfer coding, or two kinds of body length, would let two programs disagree about where the request ends."
 [[step]]
 title = "Bound the chunked form"
-lines = "403-487"
+lines = "259-343"
 text = "Size lines, body bytes and trailer lines each have a limit. So does the whole body as sent, or padded size lines could make it many times the body limit."
 ```
 :::
@@ -189,22 +189,26 @@ text = "Size lines, body bytes and trailer lines each have a limit. So does the 
 A route is a list of segments. The router keeps looking after a path matches with the wrong method, which is how it can answer 405 instead of 404.
 
 ```walkthrough
-file = "examples/capstones/mini_http_server_thread_pool.rs"
+file = "crates/cb-mini-http-server-thread-pool/src/response.rs"
 [[step]]
 title = "Frame the reply"
-lines = "589-606"
+lines = "71-88"
 text = "The writer first refuses a header holding a line break. Otherwise whoever supplied that text could add headers of their own."
+```
+
+```walkthrough
+file = "crates/cb-mini-http-server-thread-pool/src/router.rs"
 [[step]]
 title = "Match one route"
-lines = "712-732"
+lines = "39-59"
 text = "Each segment is literal text, one named value, or the rest of the path."
 [[step]]
 title = "Three outcomes"
-lines = "764-780"
+lines = "91-107"
 text = "A matching handler runs. A path that matched only other methods gets 405 with `Allow`, and everything else gets 404."
 [[step]]
 title = "Build the chain"
-lines = "783-787"
+lines = "110-114"
 text = "Each middleware gets a closure that runs the rest of the list. That closure borrows, so nothing is allocated for the chain."
 ```
 :::
@@ -213,26 +217,26 @@ text = "Each middleware gets a closure that runs the rest of the list. That clos
 This one function joins reading, handling and writing. It reads in short slices, so it can notice both time limits and shutdown.
 
 ```walkthrough
-file = "examples/capstones/mini_http_server_thread_pool.rs"
+file = "crates/cb-mini-http-server-thread-pool/src/connection.rs"
 [[step]]
 title = "Short read slices"
-lines = "1568-1573"
+lines = "44-49"
 text = "A read gives up after 50 ms of silence. No separate timer thread is needed."
 [[step]]
 title = "Serve what is already here"
-lines = "1575-1601"
+lines = "51-77"
 text = "A whole request in the buffer is served before the next read. Leftover bytes are the next request."
 [[step]]
 title = "Deadline on every turn"
-lines = "1609-1625"
+lines = "85-101"
 text = "The request deadline is checked on every turn. A check only after silence would miss a client that sends a byte just often enough."
 [[step]]
 title = "Close when idle or stopping"
-lines = "1629-1648"
+lines = "105-124"
 text = "With an empty buffer, a quiet connection ends once it is idle too long or the server is stopping."
 [[step]]
 title = "Linger, with limits"
-lines = "1543-1556"
+lines = "19-32"
 text = "After the last reply, the worker ends its sending side and discards input for a bounded time."
 ```
 :::
@@ -243,22 +247,26 @@ File safety has two layers. The first judges the decoded name. The second asks t
 The timing histogram uses a fixed set of buckets. Its approximate buckets can't answer the exact Prometheus bounds, so each bound also has its own exact counter.
 
 ```walkthrough
-file = "examples/capstones/mini_http_server_thread_pool.rs"
+file = "crates/cb-mini-http-server-thread-pool/src/static_files.rs"
 [[step]]
 title = "Judge the decoded name"
-lines = "1026-1039"
+lines = "101-114"
 text = "The path is decoded first, then refused if it holds a parent segment, a backslash or a zero byte."
 [[step]]
 title = "Ask where it leads"
-lines = "1040-1051"
+lines = "115-126"
 text = "The resolved path must still be inside the root, and must be a file."
+```
+
+```walkthrough
+file = "crates/cb-mini-http-server-thread-pool/src/histogram.rs"
 [[step]]
 title = "Count into fixed memory"
-lines = "114-124"
+lines = "58-68"
 text = "Recording updates a few atomic numbers. The sum stops at the largest value instead of wrapping to a small one."
 [[step]]
 title = "Report cumulative buckets"
-lines = "145-151"
+lines = "89-95"
 text = "Each reported bucket includes the ones below it."
 ```
 :::
@@ -270,7 +278,7 @@ body = """
 This program does not stay up for you to visit. It starts servers on your own machine, sends them requests, checks the answers and exits. Run it from the `cookbook` folder:
 
 ```sh
-cargo run --release --example mini_http_server_thread_pool
+cargo run --release -p cb-mini-http-server-thread-pool
 ```
 
 Port 0 asks the operating system for any free port, so a busy port can't break the run. The last line should read `ALL CHECKS PASSED`.

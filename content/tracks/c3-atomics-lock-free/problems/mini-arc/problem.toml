@@ -30,3 +30,7 @@ text = "`make_mut` on a shared handle replaces `*this` with a brand new `MiniArc
 explanation = "Clone needs no ordering because holding a handle already proves the allocation is alive. Drop is the subtle part: Release on every decrement publishes each owner's last writes, and the thread that sees the count reach zero issues an Acquire fence before it destroys the data. `Send` and `Sync` both need `T: Send + Sync` because a `MiniArc` lets any thread both read the value and (as last owner) drop it. `Weak` adds a second count and is the next step."
 time = "O(1) per clone or drop"
 space = "O(1) extra per allocation"
+
+[miri]
+tests = ["miri_last_clone_dropped_on_another_thread", "miri_try_unwrap_after_another_thread_lets_go", "miri_frees_each_allocation_once"]
+seeds = 8

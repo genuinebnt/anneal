@@ -25,8 +25,17 @@ pub fn parse_url(s: &str) -> Option<Url<'_>> {
         return None;
     }
     let query = match query {
-        Some(q) => q.split('&').map(|kv| kv.split_once('=').unwrap_or((kv, ""))).collect(),
+        Some(q) => q
+            .split('&')
+            .map(|kv| kv.split_once('=').unwrap_or((kv, "")))
+            .collect(),
         None => Vec::new(),
     };
-    Some(Url { scheme, host, port, path, query })
+    Some(Url {
+        scheme,
+        host,
+        port,
+        path,
+        query,
+    })
 }

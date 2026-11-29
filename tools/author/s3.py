@@ -1200,8 +1200,8 @@ P.append(dict(
             check!("capacity after 100 pushes", FINAL_CAPACITY, w.capacity());
         }
         """,
-        T("some_reallocations", "REALLOCATIONS", "REALLOCATIONS > 0", "true"),
-        T("room_for_all_100", "FINAL_CAPACITY", "FINAL_CAPACITY >= 100", "true"),
+        T("some_reallocations", "REALLOCATIONS", "REALLOCATIONS != 0", "true"),
+        T("room_for_all_100", "FINAL_CAPACITY", "(100..).contains(&FINAL_CAPACITY)", "true"),
         T("capacity_is_a_power_of_two", "FINAL_CAPACITY", "FINAL_CAPACITY.is_power_of_two()", "true"),
     ],
     hidden=[
@@ -1211,7 +1211,7 @@ P.append(dict(
             let mut v: Vec<u32> = Vec::with_capacity(100);
             let cap = v.capacity();
             v.extend(0..100u32);
-            check!("Vec::with_capacity(100) then 100 pushes", (REALLOCATIONS > 0, v.capacity() == cap), (true, true));
+            check!("Vec::with_capacity(100) then 100 pushes", (REALLOCATIONS != 0, v.capacity() == cap), (true, true));
         }
 
         fn run() -> (usize, usize) {
@@ -2255,6 +2255,21 @@ impl<T> std::ops::DerefMut for MiniVec<T> {
         T("index", "push 10, 20", "{ let mut v = MiniVec::new(); v.push(10); v.push(20); (v[0], v[1]) }", "(10, 20)"),
         T("slice_length", "push 3 values", "{ let mut v = MiniVec::new(); for i in 0..3 { v.push(i); } (v.as_slice().len(), v.len()) }", "(3, 3)"),
         T("write_through_as_mut_slice", "push 1, 2, then as_mut_slice()[0] = 9", "{ let mut v = MiniVec::new(); v.push(1); v.push(2); v.as_mut_slice()[0] = 9; v.as_slice().to_vec() }", "vec![9, 2]"),
+        """
+        #[test]
+        fn miri_write_through_the_mutable_slice() {
+            // Small enough for Miri, which checks every reference against the aliasing rules: a `&mut [T]` must come
+            // from `&mut self`, not from a shared slice.
+            let mut v = MiniVec::new();
+            for i in 1..=5 {
+                v.push(i * 10);
+            }
+            v[0] = 7;
+            v.as_mut_slice().reverse();
+            let doubled: Vec<i32> = v.iter().map(|x| x * 2).collect();
+            check!("set v[0], reverse in place, read through Deref", doubled, vec![100, 80, 60, 40, 14]);
+        }
+        """,
     ],
     hidden=[
         T("empty_slice", "new MiniVec", "MiniVec::<String>::new().as_slice().len()", "0"),
@@ -2296,6 +2311,8 @@ impl<T> std::ops::DerefMut for MiniVec<T> {
         """,
     ],
     wrong=dict(
+        # Passes every native test; Miri's aliasing check reports the write through a shared borrow.
+        deref_mut_from_shared="// WRONG: `deref_mut` reuses `as_slice` and turns the shared slice's pointer into a `&mut [T]`. Writing through a pointer that\n// came from a shared reference is undefined behaviour, which only Miri catches.\n" + MINIVEC + DEREF_IMPLS.replace("    fn deref_mut(&mut self) -> &mut [T] {\n        self.as_mut_slice()\n", "    fn deref_mut(&mut self) -> &mut [T] {\n        // one accessor: the elements behind the shared slice, made mutable\n        unsafe { std::slice::from_raw_parts_mut(self.as_slice().as_ptr() as *mut T, self.len) }\n"),
         drops_the_last=MINIVEC + DEREF_IMPLS.replace("self.len)", "self.len.saturating_sub(1))"),
         always_empty=MINIVEC + """
 impl<T> MiniVec<T> {
@@ -2322,6 +2339,7 @@ impl<T> std::ops::DerefMut for MiniVec<T> {
 }
 """,
     ),
+    miri=dict(tests=["miri_write_through_the_mutable_slice"], seeds=1),
     hints=[("rust", "`std::slice::from_raw_parts(ptr, len)` builds a slice from a pointer and a length."),
            ("edge case", "Is a dangling pointer OK when len is 0? Read the function's safety section.")],
     notes=("Once `Deref` to `[T]` exists, every slice method works through auto-deref, which is how `Vec` gets `sort`, `iter` and indexing.", "O(1)", "O(1)"),

@@ -13,7 +13,7 @@ Recipes are never moved, so names and links elsewhere stay valid. 🔜 marks a r
 - [Rust foundations: from syntax to idiomatic code](tracks/01_rust_foundations.md) (26 recipes)
 - [Memory, layout and unsafe](tracks/02_memory_unsafe.md) (17 recipes)
 - [Concurrency and async](tracks/03_concurrency_async.md) (27 recipes)
-- [Data structures and algorithms in Rust](tracks/04_data_structures_algorithms.md) (30 recipes)
+- [Data structures and algorithms in Rust](tracks/04_data_structures_algorithms.md) (66 recipes)
 - [Performance engineering](tracks/05_performance.md) (14 recipes)
 - [Databases: a CMU 15-445 -> 15-721 -> 15-799 path](tracks/06_databases_cmu.md) (48 recipes)
 - [Distributed systems](tracks/07_distributed_systems.md) (20 recipes)
@@ -24,7 +24,7 @@ Recipes are never moved, so names and links elsewhere stay valid. 🔜 marks a r
 
 ## Building guides
 
-- [A workflow / job orchestration engine (FlowForge)](building/workflow_engine.md) (29 recipes)
+- [A workflow / job orchestration engine](building/workflow_engine.md) (29 recipes)
 - [A production-style REST service](building/rest_service.md) (20 recipes)
 - [A database / storage engine](building/database_engine.md) (18 recipes)
 - [A search engine or autocomplete](building/search_engine.md) (12 recipes)
@@ -38,32 +38,35 @@ Recipes are never moved, so names and links elsewhere stay valid. 🔜 marks a r
 
 ## Folder guides
 
-- [`algorithms`](folders/algorithms.md) (27 recipes)
+- [`algorithms`](folders/algorithms.md) (34 recipes)
 - [`async`](folders/async.md) (10 recipes)
 - [`capstones`](folders/capstones.md) (16 recipes)
-- [`compilers_runtimes`](folders/compilers_runtimes.md) (4 recipes)
-- [`concurrency`](folders/concurrency.md) (20 recipes)
+- [`compilers_runtimes`](folders/compilers_runtimes.md) (17 recipes)
+- [`concurrency`](folders/concurrency.md) (27 recipes)
 - [`cryptography`](folders/cryptography.md) (8 recipes)
 - [`data_structures`](folders/data_structures.md) (27 recipes)
-- [`database`](folders/database.md) (36 recipes)
-- [`dev_tools`](folders/dev_tools.md) (4 recipes)
-- [`distributed`](folders/distributed.md) (19 recipes)
-- [`encoding_compression`](folders/encoding_compression.md) (4 recipes)
+- [`database`](folders/database.md) (53 recipes)
+- [`dev_tools`](folders/dev_tools.md) (5 recipes)
+- [`distributed`](folders/distributed.md) (25 recipes)
+- [`encoding_compression`](folders/encoding_compression.md) (5 recipes)
 - [`errors`](folders/errors.md) (5 recipes)
 - [`graphics`](folders/graphics.md) (6 recipes)
-- [`interview`](folders/interview.md) (15 recipes)
+- [`hpc`](folders/hpc.md) (7 recipes)
+- [`interview`](folders/interview.md) (63 recipes)
 - [`language`](folders/language.md) (33 recipes)
-- [`math_science`](folders/math_science.md) (7 recipes)
+- [`math_science`](folders/math_science.md) (10 recipes)
 - [`memory`](folders/memory.md) (5 recipes)
-- [`networking`](folders/networking.md) (11 recipes)
-- [`os_and_storage`](folders/os_and_storage.md) (14 recipes)
+- [`microservices`](folders/microservices.md) (4 recipes)
+- [`networking`](folders/networking.md) (12 recipes)
+- [`os_and_storage`](folders/os_and_storage.md) (15 recipes)
 - [`patterns`](folders/patterns.md) (11 recipes)
 - [`perf`](folders/perf.md) (15 recipes)
-- [`search_vectors`](folders/search_vectors.md) (8 recipes)
-- [`text_and_parsing`](folders/text_and_parsing.md) (10 recipes)
+- [`search_vectors`](folders/search_vectors.md) (17 recipes)
+- [`std_tour`](folders/std_tour.md) (45 recipes)
+- [`text_and_parsing`](folders/text_and_parsing.md) (15 recipes)
 - [`unsafe_ffi`](folders/unsafe_ffi.md) (7 recipes)
-- [`web`](folders/web.md) (17 recipes)
+- [`web`](folders/web.md) (24 recipes)
 
 ## Suggested overall order
 
-`01_rust_foundations` -> `04_data_structures_algorithms` (alongside FlowForge stages 1-8) -> `03_concurrency_async` -> `05_performance` -> then branch by interest: databases `06`, distributed `07`, compilers `08`, web `09`, search/vectors `10`, systems `11`. `02_memory_unsafe` only after foundations and some concurrency.
+`01_rust_foundations` -> `04_data_structures_algorithms` (alongside your first project) -> `03_concurrency_async` -> `05_performance` -> then branch by interest: databases `06`, distributed `07`, compilers `08`, web `09`, search/vectors `10`, systems `11`. `02_memory_unsafe` only after foundations and some concurrency.

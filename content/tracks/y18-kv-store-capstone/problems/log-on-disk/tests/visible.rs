@@ -64,7 +64,10 @@ fn put(k: &str, v: &str) -> Entry {
 
 #[allow(dead_code)]
 fn log_of(entries: &[Entry]) -> Vec<u8> {
-    entries.iter().flat_map(|(k, v)| encode_frame(k, v.as_deref())).collect()
+    entries
+        .iter()
+        .flat_map(|(k, v)| encode_frame(k, v.as_deref()))
+        .collect()
 }
 
 #[allow(dead_code)]
@@ -117,7 +120,11 @@ fn what_is_appended_is_there_after_reopening() {
     wal.append(b"a", Some(b"1")).unwrap();
     wal.append(b"a", None).unwrap();
     drop(wal);
-    check!("a new log, then two appends and a reopen", (before, entries_at(&path)), (vec![], vec![put("a", "1"), (b"a".to_vec(), None)]));
+    check!(
+        "a new log, then two appends and a reopen",
+        (before, entries_at(&path)),
+        (vec![], vec![put("a", "1"), (b"a".to_vec(), None)])
+    );
 }
 
 #[test]
@@ -127,7 +134,11 @@ fn the_file_holds_exactly_the_frames() {
     let (mut wal, _) = Wal::open(&path).unwrap();
     wal.append(b"k", Some(b"v")).unwrap();
     let want = log_of(&[put("k", "v")]);
-    check!("bytes and len", (std::fs::read(&path).unwrap(), wal.len()), (want.clone(), want.len() as u64));
+    check!(
+        "bytes and len",
+        (std::fs::read(&path).unwrap(), wal.len()),
+        (want.clone(), want.len() as u64)
+    );
 }
 
 #[test]
@@ -139,9 +150,17 @@ fn opening_cuts_off_a_torn_tail() {
     bytes.extend(&encode_frame(b"b", Some(b"2"))[..9]);
     std::fs::write(&path, bytes).unwrap();
     let (mut wal, got) = Wal::open(&path).unwrap();
-    check!("the file is cut on open", (got, std::fs::metadata(&path).unwrap().len()), (vec![put("a", "1")], whole));
+    check!(
+        "the file is cut on open",
+        (got, std::fs::metadata(&path).unwrap().len()),
+        (vec![put("a", "1")], whole)
+    );
     wal.append(b"c", Some(b"3")).unwrap();
-    check!("later appends are readable", entries_at(&path), vec![put("a", "1"), put("c", "3")]);
+    check!(
+        "later appends are readable",
+        entries_at(&path),
+        vec![put("a", "1"), put("c", "3")]
+    );
 }
 
 #[test]
@@ -153,7 +172,11 @@ fn reset_empties_the_file() {
     wal.reset().unwrap();
     let emptied = (wal.len(), std::fs::metadata(&path).unwrap().len());
     wal.append(b"new", Some(b"2")).unwrap();
-    check!("reset, then append", (emptied, entries_at(&path)), ((0, 0), vec![put("new", "2")]));
+    check!(
+        "reset, then append",
+        (emptied, entries_at(&path)),
+        ((0, 0), vec![put("new", "2")])
+    );
 }
 
 #[test]
@@ -162,7 +185,15 @@ fn a_failed_append_leaves_no_trace() {
     let (mut wal, _) = Wal::with_file(fake.clone()).unwrap();
     wal.append(b"a", Some(b"1")).unwrap();
     fake.0.borrow_mut().short_append = Some(5);
-    check!("the append fails with the device's error", kind(wal.append(b"b", Some(b"2"))), "io StorageFull".to_string());
+    check!(
+        "the append fails with the device's error",
+        kind(wal.append(b"b", Some(b"2"))),
+        "io StorageFull".to_string()
+    );
     wal.append(b"c", Some(b"3")).unwrap();
-    check!("what a reader finds", fake.0.borrow().data.clone(), log_of(&[put("a", "1"), put("c", "3")]));
+    check!(
+        "what a reader finds",
+        fake.0.borrow().data.clone(),
+        log_of(&[put("a", "1"), put("c", "3")])
+    );
 }

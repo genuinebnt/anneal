@@ -1,6 +1,6 @@
 //! RECIPE 311 (web): a reverse proxy / load balancer in front of three backends (axum + reqwest)
 //! LEVEL: advanced
-//! Use in: gateway stage (edge proxy, API gateway, sidecar).   Run: cargo run --release --example reverse_proxy_load_balancer
+//! Use in: gateways (edge proxy, API gateway, sidecar).   Run: cargo run --release --example reverse_proxy_load_balancer
 //!
 //! What: a real proxy (`proxy.test`) forwarding to three real backends (`b1.test`, `b2.test`, `b3.test`), with transcripts of BOTH legs.
 //!  * Forwarding: method, path, query, headers and body (large bodies are STREAMED, small ones are buffered so they can be retried).

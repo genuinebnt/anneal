@@ -6,12 +6,12 @@ mod ui;
 mod update;
 mod render;
 mod term;
+mod verify;
 
 use std::path::PathBuf;
 use std::process::ExitCode;
-use std::sync::Arc;
 
-use anneal_content::{Catalog, Loaded, Mode, Status};
+use anneal_content::{Catalog, Loaded};
 use anneal_runner::{Outcome, RunResult, Runner, RunnerConfig, Sandbox, Submission, Suite, strip_ansi};
 use anyhow::{Context, bail};
 use clap::{Parser, Subcommand};
@@ -60,9 +60,10 @@ enum Command {
         #[arg(long)]
         drafts: bool,
     },
-    /// Check every ready problem end to end: the reference solution passes every test
-    /// without breaking a rule, the starter doesn't pass, a write-it starter compiles, there are
-    /// at least 5 visible and 8 hidden tests, and every `wrong/<name>.rs` (at least one) compiles but fails Submit.
+    /// Check every ready problem end to end, as Submit runs it (clippy on): the reference solution passes clippy and
+    /// every test without breaking a rule, the starter doesn't pass, a write-it starter compiles, no clippy error the
+    /// learner didn't cause (in a test file or given code), at least 5 visible and 8 hidden tests, every
+    /// `wrong/<name>.rs` (at least one) compiles, passes clippy and fails a test, and every Rust file is rustfmt-formatted.
     Verify {
         /// Only this track (code or folder name), e.g. d1.
         track: Option<String>,
@@ -178,7 +179,7 @@ async fn main() -> anyhow::Result<ExitCode> {
             }
             Ok(ExitCode::SUCCESS)
         }
-        Command::Verify { track, jobs } => verify(&catalog, track.as_deref(), jobs).await,
+        Command::Verify { track, jobs } => verify::verify(&catalog, track.as_deref(), jobs).await,
         Command::VimReps { drafts } => {
             let reps: Vec<serde_json::Value> = catalog
                 .vim
@@ -248,6 +249,8 @@ async fn main() -> anyhow::Result<ExitCode> {
                         hidden_tests: hidden,
                         crates: &p.meta.crates,
                         perf: runner_perf(p.meta.perf),
+                        // Like the app: Miri checks a Submit, not a Run.
+                        miri: if submit { runner_miri(&p.meta.miri) } else { None },
                     },
                 )
                 .await?;
@@ -263,151 +266,6 @@ async fn main() -> anyhow::Result<ExitCode> {
             })
         }
     }
-}
-
-struct Case {
-    id: String,
-    mode: Mode,
-    language: anneal_content::Language,
-    starter: String,
-    solution: String,
-    visible: String,
-    hidden: String,
-    wrong: Vec<(String, String)>,
-    rules: Option<anneal_content::Rules>,
-    crates: Vec<String>,
-    perf: anneal_runner::Perf,
-}
-
-async fn verify(catalog: &Catalog, track: Option<&str>, jobs: usize) -> anyhow::Result<ExitCode> {
-    let mut config = RunnerConfig::new(Sandbox::Host, anneal_runner::default_work_root());
-    config.clippy = false;
-    let runner = Arc::new(Runner::new(config));
-    let slots = Arc::new(tokio::sync::Semaphore::new(jobs.max(1)));
-    let mut tasks = tokio::task::JoinSet::new();
-    for t in &catalog.tracks {
-        if track.is_some_and(|c| !t.code.eq_ignore_ascii_case(c) && t.slug != c) {
-            continue;
-        }
-        // DSA problems are LeetCode links: there's nothing to run.
-        for p in t.problems.iter().filter(|p| p.meta.status == Status::Ready && p.dsa.is_none()) {
-            let f = &p.files;
-            let case = Case {
-                id: p.id.clone(),
-                mode: p.meta.mode,
-                language: p.meta.language,
-                starter: f.starter.clone().unwrap_or_default(),
-                solution: f.solution.clone().unwrap_or_default(),
-                visible: f.visible_tests.clone().unwrap_or_default(),
-                hidden: f.hidden_tests.clone().unwrap_or_default(),
-                wrong: f.wrong.clone(),
-                rules: p.meta.rules.clone(),
-                crates: p.meta.crates.clone(),
-                perf: runner_perf(p.meta.perf),
-            };
-            let (runner, slots) = (runner.clone(), slots.clone());
-            tasks.spawn(async move {
-                let _permit = slots.acquire_owned().await;
-                let issues = verify_one(&runner, &case).await;
-                (case.id, issues)
-            });
-        }
-    }
-    let mut results = Vec::new();
-    while let Some(r) = tasks.join_next().await {
-        results.push(r?);
-    }
-    results.sort();
-    let failed = results.iter().filter(|(_, i)| !i.is_empty()).count();
-    for (id, issues) in &results {
-        if issues.is_empty() {
-            println!("ok    {id}");
-        } else {
-            println!("FAIL  {id}");
-            for i in issues {
-                println!("        {i}");
-            }
-        }
-    }
-    println!("{} problems verified, {failed} failed", results.len());
-    Ok(if failed == 0 { ExitCode::SUCCESS } else { ExitCode::FAILURE })
-}
-
-async fn verify_one(runner: &Runner, c: &Case) -> Vec<String> {
-    let mut issues = Vec::new();
-    let marker = if c.language == anneal_content::Language::Python { "\ndef test_" } else { "#[test]" };
-    let count = |src: &str| format!("\n{src}").matches(marker).count();
-    // The bar from the test-hardening pass (HANDOFF §6.1): enough visible tests to explain the problem, enough
-    // hidden ones to check it, and at least one wrong solution the tests are shown to reject.
-    if count(&c.visible) < 5 {
-        issues.push(format!("only {} visible tests; want at least 5", count(&c.visible)));
-    }
-    if count(&c.hidden) < 8 {
-        issues.push(format!("only {} hidden tests; want at least 8", count(&c.hidden)));
-    }
-    if c.wrong.is_empty() {
-        issues.push(format!("no wrong/<name>.{}; add a plausible wrong solution the tests reject", c.language.ext()));
-    }
-    let broken = |code: &str| c.rules.as_ref().map(|r| anneal_rules::check(code, &c.starter, r)).unwrap_or_default();
-
-    match submit(runner, c, &c.solution).await {
-        Ok(r) => {
-            if r.status != anneal_runner::RunStatus::Passed {
-                issues.push(format!("solution: {:?}, {}/{} passing{}", r.status, r.passed, r.total, first_problem(&r)));
-            }
-            for v in broken(&c.solution) {
-                issues.push(format!("solution breaks rule {}: {}", v.rule, v.message));
-            }
-        }
-        Err(e) => issues.push(format!("solution: runner error {e}")),
-    }
-    match submit(runner, c, &c.starter).await {
-        Ok(r) => {
-            if r.status == anneal_runner::RunStatus::Passed && broken(&c.starter).is_empty() {
-                issues.push("starter already passes every test without breaking a rule".into());
-            }
-            if c.mode == Mode::Write && r.status == anneal_runner::RunStatus::CompileError {
-                issues.push(format!("write-it starter doesn't compile{}", first_problem(&r)));
-            }
-        }
-        Err(e) => issues.push(format!("starter: runner error {e}")),
-    }
-    // A wrong solution must be caught by a failing or timed-out test (or a broken rule), not by the compiler.
-    for (name, code) in &c.wrong {
-        match submit(runner, c, code).await {
-            Ok(r) if r.status == anneal_runner::RunStatus::CompileError => {
-                issues.push(format!("wrong/{name}.{} doesn't compile{}", c.language.ext(), first_problem(&r)));
-            }
-            Ok(r) if r.status == anneal_runner::RunStatus::Passed && broken(code).is_empty() => {
-                issues.push(format!("wrong/{name}.{} passes every test; add a test that catches it", c.language.ext()));
-            }
-            Ok(_) => {}
-            Err(e) => issues.push(format!("wrong/{name}.{}: runner error {e}", c.language.ext())),
-        }
-    }
-    issues
-}
-
-async fn submit(runner: &Runner, c: &Case, code: &str) -> Result<RunResult, anneal_runner::RunnerError> {
-    if c.language == anneal_content::Language::Python {
-        return runner.run_python(&anneal_runner::PySubmission { code, visible_tests: &c.visible, hidden_tests: Some(&c.hidden) }).await;
-    }
-    runner.run(&c.id, &Submission { lib_rs: code, visible_tests: &c.visible, hidden_tests: Some(&c.hidden), crates: &c.crates, perf: c.perf }).await
-}
-
-/// The first compiler error or failing test, for a one-line report.
-fn first_problem(r: &RunResult) -> String {
-    if let Some(d) = r.diagnostics.iter().find(|d| d.is_error()) {
-        return format!(" · {}", strip_ansi(&d.rendered).lines().take(3).collect::<Vec<_>>().join(" | "));
-    }
-    r.tests
-        .iter()
-        .find(|t| t.outcome != Outcome::Passed)
-        .map(|t| match &t.check {
-            Some(c) => format!(" · {} expected {} got {}", t.name, c.expected, c.got),
-            None => format!(" · {} {}", t.name, t.panic.as_deref().unwrap_or("")),
-        })
-        .unwrap_or_default()
 }
 
 fn print_result(r: &RunResult) {
@@ -492,4 +350,9 @@ fn unknown_crates(catalog: &Catalog) -> Vec<String> {
 fn runner_perf(perf: Option<anneal_content::Perf>) -> anneal_runner::Perf {
     let p = perf.unwrap_or_default();
     anneal_runner::Perf { release: p.release, asm: p.asm, count_allocs: p.count_allocs }
+}
+
+/// A problem's `[miri]` as the runner takes it.
+fn runner_miri(m: &Option<anneal_content::Miri>) -> Option<anneal_runner::Miri<'_>> {
+    m.as_ref().map(|m| anneal_runner::Miri { tests: &m.tests, seeds: m.seeds, flags: &m.flags, timeout: std::time::Duration::from_secs(m.timeout_secs) })
 }

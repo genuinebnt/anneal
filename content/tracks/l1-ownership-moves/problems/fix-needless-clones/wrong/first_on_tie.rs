@@ -9,7 +9,11 @@ impl Library {
 
     /// Titles containing `needle`.
     pub fn search(&self, needle: &str) -> Vec<&str> {
-        self.books.iter().filter(|b| b.contains(needle)).map(String::as_str).collect()
+        self.books
+            .iter()
+            .filter(|b| b.contains(needle))
+            .map(String::as_str)
+            .collect()
     }
 
     /// The longest title; the last one on a tie.

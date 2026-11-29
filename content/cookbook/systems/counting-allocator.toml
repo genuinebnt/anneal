@@ -3,7 +3,7 @@ module = "Performance and systems"
 module_order = 7
 chapter = "Memory layout and allocation"
 chapter_order = 2
-order = 283
+order = 291
 kind = "recipe"
 lede = "count heap allocations with a custom global allocator, then remove them."
 level = "advanced"
@@ -12,7 +12,7 @@ code = ["examples/perf/counting_allocator.rs"]
 [[sections]]
 heading = "Where you would use it"
 body = """
-<ul class="cb-g-uses"><li>stage 8</li><li>hot loops</li><li>finding hidden allocations (String/Vec/Box/clone/format!)</li></ul>
+hot loops, finding hidden allocations (String/Vec/Box/clone/format!).
 """
 
 [[sections]]

@@ -123,7 +123,7 @@ notes), plus:
 ## What has and has not been checked
 
 - Every page loads, shows its code if it has any, renders without leftover syntax and does not scroll sideways.
-- `cookbook/check.sh` last ran in the FlowForge copy this was copied from: 474 passed, 0 failed (2026-11-26). It is not part
+- `cookbook/check.sh` last ran in the original cookbook crate: 474 passed, 0 failed (2026-11-26). It is not part
   of anneal's CI.
 - The guide pages' code is **not compiled here**; the owner states the guides' snippets were compiled and tested.
 - Text made from file header comments, and descriptions in lists, have not been reviewed page by page.
@@ -136,8 +136,8 @@ notes), plus:
 2. **Testing is thin:** most of its planned guides are not written ([cookbook/OUTLINE.md](cookbook/OUTLINE.md), module 4).
 3. The owner reviews the six samples.
 4. Ideas from books (*Rust in Action*, *Rust for Rustaceans*, *Rust Atomics and Locks*, *Zero To Production*) and two
-   separate sections drawn from 40tude.fr/rust and the nextechtide interview guide. Research: FlowForge
-   `cookbook/handoff/ideas/`. 40tude shows a copyright notice and no article licence was found: link, never copy.
+   separate sections drawn from 40tude.fr/rust and the nextechtide interview guide. Research notes are kept
+   outside this repository. 40tude shows a copyright notice and no article licence was found: link, never copy.
 5. The sample author reported bugs in `cookbook/examples/capstones/mini_kv_store.rs` that nobody has reproduced yet.
 6. Not built: meaning search, compare and error look-up pages.
 

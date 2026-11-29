@@ -21,7 +21,9 @@ impl Hold {
         let mut s = lock.lock().unwrap();
         s.1.push(item);
         cv.notify_all();
-        let _ = cv.wait_timeout_while(s, Duration::from_secs(4), |s| !s.0).unwrap();
+        let _ = cv
+            .wait_timeout_while(s, Duration::from_secs(4), |s| !s.0)
+            .unwrap();
     }
     fn open(&self) {
         let (lock, cv) = &*self.0;
@@ -32,8 +34,14 @@ impl Hold {
     fn wait_for(&self, n: usize) -> Vec<u32> {
         let (lock, cv) = &*self.0;
         let s = lock.lock().unwrap();
-        let (s, _) = cv.wait_timeout_while(s, Duration::from_secs(3), |s| s.1.len() < n).unwrap();
-        assert!(s.1.len() >= n, "only {} of {n} items reached a worker", s.1.len());
+        let (s, _) = cv
+            .wait_timeout_while(s, Duration::from_secs(3), |s| s.1.len() < n)
+            .unwrap();
+        assert!(
+            s.1.len() >= n,
+            "only {} of {n} items reached a worker",
+            s.1.len()
+        );
         s.1.clone()
     }
     fn service(&self, workers: usize, room: usize) -> Service<u32> {
@@ -57,7 +65,11 @@ fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> Option<T
 fn busy(hold: &Hold, workers: usize, room: usize) -> Service<u32> {
     let service = hold.service(workers, room);
     for i in 0..workers {
-        assert_eq!(service.offer(i as u32), Ok(()), "offering to an idle service");
+        assert_eq!(
+            service.offer(i as u32),
+            Ok(()),
+            "offering to an idle service"
+        );
         hold.wait_for(i + 1);
     }
     service
@@ -81,7 +93,19 @@ fn offer_never_blocks_however_full() {
         let totals = service.close();
         (results.iter().filter(|ok| **ok).count(), totals)
     });
-    check!("50 offers to a full service", got, Some((3, Totals { accepted: 5, refused: 47, handled: 5, panicked: 0 })));
+    check!(
+        "50 offers to a full service",
+        got,
+        Some((
+            3,
+            Totals {
+                accepted: 5,
+                refused: 47,
+                handled: 5,
+                panicked: 0
+            }
+        ))
+    );
 }
 
 #[test]
@@ -113,7 +137,11 @@ fn room_frees_up_as_workers_take_items() {
     check!("full", service.offer(2), Err(2));
     go.send(()).unwrap();
     hold.wait_for(2);
-    check!("room again", (service.waiting(), service.offer(3)), (0, Ok(())));
+    check!(
+        "room again",
+        (service.waiting(), service.offer(3)),
+        (0, Ok(()))
+    );
     drop(go);
     within(move || service.close()).expect("close did not return");
 }
@@ -132,9 +160,22 @@ fn panics_leave_all_workers() {
     for i in 100..103 {
         service.offer(i).unwrap();
     }
-    check!("three good items inside at once after nine panics", hold.wait_for(3).len(), 3);
+    check!(
+        "three good items inside at once after nine panics",
+        hold.wait_for(3).len(),
+        3
+    );
     hold.open();
-    check!("totals", within(move || service.close()), Some(Totals { accepted: 12, refused: 0, handled: 3, panicked: 9 }));
+    check!(
+        "totals",
+        within(move || service.close()),
+        Some(Totals {
+            accepted: 12,
+            refused: 0,
+            handled: 3,
+            panicked: 9
+        })
+    );
 }
 
 #[test]
@@ -149,7 +190,11 @@ fn no_more_threads_than_workers() {
     }
     service.close();
     let n = ids.lock().unwrap().len();
-    check!(format!("{n} distinct threads handled 400 items"), (1..=3).contains(&n), true);
+    check!(
+        format!("{n} distinct threads handled 400 items"),
+        (1..=3).contains(&n),
+        true
+    );
 }
 
 #[test]
@@ -168,7 +213,11 @@ fn drop_finishes_the_queue_and_releases_the_handler() {
     }
     hold.open();
     within(move || drop(service)).expect("drop did not return");
-    check!("handled, and owners of the handler's data", (*owned.lock().unwrap(), Arc::strong_count(&owned)), (6, 1));
+    check!(
+        "handled, and owners of the handler's data",
+        (*owned.lock().unwrap(), Arc::strong_count(&owned)),
+        (6, 1)
+    );
 }
 
 #[test]
@@ -179,9 +228,20 @@ fn close_waits_for_the_item_in_progress() {
     std::thread::spawn(move || {
         let _ = done.send(service.close());
     });
-    check!("not finished while an item is inside", finished.recv_timeout(Duration::from_millis(150)).is_err(), true);
+    check!(
+        "not finished while an item is inside",
+        finished.recv_timeout(Duration::from_millis(150)).is_err(),
+        true
+    );
     hold.open();
-    check!("then finishes", finished.recv_timeout(Duration::from_secs(3)).ok().map(|t| t.handled), Some(1));
+    check!(
+        "then finishes",
+        finished
+            .recv_timeout(Duration::from_secs(3))
+            .ok()
+            .map(|t| t.handled),
+        Some(1)
+    );
 }
 
 #[test]
@@ -207,10 +267,22 @@ fn waiting_never_goes_wrong_while_busy() {
         worst = worst.max(service.waiting());
     }
     let accepted: u64 = offerers.into_iter().map(|h| h.join().unwrap()).sum();
-    check!(format!("largest waiting() seen was {worst}"), worst <= 8, true);
+    check!(
+        format!("largest waiting() seen was {worst}"),
+        worst <= 8,
+        true
+    );
     let service = Arc::try_unwrap(service).ok().expect("still shared");
     let totals = service.close();
-    check!("every accepted item was handled", (totals.accepted, totals.handled, totals.accepted + totals.refused), (accepted, accepted, 30_000));
+    check!(
+        "every accepted item was handled",
+        (
+            totals.accepted,
+            totals.handled,
+            totals.accepted + totals.refused
+        ),
+        (accepted, accepted, 30_000)
+    );
 }
 
 #[test]
@@ -222,12 +294,22 @@ fn random_sizes_fill_exactly() {
         let extra = rng.below(6);
         let hold = Hold::default();
         let service = busy(&hold, workers, room);
-        let accepted: Vec<bool> = (0..room + extra).map(|i| service.offer(1000 + i as u32).is_ok()).collect();
+        let accepted: Vec<bool> = (0..room + extra)
+            .map(|i| service.offer(1000 + i as u32).is_ok())
+            .collect();
         let want: Vec<bool> = (0..room + extra).map(|i| i < room).collect();
         let waiting = service.waiting();
         hold.open();
-        check!(format!("{workers} workers, room {room}, {extra} extra"), (accepted, waiting), (want, room));
+        check!(
+            format!("{workers} workers, room {room}, {extra} extra"),
+            (accepted, waiting),
+            (want, room)
+        );
         let totals = service.close();
-        check!(format!("{workers} workers, room {room}: handled"), totals.handled, (workers + room) as u64);
+        check!(
+            format!("{workers} workers, room {room}: handled"),
+            totals.handled,
+            (workers + room) as u64
+        );
     }
 }

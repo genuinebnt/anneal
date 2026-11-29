@@ -42,7 +42,11 @@ fn core_leftover_time_counts_towards_the_next_token() {
     let mut b = TokenBucket::new(clock.clone(), 3, 100);
     b.try_acquire(3);
     clock.set(150);
-    check!("one at 150", (b.try_acquire(1), b.try_acquire(1)), (true, false));
+    check!(
+        "one at 150",
+        (b.try_acquire(1), b.try_acquire(1)),
+        (true, false)
+    );
     clock.set(200);
     check!("the second at 200", b.try_acquire(1), true);
 }
@@ -52,9 +56,17 @@ fn core_idle_time_beyond_full_is_lost() {
     let clock = FakeClock::default();
     let mut b = TokenBucket::new(clock.clone(), 2, 100);
     clock.set(1_000_050);
-    check!("burst is still 2", [b.try_acquire(1), b.try_acquire(1), b.try_acquire(1)], [true, true, false]);
+    check!(
+        "burst is still 2",
+        [b.try_acquire(1), b.try_acquire(1), b.try_acquire(1)],
+        [true, true, false]
+    );
     clock.advance(99);
-    check!("no head start from the time spent full", b.try_acquire(1), false);
+    check!(
+        "no head start from the time spent full",
+        b.try_acquire(1),
+        false
+    );
     clock.advance(1);
     check!("after a whole interval", b.try_acquire(1), true);
 }
@@ -68,9 +80,17 @@ fn core_a_clock_that_steps_back() {
     clock.set(5_000);
     check!("in the past", b.try_acquire(1), false);
     clock.set(10_000);
-    check!("back where it was: nothing was earned", b.try_acquire(1), false);
+    check!(
+        "back where it was: nothing was earned",
+        b.try_acquire(1),
+        false
+    );
     clock.set(10_100);
-    check!("100 ms after the latest time seen", (b.try_acquire(1), b.try_acquire(1)), (true, false));
+    check!(
+        "100 ms after the latest time seen",
+        (b.try_acquire(1), b.try_acquire(1)),
+        (true, false)
+    );
 }
 
 #[test]
@@ -78,7 +98,11 @@ fn core_starts_at_the_current_time() {
     let clock = FakeClock::default();
     clock.set(1_700_000_000_000);
     let mut b = TokenBucket::new(clock.clone(), 1, 1000);
-    check!("(first, second)", (b.try_acquire(1), b.try_acquire(1)), (true, false));
+    check!(
+        "(first, second)",
+        (b.try_acquire(1), b.try_acquire(1)),
+        (true, false)
+    );
 }
 
 #[test]
@@ -87,20 +111,36 @@ fn core_extreme_values() {
     let mut b = TokenBucket::new(clock.clone(), u32::MAX, u64::MAX);
     check!("drain", b.try_acquire(u32::MAX), true);
     clock.set(u64::MAX);
-    check!("after the largest time: one token", (b.try_acquire(1), b.try_acquire(1)), (true, false));
+    check!(
+        "after the largest time: one token",
+        (b.try_acquire(1), b.try_acquire(1)),
+        (true, false)
+    );
     let mut none = TokenBucket::new(clock.clone(), 0, 1);
-    check!("capacity 0", (none.try_acquire(1), none.try_acquire(0)), (false, true));
+    check!(
+        "capacity 0",
+        (none.try_acquire(1), none.try_acquire(0)),
+        (false, true)
+    );
 }
 
 #[test]
 fn part2_extreme_values() {
     let clock = FakeClock::default();
     let mut none = TokenBucket::new(clock.clone(), 0, 1);
-    check!("capacity 0 can never serve one", none.retry_after_ms(1), None);
+    check!(
+        "capacity 0 can never serve one",
+        none.retry_after_ms(1),
+        None
+    );
     check!("capacity 0, nothing asked", none.retry_after_ms(0), Some(0));
     let mut slow = TokenBucket::new(clock.clone(), 2, u64::MAX);
     slow.try_acquire(2);
-    check!("a wait that does not fit", slow.retry_after_ms(2), Some(u64::MAX));
+    check!(
+        "a wait that does not fit",
+        slow.retry_after_ms(2),
+        Some(u64::MAX)
+    );
 }
 
 #[test]
@@ -153,13 +193,20 @@ fn part2_exact_to_the_millisecond() {
             let take = rng.below(capacity as usize + 1) as u32;
             b.try_acquire(take);
             let n = rng.below(capacity as usize + 1) as u32;
-            let what = format!("capacity {capacity}, every {interval} ms, retry_after_ms({n}) at {}", clock.now_ms());
+            let what = format!(
+                "capacity {capacity}, every {interval} ms, retry_after_ms({n}) at {}",
+                clock.now_ms()
+            );
             let wait = b.retry_after_ms(n);
             check!(format!("{what}: asking twice"), b.retry_after_ms(n), wait);
             let wait = wait.unwrap_or(u64::MAX);
             if wait > 0 {
                 clock.advance(wait - 1);
-                check!(format!("{what} = {wait}: one ms early"), b.try_acquire(n), false);
+                check!(
+                    format!("{what} = {wait}: one ms early"),
+                    b.try_acquire(n),
+                    false
+                );
                 clock.advance(1);
             }
             check!(format!("{what} = {wait}: on time"), b.try_acquire(n), true);
@@ -170,9 +217,16 @@ fn part2_exact_to_the_millisecond() {
 #[test]
 fn part3_one_interface() {
     let clock = FakeClock::default();
-    let mut all: Vec<Box<dyn Limiter>> = vec![Box::new(TokenBucket::new(clock.clone(), 1, 50)), Box::new(SlidingWindow::new(clock.clone(), 1, 50))];
+    let mut all: Vec<Box<dyn Limiter>> = vec![
+        Box::new(TokenBucket::new(clock.clone(), 1, 50)),
+        Box::new(SlidingWindow::new(clock.clone(), 1, 50)),
+    ];
     for limiter in &mut all {
-        check!("(first, second)", (limiter.allow(), limiter.allow()), (true, false));
+        check!(
+            "(first, second)",
+            (limiter.allow(), limiter.allow()),
+            (true, false)
+        );
     }
 }
 
@@ -216,7 +270,11 @@ fn part3_random_calls_match_a_full_log() {
         let mut time = 100u64;
         for _ in 0..40 {
             // Mostly forwards, sometimes back.
-            time = if rng.below(8) == 0 { time.saturating_sub(rng.below(30) as u64) } else { time + rng.below(8) as u64 };
+            time = if rng.below(8) == 0 {
+                time.saturating_sub(rng.below(30) as u64)
+            } else {
+                time + rng.below(8) as u64
+            };
             clock.set(time);
             latest = latest.max(time);
             let want = admitted.iter().filter(|&&t| latest < t + window).count() < limit;
@@ -245,12 +303,18 @@ impl Drop for Open {
 fn part4_a_recent_use_keeps_a_key() {
     let clock = FakeClock::default();
     let inner = clock.clone();
-    let mut keyed = PerKey::new(clock.clone(), 100, move || TokenBucket::new(inner.clone(), 1, 1_000_000));
+    let mut keyed = PerKey::new(clock.clone(), 100, move || {
+        TokenBucket::new(inner.clone(), 1, 1_000_000)
+    });
     keyed.allow(&1u8);
     clock.set(60);
     check!("empty bucket", keyed.allow(&1), false);
     clock.set(159);
-    check!("99 ms after the last use: the same bucket", keyed.allow(&1), false);
+    check!(
+        "99 ms after the last use: the same bucket",
+        keyed.allow(&1),
+        false
+    );
     clock.set(259);
     check!("100 ms after: a new one", keyed.allow(&1), true);
 }
@@ -282,7 +346,9 @@ fn part4_random_keys_match_a_model() {
         let clock = FakeClock::default();
         let inner = clock.clone();
         // Each key may pass once per very long window, so `true` means "a new limiter".
-        let mut keyed = PerKey::new(clock.clone(), idle, move || SlidingWindow::new(inner.clone(), 1, 1_000_000));
+        let mut keyed = PerKey::new(clock.clone(), idle, move || {
+            SlidingWindow::new(inner.clone(), 1, 1_000_000)
+        });
         let mut last: Vec<(u8, u64)> = Vec::new();
         let mut trace = vec![format!("idle {idle}")];
         for _ in 0..50 {
@@ -329,15 +395,27 @@ fn part2_a_clock_behind_the_latest_time() {
     b.try_acquire(2);
     clock.set(400);
     // The clock must first get back to 1000, then earn 100 ms of credit.
-    check!("clock 600 ms behind, one token missing", b.retry_after_ms(1), Some(700));
+    check!(
+        "clock 600 ms behind, one token missing",
+        b.retry_after_ms(1),
+        Some(700)
+    );
     clock.advance(699);
     check!("one ms early", b.try_acquire(1), false);
     clock.advance(1);
     check!("on time", b.try_acquire(1), true);
     clock.set(500);
-    check!("behind again, but a token is not there", b.retry_after_ms(1), Some(700));
+    check!(
+        "behind again, but a token is not there",
+        b.retry_after_ms(1),
+        Some(700)
+    );
     clock.set(1_300);
     check!("at 1300 two tokens are back", b.retry_after_ms(2), Some(0));
     clock.set(200);
-    check!("behind, with a token ready now", b.retry_after_ms(1), Some(0));
+    check!(
+        "behind, with a token ready now",
+        b.retry_after_ms(1),
+        Some(0)
+    );
 }

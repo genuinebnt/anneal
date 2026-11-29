@@ -603,7 +603,8 @@ impl<D: BlockDevice> Fs<D> {
             return Err(FsError::Poisoned);
         }
         if self.in_tx {
-            self.in_tx = false; return Err(FsError::Invalid("a transaction is already open"));
+            self.in_tx = false;
+            return Err(FsError::Invalid("a transaction is already open"));
         }
         self.in_tx = true;
         self.now = self.clock.now();

@@ -6,10 +6,10 @@
 > levels, closed until the learner opens them.
 >
 > **Progress:** the gap list is in [rust-practice/GAPS.md](rust-practice/GAPS.md). A first batch of 20 problems is written
-> and verified outside the repository, in the FlowForge folder `anneal-staging/rust-practice/` (with `cookbook-refs.toml`).
-> It is **not** in `content/` and waits for the owner's review. Integration steps are in that folder's `README.md`.
+> and verified outside the repository (each with a `cookbook-refs.toml`).
+> It is **not** in `content/` and waits for the owner's review.
 > The catalogue of everything to build, organised as series with a roadmap and capstones, is
-> [rust-practice/BUILD_YOUR_OWN.md](rust-practice/BUILD_YOUR_OWN.md). Six builds from it are staged in `anneal-staging/build-your-own/`.
+> [rust-practice/BUILD_YOUR_OWN.md](rust-practice/BUILD_YOUR_OWN.md). Six problems from it are now in `content/tracks/` (S5, F4 and M2).
 
 Plan only. Nothing here is built (apart from the staged problems above). Mockup: [mockups/rust-practice.html](mockups/rust-practice.html) (all progress numbers in it are samples).
 
@@ -72,7 +72,10 @@ Python practice tracks `P1` to `P3` (34 problems), which belong to DSA.
 - A fix rule is a syntax check (`crates/rules`). A submit solves only if all tests pass and no rule is broken.
 - Any hint or early reveal marks the attempt assisted. Solving records a spaced-repetition review.
 - `anneal verify` demands at least 5 visible and 8 hidden tests and 1 wrong solution; the solution passes, the starter does not,
-  each wrong solution is caught by a test (not by the compiler), and a write-mode starter compiles.
+  each wrong solution is caught by a test (not by the compiler or clippy), and a write-mode starter compiles. It runs clippy as
+  Submit does: the solution and the test files must pass it, a write or stage starter must too, and a fix-it starter's lint must
+  be part of the fix (on a line the solution changes, or gone in the solution). Every Rust file must be rustfmt-formatted
+  (`rustfmt --edition 2021`). A wrong solution whose bug also trips a deny-by-default clippy lint (a `loop` that always returns: `never_loop`; `x * 0`: `erasing_op`) allows that one lint at the top of the file, after the note `author.allow([...], code)` writes, so a test and not clippy has to reject it.
 - `Run` builds a scratch `main.rs` against `lib.rs`.
 
 ### The pages **[code]**

@@ -327,13 +327,13 @@ impl Drop for SafeCounter {
 
 fn main() {
     // --- Rust -> C
-    let cs = CString::new("flowforge").unwrap();
+    let cs = CString::new("workflows").unwrap();
     assert_eq!(c_strlen(&cs), 9);
     assert!(
         CString::new("a\0b").is_err(),
         "interior NUL is rejected, not truncated"
     );
-    assert!(c_getenv("FF_233_SURELY_UNSET").is_none());
+    assert!(c_getenv("COOKBOOK_233_SURELY_UNSET").is_none());
     assert!(c_getenv("PATH").is_some());
 
     let mut v = [5, -3, 9, 0, 2, 2, -8, 7];

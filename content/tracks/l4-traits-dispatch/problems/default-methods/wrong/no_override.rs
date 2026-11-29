@@ -56,7 +56,6 @@ impl Metric for Throughput {
     fn values(&self) -> &[f64] {
         &self.rps
     }
-
 }
 
 /// Every metric's report, in order.

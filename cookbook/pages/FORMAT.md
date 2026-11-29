@@ -89,5 +89,5 @@ as a `where` clause. The checker does **not** yet compare signatures, `since` va
   copy's binary and report a false result (seen with Miri on 2026-11-26).
 - Tests must be able to fail: for the key claims, break the code in a scratch copy and see the test fail. Say what you tried in
   `[verified].not_checked` or in your report.
-- Do not give away FlowForge stage exercises (topological sort, cycle detection, critical path, task executor).
+- Do not give away the workflow-engine exercises (topological sort, cycle detection, critical path, task executor).
   BusTub and Lox solutions are allowed (owner's decision).

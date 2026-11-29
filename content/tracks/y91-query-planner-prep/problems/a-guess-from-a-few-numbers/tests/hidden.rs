@@ -1,9 +1,13 @@
-use solution::*;
 use anneal_prelude::Rng;
+use solution::*;
 
 #[allow(dead_code)]
 fn ask(s: &Summary, x: i64) -> usize {
-    Summary { kept: s.kept.clone(), total: s.total }.at_most(x)
+    Summary {
+        kept: s.kept.clone(),
+        total: s.total,
+    }
+    .at_most(x)
 }
 
 /// Check every promise for one list of times.
@@ -13,7 +17,11 @@ fn judge(label: &str, times: Vec<i64>, limit: usize, rng: &mut Rng) {
     sorted.sort();
     let n = sorted.len();
     let s = summarise(times, limit);
-    check!(format!("{label}: numbers kept ({}), limit {limit}", s.kept.len()), s.kept.len() <= limit, true);
+    check!(
+        format!("{label}: numbers kept ({}), limit {limit}", s.kept.len()),
+        s.kept.len() <= limit,
+        true
+    );
     check!(format!("{label}: total"), s.total, n);
     let allowed = n.div_ceil(limit - 1);
     let mut questions = vec![i64::MIN, i64::MAX, 0];
@@ -34,8 +42,18 @@ fn judge(label: &str, times: Vec<i64>, limit: usize, rng: &mut Rng) {
         let guess = ask(&s, x);
         let exact = n == 0 || x < sorted[0] || x >= sorted[n - 1];
         let limit_here = if exact { 0 } else { allowed };
-        check!(format!("{label}: at_most({x}) guessed {guess}, truth {truth}, allowed error {limit_here}"), guess.abs_diff(truth) <= limit_here, true);
-        check!(format!("{label}: a larger question never gets a smaller answer (at {x})"), guess >= previous, true);
+        check!(
+            format!(
+                "{label}: at_most({x}) guessed {guess}, truth {truth}, allowed error {limit_here}"
+            ),
+            guess.abs_diff(truth) <= limit_here,
+            true
+        );
+        check!(
+            format!("{label}: a larger question never gets a smaller answer (at {x})"),
+            guess >= previous,
+            true
+        );
         previous = guess;
     }
 }
@@ -53,7 +71,9 @@ fn times_that_crowd_together() {
 #[test]
 fn one_value_most_of_the_time() {
     let mut rng = Rng::new(9112);
-    let times: Vec<i64> = (0..3000).map(|i| if i % 10 < 8 { 600 } else { rng.int(0, 100_000) }).collect();
+    let times: Vec<i64> = (0..3000)
+        .map(|i| if i % 10 < 8 { 600 } else { rng.int(0, 100_000) })
+        .collect();
     judge("mostly 600", times, 21, &mut rng);
     judge("all the same", vec![5; 1000], 3, &mut rng);
 }
@@ -92,11 +112,20 @@ fn many_random_lists() {
         let times: Vec<i64> = (0..n)
             .map(|_| {
                 let v = rng.int(0, span);
-                if rng.below(4) == 0 { v / 1000 } else { v }
+                if rng.below(4) == 0 {
+                    v / 1000
+                } else {
+                    v
+                }
             })
             .collect();
         let limit = 2 + rng.below(40);
-        judge(&format!("case {case} ({n} times up to {span}, limit {limit})"), times, limit, &mut rng);
+        judge(
+            &format!("case {case} ({n} times up to {span}, limit {limit})"),
+            times,
+            limit,
+            &mut rng,
+        );
     }
 }
 

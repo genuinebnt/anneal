@@ -3,7 +3,11 @@ use solution::*;
 /// An account whose state depends on the order of its entries: a negative amount takes a tenth as a fee first.
 #[allow(dead_code)]
 fn apply_v1(total: i64, e: &Entry) -> i64 {
-    let total = if e.amount < 0 { total - total / 10 } else { total };
+    let total = if e.amount < 0 {
+        total - total / 10
+    } else {
+        total
+    };
     total.wrapping_add(e.amount)
 }
 
@@ -14,7 +18,10 @@ fn apply_v2(total: i64, e: &Entry) -> i64 {
 
 #[allow(dead_code)]
 fn log_of(items: &[(u64, i64)]) -> Vec<Entry> {
-    items.iter().map(|&(id, amount)| Entry { id, amount }).collect()
+    items
+        .iter()
+        .map(|&(id, amount)| Entry { id, amount })
+        .collect()
 }
 
 /// The state, and how many times `apply` was called.
@@ -23,7 +30,11 @@ fn open(log: &[Entry], rules: u32, bookmark: Option<&Bookmark<i64>>) -> (i64, us
     let mut calls = 0;
     let state = load(log, rules, bookmark, |s, e| {
         calls += 1;
-        if rules == 1 { apply_v1(s, e) } else { apply_v2(s, e) }
+        if rules == 1 {
+            apply_v1(s, e)
+        } else {
+            apply_v2(s, e)
+        }
     });
     (state, calls)
 }
@@ -31,7 +42,8 @@ fn open(log: &[Entry], rules: u32, bookmark: Option<&Bookmark<i64>>) -> (i64, us
 /// What reading everything gives.
 #[allow(dead_code)]
 fn full(log: &[Entry], rules: u32) -> i64 {
-    log.iter().fold(0, if rules == 1 { apply_v1 } else { apply_v2 })
+    log.iter()
+        .fold(0, if rules == 1 { apply_v1 } else { apply_v2 })
 }
 
 #[test]
@@ -46,7 +58,11 @@ fn with_a_good_one_only_the_rest_is_read() {
     let b = mark(&log[..3], 1, &full(&log[..3], 1));
     check!("bookmark at 3", open(&log, 1, Some(&b)), (full(&log, 1), 1));
     let whole = mark(&log, 1, &full(&log, 1));
-    check!("nothing after it", open(&log, 1, Some(&whole)), (full(&log, 1), 0));
+    check!(
+        "nothing after it",
+        open(&log, 1, Some(&whole)),
+        (full(&log, 1), 0)
+    );
 }
 
 #[test]
@@ -60,7 +76,11 @@ fn new_rules_ignore_old_bookmarks() {
 fn a_bookmark_beyond_the_end_of_the_log() {
     let log = log_of(&[(1, 100), (2, 7), (3, 9)]);
     let b = mark(&log, 1, &full(&log, 1));
-    check!("the last entry was lost", open(&log[..2], 1, Some(&b)), (107, 2));
+    check!(
+        "the last entry was lost",
+        open(&log[..2], 1, Some(&b)),
+        (107, 2)
+    );
 }
 
 #[test]

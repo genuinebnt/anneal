@@ -3,7 +3,6 @@ use solution::*;
 #[allow(unused_imports)]
 use anneal_prelude::Rng;
 
-
 #[allow(dead_code)]
 fn args(line: &str) -> Vec<Vec<u8>> {
     line.split(' ').map(|w| w.as_bytes().to_vec()).collect()
@@ -59,7 +58,11 @@ fn say(core: &mut Core, id: ClientId, line: &str) -> Frame {
 #[allow(dead_code)]
 fn session(core: &mut Core, id: ClientId, steps: &[(&str, Frame)]) {
     for (i, (line, want)) in steps.iter().enumerate() {
-        check!(format!("client {id}, command {}: {line}", i + 1), say(core, id, line), want.clone());
+        check!(
+            format!("client {id}, command {}: {line}", i + 1),
+            say(core, id, line),
+            want.clone()
+        );
     }
 }
 #[allow(dead_code)]
@@ -70,7 +73,10 @@ fn queued() -> Frame {
 /// The frames meant for one client, in order.
 #[allow(dead_code)]
 fn to(out: &[Delivery], id: ClientId) -> Vec<Frame> {
-    out.iter().filter(|d| d.to == id).map(|d| d.frame.clone()).collect()
+    out.iter()
+        .filter(|d| d.to == id)
+        .map(|d| d.frame.clone())
+        .collect()
 }
 #[allow(dead_code)]
 fn send(core: &mut Core, id: ClientId, line: &str) -> Vec<Delivery> {
@@ -91,12 +97,16 @@ fn popped(key: &str, value: &str) -> Frame {
 fn a_pop_that_can_answer_at_once() {
     let mut core = Core::new();
     let a = core.connect();
-    session(&mut core, a, &[
-        ("RPUSH q 1 2 3", int(3)),
-        ("BLPOP empty q 0", popped("q", "1")),
-        ("BRPOP q 5", popped("q", "3")),
-        ("LRANGE q 0 -1", arr(&["2"])),
-    ]);
+    session(
+        &mut core,
+        a,
+        &[
+            ("RPUSH q 1 2 3", int(3)),
+            ("BLPOP empty q 0", popped("q", "1")),
+            ("BRPOP q 5", popped("q", "3")),
+            ("LRANGE q 0 -1", arr(&["2"])),
+        ],
+    );
     check!("nobody waits", core.blocked(), 0);
 }
 
@@ -104,7 +114,11 @@ fn a_pop_that_can_answer_at_once() {
 fn a_push_wakes_a_blocked_client() {
     let mut core = Core::new();
     let [a, b] = clients(&mut core);
-    check!("BLPOP on a missing key says nothing yet", send(&mut core, a, "BLPOP q 0"), vec![]);
+    check!(
+        "BLPOP on a missing key says nothing yet",
+        send(&mut core, a, "BLPOP q 0"),
+        vec![]
+    );
     check!("one client waits", core.blocked(), 1);
     let out = send(&mut core, b, "RPUSH q job");
     check!("the pusher", to(&out, b), vec![int(1)]);
@@ -132,7 +146,11 @@ fn a_timeout() {
     let a = core.connect();
     send(&mut core, a, "BLPOP q 1.5");
     check!("too early", core.tick(1499), vec![]);
-    check!("the time is up", to(&core.tick(1500), a), vec![Frame::NullArray]);
+    check!(
+        "the time is up",
+        to(&core.tick(1500), a),
+        vec![Frame::NullArray]
+    );
     check!("only once", core.tick(9999), vec![]);
     check!("nobody waits", core.blocked(), 0);
 }
@@ -146,18 +164,29 @@ fn commands_sent_while_blocked_wait_their_turn() {
     check!("held too", send(&mut core, a, "GET done"), vec![]);
     session(&mut core, b, &[("EXISTS done", int(0))]);
     let out = send(&mut core, b, "LPUSH q x");
-    check!("all three replies, in order", to(&out, a), vec![popped("q", "x"), ok(), bulk("yes")]);
+    check!(
+        "all three replies, in order",
+        to(&out, a),
+        vec![popped("q", "x"), ok(), bulk("yes")]
+    );
 }
 
 #[test]
 fn inside_a_transaction_nothing_blocks() {
     let mut core = Core::new();
     let a = core.connect();
-    session(&mut core, a, &[
-        ("RPUSH q 1", int(1)),
-        ("MULTI", ok()),
-        ("BLPOP q 0", queued()),
-        ("BLPOP q 0", queued()),
-        ("EXEC", Frame::Array(vec![popped("q", "1"), Frame::NullArray])),
-    ]);
+    session(
+        &mut core,
+        a,
+        &[
+            ("RPUSH q 1", int(1)),
+            ("MULTI", ok()),
+            ("BLPOP q 0", queued()),
+            ("BLPOP q 0", queued()),
+            (
+                "EXEC",
+                Frame::Array(vec![popped("q", "1"), Frame::NullArray]),
+            ),
+        ],
+    );
 }

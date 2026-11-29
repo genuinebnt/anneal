@@ -1,0 +1,19 @@
+[package]
+name = "cb-ray-tracer"
+version = "0.1.0"
+edition = "2024"
+description = "A Whitted + path-tracing ray tracer with a flattened BVH, glass, soft shadows, depth of field and PNG output, checked by BVH == brute force, thread independence, a white furnace and convergence (std only)."
+publish = false
+
+[lib]
+name = "ray_tracer"
+
+# This crate was split from the single example file examples/capstones/ray_tracer.rs. The cookbook's tools
+# (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's address
+# stay the same. overflow_checks: the checkerboard regression only fails with them, so check.sh runs the tests a second
+# time with overflow checks on for this package.
+[package.metadata.cookbook]
+example = "ray_tracer"
+chapter = "capstones"
+study_keep = ["src/gallery.rs"]   # the checks render this gallery: --blank keeps it
+overflow_checks = true

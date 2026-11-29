@@ -111,6 +111,11 @@ test("the run strip says it is listening, shows a run in flight, then the result
 });
 
 test("the outline marker follows the section you are in", async ({ page }) => {
+    // Wait for the web fonts first (display=swap). A font that arrives during the smooth scroll reflows the text above
+    // Tests (about 26px taller) after the scroll target was computed, so the jump lands short: Tests stops at ~155px
+    // from the top instead of its 130px scroll margin, past the outline's 140px line, and the marker rightly stays on
+    // the section before. A slow or loaded machine makes the font arrive later, which is what made this flaky.
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
     await page.locator("#toc a", { hasText: "Tests" }).click();
     await expect(page.locator("#toc a.k-on")).toHaveText("Tests");
 });

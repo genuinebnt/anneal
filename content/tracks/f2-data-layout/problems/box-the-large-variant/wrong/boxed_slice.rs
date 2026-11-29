@@ -16,7 +16,11 @@ pub enum Event {
 impl Event {
     /// A packet event for `conn` carrying `payload`. Panics if `payload` is longer than `MTU`.
     pub fn packet(conn: u32, payload: &[u8]) -> Event {
-        assert!(payload.len() <= MTU, "payload of {} bytes is over the MTU", payload.len());
+        assert!(
+            payload.len() <= MTU,
+            "payload of {} bytes is over the MTU",
+            payload.len()
+        );
         Event::Packet(conn, payload.into())
     }
 

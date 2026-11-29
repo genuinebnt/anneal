@@ -1,0 +1,62 @@
+title = "Matrix and binary search questions"
+module = "Worked questions"
+module_order = 14
+chapter = "Coding and design questions"
+chapter_order = 2
+order = 699
+kind = "recipe"
+lede = "Matrices and binary search: Spiral Matrix, Rotate Image, Set Matrix Zeroes, rotated arrays, search on the answer."
+level = "intermediate"
+code = ["examples/interview/arrays_matrix_binary_search_questions.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+Matrix questions are about walking the boundaries without an off-by-one. Spiral order peels one ring at a time. Rotate Image is a transpose and a reverse. Set Matrix Zeroes reuses the first row and column as its notes.
+
+Binary search is about the invariant. Write down what is true of `lo` and `hi`, and the rotated-array questions and lower and upper bound follow.
+
+Search on the answer finishes the page: when a yes/no question is monotonic, binary search the smallest yes. Koko Eating Bananas is the classic case.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>phone screens and on-sites</li><li>image and table transforms</li><li>capacity planning</li><li>sorted lookups</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://www.techinterviewhandbook.org/grind75" target="_blank" rel="noreferrer">https://www.techinterviewhandbook.org/grind75</a></li><li><a href="https://neetcode.io/practice" target="_blank" rel="noreferrer">https://neetcode.io/practice</a></li><li><a href="https://interviewing.io/rust-interview-questions" target="_blank" rel="noreferrer">https://interviewing.io/rust-interview-questions</a></li><li><a href="https://cp-algorithms.com/" target="_blank" rel="noreferrer">https://cp-algorithms.com/</a></li></ul>
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The questions**
+
+- Q22. Spiral Matrix, Rotate Image and Set Matrix Zeroes. [Medium] [asked: very common]
+- Q23. Search in Rotated Sorted Array and Find Minimum in Rotated Sorted Array. [Medium] [asked: very common]
+- Q27. Binary search variants: lower/upper bound, search insert position, sqrt(x), Koko Eating Bananas (search on the answer). [Medium] [asked: very common]
+
+Every question: statement, approach (brute force then optimal, complexity, pattern), Rust wrinkle, the solution, a brute-force oracle with 2000 seeded xorshift cases plus edge cases, and what the interviewer is really testing.
+
+**The arrays and strings set** shares one question numbering, so a note such as "(Q2)" may point to another page of the set: <a href="/cookbook/p/arrays-strings-hashmap-questions">hash maps and prefix sums</a> · <a href="/cookbook/p/arrays-two-pointers-questions">two pointers</a> · <a href="/cookbook/p/arrays-kadane-stock-interval-questions">Kadane, stocks and intervals</a> · <a href="/cookbook/p/arrays-in-place-bit-questions">in place and bits</a> · <a href="/cookbook/p/strings-sliding-window-questions">sliding windows and palindromes</a> · <a href="/cookbook/p/strings-parsing-questions">parsing and string building</a> · <b>matrices and binary search</b>.
+"""
+
+[[sources]]
+title = "techinterviewhandbook.org/grind75"
+url = "https://www.techinterviewhandbook.org/grind75"
+
+[[sources]]
+title = "neetcode.io/practice"
+url = "https://neetcode.io/practice"
+
+[[sources]]
+title = "interviewing.io/rust-interview-questions"
+url = "https://interviewing.io/rust-interview-questions"
+
+[[sources]]
+title = "cp-algorithms.com"
+url = "https://cp-algorithms.com/"

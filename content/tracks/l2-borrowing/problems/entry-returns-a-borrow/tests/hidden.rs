@@ -41,7 +41,11 @@ fn remove_unknown_doc() {
     ix.add(1, "rust borrow check");
     ix.add(2, "rust rust lifetimes");
     ix.add(5, "borrow");
-    check!(r#"add 1 "rust borrow check", 2 "rust rust lifetimes", 5 "borrow"; remove_doc(3)"#, (ix.remove_doc(3), ix.words()), (0, 4));
+    check!(
+        r#"add 1 "rust borrow check", 2 "rust rust lifetimes", 5 "borrow"; remove_doc(3)"#,
+        (ix.remove_doc(3), ix.words()),
+        (0, 4)
+    );
 }
 
 #[test]
@@ -50,7 +54,16 @@ fn remove_all_docs() {
     ix.add(1, "rust borrow check");
     ix.add(2, "rust rust lifetimes");
     ix.add(5, "borrow");
-    check!(r#"add 1 "rust borrow check", 2 "rust rust lifetimes", 5 "borrow"; remove_doc 1, 2, 5"#, (ix.remove_doc(1), ix.remove_doc(2), ix.remove_doc(5), ix.words()), (3, 2, 1, 0));
+    check!(
+        r#"add 1 "rust borrow check", 2 "rust rust lifetimes", 5 "borrow"; remove_doc 1, 2, 5"#,
+        (
+            ix.remove_doc(1),
+            ix.remove_doc(2),
+            ix.remove_doc(5),
+            ix.words()
+        ),
+        (3, 2, 1, 0)
+    );
 }
 
 #[test]
@@ -65,14 +78,22 @@ fn empty_text() {
 fn case_sensitive() {
     let mut ix = Index::new();
     ix.add(1, "Rust rust");
-    check!(r#"add 1 "Rust rust""#, (ix.docs("Rust"), ix.docs("rust"), ix.docs("RUST")), (&[1u32][..], &[1u32][..], &[][..]));
+    check!(
+        r#"add 1 "Rust rust""#,
+        (ix.docs("Rust"), ix.docs("rust"), ix.docs("RUST")),
+        (&[1u32][..], &[1u32][..], &[][..])
+    );
 }
 
 #[test]
 fn tabs_and_newlines() {
     let mut ix = Index::new();
     ix.add(3, "a\tb\n a");
-    check!(r#"add 3 "a\tb\n a""#, (ix.docs("a"), ix.docs("b")), (&[3u32][..], &[3u32][..]));
+    check!(
+        r#"add 3 "a\tb\n a""#,
+        (ix.docs("a"), ix.docs("b")),
+        (&[3u32][..], &[3u32][..])
+    );
 }
 
 #[test]
@@ -81,7 +102,11 @@ fn hit_is_separate_from_docs() {
     ix.add(1, "rust borrow check");
     ix.add(2, "rust rust lifetimes");
     ix.add(5, "borrow");
-    check!(r#"add 1 "rust borrow check", 2 "rust rust lifetimes", 5 "borrow"; hit("rust")"#, (ix.hit("rust"), ix.docs("rust")), (1, &[1u32, 2][..]));
+    check!(
+        r#"add 1 "rust borrow check", 2 "rust rust lifetimes", 5 "borrow"; hit("rust")"#,
+        (ix.hit("rust"), ix.docs("rust")),
+        (1, &[1u32, 2][..])
+    );
 }
 
 #[test]
@@ -90,20 +115,38 @@ fn docs_mut_existing_keeps_list() {
     ix.add(1, "rust borrow check");
     ix.add(2, "rust rust lifetimes");
     ix.add(5, "borrow");
-    check!(r#"add 1 "rust borrow check", 2 "rust rust lifetimes", 5 "borrow"; docs_mut("borrow") without editing"#, { ix.docs_mut("borrow"); (ix.docs("borrow"), ix.words()) }, (&[1u32, 5][..], 4));
+    check!(
+        r#"add 1 "rust borrow check", 2 "rust rust lifetimes", 5 "borrow"; docs_mut("borrow") without editing"#,
+        {
+            ix.docs_mut("borrow");
+            (ix.docs("borrow"), ix.words())
+        },
+        (&[1u32, 5][..], 4)
+    );
 }
 
 #[test]
 fn docs_mut_missing_then_empty() {
     let mut ix = Index::new();
-    check!(r#"docs_mut("x") on a new index"#, { ix.docs_mut("x"); (ix.docs("x"), ix.words()) }, (&[][..], 1));
+    check!(
+        r#"docs_mut("x") on a new index"#,
+        {
+            ix.docs_mut("x");
+            (ix.docs("x"), ix.words())
+        },
+        (&[][..], 1)
+    );
 }
 
 #[test]
 fn unicode_words() {
     let mut ix = Index::new();
     ix.add(4, "日本 café 日本");
-    check!(r#"add 4 "日本 café 日本""#, (ix.docs("日本"), ix.docs("café")), (&[4u32][..], &[4u32][..]));
+    check!(
+        r#"add 4 "日本 café 日本""#,
+        (ix.docs("日本"), ix.docs("café")),
+        (&[4u32][..], &[4u32][..])
+    );
 }
 
 #[test]
@@ -142,7 +185,11 @@ fn random_vs_model() {
                 check!(ops.join(", "), ix.remove_doc(d), changed);
             }
         }
-        check!(format!("{}; words()", ops.join(", ")), ix.words(), model.len());
+        check!(
+            format!("{}; words()", ops.join(", ")),
+            ix.words(),
+            model.len()
+        );
         for w in ["a", "b", "ab", "ba", "c", "zz"] {
             let want: &[u32] = model.get(w).map_or(&[], |v| v.as_slice());
             check!(format!("{}; docs({w:?})", ops.join(", ")), ix.docs(w), want);
@@ -167,6 +214,10 @@ fn known_words_do_not_allocate() {
     let text = words.repeat(25_000).join(" ");
     ix.add(1, &text);
     let (_, n) = allocs(|| ix.add(2, &text));
-    check!("add(2, 100000 words, 4 known): at most 16 allocations (a key per word would be 100000)", n <= 16, true);
+    check!(
+        "add(2, 100000 words, 4 known): at most 16 allocations (a key per word would be 100000)",
+        n <= 16,
+        true
+    );
     check!("docs(gamma)", ix.docs("gamma"), &[1u32, 2][..]);
 }

@@ -1,0 +1,63 @@
+title = "In-place array and bit questions"
+module = "Worked questions"
+module_order = 14
+chapter = "Coding and design questions"
+chapter_order = 2
+order = 696
+kind = "recipe"
+lede = "In-place array tricks and bits: rotate and dedupe, First Missing Positive, Boyer-Moore, XOR, Next Permutation."
+level = "intermediate"
+code = ["examples/interview/arrays_in_place_bit_questions.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+Some questions forbid extra memory. Then the input itself, or the bits of one integer, has to hold the state.
+
+Rotate with three reversals. Move zeroes with a write index. Find the first missing positive by sending each value to its own index. Find the majority with Boyer-Moore's vote, and the single number with XOR.
+
+The bit questions count, reverse and add bits without `+`. Next Permutation closes the page: one scan from the right, one swap, one reversal.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>phone screens and on-sites</li><li>compaction and dedupe passes</li><li>flag and mask handling</li><li>permutation generators</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://www.techinterviewhandbook.org/grind75" target="_blank" rel="noreferrer">https://www.techinterviewhandbook.org/grind75</a></li><li><a href="https://neetcode.io/practice" target="_blank" rel="noreferrer">https://neetcode.io/practice</a></li><li><a href="https://interviewing.io/rust-interview-questions" target="_blank" rel="noreferrer">https://interviewing.io/rust-interview-questions</a></li><li><a href="https://cp-algorithms.com/" target="_blank" rel="noreferrer">https://cp-algorithms.com/</a></li></ul>
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The questions**
+
+- Q11. Rotate Array (three reversals), Move Zeroes and Remove Duplicates in place. [Easy] [asked: very common]
+- Q24. First Missing Positive, Majority Element (Boyer-Moore) and Single Number I/II. [Hard] [asked: common]
+- Q25. Count Bits, Reverse Bits, Power of Two, Sum of Two Integers without `+`. [Easy] [asked: common]
+- Q26. 3Sum Closest and Next Permutation. [Medium] [asked: common]
+
+Every question: statement, approach (brute force then optimal, complexity, pattern), Rust wrinkle, the solution, a brute-force oracle with 2000 seeded xorshift cases plus edge cases, and what the interviewer is really testing.
+
+**The arrays and strings set** shares one question numbering, so a note such as "(Q2)" may point to another page of the set: <a href="/cookbook/p/arrays-strings-hashmap-questions">hash maps and prefix sums</a> · <a href="/cookbook/p/arrays-two-pointers-questions">two pointers</a> · <a href="/cookbook/p/arrays-kadane-stock-interval-questions">Kadane, stocks and intervals</a> · <b>in place and bits</b> · <a href="/cookbook/p/strings-sliding-window-questions">sliding windows and palindromes</a> · <a href="/cookbook/p/strings-parsing-questions">parsing and string building</a> · <a href="/cookbook/p/arrays-matrix-binary-search-questions">matrices and binary search</a>.
+"""
+
+[[sources]]
+title = "techinterviewhandbook.org/grind75"
+url = "https://www.techinterviewhandbook.org/grind75"
+
+[[sources]]
+title = "neetcode.io/practice"
+url = "https://neetcode.io/practice"
+
+[[sources]]
+title = "interviewing.io/rust-interview-questions"
+url = "https://interviewing.io/rust-interview-questions"
+
+[[sources]]
+title = "cp-algorithms.com"
+url = "https://cp-algorithms.com/"

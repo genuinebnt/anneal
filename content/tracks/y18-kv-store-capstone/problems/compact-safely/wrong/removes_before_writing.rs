@@ -426,7 +426,9 @@ impl SsTable {
 
     /// `None`: this table says nothing about the key. `Some(None)`: it says the key was deleted.
     pub fn get(&self, key: &[u8]) -> Result<Option<Option<Vec<u8>>>> {
-        let before = self.index.partition_point(|(first, _)| first.as_slice() <= key);
+        let before = self
+            .index
+            .partition_point(|(first, _)| first.as_slice() <= key);
         if before == 0 || !self.filter.may_contain(key) {
             return Ok(None);
         }
@@ -616,7 +618,11 @@ impl Store {
 
 /// The id in a name exactly of the form the store writes: `sst_`, the id padded to six digits, and `ending`.
 fn table_id(name: &str, ending: &str) -> Option<u64> {
-    let id: u64 = name.strip_prefix("sst_")?.strip_suffix(ending)?.parse().ok()?;
+    let id: u64 = name
+        .strip_prefix("sst_")?
+        .strip_suffix(ending)?
+        .parse()
+        .ok()?;
     (name == format!("sst_{id:06}{ending}")).then_some(id)
 }
 

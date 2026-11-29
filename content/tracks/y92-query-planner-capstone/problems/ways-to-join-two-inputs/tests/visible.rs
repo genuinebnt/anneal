@@ -23,7 +23,11 @@ fn without_an_equality_only_the_nested_loop() {
     let plans = join_plans(&a, &b, &[], 5000.0);
     check!("one plan", plans.len(), 1);
     check!("nested loop", plans[0].node.clone(), Node::NestedLoop(None));
-    check!("cost: 10 + 5 + 100 * 50 * 0.0025 + 5000 * 0.01", close(plans[0].cost, 77.5), true);
+    check!(
+        "cost: 10 + 5 + 100 * 50 * 0.0025 + 5000 * 0.01",
+        close(plans[0].cost, 77.5),
+        true
+    );
 }
 
 #[test]
@@ -35,11 +39,31 @@ fn with_an_equality_three_ways() {
     check!(
         "the hash join names the left key first",
         plans[1].node.clone(),
-        Node::HashJoin { left_key: col(0, 1), right_key: col(1, 0), rest: None }
+        Node::HashJoin {
+            left_key: col(0, 1),
+            right_key: col(1, 0),
+            rest: None
+        }
     );
-    check!("hash cost: 30 + 500 * 0.02 + 1000 * 0.01 + 1000 * 0.01", close(plans[1].cost, 60.0), true);
-    check!("the merge join sorts both inputs", plans[2].inputs.iter().map(|p| p.node.clone()).collect::<Vec<_>>(), vec![Node::Sort(col(0, 1)), Node::Sort(col(1, 0))]);
-    check!("and its output is sorted by the left key", plans[2].order, Some(col(0, 1)));
+    check!(
+        "hash cost: 30 + 500 * 0.02 + 1000 * 0.01 + 1000 * 0.01",
+        close(plans[1].cost, 60.0),
+        true
+    );
+    check!(
+        "the merge join sorts both inputs",
+        plans[2]
+            .inputs
+            .iter()
+            .map(|p| p.node.clone())
+            .collect::<Vec<_>>(),
+        vec![Node::Sort(col(0, 1)), Node::Sort(col(1, 0))]
+    );
+    check!(
+        "and its output is sorted by the left key",
+        plans[2].order,
+        Some(col(0, 1))
+    );
 }
 
 #[test]
@@ -56,16 +80,40 @@ fn a_plan_set_keeps_the_cheapest_for_each_order() {
 
 #[test]
 fn a_sorted_input_is_not_sorted_again() {
-    let (a, b) = (input(0, 1000.0, 20.0, Some(col(0, 0))), input(1, 500.0, 10.0, None));
+    let (a, b) = (
+        input(0, 1000.0, 20.0, Some(col(0, 0))),
+        input(1, 500.0, 10.0, None),
+    );
     let plans = join_plans(&a, &b, &[Cond::Same(col(0, 0), col(1, 0))], 100.0);
-    check!("the first input is used as it is", plans[2].inputs[0].clone(), a);
-    check!("the second is sorted", plans[2].inputs[1].node.clone(), Node::Sort(col(1, 0)));
+    check!(
+        "the first input is used as it is",
+        plans[2].inputs[0].clone(),
+        a
+    );
+    check!(
+        "the second is sorted",
+        plans[2].inputs[1].node.clone(),
+        Node::Sort(col(1, 0))
+    );
 }
 
 #[test]
 fn the_other_conditions_stay_on_the_join() {
     let (a, b) = (input(0, 10.0, 1.0, None), input(1, 10.0, 1.0, None));
     let extra = Cond::Compare(col(1, 1), Cmp::Lt, 3);
-    let plans = join_plans(&a, &b, &[extra.clone(), Cond::Same(col(0, 0), col(1, 0))], 5.0);
-    check!("hash join", plans[1].node.clone(), Node::HashJoin { left_key: col(0, 0), right_key: col(1, 0), rest: Some(extra) });
+    let plans = join_plans(
+        &a,
+        &b,
+        &[extra.clone(), Cond::Same(col(0, 0), col(1, 0))],
+        5.0,
+    );
+    check!(
+        "hash join",
+        plans[1].node.clone(),
+        Node::HashJoin {
+            left_key: col(0, 0),
+            right_key: col(1, 0),
+            rest: Some(extra)
+        }
+    );
 }

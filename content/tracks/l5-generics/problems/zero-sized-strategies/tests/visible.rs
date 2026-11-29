@@ -39,22 +39,45 @@ fn default_is_ascending() {
 #[test]
 fn descending() {
     let v: SortedVec<i32, Desc> = vec![3, 1, 2].into_iter().collect();
-    check!(r#"SortedVec<i32, Desc> from [3, 1, 2]"#, v.as_slice(), [3, 2, 1]);
+    check!(
+        r#"SortedVec<i32, Desc> from [3, 1, 2]"#,
+        v.as_slice(),
+        [3, 2, 1]
+    );
 }
 
 #[test]
 fn equal_items_keep_insertion_order() {
-    let v: SortedVec<Job> = vec![Job(1, "a"), Job(0, "b"), Job(1, "c"), Job(0, "d")].into_iter().collect();
-    check!(r#"jobs (1, a), (0, b), (1, c), (0, d)"#, names(&v), vec!["b", "d", "a", "c"]);
+    let v: SortedVec<Job> = vec![Job(1, "a"), Job(0, "b"), Job(1, "c"), Job(0, "d")]
+        .into_iter()
+        .collect();
+    check!(
+        r#"jobs (1, a), (0, b), (1, c), (0, d)"#,
+        names(&v),
+        vec!["b", "d", "a", "c"]
+    );
 }
 
 #[test]
 fn reorder_is_stable() {
-    let v: SortedVec<Job> = vec![Job(1, "a"), Job(0, "b"), Job(1, "c"), Job(0, "d")].into_iter().collect();
-    check!(r#"the same jobs, reordered to Desc"#, names(&v.reorder::<Desc>()), vec!["a", "c", "b", "d"]);
+    let v: SortedVec<Job> = vec![Job(1, "a"), Job(0, "b"), Job(1, "c"), Job(0, "d")]
+        .into_iter()
+        .collect();
+    check!(
+        r#"the same jobs, reordered to Desc"#,
+        names(&v.reorder::<Desc>()),
+        vec!["a", "c", "b", "d"]
+    );
 }
 
 #[test]
 fn zero_cost() {
-    check!(r#"size_of SortedVec<u64, Desc> vs Vec<u64>"#, (std::mem::size_of::<SortedVec<u64, Desc>>(), std::mem::size_of::<Asc>()), (std::mem::size_of::<Vec<u64>>(), 0));
+    check!(
+        r#"size_of SortedVec<u64, Desc> vs Vec<u64>"#,
+        (
+            std::mem::size_of::<SortedVec<u64, Desc>>(),
+            std::mem::size_of::<Asc>()
+        ),
+        (std::mem::size_of::<Vec<u64>>(), 0)
+    );
 }

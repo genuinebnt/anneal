@@ -2,27 +2,87 @@ use solution::*;
 
 #[test]
 fn strings_and_floats() {
-    check!(r#"non-integer Copy types"#, { let mut s = vec!["pear", "apple", "fig"]; sort_by_c(&mut s, |a, b| a.cmp(b)); let mut f = vec![2.5f64, -1.0, 0.0]; sort_by_c(&mut f, |a, b| a.partial_cmp(b).unwrap()); (s, f) }, (vec!["apple", "fig", "pear"], vec![-1.0, 0.0, 2.5]));
+    check!(
+        r#"non-integer Copy types"#,
+        {
+            let mut s = vec!["pear", "apple", "fig"];
+            sort_by_c(&mut s, |a, b| a.cmp(b));
+            let mut f = vec![2.5f64, -1.0, 0.0];
+            sort_by_c(&mut f, |a, b| a.partial_cmp(b).unwrap());
+            (s, f)
+        },
+        (vec!["apple", "fig", "pear"], vec![-1.0, 0.0, 2.5])
+    );
 }
 
 #[test]
 fn large_structs_use_the_right_element_size() {
-    check!(r#"a 40-byte element"#, { #[derive(Clone, Copy, Debug, PartialEq)] struct Big { key: u32, pad: [u64; 4] } let mut v: Vec<Big> = (0..50u32).rev().map(|k| Big { key: k, pad: [k as u64; 4] }).collect(); sort_by_c(&mut v, |a, b| a.key.cmp(&b.key)); v.iter().enumerate().all(|(i, b)| b.key == i as u32 && b.pad == [i as u64; 4]) }, true);
+    check!(
+        r#"a 40-byte element"#,
+        {
+            #[derive(Clone, Copy, Debug, PartialEq)]
+            struct Big {
+                key: u32,
+                pad: [u64; 4],
+            }
+            let mut v: Vec<Big> = (0..50u32)
+                .rev()
+                .map(|k| Big {
+                    key: k,
+                    pad: [k as u64; 4],
+                })
+                .collect();
+            sort_by_c(&mut v, |a, b| a.key.cmp(&b.key));
+            v.iter()
+                .enumerate()
+                .all(|(i, b)| b.key == i as u32 && b.pad == [i as u64; 4])
+        },
+        true
+    );
 }
 
 #[test]
 fn already_sorted_and_reversed() {
-    check!(r#"common inputs"#, { let mut a: Vec<u32> = (0..500).collect(); let mut b: Vec<u32> = (0..500).rev().collect(); sort_by_c(&mut a, |x, y| x.cmp(y)); sort_by_c(&mut b, |x, y| x.cmp(y)); (a == (0..500).collect::<Vec<u32>>(), b == (0..500).collect::<Vec<u32>>()) }, (true, true));
+    check!(
+        r#"common inputs"#,
+        {
+            let mut a: Vec<u32> = (0..500).collect();
+            let mut b: Vec<u32> = (0..500).rev().collect();
+            sort_by_c(&mut a, |x, y| x.cmp(y));
+            sort_by_c(&mut b, |x, y| x.cmp(y));
+            (
+                a == (0..500).collect::<Vec<u32>>(),
+                b == (0..500).collect::<Vec<u32>>(),
+            )
+        },
+        (true, true)
+    );
 }
 
 #[test]
 fn all_equal() {
-    check!(r#"no order to impose"#, { let mut v = vec![7u8; 100]; sort_by_c(&mut v, |a, b| a.cmp(b)); v == vec![7u8; 100] }, true);
+    check!(
+        r#"no order to impose"#,
+        {
+            let mut v = vec![7u8; 100];
+            sort_by_c(&mut v, |a, b| a.cmp(b));
+            v == vec![7u8; 100]
+        },
+        true
+    );
 }
 
 #[test]
 fn zero_sized_elements() {
-    check!(r#"size 0"#, { let mut v = vec![(); 10]; sort_by_c(&mut v, |_, _| std::cmp::Ordering::Equal); v.len() }, 10);
+    check!(
+        r#"size 0"#,
+        {
+            let mut v = vec![(); 10];
+            sort_by_c(&mut v, |_, _| std::cmp::Ordering::Equal);
+            v.len()
+        },
+        10
+    );
 }
 
 #[test]
@@ -51,7 +111,10 @@ fn a_panic_reaches_the_caller_with_its_payload() {
         });
     }));
     let err = r.expect_err("the panic must propagate out of sort_by_c");
-    let msg = err.downcast_ref::<&str>().map(|s| s.to_string()).or_else(|| err.downcast_ref::<String>().cloned());
+    let msg = err
+        .downcast_ref::<&str>()
+        .map(|s| s.to_string())
+        .or_else(|| err.downcast_ref::<String>().cloned());
     check!("same payload", msg, Some("boom at 25".to_string()));
 }
 
@@ -70,7 +133,11 @@ fn the_closure_is_not_called_again_after_it_panicked() {
         });
     }));
     check!("it panicked", r.is_err(), true);
-    check!("exactly five calls: nothing runs after the panic", calls.get(), 5);
+    check!(
+        "exactly five calls: nothing runs after the panic",
+        calls.get(),
+        5
+    );
 }
 
 #[test]

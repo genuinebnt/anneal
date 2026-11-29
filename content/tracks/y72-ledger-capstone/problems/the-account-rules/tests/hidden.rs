@@ -21,52 +21,146 @@ fn dep(amount: i64) -> Event {
 
 #[allow(dead_code)]
 fn wd(amount: i64) -> Event {
-    Event::Withdrawn { amount, reason: String::new() }
+    Event::Withdrawn {
+        amount,
+        reason: String::new(),
+    }
 }
 
 #[test]
 fn spending_everything_is_allowed() {
     let a = with(&[Event::Opened, dep(5)]);
-    check!("withdraw 5", decide(&a, &Command::Withdraw { amount: 5, reason: String::new() }).is_ok(), true);
+    check!(
+        "withdraw 5",
+        decide(
+            &a,
+            &Command::Withdraw {
+                amount: 5,
+                reason: String::new()
+            }
+        )
+        .is_ok(),
+        true
+    );
 }
 
 #[test]
 fn open_is_judged_before_the_amount() {
     let new = Account::default();
-    for c in [Command::Deposit { amount: -1 }, Command::Reverse { target: 1 }, Command::ReceiveTransfer { transfer: 1, from: "a".into(), amount: 0 }] {
-        check!(format!("{c:?}"), decide(&new, &c), Err(DomainError::NotOpen));
+    for c in [
+        Command::Deposit { amount: -1 },
+        Command::Reverse { target: 1 },
+        Command::ReceiveTransfer {
+            transfer: 1,
+            from: "a".into(),
+            amount: 0,
+        },
+    ] {
+        check!(
+            format!("{c:?}"),
+            decide(&new, &c),
+            Err(DomainError::NotOpen)
+        );
     }
 }
 
 #[test]
 fn the_amount_is_judged_before_the_funds() {
     let a = with(&[Event::Opened]);
-    check!("send -1", decide(&a, &Command::TransferOut { transfer: 1, to: "b".into(), amount: i64::MIN }), Err(DomainError::NonPositive));
+    check!(
+        "send -1",
+        decide(
+            &a,
+            &Command::TransferOut {
+                transfer: 1,
+                to: "b".into(),
+                amount: i64::MIN
+            }
+        ),
+        Err(DomainError::NonPositive)
+    );
 }
 
 #[test]
 fn numbers_that_would_not_fit_are_refused() {
     let a = with(&[Event::Opened, dep(i64::MAX - 1)]);
-    check!("deposit 2", decide(&a, &Command::Deposit { amount: 2 }), Err(DomainError::Overflow));
-    check!("deposit 1", decide(&a, &Command::Deposit { amount: 1 }).is_ok(), true);
-    check!("receive", decide(&a, &Command::ReceiveTransfer { transfer: 1, from: "b".into(), amount: i64::MAX }), Err(DomainError::Overflow));
+    check!(
+        "deposit 2",
+        decide(&a, &Command::Deposit { amount: 2 }),
+        Err(DomainError::Overflow)
+    );
+    check!(
+        "deposit 1",
+        decide(&a, &Command::Deposit { amount: 1 }).is_ok(),
+        true
+    );
+    check!(
+        "receive",
+        decide(
+            &a,
+            &Command::ReceiveTransfer {
+                transfer: 1,
+                from: "b".into(),
+                amount: i64::MAX
+            }
+        ),
+        Err(DomainError::Overflow)
+    );
     // undoing a withdrawal gives money back, which may not fit either
     let mut b = with(&[Event::Opened, dep(i64::MAX), wd(10)]);
     ask(&mut b, Command::Deposit { amount: 10 }).unwrap();
-    check!("undo the withdrawal", decide(&b, &Command::Reverse { target: 3 }), Err(DomainError::Overflow));
+    check!(
+        "undo the withdrawal",
+        decide(&b, &Command::Reverse { target: 3 }),
+        Err(DomainError::Overflow)
+    );
 }
 
 #[test]
 fn receiving_has_no_business_rule() {
     let a = with(&[Event::Opened]);
-    check!("into an empty account", decide(&a, &Command::ReceiveTransfer { transfer: 1, from: "b".into(), amount: 3 }).is_ok(), true);
-    check!("a zero amount", decide(&a, &Command::ReceiveTransfer { transfer: 1, from: "b".into(), amount: 0 }), Err(DomainError::NonPositive));
+    check!(
+        "into an empty account",
+        decide(
+            &a,
+            &Command::ReceiveTransfer {
+                transfer: 1,
+                from: "b".into(),
+                amount: 3
+            }
+        )
+        .is_ok(),
+        true
+    );
+    check!(
+        "a zero amount",
+        decide(
+            &a,
+            &Command::ReceiveTransfer {
+                transfer: 1,
+                from: "b".into(),
+                amount: 0
+            }
+        ),
+        Err(DomainError::NonPositive)
+    );
 }
 
 #[test]
 fn a_reversal_cannot_be_reversed() {
-    let a = with(&[Event::Opened, dep(10), Event::Reversed { target: 2, delta: -10 }]);
-    check!("target 3", decide(&a, &Command::Reverse { target: 3 }), Err(DomainError::NotReversible(3)));
+    let a = with(&[
+        Event::Opened,
+        dep(10),
+        Event::Reversed {
+            target: 2,
+            delta: -10,
+        },
+    ]);
+    check!(
+        "target 3",
+        decide(&a, &Command::Reverse { target: 3 }),
+        Err(DomainError::NotReversible(3))
+    );
 }
 
 #[test]
@@ -74,24 +168,59 @@ fn transfers_cannot_be_reversed() {
     let a = with(&[
         Event::Opened,
         dep(50),
-        Event::TransferredOut { transfer: 1, to: "b".into(), amount: 5 },
-        Event::TransferredIn { transfer: 2, from: "b".into(), amount: 5 },
+        Event::TransferredOut {
+            transfer: 1,
+            to: "b".into(),
+            amount: 5,
+        },
+        Event::TransferredIn {
+            transfer: 2,
+            from: "b".into(),
+            amount: 5,
+        },
     ]);
     for target in [3, 4] {
-        check!(target, decide(&a, &Command::Reverse { target }), Err(DomainError::NotReversible(target)));
+        check!(
+            target,
+            decide(&a, &Command::Reverse { target }),
+            Err(DomainError::NotReversible(target))
+        );
     }
 }
 
 #[test]
 fn already_reversed_comes_before_the_funds() {
-    let a = with(&[Event::Opened, dep(10), Event::Reversed { target: 2, delta: -10 }]);
-    check!("again, with no money", decide(&a, &Command::Reverse { target: 2 }), Err(DomainError::AlreadyReversed(2)));
+    let a = with(&[
+        Event::Opened,
+        dep(10),
+        Event::Reversed {
+            target: 2,
+            delta: -10,
+        },
+    ]);
+    check!(
+        "again, with no money",
+        decide(&a, &Command::Reverse { target: 2 }),
+        Err(DomainError::AlreadyReversed(2))
+    );
 }
 
 #[test]
 fn history_that_the_rules_would_refuse_still_applies() {
-    let a = with(&[wd(50), Event::Opened, Event::Opened, Event::Reversed { target: 40, delta: 7 }]);
-    check!("version, balance, open", (a.version, a.balance, a.open), (4, -43, true));
+    let a = with(&[
+        wd(50),
+        Event::Opened,
+        Event::Opened,
+        Event::Reversed {
+            target: 40,
+            delta: 7,
+        },
+    ]);
+    check!(
+        "version, balance, open",
+        (a.version, a.balance, a.open),
+        (4, -43, true)
+    );
 }
 
 #[test]
@@ -104,9 +233,20 @@ fn applying_never_panics() {
                 dep(y),
                 wd(x),
                 wd(y),
-                Event::TransferredOut { transfer: u64::MAX, to: "a".into(), amount: x },
-                Event::TransferredIn { transfer: 0, from: "a".into(), amount: y },
-                Event::Reversed { target: u64::MAX, delta: x },
+                Event::TransferredOut {
+                    transfer: u64::MAX,
+                    to: "a".into(),
+                    amount: x,
+                },
+                Event::TransferredIn {
+                    transfer: 0,
+                    from: "a".into(),
+                    amount: y,
+                },
+                Event::Reversed {
+                    target: u64::MAX,
+                    delta: x,
+                },
             ];
             let mut a = replay(&events);
             check!(format!("{x} {y}"), a.version, events.len() as u64);
@@ -146,9 +286,20 @@ fn random_commands_match_a_plain_book() {
             let command = match rng.below(10) {
                 0 => Command::Open,
                 1..=3 => Command::Deposit { amount },
-                4 | 5 => Command::Withdraw { amount, reason: "x".into() },
-                6 => Command::TransferOut { transfer: 1, to: "b".into(), amount },
-                7 => Command::ReceiveTransfer { transfer: 1, from: "b".into(), amount },
+                4 | 5 => Command::Withdraw {
+                    amount,
+                    reason: "x".into(),
+                },
+                6 => Command::TransferOut {
+                    transfer: 1,
+                    to: "b".into(),
+                    amount,
+                },
+                7 => Command::ReceiveTransfer {
+                    transfer: 1,
+                    from: "b".into(),
+                    amount,
+                },
                 _ => Command::Reverse { target },
             };
             trace.push(format!("{command:?}"));
@@ -156,7 +307,10 @@ fn random_commands_match_a_plain_book() {
                 if amount <= 0 {
                     Err(DomainError::NonPositive)
                 } else if balance + delta < 0 {
-                    Err(DomainError::Insufficient { have: balance, need: -delta })
+                    Err(DomainError::Insufficient {
+                        have: balance,
+                        need: -delta,
+                    })
                 } else {
                     Ok(delta)
                 }
@@ -165,13 +319,57 @@ fn random_commands_match_a_plain_book() {
                 Command::Open if open => Err(DomainError::AlreadyOpen),
                 Command::Open => Ok((Event::Opened, 0, false)),
                 _ if !open => Err(DomainError::NotOpen),
-                Command::Deposit { .. } => money(amount).map(|d| (Event::Deposited { amount }, d, true)),
-                Command::Withdraw { .. } => money(-amount).map(|d| (Event::Withdrawn { amount, reason: "x".into() }, d, true)),
-                Command::TransferOut { .. } => money(-amount).map(|d| (Event::TransferredOut { transfer: 1, to: "b".into(), amount }, d, false)),
-                Command::ReceiveTransfer { .. } => money(amount).map(|d| (Event::TransferredIn { transfer: 1, from: "b".into(), amount }, d, false)),
-                Command::Reverse { .. } => match (target as usize).checked_sub(1).and_then(|i| effects.get(i)) {
-                    Some(&(effect, true, false)) if balance - effect >= 0 => Ok((Event::Reversed { target, delta: -effect }, -effect, false)),
-                    Some(&(effect, true, false)) => Err(DomainError::Insufficient { have: balance, need: effect }),
+                Command::Deposit { .. } => {
+                    money(amount).map(|d| (Event::Deposited { amount }, d, true))
+                }
+                Command::Withdraw { .. } => money(-amount).map(|d| {
+                    (
+                        Event::Withdrawn {
+                            amount,
+                            reason: "x".into(),
+                        },
+                        d,
+                        true,
+                    )
+                }),
+                Command::TransferOut { .. } => money(-amount).map(|d| {
+                    (
+                        Event::TransferredOut {
+                            transfer: 1,
+                            to: "b".into(),
+                            amount,
+                        },
+                        d,
+                        false,
+                    )
+                }),
+                Command::ReceiveTransfer { .. } => money(amount).map(|d| {
+                    (
+                        Event::TransferredIn {
+                            transfer: 1,
+                            from: "b".into(),
+                            amount,
+                        },
+                        d,
+                        false,
+                    )
+                }),
+                Command::Reverse { .. } => match (target as usize)
+                    .checked_sub(1)
+                    .and_then(|i| effects.get(i))
+                {
+                    Some(&(effect, true, false)) if balance - effect >= 0 => Ok((
+                        Event::Reversed {
+                            target,
+                            delta: -effect,
+                        },
+                        -effect,
+                        false,
+                    )),
+                    Some(&(effect, true, false)) => Err(DomainError::Insufficient {
+                        have: balance,
+                        need: effect,
+                    }),
                     Some(&(_, true, true)) => Err(DomainError::AlreadyReversed(target)),
                     _ => Err(DomainError::NotReversible(target)),
                 },
@@ -187,7 +385,11 @@ fn random_commands_match_a_plain_book() {
                 effects.push((delta, reversible, false));
                 history.push(event);
             }
-            check!(trace.join("; "), (account.open, account.balance, account.version), (open, balance, history.len() as u64));
+            check!(
+                trace.join("; "),
+                (account.open, account.balance, account.version),
+                (open, balance, history.len() as u64)
+            );
         }
         check!(trace.join("; "), replay(&history), account);
     }

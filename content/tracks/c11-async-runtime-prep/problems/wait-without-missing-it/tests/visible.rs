@@ -37,7 +37,11 @@ fn would_block<T>() -> io::Result<T> {
 
 /// Polls once; `Some(value)` when ready. Errors are shown by their kind.
 #[allow(dead_code)]
-fn attempt<T>(r: &Readiness, waker: &Waker, op: impl FnMut() -> io::Result<T>) -> Option<Result<T, io::ErrorKind>> {
+fn attempt<T>(
+    r: &Readiness,
+    waker: &Waker,
+    op: impl FnMut() -> io::Result<T>,
+) -> Option<Result<T, io::ErrorKind>> {
     match poll_io(r, &mut Context::from_waker(waker), op) {
         Poll::Pending => None,
         Poll::Ready(result) => Some(result.map_err(|e| e.kind())),
@@ -47,7 +51,11 @@ fn attempt<T>(r: &Readiness, waker: &Waker, op: impl FnMut() -> io::Result<T>) -
 #[test]
 fn success_is_ready_at_once() {
     let r = Readiness::new();
-    check!("no ready() needed", attempt(&r, Waker::noop(), || Ok(5)), Some(Ok(5)));
+    check!(
+        "no ready() needed",
+        attempt(&r, Waker::noop(), || Ok(5)),
+        Some(Ok(5))
+    );
 }
 
 #[test]
@@ -110,6 +118,9 @@ fn news_during_the_attempt_is_not_lost() {
     });
     match got {
         Some(v) => check!("tried again", v, Ok("data")),
-        None => assert!(woken(&count) >= 1, "pending, but the news that came during the attempt woke nobody"),
+        None => assert!(
+            woken(&count) >= 1,
+            "pending, but the news that came during the attempt woke nobody"
+        ),
     }
 }

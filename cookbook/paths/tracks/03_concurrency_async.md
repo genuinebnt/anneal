@@ -40,7 +40,7 @@ About 4 weeks.
 | 3.1 | [`thread_pool_work_stealing`](../../examples/concurrency/thread_pool_work_stealing.rs) · advanced | Work stealing. |
 | 3.2 | [`actor_model`](../../examples/concurrency/actor_model.rs) · advanced | Message-passing design. |
 | 3.3 | [`structured_concurrency_cancellation`](../../examples/concurrency/structured_concurrency_cancellation.rs) · advanced | Scoped lifetimes for tasks. |
-| 3.4 | [`joinset_semaphore`](../../examples/concurrency/joinset_semaphore.rs) · intermediate | Bounded fan-out (needed for FlowForge's limit N). |
+| 3.4 | [`joinset_semaphore`](../../examples/concurrency/joinset_semaphore.rs) · intermediate | Bounded fan-out (needed for an executor with a limit N). |
 
 ### Step 4: Async
 
@@ -56,5 +56,5 @@ About 4 weeks.
 | 4.6 | [`bounded_channel`](../../examples/async/bounded_channel.rs) · intermediate | Backpressure. |
 | 4.7 | [`worker_pool`](../../examples/async/worker_pool.rs) · advanced | Pool with graceful shutdown. |
 | 4.8 | [`graceful_shutdown`](../../examples/async/graceful_shutdown.rs) · intermediate | Draining on SIGTERM. |
-| 4.9 | [`mini_async_runtime`](../../examples/capstones/mini_async_runtime.rs) · capstone | Capstone: runtime from scratch. |
+| 4.9 | [`mini_async_runtime`](../../crates/cb-mini-async-runtime/) · capstone | Capstone: runtime from scratch. |
 | 4.10 | [`rust_async_qa`](../../examples/interview/rust_async_qa.rs) · advanced | Self-test. |

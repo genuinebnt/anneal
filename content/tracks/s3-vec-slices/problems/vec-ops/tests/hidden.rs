@@ -2,12 +2,20 @@ use solution::*;
 
 #[test]
 fn out_of_range() {
-    check!(r#"Push 5, Insert(3, 9), Remove(1)"#, apply(&[Op::Push(5), Op::Insert(3, 9), Op::Remove(1)]), vec![5]);
+    check!(
+        r#"Push 5, Insert(3, 9), Remove(1)"#,
+        apply(&[Op::Push(5), Op::Insert(3, 9), Op::Remove(1)]),
+        vec![5]
+    );
 }
 
 #[test]
 fn insert_at_end() {
-    check!(r#"Push 1, Insert(1, 2), Remove(0)"#, apply(&[Op::Push(1), Op::Insert(1, 2), Op::Remove(0)]), vec![2]);
+    check!(
+        r#"Push 1, Insert(1, 2), Remove(0)"#,
+        apply(&[Op::Push(1), Op::Insert(1, 2), Op::Remove(0)]),
+        vec![2]
+    );
 }
 
 #[test]
@@ -22,22 +30,38 @@ fn remove_on_empty() {
 
 #[test]
 fn remove_last_index() {
-    check!(r#"Push 1, Push 2, Remove(1)"#, apply(&[Op::Push(1), Op::Push(2), Op::Remove(1)]), vec![1]);
+    check!(
+        r#"Push 1, Push 2, Remove(1)"#,
+        apply(&[Op::Push(1), Op::Push(2), Op::Remove(1)]),
+        vec![1]
+    );
 }
 
 #[test]
 fn insert_middle() {
-    check!(r#"Push 1, Push 3, Insert(1, 2)"#, apply(&[Op::Push(1), Op::Push(3), Op::Insert(1, 2)]), vec![1, 2, 3]);
+    check!(
+        r#"Push 1, Push 3, Insert(1, 2)"#,
+        apply(&[Op::Push(1), Op::Push(3), Op::Insert(1, 2)]),
+        vec![1, 2, 3]
+    );
 }
 
 #[test]
 fn extremes() {
-    check!(r#"Push i32::MIN, Push i32::MAX, Insert(0, 0)"#, apply(&[Op::Push(i32::MIN), Op::Push(i32::MAX), Op::Insert(0, 0)]), vec![0, i32::MIN, i32::MAX]);
+    check!(
+        r#"Push i32::MIN, Push i32::MAX, Insert(0, 0)"#,
+        apply(&[Op::Push(i32::MIN), Op::Push(i32::MAX), Op::Insert(0, 0)]),
+        vec![0, i32::MIN, i32::MAX]
+    );
 }
 
 #[test]
 fn pop_until_empty_then_more() {
-    check!(r#"Push 1, Pop, Pop, Push 2"#, apply(&[Op::Push(1), Op::Pop, Op::Pop, Op::Push(2)]), vec![2]);
+    check!(
+        r#"Push 1, Pop, Pop, Push 2"#,
+        apply(&[Op::Push(1), Op::Pop, Op::Pop, Op::Push(2)]),
+        vec![2]
+    );
 }
 
 #[test]
@@ -74,5 +98,9 @@ fn scale_200k() {
     let mut ops: Vec<Op> = (0..200_000).map(Op::Push).collect();
     ops.extend((0..100_000).map(|_| Op::Pop));
     let v = apply(&ops);
-    check!("200000 pushes, then 100000 pops", (v.len(), v[99_999]), (100_000, 99_999));
+    check!(
+        "200000 pushes, then 100000 pops",
+        (v.len(), v[99_999]),
+        (100_000, 99_999)
+    );
 }

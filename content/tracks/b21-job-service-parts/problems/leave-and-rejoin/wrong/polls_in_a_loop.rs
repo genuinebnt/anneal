@@ -90,7 +90,13 @@ impl Feed {
     }
 
     pub fn follow(&self, after: u64) -> impl Stream<Item = Entry> + Send + 'static {
-        let state = (self.log.clone(), self.changed.subscribe(), self.hook.clone(), after, false);
+        let state = (
+            self.log.clone(),
+            self.changed.subscribe(),
+            self.hook.clone(),
+            after,
+            false,
+        );
         futures::stream::unfold(
             state,
             |(log, mut changed, hook, after, mut orphaned)| async move {
@@ -112,18 +118,18 @@ impl Feed {
                         return None;
                     }
                     // An error means every handle is gone: read once more, then end.
-                orphaned = changed.has_changed().is_err();
-                tokio::task::consume_budget().await;
-                let mut yielded = false;
-                futures::future::poll_fn(|cx| {
-                    if yielded {
-                        return std::task::Poll::Ready(());
-                    }
-                    yielded = true;
-                    cx.waker().wake_by_ref();
-                    std::task::Poll::Pending
-                })
-                .await;
+                    orphaned = changed.has_changed().is_err();
+                    tokio::task::consume_budget().await;
+                    let mut yielded = false;
+                    futures::future::poll_fn(|cx| {
+                        if yielded {
+                            return std::task::Poll::Ready(());
+                        }
+                        yielded = true;
+                        cx.waker().wake_by_ref();
+                        std::task::Poll::Pending
+                    })
+                    .await;
                 }
             },
         )

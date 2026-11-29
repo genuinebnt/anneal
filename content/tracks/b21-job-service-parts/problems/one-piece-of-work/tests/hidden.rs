@@ -1,19 +1,24 @@
 use solution::*;
 
 #[allow(unused_imports)]
-use std::sync::Arc;
-#[allow(unused_imports)]
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+#[allow(unused_imports)]
+use std::sync::Arc;
 #[allow(unused_imports)]
 use std::time::Duration;
 #[allow(unused_imports)]
 use tokio::sync::watch;
 #[allow(unused_imports)]
-use tokio::time::{Instant, sleep, timeout};
+use tokio::time::{sleep, timeout, Instant};
 
 #[allow(dead_code)]
 pub fn run<F: std::future::Future>(f: F) -> F::Output {
-    tokio::runtime::Builder::new_current_thread().enable_time().start_paused(true).build().unwrap().block_on(f)
+    tokio::runtime::Builder::new_current_thread()
+        .enable_time()
+        .start_paused(true)
+        .build()
+        .unwrap()
+        .block_on(f)
 }
 
 #[allow(dead_code)]
@@ -50,7 +55,11 @@ impl Drop for Alive {
 
 #[allow(dead_code)]
 /// Work that takes `millis` and returns 7. `alive` counts its future; `finished` is set if it gets to the end.
-pub fn work(millis: u64, alive: &Arc<AtomicUsize>, finished: &Arc<AtomicBool>) -> impl std::future::Future<Output = u32> + Send + 'static + use<> {
+pub fn work(
+    millis: u64,
+    alive: &Arc<AtomicUsize>,
+    finished: &Arc<AtomicBool>,
+) -> impl std::future::Future<Output = u32> + Send + 'static + use<> {
     let (guard, finished) = (Alive::new(alive), finished.clone());
     async move {
         let _guard = guard;
@@ -70,8 +79,14 @@ pub fn send_true_after(sender: watch::Sender<bool>, millis: u64) {
 }
 
 #[allow(dead_code)]
-pub async fn bounded<T: Send + 'static>(cancel: watch::Receiver<bool>, limit: Duration, work: impl std::future::Future<Output = T> + Send + 'static) -> Ending<T> {
-    timeout(HOUR * 24, supervise(cancel, limit, work)).await.expect("supervise did not return within a day of virtual time")
+pub async fn bounded<T: Send + 'static>(
+    cancel: watch::Receiver<bool>,
+    limit: Duration,
+    work: impl std::future::Future<Output = T> + Send + 'static,
+) -> Ending<T> {
+    timeout(HOUR * 24, supervise(cancel, limit, work))
+        .await
+        .expect("supervise did not return within a day of virtual time")
 }
 
 #[test]
@@ -79,11 +94,26 @@ fn panic_payloads() {
     run(async {
         let (_tx, rx) = watch::channel(false);
         let got: Ending<()> = bounded(rx.clone(), HOUR, async { panic!("plain text") }).await;
-        check!("a &str payload", got, Ending::Panicked("plain text".to_string()));
-        let got: Ending<()> = bounded(rx.clone(), HOUR, async { std::panic::panic_any(String::from("owned")) }).await;
-        check!("a String payload", got, Ending::Panicked("owned".to_string()));
+        check!(
+            "a &str payload",
+            got,
+            Ending::Panicked("plain text".to_string())
+        );
+        let got: Ending<()> = bounded(rx.clone(), HOUR, async {
+            std::panic::panic_any(String::from("owned"))
+        })
+        .await;
+        check!(
+            "a String payload",
+            got,
+            Ending::Panicked("owned".to_string())
+        );
         let got: Ending<()> = bounded(rx, HOUR, async { std::panic::panic_any(42u32) }).await;
-        check!("a u32 payload", got, Ending::Panicked("unknown panic".to_string()));
+        check!(
+            "a u32 payload",
+            got,
+            Ending::Panicked("unknown panic".to_string())
+        );
     });
 }
 
@@ -99,7 +129,11 @@ fn a_panic_after_waiting_drops_the_future() {
             panic!("late")
         })
         .await;
-        check!("(ending, alive)", (got, alive.load(Ordering::SeqCst)), (Ending::Panicked("late".to_string()), 0));
+        check!(
+            "(ending, alive)",
+            (got, alive.load(Ordering::SeqCst)),
+            (Ending::Panicked("late".to_string()), 0)
+        );
     });
 }
 
@@ -162,7 +196,11 @@ fn true_then_dropped_still_cancels() {
         });
         let start = Instant::now();
         let got = bounded(rx, HOUR, sleep(ms(500))).await;
-        check!("send(true), then the sender is dropped", (got, start.elapsed()), (Ending::Cancelled, ms(5)));
+        check!(
+            "send(true), then the sender is dropped",
+            (got, start.elapsed()),
+            (Ending::Cancelled, ms(5))
+        );
     });
 }
 
@@ -174,9 +212,17 @@ fn giving_up_on_supervise_stops_the_work() {
         let outer = timeout(ms(10), supervise(rx, HOUR, work(100, &alive, &finished))).await;
         check!("the outer timeout fired", outer.is_err(), true);
         settle().await;
-        check!("work futures alive afterwards", alive.load(Ordering::SeqCst), 0);
+        check!(
+            "work futures alive afterwards",
+            alive.load(Ordering::SeqCst),
+            0
+        );
         sleep(ms(500)).await;
-        check!("work ran to its end", finished.load(Ordering::SeqCst), false);
+        check!(
+            "work ran to its end",
+            finished.load(Ordering::SeqCst),
+            false
+        );
     });
 }
 
@@ -195,7 +241,11 @@ fn the_longest_limit() {
 
 #[test]
 fn the_work_is_gone_even_if_it_was_busy() {
-    let runtime = tokio::runtime::Builder::new_multi_thread().worker_threads(4).enable_time().build().unwrap();
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(4)
+        .enable_time()
+        .build()
+        .unwrap();
     runtime.block_on(async {
         for by_timeout in [true, false] {
             let (tx, rx) = watch::channel(false);
@@ -216,11 +266,23 @@ fn the_work_is_gone_even_if_it_was_busy() {
                 }
                 tx
             });
-            let limit = if by_timeout { Duration::from_millis(30) } else { HOUR };
+            let limit = if by_timeout {
+                Duration::from_millis(30)
+            } else {
+                HOUR
+            };
             let got = supervise(rx, limit, busy).await;
             let left = alive.load(Ordering::SeqCst);
-            let want = if by_timeout { Ending::TimedOut } else { Ending::Cancelled };
-            check!(format!("busy work, by_timeout = {by_timeout}: (ending, futures alive on return)"), (got, left), (want, 0));
+            let want = if by_timeout {
+                Ending::TimedOut
+            } else {
+                Ending::Cancelled
+            };
+            check!(
+                format!("busy work, by_timeout = {by_timeout}: (ending, futures alive on return)"),
+                (got, left),
+                (want, 0)
+            );
             drop(canceller);
         }
     });
@@ -263,9 +325,24 @@ fn random_races_match_a_model() {
             let start = Instant::now();
             let ending = bounded(rx, ms(limit), work(took, &alive, &finished)).await;
             drop(keep);
-            assert_eq!(alive.load(Ordering::SeqCst), 0, "work future still alive on return");
+            assert_eq!(
+                alive.load(Ordering::SeqCst),
+                0,
+                "work future still alive on return"
+            );
             (ending, start.elapsed().as_millis() as u64)
         });
-        check!(format!("work {took} ms, limit {limit} ms, cancel {}: (ending, ms)", if cancels { format!("at {at} ms") } else { "never".to_string() }), got, want);
+        check!(
+            format!(
+                "work {took} ms, limit {limit} ms, cancel {}: (ending, ms)",
+                if cancels {
+                    format!("at {at} ms")
+                } else {
+                    "never".to_string()
+                }
+            ),
+            got,
+            want
+        );
     }
 }

@@ -18,9 +18,7 @@ pub fn get<'a>(root: &'a Json, path: &str) -> Option<&'a Json> {
     for seg in path.split('.') {
         node = match node {
             Json::Obj(fields) => &fields.iter().find(|(k, _)| k == seg)?.1,
-            Json::Arr(items) => {
-                items.get(seg.parse::<usize>().ok()?)?
-            }
+            Json::Arr(items) => items.get(seg.parse::<usize>().ok()?)?,
             _ => return None,
         };
     }

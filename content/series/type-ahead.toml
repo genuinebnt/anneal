@@ -48,7 +48,7 @@ helpful = [
 used_again = ["y152-suggest-by-what-starts-a-term", "y152-inside-a-term-and-despite-slips", "y152-serve-the-suggestions"]
 real_uses = "Search boxes, command palettes, contact pickers."
 cookbook = [
-    { level = "similar", page = "typeahead-service", note = "normalize builds a key the same way. It has no way to light up the original text.", source = "examples/capstones/typeahead_service.rs", hidden = true },
+    { level = "similar", page = "typeahead-service", note = "normalize builds a key the same way. It has no way to light up the original text.", source = "crates/cb-typeahead-service/src/text.rs", hidden = true },
 ]
 
 [[part]]
@@ -65,7 +65,7 @@ helpful = []
 used_again = ["y151-names-worth-a-closer-look", "y152-inside-a-term-and-despite-slips"]
 real_uses = "Spell checkers, record matching, DNA reads."
 cookbook = [
-    { level = "similar", page = "typeahead-service", note = "osa_max keeps three rows and stops early. It fills whole rows, so it would pass this budget only for short texts.", source = "examples/capstones/typeahead_service.rs", hidden = true },
+    { level = "similar", page = "typeahead-service", note = "osa_max keeps three rows and stops early. It fills whole rows, so it would pass this budget only for short texts.", source = "crates/cb-typeahead-service/src/text.rs", hidden = true },
 ]
 
 [[part]]
@@ -98,7 +98,7 @@ helpful = []
 used_again = ["y152-inside-a-term-and-despite-slips"]
 real_uses = "Spell correction, fuzzy lookup in databases (pg_trgm), duplicate detection."
 cookbook = [
-    { level = "similar", page = "typeahead-service", note = "typo_candidates counts shared trigrams. Its threshold has a floor of two, which this task does not allow.", source = "examples/capstones/typeahead_service.rs", hidden = true },
+    { level = "similar", page = "typeahead-service", note = "typo_candidates counts shared trigrams. Its threshold has a floor of two, which this task does not allow.", source = "crates/cb-typeahead-service/src/trie.rs", hidden = true },
 ]
 
 [[part]]
@@ -115,7 +115,7 @@ helpful = []
 used_again = ["y151-the-best-names-for-any-beginning", "y152-suggest-by-what-starts-a-term"]
 real_uses = "Command completion, routers, IP lookup."
 cookbook = [
-    { level = "similar", page = "typeahead-service", note = "Its Trie walks one node per character. It cannot remove words.", source = "examples/capstones/typeahead_service.rs", hidden = true },
+    { level = "similar", page = "typeahead-service", note = "Its Trie walks one node per character. It cannot remove words.", source = "crates/cb-typeahead-service/src/trie.rs", hidden = true },
 ]
 
 [[part]]
@@ -133,7 +133,7 @@ helpful = []
 used_again = ["y151-the-best-names-for-any-beginning", "y152-suggest-by-what-starts-a-term"]
 real_uses = "Trending lists, cache admission, shell history ranking."
 cookbook = [
-    { level = "similar", page = "typeahead-service", note = "Its term weights fade this way. It has no late reports to describe.", source = "examples/capstones/typeahead_service.rs", hidden = true },
+    { level = "similar", page = "typeahead-service", note = "Its term weights fade this way. It has no late reports to describe.", source = "crates/cb-typeahead-service/src/terms.rs", hidden = true },
 ]
 
 [[part]]
@@ -152,7 +152,7 @@ helpful = [
 used_again = ["y152-suggest-by-what-starts-a-term"]
 real_uses = "Autocomplete, leaderboards, search suggestions."
 cookbook = [
-    { level = "similar", page = "typeahead-service", note = "Its Trie::promote keeps a list at each node.", source = "examples/capstones/typeahead_service.rs", hidden = true },
+    { level = "similar", page = "typeahead-service", note = "Its Trie::promote keeps a list at each node.", source = "crates/cb-typeahead-service/src/trie.rs", hidden = true },
 ]
 
 [[part]]
@@ -169,7 +169,7 @@ helpful = []
 used_again = ["y152-fresh-answers-while-terms-change"]
 real_uses = "Page caches, DNS caches, memoisation."
 cookbook = [
-    { level = "similar", page = "typeahead-service", note = "Its Lru is an index-linked list. It has no peek and does not report what it evicted.", source = "examples/capstones/typeahead_service.rs", hidden = true },
+    { level = "similar", page = "typeahead-service", note = "Its Lru is an index-linked list. It has no peek and does not report what it evicted.", source = "crates/cb-typeahead-service/src/lru.rs", hidden = true },
 ]
 
 [[part]]
@@ -189,7 +189,7 @@ helpful = [
 used_again = ["y152-fresh-answers-while-terms-change"]
 real_uses = "Web caches, query caches, build caches."
 cookbook = [
-    { level = "related", page = "typeahead-service", note = "Its Engine guards its cache with one generation number, which drops more than this task allows.", source = "examples/capstones/typeahead_service.rs", hidden = true },
+    { level = "related", page = "typeahead-service", note = "Its Engine guards its cache with one generation number, which drops more than this task allows.", source = "crates/cb-typeahead-service/src/engine.rs", hidden = true },
 ]
 
 [[part]]
@@ -208,7 +208,7 @@ helpful = [
 used_again = ["y152-serve-the-suggestions"]
 real_uses = "Prometheus histograms, latency targets."
 cookbook = [
-    { level = "similar", page = "typeahead-service", note = "Its Histogram uses eight buckets per doubling. It has no report by limits.", source = "examples/capstones/typeahead_service.rs", hidden = true },
+    { level = "similar", page = "typeahead-service", note = "Its Histogram uses eight buckets per doubling. It has no report by limits.", source = "crates/cb-typeahead-service/src/clock.rs", hidden = true },
 ]
 
 [[part]]
@@ -226,7 +226,7 @@ helpful = []
 used_again = ["y152-serve-the-suggestions"]
 real_uses = "Any HTTP API."
 cookbook = [
-    { level = "related", page = "typeahead-service", note = "Four axum routes with serde request types.", source = "examples/capstones/typeahead_service.rs", hidden = true },
+    { level = "related", page = "typeahead-service", note = "Four axum routes with serde request types.", source = "crates/cb-typeahead-service/src/http.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -239,7 +239,7 @@ prepared_by = ["y151-light-up-what-was-typed", "f4-prefix-trie", "y151-what-is-h
 required = ["y151-what-is-hot-right-now", "y151-the-best-names-for-any-beginning"]
 helpful = []
 cookbook = [
-    { level = "similar", page = "typeahead-service", note = "Terms and Trie. Its tie rules use recency.", source = "examples/capstones/typeahead_service.rs", hidden = true },
+    { level = "similar", page = "typeahead-service", note = "Terms and Trie (Trie is in trie.rs). Its tie rules use recency.", source = "crates/cb-typeahead-service/src/terms.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -252,7 +252,7 @@ prepared_by = ["y151-a-slip-of-the-finger", "y10-trigram-index", "y151-names-wor
 required = ["y152-suggest-by-what-starts-a-term", "y151-names-worth-a-closer-look"]
 helpful = []
 cookbook = [
-    { level = "similar", page = "typeahead-service", note = "class_of is nearly this rule, and Index::search does the two lookups.", source = "examples/capstones/typeahead_service.rs", hidden = true },
+    { level = "similar", page = "typeahead-service", note = "class_of is nearly this rule, and Index::search does the two lookups.", source = "crates/cb-typeahead-service/src/index.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -268,7 +268,7 @@ helpful = [
     { id = "y51-a-history-in-sealed-parts", why = "another way to let readers carry on: data that never changes", reveals_method = false, hidden = true },
 ]
 cookbook = [
-    { level = "similar", page = "typeahead-service", note = "Engine::suggest and Engine::apply. It stamps the cache with a generation, and can also swap whole snapshots.", source = "examples/capstones/typeahead_service.rs", hidden = true },
+    { level = "similar", page = "typeahead-service", note = "Engine::suggest and Engine::apply. It stamps the cache with a generation, and can also swap whole snapshots.", source = "crates/cb-typeahead-service/src/engine.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -284,7 +284,7 @@ helpful = [
     { id = "f7-wire-format-json", why = "serde defaults", reveals_method = false, hidden = true },
 ]
 cookbook = [
-    { level = "similar", page = "typeahead-service", note = "The HTTP layer and metrics_text. Its fields differ in places.", source = "examples/capstones/typeahead_service.rs", hidden = true },
+    { level = "similar", page = "typeahead-service", note = "The HTTP layer and metrics_text. Its fields differ in places.", source = "crates/cb-typeahead-service/src/http.rs", hidden = true },
 ]
 
 [[revisit]]

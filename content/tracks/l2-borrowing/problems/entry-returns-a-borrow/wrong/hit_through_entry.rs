@@ -7,7 +7,10 @@ pub struct Index {
 
 impl Index {
     pub fn new() -> Self {
-        Index { postings: HashMap::new(), hits: HashMap::new() }
+        Index {
+            postings: HashMap::new(),
+            hits: HashMap::new(),
+        }
     }
 
     /// Records that document `doc` contains each whitespace-separated word of `text`. A document is listed once
@@ -41,7 +44,11 @@ impl Index {
     /// Counts a lookup of `word` and returns how many times it has been looked up, this one included. Must not
     /// allocate for a word looked up before.
     pub fn hit(&mut self, word: &str) -> u64 {
-        *self.hits.entry(word.to_string()).and_modify(|n| *n += 1).or_insert(1)
+        *self
+            .hits
+            .entry(word.to_string())
+            .and_modify(|n| *n += 1)
+            .or_insert(1)
     }
 
     /// Removes `doc` from every posting list and drops lists that become empty. Returns how many lists changed.

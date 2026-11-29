@@ -109,4 +109,4 @@ Register allocation: `_0` is the parameter (r0); `_1`, `_2` live across the loop
 
 ## Reading order
 
-`mir/mod.rs` (data types and helpers) -> `mir/lower.rs` -> `mir/print.rs` -> `mir/verify.rs`, then `docs/OPTIMISATIONS.md`.
+`mir/mod.rs` (data types and helpers) -> `mir/lower/` -> `mir/print.rs` -> `mir/verify.rs`, then `docs/OPTIMISATIONS.md`.

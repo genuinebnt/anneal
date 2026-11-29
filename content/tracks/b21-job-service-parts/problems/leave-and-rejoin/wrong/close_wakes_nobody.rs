@@ -89,7 +89,13 @@ impl Feed {
     }
 
     pub fn follow(&self, after: u64) -> impl Stream<Item = Entry> + Send + 'static {
-        let state = (self.log.clone(), self.changed.subscribe(), self.hook.clone(), after, false);
+        let state = (
+            self.log.clone(),
+            self.changed.subscribe(),
+            self.hook.clone(),
+            after,
+            false,
+        );
         futures::stream::unfold(
             state,
             |(log, mut changed, hook, after, mut orphaned)| async move {

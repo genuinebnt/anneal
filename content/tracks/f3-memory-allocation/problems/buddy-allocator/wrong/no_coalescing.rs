@@ -1,3 +1,6 @@
+// This bug also trips a deny-by-default clippy lint, and Submit runs clippy first. The lint is allowed
+// here so that `anneal verify` sees a test catch the bug.
+#![allow(clippy::never_loop, clippy::while_immutable_condition)]
 use std::collections::BTreeSet;
 
 /// A buddy allocator over `2^max_order` units. Blocks are powers of two and aligned to their size, so a block's
@@ -46,11 +49,18 @@ impl Buddy {
 
     /// Total units currently free.
     pub fn free_units(&self) -> usize {
-        self.free.iter().enumerate().map(|(k, s)| s.len() << k).sum()
+        self.free
+            .iter()
+            .enumerate()
+            .map(|(k, s)| s.len() << k)
+            .sum()
     }
 
     /// The largest block `alloc` could hand out right now, in units (0 if none).
     pub fn largest_free(&self) -> usize {
-        (0..=self.max_order).rev().find(|&k| !self.free[k as usize].is_empty()).map_or(0, |k| 1 << k)
+        (0..=self.max_order)
+            .rev()
+            .find(|&k| !self.free[k as usize].is_empty())
+            .map_or(0, |k| 1 << k)
     }
 }

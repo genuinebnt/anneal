@@ -2,7 +2,7 @@
 
 **How to use this page.** Run the recipe, then answer "Prove you got it" using real sockets on loopback and a real tool (`nc`, `curl`, `dig`, `tcpdump` or Wireshark) as the second opinion; if your code and the tool disagree, the tool is usually right.
 Every parser task ends in the same three tests: feed the input whole, feed it one byte at a time, and feed it seeded random garbage (must never panic or allocate unboundedly).
-Network tests must be deterministic: bind port 0, read the assigned port back, use channels or barriers instead of sleeps. FlowForge REST API stage: attempt your stage first; these use other protocols.
+Network tests must be deterministic: bind port 0, read the assigned port back, use channels or barriers instead of sleeps. Building your own REST API: attempt it first; these use other protocols.
 
 ## dns_message_codec
 

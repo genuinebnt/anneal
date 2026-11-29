@@ -3,7 +3,7 @@ module = "Web, networking and security"
 module_order = 11
 chapter = "Web services"
 chapter_order = 1
-order = 518
+order = 530
 kind = "recipe"
 lede = "Urlencoded + multipart/form-data parsed from scratch"
 level = "intermediate"
@@ -12,7 +12,7 @@ code = ["examples/web/multipart_forms_uploads.rs"]
 [[sections]]
 heading = "Where you would use it"
 body = """
-web stage (HTML forms, file upload endpoints, signed/untrusted input handling).
+web apps (HTML forms, file upload endpoints, signed/untrusted input handling).
 """
 
 [[sections]]

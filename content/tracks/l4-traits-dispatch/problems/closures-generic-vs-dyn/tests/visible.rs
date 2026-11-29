@@ -12,7 +12,11 @@ fn apply_n_dyn_counts_calls() {
         calls += 1;
         x + 1
     };
-    check!(r#"apply_n_dyn(0, 3, &mut counting), then calls"#, (apply_n_dyn(0, 3, &mut counting), calls), (3, 3));
+    check!(
+        r#"apply_n_dyn(0, 3, &mut counting), then calls"#,
+        (apply_n_dyn(0, 3, &mut counting), calls),
+        (3, 3)
+    );
 }
 
 #[test]
@@ -34,12 +38,20 @@ fn steps_borrow_locals() {
         p.run(1);
         p.run(10);
     }
-    check!(r#"a step pushes every input into a local Vec; run(1), run(10)"#, seen, vec![1, 10]);
+    check!(
+        r#"a step pushes every input into a local Vec; run(1), run(10)"#,
+        seen,
+        vec![1, 10]
+    );
 }
 
 #[test]
 fn runs_on_another_thread() {
     let mut p = Pipeline::new();
     p.push(|x| x * 3);
-    check!(r#"push(*3); run(7) on a scoped thread"#, std::thread::scope(|s| s.spawn(|| p.run(7)).join().unwrap()), 21);
+    check!(
+        r#"push(*3); run(7) on a scoped thread"#,
+        std::thread::scope(|s| s.spawn(|| p.run(7)).join().unwrap()),
+        21
+    );
 }

@@ -337,6 +337,13 @@ async fn execute(s: &AppState, id: &str, code: &str, submit: bool) -> ApiResult<
                         hidden_tests: hidden,
                         crates: &p.meta.crates,
                         perf: runner_perf(p.meta.perf),
+                        // Miri is slow: it checks a Submit, not a Run.
+                        miri: p.meta.miri.as_ref().filter(|_| submit).map(|m| anneal_runner::Miri {
+                            tests: &m.tests,
+                            seeds: m.seeds,
+                            flags: &m.flags,
+                            timeout: std::time::Duration::from_secs(m.timeout_secs),
+                        }),
                     },
                 )
                 .await?
@@ -344,10 +351,14 @@ async fn execute(s: &AppState, id: &str, code: &str, submit: bool) -> ApiResult<
     };
 
     // Fix-this rules are checked against the source; the tests still run so you see both.
-    let violations = match (&p.meta.rules, &p.files.starter) {
+    let mut violations = match (&p.meta.rules, &p.files.starter) {
         (Some(rules), Some(starter)) => anneal_rules::check(code, starter, rules),
         _ => Vec::new(),
     };
+    // Code checked by Miri may not ask whether it runs under Miri.
+    if p.meta.miri.is_some() {
+        violations.extend(anneal_rules::miri_cfg(code));
+    }
 
     let mut attempt = store::current_attempt(&s.db, id).await?;
     let kind = if submit { "submit" } else { "run" };

@@ -1,7 +1,62 @@
 //! Shared helpers for the integration tests.
 #![allow(dead_code)]
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+
+pub mod fixtures; // the navigation program, position helpers, random edits
+
+/// A private name for the built `pebble-tools` binary, for tests that spawn it.
+///
+/// `CARGO_BIN_EXE_pebble-tools` is `target/<profile>/pebble-tools`, and EVERY cargo command that
+/// includes this bin deletes that file and writes it again, even when nothing was rebuilt. With a
+/// target directory shared by several cargo runs (agents, parallel `check.sh`), one of them can
+/// delete it while a test is about to spawn it: `spawn` then fails with ENOENT, more often on a
+/// loaded machine, where the gap between the delete and the new copy is longer. A hard link in
+/// `CARGO_TARGET_TMPDIR` (inside the target directory, so on the same file system) names the same
+/// inode, and cargo's later delete only removes its own name. The link is removed on drop, so
+/// keep it alive until the child has exited: on macOS, deleting the name a process was started
+/// from, while it is still starting, often gets it SIGKILLed (deleting its OTHER names does not).
+pub struct PinnedBin(PathBuf);
+
+impl PinnedBin {
+    pub fn new() -> PinnedBin {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
+        let src = Path::new(env!("CARGO_BIN_EXE_pebble-tools"));
+        let dir = Path::new(env!("CARGO_TARGET_TMPDIR"));
+        std::fs::create_dir_all(dir).unwrap();
+        let n = NEXT.fetch_add(1, Ordering::Relaxed);
+        let dst = dir.join(format!("pebble-tools-{}-{n}", std::process::id()));
+        let _ = std::fs::remove_file(&dst); // left over from a crashed run with a reused pid
+        // The original is missing only between cargo's delete and its new copy: wait for the
+        // copy (bounded, it is a condition we wait for, not a guess at how long something takes).
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(60);
+        loop {
+            match std::fs::hard_link(src, &dst) {
+                Ok(()) => return PinnedBin(dst),
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                    assert!(
+                        std::time::Instant::now() < deadline,
+                        "{} stayed missing for 60 s",
+                        src.display()
+                    );
+                    std::thread::sleep(std::time::Duration::from_millis(5));
+                }
+                Err(e) => panic!("hard link {} -> {}: {e}", src.display(), dst.display()),
+            }
+        }
+    }
+
+    pub fn path(&self) -> &Path {
+        &self.0
+    }
+}
+
+impl Drop for PinnedBin {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.0);
+    }
+}
 
 pub fn compiler_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../cb-compiler")
@@ -371,7 +426,7 @@ impl Gen {
             return;
         }
         match self.rng.below(16) {
-            0 | 1 | 2 => {
+            0..=2 => {
                 self.atom();
                 let op = *self
                     .rng
@@ -474,7 +529,7 @@ impl Gen {
 
     fn pat(&mut self, k: usize) {
         match self.rng.below(6) {
-            0 => self.out.push_str("_"),
+            0 => self.out.push('_'),
             1 => self.out.push_str(&format!("{}", k as i64 - 1)),
             2 => self.out.push_str("E0::B(x, _)"),
             3 => self.out.push_str("1 | 2 | 3"),

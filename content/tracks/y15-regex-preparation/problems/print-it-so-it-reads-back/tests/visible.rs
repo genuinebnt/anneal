@@ -75,7 +75,11 @@ fn no_brackets_when_the_tighter_form_is_inside() {
 fn brackets_when_the_looser_form_is_inside() {
     let f = And(vec![v('a'), Or(vec![v('b'), v('c')])]);
     check!("a&(b|c)", to_text(&f), "a&(b|c)".to_string());
-    check!("!(a&b)", to_text(&not(And(vec![v('a'), v('b')]))), "!(a&b)".to_string());
+    check!(
+        "!(a&b)",
+        to_text(&not(And(vec![v('a'), v('b')]))),
+        "!(a&b)".to_string()
+    );
 }
 
 #[test]
@@ -94,6 +98,14 @@ fn single_forms() {
 
 #[test]
 fn samples_respect_the_height_and_repeat() {
-    check!("height 1 is a letter", (0..50).all(|s| matches!(sample(s, 1), Var('a'..='c'))), true);
-    check!("same seed, same formula", (0..50).all(|s| sample(s, 5) == sample(s, 5)), true);
+    check!(
+        "height 1 is a letter",
+        (0..50).all(|s| matches!(sample(s, 1), Var('a'..='c'))),
+        true
+    );
+    check!(
+        "same seed, same formula",
+        (0..50).all(|s| sample(s, 5) == sample(s, 5)),
+        true
+    );
 }

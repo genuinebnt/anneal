@@ -15,7 +15,12 @@ pub struct Limits {
 
 impl Default for Limits {
     fn default() -> Self {
-        Limits { max_request_line: 2048, max_header_bytes: 8192, max_headers: 64, max_body: 64 * 1024 }
+        Limits {
+            max_request_line: 2048,
+            max_header_bytes: 8192,
+            max_headers: 64,
+            max_body: 64 * 1024,
+        }
     }
 }
 
@@ -67,7 +72,10 @@ impl HttpError {
 impl Request {
     /// The first header with this name, compared without regard to case.
     pub fn header(&self, name: &str) -> Option<&str> {
-        self.headers.iter().find(|(k, _)| k.eq_ignore_ascii_case(name)).map(|(_, v)| v.as_str())
+        self.headers
+            .iter()
+            .find(|(k, _)| k.eq_ignore_ascii_case(name))
+            .map(|(_, v)| v.as_str())
     }
 }
 
@@ -77,7 +85,9 @@ fn find(hay: &[u8], needle: &[u8]) -> Option<usize> {
 /// Reads one request from the front of `buf`.
 pub fn parse_request(buf: &[u8], _limits: &Limits) -> Parsed {
     let bad = Parsed::Bad(HttpError::BadRequest);
-    let incomplete = Parsed::Incomplete { expect_continue: false };
+    let incomplete = Parsed::Incomplete {
+        expect_continue: false,
+    };
     let Some(head_end) = find(buf, b"\r\n\r\n") else {
         return incomplete;
     };
@@ -90,7 +100,10 @@ pub fn parse_request(buf: &[u8], _limits: &Limits) -> Parsed {
     let [method, target, version] = parts[..] else {
         return bad;
     };
-    if method.is_empty() || !method.bytes().all(|b| b.is_ascii_uppercase()) || !target.starts_with('/') {
+    if method.is_empty()
+        || !method.bytes().all(|b| b.is_ascii_uppercase())
+        || !target.starts_with('/')
+    {
         return bad;
     }
     let minor = match version {
@@ -106,10 +119,20 @@ pub fn parse_request(buf: &[u8], _limits: &Limits) -> Parsed {
         if name.trim().is_empty() {
             return bad;
         }
-        headers.push((name.trim().to_ascii_lowercase(), value.trim_matches([' ', '\t']).to_string()));
+        headers.push((
+            name.trim().to_ascii_lowercase(),
+            value.trim_matches([' ', '\t']).to_string(),
+        ));
     }
     let (path, query) = target.split_once('?').unwrap_or((target, ""));
-    let mut req = Request { method: method.to_string(), path: path.to_string(), query: query.to_string(), minor, headers, body: Vec::new() };
+    let mut req = Request {
+        method: method.to_string(),
+        path: path.to_string(),
+        query: query.to_string(),
+        minor,
+        headers,
+        body: Vec::new(),
+    };
     if minor == 1 && req.header("host").is_none() {
         return bad;
     }

@@ -12,7 +12,7 @@ code = ["examples/memory/arena_ids.rs"]
 [[sections]]
 heading = "Where you would use it"
 body = """
-stage 8 (allocation), and later the DSL / bytecode compiler.
+allocation-heavy graphs and trees, a DSL or bytecode compiler.
 """
 
 [[sections]]

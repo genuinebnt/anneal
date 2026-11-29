@@ -66,7 +66,7 @@ helpful = []
 used_again = ["c11-async-channel", "c11-wait-without-missing-it", "c12-join-handles"]
 real_uses = "Request and reply between tasks; join handles."
 cookbook = [
-    { level = "similar", page = "mini-async-runtime", note = "OsSender and OsReceiver, read.", source = "examples/capstones/mini_async_runtime.rs", hidden = true },
+    { level = "similar", page = "mini-async-runtime", note = "OsSender and OsReceiver, read.", source = "crates/cb-mini-async-runtime/src/sync/oneshot.rs", hidden = true },
 ]
 
 [[part]]
@@ -86,7 +86,7 @@ used_again = ["c11-join-and-select", "c12-tasks", "c12-one-thread-runtime"]
 real_uses = "Embedded executors, test harnesses, the core of tokio's current-thread runtime."
 cookbook = [
     { level = "similar", page = "waker-executor", note = "The Async Book executor with a thread-backed timer; read.", hidden = true },
-    { level = "similar", page = "mini-async-runtime", note = "LocalQueue and LocalRuntime, read.", source = "examples/capstones/mini_async_runtime.rs", hidden = true },
+    { level = "similar", page = "mini-async-runtime", note = "LocalQueue and LocalRuntime, read.", source = "crates/cb-mini-async-runtime/src/local.rs", hidden = true },
 ]
 
 [[part]]
@@ -103,7 +103,7 @@ helpful = []
 used_again = ["c4-fix-cancel-safe-reader", "c12-timers"]
 real_uses = "join!, select!, FuturesUnordered, request hedging, timeouts."
 cookbook = [
-    { level = "similar", page = "mini-async-runtime", note = "Join2, JoinAll and Select2, read. A second poll after the result panics.", source = "examples/capstones/mini_async_runtime.rs", hidden = true },
+    { level = "similar", page = "mini-async-runtime", note = "Join2, JoinAll and Select2, read. A second poll after the result panics.", source = "crates/cb-mini-async-runtime/src/combinators.rs", hidden = true },
     { level = "related", page = "select-cancel", note = "Cancellation with tokio::select!; read.", hidden = true },
 ]
 
@@ -141,7 +141,7 @@ helpful = [
 used_again = ["c11-permits-and-signals", "c12-reactor"]
 real_uses = "tokio::sync::mpsc, back-pressure between pipeline stages."
 cookbook = [
-    { level = "similar", page = "mini-async-runtime", note = "The mpsc section, read. It wakes every waiting sender.", source = "examples/capstones/mini_async_runtime.rs", hidden = true },
+    { level = "similar", page = "mini-async-runtime", note = "The mpsc section, read. It wakes every waiting sender.", source = "crates/cb-mini-async-runtime/src/sync/mpsc.rs", hidden = true },
 ]
 
 [[part]]
@@ -160,7 +160,7 @@ helpful = [
 used_again = []
 real_uses = "tokio's Semaphore and Notify: connection limits and wake-up signals."
 cookbook = [
-    { level = "similar", page = "mini-async-runtime", note = "Semaphore and Notify, read. Its Notify merges notifications that arrive together.", source = "examples/capstones/mini_async_runtime.rs", hidden = true },
+    { level = "similar", page = "mini-async-runtime", note = "Semaphore and Notify, read. Its Notify merges notifications that arrive together.", source = "crates/cb-mini-async-runtime/src/sync/semaphore.rs", hidden = true },
 ]
 
 [[part]]
@@ -197,7 +197,7 @@ helpful = []
 used_again = ["c12-tasks"]
 real_uses = "Task wake-ups in tokio, redraw loops, incremental build queues."
 cookbook = [
-    { level = "similar", page = "mini-async-runtime", note = "Task::notify and Task::run, read. Every wake writes the state, also for a queued task, so the next run sees what the waker published.", source = "examples/capstones/mini_async_runtime.rs", hidden = true },
+    { level = "similar", page = "mini-async-runtime", note = "Task::notify and Task::run, read. Every wake writes the state, also for a queued task, so the next run sees what the waker published.", source = "crates/cb-mini-async-runtime/src/task.rs", hidden = true },
 ]
 
 [[part]]
@@ -237,7 +237,7 @@ helpful = [
 used_again = ["c12-join-handles"]
 real_uses = "JoinHandle in tokio, supervisors, job runners."
 cookbook = [
-    { level = "similar", page = "mini-async-runtime", note = "Harness, read. It destroys the future, then tells the joiner, and catches panics from destructors.", source = "examples/capstones/mini_async_runtime.rs", hidden = true },
+    { level = "similar", page = "mini-async-runtime", note = "Harness, read. It destroys the future, then tells the joiner, and catches panics from destructors.", source = "crates/cb-mini-async-runtime/src/join.rs", hidden = true },
 ]
 
 [[part]]
@@ -256,7 +256,7 @@ helpful = [
 used_again = ["c12-one-thread-runtime", "c12-finding-work"]
 real_uses = "Handle::current in tokio, tracing spans, request context."
 cookbook = [
-    { level = "similar", page = "mini-async-runtime", note = "CURRENT, EnterGuard and enter, read. Dropping guards out of order leaves the wrong one current.", source = "examples/capstones/mini_async_runtime.rs", hidden = true },
+    { level = "similar", page = "mini-async-runtime", note = "CURRENT, EnterGuard and enter, read. Dropping guards out of order leaves the wrong one current.", source = "crates/cb-mini-async-runtime/src/context.rs", hidden = true },
 ]
 
 [[part]]
@@ -293,7 +293,7 @@ helpful = [
 used_again = ["c12-timers", "c12-worker-threads"]
 real_uses = "Timer drivers, session expiry, retry schedulers."
 cookbook = [
-    { level = "similar", page = "mini-async-runtime", note = "Timer and run_driver, read. Its deadlines are in a BTreeMap, so a dropped sleep leaves at once.", source = "examples/capstones/mini_async_runtime.rs", hidden = true },
+    { level = "similar", page = "mini-async-runtime", note = "Timer and run_driver, read. Its deadlines are in a BTreeMap, so a dropped sleep leaves at once.", source = "crates/cb-mini-async-runtime/src/timer.rs", hidden = true },
     { level = "related", page = "tokio-runtime-tasks-channels-timers", note = "Chosen by its title; not read.", hidden = true },
 ]
 
@@ -313,7 +313,7 @@ helpful = [
 used_again = ["c11-sleep-without-missing-work", "c12-reactor"]
 real_uses = "mio, tokio's I/O driver, hardware queues."
 cookbook = [
-    { level = "similar", page = "mini-async-runtime", note = "poll_io, read.", source = "examples/capstones/mini_async_runtime.rs", hidden = true },
+    { level = "similar", page = "mini-async-runtime", note = "poll_io, read.", source = "crates/cb-mini-async-runtime/src/reactor.rs", hidden = true },
 ]
 
 [[part]]
@@ -348,7 +348,7 @@ used_again = ["c12-worker-threads"]
 real_uses = "Parking in thread pools; eventcounts under lock-free queues."
 cookbook = [
     { level = "similar", page = "thread-pool-work-stealing", note = "Its sleep protocol, read. It signals after unlocking, which is safe there: any woken worker searches again (a model of up to 4 workers and 3 jobs found no lost wake-up). The model leaves out batch moves. From the code, an idle worker can miss moved jobs and sleep until its 100 ms timeout.", hidden = true },
-    { level = "similar", page = "mini-async-runtime", note = "The sleeper handshake in worker_main, read. It has no timeout: a worker that takes a task and still sees queued work wakes another.", source = "examples/capstones/mini_async_runtime.rs", hidden = true },
+    { level = "similar", page = "mini-async-runtime", note = "The sleeper handshake in worker_main, read. It has no timeout: a worker that takes a task and still sees queued work wakes another.", source = "crates/cb-mini-async-runtime/src/multi_thread.rs", hidden = true },
 ]
 
 [[revisit]]
@@ -378,7 +378,7 @@ blurb = "Turn a future into something a queue can run"
 prepared_by = ["c11-queue-a-job-once", "c5-mini-executor"]
 required = []
 cookbook = [
-    { level = "similar", page = "mini-async-runtime", note = "The tasks section, read.", source = "examples/capstones/mini_async_runtime.rs", hidden = true },
+    { level = "similar", page = "mini-async-runtime", note = "The tasks section, read.", source = "crates/cb-mini-async-runtime/src/task.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -390,7 +390,7 @@ blurb = "Get results back, and stop work you no longer want"
 prepared_by = ["c11-report-how-it-ended", "c5-oneshot-channel"]
 required = ["c12-tasks"]
 cookbook = [
-    { level = "similar", page = "mini-async-runtime", note = "Harness, JoinInner and JoinHandle, read. The joiner is woken after cleanup, and a handle holds only a weak reference to its task.", source = "examples/capstones/mini_async_runtime.rs", hidden = true },
+    { level = "similar", page = "mini-async-runtime", note = "Harness, JoinInner and JoinHandle, read. The joiner is woken after cleanup, and a handle holds only a weak reference to its task.", source = "crates/cb-mini-async-runtime/src/join.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -402,7 +402,7 @@ blurb = "Run your tasks, fairly, and leave nothing behind"
 prepared_by = ["c5-mini-executor", "c11-the-current-one", "c1-blocking-queue", "c5-block-on"]
 required = ["c12-join-handles"]
 cookbook = [
-    { level = "similar", page = "mini-async-runtime", note = "Handle, LocalQueue and LocalRuntime, read.", source = "examples/capstones/mini_async_runtime.rs", hidden = true },
+    { level = "similar", page = "mini-async-runtime", note = "LocalQueue and LocalRuntime, and Handle in context.rs, read.", source = "crates/cb-mini-async-runtime/src/local.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -414,7 +414,7 @@ blurb = "Let tasks wait for time, tested with a clock you move"
 prepared_by = ["c11-alarm-thread", "c11-join-and-select", "c4-fix-cancel-safe-reader"]
 required = ["c12-one-thread-runtime"]
 cookbook = [
-    { level = "similar", page = "mini-async-runtime", note = "The time section, read. Advancing the manual clock wakes what is due, and a dropped sleep leaves the timer.", source = "examples/capstones/mini_async_runtime.rs", hidden = true },
+    { level = "similar", page = "mini-async-runtime", note = "The time section, read. Advancing the manual clock wakes what is due, and a dropped sleep leaves the timer.", source = "crates/cb-mini-async-runtime/src/timer.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -426,7 +426,7 @@ blurb = "Decide which task a worker takes next"
 prepared_by = ["c11-jobs-that-make-jobs", "c11-the-current-one"]
 required = ["c12-join-handles"]
 cookbook = [
-    { level = "similar", page = "mini-async-runtime", note = "MtShared, find_task and schedule, read.", source = "examples/capstones/mini_async_runtime.rs", hidden = true },
+    { level = "similar", page = "mini-async-runtime", note = "MtShared, find_task and schedule, read.", source = "crates/cb-mini-async-runtime/src/multi_thread.rs", hidden = true },
     { level = "similar", page = "thread-pool-work-stealing", note = "find_task, read.", hidden = true },
 ]
 
@@ -439,7 +439,7 @@ blurb = "Run on several threads, and shut everything down"
 prepared_by = ["c11-sleep-without-missing-work", "c11-alarm-thread", "c2-thread-pool", "c5-block-on"]
 required = ["c12-finding-work", "c12-timers"]
 cookbook = [
-    { level = "similar", page = "mini-async-runtime", note = "worker_main, Runtime and its Drop, read. Dropping the runtime destroys every task that has not finished.", source = "examples/capstones/mini_async_runtime.rs", hidden = true },
+    { level = "similar", page = "mini-async-runtime", note = "worker_main, Runtime and its Drop, read. Dropping the runtime destroys every task that has not finished.", source = "crates/cb-mini-async-runtime/src/multi_thread.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -451,7 +451,7 @@ blurb = "Wake tasks when input or output is possible"
 prepared_by = ["c11-wait-without-missing-it", "c11-async-channel"]
 required = ["c12-worker-threads"]
 cookbook = [
-    { level = "similar", page = "mini-async-runtime", note = "The reactor and TCP sections, read. Each waiting operation has its own entry, so two may wait in one direction.", source = "examples/capstones/mini_async_runtime.rs", hidden = true },
+    { level = "similar", page = "mini-async-runtime", note = "The reactor, and the TCP section in net.rs, read. Each waiting operation has its own entry, so two may wait in one direction.", source = "crates/cb-mini-async-runtime/src/reactor.rs", hidden = true },
     { level = "related", page = "mio-event-loop", note = "A readiness loop with real mio; header read.", hidden = true },
 ]
 

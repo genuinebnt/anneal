@@ -15,7 +15,12 @@ pub struct Limits {
 
 impl Default for Limits {
     fn default() -> Self {
-        Limits { max_request_line: 2048, max_header_bytes: 8192, max_headers: 64, max_body: 64 * 1024 }
+        Limits {
+            max_request_line: 2048,
+            max_header_bytes: 8192,
+            max_headers: 64,
+            max_body: 64 * 1024,
+        }
     }
 }
 
@@ -67,7 +72,10 @@ impl HttpError {
 impl Request {
     /// The first header with this name, compared without regard to case.
     pub fn header(&self, name: &str) -> Option<&str> {
-        self.headers.iter().find(|(k, _)| k.eq_ignore_ascii_case(name)).map(|(_, v)| v.as_str())
+        self.headers
+            .iter()
+            .find(|(k, _)| k.eq_ignore_ascii_case(name))
+            .map(|(_, v)| v.as_str())
     }
 }
 
@@ -85,14 +93,20 @@ fn open_line_len(tail: &[u8]) -> usize {
 /// Reads one request from the front of `buf`. Pure: call it again whenever more bytes have arrived.
 pub fn parse_request(buf: &[u8], limits: &Limits) -> Parsed {
     use HttpError::*;
-    let incomplete = Parsed::Incomplete { expect_continue: false };
+    let incomplete = Parsed::Incomplete {
+        expect_continue: false,
+    };
     match find(buf, b"\r\n") {
         Some(line_end) if line_end > limits.max_request_line => return Parsed::Bad(UriTooLong),
         None if open_line_len(buf) > limits.max_request_line => return Parsed::Bad(UriTooLong),
         _ => {}
     }
     let Some(head_end) = find(buf, b"\r\n\r\n") else {
-        return if buf.len() > limits.max_header_bytes { Parsed::Bad(HeaderTooLarge) } else { incomplete };
+        return if buf.len() > limits.max_header_bytes {
+            Parsed::Bad(HeaderTooLarge)
+        } else {
+            incomplete
+        };
     };
     let head_len = head_end + 4;
     if head_len > limits.max_header_bytes {
@@ -106,7 +120,10 @@ pub fn parse_request(buf: &[u8], limits: &Limits) -> Parsed {
     let [method, target, version] = parts[..] else {
         return Parsed::Bad(BadRequest);
     };
-    if method.is_empty() || !method.bytes().all(|b| b.is_ascii_uppercase()) || !target.starts_with('/') {
+    if method.is_empty()
+        || !method.bytes().all(|b| b.is_ascii_uppercase())
+        || !target.starts_with('/')
+    {
         return Parsed::Bad(BadRequest);
     }
     let minor = match version {
@@ -128,10 +145,20 @@ pub fn parse_request(buf: &[u8], limits: &Limits) -> Parsed {
         if name.is_empty() || name.bytes().any(|b| b <= b' ' || b == 0x7f) {
             return Parsed::Bad(BadRequest);
         }
-        headers.push((name.to_ascii_lowercase(), value.trim_matches([' ', '\t']).to_string()));
+        headers.push((
+            name.to_ascii_lowercase(),
+            value.trim_matches([' ', '\t']).to_string(),
+        ));
     }
     let (path, query) = target.split_once('?').unwrap_or((target, ""));
-    let mut req = Request { method: method.to_string(), path: path.to_string(), query: query.to_string(), minor, headers, body: Vec::new() };
+    let mut req = Request {
+        method: method.to_string(),
+        path: path.to_string(),
+        query: query.to_string(),
+        minor,
+        headers,
+        body: Vec::new(),
+    };
     if minor == 1 && req.header("host").is_none() {
         return Parsed::Bad(BadRequest);
     }
@@ -157,8 +184,12 @@ pub fn parse_request(buf: &[u8], limits: &Limits) -> Parsed {
     if encodings > 0 && (encodings > 1 || !chunked || length.is_some() || minor == 0) {
         return Parsed::Bad(BadRequest);
     }
-    let expects = req.header("expect").is_some_and(|v| v.eq_ignore_ascii_case("100-continue"));
-    let waiting = Parsed::Incomplete { expect_continue: expects };
+    let expects = req
+        .header("expect")
+        .is_some_and(|v| v.eq_ignore_ascii_case("100-continue"));
+    let waiting = Parsed::Incomplete {
+        expect_continue: expects,
+    };
     if chunked {
         return match decode_chunks(&buf[head_len..], limits) {
             Err(e) => Parsed::Bad(e),
@@ -190,7 +221,11 @@ fn decode_chunks(buf: &[u8], limits: &Limits) -> Result<Decoded, HttpError> {
     loop {
         let rest = &buf[pos..];
         let Some(end) = find(rest, b"\r\n") else {
-            return if open_line_len(rest) > MAX_CHUNK_LINE { Err(HttpError::BadRequest) } else { Ok(None) };
+            return if open_line_len(rest) > MAX_CHUNK_LINE {
+                Err(HttpError::BadRequest)
+            } else {
+                Ok(None)
+            };
         };
         if end > MAX_CHUNK_LINE {
             return Err(HttpError::BadRequest);
@@ -199,14 +234,20 @@ fn decode_chunks(buf: &[u8], limits: &Limits) -> Result<Decoded, HttpError> {
         if digits.is_empty() || digits.len() > 8 || !digits.iter().all(u8::is_ascii_hexdigit) {
             return Err(HttpError::BadRequest);
         }
-        let size = digits.iter().fold(0usize, |n, &d| n * 16 + (d as char).to_digit(16).unwrap_or(0) as usize);
+        let size = digits.iter().fold(0usize, |n, &d| {
+            n * 16 + (d as char).to_digit(16).unwrap_or(0) as usize
+        });
         pos += end + 2;
         if size == 0 {
             let trailers = pos;
             loop {
                 let rest = &buf[pos..];
                 let Some(end) = find(rest, b"\r\n") else {
-                    return if buf.len() - trailers > limits.max_header_bytes { Err(HttpError::HeaderTooLarge) } else { Ok(None) };
+                    return if buf.len() - trailers > limits.max_header_bytes {
+                        Err(HttpError::HeaderTooLarge)
+                    } else {
+                        Ok(None)
+                    };
                 };
                 pos += end + 2;
                 if pos - trailers > limits.max_header_bytes {
@@ -220,7 +261,11 @@ fn decode_chunks(buf: &[u8], limits: &Limits) -> Result<Decoded, HttpError> {
         let have = &buf[pos..];
         if have.len() < size + 2 {
             // the CR may already be here and wrong
-            return if have.len() > size && have[size] != b'\r' { Err(HttpError::BadRequest) } else { Ok(None) };
+            return if have.len() > size && have[size] != b'\r' {
+                Err(HttpError::BadRequest)
+            } else {
+                Ok(None)
+            };
         }
         if &have[size..size + 2] != b"\r\n" {
             return Err(HttpError::BadRequest);

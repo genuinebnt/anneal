@@ -3,11 +3,11 @@ module = "Complete projects"
 module_order = 13
 chapter = "Capstones"
 chapter_order = 1
-order = 648
+order = 666
 kind = "capstone"
 lede = "an in-process image-resize job service (idempotent API, workers, SSE, graceful shutdown)"
 level = "capstone"
-code = ["examples/capstones/job_service_axum.rs"]
+code = ["crates/cb-job-service-axum/src/lib.rs", "crates/cb-job-service-axum/src/main.rs", "crates/cb-job-service-axum/README.md", "crates/cb-job-service-axum/Cargo.toml", "crates/cb-job-service-axum/src/errors.rs", "crates/cb-job-service-axum/src/domain.rs", "crates/cb-job-service-axum/src/app.rs", "crates/cb-job-service-axum/src/http.rs", "crates/cb-job-service-axum/src/client.rs", "crates/cb-job-service-axum/src/scenarios.rs", "crates/cb-job-service-axum/src/checks.rs", "crates/cb-job-service-axum/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

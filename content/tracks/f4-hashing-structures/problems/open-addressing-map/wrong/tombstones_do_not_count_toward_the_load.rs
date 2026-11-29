@@ -28,7 +28,12 @@ impl<K: Hash + Eq, V> OaMap<K, V, RandomState> {
 
 impl<K: Hash + Eq, V, S: BuildHasher> OaMap<K, V, S> {
     pub fn with_hasher(hasher: S) -> Self {
-        OaMap { slots: empty_slots(8), len: 0, tombs: 0, hasher }
+        OaMap {
+            slots: empty_slots(8),
+            len: 0,
+            tombs: 0,
+            hasher,
+        }
     }
 
     pub fn len(&self) -> usize {

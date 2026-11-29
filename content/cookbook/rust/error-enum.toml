@@ -12,7 +12,7 @@ code = ["examples/errors/error_enum.rs"]
 [[sections]]
 heading = "Where you would use it"
 body = """
-stages 2 and 4.
+reporting bad input and validation errors from a CLI.
 """
 
 [[sections]]

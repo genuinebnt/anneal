@@ -2,7 +2,11 @@ use solution::*;
 
 #[test]
 fn empty_first() {
-    check!(r#""", "X""#, full_name(String::new(), "X".into()), "X, ".to_string());
+    check!(
+        r#""", "X""#,
+        full_name(String::new(), "X".into()),
+        "X, ".to_string()
+    );
 }
 
 #[test]
@@ -12,7 +16,11 @@ fn zero() {
 
 #[test]
 fn max_id() {
-    check!(r#""a", u32::MAX"#, tag("a", u32::MAX), "a#4294967295".to_string());
+    check!(
+        r#""a", u32::MAX"#,
+        tag("a", u32::MAX),
+        "a#4294967295".to_string()
+    );
 }
 
 #[test]
@@ -27,12 +35,20 @@ fn empty_name_tag() {
 
 #[test]
 fn both_empty() {
-    check!(r#""", """#, full_name(String::new(), String::new()), ", ".to_string());
+    check!(
+        r#""", """#,
+        full_name(String::new(), String::new()),
+        ", ".to_string()
+    );
 }
 
 #[test]
 fn unicode_names() {
-    check!(r#""Zoë", "Ünal""#, full_name("Zoë".into(), "Ünal".into()), "Ünal, Zoë".to_string());
+    check!(
+        r#""Zoë", "Ünal""#,
+        full_name("Zoë".into(), "Ünal".into()),
+        "Ünal, Zoë".to_string()
+    );
 }
 
 #[test]
@@ -49,6 +65,10 @@ fn random_vs_brute_force() {
         let last = rng.string(l2, "xy ü");
         let id = rng.next_u64() as u32 >> rng.below(32);
         let want = (format!("{last}, {first}"), format!("{first}#{id}"));
-        check!(format!("first = {first:?}, last = {last:?}, id = {id}"), (full_name(first.clone(), last.clone()), tag(&first, id)), want);
+        check!(
+            format!("first = {first:?}, last = {last:?}, id = {id}"),
+            (full_name(first.clone(), last.clone()), tag(&first, id)),
+            want
+        );
     }
 }

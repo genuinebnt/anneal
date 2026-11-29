@@ -30,3 +30,7 @@ text = "`&*(ptr as *const Header)` on a misaligned address is **undefined behavi
 explanation = "This is the core of zero-copy parsing (`zerocopy`, `bytemuck`) and of every C ABI binding. `repr(C)` is what makes a struct a stable interface; the padding rule is why serialising a struct with `transmute` can leak secrets (uninitialised padding), the classic information-disclosure bug in C network code."
 time = "O(1)"
 space = "O(1)"
+
+[miri]
+tests = ["miri_from_bytes_at_every_offset"]
+seeds = 1

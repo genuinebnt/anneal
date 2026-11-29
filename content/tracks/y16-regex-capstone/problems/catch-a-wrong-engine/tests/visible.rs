@@ -47,14 +47,27 @@ impl Broken<'_> {
             Ast::Empty => vec![at],
             Ast::Class(class) => one(here.is_some_and(|c| self.in_class(class, c))),
             Ast::Any => one(here.is_some_and(|c| self.bug != Bug::DotSkipsNewline || c != '\n')),
-            Ast::Start => stay(at == 0 || (self.bug == Bug::CaretHoldsAtEveryStart && at == self.began)),
-            Ast::End => stay(at == n || (self.bug == Bug::DollarHoldsBeforeALastNewline && at + 1 == n && here == Some('\n'))),
+            Ast::Start => {
+                stay(at == 0 || (self.bug == Bug::CaretHoldsAtEveryStart && at == self.began))
+            }
+            Ast::End => stay(
+                at == n
+                    || (self.bug == Bug::DollarHoldsBeforeALastNewline
+                        && at + 1 == n
+                        && here == Some('\n')),
+            ),
             Ast::Cat(items) => items.iter().fold(vec![at], |from, item| {
                 unique(from.iter().flat_map(|&p| self.ends(item, p)))
             }),
             Ast::Alt(branches) => {
-                let used = branches.iter().filter(|b| self.bug != Bug::EmptyBranchIsLost || **b != Ast::Empty);
-                let take = if self.bug == Bug::OnlyTwoBranches { 2 } else { usize::MAX };
+                let used = branches
+                    .iter()
+                    .filter(|b| self.bug != Bug::EmptyBranchIsLost || **b != Ast::Empty);
+                let take = if self.bug == Bug::OnlyTwoBranches {
+                    2
+                } else {
+                    usize::MAX
+                };
                 unique(used.take(take).flat_map(|b| self.ends(b, at)))
             }
             Ast::Star(inner) => {
@@ -107,7 +120,9 @@ impl Broken<'_> {
         if self.bug == Bug::NegatedSetSkipsNonAscii && class.negated && !c.is_ascii() {
             return false;
         }
-        let word = class.ranges.contains(&('_', '_')) && class.ranges.contains(&('a', 'z')) && class.ranges.contains(&('0', '9'));
+        let word = class.ranges.contains(&('_', '_'))
+            && class.ranges.contains(&('a', 'z'))
+            && class.ranges.contains(&('0', '9'));
         let inside = class.ranges.iter().any(|&(lo, hi)| {
             if self.bug == Bug::WordForgetsUnderscore && word && lo == '_' {
                 return false;
@@ -146,9 +161,18 @@ fn engine(bug: Bug, pattern: &str, text: &str) -> Option<(usize, usize)> {
     let tree = parse(pattern).expect("a valid pattern");
     let chars: Vec<char> = text.chars().collect();
     let n = chars.len();
-    let starts = if bug == Bug::NoMatchAtTheVeryEnd { n } else { n + 1 };
+    let starts = if bug == Bug::NoMatchAtTheVeryEnd {
+        n
+    } else {
+        n + 1
+    };
     let (start, end) = (0..starts).find_map(|start| {
-        let search = Broken { bug, text: &chars, began: start, memo: Default::default() };
+        let search = Broken {
+            bug,
+            text: &chars,
+            began: start,
+            memo: Default::default(),
+        };
         let ends = search.ends(&tree, start);
         let end = match bug {
             Bug::ShortestWins => ends.iter().copied().min(),
@@ -183,7 +207,8 @@ fn hunt(bug: Bug) -> (Option<(String, String)>, Log) {
         if parse(pattern).is_err() || p > MAX_PATTERN || t > MAX_TEXT || log.calls > MAX_CALLS {
             if log.broken_rules.len() < 3 {
                 let call = log.calls;
-                log.broken_rules.push(format!("call {call}: pattern {pattern:?}, text {text:?}"));
+                log.broken_rules
+                    .push(format!("call {call}: pattern {pattern:?}, text {text:?}"));
             }
             return None;
         }
@@ -199,12 +224,24 @@ fn hunt(bug: Bug) -> (Option<(String, String)>, Log) {
 #[allow(dead_code)]
 fn must_catch(bug: Bug) {
     let (found, log) = hunt(bug);
-    check!(format!("{bug:?}: calls that broke a rule"), log.broken_rules, Vec::<String>::new());
+    check!(
+        format!("{bug:?}: calls that broke a rule"),
+        log.broken_rules,
+        Vec::<String>::new()
+    );
     let Some((pattern, text)) = found else {
-        check!(format!("{bug:?} was not caught in {} calls", log.calls), false, true);
+        check!(
+            format!("{bug:?} was not caught in {} calls", log.calls),
+            false,
+            true
+        );
         return;
     };
-    check!(format!("{bug:?}: {pattern:?} must be a valid pattern"), parse(&pattern).is_ok(), true);
+    check!(
+        format!("{bug:?}: {pattern:?} must be a valid pattern"),
+        parse(&pattern).is_ok(),
+        true
+    );
     let right = engine(Bug::None, &pattern, &text);
     check!(
         format!("{bug:?}: on {pattern:?} and {text:?} the broken engine must differ from the right answer {right:?}"),
@@ -216,10 +253,18 @@ fn must_catch(bug: Bug) {
 #[test]
 fn a_correct_engine_is_left_alone_after_a_real_search() {
     let (found, log) = hunt(Bug::None);
-    check!("calls that broke a rule", log.broken_rules, Vec::<String>::new());
+    check!(
+        "calls that broke a rule",
+        log.broken_rules,
+        Vec::<String>::new()
+    );
     check!("no difference", found, None);
     check!(format!("{} calls", log.calls), log.calls >= 1000, true);
-    check!(format!("{} different patterns", log.patterns.len()), log.patterns.len() >= 300, true);
+    check!(
+        format!("{} different patterns", log.patterns.len()),
+        log.patterns.len() >= 300,
+        true
+    );
 }
 
 #[test]

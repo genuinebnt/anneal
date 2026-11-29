@@ -56,7 +56,9 @@ fn slow_find(ast: &Ast, text: &str) -> Option<(usize, usize)> {
 #[allow(dead_code)]
 fn random_pattern(rng: &mut Rng, depth: u32) -> String {
     if depth == 0 || rng.below(5) == 0 {
-        let atom = *rng.pick(&["a", "a", "b", "b", "c", ".", "[ab]", "[^a]", "[a-b]", r"\w", "^", "$", "()"]);
+        let atom = *rng.pick(&[
+            "a", "a", "b", "b", "c", ".", "[ab]", "[^a]", "[a-b]", r"\w", "^", "$", "()",
+        ]);
         return if rng.below(3) == 0 {
             format!("{atom}{}", rng.pick(&["*", "+", "?"]))
         } else {
@@ -88,11 +90,37 @@ fn m(pattern: &str, text: &str) -> bool {
 
 #[test]
 fn anchors_are_judged_where_the_machine_stands() {
-    check!("an end anchor before the last letter", m("a$a", "aa"), false);
-    check!("a start anchor after the first letter", m("a^a", "aa"), false);
-    check!("an end anchor reached with the last letter", m("ab$", "ab"), true);
-    check!("anchors inside loops", (m("(^a)*", "a"), m("(^a)*", "aa"), m("(a$)*", "a"), m("(a$|b)*", "bba"), m("(a$|b)*", "bab")), (true, false, true, true, false));
-    check!("both anchors in the middle of branches", (m("x|^y$|z", "y"), m(".($|.)", "a"), m(".(^|.)", "a")), (true, true, false));
+    check!(
+        "an end anchor before the last letter",
+        m("a$a", "aa"),
+        false
+    );
+    check!(
+        "a start anchor after the first letter",
+        m("a^a", "aa"),
+        false
+    );
+    check!(
+        "an end anchor reached with the last letter",
+        m("ab$", "ab"),
+        true
+    );
+    check!(
+        "anchors inside loops",
+        (
+            m("(^a)*", "a"),
+            m("(^a)*", "aa"),
+            m("(a$)*", "a"),
+            m("(a$|b)*", "bba"),
+            m("(a$|b)*", "bab")
+        ),
+        (true, false, true, true, false)
+    );
+    check!(
+        "both anchors in the middle of branches",
+        (m("x|^y$|z", "y"), m(".($|.)", "a"), m(".(^|.)", "a")),
+        (true, true, false)
+    );
 }
 
 #[test]
@@ -102,7 +130,16 @@ fn a_text_with_a_wrong_character_early() {
 
 #[test]
 fn characters_not_bytes() {
-    check!("one dot per character", (m("..", "é€"), m("...", "é€"), m("[é-ü]+", "éü"), m(".$", "€")), (true, false, true, true));
+    check!(
+        "one dot per character",
+        (
+            m("..", "é€"),
+            m("...", "é€"),
+            m("[é-ü]+", "éü"),
+            m(".$", "€")
+        ),
+        (true, false, true, true)
+    );
 }
 
 #[test]
@@ -117,10 +154,18 @@ fn random_patterns_agree_with_the_tree() {
             let text = random_text(&mut rng);
             let want = slow_is_match(&tree, &text);
             yes += u32::from(want);
-            check!(format!("{pattern:?} on {text:?}"), is_match(&nfa, &text), want);
+            check!(
+                format!("{pattern:?} on {text:?}"),
+                is_match(&nfa, &text),
+                want
+            );
         }
     }
-    check!(format!("the comparison includes many matches ({yes})"), yes > 1000, true);
+    check!(
+        format!("the comparison includes many matches ({yes})"),
+        yes > 1000,
+        true
+    );
 }
 
 #[test]
@@ -143,13 +188,28 @@ fn many_optional_letters() {
 #[test]
 fn one_machine_can_be_used_again() {
     let nfa = compile(&parse("a+b").unwrap());
-    let got: Vec<bool> = ["ab", "b", "aab", "aab", ""].iter().map(|t| is_match(&nfa, t)).collect();
-    check!("five texts in a row", got, vec![true, false, true, true, false]);
+    let got: Vec<bool> = ["ab", "b", "aab", "aab", ""]
+        .iter()
+        .map(|t| is_match(&nfa, t))
+        .collect();
+    check!(
+        "five texts in a row",
+        got,
+        vec![true, false, true, true, false]
+    );
 }
 
 #[test]
 fn a_large_machine_on_a_long_text() {
     let pattern = "(a|b)*c?".repeat(200);
-    check!("1 201 states, 2 000 characters", m(&pattern, &"ab".repeat(1000)), true);
-    check!("and a failure at the very end", m(&pattern, &("ab".repeat(1000) + "x")), false);
+    check!(
+        "1 201 states, 2 000 characters",
+        m(&pattern, &"ab".repeat(1000)),
+        true
+    );
+    check!(
+        "and a failure at the very end",
+        m(&pattern, &("ab".repeat(1000) + "x")),
+        false
+    );
 }

@@ -97,7 +97,7 @@ pub fn save<D: Disk>(disk: &mut D, bytes: &[u8]) -> io::Result<u64> {
     disk.sync_file(&tmp)?; // the bytes must be safe before the name can be
     disk.rename(&tmp, &name)?;
     disk.sync_dir()?; // only now is the new version sure to be found
-    // the save has succeeded: tidying up may fail without taking that back
+                      // the save has succeeded: tidying up may fail without taking that back
     if let Ok(names) = disk.list() {
         for old in names {
             if generation(&old).is_some_and(|g| g < next) {

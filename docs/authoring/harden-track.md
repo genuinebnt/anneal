@@ -27,7 +27,9 @@ THE BAR, per ready problem:
   (e.g. many L-track "fix this borrow error" problems, O(1) functions).
 - 1–3 `wrong` solutions: plausible but incorrect (the quadratic version, the classic off-by-one, the misread statement,
   for fix-mode problems a plausible wrong fix that still obeys the problem's rules). `anneal verify` fails if any wrong
-  solution compiles and passes Submit, or fails to compile. If one passes, a test is missing: add a test that catches
+  solution compiles and passes Submit, or fails to compile, or is rejected by clippy rather than a test (verify runs clippy
+  as Submit does). If the bug itself trips a deny-by-default lint, write it as `allow(["never_loop"], code)` in the spec:
+  the file then allows that one lint and a test has to catch the bug. If one passes, a test is missing: add a test that catches
   it rather than dropping the wrong solution (unless the "wrong" solution is actually correct).
 - Randomized/scale tests don't make sense for every problem (e.g. a fix-this lifetime annotation); use judgement, but
   still meet the 3/8 counts and add wrong solutions.
@@ -50,7 +52,7 @@ HOW (important):
   `*`. `check!` takes `got` and `expected` by value, so clone anything still borrowed. Test names must not equal a
   function they call. Double-check every hand-computed expected value (compute it with python3 when unsure). Python
   string escaping in the spec is easy to get wrong; look at the generated .rs after regenerating.
-- Don't run prettier or cargo fmt. Match the surrounding style. Don't touch crates/, docs/, author.py, other tracks,
+- Don't run prettier or cargo fmt on the repo; author.py runs rustfmt on every .rs it writes (`verify` fails unformatted problem files). Match the surrounding style. Don't touch crates/, docs/, author.py, other tracks,
   or any file outside your tracks' `tools/author/<track>.py` and `content/tracks/<track-folder>/`.
 - NEVER kill processes with `pkill -f` / `killall` (you'd kill other agents' work or your own shell).
 

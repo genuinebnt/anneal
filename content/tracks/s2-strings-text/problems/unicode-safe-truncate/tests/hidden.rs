@@ -7,7 +7,11 @@ fn mid_char() {
 
 #[test]
 fn cjk() {
-    check!(r#""日本語テキスト", 10"#, truncate("日本語テキスト", 10), "日本…".to_string());
+    check!(
+        r#""日本語テキスト", 10"#,
+        truncate("日本語テキスト", 10),
+        "日本…".to_string()
+    );
 }
 
 #[test]
@@ -71,6 +75,10 @@ fn random_vs_brute_force() {
             }
             kept + "…"
         };
-        check!(format!("s = {s:?}, max_bytes = {max}"), truncate(&s, max), want);
+        check!(
+            format!("s = {s:?}, max_bytes = {max}"),
+            truncate(&s, max),
+            want
+        );
     }
 }

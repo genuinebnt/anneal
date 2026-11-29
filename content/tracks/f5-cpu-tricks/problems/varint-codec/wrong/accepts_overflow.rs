@@ -25,7 +25,7 @@ pub fn decode_u64(buf: &[u8]) -> Result<(u64, usize), DecodeError> {
     let mut v = 0u64;
     for (i, &b) in buf.iter().enumerate() {
         let shift = 7 * i as u32;
-                if shift > 63 {
+        if shift > 63 {
             return Err(DecodeError::Overflow);
         }
         v |= ((b & 0x7f) as u64) << shift;

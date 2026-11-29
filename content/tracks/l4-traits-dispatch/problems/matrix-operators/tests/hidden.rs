@@ -23,45 +23,77 @@ fn mul_shape_mismatch_panics() {
 
 #[test]
 fn add_shape_mismatch_panics() {
-    check!(r#"2×1 + 1×2"#, panics(|| m(&[&[1], &[2]]) + m(&[&[1, 2]])), true);
+    check!(
+        r#"2×1 + 1×2"#,
+        panics(|| m(&[&[1], &[2]]) + m(&[&[1, 2]])),
+        true
+    );
 }
 
 #[test]
 fn ragged_panics() {
-    check!(r#"from_rows [[1, 2], [3]]"#, panics(|| m(&[&[1, 2], &[3]])), true);
+    check!(
+        r#"from_rows [[1, 2], [3]]"#,
+        panics(|| m(&[&[1, 2], &[3]])),
+        true
+    );
 }
 
 #[test]
 fn non_square_product() {
-    check!(r#"2×3 times 3×1"#, &m(&[&[1, 2, 3], &[4, 5, 6]]) * &m(&[&[1], &[0], &[-1]]), m(&[&[-2], &[-2]]));
+    check!(
+        r#"2×3 times 3×1"#,
+        &m(&[&[1, 2, 3], &[4, 5, 6]]) * &m(&[&[1], &[0], &[-1]]),
+        m(&[&[-2], &[-2]])
+    );
 }
 
 #[test]
 fn empty() {
     let e: Matrix<i64> = Matrix::from_rows(vec![]);
-    check!(r#"from_rows(vec![])"#, (e.rows(), e.cols(), e.rows_iter().count()), (0, 0, 0));
+    check!(
+        r#"from_rows(vec![])"#,
+        (e.rows(), e.cols(), e.rows_iter().count()),
+        (0, 0, 0)
+    );
 }
 
 #[test]
 fn zero_width_rows() {
     let z: Matrix<i64> = Matrix::zeros(3, 0);
-    check!(r#"zeros(3, 0).rows_iter()"#, z.rows_iter().map(|r| r.len()).collect::<Vec<_>>(), vec![0, 0, 0]);
+    check!(
+        r#"zeros(3, 0).rows_iter()"#,
+        z.rows_iter().map(|r| r.len()).collect::<Vec<_>>(),
+        vec![0, 0, 0]
+    );
 }
 
 #[test]
 fn inner_dimension_zero() {
-    check!(r#"(2×0) * (0×3)"#, &Matrix::<i64>::zeros(2, 0) * &Matrix::zeros(0, 3), Matrix::zeros(2, 3));
+    check!(
+        r#"(2×0) * (0×3)"#,
+        &Matrix::<i64>::zeros(2, 0) * &Matrix::zeros(0, 3),
+        Matrix::zeros(2, 3)
+    );
 }
 
 #[test]
 fn floats() {
-    check!(r#"&[[0.5, 1.5]] * &[[2.0], [4.0]]"#, &Matrix::from_rows(vec![vec![0.5, 1.5]]) * &Matrix::from_rows(vec![vec![2.0], vec![4.0]]), Matrix::from_rows(vec![vec![7.0]]));
+    check!(
+        r#"&[[0.5, 1.5]] * &[[2.0], [4.0]]"#,
+        &Matrix::from_rows(vec![vec![0.5, 1.5]]) * &Matrix::from_rows(vec![vec![2.0], vec![4.0]]),
+        Matrix::from_rows(vec![vec![7.0]])
+    );
 }
 
 #[test]
 fn transpose_twice() {
     let a = m(&[&[1, 2, 3], &[4, 5, 6]]);
-    check!(r#"transpose of transpose"#, a.transpose().transpose() == a, true);
+    check!(
+        r#"transpose of transpose"#,
+        a.transpose().transpose() == a,
+        true
+    );
 }
 
 #[test]
@@ -83,7 +115,11 @@ fn any_ring_type() {
     }
     let a = Matrix::from_rows(vec![vec![Mod7(3), Mod7(4)], vec![Mod7(5), Mod7(6)]]);
     let b = Matrix::from_rows(vec![vec![Mod7(2), Mod7(0)], vec![Mod7(1), Mod7(3)]]);
-    check!("[[3,4],[5,6]] * [[2,0],[1,3]] mod 7", &a * &b, Matrix::from_rows(vec![vec![Mod7(3), Mod7(5)], vec![Mod7(2), Mod7(4)]]));
+    check!(
+        "[[3,4],[5,6]] * [[2,0],[1,3]] mod 7",
+        &a * &b,
+        Matrix::from_rows(vec![vec![Mod7(3), Mod7(5)], vec![Mod7(2), Mod7(4)]])
+    );
 }
 
 #[test]
@@ -104,9 +140,20 @@ fn random_vs_brute_force() {
         let (ma, mb) = (Matrix::from_rows(a.clone()), Matrix::from_rows(b.clone()));
         check!(format!("{a:?} * {b:?}"), &ma * &mb, Matrix::from_rows(want));
         let at: Vec<Vec<i64>> = (0..k).map(|j| (0..r).map(|i| a[i][j]).collect()).collect();
-        check!(format!("transpose {a:?}"), ma.transpose(), Matrix::from_rows(at));
-        let doubled: Vec<Vec<i64>> = a.iter().map(|row| row.iter().map(|x| 2 * x).collect()).collect();
-        check!(format!("{a:?} + itself"), ma.clone() + ma.clone(), Matrix::from_rows(doubled));
+        check!(
+            format!("transpose {a:?}"),
+            ma.transpose(),
+            Matrix::from_rows(at)
+        );
+        let doubled: Vec<Vec<i64>> = a
+            .iter()
+            .map(|row| row.iter().map(|x| 2 * x).collect())
+            .collect();
+        check!(
+            format!("{a:?} + itself"),
+            ma.clone() + ma.clone(),
+            Matrix::from_rows(doubled)
+        );
         let (i, j) = (rng.below(r), rng.below(k));
         check!(format!("{a:?}[({i}, {j})]"), ma[(i, j)], a[i][j]);
     }
@@ -115,7 +162,11 @@ fn random_vs_brute_force() {
 #[test]
 fn scale_200x200() {
     let n = 200;
-    let a: Matrix<i64> = Matrix::from_rows((0..n).map(|i| (0..n).map(|j| ((i * 7 + j * 3) % 11) as i64).collect()).collect());
+    let a: Matrix<i64> = Matrix::from_rows(
+        (0..n)
+            .map(|i| (0..n).map(|j| ((i * 7 + j * 3) % 11) as i64).collect())
+            .collect(),
+    );
     let mut id = Matrix::zeros(n, n);
     for i in 0..n {
         id[(i, i)] = 1;
@@ -123,5 +174,9 @@ fn scale_200x200() {
     check!("A * I == A for 200 × 200", &a * &id == a, true);
     let ones: Matrix<i64> = Matrix::from_rows(vec![vec![1; n]; n]);
     let sq = &ones * &ones;
-    check!("ones * ones, every entry", sq.rows_iter().all(|r| r.iter().all(|&x| x == n as i64)), true);
+    check!(
+        "ones * ones, every entry",
+        sq.rows_iter().all(|r| r.iter().all(|&x| x == n as i64)),
+        true
+    );
 }

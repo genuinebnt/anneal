@@ -25,11 +25,20 @@ fn within<T: Send + 'static>(seconds: u64, f: impl FnOnce() -> T + Send + 'stati
 fn every_given_job_is_handled() {
     within(10, || {
         let done = Mutex::new(Vec::new());
-        let report = run(3, (0..20).collect(), |job: u32, _| done.lock().unwrap().push(job));
+        let report = run(3, (0..20).collect(), |job: u32, _| {
+            done.lock().unwrap().push(job)
+        });
         let mut seen = done.into_inner().unwrap();
         seen.sort();
         check!("each once", seen, (0..20).collect::<Vec<_>>());
-        check!("report", (report.per_worker.len(), report.per_worker.iter().sum::<usize>()), (3, 20));
+        check!(
+            "report",
+            (
+                report.per_worker.len(),
+                report.per_worker.iter().sum::<usize>()
+            ),
+            (3, 20)
+        );
     });
 }
 
@@ -44,7 +53,11 @@ fn spawned_jobs_are_handled_too() {
                 spawner.spawn(depth - 1);
             }
         });
-        check!("a full binary tree of depth 6", count.load(Ordering::SeqCst), 127);
+        check!(
+            "a full binary tree of depth 6",
+            count.load(Ordering::SeqCst),
+            127
+        );
     });
 }
 

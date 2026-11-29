@@ -21,13 +21,13 @@ later phases for learning and practice; they are removed, not deferred.)
 
 ## 2. Source material and its state
 
-- Source: the cookbook crate in the FlowForge repo, `~/projects/flowforge/cookbook`: several hundred `.rs` files (about 245k
+- Source: the original cookbook crate, kept in a separate repository: several hundred `.rs` files (about 245k
   lines in `examples/` when counted on 2026-11-26, and it is still growing).
 - It has runnable, self-checking code, headers with level and common uses, study guides, reading paths and practice pages.
   Not every file has every header.
 - Agents wrote much of it. Passing its own asserts does not prove an explanation or claim is right. Some of it is unfinished or
   unchecked: read `cookbook/handoff/README.md` before copying anything.
-- **FlowForge stays the source for now.** Copy the pilot into anneal, then decide which copy is maintained before adding more, so
+- **The original stays the source for now.** Copy the pilot into anneal, then decide which copy is maintained before adding more, so
   the two do not drift.
 - Compared with COURSE_STANDARDS ("researched, measured, never invented"), it has not been audited.
 
@@ -427,7 +427,7 @@ draft. Curated tool links loaded on 2026-11-26 but were not read; check each too
 ## 19. Order of work (owner, 2026-11-26). Replaces the order in section 8
 
 **Owner:** once all recipes are done and the additional information is generated, move the cookbook into anneal and implement it
-there. **No anneal implementation before that.** FlowForge stays the source until the move.
+there. **No anneal implementation before that.** The original stays the source until the move.
 
 Proposed definition of "ready to move" (not yet confirmed by the owner):
 
@@ -507,5 +507,5 @@ The owner asked to commit and deploy now, ahead of finishing all content.
   their prose has not been reviewed in the new layout page by page.
 - **Not built:** running code from a page, meaning (embedding) search, related pages, compare and error look-up pages,
   subjects other than Data and Compilers.
-- **Research for what comes next** (in the FlowForge repo, `cookbook/handoff/ideas/`): books.md, 40tude.md,
+- **Research for what comes next** (kept outside this repository): books.md, 40tude.md,
   interview-guide.md. 40tude states copyright and no article licence was found: link, never copy.

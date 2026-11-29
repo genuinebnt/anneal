@@ -7,32 +7,66 @@ fn none() {
 
 #[test]
 fn many() {
-    check!(r#"100 parts of "xyz", sep = "/""#, { let parts = vec!["xyz"; 100]; let s = join_with(&parts, "/"); (s.len(), s.capacity() == s.len()) }, (399, true));
+    check!(
+        r#"100 parts of "xyz", sep = "/""#,
+        {
+            let parts = vec!["xyz"; 100];
+            let s = join_with(&parts, "/");
+            (s.len(), s.capacity() == s.len())
+        },
+        (399, true)
+    );
 }
 
 #[test]
 fn single_empty_part() {
-    check!(r#"parts = [""], sep = "-""#, join_with(&[""], "-"), String::new());
+    check!(
+        r#"parts = [""], sep = "-""#,
+        join_with(&[""], "-"),
+        String::new()
+    );
 }
 
 #[test]
 fn unicode() {
-    check!(r#"parts = ["日本", "é"], sep = " → ""#, { let s = join_with(&["日本", "é"], " → "); (s.clone(), s.capacity()) }, ("日本 → é".to_string(), 13));
+    check!(
+        r#"parts = ["日本", "é"], sep = " → ""#,
+        {
+            let s = join_with(&["日本", "é"], " → ");
+            (s.clone(), s.capacity())
+        },
+        ("日本 → é".to_string(), 13)
+    );
 }
 
 #[test]
 fn long_sep() {
-    check!(r#"parts = ["a", "b", "c"], sep = "<->""#, join_with(&["a", "b", "c"], "<->"), "a<->b<->c".to_string());
+    check!(
+        r#"parts = ["a", "b", "c"], sep = "<->""#,
+        join_with(&["a", "b", "c"], "<->"),
+        "a<->b<->c".to_string()
+    );
 }
 
 #[test]
 fn capacity_ten_parts() {
-    check!(r#"10 parts of "abc", sep = ", ": (length, capacity, heap allocations)"#, { let (s, seen) = anneal_prelude::allocs(|| join_with(&["abc"; 10], ", ")); (s.len(), s.capacity(), seen.count) }, (48, 48, 1));
+    check!(
+        r#"10 parts of "abc", sep = ", ": (length, capacity, heap allocations)"#,
+        {
+            let (s, seen) = anneal_prelude::allocs(|| join_with(&["abc"; 10], ", "));
+            (s.len(), s.capacity(), seen.count)
+        },
+        (48, 48, 1)
+    );
 }
 
 #[test]
 fn no_trailing_sep() {
-    check!(r#"parts = ["x", "y"], sep = ";""#, join_with(&["x", "y"], ";"), "x;y".to_string());
+    check!(
+        r#"parts = ["x", "y"], sep = ";""#,
+        join_with(&["x", "y"], ";"),
+        "x;y".to_string()
+    );
 }
 
 #[test]
@@ -56,7 +90,11 @@ fn random_vs_brute_force() {
             want += p;
         }
         let got = join_with(&refs, &sep);
-        check!(format!("parts = {parts:?}, sep = {sep:?}"), (got.capacity(), got), (want.len(), want));
+        check!(
+            format!("parts = {parts:?}, sep = {sep:?}"),
+            (got.capacity(), got),
+            (want.len(), want)
+        );
     }
 }
 
@@ -64,5 +102,9 @@ fn random_vs_brute_force() {
 fn scale_500k_parts() {
     let parts = vec!["ab"; 500_000];
     let s = join_with(&parts, ",");
-    check!("parts = [\"ab\"; 500000], sep = \",\"", (s.len(), s.capacity()), (1_499_999, 1_499_999));
+    check!(
+        "parts = [\"ab\"; 500000], sep = \",\"",
+        (s.len(), s.capacity()),
+        (1_499_999, 1_499_999)
+    );
 }

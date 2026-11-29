@@ -1,6 +1,6 @@
 //! RECIPE 21 (testing): property testing with SHRINKING (what quickcheck/proptest do for you).
 //! LEVEL: advanced
-//! Use in: testing invariants (stage 7 onwards).   Run: cargo run --example shrinking
+//! Use in: testing invariants over generated inputs.   Run: cargo run --example shrinking
 //! COMMON USES: finding minimal failing inputs in any property test (proptest/quickcheck do this automatically).
 //!
 //! Pattern: generate random input until the property fails, then greedily simplify the failing input

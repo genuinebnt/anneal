@@ -83,7 +83,11 @@ impl Service {
         let cached = hit.is_some();
         let stored = hit.unwrap_or_else(|| {
             // search under the read lock, then store once it is let go
-            let items = self.index.read().unwrap().find(&key.0, key.1, &mut |term| (self.judge)(&key.0, term));
+            let items = self
+                .index
+                .read()
+                .unwrap()
+                .find(&key.0, key.1, &mut |term| (self.judge)(&key.0, term));
             // the search has ended and nothing is stored yet
             if let Some(hook) = self.searched.get() {
                 hook();

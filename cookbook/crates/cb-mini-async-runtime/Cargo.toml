@@ -1,0 +1,27 @@
+[package]
+name = "cb-mini-async-runtime"
+version = "0.1.0"
+edition = "2024"
+description = "A miniature tokio: tasks, a work-stealing scheduler, a timer driver, sync primitives and a mio reactor, checked against tokio."
+publish = false
+
+[lib]
+name = "mini_async_runtime"
+
+[dependencies]
+crossbeam-deque = "0.8"
+mio = { version = "1", features = ["os-poll", "net"] }
+parking_lot = "0.12"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "io-util", "net", "sync"] }
+
+# The header in src/lib.rs is the original file's, with only the run commands changed. Its notes run on from list
+# items, so clippy's lint about lazy list continuation is allowed here rather than the header rewritten.
+[lints.clippy]
+doc_lazy_continuation = "allow"
+
+# This crate was split from the single example file examples/capstones/mini_async_runtime.rs. The cookbook's tools
+# (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's address
+# stay the same.
+[package.metadata.cookbook]
+example = "mini_async_runtime"
+chapter = "capstones"

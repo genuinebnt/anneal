@@ -5,7 +5,9 @@ const NEVER: usize = usize::MAX;
 
 #[allow(dead_code)]
 fn got(s: &Store, k: &str) -> Option<Option<String>> {
-    s.get(k.as_bytes()).ok().map(|v| v.map(|v| String::from_utf8_lossy(&v).into_owned()))
+    s.get(k.as_bytes())
+        .ok()
+        .map(|v| v.map(|v| String::from_utf8_lossy(&v).into_owned()))
 }
 
 #[allow(dead_code)]
@@ -18,17 +20,31 @@ const GONE: Option<Option<String>> = Some(None);
 
 #[allow(dead_code)]
 fn scanned(s: &Store, from: &str, to: &str) -> Vec<(String, String)> {
-    s.scan(from.as_bytes(), to.as_bytes()).expect("scan").into_iter().map(|(k, v)| (String::from_utf8_lossy(&k).into_owned(), String::from_utf8_lossy(&v).into_owned())).collect()
+    s.scan(from.as_bytes(), to.as_bytes())
+        .expect("scan")
+        .into_iter()
+        .map(|(k, v)| {
+            (
+                String::from_utf8_lossy(&k).into_owned(),
+                String::from_utf8_lossy(&v).into_owned(),
+            )
+        })
+        .collect()
 }
 
 #[allow(dead_code)]
 fn pairs(list: &[(&str, &str)]) -> Vec<(String, String)> {
-    list.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect()
+    list.iter()
+        .map(|(k, v)| (k.to_string(), v.to_string()))
+        .collect()
 }
 
 #[allow(dead_code)]
 fn names(dir: &std::path::Path) -> Vec<String> {
-    let mut names: Vec<String> = std::fs::read_dir(dir).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
+    let mut names: Vec<String> = std::fs::read_dir(dir)
+        .unwrap()
+        .map(|e| e.unwrap().file_name().into_string().unwrap())
+        .collect();
     names.sort();
     names
 }
@@ -47,7 +63,9 @@ fn ruin_data(path: &std::path::Path) {
 /// What the log file holds now.
 #[allow(dead_code)]
 fn logged(dir: &std::path::Path) -> Vec<Entry> {
-    replay(&std::fs::read(dir.join("wal.log")).unwrap()).expect("replay").0
+    replay(&std::fs::read(dir.join("wal.log")).unwrap())
+        .expect("replay")
+        .0
 }
 
 #[allow(dead_code)]
@@ -84,7 +102,11 @@ fn what_counts_towards_the_threshold() {
     s.put(b"same", b"12").unwrap();
     s.put(b"same", b"1234").unwrap();
     s.delete(b"same").unwrap();
-    check!("overwrites and deletes count too: 22 + 24 + 20", s.memtable_bytes(), 66);
+    check!(
+        "overwrites and deletes count too: 22 + 24 + 20",
+        s.memtable_bytes(),
+        66
+    );
 }
 
 #[test]
@@ -94,11 +116,23 @@ fn a_delete_hides_a_value_in_a_table() {
     s.put(b"k", b"old").unwrap();
     s.flush().unwrap();
     s.delete(b"k").unwrap();
-    check!("deleted in memory", (got(&s, "k"), scanned(&s, "a", "z")), (GONE, vec![]));
+    check!(
+        "deleted in memory",
+        (got(&s, "k"), scanned(&s, "a", "z")),
+        (GONE, vec![])
+    );
     s.flush().unwrap();
-    check!("deleted in a newer table", (got(&s, "k"), scanned(&s, "a", "z")), (GONE, vec![]));
+    check!(
+        "deleted in a newer table",
+        (got(&s, "k"), scanned(&s, "a", "z")),
+        (GONE, vec![])
+    );
     let newest = SsTable::open(&dir.join("sst_000002.sst"), 2).unwrap();
-    check!("the second table records the delete", newest.read_all().unwrap(), vec![(b"k".to_vec(), None)]);
+    check!(
+        "the second table records the delete",
+        newest.read_all().unwrap(),
+        vec![(b"k".to_vec(), None)]
+    );
 }
 
 #[test]
@@ -109,7 +143,11 @@ fn an_empty_flush_writes_nothing() {
     s.put(b"a", b"1").unwrap();
     s.flush().unwrap();
     s.flush().unwrap();
-    check!("one table", (s.table_count(), names(dir.path()).len()), (1, 2));
+    check!(
+        "one table",
+        (s.table_count(), names(dir.path()).len()),
+        (1, 2)
+    );
 }
 
 #[test]
@@ -119,10 +157,26 @@ fn scan_bounds() {
     s.put(b"b", b"B").unwrap();
     s.flush().unwrap();
     s.put(b"d", b"D").unwrap();
-    check!("from included, to excluded", scanned(&s, "b", "d"), pairs(&[("b", "B")]));
-    check!("empty and reversed ranges", (scanned(&s, "b", "b"), scanned(&s, "d", "b"), scanned(&s, "z", "a")), (vec![], vec![], vec![]));
+    check!(
+        "from included, to excluded",
+        scanned(&s, "b", "d"),
+        pairs(&[("b", "B")])
+    );
+    check!(
+        "empty and reversed ranges",
+        (
+            scanned(&s, "b", "b"),
+            scanned(&s, "d", "b"),
+            scanned(&s, "z", "a")
+        ),
+        (vec![], vec![], vec![])
+    );
     s.put(b"m", b"M").unwrap();
-    check!("reversed with entries in memory", scanned(&s, "z", "a"), vec![]);
+    check!(
+        "reversed with entries in memory",
+        scanned(&s, "z", "a"),
+        vec![]
+    );
 }
 
 #[test]
@@ -132,7 +186,11 @@ fn a_zero_threshold_flushes_every_write() {
     for i in 0..5u8 {
         s.put(&[i], &[i]).unwrap();
     }
-    check!("five tables", (s.table_count(), s.get(&[3]).ok()), (5, Some(Some(vec![3]))));
+    check!(
+        "five tables",
+        (s.table_count(), s.get(&[3]).ok()),
+        (5, Some(Some(vec![3])))
+    );
 }
 
 #[test]
@@ -142,15 +200,39 @@ fn a_failed_automatic_flush_does_not_fail_the_write() {
     // a directory where the temporary file would go
     std::fs::create_dir(dir.join("sst_000001.tmp")).unwrap();
     s.put(b"a", b"1").unwrap();
-    check!("the write that triggers the failing flush", s.put(b"b", b"2").map_err(|e| e.to_string()), Ok(()));
-    check!("both writes can be read", (got(&s, "a"), got(&s, "b"), s.table_count()), (value("1"), value("2"), 0));
+    check!(
+        "the write that triggers the failing flush",
+        s.put(b"b", b"2").map_err(|e| e.to_string()),
+        Ok(())
+    );
+    check!(
+        "both writes can be read",
+        (got(&s, "a"), got(&s, "b"), s.table_count()),
+        (value("1"), value("2"), 0)
+    );
     check!("and are still in the log", logged(dir.path()).len(), 2);
-    check!("an explicit flush reports the failure", matches!(s.flush(), Err(KvError::Io(_))), true);
-    check!("nothing was lost", (got(&s, "a"), got(&s, "b"), logged(dir.path()).len()), (value("1"), value("2"), 2));
+    check!(
+        "an explicit flush reports the failure",
+        matches!(s.flush(), Err(KvError::Io(_))),
+        true
+    );
+    check!(
+        "nothing was lost",
+        (got(&s, "a"), got(&s, "b"), logged(dir.path()).len()),
+        (value("1"), value("2"), 2)
+    );
     std::fs::remove_dir(dir.join("sst_000001.tmp")).unwrap();
     s.put(b"c", b"3").unwrap();
-    check!("the next write flushes", (s.table_count() >= 1, s.memtable_bytes(), logged(dir.path())), (true, 0, vec![]));
-    check!("everything is there", scanned(&s, "a", "z"), pairs(&[("a", "1"), ("b", "2"), ("c", "3")]));
+    check!(
+        "the next write flushes",
+        (s.table_count() >= 1, s.memtable_bytes(), logged(dir.path())),
+        (true, 0, vec![])
+    );
+    check!(
+        "everything is there",
+        scanned(&s, "a", "z"),
+        pairs(&[("a", "1"), ("b", "2"), ("c", "3")])
+    );
 }
 
 #[test]
@@ -197,10 +279,22 @@ fn random_operations_match_a_map() {
                 7 => {
                     let tlen = rng.below(4);
                     let to = rng.string(tlen, "abcd");
-                    let want: Vec<(String, String)> = model.iter().filter(|(k, _)| **k >= key && **k < to).map(|(k, v)| (k.clone(), v.clone())).collect();
-                    check!(format!("{story} scan {key:?}..{to:?}"), scanned(&s, &key, &to), want);
+                    let want: Vec<(String, String)> = model
+                        .iter()
+                        .filter(|(k, _)| **k >= key && **k < to)
+                        .map(|(k, v)| (k.clone(), v.clone()))
+                        .collect();
+                    check!(
+                        format!("{story} scan {key:?}..{to:?}"),
+                        scanned(&s, &key, &to),
+                        want
+                    );
                 }
-                _ => check!(format!("{story} get {key:?}"), got(&s, &key), Some(model.get(&key).cloned())),
+                _ => check!(
+                    format!("{story} get {key:?}"),
+                    got(&s, &key),
+                    Some(model.get(&key).cloned())
+                ),
             }
         }
     }

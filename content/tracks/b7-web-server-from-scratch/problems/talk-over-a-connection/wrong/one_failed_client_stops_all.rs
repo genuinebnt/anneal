@@ -19,7 +19,11 @@ fn close_politely(mut stream: TcpStream) {
     }
 }
 
-fn serve_client(mut stream: TcpStream, max_line: usize, handler: &dyn Fn(&str) -> String) -> io::Result<()> {
+fn serve_client(
+    mut stream: TcpStream,
+    max_line: usize,
+    handler: &dyn Fn(&str) -> String,
+) -> io::Result<()> {
     // received and not yet answered: never more than one line's worth plus one read
     let mut pending: Vec<u8> = Vec::new();
     let mut chunk = [0u8; 1024];
@@ -58,7 +62,10 @@ fn serve_client(mut stream: TcpStream, max_line: usize, handler: &dyn Fn(&str) -
     }
 }
 
-pub fn start(max_line: usize, handler: impl Fn(&str) -> String + Send + 'static) -> io::Result<SocketAddr> {
+pub fn start(
+    max_line: usize,
+    handler: impl Fn(&str) -> String + Send + 'static,
+) -> io::Result<SocketAddr> {
     let listener = TcpListener::bind("127.0.0.1:0")?;
     let addr = listener.local_addr()?;
     std::thread::spawn(move || {

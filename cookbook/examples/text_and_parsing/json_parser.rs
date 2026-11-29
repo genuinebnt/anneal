@@ -6,7 +6,7 @@
 //!
 //! One function per grammar rule (`value`, `array`, `object`, `string`, `number`) over a byte cursor. Production concerns shown:
 //!  * errors carry a BYTE POSITION (turn into line/col with diagnostics_spans)       * escape sequences incl. \uXXXX and surrogate pairs
-//!  * a DEPTH LIMIT: recursion on untrusted input must be bounded or `[[[[...` overflows the stack (see stage 8)
+//!  * a DEPTH LIMIT: recursion on untrusted input must be bounded or `[[[[...` overflows the stack
 //!  * reject trailing garbage, leading zeros, lone surrogates, control characters in strings
 //! Reference implementations: https://github.com/serde-rs/json/blob/master/src/de.rs and https://www.json.org/
 use std::fmt::Write;

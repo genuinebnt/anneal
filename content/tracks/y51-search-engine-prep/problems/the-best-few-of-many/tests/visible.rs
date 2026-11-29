@@ -27,12 +27,20 @@ fn the_best_three() {
 
 #[test]
 fn fewer_offers_than_k() {
-    check!("k = 10", run(10, &[(1, 1.0), (2, 2.0)]), vec![(2, 2.0), (1, 1.0)]);
+    check!(
+        "k = 10",
+        run(10, &[(1, 1.0), (2, 2.0)]),
+        vec![(2, 2.0), (1, 1.0)]
+    );
 }
 
 #[test]
 fn equal_scores_prefer_the_smaller_id() {
-    check!("k = 2", run(2, &[(9, 1.0), (3, 1.0), (5, 1.0)]), vec![(3, 1.0), (5, 1.0)]);
+    check!(
+        "k = 2",
+        run(2, &[(9, 1.0), (3, 1.0), (5, 1.0)]),
+        vec![(3, 1.0), (5, 1.0)]
+    );
 }
 
 #[test]
@@ -41,7 +49,11 @@ fn any_ordered_item() {
     for word in ["pear", "apple", "zebra", "mango"] {
         b.offer(word);
     }
-    check!("the two greatest words", b.into_sorted(), vec!["zebra", "pear"]);
+    check!(
+        "the two greatest words",
+        b.into_sorted(),
+        vec!["zebra", "pear"]
+    );
 }
 
 #[test]
@@ -70,5 +82,9 @@ fn the_cutoff_appears_when_full() {
 fn nan_is_not_a_score() {
     check!("NaN", Entry::new(1, f64::NAN).is_none(), true);
     check!("negative NaN", Entry::new(1, -f64::NAN).is_none(), true);
-    check!("infinity", Entry::new(1, f64::INFINITY).map(|e| e.parts()), Some((1, f64::INFINITY)));
+    check!(
+        "infinity",
+        Entry::new(1, f64::INFINITY).map(|e| e.parts()),
+        Some((1, f64::INFINITY))
+    );
 }

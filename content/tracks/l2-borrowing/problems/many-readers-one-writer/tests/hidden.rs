@@ -3,7 +3,15 @@ use solution::*;
 #[test]
 fn empty_inbox() {
     let mut inbox = Inbox::new();
-    check!(r#"new inbox"#, (inbox.unread().len(), inbox.newest_unread_mut().is_none(), triage(&mut inbox, "x")), (0, true, vec![]));
+    check!(
+        r#"new inbox"#,
+        (
+            inbox.unread().len(),
+            inbox.newest_unread_mut().is_none(),
+            triage(&mut inbox, "x")
+        ),
+        (0, true, vec![])
+    );
 }
 
 #[test]
@@ -13,7 +21,11 @@ fn unread_oldest_first() {
     inbox.push(2, "boss", "report?");
     inbox.push(3, "bob", "lunch");
     inbox.mark_read(2);
-    check!(r#"inbox 1 ann "hello", 2 boss "report?", 3 bob "lunch"; mark_read(2)"#, inbox.unread().iter().map(|m| m.id).collect::<Vec<_>>(), vec![1, 3]);
+    check!(
+        r#"inbox 1 ann "hello", 2 boss "report?", 3 bob "lunch"; mark_read(2)"#,
+        inbox.unread().iter().map(|m| m.id).collect::<Vec<_>>(),
+        vec![1, 3]
+    );
 }
 
 #[test]
@@ -24,7 +36,11 @@ fn reply_mut_keeps_existing() {
     inbox.push(3, "bob", "lunch");
     *inbox.reply_mut(1).unwrap() = "a".to_string();
     inbox.reply_mut(1).unwrap().push_str("b");
-    check!(r#"inbox 1 ann "hello", 2 boss "report?", 3 bob "lunch"; reply_mut(1) = "a", then reply_mut(1) += "b""#, inbox.reply_to(1), Some("ab"));
+    check!(
+        r#"inbox 1 ann "hello", 2 boss "report?", 3 bob "lunch"; reply_mut(1) = "a", then reply_mut(1) += "b""#,
+        inbox.reply_to(1),
+        Some("ab")
+    );
 }
 
 #[test]
@@ -34,7 +50,11 @@ fn empty_reply_is_some() {
     inbox.push(2, "boss", "report?");
     inbox.push(3, "bob", "lunch");
     inbox.reply_mut(1);
-    check!(r#"inbox 1 ann "hello", 2 boss "report?", 3 bob "lunch"; reply_mut(1) without writing"#, inbox.reply_to(1), Some(""));
+    check!(
+        r#"inbox 1 ann "hello", 2 boss "report?", 3 bob "lunch"; reply_mut(1) without writing"#,
+        inbox.reply_to(1),
+        Some("")
+    );
 }
 
 #[test]
@@ -44,7 +64,11 @@ fn get_mut_edits_in_place() {
     inbox.push(2, "boss", "report?");
     inbox.push(3, "bob", "lunch");
     inbox.get_mut(2).unwrap().body = "done".to_string();
-    check!(r#"inbox 1 ann "hello", 2 boss "report?", 3 bob "lunch"; get_mut(2).body = "done""#, inbox.get(2).map(|m| m.body.as_str()), Some("done"));
+    check!(
+        r#"inbox 1 ann "hello", 2 boss "report?", 3 bob "lunch"; get_mut(2).body = "done""#,
+        inbox.get(2).map(|m| m.body.as_str()),
+        Some("done")
+    );
 }
 
 #[test]
@@ -56,7 +80,11 @@ fn all_read() {
     for id in 1..=3 {
         inbox.mark_read(id);
     }
-    check!(r#"inbox 1 ann "hello", 2 boss "report?", 3 bob "lunch"; mark_read 1, 2, 3"#, (inbox.newest_unread_mut().is_none(), inbox.unread().len()), (true, 0));
+    check!(
+        r#"inbox 1 ann "hello", 2 boss "report?", 3 bob "lunch"; mark_read 1, 2, 3"#,
+        (inbox.newest_unread_mut().is_none(), inbox.unread().len()),
+        (true, 0)
+    );
 }
 
 #[test]
@@ -64,7 +92,15 @@ fn triage_everything_from_boss() {
     let mut inbox = Inbox::new();
     inbox.push(1, "boss", "a");
     inbox.push(2, "boss", "b");
-    check!(r#"inbox 1 boss, 2 boss; triage("boss")"#, (triage(&mut inbox, "boss"), inbox.reply_to(1), inbox.reply_to(2)), (vec![], None, None));
+    check!(
+        r#"inbox 1 boss, 2 boss; triage("boss")"#,
+        (
+            triage(&mut inbox, "boss"),
+            inbox.reply_to(1),
+            inbox.reply_to(2)
+        ),
+        (vec![], None, None)
+    );
 }
 
 #[test]
@@ -74,7 +110,11 @@ fn triage_appends_to_existing_reply() {
     inbox.push(2, "boss", "report?");
     inbox.push(3, "bob", "lunch");
     inbox.reply_mut(3).unwrap().push_str("ok, ");
-    check!(r#"inbox 1 ann "hello", 2 boss "report?", 3 bob "lunch"; reply to 3 is "ok, "; triage("nobody")"#, (triage(&mut inbox, "nobody"), inbox.reply_to(3)), (vec![1, 2, 3], Some("ok, on it")));
+    check!(
+        r#"inbox 1 ann "hello", 2 boss "report?", 3 bob "lunch"; reply to 3 is "ok, "; triage("nobody")"#,
+        (triage(&mut inbox, "nobody"), inbox.reply_to(3)),
+        (vec![1, 2, 3], Some("ok, on it"))
+    );
 }
 
 #[test]
@@ -84,7 +124,14 @@ fn triage_skips_already_read_boss_mail() {
     inbox.push(2, "boss", "report?");
     inbox.push(3, "bob", "lunch");
     inbox.mark_read(2);
-    check!(r#"inbox 1 ann "hello", 2 boss "report?", 3 bob "lunch"; mark_read(2); triage("boss"); mark_read(2)"#, { triage(&mut inbox, "boss"); inbox.mark_read(2) }, false);
+    check!(
+        r#"inbox 1 ann "hello", 2 boss "report?", 3 bob "lunch"; mark_read(2); triage("boss"); mark_read(2)"#,
+        {
+            triage(&mut inbox, "boss");
+            inbox.mark_read(2)
+        },
+        false
+    );
 }
 
 #[test]
@@ -95,7 +142,11 @@ fn many_readers_at_once() {
     let all = inbox.unread();
     let one = inbox.get(8);
     let reply = inbox.reply_to(7);
-    check!("unread(), get(8) and reply_to(7) held together", (all.len(), one.map(|m| m.from.as_str()), reply), (2, Some("b"), None));
+    check!(
+        "unread(), get(8) and reply_to(7) held together",
+        (all.len(), one.map(|m| m.from.as_str()), reply),
+        (2, Some("b"), None)
+    );
 }
 
 #[test]
@@ -146,9 +197,17 @@ fn random_vs_model() {
         }
         let unread: Vec<u32> = inbox.unread().iter().map(|m| m.id).collect();
         let want_unread: Vec<u32> = model.iter().filter(|m| !m.1).map(|m| m.0).collect();
-        check!(format!("{}; unread ids", ops.join(", ")), unread, want_unread);
+        check!(
+            format!("{}; unread ids", ops.join(", ")),
+            unread,
+            want_unread
+        );
         for m in &model {
-            check!(format!("{}; reply_to({})", ops.join(", "), m.0), inbox.reply_to(m.0), m.2.as_deref());
+            check!(
+                format!("{}; reply_to({})", ops.join(", "), m.0),
+                inbox.reply_to(m.0),
+                m.2.as_deref()
+            );
         }
     }
 }

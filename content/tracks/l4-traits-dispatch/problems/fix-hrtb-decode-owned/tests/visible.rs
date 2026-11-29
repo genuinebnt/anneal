@@ -2,24 +2,40 @@ use solution::*;
 
 #[test]
 fn normalized_numbers() {
-    check!(r#"decode_normalized::<u32>(" 42 \nx\n7")"#, decode_normalized::<u32>(" 42 \nx\n7"), vec![Some(42), None, Some(7)]);
+    check!(
+        r#"decode_normalized::<u32>(" 42 \nx\n7")"#,
+        decode_normalized::<u32>(" 42 \nx\n7"),
+        vec![Some(42), None, Some(7)]
+    );
 }
 
 #[test]
 fn normalized_strings() {
-    check!(r#"decode_normalized::<String>("  HeLLo ")"#, decode_normalized::<String>("  HeLLo "), vec![Some("hello".to_string())]);
+    check!(
+        r#"decode_normalized::<String>("  HeLLo ")"#,
+        decode_normalized::<String>("  HeLLo "),
+        vec![Some("hello".to_string())]
+    );
 }
 
 #[test]
 fn normalized_lists() {
-    check!(r#"decode_normalized::<Vec<u32>>("1,2\n3,x")"#, decode_normalized::<Vec<u32>>("1,2\n3,x"), vec![Some(vec![1, 2]), None]);
+    check!(
+        r#"decode_normalized::<Vec<u32>>("1,2\n3,x")"#,
+        decode_normalized::<Vec<u32>>("1,2\n3,x"),
+        vec![Some(vec![1, 2]), None]
+    );
 }
 
 #[test]
 fn borrowed_lines_point_into_text() {
     let text = String::from("ab\ncd");
     let got = decode_lines::<&str>(&text);
-    check!(r#"decode_lines::<&str>("ab\ncd")"#, std::ptr::eq(got[1].unwrap().as_ptr(), text[3..].as_ptr()), true);
+    check!(
+        r#"decode_lines::<&str>("ab\ncd")"#,
+        std::ptr::eq(got[1].unwrap().as_ptr(), text[3..].as_ptr()),
+        true
+    );
 }
 
 #[test]
@@ -30,5 +46,9 @@ fn decode_owned_bound() {
         T::decode(&tmp)
     }
     check!("from_temp::<u32>(\"1\")", from_temp::<u32>("1"), Some(10));
-    check!("from_temp::<Vec<u32>>(\"5,\")", from_temp::<Vec<u32>>("5,"), Some(vec![5, 0]));
+    check!(
+        "from_temp::<Vec<u32>>(\"5,\")",
+        from_temp::<Vec<u32>>("5,"),
+        Some(vec![5, 0])
+    );
 }

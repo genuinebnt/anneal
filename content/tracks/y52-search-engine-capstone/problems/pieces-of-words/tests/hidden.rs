@@ -28,7 +28,11 @@ fn windows_are_bytes_not_characters() {
     check!("éa", i.find_pattern("éa"), hits(1, &[0]));
     check!("é", i.find_pattern("é"), hits(3, &[0, 1]));
     let j = index(&[&["🦀", "crab"]]);
-    check!("one four-byte character", j.find_pattern("🦀"), hits(1, &[0]));
+    check!(
+        "one four-byte character",
+        j.find_pattern("🦀"),
+        hits(1, &[0])
+    );
 }
 
 #[test]
@@ -36,7 +40,11 @@ fn a_capital_sigma_at_the_end_of_a_piece() {
     let i = index(&[&["ΟΔΟΣΤΡΩΜΑ", "ΟΔΟΣ"]]);
     check!("*ΟΔΟΣ*", i.find_pattern("*ΟΔΟΣ*").pages, vec![0, 1]);
     check!("στρ", i.find_pattern("στρ").pages, vec![0]);
-    check!("*οδοσ*, typed in small letters", i.find_pattern("*οδοσ*").pages, vec![0, 1]);
+    check!(
+        "*οδοσ*, typed in small letters",
+        i.find_pattern("*οδοσ*").pages,
+        vec![0, 1]
+    );
 }
 
 #[test]
@@ -49,8 +57,16 @@ fn a_piece_used_twice() {
 fn a_window_missing_from_one_batch_only() {
     let i = index(&[&["needle"], &["hay", "hay"], &["pins and needles"]]);
     check!("needle", i.find_pattern("needle"), hits(2, &[0, 3]));
-    check!("empty index", Index::new().find_pattern("abc"), hits(0, &[]));
-    check!("empty index, empty pattern", Index::new().find_pattern(""), hits(0, &[]));
+    check!(
+        "empty index",
+        Index::new().find_pattern("abc"),
+        hits(0, &[])
+    );
+    check!(
+        "empty index, empty pattern",
+        Index::new().find_pattern(""),
+        hits(0, &[])
+    );
 }
 
 #[test]
@@ -106,7 +122,11 @@ fn matches_reading_every_page() {
             let mut want = hits(0, &[]);
             for (n, page) in pages.iter().enumerate() {
                 let text = fold(page);
-                let candidate = pieces.iter().all(|p| p.as_bytes().windows(3).all(|w| text.as_bytes().windows(3).any(|x| x == w)));
+                let candidate = pieces.iter().all(|p| {
+                    p.as_bytes()
+                        .windows(3)
+                        .all(|w| text.as_bytes().windows(3).any(|x| x == w))
+                });
                 if !candidate {
                     continue;
                 }
@@ -121,7 +141,11 @@ fn matches_reading_every_page() {
                 for byte in text.bytes() {
                     let mut next = vec![false; whole.len() + 1];
                     for (i, &p) in whole.iter().enumerate() {
-                        next[i + 1] = if p == b'*' { next[i] || reach[i + 1] } else { p == byte && reach[i] };
+                        next[i + 1] = if p == b'*' {
+                            next[i] || reach[i + 1]
+                        } else {
+                            p == byte && reach[i]
+                        };
                     }
                     reach = next;
                 }
@@ -129,7 +153,11 @@ fn matches_reading_every_page() {
                     want.pages.push(n as u32);
                 }
             }
-            check!(format!("pages {pages:?}, pattern {pattern:?}"), index.find_pattern(&pattern), want);
+            check!(
+                format!("pages {pages:?}, pattern {pattern:?}"),
+                index.find_pattern(&pattern),
+                want
+            );
         }
     }
 }

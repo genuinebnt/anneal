@@ -30,3 +30,7 @@ text = "`into_inner(self)` still runs `Drop` for the `Once`: set the state back 
 explanation = "The compare-exchange gives mutual exclusion for the write; Release/Acquire on READY gives visibility of what was written. Readers that see anything but READY never touch the slot. The reset guard is the panic story: without it a panicking initializer leaves RUNNING forever and every other caller spins. This is the shape of `std::sync::Once` and `OnceLock`, minus the futex parking."
 time = "O(1) after init"
 space = "O(1)"
+
+[miri]
+tests = ["miri_racers_share_one_value", "miri_value_reaches_a_reader_on_another_thread", "miri_into_inner_and_drop_free_everything"]
+seeds = 8

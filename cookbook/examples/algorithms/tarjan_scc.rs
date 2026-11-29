@@ -7,7 +7,7 @@
 //! An SCC is a maximal set of nodes that can all reach each other. Collapsing each SCC to one node always yields a DAG.
 //! Components of size > 1 (or a node with a self-edge) are the cycles. Tarjan does it in ONE DFS, O(V+E), using
 //! `index` (discovery order) and `low` (lowest index reachable). Here the DFS is ITERATIVE (explicit call stack) so deep
-//! graphs cannot overflow the stack (see stage 8). Components come out in reverse topological order of the condensation.
+//! graphs cannot overflow the stack. Components come out in reverse topological order of the condensation.
 //! Domain: module imports. Read: https://en.wikipedia.org/wiki/Tarjan%27s_strongly_connected_components_algorithm
 //! and petgraph's `tarjan_scc` https://docs.rs/petgraph/latest/petgraph/algo/fn.tarjan_scc.html
 fn tarjan(adj: &[Vec<usize>]) -> Vec<Vec<usize>> {

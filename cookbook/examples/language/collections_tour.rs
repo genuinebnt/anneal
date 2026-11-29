@@ -1,6 +1,6 @@
 //! RECIPE 44 (collections): Vec, HashMap, HashSet, BTreeMap, VecDeque: the methods that save you loops.
 //! LEVEL: simple
-//! Use in: every stage; choosing the right container is half of performance.   Run: cargo run --example collections_tour
+//! Use in: every program; choosing the right container is half of performance.   Run: cargo run --example collections_tour
 //! COMMON USES: choosing the right container: counting, grouping, deduping, sorted ranges, queues.
 #![allow(dead_code)]
 //!

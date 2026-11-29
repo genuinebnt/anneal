@@ -4,7 +4,12 @@ use solution::*;
 fn open(l: &mut Ledger<impl EventStore>, name: &str, balance: i64) {
     l.execute(name, CmdId::Client(1), &Command::Open).unwrap();
     if balance > 0 {
-        l.execute(name, CmdId::Client(2), &Command::Deposit { amount: balance }).unwrap();
+        l.execute(
+            name,
+            CmdId::Client(2),
+            &Command::Deposit { amount: balance },
+        )
+        .unwrap();
     }
 }
 
@@ -15,12 +20,25 @@ fn dep(stream: &str, amount: i64) -> (String, Command) {
 
 #[allow(dead_code)]
 fn spend(stream: &str, amount: i64) -> (String, Command) {
-    (stream.into(), Command::Withdraw { amount, reason: "r".into() })
+    (
+        stream.into(),
+        Command::Withdraw {
+            amount,
+            reason: "r".into(),
+        },
+    )
 }
 
 #[allow(dead_code)]
 fn send(stream: &str, to: &str, amount: i64) -> (String, Command) {
-    (stream.into(), Command::TransferOut { transfer: 1, to: to.into(), amount })
+    (
+        stream.into(),
+        Command::TransferOut {
+            transfer: 1,
+            to: to.into(),
+            amount,
+        },
+    )
 }
 
 /// Picks by a list; after the list ends, always the first. Writes down how many there were to pick from.
@@ -65,7 +83,15 @@ fn two_writers_who_load_together_collide() {
     check!("conflicts", report.conflicts, 1);
     check!("applied", report.applied, 2);
     check!("balance", l.load("ann").balance, 3);
-    check!("ids", l.store.read_all(1).iter().map(|s| s.cmd).collect::<Vec<_>>(), vec![command_id(0, 0), command_id(1, 0)]);
+    check!(
+        "ids",
+        l.store
+            .read_all(1)
+            .iter()
+            .map(|s| s.cmd)
+            .collect::<Vec<_>>(),
+        vec![command_id(0, 0), command_id(1, 0)]
+    );
 }
 
 #[test]
@@ -74,7 +100,18 @@ fn a_transfer_is_delivered_during_the_day() {
     let scripts = vec![vec![send("ann", "bo", 40), spend("ann", 500)]];
     let report = run_day(&mut l, &scripts, |_| 0).unwrap();
     check!("received", report.received, 1);
-    check!("refused", report.refused, vec![(0, 1, DomainError::Insufficient { have: 60, need: 500 })]);
+    check!(
+        "refused",
+        report.refused,
+        vec![(
+            0,
+            1,
+            DomainError::Insufficient {
+                have: 60,
+                need: 500
+            }
+        )]
+    );
     check!("bo", l.load("bo").balance, 40);
 }
 
@@ -91,8 +128,20 @@ fn the_choices_decide_the_order() {
     let order = |pick_last: bool| {
         let mut l = bank(&[("a", 0), ("b", 0)]);
         run_day(&mut l, &scripts, |n| if pick_last { n - 1 } else { 0 }).unwrap();
-        l.store.read_all(2).iter().map(|s| s.stream.clone()).collect::<Vec<_>>()
+        l.store
+            .read_all(2)
+            .iter()
+            .map(|s| s.stream.clone())
+            .collect::<Vec<_>>()
     };
-    check!("first listed", order(false), vec!["a".to_string(), "b".to_string()]);
-    check!("last listed", order(true), vec!["b".to_string(), "a".to_string()]);
+    check!(
+        "first listed",
+        order(false),
+        vec!["a".to_string(), "b".to_string()]
+    );
+    check!(
+        "last listed",
+        order(true),
+        vec!["b".to_string(), "a".to_string()]
+    );
 }

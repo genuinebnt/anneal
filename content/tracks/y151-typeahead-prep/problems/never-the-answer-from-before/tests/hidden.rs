@@ -1,8 +1,8 @@
 use solution::*;
 use std::cell::RefCell;
 use std::collections::HashMap;
+use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::Arc;
-use std::sync::mpsc::{Receiver, Sender, channel};
 use std::thread::{self, JoinHandle};
 
 #[test]
@@ -12,7 +12,11 @@ fn shared_between_threads() {
 }
 
 /// A thread whose work for `key` has begun and waits to be told to finish with `value`.
-fn held(shelf: &Arc<Shelf<u32, u32>>, key: u32, value: u32) -> (Sender<()>, JoinHandle<(u32, bool)>) {
+fn held(
+    shelf: &Arc<Shelf<u32, u32>>,
+    key: u32,
+    value: u32,
+) -> (Sender<()>, JoinHandle<(u32, bool)>) {
     let shelf = shelf.clone();
     let (began, has_begun) = channel::<()>();
     let (finish, may_finish): (Sender<()>, Receiver<()>) = channel();
@@ -47,7 +51,11 @@ fn two_pieces_of_old_work_for_one_key() {
     check!("a", a.join().unwrap(), (10, false));
     finish_b.send(()).unwrap();
     check!("b", b.join().unwrap(), (20, false));
-    check!("neither was stored", shelf.get_or_work_out(&1, || 30), (30, false));
+    check!(
+        "neither was stored",
+        shelf.get_or_work_out(&1, || 30),
+        (30, false)
+    );
 }
 
 #[test]
@@ -55,10 +63,18 @@ fn old_work_that_ends_last_does_not_replace_the_new_answer() {
     let shelf = Arc::new(Shelf::new());
     let (finish_old, old) = held(&shelf, 1, 10);
     shelf.changed(|&k| k == 1);
-    check!("new work while the old still runs", shelf.get_or_work_out(&1, || 11), (11, false));
+    check!(
+        "new work while the old still runs",
+        shelf.get_or_work_out(&1, || 11),
+        (11, false)
+    );
     finish_old.send(()).unwrap();
     old.join().unwrap();
-    check!("the new one stayed", shelf.get_or_work_out(&1, || 12), (11, true));
+    check!(
+        "the new one stayed",
+        shelf.get_or_work_out(&1, || 12),
+        (11, true)
+    );
 }
 
 #[test]
@@ -86,7 +102,15 @@ fn many_untouched_pieces_of_work_are_all_stored() {
     }
     for k in 0..8 {
         let touched = k == 3 || k == 5;
-        check!(format!("key {k}"), shelf.get_or_work_out(&k, || 999), if touched { (999, false) } else { (k * 10, true) });
+        check!(
+            format!("key {k}"),
+            shelf.get_or_work_out(&k, || 999),
+            if touched {
+                (999, false)
+            } else {
+                (k * 10, true)
+            }
+        );
     }
 }
 
@@ -95,7 +119,9 @@ fn a_panic_in_the_work_leaves_the_shelf_usable() {
     let shelf: Shelf<u32, u32> = Shelf::new();
     shelf.get_or_work_out(&2, || 20);
     for _ in 0..3 {
-        let broke = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| shelf.get_or_work_out(&1, || panic!("no data"))));
+        let broke = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            shelf.get_or_work_out(&1, || panic!("no data"))
+        }));
         check!("the panic reaches the caller", broke.is_err(), true);
     }
     shelf.changed(|&k| k == 1);
@@ -218,7 +244,10 @@ fn no_old_answer_once_a_change_has_finished() {
             done.store(version, SeqCst);
         }
         stop.store(true, SeqCst);
-        let wrong: Vec<String> = askers.into_iter().filter_map(|a| a.join().unwrap()).collect();
+        let wrong: Vec<String> = askers
+            .into_iter()
+            .filter_map(|a| a.join().unwrap())
+            .collect();
         check!("old answers served", wrong.first().cloned(), None);
     }
 }

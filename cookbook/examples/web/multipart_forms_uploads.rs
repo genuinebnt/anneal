@@ -1,6 +1,6 @@
 //! RECIPE 310 (web): form posts and file uploads: urlencoded + multipart/form-data parsed from scratch
 //! LEVEL: intermediate
-//! Use in: web stage (HTML forms, file upload endpoints, signed/untrusted input handling).   Run: cargo run --release --example multipart_forms_uploads
+//! Use in: web apps (HTML forms, file upload endpoints, signed/untrusted input handling).   Run: cargo run --release --example multipart_forms_uploads
 //!
 //! What: a real axum server with hand-written parsers, driven by a reqwest client that builds the multipart bytes
 //! itself (reqwest's own `multipart` feature is not enabled in this crate, and neither is axum's `Multipart`, which needs

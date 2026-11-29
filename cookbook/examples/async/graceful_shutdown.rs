@@ -1,6 +1,6 @@
 //! RECIPE 22 (async): graceful shutdown: stop accepting work, drain what is queued, then exit.
 //! LEVEL: intermediate
-//! Use in: worker pool / service stages.   Run: cargo run --example graceful_shutdown
+//! Use in: worker pools, long-running services.   Run: cargo run --example graceful_shutdown
 //! COMMON USES: servers and workers: finish accepted work before a restart or deploy instead of dropping it. This
 //! example sends the stop signal from `main`; it does not listen for operating system signals such as SIGTERM.
 //!

@@ -5,7 +5,7 @@
 ## Pipeline
 
 1. `pebble::syntax::parse` gives the AST and the comment side table (comments are not tokens).
-2. `fmt/build.rs` walks the AST **in source order** and builds a `Doc`.
+2. `fmt/build/` walks the AST **in source order** and builds a `Doc`.
 3. `fmt/doc.rs` prints the `Doc` at the target width.
 4. Safety net: the output is parsed again; if it has errors or a different comment count, `FormatError::Internal` is returned instead of damaged text.
 

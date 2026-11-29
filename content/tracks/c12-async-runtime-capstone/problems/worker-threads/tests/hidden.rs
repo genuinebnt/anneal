@@ -146,7 +146,9 @@ fn a_worker_that_slept_during_a_batch_move_is_woken() {
             x_released.recv().unwrap();
             probe::on_next_batch_move(move || {
                 release_y.send(()).unwrap();
-                moved_tx.send(asleep.recv_timeout(Duration::from_secs(5)).is_ok()).unwrap();
+                moved_tx
+                    .send(asleep.recv_timeout(Duration::from_secs(5)).is_ok())
+                    .unwrap();
             });
         });
         rt.spawn(async move {
@@ -172,10 +174,19 @@ fn a_worker_that_slept_during_a_batch_move_is_woken() {
         release_x.send(()).unwrap();
         let all_ran = rt.block_on(first);
         match moved.try_recv() {
-            Err(_) => panic!("no batch move was seen: take from the shared queue with the given `take_injected`"),
-            Ok(slept) => assert!(slept, "the idle worker did not go to sleep in the given `Gate`"),
+            Err(_) => panic!(
+                "no batch move was seen: take from the shared queue with the given `take_injected`"
+            ),
+            Ok(slept) => assert!(
+                slept,
+                "the idle worker did not go to sleep in the given `Gate`"
+            ),
         }
-        assert_eq!(all_ran, Ok(true), "a worker stayed asleep while tasks of a moved batch were waiting");
+        assert_eq!(
+            all_ran,
+            Ok(true),
+            "a worker stayed asleep while tasks of a moved batch were waiting"
+        );
     });
 }
 
@@ -199,7 +210,8 @@ fn work_arriving_while_everyone_sleeps_is_picked_up() {
 fn fifty_thousand_small_tasks() {
     let (sum, runs) = within(12, || {
         let rt = Runtime::new(4);
-        let runs: Arc<Vec<AtomicUsize>> = Arc::new((0..50_000).map(|_| AtomicUsize::new(0)).collect());
+        let runs: Arc<Vec<AtomicUsize>> =
+            Arc::new((0..50_000).map(|_| AtomicUsize::new(0)).collect());
         let handles: Vec<_> = (0..50_000)
             .map(|i| {
                 let runs = runs.clone();
@@ -221,7 +233,11 @@ fn fifty_thousand_small_tasks() {
         });
         (sum, runs.iter().all(|r| r.load(Ordering::SeqCst) == 1))
     });
-    check!("the sum, and each ran once", (sum, runs), (49_999 * 50_000 / 2, true));
+    check!(
+        "the sum, and each ran once",
+        (sum, runs),
+        (49_999 * 50_000 / 2, true)
+    );
 }
 
 #[test]
@@ -279,7 +295,10 @@ fn the_root_is_woken_from_any_thread_and_is_current() {
         let polls = AtomicUsize::new(0);
         let local = std::cell::Cell::new(0);
         let got = rt.block_on(async {
-            assert!(Handle::try_current().is_some(), "block_on must make the runtime current");
+            assert!(
+                Handle::try_current().is_some(),
+                "block_on must make the runtime current"
+            );
             let mut started = false;
             poll_fn(|cx| {
                 polls.fetch_add(1, Ordering::SeqCst);
@@ -302,7 +321,11 @@ fn the_root_is_woken_from_any_thread_and_is_current() {
             local.get()
         });
         assert_eq!(got, 7);
-        assert!(polls.load(Ordering::SeqCst) <= 3, "the root was polled {} times while waiting", polls.load(Ordering::SeqCst));
+        assert!(
+            polls.load(Ordering::SeqCst) <= 3,
+            "the root was polled {} times while waiting",
+            polls.load(Ordering::SeqCst)
+        );
         assert!(Handle::try_current().is_none());
     });
 }
@@ -374,7 +397,10 @@ fn an_earlier_sleep_overtakes_a_much_later_one() {
             assert!(seen[0] >= started);
             seen
         });
-        assert_eq!(ticks.windows(2).map(|w| w[1] - w[0]).collect::<Vec<_>>(), vec![ms(3); 3]);
+        assert_eq!(
+            ticks.windows(2).map(|w| w[1] - w[0]).collect::<Vec<_>>(),
+            vec![ms(3); 3]
+        );
     });
 }
 
@@ -400,7 +426,10 @@ fn drop_does_not_wait_for_queued_or_sleeping_work() {
         }
         std::thread::sleep(ms(10));
         drop(rt);
-        assert!(gone.iter().all(|g| g.load(Ordering::SeqCst)), "a future survived the runtime");
+        assert!(
+            gone.iter().all(|g| g.load(Ordering::SeqCst)),
+            "a future survived the runtime"
+        );
         for h in &mut handles {
             assert_eq!(poll_once(h), Poll::Ready(Err(JoinError::Cancelled)));
         }
@@ -426,9 +455,12 @@ fn drop_waits_for_the_poll_in_progress_and_destroys_the_queued() {
         let queued: Vec<_> = (0..200)
             .map(|_| {
                 let (seen, guard) = flag();
-                (seen, rt.spawn(async move {
-                    let _guard = guard;
-                }))
+                (
+                    seen,
+                    rt.spawn(async move {
+                        let _guard = guard;
+                    }),
+                )
             })
             .collect();
         release.send(()).unwrap();
@@ -497,7 +529,8 @@ fn destructors_see_the_runtime_and_may_spawn() {
     }
     impl Drop for SpawnOnDrop {
         fn drop(&mut self) {
-            self.current.store(Handle::try_current().is_some(), Ordering::SeqCst);
+            self.current
+                .store(Handle::try_current().is_some(), Ordering::SeqCst);
             let guard = DropFlag(self.child_gone.clone());
             if Handle::try_current().is_some() {
                 drop(spawn(async move {
@@ -511,7 +544,10 @@ fn destructors_see_the_runtime_and_may_spawn() {
         let rt = Runtime::new(2);
         let current = Arc::new(AtomicBool::new(false));
         let child_gone = Arc::new(AtomicBool::new(false));
-        let probe = SpawnOnDrop { current: current.clone(), child_gone: child_gone.clone() };
+        let probe = SpawnOnDrop {
+            current: current.clone(),
+            child_gone: child_gone.clone(),
+        };
         let keep = Arc::new(Mutex::new(Vec::new()));
         let (_, guard) = flag();
         let k = keep.clone();
@@ -523,9 +559,16 @@ fn destructors_see_the_runtime_and_may_spawn() {
             std::thread::yield_now();
         }
         drop(rt);
-        (current.load(Ordering::SeqCst), child_gone.load(Ordering::SeqCst))
+        (
+            current.load(Ordering::SeqCst),
+            child_gone.load(Ordering::SeqCst),
+        )
     });
-    check!("(current during the destructor, its child destroyed)", seen, (true, true));
+    check!(
+        "(current during the destructor, its child destroyed)",
+        seen,
+        (true, true)
+    );
 }
 
 #[test]
@@ -561,7 +604,11 @@ fn the_worker_threads_have_exited_after_drop() {
         drop(rt);
         exits.load(Ordering::SeqCst)
     });
-    check!("workers that had run their exit code when drop returned", exited, 4);
+    check!(
+        "workers that had run their exit code when drop returned",
+        exited,
+        4
+    );
 }
 
 #[test]

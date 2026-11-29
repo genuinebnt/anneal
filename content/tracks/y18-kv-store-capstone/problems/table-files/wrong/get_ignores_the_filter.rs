@@ -423,7 +423,9 @@ impl SsTable {
 
     /// `None`: this table says nothing about the key. `Some(None)`: it says the key was deleted.
     pub fn get(&self, key: &[u8]) -> Result<Option<Option<Vec<u8>>>> {
-        let before = self.index.partition_point(|(first, _)| first.as_slice() <= key);
+        let before = self
+            .index
+            .partition_point(|(first, _)| first.as_slice() <= key);
         if before == 0 {
             return Ok(None);
         }

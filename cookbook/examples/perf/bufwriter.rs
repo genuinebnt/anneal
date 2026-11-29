@@ -1,6 +1,6 @@
 //! RECIPE 06 (perf): buffered output (and why `println!` in a loop is slow).
 //! LEVEL: simple
-//! Use in: stages 6 and 8.   Run: cargo run --release --example bufwriter
+//! Use in: CLIs that print many lines, large outputs.   Run: cargo run --release --example bufwriter
 //! COMMON USES: log writers, CLI output, file exporters: buffering turns millions of syscalls into thousands.
 //!
 //! Pattern: each unbuffered write is a syscall. `BufWriter` batches them. For stdout, also take

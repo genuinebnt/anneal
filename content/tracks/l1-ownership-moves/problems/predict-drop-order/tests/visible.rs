@@ -15,7 +15,11 @@ fn prediction_matches_the_run() {
 
 #[test]
 fn twelve_names() {
-    check!("names filled in", PREDICTED.iter().filter(|n| **n != "?").count(), 12);
+    check!(
+        "names filled in",
+        PREDICTED.iter().filter(|n| **n != "?").count(),
+        12
+    );
 }
 
 #[test]

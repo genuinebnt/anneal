@@ -56,7 +56,9 @@ fn slow_find(ast: &Ast, text: &str) -> Option<(usize, usize)> {
 #[allow(dead_code)]
 fn random_pattern(rng: &mut Rng, depth: u32) -> String {
     if depth == 0 || rng.below(5) == 0 {
-        let atom = *rng.pick(&["a", "a", "b", "b", "c", ".", "[ab]", "[^a]", "[a-b]", r"\w", "^", "$", "()"]);
+        let atom = *rng.pick(&[
+            "a", "a", "b", "b", "c", ".", "[ab]", "[^a]", "[a-b]", r"\w", "^", "$", "()",
+        ]);
         return if rng.below(3) == 0 {
             format!("{atom}{}", rng.pick(&["*", "+", "?"]))
         } else {
@@ -95,9 +97,21 @@ fn a_match_can_stop_accepting_and_accept_again() {
 
 #[test]
 fn a_longer_match_that_fails_late_falls_back() {
-    check!("ab|abcdef on abcdex", find("ab|abcdef", "abcdex"), Some((0, 2)));
-    check!("an earlier start that finishes late wins", find("abcde|c", "abcde"), Some((0, 5)));
-    check!("an earlier start that never finishes does not", find("abcdx|c", "abcde"), Some((2, 3)));
+    check!(
+        "ab|abcdef on abcdex",
+        find("ab|abcdef", "abcdex"),
+        Some((0, 2))
+    );
+    check!(
+        "an earlier start that finishes late wins",
+        find("abcde|c", "abcde"),
+        Some((0, 5))
+    );
+    check!(
+        "an earlier start that never finishes does not",
+        find("abcdx|c", "abcde"),
+        Some((2, 3))
+    );
 }
 
 #[test]
@@ -113,11 +127,23 @@ fn random_searches_agree_with_the_tree() {
             let want = slow_find(&tree, &text);
             inside += u32::from(want.is_some_and(|(s, _)| s > 0));
             none += u32::from(want.is_none());
-            check!(format!("find {pattern:?} in {text:?}"), re.find(&text), want);
-            check!(format!("is_match {pattern:?} on {text:?}"), re.is_match(&text), slow_is_match(&tree, &text));
+            check!(
+                format!("find {pattern:?} in {text:?}"),
+                re.find(&text),
+                want
+            );
+            check!(
+                format!("is_match {pattern:?} on {text:?}"),
+                re.is_match(&text),
+                slow_is_match(&tree, &text)
+            );
         }
     }
-    check!(format!("the comparison is not trivial: {inside} later starts, {none} misses"), inside > 300 && none > 1000, true);
+    check!(
+        format!("the comparison is not trivial: {inside} later starts, {none} misses"),
+        inside > 300 && none > 1000,
+        true
+    );
 }
 
 #[test]
@@ -129,16 +155,35 @@ fn newlines_are_ordinary_characters() {
 
 #[test]
 fn anchors_decided_by_the_real_text() {
-    check!("a start anchor in the second branch", find("zz|^a", "ba zz"), Some((3, 5)));
-    check!("an empty match only at the end", find("$|zz", "abc"), Some((3, 3)));
-    check!("both anchors need an empty text", (find("^$", "a"), find("^$", "")), (None, Some((0, 0))));
+    check!(
+        "a start anchor in the second branch",
+        find("zz|^a", "ba zz"),
+        Some((3, 5))
+    );
+    check!(
+        "an empty match only at the end",
+        find("$|zz", "abc"),
+        Some((3, 3))
+    );
+    check!(
+        "both anchors need an empty text",
+        (find("^$", "a"), find("^$", "")),
+        (None, Some((0, 0)))
+    );
 }
 
 #[test]
 fn one_regex_answers_many_times() {
     let re = Regex::new("b+c").unwrap();
-    let got: Vec<_> = ["abbc", "bc", "cb", "abbc"].iter().map(|t| re.find(t)).collect();
-    check!("four searches", got, vec![Some((1, 4)), Some((0, 2)), None, Some((1, 4))]);
+    let got: Vec<_> = ["abbc", "bc", "cb", "abbc"]
+        .iter()
+        .map(|t| re.find(t))
+        .collect();
+    check!(
+        "four searches",
+        got,
+        vec![Some((1, 4)), Some((0, 2)), None, Some((1, 4))]
+    );
 }
 
 #[test]
@@ -152,5 +197,9 @@ fn attempts_that_die_at_once_cost_little() {
 fn the_pattern_that_blows_up_other_engines() {
     let a = "a".repeat(1000);
     check!("(a*)*b in a^1000", find("(a*)*b", &a), None);
-    check!("(a*)*b in a^1000 b", find("(a*)*b", &(a + "b")), Some((0, 1001)));
+    check!(
+        "(a*)*b in a^1000 b",
+        find("(a*)*b", &(a + "b")),
+        Some((0, 1001))
+    );
 }

@@ -15,7 +15,10 @@ type Log = Arc<Mutex<Vec<u32>>>;
 fn add(pool: &Arc<Pool>, log: &Log, id: u32) {
     let log = log.clone();
     let scheduler: Arc<dyn Schedule> = pool.clone();
-    drop(spawn_on(&scheduler, async move { log.lock().unwrap().push(id) }));
+    drop(spawn_on(
+        &scheduler,
+        async move { log.lock().unwrap().push(id) },
+    ));
 }
 
 /// Adds from a thread that has entered no worker.
@@ -59,7 +62,11 @@ fn own_work_comes_before_shared_work() {
     let mut w = workers[0].enter();
     add(&pool, &log, 1); // own
     add(&pool, &log, 2);
-    check!("own queue first, in order", drain(&mut w, &log), vec![1, 2, 100]);
+    check!(
+        "own queue first, in order",
+        drain(&mut w, &log),
+        vec![1, 2, 100]
+    );
 }
 
 #[test]

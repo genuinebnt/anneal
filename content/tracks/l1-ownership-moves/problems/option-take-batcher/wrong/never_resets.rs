@@ -5,7 +5,10 @@ pub struct Batcher {
 
 impl Batcher {
     pub fn new(size: usize) -> Self {
-        Batcher { current: None, size }
+        Batcher {
+            current: None,
+            size,
+        }
     }
 
     pub fn push(&mut self, value: u32) -> Option<Vec<u32>> {

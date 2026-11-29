@@ -27,22 +27,42 @@ fn an_empty_index() {
 fn two_nots_cancel() {
     let i = index(&["a", "b", "a b"]);
     check!("NOT NOT a", i.matches(&not(not(w("a")))), vec![0, 2]);
-    check!("NOT a NOT b", i.matches(&Expr::And(vec![not(w("a")), not(w("b"))])), Vec::<u32>::new());
-    check!("NOT a OR NOT b", i.matches(&Expr::Or(vec![not(w("a")), not(w("b"))])), vec![0, 1]);
+    check!(
+        "NOT a NOT b",
+        i.matches(&Expr::And(vec![not(w("a")), not(w("b"))])),
+        Vec::<u32>::new()
+    );
+    check!(
+        "NOT a OR NOT b",
+        i.matches(&Expr::Or(vec![not(w("a")), not(w("b"))])),
+        vec![0, 1]
+    );
 }
 
 #[test]
 fn each_page_once() {
     let i = index(&["a b c", "c", "b"]);
-    check!("a OR b OR c OR a", i.matches(&Expr::Or(vec![w("a"), w("b"), w("c"), w("a")])), vec![0, 1, 2]);
+    check!(
+        "a OR b OR c OR a",
+        i.matches(&Expr::Or(vec![w("a"), w("b"), w("c"), w("a")])),
+        vec![0, 1, 2]
+    );
     check!("a a", i.matches(&Expr::And(vec![w("a"), w("a")])), vec![0]);
 }
 
 #[test]
 fn an_unknown_word() {
     let i = index(&["a", "b"]);
-    check!("a zzz", i.matches(&Expr::And(vec![w("a"), w("zzz")])), Vec::<u32>::new());
-    check!("a OR zzz", i.matches(&Expr::Or(vec![w("zzz"), w("a")])), vec![0]);
+    check!(
+        "a zzz",
+        i.matches(&Expr::And(vec![w("a"), w("zzz")])),
+        Vec::<u32>::new()
+    );
+    check!(
+        "a OR zzz",
+        i.matches(&Expr::Or(vec![w("zzz"), w("a")])),
+        vec![0]
+    );
 }
 
 #[test]
@@ -62,11 +82,18 @@ fn a_very_wide_query() {
 const VOCAB: [&str; 6] = ["cast", "broadcast", "memory", "order", "ordering", "pin"];
 
 fn random(rng: &mut anneal_prelude::Rng, depth: usize) -> Expr {
-    let pick = if depth == 0 { rng.below(4) } else { rng.below(8) };
+    let pick = if depth == 0 {
+        rng.below(4)
+    } else {
+        rng.below(8)
+    };
     match pick {
         0 => w(*rng.pick(&VOCAB)),
         1 => Expr::Phrase((0..2).map(|_| rng.pick(&VOCAB).to_string()).collect()),
-        2 => Expr::Pattern(rng.pick(&["*cast*", "ord*ring", "*in*", "ry me", "road"]).to_string()),
+        2 => Expr::Pattern(
+            rng.pick(&["*cast*", "ord*ring", "*in*", "ry me", "road"])
+                .to_string(),
+        ),
         3 => {
             if rng.below(4) == 0 {
                 Expr::Nothing
@@ -118,7 +145,10 @@ fn matches_deciding_one_page_at_a_time() {
             let batch: Vec<String> = (0..rng.below(6))
                 .map(|_| {
                     let n = rng.below(6);
-                    (0..n).map(|_| *rng.pick(&VOCAB)).collect::<Vec<_>>().join(" ")
+                    (0..n)
+                        .map(|_| *rng.pick(&VOCAB))
+                        .collect::<Vec<_>>()
+                        .join(" ")
                 })
                 .collect();
             let refs: Vec<&str> = batch.iter().map(String::as_str).collect();
@@ -132,7 +162,11 @@ fn matches_deciding_one_page_at_a_time() {
                 .filter(|&p| fits(&query, &tokenize(&pages[p]), &pages[p]))
                 .map(|p| p as u32)
                 .collect();
-            check!(format!("pages {pages:?}, query {query:?}"), index.matches(&query), want);
+            check!(
+                format!("pages {pages:?}, query {query:?}"),
+                index.matches(&query),
+                want
+            );
         }
     }
 }
@@ -151,7 +185,15 @@ fn common_words_over_many_pages() {
         index.add_batch(&pages);
     }
     // 501 pages have beta, none of them gamma; every page has beta or gamma; 499 lack beta
-    for (query, want) in [("alpha beta NOT gamma", 501), ("beta OR gamma", 1_000), ("alpha NOT beta", 499)] {
-        check!(query, index.matches(&parse_query(query).expect("good")).len(), want);
+    for (query, want) in [
+        ("alpha beta NOT gamma", 501),
+        ("beta OR gamma", 1_000),
+        ("alpha NOT beta", 499),
+    ] {
+        check!(
+            query,
+            index.matches(&parse_query(query).expect("good")).len(),
+            want
+        );
     }
 }

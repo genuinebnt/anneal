@@ -5,17 +5,22 @@ use std::time::Duration;
 
 #[allow(dead_code)]
 pub fn run<F: std::future::Future>(f: F) -> F::Output {
-    tokio::runtime::Builder::new_current_thread().enable_time().start_paused(true).build().unwrap().block_on(f)
+    tokio::runtime::Builder::new_current_thread()
+        .enable_time()
+        .start_paused(true)
+        .build()
+        .unwrap()
+        .block_on(f)
 }
 
 #[allow(unused_imports)]
-use axum::Router;
-#[allow(unused_imports)]
-use axum::body::{Body, to_bytes};
+use axum::body::{to_bytes, Body};
 #[allow(unused_imports)]
 use axum::http::{HeaderMap, Request};
 #[allow(unused_imports)]
-use serde_json::{Value, json};
+use axum::Router;
+#[allow(unused_imports)]
+use serde_json::{json, Value};
 #[allow(unused_imports)]
 use tower::ServiceExt;
 
@@ -33,12 +38,20 @@ impl Reply {
     }
 
     pub fn header(&self, name: &str) -> Option<String> {
-        self.headers.get(name).map(|v| String::from_utf8_lossy(v.as_bytes()).into_owned())
+        self.headers
+            .get(name)
+            .map(|v| String::from_utf8_lossy(v.as_bytes()).into_owned())
     }
 
     /// (status, error code)
     pub fn error(&self) -> (u16, String) {
-        (self.status, self.json()["error"]["code"].as_str().unwrap_or("<no error code>").to_string())
+        (
+            self.status,
+            self.json()["error"]["code"]
+                .as_str()
+                .unwrap_or("<no error code>")
+                .to_string(),
+        )
     }
 }
 
@@ -48,7 +61,13 @@ pub fn failure(status: u16, code: &str) -> (u16, String) {
 }
 
 #[allow(dead_code)]
-pub async fn send(app: &Router, method: &str, uri: &str, headers: &[(&str, &str)], body: &str) -> Reply {
+pub async fn send(
+    app: &Router,
+    method: &str,
+    uri: &str,
+    headers: &[(&str, &str)],
+    body: &str,
+) -> Reply {
     let mut request = Request::builder().method(method).uri(uri);
     for (name, value) in headers {
         request = request.header(*name, *value);
@@ -59,9 +78,15 @@ pub async fn send(app: &Router, method: &str, uri: &str, headers: &[(&str, &str)
         let status = response.status().as_u16();
         let headers = response.headers().clone();
         let bytes = to_bytes(response.into_body(), 1 << 22).await.unwrap();
-        Reply { status, headers, body: String::from_utf8_lossy(&bytes).into_owned() }
+        Reply {
+            status,
+            headers,
+            body: String::from_utf8_lossy(&bytes).into_owned(),
+        }
     };
-    tokio::time::timeout(std::time::Duration::from_secs(3600), exchange).await.expect("the response did not finish")
+    tokio::time::timeout(std::time::Duration::from_secs(3600), exchange)
+        .await
+        .expect("the response did not finish")
 }
 
 #[allow(dead_code)]
@@ -81,7 +106,13 @@ pub fn job_json(source: &str, work_ms: u64) -> String {
 
 #[allow(dead_code)]
 pub fn spec(source: &str, work_ms: u64) -> Spec {
-    Spec { source: source.to_string(), width: 10, height: 20, format: "png".to_string(), work_ms }
+    Spec {
+        source: source.to_string(),
+        width: 10,
+        height: 20,
+        format: "png".to_string(),
+        work_ms,
+    }
 }
 
 #[allow(unused_imports)]
@@ -93,7 +124,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 #[allow(unused_imports)]
 use std::sync::{Arc, Mutex};
 #[allow(unused_imports)]
-use tokio::time::{Instant, sleep};
+use tokio::time::{sleep, Instant};
 
 #[allow(dead_code)]
 pub fn ms(n: u64) -> Duration {
@@ -136,7 +167,13 @@ pub type Work = Pin<Box<dyn Future<Output = Result<String, String>> + Send>>;
 #[allow(clippy::new_without_default)]
 impl Probe {
     pub fn new() -> Self {
-        Probe { zero: Instant::now(), calls: Default::default(), finished: Default::default(), alive: Default::default(), peak: Default::default() }
+        Probe {
+            zero: Instant::now(),
+            calls: Default::default(),
+            finished: Default::default(),
+            alive: Default::default(),
+            peak: Default::default(),
+        }
     }
 
     pub fn work(&self) -> impl Fn(Spec) -> Work + Send + Sync + 'static + use<> {
@@ -195,7 +232,11 @@ pub fn service(limit: usize) -> (JobService, Probe) {
 #[allow(dead_code)]
 /// Submits a new job and returns its id.
 pub fn add(service: &JobService, source: &str, work_ms: u64) -> u64 {
-    service.submit(source, spec(source, work_ms)).expect("accepted").0.id
+    service
+        .submit(source, spec(source, work_ms))
+        .expect("accepted")
+        .0
+        .id
 }
 
 #[allow(dead_code)]
@@ -217,7 +258,13 @@ pub fn ending(service: &JobService, id: u64) -> (Status, Option<String>, Option<
 
 #[allow(dead_code)]
 pub fn history(service: &JobService, id: u64) -> Vec<&'static str> {
-    service.store().events(id, 0).expect("the job exists").iter().map(|e| e.name).collect()
+    service
+        .store()
+        .events(id, 0)
+        .expect("the job exists")
+        .iter()
+        .map(|e| e.name)
+        .collect()
 }
 
 #[allow(unused_imports)]
@@ -252,8 +299,16 @@ pub enum Got {
 #[allow(dead_code)]
 /// The event the service sends for entry `id` of `job`.
 pub fn event(job: u64, id: u64, status: &str) -> Got {
-    let name = if status == "running" { "started" } else { status };
-    Got::Event(id, format!("job.{name}"), json!({"job_id": job, "status": status}))
+    let name = if status == "running" {
+        "started"
+    } else {
+        status
+    };
+    Got::Event(
+        id,
+        format!("job.{name}"),
+        json!({"job_id": job, "status": status}),
+    )
 }
 
 #[allow(dead_code)]
@@ -262,9 +317,24 @@ pub async fn listen(app: &Router, job: u64, last_event_id: Option<&str>) -> Clie
     if let Some(last) = last_event_id {
         request = request.header("last-event-id", last);
     }
-    let response = tokio::time::timeout(Duration::from_millis(5), app.clone().oneshot(request.body(Body::empty()).unwrap())).await.expect("no response: it must not wait for the job").unwrap();
-    let content_type = response.headers().get("content-type").map(|v| v.to_str().unwrap().to_string()).unwrap_or_default();
-    Client { status: response.status().as_u16(), content_type, body: response.into_body().into_data_stream(), buffer: String::new() }
+    let response = tokio::time::timeout(
+        Duration::from_millis(5),
+        app.clone().oneshot(request.body(Body::empty()).unwrap()),
+    )
+    .await
+    .expect("no response: it must not wait for the job")
+    .unwrap();
+    let content_type = response
+        .headers()
+        .get("content-type")
+        .map(|v| v.to_str().unwrap().to_string())
+        .unwrap_or_default();
+    Client {
+        status: response.status().as_u16(),
+        content_type,
+        body: response.into_body().into_data_stream(),
+        buffer: String::new(),
+    }
 }
 
 #[allow(dead_code)]
@@ -278,7 +348,9 @@ impl Client {
             match tokio::time::timeout(wait, self.body.next()).await {
                 Err(_) => return Err(Silent),
                 Ok(None) => return Ok(None),
-                Ok(Some(bytes)) => self.buffer.push_str(std::str::from_utf8(&bytes.expect("body error")).expect("utf-8")),
+                Ok(Some(bytes)) => self
+                    .buffer
+                    .push_str(std::str::from_utf8(&bytes.expect("body error")).expect("utf-8")),
             }
         }
     }
@@ -291,7 +363,10 @@ impl Client {
                 Ok(Some(text)) => text,
             };
             let (mut id, mut name, mut data) = (None, None, None);
-            for line in text.lines().filter(|l| !l.is_empty() && !l.starts_with(':')) {
+            for line in text
+                .lines()
+                .filter(|l| !l.is_empty() && !l.starts_with(':'))
+            {
                 let (field, value) = line.split_once(':').unwrap_or((line, ""));
                 let value = value.strip_prefix(' ').unwrap_or(value).to_string();
                 match field {
@@ -339,9 +414,25 @@ fn failures_and_cancels_end_the_stream() {
         let mut failing = listen(&app, 1, None).await;
         let mut cancelled = listen(&app, 2, None).await;
         sleep(ms(600)).await;
-        check!("a failing job", failing.rest().await, vec![event(1, 1, "queued"), event(1, 2, "running"), event(1, 3, "failed")]);
+        check!(
+            "a failing job",
+            failing.rest().await,
+            vec![
+                event(1, 1, "queued"),
+                event(1, 2, "running"),
+                event(1, 3, "failed")
+            ]
+        );
         let _ = s.store().cancel(2);
-        check!("a cancelled job", cancelled.rest().await, vec![event(2, 1, "queued"), event(2, 2, "running"), event(2, 3, "cancelled")]);
+        check!(
+            "a cancelled job",
+            cancelled.rest().await,
+            vec![
+                event(2, 1, "queued"),
+                event(2, 2, "running"),
+                event(2, 3, "cancelled")
+            ]
+        );
     });
 }
 
@@ -349,7 +440,11 @@ fn failures_and_cancels_end_the_stream() {
 fn an_id_that_does_not_decode() {
     run(async {
         let (s, _) = service(1);
-        check!("GET /v1/jobs/%FF/events", get(&router(s), "/v1/jobs/%FF/events").await.error(), failure(404, "job_not_found"));
+        check!(
+            "GET /v1/jobs/%FF/events",
+            get(&router(s), "/v1/jobs/%FF/events").await.error(),
+            failure(404, "job_not_found")
+        );
     });
 }
 
@@ -362,9 +457,16 @@ fn rubbish_in_last_event_id_means_zero() {
         let app = router(s);
         for rubbish in ["", "abc", "-1", "2.5", "99999999999999999999"] {
             let got = listen(&app, 1, Some(rubbish)).await.rest().await;
-            check!(format!("Last-Event-ID {rubbish:?}: number of events"), got.len(), 3);
+            check!(
+                format!("Last-Event-ID {rubbish:?}: number of events"),
+                got.len(),
+                3
+            );
         }
-        let got = listen(&app, 1, Some("18446744073709551615")).await.rest().await;
+        let got = listen(&app, 1, Some("18446744073709551615"))
+            .await
+            .rest()
+            .await;
         check!("Last-Event-ID u64::MAX", got, vec![]);
     });
 }
@@ -377,8 +479,16 @@ fn ahead_of_a_live_job() {
         settle().await;
         let app = router(s);
         let mut c = listen(&app, 1, Some("2")).await;
-        check!("nothing above 2 yet", c.read_within(ms(10)).await, Got::Quiet);
-        check!("only the third entry", c.rest().await, vec![event(1, 3, "succeeded")]);
+        check!(
+            "nothing above 2 yet",
+            c.read_within(ms(10)).await,
+            Got::Quiet
+        );
+        check!(
+            "only the third entry",
+            c.rest().await,
+            vec![event(1, 3, "succeeded")]
+        );
     });
 }
 
@@ -390,7 +500,11 @@ fn each_event_comes_as_it_happens() {
         let mut c = listen(&router(s.clone()), 1, None).await;
         check!("queued", c.read().await, event(1, 1, "queued"));
         check!("running", c.read().await, event(1, 2, "running"));
-        check!("then quiet while the work goes on", c.read().await, Got::Quiet);
+        check!(
+            "then quiet while the work goes on",
+            c.read().await,
+            Got::Quiet
+        );
     });
 }
 
@@ -403,8 +517,15 @@ fn quiet_streams_send_comments() {
         c.read().await;
         c.read().await;
         for round in 0..3 {
-            let got = c.block(ms(15_100)).await.map(|b| b.map(|b| b.lines().all(|l| l.is_empty() || l.starts_with(':'))));
-            check!(format!("quiet period {round}: a comment within 15 s"), got, Ok(Some(true)));
+            let got = c
+                .block(ms(15_100))
+                .await
+                .map(|b| b.map(|b| b.lines().all(|l| l.is_empty() || l.starts_with(':'))));
+            check!(
+                format!("quiet period {round}: a comment within 15 s"),
+                got,
+                Ok(Some(true))
+            );
         }
     });
 }
@@ -436,7 +557,15 @@ fn a_late_reader_misses_nothing() {
         let mut c = listen(&router(s.clone()), 1, None).await;
         // Everything happens before the first read of the body.
         sleep(ms(100)).await;
-        check!("read afterwards", c.rest().await, vec![event(1, 1, "queued"), event(1, 2, "running"), event(1, 3, "succeeded")]);
+        check!(
+            "read afterwards",
+            c.rest().await,
+            vec![
+                event(1, 1, "queued"),
+                event(1, 2, "running"),
+                event(1, 3, "succeeded")
+            ]
+        );
     });
 }
 
@@ -449,8 +578,24 @@ fn streams_belong_to_their_job() {
         let app = router(s);
         let mut second = listen(&app, 2, None).await;
         let mut first = listen(&app, 1, None).await;
-        check!("job 1", first.rest().await, vec![event(1, 1, "queued"), event(1, 2, "running"), event(1, 3, "succeeded")]);
-        check!("job 2", second.rest().await, vec![event(2, 1, "queued"), event(2, 2, "running"), event(2, 3, "succeeded")]);
+        check!(
+            "job 1",
+            first.rest().await,
+            vec![
+                event(1, 1, "queued"),
+                event(1, 2, "running"),
+                event(1, 3, "succeeded")
+            ]
+        );
+        check!(
+            "job 2",
+            second.rest().await,
+            vec![
+                event(2, 1, "queued"),
+                event(2, 2, "running"),
+                event(2, 3, "succeeded")
+            ]
+        );
     });
 }
 
@@ -463,7 +608,11 @@ fn a_change_made_through_the_store_is_followed() {
         let mut c = listen(&router(s.clone()), 2, Some("1")).await;
         check!("quiet", c.read().await, Got::Quiet);
         s.store().finish(2, Outcome::Cancelled);
-        check!("woken by finish", c.rest().await, vec![event(2, 2, "cancelled")]);
+        check!(
+            "woken by finish",
+            c.rest().await,
+            vec![event(2, 2, "cancelled")]
+        );
     });
 }
 
@@ -492,8 +641,24 @@ fn random_listeners_get_exactly_the_rest() {
             sleep(ms(join_at)).await;
             let mut c = listen(&router(s.clone()), 2, Some(&last.to_string())).await;
             let got = c.rest().await;
-            check!(format!("{shown}: the job ended"), status(&s, 2).is_final(), true);
-            let want: Vec<Got> = s.store().events(2, last).unwrap().into_iter().map(|e| Got::Event(e.id, e.name.to_string(), serde_json::from_str(&e.data).unwrap())).collect();
+            check!(
+                format!("{shown}: the job ended"),
+                status(&s, 2).is_final(),
+                true
+            );
+            let want: Vec<Got> = s
+                .store()
+                .events(2, last)
+                .unwrap()
+                .into_iter()
+                .map(|e| {
+                    Got::Event(
+                        e.id,
+                        e.name.to_string(),
+                        serde_json::from_str(&e.data).unwrap(),
+                    )
+                })
+                .collect();
             check!(shown, got, want);
         });
     }
@@ -514,14 +679,34 @@ fn a_queued_job_with_a_cancel_takes_any_finish() {
         store.finish(2, Outcome::Failed("boom".into())),
         store.finish(3, Outcome::Cancelled),
     );
-    check!("finish of three queued jobs after a cancel: (success, failure, cancel)", finished, (true, true, true));
+    check!(
+        "finish of three queued jobs after a cancel: (success, failure, cancel)",
+        finished,
+        (true, true, true)
+    );
     for id in 1..=3 {
         let job = store.get(id).unwrap();
-        check!(format!("job {id}: (status, output, error)"), (job.status, job.output, job.error), (Status::Cancelled, None, None));
+        check!(
+            format!("job {id}: (status, output, error)"),
+            (job.status, job.output, job.error),
+            (Status::Cancelled, None, None)
+        );
     }
-    let names: Vec<_> = store.events(1, 0).unwrap().into_iter().map(|e| e.name).collect();
+    let names: Vec<_> = store
+        .events(1, 0)
+        .unwrap()
+        .into_iter()
+        .map(|e| e.name)
+        .collect();
     check!("job 1 history", names, vec!["job.queued", "job.cancelled"]);
-    check!("a queued job without a cancel still refuses a success", { store.submit("d", spec("d", 1)).unwrap(); store.finish(4, Outcome::Succeeded("x".into())) }, false);
+    check!(
+        "a queued job without a cancel still refuses a success",
+        {
+            store.submit("d", spec("d", 1)).unwrap();
+            store.finish(4, Outcome::Succeeded("x".into()))
+        },
+        false
+    );
 }
 
 #[test]
@@ -551,7 +736,18 @@ fn news_right_after_a_look_still_reaches_the_follower() {
             }
         });
         let mut c = listen(&router(s.clone()), 2, Some("1")).await;
-        check!("Last-Event-ID 1 on queued job 2, cancelled right after the follower's first look", c.rest().await, vec![event(2, 2, "cancelled")]);
-        check!("the hook was called (at least once, with no lock held)", (looks.load(Ordering::SeqCst) > 0, stuck.load(Ordering::SeqCst)), (true, false));
+        check!(
+            "Last-Event-ID 1 on queued job 2, cancelled right after the follower's first look",
+            c.rest().await,
+            vec![event(2, 2, "cancelled")]
+        );
+        check!(
+            "the hook was called (at least once, with no lock held)",
+            (
+                looks.load(Ordering::SeqCst) > 0,
+                stuck.load(Ordering::SeqCst)
+            ),
+            (true, false)
+        );
     });
 }

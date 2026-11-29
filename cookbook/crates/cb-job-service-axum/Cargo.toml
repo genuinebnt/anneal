@@ -1,0 +1,29 @@
+[package]
+name = "cb-job-service-axum"
+version = "0.1.0"
+edition = "2024"
+description = "An in-process image-resize job service on axum: idempotency keys, cursor pagination, workers with a semaphore, panic isolation, cancellation, SSE replay and graceful shutdown."
+publish = false
+
+[lib]
+name = "job_service_axum"
+
+[dependencies]
+axum = "0.8"
+futures-util = "0.3"
+http-body-util = "0.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time"] }
+tower = { version = "0.5", features = ["util"] }
+tracing = "0.1"
+tracing-subscriber = "0.3"
+
+# This crate was split from the single example file examples/capstones/job_service_axum.rs. The cookbook's tools
+# (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's address
+# stay the same.
+[package.metadata.cookbook]
+example = "job_service_axum"
+chapter = "capstones"
+study_keep = ["src/scenarios.rs", "src/client.rs"]   # the checks drive the service through these: --blank keeps them

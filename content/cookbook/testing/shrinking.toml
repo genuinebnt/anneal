@@ -12,7 +12,7 @@ code = ["examples/dev_tools/shrinking.rs"]
 [[sections]]
 heading = "Where you would use it"
 body = """
-testing invariants (stage 7 onwards).
+testing invariants over generated inputs.
 """
 
 [[sections]]

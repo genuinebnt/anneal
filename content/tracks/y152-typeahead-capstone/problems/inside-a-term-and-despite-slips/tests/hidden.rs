@@ -10,7 +10,9 @@ fn table(a: &[char], b: &[char]) -> usize {
             d[i][j] = if i == 0 || j == 0 {
                 i + j
             } else {
-                let mut best = (d[i - 1][j - 1] + usize::from(a[i - 1] != b[j - 1])).min(d[i - 1][j] + 1).min(d[i][j - 1] + 1);
+                let mut best = (d[i - 1][j - 1] + usize::from(a[i - 1] != b[j - 1]))
+                    .min(d[i - 1][j] + 1)
+                    .min(d[i][j - 1] + 1);
                 if i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1] {
                     best = best.min(d[i - 2][j - 2] + 1);
                 }
@@ -27,7 +29,10 @@ fn chars(s: &str) -> Vec<char> {
 
 fn padded(key: &str) -> BTreeSet<String> {
     // '#' is not used by any generated key
-    chars(&format!("##{key}##")).windows(3).map(|w| w.iter().collect()).collect()
+    chars(&format!("##{key}##"))
+        .windows(3)
+        .map(|w| w.iter().collect())
+        .collect()
 }
 
 fn shared_and_needed(typed: &str, term: &str) -> (usize, usize) {
@@ -62,7 +67,9 @@ fn rule(typed: &str, term: &str) -> Option<(Kind, u8)> {
 
 fn could_match(typed: &str, term: &str) -> bool {
     let q = chars(typed);
-    let every_inner = q.windows(3).all(|w| term.contains(&w.iter().collect::<String>()));
+    let every_inner = q
+        .windows(3)
+        .all(|w| term.contains(&w.iter().collect::<String>()));
     let (shared, needed) = shared_and_needed(typed, term);
     every_inner || shared >= needed
 }
@@ -105,23 +112,51 @@ fn the_rule_agrees_with_the_statement() {
     let letters = ['a', 'b', 'c', 'é'];
     for _ in 0..4000 {
         let term = word(&mut rng, &letters, 0, 12);
-        let typed = if rng.below(4) == 0 { word(&mut rng, &letters, 0, 9) } else { near_word(&mut rng, &term, &letters) };
-        check!(format!("classify({typed:?}, {term:?})"), classify(&typed, &term), rule(&typed, &term));
+        let typed = if rng.below(4) == 0 {
+            word(&mut rng, &letters, 0, 9)
+        } else {
+            near_word(&mut rng, &term, &letters)
+        };
+        check!(
+            format!("classify({typed:?}, {term:?})"),
+            classify(&typed, &term),
+            rule(&typed, &term)
+        );
     }
 }
 
 #[test]
 fn the_second_test_has_a_floor_of_two() {
-    check!("abc / abd shares ##a #ab", classify("abc", "abd"), Some((Kind::Typo, 1)));
-    check!("abc / xbc shares bc# c##", classify("abc", "xbc"), Some((Kind::Typo, 1)));
+    check!(
+        "abc / abd shares ##a #ab",
+        classify("abc", "abd"),
+        Some((Kind::Typo, 1))
+    );
+    check!(
+        "abc / xbc shares bc# c##",
+        classify("abc", "xbc"),
+        Some((Kind::Typo, 1))
+    );
     check!("abc / axcq shares only ##a", classify("abc", "axcq"), None);
-    check!("repeated letters", classify("aaaaaaaa", "aaaaabaaa"), rule("aaaaaaaa", "aaaaabaaa"));
+    check!(
+        "repeated letters",
+        classify("aaaaaaaa", "aaaaabaaa"),
+        rule("aaaaaaaa", "aaaaabaaa")
+    );
 }
 
 #[test]
 fn a_half_typed_word_with_a_slip() {
-    check!("progrma", classify("progrma", "programming"), Some((Kind::Typo, 1)));
-    check!("two slips in six", classify("pragrm", "programming"), rule("pragrm", "programming"));
+    check!(
+        "progrma",
+        classify("progrma", "programming"),
+        Some((Kind::Typo, 1))
+    );
+    check!(
+        "two slips in six",
+        classify("pragrm", "programming"),
+        rule("pragrm", "programming")
+    );
 }
 
 #[test]
@@ -129,7 +164,11 @@ fn a_judge_that_says_no_leaves_only_beginnings() {
     let mut i = Index::new();
     i.add(&[("javascript", 5), ("scripture", 1), ("typescript", 2)], 0);
     let got = i.search_with("script", 10, 0, &mut |_| None);
-    check!("only the prefix", got.iter().map(|s| s.term.as_str()).collect::<Vec<_>>(), vec!["scripture"]);
+    check!(
+        "only the prefix",
+        got.iter().map(|s| s.term.as_str()).collect::<Vec<_>>(),
+        vec!["scripture"]
+    );
 }
 
 #[test]
@@ -156,10 +195,28 @@ fn a_full_answer_needs_no_judge() {
 #[test]
 fn infix_before_typo_however_popular() {
     let mut i = Index::new();
-    i.add(&[("sprint", 900), ("blueprint", 1), ("print", 3), ("pint", 50)], 0);
-    let got: Vec<(String, u8)> = i.search("print", 9, 0).into_iter().map(|s| (s.term, s.dist)).collect();
+    i.add(
+        &[
+            ("sprint", 900),
+            ("blueprint", 1),
+            ("print", 3),
+            ("pint", 50),
+        ],
+        0,
+    );
+    let got: Vec<(String, u8)> = i
+        .search("print", 9, 0)
+        .into_iter()
+        .map(|s| (s.term, s.dist))
+        .collect();
     let want = [("print", 0), ("sprint", 0), ("blueprint", 0), ("pint", 1)];
-    check!("print", got, want.iter().map(|&(t, d)| (t.to_string(), d)).collect::<Vec<_>>());
+    check!(
+        "print",
+        got,
+        want.iter()
+            .map(|&(t, d)| (t.to_string(), d))
+            .collect::<Vec<_>>()
+    );
 }
 
 #[test]
@@ -167,8 +224,22 @@ fn writes_still_work() {
     let mut i = Index::new();
     i.add(&[("ab1", 100), ("ab2", 90), ("ab3", 80)], 0);
     i.add(&[("ab4", 95), ("ab3", 1000)], 999_999_000);
-    check!("order", i.search("ab", 9, 999_999_000).iter().map(|s| s.term.clone()).collect::<Vec<_>>(), ["ab3", "ab4", "ab1", "ab2"].iter().map(|s| s.to_string()).collect::<Vec<_>>());
-    check!("choose", (i.choose("AB2", 999_999_000), i.choose("zz", 0)), (true, false));
+    check!(
+        "order",
+        i.search("ab", 9, 999_999_000)
+            .iter()
+            .map(|s| s.term.clone())
+            .collect::<Vec<_>>(),
+        ["ab3", "ab4", "ab1", "ab2"]
+            .iter()
+            .map(|s| s.to_string())
+            .collect::<Vec<_>>()
+    );
+    check!(
+        "choose",
+        (i.choose("AB2", 999_999_000), i.choose("zz", 0)),
+        (true, false)
+    );
 }
 
 /// Random terms with distinct whole-number scores, so that the expected answer is exact.
@@ -202,7 +273,10 @@ fn agrees_with_judging_every_term_and_asks_only_about_possible_ones() {
             let limit = 1 + rng.below(25);
             let mut want: Vec<(u8, u8, u32, &String, Kind)> = terms
                 .iter()
-                .filter_map(|(k, &c)| rule(&typed, k).map(|(kind, d)| (u8::from(kind != Kind::Prefix), d, u32::MAX - c, k, kind)))
+                .filter_map(|(k, &c)| {
+                    rule(&typed, k)
+                        .map(|(kind, d)| (u8::from(kind != Kind::Prefix), d, u32::MAX - c, k, kind))
+                })
                 .collect();
             want.sort_by_key(|w| (w.0, w.1, w.2));
             want.truncate(limit.min(20));
@@ -213,19 +287,43 @@ fn agrees_with_judging_every_term_and_asks_only_about_possible_ones() {
                 rule(&typed, key)
             });
             let label = format!("search({typed:?}, {limit}) over {} terms", terms.len());
-            let got: Vec<(String, Kind, u8)> = got.into_iter().map(|s| (s.term.replace('é', "e"), s.kind, s.dist)).collect();
-            let want: Vec<(String, Kind, u8)> = want.into_iter().map(|w| (w.3.clone(), w.4, w.1)).collect();
+            let got: Vec<(String, Kind, u8)> = got
+                .into_iter()
+                .map(|s| (s.term.replace('é', "e"), s.kind, s.dist))
+                .collect();
+            let want: Vec<(String, Kind, u8)> =
+                want.into_iter().map(|w| (w.3.clone(), w.4, w.1)).collect();
             check!(label.clone(), got, want.clone());
-            let same: Vec<(String, Kind, u8)> = i.search(&typed, limit, 0).into_iter().map(|s| (s.term.replace('é', "e"), s.kind, s.dist)).collect();
+            let same: Vec<(String, Kind, u8)> = i
+                .search(&typed, limit, 0)
+                .into_iter()
+                .map(|s| (s.term.replace('é', "e"), s.kind, s.dist))
+                .collect();
             check!(format!("{label}, with your own classify"), same, want);
             if prefixes >= limit.min(20) || typed.chars().count() < 3 {
-                check!(format!("{label}: calls that should not happen"), asked.len(), 0);
+                check!(
+                    format!("{label}: calls that should not happen"),
+                    asked.len(),
+                    0
+                );
             }
             let mut once = HashSet::new();
             for key in &asked {
-                check!(format!("{label}: asked twice about {key:?}"), once.insert(key.clone()), true);
-                check!(format!("{label}: asked about {key:?}, which starts with the typed key"), key.starts_with(&typed), false);
-                check!(format!("{label}: asked about {key:?}, which could not match"), could_match(&typed, key), true);
+                check!(
+                    format!("{label}: asked twice about {key:?}"),
+                    once.insert(key.clone()),
+                    true
+                );
+                check!(
+                    format!("{label}: asked about {key:?}, which starts with the typed key"),
+                    key.starts_with(&typed),
+                    false
+                );
+                check!(
+                    format!("{label}: asked about {key:?}, which could not match"),
+                    could_match(&typed, key),
+                    true
+                );
             }
         }
     }
@@ -235,8 +333,33 @@ fn agrees_with_judging_every_term_and_asks_only_about_possible_ones() {
 fn equal_scores_among_the_other_matches_go_by_key() {
     // same counts at the same time tie, as in step 1, and ties are ordered by key within one dist too
     let mut i = Index::new();
-    i.add(&[("zprint", 2), ("yprint", 2), ("xprint", 2), ("prinw", 2), ("prinq", 2)], 0);
-    let got: Vec<(String, u8)> = i.search("print", 9, 0).into_iter().map(|s| (s.term, s.dist)).collect();
-    let want = [("xprint", 0), ("yprint", 0), ("zprint", 0), ("prinq", 1), ("prinw", 1)];
-    check!("print", got, want.iter().map(|&(t, d)| (t.to_string(), d)).collect::<Vec<_>>());
+    i.add(
+        &[
+            ("zprint", 2),
+            ("yprint", 2),
+            ("xprint", 2),
+            ("prinw", 2),
+            ("prinq", 2),
+        ],
+        0,
+    );
+    let got: Vec<(String, u8)> = i
+        .search("print", 9, 0)
+        .into_iter()
+        .map(|s| (s.term, s.dist))
+        .collect();
+    let want = [
+        ("xprint", 0),
+        ("yprint", 0),
+        ("zprint", 0),
+        ("prinq", 1),
+        ("prinw", 1),
+    ];
+    check!(
+        "print",
+        got,
+        want.iter()
+            .map(|&(t, d)| (t.to_string(), d))
+            .collect::<Vec<_>>()
+    );
 }

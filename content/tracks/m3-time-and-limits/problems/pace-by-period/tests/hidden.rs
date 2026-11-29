@@ -16,7 +16,11 @@ fn rates_are_exact_at_large_values() {
     let mut m = PaceMeter::new(period);
     m.record(0, u64::MAX - 1);
     m.record(2 * period - 1, u64::MAX - 1);
-    check!("equal totals over equal lengths", m.pace(2 * period - 1), Pace::Level);
+    check!(
+        "equal totals over equal lengths",
+        m.pace(2 * period - 1),
+        Pace::Level
+    );
     m.record(2 * period - 1, 1);
     check!("one unit more", m.pace(2 * period - 1), Pace::Faster);
     let mut s = PaceMeter::new(period);
@@ -38,7 +42,11 @@ fn the_largest_times() {
     let mut m = PaceMeter::new(u64::MAX);
     m.record(0, 3);
     check!("the first period", m.totals(u64::MAX - 1), (0, 3));
-    check!("the second period has only the last millisecond", m.totals(u64::MAX), (3, 0));
+    check!(
+        "the second period has only the last millisecond",
+        m.totals(u64::MAX),
+        (3, 0)
+    );
     let mut one = PaceMeter::new(1);
     one.record(u64::MAX - 1, 8);
     one.record(u64::MAX, 9);
@@ -50,7 +58,11 @@ fn the_first_millisecond_of_a_period() {
     let mut m = PaceMeter::new(1000);
     m.record(10, 1000);
     m.record(1000, 1);
-    check!("1 in 1 ms against 1000 in 1000 ms", m.pace(1000), Pace::Level);
+    check!(
+        "1 in 1 ms against 1000 in 1000 ms",
+        m.pace(1000),
+        Pace::Level
+    );
 }
 
 #[test]
@@ -82,7 +94,11 @@ fn matches_a_log_of_every_record() {
         let mut now = 0u64;
         let mut calls = format!("period {period}");
         for _ in 0..40 {
-            now = if rng.below(8) == 0 { now.saturating_sub(rng.below(20) as u64) } else { now + rng.below(9) as u64 };
+            now = if rng.below(8) == 0 {
+                now.saturating_sub(rng.below(20) as u64)
+            } else {
+                now + rng.below(9) as u64
+            };
             latest = latest.max(now);
             let units = rng.below(6) as u64;
             let writing = rng.bool();
@@ -92,7 +108,12 @@ fn matches_a_log_of_every_record() {
                 log.push((latest, units));
             } else {
                 let index = latest / period;
-                let sum = |i: u64| log.iter().filter(|&&(t, _)| t / period == i).map(|&(_, u)| u).sum::<u64>();
+                let sum = |i: u64| {
+                    log.iter()
+                        .filter(|&&(t, _)| t / period == i)
+                        .map(|&(_, u)| u)
+                        .sum::<u64>()
+                };
                 let current = sum(index);
                 let previous = if index == 0 { 0 } else { sum(index - 1) };
                 let observed = latest % period + 1;

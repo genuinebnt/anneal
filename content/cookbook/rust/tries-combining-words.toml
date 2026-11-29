@@ -1,0 +1,67 @@
+title = "Trie questions in Rust: putting words together"
+module = "Worked questions"
+module_order = 14
+chapter = "Coding and design questions"
+chapter_order = 2
+order = 724
+kind = "recipe"
+lede = "Palindrome Pairs with a trie of reversed words, the shortest unique prefix of each word, and Word Squares by backtracking with prefix lookups."
+level = "advanced"
+code = ["examples/interview/tries_combining_words.rs"]
+
+[[sections]]
+heading = "What is in it"
+body = """
+These three questions build new strings from the words you have. Palindrome Pairs looks for a word whose reversal completes yours. The shortest unique prefix keeps a count of words passing through each node and stops at the first count of one.
+
+Word Squares fills a square row by row. Each new row must start with the letters already fixed by the columns, so the trie answers "which words start with this?" at every step.
+
+Every answer is checked against brute force on small random word lists.
+
+- **Q12.** Palindrome Pairs: all pairs of words whose concatenation is a palindrome (trie of reversed words, LeetCode 336). [Hard] [asked: common]
+- **Q13.** Shortest unique prefix for each word (pass counts in the trie). [Medium] [asked: common]
+- **Q14.** Word Squares: all squares where the k-th row equals the k-th column (backtracking with prefix lookups, LeetCode 425). [Hard] [asked: occasional]
+"""
+
+[[sections]]
+heading = "The whole set"
+body = """
+These questions are one part of a set. Read the parts in this order:
+
+- Q1: [Advanced trie questions in Rust: Word Search II](/cookbook/p/tries-advanced-questions)
+- Q2-Q5: [Binary-trie questions in Rust: maximum XOR](/cookbook/p/tries-binary-xor-questions)
+- Q6-Q8: [Trie questions in Rust: many patterns at once](/cookbook/p/tries-bulk-pattern-matching)
+- Q9-Q11: [Trie questions in Rust: Concatenated Words and two designs](/cookbook/p/tries-classic-design-questions)
+- Q12-Q14: this page
+- Q15: [Trie questions in Rust: a cache in front of the trie](/cookbook/p/tries-consistent-with-a-cache)
+"""
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+coding interviews (LeetCode 336, 425) and word games; unique prefixes for short command and identifier abbreviations.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>tries of reversed words</li><li>pass counts per node</li><li>backtracking with prefix lookups</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://www.techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition/" target="_blank" rel="noreferrer">https://www.techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition/</a></li><li><a href="https://www.techinterview.org/post/3233463531/trie-interview-patterns-autocomplete/" target="_blank" rel="noreferrer">https://www.techinterview.org/post/3233463531/trie-interview-patterns-autocomplete/</a></li><li><a href="https://rust-unofficial.github.io/too-many-lists/" target="_blank" rel="noreferrer">https://rust-unofficial.github.io/too-many-lists/</a> See also: examples/interview/tries_core_questions.rs (the basics: three trie layouts, wildcards, top-k autocomplete, radix tries)</li></ul>
+"""
+
+[[sources]]
+title = "techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition"
+url = "https://www.techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition/"
+
+[[sources]]
+title = "techinterview.org/post/3233463531/trie-interview-patterns-autocomplete"
+url = "https://www.techinterview.org/post/3233463531/trie-interview-patterns-autocomplete/"
+
+[[sources]]
+title = "rust-unofficial.github.io/too-many-lists"
+url = "https://rust-unofficial.github.io/too-many-lists/"

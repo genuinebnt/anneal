@@ -1,6 +1,5 @@
 use solution::*;
 
-
 use std::io;
 use std::pin::Pin;
 use std::task::{Context, Poll};
@@ -14,9 +13,15 @@ use tokio_util::sync::CancellationToken;
 /// The clock is paused, so a wait that nothing can end takes no real time.
 #[allow(dead_code)]
 fn run<F: std::future::Future<Output = ()>>(body: F) {
-    let runtime = tokio::runtime::Builder::new_current_thread().enable_time().start_paused(true).build().unwrap();
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_time()
+        .start_paused(true)
+        .build()
+        .unwrap();
     runtime.block_on(async {
-        timeout(Duration::from_secs(600), body).await.expect("the test hung");
+        timeout(Duration::from_secs(600), body)
+            .await
+            .expect("the test hung");
     });
 }
 
@@ -41,7 +46,13 @@ fn rig_with(pipe: usize, max_line: usize) -> Rig {
     let (notices, notices_rx) = mpsc::channel(16);
     let kill = CancellationToken::new();
     let task = tokio::spawn(serve(server, work_tx, notices_rx, kill.clone(), max_line));
-    Rig { client, work, notices, kill, task }
+    Rig {
+        client,
+        work,
+        notices,
+        kill,
+        task,
+    }
 }
 #[allow(dead_code)]
 fn rig() -> Rig {
@@ -51,11 +62,17 @@ fn rig() -> Rig {
 #[allow(dead_code)]
 impl Rig {
     async fn send(&mut self, text: &str) {
-        timeout(SOON, self.client.write_all(text.as_bytes())).await.expect("the server stopped reading").expect("write");
+        timeout(SOON, self.client.write_all(text.as_bytes()))
+            .await
+            .expect("the server stopped reading")
+            .expect("write");
     }
     /// The next batch the connection gives the worker.
     async fn batch(&mut self) -> Batch {
-        timeout(SOON, self.work.recv()).await.expect("no batch arrived").expect("the connection dropped the work channel")
+        timeout(SOON, self.work.recv())
+            .await
+            .expect("no batch arrived")
+            .expect("the connection dropped the work channel")
     }
     /// Answers the next batch with each line in upper case, and returns the lines.
     async fn answer(&mut self) -> Vec<String> {
@@ -68,7 +85,10 @@ impl Rig {
     async fn expect(&mut self, text: &str) {
         let mut got = vec![0; text.len()];
         let read = timeout(SOON, self.client.read_exact(&mut got)).await;
-        assert!(matches!(read, Ok(Ok(_))), "expected {text:?}, but the stream gave only part of it or ended");
+        assert!(
+            matches!(read, Ok(Ok(_))),
+            "expected {text:?}, but the stream gave only part of it or ended"
+        );
         assert_eq!(String::from_utf8_lossy(&got), text);
     }
     /// Checks that nothing arrives from the server while nothing else happens.
@@ -78,7 +98,10 @@ impl Rig {
         assert!(read.is_err(), "expected nothing, got {read:?} {byte:?}");
     }
     async fn ending(&mut self) -> Ending {
-        timeout(SOON, &mut self.task).await.expect("the connection did not end").expect("it panicked")
+        timeout(SOON, &mut self.task)
+            .await
+            .expect("the connection did not end")
+            .expect("it panicked")
     }
 }
 
@@ -96,7 +119,11 @@ fn a_line_a_byte_at_a_time() {
             tokio::task::yield_now().await;
         }
         r.silence().await;
-        check!("no batch without the newline", r.work.try_recv().is_err(), true);
+        check!(
+            "no batch without the newline",
+            r.work.try_recv().is_err(),
+            true
+        );
         r.send("\n").await;
         check!("batch", r.answer().await, words(&["hello"]));
     });
@@ -123,7 +150,11 @@ fn the_longest_line_and_one_longer() {
         r.send("123456789\n").await;
         r.expect("ERR too long\n").await;
         check!("ending", r.ending().await, Ending::TooLong);
-        check!("it never reached the worker", r.work.try_recv().is_err(), true);
+        check!(
+            "it never reached the worker",
+            r.work.try_recv().is_err(),
+            true
+        );
     });
 }
 
@@ -134,7 +165,10 @@ fn too_long_is_found_without_a_newline() {
         r.send("123456789").await;
         r.expect("ERR too long\n").await;
         let mut rest = Vec::new();
-        timeout(SOON, r.client.read_to_end(&mut rest)).await.expect("the stream ends").unwrap();
+        timeout(SOON, r.client.read_to_end(&mut rest))
+            .await
+            .expect("the stream ends")
+            .unwrap();
         check!("nothing more", rest, Vec::<u8>::new());
         check!("ending", r.ending().await, Ending::TooLong);
     });
@@ -148,10 +182,20 @@ fn a_busy_worker_stops_the_reading_after_a_while() {
         let batch = r.batch().await;
         // the pipe holds 64 bytes; the connection may buffer a few kilobytes at most
         let flood = "x\n".repeat(50_000);
-        let blocked = timeout(SOON, r.client.write_all(flood.as_bytes())).await.is_err();
-        check!("100000 bytes could not all be written while the worker was busy", blocked, true);
+        let blocked = timeout(SOON, r.client.write_all(flood.as_bytes()))
+            .await
+            .is_err();
+        check!(
+            "100000 bytes could not all be written while the worker was busy",
+            blocked,
+            true
+        );
         drop(batch);
-        check!("a dropped reply ends the connection", r.ending().await, Ending::WorkerGone);
+        check!(
+            "a dropped reply ends the connection",
+            r.ending().await,
+            Ending::WorkerGone
+        );
     });
 }
 
@@ -161,7 +205,8 @@ fn lines_sent_while_busy_are_not_lost() {
         let mut r = rig_with(16, 32);
         r.send("0\n").await;
         let batch = r.batch().await;
-        let (mut from, mut to) = tokio::io::split(std::mem::replace(&mut r.client, tokio::io::duplex(1).0));
+        let (mut from, mut to) =
+            tokio::io::split(std::mem::replace(&mut r.client, tokio::io::duplex(1).0));
         let writer = tokio::spawn(async move {
             for i in 1..300 {
                 to.write_all(format!("{i}\n").as_bytes()).await.unwrap();
@@ -248,7 +293,12 @@ fn kill_while_the_work_channel_is_full() {
         let (client, server) = tokio::io::duplex(1024);
         let (work, _held) = mpsc::channel(1);
         let (reply, _keep) = tokio::sync::oneshot::channel();
-        work.try_send(Batch { lines: vec![], reply }).ok().expect("room for one");
+        work.try_send(Batch {
+            lines: vec![],
+            reply,
+        })
+        .ok()
+        .expect("room for one");
         let (_notices, notices_rx) = mpsc::channel(1);
         let kill = CancellationToken::new();
         let task = tokio::spawn(serve(server, work, notices_rx, kill.clone(), 16));
@@ -256,7 +306,10 @@ fn kill_while_the_work_channel_is_full() {
         client.write_all(b"a\n").await.unwrap();
         tokio::time::sleep(SOON).await;
         kill.cancel();
-        let ending = timeout(SOON, task).await.expect("kill must work while a send is stuck").unwrap();
+        let ending = timeout(SOON, task)
+            .await
+            .expect("kill must work while a send is stuck")
+            .unwrap();
         check!("ending", ending, Ending::Killed);
     });
 }
@@ -267,7 +320,11 @@ fn kill_while_a_write_is_stuck() {
         // the client reads nothing, and the pipe holds 8 bytes
         let mut r = rig_with(8, 64);
         r.send("a\n").await;
-        r.batch().await.reply.send(vec!["long reply ".repeat(50)]).unwrap();
+        r.batch()
+            .await
+            .reply
+            .send(vec!["long reply ".repeat(50)])
+            .unwrap();
         tokio::time::sleep(SOON).await;
         r.kill.cancel();
         check!("ending", r.ending().await, Ending::Killed);
@@ -293,7 +350,11 @@ struct Faulty {
     write_error: Option<io::ErrorKind>,
 }
 impl AsyncRead for Faulty {
-    fn poll_read(mut self: Pin<&mut Self>, _: &mut Context<'_>, buf: &mut ReadBuf<'_>) -> Poll<io::Result<()>> {
+    fn poll_read(
+        mut self: Pin<&mut Self>,
+        _: &mut Context<'_>,
+        buf: &mut ReadBuf<'_>,
+    ) -> Poll<io::Result<()>> {
         if self.input.is_empty() {
             return match self.read_error {
                 Some(kind) => Poll::Ready(Err(kind.into())),
@@ -307,7 +368,11 @@ impl AsyncRead for Faulty {
     }
 }
 impl AsyncWrite for Faulty {
-    fn poll_write(self: Pin<&mut Self>, _: &mut Context<'_>, buf: &[u8]) -> Poll<io::Result<usize>> {
+    fn poll_write(
+        self: Pin<&mut Self>,
+        _: &mut Context<'_>,
+        buf: &[u8],
+    ) -> Poll<io::Result<usize>> {
         match self.write_error {
             Some(kind) => Poll::Ready(Err(kind.into())),
             None => Poll::Ready(Ok(buf.len())),
@@ -327,8 +392,22 @@ fn stream_errors_are_reported() {
         let reset = io::ErrorKind::ConnectionReset;
         let broken = io::ErrorKind::BrokenPipe;
         for (stream, want) in [
-            (Faulty { input: vec![], read_error: Some(reset), write_error: None }, reset),
-            (Faulty { input: b"a\n".to_vec(), read_error: None, write_error: Some(broken) }, broken),
+            (
+                Faulty {
+                    input: vec![],
+                    read_error: Some(reset),
+                    write_error: None,
+                },
+                reset,
+            ),
+            (
+                Faulty {
+                    input: b"a\n".to_vec(),
+                    read_error: None,
+                    write_error: Some(broken),
+                },
+                broken,
+            ),
         ] {
             let (work, mut jobs) = mpsc::channel::<Batch>(1);
             let worker = tokio::spawn(async move {
@@ -337,7 +416,12 @@ fn stream_errors_are_reported() {
                 }
             });
             let (_notices, notices_rx) = mpsc::channel(1);
-            let ending = timeout(SOON, serve(stream, work, notices_rx, CancellationToken::new(), 16)).await.expect("it ends");
+            let ending = timeout(
+                SOON,
+                serve(stream, work, notices_rx, CancellationToken::new(), 16),
+            )
+            .await
+            .expect("it ends");
             check!("ending", ending, Ending::Io(want));
             worker.abort();
         }

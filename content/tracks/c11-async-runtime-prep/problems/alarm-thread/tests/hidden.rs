@@ -20,7 +20,8 @@ fn ms(n: u64) -> Duration {
 
 #[allow(dead_code)]
 fn got<T>(rx: &Receiver<T>) -> T {
-    rx.recv_timeout(PATIENCE).expect("an alarm that should have run did not")
+    rx.recv_timeout(PATIENCE)
+        .expect("an alarm that should have run did not")
 }
 
 #[test]
@@ -32,7 +33,11 @@ fn equal_times_run_in_the_order_set() {
         let tx = tx.clone();
         clock.alarms().at(when, move || tx.send(i).unwrap());
     }
-    check!("in the order they were set", (0..50).map(|_| got(&rx)).collect::<Vec<_>>(), (0..50).collect::<Vec<_>>());
+    check!(
+        "in the order they were set",
+        (0..50).map(|_| got(&rx)).collect::<Vec<_>>(),
+        (0..50).collect::<Vec<_>>()
+    );
 }
 
 #[test]
@@ -50,10 +55,16 @@ fn cancel_drops_the_closure_at_once() {
     let clock = AlarmClock::start();
     let captured = Arc::new(());
     let keep = captured.clone();
-    let id = clock.alarms().after(Duration::from_secs(3600), move || drop(keep));
+    let id = clock
+        .alarms()
+        .after(Duration::from_secs(3600), move || drop(keep));
     check!("captured", Arc::strong_count(&captured), 2);
     check!("cancel", clock.alarms().cancel(id), true);
-    check!("released by the time cancel returns", Arc::strong_count(&captured), 1);
+    check!(
+        "released by the time cancel returns",
+        Arc::strong_count(&captured),
+        1
+    );
 }
 
 #[test]
@@ -120,7 +131,9 @@ fn closures_and_destructors_may_call_back() {
         let by_stop = got(&dropped);
         tx.send((first, by_cancel, by_stop)).unwrap();
     });
-    let seen = rx.recv_timeout(Duration::from_secs(10)).expect("deadlock: a lock was held while running or dropping a closure");
+    let seen = rx
+        .recv_timeout(Duration::from_secs(10))
+        .expect("deadlock: a lock was held while running or dropping a closure");
     check!("pending() seen from inside", seen, (0, 0, 0));
     worker.join().unwrap();
 }
@@ -157,7 +170,11 @@ fn drop_waits_for_the_running_alarm_and_drops_the_rest() {
     }
     got(&started);
     drop(clock);
-    check!("the running alarm finished first", finished.load(Ordering::SeqCst), true);
+    check!(
+        "the running alarm finished first",
+        finished.load(Ordering::SeqCst),
+        true
+    );
     check!("the others were dropped", Arc::strong_count(&left), 1);
     check!("and never ran", ran.load(Ordering::SeqCst), 0);
     check!("nothing pending", alarms.pending(), 0);
@@ -197,7 +214,11 @@ fn the_thread_has_exited_after_drop() {
     });
     got(&rx);
     drop(clock);
-    check!("the clock's thread ran its exit code before drop returned", exit.try_recv().is_ok(), true);
+    check!(
+        "the clock's thread ran its exit code before drop returned",
+        exit.try_recv().is_ok(),
+        true
+    );
 }
 
 #[test]
@@ -219,12 +240,19 @@ fn many_random_alarms_run_in_order_and_never_early() {
         let offset = ms(rng.below(60) as u64);
         let when = base + offset;
         let tx = tx.clone();
-        ids.push((alarms.at(when, move || tx.send((i, Instant::now() >= when)).unwrap()), i, offset));
+        ids.push((
+            alarms.at(when, move || tx.send((i, Instant::now() >= when)).unwrap()),
+            i,
+            offset,
+        ));
     }
     let mut cancelled = 0;
     for &(id, i, offset) in &ids {
         if rng.below(4) == 0 {
-            assert!(alarms.cancel(id), "alarm {i} could not be cancelled before its time");
+            assert!(
+                alarms.cancel(id),
+                "alarm {i} could not be cancelled before its time"
+            );
             cancelled += 1;
         } else {
             want.push((offset, i));
@@ -233,7 +261,11 @@ fn many_random_alarms_run_in_order_and_never_early() {
     check!("pending after cancels", alarms.pending(), 400 - cancelled);
     want.sort();
     let ran: Vec<(usize, bool)> = (0..want.len()).map(|_| got(&rx)).collect();
-    check!("order by time, then by setting", ran.iter().map(|r| r.0).collect::<Vec<_>>(), want.iter().map(|w| w.1).collect::<Vec<_>>());
+    check!(
+        "order by time, then by setting",
+        ran.iter().map(|r| r.0).collect::<Vec<_>>(),
+        want.iter().map(|w| w.1).collect::<Vec<_>>()
+    );
     check!("none early", ran.iter().all(|r| r.1), true);
 }
 
@@ -247,7 +279,9 @@ fn setting_alarms_from_many_threads() {
             std::thread::spawn(move || {
                 for i in 0..200 {
                     let tx = tx.clone();
-                    alarms.after(Duration::from_micros(i * 10), move || tx.send(1usize).unwrap());
+                    alarms.after(Duration::from_micros(i * 10), move || {
+                        tx.send(1usize).unwrap()
+                    });
                 }
             })
         })

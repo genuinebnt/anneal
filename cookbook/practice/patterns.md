@@ -2,7 +2,7 @@
 
 **How to use this page.** Run the recipe, then do **Prove you got it** by editing one line and predicting the result before you run.
 Patterns only stick when you use them on a different domain than the recipe: the [A] tasks ask for that. Do not copy structure from the recipe into the [A] task until you have tried it from a blank file.
-Finish with a Chapter project. For anything that touches a FlowForge stage: attempt your stage first, then compare.
+Finish with a Chapter project. For anything that touches your own project: attempt it first, then compare.
 
 ---
 

@@ -1,19 +1,23 @@
 use solution::*;
 
 #[allow(unused_imports)]
-use axum::Router;
-#[allow(unused_imports)]
-use axum::body::{Body, to_bytes};
+use axum::body::{to_bytes, Body};
 #[allow(unused_imports)]
 use axum::http::Request;
 #[allow(unused_imports)]
-use serde_json::{Value, json};
+use axum::Router;
+#[allow(unused_imports)]
+use serde_json::{json, Value};
 #[allow(unused_imports)]
 use tower::ServiceExt;
 
 #[allow(dead_code)]
 pub fn run<F: std::future::Future>(f: F) -> F::Output {
-    tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap().block_on(f)
+    tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap()
+        .block_on(f)
 }
 
 #[allow(dead_code)]
@@ -26,19 +30,36 @@ pub struct Reply {
 }
 
 #[allow(dead_code)]
-pub async fn send(app: &Router, method: &str, slug: &str, headers: &[(&str, &str)], body: &str) -> Reply {
-    let mut request = Request::builder().method(method).uri(format!("/pages/{slug}"));
+pub async fn send(
+    app: &Router,
+    method: &str,
+    slug: &str,
+    headers: &[(&str, &str)],
+    body: &str,
+) -> Reply {
+    let mut request = Request::builder()
+        .method(method)
+        .uri(format!("/pages/{slug}"));
     for (name, value) in headers {
         request = request.header(*name, *value);
     }
-    let response = app.clone().oneshot(request.body(Body::from(body.to_string())).unwrap()).await.unwrap();
+    let response = app
+        .clone()
+        .oneshot(request.body(Body::from(body.to_string())).unwrap())
+        .await
+        .unwrap();
     let status = response.status().as_u16();
     let headers = response.headers().clone();
     let text = |name: &str| headers.get(name).map(|v| v.to_str().unwrap().to_string());
     let (etag, location) = (text("etag"), text("location"));
     let bytes = to_bytes(response.into_body(), 1 << 20).await.unwrap();
     let body = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
-    Reply { status, etag, location, body }
+    Reply {
+        status,
+        etag,
+        location,
+        body,
+    }
 }
 
 #[allow(dead_code)]
@@ -78,8 +99,21 @@ fn create_then_read() {
     run(async {
         let app = router();
         let r = create(&app, "home", r#"{"title":"Home","body":"Hello"}"#).await;
-        check!("create /pages/home: (status, etag, location, body)", (r.status, r.etag, r.location, r.body), (201, tag(1), Some("/pages/home".to_string()), page("Home", "Hello")));
-        check!("GET /pages/home", seen(&app, "home").await, (200, tag(1), page("Home", "Hello")));
+        check!(
+            "create /pages/home: (status, etag, location, body)",
+            (r.status, r.etag, r.location, r.body),
+            (
+                201,
+                tag(1),
+                Some("/pages/home".to_string()),
+                page("Home", "Hello")
+            )
+        );
+        check!(
+            "GET /pages/home",
+            seen(&app, "home").await,
+            (200, tag(1), page("Home", "Hello"))
+        );
     });
 }
 
@@ -89,7 +123,11 @@ fn update_with_the_current_tag() {
         let app = router();
         create(&app, "a", r#"{"title":"one"}"#).await;
         let r = update(&app, "a", "\"v1\"", r#"{"title":"two"}"#).await;
-        check!("update from v1: (status, etag, body)", (r.status, r.etag, r.body), (200, tag(2), page("two", "")));
+        check!(
+            "update from v1: (status, etag, body)",
+            (r.status, r.etag, r.body),
+            (200, tag(2), page("two", ""))
+        );
     });
 }
 
@@ -100,8 +138,16 @@ fn the_second_editor_is_refused() {
         create(&app, "a", r#"{"title":"start"}"#).await;
         update(&app, "a", "\"v1\"", r#"{"title":"first editor"}"#).await;
         let r = update(&app, "a", "\"v1\"", r#"{"title":"second editor"}"#).await;
-        check!("second write from v1: (status, etag)", (r.status, r.etag), (412, tag(2)));
-        check!("the first edit is kept", seen(&app, "a").await, (200, tag(2), page("first editor", "")));
+        check!(
+            "second write from v1: (status, etag)",
+            (r.status, r.etag),
+            (412, tag(2))
+        );
+        check!(
+            "the first edit is kept",
+            seen(&app, "a").await,
+            (200, tag(2), page("first editor", ""))
+        );
     });
 }
 
@@ -109,7 +155,11 @@ fn the_second_editor_is_refused() {
 fn a_write_must_say_where_it_started() {
     run(async {
         let app = router();
-        check!("PUT without a precondition", send(&app, "PUT", "a", &[], r#"{"title":"x"}"#).await.status, 428);
+        check!(
+            "PUT without a precondition",
+            send(&app, "PUT", "a", &[], r#"{"title":"x"}"#).await.status,
+            428
+        );
         check!("nothing was created", read(&app, "a").await.status, 404);
     });
 }
@@ -120,13 +170,21 @@ fn creating_twice_fails() {
         let app = router();
         create(&app, "a", r#"{"title":"mine"}"#).await;
         let r = create(&app, "a", r#"{"title":"yours"}"#).await;
-        check!("second create: (status, etag)", (r.status, r.etag), (412, tag(1)));
+        check!(
+            "second create: (status, etag)",
+            (r.status, r.etag),
+            (412, tag(1))
+        );
     });
 }
 
 #[test]
 fn unknown_page() {
     run(async {
-        check!("GET /pages/nothing", read(&router(), "nothing").await.status, 404);
+        check!(
+            "GET /pages/nothing",
+            read(&router(), "nothing").await.status,
+            404
+        );
     });
 }

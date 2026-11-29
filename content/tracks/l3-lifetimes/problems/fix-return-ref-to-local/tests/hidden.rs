@@ -37,12 +37,20 @@ fn allocs<R>(f: impl FnOnce() -> R) -> (R, usize) {
 
 #[test]
 fn slug_uppercase_is_owned() {
-    check!(r#"slug("ABC") is owned"#, matches!(slug("ABC"), std::borrow::Cow::Owned(_)), true);
+    check!(
+        r#"slug("ABC") is owned"#,
+        matches!(slug("ABC"), std::borrow::Cow::Owned(_)),
+        true
+    );
 }
 
 #[test]
 fn slug_unicode() {
-    check!(r#"slug("Ünïcode Straße")"#, slug("Ünïcode Straße"), "ünïcode-straße");
+    check!(
+        r#"slug("Ünïcode Straße")"#,
+        slug("Ünïcode Straße"),
+        "ünïcode-straße"
+    );
 }
 
 #[test]
@@ -57,13 +65,24 @@ fn slug_tabs_newlines() {
 
 #[test]
 fn slug_leading_space_is_owned() {
-    check!(r#"slug(" a")"#, (slug(" a").clone(), matches!(slug(" a"), std::borrow::Cow::Owned(_))), (std::borrow::Cow::<str>::Borrowed("a"), true));
+    check!(
+        r#"slug(" a")"#,
+        (
+            slug(" a").clone(),
+            matches!(slug(" a"), std::borrow::Cow::Owned(_))
+        ),
+        (std::borrow::Cow::<str>::Borrowed("a"), true)
+    );
 }
 
 #[test]
 fn no_slash() {
     let paths = ["plain", "a/bc"].map(String::from);
-    check!(r#"["plain", "a/bc"]"#, longest_file_name(&paths), Some("plain"));
+    check!(
+        r#"["plain", "a/bc"]"#,
+        longest_file_name(&paths),
+        Some("plain")
+    );
 }
 
 #[test]
@@ -74,13 +93,21 @@ fn trailing_slash() {
 
 #[test]
 fn clean_lines_crlf() {
-    check!(r#"clean_lines("x\r\ny\r\n")"#, clean_lines("x\r\ny\r\n"), vec!["x", "y"]);
+    check!(
+        r#"clean_lines("x\r\ny\r\n")"#,
+        clean_lines("x\r\ny\r\n"),
+        vec!["x", "y"]
+    );
 }
 
 #[test]
 fn results_borrow_the_input() {
     let text = String::from("  q\n");
-    check!(r#"clean_lines points into the text"#, clean_lines(&text)[0].as_ptr() == text[2..].as_ptr(), true);
+    check!(
+        r#"clean_lines points into the text"#,
+        clean_lines(&text)[0].as_ptr() == text[2..].as_ptr(),
+        true
+    );
 }
 
 #[test]
@@ -89,11 +116,31 @@ fn random_vs_brute_force() {
     for _ in 0..300 {
         let len = rng.below(10);
         let text = rng.string(len, "aB -\n/");
-        let want_slug = text.split_whitespace().collect::<Vec<_>>().join("-").to_lowercase();
-        check!(format!("slug({text:?})"), slug(&text).into_owned(), want_slug.clone());
-        check!(format!("slug({text:?}) borrows iff unchanged"), matches!(slug(&text), std::borrow::Cow::Borrowed(_)), want_slug == text);
-        let want_lines: Vec<&str> = text.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
-        check!(format!("clean_lines({text:?})"), clean_lines(&text), want_lines.clone());
+        let want_slug = text
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join("-")
+            .to_lowercase();
+        check!(
+            format!("slug({text:?})"),
+            slug(&text).into_owned(),
+            want_slug.clone()
+        );
+        check!(
+            format!("slug({text:?}) borrows iff unchanged"),
+            matches!(slug(&text), std::borrow::Cow::Borrowed(_)),
+            want_slug == text
+        );
+        let want_lines: Vec<&str> = text
+            .lines()
+            .map(str::trim)
+            .filter(|l| !l.is_empty())
+            .collect();
+        check!(
+            format!("clean_lines({text:?})"),
+            clean_lines(&text),
+            want_lines.clone()
+        );
         let paths: Vec<String> = want_lines.iter().map(|l| l.to_string()).collect();
         let mut best: Option<&str> = None;
         for p in &paths {
@@ -102,7 +149,11 @@ fn random_vs_brute_force() {
                 best = Some(n);
             }
         }
-        check!(format!("longest_file_name({paths:?})"), longest_file_name(&paths), best);
+        check!(
+            format!("longest_file_name({paths:?})"),
+            longest_file_name(&paths),
+            best
+        );
     }
 }
 
@@ -110,5 +161,9 @@ fn random_vs_brute_force() {
 fn unchanged_slug_does_not_allocate() {
     let text = "already-lowercase-".repeat(10_000);
     let (s, n) = allocs(|| slug(&text).len());
-    check!("slug of a 180000-byte slug: allocations", (s, n), (180_000, 0));
+    check!(
+        "slug of a 180000-byte slug: allocations",
+        (s, n),
+        (180_000, 0)
+    );
 }

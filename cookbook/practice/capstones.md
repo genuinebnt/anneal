@@ -2,7 +2,7 @@
 
 How to use this page: run the capstone, read its header and main(), then answer Prove you got it before changing anything.
 Capstones are big; the Try next tasks reuse their oracles and tests, so find the existing test first and extend it.
-No solutions here. S about 1 h, M about half a day, A about 2-3 days. Files are in `examples/capstones/`. Do not attempt FlowForge stages from these; attempt your stage first.
+No solutions here. S about 1 h, M about half a day, A about 2-3 days. Files are in `examples/capstones/`. Do not build your own project from these; attempt your own version first.
 
 ## event_sourced_ledger
 **Prove you got it**

@@ -2,7 +2,11 @@ use solution::*;
 use std::collections::BTreeMap;
 
 /// 64 blocks, 16 inodes, a journal of 16: data starts at block 20.
-const G: Geometry = Geometry { total_blocks: 64, inode_count: 16, journal_blocks: 16 };
+const G: Geometry = Geometry {
+    total_blocks: 64,
+    inode_count: 16,
+    journal_blocks: 16,
+};
 
 fn filled(byte: u8) -> Box<Block> {
     let mut b = zero_block();
@@ -74,7 +78,11 @@ fn clean_header(sequence: u64) -> Vec<u8> {
 }
 
 fn mounted(image: Vec<u8>) -> Vec<u8> {
-    Fs::mount(MemDisk::from_image(image)).unwrap().into_device().image().to_vec()
+    Fs::mount(MemDisk::from_image(image))
+        .unwrap()
+        .into_device()
+        .image()
+        .to_vec()
 }
 
 fn block(image: &[u8], n: usize) -> &[u8] {
@@ -111,8 +119,16 @@ impl BlockDevice for Spy {
 
 #[test]
 fn a_commit_makes_exactly_these_calls() {
-    let mut fs = Fs::mount(Spy { disk: MemDisk::from_image(base()), calls: Vec::new() }).unwrap();
-    check!("mounting a clean disk writes nothing", fs.device().calls.clone(), vec![]);
+    let mut fs = Fs::mount(Spy {
+        disk: MemDisk::from_image(base()),
+        calls: Vec::new(),
+    })
+    .unwrap();
+    check!(
+        "mounting a clean disk writes nothing",
+        fs.device().calls.clone(),
+        vec![]
+    );
     fs.tx(|fs| {
         for n in [55, 22, 40] {
             fs.write_block(n, &filled(n as u8))?;
@@ -123,13 +139,26 @@ fn a_commit_makes_exactly_these_calls() {
     use Call::{Sync, Write};
     // journal starts at block 1: header 1, copies 2 to 4, commit record 5
     let want = vec![
-        Write(1), Write(2), Write(3), Write(4), Sync,
-        Write(5), Sync,
-        Write(22), Write(40), Write(55), Sync,
-        Write(1), Sync,
+        Write(1),
+        Write(2),
+        Write(3),
+        Write(4),
+        Sync,
+        Write(5),
+        Sync,
+        Write(22),
+        Write(40),
+        Write(55),
+        Sync,
+        Write(1),
+        Sync,
     ];
     check!("calls", std::mem::take(&mut fs.device().calls), want);
-    check!("an empty transaction", (fs.tx(|_| Ok(())), fs.device().calls.clone()), (Ok(()), vec![]));
+    check!(
+        "an empty transaction",
+        (fs.tx(|_| Ok(())), fs.device().calls.clone()),
+        (Ok(()), vec![])
+    );
 }
 
 #[test]
@@ -143,11 +172,23 @@ fn the_journal_holds_what_the_table_says() {
     let after = fs.into_device().image().to_vec();
     // what a commit leaves behind: the copies and the commit record, under a clean header
     let sequence = u64::from_le_bytes(block(&after, 1)[8..16].try_into().unwrap());
-    check!("the header is clean", block(&after, 1) == &clean_header(sequence)[..], true);
+    check!(
+        "the header is clean",
+        block(&after, 1) == &clean_header(sequence)[..],
+        true
+    );
     let mut want = vec![0; 64 * BS];
     journal(&mut want, sequence, &[(40, 4), (50, 5)], true);
-    check!("copies", block(&after, 2) == block(&want, 2) && block(&after, 3) == block(&want, 3), true);
-    check!("commit record", block(&after, 4)[..20].to_vec(), block(&want, 4)[..20].to_vec());
+    check!(
+        "copies",
+        block(&after, 2) == block(&want, 2) && block(&after, 3) == block(&want, 3),
+        true
+    );
+    check!(
+        "commit record",
+        block(&after, 4)[..20].to_vec(),
+        block(&want, 4)[..20].to_vec()
+    );
 }
 
 #[test]
@@ -162,7 +203,11 @@ fn sequence_numbers_go_up_and_survive_a_mount() {
     journal(&mut image, 500, &[], false);
     let mut fs = Fs::mount(MemDisk::from_image(image)).unwrap();
     fs.create("/i").unwrap();
-    check!("goes on from the header", sequence(fs.device().image()), 501);
+    check!(
+        "goes on from the header",
+        sequence(fs.device().image()),
+        501
+    );
 }
 
 #[test]
@@ -171,9 +216,17 @@ fn a_header_with_the_largest_number_is_no_problem() {
         let mut image = base();
         journal(&mut image, u64::MAX, &vec![(50, 1); count], commit);
         let mut fs = Fs::mount(MemDisk::from_image(image)).unwrap();
-        check!(format!("{count} copies, commit {commit}: create"), fs.create("/z").is_ok(), true);
+        check!(
+            format!("{count} copies, commit {commit}: create"),
+            fs.create("/z").is_ok(),
+            true
+        );
         check!("and again", fs.create("/y").is_ok(), true);
-        check!("it wrapped", fs.device().image()[BS + 8..BS + 16].to_vec(), 1u64.to_le_bytes().to_vec());
+        check!(
+            "it wrapped",
+            fs.device().image()[BS + 8..BS + 16].to_vec(),
+            1u64.to_le_bytes().to_vec()
+        );
     }
 }
 
@@ -195,8 +248,16 @@ fn a_commit_record_must_match_in_every_way() {
         let mut image = sound.clone();
         image[at] ^= 1;
         let after = mounted(image.clone());
-        check!(format!("{what} changed: nothing is replayed"), after[ibm_start() * BS..] == image[ibm_start() * BS..], true);
-        check!(format!("{what} changed: journal cleaned"), block(&after, 1)[16..20].to_vec(), vec![0; 4]);
+        check!(
+            format!("{what} changed: nothing is replayed"),
+            after[ibm_start() * BS..] == image[ibm_start() * BS..],
+            true
+        );
+        check!(
+            format!("{what} changed: journal cleaned"),
+            block(&after, 1)[16..20].to_vec(),
+            vec![0; 4]
+        );
     }
 }
 
@@ -211,26 +272,51 @@ fn hostile_headers_replay_nothing() {
         let mut image = base();
         journal(&mut image, 7, &[(50, 5), (bad, 9)], true);
         let after = mounted(image.clone());
-        check!(format!("target {bad}"), (after[..BS] == image[..BS], block(&after, 50)[0], block(&after, 1) == &clean_header(7)[..]), (true, 0, true));
+        check!(
+            format!("target {bad}"),
+            (
+                after[..BS] == image[..BS],
+                block(&after, 50)[0],
+                block(&after, 1) == &clean_header(7)[..]
+            ),
+            (true, 0, true)
+        );
     }
     for count in [15u32, 64, 1016, 5000, u32::MAX] {
         let mut image = base();
         journal(&mut image, 7, &[(50, 5)], true);
         image[BS + 16..BS + 20].copy_from_slice(&count.to_le_bytes());
         let after = mounted(image.clone());
-        check!(format!("count {count}"), (block(&after, 50)[0], block(&after, 1) == &clean_header(7)[..]), (0, true));
+        check!(
+            format!("count {count}"),
+            (
+                block(&after, 50)[0],
+                block(&after, 1) == &clean_header(7)[..]
+            ),
+            (0, true)
+        );
     }
     // one copy too many: the commit record lies past the journal, on the inode bitmap, so it does not count
     let blocks: Vec<(u64, u8)> = (0..15).map(|i| (40 + i, i as u8 + 1)).collect();
     let mut image = base();
     journal(&mut image, 7, &blocks, true);
     let after = mounted(image.clone());
-    let untouched = blocks.iter().all(|(n, _)| block(&after, *n as usize) == block(&image, *n as usize));
-    check!("15 copies in a journal of 16 blocks", (untouched, block(&after, 1) == &clean_header(7)[..]), (true, true));
+    let untouched = blocks
+        .iter()
+        .all(|(n, _)| block(&after, *n as usize) == block(&image, *n as usize));
+    check!(
+        "15 copies in a journal of 16 blocks",
+        (untouched, block(&after, 1) == &clean_header(7)[..]),
+        (true, true)
+    );
     let mut image = base();
     journal(&mut image, 7, &[(50, 5)], true);
     image[BS] ^= 0xFF;
-    check!("no magic: the disk is left as it is", mounted(image.clone()) == image, true);
+    check!(
+        "no magic: the disk is left as it is",
+        mounted(image.clone()) == image,
+        true
+    );
 }
 
 #[test]
@@ -240,7 +326,11 @@ fn the_largest_transaction_that_fits_is_replayed() {
     journal(&mut image, 3, &blocks, true);
     let after = mounted(image);
     for (n, byte) in blocks {
-        check!(format!("block {n}"), block(&after, n as usize)[BS - 1], byte);
+        check!(
+            format!("block {n}"),
+            block(&after, n as usize)[BS - 1],
+            byte
+        );
     }
 }
 
@@ -262,10 +352,20 @@ fn a_cut_during_recovery_is_harmless() {
             let mut disk = FaultDisk::from_image(image.clone());
             disk.arm(Some(k));
             let _ = Fs::mount(&mut disk);
-            let cut = disk.post_crash_image(if seed == 0 { CrashMode::Prefix } else { CrashMode::Chaos(seed) });
+            let cut = disk.post_crash_image(if seed == 0 {
+                CrashMode::Prefix
+            } else {
+                CrashMode::Chaos(seed)
+            });
             let after = mounted(cut);
-            let same = [50, 60, 61].iter().all(|n| block(&after, *n) == block(&want, *n));
-            check!(format!("cut after {k} writes of recovery, seed {seed}"), same, true);
+            let same = [50, 60, 61]
+                .iter()
+                .all(|n| block(&after, *n) == block(&want, *n));
+            check!(
+                format!("cut after {k} writes of recovery, seed {seed}"),
+                same,
+                true
+            );
         }
     }
 }
@@ -280,8 +380,16 @@ fn a_commit_that_fails_poisons_the_filesystem() {
             continue;
         }
         check!(format!("cut after {k}"), got, Err(FsError::Crashed));
-        check!(format!("cut after {k}: later calls"), fs.readdir("/"), Err(FsError::Poisoned));
-        check!(format!("cut after {k}: later changes"), fs.create("/other"), Err(FsError::Poisoned));
+        check!(
+            format!("cut after {k}: later calls"),
+            fs.readdir("/"),
+            Err(FsError::Poisoned)
+        );
+        check!(
+            format!("cut after {k}: later changes"),
+            fs.create("/other"),
+            Err(FsError::Poisoned)
+        );
     }
 }
 
@@ -319,14 +427,26 @@ fn after_one_failed_write_a_remount_finds_old_or_new() {
     reference.mkdir("/new").unwrap();
     let new = snapshot(&mut reference);
     for k in 0..20 {
-        let mut fs = Fs::mount(Flaky { disk: MemDisk::from_image(base()), fail_in: None }).unwrap();
+        let mut fs = Fs::mount(Flaky {
+            disk: MemDisk::from_image(base()),
+            fail_in: None,
+        })
+        .unwrap();
         fs.device().fail_in = Some(k);
         if fs.mkdir("/new").is_ok() {
             continue;
         }
-        check!(format!("write {k} failed: no later change"), fs.create("/x"), Err(FsError::Poisoned));
+        check!(
+            format!("write {k} failed: no later change"),
+            fs.create("/x"),
+            Err(FsError::Poisoned)
+        );
         let got = snapshot(&mut Fs::mount(fs.into_device()).unwrap());
-        check!(format!("write {k} failed: old or new"), got == old || got == new, true);
+        check!(
+            format!("write {k} failed: old or new"),
+            got == old || got == new,
+            true
+        );
     }
 }
 
@@ -337,16 +457,16 @@ fn a_cut_at_every_write_of_every_kind_of_call() {
     let ops: [Op; 10] = [
         ("create", |fs| fs.create("/d/new").map(drop)),
         ("mkdir", |fs| fs.mkdir("/d/sub").map(drop)),
-        ("grow a file", |fs| fs.write("/d/f", 11 * BS as u64, &[7; 2 * BS])),
+        ("grow a file", |fs| {
+            fs.write("/d/f", 11 * BS as u64, &[7; 2 * BS])
+        }),
         ("overwrite", |fs| fs.write("/d/f", 100, &[8; 5000])),
         ("truncate", |fs| fs.truncate("/d/f", 10)),
         ("unlink", |fs| fs.unlink("/d/f")),
         ("rmdir", |fs| fs.rmdir("/empty")),
         ("link", |fs| fs.link("/d/f", "/h")),
         ("rename", |fs| fs.rename("/d/f", "/g")),
-        ("move a directory", |fs| {
-            fs.rename("/d", "/e")
-        }),
+        ("move a directory", |fs| fs.rename("/d", "/e")),
     ];
     let image = base();
     for (name, op) in ops {
@@ -362,34 +482,67 @@ fn a_cut_at_every_write_of_every_kind_of_call() {
             let mut fs = Fs::mount(FaultDisk::from_image(image.clone())).unwrap();
             fs.device().arm(Some(k));
             let done = op(&mut fs).is_ok();
-            check!(format!("{name}: finishes only when nothing was cut"), done, k > writes);
+            check!(
+                format!("{name}: finishes only when nothing was cut"),
+                done,
+                k > writes
+            );
             for seed in 0..16 {
-                let mode = if seed == 0 { CrashMode::Prefix } else { CrashMode::Chaos(seed * 1000 + k) };
+                let mode = if seed == 0 {
+                    CrashMode::Prefix
+                } else {
+                    CrashMode::Chaos(seed * 1000 + k)
+                };
                 let cut = fs.device().post_crash_image(mode);
-                let mut back = Fs::mount(MemDisk::from_image(cut)).unwrap_or_else(|e| panic!("{name}, {k} writes, {mode:?}: mount {e}"));
+                let mut back = Fs::mount(MemDisk::from_image(cut))
+                    .unwrap_or_else(|e| panic!("{name}, {k} writes, {mode:?}: mount {e}"));
                 let got = snapshot(&mut back);
-                check!(format!("{name}: cut after {k} writes, {mode:?}: old or new"), got == old || got == new, true);
+                check!(
+                    format!("{name}: cut after {k} writes, {mode:?}: old or new"),
+                    got == old || got == new,
+                    true
+                );
                 if done {
-                    check!(format!("{name}: reported done, {mode:?}: it is there"), got == new, true);
+                    check!(
+                        format!("{name}: reported done, {mode:?}: it is there"),
+                        got == new,
+                        true
+                    );
                 }
                 outcomes[usize::from(got == new)] += 1;
             }
         }
-        check!(format!("{name}: both outcomes happen"), outcomes[0] > 0 && outcomes[1] > 0, true);
+        check!(
+            format!("{name}: both outcomes happen"),
+            outcomes[0] > 0 && outcomes[1] > 0,
+            true
+        );
     }
 }
 
 #[test]
 fn small_journals_still_take_every_call() {
-    let g = Geometry { total_blocks: 128, inode_count: 64, journal_blocks: 12 };
+    let g = Geometry {
+        total_blocks: 128,
+        inode_count: 64,
+        journal_blocks: 12,
+    };
     let mut fs = Fs::mkfs(MemDisk::new(128), &g).unwrap();
     fs.mkdir("/a").unwrap();
     fs.mkdir("/b").unwrap();
     fs.mkdir("/b/old").unwrap();
     fs.mkdir("/a/moved").unwrap();
     fs.create("/a/f").unwrap();
-    check!("a write across the indirect boundary", fs.write("/a/f", 10 * BS as u64 + 5, &[1; 30 * BS]), Ok(()));
-    check!("a move onto a directory", fs.rename("/a/moved", "/b/old"), Ok(()));
+    check!(
+        "a write across the indirect boundary",
+        fs.write("/a/f", 10 * BS as u64 + 5, &[1; 30 * BS]),
+        Ok(())
+    );
+    check!(
+        "a move onto a directory",
+        fs.rename("/a/moved", "/b/old"),
+        Ok(())
+    );
     check!("a shrink", fs.truncate("/a/f", 13 * BS as u64 + 1), Ok(()));
     check!("an unlink", fs.unlink("/a/f"), Ok(()));
 }

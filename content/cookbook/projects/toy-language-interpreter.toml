@@ -3,11 +3,11 @@ module = "Complete projects"
 module_order = 13
 chapter = "Capstones"
 chapter_order = 1
-order = 661
+order = 679
 kind = "capstone"
 lede = "Scanner, Pratt/recursive-descent parser, resolver, tree-walk interpreter AND a bytecode VM, differentially tested."
 level = "capstone"
-code = ["examples/capstones/toy_language_interpreter.rs"]
+code = ["crates/cb-toy-language-interpreter/src/lib.rs", "crates/cb-toy-language-interpreter/src/main.rs", "crates/cb-toy-language-interpreter/README.md", "crates/cb-toy-language-interpreter/Cargo.toml", "crates/cb-toy-language-interpreter/src/errors.rs", "crates/cb-toy-language-interpreter/src/lexer.rs", "crates/cb-toy-language-interpreter/src/ast.rs", "crates/cb-toy-language-interpreter/src/parser.rs", "crates/cb-toy-language-interpreter/src/resolver.rs", "crates/cb-toy-language-interpreter/src/value.rs", "crates/cb-toy-language-interpreter/src/natives.rs", "crates/cb-toy-language-interpreter/src/interp.rs", "crates/cb-toy-language-interpreter/src/bytecode.rs", "crates/cb-toy-language-interpreter/src/compiler.rs", "crates/cb-toy-language-interpreter/src/vm.rs", "crates/cb-toy-language-interpreter/src/driver.rs", "crates/cb-toy-language-interpreter/src/corpus/cases.rs", "crates/cb-toy-language-interpreter/src/corpus/generator.rs", "crates/cb-toy-language-interpreter/src/checks.rs", "crates/cb-toy-language-interpreter/tests/checks.rs", "crates/cb-toy-language-interpreter/tests/api.rs", "crates/cb-toy-language-interpreter/src/corpus/mod.rs"]
 
 [[sections]]
 heading = "Where you would use it"

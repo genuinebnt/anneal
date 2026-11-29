@@ -3,10 +3,10 @@ module = "Compilers and languages"
 module_order = 12
 chapter = "Multi-file projects"
 chapter_order = 8
-order = 645
+order = 663
 kind = "project"
 lede = "A statically typed language (generics, enums with payloads, pattern matching with exhaustiveness checking, first-class functions) implemented with zero dependencies: lexer, recoverable parser, name resolution, Hindley-Milner style inference, rustc-style diagnostics, a tree-walking interpreter (the…"
-code = ["crates/cb-compiler/src/lib.rs", "crates/cb-compiler/src/main.rs", "crates/cb-compiler/README.md", "crates/cb-compiler/Cargo.toml", "crates/cb-compiler/docs/ARCHITECTURE.md", "crates/cb-compiler/docs/BYTECODE.md", "crates/cb-compiler/docs/ERRORS.md", "crates/cb-compiler/docs/LANGUAGE.md", "crates/cb-compiler/docs/MIR.md", "crates/cb-compiler/docs/OPTIMISATIONS.md", "crates/cb-compiler/src/bc/codegen.rs", "crates/cb-compiler/src/bc/mod.rs", "crates/cb-compiler/src/bc/text.rs", "crates/cb-compiler/src/bc/verify.rs", "crates/cb-compiler/src/diag/codes.rs", "crates/cb-compiler/src/diag/mod.rs", "crates/cb-compiler/src/diag/render.rs", "crates/cb-compiler/src/driver.rs", "crates/cb-compiler/src/interp.rs", "crates/cb-compiler/src/mir/lower.rs", "crates/cb-compiler/src/mir/mod.rs", "crates/cb-compiler/src/mir/print.rs", "crates/cb-compiler/src/mir/verify.rs", "crates/cb-compiler/src/opt/cfg.rs", "crates/cb-compiler/src/opt/cse.rs", "crates/cb-compiler/src/opt/dce.rs", "crates/cb-compiler/src/opt/dom.rs", "crates/cb-compiler/src/opt/gvn.rs", "crates/cb-compiler/src/opt/inline.rs", "crates/cb-compiler/src/opt/licm.rs", "crates/cb-compiler/src/opt/live.rs", "crates/cb-compiler/src/opt/loops.rs", "crates/cb-compiler/src/opt/mod.rs", "crates/cb-compiler/src/opt/prop.rs", "crates/cb-compiler/src/opt/sccp.rs", "crates/cb-compiler/src/opt/ssa.rs", "crates/cb-compiler/src/opt/strength.rs", "crates/cb-compiler/src/sema/check.rs", "crates/cb-compiler/src/sema/exhaustive.rs", "crates/cb-compiler/src/sema/hir.rs", "crates/cb-compiler/src/sema/index.rs", "crates/cb-compiler/src/sema/mod.rs", "crates/cb-compiler/src/sema/pattern.rs", "crates/cb-compiler/src/sema/resolve.rs", "crates/cb-compiler/src/sema/types.rs", "crates/cb-compiler/src/sema/unify.rs", "crates/cb-compiler/src/source.rs", "crates/cb-compiler/src/syntax/ast.rs", "crates/cb-compiler/src/syntax/lexer.rs", "crates/cb-compiler/src/syntax/mod.rs", "crates/cb-compiler/src/syntax/parser.rs", "crates/cb-compiler/src/syntax/token.rs", "crates/cb-compiler/src/vm/mod.rs", "crates/cb-compiler/tests/backend.rs", "crates/cb-compiler/tests/common/impgen.rs", "crates/cb-compiler/tests/common/mod.rs", "crates/cb-compiler/tests/common/progen.rs", "crates/cb-compiler/tests/fuzz.rs", "crates/cb-compiler/tests/mir.rs", "crates/cb-compiler/tests/props.rs", "crates/cb-compiler/tests/run.rs", "crates/cb-compiler/tests/ssa.rs", "crates/cb-compiler/tests/ui.rs", "crates/cb-compiler/tests/units.rs", "crates/cb-compiler/tests/verify.rs"]
+code = ["crates/cb-compiler/src/lib.rs", "crates/cb-compiler/src/main.rs", "crates/cb-compiler/README.md", "crates/cb-compiler/Cargo.toml", "crates/cb-compiler/docs/ARCHITECTURE.md", "crates/cb-compiler/docs/BYTECODE.md", "crates/cb-compiler/docs/ERRORS.md", "crates/cb-compiler/docs/LANGUAGE.md", "crates/cb-compiler/docs/MIR.md", "crates/cb-compiler/docs/OPTIMISATIONS.md", "crates/cb-compiler/src/bc/codegen.rs", "crates/cb-compiler/src/bc/mod.rs", "crates/cb-compiler/src/bc/text.rs", "crates/cb-compiler/src/bc/verify.rs", "crates/cb-compiler/src/diag/codes.rs", "crates/cb-compiler/src/diag/mod.rs", "crates/cb-compiler/src/diag/render.rs", "crates/cb-compiler/src/driver.rs", "crates/cb-compiler/src/interp/builtins.rs", "crates/cb-compiler/src/interp/calls.rs", "crates/cb-compiler/src/interp/eval.rs", "crates/cb-compiler/src/interp/matching.rs", "crates/cb-compiler/src/interp/mod.rs", "crates/cb-compiler/src/interp/value.rs", "crates/cb-compiler/src/mir/lower/builders.rs", "crates/cb-compiler/src/mir/lower/control.rs", "crates/cb-compiler/src/mir/lower/expr.rs", "crates/cb-compiler/src/mir/lower/matching.rs", "crates/cb-compiler/src/mir/lower/mod.rs", "crates/cb-compiler/src/mir/lower/places.rs", "crates/cb-compiler/src/mir/mod.rs", "crates/cb-compiler/src/mir/print.rs", "crates/cb-compiler/src/mir/verify.rs", "crates/cb-compiler/src/opt/cfg.rs", "crates/cb-compiler/src/opt/cse.rs", "crates/cb-compiler/src/opt/dce.rs", "crates/cb-compiler/src/opt/dom.rs", "crates/cb-compiler/src/opt/gvn.rs", "crates/cb-compiler/src/opt/inline.rs", "crates/cb-compiler/src/opt/licm.rs", "crates/cb-compiler/src/opt/live.rs", "crates/cb-compiler/src/opt/loops.rs", "crates/cb-compiler/src/opt/mod.rs", "crates/cb-compiler/src/opt/prop.rs", "crates/cb-compiler/src/opt/sccp.rs", "crates/cb-compiler/src/opt/ssa.rs", "crates/cb-compiler/src/opt/strength.rs", "crates/cb-compiler/src/sema/check/blocks.rs", "crates/cb-compiler/src/sema/check/calls.rs", "crates/cb-compiler/src/sema/check/control.rs", "crates/cb-compiler/src/sema/check/driver.rs", "crates/cb-compiler/src/sema/check/expr.rs", "crates/cb-compiler/src/sema/check/fields.rs", "crates/cb-compiler/src/sema/check/mod.rs", "crates/cb-compiler/src/sema/check/names.rs", "crates/cb-compiler/src/sema/check/places.rs", "crates/cb-compiler/src/sema/check/scopes.rs", "crates/cb-compiler/src/sema/check/unification.rs", "crates/cb-compiler/src/sema/exhaustive.rs", "crates/cb-compiler/src/sema/hir.rs", "crates/cb-compiler/src/sema/index.rs", "crates/cb-compiler/src/sema/mod.rs", "crates/cb-compiler/src/sema/pattern.rs", "crates/cb-compiler/src/sema/resolve.rs", "crates/cb-compiler/src/sema/types.rs", "crates/cb-compiler/src/sema/unify.rs", "crates/cb-compiler/src/source.rs", "crates/cb-compiler/src/syntax/ast.rs", "crates/cb-compiler/src/syntax/lexer.rs", "crates/cb-compiler/src/syntax/mod.rs", "crates/cb-compiler/src/syntax/parser/blocks.rs", "crates/cb-compiler/src/syntax/parser/cursor.rs", "crates/cb-compiler/src/syntax/parser/expr.rs", "crates/cb-compiler/src/syntax/parser/items.rs", "crates/cb-compiler/src/syntax/parser/mod.rs", "crates/cb-compiler/src/syntax/parser/patterns.rs", "crates/cb-compiler/src/syntax/parser/primary.rs", "crates/cb-compiler/src/syntax/parser/types.rs", "crates/cb-compiler/src/syntax/token.rs", "crates/cb-compiler/src/vm/mod.rs", "crates/cb-compiler/tests/backend.rs", "crates/cb-compiler/tests/common/impgen.rs", "crates/cb-compiler/tests/common/mod.rs", "crates/cb-compiler/tests/common/progen.rs", "crates/cb-compiler/tests/fuzz.rs", "crates/cb-compiler/tests/mir.rs", "crates/cb-compiler/tests/props.rs", "crates/cb-compiler/tests/run.rs", "crates/cb-compiler/tests/ssa.rs", "crates/cb-compiler/tests/ui.rs", "crates/cb-compiler/tests/units.rs", "crates/cb-compiler/tests/verify.rs"]
 
 [[sections]]
 heading = "Design notes"
@@ -124,8 +124,18 @@ src/diag/codes.rs
 src/diag/mod.rs
 src/diag/render.rs
 src/driver.rs
-src/interp.rs
-src/mir/lower.rs
+src/interp/builtins.rs
+src/interp/calls.rs
+src/interp/eval.rs
+src/interp/matching.rs
+src/interp/mod.rs
+src/interp/value.rs
+src/mir/lower/builders.rs
+src/mir/lower/control.rs
+src/mir/lower/expr.rs
+src/mir/lower/matching.rs
+src/mir/lower/mod.rs
+src/mir/lower/places.rs
 src/mir/mod.rs
 src/mir/print.rs
 src/mir/verify.rs
@@ -143,7 +153,17 @@ src/opt/prop.rs
 src/opt/sccp.rs
 src/opt/ssa.rs
 src/opt/strength.rs
-src/sema/check.rs
+src/sema/check/blocks.rs
+src/sema/check/calls.rs
+src/sema/check/control.rs
+src/sema/check/driver.rs
+src/sema/check/expr.rs
+src/sema/check/fields.rs
+src/sema/check/mod.rs
+src/sema/check/names.rs
+src/sema/check/places.rs
+src/sema/check/scopes.rs
+src/sema/check/unification.rs
 src/sema/exhaustive.rs
 src/sema/hir.rs
 src/sema/index.rs
@@ -156,7 +176,14 @@ src/source.rs
 src/syntax/ast.rs
 src/syntax/lexer.rs
 src/syntax/mod.rs
-src/syntax/parser.rs
+src/syntax/parser/blocks.rs
+src/syntax/parser/cursor.rs
+src/syntax/parser/expr.rs
+src/syntax/parser/items.rs
+src/syntax/parser/mod.rs
+src/syntax/parser/patterns.rs
+src/syntax/parser/primary.rs
+src/syntax/parser/types.rs
 src/syntax/token.rs
 src/vm/mod.rs
 tests/backend.rs

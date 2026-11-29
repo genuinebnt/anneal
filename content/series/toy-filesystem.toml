@@ -50,7 +50,7 @@ helpful = []
 used_again = ["y112-survive-a-power-cut"]
 real_uses = "Database page files, disk images, swap files."
 cookbook = [
-    { level = "similar", page = "toy-filesystem", note = "FileDevice does the same with fixed 4096-byte blocks; it empties an existing file on create, which this task forbids.", source = "examples/capstones/toy_filesystem.rs", hidden = true },
+    { level = "similar", page = "toy-filesystem", note = "FileDevice does the same with fixed 4096-byte blocks; it empties an existing file on create, which this task forbids.", source = "crates/cb-toy-filesystem/src/device.rs", hidden = true },
 ]
 
 [[part]]
@@ -98,7 +98,7 @@ helpful = []
 used_again = ["y112-empty-disk-to-inodes"]
 real_uses = "Block and inode bitmaps, port and process-id allocators."
 cookbook = [
-    { level = "similar", page = "toy-filesystem", note = "alloc_bit is the same search, over bitmap blocks. It does not keep reserved numbers or a free count.", source = "examples/capstones/toy_filesystem.rs", hidden = true },
+    { level = "similar", page = "toy-filesystem", note = "alloc_bit is the same search, over bitmap blocks. It does not keep reserved numbers or a free count.", source = "crates/cb-toy-filesystem/src/alloc.rs", hidden = true },
 ]
 
 [[part]]
@@ -118,7 +118,7 @@ helpful = [
 used_again = ["y112-bytes-through-pointers"]
 real_uses = "Page tables, sparse files, radix trees in kernels."
 cookbook = [
-    { level = "related", page = "toy-filesystem", note = "bmap and free_range walk a lopsided pointer tree; unlike this task, they may keep an empty pointer block.", source = "examples/capstones/toy_filesystem.rs", hidden = true },
+    { level = "related", page = "toy-filesystem", note = "bmap and free_range walk a lopsided pointer tree; unlike this task, they may keep an empty pointer block.", source = "crates/cb-toy-filesystem/src/bmap.rs", hidden = true },
 ]
 
 [[part]]
@@ -196,7 +196,7 @@ helpful = []
 used_again = ["y112-remove-link-and-move", "y112-check-the-disk"]
 real_uses = "Hard links, content stores, shared assets."
 cookbook = [
-    { level = "related", page = "toy-filesystem", note = "link, unlink and rename apply the same counting to inodes, with directory rules on top.", source = "examples/capstones/toy_filesystem.rs", hidden = true },
+    { level = "related", page = "toy-filesystem", note = "link, unlink and rename apply the same counting to inodes, with directory rules on top.", source = "crates/cb-toy-filesystem/src/ops.rs", hidden = true },
 ]
 
 [[part]]
@@ -231,7 +231,7 @@ helpful = [
 used_again = ["y112-survive-a-power-cut"]
 real_uses = "Database and filesystem journals, firmware updates."
 cookbook = [
-    { level = "similar", page = "toy-filesystem", note = "The commit and replay_journal functions apply one method inside the filesystem. They show how to solve this part.", source = "examples/capstones/toy_filesystem.rs", hidden = true },
+    { level = "similar", page = "toy-filesystem", note = "The commit and replay_journal functions apply one method inside the filesystem. They show how to solve this part.", source = "crates/cb-toy-filesystem/src/journal.rs", hidden = true },
 ]
 
 [[part]]
@@ -251,7 +251,7 @@ helpful = [
 used_again = ["y112-check-the-disk"]
 real_uses = "fsck, git fsck, garbage collectors, storage scrubbers."
 cookbook = [
-    { level = "similar", page = "toy-filesystem", note = "fsck walks a directory tree and compares it with bitmaps and link counts. It shows the method.", source = "examples/capstones/toy_filesystem.rs", hidden = true },
+    { level = "similar", page = "toy-filesystem", note = "fsck walks a directory tree and compares it with bitmaps and link counts. It shows the method.", source = "crates/cb-toy-filesystem/src/fsck.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -266,7 +266,7 @@ prepared_by = ["y111-a-file-of-numbered-pages", "l3-binary-frame-parser", "l5-co
 helpful = []
 real_uses = "Every filesystem and database file starts with a block like this."
 cookbook = [
-    { level = "similar", page = "toy-filesystem", note = "The Cookbook filesystem. It shows how to solve this step. Its names, error rules and some behaviour differ.", source = "examples/capstones/toy_filesystem.rs", hidden = true },
+    { level = "similar", page = "toy-filesystem", note = "The Cookbook filesystem. It shows how to solve this step. Its names, error rules and some behaviour differ.", source = "crates/cb-toy-filesystem/src/layout.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -281,7 +281,7 @@ prepared_by = ["f4-lru-cache-arena", "y17-unsaved-changes"]
 helpful = []
 real_uses = "Buffer pools and page caches."
 cookbook = [
-    { level = "similar", page = "toy-filesystem", note = "The Cookbook filesystem. It shows how to solve this step. Its names, error rules and some behaviour differ.", source = "examples/capstones/toy_filesystem.rs", hidden = true },
+    { level = "similar", page = "toy-filesystem", note = "The Cookbook filesystem. It shows how to solve this step. Its names, error rules and some behaviour differ.", source = "crates/cb-toy-filesystem/src/cache.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -296,7 +296,7 @@ prepared_by = ["y111-numbers-on-loan", "l1-rollback-guard", "y17-unsaved-changes
 helpful = []
 real_uses = "ext2-style filesystems."
 cookbook = [
-    { level = "similar", page = "toy-filesystem", note = "The Cookbook filesystem. It shows how to solve this step. Its names, error rules and some behaviour differ.", source = "examples/capstones/toy_filesystem.rs", hidden = true },
+    { level = "similar", page = "toy-filesystem", note = "The Cookbook filesystem. It shows how to solve this step. Its names, error rules and some behaviour differ.", source = "crates/cb-toy-filesystem/src/fs.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -311,7 +311,7 @@ prepared_by = ["y111-a-long-list-mostly-empty"]
 helpful = []
 real_uses = "Unix filesystems before extents; page tables."
 cookbook = [
-    { level = "similar", page = "toy-filesystem", note = "The Cookbook filesystem. It shows how to solve this step. Its names, error rules and some behaviour differ.", source = "examples/capstones/toy_filesystem.rs", hidden = true },
+    { level = "similar", page = "toy-filesystem", note = "The Cookbook filesystem. It shows how to solve this step. Its names, error rules and some behaviour differ.", source = "crates/cb-toy-filesystem/src/bmap.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -326,7 +326,7 @@ prepared_by = ["y111-folders-that-move", "l3-binary-frame-parser"]
 helpful = []
 real_uses = "Directory formats and path lookup."
 cookbook = [
-    { level = "similar", page = "toy-filesystem", note = "The Cookbook filesystem. It shows how to solve this step. Its names, error rules and some behaviour differ.", source = "examples/capstones/toy_filesystem.rs", hidden = true },
+    { level = "similar", page = "toy-filesystem", note = "The Cookbook filesystem. It shows how to solve this step. Its names, error rules and some behaviour differ.", source = "crates/cb-toy-filesystem/src/dir.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -341,7 +341,7 @@ prepared_by = ["y111-one-thing-many-names", "y111-folders-that-move"]
 helpful = []
 real_uses = "The POSIX unlink and rename rules that safe saving depends on."
 cookbook = [
-    { level = "similar", page = "toy-filesystem", note = "The Cookbook filesystem. It shows how to solve this step. Its names, error rules and some behaviour differ.", source = "examples/capstones/toy_filesystem.rs", hidden = true },
+    { level = "similar", page = "toy-filesystem", note = "The Cookbook filesystem. It shows how to solve this step. Its names, error rules and some behaviour differ.", source = "crates/cb-toy-filesystem/src/ops.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -356,7 +356,7 @@ prepared_by = ["y17-after-the-power-cut"]
 helpful = []
 real_uses = "Crash-consistency testing of storage engines."
 cookbook = [
-    { level = "similar", page = "toy-filesystem", note = "The Cookbook filesystem. It shows how to solve this step. Its names, error rules and some behaviour differ.", source = "examples/capstones/toy_filesystem.rs", hidden = true },
+    { level = "similar", page = "toy-filesystem", note = "The Cookbook filesystem. It shows how to solve this step. Its names, error rules and some behaviour differ.", source = "crates/cb-toy-filesystem/src/fault.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -371,7 +371,7 @@ prepared_by = ["y111-several-sectors-as-one", "l5-const-fn-crc-table", "y111-a-f
 helpful = []
 real_uses = "ext3 and ext4 journals, database redo logs."
 cookbook = [
-    { level = "similar", page = "toy-filesystem", note = "The Cookbook filesystem. It shows how to solve this step. Its names, error rules and some behaviour differ.", source = "examples/capstones/toy_filesystem.rs", hidden = true },
+    { level = "similar", page = "toy-filesystem", note = "The Cookbook filesystem. It shows how to solve this step. Its names, error rules and some behaviour differ.", source = "crates/cb-toy-filesystem/src/journal.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -386,7 +386,7 @@ prepared_by = ["y111-lost-and-claimed-twice", "y111-one-thing-many-names"]
 helpful = []
 real_uses = "fsck and storage scrubbers."
 cookbook = [
-    { level = "similar", page = "toy-filesystem", note = "The Cookbook filesystem. It shows how to solve this step. Its names, error rules and some behaviour differ.", source = "examples/capstones/toy_filesystem.rs", hidden = true },
+    { level = "similar", page = "toy-filesystem", note = "The Cookbook filesystem. It shows how to solve this step. Its names, error rules and some behaviour differ.", source = "crates/cb-toy-filesystem/src/fsck.rs", hidden = true },
 ]
 
 [[revisit]]

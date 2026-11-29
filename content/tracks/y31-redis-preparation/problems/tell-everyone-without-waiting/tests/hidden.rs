@@ -1,6 +1,5 @@
 use solution::*;
 
-
 use tokio::sync::mpsc::error::TryRecvError;
 use tokio::sync::mpsc::Receiver;
 
@@ -18,7 +17,10 @@ fn drain<M>(queue: &mut Receiver<M>) -> (Vec<M>, bool) {
 }
 #[allow(dead_code)]
 fn report(delivered: usize, evicted: &[MemberId]) -> Delivery {
-    Delivery { delivered, evicted: evicted.to_vec() }
+    Delivery {
+        delivered,
+        evicted: evicted.to_vec(),
+    }
 }
 
 #[test]
@@ -59,7 +61,11 @@ fn one_slow_reader_does_not_hold_back_the_others() {
         // everyone but the second reads at once
         for (n, (_, q)) in queues.iter_mut().enumerate() {
             if n != 1 {
-                check!(format!("reader {n}, message {i}"), q.try_recv().ok(), Some(i));
+                check!(
+                    format!("reader {n}, message {i}"),
+                    q.try_recv().ok(),
+                    Some(i)
+                );
             }
         }
         match i {
@@ -113,7 +119,11 @@ fn messages_are_not_copied_to_those_who_do_not_listen() {
         hub.subscribe(*id, "t");
     }
     hub.publish("t", Counted(copies.clone()));
-    check!(format!("{} clones for 3 listeners", copies.load(Ordering::SeqCst)), copies.load(Ordering::SeqCst) <= 3, true);
+    check!(
+        format!("{} clones for 3 listeners", copies.load(Ordering::SeqCst)),
+        copies.load(Ordering::SeqCst) <= 3,
+        true
+    );
 }
 
 #[test]
@@ -140,22 +150,44 @@ fn random_use_matches_a_model() {
                     let (id, q) = hub.join(capacity);
                     history.push(format!("join {capacity} -> {id}"));
                     queues.insert(id, q);
-                    model.insert(id, Model { capacity, topics: BTreeSet::new(), queued: VecDeque::new() });
+                    model.insert(
+                        id,
+                        Model {
+                            capacity,
+                            topics: BTreeSet::new(),
+                            queued: VecDeque::new(),
+                        },
+                    );
                 }
                 (1 | 2, Some(id)) => {
                     let topic = *rng.pick(&topics);
                     let add = rng.below(3) > 0;
-                    history.push(format!("{} {id} {topic}", if add { "subscribe" } else { "unsubscribe" }));
+                    history.push(format!(
+                        "{} {id} {topic}",
+                        if add { "subscribe" } else { "unsubscribe" }
+                    ));
                     let want = model.get_mut(&id).map(|m| {
-                        if add { m.topics.insert(topic); } else { m.topics.remove(topic); }
+                        if add {
+                            m.topics.insert(topic);
+                        } else {
+                            m.topics.remove(topic);
+                        }
                         m.topics.len()
                     });
-                    let got = if add { hub.subscribe(id, topic) } else { hub.unsubscribe(id, topic) };
+                    let got = if add {
+                        hub.subscribe(id, topic)
+                    } else {
+                        hub.unsubscribe(id, topic)
+                    };
                     check!(format!("run {run}: {history:?}"), got, want);
                 }
                 (3, Some(id)) => {
                     history.push(format!("leave {id}"));
-                    check!(format!("run {run}: {history:?}"), hub.leave(id), model.remove(&id).is_some());
+                    check!(
+                        format!("run {run}: {history:?}"),
+                        hub.leave(id),
+                        model.remove(&id).is_some()
+                    );
                 }
                 (4, Some(id)) => {
                     history.push(format!("read {id}"));
@@ -179,11 +211,22 @@ fn random_use_matches_a_model() {
                     for id in &evicted {
                         model.remove(id);
                     }
-                    check!(format!("run {run}: {history:?}"), hub.publish(topic, step), report(delivered, &evicted));
+                    check!(
+                        format!("run {run}: {history:?}"),
+                        hub.publish(topic, step),
+                        report(delivered, &evicted)
+                    );
                 }
             }
-            let used: BTreeSet<&str> = model.values().flat_map(|m| m.topics.iter().copied()).collect();
-            check!(format!("run {run}: members and topics after {history:?}"), (hub.members(), hub.topics()), (model.len(), used.len()));
+            let used: BTreeSet<&str> = model
+                .values()
+                .flat_map(|m| m.topics.iter().copied())
+                .collect();
+            check!(
+                format!("run {run}: members and topics after {history:?}"),
+                (hub.members(), hub.topics()),
+                (model.len(), used.len())
+            );
         }
     }
 }
@@ -200,7 +243,11 @@ fn a_crowded_hub_stays_fast() {
         members.push((id, q));
     }
     for (i, (_, q)) in members.iter_mut().enumerate() {
-        check!("publish", hub.publish(&format!("own{i}"), i), report(1, &[]));
+        check!(
+            "publish",
+            hub.publish(&format!("own{i}"), i),
+            report(1, &[])
+        );
         check!("read", q.try_recv().ok(), Some(i));
     }
     for (id, _) in &members {

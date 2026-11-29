@@ -13,7 +13,11 @@ fn events_come_out_by_time() {
     agenda.after(10, "coffee");
     agenda.after(20, "post");
     check!("pending", agenda.len(), 3);
-    check!("order", drain(&mut agenda), vec![(10, "coffee"), (20, "post"), (30, "lunch")]);
+    check!(
+        "order",
+        drain(&mut agenda),
+        vec![(10, "coffee"), (20, "post"), (30, "lunch")]
+    );
     check!("clock", agenda.now(), 30);
 }
 
@@ -77,5 +81,9 @@ fn the_budget_stops_an_endless_system() {
     });
     check!("stop", stop, Stop::OutOfSteps);
     check!("handled", handled, 50);
-    check!("the 51st is still pending", (agenda.len(), agenda.now()), (1, 50));
+    check!(
+        "the 51st is still pending",
+        (agenda.len(), agenda.now()),
+        (1, 50)
+    );
 }

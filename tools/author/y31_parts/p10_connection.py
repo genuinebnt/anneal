@@ -1,3 +1,4 @@
+from author import allow
 from y17_parts.common import broken
 
 TYPES = r'''/// Complete lines for the worker, and where its replies go.
@@ -662,8 +663,8 @@ PROBLEM = dict(
              "        input.reserve(1024);\n        tokio::select! {\n            _ = kill.cancelled() => return Ending::Killed,\n            read = read.read_buf(&mut input) => match read {")),
         "long_lines_only_without_newline": broken(SOLUTION, (
             "        if end > max_line {\n            too_long = true;\n            break;\n        }\n", "")),
-        "one_line_per_batch": broken(SOLUTION, (
+        "one_line_per_batch": allow(['never_loop'], broken(SOLUTION, (
             "        lines.push(String::from_utf8_lossy(&input[start..start + end]).into_owned());\n        start += end + 1;\n    }",
-            "        lines.push(String::from_utf8_lossy(&input[start..start + end]).into_owned());\n        start += end + 1;\n        break;\n    }")),
+            "        lines.push(String::from_utf8_lossy(&input[start..start + end]).into_owned());\n        start += end + 1;\n        break;\n    }"))),
     },
 )

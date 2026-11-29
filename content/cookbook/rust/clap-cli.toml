@@ -12,7 +12,7 @@ code = ["examples/dev_tools/clap_cli.rs"]
 [[sections]]
 heading = "Where you would use it"
 body = """
-the CLI-client stage, any tool with more than one command.
+CLI clients, any tool with more than one command.
 """
 
 [[sections]]

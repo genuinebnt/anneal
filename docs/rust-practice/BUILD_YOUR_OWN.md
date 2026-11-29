@@ -137,7 +137,7 @@ By kind of series: core 385 parts, branch 9 parts, algorithm 31 parts, combinati
 - **Multi-file Cookbook crates** (`cb-compiler`, `cb-compiler-tools`, `cb-backend-reference` and the small ones): README openings and file lists only. **Their capstone entries and every composed capstone have outline stages and a provisional readiness list, not one built from reading code.**
 - `cookbook/projects/*.md` (about 80 project briefs): headings only. `cookbook/practice/*.md`: sampled.
 - **Existing anneal problems:** I read the opening 110 to 300 characters of the 248 Rust statements and matched by hand. "full", "partly" and "similar" coverage is that judgement. The DSA area was read only for its pattern and technique names.
-- **Staged drafts:** the 20 in `anneal-staging/rust-practice` by title, sidecar and one problem in full; the six new ones as written.
+- **Staged drafts:** the first batch of 20 (kept outside the repository) by title, sidecar and one problem in full; the six new ones as written.
 - Interview-sized scope: where a topic does not fit 120 minutes it was cut (the entry says so) or left to a capstone.
 
 ## 3. Series overview
@@ -433,7 +433,7 @@ Own, borrow and move data in designs of growing size. *Core series, 8 parts, abo
 - **Trade-offs:** Why a doubly linked list is not natural here. **Concepts:** Option<Box>, take, cursors, Drop.
 - **After this:** you can write recursive owned structures. **In projects:** free lists and undo chains.
 - **Required first:** nothing. **Helpful:** `iv-split-borrow-bank` (OWN 1). **Used again in:** `iv-undo-stack` (OWN 4), `iv-flatten-tree-iter` (ITER 5), `iv-intrusive-list` (UNSAFE 6), `iv-lru` (CACHE 1).
-- **Cookbook:** similar\* `linked-lists-in-rust` (reverse, k-group, merge and iterative Drop among its questions), similar `implement-std-from-scratch`. **Status:** to be written (partly practised by `l1-box-linked-stack`, `l2-mut-cursor-loop`). **Runner:** gradable today.
+- **Cookbook:** similar\* `linked-lists-in-rust` (reverse, k-group and merge among its questions), similar `linked-lists-stack-and-drop` (iter, iter_mut, into_iter and the iterative Drop), similar `implement-std-from-scratch`. **Status:** to be written (partly practised by `l1-box-linked-stack`, `l2-mut-cursor-loop`). **Runner:** gradable today.
 
 #### OWN 3. Zero-copy record views over one buffer
 
@@ -1081,7 +1081,7 @@ Turn a product description into types, then add rules an interviewer adds. *Core
 - **Trade-offs:** Path parsing; tree ownership. **Concepts:** tree, path parsing, enum nodes.
 - **After this:** you can model hierarchies. **In projects:** config trees and virtual files.
 - **Required first:** `iv-graph-ownership` (OWN 6). **Helpful:** `iv-trie` (COLL 6). **Used again in:** `iv-unix-namespace` (OS 8), `iv-sbx-vfs-jail` (SBX 4), `iv-crdt-movable-tree` (CRDT 14).
-- **Cookbook:** similar `tries-advanced-questions` (its Q11), related `toy-filesystem`. **Status:** to be written. **Runner:** gradable today.
+- **Cookbook:** similar `tries-classic-design-questions` (its Q11), related `toy-filesystem`. **Status:** to be written. **Runner:** gradable today.
 
 #### PAT 12. Elevator controller
 
@@ -1333,7 +1333,7 @@ The structures every other series reuses. *Core series, 18 parts, about 26 h. En
 - **After this:** you can keep minima and maxima cheaply. **In projects:** monitoring windows.
 - **Required first:** nothing. **Used again in:** `iv-lfu` (CACHE 8).
 - <details><summary>Links hidden until asked</summary>used again in: `iv-window-functions` (QUERY 10), `iv-alg-co-window-deque-dp` (COMBO 10)</details>
-- **Cookbook:** similar\* `stacks-queues-heaps-questions` (its Q2, Q3 and Q11). **Status:** to be written. **Runner:** gradable today.
+- **Cookbook:** similar\* `stacks-queues-design-questions` (its Q2 and Q3), similar\* `stacks-monotonic-deque-questions` (its Q11). **Status:** to be written. **Runner:** gradable today.
 
 #### COLL 2. Growable ring deque
 
@@ -1390,7 +1390,7 @@ The structures every other series reuses. *Core series, 18 parts, about 26 h. En
 - **Trade-offs:** Two heaps with lazy deletion vs ordered multiset. **Concepts:** two heaps, lazy deletion.
 - **After this:** you can track medians online. **In projects:** latency dashboards.
 - **Required first:** `iv-binary-heap` (COLL 4). **Used again in:** `iv-mon-anomaly` (MON 8).
-- **Cookbook:** similar\* `stacks-queues-heaps-questions` (its Q17). **Status:** to be written. **Runner:** gradable today.
+- **Cookbook:** similar\* `heaps-streams-scheduling-questions` (its Q17). **Status:** to be written. **Runner:** gradable today.
 
 #### COLL 6. Trie with prefix queries
 
@@ -1462,7 +1462,7 @@ The structures every other series reuses. *Core series, 18 parts, about 26 h. En
 - **Trade-offs:** Ordered map neighbours vs interval tree. **Concepts:** BTreeMap range, sweep line.
 - **After this:** you can book without double use. **In projects:** calendars and range allocators.
 - **Required first:** nothing. **Used again in:** `iv-tcp-reassembly` (NET 2), `iv-versioned-map` (TXN 1), `iv-consistent-hash` (DIST 8), `iv-alg-iv-merge` (IVL 1).
-- **Cookbook:** similar `greedy-and-interval-algorithms` (MyCalendar variants), related `intervals-greedy-bit-questions`. **Status:** to be written (partly practised by `s4-interval-map`). **Runner:** gradable today.
+- **Cookbook:** similar `greedy-and-interval-algorithms` (MyCalendar variants), related `intervals-sweep-questions` (My Calendar I, II and III). **Status:** to be written (partly practised by `s4-interval-map`). **Runner:** gradable today.
 
 #### COLL 11. Leaderboard with ranks
 
@@ -2375,7 +2375,7 @@ One new parsing idea at a time, ending with recovery. *Core series, 22 parts, ab
 - **Trade-offs:** Two stacks vs shunting-yard. **Concepts:** stacks, error handling.
 - **After this:** you can evaluate rules. **In projects:** calculators and filters.
 - **Required first:** nothing. **Used again in:** `iv-recursive-descent` (PARSE 11).
-- **Cookbook:** similar\* `stacks-queues-heaps-questions` (its Q4 and Q5). **Status:** to be written. **Runner:** gradable today.
+- **Cookbook:** similar\* `stacks-parsing-questions` (its Q4 and Q5). **Status:** to be written. **Runner:** gradable today.
 
 #### PARSE 2. Tokenizer that borrows its input
 
@@ -2502,7 +2502,7 @@ One new parsing idea at a time, ending with recovery. *Core series, 22 parts, ab
 - **Trade-offs:** Greedy backtracking vs DP vs NFA. **Concepts:** two pointers, DP.
 - **After this:** you can match paths and topics. **In projects:** ignore files and routers.
 - **Required first:** nothing. **Used again in:** `iv-regex-nfa` (PARSE 15), `iv-dir-walker` (IO 6), `iv-router` (WEB 1).
-- **Cookbook:** similar `dp-and-backtracking-questions` (wildcard matching DP). **Status:** to be written. **Runner:** gradable today.
+- **Cookbook:** similar `dp-matching-interval-questions` (wildcard matching DP). **Status:** to be written. **Runner:** gradable today.
 
 #### PARSE 11. Recursive descent expression evaluator
 
@@ -5966,7 +5966,7 @@ Representation first, then traversal, order, paths and structure. *Algorithm ser
 - **Trade-offs:** Queue discipline. **Concepts:** BFS, DFS.
 - **After this:** you can find what is affected. **In projects:** incident tools.
 - **Required first:** `iv-alg-graph-repr` (GRAPH 1). **Used again in:** `iv-dataflow` (LANG 6), `iv-aho-corasick` (SEARCH 8), `iv-hnsw` (SEARCH 14), `iv-lin-graph` (LIN 7), `iv-alg-regions` (GRAPH 3), `iv-alg-order` (GRAPH 4), `iv-alg-routes` (GRAPH 5), `iv-alg-flow` (GRAPH 7).
-- **Cookbook:** similar `graphs-and-union-find-questions`. **Status:** to be written. **Runner:** gradable today.
+- **Cookbook:** similar `graphs-grid-bfs-questions` (multi-source BFS). **Status:** to be written. **Runner:** gradable today.
 
 #### GRAPH 3. Failure domains on a rack grid
 
@@ -5980,7 +5980,7 @@ Representation first, then traversal, order, paths and structure. *Algorithm ser
 - **Trade-offs:** Grid as implicit graph. **Concepts:** flood fill, 0-1 BFS.
 - **After this:** you can label regions. **In projects:** maps and racks.
 - **Required first:** `iv-alg-reach` (GRAPH 2).
-- **Cookbook:** similar `graphs-and-union-find-questions`, related `shortest-path-zoo`. **Status:** to be written. **Runner:** gradable today.
+- **Cookbook:** similar `graphs-grid-dfs-questions`, related `shortest-path-zoo`. **Status:** to be written. **Runner:** gradable today.
 
 #### GRAPH 4. Plan a safe migration order
 
@@ -5995,7 +5995,7 @@ Representation first, then traversal, order, paths and structure. *Algorithm ser
 - **After this:** you can order builds and migrations. **In projects:** build systems.
 - **Required first:** `iv-alg-reach` (GRAPH 2). **Used again in:** `iv-lin-recompute` (LIN 8), `iv-alg-scc` (GRAPH 6).
 - <details><summary>Links hidden until asked</summary>used again in: `iv-spreadsheet` (PAT 15), `iv-ssa-regalloc` (LANG 12), `iv-serializability-checker` (TXN 2), `iv-lock-manager` (TXN 4), `iv-mon-lockdep` (MON 6), `iv-alg-co-dag-dp` (COMBO 4)</details>
-- **Cookbook:** similar `graphs-and-union-find-questions`, related `problem-modeling-reductions`. **Status:** to be written. **Runner:** gradable today.
+- **Cookbook:** related `graphs-and-union-find-questions` (union-find only; topological order is left out on purpose), related `problem-modeling-reductions`. **Status:** to be written. **Runner:** gradable today.
 
 #### GRAPH 5. Cheapest replication routes
 
@@ -6074,7 +6074,7 @@ Define the state, then the transition, then reconstruct. *Algorithm series, 7 pa
 - **After this:** you can plan over grids. **In projects:** layout tools.
 - **Required first:** `iv-alg-dp-1d` (DP 1). **Used again in:** `iv-alg-dp-strings` (DP 4), `iv-alg-dp-interval` (DP 7).
 - <details><summary>Links hidden until asked</summary>used again in: `iv-alg-co-tree-dp` (COMBO 7)</details>
-- **Cookbook:** similar `dp-count-paths`, related `dp-and-backtracking-questions`. **Status:** to be written. **Runner:** gradable today.
+- **Cookbook:** similar `dp-count-paths`, related `dp-grid-questions`. **Status:** to be written. **Runner:** gradable today.
 
 #### DP 3. Pick jobs for a maintenance window
 
@@ -6131,7 +6131,7 @@ Define the state, then the transition, then reconstruct. *Algorithm series, 7 pa
 - **Trade-offs:** Modelling states. **Concepts:** state machine DP.
 - **After this:** you can optimise with cooldowns. **In projects:** billing.
 - **Required first:** `iv-alg-dp-1d` (DP 1). **Helpful:** `iv-vending-machine` (PAT 1).
-- **Cookbook:** similar `dp-and-backtracking-questions`. **Status:** to be written. **Runner:** gradable today.
+- **Cookbook:** similar `dp-state-machine-questions`. **Status:** to be written. **Runner:** gradable today.
 
 #### DP 7. Merge log segments at least cost
 
@@ -6260,7 +6260,7 @@ Choose locally, and prove it or find the counterexample. *Algorithm series, 3 pa
 - **After this:** you can plan merges. **In projects:** compaction.
 - **Required first:** `iv-alg-gr-select` (GRD 1).
 - <details><summary>Links hidden until asked</summary>helpful: `iv-binary-heap` (COLL 4)</details>
-- **Cookbook:** similar `compression-lz77-huffman`, related `stacks-queues-heaps-questions`. **Status:** to be written. **Runner:** gradable today.
+- **Cookbook:** similar `compression-lz77-huffman`, related `heaps-top-k-merge-questions`. **Status:** to be written. **Runner:** gradable today.
 
 ### BIT: Algorithms: bit manipulation
 
@@ -6323,7 +6323,7 @@ Words as sets, fields and tricks. *Algorithm series, 4 parts, about 4 h. Ends in
 - **Trade-offs:** When XOR tricks apply. **Concepts:** XOR.
 - **After this:** you can use parity. **In projects:** storage and sync.
 - **Required first:** `iv-alg-bit-flags` (BIT 1). **Used again in:** `iv-disk-sched-raid` (OS 3).
-- **Cookbook:** similar `intervals-greedy-bit-questions`, related `disk-scheduling-raid`. **Status:** to be written. **Runner:** gradable today.
+- **Cookbook:** similar `key-bit-tricks-questions`, related `disk-scheduling-raid`. **Status:** to be written. **Runner:** gradable today.
 
 ### COMBO: Combinations: using several techniques at once
 
@@ -6343,7 +6343,7 @@ Recognise which earlier ideas a problem needs. Links are hidden until asked. *Co
 - **Trade-offs:** Binary search on the answer. **Concepts:** binary search on the answer, greedy check.
 - **After this:** you can size capacity. **In projects:** planning.
 - <details><summary>Links hidden until asked</summary>required first: `iv-alg-gr-select` (GRD 1)</details>
-- **Cookbook:** similar `arrays-strings-hashmap-questions` (Koko), related `sorting-searching`. **Status:** to be written. **Runner:** gradable today.
+- **Cookbook:** similar `arrays-matrix-binary-search-questions` (Koko), related `sorting-searching`. **Status:** to be written. **Runner:** gradable today.
 
 #### COMBO 2. Sell reservation slots
 
@@ -6677,7 +6677,6 @@ If the goal in the next weeks is interviews, and not the whole path, take these 
 | `cap-lineage` Workflow lineage and recompute engine | composed, outline | 6 outline stages | not estimated | 0 / 0 / 5 (provisional, per part) | yes; the Cookbook has no page about lineage itself |
 | `cap-tsdb` Time-series database | composed, outline | 5 outline stages | not estimated | 1 / 1 / 3 (provisional, per part) | core yes in memory |
 | `cap-unsafekit` Your own unsafe containers crate | composed, outline | 6 outline stages | not estimated | 4 / 0 / 2 (provisional, per part) | yes for behaviour; soundness needs Miri and ordering needs loom, neither available |
-| **FlowForge** (its own path) | the owner's separate flowforge repository; plan in its `SERIES.md` | not mapped here | not estimated | not mapped | not applicable: built in its own repository |
 
 ### The 16 Cookbook capstones
 
@@ -8249,7 +8248,7 @@ Also: reference code copied from the Cookbook may use edition 2024 syntax (mini 
 
 ## 9. The six written problems
 
-Staged in the FlowForge folder `anneal-staging/build-your-own/` (see its `README.md` and `cookbook-refs.toml`). The earlier 20 are in `anneal-staging/rust-practice/`.
+Now in `content/tracks/`: `s5-queues-heaps`, `f4-hashing-structures` and `m2-machine-coding`. The earlier batch of 20 is kept outside the repository.
 
 | Problem id | Series part | Track | Time box | Parts before it in its series (all unwritten unless marked) |
 |---|---|---|---|---|
@@ -8284,9 +8283,7 @@ New problems still live in a track (S5, F4, M2, C1 and so on, following `docs/CU
 
 **Carrying your own code forward** (RUST_PRACTICE.md section 7.3). Today every part starts from its own starter, so skipping one blocks nothing. To offer "start from my passing previous part": a field naming the earlier problem id whose code carries over, an endpoint returning its last passing submit, a button that writes only the new draft and first copies any existing draft to `data_archive` with confirmation, and a verify step that each part's solution passes the earlier parts' tests too. Parts must then share an API that only grows. No migration. It helps most where one program grows: **Raft in DIST, the storage engine (STORE), LANG, ASYNC, the CRDT replica, and the capstones**. It helps little in COLL, PARSE's small formats or the algorithm series, where each part is a new program.
 
-## 11. FlowForge: its own path
+## 11. Series one at a time
 
-FlowForge, the workflow engine the owner builds separately, is a capstone path of its own. Its series plan is `SERIES.md` at the root of the flowforge repository. This catalogue writes no exercises or solutions for it. Ideas practised here (job scheduling, topological order, persistence, services) also appear there.
-
-**Series are built one at a time** (owner's decision). A separate piece of work writes the web server series (`anneal-staging/series/web-server/` in the FlowForge folder); the NET and WEB parts here are catalogue entries only and may be superseded by it. When a series is built, redo its capstone's readiness mapping then.
+**Series are built one at a time** (owner's decision). A separate piece of work writes the web server series (now `content/series/web-server.toml`); the NET and WEB parts here are catalogue entries only and may be superseded by it. When a series is built, redo its capstone's readiness mapping then.
 

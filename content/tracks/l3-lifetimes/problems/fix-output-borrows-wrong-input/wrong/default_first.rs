@@ -12,7 +12,11 @@ pub fn lookup<'m>(map: &'m HashMap<String, String>, key: &str) -> Option<&'m str
 
 /// `value`, or `default` when there's none.
 pub fn or_default<'a>(value: Option<&'a str>, default: &'a str) -> &'a str {
-    if default.is_empty() { value.unwrap_or(default) } else { default }
+    if default.is_empty() {
+        value.unwrap_or(default)
+    } else {
+        default
+    }
 }
 
 /// Settings looked up in `local` first, then in `global`. Global settings usually live for the whole
@@ -24,6 +28,10 @@ pub struct Layered<'g, 'l> {
 
 impl<'g: 'l, 'l> Layered<'g, 'l> {
     pub fn get(&self, key: &str) -> Option<&'l str> {
-        self.local.iter().chain(self.global.iter()).find(|e| e.0 == key).map(|e| e.1)
+        self.local
+            .iter()
+            .chain(self.global.iter())
+            .find(|e| e.0 == key)
+            .map(|e| e.1)
     }
 }

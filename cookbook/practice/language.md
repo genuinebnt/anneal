@@ -524,7 +524,7 @@ Put your attempts in a scratch crate (not in the recipe files) so the originals 
 2. Predict `"ß".to_uppercase()` and `"a-b-c".replace('-', "_")`; run.
 
 **Try next**
-- [S] In the `name` section, predict the three printed values after `retain`, `drain(..4)`, `pop` from `"flow-forge"`; then change `..4` to `..5` and predict.
+- [S] In the `name` section, predict the three printed values after `retain`, `drain(..4)`, `pop` from `"work-flows"`; then change `..4` to `..5` and predict.
 - [M] Write `truncate_chars(s: &str, n: usize) -> &str` returning a slice on a char boundary with `char_indices`; assert `truncate_chars("héllo", 2) == "hé"` and `n` larger than length returns the whole string.
 - [A] Write a `parse_kv_line` for `"  task-42 : transcode ; retries=3  "` returning `(id, name, retries)` with `split_once`/`strip_prefix`; fuzz with 10k random strings (including multi-byte chars) asserting no panic.
 

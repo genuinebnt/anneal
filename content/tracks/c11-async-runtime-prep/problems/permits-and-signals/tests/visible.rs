@@ -47,7 +47,10 @@ fn only_n_permits_exist() {
     let sem = Semaphore::new(2);
     let a = now(sem.acquire());
     let b = now(sem.acquire());
-    assert!(a.is_ready() && b.is_ready(), "two permits should be free at once");
+    assert!(
+        a.is_ready() && b.is_ready(),
+        "two permits should be free at once"
+    );
     check!("none left", sem.available(), 0);
     assert!(now(sem.acquire()).is_pending(), "a third permit appeared");
 }
@@ -62,7 +65,10 @@ fn dropping_a_permit_wakes_a_waiter() {
     check!("not woken yet", woken(&count), 0);
     drop(held);
     assert!(woken(&count) >= 1, "the waiter was not woken");
-    assert!(poll(&mut waiting, &waker).is_ready(), "the woken waiter should get the permit");
+    assert!(
+        poll(&mut waiting, &waker).is_ready(),
+        "the woken waiter should get the permit"
+    );
 }
 
 #[test]

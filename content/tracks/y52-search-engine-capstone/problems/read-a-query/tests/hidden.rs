@@ -10,10 +10,18 @@ fn not(e: Expr) -> Expr {
 
 #[test]
 fn keywords_are_capitals_outside_quotes() {
-    check!("a or not", parse_query("a or not"), Ok(Expr::And(vec![w("a"), w("or"), w("not")])));
+    check!(
+        "a or not",
+        parse_query("a or not"),
+        Ok(Expr::And(vec![w("a"), w("or"), w("not")]))
+    );
     check!("\"AND\"", parse_query("\"AND\""), Ok(w("and")));
     check!("ANDY", parse_query("ANDY"), Ok(w("andy")));
-    check!("(AND)", parse_query("(AND)"), Err(QueryError::Unexpected(1)));
+    check!(
+        "(AND)",
+        parse_query("(AND)"),
+        Err(QueryError::Unexpected(1))
+    );
 }
 
 #[test]
@@ -47,52 +55,112 @@ fn more_errors() {
 
 #[test]
 fn words_end_at_brackets_and_quotes() {
-    check!("a(b)c", parse_query("a(b)c"), Ok(Expr::And(vec![w("a"), w("b"), w("c")])));
-    check!("x\"y\"z", parse_query("x\"y\"z"), Ok(Expr::And(vec![w("x"), w("y"), w("z")])));
-    check!("tab and no-break space", parse_query("a\t\u{a0}b"), Ok(Expr::And(vec![w("a"), w("b")])));
+    check!(
+        "a(b)c",
+        parse_query("a(b)c"),
+        Ok(Expr::And(vec![w("a"), w("b"), w("c")]))
+    );
+    check!(
+        "x\"y\"z",
+        parse_query("x\"y\"z"),
+        Ok(Expr::And(vec![w("x"), w("y"), w("z")]))
+    );
+    check!(
+        "tab and no-break space",
+        parse_query("a\t\u{a0}b"),
+        Ok(Expr::And(vec![w("a"), w("b")]))
+    );
     check!("NOT(a)", parse_query("NOT(a)"), Ok(not(w("a"))));
 }
 
 #[test]
 fn leaves() {
     check!("--", parse_query("--"), Ok(Expr::Nothing));
-    check!("a --", parse_query("a --"), Ok(Expr::And(vec![w("a"), Expr::Nothing])));
+    check!(
+        "a --",
+        parse_query("a --"),
+        Ok(Expr::And(vec![w("a"), Expr::Nothing]))
+    );
     check!("*", parse_query("*"), Ok(Expr::Pattern("*".into())));
-    check!("ab*c-d keeps its punctuation", parse_query("Ab*C-D"), Ok(Expr::Pattern("ab*c-d".into())));
-    check!("a quoted star", parse_query("\"ab*cd\""), Ok(Expr::Phrase(vec!["ab".into(), "cd".into()])));
-    check!("a capital sigma folds the same anywhere", parse_query("*ΟΔΟΣ*"), Ok(Expr::Pattern("*οδοσ*".into())));
+    check!(
+        "ab*c-d keeps its punctuation",
+        parse_query("Ab*C-D"),
+        Ok(Expr::Pattern("ab*c-d".into()))
+    );
+    check!(
+        "a quoted star",
+        parse_query("\"ab*cd\""),
+        Ok(Expr::Phrase(vec!["ab".into(), "cd".into()]))
+    );
+    check!(
+        "a capital sigma folds the same anywhere",
+        parse_query("*ΟΔΟΣ*"),
+        Ok(Expr::Pattern("*οδοσ*".into()))
+    );
 }
 
 #[test]
 fn nesting_has_a_limit() {
     let brackets = |n: usize| format!("{}a{}", "(".repeat(n), ")".repeat(n));
-    check!("50 brackets", parse_query(&brackets(MAX_NESTING)), Ok(w("a")));
-    check!("51 brackets", parse_query(&brackets(MAX_NESTING + 1)), Err(QueryError::TooDeep(50)));
+    check!(
+        "50 brackets",
+        parse_query(&brackets(MAX_NESTING)),
+        Ok(w("a"))
+    );
+    check!(
+        "51 brackets",
+        parse_query(&brackets(MAX_NESTING + 1)),
+        Err(QueryError::TooDeep(50))
+    );
     let nots = |n: usize| format!("{}a", "NOT ".repeat(n));
     check!("50 NOTs", parse_query(&nots(MAX_NESTING)).is_ok(), true);
-    check!("51 NOTs", parse_query(&nots(MAX_NESTING + 1)), Err(QueryError::TooDeep(200)));
+    check!(
+        "51 NOTs",
+        parse_query(&nots(MAX_NESTING + 1)),
+        Err(QueryError::TooDeep(200))
+    );
     let mixed = format!("{}a{}", "NOT (".repeat(25), ")".repeat(25));
     check!("25 of each", parse_query(&mixed).is_ok(), true);
-    check!("one more", parse_query(&format!("({mixed})")), Err(QueryError::TooDeep(1 + 24 * 5 + 4)));
+    check!(
+        "one more",
+        parse_query(&format!("({mixed})")),
+        Err(QueryError::TooDeep(1 + 24 * 5 + 4))
+    );
 }
 
 #[test]
 fn deep_input_does_not_crash() {
-    check!("200000 brackets", parse_query(&"(".repeat(200_000)), Err(QueryError::TooDeep(50)));
-    check!("200000 NOTs", parse_query(&"NOT ".repeat(200_000)), Err(QueryError::TooDeep(200)));
+    check!(
+        "200000 brackets",
+        parse_query(&"(".repeat(200_000)),
+        Err(QueryError::TooDeep(50))
+    );
+    check!(
+        "200000 NOTs",
+        parse_query(&"NOT ".repeat(200_000)),
+        Err(QueryError::TooDeep(200))
+    );
 }
 
 #[test]
 fn levels_are_given_back() {
     for piece in ["(a) ", "NOT a ", "NOT (NOT a) "] {
         let text = piece.repeat(500);
-        check!(format!("500 times {piece}"), parse_query(&text).is_ok(), true);
+        check!(
+            format!("500 times {piece}"),
+            parse_query(&text).is_ok(),
+            true
+        );
     }
 }
 
 #[test]
 fn long_flat_queries() {
-    for (glue, text) in [("space", "a ".repeat(200_000)), ("AND", format!("a{}", " AND a".repeat(100_000))), ("OR", format!("a{}", " OR a".repeat(100_000)))] {
+    for (glue, text) in [
+        ("space", "a ".repeat(200_000)),
+        ("AND", format!("a{}", " AND a".repeat(100_000))),
+        ("OR", format!("a{}", " OR a".repeat(100_000))),
+    ] {
         let tree = parse_query(&text);
         let items = match &tree {
             Ok(Expr::And(items) | Expr::Or(items)) => items.len(),
@@ -112,14 +180,20 @@ fn many_quotes() {
 }
 
 fn random(rng: &mut anneal_prelude::Rng, depth: usize) -> Expr {
-    let pick = if depth == 0 { rng.below(4) } else { rng.below(7) };
+    let pick = if depth == 0 {
+        rng.below(4)
+    } else {
+        rng.below(7)
+    };
     match pick {
         0 | 1 => w(*rng.pick(&["a", "b", "or", "x9"])),
         2 => Expr::Phrase(vec!["c".into(), "d".into()]),
         3 => Expr::Pattern(rng.pick(&["*e", "f*g", "**"]).to_string()),
         4 => not(random(rng, depth - 1)),
         _ => {
-            let items = (0..2 + rng.below(3)).map(|_| random(rng, depth - 1)).collect();
+            let items = (0..2 + rng.below(3))
+                .map(|_| random(rng, depth - 1))
+                .collect();
             if pick == 5 {
                 Expr::And(items)
             } else {
@@ -134,7 +208,11 @@ fn print(rng: &mut anneal_prelude::Rng, e: &Expr, needs: usize) -> String {
     let (text, strength) = match e {
         Expr::Nothing => ("\"\"".to_string(), 2),
         Expr::Word(x) => {
-            let text = if x == "or" || rng.bool() { x.to_string() } else { x.to_uppercase() };
+            let text = if x == "or" || rng.bool() {
+                x.to_string()
+            } else {
+                x.to_uppercase()
+            };
             (text, 2)
         }
         Expr::Phrase(ws) => (format!("\"{}\"", ws.join(" ")), 2),

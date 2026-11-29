@@ -26,7 +26,11 @@ fn depth(root: &mut Node, path: &str) -> usize {
         }
         d += 1;
     }
-    if std::ptr::eq(cur, target) { d } else { usize::MAX }
+    if std::ptr::eq(cur, target) {
+        d
+    } else {
+        usize::MAX
+    }
 }
 
 fn words(xs: &[&str]) -> Vec<String> {
@@ -42,7 +46,14 @@ fn full_path_exists() {
 #[test]
 fn deepest_is_mutable() {
     let mut root = build(&["ab"]);
-    check!(r#"trie {ab}; deepest("abz").count += 5; then count of "ab""#, { deepest_mut(&mut root, "abz").count += 5; deepest_mut(&mut root, "ab").count }, 6);
+    check!(
+        r#"trie {ab}; deepest("abz").count += 5; then count of "ab""#,
+        {
+            deepest_mut(&mut root, "abz").count += 5;
+            deepest_mut(&mut root, "ab").count
+        },
+        6
+    );
 }
 
 #[test]
@@ -54,31 +65,60 @@ fn grow_existing_path() {
 #[test]
 fn grow_empty_path() {
     let mut root = Node::default();
-    check!(r#"trie {}; grow """#, (grow(&mut root, "").count, root.kids.len()), (1, 0));
+    check!(
+        r#"trie {}; grow """#,
+        (grow(&mut root, "").count, root.kids.len()),
+        (1, 0)
+    );
 }
 
 #[test]
 fn unicode_path() {
     let mut root = build(&["日本"]);
-    check!(r#"trie {日本}; path "日本語""#, depth(&mut root, "日本語"), 2);
+    check!(
+        r#"trie {日本}; path "日本語""#,
+        depth(&mut root, "日本語"),
+        2
+    );
 }
 
 #[test]
 fn first_long_empty() {
     let mut v: Vec<String> = vec![];
-    check!(r#"[], n 0"#, { first_long_or_push(&mut v, 0); v }, words(&["fallback"]));
+    check!(
+        r#"[], n 0"#,
+        {
+            first_long_or_push(&mut v, 0);
+            v
+        },
+        words(&["fallback"])
+    );
 }
 
 #[test]
 fn first_long_is_strict() {
     let mut v = words(&["ab"]);
-    check!(r#"["ab"], n 2"#, { first_long_or_push(&mut v, 2); v }, words(&["ab", "fallback"]));
+    check!(
+        r#"["ab"], n 2"#,
+        {
+            first_long_or_push(&mut v, 2);
+            v
+        },
+        words(&["ab", "fallback"])
+    );
 }
 
 #[test]
 fn first_long_is_first() {
     let mut v = words(&["xyz", "abc"]);
-    check!(r#"["xyz", "abc"], n 1"#, { first_long_or_push(&mut v, 1).clear(); v }, words(&["", "abc"]));
+    check!(
+        r#"["xyz", "abc"], n 1"#,
+        {
+            first_long_or_push(&mut v, 1).clear();
+            v
+        },
+        words(&["", "abc"])
+    );
 }
 
 #[test]
@@ -110,12 +150,22 @@ fn random_vs_model() {
                 }
             }
         }
-        check!(format!("trie {refs:?}; path {path:?}"), depth(&mut root, &path), want);
+        check!(
+            format!("trie {refs:?}; path {path:?}"),
+            depth(&mut root, &path),
+            want
+        );
         let before: u32 = grow(&mut root, &path).count;
-        check!(format!("trie {refs:?}; grow {path:?}: count"), before >= 1, true);
+        check!(
+            format!("trie {refs:?}; grow {path:?}: count"),
+            before >= 1,
+            true
+        );
 
         let n = rng.below(4);
-        let mut v: Vec<String> = (0..rng.below(4)).map(|_| "x".repeat(rng.below(4))).collect();
+        let mut v: Vec<String> = (0..rng.below(4))
+            .map(|_| "x".repeat(rng.below(4)))
+            .collect();
         let start = v.clone();
         let mut want = v.clone();
         match want.iter().position(|w| w.len() > n) {
@@ -134,7 +184,19 @@ fn deep_trie() {
     for _ in 0..3 {
         grow(&mut root, &path[..100]);
     }
-    let mut v: Vec<String> = (0..100_000).map(|i| if i == 99_999 { "long".to_string() } else { String::new() }).collect();
+    let mut v: Vec<String> = (0..100_000)
+        .map(|i| {
+            if i == 99_999 {
+                "long".to_string()
+            } else {
+                String::new()
+            }
+        })
+        .collect();
     first_long_or_push(&mut v, 3).push('!');
-    check!("grow a 100-char path 3 times; then 100000 words, the long one last", (depth(&mut root, &path), v[99_999].clone(), v.len()), (3, "long!".to_string(), 100_000));
+    check!(
+        "grow a 100-char path 3 times; then 100000 words, the long one last",
+        (depth(&mut root, &path), v[99_999].clone(), v.len()),
+        (3, "long!".to_string(), 100_000)
+    );
 }

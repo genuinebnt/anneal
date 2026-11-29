@@ -39,7 +39,8 @@ impl QueueState {
     }
 
     fn step(&self, next: impl FnMut(u8) -> Option<u8>) -> Result<u8, u8> {
-        self.0.fetch_update(Ordering::AcqRel, Ordering::Acquire, next)
+        self.0
+            .fetch_update(Ordering::AcqRel, Ordering::Acquire, next)
     }
 
     /// `true`: the caller must queue the job now.
@@ -751,7 +752,10 @@ impl LocalWorker {
         let context = WorkerContext {
             pool: Arc::as_ptr(&self.pool),
             index: self.index,
-            local: self.local.take().expect("a worker is entered once at a time"),
+            local: self
+                .local
+                .take()
+                .expect("a worker is entered once at a time"),
             tick: self.tick,
         };
         ENTERED.with(|entered| entered.borrow_mut().push(context));
@@ -1059,7 +1063,10 @@ impl Runtime {
 impl Drop for Runtime {
     fn drop(&mut self) {
         let shared = &self.shared;
-        *shared.closed.write().unwrap_or_else(PoisonError::into_inner) = true;
+        *shared
+            .closed
+            .write()
+            .unwrap_or_else(PoisonError::into_inner) = true;
         shared.stopping.store(true, Ordering::SeqCst);
         shared.gate.notify_all();
         shared.timers.stop();
@@ -1470,7 +1477,8 @@ impl Io<Socket> {
 
     /// Writes all of `data`. Not cancel safe: a dropped call may have written a part.
     pub async fn write_all(&self, data: &[u8]) -> io::Result<()> {
-        std::future::poll_fn(|cx| self.poll_write_with(cx, |socket| socket.try_write(data))).await?;
+        std::future::poll_fn(|cx| self.poll_write_with(cx, |socket| socket.try_write(data)))
+            .await?;
         Ok(())
     }
 
@@ -1479,4 +1487,3 @@ impl Io<Socket> {
         self.source.shutdown_write();
     }
 }
-

@@ -83,7 +83,10 @@ async fn forever(guard: DropFlag) -> u32 {
 
 /// Holds `guard` and never finishes. It leaves its waker in `keep`, so the task stays wakeable.
 #[allow(dead_code)]
-fn parked(guard: DropFlag, keep: &Arc<Mutex<Option<Waker>>>) -> impl Future<Output = u32> + Send + 'static {
+fn parked(
+    guard: DropFlag,
+    keep: &Arc<Mutex<Option<Waker>>>,
+) -> impl Future<Output = u32> + Send + 'static {
     let keep = keep.clone();
     poll_fn(move |cx| {
         let _ = &guard;
@@ -132,7 +135,9 @@ fn the_joiner_is_woken_after_the_future_is_destroyed() {
         });
         let inspect = Arc::new(Inspect(gone.clone(), Mutex::new(Vec::new())));
         let waker = Waker::from(inspect.clone());
-        assert!(Pin::new(&mut handle).poll(&mut Context::from_waker(&waker)).is_pending());
+        assert!(Pin::new(&mut handle)
+            .poll(&mut Context::from_waker(&waker))
+            .is_pending());
         match case {
             0 | 1 => drop(queue.drain()),
             2 => {
@@ -142,7 +147,11 @@ fn the_joiner_is_woken_after_the_future_is_destroyed() {
             }
             _ => drop(queue.pop()),
         }
-        check!(format!("case {case}: woken once, with the future already gone"), inspect.1.lock().unwrap().clone(), vec![true]);
+        check!(
+            format!("case {case}: woken once, with the future already gone"),
+            inspect.1.lock().unwrap().clone(),
+            vec![true]
+        );
         assert!(handle.is_finished());
     }
 }
@@ -166,8 +175,16 @@ fn is_finished_is_false_while_the_future_lives() {
     });
     *slot.lock().unwrap() = Some(handle);
     queue.drain();
-    check!("asked from the destructor", seen.lock().unwrap().clone(), vec![false]);
-    check!("afterwards", slot.lock().unwrap().as_ref().unwrap().is_finished(), true);
+    check!(
+        "asked from the destructor",
+        seen.lock().unwrap().clone(),
+        vec![false]
+    );
+    check!(
+        "afterwards",
+        slot.lock().unwrap().as_ref().unwrap().is_finished(),
+        true
+    );
 }
 
 #[test]
@@ -185,7 +202,11 @@ fn a_destructor_panic_is_reported_and_contained() {
     });
     let escaped = catch_unwind(AssertUnwindSafe(|| queue.drain())).is_err();
     check!("run did not panic", escaped, false);
-    check!("after finishing", peek(&mut done), Poll::Ready(Err(JoinError::Panicked("bomb".into()))));
+    check!(
+        "after finishing",
+        peek(&mut done),
+        Poll::Ready(Err(JoinError::Panicked("bomb".into())))
+    );
     let keep: Arc<Mutex<Option<Waker>>> = Arc::default();
     let k = keep.clone();
     let mut stuck = spawn_on(&sched, async move {
@@ -200,7 +221,11 @@ fn a_destructor_panic_is_reported_and_contained() {
     stuck.abort();
     let escaped = catch_unwind(AssertUnwindSafe(|| queue.drain())).is_err();
     check!("cancelling does not panic either", escaped, false);
-    check!("after abort", peek(&mut stuck), Poll::Ready(Err(JoinError::Panicked("bomb".into()))));
+    check!(
+        "after abort",
+        peek(&mut stuck),
+        Poll::Ready(Err(JoinError::Panicked("bomb".into())))
+    );
 }
 
 #[test]
@@ -208,11 +233,14 @@ fn an_aborted_task_is_not_polled_again() {
     let (queue, sched) = new_queue();
     let polls = Arc::new(AtomicUsize::new(0));
     let p = polls.clone();
-    let mut handle = spawn_on(&sched, poll_fn(move |cx| {
-        p.fetch_add(1, Ordering::SeqCst);
-        cx.waker().wake_by_ref();
-        Poll::<()>::Pending
-    }));
+    let mut handle = spawn_on(
+        &sched,
+        poll_fn(move |cx| {
+            p.fetch_add(1, Ordering::SeqCst);
+            cx.waker().wake_by_ref();
+            Poll::<()>::Pending
+        }),
+    );
     queue.step();
     queue.step();
     handle.abort();
@@ -220,7 +248,11 @@ fn an_aborted_task_is_not_polled_again() {
     check!("already queued: not queued twice", queue.len(), 1);
     queue.drain();
     check!("no further polls", polls.load(Ordering::SeqCst), 2);
-    check!("cancelled", peek(&mut handle), Poll::Ready(Err(JoinError::Cancelled)));
+    check!(
+        "cancelled",
+        peek(&mut handle),
+        Poll::Ready(Err(JoinError::Cancelled))
+    );
 }
 
 #[test]
@@ -235,7 +267,11 @@ fn abort_before_the_first_run() {
     check!("one entry", queue.len(), 1);
     queue.drain();
     check!("never polled", polls.load(Ordering::SeqCst), 0);
-    check!("cancelled", peek(&mut handle), Poll::Ready(Err(JoinError::Cancelled)));
+    check!(
+        "cancelled",
+        peek(&mut handle),
+        Poll::Ready(Err(JoinError::Cancelled))
+    );
 }
 
 /// A task that aborts itself while it is being polled, then returns `Ready` or `Pending`.
@@ -246,20 +282,31 @@ fn abort_during_a_poll() {
         let slot: Arc<Mutex<Option<JoinHandle<u8>>>> = Arc::default();
         let polls = Arc::new(AtomicUsize::new(0));
         let (s, p) = (slot.clone(), polls.clone());
-        let handle = spawn_on(&sched, poll_fn(move |_| {
-            p.fetch_add(1, Ordering::SeqCst);
-            s.lock().unwrap().as_ref().unwrap().abort();
-            if finishes {
-                Poll::Ready(9)
-            } else {
-                Poll::Pending
-            }
-        }));
+        let handle = spawn_on(
+            &sched,
+            poll_fn(move |_| {
+                p.fetch_add(1, Ordering::SeqCst);
+                s.lock().unwrap().as_ref().unwrap().abort();
+                if finishes {
+                    Poll::Ready(9)
+                } else {
+                    Poll::Pending
+                }
+            }),
+        );
         *slot.lock().unwrap() = Some(handle);
         queue.drain();
         let mut handle = slot.lock().unwrap().take().unwrap();
-        let want = if finishes { Ok(9) } else { Err(JoinError::Cancelled) };
-        check!(format!("poll finishes: {finishes}"), peek(&mut handle), Poll::Ready(want));
+        let want = if finishes {
+            Ok(9)
+        } else {
+            Err(JoinError::Cancelled)
+        };
+        check!(
+            format!("poll finishes: {finishes}"),
+            peek(&mut handle),
+            Poll::Ready(want)
+        );
         check!("polled once", polls.load(Ordering::SeqCst), 1);
     }
 }
@@ -272,13 +319,25 @@ fn a_thrown_away_task_resolves_to_cancelled() {
     // never run: the scheduler just drops it
     drop(queue.pop());
     check!("destroyed", gone.load(Ordering::SeqCst), true);
-    check!("cancelled", peek(&mut handle), Poll::Ready(Err(JoinError::Cancelled)));
+    check!(
+        "cancelled",
+        peek(&mut handle),
+        Poll::Ready(Err(JoinError::Cancelled))
+    );
     // run once, keeps no waker: the run itself lets go of the last reference
     let (gone, guard) = flag();
     let mut handle = spawn_on(&sched, forever(guard));
     queue.drain();
-    check!("nobody can wake it, so it is destroyed", gone.load(Ordering::SeqCst), true);
-    check!("cancelled", peek(&mut handle), Poll::Ready(Err(JoinError::Cancelled)));
+    check!(
+        "nobody can wake it, so it is destroyed",
+        gone.load(Ordering::SeqCst),
+        true
+    );
+    check!(
+        "cancelled",
+        peek(&mut handle),
+        Poll::Ready(Err(JoinError::Cancelled))
+    );
     // aborting what is already gone does nothing
     handle.abort();
     check!("nothing queued", queue.len(), 0);
@@ -292,10 +351,16 @@ fn the_latest_joiner_waker_is_woken() {
     let new = Arc::new(Count(AtomicUsize::new(0)));
     for c in [&old, &new] {
         let waker = Waker::from(c.clone());
-        assert!(Pin::new(&mut handle).poll(&mut Context::from_waker(&waker)).is_pending());
+        assert!(Pin::new(&mut handle)
+            .poll(&mut Context::from_waker(&waker))
+            .is_pending());
     }
     queue.drain();
-    check!("(old, new)", (old.0.load(Ordering::SeqCst), new.0.load(Ordering::SeqCst)), (0, 1));
+    check!(
+        "(old, new)",
+        (old.0.load(Ordering::SeqCst), new.0.load(Ordering::SeqCst)),
+        (0, 1)
+    );
 }
 
 #[test]
@@ -324,15 +389,18 @@ fn random_aborts_and_runs_match_a_model() {
         let mut handles: Vec<JoinHandle<usize>> = (0..n)
             .map(|i| {
                 let mut left = waits[i];
-                spawn_on(&sched, poll_fn(move |cx| {
-                    if left == 0 {
-                        Poll::Ready(i)
-                    } else {
-                        left -= 1;
-                        cx.waker().wake_by_ref();
-                        Poll::Pending
-                    }
-                }))
+                spawn_on(
+                    &sched,
+                    poll_fn(move |cx| {
+                        if left == 0 {
+                            Poll::Ready(i)
+                        } else {
+                            left -= 1;
+                            cx.waker().wake_by_ref();
+                            Poll::Pending
+                        }
+                    }),
+                )
             })
             .collect();
         // model: tasks are served first in, first out; each run uses up one wait
@@ -359,13 +427,21 @@ fn random_aborts_and_runs_match_a_model() {
                 order.push_back(i);
             }
             for k in 0..n {
-                check!(format!("round {round} {history} finished {k}?"), handles[k].is_finished(), result[k].is_some());
+                check!(
+                    format!("round {round} {history} finished {k}?"),
+                    handles[k].is_finished(),
+                    result[k].is_some()
+                );
             }
         }
         check!(format!("round {round}: nothing left"), queue.len(), 0);
         for k in 0..n {
             let want = result[k].clone().expect("every task ended");
-            check!(format!("round {round} {history} result {k}"), peek(&mut handles[k]), Poll::Ready(want));
+            check!(
+                format!("round {round} {history} result {k}"),
+                peek(&mut handles[k]),
+                Poll::Ready(want)
+            );
         }
     }
 }
@@ -386,16 +462,19 @@ fn runners_and_aborters_on_many_threads() {
                 alive.fetch_add(1, Ordering::SeqCst);
                 let guard = Alive(alive.clone());
                 let mut left = i % 7;
-                spawn_on(&sched, poll_fn(move |cx| {
-                    let _ = &guard;
-                    if left == 0 {
-                        Poll::Ready(i)
-                    } else {
-                        left -= 1;
-                        cx.waker().wake_by_ref();
-                        Poll::Pending
-                    }
-                }))
+                spawn_on(
+                    &sched,
+                    poll_fn(move |cx| {
+                        let _ = &guard;
+                        if left == 0 {
+                            Poll::Ready(i)
+                        } else {
+                            left -= 1;
+                            cx.waker().wake_by_ref();
+                            Poll::Pending
+                        }
+                    }),
+                )
             })
             .collect();
         let handles = Arc::new(handles);
@@ -419,7 +498,8 @@ fn runners_and_aborters_on_many_threads() {
         let mut handles = Arc::into_inner(handles).unwrap();
         for (i, handle) in handles.iter_mut().enumerate() {
             let got = peek(handle);
-            let fine = got == Poll::Ready(Ok(i as u32)) || (i % 3 == 0 && got == Poll::Ready(Err(JoinError::Cancelled)));
+            let fine = got == Poll::Ready(Ok(i as u32))
+                || (i % 3 == 0 && got == Poll::Ready(Err(JoinError::Cancelled)));
             assert!(fine, "round {round}, task {i}: {got:?}");
         }
     }

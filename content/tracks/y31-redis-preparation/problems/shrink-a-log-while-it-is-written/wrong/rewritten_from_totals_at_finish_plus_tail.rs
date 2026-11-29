@@ -94,7 +94,11 @@ impl<D: Disk> Tally<D> {
             .tail
             .take()
             .ok_or_else(|| io::Error::from(io::ErrorKind::InvalidInput))?;
-        let now: String = self.totals.iter().map(|(n, t)| format!("{n} {t}\n")).collect();
+        let now: String = self
+            .totals
+            .iter()
+            .map(|(n, t)| format!("{n} {t}\n"))
+            .collect();
         compact = now.into_bytes();
         compact.extend(tail);
         // an earlier attempt may have left a file there, and append would add to it

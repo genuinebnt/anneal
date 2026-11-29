@@ -1,0 +1,67 @@
+title = "Trie questions in Rust: many patterns at once"
+module = "Worked questions"
+module_order = 14
+chapter = "Coding and design questions"
+chapter_order = 2
+order = 722
+kind = "recipe"
+lede = "Stream of Characters with a reversed-word trie, Aho-Corasick with failure links, and searching words by prefix and suffix together."
+level = "advanced"
+code = ["examples/interview/tries_bulk_pattern_matching.rs"]
+
+[[sections]]
+heading = "What is in it"
+body = """
+Some questions ask about many patterns at the same time. Stream of Characters keeps a trie of reversed words and walks back from the newest letter. Aho-Corasick adds failure links, so one pass over the text finds every match of every pattern.
+
+Prefix and Suffix Search uses a different trick: insert `suffix{word` for every suffix of every word (`{` is the character after z), so one trie walk checks both ends.
+
+Aho-Corasick is checked against a naive scan of every pattern at every position.
+
+- **Q6.** Stream of Characters: after each letter, does some word end the stream? Reversed-word trie (LeetCode 1032). [Hard] [asked: common]
+- **Q7.** Aho-Corasick: find every occurrence of many patterns in a text in one pass (failure links). [Hard] [asked: common]
+- **Q8.** Prefix and Suffix Search: the largest index of a word with a given prefix and suffix (LeetCode 745). [Hard] [asked: common]
+"""
+
+[[sections]]
+heading = "The whole set"
+body = """
+These questions are one part of a set. Read the parts in this order:
+
+- Q1: [Advanced trie questions in Rust: Word Search II](/cookbook/p/tries-advanced-questions)
+- Q2-Q5: [Binary-trie questions in Rust: maximum XOR](/cookbook/p/tries-binary-xor-questions)
+- Q6-Q8: this page
+- Q9-Q11: [Trie questions in Rust: Concatenated Words and two designs](/cookbook/p/tries-classic-design-questions)
+- Q12-Q14: [Trie questions in Rust: putting words together](/cookbook/p/tries-combining-words)
+- Q15: [Trie questions in Rust: a cache in front of the trie](/cookbook/p/tries-consistent-with-a-cache)
+"""
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+coding interviews (LeetCode 1032, 745) and multi-pattern scanning: keyword filters, log scanners, intrusion detection.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>reversed-word tries for suffix queries</li><li>failure links (Aho-Corasick)</li><li>combined prefix and suffix keys</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://www.techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition/" target="_blank" rel="noreferrer">https://www.techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition/</a></li><li><a href="https://www.techinterview.org/post/3233463531/trie-interview-patterns-autocomplete/" target="_blank" rel="noreferrer">https://www.techinterview.org/post/3233463531/trie-interview-patterns-autocomplete/</a></li><li><a href="https://rust-unofficial.github.io/too-many-lists/" target="_blank" rel="noreferrer">https://rust-unofficial.github.io/too-many-lists/</a> See also: examples/interview/tries_core_questions.rs (the basics: three trie layouts, wildcards, top-k autocomplete, radix tries)</li></ul>
+"""
+
+[[sources]]
+title = "techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition"
+url = "https://www.techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition/"
+
+[[sources]]
+title = "techinterview.org/post/3233463531/trie-interview-patterns-autocomplete"
+url = "https://www.techinterview.org/post/3233463531/trie-interview-patterns-autocomplete/"
+
+[[sources]]
+title = "rust-unofficial.github.io/too-many-lists"
+url = "https://rust-unofficial.github.io/too-many-lists/"

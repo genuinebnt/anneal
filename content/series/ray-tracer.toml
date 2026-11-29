@@ -222,7 +222,7 @@ helpful = []
 used_again = ["y162-build-solid-things"]
 real_uses = "3D tools, level of detail, mesh generation."
 cookbook = [
-    { level = "similar", page = "ray-tracer", note = "add_icosphere shares middle points through a map.", source = "examples/capstones/ray_tracer.rs", hidden = true },
+    { level = "similar", page = "ray-tracer", note = "add_icosphere shares middle points through a map.", source = "crates/cb-ray-tracer/src/scene.rs", hidden = true },
 ]
 
 [[part]]
@@ -303,7 +303,7 @@ helpful = []
 used_again = ["y162-render-the-whole-picture"]
 real_uses = "Renderers, image filters, any uneven parallel loop."
 cookbook = [
-    { level = "similar", page = "ray-tracer", note = "render takes bands of rows from a locked iterator.", source = "examples/capstones/ray_tracer.rs", hidden = true },
+    { level = "similar", page = "ray-tracer", note = "render takes bands of rows from a locked iterator.", source = "crates/cb-ray-tracer/src/render.rs", hidden = true },
 ]
 
 [[revisit]]
@@ -381,7 +381,7 @@ new_idea = "Ray against sphere, triangle and plane, and the nearest of them all"
 prepared_by = ["l4-vec2-operators", "y161-follow-a-ball-round-a-room", "y161-when-do-two-balls-touch", "y161-how-high-is-the-ground"]
 required = []
 cookbook = [
-    { level = "similar", page = "ray-tracer", note = "hit_sphere, hit_tri and Scene::closest.", source = "examples/capstones/ray_tracer.rs", hidden = true },
+    { level = "similar", page = "ray-tracer", note = "hit_sphere, hit_tri and Scene::closest.", source = "crates/cb-ray-tracer/src/shapes.rs", hidden = true },
     { level = "related", page = "floating-point-ieee754", note = "Rounding, cancellation and comparing floats.", hidden = true },
 ]
 
@@ -395,7 +395,7 @@ new_idea = "Meshes with outward faces: quad, turned box and icosphere"
 prepared_by = ["y161-cut-every-triangle-in-four"]
 required = ["y162-what-does-a-ray-hit"]
 cookbook = [
-    { level = "similar", page = "ray-tracer", note = "add_quad, add_box and add_icosphere.", source = "examples/capstones/ray_tracer.rs", hidden = true },
+    { level = "similar", page = "ray-tracer", note = "add_quad, add_box and add_icosphere.", source = "crates/cb-ray-tracer/src/scene.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -408,7 +408,7 @@ new_idea = "Rays through a picture plane, a thin lens and samples inside a pixel
 prepared_by = ["y161-where-does-it-show-on-screen", "y161-measure-a-shape-you-can-only-poke", "y161-scatter-points-with-a-chosen-spread"]
 required = ["y162-build-solid-things"]
 cookbook = [
-    { level = "similar", page = "ray-tracer", note = "Camera and the jitter in render_pixel.", source = "examples/capstones/ray_tracer.rs", hidden = true },
+    { level = "similar", page = "ray-tracer", note = "Camera and the jitter in render_pixel.", source = "crates/cb-ray-tracer/src/camera.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -421,7 +421,7 @@ new_idea = "sRGB bytes and a PNG with checksums and stored blocks"
 prepared_by = ["y161-pack-bytes-the-zip-way"]
 required = ["y162-aim-the-camera"]
 cookbook = [
-    { level = "similar", page = "ray-tracer", note = "encode_png and srgb8.", source = "examples/capstones/ray_tracer.rs", hidden = true },
+    { level = "similar", page = "ray-tracer", note = "encode_png and srgb8.", source = "crates/cb-ray-tracer/src/image.rs", hidden = true },
     { level = "similar", page = "png-ppm-writer", note = "A PNG writer with a decoder.", source = "examples/graphics/png_ppm_writer.rs", hidden = true },
 ]
 
@@ -435,7 +435,7 @@ new_idea = "Matte and glossy shading from point and flat lamps, with shadow rays
 prepared_by = ["y161-how-bright-is-each-spot", "y161-measure-a-shape-you-can-only-poke"]
 required = ["y162-save-the-picture"]
 cookbook = [
-    { level = "similar", page = "ray-tracer", note = "The diffuse branch of whitted.", source = "examples/capstones/ray_tracer.rs", hidden = true },
+    { level = "similar", page = "ray-tracer", note = "The diffuse branch of whitted.", source = "crates/cb-ray-tracer/src/integrators.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -448,7 +448,7 @@ new_idea = "Recursion along reflected and refracted rays, with Fresnel shares an
 prepared_by = ["y161-follow-a-ball-round-a-room", "y161-light-through-a-stack-of-sheets"]
 required = ["y162-light-and-shadow"]
 cookbook = [
-    { level = "similar", page = "ray-tracer", note = "refract, schlick and whitted.", source = "examples/capstones/ray_tracer.rs", hidden = true },
+    { level = "similar", page = "ray-tracer", note = "refract, schlick and whitted.", source = "crates/cb-ray-tracer/src/math.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -461,7 +461,7 @@ new_idea = "A tree of boxes searched nearest first, cut off by the best hit so f
 prepared_by = ["y161-which-windows-are-under-the-tap", "s3-split-at-mut", "y161-follow-a-ball-round-a-room"]
 required = ["y162-mirrors-and-glass"]
 cookbook = [
-    { level = "similar", page = "ray-tracer", note = "Bvh, box_hit and Scene::closest.", source = "examples/capstones/ray_tracer.rs", hidden = true },
+    { level = "similar", page = "ray-tracer", note = "Bvh, box_hit and Scene::closest.", source = "crates/cb-ray-tracer/src/bvh.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -474,7 +474,7 @@ new_idea = "A path tracer: cosine-weighted bounces and ending paths by chance"
 prepared_by = ["y161-scatter-points-with-a-chosen-spread", "y161-stop-early-and-be-right-on-average"]
 required = ["y162-stay-fast-with-many-shapes"]
 cookbook = [
-    { level = "similar", page = "ray-tracer", note = "path and cosine_dir.", source = "examples/capstones/ray_tracer.rs", hidden = true },
+    { level = "similar", page = "ray-tracer", note = "path and cosine_dir.", source = "crates/cb-ray-tracer/src/integrators.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -487,7 +487,7 @@ new_idea = "One random stream per pixel, rows shared among threads, and checks w
 prepared_by = ["y41-rolls-you-can-replay", "y161-measure-a-shape-you-can-only-poke", "y161-colour-one-sheet-with-many-hands"]
 required = ["y162-light-that-bounces"]
 cookbook = [
-    { level = "similar", page = "ray-tracer", note = "render, render_pixel and the checks in main.", source = "examples/capstones/ray_tracer.rs", hidden = true },
+    { level = "similar", page = "ray-tracer", note = "render, render_pixel and the checks in checks.rs.", source = "crates/cb-ray-tracer/src/render.rs", hidden = true },
 ]
 
 [[side_path]]

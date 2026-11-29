@@ -1,6 +1,6 @@
 //! RECIPE 03 (types): newtype ids so the compiler stops you mixing things up.
 //! LEVEL: simple
-//! Use in: stages 3 and 5.   Run: cargo run --example newtype_ids
+//! Use in: typed ids in a schema, typed graph indices.   Run: cargo run --example newtype_ids
 //! COMMON USES: database ids, API ids, units: stop mixing a UserId with an OrderId at compile time at zero runtime cost.
 //!
 //! Pattern: `struct StopId(u32)` costs nothing at runtime but a `LineId` can no longer be passed where a

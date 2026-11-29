@@ -5,7 +5,9 @@ const NEVER: usize = usize::MAX;
 
 #[allow(dead_code)]
 fn got(s: &Store, k: &str) -> Option<Option<String>> {
-    s.get(k.as_bytes()).ok().map(|v| v.map(|v| String::from_utf8_lossy(&v).into_owned()))
+    s.get(k.as_bytes())
+        .ok()
+        .map(|v| v.map(|v| String::from_utf8_lossy(&v).into_owned()))
 }
 
 #[allow(dead_code)]
@@ -18,17 +20,31 @@ const GONE: Option<Option<String>> = Some(None);
 
 #[allow(dead_code)]
 fn scanned(s: &Store, from: &str, to: &str) -> Vec<(String, String)> {
-    s.scan(from.as_bytes(), to.as_bytes()).expect("scan").into_iter().map(|(k, v)| (String::from_utf8_lossy(&k).into_owned(), String::from_utf8_lossy(&v).into_owned())).collect()
+    s.scan(from.as_bytes(), to.as_bytes())
+        .expect("scan")
+        .into_iter()
+        .map(|(k, v)| {
+            (
+                String::from_utf8_lossy(&k).into_owned(),
+                String::from_utf8_lossy(&v).into_owned(),
+            )
+        })
+        .collect()
 }
 
 #[allow(dead_code)]
 fn pairs(list: &[(&str, &str)]) -> Vec<(String, String)> {
-    list.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect()
+    list.iter()
+        .map(|(k, v)| (k.to_string(), v.to_string()))
+        .collect()
 }
 
 #[allow(dead_code)]
 fn names(dir: &std::path::Path) -> Vec<String> {
-    let mut names: Vec<String> = std::fs::read_dir(dir).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
+    let mut names: Vec<String> = std::fs::read_dir(dir)
+        .unwrap()
+        .map(|e| e.unwrap().file_name().into_string().unwrap())
+        .collect();
     names.sort();
     names
 }
@@ -47,7 +63,9 @@ fn ruin_data(path: &std::path::Path) {
 /// What the log file holds now.
 #[allow(dead_code)]
 fn logged(dir: &std::path::Path) -> Vec<Entry> {
-    replay(&std::fs::read(dir.join("wal.log")).unwrap()).expect("replay").0
+    replay(&std::fs::read(dir.join("wal.log")).unwrap())
+        .expect("replay")
+        .0
 }
 
 #[allow(dead_code)]
@@ -80,15 +98,29 @@ impl Drop for TempDir {
 #[test]
 fn numbers_not_text_decide_which_table_is_newer() {
     let dir = TempDir::new("reopen-million");
-    SsTable::write(dir.path(), 999_999, &[(b"k".to_vec(), Some(b"older".to_vec()))]).unwrap();
-    SsTable::write(dir.path(), 1_000_000, &[(b"k".to_vec(), Some(b"newer".to_vec()))]).unwrap();
+    SsTable::write(
+        dir.path(),
+        999_999,
+        &[(b"k".to_vec(), Some(b"older".to_vec()))],
+    )
+    .unwrap();
+    SsTable::write(
+        dir.path(),
+        1_000_000,
+        &[(b"k".to_vec(), Some(b"newer".to_vec()))],
+    )
+    .unwrap();
     let mut s = Store::open(dir.path(), NEVER).unwrap();
     check!("tables 999999 and 1000000", got(&s, "k"), value("newer"));
     s.put(b"k", b"newest").unwrap();
     s.flush().unwrap();
     check!("the next id", dir.join("sst_1000001.sst").exists(), true);
     let s = Store::open(dir.path(), NEVER).unwrap();
-    check!("after another reopen", (got(&s, "k"), s.table_count()), (value("newest"), 3));
+    check!(
+        "after another reopen",
+        (got(&s, "k"), s.table_count()),
+        (value("newest"), 3)
+    );
 }
 
 #[test]
@@ -99,7 +131,11 @@ fn ids_with_gaps() {
     let mut s = Store::open(dir.path(), NEVER).unwrap();
     s.put(b"b", b"x").unwrap();
     s.flush().unwrap();
-    check!("after tables 3 and 41 comes 42", (dir.join("sst_000042.sst").exists(), got(&s, "a")), (true, value("41")));
+    check!(
+        "after tables 3 and 41 comes 42",
+        (dir.join("sst_000042.sst").exists(), got(&s, "a")),
+        (true, value("41"))
+    );
 }
 
 #[test]
@@ -115,11 +151,19 @@ fn crash_after_the_table_before_the_log_was_emptied() {
     // put the log back as it was just before the flush emptied it
     std::fs::write(dir.join("wal.log"), log).unwrap();
     let mut s = Store::open(dir.path(), NEVER).unwrap();
-    check!("both hold the writes", scanned(&s, "a", "z"), pairs(&[("a", "1"), ("c", "3")]));
+    check!(
+        "both hold the writes",
+        scanned(&s, "a", "z"),
+        pairs(&[("a", "1"), ("c", "3")])
+    );
     s.put(b"d", b"4").unwrap();
     s.flush().unwrap();
     let s = Store::open(dir.path(), NEVER).unwrap();
-    check!("and later writes are fine", scanned(&s, "a", "z"), pairs(&[("a", "1"), ("c", "3"), ("d", "4")]));
+    check!(
+        "and later writes are fine",
+        scanned(&s, "a", "z"),
+        pairs(&[("a", "1"), ("c", "3"), ("d", "4")])
+    );
 }
 
 #[test]
@@ -135,13 +179,29 @@ fn zeros_at_the_end_of_the_log() {
     check!("the record before the zeros", got(&s, "a"), value("1"));
     s.put(b"b", b"2").unwrap();
     let s = Store::open(dir.path(), NEVER).unwrap();
-    check!("writes after recovery", (got(&s, "a"), got(&s, "b")), (value("1"), value("2")));
+    check!(
+        "writes after recovery",
+        (got(&s, "a"), got(&s, "b")),
+        (value("1"), value("2"))
+    );
 }
 
 #[test]
 fn other_peoples_files_are_left_alone() {
     let dir = TempDir::new("reopen-foreign");
-    let foreign = ["notes.txt", "notes.tmp", "sst_abc.sst", "sst_.sst", "sst_1.sst", "sst_0000001.sst", "sst_+00001.sst", "sst_000001.sst.bak", "sst_1.tmp", "backup.sst", "wal.log.old"];
+    let foreign = [
+        "notes.txt",
+        "notes.tmp",
+        "sst_abc.sst",
+        "sst_.sst",
+        "sst_1.sst",
+        "sst_0000001.sst",
+        "sst_+00001.sst",
+        "sst_000001.sst.bak",
+        "sst_1.tmp",
+        "backup.sst",
+        "wal.log.old",
+    ];
     for name in foreign {
         std::fs::write(dir.join(name), b"mine").unwrap();
     }
@@ -150,7 +210,11 @@ fn other_peoples_files_are_left_alone() {
     let mut want: Vec<String> = foreign.iter().map(|s| s.to_string()).collect();
     want.push("wal.log".to_string());
     want.sort();
-    check!("what is left", (s.table_count(), names(dir.path())), (0, want));
+    check!(
+        "what is left",
+        (s.table_count(), names(dir.path())),
+        (0, want)
+    );
 }
 
 #[test]
@@ -163,7 +227,11 @@ fn the_replayed_log_counts_towards_the_threshold() {
     let mut s = Store::open(dir.path(), 60).unwrap();
     check!("two replayed writes of 20", s.memtable_bytes(), 40);
     s.put(b"b", b"333").unwrap();
-    check!("the third reaches 60", (s.table_count(), s.memtable_bytes()), (1, 0));
+    check!(
+        "the third reaches 60",
+        (s.table_count(), s.memtable_bytes()),
+        (1, 0)
+    );
 }
 
 #[test]
@@ -174,8 +242,16 @@ fn a_corrupt_log_is_an_error() {
     log.extend(crc32(&payload).to_le_bytes());
     log.extend(payload);
     std::fs::write(dir.join("wal.log"), &log).unwrap();
-    check!("open", matches!(Store::open(dir.path(), NEVER), Err(KvError::Corrupt(_))), true);
-    check!("the log is kept", std::fs::read(dir.join("wal.log")).unwrap(), log);
+    check!(
+        "open",
+        matches!(Store::open(dir.path(), NEVER), Err(KvError::Corrupt(_))),
+        true
+    );
+    check!(
+        "the log is kept",
+        std::fs::read(dir.join("wal.log")).unwrap(),
+        log
+    );
 }
 
 #[test]
@@ -184,7 +260,11 @@ fn a_missing_directory_is_created() {
     let path = dir.join("a/b/c");
     let mut s = Store::open(&path, NEVER).unwrap();
     s.put(b"k", b"v").unwrap();
-    check!("reopened", got(&Store::open(&path, NEVER).unwrap(), "k"), value("v"));
+    check!(
+        "reopened",
+        got(&Store::open(&path, NEVER).unwrap(), "k"),
+        value("v")
+    );
 }
 
 #[test]
@@ -240,7 +320,11 @@ fn random_writes_crashes_and_torn_records() {
                     story.push_str(" reopen,");
                     s = Store::open(dir.path(), threshold).expect("reopen");
                 }
-                _ => check!(format!("{story} get {key:?}"), got(&s, &key), Some(model.get(&key).cloned())),
+                _ => check!(
+                    format!("{story} get {key:?}"),
+                    got(&s, &key),
+                    Some(model.get(&key).cloned())
+                ),
             }
         }
         drop(s);
@@ -248,5 +332,9 @@ fn random_writes_crashes_and_torn_records() {
         let want: Vec<(String, String)> = model.into_iter().collect();
         check!(format!("{story} final scan"), scanned(&s, "", "zzzz"), want);
     }
-    check!(format!("the run really crashed ({crashes}) and tore ({torn})"), crashes > 120 && torn > 25, true);
+    check!(
+        format!("the run really crashed ({crashes}) and tore ({torn})"),
+        crashes > 120 && torn > 25,
+        true
+    );
 }

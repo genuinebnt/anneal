@@ -724,7 +724,8 @@ impl Parser {
         let mut params = Vec::new();
         if !self.is(&Kind::RParen) {
             loop {
-                if params.len() >= 255 { // Wrong: one mistake for every extra parameter
+                if params.len() >= 255 {
+                    // Wrong: one mistake for every extra parameter
                     let token = self.peek().clone();
                     self.report(&token, "Can't have more than 255 parameters.");
                 }

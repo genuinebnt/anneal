@@ -12,33 +12,61 @@ fn negative() {
 
 #[test]
 fn first_error_wins() {
-    check!(r#""a=x\nnope""#, sum_config("a=x\nnope").map_err(|e| bad_line(&*e)), Err(Some(1)));
+    check!(
+        r#""a=x\nnope""#,
+        sum_config("a=x\nnope").map_err(|e| bad_line(&*e)),
+        Err(Some(1))
+    );
 }
 
 #[test]
 fn blank_lines_count() {
-    check!(r#""\n \nq""#, sum_config("\n \nq").map_err(|e| bad_line(&*e)), Err(Some(3)));
+    check!(
+        r#""\n \nq""#,
+        sum_config("\n \nq").map_err(|e| bad_line(&*e)),
+        Err(Some(3))
+    );
 }
 
 #[test]
 fn overflow_is_a_source() {
-    check!(r#""a=99999999999999999999""#, sum_config("a=99999999999999999999").map_err(|e| chain(&*e).len()), Err(2));
+    check!(
+        r#""a=99999999999999999999""#,
+        sum_config("a=99999999999999999999").map_err(|e| chain(&*e).len()),
+        Err(2)
+    );
 }
 
 #[test]
 fn root_of_a_leaf() {
-    check!(r#"root_cause of a ConfigError without a source"#, root_cause(&ConfigError { line: 4, source: None }).to_string(), "line 4: expected key=value".to_string());
+    check!(
+        r#"root_cause of a ConfigError without a source"#,
+        root_cause(&ConfigError {
+            line: 4,
+            source: None
+        })
+        .to_string(),
+        "line 4: expected key=value".to_string()
+    );
 }
 
 #[test]
 fn chain_without_source() {
-    check!(r#"chain of a missing '='"#, chain(&*sum_config("k").unwrap_err()), vec!["line 1: expected key=value".to_string()]);
+    check!(
+        r#"chain of a missing '='"#,
+        chain(&*sum_config("k").unwrap_err()),
+        vec!["line 1: expected key=value".to_string()]
+    );
 }
 
 #[test]
 fn error_is_send_sync() {
     let e = sum_config("a=b").unwrap_err();
-    check!(r#"the boxed error can cross threads"#, std::thread::spawn(move || e.to_string()).join().unwrap(), "line 1: bad number".to_string());
+    check!(
+        r#"the boxed error can cross threads"#,
+        std::thread::spawn(move || e.to_string()).join().unwrap(),
+        "line 1: bad number".to_string()
+    );
 }
 
 #[derive(Debug)]
@@ -59,15 +87,36 @@ impl std::error::Error for Loading {
 #[test]
 fn three_level_chain() {
     let inner = "q".parse::<i64>().unwrap_err();
-    let e = Loading(ConfigError { line: 7, source: Some(inner) });
-    check!("Loading(line 7: bad number(invalid digit)): chain", chain(&e), vec!["loading failed".to_string(), "line 7: bad number".to_string(), "invalid digit found in string".to_string()]);
-    check!("root cause is the ParseIntError", root_cause(&e).downcast_ref::<std::num::ParseIntError>().is_some(), true);
+    let e = Loading(ConfigError {
+        line: 7,
+        source: Some(inner),
+    });
+    check!(
+        "Loading(line 7: bad number(invalid digit)): chain",
+        chain(&e),
+        vec![
+            "loading failed".to_string(),
+            "line 7: bad number".to_string(),
+            "invalid digit found in string".to_string()
+        ]
+    );
+    check!(
+        "root cause is the ParseIntError",
+        root_cause(&e)
+            .downcast_ref::<std::num::ParseIntError>()
+            .is_some(),
+        true
+    );
     check!("bad_line of the outer error", bad_line(&e), None);
 }
 
 #[test]
 fn second_equals_is_value() {
-    check!(r#""a=b=1" (value "b=1")"#, sum_config("a=b=1").map_err(|e| bad_line(&*e)), Err(Some(1)));
+    check!(
+        r#""a=b=1" (value "b=1")"#,
+        sum_config("a=b=1").map_err(|e| bad_line(&*e)),
+        Err(Some(1))
+    );
 }
 
 #[test]

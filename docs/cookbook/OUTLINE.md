@@ -2,7 +2,7 @@
 
 # Cookbook outline: every module, chapter and section
 
-Generated on 2026-11-26 from the FlowForge cookbook and the two guides (`~/dbms.html`, `~/compiler.html`). Plan: [../COOKBOOK.md](../COOKBOOK.md).
+Generated on 2026-11-26 from the original cookbook crate and the two guides (`~/dbms.html`, `~/compiler.html`). Plan: [../COOKBOOK.md](../COOKBOOK.md).
 **Planned structure only; no pages are written.** A script checked that every recipe file and guide section found then is listed exactly once.
 It does **not** check that a source is good, complete or in the right place: the chapter assignment is a first proposal to review.
 

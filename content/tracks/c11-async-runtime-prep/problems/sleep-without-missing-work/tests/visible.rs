@@ -1,13 +1,13 @@
 use solution::*;
 
 #[allow(dead_code, unused_imports)]
+use std::collections::VecDeque;
+#[allow(dead_code, unused_imports)]
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 #[allow(dead_code, unused_imports)]
 use std::sync::mpsc::{channel, Receiver};
 #[allow(dead_code, unused_imports)]
 use std::sync::{Arc, Mutex};
-#[allow(dead_code, unused_imports)]
-use std::collections::VecDeque;
 #[allow(dead_code, unused_imports)]
 use std::time::Duration;
 
@@ -71,7 +71,10 @@ fn an_old_notification_does_not_count() {
     gate.notify_one();
     gate.notify_all();
     let rx = sleeper(&gate, gate.prepare());
-    assert!(stays_asleep(&rx), "released by a notification made before prepare");
+    assert!(
+        stays_asleep(&rx),
+        "released by a notification made before prepare"
+    );
     gate.notify_one();
     assert!(released(&rx));
 }
@@ -95,7 +98,10 @@ fn notify_all_releases_everyone() {
     let gate = Arc::new(Gate::new());
     let sleepers: Vec<_> = (0..5).map(|_| sleeper(&gate, gate.prepare())).collect();
     gate.notify_all();
-    assert!(sleepers.iter().all(released), "somebody slept through notify_all");
+    assert!(
+        sleepers.iter().all(released),
+        "somebody slept through notify_all"
+    );
 }
 
 #[test]
@@ -107,5 +113,8 @@ fn two_notifications_release_two() {
     std::thread::sleep(Duration::from_millis(20));
     gate.notify_one();
     gate.notify_one();
-    assert!(released(&a) && released(&b), "two notifications, two waiters, not both released");
+    assert!(
+        released(&a) && released(&b),
+        "two notifications, two waiters, not both released"
+    );
 }

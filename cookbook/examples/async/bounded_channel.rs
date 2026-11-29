@@ -1,6 +1,6 @@
 //! RECIPE 17 (async): bounded channels and backpressure.
 //! LEVEL: intermediate
-//! Use in: worker pool / queue stages.   Run: cargo run --example bounded_channel
+//! Use in: worker pools, job queues.   Run: cargo run --example bounded_channel
 //! COMMON USES: producer/consumer queues where memory must stay bounded: backpressure is the whole point.
 //!
 //! Pattern: a bounded `mpsc` makes producers wait (`send().await`) or fail fast (`try_send`) when the

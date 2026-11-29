@@ -37,7 +37,21 @@ fn wide_oldest_xmin(procs: &[Wide], next_xid: u32) -> u32 {
 /// `n` connected backends; every 50th is in a transaction and every 20th holds a snapshot.
 fn busy(n: usize) -> (ProcArray, Vec<Wide>) {
     let mut pa = ProcArray::new(n);
-    let blank = Wide { connected: true, pid: 0, database: 5, xid: 0, xmin: 0, wait_event: 0, backend_start: 0, xact_start: 0, app_len: 0, application_name: [0; 64], client_addr: [0; 16], query_len: 0, query: [0; 128] };
+    let blank = Wide {
+        connected: true,
+        pid: 0,
+        database: 5,
+        xid: 0,
+        xmin: 0,
+        wait_event: 0,
+        backend_start: 0,
+        xact_start: 0,
+        app_len: 0,
+        application_name: [0; 64],
+        client_addr: [0; 16],
+        query_len: 0,
+        query: [0; 128],
+    };
     let mut wide = vec![blank; n];
     for slot in 0..n {
         pa.connect(slot, 1000 + slot as u32, 5, "pgbench", 1);
@@ -75,13 +89,27 @@ fn snapshot_is_faster_too() {
     let mut wide_xip: Vec<u32> = Vec::with_capacity(4096);
     let mut wide_snapshot = |next: u32| {
         wide_xip.clear();
-        wide_xip.extend(wide.iter().filter(|p| p.connected && p.xid != 0).map(|p| p.xid));
+        wide_xip.extend(
+            wide.iter()
+                .filter(|p| p.connected && p.xid != 0)
+                .map(|p| p.xid),
+        );
         wide_xip.sort_unstable();
         wide_xip.first().copied().unwrap_or(next)
     };
     let want = wide_snapshot(2_000_000);
-    anneal_prelude::assert_faster("snapshot, 131072 backends", 2.0, 15, || wide_snapshot(2_000_000), || pa.snapshot(2_000_000, &mut xip));
-    check!("snapshot(2000000): xmin and the number of running xids", (pa.snapshot(2_000_000, &mut xip), xip.len()), (want, 2622));
+    anneal_prelude::assert_faster(
+        "snapshot, 131072 backends",
+        2.0,
+        15,
+        || wide_snapshot(2_000_000),
+        || pa.snapshot(2_000_000, &mut xip),
+    );
+    check!(
+        "snapshot(2000000): xmin and the number of running xids",
+        (pa.snapshot(2_000_000, &mut xip), xip.len()),
+        (want, 2622)
+    );
 }
 
 #[test]
@@ -90,14 +118,27 @@ fn next_xid_caps() {
     pa.connect(0, 1, 1, "x", 0);
     pa.begin(0, 500, 0);
     let mut xip = Vec::new();
-    check!(r#"xid 500 running; oldest_xmin(300), snapshot(300)"#, (pa.oldest_xmin(300), pa.snapshot(300, &mut xip)), (300, 300));
+    check!(
+        r#"xid 500 running; oldest_xmin(300), snapshot(300)"#,
+        (pa.oldest_xmin(300), pa.snapshot(300, &mut xip)),
+        (300, 300)
+    );
 }
 
 #[test]
 fn no_backends() {
     let pa = ProcArray::new(3);
     let mut xip = Vec::new();
-    check!(r#"ProcArray::new(0) and new(3) with nobody connected"#, (ProcArray::new(0).oldest_xmin(9), pa.oldest_xmin(9), pa.snapshot(9, &mut xip), pa.connected()), (9, 9, 9, 0));
+    check!(
+        r#"ProcArray::new(0) and new(3) with nobody connected"#,
+        (
+            ProcArray::new(0).oldest_xmin(9),
+            pa.oldest_xmin(9),
+            pa.snapshot(9, &mut xip),
+            pa.connected()
+        ),
+        (9, 9, 9, 0)
+    );
 }
 
 #[test]
@@ -108,7 +149,16 @@ fn reconnect_is_clean() {
     pa.set_query(0, "VACUUM");
     pa.disconnect(0);
     pa.connect(0, 2, 1, "b", 2);
-    check!(r#"slot 0: connect, begin 8, set_query, disconnect, connect again as "b""#, (pa.application(0), pa.query(0), pa.xact_start(0), pa.oldest_xmin(20)), (Some("b"), Some(""), None, 20));
+    check!(
+        r#"slot 0: connect, begin 8, set_query, disconnect, connect again as "b""#,
+        (
+            pa.application(0),
+            pa.query(0),
+            pa.xact_start(0),
+            pa.oldest_xmin(20)
+        ),
+        (Some("b"), Some(""), None, 20)
+    );
 }
 
 #[test]
@@ -116,7 +166,14 @@ fn names_are_cut() {
     let mut pa = ProcArray::new(1);
     pa.connect(0, 1, 1, &"x".repeat(70), 0);
     pa.set_query(0, &"é".repeat(100));
-    check!(r#"a 70-byte application name and a 200-byte query of 'é' (2 bytes each)"#, (pa.application(0).map(str::len), pa.query(0).map(|q| (q.len(), q.chars().count()))), (Some(64), Some((128, 64))));
+    check!(
+        r#"a 70-byte application name and a 200-byte query of 'é' (2 bytes each)"#,
+        (
+            pa.application(0).map(str::len),
+            pa.query(0).map(|q| (q.len(), q.chars().count()))
+        ),
+        (Some(64), Some((128, 64)))
+    );
 }
 
 #[test]
@@ -125,13 +182,25 @@ fn xmin_only_holder() {
     pa.connect(0, 1, 1, "x", 0);
     pa.set_xmin(0, 42);
     let mut xip = Vec::new();
-    check!(r#"a backend with a snapshot but no xid"#, (pa.oldest_xmin(100), pa.snapshot(100, &mut xip), pa.xact_start(0)), (42, 100, None));
+    check!(
+        r#"a backend with a snapshot but no xid"#,
+        (
+            pa.oldest_xmin(100),
+            pa.snapshot(100, &mut xip),
+            pa.xact_start(0)
+        ),
+        (42, 100, None)
+    );
 }
 
 #[test]
 fn big_array_correct() {
     let (pa, wide) = busy(10_000);
-    check!(r#"busy(10000): oldest_xmin vs the wide scan"#, pa.oldest_xmin(2_000_000), wide_oldest_xmin(&wide, 2_000_000));
+    check!(
+        r#"busy(10000): oldest_xmin vs the wide scan"#,
+        pa.oldest_xmin(2_000_000),
+        wide_oldest_xmin(&wide, 2_000_000)
+    );
 }
 
 #[test]
@@ -157,7 +226,12 @@ fn random_vs_model() {
                     while cut.len() > 64 {
                         cut.pop();
                     }
-                    *m = Slot { connected: true, pid: 500 + slot as u32, app: cut, ..Slot::default() };
+                    *m = Slot {
+                        connected: true,
+                        pid: 500 + slot as u32,
+                        app: cut,
+                        ..Slot::default()
+                    };
                 }
                 1 if m.connected => {
                     log.push(format!("disconnect({slot})"));
@@ -195,17 +269,50 @@ fn random_vs_model() {
             let ctx = log.join(", ");
             let next = next_xid + 1;
             let live = model.iter().filter(|s| s.connected);
-            let want_oldest = live.flat_map(|s| [s.xid, s.xmin]).filter(|&x| x != 0).fold(next, u32::min);
-            check!(format!("{ctx}: oldest_xmin({next})"), pa.oldest_xmin(next), want_oldest);
-            let mut want_xip: Vec<u32> = model.iter().filter(|s| s.connected && s.xid != 0).map(|s| s.xid).collect();
+            let want_oldest = live
+                .flat_map(|s| [s.xid, s.xmin])
+                .filter(|&x| x != 0)
+                .fold(next, u32::min);
+            check!(
+                format!("{ctx}: oldest_xmin({next})"),
+                pa.oldest_xmin(next),
+                want_oldest
+            );
+            let mut want_xip: Vec<u32> = model
+                .iter()
+                .filter(|s| s.connected && s.xid != 0)
+                .map(|s| s.xid)
+                .collect();
             want_xip.sort();
             let xmin = pa.snapshot(next, &mut xip);
-            check!(format!("{ctx}: snapshot({next})"), (xmin, xip.clone()), (want_xip.first().copied().unwrap_or(next), want_xip));
+            check!(
+                format!("{ctx}: snapshot({next})"),
+                (xmin, xip.clone()),
+                (want_xip.first().copied().unwrap_or(next), want_xip)
+            );
             for (i, s) in model.iter().enumerate() {
-                let want = (s.connected.then_some(s.pid), s.connected.then(|| s.app.clone()), s.connected.then(|| s.query.clone()), (s.xid != 0).then_some(s.xact_start));
-                check!(format!("{ctx}: slot {i}"), (pa.pid(i), pa.application(i).map(String::from), pa.query(i).map(String::from), pa.xact_start(i)), want);
+                let want = (
+                    s.connected.then_some(s.pid),
+                    s.connected.then(|| s.app.clone()),
+                    s.connected.then(|| s.query.clone()),
+                    (s.xid != 0).then_some(s.xact_start),
+                );
+                check!(
+                    format!("{ctx}: slot {i}"),
+                    (
+                        pa.pid(i),
+                        pa.application(i).map(String::from),
+                        pa.query(i).map(String::from),
+                        pa.xact_start(i)
+                    ),
+                    want
+                );
             }
-            check!(format!("{ctx}: connected()"), pa.connected(), model.iter().filter(|s| s.connected).count());
+            check!(
+                format!("{ctx}: connected()"),
+                pa.connected(),
+                model.iter().filter(|s| s.connected).count()
+            );
         }
     }
 }

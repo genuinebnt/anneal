@@ -23,7 +23,11 @@ fn send<S: Write>(stream: &mut S, parts: &[&[u8]]) -> io::Result<()> {
     stream.flush()
 }
 
-pub fn serve<S: Read + Write>(stream: &mut S, now: impl Fn() -> Duration, limits: Limits) -> io::Result<Ending> {
+pub fn serve<S: Read + Write>(
+    stream: &mut S,
+    now: impl Fn() -> Duration,
+    limits: Limits,
+) -> io::Result<Ending> {
     let mut pending: Vec<u8> = Vec::new();
     let mut chunk = [0u8; 256];
     // two different moments: when the connection became idle, and when the unfinished line began
@@ -40,7 +44,11 @@ pub fn serve<S: Read + Write>(stream: &mut S, now: impl Fn() -> Duration, limits
             line_began = (!pending.is_empty()).then_some(last_arrival);
         }
         // checked on every turn: a client that keeps sending never lets a read come back empty
-        let time = if std::mem::take(&mut had_data) { Duration::ZERO } else { now() };
+        let time = if std::mem::take(&mut had_data) {
+            Duration::ZERO
+        } else {
+            now()
+        };
         match line_began {
             Some(began) if time.saturating_sub(began) >= limits.line => {
                 send(stream, &[b"err too slow\n"])?;
@@ -57,7 +65,11 @@ pub fn serve<S: Read + Write>(stream: &mut S, now: impl Fn() -> Duration, limits
                 line_began.get_or_insert(last_arrival);
                 pending.extend_from_slice(&chunk[..n]);
             }
-            Err(e) if matches!(e.kind(), ErrorKind::WouldBlock | ErrorKind::TimedOut | ErrorKind::Interrupted) => {}
+            Err(e)
+                if matches!(
+                    e.kind(),
+                    ErrorKind::WouldBlock | ErrorKind::TimedOut | ErrorKind::Interrupted
+                ) => {}
             Err(e) => return Err(e),
         }
     }

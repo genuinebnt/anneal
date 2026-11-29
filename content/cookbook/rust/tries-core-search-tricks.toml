@@ -1,0 +1,68 @@
+title = "Trie questions in Rust: search tricks"
+module = "Worked questions"
+module_order = 14
+chapter = "Coding and design questions"
+chapter_order = 2
+order = 727
+kind = "recipe"
+lede = "Search with '.' wildcards, the longest common prefix, replace words by their shortest root, and the longest word built one letter at a time."
+level = "intermediate"
+code = ["examples/interview/tries_core_search_tricks.rs"]
+
+[[sections]]
+heading = "What is in it"
+body = """
+Once you have a trie, many questions are a walk over it. A '.' wildcard branches into every child. Replace Words stops at the first node that ends a root. The longest buildable word is a walk that only steps onto nodes that end a word.
+
+The longest common prefix is here as a warning. A trie works, but sorting the words and comparing the first and last is simpler. Knowing when not to build a trie is part of the answer.
+
+The questions reuse the array trie from the first page; the file carries its own copy.
+
+- **Q4.** Add and search words where '.' matches any single letter (LeetCode 211). [Medium] [asked: very common]
+- **Q5.** Longest common prefix of a set of words (LeetCode 14): is a trie the right tool? [Easy] [asked: very common]
+- **Q6.** Replace every word in a sentence with the shortest dictionary root that prefixes it (LeetCode 648). [Medium] [asked: common]
+- **Q7.** Longest word in a dictionary that can be built one character at a time from other words (LeetCode 720). [Medium] [asked: common]
+"""
+
+[[sections]]
+heading = "The whole set"
+body = """
+These questions are one part of a set. Read the parts in this order:
+
+- Q1-Q3: [Trie questions in Rust: three ways to build one](/cookbook/p/tries-core-questions)
+- Q4-Q7: this page
+- Q8-Q10: [Trie questions in Rust: prefix sums, suffixes and top-k](/cookbook/p/tries-core-sums-suffixes-and-top-k)
+- Q11-Q14: [Trie questions in Rust: typing and spelling](/cookbook/p/tries-core-typing-and-spelling)
+- Q15-Q16: [Trie questions in Rust: radix trees and trade-offs](/cookbook/p/tries-core-variants-and-tradeoffs)
+- Q17-Q18: [Trie questions in Rust: Unicode and IP routes](/cookbook/p/tries-core-with-unicode-and-routes)
+"""
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+coding interviews (LeetCode 211, 14, 648, 720) and any code that searches words by pattern or by prefix.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>pattern search with wildcards</li><li>shortest-prefix lookups</li><li>prefix-closed word sets</li><li>deciding when a trie is not needed</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://www.techinterview.org/post/3233463531/trie-interview-patterns-autocomplete/" target="_blank" rel="noreferrer">https://www.techinterview.org/post/3233463531/trie-interview-patterns-autocomplete/</a></li><li><a href="https://www.techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition/" target="_blank" rel="noreferrer">https://www.techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition/</a></li><li><a href="https://rust-unofficial.github.io/too-many-lists/" target="_blank" rel="noreferrer">https://rust-unofficial.github.io/too-many-lists/</a> See also: examples/data_structures/trie_radix.rs, examples/search_vectors/autocomplete_engine.rs, examples/interview/tries_advanced_questions.rs</li></ul>
+"""
+
+[[sources]]
+title = "techinterview.org/post/3233463531/trie-interview-patterns-autocomplete"
+url = "https://www.techinterview.org/post/3233463531/trie-interview-patterns-autocomplete/"
+
+[[sources]]
+title = "techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition"
+url = "https://www.techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition/"
+
+[[sources]]
+title = "rust-unofficial.github.io/too-many-lists"
+url = "https://rust-unofficial.github.io/too-many-lists/"

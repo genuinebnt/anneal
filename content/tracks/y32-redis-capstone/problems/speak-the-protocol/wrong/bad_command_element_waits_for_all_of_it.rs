@@ -189,7 +189,9 @@ pub fn parse_command(buf: &[u8], limits: &Limits) -> Result<Option<(Args, usize)
         match buf.get(at) {
             None => return Ok(None),
             Some(b'$') => {}
-            Some(&other) if parse_at(&buf[at..], 0, limits)?.is_some() => return Err(ProtoError::ExpectedBulk(other)),
+            Some(&other) if parse_at(&buf[at..], 0, limits)?.is_some() => {
+                return Err(ProtoError::ExpectedBulk(other))
+            }
             Some(_) => return Ok(None),
         }
         match parse_at(&buf[at..], 0, limits)? {

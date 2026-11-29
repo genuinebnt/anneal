@@ -23,13 +23,17 @@ fn three_even_groups(label: &str, seed: u64, hi: u64, group: impl Fn(u64) -> usi
 #[test]
 fn the_three_thirds_of_a_huge_range_are_equally_likely() {
     let quarter = 1u64 << 62;
-    three_even_groups("thirds of 0..3*2^62", 11, 3 * quarter - 1, |v| (v / quarter) as usize);
+    three_even_groups("thirds of 0..3*2^62", 11, 3 * quarter - 1, |v| {
+        (v / quarter) as usize
+    });
 }
 
 #[test]
 fn the_three_remainders_of_a_huge_range_are_equally_likely() {
     let quarter = 1u64 << 62;
-    three_even_groups("remainders mod 3", 12, 3 * quarter - 1, |v| (v % 3) as usize);
+    three_even_groups("remainders mod 3", 12, 3 * quarter - 1, |v| {
+        (v % 3) as usize
+    });
 }
 
 #[test]
@@ -42,7 +46,11 @@ fn the_whole_of_u64() {
     let mut dice = Dice::new(3);
     let draws: Vec<u64> = (0..2000).map(|_| dice.between(0, u64::MAX)).collect();
     let high = draws.iter().filter(|&&v| v >= 1 << 63).count();
-    check!(format!("{high} of 2000 in the upper half"), (850..=1150).contains(&high), true);
+    check!(
+        format!("{high} of 2000 in the upper half"),
+        (850..=1150).contains(&high),
+        true
+    );
 }
 
 #[test]
@@ -68,7 +76,11 @@ fn percent_has_the_right_rate() {
     for p in [1u32, 10, 50, 90, 99] {
         let hits = (0..20_000).filter(|_| dice.percent(p)).count() as i64;
         let want = 200 * i64::from(p);
-        check!(format!("percent({p}): {hits} hits of 20000, about {want}"), (hits - want).abs() <= 600, true);
+        check!(
+            format!("percent({p}): {hits} hits of 20000, about {want}"),
+            (hits - want).abs() <= 600,
+            true
+        );
     }
 }
 
@@ -76,12 +88,22 @@ fn percent_has_the_right_rate() {
 fn random_ranges_stay_inside_and_replay() {
     let mut rng = anneal_prelude::Rng::new(41_001);
     for _ in 0..500 {
-        let (a, b) = (rng.next_u64() >> rng.below(64), rng.next_u64() >> rng.below(64));
+        let (a, b) = (
+            rng.next_u64() >> rng.below(64),
+            rng.next_u64() >> rng.below(64),
+        );
         let (lo, hi) = (a.min(b), a.max(b));
         let seed = rng.next_u64();
-        let (v, w) = (Dice::new(seed).between(lo, hi), Dice::new(seed).between(lo, hi));
+        let (v, w) = (
+            Dice::new(seed).between(lo, hi),
+            Dice::new(seed).between(lo, hi),
+        );
         check!(format!("seed {seed}, between({lo}, {hi}) replays"), v, w);
-        check!(format!("{v} lies in {lo}..={hi}"), (lo..=hi).contains(&v), true);
+        check!(
+            format!("{v} lies in {lo}..={hi}"),
+            (lo..=hi).contains(&v),
+            true
+        );
     }
 }
 
@@ -107,7 +129,11 @@ fn no_two_small_streams_share_a_value() {
             for _ in 0..100 {
                 let value = dice.roll();
                 if let Some(other) = owner.insert(value, (seed, id)) {
-                    check!(format!("stream {other:?} and stream ({seed}, {id}) both roll {value}"), true, false);
+                    check!(
+                        format!("stream {other:?} and stream ({seed}, {id}) both roll {value}"),
+                        true,
+                        false
+                    );
                 }
             }
         }

@@ -2,24 +2,46 @@ use solution::*;
 
 #[test]
 fn truncated_payload() {
-    check!(r#"length 5, only 3 bytes"#, parse_frame(b"AN\x01\x00\x05abc"), None);
+    check!(
+        r#"length 5, only 3 bytes"#,
+        parse_frame(b"AN\x01\x00\x05abc"),
+        None
+    );
 }
 
 #[test]
 fn length_is_big_endian() {
     let mut buf = b"AN\x09\x01\x00".to_vec();
     buf.resize(5 + 256, 7);
-    check!(r#"length bytes [0x01, 0x00] = 256, 256 payload bytes"#, parse_frame(&buf).map(|(f, rest)| (f.payload.len(), rest.len())), Some((256, 0)));
+    check!(
+        r#"length bytes [0x01, 0x00] = 256, 256 payload bytes"#,
+        parse_frame(&buf).map(|(f, rest)| (f.payload.len(), rest.len())),
+        Some((256, 0))
+    );
 }
 
 #[test]
 fn exact_fit() {
-    check!(r#"length 2, exactly 2 bytes"#, parse_frame(b"AN\x03\x00\x02hi"), Some((Frame { kind: 3, payload: &b"hi"[..] }, &[][..])));
+    check!(
+        r#"length 2, exactly 2 bytes"#,
+        parse_frame(b"AN\x03\x00\x02hi"),
+        Some((
+            Frame {
+                kind: 3,
+                payload: &b"hi"[..]
+            },
+            &[][..]
+        ))
+    );
 }
 
 #[test]
 fn kind_255() {
-    check!(r#"kind 0xFF"#, parse_frame(b"AN\xff\x00\x00").map(|(f, _)| f.kind), Some(255));
+    check!(
+        r#"kind 0xFF"#,
+        parse_frame(b"AN\xff\x00\x00").map(|(f, _)| f.kind),
+        Some(255)
+    );
 }
 
 #[test]
@@ -29,7 +51,11 @@ fn only_magic() {
 
 #[test]
 fn second_frame_truncated() {
-    check!(r#"a whole frame, then a frame missing its payload"#, parse_all(b"AN\x01\x00\x00AN\x02\x00\x03ab"), None);
+    check!(
+        r#"a whole frame, then a frame missing its payload"#,
+        parse_all(b"AN\x01\x00\x00AN\x02\x00\x03ab"),
+        None
+    );
 }
 
 #[test]
@@ -41,7 +67,11 @@ fn magic_case() {
 fn max_length_frame() {
     let mut buf = b"AN\x01\xff\xff".to_vec();
     buf.resize(5 + 65_535, 0);
-    check!(r#"length 0xFFFF with 65535 bytes"#, parse_all(&buf).map(|v| v[0].payload.len()), Some(65_535));
+    check!(
+        r#"length 0xFFFF with 65535 bytes"#,
+        parse_all(&buf).map(|v| v[0].payload.len()),
+        Some(65_535)
+    );
 }
 
 #[test]
@@ -62,14 +92,28 @@ fn random_vs_brute_force() {
             buf.extend_from_slice(&payload);
             want.push((kind, payload));
         }
-        let got = parse_all(&buf).map(|v| v.iter().map(|f| (f.kind, f.payload.to_vec())).collect::<Vec<_>>());
+        let got = parse_all(&buf).map(|v| {
+            v.iter()
+                .map(|f| (f.kind, f.payload.to_vec()))
+                .collect::<Vec<_>>()
+        });
         check!(format!("{count} random frames"), got, Some(want.clone()));
         // Cutting any whole frame short makes the buffer invalid.
         if !buf.is_empty() {
             let cut = rng.below(buf.len());
-            let whole = want.iter().scan(0, |end, (_, p)| { *end += 5 + p.len(); Some(*end) }).any(|end| end == cut);
+            let whole = want
+                .iter()
+                .scan(0, |end, (_, p)| {
+                    *end += 5 + p.len();
+                    Some(*end)
+                })
+                .any(|end| end == cut);
             let want_cut = if whole || cut == 0 { Some(()) } else { None };
-            check!(format!("{count} random frames cut to {cut} bytes"), parse_all(&buf[..cut]).map(|_| ()), want_cut);
+            check!(
+                format!("{count} random frames cut to {cut} bytes"),
+                parse_all(&buf[..cut]).map(|_| ()),
+                want_cut
+            );
         }
     }
 }
@@ -84,7 +128,11 @@ fn scale_100k_frames() {
         buf.push((i % 7) as u8);
     }
     let frames = parse_all(&buf).unwrap();
-    check!("100000 one-byte frames", (frames.len(), frames[99_999].kind, frames[99_999].payload), (100_000, (99_999 % 256) as u8, &[(99_999 % 7) as u8][..]));
+    check!(
+        "100000 one-byte frames",
+        (frames.len(), frames[99_999].kind, frames[99_999].payload),
+        (100_000, (99_999 % 256) as u8, &[(99_999 % 7) as u8][..])
+    );
 }
 
 #[test]
@@ -94,7 +142,17 @@ fn short_header() {
 
 #[test]
 fn empty_payload() {
-    check!(r#"length 0"#, parse_frame(b"AN\x07\x00\x00"), Some((Frame { kind: 7, payload: &[][..] }, &[][..])));
+    check!(
+        r#"length 0"#,
+        parse_frame(b"AN\x07\x00\x00"),
+        Some((
+            Frame {
+                kind: 7,
+                payload: &[][..]
+            },
+            &[][..]
+        ))
+    );
 }
 
 #[test]
@@ -107,15 +165,28 @@ fn zero_copy() {
 
 #[test]
 fn two_frames() {
-    check!(r#"two frames back to back"#, parse_all(b"AN\x01\x00\x01aAN\x02\x00\x00").map(|v| v.iter().map(|f| f.kind).collect::<Vec<_>>()), Some(vec![1, 2]));
+    check!(
+        r#"two frames back to back"#,
+        parse_all(b"AN\x01\x00\x01aAN\x02\x00\x00")
+            .map(|v| v.iter().map(|f| f.kind).collect::<Vec<_>>()),
+        Some(vec![1, 2])
+    );
 }
 
 #[test]
 fn trailing_junk() {
-    check!(r#"one frame then 1 junk byte"#, parse_all(b"AN\x01\x00\x00!"), None);
+    check!(
+        r#"one frame then 1 junk byte"#,
+        parse_all(b"AN\x01\x00\x00!"),
+        None
+    );
 }
 
 #[test]
 fn large_length() {
-    check!(r#"length 0xFFFF with 3 bytes"#, parse_frame(b"AN\x01\xff\xffabc"), None);
+    check!(
+        r#"length 0xFFFF with 3 bytes"#,
+        parse_frame(b"AN\x01\xff\xffabc"),
+        None
+    );
 }

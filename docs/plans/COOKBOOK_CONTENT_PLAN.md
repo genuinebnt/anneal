@@ -11,7 +11,7 @@ notes or anything stored about the reader.
 
 - Cookbook: understand a topic, read working code, see how ideas connect.
 - Rust exercises and series: practise.
-- FlowForge: combine them in one project.
+- Your own project: combine them.
 
 ## Where it stands (measured 2026-11-27)
 
@@ -194,7 +194,7 @@ Chapter by chapter in learning order. First sort each page: lesson, lookup, merg
 
 Start with the broken compiler pages listed in "Known issues to fix in the later phases" below.
 
-Same sorting. Order follows the next series and the current FlowForge stage.
+Same sorting. Order follows the next series.
 
 ### Phase 5: Data and projects
 
@@ -226,7 +226,7 @@ starting with pages the series link to.
 **3 · Asset graphs and workflows.**
 - Expand: `union-find` (72), `tarjan-scc` (118).
 - New or expanded: matching the same thing from different sources; tracking where evidence came from.
-- Workflow pages must not give away a FlowForge or series solution.
+- Workflow pages must not give away a series solution or the workflow-engine exercises.
 
 **4 · Intelligence and measuring results.**
 - Expand: `minhash-simhash-lsh` (227).

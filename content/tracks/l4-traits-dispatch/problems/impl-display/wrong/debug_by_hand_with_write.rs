@@ -31,6 +31,10 @@ impl fmt::Display for Money {
 
 impl fmt::Debug for Credentials {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "Credentials {{ user: {:?}, password: \"***\" }}", self.user)
+        write!(
+            f,
+            "Credentials {{ user: {:?}, password: \"***\" }}",
+            self.user
+        )
     }
 }

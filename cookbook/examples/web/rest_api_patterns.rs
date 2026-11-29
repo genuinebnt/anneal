@@ -1,6 +1,6 @@
 //! RECIPE 305 (web): REST API design patterns, shown as real HTTP transcripts
 //! LEVEL: advanced
-//! Use in: REST API stage (pagination, PATCH, ETags, async jobs, problem+json).   Run: cargo run --release --example rest_api_patterns
+//! Use in: REST APIs (pagination, PATCH, ETags, async jobs, problem+json).   Run: cargo run --release --example rest_api_patterns
 //!
 //! What: one in-memory `/v1/items` API (real axum server on 127.0.0.1:0, reqwest client) demonstrating the patterns
 //! a production API needs, each with a `curl -v` style transcript and asserts:

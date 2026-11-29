@@ -54,9 +54,7 @@ fn from_2(mut r: Record) -> Result<Record, ReadError> {
     if r.kind == "sent" {
         let grams = r.data.remove("grams").ok_or(ReadError::BadData)?;
         r.data.insert("weight_g".into(), grams);
-        r.data
-            .entry("carrier")
-            .or_insert_with(|| "post".into());
+        r.data.entry("carrier").or_insert_with(|| "post".into());
     }
     Ok(r)
 }

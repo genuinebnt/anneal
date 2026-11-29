@@ -42,17 +42,29 @@ fn space_inside_field() {
 
 #[test]
 fn beyond_i32() {
-    check!(r#""3000000000,3000000000""#, sum_csv("3000000000,3000000000"), Ok(6_000_000_000));
+    check!(
+        r#""3000000000,3000000000""#,
+        sum_csv("3000000000,3000000000"),
+        Ok(6_000_000_000)
+    );
 }
 
 #[test]
 fn i64_bounds() {
-    check!(r#""9223372036854775807,-9223372036854775808""#, sum_csv("9223372036854775807,-9223372036854775808"), Ok(-1));
+    check!(
+        r#""9223372036854775807,-9223372036854775808""#,
+        sum_csv("9223372036854775807,-9223372036854775808"),
+        Ok(-1)
+    );
 }
 
 #[test]
 fn too_big_for_i64() {
-    check!(r#""9223372036854775808""#, sum_csv("9223372036854775808").is_err(), true);
+    check!(
+        r#""9223372036854775808""#,
+        sum_csv("9223372036854775808").is_err(),
+        true
+    );
 }
 
 #[test]
@@ -83,12 +95,20 @@ fn random_vs_brute_force() {
                 _ => bad = true,
             }
         }
-        check!(format!("line = {line:?}"), sum_csv(&line).ok(), if bad { None } else { Some(total) });
+        check!(
+            format!("line = {line:?}"),
+            sum_csv(&line).ok(),
+            if bad { None } else { Some(total) }
+        );
     }
 }
 
 #[test]
 fn scale_200k_fields() {
     let line = "1, ".repeat(200_000);
-    check!("line = \"1, 1, …\" (200000 fields)", sum_csv(&line), Ok(200_000));
+    check!(
+        "line = \"1, 1, …\" (200000 fields)",
+        sum_csv(&line),
+        Ok(200_000)
+    );
 }

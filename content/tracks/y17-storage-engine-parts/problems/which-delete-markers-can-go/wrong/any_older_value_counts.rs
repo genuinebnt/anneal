@@ -28,10 +28,13 @@ pub fn merge_window(runs: &mut Vec<Run>, window: Range<usize>) {
     let result: Run = merged
         .into_iter()
         // a delete marker earns its place only if, without it, an older value would show
-        .filter(|&(key, value)| value.is_some()
-            || older
-                .iter()
-                .any(|r| r.binary_search_by_key(&key, |e| e.0).is_ok_and(|i| r[i].1.is_some())))
+        .filter(|&(key, value)| {
+            value.is_some()
+                || older.iter().any(|r| {
+                    r.binary_search_by_key(&key, |e| e.0)
+                        .is_ok_and(|i| r[i].1.is_some())
+                })
+        })
         .collect();
     runs.splice(window, (!result.is_empty()).then_some(result));
 }

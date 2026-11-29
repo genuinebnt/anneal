@@ -1,17 +1,22 @@
 use solution::*;
 
 #[allow(unused_imports)]
-use std::sync::Arc;
-#[allow(unused_imports)]
 use std::sync::atomic::{AtomicUsize, Ordering};
+#[allow(unused_imports)]
+use std::sync::Arc;
 #[allow(unused_imports)]
 use std::time::Duration;
 #[allow(unused_imports)]
-use tokio::time::{Instant, sleep, timeout};
+use tokio::time::{sleep, timeout, Instant};
 
 #[allow(dead_code)]
 pub fn run<F: std::future::Future>(f: F) -> F::Output {
-    tokio::runtime::Builder::new_current_thread().enable_time().start_paused(true).build().unwrap().block_on(f)
+    tokio::runtime::Builder::new_current_thread()
+        .enable_time()
+        .start_paused(true)
+        .build()
+        .unwrap()
+        .block_on(f)
 }
 
 #[allow(dead_code)]
@@ -36,7 +41,18 @@ impl Bank {
     }
 
     /// A `send` that takes `millis` and answers `answer`. The call is counted when `send` is invoked.
-    pub fn send(&self, millis: u64, answer: Result<&str, &str>) -> impl FnOnce(u64) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<String, String>> + Send>> + Send + 'static + use<> {
+    pub fn send(
+        &self,
+        millis: u64,
+        answer: Result<&str, &str>,
+    ) -> impl FnOnce(
+        u64,
+    ) -> std::pin::Pin<
+        Box<dyn std::future::Future<Output = Result<String, String>> + Send>,
+    >
+           + Send
+           + 'static
+           + use<> {
         let calls = self.0.clone();
         let answer = answer.map(str::to_string).map_err(str::to_string);
         move |_amount| {
@@ -56,7 +72,14 @@ pub fn ok(receipt: &str) -> Result<String, ChargeError> {
 
 #[allow(dead_code)]
 /// `charge` on a spawned task.
-pub fn start(p: &Arc<Payments>, bank: &Bank, key: &'static str, amount: u64, millis: u64, answer: Result<&'static str, &'static str>) -> tokio::task::JoinHandle<Result<String, ChargeError>> {
+pub fn start(
+    p: &Arc<Payments>,
+    bank: &Bank,
+    key: &'static str,
+    amount: u64,
+    millis: u64,
+    answer: Result<&'static str, &'static str>,
+) -> tokio::task::JoinHandle<Result<String, ChargeError>> {
     let (p, send) = (p.clone(), bank.send(millis, answer));
     tokio::spawn(async move { p.charge(key, amount, send).await })
 }
@@ -67,7 +90,11 @@ fn another_amount_while_on_its_way() {
         let (p, bank) = (Arc::new(Payments::new()), Bank::default());
         let first = start(&p, &bank, "k", 500, 100, Ok("r1"));
         settle().await;
-        check!("another amount", p.charge("k", 501, bank.send(1, Ok("r2"))).await, Err(ChargeError::KeyReused));
+        check!(
+            "another amount",
+            p.charge("k", 501, bank.send(1, Ok("r2"))).await,
+            Err(ChargeError::KeyReused)
+        );
         check!("first", first.await.unwrap(), ok("r1"));
         check!("calls", bank.calls(), 1);
     });
@@ -78,8 +105,16 @@ fn a_refused_key_takes_a_new_amount() {
     run(async {
         let (p, bank) = (Payments::new(), Bank::default());
         let _ = p.charge("k", 500, bank.send(1, Err("too much"))).await;
-        check!("a smaller amount", p.charge("k", 100, bank.send(1, Ok("r1"))).await, ok("r1"));
-        check!("the first amount is now the wrong one", p.charge("k", 500, bank.send(1, Ok("r2"))).await, Err(ChargeError::KeyReused));
+        check!(
+            "a smaller amount",
+            p.charge("k", 100, bank.send(1, Ok("r1"))).await,
+            ok("r1")
+        );
+        check!(
+            "the first amount is now the wrong one",
+            p.charge("k", 500, bank.send(1, Ok("r2"))).await,
+            Err(ChargeError::KeyReused)
+        );
     });
 }
 
@@ -89,7 +124,11 @@ fn a_client_that_gives_up_frees_the_key() {
         let (p, bank) = (Payments::new(), Bank::default());
         let gave_up = timeout(ms(10), p.charge("k", 5, bank.send(100, Ok("lost")))).await;
         check!("timed out", gave_up.is_err(), true);
-        check!("retry", p.charge("k", 5, bank.send(1, Ok("r2"))).await, ok("r2"));
+        check!(
+            "retry",
+            p.charge("k", 5, bank.send(1, Ok("r2"))).await,
+            ok("r2")
+        );
         check!("calls", bank.calls(), 2);
     });
 }
@@ -102,7 +141,11 @@ fn an_aborted_task_frees_the_key() {
         settle().await;
         first.abort();
         let _ = first.await;
-        check!("retry with another amount", p.charge("k", 6, bank.send(1, Ok("r2"))).await, ok("r2"));
+        check!(
+            "retry with another amount",
+            p.charge("k", 6, bank.send(1, Ok("r2"))).await,
+            ok("r2")
+        );
     });
 }
 
@@ -133,8 +176,16 @@ fn a_panic_frees_the_key() {
             .await
         });
         check!("send itself panicked", in_call.await.is_err(), true);
-        check!("retry k", p.charge("k", 5, bank.send(1, Ok("r1"))).await, ok("r1"));
-        check!("retry j", p.charge("j", 5, bank.send(1, Ok("r2"))).await, ok("r2"));
+        check!(
+            "retry k",
+            p.charge("k", 5, bank.send(1, Ok("r1"))).await,
+            ok("r1")
+        );
+        check!(
+            "retry j",
+            p.charge("j", 5, bank.send(1, Ok("r2"))).await,
+            ok("r2")
+        );
     });
 }
 
@@ -142,7 +193,13 @@ fn a_panic_frees_the_key() {
 fn send_gets_the_amount() {
     run(async {
         let p = Payments::new();
-        let got = p.charge("k", u64::MAX, |amount| async move { Ok(amount.to_string()) }).await;
+        let got = p
+            .charge(
+                "k",
+                u64::MAX,
+                |amount| async move { Ok(amount.to_string()) },
+            )
+            .await;
         check!("send(u64::MAX)", got, ok("18446744073709551615"));
     });
 }
@@ -155,9 +212,21 @@ fn a_replay_answers_while_another_key_is_slow() {
         let slow = start(&p, &bank, "slow", 1, 10_000, Ok("rs"));
         settle().await;
         let clock = Instant::now();
-        check!("replay", p.charge("done", 1, bank.send(1, Ok("x"))).await, ok("r0"));
-        check!("a new key", p.charge("new", 1, bank.send(1, Ok("rn"))).await, ok("rn"));
-        check!("neither waited for the slow key", clock.elapsed() < ms(100), true);
+        check!(
+            "replay",
+            p.charge("done", 1, bank.send(1, Ok("x"))).await,
+            ok("r0")
+        );
+        check!(
+            "a new key",
+            p.charge("new", 1, bank.send(1, Ok("rn"))).await,
+            ok("rn")
+        );
+        check!(
+            "neither waited for the slow key",
+            clock.elapsed() < ms(100),
+            true
+        );
         let _ = slow.await;
     });
 }
@@ -176,7 +245,11 @@ fn empty_and_long_keys_are_ordinary() {
 
 #[test]
 fn many_threads_one_send() {
-    let runtime = tokio::runtime::Builder::new_multi_thread().worker_threads(4).enable_time().build().unwrap();
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(4)
+        .enable_time()
+        .build()
+        .unwrap();
     runtime.block_on(async {
         let p = Arc::new(Payments::new());
         for round in 0..500 {
@@ -199,7 +272,11 @@ fn many_threads_one_send() {
             for t in tasks {
                 answers.push(t.await.unwrap());
             }
-            check!(format!("round {round}: calls to the bank (answers {answers:?})"), calls.load(Ordering::SeqCst), 1);
+            check!(
+                format!("round {round}: calls to the bank (answers {answers:?})"),
+                calls.load(Ordering::SeqCst),
+                1
+            );
         }
     });
 }
@@ -211,11 +288,21 @@ fn random_histories_match_a_model() {
     let mut rng = anneal_prelude::Rng::new(21305);
     for _ in 0..300 {
         // Each step starts a payment that lasts 10 ms, or lets time pass, or gives up on one.
-        let steps: Vec<(usize, u64, bool, usize)> = (0..14).map(|_| (rng.below(2), rng.below(2) as u64 + 1, rng.bool(), rng.below(5))).collect();
+        let steps: Vec<(usize, u64, bool, usize)> = (0..14)
+            .map(|_| {
+                (
+                    rng.below(2),
+                    rng.below(2) as u64 + 1,
+                    rng.bool(),
+                    rng.below(5),
+                )
+            })
+            .collect();
         run(async {
             let (p, bank) = (Arc::new(Payments::new()), Bank::default());
             // key -> (amount, receipt); a missing receipt means on its way.
-            let mut model: std::collections::HashMap<&str, (u64, Option<String>)> = Default::default();
+            let mut model: std::collections::HashMap<&str, (u64, Option<String>)> =
+                Default::default();
             let mut flying: Vec<(&str, bool, u64, Handle)> = Vec::new();
             let mut log = Vec::new();
             let mut calls = 0;
@@ -239,7 +326,10 @@ fn random_histories_match_a_model() {
                     let _ = handle.await;
                     model.remove(key);
                 } else {
-                    log.push(format!("step {n}: charge {key} {amount}, bank will {}", if succeeds { "accept" } else { "refuse" }));
+                    log.push(format!(
+                        "step {n}: charge {key} {amount}, bank will {}",
+                        if succeeds { "accept" } else { "refuse" }
+                    ));
                     let receipt: &'static str = ["r-a", "r-b"][k];
                     let answer = if succeeds { Ok(receipt) } else { Err("no") };
                     let handle = start(&p, &bank, key, amount, 10_000, answer);
@@ -248,7 +338,11 @@ fn random_histories_match_a_model() {
                             model.insert(key, (amount, None));
                             calls += 1;
                             settle().await;
-                            check!(format!("{log:?}: still on its way"), handle.is_finished(), false);
+                            check!(
+                                format!("{log:?}: still on its way"),
+                                handle.is_finished(),
+                                false
+                            );
                             flying.push((key, succeeds, amount, handle));
                         }
                         Some((a, receipt)) => {
@@ -258,7 +352,11 @@ fn random_histories_match_a_model() {
                                 receipt.clone().ok_or(ChargeError::InProgress)
                             };
                             settle().await;
-                            check!(format!("{log:?}: answered at once"), handle.is_finished(), true);
+                            check!(
+                                format!("{log:?}: answered at once"),
+                                handle.is_finished(),
+                                true
+                            );
                             check!(format!("{log:?}"), handle.await.unwrap(), want);
                         }
                     }

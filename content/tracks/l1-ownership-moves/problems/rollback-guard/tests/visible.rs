@@ -1,6 +1,6 @@
 use solution::*;
 
-use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::panic::{catch_unwind, AssertUnwindSafe};
 
 #[test]
 fn panic_rolls_back() {
@@ -12,7 +12,11 @@ fn panic_rolls_back() {
             panic!("boom");
         })
     }));
-    check!("f pushes 2 and 3, then panics", (r.is_err(), v), (true, vec![1]));
+    check!(
+        "f pushes 2 and 3, then panics",
+        (r.is_err(), v),
+        (true, vec![1])
+    );
 }
 
 #[test]
@@ -25,7 +29,9 @@ fn success_keeps_pushes() {
 #[test]
 fn panic_without_pushes() {
     let mut v = vec![1, 2];
-    let r = catch_unwind(AssertUnwindSafe(|| with_rollback(&mut v, |_| panic!("boom"))));
+    let r = catch_unwind(AssertUnwindSafe(|| {
+        with_rollback(&mut v, |_| panic!("boom"))
+    }));
     check!("f panics at once", (r.is_err(), v), (true, vec![1, 2]));
 }
 

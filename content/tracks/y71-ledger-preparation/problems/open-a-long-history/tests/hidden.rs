@@ -3,7 +3,11 @@ use solution::*;
 /// An account whose state depends on the order of its entries: a negative amount takes a tenth as a fee first.
 #[allow(dead_code)]
 fn apply_v1(total: i64, e: &Entry) -> i64 {
-    let total = if e.amount < 0 { total - total / 10 } else { total };
+    let total = if e.amount < 0 {
+        total - total / 10
+    } else {
+        total
+    };
     total.wrapping_add(e.amount)
 }
 
@@ -14,7 +18,10 @@ fn apply_v2(total: i64, e: &Entry) -> i64 {
 
 #[allow(dead_code)]
 fn log_of(items: &[(u64, i64)]) -> Vec<Entry> {
-    items.iter().map(|&(id, amount)| Entry { id, amount }).collect()
+    items
+        .iter()
+        .map(|&(id, amount)| Entry { id, amount })
+        .collect()
 }
 
 /// The state, and how many times `apply` was called.
@@ -23,7 +30,11 @@ fn open(log: &[Entry], rules: u32, bookmark: Option<&Bookmark<i64>>) -> (i64, us
     let mut calls = 0;
     let state = load(log, rules, bookmark, |s, e| {
         calls += 1;
-        if rules == 1 { apply_v1(s, e) } else { apply_v2(s, e) }
+        if rules == 1 {
+            apply_v1(s, e)
+        } else {
+            apply_v2(s, e)
+        }
     });
     (state, calls)
 }
@@ -31,7 +42,8 @@ fn open(log: &[Entry], rules: u32, bookmark: Option<&Bookmark<i64>>) -> (i64, us
 /// What reading everything gives.
 #[allow(dead_code)]
 fn full(log: &[Entry], rules: u32) -> i64 {
-    log.iter().fold(0, if rules == 1 { apply_v1 } else { apply_v2 })
+    log.iter()
+        .fold(0, if rules == 1 { apply_v1 } else { apply_v2 })
 }
 
 #[test]
@@ -75,7 +87,11 @@ fn it_works_for_states_that_are_not_numbers() {
     });
     check!("ids", got, vec![5, 6]);
     // a bookmark can be used more than once
-    check!("again", load(&log[..1], 3, Some(&b), |s: Vec<u64>, _: &Entry| s), vec![5]);
+    check!(
+        "again",
+        load(&log[..1], 3, Some(&b), |s: Vec<u64>, _: &Entry| s),
+        vec![5]
+    );
 }
 
 #[test]
@@ -90,7 +106,11 @@ fn due_edges() {
         for after in before..30 {
             for every in 1..9 {
                 let want = (before + 1..=after).any(|n| n % every == 0);
-                check!(format!("due({before}, {after}, {every})"), due(before, after, every), want);
+                check!(
+                    format!("due({before}, {after}, {every})"),
+                    due(before, after, every),
+                    want
+                );
             }
         }
     }
@@ -111,7 +131,10 @@ fn random_lives_of_an_account() {
                 0..=3 => {
                     for _ in 0..=rng.below(4) {
                         next_id += 1;
-                        log.push(Entry { id: next_id, amount: rng.int(-50, 100) });
+                        log.push(Entry {
+                            id: next_id,
+                            amount: rng.int(-50, 100),
+                        });
                     }
                     trace.push(format!("grow to {}", log.len()));
                 }
@@ -132,9 +155,17 @@ fn random_lives_of_an_account() {
                     let i = rng.below(saved.len());
                     let (b, made_from, made_rules) = &saved[i];
                     let good = *made_rules == rules && log.starts_with(made_from);
-                    let reads = if good { log.len() - made_from.len() } else { log.len() };
+                    let reads = if good {
+                        log.len() - made_from.len()
+                    } else {
+                        log.len()
+                    };
                     trace.push(format!("open with #{i}"));
-                    check!(trace.join("; "), open(&log, rules, Some(b)), (full(&log, rules), reads));
+                    check!(
+                        trace.join("; "),
+                        open(&log, rules, Some(b)),
+                        (full(&log, rules), reads)
+                    );
                 }
                 _ => {}
             }
@@ -144,7 +175,12 @@ fn random_lives_of_an_account() {
 
 #[test]
 fn a_large_history_reads_only_the_tail() {
-    let log: Vec<Entry> = (0..100_000).map(|i| Entry { id: i, amount: i as i64 % 7 - 3 }).collect();
+    let log: Vec<Entry> = (0..100_000)
+        .map(|i| Entry {
+            id: i,
+            amount: i as i64 % 7 - 3,
+        })
+        .collect();
     let b = mark(&log[..99_990], 1, &full(&log[..99_990], 1));
     check!("ten left", open(&log, 1, Some(&b)), (full(&log, 1), 10));
 }

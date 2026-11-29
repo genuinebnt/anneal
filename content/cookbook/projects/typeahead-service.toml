@@ -3,11 +3,11 @@ module = "Complete projects"
 module_order = 13
 chapter = "Capstones"
 chapter_order = 1
-order = 662
+order = 680
 kind = "capstone"
 lede = "a type-ahead service (axum): prefix trie + trigram typo index, merged ranking, LRU cache, live updates"
 level = "capstone"
-code = ["examples/capstones/typeahead_service.rs"]
+code = ["crates/cb-typeahead-service/src/lib.rs", "crates/cb-typeahead-service/src/main.rs", "crates/cb-typeahead-service/README.md", "crates/cb-typeahead-service/Cargo.toml", "crates/cb-typeahead-service/src/text.rs", "crates/cb-typeahead-service/src/terms.rs", "crates/cb-typeahead-service/src/trie.rs", "crates/cb-typeahead-service/src/index.rs", "crates/cb-typeahead-service/src/lru.rs", "crates/cb-typeahead-service/src/clock.rs", "crates/cb-typeahead-service/src/engine.rs", "crates/cb-typeahead-service/src/http.rs", "crates/cb-typeahead-service/src/checks/generate.rs", "crates/cb-typeahead-service/src/checks/blocks.rs", "crates/cb-typeahead-service/src/checks/oracle.rs", "crates/cb-typeahead-service/src/checks/stores.rs", "crates/cb-typeahead-service/src/checks/service.rs", "crates/cb-typeahead-service/src/checks/concurrency.rs", "crates/cb-typeahead-service/tests/checks.rs", "crates/cb-typeahead-service/tests/api.rs", "crates/cb-typeahead-service/src/checks/mod.rs"]
 
 [[sections]]
 heading = "Where you would use it"

@@ -110,7 +110,10 @@ fn a_root_that_wakes_itself_does_not_starve_tasks() {
         });
         polls
     });
-    assert!(polls <= 12, "{polls} root polls for 11 task runs: a task must run between two root polls");
+    assert!(
+        polls <= 12,
+        "{polls} root polls for 11 task runs: a task must run between two root polls"
+    );
 }
 
 #[test]
@@ -122,7 +125,8 @@ fn busy_tasks_do_not_starve_the_root() {
         let latch = Arc::new(Latch::default());
         let woken_at = Arc::new(AtomicUsize::new(usize::MAX));
         for _ in 0..5 {
-            let (stop, runs, latch, woken_at) = (stop.clone(), runs.clone(), latch.clone(), woken_at.clone());
+            let (stop, runs, latch, woken_at) =
+                (stop.clone(), runs.clone(), latch.clone(), woken_at.clone());
             rt.spawn(async move {
                 while !stop.load(Ordering::SeqCst) {
                     let n = runs.fetch_add(1, Ordering::SeqCst) + 1;
@@ -141,7 +145,10 @@ fn busy_tasks_do_not_starve_the_root() {
         rt.run_until_stalled();
         at_return - woken_at.load(Ordering::SeqCst)
     });
-    assert!(runs_after_wake <= 1, "{runs_after_wake} more tasks ran after the root was woken");
+    assert!(
+        runs_after_wake <= 1,
+        "{runs_after_wake} more tasks ran after the root was woken"
+    );
 }
 
 #[test]
@@ -164,7 +171,11 @@ fn at_least_one_task_runs_between_two_root_polls() {
         cx.waker().wake_by_ref();
         Poll::Pending
     }));
-    check!("root and tasks alternate", lines(&log).concat(), "RaRbRcR".to_string());
+    check!(
+        "root and tasks alternate",
+        lines(&log).concat(),
+        "RaRbRcR".to_string()
+    );
 }
 
 #[test]
@@ -271,20 +282,34 @@ fn enter_guards_nest_in_any_order_and_survive_panics() {
     let gb = b.handle().enter();
     drop(ga);
     drop(spawn(async {}));
-    check!("went to b", (a.run_until_stalled(), b.run_until_stalled()), (0, 1));
+    check!(
+        "went to b",
+        (a.run_until_stalled(), b.run_until_stalled()),
+        (0, 1)
+    );
     drop(gb);
     check!("none", Handle::try_current().is_none(), true);
     let r = catch_unwind(AssertUnwindSafe(|| a.block_on(async { panic!("root") })));
     check!("the panic comes through", r.is_err(), true);
-    check!("and current is restored", Handle::try_current().is_none(), true);
-    check!("the runtime still works", a.block_on(async { spawn(async { 2 }).await }), Ok(2));
+    check!(
+        "and current is restored",
+        Handle::try_current().is_none(),
+        true
+    );
+    check!(
+        "the runtime still works",
+        a.block_on(async { spawn(async { 2 }).await }),
+        Ok(2)
+    );
 }
 
 #[test]
 fn current_is_per_thread() {
     let rt = LocalRuntime::new();
     let _g = rt.handle().enter();
-    let other = std::thread::spawn(|| Handle::try_current().is_none()).join().unwrap();
+    let other = std::thread::spawn(|| Handle::try_current().is_none())
+        .join()
+        .unwrap();
     check!("a new thread has none", other, true);
 }
 
@@ -302,9 +327,17 @@ fn dropping_the_runtime_destroys_queued_tasks() {
         })
         .collect();
     drop(rt);
-    check!("all destroyed", gone.iter().all(|g| g.load(Ordering::SeqCst)), true);
+    check!(
+        "all destroyed",
+        gone.iter().all(|g| g.load(Ordering::SeqCst)),
+        true
+    );
     for h in &mut handles {
-        check!("cancelled", Pin::new(h).poll(&mut Context::from_waker(Waker::noop())), Poll::Ready(Err(JoinError::Cancelled)));
+        check!(
+            "cancelled",
+            Pin::new(h).poll(&mut Context::from_waker(Waker::noop())),
+            Poll::Ready(Err(JoinError::Cancelled))
+        );
     }
 }
 
@@ -313,7 +346,8 @@ fn destructors_may_spawn_while_the_runtime_is_dropped() {
     struct SpawnOnDrop(Arc<AtomicBool>, Arc<AtomicBool>);
     impl Drop for SpawnOnDrop {
         fn drop(&mut self) {
-            self.1.store(Handle::try_current().is_some(), Ordering::SeqCst);
+            self.1
+                .store(Handle::try_current().is_some(), Ordering::SeqCst);
             let guard = DropFlag(self.0.clone());
             if let Some(h) = Handle::try_current() {
                 drop(h.spawn(async move {
@@ -333,8 +367,16 @@ fn destructors_may_spawn_while_the_runtime_is_dropped() {
         drop(rt);
         (current.load(Ordering::SeqCst), gone.load(Ordering::SeqCst))
     });
-    check!("(a runtime is current in the destructor, the task it spawned is destroyed too)", seen, (true, true));
-    check!("current is restored after the drop", Handle::try_current().is_none(), true);
+    check!(
+        "(a runtime is current in the destructor, the task it spawned is destroyed too)",
+        seen,
+        (true, true)
+    );
+    check!(
+        "current is restored after the drop",
+        Handle::try_current().is_none(),
+        true
+    );
 }
 
 #[test]
@@ -349,7 +391,11 @@ fn spawn_after_drop_is_cancelled() {
         let _guard = guard;
     });
     check!("destroyed at once", gone.load(Ordering::SeqCst), true);
-    check!("cancelled", Pin::new(&mut join).poll(&mut Context::from_waker(Waker::noop())), Poll::Ready(Err(JoinError::Cancelled)));
+    check!(
+        "cancelled",
+        Pin::new(&mut join).poll(&mut Context::from_waker(Waker::noop())),
+        Poll::Ready(Err(JoinError::Cancelled))
+    );
 }
 
 #[test]
@@ -364,7 +410,11 @@ fn yield_now_wakes_before_it_is_pending() {
     let count = Arc::new(Count(AtomicUsize::new(0)));
     let waker = Waker::from(count.clone());
     let mut f = Box::pin(yield_now());
-    check!("pending", f.as_mut().poll(&mut Context::from_waker(&waker)), Poll::Pending);
+    check!(
+        "pending",
+        f.as_mut().poll(&mut Context::from_waker(&waker)),
+        Poll::Pending
+    );
     check!("woke itself", count.0.load(Ordering::SeqCst), 1);
 }
 
@@ -387,7 +437,8 @@ fn random_programs_run_in_fifo_order() {
             });
         }
         let runs = rt.run_until_stalled();
-        let mut queue: std::collections::VecDeque<(usize, usize)> = yields.iter().copied().enumerate().collect();
+        let mut queue: std::collections::VecDeque<(usize, usize)> =
+            yields.iter().copied().enumerate().collect();
         let mut want = Vec::new();
         while let Some((id, left)) = queue.pop_front() {
             want.push(id.to_string());
@@ -395,8 +446,16 @@ fn random_programs_run_in_fifo_order() {
                 queue.push_back((id, left - 1));
             }
         }
-        check!(format!("round {round}, yields {yields:?}: number of runs"), runs, want.len());
-        check!(format!("round {round}, yields {yields:?}: order"), lines(&log), want);
+        check!(
+            format!("round {round}, yields {yields:?}: number of runs"),
+            runs,
+            want.len()
+        );
+        check!(
+            format!("round {round}, yields {yields:?}: order"),
+            lines(&log),
+            want
+        );
     }
 }
 
@@ -433,7 +492,15 @@ fn a_queued_task_is_destroyed_even_if_someone_holds_its_waker() {
     check!("runs", rt.run_until_stalled(), 1);
     opens.open();
     drop(rt);
-    check!("a queued task is destroyed, although a waker for it is still held", gone.load(Ordering::SeqCst), true);
-    check!("cancelled", Pin::new(&mut join).poll(&mut Context::from_waker(Waker::noop())), Poll::Ready(Err(JoinError::Cancelled)));
+    check!(
+        "a queued task is destroyed, although a waker for it is still held",
+        gone.load(Ordering::SeqCst),
+        true
+    );
+    check!(
+        "cancelled",
+        Pin::new(&mut join).poll(&mut Context::from_waker(Waker::noop())),
+        Poll::Ready(Err(JoinError::Cancelled))
+    );
     drop(never);
 }

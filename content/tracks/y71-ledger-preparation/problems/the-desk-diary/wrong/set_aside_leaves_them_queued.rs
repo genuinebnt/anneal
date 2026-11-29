@@ -43,7 +43,9 @@ pub enum Refusal {
 /// What follows from a command, or why it cannot be done.
 pub fn decide(book: &Book, command: &Command) -> Result<Vec<Event>, Refusal> {
     let next_in_line = || {
-        book.queue.front().map(|m| Event::SetAside { member: m.clone() })
+        book.queue
+            .front()
+            .map(|m| Event::SetAside { member: m.clone() })
     };
     match command {
         Command::Lend { member } => {
@@ -54,7 +56,9 @@ pub fn decide(book: &Book, command: &Command) -> Result<Vec<Event>, Refusal> {
             } else if book.held_for.as_ref().is_some_and(|h| h != member) {
                 Err(Refusal::HeldForAnother)
             } else {
-                Ok(vec![Event::Lent { member: member.clone() }])
+                Ok(vec![Event::Lent {
+                    member: member.clone(),
+                }])
             }
         }
         Command::Return { member } => {
@@ -74,9 +78,13 @@ pub fn decide(book: &Book, command: &Command) -> Result<Vec<Event>, Refusal> {
             } else if theirs {
                 Err(Refusal::AlreadyYours)
             } else if book.out_to.is_none() && book.held_for.is_none() {
-                Ok(vec![Event::SetAside { member: member.clone() }])
+                Ok(vec![Event::SetAside {
+                    member: member.clone(),
+                }])
             } else {
-                Ok(vec![Event::Queued { member: member.clone() }])
+                Ok(vec![Event::Queued {
+                    member: member.clone(),
+                }])
             }
         }
         Command::Cancel { member } => {
@@ -85,7 +93,9 @@ pub fn decide(book: &Book, command: &Command) -> Result<Vec<Event>, Refusal> {
                 events.extend(next_in_line());
                 Ok(events)
             } else if book.queue.contains(member) {
-                Ok(vec![Event::LeftQueue { member: member.clone() }])
+                Ok(vec![Event::LeftQueue {
+                    member: member.clone(),
+                }])
             } else {
                 Err(Refusal::NothingToCancel)
             }

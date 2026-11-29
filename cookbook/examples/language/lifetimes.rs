@@ -45,7 +45,7 @@ fn longest<'a>(items: &'a [String]) -> Option<&'a String> {
 
 // 5. 'static: data that lives for the whole program (string literals, consts, leaked/owned-by-nobody data).
 //    `T: 'static` as a bound means "T owns its data / holds no short borrows" (needed by `thread::spawn`).
-const TOOL: &str = "flowforge"; // &'static str
+const TOOL: &str = "scheduler"; // &'static str
 
 fn main() {
     println!("{}", first_word("hello brave world"));

@@ -22,6 +22,7 @@ use tracing_subscriber::EnvFilter;
 /// | `ANNEAL_SANDBOX` | `docker` (or `host`, for development without Docker) |
 /// | `ANNEAL_RUNNER_IMAGE` | `anneal-runner:1.98` |
 /// | `ANNEAL_DOCKER_CONTEXT` | `orbstack` (empty = the current Docker context) |
+/// | `ANNEAL_MIRI_TOOLCHAIN` | `nightly-2026-09-07` (`anneal_runner::MIRI_TOOLCHAIN`); host sandbox only, for `[miri]` problems |
 /// | `ANNEAL_RUST_ANALYZER` | `rust-analyzer` |
 /// | `ANNEAL_ADDR` | `127.0.0.1:8787` |
 /// | `ANNEAL_PASSPHRASE_HASH` | unset: no login, allowed only on a loopback address. Make one with `anneal passphrase` |

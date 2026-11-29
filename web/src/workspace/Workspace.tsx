@@ -1322,6 +1322,7 @@ function TestsPanel({
             </b>
           </span>
           {!python && <span>clippy {plural(run.diagnostics.filter((d) => d.level === "warning").length, "warning")}</span>}
+          {run.miri && <span>miri {run.miri.unavailable ? "unavailable" : plural(run.miri.seeds, "seed")}</span>}
         </div>
       )}
       {run?.violations.length ? (

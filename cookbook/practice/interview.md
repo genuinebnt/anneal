@@ -1,6 +1,6 @@
 # Practice: interview
 
-How to use this page: each section is one file in `examples/interview/`; question numbers (Q1..Q298) are the rows of `examples/interview/QUESTIONS.md`.
+How to use this page: each section is one file (or one set of topic files) in `examples/interview/`; a question number such as Q13 is the `//! Qn.` line in that file's header, not a row of `examples/interview/QUESTIONS.md`.
 Each file gets five deep questions (prove it, three tasks, pitfall) and one-line follow-ups for the rest. Practise by closing the file, restating the question aloud, coding it with a timer (25 minutes), and only then comparing with the recipe.
 Always write the brute-force oracle first and fuzz your fast answer against it with 10^4 seeded random small inputs; interviewers love hearing "I would test it against brute force".
 No solutions are given. Rust-concept questions (the `*_qa` files) are practised by writing a 20-line compiling or failing program that demonstrates the answer.
@@ -8,6 +8,8 @@ No solutions are given. Rust-concept questions (the `*_qa` files) are practised 
 ---
 
 ## arrays_strings_hashmap_questions
+
+Split by pattern into one file per topic; each keeps its question numbers from the file header: `arrays_strings_hashmap_questions` (Q1 Q4 Q5 Q6 Q13 Q14), `arrays_two_pointers_questions` (Q2 Q3 Q12), `arrays_kadane_stock_interval_questions` (Q7 Q8 Q9 Q10), `arrays_in_place_bit_questions` (Q11 Q24 Q25 Q26), `strings_sliding_window_questions` (Q15 Q16 Q17 Q18), `strings_parsing_questions` (Q19 Q20 Q21), `arrays_matrix_binary_search_questions` (Q22 Q23 Q27).
 
 Use in: phone screens and log/text processing. Same ideas in real code: sliding windows and prefix sums appear in metrics libraries; see [itertools](https://github.com/rust-itertools/itertools) for window/chunk helpers.
 
@@ -64,6 +66,8 @@ One-line follow-ups:
 
 ## binary_trees_in_rust
 
+Now the crate `crates/cb-binary-trees-in-rust`, one module per group, with the question numbers of its header: `traversals` (Q1-Q4), `paths_and_shapes` (Q5-Q8), `search_trees` (Q9-Q12), `serialize_and_rebuild` (Q13-Q17), `harder` (Q18-Q20), `rust_ownership` (Q21-Q24); the checks are in `src/checks/`.
+
 Use in: ASTs, file-system trees, expression evaluators. Real code: std [BTreeMap node](https://github.com/rust-lang/rust/blob/master/library/alloc/src/collections/btree/node.rs) is a tree with a very different ownership design; read it after you build yours.
 
 ### Deep: Q36 Validate a BST
@@ -114,6 +118,8 @@ One-line follow-ups:
 
 ## dp_and_backtracking_questions
 
+Split by pattern into one file per topic; each keeps its question numbers from the file header: `dp_and_backtracking_questions` (Q1 Q2 Q4 Q7 Q8), `dp_knapsack_coin_change_questions` (Q3 Q11), `dp_two_string_questions` (Q5 Q6 Q12), `dp_grid_questions` (Q9 Q10 Q20), `dp_state_machine_questions` (Q13 Q14 Q15), `dp_matching_interval_questions` (Q16 Q17 Q18 Q19), `backtracking_subsets_permutations_questions` (Q21 Q22 Q23), `backtracking_strings_grid_questions` (Q24 Q25 Q27), `backtracking_constraint_questions` (Q26 Q28 Q29).
+
 Use in: scheduling, text diffing, constraint solving. Pair with `algorithms/dp_zoo`, `algorithms/dp_memoization`.
 
 ### Deep: Q54 Coin Change I and II
@@ -157,6 +163,8 @@ One-line follow-ups:
 ---
 
 ## graphs_and_union_find_questions
+
+Split by pattern into one file per topic; each keeps its question numbers from the file header: `graphs_basics_questions` (Q25 Q3 Q23), `graphs_grid_dfs_questions` (Q1 Q2 Q12), `graphs_grid_bfs_questions` (Q4 Q5 Q9), `graphs_grid_border_questions` (Q6 Q7), `graphs_implicit_bfs_questions` (Q8 Q10 Q11), `graphs_coloring_bridges_euler_questions` (Q13 Q22 Q24), `graphs_and_union_find_questions` (Q14 Q15 Q16 Q17), `graphs_shortest_path_mst_questions` (Q18 Q19 Q20 Q21).
 
 Use in: routing, clustering, grid problems. Pair with `algorithms/union_find`, `algorithms/dijkstra`, `algorithms/mst_bridges`.
 
@@ -238,6 +246,8 @@ One-line follow-ups:
 
 ## linked_lists_in_rust
 
+Split by topic into one file each; each keeps its question numbers from the file header: `linked_lists_in_rust` (Q1-Q5), `linked_lists_one_pass_edits` (Q6-Q10), `linked_lists_puzzles` (Q11-Q14), `linked_lists_shapes_beyond_box` (Q15-Q17), `linked_lists_stack_and_drop` (Q18-Q19), `linked_lists_with_back_pointers` (Q20-Q21).
+
 Use in: undo stacks, LRU-style deques. Read [Learn Rust With Entirely Too Many Linked Lists](https://rust-unofficial.github.io/too-many-lists/) alongside.
 
 ### Deep: Q122 Reverse a singly linked list
@@ -292,7 +302,7 @@ Use in: network services. Read: [tokio tutorial and source](https://github.com/t
 
 ### Deep: Q144 Write a Future and a block_on by hand
 **Prove you got it**: (1) What is the contract of `Waker::wake` if `poll` returns `Pending`? (2) What happens on a spurious wake?
-**Try next**: [S] timer future. [M] join of two futures. [A] mini executor with a task queue (`async/waker_executor`, `capstones/mini_async_runtime`).
+**Try next**: [S] timer future. [M] join of two futures. [A] mini executor with a task queue (`async/waker_executor`, `crates/cb-mini-async-runtime`).
 **Pitfall**: forgetting to register the waker on every poll.
 
 ### Deep: Q148 Why a future holding Rc or MutexGuard is not Send
@@ -494,6 +504,8 @@ One-line follow-ups:
 
 ## stacks_queues_heaps_questions
 
+Split by pattern into one file per topic; each keeps its question numbers from the file header: `stacks_parsing_questions` (Q1 Q4 Q5 Q6 Q7), `stacks_queues_design_questions` (Q2 Q3 Q12 Q13), `stacks_monotonic_deque_questions` (Q8 Q9 Q10 Q11), `heaps_top_k_merge_questions` (Q14 Q15 Q16 Q20 Q21), `heaps_streams_scheduling_questions` (Q17 Q18 Q19 Q22), `stacks_queues_heaps_questions` (Q23 Q24 Q25).
+
 Use in: parsers, schedulers. Pair with `data_structures/heap_patterns` and `data_structures/ring_buffer_zoo`.
 
 ### Deep: Q249 Largest rectangle in histogram
@@ -531,6 +543,8 @@ One-line follow-ups:
 
 ## tries_advanced_questions
 
+Split by topic into one file each; each keeps its question numbers from the file header: `tries_advanced_questions` (Q1), `tries_binary_xor_questions` (Q2-Q5), `tries_bulk_pattern_matching` (Q6-Q8), `tries_classic_design_questions` (Q9-Q11), `tries_combining_words` (Q12-Q14), `tries_consistent_with_a_cache` (Q15).
+
 Use in: boggle/keyword scanning. Pair with `algorithms/aho_corasick` and `data_structures/trie_radix`.
 
 ### Deep: Q266 Word Search II
@@ -566,6 +580,8 @@ One-line follow-ups:
 ---
 
 ## tries_core_questions
+
+Split by topic into one file each; each keeps its question numbers from the file header: `tries_core_questions` (Q1-Q3), `tries_core_search_tricks` (Q4-Q7), `tries_core_sums_suffixes_and_top_k` (Q8-Q10), `tries_core_typing_and_spelling` (Q11-Q14), `tries_core_variants_and_tradeoffs` (Q15-Q16), `tries_core_with_unicode_and_routes` (Q17-Q18).
 
 Use in: autocomplete, routing. Pair with `data_structures/trie_radix` and [fst](https://github.com/BurntSushi/fst).
 

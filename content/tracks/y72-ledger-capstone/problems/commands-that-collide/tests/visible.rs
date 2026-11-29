@@ -15,7 +15,10 @@ fn dep(amount: i64) -> Command {
 
 #[allow(dead_code)]
 fn spend(amount: i64) -> Command {
-    Command::Withdraw { amount, reason: "rent".into() }
+    Command::Withdraw {
+        amount,
+        reason: "rent".into(),
+    }
 }
 
 /// A ledger with one open account holding `balance`.
@@ -49,21 +52,33 @@ fn a_command_becomes_events() {
     let got = l.execute(A, id(2), &dep(100));
     check!("applied", matches!(got, Ok(Outcome::Applied(1))), true);
     let line = l.store.read_all(1)[0].clone();
-    check!("envelope", (line.cmd, line.ts, line.version, line.print != 0), (id(2), 90, 2, true));
+    check!(
+        "envelope",
+        (line.cmd, line.ts, line.version, line.print != 0),
+        (id(2), 90, 2, true)
+    );
     check!("balance", l.load(A).balance, 100);
 }
 
 #[test]
 fn sending_a_command_again_does_nothing() {
     let mut l = bank(0, 100);
-    check!("again", matches!(l.execute(A, id(2), &dep(100)), Ok(Outcome::Duplicate)), true);
+    check!(
+        "again",
+        matches!(l.execute(A, id(2), &dep(100)), Ok(Outcome::Duplicate)),
+        true
+    );
     check!("balance", l.load(A).balance, 100);
 }
 
 #[test]
 fn an_old_id_cannot_be_used_for_something_else() {
     let mut l = bank(0, 100);
-    check!("reused", refusal(l.execute(A, id(2), &spend(1))), Some(DomainError::IdReused));
+    check!(
+        "reused",
+        refusal(l.execute(A, id(2), &spend(1))),
+        Some(DomainError::IdReused)
+    );
     check!("lines", l.store.read_all(0).len(), 2);
 }
 
@@ -72,7 +87,11 @@ fn a_stale_write_is_a_conflict() {
     let mut l = bank(0, 100);
     let stale = l.load(A);
     l.execute(A, id(3), &dep(1)).unwrap();
-    check!("stale", is_conflict(&l.try_commit(A, &stale, id(4), &dep(5))), true);
+    check!(
+        "stale",
+        is_conflict(&l.try_commit(A, &stale, id(4), &dep(5))),
+        true
+    );
 }
 
 #[test]
@@ -81,9 +100,20 @@ fn a_stale_no_is_a_conflict_too() {
     let stale = l.load(A);
     l.execute(A, id(3), &dep(100)).unwrap();
     // from the stale account there is no money, from today's there is
-    check!("stale refusal", is_conflict(&l.try_commit(A, &stale, id(4), &spend(50))), true);
+    check!(
+        "stale refusal",
+        is_conflict(&l.try_commit(A, &stale, id(4), &spend(50))),
+        true
+    );
     let fresh = l.load(A);
-    check!("a fresh refusal stands", refusal(l.try_commit(A, &fresh, id(5), &spend(500))), Some(DomainError::Insufficient { have: 100, need: 500 }));
+    check!(
+        "a fresh refusal stands",
+        refusal(l.try_commit(A, &fresh, id(5), &spend(500))),
+        Some(DomainError::Insufficient {
+            have: 100,
+            need: 500
+        })
+    );
 }
 
 #[test]

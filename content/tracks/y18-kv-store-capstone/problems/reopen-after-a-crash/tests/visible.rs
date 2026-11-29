@@ -5,7 +5,9 @@ const NEVER: usize = usize::MAX;
 
 #[allow(dead_code)]
 fn got(s: &Store, k: &str) -> Option<Option<String>> {
-    s.get(k.as_bytes()).ok().map(|v| v.map(|v| String::from_utf8_lossy(&v).into_owned()))
+    s.get(k.as_bytes())
+        .ok()
+        .map(|v| v.map(|v| String::from_utf8_lossy(&v).into_owned()))
 }
 
 #[allow(dead_code)]
@@ -18,17 +20,31 @@ const GONE: Option<Option<String>> = Some(None);
 
 #[allow(dead_code)]
 fn scanned(s: &Store, from: &str, to: &str) -> Vec<(String, String)> {
-    s.scan(from.as_bytes(), to.as_bytes()).expect("scan").into_iter().map(|(k, v)| (String::from_utf8_lossy(&k).into_owned(), String::from_utf8_lossy(&v).into_owned())).collect()
+    s.scan(from.as_bytes(), to.as_bytes())
+        .expect("scan")
+        .into_iter()
+        .map(|(k, v)| {
+            (
+                String::from_utf8_lossy(&k).into_owned(),
+                String::from_utf8_lossy(&v).into_owned(),
+            )
+        })
+        .collect()
 }
 
 #[allow(dead_code)]
 fn pairs(list: &[(&str, &str)]) -> Vec<(String, String)> {
-    list.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect()
+    list.iter()
+        .map(|(k, v)| (k.to_string(), v.to_string()))
+        .collect()
 }
 
 #[allow(dead_code)]
 fn names(dir: &std::path::Path) -> Vec<String> {
-    let mut names: Vec<String> = std::fs::read_dir(dir).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
+    let mut names: Vec<String> = std::fs::read_dir(dir)
+        .unwrap()
+        .map(|e| e.unwrap().file_name().into_string().unwrap())
+        .collect();
     names.sort();
     names
 }
@@ -47,7 +63,9 @@ fn ruin_data(path: &std::path::Path) {
 /// What the log file holds now.
 #[allow(dead_code)]
 fn logged(dir: &std::path::Path) -> Vec<Entry> {
-    replay(&std::fs::read(dir.join("wal.log")).unwrap()).expect("replay").0
+    replay(&std::fs::read(dir.join("wal.log")).unwrap())
+        .expect("replay")
+        .0
 }
 
 #[allow(dead_code)]
@@ -86,7 +104,11 @@ fn unflushed_writes_survive() {
     s.delete(b"a").unwrap();
     drop(s);
     let s = Store::open(dir.path(), NEVER).unwrap();
-    check!("put a, put b, delete a, reopen", (got(&s, "a"), got(&s, "b")), (GONE, value("2")));
+    check!(
+        "put a, put b, delete a, reopen",
+        (got(&s, "a"), got(&s, "b")),
+        (GONE, value("2"))
+    );
 }
 
 #[test]
@@ -99,10 +121,25 @@ fn tables_are_found_again() {
     s.flush().unwrap();
     drop(s);
     let mut s = Store::open(dir.path(), NEVER).unwrap();
-    check!("two tables", (s.table_count(), got(&s, "k")), (2, value("new")));
+    check!(
+        "two tables",
+        (s.table_count(), got(&s, "k")),
+        (2, value("new"))
+    );
     s.put(b"j", b"1").unwrap();
     s.flush().unwrap();
-    check!("the next table gets a new id", names(dir.path()), ["sst_000001.sst", "sst_000002.sst", "sst_000003.sst", "wal.log"].map(String::from).to_vec());
+    check!(
+        "the next table gets a new id",
+        names(dir.path()),
+        [
+            "sst_000001.sst",
+            "sst_000002.sst",
+            "sst_000003.sst",
+            "wal.log"
+        ]
+        .map(String::from)
+        .to_vec()
+    );
 }
 
 #[test]
@@ -115,7 +152,11 @@ fn a_torn_last_write_is_dropped() {
     let log = std::fs::read(dir.join("wal.log")).unwrap();
     std::fs::write(dir.join("wal.log"), &log[..log.len() - 1]).unwrap();
     let s = Store::open(dir.path(), NEVER).unwrap();
-    check!("the last frame lost one byte", (got(&s, "kept"), got(&s, "torn")), (value("1"), GONE));
+    check!(
+        "the last frame lost one byte",
+        (got(&s, "kept"), got(&s, "torn")),
+        (value("1"), GONE)
+    );
 }
 
 #[test]
@@ -123,12 +164,24 @@ fn an_unfinished_table_is_removed() {
     let dir = TempDir::new("reopen-tmp");
     std::fs::write(dir.join("sst_000001.tmp"), b"half a table").unwrap();
     let s = Store::open(dir.path(), NEVER).unwrap();
-    check!("a leftover temporary file", (s.table_count(), names(dir.path())), (0, vec!["wal.log".to_string()]));
+    check!(
+        "a leftover temporary file",
+        (s.table_count(), names(dir.path())),
+        (0, vec!["wal.log".to_string()])
+    );
 }
 
 #[test]
 fn a_damaged_table_is_an_error() {
     let dir = TempDir::new("reopen-bad");
-    std::fs::write(dir.join("sst_000001.sst"), b"not a table at all, but long enough to have a footer").unwrap();
-    check!("open", matches!(Store::open(dir.path(), NEVER), Err(KvError::Corrupt(_))), true);
+    std::fs::write(
+        dir.join("sst_000001.sst"),
+        b"not a table at all, but long enough to have a footer",
+    )
+    .unwrap();
+    check!(
+        "open",
+        matches!(Store::open(dir.path(), NEVER), Err(KvError::Corrupt(_))),
+        true
+    );
 }

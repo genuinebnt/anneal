@@ -14,8 +14,16 @@ fn somebody_takes_a_place_while_the_policy_is_thinking() {
         }
         true
     });
-    check!("both got one", (inner.is_some(), outer.is_some(), gate.in_flight()), (true, true, 2));
-    check!("asked again with the new count", asked.last().copied(), Some((1, 2)));
+    check!(
+        "both got one",
+        (inner.is_some(), outer.is_some(), gate.in_flight()),
+        (true, true, 2)
+    );
+    check!(
+        "asked again with the new count",
+        asked.last().copied(),
+        Some((1, 2))
+    );
 }
 
 #[test]
@@ -28,7 +36,11 @@ fn the_last_place_is_taken_in_the_middle() {
         }
         true
     });
-    check!("only one", (inner.is_some(), outer.is_some(), gate.in_flight()), (true, false, 1));
+    check!(
+        "only one",
+        (inner.is_some(), outer.is_some(), gate.in_flight()),
+        (true, false, 1)
+    );
 }
 
 #[test]
@@ -56,7 +68,11 @@ fn a_raised_limit_is_noticed_too() {
         seen = limit;
         true
     });
-    check!("(permit, limit finally shown)", (got.is_some(), seen), (true, 7));
+    check!(
+        "(permit, limit finally shown)",
+        (got.is_some(), seen),
+        (true, 7)
+    );
 }
 
 #[test]
@@ -73,7 +89,11 @@ fn a_panic_gives_the_place_back() {
         let _permit = gate.try_acquire().unwrap();
         panic!("the work failed");
     }));
-    check!("(panicked, in flight)", (result.is_err(), gate.in_flight()), (true, 0));
+    check!(
+        "(panicked, in flight)",
+        (result.is_err(), gate.in_flight()),
+        (true, 0)
+    );
 }
 
 #[test]
@@ -82,7 +102,11 @@ fn a_panic_in_the_policy_takes_nothing() {
     let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         gate.try_acquire_when(|_, _| panic!("bad policy"));
     }));
-    check!("(panicked, in flight)", (result.is_err(), gate.in_flight()), (true, 0));
+    check!(
+        "(panicked, in flight)",
+        (result.is_err(), gate.in_flight()),
+        (true, 0)
+    );
 }
 
 #[test]
@@ -104,10 +128,18 @@ fn a_permit_travels_and_outlives_the_gate() {
 fn the_extreme_limit() {
     let gate = Gate::new(u32::MAX);
     let a = gate.try_acquire().unwrap();
-    check!("(limit, in flight)", (gate.limit(), gate.in_flight()), (u32::MAX, 1));
+    check!(
+        "(limit, in flight)",
+        (gate.limit(), gate.in_flight()),
+        (u32::MAX, 1)
+    );
     gate.set_limit(0);
     drop(a);
-    check!("(limit, in flight)", (gate.limit(), gate.in_flight()), (0, 0));
+    check!(
+        "(limit, in flight)",
+        (gate.limit(), gate.in_flight()),
+        (0, 0)
+    );
 }
 
 #[test]
@@ -139,7 +171,11 @@ fn random_calls_match_a_counter() {
                 }
             }
             peak = peak.max(held.len() as u32);
-            check!(&calls, (gate.limit(), gate.in_flight(), gate.peak()), (limit, held.len() as u32, peak));
+            check!(
+                &calls,
+                (gate.limit(), gate.in_flight(), gate.peak()),
+                (limit, held.len() as u32, peak)
+            );
         }
     }
 }
@@ -165,6 +201,10 @@ fn threads_never_exceed_the_limit() {
         });
         check!("nothing leaked", gate.in_flight(), 0);
         let peak = gate.peak();
-        check!(format!("peak {peak} with limit {limit}"), peak >= 1 && peak <= limit, true);
+        check!(
+            format!("peak {peak} with limit {limit}"),
+            peak >= 1 && peak <= limit,
+            true
+        );
     }
 }

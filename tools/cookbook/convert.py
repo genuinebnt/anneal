@@ -445,7 +445,7 @@ def main(db, co):
                         links.setdefault((key, n.attrs["id"]), pid)
                 plan.append((order, mod, ci, ch, kind, (key, title, sec, h2), pid))
             else:
-                stem = pathlib.PurePosixPath(x).stem
+                stem = (kind == "code" and code_pages.split_example(book, x)) or pathlib.PurePosixPath(x).stem
                 pid = fresh(slug(stem), "code" if kind == "code" else "project")
                 plan.append((order, mod, ci, ch, kind, x, pid))
     out = ROOT / "content/cookbook"
@@ -467,9 +467,13 @@ def main(db, co):
             fields = dict(title=title, **fields, kind="guide", lede=lede, origin={"db": "Database systems guide", "co": "Compiler guide"}[key])
             write_page(out, mod["subject"], pid, fields, page["sections"], page["sources"])
         elif kind == "code":
-            n = code_pages.read_notes((book / x).read_text(), pathlib.PurePosixPath(x).stem)
+            # a recipe is one example file, or the crate an example was split into (its page and notes stay the same)
+            split = code_pages.split_example(book, x)
+            text = (book / x / "src/lib.rs").read_text() if split else (book / x).read_text()
+            n = code_pages.read_notes(text, split or pathlib.PurePosixPath(x).stem)
             fields = dict(title=n["title"], **fields, kind=n["kind"], lede=n["lede"], level=n["level"])
-            write_page(out, mod["subject"], pid, fields, n["sections"], n["sources"], [x])
+            files = code_pages.crate_files(book, x.removeprefix("crates/")) if split else [x]
+            write_page(out, mod["subject"], pid, fields, n["sections"], n["sources"], files)
         else:
             n = code_pages.read_crate(book, x)
             fields = dict(title=n["title"], **fields, kind="project", lede=n["lede"])

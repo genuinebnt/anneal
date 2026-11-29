@@ -111,7 +111,7 @@ Recipe stems are `folder/stem` under `examples/`. 🔜 = planned, not written ye
 
 **Goal.** A framework (in the FoundationDB / TigerBeetle / Madsim tradition) that runs distributed systems code on a single thread with a simulated clock, network and disk, all driven by one seed, so any failure is reproducible exactly, then use it to test your 4.5 Raft, 3.3 LSM and 4.3 mini-Kafka, finding (or seeding and then finding) real bugs.
 **Prerequisite projects.** 2.7, 3.1, 4.1, 4.5; also useful: 3.3, 4.3.
-**Read before.** `patterns/sans_io_protocol`, `distributed/linearizability_checker`, `distributed/raft_consensus`, `dev_tools/shrinking`, `async/waker_executor`. **During.** `capstones/lease_fencing_sim`, `distributed/chandy_lamport_snapshot`, `os_and_storage/wal_append_log`, `concurrency/memory_ordering_litmus`, `dev_tools/testing_patterns`, `capstones/mini_async_runtime`.
+**Read before.** `patterns/sans_io_protocol`, `distributed/linearizability_checker`, `distributed/raft_consensus`, `dev_tools/shrinking`, `async/waker_executor`. **During.** `capstones/lease_fencing_sim`, `distributed/chandy_lamport_snapshot`, `os_and_storage/wal_append_log`, `concurrency/memory_ordering_litmus`, `dev_tools/testing_patterns`, `crates/cb-mini-async-runtime`.
 **Milestones.**
 1. Core: simulated `Clock` (virtual time jumps to next event), `Rng` (single seeded PRNG), event queue with deterministic tie-breaking; `Runtime` trait abstracting spawn/sleep/now/random.
 2. Simulated network: per-link latency distributions, drops, duplicates, reorders, partitions, asymmetric links, bandwidth limits; node crash and restart with lost volatile state.

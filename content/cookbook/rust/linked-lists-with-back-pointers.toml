@@ -1,0 +1,74 @@
+title = "Doubly linked lists in Rust: Rc and Weak, or an arena"
+module = "Worked questions"
+module_order = 14
+chapter = "Coding and design questions"
+chapter_order = 2
+order = 737
+kind = "recipe"
+lede = "A safe doubly linked deque with Rc<RefCell<_>> forward links and Weak back links, then the same deque on indices with O(1) removal by handle."
+level = "advanced"
+code = ["examples/interview/linked_lists_with_back_pointers.rs"]
+
+[[sections]]
+heading = "What is in it"
+body = """
+A doubly linked list needs two pointers to every node, and Rust wants one owner. The safe answer makes forward links strong (`Rc`) and back links weak (`Weak`), so there is no reference cycle and nothing leaks.
+
+The second answer drops pointers altogether. Nodes live in a `Vec`, links are indices, and a removed slot goes on a free list. Removing by handle in O(1) is what an LRU cache needs.
+
+Both deques are checked against `VecDeque` over thousands of random operations.
+
+- **Q20.** Implement a doubly linked list safely with Rc&lt;RefCell&gt; and Weak. [Hard] [asked: common]
+- **Q21.** Implement a doubly linked list with indices (arena); when would you reach for unsafe NonNull? [Hard] [asked: common]
+"""
+
+[[sections]]
+heading = "The whole set"
+body = """
+These questions are one part of a set. Read the parts in this order:
+
+- Q1-Q5: [Linked-list questions in Rust: reverse and merge](/cookbook/p/linked-lists-in-rust)
+- Q6-Q10: [Linked-list questions in Rust: one-pass edits](/cookbook/p/linked-lists-one-pass-edits)
+- Q11-Q14: [Linked-list puzzles in Rust](/cookbook/p/linked-lists-puzzles)
+- Q15-Q17: [Linked-list questions in Rust that Box cannot hold](/cookbook/p/linked-lists-shapes-beyond-box)
+- Q18-Q19: [Linked-list questions in Rust: Drop and a generic stack](/cookbook/p/linked-lists-stack-and-drop)
+- Q20-Q21: this page
+"""
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+<ul class="cb-g-uses"><li>coding interviews (LeetCode-style <code>Option&lt;Box&lt;ListNode&gt;&gt;</code>)</li><li>any code that builds lists</li><li>stacks or deques by hand</li></ul>
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>LRU-cache lists</li><li>deques with O(1) removal by handle</li><li>back pointers without leaks</li><li>arenas instead of unsafe</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://www.techinterview.org/post/3233460609/linked-list-interview-patterns/" target="_blank" rel="noreferrer">https://www.techinterview.org/post/3233460609/linked-list-interview-patterns/</a></li><li><a href="https://rust-unofficial.github.io/too-many-lists/" target="_blank" rel="noreferrer">https://rust-unofficial.github.io/too-many-lists/</a></li><li><a href="https://dev.to/seanchen1991/implementing-an-lru-cache-in-rust-33pp" target="_blank" rel="noreferrer">https://dev.to/seanchen1991/implementing-an-lru-cache-in-rust-33pp</a></li><li><a href="https://interviewing.io/rust-interview-questions" target="_blank" rel="noreferrer">https://interviewing.io/rust-interview-questions</a></li><li><a href="https://www.techinterviewhandbook.org/grind75" target="_blank" rel="noreferrer">https://www.techinterviewhandbook.org/grind75</a> See also (unsafe doubly linked list, not rewritten here): examples/unsafe_ffi/nonnull_linked_list.rs</li></ul>
+"""
+
+[[sources]]
+title = "techinterview.org/post/3233460609/linked-list-interview-patterns"
+url = "https://www.techinterview.org/post/3233460609/linked-list-interview-patterns/"
+
+[[sources]]
+title = "rust-unofficial.github.io/too-many-lists"
+url = "https://rust-unofficial.github.io/too-many-lists/"
+
+[[sources]]
+title = "dev.to/seanchen1991/implementing-an-lru-cache-in-rust-33pp"
+url = "https://dev.to/seanchen1991/implementing-an-lru-cache-in-rust-33pp"
+
+[[sources]]
+title = "interviewing.io/rust-interview-questions"
+url = "https://interviewing.io/rust-interview-questions"
+
+[[sources]]
+title = "techinterviewhandbook.org/grind75"
+url = "https://www.techinterviewhandbook.org/grind75"

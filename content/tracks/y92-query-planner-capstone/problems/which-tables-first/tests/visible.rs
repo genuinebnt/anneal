@@ -16,7 +16,11 @@ fn leaf(table: usize, rows: f64) -> PlanSet {
 
 #[allow(dead_code)]
 fn edge(a: usize, b: usize, selectivity: f64) -> Edge {
-    Edge { leaves: (1 << a) | (1 << b), condition: Cond::Same(col(a), col(b)), selectivity }
+    Edge {
+        leaves: (1 << a) | (1 << b),
+        condition: Cond::Same(col(a), col(b)),
+        selectivity,
+    }
 }
 
 /// Three tables in a row: 0 - 1 - 2.
@@ -34,7 +38,11 @@ fn chain() -> JoinGraph {
 fn rows_of_a_set_of_tables() {
     let graph = chain();
     check!("one table", rows_of(&graph, 0b001), 1000.0);
-    check!("0 and 1: 1000 * 100 * 0.01", rows_of(&graph, 0b011).round(), 1000.0);
+    check!(
+        "0 and 1: 1000 * 100 * 0.01",
+        rows_of(&graph, 0b011).round(),
+        1000.0
+    );
     check!("0 and 2: no condition", rows_of(&graph, 0b101), 10_000.0);
     check!("all three", rows_of(&graph, 0b111).round(), 1000.0);
 }
@@ -48,14 +56,30 @@ fn tables_without_a_condition_are_not_paired() {
         join_plans(a, b, on, rows)
     };
     let best = best_order(&graph, &mut join);
-    check!("a plan was found", best.cheapest().map(plan_tables), Some(0b111));
-    check!("tables 0 and 2 were never paired alone", pairs.iter().any(|&(a, b, _)| a | b == 0b101), false);
-    check!("every pairing had a condition", pairs.iter().all(|p| p.2 > 0), true);
+    check!(
+        "a plan was found",
+        best.cheapest().map(plan_tables),
+        Some(0b111)
+    );
+    check!(
+        "tables 0 and 2 were never paired alone",
+        pairs.iter().any(|&(a, b, _)| a | b == 0b101),
+        false
+    );
+    check!(
+        "every pairing had a condition",
+        pairs.iter().all(|p| p.2 > 0),
+        true
+    );
 }
 
 #[test]
 fn unconnected_tables_are_paired_when_there_is_no_other_way() {
-    let graph = JoinGraph { leaves: vec![leaf(0, 3.0), leaf(1, 4.0)], leaf_rows: vec![3.0, 4.0], edges: vec![] };
+    let graph = JoinGraph {
+        leaves: vec![leaf(0, 3.0), leaf(1, 4.0)],
+        leaf_rows: vec![3.0, 4.0],
+        edges: vec![],
+    };
     let mut join = |a: &Plan, b: &Plan, on: &[Cond], rows: f64| join_plans(a, b, on, rows);
     let best = best_order(&graph, &mut join);
     check!("12 rows", best.cheapest().map(|p| p.rows), Some(12.0));
@@ -63,9 +87,20 @@ fn unconnected_tables_are_paired_when_there_is_no_other_way() {
 
 #[test]
 fn one_table_is_its_own_answer() {
-    let graph = JoinGraph { leaves: vec![leaf(0, 5.0)], leaf_rows: vec![5.0], edges: vec![] };
-    let mut join = |_: &Plan, _: &Plan, _: &[Cond], _: f64| -> Vec<Plan> { panic!("nothing to join") };
-    check!("the leaf", best_order(&graph, &mut join).cheapest().map(|p| p.node.clone()), Some(Node::Scan(0)));
+    let graph = JoinGraph {
+        leaves: vec![leaf(0, 5.0)],
+        leaf_rows: vec![5.0],
+        edges: vec![],
+    };
+    let mut join =
+        |_: &Plan, _: &Plan, _: &[Cond], _: f64| -> Vec<Plan> { panic!("nothing to join") };
+    check!(
+        "the leaf",
+        best_order(&graph, &mut join)
+            .cheapest()
+            .map(|p| p.node.clone()),
+        Some(Node::Scan(0))
+    );
 }
 
 #[test]

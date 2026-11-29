@@ -124,7 +124,11 @@ fn sleeping_is_never_early() {
         let rt = Runtime::new(2);
         let started = Instant::now();
         rt.block_on(async { sleep(ms(30)).await });
-        assert!(started.elapsed() >= ms(30), "woke after {:?}", started.elapsed());
+        assert!(
+            started.elapsed() >= ms(30),
+            "woke after {:?}",
+            started.elapsed()
+        );
     });
 }
 
@@ -139,7 +143,10 @@ fn dropping_the_runtime_cancels_waiting_tasks() {
             std::thread::yield_now();
         }
         drop(rt);
-        assert!(gone.load(Ordering::SeqCst), "the waiting task's future still exists");
+        assert!(
+            gone.load(Ordering::SeqCst),
+            "the waiting task's future still exists"
+        );
         assert_eq!(poll_once(&mut h), Poll::Ready(Err(JoinError::Cancelled)));
     });
 }

@@ -5,9 +5,9 @@ use futures::{FutureExt, Stream, StreamExt};
 #[allow(unused_imports)]
 use std::pin::Pin;
 #[allow(unused_imports)]
-use std::sync::Arc;
-#[allow(unused_imports)]
 use std::sync::atomic::{AtomicUsize, Ordering};
+#[allow(unused_imports)]
+use std::sync::Arc;
 #[allow(unused_imports)]
 use std::task::{Context, Poll};
 #[allow(unused_imports)]
@@ -15,7 +15,12 @@ use std::time::Duration;
 
 #[allow(dead_code)]
 pub fn run<F: std::future::Future>(f: F) -> F::Output {
-    tokio::runtime::Builder::new_current_thread().enable_time().start_paused(true).build().unwrap().block_on(f)
+    tokio::runtime::Builder::new_current_thread()
+        .enable_time()
+        .start_paused(true)
+        .build()
+        .unwrap()
+        .block_on(f)
 }
 
 #[allow(dead_code)]
@@ -53,7 +58,9 @@ pub fn entry(id: u64, text: &str) -> Got {
 #[allow(dead_code)]
 /// The next entry, waiting for it in virtual time.
 pub async fn next(stream: &mut Follow) -> Option<Entry> {
-    tokio::time::timeout(Duration::from_secs(3600), stream.next()).await.expect("the follower was never woken")
+    tokio::time::timeout(Duration::from_secs(3600), stream.next())
+        .await
+        .expect("the follower was never woken")
 }
 
 #[allow(dead_code)]
@@ -121,7 +128,14 @@ fn since_does_not_wait() {
     let feed = Feed::new();
     let _ = feed.publish("a");
     let _ = feed.publish("b");
-    check!("since(1)", feed.since(1), vec![Entry { id: 2, text: "b".to_string() }]);
+    check!(
+        "since(1)",
+        feed.since(1),
+        vec![Entry {
+            id: 2,
+            text: "b".to_string()
+        }]
+    );
     check!("since(2)", feed.since(2), vec![]);
 }
 

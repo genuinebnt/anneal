@@ -1021,6 +1021,49 @@ P.append(dict(
         T("readers_exclude_writer", "read guard alive: try_write fails, try_read works", "{ let l = RwLock::new(0); let r = l.read(); let out = (l.try_write().is_none(), l.try_read().is_some()); drop(r); out }", "(true, true)"),
         T("write_then_read", "mutation is visible", "{ let l = RwLock::new(vec![1]); l.write().push(2); let v = l.read().clone(); v }", "vec![1, 2]"),
         T("released_on_drop", "all guards dropped", "{ let l = RwLock::new(1); { let _a = l.read(); let _b = l.read(); } { let mut w = l.write(); *w += 1; } let v = *l.read(); v }", "2"),
+        """
+        #[test]
+        fn miri_writer_and_reader_threads() {
+            // Small enough for Miri, which runs it under many thread schedules and reports any data race or any
+            // reference that breaks the aliasing rules.
+            let l = std::sync::Arc::new(RwLock::new(Vec::new()));
+            let writer = {
+                let l = l.clone();
+                std::thread::spawn(move || {
+                    for i in 0..3 {
+                        l.write().push(i);
+                    }
+                })
+            };
+            let reader = {
+                let l = l.clone();
+                std::thread::spawn(move || {
+                    let mut longest = 0;
+                    while longest < 3 {
+                        longest = longest.max(l.read().len());
+                        std::thread::yield_now();
+                    }
+                    longest
+                })
+            };
+            writer.join().unwrap();
+            let seen = reader.join().unwrap();
+            // Two threads read at once, each holding a reference into the value.
+            let readers: Vec<_> = (0..2)
+                .map(|_| {
+                    let l = l.clone();
+                    std::thread::spawn(move || {
+                        let g = l.read();
+                        let v: &Vec<i32> = &g;
+                        std::thread::yield_now();
+                        v.iter().sum::<i32>()
+                    })
+                })
+                .collect();
+            let sums: Vec<i32> = readers.into_iter().map(|h| h.join().unwrap()).collect();
+            check!("a writer pushes 0, 1, 2 while a reader watches; then two readers at once", (seen, sums), (3, vec![3, 3]));
+        }
+        """,
     ],
     hidden=[
         WITHIN + """
@@ -1203,8 +1246,40 @@ P.append(dict(
             );
         }
         """,
+        """
+        #[test]
+        fn miri_read_guards_overlap_on_one_thread() {
+            // Two live read guards: each deref must be a shared borrow, or the second invalidates the first.
+            let l = RwLock::new(String::from("shared"));
+            let a = l.read();
+            let b = l.read();
+            let (x, y): (&String, &String) = (&a, &b);
+            let lens = (y.len(), x.len());
+            drop(a);
+            drop(b);
+            l.write().push('!');
+            check!("two read guards, then a write", (lens, l.into_inner()), ((6, 6), String::from("shared!")));
+        }
+        """,
     ],
     wrong=dict(
+        # Passes every native test; Miri's aliasing check reports two live `&mut` from two read guards.
+        one_accessor_for_both_guards="// WRONG: both guards go through one `&mut T` accessor, so every reader makes a `&mut T`. Two readers then hold\n// aliasing `&mut` to the value: undefined behaviour even though nobody writes. Only Miri catches it.\n" + sub(sub(RW, """impl<T> Deref for ReadGuard<'_, T> {
+    type Target = T;
+    fn deref(&self) -> &T {
+        unsafe { &*self.lock.value.get() }
+    }
+}""", """impl<T> Deref for ReadGuard<'_, T> {
+    type Target = T;
+    fn deref(&self) -> &T {
+        self.lock.value_mut()
+    }
+}"""), """    pub fn into_inner(self) -> T {""", """    #[allow(clippy::mut_from_ref)]
+    fn value_mut(&self) -> &mut T {
+        unsafe { &mut *self.value.get() }
+    }
+
+    pub fn into_inner(self) -> T {"""),
         mutex_bounds="// WRONG: copies `Mutex`'s bound. A mutex hands `&T` to one thread at a time, but many readers hold `&T` at once,\n// so `RwLock<Cell<u8>>` must not be `Sync`.\n" + sub(RW, "unsafe impl<T: Send + Sync> Sync for RwLock<T> {}", "unsafe impl<T: Send> Sync for RwLock<T> {}"),
         reader_preferring=sub(sub(RW, "while s.writer || s.writers_waiting > 0 {\n            s = self.cv.wait(s).unwrap();", "while s.writer {\n            s = self.cv.wait(s).unwrap();"),
                               "if s.writer || s.writers_waiting > 0 {\n            return None;", "if s.writer {\n            return None;"),
@@ -1212,6 +1287,7 @@ P.append(dict(
         try_write_ignores_readers=sub(RW, "if s.writer || s.readers > 0 {\n            return None;", "if s.writer {\n            return None;"),
         waiting_never_decremented=sub(RW, "s.writers_waiting -= 1;\n        s.writer = true;", "s.writer = true;"),
     ),
+    miri=dict(tests=["miri_writer_and_reader_threads", "miri_read_guards_overlap_on_one_thread"], seeds=4),
     hints=[("approach", "State under one mutex: `readers: usize`, `writer: bool`, `writers_waiting: usize`. Readers enter when `!writer && writers_waiting == 0`; a writer first increments `writers_waiting`, then waits for `!writer && readers == 0`, then decrements and sets `writer = true`."),
            ("rust", "One `Condvar` and `notify_all` on every state change that could unblock someone: the last reader leaving, a writer leaving. Guards hold `&RwLock<T>` and reach the data through `UnsafeCell::get`."),
            ("edge", "`unsafe impl<T: Send + Sync> Sync`: a read guard shares `&T` between threads, so `T` must be `Sync` (a `Mutex<T>` only needs `Send`). `Send` needs just `T: Send`.")],

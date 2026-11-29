@@ -15,7 +15,7 @@
 //! | 0 | the empty query (everything matches) | |
 //!
 //! The ranking is a total preorder ([`Score`] is `Ord`), so sorting by score is stable
-//! and deterministic; `tests/lsp_workspace.rs` checks soundness, completeness and
+//! and deterministic; `tests/lsp_fuzzy.rs` checks soundness, completeness and
 //! ordering against brute-force oracles.
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]

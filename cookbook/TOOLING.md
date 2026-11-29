@@ -202,7 +202,7 @@ situational. Install-first picks: `bacon`, `cargo-llvm-cov`, `cargo-mutants`, `h
 | [Docker multi-stage builds](https://docs.docker.com/build/building/multi-stage/) | `docker build -t app .` | Build in a fat image, ship a tiny runtime image. |
 | [cargo-chef](https://github.com/LukeMathWalker/cargo-chef) | `cargo chef prepare / cook` | Caches dependency compilation layers in Docker builds. |
 | [distroless](https://github.com/GoogleContainerTools/distroless) | `FROM gcr.io/distroless/cc` | Minimal runtime images without a shell (smaller attack surface). |
-| [Terraform](https://developer.hashicorp.com/terraform) | `terraform plan && terraform apply` | Infrastructure as code (Cloud Run, Pub/Sub, Cloud SQL for FlowForge). |
+| [Terraform](https://developer.hashicorp.com/terraform) | `terraform plan && terraform apply` | Infrastructure as code (Cloud Run, Pub/Sub, Cloud SQL). |
 | [tflint](https://github.com/terraform-linters/tflint) | `tflint` | Terraform linter. |
 | [Cloud Run docs](https://cloud.google.com/run/docs) | `gcloud run deploy` | Container platform: expects SIGTERM graceful shutdown, a PORT env var and health checks. |
 | [act](https://github.com/nektos/act) | `act -j test` | Runs GitHub Actions workflows locally. |

@@ -1,3 +1,6 @@
+// This bug also trips a deny-by-default clippy lint, and Submit runs clippy first. The lint is allowed
+// here so that `anneal verify` sees a test catch the bug.
+#![allow(clippy::panicking_overflow_checks)]
 /// The tallest expression tree accepted.
 pub const MAX_HEIGHT: usize = 100;
 /// The most brackets an expression may have open at once.

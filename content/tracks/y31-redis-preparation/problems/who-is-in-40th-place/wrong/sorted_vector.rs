@@ -28,18 +28,28 @@ impl Board {
     }
     pub fn remove(&mut self, name: &str) -> Option<i64> {
         let score = self.scores.remove(name)?;
-        let at = self.order.partition_point(|e| (e.0, e.1.as_str()) < (score, name));
+        let at = self
+            .order
+            .partition_point(|e| (e.0, e.1.as_str()) < (score, name));
         self.order.remove(at);
         Some(score)
     }
     pub fn rank(&self, name: &str) -> Option<usize> {
         let score = self.score(name)?;
-        Some(self.order.partition_point(|e| (e.0, e.1.as_str()) < (score, name)))
+        Some(
+            self.order
+                .partition_point(|e| (e.0, e.1.as_str()) < (score, name)),
+        )
     }
     pub fn count_below(&self, score: i64) -> usize {
         self.order.partition_point(|e| e.0 < score)
     }
     pub fn range(&self, start: usize, count: usize) -> Vec<(String, i64)> {
-        self.order.iter().skip(start).take(count).map(|(s, n)| (n.clone(), *s)).collect()
+        self.order
+            .iter()
+            .skip(start)
+            .take(count)
+            .map(|(s, n)| (n.clone(), *s))
+            .collect()
     }
 }

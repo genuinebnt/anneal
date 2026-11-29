@@ -6,7 +6,12 @@ use std::io;
 fn open(l: &mut Ledger<impl EventStore>, name: &str, balance: i64) {
     l.execute(name, CmdId::Client(1), &Command::Open).unwrap();
     if balance > 0 {
-        l.execute(name, CmdId::Client(2), &Command::Deposit { amount: balance }).unwrap();
+        l.execute(
+            name,
+            CmdId::Client(2),
+            &Command::Deposit { amount: balance },
+        )
+        .unwrap();
     }
 }
 
@@ -17,12 +22,25 @@ fn dep(stream: &str, amount: i64) -> (String, Command) {
 
 #[allow(dead_code)]
 fn spend(stream: &str, amount: i64) -> (String, Command) {
-    (stream.into(), Command::Withdraw { amount, reason: "r".into() })
+    (
+        stream.into(),
+        Command::Withdraw {
+            amount,
+            reason: "r".into(),
+        },
+    )
 }
 
 #[allow(dead_code)]
 fn send(stream: &str, to: &str, amount: i64) -> (String, Command) {
-    (stream.into(), Command::TransferOut { transfer: 1, to: to.into(), amount })
+    (
+        stream.into(),
+        Command::TransferOut {
+            transfer: 1,
+            to: to.into(),
+            amount,
+        },
+    )
 }
 
 /// Picks by a list; after the list ends, always the first. Writes down how many there were to pick from.
@@ -75,7 +93,11 @@ fn a_refusal_waits_for_a_current_account() {
     let mut asked = Vec::new();
     // courier; writer 0 loads an empty account; writer 1 loads and commits; writer 0 tries
     let report = run_day(&mut l, &scripts, by_list(&[2, 0, 1, 1, 0], &mut asked)).unwrap();
-    check!("conflicts, applied", (report.conflicts, report.applied), (1, 2));
+    check!(
+        "conflicts, applied",
+        (report.conflicts, report.applied),
+        (1, 2)
+    );
     check!("refused", report.refused, vec![]);
     check!("balance", l.load("ann").balance, 5);
 }
@@ -100,14 +122,26 @@ fn the_courier_is_listed_last() {
     let report = run_day(&mut l, &scripts, |n| n - 1).unwrap();
     let order: Vec<CmdId> = l.store.read_all(3).iter().map(|s| s.cmd).collect();
     // writer 1 goes first (the courier only for the setup), then writer 0, then the courier delivers
-    check!("order of lines", order, vec![command_id(1, 0), command_id(0, 0), CmdId::Reaction(4)]);
+    check!(
+        "order of lines",
+        order,
+        vec![command_id(1, 0), command_id(0, 0), CmdId::Reaction(4)]
+    );
     check!("received", report.received, 1);
 }
 
 #[test]
 fn ids() {
-    check!("writer 0, command 0", command_id(0, 0), CmdId::Client(1 << 32));
-    check!("writer 2, command 7", command_id(2, 7), CmdId::Client((3 << 32) | 7));
+    check!(
+        "writer 0, command 0",
+        command_id(0, 0),
+        CmdId::Client(1 << 32)
+    );
+    check!(
+        "writer 2, command 7",
+        command_id(2, 7),
+        CmdId::Client((3 << 32) | 7)
+    );
 }
 
 #[test]
@@ -134,7 +168,12 @@ fn random_scripts(rng: &mut anneal_prelude::Rng) -> Vec<Script> {
                         0 => dep(who, amount),
                         1 => spend(who, amount),
                         2 | 3 => send(who, *rng.pick(&names), amount),
-                        4 => (who.to_string(), Command::Reverse { target: 1 + rng.below(8) as u64 }),
+                        4 => (
+                            who.to_string(),
+                            Command::Reverse {
+                                target: 1 + rng.below(8) as u64,
+                            },
+                        ),
                         _ => (who.to_string(), Command::Open),
                     }
                 })
@@ -160,11 +199,19 @@ fn random_days_account_for_every_command_and_every_coin() {
         };
         let (l, report) = run(&scripts);
         let (again, report_again) = run(&scripts);
-        check!(format!("the same choices give the same day: {input}"), again.store.read_all(0), l.store.read_all(0));
+        check!(
+            format!("the same choices give the same day: {input}"),
+            again.store.read_all(0),
+            l.store.read_all(0)
+        );
         check!(input.clone(), &report_again, &report);
 
         let commands: u64 = scripts.iter().map(|s| s.len() as u64).sum();
-        check!(format!("each command ends once: {input}"), report.applied + report.duplicates + report.refused.len() as u64, commands);
+        check!(
+            format!("each command ends once: {input}"),
+            report.applied + report.duplicates + report.refused.len() as u64,
+            commands
+        );
         check!(input.clone(), report.duplicates, 0);
         all_conflicts += report.conflicts;
 
@@ -188,11 +235,23 @@ fn random_days_account_for_every_command_and_every_coin() {
             }
             let account = accounts.remove(&line.stream).unwrap_or_default();
             let next = evolve(account, &event);
-            check!(format!("never below zero: {input}"), next.balance >= 0, true);
+            check!(
+                format!("never below zero: {input}"),
+                next.balance >= 0,
+                true
+            );
             accounts.insert(line.stream.clone(), next);
         }
-        check!(format!("the day ends with nothing on the way: {input}"), received + bounced, sent);
-        check!(input.clone(), (report.received, report.bounced), (received, bounced));
+        check!(
+            format!("the day ends with nothing on the way: {input}"),
+            received + bounced,
+            sent
+        );
+        check!(
+            input.clone(),
+            (report.received, report.bounced),
+            (received, bounced)
+        );
         let total: i64 = accounts.values().map(|a| a.balance).sum();
         check!(format!("money: {input}"), total, money);
 
@@ -204,7 +263,11 @@ fn random_days_account_for_every_command_and_every_coin() {
         }
         run_day(&mut f, &scripts, |n| dice.below(n)).unwrap();
         let found = recover(&f.store.device.bytes).unwrap();
-        check!(format!("file and memory agree: {input}"), found.store.read_all(0), l.store.read_all(0));
+        check!(
+            format!("file and memory agree: {input}"),
+            found.store.read_all(0),
+            l.store.read_all(0)
+        );
     }
     check!("the days really did collide", all_conflicts > 50, true);
 }
@@ -213,10 +276,15 @@ fn random_days_account_for_every_command_and_every_coin() {
 fn a_command_that_already_ran_is_counted_as_a_duplicate() {
     let mut l = bank(&[("a", 0)]);
     // yesterday this exact command, with this id, was done
-    l.execute("a", command_id(0, 0), &Command::Deposit { amount: 3 }).unwrap();
+    l.execute("a", command_id(0, 0), &Command::Deposit { amount: 3 })
+        .unwrap();
     let scripts = vec![vec![dep("a", 3), dep("a", 4)]];
     let report = run_day(&mut l, &scripts, |_| 0).unwrap();
-    check!("duplicates, applied", (report.duplicates, report.applied), (1, 1));
+    check!(
+        "duplicates, applied",
+        (report.duplicates, report.applied),
+        (1, 1)
+    );
     check!("balance", l.load("a").balance, 7);
 }
 
@@ -225,6 +293,10 @@ fn money_to_nobody_comes_back_during_the_day() {
     let mut l = bank(&[("a", 10)]);
     let scripts = vec![vec![send("a", "ghost", 10)]];
     let report = run_day(&mut l, &scripts, |_| 0).unwrap();
-    check!("received, bounced", (report.received, report.bounced), (0, 1));
+    check!(
+        "received, bounced",
+        (report.received, report.bounced),
+        (0, 1)
+    );
     check!("balance", l.load("a").balance, 10);
 }

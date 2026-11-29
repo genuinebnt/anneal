@@ -110,7 +110,7 @@ fn main() {
     );
 
     // owned <-> borrowed, retain, drain
-    let mut name = String::from("flow-forge");
+    let mut name = String::from("work-flows");
     name.retain(|c| c != '-');
     let tail: String = name.drain(..4).collect();
     let popped = name.pop();

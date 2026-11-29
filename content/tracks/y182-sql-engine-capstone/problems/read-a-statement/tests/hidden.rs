@@ -23,7 +23,10 @@ fn neg(a: E) -> E {
 }
 
 fn is_null(a: E, negated: bool) -> E {
-    E::IsNull { of: Box::new(a), negated }
+    E::IsNull {
+        of: Box::new(a),
+        negated,
+    }
 }
 
 fn condition(text: &str) -> Result<E, SyntaxError> {
@@ -35,27 +38,70 @@ fn condition(text: &str) -> Result<E, SyntaxError> {
 
 /// The mistake in `sql`, with the text it covers.
 fn mistake(sql: &str) -> Option<(Problem, usize, &str)> {
-    parse(sql).err().map(|e| (e.problem, e.start, &sql[e.start..e.end]))
+    parse(sql)
+        .err()
+        .map(|e| (e.problem, e.start, &sql[e.start..e.end]))
 }
 
 #[test]
 fn prefix_operators_and_strengths() {
-    check!("- a * b", condition("- a * b"), Ok(bin(Op::Mul, neg(col("a")), col("b"))));
+    check!(
+        "- a * b",
+        condition("- a * b"),
+        Ok(bin(Op::Mul, neg(col("a")), col("b")))
+    );
     check!("- - 5", condition("- -5"), Ok(neg(neg(int(5)))));
-    check!("NOT NOT a AND b", condition("NOT NOT a AND b"), Ok(bin(Op::And, not(not(col("a"))), col("b"))));
-    check!("NOT a IS NULL", condition("NOT a IS NULL"), Ok(not(is_null(col("a"), false))));
-    check!("a + b IS NULL", condition("a + b IS NULL"), Ok(is_null(bin(Op::Add, col("a"), col("b")), false)));
-    check!("a IS NULL = b", condition("a IS NULL = b"), Ok(bin(Op::Eq, is_null(col("a"), false), col("b"))));
-    check!("a = b = c", condition("a = b = c"), Ok(bin(Op::Eq, bin(Op::Eq, col("a"), col("b")), col("c"))));
-    check!("a OR NOT b", condition("a OR NOT b"), Ok(bin(Op::Or, col("a"), not(col("b")))));
-    check!("(NOT a) = b", condition("(NOT a) = b"), Ok(bin(Op::Eq, not(col("a")), col("b"))));
+    check!(
+        "NOT NOT a AND b",
+        condition("NOT NOT a AND b"),
+        Ok(bin(Op::And, not(not(col("a"))), col("b")))
+    );
+    check!(
+        "NOT a IS NULL",
+        condition("NOT a IS NULL"),
+        Ok(not(is_null(col("a"), false)))
+    );
+    check!(
+        "a + b IS NULL",
+        condition("a + b IS NULL"),
+        Ok(is_null(bin(Op::Add, col("a"), col("b")), false))
+    );
+    check!(
+        "a IS NULL = b",
+        condition("a IS NULL = b"),
+        Ok(bin(Op::Eq, is_null(col("a"), false), col("b")))
+    );
+    check!(
+        "a = b = c",
+        condition("a = b = c"),
+        Ok(bin(Op::Eq, bin(Op::Eq, col("a"), col("b")), col("c")))
+    );
+    check!(
+        "a OR NOT b",
+        condition("a OR NOT b"),
+        Ok(bin(Op::Or, col("a"), not(col("b"))))
+    );
+    check!(
+        "(NOT a) = b",
+        condition("(NOT a) = b"),
+        Ok(bin(Op::Eq, not(col("a")), col("b")))
+    );
     check!("!= and <>", condition("a != b"), condition("a <> b"));
-    check!("no spaces: 1<=-2", condition("1<=-2"), Ok(bin(Op::Le, int(1), neg(int(2)))));
+    check!(
+        "no spaces: 1<=-2",
+        condition("1<=-2"),
+        Ok(bin(Op::Le, int(1), neg(int(2))))
+    );
 }
 
 #[test]
 fn not_cannot_follow_a_stronger_operator() {
-    for (sql, at) in [("SELECT 1 + NOT a FROM t", 11), ("SELECT a < NOT b FROM t", 11), ("SELECT - NOT a FROM t", 9), ("SELECT 2 * NOT a FROM t", 11)] {
+    for (sql, at) in [
+        ("SELECT 1 + NOT a FROM t", 11),
+        ("SELECT a < NOT b FROM t", 11),
+        ("SELECT - NOT a FROM t", 9),
+        ("SELECT 2 * NOT a FROM t", 11),
+    ] {
         check!(sql, mistake(sql), Some((Problem::Unexpected, at, "NOT")));
     }
 }
@@ -98,19 +144,35 @@ fn the_first_token_that_cannot_continue() {
 fn words_that_are_ordinary_names() {
     let sql = "SELECT count, sum + 1, Max FROM int WHERE min > count ORDER BY text";
     check!(sql, parse(sql).is_ok(), true);
-    check!("count (  * )", parse("SELECT count (  * ) FROM t").is_ok(), true);
-    check!("an aggregate of `*` is read here, whatever it is", parse("SELECT sum(*), min(*) FROM t").is_ok(), true);
+    check!(
+        "count (  * )",
+        parse("SELECT count (  * ) FROM t").is_ok(),
+        true
+    );
+    check!(
+        "an aggregate of `*` is read here, whatever it is",
+        parse("SELECT sum(*), min(*) FROM t").is_ok(),
+        true
+    );
     let sql = "SELECT (count) FROM t";
     let got = match parse(sql) {
         Ok(Statement::Select(s)) => s.items,
         other => panic!("{other:?}"),
     };
-    check!(sql, got, vec![Item::Expr { expr: col("count"), name: "count".into() }]);
+    check!(
+        sql,
+        got,
+        vec![Item::Expr {
+            expr: col("count"),
+            name: "count".into()
+        }]
+    );
 }
 
 #[test]
 fn item_names_are_the_source_text() {
-    let Ok(Statement::Select(s)) = parse("select (A+1)*2 , 'Ü' , NOT x,x IS NULL ,((y)) from t") else {
+    let Ok(Statement::Select(s)) = parse("select (A+1)*2 , 'Ü' , NOT x,x IS NULL ,((y)) from t")
+    else {
         panic!("it parses");
     };
     let names: Vec<String> = s
@@ -121,27 +183,85 @@ fn item_names_are_the_source_text() {
             other => panic!("{other:?}"),
         })
         .collect();
-    check!("names", names, ["(A+1)*2", "'Ü'", "NOT x", "x IS NULL", "y"].map(String::from).to_vec());
+    check!(
+        "names",
+        names,
+        ["(A+1)*2", "'Ü'", "NOT x", "x IS NULL", "y"]
+            .map(String::from)
+            .to_vec()
+    );
 }
 
 #[test]
 fn tokens() {
-    check!("texts keep everything", condition("a = 'X ''y'' -- ( é\n'"), Ok(bin(Op::Eq, col("a"), E::Lit(Value::Text("X 'y' -- ( é\n".into())))));
-    check!("empty text", condition("''"), Ok(E::Lit(Value::Text(String::new()))));
-    check!("the largest number", condition("9223372036854775807"), Ok(int(i64::MAX)));
-    check!("keywords in any case", parse("SeLeCt A fRoM T"), parse("select a from t"));
-    check!("a number runs into a word", mistake("SELECT 1a FROM t"), Some((Problem::Unexpected, 8, "a")));
-    check!("a lone !", mistake("SELECT a ! b FROM t"), Some((Problem::BadCharacter, 9, "!")));
-    check!("a wide character", mistake("SELECT é FROM t"), Some((Problem::BadCharacter, 7, "é")));
-    check!("a lone quote at the end", mistake("SELECT '"), Some((Problem::UnclosedText, 7, "'")));
-    check!("two quotes then open", mistake("SELECT '''"), Some((Problem::UnclosedText, 7, "'''")));
+    check!(
+        "texts keep everything",
+        condition("a = 'X ''y'' -- ( é\n'"),
+        Ok(bin(
+            Op::Eq,
+            col("a"),
+            E::Lit(Value::Text("X 'y' -- ( é\n".into()))
+        ))
+    );
+    check!(
+        "empty text",
+        condition("''"),
+        Ok(E::Lit(Value::Text(String::new())))
+    );
+    check!(
+        "the largest number",
+        condition("9223372036854775807"),
+        Ok(int(i64::MAX))
+    );
+    check!(
+        "keywords in any case",
+        parse("SeLeCt A fRoM T"),
+        parse("select a from t")
+    );
+    check!(
+        "a number runs into a word",
+        mistake("SELECT 1a FROM t"),
+        Some((Problem::Unexpected, 8, "a"))
+    );
+    check!(
+        "a lone !",
+        mistake("SELECT a ! b FROM t"),
+        Some((Problem::BadCharacter, 9, "!"))
+    );
+    check!(
+        "a wide character",
+        mistake("SELECT é FROM t"),
+        Some((Problem::BadCharacter, 7, "é"))
+    );
+    check!(
+        "a lone quote at the end",
+        mistake("SELECT '"),
+        Some((Problem::UnclosedText, 7, "'"))
+    );
+    check!(
+        "two quotes then open",
+        mistake("SELECT '''"),
+        Some((Problem::UnclosedText, 7, "'''"))
+    );
 }
 
 #[test]
 fn a_bad_token_wins_over_a_grammar_mistake() {
-    check!("grammar first in the text", mistake("DELETE ?"), Some((Problem::BadCharacter, 7, "?")));
-    check!("open text after a mistake", mistake("SELECT FROM 'x"), Some((Problem::UnclosedText, 12, "'x")));
-    check!("number after a mistake", mistake("x 99999999999999999999").map(|m| m.0), Some(Problem::NumberTooLarge));
+    check!(
+        "grammar first in the text",
+        mistake("DELETE ?"),
+        Some((Problem::BadCharacter, 7, "?"))
+    );
+    check!(
+        "open text after a mistake",
+        mistake("SELECT FROM 'x"),
+        Some((Problem::UnclosedText, 12, "'x"))
+    );
+    check!(
+        "number after a mistake",
+        mistake("x 99999999999999999999").map(|m| m.0),
+        Some(Problem::NumberTooLarge)
+    );
 }
 
 fn too_deep(sql: &str) -> bool {
@@ -152,14 +272,29 @@ fn too_deep(sql: &str) -> bool {
 fn hostile_depth() {
     let n = 100_000;
     let hostile = [
-        ("brackets", format!("SELECT {}1{} FROM t", "(".repeat(n), ")".repeat(n))),
+        (
+            "brackets",
+            format!("SELECT {}1{} FROM t", "(".repeat(n), ")".repeat(n)),
+        ),
         ("open brackets only", format!("SELECT {}", "(".repeat(n))),
         ("NOT", format!("SELECT {}a FROM t", "NOT ".repeat(n))),
         ("minus", format!("SELECT {}1 FROM t", "- ".repeat(n))),
-        ("a chain of +", format!("SELECT 1{} FROM t", " + 1".repeat(n))),
-        ("a chain of OR", format!("SELECT * FROM t WHERE a{}", " OR a".repeat(n))),
-        ("a chain of IS NULL", format!("SELECT a{} FROM t", " IS NULL".repeat(n))),
-        ("in a tuple", format!("INSERT INTO t VALUES (1{})", " * 1".repeat(n))),
+        (
+            "a chain of +",
+            format!("SELECT 1{} FROM t", " + 1".repeat(n)),
+        ),
+        (
+            "a chain of OR",
+            format!("SELECT * FROM t WHERE a{}", " OR a".repeat(n)),
+        ),
+        (
+            "a chain of IS NULL",
+            format!("SELECT a{} FROM t", " IS NULL".repeat(n)),
+        ),
+        (
+            "in a tuple",
+            format!("INSERT INTO t VALUES (1{})", " * 1".repeat(n)),
+        ),
     ];
     for (what, sql) in hostile {
         check!(what, too_deep(&sql), true);
@@ -175,25 +310,43 @@ fn the_limits_are_exact() {
     check!("99 NOTs", parse(&nots(MAX_HEIGHT)).is_ok(), true);
     check!("100 NOTs", too_deep(&nots(MAX_HEIGHT + 1)), true);
     let brackets = |n: usize| format!("SELECT {}1{} FROM t", "(".repeat(n), ")".repeat(n));
-    check!("100 brackets add no height", parse(&brackets(MAX_OPEN)).is_ok(), true);
+    check!(
+        "100 brackets add no height",
+        parse(&brackets(MAX_OPEN)).is_ok(),
+        true
+    );
     check!("101 brackets", too_deep(&brackets(MAX_OPEN + 1)), true);
     let both = format!("SELECT {}1{} FROM t", "(- ".repeat(99), ")".repeat(99));
     check!("99 brackets and 99 minus signs", parse(&both).is_ok(), true);
     let nested = format!("SELECT {}1{} FROM t", "(1 + ".repeat(99), ")".repeat(99));
-    check!("nested on the right, 100 tall", parse(&nested).is_ok(), true);
+    check!(
+        "nested on the right, 100 tall",
+        parse(&nested).is_ok(),
+        true
+    );
     // a tall left side under a chain counts too
     let left = format!("SELECT ({}) * 2 * 2 FROM t", vec!["1"; 99].join(" + "));
     check!("99 + 2 more levels", too_deep(&left), true);
     // the limit is per path: many shallow expressions are fine
-    let wide = format!("SELECT {} FROM t", vec![format!("({})", vec!["1"; 90].join(" + ")); 50].join(", "));
+    let wide = format!(
+        "SELECT {} FROM t",
+        vec![format!("({})", vec!["1"; 90].join(" + ")); 50].join(", ")
+    );
     check!("fifty tall items side by side", parse(&wide).is_ok(), true);
     let brackets_in_a_row = format!("SELECT {} FROM t", vec!["(1)"; 300].join(", "));
-    check!("closed brackets no longer count", parse(&brackets_in_a_row).is_ok(), true);
+    check!(
+        "closed brackets no longer count",
+        parse(&brackets_in_a_row).is_ok(),
+        true
+    );
 }
 
 #[test]
 fn a_large_insert() {
-    let sql = format!("INSERT INTO t VALUES {}", vec!["(1, 'abc', NULL)"; 20_000].join(","));
+    let sql = format!(
+        "INSERT INTO t VALUES {}",
+        vec!["(1, 'abc', NULL)"; 20_000].join(",")
+    );
     let rows = match parse(&sql) {
         Ok(Statement::Insert { rows, .. }) => rows.len(),
         other => panic!("{:?}", other.map(|_| ())),
@@ -249,7 +402,10 @@ fn tree(rng: &mut Rng, depth: u32) -> (E, String) {
         1 => (neg(a), format!("(- {left})")),
         2 => {
             let negated = rng.bool();
-            (is_null(a, negated), format!("({left} IS {}NULL)", if negated { "NOT " } else { "" }))
+            (
+                is_null(a, negated),
+                format!("({left} IS {}NULL)", if negated { "NOT " } else { "" }),
+            )
         }
         _ => {
             let (b, right) = tree(rng, depth - 1);
@@ -270,7 +426,11 @@ fn restyle(rng: &mut Rng, sql: &str) -> String {
         } else if c == ' ' {
             out.push_str(rng.pick(&[" ", "  ", "\n", " \t"]));
         } else {
-            out.push(if rng.bool() { c.to_ascii_uppercase() } else { c });
+            out.push(if rng.bool() {
+                c.to_ascii_uppercase()
+            } else {
+                c
+            });
         }
     }
     out
@@ -281,21 +441,37 @@ fn statement(rng: &mut Rng) -> (String, Statement) {
     let table = rng.pick(&["t", "emp", "max"]).to_string();
     match rng.below(4) {
         0 => {
-            let types = [(Type::Int, "int"), (Type::Text, "text"), (Type::Bool, "bool")];
-            let columns: Vec<(String, (Type, &str))> = (0..rng.int(1, 4)).map(|_| (rng.pick(&NAMES).to_string(), *rng.pick(&types))).collect();
-            let sql: Vec<String> = columns.iter().map(|(n, t)| format!("{n} {}", t.1)).collect();
+            let types = [
+                (Type::Int, "int"),
+                (Type::Text, "text"),
+                (Type::Bool, "bool"),
+            ];
+            let columns: Vec<(String, (Type, &str))> = (0..rng.int(1, 4))
+                .map(|_| (rng.pick(&NAMES).to_string(), *rng.pick(&types)))
+                .collect();
+            let sql: Vec<String> = columns
+                .iter()
+                .map(|(n, t)| format!("{n} {}", t.1))
+                .collect();
             let columns = columns.into_iter().map(|(n, t)| (n, t.0)).collect();
-            (format!("create table {table} ({})", sql.join(", ")), Statement::CreateTable { table, columns })
+            (
+                format!("create table {table} ({})", sql.join(", ")),
+                Statement::CreateTable { table, columns },
+            )
         }
         1 => {
             let mut rows = Vec::new();
             let mut sql = Vec::new();
             for _ in 0..rng.int(1, 3) {
-                let (row, text): (Vec<E>, Vec<String>) = (0..rng.int(1, 3)).map(|_| tree(rng, 2)).unzip();
+                let (row, text): (Vec<E>, Vec<String>) =
+                    (0..rng.int(1, 3)).map(|_| tree(rng, 2)).unzip();
                 rows.push(row);
                 sql.push(format!("({})", text.join(", ")));
             }
-            (format!("insert into {table} values {}", sql.join(", ")), Statement::Insert { table, rows })
+            (
+                format!("insert into {table} values {}", sql.join(", ")),
+                Statement::Insert { table, rows },
+            )
         }
         _ => {
             let mut items = Vec::new();
@@ -307,7 +483,12 @@ fn statement(rng: &mut Rng) -> (String, Statement) {
                         sql.push("*".to_string());
                     }
                     1 => {
-                        let all = [(Aggregate::Count, "count"), (Aggregate::Sum, "sum"), (Aggregate::Min, "min"), (Aggregate::Max, "max")];
+                        let all = [
+                            (Aggregate::Count, "count"),
+                            (Aggregate::Sum, "sum"),
+                            (Aggregate::Min, "min"),
+                            (Aggregate::Max, "max"),
+                        ];
                         let (of, word) = *rng.pick(&all);
                         let column = rng.bool().then(|| rng.pick(&NAMES).to_string());
                         sql.push(format!("{word}({})", column.as_deref().unwrap_or("*")));
@@ -318,7 +499,10 @@ fn statement(rng: &mut Rng) -> (String, Statement) {
                         // those names are checked elsewhere
                         let name = rng.pick(&NAMES).to_string();
                         sql.push(name.clone());
-                        items.push(Item::Expr { expr: col(&name), name });
+                        items.push(Item::Expr {
+                            expr: col(&name),
+                            name,
+                        });
                     }
                 }
             }
@@ -331,16 +515,33 @@ fn statement(rng: &mut Rng) -> (String, Statement) {
             if let Some(g) = &group_by {
                 text.push_str(&format!(" group by {g}"));
             }
-            let order_by = rng.bool().then(|| OrderBy { column: rng.pick(&NAMES).to_string(), descending: rng.bool() });
+            let order_by = rng.bool().then(|| OrderBy {
+                column: rng.pick(&NAMES).to_string(),
+                descending: rng.bool(),
+            });
             if let Some(o) = &order_by {
-                let direction = if o.descending { " desc" } else { *rng.pick(&["", " asc"]) };
+                let direction = if o.descending {
+                    " desc"
+                } else {
+                    *rng.pick(&["", " asc"])
+                };
                 text.push_str(&format!(" order by {}{direction}", o.column));
             }
             let limit = rng.bool().then(|| rng.below(100) as u64);
             if let Some(n) = limit {
                 text.push_str(&format!(" limit {n}"));
             }
-            (text, Statement::Select(Select { items, table, filter, group_by, order_by, limit }))
+            (
+                text,
+                Statement::Select(Select {
+                    items,
+                    table,
+                    filter,
+                    group_by,
+                    order_by,
+                    limit,
+                }),
+            )
         }
     }
 }
@@ -365,13 +566,21 @@ fn a_statement_cut_short_is_whole_or_stops_too_early() {
         let (sql, _) = statement(&mut rng);
         // cut at a space outside any text
         let mut quoted = false;
-        let cuts: Vec<usize> = sql.char_indices().filter(|&(_, c)| {
-            quoted ^= c == '\'';
-            !quoted && c == ' '
-        }).map(|(i, _)| i).collect();
+        let cuts: Vec<usize> = sql
+            .char_indices()
+            .filter(|&(_, c)| {
+                quoted ^= c == '\'';
+                !quoted && c == ' '
+            })
+            .map(|(i, _)| i)
+            .collect();
         let cut = &sql[..*rng.pick(&cuts)];
         if let Err(e) = parse(cut) {
-            check!(format!("{cut:?}"), (e.problem, e.start, e.end), (Problem::Unexpected, cut.len(), cut.len()));
+            check!(
+                format!("{cut:?}"),
+                (e.problem, e.start, e.end),
+                (Problem::Unexpected, cut.len(), cut.len())
+            );
         }
     }
 }
@@ -385,10 +594,18 @@ fn split(operands: &[i64], ops: &[(Op, &str)]) -> E {
         Op::Mul | Op::Div => 6,
         _ => 4,
     };
-    let weakest = ops.iter().enumerate().rev().min_by_key(|(_, o)| strength(o.0));
+    let weakest = ops
+        .iter()
+        .enumerate()
+        .rev()
+        .min_by_key(|(_, o)| strength(o.0));
     match weakest {
         None => int(operands[0]),
-        Some((at, &(op, _))) => bin(op, split(&operands[..=at], &ops[..at]), split(&operands[at + 1..], &ops[at + 1..])),
+        Some((at, &(op, _))) => bin(
+            op,
+            split(&operands[..=at], &ops[..at]),
+            split(&operands[at + 1..], &ops[at + 1..]),
+        ),
     }
 }
 
@@ -410,12 +627,22 @@ fn random_chains_without_brackets() {
 #[test]
 fn any_text_at_all() {
     let mut rng = Rng::new(18204);
-    let bits = ["select", "from", "where", "insert", "into", "values", "create", "table", "(", ")", ",", "*", "-", "=", "'", "''", " ", " ", "a", "1", "not", "is", "null", "é", "!", "<", ">", ";", "count", "order", "by", "limit"];
+    let bits = [
+        "select", "from", "where", "insert", "into", "values", "create", "table", "(", ")", ",",
+        "*", "-", "=", "'", "''", " ", " ", "a", "1", "not", "is", "null", "é", "!", "<", ">", ";",
+        "count", "order", "by", "limit",
+    ];
     for _ in 0..5000 {
         let len = rng.below(14);
-        let sql: String = (0..len).map(|_| *rng.pick(&bits)).collect::<Vec<_>>().join(if rng.bool() { " " } else { "" });
+        let sql: String = (0..len)
+            .map(|_| *rng.pick(&bits))
+            .collect::<Vec<_>>()
+            .join(if rng.bool() { " " } else { "" });
         if let Err(e) = parse(&sql) {
-            let inside = e.start <= e.end && e.end <= sql.len() && sql.is_char_boundary(e.start) && sql.is_char_boundary(e.end);
+            let inside = e.start <= e.end
+                && e.end <= sql.len()
+                && sql.is_char_boundary(e.start)
+                && sql.is_char_boundary(e.end);
             check!(format!("{sql:?} points inside the text"), inside, true);
         }
     }

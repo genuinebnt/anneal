@@ -53,7 +53,10 @@ fn count_through(rx: &Receiver<()>, expected: usize) -> usize {
 #[allow(dead_code, unused_imports)]
 fn read(script: &mut Script, size: usize) -> Result<Vec<u8>, ErrorKind> {
     let mut buf = vec![0u8; size];
-    script.read(&mut buf).map(|n| buf[..n].to_vec()).map_err(|e| e.kind())
+    script
+        .read(&mut buf)
+        .map(|n| buf[..n].to_vec())
+        .map_err(|e| e.kind())
 }
 
 #[allow(dead_code, unused_imports)]
@@ -86,7 +89,11 @@ fn release_zero_lets_nobody_through() {
     let through = walker(&gate);
     gate.wait_for_arrivals(1, PATIENCE);
     gate.release(0);
-    check!("nobody", through.recv_timeout(Duration::from_millis(100)).is_err(), true);
+    check!(
+        "nobody",
+        through.recv_timeout(Duration::from_millis(100)).is_err(),
+        true
+    );
     gate.release(1);
     check!("one", through.recv_timeout(PATIENCE).is_ok(), true);
 }
@@ -114,7 +121,14 @@ fn waiting_returns_as_soon_as_the_arrival_happens() {
     let began = Instant::now();
     let got = gate.wait_for_arrivals(1, Duration::from_secs(8));
     check!("arrived", got, true);
-    check!(format!("returned after {:?}, long before the 8 s timeout", began.elapsed()), began.elapsed() < Duration::from_secs(4), true);
+    check!(
+        format!(
+            "returned after {:?}, long before the 8 s timeout",
+            began.elapsed()
+        ),
+        began.elapsed() < Duration::from_secs(4),
+        true
+    );
     gate.open();
     t.join().unwrap();
 }
@@ -125,9 +139,21 @@ fn too_few_arrivals_is_false_after_the_full_timeout() {
     gate.open();
     gate.pass();
     let began = Instant::now();
-    check!("one of two", gate.wait_for_arrivals(2, Duration::from_millis(100)), false);
-    check!("waited the whole time", began.elapsed() >= Duration::from_millis(100), true);
-    check!("one of one", gate.wait_for_arrivals(1, Duration::ZERO), true);
+    check!(
+        "one of two",
+        gate.wait_for_arrivals(2, Duration::from_millis(100)),
+        false
+    );
+    check!(
+        "waited the whole time",
+        began.elapsed() >= Duration::from_millis(100),
+        true
+    );
+    check!(
+        "one of one",
+        gate.wait_for_arrivals(1, Duration::ZERO),
+        true
+    );
 }
 
 #[test]
@@ -135,9 +161,17 @@ fn clones_share_the_gate() {
     let gate = Gate::new();
     let other = gate.clone();
     let through = walker(&gate);
-    check!("seen through the clone", other.wait_for_arrivals(1, PATIENCE), true);
+    check!(
+        "seen through the clone",
+        other.wait_for_arrivals(1, PATIENCE),
+        true
+    );
     other.open();
-    check!("opened through the clone", through.recv_timeout(PATIENCE).is_ok(), true);
+    check!(
+        "opened through the clone",
+        through.recv_timeout(PATIENCE).is_ok(),
+        true
+    );
 }
 
 #[test]
@@ -153,7 +187,10 @@ fn stepping_one_at_a_time() {
     });
     for i in 0..200 {
         assert!(gate.wait_for_arrivals(i + 1, PATIENCE), "arrival {i}");
-        assert!(rx.try_recv().is_err(), "step {i} ran before it was released");
+        assert!(
+            rx.try_recv().is_err(),
+            "step {i} ran before it was released"
+        );
         gate.release(1);
         check!("the released step", rx.recv_timeout(PATIENCE).ok(), Some(i));
     }
@@ -163,27 +200,43 @@ fn stepping_one_at_a_time() {
 #[test]
 fn an_empty_data_event_is_not_the_end() {
     let mut s = Script::new(vec![data(""), data("x"), data("")]);
-    check!("x then end", (read(&mut s, 8), read(&mut s, 8)), (Ok(b"x".to_vec()), Ok(vec![])));
+    check!(
+        "x then end",
+        (read(&mut s, 8), read(&mut s, 8)),
+        (Ok(b"x".to_vec()), Ok(vec![]))
+    );
 }
 
 #[test]
 fn events_are_not_merged() {
     let mut s = Script::new(vec![data("ab"), data("cd")]);
-    check!("one event per read", (read(&mut s, 100), read(&mut s, 100)), (Ok(b"ab".to_vec()), Ok(b"cd".to_vec())));
+    check!(
+        "one event per read",
+        (read(&mut s, 100), read(&mut s, 100)),
+        (Ok(b"ab".to_vec()), Ok(b"cd".to_vec()))
+    );
 }
 
 #[test]
 fn the_end_stays() {
     let mut s = Script::new(vec![data("a"), Event::End, data("never")]);
     let got = (read(&mut s, 8), read(&mut s, 8), read(&mut s, 8));
-    check!("a, end, end", got, (Ok(b"a".to_vec()), Ok(vec![]), Ok(vec![])));
+    check!(
+        "a, end, end",
+        got,
+        (Ok(b"a".to_vec()), Ok(vec![]), Ok(vec![]))
+    );
 }
 
 #[test]
 fn an_empty_buffer_takes_nothing() {
     let mut s = Script::new(vec![Event::Quiet, data("a")]);
     check!("empty buffer", read(&mut s, 0), Ok(vec![]));
-    check!("the quiet is still there", read(&mut s, 4), Err(ErrorKind::WouldBlock));
+    check!(
+        "the quiet is still there",
+        read(&mut s, 4),
+        Err(ErrorKind::WouldBlock)
+    );
 }
 
 #[test]
@@ -198,7 +251,11 @@ fn unread_counts_the_bytes_left() {
 fn limited_writes() {
     let mut s = Script::new(vec![]);
     s.limit_writes(3);
-    check!("one call", s.write(b"abcdefgh").map_err(|e| e.kind()), Ok(3));
+    check!(
+        "one call",
+        s.write(b"abcdefgh").map_err(|e| e.kind()),
+        Ok(3)
+    );
     s.write_all(b"12345678").unwrap();
     s.flush().unwrap();
     check!("all of it", s.written().to_vec(), b"abc12345678".to_vec());

@@ -192,7 +192,7 @@ pub extern "C" fn cookbook_exported_add(a: i32, b: i32) -> i32 {
 }
 fn unsafe_extern() {
     assert_eq!(abs(-9), 9); // no unsafe block needed
-    let s = c"flowforge";
+    let s = c"workflows";
     assert_eq!(unsafe { strlen(s.as_ptr()) }, 9);
     assert_eq!(cookbook_exported_add(2, 3), 5);
 }

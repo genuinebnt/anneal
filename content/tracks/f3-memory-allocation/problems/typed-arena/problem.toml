@@ -30,3 +30,7 @@ text = "Do not implement `Drop` yourself: the field's own drop glue drops every 
 explanation = "`typed-arena` is exactly this (plus `iter_mut` and `alloc_extend`); `bumpalo` generalises it to mixed types by handing out bytes from one bump pointer. Arenas win when many objects share one lifetime: an AST per compilation, a request's scratch data, a graph. Allocation is a pointer bump, deallocation is free, locality is good, and `&'a` references make cyclic structures expressible in safe code."
 time = "O(1) amortised per alloc"
 space = "O(n) plus up to 2x slack in the last chunk"
+
+[miri]
+tests = ["miri_old_references_stay_usable_while_allocating", "miri_values_freed_with_the_arena"]
+seeds = 1

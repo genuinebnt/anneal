@@ -14,7 +14,6 @@ use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-const BIN: &str = env!("CARGO_BIN_EXE_pebble-tools");
 const T: Duration = Duration::from_secs(30);
 const URI: &str = "file:///stdio/t.peb";
 
@@ -34,11 +33,16 @@ struct Lsp {
     rx: Receiver<Result<Value, String>>,
     notes: Vec<Value>,
     next_id: i64,
+    /// dropped after `Drop::drop` has killed and reaped the child (see `PinnedBin`)
+    _bin: common::PinnedBin,
 }
 
 impl Lsp {
     fn start() -> Lsp {
-        let mut child = Command::new(BIN)
+        // a private link, not CARGO_BIN_EXE itself: another cargo run can delete that path
+        // (see PinnedBin). It lives as long as the child.
+        let bin = common::PinnedBin::new();
+        let mut child = Command::new(bin.path())
             .arg("lsp")
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
@@ -96,6 +100,7 @@ impl Lsp {
             rx,
             notes: vec![],
             next_id: 1,
+            _bin: bin,
         }
     }
 
@@ -302,7 +307,7 @@ fn exit_without_shutdown_is_code_one_and_eof_does_not_hang() {
 /// Collect the exact bytes of a whole session so it can be replayed with any chunking.
 fn session_bytes() -> Vec<u8> {
     let td = json!({"uri": URI});
-    let msgs = vec![
+    let msgs = [
         json!({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"capabilities": {}}}),
         json!({"jsonrpc": "2.0", "method": "initialized", "params": {}}),
         json!({"jsonrpc": "2.0", "method": "textDocument/didOpen", "params": {"textDocument": {"uri": URI, "languageId": "pebble", "version": 1, "text": DOC}}}),

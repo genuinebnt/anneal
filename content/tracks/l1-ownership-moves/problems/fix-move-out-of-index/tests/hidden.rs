@@ -35,19 +35,31 @@ fn take_first_no_copy() {
     let mut q = Queue::new("q", vec!["moved".to_string()]);
     let ptr = q.items[0].as_ptr();
     let (s, n) = allocs(|| q.take_first());
-    check!(r#"take_first returns the item's own String"#, (s.as_ptr() == ptr, n), (true, 0));
+    check!(
+        r#"take_first returns the item's own String"#,
+        (s.as_ptr() == ptr, n),
+        (true, 0)
+    );
 }
 
 #[test]
 fn take_first_twice() {
     let mut q = Queue::new("q", vec!["a".to_string()]);
-    check!(r#"take_first twice on ["a"]"#, (q.take_first(), q.take_first(), q.items.len()), (String::from("a"), String::new(), 1));
+    check!(
+        r#"take_first twice on ["a"]"#,
+        (q.take_first(), q.take_first(), q.items.len()),
+        (String::from("a"), String::new(), 1)
+    );
 }
 
 #[test]
 fn start_next_on_empty() {
     let mut q = Queue::new("q", vec!["only".to_string()]);
-    check!(r#"no items: start_next with a current job"#, (q.start_next(), q.start_next(), q.current), (None, Some("only".to_string()), None));
+    check!(
+        r#"no items: start_next with a current job"#,
+        (q.start_next(), q.start_next(), q.current),
+        (None, Some("only".to_string()), None)
+    );
 }
 
 #[test]
@@ -56,13 +68,21 @@ fn start_next_no_copy() {
     q.start_next();
     let ptr = q.current.as_ref().unwrap().as_ptr();
     let (prev, n) = allocs(|| q.start_next());
-    check!(r#"the previous job comes back as the same String"#, (prev.map(|s| s.as_ptr() == ptr), n), (Some(true), 0));
+    check!(
+        r#"the previous job comes back as the same String"#,
+        (prev.map(|s| s.as_ptr() == ptr), n),
+        (Some(true), 0)
+    );
 }
 
 #[test]
 fn finish_without_current() {
     let mut q = Queue::new("q", vec!["a".to_string()]);
-    check!(r#"finish on a fresh queue"#, (q.finish(), q.done.len()), (false, 0));
+    check!(
+        r#"finish on a fresh queue"#,
+        (q.finish(), q.done.len()),
+        (false, 0)
+    );
 }
 
 #[test]
@@ -74,7 +94,11 @@ fn drain_done_no_copy() {
     }
     let ptr = q.done.as_ptr();
     let (v, n) = allocs(|| q.drain_done());
-    check!(r#"drain_done hands over the same Vec"#, (v.as_ptr() == ptr, n, q.done.capacity()), (true, 0, 0));
+    check!(
+        r#"drain_done hands over the same Vec"#,
+        (v.as_ptr() == ptr, n, q.done.capacity()),
+        (true, 0, 0)
+    );
 }
 
 #[test]
@@ -83,7 +107,11 @@ fn swap_items_no_copy() {
     let mut b = Queue::new("q", vec!["2".to_string(), "3".to_string()]);
     let (pa, pb) = (a.items.as_ptr(), b.items.as_ptr());
     let (_, n) = allocs(|| a.swap_items(&mut b));
-    check!(r#"swap_items moves the buffers"#, (a.items.as_ptr() == pb, b.items.as_ptr() == pa, n), (true, true, 0));
+    check!(
+        r#"swap_items moves the buffers"#,
+        (a.items.as_ptr() == pb, b.items.as_ptr() == pa, n),
+        (true, true, 0)
+    );
 }
 
 #[test]
@@ -93,7 +121,11 @@ fn swap_keeps_done() {
     a.finish();
     let mut b = Queue::new("q", vec!["y".to_string()]);
     a.swap_items(&mut b);
-    check!(r#"swap_items leaves done lists alone"#, (a.done, b.done), (vec!["x".to_string()], Vec::<String>::new()));
+    check!(
+        r#"swap_items leaves done lists alone"#,
+        (a.done, b.done),
+        (vec!["x".to_string()], Vec::<String>::new())
+    );
 }
 
 #[test]
@@ -103,7 +135,8 @@ fn random_vs_model() {
         let n = rng.below(5);
         let items: Vec<String> = (0..n).map(|i| format!("j{i}")).collect();
         let mut q = Queue::new("q", items.clone());
-        let (mut m_items, mut m_current, mut m_done): (Vec<String>, Option<String>, Vec<String>) = (items, None, Vec::new());
+        let (mut m_items, mut m_current, mut m_done): (Vec<String>, Option<String>, Vec<String>) =
+            (items, None, Vec::new());
         let mut ops = Vec::new();
         for _ in 0..rng.below(10) {
             match rng.below(4) {
@@ -131,10 +164,18 @@ fn random_vs_model() {
                 }
                 _ => {
                     ops.push("drain_done");
-                    check!(format!("{ops:?}"), q.drain_done(), std::mem::take(&mut m_done));
+                    check!(
+                        format!("{ops:?}"),
+                        q.drain_done(),
+                        std::mem::take(&mut m_done)
+                    );
                 }
             }
-            check!(format!("{ops:?}, state"), (&q.items, &q.current, &q.done), (&m_items, &m_current, &m_done));
+            check!(
+                format!("{ops:?}, state"),
+                (&q.items, &q.current, &q.done),
+                (&m_items, &m_current, &m_done)
+            );
         }
     }
 }

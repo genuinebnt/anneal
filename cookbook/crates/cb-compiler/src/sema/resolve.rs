@@ -2,7 +2,7 @@
 //!
 //! Pass 1 gives every item a [`DefId`] and fills the type and value namespaces.
 //! Pass 2 lowers declared types (`ast::Type` -> [`Ty`]) into signatures, struct
-//! and enum layouts. Local names are resolved while checking bodies (`check.rs`),
+//! and enum layouts. Local names are resolved while checking bodies (`check/`),
 //! which lets resolution and inference share one scope stack.
 
 use super::check::{Checker, FnSig};

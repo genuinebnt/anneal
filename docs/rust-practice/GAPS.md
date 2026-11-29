@@ -1921,7 +1921,7 @@ Source is the file under `cookbook/` (or the guide page) the idea comes from. Al
 |---|---|---|---|---|---|---|---|
 | `y16-distance-kernels` | Distance kernels the compiler vectorises | make it fit a budget | hard | autovectorisation | `examples/search_vectors/vector_distance_kernels_simd.rs` | - | proposed |
 | `y16-greedy-graph-search` | Best-first search on a proximity graph | implement | hard | HNSW search | `examples/search_vectors/hnsw_lite.rs` | - | proposed |
-| `y16-inode-block-map` | Direct and indirect blocks | implement | medium | file mapping | `examples/capstones/toy_filesystem.rs` | - | proposed |
+| `y16-inode-block-map` | Direct and indirect blocks | implement | medium | file mapping | `crates/cb-toy-filesystem/src/bmap.rs` | - | proposed |
 | `y16-ivf-search` | IVF: probe the nearest lists | implement | hard | inverted file | `examples/search_vectors/ivf_flat.rs` | - | proposed |
 | `y16-kd-tree-nearest` | Nearest neighbour with a k-d tree | implement | hard | pruned search | `examples/math_science/spatial_search_structures.rs` | - | proposed |
 | `y16-knn-topk` | Exact nearest neighbours with a bounded heap | implement | medium | top-k | `examples/search_vectors/knn_bruteforce.rs` | - | proposed |

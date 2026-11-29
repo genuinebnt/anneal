@@ -44,7 +44,7 @@ Test strategy: **golden files** (`tests/cases/NAME.src` + `NAME.out`), different
 
 **Goal.** Implement the Lox language (or your own small dynamic language): variables, closures, classes with inheritance, control flow, native functions, and a resolver pass for static scoping.
 **Learn.** AST design with `Box`/arena, environments with `Rc<RefCell<_>>`, closures capturing by reference, resolver pass, runtime errors with line numbers.
-**Read before.** `capstones/toy_language_interpreter`, `language/closures_hof`, `language/smart_pointers`. **During.** `memory/arena_ids`, `language/pattern_matching`, `algorithms/index_graph`.
+**Read before.** `crates/cb-toy-language-interpreter`, `language/closures_hof`, `language/smart_pointers`. **During.** `memory/arena_ids`, `language/pattern_matching`, `algorithms/index_graph`.
 **Milestones.**
 1. Expressions, `print`, global and local variables, blocks.
 2. `if/while/for`, functions, `return`, native `clock()`.

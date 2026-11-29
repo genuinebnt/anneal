@@ -2,7 +2,7 @@
 
 **How to use this page.** Run each recipe (`cargo run --release --example <name>`), then answer "Prove you got it" with a written prediction before touching the code; async bugs hide behind "it seemed to work".
 Do the [S] task right away, the [M] task within a week, and the [A] task as a standalone repo. Every task must end in an assertion, a timing bound with generous margin, or a provoked compile error.
-Use `tokio::time::pause()` (feature `test-util`) for deterministic timing instead of real sleeps wherever you can. FlowForge async stages: attempt your stage first; this page only drills the underlying ideas in other domains.
+Use `tokio::time::pause()` (feature `test-util`) for deterministic timing instead of real sleeps wherever you can. Building a concurrent task executor: attempt it first; this page only drills the underlying ideas in other domains.
 
 ## async_cancel_safety
 

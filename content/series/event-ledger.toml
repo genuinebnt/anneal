@@ -63,7 +63,7 @@ helpful = []
 used_again = ["y71-a-stock-book-in-ink", "y71-open-a-long-history", "y72-the-account-rules", "y72-check-the-books"]
 real_uses = "Event-sourced services, redux-style user interfaces, replayable game logic."
 cookbook = [
-    { level = "related", page = "event-sourced-ledger", note = "decide and evolve for a bank account; read in full.", source = "examples/capstones/event_sourced_ledger.rs", hidden = true },
+    { level = "related", page = "event-sourced-ledger", note = "decide and evolve for a bank account; read in full.", source = "crates/cb-event-sourced-ledger/src/domain.rs", hidden = true },
 ]
 
 [[part]]
@@ -81,7 +81,7 @@ helpful = []
 used_again = ["y72-the-account-rules", "y72-money-on-the-way"]
 real_uses = "Accounting reversals, git revert, refunds."
 cookbook = [
-    { level = "related", page = "event-sourced-ledger", note = "The Reversed event and its rules.", source = "examples/capstones/event_sourced_ledger.rs", hidden = true },
+    { level = "related", page = "event-sourced-ledger", note = "The Reversed event and its rules.", source = "crates/cb-event-sourced-ledger/src/domain.rs", hidden = true },
 ]
 
 [[part]]
@@ -114,7 +114,7 @@ helpful = []
 used_again = ["y72-the-journal"]
 real_uses = "Event stores, message queues with old messages in them, file formats."
 cookbook = [
-    { level = "similar", page = "event-sourced-ledger", note = "upcast and upcast_step: one version step on a serde_json Value. Other shapes and rules.", source = "examples/capstones/event_sourced_ledger.rs", hidden = true },
+    { level = "similar", page = "event-sourced-ledger", note = "upcast and upcast_step: one version step on a serde_json Value. Other shapes and rules.", source = "crates/cb-event-sourced-ledger/src/stored.rs", hidden = true },
 ]
 
 [[part]]
@@ -133,7 +133,7 @@ helpful = []
 used_again = ["y71-the-last-few-seats", "y71-totals-from-a-feed", "y72-the-journal"]
 real_uses = "Event stores, Kafka idempotent producers, ETags on HTTP updates."
 cookbook = [
-    { level = "similar", page = "event-sourced-ledger", note = "MemStore::prepare and the Conflict error. It has no empty-range result and returns owned lines.", source = "examples/capstones/event_sourced_ledger.rs", hidden = true },
+    { level = "similar", page = "event-sourced-ledger", note = "MemStore::prepare and the Conflict error. It has no empty-range result and returns owned lines.", source = "crates/cb-event-sourced-ledger/src/store.rs", hidden = true },
 ]
 
 [[part]]
@@ -154,7 +154,7 @@ helpful = [
 used_again = ["y72-commands-that-collide", "y71-the-same-bad-day"]
 real_uses = "Booking systems, DynamoDB conditional writes, payment retries."
 cookbook = [
-    { level = "similar", page = "event-sourced-ledger", note = "try_commit and execute: conflict and retry with command ids, over an event store.", source = "examples/capstones/event_sourced_ledger.rs", hidden = true },
+    { level = "similar", page = "event-sourced-ledger", note = "try_commit and execute: conflict and retry with command ids, over an event store.", source = "crates/cb-event-sourced-ledger/src/ledger.rs", hidden = true },
 ]
 
 [[part]]
@@ -172,7 +172,7 @@ helpful = []
 used_again = ["y72-commands-that-collide"]
 real_uses = "Snapshots in event stores and Raft, compiled caches, incremental builds."
 cookbook = [
-    { level = "related", page = "event-sourced-ledger", note = "Snapshots kept in memory. They are never checked against a log that changed.", source = "examples/capstones/event_sourced_ledger.rs", hidden = true },
+    { level = "related", page = "event-sourced-ledger", note = "Snapshots kept in memory. They are never checked against a log that changed.", source = "crates/cb-event-sourced-ledger/src/ledger.rs", hidden = true },
 ]
 
 [[part]]
@@ -227,7 +227,7 @@ helpful = []
 used_again = ["y72-the-journal-on-disk"]
 real_uses = "Database recovery, message broker log repair."
 cookbook = [
-    { level = "related", page = "event-sourced-ledger", note = "scan and Tail, over frames of varying length. Its rules need a header checksum this task does not.", source = "examples/capstones/event_sourced_ledger.rs", hidden = true },
+    { level = "related", page = "event-sourced-ledger", note = "scan and Tail, over frames of varying length. Its rules need a header checksum this task does not.", source = "crates/cb-event-sourced-ledger/src/file_store.rs", hidden = true },
 ]
 
 [[part]]
@@ -245,7 +245,7 @@ helpful = []
 used_again = ["y71-notices-that-get-lost", "y72-the-bank-reports", "y72-check-the-books"]
 real_uses = "Read models, search indexes fed from a log, materialised views."
 cookbook = [
-    { level = "similar", page = "event-sourced-ledger", note = "ReadModels: catch_up, rebuild and as_of. It reads its store directly, so it has no repeats or holes.", source = "examples/capstones/event_sourced_ledger.rs", hidden = true },
+    { level = "similar", page = "event-sourced-ledger", note = "ReadModels: catch_up, rebuild and as_of. It reads its store directly, so it has no repeats or holes.", source = "crates/cb-event-sourced-ledger/src/projections.rs", hidden = true },
 ]
 
 [[part]]
@@ -263,7 +263,7 @@ helpful = []
 used_again = ["y72-money-on-the-way"]
 real_uses = "Transactional outbox with Debezium, webhook senders, process managers."
 cookbook = [
-    { level = "similar", page = "event-sourced-ledger", note = "Reactor, Outbox and Consumer. Its relay keeps no safe saved position.", source = "examples/capstones/event_sourced_ledger.rs", hidden = true },
+    { level = "similar", page = "event-sourced-ledger", note = "Reactor, Outbox and Consumer. Its relay keeps no safe saved position.", source = "crates/cb-event-sourced-ledger/src/outbox.rs", hidden = true },
 ]
 
 [[part]]
@@ -283,7 +283,7 @@ helpful = [
 used_again = ["y72-a-day-at-the-bank"]
 real_uses = "FoundationDB-style simulation, loom, model checkers."
 cookbook = [
-    { level = "related", page = "event-sourced-ledger", note = "The simulation: writers whose load and commit are separate steps.", source = "examples/capstones/event_sourced_ledger.rs", hidden = true },
+    { level = "related", page = "event-sourced-ledger", note = "The simulation: writers whose load and commit are separate steps.", source = "crates/cb-event-sourced-ledger/src/sim.rs", hidden = true },
 ]
 
 [[part]]
@@ -315,7 +315,7 @@ prepared_by = ["y71-the-desk-diary", "y71-a-stock-book-in-ink"]
 helpful = []
 real_uses = "The core of any ledger or order system."
 cookbook = [
-    { level = "similar", page = "event-sourced-ledger", note = "decide and evolve. The same events; limits and error order are this task's own.", source = "examples/capstones/event_sourced_ledger.rs", hidden = true },
+    { level = "similar", page = "event-sourced-ledger", note = "decide and evolve. The same events; limits and error order are this task's own.", source = "crates/cb-event-sourced-ledger/src/domain.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -332,7 +332,7 @@ prepared_by = ["l8-import-errors", "f7-wire-format-json", "y71-last-years-record
 helpful = []
 real_uses = "EventStoreDB, Marten, any events table."
 cookbook = [
-    { level = "similar", page = "event-sourced-ledger", note = "Stored, decode, MemStore::prepare and admit. Names and error types differ.", source = "examples/capstones/event_sourced_ledger.rs", hidden = true },
+    { level = "similar", page = "event-sourced-ledger", note = "Stored, decode, MemStore::prepare and admit. Names and error types differ.", source = "crates/cb-event-sourced-ledger/src/stored.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -349,7 +349,7 @@ prepared_by = ["y71-the-last-few-seats", "y71-open-a-long-history"]
 helpful = []
 real_uses = "Command handlers in event-sourced services."
 cookbook = [
-    { level = "similar", page = "event-sourced-ledger", note = "Ledger::try_commit and execute. It uses its own fingerprint and never limits who makes ids.", source = "examples/capstones/event_sourced_ledger.rs", hidden = true },
+    { level = "similar", page = "event-sourced-ledger", note = "Ledger::try_commit and execute. It uses its own fingerprint and never limits who makes ids.", source = "crates/cb-event-sourced-ledger/src/ledger.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -366,7 +366,7 @@ prepared_by = ["y9-kv-store-wal", "y17-append-that-fails", "y71-how-much-to-keep
 helpful = []
 real_uses = "Write-ahead logs in databases and brokers."
 cookbook = [
-    { level = "similar", page = "event-sourced-ledger", note = "frame, scan, recover and FileStore. The same frame; other names and result types.", source = "examples/capstones/event_sourced_ledger.rs", hidden = true },
+    { level = "similar", page = "event-sourced-ledger", note = "frame, scan, recover and FileStore. The same frame; other names and result types.", source = "crates/cb-event-sourced-ledger/src/file_store.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -383,7 +383,7 @@ prepared_by = ["y71-totals-from-a-feed"]
 helpful = []
 real_uses = "Account statements, dashboards, CQRS read sides."
 cookbook = [
-    { level = "similar", page = "event-sourced-ledger", note = "ReadModels. It stores balances as i64.", source = "examples/capstones/event_sourced_ledger.rs", hidden = true },
+    { level = "similar", page = "event-sourced-ledger", note = "ReadModels. It stores balances as i64.", source = "crates/cb-event-sourced-ledger/src/projections.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -400,7 +400,7 @@ prepared_by = ["y71-a-stock-book-in-ink", "y71-notices-that-get-lost"]
 helpful = []
 real_uses = "Sagas, order fulfilment, bank transfers."
 cookbook = [
-    { level = "similar", page = "event-sourced-ledger", note = "Reactor::tick and deliver. It adds seeded duplicate delivery.", source = "examples/capstones/event_sourced_ledger.rs", hidden = true },
+    { level = "similar", page = "event-sourced-ledger", note = "Reactor::tick and deliver. It adds seeded duplicate delivery.", source = "crates/cb-event-sourced-ledger/src/reactor.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -417,7 +417,7 @@ prepared_by = ["y71-the-same-bad-day"]
 helpful = []
 real_uses = "Deterministic simulation tests of storage and queue systems."
 cookbook = [
-    { level = "similar", page = "event-sourced-ledger", note = "Sim. It uses its own random schedule and also runs reports and an outbox.", source = "examples/capstones/event_sourced_ledger.rs", hidden = true },
+    { level = "similar", page = "event-sourced-ledger", note = "Sim. It uses its own random schedule and also runs reports and an outbox.", source = "crates/cb-event-sourced-ledger/src/sim.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -434,7 +434,7 @@ prepared_by = ["y71-the-desk-diary", "y71-totals-from-a-feed", "y5-catch-the-bro
 helpful = []
 real_uses = "Ledger reconciliation, database checkers, Jepsen-style checks."
 cookbook = [
-    { level = "related", page = "event-sourced-ledger", note = "verify() asserts invariants over a finished run. It reports no findings.", source = "examples/capstones/event_sourced_ledger.rs", hidden = true },
+    { level = "related", page = "event-sourced-ledger", note = "verify() asserts invariants over a finished run. It reports no findings.", source = "crates/cb-event-sourced-ledger/src/sim.rs", hidden = true },
 ]
 
 [[revisit]]

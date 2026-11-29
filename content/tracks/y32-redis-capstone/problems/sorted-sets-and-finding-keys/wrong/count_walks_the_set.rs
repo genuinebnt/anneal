@@ -1202,10 +1202,7 @@ impl Engine {
             "ZREM" => {
                 let mut removed = 0;
                 if let Some(set) = self.sorted(&args[1], false)? {
-                    removed = args[2..]
-                        .iter()
-                        .filter(|m| set.remove(m).is_some())
-                        .count();
+                    removed = args[2..].iter().filter(|m| set.remove(m).is_some()).count();
                 }
                 if removed > 0 {
                     self.after_write(&args[1]);
@@ -1244,8 +1241,13 @@ impl Engine {
                     None => (0, 0),
                 };
                 if name == "ZCOUNT" {
-                    let all = self.sorted(&args[1], false)?.map_or_else(Vec::new, |z| z.range(0, z.len()));
-                    let inside = all.iter().filter(|(_, s)| (*s > low.0 || (!low.1 && *s == low.0)) && (*s < high.0 || (!high.1 && *s == high.0)));
+                    let all = self
+                        .sorted(&args[1], false)?
+                        .map_or_else(Vec::new, |z| z.range(0, z.len()));
+                    let inside = all.iter().filter(|(_, s)| {
+                        (*s > low.0 || (!low.1 && *s == low.0))
+                            && (*s < high.0 || (!high.1 && *s == high.0))
+                    });
                     return Ok(Frame::Int(inside.count() as i64));
                 }
                 match self.sorted(&args[1], false)? {

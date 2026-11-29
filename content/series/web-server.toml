@@ -82,7 +82,7 @@ helpful = [
     { id = "c2-bounded-channel", why = "results come back through a channel", reveals_method = false, hidden = true },
 ]
 used_again = ["b7-turn-work-away", "b7-stop-a-listening-server", "b8-many-clients-and-overload"]
-real_uses = "rayon, web server worker pools, background job runners; later the FlowForge executor with a limit."
+real_uses = "rayon, web server worker pools, background job runners; later a workflow executor with a limit."
 cookbook = [
     { level = "related", page = "thread-pool-work-stealing", note = "A work-stealing pool beside a shared-queue pool. Jobs run under catch_unwind, and drop runs the accepted jobs and joins the workers.", hidden = true },
     { level = "related", page = "worker-pool", note = "An async pool with a bounded job queue, a limit on running jobs, panics returned as outcomes and a finish that drains.", hidden = true },
@@ -106,7 +106,7 @@ helpful = [
 used_again = ["b8-many-clients-and-overload", "b8-report-what-is-happening", "b8-shut-down-cleanly"]
 real_uses = "Load shedding in Tomcat, nginx and API gateways; tower::load_shed; any bounded admission queue."
 cookbook = [
-    { level = "similar", page = "mini-http-server-thread-pool", note = "acceptor_loop and worker_loop use the same channel to shed load over sockets. This shows the method.", source = "examples/capstones/mini_http_server_thread_pool.rs", hidden = true },
+    { level = "similar", page = "mini-http-server-thread-pool", note = "acceptor_loop and worker_loop use the same channel to shed load over sockets. This shows the method.", source = "crates/cb-mini-http-server-thread-pool/src/server.rs", hidden = true },
 ]
 
 [[part]]
@@ -165,7 +165,7 @@ used_again = ["b7-bodies-in-chunks", "b8-pieces-and-limits"]
 real_uses = "Every internet-facing parser; request smuggling defences in proxies."
 cookbook = [
     { level = "similar", page = "http1-parser", note = "Limits and smuggling defences. Its rules and error names differ from this task.", hidden = true },
-    { level = "similar", page = "mini-http-server-thread-pool", note = "parse_request. Its checks cut requests at every byte around the line limits. Its rules differ: it accepts chunked bodies and takes only token header names.", source = "examples/capstones/mini_http_server_thread_pool.rs", hidden = true },
+    { level = "similar", page = "mini-http-server-thread-pool", note = "parse_request. Its checks cut requests at every byte around the line limits. Its rules differ: it accepts chunked bodies and takes only token header names.", source = "crates/cb-mini-http-server-thread-pool/src/parser.rs", hidden = true },
 ]
 
 [[part]]
@@ -186,7 +186,7 @@ used_again = ["b8-pieces-and-limits"]
 real_uses = "HTTP chunked uploads, streaming decoders."
 cookbook = [
     { level = "similar", page = "http1-parser", note = "parse_chunked. It also caps the encoded body. Its limits and error cases differ.", hidden = true },
-    { level = "similar", page = "mini-http-server-thread-pool", note = "parse_chunked. It bounds size lines, trailers and the whole encoded body. Its limits and error cases differ from this task.", source = "examples/capstones/mini_http_server_thread_pool.rs", hidden = true },
+    { level = "similar", page = "mini-http-server-thread-pool", note = "parse_chunked. It bounds size lines, trailers and the whole encoded body. Its limits and error cases differ from this task.", source = "crates/cb-mini-http-server-thread-pool/src/parser.rs", hidden = true },
 ]
 
 [[part]]
@@ -206,7 +206,7 @@ helpful = [
 used_again = ["b8-write-responses", "b7-many-requests-one-connection", "b8-serve-one-client"]
 real_uses = "hyper and axum bodies, server-sent events, file downloads, any protocol writer."
 cookbook = [
-    { level = "similar", page = "mini-http-server-thread-pool", note = "write_response frames fixed and streamed bodies and refuses CR or LF in a header. Unlike this task, it accepts a framing header from the caller.", source = "examples/capstones/mini_http_server_thread_pool.rs", hidden = true },
+    { level = "similar", page = "mini-http-server-thread-pool", note = "write_response frames fixed and streamed bodies and refuses CR or LF in a header. Unlike this task, it accepts a framing header from the caller.", source = "crates/cb-mini-http-server-thread-pool/src/response.rs", hidden = true },
     { level = "related", page = "http1-parser", note = "Response::to_bytes writes a body already in memory, plain or chunked. Response::header panics on CR or LF.", hidden = true },
 ]
 
@@ -225,7 +225,7 @@ helpful = []
 used_again = ["b8-routes-and-shared-steps"]
 real_uses = "axum, actix and gateway routers; command dispatch."
 cookbook = [
-    { level = "similar", page = "mini-http-server-thread-pool", note = "Route::matches and Router::dispatch.", source = "examples/capstones/mini_http_server_thread_pool.rs", hidden = true },
+    { level = "similar", page = "mini-http-server-thread-pool", note = "Route::matches and Router::dispatch.", source = "crates/cb-mini-http-server-thread-pool/src/router.rs", hidden = true },
     { level = "related", page = "axum-router-state", note = "A lookup page for the axum library. The series does not use axum, and the page does not show how to match paths yourself.", hidden = true },
 ]
 
@@ -247,7 +247,7 @@ helpful = [
 used_again = ["b8-routes-and-shared-steps"]
 real_uses = "tower layers, axum middleware, job-runner hooks, interceptors."
 cookbook = [
-    { level = "similar", page = "mini-http-server-thread-pool", note = "run_chain and the catch_panic middleware.", source = "examples/capstones/mini_http_server_thread_pool.rs", hidden = true },
+    { level = "similar", page = "mini-http-server-thread-pool", note = "run_chain, and the catch_panic middleware in app.rs.", source = "crates/cb-mini-http-server-thread-pool/src/router.rs", hidden = true },
     { level = "related", page = "tower-service-layer", note = "Layers around a service, built with traits, and why their order matters. Its code has no catch_unwind boundary.", hidden = true },
     { level = "related", page = "std-panic-process-exit-catch", note = "Panics, process exits and child processes. The page folds its panic boundaries and payload reading.", hidden = true },
 ]
@@ -268,7 +268,7 @@ used_again = ["b8-serve-files"]
 real_uses = "Static file servers, archive extraction, upload handling, sandboxes."
 cookbook = [
     { level = "similar", page = "security-pitfalls-secure-coding", note = "fixed_resolve. It refuses any component that is not a plain name; this task has other rules and decodes percent escapes.", hidden = true },
-    { level = "similar", page = "mini-http-server-thread-pool", note = "serve_static and pct_decode. pct_decode takes exactly two hex digits. The file is checked and then opened, which leaves a gap if the folder changes.", source = "examples/capstones/mini_http_server_thread_pool.rs", hidden = true },
+    { level = "similar", page = "mini-http-server-thread-pool", note = "serve_static, and pct_decode in parser.rs. pct_decode takes exactly two hex digits. The file is checked and then opened, which leaves a gap if the folder changes.", source = "crates/cb-mini-http-server-thread-pool/src/static_files.rs", hidden = true },
 ]
 
 [[part]]
@@ -287,7 +287,7 @@ used_again = ["b8-serve-files"]
 real_uses = "CDNs, resumable downloads, video seeking, optimistic concurrency with ETags."
 cookbook = [
     { level = "similar", page = "http-caching-conditional", note = "parse_range. It takes digits only, treats a huge number as very large and handles an empty body.", hidden = true },
-    { level = "similar", page = "mini-http-server-thread-pool", note = "parse_range and the conditional part of serve_static.", source = "examples/capstones/mini_http_server_thread_pool.rs", hidden = true },
+    { level = "similar", page = "mini-http-server-thread-pool", note = "parse_range and the conditional part of serve_static.", source = "crates/cb-mini-http-server-thread-pool/src/static_files.rs", hidden = true },
 ]
 
 [[part]]
@@ -305,7 +305,7 @@ helpful = []
 used_again = ["b8-report-what-is-happening", "b7-stop-a-listening-server"]
 real_uses = "Gauges, tracing spans, lock guards, temporary files."
 cookbook = [
-    { level = "related", page = "mini-http-server-thread-pool", note = "LiveGuard and the Active guard.", source = "examples/capstones/mini_http_server_thread_pool.rs", hidden = true },
+    { level = "related", page = "mini-http-server-thread-pool", note = "LiveGuard, and the Active guard in connection.rs.", source = "crates/cb-mini-http-server-thread-pool/src/server.rs", hidden = true },
 ]
 
 [[part]]
@@ -339,10 +339,10 @@ reuses = "atomics from part 15"
 required = ["c3-atomic-stats"]
 helpful = []
 used_again = ["b8-report-what-is-happening"]
-real_uses = "Prometheus histograms, HdrHistogram, latency SLOs; later FlowForge task timings."
+real_uses = "Prometheus histograms, HdrHistogram, latency SLOs; later task timings in a workflow engine."
 cookbook = [
     { level = "similar", page = "metrics-prometheus-histograms-load-testing", note = "A fixed-bucket Prometheus histogram with inclusive le bounds, plus a load-testing lab.", hidden = true },
-    { level = "similar", page = "mini-http-server-thread-pool", note = "Histogram (log-linear). It has exact counters for the le buckets, covers all of u64 and saturates its sum. Its API differs.", source = "examples/capstones/mini_http_server_thread_pool.rs", hidden = true },
+    { level = "similar", page = "mini-http-server-thread-pool", note = "Histogram (log-linear). It has exact counters for the le buckets, covers all of u64 and saturates its sum. Its API differs.", source = "crates/cb-mini-http-server-thread-pool/src/histogram.rs", hidden = true },
 ]
 
 [[part]]
@@ -363,7 +363,7 @@ used_again = ["b7-stop-a-listening-server", "b8-serve-one-client"]
 real_uses = "Any TCP service or client: databases, proxies, chat, line protocols."
 cookbook = [
     { level = "related", page = "std-net-tcp-udp-ip-addr", note = "A std::net lookup page. Its bounded line reader is folded, and it does not drain unread input before closing.", hidden = true },
-    { level = "similar", page = "mini-http-server-thread-pool", note = "lingering_close and the read loop of serve_connection.", source = "examples/capstones/mini_http_server_thread_pool.rs", hidden = true },
+    { level = "similar", page = "mini-http-server-thread-pool", note = "lingering_close and the read loop of serve_connection.", source = "crates/cb-mini-http-server-thread-pool/src/connection.rs", hidden = true },
 ]
 
 [[part]]
@@ -383,7 +383,7 @@ helpful = [
 used_again = ["b7-clients-that-go-quiet", "b8-keep-connections-open"]
 real_uses = "HTTP keep-alive, Redis and Postgres pipelining."
 cookbook = [
-    { level = "similar", page = "mini-http-server-thread-pool", note = "serve_connection and wants_keep_alive.", source = "examples/capstones/mini_http_server_thread_pool.rs", hidden = true },
+    { level = "similar", page = "mini-http-server-thread-pool", note = "serve_connection, and wants_keep_alive in parser.rs.", source = "crates/cb-mini-http-server-thread-pool/src/connection.rs", hidden = true },
     { level = "related", page = "sans-io-protocol", note = "A protocol written as a state machine without I/O, driven by a simulator, a blocking socket and Tokio.", hidden = true },
 ]
 
@@ -404,7 +404,7 @@ helpful = [
 used_again = ["b8-keep-connections-open", "b8-shut-down-cleanly"]
 real_uses = "Slow-loris defence, idle connection reaping, protocol timers tested with a fake clock."
 cookbook = [
-    { level = "similar", page = "mini-http-server-thread-pool", note = "The timeout branches of serve_connection. The request deadline is checked on every turn, so a dripping client is cut off. It reads the real clock.", source = "examples/capstones/mini_http_server_thread_pool.rs", hidden = true },
+    { level = "similar", page = "mini-http-server-thread-pool", note = "The timeout branches of serve_connection. The request deadline is checked on every turn, so a dripping client is cut off. It reads the real clock.", source = "crates/cb-mini-http-server-thread-pool/src/connection.rs", hidden = true },
     { level = "related", page = "deterministic-simulation-testing", note = "Simulated time on a larger scale: a Raft key-value store with a pretend clock, network and disk.", hidden = true },
 ]
 
@@ -445,7 +445,7 @@ helpful = []
 used_again = ["b8-many-clients-and-overload", "b8-shut-down-cleanly"]
 real_uses = "Testing servers, queues and protocol code; mocks for streams."
 cookbook = [
-    { level = "similar", page = "mini-http-server-thread-pool", note = "Gate and wait_until.", source = "examples/capstones/mini_http_server_thread_pool.rs", hidden = true },
+    { level = "similar", page = "mini-http-server-thread-pool", note = "Gate, and wait_until in src/checks/mod.rs.", source = "crates/cb-mini-http-server-thread-pool/src/app.rs", hidden = true },
     { level = "related", page = "testing-patterns", note = "Table tests, generated inputs, tests of failures and limits, and code that depends on time.", hidden = true },
     { level = "related", page = "deterministic-simulation", note = "A replicated register tested in virtual time from a seed, with replay and shrinking.", hidden = true },
 ]
@@ -523,7 +523,7 @@ blurb = "Understand a single request"
 prepared_by = ["b7-requests-in-pieces", "b7-bad-and-oversized-requests"]
 required = []
 cookbook = [
-    { level = "similar", page = "mini-http-server-thread-pool", note = "The Cookbook server. Shows the complete approach.", source = "examples/capstones/mini_http_server_thread_pool.rs", hidden = true },
+    { level = "similar", page = "mini-http-server-thread-pool", note = "The Cookbook server. Shows the complete approach.", source = "crates/cb-mini-http-server-thread-pool/src/server.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -535,7 +535,7 @@ blurb = "Cope with requests in pieces, and with too much"
 prepared_by = ["b7-bad-and-oversized-requests", "b7-bodies-in-chunks"]
 required = ["b8-read-one-request"]
 cookbook = [
-    { level = "similar", page = "mini-http-server-thread-pool", note = "The Cookbook server. Shows the complete approach.", source = "examples/capstones/mini_http_server_thread_pool.rs", hidden = true },
+    { level = "similar", page = "mini-http-server-thread-pool", note = "The Cookbook server. Shows the complete approach.", source = "crates/cb-mini-http-server-thread-pool/src/server.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -547,7 +547,7 @@ blurb = "Answer in a form clients can read"
 prepared_by = ["b7-send-a-complete-answer"]
 required = ["b8-pieces-and-limits"]
 cookbook = [
-    { level = "similar", page = "mini-http-server-thread-pool", note = "The Cookbook server. Shows the complete approach.", source = "examples/capstones/mini_http_server_thread_pool.rs", hidden = true },
+    { level = "similar", page = "mini-http-server-thread-pool", note = "The Cookbook server. Shows the complete approach.", source = "crates/cb-mini-http-server-thread-pool/src/server.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -559,7 +559,7 @@ blurb = "Send each request to its handler, with shared behaviour"
 prepared_by = ["b7-route-table", "b7-shared-steps"]
 required = ["b8-write-responses"]
 cookbook = [
-    { level = "similar", page = "mini-http-server-thread-pool", note = "The Cookbook server. Shows the complete approach.", source = "examples/capstones/mini_http_server_thread_pool.rs", hidden = true },
+    { level = "similar", page = "mini-http-server-thread-pool", note = "The Cookbook server. Shows the complete approach.", source = "crates/cb-mini-http-server-thread-pool/src/server.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -571,7 +571,7 @@ blurb = "Answer a real client"
 prepared_by = ["b7-talk-over-a-connection"]
 required = ["b8-routes-and-shared-steps"]
 cookbook = [
-    { level = "similar", page = "mini-http-server-thread-pool", note = "The Cookbook server. Shows the complete approach.", source = "examples/capstones/mini_http_server_thread_pool.rs", hidden = true },
+    { level = "similar", page = "mini-http-server-thread-pool", note = "The Cookbook server. Shows the complete approach.", source = "crates/cb-mini-http-server-thread-pool/src/server.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -583,7 +583,7 @@ blurb = "Answer many clients, and say so when full"
 prepared_by = ["b7-turn-work-away", "b7-talk-over-a-connection"]
 required = ["b8-serve-one-client"]
 cookbook = [
-    { level = "similar", page = "mini-http-server-thread-pool", note = "The Cookbook server. Shows the complete approach.", source = "examples/capstones/mini_http_server_thread_pool.rs", hidden = true },
+    { level = "similar", page = "mini-http-server-thread-pool", note = "The Cookbook server. Shows the complete approach.", source = "crates/cb-mini-http-server-thread-pool/src/server.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -595,7 +595,7 @@ blurb = "Serve several requests per connection, within time limits"
 prepared_by = ["b7-many-requests-one-connection", "b7-clients-that-go-quiet"]
 required = ["b8-many-clients-and-overload"]
 cookbook = [
-    { level = "similar", page = "mini-http-server-thread-pool", note = "The Cookbook server. Shows the complete approach.", source = "examples/capstones/mini_http_server_thread_pool.rs", hidden = true },
+    { level = "similar", page = "mini-http-server-thread-pool", note = "The Cookbook server. Shows the complete approach.", source = "crates/cb-mini-http-server-thread-pool/src/server.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -607,7 +607,7 @@ blurb = "Serve files safely"
 prepared_by = ["b7-stay-inside-the-folder", "b7-only-what-the-client-needs"]
 required = ["b8-keep-connections-open"]
 cookbook = [
-    { level = "similar", page = "mini-http-server-thread-pool", note = "The Cookbook server. Shows the complete approach.", source = "examples/capstones/mini_http_server_thread_pool.rs", hidden = true },
+    { level = "similar", page = "mini-http-server-thread-pool", note = "The Cookbook server. Shows the complete approach.", source = "crates/cb-mini-http-server-thread-pool/src/server.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -619,7 +619,7 @@ blurb = "Show what the server is doing"
 prepared_by = ["b7-how-long-requests-take", "l1-raii-span-guard"]
 required = ["b8-serve-files"]
 cookbook = [
-    { level = "similar", page = "mini-http-server-thread-pool", note = "The Cookbook server. Shows the complete approach.", source = "examples/capstones/mini_http_server_thread_pool.rs", hidden = true },
+    { level = "similar", page = "mini-http-server-thread-pool", note = "The Cookbook server. Shows the complete approach.", source = "crates/cb-mini-http-server-thread-pool/src/server.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -631,7 +631,7 @@ blurb = "Finish accepted work, then stop"
 prepared_by = ["b7-stop-a-listening-server", "b7-turn-work-away"]
 required = ["b8-report-what-is-happening"]
 cookbook = [
-    { level = "similar", page = "mini-http-server-thread-pool", note = "The Cookbook server. Shows the complete approach.", source = "examples/capstones/mini_http_server_thread_pool.rs", hidden = true },
+    { level = "similar", page = "mini-http-server-thread-pool", note = "The Cookbook server. Shows the complete approach.", source = "crates/cb-mini-http-server-thread-pool/src/server.rs", hidden = true },
 ]
 
 [[readiness]]

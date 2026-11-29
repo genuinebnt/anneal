@@ -22,7 +22,15 @@ fn shortest_empty_line() {
 
 #[test]
 fn keep_shortest_tie() {
-    check!(r#"slot "ab"; keep_shortest("cd")"#, { let slot = std::cell::Cell::new("ab"); keep_shortest(&slot, "cd"); slot.get() }, "ab");
+    check!(
+        r#"slot "ab"; keep_shortest("cd")"#,
+        {
+            let slot = std::cell::Cell::new("ab");
+            keep_shortest(&slot, "cd");
+            slot.get()
+        },
+        "ab"
+    );
 }
 
 #[test]
@@ -31,7 +39,11 @@ fn apply_custom_fn() {
         s.matches(',').count()
     }
     let s = String::from("a,b,c");
-    check!(r#"apply(a fn counting commas, "a,b,c")"#, apply(commas, &s), 2);
+    check!(
+        r#"apply(a fn counting commas, "a,b,c")"#,
+        apply(commas, &s),
+        2
+    );
 }
 
 #[test]
@@ -41,7 +53,11 @@ fn apply_to_a_literal() {
 
 #[test]
 fn shortest_unicode_bytes() {
-    check!(r#"shortest_line("éé\nabc")"#, shortest_line("éé\nabc"), "abc");
+    check!(
+        r#"shortest_line("éé\nabc")"#,
+        shortest_line("éé\nabc"),
+        "abc"
+    );
 }
 
 #[test]
@@ -56,11 +72,19 @@ fn random_vs_brute_force() {
                 best = Some(l);
             }
         }
-        check!(format!("shortest_line({text:?})"), shortest_line(&text), best.unwrap_or("(none)"));
+        check!(
+            format!("shortest_line({text:?})"),
+            shortest_line(&text),
+            best.unwrap_or("(none)")
+        );
         let mut want: Vec<&str> = text.lines().collect();
         want.push("root");
         want.push("admin");
         check!(format!("all_names({text:?})"), all_names(&text), want);
-        check!(format!("apply(str::len, {text:?})"), apply(str::len, &text), text.len());
+        check!(
+            format!("apply(str::len, {text:?})"),
+            apply(str::len, &text),
+            text.len()
+        );
     }
 }

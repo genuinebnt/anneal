@@ -1,0 +1,22 @@
+[package]
+name = "cb-event-sourced-ledger"
+version = "0.1.0"
+edition = "2024"
+description = "An event-sourced bank ledger: pure decide/evolve, optimistic concurrency, a crash-safe file store, snapshots, upcasting, CQRS read models, a transfer reactor and an outbox, checked by a seeded simulation."
+publish = false
+
+[lib]
+name = "event_sourced_ledger"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+
+# This crate was split from the single example file examples/capstones/event_sourced_ledger.rs. The cookbook's tools
+# (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's address
+# stay the same.
+[package.metadata.cookbook]
+example = "event_sourced_ledger"
+chapter = "capstones"
+study_keep = ["src/demos.rs"]   # the checks run these demos: --blank keeps them

@@ -29,25 +29,52 @@ fn ne(v: Vec<i32>) -> NonEmpty<i32> {
 
 #[test]
 fn first_last_max_are_not_options() {
-    check!(r#"[3, 9, 2]: first, last, max"#, { let v = ne(vec![3, 9, 2]); let (a, b, c): (&i32, &i32, &i32) = (v.first(), v.last(), v.max()); (*a, *b, *c) }, (3, 2, 9));
+    check!(
+        r#"[3, 9, 2]: first, last, max"#,
+        {
+            let v = ne(vec![3, 9, 2]);
+            let (a, b, c): (&i32, &i32, &i32) = (v.first(), v.last(), v.max());
+            (*a, *b, *c)
+        },
+        (3, 2, 9)
+    );
 }
 
 #[test]
 fn pop_never_empties() {
-    check!(r#"[1, 2]: pop three times"#, { let mut v = ne(vec![1, 2]); (v.pop(), v.pop(), v.pop(), v.len(), *v.first()) }, (Some(2), None, None, 1, 1));
+    check!(
+        r#"[1, 2]: pop three times"#,
+        {
+            let mut v = ne(vec![1, 2]);
+            (v.pop(), v.pop(), v.pop(), v.len(), *v.first())
+        },
+        (Some(2), None, None, 1, 1)
+    );
 }
 
 #[test]
 fn try_from_empty() {
-    check!(r#"an empty Vec"#, NonEmpty::<i32>::try_from(Vec::new()), Err(Empty));
+    check!(
+        r#"an empty Vec"#,
+        NonEmpty::<i32>::try_from(Vec::new()),
+        Err(Empty)
+    );
 }
 
 #[test]
 fn round_trip() {
-    check!(r#"vec [4, 5, 6] -> NonEmpty -> map(x * 10) -> into_vec"#, ne(vec![4, 5, 6]).map(|x| x * 10).into_vec(), vec![40, 50, 60]);
+    check!(
+        r#"vec [4, 5, 6] -> NonEmpty -> map(x * 10) -> into_vec"#,
+        ne(vec![4, 5, 6]).map(|x| x * 10).into_vec(),
+        vec![40, 50, 60]
+    );
 }
 
 #[test]
 fn no_default() {
-    check!(r#"is NonEmpty<i32> Default?"#, Probe::<NonEmpty<i32>>::DEFAULT, false);
+    check!(
+        r#"is NonEmpty<i32> Default?"#,
+        Probe::<NonEmpty<i32>>::DEFAULT,
+        false
+    );
 }

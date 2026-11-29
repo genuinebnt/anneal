@@ -1,6 +1,5 @@
 use solution::*;
 
-
 #[test]
 fn the_longest_waiting_gets_the_item() {
     let mut w = Waiting::new();
@@ -29,7 +28,11 @@ fn deadlines() {
     w.park(3, &["a"], None, 'z');
     check!("the next one", w.next_deadline(), Some(10));
     check!("nothing at 9", w.expire(9), vec![]);
-    check!("both at 30, earliest first", w.expire(30), vec![(2, 'y'), (1, 'x')]);
+    check!(
+        "both at 30, earliest first",
+        w.expire(30),
+        vec![(2, 'y'), (1, 'x')]
+    );
     check!("3 waits for ever", (w.next_deadline(), w.len()), (None, 1));
 }
 
@@ -47,6 +50,14 @@ fn cancel() {
 fn one_wait_per_id() {
     let mut w = Waiting::new();
     w.park(1, &["a"], None, 1);
-    check!("a second park is refused", w.park(1, &["b"], Some(0), 2), false);
-    check!("nothing changed", (w.wake("b"), w.expire(10), w.len()), (None, vec![], 1));
+    check!(
+        "a second park is refused",
+        w.park(1, &["b"], Some(0), 2),
+        false
+    );
+    check!(
+        "nothing changed",
+        (w.wake("b"), w.expire(10), w.len()),
+        (None, vec![], 1)
+    );
 }

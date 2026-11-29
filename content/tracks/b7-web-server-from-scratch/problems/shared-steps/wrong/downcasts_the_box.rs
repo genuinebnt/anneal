@@ -32,10 +32,16 @@ fn through(steps: &[Step], handler: Next<'_>, call: &Call) -> Answer {
 
 impl Pipeline {
     pub fn new(handler: impl Fn(&Call) -> Answer + Send + Sync + 'static) -> Pipeline {
-        Pipeline { handler: Box::new(handler), steps: Vec::new() }
+        Pipeline {
+            handler: Box::new(handler),
+            steps: Vec::new(),
+        }
     }
 
-    pub fn wrap(mut self, step: impl Fn(&Call, Next<'_>) -> Answer + Send + Sync + 'static) -> Pipeline {
+    pub fn wrap(
+        mut self,
+        step: impl Fn(&Call, Next<'_>) -> Answer + Send + Sync + 'static,
+    ) -> Pipeline {
         self.steps.push(Box::new(step));
         self
     }
@@ -56,14 +62,19 @@ fn message(payload: &(dyn Any + Send)) -> &str {
     }
 }
 
-pub fn shield(report: impl Fn(&str) + Send + Sync + 'static) -> impl Fn(&Call, Next<'_>) -> Answer + Send + Sync + 'static {
+pub fn shield(
+    report: impl Fn(&str) + Send + Sync + 'static,
+) -> impl Fn(&Call, Next<'_>) -> Answer + Send + Sync + 'static {
     move |call, next| {
         // the closure only reads `call` and `next`; no half-updated value of ours is seen after a panic
         match catch_unwind(AssertUnwindSafe(|| next(call))) {
             Ok(answer) => answer,
             Err(payload) => {
                 report(message(&payload));
-                Answer { status: 500, body: "internal error".to_string() }
+                Answer {
+                    status: 500,
+                    body: "internal error".to_string(),
+                }
             }
         }
     }

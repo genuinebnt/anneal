@@ -331,7 +331,7 @@ fn section_env_read() {
     unsafe { env::remove_var(key) };
     assert!(env::var_os(key).is_none());
     // Compile-time environment: baked into the binary.
-    assert_eq!(env!("CARGO_PKG_NAME"), "flowforge-cookbook");
+    assert_eq!(env!("CARGO_PKG_NAME"), "cookbook");
     assert_eq!(option_env!("STD_ENV_COOKBOOK_NOT_AT_BUILD_TIME"), None);
     assert!(!env::consts::OS.is_empty() && !env::consts::ARCH.is_empty());
     println!("3. environment access ok");

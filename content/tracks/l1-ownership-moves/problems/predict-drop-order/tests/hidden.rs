@@ -61,7 +61,11 @@ fn fields_in_declaration_order() {
 #[test]
 fn pair_drops_last() {
     let r = run();
-    check!("the last two drops", (PREDICTED[10], PREDICTED[11]), (r[10], r[11]));
+    check!(
+        "the last two drops",
+        (PREDICTED[10], PREDICTED[11]),
+        (r[10], r[11])
+    );
 }
 
 #[test]

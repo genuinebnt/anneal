@@ -82,7 +82,12 @@ fn spawn(queue: &Arc<Queue>, future: impl Future<Output = ()> + Send + 'static) 
 
 #[allow(dead_code)]
 fn waker_of(probe: &Arc<Probe>) -> Waker {
-    probe.waker.lock().unwrap().clone().expect("the future has been polled")
+    probe
+        .waker
+        .lock()
+        .unwrap()
+        .clone()
+        .expect("the future has been polled")
 }
 
 #[allow(dead_code)]
@@ -106,7 +111,11 @@ fn a_wake_queues_it_again_once() {
     let probe = Arc::new(Probe::default());
     spawn(&queue, probed(&probe));
     assert!(queue.step());
-    check!("polled once, not queued", (n(&probe.polls), queue.len()), (1, 0));
+    check!(
+        "polled once, not queued",
+        (n(&probe.polls), queue.len()),
+        (1, 0)
+    );
     waker_of(&probe).wake_by_ref();
     waker_of(&probe).wake_by_ref();
     waker_of(&probe).wake();
@@ -128,15 +137,18 @@ fn a_wake_during_the_poll_is_not_lost() {
     let queue = Arc::new(Queue::default());
     let polls = Arc::new(AtomicUsize::new(0));
     let p = polls.clone();
-    spawn(&queue, poll_fn(move |cx| {
-        if p.fetch_add(1, Ordering::SeqCst) == 0 {
-            cx.waker().wake_by_ref();
-            cx.waker().wake_by_ref();
-            Poll::Pending
-        } else {
-            Poll::Ready(())
-        }
-    }));
+    spawn(
+        &queue,
+        poll_fn(move |cx| {
+            if p.fetch_add(1, Ordering::SeqCst) == 0 {
+                cx.waker().wake_by_ref();
+                cx.waker().wake_by_ref();
+                Poll::Pending
+            } else {
+                Poll::Ready(())
+            }
+        }),
+    );
     queue.step();
     check!("queued once more", queue.len(), 1);
     queue.step();
@@ -150,7 +162,11 @@ fn ready_drops_the_future_before_run_returns() {
     probe.finish.store(true, Ordering::SeqCst);
     let task = spawn(&queue, probed(&probe));
     queue.step();
-    check!("complete and dropped", (task.is_complete(), probe.dropped.load(Ordering::SeqCst)), (true, true));
+    check!(
+        "complete and dropped",
+        (task.is_complete(), probe.dropped.load(Ordering::SeqCst)),
+        (true, true)
+    );
 }
 
 #[test]

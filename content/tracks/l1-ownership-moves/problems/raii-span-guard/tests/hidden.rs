@@ -1,7 +1,7 @@
 use solution::*;
 
 use std::cell::RefCell;
-use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::panic::{catch_unwind, AssertUnwindSafe};
 
 #[test]
 fn panic_still_exits() {
@@ -10,7 +10,11 @@ fn panic_still_exits() {
         let _s = Span::enter("risky", &log);
         panic!("boom");
     }));
-    check!("a panic inside the span", log.into_inner(), vec!["enter risky", "exit risky"]);
+    check!(
+        "a panic inside the span",
+        log.into_inner(),
+        vec!["enter risky", "exit risky"]
+    );
 }
 
 #[test]
@@ -21,7 +25,11 @@ fn panic_in_nested_spans() {
         let _inner = Span::enter("inner", &log);
         panic!("boom");
     }));
-    check!("a panic inside two spans", log.into_inner(), vec!["enter outer", "enter inner", "exit inner", "exit outer"]);
+    check!(
+        "a panic inside two spans",
+        log.into_inner(),
+        vec!["enter outer", "enter inner", "exit inner", "exit outer"]
+    );
 }
 
 #[test]
@@ -30,7 +38,11 @@ fn nothing_before_the_drop() {
     let s = Span::enter("held", &log);
     let before = log.borrow().clone();
     drop(s);
-    check!("the log while the span is alive", before, vec!["enter held"]);
+    check!(
+        "the log while the span is alive",
+        before,
+        vec!["enter held"]
+    );
 }
 
 #[test]
@@ -41,7 +53,11 @@ fn explicit_drop_exits_early() {
         drop(a);
         let _b = Span::enter("b", &log);
     }
-    check!("drop(a), then enter b", log.into_inner(), vec!["enter a", "exit a", "enter b", "exit b"]);
+    check!(
+        "drop(a), then enter b",
+        log.into_inner(),
+        vec!["enter a", "exit a", "enter b", "exit b"]
+    );
 }
 
 fn take(_s: Span<'_>) {}
@@ -54,7 +70,11 @@ fn moved_span_exits_where_it_ends() {
         take(s);
         let _after = Span::enter("after", &log);
     }
-    check!("span moved into a function that drops it", log.into_inner(), vec!["enter moved", "exit moved", "enter after", "exit after"]);
+    check!(
+        "span moved into a function that drops it",
+        log.into_inner(),
+        vec!["enter moved", "exit moved", "enter after", "exit after"]
+    );
 }
 
 #[test]
@@ -66,14 +86,29 @@ fn finish_in_a_loop() {
             s.finish("skipped");
         }
     }
-    check!("x dropped, y finished, z dropped", log.into_inner(), vec!["enter x", "exit x", "enter y", "exit y: skipped", "enter z", "exit z"]);
+    check!(
+        "x dropped, y finished, z dropped",
+        log.into_inner(),
+        vec![
+            "enter x",
+            "exit x",
+            "enter y",
+            "exit y: skipped",
+            "enter z",
+            "exit z"
+        ]
+    );
 }
 
 #[test]
 fn finish_with_empty_status() {
     let log = RefCell::new(Vec::new());
     Span::enter("e", &log).finish("");
-    check!("finish(\"\")", log.into_inner(), vec!["enter e", "exit e: "]);
+    check!(
+        "finish(\"\")",
+        log.into_inner(),
+        vec!["enter e", "exit e: "]
+    );
 }
 
 #[test]
@@ -84,7 +119,11 @@ fn panic_after_finish() {
         let _b = Span::enter("b", &log);
         panic!("boom");
     }));
-    check!("a finished, then b panics", log.into_inner(), vec!["enter a", "exit a: ok", "enter b", "exit b"]);
+    check!(
+        "a finished, then b panics",
+        log.into_inner(),
+        vec!["enter a", "exit a: ok", "enter b", "exit b"]
+    );
 }
 
 #[test]
@@ -123,6 +162,10 @@ fn random_vs_model() {
                 drop(span);
             }
         }
-        check!(format!("{ops:?}, then the rest in reverse"), log.into_inner(), want);
+        check!(
+            format!("{ops:?}, then the rest in reverse"),
+            log.into_inner(),
+            want
+        );
     }
 }

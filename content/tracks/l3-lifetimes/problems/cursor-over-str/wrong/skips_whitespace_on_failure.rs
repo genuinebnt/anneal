@@ -27,10 +27,16 @@ impl<'a> Cursor<'a> {
         let src = self.src;
         let rest = &src[self.pos..];
         let b = rest.as_bytes();
-        if !b.first().is_some_and(|c| c.is_ascii_alphabetic() || *c == b'_') {
+        if !b
+            .first()
+            .is_some_and(|c| c.is_ascii_alphabetic() || *c == b'_')
+        {
             return None;
         }
-        let len = b.iter().take_while(|c| c.is_ascii_alphanumeric() || **c == b'_').count();
+        let len = b
+            .iter()
+            .take_while(|c| c.is_ascii_alphanumeric() || **c == b'_')
+            .count();
         self.pos += len;
         Some(&rest[..len])
     }

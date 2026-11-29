@@ -1,4 +1,10 @@
+// This bug also trips a deny-by-default clippy lint, and Submit runs clippy first. The lint is allowed
+// here so that `anneal verify` sees a test catch the bug.
+#![allow(clippy::absurd_extreme_comparisons)]
+use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
+use std::io::{self, Write};
 use std::net::SocketAddr;
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -7,9 +13,6 @@ use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::{mpsc, oneshot};
 use tokio::task::{JoinHandle, JoinSet};
 use tokio_util::sync::CancellationToken;
-use std::io::{self, Write};
-use std::path::PathBuf;
-use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
 
 // ===================================================================== the protocol (step 1)
 
@@ -610,7 +613,10 @@ impl<T> Waiting<T> {
         let order = self.parked;
         self.parked += 1;
         for key in keys {
-            self.queues.entry(key.clone()).or_default().insert(order, id);
+            self.queues
+                .entry(key.clone())
+                .or_default()
+                .insert(order, id);
         }
         if let Some(at) = deadline {
             self.deadlines.insert((at, order, id));
@@ -1352,10 +1358,7 @@ impl Engine {
             "ZREM" => {
                 let mut removed = 0;
                 if let Some(set) = self.sorted(&args[1], false)? {
-                    removed = args[2..]
-                        .iter()
-                        .filter(|m| set.remove(m).is_some())
-                        .count();
+                    removed = args[2..].iter().filter(|m| set.remove(m).is_some()).count();
                 }
                 if removed > 0 {
                     self.after_write(&args[1]);
@@ -1702,7 +1705,13 @@ impl Core {
     }
 
     /// BLPOP and BRPOP. `None` means the client now waits.
-    fn blocking_pop(&mut self, id: ClientId, args: &[Vec<u8>], left: bool, now: u64) -> Option<Frame> {
+    fn blocking_pop(
+        &mut self,
+        id: ClientId,
+        args: &[Vec<u8>],
+        left: bool,
+        now: u64,
+    ) -> Option<Frame> {
         // `f64` only checks that the text is a finite number; its value comes from the digits,
         // because in `f64` a tiny timeout such as 1e-400 is 0, which would mean forever
         let finite = std::str::from_utf8(&args[args.len() - 1])
@@ -1759,10 +1768,19 @@ impl Core {
             _ => (false, exponent),
         };
         // a huge exponent only makes the result saturate or round up to 1, so it is capped
-        let exponent = exponent.iter().fold(0i64, |e, &d| (e * 10 + i64::from(d - b'0')).min(1 << 20));
+        let exponent = exponent
+            .iter()
+            .fold(0i64, |e, &d| (e * 10 + i64::from(d - b'0')).min(1 << 20));
         let exponent = if down { -exponent } else { exponent };
-        let point = number.iter().position(|&b| b == b'.').unwrap_or(number.len());
-        let digits: Vec<u64> = number.iter().filter(|&&b| b != b'.').map(|&b| u64::from(b - b'0')).collect();
+        let point = number
+            .iter()
+            .position(|&b| b == b'.')
+            .unwrap_or(number.len());
+        let digits: Vec<u64> = number
+            .iter()
+            .filter(|&&b| b != b'.')
+            .map(|&b| u64::from(b - b'0'))
+            .collect();
         // the first `whole` digits, padded with zeros, are the whole milliseconds
         let whole = point as i64 + exponent + 3;
         let mut millis: u64 = 0;
@@ -1812,10 +1830,7 @@ impl Core {
             Some(limits) => arity_error(&name, args.len(), limits),
             None => check_command(&args),
         };
-        let subscriber = self
-            .clients
-            .get(&id)
-            .is_some_and(|c| c.subscriptions() > 0);
+        let subscriber = self.clients.get(&id).is_some_and(|c| c.subscriptions() > 0);
         let allowed = matches!(
             name.as_str(),
             "SUBSCRIBE" | "UNSUBSCRIBE" | "PSUBSCRIBE" | "PUNSUBSCRIBE" | "PING" | "QUIT"
@@ -2003,7 +2018,13 @@ impl Core {
         }
     }
 
-    fn subscribe(&mut self, id: ClientId, names: &[Vec<u8>], pattern: bool, out: &mut Vec<Delivery>) {
+    fn subscribe(
+        &mut self,
+        id: ClientId,
+        names: &[Vec<u8>],
+        pattern: bool,
+        out: &mut Vec<Delivery>,
+    ) {
         let kind: &[u8] = if pattern { b"psubscribe" } else { b"subscribe" };
         for name in names {
             let Some(client) = self.clients.get_mut(&id) else {
@@ -2544,7 +2565,11 @@ impl<'a> Reader<'a> {
                     }
                     let score = f64::from_bits(bits);
                     let member = self.blob()?;
-                    if score.is_nan() || previous.as_ref().is_some_and(|(s, m)| (*s, m.as_slice()) >= (score, member.as_slice())) {
+                    if score.is_nan()
+                        || previous
+                            .as_ref()
+                            .is_some_and(|(s, m)| (*s, m.as_slice()) >= (score, member.as_slice()))
+                    {
                         return Err(BadSnapshot);
                     }
                     if sorted.insert(&member, score).is_some() {
@@ -2583,7 +2608,13 @@ pub fn decode_snapshot(bytes: &[u8]) -> Result<Core, BadSnapshot> {
         };
         let key = reader.blob()?;
         // keys come in byte order, so each one is larger than the last: that also refuses a key twice
-        if core.engine.map.keys().next_back().is_some_and(|last| *last >= key) {
+        if core
+            .engine
+            .map
+            .keys()
+            .next_back()
+            .is_some_and(|last| *last >= key)
+        {
             return Err(BadSnapshot);
         }
         let value = reader.value(kind)?;

@@ -1,6 +1,6 @@
 //! RECIPE 54 (tooling): a CLI with clap derive: subcommands, flags, enums, validation, and testing arg parsing.
 //! LEVEL: intermediate
-//! Use in: the CLI-client stage, any tool with more than one command.   Run: cargo run --release --example clap_cli
+//! Use in: CLI clients, any tool with more than one command.   Run: cargo run --release --example clap_cli
 //! COMMON USES: every command-line tool: subcommands, flags, validation, completion, testable arg parsing.
 #![allow(dead_code)]
 //!

@@ -1,0 +1,67 @@
+title = "Trie questions in Rust: Concatenated Words and two designs"
+module = "Worked questions"
+module_order = 14
+chapter = "Coding and design questions"
+chapter_order = 2
+order = 723
+kind = "recipe"
+lede = "Which words are built from other words, then two design questions: a search autocomplete system and an in-memory file system."
+level = "advanced"
+code = ["examples/interview/tries_classic_design_questions.rs"]
+
+[[sections]]
+heading = "What is in it"
+body = """
+Concatenated Words is word break run on every word, with a trie of the shorter words. It is the warm-up for the two design questions after it.
+
+The autocomplete system is a state machine: each typed character moves a cursor in the trie, and `#` ends the sentence and records it. The file system is a trie of path parts, where a node is a directory or a file with content.
+
+Concatenated Words is checked against a brute-force word break; the two designs are checked step by step on the LeetCode examples and their edge cases.
+
+- **Q9.** Concatenated Words: which words are built from at least two other words in the list (LeetCode 472). [Hard] [asked: common]
+- **Q10.** Design Search Autocomplete System with an input(c) state machine and an end marker '#' (LeetCode 642). [Hard] [asked: very common]
+- **Q11.** Design an in-memory file system with mkdir, ls, addContentToFile, readContentFromFile (LeetCode 588, a path trie). [Hard] [asked: very common]
+"""
+
+[[sections]]
+heading = "The whole set"
+body = """
+These questions are one part of a set. Read the parts in this order:
+
+- Q1: [Advanced trie questions in Rust: Word Search II](/cookbook/p/tries-advanced-questions)
+- Q2-Q5: [Binary-trie questions in Rust: maximum XOR](/cookbook/p/tries-binary-xor-questions)
+- Q6-Q8: [Trie questions in Rust: many patterns at once](/cookbook/p/tries-bulk-pattern-matching)
+- Q9-Q11: this page
+- Q12-Q14: [Trie questions in Rust: putting words together](/cookbook/p/tries-combining-words)
+- Q15: [Trie questions in Rust: a cache in front of the trie](/cookbook/p/tries-consistent-with-a-cache)
+"""
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+coding interviews (LeetCode 472, 642, 588) and system-design follow-ups: autocomplete state machines, path trees.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>word-break over a trie</li><li>typed-character state machines</li><li>path tries for file systems and routers</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://www.techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition/" target="_blank" rel="noreferrer">https://www.techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition/</a></li><li><a href="https://www.techinterview.org/post/3233463531/trie-interview-patterns-autocomplete/" target="_blank" rel="noreferrer">https://www.techinterview.org/post/3233463531/trie-interview-patterns-autocomplete/</a></li><li><a href="https://rust-unofficial.github.io/too-many-lists/" target="_blank" rel="noreferrer">https://rust-unofficial.github.io/too-many-lists/</a> See also: examples/interview/tries_core_questions.rs (the basics: three trie layouts, wildcards, top-k autocomplete, radix tries)</li></ul>
+"""
+
+[[sources]]
+title = "techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition"
+url = "https://www.techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition/"
+
+[[sources]]
+title = "techinterview.org/post/3233463531/trie-interview-patterns-autocomplete"
+url = "https://www.techinterview.org/post/3233463531/trie-interview-patterns-autocomplete/"
+
+[[sources]]
+title = "rust-unofficial.github.io/too-many-lists"
+url = "https://rust-unofficial.github.io/too-many-lists/"

@@ -3,11 +3,11 @@ module = "Complete projects"
 module_order = 13
 chapter = "Capstones"
 chapter_order = 1
-order = 651
+order = 669
 kind = "capstone"
 lede = "a mini multithreaded HTTP/1.1 server from scratch on std::net (thread pool, keep-alive, pipelining, router, static files)"
 level = "capstone"
-code = ["examples/capstones/mini_http_server_thread_pool.rs"]
+code = ["crates/cb-mini-http-server-thread-pool/src/lib.rs", "crates/cb-mini-http-server-thread-pool/src/main.rs", "crates/cb-mini-http-server-thread-pool/README.md", "crates/cb-mini-http-server-thread-pool/Cargo.toml", "crates/cb-mini-http-server-thread-pool/src/histogram.rs", "crates/cb-mini-http-server-thread-pool/src/parser.rs", "crates/cb-mini-http-server-thread-pool/src/response.rs", "crates/cb-mini-http-server-thread-pool/src/metrics.rs", "crates/cb-mini-http-server-thread-pool/src/router.rs", "crates/cb-mini-http-server-thread-pool/src/static_files.rs", "crates/cb-mini-http-server-thread-pool/src/app.rs", "crates/cb-mini-http-server-thread-pool/src/server.rs", "crates/cb-mini-http-server-thread-pool/src/connection.rs", "crates/cb-mini-http-server-thread-pool/src/tokio_server.rs", "crates/cb-mini-http-server-thread-pool/src/client.rs", "crates/cb-mini-http-server-thread-pool/src/checks/mod.rs", "crates/cb-mini-http-server-thread-pool/src/checks/building_blocks.rs", "crates/cb-mini-http-server-thread-pool/src/checks/main_server.rs", "crates/cb-mini-http-server-thread-pool/src/checks/connections.rs", "crates/cb-mini-http-server-thread-pool/src/checks/overload.rs", "crates/cb-mini-http-server-thread-pool/src/checks/load.rs", "crates/cb-mini-http-server-thread-pool/tests/checks.rs", "crates/cb-mini-http-server-thread-pool/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"

@@ -76,17 +76,25 @@ fn a_late_spawn_wakes_up_the_others() {
 fn own_work_first_through_many_levels() {
     within(10, || {
         let order = Mutex::new(Vec::new());
-        run(1, vec![(1u32, 3u32), (2, 3), (3, 3)], |(root, depth), spawner| {
-            order.lock().unwrap().push(root);
-            if depth > 0 {
-                spawner.spawn((root, depth - 1));
-                spawner.spawn((root, depth - 1));
-            }
-        });
+        run(
+            1,
+            vec![(1u32, 3u32), (2, 3), (3, 3)],
+            |(root, depth), spawner| {
+                order.lock().unwrap().push(root);
+                if depth > 0 {
+                    spawner.spawn((root, depth - 1));
+                    spawner.spawn((root, depth - 1));
+                }
+            },
+        );
         let order = order.into_inner().unwrap();
         let mut grouped = order.clone();
         grouped.dedup();
-        check!("each given job's family runs in one block", grouped, vec![1, 2, 3]);
+        check!(
+            "each given job's family runs in one block",
+            grouped,
+            vec![1, 2, 3]
+        );
         check!("15 jobs per family", order.len(), 45);
     });
 }
@@ -117,9 +125,19 @@ fn random_trees_run_each_job_once() {
                     spawner.spawn(child);
                 }
             });
-            let wrong: Vec<usize> = (0..n).filter(|&i| hits[i].load(Ordering::SeqCst) != 1).collect();
-            check!(format!("round {round}: jobs not handled exactly once"), wrong, Vec::<usize>::new());
-            check!(format!("round {round}: report total"), report.per_worker.iter().sum::<usize>(), n);
+            let wrong: Vec<usize> = (0..n)
+                .filter(|&i| hits[i].load(Ordering::SeqCst) != 1)
+                .collect();
+            check!(
+                format!("round {round}: jobs not handled exactly once"),
+                wrong,
+                Vec::<usize>::new()
+            );
+            check!(
+                format!("round {round}: report total"),
+                report.per_worker.iter().sum::<usize>(),
+                n
+            );
         }
     });
 }
@@ -131,7 +149,14 @@ fn the_report_matches_who_ran_what() {
         let report = run(4, (0..2000u32).collect(), |_, spawner| {
             by_worker[spawner.worker()].fetch_add(1, Ordering::SeqCst);
         });
-        check!("per worker", report.per_worker, by_worker.iter().map(|c| c.load(Ordering::SeqCst)).collect::<Vec<_>>());
+        check!(
+            "per worker",
+            report.per_worker,
+            by_worker
+                .iter()
+                .map(|c| c.load(Ordering::SeqCst))
+                .collect::<Vec<_>>()
+        );
     });
 }
 
@@ -177,7 +202,10 @@ fn a_panic_comes_out_and_nothing_hangs() {
                     }
                 })
             }));
-            assert!(result.is_err(), "run returned normally although a handler panicked");
+            assert!(
+                result.is_err(),
+                "run returned normally although a handler panicked"
+            );
         });
     }
 }
@@ -208,7 +236,11 @@ fn every_job_is_dropped_when_a_handler_panics() {
     });
     check!("panicked", result, true);
     // 50 given, plus one spawned by every given job that was handled
-    assert!(drops.load(Ordering::SeqCst) >= 51, "only {} jobs were dropped", drops.load(Ordering::SeqCst));
+    assert!(
+        drops.load(Ordering::SeqCst) >= 51,
+        "only {} jobs were dropped",
+        drops.load(Ordering::SeqCst)
+    );
     check!("no job is still alive", Arc::strong_count(&drops), 1);
 }
 
@@ -217,7 +249,9 @@ fn borrowed_data_is_allowed() {
     within(10, || {
         let words = ["one".to_string(), "two".to_string()];
         let seen = Mutex::new(0);
-        run(2, words.iter().collect(), |w: &String, _| *seen.lock().unwrap() += w.len());
+        run(2, words.iter().collect(), |w: &String, _| {
+            *seen.lock().unwrap() += w.len()
+        });
         check!("jobs and handler may borrow", *seen.lock().unwrap(), 6);
     });
 }

@@ -27,10 +27,17 @@ struct Script {
 #[allow(dead_code, unused_imports)]
 impl Script {
     fn new(steps: Vec<Step>) -> Script {
-        Script { steps: steps.into(), out: Vec::new(), flushed: 0, reads_after_end: 0 }
+        Script {
+            steps: steps.into(),
+            out: Vec::new(),
+            flushed: 0,
+            reads_after_end: 0,
+        }
     }
     fn replies_seen(&self) -> usize {
-        String::from_utf8_lossy(&self.out[..self.flushed]).matches("HTTP/1.1 ").count()
+        String::from_utf8_lossy(&self.out[..self.flushed])
+            .matches("HTTP/1.1 ")
+            .count()
     }
     fn output(&self) -> String {
         String::from_utf8_lossy(&self.out).into_owned()
@@ -41,12 +48,23 @@ impl Script {
         let mut out = Vec::new();
         let mut rest = output.as_str();
         while !rest.is_empty() {
-            let (head, after) = rest.split_once("\r\n\r\n").unwrap_or_else(|| panic!("incomplete reply: {rest:?}"));
+            let (head, after) = rest
+                .split_once("\r\n\r\n")
+                .unwrap_or_else(|| panic!("incomplete reply: {rest:?}"));
             let status = head.split(' ').nth(1).expect("status");
-            let length: usize = head.lines().find_map(|l| l.strip_prefix("Content-Length: ")).map_or(0, |v| v.parse().unwrap());
-            let connection = head.lines().find_map(|l| l.strip_prefix("Connection: ")).map_or(String::new(), |v| format!(" {v}"));
+            let length: usize = head
+                .lines()
+                .find_map(|l| l.strip_prefix("Content-Length: "))
+                .map_or(0, |v| v.parse().unwrap());
+            let connection = head
+                .lines()
+                .find_map(|l| l.strip_prefix("Connection: "))
+                .map_or(String::new(), |v| format!(" {v}"));
             let body = &after[..length];
-            out.push(format!("{status}{connection}{}{body}", if body.is_empty() { "" } else { " " }));
+            out.push(format!(
+                "{status}{connection}{}{body}",
+                if body.is_empty() { "" } else { " " }
+            ));
             rest = &after[length..];
         }
         out
@@ -60,7 +78,10 @@ impl Read for Script {
             match self.steps.front_mut() {
                 None => {
                     self.reads_after_end += 1;
-                    assert!(self.reads_after_end < 5, "the server keeps reading after the end of the stream");
+                    assert!(
+                        self.reads_after_end < 5,
+                        "the server keeps reading after the end of the stream"
+                    );
                     return Ok(0);
                 }
                 Some(Step::AwaitReplies(n)) => {
@@ -114,7 +135,10 @@ fn get(path: &str) -> String {
 #[allow(dead_code, unused_imports)]
 fn run(steps: Vec<Step>, max: usize) -> (Option<usize>, Vec<String>) {
     let mut script = Script::new(steps);
-    let served = serve(&mut script, max, |r| format!("{}:{}", r.path, String::from_utf8_lossy(&r.body))).ok();
+    let served = serve(&mut script, max, |r| {
+        format!("{}:{}", r.path, String::from_utf8_lossy(&r.body))
+    })
+    .ok();
     (served, script.replies())
 }
 
@@ -125,26 +149,61 @@ fn list(items: &[&str]) -> Vec<String> {
 
 #[test]
 fn http_1_0_closes_by_default() {
-    let got = run(vec![send("GET /a HTTP/1.0\r\n\r\nGET /b HTTP/1.0\r\n\r\n")], 10);
+    let got = run(
+        vec![send("GET /a HTTP/1.0\r\n\r\nGET /b HTTP/1.0\r\n\r\n")],
+        10,
+    );
     check!("plain 1.0", got, (Some(1), list(&["200 close /a:"])));
 }
 
 #[test]
 fn http_1_0_may_ask_to_stay() {
-    let got = run(vec![send("GET /a HTTP/1.0\r\nConnection: Keep-Alive\r\n\r\nGET /b HTTP/1.0\r\n\r\n")], 10);
-    check!("1.0 keep-alive then plain", got, (Some(2), list(&["200 keep-alive /a:", "200 close /b:"])));
+    let got = run(
+        vec![send(
+            "GET /a HTTP/1.0\r\nConnection: Keep-Alive\r\n\r\nGET /b HTTP/1.0\r\n\r\n",
+        )],
+        10,
+    );
+    check!(
+        "1.0 keep-alive then plain",
+        got,
+        (Some(2), list(&["200 keep-alive /a:", "200 close /b:"]))
+    );
 }
 
 #[test]
 fn the_connection_header_is_a_list_in_any_case() {
     for value in ["Close", "upgrade, CLOSE", "keep-alive, close", " close "] {
-        let got = run(vec![send(format!("GET /a HTTP/1.1\r\nConnection: {value}\r\n\r\n"))], 10);
+        let got = run(
+            vec![send(format!(
+                "GET /a HTTP/1.1\r\nConnection: {value}\r\n\r\n"
+            ))],
+            10,
+        );
         check!(value, got, (Some(1), list(&["200 close /a:"])));
     }
-    let got = run(vec![send("GET /a HTTP/1.1\r\nConnection: closed, not-close\r\n\r\n")], 10);
-    check!("other tokens", got, (Some(1), list(&["200 keep-alive /a:"])));
-    let got = run(vec![send("GET /a HTTP/1.1\r\nConnection: te\r\nConnection: close\r\n\r\n")], 10);
-    check!("two Connection headers", got, (Some(1), list(&["200 close /a:"])));
+    let got = run(
+        vec![send(
+            "GET /a HTTP/1.1\r\nConnection: closed, not-close\r\n\r\n",
+        )],
+        10,
+    );
+    check!(
+        "other tokens",
+        got,
+        (Some(1), list(&["200 keep-alive /a:"]))
+    );
+    let got = run(
+        vec![send(
+            "GET /a HTTP/1.1\r\nConnection: te\r\nConnection: close\r\n\r\n",
+        )],
+        10,
+    );
+    check!(
+        "two Connection headers",
+        got,
+        (Some(1), list(&["200 close /a:"]))
+    );
 }
 
 #[test]
@@ -157,41 +216,103 @@ fn the_end_of_the_stream_with_half_a_request() {
 fn a_request_in_single_bytes() {
     let mut steps: Vec<Step> = get("/slow").bytes().map(|b| send([b])).collect();
     steps.push(Step::AwaitReplies(1));
-    check!("byte by byte", run(steps, 10), (Some(1), list(&["200 keep-alive /slow:"])));
+    check!(
+        "byte by byte",
+        run(steps, 10),
+        (Some(1), list(&["200 keep-alive /slow:"]))
+    );
 }
 
 #[test]
 fn a_reply_is_not_held_back_by_the_start_of_the_next_request() {
     let second = get("/b");
-    let got = run(vec![send(get("/a") + &second[..7]), Step::AwaitReplies(1), send(&second[7..]), Step::AwaitReplies(2)], 10);
+    let got = run(
+        vec![
+            send(get("/a") + &second[..7]),
+            Step::AwaitReplies(1),
+            send(&second[7..]),
+            Step::AwaitReplies(2),
+        ],
+        10,
+    );
     check!("one and a half, then the rest", got.0, Some(2));
 }
 
 #[test]
 fn permission_is_given_once_per_request() {
     let head = "POST /p HTTP/1.1\r\nExpect: 100-continue\r\nContent-Length: 3\r\n\r\n";
-    let steps = vec![send(head), Step::AwaitReplies(1), send("a"), send("b"), send("c"), Step::AwaitReplies(2), send(head), Step::AwaitReplies(3), send("xyz"), Step::AwaitReplies(4)];
-    check!("two uploads", run(steps, 10), (Some(2), list(&["100", "200 keep-alive /p:abc", "100", "200 keep-alive /p:xyz"])));
+    let steps = vec![
+        send(head),
+        Step::AwaitReplies(1),
+        send("a"),
+        send("b"),
+        send("c"),
+        Step::AwaitReplies(2),
+        send(head),
+        Step::AwaitReplies(3),
+        send("xyz"),
+        Step::AwaitReplies(4),
+    ];
+    check!(
+        "two uploads",
+        run(steps, 10),
+        (
+            Some(2),
+            list(&[
+                "100",
+                "200 keep-alive /p:abc",
+                "100",
+                "200 keep-alive /p:xyz"
+            ])
+        )
+    );
 }
 
 #[test]
 fn no_permission_needed_when_the_body_came_along() {
-    let got = run(vec![send("POST /p HTTP/1.1\r\nExpect: 100-continue\r\nContent-Length: 2\r\n\r\nhi")], 10);
-    check!("body already here", got, (Some(1), list(&["200 keep-alive /p:hi"])));
+    let got = run(
+        vec![send(
+            "POST /p HTTP/1.1\r\nExpect: 100-continue\r\nContent-Length: 2\r\n\r\nhi",
+        )],
+        10,
+    );
+    check!(
+        "body already here",
+        got,
+        (Some(1), list(&["200 keep-alive /p:hi"]))
+    );
 }
 
 #[test]
 fn invalid_after_good_ones() {
     let got = run(vec![send(get("/a") + "nonsense\r\n\r\n" + &get("/c"))], 10);
-    check!("good, bad, never", got, (Some(1), list(&["200 keep-alive /a:", "400 close bad request"])));
+    check!(
+        "good, bad, never",
+        got,
+        (
+            Some(1),
+            list(&["200 keep-alive /a:", "400 close bad request"])
+        )
+    );
 }
 
 #[test]
 fn interruptions_are_retried_and_other_errors_returned() {
     use std::io::ErrorKind;
-    let got = run(vec![Step::Fail(ErrorKind::Interrupted), send(get("/a")), Step::Fail(ErrorKind::Interrupted), send(get("/b"))], 10);
+    let got = run(
+        vec![
+            Step::Fail(ErrorKind::Interrupted),
+            send(get("/a")),
+            Step::Fail(ErrorKind::Interrupted),
+            send(get("/b")),
+        ],
+        10,
+    );
     check!("interrupted twice", got.0, Some(2));
-    let mut script = Script::new(vec![send(get("/a")), Step::Fail(ErrorKind::ConnectionReset)]);
+    let mut script = Script::new(vec![
+        send(get("/a")),
+        Step::Fail(ErrorKind::ConnectionReset),
+    ]);
     let got = serve(&mut script, 10, |_| String::new()).map_err(|e| e.kind());
     check!("reset", got, Err(ErrorKind::ConnectionReset));
 }
@@ -212,21 +333,35 @@ fn a_failing_write_is_returned() {
             Ok(())
         }
     }
-    let got = serve(&mut NoWrite(Script::new(vec![send(get("/a"))])), 10, |_| "x".into()).map_err(|e| e.kind());
+    let got = serve(&mut NoWrite(Script::new(vec![send(get("/a"))])), 10, |_| {
+        "x".into()
+    })
+    .map_err(|e| e.kind());
     check!("broken pipe", got, Err(io::ErrorKind::BrokenPipe));
 }
 
 #[test]
 fn nothing_is_read_after_the_last_reply() {
-    let mut script = Script::new(vec![send("GET /a HTTP/1.1\r\nConnection: close\r\n\r\n"), Step::Fail(io::ErrorKind::Other)]);
-    check!("returns without reading again", serve(&mut script, 10, |_| String::new()).ok(), Some(1));
+    let mut script = Script::new(vec![
+        send("GET /a HTTP/1.1\r\nConnection: close\r\n\r\n"),
+        Step::Fail(io::ErrorKind::Other),
+    ]);
+    check!(
+        "returns without reading again",
+        serve(&mut script, 10, |_| String::new()).ok(),
+        Some(1)
+    );
 }
 
 #[test]
 fn a_thousand_pipelined_requests() {
     let all: String = (0..1000).map(|i| get(&format!("/{i}"))).collect();
     let got = run(vec![send(all), Step::AwaitReplies(1000)], 5000);
-    check!("1000 replies in order", (got.0, got.1.len(), got.1[999].clone()), (Some(1000), 1000, "200 keep-alive /999:".to_string()));
+    check!(
+        "1000 replies in order",
+        (got.0, got.1.len(), got.1[999].clone()),
+        (Some(1000), 1000, "200 keep-alive /999:".to_string())
+    );
 }
 
 #[test]
@@ -244,11 +379,21 @@ fn random_pipelines_in_random_pieces() {
             let len = rng.below(10);
             let body = rng.string(len, "ab\r\n");
             let version = if one_zero { "HTTP/1.0" } else { "HTTP/1.1" };
-            let header = if token.is_empty() { String::new() } else { format!("Connection: {token}\r\n") };
-            bytes.extend_from_slice(format!("PUT /{i} {version}\r\n{header}Content-Length: {len}\r\n\r\n{body}").as_bytes());
+            let header = if token.is_empty() {
+                String::new()
+            } else {
+                format!("Connection: {token}\r\n")
+            };
+            bytes.extend_from_slice(
+                format!("PUT /{i} {version}\r\n{header}Content-Length: {len}\r\n\r\n{body}")
+                    .as_bytes(),
+            );
             if !done {
                 let keep = token != "close" && (!one_zero || token == "keep-alive") && i + 1 < max;
-                want.push(format!("200 {} /{i}:{body}", if keep { "keep-alive" } else { "close" }));
+                want.push(format!(
+                    "200 {} /{i}:{body}",
+                    if keep { "keep-alive" } else { "close" }
+                ));
                 done = !keep;
             }
         }
@@ -260,6 +405,10 @@ fn random_pipelines_in_random_pieces() {
             at += n;
         }
         let served = want.len();
-        check!(format!("max {max}: {:?}", String::from_utf8_lossy(&bytes)), run(steps, max), (Some(served), want));
+        check!(
+            format!("max {max}: {:?}", String::from_utf8_lossy(&bytes)),
+            run(steps, max),
+            (Some(served), want)
+        );
     }
 }

@@ -1,6 +1,5 @@
 use solution::*;
 
-
 use anneal_prelude::Rng;
 
 #[allow(dead_code)]
@@ -35,7 +34,10 @@ fn seen((hall, used): (Hall, usize)) -> (Vec<Seat>, usize) {
 
 #[allow(dead_code)]
 fn hold(who: &str, ms: u64) -> Command {
-    Command::Hold { who: who.into(), ms }
+    Command::Hold {
+        who: who.into(),
+        ms,
+    }
 }
 #[allow(dead_code)]
 fn buy(who: &str) -> Command {
@@ -47,7 +49,11 @@ fn release(who: &str) -> Command {
 }
 #[allow(dead_code)]
 fn held(seat: usize, who: &str, until: u64) -> Entry {
-    Entry::Change(Effect::Held { seat, who: who.into(), until })
+    Entry::Change(Effect::Held {
+        seat,
+        who: who.into(),
+        until,
+    })
 }
 #[allow(dead_code)]
 fn sold(seat: usize) -> Entry {
@@ -61,37 +67,81 @@ fn freed(seat: usize) -> Entry {
 #[test]
 fn a_hold_is_logged_as_what_it_did() {
     let mut hall = Hall::new(3);
-    check!("the dice choose among free seats", hall.run(&[hold("ann", 50)], 100, &mut High), (vec![Reply::Done(2)], vec![held(2, "ann", 150)]));
-    check!("seat 2", hall.seats()[2].clone(), Seat::Held { who: "ann".into(), until: 150 });
+    check!(
+        "the dice choose among free seats",
+        hall.run(&[hold("ann", 50)], 100, &mut High),
+        (vec![Reply::Done(2)], vec![held(2, "ann", 150)])
+    );
+    check!(
+        "seat 2",
+        hall.seats()[2].clone(),
+        Seat::Held {
+            who: "ann".into(),
+            until: 150
+        }
+    );
 }
 
 #[test]
 fn several_changes_form_one_unit() {
     let mut hall = Hall::new(3);
-    let (replies, log) = hall.run(&[hold("ann", 50), buy("ann"), hold("ann", 5)], 0, &mut First);
-    check!("replies", replies, vec![Reply::Done(0), Reply::Done(0), Reply::Refused]);
-    check!("log", log, vec![Entry::Begin, held(0, "ann", 50), sold(0), Entry::End]);
+    let (replies, log) = hall.run(
+        &[hold("ann", 50), buy("ann"), hold("ann", 5)],
+        0,
+        &mut First,
+    );
+    check!(
+        "replies",
+        replies,
+        vec![Reply::Done(0), Reply::Done(0), Reply::Refused]
+    );
+    check!(
+        "log",
+        log,
+        vec![Entry::Begin, held(0, "ann", 50), sold(0), Entry::End]
+    );
 }
 
 #[test]
 fn a_lapsed_hold_is_freed_first_and_logged() {
     let mut hall = Hall::new(1);
     hall.run(&[hold("ann", 10)], 0, &mut First);
-    check!("bob at 10", hall.run(&[hold("bob", 10)], 10, &mut First), (vec![Reply::Done(0)], vec![Entry::Begin, freed(0), held(0, "bob", 20), Entry::End]));
+    check!(
+        "bob at 10",
+        hall.run(&[hold("bob", 10)], 10, &mut First),
+        (
+            vec![Reply::Done(0)],
+            vec![Entry::Begin, freed(0), held(0, "bob", 20), Entry::End]
+        )
+    );
 }
 
 #[test]
 fn nothing_changed_nothing_logged() {
     let mut hall = Hall::new(1);
-    check!("buy without a hold", hall.run(&[buy("x"), release("x")], 0, &mut First), (vec![Reply::Refused, Reply::Refused], vec![]));
+    check!(
+        "buy without a hold",
+        hall.run(&[buy("x"), release("x")], 0, &mut First),
+        (vec![Reply::Refused, Reply::Refused], vec![])
+    );
 }
 
 #[test]
 fn replay_rebuilds_the_hall() {
     let mut hall = Hall::new(4);
-    let mut log = hall.run(&[hold("ann", 100), hold("bob", 5)], 0, &mut Seeded(Rng::new(1))).1;
+    let mut log = hall
+        .run(
+            &[hold("ann", 100), hold("bob", 5)],
+            0,
+            &mut Seeded(Rng::new(1)),
+        )
+        .1;
     log.extend(hall.run(&[buy("ann")], 50, &mut First).1);
-    check!("replay", Hall::replay(4, &log).map(seen), Ok(seen((hall, log.len()))));
+    check!(
+        "replay",
+        Hall::replay(4, &log).map(seen),
+        Ok(seen((hall, log.len())))
+    );
 }
 
 #[test]

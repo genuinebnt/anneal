@@ -17,14 +17,14 @@ Exit codes: 0 success; 1 input problem (`fmt` of a file with syntax errors, `fmt
 
 | Path | What |
 |------|------|
-| `src/fmt/` | formatter: `doc.rs` (Wadler document algebra + printer), `build.rs` (AST to doc, comment re-attachment), `mod.rs` (API, safety net) |
+| `src/fmt/` | formatter: `doc.rs` (Wadler document algebra + printer), `build/` (AST to doc: `mod.rs` entry point, `comments.rs` re-attachment, `items.rs`, `expr.rs`, `strings.rs`), `mod.rs` (API, safety net) |
 | `src/highlight.rs` | lexical and semantic highlighter; ANSI, HTML, JSON renderers |
 | `src/textmate.rs` | generates the TextMate grammar and VS Code extension files |
-| `src/lsp/` | `transport` (framing), `server` (lifecycle, sync, dispatch), `snapshot` (analysis + UTF-16), `features`, `completion`, `semtok`, `nav` (highlight, selection, call hierarchy), `workspace` + `fuzzy` (workspace symbols) |
+| `src/lsp/` | `transport` (framing), `server` (lifecycle, sync, dispatch), `snapshot` (analysis + UTF-16), `features/` (`hover`, `rename`, `outline`, `assist`, shared helpers in `mod.rs`), `completion`, `semtok`, `nav` (highlight, selection, call hierarchy), `workspace` + `fuzzy` (workspace symbols) |
 | `src/analysis.rs`, `src/eol.rs` | the only module that calls the compiler; line-ending policy |
 | `scripts/` | `lsp_smoke.py`, `nvim_smoke.lua`, `helix_smoke.py` |
 | `editors/` | generated `pebble.tmLanguage.json` and the `vscode/` extension scaffold (no `node_modules` needed to read it) |
-| `tests/` | `fmt.rs`, `fmt_range.rs`, `highlight.rs`, `editors.rs` (+ `vscode/mock.js`; needs `node` for the mock run, skips it with a message otherwise), `lsp.rs`, `lsp_workspace.rs`, `lsp_stdio.rs`, `rename_safety.rs`, `lsp_golden.rs` + `lsp/*.jsonl` |
+| `tests/` | `fmt.rs`, `fmt_range.rs`, `highlight.rs`, `editors.rs` (+ `vscode/mock.js`; needs `node` for the mock run, skips it with a message otherwise), `lsp_lifecycle.rs`, `lsp_sync.rs`, `lsp_features.rs`, `lsp_robustness.rs`, `lsp_fuzzy.rs`, `lsp_workspace.rs`, `lsp_nav.rs`, `lsp_semtok.rs` (fixtures in `common/fixtures.rs`), `lsp_stdio.rs`, `rename_safety.rs`, `lsp_golden.rs` + `lsp/*.jsonl` |
 | `docs/` | `LSP.md`, `FORMATTER.md`, `HIGHLIGHTING.md` |
 
 ## What is tested

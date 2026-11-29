@@ -29,57 +29,138 @@ fn ne(v: Vec<i32>) -> NonEmpty<i32> {
 
 #[test]
 fn single() {
-    check!(r#"NonEmpty::new(7)"#, { let v = NonEmpty::new(7); (*v.first(), *v.last(), *v.max(), v.len()) }, (7, 7, 7, 1));
+    check!(
+        r#"NonEmpty::new(7)"#,
+        {
+            let v = NonEmpty::new(7);
+            (*v.first(), *v.last(), *v.max(), v.len())
+        },
+        (7, 7, 7, 1)
+    );
 }
 
 #[test]
 fn get() {
-    check!(r#"[1, 2, 3]: get 0, 2, 3"#, { let v = ne(vec![1, 2, 3]); (v.get(0).copied(), v.get(2).copied(), v.get(3).copied()) }, (Some(1), Some(3), None));
+    check!(
+        r#"[1, 2, 3]: get 0, 2, 3"#,
+        {
+            let v = ne(vec![1, 2, 3]);
+            (v.get(0).copied(), v.get(2).copied(), v.get(3).copied())
+        },
+        (Some(1), Some(3), None)
+    );
 }
 
 #[test]
 fn max_first_of_ties() {
-    check!(r#"[5, 5, 4]: which 5 is the max?"#, { let v = ne(vec![5, 5, 4]); std::ptr::eq(v.max(), v.first()) }, true);
+    check!(
+        r#"[5, 5, 4]: which 5 is the max?"#,
+        {
+            let v = ne(vec![5, 5, 4]);
+            std::ptr::eq(v.max(), v.first())
+        },
+        true
+    );
 }
 
 #[test]
 fn sort_moves_a_smaller_item_to_the_front() {
-    check!(r#"[5, 3, 9, 1] sorted"#, { let mut v = ne(vec![5, 3, 9, 1]); v.sort(); v.into_vec() }, vec![1, 3, 5, 9]);
+    check!(
+        r#"[5, 3, 9, 1] sorted"#,
+        {
+            let mut v = ne(vec![5, 3, 9, 1]);
+            v.sort();
+            v.into_vec()
+        },
+        vec![1, 3, 5, 9]
+    );
 }
 
 #[test]
 fn sort_keeps_the_front_when_smallest() {
-    check!(r#"[1, 3, 2] sorted"#, { let mut v = ne(vec![1, 3, 2]); v.sort(); v.into_vec() }, vec![1, 2, 3]);
+    check!(
+        r#"[1, 3, 2] sorted"#,
+        {
+            let mut v = ne(vec![1, 3, 2]);
+            v.sort();
+            v.into_vec()
+        },
+        vec![1, 2, 3]
+    );
 }
 
 #[test]
 fn sort_single() {
-    check!(r#"[7] sorted"#, { let mut v = NonEmpty::new(7); v.sort(); v.into_vec() }, vec![7]);
+    check!(
+        r#"[7] sorted"#,
+        {
+            let mut v = NonEmpty::new(7);
+            v.sort();
+            v.into_vec()
+        },
+        vec![7]
+    );
 }
 
 #[test]
 fn into_iter_order() {
-    check!(r#"strings [a, b, c] by value"#, NonEmpty::try_from(vec!["a".to_string(), "b".to_string(), "c".to_string()]).unwrap().into_iter().collect::<Vec<_>>().join(""), "abc");
+    check!(
+        r#"strings [a, b, c] by value"#,
+        NonEmpty::try_from(vec!["a".to_string(), "b".to_string(), "c".to_string()])
+            .unwrap()
+            .into_iter()
+            .collect::<Vec<_>>()
+            .join(""),
+        "abc"
+    );
 }
 
 #[test]
 fn iter_and_split_first() {
-    check!(r#"[1, 2, 3]: iter, split_first"#, { let v = ne(vec![1, 2, 3]); (v.iter().copied().collect::<Vec<_>>(), v.split_first().0.clone(), v.split_first().1.to_vec()) }, (vec![1, 2, 3], 1, vec![2, 3]));
+    check!(
+        r#"[1, 2, 3]: iter, split_first"#,
+        {
+            let v = ne(vec![1, 2, 3]);
+            (
+                v.iter().copied().collect::<Vec<_>>(),
+                v.split_first().0.clone(),
+                v.split_first().1.to_vec(),
+            )
+        },
+        (vec![1, 2, 3], 1, vec![2, 3])
+    );
 }
 
 #[test]
 fn map_changes_type() {
-    check!(r#"[1, 22] map to_string"#, ne(vec![1, 22]).map(|x| x.to_string()).into_vec(), vec!["1".to_string(), "22".to_string()]);
+    check!(
+        r#"[1, 22] map to_string"#,
+        ne(vec![1, 22]).map(|x| x.to_string()).into_vec(),
+        vec!["1".to_string(), "22".to_string()]
+    );
 }
 
 #[test]
 fn push_after_pops() {
-    check!(r#"[1]: pop, push 2, last"#, { let mut v = NonEmpty::new(1); let p = v.pop(); v.push(2); (p, *v.last(), v.len()) }, (None, 2, 2));
+    check!(
+        r#"[1]: pop, push 2, last"#,
+        {
+            let mut v = NonEmpty::new(1);
+            let p = v.pop();
+            v.push(2);
+            (p, *v.last(), v.len())
+        },
+        (None, 2, 2)
+    );
 }
 
 #[test]
 fn try_from_non_empty_is_ok() {
-    check!(r#"vec [0]"#, NonEmpty::try_from(vec![0]).map(|v| v.len()), Ok(1));
+    check!(
+        r#"vec [0]"#,
+        NonEmpty::try_from(vec![0]).map(|v| v.len()),
+        Ok(1)
+    );
 }
 
 #[test]
@@ -116,8 +197,25 @@ fn random_vs_vec_model() {
                 }
             }
             let i = rng.below(model.len() + 1);
-            check!(log.join(", "), (v.len(), *v.first(), *v.last(), *v.max(), v.get(i).copied(), v.iter().copied().collect::<Vec<_>>()),
-                   (model.len(), model[0], model[model.len() - 1], model[max_at], model.get(i).copied(), model.clone()));
+            check!(
+                log.join(", "),
+                (
+                    v.len(),
+                    *v.first(),
+                    *v.last(),
+                    *v.max(),
+                    v.get(i).copied(),
+                    v.iter().copied().collect::<Vec<_>>()
+                ),
+                (
+                    model.len(),
+                    model[0],
+                    model[model.len() - 1],
+                    model[max_at],
+                    model.get(i).copied(),
+                    model.clone()
+                )
+            );
         }
         check!(log.join(", "), v.into_vec(), model);
     }

@@ -28,7 +28,11 @@ fn filter_error_only() {
     f.log(Level::Debug, "a");
     f.log(Level::Info, "b");
     f.log(Level::Warn, "c");
-    check!(r#"LevelFilter(Error); Debug, Info, Warn"#, lines(&r), Vec::<String>::new());
+    check!(
+        r#"LevelFilter(Error); Debug, Info, Warn"#,
+        lines(&r),
+        Vec::<String>::new()
+    );
 }
 
 #[test]
@@ -41,17 +45,32 @@ fn filter_debug_passes_all() {
 #[test]
 fn nested_filters() {
     let r = rec();
-    let l = LevelFilter::new(Level::Info, Box::new(LevelFilter::new(Level::Error, Box::new(r.clone()))));
+    let l = LevelFilter::new(
+        Level::Info,
+        Box::new(LevelFilter::new(Level::Error, Box::new(r.clone()))),
+    );
     l.log(Level::Warn, "w");
     l.log(Level::Error, "e");
-    check!(r#"Filter(Info, Filter(Error)); Warn w, Error e"#, lines(&r), vec!["Error e"]);
+    check!(
+        r#"Filter(Info, Filter(Error)); Warn w, Error e"#,
+        lines(&r),
+        vec!["Error e"]
+    );
 }
 
 #[test]
 fn tee_order() {
     let r = rec();
-    Tee::new(vec![Box::new(PrefixLogger::new("1", Box::new(r.clone()))), Box::new(PrefixLogger::new("2", Box::new(r.clone())))]).log(Level::Warn, "x");
-    check!(r#"Tee[Prefix("1", r), Prefix("2", r)]; Warn x"#, lines(&r), vec!["Warn 1x", "Warn 2x"]);
+    Tee::new(vec![
+        Box::new(PrefixLogger::new("1", Box::new(r.clone()))),
+        Box::new(PrefixLogger::new("2", Box::new(r.clone()))),
+    ])
+    .log(Level::Warn, "x");
+    check!(
+        r#"Tee[Prefix("1", r), Prefix("2", r)]; Warn x"#,
+        lines(&r),
+        vec!["Warn 1x", "Warn 2x"]
+    );
 }
 
 #[test]
@@ -68,14 +87,22 @@ fn arc_forwards_flush() {
     let shared = Arc::new(Tee::new(vec![Box::new(r.clone())]));
     let l = PrefixLogger::new("x", Box::new(Arc::clone(&shared)));
     l.flush();
-    check!(r#"shared Arc<Tee[r]> under a Prefix; flush"#, lines(&r), vec!["flush"]);
+    check!(
+        r#"shared Arc<Tee[r]> under a Prefix; flush"#,
+        lines(&r),
+        vec!["flush"]
+    );
 }
 
 #[test]
 fn filter_forwards_flush() {
     let r = rec();
     LevelFilter::new(Level::Error, Box::new(r.clone())).flush();
-    check!(r#"LevelFilter(Error) → rec; flush"#, lines(&r), vec!["flush"]);
+    check!(
+        r#"LevelFilter(Error) → rec; flush"#,
+        lines(&r),
+        vec!["flush"]
+    );
 }
 
 #[test]
@@ -106,7 +133,14 @@ fn random_chains_vs_model() {
         // Outermost first: Some(prefix) or None + a filter level.
         let n = rng.below(5);
         let chain: Vec<(Option<String>, Level)> = (0..n)
-            .map(|_| if rng.bool() { let len = rng.below(3); (Some(rng.string(len, "ab")), Level::Debug) } else { (None, *rng.pick(&levels)) })
+            .map(|_| {
+                if rng.bool() {
+                    let len = rng.below(3);
+                    (Some(rng.string(len, "ab")), Level::Debug)
+                } else {
+                    (None, *rng.pick(&levels))
+                }
+            })
             .collect();
         let r = rec();
         let mut l: BoxLogger = Box::new(r.clone());

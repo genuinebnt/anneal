@@ -1,7 +1,9 @@
 /// `names[0]` is a namespace. Prefixes every other name with "<namespace>::" in place, unless it already starts
 /// with exactly that. An empty slice is left alone.
 pub fn qualify(names: &mut [String]) {
-    let Some((ns, rest)) = names.split_first_mut() else { return };
+    let Some((ns, rest)) = names.split_first_mut() else {
+        return;
+    };
     for name in rest {
         let done = name.starts_with(ns.as_str());
         if !done {

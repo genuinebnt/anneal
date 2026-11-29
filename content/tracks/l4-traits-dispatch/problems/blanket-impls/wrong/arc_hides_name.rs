@@ -39,7 +39,6 @@ impl<H: Handler + ?Sized> Handler for Arc<H> {
     fn call(&self, req: &str) -> String {
         (**self).call(req)
     }
-
 }
 
 #[derive(Default)]
@@ -63,6 +62,9 @@ impl Router {
 
     /// "<path>: <handler name>" for every route, sorted by path.
     pub fn describe(&self) -> Vec<String> {
-        self.routes.iter().map(|(p, h)| format!("{p}: {}", h.name())).collect()
+        self.routes
+            .iter()
+            .map(|(p, h)| format!("{p}: {}", h.name()))
+            .collect()
     }
 }

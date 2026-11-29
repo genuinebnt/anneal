@@ -18,9 +18,13 @@ pub fn render(template: &str, vars: &HashMap<&str, &str>) -> Result<String, Temp
                 i += 2;
             }
             '{' => {
-                let close = (i..chars.len()).find(|&j| chars[j] == '}').ok_or(TemplateError::Unclosed(i))?;
+                let close = (i..chars.len())
+                    .find(|&j| chars[j] == '}')
+                    .ok_or(TemplateError::Unclosed(i))?;
                 let name: String = chars[i + 1..close].iter().collect();
-                let value = vars.get(name.as_str()).ok_or(TemplateError::Unknown(name.clone()))?;
+                let value = vars
+                    .get(name.as_str())
+                    .ok_or(TemplateError::Unknown(name.clone()))?;
                 out.push_str(value);
                 i = close + 1;
             }

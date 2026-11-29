@@ -35,7 +35,7 @@ About 4 weeks.
 
 | # | Recipe | Why here |
 |---|---|---|
-| 3.1 | [`toy_filesystem`](../../examples/capstones/toy_filesystem.rs) · capstone | A filesystem. |
+| 3.1 | [`toy_filesystem`](../../crates/cb-toy-filesystem/) · capstone | A filesystem. |
 | 3.2 | [`mini_kv_store`](../../examples/capstones/mini_kv_store.rs) · capstone | A storage engine. |
-| 3.3 | [`mini_redis`](../../examples/capstones/mini_redis.rs) · capstone | A server and persistence. |
-| 3.4 | [`mini_http_server_thread_pool`](../../examples/capstones/mini_http_server_thread_pool.rs) · capstone | A server. |
+| 3.3 | [`mini_redis`](../../crates/cb-mini-redis/) · capstone | A server and persistence. |
+| 3.4 | [`mini_http_server_thread_pool`](../../crates/cb-mini-http-server-thread-pool/) · capstone | A server. |

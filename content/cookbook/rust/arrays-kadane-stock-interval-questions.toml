@@ -1,0 +1,63 @@
+title = "Kadane, stock and interval questions"
+module = "Worked questions"
+module_order = 14
+chapter = "Coding and design questions"
+chapter_order = 2
+order = 695
+kind = "recipe"
+lede = "Running best and sorted sweeps: Maximum Subarray (Kadane), Maximum Product, the stock questions, interval merging."
+level = "intermediate"
+code = ["examples/interview/arrays_kadane_stock_interval_questions.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+These questions keep one running answer while they walk the array once.
+
+Kadane's algorithm keeps the best sum that ends here. The stock questions keep the cheapest price so far, or a few states per day when you may trade more than once. Interval merging sorts by start and then keeps the interval it is growing.
+
+The circular subarray and the k-transaction stock question are the follow-ups interviewers reach for.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>phone screens and on-sites</li><li>price and metric series</li><li>calendar and booking code</li><li>range merging</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://www.techinterviewhandbook.org/grind75" target="_blank" rel="noreferrer">https://www.techinterviewhandbook.org/grind75</a></li><li><a href="https://neetcode.io/practice" target="_blank" rel="noreferrer">https://neetcode.io/practice</a></li><li><a href="https://interviewing.io/rust-interview-questions" target="_blank" rel="noreferrer">https://interviewing.io/rust-interview-questions</a></li><li><a href="https://cp-algorithms.com/" target="_blank" rel="noreferrer">https://cp-algorithms.com/</a></li></ul>
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The questions**
+
+- Q7. Maximum Subarray (Kadane), with indices and the circular follow-up. [Medium] [asked: very common]
+- Q8. Maximum Product Subarray. [Medium] [asked: common]
+- Q9. Best Time to Buy and Sell Stock I, II, III (and IV with k transactions). [Easy] [asked: very common]
+- Q10. Merge Intervals, Insert Interval and Non-overlapping Intervals. [Medium] [asked: very common]
+
+Every question: statement, approach (brute force then optimal, complexity, pattern), Rust wrinkle, the solution, a brute-force oracle with 2000 seeded xorshift cases plus edge cases, and what the interviewer is really testing.
+
+**The arrays and strings set** shares one question numbering, so a note such as "(Q2)" may point to another page of the set: <a href="/cookbook/p/arrays-strings-hashmap-questions">hash maps and prefix sums</a> · <a href="/cookbook/p/arrays-two-pointers-questions">two pointers</a> · <b>Kadane, stocks and intervals</b> · <a href="/cookbook/p/arrays-in-place-bit-questions">in place and bits</a> · <a href="/cookbook/p/strings-sliding-window-questions">sliding windows and palindromes</a> · <a href="/cookbook/p/strings-parsing-questions">parsing and string building</a> · <a href="/cookbook/p/arrays-matrix-binary-search-questions">matrices and binary search</a>.
+"""
+
+[[sources]]
+title = "techinterviewhandbook.org/grind75"
+url = "https://www.techinterviewhandbook.org/grind75"
+
+[[sources]]
+title = "neetcode.io/practice"
+url = "https://neetcode.io/practice"
+
+[[sources]]
+title = "interviewing.io/rust-interview-questions"
+url = "https://interviewing.io/rust-interview-questions"
+
+[[sources]]
+title = "cp-algorithms.com"
+url = "https://cp-algorithms.com/"

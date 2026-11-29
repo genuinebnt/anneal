@@ -19,11 +19,16 @@ impl FromStr for Setting {
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         let (key, value) = s.split_once('=').ok_or(SettingError::MissingEquals)?;
         let value = value.trim();
-        let value = value.parse().map_err(|_| SettingError::BadValue(value.to_string()))?;
+        let value = value
+            .parse()
+            .map_err(|_| SettingError::BadValue(value.to_string()))?;
         let key = key.trim();
         if key.is_empty() {
             return Err(SettingError::EmptyKey);
         }
-        Ok(Setting { key: key.to_string(), value })
+        Ok(Setting {
+            key: key.to_string(),
+            value,
+        })
     }
 }

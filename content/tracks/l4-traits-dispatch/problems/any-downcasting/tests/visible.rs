@@ -28,7 +28,11 @@ impl<T: std::fmt::Debug + 'static> Component for Tag<T> {
 fn insert_then_get() {
     let mut e = Entity::default();
     e.insert(Pos(1, 2));
-    check!(r#"insert Pos(1, 2); get::<Pos>()"#, e.get::<Pos>(), Some(&Pos(1, 2)));
+    check!(
+        r#"insert Pos(1, 2); get::<Pos>()"#,
+        e.get::<Pos>(),
+        Some(&Pos(1, 2))
+    );
 }
 
 #[test]
@@ -43,7 +47,11 @@ fn replace_returns_old() {
     let mut e = Entity::default();
     e.insert(Pos(1, 2));
     let old = e.insert(Pos(3, 4));
-    check!(r#"insert Pos(1, 2), insert Pos(3, 4)"#, (old, e.get::<Pos>(), e.names()), (Some(Pos(1, 2)), Some(&Pos(3, 4)), vec!["pos".to_string()]));
+    check!(
+        r#"insert Pos(1, 2), insert Pos(3, 4)"#,
+        (old, e.get::<Pos>(), e.names()),
+        (Some(Pos(1, 2)), Some(&Pos(3, 4)), vec!["pos".to_string()])
+    );
 }
 
 #[test]
@@ -51,12 +59,20 @@ fn get_mut_edits() {
     let mut e = Entity::default();
     e.insert(Health(10));
     e.get_mut::<Health>().unwrap().0 += 5;
-    check!(r#"get_mut::<Health>() then += 5"#, e.get::<Health>(), Some(&Health(15)));
+    check!(
+        r#"get_mut::<Health>() then += 5"#,
+        e.get::<Health>(),
+        Some(&Health(15))
+    );
 }
 
 #[test]
 fn remove_by_value() {
     let mut e = Entity::default();
     e.insert(Health(7));
-    check!(r#"insert Health(7), remove::<Health>()"#, (e.remove::<Health>(), e.get::<Health>()), (Some(Health(7)), None));
+    check!(
+        r#"insert Health(7), remove::<Health>()"#,
+        (e.remove::<Health>(), e.get::<Health>()),
+        (Some(Health(7)), None)
+    );
 }

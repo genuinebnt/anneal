@@ -85,28 +85,30 @@ async fn stream_prices(
     let events = futures::stream::unfold((receiver, wanted), move |(receiver, wanted)| {
         let prices = prices.clone();
         async move {
-        let mut receiver = match receiver {
-            Some(r) => r,
-            None => prices.subscribe()?,
-        };
-        loop {
-            let event = match receiver.recv().await {
-                Ok(quote) => {
-                    if wanted.as_ref().is_some_and(|w| *w != quote.symbol) {
-                        continue;
-                    }
-                    let data = json!({"symbol": quote.symbol, "cents": quote.cents});
-                    Event::default()
-                        .event("price")
-                        .id(quote.seq.to_string())
-                        .data(data.to_string())
-                }
-                // Lagging is not the end: say how much was lost and carry on.
-                Err(RecvError::Lagged(n)) => Event::default().event("missed").data(n.to_string()),
-                Err(RecvError::Closed) => return None,
+            let mut receiver = match receiver {
+                Some(r) => r,
+                None => prices.subscribe()?,
             };
-            return Some((Ok(event), (Some(receiver), wanted)));
-        }
+            loop {
+                let event = match receiver.recv().await {
+                    Ok(quote) => {
+                        if wanted.as_ref().is_some_and(|w| *w != quote.symbol) {
+                            continue;
+                        }
+                        let data = json!({"symbol": quote.symbol, "cents": quote.cents});
+                        Event::default()
+                            .event("price")
+                            .id(quote.seq.to_string())
+                            .data(data.to_string())
+                    }
+                    // Lagging is not the end: say how much was lost and carry on.
+                    Err(RecvError::Lagged(n)) => {
+                        Event::default().event("missed").data(n.to_string())
+                    }
+                    Err(RecvError::Closed) => return None,
+                };
+                return Some((Ok(event), (Some(receiver), wanted)));
+            }
         }
     });
     Sse::new(events).keep_alive(KeepAlive::new())

@@ -2,7 +2,11 @@ use solution::*;
 
 #[test]
 fn ascii() {
-    check!(r#""hello world", 8"#, truncate("hello world", 8), "hello…".to_string());
+    check!(
+        r#""hello world", 8"#,
+        truncate("hello world", 8),
+        "hello…".to_string()
+    );
 }
 
 #[test]
@@ -17,7 +21,11 @@ fn only_room_for_ellipsis() {
 
 #[test]
 fn cut_before_accent() {
-    check!(r#""café au lait", 7"#, truncate("café au lait", 7), "caf…".to_string());
+    check!(
+        r#""café au lait", 7"#,
+        truncate("café au lait", 7),
+        "caf…".to_string()
+    );
 }
 
 #[test]

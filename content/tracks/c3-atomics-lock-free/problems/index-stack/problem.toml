@@ -30,3 +30,8 @@ text = "Use `wrapping_add` on the tag. A reader can see a stale `next[index]`; t
 explanation = "Without the tag, pop reads `A.next = B`, is preempted, others pop A, pop B, push A: the head is `A` again, so the CAS succeeds and installs `B`, which is no longer on the list. The tag makes the head word different every time even if the index repeats (it can only repeat after 2^32 operations in between, which is the accepted residual risk of tagged pointers). Using a fixed pool of slots instead of heap nodes avoids the other half of lock-free stacks, memory reclamation: a slot is never freed, only recycled, so a stale reader never touches freed memory. Values are `AtomicU64`s so a racing stale read is defined behaviour."
 time = "O(1) amortised, lock-free"
 space = "O(capacity)"
+
+[miri]
+tests = ["miri_values_cross_threads_through_two_slots", "miri_spurious_cas_failures_are_retried"]
+seeds = 8
+flags = ["-Zmiri-compare-exchange-weak-failure-rate=0.5"]

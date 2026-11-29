@@ -6,17 +6,17 @@ chapter_order = 1
 order = 650
 kind = "lesson"
 level = "capstone"
-code = ["examples/capstones/mini_async_runtime.rs"]
+code = ["crates/cb-mini-async-runtime/src/lib.rs", "crates/cb-mini-async-runtime/src/main.rs", "crates/cb-mini-async-runtime/README.md", "crates/cb-mini-async-runtime/Cargo.toml", "crates/cb-mini-async-runtime/src/counters.rs", "crates/cb-mini-async-runtime/src/task.rs", "crates/cb-mini-async-runtime/src/join.rs", "crates/cb-mini-async-runtime/src/timer.rs", "crates/cb-mini-async-runtime/src/reactor.rs", "crates/cb-mini-async-runtime/src/context.rs", "crates/cb-mini-async-runtime/src/local.rs", "crates/cb-mini-async-runtime/src/multi_thread.rs", "crates/cb-mini-async-runtime/src/time.rs", "crates/cb-mini-async-runtime/src/combinators.rs", "crates/cb-mini-async-runtime/src/sync/mod.rs", "crates/cb-mini-async-runtime/src/sync/oneshot.rs", "crates/cb-mini-async-runtime/src/sync/mpsc.rs", "crates/cb-mini-async-runtime/src/sync/semaphore.rs", "crates/cb-mini-async-runtime/src/net.rs", "crates/cb-mini-async-runtime/src/checks/mod.rs", "crates/cb-mini-async-runtime/src/checks/scheduler.rs", "crates/cb-mini-async-runtime/src/checks/time.rs", "crates/cb-mini-async-runtime/src/checks/lifecycle.rs", "crates/cb-mini-async-runtime/src/checks/sync.rs", "crates/cb-mini-async-runtime/src/checks/io.rs", "crates/cb-mini-async-runtime/src/checks/differential.rs", "crates/cb-mini-async-runtime/tests/checks.rs", "crates/cb-mini-async-runtime/tests/api.rs"]
 code_spoils = ["/rust/series/async-runtime"]
-lede = "An async runtime in one file: tasks, join handles, timers, worker threads that steal work, channels and a reactor on mio."
+lede = "An async runtime in one small crate: tasks, join handles, timers, worker threads that steal work, channels and a reactor on mio."
 summary = """
-This project rebuilds the moving parts of Tokio in one file of safe Rust. It has tasks that put themselves back in a queue, join handles, runtimes on one thread and on several, timers, channels, a semaphore and a reactor on `mio`. Read it to see where wake-ups get lost and why cancelling is dropping. It is a study program, smaller and slower than Tokio, and its full code solves the series that builds it.
+This project rebuilds the moving parts of Tokio in one small crate of safe Rust, one module for each part. It has tasks that put themselves back in a queue, join handles, runtimes on one thread and on several, timers, channels, a semaphore and a reactor on `mio`. Read it to see where wake-ups get lost and why cancelling is dropping. It is a study program, smaller and slower than Tokio, and its full code solves the series that builds it.
 """
 
 [[sections]]
 heading = "Should you read this before building your own?"
 body = """
-Probably not. The series [Build a small async runtime](/rust/series/async-runtime) builds this runtime step by step, and this file solves every step. The sections below explain what each part does without the code. Each fold that shows code names the exercises it gives away.
+Probably not. The series [Build a small async runtime](/rust/series/async-runtime) builds this runtime step by step, and this crate solves every step. The sections below explain what each part does without the code. Each fold that shows code names the exercises it gives away.
 
 If you have finished the series, read the folds to compare your choices with these.
 """
@@ -47,7 +47,7 @@ several threads: a queue per worker, one shared queue, and stealing
 | sync | oneshot, bounded mpsc, `Notify`, `Semaphore`, `join2`, `join_all`, `select2` | `tokio::sync`, `join!`, `select!` |
 | reactor | non-blocking `TcpListener` and `TcpStream` on mio | Tokio's I/O driver |
 
-There is no `unsafe` in the file. Implementing `std::task::Wake` for an `Arc` of the task builds its waker, and boxing each future as `Pin<Box<...>>` avoids pin projections.
+There is no `unsafe` in the crate. Implementing `std::task::Wake` for an `Arc` of the task builds its waker, and boxing each future as `Pin<Box<...>>` avoids pin projections.
 """
 
 [[sections]]
@@ -71,13 +71,13 @@ assert_eq!(drops.load(SeqCst), 1, "dropping the timed-out future must run its de
 
 `select2` drops the loser at once, in the same way. In both cases the cancelled future never runs again, and its destructors run.
 
-Run everything with `cargo run --release --example mini_async_runtime`. It prints a table with one row per check and ends with `ALL CHECKS PASSED`.
+Run everything with `cargo run --release -p cb-mini-async-runtime`, from the `cookbook/` folder. It prints a table with one row per check and ends with `ALL CHECKS PASSED`.
 """
 
 [[sections]]
 heading = "Where do wake-ups get lost?"
 body = """
-Most bugs in a runtime are races between "is there anything for me?" and "wake me when there is". Each part of this file has its own version of that race. The folds show how the code closes each one.
+Most bugs in a runtime are races between "is there anything for me?" and "wake me when there is". Each part of this runtime has its own version of that race. The folds show how the code closes each one.
 
 :::deeper Tasks, join handles and abort (gives away capstone steps 1 and 2, and the parts "Queue a job once, and lose no request" and "Say how a future ended, after it has cleaned up")
 A task has a small state in one atomic: idle, scheduled, running, notified or complete. A wake that arrives while the task is being polled is recorded, and the poller queues the task again afterwards. Only the thread that moves a task from idle to scheduled may queue it, so two workers never poll one future at once.
@@ -87,18 +87,22 @@ Every wake writes the state, even when the task is already queued. A wake that o
 When a task ends, its future is destroyed first, and only then does the join handle hear of it. A panic from the future's destructor is caught too.
 
 ```walkthrough
-file = "examples/capstones/mini_async_runtime.rs"
+file = "crates/cb-mini-async-runtime/src/task.rs"
 [[step]]
 title = "The state machine"
-lines = "169-256"
+lines = "83-170"
 text = "`notify` moves idle to scheduled, and running to notified. `run` polls once, then goes back to idle or queues the task again."
+```
+
+```walkthrough
+file = "crates/cb-mini-async-runtime/src/join.rs"
 [[step]]
 title = "How a task ends"
-lines = "304-346"
+lines = "52-96"
 text = "The harness catches panics, drops the future, and only then fills the join handle's slot."
 [[step]]
 title = "The join handle"
-lines = "359-390"
+lines = "109-140"
 text = "It keeps a weak reference to the task, so a task nobody can wake is still freed."
 ```
 :::
@@ -111,26 +115,34 @@ Idle workers sleep without a timeout. While a worker moves a batch of tasks betw
 Each runtime keeps a list of its live tasks through weak references. Dropping it refuses new work, stops the threads after the polls in progress, and then destroys every remaining future.
 
 ```walkthrough
-file = "examples/capstones/mini_async_runtime.rs"
+file = "crates/cb-mini-async-runtime/src/context.rs"
 [[step]]
 title = "The current runtime"
-lines = "423-460"
+lines = "17-54"
 text = "`enter` returns a guard that restores what was current before."
+```
+
+```walkthrough
+file = "crates/cb-mini-async-runtime/src/local.rs"
 [[step]]
 title = "One thread"
-lines = "500-644"
+lines = "19-168"
 text = "A `VecDeque` of tasks, and a `block_on` that runs them until its own future is done."
+```
+
+```walkthrough
+file = "crates/cb-mini-async-runtime/src/multi_thread.rs"
 [[step]]
 title = "Finding work"
-lines = "649-760"
+lines = "25-135"
 text = "The worker's own deque first, then the shared queue, then stealing from the others."
 [[step]]
 title = "A worker's life"
-lines = "762-797"
+lines = "137-171"
 text = "Run what it finds; sleep when there is nothing; wake another worker if work is left behind."
 [[step]]
 title = "Shutting down"
-lines = "799-917"
+lines = "173-291"
 text = "Drop refuses new tasks, joins the threads, then destroys the futures that never finished."
 ```
 :::
@@ -139,40 +151,56 @@ text = "Drop refuses new tasks, joins the threads, then destroys the futures tha
 Deadlines sit in a `BTreeMap` keyed by time and a sequence number, so a dropped `sleep` can leave the timer at once. A driver thread sleeps until the next deadline. With the manual clock, moving the clock forward wakes what is due.
 
 ```walkthrough
-file = "examples/capstones/mini_async_runtime.rs"
+file = "crates/cb-mini-async-runtime/src/timer.rs"
 [[step]]
 title = "Two clocks"
-lines = "922-945"
+lines = "15-37"
 text = "A real one, and one the test moves."
 [[step]]
 title = "The timer and its driver"
-lines = "946-1054"
+lines = "39-147"
 text = "Register, cancel, and wake everything that is due."
+```
+
+```walkthrough
+file = "crates/cb-mini-async-runtime/src/time.rs"
 [[step]]
 title = "Sleep, timeout and interval"
-lines = "1056-1182"
+lines = "16-141"
 text = "A `Sleep` stores its waker in the timer; dropping it removes its entry."
 ```
 :::
 
 :::deeper Channels and combinators (gives away "A oneshot channel whose receiver is a Future", "Wait for several things inside one task", "A bounded channel for async tasks" and "Permits and signals for async tasks")
 ```walkthrough
-file = "examples/capstones/mini_async_runtime.rs"
+file = "crates/cb-mini-async-runtime/src/sync/oneshot.rs"
 [[step]]
 title = "oneshot"
-lines = "1202-1269"
+lines = "9-75"
 text = "One value, one waker slot, and a wake after the lock is released."
+```
+
+```walkthrough
+file = "crates/cb-mini-async-runtime/src/sync/mpsc.rs"
 [[step]]
 title = "Bounded mpsc"
-lines = "1271-1392"
+lines = "11-131"
 text = "Waiting senders and the receiver keep their wakers in the channel's state."
+```
+
+```walkthrough
+file = "crates/cb-mini-async-runtime/src/sync/semaphore.rs"
 [[step]]
 title = "Semaphore and Notify"
-lines = "1394-1463"
+lines = "9-82"
 text = "Simpler than Tokio's: both wake every waiter, and `Notify` keeps a single flag."
+```
+
+```walkthrough
+file = "crates/cb-mini-async-runtime/src/combinators.rs"
 [[step]]
 title = "join2, join_all and select2"
-lines = "1465-1567"
+lines = "24-125"
 text = "One future polls several children; `select2` drops the loser before it returns."
 ```
 :::
@@ -181,18 +209,18 @@ text = "One future polls several children; `select2` drops the loser before it r
 mio reports readiness once per change, so the reactor counts changes in an epoch and wakes the waiting tasks. A task always tries the operation first. Only on `WouldBlock` does it leave a waker, and then it checks the epoch again, in case news arrived in between. Each waiting operation has its own entry, so two `accept` calls can wait at once.
 
 ```walkthrough
-file = "examples/capstones/mini_async_runtime.rs"
+file = "crates/cb-mini-async-runtime/src/reactor.rs"
 [[step]]
 title = "Waiting operations"
-lines = "1574-1635"
+lines = "18-79"
 text = "One entry per waiting future, removed when that future is dropped."
 [[step]]
 title = "The reactor thread"
-lines = "1636-1708"
+lines = "80-156"
 text = "It sits in mio's `Poll`, bumps the epoch of each source that has news, and wakes its waiters."
 [[step]]
 title = "Try, register, check again"
-lines = "1722-1741"
+lines = "168-189"
 text = "The pattern every socket call goes through."
 ```
 :::
@@ -201,13 +229,13 @@ text = "The pattern every socket call goes through."
 [[sections]]
 heading = "How is it checked?"
 body = """
-Running the example runs every check, two dozen in all. Some drive the schedule themselves, through a waker or a test hook, so they need no luck. Two tasks wait on one listener, or a thousand sleeps are dropped before they fire.
+Running the binary runs every check, two dozen in all. Some drive the schedule themselves, through a waker or a test hook, so they need no luck. Two tasks wait on one listener, or a thousand sleeps are dropped before they fire.
 
 Others are larger. 100,000 tiny tasks must each run exactly once, and an echo server serves 20 clients. The same programs also run on Tokio and on this runtime, and their results must agree.
 
 Time limits in the checks only turn a hang into a failure. At the end, the program checks that no task and no thread is left alive.
 
-Two checks are about memory order, and they can only fail on a model of weak memory. Under Miri they are the only checks that run: `MIRIFLAGS=-Zmiri-seed=0 cargo +nightly miri run --example mini_async_runtime`. A normal run does not test the orderings, and a few Miri seeds are not a proof.
+Two checks are about memory order, and they can only fail on a model of weak memory. Under Miri they are the only checks that run: `MIRIFLAGS=-Zmiri-seed=0 cargo +nightly miri run -p cb-mini-async-runtime`. A normal run does not test the orderings, and a few Miri seeds are not a proof.
 """
 
 [[sections]]
@@ -251,7 +279,7 @@ why = "The series that builds this runtime. The folds and the full code give it 
 kind = "returns"
 title = "Tokio essentials on a paused clock"
 link = "/cookbook/p/tokio-runtime-tasks-channels-timers"
-why = "The real thing, used the way this file imitates."
+why = "The real thing, used the way this crate imitates."
 
 [[sources]]
 title = "Making the Tokio scheduler 10x faster"

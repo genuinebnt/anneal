@@ -25,7 +25,9 @@ fn size_of(line: &[u8]) -> Option<usize> {
     if digits.is_empty() || digits.len() > 8 {
         return None;
     }
-    digits.iter().try_fold(0usize, |n, &d| Some(n * 16 + (d as char).to_digit(16)? as usize))
+    digits.iter().try_fold(0usize, |n, &d| {
+        Some(n * 16 + (d as char).to_digit(16)? as usize)
+    })
 }
 
 pub fn decode(buf: &[u8], max_body: usize) -> Result<Option<(Vec<u8>, usize)>, ChunkError> {

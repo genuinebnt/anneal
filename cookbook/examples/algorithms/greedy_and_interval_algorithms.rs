@@ -14,9 +14,9 @@
 //! Matroid view: when feasible sets form a matroid (forests of a graph, schedulable unit-time jobs), the plain "sort by weight, add if still feasible" greedy is optimal; that is why Kruskal and
 //! job sequencing work while 0/1 knapsack (not a matroid) needs DP.
 //! Conventions: intervals are HALF-OPEN [s, e) unless a section says closed; [1,2) and [2,3) do not overlap. Mixing the two conventions is the commonest interval bug, section 3 tests both.
-//! Related files: examples/algorithms/bit_tricks.rs is unrelated; see examples/interview/intervals_greedy_bit_questions.rs for the interview-phrased versions of these problems,
+//! Related files: examples/algorithms/bit_tricks.rs is unrelated; see examples/interview/intervals_greedy_bit_questions.rs, intervals_sweep_questions.rs and jump_game_and_greedy_questions.rs for the interview-phrased versions of these problems,
 //! examples/algorithms/heuristics_zoo.rs for approximation ratios (set cover appears there too; here it is checked against the exact optimum with the H(d) bound asserted),
-//! examples/interview/stacks_queues_heaps_questions.rs (Q19 meeting rooms II, Q18 task scheduler) for the heap-centred writeups.
+//! examples/interview/heaps_streams_scheduling_questions.rs (Q19 meeting rooms II, Q18 task scheduler) for the heap-centred writeups.
 //! Read: Kleinberg and Tardos, Algorithm Design, chapter 4 (greedy): https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pearson/04GreedyAlgorithms-2x2.pdf
 //! Jeff Erickson, Algorithms, chapter 4 (greedy): https://jeffe.cs.illinois.edu/teaching/algorithms/book/04-greedy.pdf   https://en.wikipedia.org/wiki/Matroid   https://en.wikipedia.org/wiki/Greedy_algorithm
 //! (Kozen and Zaks on canonical coin systems, and Chvatal's greedy set-cover bound, are cited by title only: not opened here.)

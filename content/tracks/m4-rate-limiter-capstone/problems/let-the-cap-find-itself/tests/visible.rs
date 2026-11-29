@@ -1,7 +1,9 @@
 use solution::*;
 
 fn take_all(a: &Adaptive) -> Vec<Ticket> {
-    std::iter::from_fn(|| a.try_acquire()).take(10_000).collect()
+    std::iter::from_fn(|| a.try_acquire())
+        .take(10_000)
+        .collect()
 }
 
 #[test]
@@ -78,7 +80,12 @@ fn it_follows_a_service_up_and_down() {
         }
         limits.push(a.limit());
     }
-    let range = |r: std::ops::Range<usize>| (*limits[r.clone()].iter().min().unwrap(), *limits[r].iter().max().unwrap());
+    let range = |r: std::ops::Range<usize>| {
+        (
+            *limits[r.clone()].iter().min().unwrap(),
+            *limits[r].iter().max().unwrap(),
+        )
+    };
     check!("while the service could take 40", range(100..150), (20, 41));
     check!("after it fell to 10", range(200..300), (5, 11));
 }

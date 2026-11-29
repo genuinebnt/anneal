@@ -65,7 +65,7 @@ impl Runner {
         let (status, diagnostics, tests) = interpret(&out.stdout, &out.stderr, out.timed_out, out.exit_code, sub.code);
         let passed = tests.iter().filter(|t| t.outcome == Outcome::Passed).count();
         let total = tests.len();
-        Ok(RunResult { status, diagnostics, tests, passed, total, duration_ms: start.elapsed().as_millis() as u64 })
+        Ok(RunResult { status, diagnostics, tests, passed, total, duration_ms: start.elapsed().as_millis() as u64, miri: None })
     }
 }
 

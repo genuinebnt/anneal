@@ -604,7 +604,11 @@ fn the_output_limit_is_exact() {
     let src = r##"var s = "x"; for (var i = 0; i < 19; i = i + 1) s = s + s; for (var i = 0; i < 7; i = i + 1) print(s);
 var a = "x"; var t = ""; for (var i = 0; i < 19; i = i + 1) { if (i >= 3) t = t + a; a = a + a; } print(t);"##;
     let (out, error) = go(src);
-    check!("exactly MAX_OUTPUT bytes", (out.len(), error), (MAX_OUTPUT, None::<String>));
+    check!(
+        "exactly MAX_OUTPUT bytes",
+        (out.len(), error),
+        (MAX_OUTPUT, None::<String>)
+    );
     let more = format!("{src} print(\"\");");
     check!(
         "one line end more",

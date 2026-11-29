@@ -3,11 +3,11 @@ module = "Complete projects"
 module_order = 13
 chapter = "Capstones"
 chapter_order = 1
-order = 659
+order = 677
 kind = "capstone"
 lede = "Lex -> Pratt parse -> AST -> bind/plan -> volcano executor."
 level = "capstone"
-code = ["examples/capstones/tiny_sql_engine.rs"]
+code = ["crates/cb-tiny-sql-engine/src/lib.rs", "crates/cb-tiny-sql-engine/src/main.rs", "crates/cb-tiny-sql-engine/README.md", "crates/cb-tiny-sql-engine/Cargo.toml", "crates/cb-tiny-sql-engine/src/value.rs", "crates/cb-tiny-sql-engine/src/lexer.rs", "crates/cb-tiny-sql-engine/src/ast.rs", "crates/cb-tiny-sql-engine/src/parser.rs", "crates/cb-tiny-sql-engine/src/bind.rs", "crates/cb-tiny-sql-engine/src/operators.rs", "crates/cb-tiny-sql-engine/src/planner.rs", "crates/cb-tiny-sql-engine/src/database.rs", "crates/cb-tiny-sql-engine/src/corpus/oracle.rs", "crates/cb-tiny-sql-engine/src/checks.rs", "crates/cb-tiny-sql-engine/tests/checks.rs", "crates/cb-tiny-sql-engine/tests/api.rs", "crates/cb-tiny-sql-engine/src/corpus/mod.rs"]
 
 [[sections]]
 heading = "Where you would use it"
@@ -24,7 +24,7 @@ body = """
 [[sections]]
 heading = "Why it matters"
 body = """
-every database is this pipeline at a different scale; seeing it in one file of about 1200 lines (tests not counted) makes DataFusion or SQLite readable.
+every database is this pipeline at a different scale; seeing it in one small crate of about 1200 lines (tests not counted) makes DataFusion or SQLite readable.
 """
 
 [[sections]]

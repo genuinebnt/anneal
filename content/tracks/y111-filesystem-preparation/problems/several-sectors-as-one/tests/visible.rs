@@ -17,12 +17,23 @@ struct Fake {
 
 impl Fake {
     fn from(sectors: Vec<Sector>) -> Fake {
-        Fake { safe: sectors.clone(), now: sectors, pending: Vec::new(), left: usize::MAX, dead: false, written: BTreeSet::new() }
+        Fake {
+            safe: sectors.clone(),
+            now: sectors,
+            pending: Vec::new(),
+            left: usize::MAX,
+            dead: false,
+            written: BTreeSet::new(),
+        }
     }
 
     /// Data sector `i` holds the byte `i + 1`; the spare area is zero.
     fn fresh() -> Fake {
-        Fake::from((0..TOTAL).map(|i| [if i < SPARE { 0 } else { (i - SPARE + 1) as u8 }; SECTOR]).collect())
+        Fake::from(
+            (0..TOTAL)
+                .map(|i| [if i < SPARE { 0 } else { (i - SPARE + 1) as u8 }; SECTOR])
+                .collect(),
+        )
     }
 
     fn data(&self) -> Vec<Sector> {
@@ -36,7 +47,8 @@ impl Fake {
             let (target, data) = &self.pending[i];
             for q in 0..4 {
                 if quarters >> q & 1 == 1 {
-                    disk[*target][q * 16..(q + 1) * 16].copy_from_slice(&data[q * 16..(q + 1) * 16]);
+                    disk[*target][q * 16..(q + 1) * 16]
+                        .copy_from_slice(&data[q * 16..(q + 1) * 16]);
                 }
             }
         };
@@ -46,7 +58,9 @@ impl Fake {
         for i in 0..(1usize << n.min(9)) {
             let mask = if n <= 9 { i as u64 } else { rng.next_u64() };
             let mut disk = self.safe.clone();
-            (0..n).filter(|w| mask >> (w % 64) & 1 == 1).for_each(|w| apply(&mut disk, w, 15));
+            (0..n)
+                .filter(|w| mask >> (w % 64) & 1 == 1)
+                .for_each(|w| apply(&mut disk, w, 15));
             found.push(disk);
         }
         // one write torn in each way, the others all there or all missing
@@ -54,7 +68,9 @@ impl Fake {
             for quarters in 1..15 {
                 for others in [0, 15] {
                     let mut disk = self.safe.clone();
-                    (0..n).for_each(|w| apply(&mut disk, w, if w == torn { quarters } else { others }));
+                    (0..n).for_each(|w| {
+                        apply(&mut disk, w, if w == torn { quarters } else { others })
+                    });
                     found.push(disk);
                 }
             }
@@ -65,7 +81,11 @@ impl Fake {
             let mut order: Vec<usize> = (0..n).collect();
             rng.shuffle(&mut order);
             for w in order {
-                apply(&mut disk, w, [0, 15, 15, rng.below(16) as u32][rng.below(4)]);
+                apply(
+                    &mut disk,
+                    w,
+                    [0, 15, 15, rng.below(16) as u32][rng.below(4)],
+                );
             }
             found.push(disk);
         }
@@ -161,9 +181,26 @@ fn what_returned_ok_is_on_the_disk() {
 #[test]
 fn bad_requests_write_nothing() {
     let mut disk = Fake::fresh();
-    check!("nine", update(&mut disk, &changes(&(SPARE..SPARE + 9).collect::<Vec<_>>(), 1)), Err(UpdateError::TooMany));
-    for bad in [vec![0], vec![SPARE - 1], vec![TOTAL], vec![usize::MAX], vec![SPARE, SPARE + 1, SPARE]] {
-        check!(format!("{bad:?}"), update(&mut disk, &changes(&bad, 1)), Err(UpdateError::BadSector));
+    check!(
+        "nine",
+        update(
+            &mut disk,
+            &changes(&(SPARE..SPARE + 9).collect::<Vec<_>>(), 1)
+        ),
+        Err(UpdateError::TooMany)
+    );
+    for bad in [
+        vec![0],
+        vec![SPARE - 1],
+        vec![TOTAL],
+        vec![usize::MAX],
+        vec![SPARE, SPARE + 1, SPARE],
+    ] {
+        check!(
+            format!("{bad:?}"),
+            update(&mut disk, &changes(&bad, 1)),
+            Err(UpdateError::BadSector)
+        );
     }
     check!("nothing written", disk.written.len(), 0);
 }
@@ -186,7 +223,15 @@ fn a_clean_cut_between_two_writes() {
         disk.left = k;
         let done = update(&mut disk, &list).is_ok();
         let got = restart(disk.now.clone()).data();
-        check!(format!("cut after {k} writes and syncs: old or new"), got == old || got == new, true);
-        check!(format!("cut after {k} writes and syncs: done means new"), !done || got == new, true);
+        check!(
+            format!("cut after {k} writes and syncs: old or new"),
+            got == old || got == new,
+            true
+        );
+        check!(
+            format!("cut after {k} writes and syncs: done means new"),
+            !done || got == new,
+            true
+        );
     }
 }

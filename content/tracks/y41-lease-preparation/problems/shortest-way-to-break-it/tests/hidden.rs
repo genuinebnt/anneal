@@ -19,14 +19,26 @@ fn clear(s: &mut u64) {
 fn shortest_wins_over_dictionary_order() {
     // actor 0 can reach 3 in three steps, actor 1 in one
     let actors: Vec<Vec<Step<u64>>> = vec![vec![add::<1>; 3], vec![add::<3>]];
-    check!("one step", shortest_failure(&0, &actors, |&s| s < 3), Some(vec![1]));
+    check!(
+        "one step",
+        shortest_failure(&0, &actors, |&s| s < 3),
+        Some(vec![1])
+    );
 }
 
 #[test]
 fn equal_lengths_go_to_the_smaller_actor_first() {
     let actors: Vec<Vec<Step<u64>>> = vec![vec![add::<1>; 2], vec![add::<5>; 2], vec![add::<5>; 2]];
-    check!("0 then 1", shortest_failure(&0, &actors, |&s| s != 6), Some(vec![0, 1]));
-    check!("1 then 1", shortest_failure(&0, &actors, |&s| s != 10), Some(vec![1, 1]));
+    check!(
+        "0 then 1",
+        shortest_failure(&0, &actors, |&s| s != 6),
+        Some(vec![0, 1])
+    );
+    check!(
+        "1 then 1",
+        shortest_failure(&0, &actors, |&s| s != 10),
+        Some(vec![1, 1])
+    );
 }
 
 #[test]
@@ -34,14 +46,22 @@ fn equal_states_at_different_places_are_different() {
     // after [0] and after [1] the state is 0, but what can still happen differs
     let nothing: Step<u64> = |_| {};
     let actors: Vec<Vec<Step<u64>>> = vec![vec![nothing, nothing], vec![nothing, add::<7>]];
-    check!("only actor 1 can add", shortest_failure(&0, &actors, |&s| s != 7), Some(vec![1, 1]));
+    check!(
+        "only actor 1 can add",
+        shortest_failure(&0, &actors, |&s| s != 7),
+        Some(vec![1, 1])
+    );
 }
 
 #[test]
 fn no_actors() {
     let actors: Vec<Vec<Step<u64>>> = Vec::new();
     check!("good start", shortest_failure(&0, &actors, |_| true), None);
-    check!("bad start", shortest_failure(&0, &actors, |_| false), Some(vec![]));
+    check!(
+        "bad start",
+        shortest_failure(&0, &actors, |_| false),
+        Some(vec![])
+    );
     check!("replay nothing", replay(&1, &actors, &[]), Some(vec![1]));
     check!("replay something", replay(&1, &actors, &[0]), None);
 }
@@ -103,7 +123,11 @@ fn matches_trying_every_schedule() {
         if let Some(schedule) = &got {
             found_some += 1;
             let states = replay(&0, &actors, schedule).expect("a found schedule must run");
-            check!(format!("round {round}: it ends badly"), states.last(), Some(&bad));
+            check!(
+                format!("round {round}: it ends badly"),
+                states.last(),
+                Some(&bad)
+            );
         }
         check!(format!("round {round}: avoid {bad}"), got, want);
     }
@@ -113,7 +137,11 @@ fn matches_trying_every_schedule() {
 #[test]
 fn six_actors_of_six_steps_with_no_failure() {
     let actors: Vec<Vec<Step<u64>>> = vec![vec![add::<1>; 6]; 6];
-    check!("a counter never passes 36", shortest_failure(&0, &actors, |&s| s <= 36), None);
+    check!(
+        "a counter never passes 36",
+        shortest_failure(&0, &actors, |&s| s <= 36),
+        None
+    );
 }
 
 #[test]
@@ -124,7 +152,11 @@ fn six_actors_with_a_deep_failure() {
     // the start is 0: it fails at once
     check!("bad start", found, Some(vec![]));
     let deep = shortest_failure(&1, &actors, |&s| s != 0);
-    check!("only the last actor's last step clears", deep, Some(vec![5; 6]));
+    check!(
+        "only the last actor's last step clears",
+        deep,
+        Some(vec![5; 6])
+    );
     let counters: Vec<Vec<Step<u64>>> = vec![vec![add::<1>; 6]; 6];
     let far = shortest_failure(&0, &counters, |&s| s != 30);
     let mut want = Vec::new();

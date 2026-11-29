@@ -59,7 +59,11 @@ fn core_random_operations_match_a_sorted_vec() {
                 model.push(x);
                 model.sort_unstable();
             }
-            check!(format!("{trace:?}: (len, peek)"), (q.len(), q.peek().copied()), (model.len(), model.last().copied()));
+            check!(
+                format!("{trace:?}: (len, peek)"),
+                (q.len(), q.peek().copied()),
+                (model.len(), model.last().copied())
+            );
         }
     }
 }
@@ -81,7 +85,10 @@ fn core_logarithmic_comparisons() {
     let mut q = PriorityQueue::new();
     // Scrambled: 1031 is coprime with 4096.
     for i in 0..n {
-        q.push(Counted { value: (i * 1031) % n, count: count.clone() });
+        q.push(Counted {
+            value: (i * 1031) % n,
+            count: count.clone(),
+        });
     }
     let mut got = Vec::new();
     while let Some(item) = q.pop() {
@@ -89,7 +96,14 @@ fn core_logarithmic_comparisons() {
     }
     check!("pop order", got, (0..n).rev().collect::<Vec<_>>());
     let limit = 3 * n * 12;
-    check!(format!("{} comparisons for {n} pushes and pops, limit {limit}", count.get()), count.get() <= limit, true);
+    check!(
+        format!(
+            "{} comparisons for {n} pushes and pops, limit {limit}",
+            count.get()
+        ),
+        count.get() <= limit,
+        true
+    );
 }
 
 #[test]
@@ -98,9 +112,16 @@ fn core_ascending_pushes_stay_logarithmic() {
     let n = 4096u64;
     let mut q = PriorityQueue::new();
     for i in 0..n {
-        q.push(Counted { value: i, count: count.clone() });
+        q.push(Counted {
+            value: i,
+            count: count.clone(),
+        });
     }
-    check!(format!("{} comparisons for {n} ascending pushes", count.get()), count.get() <= 2 * n * 12, true);
+    check!(
+        format!("{} comparisons for {n} ascending pushes", count.get()),
+        count.get() <= 2 * n * 12,
+        true
+    );
 }
 
 #[test]
@@ -114,13 +135,22 @@ fn core_scale_large_items_move_little() {
     let mut q = PriorityQueue::new();
     // Ascending pops from the far end of a sorted list, so push in descending order too.
     for i in 0..n / 2 {
-        q.push(Big { key: n - i, body: [i; 63] });
+        q.push(Big {
+            key: n - i,
+            body: [i; 63],
+        });
     }
     for i in 0..n / 2 {
-        q.push(Big { key: (i * 7919) % (n / 2), body: [i; 63] });
+        q.push(Big {
+            key: (i * 7919) % (n / 2),
+            body: [i; 63],
+        });
     }
     for i in 0..n / 2 {
-        q.push(Big { key: 0, body: [i; 63] });
+        q.push(Big {
+            key: 0,
+            body: [i; 63],
+        });
     }
     let mut last = u64::MAX;
     let mut popped = 0;
@@ -136,9 +166,22 @@ fn core_scale_large_items_move_little() {
 fn part2_is_linear() {
     let count = Rc::new(Cell::new(0));
     let n = 1u64 << 16;
-    let items: Vec<Counted> = (0..n).map(|value| Counted { value, count: count.clone() }).collect();
+    let items: Vec<Counted> = (0..n)
+        .map(|value| Counted {
+            value,
+            count: count.clone(),
+        })
+        .collect();
     let q = PriorityQueue::from_vec(items);
-    check!(format!("{} comparisons to build from {n} ascending items, limit {}", count.get(), 4 * n), count.get() <= 4 * n, true);
+    check!(
+        format!(
+            "{} comparisons to build from {n} ascending items, limit {}",
+            count.get(),
+            4 * n
+        ),
+        count.get() <= 4 * n,
+        true
+    );
     check!("greatest", q.peek().map(|c| c.value), Some(n - 1));
 }
 
@@ -147,9 +190,22 @@ fn part2_is_linear_on_scrambled_items() {
     // Sorted input is cheap for a sort, so this one is scrambled: 1031 is coprime with 2^16.
     let count = Rc::new(Cell::new(0));
     let n = 1u64 << 16;
-    let items: Vec<Counted> = (0..n).map(|i| Counted { value: (i * 1031) % n, count: count.clone() }).collect();
+    let items: Vec<Counted> = (0..n)
+        .map(|i| Counted {
+            value: (i * 1031) % n,
+            count: count.clone(),
+        })
+        .collect();
     let q = PriorityQueue::from_vec(items);
-    check!(format!("{} comparisons to build from {n} scrambled items, limit {}", count.get(), 4 * n), count.get() <= 4 * n, true);
+    check!(
+        format!(
+            "{} comparisons to build from {n} scrambled items, limit {}",
+            count.get(),
+            4 * n
+        ),
+        count.get() <= 4 * n,
+        true
+    );
     check!("greatest", q.peek().map(|c| c.value), Some(n - 1));
 }
 
@@ -177,7 +233,8 @@ fn part2_push_after_building() {
 #[test]
 fn part3_comparator_captures_state() {
     let weights = [30, 10, 20];
-    let mut q = PriorityQueue::with_comparator(move |a: &usize, b: &usize| weights[*a].cmp(&weights[*b]));
+    let mut q =
+        PriorityQueue::with_comparator(move |a: &usize, b: &usize| weights[*a].cmp(&weights[*b]));
     for i in 0..3 {
         q.push(i);
     }
@@ -210,7 +267,11 @@ fn part4_matches_sorting() {
         let mut want = items.clone();
         want.sort_unstable_by(|a, b| b.cmp(a));
         want.truncate(k);
-        check!(format!("top_k({items:?}, {k})"), top_k(items.clone(), k), want);
+        check!(
+            format!("top_k({items:?}, {k})"),
+            top_k(items.clone(), k),
+            want
+        );
     }
 }
 
@@ -251,9 +312,16 @@ fn part4_keeps_at_most_k_plus_one_alive() {
     let stream = (0..10_000u64).map(move |i| {
         a.set(a.get() + 1);
         p.set(p.get().max(a.get()));
-        Live { value: (i * 7919) % 10_000, guard: Guard(a.clone()) }
+        Live {
+            value: (i * 7919) % 10_000,
+            guard: Guard(a.clone()),
+        }
     });
     let got: Vec<u64> = top_k(stream, 5).iter().map(|l| l.value).collect();
     check!("top 5", got, vec![9999, 9998, 9997, 9996, 9995]);
-    check!(format!("at most {} items alive at once, limit 6", peak.get()), peak.get() <= 6, true);
+    check!(
+        format!("at most {} items alive at once, limit 6", peak.get()),
+        peak.get() <= 6,
+        true
+    );
 }

@@ -27,24 +27,52 @@ fn the_short_form_and_any_capitals() {
         by: None,
         urgent: false,
     };
-    check!("day names are fine as places", read("MOVE 3 Boxes FROM Mon To SHED"), Ok(want));
+    check!(
+        "day names are fine as places",
+        read("MOVE 3 Boxes FROM Mon To SHED"),
+        Ok(want)
+    );
 }
 
 #[test]
 fn a_wrong_word_is_pointed_at() {
-    check!("no count", read("move chairs from a to b"), bad(Wanted::Count, 5, 11));
-    check!("`form` for `from`", read("move 1 desk form a to b"), bad(Wanted::From, 12, 16));
-    check!("not a day", read("move 1 desk from a to b by noon"), bad(Wanted::Day, 27, 31));
+    check!(
+        "no count",
+        read("move chairs from a to b"),
+        bad(Wanted::Count, 5, 11)
+    );
+    check!(
+        "`form` for `from`",
+        read("move 1 desk form a to b"),
+        bad(Wanted::From, 12, 16)
+    );
+    check!(
+        "not a day",
+        read("move 1 desk from a to b by noon"),
+        bad(Wanted::Day, 27, 31)
+    );
 }
 
 #[test]
 fn a_message_that_stops_too_early() {
     check!("nothing", read(""), bad(Wanted::Move, 0, 0));
-    check!("no second place", read("move 1 desk from a to  "), bad(Wanted::Place, 23, 23));
+    check!(
+        "no second place",
+        read("move 1 desk from a to  "),
+        bad(Wanted::Place, 23, 23)
+    );
 }
 
 #[test]
 fn more_after_the_end() {
-    check!("two endings", read("move 1 desk from a to b urgent please"), bad(Wanted::End, 31, 37));
-    check!("`by` comes before `urgent`", read("move 1 desk from a to b urgent by mon"), bad(Wanted::End, 31, 33));
+    check!(
+        "two endings",
+        read("move 1 desk from a to b urgent please"),
+        bad(Wanted::End, 31, 37)
+    );
+    check!(
+        "`by` comes before `urgent`",
+        read("move 1 desk from a to b urgent by mon"),
+        bad(Wanted::End, 31, 33)
+    );
 }

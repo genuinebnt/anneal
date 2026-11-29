@@ -9,7 +9,11 @@ fn core_pop_then_push_again() {
     let mut q = UrgencyQueue::new();
     q.push(1u8, 1u8);
     check!("pop", q.pop(), Some((1, 1)));
-    check!("push the popped key", (q.push(1, 9), q.priority(&1).copied()), (true, Some(9)));
+    check!(
+        "push the popped key",
+        (q.push(1, 9), q.priority(&1).copied()),
+        (true, Some(9))
+    );
 }
 
 #[test]
@@ -35,19 +39,31 @@ fn core_random_push_pop_distinct_priorities() {
             model.push((p, key));
             if rng.below(3) == 0 {
                 model.sort_unstable_by(|a, b| b.cmp(a));
-                check!(format!("priorities {priorities:?}, after pushing key {key}"), q.pop(), model.pop().map(|(p, k)| (k, p)));
+                check!(
+                    format!("priorities {priorities:?}, after pushing key {key}"),
+                    q.pop(),
+                    model.pop().map(|(p, k)| (k, p))
+                );
             }
         }
         model.sort_unstable();
         let got: Vec<(usize, u32)> = std::iter::from_fn(|| q.pop()).collect();
-        check!(format!("priorities {priorities:?}"), got, model.iter().map(|&(p, k)| (k, p)).collect::<Vec<_>>());
+        check!(
+            format!("priorities {priorities:?}"),
+            got,
+            model.iter().map(|&(p, k)| (k, p)).collect::<Vec<_>>()
+        );
     }
 }
 
 #[test]
 fn part2_missing_key_adds_nothing() {
     let mut q: UrgencyQueue<u8, u8> = UrgencyQueue::new();
-    check!("change a missing key", (q.change_priority(&3, 1), q.len(), q.pop()), (None, 0, None));
+    check!(
+        "change a missing key",
+        (q.change_priority(&3, 1), q.len(), q.pop()),
+        (None, 0, None)
+    );
 }
 
 #[test]
@@ -104,7 +120,11 @@ fn part2_memory_follows_live_keys() {
     for i in 0..50_000u64 {
         drop(q.change_priority(&(i % 100), Weighed::new((i * 7919) % 1000, &alive)));
     }
-    check!(format!("{} priority values alive for 100 waiting keys", alive.get()), alive.get() <= 300, true);
+    check!(
+        format!("{} priority values alive for 100 waiting keys", alive.get()),
+        alive.get() <= 300,
+        true
+    );
     drop(q);
     check!("alive after dropping the queue", alive.get(), 0);
 }
@@ -118,7 +138,11 @@ fn part3_remove_each_position() {
         for (k, &p) in priorities.iter().enumerate() {
             q.push(k as u32, p);
         }
-        check!(format!("remove key {victim}"), q.remove(&victim), Some(priorities[victim as usize]));
+        check!(
+            format!("remove key {victim}"),
+            q.remove(&victim),
+            Some(priorities[victim as usize])
+        );
         let got: Vec<u32> = std::iter::from_fn(|| q.pop()).map(|e| e.1).collect();
         let mut want: Vec<u32> = priorities.to_vec();
         want.remove(victim as usize);
@@ -132,8 +156,20 @@ fn part3_removed_key_is_gone_and_reusable() {
     let mut q = UrgencyQueue::new();
     q.push("a", 1);
     q.remove(&"a");
-    check!("(len, priority, change)", (q.len(), q.priority(&"a").copied(), q.change_priority(&"a", 2)), (0, None, None));
-    check!("push again", (q.push("a", 3), q.pop()), (true, Some(("a", 3))));
+    check!(
+        "(len, priority, change)",
+        (
+            q.len(),
+            q.priority(&"a").copied(),
+            q.change_priority(&"a", 2)
+        ),
+        (0, None, None)
+    );
+    check!(
+        "push again",
+        (q.push("a", 3), q.pop()),
+        (true, Some(("a", 3)))
+    );
 }
 
 #[test]
@@ -142,7 +178,11 @@ fn part4_change_keeps_arrival_order() {
     q.push("first", 9);
     q.push("second", 5);
     q.change_priority(&"first", 5);
-    check!("first was pushed first", (q.pop(), q.pop()), (Some(("first", 5)), Some(("second", 5))));
+    check!(
+        "first was pushed first",
+        (q.pop(), q.pop()),
+        (Some(("first", 5)), Some(("second", 5)))
+    );
 }
 
 #[test]
@@ -195,7 +235,11 @@ fn part4_random_operations_match_a_list() {
                 }
             }
             check!(format!("{trace:?}: len"), q.len(), model.len());
-            check!(format!("{trace:?}: priority of {key}"), q.priority(&key).copied(), model.iter().find(|e| e.0 == key).map(|e| e.1));
+            check!(
+                format!("{trace:?}: priority of {key}"),
+                q.priority(&key).copied(),
+                model.iter().find(|e| e.0 == key).map(|e| e.1)
+            );
         }
     }
 }
@@ -222,6 +266,14 @@ fn part4_scale_updates_are_logarithmic() {
         popped.push((p, k));
     }
     check!("popped count", popped.len(), 50_000);
-    check!("pops are in priority order", popped.is_sorted_by_key(|e| e.0), true);
-    check!("first three", popped[..3].to_vec(), vec![(0, 1), (1, 3), (2, 5)]);
+    check!(
+        "pops are in priority order",
+        popped.is_sorted_by_key(|e| e.0),
+        true
+    );
+    check!(
+        "first three",
+        popped[..3].to_vec(),
+        vec![(0, 1), (1, 3), (2, 5)]
+    );
 }

@@ -18,43 +18,99 @@ fn nothing_but_space() {
 
 #[test]
 fn tokens_need_no_space() {
-    check!("1a", tokens("1a"), Ok(vec![T::Number(1), T::Word("a".into())]));
+    check!(
+        "1a",
+        tokens("1a"),
+        Ok(vec![T::Number(1), T::Word("a".into())])
+    );
     check!("-1", tokens("-1"), Ok(vec![T::Symbol("-"), T::Number(1)]));
-    check!("a'b'c", tokens("a'b'c"), Ok(vec![T::Word("a".into()), T::Text("b".into()), T::Word("c".into())]));
+    check!(
+        "a'b'c",
+        tokens("a'b'c"),
+        Ok(vec![
+            T::Word("a".into()),
+            T::Text("b".into()),
+            T::Word("c".into())
+        ])
+    );
 }
 
 #[test]
 fn texts_keep_everything() {
     let sql = "'X ''y'' -- ( é\n'";
-    check!(sql, lex(sql), Ok(vec![(T::Text("X 'y' -- ( é\n".into()), 0, sql.len())]));
-    check!("one quote inside", tokens("''''"), Ok(vec![T::Text("'".into())]));
+    check!(
+        sql,
+        lex(sql),
+        Ok(vec![(T::Text("X 'y' -- ( é\n".into()), 0, sql.len())])
+    );
+    check!(
+        "one quote inside",
+        tokens("''''"),
+        Ok(vec![T::Text("'".into())])
+    );
 }
 
 #[test]
 fn the_largest_number() {
-    check!("MAX", tokens("9223372036854775807"), Ok(vec![T::Number(i64::MAX)]));
+    check!(
+        "MAX",
+        tokens("9223372036854775807"),
+        Ok(vec![T::Number(i64::MAX)])
+    );
     check!("leading zeros", tokens("007"), Ok(vec![T::Number(7)]));
-    check!("far too large", mistake("a 99999999999999999999 b"), Some((Problem::NumberTooLarge, 2, 22)));
+    check!(
+        "far too large",
+        mistake("a 99999999999999999999 b"),
+        Some((Problem::NumberTooLarge, 2, 22))
+    );
 }
 
 #[test]
 fn every_way_to_leave_a_text_open() {
-    check!("a lone quote", mistake("SELECT '"), Some((Problem::UnclosedText, 7, 8)));
-    check!("two quotes then open", mistake("SELECT '''"), Some((Problem::UnclosedText, 7, 10)));
+    check!(
+        "a lone quote",
+        mistake("SELECT '"),
+        Some((Problem::UnclosedText, 7, 8))
+    );
+    check!(
+        "two quotes then open",
+        mistake("SELECT '''"),
+        Some((Problem::UnclosedText, 7, 10))
+    );
 }
 
 #[test]
 fn bad_characters() {
-    for (sql, start, end) in [("a ! b", 2, 3), ("é", 0, 2), ("x \u{3000}", 2, 5), ("\"a\"", 0, 1), ("a.b", 1, 2), ("1 % 2", 2, 3), ("!", 0, 1)] {
+    for (sql, start, end) in [
+        ("a ! b", 2, 3),
+        ("é", 0, 2),
+        ("x \u{3000}", 2, 5),
+        ("\"a\"", 0, 1),
+        ("a.b", 1, 2),
+        ("1 % 2", 2, 3),
+        ("!", 0, 1),
+    ] {
         check!(sql, mistake(sql), Some((Problem::BadCharacter, start, end)));
     }
 }
 
 #[test]
 fn the_first_mistake_from_the_left() {
-    check!("character first", mistake("? 'open"), Some((Problem::BadCharacter, 0, 1)));
-    check!("number first", mistake("99999999999999999999 ?"), Some((Problem::NumberTooLarge, 0, 20)));
-    check!("an open text takes the rest", mistake("'a ?"), Some((Problem::UnclosedText, 0, 4)));
+    check!(
+        "character first",
+        mistake("? 'open"),
+        Some((Problem::BadCharacter, 0, 1))
+    );
+    check!(
+        "number first",
+        mistake("99999999999999999999 ?"),
+        Some((Problem::NumberTooLarge, 0, 20))
+    );
+    check!(
+        "an open text takes the rest",
+        mistake("'a ?"),
+        Some((Problem::UnclosedText, 0, 4))
+    );
 }
 
 #[test]
@@ -79,7 +135,10 @@ fn random_tokens_read_back() {
                     (format!("'{}'", text.replace('\'', "''")), T::Text(text))
                 }
                 _ => {
-                    let s = *rng.pick(&["<=", ">=", "<>", "!=", "(", ")", ",", "*", "+", "-", "/", "=", "<", ">", ";"]);
+                    let s = *rng.pick(&[
+                        "<=", ">=", "<>", "!=", "(", ")", ",", "*", "+", "-", "/", "=", "<", ">",
+                        ";",
+                    ]);
                     (s.to_string(), T::Symbol(if s == "!=" { "<>" } else { s }))
                 }
             };
@@ -105,10 +164,20 @@ fn any_text_at_all() {
         match lex(&sql) {
             Ok(all) => {
                 let ordered = all.windows(2).all(|w| w[0].2 <= w[1].1);
-                let sliceable = all.iter().all(|t| sql.get(t.1..t.2).is_some_and(|s| !s.is_empty()));
-                check!(format!("{sql:?}: ranges in order"), ordered && sliceable, true);
+                let sliceable = all
+                    .iter()
+                    .all(|t| sql.get(t.1..t.2).is_some_and(|s| !s.is_empty()));
+                check!(
+                    format!("{sql:?}: ranges in order"),
+                    ordered && sliceable,
+                    true
+                );
             }
-            Err(e) => check!(format!("{sql:?}: inside the text"), sql.get(e.start..e.end).is_some(), true),
+            Err(e) => check!(
+                format!("{sql:?}: inside the text"),
+                sql.get(e.start..e.end).is_some(),
+                true
+            ),
         }
     }
 }
@@ -116,7 +185,11 @@ fn any_text_at_all() {
 #[test]
 fn long_input() {
     let sql = format!("'{}'", "x''".repeat(200_000));
-    check!("a text with 200 000 quotes", tokens(&sql).map(|t| t.len()), Ok(1));
+    check!(
+        "a text with 200 000 quotes",
+        tokens(&sql).map(|t| t.len()),
+        Ok(1)
+    );
     let sql = "(a1,".repeat(100_000);
     check!("300 000 tokens", lex(&sql).map(|t| t.len()), Ok(300_000));
 }

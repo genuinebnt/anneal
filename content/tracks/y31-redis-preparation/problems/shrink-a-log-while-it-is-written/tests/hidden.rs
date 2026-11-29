@@ -1,6 +1,5 @@
 use solution::*;
 
-
 use std::collections::BTreeMap;
 use std::io;
 use std::sync::{Arc, Mutex};
@@ -37,11 +36,19 @@ impl Mem {
         disk
     }
     fn put(&self, name: &str, data: &[u8]) {
-        let file = File { data: data.to_vec(), synced: data.len() };
+        let file = File {
+            data: data.to_vec(),
+            synced: data.len(),
+        };
         self.0.lock().unwrap().files.insert(name.to_string(), file);
     }
     fn text(&self, name: &str) -> Option<String> {
-        self.0.lock().unwrap().files.get(name).map(|f| String::from_utf8_lossy(&f.data).into_owned())
+        self.0
+            .lock()
+            .unwrap()
+            .files
+            .get(name)
+            .map(|f| String::from_utf8_lossy(&f.data).into_owned())
     }
     fn names(&self) -> Vec<String> {
         self.0.lock().unwrap().files.keys().cloned().collect()
@@ -96,15 +103,26 @@ impl Disk for Mem {
             Some(true) => bytes.len() / 2,
             Some(false) => return Err(full()),
         };
-        s.files.entry(name.into()).or_default().data.extend_from_slice(&bytes[..keep]);
-        if failure.is_some() { Err(full()) } else { Ok(()) }
+        s.files
+            .entry(name.into())
+            .or_default()
+            .data
+            .extend_from_slice(&bytes[..keep]);
+        if failure.is_some() {
+            Err(full())
+        } else {
+            Ok(())
+        }
     }
     fn truncate(&mut self, name: &str, len: u64) -> io::Result<()> {
         let mut s = self.0.lock().unwrap();
         if Mem::step(&mut s).is_some() {
             return Err(full());
         }
-        let f = s.files.get_mut(name).ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?;
+        let f = s
+            .files
+            .get_mut(name)
+            .ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?;
         f.data.truncate(len as usize);
         f.synced = f.synced.min(f.data.len());
         Ok(())
@@ -114,7 +132,10 @@ impl Disk for Mem {
         if Mem::step(&mut s).is_some() {
             return Err(full());
         }
-        let f = s.files.get_mut(name).ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?;
+        let f = s
+            .files
+            .get_mut(name)
+            .ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?;
         f.synced = f.data.len();
         Ok(())
     }
@@ -123,7 +144,10 @@ impl Disk for Mem {
         if Mem::step(&mut s).is_some() {
             return Err(full());
         }
-        let f = s.files.remove(from).ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?;
+        let f = s
+            .files
+            .remove(from)
+            .ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?;
         s.files.insert(to.into(), f);
         Ok(())
     }
@@ -163,11 +187,20 @@ fn an_empty_or_missing_log() {
 
 #[test]
 fn a_whole_line_that_makes_no_sense_is_an_error() {
-    for bad in ["a x\n", "a\n", "a 1\nnonsense\nb 2\n", "a 99999999999999999999\n"] {
+    for bad in [
+        "a x\n",
+        "a\n",
+        "a 1\nnonsense\nb 2\n",
+        "a 99999999999999999999\n",
+    ] {
         let disk = Mem::with(&[(LOG, bad)]);
         let kind = Tally::open(disk.clone()).map(|_| ()).map_err(|e| e.kind());
         check!(format!("{bad:?}"), kind, Err(io::ErrorKind::InvalidData));
-        check!(format!("{bad:?}: left alone"), disk.text(LOG), Some(bad.to_string()));
+        check!(
+            format!("{bad:?}: left alone"),
+            disk.text(LOG),
+            Some(bad.to_string())
+        );
     }
 }
 
@@ -177,18 +210,30 @@ fn add_syncs_before_it_returns() {
     let mut t = open(&disk);
     t.add("a", 3).unwrap();
     t.add("b", 4).unwrap();
-    check!("after a power cut with nothing extra", totals(&open(&disk.cut(0))), vec![3, 4, 0]);
+    check!(
+        "after a power cut with nothing extra",
+        totals(&open(&disk.cut(0))),
+        vec![3, 4, 0]
+    );
 }
 
 #[test]
 fn finish_without_a_start() {
     let disk = Mem::with(&[(LOG, "a 1\n")]);
     let mut t = open(&disk);
-    check!("refused", t.finish_rewrite(b"a 100\n".to_vec()).map_err(|e| e.kind()), Err(io::ErrorKind::InvalidInput));
+    check!(
+        "refused",
+        t.finish_rewrite(b"a 100\n".to_vec()).map_err(|e| e.kind()),
+        Err(io::ErrorKind::InvalidInput)
+    );
     check!("untouched", disk.text(LOG), Some("a 1\n".to_string()));
     let compact = t.start_rewrite().unwrap();
     t.cancel_rewrite();
-    check!("refused after cancel", t.finish_rewrite(compact).is_err(), true);
+    check!(
+        "refused after cancel",
+        t.finish_rewrite(compact).is_err(),
+        true
+    );
     t.cancel_rewrite();
 }
 
@@ -213,7 +258,11 @@ fn a_second_rewrite_after_the_first() {
         let compact = t.start_rewrite().unwrap();
         t.add("a", 1).unwrap();
         t.finish_rewrite(compact).unwrap();
-        check!(format!("round {round}"), totals(&open(&disk)), vec![2 * round, 0, 0]);
+        check!(
+            format!("round {round}"),
+            totals(&open(&disk)),
+            vec![2 * round, 0, 0]
+        );
     }
 }
 
@@ -233,23 +282,46 @@ fn every_failing_call_and_every_power_cut() {
                 t.add("a", 10).unwrap();
                 disk.fail_in(failing, power_off);
                 let result = t.finish_rewrite(compact);
-                let case = format!("call {failing} of finish fails (power off: {power_off}, leftover: {stale:?})");
+                let case = format!(
+                    "call {failing} of finish fails (power off: {power_off}, leftover: {stale:?})"
+                );
                 if power_off {
                     for extra in [0, 1, 6, usize::MAX] {
                         let kept = disk.cut(extra);
-                        check!(format!("{case}, {extra} unsynced bytes kept: nothing lost, nothing twice"), totals(&open(&kept)), vec![11, 2, 0]);
+                        check!(
+                            format!(
+                                "{case}, {extra} unsynced bytes kept: nothing lost, nothing twice"
+                            ),
+                            totals(&open(&kept)),
+                            vec![11, 2, 0]
+                        );
                     }
                 } else {
                     disk.heal();
                     if result.is_ok() {
-                        check!(format!("{case}: Ok means the new log is safe"), totals(&open(&disk.cut(0))), vec![11, 2, 0]);
+                        check!(
+                            format!("{case}: Ok means the new log is safe"),
+                            totals(&open(&disk.cut(0))),
+                            vec![11, 2, 0]
+                        );
                     }
                     check!(format!("{case}: totals"), totals(&t), vec![11, 2, 0]);
                     t.add("c", 3).unwrap();
-                    check!(format!("{case}: then an add"), totals(&open(&disk.cut(0))), vec![11, 2, 3]);
-                    let compact = t.start_rewrite().unwrap_or_else(|| panic!("{case}: no new rewrite could start"));
-                    t.finish_rewrite(compact).unwrap_or_else(|e| panic!("{case}: the new rewrite failed: {e}"));
-                    check!(format!("{case}: after another rewrite"), totals(&open(&disk.cut(0))), vec![11, 2, 3]);
+                    check!(
+                        format!("{case}: then an add"),
+                        totals(&open(&disk.cut(0))),
+                        vec![11, 2, 3]
+                    );
+                    let compact = t
+                        .start_rewrite()
+                        .unwrap_or_else(|| panic!("{case}: no new rewrite could start"));
+                    t.finish_rewrite(compact)
+                        .unwrap_or_else(|e| panic!("{case}: the new rewrite failed: {e}"));
+                    check!(
+                        format!("{case}: after another rewrite"),
+                        totals(&open(&disk.cut(0))),
+                        vec![11, 2, 3]
+                    );
                 }
             }
         }
@@ -270,7 +342,11 @@ fn random_histories_with_rewrites_match_a_model() {
                 0 => {
                     history.push("start".to_string());
                     let got = t.start_rewrite();
-                    check!(format!("run {run}: {history:?}"), got.is_some(), compact.is_none());
+                    check!(
+                        format!("run {run}: {history:?}"),
+                        got.is_some(),
+                        compact.is_none()
+                    );
                     compact = compact.or(got);
                 }
                 1 => {
@@ -298,11 +374,23 @@ fn random_histories_with_rewrites_match_a_model() {
                     history.push(format!("add {i} {delta}"));
                     model[i] += delta;
                     let name = ["a", "b", "c"][i];
-                    check!(format!("run {run}: {history:?}"), t.add(name, delta).ok(), Some(model[i]));
+                    check!(
+                        format!("run {run}: {history:?}"),
+                        t.add(name, delta).ok(),
+                        Some(model[i])
+                    );
                 }
             }
-            check!(format!("run {run}: totals after {history:?}"), totals(&t), model.clone());
+            check!(
+                format!("run {run}: totals after {history:?}"),
+                totals(&t),
+                model.clone()
+            );
         }
-        check!(format!("run {run}: after a power cut, {history:?}"), totals(&open(&disk.cut(0))), model.clone());
+        check!(
+            format!("run {run}: after a power cut, {history:?}"),
+            totals(&open(&disk.cut(0))),
+            model.clone()
+        );
     }
 }

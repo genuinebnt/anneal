@@ -3,11 +3,11 @@ module = "Complete projects"
 module_order = 13
 chapter = "Capstones"
 chapter_order = 1
-order = 660
+order = 678
 kind = "capstone"
 lede = "Inodes, indirect blocks, directories, a write-ahead journal, fsck, and a buffer cache."
 level = "capstone"
-code = ["examples/capstones/toy_filesystem.rs"]
+code = ["crates/cb-toy-filesystem/src/lib.rs", "crates/cb-toy-filesystem/src/main.rs", "crates/cb-toy-filesystem/README.md", "crates/cb-toy-filesystem/Cargo.toml", "crates/cb-toy-filesystem/src/errors.rs", "crates/cb-toy-filesystem/src/block.rs", "crates/cb-toy-filesystem/src/device.rs", "crates/cb-toy-filesystem/src/fault.rs", "crates/cb-toy-filesystem/src/cache.rs", "crates/cb-toy-filesystem/src/layout.rs", "crates/cb-toy-filesystem/src/fs.rs", "crates/cb-toy-filesystem/src/journal.rs", "crates/cb-toy-filesystem/src/alloc.rs", "crates/cb-toy-filesystem/src/bmap.rs", "crates/cb-toy-filesystem/src/dir.rs", "crates/cb-toy-filesystem/src/ops.rs", "crates/cb-toy-filesystem/src/fsck.rs", "crates/cb-toy-filesystem/src/checks/model.rs", "crates/cb-toy-filesystem/src/checks/generate.rs", "crates/cb-toy-filesystem/src/checks/random.rs", "crates/cb-toy-filesystem/src/checks/features.rs", "crates/cb-toy-filesystem/src/checks/disk.rs", "crates/cb-toy-filesystem/src/checks/regressions.rs", "crates/cb-toy-filesystem/tests/checks.rs", "crates/cb-toy-filesystem/tests/api.rs", "crates/cb-toy-filesystem/src/checks/mod.rs"]
 
 [[sections]]
 heading = "Where you would use it"
@@ -62,7 +62,7 @@ Limits: only the superblock and journal records are checksummed, so some damage 
 [[sections]]
 heading = "Common uses"
 body = """
-ext2 taught the inode/indirect-block/bitmap design (that is this file's layout); ext3/ext4 added the journal (crash recovery in time proportional to the log, not the disk, and the checksummed commit block of ext4's journal_checksum); FFS introduced cylinder groups and locality-aware allocation (here: next-fit);
+ext2 taught the inode/indirect-block/bitmap design (that is this crate's layout); ext3/ext4 added the journal (crash recovery in time proportional to the log, not the disk, and the checksummed commit block of ext4's journal_checksum); FFS introduced cylinder groups and locality-aware allocation (here: next-fit);
 
 Xv6's file system (a few hundred lines in C) is the smallest teaching implementation of inodes + log + directories; ZFS-style designs put checksums on everything and detect silent corruption (here: the superblock and journal records are checksummed).
 

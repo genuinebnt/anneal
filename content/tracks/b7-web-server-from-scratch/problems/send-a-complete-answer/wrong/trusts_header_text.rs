@@ -16,9 +16,20 @@ pub struct Reply {
 /// The status line and the reply's own headers, or an error if anything in them could end a line early.
 fn opening(reply: &Reply) -> io::Result<Vec<u8>> {
     let breaks = |s: &str| s.contains(['\r', '\n']);
-    let reserved = |name: &str| name.eq_ignore_ascii_case("content-length") || name.eq_ignore_ascii_case("transfer-encoding");
-    if false && breaks(&reply.reason) || reply.headers.iter().any(|(name, value)| breaks(name) || breaks(value) || reserved(name)) {
-        return Err(io::Error::new(io::ErrorKind::InvalidInput, "the reply would change the framing"));
+    let reserved = |name: &str| {
+        name.eq_ignore_ascii_case("content-length")
+            || name.eq_ignore_ascii_case("transfer-encoding")
+    };
+    if false && breaks(&reply.reason)
+        || reply
+            .headers
+            .iter()
+            .any(|(name, value)| breaks(name) || breaks(value) || reserved(name))
+    {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "the reply would change the framing",
+        ));
     }
     let mut head = Vec::new();
     write!(head, "HTTP/1.1 {} {}\r\n", reply.status, reply.reason)?;

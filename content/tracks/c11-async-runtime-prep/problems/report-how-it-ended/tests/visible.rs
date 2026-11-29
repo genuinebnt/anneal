@@ -32,7 +32,12 @@ impl Drop for Held {
 }
 
 #[allow(dead_code)]
-fn setup() -> (Seen, Arc<AtomicBool>, Held, Box<dyn FnOnce(Ending<u32>) + Send>) {
+fn setup() -> (
+    Seen,
+    Arc<AtomicBool>,
+    Held,
+    Box<dyn FnOnce(Ending<u32>) + Send>,
+) {
     let seen = Seen::default();
     let gone = Arc::new(AtomicBool::new(false));
     let (s, g) = (seen.clone(), gone.clone());
@@ -56,7 +61,11 @@ fn a_finished_future_is_reported_after_it_is_destroyed() {
         report,
     ));
     check!("ready", step(&mut task), Poll::Ready(()));
-    check!("one report, and the future was already gone", seen_of(&seen), vec![(Ending::Finished(7), true)]);
+    check!(
+        "one report, and the future was already gone",
+        seen_of(&seen),
+        vec![(Ending::Finished(7), true)]
+    );
 }
 
 #[test]
@@ -86,7 +95,11 @@ fn dropping_it_early_reports_dropped_after_cleanup() {
     ));
     let _ = step(&mut task);
     drop(task);
-    check!("dropped, after the cleanup", seen_of(&seen), vec![(Ending::Dropped, true)]);
+    check!(
+        "dropped, after the cleanup",
+        seen_of(&seen),
+        vec![(Ending::Dropped, true)]
+    );
 }
 
 #[test]
@@ -103,7 +116,11 @@ fn a_panic_is_caught_and_reported() {
         report,
     ));
     check!("poll returns", step(&mut task), Poll::Ready(()));
-    check!("the message", seen_of(&seen), vec![(Ending::Panicked("boom 42".into()), true)]);
+    check!(
+        "the message",
+        seen_of(&seen),
+        vec![(Ending::Panicked("boom 42".into()), true)]
+    );
 }
 
 #[test]
@@ -117,7 +134,11 @@ fn never_polled_is_dropped() {
         report,
     );
     drop(task);
-    check!("never polled", seen_of(&seen), vec![(Ending::Dropped, true)]);
+    check!(
+        "never polled",
+        seen_of(&seen),
+        vec![(Ending::Dropped, true)]
+    );
 }
 
 #[test]

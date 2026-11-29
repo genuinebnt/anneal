@@ -1,6 +1,6 @@
 //! RECIPE 14 (resilience): exponential backoff with full jitter.
 //! LEVEL: simple
-//! Use in: retry stage.   Run: cargo run --example retry_backoff_jitter
+//! Use in: retrying failed calls and tasks.   Run: cargo run --example retry_backoff_jitter
 //! COMMON USES: every network client that retries (HTTP, RPC, queue consumers): jitter prevents synchronized retry storms.
 //!
 //! Pattern: wait `random(0, min(cap, base * 2^attempt))`. Exponential growth backs off quickly; the random

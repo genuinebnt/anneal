@@ -8,7 +8,11 @@ pub struct Session {
 }
 
 pub fn expire(sessions: &mut HashMap<u32, Session>, now: u64) -> Vec<u32> {
-    let mut ids: Vec<u32> = sessions.iter().filter(|(_, s)| s.expires <= now).map(|(&id, _)| id).collect();
+    let mut ids: Vec<u32> = sessions
+        .iter()
+        .filter(|(_, s)| s.expires <= now)
+        .map(|(&id, _)| id)
+        .collect();
     ids.sort_unstable();
     for &id in &ids {
         let s = sessions.remove(&id).unwrap();

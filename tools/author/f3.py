@@ -1,4 +1,4 @@
-from author import T, write_track
+from author import T, allow, write_track
 
 
 def sub(s, old, new):
@@ -557,6 +557,21 @@ P.append(dict(
         T("empty", "fresh arena", "{ let a: Arena<u8> = Arena::new(); (a.len(), a.is_empty(), a.chunk_count()) }", "(0, true, 0)"),
         T("first_chunk_holds_four", "4 values then a 5th", "{ let a = Arena::new(); for i in 0..4 { a.alloc(i); } let c4 = a.chunk_count(); a.alloc(4); (c4, a.chunk_count()) }", "(1, 2)"),
         T("many_references_alive_together", "10k refs held across later allocations", "{ let a = Arena::new(); let refs: Vec<&mut u64> = (0..10_000u64).map(|i| a.alloc(i)).collect(); refs.iter().map(|r| **r).sum::<u64>() }", "49_995_000"),
+        """
+        #[test]
+        fn miri_old_references_stay_usable_while_allocating() {
+            // Small enough for Miri, which checks every reference against the aliasing rules: handing out a new
+            // value must not invalidate the `&mut` handed out before, even within one chunk.
+            let a = Arena::new();
+            let first = a.alloc(1u32);
+            let second = a.alloc(2u32);
+            let rest: Vec<&mut u32> = (3..=10).map(|i| a.alloc(i)).collect();
+            *first += 100;
+            *second += 200;
+            let sum: u32 = rest.iter().map(|r| **r).sum();
+            check!("write through the first two refs after 8 more allocs", (*first, *second, sum, a.chunk_count()), (101, 202, 52, 2));
+        }
+        """,
     ],
     hidden=[
         T("chunks_double", "chunk count for 4 + 8 + 16 + 32 values", "{ let a = Arena::new(); for i in 0..60 { a.alloc(i); } a.chunk_count() }", "4"),
@@ -619,12 +634,28 @@ P.append(dict(
             check!("a view into a string from another arena", (*refs[0], *refs[49]), ("s0", "s49"));
         }
         """,
+        """
+        #[test]
+        fn miri_values_freed_with_the_arena() {
+            // Under Miri, a String never dropped is a leak and one dropped twice is undefined behaviour.
+            let a = Arena::new();
+            let mut names: Vec<&mut String> = (0..6).map(|i| a.alloc(format!("v{i}"))).collect();
+            names[5].push('!');
+            let last = names[5].clone();
+            drop(names);
+            drop(a);
+            check!("six Strings over two chunks, one edited", last, String::from("v5!"));
+        }
+        """,
     ],
     wrong=dict(
+        # Passes every native test; Miri's aliasing check reports the use of a reference this invalidated.
+        last_mut_invalidates="// WRONG: `chunk.last_mut()` borrows the whole chunk as `&mut [T]`, and that unique borrow invalidates every\n// `&mut T` handed out from the chunk before. Using one afterwards is undefined behaviour that only Miri catches.\n" + sub(ARENA, "        unsafe { &mut *chunk.as_mut_ptr().add(i) }", "        let _ = i;\n        unsafe { &mut *(chunk.last_mut().unwrap() as *mut T) }"),
         leaks_values=sub(ARENA, "        unsafe { &mut *chunk.as_mut_ptr().add(i) }", "        let _ = i;\n        Box::leak(Box::new(chunk.pop().unwrap()))"),
         fixed_size_chunks=sub(ARENA, "chunks.last().map_or(4, |c| c.capacity() * 2)", "4"),
         len_counts_chunks=sub(ARENA, "self.chunks.borrow().iter().map(|c| c.len()).sum()", "self.chunks.borrow().len()"),
     ),
+    miri=dict(tests=["miri_old_references_stay_usable_while_allocating", "miri_values_freed_with_the_arena"], seeds=1),
     hints=[("approach", "`RefCell<Vec<Vec<T>>>`. To allocate: if the last chunk is full (or there is none) push a `Vec::with_capacity(previous * 2)` (4 the first time); then `push` the value into the last chunk and take a raw pointer to it."),
            ("rust", "Remember `i = chunk.len()`, push, then `unsafe { &mut *chunk.as_mut_ptr().add(i) }` detaches the reference from the `RefCell` borrow. It is sound because pushing into a chunk with spare capacity never reallocates, and the outer `Vec<Vec<T>>` only moves the chunk headers, not their heap buffers. Do not take the pointer from `chunk.last_mut()`: that borrows the whole chunk uniquely and invalidates every reference handed out before (Miri reports it)."),
            ("edge", "Do not implement `Drop` yourself: the field's own drop glue drops every value once, which keeps the cyclic-graph test compiling (a `Drop` impl would demand `T` outlive the arena). Compare `len() == capacity()` to decide when a chunk is full, never `len() >= some constant`.")],
@@ -810,7 +841,7 @@ P.append(dict(
         """,
     ],
     wrong=dict(
-        no_coalescing=sub(BUDDY, "if !self.free[k as usize].remove(&buddy) {\n                break;\n            }\n            off = off.min(buddy);\n            k += 1;", "break;"),
+        no_coalescing=allow(['never_loop', 'while_immutable_condition'], sub(BUDDY, "if !self.free[k as usize].remove(&buddy) {\n                break;\n            }\n            off = off.min(buddy);\n            k += 1;", "break;")),
         buddy_is_next_block=sub(BUDDY, "let buddy = off ^ (1 << k);", "let buddy = off + (1 << k);"),
         rounds_down=sub(BUDDY, "size.max(1).next_power_of_two().trailing_zeros()", "(usize::BITS - 1 - size.max(1).leading_zeros())"),
         split_leaks_the_upper_half=sub(BUDDY, "self.free[k as usize].insert(off + (1 << k)); // keep the lower half, free the upper half", "let _ = off + (1 << k);"),

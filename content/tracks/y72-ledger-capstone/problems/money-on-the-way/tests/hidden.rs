@@ -7,7 +7,11 @@ fn cid(n: u64) -> CmdId {
 
 #[allow(dead_code)]
 fn send(to: &str, amount: i64, transfer: u64) -> Command {
-    Command::TransferOut { transfer, to: to.into(), amount }
+    Command::TransferOut {
+        transfer,
+        to: to.into(),
+        amount,
+    }
 }
 
 /// A store whose appends can fail or be beaten to it, on command.
@@ -25,7 +29,12 @@ struct Shaky {
 }
 
 impl EventStore for Shaky {
-    fn append(&mut self, stream: &str, expected: u64, events: Vec<NewEvent>) -> Result<Vec<Stored>, StoreError> {
+    fn append(
+        &mut self,
+        stream: &str,
+        expected: u64,
+        events: Vec<NewEvent>,
+    ) -> Result<Vec<Stored>, StoreError> {
         let n = self.appends;
         self.appends += 1;
         assert!(n < 10_000, "far too many appends");
@@ -39,7 +48,11 @@ impl EventStore for Shaky {
             self.inner.append(stream, now, vec![other]).unwrap();
         }
         if let Some((_, from, to, amount)) = self.rival_send.filter(|r| r.0 == n) {
-            let event = Event::TransferredOut { transfer: 77, to: to.into(), amount };
+            let event = Event::TransferredOut {
+                transfer: 77,
+                to: to.into(),
+                amount,
+            };
             let other = NewEvent::current(CmdId::Client(800_000 + n), 0, 0, &event);
             let now = self.inner.version(from);
             self.inner.append(from, now, vec![other]).unwrap();
@@ -67,7 +80,8 @@ fn bank(accounts: &[(&str, i64)]) -> Ledger<Shaky> {
     for (name, balance) in accounts {
         l.execute(name, cid(1), &Command::Open).unwrap();
         if *balance > 0 {
-            l.execute(name, cid(2), &Command::Deposit { amount: *balance }).unwrap();
+            l.execute(name, cid(2), &Command::Deposit { amount: *balance })
+                .unwrap();
         }
     }
     l
@@ -87,7 +101,11 @@ fn returned_money_does_not_also_arrive_later() {
     l.execute("bo", cid(1), &Command::Open).unwrap();
     let t = Courier { next_pos: 0 }.tick(&mut l).unwrap();
     check!("nothing happens", (t.received, t.bounced), (0, 0));
-    check!("balances", (balance(&l, "ann"), balance(&l, "bo")), (100, 0));
+    check!(
+        "balances",
+        (balance(&l, "ann"), balance(&l, "bo")),
+        (100, 0)
+    );
 }
 
 #[test]
@@ -103,11 +121,13 @@ fn a_target_that_is_too_full_sends_it_back() {
 fn money_that_cannot_go_anywhere_is_reported() {
     let mut l = bank(&[("ann", i64::MAX)]);
     l.execute("ann", cid(3), &send("ghost", 10, 1)).unwrap(); // line 2
-    l.execute("ann", cid(4), &Command::Deposit { amount: 10 }).unwrap();
+    l.execute("ann", cid(4), &Command::Deposit { amount: 10 })
+        .unwrap();
     l.execute("ann", cid(5), &send("ann", 1, 2)).unwrap();
     let mut c = Courier { next_pos: 0 };
     // ann is full again before the courier comes, but for the 1 she sent to herself
-    l.execute("ann", cid(6), &Command::Deposit { amount: 1 }).unwrap();
+    l.execute("ann", cid(6), &Command::Deposit { amount: 1 })
+        .unwrap();
     let t = c.tick(&mut l).unwrap();
     check!("stuck", t.stuck.clone(), vec![2, 4]);
     check!("counts", (t.received, t.bounced), (0, 0));
@@ -193,7 +213,9 @@ fn random_days_with_crashes_and_failures_conserve_money() {
                     let _ = l.execute(from, cid(n), &send(to, amount, transfer));
                 }
                 3 => {
-                    courier = Courier { next_pos: *rng.pick(&older) };
+                    courier = Courier {
+                        next_pos: *rng.pick(&older),
+                    };
                     trace.push(format!("restart at {}", courier.next_pos));
                 }
                 _ => {
@@ -210,7 +232,9 @@ fn random_days_with_crashes_and_failures_conserve_money() {
             }
         }
         l.store.fail.clear();
-        let mut courier = Courier { next_pos: *rng.pick(&older) };
+        let mut courier = Courier {
+            next_pos: *rng.pick(&older),
+        };
         courier.tick(&mut l).unwrap();
         courier.tick(&mut l).unwrap();
         let input = format!("case {case}: {}", trace.join("; "));
@@ -222,7 +246,12 @@ fn random_days_with_crashes_and_failures_conserve_money() {
         let lines = l.store.read_all(0).to_vec();
         for line in &lines {
             if let Ok(Event::TransferredOut { .. }) = decode(line) {
-                let answers = lines.iter().filter(|a| a.cmd == CmdId::Reaction(line.pos) || a.cmd == CmdId::Bounce(line.pos)).count();
+                let answers = lines
+                    .iter()
+                    .filter(|a| {
+                        a.cmd == CmdId::Reaction(line.pos) || a.cmd == CmdId::Bounce(line.pos)
+                    })
+                    .count();
                 check!(format!("answers to line {}: {input}", line.pos), answers, 1);
             }
         }
@@ -239,7 +268,11 @@ fn a_transfer_sent_during_a_tick_is_not_skipped() {
         let mut c = Courier { next_pos: 0 };
         let first = c.tick(&mut l).unwrap();
         let second = c.tick(&mut l).unwrap();
-        check!("both are delivered, by the second tick at the latest", first.received + second.received, 2);
+        check!(
+            "both are delivered, by the second tick at the latest",
+            first.received + second.received,
+            2
+        );
         check!("balances", (balance(&l, "bo"), balance(&l, "cy")), (50, 30));
     }
 }

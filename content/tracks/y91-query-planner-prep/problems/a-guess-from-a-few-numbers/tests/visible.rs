@@ -3,7 +3,11 @@ use solution::*;
 /// Ask the question of a summary rebuilt from its two public fields, so nothing else can be remembered.
 #[allow(dead_code)]
 fn ask(s: &Summary, x: i64) -> usize {
-    Summary { kept: s.kept.clone(), total: s.total }.at_most(x)
+    Summary {
+        kept: s.kept.clone(),
+        total: s.total,
+    }
+    .at_most(x)
 }
 
 #[test]
@@ -22,7 +26,11 @@ fn a_thousand_times_in_eleven_numbers() {
     // 1000 / (11 - 1) = 100
     for x in [1, 250, 500, 999] {
         let guess = ask(&s, x);
-        check!(format!("at most {x}: guessed {guess}, within 100 of the truth"), guess.abs_diff(x as usize) <= 100, true);
+        check!(
+            format!("at most {x}: guessed {guess}, within 100 of the truth"),
+            guess.abs_diff(x as usize) <= 100,
+            true
+        );
     }
     check!("below the smallest, exactly", ask(&s, 0), 0);
     check!("at the largest, exactly", ask(&s, 1000), 1000);
@@ -37,7 +45,11 @@ fn no_times_at_all() {
 #[test]
 fn one_time_many_times() {
     let s = summarise(vec![42; 500], 4);
-    check!("below, at and above 42", (ask(&s, 41), ask(&s, 42), ask(&s, 43)), (0, 500, 500));
+    check!(
+        "below, at and above 42",
+        (ask(&s, 41), ask(&s, 42), ask(&s, 43)),
+        (0, 500, 500)
+    );
 }
 
 #[test]
@@ -47,5 +59,9 @@ fn most_deliveries_are_quick_and_a_few_take_weeks() {
     let s = summarise(times, 101);
     // 1000 / (101 - 1) = 10
     let guess = ask(&s, 500);
-    check!(format!("at most 500: guessed {guess}, the truth is 500, allowed error 10"), guess.abs_diff(500) <= 10, true);
+    check!(
+        format!("at most 500: guessed {guess}, the truth is 500, allowed error 10"),
+        guess.abs_diff(500) <= 10,
+        true
+    );
 }

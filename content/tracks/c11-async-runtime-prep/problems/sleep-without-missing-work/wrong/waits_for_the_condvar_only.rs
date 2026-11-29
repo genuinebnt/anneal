@@ -212,9 +212,7 @@ impl Gate {
     /// Blocks until a notification made after `prepare` releases the ticket.
     pub fn sleep(&self, ticket: Ticket) {
         let _ = ticket.seen;
-        let mut state = self
-            .changed
-            .wait(self.lock());
+        let mut state = self.changed.wait(self.lock());
         state.waiting -= 1;
     }
 

@@ -1,0 +1,63 @@
+title = "Trie questions in Rust: a cache in front of the trie"
+module = "Worked questions"
+module_order = 14
+chapter = "Coding and design questions"
+chapter_order = 2
+order = 725
+kind = "recipe"
+lede = "Put an LRU cache of prefix results in front of a trie, and invalidate exactly the prefixes a new word can change."
+level = "advanced"
+code = ["examples/interview/tries_consistent_with_a_cache.rs"]
+
+[[sections]]
+heading = "What is in it"
+body = """
+Autocomplete sees the same prefixes again and again, so a cache in front of the trie pays off. The hard part is not the cache. It is knowing which entries a new word makes stale.
+
+A word changes the results of every one of its prefixes, the empty prefix included, and nothing else. So an insert invalidates those keys and leaves the rest. The file checks every cached answer against a sorted set of the words on thousands of random runs, and prints how often the cache was hit.
+
+- **Q15.** Put an LRU cache of prefix results in front of a trie, and invalidate it correctly on insert. [Medium] [asked: common]
+"""
+
+[[sections]]
+heading = "The whole set"
+body = """
+These questions are one part of a set. Read the parts in this order:
+
+- Q1: [Advanced trie questions in Rust: Word Search II](/cookbook/p/tries-advanced-questions)
+- Q2-Q5: [Binary-trie questions in Rust: maximum XOR](/cookbook/p/tries-binary-xor-questions)
+- Q6-Q8: [Trie questions in Rust: many patterns at once](/cookbook/p/tries-bulk-pattern-matching)
+- Q9-Q11: [Trie questions in Rust: Concatenated Words and two designs](/cookbook/p/tries-classic-design-questions)
+- Q12-Q14: [Trie questions in Rust: putting words together](/cookbook/p/tries-combining-words)
+- Q15: this page
+"""
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+system-design follow-ups to autocomplete: caching hot prefixes, cache invalidation on writes.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>LRU caches</li><li>read-through caching of query results</li><li>invalidating every key a write can change</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://www.techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition/" target="_blank" rel="noreferrer">https://www.techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition/</a></li><li><a href="https://www.techinterview.org/post/3233463531/trie-interview-patterns-autocomplete/" target="_blank" rel="noreferrer">https://www.techinterview.org/post/3233463531/trie-interview-patterns-autocomplete/</a></li><li><a href="https://rust-unofficial.github.io/too-many-lists/" target="_blank" rel="noreferrer">https://rust-unofficial.github.io/too-many-lists/</a> See also: examples/interview/tries_core_questions.rs (the basics: three trie layouts, wildcards, top-k autocomplete, radix tries)</li></ul>
+"""
+
+[[sources]]
+title = "techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition"
+url = "https://www.techinterview.org/post/3233474786/word-search-ii-trie-pattern-recognition/"
+
+[[sources]]
+title = "techinterview.org/post/3233463531/trie-interview-patterns-autocomplete"
+url = "https://www.techinterview.org/post/3233463531/trie-interview-patterns-autocomplete/"
+
+[[sources]]
+title = "rust-unofficial.github.io/too-many-lists"
+url = "https://rust-unofficial.github.io/too-many-lists/"

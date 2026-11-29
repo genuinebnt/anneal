@@ -418,7 +418,8 @@ impl EventStore for MemStore {
             if let Err(why) = decode(line) {
                 return Err(StoreError::BadEvent(why));
             }
-            self.admit(vec![line.clone()]).expect("it continues the log");
+            self.admit(vec![line.clone()])
+                .expect("it continues the log");
         }
         Ok(batch)
     }

@@ -14,7 +14,11 @@ fn longest_tie() {
 fn longest_of_outlives_the_slice() {
     let (a, b, c) = (String::from("a"), String::from("ccc"), String::from("bb"));
     let w = longest_of(&vec![a.as_str(), b.as_str(), c.as_str()]);
-    check!(r#"longest_of a temporary Vec of ["a", "ccc", "bb"]"#, w, Some("ccc"));
+    check!(
+        r#"longest_of a temporary Vec of ["a", "ccc", "bb"]"#,
+        w,
+        Some("ccc")
+    );
 }
 
 #[test]
@@ -27,7 +31,11 @@ fn keep_longest_in_a_loop() {
             changed += 1;
         }
     }
-    check!(r#"best = ""; keep_longest over lines of "ab\nabcd\nxyzw\na""#, (best, changed), ("abcd", 2));
+    check!(
+        r#"best = ""; keep_longest over lines of "ab\nabcd\nxyzw\na""#,
+        (best, changed),
+        ("abcd", 2)
+    );
 }
 
 #[test]
