@@ -7,7 +7,7 @@ order = 56
 kind = "recipe"
 lede = "garbage collection algorithms on a simulated managed heap, checked by a reachability oracle."
 level = "advanced"
-code = ["examples/memory/garbage_collectors.rs"]
+code = ["crates/cb-garbage-collectors/src/lib.rs", "crates/cb-garbage-collectors/src/main.rs", "crates/cb-garbage-collectors/README.md", "crates/cb-garbage-collectors/Cargo.toml", "crates/cb-garbage-collectors/src/heap.rs", "crates/cb-garbage-collectors/src/mark_sweep.rs", "crates/cb-garbage-collectors/src/incremental.rs", "crates/cb-garbage-collectors/src/cheney.rs", "crates/cb-garbage-collectors/src/generational.rs", "crates/cb-garbage-collectors/src/refcount.rs", "crates/cb-garbage-collectors/src/checks/oracle.rs", "crates/cb-garbage-collectors/src/checks/mutator.rs", "crates/cb-garbage-collectors/src/checks/scenarios.rs", "crates/cb-garbage-collectors/src/checks/fuzz.rs", "crates/cb-garbage-collectors/tests/checks.rs", "crates/cb-garbage-collectors/tests/api.rs", "crates/cb-garbage-collectors/src/checks/mod.rs"]
 
 [[sections]]
 heading = "Where you would use it"

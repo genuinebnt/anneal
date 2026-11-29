@@ -3,11 +3,11 @@ module = "Compilers and languages"
 module_order = 12
 chapter = "Types and semantics"
 chapter_order = 4
-order = 633
+order = 647
 kind = "recipe"
 lede = "CPS with delimited continuations, a free monad, and a stack machine."
 level = "advanced"
-code = ["examples/compilers_runtimes/algebraic_effects_handlers.rs"]
+code = ["crates/cb-algebraic-effects-handlers/src/lib.rs", "crates/cb-algebraic-effects-handlers/src/main.rs", "crates/cb-algebraic-effects-handlers/README.md", "crates/cb-algebraic-effects-handlers/Cargo.toml", "crates/cb-algebraic-effects-handlers/src/syntax.rs", "crates/cb-algebraic-effects-handlers/src/value.rs", "crates/cb-algebraic-effects-handlers/src/cps.rs", "crates/cb-algebraic-effects-handlers/src/free.rs", "crates/cb-algebraic-effects-handlers/src/machine.rs", "crates/cb-algebraic-effects-handlers/src/checks/mod.rs", "crates/cb-algebraic-effects-handlers/src/checks/handlers.rs", "crates/cb-algebraic-effects-handlers/src/checks/host.rs", "crates/cb-algebraic-effects-handlers/src/checks/random.rs", "crates/cb-algebraic-effects-handlers/src/checks/agreement.rs", "crates/cb-algebraic-effects-handlers/tests/checks.rs", "crates/cb-algebraic-effects-handlers/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"

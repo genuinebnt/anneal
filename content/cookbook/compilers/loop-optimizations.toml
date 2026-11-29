@@ -3,11 +3,11 @@ module = "Compilers and languages"
 module_order = 12
 chapter = "Middle end and analysis"
 chapter_order = 5
-order = 646
+order = 660
 kind = "recipe"
 lede = "Natural loops, LICM, strength reduction, unrolling, bounds-check hoisting, plus dependence-driven interchange / fusion / fission."
 level = "intermediate"
-code = ["examples/compilers_runtimes/loop_optimizations.rs"]
+code = ["crates/cb-loop-optimizations/src/lib.rs", "crates/cb-loop-optimizations/src/main.rs", "crates/cb-loop-optimizations/README.md", "crates/cb-loop-optimizations/Cargo.toml", "crates/cb-loop-optimizations/src/ir.rs", "crates/cb-loop-optimizations/src/interp.rs", "crates/cb-loop-optimizations/src/cfg.rs", "crates/cb-loop-optimizations/src/analysis.rs", "crates/cb-loop-optimizations/src/licm.rs", "crates/cb-loop-optimizations/src/strength.rs", "crates/cb-loop-optimizations/src/unroll.rs", "crates/cb-loop-optimizations/src/bounds.rs", "crates/cb-loop-optimizations/src/front.rs", "crates/cb-loop-optimizations/src/nests.rs", "crates/cb-loop-optimizations/src/dependence.rs", "crates/cb-loop-optimizations/src/checks/mod.rs", "crates/cb-loop-optimizations/src/checks/generate.rs", "crates/cb-loop-optimizations/src/checks/dominators.rs", "crates/cb-loop-optimizations/src/checks/demos.rs", "crates/cb-loop-optimizations/src/checks/passes.rs", "crates/cb-loop-optimizations/src/checks/nests.rs", "crates/cb-loop-optimizations/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

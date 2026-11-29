@@ -1,0 +1,19 @@
+[package]
+name = "cb-search-engine"
+version = "0.1.0"
+edition = "2024"
+description = "A mini full-text search engine: positional postings with delta + varint coding, a trigram index, BM25, boolean/phrase/wildcard queries and immutable segments, checked against a brute-force oracle."
+publish = false
+
+[lib]
+name = "search_engine"
+
+[dependencies]
+thiserror = "2"
+
+# This crate was split from the single example file examples/capstones/search_engine.rs. The cookbook's tools
+# (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's address
+# stay the same.
+[package.metadata.cookbook]
+example = "search_engine"
+chapter = "capstones"

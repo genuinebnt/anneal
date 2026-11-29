@@ -1,0 +1,48 @@
+title = "Branchless tricks, XOR tricks and subsets"
+module = "Data structures and algorithms"
+module_order = 5
+chapter = "Sorting, strings, bits and theory"
+chapter_order = 6
+order = 241
+kind = "recipe"
+lede = "abs, min, max and sign without a branch, checked exhaustively; XOR swap and lists; submasks and Gosper's hack."
+level = "intermediate"
+code = ["examples/algorithms/bit_manipulation_real_world_branchless_xor_and_subsets.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+A branch the CPU cannot predict costs a pipeline flush. Section 9 writes abs, min, max, sign, the lowest set bit, round up to a power of two and a floor average without one.
+
+Section 10 is the XOR tricks interviews love: the swap and its pitfall, single number, missing number, parity, and a linked list that stores prev XOR next. Section 11 walks every submask of a mask, and every k-subset in order with Gosper's hack.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>branch-free kernels</li><li>single-number and missing-number questions</li><li>parity checks</li><li>enumerating subsets and k-subsets</li></ul>
+"""
+
+[[sections]]
+heading = "What it is"
+body = """
+The branchless functions are checked on **all** 16-bit values (all 8-bit pairs for two-argument ones), then on 200,000 random 64-bit values. The XOR swap of an element with itself zeroes it, and the section asserts that it does. The subset loops are checked against filters for every n up to 14.
+
+Every section has an **oracle**: an obviously-correct slow version, an exhaustive loop, or seeded random inputs. `examples/algorithms/bit_tricks.rs` is the toolbox (popcount, SWAR, Morton, PDEP/PEXT, clmul); this set is the applications.
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The bit-manipulation set** has fifteen numbered sections in nine files. A note such as "section 12" means that section, in whichever page holds it: <a href="/cookbook/p/bit-manipulation-real-world">flag sets and CIDR</a> · <a href="/cookbook/p/bit-manipulation-real-world-packed-headers-and-ids">packed headers and ids</a> · <a href="/cookbook/p/bit-manipulation-real-world-bit-streams">bit streams</a> · <a href="/cookbook/p/bit-manipulation-real-world-chess-attacks">chess attack sets</a> · <a href="/cookbook/p/bit-manipulation-real-world-chess-perft">chess move generation and perft</a> · <a href="/cookbook/p/bit-manipulation-real-world-bitmask-dp-and-popcount">bitmask DP and popcount</a> · <b>branchless, XOR and subsets</b> · <a href="/cookbook/p/bit-manipulation-real-world-bitmaps-and-sudoku">bitmaps, Bloom filters and Sudoku</a> · <a href="/cookbook/p/bit-manipulation-real-world-endianness-and-pitfalls">byte order and Rust pitfalls</a>.
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://graphics.stanford.edu/~seander/bithacks.html" target="_blank" rel="noreferrer">https://graphics.stanford.edu/~seander/bithacks.html</a></li></ul>
+"""
+
+[[sources]]
+title = "graphics.stanford.edu/~seander/bithacks.html"
+url = "https://graphics.stanford.edu/~seander/bithacks.html"

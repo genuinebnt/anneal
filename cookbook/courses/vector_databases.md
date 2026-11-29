@@ -12,10 +12,10 @@ Coverage: 15 of 15 recipe slots exist.
 | Scalar and binary quantization with re-scoring | [`scalar_binary_quantization_rescoring`](../examples/search_vectors/scalar_binary_quantization_rescoring.rs) ✅ |
 | Dimensionality reduction: Johnson-Lindenstrauss, PCA | [`dimensionality_reduction_jl_pca`](../examples/search_vectors/dimensionality_reduction_jl_pca.rs) ✅ |
 | Disk-based IVF (SPANN-style) | [`spann_disk_ivf_lite`](../examples/search_vectors/spann_disk_ivf_lite.rs) ✅ |
-| Filtered search and hybrid (BM25 + vector) search with rank fusion | [`filtered_ann_hybrid_search`](../examples/search_vectors/filtered_ann_hybrid_search.rs) ✅<br>[`search_engine`](../examples/capstones/search_engine.rs) ✅ |
+| Filtered search and hybrid (BM25 + vector) search with rank fusion | [`filtered_ann_hybrid_search`](../examples/search_vectors/filtered_ann_hybrid_search.rs) ✅<br>[`search_engine`](../crates/cb-search-engine/) ✅ |
 | Updates, deletes, segments, persistence | [`vector_index_updates_persistence`](../examples/search_vectors/vector_index_updates_persistence.rs) ✅ |
 | Evaluation: recall@k, QPS curves, hardness of datasets | [`ann_evaluation_harness`](../examples/search_vectors/ann_evaluation_harness.rs) ✅ |
 | LSH, MinHash, SimHash | [`minhash_simhash_lsh`](../examples/data_structures/minhash_simhash_lsh.rs) ✅ |
-| A whole mini vector database | [`mini_vector_database`](../examples/search_vectors/mini_vector_database.rs) ✅ |
+| A whole mini vector database | [`mini_vector_database`](../crates/cb-mini-vector-database/) ✅ |
 
 How to use: read the lecture's papers, attempt the recipe's asserts yourself (see ../HOW_TO_STUDY.md), then compare.

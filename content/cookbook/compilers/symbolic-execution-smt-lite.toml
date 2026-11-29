@@ -3,11 +3,11 @@ module = "Compilers and languages"
 module_order = 12
 chapter = "Middle end and analysis"
 chapter_order = 5
-order = 647
+order = 661
 kind = "recipe"
 lede = "symbolic and concolic execution with a DPLL(T)-lite solver (boolean core + bounded linear-integer theory), state merging, bug finding and bounded proofs."
 level = "advanced"
-code = ["examples/compilers_runtimes/symbolic_execution_smt_lite.rs"]
+code = ["crates/cb-symbolic-execution-smt-lite/src/lib.rs", "crates/cb-symbolic-execution-smt-lite/src/main.rs", "crates/cb-symbolic-execution-smt-lite/README.md", "crates/cb-symbolic-execution-smt-lite/Cargo.toml", "crates/cb-symbolic-execution-smt-lite/src/formula.rs", "crates/cb-symbolic-execution-smt-lite/src/theory.rs", "crates/cb-symbolic-execution-smt-lite/src/solver.rs", "crates/cb-symbolic-execution-smt-lite/src/lang.rs", "crates/cb-symbolic-execution-smt-lite/src/concrete.rs", "crates/cb-symbolic-execution-smt-lite/src/symbolic.rs", "crates/cb-symbolic-execution-smt-lite/src/concolic.rs", "crates/cb-symbolic-execution-smt-lite/src/checks/mod.rs", "crates/cb-symbolic-execution-smt-lite/src/checks/solver.rs", "crates/cb-symbolic-execution-smt-lite/src/checks/suite.rs", "crates/cb-symbolic-execution-smt-lite/src/checks/random.rs", "crates/cb-symbolic-execution-smt-lite/src/checks/demos.rs", "crates/cb-symbolic-execution-smt-lite/tests/checks.rs", "crates/cb-symbolic-execution-smt-lite/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"

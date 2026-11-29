@@ -1,0 +1,66 @@
+title = "\"Implement it yourself\" Rust questions: HashMap and String"
+module = "Worked questions"
+module_order = 14
+chapter = "Coding and design questions"
+chapter_order = 2
+order = 762
+kind = "recipe"
+lede = "`MyHashMap<K, V>` with separate chaining, resizing and `&str` lookups through `Borrow`, and a `MyString` that keeps its bytes valid UTF-8."
+level = "advanced"
+code = ["examples/interview/implement_std_from_scratch_hashmap_and_string.rs"]
+
+[[sections]]
+heading = "What is in it"
+body = """
+The map hashes into buckets of `(K, V)` pairs and doubles when the load factor passes 3/4. Lookups take any `&Q` where `K: Borrow<Q>`, so a `MyHashMap<String, V>` is queried with a plain `&str`.
+
+`MyString` wraps a `Vec<u8>` whose bytes are always valid UTF-8. The field is private, and that privacy is what makes the one `unsafe` call to `from_utf8_unchecked` sound.
+
+- **Q6.** Implement `MyHashMap<K, V>` with separate chaining and resizing, looking up `String` keys by `&str`. [Hard] [asked: very common]
+- **Q7.** Implement `MyString`: UTF-8 invariant, push/pop of chars, and a safe `Deref<Target = str>`. [Medium] [asked: common]
+"""
+
+[[sections]]
+heading = "The whole set"
+body = """
+These questions are one part of a set. Read the parts in this order:
+
+- Q1: [\"Implement it yourself\" Rust questions: Vec](/cookbook/p/implement-std-from-scratch)
+- Q2-Q3: [\"Implement it yourself\" Rust questions: Box and Rc](/cookbook/p/implement-std-from-scratch-box-and-rc)
+- Q4-Q5: [\"Implement it yourself\" Rust questions: stacks and queues](/cookbook/p/implement-std-from-scratch-stacks-and-queues)
+- Q6-Q7: this page
+- Q8-Q9: [\"Implement it yourself\" Rust questions: iterator adapters and Option](/cookbook/p/implement-std-from-scratch-iterators-and-option)
+- Q10-Q11: [\"Implement it yourself\" Rust questions: a spinlock and scoped threads](/cookbook/p/implement-std-from-scratch-spinlock-and-scope)
+- Q12-Q13: [\"Implement it yourself\" Rust questions: Cow and error types](/cookbook/p/implement-std-from-scratch-cow-and-errors)
+- Q14-Q16: [\"Implement it yourself\" Rust questions: closures, Display and operators](/cookbook/p/implement-std-from-scratch-closures-and-operators)
+"""
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+Rust interviews that ask you to rebuild a std type, and as a tour of where `unsafe` is justified (every unsafe block here has a **safety** comment).
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>hash tables</li><li>the <code>Borrow</code> trait for lookups</li><li>string buffers</li><li>safe wrappers over an unsafe invariant</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://rust-unofficial.github.io/too-many-lists/" target="_blank" rel="noreferrer">https://rust-unofficial.github.io/too-many-lists/</a></li><li><a href="https://doc.rust-lang.org/nomicon/vec/vec.html" target="_blank" rel="noreferrer">https://doc.rust-lang.org/nomicon/vec/vec.html</a></li><li><a href="https://doc.rust-lang.org/nomicon/arc-mutex/arc.html" target="_blank" rel="noreferrer">https://doc.rust-lang.org/nomicon/arc-mutex/arc.html</a> See also: examples/interview/rust_unsafe_memory_layout_qa.rs, examples/interview/linked_lists_in_rust.rs, examples/language/implementing_std_traits.rs</li></ul>
+"""
+
+[[sources]]
+title = "rust-unofficial.github.io/too-many-lists"
+url = "https://rust-unofficial.github.io/too-many-lists/"
+
+[[sources]]
+title = "doc.rust-lang.org/nomicon/vec/vec.html"
+url = "https://doc.rust-lang.org/nomicon/vec/vec.html"
+
+[[sources]]
+title = "doc.rust-lang.org/nomicon/arc-mutex/arc.html"
+url = "https://doc.rust-lang.org/nomicon/arc-mutex/arc.html"

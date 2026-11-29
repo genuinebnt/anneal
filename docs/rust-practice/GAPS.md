@@ -1423,10 +1423,10 @@ Source is the file under `cookbook/` (or the guide page) the idea comes from. Al
 |---|---|---|---|---|---|---|---|
 | `b4-dns-name-compression` | DNS names with compression, loop-proof | implement | hard | binary parsing | `examples/networking/dns_message_codec.rs` | - | proposed |
 | `b4-framed-echo-over-duplex` | A framed server over an in-memory stream | implement | medium | per-connection tasks | `examples/networking/tcp_framed_server.rs` | tokio, tokio-util | blocked by the runner |
-| `b4-ipv4-checksum` | IPv4 and TCP headers with checksums | implement | medium | packet parsing | `examples/networking/packet_parsing_checksums.rs` | - | proposed |
+| `b4-ipv4-checksum` | IPv4 and TCP headers with checksums | implement | medium | packet parsing | `crates/cb-packet-parsing-checksums` | - | proposed |
 | `b4-load-balancer-picker` | Power of two choices with health | implement | medium | load balancing | `examples/web/reverse_proxy_load_balancer.rs` | - | proposed |
 | `b4-pg-messages` | Frame PostgreSQL wire messages | implement | medium | protocol framing | `page the-postgresql-wire-protocol` | - | proposed |
-| `b4-protobuf-wire` | Protobuf wire format with unknown fields | implement | medium | schema evolution | `examples/networking/protobuf_grpc_wire_format.rs` | - | proposed |
+| `b4-protobuf-wire` | Protobuf wire format with unknown fields | implement | medium | schema evolution | `crates/cb-protobuf-grpc-wire-format` | - | proposed |
 | `b4-reno-window` | Reno's congestion window | implement | medium | congestion control | `examples/networking/tcp_congestion_control_sim.rs` | - | proposed |
 | `b4-resp-incremental` | An incremental RESP parser | implement | medium | recursive framing | `examples/networking/resp_protocol.rs` | - | proposed |
 | `b4-selective-repeat` | Reliable delivery over a lossy channel | implement | hard | ARQ | `examples/networking/udp_sockets_reliable.rs` | - | proposed |
@@ -1439,7 +1439,7 @@ Source is the file under `cookbook/` (or the guide page) the idea comes from. Al
 | `b5-circuit-breaker` | A circuit breaker with a half-open probe | implement | medium | circuit breaking | `examples/microservices/api_gateway_service_discovery.rs` | - | proposed |
 | `b5-fencing-token-store` | A store that rejects a stale leader | implement | medium | fencing tokens | `examples/microservices/idempotency_dedup_leader_fencing_store.rs` | - | proposed |
 | `b5-fix-webhook-verify` | Fix: a webhook check that lets forgeries in | fix the bug | medium | HMAC and replay | `examples/web/webhooks_signatures.rs` | sha2, hex | **written (batch one)** |
-| `b5-gcra-limiter` | GCRA: one timestamp per key | implement | medium | rate limiting | `examples/capstones/rate_limiter_lab.rs` | - | proposed |
+| `b5-gcra-limiter` | GCRA: one timestamp per key | implement | medium | rate limiting | `crates/cb-rate-limiter-lab/src/buckets.rs` | - | proposed |
 | `b5-idempotency-keys` | Idempotency keys under concurrent retries | implement | hard | idempotency | `examples/microservices/idempotency_dedup_leader_fencing_store.rs` | - | proposed |
 | `b5-retry-with-budget` | Retries with jitter and a retry budget | implement | medium | backoff | `examples/distributed/retry_backoff_jitter.rs` | tokio | proposed |
 | `b5-token-bucket` | A token bucket with an injected clock | implement | medium | rate limiting | `examples/distributed/token_bucket.rs` | - | proposed |
@@ -1458,7 +1458,7 @@ Source is the file under `cookbook/` (or the guide page) the idea comes from. Al
 | Id | Title | Kind | Level | Concept | Source | Crates | State |
 |---|---|---|---|---|---|---|---|
 | `b7-authz-policy` | A policy that fails closed | implement | medium | authorisation | `examples/web/backend_authz_rbac_abac_policies.rs` | - | proposed |
-| `b7-der-reader` | A strict DER reader | implement | hard | TLV parsing | `examples/networking/tls_handshake_x509_der.rs` | - | proposed |
+| `b7-der-reader` | A strict DER reader | implement | hard | TLV parsing | `crates/cb-tls-handshake-x509-der` | - | proposed |
 | `b7-fix-cors-reflection` | Fix: CORS that reflects any origin | fix the bug | easy | CORS | `examples/web/cors_security_headers.rs` | - | proposed |
 | `b7-fix-injection-trio` | Fix: traversal, injection and SSRF | fix the bug | medium | input trust | `examples/web/security_pitfalls_secure_coding.rs` | - | proposed |
 | `b7-hkdf-derive` | Derive keys with HKDF | implement | medium | key derivation | `examples/cryptography/hmac_hkdf_pbkdf2.rs` | sha2 | proposed |
@@ -1556,7 +1556,7 @@ Source is the file under `cookbook/` (or the guide page) the idea comes from. Al
 |---|---|---|---|---|---|---|---|
 | `f3-bump-allocator` | A bump allocator with alignment and checkpoints | implement | hard | Layout and alignment | `examples/memory/bump_arena_allocator.rs` | - | proposed |
 | `f3-free-list-allocator` | Size classes, splitting and coalescing | implement | hard | free lists | `examples/memory/size_class_allocator.rs` | - | proposed |
-| `f3-mark-sweep-heap` | A mark-and-sweep heap, checked by reachability | implement | hard | tracing GC | `examples/memory/garbage_collectors.rs` | - | proposed |
+| `f3-mark-sweep-heap` | A mark-and-sweep heap, checked by reachability | implement | hard | tracing GC | `crates/cb-garbage-collectors` | - | proposed |
 | `f3-object-pool` | A buffer pool that gives buffers back on drop | implement | medium | object pool and RAII | `examples/patterns/design_patterns_low.rs` | - | proposed |
 
 ### F4 Hashing & purpose-built structures
@@ -1588,7 +1588,7 @@ Source is the file under `cookbook/` (or the guide page) the idea comes from. Al
 | `f5-rank-select` | Rank and select over a bit vector | implement | hard | succinct structures | `examples/database/succinct_wavelet_fm_index.rs` | - | proposed |
 | `f5-roaring-containers` | Array or bitmap containers, chosen by density | implement | hard | Roaring | `examples/data_structures/bitset_rank_select_roaring.rs` | - | proposed |
 | `f5-simd-count` | std::arch with a scalar fallback | implement | hard | intrinsics behind cfg | `examples/perf/simd_intrinsics.rs` | - | proposed |
-| `f5-snowflake-ids` | Sortable ids: time, node and sequence in 64 bits | implement | medium | bit packing | `examples/algorithms/bit_manipulation_real_world.rs` | - | proposed |
+| `f5-snowflake-ids` | Sortable ids: time, node and sequence in 64 bits | implement | medium | bit packing | `examples/algorithms/bit_manipulation_real_world_packed_headers_and_ids.rs` | - | proposed |
 | `f5-tiled-matmul` | Cache-blocked matrix multiply | make it fit a budget | hard | loop order and tiling | `examples/perf/matmul_optimization.rs` | - | proposed |
 | `f5-vectorisable-filter` | A filter the compiler can vectorise | make it fit a budget | hard | bounds checks and SIMD | `examples/perf/branches_vectorization.rs` | - | proposed |
 
@@ -1792,7 +1792,7 @@ Source is the file under `cookbook/` (or the guide page) the idea comes from. Al
 
 | Id | Title | Kind | Level | Concept | Source | Crates | State |
 |---|---|---|---|---|---|---|---|
-| `y6-wasm-validator` | Type-check a function body | implement | hard | stack validation | `examples/compilers_runtimes/wasm_binary_interpreter.rs` | - | proposed |
+| `y6-wasm-validator` | Type-check a function body | implement | hard | stack validation | `crates/cb-wasm-binary-interpreter/src/validator.rs` | - | proposed |
 
 ### Y10 Search engine core
 
@@ -1800,7 +1800,7 @@ Source is the file under `cookbook/` (or the guide page) the idea comes from. Al
 |---|---|---|---|---|---|---|---|
 | `y10-aho-corasick` | Scan a log for a thousand patterns at once | implement | hard | automaton with failure links | `examples/algorithms/aho_corasick.rs` | - | proposed |
 | `y10-autocomplete-topk` | Autocomplete with cached top-k | implement | hard | trie with cached results | `examples/search_vectors/autocomplete_engine.rs` | - | proposed |
-| `y10-phrase-query` | Phrase queries with positional postings | implement | hard | positional index | `examples/capstones/search_engine.rs` | - | proposed |
+| `y10-phrase-query` | Phrase queries with positional postings | implement | hard | positional index | `crates/cb-search-engine/src/index.rs` | - | proposed |
 
 ### Y12 Database engine parts
 
@@ -1815,7 +1815,7 @@ Source is the file under `cookbook/` (or the guide page) the idea comes from. Al
 | `y12-bulk-load-and-separators` | Bulk load with shortest separators | implement | medium | bulk loading | `examples/data_structures/btree_bulk_load_prefix_compression.rs` | - | proposed |
 | `y12-choose-join-distribution` | Shuffle or broadcast? | implement | medium | cost of data movement | `examples/database/distributed_query_shuffle_broadcast_join.rs` | - | proposed |
 | `y12-compaction-picker` | Pick what to compact: tiered against levelled | implement | hard | amplification accounting | `examples/database/lsm_compaction_strategies.rs` | - | proposed |
-| `y12-compile-expr-to-closures` | Compile a predicate to closures | implement | medium | closure compilation | `examples/database/query_compilation_data_centric_codegen.rs` | - | proposed |
+| `y12-compile-expr-to-closures` | Compile a predicate to closures | implement | medium | closure compilation | `crates/cb-query-compilation-data-centric-codegen/src/closures.rs` | - | proposed |
 | `y12-conflict-serializable` | Is this schedule conflict serializable? | implement | medium | precedence graph | `examples/database/transaction_theory_serializability.rs` | - | proposed |
 | `y12-cow-trie` | A copy-on-write trie with cheap snapshots | implement | medium | structural sharing with Arc | `page more-primers` | - | proposed |
 | `y12-delta-version-chains` | Version chains as deltas | implement | hard | version storage | `examples/database/mvcc_version_storage_gc.rs` | - | proposed |
@@ -1878,7 +1878,7 @@ Source is the file under `cookbook/` (or the guide page) the idea comes from. Al
 
 | Id | Title | Kind | Level | Concept | Source | Crates | State |
 |---|---|---|---|---|---|---|---|
-| `y14-bidirectional-check` | Bidirectional type checking | implement | hard | checking and synthesis | `examples/compilers_runtimes/system_f_bidirectional_typing.rs` | - | proposed |
+| `y14-bidirectional-check` | Bidirectional type checking | implement | hard | checking and synthesis | `crates/cb-system-f-bidirectional-typing/src/dk/typing.rs` | - | proposed |
 | `y14-closures-interpreter` | An interpreter with lexical scope and closures | implement | hard | environments | `(chapter without example files)` | - | proposed |
 | `y14-de-bruijn-substitution` | Substitution without capture | implement | hard | de Bruijn indices | `examples/compilers_runtimes/lambda_calculus_toolkit.rs` | - | proposed |
 | `y14-dpll-sat` | DPLL with unit propagation | implement | hard | backtracking solver | `examples/algorithms/sat_solver_cdcl.rs` | - | proposed |
@@ -1887,14 +1887,14 @@ Source is the file under `cookbook/` (or the guide page) the idea comes from. Al
 | `y14-fix-csv-states` | Fix: a CSV state machine that loses quotes | fix the bug | medium | state machines | `examples/text_and_parsing/csv_state_machine.rs` | - | proposed |
 | `y14-json-parser` | A strict JSON parser with a depth limit | implement | medium | recursive descent | `examples/text_and_parsing/json_parser.rs` | - | proposed |
 | `y14-jump-patching` | Compile if and while with backpatched jumps | implement | medium | backpatching | `page jumps-and-control-flow` | - | proposed |
-| `y14-markdown-blocks` | A two-phase block parser | implement | hard | block structure | `examples/text_and_parsing/markdown_block_parser.rs` | - | proposed |
-| `y14-packrat-peg` | A packrat PEG matcher | implement | hard | memoised parsing | `examples/compilers_runtimes/parser_generators_lr_peg_earley.rs` | - | proposed |
+| `y14-markdown-blocks` | A two-phase block parser | implement | hard | block structure | `crates/cb-markdown-block-parser/src/block/parser.rs` | - | proposed |
+| `y14-packrat-peg` | A packrat PEG matcher | implement | hard | memoised parsing | `crates/cb-parser-generators-lr-peg-earley/src/peg.rs` | - | proposed |
 | `y14-parser-combinators` | Parser combinators from closures | implement | hard | combinators and lifetimes | `examples/text_and_parsing/parser_combinators.rs` | - | proposed |
 | `y14-pipe-compiler` | Compile a pipe query to operators | implement | medium | lowering | `page query-languages` | - | proposed |
 | `y14-pratt-parser` | A Pratt parser for expressions | implement | medium | binding powers | `examples/text_and_parsing/pratt_parser.rs` | - | **written (batch one)** |
 | `y14-recovering-parser` | Report every error, not just the first | implement | hard | error recovery | `examples/text_and_parsing/edge_dsl_parser.rs` | - | proposed |
 | `y14-resolver` | Resolve variables to scope depths | implement | medium | static resolution | `page resolver` | - | proposed |
-| `y14-shunting-yard` | Shunting-yard without recursion | implement | medium | operator stacks | `examples/text_and_parsing/expression_parsing_three_ways.rs` | - | proposed |
+| `y14-shunting-yard` | Shunting-yard without recursion | implement | medium | operator stacks | `crates/cb-expression-parsing-three-ways/src/parser/shunting_yard.rs` | - | proposed |
 | `y14-unify-types` | Unification with an occurs check | implement | hard | type inference | `examples/compilers_runtimes/hindley_milner_inference.rs` | - | proposed |
 | `y14-upvalues` | Closures with upvalues in a tiny VM | implement | hard | captured variables | `page closures-and-upvalues` | - | proposed |
 
@@ -1903,15 +1903,15 @@ Source is the file under `cookbook/` (or the guide page) the idea comes from. Al
 | Id | Title | Kind | Level | Concept | Source | Crates | State |
 |---|---|---|---|---|---|---|---|
 | `y15-andersen-points-to` | Andersen's points-to analysis | implement | hard | constraint solving | `examples/compilers_runtimes/alias_analysis_points_to.rs` | - | proposed |
-| `y15-closure-conversion` | Closure conversion | implement | hard | free variables | `examples/compilers_runtimes/cps_closure_conversion_lambda_lifting.rs` | - | proposed |
-| `y15-congruence-closure` | Congruence closure on an e-graph | implement | hard | union-find with hash-consing | `examples/compilers_runtimes/egraph_equality_saturation.rs` | - | proposed |
+| `y15-closure-conversion` | Closure conversion | implement | hard | free variables | `crates/cb-cps-closure-conversion-lambda-lifting/src/closure.rs` | - | proposed |
+| `y15-congruence-closure` | Congruence closure on an e-graph | implement | hard | union-find with hash-consing | `crates/cb-egraph-equality-saturation/src/egraph.rs` | - | proposed |
 | `y15-constant-propagation` | Constant folding and dead code removal | implement | medium | scalar optimisation | `page scalar-optimizations` | - | proposed |
 | `y15-incremental-queries` | A tiny incremental query system | implement | hard | memoised queries with revisions | `page production-compiler-architecture` | - | proposed |
-| `y15-interval-domain` | Interval analysis with widening | implement | hard | abstract interpretation | `examples/compilers_runtimes/abstract_interpretation_intervals.rs` | - | proposed |
-| `y15-linear-scan` | Linear-scan register allocation | implement | hard | live intervals | `examples/compilers_runtimes/ssa_register_allocation.rs` | - | proposed |
+| `y15-interval-domain` | Interval analysis with widening | implement | hard | abstract interpretation | `crates/cb-abstract-interpretation-intervals/src/domains/interval.rs` | - | proposed |
+| `y15-linear-scan` | Linear-scan register allocation | implement | hard | live intervals | `crates/cb-ssa-register-allocation/src/regalloc.rs` | - | proposed |
 | `y15-list-scheduling` | List scheduling of instructions | implement | medium | dependence DAG | `page instruction-selection-scheduling-and-emission` | - | proposed |
 | `y15-liveness-worklist` | Liveness with a worklist | implement | hard | dataflow | `examples/compilers_runtimes/dataflow_analysis_framework.rs` | - | proposed |
-| `y15-natural-loops-licm` | Find loops and hoist invariants | implement | hard | dominators | `examples/compilers_runtimes/loop_optimizations.rs` | - | proposed |
+| `y15-natural-loops-licm` | Find loops and hoist invariants | implement | hard | dominators | `crates/cb-loop-optimizations/src/licm.rs` | - | proposed |
 | `y15-pretty-printer` | A width-aware pretty printer | implement | hard | layout algorithm | `(chapter without example files)` | - | proposed |
 | `y15-ssa-construction` | Place phi nodes and rename | implement | hard | SSA | `page ssa-construction-and-destruction` | - | proposed |
 

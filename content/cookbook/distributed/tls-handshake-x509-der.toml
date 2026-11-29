@@ -3,11 +3,11 @@ module = "Web, networking and security"
 module_order = 11
 chapter = "Networking and protocols"
 chapter_order = 3
-order = 554
+order = 568
 kind = "recipe"
 lede = "ASN.1 DER, an X.509 certificate parser and chain validator, and a model of the TLS 1.3 handshake with its HKDF key schedule"
 level = "advanced"
-code = ["examples/networking/tls_handshake_x509_der.rs"]
+code = ["crates/cb-tls-handshake-x509-der/src/lib.rs", "crates/cb-tls-handshake-x509-der/src/main.rs", "crates/cb-tls-handshake-x509-der/README.md", "crates/cb-tls-handshake-x509-der/Cargo.toml", "crates/cb-tls-handshake-x509-der/src/crypto.rs", "crates/cb-tls-handshake-x509-der/src/der.rs", "crates/cb-tls-handshake-x509-der/src/time.rs", "crates/cb-tls-handshake-x509-der/src/x509.rs", "crates/cb-tls-handshake-x509-der/src/chain.rs", "crates/cb-tls-handshake-x509-der/src/key_schedule.rs", "crates/cb-tls-handshake-x509-der/src/messages.rs", "crates/cb-tls-handshake-x509-der/src/handshake.rs", "crates/cb-tls-handshake-x509-der/src/corpus/pki.rs", "crates/cb-tls-handshake-x509-der/src/corpus/random_der.rs", "crates/cb-tls-handshake-x509-der/src/checks/der.rs", "crates/cb-tls-handshake-x509-der/src/checks/x509.rs", "crates/cb-tls-handshake-x509-der/src/checks/tls.rs", "crates/cb-tls-handshake-x509-der/src/checks/fuzz.rs", "crates/cb-tls-handshake-x509-der/tests/checks.rs", "crates/cb-tls-handshake-x509-der/tests/api.rs", "crates/cb-tls-handshake-x509-der/src/checks/mod.rs", "crates/cb-tls-handshake-x509-der/src/corpus/mod.rs"]
 
 [[sections]]
 heading = "Where you would use it"

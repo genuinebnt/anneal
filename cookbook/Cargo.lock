@@ -413,6 +413,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "37b2a672a2cb129a2e41c10b1224bb368f9f37a2b16b612598138befd7b37eb5"
 
 [[package]]
+name = "cb-abstract-interpretation-intervals"
+version = "0.1.0"
+
+[[package]]
+name = "cb-algebraic-effects-handlers"
+version = "0.1.0"
+
+[[package]]
 name = "cb-backend-reference"
 version = "0.1.0"
 dependencies = [
@@ -471,6 +479,10 @@ dependencies = [
  "cb-compiler",
  "serde_json",
 ]
+
+[[package]]
+name = "cb-cps-closure-conversion-lambda-lifting"
+version = "0.1.0"
 
 [[package]]
 name = "cb-crate-tour"
@@ -539,6 +551,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-egraph-equality-saturation"
+version = "0.1.0"
+
+[[package]]
 name = "cb-event-sourced-ledger"
 version = "0.1.0"
 dependencies = [
@@ -548,11 +564,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-expression-parsing-three-ways"
+version = "0.1.0"
+
+[[package]]
 name = "cb-features-workspace"
 version = "0.1.0"
 dependencies = [
  "serde_json",
 ]
+
+[[package]]
+name = "cb-garbage-collectors"
+version = "0.1.0"
 
 [[package]]
 name = "cb-job-service-axum"
@@ -569,6 +593,10 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
 ]
+
+[[package]]
+name = "cb-loop-optimizations"
+version = "0.1.0"
 
 [[package]]
 name = "cb-macros"
@@ -588,6 +616,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-markdown-block-parser"
+version = "0.1.0"
+
+[[package]]
 name = "cb-mini-async-runtime"
 version = "0.1.0"
 dependencies = [
@@ -605,6 +637,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-mini-kv-store"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "thiserror",
+]
+
+[[package]]
 name = "cb-mini-redis"
 version = "0.1.0"
 dependencies = [
@@ -614,7 +654,30 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-mini-vector-database"
+version = "0.1.0"
+dependencies = [
+ "thiserror",
+]
+
+[[package]]
 name = "cb-no-std"
+version = "0.1.0"
+
+[[package]]
+name = "cb-packet-parsing-checksums"
+version = "0.1.0"
+
+[[package]]
+name = "cb-parser-generators-lr-peg-earley"
+version = "0.1.0"
+
+[[package]]
+name = "cb-protobuf-grpc-wire-format"
+version = "0.1.0"
+
+[[package]]
+name = "cb-query-compilation-data-centric-codegen"
 version = "0.1.0"
 
 [[package]]
@@ -622,7 +685,34 @@ name = "cb-query-optimizer"
 version = "0.1.0"
 
 [[package]]
+name = "cb-rate-limiter-lab"
+version = "0.1.0"
+
+[[package]]
 name = "cb-ray-tracer"
+version = "0.1.0"
+
+[[package]]
+name = "cb-search-engine"
+version = "0.1.0"
+dependencies = [
+ "thiserror",
+]
+
+[[package]]
+name = "cb-ssa-register-allocation"
+version = "0.1.0"
+
+[[package]]
+name = "cb-symbolic-execution-smt-lite"
+version = "0.1.0"
+
+[[package]]
+name = "cb-system-f-bidirectional-typing"
+version = "0.1.0"
+
+[[package]]
+name = "cb-term-rewriting-unification-logic-programming"
 version = "0.1.0"
 
 [[package]]
@@ -644,6 +734,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-tls-handshake-x509-der"
+version = "0.1.0"
+
+[[package]]
 name = "cb-toy-filesystem"
 version = "0.1.0"
 
@@ -661,6 +755,10 @@ dependencies = [
  "serde_json",
  "tokio",
 ]
+
+[[package]]
+name = "cb-wasm-binary-interpreter"
+version = "0.1.0"
 
 [[package]]
 name = "cc"

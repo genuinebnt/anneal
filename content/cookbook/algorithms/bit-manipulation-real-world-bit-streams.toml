@@ -1,0 +1,48 @@
+title = "Bit streams: varint, zigzag, gamma and Rice"
+module = "Data structures and algorithms"
+module_order = 5
+chapter = "Sorting, strings, bits and theory"
+chapter_order = 6
+order = 237
+kind = "recipe"
+lede = "LEB128 varints, zigzag, Elias-gamma and Golomb-Rice codes with a BitWriter and a BitReader."
+level = "intermediate"
+code = ["examples/algorithms/bit_manipulation_real_world_bit_streams.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+Most numbers in real data are small. A varint stores 7 bits per byte plus a continuation bit, so a small number takes one byte. Zigzag maps signed numbers to unsigned ones (0, -1, 1, -2 become 0, 1, 2, 3), so a small negative number stays small too.
+
+Elias-gamma and Golomb-Rice codes go below the byte. They need a `BitWriter` and a `BitReader`, written here bit by bit so you can see every step.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>varint encodings (protobuf-style)</li><li>entropy-coder bit streams</li><li>posting-list compression</li><li>time-series compression</li></ul>
+"""
+
+[[sections]]
+heading = "What it is"
+body = """
+Section 5 starts with the protobuf documentation's own example (300 encodes as `AC 02`). Zigzag is checked on every 16-bit value and the 64-bit edges. Then each code round-trips a stream of 20,000 values, malformed varints are rejected, and the sizes are printed side by side.
+
+Every section has an **oracle**: an obviously-correct slow version, an exhaustive loop, or seeded random inputs. `examples/algorithms/bit_tricks.rs` is the toolbox (popcount, SWAR, Morton, PDEP/PEXT, clmul); this set is the applications.
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The bit-manipulation set** has fifteen numbered sections in nine files. A note such as "section 12" means that section, in whichever page holds it: <a href="/cookbook/p/bit-manipulation-real-world">flag sets and CIDR</a> · <a href="/cookbook/p/bit-manipulation-real-world-packed-headers-and-ids">packed headers and ids</a> · <b>bit streams</b> · <a href="/cookbook/p/bit-manipulation-real-world-chess-attacks">chess attack sets</a> · <a href="/cookbook/p/bit-manipulation-real-world-chess-perft">chess move generation and perft</a> · <a href="/cookbook/p/bit-manipulation-real-world-bitmask-dp-and-popcount">bitmask DP and popcount</a> · <a href="/cookbook/p/bit-manipulation-real-world-branchless-xor-and-subsets">branchless, XOR and subsets</a> · <a href="/cookbook/p/bit-manipulation-real-world-bitmaps-and-sudoku">bitmaps, Bloom filters and Sudoku</a> · <a href="/cookbook/p/bit-manipulation-real-world-endianness-and-pitfalls">byte order and Rust pitfalls</a>.
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://graphics.stanford.edu/~seander/bithacks.html" target="_blank" rel="noreferrer">https://graphics.stanford.edu/~seander/bithacks.html</a></li></ul>
+"""
+
+[[sources]]
+title = "graphics.stanford.edu/~seander/bithacks.html"
+url = "https://graphics.stanford.edu/~seander/bithacks.html"

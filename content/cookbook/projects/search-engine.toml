@@ -3,11 +3,11 @@ module = "Complete projects"
 module_order = 13
 chapter = "Capstones"
 chapter_order = 1
-order = 676
+order = 690
 kind = "capstone"
 lede = "Positional postings, BM25, boolean/phrase/wildcard queries, segments"
 level = "capstone"
-code = ["examples/capstones/search_engine.rs"]
+code = ["crates/cb-search-engine/src/lib.rs", "crates/cb-search-engine/src/main.rs", "crates/cb-search-engine/README.md", "crates/cb-search-engine/Cargo.toml", "crates/cb-search-engine/src/text.rs", "crates/cb-search-engine/src/codec.rs", "crates/cb-search-engine/src/segment.rs", "crates/cb-search-engine/src/query.rs", "crates/cb-search-engine/src/rank.rs", "crates/cb-search-engine/src/index.rs", "crates/cb-search-engine/src/checks/mod.rs", "crates/cb-search-engine/src/checks/corpus.rs", "crates/cb-search-engine/src/checks/oracle.rs", "crates/cb-search-engine/src/checks/parts.rs", "crates/cb-search-engine/src/checks/search.rs", "crates/cb-search-engine/tests/checks.rs", "crates/cb-search-engine/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"

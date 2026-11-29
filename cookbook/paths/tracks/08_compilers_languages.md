@@ -11,7 +11,7 @@ About 6-8 weeks. The flagship crate comes last.
 | # | Recipe | Why here |
 |---|---|---|
 | 1.1 | [`zero_copy_lexer`](../../examples/text_and_parsing/zero_copy_lexer.rs) · intermediate | Tokens without allocation. |
-| 1.2 | [`expression_parsing_three_ways`](../../examples/text_and_parsing/expression_parsing_three_ways.rs) · advanced | Precedence climbing, Pratt, combinators. |
+| 1.2 | [`expression_parsing_three_ways`](../../crates/cb-expression-parsing-three-ways/) · advanced | Precedence climbing, Pratt, combinators. |
 | 1.3 | [`pratt_parser`](../../examples/text_and_parsing/pratt_parser.rs) · advanced | Pratt in depth. |
 | 1.4 | [`parser_combinators`](../../examples/text_and_parsing/parser_combinators.rs) · intermediate | Composable parsers. |
 | 1.5 | [`json_parser`](../../examples/text_and_parsing/json_parser.rs) · advanced | A real grammar. |
@@ -25,10 +25,10 @@ About 6-8 weeks. The flagship crate comes last.
 |---|---|---|
 | 2.1 | [`bytecode_vm`](../../examples/text_and_parsing/bytecode_vm.rs) · advanced | A stack VM. |
 | 2.2 | [`toy_language_interpreter`](../../crates/cb-toy-language-interpreter/) · capstone | End-to-end interpreter. |
-| 2.3 | [`wasm_binary_interpreter`](../../examples/compilers_runtimes/wasm_binary_interpreter.rs) · advanced | A real binary format. |
+| 2.3 | [`wasm_binary_interpreter`](../../crates/cb-wasm-binary-interpreter/) · advanced | A real binary format. |
 | 2.4 | [`hindley_milner_inference`](../../examples/compilers_runtimes/hindley_milner_inference.rs) · advanced | Type inference. |
-| 2.5 | [`ssa_register_allocation`](../../examples/compilers_runtimes/ssa_register_allocation.rs) · advanced | Middle and back end. |
-| 2.6 | [`parser_generators_lr_peg_earley`](../../examples/compilers_runtimes/parser_generators_lr_peg_earley.rs) · advanced | Parser theory. |
+| 2.5 | [`ssa_register_allocation`](../../crates/cb-ssa-register-allocation/) · advanced | Middle and back end. |
+| 2.6 | [`parser_generators_lr_peg_earley`](../../crates/cb-parser-generators-lr-peg-earley/) · advanced | Parser theory. |
 
 ### Step 3: The full pipeline
 

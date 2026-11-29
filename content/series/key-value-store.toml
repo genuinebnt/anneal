@@ -296,7 +296,7 @@ required = ["y9-kv-store-wal"]
 helpful = []
 real_uses = "The log formats of storage engines."
 cookbook = [
-    { level = "similar", page = "mini-kv-store-code", note = "The Cookbook store's record and frame code. It shows the method; it accepts some records this step refuses.", source = "examples/capstones/mini_kv_store.rs", hidden = true },
+    { level = "similar", page = "mini-kv-store-code", note = "The Cookbook store's record and frame code. It shows the method; it accepts some records this step refuses.", source = "crates/cb-mini-kv-store/src/wal.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -312,7 +312,7 @@ required = ["y18-records-and-frames", "y17-append-that-fails"]
 helpful = []
 real_uses = "Opening any append-only log after a crash."
 cookbook = [
-    { level = "similar", page = "mini-kv-store-code", note = "Its Wal. It cuts a failed append off the file, trying once, as this step requires. It works on a File only, and has no sync.", source = "examples/capstones/mini_kv_store.rs", hidden = true },
+    { level = "similar", page = "mini-kv-store-code", note = "Its Wal. It cuts a failed append off the file, trying once, as this step requires. It works on a File only, and has no sync.", source = "crates/cb-mini-kv-store/src/wal.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -330,7 +330,7 @@ helpful = [
 ]
 real_uses = "SSTables in LevelDB, RocksDB and Cassandra."
 cookbook = [
-    { level = "similar", page = "mini-kv-store-code", note = "Its SsTable: the same parts in the same order, the directory sync, and the checks on index offsets.", source = "examples/capstones/mini_kv_store.rs", hidden = true },
+    { level = "similar", page = "mini-kv-store-code", note = "Its SsTable: the same parts in the same order, the directory sync, and the checks on index offsets.", source = "crates/cb-mini-kv-store/src/sstable.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -346,7 +346,7 @@ required = ["y18-table-files", "y17-unsaved-changes"]
 helpful = []
 real_uses = "The write path of every LSM store."
 cookbook = [
-    { level = "similar", page = "mini-kv-store-code", note = "Its Store: the log before memory, a failed automatic flush that does not fail the write, and a reversed scan that gives nothing.", source = "examples/capstones/mini_kv_store.rs", hidden = true },
+    { level = "similar", page = "mini-kv-store-code", note = "Its Store: the log before memory, a failed automatic flush that does not fail the write, and a reversed scan that gives nothing.", source = "crates/cb-mini-kv-store/src/store.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -362,7 +362,7 @@ required = ["y18-memtable-and-flush"]
 helpful = []
 real_uses = "Database startup and recovery."
 cookbook = [
-    { level = "similar", page = "mini-kv-store-code", note = "Its Store::open. It removes every .tmp file, which this step does not allow.", source = "examples/capstones/mini_kv_store.rs", hidden = true },
+    { level = "similar", page = "mini-kv-store-code", note = "Its Store::open. It removes every .tmp file, which this step does not allow.", source = "crates/cb-mini-kv-store/src/store.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -380,7 +380,7 @@ helpful = [
 ]
 real_uses = "Compaction in LSM stores; any rewrite that replaces several files."
 cookbook = [
-    { level = "similar", page = "mini-kv-store-code", note = "Its compact and merge_sources. Its check_failed_delete shows the failure cases.", source = "examples/capstones/mini_kv_store.rs", hidden = true },
+    { level = "similar", page = "mini-kv-store-code", note = "Its compact and merge_sources. Its check_failed_delete shows the failure cases.", source = "crates/cb-mini-kv-store/src/store.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -396,7 +396,7 @@ required = ["y18-compact-safely", "y5-catch-the-broken-queue"]
 helpful = []
 real_uses = "Crash and fault testing of storage engines."
 cookbook = [
-    { level = "similar", page = "mini-kv-store-code", note = "Its model_test tears the last record; it is a test of one store, not a checker for many.", source = "examples/capstones/mini_kv_store.rs", hidden = true },
+    { level = "similar", page = "mini-kv-store-code", note = "Its model_test tears the last record; it is a test of one store, not a checker for many.", source = "crates/cb-mini-kv-store/src/checks/model.rs", hidden = true },
 ]
 
 [[revisit]]

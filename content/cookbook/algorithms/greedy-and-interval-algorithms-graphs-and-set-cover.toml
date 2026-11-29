@@ -1,0 +1,58 @@
+title = "Spanning trees, shortest paths and set cover"
+module = "Data structures and algorithms"
+module_order = 5
+chapter = "Dynamic programming, greedy and search"
+chapter_order = 5
+order = 221
+kind = "recipe"
+lede = "Kruskal and Prim by the cut property, Dijkstra and its negative-edge counterexample, greedy set cover within H(d)."
+level = "intermediate"
+code = ["examples/algorithms/greedy_and_interval_algorithms_graphs_and_set_cover.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+Kruskal adds the lightest edge that joins two components; Prim grows one tree with a heap. Both are right because the lightest edge across any cut is in some minimum spanning tree.
+
+Dijkstra settles the closest unsettled node, and is right only with non-negative weights. Section 14 builds the graph where a later negative edge undercuts a settled node. Section 15: greedy set cover is not optimal, but it is never worse than H(d) times the optimum, where d is the largest set.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>minimum spanning trees in network layout and clustering</li><li>shortest paths (routing)</li><li>test-suite minimisation</li><li>sensor placement</li></ul>
+"""
+
+[[sections]]
+heading = "What it is"
+body = """
+Kruskal and Prim are checked against a brute-force MST on 600 small graphs and against each other on one of 200 nodes. Dijkstra is checked against Bellman-Ford. Set cover is checked against the exact optimum on 1,500 instances, with the bound asserted and the worst ratio printed.
+
+Chvatal's set-cover bound is cited by title only.
+
+Every algorithm is checked against a brute-force or DP optimum on hundreds to thousands of seeded random instances. For each classic trap, the plausible-but-wrong greedy runs on the same instances, so the program **finds** a counterexample and asserts that the correct greedy never loses.
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The greedy and interval set** has fifteen numbered sections in seven files. A note such as "section 3" means that section, in whichever page holds it: <a href="/cookbook/p/greedy-and-interval-algorithms">scheduling and stabbing</a> · <a href="/cookbook/p/greedy-and-interval-algorithms-rooms-and-calendars">rooms and calendars</a> · <a href="/cookbook/p/greedy-and-interval-algorithms-merge-and-sweep">merging and sweep lines</a> · <a href="/cookbook/p/greedy-and-interval-algorithms-exchange-arguments">Huffman, knapsack and coins</a> · <a href="/cookbook/p/greedy-and-interval-algorithms-deadlines">deadlines and cooldowns</a> · <a href="/cookbook/p/greedy-and-interval-algorithms-array-greedies">array greedies</a> · <b>spanning trees, paths and set cover</b>.
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pearson/04GreedyAlgorithms-2x2.pdf" target="_blank" rel="noreferrer">https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pearson/04GreedyAlgorithms-2x2.pdf</a></li><li><a href="https://jeffe.cs.illinois.edu/teaching/algorithms/book/04-greedy.pdf" target="_blank" rel="noreferrer">https://jeffe.cs.illinois.edu/teaching/algorithms/book/04-greedy.pdf</a></li><li><a href="https://en.wikipedia.org/wiki/Matroid" target="_blank" rel="noreferrer">https://en.wikipedia.org/wiki/Matroid</a></li></ul>
+"""
+
+[[sources]]
+title = "cs.princeton.edu/~wayne/kleinberg-tardos/pearson/04GreedyAlgorithms-2x2.pdf"
+url = "https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pearson/04GreedyAlgorithms-2x2.pdf"
+
+[[sources]]
+title = "jeffe.cs.illinois.edu/teaching/algorithms/book/04-greedy.pdf"
+url = "https://jeffe.cs.illinois.edu/teaching/algorithms/book/04-greedy.pdf"
+
+[[sources]]
+title = "en.wikipedia.org/wiki/Matroid"
+url = "https://en.wikipedia.org/wiki/Matroid"

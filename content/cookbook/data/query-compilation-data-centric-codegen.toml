@@ -3,11 +3,11 @@ module = "Databases"
 module_order = 8
 chapter = "Query execution"
 chapter_order = 4
-order = 382
+order = 396
 kind = "recipe"
 lede = "Data-centric produce/consume codegen (closures, register bytecode, Rust source) vs Volcano and vectorized"
 level = "advanced"
-code = ["examples/database/query_compilation_data_centric_codegen.rs"]
+code = ["crates/cb-query-compilation-data-centric-codegen/src/lib.rs", "crates/cb-query-compilation-data-centric-codegen/src/main.rs", "crates/cb-query-compilation-data-centric-codegen/README.md", "crates/cb-query-compilation-data-centric-codegen/Cargo.toml", "crates/cb-query-compilation-data-centric-codegen/src/plan.rs", "crates/cb-query-compilation-data-centric-codegen/src/runtime.rs", "crates/cb-query-compilation-data-centric-codegen/src/oracle.rs", "crates/cb-query-compilation-data-centric-codegen/src/optimizer.rs", "crates/cb-query-compilation-data-centric-codegen/src/volcano.rs", "crates/cb-query-compilation-data-centric-codegen/src/vectorized.rs", "crates/cb-query-compilation-data-centric-codegen/src/closures.rs", "crates/cb-query-compilation-data-centric-codegen/src/bytecode.rs", "crates/cb-query-compilation-data-centric-codegen/src/codegen.rs", "crates/cb-query-compilation-data-centric-codegen/src/corpus/random.rs", "crates/cb-query-compilation-data-centric-codegen/src/corpus/bench.rs", "crates/cb-query-compilation-data-centric-codegen/src/checks.rs", "crates/cb-query-compilation-data-centric-codegen/tests/checks.rs", "crates/cb-query-compilation-data-centric-codegen/tests/api.rs", "crates/cb-query-compilation-data-centric-codegen/src/corpus/mod.rs"]
 
 [[sections]]
 heading = "Where you would use it"

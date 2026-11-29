@@ -1,0 +1,67 @@
+title = "Concurrency interview questions: RW locks and taking turns"
+module = "Worked questions"
+module_order = 14
+chapter = "Coding and design questions"
+chapter_order = 2
+order = 715
+kind = "recipe"
+lede = "A writer-preferring reader-writer lock, dining philosophers without deadlock, and threads that take turns (FooBar, ZeroEvenOdd)."
+level = "advanced"
+code = ["examples/interview/concurrency_interview_questions_locks_and_turns.rs"]
+
+[[sections]]
+heading = "What is in it"
+body = """
+The RW lock keeps readers out while a writer is queued, so writers cannot starve. The philosophers avoid deadlock by taking forks in a global order.
+
+FooBar and ZeroEvenOdd are about handing a turn between threads with a predicate under a Mutex, never with `sleep`.
+
+- **Q4.** Build a reader-writer lock and explain writer starvation and fairness. [Hard] [asked: common]
+- **Q5.** Dining philosophers: avoid deadlock. [Medium] [asked: very common]
+- **Q6.** Two threads print "foo" and "bar" alternately n times (FooBar). [Medium] [asked: very common]
+- **Q7.** Three threads print 0, odd, even to produce 0102030405... (ZeroEvenOdd). [Medium] [asked: common]
+"""
+
+[[sections]]
+heading = "The whole set"
+body = """
+These questions are one part of a set. Read the parts in this order:
+
+- Q1-Q3: [Concurrency interview questions: queue, rate limiter, LRU](/cookbook/p/concurrency-interview-questions)
+- Q4-Q7: this page
+- Q8-Q11: [Concurrency interview questions: building the primitives](/cookbook/p/concurrency-interview-questions-building-primitives)
+- Q12-Q14: [Concurrency interview questions: parallel work](/cookbook/p/concurrency-interview-questions-parallel-work)
+- Q15-Q17: [Concurrency interview questions: atomics and ABA](/cookbook/p/concurrency-interview-questions-atomics)
+- Q18-Q20: [Concurrency interview questions: threads, cancellation, Send and Sync](/cookbook/p/concurrency-interview-questions-threads-and-send-sync)
+- Q21-Q22: [Concurrency interview questions: wakeups and singleflight](/cookbook/p/concurrency-interview-questions-wakeups-and-singleflight)
+"""
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+<ul class="cb-g-uses"><li>interview preparation for systems/backend roles</li><li>reviewing hand-rolled synchronisation</li><li>teaching Mutex+Condvar patterns</li></ul>
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>read-mostly config behind an RW lock</li><li>lock ordering against deadlock</li><li>hand-offs between worker threads</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://marabos.nl/atomics/" target="_blank" rel="noreferrer">https://marabos.nl/atomics/</a> (Rust Atomics and Locks) and <a href="https://doc.rust-lang.org/nomicon/send-and-sync.html" target="_blank" rel="noreferrer">https://doc.rust-lang.org/nomicon/send-and-sync.html</a> and <a href="https://doc.rust-lang.org/std/sync/struct.Condvar.html" target="_blank" rel="noreferrer">https://doc.rust-lang.org/std/sync/struct.Condvar.html</a> Practice: the LeetCode "Concurrency" problem list (FooBar, ZeroEvenOdd, print in order)</li><li>named only, the site refuses automated link checks</li></ul>
+"""
+
+[[sources]]
+title = "marabos.nl/atomics"
+url = "https://marabos.nl/atomics/"
+
+[[sources]]
+title = "doc.rust-lang.org/nomicon/send-and-sync.html"
+url = "https://doc.rust-lang.org/nomicon/send-and-sync.html"
+
+[[sources]]
+title = "doc.rust-lang.org/std/sync/struct.Condvar.html"
+url = "https://doc.rust-lang.org/std/sync/struct.Condvar.html"

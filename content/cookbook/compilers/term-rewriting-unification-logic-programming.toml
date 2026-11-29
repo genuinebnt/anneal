@@ -3,11 +3,11 @@ module = "Compilers and languages"
 module_order = 12
 chapter = "Types and semantics"
 chapter_order = 4
-order = 634
+order = 648
 kind = "recipe"
 lede = "unification, term rewriting + Knuth-Bendix completion, a Prolog engine, miniKanren and Datalog."
 level = "advanced"
-code = ["examples/compilers_runtimes/term_rewriting_unification_logic_programming.rs"]
+code = ["crates/cb-term-rewriting-unification-logic-programming/src/lib.rs", "crates/cb-term-rewriting-unification-logic-programming/src/main.rs", "crates/cb-term-rewriting-unification-logic-programming/README.md", "crates/cb-term-rewriting-unification-logic-programming/Cargo.toml", "crates/cb-term-rewriting-unification-logic-programming/src/terms.rs", "crates/cb-term-rewriting-unification-logic-programming/src/parser.rs", "crates/cb-term-rewriting-unification-logic-programming/src/unify.rs", "crates/cb-term-rewriting-unification-logic-programming/src/rewrite.rs", "crates/cb-term-rewriting-unification-logic-programming/src/prolog.rs", "crates/cb-term-rewriting-unification-logic-programming/src/kanren.rs", "crates/cb-term-rewriting-unification-logic-programming/src/datalog.rs", "crates/cb-term-rewriting-unification-logic-programming/src/checks/mod.rs", "crates/cb-term-rewriting-unification-logic-programming/src/checks/unification.rs", "crates/cb-term-rewriting-unification-logic-programming/src/checks/rewriting.rs", "crates/cb-term-rewriting-unification-logic-programming/src/checks/prolog.rs", "crates/cb-term-rewriting-unification-logic-programming/src/checks/kanren.rs", "crates/cb-term-rewriting-unification-logic-programming/src/checks/datalog.rs", "crates/cb-term-rewriting-unification-logic-programming/tests/checks.rs", "crates/cb-term-rewriting-unification-logic-programming/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"

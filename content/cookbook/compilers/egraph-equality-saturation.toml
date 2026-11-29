@@ -3,11 +3,11 @@ module = "Compilers and languages"
 module_order = 12
 chapter = "Middle end and analysis"
 chapter_order = 5
-order = 645
+order = 659
 kind = "recipe"
 lede = "e-graphs and equality saturation (egg): hash-consed e-nodes, congruence closure with deferred rebuilding, e-matching, rewrite rules, a backoff scheduler, constant folding as an analysis, and cost-based extraction."
 level = "advanced"
-code = ["examples/compilers_runtimes/egraph_equality_saturation.rs"]
+code = ["crates/cb-egraph-equality-saturation/src/lib.rs", "crates/cb-egraph-equality-saturation/src/main.rs", "crates/cb-egraph-equality-saturation/README.md", "crates/cb-egraph-equality-saturation/Cargo.toml", "crates/cb-egraph-equality-saturation/src/lang.rs", "crates/cb-egraph-equality-saturation/src/rules.rs", "crates/cb-egraph-equality-saturation/src/egraph.rs", "crates/cb-egraph-equality-saturation/src/ematch.rs", "crates/cb-egraph-equality-saturation/src/saturate.rs", "crates/cb-egraph-equality-saturation/src/extract.rs", "crates/cb-egraph-equality-saturation/src/dag.rs", "crates/cb-egraph-equality-saturation/src/checks/mod.rs", "crates/cb-egraph-equality-saturation/src/checks/soundness.rs", "crates/cb-egraph-equality-saturation/src/checks/extraction.rs", "crates/cb-egraph-equality-saturation/src/checks/saturation.rs", "crates/cb-egraph-equality-saturation/src/checks/demos.rs", "crates/cb-egraph-equality-saturation/tests/checks.rs", "crates/cb-egraph-equality-saturation/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"

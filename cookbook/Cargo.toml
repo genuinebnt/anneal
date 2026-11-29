@@ -60,6 +60,30 @@ path = "examples/algorithms/bipartite_matching.rs"
 name = "bit_manipulation_real_world"
 path = "examples/algorithms/bit_manipulation_real_world.rs"
 [[example]]
+name = "bit_manipulation_real_world_bit_streams"
+path = "examples/algorithms/bit_manipulation_real_world_bit_streams.rs"
+[[example]]
+name = "bit_manipulation_real_world_bitmaps_and_sudoku"
+path = "examples/algorithms/bit_manipulation_real_world_bitmaps_and_sudoku.rs"
+[[example]]
+name = "bit_manipulation_real_world_bitmask_dp_and_popcount"
+path = "examples/algorithms/bit_manipulation_real_world_bitmask_dp_and_popcount.rs"
+[[example]]
+name = "bit_manipulation_real_world_branchless_xor_and_subsets"
+path = "examples/algorithms/bit_manipulation_real_world_branchless_xor_and_subsets.rs"
+[[example]]
+name = "bit_manipulation_real_world_chess_attacks"
+path = "examples/algorithms/bit_manipulation_real_world_chess_attacks.rs"
+[[example]]
+name = "bit_manipulation_real_world_chess_perft"
+path = "examples/algorithms/bit_manipulation_real_world_chess_perft.rs"
+[[example]]
+name = "bit_manipulation_real_world_endianness_and_pitfalls"
+path = "examples/algorithms/bit_manipulation_real_world_endianness_and_pitfalls.rs"
+[[example]]
+name = "bit_manipulation_real_world_packed_headers_and_ids"
+path = "examples/algorithms/bit_manipulation_real_world_packed_headers_and_ids.rs"
+[[example]]
 name = "bit_tricks"
 path = "examples/algorithms/bit_tricks.rs"
 [[example]]
@@ -95,6 +119,24 @@ path = "examples/algorithms/dp_zoo.rs"
 [[example]]
 name = "greedy_and_interval_algorithms"
 path = "examples/algorithms/greedy_and_interval_algorithms.rs"
+[[example]]
+name = "greedy_and_interval_algorithms_array_greedies"
+path = "examples/algorithms/greedy_and_interval_algorithms_array_greedies.rs"
+[[example]]
+name = "greedy_and_interval_algorithms_deadlines"
+path = "examples/algorithms/greedy_and_interval_algorithms_deadlines.rs"
+[[example]]
+name = "greedy_and_interval_algorithms_exchange_arguments"
+path = "examples/algorithms/greedy_and_interval_algorithms_exchange_arguments.rs"
+[[example]]
+name = "greedy_and_interval_algorithms_graphs_and_set_cover"
+path = "examples/algorithms/greedy_and_interval_algorithms_graphs_and_set_cover.rs"
+[[example]]
+name = "greedy_and_interval_algorithms_merge_and_sweep"
+path = "examples/algorithms/greedy_and_interval_algorithms_merge_and_sweep.rs"
+[[example]]
+name = "greedy_and_interval_algorithms_rooms_and_calendars"
+path = "examples/algorithms/greedy_and_interval_algorithms_rooms_and_calendars.rs"
 [[example]]
 name = "heuristics_zoo"
 path = "examples/algorithms/heuristics_zoo.rs"
@@ -174,29 +216,11 @@ path = "examples/async/worker_pool.rs"
 name = "lease_fencing_sim"
 path = "examples/capstones/lease_fencing_sim.rs"
 [[example]]
-name = "mini_kv_store"
-path = "examples/capstones/mini_kv_store.rs"
-[[example]]
-name = "rate_limiter_lab"
-path = "examples/capstones/rate_limiter_lab.rs"
-[[example]]
 name = "regex_nfa_engine"
 path = "examples/capstones/regex_nfa_engine.rs"
 [[example]]
-name = "search_engine"
-path = "examples/capstones/search_engine.rs"
-[[example]]
-name = "abstract_interpretation_intervals"
-path = "examples/compilers_runtimes/abstract_interpretation_intervals.rs"
-[[example]]
-name = "algebraic_effects_handlers"
-path = "examples/compilers_runtimes/algebraic_effects_handlers.rs"
-[[example]]
 name = "alias_analysis_points_to"
 path = "examples/compilers_runtimes/alias_analysis_points_to.rs"
-[[example]]
-name = "cps_closure_conversion_lambda_lifting"
-path = "examples/compilers_runtimes/cps_closure_conversion_lambda_lifting.rs"
 [[example]]
 name = "dataflow_analysis_framework"
 path = "examples/compilers_runtimes/dataflow_analysis_framework.rs"
@@ -204,38 +228,14 @@ path = "examples/compilers_runtimes/dataflow_analysis_framework.rs"
 name = "dependent_types_nbe"
 path = "examples/compilers_runtimes/dependent_types_nbe.rs"
 [[example]]
-name = "egraph_equality_saturation"
-path = "examples/compilers_runtimes/egraph_equality_saturation.rs"
-[[example]]
 name = "hindley_milner_inference"
 path = "examples/compilers_runtimes/hindley_milner_inference.rs"
 [[example]]
 name = "lambda_calculus_toolkit"
 path = "examples/compilers_runtimes/lambda_calculus_toolkit.rs"
 [[example]]
-name = "loop_optimizations"
-path = "examples/compilers_runtimes/loop_optimizations.rs"
-[[example]]
-name = "parser_generators_lr_peg_earley"
-path = "examples/compilers_runtimes/parser_generators_lr_peg_earley.rs"
-[[example]]
 name = "pattern_match_compilation_decision_trees"
 path = "examples/compilers_runtimes/pattern_match_compilation_decision_trees.rs"
-[[example]]
-name = "ssa_register_allocation"
-path = "examples/compilers_runtimes/ssa_register_allocation.rs"
-[[example]]
-name = "symbolic_execution_smt_lite"
-path = "examples/compilers_runtimes/symbolic_execution_smt_lite.rs"
-[[example]]
-name = "system_f_bidirectional_typing"
-path = "examples/compilers_runtimes/system_f_bidirectional_typing.rs"
-[[example]]
-name = "term_rewriting_unification_logic_programming"
-path = "examples/compilers_runtimes/term_rewriting_unification_logic_programming.rs"
-[[example]]
-name = "wasm_binary_interpreter"
-path = "examples/compilers_runtimes/wasm_binary_interpreter.rs"
 [[example]]
 name = "actor_model"
 path = "examples/concurrency/actor_model.rs"
@@ -534,9 +534,6 @@ path = "examples/database/parametric_query_optimization.rs"
 name = "plan_cache_multiplan_trial"
 path = "examples/database/plan_cache_multiplan_trial.rs"
 [[example]]
-name = "query_compilation_data_centric_codegen"
-path = "examples/database/query_compilation_data_centric_codegen.rs"
-[[example]]
 name = "query_rewrite_rules_magic_sets"
 path = "examples/database/query_rewrite_rules_magic_sets.rs"
 [[example]]
@@ -768,6 +765,24 @@ path = "examples/interview/backtracking_subsets_permutations_questions.rs"
 name = "concurrency_interview_questions"
 path = "examples/interview/concurrency_interview_questions.rs"
 [[example]]
+name = "concurrency_interview_questions_atomics"
+path = "examples/interview/concurrency_interview_questions_atomics.rs"
+[[example]]
+name = "concurrency_interview_questions_building_primitives"
+path = "examples/interview/concurrency_interview_questions_building_primitives.rs"
+[[example]]
+name = "concurrency_interview_questions_locks_and_turns"
+path = "examples/interview/concurrency_interview_questions_locks_and_turns.rs"
+[[example]]
+name = "concurrency_interview_questions_parallel_work"
+path = "examples/interview/concurrency_interview_questions_parallel_work.rs"
+[[example]]
+name = "concurrency_interview_questions_threads_and_send_sync"
+path = "examples/interview/concurrency_interview_questions_threads_and_send_sync.rs"
+[[example]]
+name = "concurrency_interview_questions_wakeups_and_singleflight"
+path = "examples/interview/concurrency_interview_questions_wakeups_and_singleflight.rs"
+[[example]]
 name = "dp_and_backtracking_questions"
 path = "examples/interview/dp_and_backtracking_questions.rs"
 [[example]]
@@ -818,6 +833,27 @@ path = "examples/interview/heaps_top_k_merge_questions.rs"
 [[example]]
 name = "implement_std_from_scratch"
 path = "examples/interview/implement_std_from_scratch.rs"
+[[example]]
+name = "implement_std_from_scratch_box_and_rc"
+path = "examples/interview/implement_std_from_scratch_box_and_rc.rs"
+[[example]]
+name = "implement_std_from_scratch_closures_and_operators"
+path = "examples/interview/implement_std_from_scratch_closures_and_operators.rs"
+[[example]]
+name = "implement_std_from_scratch_cow_and_errors"
+path = "examples/interview/implement_std_from_scratch_cow_and_errors.rs"
+[[example]]
+name = "implement_std_from_scratch_hashmap_and_string"
+path = "examples/interview/implement_std_from_scratch_hashmap_and_string.rs"
+[[example]]
+name = "implement_std_from_scratch_iterators_and_option"
+path = "examples/interview/implement_std_from_scratch_iterators_and_option.rs"
+[[example]]
+name = "implement_std_from_scratch_spinlock_and_scope"
+path = "examples/interview/implement_std_from_scratch_spinlock_and_scope.rs"
+[[example]]
+name = "implement_std_from_scratch_stacks_and_queues"
+path = "examples/interview/implement_std_from_scratch_stacks_and_queues.rs"
 [[example]]
 name = "intervals_greedy_bit_questions"
 path = "examples/interview/intervals_greedy_bit_questions.rs"
@@ -890,6 +926,27 @@ path = "examples/interview/strings_sliding_window_questions.rs"
 [[example]]
 name = "systems_design_in_code"
 path = "examples/interview/systems_design_in_code.rs"
+[[example]]
+name = "systems_design_in_code_cache_and_wal"
+path = "examples/interview/systems_design_in_code_cache_and_wal.rs"
+[[example]]
+name = "systems_design_in_code_flags_and_search"
+path = "examples/interview/systems_design_in_code_flags_and_search.rs"
+[[example]]
+name = "systems_design_in_code_leases_and_ids"
+path = "examples/interview/systems_design_in_code_leases_and_ids.rs"
+[[example]]
+name = "systems_design_in_code_pubsub_and_scheduler"
+path = "examples/interview/systems_design_in_code_pubsub_and_scheduler.rs"
+[[example]]
+name = "systems_design_in_code_queues_and_notifications"
+path = "examples/interview/systems_design_in_code_queues_and_notifications.rs"
+[[example]]
+name = "systems_design_in_code_streams_and_logs"
+path = "examples/interview/systems_design_in_code_streams_and_logs.rs"
+[[example]]
+name = "systems_design_in_code_typeahead_and_crawler"
+path = "examples/interview/systems_design_in_code_typeahead_and_crawler.rs"
 [[example]]
 name = "tries_advanced_questions"
 path = "examples/interview/tries_advanced_questions.rs"
@@ -1062,9 +1119,6 @@ path = "examples/memory/arena_ids.rs"
 name = "bump_arena_allocator"
 path = "examples/memory/bump_arena_allocator.rs"
 [[example]]
-name = "garbage_collectors"
-path = "examples/memory/garbage_collectors.rs"
-[[example]]
 name = "size_class_allocator"
 path = "examples/memory/size_class_allocator.rs"
 [[example]]
@@ -1095,12 +1149,6 @@ path = "examples/networking/kqueue_epoll_raw.rs"
 name = "mio_event_loop"
 path = "examples/networking/mio_event_loop.rs"
 [[example]]
-name = "packet_parsing_checksums"
-path = "examples/networking/packet_parsing_checksums.rs"
-[[example]]
-name = "protobuf_grpc_wire_format"
-path = "examples/networking/protobuf_grpc_wire_format.rs"
-[[example]]
 name = "resp_protocol"
 path = "examples/networking/resp_protocol.rs"
 [[example]]
@@ -1109,9 +1157,6 @@ path = "examples/networking/tcp_congestion_control_sim.rs"
 [[example]]
 name = "tcp_framed_server"
 path = "examples/networking/tcp_framed_server.rs"
-[[example]]
-name = "tls_handshake_x509_der"
-path = "examples/networking/tls_handshake_x509_der.rs"
 [[example]]
 name = "udp_sockets_reliable"
 path = "examples/networking/udp_sockets_reliable.rs"
@@ -1265,9 +1310,6 @@ path = "examples/search_vectors/ivf_flat.rs"
 [[example]]
 name = "knn_bruteforce"
 path = "examples/search_vectors/knn_bruteforce.rs"
-[[example]]
-name = "mini_vector_database"
-path = "examples/search_vectors/mini_vector_database.rs"
 [[example]]
 name = "product_quantization"
 path = "examples/search_vectors/product_quantization.rs"
@@ -1440,17 +1482,11 @@ path = "examples/text_and_parsing/csv_state_machine.rs"
 name = "edge_dsl_parser"
 path = "examples/text_and_parsing/edge_dsl_parser.rs"
 [[example]]
-name = "expression_parsing_three_ways"
-path = "examples/text_and_parsing/expression_parsing_three_ways.rs"
-[[example]]
 name = "javascript_syntax_tree"
 path = "examples/text_and_parsing/javascript_syntax_tree.rs"
 [[example]]
 name = "json_parser"
 path = "examples/text_and_parsing/json_parser.rs"
-[[example]]
-name = "markdown_block_parser"
-path = "examples/text_and_parsing/markdown_block_parser.rs"
 [[example]]
 name = "ndjson_serde"
 path = "examples/text_and_parsing/ndjson_serde.rs"

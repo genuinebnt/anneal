@@ -3,11 +3,11 @@ module = "Search and vectors"
 module_order = 9
 chapter = "Running a vector database"
 chapter_order = 3
-order = 488
+order = 502
 kind = "capstone"
 lede = "Schema'd collections, WAL + memtable + immutable HNSW-lite segments, SQ8 with rescoring, filtered and hybrid search, snapshots, crash recovery, a text protocol."
 level = "capstone"
-code = ["examples/search_vectors/mini_vector_database.rs"]
+code = ["crates/cb-mini-vector-database/src/lib.rs", "crates/cb-mini-vector-database/src/main.rs", "crates/cb-mini-vector-database/README.md", "crates/cb-mini-vector-database/Cargo.toml", "crates/cb-mini-vector-database/src/error.rs", "crates/cb-mini-vector-database/src/util.rs", "crates/cb-mini-vector-database/src/bitmap.rs", "crates/cb-mini-vector-database/src/schema.rs", "crates/cb-mini-vector-database/src/filter.rs", "crates/cb-mini-vector-database/src/filter_parser.rs", "crates/cb-mini-vector-database/src/codec.rs", "crates/cb-mini-vector-database/src/wal.rs", "crates/cb-mini-vector-database/src/sq8.rs", "crates/cb-mini-vector-database/src/graph.rs", "crates/cb-mini-vector-database/src/text.rs", "crates/cb-mini-vector-database/src/config.rs", "crates/cb-mini-vector-database/src/segment.rs", "crates/cb-mini-vector-database/src/collection.rs", "crates/cb-mini-vector-database/src/query.rs", "crates/cb-mini-vector-database/src/search.rs", "crates/cb-mini-vector-database/src/snapshot.rs", "crates/cb-mini-vector-database/src/db.rs", "crates/cb-mini-vector-database/src/protocol.rs", "crates/cb-mini-vector-database/src/checks/mod.rs", "crates/cb-mini-vector-database/src/checks/support.rs", "crates/cb-mini-vector-database/src/checks/blocks.rs", "crates/cb-mini-vector-database/src/checks/model.rs", "crates/cb-mini-vector-database/src/checks/large.rs", "crates/cb-mini-vector-database/src/checks/concurrency.rs", "crates/cb-mini-vector-database/src/checks/session.rs", "crates/cb-mini-vector-database/tests/checks.rs", "crates/cb-mini-vector-database/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"

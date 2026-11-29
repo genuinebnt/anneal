@@ -1,0 +1,58 @@
+title = "Chess bitboards: attack sets"
+module = "Data structures and algorithms"
+module_order = 5
+chapter = "Sorting, strings, bits and theory"
+chapter_order = 6
+order = 238
+kind = "recipe"
+lede = "Knight, king and pawn attacks by shifts and file masks; sliders by Hyperbola Quintessence and magic bitboards."
+level = "intermediate"
+code = ["examples/algorithms/bit_manipulation_real_world_chess_attacks.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+A chess board has 64 squares and a u64 has 64 bits, so one word holds a set of squares. Moving every knight at once is a few shifts. File masks stop the shifts from wrapping round the edge of the board.
+
+Sliding pieces stop at the first blocker. Hyperbola Quintessence finds it with one subtraction and no tables. Magic bitboards find it with one multiply that hashes the blockers into a table.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>chess and Go engines</li><li>grid games and cellular automata</li><li>set-at-a-time moves on small boards</li></ul>
+"""
+
+[[sections]]
+heading = "What it is"
+body = """
+Section 6, part one. The leaper tables are checked against an oracle that walks coordinates with bounds checks, on every square. The set-wise knight attacks are checked against the union of per-square ones. The sliders, both ways, are checked against a ray walker on 4,000 random occupancies of every square.
+
+The magic search is timed and the table size printed. Part two builds a move generator on these sets.
+
+Every section has an **oracle**: an obviously-correct slow version, an exhaustive loop, or seeded random inputs. `examples/algorithms/bit_tricks.rs` is the toolbox (popcount, SWAR, Morton, PDEP/PEXT, clmul); this set is the applications.
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The bit-manipulation set** has fifteen numbered sections in nine files. A note such as "section 12" means that section, in whichever page holds it: <a href="/cookbook/p/bit-manipulation-real-world">flag sets and CIDR</a> · <a href="/cookbook/p/bit-manipulation-real-world-packed-headers-and-ids">packed headers and ids</a> · <a href="/cookbook/p/bit-manipulation-real-world-bit-streams">bit streams</a> · <b>chess attack sets</b> · <a href="/cookbook/p/bit-manipulation-real-world-chess-perft">chess move generation and perft</a> · <a href="/cookbook/p/bit-manipulation-real-world-bitmask-dp-and-popcount">bitmask DP and popcount</a> · <a href="/cookbook/p/bit-manipulation-real-world-branchless-xor-and-subsets">branchless, XOR and subsets</a> · <a href="/cookbook/p/bit-manipulation-real-world-bitmaps-and-sudoku">bitmaps, Bloom filters and Sudoku</a> · <a href="/cookbook/p/bit-manipulation-real-world-endianness-and-pitfalls">byte order and Rust pitfalls</a>.
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://www.chessprogramming.org/Bitboards" target="_blank" rel="noreferrer">https://www.chessprogramming.org/Bitboards</a></li><li><a href="https://www.chessprogramming.org/Hyperbola_Quintessence" target="_blank" rel="noreferrer">https://www.chessprogramming.org/Hyperbola_Quintessence</a></li><li><a href="https://www.chessprogramming.org/Magic_Bitboards" target="_blank" rel="noreferrer">https://www.chessprogramming.org/Magic_Bitboards</a></li></ul>
+"""
+
+[[sources]]
+title = "chessprogramming.org/Bitboards"
+url = "https://www.chessprogramming.org/Bitboards"
+
+[[sources]]
+title = "chessprogramming.org/Hyperbola_Quintessence"
+url = "https://www.chessprogramming.org/Hyperbola_Quintessence"
+
+[[sources]]
+title = "chessprogramming.org/Magic_Bitboards"
+url = "https://www.chessprogramming.org/Magic_Bitboards"

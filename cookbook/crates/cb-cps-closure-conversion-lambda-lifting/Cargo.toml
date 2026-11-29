@@ -1,0 +1,16 @@
+[package]
+name = "cb-cps-closure-conversion-lambda-lifting"
+version = "0.1.0"
+edition = "2024"
+description = "A compiler middle end in stages: uniquify, ANF, CPS (Plotkin and one-pass), closure conversion, lambda lifting and defunctionalisation, each with its own machine and checked against the source on 1500 random programs (std only)."
+publish = false
+
+[lib]
+name = "cps_closure_conversion_lambda_lifting"
+
+# This crate was split from the single example file examples/compilers_runtimes/cps_closure_conversion_lambda_lifting.rs.
+# The cookbook's tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links
+# and the page's address stay the same.
+[package.metadata.cookbook]
+example = "cps_closure_conversion_lambda_lifting"
+chapter = "compilers_runtimes"

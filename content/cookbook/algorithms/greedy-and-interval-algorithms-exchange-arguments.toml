@@ -1,0 +1,54 @@
+title = "Exchange arguments: Huffman, knapsack and coins"
+module = "Data structures and algorithms"
+module_order = 5
+chapter = "Dynamic programming, greedy and search"
+chapter_order = 5
+order = 218
+kind = "recipe"
+lede = "Huffman coding, fractional vs 0/1 knapsack and the half-approximation, and when greedy coin change is optimal."
+level = "intermediate"
+code = ["examples/algorithms/greedy_and_interval_algorithms_exchange_arguments.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+Three problems, one proof idea, three outcomes. For Huffman the exchange argument works: the two rarest symbols can be siblings at the deepest level, so merge them and repeat.
+
+For the knapsack it half works. Greedy by value per weight is optimal when you may take fractions, and loses for 0/1, which needs DP. For coins it depends on the coins. Largest first is optimal only for a **canonical** system, and a counterexample, if any, lies below the sum of the two largest coins.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>Huffman/prefix codes (DEFLATE, JPEG)</li><li>filling a budget by value per weight</li><li>cash registers and coin systems</li></ul>
+"""
+
+[[sections]]
+heading = "What it is"
+body = """
+Huffman's cost is checked against the brute-force optimal merge order on 600 alphabets, with the Kraft equality and prefix-freeness. The fractional greedy is checked against a unit-piece DP, and the 0/1 greedy is shown to lose to DP on random instances while max(prefix, best single item) stays at least half the optimum. The coin bound is checked against a 600-amount check on random systems.
+
+Kozen and Zaks on canonical coin systems are cited by title only.
+
+Every algorithm is checked against a brute-force or DP optimum on hundreds to thousands of seeded random instances. For each classic trap, the plausible-but-wrong greedy runs on the same instances, so the program **finds** a counterexample and asserts that the correct greedy never loses.
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The greedy and interval set** has fifteen numbered sections in seven files. A note such as "section 3" means that section, in whichever page holds it: <a href="/cookbook/p/greedy-and-interval-algorithms">scheduling and stabbing</a> · <a href="/cookbook/p/greedy-and-interval-algorithms-rooms-and-calendars">rooms and calendars</a> · <a href="/cookbook/p/greedy-and-interval-algorithms-merge-and-sweep">merging and sweep lines</a> · <b>Huffman, knapsack and coins</b> · <a href="/cookbook/p/greedy-and-interval-algorithms-deadlines">deadlines and cooldowns</a> · <a href="/cookbook/p/greedy-and-interval-algorithms-array-greedies">array greedies</a> · <a href="/cookbook/p/greedy-and-interval-algorithms-graphs-and-set-cover">spanning trees, paths and set cover</a>.
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pearson/04GreedyAlgorithms-2x2.pdf" target="_blank" rel="noreferrer">https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pearson/04GreedyAlgorithms-2x2.pdf</a></li><li><a href="https://jeffe.cs.illinois.edu/teaching/algorithms/book/04-greedy.pdf" target="_blank" rel="noreferrer">https://jeffe.cs.illinois.edu/teaching/algorithms/book/04-greedy.pdf</a></li></ul>
+"""
+
+[[sources]]
+title = "cs.princeton.edu/~wayne/kleinberg-tardos/pearson/04GreedyAlgorithms-2x2.pdf"
+url = "https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pearson/04GreedyAlgorithms-2x2.pdf"
+
+[[sources]]
+title = "jeffe.cs.illinois.edu/teaching/algorithms/book/04-greedy.pdf"
+url = "https://jeffe.cs.illinois.edu/teaching/algorithms/book/04-greedy.pdf"

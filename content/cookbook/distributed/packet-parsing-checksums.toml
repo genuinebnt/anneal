@@ -3,11 +3,11 @@ module = "Web, networking and security"
 module_order = 11
 chapter = "Networking and protocols"
 chapter_order = 3
-order = 549
+order = 563
 kind = "recipe"
 lede = "Ethernet/VLAN, ARP, IPv4/IPv6, TCP, UDP, ICMP, Internet checksum, fragmentation, pcap, flow table"
 level = "advanced"
-code = ["examples/networking/packet_parsing_checksums.rs"]
+code = ["crates/cb-packet-parsing-checksums/src/lib.rs", "crates/cb-packet-parsing-checksums/src/main.rs", "crates/cb-packet-parsing-checksums/README.md", "crates/cb-packet-parsing-checksums/Cargo.toml", "crates/cb-packet-parsing-checksums/src/checksum.rs", "crates/cb-packet-parsing-checksums/src/headers.rs", "crates/cb-packet-parsing-checksums/src/builders.rs", "crates/cb-packet-parsing-checksums/src/dissect.rs", "crates/cb-packet-parsing-checksums/src/reassembly.rs", "crates/cb-packet-parsing-checksums/src/pcap.rs", "crates/cb-packet-parsing-checksums/src/flows.rs", "crates/cb-packet-parsing-checksums/src/corpus/scenario.rs", "crates/cb-packet-parsing-checksums/src/checks/checksums.rs", "crates/cb-packet-parsing-checksums/src/checks/dissect.rs", "crates/cb-packet-parsing-checksums/src/checks/reassembly.rs", "crates/cb-packet-parsing-checksums/src/checks/pcap.rs", "crates/cb-packet-parsing-checksums/src/checks/fuzz.rs", "crates/cb-packet-parsing-checksums/tests/checks.rs", "crates/cb-packet-parsing-checksums/tests/api.rs", "crates/cb-packet-parsing-checksums/src/checks/mod.rs", "crates/cb-packet-parsing-checksums/src/corpus/mod.rs"]
 
 [[sections]]
 heading = "Where you would use it"

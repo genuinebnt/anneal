@@ -1,0 +1,52 @@
+title = "Greedy on arrays"
+module = "Data structures and algorithms"
+module_order = 5
+chapter = "Dynamic programming, greedy and search"
+chapter_order = 5
+order = 220
+kind = "recipe"
+lede = "Gas station, jump game I and II, candy, assign cookies, queue reconstruction, and remove-k-digits by monotonic stack."
+level = "intermediate"
+code = ["examples/algorithms/greedy_and_interval_algorithms_array_greedies.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+Many array questions have a one-pass greedy that looks too simple to be right. Section 12 puts six of them next to slower oracles, so you can watch them agree: DP for the jumps, brute force for the cookies and the gas-station starts, a fixpoint loop for the candy.
+
+Section 13 keeps a monotonic stack to find the smallest subsequence of a given length. Pop while the top is larger than the incoming element and enough elements remain.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>route and fuel planning</li><li>fewest hops</li><li>fair handouts under neighbour rules</li><li>matching requests to the smallest resource that fits</li><li>remove k digits</li></ul>
+"""
+
+[[sections]]
+heading = "What it is"
+body = """
+Section 12 runs on 1,500 random instances, and section 13 checks the stack against a subset brute force on 1,000 strings.
+
+Every algorithm is checked against a brute-force or DP optimum on hundreds to thousands of seeded random instances. For each classic trap, the plausible-but-wrong greedy runs on the same instances, so the program **finds** a counterexample and asserts that the correct greedy never loses.
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The greedy and interval set** has fifteen numbered sections in seven files. A note such as "section 3" means that section, in whichever page holds it: <a href="/cookbook/p/greedy-and-interval-algorithms">scheduling and stabbing</a> · <a href="/cookbook/p/greedy-and-interval-algorithms-rooms-and-calendars">rooms and calendars</a> · <a href="/cookbook/p/greedy-and-interval-algorithms-merge-and-sweep">merging and sweep lines</a> · <a href="/cookbook/p/greedy-and-interval-algorithms-exchange-arguments">Huffman, knapsack and coins</a> · <a href="/cookbook/p/greedy-and-interval-algorithms-deadlines">deadlines and cooldowns</a> · <b>array greedies</b> · <a href="/cookbook/p/greedy-and-interval-algorithms-graphs-and-set-cover">spanning trees, paths and set cover</a>.
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pearson/04GreedyAlgorithms-2x2.pdf" target="_blank" rel="noreferrer">https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pearson/04GreedyAlgorithms-2x2.pdf</a></li><li><a href="https://jeffe.cs.illinois.edu/teaching/algorithms/book/04-greedy.pdf" target="_blank" rel="noreferrer">https://jeffe.cs.illinois.edu/teaching/algorithms/book/04-greedy.pdf</a></li></ul>
+"""
+
+[[sources]]
+title = "cs.princeton.edu/~wayne/kleinberg-tardos/pearson/04GreedyAlgorithms-2x2.pdf"
+url = "https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pearson/04GreedyAlgorithms-2x2.pdf"
+
+[[sources]]
+title = "jeffe.cs.illinois.edu/teaching/algorithms/book/04-greedy.pdf"
+url = "https://jeffe.cs.illinois.edu/teaching/algorithms/book/04-greedy.pdf"

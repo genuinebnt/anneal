@@ -3,11 +3,11 @@ module = "Compilers and languages"
 module_order = 12
 chapter = "Middle end and analysis"
 chapter_order = 5
-order = 648
+order = 662
 kind = "recipe"
 lede = "ANF, CPS (Plotkin and one-pass), defunctionalisation, closure conversion, lambda lifting and trampolines."
 level = "advanced"
-code = ["examples/compilers_runtimes/cps_closure_conversion_lambda_lifting.rs"]
+code = ["crates/cb-cps-closure-conversion-lambda-lifting/src/lib.rs", "crates/cb-cps-closure-conversion-lambda-lifting/src/main.rs", "crates/cb-cps-closure-conversion-lambda-lifting/README.md", "crates/cb-cps-closure-conversion-lambda-lifting/Cargo.toml", "crates/cb-cps-closure-conversion-lambda-lifting/src/lang.rs", "crates/cb-cps-closure-conversion-lambda-lifting/src/parser.rs", "crates/cb-cps-closure-conversion-lambda-lifting/src/names.rs", "crates/cb-cps-closure-conversion-lambda-lifting/src/eval.rs", "crates/cb-cps-closure-conversion-lambda-lifting/src/anf.rs", "crates/cb-cps-closure-conversion-lambda-lifting/src/cps.rs", "crates/cb-cps-closure-conversion-lambda-lifting/src/closure.rs", "crates/cb-cps-closure-conversion-lambda-lifting/src/lift.rs", "crates/cb-cps-closure-conversion-lambda-lifting/src/defun.rs", "crates/cb-cps-closure-conversion-lambda-lifting/src/checks/mod.rs", "crates/cb-cps-closure-conversion-lambda-lifting/src/checks/generate.rs", "crates/cb-cps-closure-conversion-lambda-lifting/src/checks/demos.rs", "crates/cb-cps-closure-conversion-lambda-lifting/src/checks/random.rs", "crates/cb-cps-closure-conversion-lambda-lifting/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

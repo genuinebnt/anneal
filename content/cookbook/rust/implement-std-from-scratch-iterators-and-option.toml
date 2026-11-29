@@ -1,0 +1,66 @@
+title = "\"Implement it yourself\" Rust questions: iterator adapters and Option"
+module = "Worked questions"
+module_order = 14
+chapter = "Coding and design questions"
+chapter_order = 2
+order = 763
+kind = "recipe"
+lede = "Map, Filter, Zip, Take, Chain and Peekable as generic structs behind an extension trait, and Option's combinators on your own enum."
+level = "advanced"
+code = ["examples/interview/implement_std_from_scratch_iterators_and_option.rs"]
+
+[[sections]]
+heading = "What is in it"
+body = """
+Each adapter is a struct that holds the inner iterator and a closure, and does its work in `next`. An extension trait adds `my_map`, `my_filter` and the rest to every iterator. Nothing runs until something calls `next`.
+
+The second question rebuilds `map`, `and_then`, `filter`, `ok_or`, `zip` and `take` on an enum called `Maybe`, and checks each against the real `Option`.
+
+- **Q8.** Implement the iterator adapters Map, Filter, Zip, Take, Chain and Peekable as generic structs. [Medium] [asked: very common]
+- **Q9.** Re-implement Option's `map`, `and_then`, `filter`, `ok_or`, `zip` and `take` on your own enum. [Easy] [asked: very common]
+"""
+
+[[sections]]
+heading = "The whole set"
+body = """
+These questions are one part of a set. Read the parts in this order:
+
+- Q1: [\"Implement it yourself\" Rust questions: Vec](/cookbook/p/implement-std-from-scratch)
+- Q2-Q3: [\"Implement it yourself\" Rust questions: Box and Rc](/cookbook/p/implement-std-from-scratch-box-and-rc)
+- Q4-Q5: [\"Implement it yourself\" Rust questions: stacks and queues](/cookbook/p/implement-std-from-scratch-stacks-and-queues)
+- Q6-Q7: [\"Implement it yourself\" Rust questions: HashMap and String](/cookbook/p/implement-std-from-scratch-hashmap-and-string)
+- Q8-Q9: this page
+- Q10-Q11: [\"Implement it yourself\" Rust questions: a spinlock and scoped threads](/cookbook/p/implement-std-from-scratch-spinlock-and-scope)
+- Q12-Q13: [\"Implement it yourself\" Rust questions: Cow and error types](/cookbook/p/implement-std-from-scratch-cow-and-errors)
+- Q14-Q16: [\"Implement it yourself\" Rust questions: closures, Display and operators](/cookbook/p/implement-std-from-scratch-closures-and-operators)
+"""
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+Rust interviews that ask you to rebuild a std type, and as a tour of where `unsafe` is justified (every unsafe block here has a **safety** comment).
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>lazy pipelines</li><li>extension traits</li><li>library-style iterator APIs</li><li>combinator chains instead of match ladders</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://rust-unofficial.github.io/too-many-lists/" target="_blank" rel="noreferrer">https://rust-unofficial.github.io/too-many-lists/</a></li><li><a href="https://doc.rust-lang.org/nomicon/vec/vec.html" target="_blank" rel="noreferrer">https://doc.rust-lang.org/nomicon/vec/vec.html</a></li><li><a href="https://doc.rust-lang.org/nomicon/arc-mutex/arc.html" target="_blank" rel="noreferrer">https://doc.rust-lang.org/nomicon/arc-mutex/arc.html</a> See also: examples/interview/rust_unsafe_memory_layout_qa.rs, examples/interview/linked_lists_in_rust.rs, examples/language/implementing_std_traits.rs</li></ul>
+"""
+
+[[sources]]
+title = "rust-unofficial.github.io/too-many-lists"
+url = "https://rust-unofficial.github.io/too-many-lists/"
+
+[[sources]]
+title = "doc.rust-lang.org/nomicon/vec/vec.html"
+url = "https://doc.rust-lang.org/nomicon/vec/vec.html"
+
+[[sources]]
+title = "doc.rust-lang.org/nomicon/arc-mutex/arc.html"
+url = "https://doc.rust-lang.org/nomicon/arc-mutex/arc.html"

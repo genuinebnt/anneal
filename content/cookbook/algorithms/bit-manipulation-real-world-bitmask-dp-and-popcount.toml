@@ -1,0 +1,50 @@
+title = "Bitmask DP, Gray code and popcount"
+module = "Data structures and algorithms"
+module_order = 5
+chapter = "Sorting, strings, bits and theory"
+chapter_order = 6
+order = 240
+kind = "recipe"
+lede = "Held-Karp TSP, subset sum in a u128, the SOS transform, Gray code, bit reversal and popcount four ways."
+level = "intermediate"
+code = ["examples/algorithms/bit_manipulation_real_world_bitmask_dp_and_popcount.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+When the state of a DP is a set of a few items, a mask is the natural key. Held-Karp solves a 12-city tour as dp[visited set][last city]. Subset sum keeps every reachable sum as one bit of a u128 and adds a number with a shift and an OR. The SOS transform sums over every submask of every mask in O(n 2^n).
+
+Section 8 is the small tools: Gray code, bit reversal three ways and popcount four ways.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>bitmask DP over small sets (TSP, assignment)</li><li>subset-sum reachability</li><li>counting over subsets</li><li>Gray-code counters</li><li>FFT bit reversal</li></ul>
+"""
+
+[[sections]]
+heading = "What it is"
+body = """
+Held-Karp is checked against branch and bound, subset sum against a boolean table, and the SOS transform against a direct sum over submasks, with its inverse.
+
+The popcount micro-benchmark prints nanoseconds per call. It asserts nothing, because timings depend on the machine.
+
+Every section has an **oracle**: an obviously-correct slow version, an exhaustive loop, or seeded random inputs. `examples/algorithms/bit_tricks.rs` is the toolbox (popcount, SWAR, Morton, PDEP/PEXT, clmul); this set is the applications.
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The bit-manipulation set** has fifteen numbered sections in nine files. A note such as "section 12" means that section, in whichever page holds it: <a href="/cookbook/p/bit-manipulation-real-world">flag sets and CIDR</a> · <a href="/cookbook/p/bit-manipulation-real-world-packed-headers-and-ids">packed headers and ids</a> · <a href="/cookbook/p/bit-manipulation-real-world-bit-streams">bit streams</a> · <a href="/cookbook/p/bit-manipulation-real-world-chess-attacks">chess attack sets</a> · <a href="/cookbook/p/bit-manipulation-real-world-chess-perft">chess move generation and perft</a> · <b>bitmask DP and popcount</b> · <a href="/cookbook/p/bit-manipulation-real-world-branchless-xor-and-subsets">branchless, XOR and subsets</a> · <a href="/cookbook/p/bit-manipulation-real-world-bitmaps-and-sudoku">bitmaps, Bloom filters and Sudoku</a> · <a href="/cookbook/p/bit-manipulation-real-world-endianness-and-pitfalls">byte order and Rust pitfalls</a>.
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://graphics.stanford.edu/~seander/bithacks.html" target="_blank" rel="noreferrer">https://graphics.stanford.edu/~seander/bithacks.html</a></li><li>Henry S. Warren, Hacker&#x27;s Delight 2nd ed. (cited by title only)</li></ul>
+"""
+
+[[sources]]
+title = "graphics.stanford.edu/~seander/bithacks.html"
+url = "https://graphics.stanford.edu/~seander/bithacks.html"

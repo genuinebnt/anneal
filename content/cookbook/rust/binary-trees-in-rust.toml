@@ -3,9 +3,9 @@ module = "Worked questions"
 module_order = 14
 chapter = "Coding and design questions"
 chapter_order = 2
-order = 738
+order = 758
 kind = "recipe"
-lede = "binary-tree interview questions in Rust (Option<Box<Tree>>, Option<Rc<RefCell<Tree>>>, Weak parents, arenas)."
+lede = "binary-tree interview questions in Rust (`Option<Box<Tree>>`, `Option<Rc<RefCell<Tree>>>`, `Weak` parents, arenas)."
 level = "intermediate"
 code = ["crates/cb-binary-trees-in-rust/src/lib.rs", "crates/cb-binary-trees-in-rust/src/main.rs", "crates/cb-binary-trees-in-rust/README.md", "crates/cb-binary-trees-in-rust/Cargo.toml", "crates/cb-binary-trees-in-rust/src/corpus/tree.rs", "crates/cb-binary-trees-in-rust/src/corpus/random.rs", "crates/cb-binary-trees-in-rust/src/traversals.rs", "crates/cb-binary-trees-in-rust/src/paths_and_shapes.rs", "crates/cb-binary-trees-in-rust/src/search_trees.rs", "crates/cb-binary-trees-in-rust/src/serialize_and_rebuild.rs", "crates/cb-binary-trees-in-rust/src/harder.rs", "crates/cb-binary-trees-in-rust/src/rust_ownership.rs", "crates/cb-binary-trees-in-rust/src/checks/mod.rs", "crates/cb-binary-trees-in-rust/src/checks/traversals.rs", "crates/cb-binary-trees-in-rust/src/checks/paths_and_shapes.rs", "crates/cb-binary-trees-in-rust/src/checks/search_trees.rs", "crates/cb-binary-trees-in-rust/src/checks/serialize_and_rebuild.rs", "crates/cb-binary-trees-in-rust/src/checks/harder.rs", "crates/cb-binary-trees-in-rust/src/checks/rust_ownership.rs", "crates/cb-binary-trees-in-rust/tests/checks.rs", "crates/cb-binary-trees-in-rust/src/corpus/mod.rs"]
 

@@ -3,11 +3,11 @@ module = "Compilers and languages"
 module_order = 12
 chapter = "Types and semantics"
 chapter_order = 4
-order = 630
+order = 644
 kind = "recipe"
 lede = "System F, higher-rank bidirectional typing (Dunfield-Krishnaswami), record subtyping and variance."
 level = "advanced"
-code = ["examples/compilers_runtimes/system_f_bidirectional_typing.rs"]
+code = ["crates/cb-system-f-bidirectional-typing/src/lib.rs", "crates/cb-system-f-bidirectional-typing/src/main.rs", "crates/cb-system-f-bidirectional-typing/README.md", "crates/cb-system-f-bidirectional-typing/Cargo.toml", "crates/cb-system-f-bidirectional-typing/src/types.rs", "crates/cb-system-f-bidirectional-typing/src/terms.rs", "crates/cb-system-f-bidirectional-typing/src/parser.rs", "crates/cb-system-f-bidirectional-typing/src/core.rs", "crates/cb-system-f-bidirectional-typing/src/dk/mod.rs", "crates/cb-system-f-bidirectional-typing/src/dk/subtype.rs", "crates/cb-system-f-bidirectional-typing/src/dk/typing.rs", "crates/cb-system-f-bidirectional-typing/src/checks/mod.rs", "crates/cb-system-f-bidirectional-typing/src/checks/generate.rs", "crates/cb-system-f-bidirectional-typing/src/checks/suites.rs", "crates/cb-system-f-bidirectional-typing/src/checks/subtyping.rs", "crates/cb-system-f-bidirectional-typing/src/checks/semantics.rs", "crates/cb-system-f-bidirectional-typing/src/checks/differential.rs", "crates/cb-system-f-bidirectional-typing/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

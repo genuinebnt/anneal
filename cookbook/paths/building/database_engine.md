@@ -25,7 +25,7 @@ Use this when you have a real project in front of you. For each stage: **attempt
 | 2.1 | [`bplus_tree`](../../examples/data_structures/bplus_tree.rs) · advanced | Ordered index. |
 | 2.2 | [`lsm_compaction_strategies`](../../examples/database/lsm_compaction_strategies.rs) · advanced | Or an LSM. |
 | 2.3 | [`bloom_filter`](../../examples/search_vectors/bloom_filter.rs) · intermediate | Skip SSTables. |
-| 2.4 | [`mini_kv_store`](../../examples/capstones/mini_kv_store.rs) · capstone | Capstone. |
+| 2.4 | [`mini_kv_store`](../../crates/cb-mini-kv-store/) · capstone | Capstone. |
 
 ### Step 3: Transactions
 
@@ -44,7 +44,7 @@ Use this when you have a real project in front of you. For each stage: **attempt
 
 | # | Recipe | Why here |
 |---|---|---|
-| 4.1 | [`expression_parsing_three_ways`](../../examples/text_and_parsing/expression_parsing_three_ways.rs) · advanced | Parse. |
+| 4.1 | [`expression_parsing_three_ways`](../../crates/cb-expression-parsing-three-ways/) · advanced | Parse. |
 | 4.2 | [`volcano_vectorized_push`](../../examples/database/volcano_vectorized_push.rs) · advanced | Execute. |
 | 4.3 | [`join_algorithms`](../../examples/database/join_algorithms.rs) · advanced | Join. |
 | 4.4 | [`query_optimizer`](../../crates/cb-query-optimizer/) · capstone | Optimise. |

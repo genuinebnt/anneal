@@ -1,0 +1,66 @@
+title = "\"Implement it yourself\" Rust questions: Cow and error types"
+module = "Worked questions"
+module_order = 14
+chapter = "Coding and design questions"
+chapter_order = 2
+order = 765
+kind = "recipe"
+lede = "A Cow-like enum that allocates only when it must, and an error enum with From, Display, Error::source and the ? operator."
+level = "advanced"
+code = ["examples/interview/implement_std_from_scratch_cow_and_errors.rs"]
+
+[[sections]]
+heading = "What is in it"
+body = """
+`MyCow` is borrowed until someone asks to change it; only then does it clone into the owned type. `ToOwned` links `str` to `String`, so one enum covers both.
+
+The error question parses `key = value` lines. A bad integer becomes `ConfigError::Int` through `From`, keeps the parse error as its `source`, and `?` turns any of them into a `Box<dyn Error>` at the top.
+
+- **Q12.** Implement a `Cow`-like enum that allocates only when it must. [Medium] [asked: common]
+- **Q13.** Design an error enum with `From`, `Display`, `Error::source`, and use it with `?` (including into `Box<dyn Error>`). [Medium] [asked: very common]
+"""
+
+[[sections]]
+heading = "The whole set"
+body = """
+These questions are one part of a set. Read the parts in this order:
+
+- Q1: [\"Implement it yourself\" Rust questions: Vec](/cookbook/p/implement-std-from-scratch)
+- Q2-Q3: [\"Implement it yourself\" Rust questions: Box and Rc](/cookbook/p/implement-std-from-scratch-box-and-rc)
+- Q4-Q5: [\"Implement it yourself\" Rust questions: stacks and queues](/cookbook/p/implement-std-from-scratch-stacks-and-queues)
+- Q6-Q7: [\"Implement it yourself\" Rust questions: HashMap and String](/cookbook/p/implement-std-from-scratch-hashmap-and-string)
+- Q8-Q9: [\"Implement it yourself\" Rust questions: iterator adapters and Option](/cookbook/p/implement-std-from-scratch-iterators-and-option)
+- Q10-Q11: [\"Implement it yourself\" Rust questions: a spinlock and scoped threads](/cookbook/p/implement-std-from-scratch-spinlock-and-scope)
+- Q12-Q13: this page
+- Q14-Q16: [\"Implement it yourself\" Rust questions: closures, Display and operators](/cookbook/p/implement-std-from-scratch-closures-and-operators)
+"""
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+Rust interviews that ask you to rebuild a std type, and as a tour of where `unsafe` is justified (every unsafe block here has a **safety** comment).
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>zero-copy normalisation</li><li>functions that return <code>Cow&lt;str&gt;</code></li><li>library error types</li><li><code>Box&lt;dyn Error&gt;</code> at the top level</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://rust-unofficial.github.io/too-many-lists/" target="_blank" rel="noreferrer">https://rust-unofficial.github.io/too-many-lists/</a></li><li><a href="https://doc.rust-lang.org/nomicon/vec/vec.html" target="_blank" rel="noreferrer">https://doc.rust-lang.org/nomicon/vec/vec.html</a></li><li><a href="https://doc.rust-lang.org/nomicon/arc-mutex/arc.html" target="_blank" rel="noreferrer">https://doc.rust-lang.org/nomicon/arc-mutex/arc.html</a> See also: examples/interview/rust_unsafe_memory_layout_qa.rs, examples/interview/linked_lists_in_rust.rs, examples/language/implementing_std_traits.rs</li></ul>
+"""
+
+[[sources]]
+title = "rust-unofficial.github.io/too-many-lists"
+url = "https://rust-unofficial.github.io/too-many-lists/"
+
+[[sources]]
+title = "doc.rust-lang.org/nomicon/vec/vec.html"
+url = "https://doc.rust-lang.org/nomicon/vec/vec.html"
+
+[[sources]]
+title = "doc.rust-lang.org/nomicon/arc-mutex/arc.html"
+url = "https://doc.rust-lang.org/nomicon/arc-mutex/arc.html"

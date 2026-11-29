@@ -4,7 +4,7 @@ Buffer pools, execution models, query optimisation, SQL, event sourcing.
 
 Run any recipe from the `cookbook/` directory: `cargo run --release --example <name>` (the name is the file name without `.rs`). Each file starts with a header: what it shows, `LEVEL`, `COMMON USES` and `Read:` links.
 
-53 examples.
+53 examples. A link to a folder is an example split into a crate under `crates/`: run it with `cargo run --release -p <crate>` and check it with `cargo test -p <crate>`.
 
 | Example | What it shows | Level | Common uses | Crates |
 |---|---|---|---|---|
@@ -52,7 +52,7 @@ Run any recipe from the `cookbook/` directory: `cargo run --release --example <n
 | [`consistent_snapshots_sql_logic_tests`](consistent_snapshots_sql_logic_tests.rs) | how database engines are tested: sqllogictest scripts, differential testing, TLP and NoREC, test-case reduction, coverage-guided fuzzing | intermediate | the sqllogictest script format from SQLite (adopted in variants by other engines; sqllogictest-rs is a Rust runner), SQLancer | std only |
 | [`cdc_logical_replication_log`](cdc_logical_replication_log.rs) | change data capture and logical replication: WAL decoding in commit order, replication slots, snapshot+stream bootstrap, idempotent sink | advanced | PostgreSQL logical decoding / pgoutput, Debezium (outbox pattern, cache invalidation, search indexing), MySQL | serde-json |
 | [`online_schema_change`](online_schema_change.rs) | online schema change without locking: shadow-table copy + change log (gh-ost style), expand/contract with batched backfill | advanced | gh-ost, pt-online-schema-change, Vitess online DDL, PlanetScale deploy requests, Postgres `pg_repack` and | std only |
-| [`query_compilation_data_centric_codegen`](query_compilation_data_centric_codegen.rs) | query compilation: data-centric produce/consume codegen (closures, register bytecode, Rust source) vs Volcano and vectorized | advanced | HyPer / Umbra (data-centric compilation), PostgreSQL's LLVM JIT for expressions, Spark whole-stage codegen | std only |
+| [`query_compilation_data_centric_codegen`](../../crates/cb-query-compilation-data-centric-codegen/) | query compilation: data-centric produce/consume codegen (closures, register bytecode, Rust source) vs Volcano and vectorized | advanced | HyPer / Umbra (data-centric compilation), PostgreSQL's LLVM JIT for expressions, Spark whole-stage codegen | std only |
 | [`buffer_management_vmcache_swizzling`](buffer_management_vmcache_swizzling.rs) | modern buffer management: pointer swizzling + cooling FIFO (LeanStore), page-state words + optimistic latches (vmcache) | advanced | LeanStore, Umbra (variable-size pages with swizzling), the vmcache/exmap research line, and the same ideas in | std only |
 | [`hybrid_logical_clock_snapshots_percolator`](hybrid_logical_clock_snapshots_percolator.rs) | transactions without a classic 2PC coordinator: PERCOLATOR (client-driven snapshot isolation) and CALVIN (deterministic ordering) | advanced | TiDB/TiKV (Percolator-style, with additions), Google Percolator's incremental indexing; FaunaDB described a | std only |
 | [`tsm_time_series_engine`](tsm_time_series_engine.rs) | a TSM/Prometheus-TSDB-style time-series engine: tag index with postings, WAL + head, immutable blocks, compaction, retention, tombstones, downsampling queries | advanced | metrics backends (Prometheus, InfluxDB, M3, Mimir/Cortex ingesters), observability platforms where every unique label set is a | std only |

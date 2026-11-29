@@ -3,11 +3,11 @@ module = "Compilers and languages"
 module_order = 12
 chapter = "Bytecode and virtual machines"
 chapter_order = 3
-order = 617
+order = 631
 kind = "recipe"
 lede = "WebAssembly (MVP subset) binary decoder + validator + interpreter, with an assembler."
 level = "advanced"
-code = ["examples/compilers_runtimes/wasm_binary_interpreter.rs"]
+code = ["crates/cb-wasm-binary-interpreter/src/lib.rs", "crates/cb-wasm-binary-interpreter/src/main.rs", "crates/cb-wasm-binary-interpreter/README.md", "crates/cb-wasm-binary-interpreter/Cargo.toml", "crates/cb-wasm-binary-interpreter/src/types.rs", "crates/cb-wasm-binary-interpreter/src/reader.rs", "crates/cb-wasm-binary-interpreter/src/module.rs", "crates/cb-wasm-binary-interpreter/src/decoder.rs", "crates/cb-wasm-binary-interpreter/src/validator.rs", "crates/cb-wasm-binary-interpreter/src/instance.rs", "crates/cb-wasm-binary-interpreter/src/exec.rs", "crates/cb-wasm-binary-interpreter/src/assembler.rs", "crates/cb-wasm-binary-interpreter/src/corpus/modules.rs", "crates/cb-wasm-binary-interpreter/src/corpus/random_expr.rs", "crates/cb-wasm-binary-interpreter/src/checks/programs.rs", "crates/cb-wasm-binary-interpreter/src/checks/validation.rs", "crates/cb-wasm-binary-interpreter/src/checks/random.rs", "crates/cb-wasm-binary-interpreter/tests/checks.rs", "crates/cb-wasm-binary-interpreter/tests/api.rs", "crates/cb-wasm-binary-interpreter/src/checks/mod.rs", "crates/cb-wasm-binary-interpreter/src/corpus/mod.rs"]
 
 [[sections]]
 heading = "Where you would use it"

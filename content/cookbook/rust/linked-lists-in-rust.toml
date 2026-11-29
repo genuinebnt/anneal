@@ -3,9 +3,9 @@ module = "Worked questions"
 module_order = 14
 chapter = "Coding and design questions"
 chapter_order = 2
-order = 732
+order = 752
 kind = "recipe"
-lede = "Reverse a list whole, in groups of k and between two positions, then merge two or k sorted lists, all on LeetCode's Option<Box<ListNode>>."
+lede = "Reverse a list whole, in groups of k and between two positions, then merge two or k sorted lists, all on LeetCode's `Option<Box<ListNode>>`."
 level = "intermediate"
 code = ["examples/interview/linked_lists_in_rust.rs"]
 

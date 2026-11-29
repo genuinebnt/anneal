@@ -1,0 +1,66 @@
+title = "\"Implement it yourself\" Rust questions: stacks and queues"
+module = "Worked questions"
+module_order = 14
+chapter = "Coding and design questions"
+chapter_order = 2
+order = 761
+kind = "recipe"
+lede = "A generic Stack, a Queue built from two stacks with amortized O(1) operations, and a linked stack with three iterators and an iterative Drop."
+level = "advanced"
+code = ["examples/interview/implement_std_from_scratch_stacks_and_queues.rs"]
+
+[[sections]]
+heading = "What is in it"
+body = """
+The queue pours one stack into the other only when the outbox is empty. Each element moves at most twice, which is the amortized argument interviewers ask for.
+
+The linked stack is `Option<Box<Node>>` all the way down. It has `iter`, `iter_mut` and `into_iter`, and a hand-written Drop, because the default one recurses once per node and overflows the stack on a long list.
+
+- **Q4.** Implement a generic Stack and a Queue from two stacks with amortized O(1) operations. [Easy] [asked: very common]
+- **Q5.** Implement a singly linked stack with iter, iter_mut, into_iter, and a Drop that survives a million nodes. [Medium] [asked: very common]
+"""
+
+[[sections]]
+heading = "The whole set"
+body = """
+These questions are one part of a set. Read the parts in this order:
+
+- Q1: [\"Implement it yourself\" Rust questions: Vec](/cookbook/p/implement-std-from-scratch)
+- Q2-Q3: [\"Implement it yourself\" Rust questions: Box and Rc](/cookbook/p/implement-std-from-scratch-box-and-rc)
+- Q4-Q5: this page
+- Q6-Q7: [\"Implement it yourself\" Rust questions: HashMap and String](/cookbook/p/implement-std-from-scratch-hashmap-and-string)
+- Q8-Q9: [\"Implement it yourself\" Rust questions: iterator adapters and Option](/cookbook/p/implement-std-from-scratch-iterators-and-option)
+- Q10-Q11: [\"Implement it yourself\" Rust questions: a spinlock and scoped threads](/cookbook/p/implement-std-from-scratch-spinlock-and-scope)
+- Q12-Q13: [\"Implement it yourself\" Rust questions: Cow and error types](/cookbook/p/implement-std-from-scratch-cow-and-errors)
+- Q14-Q16: [\"Implement it yourself\" Rust questions: closures, Display and operators](/cookbook/p/implement-std-from-scratch-closures-and-operators)
+"""
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+Rust interviews that ask you to rebuild a std type, and as a tour of where `unsafe` is justified (every unsafe block here has a **safety** comment).
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>undo stacks</li><li>amortized analysis</li><li>the three iterator flavours</li><li>the Drop of a long recursive type</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://rust-unofficial.github.io/too-many-lists/" target="_blank" rel="noreferrer">https://rust-unofficial.github.io/too-many-lists/</a></li><li><a href="https://doc.rust-lang.org/nomicon/vec/vec.html" target="_blank" rel="noreferrer">https://doc.rust-lang.org/nomicon/vec/vec.html</a></li><li><a href="https://doc.rust-lang.org/nomicon/arc-mutex/arc.html" target="_blank" rel="noreferrer">https://doc.rust-lang.org/nomicon/arc-mutex/arc.html</a> See also: examples/interview/rust_unsafe_memory_layout_qa.rs, examples/interview/linked_lists_in_rust.rs, examples/language/implementing_std_traits.rs</li></ul>
+"""
+
+[[sources]]
+title = "rust-unofficial.github.io/too-many-lists"
+url = "https://rust-unofficial.github.io/too-many-lists/"
+
+[[sources]]
+title = "doc.rust-lang.org/nomicon/vec/vec.html"
+url = "https://doc.rust-lang.org/nomicon/vec/vec.html"
+
+[[sources]]
+title = "doc.rust-lang.org/nomicon/arc-mutex/arc.html"
+url = "https://doc.rust-lang.org/nomicon/arc-mutex/arc.html"

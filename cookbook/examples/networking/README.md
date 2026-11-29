@@ -4,7 +4,7 @@ TCP servers, event loops, kqueue/epoll, io_uring model, HTTP/1.1, DNS, WebSocket
 
 Run any recipe from the `cookbook/` directory: `cargo run --release --example <name>` (the name is the file name without `.rs`). Each file starts with a header: what it shows, `LEVEL`, `COMMON USES` and `Read:` links.
 
-12 examples.
+12 examples. A link to a folder is an example split into a crate under `crates/`: run it with `cargo run --release -p <crate>` and check it with `cargo test -p <crate>`.
 
 | Example | What it shows | Level | Common uses | Crates |
 |---|---|---|---|---|
@@ -17,6 +17,6 @@ Run any recipe from the `cookbook/` directory: `cargo run --release --example <n
 | [`kqueue_epoll_raw`](kqueue_epoll_raw.rs) | a raw readiness poller over kqueue (macOS/BSD) and epoll (Linux) behind one trait; level vs edge; 20-client echo server | advanced | the event loop under nginx, Redis, libuv (Node.js), Netty, tokio and async-std/smol (via polling); game servers; load balancers. | libc |
 | [`udp_sockets_reliable`](udp_sockets_reliable.rs) | real UDP on loopback, socket options, then RELIABLE delivery built on a lossy datagram channel (stop-and-wait, Go-Back-N, Selective Repeat) | advanced | QUIC (RFC 9000), DNS, DHCP, NTP, SNMP, WireGuard, game state sync, RTP/VoIP, service discovery | libc |
 | [`tcp_congestion_control_sim`](tcp_congestion_control_sim.rs) | discrete-event simulation of TCP congestion control (Reno, NewReno, CUBIC, simplified BBR) over a drop-tail bottleneck | advanced | Linux CUBIC/BBR tuning, QUIC congestion controllers (quinn, Google's QUIC), datacenter variants | std only |
-| [`packet_parsing_checksums`](packet_parsing_checksums.rs) | parsing and building packets from raw bytes: Ethernet/VLAN, ARP, IPv4/IPv6, TCP, UDP, ICMP, Internet checksum, fragmentation, pcap, flow table | advanced | tcpdump/Wireshark dissectors, Suricata/Zeek-style monitors, Linux netfilter conntrack, | std only |
-| [`tls_handshake_x509_der`](tls_handshake_x509_der.rs) | ASN.1 DER, an X.509 certificate parser and chain validator, and a model of the TLS 1.3 handshake with its HKDF key schedule | advanced | every HTTPS connection; mTLS between services; certificate pinning and expiry monitoring; | std only |
-| [`protobuf_grpc_wire_format`](protobuf_grpc_wire_format.rs) | Protocol Buffers wire format by hand (schema parser, reflective codec, compatibility rules) and the gRPC framing layer | advanced | gRPC services, Kafka payloads with a schema registry, on-disk records; `prost` and `protobuf` generate typed code for what this file does reflectiv... | std only |
+| [`packet_parsing_checksums`](../../crates/cb-packet-parsing-checksums/) | parsing and building packets from raw bytes: Ethernet/VLAN, ARP, IPv4/IPv6, TCP, UDP, ICMP, Internet checksum, fragmentation, pcap, flow table | advanced | tcpdump/Wireshark dissectors, Suricata/Zeek-style monitors, Linux netfilter conntrack, | std only |
+| [`tls_handshake_x509_der`](../../crates/cb-tls-handshake-x509-der/) | ASN.1 DER, an X.509 certificate parser and chain validator, and a model of the TLS 1.3 handshake with its HKDF key schedule | advanced | every HTTPS connection; mTLS between services; certificate pinning and expiry monitoring; | std only |
+| [`protobuf_grpc_wire_format`](../../crates/cb-protobuf-grpc-wire-format/) | Protocol Buffers wire format by hand (schema parser, reflective codec, compatibility rules) and the gRPC framing layer | advanced | gRPC services, Kafka payloads with a schema registry, on-disk records; `prost` and `protobuf` generate typed code for what this file does reflectiv... | std only |

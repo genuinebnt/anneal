@@ -3,11 +3,11 @@ module = "Complete projects"
 module_order = 13
 chapter = "Capstones"
 chapter_order = 1
-order = 673
+order = 687
 kind = "capstone"
 lede = "a deterministic laboratory comparing six rate-limit algorithms"
 level = "capstone"
-code = ["examples/capstones/rate_limiter_lab.rs"]
+code = ["crates/cb-rate-limiter-lab/src/lib.rs", "crates/cb-rate-limiter-lab/src/main.rs", "crates/cb-rate-limiter-lab/README.md", "crates/cb-rate-limiter-lab/Cargo.toml", "crates/cb-rate-limiter-lab/src/windows.rs", "crates/cb-rate-limiter-lab/src/buckets.rs", "crates/cb-rate-limiter-lab/src/keyed.rs", "crates/cb-rate-limiter-lab/src/concurrency.rs", "crates/cb-rate-limiter-lab/src/checks/mod.rs", "crates/cb-rate-limiter-lab/src/checks/traffic.rs", "crates/cb-rate-limiter-lab/src/checks/edges.rs", "crates/cb-rate-limiter-lab/src/checks/lab.rs", "crates/cb-rate-limiter-lab/tests/checks.rs", "crates/cb-rate-limiter-lab/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"

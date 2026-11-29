@@ -3,11 +3,11 @@ module = "Web, networking and security"
 module_order = 11
 chapter = "Networking and protocols"
 chapter_order = 3
-order = 550
+order = 564
 kind = "recipe"
 lede = "Protocol Buffers wire format by hand (schema parser, reflective codec, compatibility rules) and the gRPC framing layer"
 level = "advanced"
-code = ["examples/networking/protobuf_grpc_wire_format.rs"]
+code = ["crates/cb-protobuf-grpc-wire-format/src/lib.rs", "crates/cb-protobuf-grpc-wire-format/src/main.rs", "crates/cb-protobuf-grpc-wire-format/README.md", "crates/cb-protobuf-grpc-wire-format/Cargo.toml", "crates/cb-protobuf-grpc-wire-format/src/wire.rs", "crates/cb-protobuf-grpc-wire-format/src/schema.rs", "crates/cb-protobuf-grpc-wire-format/src/parser.rs", "crates/cb-protobuf-grpc-wire-format/src/codec.rs", "crates/cb-protobuf-grpc-wire-format/src/grpc.rs", "crates/cb-protobuf-grpc-wire-format/src/streaming.rs", "crates/cb-protobuf-grpc-wire-format/src/checks/official.rs", "crates/cb-protobuf-grpc-wire-format/src/checks/random.rs", "crates/cb-protobuf-grpc-wire-format/src/checks/compat.rs", "crates/cb-protobuf-grpc-wire-format/src/checks/grpc.rs", "crates/cb-protobuf-grpc-wire-format/tests/checks.rs", "crates/cb-protobuf-grpc-wire-format/tests/api.rs", "crates/cb-protobuf-grpc-wire-format/src/checks/mod.rs"]
 
 [[sections]]
 heading = "Where you would use it"

@@ -1,0 +1,16 @@
+[package]
+name = "cb-wasm-binary-interpreter"
+version = "0.1.0"
+edition = "2024"
+description = "A WebAssembly (MVP subset, i32/i64) engine: LEB128 decoder, spec-style validator, fuel-metered interpreter and an assembler, checked by differential tests and a fuzzer (std only)."
+publish = false
+
+[lib]
+name = "wasm_binary_interpreter"
+
+# This crate was split from the single example file examples/compilers_runtimes/wasm_binary_interpreter.rs. The
+# cookbook's tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and
+# the page's address stay the same.
+[package.metadata.cookbook]
+example = "wasm_binary_interpreter"
+chapter = "compilers_runtimes"

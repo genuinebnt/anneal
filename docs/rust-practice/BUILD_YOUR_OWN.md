@@ -433,7 +433,7 @@ Own, borrow and move data in designs of growing size. *Core series, 8 parts, abo
 - **Trade-offs:** Why a doubly linked list is not natural here. **Concepts:** Option<Box>, take, cursors, Drop.
 - **After this:** you can write recursive owned structures. **In projects:** free lists and undo chains.
 - **Required first:** nothing. **Helpful:** `iv-split-borrow-bank` (OWN 1). **Used again in:** `iv-undo-stack` (OWN 4), `iv-flatten-tree-iter` (ITER 5), `iv-intrusive-list` (UNSAFE 6), `iv-lru` (CACHE 1).
-- **Cookbook:** similar\* `linked-lists-in-rust` (reverse, k-group and merge among its questions), similar `linked-lists-stack-and-drop` (iter, iter_mut, into_iter and the iterative Drop), similar `implement-std-from-scratch`. **Status:** to be written (partly practised by `l1-box-linked-stack`, `l2-mut-cursor-loop`). **Runner:** gradable today.
+- **Cookbook:** similar\* `linked-lists-in-rust` (reverse, k-group and merge among its questions), similar `linked-lists-stack-and-drop` (iter, iter_mut, into_iter and the iterative Drop), similar `implement-std-from-scratch-stacks-and-queues` (its Q5). **Status:** to be written (partly practised by `l1-box-linked-stack`, `l2-mut-cursor-loop`). **Runner:** gradable today.
 
 #### OWN 3. Zero-copy record views over one buffer
 
@@ -535,7 +535,7 @@ Make laziness and closures your own tools. *Core series, 5 parts, about 6 h. End
 - **Trade-offs:** Laziness; where Peekable stores its item. **Concepts:** iterator adapters, extension traits, size_hint.
 - **After this:** you can write any adapter. **In projects:** every data pipeline.
 - **Required first:** nothing. **Used again in:** `iv-peekmore-chunks` (ITER 4), `iv-flatten-tree-iter` (ITER 5), `iv-stream-adapters` (ASYNC 8), `iv-io-adapters` (IO 4), `iv-volcano` (QUERY 2).
-- **Cookbook:** similar\* `implement-std-from-scratch` (its Q8 builds these six), related `iterator-adapters`. **Status:** to be written (partly practised by `l4-iterator-extension`). **Runner:** gradable today.
+- **Cookbook:** similar\* `implement-std-from-scratch-iterators-and-option` (its Q8 builds these six), related `iterator-adapters`. **Status:** to be written (partly practised by `l4-iterator-extension`). **Runner:** gradable today.
 
 #### ITER 2. A middleware pipeline from closures
 
@@ -563,7 +563,7 @@ Make laziness and closures your own tools. *Core series, 5 parts, about 6 h. End
 - **Trade-offs:** How recursion and borrowing collide. **Concepts:** closures, RefCell, entry API, single flight.
 - **After this:** you can cache any pure function. **In projects:** resolvers and renderers.
 - **Required first:** nothing. **Helpful:** `iv-fn-pipeline` (ITER 2). **Used again in:** `iv-singleflight` (CONC 11), `iv-peg-packrat` (LANG 7), `iv-lin-recompute` (LIN 8), `iv-alg-regex-count` (REC 5).
-- **Cookbook:** related `closures-hof`, related `dp-memoization`, similar `concurrency-interview-questions` (its Q22 is single flight without a cache). **Status:** to be written. **Runner:** gradable today.
+- **Cookbook:** related `closures-hof`, related `dp-memoization`, similar `concurrency-interview-questions-wakeups-and-singleflight` (its Q22 is single flight without a cache). **Status:** to be written. **Runner:** gradable today.
 
 #### ITER 4. Group-by and chunking adapters
 
@@ -637,7 +637,7 @@ Choose between enums, generics and trait objects, then publish an API. *Core ser
 - **Trade-offs:** Trait bounds on impls vs on the struct. **Concepts:** operator overloading, const generics, trait design.
 - **After this:** you can make a type feel built in. **In projects:** numeric libraries.
 - **Required first:** nothing. **Helpful:** `iv-units-newtypes` (TRAIT 2). **Used again in:** `iv-bigint` (NUM 1), `iv-ray-intersection` (NUM 3).
-- **Cookbook:** similar `implementing-std-traits`, related `const-and-generics-advanced`, similar\* `implement-std-from-scratch` (its Q15 formats and multiplies a matrix). **Status:** to be written (partly practised by `l4-matrix-operators`, `l5-shape-typed-matrix`). **Runner:** gradable today.
+- **Cookbook:** similar `implementing-std-traits`, related `const-and-generics-advanced`, similar\* `implement-std-from-scratch-closures-and-operators` (its Q15 formats and multiplies a matrix). **Status:** to be written (partly practised by `l4-matrix-operators`, `l5-shape-typed-matrix`). **Runner:** gradable today.
 
 #### TRAIT 4. A type map and property bag
 
@@ -813,7 +813,7 @@ Bytes, chars and borrowed output. *Core series, 6 parts, about 6 h. Ends in `cap
 - **Trade-offs:** Why indexing by integer is not offered. **Concepts:** UTF-8, invariants, unsafe from_utf8_unchecked.
 - **After this:** you can wrap unsafe code in a safe invariant. **In projects:** custom string types.
 - **Required first:** `iv-utf8-codec` (TEXT 1).
-- **Cookbook:** similar\* `implement-std-from-scratch` (its Q7), related `std-string-building-utf8`. **Status:** to be written. **Runner:** gradable today.
+- **Cookbook:** similar\* `implement-std-from-scratch-hashmap-and-string` (its Q7), related `std-string-building-utf8`. **Status:** to be written. **Runner:** gradable today.
 
 #### TEXT 3. Base64, hex and percent codecs
 
@@ -912,7 +912,7 @@ Shared ownership and cleanup, then your own versions. *Core series, 4 parts, abo
 - **Trade-offs:** Two counts and why the allocation outlives the value. **Concepts:** refcounting, NonNull, Drop, Weak.
 - **After this:** you can explain and write shared ownership. **In projects:** graphs and caches.
 - **Required first:** `iv-my-refcell` (SMART 2). **Used again in:** `iv-rcu-snapshot` (ATOM 3), `iv-arc` (ATOM 4).
-- **Cookbook:** similar\* `implement-std-from-scratch` (its Q3), similar `own-arc-refcount`. **Status:** staged draft: `s7-fix-observer-leak`. **Runner:** ok; Miri would be needed to check soundness.
+- **Cookbook:** similar\* `implement-std-from-scratch-box-and-rc` (its Q3), similar `own-arc-refcount`. **Status:** staged draft: `s7-fix-observer-leak`. **Runner:** ok; Miri would be needed to check soundness.
 
 #### SMART 4. A thread-local current handle with a restoring guard
 
@@ -1039,7 +1039,7 @@ Turn a product description into types, then add rules an interviewer adds. *Core
 - **Trade-offs:** Hash choice; snapshot vs lock. **Concepts:** hashing, RCU idea, versioning.
 - **After this:** you can ship features gradually. **In projects:** any product backend.
 - **Required first:** nothing.
-- **Cookbook:** similar\* `systems-design-in-code` (its Q15), related `snapshot-cow-rcu`. **Status:** to be written. **Runner:** gradable today.
+- **Cookbook:** similar\* `systems-design-in-code-flags-and-search` (its Q15), related `snapshot-cow-rcu`. **Status:** to be written. **Runner:** gradable today.
 
 #### PAT 9. Logger library
 
@@ -1053,7 +1053,7 @@ Turn a product description into types, then add rules an interviewer adds. *Core
 - **Trade-offs:** Back-pressure policy. **Concepts:** trait objects, channels, Drop.
 - **After this:** you can design pluggable output. **In projects:** logging and telemetry.
 - **Required first:** `iv-blocking-queue` (CONC 2). **Helpful:** `iv-raii-pool` (SMART 1).
-- **Cookbook:** similar `tracing-logs`, similar\* `systems-design-in-code` (its Q14: a batching agent). **Status:** to be written (partly practised by `l4-plugin-logger`). **Runner:** gradable today.
+- **Cookbook:** similar `tracing-logs`, similar\* `systems-design-in-code-streams-and-logs` (its Q14: a batching agent). **Status:** to be written (partly practised by `l4-plugin-logger`). **Runner:** gradable today.
 
 #### PAT 10. Notification dispatcher
 
@@ -1067,7 +1067,7 @@ Turn a product description into types, then add rules an interviewer adds. *Core
 - **Trade-offs:** At-least-once and idempotency. **Concepts:** retries, strategy, dedup.
 - **After this:** you can send things once enough times. **In projects:** alerting and email.
 - **Required first:** `iv-retry-backoff` (RESIL 1). **Helpful:** `iv-rate-limiter` (RESIL 2).
-- **Cookbook:** similar\* `systems-design-in-code` (its Q6). **Status:** to be written. **Runner:** gradable today.
+- **Cookbook:** similar\* `systems-design-in-code-queues-and-notifications` (its Q6). **Status:** to be written. **Runner:** gradable today.
 
 #### PAT 11. In-memory file system
 
@@ -1361,7 +1361,7 @@ The structures every other series reuses. *Core series, 18 parts, about 26 h. En
 - **Trade-offs:** Load factor; HashDoS; tombstones vs backward shift. **Concepts:** hashing, Borrow, resizing.
 - **After this:** you can explain every hash map cost. **In projects:** caches and indexes.
 - **Required first:** nothing. **Used again in:** `iv-indexed-pq` (COLL 8), `iv-cuckoo` (COLL 13), `iv-bloom` (CACHE 4), `iv-sharded-map` (CONC 10), `iv-extendible-hash` (STORE 12), `iv-hash-agg` (QUERY 4), `iv-inverted-index` (SEARCH 1), `iv-lsh-dedupe` (SEARCH 10), `iv-spatial-grid` (SEARCH 11).
-- **Cookbook:** similar\* `implement-std-from-scratch` (its Q6: chaining, resize, borrowed lookup), similar\* `open-addressing-map` (Robin Hood with backward shift). **Status:** to be written (partly practised by `f4-open-addressing-map`, `s4-open-addressing-map`). **Runner:** gradable today.
+- **Cookbook:** similar\* `implement-std-from-scratch-hashmap-and-string` (its Q6: chaining, resize, borrowed lookup), similar\* `open-addressing-map` (Robin Hood with backward shift). **Status:** to be written (partly practised by `f4-open-addressing-map`, `s4-open-addressing-map`). **Runner:** gradable today.
 
 #### COLL 4. Priority queue: a binary heap
 
@@ -1462,7 +1462,7 @@ The structures every other series reuses. *Core series, 18 parts, about 26 h. En
 - **Trade-offs:** Ordered map neighbours vs interval tree. **Concepts:** BTreeMap range, sweep line.
 - **After this:** you can book without double use. **In projects:** calendars and range allocators.
 - **Required first:** nothing. **Used again in:** `iv-tcp-reassembly` (NET 2), `iv-versioned-map` (TXN 1), `iv-consistent-hash` (DIST 8), `iv-alg-iv-merge` (IVL 1).
-- **Cookbook:** similar `greedy-and-interval-algorithms` (MyCalendar variants), related `intervals-sweep-questions` (My Calendar I, II and III). **Status:** to be written (partly practised by `s4-interval-map`). **Runner:** gradable today.
+- **Cookbook:** similar `greedy-and-interval-algorithms-rooms-and-calendars` (MyCalendar variants), related `intervals-sweep-questions` (My Calendar I, II and III). **Status:** to be written (partly practised by `s4-interval-map`). **Runner:** gradable today.
 
 #### COLL 11. Leaderboard with ranks
 
@@ -1721,7 +1721,7 @@ From one shared queue to schedulers and pipelines. *Core series, 22 parts, about
 - **Trade-offs:** Signalling primitives compared. **Concepts:** Condvar, channels, park.
 - **After this:** you can signal between threads. **In projects:** staged startup.
 - **Required first:** nothing.
-- **Cookbook:** similar\* `concurrency-interview-questions` (its Q6 and Q7). **Status:** to be written. **Runner:** gradable today.
+- **Cookbook:** similar\* `concurrency-interview-questions-locks-and-turns` (its Q6 and Q7). **Status:** to be written. **Runner:** gradable today.
 
 #### CONC 2. Bounded blocking queue
 
@@ -1749,7 +1749,7 @@ From one shared queue to schedulers and pipelines. *Core series, 22 parts, about
 - **Trade-offs:** Lock ordering vs global lock. **Concepts:** lock ordering, deadlock.
 - **After this:** you can lock several objects safely. **In projects:** ledgers and inventories.
 - **Required first:** `iv-split-borrow-bank` (OWN 1). **Used again in:** `iv-ticket-booking` (PAT 13), `iv-dining` (CONC 4), `iv-lock-manager` (TXN 4), `iv-mon-lockdep` (MON 6).
-- **Cookbook:** similar\* `locks-deadlocks` (lock ordering by id), similar\* `concurrency-interview-questions` (its Q11: lock-order graph). **Status:** staged draft: `c1-fix-transfer-deadlock`. **Runner:** gradable today.
+- **Cookbook:** similar\* `locks-deadlocks` (lock ordering by id), similar\* `concurrency-interview-questions-building-primitives` (its Q11: lock-order graph). **Status:** staged draft: `c1-fix-transfer-deadlock`. **Runner:** gradable today.
 
 #### CONC 4. Dining philosophers
 
@@ -1763,7 +1763,7 @@ From one shared queue to schedulers and pipelines. *Core series, 22 parts, about
 - **Trade-offs:** Coffman conditions. **Concepts:** deadlock avoidance.
 - **After this:** you can break a deadlock four ways. **In projects:** resource allocation.
 - **Required first:** `iv-bank-transfer-concurrent` (CONC 3).
-- **Cookbook:** similar\* `concurrency-interview-questions` (its Q5). **Status:** to be written. **Runner:** gradable today.
+- **Cookbook:** similar\* `concurrency-interview-questions-locks-and-turns` (its Q5). **Status:** to be written. **Runner:** gradable today.
 
 #### CONC 5. Counting and weighted semaphore
 
@@ -1777,7 +1777,7 @@ From one shared queue to schedulers and pipelines. *Core series, 22 parts, about
 - **Trade-offs:** Fairness costs throughput. **Concepts:** Condvar, RAII, fairness.
 - **After this:** you can limit concurrency. **In projects:** pools and rate gates.
 - **Required first:** `iv-blocking-queue` (CONC 2). **Helpful:** `iv-raii-pool` (SMART 1). **Used again in:** `iv-rwlock` (CONC 17), `iv-fanout-limit` (ASYNC 5), `iv-async-primitives` (ASYNC 10), `iv-sbx-quota` (SBX 3), `iv-aimd-concurrency` (RESIL 12).
-- **Cookbook:** exact `concurrency-interview-questions` (its Q9: unfair single permit). **Status:** exists: `c1-fair-semaphore`. **Runner:** gradable today.
+- **Cookbook:** exact `concurrency-interview-questions-building-primitives` (its Q9: unfair single permit). **Status:** exists: `c1-fair-semaphore`. **Runner:** gradable today.
 
 #### CONC 6. Barrier, latch and phaser
 
@@ -1791,7 +1791,7 @@ From one shared queue to schedulers and pipelines. *Core series, 22 parts, about
 - **Trade-offs:** Generation counters. **Concepts:** Condvar, generations.
 - **After this:** you can coordinate phases. **In projects:** parallel jobs.
 - **Required first:** `iv-blocking-queue` (CONC 2).
-- **Cookbook:** exact `concurrency-interview-questions` (its Q8: reusable barrier). **Status:** to be written. **Runner:** gradable today.
+- **Cookbook:** exact `concurrency-interview-questions-building-primitives` (its Q8: reusable barrier). **Status:** to be written. **Runner:** gradable today.
 
 #### CONC 7. Build an MPSC channel
 
@@ -1833,7 +1833,7 @@ From one shared queue to schedulers and pipelines. *Core series, 22 parts, about
 - **Trade-offs:** Shared receiver vs per-worker queues. **Concepts:** threads, channels, Box<dyn FnOnce>, panic isolation.
 - **After this:** you can run work without unbounded threads. **In projects:** servers.
 - **Required first:** `iv-channel-mpsc` (CONC 7). **Helpful:** `iv-panic-boundary` (ERR 3), `iv-oneshot-thread` (CONC 8). **Used again in:** `iv-parallel-mapreduce` (CONC 13), `iv-job-scheduler` (CONC 15), `iv-actor` (CONC 16), `iv-work-stealing` (CONC 19), `iv-graceful-shutdown` (ASYNC 7), `iv-tcp-echo-framed` (NET 5), `iv-http-server` (NET 7).
-- **Cookbook:** exact `concurrency-interview-questions` (its Q12: no result handles). **Status:** exists: `c2-thread-pool`. **Runner:** gradable today.
+- **Cookbook:** exact `concurrency-interview-questions-parallel-work` (its Q12: no result handles). **Status:** exists: `c2-thread-pool`. **Runner:** gradable today.
 
 #### CONC 10. Sharded concurrent map
 
@@ -1861,7 +1861,7 @@ From one shared queue to schedulers and pipelines. *Core series, 22 parts, about
 - **Trade-offs:** Holding locks during load. **Concepts:** Condvar slots, entry API, OnceLock.
 - **After this:** you can stop cache stampedes. **In projects:** caches and gateways.
 - **Required first:** `iv-blocking-queue` (CONC 2). **Helpful:** `iv-memoize` (ITER 3). **Used again in:** `iv-async-batcher` (ASYNC 9), `iv-idempotency-store` (RESIL 4).
-- **Cookbook:** exact `concurrency-interview-questions` (its Q22: success path only). **Status:** to be written (partly practised by `c3-once-cell`). **Runner:** gradable today.
+- **Cookbook:** exact `concurrency-interview-questions-wakeups-and-singleflight` (its Q22: success path only). **Status:** to be written (partly practised by `c3-once-cell`). **Runner:** gradable today.
 
 #### CONC 12. In-process pub/sub
 
@@ -1875,7 +1875,7 @@ From one shared queue to schedulers and pipelines. *Core series, 22 parts, about
 - **Trade-offs:** Fan-out cost; backpressure. **Concepts:** channels, Weak or ids, backpressure.
 - **After this:** you can broadcast without unbounded memory. **In projects:** event buses.
 - **Required first:** `iv-channel-mpsc` (CONC 7). **Helpful:** `iv-trie` (COLL 6). **Used again in:** `iv-service-registry` (RESIL 6).
-- **Cookbook:** exact `systems-design-in-code` (its Q9: log with retention and cursors), related `crossbeam-select-channels`. **Status:** to be written. **Runner:** gradable today.
+- **Cookbook:** exact `systems-design-in-code-pubsub-and-scheduler` (its Q9: log with retention and cursors), related `crossbeam-select-channels`. **Status:** to be written. **Runner:** gradable today.
 
 #### CONC 13. Parallel word count and merge sort
 
@@ -1889,7 +1889,7 @@ From one shared queue to schedulers and pipelines. *Core series, 22 parts, about
 - **Trade-offs:** Granularity. **Concepts:** scoped threads, divide and conquer.
 - **After this:** you can parallelise batch work. **In projects:** analytics.
 - **Required first:** `iv-thread-pool` (CONC 9). **Used again in:** `iv-work-stealing` (CONC 19), `iv-chunk-queue` (CONC 20).
-- **Cookbook:** similar\* `concurrency-interview-questions` (its Q13 and Q14), related `rayon-data-parallelism`. **Status:** to be written. **Runner:** ok (rayon is vendored).
+- **Cookbook:** similar\* `concurrency-interview-questions-parallel-work` (its Q13 and Q14), related `rayon-data-parallelism`. **Status:** to be written. **Runner:** ok (rayon is vendored).
 
 #### CONC 14. Backpressured processing pipeline
 
@@ -1919,7 +1919,7 @@ From one shared queue to schedulers and pipelines. *Core series, 22 parts, about
 - **After this:** you can schedule delayed work. **In projects:** cron and retry queues.
 - **Helpful:** `iv-indexed-pq` (COLL 8), `iv-thread-pool` (CONC 9), `iv-hit-counter` (CACHE 3). **Used again in:** `iv-timing-wheel` (CONC 18), `iv-executor` (ASYNC 2), `iv-cpu-scheduler` (OS 1), `iv-reliable-udp` (NET 3), `iv-visibility-queue` (DIST 3).
 - <details><summary>Links hidden until asked</summary>required first: `iv-binary-heap` (COLL 4); used again in: `iv-sim-network` (DIST 1), `iv-stream-windows` (DIST 13)</details>
-- **Cookbook:** exact `systems-design-in-code` (its Q10: delayed plus priority), similar `timing-wheel`. **Status:** to be written. **Runner:** gradable today.
+- **Cookbook:** exact `systems-design-in-code-pubsub-and-scheduler` (its Q10: delayed plus priority), similar `timing-wheel`. **Status:** to be written. **Runner:** gradable today.
 
 #### CONC 16. A tiny actor runtime on threads
 
@@ -1947,7 +1947,7 @@ From one shared queue to schedulers and pipelines. *Core series, 22 parts, about
 - **Trade-offs:** Starvation policies. **Concepts:** Condvar, guards, UnsafeCell.
 - **After this:** you can choose lock fairness. **In projects:** read-heavy state.
 - **Required first:** `iv-semaphore` (CONC 5). **Helpful:** `iv-my-refcell` (SMART 2). **Used again in:** `iv-latch-crabbing` (STORE 15).
-- **Cookbook:** similar\* `concurrency-interview-questions` (its Q4: writer preference without guards). **Status:** exists: `c1-rwlock-writer-preferring`. **Runner:** gradable today.
+- **Cookbook:** similar\* `concurrency-interview-questions-locks-and-turns` (its Q4: writer preference without guards). **Status:** exists: `c1-rwlock-writer-preferring`. **Runner:** gradable today.
 
 #### CONC 18. Hierarchical timing wheel
 
@@ -2023,7 +2023,7 @@ Memory ordering by building things that need it. *Core series, 9 parts, about 12
 - **Trade-offs:** Acquire and Release pairing. **Concepts:** atomics, ordering, guards.
 - **After this:** you can read ordering code. **In projects:** kernels and runtimes.
 - **Required first:** `iv-blocking-queue` (CONC 2). **Helpful:** `iv-raii-pool` (SMART 1). **Used again in:** `iv-park-wake-handshake` (CONC 22), `iv-once` (ATOM 2), `iv-arc` (ATOM 4), `iv-spsc` (ATOM 5), `iv-seqlock` (ATOM 6), `iv-treiber` (ATOM 8), `iv-interleaving-checker` (ATOM 9), `iv-atomic-counters` (MON 1).
-- **Cookbook:** similar\* `implement-std-from-scratch` (its Q10), similar `mutex-condvar-channel`. **Status:** exists: `c3-spinlock`. **Runner:** ok; weak-memory bugs need loom or Miri.
+- **Cookbook:** similar\* `implement-std-from-scratch-spinlock-and-scope` (its Q10), similar `mutex-condvar-channel`. **Status:** exists: `c3-spinlock`. **Runner:** ok; weak-memory bugs need loom or Miri.
 
 #### ATOM 2. Once cell and lazy value
 
@@ -2037,7 +2037,7 @@ Memory ordering by building things that need it. *Core series, 9 parts, about 12
 - **Trade-offs:** State machine in an atomic. **Concepts:** atomics, once initialisation.
 - **After this:** you can initialise exactly once. **In projects:** lazy globals.
 - **Required first:** `iv-spinlock` (ATOM 1). **Used again in:** `iv-task-wake-state` (ASYNC 15).
-- **Cookbook:** similar `concurrency-interview-questions` (its Q10). **Status:** exists: `c3-once-cell`. **Runner:** ok; loom needed to prove ordering.
+- **Cookbook:** similar `concurrency-interview-questions-building-primitives` (its Q10). **Status:** exists: `c3-once-cell`. **Runner:** ok; loom needed to prove ordering.
 
 #### ATOM 3. Read-mostly config with snapshot swap
 
@@ -4340,7 +4340,7 @@ From postings to vector indexes. *Core series, 17 parts, about 20 h. Ends in `ca
 - **Trade-offs:** Galloping intersection. **Concepts:** posting lists, merging.
 - **After this:** you can add search to an app. **In projects:** docs and logs.
 - **Required first:** `iv-hashmap-chaining` (COLL 3). **Helpful:** `iv-merge-join` (QUERY 6). **Used again in:** `iv-posting-compression` (SEARCH 2), `iv-boolean-query` (SEARCH 3), `iv-trigram` (SEARCH 4), `iv-bm25` (SEARCH 5), `iv-positional-phrase` (SEARCH 16), `iv-immutable-segments` (SEARCH 17).
-- **Cookbook:** similar `search-engine`, similar\* `systems-design-in-code` (its Q16). **Status:** to be written (partly practised by `y10-trigram-index`). **Runner:** gradable today.
+- **Cookbook:** similar `search-engine`, similar\* `systems-design-in-code-flags-and-search` (its Q16). **Status:** to be written (partly practised by `y10-trigram-index`). **Runner:** gradable today.
 
 #### SEARCH 2. Posting list compression
 
@@ -4686,7 +4686,7 @@ Protect services from callers and dependencies. *Core series, 12 parts, about 13
 - **Trade-offs:** Bit budget. **Concepts:** bit packing, atomics.
 - **After this:** you can generate ids without coordination. **In projects:** distributed apps.
 - **Required first:** `iv-alg-bit-fields` (BIT 2). **Helpful:** `iv-atomic-counters` (MON 1).
-- **Cookbook:** exact `systems-design-in-code` (its Q12). **Status:** to be written. **Runner:** gradable today.
+- **Cookbook:** exact `systems-design-in-code-leases-and-ids` (its Q12). **Status:** to be written. **Runner:** gradable today.
 
 #### RESIL 10. Fixed window, sliding log and sliding counter
 
@@ -4763,7 +4763,7 @@ Everything on a seeded simulator: no sockets, no real time. *Core series, 23 par
 - **Trade-offs:** Exactly-once is a myth. **Concepts:** visibility timeout, receipts.
 - **After this:** you can build a work queue. **In projects:** job systems.
 - **Required first:** `iv-dist-delivery` (DIST 2). **Helpful:** `iv-job-scheduler` (CONC 15).
-- **Cookbook:** exact `systems-design-in-code` (its Q5: timeout, receipts, dead letters). **Status:** to be written. **Runner:** gradable today.
+- **Cookbook:** exact `systems-design-in-code-queues-and-notifications` (its Q5: timeout, receipts, dead letters). **Status:** to be written. **Runner:** gradable today.
 
 #### DIST 4. Failure detection by heartbeat
 
@@ -4819,7 +4819,7 @@ Everything on a seeded simulator: no sockets, no real time. *Core series, 23 par
 - **Trade-offs:** Why leases alone fail. **Concepts:** leases, fencing, simulation.
 - **After this:** you can elect and fence leaders. **In projects:** coordination services.
 - **Required first:** `iv-dist-heartbeat` (DIST 4). **Helpful:** `iv-ttl-kv` (CACHE 2). **Used again in:** `iv-dist-sharding` (DIST 9), `iv-raft-reads` (DIST 23).
-- **Cookbook:** similar\* `lease-fencing-sim`, similar `systems-design-in-code` (its Q11). **Status:** to be written. **Runner:** gradable today.
+- **Cookbook:** similar\* `lease-fencing-sim`, similar `systems-design-in-code-leases-and-ids` (its Q11). **Status:** to be written. **Runner:** gradable today.
 
 #### DIST 8. Consistent hashing
 
@@ -5488,7 +5488,7 @@ See what a system is doing. Take parts alongside other series. *Core series, 9 p
 - **After this:** you can catch deadlocks in tests. **In projects:** concurrent services.
 - **Required first:** `iv-bank-transfer-concurrent` (CONC 3).
 - <details><summary>Links hidden until asked</summary>helpful: `iv-alg-order` (GRAPH 4)</details>
-- **Cookbook:** similar\* `concurrency-interview-questions` (its Q11). **Status:** to be written. **Runner:** gradable today.
+- **Cookbook:** similar\* `concurrency-interview-questions-building-primitives` (its Q11). **Status:** to be written. **Runner:** gradable today.
 
 #### MON 7. Fold stack samples into a flame graph
 
@@ -6165,7 +6165,7 @@ Merge, maintain, sweep and query ranges. *Algorithm series, 4 parts, about 4 h. 
 - **Trade-offs:** Half-open vs closed. **Concepts:** sort and sweep.
 - **After this:** you can merge time ranges. **In projects:** calendars.
 - **Required first:** `iv-interval-booking` (COLL 10). **Used again in:** `iv-alg-iv-sweep` (IVL 2), `iv-alg-iv-set` (IVL 3), `iv-alg-gr-select` (GRD 1).
-- **Cookbook:** similar `greedy-and-interval-algorithms`, similar `intervals-greedy-bit-questions`. **Status:** to be written. **Runner:** gradable today.
+- **Cookbook:** similar `greedy-and-interval-algorithms-merge-and-sweep`, similar `intervals-greedy-bit-questions`. **Status:** to be written. **Runner:** gradable today.
 
 #### IVL 2. Peak concurrency from traces
 
@@ -6180,7 +6180,7 @@ Merge, maintain, sweep and query ranges. *Algorithm series, 4 parts, about 4 h. 
 - **After this:** you can compute peak load. **In projects:** capacity planning.
 - **Required first:** `iv-alg-iv-merge` (IVL 1). **Used again in:** `iv-alg-iv-queries` (IVL 4).
 - <details><summary>Links hidden until asked</summary>used again in: `iv-alg-co-weighted-intervals` (COMBO 2), `iv-alg-co-greedy-heap` (COMBO 3)</details>
-- **Cookbook:** similar `greedy-and-interval-algorithms`. **Status:** to be written. **Runner:** gradable today.
+- **Cookbook:** similar `greedy-and-interval-algorithms-rooms-and-calendars`. **Status:** to be written. **Runner:** gradable today.
 
 #### IVL 3. An interval set type
 
@@ -6194,7 +6194,7 @@ Merge, maintain, sweep and query ranges. *Algorithm series, 4 parts, about 4 h. 
 - **Trade-offs:** BTreeMap neighbours. **Concepts:** ordered map ranges.
 - **After this:** you can track free ranges. **In projects:** allocators and TCP.
 - **Required first:** `iv-alg-iv-merge` (IVL 1). **Used again in:** `iv-tcp-reassembly` (NET 2).
-- **Cookbook:** similar `std-btree-binaryheap-ordered`, related `greedy-and-interval-algorithms`. **Status:** to be written (partly practised by `s4-interval-map`). **Runner:** gradable today.
+- **Cookbook:** similar `std-btree-binaryheap-ordered`, related `greedy-and-interval-algorithms-merge-and-sweep`. **Status:** to be written (partly practised by `s4-interval-map`). **Runner:** gradable today.
 
 #### IVL 4. Which rules cover this address
 
@@ -6245,7 +6245,7 @@ Choose locally, and prove it or find the counterexample. *Algorithm series, 3 pa
 - **After this:** you can meet deadlines. **In projects:** release planning.
 - **Required first:** `iv-alg-gr-select` (GRD 1).
 - <details><summary>Links hidden until asked</summary>helpful: `iv-binary-heap` (COLL 4); used again in: `iv-alg-co-greedy-heap` (COMBO 3)</details>
-- **Cookbook:** similar `greedy-and-interval-algorithms`, similar `heuristics-zoo`. **Status:** to be written. **Runner:** gradable today.
+- **Cookbook:** similar `greedy-and-interval-algorithms-deadlines`, similar `heuristics-zoo`. **Status:** to be written. **Runner:** gradable today.
 
 #### GRD 3. Order merges to minimise rewrite
 
@@ -6294,7 +6294,7 @@ Words as sets, fields and tricks. *Algorithm series, 4 parts, about 4 h. Ends in
 - **Trade-offs:** Shifts and masks without UB. **Concepts:** shifts, masks, CIDR.
 - **After this:** you can read headers and ids. **In projects:** networking.
 - **Required first:** `iv-alg-bit-flags` (BIT 1). **Used again in:** `iv-gorilla` (BIN 7), `iv-sec-egress` (SEC 7), `iv-columnar-encodings` (STORE 10), `iv-snowflake` (RESIL 9).
-- **Cookbook:** similar\* `bit-manipulation-real-world`. **Status:** to be written. **Runner:** gradable today.
+- **Cookbook:** similar\* `bit-manipulation-real-world-packed-headers-and-ids`. **Status:** to be written. **Runner:** gradable today.
 
 #### BIT 3. Word-level primitives
 
@@ -6371,7 +6371,7 @@ Recognise which earlier ideas a problem needs. Links are hidden until asked. *Co
 - **Trade-offs:** Two heaps. **Concepts:** greedy, two priority queues, sweep.
 - **After this:** you can assign work online. **In projects:** dispatch.
 - <details><summary>Links hidden until asked</summary>required first: `iv-alg-iv-sweep` (IVL 2), `iv-binary-heap` (COLL 4); helpful: `iv-alg-gr-deadlines` (GRD 2)</details>
-- **Cookbook:** similar `greedy-and-interval-algorithms`, related `heap-patterns`. **Status:** to be written. **Runner:** gradable today.
+- **Cookbook:** similar `greedy-and-interval-algorithms-rooms-and-calendars`, related `heap-patterns`. **Status:** to be written. **Runner:** gradable today.
 
 #### COMBO 4. Critical path of a build graph
 
@@ -7986,7 +7986,7 @@ Place: after roadmap position 420 of 435, `iv-log-linear-histogram` (MON 9), in 
 
 #### `cap-queue`: Message queue broker
 
-Distributed · hard · P1 · Cookbook: similar `kafka-log-model`, similar `record-batch-codec`, similar `wal-append-log`, similar `systems-design-in-code`, similar `tcp-framed-server`. Existing practice: none. Today: stages 1 to 6 yes in memory; network stage needs loopback.
+Distributed · hard · P1 · Cookbook: similar `kafka-log-model`, similar `record-batch-codec`, similar `wal-append-log`, similar `systems-design-in-code-pubsub-and-scheduler` (its Q9), similar `systems-design-in-code-cache-and-wal` (its Q4), similar `tcp-framed-server`. Existing practice: none. Today: stages 1 to 6 yes in memory; network stage needs loopback.
 Place: after roadmap position 261 of 435, `iv-png-container` (BIN 13), in the branch order. Series ending here: BIN.
 
 **Whole file read: no.** This capstone's readiness is not fully mapped. It is to be mapped properly when its series is built.
@@ -8050,7 +8050,7 @@ Place: after roadmap position 359 of 435, `iv-raft-reads` (DIST 23), in the bran
 
 #### `cap-jobsched`: Job scheduler without containers
 
-Systems and platforms · hard · P1 · Cookbook: similar `systems-design-in-code`, similar `timing-wheel`, similar `scheduler-policies`, similar `lease-fencing-sim`, similar `saga-orchestrator`, similar `wasm-binary-interpreter`. Existing practice: c2-thread-pool. Today: yes with a fake clock and fake workers; real isolation cannot be graded.
+Systems and platforms · hard · P1 · Cookbook: similar `systems-design-in-code-pubsub-and-scheduler` (its Q10), similar `systems-design-in-code-leases-and-ids` (its Q11), similar `timing-wheel`, similar `scheduler-policies`, similar `lease-fencing-sim`, similar `saga-orchestrator`, similar `wasm-binary-interpreter`. Existing practice: c2-thread-pool. Today: yes with a fake clock and fake workers; real isolation cannot be graded.
 Place: after roadmap position 418 of 435, `iv-alg-gr-huffman` (GRD 3), in the branch order. Series ending here: CONC, SBX, GRD.
 
 **Whole file read: no.** This capstone's readiness is not fully mapped. It is to be mapped properly when its series is built.

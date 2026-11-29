@@ -21,7 +21,7 @@ layers_on = ["Store: put, get, delete, scan", "Memtable and write-ahead log", "S
 
 [[glance]]
 label = "Based on"
-value = "`cookbook/examples/capstones/mini_kv_store.rs`, split into modules, with added tests"
+value = "`cookbook/crates/cb-mini-kv-store/`, once the single file `capstones/mini_kv_store.rs`, with added tests"
 
 [[glance]]
 label = "Dependencies"

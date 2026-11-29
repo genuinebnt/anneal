@@ -1,0 +1,54 @@
+title = "Meeting rooms and calendars"
+module = "Data structures and algorithms"
+module_order = 5
+chapter = "Dynamic programming, greedy and search"
+chapter_order = 5
+order = 216
+kind = "recipe"
+lede = "Minimum meeting rooms by sweep and by heap, a conflict-free room assignment, and My Calendar I, II and III."
+level = "intermediate"
+code = ["examples/algorithms/greedy_and_interval_algorithms_rooms_and_calendars.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+How many rooms does a day of meetings need? Exactly the depth: the most meetings alive at one instant. A sweep over start and end events finds it. A heap of end times also hands out the rooms, and never needs more than the depth.
+
+Section 5 asks the same question online, one booking at a time. My Calendar I refuses a double booking, II refuses a triple booking, and III reports the deepest overlap so far.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>meeting-room and CPU/job scheduling</li><li>calendar double-booking checks</li><li>peak concurrency in request logs</li><li>how many servers or licences a schedule needs</li></ul>
+"""
+
+[[sections]]
+heading = "What it is"
+body = """
+Section 2 checks the sweep and the heap against a brute-force depth on 1,500 instances, and every assignment for conflicts. Section 5 replays 400 sessions of 40 bookings against a naive recomputation.
+
+Intervals are **half-open** [s, e): a meeting that ends at 10 and one that starts at 10 can share a room.
+
+Every algorithm is checked against a brute-force or DP optimum on hundreds to thousands of seeded random instances. For each classic trap, the plausible-but-wrong greedy runs on the same instances, so the program **finds** a counterexample and asserts that the correct greedy never loses.
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The greedy and interval set** has fifteen numbered sections in seven files. A note such as "section 3" means that section, in whichever page holds it: <a href="/cookbook/p/greedy-and-interval-algorithms">scheduling and stabbing</a> · <b>rooms and calendars</b> · <a href="/cookbook/p/greedy-and-interval-algorithms-merge-and-sweep">merging and sweep lines</a> · <a href="/cookbook/p/greedy-and-interval-algorithms-exchange-arguments">Huffman, knapsack and coins</a> · <a href="/cookbook/p/greedy-and-interval-algorithms-deadlines">deadlines and cooldowns</a> · <a href="/cookbook/p/greedy-and-interval-algorithms-array-greedies">array greedies</a> · <a href="/cookbook/p/greedy-and-interval-algorithms-graphs-and-set-cover">spanning trees, paths and set cover</a>.
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pearson/04GreedyAlgorithms-2x2.pdf" target="_blank" rel="noreferrer">https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pearson/04GreedyAlgorithms-2x2.pdf</a></li><li><a href="https://jeffe.cs.illinois.edu/teaching/algorithms/book/04-greedy.pdf" target="_blank" rel="noreferrer">https://jeffe.cs.illinois.edu/teaching/algorithms/book/04-greedy.pdf</a></li></ul>
+"""
+
+[[sources]]
+title = "cs.princeton.edu/~wayne/kleinberg-tardos/pearson/04GreedyAlgorithms-2x2.pdf"
+url = "https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pearson/04GreedyAlgorithms-2x2.pdf"
+
+[[sources]]
+title = "jeffe.cs.illinois.edu/teaching/algorithms/book/04-greedy.pdf"
+url = "https://jeffe.cs.illinois.edu/teaching/algorithms/book/04-greedy.pdf"

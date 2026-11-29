@@ -103,4 +103,11 @@ About 6 weeks; interview files double as timed practice.
 | 5.39 | [`jump_game_and_greedy_questions`](../../examples/interview/jump_game_and_greedy_questions.rs) · intermediate | Greedy. |
 | 5.40 | [`key_bit_tricks_questions`](../../examples/interview/key_bit_tricks_questions.rs) · intermediate | Bit tricks. |
 | 5.41 | [`key_bit_tricks_with_rust_pitfalls`](../../examples/interview/key_bit_tricks_with_rust_pitfalls.rs) · intermediate | Bit tricks, part two. |
-| 5.42 | [`implement_std_from_scratch`](../../examples/interview/implement_std_from_scratch.rs) · advanced | Implement Vec, Rc, HashMap. |
+| 5.42 | [`implement_std_from_scratch`](../../examples/interview/implement_std_from_scratch.rs) · advanced | Implement Vec. |
+| 5.43 | [`implement_std_from_scratch_box_and_rc`](../../examples/interview/implement_std_from_scratch_box_and_rc.rs) · advanced | Implement Box and Rc. |
+| 5.44 | [`implement_std_from_scratch_stacks_and_queues`](../../examples/interview/implement_std_from_scratch_stacks_and_queues.rs) · advanced | Stacks and queues by hand. |
+| 5.45 | [`implement_std_from_scratch_hashmap_and_string`](../../examples/interview/implement_std_from_scratch_hashmap_and_string.rs) · advanced | Implement HashMap and String. |
+| 5.46 | [`implement_std_from_scratch_iterators_and_option`](../../examples/interview/implement_std_from_scratch_iterators_and_option.rs) · advanced | Iterator adapters and Option. |
+| 5.47 | [`implement_std_from_scratch_spinlock_and_scope`](../../examples/interview/implement_std_from_scratch_spinlock_and_scope.rs) · advanced | A spinlock and scoped threads. |
+| 5.48 | [`implement_std_from_scratch_cow_and_errors`](../../examples/interview/implement_std_from_scratch_cow_and_errors.rs) · advanced | Cow and error types. |
+| 5.49 | [`implement_std_from_scratch_closures_and_operators`](../../examples/interview/implement_std_from_scratch_closures_and_operators.rs) · advanced | Closures, Display, operators. |

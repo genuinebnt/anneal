@@ -5,7 +5,7 @@ chapter = "Caches, queues, heaps and bit sets"
 chapter_order = 3
 order = 182
 kind = "recipe"
-lede = "HashMap + a doubly linked list stored in a Vec with INDICES (no unsafe, no Rc<RefCell>)."
+lede = "HashMap + a doubly linked list stored in a Vec with INDICES (no unsafe, no `Rc<RefCell>`)."
 level = "advanced"
 code = ["examples/data_structures/lru_cache.rs"]
 

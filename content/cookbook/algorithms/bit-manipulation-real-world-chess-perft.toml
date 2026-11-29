@@ -1,0 +1,54 @@
+title = "Chess bitboards: move generation and perft"
+module = "Data structures and algorithms"
+module_order = 5
+chapter = "Sorting, strings, bits and theory"
+chapter_order = 6
+order = 239
+kind = "recipe"
+lede = "A pseudo-legal move generator with en passant, promotions and pins, verified end to end with perft."
+level = "intermediate"
+code = ["examples/algorithms/bit_manipulation_real_world_chess_perft.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+A move generator is hard to test move by move. Perft tests it all at once: count the leaf nodes of the move tree to a depth, and compare with the published numbers. One wrong move anywhere changes the count.
+
+The generator here makes every pseudo-legal move, makes it, and drops it if our own king is left attacked. That one test handles pins, check evasion and a king walking into attack.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>chess engines (move generation)</li><li>testing any generator by counting what it produces</li><li>search trees</li></ul>
+"""
+
+[[sections]]
+heading = "What it is"
+body = """
+Section 6, part two. The start position is checked to depth 4 and "position 3" to depth 5, which brings in en passant, promotions and pins. There is no castling.
+
+The attack sets are copied from part one, so this page runs on its own. Part one checks them against oracles; perft checks them again, end to end.
+
+Every section has an **oracle**: an obviously-correct slow version, an exhaustive loop, or seeded random inputs. `examples/algorithms/bit_tricks.rs` is the toolbox (popcount, SWAR, Morton, PDEP/PEXT, clmul); this set is the applications.
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The bit-manipulation set** has fifteen numbered sections in nine files. A note such as "section 12" means that section, in whichever page holds it: <a href="/cookbook/p/bit-manipulation-real-world">flag sets and CIDR</a> · <a href="/cookbook/p/bit-manipulation-real-world-packed-headers-and-ids">packed headers and ids</a> · <a href="/cookbook/p/bit-manipulation-real-world-bit-streams">bit streams</a> · <a href="/cookbook/p/bit-manipulation-real-world-chess-attacks">chess attack sets</a> · <b>chess move generation and perft</b> · <a href="/cookbook/p/bit-manipulation-real-world-bitmask-dp-and-popcount">bitmask DP and popcount</a> · <a href="/cookbook/p/bit-manipulation-real-world-branchless-xor-and-subsets">branchless, XOR and subsets</a> · <a href="/cookbook/p/bit-manipulation-real-world-bitmaps-and-sudoku">bitmaps, Bloom filters and Sudoku</a> · <a href="/cookbook/p/bit-manipulation-real-world-endianness-and-pitfalls">byte order and Rust pitfalls</a>.
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://www.chessprogramming.org/Bitboards" target="_blank" rel="noreferrer">https://www.chessprogramming.org/Bitboards</a></li><li><a href="https://www.chessprogramming.org/Perft_Results" target="_blank" rel="noreferrer">https://www.chessprogramming.org/Perft_Results</a></li></ul>
+"""
+
+[[sources]]
+title = "chessprogramming.org/Bitboards"
+url = "https://www.chessprogramming.org/Bitboards"
+
+[[sources]]
+title = "chessprogramming.org/Perft_Results"
+url = "https://www.chessprogramming.org/Perft_Results"

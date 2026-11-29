@@ -1,0 +1,65 @@
+title = "Concurrency interview questions: wakeups and singleflight"
+module = "Worked questions"
+module_order = 14
+chapter = "Coding and design questions"
+chapter_order = 2
+order = 720
+kind = "recipe"
+lede = "Spurious and lost wakeups and the one cure for both, and singleflight: many callers for one key share a single load."
+level = "advanced"
+code = ["examples/interview/concurrency_interview_questions_wakeups_and_singleflight.rs"]
+
+[[sections]]
+heading = "What is in it"
+body = """
+A Condvar may wake you for no reason, and forgets a notify sent while nobody waits. Both are cured by keeping the predicate in the locked state and waiting in a loop.
+
+Singleflight stops a cache stampede. The first caller for a key loads it with no lock held; later callers wait on its slot. A drop guard ends the flight even if the loader panics.
+
+- **Q21.** What are spurious wakeups and lost wakeups? [Medium] [asked: very common]
+- **Q22.** Cache stampede: implement singleflight (collapse concurrent identical loads). [Hard] [asked: common]
+"""
+
+[[sections]]
+heading = "The whole set"
+body = """
+These questions are one part of a set. Read the parts in this order:
+
+- Q1-Q3: [Concurrency interview questions: queue, rate limiter, LRU](/cookbook/p/concurrency-interview-questions)
+- Q4-Q7: [Concurrency interview questions: RW locks and taking turns](/cookbook/p/concurrency-interview-questions-locks-and-turns)
+- Q8-Q11: [Concurrency interview questions: building the primitives](/cookbook/p/concurrency-interview-questions-building-primitives)
+- Q12-Q14: [Concurrency interview questions: parallel work](/cookbook/p/concurrency-interview-questions-parallel-work)
+- Q15-Q17: [Concurrency interview questions: atomics and ABA](/cookbook/p/concurrency-interview-questions-atomics)
+- Q18-Q20: [Concurrency interview questions: threads, cancellation, Send and Sync](/cookbook/p/concurrency-interview-questions-threads-and-send-sync)
+- Q21-Q22: this page
+"""
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+<ul class="cb-g-uses"><li>interview preparation for systems/backend roles</li><li>reviewing hand-rolled synchronisation</li><li>teaching Mutex+Condvar patterns</li></ul>
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>every Condvar wait loop</li><li>singleflight in caches (Go's <code>singleflight</code>, Rust's <code>moka</code>)</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://marabos.nl/atomics/" target="_blank" rel="noreferrer">https://marabos.nl/atomics/</a> (Rust Atomics and Locks) and <a href="https://doc.rust-lang.org/nomicon/send-and-sync.html" target="_blank" rel="noreferrer">https://doc.rust-lang.org/nomicon/send-and-sync.html</a> and <a href="https://doc.rust-lang.org/std/sync/struct.Condvar.html" target="_blank" rel="noreferrer">https://doc.rust-lang.org/std/sync/struct.Condvar.html</a> Practice: the LeetCode "Concurrency" problem list (FooBar, ZeroEvenOdd, print in order)</li><li>named only, the site refuses automated link checks</li></ul>
+"""
+
+[[sources]]
+title = "marabos.nl/atomics"
+url = "https://marabos.nl/atomics/"
+
+[[sources]]
+title = "doc.rust-lang.org/nomicon/send-and-sync.html"
+url = "https://doc.rust-lang.org/nomicon/send-and-sync.html"
+
+[[sources]]
+title = "doc.rust-lang.org/std/sync/struct.Condvar.html"
+url = "https://doc.rust-lang.org/std/sync/struct.Condvar.html"

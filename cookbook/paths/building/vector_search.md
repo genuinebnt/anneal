@@ -33,5 +33,5 @@ Use this when you have a real project in front of you. For each stage: **attempt
 |---|---|---|
 | 3.1 | [`scalar_binary_quantization_rescoring`](../../examples/search_vectors/scalar_binary_quantization_rescoring.rs) · intermediate | Rescoring (planned). |
 | 3.2 | [`filtered_ann_hybrid_search`](../../examples/search_vectors/filtered_ann_hybrid_search.rs) · advanced | Filters and hybrid (planned). |
-| 3.3 | [`mini_vector_database`](../../examples/search_vectors/mini_vector_database.rs) · capstone | Capstone (planned). |
+| 3.3 | [`mini_vector_database`](../../crates/cb-mini-vector-database/) · capstone | Capstone (planned). |
 | 3.4 | [`trigram_index`](../../examples/search_vectors/trigram_index.rs) · advanced | Hybrid keyword leg. |

@@ -18,6 +18,8 @@ No solutions here. S about 30 min, M about 2 h, A about a day. Recipe files are 
 **Pitfall:** generalising variables that appear in the environment makes the system unsound.
 
 ## parser_generators_lr_peg_earley
+This recipe is a crate: `crates/cb-parser-generators-lr-peg-earley/` (run it with `cargo run --release -p cb-parser-generators-lr-peg-earley`; its README gives the reading order).
+
 **Prove you got it**
 1. Show a grammar where SLR(1) reports a conflict that LR(1) would not.
 2. How does packrat memoisation make PEG linear and what does it cost?

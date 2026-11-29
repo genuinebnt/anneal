@@ -3,9 +3,9 @@ module = "Worked questions"
 module_order = 14
 chapter = "Coding and design questions"
 chapter_order = 2
-order = 737
+order = 757
 kind = "recipe"
-lede = "A safe doubly linked deque with Rc<RefCell<_>> forward links and Weak back links, then the same deque on indices with O(1) removal by handle."
+lede = "A safe doubly linked deque with `Rc<RefCell<_>>` forward links and `Weak` back links, then the same deque on indices with O(1) removal by handle."
 level = "advanced"
 code = ["examples/interview/linked_lists_with_back_pointers.rs"]
 

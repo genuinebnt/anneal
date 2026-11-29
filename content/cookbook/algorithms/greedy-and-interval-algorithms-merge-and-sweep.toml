@@ -1,0 +1,52 @@
+title = "Merging intervals and sweep lines"
+module = "Data structures and algorithms"
+module_order = 5
+chapter = "Dynamic programming, greedy and search"
+chapter_order = 5
+order = 217
+kind = "recipe"
+lede = "Merge, insert and intersect intervals in both conventions; the skyline and the union area of rectangles."
+level = "intermediate"
+code = ["examples/algorithms/greedy_and_interval_algorithms_merge_and_sweep.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+Merging intervals is one sort and one pass. The hard part is the convention. Do [1,2] and [2,3] touch? For closed intervals yes, for half-open ones no. Mixing the two is the commonest interval bug, so section 3 takes a `touching` flag and tests both.
+
+Section 6 sweeps a line across the plane. The skyline keeps a max-heap of live heights with lazy deletion. The union area keeps coverage counts on compressed y coordinates.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>merging time ranges and log windows</li><li>free/busy views</li><li>rendering skylines</li><li>union of rectangles (GIS, UI damage regions)</li></ul>
+"""
+
+[[sections]]
+heading = "What it is"
+body = """
+Merging is checked against union-find over all overlapping pairs on 1,500 closed and half-open instances, and insert and intersect against all-pairs oracles. The skyline and the area are checked against brute-force grids on 800 instances.
+
+Every algorithm is checked against a brute-force or DP optimum on hundreds to thousands of seeded random instances. For each classic trap, the plausible-but-wrong greedy runs on the same instances, so the program **finds** a counterexample and asserts that the correct greedy never loses.
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The greedy and interval set** has fifteen numbered sections in seven files. A note such as "section 3" means that section, in whichever page holds it: <a href="/cookbook/p/greedy-and-interval-algorithms">scheduling and stabbing</a> · <a href="/cookbook/p/greedy-and-interval-algorithms-rooms-and-calendars">rooms and calendars</a> · <b>merging and sweep lines</b> · <a href="/cookbook/p/greedy-and-interval-algorithms-exchange-arguments">Huffman, knapsack and coins</a> · <a href="/cookbook/p/greedy-and-interval-algorithms-deadlines">deadlines and cooldowns</a> · <a href="/cookbook/p/greedy-and-interval-algorithms-array-greedies">array greedies</a> · <a href="/cookbook/p/greedy-and-interval-algorithms-graphs-and-set-cover">spanning trees, paths and set cover</a>.
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pearson/04GreedyAlgorithms-2x2.pdf" target="_blank" rel="noreferrer">https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pearson/04GreedyAlgorithms-2x2.pdf</a></li><li><a href="https://jeffe.cs.illinois.edu/teaching/algorithms/book/04-greedy.pdf" target="_blank" rel="noreferrer">https://jeffe.cs.illinois.edu/teaching/algorithms/book/04-greedy.pdf</a></li></ul>
+"""
+
+[[sources]]
+title = "cs.princeton.edu/~wayne/kleinberg-tardos/pearson/04GreedyAlgorithms-2x2.pdf"
+url = "https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pearson/04GreedyAlgorithms-2x2.pdf"
+
+[[sources]]
+title = "jeffe.cs.illinois.edu/teaching/algorithms/book/04-greedy.pdf"
+url = "https://jeffe.cs.illinois.edu/teaching/algorithms/book/04-greedy.pdf"

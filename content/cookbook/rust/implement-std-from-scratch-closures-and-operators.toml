@@ -1,0 +1,67 @@
+title = "\"Implement it yourself\" Rust questions: closures, Display and operators"
+module = "Worked questions"
+module_order = 14
+chapter = "Coding and design questions"
+chapter_order = 2
+order = 766
+kind = "recipe"
+lede = "A registry of boxed closures, Display for an aligned matrix with multiplication and indexing, and operator overloading for a Complex number."
+level = "advanced"
+code = ["examples/interview/implement_std_from_scratch_closures_and_operators.rs"]
+
+[[sections]]
+heading = "What is in it"
+body = """
+Every closure has its own type, so a map of them needs `Box<dyn Fn>` (or `FnMut` when the closure keeps state). The registry shows both.
+
+The matrix implements `Display` that honours the precision you ask for and aligns the columns, `Index` by `(row, col)`, and `Mul` on references. The complex number implements the arithmetic traits, a scalar on either side, and `Sum` over values and references.
+
+- **Q14.** Build a registry of named functions with `Box<dyn Fn>` / `Box<dyn FnMut>` and capturing closures. [Medium] [asked: common]
+- **Q15.** Implement `Display` for a matrix that respects precision and aligns columns, plus multiplication and indexing. [Medium] [asked: common]
+- **Q16.** Operator overloading for a Complex number: Add, Sub, Mul, Neg, AddAssign, scalar Mul both ways, and `Sum`. [Easy] [asked: very common]
+"""
+
+[[sections]]
+heading = "The whole set"
+body = """
+These questions are one part of a set. Read the parts in this order:
+
+- Q1: [\"Implement it yourself\" Rust questions: Vec](/cookbook/p/implement-std-from-scratch)
+- Q2-Q3: [\"Implement it yourself\" Rust questions: Box and Rc](/cookbook/p/implement-std-from-scratch-box-and-rc)
+- Q4-Q5: [\"Implement it yourself\" Rust questions: stacks and queues](/cookbook/p/implement-std-from-scratch-stacks-and-queues)
+- Q6-Q7: [\"Implement it yourself\" Rust questions: HashMap and String](/cookbook/p/implement-std-from-scratch-hashmap-and-string)
+- Q8-Q9: [\"Implement it yourself\" Rust questions: iterator adapters and Option](/cookbook/p/implement-std-from-scratch-iterators-and-option)
+- Q10-Q11: [\"Implement it yourself\" Rust questions: a spinlock and scoped threads](/cookbook/p/implement-std-from-scratch-spinlock-and-scope)
+- Q12-Q13: [\"Implement it yourself\" Rust questions: Cow and error types](/cookbook/p/implement-std-from-scratch-cow-and-errors)
+- Q14-Q16: this page
+"""
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+Rust interviews that ask you to rebuild a std type, and as a tour of where `unsafe` is justified (every unsafe block here has a **safety** comment).
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>command and plugin registries</li><li>pretty-printed tables</li><li>numeric types</li><li>library-style operator APIs</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://rust-unofficial.github.io/too-many-lists/" target="_blank" rel="noreferrer">https://rust-unofficial.github.io/too-many-lists/</a></li><li><a href="https://doc.rust-lang.org/nomicon/vec/vec.html" target="_blank" rel="noreferrer">https://doc.rust-lang.org/nomicon/vec/vec.html</a></li><li><a href="https://doc.rust-lang.org/nomicon/arc-mutex/arc.html" target="_blank" rel="noreferrer">https://doc.rust-lang.org/nomicon/arc-mutex/arc.html</a> See also: examples/interview/rust_unsafe_memory_layout_qa.rs, examples/interview/linked_lists_in_rust.rs, examples/language/implementing_std_traits.rs</li></ul>
+"""
+
+[[sources]]
+title = "rust-unofficial.github.io/too-many-lists"
+url = "https://rust-unofficial.github.io/too-many-lists/"
+
+[[sources]]
+title = "doc.rust-lang.org/nomicon/vec/vec.html"
+url = "https://doc.rust-lang.org/nomicon/vec/vec.html"
+
+[[sources]]
+title = "doc.rust-lang.org/nomicon/arc-mutex/arc.html"
+url = "https://doc.rust-lang.org/nomicon/arc-mutex/arc.html"

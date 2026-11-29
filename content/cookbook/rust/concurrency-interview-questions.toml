@@ -1,13 +1,39 @@
-title = "Concurrency interview questions"
+title = "Concurrency interview questions: queue, rate limiter, LRU"
 module = "Worked questions"
 module_order = 14
 chapter = "Coding and design questions"
 chapter_order = 2
-order = 700
+order = 714
 kind = "recipe"
-lede = "Blocking queue, rate limiter, LRU, RW lock, philosophers, barriers, pools, orderings, Send/Sync."
+lede = "A bounded blocking queue from a Mutex and two Condvars, a token-bucket rate limiter with an injected clock, and an LRU cache behind one lock or many."
 level = "advanced"
 code = ["examples/interview/concurrency_interview_questions.rs"]
+
+[[sections]]
+heading = "What is in it"
+body = """
+Three building blocks that production code wraps every day. The queue waits in a `while` loop and notifies after it changes state; `close` lets consumers drain and stop.
+
+The token bucket counts in integer milli-tokens and carries the remainder, so no fraction is ever lost. The LRU cache is checked against a slow but obvious model, then split into shards with one lock each, so threads that touch different keys rarely wait.
+
+- **Q1.** Implement a thread-safe bounded blocking queue (Mutex + two Condvars). [Medium] [asked: very common]
+- **Q2.** Implement a thread-safe token-bucket rate limiter with an injectable clock. [Medium] [asked: very common]
+- **Q3.** Implement an LRU cache, then make it concurrent (one lock vs sharded). [Medium] [asked: very common]
+"""
+
+[[sections]]
+heading = "The whole set"
+body = """
+These questions are one part of a set. Read the parts in this order:
+
+- Q1-Q3: this page
+- Q4-Q7: [Concurrency interview questions: RW locks and taking turns](/cookbook/p/concurrency-interview-questions-locks-and-turns)
+- Q8-Q11: [Concurrency interview questions: building the primitives](/cookbook/p/concurrency-interview-questions-building-primitives)
+- Q12-Q14: [Concurrency interview questions: parallel work](/cookbook/p/concurrency-interview-questions-parallel-work)
+- Q15-Q17: [Concurrency interview questions: atomics and ABA](/cookbook/p/concurrency-interview-questions-atomics)
+- Q18-Q20: [Concurrency interview questions: threads, cancellation, Send and Sync](/cookbook/p/concurrency-interview-questions-threads-and-send-sync)
+- Q21-Q22: [Concurrency interview questions: wakeups and singleflight](/cookbook/p/concurrency-interview-questions-wakeups-and-singleflight)
+"""
 
 [[sections]]
 heading = "Where you would use it"
@@ -18,13 +44,7 @@ body = """
 [[sections]]
 heading = "Common uses"
 body = """
-<ul class="cb-g-uses"><li>every primitive here is something production code re-implements or wraps: bounded channels</li><li>token buckets in API gateways</li><li>sharded caches</li><li>thread pools</li><li>singleflight in caches (Go's <code>singleflight</code>, Rust's <code>moka</code>)</li><li>lock-order checkers (Linux lockdep)</li></ul>
-"""
-
-[[sections]]
-heading = "Design notes"
-body = """
-**Spoiler**: Q11 (lock-order graph) contains graph cycle detection (skip Q11 if you want to work that out yourself first).
+<ul class="cb-g-uses"><li>bounded channels</li><li>token buckets in API gateways</li><li>sharded caches</li></ul>
 """
 
 [[sections]]

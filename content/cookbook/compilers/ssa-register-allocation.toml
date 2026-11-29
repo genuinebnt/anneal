@@ -3,11 +3,11 @@ module = "Compilers and languages"
 module_order = 12
 chapter = "Back ends"
 chapter_order = 6
-order = 655
+order = 669
 kind = "recipe"
 lede = "CFG, dominators, SSA, optimisation, liveness, register allocation, out-of-SSA."
 level = "advanced"
-code = ["examples/compilers_runtimes/ssa_register_allocation.rs"]
+code = ["crates/cb-ssa-register-allocation/src/lib.rs", "crates/cb-ssa-register-allocation/src/main.rs", "crates/cb-ssa-register-allocation/README.md", "crates/cb-ssa-register-allocation/Cargo.toml", "crates/cb-ssa-register-allocation/src/ir.rs", "crates/cb-ssa-register-allocation/src/source.rs", "crates/cb-ssa-register-allocation/src/interp.rs", "crates/cb-ssa-register-allocation/src/dom.rs", "crates/cb-ssa-register-allocation/src/ssa.rs", "crates/cb-ssa-register-allocation/src/opt.rs", "crates/cb-ssa-register-allocation/src/out_of_ssa.rs", "crates/cb-ssa-register-allocation/src/liveness.rs", "crates/cb-ssa-register-allocation/src/regalloc.rs", "crates/cb-ssa-register-allocation/src/machine.rs", "crates/cb-ssa-register-allocation/src/demo.rs", "crates/cb-ssa-register-allocation/src/corpus/generator.rs", "crates/cb-ssa-register-allocation/src/checks/pipeline.rs", "crates/cb-ssa-register-allocation/src/checks/pitfalls.rs", "crates/cb-ssa-register-allocation/src/checks/random.rs", "crates/cb-ssa-register-allocation/tests/checks.rs", "crates/cb-ssa-register-allocation/tests/api.rs", "crates/cb-ssa-register-allocation/src/checks/mod.rs", "crates/cb-ssa-register-allocation/src/corpus/mod.rs"]
 
 [[sections]]
 heading = "Where you would use it"

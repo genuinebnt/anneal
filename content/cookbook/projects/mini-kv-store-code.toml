@@ -3,11 +3,11 @@ module = "Complete projects"
 module_order = 13
 chapter = "Capstones"
 chapter_order = 1
-order = 670
+order = 684
 kind = "capstone"
 lede = "WAL + memtable + SSTables with bloom filters + k-way merge compaction."
 level = "capstone"
-code = ["examples/capstones/mini_kv_store.rs"]
+code = ["crates/cb-mini-kv-store/src/lib.rs", "crates/cb-mini-kv-store/src/main.rs", "crates/cb-mini-kv-store/README.md", "crates/cb-mini-kv-store/Cargo.toml", "crates/cb-mini-kv-store/src/error.rs", "crates/cb-mini-kv-store/src/record.rs", "crates/cb-mini-kv-store/src/wal.rs", "crates/cb-mini-kv-store/src/bloom.rs", "crates/cb-mini-kv-store/src/sstable.rs", "crates/cb-mini-kv-store/src/merge.rs", "crates/cb-mini-kv-store/src/store.rs", "crates/cb-mini-kv-store/src/checks/mod.rs", "crates/cb-mini-kv-store/src/checks/support.rs", "crates/cb-mini-kv-store/src/checks/basics.rs", "crates/cb-mini-kv-store/src/checks/regressions.rs", "crates/cb-mini-kv-store/src/checks/model.rs", "crates/cb-mini-kv-store/tests/checks.rs", "crates/cb-mini-kv-store/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"

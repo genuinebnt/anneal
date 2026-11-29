@@ -3,11 +3,11 @@ module = "Compilers and languages"
 module_order = 12
 chapter = "Middle end and analysis"
 chapter_order = 5
-order = 643
+order = 657
 kind = "recipe"
 lede = "Interval, sign, parity and reduced-product domains, widening/narrowing, difference bounds."
 level = "advanced"
-code = ["examples/compilers_runtimes/abstract_interpretation_intervals.rs"]
+code = ["crates/cb-abstract-interpretation-intervals/src/lib.rs", "crates/cb-abstract-interpretation-intervals/src/main.rs", "crates/cb-abstract-interpretation-intervals/README.md", "crates/cb-abstract-interpretation-intervals/Cargo.toml", "crates/cb-abstract-interpretation-intervals/src/lang.rs", "crates/cb-abstract-interpretation-intervals/src/concrete.rs", "crates/cb-abstract-interpretation-intervals/src/domains/mod.rs", "crates/cb-abstract-interpretation-intervals/src/domains/interval.rs", "crates/cb-abstract-interpretation-intervals/src/domains/sign.rs", "crates/cb-abstract-interpretation-intervals/src/domains/parity.rs", "crates/cb-abstract-interpretation-intervals/src/domains/product.rs", "crates/cb-abstract-interpretation-intervals/src/analyzer.rs", "crates/cb-abstract-interpretation-intervals/src/dbm.rs", "crates/cb-abstract-interpretation-intervals/src/checks/mod.rs", "crates/cb-abstract-interpretation-intervals/src/checks/generate.rs", "crates/cb-abstract-interpretation-intervals/src/checks/galois.rs", "crates/cb-abstract-interpretation-intervals/src/checks/widening.rs", "crates/cb-abstract-interpretation-intervals/src/checks/zones.rs", "crates/cb-abstract-interpretation-intervals/src/checks/random.rs", "crates/cb-abstract-interpretation-intervals/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

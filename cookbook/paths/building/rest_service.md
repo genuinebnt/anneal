@@ -49,5 +49,5 @@ Use this when you have a real project in front of you. For each stage: **attempt
 | 4.1 | [`http_client_resilience`](../../examples/web/http_client_resilience.rs) · advanced | Timeouts, retries. |
 | 4.2 | [`retry_backoff_jitter`](../../examples/distributed/retry_backoff_jitter.rs) · simple | Backoff. |
 | 4.3 | [`token_bucket`](../../examples/distributed/token_bucket.rs) · intermediate | Limit. |
-| 4.4 | [`rate_limiter_lab`](../../examples/capstones/rate_limiter_lab.rs) · capstone | Compare limiters. |
+| 4.4 | [`rate_limiter_lab`](../../crates/cb-rate-limiter-lab/) · capstone | Compare limiters. |
 | 4.5 | [`graceful_shutdown`](../../examples/async/graceful_shutdown.rs) · intermediate | Deploy safely. |

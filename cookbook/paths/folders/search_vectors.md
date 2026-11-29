@@ -20,4 +20,4 @@ Ordered simple -> intermediate -> advanced (then alphabetical). Skim `Use in:` a
 | 14 | [`trigram_index`](../../examples/search_vectors/trigram_index.rs) | advanced | trigram inverted index: filter with the index, then verify. |
 | 15 | [`vamana_diskann_lite`](../../examples/search_vectors/vamana_diskann_lite.rs) | advanced | a DiskANN / Vamana-style single-layer graph index with GreedySearch, RobustPrune and "node read" accounting. |
 | 16 | [`vector_index_updates_persistence`](../../examples/search_vectors/vector_index_updates_persistence.rs) | advanced | operating a vector index: deletes (tombstone vs graph repair vs rebuild), LSM segments, WAL, snapshots, crash recovery. |
-| 17 | [`mini_vector_database`](../../examples/search_vectors/mini_vector_database.rs) | capstone | mini_vector_database |
+| 17 | [`mini_vector_database`](../../crates/cb-mini-vector-database/) | capstone | mini_vector_database |

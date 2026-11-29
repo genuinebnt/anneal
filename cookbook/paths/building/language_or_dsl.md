@@ -22,7 +22,7 @@ Use this when you have a real project in front of you. For each stage: **attempt
 | # | Recipe | Why here |
 |---|---|---|
 | 2.1 | [`hindley_milner_inference`](../../examples/compilers_runtimes/hindley_milner_inference.rs) · advanced | Types. |
-| 2.2 | [`ssa_register_allocation`](../../examples/compilers_runtimes/ssa_register_allocation.rs) · advanced | IR and registers. |
+| 2.2 | [`ssa_register_allocation`](../../crates/cb-ssa-register-allocation/) · advanced | IR and registers. |
 
 ### Step 3: Back end
 
@@ -32,7 +32,7 @@ Use this when you have a real project in front of you. For each stage: **attempt
 |---|---|---|
 | 3.1 | [`bytecode_vm`](../../examples/text_and_parsing/bytecode_vm.rs) · advanced | VM. |
 | 3.2 | [`toy_language_interpreter`](../../crates/cb-toy-language-interpreter/) · capstone | Interpreter. |
-| 3.3 | [`wasm_binary_interpreter`](../../examples/compilers_runtimes/wasm_binary_interpreter.rs) · advanced | Target WASM. |
+| 3.3 | [`wasm_binary_interpreter`](../../crates/cb-wasm-binary-interpreter/) · advanced | Target WASM. |
 
 ### Step 4: Tooling
 

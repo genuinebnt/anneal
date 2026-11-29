@@ -208,6 +208,8 @@ One-line follow-ups:
 
 ## implement_std_from_scratch
 
+Split by topic into one file each; each keeps its question numbers from the file header: `implement_std_from_scratch` (Q1), `implement_std_from_scratch_box_and_rc` (Q2-Q3), `implement_std_from_scratch_stacks_and_queues` (Q4-Q5), `implement_std_from_scratch_hashmap_and_string` (Q6-Q7), `implement_std_from_scratch_iterators_and_option` (Q8-Q9), `implement_std_from_scratch_spinlock_and_scope` (Q10-Q11), `implement_std_from_scratch_cow_and_errors` (Q12-Q13), `implement_std_from_scratch_closures_and_operators` (Q14-Q16).
+
 Use in: understanding std; building custom collections. Read the real thing after: std [Vec](https://github.com/rust-lang/rust/blob/master/library/alloc/src/vec/mod.rs), [LinkedList](https://github.com/rust-lang/rust/blob/master/library/alloc/src/collections/linked_list.rs), [Cow](https://github.com/rust-lang/rust/blob/master/library/alloc/src/borrow.rs).
 
 ### Deep: Q106 Implement MyVec<T>
@@ -343,7 +345,7 @@ Use in: library APIs, CLI error reporting. Read [thiserror](https://github.com/d
 
 ### Deep: Q173 Closure capture modes
 **Prove you got it**: (1) Which of Fn, FnMut, FnOnce does a closure implement given its body? (2) What does `move` change?
-**Try next**: [S] reproduce E0373. [M] return closures boxed and `impl Fn`. [A] build an event registry (`implement_std_from_scratch` Q119).
+**Try next**: [S] reproduce E0373. [M] return closures boxed and `impl Fn`. [A] build an event registry (`implement_std_from_scratch_closures_and_operators` Q14).
 **Pitfall**: moving a non-Copy value into a closure called twice.
 
 ### Deep: Q163 unwrap/expect policy

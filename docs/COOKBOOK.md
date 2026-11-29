@@ -138,7 +138,7 @@ notes), plus:
 4. Ideas from books (*Rust in Action*, *Rust for Rustaceans*, *Rust Atomics and Locks*, *Zero To Production*) and two
    separate sections drawn from 40tude.fr/rust and the nextechtide interview guide. Research notes are kept
    outside this repository. 40tude shows a copyright notice and no article licence was found: link, never copy.
-5. The sample author reported bugs in `cookbook/examples/capstones/mini_kv_store.rs` that nobody has reproduced yet.
+5. The sample author reported bugs in `cookbook/examples/capstones/mini_kv_store.rs` (now `cookbook/crates/cb-mini-kv-store/`) that nobody has reproduced yet.
 6. Not built: meaning search, compare and error look-up pages.
 
 Earlier design notes: [cookbook/PLAN_HISTORY.md](cookbook/PLAN_HISTORY.md). The proposed full outline:

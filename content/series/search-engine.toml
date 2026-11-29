@@ -48,7 +48,7 @@ helpful = [
 used_again = ["y51-which-songs-have-this-tune", "y52-pages-in-batches", "y52-answer-a-query"]
 real_uses = "Search engines, tag filters, GIN indexes in databases, log search."
 cookbook = [
-    { level = "similar", page = "search-engine", note = "Its segments map each term to postings, and eval combines them as sets. It uses BTreeSet and does not start from the rarest term.", source = "examples/capstones/search_engine.rs", hidden = true },
+    { level = "similar", page = "search-engine", note = "Its segments map each term to postings, and eval combines them as sets. It uses BTreeSet and does not start from the rarest term.", source = "crates/cb-search-engine/src/index.rs", hidden = true },
 ]
 
 [[part]]
@@ -65,7 +65,7 @@ helpful = []
 used_again = ["y52-pages-in-batches"]
 real_uses = "Phrase search, DNA seed lookup, audio fingerprinting."
 cookbook = [
-    { level = "similar", page = "search-engine", note = "phrase_docs lines up positions. It always starts from the first word.", source = "examples/capstones/search_engine.rs", hidden = true },
+    { level = "similar", page = "search-engine", note = "phrase_docs lines up positions. It always starts from the first word.", source = "crates/cb-search-engine/src/index.rs", hidden = true },
 ]
 
 [[part]]
@@ -82,7 +82,7 @@ helpful = []
 used_again = ["y52-pack-the-positions"]
 real_uses = "protobuf, WebAssembly, Lucene, columnar file formats."
 cookbook = [
-    { level = "similar", page = "search-engine", note = "put_varint and get_varint are the 32-bit version of the encoding.", source = "examples/capstones/search_engine.rs", hidden = true },
+    { level = "similar", page = "search-engine", note = "put_varint and get_varint are the 32-bit version of the encoding.", source = "crates/cb-search-engine/src/codec.rs", hidden = true },
 ]
 
 [[part]]
@@ -100,7 +100,7 @@ helpful = []
 used_again = ["y52-pages-in-batches", "y52-best-pages-first", "y52-merge-batches"]
 real_uses = "Lucene segments, LSM trees, persistent data structures, event stores."
 cookbook = [
-    { level = "similar", page = "search-engine", note = "Immutable segments with global page numbers and merge_all. It has no merge rule and no snapshots.", source = "examples/capstones/search_engine.rs", hidden = true },
+    { level = "similar", page = "search-engine", note = "Immutable segments with global page numbers and merge_all. It has no merge rule and no snapshots.", source = "crates/cb-search-engine/src/index.rs", hidden = true },
 ]
 
 [[part]]
@@ -117,7 +117,7 @@ helpful = []
 used_again = ["y52-pieces-of-words"]
 real_uses = "Code search, log search, LIKE indexes in databases."
 cookbook = [
-    { level = "similar", page = "search-engine", note = "Its trigram index works on bytes, not characters, and takes patterns with *.", source = "examples/capstones/search_engine.rs", hidden = true },
+    { level = "similar", page = "search-engine", note = "Its trigram index works on bytes, not characters, and takes patterns with *.", source = "crates/cb-search-engine/src/segment.rs", hidden = true },
 ]
 
 [[part]]
@@ -134,7 +134,7 @@ helpful = []
 used_again = ["y52-best-pages-first"]
 real_uses = "Lucene, Elasticsearch, tantivy, site search."
 cookbook = [
-    { level = "similar", page = "search-engine", note = "bm25_scores works over several segments and a query tree.", source = "examples/capstones/search_engine.rs", hidden = true },
+    { level = "similar", page = "search-engine", note = "bm25_scores works over several segments and a query tree.", source = "crates/cb-search-engine/src/index.rs", hidden = true },
 ]
 
 [[part]]
@@ -153,7 +153,7 @@ helpful = [
 used_again = ["y52-best-pages-first"]
 real_uses = "Leaderboards, top-k queries, ORDER BY with LIMIT, load reports."
 cookbook = [
-    { level = "similar", page = "search-engine", note = "top_k and Ranked, for page scores only.", source = "examples/capstones/search_engine.rs", hidden = true },
+    { level = "similar", page = "search-engine", note = "top_k and Ranked, for page scores only.", source = "crates/cb-search-engine/src/rank.rs", hidden = true },
     { level = "related", page = "heap-tiebreak", note = "A min-heap with a tie rule, for integer keys.", hidden = true },
 ]
 
@@ -187,7 +187,7 @@ helpful = [
     { id = "f7-posting-list-codec", why = "a tighter format that works in bits", reveals_method = false, hidden = true },
 ]
 cookbook = [
-    { level = "similar", page = "search-engine", note = "encode_postings and decode_postings. The layout is the same; its errors are strings.", source = "examples/capstones/search_engine.rs", hidden = true },
+    { level = "similar", page = "search-engine", note = "encode_postings and decode_postings. The layout is the same; its errors are strings.", source = "crates/cb-search-engine/src/codec.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -200,7 +200,7 @@ new_idea = "One immutable index per batch, with page numbers that run across bat
 prepared_by = ["y51-pages-that-fit-the-words", "y51-which-songs-have-this-tune", "y51-a-history-in-sealed-parts"]
 required = ["y52-pack-the-positions", "y51-which-songs-have-this-tune"]
 cookbook = [
-    { level = "similar", page = "search-engine", note = "Segment::build, add_segment and phrase_docs. It has no packed_bytes, and doc_len walks the segments.", source = "examples/capstones/search_engine.rs", hidden = true },
+    { level = "similar", page = "search-engine", note = "Segment::build, add_segment and phrase_docs. It has no packed_bytes, and doc_len walks the segments.", source = "crates/cb-search-engine/src/index.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -216,7 +216,7 @@ helpful = [
     { id = "y9-shell-line-parser", why = "splitting text with quotes", reveals_method = false, hidden = true },
 ]
 cookbook = [
-    { level = "similar", page = "search-engine", note = "lex, Parser and parse. Its tree has two children per node, and it limits the number of tokens instead of the nesting, so errors differ.", source = "examples/capstones/search_engine.rs", hidden = true },
+    { level = "similar", page = "search-engine", note = "lex, Parser and parse. Its tree has two children per node, and it limits the number of tokens instead of the nesting, so errors differ.", source = "crates/cb-search-engine/src/query.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -232,7 +232,7 @@ helpful = [
     { id = "y31-which-names-fit", why = "a fuller pattern language, matched against a whole name", reveals_method = false, hidden = true },
 ]
 cookbook = [
-    { level = "similar", page = "search-engine", note = "Segment::wildcard. It merges whole lists, and its candidate count follows the same definition.", source = "examples/capstones/search_engine.rs", hidden = true },
+    { level = "similar", page = "search-engine", note = "Segment::wildcard. It merges whole lists, and its candidate count follows the same definition.", source = "crates/cb-search-engine/src/segment.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -245,7 +245,7 @@ new_idea = "Walking the tree and combining sets of pages"
 prepared_by = ["y51-pages-that-fit-the-words"]
 required = ["y52-pieces-of-words"]
 cookbook = [
-    { level = "similar", page = "search-engine", note = "Index::eval, over a tree with two children per node.", source = "examples/capstones/search_engine.rs", hidden = true },
+    { level = "similar", page = "search-engine", note = "Index::eval, over a tree with two children per node.", source = "crates/cb-search-engine/src/index.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -258,7 +258,7 @@ new_idea = "Ranking with statistics over all batches, only from words the person
 prepared_by = ["y10-bm25-ranking", "y51-the-best-few-of-many", "y51-a-history-in-sealed-parts"]
 required = ["y52-answer-a-query", "y10-bm25-ranking"]
 cookbook = [
-    { level = "similar", page = "search-engine", note = "positive_terms, bm25_scores and top_k.", source = "examples/capstones/search_engine.rs", hidden = true },
+    { level = "similar", page = "search-engine", note = "positive_terms, bm25_scores and top_k.", source = "crates/cb-search-engine/src/index.rs", hidden = true },
 ]
 
 [[capstone]]
@@ -271,7 +271,7 @@ new_idea = "Replacing neighbours with one batch, in time that grows only with th
 prepared_by = ["y51-a-history-in-sealed-parts"]
 required = ["y52-best-pages-first"]
 cookbook = [
-    { level = "similar", page = "search-engine", note = "Segment::merge and merge_all. It folds one segment at a time and repacks shared terms each time; the largest test of this step rejects that way. It cannot merge a range.", source = "examples/capstones/search_engine.rs", hidden = true },
+    { level = "similar", page = "search-engine", note = "Segment::merge and merge_all. It folds one segment at a time and repacks shared terms each time; the largest test of this step rejects that way. It cannot merge a range.", source = "crates/cb-search-engine/src/segment.rs", hidden = true },
 ]
 
 [[revisit]]

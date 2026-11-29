@@ -234,11 +234,34 @@ fn lab_files(dir: &Path, rel: &str, out: &mut Vec<LabFile>) -> Result<(), String
     Ok(())
 }
 
+/// The first `<x` outside a backtick span (as in `Vec<T>` written bare), if any. The web page head runs the lede through
+/// inline markdown and inserts the HTML, so a browser reads `<T>` as an unknown tag and shows nothing.
+fn bare_tag(text: &str) -> Option<String> {
+    let mut in_code = false;
+    let mut chars = text.char_indices().peekable();
+    while let Some((i, c)) = chars.next() {
+        match c {
+            '`' => in_code = !in_code,
+            '<' if !in_code => {
+                if chars.peek().is_some_and(|&(_, n)| n.is_ascii_alphabetic() || n == '\'' || n == '_') {
+                    let end = text[i..].find('>').map_or(text.len(), |e| i + e + 1);
+                    return Some(text[i..end].to_owned());
+                }
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
 fn problems_with(p: &Page) -> Vec<String> {
     let mut bad = Vec::new();
     let blank = |s: &str| s.trim().is_empty();
     if [&p.title, &p.module, &p.chapter, &p.kind, &p.lede].into_iter().any(|s| blank(s)) {
         bad.push("`title`, `module`, `chapter`, `kind` and `lede` must not be empty".to_owned());
+    }
+    if let Some(tag) = bare_tag(&p.lede) {
+        bad.push(format!("the lede has `{tag}` outside backticks; the page head renders it as HTML and drops it, so write it as `code`"));
     }
     if p.sections.is_empty() {
         bad.push("a page needs at least one section".to_owned());
@@ -574,6 +597,18 @@ mod tests {
         let (c, issues) = load_dir(&Dir::with(&[("cookbook/data/joins.toml", PAGE)]));
         assert_eq!(issues, Vec::<String>::new());
         assert_eq!(c.pages["joins"].subject, "data");
+    }
+
+    #[test]
+    fn a_generic_type_in_the_lede_must_be_code() {
+        assert_eq!(bare_tag("Build MyBox<T> and Vec<u8>"), Some("<T>".to_owned()));
+        assert_eq!(bare_tag("Cow<'a, B> first"), Some("<'a, B>".to_owned()));
+        assert_eq!(bare_tag("Build `MyBox<T>`, then `Rc<RefCell<_>>`"), None);
+        assert_eq!(bare_tag("a < b and x<3, -> arrows"), None);
+        let page = PAGE.replace("lede = \"L\"", "lede = \"Use Vec<T>\"");
+        let (c, issues) = load_dir(&Dir::with(&[("cookbook/data/a.toml", &page)]));
+        assert!(c.pages.is_empty());
+        assert!(issues.iter().any(|m| m.contains("outside backticks")), "{issues:?}");
     }
 
     #[test]

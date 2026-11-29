@@ -1,7 +1,7 @@
 //! An LSM-tree-lite key-value store: write-ahead log, memtable, immutable sorted tables with bloom filters, full compaction.
 //!
-//! Split from the single-file capstone `cookbook/examples/capstones/mini_kv_store.rs`. The behaviour is meant to be the same,
-//! including the limitations that remain, which `tests/limitations.rs` pins down.
+//! Split from the single-file capstone `capstones/mini_kv_store.rs`, now the crate `cookbook/crates/cb-mini-kv-store`.
+//! The behaviour is meant to be the same, including the limitations that remain, which `tests/limitations.rs` pins down.
 
 mod bloom;
 mod codec;

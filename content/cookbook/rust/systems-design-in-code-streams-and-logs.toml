@@ -1,0 +1,72 @@
+title = "\"Design it, then code the core\": trending items and log shipping"
+module = "Worked questions"
+module_order = 14
+chapter = "Coding and design questions"
+chapter_order = 2
+order = 773
+kind = "recipe"
+lede = "Top K trending items over an unbounded stream with a Count-Min sketch, and a log aggregation pipeline with a bounded buffer and backpressure."
+level = "advanced"
+code = ["examples/interview/systems_design_in_code_streams_and_logs.rs"]
+
+[[sections]]
+heading = "What is in it"
+body = """
+The sketch never underestimates a count and overestimates by a known bound. A small set of candidates keeps the current top K.
+
+The log agent never blocks the application. When storage is down it buffers up to a cap, then drops and counts, and retries each batch under the same id so storage can dedupe.
+
+- **Q13.** Design "top K trending items" over an unbounded stream. [Hard] [asked: common]
+- **Q14.** Design a log aggregation pipeline with backpressure. [Medium] [asked: common]
+"""
+
+[[sections]]
+heading = "The whole set"
+body = """
+These questions are one part of a set. Read the parts in this order:
+
+- Q1-Q2: [\"Design it, then code the core\": URL shortener and rate limiter](/cookbook/p/systems-design-in-code)
+- Q3-Q4: [\"Design it, then code the core\": cache and write-ahead log](/cookbook/p/systems-design-in-code-cache-and-wal)
+- Q5-Q6: [\"Design it, then code the core\": queues and notifications](/cookbook/p/systems-design-in-code-queues-and-notifications)
+- Q7-Q8: [\"Design it, then code the core\": typeahead and crawler](/cookbook/p/systems-design-in-code-typeahead-and-crawler)
+- Q9-Q10: [\"Design it, then code the core\": pub/sub and job scheduler](/cookbook/p/systems-design-in-code-pubsub-and-scheduler)
+- Q11-Q12: [\"Design it, then code the core\": leases and unique ids](/cookbook/p/systems-design-in-code-leases-and-ids)
+- Q13-Q14: this page
+- Q15-Q16: [\"Design it, then code the core\": feature flags and search](/cookbook/p/systems-design-in-code-flags-and-search)
+"""
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+system-design and "design + code" interview rounds; sketching the core data structure before writing a design doc.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>trending lists</li><li>log shippers</li></ul>
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**How to use a question**: read only the question and **requirements**, say your **numbers** and API aloud, design the core, then read the code. Every core runs on a **virtual clock** (`now: u64`) and a seeded RNG, so each run is identical. The capacity numbers are assumed workloads chosen for practice, not measurements of any real service.
+
+"Disk", "network" and "node" are in-memory stand-ins.
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<https://sre.google/sre-book/table-of-contents/> (overload, leases, queues) and <https://aws.amazon.com/builders-library/>
+
+Kleppmann, "Designing Data-Intensive Applications" (title only, not re-read here).
+"""
+
+[[sources]]
+title = "sre.google/sre-book/table-of-contents"
+url = "https://sre.google/sre-book/table-of-contents/"
+
+[[sources]]
+title = "aws.amazon.com/builders-library"
+url = "https://aws.amazon.com/builders-library/"

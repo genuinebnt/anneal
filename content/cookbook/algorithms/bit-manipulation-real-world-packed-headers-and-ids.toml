@@ -1,0 +1,58 @@
+title = "Packed headers and time-ordered ids"
+module = "Data structures and algorithms"
+module_order = 5
+chapter = "Sorting, strings, bits and theory"
+chapter_order = 6
+order = 236
+kind = "recipe"
+lede = "Field get and put, TCP flags, an IPv4 header and its checksum, a 16-bit toy CPU, Snowflake and ULID ids."
+level = "intermediate"
+code = ["examples/algorithms/bit_manipulation_real_world_packed_headers_and_ids.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+A protocol header packs many small fields into a few words. One pair of helpers reads a field and replaces it, and everything else in section 3 sits on top: the TCP flag byte, the first words of an IPv4 header with its checksum, and a 16-bit toy instruction set.
+
+Section 4 packs a different thing into bits: time. A Snowflake id is 41 bits of milliseconds, 10 of worker and 12 of sequence, so ids sort by when they were made. A ULID does the same in 128 bits and writes them in Crockford base32, whose string order matches the numeric order.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>network and file-format headers</li><li>instruction encodings</li><li>time-ordered unique ids as database keys</li><li>log and event ids</li></ul>
+"""
+
+[[sections]]
+heading = "What it is"
+body = """
+Section 3 checks every field helper with a property test, the checksum against a known header, and the toy CPU on all 65,536 words: every word that decodes re-encodes exactly.
+
+Section 4 makes 50,000 Snowflakes on one worker and checks they only grow, mixes several workers and checks the ids stay unique, and checks that ULID strings sort like the numbers they hold.
+
+Every section has an **oracle**: an obviously-correct slow version, an exhaustive loop, or seeded random inputs. `examples/algorithms/bit_tricks.rs` is the toolbox (popcount, SWAR, Morton, PDEP/PEXT, clmul); this set is the applications.
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The bit-manipulation set** has fifteen numbered sections in nine files. A note such as "section 12" means that section, in whichever page holds it: <a href="/cookbook/p/bit-manipulation-real-world">flag sets and CIDR</a> · <b>packed headers and ids</b> · <a href="/cookbook/p/bit-manipulation-real-world-bit-streams">bit streams</a> · <a href="/cookbook/p/bit-manipulation-real-world-chess-attacks">chess attack sets</a> · <a href="/cookbook/p/bit-manipulation-real-world-chess-perft">chess move generation and perft</a> · <a href="/cookbook/p/bit-manipulation-real-world-bitmask-dp-and-popcount">bitmask DP and popcount</a> · <a href="/cookbook/p/bit-manipulation-real-world-branchless-xor-and-subsets">branchless, XOR and subsets</a> · <a href="/cookbook/p/bit-manipulation-real-world-bitmaps-and-sudoku">bitmaps, Bloom filters and Sudoku</a> · <a href="/cookbook/p/bit-manipulation-real-world-endianness-and-pitfalls">byte order and Rust pitfalls</a>.
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://graphics.stanford.edu/~seander/bithacks.html" target="_blank" rel="noreferrer">https://graphics.stanford.edu/~seander/bithacks.html</a></li><li><a href="https://github.com/twitter-archive/snowflake" target="_blank" rel="noreferrer">https://github.com/twitter-archive/snowflake</a></li><li><a href="https://github.com/ulid/spec" target="_blank" rel="noreferrer">https://github.com/ulid/spec</a></li></ul>
+"""
+
+[[sources]]
+title = "graphics.stanford.edu/~seander/bithacks.html"
+url = "https://graphics.stanford.edu/~seander/bithacks.html"
+
+[[sources]]
+title = "github.com/twitter-archive/snowflake"
+url = "https://github.com/twitter-archive/snowflake"
+
+[[sources]]
+title = "github.com/ulid/spec"
+url = "https://github.com/ulid/spec"

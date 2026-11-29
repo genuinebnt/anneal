@@ -1,0 +1,50 @@
+title = "Bitmap indexes, Bloom filters and Sudoku"
+module = "Data structures and algorithms"
+module_order = 5
+chapter = "Sorting, strings, bits and theory"
+chapter_order = 6
+order = 242
+kind = "recipe"
+lede = "Word-parallel AND/OR/ANDNOT, a Bloom filter, a sampled rank/select bitvector, and Sudoku by candidate masks."
+level = "intermediate"
+code = ["examples/algorithms/bit_manipulation_real_world_bitmaps_and_sudoku.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+A bitmap index keeps one bit per row for each value, so a query is AND, OR and ANDNOT over whole words: 64 rows per instruction. A Bloom filter answers "maybe present" with a few hashed bits. Rank and select turn a bitvector into a tiny index.
+
+Section 13 solves Sudoku with one 9-bit candidate mask per row, column and box, and always tries the cell with the fewest candidates first.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>bitmap indexes in analytics databases</li><li>Bloom filters in front of disk lookups (LSM trees)</li><li>rank/select in succinct structures</li><li>Sudoku and exact-cover solvers</li></ul>
+"""
+
+[[sections]]
+heading = "What it is"
+body = """
+The index is checked against a row-by-row filter, rank and select against a linear scan, and the Bloom filter's measured false-positive rate is printed next to the theory. The classic Sudoku must have exactly one solution, and 40 random blanked grids must be re-solved validly.
+
+`examples/data_structures/bitset_rank_select_roaring.rs` has the full rank/select and Roaring story; section 12 is the 40-line version.
+
+Every section has an **oracle**: an obviously-correct slow version, an exhaustive loop, or seeded random inputs. `examples/algorithms/bit_tricks.rs` is the toolbox (popcount, SWAR, Morton, PDEP/PEXT, clmul); this set is the applications.
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The bit-manipulation set** has fifteen numbered sections in nine files. A note such as "section 12" means that section, in whichever page holds it: <a href="/cookbook/p/bit-manipulation-real-world">flag sets and CIDR</a> · <a href="/cookbook/p/bit-manipulation-real-world-packed-headers-and-ids">packed headers and ids</a> · <a href="/cookbook/p/bit-manipulation-real-world-bit-streams">bit streams</a> · <a href="/cookbook/p/bit-manipulation-real-world-chess-attacks">chess attack sets</a> · <a href="/cookbook/p/bit-manipulation-real-world-chess-perft">chess move generation and perft</a> · <a href="/cookbook/p/bit-manipulation-real-world-bitmask-dp-and-popcount">bitmask DP and popcount</a> · <a href="/cookbook/p/bit-manipulation-real-world-branchless-xor-and-subsets">branchless, XOR and subsets</a> · <b>bitmaps, Bloom filters and Sudoku</b> · <a href="/cookbook/p/bit-manipulation-real-world-endianness-and-pitfalls">byte order and Rust pitfalls</a>.
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://graphics.stanford.edu/~seander/bithacks.html" target="_blank" rel="noreferrer">https://graphics.stanford.edu/~seander/bithacks.html</a></li></ul>
+"""
+
+[[sources]]
+title = "graphics.stanford.edu/~seander/bithacks.html"
+url = "https://graphics.stanford.edu/~seander/bithacks.html"

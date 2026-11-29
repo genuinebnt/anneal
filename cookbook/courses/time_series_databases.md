@@ -14,6 +14,6 @@ Coverage: 11 of 11 recipe slots exist.
 | As-of joins, gap filling, out-of-order ingestion | [`asof_joins_gap_filling`](../examples/database/asof_joins_gap_filling.rs) ✅ |
 | Streaming: windows, watermarks, late data (Heron-style) | [`stream_processing_windows`](../examples/distributed/stream_processing_windows.rs) ✅ |
 | Columnar encodings for numeric series | [`columnar_encodings`](../examples/database/columnar_encodings.rs) ✅<br>[`record_batch_codec`](../examples/distributed/record_batch_codec.rs) ✅ |
-| Retention, compaction, LSM foundations | [`mini_kv_store`](../examples/capstones/mini_kv_store.rs) ✅<br>[`lsm_compaction_strategies`](../examples/database/lsm_compaction_strategies.rs) ✅ |
+| Retention, compaction, LSM foundations | [`mini_kv_store`](../crates/cb-mini-kv-store/) ✅<br>[`lsm_compaction_strategies`](../examples/database/lsm_compaction_strategies.rs) ✅ |
 
 How to use: read the lecture's papers, attempt the recipe's asserts yourself (see ../HOW_TO_STUDY.md), then compare.

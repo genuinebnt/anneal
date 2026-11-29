@@ -1,13 +1,39 @@
-title = "\"design it, then code the core\""
+title = "\"Design it, then code the core\": URL shortener and rate limiter"
 module = "Worked questions"
 module_order = 14
 chapter = "Coding and design questions"
 chapter_order = 2
-order = 740
+order = 767
 kind = "recipe"
-lede = "16 systems-design questions, each with requirements, numbers, a tested core and failure modes."
+lede = "A URL shortener with collision-free base62 codes and custom aliases, and a rate limiter coded five ways: fixed window, sliding log, sliding counter, token bucket and GCRA."
 level = "advanced"
 code = ["examples/interview/systems_design_in_code.rs"]
+
+[[sections]]
+heading = "What is in it"
+body = """
+Each question starts with requirements and numbers, then codes only the core. The shortener multiplies a counter by a constant coprime with 62^7, so codes look random but can never collide.
+
+The rate limiter compares five algorithms on the same traffic and prints how far each lets a burst through at a window boundary.
+
+- **Q1.** Design a URL shortener; code id generation, base62 and collision handling. [Medium] [asked: very common]
+- **Q2.** Design a rate limiter; compare fixed window, sliding log, sliding counter, token bucket and GCRA. [Medium] [asked: very common]
+"""
+
+[[sections]]
+heading = "The whole set"
+body = """
+These questions are one part of a set. Read the parts in this order:
+
+- Q1-Q2: this page
+- Q3-Q4: [\"Design it, then code the core\": cache and write-ahead log](/cookbook/p/systems-design-in-code-cache-and-wal)
+- Q5-Q6: [\"Design it, then code the core\": queues and notifications](/cookbook/p/systems-design-in-code-queues-and-notifications)
+- Q7-Q8: [\"Design it, then code the core\": typeahead and crawler](/cookbook/p/systems-design-in-code-typeahead-and-crawler)
+- Q9-Q10: [\"Design it, then code the core\": pub/sub and job scheduler](/cookbook/p/systems-design-in-code-pubsub-and-scheduler)
+- Q11-Q12: [\"Design it, then code the core\": leases and unique ids](/cookbook/p/systems-design-in-code-leases-and-ids)
+- Q13-Q14: [\"Design it, then code the core\": trending items and log shipping](/cookbook/p/systems-design-in-code-streams-and-logs)
+- Q15-Q16: [\"Design it, then code the core\": feature flags and search](/cookbook/p/systems-design-in-code-flags-and-search)
+"""
 
 [[sections]]
 heading = "Where you would use it"
@@ -18,7 +44,7 @@ system-design and "design + code" interview rounds; sketching the core data stru
 [[sections]]
 heading = "Common uses"
 body = """
-<ul class="cb-g-uses"><li>URL shorteners</li><li>API gateways (rate limits)</li><li>Memcached/Redis clusters</li><li>WAL-backed stores</li><li>SQS-style queues</li><li>notification pipelines</li><li>autocomplete</li><li>crawlers</li><li>Kafka-style logs</li><li>job queues</li><li>leases</li><li>Snowflake IDs</li><li>trending lists</li><li>log shippers</li><li>feature flags</li><li>search</li></ul>
+<ul class="cb-g-uses"><li>URL shorteners</li><li>API gateways (rate limits)</li></ul>
 """
 
 [[sections]]

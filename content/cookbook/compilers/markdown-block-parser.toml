@@ -3,11 +3,11 @@ module = "Compilers and languages"
 module_order = 12
 chapter = "Lexing and parsing"
 chapter_order = 1
-order = 585
+order = 599
 kind = "recipe"
 lede = "a CommonMark-subset parser that produces the BLOCK model of a block editor: two-phase parsing, delimiter-run emphasis, printer, HTML and flat blocks."
 level = "intermediate"
-code = ["examples/text_and_parsing/markdown_block_parser.rs"]
+code = ["crates/cb-markdown-block-parser/src/lib.rs", "crates/cb-markdown-block-parser/src/main.rs", "crates/cb-markdown-block-parser/README.md", "crates/cb-markdown-block-parser/Cargo.toml", "crates/cb-markdown-block-parser/src/ast.rs", "crates/cb-markdown-block-parser/src/links.rs", "crates/cb-markdown-block-parser/src/block/mod.rs", "crates/cb-markdown-block-parser/src/block/line.rs", "crates/cb-markdown-block-parser/src/block/parser.rs", "crates/cb-markdown-block-parser/src/inline/mod.rs", "crates/cb-markdown-block-parser/src/inline/nodes.rs", "crates/cb-markdown-block-parser/src/inline/scan.rs", "crates/cb-markdown-block-parser/src/parse.rs", "crates/cb-markdown-block-parser/src/html.rs", "crates/cb-markdown-block-parser/src/printer.rs", "crates/cb-markdown-block-parser/src/flat.rs", "crates/cb-markdown-block-parser/src/corpus/mod.rs", "crates/cb-markdown-block-parser/src/corpus/spec_leaf_blocks.rs", "crates/cb-markdown-block-parser/src/corpus/spec_container_blocks.rs", "crates/cb-markdown-block-parser/src/corpus/spec_inlines.rs", "crates/cb-markdown-block-parser/src/checks/mod.rs", "crates/cb-markdown-block-parser/src/checks/generator.rs", "crates/cb-markdown-block-parser/src/checks/properties.rs", "crates/cb-markdown-block-parser/src/checks/pathological.rs", "crates/cb-markdown-block-parser/src/checks/demo.rs", "crates/cb-markdown-block-parser/tests/checks.rs", "crates/cb-markdown-block-parser/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"

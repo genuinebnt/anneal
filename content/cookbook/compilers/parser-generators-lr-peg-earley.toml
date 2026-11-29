@@ -3,11 +3,11 @@ module = "Compilers and languages"
 module_order = 12
 chapter = "Lexing and parsing"
 chapter_order = 1
-order = 581
+order = 595
 kind = "recipe"
 lede = "Packrat PEG, SLR(1) LR generator, Earley."
 level = "advanced"
-code = ["examples/compilers_runtimes/parser_generators_lr_peg_earley.rs"]
+code = ["crates/cb-parser-generators-lr-peg-earley/src/lib.rs", "crates/cb-parser-generators-lr-peg-earley/src/main.rs", "crates/cb-parser-generators-lr-peg-earley/README.md", "crates/cb-parser-generators-lr-peg-earley/Cargo.toml", "crates/cb-parser-generators-lr-peg-earley/src/grammar.rs", "crates/cb-parser-generators-lr-peg-earley/src/peg.rs", "crates/cb-parser-generators-lr-peg-earley/src/lr.rs", "crates/cb-parser-generators-lr-peg-earley/src/earley.rs", "crates/cb-parser-generators-lr-peg-earley/src/checks/mod.rs", "crates/cb-parser-generators-lr-peg-earley/src/checks/corpus.rs", "crates/cb-parser-generators-lr-peg-earley/src/checks/lr.rs", "crates/cb-parser-generators-lr-peg-earley/src/checks/earley.rs", "crates/cb-parser-generators-lr-peg-earley/src/checks/peg.rs", "crates/cb-parser-generators-lr-peg-earley/src/checks/agreement.rs", "crates/cb-parser-generators-lr-peg-earley/tests/checks.rs", "crates/cb-parser-generators-lr-peg-earley/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"

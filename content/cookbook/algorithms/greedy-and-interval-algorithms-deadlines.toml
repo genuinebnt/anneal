@@ -1,0 +1,56 @@
+title = "Deadlines: job sequencing, EDF and cooldowns"
+module = "Data structures and algorithms"
+module_order = 5
+chapter = "Dynamic programming, greedy and search"
+chapter_order = 5
+order = 219
+kind = "recipe"
+lede = "Job sequencing as a matroid with union-find slots, earliest deadline first, and the task scheduler with cooldown."
+level = "intermediate"
+code = ["examples/algorithms/greedy_and_interval_algorithms_deadlines.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+Unit-time jobs with a profit and a deadline: which do you run? The feasible sets form a **matroid**, so "sort by profit, keep the job if the set is still feasible" is optimal. Union-find makes the feasibility test fast: each job takes the latest free slot at or before its deadline.
+
+To minimise the worst lateness, run jobs by earliest deadline. Two adjacent jobs out of deadline order can swap without making things worse. Shortest job first, the tempting rule, loses.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>batch and CPU job scheduling</li><li>earliest-deadline-first in real-time kernels</li><li>rate-limited task queues with a cooldown</li></ul>
+"""
+
+[[sections]]
+heading = "What it is"
+body = """
+Job sequencing is checked against a subset brute force on 800 instances. EDF is checked against the best of all permutations on 600 instances, and shortest job first is counted losing. The task scheduler's closed formula is checked against a BFS over schedules.
+
+Every algorithm is checked against a brute-force or DP optimum on hundreds to thousands of seeded random instances. For each classic trap, the plausible-but-wrong greedy runs on the same instances, so the program **finds** a counterexample and asserts that the correct greedy never loses.
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The greedy and interval set** has fifteen numbered sections in seven files. A note such as "section 3" means that section, in whichever page holds it: <a href="/cookbook/p/greedy-and-interval-algorithms">scheduling and stabbing</a> · <a href="/cookbook/p/greedy-and-interval-algorithms-rooms-and-calendars">rooms and calendars</a> · <a href="/cookbook/p/greedy-and-interval-algorithms-merge-and-sweep">merging and sweep lines</a> · <a href="/cookbook/p/greedy-and-interval-algorithms-exchange-arguments">Huffman, knapsack and coins</a> · <b>deadlines and cooldowns</b> · <a href="/cookbook/p/greedy-and-interval-algorithms-array-greedies">array greedies</a> · <a href="/cookbook/p/greedy-and-interval-algorithms-graphs-and-set-cover">spanning trees, paths and set cover</a>.
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pearson/04GreedyAlgorithms-2x2.pdf" target="_blank" rel="noreferrer">https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pearson/04GreedyAlgorithms-2x2.pdf</a></li><li><a href="https://jeffe.cs.illinois.edu/teaching/algorithms/book/04-greedy.pdf" target="_blank" rel="noreferrer">https://jeffe.cs.illinois.edu/teaching/algorithms/book/04-greedy.pdf</a></li><li><a href="https://en.wikipedia.org/wiki/Matroid" target="_blank" rel="noreferrer">https://en.wikipedia.org/wiki/Matroid</a></li></ul>
+"""
+
+[[sources]]
+title = "cs.princeton.edu/~wayne/kleinberg-tardos/pearson/04GreedyAlgorithms-2x2.pdf"
+url = "https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pearson/04GreedyAlgorithms-2x2.pdf"
+
+[[sources]]
+title = "jeffe.cs.illinois.edu/teaching/algorithms/book/04-greedy.pdf"
+url = "https://jeffe.cs.illinois.edu/teaching/algorithms/book/04-greedy.pdf"
+
+[[sources]]
+title = "en.wikipedia.org/wiki/Matroid"
+url = "https://en.wikipedia.org/wiki/Matroid"

@@ -7,7 +7,7 @@
 //! https://doc.rust-lang.org/std/primitive.u32.html , https://doc.rust-lang.org/std/primitive.slice.html#method.sort_by_key
 //! FREQUENCY TAGS ARE EDITORIAL JUDGMENT: the LeetCode problem-list pages answered HTTP 403 to curl, so per-company counts could not be confirmed. The question SELECTION follows the
 //! interval/greedy/bit sections of the Grind 75 and NeetCode lists linked above (pages reachable; the exact membership of each problem was not machine-checked), and `[asked: ...]` is my own estimate.
-//! See also: examples/algorithms/bit_manipulation_real_world.rs and bit_tricks.rs (the bit toolbox),
+//! See also: examples/algorithms/bit_manipulation_real_world_branchless_xor_and_subsets.rs (the XOR and branchless tricks), bit_manipulation_real_world.rs (flags and CIDR) and bit_tricks.rs (the bit toolbox),
 //! examples/interview/tries_advanced_questions.rs and tries_binary_xor_questions.rs (Maximum XOR lives there, deliberately not here).
 //! Part 4 of 5 of the interval, greedy and bit questions. Before: jump_game_and_greedy_questions.rs (Q10-Q14). Next: key_bit_tricks_with_rust_pitfalls.rs (Q23-Q30).
 //!

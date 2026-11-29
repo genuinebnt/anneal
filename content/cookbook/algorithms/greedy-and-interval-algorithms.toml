@@ -1,24 +1,28 @@
-title = "Greedy and interval algorithms"
+title = "Greedy and interval algorithms: scheduling and stabbing"
 module = "Data structures and algorithms"
 module_order = 5
 chapter = "Dynamic programming, greedy and search"
 chapter_order = 5
 order = 215
 kind = "recipe"
-lede = "greedy algorithms and interval problems, each with its proof technique AND a counterexample where the tempting greedy fails."
+lede = "Greedy algorithms with their proofs and counterexamples: interval scheduling and stabbing (minimum arrows)."
 level = "intermediate"
 code = ["examples/algorithms/greedy_and_interval_algorithms.rs"]
 
 [[sections]]
 heading = "Where you would use it"
 body = """
-<ul class="cb-g-uses"><li>schedulers</li><li>calendars and booking systems</li><li>compression</li><li>network design</li><li>resource allocation</li><li>interview "intervals" and "greedy" tags</li></ul>
+Pick the most meetings that do not clash. Sort by finish time and take each one that fits: that is optimal, and section 1 proves it and then checks it. It also runs the two rules that look just as good, earliest start and shortest first, and finds where they lose.
+
+Section 4 is the twin problem: the fewest points that hit every closed interval (the minimum arrows to burst all balloons). It sorts by right end too.
+
+This page opens a set of seven. The other six cover rooms and calendars, merging and sweep lines, exchange arguments, deadlines, array greedies, and graphs and set cover.
 """
 
 [[sections]]
 heading = "Common uses"
 body = """
-<ul class="cb-g-uses"><li>meeting-room and CPU/job scheduling</li><li>calendar double-booking checks (booking systems)</li><li>merging time ranges and log windows</li><li>Huffman/prefix codes (<strong>deflate</strong>, JPEG)</li><li>minimum spanning trees in network layout and clustering</li><li>shortest paths (routing)</li><li>set-cover style test-suite minimisation</li><li>rendering skylines and union-of-rectangles (GIS, UI damage regions)</li></ul>
+<ul class="cb-g-uses"><li>meeting-room and CPU/job scheduling</li><li>picking the most bookings that do not clash</li><li>placing the fewest checkpoints, sensors or alarms so that every time window holds one</li></ul>
 """
 
 [[sections]]
@@ -30,13 +34,19 @@ Two proof templates cover almost everything: **stays ahead**: show by induction 
 
 **Exchange**:    take any optimal solution and swap its first differing choice for greedy's without making it worse; repeat until it IS greedy's (Huffman, EDF scheduling, Kruskal, fractional knapsack).
 
-Every algorithm below is checked against a brute-force or DP optimum on hundreds to thousands of seeded random instances, and for each classic trap the plausible-but-wrong greedy is run on the same random instances so the program **finds** a counterexample (and asserts that the correct greedy never loses).
+Every algorithm in the set is checked against a brute-force or DP optimum on hundreds to thousands of seeded random instances, and for each classic trap the plausible-but-wrong greedy is run on the same random instances so the program **finds** a counterexample (and asserts that the correct greedy never loses).
 
 Seeing the failure is the point: "greedy works here" is a theorem, not a feeling. Matroid view: when feasible sets form a matroid (forests of a graph, schedulable unit-time jobs), the plain "sort by weight, add if still feasible" greedy is optimal; that is why Kruskal and job sequencing work while 0/1 knapsack (not a matroid) needs DP.
 
 Conventions: intervals are **half-open** [s, e) unless a section says closed; [1,2) and [2,3) do not overlap. Mixing the two conventions is the commonest interval bug, section 3 tests both.
 
 Related files: examples/algorithms/bit_tricks.rs is unrelated; see examples/interview/intervals_greedy_bit_questions.rs, intervals_sweep_questions.rs and jump_game_and_greedy_questions.rs for the interview-phrased versions of these problems, examples/algorithms/heuristics_zoo.rs for approximation ratios (set cover appears there too; here it is checked against the exact optimum with the H(d) bound asserted), examples/interview/heaps_streams_scheduling_questions.rs (Q19 meeting rooms II, Q18 task scheduler) for the heap-centred writeups.
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The greedy and interval set** has fifteen numbered sections in seven files. A note such as "section 3" means that section, in whichever page holds it: <b>scheduling and stabbing</b> · <a href="/cookbook/p/greedy-and-interval-algorithms-rooms-and-calendars">rooms and calendars</a> · <a href="/cookbook/p/greedy-and-interval-algorithms-merge-and-sweep">merging and sweep lines</a> · <a href="/cookbook/p/greedy-and-interval-algorithms-exchange-arguments">Huffman, knapsack and coins</a> · <a href="/cookbook/p/greedy-and-interval-algorithms-deadlines">deadlines and cooldowns</a> · <a href="/cookbook/p/greedy-and-interval-algorithms-array-greedies">array greedies</a> · <a href="/cookbook/p/greedy-and-interval-algorithms-graphs-and-set-cover">spanning trees, paths and set cover</a>.
 """
 
 [[sections]]

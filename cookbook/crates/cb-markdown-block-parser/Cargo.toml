@@ -1,0 +1,16 @@
+[package]
+name = "cb-markdown-block-parser"
+version = "0.1.0"
+edition = "2024"
+description = "A CommonMark-subset parser for a block editor: two-phase parsing, delimiter-run emphasis, a normalising printer, HTML and a flat block list (std only)."
+publish = false
+
+[lib]
+name = "markdown_block_parser"
+
+# This crate was split from the single example file examples/text_and_parsing/markdown_block_parser.rs. The cookbook's
+# tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's
+# address stay the same.
+[package.metadata.cookbook]
+example = "markdown_block_parser"
+chapter = "text_and_parsing"

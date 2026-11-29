@@ -5,7 +5,7 @@ chapter = "Option, Result, conversions, ownership types"
 chapter_order = 1
 order = 68
 kind = "recipe"
-lede = "Combinators, collecting, `?` with From, Box<dyn Error>, exit codes."
+lede = "Combinators, collecting, `?` with `From`, `Box<dyn Error>`, exit codes."
 level = "simple"
 code = ["examples/std_tour/std_result_methods.rs"]
 

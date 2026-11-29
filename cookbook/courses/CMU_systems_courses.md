@@ -25,14 +25,14 @@ Coverage: 41 of 60 recipe slots exist.
 | 15-440 GFS, MapReduce, Bigtable | `gfs_lite` 🔜<br>`mapreduce_wordcount` 🔜<br>`bigtable_lite` 🔜 |
 | 15-440 Consensus, replication, CRDTs | [`raft_consensus`](../examples/distributed/raft_consensus.rs) ✅<br>[`paxos_basic_and_multi`](../examples/distributed/paxos_basic_and_multi.rs) ✅<br>[`crdts`](../examples/distributed/crdts.rs) ✅ |
 | 15-440 Blockchain basics | `blockchain_pow` 🔜 |
-| 15-745 Dataflow analysis, SSA, register allocation | [`dataflow_analysis_framework`](../examples/compilers_runtimes/dataflow_analysis_framework.rs) ✅<br>[`ssa_register_allocation`](../examples/compilers_runtimes/ssa_register_allocation.rs) ✅ |
-| 15-745 Loop optimisations | [`loop_optimizations`](../examples/compilers_runtimes/loop_optimizations.rs) ✅ |
+| 15-745 Dataflow analysis, SSA, register allocation | [`dataflow_analysis_framework`](../examples/compilers_runtimes/dataflow_analysis_framework.rs) ✅<br>[`ssa_register_allocation`](../crates/cb-ssa-register-allocation/) ✅ |
+| 15-745 Loop optimisations | [`loop_optimizations`](../crates/cb-loop-optimizations/) ✅ |
 | 15-745 Alias / points-to analysis | [`alias_analysis_points_to`](../examples/compilers_runtimes/alias_analysis_points_to.rs) ✅ |
 | 15-451 Amortised analysis, online algorithms | [`amortized_analysis_online_algorithms`](../examples/algorithms/amortized_analysis_online_algorithms.rs) ✅ |
 | 15-451 Randomised and approximation algorithms, LP | [`approximation_randomized_algorithms`](../examples/algorithms/approximation_randomized_algorithms.rs) ✅<br>[`linear_programming_simplex`](../examples/algorithms/linear_programming_simplex.rs) ✅<br>[`max_flow_dinic`](../examples/algorithms/max_flow_dinic.rs) ✅ |
 | 15-746 SSDs and flash translation layers | `ssd_ftl_simulator` 🔜 |
 | 15-746 Erasure coding, RAID, deduplication | `erasure_coding_reed_solomon` 🔜<br>[`disk_scheduling_raid`](../examples/os_and_storage/disk_scheduling_raid.rs) ✅<br>`dedup_content_defined_chunking` 🔜 |
 | 15-746 Write-optimised structures (LSM, B-epsilon) | [`lsm_compaction_strategies`](../examples/database/lsm_compaction_strategies.rs) ✅<br>[`b_epsilon_tree`](../examples/data_structures/b_epsilon_tree.rs) ✅ |
-| 15-719 Cluster scheduling and autoscaling | `autoscaling_cluster_scheduler` 🔜<br>[`rate_limiter_lab`](../examples/capstones/rate_limiter_lab.rs) ✅ |
+| 15-719 Cluster scheduling and autoscaling | `autoscaling_cluster_scheduler` 🔜<br>[`rate_limiter_lab`](../crates/cb-rate-limiter-lab/) ✅ |
 
 How to use: read the lecture's papers, attempt the recipe's asserts yourself (see ../HOW_TO_STUDY.md), then compare.

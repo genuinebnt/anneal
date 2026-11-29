@@ -1,0 +1,16 @@
+[package]
+name = "cb-system-f-bidirectional-typing"
+version = "0.1.0"
+edition = "2024"
+description = "System F with records and subtyping as a trusted core, and the Dunfield-Krishnaswami bidirectional checker for higher-rank types, tested by progress and preservation, a differential test, free theorems and Liskov substitutability (std only)."
+publish = false
+
+[lib]
+name = "system_f_bidirectional_typing"
+
+# This crate was split from the single example file examples/compilers_runtimes/system_f_bidirectional_typing.rs. The
+# cookbook's tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and
+# the page's address stay the same.
+[package.metadata.cookbook]
+example = "system_f_bidirectional_typing"
+chapter = "compilers_runtimes"

@@ -1,0 +1,66 @@
+title = "Concurrency interview questions: threads, cancellation, Send and Sync"
+module = "Worked questions"
+module_order = 14
+chapter = "Coding and design questions"
+chapter_order = 2
+order = 719
+kind = "recipe"
+lede = "What really differs between async tasks and OS threads, how to cancel a running thread cooperatively, and which types are Send and Sync, checked by the compiler."
+level = "advanced"
+code = ["examples/interview/concurrency_interview_questions_threads_and_send_sync.rs"]
+
+[[sections]]
+heading = "What is in it"
+body = """
+Rust cannot kill a thread safely, so cancellation is a token the worker checks. The token here uses a Condvar, so a sleeping worker wakes at once, and a guard cancels on drop.
+
+The Send and Sync table is checked by the compiler itself, with a small trick that asks whether a type implements each trait.
+
+- **Q18.** Async tasks vs OS threads: what actually differs? [Medium] [asked: very common]
+- **Q19.** How do you cancel a running thread? [Medium] [asked: very common]
+- **Q20.** Send and Sync: reason about which types are which, and why the compiler rejects the rest. [Hard] [asked: very common]
+"""
+
+[[sections]]
+heading = "The whole set"
+body = """
+These questions are one part of a set. Read the parts in this order:
+
+- Q1-Q3: [Concurrency interview questions: queue, rate limiter, LRU](/cookbook/p/concurrency-interview-questions)
+- Q4-Q7: [Concurrency interview questions: RW locks and taking turns](/cookbook/p/concurrency-interview-questions-locks-and-turns)
+- Q8-Q11: [Concurrency interview questions: building the primitives](/cookbook/p/concurrency-interview-questions-building-primitives)
+- Q12-Q14: [Concurrency interview questions: parallel work](/cookbook/p/concurrency-interview-questions-parallel-work)
+- Q15-Q17: [Concurrency interview questions: atomics and ABA](/cookbook/p/concurrency-interview-questions-atomics)
+- Q18-Q20: this page
+- Q21-Q22: [Concurrency interview questions: wakeups and singleflight](/cookbook/p/concurrency-interview-questions-wakeups-and-singleflight)
+"""
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+<ul class="cb-g-uses"><li>interview preparation for systems/backend roles</li><li>reviewing hand-rolled synchronisation</li><li>teaching Mutex+Condvar patterns</li></ul>
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>choosing threads or async</li><li>cooperative cancellation tokens</li><li>reading the compiler's Send and Sync errors</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://marabos.nl/atomics/" target="_blank" rel="noreferrer">https://marabos.nl/atomics/</a> (Rust Atomics and Locks) and <a href="https://doc.rust-lang.org/nomicon/send-and-sync.html" target="_blank" rel="noreferrer">https://doc.rust-lang.org/nomicon/send-and-sync.html</a> and <a href="https://doc.rust-lang.org/std/sync/struct.Condvar.html" target="_blank" rel="noreferrer">https://doc.rust-lang.org/std/sync/struct.Condvar.html</a> Practice: the LeetCode "Concurrency" problem list (FooBar, ZeroEvenOdd, print in order)</li><li>named only, the site refuses automated link checks</li></ul>
+"""
+
+[[sources]]
+title = "marabos.nl/atomics"
+url = "https://marabos.nl/atomics/"
+
+[[sources]]
+title = "doc.rust-lang.org/nomicon/send-and-sync.html"
+url = "https://doc.rust-lang.org/nomicon/send-and-sync.html"
+
+[[sources]]
+title = "doc.rust-lang.org/std/sync/struct.Condvar.html"
+url = "https://doc.rust-lang.org/std/sync/struct.Condvar.html"

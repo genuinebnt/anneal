@@ -3,11 +3,11 @@ module = "Compilers and languages"
 module_order = 12
 chapter = "Lexing and parsing"
 chapter_order = 1
-order = 579
+order = 593
 kind = "recipe"
 lede = "one expression language, four parsers (recursive descent, precedence climbing, Pratt, shunting-yard) that must agree."
 level = "advanced"
-code = ["examples/text_and_parsing/expression_parsing_three_ways.rs"]
+code = ["crates/cb-expression-parsing-three-ways/src/lib.rs", "crates/cb-expression-parsing-three-ways/src/main.rs", "crates/cb-expression-parsing-three-ways/README.md", "crates/cb-expression-parsing-three-ways/Cargo.toml", "crates/cb-expression-parsing-three-ways/src/token.rs", "crates/cb-expression-parsing-three-ways/src/diag.rs", "crates/cb-expression-parsing-three-ways/src/lexer.rs", "crates/cb-expression-parsing-three-ways/src/ast.rs", "crates/cb-expression-parsing-three-ways/src/parser/mod.rs", "crates/cb-expression-parsing-three-ways/src/parser/recursive_descent.rs", "crates/cb-expression-parsing-three-ways/src/parser/precedence_climbing.rs", "crates/cb-expression-parsing-three-ways/src/parser/pratt.rs", "crates/cb-expression-parsing-three-ways/src/parser/shunting_yard.rs", "crates/cb-expression-parsing-three-ways/src/driver.rs", "crates/cb-expression-parsing-three-ways/src/eval.rs", "crates/cb-expression-parsing-three-ways/src/checks/mod.rs", "crates/cb-expression-parsing-three-ways/src/checks/generator.rs", "crates/cb-expression-parsing-three-ways/src/checks/cases.rs", "crates/cb-expression-parsing-three-ways/src/checks/random.rs", "crates/cb-expression-parsing-three-ways/src/checks/limits.rs", "crates/cb-expression-parsing-three-ways/src/checks/report.rs", "crates/cb-expression-parsing-three-ways/tests/checks.rs", "crates/cb-expression-parsing-three-ways/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"

@@ -1,0 +1,72 @@
+title = "\"Design it, then code the core\": cache and write-ahead log"
+module = "Worked questions"
+module_order = 14
+chapter = "Coding and design questions"
+chapter_order = 2
+order = 768
+kind = "recipe"
+lede = "A distributed cache on a consistent-hash ring with virtual nodes and replicas, and a key-value store that survives a crash through its write-ahead log."
+level = "advanced"
+code = ["examples/interview/systems_design_in_code_cache_and_wal.rs"]
+
+[[sections]]
+heading = "What is in it"
+body = """
+The ring places each node at many points, so adding a node moves only a small share of the keys. The check counts how many, against what modulo hashing would move.
+
+The store writes length-prefixed, checksummed records. Recovery replays the valid prefix and stops at the first torn or flipped record; every crash point and bit flip is tried.
+
+- **Q3.** Design a distributed cache with consistent hashing and replication. [Medium] [asked: very common]
+- **Q4.** Design a key-value store that survives a crash; code the write-ahead log. [Hard] [asked: very common]
+"""
+
+[[sections]]
+heading = "The whole set"
+body = """
+These questions are one part of a set. Read the parts in this order:
+
+- Q1-Q2: [\"Design it, then code the core\": URL shortener and rate limiter](/cookbook/p/systems-design-in-code)
+- Q3-Q4: this page
+- Q5-Q6: [\"Design it, then code the core\": queues and notifications](/cookbook/p/systems-design-in-code-queues-and-notifications)
+- Q7-Q8: [\"Design it, then code the core\": typeahead and crawler](/cookbook/p/systems-design-in-code-typeahead-and-crawler)
+- Q9-Q10: [\"Design it, then code the core\": pub/sub and job scheduler](/cookbook/p/systems-design-in-code-pubsub-and-scheduler)
+- Q11-Q12: [\"Design it, then code the core\": leases and unique ids](/cookbook/p/systems-design-in-code-leases-and-ids)
+- Q13-Q14: [\"Design it, then code the core\": trending items and log shipping](/cookbook/p/systems-design-in-code-streams-and-logs)
+- Q15-Q16: [\"Design it, then code the core\": feature flags and search](/cookbook/p/systems-design-in-code-flags-and-search)
+"""
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+system-design and "design + code" interview rounds; sketching the core data structure before writing a design doc.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>Memcached/Redis clusters</li><li>WAL-backed stores</li></ul>
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**How to use a question**: read only the question and **requirements**, say your **numbers** and API aloud, design the core, then read the code. Every core runs on a **virtual clock** (`now: u64`) and a seeded RNG, so each run is identical. The capacity numbers are assumed workloads chosen for practice, not measurements of any real service.
+
+"Disk", "network" and "node" are in-memory stand-ins.
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<https://sre.google/sre-book/table-of-contents/> (overload, leases, queues) and <https://aws.amazon.com/builders-library/>
+
+Kleppmann, "Designing Data-Intensive Applications" (title only, not re-read here).
+"""
+
+[[sources]]
+title = "sre.google/sre-book/table-of-contents"
+url = "https://sre.google/sre-book/table-of-contents/"
+
+[[sources]]
+title = "aws.amazon.com/builders-library"
+url = "https://aws.amazon.com/builders-library/"

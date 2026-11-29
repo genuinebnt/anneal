@@ -5,7 +5,7 @@ chapter = "Graph algorithms"
 chapter_order = 4
 order = 189
 kind = "recipe"
-lede = "CSR (compressed sparse row) graph: counting-sort build, reverse graph, BFS and PageRank vs Vec<Vec<u32>>."
+lede = "CSR (compressed sparse row) graph: counting-sort build, reverse graph, BFS and PageRank vs `Vec<Vec<u32>>`."
 level = "intermediate"
 code = ["examples/algorithms/csr_graph.rs"]
 

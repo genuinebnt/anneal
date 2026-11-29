@@ -7,7 +7,7 @@
 //! https://doc.rust-lang.org/std/primitive.u32.html , https://doc.rust-lang.org/std/primitive.slice.html#method.sort_by_key
 //! FREQUENCY TAGS ARE EDITORIAL JUDGMENT: the LeetCode problem-list pages answered HTTP 403 to curl, so per-company counts could not be confirmed. The question SELECTION follows the
 //! interval/greedy/bit sections of the Grind 75 and NeetCode lists linked above (pages reachable; the exact membership of each problem was not machine-checked), and `[asked: ...]` is my own estimate.
-//! See also: examples/algorithms/greedy_and_interval_algorithms.rs (the proofs and counterexamples behind these),
+//! See also: examples/algorithms/greedy_and_interval_algorithms.rs and greedy_and_interval_algorithms_rooms_and_calendars.rs (the proofs and counterexamples behind these),
 //! examples/interview/heaps_streams_scheduling_questions.rs (Q18/Q19 task scheduler and meeting rooms with heaps).
 //! Part 1 of 5 of the interval, greedy and bit questions. Next: intervals_sweep_questions.rs (Q6-Q9).
 //!
@@ -199,7 +199,7 @@ fn q3() {
 // Q4. Meeting rooms. I (252): can one person attend all? Sort by start, any next.start < prev.end means no. II (253): minimum rooms = maximum overlap. Approach: sort STARTS and ENDS
 // separately and walk two pointers: a start before the earliest unreleased end needs a new room, otherwise reuse (end <= start frees it). O(n log n). No heap needed.
 // Rust wrinkle: two `Vec<i32>` sorted with `sort_unstable()`; the comparison `starts[i] < ends[j]` (strict) encodes half-open meetings. Mistake: `<=` double-counts back-to-back meetings.
-// Follow-ups: return the room assignment (heap of (end, room), see greedy_and_interval_algorithms.rs), the busiest room, online arrivals (BTreeMap of +1/-1 deltas).
+// Follow-ups: return the room assignment (heap of (end, room), see greedy_and_interval_algorithms_rooms_and_calendars.rs), the busiest room, online arrivals (BTreeMap of +1/-1 deltas).
 // ---------------------------------------------------------------------------------------------------------------------
 fn can_attend_all(mut v: Vec<Iv>) -> bool {
     v.sort_by_key(|x| x.0);

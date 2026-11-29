@@ -1,0 +1,16 @@
+[package]
+name = "cb-expression-parsing-three-ways"
+version = "0.1.0"
+edition = "2024"
+description = "One expression language, four parsers (recursive descent, precedence climbing, Pratt, shunting-yard) that must agree, with error recovery and two evaluators (std only)."
+publish = false
+
+[lib]
+name = "expression_parsing_three_ways"
+
+# This crate was split from the single example file examples/text_and_parsing/expression_parsing_three_ways.rs. The
+# cookbook's tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the
+# page's address stay the same.
+[package.metadata.cookbook]
+example = "expression_parsing_three_ways"
+chapter = "text_and_parsing"

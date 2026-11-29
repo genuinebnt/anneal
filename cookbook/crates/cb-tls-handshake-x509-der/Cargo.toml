@@ -1,0 +1,16 @@
+[package]
+name = "cb-tls-handshake-x509-der"
+version = "0.1.0"
+edition = "2024"
+description = "A strict ASN.1 DER codec, X.509 certificates issued and parsed by hand with chain validation, and a model of the TLS 1.3 handshake with its HKDF key schedule checked against RFC 8448 (std only)."
+publish = false
+
+[lib]
+name = "tls_handshake_x509_der"
+
+# This crate was split from the single example file examples/networking/tls_handshake_x509_der.rs. The cookbook's
+# tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's
+# address stay the same.
+[package.metadata.cookbook]
+example = "tls_handshake_x509_der"
+chapter = "networking"

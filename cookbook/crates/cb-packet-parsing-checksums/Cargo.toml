@@ -1,0 +1,16 @@
+[package]
+name = "cb-packet-parsing-checksums"
+version = "0.1.0"
+edition = "2024"
+description = "A bounds-checked, zero-copy packet dissector (Ethernet/VLAN, ARP, IPv4/IPv6, TCP, UDP, ICMP) with the Internet checksum, fragment reassembly, pcap files and a flow table, fuzzed (std only)."
+publish = false
+
+[lib]
+name = "packet_parsing_checksums"
+
+# This crate was split from the single example file examples/networking/packet_parsing_checksums.rs. The cookbook's
+# tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's
+# address stay the same.
+[package.metadata.cookbook]
+example = "packet_parsing_checksums"
+chapter = "networking"

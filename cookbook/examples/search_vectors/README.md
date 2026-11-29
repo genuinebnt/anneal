@@ -4,7 +4,7 @@ Inverted and trigram indexes, autocomplete, ANN (IVF, HNSW, Vamana, PQ), kNN.
 
 Run any recipe from the `cookbook/` directory: `cargo run --release --example <name>` (the name is the file name without `.rs`). Each file starts with a header: what it shows, `LEVEL`, `COMMON USES` and `Read:` links.
 
-17 examples.
+17 examples. A link to a folder is an example split into a crate under `crates/`: run it with `cargo run --release -p <crate>` and check it with `cargo test -p <crate>`.
 
 | Example | What it shows | Level | Common uses | Crates |
 |---|---|---|---|---|
@@ -24,4 +24,4 @@ Run any recipe from the `cookbook/` directory: `cargo run --release --example <n
 | [`ann_evaluation_harness`](ann_evaluation_harness.rs) | evaluating ANN indexes honestly: recall definitions, Pareto curves, tail latency, dataset difficulty (contrast, LID, hubness), out-of-distribution queries | intermediate | ann-benchmarks and VectorDBBench reports, recall regression tests in Lucene/Qdrant/Weaviate CI, choosing `ef_search` / | std only |
 | [`dimensionality_reduction_jl_pca`](dimensionality_reduction_jl_pca.rs) | dimensionality reduction for vector search: Johnson-Lindenstrauss projections (Gaussian, sparse, Hadamard), PCA, whitening, OPQ-style rotation before PQ, Matryoshka-style prefixes | intermediate | Faiss `PCAMatrix`, `OPQMatrix`, `RandomRotationMatrix` pre-transforms, OpenAI/Nomic style truncatable embeddings with | std only |
 | [`ranking_quality`](ranking_quality.rs) | precision, recall, reciprocal rank, average precision and nDCG, with ties, missing judgements and a paired comparison of two rankers | intermediate | offline tests of search and recommendation changes, retrieval tests for retrieval-augmented generation, | std only |
-| [`mini_vector_database`](mini_vector_database.rs) | an embedded mini vector database: schema'd collections, WAL + memtable + immutable HNSW-lite segments, SQ8 with rescoring, filtered and hybrid search, snapshots, crash recovery, a text protocol | capstone |  | thiserror |
+| [`mini_vector_database`](../../crates/cb-mini-vector-database/) | an embedded mini vector database: schema'd collections, WAL + memtable + immutable HNSW-lite segments, SQ8 with rescoring, filtered and hybrid search, snapshots, crash recovery, a text protocol | capstone |  | std only |
