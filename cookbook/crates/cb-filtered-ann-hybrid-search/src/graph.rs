@@ -187,7 +187,7 @@ mod tests {
         let mut rng = Rng(12);
         let c = Collection::make(1500, &mut rng);
         let g = Graph::build(&c, 16, 80);
-        let f = Filter::ClusterIn(vec![3]);
+        let f = Filter::cluster_in(vec![3]);
         let q = c.query_vec(&mut rng);
         let got = g.search_in(&c, &q, &|i| f.matches(&c.rows[i]), 50, &g.entries_for(&f));
         assert!(!got.is_empty());

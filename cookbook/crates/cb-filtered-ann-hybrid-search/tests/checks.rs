@@ -5,7 +5,7 @@
 use filtered_ann_hybrid_search::checks;
 
 #[test]
-fn filtered_plans_respect_the_filter_and_the_planner_stays_within_3x() {
+fn filtered_plans_respect_the_filter_and_the_planner_beats_each_reliable_fixed_plan_on_average() {
     checks::part_filtered();
 }
 

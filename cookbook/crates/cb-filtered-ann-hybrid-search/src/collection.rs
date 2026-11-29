@@ -56,11 +56,20 @@ impl Collection {
 pub(crate) enum Filter {
     CatEq(usize),
     PriceRange(u32, u32), // inclusive
+    /// Sorted, each cluster once. Build it with [`Filter::cluster_in`]: a repeated cluster would make `resolve` list its
+    /// rows twice and `estimate` count them twice.
     ClusterIn(Vec<usize>),
     And(Box<Filter>, Box<Filter>),
 }
 
 impl Filter {
+    /// The one way to build a `ClusterIn`: sorts the clusters and drops repeats, so `resolve`, `estimate` and
+    /// `Graph::entries_for` all see each cluster once.
+    pub(crate) fn cluster_in(mut clusters: Vec<usize>) -> Filter {
+        clusters.sort_unstable();
+        clusters.dedup();
+        Filter::ClusterIn(clusters)
+    }
     pub(crate) fn matches(&self, r: &Row) -> bool {
         match self {
             Filter::CatEq(c) => r.cat == *c,
@@ -145,10 +154,10 @@ pub(crate) fn random_filter(rng: &mut Rng) -> Filter {
     match rng.below(5) {
         0 => Filter::CatEq(((NCAT as f64).powf(rng.unit()) - 1.0) as usize % NCAT),
         1 => price(rng),
-        2 => Filter::ClusterIn((0..1 + rng.below(4)).map(|_| rng.below(NCLUSTER)).collect()),
+        2 => Filter::cluster_in((0..1 + rng.below(4)).map(|_| rng.below(NCLUSTER)).collect()),
         3 => Filter::And(Box::new(Filter::CatEq(rng.below(8))), Box::new(price(rng))),
         _ => Filter::And(
-            Box::new(Filter::ClusterIn(vec![
+            Box::new(Filter::cluster_in(vec![
                 rng.below(NCLUSTER),
                 rng.below(NCLUSTER),
             ])),
@@ -170,12 +179,30 @@ mod tests {
             let f = random_filter(&mut rng);
             let mut got = ix.resolve(&c, &f);
             got.sort_unstable();
-            // `random_filter` may name a cluster twice (`ClusterIn([8, 5, 12, 8])`), and `resolve` then lists that
-            // cluster's rows twice. Compare the set of ids.
-            got.dedup();
             let want: Vec<usize> = (0..c.n()).filter(|&i| f.matches(&c.rows[i])).collect();
             assert_eq!(got, want, "{f:?}");
         }
+    }
+
+    #[test]
+    fn a_repeated_cluster_resolves_to_each_id_once() {
+        let mut rng = Rng(5);
+        let c = Collection::make(1000, &mut rng);
+        let ix = AttrIndex::build(&c);
+        let f = Filter::cluster_in(vec![4, 9, 4, 4]);
+        assert!(matches!(&f, Filter::ClusterIn(s) if *s == [4, 9]), "{f:?}");
+        let mut got = ix.resolve(&c, &f);
+        let n = got.len();
+        got.sort_unstable();
+        got.dedup();
+        assert_eq!(got.len(), n, "an id came back twice");
+        let want = ix.by_cluster[4].len() + ix.by_cluster[9].len();
+        assert_eq!(n, want);
+        assert_eq!(
+            ix.estimate(&f, c.n()),
+            want as f64,
+            "the estimate counts each cluster once"
+        );
     }
 
     #[test]

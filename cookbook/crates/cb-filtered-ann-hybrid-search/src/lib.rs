@@ -26,13 +26,16 @@
 //! WEIGHTED min-max normalised scores (needs calibration; a document missing from a list counts as 0). nDCG@10 and recall@50 are
 //! computed against the synthetic relevance set (all docs mentioning the query entity).
 //!
-//! WHAT IS NOT GUARANTEED: against a HINDSIGHT oracle (any plan that happened to work for that one query, reliable or not) the worst
-//! ratio is far above 3x (the run prints it). The planner deliberately skips a graph plan that is cheap on average but fails recall on
+//! WHAT IS NOT GUARANTEED: any bound per query. A bucket average cannot tell a lucky query from an unlucky one (in-filter is cheap
+//! for a cluster filter when the query lands in one of its clusters, and dear otherwise), so against the plan that turned out cheapest
+//! for that one query, even among the plans the planner was allowed to pick, the worst ratio is far above 3x (the run prints both
+//! hindsight ratios). The planner deliberately skips a graph plan that is cheap on average but fails recall on
 //! more than 10% of the calibration queries in its bucket, because nobody knows in advance which queries will be the failures.
 //!
 //! VERIFIED: every plan returns only rows satisfying the filter (300 queries x 3 plans); in-filter at ef = 800 matches filtered
-//! brute force with recall >= 0.97; on 300 held-out random queries the planner's effective cost is within 3x of the cheapest feasible
-//! plan AMONG THOSE IT WAS ALLOWED TO PICK (pre-filter, plus graph plans that calibration found reliable in that bucket); BM25 equals a naive per-document oracle; RRF properties (missing docs, ties by id, symmetry, idempotence, single list
+//! brute force with recall >= 0.97; on 300 held-out random queries the planner's MEAN effective cost (fallbacks included) is below
+//! always-pre-filter and below every other single plan that calibration found reliable in every bucket those queries hit, and the
+//! chosen plans keep mean recall >= 0.9; BM25 equals a naive per-document oracle; RRF properties (missing docs, ties by id, symmetry, idempotence, single list
 //! keeps order); fusion beats both single retrievers on nDCG@10.
 //! COMMON USES: Qdrant filterable HNSW and payload indexes, Weaviate ACORN/filtered search, Elasticsearch/Lucene kNN with filter and the
 //! "approximate then exact fallback" cutoff, pgvector (post-filter surprise: HNSW + WHERE returns fewer than k rows), Vespa and

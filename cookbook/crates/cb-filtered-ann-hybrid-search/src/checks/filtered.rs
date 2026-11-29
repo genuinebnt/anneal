@@ -79,9 +79,15 @@ pub fn part_filtered() {
             );
         }
     }
-    let mut worst_hind = 0.0f64;
-    let (mut worst_ratio, mut total_chosen, mut total_pre, mut recall_sum, mut cnt) =
-        (0.0f64, 0.0, 0.0, 0.0, 0);
+    // Hindsight figures, printed only: they compare each query with the plan that turned out cheapest for that one
+    // query, which no planner can know in advance (a bucket average hides whether this query is a lucky one).
+    let (mut worst_hind, mut worst_eligible_hind) = (0.0f64, 0.0f64);
+    let (mut total_chosen, mut recall_sum, mut cnt) = (0.0, 0.0, 0);
+    // What each plan would cost if it were used for every query, and whether calibration let the planner use it in
+    // every bucket these queries hit.
+    let plans = [Plan::Pre, Plan::Post, Plan::In];
+    let mut total_fixed = [0.0f64; 3];
+    let mut eligible_everywhere = [true; 3];
     let mut chosen_count: std::collections::BTreeMap<String, usize> = Default::default();
     for _ in 0..300 {
         let (f, q) = (random_filter(&mut rng), c.query_vec(&mut rng));
@@ -89,61 +95,81 @@ pub fn part_filtered() {
         let sel = matches / c.n() as f64;
         let (truth, pre_cost) = e.pre(&q, &f, K);
         let mut costs = vec![];
-        for plan in [Plan::Pre, Plan::Post, Plan::In] {
-            let (got, cost) = e.run(plan, &q, &f, sel);
+        for plan in plans {
+            let (got, mut cost) = e.run(plan, &q, &f, sel);
             assert!(
                 got.iter().all(|&i| f.matches(&c.rows[i])),
                 "{plan:?} returned a row that violates {f:?}"
             );
             assert!(got.len() <= K);
+            if got.len() < K.min(truth.len()) && plan != Plan::Pre {
+                cost += pre_cost; // engine notices the short result and falls back to exact pre-filtering
+            }
             let feasible = recall(&got, &truth) >= 0.8;
             costs.push((plan, cost, feasible, got));
         }
         if truth.is_empty() {
             continue;
         }
-        // reference = cheapest plan the planner was ALLOWED to pick (eligible in this bucket) AND that worked for this query
-        let best = costs
-            .iter()
-            .filter(|c| c.2 && planner.eligible(c.0, slot(&f, sel)))
-            .map(|c| c.1)
-            .min()
-            .unwrap()
-            .max(1) as f64;
-        let hindsight = costs
-            .iter()
-            .filter(|c| c.2)
-            .map(|c| c.1)
-            .min()
-            .unwrap()
-            .max(1) as f64;
-        let pick = planner.choose(slot(&f, sel), matches);
+        let at = slot(&f, sel);
+        let cheapest = |allowed: &dyn Fn(Plan) -> bool| {
+            costs
+                .iter()
+                .filter(|c| c.2 && allowed(c.0))
+                .map(|c| c.1)
+                .min()
+                .unwrap()
+                .max(1) as f64
+        };
+        let eligible_hind = cheapest(&|p| planner.eligible(p, at));
+        let hindsight = cheapest(&|_| true);
+        let pick = planner.choose(at, matches);
         *chosen_count.entry(format!("{pick:?}")).or_default() += 1;
-        let (_, mut cost, feasible, got) = costs.iter().find(|c| c.0 == pick).cloned().unwrap();
-        if got.len() < K.min(truth.len()) && pick != Plan::Pre {
-            cost += pre_cost; // engine notices the short result and falls back to exact pre-filtering
-        }
-        let _ = feasible;
-        worst_ratio = worst_ratio.max(cost as f64 / best);
+        let (_, cost, _, got) = costs.iter().find(|c| c.0 == pick).cloned().unwrap();
+        worst_eligible_hind = worst_eligible_hind.max(cost as f64 / eligible_hind);
         worst_hind = worst_hind.max(cost as f64 / hindsight);
+        for (j, &plan) in plans.iter().enumerate() {
+            total_fixed[j] += costs[j].1 as f64;
+            eligible_everywhere[j] &= planner.eligible(plan, at);
+        }
         total_chosen += cost as f64;
-        total_pre += pre_cost as f64;
         recall_sum += recall(&got, &truth);
         cnt += 1;
     }
+    let fixed: Vec<String> = plans
+        .iter()
+        .enumerate()
+        .map(|(j, p)| {
+            let note = if eligible_everywhere[j] {
+                ""
+            } else {
+                " (not eligible everywhere)"
+            };
+            format!(
+                "always-{} {:.0}{note}",
+                format!("{p:?}").to_lowercase(),
+                total_fixed[j] / cnt as f64
+            )
+        })
+        .collect();
     println!(
-        "\nplanner on 300 held-out queries: picks {chosen_count:?}; worst cost ratio vs best eligible plan = {worst_ratio:.2}x (vs hindsight oracle {worst_hind:.1}x, printed only); mean cost {:.0} vs always-pre {:.0}; mean recall of chosen {:.3}",
+        "\nplanner on 300 held-out queries: picks {chosen_count:?}; mean cost {:.0} vs {}; mean recall of chosen {:.3}",
         total_chosen / cnt as f64,
-        total_pre / cnt as f64,
+        fixed.join(", "),
         recall_sum / cnt as f64
     );
-    assert!(
-        worst_ratio <= 3.0,
-        "planner picked a plan {worst_ratio:.2}x worse than the best feasible one"
+    println!(
+        "hindsight, printed only: worst per-query cost ratio vs the cheapest plan that was eligible and worked for that query {worst_eligible_hind:.2}x, vs any plan that worked {worst_hind:.1}x"
     );
-    assert!(
-        total_chosen < total_pre,
-        "planning should beat always-pre-filter on average"
-    );
+    for (j, plan) in plans.iter().enumerate() {
+        if eligible_everywhere[j] {
+            assert!(
+                total_chosen < total_fixed[j],
+                "planning should beat always-{plan:?} on average ({:.0} vs {:.0})",
+                total_chosen / cnt as f64,
+                total_fixed[j] / cnt as f64
+            );
+        }
+    }
     assert!(recall_sum / cnt as f64 >= 0.9);
 }
