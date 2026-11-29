@@ -337,9 +337,15 @@ mod hex_bytes {
                 "hex string of odd length or non-ASCII: {s:?}"
             )));
         }
-        (0..s.len())
-            .step_by(2)
-            .map(|i| u8::from_str_radix(&s[i..i + 2], 16).map_err(de::Error::custom))
+        // One hex digit at a time. `u8::from_str_radix` would also take a sign, so "+f" would decode.
+        let nibble = |c: u8| {
+            char::from(c)
+                .to_digit(16)
+                .ok_or_else(|| de::Error::custom(format!("not a hex digit: {:?}", char::from(c))))
+        };
+        s.as_bytes()
+            .chunks(2)
+            .map(|p| Ok((nibble(p[0])? * 16 + nibble(p[1])?) as u8))
             .collect()
     }
 }
@@ -444,6 +450,15 @@ fn attributes_demo() {
     assert!(e.contains("odd length"), "{e}");
     // errors inside nested hand-written code still carry the JSON line/column
     assert!(e.contains("line 1 column"), "{e}");
+    let e = serde_json::from_str::<Server>(
+        r#"{"hostName":"x","secret":"+f","requestTimeout":1,"region":""}"#,
+    )
+    .unwrap_err()
+    .to_string();
+    assert!(
+        e.contains("not a hex digit: '+'"),
+        "a sign is not a hex digit: {e}"
+    );
 
     let q: Query = serde_json::from_str(r#"{"q":"cats","per_page":10,"utm":"a","n":5}"#).unwrap();
     assert_eq!(

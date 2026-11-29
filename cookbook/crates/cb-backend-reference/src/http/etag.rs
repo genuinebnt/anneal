@@ -20,9 +20,14 @@ pub fn require_if_match(headers: &HeaderMap) -> AppResult<i64> {
     let raw = headers.get(header::IF_MATCH).ok_or(AppError::PreconditionRequired)?;
     // If-Match uses STRONG comparison, so a weak (`W/`) or unrecognised tag never matches. `*` would
     // switch the lost-update protection off, so it is deliberately not honoured.
+    // Strong also means the exact tag we sent: `str::parse` alone would let "v+7" or "v07" match version 7.
     raw.to_str()
         .ok()
-        .and_then(|s| s.trim().strip_prefix("\"v")?.strip_suffix('"')?.parse().ok())
+        .map(str::trim)
+        .and_then(|s| {
+            let v = s.strip_prefix("\"v")?.strip_suffix('"')?.parse().ok()?;
+            (version_etag(v) == s).then_some(v)
+        })
         .ok_or(AppError::PreconditionFailed)
 }
 
@@ -73,7 +78,7 @@ mod tests {
     fn if_match_is_required_and_strong() {
         assert!(matches!(require_if_match(&HeaderMap::new()), Err(AppError::PreconditionRequired)));
         assert_eq!(require_if_match(&headers(header::IF_MATCH, &version_etag(7))).unwrap(), 7);
-        for bad in ["*", "W/\"v7\"", "v7", "\"7\"", "\"vx\"", "\"v1\", \"v2\""] {
+        for bad in ["*", "W/\"v7\"", "v7", "\"7\"", "\"vx\"", "\"v1\", \"v2\"", "\"v+7\"", "\"v07\""] {
             let r = require_if_match(&headers(header::IF_MATCH, bad));
             assert!(matches!(r, Err(AppError::PreconditionFailed)), "{bad}");
         }

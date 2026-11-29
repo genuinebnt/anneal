@@ -295,8 +295,10 @@ pub(crate) fn unhex(s: &[u8]) -> Option<B> {
     if !s.len().is_multiple_of(2) {
         return None;
     }
+    // One hex digit at a time. `u8::from_str_radix` would also take a sign, so "+f" would decode.
+    let nibble = |c: u8| char::from(c).to_digit(16);
     s.chunks(2)
-        .map(|p| u8::from_str_radix(std::str::from_utf8(p).ok()?, 16).ok())
+        .map(|p| Some((nibble(p[0])? * 16 + nibble(p[1])?) as u8))
         .collect()
 }
 
@@ -339,5 +341,7 @@ mod tests {
             unhex(hex(b"\x00\xffab").as_bytes()),
             Some(b"\x00\xffab".to_vec())
         );
+        assert_eq!(unhex(b"+f"), None, "a sign is not a hex digit");
+        assert_eq!(unhex(b"0g"), None);
     }
 }

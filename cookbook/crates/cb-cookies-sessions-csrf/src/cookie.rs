@@ -76,7 +76,8 @@ pub(crate) fn parse_set_cookie(s: &str) -> Option<Cookie> {
         match k.to_ascii_lowercase().as_str() {
             "domain" => c.domain = Some(v.trim_start_matches('.').to_ascii_lowercase()),
             "path" => c.path = Some(v.to_string()),
-            "max-age" => c.max_age = v.parse().ok(),
+            // RFC 6265 5.2.2: a DIGIT or "-" comes first, so "+5" is no Max-Age (`str::parse` would take it)
+            "max-age" => c.max_age = v.parse().ok().filter(|_| !v.starts_with('+')),
             "expires" => c.expires = parse_http_date(v),
             "secure" => c.secure = true,
             "httponly" => c.http_only = true,
@@ -135,6 +136,23 @@ mod tests {
         assert_eq!(parse_set_cookie("=v; Path=/"), None);
         assert_eq!(parse_set_cookie("novalue"), None);
         assert_eq!(parse_set_cookie("e=").unwrap().value, "");
+    }
+
+    #[test]
+    fn max_age_is_digits_with_an_optional_minus() {
+        assert_eq!(
+            parse_set_cookie("a=1; Max-Age=60").unwrap().max_age,
+            Some(60)
+        );
+        assert_eq!(
+            parse_set_cookie("a=1; Max-Age=-1").unwrap().max_age,
+            Some(-1)
+        );
+        assert_eq!(
+            parse_set_cookie("a=1; Max-Age=+60").unwrap().max_age,
+            None,
+            "a plus sign is not allowed"
+        );
     }
 
     #[test]

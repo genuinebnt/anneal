@@ -29,6 +29,15 @@ impl Resp {
     }
 }
 
+/// Digits only, as strict as the server's parser. The client checks the server, so a "+5" from it must fail
+/// here: `usize::from_str_radix` and `str::parse` would both take that sign.
+fn number(s: &str, radix: u32) -> Option<usize> {
+    let digits = !s.is_empty() && s.chars().all(|c| c.is_digit(radix));
+    digits
+        .then(|| usize::from_str_radix(s, radix).ok())
+        .flatten()
+}
+
 /// Blocking client with persistent connection, leftover-byte buffer (pipelining) and a 5 s timeout on every read/write.
 pub(crate) struct Client {
     pub(crate) s: TcpStream,
@@ -104,8 +113,7 @@ impl Client {
         }
         if r.header("transfer-encoding") == Some("chunked") {
             loop {
-                let size = usize::from_str_radix(self.take_line()?.trim(), 16)
-                    .map_err(|_| bad("chunk size"))?;
+                let size = number(self.take_line()?.trim(), 16).ok_or_else(|| bad("chunk size"))?;
                 if size == 0 {
                     self.take_line()?;
                     break;
@@ -114,7 +122,7 @@ impl Client {
                 self.take_line()?;
             }
         } else if let Some(cl) = r.header("content-length") {
-            let n: usize = cl.parse().map_err(|_| bad("content-length"))?;
+            let n = number(cl, 10).ok_or_else(|| bad("content-length"))?;
             r.body = self.take_n(n)?;
         }
         Ok(r)
@@ -204,5 +212,49 @@ pub(crate) fn load_test(
         ok: ok.load(SeqCst),
         secs,
         hist,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::net::TcpListener;
+
+    /// A one-shot server that answers any request with `raw`, read by our client.
+    fn read_canned(raw: &'static [u8]) -> io::Result<Resp> {
+        let l = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = l.local_addr().unwrap();
+        let server = thread::spawn(move || {
+            let (mut s, _) = l.accept().unwrap();
+            s.write_all(raw).unwrap();
+        });
+        let mut c = Client::connect(addr);
+        let r = c.read_response(false);
+        server.join().unwrap();
+        r
+    }
+
+    #[test]
+    fn a_signed_chunk_size_or_content_length_is_refused() {
+        let ok = read_canned(
+            b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhello\r\n0\r\n\r\n",
+        );
+        assert_eq!(ok.unwrap().body, b"hello");
+        let signed = read_canned(
+            b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n+5\r\nhello\r\n0\r\n\r\n",
+        );
+        assert_eq!(
+            signed.err().map(|e| e.kind()),
+            Some(ErrorKind::InvalidData),
+            "chunk-size is 1*HEXDIG"
+        );
+        let ok = read_canned(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nhi");
+        assert_eq!(ok.unwrap().body, b"hi");
+        let signed = read_canned(b"HTTP/1.1 200 OK\r\nContent-Length: +2\r\n\r\nhi");
+        assert_eq!(
+            signed.err().map(|e| e.kind()),
+            Some(ErrorKind::InvalidData),
+            "Content-Length is 1*DIGIT"
+        );
     }
 }

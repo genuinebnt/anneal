@@ -373,9 +373,16 @@ mod hex_bytes {
         if s.len() % 2 != 0 {
             return Err(de::Error::custom("odd hex length"));
         }
-        (0..s.len())
-            .step_by(2)
-            .map(|i| u8::from_str_radix(&s[i..i + 2], 16).map_err(de::Error::custom))
+        // One hex digit at a time. `u8::from_str_radix` would also take a sign ("+f"), and slicing the
+        // text in twos would panic inside a multi-byte character ("aéb").
+        let nibble = |c: u8| {
+            char::from(c)
+                .to_digit(16)
+                .ok_or_else(|| de::Error::custom("not a hex digit"))
+        };
+        s.as_bytes()
+            .chunks(2)
+            .map(|p| Ok((nibble(p[0])? * 16 + nibble(p[1])?) as u8))
             .collect()
     }
 }
@@ -422,6 +429,13 @@ fn with_modules() {
         serde_json::from_str::<Job>(r#"{"timeout":"soon","digest":"","region":""}"#).unwrap_err();
     assert!(e.to_string().contains("expected milliseconds"), "{e}");
     assert!(serde_json::from_str::<Job>(r#"{"timeout":1,"digest":"abc","region":""}"#).is_err());
+    for bad in ["+f", "aéb"] {
+        let json = format!(r#"{{"timeout":1,"digest":"{bad}","region":""}}"#);
+        assert!(
+            serde_json::from_str::<Job>(&json).is_err(),
+            "{bad} is not hex"
+        );
+    }
 }
 
 // =================================================================================================================

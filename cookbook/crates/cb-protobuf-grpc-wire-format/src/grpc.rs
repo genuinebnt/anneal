@@ -94,11 +94,13 @@ pub(crate) fn percent_encode(s: &str) -> String {
 pub(crate) fn percent_decode(s: &str) -> String {
     let b = s.as_bytes();
     let (mut out, mut i) = (vec![], 0);
+    // One hex digit at a time. `u8::from_str_radix` would also take a sign, so "%+1" would decode.
+    let nibble = |j: usize| b.get(j).and_then(|&c| char::from(c).to_digit(16));
     while i < b.len() {
         let escaped = (b[i] == b'%')
-            .then(|| b.get(i + 1..i + 3))
+            .then(|| nibble(i + 1).zip(nibble(i + 2)))
             .flatten()
-            .and_then(|h| u8::from_str_radix(std::str::from_utf8(h).ok()?, 16).ok());
+            .map(|(hi, lo)| (hi * 16 + lo) as u8);
         out.push(escaped.unwrap_or(b[i])); // invalid escapes pass through rather than losing the error text
         i += if escaped.is_some() { 3 } else { 1 };
     }
@@ -141,5 +143,16 @@ mod tests {
         assert_eq!(parse_timeout("2S"), Some(2_000_000_000));
         assert_eq!(parse_timeout("123456789m"), None, "nine digits");
         assert_eq!(parse_timeout("5x"), None);
+    }
+
+    #[test]
+    fn a_bad_percent_escape_passes_through() {
+        assert_eq!(percent_decode("50%25 done%0A"), "50% done\n");
+        assert_eq!(
+            percent_decode("%+1 and %-1"),
+            "%+1 and %-1",
+            "a sign is not a hex digit"
+        );
+        assert_eq!(percent_decode("%zz%4"), "%zz%4");
     }
 }

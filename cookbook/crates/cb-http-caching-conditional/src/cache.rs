@@ -35,7 +35,9 @@ pub(crate) fn parse_cc(v: &str) -> Cc {
     let mut cc = Cc::default();
     for d in v.split(',').map(|d| d.trim().to_ascii_lowercase()) {
         match d.split_once('=').unwrap_or((d.as_str(), "")) {
-            ("max-age", n) => cc.max_age = n.parse().ok(),
+            // delta-seconds is digits only (RFC 9111 1.2.2): `str::parse` would also take "+5"
+            ("max-age", n) if n.bytes().all(|b| b.is_ascii_digit()) => cc.max_age = n.parse().ok(),
+            ("max-age", _) => cc.max_age = None,
             ("no-cache", _) => cc.no_cache = true,
             ("no-store", _) => cc.no_store = true,
             ("private", _) => cc.private = true,
@@ -136,6 +138,11 @@ mod tests {
         assert_eq!(cc.max_age, Some(10));
         assert!(cc.no_cache && !cc.no_store);
         assert_eq!(parse_cc("max-age=soon").max_age, None);
+        assert_eq!(
+            parse_cc("max-age=+5").max_age,
+            None,
+            "a sign is not a digit"
+        );
         assert_eq!(parse_cc(""), Cc::default());
     }
 }

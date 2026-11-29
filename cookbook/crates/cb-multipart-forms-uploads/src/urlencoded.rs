@@ -12,10 +12,11 @@ fn pct_decode(s: &str, plus: bool) -> Result<String, String> {
                 i += 1;
             }
             b'%' => {
-                let h = b
-                    .get(i + 1..i + 3)
-                    .and_then(|h| std::str::from_utf8(h).ok())
-                    .and_then(|h| u8::from_str_radix(h, 16).ok());
+                // One hex digit at a time. `u8::from_str_radix` would also take a sign, so "%+1" would pass.
+                let nibble = |j: usize| b.get(j).and_then(|&c| char::from(c).to_digit(16));
+                let h = nibble(i + 1)
+                    .zip(nibble(i + 2))
+                    .map(|(hi, lo)| (hi * 16 + lo) as u8);
                 out.push(h.ok_or(format!("bad percent-escape at byte {i}"))?);
                 i += 3;
             }
@@ -75,6 +76,11 @@ mod tests {
         );
         assert!(pct_decode("%4", true).is_err());
         assert!(pct_decode("%ff", true).is_err(), "not UTF-8");
+        assert!(
+            pct_decode("%+1", true).is_err(),
+            "a sign is not a hex digit"
+        );
+        assert!(pct_decode("%-1", false).is_err());
     }
 
     #[test]
