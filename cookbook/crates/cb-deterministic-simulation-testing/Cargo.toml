@@ -1,0 +1,16 @@
+[package]
+name = "cb-deterministic-simulation-testing"
+version = "0.1.0"
+edition = "2024"
+description = "Deterministic simulation testing: a three-node Raft KV store in one thread with simulated time, network and disk, buggify, a linearizability checker, planted bugs found from a seed and shrunk plans (std only)."
+publish = false
+
+[lib]
+name = "deterministic_simulation_testing"
+
+# This crate was split from the single example file examples/distributed/deterministic_simulation_testing.rs. The
+# cookbook's tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and
+# the page's address stay the same.
+[package.metadata.cookbook]
+example = "deterministic_simulation_testing"
+chapter = "distributed"

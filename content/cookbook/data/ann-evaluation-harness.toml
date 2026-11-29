@@ -3,11 +3,11 @@ module = "Search and vectors"
 module_order = 9
 chapter = "Running a vector database"
 chapter_order = 3
-order = 501
+order = 519
 kind = "recipe"
 lede = "Recall definitions, Pareto curves, tail latency, dataset difficulty (contrast, LID, hubness), out-of-distribution queries."
 level = "intermediate"
-code = ["examples/search_vectors/ann_evaluation_harness.rs"]
+code = ["crates/cb-ann-evaluation-harness/src/lib.rs", "crates/cb-ann-evaluation-harness/src/main.rs", "crates/cb-ann-evaluation-harness/README.md", "crates/cb-ann-evaluation-harness/Cargo.toml", "crates/cb-ann-evaluation-harness/src/data.rs", "crates/cb-ann-evaluation-harness/src/metrics.rs", "crates/cb-ann-evaluation-harness/src/index.rs", "crates/cb-ann-evaluation-harness/src/hnsw.rs", "crates/cb-ann-evaluation-harness/src/harness.rs", "crates/cb-ann-evaluation-harness/src/difficulty.rs", "crates/cb-ann-evaluation-harness/src/checks/instruments.rs", "crates/cb-ann-evaluation-harness/src/checks/datasets.rs", "crates/cb-ann-evaluation-harness/src/checks/difficulty.rs", "crates/cb-ann-evaluation-harness/src/checks/mod.rs", "crates/cb-ann-evaluation-harness/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"
@@ -20,7 +20,7 @@ heading = "Design notes"
 body = """
 **The question** a benchmark must answer is not "how fast is index X" but "at the recall I need, on data like mine, what does a query cost, what does the index cost to build and to hold, and how bad is the slowest 1%". A speed number without a recall number means nothing, because every ANN index can be made arbitrarily fast by returning worse answers.
 
-**Three recall definitions** (all in this file, all checked on hand-computed cases):
+**Three recall definitions** (all in `src/metrics.rs`, all checked on hand-computed cases):
 
 <div class="cb-g-terms"><div class="cb-g-term"><div class="cb-g-name">ID recall</div><div class="cb-g-says"><p>|returned ids intersect true ids| / k. Simple, but <strong>wrong</strong> under ties: with duplicate or equidistant vectors there are many correct answer sets and an index is punished for picking a different one.</p></div></div><div class="cb-g-term"><div class="cb-g-name">Distance-threshold recall (what ann-benchmarks uses)</div><div class="cb-g-says"><p>Count returned items whose distance is &lt;= the true k-th distance (+ epsilon). Tie-safe. Requires the returned <strong>distances</strong> to be recomputed or trusted: an index that reports approximate distances (PQ, SQ) must be scored with exact distances of the ids it returned, which is what <code>evaluate</code> does.</p></div></div><div class="cb-g-term"><div class="cb-g-name">Approximation ratio</div><div class="cb-g-says"><p>Mean over ranks i of dist(returned_i) / dist(true_i) with <strong>true</strong> (not squared) distances. 1.0 is perfect. It says how much worse the misses are: recall 0.5 with ratio 1.01 may be fine for a recommender, recall 0.5 with ratio 3 is not. It hides short results, so the count of missing results is reported next to it.</p></div></div></div>
 

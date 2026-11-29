@@ -5,7 +5,7 @@
 //! METHODS: serde::Serialize, serde::Deserialize, #[serde(rename)], #[serde(rename_all)], #[serde(alias)], #[serde(default)], #[serde(skip)], #[serde(skip_serializing_if)], #[serde(flatten)], #[serde(with)], #[serde(serialize_with)], #[serde(deserialize_with)], #[serde(borrow)], #[serde(bound)], #[serde(transparent)], #[serde(from)], #[serde(into)], #[serde(try_from)], #[serde(deny_unknown_fields)], #[serde(tag)], #[serde(content)], #[serde(untagged)], serde_json::to_string, serde_json::from_str, serde_json::to_value, serde_json::from_value, serde_json::json, serde_json::Value::pointer, serde_json::Value::get, serde_json::Value::as_str, serde_json::value::RawValue, serde_json::Deserializer::from_str, serde_json::StreamDeserializer, serde::de::Visitor, serde_json::Error::line, serde_json::Error::column, serde_json::Error::classify
 //! DOCS: https://serde.rs/ and https://docs.rs/serde_json/1/serde_json/
 //! CRATES: serde = "1" (1.0.229 current), serde_json = "1" (1.0.154 current, feature raw_value)
-//! NOT COVERED (and why): hand-written Serializer/Deserializer formats (see examples/encoding_compression/serde_custom.rs), `serde_with` (external crate), `#[serde(getter)]`/remote derive (rare).
+//! NOT COVERED (and why): hand-written Serializer/Deserializer formats (see crates/cb-serde-custom), `serde_with` (external crate), `#[serde(getter)]`/remote derive (rare).
 //!
 //! CHEAT SHEET (I want to ... -> use ...)
 //!   snake_case JSON keys from camelCase  -> #[serde(rename_all = "camelCase")]  (container) ; #[serde(rename = "x")] (field)

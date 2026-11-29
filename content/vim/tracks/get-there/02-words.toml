@@ -313,7 +313,7 @@ par = 'j j w'
 [[rep]]
 drill = '{n}w'
 goal = 'Onto `undo`.'
-source = 'cookbook/examples/patterns/undo_redo_editors.rs:60'
+source = 'cookbook/crates/cb-undo-redo-editors/src/ops.rs:11'
 start = '''
 #[derive(Clone, Debug)]
 enum Action {

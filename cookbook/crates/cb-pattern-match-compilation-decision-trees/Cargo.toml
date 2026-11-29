@@ -1,0 +1,16 @@
+[package]
+name = "cb-pattern-match-compilation-decision-trees"
+version = "0.1.0"
+edition = "2024"
+description = "Compiling pattern matching: decision trees with four column heuristics, a backtracking automaton, hash-consed DAGs, and exhaustiveness and redundancy warnings by usefulness, all checked against a naive matcher and brute force (std only)."
+publish = false
+
+[lib]
+name = "pattern_match_compilation_decision_trees"
+
+# This crate was split from the single example file examples/compilers_runtimes/pattern_match_compilation_decision_trees.rs.
+# The cookbook's tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links
+# and the page's address stay the same.
+[package.metadata.cookbook]
+example = "pattern_match_compilation_decision_trees"
+chapter = "compilers_runtimes"

@@ -1,0 +1,23 @@
+[package]
+name = "cb-http-client-resilience"
+version = "0.1.0"
+edition = "2024"
+description = "A resilient reqwest client against a hand-written flaky HTTP/1.1 server: timeouts, retries with full jitter and Retry-After, idempotency keys, a circuit breaker, a concurrency limit, hedging, connection pooling, a resumed and checksummed download, and a response size limit."
+publish = false
+
+[lib]
+name = "http_client_resilience"
+
+[dependencies]
+futures-util = "0.3"
+reqwest = { version = "0.12", default-features = false, features = ["stream"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "io-util", "net"] }
+
+# This crate was split from the single example file examples/web/http_client_resilience.rs. The cookbook's tools
+# (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's address
+# stay the same.
+[package.metadata.cookbook]
+example = "http_client_resilience"
+chapter = "web"
+study_keep = ["src/flaky.rs", "src/transcript.rs"]   # the flaky server and the printer the checks run on

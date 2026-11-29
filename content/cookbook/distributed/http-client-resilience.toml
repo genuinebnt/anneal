@@ -3,11 +3,11 @@ module = "Web, networking and security"
 module_order = 11
 chapter = "Web services"
 chapter_order = 1
-order = 547
+order = 565
 kind = "recipe"
 lede = "a resilient HTTP client against a deliberately flaky server"
 level = "advanced"
-code = ["examples/web/http_client_resilience.rs"]
+code = ["crates/cb-http-client-resilience/src/lib.rs", "crates/cb-http-client-resilience/src/main.rs", "crates/cb-http-client-resilience/README.md", "crates/cb-http-client-resilience/Cargo.toml", "crates/cb-http-client-resilience/src/sha256.rs", "crates/cb-http-client-resilience/src/transcript.rs", "crates/cb-http-client-resilience/src/flaky.rs", "crates/cb-http-client-resilience/src/retry.rs", "crates/cb-http-client-resilience/src/download.rs", "crates/cb-http-client-resilience/src/checks/mod.rs", "crates/cb-http-client-resilience/src/checks/retries.rs", "crates/cb-http-client-resilience/src/checks/breaker.rs", "crates/cb-http-client-resilience/src/checks/load.rs", "crates/cb-http-client-resilience/src/checks/transfers.rs", "crates/cb-http-client-resilience/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

@@ -256,7 +256,7 @@ par = 'j j qa ^ dw w w i "Option<" <Esc> $ i ">" <Esc> j q 7@a'
 [[rep]]
 drill = 'qa'
 goal = 'Lines 3 to 7: Quote each name: `Zero,` becomes `"Zero",`.'
-source = 'cookbook/examples/math_science/floating_point_ieee754.rs:109'
+source = 'cookbook/crates/cb-floating-point-ieee754/src/layout.rs:49'
 start = '''
 #[derive(Debug, PartialEq, Clone, Copy)]
 enum Class {

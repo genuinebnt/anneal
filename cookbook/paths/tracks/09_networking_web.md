@@ -25,8 +25,8 @@ About 4 weeks.
 | 2.1 | [`tcp_framed_server`](../../examples/networking/tcp_framed_server.rs) · advanced | Length-prefixed protocols. |
 | 2.2 | [`kqueue_epoll_raw`](../../examples/networking/kqueue_epoll_raw.rs) · advanced | Readiness APIs. |
 | 2.3 | [`mio_event_loop`](../../examples/networking/mio_event_loop.rs) · advanced | An event loop. |
-| 2.4 | [`udp_sockets_reliable`](../../examples/networking/udp_sockets_reliable.rs) · advanced | Reliability on UDP. |
-| 2.5 | [`tcp_congestion_control_sim`](../../examples/networking/tcp_congestion_control_sim.rs) · advanced | Congestion control. |
+| 2.4 | [`udp_sockets_reliable`](../../crates/cb-udp-sockets-reliable/) · advanced | Reliability on UDP. |
+| 2.5 | [`tcp_congestion_control_sim`](../../crates/cb-tcp-congestion-control-sim/) · advanced | Congestion control. |
 
 ### Step 3: Services
 
@@ -40,7 +40,7 @@ About 4 weeks.
 | 3.4 | [`rest_api_patterns`](../../crates/cb-rest-api-patterns/) · advanced | Pagination, versions. |
 | 3.5 | [`axum_idempotency`](../../examples/web/axum_idempotency.rs) · intermediate | Safe retries. |
 | 3.6 | [`auth_basic_bearer_jwt`](../../crates/cb-auth-basic-bearer-jwt/) · advanced | AuthN. |
-| 3.7 | [`http_client_resilience`](../../examples/web/http_client_resilience.rs) · advanced | Timeouts/retries. |
+| 3.7 | [`http_client_resilience`](../../crates/cb-http-client-resilience/) · advanced | Timeouts/retries. |
 | 3.8 | [`reverse_proxy_load_balancer`](../../crates/cb-reverse-proxy-load-balancer/) · advanced | Proxying. |
 | 3.9 | [`webhooks_signatures`](../../crates/cb-webhooks-signatures/) · advanced | Verify callbacks. |
 | 3.10 | [`job_service_axum`](../../crates/cb-job-service-axum/) · capstone | Capstone. |

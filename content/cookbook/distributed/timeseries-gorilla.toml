@@ -3,11 +3,11 @@ module = "Web, networking and security"
 module_order = 11
 chapter = "Encodings and compression"
 chapter_order = 5
-order = 581
+order = 599
 kind = "recipe"
 lede = "Delta-of-delta timestamps, XOR floats, Chimp/Chimp128, an Elf-style eraser, simple8b integers, dictionary+RLE tags."
 level = "advanced"
-code = ["examples/encoding_compression/timeseries_gorilla.rs"]
+code = ["crates/cb-timeseries-gorilla/src/lib.rs", "crates/cb-timeseries-gorilla/src/main.rs", "crates/cb-timeseries-gorilla/README.md", "crates/cb-timeseries-gorilla/Cargo.toml", "crates/cb-timeseries-gorilla/src/bits.rs", "crates/cb-timeseries-gorilla/src/timestamps.rs", "crates/cb-timeseries-gorilla/src/values/mod.rs", "crates/cb-timeseries-gorilla/src/values/gorilla.rs", "crates/cb-timeseries-gorilla/src/values/chimp.rs", "crates/cb-timeseries-gorilla/src/values/elf.rs", "crates/cb-timeseries-gorilla/src/chunk.rs", "crates/cb-timeseries-gorilla/src/ints.rs", "crates/cb-timeseries-gorilla/src/tags.rs", "crates/cb-timeseries-gorilla/src/corpus/mod.rs", "crates/cb-timeseries-gorilla/src/checks/codecs.rs", "crates/cb-timeseries-gorilla/src/checks/columns.rs", "crates/cb-timeseries-gorilla/src/checks/table.rs", "crates/cb-timeseries-gorilla/src/checks/mod.rs", "crates/cb-timeseries-gorilla/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

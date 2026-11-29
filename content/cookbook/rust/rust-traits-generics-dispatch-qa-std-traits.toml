@@ -1,0 +1,62 @@
+title = "Rust traits and generics questions: the standard traits"
+module = "Worked questions"
+module_order = 14
+chapter = "Rust concept answers"
+chapter_order = 1
+order = 725
+kind = "recipe"
+lede = "Operator overloading, equality and ordering (and why `f64` is not `Ord`), `Default`, `From` and `TryFrom`, `AsRef` vs `Borrow` vs `Deref`, `?Sized`, `dyn Any` and the marker traits."
+level = "advanced"
+code = ["examples/interview/rust_traits_generics_dispatch_qa_std_traits.rs"]
+
+[[sections]]
+heading = "What is in it"
+body = """
+The traits from `std` that every Rust API leans on. Operators are traits in `std::ops`. Equality and ordering come in partial and total forms, and NaN shows why the difference matters.
+
+Then the conversion family, the three ways to borrow one type as another, what `?Sized` relaxes, how `dyn Any` downcasts, and which marker traits a type gets for free.
+
+- **Q11.** How does operator overloading work? [Easy] [asked: common]
+- **Q12.** PartialEq vs Eq vs PartialOrd vs Ord: why is f64 not Ord? Derive vs manual. [Medium] [asked: very common]
+- **Q13.** Default, From/Into and TryFrom: how do they relate? [Easy] [asked: common]
+- **Q14.** AsRef vs Borrow vs Deref: what is the difference? [Hard] [asked: occasional]
+- **Q15.** What are `Sized` and `?Sized`? [Hard] [asked: common]
+- **Q16.** How does `dyn Any` downcasting work? [Medium] [asked: occasional]
+- **Q17.** What are marker traits (Copy, Send, Sync, Unpin)? [Medium] [asked: common]
+"""
+
+[[sections]]
+heading = "The whole set"
+body = """
+These questions are one part of a set. Read the parts in this order:
+
+- Q1-Q5: [Rust traits and generics questions: dispatch, object safety and bounds](/cookbook/p/rust-traits-generics-dispatch-qa)
+- Q6-Q10: [Rust traits and generics questions: trait design and closures](/cookbook/p/rust-traits-generics-dispatch-qa-assoc-types-and-closures)
+- Q11-Q17: this page
+"""
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+<ul class="cb-g-uses"><li>interview preparation</li><li>designing conversion and comparison APIs</li><li>explaining E0277 errors (<code>f64: Ord</code>, unsized <code>str</code>)</li></ul>
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>operator-overloaded numeric types</li><li>error and conversion plumbing</li><li>map lookups by borrowed keys</li><li>type-erased plugin state</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<https://codeforgeek.com/rust-interview-questions/> and <https://github.com/devinterview-io/rust-interview-questions>
+"""
+
+[[sources]]
+title = "codeforgeek.com/rust-interview-questions"
+url = "https://codeforgeek.com/rust-interview-questions/"
+
+[[sources]]
+title = "github.com/devinterview-io/rust-interview-questions"
+url = "https://github.com/devinterview-io/rust-interview-questions"

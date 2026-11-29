@@ -3,11 +3,11 @@ module = "Data structures and algorithms"
 module_order = 5
 chapter = "Mathematics and numerics"
 chapter_order = 7
-order = 251
+order = 269
 kind = "recipe"
 lede = "Bit layouts, soft-float rounding, ulps, cancellation, summation, comparison, round-trip printing."
 level = "advanced"
-code = ["examples/math_science/floating_point_ieee754.rs"]
+code = ["crates/cb-floating-point-ieee754/src/lib.rs", "crates/cb-floating-point-ieee754/src/main.rs", "crates/cb-floating-point-ieee754/README.md", "crates/cb-floating-point-ieee754/Cargo.toml", "crates/cb-floating-point-ieee754/src/layout.rs", "crates/cb-floating-point-ieee754/src/soft.rs", "crates/cb-floating-point-ieee754/src/ulp.rs", "crates/cb-floating-point-ieee754/src/compensated.rs", "crates/cb-floating-point-ieee754/src/checks/mod.rs", "crates/cb-floating-point-ieee754/src/checks/layouts.rs", "crates/cb-floating-point-ieee754/src/checks/reference.rs", "crates/cb-floating-point-ieee754/src/checks/soft.rs", "crates/cb-floating-point-ieee754/src/checks/ulps.rs", "crates/cb-floating-point-ieee754/src/checks/compensated.rs", "crates/cb-floating-point-ieee754/src/checks/pitfalls.rs", "crates/cb-floating-point-ieee754/tests/checks.rs", "crates/cb-floating-point-ieee754/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"

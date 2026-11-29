@@ -14,7 +14,7 @@ why = 'Any target, any of the motions so far: pick the easiest route before you 
 [[rep]]
 drill = '/'
 goal = 'Onto `below`.'
-source = 'cookbook/examples/math_science/spatial_search_structures.rs:47'
+source = 'cookbook/crates/cb-spatial-search-structures/src/rng.rs:5'
 start = '''
 struct Rng(u64);
 impl Rng {

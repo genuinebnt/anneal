@@ -3,11 +3,11 @@ module = "Distributed systems"
 module_order = 10
 chapter = "Consensus and distributed transactions"
 chapter_order = 2
-order = 517
+order = 535
 kind = "recipe"
 lede = "Single-decree safety under chaos, dueling-proposer livelock, and Multi-Paxos replicated log"
 level = "advanced"
-code = ["examples/distributed/paxos_basic_and_multi.rs"]
+code = ["crates/cb-paxos-basic-and-multi/src/lib.rs", "crates/cb-paxos-basic-and-multi/src/main.rs", "crates/cb-paxos-basic-and-multi/README.md", "crates/cb-paxos-basic-and-multi/Cargo.toml", "crates/cb-paxos-basic-and-multi/src/sched.rs", "crates/cb-paxos-basic-and-multi/src/roles.rs", "crates/cb-paxos-basic-and-multi/src/single.rs", "crates/cb-paxos-basic-and-multi/src/multi.rs", "crates/cb-paxos-basic-and-multi/src/checks.rs", "crates/cb-paxos-basic-and-multi/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"
@@ -56,7 +56,7 @@ heading = "Common uses"
 body = """
 Google Chubby and Spanner (Multi-Paxos per tablet), Apache Cassandra lightweight transactions (single-decree Paxos per key), Microsoft Azure Storage and Autopilot, Amazon DynamoDB leader election, Apache ZooKeeper's ZAB (a close cousin), Raft (etcd, Consul) as the simplified descendant, and Mencius/EPaxos as variants.
 
-See also examples/distributed/raft_consensus.rs (Multi-Paxos without holes) and saga_orchestrator.rs (availability over agreement).
+See also crates/cb-raft-consensus (Multi-Paxos without holes) and saga_orchestrator.rs (availability over agreement).
 """
 
 [[sections]]

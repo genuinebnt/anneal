@@ -26,14 +26,18 @@ Ordered simple -> intermediate -> advanced (then alphabetical). Skim `Use in:` a
 | 20 | [`extension_traits_ops`](../../examples/language/extension_traits_ops.rs) | intermediate | extension traits, custom iterator adapters, and operator overloading on a generic type. |
 | 21 | [`generics_bounds`](../../examples/language/generics_bounds.rs) | intermediate | generics, trait bounds, `impl Trait`, associated types, const generics, blanket impls. |
 | 22 | [`implementing_std_traits`](../../examples/language/implementing_std_traits.rs) | intermediate | implementing the std traits for your own collection and value types |
-| 23 | [`io_files_paths`](../../examples/language/io_files_paths.rs) | intermediate | files, paths, `Read`/`Write`, buffering, and crash-safe writes. |
-| 24 | [`iterator_adapters`](../../examples/language/iterator_adapters.rs) | intermediate | a tour of adapters and consumers, plus writing your own `Iterator`. |
-| 25 | [`library_api_polish`](../../examples/language/library_api_polish.rs) | intermediate | the polish high-quality libraries apply to a public API. |
-| 26 | [`mem_functions`](../../examples/language/mem_functions.rs) | intermediate | std::mem and std::ptr toolbox: replace/take/swap/forget/discriminant/copy/transmute and how they combine. |
-| 27 | [`phantomdata_typed`](../../examples/language/phantomdata_typed.rs) | intermediate | PhantomData: typed ids, units, permissions, variance, auto-traits, drop check. |
-| 28 | [`recent_stable_language_features`](../../examples/language/recent_stable_language_features.rs) | intermediate | recent stable LANGUAGE features, each with a realistic use case and the workaround it replaces. |
-| 29 | [`recent_std_apis`](../../examples/language/recent_std_apis.rs) | intermediate | recent STANDARD-LIBRARY additions, grouped by area, each with a use case and an assert. |
-| 30 | [`const_and_generics_advanced`](../../examples/language/const_and_generics_advanced.rs) | advanced | const evaluation and generics at the edge: tables, typed dimensions, const asserts, ZST tricks. |
-| 31 | [`generics_lifetimes_structs`](../../examples/language/generics_lifetimes_structs.rs) | advanced | generics + lifetimes together in structs, impls, iterators, closures, and higher-ranked bounds. |
-| 32 | [`hrtb_gats`](../../examples/language/hrtb_gats.rs) | advanced | higher-ranked trait bounds (`for<'a>`) and generic associated types (lending iterators). |
-| 33 | [`macro_rules`](../../examples/language/macro_rules.rs) | advanced | macro_rules! in depth: repetition, fragments, tt-munchers, internal rules, hygiene, $crate. |
+| 23 | [`implementing_std_traits_formatting_and_conversions`](../../examples/language/implementing_std_traits_formatting_and_conversions.rs) | intermediate | implementing the std traits, part 3: formatting and conversions (`Display`, `Debug`, `Default`, `From`/`TryFrom`/`FromStr`, `Error::source`) |
+| 24 | [`implementing_std_traits_keys_and_ordering`](../../examples/language/implementing_std_traits_keys_and_ordering.rs) | intermediate | implementing the std traits, part 2: keys and ordering (`Eq`/`Hash`/`Borrow`/`AsRef`, `Ord` and floats) |
+| 25 | [`implementing_std_traits_lifecycle_and_iterators`](../../examples/language/implementing_std_traits_lifecycle_and_iterators.rs) | intermediate | implementing the std traits, part 4: lifecycle and iterators (`Drop` order, `Clone` vs `Copy`, `Iterator` with `size_hint`, `DoubleEndedIterator`, `ExactSizeIterator`) |
+| 26 | [`implementing_std_traits_operators_and_io`](../../examples/language/implementing_std_traits_operators_and_io.rs) | intermediate | implementing the std traits, part 5: operators and I/O (`Add`/`Sum`/`Product`, `io::Read`/`io::Write`) |
+| 27 | [`io_files_paths`](../../examples/language/io_files_paths.rs) | intermediate | files, paths, `Read`/`Write`, buffering, and crash-safe writes. |
+| 28 | [`iterator_adapters`](../../examples/language/iterator_adapters.rs) | intermediate | a tour of adapters and consumers, plus writing your own `Iterator`. |
+| 29 | [`library_api_polish`](../../examples/language/library_api_polish.rs) | intermediate | the polish high-quality libraries apply to a public API. |
+| 30 | [`mem_functions`](../../examples/language/mem_functions.rs) | intermediate | std::mem and std::ptr toolbox: replace/take/swap/forget/discriminant/copy/transmute and how they combine. |
+| 31 | [`phantomdata_typed`](../../examples/language/phantomdata_typed.rs) | intermediate | PhantomData: typed ids, units, permissions, variance, auto-traits, drop check. |
+| 32 | [`recent_stable_language_features`](../../examples/language/recent_stable_language_features.rs) | intermediate | recent stable LANGUAGE features, each with a realistic use case and the workaround it replaces. |
+| 33 | [`recent_std_apis`](../../examples/language/recent_std_apis.rs) | intermediate | recent STANDARD-LIBRARY additions, grouped by area, each with a use case and an assert. |
+| 34 | [`const_and_generics_advanced`](../../examples/language/const_and_generics_advanced.rs) | advanced | const evaluation and generics at the edge: tables, typed dimensions, const asserts, ZST tricks. |
+| 35 | [`generics_lifetimes_structs`](../../examples/language/generics_lifetimes_structs.rs) | advanced | generics + lifetimes together in structs, impls, iterators, closures, and higher-ranked bounds. |
+| 36 | [`hrtb_gats`](../../examples/language/hrtb_gats.rs) | advanced | higher-ranked trait bounds (`for<'a>`) and generic associated types (lending iterators). |
+| 37 | [`macro_rules`](../../examples/language/macro_rules.rs) | advanced | macro_rules! in depth: repetition, fragments, tt-munchers, internal rules, hygiene, $crate. |

@@ -45,11 +45,35 @@ path = "examples/algorithms/aho_corasick.rs"
 name = "algorithmic_optimization_toolbox"
 path = "examples/algorithms/algorithmic_optimization_toolbox.rs"
 [[example]]
+name = "algorithmic_optimization_toolbox_bitsets_memo_and_amortised"
+path = "examples/algorithms/algorithmic_optimization_toolbox_bitsets_memo_and_amortised.rs"
+[[example]]
+name = "algorithmic_optimization_toolbox_dp_speedups"
+path = "examples/algorithms/algorithmic_optimization_toolbox_dp_speedups.rs"
+[[example]]
+name = "algorithmic_optimization_toolbox_randomised_search_and_cache"
+path = "examples/algorithms/algorithmic_optimization_toolbox_randomised_search_and_cache.rs"
+[[example]]
+name = "algorithmic_optimization_toolbox_sqrt_and_mo"
+path = "examples/algorithms/algorithmic_optimization_toolbox_sqrt_and_mo.rs"
+[[example]]
 name = "amortized_analysis_online_algorithms"
 path = "examples/algorithms/amortized_analysis_online_algorithms.rs"
 [[example]]
 name = "approximation_randomized_algorithms"
 path = "examples/algorithms/approximation_randomized_algorithms.rs"
+[[example]]
+name = "approximation_randomized_algorithms_cuts_centers_and_packing"
+path = "examples/algorithms/approximation_randomized_algorithms_cuts_centers_and_packing.rs"
+[[example]]
+name = "approximation_randomized_algorithms_karger_and_quicksort"
+path = "examples/algorithms/approximation_randomized_algorithms_karger_and_quicksort.rs"
+[[example]]
+name = "approximation_randomized_algorithms_metric_tsp"
+path = "examples/algorithms/approximation_randomized_algorithms_metric_tsp.rs"
+[[example]]
+name = "approximation_randomized_algorithms_miller_rabin_and_freivalds"
+path = "examples/algorithms/approximation_randomized_algorithms_miller_rabin_and_freivalds.rs"
 [[example]]
 name = "backtracking_branch_bound"
 path = "examples/algorithms/backtracking_branch_bound.rs"
@@ -144,12 +168,6 @@ path = "examples/algorithms/heuristics_zoo.rs"
 name = "index_graph"
 path = "examples/algorithms/index_graph.rs"
 [[example]]
-name = "kway_merge_family"
-path = "examples/algorithms/kway_merge_family.rs"
-[[example]]
-name = "linear_programming_simplex"
-path = "examples/algorithms/linear_programming_simplex.rs"
-[[example]]
 name = "max_flow_dinic"
 path = "examples/algorithms/max_flow_dinic.rs"
 [[example]]
@@ -159,8 +177,26 @@ path = "examples/algorithms/mst_bridges.rs"
 name = "problem_modeling_reductions"
 path = "examples/algorithms/problem_modeling_reductions.rs"
 [[example]]
+name = "problem_modeling_reductions_bipartite_and_scheduling"
+path = "examples/algorithms/problem_modeling_reductions_bipartite_and_scheduling.rs"
+[[example]]
+name = "problem_modeling_reductions_steiner_kadane_and_sorting"
+path = "examples/algorithms/problem_modeling_reductions_steiner_kadane_and_sorting.rs"
+[[example]]
+name = "problem_modeling_reductions_two_sat_and_assignment"
+path = "examples/algorithms/problem_modeling_reductions_two_sat_and_assignment.rs"
+[[example]]
 name = "procedural_puzzles"
 path = "examples/algorithms/procedural_puzzles.rs"
+[[example]]
+name = "procedural_puzzles_knight_hanoi_gray_and_permutations"
+path = "examples/algorithms/procedural_puzzles_knight_hanoi_gray_and_permutations.rs"
+[[example]]
+name = "procedural_puzzles_sudoku_and_queens"
+path = "examples/algorithms/procedural_puzzles_sudoku_and_queens.rs"
+[[example]]
+name = "procedural_puzzles_wfc_and_islands"
+path = "examples/algorithms/procedural_puzzles_wfc_and_islands.rs"
 [[example]]
 name = "sat_solver_cdcl"
 path = "examples/algorithms/sat_solver_cdcl.rs"
@@ -218,24 +254,6 @@ path = "examples/capstones/lease_fencing_sim.rs"
 [[example]]
 name = "regex_nfa_engine"
 path = "examples/capstones/regex_nfa_engine.rs"
-[[example]]
-name = "alias_analysis_points_to"
-path = "examples/compilers_runtimes/alias_analysis_points_to.rs"
-[[example]]
-name = "dataflow_analysis_framework"
-path = "examples/compilers_runtimes/dataflow_analysis_framework.rs"
-[[example]]
-name = "dependent_types_nbe"
-path = "examples/compilers_runtimes/dependent_types_nbe.rs"
-[[example]]
-name = "hindley_milner_inference"
-path = "examples/compilers_runtimes/hindley_milner_inference.rs"
-[[example]]
-name = "lambda_calculus_toolkit"
-path = "examples/compilers_runtimes/lambda_calculus_toolkit.rs"
-[[example]]
-name = "pattern_match_compilation_decision_trees"
-path = "examples/compilers_runtimes/pattern_match_compilation_decision_trees.rs"
 [[example]]
 name = "actor_model"
 path = "examples/concurrency/actor_model.rs"
@@ -504,9 +522,6 @@ path = "examples/database/volcano_vectorized_push.rs"
 name = "clap_cli"
 path = "examples/dev_tools/clap_cli.rs"
 [[example]]
-name = "metrics_prometheus_histograms_load_testing"
-path = "examples/dev_tools/metrics_prometheus_histograms_load_testing.rs"
-[[example]]
 name = "shrinking"
 path = "examples/dev_tools/shrinking.rs"
 [[example]]
@@ -516,14 +531,8 @@ path = "examples/dev_tools/testing_patterns.rs"
 name = "tracing_logs"
 path = "examples/dev_tools/tracing_logs.rs"
 [[example]]
-name = "abd_register_simulation"
-path = "examples/distributed/abd_register_simulation.rs"
-[[example]]
 name = "chandy_lamport_snapshot"
 path = "examples/distributed/chandy_lamport_snapshot.rs"
-[[example]]
-name = "clock_sync_and_trace_context"
-path = "examples/distributed/clock_sync_and_trace_context.rs"
 [[example]]
 name = "consistent_hashing"
 path = "examples/distributed/consistent_hashing.rs"
@@ -531,14 +540,8 @@ path = "examples/distributed/consistent_hashing.rs"
 name = "crdts"
 path = "examples/distributed/crdts.rs"
 [[example]]
-name = "deterministic_simulation_testing"
-path = "examples/distributed/deterministic_simulation_testing.rs"
-[[example]]
 name = "hash_partitioning"
 path = "examples/distributed/hash_partitioning.rs"
-[[example]]
-name = "kafka_log_model"
-path = "examples/distributed/kafka_log_model.rs"
 [[example]]
 name = "linearizability_checker"
 path = "examples/distributed/linearizability_checker.rs"
@@ -546,14 +549,8 @@ path = "examples/distributed/linearizability_checker.rs"
 name = "operational_transform"
 path = "examples/distributed/operational_transform.rs"
 [[example]]
-name = "paxos_basic_and_multi"
-path = "examples/distributed/paxos_basic_and_multi.rs"
-[[example]]
 name = "quorum_replication_dynamo"
 path = "examples/distributed/quorum_replication_dynamo.rs"
-[[example]]
-name = "raft_consensus"
-path = "examples/distributed/raft_consensus.rs"
 [[example]]
 name = "record_batch_codec"
 path = "examples/distributed/record_batch_codec.rs"
@@ -573,9 +570,6 @@ path = "examples/distributed/swim_gossip.rs"
 name = "token_bucket"
 path = "examples/distributed/token_bucket.rs"
 [[example]]
-name = "two_phase_commit"
-path = "examples/distributed/two_phase_commit.rs"
-[[example]]
 name = "vector_clocks_hlc"
 path = "examples/distributed/vector_clocks_hlc.rs"
 [[example]]
@@ -585,14 +579,8 @@ path = "examples/encoding_compression/compression_lz77_huffman.rs"
 name = "encodings_codecs"
 path = "examples/encoding_compression/encodings_codecs.rs"
 [[example]]
-name = "serde_custom"
-path = "examples/encoding_compression/serde_custom.rs"
-[[example]]
 name = "serde_defaults"
 path = "examples/encoding_compression/serde_defaults.rs"
-[[example]]
-name = "timeseries_gorilla"
-path = "examples/encoding_compression/timeseries_gorilla.rs"
 [[example]]
 name = "anyhow_context"
 path = "examples/errors/anyhow_context.rs"
@@ -609,20 +597,11 @@ path = "examples/errors/error_enum.rs"
 name = "option_result_toolbox"
 path = "examples/errors/option_result_toolbox.rs"
 [[example]]
-name = "fractals_noise_automata"
-path = "examples/graphics/fractals_noise_automata.rs"
-[[example]]
 name = "image_processing"
 path = "examples/graphics/image_processing.rs"
 [[example]]
-name = "lines_curves_fills"
-path = "examples/graphics/lines_curves_fills.rs"
-[[example]]
 name = "png_ppm_writer"
 path = "examples/graphics/png_ppm_writer.rs"
-[[example]]
-name = "software_rasterizer"
-path = "examples/graphics/software_rasterizer.rs"
 [[example]]
 name = "vec3_matrix_quaternion"
 path = "examples/graphics/vec3_matrix_quaternion.rs"
@@ -644,9 +623,6 @@ path = "examples/hpc/parallel_sample_sort_radix.rs"
 [[example]]
 name = "scaling_laws_amdahl_gustafson_roofline"
 path = "examples/hpc/scaling_laws_amdahl_gustafson_roofline.rs"
-[[example]]
-name = "sparse_kernels_spmv_csr"
-path = "examples/hpc/sparse_kernels_spmv_csr.rs"
 [[example]]
 name = "arrays_in_place_bit_questions"
 path = "examples/interview/arrays_in_place_bit_questions.rs"
@@ -813,8 +789,20 @@ path = "examples/interview/rust_smart_pointers_send_sync_qa.rs"
 name = "rust_traits_generics_dispatch_qa"
 path = "examples/interview/rust_traits_generics_dispatch_qa.rs"
 [[example]]
+name = "rust_traits_generics_dispatch_qa_assoc_types_and_closures"
+path = "examples/interview/rust_traits_generics_dispatch_qa_assoc_types_and_closures.rs"
+[[example]]
+name = "rust_traits_generics_dispatch_qa_std_traits"
+path = "examples/interview/rust_traits_generics_dispatch_qa_std_traits.rs"
+[[example]]
 name = "rust_unsafe_memory_layout_qa"
 path = "examples/interview/rust_unsafe_memory_layout_qa.rs"
+[[example]]
+name = "rust_unsafe_memory_layout_qa_heap_strings_numbers"
+path = "examples/interview/rust_unsafe_memory_layout_qa_heap_strings_numbers.rs"
+[[example]]
+name = "rust_unsafe_memory_layout_qa_pin_drop_ffi"
+path = "examples/interview/rust_unsafe_memory_layout_qa_pin_drop_ffi.rs"
 [[example]]
 name = "stacks_monotonic_deque_questions"
 path = "examples/interview/stacks_monotonic_deque_questions.rs"
@@ -942,6 +930,18 @@ path = "examples/language/hrtb_gats.rs"
 name = "implementing_std_traits"
 path = "examples/language/implementing_std_traits.rs"
 [[example]]
+name = "implementing_std_traits_formatting_and_conversions"
+path = "examples/language/implementing_std_traits_formatting_and_conversions.rs"
+[[example]]
+name = "implementing_std_traits_keys_and_ordering"
+path = "examples/language/implementing_std_traits_keys_and_ordering.rs"
+[[example]]
+name = "implementing_std_traits_lifecycle_and_iterators"
+path = "examples/language/implementing_std_traits_lifecycle_and_iterators.rs"
+[[example]]
+name = "implementing_std_traits_operators_and_io"
+path = "examples/language/implementing_std_traits_operators_and_io.rs"
+[[example]]
 name = "io_files_paths"
 path = "examples/language/io_files_paths.rs"
 [[example]]
@@ -999,12 +999,6 @@ path = "examples/math_science/bigint_arithmetic.rs"
 name = "computational_geometry"
 path = "examples/math_science/computational_geometry.rs"
 [[example]]
-name = "decimal_fixed_point_money"
-path = "examples/math_science/decimal_fixed_point_money.rs"
-[[example]]
-name = "floating_point_ieee754"
-path = "examples/math_science/floating_point_ieee754.rs"
-[[example]]
 name = "number_theory_primes"
 path = "examples/math_science/number_theory_primes.rs"
 [[example]]
@@ -1020,9 +1014,6 @@ path = "examples/math_science/prng_zoo.rs"
 name = "space_filling_curves_zorder_hilbert"
 path = "examples/math_science/space_filling_curves_zorder_hilbert.rs"
 [[example]]
-name = "spatial_search_structures"
-path = "examples/math_science/spatial_search_structures.rs"
-[[example]]
 name = "arena_ids"
 path = "examples/memory/arena_ids.rs"
 [[example]]
@@ -1034,9 +1025,6 @@ path = "examples/memory/size_class_allocator.rs"
 [[example]]
 name = "slab_generational"
 path = "examples/memory/slab_generational.rs"
-[[example]]
-name = "api_gateway_service_discovery"
-path = "examples/microservices/api_gateway_service_discovery.rs"
 [[example]]
 name = "idempotency_dedup_leader_fencing_store"
 path = "examples/microservices/idempotency_dedup_leader_fencing_store.rs"
@@ -1062,14 +1050,8 @@ path = "examples/networking/mio_event_loop.rs"
 name = "resp_protocol"
 path = "examples/networking/resp_protocol.rs"
 [[example]]
-name = "tcp_congestion_control_sim"
-path = "examples/networking/tcp_congestion_control_sim.rs"
-[[example]]
 name = "tcp_framed_server"
 path = "examples/networking/tcp_framed_server.rs"
-[[example]]
-name = "udp_sockets_reliable"
-path = "examples/networking/udp_sockets_reliable.rs"
 [[example]]
 name = "websocket_frames"
 path = "examples/networking/websocket_frames.rs"
@@ -1149,9 +1131,6 @@ path = "examples/patterns/typestate_builder.rs"
 name = "typestate_protocol"
 path = "examples/patterns/typestate_protocol.rs"
 [[example]]
-name = "undo_redo_editors"
-path = "examples/patterns/undo_redo_editors.rs"
-[[example]]
 name = "bench_harness"
 path = "examples/perf/bench_harness.rs"
 [[example]]
@@ -1188,29 +1167,17 @@ path = "examples/perf/matmul_optimization.rs"
 name = "perf_checklist"
 path = "examples/perf/perf_checklist.rs"
 [[example]]
-name = "simd_intrinsics"
-path = "examples/perf/simd_intrinsics.rs"
-[[example]]
 name = "small_string_inline"
 path = "examples/perf/small_string_inline.rs"
 [[example]]
 name = "struct_packing"
 path = "examples/perf/struct_packing.rs"
 [[example]]
-name = "ann_evaluation_harness"
-path = "examples/search_vectors/ann_evaluation_harness.rs"
-[[example]]
 name = "autocomplete_engine"
 path = "examples/search_vectors/autocomplete_engine.rs"
 [[example]]
 name = "bloom_filter"
 path = "examples/search_vectors/bloom_filter.rs"
-[[example]]
-name = "dimensionality_reduction_jl_pca"
-path = "examples/search_vectors/dimensionality_reduction_jl_pca.rs"
-[[example]]
-name = "filtered_ann_hybrid_search"
-path = "examples/search_vectors/filtered_ann_hybrid_search.rs"
 [[example]]
 name = "hnsw_lite"
 path = "examples/search_vectors/hnsw_lite.rs"
@@ -1230,20 +1197,11 @@ path = "examples/search_vectors/ranking_quality.rs"
 name = "scalar_binary_quantization_rescoring"
 path = "examples/search_vectors/scalar_binary_quantization_rescoring.rs"
 [[example]]
-name = "spann_disk_ivf_lite"
-path = "examples/search_vectors/spann_disk_ivf_lite.rs"
-[[example]]
 name = "trigram_index"
 path = "examples/search_vectors/trigram_index.rs"
 [[example]]
 name = "vamana_diskann_lite"
 path = "examples/search_vectors/vamana_diskann_lite.rs"
-[[example]]
-name = "vector_distance_kernels_simd"
-path = "examples/search_vectors/vector_distance_kernels_simd.rs"
-[[example]]
-name = "vector_index_updates_persistence"
-path = "examples/search_vectors/vector_index_updates_persistence.rs"
 [[example]]
 name = "std_alloc_layout_global_allocator"
 path = "examples/std_tour/std_alloc_layout_global_allocator.rs"
@@ -1458,26 +1416,11 @@ path = "examples/web/axum_sse_replay.rs"
 name = "backend_authz_rbac_abac_policies"
 path = "examples/web/backend_authz_rbac_abac_policies.rs"
 [[example]]
-name = "backend_password_accounts_totp_mfa"
-path = "examples/web/backend_password_accounts_totp_mfa.rs"
-[[example]]
 name = "backend_request_validation_extractors"
 path = "examples/web/backend_request_validation_extractors.rs"
 [[example]]
-name = "cors_security_headers"
-path = "examples/web/cors_security_headers.rs"
-[[example]]
-name = "fetch_policy"
-path = "examples/web/fetch_policy.rs"
-[[example]]
-name = "http_client_resilience"
-path = "examples/web/http_client_resilience.rs"
-[[example]]
 name = "http_client_server_loopback"
 path = "examples/web/http_client_server_loopback.rs"
-[[example]]
-name = "polite_fetching"
-path = "examples/web/polite_fetching.rs"
 [[example]]
 name = "webhooks_inbox"
 path = "examples/web/webhooks_inbox.rs"

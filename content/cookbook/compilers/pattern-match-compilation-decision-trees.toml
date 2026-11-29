@@ -3,11 +3,11 @@ module = "Compilers and languages"
 module_order = 12
 chapter = "Types and semantics"
 chapter_order = 4
-order = 646
+order = 664
 kind = "recipe"
 lede = "Decision trees, backtracking automata, sharing, exhaustiveness and redundancy."
 level = "intermediate"
-code = ["examples/compilers_runtimes/pattern_match_compilation_decision_trees.rs"]
+code = ["crates/cb-pattern-match-compilation-decision-trees/src/lib.rs", "crates/cb-pattern-match-compilation-decision-trees/src/main.rs", "crates/cb-pattern-match-compilation-decision-trees/README.md", "crates/cb-pattern-match-compilation-decision-trees/Cargo.toml", "crates/cb-pattern-match-compilation-decision-trees/src/types.rs", "crates/cb-pattern-match-compilation-decision-trees/src/naive.rs", "crates/cb-pattern-match-compilation-decision-trees/src/matrix.rs", "crates/cb-pattern-match-compilation-decision-trees/src/tree.rs", "crates/cb-pattern-match-compilation-decision-trees/src/compile.rs", "crates/cb-pattern-match-compilation-decision-trees/src/usefulness.rs", "crates/cb-pattern-match-compilation-decision-trees/src/checks/mod.rs", "crates/cb-pattern-match-compilation-decision-trees/src/checks/inputs.rs", "crates/cb-pattern-match-compilation-decision-trees/src/checks/diagnostics.rs", "crates/cb-pattern-match-compilation-decision-trees/src/checks/classic.rs", "crates/cb-pattern-match-compilation-decision-trees/src/checks/differential.rs", "crates/cb-pattern-match-compilation-decision-trees/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

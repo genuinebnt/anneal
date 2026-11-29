@@ -3,11 +3,11 @@ module = "Compilers and languages"
 module_order = 12
 chapter = "Types and semantics"
 chapter_order = 4
-order = 643
+order = 661
 kind = "recipe"
 lede = "Hindley-Milner type inference with let-polymorphism, level-based generalisation and source-span errors."
 level = "advanced"
-code = ["examples/compilers_runtimes/hindley_milner_inference.rs"]
+code = ["crates/cb-hindley-milner-inference/src/lib.rs", "crates/cb-hindley-milner-inference/src/main.rs", "crates/cb-hindley-milner-inference/README.md", "crates/cb-hindley-milner-inference/Cargo.toml", "crates/cb-hindley-milner-inference/src/types.rs", "crates/cb-hindley-milner-inference/src/syntax.rs", "crates/cb-hindley-milner-inference/src/parser.rs", "crates/cb-hindley-milner-inference/src/infer.rs", "crates/cb-hindley-milner-inference/src/eval.rs", "crates/cb-hindley-milner-inference/src/checks/mod.rs", "crates/cb-hindley-milner-inference/src/checks/suites.rs", "crates/cb-hindley-milner-inference/src/checks/generate.rs", "crates/cb-hindley-milner-inference/src/checks/fuzz.rs", "crates/cb-hindley-milner-inference/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

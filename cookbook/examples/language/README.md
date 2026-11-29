@@ -4,7 +4,7 @@ Ownership, lifetimes, generics, traits, closures, strings, iterators, pattern ma
 
 Run any recipe from the `cookbook/` directory: `cargo run --release --example <name>` (the name is the file name without `.rs`). Each file starts with a header: what it shows, `LEVEL`, `COMMON USES` and `Read:` links.
 
-33 examples.
+37 examples.
 
 | Example | What it shows | Level | Common uses | Crates |
 |---|---|---|---|---|
@@ -40,4 +40,8 @@ Run any recipe from the `cookbook/` directory: `cargo run --release --example <n
 | [`recent_std_apis`](recent_std_apis.rs) | recent STANDARD-LIBRARY additions, grouped by area, each with a use case and an assert | intermediate | queue/cache eviction (extract_if, pop_if), batch processing and protocol framing (chunk_by, as_chunks, | std only |
 | [`const_and_generics_advanced`](const_and_generics_advanced.rs) | const evaluation and generics at the edge: tables, typed dimensions, const asserts, ZST tricks | advanced | CRC/hash/base64 tables, fixed-capacity buffers (heapless style), matrix/vector libraries, state machines | std only |
 | [`edition_2024_changes`](edition_2024_changes.rs) | what EDITION 2024 changed and how it shows up in real code (before/after, with assertions) | intermediate | finding which of your Drop guards (MutexGuard, RefCell borrow, span guards) now release earlier; fixing | std only |
-| [`implementing_std_traits`](implementing_std_traits.rs) | implementing the std traits for your own collection and value types | intermediate | sorted/unique collections, case-insensitive map keys (HTTP headers, identifiers), numeric newtypes | std only |
+| [`implementing_std_traits`](implementing_std_traits.rs) | implementing the std traits for your own collection and value types | intermediate | sorted/unique collections, matrices and grids indexed as `m[(row, col)]`, collections shared across | std only |
+| [`implementing_std_traits_keys_and_ordering`](implementing_std_traits_keys_and_ordering.rs) | implementing the std traits, part 2: keys and ordering (`Eq`/`Hash`/`Borrow`/`AsRef`, `Ord` and floats) | intermediate | case-insensitive map keys (HTTP headers, identifiers), looking up `String` keys with a `&str`, | std only |
+| [`implementing_std_traits_formatting_and_conversions`](implementing_std_traits_formatting_and_conversions.rs) | implementing the std traits, part 3: formatting and conversions (`Display`, `Debug`, `Default`, `From`/`TryFrom`/`FromStr`, `Error::source`) | intermediate | colour/version/id values with a text form, numeric newtypes (money, units), redacting secrets in logs, | std only |
+| [`implementing_std_traits_lifecycle_and_iterators`](implementing_std_traits_lifecycle_and_iterators.rs) | implementing the std traits, part 4: lifecycle and iterators (`Drop` order, `Clone` vs `Copy`, `Iterator` with `size_hint`, `DoubleEndedIterator`, `ExactSizeIterator`) | intermediate | RAII guards and handles, counting clones, ranges and other custom iterators that work with `rev()`, | std only |
+| [`implementing_std_traits_operators_and_io`](implementing_std_traits_operators_and_io.rs) | implementing the std traits, part 5: operators and I/O (`Add`/`Sum`/`Product`, `io::Read`/`io::Write`) | intermediate | numeric newtypes (money, units), in-memory buffers for tests. | std only |

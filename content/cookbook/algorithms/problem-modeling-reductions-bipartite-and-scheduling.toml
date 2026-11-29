@@ -1,0 +1,46 @@
+title = "Reductions: bipartite graphs with proof, intervals and rooms"
+module = "Data structures and algorithms"
+module_order = 5
+chapter = "Dynamic programming, greedy and search"
+chapter_order = 5
+order = 230
+kind = "recipe"
+lede = "A bipartite test that returns an odd cycle as proof when it fails, weighted interval scheduling by DP, and room allocation as interval-graph colouring."
+level = "advanced"
+code = ["examples/algorithms/problem_modeling_reductions_bipartite_and_scheduling.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+"Split them into two groups with no conflict inside a group" is a bipartite test. When the answer is no, the program does not just say so: it returns an odd cycle, a proof anyone can check.
+
+"Pick bookings that do not overlap, worth the most" is weighted interval scheduling. "How many rooms do we need?" is interval-graph colouring, and the answer is the largest overlap.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>bipartite tests in graph colouring and scheduling conflicts</li><li>interval scheduling and room allocation in calendars</li><li>register allocation on straight-line code</li></ul>
+"""
+
+[[sections]]
+heading = "What it is"
+body = """
+Skiena's central advice (The Algorithm Design Manual, ch. 10 "modeling" and the catalog): you rarely invent an algorithm. You **recognise** the problem as a known one in disguise and reduce to it. Each section states the reduction, solves it with a small re-implemented classic, and checks the answer against an independent oracle or a known result.
+
+(d) **Bipartiteness** by BFS 2-colouring, with an **odd cycle** as the certificate when it fails. Checked against brute-force 2-colouring on 400 random graphs; every certificate is checked to be a real odd cycle.
+
+(e) **Scheduling**: weighted interval scheduling (sort by end, DP + binary search) against brute force, and room allocation (sweep + heap) whose room count must equal the maximum overlap, with no room double-booked.
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The reductions set** has eight lettered sections, (a) to (h), and a mini catalog, in four files. A note such as "(c)" means that section, in whichever page holds it: <a href="/cookbook/p/problem-modeling-reductions">puzzles as shortest paths</a> · <a href="/cookbook/p/problem-modeling-reductions-two-sat-and-assignment">2-SAT and assignment</a> · <b>bipartite graphs and scheduling</b> · <a href="/cookbook/p/problem-modeling-reductions-steiner-kadane-and-sorting">Steiner, Kadane, sorting and the catalog</a>.
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li>The Algorithm Design Manual (Skiena), chapter 10 "How to Design Algorithms" / "Modeling", the war stories, and the catalog of algorithmic problems (Part II)</li></ul>
+"""

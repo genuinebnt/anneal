@@ -1,0 +1,57 @@
+title = "Rust unsafe and memory layout questions: heap, strings and numbers"
+module = "Worked questions"
+module_order = 14
+chapter = "Rust concept answers"
+chapter_order = 1
+order = 727
+kind = "recipe"
+lede = "Where values live, how `Vec` grows and why `push` is amortised O(1), bytes vs chars in UTF-8, integer overflow, the pitfalls of `as` casts, and what replaces `transmute`."
+level = "advanced"
+code = ["examples/interview/rust_unsafe_memory_layout_qa_heap_strings_numbers.rs"]
+
+[[sections]]
+heading = "What is in it"
+body = """
+Where a value lives decides what it costs. The first questions place values on the stack or the heap and count the copies a growing `Vec` makes, so the amortised bound is checked, not just claimed.
+
+Then the numbers. A `String` is UTF-8 bytes, so length and characters differ. Overflow panics in debug builds and wraps in release, `as` truncates or saturates without a word, and `to_bits` or `from_le_bytes` do what people reach for `transmute` to do.
+
+- **Q6.** Stack vs heap: where does each value live? [Easy] [asked: very common]
+- **Q7.** How does `Vec` grow, and why is `push` amortised O(1)? [Medium] [asked: very common]
+- **Q8.** Why is `String` UTF-8, and what are bytes vs chars vs graphemes? [Medium] [asked: very common]
+- **Q9.** What happens on integer overflow (debug vs release)? [Easy] [asked: very common]
+- **Q10.** What are the pitfalls of `as` casts? [Medium] [asked: common]
+- **Q11.** Why is `transmute` dangerous and what replaces it? [Hard] [asked: common]
+"""
+
+[[sections]]
+heading = "The whole set"
+body = """
+These questions are one part of a set. Read the parts in this order:
+
+- Q1-Q5: [Rust unsafe and memory layout questions: unsafe, pointers and layout](/cookbook/p/rust-unsafe-memory-layout-qa)
+- Q6-Q11: this page
+- Q12-Q17: [Rust unsafe and memory layout questions: Pin, Drop, statics and FFI](/cookbook/p/rust-unsafe-memory-layout-qa-pin-drop-ffi)
+"""
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+<ul class="cb-g-uses"><li>interview preparation</li><li>reasoning about allocation, overflow and <code>as</code> casts</li><li>reviewing code that reinterprets bytes</li></ul>
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>sizing buffers with <code>with_capacity</code></li><li>byte vs char handling in text code</li><li>checked and wrapping arithmetic</li><li><code>to_bits</code> and <code>from_le_bytes</code> instead of <code>transmute</code></li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<https://www.techinterview.org/post/3233460429/rust-interview-questions/>
+"""
+
+[[sources]]
+title = "techinterview.org/post/3233460429/rust-interview-questions"
+url = "https://www.techinterview.org/post/3233460429/rust-interview-questions/"

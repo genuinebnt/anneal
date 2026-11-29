@@ -1,0 +1,16 @@
+[package]
+name = "cb-filtered-ann-hybrid-search"
+version = "0.1.0"
+edition = "2024"
+description = "Filtered ANN (pre / post / in-filter plans behind a calibrated selectivity planner) and hybrid BM25 + vector search fused with RRF, on seeded synthetic data (std only)."
+publish = false
+
+[lib]
+name = "filtered_ann_hybrid_search"
+
+# This crate was split from the single example file examples/search_vectors/filtered_ann_hybrid_search.rs. The
+# cookbook's tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the
+# page's address stay the same.
+[package.metadata.cookbook]
+example = "filtered_ann_hybrid_search"
+chapter = "search_vectors"

@@ -3,7 +3,7 @@ module = "Crates and tooling"
 module_order = 3
 chapter = "Application crates"
 chapter_order = 2
-order = 131
+order = 135
 kind = "recipe"
 lede = "Extractors, errors, timeouts, redirects, retries, streaming, multipart, cookies"
 level = "intermediate"
@@ -48,7 +48,7 @@ body = """
 [[sections]]
 heading = "Further reading"
 body = """
-<ul class="cb-g-reading"><li><a href="https://docs.rs/axum/latest/axum/extract/index.html" target="_blank" rel="noreferrer">https://docs.rs/axum/latest/axum/extract/index.html</a></li><li><a href="https://docs.rs/axum/latest/axum/error_handling/index.html" target="_blank" rel="noreferrer">https://docs.rs/axum/latest/axum/error_handling/index.html</a></li><li>see also examples/web/http_client_resilience.rs</li></ul>
+<ul class="cb-g-reading"><li><a href="https://docs.rs/axum/latest/axum/extract/index.html" target="_blank" rel="noreferrer">https://docs.rs/axum/latest/axum/extract/index.html</a></li><li><a href="https://docs.rs/axum/latest/axum/error_handling/index.html" target="_blank" rel="noreferrer">https://docs.rs/axum/latest/axum/error_handling/index.html</a></li><li>see also crates/cb-http-client-resilience</li></ul>
 """
 
 [[sources]]

@@ -1,0 +1,16 @@
+[package]
+name = "cb-two-phase-commit"
+version = "0.1.0"
+edition = "2024"
+description = "Atomic commit: two-phase commit with write-ahead logs, crash points at every step, recovery, blocking and cooperative termination, presumed abort and presumed commit, and a 3PC model that splits under a partition (std only)."
+publish = false
+
+[lib]
+name = "two_phase_commit"
+
+# This crate was split from the single example file examples/distributed/two_phase_commit.rs. The cookbook's tools
+# (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's address
+# stay the same.
+[package.metadata.cookbook]
+example = "two_phase_commit"
+chapter = "distributed"

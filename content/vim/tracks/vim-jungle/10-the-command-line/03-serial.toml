@@ -222,7 +222,7 @@ par = ': "v/list/d" <CR>'
 [[rep]]
 drill = ':norm'
 goal = 'Add `// TODO` at the end of every line with `and`.'
-source = 'cookbook/examples/dev_tools/metrics_prometheus_histograms_load_testing.rs:989'
+source = 'cookbook/crates/cb-metrics-prometheus-histograms-load-testing/src/main.rs:6'
 start = '''
 fn main() {
     println!("== 1. quantiles: sketch vs fixed buckets ==");

@@ -1,0 +1,54 @@
+title = "Reductions: 2-SAT by SCC, assignment by Hungarian and min-cost flow"
+module = "Data structures and algorithms"
+module_order = 5
+chapter = "Dynamic programming, greedy and search"
+chapter_order = 5
+order = 229
+kind = "recipe"
+lede = "Either/or constraints as 2-SAT on an implication graph solved by strongly connected components, and the assignment problem by the Hungarian algorithm and by min-cost flow."
+level = "advanced"
+code = ["examples/algorithms/problem_modeling_reductions_two_sat_and_assignment.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+"Either x or y" constraints look like a search problem. They are a graph problem: each clause gives two implications, and the formula is satisfiable exactly when no variable shares a strongly connected component with its negation.
+
+"Match n workers to n jobs at least total cost" is the assignment problem. The Hungarian algorithm solves it in O(n&#94;3), and so does min-cost flow on the bipartite graph.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>2-SAT in constraint solving, layout and configuration problems</li><li>2-SAT as the polynomial base case inside SAT solvers</li><li>matching workers to jobs</li><li>tracking (matching detections between video frames) and resource allocation</li></ul>
+"""
+
+[[sections]]
+heading = "What it is"
+body = """
+Skiena's central advice (The Algorithm Design Manual, ch. 10 "modeling" and the catalog): you rarely invent an algorithm. You **recognise** the problem as a known one in disguise and reduce to it. Each section states the reduction, solves it with a small re-implemented classic, and checks the answer against an independent oracle or a known result.
+
+(b) **2-SAT** -> implication graph -> strongly connected components, by an iterative Tarjan. Verified against brute force on 1000 random formulas, and every satisfying assignment is checked.
+
+(c) **Assignment** -> min-cost bipartite matching: the Hungarian algorithm (O(n&#94;3), potentials) and min-cost flow by successive shortest paths. Both equal brute force over all permutations for n &lt;= 8, and agree with each other at n = 150.
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The reductions set** has eight lettered sections, (a) to (h), and a mini catalog, in four files. A note such as "(c)" means that section, in whichever page holds it: <a href="/cookbook/p/problem-modeling-reductions">puzzles as shortest paths</a> · <b>2-SAT and assignment</b> · <a href="/cookbook/p/problem-modeling-reductions-bipartite-and-scheduling">bipartite graphs and scheduling</a> · <a href="/cookbook/p/problem-modeling-reductions-steiner-kadane-and-sorting">Steiner, Kadane, sorting and the catalog</a>.
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li>The Algorithm Design Manual (Skiena), chapter 10 "How to Design Algorithms" / "Modeling", the war stories, and the catalog of algorithmic problems (Part II)</li><li><a href="https://en.wikipedia.org/wiki/2-satisfiability" target="_blank" rel="noreferrer">https://en.wikipedia.org/wiki/2-satisfiability</a></li><li><a href="https://en.wikipedia.org/wiki/Hungarian_algorithm" target="_blank" rel="noreferrer">https://en.wikipedia.org/wiki/Hungarian_algorithm</a></li></ul>
+"""
+
+[[sources]]
+title = "en.wikipedia.org/wiki/2-satisfiability"
+url = "https://en.wikipedia.org/wiki/2-satisfiability"
+
+[[sources]]
+title = "en.wikipedia.org/wiki/Hungarian_algorithm"
+url = "https://en.wikipedia.org/wiki/Hungarian_algorithm"

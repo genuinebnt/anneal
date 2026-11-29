@@ -11,7 +11,7 @@ Use this when you have a real project in front of you. For each stage: **attempt
 | # | Recipe | Why here |
 |---|---|---|
 | 1.1 | [`serde_defaults`](../../examples/encoding_compression/serde_defaults.rs) · simple | Optional fields and defaults. |
-| 1.2 | [`serde_custom`](../../examples/encoding_compression/serde_custom.rs) · advanced | Custom (de)serialisation. |
+| 1.2 | [`serde_custom`](../../crates/cb-serde-custom/) · advanced | Custom (de)serialisation. |
 | 1.3 | [`error_enum`](../../examples/errors/error_enum.rs) · simple | Typed errors. |
 | 1.4 | [`clap_cli`](../../examples/dev_tools/clap_cli.rs) · intermediate | A CLI with exit codes. |
 | 1.5 | [`diagnostics_spans`](../../examples/errors/diagnostics_spans.rs) · intermediate | Pointing at the bad token. |

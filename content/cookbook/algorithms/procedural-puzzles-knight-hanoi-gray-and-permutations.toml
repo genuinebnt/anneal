@@ -1,0 +1,36 @@
+title = "Knight's tours, Hanoi, Gray codes and permutations"
+module = "Data structures and algorithms"
+module_order = 5
+chapter = "Dynamic programming, greedy and search"
+chapter_order = 5
+order = 238
+kind = "recipe"
+lede = "Knight's tours by Warnsdorff's rule, the towers of Hanoi, Gray codes, and permutation and combination generators, each checked against its defining property."
+level = "advanced"
+code = ["examples/algorithms/procedural_puzzles_knight_hanoi_gray_and_permutations.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+Four small combinatorial generators. Warnsdorff's rule finds a knight's tour by always moving to the square with the fewest onward moves. Hanoi moves n disks in 2&#94;n - 1 moves. A Gray code lists every n-bit number so that neighbours differ in one bit. Heap's algorithm lists every permutation with one swap per step, and Gosper's hack steps through the k-subsets of n as bitmasks.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>enumerating permutations/subsets in brute-force search</li><li>Gray codes in rotary encoders and Karnaugh maps</li><li>heuristic search with a fewest-choices-first rule</li></ul>
+"""
+
+[[sections]]
+heading = "What it is"
+body = """
+Each section is a small, classic algorithm with a **self-check** that does not trust the algorithm, and each draws its result as an ASCII picture.
+
+Knight's tours are re-walked square by square. Hanoi moves are replayed and checked legal; Gray codes are checked single-bit, cyclic, bijective and invertible; Heap's algorithm and lexicographic next-permutation must produce the same n! permutations; Gosper's hack must count C(n, k).
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The puzzle set** has nine numbered sections in four files. A note such as "section 4" means that section, in whichever page holds it: <a href="/cookbook/p/procedural-puzzles">mazes</a> · <a href="/cookbook/p/procedural-puzzles-sudoku-and-queens">Sudoku and N-queens</a> · <a href="/cookbook/p/procedural-puzzles-wfc-and-islands">wave function collapse and islands</a> · <b>knight's tours, Hanoi, Gray codes and permutations</b>.
+"""

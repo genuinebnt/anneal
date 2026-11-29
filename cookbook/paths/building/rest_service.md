@@ -24,7 +24,7 @@ Use this when you have a real project in front of you. For each stage: **attempt
 | 2.1 | [`rest_api_patterns`](../../crates/cb-rest-api-patterns/) · advanced | Pagination, filtering. |
 | 2.2 | [`axum_idempotency`](../../examples/web/axum_idempotency.rs) · intermediate | Retries. |
 | 2.3 | [`http_caching_conditional`](../../crates/cb-http-caching-conditional/) · advanced | ETags. |
-| 2.4 | [`cors_security_headers`](../../examples/web/cors_security_headers.rs) · intermediate | Headers. |
+| 2.4 | [`cors_security_headers`](../../crates/cb-cors-security-headers/) · intermediate | Headers. |
 | 2.5 | [`axum_sse_replay`](../../examples/web/axum_sse_replay.rs) · intermediate | Streaming. |
 
 ### Step 3: Security
@@ -46,7 +46,7 @@ Use this when you have a real project in front of you. For each stage: **attempt
 
 | # | Recipe | Why here |
 |---|---|---|
-| 4.1 | [`http_client_resilience`](../../examples/web/http_client_resilience.rs) · advanced | Timeouts, retries. |
+| 4.1 | [`http_client_resilience`](../../crates/cb-http-client-resilience/) · advanced | Timeouts, retries. |
 | 4.2 | [`retry_backoff_jitter`](../../examples/distributed/retry_backoff_jitter.rs) · simple | Backoff. |
 | 4.3 | [`token_bucket`](../../examples/distributed/token_bucket.rs) · intermediate | Limit. |
 | 4.4 | [`rate_limiter_lab`](../../crates/cb-rate-limiter-lab/) · capstone | Compare limiters. |

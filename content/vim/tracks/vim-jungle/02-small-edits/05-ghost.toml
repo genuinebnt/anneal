@@ -324,7 +324,7 @@ par = 'b k l l l x b b b j x'
 [[rep]]
 drill = 'O'
 goal = 'Add the line `// FIXME: handle errors` above lines 5 and 7, at the same indent.'
-source = 'cookbook/examples/networking/tcp_congestion_control_sim.rs:425'
+source = 'cookbook/crates/cb-tcp-congestion-control-sim/src/sim.rs:193'
 start = '''
 fn arm_timer(&mut self, f: usize) {
     let fl = &mut self.flows[f];

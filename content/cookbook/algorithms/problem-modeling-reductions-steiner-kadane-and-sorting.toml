@@ -1,0 +1,52 @@
+title = "Reductions: Steiner trees, Kadane, sorting and a catalog"
+module = "Data structures and algorithms"
+module_order = 5
+chapter = "Dynamic programming, greedy and search"
+chapter_order = 5
+order = 231
+kind = "recipe"
+lede = "The Steiner tree heuristic against the exact Dreyfus-Wagner DP, Kadane in one and two dimensions, problems that reduce to sorting, and a catalog of \"if you see X, think Y\"."
+level = "advanced"
+code = ["examples/algorithms/problem_modeling_reductions_steiner_kadane_and_sorting.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+Three more disguises. Connecting some points cheaply, with extra hubs allowed, is a Steiner tree. The best rectangle in a matrix is Kadane's maximum subarray once you fix two rows and collapse the columns. Duplicates, closest pairs and anagram groups all become easy after a sort.
+
+The page ends with the set's mini catalog: a table from the shape of a problem to the classic that solves it.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>Steiner trees in network and VLSI routing</li><li>Kadane in signal and time-series analysis</li><li>the 2-D form of Kadane in image processing</li><li>sorting as the first step of duplicate detection and grouping</li></ul>
+"""
+
+[[sections]]
+heading = "What it is"
+body = """
+Skiena's central advice (The Algorithm Design Manual, ch. 10 "modeling" and the catalog): you rarely invent an algorithm. You **recognise** the problem as a known one in disguise and reduce to it. Each section states the reduction, solves it with a small re-implemented classic, and checks the answer against an independent oracle or a known result.
+
+(f) **Steiner tree**: the metric-closure MST heuristic (a 2-approximation, bound 2(1 - 1/t)) against the exact Dreyfus-Wagner DP on 150 graphs.
+
+(g) **Maximum subarray** (Kadane) against an O(n&#94;2) brute force, and its 2-D version by reduction against an O(r&#94;2 c&#94;2) brute force.
+
+(h) **Reduce to sorting**: element uniqueness, closest pair on a line, and anagram groups, where the sorted-letters key and the letter-count key must give the same groups.
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The reductions set** has eight lettered sections, (a) to (h), and a mini catalog, in four files. A note such as "(c)" means that section, in whichever page holds it: <a href="/cookbook/p/problem-modeling-reductions">puzzles as shortest paths</a> · <a href="/cookbook/p/problem-modeling-reductions-two-sat-and-assignment">2-SAT and assignment</a> · <a href="/cookbook/p/problem-modeling-reductions-bipartite-and-scheduling">bipartite graphs and scheduling</a> · <b>Steiner, Kadane, sorting and the catalog</b>.
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li>The Algorithm Design Manual (Skiena), chapter 10 "How to Design Algorithms" / "Modeling", the war stories, and the catalog of algorithmic problems (Part II)</li><li>The Art of Computer Programming Vol 3 (Sorting and Searching), 5 "Sorting" (everything that sorts as a subroutine)</li><li><a href="https://en.wikipedia.org/wiki/Steiner_tree_problem" target="_blank" rel="noreferrer">https://en.wikipedia.org/wiki/Steiner_tree_problem</a></li></ul>
+"""
+
+[[sources]]
+title = "en.wikipedia.org/wiki/Steiner_tree_problem"
+url = "https://en.wikipedia.org/wiki/Steiner_tree_problem"

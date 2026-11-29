@@ -325,7 +325,7 @@ par = 'G $'
 [[rep]]
 drill = '0^$'
 goal = 'Onto `struct`.'
-source = 'cookbook/examples/compilers_runtimes/alias_analysis_points_to.rs:408'
+source = 'cookbook/crates/cb-alias-analysis-points-to/src/andersen.rs:10'
 start = '''
 // ---------------------------------------------------------------- Andersen
 #[derive(Default, Clone, Copy)]

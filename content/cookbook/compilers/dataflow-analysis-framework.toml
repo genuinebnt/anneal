@@ -3,11 +3,11 @@ module = "Compilers and languages"
 module_order = 12
 chapter = "Middle end and analysis"
 chapter_order = 5
-order = 656
+order = 674
 kind = "recipe"
 lede = "a generic monotone dataflow framework (lattice + transfer + worklist) with six classic analyses."
 level = "intermediate"
-code = ["examples/compilers_runtimes/dataflow_analysis_framework.rs"]
+code = ["crates/cb-dataflow-analysis-framework/src/lib.rs", "crates/cb-dataflow-analysis-framework/src/main.rs", "crates/cb-dataflow-analysis-framework/README.md", "crates/cb-dataflow-analysis-framework/Cargo.toml", "crates/cb-dataflow-analysis-framework/src/ir.rs", "crates/cb-dataflow-analysis-framework/src/parser.rs", "crates/cb-dataflow-analysis-framework/src/framework.rs", "crates/cb-dataflow-analysis-framework/src/analyses/mod.rs", "crates/cb-dataflow-analysis-framework/src/analyses/reaching_defs.rs", "crates/cb-dataflow-analysis-framework/src/analyses/liveness.rs", "crates/cb-dataflow-analysis-framework/src/analyses/exprs.rs", "crates/cb-dataflow-analysis-framework/src/analyses/const_prop.rs", "crates/cb-dataflow-analysis-framework/src/analyses/sign.rs", "crates/cb-dataflow-analysis-framework/src/checks/mod.rs", "crates/cb-dataflow-analysis-framework/src/checks/demo.rs", "crates/cb-dataflow-analysis-framework/src/checks/soundness.rs", "crates/cb-dataflow-analysis-framework/src/checks/generate.rs", "crates/cb-dataflow-analysis-framework/src/checks/battery.rs", "crates/cb-dataflow-analysis-framework/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

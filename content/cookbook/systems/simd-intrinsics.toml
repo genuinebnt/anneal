@@ -3,11 +3,11 @@ module = "Performance and systems"
 module_order = 7
 chapter = "Measuring and CPU performance"
 chapter_order = 1
-order = 298
+order = 316
 kind = "recipe"
 lede = "NEON and SSE2/AVX2 kernels, runtime dispatch, and tail handling."
 level = "advanced"
-code = ["examples/perf/simd_intrinsics.rs"]
+code = ["crates/cb-simd-intrinsics/src/lib.rs", "crates/cb-simd-intrinsics/src/main.rs", "crates/cb-simd-intrinsics/README.md", "crates/cb-simd-intrinsics/Cargo.toml", "crates/cb-simd-intrinsics/src/scalar.rs", "crates/cb-simd-intrinsics/src/portable.rs", "crates/cb-simd-intrinsics/src/neon.rs", "crates/cb-simd-intrinsics/src/sse2.rs", "crates/cb-simd-intrinsics/src/avx2.rs", "crates/cb-simd-intrinsics/src/dispatch.rs", "crates/cb-simd-intrinsics/src/utf8.rs", "crates/cb-simd-intrinsics/src/checks.rs", "crates/cb-simd-intrinsics/src/bench.rs", "crates/cb-simd-intrinsics/tests/checks.rs", "crates/cb-simd-intrinsics/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"
@@ -47,7 +47,7 @@ heading = "Design notes"
 body = """
 `std::simd` (portable SIMD): **observed** on this machine (rustc 1.98.1 stable): `use std::simd::f32x4;` fails with `E0658 use of unstable library feature portable_simd` (tracking issue 86656).
 
-So on stable you either use `std::arch` per ISA (this file), write auto-vectorisable code (the `portable` variant), or use crates: `wide` (stable portable vector types), `pulp` (safe runtime-dispatched SIMD closures) and `memchr` (production byte search with exactly these NEON/SSE2/AVX2 kernels plus Teddy multi-pattern search).
+So on stable you either use `std::arch` per ISA (this crate), write auto-vectorisable code (the `portable` variant), or use crates: `wide` (stable portable vector types), `pulp` (safe runtime-dispatched SIMD closures) and `memchr` (production byte search with exactly these NEON/SSE2/AVX2 kernels plus Teddy multi-pattern search).
 
 **Honest result** (Apple M4 Pro): LLVM already auto-vectorises the plain `scalar` sum_u8, max_u8, popcount and sat_add (they are memory-bound, &#126;1.0-1.6x for **neon**), so intrinsics buy nothing there; they win big (7-30x) where the loop has an early exit (find_byte, ascii_prefix), a compare+count pattern (count_byte) or a float reduction (sum_f32, dot_f32).
 

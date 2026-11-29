@@ -1,0 +1,16 @@
+[package]
+name = "cb-paxos-basic-and-multi"
+version = "0.1.0"
+edition = "2024"
+description = "Paxos in a deterministic simulation: single-decree safety under chaos, acceptors with amnesia caught, dueling-proposer livelock, and a Multi-Paxos replicated log with recovery and no-op hole filling (std only)."
+publish = false
+
+[lib]
+name = "paxos_basic_and_multi"
+
+# This crate was split from the single example file examples/distributed/paxos_basic_and_multi.rs. The cookbook's tools
+# (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's address
+# stay the same.
+[package.metadata.cookbook]
+example = "paxos_basic_and_multi"
+chapter = "distributed"

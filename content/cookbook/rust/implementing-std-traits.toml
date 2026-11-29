@@ -12,13 +12,13 @@ code = ["examples/language/implementing_std_traits.rs"]
 [[sections]]
 heading = "Where you would use it"
 body = """
-<ul class="cb-g-uses"><li>library types</li><li>newtypes</li><li>domain values</li><li>small collections</li></ul>
+<ul class="cb-g-uses"><li>library types</li><li>small collections</li><li>containers shared across threads</li></ul>
 """
 
 [[sections]]
 heading = "What it is"
 body = """
-a tour of the std traits you implement by hand (not derive), each with a law or consistency test: collections (`FromIterator`, `Extend`, three `IntoIterator` impls, `Index`, `Deref`), keys (`Eq`/`Hash`/`Borrow`), ordering (`Ord` and floats), formatting (`Display` flags, `Debug` builders), conversions (`From`/`TryFrom`/`FromStr`), lifecycle (`Drop`, `Clone`/`Copy`), iterators (`size_hint`, `DoubleEndedIterator`, `ExactSizeIterator`), errors (`source`), operators (`Add`/`Sum`/`Product`), and I/O (`Read`/`Write`).
+a tour of the std traits you implement by hand (not derive), each with a law or consistency test. This first part covers collections (`FromIterator`, `Extend`, three `IntoIterator` impls, `Index`, `Deref`), the auto traits (`Send`/`Sync`), and a checklist of which traits your type should implement.
 """
 
 [[sections]]
@@ -34,9 +34,21 @@ every section prints a line and asserts the law, including seeded random tests (
 """
 
 [[sections]]
+heading = "The whole tour"
+body = """
+The tour of the std traits has five parts. Each one runs on its own:
+
+- Part 1: this page (collections, Index, Send and Sync, and the checklist)
+- Part 2: [keys and ordering](/cookbook/p/implementing-std-traits-keys-and-ordering)
+- Part 3: [formatting and conversions](/cookbook/p/implementing-std-traits-formatting-and-conversions)
+- Part 4: [lifecycle and iterators](/cookbook/p/implementing-std-traits-lifecycle-and-iterators)
+- Part 5: [operators and I/O](/cookbook/p/implementing-std-traits-operators-and-io)
+"""
+
+[[sections]]
 heading = "Common uses"
 body = """
-<ul class="cb-g-uses"><li>sorted/unique collections</li><li>case-insensitive map keys (HTTP headers, identifiers)</li><li>numeric newtypes (money, units)</li><li>colour/version/id values with a text form</li><li>in-memory buffers for tests</li><li>error chains in CLIs</li></ul>
+<ul class="cb-g-uses"><li>sorted/unique collections</li><li>matrices and grids indexed as <code>m[(row, col)]</code></li><li>collections shared across threads behind <code>Arc&lt;Mutex&lt;_&gt;&gt;</code></li></ul>
 """
 
 [[sections]]
@@ -44,9 +56,7 @@ heading = "Further reading"
 body = """
 The Rust API Guidelines, Interoperability <https://rust-lang.github.io/api-guidelines/interoperability.html>
 
-<ul class="cb-g-reading"><li>std::ops::Index <a href="https://doc.rust-lang.org/std/ops/trait.Index.html" target="_blank" rel="noreferrer">https://doc.rust-lang.org/std/ops/trait.Index.html</a></li><li>The Rust Book ch.15 (Deref, Drop)</li></ul>
-
-std::borrow::Borrow <https://doc.rust-lang.org/std/borrow/trait.Borrow.html> (the Hash/Eq contract)
+<ul class="cb-g-reading"><li>std::ops::Index <a href="https://doc.rust-lang.org/std/ops/trait.Index.html" target="_blank" rel="noreferrer">https://doc.rust-lang.org/std/ops/trait.Index.html</a></li><li>The Rust Book ch.15 (Deref)</li></ul>
 """
 
 [[sources]]
@@ -56,7 +66,3 @@ url = "https://rust-lang.github.io/api-guidelines/interoperability.html"
 [[sources]]
 title = "doc.rust-lang.org/std/ops/trait.Index.html"
 url = "https://doc.rust-lang.org/std/ops/trait.Index.html"
-
-[[sources]]
-title = "doc.rust-lang.org/std/borrow/trait.Borrow.html"
-url = "https://doc.rust-lang.org/std/borrow/trait.Borrow.html"

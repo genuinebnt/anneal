@@ -4,17 +4,17 @@ Ordered simple -> intermediate -> advanced (then alphabetical). Skim `Use in:` a
 
 | # | Recipe | Level | What it is |
 |---|---|---|---|
-| 1 | [`dataflow_analysis_framework`](../../examples/compilers_runtimes/dataflow_analysis_framework.rs) | intermediate | a generic monotone dataflow framework (lattice + transfer + worklist) with six classic analyses. |
-| 2 | [`lambda_calculus_toolkit`](../../examples/compilers_runtimes/lambda_calculus_toolkit.rs) | intermediate | untyped lambda calculus toolkit: substitution, de Bruijn, reduction strategies, Church/Scott encodings, SKI. |
+| 1 | [`dataflow_analysis_framework`](../../crates/cb-dataflow-analysis-framework/) | intermediate | a generic monotone dataflow framework (lattice + transfer + worklist) with six classic analyses. |
+| 2 | [`lambda_calculus_toolkit`](../../crates/cb-lambda-calculus-toolkit/) | intermediate | untyped lambda calculus toolkit: substitution, de Bruijn, reduction strategies, Church/Scott encodings, SKI. |
 | 3 | [`loop_optimizations`](../../crates/cb-loop-optimizations/) | intermediate | loop optimisations on a CFG IR: natural loops, LICM, strength reduction, unrolling, bounds-check hoisting, plus dependence-driven interchange / fusion / fission. |
-| 4 | [`pattern_match_compilation_decision_trees`](../../examples/compilers_runtimes/pattern_match_compilation_decision_trees.rs) | intermediate | compiling pattern matching: decision trees, backtracking automata, sharing, exhaustiveness and redundancy. |
+| 4 | [`pattern_match_compilation_decision_trees`](../../crates/cb-pattern-match-compilation-decision-trees/) | intermediate | compiling pattern matching: decision trees, backtracking automata, sharing, exhaustiveness and redundancy. |
 | 5 | [`abstract_interpretation_intervals`](../../crates/cb-abstract-interpretation-intervals/) | advanced | abstract interpretation: interval, sign, parity and reduced-product domains, widening/narrowing, difference bounds. |
 | 6 | [`algebraic_effects_handlers`](../../crates/cb-algebraic-effects-handlers/) | advanced | algebraic effects and handlers, three ways: CPS with delimited continuations, a free monad, and a stack machine. |
-| 7 | [`alias_analysis_points_to`](../../examples/compilers_runtimes/alias_analysis_points_to.rs) | advanced | pointer / alias analysis: Andersen (inclusion), Steensgaard (unification), field, flow and context sensitivity. |
+| 7 | [`alias_analysis_points_to`](../../crates/cb-alias-analysis-points-to/) | advanced | pointer / alias analysis: Andersen (inclusion), Steensgaard (unification), field, flow and context sensitivity. |
 | 8 | [`cps_closure_conversion_lambda_lifting`](../../crates/cb-cps-closure-conversion-lambda-lifting/) | advanced | ANF, CPS (Plotkin and one-pass), defunctionalisation, closure conversion, lambda lifting and trampolines. |
-| 9 | [`dependent_types_nbe`](../../examples/compilers_runtimes/dependent_types_nbe.rs) | advanced | a tiny dependent type theory: normalisation by evaluation, bidirectional elaboration with holes, proofs by induction. |
+| 9 | [`dependent_types_nbe`](../../crates/cb-dependent-types-nbe/) | advanced | a tiny dependent type theory: normalisation by evaluation, bidirectional elaboration with holes, proofs by induction. |
 | 10 | [`egraph_equality_saturation`](../../crates/cb-egraph-equality-saturation/) | advanced | e-graphs and equality saturation (egg): hash-consed e-nodes, congruence closure with deferred rebuilding, e-matching, rewrite rules, a backoff scheduler, constant folding as an analysis, and cost-based extraction. |
-| 11 | [`hindley_milner_inference`](../../examples/compilers_runtimes/hindley_milner_inference.rs) | advanced | Hindley-Milner type inference with let-polymorphism, level-based generalisation and source-span errors. |
+| 11 | [`hindley_milner_inference`](../../crates/cb-hindley-milner-inference/) | advanced | Hindley-Milner type inference with let-polymorphism, level-based generalisation and source-span errors. |
 | 12 | [`parser_generators_lr_peg_earley`](../../crates/cb-parser-generators-lr-peg-earley/) | advanced | three general parsing techniques on the same grammars: packrat PEG, SLR(1) LR generator, Earley. |
 | 13 | [`ssa_register_allocation`](../../crates/cb-ssa-register-allocation/) | advanced | a mini compiler backend: CFG, dominators, SSA, optimisation, liveness, register allocation, out-of-SSA. |
 | 14 | [`symbolic_execution_smt_lite`](../../crates/cb-symbolic-execution-smt-lite/) | advanced | symbolic and concolic execution with a DPLL(T)-lite solver (boolean core + bounded linear-integer theory), state merging, bug finding and bounded proofs. |

@@ -11,7 +11,7 @@ Use this when you have a real project in front of you. For each stage: **attempt
 | # | Recipe | Why here |
 |---|---|---|
 | 1.1 | [`wal_append_log`](../../examples/os_and_storage/wal_append_log.rs) · advanced | Segments. |
-| 1.2 | [`kafka_log_model`](../../examples/distributed/kafka_log_model.rs) · advanced | Partitions, offsets, consumer groups. |
+| 1.2 | [`kafka_log_model`](../../crates/cb-kafka-log-model/) · advanced | Partitions, offsets, consumer groups. |
 | 1.3 | [`record_batch_codec`](../../examples/distributed/record_batch_codec.rs) · intermediate | Batch format. |
 | 1.4 | [`encodings_codecs`](../../examples/encoding_compression/encodings_codecs.rs) · intermediate | Varints. |
 
@@ -31,6 +31,6 @@ Use this when you have a real project in front of you. For each stage: **attempt
 
 | # | Recipe | Why here |
 |---|---|---|
-| 3.1 | [`raft_consensus`](../../examples/distributed/raft_consensus.rs) · advanced | Replicated log. |
+| 3.1 | [`raft_consensus`](../../crates/cb-raft-consensus/) · advanced | Replicated log. |
 | 3.2 | [`quorum_replication_dynamo`](../../examples/distributed/quorum_replication_dynamo.rs) · advanced | Quorums. |
 | 3.3 | [`consistent_hashing`](../../examples/distributed/consistent_hashing.rs) · intermediate | Partition placement. |

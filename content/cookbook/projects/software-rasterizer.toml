@@ -3,11 +3,11 @@ module = "Complete projects"
 module_order = 13
 chapter = "Graphics"
 chapter_order = 2
-order = 699
+order = 717
 kind = "recipe"
 lede = "Transforms, near-plane clipping, edge functions, z-buffer, shading, textures."
 level = "advanced"
-code = ["examples/graphics/software_rasterizer.rs"]
+code = ["crates/cb-software-rasterizer/src/lib.rs", "crates/cb-software-rasterizer/src/main.rs", "crates/cb-software-rasterizer/README.md", "crates/cb-software-rasterizer/Cargo.toml", "crates/cb-software-rasterizer/src/math.rs", "crates/cb-software-rasterizer/src/raster.rs", "crates/cb-software-rasterizer/src/texture.rs", "crates/cb-software-rasterizer/src/pipeline.rs", "crates/cb-software-rasterizer/src/mesh.rs", "crates/cb-software-rasterizer/src/image.rs", "crates/cb-software-rasterizer/src/corpus/mod.rs", "crates/cb-software-rasterizer/src/checks/coverage.rs", "crates/cb-software-rasterizer/src/checks/pipeline.rs", "crates/cb-software-rasterizer/src/checks/mod.rs", "crates/cb-software-rasterizer/src/demo.rs", "crates/cb-software-rasterizer/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

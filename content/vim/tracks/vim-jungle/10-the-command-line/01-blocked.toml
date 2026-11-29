@@ -14,7 +14,7 @@ why = 'One pattern at a time, four reps in a row, until the keys come without th
 [[rep]]
 drill = ':s'
 goal = 'Turn all 4 `_` on line 4 into `-`.'
-source = 'cookbook/examples/microservices/api_gateway_service_discovery.rs:37'
+source = 'cookbook/crates/cb-api-gateway-service-discovery/src/lib.rs:47'
 start = '''
 struct Rng(u64);
 impl Rng {

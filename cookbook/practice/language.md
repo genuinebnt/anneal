@@ -248,7 +248,7 @@ Put your attempts in a scratch crate (not in the recipe files) so the originals 
 
 ## implementing_std_traits
 **Prove you got it**
-1. `hash_demo` asserts `found_good == 100` but `found_bad < 100`. Predict why `BadCi` (case-insensitive `Eq` with a case-sensitive derived `Hash`) fails to find equal keys, and the fraction you would expect (hash buckets differ for `"KEY1"` vs `"key1"`).
+1. `hash_demo` (in part 2, `implementing_std_traits_keys_and_ordering.rs`) asserts `found_good == 100` but `found_bad < 100`. Predict why `BadCi` (case-insensitive `Eq` with a case-sensitive derived `Hash`) fails to find equal keys, and the fraction you would expect (hash buckets differ for `"KEY1"` vs `"key1"`).
 2. `index_demo` asserts `m.get(0, 3) == None` ("column 3 must not alias row 1 col 0") for a 3-column matrix. Predict what a naive `data[r*cols + c]` bounds check would return for `(0, 3)` and why the explicit column check is needed.
 
 **Try next**
@@ -258,7 +258,7 @@ Put your attempts in a scratch crate (not in the recipe files) so the originals 
 
 **Use it in:** library collection types and newtypes. Real: <https://github.com/rust-lang/rust/blob/master/library/alloc/src/vec/mod.rs>.
 
-**Pitfall:** `Hash`/`Eq`/`Borrow` disagreement, or `PartialOrd` not matching `Ord` (floats need `total_cmp`, see `ordering_demo`).
+**Pitfall:** `Hash`/`Eq`/`Borrow` disagreement, or `PartialOrd` not matching `Ord` (floats need `total_cmp`, see `ordering_demo` in `implementing_std_traits_keys_and_ordering.rs`).
 
 ---
 

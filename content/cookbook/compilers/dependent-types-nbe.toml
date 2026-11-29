@@ -3,11 +3,11 @@ module = "Compilers and languages"
 module_order = 12
 chapter = "Types and semantics"
 chapter_order = 4
-order = 645
+order = 663
 kind = "recipe"
 lede = "Normalisation by evaluation, bidirectional elaboration with holes, proofs by induction."
 level = "advanced"
-code = ["examples/compilers_runtimes/dependent_types_nbe.rs"]
+code = ["crates/cb-dependent-types-nbe/src/lib.rs", "crates/cb-dependent-types-nbe/src/main.rs", "crates/cb-dependent-types-nbe/README.md", "crates/cb-dependent-types-nbe/Cargo.toml", "crates/cb-dependent-types-nbe/src/core.rs", "crates/cb-dependent-types-nbe/src/nbe.rs", "crates/cb-dependent-types-nbe/src/parser.rs", "crates/cb-dependent-types-nbe/src/unify.rs", "crates/cb-dependent-types-nbe/src/elab.rs", "crates/cb-dependent-types-nbe/src/checks/mod.rs", "crates/cb-dependent-types-nbe/src/checks/naive.rs", "crates/cb-dependent-types-nbe/src/checks/generate.rs", "crates/cb-dependent-types-nbe/src/checks/programs.rs", "crates/cb-dependent-types-nbe/src/checks/differential.rs", "crates/cb-dependent-types-nbe/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

@@ -3,11 +3,11 @@ module = "Web, networking and security"
 module_order = 11
 chapter = "Networking and protocols"
 chapter_order = 3
-order = 566
+order = 584
 kind = "recipe"
 lede = "discrete-event simulation of TCP congestion control (Reno, NewReno, CUBIC, simplified BBR) over a drop-tail bottleneck"
 level = "advanced"
-code = ["examples/networking/tcp_congestion_control_sim.rs"]
+code = ["crates/cb-tcp-congestion-control-sim/src/lib.rs", "crates/cb-tcp-congestion-control-sim/src/main.rs", "crates/cb-tcp-congestion-control-sim/README.md", "crates/cb-tcp-congestion-control-sim/Cargo.toml", "crates/cb-tcp-congestion-control-sim/src/sim.rs", "crates/cb-tcp-congestion-control-sim/src/flow.rs", "crates/cb-tcp-congestion-control-sim/src/sender.rs", "crates/cb-tcp-congestion-control-sim/src/growth.rs", "crates/cb-tcp-congestion-control-sim/src/bbr.rs", "crates/cb-tcp-congestion-control-sim/src/report.rs", "crates/cb-tcp-congestion-control-sim/src/checks/mod.rs", "crates/cb-tcp-congestion-control-sim/src/checks/basics.rs", "crates/cb-tcp-congestion-control-sim/src/checks/algorithms.rs", "crates/cb-tcp-congestion-control-sim/src/checks/fairness.rs", "crates/cb-tcp-congestion-control-sim/tests/checks.rs", "crates/cb-tcp-congestion-control-sim/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"

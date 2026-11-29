@@ -1,0 +1,58 @@
+title = "Implementing std traits: lifecycle and iterators"
+module = "Rust language"
+module_order = 1
+chapter = "Types, traits and generics"
+chapter_order = 2
+order = 18
+kind = "recipe"
+lede = "The order Rust drops things in, `Clone` versus `Copy`, and an iterator with an exact `size_hint` that also runs backwards."
+level = "intermediate"
+code = ["examples/language/implementing_std_traits_lifecycle_and_iterators.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+<ul class="cb-g-uses"><li>types that own resources</li><li>handles and guards</li><li>custom iterators over your own data</li></ul>
+"""
+
+[[sections]]
+heading = "What it is"
+body = """
+part 4 of the std traits tour. Lifecycle: the order in which Rust drops tuples, vectors, struct fields and locals, and when a type may be `Copy` or only `Clone`. Iterators: an iterator with an exact `size_hint`, iterating from both ends, and `ExactSizeIterator` and `FusedIterator`.
+"""
+
+[[sections]]
+heading = "Why it matters"
+body = """
+drop order decides when locks are released and files are closed. A wrong `size_hint` or a broken double-ended iterator gives wrong answers to `collect`, `rev` and `enumerate`, not compile errors.
+"""
+
+[[sections]]
+heading = "How it works"
+body = """
+every section prints a line and asserts the law, including seeded random tests (xorshift, no deps).
+"""
+
+[[sections]]
+heading = "The whole tour"
+body = """
+The tour of the std traits has five parts. Each one runs on its own:
+
+- Part 1: [collections, Index, Send and Sync, and the checklist](/cookbook/p/implementing-std-traits)
+- Part 2: [keys and ordering](/cookbook/p/implementing-std-traits-keys-and-ordering)
+- Part 3: [formatting and conversions](/cookbook/p/implementing-std-traits-formatting-and-conversions)
+- Part 4: this page (lifecycle and iterators)
+- Part 5: [operators and I/O](/cookbook/p/implementing-std-traits-operators-and-io)
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>RAII guards and handles</li><li>counting clones</li><li>ranges and other custom iterators that work with <code>rev()</code>, <code>len()</code> and <code>enumerate().rev()</code></li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li>The Rust Book ch.15 (Drop)</li></ul>
+"""

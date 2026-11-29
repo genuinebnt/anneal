@@ -3,11 +3,11 @@ module = "Web, networking and security"
 module_order = 11
 chapter = "Authentication and web security"
 chapter_order = 2
-order = 554
+order = 572
 kind = "recipe"
 lede = "CORS from first principles, security headers, body limits, timeouts and Retry-After"
 level = "intermediate"
-code = ["examples/web/cors_security_headers.rs"]
+code = ["crates/cb-cors-security-headers/src/lib.rs", "crates/cb-cors-security-headers/src/main.rs", "crates/cb-cors-security-headers/README.md", "crates/cb-cors-security-headers/Cargo.toml", "crates/cb-cors-security-headers/src/transcript.rs", "crates/cb-cors-security-headers/src/app.rs", "crates/cb-cors-security-headers/src/cors.rs", "crates/cb-cors-security-headers/src/browser.rs", "crates/cb-cors-security-headers/src/hardening.rs", "crates/cb-cors-security-headers/src/checks/mod.rs", "crates/cb-cors-security-headers/src/checks/cors.rs", "crates/cb-cors-security-headers/src/checks/browser.rs", "crates/cb-cors-security-headers/src/checks/hardening.rs", "crates/cb-cors-security-headers/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

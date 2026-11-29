@@ -637,7 +637,7 @@ Choose between enums, generics and trait objects, then publish an API. *Core ser
 - **Trade-offs:** Trait bounds on impls vs on the struct. **Concepts:** operator overloading, const generics, trait design.
 - **After this:** you can make a type feel built in. **In projects:** numeric libraries.
 - **Required first:** nothing. **Helpful:** `iv-units-newtypes` (TRAIT 2). **Used again in:** `iv-bigint` (NUM 1), `iv-ray-intersection` (NUM 3).
-- **Cookbook:** similar `implementing-std-traits`, related `const-and-generics-advanced`, similar\* `implement-std-from-scratch-closures-and-operators` (its Q15 formats and multiplies a matrix). **Status:** to be written (partly practised by `l4-matrix-operators`, `l5-shape-typed-matrix`). **Runner:** gradable today.
+- **Cookbook:** similar `implementing-std-traits`, related `implementing-std-traits-operators-and-io`, related `implementing-std-traits-formatting-and-conversions`, related `const-and-generics-advanced`, similar\* `implement-std-from-scratch-closures-and-operators` (its Q15 formats and multiplies a matrix). **Status:** to be written (partly practised by `l4-matrix-operators`, `l5-shape-typed-matrix`). **Runner:** gradable today.
 
 #### TRAIT 4. A type map and property bag
 
@@ -5904,7 +5904,7 @@ Recursion, backtracking, then remembering answers. *Algorithm series, 6 parts, a
 - **After this:** you can solve constraint puzzles. **In projects:** scheduling.
 - **Required first:** `iv-alg-config-matrix` (REC 3). **Used again in:** `iv-alg-memo-resolver` (REC 6).
 - <details><summary>Links hidden until asked</summary>used again in: `iv-alg-co-bt-bitset` (COMBO 8)</details>
-- **Cookbook:** similar `backtracking-branch-bound`, related `procedural-puzzles`. **Status:** to be written. **Runner:** gradable today.
+- **Cookbook:** similar `backtracking-branch-bound`, related `procedural-puzzles-sudoku-and-queens`. **Status:** to be written. **Runner:** gradable today.
 
 #### REC 5. From recursion to a table
 
@@ -5995,7 +5995,7 @@ Representation first, then traversal, order, paths and structure. *Algorithm ser
 - **After this:** you can order builds and migrations. **In projects:** build systems.
 - **Required first:** `iv-alg-reach` (GRAPH 2). **Used again in:** `iv-lin-recompute` (LIN 8), `iv-alg-scc` (GRAPH 6).
 - <details><summary>Links hidden until asked</summary>used again in: `iv-spreadsheet` (PAT 15), `iv-ssa-regalloc` (LANG 12), `iv-serializability-checker` (TXN 2), `iv-lock-manager` (TXN 4), `iv-mon-lockdep` (MON 6), `iv-alg-co-dag-dp` (COMBO 4)</details>
-- **Cookbook:** related `graphs-and-union-find-questions` (union-find only; topological order is left out on purpose), related `problem-modeling-reductions`. **Status:** to be written. **Runner:** gradable today.
+- **Cookbook:** related `graphs-and-union-find-questions` (union-find only; topological order is left out on purpose), related `problem-modeling-reductions-two-sat-and-assignment` (SCC). **Status:** to be written. **Runner:** gradable today.
 
 #### GRAPH 5. Cheapest replication routes
 

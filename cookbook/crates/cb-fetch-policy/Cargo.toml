@@ -1,0 +1,20 @@
+[package]
+name = "cb-fetch-policy"
+version = "0.1.0"
+edition = "2024"
+description = "Control what a program may fetch: strict address text, a list of allowed origins, every resolved address checked, a client pinned to those addresses, redirects by hand, and limits on bytes and total time, tested with a fake resolver and local servers."
+publish = false
+
+[lib]
+name = "fetch_policy"
+
+[dependencies]
+reqwest = { version = "0.12", default-features = false }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "io-util", "net", "process"] }
+
+# This crate was split from the single example file examples/web/fetch_policy.rs. The cookbook's tools
+# (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's address
+# stay the same.
+[package.metadata.cookbook]
+example = "fetch_policy"
+chapter = "web"

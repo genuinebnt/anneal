@@ -3,11 +3,11 @@ module = "Search and vectors"
 module_order = 9
 chapter = "Vector search"
 chapter_order = 2
-order = 496
+order = 514
 kind = "recipe"
 lede = "Scalar, multi-accumulator, autovectorised, AVX2/FMA and NEON, f16/bf16/i8 storage."
 level = "intermediate"
-code = ["examples/search_vectors/vector_distance_kernels_simd.rs"]
+code = ["crates/cb-vector-distance-kernels-simd/src/lib.rs", "crates/cb-vector-distance-kernels-simd/src/main.rs", "crates/cb-vector-distance-kernels-simd/README.md", "crates/cb-vector-distance-kernels-simd/Cargo.toml", "crates/cb-vector-distance-kernels-simd/src/portable.rs", "crates/cb-vector-distance-kernels-simd/src/arm.rs", "crates/cb-vector-distance-kernels-simd/src/x86.rs", "crates/cb-vector-distance-kernels-simd/src/dispatch.rs", "crates/cb-vector-distance-kernels-simd/src/storage.rs", "crates/cb-vector-distance-kernels-simd/src/batch.rs", "crates/cb-vector-distance-kernels-simd/src/bench.rs", "crates/cb-vector-distance-kernels-simd/src/checks/support.rs", "crates/cb-vector-distance-kernels-simd/src/checks/float.rs", "crates/cb-vector-distance-kernels-simd/src/checks/storage.rs", "crates/cb-vector-distance-kernels-simd/src/checks/batch.rs", "crates/cb-vector-distance-kernels-simd/src/checks/mod.rs", "crates/cb-vector-distance-kernels-simd/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

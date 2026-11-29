@@ -1,0 +1,53 @@
+title = "Monte Carlo checks: Miller-Rabin and Freivalds"
+module = "Data structures and algorithms"
+module_order = 5
+chapter = "Sorting, strings, bits and theory"
+chapter_order = 6
+order = 264
+kind = "recipe"
+lede = "Two Monte Carlo tests whose error you can count: Miller-Rabin primality, with its strong liars counted exactly, and Freivalds' check of a matrix product."
+level = "advanced"
+code = ["examples/algorithms/approximation_randomized_algorithms_miller_rabin_and_freivalds.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+Sometimes checking an answer is much cheaper than computing it, if you accept a tiny chance of being fooled. Miller-Rabin says "probably prime" after a few modular powers. Freivalds checks a matrix product in O(n&#94;2) instead of recomputing it in O(n&#94;3).
+
+Each round can be fooled with probability at most a quarter or a half. Repeat k rounds and the chance falls to 4&#94;-k or 2&#94;-k.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>cryptographic prime generation (Miller-Rabin)</li><li>verifying big matrix products or pipelines cheaply (Freivalds-style fingerprints)</li></ul>
+"""
+
+[[sections]]
+heading = "What it is"
+body = """
+Sections 10 and 11 of the set.
+
+- **Miller-Rabin**: for an odd composite, at most 1/4 of the bases are strong liars. The program counts the liars exactly for every odd composite below 5000, then compares the deterministic 12-base test with a sieve.
+- **Freivalds**: check A&#42;B == C with a random 0/1 vector. A wrong C is missed with probability at most 1/2 per round, and the program measures exactly 1/2 for a single wrong entry. After k rounds the miss rate is 2&#94;-k.
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The approximation and randomised set** has eleven numbered sections in five files. A note such as "section 3" means that section, in whichever page holds it: <a href="/cookbook/p/approximation-randomized-algorithms">vertex cover and set cover</a> · <a href="/cookbook/p/approximation-randomized-algorithms-metric-tsp">metric TSP</a> · <a href="/cookbook/p/approximation-randomized-algorithms-cuts-centers-and-packing">max-cut, k-center, knapsack and LPT</a> · <a href="/cookbook/p/approximation-randomized-algorithms-karger-and-quicksort">Karger and quicksort</a> · <b>Miller-Rabin and Freivalds</b>.
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://en.wikipedia.org/wiki/Miller%E2%80%93Rabin_primality_test" target="_blank" rel="noreferrer">https://en.wikipedia.org/wiki/Miller%E2%80%93Rabin_primality_test</a></li><li><a href="https://en.wikipedia.org/wiki/Freivalds%27_algorithm" target="_blank" rel="noreferrer">https://en.wikipedia.org/wiki/Freivalds%27_algorithm</a></li></ul>
+"""
+
+[[sources]]
+title = "en.wikipedia.org/wiki/Miller%E2%80%93Rabin_primality_test"
+url = "https://en.wikipedia.org/wiki/Miller%E2%80%93Rabin_primality_test"
+
+[[sources]]
+title = "en.wikipedia.org/wiki/Freivalds%27_algorithm"
+url = "https://en.wikipedia.org/wiki/Freivalds%27_algorithm"

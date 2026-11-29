@@ -7,7 +7,7 @@ Coverage: 11 of 11 recipe slots exist.
 | Lecture / topic | Recipes |
 |---|---|
 | InfluxDB storage engine internals (WAL, cache, TSM files, series index) | [`tsm_time_series_engine`](../crates/cb-tsm-time-series-engine/) ✅ |
-| Gorilla compression (delta-of-delta timestamps, XOR floats) | [`timeseries_gorilla`](../examples/encoding_compression/timeseries_gorilla.rs) ✅ |
+| Gorilla compression (delta-of-delta timestamps, XOR floats) | [`timeseries_gorilla`](../crates/cb-timeseries-gorilla/) ✅ |
 | TimescaleDB: hypertables, chunking, chunk exclusion, continuous aggregates | [`hypertables_continuous_aggregates`](../crates/cb-hypertables-continuous-aggregates/) ✅ |
 | Cardinality: series churn, HyperLogLog | [`hyperloglog`](../examples/data_structures/hyperloglog.rs) ✅ |
 | Downsampling, quantile sketches, anomaly detection | [`timeseries_sketches_downsampling_anomaly`](../crates/cb-timeseries-sketches-downsampling-anomaly/) ✅ |

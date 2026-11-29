@@ -1,0 +1,51 @@
+title = "Max-cut, k-center, the knapsack FPTAS and LPT"
+module = "Data structures and algorithms"
+module_order = 5
+chapter = "Sorting, strings, bits and theory"
+chapter_order = 6
+order = 262
+kind = "recipe"
+lede = "Four approximation guarantees, each asserted against brute force: local-search max-cut, farthest-first k-center, the knapsack FPTAS and LPT scheduling."
+level = "advanced"
+code = ["examples/algorithms/approximation_randomized_algorithms_cuts_centers_and_packing.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+Split a graph so many edges cross. Pick k sites so nobody is far from one. Fill a knapsack under a budget. Spread jobs over machines so the last one finishes early. All four are NP-hard, and all four have a simple algorithm with a proven factor.
+
+Each one runs next to a brute-force optimum on tiny instances, so you see how close the guarantee is in practice.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>list scheduling and LPT in job schedulers</li><li>Gonzalez k-center for picking cluster seeds and replica sites</li><li>the knapsack FPTAS for budgeted selection</li><li>local search for graph partitioning</li></ul>
+"""
+
+[[sections]]
+heading = "What it is"
+body = """
+Sections 4 to 7 of the set. Every ratio is **asserted** on random instances against the exact optimum.
+
+- **Max-cut**: a random side per vertex cuts m/2 edges in expectation. Local search (flip a vertex while that helps) ends with every vertex having at least half its edges cut, so the cut is at least m/2, which is at least OPT/2.
+- **k-center**, Gonzalez farthest-first traversal: the radius is at most 2&#42;**opt**. The proof is a pigeonhole argument on k+1 chosen points.
+- **Knapsack FPTAS**: scale the values by K = eps&#42;vmax/n and run the exact DP on the scaled values. The result is at least (1-eps)&#42;**opt**, in time polynomial in n and 1/eps.
+- **LPT** load balancing: sort the jobs descending and give each to the least loaded machine. The makespan is at most (4/3 - 1/(3m))&#42;**opt** (Graham 1969).
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The approximation and randomised set** has eleven numbered sections in five files. A note such as "section 3" means that section, in whichever page holds it: <a href="/cookbook/p/approximation-randomized-algorithms">vertex cover and set cover</a> · <a href="/cookbook/p/approximation-randomized-algorithms-metric-tsp">metric TSP</a> · <b>max-cut, k-center, knapsack and LPT</b> · <a href="/cookbook/p/approximation-randomized-algorithms-karger-and-quicksort">Karger and quicksort</a> · <a href="/cookbook/p/approximation-randomized-algorithms-miller-rabin-and-freivalds">Miller-Rabin and Freivalds</a>.
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://en.wikipedia.org/wiki/Approximation_algorithm" target="_blank" rel="noreferrer">https://en.wikipedia.org/wiki/Approximation_algorithm</a></li></ul>
+"""
+
+[[sources]]
+title = "en.wikipedia.org/wiki/Approximation_algorithm"
+url = "https://en.wikipedia.org/wiki/Approximation_algorithm"

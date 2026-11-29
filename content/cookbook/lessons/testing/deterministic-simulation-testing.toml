@@ -6,7 +6,7 @@ chapter_order = 7
 order = 151
 kind = "lesson"
 level = "advanced"
-code = ["examples/distributed/deterministic_simulation_testing.rs"]
+code = ["crates/cb-deterministic-simulation-testing/src/lib.rs", "crates/cb-deterministic-simulation-testing/src/main.rs", "crates/cb-deterministic-simulation-testing/README.md", "crates/cb-deterministic-simulation-testing/Cargo.toml", "crates/cb-deterministic-simulation-testing/src/plan.rs", "crates/cb-deterministic-simulation-testing/src/state.rs", "crates/cb-deterministic-simulation-testing/src/sim.rs", "crates/cb-deterministic-simulation-testing/src/disk.rs", "crates/cb-deterministic-simulation-testing/src/raft.rs", "crates/cb-deterministic-simulation-testing/src/handlers.rs", "crates/cb-deterministic-simulation-testing/src/clients.rs", "crates/cb-deterministic-simulation-testing/src/event_loop.rs", "crates/cb-deterministic-simulation-testing/src/linearizability.rs", "crates/cb-deterministic-simulation-testing/src/driver.rs", "crates/cb-deterministic-simulation-testing/src/checks.rs", "crates/cb-deterministic-simulation-testing/tests/checks.rs"]
 code_spoils = ["/p/y7-raft-vote-rules", "/p/y7-raft-append-entries", "/p/y7-raft-leader-commit", "/p/y5-shrink-failing-input"]
 lede = "A guide to a program that runs a three-server Raft store in one thread, breaks it on purpose and replays every failure."
 summary = """
@@ -77,7 +77,7 @@ The **linearizability** check uses only what clients saw. If one request finishe
 
 This makes "before" important. Many events happen in the same tick, yet one still runs before the other. A checker given tick numbers would treat such requests as overlapping. It could then accept orders it should refuse.
 
-So the program numbers each handled event, and `main` checks that no two history entries share a number.
+So the program numbers each handled event, and a check (`history_stamps_are_unique` in `checks.rs`) makes sure that no two history entries share a number.
 """
 
 [[sections]]
@@ -120,29 +120,38 @@ The rest of this fold covers ideas that [Shrink a failing input](/p/y5-shrink-fa
 
 The shrinker removes large chunks first, then smaller ones. It halves the chunk size only after a full pass removes nothing. So at the end, removing any single event makes the run pass.
 
-Repeating a size matters, because one removal can make another possible. To see this, change `if !progressed` to `if !progressed || chunk == 1` and run the example. The shrinker then stops too early, and `main` fails with `the shrunk plan does not need event 9`.
+Repeating a size matters, because one removal can make another possible. To see this, change `if !progressed` to `if !progressed || chunk == 1` and run the example. The shrinker then stops too early, and the run fails with `the shrunk plan does not need event 9`.
 
 ```walkthrough
-file = "examples/distributed/deterministic_simulation_testing.rs"
+file = "crates/cb-deterministic-simulation-testing/src/sim.rs"
 [[step]]
 title = "Order the events"
-lines = "424-430"
+lines = "86-92"
 text = "The queue key is the tick, then a sequence number. Ties never depend on chance."
+```
+```walkthrough
+file = "crates/cb-deterministic-simulation-testing/src/disk.rs"
 [[step]]
 title = "Save before you speak"
-lines = "481-514"
+lines = "34-67"
 text = "A write gets a numbered ticket. A message that depends on it waits until that write is durable."
 [[step]]
 title = "Finish or fail a write"
-lines = "515-551"
+lines = "68-104"
 text = "A failed disk sync crashes the server, which restarts from what was saved. A good one releases the waiting messages."
+```
+```walkthrough
+file = "crates/cb-deterministic-simulation-testing/src/handlers.rs"
 [[step]]
 title = "The planted early reply"
-lines = "961-970"
+lines = "181-190"
 text = "The buggy branch sends at once, then sometimes crashes. The correct branch waits for the ticket."
+```
+```walkthrough
+file = "crates/cb-deterministic-simulation-testing/src/driver.rs"
 [[step]]
 title = "Shrink the plan"
-lines = "1301-1324"
+lines = "32-55"
 text = "A candidate plan is kept only if the replay still fails."
 ```
 :::

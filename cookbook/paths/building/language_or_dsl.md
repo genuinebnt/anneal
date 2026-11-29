@@ -21,7 +21,7 @@ Use this when you have a real project in front of you. For each stage: **attempt
 
 | # | Recipe | Why here |
 |---|---|---|
-| 2.1 | [`hindley_milner_inference`](../../examples/compilers_runtimes/hindley_milner_inference.rs) · advanced | Types. |
+| 2.1 | [`hindley_milner_inference`](../../crates/cb-hindley-milner-inference/) · advanced | Types. |
 | 2.2 | [`ssa_register_allocation`](../../crates/cb-ssa-register-allocation/) · advanced | IR and registers. |
 
 ### Step 3: Back end

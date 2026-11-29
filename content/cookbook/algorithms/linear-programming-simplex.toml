@@ -3,11 +3,11 @@ module = "Data structures and algorithms"
 module_order = 5
 chapter = "Sorting, strings, bits and theory"
 chapter_order = 6
-order = 247
+order = 265
 kind = "recipe"
 lede = "The simplex method, duality, sensitivity, LP models, branch and bound."
 level = "advanced"
-code = ["examples/algorithms/linear_programming_simplex.rs"]
+code = ["crates/cb-linear-programming-simplex/src/lib.rs", "crates/cb-linear-programming-simplex/src/main.rs", "crates/cb-linear-programming-simplex/README.md", "crates/cb-linear-programming-simplex/Cargo.toml", "crates/cb-linear-programming-simplex/src/lp.rs", "crates/cb-linear-programming-simplex/src/simplex.rs", "crates/cb-linear-programming-simplex/src/branch_and_bound.rs", "crates/cb-linear-programming-simplex/src/checks/mod.rs", "crates/cb-linear-programming-simplex/src/checks/oracle.rs", "crates/cb-linear-programming-simplex/src/checks/basics.rs", "crates/cb-linear-programming-simplex/src/checks/models.rs", "crates/cb-linear-programming-simplex/src/checks/integer.rs", "crates/cb-linear-programming-simplex/tests/checks.rs", "crates/cb-linear-programming-simplex/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"

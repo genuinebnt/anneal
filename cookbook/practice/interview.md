@@ -144,7 +144,7 @@ Use in: scheduling, text diffing, constraint solving. Pair with `algorithms/dp_z
 
 ### Deep: Q79 Sudoku solver
 **Prove you got it**: (1) Why choose the cell with the fewest candidates? (2) How do bitmasks make candidate lookup O(1)?
-**Try next**: [S] detect multiple solutions. [M] generate puzzles with unique solutions. [A] compare with the DLX solver in `algorithms/procedural_puzzles`.
+**Try next**: [S] detect multiple solutions. [M] generate puzzles with unique solutions. [A] compare with the DLX solver in `algorithms/procedural_puzzles_sudoku_and_queens`.
 **Pitfall**: not undoing state on backtrack.
 
 One-line follow-ups:
@@ -434,6 +434,8 @@ One-line follow-ups:
 
 ## rust_traits_generics_dispatch_qa
 
+Split by topic into one file each; each keeps its question numbers from the file header: `rust_traits_generics_dispatch_qa` (Q1-Q5, here Q207-Q211), `rust_traits_generics_dispatch_qa_assoc_types_and_closures` (Q6-Q10, here Q212-Q216), `rust_traits_generics_dispatch_qa_std_traits` (Q11-Q17, here Q217-Q223).
+
 Use in: plugin systems and API design. Read the [Rust API Guidelines](https://rust-lang.github.io/api-guidelines/).
 
 ### Deep: Q209 Object safety
@@ -446,29 +448,31 @@ Use in: plugin systems and API design. Read the [Rust API Guidelines](https://ru
 **Try next**: [S] print `size_of` for `&T`, `&dyn Trait`, `Box<dyn Trait>`, `&[T]`. [M] benchmark a 10^7-call loop through generics versus `dyn` and report ns per call. [A] inspect the assembly of both (godbolt or `cargo asm`) and point at the indirect `call`.
 **Pitfall**: assuming dyn is slow always.
 
-### Deep: Q212 Associated types vs generic parameters
+### Deep: Q212 Associated types vs generic parameters (in `rust_traits_generics_dispatch_qa_assoc_types_and_closures`)
 **Prove you got it**: (1) Why `Iterator::Item` but `From<T>`? (2) What can a type implement twice?
 **Try next**: [S] write one trait with an associated type and one with a generic parameter and implement each for a `Vec` wrapper. [M] show a type that implements the generic version twice and explain why the associated-type version cannot. [A] design a `Storage` trait both ways and write down which makes call sites shorter.
 **Pitfall**: ambiguity.
 
-### Deep: Q218 PartialEq/Eq/PartialOrd/Ord and f64
+### Deep: Q218 PartialEq/Eq/PartialOrd/Ord and f64 (in `rust_traits_generics_dispatch_qa_std_traits`)
 **Prove you got it**: (1) Why not `Ord` for f64? (2) What does `total_cmp` do?
 **Try next**: [S] sort 10^5 random f64 with `total_cmp` including NaN and -0.0; state the resulting order. [M] write an `OrderedF64` newtype implementing `Ord` consistently with `Eq`, and a property test of transitivity on 10^5 triples. [A] build a min-heap of f64 distances for Dijkstra using your newtype and compare with `data_structures/heap_tiebreak` approach.
 **Pitfall**: derive Ord field order.
 
-### Deep: Q215 Fn/FnMut/FnOnce
+### Deep: Q215 Fn/FnMut/FnOnce (in `rust_traits_generics_dispatch_qa_assoc_types_and_closures`)
 **Prove you got it**: (1) Hierarchy? (2) Which can be called twice?
 **Try next**: [S] write one closure each for Fn, FnMut and FnOnce and a function accepting each bound; show which calls compile. [M] store a `Vec<Box<dyn FnMut()>>` and call each 3 times with a counter. [A] build a callback registry with unregister handles and test no callback fires after removal.
 **Pitfall**: capturing by move into FnMut.
 
 One-line follow-ups:
-- Q208 generics vs dyn choice. Q210 impl Trait. Q211 where clauses. Q213 orphan rule/newtype.
-- Q214 blanket impls and supertraits. Q216 storing closures. Q217 operators. Q219 Default/From/TryFrom.
-- Q220 AsRef/Borrow/Deref. Q221 Sized. Q222 dyn Any. Q223 marker traits.
+- `rust_traits_generics_dispatch_qa`: Q208 generics vs dyn choice. Q210 impl Trait. Q211 where clauses.
+- `rust_traits_generics_dispatch_qa_assoc_types_and_closures`: Q213 orphan rule/newtype. Q214 blanket impls and supertraits. Q216 storing closures.
+- `rust_traits_generics_dispatch_qa_std_traits`: Q217 operators. Q219 Default/From/TryFrom. Q220 AsRef/Borrow/Deref. Q221 Sized. Q222 dyn Any. Q223 marker traits.
 
 ---
 
 ## rust_unsafe_memory_layout_qa
+
+Split by topic into one file each; each keeps its question numbers from the file header: `rust_unsafe_memory_layout_qa` (Q1-Q5, here Q224-Q228), `rust_unsafe_memory_layout_qa_heap_strings_numbers` (Q6-Q11, here Q229-Q234), `rust_unsafe_memory_layout_qa_pin_drop_ffi` (Q12-Q17, here Q235-Q240).
 
 Use in: FFI and containers. Read the [Rustonomicon](https://doc.rust-lang.org/nomicon/).
 
@@ -482,25 +486,25 @@ Use in: FFI and containers. Read the [Rustonomicon](https://doc.rust-lang.org/no
 **Try next**: [S] print `size_of` and `align_of` for 10 types including `Option<&T>`, `Option<u32>`, `Option<Box<T>>`, `char`, `(u8, u32, u8)`. [M] reorder or `repr(C)` a struct and show size change. [A] work through `perf/struct_packing` and shrink a 100-byte struct from your own code, with a before/after benchmark.
 **Pitfall**: assuming layout.
 
-### Deep: Q232-Q233 Overflow and `as` casts
+### Deep: Q232-Q233 Overflow and `as` casts (in `rust_unsafe_memory_layout_qa_heap_strings_numbers`)
 **Prove you got it**: (1) Debug versus release behaviour. (2) Which `as` cast truncates silently?
 **Try next**: [S] demonstrate `checked_add`, `wrapping_add`, `saturating_add` on `u8::MAX`. [M] write a property test comparing `x as u8` with `(x & 0xFF) as u8` for 10^5 random `i64`. [A] enable clippy `cast_possible_truncation` on one of your crates and fix or justify every hit.
 **Pitfall**: `as usize` from negative.
 
-### Deep: Q234 transmute dangers
+### Deep: Q234 transmute dangers (in `rust_unsafe_memory_layout_qa_heap_strings_numbers`)
 **Prove you got it**: (1) What invariants does transmute not check? (2) Safe replacements?
 **Try next**: [S] replace a `transmute::<[u8;4], u32>` with `from_ne_bytes` and show equal results. [M] write a safe `cast` for a `repr(C)` struct of two `u32` with a size and alignment assertion. [A] write a transmute that creates an invalid `bool` or `char` and run it under Miri to see the diagnostic.
 **Pitfall**: padding bytes.
 
-### Deep: Q237 Leaking is safe
+### Deep: Q237 Leaking is safe (in `rust_unsafe_memory_layout_qa_pin_drop_ffi`)
 **Prove you got it**: (1) Why is `mem::forget` safe? (2) What does that imply for scope guards?
 **Try next**: [S] use `ManuallyDrop` to prevent a drop and assert the drop counter stays 0. [M] use `Box::leak` to make a `&'static mut` config and justify when it is acceptable. [A] write a scope-guard type and show how `mem::forget` bypasses it, explaining why soundness must not depend on Drop running.
 **Pitfall**: relying on Drop for soundness.
 
 One-line follow-ups:
-- Q224 what unsafe permits. Q226 raw pointers and MaybeUninit. Q228 repr variants. Q229 stack/heap.
-- Q230 Vec growth. Q231 UTF-8 and graphemes. Q235 Pin. Q236 zero-cost and monomorphisation bloat.
-- Q238 static/const/thread-local. Q239 FFI. Q240 data race versus race condition.
+- `rust_unsafe_memory_layout_qa`: Q224 what unsafe permits. Q226 raw pointers and MaybeUninit. Q228 repr variants.
+- `rust_unsafe_memory_layout_qa_heap_strings_numbers`: Q229 stack/heap. Q230 Vec growth. Q231 UTF-8 and graphemes.
+- `rust_unsafe_memory_layout_qa_pin_drop_ffi`: Q235 Pin. Q236 zero-cost and monomorphisation bloat. Q238 static/const/thread-local. Q239 FFI. Q240 data race versus race condition.
 
 ---
 

@@ -34,7 +34,7 @@ par = 'b b *'
 [[rep]]
 drill = '*#'
 goal = 'Onto the `,` on line 1.'
-source = 'cookbook/examples/distributed/kafka_log_model.rs:353'
+source = 'cookbook/crates/cb-kafka-log-model/src/group.rs:11'
 start = '''
 #[derive(Clone, Copy, Debug)]
 enum Assignor {
@@ -274,7 +274,7 @@ par = 'w *'
 [[rep]]
 drill = '*#'
 goal = 'Onto `self` on line 3.'
-source = 'cookbook/examples/distributed/paxos_basic_and_multi.rs:528'
+source = 'cookbook/crates/cb-paxos-basic-and-multi/src/single.rs:266'
 start = '''
 fn run(&mut self, limit: u64) -> Result<(), String> {
     while self.step(limit)? {}

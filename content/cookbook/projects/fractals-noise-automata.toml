@@ -3,11 +3,11 @@ module = "Complete projects"
 module_order = 13
 chapter = "Graphics"
 chapter_order = 2
-order = 695
+order = 713
 kind = "recipe"
 lede = "Fractals, noise, L-systems, cellular automata, reaction-diffusion, contours."
 level = "intermediate"
-code = ["examples/graphics/fractals_noise_automata.rs"]
+code = ["crates/cb-fractals-noise-automata/src/lib.rs", "crates/cb-fractals-noise-automata/src/main.rs", "crates/cb-fractals-noise-automata/README.md", "crates/cb-fractals-noise-automata/Cargo.toml", "crates/cb-fractals-noise-automata/src/noise.rs", "crates/cb-fractals-noise-automata/src/fractals.rs", "crates/cb-fractals-noise-automata/src/automata.rs", "crates/cb-fractals-noise-automata/src/contours.rs", "crates/cb-fractals-noise-automata/src/image.rs", "crates/cb-fractals-noise-automata/src/checks/fractals.rs", "crates/cb-fractals-noise-automata/src/checks/noise.rs", "crates/cb-fractals-noise-automata/src/checks/automata.rs", "crates/cb-fractals-noise-automata/src/checks/contours.rs", "crates/cb-fractals-noise-automata/src/checks/mod.rs", "crates/cb-fractals-noise-automata/src/demo.rs", "crates/cb-fractals-noise-automata/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

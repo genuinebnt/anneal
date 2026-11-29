@@ -18,6 +18,8 @@ No solutions here. S about 30 min, M about 2 h, A about a day. Recipe files are 
 **Pitfall:** markers on a non-FIFO channel give a cut that was never a real state.
 
 ## clock_sync_and_trace_context
+This recipe is a crate: `crates/cb-clock-sync-and-trace-context/` (run it with `cargo run --release -p cb-clock-sync-and-trace-context`; its README gives the reading order).
+
 **Prove you got it**
 1. Prove Cristian's error bound from the code: where does `(d_req - d_resp)/2` come from?
 2. In a `traceparent` header, which fields must a service keep and which does it regenerate?
@@ -70,6 +72,8 @@ No solutions here. S about 30 min, M about 2 h, A about a day. Recipe files are 
 **Pitfall:** changing the hash function version silently remaps everything.
 
 ## kafka_log_model
+This recipe is a crate: `crates/cb-kafka-log-model/` (run it with `cargo run --release -p cb-kafka-log-model`; its README gives the reading order).
+
 **Prove you got it**
 1. What ordering does Kafka guarantee and where does it stop?
 2. How does the idempotent producer reject a duplicate?
@@ -226,6 +230,8 @@ No solutions here. S about 30 min, M about 2 h, A about a day. Recipe files are 
 **Pitfall:** refilling with floating-point drift.
 
 ## two_phase_commit
+This recipe is a crate: `crates/cb-two-phase-commit/` (run it with `cargo run --release -p cb-two-phase-commit`; its README gives the reading order).
+
 **Prove you got it**
 1. Where is the commit point and why?
 2. What blocks if the coordinator dies after prepare?

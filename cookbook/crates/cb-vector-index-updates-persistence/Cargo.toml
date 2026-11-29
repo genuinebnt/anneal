@@ -1,0 +1,16 @@
+[package]
+name = "cb-vector-index-updates-persistence"
+version = "0.1.0"
+edition = "2024"
+description = "Operating a vector index: tombstone vs graph repair vs rebuild deletes, LSM segments, a WAL, a manifest, crash recovery and two-phase compaction, checked against an oracle (std only)."
+publish = false
+
+[lib]
+name = "vector_index_updates_persistence"
+
+# This crate was split from the single example file examples/search_vectors/vector_index_updates_persistence.rs. The
+# cookbook's tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and
+# the page's address stay the same.
+[package.metadata.cookbook]
+example = "vector_index_updates_persistence"
+chapter = "search_vectors"

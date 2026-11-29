@@ -1,57 +1,51 @@
-title = "Procedural puzzles with ASCII pictures"
+title = "Procedural puzzles with ASCII pictures: mazes"
 module = "Data structures and algorithms"
 module_order = 5
 chapter = "Dynamic programming, greedy and search"
 chapter_order = 5
-order = 228
+order = 235
 kind = "recipe"
-lede = "Mazes, Sudoku, queens, WFC, tours, Hanoi, Gray codes."
+lede = "Four maze generators (backtracker, Kruskal, Prim, Wilson), each checked to be a spanning tree, then solved by BFS and A* and drawn in ASCII."
 level = "advanced"
 code = ["examples/algorithms/procedural_puzzles.rs"]
 
 [[sections]]
 heading = "Where you would use it"
 body = """
-<ul class="cb-g-uses"><li>game level generation</li><li>constraint solving</li><li>combinatorial search</li><li>test-data generation</li><li>algorithm interviews</li></ul>
+A perfect maze is a spanning tree of the grid: exactly one path between any two cells. Four classic generators build one, and each leaves a different texture. The recursive backtracker makes long corridors with few dead ends. Kruskal and Prim make many short dead ends. Wilson's algorithm picks a spanning tree uniformly at random.
+
+This page opens a set of four. The others cover Sudoku and N-queens, wave function collapse and islands, and knight's tours, Hanoi, Gray codes and permutations.
 """
 
 [[sections]]
 heading = "Common uses"
 body = """
-<ul class="cb-g-uses"><li>roguelike/maze level generators</li><li>puzzle apps and solvers (exact cover)</li><li>constraint propagation in procedural content (wave function collapse)</li><li>enumerating permutations/subsets in brute-force search</li><li>Gray codes in rotary encoders and Karnaugh maps</li><li>flood fill/connected components in image processing and paint tools</li></ul>
+<ul class="cb-g-uses"><li>roguelike/maze level generators</li><li>path finding on grid maps</li><li>random spanning trees for test data</li></ul>
+"""
+
+[[sections]]
+heading = "What it is"
+body = """
+Each section is a small, classic algorithm with a **self-check** that does not trust the algorithm, and each draws its result as an ASCII picture.
+
+Every maze is verified to be a spanning tree: n-1 passages, connected, acyclic. Trust nothing that only "looks like a maze". The solver's path is checked to be a shortest one, and BFS and A&#42; must agree on its length. The program also prints each generator's fraction of dead ends on a 20x20 maze.
 """
 
 [[sections]]
 heading = "Design notes"
 body = """
-Each section is a small, classic algorithm with a **self-check** that does not trust the algorithm: mazes (4 generators) are verified to be spanning trees; solvers are verified shortest and unique; Sudoku solutions are validated and solver counts are cross-checked between Dancing Links and a backtracker;
-
-N-queens counts must equal the known sequence; WFC output is re-checked cell by cell against the adjacency rules; flood fill is cross-checked against union-find; knight's tours are re-walked; Hanoi, Gray codes and permutation generators are checked against their defining properties.
+**The puzzle set** has nine numbered sections in four files. A note such as "section 4" means that section, in whichever page holds it: <b>mazes</b> · <a href="/cookbook/p/procedural-puzzles-sudoku-and-queens">Sudoku and N-queens</a> · <a href="/cookbook/p/procedural-puzzles-wfc-and-islands">wave function collapse and islands</a> · <a href="/cookbook/p/procedural-puzzles-knight-hanoi-gray-and-permutations">knight's tours, Hanoi, Gray codes and permutations</a>.
 """
 
 [[sections]]
 heading = "Further reading"
 body = """
-<https://en.wikipedia.org/wiki/Maze_generation_algorithm>
-
-<https://en.wikipedia.org/wiki/Dancing_Links>
-
-<https://en.wikipedia.org/wiki/Wave_function_collapse>
-
-<https://cp-algorithms.com/data_structures/disjoint_set_union.html>
+<ul class="cb-g-reading"><li><a href="https://en.wikipedia.org/wiki/Maze_generation_algorithm" target="_blank" rel="noreferrer">https://en.wikipedia.org/wiki/Maze_generation_algorithm</a></li><li><a href="https://cp-algorithms.com/data_structures/disjoint_set_union.html" target="_blank" rel="noreferrer">https://cp-algorithms.com/data_structures/disjoint_set_union.html</a></li></ul>
 """
 
 [[sources]]
 title = "en.wikipedia.org/wiki/Maze_generation_algorithm"
 url = "https://en.wikipedia.org/wiki/Maze_generation_algorithm"
-
-[[sources]]
-title = "en.wikipedia.org/wiki/Dancing_Links"
-url = "https://en.wikipedia.org/wiki/Dancing_Links"
-
-[[sources]]
-title = "en.wikipedia.org/wiki/Wave_function_collapse"
-url = "https://en.wikipedia.org/wiki/Wave_function_collapse"
 
 [[sources]]
 title = "cp-algorithms.com/data_structures/disjoint_set_union.html"

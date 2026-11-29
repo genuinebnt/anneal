@@ -3,11 +3,11 @@ module = "Crates and tooling"
 module_order = 3
 chapter = "Data, text and encoding crates"
 chapter_order = 1
-order = 114
+order = 118
 kind = "recipe"
 lede = "Hand-written impls, attributes, borrowing, seeds, and a custom data format"
 level = "advanced"
-code = ["examples/encoding_compression/serde_custom.rs"]
+code = ["crates/cb-serde-custom/src/lib.rs", "crates/cb-serde-custom/src/main.rs", "crates/cb-serde-custom/README.md", "crates/cb-serde-custom/Cargo.toml", "crates/cb-serde-custom/src/impls.rs", "crates/cb-serde-custom/src/attributes.rs", "crates/cb-serde-custom/src/borrow_seed.rs", "crates/cb-serde-custom/src/format/mod.rs", "crates/cb-serde-custom/src/format/serializer.rs", "crates/cb-serde-custom/src/format/deserializer.rs", "crates/cb-serde-custom/src/checks/mod.rs", "crates/cb-serde-custom/src/corpus/mod.rs", "crates/cb-serde-custom/src/checks/impls.rs", "crates/cb-serde-custom/src/checks/attributes.rs", "crates/cb-serde-custom/src/checks/borrow_seed.rs", "crates/cb-serde-custom/src/checks/format.rs", "crates/cb-serde-custom/src/checks/fuzz.rs", "crates/cb-serde-custom/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

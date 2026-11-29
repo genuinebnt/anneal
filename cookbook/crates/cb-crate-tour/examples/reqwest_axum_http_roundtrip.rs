@@ -21,7 +21,7 @@
 //!   typed data from headers                 -> impl FromRequestParts
 //!   URL may carry a token                   -> error.without_url() before logging
 //!
-//! Read: https://docs.rs/axum/latest/axum/extract/index.html ; https://docs.rs/axum/latest/axum/error_handling/index.html ; see also examples/web/http_client_resilience.rs
+//! Read: https://docs.rs/axum/latest/axum/extract/index.html ; https://docs.rs/axum/latest/axum/error_handling/index.html ; see also crates/cb-http-client-resilience
 //!
 //! TRY NEXT:
 //!   - [S] Put Json before State in a handler signature and read the compile error (try #[axum::debug_handler] docs).

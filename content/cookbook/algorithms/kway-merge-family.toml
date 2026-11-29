@@ -3,11 +3,11 @@ module = "Data structures and algorithms"
 module_order = 5
 chapter = "Sorting, strings, bits and theory"
 chapter_order = 6
-order = 231
+order = 241
 kind = "recipe"
 lede = "Heap, loser tree, lazy iterator, LSM compaction, merge path."
 level = "advanced"
-code = ["examples/algorithms/kway_merge_family.rs"]
+code = ["crates/cb-kway-merge-family/src/lib.rs", "crates/cb-kway-merge-family/src/main.rs", "crates/cb-kway-merge-family/README.md", "crates/cb-kway-merge-family/Cargo.toml", "crates/cb-kway-merge-family/src/heap_and_loser_tree.rs", "crates/cb-kway-merge-family/src/kmerge.rs", "crates/cb-kway-merge-family/src/applications.rs", "crates/cb-kway-merge-family/src/classics.rs", "crates/cb-kway-merge-family/src/two_way.rs", "crates/cb-kway-merge-family/src/checks/mod.rs", "crates/cb-kway-merge-family/src/checks/merges.rs", "crates/cb-kway-merge-family/src/checks/applications.rs", "crates/cb-kway-merge-family/src/checks/classics.rs", "crates/cb-kway-merge-family/src/checks/two_way.rs", "crates/cb-kway-merge-family/tests/checks.rs", "crates/cb-kway-merge-family/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"

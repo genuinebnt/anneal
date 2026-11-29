@@ -1,0 +1,17 @@
+[package]
+name = "cb-simd-intrinsics"
+version = "0.1.0"
+edition = "2024"
+description = "Ten kernels written four ways (scalar, auto-vectorised, NEON, SSE2/AVX2) behind a runtime dispatch table, each tested against scalar and benchmarked in GB/s (std only)."
+publish = false
+
+[lib]
+name = "simd_intrinsics"
+
+# This crate was split from the single example file examples/perf/simd_intrinsics.rs. The cookbook's tools
+# (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's address
+# stay the same.
+[package.metadata.cookbook]
+example = "simd_intrinsics"
+chapter = "perf"
+study_keep = ["src/bench.rs"]

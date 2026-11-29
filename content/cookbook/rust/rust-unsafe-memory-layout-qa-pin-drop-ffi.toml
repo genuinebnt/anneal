@@ -1,0 +1,57 @@
+title = "Rust unsafe and memory layout questions: Pin, Drop, statics and FFI"
+module = "Worked questions"
+module_order = 14
+chapter = "Rust concept answers"
+chapter_order = 1
+order = 728
+kind = "recipe"
+lede = "Why self-referential structs need `Pin`, what zero-cost really costs, `Drop`, `mem::forget` and leaks, `static` vs `const` and thread-locals, calling C, and data races vs race conditions."
+level = "advanced"
+code = ["examples/interview/rust_unsafe_memory_layout_qa_pin_drop_ffi.rs"]
+
+[[sections]]
+heading = "What is in it"
+body = """
+A move is a copy of bytes, so a struct that points into itself breaks when it moves. `Pin` is the fix, shown on a heap-pinned struct. The zero-cost question checks what is free (newtypes, closures that capture nothing) and what monomorphisation copies.
+
+Leaking is safe, so unsafe code must never rely on `Drop` running. A `const` with interior mutability is a fresh value at every use. The FFI question calls C's `strlen` and `qsort`. The last one forces a lost update with a barrier: a race condition with no data race, which Rust does not prevent.
+
+- **Q12.** What problem does `Pin` solve for self-referential structs? [Hard] [asked: common]
+- **Q13.** Are abstractions really zero-cost? Monomorphisation bloat and `#[inline]`. [Medium] [asked: common]
+- **Q14.** `Drop`, `mem::forget`, `ManuallyDrop` and `Box::leak`: is leaking safe? [Medium] [asked: common]
+- **Q15.** `static` vs `const`; `static mut`; thread-local storage. [Medium] [asked: common]
+- **Q16.** How does FFI work (`extern "C"`, `CString`, callbacks)? [Medium] [asked: common]
+- **Q17.** Data race vs race condition: what does Rust actually prevent? [Hard] [asked: very common]
+"""
+
+[[sections]]
+heading = "The whole set"
+body = """
+These questions are one part of a set. Read the parts in this order:
+
+- Q1-Q5: [Rust unsafe and memory layout questions: unsafe, pointers and layout](/cookbook/p/rust-unsafe-memory-layout-qa)
+- Q6-Q11: [Rust unsafe and memory layout questions: heap, strings and numbers](/cookbook/p/rust-unsafe-memory-layout-qa-heap-strings-numbers)
+- Q12-Q17: this page
+"""
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+<ul class="cb-g-uses"><li>interview preparation</li><li>auditing <code>unsafe</code> and FFI code</li><li>reasoning about leaks, globals and shared state</li></ul>
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>FFI bindings</li><li>embedded/no_std work</li><li>self-referential futures</li><li>global counters and thread-local caches</li><li><code>Box::leak</code> for <code>'static</code> data</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<https://fasterthanli.me/articles/pin-and-suffering>
+"""
+
+[[sources]]
+title = "fasterthanli.me/articles/pin-and-suffering"
+url = "https://fasterthanli.me/articles/pin-and-suffering"

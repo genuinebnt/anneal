@@ -3,11 +3,11 @@ module = "Search and vectors"
 module_order = 9
 chapter = "Running a vector database"
 chapter_order = 3
-order = 499
+order = 517
 kind = "recipe"
 lede = "filtered ANN (pre / post / in-algorithm filtering with a selectivity planner) and hybrid BM25 + vector search with RRF."
 level = "advanced"
-code = ["examples/search_vectors/filtered_ann_hybrid_search.rs"]
+code = ["crates/cb-filtered-ann-hybrid-search/src/lib.rs", "crates/cb-filtered-ann-hybrid-search/src/main.rs", "crates/cb-filtered-ann-hybrid-search/README.md", "crates/cb-filtered-ann-hybrid-search/Cargo.toml", "crates/cb-filtered-ann-hybrid-search/src/collection.rs", "crates/cb-filtered-ann-hybrid-search/src/graph.rs", "crates/cb-filtered-ann-hybrid-search/src/planner.rs", "crates/cb-filtered-ann-hybrid-search/src/bm25.rs", "crates/cb-filtered-ann-hybrid-search/src/fusion.rs", "crates/cb-filtered-ann-hybrid-search/src/checks/filtered.rs", "crates/cb-filtered-ann-hybrid-search/src/checks/corpus.rs", "crates/cb-filtered-ann-hybrid-search/src/checks/hybrid.rs", "crates/cb-filtered-ann-hybrid-search/tests/checks.rs", "crates/cb-filtered-ann-hybrid-search/src/checks/mod.rs"]
 
 [[sections]]
 heading = "Where you would use it"

@@ -1,0 +1,56 @@
+title = "Rust traits and generics questions: trait design and closures"
+module = "Worked questions"
+module_order = 14
+chapter = "Rust concept answers"
+chapter_order = 1
+order = 724
+kind = "recipe"
+lede = "Associated types vs generic parameters, the orphan rule and the newtype way around it, blanket impls and supertraits, and closures as `Fn`, `FnMut` and `FnOnce`."
+level = "advanced"
+code = ["examples/interview/rust_traits_generics_dispatch_qa_assoc_types_and_closures.rs"]
+
+[[sections]]
+heading = "What is in it"
+body = """
+How to shape a trait. An associated type means one implementation per type; a generic parameter allows many, at the price of annotations at the call. The orphan rule says who may implement what, and a newtype is the usual way out.
+
+The second half is closures. Each closure implements the traits its body allows, which decides where it can be passed. The last question stores closures in a `Box<dyn Fn>` and returns them as `impl Fn`.
+
+- **Q6.** Associated types vs generic parameters on a trait (Iterator::Item vs `From<T>`). [Medium] [asked: very common]
+- **Q7.** What is the orphan rule? How does the newtype pattern work around it? [Medium] [asked: very common]
+- **Q8.** Blanket impls, default methods and supertraits. [Medium] [asked: common]
+- **Q9.** Fn vs FnMut vs FnOnce: which closure implements which? [Medium] [asked: very common]
+- **Q10.** Storing and returning closures: `Box<dyn Fn + Send + 'static>`, `impl Fn`, `Box<dyn FnOnce>`. [Medium] [asked: common]
+"""
+
+[[sections]]
+heading = "The whole set"
+body = """
+These questions are one part of a set. Read the parts in this order:
+
+- Q1-Q5: [Rust traits and generics questions: dispatch, object safety and bounds](/cookbook/p/rust-traits-generics-dispatch-qa)
+- Q6-Q10: this page
+- Q11-Q17: [Rust traits and generics questions: the standard traits](/cookbook/p/rust-traits-generics-dispatch-qa-std-traits)
+"""
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+<ul class="cb-g-uses"><li>interview preparation</li><li>API design reviews</li><li>explaining E0117/E0283/E0373/E0382 errors</li></ul>
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>callback registries</li><li>extension traits on foreign types</li><li>newtype wrappers</li><li>closure factories and boxed handlers</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<https://www.techinterview.org/post/3233474457/rust-interview-questions-2025-ownership-borrowing-lifetimes-traits-async-await-error-handling-smart-pointers-concurrency/>
+"""
+
+[[sources]]
+title = "techinterview.org/post/3233474457/rust-interview-questions-2025-ownership-bor…"
+url = "https://www.techinterview.org/post/3233474457/rust-interview-questions-2025-ownership-borrowing-lifetimes-traits-async-await-error-handling-smart-pointers-concurrency/"

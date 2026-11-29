@@ -355,7 +355,7 @@ par = 'j w <C-v> j j I "// " <Esc>'
 [[rep]]
 drill = 'HML'
 goal = 'Onto the `)` on line 4.'
-source = 'cookbook/examples/distributed/paxos_basic_and_multi.rs:52'
+source = 'cookbook/crates/cb-paxos-basic-and-multi/src/sched.rs:6'
 start = '''
 struct Rng(u64);
 impl Rng {

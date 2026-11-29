@@ -3,11 +3,11 @@ module = "Complete projects"
 module_order = 13
 chapter = "Graphics"
 chapter_order = 2
-order = 697
+order = 715
 kind = "recipe"
 lede = "Lines, circles, fills, Bezier and Catmull-Rom curves, SDFs, bitmap text."
 level = "intermediate"
-code = ["examples/graphics/lines_curves_fills.rs"]
+code = ["crates/cb-lines-curves-fills/src/lib.rs", "crates/cb-lines-curves-fills/src/main.rs", "crates/cb-lines-curves-fills/README.md", "crates/cb-lines-curves-fills/Cargo.toml", "crates/cb-lines-curves-fills/src/canvas.rs", "crates/cb-lines-curves-fills/src/lines.rs", "crates/cb-lines-curves-fills/src/circles.rs", "crates/cb-lines-curves-fills/src/fills.rs", "crates/cb-lines-curves-fills/src/curves.rs", "crates/cb-lines-curves-fills/src/font.rs", "crates/cb-lines-curves-fills/src/image.rs", "crates/cb-lines-curves-fills/src/checks/lines.rs", "crates/cb-lines-curves-fills/src/checks/fills.rs", "crates/cb-lines-curves-fills/src/checks/curves.rs", "crates/cb-lines-curves-fills/src/checks/mod.rs", "crates/cb-lines-curves-fills/src/demo.rs", "crates/cb-lines-curves-fills/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

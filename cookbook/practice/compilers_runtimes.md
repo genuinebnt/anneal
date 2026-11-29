@@ -5,6 +5,8 @@ These recipes self-check by running programs, so extend them the same way: add a
 No solutions here. S about 30 min, M about 2 h, A about a day. Recipe files are in `examples/compilers_runtimes/`.
 
 ## hindley_milner_inference
+This recipe is a crate: `crates/cb-hindley-milner-inference/` (run it with `cargo run --release -p cb-hindley-milner-inference`; its README gives the reading order).
+
 **Prove you got it**
 1. Why does `let id = \x. x in (id 1, id true)` type check but the lambda-bound version does not?
 2. What does the occurs check prevent, with an example term?

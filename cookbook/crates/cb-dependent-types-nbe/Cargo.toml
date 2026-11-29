@@ -1,0 +1,16 @@
+[package]
+name = "cb-dependent-types-nbe"
+version = "0.1.0"
+edition = "2024"
+description = "A tiny dependent type theory: normalisation by evaluation, bidirectional elaboration with holes, and proofs by induction, checked against a naive substitution normaliser (std only)."
+publish = false
+
+[lib]
+name = "dependent_types_nbe"
+
+# This crate was split from the single example file examples/compilers_runtimes/dependent_types_nbe.rs. The cookbook's
+# tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's
+# address stay the same.
+[package.metadata.cookbook]
+example = "dependent_types_nbe"
+chapter = "compilers_runtimes"

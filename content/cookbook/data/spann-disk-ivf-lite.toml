@@ -3,11 +3,11 @@ module = "Search and vectors"
 module_order = 9
 chapter = "Vector search"
 chapter_order = 2
-order = 493
+order = 511
 kind = "recipe"
 lede = "Centroids in RAM, posting lists on a simulated SSD, boundary replication, query-aware pruning, I/O accounting vs a DiskANN-style graph."
 level = "advanced"
-code = ["examples/search_vectors/spann_disk_ivf_lite.rs"]
+code = ["crates/cb-spann-disk-ivf-lite/src/lib.rs", "crates/cb-spann-disk-ivf-lite/src/main.rs", "crates/cb-spann-disk-ivf-lite/README.md", "crates/cb-spann-disk-ivf-lite/Cargo.toml", "crates/cb-spann-disk-ivf-lite/src/data.rs", "crates/cb-spann-disk-ivf-lite/src/device.rs", "crates/cb-spann-disk-ivf-lite/src/spann.rs", "crates/cb-spann-disk-ivf-lite/src/graph.rs", "crates/cb-spann-disk-ivf-lite/src/checks/replication.rs", "crates/cb-spann-disk-ivf-lite/src/checks/pruning.rs", "crates/cb-spann-disk-ivf-lite/src/checks/comparison.rs", "crates/cb-spann-disk-ivf-lite/src/checks/mod.rs", "crates/cb-spann-disk-ivf-lite/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

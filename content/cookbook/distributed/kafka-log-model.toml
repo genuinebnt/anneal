@@ -3,11 +3,11 @@ module = "Distributed systems"
 module_order = 10
 chapter = "Streams, messaging and reliability"
 chapter_order = 4
-order = 527
+order = 545
 kind = "recipe"
 lede = "Partitioned segmented logs, retention, compaction, idempotent producer, consumer groups, replication."
 level = "advanced"
-code = ["examples/distributed/kafka_log_model.rs"]
+code = ["crates/cb-kafka-log-model/src/lib.rs", "crates/cb-kafka-log-model/src/main.rs", "crates/cb-kafka-log-model/README.md", "crates/cb-kafka-log-model/Cargo.toml", "crates/cb-kafka-log-model/src/log.rs", "crates/cb-kafka-log-model/src/topic.rs", "crates/cb-kafka-log-model/src/group.rs", "crates/cb-kafka-log-model/src/replication.rs", "crates/cb-kafka-log-model/src/checks/mod.rs", "crates/cb-kafka-log-model/src/checks/demos.rs", "crates/cb-kafka-log-model/src/checks/model.rs", "crates/cb-kafka-log-model/src/checks/delivery.rs", "crates/cb-kafka-log-model/tests/checks.rs", "crates/cb-kafka-log-model/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"

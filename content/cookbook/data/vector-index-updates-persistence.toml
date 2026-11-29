@@ -3,11 +3,11 @@ module = "Search and vectors"
 module_order = 9
 chapter = "Running a vector database"
 chapter_order = 3
-order = 500
+order = 518
 kind = "recipe"
 lede = "Deletes (tombstone vs graph repair vs rebuild), LSM segments, WAL, snapshots, crash recovery."
 level = "advanced"
-code = ["examples/search_vectors/vector_index_updates_persistence.rs"]
+code = ["crates/cb-vector-index-updates-persistence/src/lib.rs", "crates/cb-vector-index-updates-persistence/src/main.rs", "crates/cb-vector-index-updates-persistence/README.md", "crates/cb-vector-index-updates-persistence/Cargo.toml", "crates/cb-vector-index-updates-persistence/src/util.rs", "crates/cb-vector-index-updates-persistence/src/format.rs", "crates/cb-vector-index-updates-persistence/src/graph.rs", "crates/cb-vector-index-updates-persistence/src/segment.rs", "crates/cb-vector-index-updates-persistence/src/disk.rs", "crates/cb-vector-index-updates-persistence/src/store.rs", "crates/cb-vector-index-updates-persistence/src/checks/support.rs", "crates/cb-vector-index-updates-persistence/src/checks/delete_strategies.rs", "crates/cb-vector-index-updates-persistence/src/checks/large.rs", "crates/cb-vector-index-updates-persistence/src/checks/model.rs", "crates/cb-vector-index-updates-persistence/src/checks/concurrency.rs", "crates/cb-vector-index-updates-persistence/src/checks/mod.rs", "crates/cb-vector-index-updates-persistence/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

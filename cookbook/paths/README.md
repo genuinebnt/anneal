@@ -11,7 +11,7 @@ Recipes are never moved, so names and links elsewhere stay valid. 🔜 marks a r
 ## Tracks
 
 - [Rust foundations: from syntax to idiomatic code](tracks/01_rust_foundations.md) (26 recipes)
-- [Memory, layout and unsafe](tracks/02_memory_unsafe.md) (17 recipes)
+- [Memory, layout and unsafe](tracks/02_memory_unsafe.md) (19 recipes)
 - [Concurrency and async](tracks/03_concurrency_async.md) (27 recipes)
 - [Data structures and algorithms in Rust](tracks/04_data_structures_algorithms.md) (73 recipes)
 - [Performance engineering](tracks/05_performance.md) (14 recipes)
@@ -38,7 +38,7 @@ Recipes are never moved, so names and links elsewhere stay valid. 🔜 marks a r
 
 ## Folder guides
 
-- [`algorithms`](folders/algorithms.md) (48 recipes)
+- [`algorithms`](folders/algorithms.md) (62 recipes)
 - [`async`](folders/async.md) (10 recipes)
 - [`capstones`](folders/capstones.md) (16 recipes)
 - [`compilers_runtimes`](folders/compilers_runtimes.md) (17 recipes)
@@ -52,8 +52,8 @@ Recipes are never moved, so names and links elsewhere stay valid. 🔜 marks a r
 - [`errors`](folders/errors.md) (5 recipes)
 - [`graphics`](folders/graphics.md) (6 recipes)
 - [`hpc`](folders/hpc.md) (7 recipes)
-- [`interview`](folders/interview.md) (83 recipes)
-- [`language`](folders/language.md) (33 recipes)
+- [`interview`](folders/interview.md) (87 recipes)
+- [`language`](folders/language.md) (37 recipes)
 - [`math_science`](folders/math_science.md) (10 recipes)
 - [`memory`](folders/memory.md) (5 recipes)
 - [`microservices`](folders/microservices.md) (4 recipes)

@@ -26,7 +26,7 @@ About 6-8 weeks. The flagship crate comes last.
 | 2.1 | [`bytecode_vm`](../../examples/text_and_parsing/bytecode_vm.rs) · advanced | A stack VM. |
 | 2.2 | [`toy_language_interpreter`](../../crates/cb-toy-language-interpreter/) · capstone | End-to-end interpreter. |
 | 2.3 | [`wasm_binary_interpreter`](../../crates/cb-wasm-binary-interpreter/) · advanced | A real binary format. |
-| 2.4 | [`hindley_milner_inference`](../../examples/compilers_runtimes/hindley_milner_inference.rs) · advanced | Type inference. |
+| 2.4 | [`hindley_milner_inference`](../../crates/cb-hindley-milner-inference/) · advanced | Type inference. |
 | 2.5 | [`ssa_register_allocation`](../../crates/cb-ssa-register-allocation/) · advanced | Middle and back end. |
 | 2.6 | [`parser_generators_lr_peg_earley`](../../crates/cb-parser-generators-lr-peg-earley/) · advanced | Parser theory. |
 

@@ -1,0 +1,16 @@
+[package]
+name = "cb-hindley-milner-inference"
+version = "0.1.0"
+edition = "2024"
+description = "Hindley-Milner type inference with let-polymorphism, level-based generalisation and source-span errors, checked by principal types, rejections and a type-directed soundness fuzz (std only)."
+publish = false
+
+[lib]
+name = "hindley_milner_inference"
+
+# This crate was split from the single example file examples/compilers_runtimes/hindley_milner_inference.rs. The
+# cookbook's tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and
+# the page's address stay the same.
+[package.metadata.cookbook]
+example = "hindley_milner_inference"
+chapter = "compilers_runtimes"

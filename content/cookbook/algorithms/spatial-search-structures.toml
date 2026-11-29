@@ -3,11 +3,11 @@ module = "Data structures and algorithms"
 module_order = 5
 chapter = "Mathematics and numerics"
 chapter_order = 7
-order = 257
+order = 275
 kind = "recipe"
 lede = "K-d tree, quadtree, STR R-tree, grid hash, BK-tree, VP-tree."
 level = "advanced"
-code = ["examples/math_science/spatial_search_structures.rs"]
+code = ["crates/cb-spatial-search-structures/src/lib.rs", "crates/cb-spatial-search-structures/src/main.rs", "crates/cb-spatial-search-structures/README.md", "crates/cb-spatial-search-structures/Cargo.toml", "crates/cb-spatial-search-structures/src/rng.rs", "crates/cb-spatial-search-structures/src/metrics.rs", "crates/cb-spatial-search-structures/src/kdtree.rs", "crates/cb-spatial-search-structures/src/quadtree.rs", "crates/cb-spatial-search-structures/src/rtree.rs", "crates/cb-spatial-search-structures/src/grid.rs", "crates/cb-spatial-search-structures/src/bktree.rs", "crates/cb-spatial-search-structures/src/vptree.rs", "crates/cb-spatial-search-structures/src/checks/mod.rs", "crates/cb-spatial-search-structures/src/checks/kdtree.rs", "crates/cb-spatial-search-structures/src/checks/planar.rs", "crates/cb-spatial-search-structures/src/checks/metric.rs", "crates/cb-spatial-search-structures/src/checks/edges.rs", "crates/cb-spatial-search-structures/tests/checks.rs", "crates/cb-spatial-search-structures/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"

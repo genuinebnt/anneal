@@ -1,0 +1,16 @@
+[package]
+name = "cb-decimal-fixed-point-money"
+version = "0.1.0"
+edition = "2024"
+description = "A small money library with no floats: integer minor units, checked decimal fixed point, five rounding modes, largest-remainder allocation, locale formatting and a double-entry ledger, each choice justified by a property check (std only)."
+publish = false
+
+[lib]
+name = "decimal_fixed_point_money"
+
+# This crate was split from the single example file examples/math_science/decimal_fixed_point_money.rs. The cookbook's
+# tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's
+# address stay the same.
+[package.metadata.cookbook]
+example = "decimal_fixed_point_money"
+chapter = "math_science"

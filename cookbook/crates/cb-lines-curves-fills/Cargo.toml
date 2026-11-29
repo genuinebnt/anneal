@@ -1,0 +1,17 @@
+[package]
+name = "cb-lines-curves-fills"
+version = "0.1.0"
+edition = "2024"
+description = "2D drawing primitives: Bresenham and Wu lines, midpoint circles and ellipses, flood and polygon fills, Bezier and Catmull-Rom curves, SDFs and a 5x7 bitmap font, checked against brute-force oracles and drawn as one PNG (std only)."
+publish = false
+
+[lib]
+name = "lines_curves_fills"
+
+# This crate was split from the single example file examples/graphics/lines_curves_fills.rs. The cookbook's tools
+# (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's address
+# stay the same.
+[package.metadata.cookbook]
+example = "lines_curves_fills"
+chapter = "graphics"
+study_keep = ["src/demo.rs"]   # the binary draws the composite with the primitives: --blank keeps it

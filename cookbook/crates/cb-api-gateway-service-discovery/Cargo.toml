@@ -1,0 +1,16 @@
+[package]
+name = "cb-api-gateway-service-discovery"
+version = "0.1.0"
+edition = "2024"
+description = "The policy layer of an API gateway on a virtual clock: a segment trie router, deadline budgets, a TTL registry with probes and generations, P2C and rendezvous balancing, circuit breakers, retry budgets, hedging, and a failure-injection simulation (std only)."
+publish = false
+
+[lib]
+name = "api_gateway_service_discovery"
+
+# This crate was split from the single example file examples/microservices/api_gateway_service_discovery.rs. The
+# cookbook's tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and
+# the page's address stay the same.
+[package.metadata.cookbook]
+example = "api_gateway_service_discovery"
+chapter = "microservices"

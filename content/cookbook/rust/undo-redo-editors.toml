@@ -3,11 +3,11 @@ module = "Rust language"
 module_order = 1
 chapter = "Design patterns"
 chapter_order = 5
-order = 50
+order = 54
 kind = "recipe"
 lede = "Command, memento, persistent rope, piece table and undo tree, tested against a model"
 level = "advanced"
-code = ["examples/patterns/undo_redo_editors.rs"]
+code = ["crates/cb-undo-redo-editors/src/lib.rs", "crates/cb-undo-redo-editors/src/main.rs", "crates/cb-undo-redo-editors/README.md", "crates/cb-undo-redo-editors/Cargo.toml", "crates/cb-undo-redo-editors/src/ops.rs", "crates/cb-undo-redo-editors/src/command.rs", "crates/cb-undo-redo-editors/src/memento.rs", "crates/cb-undo-redo-editors/src/rope.rs", "crates/cb-undo-redo-editors/src/piece.rs", "crates/cb-undo-redo-editors/src/tree.rs", "crates/cb-undo-redo-editors/src/checks/model.rs", "crates/cb-undo-redo-editors/src/checks/workload.rs", "crates/cb-undo-redo-editors/src/checks/demos.rs", "crates/cb-undo-redo-editors/src/checks/mod.rs", "crates/cb-undo-redo-editors/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

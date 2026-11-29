@@ -3,11 +3,11 @@ module = "Performance and systems"
 module_order = 7
 chapter = "High-performance computing"
 chapter_order = 4
-order = 331
+order = 349
 kind = "recipe"
 lede = "CSR/CSC/COO/ELL/SELL-C-sigma SpMV, merge-path SpMV, SpGEMM, SpTRSV, RCM reordering"
 level = "advanced"
-code = ["examples/hpc/sparse_kernels_spmv_csr.rs"]
+code = ["crates/cb-sparse-kernels-spmv-csr/src/lib.rs", "crates/cb-sparse-kernels-spmv-csr/src/main.rs", "crates/cb-sparse-kernels-spmv-csr/README.md", "crates/cb-sparse-kernels-spmv-csr/Cargo.toml", "crates/cb-sparse-kernels-spmv-csr/src/coo.rs", "crates/cb-sparse-kernels-spmv-csr/src/csr.rs", "crates/cb-sparse-kernels-spmv-csr/src/csc_ell.rs", "crates/cb-sparse-kernels-spmv-csr/src/sell.rs", "crates/cb-sparse-kernels-spmv-csr/src/parallel.rs", "crates/cb-sparse-kernels-spmv-csr/src/spgemm.rs", "crates/cb-sparse-kernels-spmv-csr/src/sptrsv.rs", "crates/cb-sparse-kernels-spmv-csr/src/rcm.rs", "crates/cb-sparse-kernels-spmv-csr/src/checks/generators.rs", "crates/cb-sparse-kernels-spmv-csr/src/checks/mod.rs", "crates/cb-sparse-kernels-spmv-csr/src/checks/demos.rs", "crates/cb-sparse-kernels-spmv-csr/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

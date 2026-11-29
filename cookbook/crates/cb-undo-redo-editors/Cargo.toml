@@ -1,0 +1,16 @@
+[package]
+name = "cb-undo-redo-editors"
+version = "0.1.0"
+edition = "2024"
+description = "Undo/redo for a text editor five ways (command, memento, persistent rope, piece table, undo tree), each checked against a naive model on 20,000 seeded histories (std only)."
+publish = false
+
+[lib]
+name = "undo_redo_editors"
+
+# This crate was split from the single example file examples/patterns/undo_redo_editors.rs. The cookbook's tools
+# (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's address
+# stay the same.
+[package.metadata.cookbook]
+example = "undo_redo_editors"
+chapter = "patterns"

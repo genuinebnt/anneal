@@ -3,11 +3,11 @@ module = "Distributed systems"
 module_order = 10
 chapter = "Microservice patterns"
 chapter_order = 5
-order = 532
+order = 550
 kind = "recipe"
 lede = "Routing, TTL registry, load balancing, circuit breaker, bulkhead, retry budget, deadlines, hedging"
 level = "advanced"
-code = ["examples/microservices/api_gateway_service_discovery.rs"]
+code = ["crates/cb-api-gateway-service-discovery/src/lib.rs", "crates/cb-api-gateway-service-discovery/src/main.rs", "crates/cb-api-gateway-service-discovery/README.md", "crates/cb-api-gateway-service-discovery/Cargo.toml", "crates/cb-api-gateway-service-discovery/src/routing.rs", "crates/cb-api-gateway-service-discovery/src/discovery.rs", "crates/cb-api-gateway-service-discovery/src/protect.rs", "crates/cb-api-gateway-service-discovery/src/gateway.rs", "crates/cb-api-gateway-service-discovery/src/checks/mod.rs", "crates/cb-api-gateway-service-discovery/src/checks/routing.rs", "crates/cb-api-gateway-service-discovery/src/checks/discovery.rs", "crates/cb-api-gateway-service-discovery/src/checks/protect.rs", "crates/cb-api-gateway-service-discovery/src/checks/gateway.rs", "crates/cb-api-gateway-service-discovery/tests/checks.rs", "crates/cb-api-gateway-service-discovery/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"

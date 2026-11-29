@@ -413,11 +413,27 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "37b2a672a2cb129a2e41c10b1224bb368f9f37a2b16b612598138befd7b37eb5"
 
 [[package]]
+name = "cb-abd-register-simulation"
+version = "0.1.0"
+
+[[package]]
 name = "cb-abstract-interpretation-intervals"
 version = "0.1.0"
 
 [[package]]
 name = "cb-algebraic-effects-handlers"
+version = "0.1.0"
+
+[[package]]
+name = "cb-alias-analysis-points-to"
+version = "0.1.0"
+
+[[package]]
+name = "cb-ann-evaluation-harness"
+version = "0.1.0"
+
+[[package]]
+name = "cb-api-gateway-service-discovery"
 version = "0.1.0"
 
 [[package]]
@@ -433,6 +449,18 @@ dependencies = [
  "reqwest",
  "serde_json",
  "tokio",
+]
+
+[[package]]
+name = "cb-backend-password-accounts-totp-mfa"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "parking_lot",
+ "rusqlite",
+ "serde_json",
+ "tokio",
+ "tower",
 ]
 
 [[package]]
@@ -500,6 +528,10 @@ name = "cb-cdylib-c-abi"
 version = "0.1.0"
 
 [[package]]
+name = "cb-clock-sync-and-trace-context"
+version = "0.1.0"
+
+[[package]]
 name = "cb-columnar-encodings"
 version = "0.1.0"
 
@@ -528,6 +560,19 @@ dependencies = [
  "reqwest",
  "serde",
  "tokio",
+]
+
+[[package]]
+name = "cb-cors-security-headers"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "bytes",
+ "futures-util",
+ "reqwest",
+ "serde_json",
+ "tokio",
+ "tower-http",
 ]
 
 [[package]]
@@ -613,7 +658,27 @@ name = "cb-crdt-todo-app-no-db"
 version = "0.1.0"
 
 [[package]]
+name = "cb-dataflow-analysis-framework"
+version = "0.1.0"
+
+[[package]]
 name = "cb-datalog-engine-semi-naive"
+version = "0.1.0"
+
+[[package]]
+name = "cb-decimal-fixed-point-money"
+version = "0.1.0"
+
+[[package]]
+name = "cb-dependent-types-nbe"
+version = "0.1.0"
+
+[[package]]
+name = "cb-deterministic-simulation-testing"
+version = "0.1.0"
+
+[[package]]
+name = "cb-dimensionality-reduction-jl-pca"
 version = "0.1.0"
 
 [[package]]
@@ -641,11 +706,35 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-fetch-policy"
+version = "0.1.0"
+dependencies = [
+ "reqwest",
+ "tokio",
+]
+
+[[package]]
+name = "cb-filtered-ann-hybrid-search"
+version = "0.1.0"
+
+[[package]]
+name = "cb-floating-point-ieee754"
+version = "0.1.0"
+
+[[package]]
+name = "cb-fractals-noise-automata"
+version = "0.1.0"
+
+[[package]]
 name = "cb-garbage-collectors"
 version = "0.1.0"
 
 [[package]]
 name = "cb-hash-and-bitmap-indexes"
+version = "0.1.0"
+
+[[package]]
+name = "cb-hindley-milner-inference"
 version = "0.1.0"
 
 [[package]]
@@ -658,6 +747,16 @@ dependencies = [
  "reqwest",
  "tokio",
  "tower-http",
+]
+
+[[package]]
+name = "cb-http-client-resilience"
+version = "0.1.0"
+dependencies = [
+ "futures-util",
+ "reqwest",
+ "serde_json",
+ "tokio",
 ]
 
 [[package]]
@@ -700,6 +799,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-kafka-log-model"
+version = "0.1.0"
+
+[[package]]
+name = "cb-kway-merge-family"
+version = "0.1.0"
+
+[[package]]
+name = "cb-lambda-calculus-toolkit"
+version = "0.1.0"
+
+[[package]]
+name = "cb-linear-programming-simplex"
+version = "0.1.0"
+
+[[package]]
+name = "cb-lines-curves-fills"
+version = "0.1.0"
+
+[[package]]
 name = "cb-logging-schemes-group-commit"
 version = "0.1.0"
 
@@ -734,6 +853,10 @@ dependencies = [
 
 [[package]]
 name = "cb-markdown-block-parser"
+version = "0.1.0"
+
+[[package]]
+name = "cb-metrics-prometheus-histograms-load-testing"
 version = "0.1.0"
 
 [[package]]
@@ -819,8 +942,24 @@ name = "cb-parser-generators-lr-peg-earley"
 version = "0.1.0"
 
 [[package]]
+name = "cb-pattern-match-compilation-decision-trees"
+version = "0.1.0"
+
+[[package]]
+name = "cb-paxos-basic-and-multi"
+version = "0.1.0"
+
+[[package]]
 name = "cb-plan-cache-multiplan-trial"
 version = "0.1.0"
+
+[[package]]
+name = "cb-polite-fetching"
+version = "0.1.0"
+dependencies = [
+ "reqwest",
+ "tokio",
+]
 
 [[package]]
 name = "cb-protobuf-grpc-wire-format"
@@ -836,6 +975,10 @@ version = "0.1.0"
 
 [[package]]
 name = "cb-query-rewrite-rules-magic-sets"
+version = "0.1.0"
+
+[[package]]
+name = "cb-raft-consensus"
 version = "0.1.0"
 
 [[package]]
@@ -890,7 +1033,36 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-serde-custom"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
+name = "cb-simd-intrinsics"
+version = "0.1.0"
+
+[[package]]
 name = "cb-slotted-pages-heap-file"
+version = "0.1.0"
+
+[[package]]
+name = "cb-software-rasterizer"
+version = "0.1.0"
+
+[[package]]
+name = "cb-spann-disk-ivf-lite"
+version = "0.1.0"
+
+[[package]]
+name = "cb-sparse-kernels-spmv-csr"
+version = "0.1.0"
+
+[[package]]
+name = "cb-spatial-search-structures"
 version = "0.1.0"
 
 [[package]]
@@ -922,6 +1094,10 @@ name = "cb-system-f-bidirectional-typing"
 version = "0.1.0"
 
 [[package]]
+name = "cb-tcp-congestion-control-sim"
+version = "0.1.0"
+
+[[package]]
 name = "cb-term-rewriting-unification-logic-programming"
 version = "0.1.0"
 
@@ -935,6 +1111,10 @@ dependencies = [
  "proptest",
  "serde",
 ]
+
+[[package]]
+name = "cb-timeseries-gorilla"
+version = "0.1.0"
 
 [[package]]
 name = "cb-timeseries-sketches-downsampling-anomaly"
@@ -964,6 +1144,10 @@ name = "cb-tsm-time-series-engine"
 version = "0.1.0"
 
 [[package]]
+name = "cb-two-phase-commit"
+version = "0.1.0"
+
+[[package]]
 name = "cb-typeahead-service"
 version = "0.1.0"
 dependencies = [
@@ -973,6 +1157,25 @@ dependencies = [
  "serde_json",
  "tokio",
 ]
+
+[[package]]
+name = "cb-udp-sockets-reliable"
+version = "0.1.0"
+dependencies = [
+ "libc",
+]
+
+[[package]]
+name = "cb-undo-redo-editors"
+version = "0.1.0"
+
+[[package]]
+name = "cb-vector-distance-kernels-simd"
+version = "0.1.0"
+
+[[package]]
+name = "cb-vector-index-updates-persistence"
+version = "0.1.0"
 
 [[package]]
 name = "cb-wasm-binary-interpreter"

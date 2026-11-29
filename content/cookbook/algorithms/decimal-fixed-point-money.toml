@@ -3,11 +3,11 @@ module = "Data structures and algorithms"
 module_order = 5
 chapter = "Mathematics and numerics"
 chapter_order = 7
-order = 250
+order = 268
 kind = "recipe"
 lede = "Integer minor units, decimal fixed point, rounding modes, allocation, ledgers."
 level = "intermediate"
-code = ["examples/math_science/decimal_fixed_point_money.rs"]
+code = ["crates/cb-decimal-fixed-point-money/src/lib.rs", "crates/cb-decimal-fixed-point-money/src/main.rs", "crates/cb-decimal-fixed-point-money/README.md", "crates/cb-decimal-fixed-point-money/Cargo.toml", "crates/cb-decimal-fixed-point-money/src/rounding.rs", "crates/cb-decimal-fixed-point-money/src/decimal.rs", "crates/cb-decimal-fixed-point-money/src/money.rs", "crates/cb-decimal-fixed-point-money/src/format.rs", "crates/cb-decimal-fixed-point-money/src/ledger.rs", "crates/cb-decimal-fixed-point-money/src/checks/mod.rs", "crates/cb-decimal-fixed-point-money/src/checks/rounding.rs", "crates/cb-decimal-fixed-point-money/src/checks/decimal.rs", "crates/cb-decimal-fixed-point-money/src/checks/pitfalls.rs", "crates/cb-decimal-fixed-point-money/src/checks/formatting.rs", "crates/cb-decimal-fixed-point-money/src/checks/ledger.rs", "crates/cb-decimal-fixed-point-money/tests/checks.rs", "crates/cb-decimal-fixed-point-money/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"

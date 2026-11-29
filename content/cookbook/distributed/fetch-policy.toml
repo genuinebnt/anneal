@@ -3,11 +3,11 @@ module = "Web, networking and security"
 module_order = 11
 chapter = "Authentication and web security"
 chapter_order = 2
-order = 558
+order = 576
 kind = "recipe"
 lede = "control what a program may fetch."
 level = "intermediate"
-code = ["examples/web/fetch_policy.rs"]
+code = ["crates/cb-fetch-policy/src/lib.rs", "crates/cb-fetch-policy/src/main.rs", "crates/cb-fetch-policy/README.md", "crates/cb-fetch-policy/Cargo.toml", "crates/cb-fetch-policy/src/policy.rs", "crates/cb-fetch-policy/src/addresses.rs", "crates/cb-fetch-policy/src/fetch.rs", "crates/cb-fetch-policy/src/checks/fakes.rs", "crates/cb-fetch-policy/src/checks/addresses.rs", "crates/cb-fetch-policy/src/checks/pinning.rs", "crates/cb-fetch-policy/src/checks/hops.rs", "crates/cb-fetch-policy/src/checks/proxy.rs", "crates/cb-fetch-policy/tests/checks.rs", "crates/cb-fetch-policy/src/checks/mod.rs"]
 
 [[sections]]
 heading = "Where you would use it"

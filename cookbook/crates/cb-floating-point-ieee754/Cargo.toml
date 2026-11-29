@@ -1,0 +1,16 @@
+[package]
+name = "cb-floating-point-ieee754"
+version = "0.1.0"
+edition = "2024"
+description = "IEEE 754 in depth: bit layouts decoded by hand, soft-float add and multiply in five rounding modes (exhaustive on an 8-bit minifloat), ulps, cancellation, FMA, exact and compensated sums, comparison pitfalls and round-trip printing (std only)."
+publish = false
+
+[lib]
+name = "floating_point_ieee754"
+
+# This crate was split from the single example file examples/math_science/floating_point_ieee754.rs. The cookbook's
+# tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's
+# address stay the same.
+[package.metadata.cookbook]
+example = "floating_point_ieee754"
+chapter = "math_science"

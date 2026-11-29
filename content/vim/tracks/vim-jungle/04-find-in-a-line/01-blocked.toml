@@ -196,7 +196,7 @@ par = 't= 8j'
 [[rep]]
 drill = 't'
 goal = 'Onto `transmit`.'
-source = 'cookbook/examples/distributed/paxos_basic_and_multi.rs:369'
+source = 'cookbook/crates/cb-paxos-basic-and-multi/src/single.rs:107'
 start = '''
 fn send(&mut self, from: usize, to: usize, m: Msg) {
     self.s.transmit(from, to, || Ev::Msg {

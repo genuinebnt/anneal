@@ -27,12 +27,12 @@ Smaller, self-contained programs on the same ideas, under `cookbook/examples/` a
 
 | Topic | Recipe |
 |---|---|
-| Passwords, accounts, TOTP | [backend_password_accounts_totp_mfa](../../../examples/web/backend_password_accounts_totp_mfa.rs) |
+| Passwords, accounts, TOTP | [backend_password_accounts_totp_mfa](../../cb-backend-password-accounts-totp-mfa/src/lifecycle.rs) |
 | Authorization models | [backend_authz_rbac_abac_policies](../../../examples/web/backend_authz_rbac_abac_policies.rs) |
 | Validation extractors | [backend_request_validation_extractors](../../../examples/web/backend_request_validation_extractors.rs) |
 | Bearer tokens | [auth_basic_bearer_jwt](../../cb-auth-basic-bearer-jwt/) (a crate) |
 | Middleware | [axum_middleware](../../../examples/web/axum_middleware.rs) |
-| CORS and security headers | [cors_security_headers](../../../examples/web/cors_security_headers.rs) |
+| CORS and security headers | [cors_security_headers](../../cb-cors-security-headers/src/cors.rs) |
 | Conditional requests | [http_caching_conditional](../../cb-http-caching-conditional/src/validators.rs) |
 | Idempotency | [axum_idempotency](../../../examples/web/axum_idempotency.rs) |
 | Outbox and inbox | [transactional_outbox_inbox_sqlite](../../../examples/microservices/transactional_outbox_inbox_sqlite.rs) |

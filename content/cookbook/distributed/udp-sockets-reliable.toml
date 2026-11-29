@@ -3,11 +3,11 @@ module = "Web, networking and security"
 module_order = 11
 chapter = "Networking and protocols"
 chapter_order = 3
-order = 569
+order = 587
 kind = "recipe"
 lede = "real UDP on loopback, socket options, then RELIABLE delivery built on a lossy datagram channel (stop-and-wait, Go-Back-N, Selective Repeat)"
 level = "advanced"
-code = ["examples/networking/udp_sockets_reliable.rs"]
+code = ["crates/cb-udp-sockets-reliable/src/lib.rs", "crates/cb-udp-sockets-reliable/src/main.rs", "crates/cb-udp-sockets-reliable/README.md", "crates/cb-udp-sockets-reliable/Cargo.toml", "crates/cb-udp-sockets-reliable/src/udp.rs", "crates/cb-udp-sockets-reliable/src/sys.rs", "crates/cb-udp-sockets-reliable/src/channel.rs", "crates/cb-udp-sockets-reliable/src/rto.rs", "crates/cb-udp-sockets-reliable/src/protocol.rs", "crates/cb-udp-sockets-reliable/src/stop_and_wait.rs", "crates/cb-udp-sockets-reliable/src/go_back_n.rs", "crates/cb-udp-sockets-reliable/src/selective_repeat.rs", "crates/cb-udp-sockets-reliable/src/harness.rs", "crates/cb-udp-sockets-reliable/src/checks/mod.rs", "crates/cb-udp-sockets-reliable/src/checks/sockets.rs", "crates/cb-udp-sockets-reliable/src/checks/options.rs", "crates/cb-udp-sockets-reliable/src/checks/reliable.rs", "crates/cb-udp-sockets-reliable/tests/checks.rs", "crates/cb-udp-sockets-reliable/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"

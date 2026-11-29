@@ -6,7 +6,7 @@ chapter_order = 2
 order = 530
 kind = "lesson"
 level = "intermediate"
-code = ["examples/web/fetch_policy.rs"]
+code = ["crates/cb-fetch-policy/src/lib.rs", "crates/cb-fetch-policy/src/main.rs", "crates/cb-fetch-policy/README.md", "crates/cb-fetch-policy/Cargo.toml", "crates/cb-fetch-policy/src/policy.rs", "crates/cb-fetch-policy/src/addresses.rs", "crates/cb-fetch-policy/src/fetch.rs", "crates/cb-fetch-policy/src/checks/fakes.rs", "crates/cb-fetch-policy/src/checks/addresses.rs", "crates/cb-fetch-policy/src/checks/pinning.rs", "crates/cb-fetch-policy/src/checks/hops.rs", "crates/cb-fetch-policy/src/checks/proxy.rs", "crates/cb-fetch-policy/tests/checks.rs", "crates/cb-fetch-policy/src/checks/mod.rs"]
 lede = "How to fetch an address that someone else chose, without letting them choose where your program goes."
 summary = """
 When your program fetches an address it did not write, check where it may go. Parse it, allow only listed origins, check every address behind the name, and connect only to those. Repeat this for each redirect, and limit bytes and total time. This costs flexibility, and it is one layer. Keep network rules that block your private network too.
@@ -180,34 +180,43 @@ The system lookup, run through Tokio, uses a separate blocking thread. The deadl
 heading = "How do the pieces fit together?"
 body = """
 ```walkthrough
-file = "examples/web/fetch_policy.rs"
+file = "crates/cb-fetch-policy/src/policy.rs"
 [[step]]
 title = "Check the text and the origin"
-lines = "80-109"
+lines = "44-73"
 text = "Strange text is refused before parsing. After parsing, only the parsed scheme, host and port are compared with the list."
+```
+```walkthrough
+file = "crates/cb-fetch-policy/src/addresses.rs"
 [[step]]
 title = "Check every address"
-lines = "111-134"
+lines = "32-55"
 text = "An address in the URL skips the resolver but not the rule. An empty answer is refused, and so is one bad address among good ones."
+```
+```walkthrough
+file = "crates/cb-fetch-policy/src/fetch.rs"
 [[step]]
 title = "Pin the client"
-lines = "136-160"
+lines = "15-39"
 text = "No proxy, no automatic redirects, no gzip, and a resolver that always fails. Port 0 tells `reqwest` to use the port in the URL."
 [[step]]
 title = "Resolve a redirect"
-lines = "162-173"
+lines = "41-52"
 text = "The header is judged as sent. The result is only text again."
 [[step]]
 title = "Check each hop and count bytes"
-lines = "175-228"
+lines = "54-107"
 text = "A new pinned client is built for every hop. The size test subtracts what is kept, so the sum can't overflow."
 [[step]]
 title = "One deadline"
-lines = "230-235"
+lines = "109-118"
 text = "The timeout wraps the whole chain."
+```
+```walkthrough
+file = "crates/cb-fetch-policy/src/addresses.rs"
 [[step]]
 title = "Decide what is public"
-lines = "237-278"
+lines = "57-96"
 text = "A list for IPv4. For IPv6, one accepted block minus its special parts."
 ```
 """
@@ -235,7 +244,7 @@ body = """
 Run it from the `cookbook` folder. It uses a fake resolver and servers on your own machine only. A test rule lets `127.0.0.1` play the part of a public address. Never use that rule outside tests.
 
 ```sh
-cargo run --release --example fetch_policy
+cargo run --release -p cb-fetch-policy
 ```
 
 The rebinding check first shows the attack working. A function that checks and then fetches normally reads the "internal secret" from a second local server on `::1`. The pinned version reads the public page. This check is skipped if the machine has no IPv6 loopback.

@@ -1,0 +1,20 @@
+[package]
+name = "cb-polite-fetching"
+version = "0.1.0"
+edition = "2024"
+description = "Collect pages politely: a robots.txt reader after RFC 9309, one request at a time per host with a gap, backoff and Retry-After on a passed-in clock, a User-Agent that says who is asking, and a stop that stays stopped."
+publish = false
+
+[lib]
+name = "polite_fetching"
+
+[dependencies]
+reqwest = { version = "0.12", default-features = false }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "io-util", "net"] }
+
+# This crate was split from the single example file examples/web/polite_fetching.rs. The cookbook's tools
+# (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's address
+# stay the same.
+[package.metadata.cookbook]
+example = "polite_fetching"
+chapter = "web"

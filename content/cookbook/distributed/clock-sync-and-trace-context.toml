@@ -3,11 +3,11 @@ module = "Distributed systems"
 module_order = 10
 chapter = "Time, partitioning and replication"
 chapter_order = 1
-order = 509
+order = 527
 kind = "recipe"
 lede = "clock synchronisation (Cristian, NTP, Berkeley, slew vs step) and W3C Trace Context"
 level = "intermediate"
-code = ["examples/distributed/clock_sync_and_trace_context.rs"]
+code = ["crates/cb-clock-sync-and-trace-context/src/lib.rs", "crates/cb-clock-sync-and-trace-context/src/main.rs", "crates/cb-clock-sync-and-trace-context/README.md", "crates/cb-clock-sync-and-trace-context/Cargo.toml", "crates/cb-clock-sync-and-trace-context/src/clocks.rs", "crates/cb-clock-sync-and-trace-context/src/trace_context.rs", "crates/cb-clock-sync-and-trace-context/src/services.rs", "crates/cb-clock-sync-and-trace-context/src/critical_path.rs", "crates/cb-clock-sync-and-trace-context/src/checks/mod.rs", "crates/cb-clock-sync-and-trace-context/src/checks/clocks.rs", "crates/cb-clock-sync-and-trace-context/src/checks/trace_context.rs", "crates/cb-clock-sync-and-trace-context/src/checks/critical_path.rs", "crates/cb-clock-sync-and-trace-context/tests/checks.rs", "crates/cb-clock-sync-and-trace-context/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"

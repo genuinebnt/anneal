@@ -282,7 +282,7 @@ par = 'G dd k k k P'
 [[rep]]
 drill = 'P'
 goal = 'Move line 11 above line 2.'
-source = 'cookbook/examples/algorithms/linear_programming_simplex.rs:1006'
+source = 'cookbook/crates/cb-linear-programming-simplex/src/checks/mod.rs:48'
 start = '''
 fn main() {
     demo_basics();

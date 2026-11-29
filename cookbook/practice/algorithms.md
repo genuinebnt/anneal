@@ -321,6 +321,7 @@ Attempt your own version before this one; the recipe uses BFS on a transit map p
 ---
 
 ## problem_modeling_reductions
+This recipe is split by topic into four files: `problem_modeling_reductions` (a, puzzles as shortest paths), `problem_modeling_reductions_two_sat_and_assignment` (b, c), `problem_modeling_reductions_bipartite_and_scheduling` (d, e) and `problem_modeling_reductions_steiner_kadane_and_sorting` (f, g, h and the mini catalog).
 
 **Prove you got it**
 1. For each reduction in the file (water jug, 8-puzzle, 2-SAT, assignment, bipartite check, weighted intervals, Steiner), state "problem X is really problem Y because ...".
@@ -338,6 +339,7 @@ Attempt your own version before this one; the recipe uses BFS on a transit map p
 ---
 
 ## procedural_puzzles
+This recipe is split by topic into four files: `procedural_puzzles` (mazes), `procedural_puzzles_sudoku_and_queens`, `procedural_puzzles_wfc_and_islands` and `procedural_puzzles_knight_hanoi_gray_and_permutations`.
 
 **Prove you got it**
 1. How does `assert_spanning_tree` prove a maze is perfect, and which of the four generators would fail it if you introduced an off-by-one in the wall carve?
@@ -476,6 +478,7 @@ Attempt your own cycle detection first; Tarjan is the post-hoc generalisation.
 ---
 
 ## algorithmic_optimization_toolbox
+This recipe is split by topic into five files: `algorithmic_optimization_toolbox` (sections 1 to 4: pairs, range adds, window max, meet in the middle), `algorithmic_optimization_toolbox_sqrt_and_mo` (5), `algorithmic_optimization_toolbox_dp_speedups` (6: divide and conquer, Knuth, convex hull trick), `algorithmic_optimization_toolbox_bitsets_memo_and_amortised` (7 to 9) and `algorithmic_optimization_toolbox_randomised_search_and_cache` (10 to 12).
 
 **Prove you got it**
 1. The asserts are on operation counters, not wall-clock. Pick two pairs (e.g. `sliding_max_naive` vs `sliding_max_deque`) and state the counter formula each should follow as a function of n and k.
@@ -510,6 +513,7 @@ Attempt your own cycle detection first; Tarjan is the post-hoc generalisation.
 ---
 
 ## approximation_randomized_algorithms
+This recipe is split by topic into five files: `approximation_randomized_algorithms` (vertex cover, set cover), `approximation_randomized_algorithms_metric_tsp`, `approximation_randomized_algorithms_cuts_centers_and_packing` (max-cut, k-center, knapsack FPTAS, LPT), `approximation_randomized_algorithms_karger_and_quicksort` and `approximation_randomized_algorithms_miller_rabin_and_freivalds`.
 
 **Prove you got it**
 1. For maximal-matching vertex cover, why is the cover at most 2 times optimal? Verify the asserted ratio on the random instances and find the worst ratio observed.
@@ -561,6 +565,7 @@ Attempt your own cycle detection first; Tarjan is the post-hoc generalisation.
 ---
 
 ## kway_merge_family
+This recipe is a crate: `crates/cb-kway-merge-family/` (run it with `cargo run --release -p cb-kway-merge-family`; its README gives the reading order).
 
 **Prove you got it**
 1. Why does a loser tree need about log k comparisons per output while a binary heap needs about 2 log k? Reproduce with the recipe's counters for k = 4, 16, 256.
@@ -578,6 +583,7 @@ Attempt your own cycle detection first; Tarjan is the post-hoc generalisation.
 ---
 
 ## linear_programming_simplex
+This recipe is a crate: `crates/cb-linear-programming-simplex/` (run it with `cargo run --release -p cb-linear-programming-simplex`; its README gives the reading order).
 
 **Prove you got it**
 1. On Beale's example, which pivot rule cycles and how does the recipe detect it? Why does Bland's rule terminate?
@@ -607,7 +613,7 @@ Combine `csr_graph`, `dijkstra`, `shortest_path_zoo` (A*, bidirectional), `data_
 - Stretch: contraction hierarchies; compare with [pathfinding](https://github.com/evenfurther/pathfinding).
 
 ### Advanced (about a week): "dependency resolver"
-Combine `sat_solver_cdcl`, `problem_modeling_reductions`, `tarjan_scc` (to report cycles), `max_flow_dinic` (or matching) for an alternative formulation, plus `text_and_parsing/json_parser` and `errors/diagnostics_spans` for manifests and error messages.
+Combine `sat_solver_cdcl`, `problem_modeling_reductions_two_sat_and_assignment` (2-SAT by SCC), `tarjan_scc` (to report cycles), `max_flow_dinic` (or matching) for an alternative formulation, plus `text_and_parsing/json_parser` and `errors/diagnostics_spans` for manifests and error messages.
 - Milestones: (1) manifest parser; (2) CNF encoding with at-most-one per package; (3) solving with CDCL; (4) human-readable conflict explanation from an UNSAT core; (5) preference for newest versions via iterative solving.
 - Acceptance: for 500 generated universes, the solution passes an independent checker, and UNSAT answers agree with a brute-force solver on universes of <= 12 packages.
 - Stretch: compare your explanations with [pubgrub](https://github.com/pubgrub-rs/pubgrub); benchmark against [varisat](https://github.com/jix/varisat).

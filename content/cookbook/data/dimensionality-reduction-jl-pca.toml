@@ -3,11 +3,11 @@ module = "Search and vectors"
 module_order = 9
 chapter = "Vector search"
 chapter_order = 2
-order = 497
+order = 515
 kind = "recipe"
 lede = "Johnson-Lindenstrauss projections (Gaussian, sparse, Hadamard), PCA, whitening, OPQ-style rotation before PQ, Matryoshka-style prefixes."
 level = "intermediate"
-code = ["examples/search_vectors/dimensionality_reduction_jl_pca.rs"]
+code = ["crates/cb-dimensionality-reduction-jl-pca/src/lib.rs", "crates/cb-dimensionality-reduction-jl-pca/src/main.rs", "crates/cb-dimensionality-reduction-jl-pca/README.md", "crates/cb-dimensionality-reduction-jl-pca/Cargo.toml", "crates/cb-dimensionality-reduction-jl-pca/src/linalg.rs", "crates/cb-dimensionality-reduction-jl-pca/src/projection.rs", "crates/cb-dimensionality-reduction-jl-pca/src/pca.rs", "crates/cb-dimensionality-reduction-jl-pca/src/pq.rs", "crates/cb-dimensionality-reduction-jl-pca/src/checks/projections.rs", "crates/cb-dimensionality-reduction-jl-pca/src/checks/pca.rs", "crates/cb-dimensionality-reduction-jl-pca/src/checks/pq.rs", "crates/cb-dimensionality-reduction-jl-pca/src/checks/prefixes.rs", "crates/cb-dimensionality-reduction-jl-pca/src/checks/mod.rs", "crates/cb-dimensionality-reduction-jl-pca/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

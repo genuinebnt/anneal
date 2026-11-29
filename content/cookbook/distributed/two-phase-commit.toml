@@ -3,11 +3,11 @@ module = "Distributed systems"
 module_order = 10
 chapter = "Consensus and distributed transactions"
 chapter_order = 2
-order = 518
+order = 536
 kind = "recipe"
 lede = "Two-phase commit with write-ahead logs, crash recovery, blocking, presumed abort/commit, and 3PC"
 level = "advanced"
-code = ["examples/distributed/two_phase_commit.rs"]
+code = ["crates/cb-two-phase-commit/src/lib.rs", "crates/cb-two-phase-commit/src/main.rs", "crates/cb-two-phase-commit/README.md", "crates/cb-two-phase-commit/Cargo.toml", "crates/cb-two-phase-commit/src/log.rs", "crates/cb-two-phase-commit/src/sim/mod.rs", "crates/cb-two-phase-commit/src/sim/coordinator.rs", "crates/cb-two-phase-commit/src/sim/participant.rs", "crates/cb-two-phase-commit/src/sim/driver.rs", "crates/cb-two-phase-commit/src/three_pc.rs", "crates/cb-two-phase-commit/src/checks.rs", "crates/cb-two-phase-commit/tests/checks.rs", "crates/cb-two-phase-commit/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"

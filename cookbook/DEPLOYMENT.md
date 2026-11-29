@@ -232,7 +232,7 @@ invalid index to drop). Do not rely on down-migrations to undo data loss.
 - [ ] Traces sampled, with errors and slow requests kept.
 - [ ] A dashboard that answers "is it us or a dependency?" without writing new queries.
 
-Background: `examples/dev_tools/metrics_prometheus_histograms_load_testing.rs` (including why a closed-loop load
+Background: `crates/cb-metrics-prometheus-histograms-load-testing/` (including why a closed-loop load
 test hides stalls).
 
 ## 11. SLOs and alerts

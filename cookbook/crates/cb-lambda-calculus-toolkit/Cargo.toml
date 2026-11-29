@@ -1,0 +1,18 @@
+[package]
+name = "cb-lambda-calculus-toolkit"
+version = "0.1.0"
+edition = "2024"
+description = "The untyped lambda calculus: capture-avoiding substitution, de Bruijn terms, four reduction strategies, a call-by-need machine, Church and Scott encodings and SKI bracket abstraction, each checked against the others on random terms (std only)."
+publish = false
+
+[lib]
+name = "lambda_calculus_toolkit"
+
+# This crate was split from the single example file examples/compilers_runtimes/lambda_calculus_toolkit.rs. The
+# cookbook's tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and
+# the page's address stay the same.
+[package.metadata.cookbook]
+example = "lambda_calculus_toolkit"
+chapter = "compilers_runtimes"
+# The seeded generator the checks draw from: ./study.sh --blank keeps it, so the checks still run on your stages.
+study_keep = ["src/random.rs"]

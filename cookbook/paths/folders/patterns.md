@@ -14,4 +14,4 @@ Ordered simple -> intermediate -> advanced (then alphabetical). Skim `Use in:` a
 | 8 | [`tower_service_layer`](../../examples/patterns/tower_service_layer.rs) | advanced | a mini re-implementation of tower's Service/Layer model with timeout, retry, limits and a circuit breaker. |
 | 9 | [`type_erasure_vtable`](../../examples/patterns/type_erasure_vtable.rs) | advanced | type erasure side by side: `dyn Trait`, `dyn Any`, `Box<dyn Fn>`, `clone_box`, and a hand-written vtable. |
 | 10 | [`typestate_protocol`](../../examples/patterns/typestate_protocol.rs) | advanced | typestate protocol: a session whose legal operations depend on its state, enforced by the compiler. |
-| 11 | [`undo_redo_editors`](../../examples/patterns/undo_redo_editors.rs) | advanced | undo/redo for a text editor: command, memento, persistent rope, piece table and undo tree, tested against a model |
+| 11 | [`undo_redo_editors`](../../crates/cb-undo-redo-editors/) | advanced | undo/redo for a text editor: command, memento, persistent rope, piece table and undo tree, tested against a model |

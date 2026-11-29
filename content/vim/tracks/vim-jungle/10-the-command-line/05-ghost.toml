@@ -301,7 +301,7 @@ par = 'L : "t2" <CR>'
 [[rep]]
 drill = ':range'
 goal = 'Rename `port` to `socket` on lines 7 to 9 only.'
-source = 'cookbook/examples/web/fetch_policy.rs:906'
+source = 'cookbook/crates/cb-fetch-policy/src/checks/hops.rs:67'
 start = '''
 // a loop stops at the limit; a relative target that is allowed works
 let looping = serve(response(

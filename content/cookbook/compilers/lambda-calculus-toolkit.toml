@@ -3,11 +3,11 @@ module = "Compilers and languages"
 module_order = 12
 chapter = "Types and semantics"
 chapter_order = 4
-order = 642
+order = 660
 kind = "recipe"
 lede = "Substitution, de Bruijn, reduction strategies, Church/Scott encodings, SKI."
 level = "intermediate"
-code = ["examples/compilers_runtimes/lambda_calculus_toolkit.rs"]
+code = ["crates/cb-lambda-calculus-toolkit/src/lib.rs", "crates/cb-lambda-calculus-toolkit/src/main.rs", "crates/cb-lambda-calculus-toolkit/README.md", "crates/cb-lambda-calculus-toolkit/Cargo.toml", "crates/cb-lambda-calculus-toolkit/src/named.rs", "crates/cb-lambda-calculus-toolkit/src/parser.rs", "crates/cb-lambda-calculus-toolkit/src/debruijn.rs", "crates/cb-lambda-calculus-toolkit/src/random.rs", "crates/cb-lambda-calculus-toolkit/src/reduce.rs", "crates/cb-lambda-calculus-toolkit/src/machine.rs", "crates/cb-lambda-calculus-toolkit/src/encodings.rs", "crates/cb-lambda-calculus-toolkit/src/combinators.rs", "crates/cb-lambda-calculus-toolkit/src/checks/mod.rs", "crates/cb-lambda-calculus-toolkit/src/checks/syntax.rs", "crates/cb-lambda-calculus-toolkit/src/checks/evaluation.rs", "crates/cb-lambda-calculus-toolkit/src/checks/data.rs", "crates/cb-lambda-calculus-toolkit/src/checks/ski.rs", "crates/cb-lambda-calculus-toolkit/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

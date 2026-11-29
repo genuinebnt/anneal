@@ -1,0 +1,54 @@
+title = "Randomised selection, A* and a cache-oblivious transpose"
+module = "Data structures and algorithms"
+module_order = 5
+chapter = "Sorting, strings, bits and theory"
+chapter_order = 6
+order = 258
+kind = "recipe"
+lede = "Quickselect with a random pivot, reservoir sampling, A* against BFS, faster trial division, and a recursive transpose counted on a simulated LRU cache."
+level = "advanced"
+code = ["examples/algorithms/algorithmic_optimization_toolbox_randomised_search_and_cache.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+Three more ways to do less work. Let a coin pick the pivot, so no input is slow. Let a heuristic steer the search, so fewer cells are expanded. And let recursion shape the memory access, so the cache misses less without knowing its own size.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>randomised selection in analytics</li><li>reservoir sampling of logs</li><li>path finding (A*)</li><li>primality checks by trial division</li><li>cache-friendly matrix code</li></ul>
+"""
+
+[[sections]]
+heading = "What it is"
+body = """
+Sections 10 to 12 of the toolbox.
+
+- **Section 10**: quickselect with a random pivot against the first element, which is quadratic on sorted input; reservoir sampling checked for uniformity.
+- **Section 11**: BFS against A* with the Manhattan heuristic on random grids, and trial division against the 6k&#177;1 rule.
+- **Section 12**: a naive and a recursive matrix transpose, counting the misses of a simulated fully associative LRU cache.
+
+Every section is a pair: a naive version and an optimised one. Both run on the same seeded random inputs and must return the same answer. Both count their work with an explicit **operation counter**: comparisons, cell updates, pointer moves, or misses of a simulated cache.
+
+The gap between them is **asserted** on those counters, never on wall-clock time, so the asserts hold on any machine. The counts are printed, so you see O(n&#94;2) against O(n log n) as real numbers.
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**Limits**: nothing checks `d * d` in `prime_6k` for overflow when n is close to `u64::MAX`. A random pivot does **not** save this quickselect from many equal values: its two-way partition then takes a quadratic number of comparisons (a three-way partition avoids that).
+
+**The optimisation toolbox** has twelve numbered sections in five files. A note such as "section 6" means that section, in whichever page holds it: <a href="/cookbook/p/algorithmic-optimization-toolbox">pairs, range adds, window max, meet in the middle</a> · <a href="/cookbook/p/algorithmic-optimization-toolbox-sqrt-and-mo">sqrt decomposition and Mo's algorithm</a> · <a href="/cookbook/p/algorithmic-optimization-toolbox-dp-speedups">DP speed-ups</a> · <a href="/cookbook/p/algorithmic-optimization-toolbox-bitsets-memo-and-amortised">bitsets, memoisation and amortised costs</a> · <b>randomised selection, A* and the cache</b>.
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://en.wikipedia.org/wiki/Cache-oblivious_algorithm" target="_blank" rel="noreferrer">https://en.wikipedia.org/wiki/Cache-oblivious_algorithm</a></li></ul>
+"""
+
+[[sources]]
+title = "en.wikipedia.org/wiki/Cache-oblivious_algorithm"
+url = "https://en.wikipedia.org/wiki/Cache-oblivious_algorithm"

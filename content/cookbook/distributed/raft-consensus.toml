@@ -3,11 +3,11 @@ module = "Distributed systems"
 module_order = 10
 chapter = "Consensus and distributed transactions"
 chapter_order = 2
-order = 516
+order = 534
 kind = "recipe"
 lede = "Elections, log replication, repair, crashes and partitions"
 level = "advanced"
-code = ["examples/distributed/raft_consensus.rs"]
+code = ["crates/cb-raft-consensus/src/lib.rs", "crates/cb-raft-consensus/src/main.rs", "crates/cb-raft-consensus/README.md", "crates/cb-raft-consensus/Cargo.toml", "crates/cb-raft-consensus/src/protocol.rs", "crates/cb-raft-consensus/src/world.rs", "crates/cb-raft-consensus/src/checker.rs", "crates/cb-raft-consensus/src/sim.rs", "crates/cb-raft-consensus/src/raft.rs", "crates/cb-raft-consensus/src/checks.rs", "crates/cb-raft-consensus/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

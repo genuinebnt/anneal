@@ -3,11 +3,11 @@ module = "Compilers and languages"
 module_order = 12
 chapter = "Middle end and analysis"
 chapter_order = 5
-order = 658
+order = 676
 kind = "recipe"
 lede = "Andersen (inclusion), Steensgaard (unification), field, flow and context sensitivity."
 level = "advanced"
-code = ["examples/compilers_runtimes/alias_analysis_points_to.rs"]
+code = ["crates/cb-alias-analysis-points-to/src/lib.rs", "crates/cb-alias-analysis-points-to/src/main.rs", "crates/cb-alias-analysis-points-to/README.md", "crates/cb-alias-analysis-points-to/Cargo.toml", "crates/cb-alias-analysis-points-to/src/ir.rs", "crates/cb-alias-analysis-points-to/src/constraints.rs", "crates/cb-alias-analysis-points-to/src/steensgaard.rs", "crates/cb-alias-analysis-points-to/src/andersen.rs", "crates/cb-alias-analysis-points-to/src/flow.rs", "crates/cb-alias-analysis-points-to/src/checks/mod.rs", "crates/cb-alias-analysis-points-to/src/checks/generate.rs", "crates/cb-alias-analysis-points-to/src/checks/soundness.rs", "crates/cb-alias-analysis-points-to/src/checks/demos.rs", "crates/cb-alias-analysis-points-to/src/checks/tables.rs", "crates/cb-alias-analysis-points-to/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"

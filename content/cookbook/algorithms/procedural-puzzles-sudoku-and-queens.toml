@@ -1,0 +1,48 @@
+title = "Sudoku by Dancing Links, and N-queens"
+module = "Data structures and algorithms"
+module_order = 5
+chapter = "Dynamic programming, greedy and search"
+chapter_order = 5
+order = 236
+kind = "recipe"
+lede = "Sudoku solved as exact cover with Dancing Links and cross-checked against a backtracker, and N-queens counted against the known sequence."
+level = "advanced"
+code = ["examples/algorithms/procedural_puzzles_sudoku_and_queens.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+Sudoku is an **exact cover** problem: pick rows of a 0/1 matrix so every column has exactly one 1. Knuth's Dancing Links removes and restores columns in O(1), so the search can back out of a guess cheaply. Choosing the column with the fewest candidates first keeps the search tree small.
+
+N-queens is the classic backtracking warm-up. With bitmasks for columns and diagonals, each placement is a few bit operations.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>puzzle apps and solvers (exact cover with Dancing Links)</li><li>constraint satisfaction by backtracking</li><li>counting solutions to check a puzzle has exactly one</li></ul>
+"""
+
+[[sections]]
+heading = "What it is"
+body = """
+Each section is a small, classic algorithm with a **self-check** that does not trust the algorithm, and each draws its result as an ASCII picture.
+
+Sudoku solutions are validated, and the solution counts of Dancing Links and a plain backtracker must agree. N-queens counts for n = 1 to 10 (and 12) must equal the known sequence.
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The puzzle set** has nine numbered sections in four files. A note such as "section 4" means that section, in whichever page holds it: <a href="/cookbook/p/procedural-puzzles">mazes</a> · <b>Sudoku and N-queens</b> · <a href="/cookbook/p/procedural-puzzles-wfc-and-islands">wave function collapse and islands</a> · <a href="/cookbook/p/procedural-puzzles-knight-hanoi-gray-and-permutations">knight's tours, Hanoi, Gray codes and permutations</a>.
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://en.wikipedia.org/wiki/Dancing_Links" target="_blank" rel="noreferrer">https://en.wikipedia.org/wiki/Dancing_Links</a></li></ul>
+"""
+
+[[sources]]
+title = "en.wikipedia.org/wiki/Dancing_Links"
+url = "https://en.wikipedia.org/wiki/Dancing_Links"
