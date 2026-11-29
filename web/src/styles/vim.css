@@ -220,6 +220,7 @@
 .vm-cmp .vm-kc{height:30px;min-width:28px;padding:0 9px;font-size:13px}
 .vm-split{display:flex;height:30px;border-radius:8px;overflow:hidden;font:600 12px var(--mono)}
 .vm-split span{display:flex;align-items:center;padding:0 12px;white-space:nowrap;overflow:hidden;min-width:0}
+.vm-split b{font-weight:inherit;flex:none}
 .vm-acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .vm-nv{display:grid;gap:14px;align-content:start;padding:28px;overflow:auto;min-height:0;font:15px/1.6 var(--sans)}
 .vm-nv h2{margin:0;font-size:20px}

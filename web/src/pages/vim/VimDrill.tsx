@@ -3,7 +3,7 @@
 // each rep a sheet slides up with your keys against par and where the time went; after the last, the result.
 import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { api, type VimLessonView, type VimRep } from "../../api";
 import { compress, parCount, parTokens } from "../../vim/par";
 import { ghostMs, goalMs, nextStar, stars as starsFor, timeSplit, type Tally } from "../../vim/score";
@@ -281,15 +281,39 @@ function Sheet({ rep, o, n, starsOn, onNext, onRetry, last }: { rep: VimRep; o: 
                 </div>
             </div>
             <div className="vm-split" role="img" aria-label={`${(split.deciding / 1000).toFixed(1)} seconds deciding, ${(split.moving / 1000).toFixed(1)} seconds moving, ${(split.typing / 1000).toFixed(1)} seconds typing`}>
-                <span style={{ width: `${(100 * split.deciding) / total}%`, background: "color-mix(in oklab, var(--fg) 13%, transparent)" }}>deciding {(split.deciding / 1000).toFixed(1)} s</span>
-                <span style={{ width: `${(100 * split.moving) / total}%`, background: "color-mix(in oklab, var(--warn) 30%, transparent)" }}>moving {(split.moving / 1000).toFixed(1)} s</span>
-                <span style={{ width: `${(100 * split.typing) / total}%`, background: "color-mix(in oklab, var(--vc) 30%, transparent)" }}>typing {(split.typing / 1000).toFixed(1)} s</span>
+                <SplitPart share={split.deciding / total} bg="color-mix(in oklab, var(--fg) 13%, transparent)" label={`deciding ${(split.deciding / 1000).toFixed(1)} s`} />
+                <SplitPart share={split.moving / total} bg="color-mix(in oklab, var(--warn) 30%, transparent)" label={`moving ${(split.moving / 1000).toFixed(1)} s`} />
+                <SplitPart share={split.typing / total} bg="color-mix(in oklab, var(--vc) 30%, transparent)" label={`typing ${(split.typing / 1000).toFixed(1)} s`} />
             </div>
             <div className="vm-acts">
                 <button type="button" ref={first} className="vm-btn" onClick={onNext}>{last ? "See the result" : "Next rep"} <kbd>Enter</kbd></button>
                 <button type="button" className="vm-btn sec" onClick={onRetry}>Try rep {n} again <kbd>F5</kbd></button>
             </div>
         </div>
+    );
+}
+
+/** One part of the time bar: its label inside when it fits whole, else only in the tooltip (never cut off). */
+function SplitPart({ share, bg, label }: { share: number; bg: string; label: string }) {
+    const box = useRef<HTMLSpanElement>(null);
+    const [fits, setFits] = useState(true);
+    useLayoutEffect(() => {
+        const el = box.current;
+        const text = el?.firstElementChild as HTMLElement | null;
+        if (!el || !text) return;
+        const check = () => {
+            const pad = parseFloat(getComputedStyle(el).paddingLeft) + parseFloat(getComputedStyle(el).paddingRight);
+            setFits(text.offsetWidth + pad <= el.clientWidth + 0.5);
+        };
+        check();
+        const watch = new ResizeObserver(check);
+        watch.observe(el);
+        return () => watch.disconnect();
+    }, [label, share]);
+    return (
+        <span ref={box} title={label} data-fits={fits ? "" : undefined} style={{ width: `${100 * share}%`, background: bg }}>
+            <b style={{ visibility: fits ? "visible" : "hidden" }}>{label}</b>
+        </span>
     );
 }
 
