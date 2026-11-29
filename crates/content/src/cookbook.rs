@@ -242,11 +242,9 @@ fn bare_tag(text: &str) -> Option<String> {
     while let Some((i, c)) = chars.next() {
         match c {
             '`' => in_code = !in_code,
-            '<' if !in_code => {
-                if chars.peek().is_some_and(|&(_, n)| n.is_ascii_alphabetic() || n == '\'' || n == '_') {
-                    let end = text[i..].find('>').map_or(text.len(), |e| i + e + 1);
-                    return Some(text[i..end].to_owned());
-                }
+            '<' if !in_code && chars.peek().is_some_and(|&(_, n)| n.is_ascii_alphabetic() || n == '\'' || n == '_') => {
+                let end = text[i..].find('>').map_or(text.len(), |e| i + e + 1);
+                return Some(text[i..end].to_owned());
             }
             _ => {}
         }
