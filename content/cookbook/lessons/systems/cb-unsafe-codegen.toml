@@ -1,0 +1,271 @@
+title = "Unsafe and codegen: what unsafe buys, niches, Pin, type erasure and noalias"
+module = "Performance and systems"
+module_order = 7
+chapter = "Measuring and CPU performance"
+chapter_order = 1
+order = 330
+kind = "lesson"
+level = "advanced"
+code = ["crates/cb-unsafe-codegen/src/lib.rs", "crates/cb-unsafe-codegen/src/main.rs", "crates/cb-unsafe-codegen/README.md", "crates/cb-unsafe-codegen/Cargo.toml", "crates/cb-unsafe-codegen/src/unchecked.rs", "crates/cb-unsafe-codegen/src/niches.rs", "crates/cb-unsafe-codegen/src/erasure.rs", "crates/cb-unsafe-codegen/src/noalias.rs", "crates/cb-unsafe-codegen/src/unsound.rs", "crates/cb-unsafe-codegen/asm/noalias.rs", "crates/cb-unsafe-codegen/tests/asm_noalias.rs"]
+lede = "Five unsafe tweaks measured against their safe forms, the types that cost nothing in an Option, Pin and a value that must not move, type erasure written by hand, and the assembly the compiler writes when it may assume two pointers do not overlap."
+summary = """
+Unsafe code is a promise to the compiler, and a promise is worth only the work it lets the compiler skip. Of five classic tweaks, four bought nothing measurable and one bought 2.8x. A niche made a table of optional ids three times faster to scan. A dyn call cost 1 ns when its target was predictable and 5.5 ns when it was not, and an enum was no better. The &mut promise removed a load and 21 instructions. No Miri was available, so the undefined-behaviour examples are unrun.
+"""
+
+[[sections]]
+heading = "What does unsafe actually buy?"
+body = """
+`unsafe` does not make code faster by itself. It lets the programmer promise something the compiler cannot check: this index is in range, this option is `Some`, these two pointers do not overlap. The promise is worth the work it lets the compiler skip, and no more.
+
+Most checks are cheap. A bounds check is a compare and a branch that the CPU predicts. Many are removed by the compiler anyway, because it can see the bound. Replacing them with an unsafe promise gains nothing, and it trades a panic for undefined behaviour if the promise is wrong.
+
+This lesson measures five such trades and shows the types that need no promise at all. It also builds type erasure by hand, and reads the assembly of the one promise that Rust makes for you: `&mut` means no alias. The rule that runs through it: measure the safe form first, and keep the unsafe one only if it is worth its cost.
+
+The instruments are those of [Measure first](/cookbook/p/cb-perf-measure). The bounds-check and inlining work this builds on is in [Codegen](/cookbook/p/cb-codegen-lab), and reading the assembly is taught in [Assembly](/cookbook/p/cb-asm-reading).
+"""
+
+[[sections]]
+heading = "Which unsafe tweaks are worth it?"
+body = """
+Five studies. Each has a safe form and an unsafe one that return the same value, and a test that the two agree. The ratio is safe time over unsafe time. A ratio under 1.15 is called nothing, because the VM's noise is about that large.
+
+| Study | Safe ns | Unsafe ns | Ratio | Verdict |
+| --- | --- | --- | --- | --- |
+| 1. Gather `data[idx[i]]`, in cache | 0.25 to 0.26 | 0.25 to 0.26 | 0.97 to 1.04 | nothing |
+| 1. The same, 8M entries in memory | 5.3 to 5.5 | 5.6 to 5.7 | 0.95 to 0.97 | nothing |
+| 2. Fill 4M `u64`: zero, then write | 1.57 | 1.60 to 1.64 | 0.96 to 0.98 | nothing |
+| 2. Fill 4M `u64`: `collect` | 1.77 to 2.04 | 1.60 to 1.64 | 1.10 to 1.24 | borderline |
+| 3. Divide by `u32`, against `NonZeroU32` | 1.56 | 1.54 to 1.57 | 1.00 to 1.02 | nothing |
+| 4. `unwrap`, against `unwrap_unchecked` | 0.35 | 0.12 | 2.8 | a win |
+| 4. `map_or(0)`, against `unwrap_unchecked` | 0.23 to 0.24 | 0.12 | 1.8 to 1.9 | a win |
+| 5. Indexed loop, against `assert_unchecked` | 0.09 | 0.09 to 0.10 | 0.99 to 1.10 | nothing |
+| 5. Slice first, against `assert_unchecked` | 0.09 | 0.09 to 0.10 | 0.98 to 1.05 | nothing |
+
+**Gather.** The check is a compare against a length held in a register. In cache it costs nothing visible, and in main memory the 5.5 ns is the cache miss for the element. The unchecked form was slightly slower at 8M, within noise. There is nothing here for `get_unchecked` to remove.
+
+**Fill.** `vec![0; n]` followed by a write pass looks like it wastes a pass. It does not: zeroed memory comes from the allocator as fresh pages, which are already zero, and the write pass is the one that matters. `set_len` after writing through a pointer matches it. `collect` was 10 to 24% slower, a small cost for code with no `unsafe`. The test with `String` shows why `set_len` is only for plain data: a panic between the allocation and the length update would leave the right state only because the length is set last.
+
+**Divide.** A `u32` divisor needs a check for zero before each divide, and the compiler hoists it out of the loop. The divide instruction takes about 6 ns for 4 elements and nothing else matters. `NonZeroU32` changes the check, not the cost.
+
+**Unwrap.** This is the win, and the reason is specific. A loop with `unwrap` has a branch to the panic in it, so the compiler cannot turn it into a vector loop. Without the branch it can: 0.12 ns an element is four lanes. The safe `map_or(0)` has no panic, so it vectorizes, and it is halfway at 0.23, because it must still select between the value and zero for each element. The unsafe form has no select. Its price is that a `None` among the elements is undefined behaviour.
+
+**`assert_unchecked`.** It tells the compiler `n <= v.len()` so that the indexed loop need not check. It was equal to the plain loop and to the safe idiom of slicing first, `v[..n]`, which checks once and then iterates. The compiler had already hoisted the check. The safe idiom is the one to learn: slice once, then loop.
+
+The result is four of five nothing. Where the unsafe form won, the check was keeping a loop from vectorizing. Find that case with the assembly, not by guessing, and try the safe restructuring first. Here a plain `Vec<u32>` with no `Option` in it would need no check at all.
+"""
+
+[[sections]]
+heading = "Which types cost nothing in an Option?"
+body = """
+A **niche** is a bit pattern a type never uses. A reference is never null, a `NonZeroU32` is never 0, a `bool` is only 0 or 1. The compiler stores `None` in that pattern, so `Option<&T>` is the size of `&T`.
+
+| Type | Size | `Option<T>` |
+| --- | --- | --- |
+| `u32` | 4 | 8 |
+| `NonZeroU32`, `NonZeroU64`, `NonZeroUsize` | 4, 8, 8 | same |
+| `&u8`, `Box<u8>`, `Rc<u8>`, `NonNull<u8>` | 8 | 8 |
+| `&[u8]` | 16 | 16 |
+| `String`, `Vec<u8>` | 24 | 24 |
+| `bool`, `Option<bool>` | 1 | 1 |
+| `char`, `Ordering` | 4, 1 | same |
+| `*const u8` | 8 | 16 |
+| `u8` | 1 | 2 |
+
+`u32` and `u8` use every bit pattern, so `Option` needs a tag, and padding rounds it up to 8 and 2. A raw pointer may be null, so it has no niche, and `Option<*const u8>` is 16. A `NonNull<u8>` is the same pointer with null excluded, and it is 8.
+
+`Option<Option<bool>>` is 1 byte: `bool` leaves 254 unused values, and each `Option` level takes one. `String` and `Vec` are 24 bytes with a free `Option` because their capacity cannot be as large as the whole address space, which leaves a niche.
+
+Some of these are asserted at compile time with `const _: () = assert!(size_of::<Option<Id>>() == 4)`. A change that loses the niche then fails to build.
+
+A handle type uses the idea directly. `Id(NonZeroU32)` stores index `i` as `i + 1`, so `Option<Id>` is four bytes. A table of 32 million optional ids shows the value.
+
+| Layout | Table size | ns per entry, summing |
+| --- | --- | --- |
+| `Option<u32>` | 256 MB | 1.06 |
+| `Option<NonZeroU32>` | 128 MB | 0.35 |
+
+The speed-up is 3.05 times for half the memory. Half is the memory traffic. The rest is that `Option<NonZeroU32>` is just a `u32` where 0 means `None`, so "value or zero" is the value itself and the sum is a plain vector sum. The `Option<u32>` form must test a tag for each entry.
+
+Use a `NonZero` handle whenever 0 is not a valid index, or shift the index by one as `Id` does.
+"""
+
+[[sections]]
+heading = "What is Pin for?"
+body = """
+Rust moves a value by copying its bytes to a new address. That is harmless for most types and fatal for one: a struct holding a pointer to one of its own fields. The pointer keeps the old address.
+
+```walkthrough
+file = "crates/cb-unsafe-codegen/src/niches.rs"
+[[step]]
+title = "A self-referential struct, pinned"
+lines = "79-105"
+text = "Created with Box::pin, so it lives on the heap. The pointer is set to the address of its own data. PhantomPinned makes the type !Unpin, so safe code cannot move it out."
+[[step]]
+title = "The same shape without Pin"
+lines = "107-130"
+text = "A plain struct. Its constructor sets the pointer and then returns the value, which moves it."
+```
+
+Three tests show it.
+
+- The unpinned struct is built in place and its pointer is set. Moving it, by passing it through a function, leaves the pointer naming the old location. `ptr_is_self` goes from true to false.
+- A constructor that sets the pointer and then returns the value has already moved it. The pointer is stale before the caller sees the struct. This is the usual way the mistake is made.
+- The pinned struct lives in a `Box`. The `Box` is a pointer, and moving the pointer, in a `Vec` that is swapped and grown, does not move the data behind it. All three still point to themselves.
+
+`Pin<P>` wraps a pointer and does not give out `&mut T` to a `!Unpin` value, so safe code cannot move or `swap` it. That is the whole contract. It is needed for `async` blocks, which compile to state machines that hold references into themselves across an `.await`, and for intrusive lists.
+
+`Pin<Box<T>>` is the size of a `Box`, 8 bytes, and costs nothing to hold. The cost is in the ceremony of creating it, and that `unsafe` is needed to get at a field of a pinned value, with a `SAFETY` comment saying it is not moved out.
+
+`NonNull<T>` is a niche-carrying pointer with one more property: it is covariant in `T`, like `&T`, where `*mut T` is invariant. A doc test compiles a function that shortens a `NonNull<&'static str>` to a shorter lifetime, and a second, marked `compile_fail`, shows the same with `*mut` is rejected. Use `NonNull` for the internal pointers of a collection, and it behaves like a reference in the type system.
+"""
+
+[[sections]]
+heading = "What does type erasure cost?"
+body = """
+Type erasure forgets a value's type and keeps what is needed to use it: a pointer to the value, and a table of functions that know the type. That is a trait object. The crate writes one by hand.
+
+```walkthrough
+file = "crates/cb-unsafe-codegen/src/erasure.rs"
+[[step]]
+title = "The table"
+lines = "73-93"
+text = "A call, a drop, a size and an alignment, as plain function pointers. One table per concrete type, made as an associated const."
+[[step]]
+title = "The erased value"
+lines = "95-125"
+text = "A non-null data pointer and a reference to the table: 16 bytes, the same as a Box<dyn Area>. Drop calls the table's drop, once."
+```
+
+The tests check what a hand-made trait object must do. It gives the same area as `dyn` for every shape. It is 16 bytes. It records its type's size and alignment. Its destructor runs exactly once for two values. A zero-sized type works, since `Box` gives it a dangling but aligned pointer.
+
+Seven ways to sum the areas of a list of shapes, at 4,096 shapes, which fit in the cache, and at a million.
+
+| Way | 4,096 shapes, ns each | 1M shapes |
+| --- | --- | --- |
+| Generic over one concrete type | 0.28 | 0.33 to 0.47 |
+| Enum, four shapes sorted by kind | 0.6 | 0.9 to 1.3 |
+| `Box<dyn>`, one type | 1.0 | 1.7 to 2.2 |
+| `Box<dyn>`, four types sorted | 1.1 | 1.7 to 2.3 |
+| `Box<dyn>`, four types in random order | 5.4 to 5.7 | 6.3 to 6.5 |
+| Enum, four shapes in random order | 5.7 to 5.8 | 6.4 to 6.7 |
+| Hand-made `Erased`, one type, and four at random | 1.0 and 5.4 | 1.7 and 6.4 to 7.0 |
+
+Four results.
+
+**Static dispatch is fastest by a wide margin.** The compiler sees the whole loop, inlines the area function, and vectorizes. 0.28 ns an item against 1.0 for a `dyn` call, three and a half times, in cache.
+
+**What the `dyn` call costs is its prediction.** One type, or four sorted into runs: 1.0 ns, because the indirect call goes to the same place for a long time and the CPU predicts it. Four types in random order: 5.4 ns, because the target changes unpredictably and each wrong guess costs a pipeline flush, about 15 cycles.
+
+**The enum is not better.** Four shapes in random order cost 5.7 ns, the same as `dyn`. A `match` on a random tag is a branch the CPU mispredicts as often as an indirect call. The enum wins when the tags are sorted, 0.6 ns, and the `dyn` list sorted costs 1.1. Dispatch cost is branch prediction, whatever mechanism makes the branch.
+
+**Hand-made erasure is the same as `dyn`.** It is the same two words and the same indirect call. The first run showed it faster, 1.7 against 3.1 ns at a million shapes, and two later runs showed it equal. The first was allocation placement. Do not read a gap from one run.
+
+To make the call cheap, make it predictable: group items by type, or batch by type and call each batch statically. The cost is not the vtable.
+"""
+
+[[sections]]
+heading = "What does `&mut` let the compiler assume?"
+body = """
+A `&mut T` is a promise that nothing else reads or writes that memory while the reference lives. Rust passes that to LLVM as the `noalias` attribute on the parameter. Raw pointers make no such promise, so the compiler must assume they may overlap.
+
+`asm/noalias.rs` has pairs of functions that differ only in that. `tests/asm_noalias.rs` compiles them and checks the result.
+
+**One value read twice.** `*a += *b; *a += *b;` with `a: &mut i32` and `b: &i32` compiles on x86-64 to three instructions.
+
+```
+movl   (%rsi), %eax       ; load b once
+addl   %eax, %eax         ; b + b
+addl   %eax, (%rdi)       ; *a += that
+```
+
+With `a: *mut i32` and `b: *const i32`:
+
+```
+movl   (%rdi), %eax
+addl   (%rsi), %eax       ; read b
+movl   %eax, (%rdi)       ; write a: b might be a
+addl   (%rsi), %eax       ; read b again
+movl   %eax, (%rdi)
+```
+
+Five instructions, two loads of `b` and two stores to `a`. If `a` and `b` are the same, the first store changes what the second read returns, and the compiler must allow for that. With the reference form it may not, so it reads `b` once.
+
+**A read after a store.** `let x = *b; *a = 7; x + *b` shows it more plainly: with references the second read is `addl %eax, %eax` and with pointers it is `addl (%rsi), %eax`. AArch64 has the same split: one `ldr` of `b` against two.
+
+**A loop.** `dst[i] += 2.0 * src[i]` over two slices, `&mut [f32]` and `&[f32]`, compiles to 38 instructions with a vector loop. Over two raw pointers with a length it is 59, because the compiler adds a runtime check that the ranges do not overlap, and falls back to a scalar loop if they do. Both are vectorized. The timing is the same, 0.065 and 0.067 ns an element in cache, because the check passes once and the loop runs at full speed.
+
+So the promise removes work the compiler would otherwise do: a reload, an overlap check. The gain is real in instruction count, small in time here, and larger in a hot function that is called with short arrays, where the check is a larger share.
+
+Raw pointers may alias, and the result is defined: `axpy_in_place_via_pointers` passes the same pointer as source and destination, and every element is read before it is written. Two overlapping `&mut` to the same value would be undefined behaviour, which is why the safe signature will not compile.
+
+**What Miri would reject.** The `unsound` feature has four examples of undefined behaviour: two `&mut` to one value made through a raw pointer, a pointer into a `Vec` that has since grown, `set_len` over uninitialized memory, and a misaligned reference. Miri, which interprets the program and tracks the aliasing rules, reports each. The toolchain that built this lesson had no Miri, since it requires nightly, so the lesson states what each should report and does not claim to have seen it. Run them where Miri is installed.
+"""
+
+[[sections]]
+heading = "When does this go wrong?"
+body = """
+| Symptom | Cause | What to do |
+| --- | --- | --- |
+| An `unsafe` tweak gives no speed-up | The compiler had already removed the check | Read the assembly of the safe form first |
+| A panic became silent corruption | `get_unchecked` or `unwrap_unchecked` on a value that was not in range | Keep the check in debug builds; use `debug_assert!` before the call |
+| `set_len` exposes garbage after a panic | The length was set before the elements were written | Write first, set the length last, and only for plain data |
+| A self-referential struct crashes after being returned | The return moved it | Build it pinned, in a `Box`, and set the pointer after |
+| An `Option` of an id is 8 bytes | No niche in the id type | Use `NonZero`, or store the index plus one |
+| `Option<*const T>` is twice the size | A raw pointer has no niche | Use `NonNull<T>` |
+| A `dyn` call in a loop is slow | The target is unpredictable | Group by type, or batch by type |
+| An enum is as slow as `dyn` | The tag is unpredictable | The same: sort or batch |
+| A function reloads a value after a store | The compiler must assume the pointers alias | Use `&mut` and `&`, or read into a local first |
+| Tests pass and the program misbehaves later | Undefined behaviour that tests did not trigger | Run under Miri, and do not trust a passing run |
+
+An unsafe block is a claim that a proof exists. Write the proof in the `SAFETY` comment, and a test that would break it.
+"""
+
+[[sections]]
+heading = "What to try next"
+body = """
+1. Run the whole suite under Miri on a machine that has it, and then the `unsound` examples with `--ignored`. Write down what each reports, and correct the text above where it differs.
+2. Add a fourth row to study 4: a `Vec<u32>` with no `Option`. How close is it to `unwrap_unchecked`?
+3. Compile `asm/noalias.rs` for `apple-m4` and compare the `axpy_ptr` overlap check with the x86-64 one.
+4. Write a `Pin`-based intrusive list node and a test that moving the container does not break the links.
+5. Add a small-buffer variant of `Erased` that stores values of 16 bytes or less inline, with no allocation, and measure the sum over a list of squares.
+6. Batch the `dyn` sum by type: sort the boxes by vtable pointer, call each run, and compare with the random-order row.
+7. Find a function in your own code with `get_unchecked` in it, remove the `unsafe`, and measure.
+"""
+
+[[connections]]
+kind = "before"
+title = "Codegen: bounds checks, inlining, dispatch, monomorphization and LTO"
+link = "/cookbook/p/cb-codegen-lab"
+why = "The safe-code optimizations that make most unchecked tweaks unnecessary."
+
+[[connections]]
+kind = "before"
+title = "Layout and zero-copy: padding, niches, hot and cold data, and reading bytes in place"
+link = "/cookbook/p/cb-layout-and-zero-copy"
+why = "Niches and layout, first treatment."
+
+[[connections]]
+kind = "before"
+title = "Allocators: bump arenas, size classes, thread caches, fuzzing and drop glue"
+link = "/cookbook/p/cb-allocator-lab"
+why = "MaybeUninit, set_len and panic safety in a larger setting."
+
+[[sources]]
+title = "The Rustonomicon"
+url = "https://doc.rust-lang.org/nomicon/"
+note = "Unsafe Rust, aliasing, and what undefined behaviour is. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "std::pin module documentation"
+url = "https://doc.rust-lang.org/std/pin/index.html"
+note = "The guarantees of Pin and why Unpin exists. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "Miri"
+url = "https://github.com/rust-lang/miri"
+note = "The interpreter that detects undefined behaviour. Not run in the environment that wrote this page."
+
+[[sources]]
+title = "Stacked Borrows and Tree Borrows"
+url = "https://perso.crans.org/vanille/treebor/"
+note = "The aliasing models Miri implements. Not opened from the environment that wrote this page."

@@ -3,7 +3,7 @@ module = "Databases"
 module_order = 8
 chapter = "Analytics, time series and streaming"
 chapter_order = 8
-order = 505
+order = 506
 kind = "project"
 lede = "A monitoring system stores millions of series, each a stream of (time, value) samples named by a set of labels: http_requests_total{job=\"api\", env=\"prod\", status=\"500\", instance=\"host-4242\"}. Almost every question asks for series by label: \"the error rate of every prod api instance\", \"everything…"
 code = ["crates/cb-timeseries-tag-index/src/lib.rs", "crates/cb-timeseries-tag-index/src/main.rs", "crates/cb-timeseries-tag-index/README.md", "crates/cb-timeseries-tag-index/Cargo.toml", "crates/cb-timeseries-tag-index/src/labels.rs", "crates/cb-timeseries-tag-index/src/postings.rs", "crates/cb-timeseries-tag-index/src/matcher.rs", "crates/cb-timeseries-tag-index/src/index.rs", "crates/cb-timeseries-tag-index/src/db.rs", "crates/cb-timeseries-tag-index/tests/tags.rs"]

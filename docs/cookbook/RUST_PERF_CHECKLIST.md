@@ -55,12 +55,12 @@ Rows marked 🪟 also have a part that needs the owner's Windows machine. Rows m
 ### D. Allocation, unsafe and drop
 - [x] 28. **Phase 5:** bump arena against `Box` (27 against 5 ns per list node) and a typed arena that runs destructors. Arena allocators, bumpalo, typed arena. *Recipes* `bump_arena_allocator`, `arena_ids`; *graded* `typed-arena`, `generational-slab`.
 - [x] 29. **Phase 5 (`cb-allocator-lab`):** `GlobalAlloc` size-class and thread-caching allocators, a model-based fuzzer, a canary wrapper, fragmentation tables, cross-thread free. Custom allocators. *Recipes* `size_class_allocator`, `slab_generational`, `counting_allocator`; *graded* `buddy-allocator`. No `GlobalAlloc` wrapper problem, no thread-local cache and cross-thread-free, no fragmentation measurement.
-- [~] 30. Unsafe optimizations (`get_unchecked`, `set_len`, `assume`). Y2 has 3 of 16. No "measure what the unsafe bought" study; the honest answer is often "nothing".
+- [x] 30. Unsafe optimizations (`get_unchecked`, `set_len`, `assume`). Y2 has 3 of 16. No "measure what the unsafe bought" study; the honest answer is often "nothing". **Phase 10 (`cb-unsafe-codegen`):** measured, tested, lesson written.
 - [x] 31. **Phase 5:** `TypedArena` chunks and `PartialArray` panic safety. `MaybeUninit`. *Recipe* `maybeuninit_fixedvec`; *graded* `array-vec`.
 - [x] 32. `Pin`, `NonNull`, `NonZero*`. *Recipes* `pin_projection`, `nonnull_linked_list`; *graded* `unsafe-linked-list`, F2 `four-byte-optional-index` (niche). Gap: `NonZeroUsize` appears in only 4 files.
-- [~] 33. Type erasure. *Recipes* `type_erasure_vtable`, `any_event_bus`. No cost measurement (vtable call vs inline) and no graded problem.
+- [x] 33. Type erasure. *Recipes* `type_erasure_vtable`, `any_event_bus`. No cost measurement (vtable call vs inline) and no graded problem. **Phase 10 (`cb-unsafe-codegen`):** measured, tested, lesson written.
 - [x] 34. **Phase 5:** drop order, `needs_drop` table, `forget`, `ManuallyDrop`, leak and reclaim, panic during fill. Drop glue, `ManuallyDrop`, `mem::forget`. *Recipes* `drop_raii`, `std_mem_replace_take_swap_forget`. No `needs_drop`, `drop_in_place`, leak-and-reclaim study.
-- [~] 35. Pointer aliasing and `noalias`. `unsafecell_cells`, borrowck recipes. Nothing shows the codegen difference `&mut`'s no-alias promise makes, or what Miri's aliasing models reject.
+- [x] 35. Pointer aliasing and `noalias`. `unsafecell_cells`, borrowck recipes. Nothing shows the codegen difference `&mut`'s no-alias promise makes, or what Miri's aliasing models reject. **Phase 10 (`cb-unsafe-codegen`):** measured, tested, lesson written. Miri not run (no nightly here); `unsound` feature examples are for it.
 
 ### E. Atomics, locks and queues
 - [x] 36. Atomics. *Recipe* `atomics_ordering`, `own_arc_refcount`; *graded* C3 (7 problems).
@@ -154,7 +154,7 @@ Order is by dependency (measure before optimizing; layout before allocators; ato
 | **7 (done)** | `cb-contention-and-scheduling` | 12, 39, 46, 47, 48, 49, 54 | A metrics hot path that stops scaling at 2 threads, fixed by sharding and thread-locals; shared-queue vs work-stealing pool scaling curve; a blocking call starving an executor, fixed with a budget; head-of-line blocking on one queue vs per-connection queues, with bounded channels and a backpressure policy. Measures throughput and p99 with the phase 1 harness. | L |
 | **8 (done)** | `cb-io-amortization` | 50, 51, 52, 53 | Per-byte vs buffered vs vectored writes with syscall counts; an epoll loop; a real `io_uring` ring if the sandbox allows it (**check first**, otherwise keep the model and say so); `sendfile`/`splice` vs copy loop. Oracle: byte-identical output. | M |
 | **9 (done)** | `cb-hash-tables` | 25, 26, 27 | Fx/ahash-style vs SipHash with a HashDoS input; an open-addressing table with SwissTable control bytes and a SIMD group probe (portable plus `cfg` SSE2/NEON); load-factor and probe-length statistics. Oracle: `std::collections::HashMap` under random operations. | M |
-| **10** | `cb-unsafe-codegen` | 30, 32, 33, 35 | `Pin`, `NonNull`, `NonZero` niches; type erasure with a vtable vs generics (cost table); the `noalias` effect shown in asm; what Miri's aliasing model rejects, with the unsound versions kept as `#[should_panic]`-style Miri-only examples. | M |
+| **10 (done)** | `cb-unsafe-codegen` | 30, 32, 33, 35 | `Pin`, `NonNull`, `NonZero` niches; type erasure with a vtable vs generics (cost table); the `noalias` effect shown in asm; what Miri's aliasing model rejects, with the unsound versions kept as `#[should_panic]`-style Miri-only examples. | M |
 | **11** | extend `cb-simd-intrinsics` | 10, 16, 17, 24 | Add a UTF-8 validator variant, `memchr`-style two-byte search, and a `target-cpu` table. Already has the harness. | S |
 | **12** | Graded problems | F1, F6 and Y2 remainder, plus the planned F3, F4, F5, F7 rows | Using the existing `[perf]` support (`release`, `asm`, `count_allocs`). One stage per commit, each problem with visible and hidden tests and a wrong solution. | L (spread) |
 
@@ -191,6 +191,8 @@ Do not link until each is checked. The Rust Performance Book; *Rust Atomics and 
 
 - **Phase 9, done:** `cookbook/crates/cb-hash-tables` (18 tests, three mutation checks) and its lesson. Measured: Fx 5 ns per 8 bytes but all keys `i * 4096` in one bucket and a 49x slower insert at 16,000 hostile keys; a miss at 86% load visits 26 slots in linear probing and 2.4 groups in the Swiss table; hits at a million slots tie; our table is about 2x slower than `std` on 1,000,000 lookups and the SSE2 group is slower than SWAR on inserts, both not fully explained. Not done: `hashbrown` and `ahash` as crates, a NEON group, string keys. Totals: 49 done, 15 partial, 0 open.
 
+- **Phase 10, done:** `cookbook/crates/cb-unsafe-codegen` (24 checks) and its lesson. Measured: unchecked indexing, `set_len` and `NonZero` divide bought nothing measurable; `unwrap_unchecked` 2.8x on a trivial loop; `Option<NonZeroU32>` scan 3x faster than `Option<u32>`; enum vs `dyn` vs generic dispatch table; `noalias` shows in the asm (3 vs 5 instructions) but not in timing. Miri not run.
+
 ## 7. What needs the MacBook Pro M4 (🍎)
 
 The cloud VM is x86-64 (Xeon with AVX2 and AVX-512), has no performance-monitoring unit, shows no clock or turbo settings, and cannot run macOS or Windows tools. The M4 is AArch64 with NEON, 16 KiB pages, weaker memory ordering and real counters. Everything marked "write here" can be written and run on the VM; the Mac step is what proves it on the other architecture. Nothing here has been run on the Mac.
@@ -211,6 +213,7 @@ The cloud VM is x86-64 (Xeon with AVX2 and AVX-512), has no performance-monitori
 | 7 | `cb-contention-and-scheduling` on macOS and Windows | Timer granularity and thread scheduling differ; the 5 ms sleep rows and the pool curve depend on both | Run `cargo run --release -p cb-contention-and-scheduling`; compare tables 3 and 4 |
 | 8 | `kqueue` event loop and the write and copy tables on macOS | `epoll` and `io_uring` are Linux only; macOS system-call cost and page-cache behaviour differ | Add a `kqueue` reactor beside `reactor.rs`, rerun tables 1 to 5 on the M4 |
 | 9 | `cb-hash-tables` NEON group and the 2x gap to `std` | The VM has no counters, so the SSE2 insert slowdown and the lookup gap are unexplained; AArch64 has no SSE2 | On the M4 add a NEON `Group`, rerun table 4 and 5, and use Instruments to find the stall |
+| 10 | Miri on nightly over the `unsound` feature examples; AArch64 asm and timing for `asm/noalias.rs` | No Miri or nightly in the cloud VM; the M4 shows the AArch64 codegen for real |
 | 5 to 7 | Memory-ordering litmus tests, atomics cost, false sharing line size | x86 is strongly ordered, so reorderings that ARM allows never appear; the M-series cache line is 128 bytes | Run the litmus tests many times and count the outcomes forbidden on x86; measure false sharing at 64 and 128 bytes |
 | 8 | `io_uring` | Linux only, so the Mac cannot run it. The VM can only if the sandbox allows it | Mac: `kqueue` path. VM: real `io_uring` if permitted, otherwise the model |
 | 10 | `noalias`, Miri | Miri runs on both; the asm difference needs both | Compare the AArch64 asm of the `&mut` example with x86-64 |

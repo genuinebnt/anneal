@@ -1335,6 +1335,13 @@ name = "cb-undo-redo-editors"
 version = "0.1.0"
 
 [[package]]
+name = "cb-unsafe-codegen"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
 name = "cb-vector-distance-kernels-simd"
 version = "0.1.0"
 
