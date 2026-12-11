@@ -1,0 +1,11 @@
+code = "F1"
+name = "Measure and read the machine"
+section = "F"
+tier = "sde3"
+order = 1
+summary = "How to know what the machine is doing: benchmarks that measure real work, allocation counters, and fixing a hot path you have measured."
+
+[[stages]]
+slug = "measure"
+name = "Measure"
+band = "easy"

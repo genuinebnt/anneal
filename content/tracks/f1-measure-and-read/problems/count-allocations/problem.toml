@@ -1,0 +1,43 @@
+slug = "count-allocations"
+title = "Count the allocations in a hot loop"
+mode = "write"
+level = "easy"
+stage = "measure"
+order = 2
+status = "ready"
+tags = ["GlobalAlloc", "allocation counting", "thread_local", "realloc"]
+teaches = [
+  "A `#[global_allocator]` sees every heap allocation in the process, which is how `dhat` and the test helpers count them.",
+  "`realloc` is its own entry point: a counter that only wraps `alloc` misses every `Vec` that grows.",
+  "A counter has to be per thread, or one thread's work shows up in another's measurement.",
+  "Inside an allocator you cannot allocate: a thread-local needs `const` initialisation.",
+]
+constraints = ["std only", "the allocator must not allocate", "counts are per thread"]
+follow_up = "How would you attribute allocations to the function that made them, and what does that cost per allocation?"
+related = ["F3", "F1"]
+source = "dhat, jemalloc stats, the counting allocator in the anneal test prelude"
+
+[[examples]]
+input = "measure(|| Vec::<u64>::with_capacity(10)).1"
+output = "Allocs { count: 1, bytes: 80 }"
+
+[[examples]]
+input = "measure(|| Vec::<u8>::new()).1"
+output = "Allocs { count: 0, bytes: 0 }"
+
+[[hints]]
+kind = "approach"
+text = "Make `alloc` and `realloc` record the request, then forward to `System`. `measure` is the difference between two readings of the counter."
+
+[[hints]]
+kind = "rust"
+text = "A `static` `AtomicU64` is process-wide. A `thread_local!` with `const { Cell::new(..) }` is per thread and needs no lazy setup, so reading it inside the allocator does not allocate."
+
+[[hints]]
+kind = "edge case"
+text = "`Vec::push` growing is `realloc`, not `alloc`. Count the new size, not the old one. `System.alloc_zeroed` calls `alloc` by default, so zeroed allocations are already counted."
+
+[solution]
+explanation = "A global allocator is called for every heap allocation in the process, so it is where allocation counts come from: `dhat`, `jemalloc`'s stats and the test prelude all work this way. The one rule is that the allocator cannot allocate, which rules out a lazily initialised thread-local or a `Mutex<Vec>`. A `const` thread-local is plain static memory.\n\nCounting per thread is what makes the number mean something: a test that measures one function must not see the allocations of the test runner's other threads. `realloc` has to be counted on its own because `Vec` growth never calls `alloc`."
+time = "O(1) per allocation"
+space = "O(1)"
