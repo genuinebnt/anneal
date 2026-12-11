@@ -1203,6 +1203,13 @@ name = "cb-simd-intrinsics"
 version = "0.1.0"
 
 [[package]]
+name = "cb-simd-text"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
 name = "cb-slotted-pages-heap-file"
 version = "0.1.0"
 
