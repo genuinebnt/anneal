@@ -504,6 +504,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-benchmark-harness-ycsb-tpch"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+ "cb-tiny-sql-engine",
+]
+
+[[package]]
 name = "cb-binary-trees-in-rust"
 version = "0.1.0"
 

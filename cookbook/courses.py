@@ -65,6 +65,7 @@ COURSES = {
   ("Kafka: distributed log", ["kafka_log_model", "record_batch_codec"]),
   ("Aurora and Neon: the log is the database", ["quorum_replication_dynamo", "raft_membership_snapshots_multiraft", "disaggregated_log_storage"]),
   ("Graph databases: Neo4j, Kuzu, worst-case optimal joins", ["property_graph_traversal", "join_algorithms", "volcano_vectorized_push"]),
+  ("Benchmarking databases: YCSB, TPC-H, coordinated omission", ["perf_measure", "benchmark_harness_ycsb_tpch", "tiny_sql_engine"]),
   ("Redshift: columnar MPP warehouse", ["columnar_encodings", "distributed_query_shuffle_broadcast_join"]),
  ]},
 "CMU_15-799_query_optimization": {
