@@ -1,0 +1,330 @@
+title = "Layout and zero-copy: padding, niches, hot and cold data, and reading bytes in place"
+module = "Performance and systems"
+module_order = 7
+chapter = "Measuring and CPU performance"
+chapter_order = 1
+order = 324
+kind = "lesson"
+level = "advanced"
+code = ["crates/cb-layout-and-zero-copy/src/lib.rs", "crates/cb-layout-and-zero-copy/src/main.rs", "crates/cb-layout-and-zero-copy/README.md", "crates/cb-layout-and-zero-copy/Cargo.toml", "crates/cb-layout-and-zero-copy/src/cast.rs", "crates/cb-layout-and-zero-copy/src/layout.rs", "crates/cb-layout-and-zero-copy/src/records.rs", "crates/cb-layout-and-zero-copy/src/smallstr.rs", "crates/cb-layout-and-zero-copy/src/soa.rs", "crates/cb-layout-and-zero-copy/src/utf8.rs", "crates/cb-layout-and-zero-copy/tests/effects.rs"]
+lede = "How the compiler lays out a struct, which types cost nothing in an Option, why to split hot fields from cold, and how to read text and binary records without copying."
+summary = """
+Memory traffic often costs more than arithmetic, and two decisions set it: where the bytes of a value sit, and whether they are copied. This lesson asserts the layout of four struct representations, then measures what layout and copying cost. Splitting hot fields from cold ones sped a scan 7x. A borrowing parser ran 3x faster than an owning one, with no allocations. A cast in place read records 3x faster than copying them. It also shows when each trick is unsound.
+"""
+
+[[sections]]
+heading = "Why do layout and copying matter?"
+body = """
+The memory-hierarchy lesson showed that a load costs from 1.5 ns to 250 ns depending on where the data is. Two choices decide where it is. The first is layout: how many bytes a value takes and which fields sit next to each other. The second is copying: whether the program moves bytes before it reads them.
+
+Both choices are made once, in a type definition or a function signature, and then paid for on every access. Neither shows in a profile as a hot function. The cost is spread over every load.
+
+This lesson has six experiments. Each has a plain reference to test against, so an unsafe shortcut is checked against a safe version on the same input. Each also reports the allocation count, which is exact where a time is not: it does not vary with the machine or the load.
+
+The instruments are those of [Measure first](/cookbook/p/cb-perf-measure). The memory costs underneath are in [The memory hierarchy](/cookbook/p/cb-memory-hierarchy).
+"""
+
+[[sections]]
+heading = "How does the compiler lay out a struct?"
+body = """
+Each field needs an address that is a multiple of its alignment: 1 for a `u8`, 4 for a `u32`, 8 for a `u64`. The compiler inserts padding to meet that. A struct's alignment is that of its largest field, and its size is rounded up to a multiple of it.
+
+Four fields, `a: u8`, `b: u64`, `c: u8` and `d: u32`, in four representations.
+
+| Representation | Size | Offsets (a, b, c, d) |
+| --- | --- | --- |
+| Default (`repr(Rust)`) | 16 | 12, 0, 13, 8 |
+| `repr(C)`, written order | 24 | 0, 8, 16, 20 |
+| `repr(C)`, largest first (b, d, a, c) | 16 | 12, 0, 13, 8 |
+| `repr(C, packed)` | 14 | 0, 1, 9, 10 |
+
+The default representation reordered the fields to `b, d, a, c` by itself. It is free to, because it makes no promise about order. Written order under `repr(C)` costs 8 extra bytes: 7 of padding after `a`, so that `b` starts on a multiple of 8, and 3 after `c`.
+
+The data shows what padding costs. At 24 bytes against 16, a million records waste 8 MB, and a cache line holds 2.7 records instead of 4. Use `repr(C)` only when something outside Rust needs the order: a C library, a file format, a shared-memory layout. Then sort the fields largest first by hand.
+
+Assert what you intend. `offset_of!` has been stable since Rust 1.77, and `size_of` works in a `const` assertion, so a change that adds padding fails the build.
+
+```walkthrough
+file = "crates/cb-layout-and-zero-copy/src/layout.rs"
+[[step]]
+title = "The unlucky order"
+lines = "20-27"
+text = "A byte, then a u64, then a byte, then a u32. Under repr(C) this is 24 bytes."
+[[step]]
+title = "The same fields, largest first"
+lines = "29-36"
+text = "No padding between fields and two bytes at the end: 16 bytes."
+[[step]]
+title = "No padding at all"
+lines = "38-45"
+text = "14 bytes, alignment 1. Fields are read unaligned, and a reference to one is not allowed."
+```
+"""
+
+[[sections]]
+heading = "What is packed good for, and what does it break?"
+body = """
+`repr(packed)` removes all padding and sets alignment to 1. The struct is the smallest it can be, 14 bytes here, and it matches a wire format that has no padding.
+
+The price is that fields may sit at any address. A `u64` at offset 1 is misaligned. Rust forbids a reference to such a field, because a misaligned `&u64` is undefined behaviour, and the compiler rejects `&p.b` on a packed struct. Copy the field out (`let b = p.b;`) or read it with `read_unaligned`. Both compile to an unaligned load, which costs little on current x86 and ARM cores and nothing on most. Taking the address of a field with `addr_of!` is allowed as long as the pointer is only read through `read_unaligned`.
+
+Packed is worth it for a few things: a header that must match a protocol, or a record stored in the millions where 2 bytes each matter. It is the wrong choice for ordinary in-memory data, where the saving is small and every access gets harder to write.
+
+The safer route for a wire format is to leave the in-memory struct normal and write `from_le_bytes` for each field. The cast section below measures what that costs.
+"""
+
+[[sections]]
+heading = "What does repr(transparent) guarantee?"
+body = """
+A newtype is a one-field struct: `struct Meters(f64)`. Without a guarantee, the compiler may lay it out differently from `f64`, and pass it to a function differently.
+
+`repr(transparent)` promises both. The wrapper has the same size, alignment and validity as its field, and the same calling convention. That has two uses.
+
+**Casting slices.** A `&[u32]` can be viewed as a `&[Id]` where `Id` is a transparent wrapper, with no copy. `as_ids` does it in one `unsafe` line, and the test checks the elements.
+
+**The foreign-function boundary.** A C function that takes a `double` can be declared to take `Meters`, because the two are passed in the same register. The test goes further. It defines `extern "C" fn double_meters(m: Meters) -> Meters` and calls it through a pointer typed `extern "C" fn(f64) -> f64`. That is sound only because of `repr(transparent)`. For a plain struct the language promises nothing like it, even where the compiler happens to do the same.
+
+Use it on any newtype that crosses an FFI boundary, or that you cast through a pointer. It costs nothing and turns an accident of the compiler into a rule.
+"""
+
+[[sections]]
+heading = "Which Option types cost nothing?"
+body = """
+`Option<T>` needs somewhere to record "none". If `T` has a bit pattern that is never valid, the compiler uses that pattern and the option adds no space. That unused pattern is a **niche**.
+
+| T | Size of T | Size of `Option<T>` |
+| --- | --- | --- |
+| `u32` | 4 | 8 |
+| `NonZeroU32` | 4 | 4 |
+| `&u8` | 8 | 8 |
+| `Box<u8>` | 8 | 8 |
+| `String` | 24 | 24 |
+| `bool` | 1 | 1 |
+| `Option<bool>` | 1 | 1 |
+| `char` | 4 | 4 |
+| `u8` | 1 | 2 |
+
+References, boxes, `String` and `Vec` cannot be null, so `None` is the null pointer. A `bool` uses only 0 and 1, so 2 means none, and the nested `Option<Option<bool>>` is still one byte. A `char` stops at 0x10FFFF.
+
+A plain integer has no niche, so `Option<u32>` doubles in size. That is the reason to reach for `NonZeroU32` when zero cannot occur, for example an index into a table that starts at 1. A million optional ids drop from 8 MB to 4 MB and need no code change beyond the type.
+"""
+
+[[sections]]
+heading = "Why split hot fields from cold?"
+body = """
+An order has a price and a quantity that every query reads, and an id, a timestamp, a trader name and flags that few queries read. As one struct that is 48 bytes. A scan over price and quantity loads whole 64-byte lines, so it pulls in the 40 bytes it does not need beside every 8 it does.
+
+The lab scans for the total value of orders above a price, three ways. The comparison is a select, not a branch, so predictability does not change the result.
+
+| Orders | Array of 48-byte structs | Two arrays | One array of 8-byte pairs | Ratio |
+| --- | --- | --- | --- | --- |
+| 4,096 (192 KB) | 0.50 ns | 0.35 ns | 0.36 ns | 1.4x |
+| 65,536 (3 MB) | 1.6 ns | 0.35 ns | 0.36 ns | 4.5x |
+| 2,097,152 (96 MB) | 3.3 ns | 0.48 ns | 0.52 ns | 6.9x |
+
+The gap grows with the size of the data. At 4,096 orders both layouts sit in the cache and the difference is the extra instructions. At two million orders the struct version is limited by memory bandwidth: it moves 48 bytes for each 8 used, and the split versions are limited by the loop, not by memory.
+
+Splitting into two arrays and keeping the two hot fields as one 8-byte pair run equally fast. Choose by access: pair them if they are always read together, and separate them if different queries read different fields. The cold fields go in their own array indexed by position, and nothing is lost: a test checks that every field of every order is still there.
+
+This is the case for **data-oriented design**: store data in the shape of the loops that read it. A struct of arrays is awkward to write and easy to get right once. Hide it behind a type that offers `get(i)` and iterators.
+"""
+
+[[sections]]
+heading = "What does a small string save?"
+body = """
+A `String` is 24 bytes: a pointer, a capacity and a length. The text lives in a separate heap block. For a short identifier such as `user-482113`, 11 bytes, that block costs an allocation, a free, a cache miss to reach it, and the allocator's own overhead.
+
+`SmallStr` stores up to 22 bytes inside its own 24. It is an enum of two cases, inline bytes with a length, or a boxed string for longer text. It is the same size as a `String`, so replacing one with the other costs no space.
+
+| Type | Build, per item | Allocations per item | Read, per item | Bytes per item |
+| --- | --- | --- | --- | --- |
+| `String` | 45 to 61 ns | 1 | 2.0 ns | 34.9 |
+| `SmallStr` | 15 ns | 0 | 1.4 ns | 24 |
+
+Building a million of them is 3 to 4 times faster, with no allocation per item (the one allocation is the vector's own buffer). Memory falls by a third. Reads are about as fast, which is not a given: the first measurement showed `SmallStr` twice as slow, until the read matched on the enum once instead of twice.
+
+The type contains one `unsafe` call, `from_utf8_unchecked`, so the invariant must hold: the inline bytes are always valid UTF-8 and the length never exceeds 22. The first sketch made the enum public, which let any caller build an invalid `Inline` and read past the buffer. The representation is now private, so only `new` can produce one, and `new` takes a `&str`, which is valid UTF-8 already. That is the pattern for any type that wraps an unchecked call: make the invalid state unconstructible.
+
+The tests cover every length from 0 to 60 and the boundary with a multibyte character: 11 two-byte characters fill exactly 22 bytes and stay inline, and 12 do not.
+"""
+
+[[sections]]
+heading = "How much does copying cost in a parser?"
+body = """
+A line of an order feed looks like `1700000000123,B,10025,300,AAPL`. Three parsers read it and accept or reject exactly the same lines.
+
+```compare
+takeaway = "The two parsers are the same logic. One copies every field into a String first. The other keeps slices of the input."
+[wrong]
+title = "Owning: split, copy, then parse"
+code = '''
+pub fn parse_owned(line: &str) -> Result<Owned, ParseError> {
+    let f: Vec<String> = line.split(',').map(|s| s.to_string()).collect();
+    if f.len() != 5 { return Err(ParseError::FieldCount); }
+    let ts = f[0].parse::<u64>().map_err(|_| ParseError::Ts)?;
+    // ... the other fields
+    Ok(Owned { ts, side, price, qty, symbol: f[4].clone() })
+}
+'''
+result = "8 allocations per line and about 220 ns."
+[fixed]
+title = "Borrowing: parse from slices of the line"
+code = '''
+pub fn parse_borrowed(line: &str) -> Result<Borrowed<'_>, ParseError> {
+    let mut it = line.split(',');
+    let (Some(a), Some(b), Some(c), Some(d), Some(e)) =
+        (it.next(), it.next(), it.next(), it.next(), it.next())
+    else { return Err(ParseError::FieldCount); };
+    // ... same checks, on slices
+    Ok(Borrowed { ts, side, price, qty, symbol: e })
+}
+'''
+result = "No allocation and about 77 ns, 2.9x faster. The result borrows from the line."
+```
+
+| Parser | ns per line | Allocations per line | MB/s |
+| --- | --- | --- | --- |
+| Owning | 216 to 221 | 8 | 144 |
+| Borrowing | 76 to 78 | 0 | 418 |
+| From bytes, no UTF-8 check | 52 to 95 | 0 | 334 to 610 |
+
+The owning parser's 8 allocations are the vector, five strings, the clone of the symbol, and one regrowth of the vector. Each costs 20 to 100 ns on its own, so the allocator is most of the 216.
+
+The third parser works on bytes and parses the digits itself. It saves the UTF-8 check, and the two runs disagree (52 and 95 ns), so there is no reliable gain over borrowing here. The check is cheap on ASCII, as the validation section shows. A result that shifts between runs is a result to distrust, and the README records both.
+
+The price of borrowing is the lifetime. `Borrowed<'a>` cannot outlive the line it came from. When a record must outlive its buffer, convert one with `to_owned_record`, once, and only for the records you keep. Parse everything borrowed and copy only what survives.
+
+The three are tested against each other on 300 random lines, each damaged 8 ways by deleting, inserting or replacing a character. The edge cases include a leading `+`, the largest `u64` and one more, an empty symbol, and extra commas. They agree on the answer and on the error.
+"""
+
+[[sections]]
+heading = "When can bytes be viewed as structs?"
+body = """
+A file of fixed-size binary records can be read in place as a slice of structs. No parse, no allocation, no copy. The check is cheap, but four conditions must hold, and one is easy to miss.
+
+| Condition | What breaks without it | The check |
+| --- | --- | --- |
+| Length is a multiple of the record size | The last record is cut off | `len % size_of::<T>() == 0` |
+| Address is a multiple of the alignment | A misaligned load is undefined behaviour in Rust | `ptr % align_of::<T>() == 0` |
+| Every bit pattern is a valid `T` | A `bool` of 7, a bad `char`, a bad enum, or padding bytes | The `Pod` trait, which you assert |
+| Byte order matches the machine | Numbers read wrong | Refuse to build on big-endian |
+
+`Wire` is 16 bytes: a `u64`, then two `u32`. It has no padding and only integers, so it qualifies. A compile-time assertion pins its size and alignment.
+
+Three readers do the same job on 1,000,000 records.
+
+| Method | ns per record | Allocations |
+| --- | --- | --- |
+| Cast in place | 0.6 to 0.7 | 0 |
+| `read_unaligned` into a `Vec` | 1.75 to 1.85 | 1 |
+| `from_le_bytes` per field into a `Vec` | 1.8 to 1.9 | 1 |
+
+The cast is 3 times faster because it does nothing: it hands back a view of the same memory. The two copying readers allocate a 16 MB vector and fill it. They are the fallback when the input is not aligned, and the test shows the cast refusing a view one byte off an 8-aligned address while both fallbacks read it correctly.
+
+A `Vec<u8>` does not promise more than alignment 1. The allocator usually gives 16, and that is luck, not a rule. `AlignedBytes` backs the buffer with a `Vec<u64>` so that the alignment is a fact. For a file, a memory map is page-aligned, which satisfies it.
+
+On a big-endian machine, the cast would read the little-endian file wrongly, so the module fails to compile there. The `from_le_bytes` reader is portable, and the right choice when the data comes from another machine.
+
+The `bytemuck` crate provides this with a derive that checks the `Pod` conditions for you. The hand-written version is here to show what the derive checks, and why each condition is there.
+"""
+
+[[sections]]
+heading = "What does UTF-8 validation cost?"
+body = """
+A `&str` promises valid UTF-8, so turning bytes into one means a check. Three ways of doing it were timed on 1 MiB, with a byte-at-a-time validator written straight from the rules (RFC 3629) as the oracle.
+
+| Method | ASCII | Randomly mixed multi-byte | ASCII with a bad last byte |
+| --- | --- | --- | --- |
+| Naive byte loop | 1.3 GB/s | 0.3 GB/s | 0.8 to 1.3 GB/s |
+| `std::str::from_utf8` | 29 to 46 GB/s | 0.35 GB/s | 32 to 46 GB/s |
+| `is_ascii`, then `from_utf8` | 61 to 89 GB/s | 0.3 GB/s | 21 to 30 GB/s |
+
+Three results stand out.
+
+On ASCII the standard library is 20 to 35 times faster than a plain loop, because it checks a word at a time. Do not write your own.
+
+Checking `is_ascii` first beats `from_utf8` when the data is all ASCII, by about 2x, and loses when it is not, because the first pass is wasted. The bad-last-byte column shows it: the answer was found after two passes. This helps for a workload known to be mostly ASCII, such as identifiers or logs, and hurts for a mixed one.
+
+Random mixed text is slow for everyone, at about 0.3 GB/s, because each character picks its length at random and the branch predictor loses. Real text comes in runs of one script and would be faster. The table gives the worst case.
+
+The check at 45 GB/s costs 23 microseconds for 1 MiB. `from_utf8_unchecked` would save that and make any invalid input undefined behaviour. The lab does not time it, because the saving is the whole cost of the check, and the risk is the whole program. Skip the check only when the bytes came from a source that already guarantees it, such as a `String` you built.
+"""
+
+[[sections]]
+heading = "When does this go wrong?"
+body = """
+| Mistake | What happens | Fix |
+| --- | --- | --- |
+| `repr(C)` for ordinary data | Padding of 8 bytes in 24 | Let the compiler reorder, or sort largest first |
+| A reference to a packed field | Undefined behaviour; the compiler refuses | Copy the field or use `read_unaligned` |
+| A newtype passed over FFI without `repr(transparent)` | The ABI is not guaranteed | Add the attribute |
+| `Option<u32>` where zero cannot occur | Twice the size | `Option<NonZeroU32>` |
+| Splitting fields that are always read together | Two streams, more cache misses | Keep them in one hot struct |
+| A public enum around an unchecked call | A caller builds an invalid value | Make the representation private |
+| An owned parse for data that is read once | An allocation per field | Borrow, and copy what you keep |
+| A cast without the alignment check | Undefined behaviour that works on x86 | `try_cast_slice`, and aligned buffers |
+| Casting a struct with padding or a `bool` | Reading uninitialized or invalid bytes | Only `Pod` types |
+| Checking `is_ascii` first on mixed data | A wasted pass | Use it only when the data is mostly ASCII |
+"""
+
+[[sections]]
+heading = "What to try next"
+body = """
+Run `cargo run --release -p cb-layout-and-zero-copy` and read the six tables. Then change one thing.
+
+1. Add `Option<NonZeroU32>` to the order struct in place of `u32` for a field that can be absent. How much does the array shrink?
+2. Reorder the fields of `Order` and print `size_of`. Which order is smallest?
+3. Make `parse_bytes` use a vector-search for the commas (`memchr` is the tool) and compare.
+4. Add a `Pod` record with a `bool` field. What must you change so the cast stays sound?
+5. On an M4 Mac, run the whole lab. Is the 48-byte scan still 7x slower?
+"""
+
+[[connections]]
+kind = "before"
+title = "The memory hierarchy: caches, pages, huge pages and sharing"
+link = "/cookbook/p/cb-memory-hierarchy"
+why = "The latency and bandwidth costs that layout and copying decide."
+
+[[connections]]
+kind = "before"
+title = "Measure first: benchmarks, profiles and counters"
+link = "/cookbook/p/cb-perf-measure"
+why = "The harness and the counting allocator used here."
+
+[[connections]]
+kind = "returns"
+title = "Struct packing"
+link = "/cookbook/p/struct-packing"
+why = "A single-file survey of field order and padding."
+
+[[connections]]
+kind = "returns"
+title = "Data layout"
+link = "/cookbook/p/data-layout"
+why = "Array-of-structs and struct-of-arrays in a smaller setting."
+
+[[connections]]
+kind = "returns"
+title = "Small string inline"
+link = "/cookbook/p/small-string-inline"
+why = "Another inline-string design."
+
+[[sources]]
+title = "The Rustonomicon: Data Layout"
+url = "https://doc.rust-lang.org/nomicon/data.html"
+note = "What `repr(Rust)`, `repr(C)`, `repr(packed)` and `repr(transparent)` promise. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "The Rust reference: type layout"
+url = "https://doc.rust-lang.org/reference/type-layout.html"
+note = "Niche optimization and the guarantees of `Option`. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "bytemuck"
+url = "https://docs.rs/bytemuck"
+note = "The library version of the `Pod` cast. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "RFC 3629: UTF-8, a transformation format of ISO 10646"
+url = "https://www.rfc-editor.org/rfc/rfc3629"
+note = "The rules the byte-loop validator implements. Not opened from the environment that wrote this page."

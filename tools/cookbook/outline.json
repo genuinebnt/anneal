@@ -687,7 +687,8 @@
      "cb-codegen-lab",
      "cb-asm-reading",
      "cb-microarch-lab",
-     "cb-memory-hierarchy"
+     "cb-memory-hierarchy",
+     "cb-layout-and-zero-copy"
     ]
    },
    {
