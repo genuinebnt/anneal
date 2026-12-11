@@ -63,6 +63,9 @@ jobs:
           ANNEAL_MODEL: /home/runner/.cache/anneal/models/bge-small-en-v1.5
       - name: Validate content
         run: cargo run -q --locked -p anneal-cli -- validate
+      # Nothing exists that the site gives no way to reach (cookbook pages, course concepts, groups, tracks).
+      - name: Content is linked
+        run: python3 tools/check_links.py
       # The published course modules meet the owner's stage standards (docs/COURSE_STANDARDS.md).
       - name: Course standards
         run: cargo run -q --locked -p anneal-cli -- course lint
