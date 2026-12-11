@@ -1,0 +1,11 @@
+code = "F6"
+name = "Concurrency performance"
+section = "F"
+tier = "sde3"
+order = 6
+summary = "Why more threads can be slower, and what to do about it: sharded counters, cache-line padding and sharded locks, each graded by layout and by timing against the naive version."
+
+[[stages]]
+slug = "contention"
+name = "Contention"
+band = "medium"

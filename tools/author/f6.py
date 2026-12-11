@@ -1,0 +1,712 @@
+from author import T, allow, write_track
+
+P = []
+
+# Section F grading (CURRICULUM §6.1): layout first, then relative timing, and timing only for big wins. These problems
+# time threads, so a timing check is skipped on a machine with one core, where contention cannot happen. The false-sharing
+# timing check also runs on x86-64 only: Apple's cache line is 128 bytes, so 64-byte padding is not enough there.
+
+# ---------------------------------------------------------------- contention (medium)
+
+HAMMER = """
+#[allow(dead_code)]
+fn cores() -> usize {
+    std::thread::available_parallelism().map_or(1, |n| n.get())
+}
+
+/// Runs `work` on `threads` threads at once and waits for all of them.
+#[allow(dead_code)]
+fn hammer(threads: usize, work: impl Fn() + Sync) {
+    std::thread::scope(|s| {
+        for _ in 0..threads {
+            s.spawn(&work);
+        }
+    });
+}
+"""
+
+COUNTER_HEAD = """
+use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering::Relaxed};
+"""
+
+COUNTER_STARTER = COUNTER_HEAD + """
+/// A counter that many threads add to and one thread reads from time to time.
+pub struct Counter {
+    total: AtomicU64,
+}
+
+impl Counter {
+    /// A counter spread over `shards` slots (at least one).
+    pub fn new(_shards: usize) -> Counter {
+        Counter { total: AtomicU64::new(0) }
+    }
+
+    /// Adds `n`. Callable from any number of threads through a shared reference.
+    pub fn add(&self, n: u64) {
+        self.total.fetch_add(n, Relaxed);
+    }
+
+    /// The sum of everything added so far. Totals fit in a u64.
+    pub fn get(&self) -> u64 {
+        self.total.load(Relaxed)
+    }
+}
+"""
+
+
+def counter_solution(pad="#[repr(align(64))]\n", get="self.shards.iter().map(|s| s.0.load(Relaxed)).sum()", shard="MY_SHARD.with(|s| *s) % self.shards.len()"):
+    return COUNTER_HEAD + """
+/// One slot of the counter. `align(64)` gives each slot a cache line of its own, so one thread's adds do not invalidate
+/// the line another thread is adding to.
+""" + pad + """struct Shard(AtomicU64);
+
+static NEXT: AtomicUsize = AtomicUsize::new(0);
+
+thread_local! {
+    // Threads take shard numbers in turn, the first time they add. With at least as many shards as threads, no two share one.
+    static MY_SHARD: usize = NEXT.fetch_add(1, Relaxed);
+}
+
+/// A counter that many threads add to and one thread reads from time to time.
+pub struct Counter {
+    shards: Vec<Shard>,
+}
+
+impl Counter {
+    /// A counter spread over `shards` slots (at least one).
+    pub fn new(shards: usize) -> Counter {
+        Counter { shards: (0..shards.max(1)).map(|_| Shard(AtomicU64::new(0))).collect() }
+    }
+
+    /// Adds `n`. Callable from any number of threads through a shared reference.
+    pub fn add(&self, n: u64) {
+        let i = """ + shard + """;
+        self.shards[i].0.fetch_add(n, Relaxed);
+    }
+
+    /// The sum of everything added so far. Totals fit in a u64.
+    pub fn get(&self) -> u64 {
+        """ + get + """
+    }
+}
+"""
+
+
+COUNTER_SOLUTION = counter_solution()
+
+COUNTER_TEST_HEAD = HAMMER + """
+use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
+
+/// What the starter does: every thread adds to one atomic.
+#[allow(dead_code)]
+struct Naive(AtomicU64);
+
+impl Naive {
+    #[allow(dead_code)]
+    fn add(&self, n: u64) {
+        self.0.fetch_add(n, Relaxed);
+    }
+}
+"""
+
+COUNTER_RANDOM = """
+#[test]
+fn random_shard_and_thread_counts_add_up() {
+    let mut rng = anneal_prelude::Rng::new(8101);
+    for _ in 0..40 {
+        let shards = rng.int(0, 12) as usize;
+        let threads = rng.int(1, 6) as usize;
+        let per_thread = rng.int(0, 2000) as u64;
+        let step = rng.int(0, 5) as u64;
+        let c = Counter::new(shards);
+        hammer(threads, || {
+            for _ in 0..per_thread {
+                c.add(step);
+            }
+        });
+        check!(format!("{shards} shards, {threads} threads, {per_thread} adds of {step}"), c.get(), threads as u64 * per_thread * step);
+    }
+}
+"""
+
+P.append(dict(
+    slug="sharded-counter", title="A counter that scales with threads", mode="write", level="medium", stage="contention",
+    tags=["false sharing", "cache line", "sharding", "AtomicU64", "thread_local", "repr(align)"],
+    teaches=["Threads adding to one atomic take turns: the cache line holding it moves between cores on every add, so four threads are slower than one.",
+             "Sharding gives each thread its own counter, and the read adds them up. Writes stop contending, and the read costs one load per shard.",
+             "Shards that sit in the same cache line still contend. `#[repr(align(64))]` puts each in a line of its own.",
+             "`Relaxed` is enough for a counter that is only read as a total: no other memory depends on the order of the adds."],
+    statement="""
+        Four threads add to one `AtomicU64`. Each add needs the cache line that holds it, so the line travels from core
+        to core, and four threads end up slower than one. Fix that, keeping the same API.
+
+        `Counter::new(shards)` makes a counter with `shards` slots (at least one: `new(0)` makes one). `add(n)` adds
+        to the calling thread's slot, and `get()` returns the sum of all slots. Threads take slots in turn, the first
+        time they add, so with at least as many slots as threads no two share one.
+
+        `add` takes `&self` and is called from many threads at once. The tests run four threads against your counter
+        and against the starter's single atomic, and need yours to be at least 2.5 times faster.
+    """,
+    examples=[("Counter::new(8), then 4 threads each add 1000 times", "get() == 4000"), ("Counter::new(0).get()", "0")],
+    constraints=["std only", "get is called after the writers are done, or from one thread while they run", "totals fit in a u64"],
+    starter=COUNTER_STARTER,
+    solution=COUNTER_SOLUTION,
+    visible=[
+        COUNTER_TEST_HEAD + """""",
+        T("a_new_counter_reads_zero", "Counter::new(4).get()", "Counter::new(4).get()", "0"),
+        T("adds_accumulate", "add 5, add 7, add 0", "c.get()", "12", setup="let c = Counter::new(4);\nc.add(5);\nc.add(7);\nc.add(0);"),
+        T("zero_shards_still_works", "Counter::new(0), add 9", "c.get()", "9", setup="let c = Counter::new(0);\nc.add(9);"),
+        T("many_threads_add_up", "8 threads, 100000 adds of 1, 16 shards", "c.get()", "800_000",
+          setup="let c = Counter::new(16);\nhammer(8, || {\n    for _ in 0..100_000 {\n        c.add(1);\n    }\n});"),
+        T("more_threads_than_shards", "6 threads, 2 shards", "c.get()", "6 * 10_000 * 3",
+          setup="let c = Counter::new(2);\nhammer(6, || {\n    for _ in 0..10_000 {\n        c.add(3);\n    }\n});"),
+        """
+        #[test]
+        fn four_threads_beat_one_atomic() {
+            if cores() < 2 {
+                println!("skipped: one core, so there is nothing to contend for");
+                return;
+            }
+            let (naive, yours) = (Naive(AtomicU64::new(0)), Counter::new(16));
+            anneal_prelude::assert_faster(
+                "4 threads x 1M adds",
+                2.5,
+                5,
+                || hammer(4, || (0..1_000_000).for_each(|_| naive.add(1))),
+                || hammer(4, || (0..1_000_000).for_each(|_| yours.add(1))),
+            );
+            check!("the adds were all counted", yours.get() % 4_000_000, 0);
+        }
+        """,
+    ],
+    hidden=[
+        COUNTER_TEST_HEAD,
+        T("one_shard_is_a_plain_counter", "Counter::new(1), 4 threads of 50000 adds", "c.get()", "200_000",
+          setup="let c = Counter::new(1);\nhammer(4, || {\n    for _ in 0..50_000 {\n        c.add(1);\n    }\n});"),
+        T("big_shard_count", "Counter::new(1000), 4 threads", "c.get()", "40_000",
+          setup="let c = Counter::new(1000);\nhammer(4, || {\n    for _ in 0..10_000 {\n        c.add(1);\n    }\n});"),
+        T("large_increments", "add u32::MAX three times", "c.get()", "3 * u32::MAX as u64", setup="let c = Counter::new(4);\nfor _ in 0..3 {\n    c.add(u32::MAX as u64);\n}"),
+        T("reads_while_writers_run_never_exceed_the_final_total", "a reader polls while 4 threads add", "(ok, c.get())", "(true, 400_000)",
+          setup="let c = Counter::new(8);\nlet mut ok = true;\nstd::thread::scope(|s| {\n    for _ in 0..4 {\n        s.spawn(|| {\n            for _ in 0..100_000 {\n                c.add(1);\n            }\n        });\n    }\n    let mut last = 0;\n    for _ in 0..200 {\n        let now = c.get();\n        ok &= now >= last && now <= 400_000;\n        last = now;\n    }\n});"),
+        """
+        #[test]
+        fn the_counter_can_be_shared() {
+            fn assert_sync<T: Sync + Send>() {}
+            assert_sync::<Counter>();
+        }
+        """,
+        T("a_shared_counter_across_scopes", "the same counter used by two rounds of threads", "c.get()", "2 * 4 * 5000",
+          setup="let c = Counter::new(8);\nfor _ in 0..2 {\n    hammer(4, || {\n        for _ in 0..5000 {\n            c.add(1);\n        }\n    });\n}"),
+        T("two_counters_are_independent", "adds to a do not show in b", "(a.get(), b.get())", "(10, 3)",
+          setup="let (a, b) = (Counter::new(4), Counter::new(4));\na.add(10);\nb.add(3);"),
+        T("a_single_thread_sees_its_own_adds", "1000 adds of 2 from one thread over 8 shards", "c.get()", "2000",
+          setup="let c = Counter::new(8);\nfor _ in 0..1000 {\n    c.add(2);\n}"),
+        COUNTER_RANDOM,
+        """
+        #[test]
+        fn eight_threads_on_sixteen_shards_beat_one_atomic_by_more_than_two() {
+            if cores() < 4 {
+                println!("skipped: fewer than four cores");
+                return;
+            }
+            let (naive, yours) = (Naive(AtomicU64::new(0)), Counter::new(16));
+            anneal_prelude::assert_faster(
+                "8 threads x 500k adds",
+                2.0,
+                5,
+                || hammer(8, || (0..500_000).for_each(|_| naive.add(1))),
+                || hammer(8, || (0..500_000).for_each(|_| yours.add(1))),
+            );
+        }
+        """,
+    ],
+    hints=[("approach", "One atomic is one cache line, and every add moves it to the adding core. Give each thread its own counter and add them up when asked."),
+           ("rust", "`Vec` of a `#[repr(align(64))] struct Shard(AtomicU64)`. Pick the shard from a `thread_local!` number handed out by a global `AtomicUsize`, modulo the shard count."),
+           ("edge case", "Without the alignment, eight `AtomicU64`s share one 64-byte line and the shards contend as before. `Relaxed` is enough for both the add and the load.")],
+    notes=("""A cache line is the unit the cores trade. An `AtomicU64` add needs the line in exclusive state, so with one hot counter the line bounces between cores on every add, at roughly the cost of a cache miss. Sharding turns one hot line into one line per thread, and the add becomes a local read-modify-write.
+
+Sharding moves the cost to the read, which now loads every shard. That is the right trade for a metrics counter that is added to a million times for every time it is read. `crossbeam-utils`' `CachePadded` does the alignment, with 128 bytes on aarch64 and recent x86-64 for the same reason.""", "O(1) per add, O(shards) per get", "O(shards) cache lines"),
+    follow_up="A thread that exits and a new one that starts take the next shard number. What happens over a long-running server that spawns a thread per request, and what would you do?",
+    source="crossbeam CachePadded, Linux per-CPU counters, Prometheus client libraries",
+    related=["C3", "F2"],
+    perf=dict(release=True),
+    wrong=dict(
+        shards_share_cache_lines=counter_solution(pad=""),
+        get_reads_one_shard=counter_solution(get="self.shards[0].0.load(Relaxed)"),
+        everyone_uses_shard_zero=counter_solution(shard="0"),
+    ),
+))
+
+# ---------------------------------------------------------------- fix: false sharing
+
+SLOTS_HEAD = """
+use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
+"""
+
+
+def slots_source(attr, body_extra=""):
+    return SLOTS_HEAD + """
+/// One worker's counter. Worker `i` only ever touches slot `i`.
+""" + attr + """pub struct Slot(pub AtomicU64);
+
+/// The per-worker counters of a thread pool.
+pub struct Slots {
+    slots: Vec<Slot>,
+}
+
+impl Slots {
+    pub fn new(workers: usize) -> Slots {
+        Slots { slots: (0..workers).map(|_| Slot(AtomicU64::new(0))).collect() }
+    }
+
+    /// Worker `i` counts `times` events.
+    pub fn bump(&self, i: usize, times: u64) {
+        for _ in 0..times {
+            self.slots[i].0.fetch_add(1, Relaxed);
+        }
+    }
+
+    /// The events counted by all workers.
+    pub fn total(&self) -> u64 {
+        self.slots.iter().map(|s| s.0.load(Relaxed)).sum()
+    }
+
+    /// The address of slot `i`, for the layout tests.
+    pub fn address(&self, i: usize) -> usize {
+        &self.slots[i] as *const Slot as usize
+    }
+}
+"""
+
+
+SLOTS_STARTER = slots_source("")
+SLOTS_SOLUTION = slots_source("#[repr(align(64))]\n")
+
+SLOTS_TEST_HEAD = HAMMER + """
+use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
+use std::mem::{align_of, size_of};
+
+/// The layout of the starter, kept here so the test can time against it.
+#[allow(dead_code)]
+struct Bare(AtomicU64);
+"""
+
+SLOTS_RANDOM = """
+#[test]
+fn random_worker_counts_and_bumps_add_up() {
+    let mut rng = anneal_prelude::Rng::new(8202);
+    for _ in 0..40 {
+        let workers = rng.int(1, 9) as usize;
+        let bumps: Vec<u64> = (0..workers).map(|_| rng.int(0, 3000) as u64).collect();
+        let s = Slots::new(workers);
+        std::thread::scope(|sc| {
+            for (i, &n) in bumps.iter().enumerate() {
+                let s = &s;
+                sc.spawn(move || s.bump(i, n));
+            }
+        });
+        check!(format!("{workers} workers bumping {bumps:?}"), s.total(), bumps.iter().sum::<u64>());
+    }
+}
+"""
+
+P.append(dict(
+    slug="fix-false-sharing", title="Fix: eight workers, no faster than one", mode="fix", level="medium", stage="contention",
+    tags=["false sharing", "repr(align)", "cache line", "size_of", "align_of"],
+    teaches=["Two values in one cache line contend even when different threads touch different values: the line moves, not the variable.",
+             "`#[repr(align(64))]` raises a type's alignment, and so its size, to a whole number of cache lines.",
+             "The layout is checkable: `size_of` and `align_of` say whether slots can share a line, and the timing confirms it."],
+    statement="""
+        A thread pool keeps one counter per worker. Worker `i` only touches slot `i`, so nothing is shared, and yet
+        eight workers bumping their slots run no faster than one. A `Slot` is 8 bytes, so eight slots share one
+        64-byte cache line, and every bump pulls that line away from the other cores.
+
+        Change `Slot` so that each slot has a cache line of its own. Do not change anything else.
+
+        Slots must be at least 64 bytes and 64-byte aligned, so that the vector's elements start on line boundaries.
+        On x86-64 the tests also time four workers against the unpadded layout and need 3 times.
+    """,
+    examples=[("size_of::<Slot>(), align_of::<Slot>()", "64, 64"), ("address(1) - address(0)", "at least 64")],
+    constraints=["std only", "the public API stays as it is", "x86-64 and aarch64 both run the layout tests"],
+    starter=SLOTS_STARTER,
+    solution=SLOTS_SOLUTION,
+    rules=dict(lines=3),
+    visible=[
+        SLOTS_TEST_HEAD,
+        T("a_slot_fills_a_cache_line", "size_of::<Slot>(), align_of::<Slot>()", "(size_of::<Slot>() >= 64, align_of::<Slot>() >= 64)", "(true, true)"),
+        T("consecutive_slots_are_a_line_apart", "address(1) - address(0)", "s.address(1) - s.address(0) >= 64", "true", setup="let s = Slots::new(4);"),
+        T("slots_start_on_line_boundaries", "address(0) % 64", "(0..4).all(|i| s.address(i) % 64 == 0)", "true", setup="let s = Slots::new(4);"),
+        T("bumps_add_up", "worker 0 bumps 3, worker 1 bumps 4", "s.total()", "7", setup="let s = Slots::new(2);\ns.bump(0, 3);\ns.bump(1, 4);"),
+        T("workers_in_parallel", "8 workers, 10000 bumps each", "s.total()", "80_000",
+          setup="let s = Slots::new(8);\nstd::thread::scope(|sc| {\n    for i in 0..8 {\n        let s = &s;\n        sc.spawn(move || s.bump(i, 10_000));\n    }\n});"),
+        """
+        #[test]
+        fn four_padded_workers_beat_four_bare_ones() {
+            if cores() < 4 || !cfg!(target_arch = "x86_64") {
+                println!("skipped: needs four cores and x86-64's 64-byte lines");
+                return;
+            }
+            let bare: Vec<Bare> = (0..4).map(|_| Bare(AtomicU64::new(0))).collect();
+            let yours = Slots::new(4);
+            anneal_prelude::assert_faster(
+                "4 workers x 2M bumps",
+                3.0,
+                5,
+                || std::thread::scope(|s| {
+                    for slot in &bare {
+                        s.spawn(move || (0..2_000_000).for_each(|_| { slot.0.fetch_add(1, Relaxed); }));
+                    }
+                }),
+                || std::thread::scope(|s| {
+                    for i in 0..4 {
+                        let yours = &yours;
+                        s.spawn(move || yours.bump(i, 2_000_000));
+                    }
+                }),
+            );
+        }
+        """,
+    ],
+    hidden=[
+        SLOTS_TEST_HEAD,
+        T("the_size_is_a_multiple_of_the_alignment", "size_of::<Slot>() % align_of::<Slot>()", "size_of::<Slot>() % align_of::<Slot>()", "0"),
+        T("alignment_is_a_power_of_two_at_least_64", "align_of::<Slot>()", "align_of::<Slot>().is_power_of_two() && align_of::<Slot>() >= 64", "true"),
+        T("no_two_slots_share_a_line", "slot i and i+1 for 16 slots", "(0..15).all(|i| s.address(i) / 64 != s.address(i + 1) / 64)", "true", setup="let s = Slots::new(16);"),
+        T("the_counter_is_still_eight_bytes_of_state", "the AtomicU64 field is public and readable", "s.total()", "11",
+          setup="let s = Slots::new(2);\ns.bump(1, 11);"),
+        T("empty_pool", "Slots::new(0).total()", "Slots::new(0).total()", "0"),
+        T("zero_bumps", "bump(0, 0)", "s.total()", "0", setup="let s = Slots::new(1);\ns.bump(0, 0);"),
+        T("one_worker", "Slots::new(1), bump 5", "s.total()", "5", setup="let s = Slots::new(1);\ns.bump(0, 5);"),
+        """
+        #[test]
+        #[should_panic]
+        fn a_missing_worker_panics() {
+            Slots::new(2).bump(2, 1);
+        }
+        """,
+        SLOTS_RANDOM,
+    ],
+    hints=[("approach", "The slots are 8 bytes each, so eight share a line. The type's alignment decides where an array of them can put each one."),
+           ("rust", "`#[repr(align(64))]` on `Slot`. A type's size is rounded up to its alignment, so the slot becomes 64 bytes by itself."),
+           ("edge case", "Padding with a `[u8; 56]` field gives the right size and the wrong alignment: the `Vec` may start anywhere, and slots then straddle two lines. The alignment is the fix.")],
+    notes=("""False sharing is contention on a line, not on a variable. The hardware moves whole 64-byte lines between cores, so two threads writing two different `u64`s in one line fight as if they wrote the same one. The fix is layout: `#[repr(align(64))]` raises both the alignment and the size of `Slot` to 64, and `Vec<Slot>` then puts each slot in its own line.
+
+On Apple silicon the line is 128 bytes, which is why `crossbeam`'s `CachePadded` uses 128 there and on recent x86-64 (the adjacent-line prefetcher pairs lines). The layout tests here ask for at least 64 and pass for 128. The timing check runs on x86-64 only.""", "O(1)", "one cache line per worker"),
+    follow_up="A struct holds a read-mostly config next to a hot counter that is written by one thread. Is padding between them false-sharing protection or waste, and how would you check?",
+    source="crossbeam CachePadded, the Linux kernel's ____cacheline_aligned",
+    related=["F2", "C3"],
+    perf=dict(release=True),
+    wrong=dict(
+        padded_but_not_aligned=slots_source("#[repr(C)]\n").replace("pub struct Slot(pub AtomicU64);", "pub struct Slot(pub AtomicU64, [u8; 56]);").replace("Slot(AtomicU64::new(0))", "Slot(AtomicU64::new(0), [0; 56])"),
+        aligned_to_eight=slots_source("#[repr(align(8))]\n"),
+        aligned_to_thirty_two=slots_source("#[repr(align(32))]\n"),
+    ),
+))
+
+# ---------------------------------------------------------------- sharded map
+
+MAP_HEAD = """
+use std::collections::hash_map::RandomState;
+use std::collections::HashMap;
+use std::hash::{BuildHasher, Hash};
+use std::sync::{Mutex, RwLock};
+"""
+
+MAP_STARTER = MAP_HEAD + """
+/// A map shared by many threads. All methods take `&self`.
+pub struct ShardedMap<K, V> {
+    inner: Mutex<HashMap<K, V>>,
+}
+
+impl<K: Hash + Eq, V: Clone> ShardedMap<K, V> {
+    /// A map split into `shards` independently locked parts (at least one).
+    pub fn new(_shards: usize) -> Self {
+        ShardedMap { inner: Mutex::new(HashMap::new()) }
+    }
+
+    /// Stores `value` under `key` and returns the value it replaced.
+    pub fn insert(&self, key: K, value: V) -> Option<V> {
+        self.inner.lock().unwrap().insert(key, value)
+    }
+
+    /// A copy of the value under `key`.
+    pub fn get(&self, key: &K) -> Option<V> {
+        self.inner.lock().unwrap().get(key).cloned()
+    }
+
+    /// Removes `key` and returns its value.
+    pub fn remove(&self, key: &K) -> Option<V> {
+        self.inner.lock().unwrap().remove(key)
+    }
+
+    /// The number of entries.
+    pub fn len(&self) -> usize {
+        self.inner.lock().unwrap().len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+}
+"""
+
+
+def map_solution(shard_of="self.hasher.hash_one(key) as usize % self.shards.len()", get_lock="read", n_expr="shards.max(1)", len_body="self.shards.iter().map(|s| s.read().unwrap().len()).sum()"):
+    return MAP_HEAD.replace("use std::sync::{Mutex, RwLock};", "use std::sync::RwLock;") + """
+/// A map shared by many threads. All methods take `&self`.
+pub struct ShardedMap<K, V> {
+    hasher: RandomState,
+    shards: Vec<RwLock<HashMap<K, V>>>,
+}
+
+impl<K: Hash + Eq, V: Clone> ShardedMap<K, V> {
+    /// A map split into `shards` independently locked parts (at least one).
+    pub fn new(shards: usize) -> Self {
+        let n = """ + n_expr + """;
+        ShardedMap { hasher: RandomState::new(), shards: (0..n).map(|_| RwLock::new(HashMap::new())).collect() }
+    }
+
+    fn shard(&self, key: &K) -> &RwLock<HashMap<K, V>> {
+        &self.shards[""" + shard_of.replace("key)", "key)") + """]
+    }
+
+    /// Stores `value` under `key` and returns the value it replaced.
+    pub fn insert(&self, key: K, value: V) -> Option<V> {
+        self.shard(&key).write().unwrap().insert(key, value)
+    }
+
+    /// A copy of the value under `key`.
+    pub fn get(&self, key: &K) -> Option<V> {
+        self.shard(key).""" + get_lock + """().unwrap().get(key).cloned()
+    }
+
+    /// Removes `key` and returns its value.
+    pub fn remove(&self, key: &K) -> Option<V> {
+        self.shard(key).write().unwrap().remove(key)
+    }
+
+    /// The number of entries.
+    pub fn len(&self) -> usize {
+        """ + len_body + """
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+}
+"""
+
+
+MAP_SOLUTION = map_solution()
+
+MAP_TEST_HEAD = HAMMER + """
+use std::collections::HashMap;
+use std::sync::Mutex;
+
+/// The starter's layout, kept here so the test can time against it.
+#[allow(dead_code)]
+struct Single(Mutex<HashMap<u64, u64>>);
+
+#[allow(dead_code)]
+fn next(s: &mut u64) -> u64 {
+    *s ^= *s << 13;
+    *s ^= *s >> 7;
+    *s ^= *s << 17;
+    *s
+}
+"""
+
+MAP_RANDOM = """
+#[test]
+fn random_operations_match_a_hashmap() {
+    let mut rng = anneal_prelude::Rng::new(8303);
+    for _ in 0..200 {
+        let shards = rng.int(0, 9) as usize;
+        let m: ShardedMap<u32, u32> = ShardedMap::new(shards);
+        let mut model: HashMap<u32, u32> = HashMap::new();
+        let mut log = Vec::new();
+        for _ in 0..rng.int(0, 40) {
+            let (k, v) = (rng.int(0, 12) as u32, rng.int(0, 99) as u32);
+            match rng.below(3) {
+                0 => {
+                    log.push(format!("insert({k}, {v})"));
+                    check!(format!("{shards} shards: {}", log.join(", ")), m.insert(k, v), model.insert(k, v));
+                }
+                1 => {
+                    log.push(format!("remove({k})"));
+                    check!(format!("{shards} shards: {}", log.join(", ")), m.remove(&k), model.remove(&k));
+                }
+                _ => {
+                    log.push(format!("get({k})"));
+                    check!(format!("{shards} shards: {}", log.join(", ")), m.get(&k), model.get(&k).copied());
+                }
+            }
+            check!(format!("{shards} shards: len after {}", log.join(", ")), m.len(), model.len());
+        }
+    }
+}
+"""
+
+P.append(dict(
+    slug="sharded-map", title="A map that scales with readers", mode="write", level="medium", stage="contention",
+    tags=["sharding", "RwLock", "Mutex", "lock contention", "HashMap", "hash_one"],
+    teaches=["One lock over a whole map serialises every operation, reads included, so more threads add waiting and not speed.",
+             "Sharding splits the keys over several locks by hash: two operations on different shards never meet.",
+             "A `RwLock` lets readers on one shard run together, which a `Mutex` does not.",
+             "The shard must be a pure function of the key, the same for every operation on that key."],
+    statement="""
+        A cache is shared by many threads and read much more often than it is written. The starter keeps one
+        `HashMap` behind one `Mutex`, so every operation waits for every other.
+
+        Make `ShardedMap` split its keys over `shards` independently locked maps, chosen by the key's hash. `new(0)`
+        makes one shard. `insert`, `get`, `remove` and `len` behave exactly as on a `HashMap`. `len` is the sum of the
+        shards and need not be a snapshot while writers run.
+
+        The tests run four threads of mostly reads against your map and against the starter's single mutex, and
+        need yours to be at least 2 times faster.
+    """,
+    examples=[("m.insert(1, \"a\"), m.insert(1, \"b\")", "None, then Some(\"a\")"), ("m.get(&2)", "None")],
+    constraints=["std only", "V: Clone, and get returns a copy", "the shard count is fixed at new"],
+    starter=MAP_STARTER,
+    solution=MAP_SOLUTION,
+    visible=[
+        MAP_TEST_HEAD,
+        T("insert_returns_the_old_value", "insert(1, 10) then insert(1, 11)", "(a, b)", "(None, Some(10))", setup="let m = ShardedMap::new(4);\nlet a = m.insert(1u32, 10u32);\nlet b = m.insert(1, 11);"),
+        T("get_and_remove", "insert 1 and 2, get 1, remove 1, get 1", "(g, r, after, m.len())", "(Some(\"a\"), Some(\"a\"), None, 1)",
+          setup="let m = ShardedMap::new(4);\nm.insert(1u32, \"a\");\nm.insert(2, \"b\");\nlet g = m.get(&1);\nlet r = m.remove(&1);\nlet after = m.get(&1);"),
+        T("missing_keys", "get and remove on an empty map", "(m.get(&5), m.remove(&5), m.len(), m.is_empty())", "(None, None, 0, true)", setup="let m: ShardedMap<u32, u32> = ShardedMap::new(4);"),
+        T("zero_shards_still_works", "ShardedMap::new(0), insert 3", "m.get(&3)", "Some(9)", setup="let m = ShardedMap::new(0);\nm.insert(3u32, 9u32);"),
+        T("a_thousand_keys_over_eight_shards", "insert 1000 keys, read them all back", "(m.len(), (0..1000u32).all(|k| m.get(&k) == Some(k * 2)))", "(1000, true)",
+          setup="let m = ShardedMap::new(8);\nfor k in 0..1000u32 {\n    m.insert(k, k * 2);\n}"),
+        """
+        #[test]
+        fn four_threads_of_mostly_reads_beat_one_mutex() {
+            if cores() < 2 {
+                println!("skipped: one core, so there is nothing to contend for");
+                return;
+            }
+            let single = Single(Mutex::new((0..10_000u64).map(|k| (k, k)).collect()));
+            let yours = ShardedMap::new(16);
+            for k in 0..10_000u64 {
+                yours.insert(k, k);
+            }
+            let ops = 200_000;
+            anneal_prelude::assert_faster(
+                "4 threads x 200k operations, 90% reads",
+                2.0,
+                5,
+                || hammer(4, || {
+                    let mut s = 0x9E37_79B9_7F4A_7C15u64;
+                    for _ in 0..ops {
+                        let (r, k) = (next(&mut s), next(&mut s) % 10_000);
+                        if r % 10 == 0 {
+                            single.0.lock().unwrap().insert(k, r);
+                        } else {
+                            std::hint::black_box(single.0.lock().unwrap().get(&k).copied());
+                        }
+                    }
+                }),
+                || hammer(4, || {
+                    let mut s = 0x9E37_79B9_7F4A_7C15u64;
+                    for _ in 0..ops {
+                        let (r, k) = (next(&mut s), next(&mut s) % 10_000);
+                        if r % 10 == 0 {
+                            yours.insert(k, r);
+                        } else {
+                            std::hint::black_box(yours.get(&k));
+                        }
+                    }
+                }),
+            );
+        }
+        """,
+    ],
+    hidden=[
+        MAP_TEST_HEAD,
+        T("one_shard", "ShardedMap::new(1) holds 100 keys", "(m.len(), m.get(&99))", "(100, Some(99))", setup="let m = ShardedMap::new(1);\nfor k in 0..100u32 {\n    m.insert(k, k);\n}"),
+        T("sixty_four_shards", "ShardedMap::new(64) holds 1000 keys", "(m.len(), m.get(&999))", "(1000, Some(999))", setup="let m = ShardedMap::new(64);\nfor k in 0..1000u32 {\n    m.insert(k, k);\n}"),
+        T("string_keys", "String keys and values", "(m.get(&\"b\".to_string()), m.len())", "(Some(\"y\".to_string()), 2)",
+          setup="let m = ShardedMap::new(4);\nm.insert(\"a\".to_string(), \"x\".to_string());\nm.insert(\"b\".to_string(), \"y\".to_string());"),
+        T("get_returns_a_copy", "change the map after get", "(before, m.get(&1))", "(Some(10), Some(20))", setup="let m = ShardedMap::new(4);\nm.insert(1u32, 10u32);\nlet before = m.get(&1);\nm.insert(1, 20);"),
+        T("remove_then_insert_again", "remove, then insert the same key", "(m.remove(&1), m.insert(1, 5), m.get(&1))", "(Some(1), None, Some(5))", setup="let m = ShardedMap::new(4);\nm.insert(1u32, 1u32);"),
+        T("concurrent_disjoint_inserts", "8 threads insert 5000 keys each", "(m.len(), (0..40_000u64).all(|k| m.get(&k) == Some(k)))", "(40_000, true)",
+          setup="let m = ShardedMap::new(16);\nstd::thread::scope(|s| {\n    for t in 0..8u64 {\n        let m = &m;\n        s.spawn(move || {\n            for k in t * 5000..(t + 1) * 5000 {\n                m.insert(k, k);\n            }\n        });\n    }\n});"),
+        T("concurrent_insert_and_remove", "4 threads insert 4000 keys, remove the odd ones", "(m.len(), (0..16_000u64).all(|k| m.get(&k).is_some() == (k % 2 == 0)))", "(8000, true)",
+          setup="let m = ShardedMap::new(8);\nstd::thread::scope(|s| {\n    for t in 0..4u64 {\n        let m = &m;\n        s.spawn(move || {\n            for k in t * 4000..(t + 1) * 4000 {\n                m.insert(k, k);\n            }\n            for k in (t * 4000..(t + 1) * 4000).filter(|k| k % 2 == 1) {\n                m.remove(&k);\n            }\n        });\n    }\n});"),
+        T("readers_see_a_value_or_nothing", "readers poll while a writer inserts", "ok", "true",
+          setup="let m = ShardedMap::new(4);\nlet mut ok = true;\nstd::thread::scope(|s| {\n    s.spawn(|| {\n        for k in 0..5000u64 {\n            m.insert(k, k + 1);\n        }\n    });\n    for k in 0..5000u64 {\n        let v = m.get(&k);\n        ok &= v.is_none() || v == Some(k + 1);\n    }\n});"),
+        """
+        #[test]
+        fn the_map_can_be_shared() {
+            fn assert_sync<T: Sync + Send>() {}
+            assert_sync::<ShardedMap<u64, String>>();
+        }
+        """,
+        """
+        #[test]
+        fn two_readers_of_one_shard_run_at_the_same_time() {
+            use std::sync::atomic::{AtomicUsize, Ordering::SeqCst};
+            use std::sync::Arc;
+            use std::time::{Duration, Instant};
+            // A value whose clone waits (up to 300 ms) for another clone to be running, and records the most it saw at once.
+            struct Meet {
+                active: Arc<AtomicUsize>,
+                most: Arc<AtomicUsize>,
+            }
+            impl Clone for Meet {
+                fn clone(&self) -> Meet {
+                    let now = self.active.fetch_add(1, SeqCst) + 1;
+                    self.most.fetch_max(now, SeqCst);
+                    let start = Instant::now();
+                    while self.active.load(SeqCst) < 2 && start.elapsed() < Duration::from_millis(300) {
+                        std::hint::spin_loop();
+                    }
+                    self.most.fetch_max(self.active.load(SeqCst), SeqCst);
+                    self.active.fetch_sub(1, SeqCst);
+                    Meet { active: self.active.clone(), most: self.most.clone() }
+                }
+            }
+            let (active, most) = (Arc::new(AtomicUsize::new(0)), Arc::new(AtomicUsize::new(0)));
+            let m = ShardedMap::new(1);
+            m.insert(1u32, Meet { active: active.clone(), most: most.clone() });
+            std::thread::scope(|s| {
+                for _ in 0..2 {
+                    s.spawn(|| m.get(&1).is_some());
+                }
+            });
+            check!("two get calls on one shard, each clone waits for the other", most.load(SeqCst), 2);
+        }
+        """,
+        MAP_RANDOM,
+    ],
+    hints=[("approach", "A hash decides the shard, and each shard is a small map behind its own lock. Threads touching different shards never wait for each other."),
+           ("rust", "`std::hash::RandomState::hash_one(&key)` gives a `u64` for any `Hash` key. `Vec<RwLock<HashMap<K, V>>>` indexed by `hash % shards.len()`. Reads take `read()` and writes take `write()`."),
+           ("edge case", "Use the same shard function in every method: `insert` and `get` that disagree lose entries. `RandomState` must be created once, in `new`, not per call. `shards.max(1)` for `new(0)`.")],
+    notes=("""A single lock makes the map as fast as one thread, plus the cost of waiting. Splitting the keys over N locks lets N operations on different shards run at once, and a `RwLock` lets any number of readers share a shard. With 16 shards and mostly reads, four threads rarely meet.
+
+The shard function has to be stable: the same key always maps to the same shard for the life of the map. `RandomState` is created once and kept in the map. `dashmap` works this way, with its shard count tied to the number of cores, and `hashbrown`-based concurrent maps follow the same idea.""", "O(1) expected per operation", "O(n + shards)"),
+    follow_up="`len` takes every read lock in turn. What does it return while writers run, and what would you change if `len` were called on every request?",
+    source="dashmap, Java's ConcurrentHashMap (lock striping), Linux hashed locks",
+    related=["C1", "S4"],
+    perf=dict(release=True),
+    wrong=dict(
+        one_lock_underneath=map_solution(n_expr="1"),
+        len_reads_one_shard=map_solution(len_body="self.shards[0].read().unwrap().len()"),
+        get_takes_the_write_lock=map_solution(get_lock="write"),
+        shard_by_a_different_hash_on_get=map_solution().replace("self.shard(key).read().unwrap().get(key).cloned()", "self.shards[(self.hasher.hash_one(key) as usize + 1) % self.shards.len()].read().unwrap().get(key).cloned()"),
+    ),
+))
+
+STAGES = [
+    ("contention", "Contention", "medium"),
+]
+
+for p in P:
+    if p.get("mode", "write") == "write":
+        p.pop("rules", None)
+
+if __name__ == "__main__":
+    n = write_track("f6-concurrency-performance", "F6", "Concurrency performance", "F", "sde3", 6,
+                    "Why more threads can be slower, and what to do about it: sharded counters, cache-line padding and sharded locks, each graded by layout and by timing against the naive version.",
+                    STAGES, P)
+    print("F6", n)

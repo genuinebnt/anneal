@@ -1,0 +1,57 @@
+slug = "fix-the-allocating-handler"
+title = "Fix: a request handler that allocates on every call"
+mode = "fix"
+level = "easy"
+stage = "measure"
+order = 3
+status = "ready"
+tags = ["allocation", "Vec::collect", "format!", "split", "fmt::Write", "zero-copy"]
+teaches = [
+  "Count first: the allocations in a handler are usually a handful of `collect`, `to_string`, `format!` and `to_uppercase` calls, and each one can be named.",
+  "`str::split` and `split_once` return borrowed slices; a `Vec<&str>` of them still allocates the Vec, and an iterator does not.",
+  "`write!` into a `String` that already has room allocates nothing, where `format!` allocates a new String.",
+  "Zero allocations is a property you can test and keep: `allocs(|| ...)` returns the count.",
+]
+constraints = ["the response never exceeds 256 bytes in the tests", "the user id is digits only, at most u64::MAX", "std only"]
+follow_up = "`out` fills up. What does `handle` do now, and how would you keep it allocation-free for a response that is always longer than the buffer?"
+related = ["F3", "F7"]
+source = "httparse, hyper's request parsing"
+
+[[examples]]
+input = "GET /users/42?verbose=1 HTTP/1.1"
+output = "200 users 42 verbose=1"
+
+[[examples]]
+input = "get /users/007 HTTP/1.1"
+output = "200 users 7 -"
+
+[[examples]]
+input = "PUT /health HTTP/1.1"
+output = "405 PUT"
+
+[[examples]]
+input = "GET /users/x HTTP/1.1"
+output = "404 /users/x"
+
+[[hints]]
+kind = "approach"
+text = "Every `collect`, `to_string`, `format!`, `clone` and `String::from` in the starter allocates. Replace each with something that borrows or writes straight into `out`."
+
+[[hints]]
+kind = "rust"
+text = "`split(' ')` is an iterator: take three parts with `next()` and check that a fourth does not exist. `split_once('?')` borrows. `write!(out, ...)` and `writeln!` into a `String` with room allocate nothing; `use std::fmt::Write`."
+
+[[hints]]
+kind = "edge case"
+text = "`out.extend(method.chars().map(...))` is fine when `out` has room. Parse the id with `str::parse::<u64>` after checking it is all digits: `parse` alone accepts `+5`."
+
+[solution]
+explanation = "The starter's allocations (up to 10 on one request) are all avoidable and all visible in the source: a `Vec<&str>` for the parts, a `String` for the method, two `String`s for the path and query, a `Vec<String>` of segments and a `String` for each, a second `Vec<&str>`, a `format!` for the response and a `clone`. The fix borrows everything from `line` and writes the answer straight into `out`.\n\nThe same work with no allocation is what makes an HTTP parser like `httparse` fast: it returns slices of the input and leaves allocation to the caller. A test that counts allocations keeps it that way, because a later change that adds a `to_string` fails it at once."
+time = "O(len)"
+space = "O(1)"
+
+[rules]
+max_changed_lines = 60
+
+[perf]
+count_allocs = true
