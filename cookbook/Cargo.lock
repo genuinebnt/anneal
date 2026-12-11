@@ -962,6 +962,13 @@ name = "cb-paxos-basic-and-multi"
 version = "0.1.0"
 
 [[package]]
+name = "cb-perf-measure"
+version = "0.1.0"
+dependencies = [
+ "libc",
+]
+
+[[package]]
 name = "cb-plan-cache-multiplan-trial"
 version = "0.1.0"
 

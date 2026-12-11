@@ -1,0 +1,12 @@
+[package]
+name = "cb-perf-measure"
+version = "0.1.0"
+edition = "2024"
+description = "Measure, find, fix, re-measure: a benchmark harness with honest statistics, a latency histogram with open-loop load, hardware counters, a regression gate, an assembly fact checker, and a log scanner taken through four fixes."
+publish = false
+
+[lib]
+name = "perf_measure"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

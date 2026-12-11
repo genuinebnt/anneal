@@ -18,15 +18,15 @@ what is in the repo, and what will be built so each one has **detailed examples,
 ## 2. Checklist
 
 ### A. Measuring and reading the machine
-- [ ] 1. Profiling and benchmarking on Linux, macOS and Windows. *Mention:* `TOOLING.md` lists flamegraph and samply; `bench_harness` has median and MAD. No `perf stat` counters, no Instruments (macOS) or ETW/WPA (Windows) workflow, no instruction-count benchmark for noisy CI. F1 has no problems.
-- [~] 2. Assembly inspection. *Graded plumbing exists* (`[perf] asm = true`, `asm::function`, `calls`, `uses_simd` in the runner prelude) but no problem uses it yet; `cargo-show-asm` is named in `TOOLING.md`. No recipe teaches reading it.
+- [~] 1. Profiling and benchmarking on Linux, macOS and Windows. **Phase 1 added** the harness, rank test, histogram, open-loop load, regression gate and an ablation profile (`cb-perf-measure`); still missing: a `perf record` and flamegraph session, samply, and hands-on macOS and Windows. *Before phase 1:* `TOOLING.md` lists flamegraph and samply; `bench_harness` has median and MAD. No `perf stat` counters, no Instruments (macOS) or ETW/WPA (Windows) workflow, no instruction-count benchmark for noisy CI. F1 has no problems.
+- [~] 2. Assembly inspection. **Phase 1 added** `asm::facts_of` (bounds check, vector instructions, calls, per architecture) with a worked example of a hoisted check; side-by-side x86-64 and AArch64 reading is phase 2a. *Graded plumbing exists* (`[perf] asm = true`, `asm::function`, `calls`, `uses_simd` in the runner prelude) but no problem uses it yet; `cargo-show-asm` is named in `TOOLING.md`. No recipe teaches reading it.
 - [~] 3. Inlining. *Recipe:* `perf/inlining_codegen`. No measured `#[inline]` / `inline(never)` / `#[cold]` study; F1 planned, unwritten.
 - [~] 4. Bounds-check elimination. Keyword in 60 cookbook files, so it is used, but no recipe asserts "this loop has no `panic_bounds_check`" in the asm.
 - [~] 5. Monomorphization. Mentioned in `type_erasure_vtable` and others; no symbol-count or bloat study (the inner-fn trick).
 - [x] 6. Static vs dynamic dispatch. *Recipe* `language/dyn_vs_generic`, *graded* L4. Gap: a hot-loop measurement with the asm shown (planned in F1).
-- [ ] 7. LTO. One mention in `inlining_codegen`. No experiment (build the same program under thin, fat, off; compare size and speed).
+- [~] 7. LTO. **Phase 1 measured** fat LTO with one codegen unit and `panic = "abort"` (build 5x longer, binary 10% smaller). Thin LTO and a program where LTO changes speed are phase 2.
 - [ ] 8. PGO. Two mentions. No `cargo-pgo` or manual `-Cprofile-generate` flow.
-- [~] 9. Cargo flags (`opt-level`, `codegen-units`, `panic`, `debug`, `target-cpu`, `strip`). Spread across `TOOLING.md` and `DEPLOYMENT.md`; no single measured table.
+- [x] 9. Cargo flags (`opt-level`, `codegen-units`, `panic`, `debug`, `strip`, LTO). **Phase 1** (`profiles.rs`): one program built six ways, with build time, size and run time. `target-cpu` is phase 2.
 - [~] 10. Target CPU features. `cb-simd-intrinsics` does runtime detection; `target-cpu=native` effect is only mentioned.
 
 ### B. CPU and memory hierarchy
@@ -84,7 +84,7 @@ what is in the repo, and what will be built so each one has **detailed examples,
 - [~] 54. Head-of-line blocking and backpressure. `bounded_channel`, `cb-tcp-congestion-control-sim`, `cb-mini-http-server-thread-pool`. HOL appears mainly in database and disk files; no single-queue vs per-connection-queue demo.
 
 ### G. Expert skills (added after the owner said the goal is to become a low-level performance engineer)
-- [ ] 55. Hardware-counter profiling: `perf stat/record`, cycles vs instructions (IPC), cache and branch misses, top-down microarchitecture analysis (frontend bound, backend bound, bad speculation, retiring). No recipe.
+- [~] 55. Hardware-counter profiling (**phase 1** wrote `counters.rs` on `perf_event_open` and tests it, but the machine that built it has no PMU, so no counter table was ever produced; run it on hardware): `perf stat/record`, cycles vs instructions (IPC), cache and branch misses, top-down microarchitecture analysis (frontend bound, backend bound, bad speculation, retiring). No recipe.
 - [ ] 56. Profiler tour by platform: flamegraph and samply (Linux), Instruments (macOS), VTune and uProf (x86 vendors), ETW and WPA (Windows). `TOOLING.md` names two of them.
 - [ ] 57. Heap and call-graph profiling: dhat, heaptrack, cachegrind and callgrind (instruction-exact, so stable on noisy machines).
 - [ ] 58. Reading x86-64 and AArch64 assembly side by side: calling conventions, addressing modes, flags vs compare-and-branch, how the same Rust loop lowers on each. Only the runner's asm helpers exist.
@@ -92,13 +92,13 @@ what is in the repo, and what will be built so each one has **detailed examples,
 - [~] 60. SIMD across ISAs: SSE2, AVX2 and NEON are covered by `cb-simd-intrinsics`; AVX-512 and SVE (and their downclocking and portability cost) are not.
 - [ ] 61. Atomics and memory-model lowering: the same `Ordering` as `mov`/`lock` ops on x86 (TSO) and as `ldar`/`stlr`/`dmb`/LSE `cas` on ARM; why a bug can appear only on ARM. Litmus tests exist (`memory_ordering_litmus`); the lowering does not.
 - [ ] 62. Microarchitecture: pipelines, ports, uops, latency vs throughput, dependency chains, store forwarding, alignment, frontend stalls (decode, uop cache, i-cache), branch predictor behaviour; `llvm-mca` and `uiCA` to predict before measuring.
-- [ ] 63. Benchmarking rigor: noise and variance, `criterion` statistics, instruction-count benchmarks (`iai`-style), CPU pinning, frequency scaling and turbo, SMT, warmup and outliers, why a result may not transfer between machines.
-- [ ] 64. The worked workflow as a repeatable drill: hypothesis, measure, read the asm, predict with mca, tweak, re-measure, write down the before and after.
+- [~] 63. Benchmarking rigor (**phase 1** covers noise, median and MAD, rank test, minimum effect, pinning, environment probe, regression gate; `criterion` comparison and an instruction-count mode with `valgrind --tool=cachegrind`, which is installed here, remain): noise and variance, `criterion` statistics, instruction-count benchmarks (`iai`-style), CPU pinning, frequency scaling and turbo, SMT, warmup and outliers, why a result may not transfer between machines.
+- [~] 64. The worked workflow as a repeatable drill (**phase 1** is one full loop: contract, measure, ablate, fix, test against the oracle, gate; more workloads are needed): hypothesis, measure, read the asm, predict with mca, tweak, re-measure, write down the before and after.
 
 Not in the owner's list but implied by "profiling and benchmarking": a regression gate. It is folded into phase 1.
 
 Count: rows 1 to 54 cover the owner's 56 topic lines (hashing and Swiss table are separate rows; "threads" and "locks" share two rows); rows 55 to 64 are the skills.
-Totals (64 rows): `[x]` 16, `[~]` 31, `[ ]` 17.
+Totals (64 rows) before phase 1: `[x]` 16, `[~]` 31, `[ ]` 17. After phase 1: `[x]` 17, `[~]` 35, `[ ]` 12.
 
 ## 3. The quality bar
 
@@ -141,7 +141,7 @@ Order is by dependency (measure before optimizing; layout before allocators; ato
 
 | Phase | Crate or recipe | Covers rows | What it demonstrates and measures | Size |
 |---|---|---|---|---|
-| **1** | `cb-perf-measure` | 1, 2, 9, 10 | A deliberately slow log scanner taken through measure, find, fix, re-measure. Harness: warmup, median, MAD, coordinated-omission-aware open-loop mode; `perf_event_open` counters on Linux (cycles, instructions, cache misses, branch misses; skipped with a message elsewhere); an instruction-count mode for noisy CI; a regression gate. Cargo-profile experiment table (`opt-level`, `codegen-units`, `panic`, `debug`, `target-cpu`) built by actually invoking cargo on a tiny crate in a temp directory. Asm helper that reports bounds checks and vector instructions for a named function. README has the Linux, macOS and Windows tool matrix. The sources are unverified and flagged. Oracle: the scanner's output is identical in every variant. | L |
+| **1 (done)** | `cb-perf-measure` | 1, 2, 9, 10 | A deliberately slow log scanner taken through measure, find, fix, re-measure. Harness: warmup, median, MAD, coordinated-omission-aware open-loop mode; `perf_event_open` counters on Linux (cycles, instructions, cache misses, branch misses; skipped with a message elsewhere); an instruction-count mode for noisy CI; a regression gate. Cargo-profile experiment table (`opt-level`, `codegen-units`, `panic`, `debug`, `target-cpu`) built by actually invoking cargo on a tiny crate in a temp directory. Asm helper that reports bounds checks and vector instructions for a named function. README has the Linux, macOS and Windows tool matrix. The sources are unverified and flagged. Oracle: the scanner's output is identical in every variant. | L |
 | **2** | `cb-codegen-lab` | 3, 4, 5, 6, 7, 8, 10 | Inlining, bounds-check elimination, monomorphization and dispatch, each shown three ways: the source, the asm facts a test asserts (no `panic_bounds_check` after `chunks_exact`, symbol counts before and after the inner-fn trick, `dyn` call vs inlined), and the timing. LTO and PGO as scripted experiments that build the same program several ways and print size and time. Honest negative: where `#[inline(always)]` made it slower. | L |
 | **2a** | `cb-asm-reading` | 2, 58, 59, 60, 61 | Twelve small Rust functions (sum loop, bounds-checked index, `memchr`, branchy vs branchless, a `fetch_add`, `Acquire` load, `compare_exchange`, a `dyn` call, a `u128` multiply, a float reduction) each shipped with checked-in x86-64 and AArch64 asm and a table of what differs: calling convention, addressing modes, flags vs `cbz`/`cmp`+`b.cond`, `lock xadd` vs LSE `ldadd`, `ldar`/`stlr`. A test regenerates the asm for the host and asserts the named facts (no `panic_bounds_check`, `ldar` present, etc.), skipping with a message for the other ISA. Hand-written `asm!` kernels (rdtsc/`cntvct` read, a popcount, an add loop) with the intrinsic version as oracle. Drill questions with answers in the README. Cross-ISA asm needs the target installed: **check `rustup target list --installed` first**, else ship the files and verify on the host only. | M |
 | **2b** | `cb-microarch-lab` | 55, 56, 57, 62, 63, 64 | Dependency-chain vs independent-accumulator sums (latency vs throughput, 1/2/4/8 accumulators), store-forwarding stall, misaligned and cache-line-split loads, branch predictor on patterns of different period, uop-cache and i-cache pressure, SMT and frequency effects noted. Each experiment prints measured cycles per iteration beside the `llvm-mca` and `uiCA` prediction (tools run if installed, otherwise stored outputs are shown and labelled stored). A profiler guide page with a worked `perf stat`, top-down, flamegraph, samply, cachegrind session per OS; Instruments, VTune, uProf and ETW sections are text and labelled unverified because this environment cannot run them. | L |
@@ -163,3 +163,8 @@ Do phases 1, 2, 2a, 2b, 3 first. They are the largest gap and everything after r
 ## 5. Sources to verify (none fetched)
 
 Do not link until each is checked. The Rust Performance Book; *Rust Atomics and Locks*; the Rustonomicon; Drepper, "What Every Programmer Should Know About Memory"; Brendan Gregg on `perf` and flame graphs; the `cargo-show-asm`, `cargo-pgo` and `samply` READMEs; Apple's Instruments documentation and Microsoft's Windows Performance Analyzer documentation (for the macOS and Windows rows); the `hashbrown` and `memchr` source and BurntSushi's write-ups; Intel and Arm optimization manuals for branch and cache behaviour; the Linux man pages for `futex(2)`, `perf_event_open(2)`, `io_uring_setup(2)`, `madvise(2)`.
+
+## 6. Progress log
+
+- **Phase 1, done:** `cookbook/crates/cb-perf-measure` (12 modules, 51 tests) and the lesson page `content/cookbook/lessons/systems/cb-perf-measure.toml`. Numbers in the lesson come from one run on a 4-core cloud VM with no PMU. Not done from the phase 1 list: a `perf record` and flamegraph session and a cachegrind instruction-count mode (both planned for phase 2b with the profiler guide), and the checklist rows above that stay `[~]`.
+- A change to `tools/cookbook/outline.json` shifts the `order` of every later generated page by one. Without the owner's guide files the converter cannot run here, so the page and the shifted orders were written by the same code the converter uses (`write_page`, `read_crate`), and a full run of the converter should leave them unchanged.
