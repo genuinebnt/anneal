@@ -764,6 +764,10 @@ name = "cb-hash-and-bitmap-indexes"
 version = "0.1.0"
 
 [[package]]
+name = "cb-heap-vacuum-toast-hot"
+version = "0.1.0"
+
+[[package]]
 name = "cb-hindley-milner-inference"
 version = "0.1.0"
 

@@ -4,7 +4,7 @@ Buffer pools, execution models, query optimisation, SQL, event sourcing.
 
 Run any recipe from the `cookbook/` directory: `cargo run --release --example <name>` (the name is the file name without `.rs`). Each file starts with a header: what it shows, `LEVEL`, `COMMON USES` and `Read:` links.
 
-59 examples. A link to a folder is an example split into a crate under `crates/`: run it with `cargo run --release -p <crate>` and check it with `cargo test -p <crate>`.
+60 examples. A link to a folder is an example split into a crate under `crates/`: run it with `cargo run --release -p <crate>` and check it with `cargo test -p <crate>`.
 
 | Example | What it shows | Level | Common uses | Crates |
 |---|---|---|---|---|
@@ -67,3 +67,4 @@ Run any recipe from the `cookbook/` directory: `cargo run --release --example <n
 | [`parquet_arrow_format`](../../crates/cb-parquet-arrow-format/) | the Parquet file format from the bytes up, plus Arrow-style columnar arrays: row groups, pages, dictionary and RLE encodings, statistics, pushdown | advanced | data lakes (S3 + Parquet), Delta Lake/Iceberg/Hudi table files, Spark and DuckDB scans, Snowflake and BigQuery | std only |
 | [`raft_membership_snapshots_multiraft`](../../crates/cb-raft-membership-snapshots-multiraft/) | Raft membership changes, snapshots and multi-Raft range sharding | advanced | CockroachDB and TiKV (one Raft group per range, splits, replica moves, learners, joint changes), etcd/raft, | std only |
 | [`cow_btree`](../../crates/cb-cow-btree/) | a copy-on-write B+tree (the LMDB and redb design) | advanced | LMDB (OpenLDAP, Monero, many embedded stores), redb, BoltDB and etcd's bbolt, CouchDB's append-only B-tree, | std only |
+| [`heap_vacuum_toast_hot`](../../crates/cb-heap-vacuum-toast-hot/) | the PostgreSQL heap: MVCC tuple versions, HOT updates, pruning, VACUUM and TOAST | advanced | PostgreSQL (and the forks that keep its heap: Greenplum, Redshift's lineage, YugabyteDB's YSQL layer), tuning | std only |

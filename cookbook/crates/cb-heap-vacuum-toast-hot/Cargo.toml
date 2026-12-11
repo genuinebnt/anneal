@@ -1,0 +1,13 @@
+[package]
+name = "cb-heap-vacuum-toast-hot"
+version = "0.1.0"
+edition = "2024"
+description = "A PostgreSQL-style heap: MVCC tuple versions on slotted pages, heap-only tuple (HOT) updates, page pruning with redirects, VACUUM in its phases (prune, index cleanup, reclaim, freeze), and TOAST with compression and out-of-line chunks (std only)."
+publish = false
+
+[lib]
+name = "heap_vacuum_toast_hot"
+
+[package.metadata.cookbook]
+example = "heap_vacuum_toast_hot"
+chapter = "database"

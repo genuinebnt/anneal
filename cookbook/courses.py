@@ -37,7 +37,7 @@ COURSES = {
   ("17 Concurrency Control Theory", ["transaction_theory_serializability"]),
   ("18 Two-Phase Locking", ["lock_manager_deadlock"]),
   ("19 Timestamp Ordering Concurrency Control", ["timestamp_ordering_occ"]),
-  ("20 Multi-Version Concurrency Control", ["mvcc_snapshot_isolation", "mvcc_version_storage_gc", "ssi_serializable_snapshot_isolation"]),
+  ("20 Multi-Version Concurrency Control", ["mvcc_snapshot_isolation", "mvcc_version_storage_gc", "heap_vacuum_toast_hot", "ssi_serializable_snapshot_isolation"]),
   ("21 Database Logging", ["wal_append_log", "logging_schemes_group_commit"]),
   ("22 Database Recovery", ["aries_recovery", "crash_consistency_fault_fs"]),
   ("23-24 Distributed Database Systems I-II", ["two_phase_commit", "raft_consensus", "raft_membership_snapshots_multiraft", "paxos_basic_and_multi", "quorum_replication_dynamo", "distributed_query_shuffle_broadcast_join"]),
