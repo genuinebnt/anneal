@@ -698,7 +698,8 @@
      "cb-contention-and-scheduling",
      "cb-io-amortization",
      "cb-hash-tables",
-     "cb-unsafe-codegen"
+     "cb-unsafe-codegen",
+     "cb-simd-text"
     ]
    },
    {
