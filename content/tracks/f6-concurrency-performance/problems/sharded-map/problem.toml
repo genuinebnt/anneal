@@ -1,0 +1,46 @@
+slug = "sharded-map"
+title = "A map that scales with readers"
+mode = "write"
+level = "medium"
+stage = "contention"
+order = 3
+status = "ready"
+tags = ["sharding", "RwLock", "Mutex", "lock contention", "HashMap", "hash_one"]
+teaches = [
+  "One lock over a whole map serialises every operation, reads included, so more threads add waiting and not speed.",
+  "Sharding splits the keys over several locks by hash: two operations on different shards never meet.",
+  "A `RwLock` lets readers on one shard run together, which a `Mutex` does not.",
+  "The shard must be a pure function of the key, the same for every operation on that key.",
+]
+constraints = ["std only", "V: Clone, and get returns a copy", "the shard count is fixed at new"]
+follow_up = "`len` takes every read lock in turn. What does it return while writers run, and what would you change if `len` were called on every request?"
+related = ["C1", "S4"]
+source = "dashmap, Java's ConcurrentHashMap (lock striping), Linux hashed locks"
+
+[[examples]]
+input = "m.insert(1, \"a\"), m.insert(1, \"b\")"
+output = "None, then Some(\"a\")"
+
+[[examples]]
+input = "m.get(&2)"
+output = "None"
+
+[[hints]]
+kind = "approach"
+text = "A hash decides the shard, and each shard is a small map behind its own lock. Threads touching different shards never wait for each other."
+
+[[hints]]
+kind = "rust"
+text = "`std::hash::RandomState::hash_one(&key)` gives a `u64` for any `Hash` key. `Vec<RwLock<HashMap<K, V>>>` indexed by `hash % shards.len()`. Reads take `read()` and writes take `write()`."
+
+[[hints]]
+kind = "edge case"
+text = "Use the same shard function in every method: `insert` and `get` that disagree lose entries. `RandomState` must be created once, in `new`, not per call. `shards.max(1)` for `new(0)`."
+
+[solution]
+explanation = "A single lock makes the map as fast as one thread, plus the cost of waiting. Splitting the keys over N locks lets N operations on different shards run at once, and a `RwLock` lets any number of readers share a shard. With 16 shards and mostly reads, four threads rarely meet.\n\nThe shard function has to be stable: the same key always maps to the same shard for the life of the map. `RandomState` is created once and kept in the map. `dashmap` works this way, with its shard count tied to the number of cores, and `hashbrown`-based concurrent maps follow the same idea."
+time = "O(1) expected per operation"
+space = "O(n + shards)"
+
+[perf]
+release = true
