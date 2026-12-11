@@ -693,7 +693,8 @@
      "cb-memory-hierarchy",
      "cb-layout-and-zero-copy",
      "cb-allocator-lab",
-     "cb-atomics-lab"
+     "cb-atomics-lab",
+     "cb-contention-and-scheduling"
     ]
    },
    {

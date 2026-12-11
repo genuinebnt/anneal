@@ -596,6 +596,13 @@ name = "cb-consistent-snapshots-sql-logic-tests"
 version = "0.1.0"
 
 [[package]]
+name = "cb-contention-and-scheduling"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
 name = "cb-cookies-sessions-csrf"
 version = "0.1.0"
 dependencies = [
