@@ -686,7 +686,8 @@
      "cb-perf-measure",
      "cb-codegen-lab",
      "cb-asm-reading",
-     "cb-microarch-lab"
+     "cb-microarch-lab",
+     "cb-memory-hierarchy"
     ]
    },
    {
