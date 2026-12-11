@@ -50,7 +50,7 @@ COURSES = {
   ("Architecture of a Database System (Hellerstein, Stonebraker, Hamilton)", ["mini_kv_store", "tiny_sql_engine", "pg_wire_frontend", "toy_filesystem"]),
   ("Query optimization: Selinger / System R; extensible optimisers; join enumeration", ["query_optimizer", "cascades_memo_optimizer", "join_enumeration_dpccp_dphyp"]),
   ("Adaptive query processing: Eddies, sideways information passing, robust plans", ["adaptive_query_processing_eddies_sip"]),
-  ("High-performance query processing: MonetDB/X100, compiled vs vectorized", ["volcano_vectorized_push", "vector_distance_kernels_simd"]),
+  ("High-performance query processing: MonetDB/X100, compiled vs vectorized", ["volcano_vectorized_push", "vector_distance_kernels_simd", "scan_kernels_runtime_filters"]),
   ("Joins: equi-join comparison, to-partition-or-not", ["join_algorithms", "radix_partitioned_hash_join"]),
   ("Parallel database systems (DeWitt/Gray)", ["parallel_query_morsel_exchange"]),
   ("Transaction management: granularity of locks, OCC, Hekaton, MVCC", ["lock_manager_deadlock", "timestamp_ordering_occ", "mvcc_version_storage_gc"]),
