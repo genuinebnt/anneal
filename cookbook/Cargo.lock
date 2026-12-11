@@ -532,6 +532,13 @@ name = "cb-clock-sync-and-trace-context"
 version = "0.1.0"
 
 [[package]]
+name = "cb-codegen-lab"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
 name = "cb-columnar-encodings"
 version = "0.1.0"
 

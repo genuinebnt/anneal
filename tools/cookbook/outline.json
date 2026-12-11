@@ -683,7 +683,8 @@
      "examples/perf/fast_hashing.rs"
     ],
     "crates": [
-     "cb-perf-measure"
+     "cb-perf-measure",
+     "cb-codegen-lab"
     ]
    },
    {

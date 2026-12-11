@@ -1,0 +1,12 @@
+[package]
+name = "cb-codegen-lab"
+version = "0.1.0"
+edition = "2021" # the snippets are also compiled alone with --edition 2021, so both must agree
+description = "What the compiler does with inlining, bounds checks, generics, trait objects, LTO and target-cpu, shown as assembly facts plus measured time, each checked against a plain reference."
+publish = false
+
+[lib]
+name = "codegen_lab"
+
+[dependencies]
+cb-perf-measure = { path = "../cb-perf-measure" }

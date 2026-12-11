@@ -17,25 +17,27 @@ what is in the repo, and what will be built so each one has **detailed examples,
 
 ## 2. Checklist
 
+Rows marked 🪟 also have a part that needs the owner's Windows machine. Rows marked 🍎 have a part that cannot be tested on the cloud VM (no hardware counters, x86-64 only, no macOS tools) but can on the owner's MacBook Pro M4. Section 7 lists exactly what to run there.
+
 ### A. Measuring and reading the machine
-- [~] 1. Profiling and benchmarking on Linux, macOS and Windows. **Phase 1 added** the harness, rank test, histogram, open-loop load, regression gate and an ablation profile (`cb-perf-measure`); still missing: a `perf record` and flamegraph session, samply, and hands-on macOS and Windows. *Before phase 1:* `TOOLING.md` lists flamegraph and samply; `bench_harness` has median and MAD. No `perf stat` counters, no Instruments (macOS) or ETW/WPA (Windows) workflow, no instruction-count benchmark for noisy CI. F1 has no problems.
-- [~] 2. Assembly inspection. **Phase 1 added** `asm::facts_of` (bounds check, vector instructions, calls, per architecture) with a worked example of a hoisted check; side-by-side x86-64 and AArch64 reading is phase 2a. *Graded plumbing exists* (`[perf] asm = true`, `asm::function`, `calls`, `uses_simd` in the runner prelude) but no problem uses it yet; `cargo-show-asm` is named in `TOOLING.md`. No recipe teaches reading it.
-- [~] 3. Inlining. *Recipe:* `perf/inlining_codegen`. No measured `#[inline]` / `inline(never)` / `#[cold]` study; F1 planned, unwritten.
-- [~] 4. Bounds-check elimination. Keyword in 60 cookbook files, so it is used, but no recipe asserts "this loop has no `panic_bounds_check`" in the asm.
-- [~] 5. Monomorphization. Mentioned in `type_erasure_vtable` and others; no symbol-count or bloat study (the inner-fn trick).
+- [~] 1. 🍎 🪟 Profiling and benchmarking on Linux, macOS and Windows. **Phase 1 added** the harness, rank test, histogram, open-loop load, regression gate and an ablation profile (`cb-perf-measure`); still missing: a `perf record` and flamegraph session, samply, and hands-on macOS and Windows. *Before phase 1:* `TOOLING.md` lists flamegraph and samply; `bench_harness` has median and MAD. No `perf stat` counters, no Instruments (macOS) or ETW/WPA (Windows) workflow, no instruction-count benchmark for noisy CI. F1 has no problems.
+- [~] 2. 🍎 🪟 Assembly inspection. **Phase 1 added** `asm::facts_of` (bounds check, vector instructions, calls, per architecture) with a worked example of a hoisted check; side-by-side x86-64 and AArch64 reading is phase 2a. *Graded plumbing exists* (`[perf] asm = true`, `asm::function`, `calls`, `uses_simd` in the runner prelude) but no problem uses it yet; `cargo-show-asm` is named in `TOOLING.md`. No recipe teaches reading it.
+- [x] 3. Inlining. *Recipe:* `perf/inlining_codegen`. No measured `#[inline]` / `inline(never)` / `#[cold]` study; F1 planned, unwritten. **Phase 2 (`cb-codegen-lab`):** three hints measured and read in the assembly, plus `#[cold]` shrinking the hot function from 26 to 8 instructions.
+- [x] 4. Bounds-check elimination. Keyword in 60 cookbook files, so it is used, but no recipe asserts "this loop has no `panic_bounds_check`" in the asm. **Phase 2 (`cb-codegen-lab`):** seven slice reads; the check is free in sequential loops and in a gather (5%, within noise).
+- [x] 5. Monomorphization. Mentioned in `type_erasure_vtable` and others; no symbol-count or bloat study (the inner-fn trick). **Phase 2 (`cb-codegen-lab`):** symbol counts: the inner-function trick made code larger until `#[inline(never)]` was added.
 - [x] 6. Static vs dynamic dispatch. *Recipe* `language/dyn_vs_generic`, *graded* L4. Gap: a hot-loop measurement with the asm shown (planned in F1).
-- [~] 7. LTO. **Phase 1 measured** fat LTO with one codegen unit and `panic = "abort"` (build 5x longer, binary 10% smaller). Thin LTO and a program where LTO changes speed are phase 2.
-- [ ] 8. PGO. Two mentions. No `cargo-pgo` or manual `-Cprofile-generate` flow.
+- [x] 7. LTO. **Phase 1 measured** fat LTO with one codegen unit and `panic = "abort"` (build 5x longer, binary 10% smaller). Thin LTO and a program where LTO changes speed are phase 2. **Phase 2 (`cb-codegen-lab`):** thin and fat LTO built and timed on a two-crate project: no gain there.
+- [x] 8. PGO. Two mentions. No `cargo-pgo` or manual `-Cprofile-generate` flow. **Phase 2 (`cb-codegen-lab`):** the four-step PGO flow runs (needs `rustup component add llvm-tools`); no gain on that project.
 - [x] 9. Cargo flags (`opt-level`, `codegen-units`, `panic`, `debug`, `strip`, LTO). **Phase 1** (`profiles.rs`): one program built six ways, with build time, size and run time. `target-cpu` is phase 2.
-- [~] 10. Target CPU features. `cb-simd-intrinsics` does runtime detection; `target-cpu=native` effect is only mentioned.
+- [~] 10. 🍎 Target CPU features. `cb-simd-intrinsics` does runtime detection; `target-cpu=native` effect is only mentioned. **Phase 2:** `x86-64` vs `x86-64-v3` measured (1.9x on an in-cache integer loop); AArch64 and `apple-m4` remain.
 
 ### B. CPU and memory hierarchy
-- [~] 11. Caching (CPU caches). *Recipes:* `cache_locality`, `cache_line_distance`. No latency ladder that finds L1/L2/L3/DRAM, no stride sweep.
+- [~] 11. 🍎 Caching (CPU caches). *Recipes:* `cache_locality`, `cache_line_distance`. No latency ladder that finds L1/L2/L3/DRAM, no stride sweep.
 - [x] 12. Cache lines and false sharing. *Recipes:* `false_sharing`, `cache_line_distance`. Graded: only a layout problem; the counter that stops scaling is F6 (unwritten).
-- [~] 13. Branch prediction and branchless code. *Recipe:* `branches_vectorization`. F5 branchless problems planned, unwritten. No sorted-vs-unsorted demonstration with counters.
+- [~] 13. 🍎 Branch prediction and branchless code. *Recipe:* `branches_vectorization`. F5 branchless problems planned, unwritten. No sorted-vs-unsorted demonstration with counters.
 - [ ] 14. Instruction cache. Appears only in a project brief. Nothing on code size, hot/cold splitting or inlining's i-cache cost.
-- [ ] 15. Page faults and TLB misses. `virtual_memory_sim` is a simulation; `TLB` appears in 6 files. Nothing measures a real fault, TLB reach or huge pages.
-- [~] 16. SIMD and auto-vectorization. *Crate* `cb-simd-intrinsics` (the quality bar). One graded problem (`swar-memchr`).
+- [ ] 15. 🍎 Page faults and TLB misses. `virtual_memory_sim` is a simulation; `TLB` appears in 6 files. Nothing measures a real fault, TLB reach or huge pages.
+- [~] 16. 🍎 SIMD and auto-vectorization. *Crate* `cb-simd-intrinsics` (the quality bar). One graded problem (`swar-memchr`).
 - [x] 17. memchr. *Graded* `swar-memchr`; *crate* `cb-simd-intrinsics` find/count byte. Gap: compare with the `memchr` crate's approach, in a table.
 
 ### C. Data layout and bytes
@@ -62,8 +64,8 @@ what is in the repo, and what will be built so each one has **detailed examples,
 
 ### E. Atomics, locks and queues
 - [x] 36. Atomics. *Recipe* `atomics_ordering`, `own_arc_refcount`; *graded* C3 (7 problems).
-- [x] 37. Memory ordering. *Recipes* `memory_ordering_litmus`, `model_checker_for_concurrent_code`. Gap: the same litmus compiled for x86 vs ARM, shown in asm.
-- [~] 38. Memory fences. `fence(` appears in 16 files; no focused recipe on `fence` vs ordered operation.
+- [x] 37. 🍎 Memory ordering. *Recipes* `memory_ordering_litmus`, `model_checker_for_concurrent_code`. Gap: the same litmus compiled for x86 vs ARM, shown in asm.
+- [~] 38. 🍎 Memory fences. `fence(` appears in 16 files; no focused recipe on `fence` vs ordered operation.
 - [x] 39. CAS and sharding. *Recipes* `sharded_map`, `concurrent_counters_and_statistics`, `concurrent_hashmap_designs`. F6 graded scaling problem unwritten.
 - [x] 40. ABA problem. *Recipe* `lockfree_stack_aba`, `epoch_hazard_pointer_reclamation`; *graded* `index-stack`.
 - [~] 41. Hazard pointers. *Recipes* `epoch_hazard_pointer_reclamation` (932 lines), `read_copy_update_and_hazard_patterns`. No graded problem.
@@ -79,26 +81,26 @@ what is in the repo, and what will be built so each one has **detailed examples,
 ### F. I/O and the network
 - [~] 50. Amortized syscalls. *Recipes* `bufwriter`, `buffered_io_internals`; F7 has 3 of 10 problems. No measured syscall count (`strace -c` style) for per-byte vs buffered vs vectored I/O.
 - [~] 51. `mmap`. *Recipe* `mmap_files`. No fault-cost or `madvise` measurement; the planned F3 mmap scanner is unwritten.
-- [~] 52. Async I/O, io_uring, epoll. *Recipes* `kqueue_epoll_raw`, `mio_event_loop`, `io_uring_model` (a model, not the kernel interface), `cb-mini-async-runtime`. No real submission ring; sandbox support unchecked.
+- [~] 52. 🍎 Async I/O, io_uring, epoll. *Recipes* `kqueue_epoll_raw`, `mio_event_loop`, `io_uring_model` (a model, not the kernel interface), `cb-mini-async-runtime`. No real submission ring; sandbox support unchecked.
 - [~] 53. Zero-copy networking. *Recipe* `zero_copy_sendfile_splice`. No measured copies-per-byte comparison.
 - [~] 54. Head-of-line blocking and backpressure. `bounded_channel`, `cb-tcp-congestion-control-sim`, `cb-mini-http-server-thread-pool`. HOL appears mainly in database and disk files; no single-queue vs per-connection-queue demo.
 
 ### G. Expert skills (added after the owner said the goal is to become a low-level performance engineer)
-- [~] 55. Hardware-counter profiling (**phase 1** wrote `counters.rs` on `perf_event_open` and tests it, but the machine that built it has no PMU, so no counter table was ever produced; run it on hardware): `perf stat/record`, cycles vs instructions (IPC), cache and branch misses, top-down microarchitecture analysis (frontend bound, backend bound, bad speculation, retiring). No recipe.
-- [ ] 56. Profiler tour by platform: flamegraph and samply (Linux), Instruments (macOS), VTune and uProf (x86 vendors), ETW and WPA (Windows). `TOOLING.md` names two of them.
+- [~] 55. 🍎 🪟 Hardware-counter profiling (**phase 1** wrote `counters.rs` on `perf_event_open` and tests it, but the machine that built it has no PMU, so no counter table was ever produced; run it on hardware): `perf stat/record`, cycles vs instructions (IPC), cache and branch misses, top-down microarchitecture analysis (frontend bound, backend bound, bad speculation, retiring). No recipe.
+- [ ] 56. 🍎 🪟 Profiler tour by platform: flamegraph and samply (Linux), Instruments (macOS), VTune and uProf (x86 vendors), ETW and WPA (Windows). `TOOLING.md` names two of them.
 - [ ] 57. Heap and call-graph profiling: dhat, heaptrack, cachegrind and callgrind (instruction-exact, so stable on noisy machines).
-- [ ] 58. Reading x86-64 and AArch64 assembly side by side: calling conventions, addressing modes, flags vs compare-and-branch, how the same Rust loop lowers on each. Only the runner's asm helpers exist.
+- [ ] 58. 🍎 🪟 Reading x86-64 and AArch64 assembly side by side: calling conventions, addressing modes, flags vs compare-and-branch, how the same Rust loop lowers on each. Only the runner's asm helpers exist.
 - [ ] 59. Writing and tweaking assembly: `core::arch::asm!`, `global_asm!`, intrinsics vs inline asm, when to stop at intrinsics. Nothing in the repo.
-- [~] 60. SIMD across ISAs: SSE2, AVX2 and NEON are covered by `cb-simd-intrinsics`; AVX-512 and SVE (and their downclocking and portability cost) are not.
-- [ ] 61. Atomics and memory-model lowering: the same `Ordering` as `mov`/`lock` ops on x86 (TSO) and as `ldar`/`stlr`/`dmb`/LSE `cas` on ARM; why a bug can appear only on ARM. Litmus tests exist (`memory_ordering_litmus`); the lowering does not.
-- [ ] 62. Microarchitecture: pipelines, ports, uops, latency vs throughput, dependency chains, store forwarding, alignment, frontend stalls (decode, uop cache, i-cache), branch predictor behaviour; `llvm-mca` and `uiCA` to predict before measuring.
-- [~] 63. Benchmarking rigor (**phase 1** covers noise, median and MAD, rank test, minimum effect, pinning, environment probe, regression gate; `criterion` comparison and an instruction-count mode with `valgrind --tool=cachegrind`, which is installed here, remain): noise and variance, `criterion` statistics, instruction-count benchmarks (`iai`-style), CPU pinning, frequency scaling and turbo, SMT, warmup and outliers, why a result may not transfer between machines.
+- [~] 60. 🍎 SIMD across ISAs: SSE2, AVX2 and NEON are covered by `cb-simd-intrinsics`; AVX-512 and SVE (and their downclocking and portability cost) are not.
+- [ ] 61. 🍎 Atomics and memory-model lowering: the same `Ordering` as `mov`/`lock` ops on x86 (TSO) and as `ldar`/`stlr`/`dmb`/LSE `cas` on ARM; why a bug can appear only on ARM. Litmus tests exist (`memory_ordering_litmus`); the lowering does not.
+- [ ] 62. 🍎 Microarchitecture: pipelines, ports, uops, latency vs throughput, dependency chains, store forwarding, alignment, frontend stalls (decode, uop cache, i-cache), branch predictor behaviour; `llvm-mca` and `uiCA` to predict before measuring.
+- [~] 63. 🍎 🪟 Benchmarking rigor (**phase 1** covers noise, median and MAD, rank test, minimum effect, pinning, environment probe, regression gate; `criterion` comparison and an instruction-count mode with `valgrind --tool=cachegrind`, which is installed here, remain): noise and variance, `criterion` statistics, instruction-count benchmarks (`iai`-style), CPU pinning, frequency scaling and turbo, SMT, warmup and outliers, why a result may not transfer between machines.
 - [~] 64. The worked workflow as a repeatable drill (**phase 1** is one full loop: contract, measure, ablate, fix, test against the oracle, gate; more workloads are needed): hypothesis, measure, read the asm, predict with mca, tweak, re-measure, write down the before and after.
 
 Not in the owner's list but implied by "profiling and benchmarking": a regression gate. It is folded into phase 1.
 
 Count: rows 1 to 54 cover the owner's 56 topic lines (hashing and Swiss table are separate rows; "threads" and "locks" share two rows); rows 55 to 64 are the skills.
-Totals (64 rows) before phase 1: `[x]` 16, `[~]` 31, `[ ]` 17. After phase 1: `[x]` 17, `[~]` 35, `[ ]` 12.
+Totals (64 rows) before phase 1: `[x]` 16, `[~]` 31, `[ ]` 17. After phase 2: `[x]` 22, `[~]` 31, `[ ]` 11.
 
 ## 3. The quality bar
 
@@ -142,7 +144,7 @@ Order is by dependency (measure before optimizing; layout before allocators; ato
 | Phase | Crate or recipe | Covers rows | What it demonstrates and measures | Size |
 |---|---|---|---|---|
 | **1 (done)** | `cb-perf-measure` | 1, 2, 9, 10 | A deliberately slow log scanner taken through measure, find, fix, re-measure. Harness: warmup, median, MAD, coordinated-omission-aware open-loop mode; `perf_event_open` counters on Linux (cycles, instructions, cache misses, branch misses; skipped with a message elsewhere); an instruction-count mode for noisy CI; a regression gate. Cargo-profile experiment table (`opt-level`, `codegen-units`, `panic`, `debug`, `target-cpu`) built by actually invoking cargo on a tiny crate in a temp directory. Asm helper that reports bounds checks and vector instructions for a named function. README has the Linux, macOS and Windows tool matrix. The sources are unverified and flagged. Oracle: the scanner's output is identical in every variant. | L |
-| **2** | `cb-codegen-lab` | 3, 4, 5, 6, 7, 8, 10 | Inlining, bounds-check elimination, monomorphization and dispatch, each shown three ways: the source, the asm facts a test asserts (no `panic_bounds_check` after `chunks_exact`, symbol counts before and after the inner-fn trick, `dyn` call vs inlined), and the timing. LTO and PGO as scripted experiments that build the same program several ways and print size and time. Honest negative: where `#[inline(always)]` made it slower. | L |
+| **2 (done)** | `cb-codegen-lab` | 3, 4, 5, 6, 7, 8, 10 | Inlining, bounds-check elimination, monomorphization and dispatch, each shown three ways: the source, the asm facts a test asserts (no `panic_bounds_check` after `chunks_exact`, symbol counts before and after the inner-fn trick, `dyn` call vs inlined), and the timing. LTO and PGO as scripted experiments that build the same program several ways and print size and time. Honest negative: where `#[inline(always)]` made it slower. | L |
 | **2a** | `cb-asm-reading` | 2, 58, 59, 60, 61 | Twelve small Rust functions (sum loop, bounds-checked index, `memchr`, branchy vs branchless, a `fetch_add`, `Acquire` load, `compare_exchange`, a `dyn` call, a `u128` multiply, a float reduction) each shipped with checked-in x86-64 and AArch64 asm and a table of what differs: calling convention, addressing modes, flags vs `cbz`/`cmp`+`b.cond`, `lock xadd` vs LSE `ldadd`, `ldar`/`stlr`. A test regenerates the asm for the host and asserts the named facts (no `panic_bounds_check`, `ldar` present, etc.), skipping with a message for the other ISA. Hand-written `asm!` kernels (rdtsc/`cntvct` read, a popcount, an add loop) with the intrinsic version as oracle. Drill questions with answers in the README. Cross-ISA asm needs the target installed: **check `rustup target list --installed` first**, else ship the files and verify on the host only. | M |
 | **2b** | `cb-microarch-lab` | 55, 56, 57, 62, 63, 64 | Dependency-chain vs independent-accumulator sums (latency vs throughput, 1/2/4/8 accumulators), store-forwarding stall, misaligned and cache-line-split loads, branch predictor on patterns of different period, uop-cache and i-cache pressure, SMT and frequency effects noted. Each experiment prints measured cycles per iteration beside the `llvm-mca` and `uiCA` prediction (tools run if installed, otherwise stored outputs are shown and labelled stored). A profiler guide page with a worked `perf stat`, top-down, flamegraph, samply, cachegrind session per OS; Instruments, VTune, uProf and ETW sections are text and labelled unverified because this environment cannot run them. | L |
 | **3** | `cb-memory-hierarchy` | 11, 12, 13, 14, 15, 51 | Pointer-chasing latency ladder that recovers L1/L2/L3/DRAM sizes; stride sweep; false-sharing scaling curve; sorted vs unsorted branch demo with branch-miss counters; real page faults (first touch, `madvise`, huge pages where permitted, `mmap` vs `read`); code-size and i-cache effect of over-inlining. Output is tables; tests check the pointer-chase permutation is one cycle and that every kernel agrees. NUMA is a read-the-output section only. | L |
@@ -168,3 +170,39 @@ Do not link until each is checked. The Rust Performance Book; *Rust Atomics and 
 
 - **Phase 1, done:** `cookbook/crates/cb-perf-measure` (12 modules, 51 tests) and the lesson page `content/cookbook/lessons/systems/cb-perf-measure.toml`. Numbers in the lesson come from one run on a 4-core cloud VM with no PMU. Not done from the phase 1 list: a `perf record` and flamegraph session and a cachegrind instruction-count mode (both planned for phase 2b with the profiler guide), and the checklist rows above that stay `[~]`.
 - A change to `tools/cookbook/outline.json` shifts the `order` of every later generated page by one. Without the owner's guide files the converter cannot run here, so the page and the shifted orders were written by the same code the converter uses (`write_page`, `read_crate`), and a full run of the converter should leave them unchanged.
+
+- **Phase 2, done:** `cookbook/crates/cb-codegen-lab` (5 modules, 17 tests) and its lesson. Findings that changed the plan: bounds checks, inlining hints, LTO and PGO were worth almost nothing on the measured workloads; data order, one concrete type and `target-cpu` were worth 5x, 7x and 1.9x. The mono lesson needed `#[inline(never)]`, found by the test failing.
+
+## 7. What needs the MacBook Pro M4 (🍎)
+
+The cloud VM is x86-64 (Xeon with AVX2 and AVX-512), has no performance-monitoring unit, shows no clock or turbo settings, and cannot run macOS or Windows tools. The M4 is AArch64 with NEON, 16 KiB pages, weaker memory ordering and real counters. Everything marked "write here" can be written and run on the VM; the Mac step is what proves it on the other architecture. Nothing here has been run on the Mac.
+
+| Phase | Item | Why the VM cannot show it | What to do on the M4 |
+|---|---|---|---|
+| 1 (merged) | `asm.rs` facts on AArch64 | The `is_simd` lane test (`v0.4s`) and the call detection for `bl` are written but never ran | `cargo test --release -p cb-perf-measure asm`; fix any threshold that differs |
+| 1 (merged) | `counters.rs` | There is no `perf_event_open` on macOS, and the VM has no PMU. The module returns "unavailable" on both | Use Instruments (CPU Counters, Time Profiler) on the scanner; a macOS counter backend (`kpc`, private) is out of scope, say so in the lesson |
+| 1 (merged) | `env.rs` pinning and probe | macOS has no core pinning on Apple silicon, only QoS classes | Check the probe output and add a QoS note; confirm `pin_to_cpu` returns the documented error |
+| 1 (merged) | Scanner and Cargo-profile tables | Numbers are from an x86 VM | Run the demo; add an M4 column to the lesson tables |
+| 2 | Assembly facts and `target-cpu` on AArch64 | The tests assert x86-64 facts (vector registers, `pmulld`) | Run `cb-codegen-lab` tests; `target-cpu=native` and `apple-m4`; PGO needs `rustup component add llvm-tools` |
+| 2 | AVX-512 vs NEON | The Mac has no AVX-512; the VM has it | AVX-512 write and run on the VM; NEON on the Mac |
+| 2a | x86-64 and AArch64 assembly side by side | Generating AArch64 asm is possible on the VM with `--target aarch64-unknown-linux-gnu --emit asm` if the target is installed, but nothing can run | Run the `asm!` kernels and the fact tests natively; check `ldar`/`stlr` and LSE (`ldadd`, `cas`) lowering |
+| 2b | Cycles per iteration, `llvm-mca` against measurement | No counters; `uiCA` is x86 only | `llvm-mca -mcpu=apple-m4` against measured time; store-forwarding and dependency-chain experiments |
+| 3 | Cache and TLB ladder, page faults | The VM hides cache sizes; macOS pages are 16 KiB and there is no `MAP_HUGETLB` | Run the ladder; record L1, L2 and the SLC sizes; compare with 4 KiB pages on the VM |
+| 5 to 7 | Memory-ordering litmus tests, atomics cost, false sharing line size | x86 is strongly ordered, so reorderings that ARM allows never appear; the M-series cache line is 128 bytes | Run the litmus tests many times and count the outcomes forbidden on x86; measure false sharing at 64 and 128 bytes |
+| 8 | `io_uring` | Linux only, so the Mac cannot run it. The VM can only if the sandbox allows it | Mac: `kqueue` path. VM: real `io_uring` if permitted, otherwise the model |
+| 10 | `noalias`, Miri | Miri runs on both; the asm difference needs both | Compare the AArch64 asm of the `&mut` example with x86-64 |
+
+The agent that builds on the Mac should start with the phase 1 and 2 rows, because the later phases reuse those instruments.
+
+### Windows machine (🪟)
+
+The owner also has a Windows machine. These items need it, and nothing here has been run on Windows.
+
+| Phase | Item | What to do on Windows |
+|---|---|---|
+| 1 (merged) | `env.rs`, `counters.rs`, `rusage.rs` | They compile to the "not available" branch. Check that `cargo build -p cb-perf-measure` succeeds on `x86_64-pc-windows-msvc`, since `libc` is Unix-only in the manifest |
+| 1 | Thread pinning | Add `SetThreadAffinityMask` behind `cfg(windows)` and test it with `GetCurrentProcessorNumber` |
+| 1 | Profiling tour | Record the scanner with Windows Performance Recorder, open it in Windows Performance Analyzer (CPU Usage Sampled), and add the steps and screenshots to the lesson |
+| 1 and 2b | Hardware counters | Intel VTune or AMD uProf on the scanner, if the CPU is Intel or AMD; note that Windows counters are often blocked inside virtual machines too |
+| 2 | Cargo profiles and LTO | The profile table on MSVC (`link.exe`, PDB debug info instead of DWARF), with `lld-link` as an alternative |
+| 2a | x86-64 assembly with the Windows x64 calling convention | Compare the Windows x64 and System V conventions in the same functions: argument registers, shadow space |
