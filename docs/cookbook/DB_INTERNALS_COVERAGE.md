@@ -63,7 +63,7 @@ P1, in this order (each is a crate with oracle tests, one commit per module):
    Why: the classic interview topic, and closes the pagedb gap.
 2. ✅ built, `cookbook/crates/cb-ssi-serializable-snapshot-isolation`: `ssi_serializable_snapshot_isolation` (+ Elle-style anomaly checker). Why: Postgres/CockroachDB isolation is asked in every
    transactions interview; ties MVCC to serializability.
-3. `crash_consistency_fault_fs`: fault-injecting filesystem and a crash tester run against the LSM and WAL recipes. Why: how real
+3. ✅ built, `cookbook/crates/cb-crash-consistency-fault-fs` (found three real bugs, fixed): `crash_consistency_fault_fs`: fault-injecting filesystem and a crash tester run against the LSM and WAL recipes. Why: how real
    storage teams find bugs; reuses existing crates.
 4. `parquet_arrow_format`: a Parquet-like file (row groups, pages, dictionary, statistics, predicate pushdown) and Arrow buffers.
    Why: the OLAP lingua franca; DuckDB/Spark/Photon roles.

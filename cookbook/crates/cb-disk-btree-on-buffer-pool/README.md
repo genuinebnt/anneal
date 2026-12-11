@@ -56,7 +56,10 @@ belonged to never happened.
   and retrying pessimistically only when the leaf turns out unsafe (Bayer and Schkolnick's second protocol, used by most
   engines) cuts the contention on upper levels. See `optimistic_lock_coupling_btree` for the version-number variant.
 - One log record per operation, one global log lock, a sync per operation. Real engines group commits and log deltas.
-- Pages carry no checksum, so a torn *page* write is not detected. That needs full-page writes after a checkpoint
-  (PostgreSQL) or a doublewrite buffer (InnoDB); the log's CRC only protects the log.
+- Pages carry no checksum, so a torn page is repaired but not detected. Repair works because the log holds a whole image of
+  every page changed since the last checkpoint: recovery rewrites those pages without trusting what is on disk, which is what
+  PostgreSQL's full-page writes and InnoDB's doublewrite buffer buy. A page changed before the last checkpoint is trusted, since
+  the checkpoint syncs the file before it empties the log. `cb-crash-consistency-fault-fs` tests exactly this with 64-byte
+  sectors; it also found that `FileStorage::open` never synced the directory, so a crash could lose `wal.log` itself.
 - No free-space map: freed pages go on an in-memory list rebuilt by scanning the file at open.
 - Latches are not fair; a stream of readers can starve a writer.

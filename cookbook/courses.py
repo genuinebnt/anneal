@@ -39,7 +39,7 @@ COURSES = {
   ("19 Timestamp Ordering Concurrency Control", ["timestamp_ordering_occ"]),
   ("20 Multi-Version Concurrency Control", ["mvcc_snapshot_isolation", "mvcc_version_storage_gc", "ssi_serializable_snapshot_isolation"]),
   ("21 Database Logging", ["wal_append_log", "logging_schemes_group_commit"]),
-  ("22 Database Recovery", ["aries_recovery"]),
+  ("22 Database Recovery", ["aries_recovery", "crash_consistency_fault_fs"]),
   ("23-24 Distributed Database Systems I-II", ["two_phase_commit", "raft_consensus", "paxos_basic_and_multi", "quorum_replication_dynamo", "distributed_query_shuffle_broadcast_join"]),
   ("Projects: buffer pool, B+tree index, query executors, MVCC transactions", ["buffer_pool_clock", "bplus_tree", "disk_btree_on_buffer_pool", "tiny_sql_engine", "mvcc_snapshot_isolation"]),
  ]},
