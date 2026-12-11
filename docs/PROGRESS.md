@@ -7,7 +7,20 @@ this file says where the work stands today.
 **Keep it current.** At the end of every batch: add a line to "Done" (newest first, with the commit), update "Now" and "Next", and set
 the date below. Do not let it drift: a wrong line here costs the next agent more than a missing one.
 
-Last updated: **2026-11-28** (the Vim area, phase 1, now on real Neovim in wasm, see its section below; before it, 2026-11-27: BusTub review branch, see its section below; before it, 2026-11-02: SQL course modules 5 to 7, which finish part I; system design in depth and the reading view, error screens, the crash fix, the SQL performance course pilot with its plan pipeline and plan view; see section 0 for what to do next).
+Last updated: **2026-12-11** (cookbook database internals P1 items, see its section below; before it, 2026-11-28: the Vim area, phase 1, now on real Neovim in wasm, see its section below; before it, 2026-11-27: BusTub review branch, see its section below; before it, 2026-11-02: SQL course modules 5 to 7, which finish part I; system design in depth and the reading view, error screens, the crash fix, the SQL performance course pilot with its plan pipeline and plan view; see section 0 for what to do next).
+
+## Cookbook: database internals, P1 items (merged to master; 2026-12-11)
+
+From [cookbook/DB_INTERNALS_COVERAGE.md](cookbook/DB_INTERNALS_COVERAGE.md), P1 list. Each is a crate under `cookbook/crates/` with a
+README (worked examples, break-it table checked by mutation, questions), registered in `cookbook/courses.py`:
+
+- 4100 `cb-disk-btree-on-buffer-pool`, 4101 `cb-ssi-serializable-snapshot-isolation`, 4102 `cb-crash-consistency-fault-fs`
+  (found and fixed three real bugs in 4100 and `cb-mini-kv-store`), 4103 `cb-parquet-arrow-format` (checked against pyarrow when
+  it is installed), 4104 `cb-raft-membership-snapshots-multiraft`.
+- Item 6, guided source reads, is `docs/cookbook/SOURCE_READING_GUIDES.md`, written from memory and **unverified**: the build
+  environment could read only this repository. Run `python3 tools/check-source-guides.py` where `gh` can read the public repos and fix what it flags.
+- Item 7, the question bank, was skipped on the owner's word (not code).
+- Next in this area: P2 items in the coverage file.
 
 ## Vim area, phase 1 (branch `vim-tutor/app`, not pushed; 2026-11-28)
 

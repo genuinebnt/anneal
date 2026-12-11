@@ -69,9 +69,9 @@ P1, in this order (each is a crate with oracle tests, one commit per module):
    Why: the OLAP lingua franca; DuckDB/Spark/Photon roles.
 5. ✅ built, `cookbook/crates/cb-raft-membership-snapshots-multiraft`. `raft_membership_snapshots_multiraft`: joint consensus, log compaction, snapshots, range split over Raft groups. Why: TiKV,
    CockroachDB and every distributed-SQL role.
-6. `database_codebase_reading_guides`: Postgres, RocksDB, DuckDB, SQLite, TiKV, one write and one query traced through each. Why:
+6. ✅ written (UNVERIFIED, see the file's banner; run tools/check-source-guides.py), docs/cookbook/SOURCE_READING_GUIDES.md. `database_codebase_reading_guides`: Postgres, RocksDB, DuckDB, SQLite, TiKV, one write and one query traced through each. Why:
    interviews ask "have you read X"; guides must cite files verified on the real repos.
-7. `interview_question_bank`: per area, with model answers pointing at the recipes.
+7. ⏭ skipped by the owner (not code). `interview_question_bank`: per area, with model answers pointing at the recipes.
 
 P2: copy-on-write B-tree (LMDB/redb), Postgres vacuum/TOAST/HOT, Postgres wire front end, SIMD scan kernels and runtime filters,
 Aurora/Neon disaggregated log, property-graph traversal engine, benchmark harness (YCSB, TPC-H subset), full-page writes and PITR,
