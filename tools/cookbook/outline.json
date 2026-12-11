@@ -626,7 +626,8 @@
      "examples/concurrency/atomics_ordering.rs",
      "examples/concurrency/own_arc_refcount.rs",
      "examples/concurrency/seqlock_and_priority_inversion.rs",
-     "examples/perf/false_sharing.rs"
+     "examples/perf/false_sharing.rs",
+     "examples/concurrency/cache_line_distance.rs"
     ]
    },
    {
@@ -1499,7 +1500,8 @@
      "crates/cb-http-client-resilience",
      "crates/cb-polite-fetching",
      "examples/web/http_client_server_loopback.rs",
-     "crates/cb-reverse-proxy-load-balancer"
+     "crates/cb-reverse-proxy-load-balancer",
+     "examples/web/webhooks_inbox.rs"
     ]
    },
    {

@@ -493,20 +493,54 @@ def unlisted_crates():
     return [c.name for c in sorted((ROOT / "cookbook/crates").iterdir()) if c.name.startswith("cb-") and c.name not in EXAMPLE_HOLDERS and f'{c.name}"' not in text]
 
 
+def unlisted_examples():
+    """The example files in `cookbook/examples` that no outline recipe names, directly or as the crate they were split into."""
+    outline = json.loads((ROOT / "tools/cookbook/outline.json").read_text())
+    text = json.dumps(outline)
+    book = ROOT / "cookbook"
+    split = set()
+    for c in (book / "crates").iterdir():
+        meta = c.is_dir() and code_pages.split_meta.metadata(c)
+        if meta and meta.get("example"):
+            split.add(meta["example"])
+    return [str(f.relative_to(book)) for f in sorted((book / "examples").rglob("*.rs"))
+            if f.stem not in split and f'"{f.relative_to(book)}"' not in text]
+
+
+def fresh_id(base, taken):
+    pid, n = base, 2
+    if pid in taken:
+        pid = f"{base}-code"
+    while pid in taken:
+        pid, n = f"{base}-code-{n}", n + 1
+    taken.add(pid)
+    return pid
+
+
 def crates_only():
-    """Writes the page of each project the outline lists that has none yet, without the guides and without touching any
+    """Writes the page of each example file and project the outline lists that has none yet, without the guides and without touching any
     other page. Run it after adding a crate to `cookbook/crates` and listing it in outline.json (a chapter's "crates")."""
-    missing = unlisted_crates()
+    missing = unlisted_crates() + unlisted_examples()
     if missing:
-        sys.exit("these crates are not in tools/cookbook/outline.json, so the site has no page for them:\n" + "\n".join(f"  {m}" for m in missing))
+        sys.exit("these are not in tools/cookbook/outline.json, so the site has no page for them:\n" + "\n".join(f"  {m}" for m in missing))
     outline = json.loads((ROOT / "tools/cookbook/outline.json").read_text())
     out, book = ROOT / "content/cookbook", ROOT / "cookbook"
     taken = {f.stem for d in out.iterdir() if d.is_dir() and d.name != "lessons" for f in d.glob("*.toml")} | {f.stem for f in (out / "lessons").rglob("*.toml")}
     taken |= {p.name for p in (out / "samples").iterdir()} if (out / "samples").is_dir() else set()
     items = [(mod, ci, ch, kind, x) for mod in outline for ci, ch in enumerate(mod["chapters"])
              for kind, key in (("guide", "sections"), ("code", "recipes"), ("crate", "crates")) for x in ch.get(key, [])]
+    # the files that pages already quote: a recipe is new when none does
+    quoted = {c for f in out.glob("*/*.toml") if f.parent.name != "samples" for c in re.findall(r'"(examples/[^"]+)"', next((l for l in f.read_text().splitlines() if l.startswith("code = [")), ""))}
     made = 0
     for order, (mod, ci, ch, kind, x) in enumerate(items):
+        if kind == "code" and x.startswith("examples/") and x not in quoted:
+            pid = fresh_id(slug(pathlib.PurePosixPath(x).stem), taken)
+            fields = dict(subject=mod["subject"], module=mod["module"], module_order=mod["order"], chapter=ch["title"], chapter_order=ci + 1, order=order + 1)
+            n = code_pages.read_notes((book / x).read_text(), pathlib.PurePosixPath(x).stem)
+            write_page(out, mod["subject"], pid, dict(title=n["title"], **fields, kind=n["kind"], lede=n["lede"], level=n["level"]), n["sections"], n["sources"], [x])
+            made += 1
+            print(f"  {mod['subject']}/{pid}")
+            continue
         # a crate page's address is the crate's name, as `fresh` makes it when nothing else has taken that name
         if kind != "crate" or slug(x) in taken or (out / mod["subject"] / f"{slug(x)}.toml").exists():
             continue
@@ -517,7 +551,7 @@ def crates_only():
         write_page(out, mod["subject"], pid, dict(title=n["title"], **fields, kind="project", lede=n["lede"]), n["sections"], [], n["files"])
         made += 1
         print(f"  {mod['subject']}/{pid}")
-    print(f"{made} project pages written")
+    print(f"{made} pages written")
 
 
 if __name__ == "__main__":
