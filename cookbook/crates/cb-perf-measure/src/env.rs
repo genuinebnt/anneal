@@ -12,6 +12,7 @@ pub struct Finding {
     pub advice: Option<&'static str>,
 }
 
+#[cfg(target_os = "linux")]
 fn read(path: &str) -> Option<String> {
     std::fs::read_to_string(path).ok().map(|s| s.trim().to_string())
 }
