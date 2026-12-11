@@ -681,6 +681,9 @@
      "crates/cb-simd-intrinsics",
      "examples/perf/matmul_optimization.rs",
      "examples/perf/fast_hashing.rs"
+    ],
+    "crates": [
+     "cb-perf-measure"
     ]
    },
    {

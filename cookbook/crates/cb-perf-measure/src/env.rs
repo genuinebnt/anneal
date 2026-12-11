@@ -1,0 +1,144 @@
+//! The state of the machine that decides how much a benchmark can be trusted, and pinning a thread to one core.
+//!
+//! A benchmark result is a fact about the program *and* the machine. The probe lists what it could read and what to do
+//! about each finding. Linux reads `/sys` and `/proc`; macOS and Windows have no such files, so the probe says which tool
+//! to use instead.
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Finding {
+    pub name: &'static str,
+    pub value: String,
+    /// What this means for a benchmark; `None` when the setting is fine.
+    pub advice: Option<&'static str>,
+}
+
+fn read(path: &str) -> Option<String> {
+    std::fs::read_to_string(path).ok().map(|s| s.trim().to_string())
+}
+
+pub fn logical_cpus() -> usize {
+    std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1)
+}
+
+#[cfg(target_os = "linux")]
+pub fn probe() -> Vec<Finding> {
+    let mut out = vec![Finding { name: "logical cpus", value: logical_cpus().to_string(), advice: None }];
+    match read("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor") {
+        Some(g) => {
+            let advice = (g != "performance").then_some("the governor can change the clock mid-run; use `performance` while benchmarking");
+            out.push(Finding { name: "cpu governor", value: g, advice });
+        }
+        None => out.push(Finding { name: "cpu governor", value: "not exposed (virtual machine or container?)".into(), advice: Some("you cannot control the clock here; repeat runs and trust only large differences") }),
+    }
+    if let Some(v) = read("/sys/devices/system/cpu/intel_pstate/no_turbo") {
+        let on = v == "0";
+        out.push(Finding { name: "intel turbo", value: if on { "on".into() } else { "off".into() }, advice: on.then_some("turbo makes the first seconds faster than the rest; disable it for steady numbers") });
+    }
+    if let Some(v) = read("/sys/devices/system/cpu/smt/active") {
+        out.push(Finding { name: "smt (hyper-threads)", value: v.clone(), advice: (v == "1").then_some("a busy sibling thread shares your core's execution units; pin to one thread of each core") });
+    }
+    if let Some(v) = read("/proc/sys/kernel/perf_event_paranoid") {
+        let n: i32 = v.parse().unwrap_or(2);
+        out.push(Finding { name: "perf_event_paranoid", value: v, advice: (n > 2).then_some("hardware counters are blocked for unprivileged users") });
+    }
+    if let Some(v) = read("/proc/sys/kernel/randomize_va_space") {
+        out.push(Finding { name: "aslr", value: v.clone(), advice: (v != "0").then_some("address layout changes per run, which can shift cache and alignment effects between runs") });
+    }
+    if let Some(l) = read("/proc/loadavg") {
+        let one: f64 = l.split_whitespace().next().and_then(|x| x.parse().ok()).unwrap_or(0.0);
+        out.push(Finding { name: "load average (1 min)", value: format!("{one:.2}"), advice: (one > logical_cpus() as f64 * 0.5).then_some("the machine is busy; other processes will add noise") });
+    }
+    out
+}
+
+#[cfg(target_os = "macos")]
+pub fn probe() -> Vec<Finding> {
+    vec![
+        Finding { name: "logical cpus", value: logical_cpus().to_string(), advice: None },
+        Finding { name: "frequency and counters", value: "not readable from files".into(), advice: Some("use Instruments (Time Profiler, CPU Counters) and `powermetrics`; Apple silicon has no way to pin a thread to a core, only a QoS class") },
+    ]
+}
+
+#[cfg(not(any(target_os = "linux", target_os = "macos")))]
+pub fn probe() -> Vec<Finding> {
+    vec![
+        Finding { name: "logical cpus", value: logical_cpus().to_string(), advice: None },
+        Finding { name: "frequency and counters", value: "not read by this crate".into(), advice: Some("use Windows Performance Recorder and Analyzer (ETW) or VTune; set the power plan to High performance") },
+    ]
+}
+
+/// Pins the calling thread to one logical cpu. Returns the cpu it ended up on (`sched_getcpu`) so a test can check.
+/// Linux only; elsewhere returns `Err` with the reason.
+#[cfg(target_os = "linux")]
+pub fn pin_to_cpu(cpu: usize) -> Result<usize, String> {
+    if cpu >= libc::CPU_SETSIZE as usize {
+        return Err(format!("cpu {cpu} is beyond the {} a cpu set can hold", libc::CPU_SETSIZE));
+    }
+    // SAFETY: cpu_set_t is plain data; CPU_ZERO/SET only touch it; sched_setaffinity(0, ..) means this thread.
+    unsafe {
+        let mut set: libc::cpu_set_t = std::mem::zeroed();
+        libc::CPU_ZERO(&mut set);
+        libc::CPU_SET(cpu, &mut set);
+        if libc::sched_setaffinity(0, std::mem::size_of::<libc::cpu_set_t>(), &set) != 0 {
+            return Err(std::io::Error::last_os_error().to_string());
+        }
+        // The thread moves at its next scheduling point; yield once so `sched_getcpu` sees the new core.
+        libc::sched_yield();
+        Ok(libc::sched_getcpu() as usize)
+    }
+}
+
+#[cfg(not(target_os = "linux"))]
+pub fn pin_to_cpu(_cpu: usize) -> Result<usize, String> {
+    Err("thread pinning by cpu number is Linux only (macOS has QoS classes, Windows has SetThreadAffinityMask)".into())
+}
+
+/// The cpus this process may run on (respects cgroup and taskset limits).
+#[cfg(target_os = "linux")]
+pub fn allowed_cpus() -> Vec<usize> {
+    // SAFETY: as above.
+    unsafe {
+        let mut set: libc::cpu_set_t = std::mem::zeroed();
+        if libc::sched_getaffinity(0, std::mem::size_of::<libc::cpu_set_t>(), &mut set) != 0 {
+            return Vec::new();
+        }
+        (0..libc::CPU_SETSIZE as usize).filter(|&i| libc::CPU_ISSET(i, &set)).collect()
+    }
+}
+
+#[cfg(not(target_os = "linux"))]
+pub fn allowed_cpus() -> Vec<usize> {
+    (0..logical_cpus()).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn probe_always_reports_cpus_and_never_panics() {
+        let p = probe();
+        assert!(p.iter().any(|f| f.name == "logical cpus" && f.value.parse::<usize>().unwrap() >= 1));
+        for f in &p {
+            assert!(!f.value.is_empty());
+        }
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn pinning_moves_the_thread_to_the_requested_cpu() {
+        let cpus = allowed_cpus();
+        assert!(!cpus.is_empty());
+        // Do it on a fresh thread so the test runner's own threads keep their affinity.
+        let target = *cpus.last().unwrap();
+        let got = std::thread::spawn(move || pin_to_cpu(target)).join().unwrap();
+        assert_eq!(got, Ok(target));
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn pinning_to_a_cpu_that_does_not_exist_fails() {
+        let r = std::thread::spawn(|| pin_to_cpu(100_000)).join().unwrap();
+        assert!(r.is_err());
+    }
+}
