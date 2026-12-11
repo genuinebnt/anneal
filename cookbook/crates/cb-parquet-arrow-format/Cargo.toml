@@ -1,0 +1,14 @@
+[package]
+name = "cb-parquet-arrow-format"
+version = "0.1.0"
+edition = "2024"
+description = "A Parquet file writer and reader from the byte level (Thrift compact footer, row groups, column chunks, pages, dictionary and RLE/bit-packed encodings, statistics, projection and predicate pushdown) plus Arrow-style columnar arrays and kernels; files verified against pyarrow in both directions (std only)."
+publish = false
+
+[lib]
+name = "parquet_arrow_format"
+
+# A new recipe that lives as a crate from the start; the table tells the cookbook's tools its name and chapter.
+[package.metadata.cookbook]
+example = "parquet_arrow_format"
+chapter = "database"

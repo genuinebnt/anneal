@@ -2,7 +2,7 @@
 
 Source: https://www.cs.cmu.edu/~15721-f24/schedule.html (Fall 2025 is taught by a different instructor; use its page for the latest reading list)
 
-Coverage: 36 of 36 recipe slots exist.
+Coverage: 37 of 37 recipe slots exist.
 
 | Lecture / topic | Recipes |
 |---|---|
@@ -16,7 +16,7 @@ Coverage: 36 of 36 recipe slots exist.
 | Isolation levels: Adya, A Critique of ANSI SQL Isolation Levels | [`transaction_theory_serializability`](../examples/database/transaction_theory_serializability.rs) ✅<br>[`mvcc_snapshot_isolation`](../examples/database/mvcc_snapshot_isolation.rs) ✅<br>[`ssi_serializable_snapshot_isolation`](../crates/cb-ssi-serializable-snapshot-isolation/) ✅ |
 | Commit protocols: consensus on transaction commit, R* | [`two_phase_commit`](../crates/cb-two-phase-commit/) ✅<br>[`paxos_basic_and_multi`](../crates/cb-paxos-basic-and-multi/) ✅ |
 | Advanced access methods: R-trees, GiST, bitmap/variant indexes, BitWeaving, ByteSlice | [`spatial_search_structures`](../crates/cb-spatial-search-structures/) ✅<br>[`gist_generalized_search_tree`](../examples/data_structures/gist_generalized_search_tree.rs) ✅<br>[`hash_and_bitmap_indexes`](../crates/cb-hash-and-bitmap-indexes/) ✅<br>[`bitweaving_bit_sliced_scans`](../examples/database/bitweaving_bit_sliced_scans.rs) ✅ |
-| Dremel: nested columnar storage | [`dremel_nested_columnar_shredding`](../examples/database/dremel_nested_columnar_shredding.rs) ✅ |
+| Dremel: nested columnar storage | [`dremel_nested_columnar_shredding`](../examples/database/dremel_nested_columnar_shredding.rs) ✅<br>[`parquet_arrow_format`](../crates/cb-parquet-arrow-format/) ✅ |
 | Snowflake: elastic data warehouse | [`cloud_warehouse_micro_partitions`](../examples/database/cloud_warehouse_micro_partitions.rs) ✅ |
 | AI vector search in the database | [`ivf_flat`](../examples/search_vectors/ivf_flat.rs) ✅<br>[`hnsw_lite`](../examples/search_vectors/hnsw_lite.rs) ✅<br>[`product_quantization`](../examples/search_vectors/product_quantization.rs) ✅<br>[`mini_vector_database`](../crates/cb-mini-vector-database/) ✅ |
 | Spanner: TrueTime and SQL | [`spanner_truetime_commit_wait`](../examples/distributed/spanner_truetime_commit_wait.rs) ✅ |

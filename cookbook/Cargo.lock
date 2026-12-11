@@ -950,6 +950,10 @@ name = "cb-parallel-query-morsel-exchange"
 version = "0.1.0"
 
 [[package]]
+name = "cb-parquet-arrow-format"
+version = "0.1.0"
+
+[[package]]
 name = "cb-parser-generators-lr-peg-earley"
 version = "0.1.0"
 

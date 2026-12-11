@@ -65,7 +65,7 @@ P1, in this order (each is a crate with oracle tests, one commit per module):
    transactions interview; ties MVCC to serializability.
 3. ✅ built, `cookbook/crates/cb-crash-consistency-fault-fs` (found three real bugs, fixed): `crash_consistency_fault_fs`: fault-injecting filesystem and a crash tester run against the LSM and WAL recipes. Why: how real
    storage teams find bugs; reuses existing crates.
-4. `parquet_arrow_format`: a Parquet-like file (row groups, pages, dictionary, statistics, predicate pushdown) and Arrow buffers.
+4. ✅ built, `cookbook/crates/cb-parquet-arrow-format`. `parquet_arrow_format`: a Parquet-like file (row groups, pages, dictionary, statistics, predicate pushdown) and Arrow buffers.
    Why: the OLAP lingua franca; DuckDB/Spark/Photon roles.
 5. `raft_membership_snapshots_multiraft`: joint consensus, log compaction, snapshots, range split over Raft groups. Why: TiKV,
    CockroachDB and every distributed-SQL role.
