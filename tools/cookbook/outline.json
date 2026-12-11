@@ -688,7 +688,8 @@
      "cb-asm-reading",
      "cb-microarch-lab",
      "cb-memory-hierarchy",
-     "cb-layout-and-zero-copy"
+     "cb-layout-and-zero-copy",
+     "cb-allocator-lab"
     ]
    },
    {

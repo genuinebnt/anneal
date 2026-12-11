@@ -429,6 +429,13 @@ name = "cb-alias-analysis-points-to"
 version = "0.1.0"
 
 [[package]]
+name = "cb-allocator-lab"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
 name = "cb-ann-evaluation-harness"
 version = "0.1.0"
 
