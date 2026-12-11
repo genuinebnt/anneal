@@ -1,0 +1,13 @@
+[package]
+name = "cb-calvin-deterministic-transactions"
+version = "0.1.0"
+edition = "2024"
+description = "Calvin: deterministic transaction processing. Sequencers cut epochs into one global log, every replica runs the log with a deterministic lock manager that requests locks in log order, so replicas converge without two-phase commit or any agreement after the log. Declared read and write sets, deterministic aborts, optimistic lock location prediction for dependent transactions, and the two ways to break determinism (std only)."
+publish = false
+
+[lib]
+name = "calvin_deterministic_transactions"
+
+[package.metadata.cookbook]
+example = "calvin_deterministic_transactions"
+chapter = "database"

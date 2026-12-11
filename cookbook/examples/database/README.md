@@ -4,7 +4,7 @@ Buffer pools, execution models, query optimisation, SQL, event sourcing.
 
 Run any recipe from the `cookbook/` directory: `cargo run --release --example <name>` (the name is the file name without `.rs`). Each file starts with a header: what it shows, `LEVEL`, `COMMON USES` and `Read:` links.
 
-67 examples. A link to a folder is an example split into a crate under `crates/`: run it with `cargo run --release -p <crate>` and check it with `cargo test -p <crate>`.
+68 examples. A link to a folder is an example split into a crate under `crates/`: run it with `cargo run --release -p <crate>` and check it with `cargo test -p <crate>`.
 
 | Example | What it shows | Level | Common uses | Crates |
 |---|---|---|---|---|
@@ -75,3 +75,4 @@ Run any recipe from the `cookbook/` directory: `cargo run --release --example <n
 | [`benchmark_harness_ycsb_tpch`](../../crates/cb-benchmark-harness-ycsb-tpch/) | database benchmarks, YCSB and TPC-H, built so that the numbers mean something | advanced | comparing key-value stores and NoSQL databases (YCSB: RocksDB, Cassandra, MongoDB, DynamoDB, TiKV), comparing | std only |
 | [`full_page_writes_pitr`](../../crates/cb-full-page-writes-pitr/) | full-page writes, the doublewrite buffer, crash recovery and point-in-time recovery | advanced | PostgreSQL (`full_page_writes`, `pg_basebackup`, `archive_command`, `recovery_target_*`, timelines), MySQL InnoDB | std only |
 | [`wisckey_kv_separation`](../../crates/cb-wisckey-kv-separation/) | WiscKey, key-value separation in a log-structured merge tree | advanced | RocksDB BlobDB, TiKV Titan, Badger (Dgraph), BadgerDB-derived stores, Bitcask-style stores, ScyllaDB and Cassandra | std only |
+| [`calvin_deterministic_transactions`](../../crates/cb-calvin-deterministic-transactions/) | Calvin, deterministic transactions without two-phase commit | advanced | FaunaDB, the Calvin paper's prototype, deterministic databases (H-Store lineage, BOHM, Aria), and the "sequence, then | std only |

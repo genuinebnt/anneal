@@ -531,6 +531,10 @@ name = "cb-bw-tree-latch-free"
 version = "0.1.0"
 
 [[package]]
+name = "cb-calvin-deterministic-transactions"
+version = "0.1.0"
+
+[[package]]
 name = "cb-cardinality-estimation-lab"
 version = "0.1.0"
 

@@ -76,7 +76,7 @@ P1, in this order (each is a crate with oracle tests, one commit per module):
 P2 (built so far: ✅ copy-on-write B-tree `cb-cow-btree`, ✅ Postgres vacuum/TOAST/HOT `cb-heap-vacuum-toast-hot`, ✅ Postgres wire front end `cb-pg-wire-frontend`, ✅ SIMD scan kernels and runtime filters `cb-scan-kernels-runtime-filters`, ✅ disaggregated log storage `cb-disaggregated-log-storage`, ✅ property-graph traversal engine `cb-property-graph-traversal`, ✅ benchmark harness YCSB and TPC-H-like `cb-benchmark-harness-ycsb-tpch`, ✅ full-page writes and PITR `cb-full-page-writes-pitr`, ✅ WiscKey `cb-wisckey-kv-separation`): copy-on-write B-tree (LMDB/redb), Postgres vacuum/TOAST/HOT, Postgres wire front end, SIMD scan kernels and runtime filters,
 Aurora/Neon disaggregated log, property-graph traversal engine, benchmark harness (YCSB, TPC-H subset), full-page writes and PITR,
 WiscKey.
-P3: Calvin, chain replication, tag index for time series, exactly-once streaming sinks, optimizer calibration, DiskANN depth.
+P3 (built so far: ✅ Calvin `cb-calvin-deterministic-transactions`): Calvin, chain replication, tag index for time series, exactly-once streaming sinks, optimizer calibration, DiskANN depth.
 
 Rules when building: follow `docs/cookbook/SPLIT_GUIDE.md`, verify every paper and URL before linking, regenerate maps with
 `python3 courses.py` and `index.py`, run `./check.sh` for the new crates.
