@@ -482,5 +482,46 @@ def main(db, co):
     print(f"pages written to {out}: {made['guide']} from the guides, {made['code']} examples, {made['crate']} projects")
 
 
+# crates whose files appear as pages of their own (one per example), so the crate needs no project page
+EXAMPLE_HOLDERS = {"cb-crate-tour"}
+
+
+def unlisted_crates():
+    """The `cb-*` crates in `cookbook/crates` that the outline does not place: they would have no page."""
+    outline = json.loads((ROOT / "tools/cookbook/outline.json").read_text())
+    text = json.dumps(outline)
+    return [c.name for c in sorted((ROOT / "cookbook/crates").iterdir()) if c.name.startswith("cb-") and c.name not in EXAMPLE_HOLDERS and f'{c.name}"' not in text]
+
+
+def crates_only():
+    """Writes the page of each project the outline lists that has none yet, without the guides and without touching any
+    other page. Run it after adding a crate to `cookbook/crates` and listing it in outline.json (a chapter's "crates")."""
+    missing = unlisted_crates()
+    if missing:
+        sys.exit("these crates are not in tools/cookbook/outline.json, so the site has no page for them:\n" + "\n".join(f"  {m}" for m in missing))
+    outline = json.loads((ROOT / "tools/cookbook/outline.json").read_text())
+    out, book = ROOT / "content/cookbook", ROOT / "cookbook"
+    taken = {f.stem for d in out.iterdir() if d.is_dir() and d.name != "lessons" for f in d.glob("*.toml")} | {f.stem for f in (out / "lessons").rglob("*.toml")}
+    taken |= {p.name for p in (out / "samples").iterdir()} if (out / "samples").is_dir() else set()
+    items = [(mod, ci, ch, kind, x) for mod in outline for ci, ch in enumerate(mod["chapters"])
+             for kind, key in (("guide", "sections"), ("code", "recipes"), ("crate", "crates")) for x in ch.get(key, [])]
+    made = 0
+    for order, (mod, ci, ch, kind, x) in enumerate(items):
+        # a crate page's address is the crate's name, as `fresh` makes it when nothing else has taken that name
+        if kind != "crate" or slug(x) in taken or (out / mod["subject"] / f"{slug(x)}.toml").exists():
+            continue
+        pid = slug(x)
+        taken.add(pid)
+        fields = dict(subject=mod["subject"], module=mod["module"], module_order=mod["order"], chapter=ch["title"], chapter_order=ci + 1, order=order + 1)
+        n = code_pages.read_crate(book, x)
+        write_page(out, mod["subject"], pid, dict(title=n["title"], **fields, kind="project", lede=n["lede"]), n["sections"], [], n["files"])
+        made += 1
+        print(f"  {mod['subject']}/{pid}")
+    print(f"{made} project pages written")
+
+
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    if sys.argv[1:] == ["--crates-only"]:
+        crates_only()
+    else:
+        main(*sys.argv[1:3])

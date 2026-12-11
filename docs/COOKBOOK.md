@@ -46,6 +46,11 @@ python3 tools/cookbook/convert.py ~/dbms.html ~/compiler.html
 cargo run -q -p anneal-cli -- validate
 ```
 
+**New project crate** (a `cookbook/crates/cb-*` directory): add its name to a chapter's `"crates"` in `tools/cookbook/outline.json`,
+then run `python3 tools/cookbook/convert.py --crates-only`. That needs no guides and writes only the missing project pages
+(`content/cookbook/<subject>/<crate>.toml`), leaving every other page alone. `python3 -m unittest discover -s tools/cookbook -p 'test_*.py'`
+fails while a crate is unlisted or a listed crate has no page.
+
 `tools/cookbook/outline.json` says which guide section, example file and project goes in which subject, module and chapter.
 **A new section or file appears only once it is listed there.** The guide pages leave out exercises and "Done when" lists,
 turn reading links into sources, and repair the guide's malformed code blocks and unescaped generics. A code page's text is
