@@ -4,7 +4,7 @@ Buffer pools, execution models, query optimisation, SQL, event sourcing.
 
 Run any recipe from the `cookbook/` directory: `cargo run --release --example <name>` (the name is the file name without `.rs`). Each file starts with a header: what it shows, `LEVEL`, `COMMON USES` and `Read:` links.
 
-54 examples. A link to a folder is an example split into a crate under `crates/`: run it with `cargo run --release -p <crate>` and check it with `cargo test -p <crate>`.
+55 examples. A link to a folder is an example split into a crate under `crates/`: run it with `cargo run --release -p <crate>` and check it with `cargo test -p <crate>`.
 
 | Example | What it shows | Level | Common uses | Crates |
 |---|---|---|---|---|
@@ -62,3 +62,4 @@ Run any recipe from the `cookbook/` directory: `cargo run --release --example <n
 | [`record_matching`](record_matching.rs) | matching records from several sources that describe the same thing | intermediate | merging catalogues, cleaning imported lists, joining datasets that share no reliable key. | std only |
 | [`evidence_log`](evidence_log.rs) | keeping the evidence behind each answer: observations, coverage, corrections and as-of questions | intermediate | inventory, asset registers, reports that must be explained or reproduced later. | std only |
 | [`disk_btree_on_buffer_pool`](../../crates/cb-disk-btree-on-buffer-pool/) | an on-disk B+tree over a pin/unpin buffer pool: page layout, splits and merges, latch crabbing, range iterators, redo WAL | advanced | PostgreSQL btree (nbtree), InnoDB clustered and secondary indexes, SQLite tables and indexes, LMDB (copy-on-write | std only |
+| [`ssi_serializable_snapshot_isolation`](../../crates/cb-ssi-serializable-snapshot-isolation/) | serializable snapshot isolation (SSI) and an Elle-style isolation anomaly checker | advanced | PostgreSQL `SERIALIZABLE`, CockroachDB (serializable by default), FoundationDB, Jepsen/Elle test suites, | std only |

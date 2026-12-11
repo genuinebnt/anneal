@@ -61,7 +61,7 @@ P1, in this order (each is a crate with oracle tests, one commit per module):
 
 1. ✅ built, `cookbook/crates/cb-disk-btree-on-buffer-pool`: `disk_btree_on_buffer_pool`: B+tree over pages with a pin/unpin buffer pool, split/merge, crabbing, crash-safe via WAL.
    Why: the classic interview topic, and closes the pagedb gap.
-2. `ssi_serializable_snapshot_isolation` (+ Elle-style anomaly checker). Why: Postgres/CockroachDB isolation is asked in every
+2. ✅ built, `cookbook/crates/cb-ssi-serializable-snapshot-isolation`: `ssi_serializable_snapshot_isolation` (+ Elle-style anomaly checker). Why: Postgres/CockroachDB isolation is asked in every
    transactions interview; ties MVCC to serializability.
 3. `crash_consistency_fault_fs`: fault-injecting filesystem and a crash tester run against the LSM and WAL recipes. Why: how real
    storage teams find bugs; reuses existing crates.
