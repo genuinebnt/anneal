@@ -886,6 +886,13 @@ name = "cb-metrics-prometheus-histograms-load-testing"
 version = "0.1.0"
 
 [[package]]
+name = "cb-microarch-lab"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
 name = "cb-mini-async-runtime"
 version = "0.1.0"
 dependencies = [

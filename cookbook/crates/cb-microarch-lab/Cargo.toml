@@ -1,0 +1,12 @@
+[package]
+name = "cb-microarch-lab"
+version = "0.1.0"
+edition = "2021"
+description = "Latency vs throughput, store forwarding, cache-line splits and branch-predictor history, measured in cycles per iteration beside an llvm-mca prediction and a valgrind instruction count."
+publish = false
+
+[lib]
+name = "microarch_lab"
+
+[dependencies]
+cb-perf-measure = { path = "../cb-perf-measure" }

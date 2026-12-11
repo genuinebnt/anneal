@@ -685,7 +685,8 @@
     "crates": [
      "cb-perf-measure",
      "cb-codegen-lab",
-     "cb-asm-reading"
+     "cb-asm-reading",
+     "cb-microarch-lab"
     ]
    },
    {
