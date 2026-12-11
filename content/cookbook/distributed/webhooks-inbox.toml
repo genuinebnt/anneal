@@ -1,0 +1,48 @@
+title = "After the signature passes, remember the event before you answer"
+module = "Web, networking and security"
+module_order = 11
+chapter = "Web services"
+chapter_order = 1
+order = 598
+kind = "recipe"
+lede = "after the signature passes, remember the event before you answer"
+level = "intermediate"
+code = ["examples/web/webhooks_inbox.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+a webhook receiver, any endpoint whose sender retries.
+"""
+
+[[sections]]
+heading = "What it is"
+body = """
+the part of a receiver that no signature does for you. The sender retries until it sees a 2xx, so the same event can arrive again, and a 2xx tells the sender it may forget the event.
+
+- `receive` stores the event under its id and only then answers 200. A repeat changes nothing.
+- `AckFirst` shows the mistake: it answers 200, keeps the event in memory and stores it later.
+- The "table" is a map that survives a pretend crash. It stands for a database table with a unique key on the event id. It does not show a real database, a disk, or how long to keep ids.
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+It assumes the signature was already checked. It does not check one.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+payment and Git host webhooks, message consumers ("inbox" tables).
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<https://docs.stripe.com/webhooks>
+"""
+
+[[sources]]
+title = "docs.stripe.com/webhooks"
+url = "https://docs.stripe.com/webhooks"

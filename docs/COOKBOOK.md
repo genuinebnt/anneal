@@ -46,8 +46,8 @@ python3 tools/cookbook/convert.py ~/dbms.html ~/compiler.html
 cargo run -q -p anneal-cli -- validate
 ```
 
-**New project crate** (a `cookbook/crates/cb-*` directory): add its name to a chapter's `"crates"` in `tools/cookbook/outline.json`,
-then run `python3 tools/cookbook/convert.py --crates-only`. That needs no guides and writes only the missing project pages
+**New project crate or example file**: `python3 tools/check_links.py` (also in CI) lists every one the site cannot reach. Add a crate's name to a chapter's `"crates"` in `tools/cookbook/outline.json`,
+(or an example file `examples/<chapter>/<name>.rs` to its `"recipes"`), then run `python3 tools/cookbook/convert.py --crates-only`. That needs no guides and writes only the missing pages
 (`content/cookbook/<subject>/<crate>.toml`), leaving every other page alone. `python3 -m unittest discover -s tools/cookbook -p 'test_*.py'`
 fails while a crate is unlisted or a listed crate has no page.
 
