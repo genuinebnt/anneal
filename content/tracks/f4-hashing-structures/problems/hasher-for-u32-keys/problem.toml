@@ -1,0 +1,46 @@
+slug = "hasher-for-u32-keys"
+title = "A fast hasher that survives strided keys"
+mode = "write"
+level = "easy"
+stage = "hashing"
+order = 1
+status = "ready"
+tags = ["Hasher", "BuildHasherDefault", "FxHash", "hashbrown", "hash quality", "HashDoS"]
+teaches = [
+  "SipHash is slow for small keys because it defends against attackers; for trusted `u32` keys a multiply and a fold is enough.",
+  "An identity hash is the fastest and the worst: hashbrown uses the low bits to pick a slot and the top 7 bits as a tag, so keys that differ only in high bits all collide.",
+  "A multiply moves entropy up, not down. The fold (a rotate or a shift-xor) brings it back to the low bits the table reads.",
+  "Hash quality is checkable: count distinct low bits and distinct tags over a strided key set.",
+]
+constraints = ["std only", "U32Hasher: Default", "keys are u32"]
+follow_up = "You switch a public API's map to this hasher because it benchmarked 2x faster. What attack becomes possible, and how would you keep the speed and close it?"
+related = ["F5", "S4"]
+source = "rustc-hash, nohash-hasher, hashbrown's control bytes"
+
+[[examples]]
+input = "hash(1) != hash(2)"
+output = "true"
+
+[[examples]]
+input = "distinct low 16 bits over keys i << 12, i < 20000"
+output = "at least 14000"
+
+[[hints]]
+kind = "approach"
+text = "A hash table reads the low bits of the hash to find a slot and the top 7 bits for a quick check. You need both ends of the 64-bit result to depend on every bit of the key."
+
+[[hints]]
+kind = "rust"
+text = "`write_u32`: multiply by an odd 64-bit constant with entropy in every byte, such as `0x9E37_79B9_7F4A_7C15`. `finish`: `rotate_left(26)` (or `x ^ (x >> 32)`) so the high bits of the product reach the low bits."
+
+[[hints]]
+kind = "edge case"
+text = "A multiply alone fixes the top bits and leaves the low bits as bad as the key's: `i << 12` times an odd number still ends in twelve zero bits. That is the trap in `multiply_only`."
+
+[solution]
+explanation = "rustc uses `FxHash` for its internal maps for the reason this problem shows: a hash of a small integer does not need to resist an attacker, only to spread. The original Fx multiplies and keeps the top bits as they are, which is fine for hashbrown only because newer versions of `rustc-hash` rotate the result. The multiply spreads low bits upward; a rotate or xor-shift sends them back down to where the table looks.\n\n`std`'s default is SipHash-1-3 with a random key, so a hostile client cannot choose keys that collide. Use a fast hasher only where keys are not attacker-controlled: ids you assigned, offsets, hashes you computed."
+time = "O(1) per key"
+space = "O(1)"
+
+[perf]
+release = true
