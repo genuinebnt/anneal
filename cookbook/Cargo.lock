@@ -845,6 +845,13 @@ name = "cb-lambda-calculus-toolkit"
 version = "0.1.0"
 
 [[package]]
+name = "cb-layout-and-zero-copy"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
 name = "cb-linear-programming-simplex"
 version = "0.1.0"
 
