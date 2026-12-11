@@ -2,7 +2,7 @@
 
 Source: https://www.cs.cmu.edu/~15721-f24/schedule.html (Fall 2025 is taught by a different instructor; use its page for the latest reading list)
 
-Coverage: 37 of 37 recipe slots exist.
+Coverage: 38 of 38 recipe slots exist.
 
 | Lecture / topic | Recipes |
 |---|---|
@@ -19,7 +19,7 @@ Coverage: 37 of 37 recipe slots exist.
 | Dremel: nested columnar storage | [`dremel_nested_columnar_shredding`](../examples/database/dremel_nested_columnar_shredding.rs) ✅<br>[`parquet_arrow_format`](../crates/cb-parquet-arrow-format/) ✅ |
 | Snowflake: elastic data warehouse | [`cloud_warehouse_micro_partitions`](../examples/database/cloud_warehouse_micro_partitions.rs) ✅ |
 | AI vector search in the database | [`ivf_flat`](../examples/search_vectors/ivf_flat.rs) ✅<br>[`hnsw_lite`](../examples/search_vectors/hnsw_lite.rs) ✅<br>[`product_quantization`](../examples/search_vectors/product_quantization.rs) ✅<br>[`mini_vector_database`](../crates/cb-mini-vector-database/) ✅ |
-| Spanner: TrueTime and SQL | [`spanner_truetime_commit_wait`](../examples/distributed/spanner_truetime_commit_wait.rs) ✅ |
+| Spanner: TrueTime and SQL | [`spanner_truetime_commit_wait`](../examples/distributed/spanner_truetime_commit_wait.rs) ✅<br>[`raft_membership_snapshots_multiraft`](../crates/cb-raft-membership-snapshots-multiraft/) ✅ |
 | Lakehouse: Delta Lake, Spark RDDs | [`delta_lake_transaction_log`](../examples/database/delta_lake_transaction_log.rs) ✅ |
 | Kafka: distributed log | [`kafka_log_model`](../crates/cb-kafka-log-model/) ✅<br>[`record_batch_codec`](../examples/distributed/record_batch_codec.rs) ✅ |
 | Redshift: columnar MPP warehouse | [`columnar_encodings`](../crates/cb-columnar-encodings/) ✅<br>[`distributed_query_shuffle_broadcast_join`](../examples/database/distributed_query_shuffle_broadcast_join.rs) ✅ |

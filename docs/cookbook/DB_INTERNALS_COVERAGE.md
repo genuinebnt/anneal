@@ -67,7 +67,7 @@ P1, in this order (each is a crate with oracle tests, one commit per module):
    storage teams find bugs; reuses existing crates.
 4. ✅ built, `cookbook/crates/cb-parquet-arrow-format`. `parquet_arrow_format`: a Parquet-like file (row groups, pages, dictionary, statistics, predicate pushdown) and Arrow buffers.
    Why: the OLAP lingua franca; DuckDB/Spark/Photon roles.
-5. `raft_membership_snapshots_multiraft`: joint consensus, log compaction, snapshots, range split over Raft groups. Why: TiKV,
+5. ✅ built, `cookbook/crates/cb-raft-membership-snapshots-multiraft`. `raft_membership_snapshots_multiraft`: joint consensus, log compaction, snapshots, range split over Raft groups. Why: TiKV,
    CockroachDB and every distributed-SQL role.
 6. `database_codebase_reading_guides`: Postgres, RocksDB, DuckDB, SQLite, TiKV, one write and one query traced through each. Why:
    interviews ask "have you read X"; guides must cite files verified on the real repos.
