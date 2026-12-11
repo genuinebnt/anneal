@@ -1,0 +1,14 @@
+[package]
+name = "cb-ssi-serializable-snapshot-isolation"
+version = "0.1.0"
+edition = "2024"
+description = "Serializable snapshot isolation (Cahill, PostgreSQL) on an MVCC store: rw-antidependency tracking with range reads and the dangerous-structure rule, plus an Elle-style list-append anomaly checker (G0, G1a/b/c, G-single, G2) cross-checked against brute force (std only)."
+publish = false
+
+[lib]
+name = "ssi_serializable_snapshot_isolation"
+
+# A new recipe that lives as a crate from the start; the table tells the cookbook's tools its name and chapter.
+[package.metadata.cookbook]
+example = "ssi_serializable_snapshot_isolation"
+chapter = "database"

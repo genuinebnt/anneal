@@ -1078,6 +1078,10 @@ name = "cb-ssa-register-allocation"
 version = "0.1.0"
 
 [[package]]
+name = "cb-ssi-serializable-snapshot-isolation"
+version = "0.1.0"
+
+[[package]]
 name = "cb-storage-models-nsm-dsm-pax"
 version = "0.1.0"
 
