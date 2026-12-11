@@ -4,7 +4,7 @@ Buffer pools, execution models, query optimisation, SQL, event sourcing.
 
 Run any recipe from the `cookbook/` directory: `cargo run --release --example <name>` (the name is the file name without `.rs`). Each file starts with a header: what it shows, `LEVEL`, `COMMON USES` and `Read:` links.
 
-53 examples. A link to a folder is an example split into a crate under `crates/`: run it with `cargo run --release -p <crate>` and check it with `cargo test -p <crate>`.
+54 examples. A link to a folder is an example split into a crate under `crates/`: run it with `cargo run --release -p <crate>` and check it with `cargo test -p <crate>`.
 
 | Example | What it shows | Level | Common uses | Crates |
 |---|---|---|---|---|
@@ -61,3 +61,4 @@ Run any recipe from the `cookbook/` directory: `cargo run --release --example <n
 | [`timeseries_sketches_downsampling_anomaly`](../../crates/cb-timeseries-sketches-downsampling-anomaly/) | analytics on sample streams: LTTB / min-max downsampling, DDSketch and t-digest quantiles, irregular EWMA, Holt-Winters, anomaly detectors, change points, forecasting | advanced | LTTB in Grafana-style chart panels; DDSketch in Datadog's agent and OpenTelemetry exponential histograms (same log-bucket idea); t-digest in Elasti... | std only |
 | [`record_matching`](record_matching.rs) | matching records from several sources that describe the same thing | intermediate | merging catalogues, cleaning imported lists, joining datasets that share no reliable key. | std only |
 | [`evidence_log`](evidence_log.rs) | keeping the evidence behind each answer: observations, coverage, corrections and as-of questions | intermediate | inventory, asset registers, reports that must be explained or reproduced later. | std only |
+| [`disk_btree_on_buffer_pool`](../../crates/cb-disk-btree-on-buffer-pool/) | an on-disk B+tree over a pin/unpin buffer pool: page layout, splits and merges, latch crabbing, range iterators, redo WAL | advanced | PostgreSQL btree (nbtree), InnoDB clustered and secondary indexes, SQLite tables and indexes, LMDB (copy-on-write | std only |

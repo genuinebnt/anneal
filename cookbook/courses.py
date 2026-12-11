@@ -26,7 +26,7 @@ COURSES = {
   ("05 Database Storage II (log-structured, tuple layout)", ["mini_kv_store", "lsm_compaction_strategies"]),
   ("06 Storage Models & Compression", ["columnar_encodings", "storage_models_nsm_dsm_pax"]),
   ("07 Hash Tables", ["open_addressing_map", "cuckoo_hashing", "hash_and_bitmap_indexes", "hash_functions"]),
-  ("08 Indexes & Filters I (B+tree, tries, skip lists)", ["bplus_tree", "trie_radix", "skiplist", "btree_bulk_load_prefix_compression"]),
+  ("08 Indexes & Filters I (B+tree, tries, skip lists)", ["bplus_tree", "trie_radix", "skiplist", "btree_bulk_load_prefix_compression", "disk_btree_on_buffer_pool"]),
   ("09 Indexes & Filters II (filters, bitmaps, ART)", ["bloom_filter", "cuckoo_hashing", "bitset_rank_select_roaring", "adaptive_radix_tree"]),
   ("10 Index Concurrency Control (latches, crabbing)", ["optimistic_lock_coupling_btree", "bw_tree_latch_free"]),
   ("11 Sorting & Aggregation Algorithms", ["sorting_networks_external_sort", "external_sort_hash_aggregation"]),
@@ -41,7 +41,7 @@ COURSES = {
   ("21 Database Logging", ["wal_append_log", "logging_schemes_group_commit"]),
   ("22 Database Recovery", ["aries_recovery"]),
   ("23-24 Distributed Database Systems I-II", ["two_phase_commit", "raft_consensus", "paxos_basic_and_multi", "quorum_replication_dynamo", "distributed_query_shuffle_broadcast_join"]),
-  ("Projects: buffer pool, B+tree index, query executors, MVCC transactions", ["buffer_pool_clock", "bplus_tree", "tiny_sql_engine", "mvcc_snapshot_isolation"]),
+  ("Projects: buffer pool, B+tree index, query executors, MVCC transactions", ["buffer_pool_clock", "bplus_tree", "disk_btree_on_buffer_pool", "tiny_sql_engine", "mvcc_snapshot_isolation"]),
  ]},
 "CMU_15-721_advanced_databases": {
  "title": "CMU 15-721 Advanced Database Systems (topics from the Fall 2024 schedule)",
