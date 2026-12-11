@@ -1,0 +1,46 @@
+slug = "seqlock"
+title = "A seqlock for a value that is read far more than written"
+mode = "write"
+level = "hard"
+stage = "lock-free"
+order = 6
+status = "ready"
+tags = ["seqlock", "sequence counter", "fence", "read_volatile", "Acquire", "Release", "torn read"]
+teaches = [
+  "A seqlock lets readers run without writing anything: the writer makes a counter odd, writes, makes it even; a reader keeps its copy only if the counter was even and unchanged.",
+  "A reader may copy while a write is happening, so it uses `read_volatile` and throws the copy away if the counter moved.",
+  "The orderings matter: the writer's first counter store must be ordered before the data write, and the reader must re-read the counter after the copy. Fences do both.",
+  "Readers never block a writer, which is why kernels use seqlocks for the clock.",
+]
+constraints = ["std only", "T: Copy", "one writer at a time; any number of readers"]
+follow_up = "A writer is descheduled halfway through a write. What do readers do, and why is that a reason not to use a seqlock where the writer may be preempted?"
+related = ["C3", "F6"]
+source = "Linux seqlock_t and the kernel's clock, Hans Boehm, 'Can seqlocks get along with programming language memory models?'"
+
+[[examples]]
+input = "write([5; 8]); read()"
+output = "[5; 8]"
+
+[[examples]]
+input = "a write that stores [i; 8] during a read"
+output = "the read sees all i, or all i - 1, never a mix"
+
+[[hints]]
+kind = "approach"
+text = "A reader writes nothing, so readers do not slow each other down. Only the writer changes the counter. A reader that sees the same even number before and after its copy knows no write overlapped the copy."
+
+[[hints]]
+kind = "rust"
+text = "`AtomicUsize` for the counter and `UnsafeCell<T>` for the data. The data is copied with `read_volatile` and written with `write_volatile`. A `fence(Release)` after the odd store and a `fence(Acquire)` before the second counter read order the data accesses against the counter. `unsafe impl Sync`."
+
+[[hints]]
+kind = "edge case"
+text = "If the reader skips the odd check it can accept a copy taken during a write that started before its first read. If the writer sets the counter only once, a reader cannot tell a write is in progress. Both give torn reads, but only under a hot writer."
+
+[solution]
+explanation = "A seqlock turns a lock into a version check. The writer bumps the counter to odd, writes, bumps it to even. A reader samples the counter, copies the data, samples again: if the two samples are equal and even, no write overlapped the copy. Readers never write shared memory, so a thousand of them cost the writer nothing and each other nothing. The price is that a reader may retry, and that the protected value must be plain `Copy` data: the copy can be torn, so it cannot contain anything a torn read could make dangerous (a pointer, a length).\n\nThe Linux kernel uses seqlocks for the system time. The ordering is the part that is hard to see from a test on x86-64, where every load is already Acquire; Miri (or a run on an Arm machine) checks that the fences are enough."
+time = "O(1) per operation, plus retries"
+space = "O(size_of T)"
+
+[perf]
+release = true

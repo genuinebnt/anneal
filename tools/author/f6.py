@@ -1220,6 +1220,265 @@ This is the shape of an `io_uring` submission queue and of `crossbeam`'s and `rt
     ),
 ))
 
+# ---------------------------------------------------------------- lock-free: seqlock
+
+SEQ_STARTER = """
+use std::sync::Mutex;
+
+/// A value that one thread updates and many threads read, as a whole, never half-written.
+pub struct SeqLock<T: Copy> {
+    value: Mutex<T>,
+}
+
+impl<T: Copy> SeqLock<T> {
+    pub fn new(value: T) -> SeqLock<T> {
+        SeqLock { value: Mutex::new(value) }
+    }
+
+    /// Replaces the value. At most one thread calls `write` at a time.
+    pub fn write(&self, value: T) {
+        *self.value.lock().unwrap() = value;
+    }
+
+    /// A copy of the value as of some complete `write`. Never blocks a writer for long, never returns a mix of two writes.
+    pub fn read(&self) -> T {
+        *self.value.lock().unwrap()
+    }
+}
+"""
+
+
+def seq_solution(open_write="seq.store(s + 1, Relaxed);\n        fence(Release);", odd_check="if s1 & 1 == 1 {\n                std::hint::spin_loop();\n                continue;\n            }", validate="fence(Acquire);\n            let s2 = self.seq.load(Relaxed);\n            if s1 == s2 {\n                return v;\n            }"):
+    return """
+use std::cell::UnsafeCell;
+use std::sync::atomic::{fence, AtomicUsize, Ordering::{Acquire, Relaxed, Release}};
+
+/// A value that one thread updates and many threads read, as a whole, never half-written.
+pub struct SeqLock<T: Copy> {
+    /// Even: stable. Odd: a write is in progress. Goes up by two per write.
+    seq: AtomicUsize,
+    data: UnsafeCell<T>,
+}
+
+// SAFETY: readers copy the data with a volatile read and use the copy only if the sequence number did not move, so a copy
+// taken during a write is thrown away. Writes are one at a time by contract.
+unsafe impl<T: Copy + Send> Sync for SeqLock<T> {}
+
+impl<T: Copy> SeqLock<T> {
+    pub fn new(value: T) -> SeqLock<T> {
+        SeqLock { seq: AtomicUsize::new(0), data: UnsafeCell::new(value) }
+    }
+
+    /// Replaces the value. At most one thread calls `write` at a time.
+    pub fn write(&self, value: T) {
+        let seq = &self.seq;
+        let s = seq.load(Relaxed);
+        """ + open_write + """
+        // SAFETY: one writer at a time, so nobody else writes; readers may read concurrently and will discard what they see.
+        unsafe { self.data.get().write_volatile(value) };
+        seq.store(s + 2, Release);
+    }
+
+    /// A copy of the value as of some complete `write`. Never blocks a writer for long, never returns a mix of two writes.
+    pub fn read(&self) -> T {
+        loop {
+            let s1 = self.seq.load(Acquire);
+            """ + odd_check + """
+            // SAFETY: the copy may be torn by a concurrent write; it is returned only if the sequence number shows none.
+            let v = unsafe { self.data.get().read_volatile() };
+            """ + validate + """
+        }
+    }
+}
+"""
+
+
+SEQ_SOLUTION = seq_solution()
+
+SEQ_TEST_HEAD = """
+use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
+use std::sync::Mutex;
+
+type Block = [u64; 8];
+
+/// What the starter does: a mutex around the value.
+#[allow(dead_code)]
+struct Locked(Mutex<Block>);
+
+/// Runs a writer that stores `[i; 8]` for i = 1, 2, ... until the readers finish, and `readers` threads that each call
+/// `read` `n` times. Returns how many reads were torn (not all eight words equal) or went backwards.
+#[allow(dead_code)]
+fn hammer<R: Fn() -> Block + Sync>(write: impl Fn(Block) + Sync, read: R, readers: usize, n: usize, gap: usize) -> usize {
+    let stop = AtomicBool::new(false);
+    let bad = std::sync::atomic::AtomicUsize::new(0);
+    std::thread::scope(|s| {
+        s.spawn(|| {
+            let mut i = 1u64;
+            while !stop.load(Relaxed) {
+                write([i; 8]);
+                i += 1;
+                for _ in 0..gap {
+                    std::hint::spin_loop();
+                }
+            }
+        });
+        let hs: Vec<_> = (0..readers)
+            .map(|_| {
+                s.spawn(|| {
+                    let mut last = 0;
+                    for _ in 0..n {
+                        let v = read();
+                        if v.iter().any(|&x| x != v[0]) || v[0] < last {
+                            bad.fetch_add(1, Relaxed);
+                        }
+                        last = v[0];
+                    }
+                })
+            })
+            .collect();
+        for h in hs {
+            h.join().unwrap();
+        }
+        stop.store(true, Relaxed);
+    });
+    bad.load(Relaxed)
+}
+"""
+
+SEQ_RANDOM = """
+#[test]
+fn random_writes_read_back_the_last_one() {
+    let mut rng = anneal_prelude::Rng::new(8606);
+    for _ in 0..100 {
+        let lock = SeqLock::new((0u32, 0u64));
+        let mut last = (0, 0);
+        for _ in 0..rng.int(0, 20) {
+            last = (rng.int(0, 1000) as u32, rng.int(0, 1_000_000) as u64);
+            lock.write(last);
+            check!(format!("after write {last:?}"), lock.read(), last);
+        }
+    }
+}
+"""
+
+P2.append(dict(
+    slug="seqlock", title="A seqlock for a value that is read far more than written", mode="write", level="hard", stage="lock-free",
+    tags=["seqlock", "sequence counter", "fence", "read_volatile", "Acquire", "Release", "torn read"],
+    teaches=["A seqlock lets readers run without writing anything: the writer makes a counter odd, writes, makes it even; a reader keeps its copy only if the counter was even and unchanged.",
+             "A reader may copy while a write is happening, so it uses `read_volatile` and throws the copy away if the counter moved.",
+             "The orderings matter: the writer's first counter store must be ordered before the data write, and the reader must re-read the counter after the copy. Fences do both.",
+             "Readers never block a writer, which is why kernels use seqlocks for the clock."],
+    statement="""
+        A `SeqLock<T>` holds a value that one thread updates and many threads read. The starter uses a `Mutex`: every
+        read takes the lock, so readers wait for each other and for the writer.
+
+        Make readers lock-free. `write(v)` is called by one thread at a time; `read()` may be called by any number of
+        threads at the same moment as a write, and must return a value from one complete `write`, never a mix of two
+        (a torn read).
+
+        - Keep a sequence number. Even means stable, odd means a write is in progress.
+        - `write`: make the number odd, write the data, make the number even.
+        - `read`: read the number, copy the data, read the number again. Use the copy only if both readings are the
+          same even number. Otherwise try again.
+
+        The tests write `[i; 8]` while three threads read, and every read must have all eight words equal and never go
+        backwards. They also time three readers against the starter's mutex, with the writer pausing briefly between writes, and need 2 times.
+    """,
+    examples=[("write([5; 8]); read()", "[5; 8]"), ("a write that stores [i; 8] during a read", "the read sees all i, or all i - 1, never a mix")],
+    constraints=["std only", "T: Copy", "one writer at a time; any number of readers"],
+    starter=SEQ_STARTER,
+    solution=SEQ_SOLUTION,
+    visible=[
+        SEQ_TEST_HEAD,
+        T("starts_with_the_initial_value", "SeqLock::new([3; 8]).read()", "SeqLock::new([3u64; 8]).read()", "[3; 8]"),
+        T("write_then_read", "write [9; 8], read", "l.read()", "[9; 8]", setup="let l = SeqLock::new([0u64; 8]);\nl.write([9; 8]);"),
+        T("the_last_write_wins", "writes 1, 2, 3", "l.read()", "[3; 8]", setup="let l = SeqLock::new([0u64; 8]);\nfor i in 1..=3 {\n    l.write([i; 8]);\n}"),
+        T("other_types_work", "a (u8, f32) pair", "l.read()", "(7, 1.5)", setup="let l = SeqLock::new((0u8, 0.0f32));\nl.write((7, 1.5));"),
+        T("many_reads_are_stable", "10,000 reads with no writer", "(0..10_000).all(|_| l.read() == [4; 8])", "true", setup="let l = SeqLock::new([4u64; 8]);"),
+        """
+        #[test]
+        fn no_torn_reads_under_a_hot_writer() {
+            let l = SeqLock::new([1u64; 8]);
+            let bad = hammer(|v| l.write(v), || l.read(), 3, 300_000, 0);
+            check!("3 readers x 300k reads against a writer that never stops: torn or backwards reads", bad, 0);
+        }
+        """,
+    ],
+    hidden=[
+        SEQ_TEST_HEAD,
+        T("zero_sized_value", "SeqLock<()>", "l.read()", "()", setup="let l = SeqLock::new(());\nl.write(());"),
+        T("a_large_value", "a [u8; 1000] array", "l.read() == [2u8; 1000]", "true", setup="let l = SeqLock::new([0u8; 1000]);\nl.write([2; 1000]);"),
+        T("reads_do_not_change_the_value", "read twice", "(l.read(), l.read())", "([6; 8], [6; 8])", setup="let l = SeqLock::new([6u64; 8]);"),
+        T("the_lock_is_shareable", "SeqLock<[u64; 8]> is Sync and Send", "ok", "true",
+          setup="fn is_sync<T: Sync + Send>() -> bool {\n    true\n}\nlet ok = is_sync::<SeqLock<[u64; 8]>>();"),
+        """
+        #[test]
+        fn readers_see_every_write_in_order() {
+            let l = SeqLock::new([0u64; 8]);
+            let bad = hammer(|v| l.write(v), || l.read(), 1, 500_000, 0);
+            check!("one reader, 500k reads: torn or backwards reads", bad, 0);
+        }
+        """,
+        """
+        #[test]
+        fn many_readers_no_torn_reads() {
+            let l = SeqLock::new([0u64; 8]);
+            let bad = hammer(|v| l.write(v), || l.read(), 6, 150_000, 0);
+            check!("6 readers x 150k reads: torn or backwards reads", bad, 0);
+        }
+        """,
+        """
+        #[test]
+        fn the_value_is_final_after_the_writer_stops() {
+            let l = SeqLock::new([0u64; 8]);
+            std::thread::scope(|s| {
+                s.spawn(|| {
+                    for i in 1..=100_000u64 {
+                        l.write([i; 8]);
+                    }
+                });
+            });
+            check!("after 100k writes", l.read(), [100_000u64; 8]);
+        }
+        """,
+        SEQ_RANDOM,
+        """
+        #[test]
+        fn three_readers_beat_a_mutex() {
+            let cores = std::thread::available_parallelism().map_or(1, |n| n.get());
+            if cores < 4 {
+                println!("skipped: fewer than four cores");
+                return;
+            }
+            let locked = Locked(Mutex::new([1; 8]));
+            let yours = SeqLock::new([1u64; 8]);
+            anneal_prelude::assert_faster(
+                "3 readers x 400k reads against a writer",
+                2.0,
+                5,
+                || hammer(|v| *locked.0.lock().unwrap() = v, || *locked.0.lock().unwrap(), 3, 400_000, 300),
+                || hammer(|v| yours.write(v), || yours.read(), 3, 400_000, 300),
+            );
+        }
+        """,
+    ],
+    hints=[("approach", "A reader writes nothing, so readers do not slow each other down. Only the writer changes the counter. A reader that sees the same even number before and after its copy knows no write overlapped the copy."),
+           ("rust", "`AtomicUsize` for the counter and `UnsafeCell<T>` for the data. The data is copied with `read_volatile` and written with `write_volatile`. A `fence(Release)` after the odd store and a `fence(Acquire)` before the second counter read order the data accesses against the counter. `unsafe impl Sync`."),
+           ("edge case", "If the reader skips the odd check it can accept a copy taken during a write that started before its first read. If the writer sets the counter only once, a reader cannot tell a write is in progress. Both give torn reads, but only under a hot writer.")],
+    notes=("""A seqlock turns a lock into a version check. The writer bumps the counter to odd, writes, bumps it to even. A reader samples the counter, copies the data, samples again: if the two samples are equal and even, no write overlapped the copy. Readers never write shared memory, so a thousand of them cost the writer nothing and each other nothing. The price is that a reader may retry, and that the protected value must be plain `Copy` data: the copy can be torn, so it cannot contain anything a torn read could make dangerous (a pointer, a length).
+
+The Linux kernel uses seqlocks for the system time. The ordering is the part that is hard to see from a test on x86-64, where every load is already Acquire; Miri (or a run on an Arm machine) checks that the fences are enough.""", "O(1) per operation, plus retries", "O(size_of T)"),
+    follow_up="A writer is descheduled halfway through a write. What do readers do, and why is that a reason not to use a seqlock where the writer may be preempted?",
+    source="Linux seqlock_t and the kernel's clock, Hans Boehm, 'Can seqlocks get along with programming language memory models?'",
+    related=["C3", "F6"],
+    perf=dict(release=True),
+    wrong=dict(
+        no_validation=seq_solution(validate="return v;"),
+        ignores_the_odd_number=seq_solution(odd_check=""),
+        writer_never_goes_odd=seq_solution(open_write=""),
+    ),
+))
+
 STAGES = [
     ("contention", "Contention", "medium"),
     ("waiting", "Waiting", "medium"),
