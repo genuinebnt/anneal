@@ -2,7 +2,7 @@
 
 Source: https://www.cs.cmu.edu/~15721-f24/schedule.html (Fall 2025 is taught by a different instructor; use its page for the latest reading list)
 
-Coverage: 57 of 58 recipe slots exist.
+Coverage: 58 of 59 recipe slots exist.
 
 | Lecture / topic | Recipes |
 |---|---|
@@ -30,6 +30,7 @@ Coverage: 57 of 58 recipe slots exist.
 | Calvin: deterministic transactions | [`calvin_deterministic_transactions`](../crates/cb-calvin-deterministic-transactions/) ✅ |
 | Chain replication and CRAQ | [`chain_replication_craq`](../crates/cb-chain-replication-craq/) ✅ |
 | Time-series tag index | [`timeseries_tag_index`](../crates/cb-timeseries-tag-index/) ✅ |
+| Exactly-once streaming sinks | [`exactly_once_streaming_sinks`](../crates/cb-exactly-once-streaming-sinks/) ✅ |
 | Redshift: columnar MPP warehouse | [`columnar_encodings`](../crates/cb-columnar-encodings/) ✅<br>[`distributed_query_shuffle_broadcast_join`](../examples/database/distributed_query_shuffle_broadcast_join.rs) ✅ |
 
 How to use: read the lecture's papers, attempt the recipe's asserts yourself (see ../HOW_TO_STUDY.md), then compare.
