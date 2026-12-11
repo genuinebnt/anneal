@@ -1019,6 +1019,10 @@ name = "cb-raft-consensus"
 version = "0.1.0"
 
 [[package]]
+name = "cb-raft-membership-snapshots-multiraft"
+version = "0.1.0"
+
+[[package]]
 name = "cb-rate-limiter-lab"
 version = "0.1.0"
 

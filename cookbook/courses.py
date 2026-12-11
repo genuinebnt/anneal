@@ -40,7 +40,7 @@ COURSES = {
   ("20 Multi-Version Concurrency Control", ["mvcc_snapshot_isolation", "mvcc_version_storage_gc", "ssi_serializable_snapshot_isolation"]),
   ("21 Database Logging", ["wal_append_log", "logging_schemes_group_commit"]),
   ("22 Database Recovery", ["aries_recovery", "crash_consistency_fault_fs"]),
-  ("23-24 Distributed Database Systems I-II", ["two_phase_commit", "raft_consensus", "paxos_basic_and_multi", "quorum_replication_dynamo", "distributed_query_shuffle_broadcast_join"]),
+  ("23-24 Distributed Database Systems I-II", ["two_phase_commit", "raft_consensus", "raft_membership_snapshots_multiraft", "paxos_basic_and_multi", "quorum_replication_dynamo", "distributed_query_shuffle_broadcast_join"]),
   ("Projects: buffer pool, B+tree index, query executors, MVCC transactions", ["buffer_pool_clock", "bplus_tree", "disk_btree_on_buffer_pool", "tiny_sql_engine", "mvcc_snapshot_isolation"]),
  ]},
 "CMU_15-721_advanced_databases": {
@@ -60,7 +60,7 @@ COURSES = {
   ("Dremel: nested columnar storage", ["dremel_nested_columnar_shredding", "parquet_arrow_format"]),
   ("Snowflake: elastic data warehouse", ["cloud_warehouse_micro_partitions"]),
   ("AI vector search in the database", ["ivf_flat", "hnsw_lite", "product_quantization", "mini_vector_database"]),
-  ("Spanner: TrueTime and SQL", ["spanner_truetime_commit_wait"]),
+  ("Spanner: TrueTime and SQL", ["spanner_truetime_commit_wait", "raft_membership_snapshots_multiraft"]),
   ("Lakehouse: Delta Lake, Spark RDDs", ["delta_lake_transaction_log"]),
   ("Kafka: distributed log", ["kafka_log_model", "record_batch_codec"]),
   ("Redshift: columnar MPP warehouse", ["columnar_encodings", "distributed_query_shuffle_broadcast_join"]),
