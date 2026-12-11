@@ -739,6 +739,10 @@ name = "cb-disk-btree-on-buffer-pool"
 version = "0.1.0"
 
 [[package]]
+name = "cb-diskann-vamana"
+version = "0.1.0"
+
+[[package]]
 name = "cb-egraph-equality-saturation"
 version = "0.1.0"
 

@@ -1,0 +1,13 @@
+[package]
+name = "cb-diskann-vamana"
+version = "0.1.0"
+edition = "2024"
+description = "DiskANN in depth: the Vamana graph (greedy search, RobustPrune with the alpha rule, two-pass build from a random graph, medoid entry), product quantization with asymmetric distance tables held in RAM, a sector-per-node disk layout with beam search that batches reads, exact re-ranking from the vectors read on the way, hot-node caching and graph-aware layout, against a k-nearest-neighbour graph baseline, with every I/O counted (std only)."
+publish = false
+
+[lib]
+name = "diskann_vamana"
+
+[package.metadata.cookbook]
+example = "diskann_vamana"
+chapter = "database"
