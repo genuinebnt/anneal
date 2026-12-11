@@ -1,0 +1,12 @@
+[package]
+name = "cb-allocator-lab"
+version = "0.1.0"
+edition = "2021"
+description = "Allocators built and tested: a bump arena, a typed arena that runs destructors, a size-class allocator, a thread-caching GlobalAlloc with cross-thread frees, a canary wrapper, fragmentation measured, and drop glue, all fuzzed against a model of live ranges."
+publish = false
+
+[lib]
+name = "allocator_lab"
+
+[dependencies]
+cb-perf-measure = { path = "../cb-perf-measure" }

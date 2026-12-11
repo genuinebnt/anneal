@@ -1,0 +1,321 @@
+title = "Allocators: bump arenas, size classes, thread caches, fuzzing and drop glue"
+module = "Performance and systems"
+module_order = 7
+chapter = "Measuring and CPU performance"
+chapter_order = 1
+order = 325
+kind = "lesson"
+level = "advanced"
+code = ["crates/cb-allocator-lab/src/lib.rs", "crates/cb-allocator-lab/src/main.rs", "crates/cb-allocator-lab/README.md", "crates/cb-allocator-lab/Cargo.toml", "crates/cb-allocator-lab/src/bump.rs", "crates/cb-allocator-lab/src/typed.rs", "crates/cb-allocator-lab/src/sizeclass.rs", "crates/cb-allocator-lab/src/threaded.rs", "crates/cb-allocator-lab/src/model.rs", "crates/cb-allocator-lab/src/canary.rs", "crates/cb-allocator-lab/src/dropglue.rs", "crates/cb-allocator-lab/src/fragment.rs", "crates/cb-allocator-lab/tests/fuzz.rs", "crates/cb-allocator-lab/tests/global.rs"]
+lede = "How a general-purpose allocator works, built in five steps from a pointer bump to a thread-caching GlobalAlloc, with a fuzzer that finds its bugs and a look at what drop glue does when an allocation goes away."
+summary = """
+An allocation costs 7 ns in the system allocator and 3 ns in a bump arena. The real cost shows under load. A block freed on another thread costs 400 ns. A thread cache sized wrong is slower than the system allocator. This lesson builds a bump arena, a typed arena, a size-class allocator and a thread-caching allocator. It checks each with a model-based fuzzer and a canary wrapper, measures fragmentation, and shows what destructors do when memory is reused or leaked.
+"""
+
+[[sections]]
+heading = "What does an allocator have to do?"
+body = """
+An allocator answers two questions: where is a free block of this size, and where does a freed block go. The contract is small. A live block is distinct from every other live block, at least as large as requested, and aligned. A block freed with the layout it was allocated with becomes available again.
+
+Everything else is policy, and the policy decides the speed, the waste and the behaviour under threads. The system allocator pays for generality: any size, any thread, any order of frees. A program that knows more can do better. A parser that frees everything at the end of a request needs no `free` at all.
+
+This lesson builds four allocators, each exploiting a bit more knowledge than the last. Each is tested against a plain reference, and each reports exact counts where a time would vary.
+
+The instruments are those of [Measure first](/cookbook/p/cb-perf-measure). The cache effects that decide the results are in [The memory hierarchy](/cookbook/p/cb-memory-hierarchy).
+"""
+
+[[sections]]
+heading = "How fast can an allocation be? The bump arena"
+body = """
+A bump arena keeps a cursor and an end. To allocate, round the cursor up to the alignment, add the size, and compare with the end. If the block fits, move the cursor and return the old position. If not, start a new chunk. There is no free list and no header, and nothing to return a single block to.
+
+```walkthrough
+file = "crates/cb-allocator-lab/src/bump.rs"
+[[step]]
+title = "Round up, check, move"
+lines = "60-72"
+text = "The cursor is rounded up to a multiple of the alignment with a mask. checked_add guards against overflow. If the block fits, it is a pointer add and the old position is returned."
+[[step]]
+title = "A new chunk when the current one is full"
+lines = "73-75"
+text = "The loop retries after a new chunk that is at least as large as the request, so a large block gets a chunk of its own."
+```
+
+The arena frees everything at once, with `reset`, which takes `&mut self`. The borrow checker then proves that no reference handed out earlier is still alive. That is the whole safety argument, and it is why `alloc_val` can return `&mut T` from `&self`: each call returns memory no earlier call returned.
+
+| Size | System, ns per alloc and free | Bump, ns |
+| --- | --- | --- |
+| 16 B | 6.9 | 2.9 |
+| 256 B | 12.4 | 5.7 |
+| 1,024 B | 7.2 | 8.2 |
+
+The gap is small for a single block, because the system allocator's own fast path is also short. It opens on a real structure. A linked list of 1,000,000 nodes, built, walked and freed, took 27 ns per node with `Box` and 5 ns with the arena. The arena puts the nodes next to each other, so the walk is sequential, and the free is a reset.
+
+The arena does not run destructors. A `String` allocated in it leaks its heap buffer, and the test `the_untyped_bump_arena_leaks_what_the_typed_one_frees` shows the count.
+"""
+
+[[sections]]
+heading = "What if the values have destructors? The typed arena"
+body = """
+`TypedArena<T>` keeps chunks of `MaybeUninit<T>` and a count of how many slots are initialized. Allocation is still a bump. The difference is `Drop`: it walks every chunk and runs `drop_in_place` on the initialized prefix, in allocation order.
+
+Two rules keep this sound. Only the initialized prefix of the last chunk is dropped, and the earlier chunks are full. The chunk list grows by a doubling size, so the number of chunks is logarithmic in the element count.
+
+Use `Bump` for plain data: integers, `&str` copied in, structs of integers. Use `TypedArena` when elements own something, such as a `Box` or a `String`. A compiler's syntax tree is the standard case: millions of small nodes, all freed together when the pass ends.
+
+The cost is one `T` per arena, because the chunks are typed. A mixed arena has to record a destructor per allocation, which is what `bumpalo` does with an optional drop list.
+"""
+
+[[sections]]
+heading = "How do size classes work?"
+body = """
+A general allocator must free blocks individually and reuse them. The simplest design that does this well rounds every request up to one of a few sizes, and keeps a free list per size. Allocation pops the list. Free pushes the block back. Both are a few instructions.
+
+The 16 classes here are 16, 32, 48, 64, 80, 96, 112, 128, 192, 256, 384, 512, 768, 1,024, 1,536 and 2,048 bytes. A constant table maps a request size to its class in one lookup. An empty class takes a 64 KiB slab from the system and carves it into blocks.
+
+```walkthrough
+file = "crates/cb-allocator-lab/src/sizeclass.rs"
+[[step]]
+title = "From a layout to a class"
+lines = "37-45"
+text = "A request larger than 2,048 bytes, or aligned beyond 16, has no class and goes to the system allocator."
+[[step]]
+title = "The statistics"
+lines = "46-77"
+text = "requested, live, reserved and free are kept exactly. They give internal fragmentation and the share of reserved memory that is idle."
+```
+
+The free list is intrusive: a free block stores the pointer to the next free block in its own first word. No separate memory holds the list, which is why the smallest class is 16 bytes.
+
+| Size | System | Size class | Thread cache |
+| --- | --- | --- | --- |
+| 16 B | 6.9 ns | 4.6 | 4.3 |
+| 2,048 B | 27 ns | 4.5 | 4.3 |
+| 4,096 B | 27 ns | 28.6 | 29.1 |
+
+At 4,096 bytes both of ours hand the request to the system allocator, and the times match it. The 2,048 B row shows the other side: the system allocator leaves its fast path there, and a class allocator does not.
+
+A block of 100 bytes takes a 112-byte class. The 12 bytes are internal fragmentation, and the next section measures how much a workload loses to it.
+"""
+
+[[sections]]
+heading = "Where does the memory go? Internal and external fragmentation"
+body = """
+Internal fragmentation is the rounding inside a block. External fragmentation is free memory that cannot serve the next request. A size-class allocator has plenty of the second kind, because a freed block of one class can only serve that class.
+
+Ten thousand blocks of 40 bytes are allocated, freed, and then ten thousand blocks of another size are allocated.
+
+| Second phase | Reserved | Idle free blocks | Unused share |
+| --- | --- | --- | --- |
+| 33 B (same class, 48) | 524,288 B | 0 | 8% |
+| 70 B (class 80) | 1,310,720 B | 480,000 B | 39% |
+| 1,000 B (class 1,024) | 10,747,904 B | 480,000 B | 5% |
+
+The first row reuses every freed block. In the second, the 48-byte blocks cannot serve 70-byte requests, so 480,000 bytes sit idle while the allocator takes new slabs. The third row looks better only because the new blocks are so large that the idle ones are a small share.
+
+A churn test is closer to a server. It keeps 5,000 blocks live and replaces a random one 500,000 times.
+
+| Request sizes | Unused share | Lost to rounding |
+| --- | --- | --- |
+| Fixed 100 B | 5% | 11% |
+| Uniform 16 to 2,000 B | 11% | 15% |
+| 24 B and 1,500 B | 9% | 3% |
+
+Under steady churn the waste is bounded, because freed blocks are reused by the next request of the same size. The danger is a phase change, as in the table above: a program that frees one kind of object and then allocates another.
+
+Real allocators answer it by returning whole empty slabs to a shared pool, so a slab can change class. This one never does, and says so.
+"""
+
+[[sections]]
+heading = "How do threads share an allocator? Thread caches"
+body = """
+One lock around the size-class allocator works and is slow: every allocation from every thread takes the same lock, and the lock's cache line moves between cores. The standard fix is a cache per thread. A thread allocates from its own free lists with no synchronisation, and visits the shared pool only to refill or to drain.
+
+`TcAlloc` has a thread-local cache of intrusive free lists, and a central pool behind a `Mutex`. It moves blocks in batches of 32. The batch is the design point: one lock acquisition pays for 32 allocations.
+
+```walkthrough
+file = "crates/cb-allocator-lab/src/threaded.rs"
+[[step]]
+title = "Refill: take a batch"
+lines = "108-132"
+text = "An empty local list takes one stored batch, or carves a fresh one from a slab, under the lock. The first block goes to the caller and the rest are cached."
+[[step]]
+title = "Free: push, and drain when full"
+lines = "135-165"
+text = "A free pushes onto the local list. When the list passes its limit, the first 32 blocks are detached as one batch and handed over in a single move."
+```
+
+The central pool stores batches that are already linked, with the head block's second word pointing to the next batch. Moving a batch under the lock is a pointer swap, so the lock is held for a few instructions.
+
+The first version moved blocks one at a time. Each block had last been written by another core, so each move was a cache miss under the lock. At two threads it was 5 times slower than the system allocator. Linking blocks into batches before they reach the pool removed the misses.
+
+| Threads | System | Cache limit 64 | Cache limit 128 |
+| --- | --- | --- | --- |
+| 1 | 24.7 ns | 6.0 | 5.8 |
+| 2 | 23.7 | 59.2 | 10.7 |
+| 4 | 28.1 | 104.1 | 8.7 |
+
+Each thread keeps 100 blocks live, then frees them and allocates them again. With a limit of 64 the working set exceeds the cache, so every cycle drains a batch and refills one: the lock is hit constantly and the threads queue. With 128 the loop never leaves the thread cache. The limit must exceed the working set of a typical loop.
+
+The same figures show why the knob is a trade. A larger limit means more idle blocks held by each thread. A thread that allocates 100 blocks once and never again keeps them cached for the life of the thread.
+"""
+
+[[sections]]
+heading = "What happens when a block is freed on another thread?"
+body = """
+A producer allocates a message, a consumer frees it. It is the common pattern for pipelines and channels, and the hard case for a per-thread allocator: the block belongs to the producer's cache by origin, but the consumer is the one freeing it.
+
+The design here is the simplest one that is correct. A cross-thread free joins the freeing thread's cache. The consumer's cache then fills and drains to the central pool in batches, and the producer refills from it. Blocks flow from consumer back to producer through the pool.
+
+| Block | System | Thread cache |
+| --- | --- | --- |
+| 64 B, 1,000,000 blocks | 403 to 410 ns | 58 to 159 ns |
+| 512 B | 408 to 452 ns | 75 to 86 ns |
+
+The system allocator is slow here because it returns each block to the arena of the thread that allocated it, which is a cache miss and, under contention, a lock. The batches avoid that, and the range reflects run-to-run noise on a shared VM. The order did not change.
+
+The price of this design is that memory ends up on whichever thread frees it most. A thread that only frees accumulates blocks until its cache drains. The test `threads_that_exit_with_cached_blocks_return_them_to_the_shared_lists` checks that a thread's cache returns to the pool when the thread ends, and that the reserved memory stays under four slabs.
+"""
+
+[[sections]]
+heading = "How do you know an allocator is correct?"
+body = """
+An allocator bug corrupts memory far from the bug, often much later. A unit test of one allocation proves little. A model-based fuzzer is stronger.
+
+`model::fuzz` runs random operations: allocate, free, reallocate. A `Model` records every live range in a `BTreeMap` and checks each result.
+
+| Check | What it catches |
+| --- | --- |
+| The pointer is not null and is aligned | Wrong alignment, an exhausted slab |
+| The new range overlaps no live range | A block handed out twice |
+| A freed pointer is a live range with that size | Double free, a free of the wrong layout |
+| Each block is filled with a pattern, verified at free | Another block overwriting it |
+| Realloc preserves the old contents | A copy of the wrong length |
+
+The fuzzer is run on the system allocator first, as a control, because a fuzzer that rejects a correct allocator is wrong. It then runs on `SizeClass` for four seeds, on `TcAlloc` for four seeds, on `TcAlloc` from eight threads at once, and on a cross-thread workload of 100,000 blocks.
+
+A fuzzer that never fails proves nothing about itself. The test `the_fuzzer_accepts_the_system_allocator_and_rejects_a_broken_one` runs it on an allocator with one precise bug, and requires it to fail.
+
+Finally `tests/global.rs` installs `TcAlloc` as the `#[global_allocator]` and runs `HashMap`, `String`, channel and `Vec` growth workloads on threads, comparing checksums to a single-threaded run. That exercises the paths no allocator-aware test reaches: the allocation inside the thread-local setup, and the frees during thread exit.
+"""
+
+[[sections]]
+heading = "How do you catch an overrun? The canary wrapper"
+body = """
+`Canary<A>` wraps any allocator. It allocates 32 bytes more than requested, puts a 16-byte guard of `0xCA` before the block and another after it, and returns the middle. On free it checks both guards, counts a violation if either changed, and fills the block with `0xDD` so that a use after free reads an obvious pattern.
+
+A write one byte past a 32-byte block changes the first byte of the rear guard. The run prints one violation for it and none for a clean block.
+
+This is the idea behind the debug allocators in every platform: guard pages, tagged pointers and redzones are the same check done by hardware or by a compiler. A canary is cheap and runs anywhere. It does not catch a read, and it does not catch a write that jumps over the guard, which is why Miri and AddressSanitizer exist.
+
+Because `Canary` wraps any `GlobalAlloc`, it composes: `Canary<TcAlloc>` is fuzzed in the test suite, and a violation anywhere fails it.
+"""
+
+[[sections]]
+heading = "What does an allocation have to do with drop glue?"
+body = """
+When a value goes out of scope, the compiler emits drop glue: a call to the value's `Drop::drop`, then drop glue for each field. Memory is returned only after that. An arena that frees memory without running the glue leaks everything the values owned.
+
+`needs_drop::<T>()` says whether the glue does anything.
+
+| Type | needs_drop |
+| --- | --- |
+| `u64`, `[u8; 64]`, `&String` | false |
+| `Box<u8>`, `String`, `Vec<u32>`, `Rc<u8>` | true |
+| `(u8, String)`, `Option<Box<u8>>` | true |
+| `ManuallyDrop<String>` | false |
+
+An arena can use it: if `needs_drop::<T>()` is false, skip the destructor list entirely. That is the reason `Bump` is only safe to use for plain data.
+
+The order of destruction is fixed. The test records it for a struct with two fields and two locals: the locals drop in reverse order of declaration, and a struct's fields drop in declaration order after the struct's own `drop`. The result is `["c", "p.first", "p.second", "b", "a"]`.
+
+Three tools opt out of the default.
+
+| Tool | Destructors run | Memory |
+| --- | --- | --- |
+| `mem::forget(v)` | 0 | Leaked |
+| `ManuallyDrop::new(v)`, then `drop` | 0, then 1 | Yours to free |
+| `Box::leak`, then `Box::from_raw` | 0, then 1 | Leaked, then reclaimed |
+
+The harder case is a panic. `PartialArray<T, N>` holds a fixed array of `MaybeUninit<T>` and a length. Its `Drop` drops exactly the first `len` elements. The test makes the constructor panic at element 0, 3 and 7 of 8, and counts. In each case the number of values created equals the number dropped. Without the length, a panic would either leak the written elements or drop uninitialized memory.
+
+The same two-field discipline, a buffer and a count of what is initialized, is how `Vec`, `TypedArena` and every arena you write must treat a panic.
+"""
+
+[[sections]]
+heading = "When does this go wrong?"
+body = """
+| Symptom | Cause | What to do |
+| --- | --- | --- |
+| Arena memory grows without bound | A long-lived arena that is never reset | Reset per request, or per phase |
+| Leaked `String` contents | A destructor-carrying type put in `Bump` | Use `TypedArena`, or `needs_drop` to refuse it |
+| A cache is slower than the system allocator at 2 threads | Cache limit below the working set, so every cycle takes the lock | Raise the limit, or batch larger |
+| Memory idle after a phase change | Free blocks are in the wrong class | Return empty slabs to a shared pool |
+| One thread's memory grows | It frees blocks that others allocated | Bound the cache, and drain by size |
+| A crash far from the cause | A heap overrun | Run under the canary, Miri or a sanitizer |
+| A global allocator that allocates in its own setup | A thread-local that allocates | Use `try_with`, and fall back to the shared path |
+| Good result on a laptop, bad on the server | The allocator was tuned to one core count | Measure at 1, 2, 4 and the real number of cores |
+
+An allocator is a shared resource, and its cost shows as contention and as memory, not as the time of one call. Measure the multi-threaded case before replacing the system allocator, and compare reserved memory as well as time.
+"""
+
+[[sections]]
+heading = "What to try next"
+body = """
+1. Return an empty slab to a shared pool so that it can change class, and rerun the phase-change table. Count how many slabs go back.
+2. Replace the central `Mutex` with one lock per size class, and measure it at four threads with a limit below the working set.
+3. Make the thread cache limit adaptive: double it when a drain is followed by a refill in the same loop, halve it when the cache sits full.
+4. Add a size-class table of 8-byte steps below 128 and see whether the unused share of the 24 B and 1,500 B workload falls.
+5. Run the fuzzer against `jemalloc` or `mimalloc` through their `GlobalAlloc` wrappers, and compare the fast-path table. This was not run here.
+6. Run the cross-thread table on macOS and on Windows. The system allocator behind `System` differs, and so may the order.
+"""
+
+[[connections]]
+kind = "before"
+title = "The memory hierarchy: caches, pages, huge pages and sharing"
+link = "/cookbook/p/cb-memory-hierarchy"
+why = "Why a free list that spans cores costs cache misses."
+
+[[connections]]
+kind = "before"
+title = "Layout and zero-copy: padding, niches, hot and cold data, and reading bytes in place"
+link = "/cookbook/p/cb-layout-and-zero-copy"
+why = "Size, alignment and the Layout type that every request carries."
+
+[[connections]]
+kind = "returns"
+title = "Counting allocator"
+link = "/cookbook/p/counting-allocator"
+why = "The wrapper idea, used here for the canary."
+
+[[connections]]
+kind = "returns"
+title = "A bump"
+link = "/cookbook/p/bump-arena-allocator"
+why = "The single-file version of the arena."
+
+[[connections]]
+kind = "returns"
+title = "Size-class allocator"
+link = "/cookbook/p/size-class-allocator"
+why = "The single-file version of the class table."
+
+[[sources]]
+title = "The Rustonomicon: Implementing Vec"
+url = "https://doc.rust-lang.org/nomicon/vec/vec.html"
+note = "Allocation, drop and panic safety of a growable buffer. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "std::alloc::GlobalAlloc"
+url = "https://doc.rust-lang.org/std/alloc/trait.GlobalAlloc.html"
+note = "The contract an allocator must keep. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "bumpalo"
+url = "https://docs.rs/bumpalo"
+note = "A production bump arena, including its drop-list variant. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "Hoard: a scalable memory allocator for multithreaded applications (Berger et al., 2000)"
+url = "https://dl.acm.org/doi/10.1145/356989.357000"
+note = "The per-thread heap design and the blowup bound. Not opened from the environment that wrote this page."
