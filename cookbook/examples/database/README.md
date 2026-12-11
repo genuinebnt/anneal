@@ -4,7 +4,7 @@ Buffer pools, execution models, query optimisation, SQL, event sourcing.
 
 Run any recipe from the `cookbook/` directory: `cargo run --release --example <name>` (the name is the file name without `.rs`). Each file starts with a header: what it shows, `LEVEL`, `COMMON USES` and `Read:` links.
 
-69 examples. A link to a folder is an example split into a crate under `crates/`: run it with `cargo run --release -p <crate>` and check it with `cargo test -p <crate>`.
+70 examples. A link to a folder is an example split into a crate under `crates/`: run it with `cargo run --release -p <crate>` and check it with `cargo test -p <crate>`.
 
 | Example | What it shows | Level | Common uses | Crates |
 |---|---|---|---|---|
@@ -77,3 +77,4 @@ Run any recipe from the `cookbook/` directory: `cargo run --release --example <n
 | [`wisckey_kv_separation`](../../crates/cb-wisckey-kv-separation/) | WiscKey, key-value separation in a log-structured merge tree | advanced | RocksDB BlobDB, TiKV Titan, Badger (Dgraph), BadgerDB-derived stores, Bitcask-style stores, ScyllaDB and Cassandra | std only |
 | [`calvin_deterministic_transactions`](../../crates/cb-calvin-deterministic-transactions/) | Calvin, deterministic transactions without two-phase commit | advanced | FaunaDB, the Calvin paper's prototype, deterministic databases (H-Store lineage, BOHM, Aria), and the "sequence, then | std only |
 | [`chain_replication_craq`](../../crates/cb-chain-replication-craq/) | chain replication and CRAQ, strongly consistent replication with reads from every replica | advanced | CRAQ (Terrace and Freedman), Microsoft's FAWN-KV and Azure Storage's stream layer lineage, Hibari, ChainReaction, Corfu-style | std only |
+| [`timeseries_tag_index`](../../crates/cb-timeseries-tag-index/) | the tag index of a time-series database | advanced | Prometheus and Mimir/Thanos/Cortex (head block postings and TSDB blocks), InfluxDB TSI, VictoriaMetrics' index, M3DB, and | std only |

@@ -1235,6 +1235,10 @@ name = "cb-timeseries-sketches-downsampling-anomaly"
 version = "0.1.0"
 
 [[package]]
+name = "cb-timeseries-tag-index"
+version = "0.1.0"
+
+[[package]]
 name = "cb-tiny-sql-engine"
 version = "0.1.0"
 dependencies = [
