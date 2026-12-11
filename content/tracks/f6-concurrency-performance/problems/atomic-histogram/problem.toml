@@ -1,0 +1,46 @@
+slug = "atomic-histogram"
+title = "A latency histogram with no lock"
+mode = "write"
+level = "hard"
+stage = "lock-free"
+order = 7
+status = "ready"
+tags = ["histogram", "HdrHistogram", "AtomicU64", "fetch_add", "quantile", "log-linear buckets"]
+teaches = [
+  "A histogram is an array of counters, and `fetch_add` on each counter needs no lock: two threads in the same bucket still add up correctly.",
+  "A load followed by a store is not an atomic add: two threads can both read 5 and both write 6.",
+  "A quantile reads the counters while writers run. It sees some consistent past, not an instant, and that is enough for a metric.",
+  "Log-linear buckets keep the relative error at 1/32 over the whole range of a u64, in 1,900 counters.",
+]
+constraints = ["std only", "values are any u64", "the reader may run while writers record"]
+follow_up = "Latency values cluster in a few buckets, so threads contend on the same cache lines. What would you do to keep recording cheap, and what would the reader have to do?"
+related = ["F6", "F1"]
+source = "HdrHistogram, hdrhistogram-rust, Prometheus client histograms"
+
+[[examples]]
+input = "record 1, 2, 3, 100; quantile(0.5)"
+output = "2"
+
+[[examples]]
+input = "record 1000; quantile(1.0)"
+output = "upper_bound(bucket_of(1000)) = 1007"
+
+[[hints]]
+kind = "approach"
+text = "One `AtomicU64` per bucket. `record` is a single `fetch_add` on the right one; the buckets never need to agree with each other."
+
+[[hints]]
+kind = "rust"
+text = "`Vec<AtomicU64>` built with `(0..BUCKETS).map(|_| AtomicU64::new(0)).collect()`. `Relaxed` is enough: each counter is independent. `quantile` sums with `load(Relaxed)` and walks the buckets in order until the running total reaches the rank."
+
+[[hints]]
+kind = "edge case"
+text = "`counts[i].store(counts[i].load() + 1)` is two operations, and two threads can both read the same number. The rank is `ceil(q * total)`, at least 1, so `quantile(0.0)` is the smallest value's bucket and not zero."
+
+[solution]
+explanation = "This is HdrHistogram's shape: counters in log-linear buckets, so that the error is a fixed fraction of the value at any scale. Recording is one `fetch_add`: a bucket is a counter and counters are independent, so no lock is needed, and two threads hitting the same bucket still add up. Reading is not a snapshot (a record may land while the reader walks the buckets), which a metric tolerates.\n\nThe cost that remains is cache-line contention when threads hit the same hot bucket, the problem the sharded counter solves. Production histograms keep a copy per thread and merge on read, or pad the hot buckets."
+time = "O(1) record, O(buckets) quantile"
+space = "O(buckets)"
+
+[perf]
+release = true
