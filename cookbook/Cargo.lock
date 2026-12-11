@@ -455,6 +455,13 @@ name = "cb-asof-joins-gap-filling"
 version = "0.1.0"
 
 [[package]]
+name = "cb-atomics-lab"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
 name = "cb-auth-basic-bearer-jwt"
 version = "0.1.0"
 dependencies = [
