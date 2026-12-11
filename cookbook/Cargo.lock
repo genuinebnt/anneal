@@ -1021,6 +1021,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-optimizer-calibration"
+version = "0.1.0"
+
+[[package]]
 name = "cb-packet-parsing-checksums"
 version = "0.1.0"
 

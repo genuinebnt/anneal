@@ -4,7 +4,7 @@ Buffer pools, execution models, query optimisation, SQL, event sourcing.
 
 Run any recipe from the `cookbook/` directory: `cargo run --release --example <name>` (the name is the file name without `.rs`). Each file starts with a header: what it shows, `LEVEL`, `COMMON USES` and `Read:` links.
 
-71 examples. A link to a folder is an example split into a crate under `crates/`: run it with `cargo run --release -p <crate>` and check it with `cargo test -p <crate>`.
+72 examples. A link to a folder is an example split into a crate under `crates/`: run it with `cargo run --release -p <crate>` and check it with `cargo test -p <crate>`.
 
 | Example | What it shows | Level | Common uses | Crates |
 |---|---|---|---|---|
@@ -79,3 +79,4 @@ Run any recipe from the `cookbook/` directory: `cargo run --release --example <n
 | [`chain_replication_craq`](../../crates/cb-chain-replication-craq/) | chain replication and CRAQ, strongly consistent replication with reads from every replica | advanced | CRAQ (Terrace and Freedman), Microsoft's FAWN-KV and Azure Storage's stream layer lineage, Hibari, ChainReaction, Corfu-style | std only |
 | [`timeseries_tag_index`](../../crates/cb-timeseries-tag-index/) | the tag index of a time-series database | advanced | Prometheus and Mimir/Thanos/Cortex (head block postings and TSDB blocks), InfluxDB TSI, VictoriaMetrics' index, M3DB, and | std only |
 | [`exactly_once_streaming_sinks`](../../crates/cb-exactly-once-streaming-sinks/) | exactly-once stream processing and its sinks | advanced | Apache Flink (checkpoints, `TwoPhaseCommitSinkFunction`, the Kafka exactly-once sink), Kafka transactions and | std only |
+| [`optimizer_calibration`](../../crates/cb-optimizer-calibration/) | optimizer calibration, fitting a cost model to the machine and the data | advanced | PostgreSQL's `seq_page_cost`, `random_page_cost`, `cpu_tuple_cost` and `effective_cache_size`, `pg_stat_statements` plus | std only |
