@@ -752,6 +752,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-exactly-once-streaming-sinks"
+version = "0.1.0"
+
+[[package]]
 name = "cb-expression-parsing-three-ways"
 version = "0.1.0"
 
