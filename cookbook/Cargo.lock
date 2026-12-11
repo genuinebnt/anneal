@@ -890,6 +890,14 @@ name = "cb-markdown-block-parser"
 version = "0.1.0"
 
 [[package]]
+name = "cb-memory-hierarchy"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+ "libc",
+]
+
+[[package]]
 name = "cb-metrics-prometheus-histograms-load-testing"
 version = "0.1.0"
 
