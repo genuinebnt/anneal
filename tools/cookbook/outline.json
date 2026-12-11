@@ -696,7 +696,8 @@
      "cb-allocator-lab",
      "cb-atomics-lab",
      "cb-contention-and-scheduling",
-     "cb-io-amortization"
+     "cb-io-amortization",
+     "cb-hash-tables"
     ]
    },
    {
