@@ -1,0 +1,15 @@
+[package]
+name = "cb-disk-btree-on-buffer-pool"
+version = "0.1.0"
+edition = "2024"
+description = "An on-disk B+tree over fixed-size pages and a pin/unpin buffer pool: slotted-free fixed layout, splits and merges, range iterators, latch crabbing and a redo-only page-image WAL, checked against a BTreeMap oracle, at every crash point and under 8 threads (std only)."
+publish = false
+
+[lib]
+name = "disk_btree_on_buffer_pool"
+
+# A new recipe that lives as a crate from the start. The same table the split crates carry tells the cookbook's tools
+# (layout.py, paths.py, courses.py, check.sh) its name and chapter.
+[package.metadata.cookbook]
+example = "disk_btree_on_buffer_pool"
+chapter = "database"
