@@ -3,11 +3,11 @@ group = "advanced"
 order = 5
 minutes = 20
 lede = "Computing over events as they arrive: counts per minute, joins, alerts. The hard parts are time (events arrive late and out of order), state (kept across millions of keys and restored after failures) and exactly-once results."
-say = "Clicks go to Kafka; a Flink job counts per ad in one-minute tumbling windows on event time with a watermark two minutes behind, and writes to the OLAP store idempotently keyed by ad and window."
+say = "Clicks go to Kafka. A Flink job counts per ad in one-minute event-time windows, with a watermark two minutes behind. It upserts into the OLAP store keyed by ad and window."
 related = ["kafka", "queues-and-streams", "probabilistic-structures", "clocks-and-ordering", "multi-step-processes"]
 
 summary = [
-  "Window on **event time**, not processing time: after a 10-minute outage, processing-time counts showed **zero** for ten minutes and **11 times** the normal count in one.",
+  "Window on **event time**, not processing time. After a 10-minute outage, processing-time counts showed **zero** for ten minutes, then **11 times** the normal count.",
   "A **watermark** says \"events up to time T have probably arrived\"; how far it trails is a trade of **latency against completeness**.",
   "Late events are **dropped, sent to a side output, or used to correct** a result already emitted; decide which per use.",
   "State lives in the job and is **checkpointed together with the input offsets**, so a restart resumes exactly where the snapshot was taken.",
@@ -17,56 +17,75 @@ summary = [
 [[sections]]
 heading = "Event time and processing time"
 body = """
-- **Event time**: when it happened (the timestamp in the click).
-- **Processing time**: when the job sees it.
+This is the core of the ad click aggregator, metrics pipelines, leaderboards and fraud alerts. The probes:
 
-A phone offline for ten minutes sends its clicks late; a consumer that restarts reprocesses an hour in a minute. Results computed on processing time change with every delay and replay. Results on **event time** are the same however the events arrive, so analytics and billing use event time.
+- Which time do you window on?
+- When is a window complete, and what happens to late events?
+- How does a restart avoid double counting?
 
-**Measured** with a simulated hour of a million clicks (most arriving within a second or two; 2% from phones up to ten minutes late), counted per minute:
+Every event has two times. **Event time** is when it happened, the timestamp in the click. **Processing time** is when the job sees it.
+
+A phone offline for ten minutes sends its clicks late. A restarted consumer reprocesses an hour in a minute. Results on processing time change with every delay and replay; results on event time do not. So analytics and billing use event time.
+
+Measured with a simulated hour of a million clicks, counted per minute. Most arrive within a second or two; 2% come from phones up to ten minutes late:
 
 | Scenario | Processing-time windows | Event-time windows |
 |---|---|---|
 | normal running | mean error 0.32% a minute, worst 3.54% | exact once complete |
-| the job is down from minute 20 to 30, then catches up in 30 seconds | minutes 20-29: **0** clicks each; minute 30: **183,940** (a normal minute is about 16,700) | minutes 20-29 all within 5% of the truth, the rest arriving late |
+| the job is down from minute 20 to 30, then catches up in 30 seconds | minutes 20-29: 0 clicks each; minute 30: 183,940 (a normal minute is about 16,700) | minutes 20-29 all within 5% of the truth, the rest arriving late |
 
-On a good day the two look alike, which is why the difference is easy to miss; the first outage or replay shows it.
+On a good day the two look alike; the first outage or replay shows the difference.
+
+> [!WARNING]
+> Windowing on processing time is the most common stream-processing mistake. The dashboard looks right until the first outage, replay or batch of offline phones. Then counts move into the wrong minutes, as the table shows.
 """
 
 [[sections]]
 heading = "Windows"
 body = """
+A window cuts an endless stream into finite pieces you can count. Three shapes cover almost every design:
+
 | Window | Shape | Example |
 |---|---|---|
 | tumbling | fixed, non-overlapping | clicks per ad per minute |
 | sliding (hopping) | fixed length, starting every step | requests in the last 5 minutes, every 10 seconds |
 | session | ends after a gap of inactivity | a user's visit, closed after 30 idle minutes |
 
-Google's **Dataflow model** (Akidau and colleagues, 2015), the basis of Apache Beam and much of Flink's API, splits every streaming computation into four questions:
+Tumbling windows are the default for counts and billing. Google's **Dataflow model** (Akidau and colleagues, 2015), the basis of Apache Beam and much of Flink's API, asks four questions of every streaming computation:
 
-1. **What** is computed: the transformation (count, sum, join).
-2. **Where** in event time: the windows.
-3. **When** in processing time results are emitted: **triggers**, such as "when the watermark passes the end of the window", "every 10 seconds with what we have so far", "again for each late event".
-4. **How** later results relate to earlier ones: **discarding** (each emission is just the new part), **accumulating** (each emission is the total so far, replacing the last), or accumulating and **retracting** (send "remove the old value" before the new one, so downstream sums stay right).
+1. What is computed: the transformation (count, sum, join).
+2. Where in event time: the windows.
+3. When in processing time results are emitted: **triggers**. Examples: when the watermark passes the window's end; every 10 seconds with what has arrived; again for each late event.
+4. How later results relate to earlier ones. The table shows the three modes.
 
-Sliding windows of length L every step S put each event in L / S windows (5 minutes every 10 seconds: 30 windows), which multiplies state and output; session windows merge as events arrive and can grow without bound if a user never goes idle, so cap them.
+| Mode | Each emission | Downstream must |
+|---|---|---|
+| discarding | only the new part | add emissions up |
+| accumulating | the total so far, replacing the last | overwrite the previous value |
+| accumulating and retracting | "remove the old value", then the new total | apply both, so sums stay right |
+
+Pick the mode by what the sink does: an upsert sink wants accumulating results.
+
+### Costs of window shapes
+
+A sliding window of length L every step S puts each event in L / S windows. Five minutes every 10 seconds is 30 windows, which multiplies state and output. Session windows merge as events arrive, and grow without bound if a user never goes idle, so cap them.
 """
 
 [[sections]]
 heading = "Watermarks and late data"
 body = """
-When is the 10:00–10:01 window complete? Events can always arrive late. A **watermark** is the job's assertion "I believe all events up to time T have arrived", typically the largest event time seen minus an allowed lateness. When the watermark passes 10:01, the window fires.
+When is the 10:00–10:01 window complete? Events can always arrive late. A **watermark** is the job's assertion "all events up to time T have probably arrived". It is typically the largest event time seen, minus a bound on **out-of-orderness**. When the watermark passes 10:01, the window fires.
 
-Events behind the watermark are **late**: drop them, send them to a side output, or update the result (allowed lateness: fire again with a correction). The trade-off is latency against completeness.
+Events behind the watermark are late. The job can drop them or send them to a side output. Or it keeps the window open for an **allowed lateness** and fires again with a correction. A later watermark means more complete results, later.
 
-The whole mechanism for tumbling windows:
-
+:::deeper Tumbling windows and a watermark in 40 lines | 2 min
 ```rust title=windows.rs hl=25-28,31-38
 use std::collections::BTreeMap;
 
 /// One-minute tumbling windows on event time, closed by a watermark that trails the largest event time seen.
 pub struct Windows {
     size_ms: u64,
-    lateness_ms: u64,                 // how far the watermark trails the newest event
+    out_of_order_ms: u64,             // how far the watermark trails the newest event
     max_event_ms: u64,                // the largest event time seen so far
     open: BTreeMap<u64, u64>,         // window start -> count
     pub fired: Vec<(u64, u64, u64)>, // (window start, count, processing time when it fired)
@@ -74,12 +93,12 @@ pub struct Windows {
 }
 
 impl Windows {
-    pub fn new(size_ms: u64, lateness_ms: u64) -> Self {
-        Windows { size_ms, lateness_ms, max_event_ms: 0, open: BTreeMap::new(), fired: vec![], late: 0 }
+    pub fn new(size_ms: u64, out_of_order_ms: u64) -> Self {
+        Windows { size_ms, out_of_order_ms, max_event_ms: 0, open: BTreeMap::new(), fired: vec![], late: 0 }
     }
 
     fn watermark(&self) -> u64 {
-        self.max_event_ms.saturating_sub(self.lateness_ms)
+        self.max_event_ms.saturating_sub(self.out_of_order_ms)
     }
 
     /// An event with its event time arrives at processing time `now_ms`.
@@ -102,6 +121,7 @@ impl Windows {
     }
 }
 ```
+:::
 
 Run over the simulated hour, with the watermark trailing the newest event time by different amounts:
 
@@ -113,26 +133,46 @@ Run over the simulated hour, with the watermark trailing the newest event time b
 | 60 s | 16,274 (1.63%) | 0 of 58 | 60.1 s |
 | 600 s | 0 | 49 of 49 | 600.1 s |
 
-Two lessons. A short delay catches the ordinary jitter cheaply (3.3% late at zero, 2% at two seconds); after that, the **long tail** of offline devices dominates, and only waiting as long as the tail (ten minutes here) makes every window exact. No single number is right: pick the watermark for the latency the result needs, and handle what is still late explicitly.
+A short delay catches ordinary jitter cheaply: 3.3% late at zero, 2% at two seconds. After that the long tail of offline devices dominates. Only waiting as long as the tail (ten minutes here) makes every window exact. So pick the watermark for the latency the result needs, and handle what is still late explicitly.
 
 In Flink this is `WatermarkStrategy.forBoundedOutOfOrderness(Duration.ofSeconds(20))` on the source, with `allowedLateness(...)` (zero by default) and `sideOutputLateData(...)` on the window. Two details bite in production:
 
-- **Parallel inputs**: an operator's event time is the **minimum** of its inputs' watermarks, so one slow Kafka partition holds back every window.
-- **Idle inputs**: a partition with no events produces no watermark and stalls the job; Flink's `withIdleness(...)` marks such an input idle so the others can advance.
+- Parallel inputs: an operator's event time is the minimum of its inputs' watermarks, so one slow Kafka partition holds back every window.
+- Idle inputs: a partition with no events produces no watermark and stalls the job. Flink's `withIdleness(...)` marks such an input idle so the others can advance.
+
+> [!ASIDE]
+> FLINK-35886: idleness that was not idle. Flink's idleness timeout kept counting while a source was blocked by backpressure or watermark alignment. Such a source still had records, but was marked idle. The combined watermark moved past its records, and when it resumed they were dropped as "erroneous late data". It affected 1.18.1, 1.19.1 and 1.20.0, and was fixed in 1.19.2, 1.20.1 and 2.0. Idleness trades a stalled job for possible late data, so watch the late-event count.
+
+The figure shows a watermark trailing the newest event. Notice the late event that arrives after its window has already fired.
 """
 
 [[sections]]
 heading = "State and exactly once"
 body = """
-Counting per ad means state per key, kept in the job (Flink keeps it in RocksDB on local disk). On failure the job must restore that state and resume from the matching input offset.
+Correct counts also need state that survives a crash. Counting per ad means state per key, kept in the job (Flink keeps large state in RocksDB on local disk). On failure the job must restore that state and resume from the matching input offset.
 
-- **Checkpoints**: Flink periodically snapshots all operator state consistently with the Kafka offsets (barriers flow through the graph). After a crash it restores the last checkpoint and rereads from those offsets.
-- That gives exactly-once **state**. For exactly-once **output**, the sink must be transactional (Kafka transactions committed with the checkpoint) or **idempotent** (upsert keyed by ad and window, so a replay overwrites with the same value).
+### Exactly-once state
 
-> [!NOTE]
-> End-to-end exactly once is really "effectively once": events may be processed twice, but the results reflect each exactly once.
+Flink periodically snapshots all operator state together with the Kafka offsets. After a crash it restores the last checkpoint and rereads from those offsets. That gives exactly-once state, not yet exactly-once output.
 
-How the snapshot stays consistent without stopping the stream (Flink's design, after Chandy and Lamport's 1985 snapshot algorithm):
+### Exactly-once output
+
+The output needs a sink that is **idempotent** or **transactional**. An idempotent upsert keyed by ad and window writes the same value on replay. Flink's transactional Kafka sink writes each checkpoint's records in one Kafka transaction, committed when the checkpoint completes.
+
+The transactional sink has three costs:
+
+- Output becomes visible only once per checkpoint interval.
+- Consumers must read with `isolation.level=read_committed`, or they still see duplicates.
+- The Kafka transaction timeout must exceed the longest checkpoint plus restart. Otherwise Kafka aborts the open transaction, and its data is lost.
+
+> [!WARNING]
+> A plain `INSERT` sink undoes exactly-once. Flink's state is exact, but a restart replays records since the last checkpoint, and each replayed record inserts again. Upsert by a deterministic key, such as (ad, window start).
+
+End-to-end exactly once means "effectively once": events may be processed twice, but the results reflect each one once.
+
+### How a checkpoint stays consistent
+
+Flink snapshots a running job without stopping the stream, after Chandy and Lamport's 1985 snapshot algorithm:
 
 :::steps A checkpoint barrier flows through the job
 - source | records the Kafka offsets, injects barrier n | Everything before the barrier belongs to snapshot n, everything after to n + 1.
@@ -142,59 +182,102 @@ How the snapshot stays consistent without stopping the stream (Flink's design, a
 - job manager | every task acknowledged n | Snapshot n is complete; transactional sinks now commit. On a crash, everything restarts from snapshot n.
 :::
 
-**Unaligned checkpoints** let barriers overtake buffered records and store those records in the snapshot instead, so a backed-up job can still checkpoint quickly. **State backends**: a heap backend keeps state as objects in memory (fast, limited by memory); the RocksDB backend keeps it on local disk (state far larger than memory, slower per access) and can take incremental checkpoints.
+It is safe because every record is on exactly one side of barrier n. **Unaligned checkpoints** let barriers overtake buffered records and store those records in the snapshot, so a backed-up job can still checkpoint quickly.
+
+Where the state lives sets its size limit. The table compares Flink's two state backends.
+
+| State backend | Keeps state | Good for | Cost |
+|---|---|---|---|
+| heap | as objects in memory | small state, fastest access | limited by memory |
+| RocksDB | on local disk | state far larger than memory; incremental checkpoints | slower per access (serialisation) |
+
+Choose RocksDB when per-key state could outgrow the task's memory.
 """
 
 [[sections]]
 heading = "Architectures"
 body = """
-- **Lambda**: a stream layer for fast approximate results plus a batch layer that recomputes exact results from the raw log; two code paths to keep in sync.
-- **Kappa**: only a stream; to fix or change logic, replay the log (Kafka with long retention, or the data lake) through a new version of the job.
-- Tools: **Flink** (event time, large state, exactly once), **Kafka Streams** (a library inside your service), Spark Structured Streaming (micro-batches).
+Two architectures put a stream in production; they differ in how you fix a bug in past results.
 
-> [!INTERVIEW]
-> Say event time, the window type, the watermark and what happens to late events, where state lives, and how the sink makes replays harmless.
+- **Lambda**: a stream layer for fast approximate results, plus a batch layer that recomputes exact results from the raw log. Two code paths must stay in sync.
+- **Kappa**: only a stream. To fix or change logic, replay the log (Kafka with long retention, or the data lake) through a new version of the job.
+
+Three tools cover most designs. Flink brings event time, large state and exactly once. Kafka Streams is a library inside your service. Spark Structured Streaming runs micro-batches.
+
+### Start simpler
+
+A batch job every N minutes over the raw events is cheaper to build and run. It is exact by construction, and a rerun fixes any bug. Move to a stream processor when results must be fresher than the batch interval, or when one batch no longer finishes within it. Each row of the table names the simplest choice and what outgrows it.
+
+| Need | Simplest that works | Move up when |
+|---|---|---|
+| hourly or daily reports | a scheduled batch over the raw log | someone needs the number within minutes |
+| a live dashboard, minutes old | micro-batches (Spark Structured Streaming) or Kafka Streams | per-key state outgrows one service, or event time and late data matter |
+| per-second results, large state, exactly once | Flink with checkpoints and an idempotent sink | |
+
+Even with a stream, money needs the batch too. If the numbers bill money, keep the raw events and run a batch job that recomputes the exact totals. The stream serves the live view; the batch settles the bill.
+
+Kappa rests on a log partitioned by key, where each consumer reads at its own offset. The figure shows it: a new job version can start at offset 0 and replay everything.
 """
 
 [[sections]]
 heading = "In the interview"
 body = """
-For an ad click aggregator, a metrics pipeline or a leaderboard, say in order:
+Raise stream processing when the prompt asks for counts, rankings or alerts within seconds or minutes. For an ad click aggregator, a metrics pipeline or a leaderboard, say in order:
 
-1. **The log**: events land in Kafka, partitioned by the key you aggregate on (ad id), with enough retention to replay.
-2. **Time**: event time from the client, a watermark with a stated lateness, and what happens to late events (a side output reconciled hourly).
-3. **Windows and triggers**: tumbling one-minute windows that fire at the watermark, and maybe early results every few seconds for a live dashboard.
-4. **State and recovery**: per-key state in RocksDB, checkpoints every minute, restart from the last checkpoint.
-5. **The sink**: idempotent upserts keyed by (ad, window) or a transactional sink, so a replay cannot double count.
-6. **Hot keys**: a viral ad sends one key to one task; pre-aggregate with a random suffix, then combine.
+1. The log: events land in Kafka, partitioned by the key you aggregate on (ad id), with enough retention to replay.
+2. Time: event time from the client, a watermark with a stated lateness, and what happens to late events (a side output reconciled hourly).
+3. Windows and triggers: tumbling one-minute windows that fire at the watermark, and maybe early results every few seconds for a live dashboard.
+4. State and recovery: per-key state in RocksDB, checkpoints every minute, restart from the last checkpoint.
+5. The sink: idempotent upserts keyed by (ad, window) or a transactional sink, so a replay cannot double count.
+6. Hot keys: a viral ad sends one key to one task; pre-aggregate with a random suffix, then combine.
 
-> [!TIP]
-> If the numbers bill money, also keep the raw events and run a batch job that recomputes the exact totals; the stream serves the live view, the batch settles the bill.
+Then name the failures the interviewer will push on. The table gives four, with their handling.
+
+| Failure | What happens | Handling |
+|---|---|---|
+| the job is down for 10 minutes | events queue in Kafka | restore the last checkpoint and reread from its offsets; event-time windows stay right |
+| one Kafka partition stops receiving events | the minimum watermark stops, so no window fires | `withIdleness(...)`, and alert on late-event counts |
+| a viral ad | one task gets most events and lags, holding back the watermark | split the key with a random suffix, then combine the partial counts |
+| a checkpoint takes longer than the Kafka transaction timeout | Kafka aborts the open transaction; its records are lost | a timeout above the longest checkpoint plus restart |
+
+Each handling is a configuration or a key choice, so state it before you are asked.
+
+> [!INTERVIEW]
+> "Clicks go to Kafka keyed by ad. Flink counts one-minute event-time windows with a two-minute watermark, sends later clicks to a side output, checkpoints every minute, and upserts by (ad, window), so a replay rewrites the same rows."
+
+The probe that separates levels is "the job restarts: are the counts still right?". A mid-level answer stops at "Kafka keeps the events". A senior answer adds checkpoints with offsets and an idempotent sink. A staff answer adds idle partitions, hot keys, transaction timeouts, and a batch recount for billing.
+
+Two more probes come up often:
+
+- "Why not window on the server's arrival time?" An outage or a replay moves clicks into the wrong minutes. The 10-minute outage above showed zero, then 11 times the normal count.
+- "How late can a click be?" Set the watermark for the latency the result needs, here two minutes. Send later clicks to a side output and reconcile them.
+
+When not to use a stream processor: hourly or daily numbers, where a batch job every N minutes is exact and cheaper. Do not add Flink for a dashboard nobody reads within the hour.
 """
 
 [[checks]]
 prompt = "Why do billing counts use event time rather than processing time?"
-answer = "Processing time depends on when events happen to reach the job: delays, offline devices and replays after a failure would move clicks into different windows and change the counts. Event time assigns each click to the window it happened in, so results are reproducible."
+answer = "Processing time depends on when events happen to reach the job. Delays, offline devices and replays after a failure move clicks into different windows and change the counts. Event time assigns each click to the window it happened in, so results are reproducible."
 
 [[checks]]
 prompt = "The watermark is set to the maximum event time minus 2 minutes. A click from 10:00:30 arrives when the watermark is 10:03. What happens to it, and what are the options?"
-answer = "It is late: the 10:00–10:01 window has already fired. The job can drop it, route it to a side output for later reconciliation, or, with allowed lateness configured, update the window's result and emit a correction."
+answer = "It is late: the 10:00–10:01 window has already fired. The job can drop it, or route it to a side output for later reconciliation. With allowed lateness configured, it can update the window's result and emit a correction."
 
 [[checks]]
 prompt = "A Flink job restores from a checkpoint and reprocesses five minutes of clicks. How do you keep the counts in the database from being doubled?"
-answer = "Make the sink idempotent: write each window's count as an upsert keyed by (ad, window start), so a replay overwrites with the same value; or use a transactional sink committed together with the checkpoint."
+answer = "Make the sink idempotent: write each window's count as an upsert keyed by (ad, window start). A replay then overwrites with the same value. Or use a transactional sink committed together with the checkpoint."
 
 [[checks]]
 prompt = "One of a job's 32 Kafka partitions stops receiving events. Every window stops firing. Why, and what is the fix?"
-answer = "An operator's event time is the minimum of the watermarks of its inputs, and an input with no events never advances its watermark, so it holds the minimum back for all windows. Mark idle inputs (Flink's withIdleness) so they are ignored until events return, or make sure every partition receives regular events."
+answer = "An operator's event time is the minimum of its inputs' watermarks. An input with no events never advances its watermark, so it holds the minimum back for all windows. Mark idle inputs (Flink's withIdleness) so they are ignored until events return, or make sure every partition receives regular events."
 
 [[checks]]
 prompt = "Making the watermark trail by 10 seconds instead of 0 cut late events from 3.3% to 1.8%, but 60 seconds still left 1.6% late. What does that tell you, and how do you design around it?"
-answer = "Most lateness is ordinary jitter that a few seconds absorb; the rest is a long tail (offline devices) that only a very long wait would cover, at the cost of delaying every result. Pick the watermark for the latency the result needs, and handle the tail explicitly: a side output reconciled later, allowed lateness that emits corrections, or a batch job that recomputes exact totals."
+answer = "Most lateness is ordinary jitter that a few seconds absorb. The rest is a long tail (offline devices) that only a very long wait would cover, delaying every result. Pick the watermark for the latency the result needs. Then handle the tail explicitly: a side output reconciled later, allowed lateness that emits corrections, or a batch recount."
 
 [[checks]]
 prompt = "How does a Flink checkpoint get a consistent snapshot of state across many operators without pausing the whole stream?"
-answer = "Sources record their input offsets and inject a numbered barrier into the stream. Each operator, once the barrier has arrived on all its inputs, snapshots its state asynchronously and forwards the barrier; when every task has acknowledged, the checkpoint is complete. Records before the barrier are in the snapshot and records after are not, so restoring the snapshot and rereading from the recorded offsets processes every record's effect on state exactly once."
+answer = "Sources record their input offsets and inject a numbered barrier into the stream. Once the barrier has arrived on all its inputs, each operator snapshots its state asynchronously and forwards the barrier. When every task has acknowledged, the checkpoint is complete. Records before the barrier are in the snapshot, and records after are not. So restoring the snapshot and rereading from the recorded offsets applies every record's effect on state exactly once."
 
 [[terms]]
 term = "Event time"
@@ -293,6 +376,18 @@ url = "https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/statef
 note = "barriers, aligned and unaligned checkpoints, state backends"
 
 [[sources]]
+title = "Apache Flink: Kafka connector"
+kind = "docs"
+url = "https://nightlies.apache.org/flink/flink-docs-stable/docs/connectors/datastream/kafka/"
+note = "exactly-once KafkaSink: transactions committed on checkpoint, consumer isolation.level, transaction timeout"
+
+[[sources]]
+title = "Apache Flink: FLINK-35886, incorrect watermark idleness timeout accounting"
+kind = "docs"
+url = "https://issues.apache.org/jira/browse/FLINK-35886"
+note = "blocked sources marked idle; records dropped as late; fixed in 1.19.2, 1.20.1, 2.0"
+
+[[sources]]
 title = "Kreps: Questioning the Lambda architecture (2014)"
 kind = "article"
 url = "https://www.oreilly.com/radar/questioning-the-lambda-architecture/"
@@ -300,4 +395,9 @@ url = "https://www.oreilly.com/radar/questioning-the-lambda-architecture/"
 [[figures]]
 name = "watermark"
 after = "Watermarks and late data"
-caption = "Events arrive out of order; a window fires when the watermark passes its end, and an event behind the watermark is late."
+caption = "A window fires when the watermark passes its end; events behind it are late."
+
+[[figures]]
+name = "kafka-log"
+after = "Architectures"
+caption = "Producers append to each partition; consumers read at their own offsets."

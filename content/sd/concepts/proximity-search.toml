@@ -3,7 +3,7 @@ group = "advanced"
 order = 1
 minutes = 18
 lede = "Finding what is near a point, fast: drivers within 2 km, restaurants in view. An ordinary index on latitude and longitude cannot do it, so space is cut into cells that an index can."
-say = "Drivers report their location every few seconds into Redis GEO keyed by city; a rider's request queries the nearby cells, and the matcher ranks the few hundred candidates."
+say = "Drivers report their location every few seconds into Redis GEO, keyed by city. A rider's request queries the nearby cells, and the matcher ranks the few hundred candidates."
 related = ["redis", "sharding", "indexes", "postgres", "elasticsearch"]
 
 summary = [
@@ -17,15 +17,22 @@ summary = [
 [[sections]]
 heading = "Why a normal index fails"
 body = """
-An index on `(lat, lng)` sorts by latitude first, so "within 2 km" becomes a range on latitude that still scans every longitude in that band. Two ranges cannot use one B-tree well. The fix is to turn two dimensions into one key that keeps nearby points near each other.
+This is the central deep dive of "Yelp / nearby places", "find nearby friends" and "Uber matching". The interviewer expects four things:
 
-**Measured** on Postgres 18 with a million random places in a 1° × 1° square around 38.5° N, finding the 1,588 places in a box about 2 km across:
+- why a plain index fails
+- a cell scheme, with the cell size picked from the radius
+- the neighbouring cells searched too
+- separate answers for static places and moving drivers
+
+An index on `(lat, lng)` sorts by latitude first. So "within 2 km" becomes a latitude range that still scans every longitude in that band. The fix is a key or an index that keeps nearby points near each other in both dimensions.
+
+Measured on Postgres 18 with a million random places in a 1° × 1° square around 38.5° N. The query finds the 1,588 places in a box about 2 km across:
 
 | Index | Pages read | What it did |
 |---|---|---|
-| B-tree on `(lat, lng)` | 144 | walked every entry in the latitude band (about 36,000 places) and discarded those outside the longitude range |
+| B-tree on `(lat, lng)` | 144 | walked all 36,000 entries in the latitude band |
 | B-tree, then fetching the rows | 1,592 | the same, plus one table page per matching row |
-| GiST on a `point` column | **30** | descended only into index pages whose bounding boxes overlap the query box |
+| GiST on a `point` column | 30 | entered only boxes that overlap the query |
 
 The B-tree's cost grows with the width of the whole latitude band, not with the answer; the spatial index's cost grows with the answer. The same GiST index also answers **nearest neighbours**: `ORDER BY p <-> point(-122.0, 38.5) LIMIT 10` read 19 pages.
 """
@@ -33,13 +40,12 @@ The B-tree's cost grows with the width of the whole latitude band, not with the 
 [[sections]]
 heading = "Geohash"
 body = """
-Split the world into a grid, then each cell into 32, again and again; each level adds a base-32 character. `9q8yy` is a few km across; points that share a prefix are close. Store the geohash as a string and a **prefix range scan** finds a cell.
+Gustavo Niemeyer's geohash (2008) halves the longitude range, then the latitude range, alternately. Each choice is one bit, and every five bits become one base-32 character. Each character divides a cell into 32: `9q8yy` is about 5 km across, and points that share a prefix are close. Stored as a string, a cell is a **prefix range scan** in any database.
 
 > [!WARNING]
 > Two points can be a metre apart on either side of a cell edge and share no prefix. Always search the cell **and its 8 neighbours**.
 
-Gustavo Niemeyer's geohash (2008) alternates bits: the first halves the longitude range, the next the latitude range, and so on; every five bits become one character.
-
+:::deeper Geohash encoding in code | 1 min
 ```rust title=geohash.rs hl=10-19
 const BASE32: &[u8] = b"0123456789bcdefghjkmnpqrstuvwxyz";
 
@@ -69,6 +75,7 @@ pub fn geohash(lat: f64, lng: f64, chars: usize) -> String {
     out
 }
 ```
+:::
 
 San Francisco (37.7749, −122.4194) encodes as `9q8yyk8yt`. Cell sizes, computed from the bit counts on a 6,371 km sphere:
 
@@ -82,8 +89,18 @@ San Francisco (37.7749, −122.4194) encodes as `9q8yyk8yt`. Cell sizes, compute
 
 Cells shrink in width towards the poles, because a degree of longitude does; pick the precision for the latitudes you serve.
 
-**The edge problem, measured.** Two points 1.11 m apart on either side of the equator encode as `7zzxux` and `ebp8h8`: not one shared character. With a million points indexed by 5-character cell, 1,000 searches of 2 km:
+### The edge problem, measured
 
+Two points 1.11 m apart on either side of the equator encode as `7zzxux` and `ebp8h8`: not one shared character. With a million points indexed by 5-character cell, 1,000 searches of 2 km:
+
+| Search | Result |
+|---|---|
+| own cell and its 8 neighbours, filtered by distance | matched a full scan; ~17,400 checked per ~1,300 found |
+| own cell only | **missed 37%** of the points within 2 km |
+
+The cell must be at least as large as the radius in both directions, so the nine cells always cover the circle. The exact distance filter then removes the corners.
+
+:::deeper The neighbour search in code | 1 min
 ```rust title=nearby.rs
 use std::collections::HashMap;
 
@@ -120,32 +137,23 @@ pub fn nearby(index: &HashMap<String, Vec<(f64, f64)>>, chars: usize, centre: (f
     (found, candidates.len())
 }
 ```
-
-| Search | Result |
-|---|---|
-| own cell and its 8 neighbours, filtered by distance | matched a full scan every time; about **17,400 candidates** checked to find about 1,300 points, against 1,000,000 |
-| own cell only | **missed 37%** of the points within 2 km |
-
-The cell must be at least as large as the radius in both directions, so the nine cells always cover the circle; then the exact distance filter removes the corners.
+:::
 """
 
 [[sections]]
 heading = "Quadtree, S2 and H3"
 body = """
-| Structure | Idea | Good for |
-|---|---|---|
-| Quadtree | split a square into 4 until each holds ≤ N points | uneven density (cities vs ocean), in memory |
-| S2 (Google) | cells on a cube projected onto the sphere, as 64-bit ids | precise coverings of any shape |
-| H3 (Uber) | hexagons at many resolutions | equal-distance neighbours, ride-hailing |
-| Geohash | base-32 string per grid cell | simple, works in any database or Redis |
+Geohash is one of five ways to cut space into cells or boxes. Read the table by the "Pick it for" column:
 
-**Quadtrees** (Finkel and Bentley, 1974) split only where the points are: a cell over a city centre divides many times, a cell over the ocean never does, so every leaf holds about the same number of points. They live in memory and need rebalancing as points move.
+| Structure | Idea | Pick it for | Cost |
+|---|---|---|---|
+| Geohash | base-32 string per grid cell | the simplest answer; works in any database or Redis | fixed cell sizes; cells narrow towards the poles |
+| Quadtree (Finkel and Bentley, 1974) | split a square into 4 until each holds ≤ N points | uneven density: a city cell divides many times, the ocean never | lives in memory; rebalanced as points move |
+| R-tree (Guttman, 1984) | nearby objects under bounding rectangles, a B-tree of boxes | shapes as well as points (roads, zones); Postgres GiST and PostGIS build on it | a database index, not a key you can shard by |
+| S2 (Google) | a quadtree on each cube face, cells on a Hilbert curve | covering a shape with a few 64-bit id ranges | square cells: corner neighbours sit further away |
+| H3 (Uber) | hexagons on an icosahedron, 7 times more per level | equal-distance neighbours: rings, smoothing prices | parent-child nesting is approximate |
 
-**R-trees** (Guttman, 1984) group nearby objects under bounding rectangles, level by level, like a B-tree of boxes. They index shapes as well as points (roads, delivery zones), and they are what spatial databases build on: the Postgres GiST index measured above, and PostGIS's indexes on top of it.
-
-**S2** projects the sphere onto the **six faces of a cube**, divides each face into a quadtree of cells up to **level 30**, and numbers the cells along a **Hilbert curve**, so a cell is one 64-bit integer and nearby cells usually have nearby numbers. Each cell splits exactly into four children (aperture 4), so a region can be covered by a handful of cells of mixed sizes, each one integer range to scan.
-
-**H3** tiles the sphere with **hexagons** on the faces of an icosahedron. Each resolution has about seven times as many cells as the one above (aperture 7); its documentation lists 16 resolutions, 0 to 15, with exactly 12 pentagons at each:
+S2 projects the six cube faces onto the sphere and divides each to level 30. Its cells split exactly into four children, so a region becomes a handful of integer ranges to scan. H3 has 16 resolutions, 0 to 15, with exactly 12 pentagons at each:
 
 | H3 resolution | Cells | Average hexagon area |
 |---|---|---|
@@ -153,69 +161,105 @@ body = """
 | 7 | 98,825,162 | 5.16 km² |
 | 9 | 4,842,432,842 | 0.105 km² |
 
-A hexagon has **one kind of neighbour**, six of them at the same distance; a square has four edge neighbours and four corner neighbours further away. That makes hexagons better for "rings of cells around a point" and for smoothing values over neighbours (demand, prices). The cost: a hexagon does not split exactly into seven children, so H3's hierarchy is approximate, where S2's and geohash's are exact.
+A hexagon has **one kind of neighbour**, six at the same distance; a square has four edge and four corner neighbours further away. The cost: a hexagon does not split exactly into seven children, so H3's hierarchy is approximate, where S2's and geohash's are exact.
 """
 
 [[sections]]
 heading = "In the database you already have"
 body = """
+You rarely need a new system: three common stores already answer radius queries.
+
 | Store | Index | Query |
 |---|---|---|
 | Postgres | GiST on `point` (built in), or PostGIS `geography` with GiST | `p <@ box(...)`, `ORDER BY p <-> point LIMIT k`; PostGIS adds `ST_DWithin` in metres |
 | Redis | GEO commands: a 52-bit geohash as the score of a **sorted set** | `GEOADD`, `GEOSEARCH key FROMLONLAT lng lat BYRADIUS 2 km` |
 | any key-value store | a cell id (geohash, S2, H3) as part of the key | range scans per cell, then filter |
 
-Redis documents its own design: latitude and longitude bits are interleaved into a 52-bit integer, which a sorted set's double score holds exactly; a radius query checks the **1 + 8 areas** covering the shape and discards what falls outside. Distances use the haversine formula on a sphere, which Redis says can be off by up to 0.5%; the poles beyond ±85.05° cannot be indexed.
+Redis interleaves latitude and longitude bits into a 52-bit integer, which a sorted set's double score holds exactly. A radius query checks the **1 + 8 areas** covering the shape and discards what falls outside. Distances use the haversine formula on a sphere, off by up to 0.5%. Latitudes beyond ±85.05° cannot be indexed.
 
 > [!TIP]
-> For points of interest that rarely move (restaurants, stores), a spatial index in the main database is usually enough. Reach for an in-memory structure when positions change every few seconds.
+> Start with the database you have. For places that rarely move (restaurants, stores), a GiST index in Postgres is enough: 30 pages per 2 km query above. Revisit when positions change every few seconds, which is a write rate no table should take (next section).
 """
 
 [[sections]]
 heading = "Moving objects"
 body = """
-Drivers update every few seconds: millions of writes a second. Keep current locations in memory (Redis GEO, sharded by region), not in a durable database; write the trip history asynchronously. Query the candidate cells, then compute exact distances and filter.
+Five million active drivers reporting every four seconds is **1.25 million position updates a second**. Each update overwrites one driver's position. Nothing needs a transaction, and a lost update is replaced four seconds later. So keep current positions in memory (Redis GEO, sharded by region), and write history asynchronously.
 
-The numbers decide the design. Five million active drivers reporting every four seconds is 1.25 million position updates a second. Each update **overwrites** one driver's position; nothing needs a transaction, and a lost update is replaced four seconds later.
+- Shard by region (a city, or a coarse cell id), so a rider's search touches one shard. Split a dense city across several shards.
+- Expire positions that stop updating, with a TTL or a timestamp, so searches never return a driver who went offline.
+- Index cells, not coordinates: re-file a driver only when its cell changes, not on every update.
+- Rank after the search: the cell query returns a few hundred candidates. The matcher scores them by time of arrival on the road network, not straight-line distance.
+- History goes to a log (Kafka), then to cheap storage for analytics and billing, in batches.
 
-- **Shard by region** (a city, or a coarse cell id), so a rider's search touches one shard, and pick shards so a dense city is split across several.
-- **Expire** positions that stop updating (a driver who went offline) with a TTL or by timestamp, so searches never return stale drivers.
-- **Index cells, not coordinates**: re-file a driver only when its cell changes, not on every update.
-- **Rank after the search**: the cell query returns a few hundred candidates; the matcher then scores them by estimated time of arrival on the road network, not straight-line distance.
-- **History** goes to a log (Kafka) and on to cheap storage for analytics and billing, in batches.
+:::steps A rider asks for a car
+- rider app | sends its position and "find a car" | The request goes to the matching service for that city.
+- matcher | runs GEOSEARCH for 3 km on the city's shard | The cell and its 8 neighbours return a few hundred drivers.
+- matcher | drops drivers whose position is older than a few seconds | A stale position means the driver may be offline.
+- routing service | estimates time of arrival for each candidate | Road distance, not a straight line, decides the order.
+- matcher | offers the trip to the best driver | If the driver declines, the next candidate gets it.
+:::
+
+Three failures come up in every ride-hailing deep dive:
+
+| Failure | What happens | Handling |
+|---|---|---|
+| a hot city (New Year's Eve in one district) | one shard takes most of the updates and searches | split the city by finer cells across shards; route by cell id |
+| a location shard restarts empty | searches in that region find no drivers | drivers re-report within four seconds and refill it; the matcher retries |
+| a driver stops reporting (tunnel, app killed) | the driver keeps appearing in searches | expire positions by TTL; check the timestamp before offering a trip |
+
+All three are survivable because positions are soft state: drivers re-report every four seconds.
+
+> [!ASIDE]
+> Uber open-sourced **H3** in 2018. It needed a grid for pricing and dispatch that did not depend on postal zones or hand-drawn areas. Uber says it calculates surge pricing "by measuring supply and demand in hexagons in each city". It chose hexagons because every neighbour sits at the same distance from the centre.
 """
 
 [[sections]]
 heading = "In the interview"
 body = """
-1. **Say why a plain index fails** (one dimension at a time) and name the cell scheme you use.
-2. **Pick the cell size from the radius**, search the cell and its neighbours, filter by exact distance.
-3. **Static or moving?** Static: a spatial index in the database. Moving: in memory, sharded by region, history written asynchronously.
-4. **Density**: say what happens in Manhattan versus the countryside (adaptive cells, or more shards for dense regions).
+Raise proximity search as soon as a requirement says "near me", "within 2 km" or "closest driver". Then say four things:
+
+1. Why a plain index fails: it narrows one dimension at a time. Name the cell scheme you use.
+2. The cell size, picked from the radius. Search the cell and its 8 neighbours, then filter by exact distance.
+3. Static or moving. Static places get a spatial index in the database. Moving drivers live in memory, sharded by region, with history written asynchronously.
+4. Density: Manhattan needs finer cells or more shards than the countryside.
 
 > [!INTERVIEW]
-> "Restaurants live in Postgres with a GiST index and are cached by geohash-6 cell. Drivers are in Redis GEO per city; a rider's request runs GEOSEARCH for 3 km, gets a few hundred drivers, and the matcher ranks them by ETA from the routing service."
+> "Restaurants live in Postgres with a GiST index and are cached by geohash-6 cell. Drivers are in Redis GEO per city. A rider's request runs GEOSEARCH for 3 km and gets a few hundred drivers. The matcher ranks them by ETA from the routing service."
+
+The probe that separates levels: "a point sits across a cell edge". A mid-level answer searches the neighbours. A senior answer sizes the cell from the radius and filters by exact distance. A staff answer also handles density: adaptive cells or finer shards for Manhattan, and what happens when a shard is hot or restarts.
+
+Expect these follow-up questions:
+
+- "Why not a B-tree on latitude and longitude?" It can use only the latitude range, so it scanned 36,000 entries for 1,588 answers. A GiST index read 30 pages.
+- "Why hexagons?" All six neighbours sit at the same distance from the centre. That makes rings and smoothing even, at the cost of an approximate hierarchy.
+- "How many writes, and where?" Five million drivers every four seconds is 1.25 million a second. They go to sharded in-memory GEO keys, never to the main database.
+
+> [!WARNING]
+> The common mistake is storing driver positions in the main database: 1.25 million writes a second of data that is stale in four seconds.
+
+Do not build a cell index for a few thousand static places: one Postgres table with a GiST index answers in 30 page reads. Reach for Redis GEO and sharding only when positions change every few seconds.
 """
 
 [[checks]]
 prompt = "Why search the 8 neighbouring geohash cells as well as the user's own?"
-answer = "A nearby point can sit just across a cell boundary and share no prefix with the user's cell; searching the neighbours covers every point within the cell's width."
+answer = "A nearby point can sit just across a cell boundary and share no prefix with the user's cell. Searching the neighbours covers every point within the cell's width."
 
 [[checks]]
 prompt = "Five million drivers report their location every four seconds. Where do those writes go?"
-answer = "About 1.25M writes a second: into an in-memory geospatial index (Redis GEO or a custom grid) sharded by region, overwriting each driver's last position; durable history is written asynchronously in batches."
+answer = "About 1.25M writes a second. They go to an in-memory geospatial index (Redis GEO or a custom grid), sharded by region, each overwriting a driver's last position. Durable history is written asynchronously in batches."
 
 [[checks]]
 prompt = "Which geohash precision would you use to find places within 2 km, and why not a finer one?"
-answer = "One whose cells are at least 2 km in both directions at your latitudes, so the cell and its 8 neighbours always cover the circle: 5 characters (about 4.9 km tall, 3.8 km wide at 38° N). A finer precision such as 6 (about 611 m by 1 km) would need many more than nine cells to cover a 2 km circle; a coarser one checks many more candidates. Either way, filter the candidates by exact distance."
+answer = "Pick cells at least 2 km in both directions at your latitudes, so the cell and its 8 neighbours always cover the circle. That is 5 characters: about 4.9 km tall and 3.8 km wide at 38° N. A finer precision such as 6 (about 611 m by 1 km) needs many more than nine cells for a 2 km circle. A coarser one checks many more candidates. Either way, filter the candidates by exact distance."
 
 [[checks]]
 prompt = "A B-tree index on (lat, lng) makes a 2 km box query read 144 index pages, a GiST index 30. Explain the difference."
-answer = "The B-tree is sorted by latitude first, so it can only use the latitude range: it walks every entry in that band across the full longitude span (about 36,000 places for 1,588 answers) and filters the rest. The GiST index groups points under bounding boxes in both dimensions and only descends into boxes that overlap the query, so its work tracks the size of the answer."
+answer = "The B-tree is sorted by latitude first, so it can only use the latitude range. It walks every entry in that band across the full longitude span: about 36,000 places for 1,588 answers. The GiST index groups points under bounding boxes in both dimensions. It descends only into boxes that overlap the query, so its work tracks the size of the answer."
 
 [[checks]]
 prompt = "Why does Uber's H3 use hexagons rather than squares?"
-answer = "A hexagon's six neighbours all share an edge and sit at the same distance from its centre, while a square has edge neighbours and corner neighbours at different distances. That makes rings of cells around a point and smoothing values over neighbours (demand, prices) simpler and more even. The cost is that hexagons do not divide exactly into smaller hexagons, so H3's parent-child hierarchy is approximate."
+answer = "A hexagon's six neighbours all share an edge and sit at the same distance from its centre. A square has edge neighbours and corner neighbours at different distances. That makes rings of cells around a point and smoothing values over neighbours (demand, prices) simpler and more even. The cost is that hexagons do not divide exactly into smaller hexagons, so H3's parent-child hierarchy is approximate."
 
 [[terms]]
 term = "Spatial index"
@@ -273,6 +317,12 @@ note = "52-bit interleaved geohash in a sorted set, 1 + 8 areas, 0.5% error"
 title = "Redis: GEOSEARCH"
 kind = "docs"
 url = "https://redis.io/docs/latest/commands/geosearch/"
+
+[[sources]]
+title = "Uber: H3, Uber's hexagonal hierarchical spatial index (2018)"
+kind = "article"
+url = "https://www.uber.com/blog/h3/"
+note = "why Uber built H3; surge pricing measured in hexagons"
 
 [[sources]]
 title = "H3: overview of the indexing system"

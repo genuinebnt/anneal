@@ -2,7 +2,7 @@ title = "News feed"
 kind = "hld"
 order = 3
 minutes = 45
-prompt = "Design the home feed of a social network: users follow others, post, and see a feed of recent posts from the people they follow, newest first."
+prompt = "Design the home feed of a social network. Users follow others and post. Each user sees recent posts from the people they follow, newest first."
 uses = ["delivery-framework", "estimation", "caching", "sharding", "scaling-reads", "scaling-writes", "queues-and-streams", "api-styles"]
 companies = ["Meta", "LinkedIn", "X", "Instagram"]
 hints = [
@@ -16,36 +16,45 @@ name = "Requirements"
 minutes = 5
 prompt = "Functional requirements, measurable non-functional ones, and the estimate that drives the design."
 reference = """
+A feed is a read-heavy product with one skewed write path, and the requirements should surface both facts.
+
 **Functional**:
 
-1. Users can **post** (text, optionally media).
-2. Users can **follow and unfollow** others (one-way, as on X or Instagram).
-3. Users see a **home feed** of posts from people they follow, **newest first**, and can scroll back page by page.
-
-Out of scope unless asked: ranking by relevance (say it would reuse the same candidates), likes and comments, notifications, search.
+1. Users can post text, optionally with media.
+2. Users can follow and unfollow other users, one-way as on X or Instagram.
+3. Users can see a home feed of followed users' posts, newest first.
+4. Users can page back through the feed while new posts arrive on top.
 
 **Non-functional**:
 
 | Requirement | Target |
 |---|---|
 | Feed load | under 200 ms p99 for the first page |
-| Freshness | a new post reaches followers' feeds within ~5 s; **eventual consistency is fine** (nobody can tell if a friend's post appears 3 s late) |
-| Availability | the feed is the product: favour availability over consistency |
-| Scale | 500M daily active users (assumption) |
+| Freshness | a new post visible to followers within 5 s p99 |
+| Consistency | eventual; a post may appear seconds late |
+| Availability | 99.99%; availability over consistency |
+| Scale | 500M daily users; a few authors with 50M+ followers |
 
-**Estimate** (assumptions labelled):
+**Below the line**:
+
+Park relevance ranking, likes, comments, notifications, search and private accounts. Ranking would score the same candidates this design produces, so it changes nothing below it.
+
+Each line of the estimate feeds a later decision.
 
 ```text
 feed reads   500M DAU × 10 opens a day / 86,400 s ≈ 58,000/s (×2 at peak ≈ 116,000/s)
-posts        10% of DAU post once a day            ≈ 580/s
+posts        10% of DAU post once a day            ≈ 580/s (writes)
 fan-out      50M posts/day × 200 followers on average = 10B feed inserts/day ≈ 116,000/s
-skew         a few accounts have 50M+ followers
+post storage 50M posts/day × ~1 KB (text, ids, metadata) ≈ 50 GB/day ≈ 18 TB/year; media in object storage
+peak egress  116,000 pages/s × 20 posts × ~1 KB ≈ 2.3 GB/s ≈ 19 Gbit/s (text only)
+cache hits   post cache at 99% → the posts DB serves 116,000 × 20 × 1% ≈ 23,000 rows/s
+             at 90% it would be 232,000 rows/s: the hit ratio sizes the database
 ```
 
-What it decides: reads outnumber posts **100 to 1**, so precomputing feeds pays; but the follower distribution is a power law, so the average (200) hides authors whose one post is 50 million inserts. Both facts must be on the board before the design.
+Reads outnumber posts 100 to 1, so precomputing feeds pays for itself. Followers follow a power law, though, and the average of 200 hides authors whose one post means 50M inserts.
 
 > [!INTERVIEW]
-> "Feeds are read a hundred times more than posts are written, so I'll precompute them at write time, except for the very large accounts, which I'll come back to."
+> Open with the ratio: "Feeds are read 100 times more often than posts are written, so I'll precompute them. The largest accounts get special handling, which I'll come back to."
 """
 [[steps.points]]
 id = "req-core"
@@ -59,20 +68,26 @@ level = "senior"
 id = "req-skew"
 text = "Read-heavy ratio and the celebrity follower skew identified up front"
 level = "senior"
+[[steps.points]]
+id = "req-below-line"
+text = "Out of scope named (ranking, likes, comments), with ranking reusing the same candidates"
+level = "mid"
 
 [[steps]]
 name = "Core entities"
 minutes = 2
 prompt = "Name the things the system stores."
 reference = """
-| Entity | Fields | Keyed for |
-|---|---|---|
-| `User` | id, name, avatar, follower count, `is_large` flag | profile lookups; the flag drives the hybrid fan-out |
-| `Follow` | follower_id, followee_id, created_at | **both directions**: "whom do I follow" (read-time merge) and "who follows X" (fan-out) |
-| `Post` | id (time-ordered, Snowflake-style), author_id, text, media ids, created_at | by id (hydration) and by author, newest first |
-| `Feed` | per user: a list of post ids, newest first, capped (~500) | the user's id |
+Four entities are enough, and the key choice is that a feed stores ids rather than posts.
 
-`Follow` is its own entity, not an array on `User`: a celebrity's follower list has tens of millions of entries and changes constantly. The `Feed` holds **ids, not posts**: a post is stored once and referenced from millions of feeds, so an edit or delete touches one row, and the feed list stays small (8 bytes an entry).
+| Entity | Key fields | Relationships |
+|---|---|---|
+| `User` | id, name, follower count, `is_large` flag | follows users; writes posts; owns one feed |
+| `Follow` | follower_id, followee_id, created_at | an edge, read in both directions |
+| `Post` | time-ordered id, author_id, text, media ids | one author; referenced by many feeds |
+| `Feed` | user_id, up to ~500 post ids, newest first | one user; points at posts |
+
+`Follow` is its own table, not an array on `User`, because a celebrity has tens of millions of followers. A feed entry is an 8-byte id, so an edit or delete touches one post row. The feed is derived data: posts and follows are the source of truth, and a lost feed can be rebuilt.
 """
 [[steps.points]]
 id = "ent-follow"
@@ -84,17 +99,41 @@ name = "API"
 minutes = 5
 prompt = "Endpoints for posting, following and reading the feed."
 reference = """
-```http
-POST   /posts                    { "text": "...", "media_ids": ["m_91"] }  -> 201 { "post": {...} }
-PUT    /users/{id}/follow        -> 204   (idempotent: following twice is still one follow)
-DELETE /users/{id}/follow        -> 204
-GET    /feed?limit=20            -> 200 { "items": [...], "next_cursor": "eyJ0IjoxNz..." }
-GET    /feed?limit=20&cursor=eyJ0IjoxNz...
+Four endpoints cover the requirements, and the user always comes from the auth token, never from the body.
+
+```http title=create-post
+POST /v1/posts
+Authorization: Bearer <token>
+{ "text": "Summit at dawn", "media_ids": ["m_91"] }
+
+-> 201 { "post": { "id": "7301981165", "author_id": "u_7", "created_at": "2026-11-29T07:02:11Z" } }
 ```
 
-**Cursor, not offset.** While the user scrolls, new posts arrive at the top. With `?offset=20`, every new post shifts the list by one, so page 2 repeats the last item of page 1 (or skips one after a delete). A cursor names a position: "posts older than `(created_at, id)` of the last item I saw". Encode it opaquely (base64 of the pair) so the server can change what is inside. Because post ids are time-ordered, the cursor can simply be the last post id. "New posts since" is the same idea in the other direction: `GET /feed?since=<first id>`.
+```http title=follow
+PUT /v1/users/u_42/follow
+Authorization: Bearer <token>
 
-The author of a post and the follower in a follow come from the **auth token**, never from the body or the path: otherwise anyone could post as anyone, or make others follow them.
+-> 204
+```
+
+```http title=unfollow
+DELETE /v1/users/u_42/follow
+Authorization: Bearer <token>
+
+-> 204
+```
+
+```http title=read-feed
+GET /v1/feed?limit=20&cursor=eyJ0IjoxNz...
+Authorization: Bearer <token>
+
+-> 200 { "items": [ { "id": "7301981165", "author": {...}, "text": "..." } ], "next_cursor": "eyJ0IjoxNj..." }
+```
+
+`PUT` makes a follow idempotent, so following twice is still one follow. The cursor means "older than the last post I saw", and time-ordered ids make the last post id enough. Keep it opaque so its contents can change, and add `?since=<first id>` to fetch new posts on top.
+
+> [!WARNING]
+> With `?offset=20`, every new post pushes the list down by one, so page 2 repeats items from page 1. Offsets lose the API point here.
 """
 [[steps.points]]
 id = "api-cursor"
@@ -110,18 +149,7 @@ name = "High-level design"
 minutes = 15
 prompt = "A design that works: posting, following and reading the feed."
 reference = """
-**The two basic choices**:
-
-| | Fan-out on read (pull) | Fan-out on write (push) |
-|---|---|---|
-| Post | write one row | write one row, then insert the id into every follower's feed |
-| Read | fetch recent posts of everyone I follow (200+ queries), merge, sort | read one precomputed list |
-| Cost lands on | every one of 116,000 reads a second | 580 posts a second × followers |
-| Weak spot | slow feeds for users who follow many | authors with millions of followers |
-
-With reads 100× posts, **push** is the starting point. Facebook's News Feed is the well-known pull design at scale (its Multifeed aggregators assemble feeds per request from leaf servers holding recent activity in memory), which shows pull works too, at the price of a large in-memory serving tier.
-
-**The diagram**:
+We build the design one requirement at a time, then size it and say when each piece is worth having.
 
 ```text
 POST /posts ─► post svc ─► posts DB (by author)
@@ -133,10 +161,31 @@ GET /feed ─► feed svc ─► feed cache ─► ids
                   └──────► post cache / posts DB (multi-get)
 ```
 
-- **Post service**: stores the post (a time-ordered id), publishes `PostCreated(post_id, author_id)` to a queue, returns 201. Posting never waits for fan-out.
-- **Fan-out workers**: page through the author's followers (`follows` by followee), and for each follower `LPUSH feed:{follower} post_id` then `LTRIM feed:{follower} 0 499`. Batched with pipelining: thousands of inserts per round trip.
-- **Feed service**: `LRANGE feed:{me} start stop` gives 20 ids; **hydrates** them with one multi-get from the post cache (and author profiles from a user cache); drops deleted posts; returns the page.
-- **Stores**: posts in a store sharded by author (or by post id); `follows` stored twice, once keyed by follower and once by followee, so both queries hit one shard; the feed cache is Redis, sharded by user id.
+### FR1: Users can post
+
+The post service writes the post, with a time-ordered id, to a posts DB sharded by author. It then publishes `PostCreated(post_id, author_id)` to a queue and returns 201. Posting never waits for fan-out.
+
+### FR2: Users can follow and unfollow
+
+The follow service writes each edge twice, keyed by follower and keyed by followee, so each query hits one shard. A new follow also backfills the followee's recent post ids into the follower's feed, asynchronously.
+
+### FR3: Users can see a home feed
+
+You can build the feed when it is read or when a post is written. The table shows where each choice puts the cost.
+
+| | Fan-out on read (pull) | Fan-out on write (push) |
+|---|---|---|
+| Post | write one row | write one row, insert into every follower's feed |
+| Read | query 200+ authors, merge, sort | read one precomputed list |
+| Cost lands on | 116,000 reads a second | 580 posts a second × followers |
+| Weak spot | users who follow many | authors with millions of followers |
+
+We start from push, because reads are 100 times posts. The flow then has two halves.
+
+1. Fan-out workers page through the author's followers, 1,000 at a time.
+2. For each follower they run `LPUSH feed:{f} post_id` and `LTRIM feed:{f} 0 499`, pipelined.
+3. The feed service reads 20 ids with `LRANGE`.
+4. One multi-get hydrates them from the post cache, and deleted posts are dropped.
 
 :::steps Posting reaches a follower's feed
 - author | POST /posts | The post service writes the post and enqueues PostCreated.
@@ -145,7 +194,25 @@ GET /feed ─► feed svc ─► feed cache ─► ids
 - follower | GET /feed | LRANGE returns the new id first; one multi-get hydrates the page.
 :::
 
-**Sizing the feed cache**: 500M users × 500 ids × 8 B = **2 TB** of ids before overhead. That is about 60 Redis nodes of 64 GB if the overhead doubles it, which is why the deep dives cut whose feeds are kept.
+The order is safe because the post is stored before it is enqueued. A lost fan-out job delays a feed entry but never loses the post.
+
+### FR4: Users can page back
+
+The cursor is the last post id seen, and the feed service reads the next 20 older ids from the list. Past the 500 cached ids, it falls back to pulling from the posts DB.
+
+> [!ASIDE]
+> Facebook's Multifeed shows pull at scale. Aggregators build each feed per request from about 20 leaf servers that hold recent actions in memory. A 2015 redesign split the two tiers and cut RAM use by 75-80%.
+
+### Sizing and when the simpler option is enough
+
+The feed cache holds 500M users × 500 ids × 8 B, which is 2 TB before overhead. If overhead doubles it, that is about 60 Redis nodes of 64 GB. Each piece has a point below which the simpler option works.
+
+| Choice | Simpler option | Switch when (assumed) |
+|---|---|---|
+| precomputed feeds | pull from an author index per read | merging 200+ authors misses 200 ms p99 |
+| async fan-out queue | fan out inside `POST /posts` | the largest author passes ~1,000 followers |
+| hybrid for large authors | push to everyone | one fan-out exceeds 5 s: ~5M followers at 1M inserts/s |
+| sharded feed cache | one Redis node | ids pass ~64 GB, about 16M active users |
 """
 [[steps.points]]
 id = "hld-fanout"
@@ -169,23 +236,115 @@ name = "Deep dives"
 minutes = 15
 prompt = "Celebrities, freshness, scale and failure."
 reference = """
-**1. Celebrities: hybrid fan-out.** A post by an author with 50M followers is 50M inserts. Even at an assumed 1M inserts a second across the fleet, that one post takes 50 s and delays everyone else's posts queued behind it.
+Each deep dive below defends one non-functional target: freshness, feed latency, cost or availability.
 
-- Mark authors above a follower threshold as **large** (the threshold is a tunable, tens of thousands to a million; measure where fan-out cost exceeds read-time cost).
-- Large authors' posts are **not fanned out**. They are kept in a small per-author list (`posts:{author}`, the latest few hundred), which is hot and heavily cached.
-- At read time the feed service fetches the user's precomputed list **plus** the recent posts of the large authors they follow (a typical user follows a handful), merges by time, and returns the page.
+### 1. How do you keep the 5-second freshness when an author has 50 million followers?
 
-The academic version of this is Yahoo's *Feeding Frenzy* (SIGMOD 2010): choose push or pull **per producer and consumer pair** from their rates, pushing for producers who post rarely relative to how often the consumer reads, pulling for prolific ones; local decisions turned out globally near-optimal.
+A post by such an author means 50M inserts. At an assumed 1M inserts a second fleet-wide, every post queued behind it waits 50 s.
 
-**2. Inactive users.** Most of the 2 TB would be feeds nobody opens. Fan out only to users active in the last ~30 days (a flag on the follow edge or a set of active users the worker checks). When an inactive user returns, **rebuild** their feed on the first request: fetch the recent posts of their followees (pull), merge, write the list, and switch them back to push. Their first load is slower (hundreds of ms); every later load is fast.
+### Bad: push to every follower
 
-**3. Freshness under spikes.** The queue absorbs bursts (a breaking-news hour); scale workers on queue lag; give fan-out jobs priority by author size so a celebrity job cannot starve normal posts. Target: p99 queue lag under the 5 s freshness goal.
+**Approach**: Fan-out workers insert the post id into all 50M follower lists, as they do for everyone else.
 
-**4. Failure and rebuilds.** The feed cache is **derived data**: posts and follows are the source of truth, so a lost Redis node means slow first loads, not lost data. Fan-out jobs are idempotent (inserting an id twice is caught at read time by de-duplicating the page), so a worker crash simply retries from the queue.
+**Challenges**: One post occupies the fleet for 50 s, and normal posts queued behind it miss the 5 s target. A celebrity posting ten times an hour keeps it permanently behind.
 
-**5. Deletes, unfollows and privacy.** A deleted post stays in millions of lists; hydration drops ids whose post is gone, so lists need no cleanup. An unfollow removes that author's ids lazily at read time (filter by "still follows"), or with a background job for the most recent entries.
+### Good: pull for everyone
 
-**6. Ranking** (if asked): the same candidates (the precomputed list and the pulled large-author posts) go to a ranking service that scores them; the storage design does not change. Keep it out of the base design unless the interviewer wants it.
+**Approach**: No feeds are precomputed. Each read fetches recent posts from every followed author and merges them.
+
+**Challenges**: A user who follows 2,000 accounts needs 2,000 lookups per page. At 116,000 reads a second, that misses 200 ms p99 by a wide margin.
+
+### Great: hybrid fan-out
+
+**Approach**: Authors over a follower threshold, tunable between ~10k and 1M, are marked large and skip fan-out. Their latest few hundred post ids sit in a hot, cached `posts:{author}` list. At read time the feed service merges the user's precomputed list with those lists.
+
+**Challenges**: The threshold needs tuning from measured costs. A read now touches one list per large author followed, typically a handful.
+
+The merge is a k-way merge of id lists that are already sorted:
+
+```python title=read_feed.py
+import heapq
+
+def read_feed(precomputed_ids, large_author_lists, limit=20):
+    # Every list holds time-ordered post ids, newest first; a larger id is newer.
+    merged = heapq.merge(precomputed_ids, *large_author_lists, reverse=True)
+    page, seen = [], set()
+    for post_id in merged:
+        if post_id not in seen:          # a retried fan-out can insert an id twice
+            seen.add(post_id)
+            page.append(post_id)
+            if len(page) == limit:
+                break
+    return page
+
+print(read_feed([907, 880, 512], [[950, 600], [899]]))  # [950, 907, 899, 880, 600, 512]
+```
+
+Because each list is sorted, the merge reads only as far as one page needs.
+
+:::deeper Feeding Frenzy: push or pull per pair | 1 min
+Yahoo's Feeding Frenzy paper (SIGMOD 2010) generalises the hybrid. It picks push or pull for each producer and consumer pair. Push wins when the producer posts rarely compared with how often the consumer reads, and pull wins for prolific producers. The paper proves that these per-pair choices, made locally from the two rates, are globally optimal under its cost model.
+:::
+
+### 2. How do you hold 200 ms p99 when one post goes viral?
+
+Millions of feed reads a second hydrate the same post, and all of them land on one post-cache shard.
+
+### Bad: one sharded post cache
+
+**Approach**: Posts are cached by id across a sharded Redis cluster, one copy each.
+
+**Challenges**: The viral post's shard saturates at its throughput limit. Every feed that contains that post then slows down.
+
+### Good: replicate hot keys
+
+**Approach**: Store N copies under suffixed keys such as `post:{id}#k` and let readers pick k at random. Full cache replicas behind a balancer do the same job.
+
+**Challenges**: Each copy must be refreshed on edit, and you must detect which keys are hot.
+
+### Great: replicas plus a local cache
+
+**Approach**: Add an in-process cache on each feed server with a TTL of about a second. The hottest posts never leave the server that reads them.
+
+**Challenges**: Readers see an edit up to a second late. Post bodies rarely change, so the cost is small.
+
+### 3. How do you avoid paying for 2 TB of feeds nobody reads?
+
+Most daily users open the app, but most registered users do not, so most of the cache would be idle.
+
+### Bad: keep a feed for every user
+
+**Approach**: Fan out to every follower, active or not, and keep each feed in memory.
+
+**Challenges**: Memory grows with registered users rather than active ones. Fan-out also spends work on lists that are never read.
+
+### Great: fan out only to active users
+
+**Approach**: Fan out only to users active in the last ~30 days. A returning user's first load rebuilds the feed by pull, and push resumes after it.
+
+**Challenges**: That first load takes hundreds of ms. A burst of returning users can turn into a rebuild stampede.
+
+### 4. What happens when parts of the pipeline fail?
+
+Availability matters more than consistency here, so each failure should degrade the feed rather than break it.
+
+- A feed-cache node dies. Its users' feeds are rebuilt on their next read from posts and follows.
+- A rebuild stampede follows. Coalesce rebuilds per user, cap concurrent rebuilds, and serve a shorter pulled feed while the cap holds.
+- A queue backlog builds during breaking news. Scale workers on queue lag, and give large authors their own queue.
+- A worker crashes mid fan-out. The queue redelivers the job, and duplicate ids are dropped when the page is built.
+
+Deletes and unfollows follow the same idea. Hydration drops deleted posts, and a "still follows?" check drops unfollowed authors at read time.
+
+> [!WARNING]
+> Rewriting millions of feed lists on every delete or unfollow is a common over-design. The lists are capped at 500 and age out, so filtering at read time is enough.
+
+### Level expectations
+
+**Mid** (about 80% breadth, 20% depth). Builds a working push design with an async fan-out queue and cursor pagination. The interviewer drives the deep dives. The bar is Good on the celebrity problem.
+
+**Senior** (about 60/40). Raises the follower skew from the estimate, compares push and pull by where the cost lands, and reaches Great on the hybrid with a threshold. Stores ids, hydrates in batches and filters deletes and unfollows at read time. Reaches Good on hot posts and on cache loss.
+
+**Staff** (about 40/60). Drives the session and takes three deep dives to Great. Raises inactive users, rebuild stampedes and queue isolation unprompted, and says when pull alone is enough.
 """
 [[steps.points]]
 id = "dd-hybrid"
@@ -203,22 +362,34 @@ level = "senior"
 id = "dd-deletes"
 text = "Deleted posts and unfollows filtered at hydration instead of rewriting millions of lists"
 level = "senior"
+[[steps.points]]
+id = "dd-hotpost"
+text = "Hot posts spread over replicated cache keys or a short local cache so one shard is not saturated"
+level = "senior"
+[[steps.points]]
+id = "dd-stampede"
+text = "Mass rebuilds after a cache loss coalesced and capped so the posts DB is not stampeded"
+level = "staff"
 
 [[probes]]
 question = "A user with 50 million followers posts. With pure fan-out on write, what happens?"
-answer = "One post becomes 50 million cache writes: the fan-out queue backs up for minutes and other users' posts are delayed. Mark such authors and merge their posts into followers' feeds at read time instead."
+answer = "One post becomes 50 million cache writes. The fan-out queue backs up for minutes and other users' posts are delayed. Mark such authors and merge their posts into followers' feeds at read time instead."
 
 [[probes]]
 question = "A user follows someone new. When do that person's past posts show up in the feed?"
-answer = "With fan-out on write they would not until the next post; backfill the new followee's recent posts into the follower's feed list at follow time (asynchronously), or merge at read time until the feed catches up."
+answer = "With fan-out on write, not until their next post. Backfill the new followee's recent posts into the follower's list at follow time, asynchronously. Or merge them at read time until the feed catches up."
 
 [[probes]]
 question = "The feed cache cluster loses a node. What do affected users see, and how do you recover?"
-answer = "Their feed lists are gone from cache; rebuild them on read from the follow graph and recent posts (slower first load), then refill. The posts and follows remain the source of truth."
+answer = "Their feed lists are gone from cache. Rebuild them on read from the follow graph and recent posts, which makes the first load slower. Cap and coalesce the rebuilds so the posts DB is not stampeded."
 
 [[probes]]
 question = "A user scrolls to page 3 while 40 new posts arrive. With offset pagination, what do they see?"
-answer = "Page 3 is computed from a list that has grown by 40, so it repeats items they already saw on pages 1 and 2. A cursor (the last post id seen) asks for posts older than that one, which is the same answer however many posts arrived on top."
+answer = "Page 3 is computed from a list that has grown by 40, so it repeats items from pages 1 and 2. A cursor asks for posts older than the last id seen. That answer does not change however many posts arrive on top."
+
+[[probes]]
+question = "One post goes viral and the post-cache shard holding it hits 100% CPU. What do you change?"
+answer = "Spread the one key. Store N copies under suffixed keys and let readers pick one at random, or run several full cache replicas. Add an in-process cache with a TTL of about a second on the feed servers, since post bodies rarely change."
 
 [[sources]]
 title = "Krikorian: Timelines at Scale (QCon SF 2012)"
@@ -236,7 +407,7 @@ note = "push or pull chosen per producer and consumer by their rates"
 title = "Facebook: Serving Facebook Multifeed"
 kind = "article"
 url = "https://engineering.fb.com/2015/03/10/production-engineering/serving-facebook-multifeed-efficiency-performance/"
-note = "News Feed's read-time aggregators and leaf servers"
+note = "aggregators and in-memory leaf servers; the redesign cut RAM use 75-80%"
 
 [[sources]]
 title = "Twitter Snowflake (2010 README)"

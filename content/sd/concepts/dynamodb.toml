@@ -1,25 +1,27 @@
 title = "DynamoDB"
 group = "technology"
 order = 5
-minutes = 22
-lede = "AWS's managed key-value and document store: items are found by a partition key and an optional sort key, latency stays in single-digit milliseconds at any size, and you pay for (or provision) reads and writes rather than servers."
+minutes = 20
+lede = "AWS's managed key-value and document store. Items are found by a partition key and an optional sort key, latency stays in single-digit milliseconds at any size, and you pay per read and write. It comes up in AWS-flavoured designs, where the interviewer probes your keys and your hottest partition."
 say = "Bookings go in DynamoDB with the show as partition key and the seat as sort key; a conditional write `attribute_not_exists(holder)` makes the seat hold atomic, and a GSI on user id serves 'my bookings'."
 related = ["data-modeling", "sharding", "cassandra", "contention", "scaling-writes", "storage-engines"]
 
 summary = [
   "DynamoDB is a **managed key-value and document store**: single-digit-millisecond reads and writes at any size, with capacity you buy rather than servers you run.",
   "Access is by **key**: `GetItem`, `Query` on a partition key (plus a sort-key range), and almost never `Scan`. **Design keys from your access patterns first.**",
-  "Every partition serves about **3,000 read units and 1,000 write units a second**, so a hot key throttles however large the table is.",
+  "Every partition serves at most **3,000 read units and 1,000 write units a second**, so a hot key throttles however large the table is.",
   "**Conditional writes** and **transactions** give optimistic locking and all-or-nothing multi-item writes without a lock service; **GSIs** are eventually consistent copies.",
-  "Cost follows request count and item size: keep items small, project only needed attributes to indexes, and choose on-demand or provisioned capacity on purpose.",
+  "Cost follows request count and item size. **On-demand** is now the default and, after the 2024 price cut, often the cheaper mode; provisioned wins for steady, well-used capacity.",
 ]
 
 [[sections]]
 heading = "Keys and items"
 body = """
-- A table holds **items** (up to 400 KB each), found by a **primary key**: a **partition key** alone, or a partition key plus a **sort key**.
-- All items with one partition key form an **item collection**, stored together and sorted by sort key. `Query` reads a range of it (`begins_with`, `between`, newest first); `GetItem` reads one item; `Scan` reads the whole table and is almost never the answer.
-- The partition key is hashed to choose a **physical partition**. Each partition serves about **3,000 read units and 1,000 write units a second**, so a key that takes most of the traffic is a hot partition however big the table is.
+Every DynamoDB design starts from the key, because the key decides where an item lives.
+
+- A table holds **items** of up to 400 KB, attribute names included. The **primary key** is a **partition key**, or a partition key plus a **sort key**.
+- Items sharing a partition key form an **item collection**, stored together and sorted by sort key. `Query` reads a range of it (`begins_with`, `between`, newest first); `GetItem` reads one item; `Scan` reads the whole table and is almost never the answer.
+- The partition key is hashed to a **physical partition**, which serves at most 3,000 read units and 1,000 write units a second. A key that takes most of the traffic is a hot partition however big the table is.
 
 | Access pattern | Key design |
 |---|---|
@@ -31,89 +33,131 @@ body = """
 [[sections]]
 heading = "Secondary indexes"
 body = """
+Indexes serve the access patterns that the primary key cannot.
+
 | | Global secondary index (GSI) | Local secondary index (LSI) |
 |---|---|---|
 | key | any partition and sort key | same partition key, another sort key |
-| created | any time | only when the table is created |
+| created | any time (20 per table by default) | only with the table (5 per table) |
 | consistency | eventually consistent only | strong reads possible |
-| capacity | its own | shares the table's; limits each item collection to 10 GB |
+| capacity | its own | the table's; caps each item collection at 10 GB |
 
-A GSI is a second copy of the data, kept up to date asynchronously. Use it for the second and third access patterns; project only the attributes the query needs.
+A GSI is a second copy of the data, updated asynchronously. Use it for the second and third access patterns, and project only the attributes the query needs.
 """
 
 [[sections]]
 heading = "Capacity and cost"
 body = """
-- **On-demand**: pay per request, scales instantly to traffic that doubles quickly; good for new or spiky workloads.
-- **Provisioned**: set read and write capacity units (with auto scaling); cheaper for steady traffic.
-- A **read unit** is one strongly consistent read a second of up to 4 KB (or two eventually consistent ones); a **write unit** is one write a second of up to 1 KB. Large items cost more on every access, so keep big blobs in S3 and store the key.
+You pay per request in on-demand mode or per provisioned unit in provisioned mode.
+
+| | On-demand (the default) | Provisioned |
+|---|---|---|
+| billing | per request | per capacity unit per hour, with auto scaling |
+| scaling | instantly, up to double the previous peak | as auto scaling reacts; 27 decreases a day |
+| fits | new, spiky or unknown traffic, often steady traffic too | steady high utilisation, with reserved capacity |
+
+A new on-demand table starts at 4,000 writes and 12,000 reads a second. On-demand prices fell 50% in November 2024, so it now often beats provisioned even for steady traffic.
+
+- A **read unit** is one strong read a second of up to 4 KB, or two eventually consistent ones. A **write unit** is one write a second of up to 1 KB. A 20 KB item costs 5 units per strong read, so keep big blobs in S3 and store the key.
+- Traffic more than double the previous peak within 30 minutes can throttle. Pre-warm the table (**warm throughput**) before a known launch, and set a **maximum throughput** on on-demand tables to cap runaway cost.
 """
 
 [[sections]]
 heading = "Correctness tools"
 body = """
-- **Conditional writes**: `PutItem … ConditionExpression attribute_not_exists(pk)` or `version = :expected`: optimistic locking and "create only if absent", atomic on one item.
-- **Transactions**: `TransactWriteItems` changes up to 100 items, across tables, all or nothing (at twice the cost of plain writes).
-- **Atomic counters**: `UpdateItem … SET n = n + :one`.
-- **Streams**: an ordered log of item changes per key, kept 24 hours; trigger Lambdas, feed search indexes or caches (change data capture).
-- **TTL**: an attribute with an expiry time; expired items are deleted in the background (not at the exact second).
+DynamoDB gives you atomic tools on single items and small groups of items.
+
+- Conditional writes: `ConditionExpression attribute_not_exists(pk)` or `version = :expected` gives "create only if absent" and optimistic locking, atomic on one item.
+- Transactions: `TransactWriteItems` changes up to 100 items (4 MB in total) across tables, all or nothing, serializable against other writes. Each item costs **two** writes (prepare and commit), even when the transaction is cancelled, and a `ClientRequestToken` makes a retry within 10 minutes a no-op.
+- Atomic counters: `UpdateItem … SET n = n + :one` (not idempotent under retry).
+- Streams: each change appears exactly once, in order per item, kept 24 hours; trigger Lambdas or feed search indexes and caches (change data capture). Transactions are not atomic in the stream.
+- TTL: an expiry attribute; expired items are deleted in the background, not at the exact second.
 """
 
 [[sections]]
 heading = "Single-table design"
 body = """
-Because there are no joins, related entities are often stored in **one table** with generic key names (`PK`, `SK`) and prefixed values, so one `Query` returns a customer and their recent orders together. It is fast and cheap, but every access pattern must be known in advance, and the schema is harder to read. In an interview, say the access patterns first, then the keys that serve them.
+With no joins, related entities often share one table with generic keys (`PK`, `SK`) and prefixed values. One `Query` then returns a customer and their recent orders together.
+
+| PK | SK | Item |
+|---|---|---|
+| `CUSTOMER#42` | `PROFILE` | name, email |
+| `CUSTOMER#42` | `ORDER#2026-11-02#981` | total, status |
+| `CUSTOMER#42` | `ORDER#2026-10-31#977` | total, status |
+
+`Query PK = CUSTOMER#42` returns all three rows in one request, sorted by `SK`. The cost is rigidity: every access pattern must be known in advance, and a new one may need a new GSI or a backfill.
 
 > [!TIP]
-> Global tables replicate a table across regions, active-active, resolving concurrent writes by last writer wins. Fine for profiles and carts; not for a balance that must never go negative.
+> In an interview, list the access patterns first, then the keys. A key schema with no list of patterns behind it cannot be judged.
 """
 
 [[sections]]
 heading = "Limits worth knowing"
 body = """
-Numbers an interviewer may probe, and that change what you can design:
+These limits change what you can design, so interviewers probe them.
 
 | Limit | Value |
 |---|---|
 | item size | 400 KB, including attribute names |
-| `Query` or `Scan` response | 1 MB per page; the caller follows `LastEvaluatedKey` |
+| `Query` or `Scan` response | 1 MB per page; follow `LastEvaluatedKey` |
 | `BatchGetItem` / `BatchWriteItem` | 100 reads / 25 writes per call, not atomic |
-| `TransactWriteItems` | up to 100 items, all or nothing |
-| partition throughput | about 3,000 RCU and 1,000 WCU per partition |
+| `TransactWriteItems` / `TransactGetItems` | 100 items, 4 MB, single region |
+| partition throughput | 3,000 RCU and 1,000 WCU |
 | default per-table quota | 40,000 read and 40,000 write units |
 | streams retention | 24 hours |
 | point-in-time recovery | any second in the last 35 days |
 
-Partitions **split on size and on traffic**: a table starts with few partitions and DynamoDB adds them as data grows or traffic is sustained. **Adaptive capacity** lets a hot partition borrow unused capacity from the table and splits a hot item collection when it can, but a single key still cannot exceed the 1,000 write units a second one partition serves. A new table in on-demand mode can absorb up to roughly double its previous peak immediately; a sudden jump far beyond that can still be throttled for a few minutes.
+Hot partitions throttle a huge table. A table with 40,000 write units still throttles a key that needs more than 1,000, and only requests for that key fail. Shard the key or change it.
 
+> [!WARNING]
+> `Scan` is not a query. It reads every item and pays for every 4 KB, page by page. A scan of a 1 TiB table costs about 134 million read units even when eventually consistent (1 TiB / 4 KiB / 2). Use a GSI, a stream into another store, or an export to S3.
 
-> [!NOTE]
-> **How these figures were checked.** Checked against the DynamoDB API model in the botocore repository on GitHub: 400 KB items, 1 MB per `Query` or `Scan` page, `BatchGetItem` 100 items or 16 MB, `BatchWriteItem` 25 operations or 16 MB, `TransactWriteItems` and `TransactGetItems` 100 items, point-in-time recovery for 35 days, and 10 GB per local-index item collection. Not verified (the developer guide's repository is empty and the site could not be opened): about 3,000 read and 1,000 write units a second per partition, the 40,000 default table quota, 24-hour stream retention, and the capacity-unit sizes (4 KB read, 1 KB write)."""
+Partitions split on size and on traffic. Adaptive capacity lends a hot partition the table's spare capacity and splits a hot item collection when it can. A single item still cannot take more than 1,000 write units a second.
+
+:::deeper How these figures were checked | 1 min
+Checked (November 2026): the DynamoDB service quotas, partition key design, on-demand, transactions, streams and read consistency pages of the developer guide, the botocore API model, and AWS announcements for the November 2024 price cut and multi-region strong consistency (June 2025).
+:::
+"""
 
 [[sections]]
 heading = "Reads: consistency, cost and caching"
 body = """
-A read is **eventually consistent** by default (it may miss a write from the last second) and **strongly consistent** if you ask (`ConsistentRead=true`), which reads from the partition leader and costs twice as much. GSIs only support eventually consistent reads. Transactional reads cost twice again.
+Reads are eventually consistent by default (may miss a write from the last moment) and strongly consistent on request (`ConsistentRead=true`) at twice the cost. GSIs and streams are eventually consistent only. Transactional reads cost twice a strong read.
 
-Rough read cost: one unit reads up to 4 KB strongly consistent; eventually consistent reads cost half. A 100 KB item therefore costs 25 units to read strongly, so wide items on a hot path are expensive; store the big parts in S3 and the key in the item, or split the item.
+DAX is an in-memory cache in front of DynamoDB with microsecond reads for repeated `GetItem` and `Query`. It suits read-heavy, skewed access (a hot product). It does not help writes, and strongly consistent reads bypass it.
 
-**DAX** is an in-memory cache in front of DynamoDB with microsecond reads for repeated `GetItem` and `Query`. It suits read-heavy, skewed access (a hot product); it does not help writes and returns eventually consistent data.
+### Global tables
+
+Global tables replicate a table across regions, and every replica takes writes. The consistency mode is fixed when you create the table.
+
+| | Eventual (MREC, the default) | Strong (MRSC, GA June 2025) |
+|---|---|---|
+| replication | asynchronous, about a second | synchronous to one more region before the ack |
+| conflicts | last writer wins per item | `ReplicatedWriteConflictException`, retry |
+| regions | any number | exactly three, or two plus a witness |
+| not supported | cross-region transactions | transactions, TTL, LSIs |
+
+Use MREC for profiles and carts, where losing a concurrent edit is acceptable. Use MRSC when a failover must lose nothing (RPO zero) and you accept a cross-region round trip on every write.
 """
 
 [[sections]]
 heading = "Patterns that come up"
 body = """
-- **Idempotent writes.** Put a client-supplied request id in the item (or in a separate item written in the same transaction) with `attribute_not_exists`, so a retried request does nothing the second time.
-- **Hot key sharding.** Add a random suffix `0..N-1` to the partition key on write, and query all N and merge on read (**write sharding**). Choose N from the target write rate divided by 1,000.
-- **Leaderboards and rankings** are awkward: there is no sorted rank. Keep a GSI whose sort key is the score within a bounded partition, or use Redis.
-- **Time series**: partition by entity and time bucket (`SENSOR#7#2026-11`), sort by timestamp, and set TTL so old buckets disappear; or write to a new table per period and drop the old one.
-- **Counters** with `ADD` are not idempotent under retry. Use them for approximate counts, or use a conditional write with a request id for exact ones.
-- **Change data capture.** Streams feed a Lambda that updates a search index, a cache or an aggregate; handle at-least-once delivery.
+A few patterns recur in DynamoDB designs.
+
+- Idempotent writes: store a client request id with `attribute_not_exists` (or a dedupe item in the same transaction), so a retry does nothing.
+- Hot key sharding (write sharding): append a random suffix `0..N-1` to the partition key and query all N on read. N = target write rate / 1,000.
+- Leaderboards are awkward: no sorted rank. Use a GSI sorted by score inside a bounded partition, or Redis.
+- Time series: partition by entity and time bucket (`SENSOR#7#2026-11`), sort by timestamp, expire old buckets with TTL.
+- Change data capture: a stream feeds a Lambda that updates a search index, a cache or an aggregate; make it idempotent.
+- Vector search (GA August 2026): vector indexes on embedding attributes, queried with `SearchVectors`. An option when the embeddings already live in DynamoDB.
 """
 
 [[sections]]
 heading = "DynamoDB against the alternatives"
 body = """
+The choice is usually between DynamoDB, Cassandra and Postgres.
+
 | | DynamoDB | Cassandra | Postgres |
 |---|---|---|---|
 | operate it | nothing; managed | a cluster team | a primary and replicas |
@@ -123,10 +167,32 @@ body = """
 | cost shape | per request and GB | per node | per node |
 | lock-in | AWS | none | none |
 
-Choose DynamoDB when the access patterns are known and key-based, traffic is spiky or very large, and you want no cluster to run. Choose Postgres when queries are flexible or relational, and Cassandra when you need multi-cloud or on-prem scale with no lock-in.
+Pick DynamoDB for known, key-based access, spiky traffic or tables past a few terabytes, and no cluster to run. Pick Postgres for flexible or relational queries, Cassandra for multi-cloud or on-prem scale without lock-in.
 
-> [!INTERVIEW]
-> Write the access patterns as a list first, show the key schema that serves each, say which are GSIs, and say how you would shard the hottest key.
+> [!ASIDE]
+> 20 October 2025, us-east-1. A race between two workers in DynamoDB's DNS automation applied an old plan, then deleted it. That left the regional endpoint `dynamodb.us-east-1.amazonaws.com` with no IP addresses. DynamoDB itself was down for about three hours, and EC2 launches and load balancers that depend on it took until mid-afternoon. A managed database removes the cluster to run, not the dependency: say how your design behaves when its region's DynamoDB is unreachable. ([AWS summary](https://aws.amazon.com/message/101925/))
+"""
+
+[[sections]]
+heading = "In the interview"
+body = """
+Raise DynamoDB on AWS when access is by key, traffic is spiky or past what one Postgres primary takes, and nobody wants to run a cluster.
+
+What to say:
+
+1. The access patterns, as a list, before any key.
+2. The key schema that serves each, and which patterns need a GSI.
+3. The hottest key's write rate against 1,000 units a second, and how you shard it.
+4. Where you need conditions or transactions, and their cost of two units per item.
+5. On-demand or provisioned, and why.
+
+What gets probed:
+
+- "Two users book the same seat." A conditional write on the seat item lets one win. The other gets `ConditionalCheckFailed`.
+- "A celebrity's item gets 10,000 writes a second." One partition takes 1,000. Shard the key with a suffix and sum on read.
+- "Your region's DynamoDB is down." Global tables keep a replica in another region. Choose eventual or strong multi-region consistency when you create the table.
+
+When not to use it: ad-hoc queries, reporting or joins (use Postgres), or a hard need to avoid AWS lock-in (use Cassandra).
 """
 
 [[checks]]
@@ -152,6 +218,10 @@ answer = "One read unit covers 4 KB strongly consistent, so 10 KB rounds up to 3
 [[checks]]
 prompt = "Two requests with the same request id arrive because a client retried after a timeout. How do you make sure the order is created once?"
 answer = "Write the order with a ConditionExpression attribute_not_exists on a key that includes the request id (or write a dedupe item with that id in the same TransactWriteItems). The second write fails the condition, and the handler treats ConditionalCheckFailed as success and returns the existing order."
+
+[[checks]]
+prompt = "A ticket sale opens at 10:00 and you expect traffic to jump from 2,000 to 50,000 writes a second within a minute, on an on-demand table. What goes wrong, and what do you do before the sale?"
+answer = "On-demand absorbs up to double the previous peak at once; growing beyond that within 30 minutes can be throttled while DynamoDB adds partitions. 50,000 is also above the default 40,000 write units per table. Before the sale, raise the table quota, pre-warm the table and its GSIs with warm throughput to the expected peak, and spread writes over many partition keys so no key needs more than 1,000 write units a second."
 
 [[terms]]
 term = "Partition key / sort key"
@@ -209,6 +279,37 @@ kind = "docs"
 url = "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis.html"
 
 [[sources]]
+title = "Amazon DynamoDB Developer Guide: on-demand capacity mode"
+kind = "docs"
+url = "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/on-demand-capacity-mode.html"
+note = "initial throughput, double the previous peak, maximum throughput"
+
+[[sources]]
+title = "Amazon DynamoDB Developer Guide: change data capture with Streams"
+kind = "docs"
+url = "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Streams.html"
+
+[[sources]]
+title = "AWS: DynamoDB reduces prices for on-demand throughput and global tables (November 2024)"
+kind = "article"
+url = "https://aws.amazon.com/about-aws/whats-new/2024/11/amazon-dynamo-db-reduces-prices-on-demand-throughput-global-tables"
+
+[[sources]]
+title = "AWS: Global tables multi-Region strong consistency generally available (June 2025)"
+kind = "article"
+url = "https://aws.amazon.com/about-aws/whats-new/2025/06/amazon-dynamo-db-global-tables-multi-region-strong-consistency-generally-available"
+
+[[sources]]
+title = "AWS: DynamoDB now supports real-time vector search (August 2026)"
+kind = "article"
+url = "https://aws.amazon.com/about-aws/whats-new/2026/08/amazon-dynamodb-vector-search/"
+
+[[sources]]
+title = "AWS: Summary of the DynamoDB service disruption in us-east-1 (October 2025)"
+kind = "article"
+url = "https://aws.amazon.com/message/101925/"
+
+[[sources]]
 title = "Elhemali et al.: Amazon DynamoDB, a scalable, predictably performant, and fully managed NoSQL database service (USENIX ATC 2022)"
 kind = "paper"
 url = "https://www.usenix.org/conference/atc22/presentation/elhemali"
@@ -219,3 +320,8 @@ kind = "paper"
 url = "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf"
 note = "the earlier internal system, not the same as the service"
 
+
+[[figures]]
+name = "shards"
+after = "Keys and items"
+caption = "The partition key hashes to one physical partition; each partition has its own throughput ceiling."

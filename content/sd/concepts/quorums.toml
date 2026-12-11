@@ -2,33 +2,52 @@ title = "Quorums, repair and gossip"
 group = "distributed"
 order = 4
 minutes = 20
-lede = "How leaderless, Dynamo-style stores stay available and still converge: write to W of N replicas, read from R, make the sets overlap, and repair the differences in the background. Gossip spreads who is alive."
-say = "With N = 3, W = 2 and R = 2 every read overlaps the latest acknowledged write; during a partition the store uses a sloppy quorum with hinted handoff, so writes stay available and are repaired later."
+lede = "How leaderless, Dynamo-style stores stay available and still converge. Write to W of N replicas, read from R, make the sets overlap, and repair the differences in the background. Gossip spreads who is alive."
+say = "With N = 3, W = 2 and R = 2, every read overlaps the latest acknowledged write. During a partition the store uses a sloppy quorum with hinted handoff. Writes stay available and are repaired later."
 related = ["replication", "cassandra", "consistency-cap", "consistent-hashing", "clocks-and-ordering", "dynamodb"]
 
 summary = [
   "Each key lives on **N** replicas; a write waits for **W** acknowledgements and a read for **R** replies. **R + W > N** makes every read overlap the latest acknowledged write.",
-  "Smaller R and W are faster and more available but read stale data: measured, **N = 3, R = 1, W = 1** returned the old value in **25%** of reads issued right after a write.",
+  "Smaller R and W are faster and more available but read stale data. Measured, **N = 3, R = 1, W = 1** returned the old value in **25%** of reads right after a write.",
   "A quorum is **not linearizability**: partial failed writes, concurrent writes and sloppy quorums all leave gaps.",
-  "Replicas converge through **hinted handoff**, **read repair** and **anti-entropy** with Merkle trees, which find 10 differing keys among a million by comparing a few hundred hashes.",
+  "Replicas converge through **hinted handoff**, **read repair** and **anti-entropy**. Merkle trees find 10 differing keys among a million by comparing a few hundred hashes.",
   "**Gossip** spreads membership in about log n rounds; a **phi accrual** detector decides who is down.",
 ]
 
 [[sections]]
 heading = "N, W and R"
 body = """
+This comes up whenever a design puts data in Cassandra or another leaderless store: messages, likes, events. The interviewer asks which consistency level each read and write uses. They also ask what a client sees during a failure.
+
 Each key is stored on **N** replicas. A write is acknowledged after **W** of them confirm; a read asks **R** of them and takes the newest version.
 
-- **R + W > N**: the replicas read and the replicas written overlap in at least one node, so a read sees the latest acknowledged write (if versions can be compared).
+- R + W > N: the replicas read and the replicas written overlap in at least one node. So a read sees the latest acknowledged write, if versions can be compared.
 - Typical: N = 3, W = 2, R = 2. Write-heavy: W = 1, R = 3. Read-heavy: W = 3, R = 1.
 - The cluster survives N − W failures for writes and N − R for reads.
 
 > [!WARNING]
-> R + W > N is not linearizability. Concurrent writes, a write that failed on some replicas but succeeded on others, and last-write-wins with skewed clocks can all still return surprising values.
+> The most common mistake is "R + W > N makes it linearizable". It does not: concurrent writes, partly failed writes and last write wins with skewed clocks still return surprising values (next section).
 
-This is the scheme of Amazon's Dynamo (2007), whose common configuration was (N, R, W) = (3, 2, 2). The paper notes that an operation's latency is set by the **slowest** of the R or W replicas it waits for, which is why R and W are usually kept below N.
+This is the scheme of Amazon's Dynamo (2007), commonly (N, R, W) = (3, 2, 2). An operation's latency is set by the slowest of the R or W replicas it waits for. So R and W are usually kept below N.
 
-**How stale is "not a quorum"?** A small simulation: one write, then one read, Dynamo style (the write is sent to all N replicas and acknowledged after W replies; the read is sent to all N and takes the first R replies), each network leg taking an exponentially distributed time with a 5 ms mean. Share of reads that returned the **old** value, over 200,000 trials each:
+### The simpler choice first
+
+R = W = 1 is the fastest and most available setting. It suits data where a read a few milliseconds stale is harmless, such as a like count. Revisit when a user must see their own write: at N = 3, a quarter of reads right after a write were stale (table below).
+
+Across two data centres, `QUORUM` everywhere makes every request wait for a cross-region reply; `LOCAL_QUORUM` does not. A last mistake is to describe DynamoDB with this scheme.
+
+> [!NOTE]
+> DynamoDB is not Dynamo. Each DynamoDB partition is a replica group across availability zones that uses Paxos. A write is acknowledged once a quorum persists its log record. Only the leader serves writes and strongly consistent reads. There is no R and W to tune: reads are either strongly consistent (leader) or eventually consistent (any replica).
+
+### How stale is "not a quorum"?
+
+A simulation of one write, then one read, measures it:
+
+- the write goes to all N replicas and is acknowledged after W replies;
+- the read goes to all N and takes the first R replies;
+- each network leg takes an exponentially distributed time with a 5 ms mean.
+
+The table gives the share of reads that returned the old value, over 200,000 trials each:
 
 | N | R | W | Read right after the write | 5 ms later | 20 ms later |
 |---|---|---|---|---|---|
@@ -40,8 +59,9 @@ This is the scheme of Amazon's Dynamo (2007), whose common configuration was (N,
 | 5 | 2 | 2 | 3.32% | 0.45% | 0.00% |
 | 5 | 3 | 3 | 0 | 0 | 0 |
 
-With R + W > N no read was stale, as the overlap argument promises (when nothing fails). Below it, staleness is a probability that falls quickly with time: the idea Bailis and colleagues measured on real clusters as *probabilistically bounded staleness*. Real delays have longer tails than this model, so treat the numbers as the shape, not a prediction.
+With R + W > N no read was stale while nothing failed. Below it, staleness is a probability that falls quickly with time, which Bailis and colleagues measured on real clusters as *probabilistically bounded staleness*. Real delays have longer tails than this model: treat the numbers as the shape, not a prediction.
 
+:::deeper The simulation | 1 min
 ```rust title=stale_read.rs
 /// One write then one read, Dynamo style: the write goes to all n replicas and is acknowledged after w replies;
 /// the read starts `gap` ms after that, goes to all n, and takes the first r replies. Network legs are exponential
@@ -62,6 +82,7 @@ fn stale_read(rng: &mut Rng, n: usize, r: usize, w: usize, gap: f64) -> bool {
     !replies[..r].iter().any(|&(_, new)| new)
 }
 ```
+:::
 """
 
 [[sections]]
@@ -69,19 +90,21 @@ heading = "What a quorum does not promise"
 body = """
 The overlap argument assumes a write either reached W replicas or was rejected. In practice:
 
-- **A failed write is not rolled back.** If a write reaches one replica and then the coordinator gives up, the client sees an error, but that replica keeps the new value. Later reads may or may not see it, and read repair may spread it: an "unsuccessful" write can win.
-- **Concurrent writes** to the same key reach replicas in different orders. With last write wins, the one with the larger timestamp survives on all replicas eventually, and the other is silently dropped.
-- **Clock skew** decides last write wins (see the clocks page): a later write from a slow clock loses.
-- **Sloppy quorums** (below) let W acknowledgements come from nodes outside the key's N home replicas, so a read of the home replicas need not overlap them.
-- **Reads that race a write** can see the new value from one replica and then, on the next read, the old one from another, unless read repair finishes first. Cassandra's default **blocking** read repair writes the newest value back to the replicas it read before it answers, which gives **monotonic quorum reads**.
+- A failed write is not rolled back. Say a write reaches one replica and then the coordinator gives up. The client sees an error, but that replica keeps the new value. Later reads may or may not see it, and read repair may spread it: an "unsuccessful" write can win.
+- Concurrent writes to the same key reach replicas in different orders. With last write wins, the larger timestamp survives and the other is silently dropped. With skewed clocks, the later write can be the one lost.
+- Sloppy quorums (below) let W acknowledgements come from nodes outside the key's N home replicas. A read of the home replicas then need not overlap them.
+- Reads that race a write can see the new value from one replica, then the old one from another on the next read. Read repair that finishes first prevents it. Cassandra's default blocking read repair writes the newest value back to the replicas it read before it answers. That gives **monotonic quorum reads**.
 
-Getting linearizable reads and writes out of a leaderless store takes more: Cassandra offers lightweight transactions (compare-and-set through a Paxos round) for the operations that need it.
+Linearizable reads and writes from a leaderless store take more. Cassandra offers lightweight transactions (compare-and-set through a Paxos round) for the operations that need it.
+
+> [!ASIDE]
+> Jepsen, 2013 (Cassandra 2.0-era builds). One cell was mutated repeatedly at `QUORUM`, with synchronised clocks and a perfect lock service. Under last write wins, 285 of 1,009 acknowledged writes were lost, 28%. Kingsbury's verdict: "Losing 28% of your supposedly committed data is not linearizable by any definition". Millisecond timestamp collisions lost 58 of 9,899 acknowledged writes. Lightweight transactions then lost about 1-5% of acknowledged writes, and counters drifted by up to 50% during a partition. ([Call me maybe: Cassandra](https://aphyr.com/posts/294-call-me-maybe-cassandra))
 """
 
 [[sections]]
 heading = "Consistency levels in Cassandra"
 body = """
-Cassandra takes N per keyspace (the replication factor) and R and W per query (the consistency level). Writes are **always sent to all replicas**; the level only says how many replies the coordinator waits for. Reads are sent to just enough replicas, plus a speculative extra request if one is slow.
+Cassandra takes N per keyspace (the replication factor) and R and W per query (the consistency level). Writes are always sent to all replicas; the level only says how many replies the coordinator waits for. Reads go to only as many replicas as the level needs, plus a speculative extra request if one is slow. The table lists the levels you will name.
 
 | Level | Waits for | Typical use |
 |---|---|---|
@@ -93,28 +116,45 @@ Cassandra takes N per keyspace (the replication factor) and R and W per query (t
 | `LOCAL_ONE` | one replica in the local data centre | never crosses a region |
 | `ANY` | one replica, or a stored hint (writes only) | maximum write availability, weakest durability |
 
-With N = 3, `QUORUM` writes and `QUORUM` reads overlap; with two data centres of three replicas each, `LOCAL_QUORUM` on both sides keeps each region consistent with itself, and the regions converge asynchronously.
+With two data centres of three replicas each, `LOCAL_QUORUM` on both sides keeps each region consistent with itself, and the regions converge asynchronously.
 """
 
 [[sections]]
 heading = "Sloppy quorums and hinted handoff"
 body = """
-If some of a key's N home replicas are unreachable, a **sloppy quorum** lets the write land on other healthy nodes, which keep a **hint**: "this belongs to node C". When C comes back the hints are handed off to it. Writes stay available during a partition, at the cost that a read from the home replicas may not see them until handoff finishes.
+If some of a key's N home replicas are unreachable, a **sloppy quorum** lets the write land on other healthy nodes. They keep a **hint** ("this belongs to node C") and hand it off when C returns. Writes stay available during a partition; a read of the home replicas may miss them until handoff. Dynamo sent reads and writes to the first N healthy nodes on the ring. Cassandra keeps hints too, but they do not count towards the consistency level. Only `ANY` accepts a hint as success, so its quorums stay strict.
 
-Dynamo used sloppy quorums: reads and writes went to the first N **healthy** nodes on the ring, not necessarily the home ones. Cassandra keeps hints too, but they do **not** count towards the consistency level (only `ANY` accepts a hint as success), so its quorums stay strict.
+:::steps A write while replica C is down (N = 3, QUORUM)
+- coordinator | sends the write to A, B and C | Cassandra always sends writes to all replicas.
+- A and B | acknowledge | 2 of 3 is a quorum: the client gets success.
+- coordinator | stores a hint for C | Hints do not count towards the consistency level.
+- C | returns within 3 hours | The hint is replayed and C catches up.
+- C | returns after 3 hours | No hints were kept for the later writes; only repair fixes C.
+:::
 
-Hints are a short-term fix. Cassandra stores hints for a node only while it has been down less than `max_hint_window`, **three hours by default**; a node down longer misses writes that no hint will deliver, and only anti-entropy **repair** brings it back in line. Replaying hints also costs: Cassandra's documentation works an example of 7.5 GiB of hints taking about two hours to replay at 1 MiB/s.
+Hints are a short-term fix. Cassandra stores hints for a node only while it has been down less than `max_hint_window`, three hours by default. A node down longer misses writes that no hint will deliver. Only anti-entropy repair brings it back in line. Replaying hints also costs: Cassandra's documentation works an example of 7.5 GiB of hints taking about two hours at 1 MiB/s.
+
+Dynamo's sloppy quorum walks the ring past a dead node to the next healthy ones. In the figure, notice that a key's replicas are the next nodes clockwise, so the stand-in is the node after them.
 """
 
 [[sections]]
 heading = "Repairing differences"
 body = """
+Replicas drift apart through missed writes, expired hints and dropped messages. Three mechanisms bring them back:
+
 - **Read repair**: a read that sees replicas disagree writes the newest version back to the stale ones. Cheap, but only fixes keys that are read.
 - **Anti-entropy**: replicas periodically compare their data using **Merkle trees** (a hash tree over key ranges). Equal root hashes mean equal data; otherwise walk down only the subtrees that differ and stream those keys. Comparing two replicas of millions of keys costs a few hashes when they mostly agree.
-- **Conflicts**: last write wins by timestamp (simple, loses concurrent updates), version vectors that keep siblings for the application to merge (the original Dynamo, Riak), or CRDTs that merge automatically.
+Repair finds differing versions but does not choose between them. That needs a rule, and the table compares the three:
 
-A Merkle tree over key buckets, and the walk that finds where two replicas differ:
+| Rule | Cost | Used by |
+|---|---|---|
+| last write wins by timestamp | simple; loses concurrent updates | Cassandra |
+| version vectors keep siblings for the application to merge | the application writes the merge | the original Dynamo, Riak |
+| CRDTs merge automatically | only for data types that have one | counters, sets |
 
+Last write wins is the default because it needs no application code; it is also why the Jepsen test above lost writes.
+
+:::deeper A Merkle tree over key buckets, and the walk that finds where two replicas differ | 2 min
 ```rust title=merkle.rs hl=35,39
 use std::hash::{DefaultHasher, Hash, Hasher};
 
@@ -160,28 +200,31 @@ impl Merkle {
     }
 }
 ```
+:::
 
-Run on two replicas of **1,000,000 keys** that differ in **10**:
+Run on two replicas of 1,000,000 keys that differ in 10:
 
 | Leaves in the tree | Hashes compared | Buckets that differ | Keys left to compare |
 |---|---|---|---|
 | 1,024 | 147 | 10 | 9,830 |
 | 65,536 | 267 | 10 | 175 |
 
-A deeper tree costs a little more to compare and to keep, and narrows the repair to almost exactly the keys that differ. Dynamo kept one tree per key range a node holds; Cassandra builds trees during `nodetool repair`, and **incremental** repair marks data already repaired so later runs only compare new data.
+A deeper tree costs a little more to compare and to keep. It narrows the repair to almost exactly the keys that differ.
+
+- Dynamo kept one tree per key range a node holds.
+- Cassandra builds trees during `nodetool repair`.
+- Incremental repair marks data already repaired, so later runs only compare new data.
 
 > [!TIP]
-> Run anti-entropy repair on every node more often than the tombstone grace period (`gc_grace_seconds`, ten days by default in Cassandra), or a replica that missed a delete can bring the deleted data back.
+> Run anti-entropy repair on every node more often than the tombstone grace period (`gc_grace_seconds`, ten days by default in Cassandra). Otherwise a replica that missed a delete can bring the deleted data back.
 """
 
 [[sections]]
 heading = "Gossip and failure detection"
 body = """
-Without a leader, nodes learn about each other by **gossip**: every second each node exchanges its view (members, heartbeat counters, status) with a few random peers. News reaches all n nodes in about log n rounds, and no single node is a bottleneck.
+Without a leader, nodes learn about each other by **gossip**. Every second each node exchanges its view (members, heartbeat counters, status) with a random peer. News reaches all n nodes in about log n rounds, and no single node is a bottleneck.
 
-A node is suspected dead when its heartbeat stops increasing. Fixed timeouts misfire under load, so systems such as Cassandra use a **phi accrual detector**: a suspicion level that grows with how unusual the silence is given past heartbeat intervals.
-
-**Measured**: with every node exchanging state with one random peer per round (push and pull), a fact known by one node reached every node in
+A simulation measured it, with push and pull to one random peer per round. A fact known by one node reached every node in these rounds:
 
 | Nodes | Rounds, average of 20 runs | Worst |
 |---|---|---|
@@ -190,47 +233,85 @@ A node is suspected dead when its heartbeat stops increasing. Fixed timeouts mis
 | 10,000 | 11.7 | 12 |
 | 100,000 | 14.0 | 15 |
 
-Each tenfold growth adds about two and a half rounds: logarithmic, as Demers and colleagues' epidemic algorithms (1987) predicted. In Cassandra, every second each node bumps its own heartbeat, gossips with one random node, sometimes tries an unreachable one, and talks to a **seed** node if it has not already; seeds are simply well-known nodes that new members contact first. Gossip carries membership, token ownership and schema versions.
+Each tenfold growth adds about two and a half rounds: logarithmic, as Demers and colleagues' epidemic algorithms (1987) predicted. In Cassandra, every second each node:
 
-The **phi accrual** detector (Hayashibara and colleagues, 2004) does not answer "up or down" from a fixed timeout. It keeps the recent distribution of heartbeat intervals from each peer and turns the current silence into a suspicion level, phi, that grows the more unusual the silence is for that peer; the node is convicted when phi passes a threshold. A peer that is usually prompt is suspected quickly; one on a noisy link is given more time.
+- bumps its own heartbeat and gossips with one random node;
+- sometimes tries an unreachable one;
+- talks to a **seed** (a well-known node new members contact first).
+
+Gossip carries membership, token ownership and schema versions.
+
+A node is suspected dead when its heartbeat stops increasing. A fixed timeout misfires under load, so Cassandra uses a **phi accrual** detector (Hayashibara and colleagues, 2004). It keeps each peer's recent heartbeat intervals and turns the current silence into a suspicion level, phi. The peer is convicted when phi passes a threshold. A usually prompt peer is suspected quickly; one on a noisy link gets more time.
 """
 
 [[sections]]
 heading = "In the interview"
 body = """
-1. **Give the numbers**: N = 3, and the R and W for each operation; say which operations need R + W > N.
-2. **Say what you lose** at lower levels: "the like count reads at ONE, so a fresh like may be missing for a few milliseconds".
-3. **Say how replicas converge**: hints for short outages, read repair for hot keys, scheduled anti-entropy for everything.
-4. **Say how conflicts resolve**: last write wins (and what it drops), siblings with a merge, or CRDTs.
-5. **Across regions**, `LOCAL_QUORUM` keeps requests out of the cross-region round trip.
+Raise quorums when the design stores data in Cassandra or another leaderless store, or when someone says "eventually consistent". Say five things:
+
+1. The numbers: N = 3, and the R and W for each operation; which operations need R + W > N.
+2. What you lose at lower levels: "the like count reads at ONE, so a fresh like may be missing for a few milliseconds".
+3. How replicas converge: hints for short outages, read repair for hot keys, scheduled anti-entropy for everything.
+4. How conflicts resolve: last write wins (and what it drops), siblings with a merge, or CRDTs.
+5. Across regions, `LOCAL_QUORUM` keeps requests out of the cross-region round trip.
 
 > [!INTERVIEW]
-> "Messages are written at LOCAL_QUORUM with N = 3 per region, so a write survives one replica down and reads in the same region always see it; the other region catches up asynchronously, and nightly incremental repair cleans up anything hints missed."
+> "Messages are written at LOCAL_QUORUM with N = 3 per region. A write survives one replica down, and reads in the same region always see it. The other region catches up asynchronously. Nightly incremental repair cleans up anything hints missed."
+
+### Failures to plan for
+
+Five failures come up in follow-ups; each row is something you can say in one sentence.
+
+| Failure | What happens | Handling |
+|---|---|---|
+| one replica of three down | `QUORUM` still gets 2 of 3 | writes and reads continue; hints are stored for the dead node |
+| a node down past `max_hint_window` (3 h) | it misses writes no hint will deliver | run repair before trusting it; `QUORUM` reads still overlap a current replica |
+| a node down past `gc_grace_seconds` (10 days) | tombstones are gone elsewhere, so its old values come back on repair | rebuild or repair it before it rejoins |
+| a write times out after reaching one replica | the client sees an error, but the value may still win later | retry idempotently; never treat "failed" as "did not happen" |
+| a region is cut off | `LOCAL_QUORUM` keeps each side working | the regions converge after the link returns; conflicts resolve by the chosen rule |
+
+The two time limits, 3 hours for hints and 10 days for tombstones, set your repair schedule.
+
+### What gets probed
+
+"N = 3 with QUORUM reads and writes: strongly consistent?" Reads overlap the latest acknowledged write, but partly failed and concurrent writes still break linearizability. Use lightweight transactions for the few compare-and-set operations.
+
+"A node was down for five hours: is it current when it returns?" No: hints cover only the first three hours. Run repair before trusting it.
+
+Mid candidates answer "2 + 2 > 3, so yes". Senior candidates name partly failed and concurrent writes. Staff candidates tie the repair schedule to the hint window and `gc_grace_seconds`.
+
+### When not to use it
+
+Do not pick a leaderless store for data that needs compare-and-set on every write, such as balances or seat holds. Lightweight transactions there cost a Paxos round each; a leader-based database is simpler.
 """
 
 [[checks]]
-prompt = "N = 5. Which W and R would you pick for a read-heavy store that must see the latest write, and how many failures can reads and writes each survive?"
+prompt = "N = 5. Which W and R would you pick for a read-heavy store that must see the latest write? How many failures can reads and writes each survive?"
 answer = "For example W = 4 and R = 2 (4 + 2 > 5): reads are cheap and overlap every write. Writes survive one failure (5 − 4) and reads survive three (5 − 2). W = 3, R = 3 balances both at two failures."
 
 [[checks]]
 prompt = "Why do replicas compare Merkle trees instead of sending each other all their keys?"
-answer = "A Merkle tree summarises key ranges by hashes; if the roots match the replicas agree and nothing more is sent, and when they differ only the subtrees with different hashes are explored. Repair then transfers just the differing ranges instead of every key."
+answer = "A Merkle tree summarises key ranges by hashes. If the roots match, the replicas agree and nothing more is sent. When they differ, only the subtrees with different hashes are explored. Repair then transfers just the differing ranges instead of every key."
 
 [[checks]]
-prompt = "With N = 3, R = 1 and W = 1, how likely is a read right after a write to be stale, and what changes it?"
-answer = "Quite likely: in a simulation with 5 ms average network legs, about a quarter of reads issued immediately after the write saw the old value, falling to about 9% after 5 ms and under 1% after 20 ms. Raising R or W lowers it, and with R + W > N (for example R = 2, W = 2) no read was stale while nothing failed."
+prompt = "With N = 3, R = 1 and W = 1, how likely is a read right after a write to be stale? What changes it?"
+answer = "Quite likely. In a simulation with 5 ms average network legs, about a quarter of reads issued immediately after the write saw the old value. That fell to about 9% after 5 ms and under 1% after 20 ms. Raising R or W lowers it. With R + W > N (for example R = 2, W = 2) no read was stale while nothing failed."
 
 [[checks]]
 prompt = "A write at QUORUM (N = 3) reaches one replica, then the coordinator times out and the client gets an error. Can later reads still see the value?"
-answer = "Yes. Nothing rolls the write back: the replica that applied it keeps it, a later read that includes that replica may return it, and read repair or anti-entropy may copy it to the others. A failed quorum write means 'not known to be durable', not 'did not happen', so clients retry idempotently."
+answer = "Yes. Nothing rolls the write back. The replica that applied it keeps it, and a later read that includes that replica may return it. Read repair or anti-entropy may copy it to the others. A failed quorum write means 'not known to be durable', not 'did not happen', so clients retry idempotently."
 
 [[checks]]
 prompt = "A Cassandra node was down for five hours. Hints were stored for it. Is it fully up to date when it returns?"
-answer = "No. Hints are kept only while a node has been down less than max_hint_window, three hours by default, so writes from the last two hours of the outage have no hints. Run repair (anti-entropy) on it; until then reads at ONE from that node may be stale, while QUORUM reads still overlap an up-to-date replica."
+answer = "No. Hints are kept only while a node has been down less than max_hint_window, three hours by default. So writes from the last two hours of the outage have no hints. Run repair (anti-entropy) on it; until then reads at ONE from that node may be stale, while QUORUM reads still overlap an up-to-date replica."
 
 [[checks]]
 prompt = "Why does a phi accrual failure detector misfire less than a fixed timeout?"
-answer = "It learns each peer's normal heartbeat intervals and measures how unusual the current silence is for that peer, giving a suspicion level rather than a yes or no. A peer on a noisy or loaded link gets more time before it is convicted, while a normally prompt peer is suspected quickly; a single fixed timeout is either too eager for the first or too slow for the second."
+answer = "It learns each peer's normal heartbeat intervals and measures how unusual the current silence is for that peer. That gives a suspicion level rather than a yes or no. A peer on a noisy or loaded link gets more time before it is convicted. A normally prompt peer is suspected quickly. A single fixed timeout is either too eager for the first or too slow for the second."
+
+[[checks]]
+prompt = "A colleague says 'DynamoDB is Dynamo, so we tune R and W for consistency'. What is wrong, and what do you actually choose?"
+answer = "DynamoDB is not the leaderless Dynamo of the 2007 paper. Each partition is a Paxos replica group with a leader. Writes are acknowledged once a quorum persists them, and only the leader serves strongly consistent reads. There are no R and W knobs; each read is either strongly consistent (from the leader) or eventually consistent (any replica, possibly stale)."
 
 [[terms]]
 term = "Replication factor (N)"
@@ -294,9 +375,26 @@ url = "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf"
 note = "N, R, W; sloppy quorums, hinted handoff, Merkle trees, gossip"
 
 [[sources]]
+title = "Brooker: Dynamo, DynamoDB and Aurora DSQL (2025)"
+kind = "article"
+url = "https://brooker.co.za/blog/2025/08/15/dynamo-dynamodb-dsql.html"
+note = "DynamoDB partitions are Paxos replica groups; only the leader serves writes and strongly consistent reads"
+
+[[sources]]
+title = "Elhemali et al.: Amazon DynamoDB: a scalable, predictably performant, and fully managed NoSQL database service (USENIX ATC 2022)"
+kind = "paper"
+url = "https://www.usenix.org/conference/atc22/presentation/elhemali"
+
+[[sources]]
 title = "Bailis, Venkataraman, Franklin, Hellerstein and Stoica: Probabilistically bounded staleness for practical partial quorums (VLDB 2012)"
 kind = "paper"
 url = "https://arxiv.org/abs/1204.6082"
+
+[[sources]]
+title = "Kingsbury: Jepsen, Call me maybe: Cassandra (2013)"
+kind = "article"
+url = "https://aphyr.com/posts/294-call-me-maybe-cassandra"
+note = "lost acknowledged writes under last write wins at QUORUM"
 
 [[sources]]
 title = "Demers et al.: Epidemic algorithms for replicated database maintenance (PODC 1987)"
@@ -337,3 +435,8 @@ note = "full and incremental anti-entropy repair"
 name = "quorum"
 after = "N, W and R"
 caption = "Two of three replicas acknowledge the write; a read of two always meets one of them."
+
+[[figures]]
+name = "hash-ring"
+after = "Sloppy quorums and hinted handoff"
+caption = "A key's replicas are the next N healthy nodes clockwise on the ring."

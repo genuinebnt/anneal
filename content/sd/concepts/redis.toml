@@ -1,8 +1,8 @@
 title = "Redis"
 group = "technology"
 order = 2
-minutes = 20
-lede = "An in-memory data structure server: single-threaded command execution over strings, hashes, lists, sets, sorted sets and streams, with optional persistence. Sub-millisecond, and every command is atomic."
+minutes = 18
+lede = "An in-memory data structure server. Commands run one at a time on one thread over strings, hashes, sets, sorted sets and streams, in about 0.25 ms, and every command is atomic. It appears in most designs as the cache, counter, rate limiter, leaderboard or short-lived lock."
 say = "A Redis sorted set per leaderboard, scores updated with ZINCRBY; the top 100 is one ZREVRANGE, and the whole board fits in memory."
 related = ["caching", "contention", "scaling-reads", "leases-and-fencing", "queues-and-streams", "sharding"]
 
@@ -18,9 +18,9 @@ summary = [
 [[sections]]
 heading = "Inside"
 body = """
-Commands run **one at a time** on a single thread over data in memory, so each command is atomic without locks and latency is predictable. Since Redis 6 extra threads can do the network reads and writes (`io-threads`); the data work is still one thread. A `MULTI`/`EXEC` block and a Lua script (`EVAL`) also run without another client's command in between, which is how you make a small read-modify-write atomic.
+Commands run **one at a time** on one thread over data in memory: each command is atomic without locks. Extra I/O threads (`io-threads`, since Redis 6) read and write sockets; the data work stays on one thread. A `MULTI`/`EXEC` block or a Lua script (`EVAL`) also runs with no other client's command in between, which makes a small read-modify-write atomic.
 
-**Measured** on this 4-vCPU cloud VM, Redis 7.0.15, client and server on the same machine, `redis-benchmark` with 50 connections:
+**Measured** on a 4-vCPU cloud VM, Redis 7.0.15, client and server on one machine, `redis-benchmark` with 50 connections:
 
 | | commands/s | median latency |
 |---|---|---|
@@ -30,30 +30,47 @@ Commands run **one at a time** on a single thread over data in memory, so each c
 | `SET`, 16 commands per round trip (pipeline) | 1,205,000 | 0.45 ms |
 | `GET`, pipeline of 16 | 1,064,000 | 0.40 ms |
 
-The server is not the limit at 100k a second; the **round trip** is. Pipelining sends many commands before reading the replies and gave ten times the throughput. A real network adds 0.1 to 1 ms per round trip, so batch calls (`MGET`, pipelines) when one request needs many keys. The numbers vary with the machine; use the shape, not the digits.
+The **round trip** is the limit, not the server: pipelining gave ten times the throughput. A real network adds 0.1 to 1 ms per round trip, so batch (`MGET`, pipelines) when one request needs many keys. With many I/O threads on a large machine, Redis reports 3.5 million ops/s for 8.6 (16 cores, pipeline of 16).
 
 > [!WARNING]
-> Because the thread is shared, **one slow command slows every client**. `KEYS *`, `SMEMBERS` on a set of millions, `DEL` of a huge key, and a long Lua script all block everything behind them. Use `SCAN` (a cursor that returns a few keys at a time), `UNLINK` (frees the memory in the background) and keep scripts short.
+> One slow command slows every client. `KEYS *`, `SMEMBERS` on a huge set, `DEL` of a big key and long Lua scripts block everyone. Use `SCAN` (a cursor), `UNLINK` (frees memory in the background) and short scripts.
 
-Strings are binary-safe up to 512 MB, but keep values small: a 1 MB value takes time to copy and send, during which nothing else runs. Memory per element depends on the encoding: small hashes, lists, sets and sorted sets use a compact **listpack**, big ones switch to a hash table or skip list. **Measured:** a sorted set of 100 members used **816 bytes** (listpack), and a sorted set of 100,000 members used **9.7 MB** (skip list, about 97 bytes a member). Budget around 100 bytes per element for a structure plus the member itself.
+### Memory
+
+Strings go up to 512 MB, but a 1 MB value blocks the thread while it is copied. Small hashes, sets and sorted sets use a compact **listpack**; big ones switch to a hash table or skip list. **Measured:** a 100-member sorted set took **816 bytes**; a 100,000-member one took **9.7 MB** (about 97 bytes a member). Budget about 100 bytes per element plus the data.
+
+### Versions and licence
+
+Redis 8 (2025) moved JSON, search, time series and probabilistic types into the core. **Valkey**, the Linux Foundation's BSD-licensed fork, is what AWS ElastiCache and Google Memorystore now offer. Both speak the same protocol and commands; in a design, "Redis" covers either.
+
+> [!ASIDE]
+> The 2024 fork. In March 2024, from Redis 7.4, Redis moved from BSD to source-available licences (RSALv2 and SSPLv1), aimed at cloud providers. The Linux Foundation forked the last BSD code as Valkey. Redis added AGPLv3 in Redis 8 (May 2025), saying the change had hurt its relationship with the community. ([Redis blog](https://redis.io/blog/agplv3/), [Valkey](https://valkey.io/))
 """
 
 [[sections]]
 heading = "Persistence and durability"
 body = """
-Redis keeps all data in memory and can write it to disk two ways:
+Redis keeps data in memory and offers two ways to write it to disk.
 
-- **RDB** snapshots: a forked child writes the whole dataset to a file every so often (`save 3600 1 300 100 60 10000` is the shipped schedule). Fast restart and a compact file, but a crash loses everything since the last snapshot.
-- **AOF** (append-only file): every write command is appended to a log, and the log is rewritten in the background to stay small. `appendfsync` sets how hard it tries: `always` (fsync each write, slow), `everysec` (the default; lose at most about a second), `no` (the OS decides).
+| Mode | How | Loses on crash | Cost |
+|---|---|---|---|
+| **RDB** snapshot | a forked child writes the dataset every so often (`save 3600 1 300 100 60 10000` by default) | everything since the last snapshot | fast restarts, compact backups |
+| **AOF** `everysec` (default when AOF is on) | every write appended, fsync once a second, rewritten in the background | about 1 second | modest |
+| AOF `always` | fsync each write | nothing acknowledged | much slower writes |
 
-Use both on a node whose data matters: the AOF for recent writes, the RDB for fast restarts and backups. Even so, **Redis is not a durable primary store for data you cannot rebuild** unless you accept those windows. The fork also costs: with large datasets and heavy writes, copy-on-write can briefly double memory, so leave headroom.
+Use both on a node whose data matters: AOF for recent writes, RDB for restarts and backups. The fork costs memory: under heavy writes copy-on-write can nearly double it, so leave headroom.
 
-**Replication is asynchronous.** A replica copies the primary's command stream, so the primary acknowledges a write before the replica has it. If the primary dies, the promoted replica may be missing the last writes. `WAIT n timeout` blocks until `n` replicas have acknowledged, which narrows the window but does not make Redis strongly consistent (a failover can still pick a replica that missed it).
+> [!WARNING]
+> Replication is asynchronous. The primary acknowledges before replicas have the write, so a promoted replica may miss the last writes. `WAIT n timeout` blocks until `n` replicas have it. That narrows the window but does not make Redis strongly consistent.
+
+Rule: Redis holds data you can rebuild, or can afford to lose a second of.
 """
 
 [[sections]]
 heading = "The structures, and what they solve"
 body = """
+Each structure turns a common design question into one or two commands.
+
 | Structure | Solves |
 |---|---|
 | string + `INCR`, `SET NX EX` | counters, rate limits, a simple lock with expiry |
@@ -65,14 +82,14 @@ body = """
 | geo | drivers near a point |
 | pub/sub | fan a message out to live subscribers (not kept) |
 
-How the harder ones work, since interviews ask:
+How the ones interviews probe work:
 
-- **Sorted set** (`ZADD`, `ZINCRBY`, `ZRANGE`, `ZREVRANK`): a skip list ordered by score plus a hash from member to score. Insert, rank and range-by-rank are O(log N); fetching the top 100 is O(log N + 100). A leaderboard for 10 million players is one key. Ties are broken by the member name.
-- **HyperLogLog** (`PFADD`, `PFCOUNT`): counts distinct items in a fixed 12 KB with about 0.81% standard error. Use it for unique visitors when an exact set would be too big.
-- **Bitmaps** (`SETBIT`, `BITCOUNT`): one bit per user id, so "was user 42 active today" for 100 million users is 12.5 MB per day.
-- **Streams** (`XADD`, `XREADGROUP`, `XACK`): an append-only log with consumer groups, a pending list for unacknowledged messages and `XAUTOCLAIM` to take over from a dead consumer. It is Kafka-shaped but limited by memory and one node per stream; see the queues page.
-- **Geo** (`GEOADD`, `GEOSEARCH`): a sorted set whose score is a 52-bit geohash. Radius search is a few range scans; it fits "drivers within 2 km", not polygons.
-- **Pub/sub**: fire and forget. A subscriber that is disconnected misses the message, and nothing is stored. If you need delivery, use a stream.
+- **Sorted set** (`ZADD`, `ZINCRBY`, `ZRANGE`, `ZREVRANK`): a skip list by score plus a hash from member to score. Insert and rank are O(log N); the top 100 is O(log N + 100). Ten million players fit in one key; ties break by member name.
+- HyperLogLog (`PFADD`, `PFCOUNT`): distinct counts in a fixed 12 KB with 0.81% standard error.
+- Bitmaps (`SETBIT`, `BITCOUNT`): one bit per user id, so daily activity for 100 million users is 12.5 MB.
+- Streams (`XADD`, `XREADGROUP`, `XACK`): a log with consumer groups, a pending list of unacknowledged entries and `XAUTOCLAIM` to take over a dead consumer's work. Since 8.6, `XADD … IDMP` drops a producer's retried duplicate. Kafka-shaped, but bounded by one node's memory.
+- Geo (`GEOADD`, `GEOSEARCH`): a sorted set scored by a 52-bit geohash; radius search is a few range scans. It fits "drivers within 2 km", not polygons.
+- Pub/sub: fire and forget; a disconnected subscriber misses the message. For delivery, use a stream.
 
 A fixed-window rate limiter is two commands:
 
@@ -83,42 +100,59 @@ EXPIRE rl:user42:2026-11-02T13:44 60
 EXEC
 ```
 
-The caller allows the request when the returned count is at most the limit. Windows reset at the boundary, so a client can burst twice the limit across two windows; a sorted set of timestamps (sliding log) or a token bucket in a Lua script avoids that.
+Allow the request when the count is at most the limit. A client can burst twice the limit across a window boundary. A sliding log (sorted set of timestamps) or a token bucket in Lua avoids that.
 """
 
 [[sections]]
 heading = "Scaling it"
 body = """
-- **Replicas** for reads and failover (Sentinel promotes one).
-- **Redis Cluster** shards keys over 16,384 hash slots across nodes; a multi-key command must stay in one slot (use `{tags}` in keys).
-- A **hot key** still lands on one node: replicate it or keep a local copy.
-- Memory is the limit: set `maxmemory` and an eviction policy.
+You scale reads with replicas and writes with Redis Cluster.
 
-**Cluster in more detail.** A key's slot is `CRC16(key) mod 16384`; each primary owns a range of slots and each has replicas. The client library keeps a slot map and sends each command to the right node; a wrong guess gets a `MOVED` reply with the new owner, and during a resharding an `ASK` reply. There is no proxy and no consistent hashing ring, just a fixed slot table that moves slot by slot. Failure detection is gossip: when most primaries agree a node is unreachable, one of its replicas is promoted. Cross-slot commands (`MGET a b` on different slots, a transaction over two keys) return an error, so design keys that are used together to share a `{tag}`; a tag also concentrates load on one node, so use it sparingly.
+| Setup | Adds | Limit |
+|---|---|---|
+| primary + replicas | read capacity | replicas lag; reads may be stale |
+| Sentinel | automatic failover: Sentinels agree by quorum the primary is down and promote a replica | the whole dataset still fits on one node |
+| Redis Cluster | write capacity and memory: 16,384 slots spread over primaries, each with replicas | multi-key commands must stay in one slot |
 
-**Sentinel** (without Cluster) is one primary, replicas and a few Sentinel processes that watch it, agree it is down by quorum, and promote a replica. It adds failover but not capacity: the whole dataset must fit on one node.
+### Cluster
 
-**Eviction.** With `maxmemory` set, `noeviction` returns errors on writes when full; `allkeys-lru` and `allkeys-lfu` evict across all keys (the right choice for a cache); `volatile-*` only evict keys that have a TTL. LRU and LFU are **approximated** by sampling a few keys (`maxmemory-samples`, 5 by default), not a true list. Expired keys are removed lazily when touched and by a background sampler, so memory does not drop the instant a TTL passes.
+A key's slot is `CRC16(key) mod 16384`. The client keeps a slot map and sends each command to the owner; a stale map gets `MOVED` (or `ASK` during a slot migration). There is no proxy and no hash ring. Failure detection is gossip: when most primaries agree a node is unreachable, one of its replicas is promoted. Cross-slot commands fail with `CROSSSLOT`, so keys used together share a `{tag}`, which also concentrates their load on one node.
 
-**Hot keys and big keys** are the usual production incidents. A hot key (a celebrity's profile) saturates one node whatever the cluster size: keep a short-lived copy in each app server, or store N copies under `key:1`..`key:N` and read a random one. A big key (a list of 10 million items) makes `DEL`, replication and snapshots lumpy: split it into buckets.
+### Eviction
+
+With `maxmemory` set: `noeviction` rejects writes when full; `allkeys-lru` or `allkeys-lfu` is the choice for a cache; `volatile-*` evicts only keys with a TTL. LRU and LFU are approximated by sampling (`maxmemory-samples`, 5). Expired keys go lazily on access and by a background sampler, so memory does not drop the moment a TTL passes.
+
+Hot keys and big keys are the usual incidents. A hot key (a celebrity's profile) saturates one node whatever the cluster size. Cache it in each app server, or write N copies (`key:1`..`key:N`) and read a random one. Redis 8.6's `HOTKEYS` command finds them by CPU and network use. A big key (a 10-million-item list) makes `DEL`, replication and snapshots lumpy: split it into buckets.
 """
 
 [[sections]]
 heading = "Redis as a lock, and why that is subtle"
 body = """
-`SET lock:order42 <random> NX PX 30000` takes a lock that expires in 30 seconds; release it with a short Lua script that deletes only if the value is still yours. On one node this is a good **efficiency** lock: it avoids duplicate work most of the time.
+`SET lock:order42 <random> NX PX 30000` takes a lock that expires in 30 s. Release it with a Lua script that deletes the key only if the value is still yours. On one node this is a good efficiency lock: it avoids duplicate work.
 
-It is not a **correctness** lock. A client can pause (garbage collection, a slow network) past the expiry, wake up and write while a second client holds the lock; and a failover to a replica that never saw the lock hands it to a second client. Martin Kleppmann's critique of Redlock makes the point and the fix: give each lock grant a **fencing token** that the protected resource checks, which Redis alone does not provide. Use it to avoid duplicates, and put the real guarantee in the database (a unique constraint, a version column). See the leases and fencing page.
+It is not a correctness lock. A client paused past the expiry (GC, network) wakes and writes while a second client holds the lock. A failover to a replica that never saw the lock grants it twice. The fix (Kleppmann's critique of Redlock) is a fencing token checked by the protected resource, which Redis does not issue. Put the real guarantee in the database: a unique constraint or a version column. See leases and fencing.
 """
 
 [[sections]]
 heading = "In the interview"
 body = """
-- Reach for Redis when the answer is **speed on small, hot, rebuildable data**: a cache, a counter, a rate limiter, a leaderboard, a session store, a short queue.
-- Say what happens when it **loses data**: the cache refills from the database; a leaderboard is rebuilt from events. If you cannot say that, the data belongs in a durable store.
-- Name the numbers: roughly 100k commands a second a node and sub-millisecond latency, memory around 100 bytes an element.
-- Do not use it as the system of record, as a lock for money, or as a queue you cannot lose (use Kafka, SQS or a database table).
-- Know the failure modes you would be asked about: hot key, big key, thundering herd on expiry (see caching), failover losing writes.
+Raise Redis when one hot read, counter or ranking dominates load, or when latency must stay under a millisecond.
+
+What to say:
+
+1. The structure and the commands: "a sorted set per board, `ZINCRBY` and `ZREVRANGE`".
+2. The size: elements times about 100 bytes, against one node's memory.
+3. What happens when it loses data: the cache refills, the board is rebuilt from events.
+4. The scaling plan: replicas for reads, Cluster with hash tags for writes.
+5. The eviction policy, and the TTLs that bound staleness.
+
+What gets probed:
+
+- "The primary fails. What do you lose?" Writes not yet replicated, because replication is asynchronous. Keep anything you cannot rebuild in a durable store.
+- "One key takes 50% of traffic." It saturates one node however big the cluster is. Copy it into app-server memory, or into N keys read at random.
+- "Can you use it as a lock?" For avoiding duplicate work, yes. For correctness, add a fencing token checked by the database.
+
+When not to use it: if the database answers in a few milliseconds at your request rate, skip the cache. Never make Redis the system of record for money or orders.
 """
 
 [[checks]]
@@ -148,6 +182,10 @@ answer = "PFADD into a HyperLogLog per day: it uses a fixed 12 KB and counts dis
 [[checks]]
 prompt = "Why can a multi-key command fail on Redis Cluster, and how do you design keys so it works?"
 answer = "Each key lives in one of 16,384 slots owned by one node, and a command touching keys in different slots cannot be run atomically on one node, so Redis returns a CROSSSLOT error. Give keys that are used together a shared hash tag, such as {user42}:cart and {user42}:profile, so they land in one slot; the cost is that the tag concentrates load on one node."
+
+[[checks]]
+prompt = "Build a limit of 100 requests per minute per user in Redis. What does a fixed window allow that you may not want, and how do you avoid it?"
+answer = "Fixed window: INCR a key named by user and minute inside MULTI with EXPIRE 60, and allow while the count is at most 100; the single thread makes the increment atomic across app servers. A client can send 100 at 12:00:59 and 100 more at 12:01:00, 200 in two seconds. A sliding log (ZADD the request time, ZREMRANGEBYSCORE older than 60 s, ZCARD) or a token bucket in a Lua script enforces the rate over any 60-second span, at the cost of more memory or a script per request."
 
 [[terms]]
 term = "Pipelining"
@@ -219,6 +257,24 @@ url = "https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.htm
 note = "fencing tokens"
 
 [[sources]]
+title = "Redis: AGPLv3 added as a licence option in Redis 8 (May 2025)"
+kind = "article"
+url = "https://redis.io/blog/agplv3/"
+note = "the 2024 licence change, Redis Stack folded into Redis 8, vector sets"
+
+[[sources]]
+title = "Redis 8.6 announcement (February 2026)"
+kind = "article"
+url = "https://redis.io/blog/announcing-redis-86-performance-improvements-streams/"
+note = "3.5M ops/s benchmark, XADD IDMP, LRM eviction policies, HOTKEYS"
+
+[[sources]]
+title = "Valkey"
+kind = "docs"
+url = "https://valkey.io/"
+note = "the BSD-licensed Linux Foundation fork"
+
+[[sources]]
 title = "Flajolet et al.: HyperLogLog (2007)"
 kind = "paper"
 url = "https://algo.inria.fr/flajolet/Publications/FlFuGaMe07.pdf"
@@ -227,3 +283,8 @@ url = "https://algo.inria.fr/flajolet/Publications/FlFuGaMe07.pdf"
 name = "redis-structures"
 after = "The structures, and what they solve"
 caption = "One thread runs commands in order; each structure answers a different question."
+
+[[figures]]
+name = "shards"
+after = "Scaling it"
+caption = "Keys spread over the slots until one hot key overloads its node."

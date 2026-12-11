@@ -1,8 +1,8 @@
 title = "Multi-step processes: sagas, outbox, workflows"
 group = "pattern"
 order = 7
-minutes = 24
-lede = "When one business action touches several services (charge the card, reserve the stock, book the courier), there is no single transaction to wrap it. Sagas undo completed steps, the outbox makes 'save and publish' atomic, and workflow engines make the whole thing durable."
+minutes = 22
+lede = "When one business action touches several services (charge the card, reserve the stock, book the courier), no single transaction can wrap it. Sagas undo completed steps, the outbox makes 'save and publish' atomic, and workflow engines make the whole process durable. Expect it in checkout, payments, ride lifecycles, onboarding and anything with a human or a timer in the loop."
 say = "Checkout is an orchestrated saga: reserve stock, charge, create the shipment, each step idempotent with a compensation; services publish events through an outbox table so a change and its event can never disagree."
 related = ["queues-and-streams", "kafka", "resilience", "isolation-anomalies", "contention", "consensus-raft"]
 
@@ -17,9 +17,11 @@ summary = [
 [[sections]]
 heading = "Why not one big transaction"
 body = """
-**Two-phase commit** (2PC) can make several databases commit together: a coordinator asks each to prepare, then tells all to commit. It works inside one system, but across services it holds locks while waiting, blocks everyone if the coordinator dies between phases, and needs every participant to speak the protocol (payment providers do not). Most service designs avoid it.
+**Two-phase commit** (2PC) makes several databases commit together: a coordinator asks each to prepare, then tells all to commit. Across services it holds locks while waiting, blocks everyone if the coordinator dies between phases, and needs every participant to speak the protocol (payment providers do not).
 
-**Seeing it block.** Postgres supports the participant side of 2PC with `PREPARE TRANSACTION`. Measured on Postgres 18 with two databases standing in for two services, a coordinator prepares both and then "crashes" before phase two; the server is even restarted:
+### Seeing it block
+
+Postgres implements the participant side with `PREPARE TRANSACTION`. On Postgres 18, two databases stand in for two services; the coordinator prepares both and "crashes" before phase two, and the server is restarted:
 
 ```sql title=phase_one
 -- inventory database
@@ -42,15 +44,15 @@ ERROR:  canceling statement due to lock timeout
 CONTEXT:  while updating tuple (0,1) in relation "stock"
 ```
 
-The prepared transactions survived the restart, as 2PC requires (a participant that voted yes must be able to commit later), and so did their **locks**: nobody else could buy a mug until someone ran `COMMIT PREPARED` on both. The participants cannot decide on their own, because only the coordinator knows whether the other side also prepared. Postgres's manual says `PREPARE TRANSACTION` "is not intended for use in applications", only for an external transaction manager, and that it is "unwise to leave transactions in the prepared state for a long time".
+The prepared transactions, and their **locks**, survived the restart, as 2PC requires: nobody could buy a mug until someone ran `COMMIT PREPARED` on both. A participant cannot decide alone, because only the coordinator knows whether the other side prepared. The manual says `PREPARE TRANSACTION` "is not intended for use in applications" and that it is "unwise to leave transactions in the prepared state for a long time".
 
-That is the trade: 2PC gives atomic commit across databases at the price of blocking when the coordinator is lost, and it needs every participant to support it. Inside one database system that manages its own coordinator (a distributed SQL database committing across its own shards), it is routine. Across independently owned services and third-party APIs, it is not an option, so designs use the patterns below.
+So 2PC is routine inside one system that runs its own coordinator, such as a distributed SQL database. Across independently owned services and third-party APIs, it is not an option.
 """
 
 [[sections]]
 heading = "Sagas"
 body = """
-A **saga** is a sequence of local transactions; each step commits on its own, and if a later step fails, **compensating actions** undo the earlier ones in reverse.
+A **saga** is a sequence of local transactions; each commits on its own, and if a later step fails, **compensating actions** undo the earlier ones in reverse.
 
 | Step | Action | Compensation |
 |---|---|---|
@@ -58,15 +60,33 @@ A **saga** is a sequence of local transactions; each step commits on its own, an
 | 2 | charge the card | refund |
 | 3 | create the shipment | cancel the shipment |
 
-- **Orchestration**: a coordinator (an order service or a workflow engine) tells each service what to do and tracks the state. Easy to follow and change; the coordinator is a central piece.
-- **Choreography**: each service reacts to the previous one's event (`StockReserved` → payment charges). No centre, but the flow is spread across services and hard to see.
+| | Orchestration | Choreography |
+|---|---|---|
+| how | a coordinator (the owning service or a workflow engine) tells each service what to do | each service reacts to the previous one's event (`StockReserved` → payment charges) |
+| state lives | in the coordinator | spread across services |
+| good at | following, changing, timeouts, showing where each instance is | no central piece; independent teams reacting to facts |
+| breaks when | the coordinator is not durable | the flow grows and nobody can see where an instance is stuck |
 
-Compensations are not rollbacks: others may have seen the intermediate state (the stock looked reserved), and some actions cannot be undone (an email sent), so you send a correction instead. Order steps so the hard-to-undo ones come last.
+### Compensations are not rollbacks
 
-**Where the idea comes from.** Garcia-Molina and Salem's paper "Sagas" (SIGMOD 1987) was about long-lived transactions inside one database, which held locks for too long. Their answer: write the long transaction as a sequence of transactions T₁ … Tₙ, each with a compensating transaction C₁ … Cₙ₋₁, and have the system guarantee that either the whole sequence runs, T₁ … Tₙ, or a prefix runs and is compensated in reverse, T₁ … Tⱼ, Cⱼ … C₁. Today the same guarantee is what services need across databases.
+Others may have seen the intermediate state, and some actions cannot be undone (an email sent), so you send a correction. Garcia-Molina and Salem's "Sagas" (SIGMOD 1987) defined the guarantee. Either all of T₁ … Tₙ run, or a prefix T₁ … Tⱼ runs and is compensated in reverse, Cⱼ … C₁.
 
-A saga orchestrator in plain Rust, small enough to read in one go:
+A real orchestrator needs three things a toy leaves out:
 
+- A durable progress log: write "done charge card" before starting the next step, so after a crash it resumes or compensates from where it was.
+- Retries everywhere: a timed-out step is retried with the same idempotency key. A compensation must eventually succeed, so it is retried until it does, or escalated to a person.
+- Backward or forward recovery: compensating is backward; some failures are better retried forward (no courier today: try tomorrow, do not refund).
+
+### Sagas are not isolated
+
+Each step is visible at once, so other requests see half-finished sagas: stock that looks reserved and is then released. Countermeasures:
+
+- Semantic locks: mark records in flight (`order.status = 'pending'`); other operations treat them as taken or wait.
+- Commutative updates: `stock = stock - 1`, not "set stock to 4".
+- Reread before acting: a later step checks that what an earlier step relied on still holds.
+- Order by reversibility: compensable steps first, the point of no return (charging, shipping) as late as possible, retry-forward-only steps last.
+
+:::deeper A saga orchestrator in 60 lines of Rust | 2 min
 ```rust title=saga.rs
 /// What the three services hold, in one struct so the saga's effects can be seen.
 #[derive(Debug)]
@@ -168,27 +188,17 @@ couriers free: 0 -> Err("no courier for this address")
     compensated reserve stock
     end: World { stock: 5, charged_cents: 0, couriers_free: 0 }
 ```
-
-What the toy leaves out, and a real one must have:
-
-- **A durable log of progress**: the orchestrator writes "done charge card" before starting the next step, so after a crash it resumes, or compensates, from where it was.
-- **Retries everywhere**: a step that times out is retried with the same idempotency key; a compensation must eventually succeed, so it is retried until it does (or escalated to a person).
-- **Backward or forward**: compensating is *backward recovery*. Some failures are better handled *forward*: if the shipment cannot be booked today, retry tomorrow rather than refund. Garcia-Molina and Salem describe both.
-
-**Sagas are not isolated.** Each step commits and is visible at once, so other requests can see a half-finished saga: stock that looks reserved and is then released, a balance that dips and recovers. The usual countermeasures:
-
-- **Semantic locks**: mark records the saga is working on (`order.status = 'pending'`), and have other operations treat pending records as taken or wait.
-- **Commutative updates**: changes that give the same result in any order (`stock = stock - 1` rather than "set stock to 4").
-- **Reread before acting**: a later step checks that what an earlier step relied on is still true.
-- **Order by reversibility**: steps that can be compensated first, the point of no return (charging, shipping) as late as possible, steps that can only be retried forward last.
+:::
 """
 
 [[sections]]
 heading = "The outbox"
 body = """
-A service must update its database **and** publish an event. Doing both directly (dual write) fails half the time it fails at all: the DB commits and the publish is lost, or the event goes out and the DB rolls back.
+A service must update its database **and** publish an event. Doing both directly (a dual write) leaves them disagreeing whenever one side fails. Either the commit succeeds and the publish is lost, or the event goes out and the commit rolls back.
 
-**Transactional outbox**: in the same transaction as the business change, insert the event into an `outbox` table. A relay then publishes outbox rows to Kafka and marks them sent, either by polling the table or by reading the database's log (CDC, for example Debezium). The change and the event now commit together.
+### Transactional outbox
+
+Insert the event into an `outbox` table in the same transaction as the change. A relay publishes outbox rows to the broker and marks them sent, by polling the table or by reading the database's log (CDC, for example Debezium).
 
 ```sql
 BEGIN;
@@ -197,9 +207,7 @@ INSERT INTO outbox (aggregate_id, type, payload) VALUES (42, 'OrderPaid', '{…}
 COMMIT;
 ```
 
-The relay can publish a row twice (it crashed after publishing, before marking), so delivery is **at least once**: consumers must be idempotent.
-
-**The whole path, run.** On Postgres 18, with a table standing in for the broker's log: the change and its outbox row commit together; the relay publishes and dies before marking; the restarted relay claims unpublished rows (`FOR UPDATE SKIP LOCKED`, so several relay instances never take the same rows), publishes them again and marks them:
+The relay can publish a row twice (it crashed after publishing, before marking), so delivery is **at least once**. Here it is on Postgres 18, with a table standing in for the broker. The relay publishes and dies before marking. The restarted relay claims unpublished rows and publishes them again. `FOR UPDATE SKIP LOCKED` keeps several relays from taking the same rows:
 
 ```sql title=relay.sql
 WITH batch AS (
@@ -221,15 +229,18 @@ UPDATE outbox SET published_at = now() WHERE id IN (SELECT event_id FROM sent);
        2 |        1 | OrderPaid
 ```
 
-The event went out twice, exactly as predicted. In a real relay the publish is a call to the broker, made after the claim and before the mark; the duplicate window is the same.
+| Relay | Cost | Ordering |
+|---|---|---|
+| polling | a query every interval; works on any database | by outbox id |
+| change data capture | runs a CDC connector | Debezium's outbox router sends each row to a topic named by `aggregatetype`, keyed by `aggregateid`, so one order's events stay in one partition, in order |
 
-**Polling or the log.** A polling relay is simple and works on any database, at the cost of a query every interval and of ordering only by outbox id. **Change data capture** reads the outbox inserts from the database's log instead: Debezium's outbox event router, for example, routes each outbox row to a topic named after its `aggregatetype` and uses `aggregateid` as the message key, so all events for one order land in one partition, in order. Either way, delete or archive published outbox rows on a schedule so the table stays small.
+Either way, delete or archive published outbox rows on a schedule so the table stays small.
 """
 
 [[sections]]
 heading = "Idempotent consumers"
 body = """
-Every message carries a unique id. The consumer records processed ids in an **inbox** (dedup) table in the same transaction as its own change, and skips ids it has already seen. Or make the operation naturally idempotent: `SET status = 'shipped'` instead of `count = count + 1`, upserts keyed by the event id, and idempotency keys passed to payment providers.
+Every message carries a unique id. The consumer records processed ids in an **inbox** table in the same transaction as its own change, and skips ids it has seen. Or make the change naturally idempotent: `SET status = 'shipped'` instead of `count = count + 1`, upserts keyed by event id, idempotency keys passed to payment providers.
 
 The shipping service from the run above, reading both copies of event 1:
 
@@ -251,29 +262,30 @@ SELECT handle(event_id, payload) FROM kafka ORDER BY offset_;
  event 1: already handled, skipped
 ```
 
-One shipment, not two. The inbox insert and the shipment insert are in the same transaction, so a crash between them leaves neither, and the redelivered event is handled from scratch. An inbox in a different store from the change (Redis, say) reopens the gap.
+One shipment. The inbox insert and the shipment share a transaction, so a crash between them leaves neither. An inbox in a different store from the change (Redis, say) reopens the gap.
 """
 
 [[sections]]
 heading = "Workflow engines"
 body = """
-Long processes (an order that waits days for shipping, a KYC check with a human step) need state that survives crashes and deploys, timers, and retries. A **durable execution** engine such as **Temporal** (or AWS Step Functions) runs workflow code whose every step result is recorded in an event history; after a crash the workflow is replayed from history and continues where it stopped. Activities (the side effects) are retried with policies; timers can sleep for months.
+Long processes (an order that waits days for shipping, a KYC check with a human step) need state that survives crashes and deploys, plus timers and retries. A **durable execution** engine such as Temporal records every step's result in an event history. After a crash, the workflow code is replayed from history and continues where it stopped. AWS Step Functions offers the same as a managed state machine.
 
-> [!INTERVIEW]
-> For anything spanning services, say: saga (orchestrated), compensation per step, outbox for events, idempotent consumers, and a workflow engine when steps wait for hours or people.
+How Temporal keeps the promise, from its documentation:
 
-**How Temporal keeps the promise**, from its documentation:
+- Workflow code must be deterministic. Replay re-runs the code and compares the commands it produces with the history; a mismatch is a non-determinism error. Anything that can differ between runs (service calls, queries, random numbers, the clock) goes into activities or the SDK's deterministic replacements.
+- Activities retry by default: 1-second initial interval, backoff coefficient 2.0, maximum interval 100 seconds, unlimited attempts, until success, a non-retryable error or a timeout. Workflows themselves do not retry by default.
+- History is capped at 51,200 events or 50 MB (warnings from 10,240 events or 10 MB). A workflow that loops for months uses Continue-As-New to start a fresh history carrying its state.
+- Changing code under running workflows needs versioning. Worker Versioning, Temporal's recommended approach, pins each execution to the code revision it started on. Patching (`Patched` / `GetVersion`) instead branches inside the code. Reordering or removing steps without either causes non-determinism errors.
+- External events (the warehouse confirmed, a person approved) arrive as signals; timers ("cancel if not paid in 30 minutes") are durable.
 
-- **Workflow code must be deterministic.** On replay the engine re-runs the code and compares the commands it produces with the recorded history; a mismatch is a non-determinism error. So anything that can differ between runs (calls to other services, database queries, random numbers, the current time) goes into **activities** or the SDK's deterministic replacements.
-- **Activities retry by default**, with exponential backoff: a 1-second initial interval, a backoff coefficient of 2.0, a maximum interval of 100 seconds (100 × the initial interval) and unlimited attempts, until the activity succeeds, fails with a non-retryable error, or hits its timeouts.
-- **History has limits**: a workflow execution's event history is capped at 51,200 events or 50 MB, with warnings from 10,240 events or 10 MB. A workflow that loops for months uses Continue-As-New to start a fresh history carrying its state forward.
-
-What the engine replaces is everything the toy saga above left out: the durable progress log, retries with backoff, timers ("cancel the order if not paid in 30 minutes"), waiting for signals ("the warehouse confirmed"), and visibility into where each instance is. The compensations are still yours to write; the engine guarantees they run.
+What the engine replaces is the durable progress log, retries, timers and visibility into each instance. The compensations are still yours to write; the engine guarantees they run.
 """
 
 [[sections]]
 heading = "Choosing"
 body = """
+Pick the lightest tool that covers how far the steps spread and how long they wait.
+
 | Situation | Use |
 |---|---|
 | all the data is in one database | one ordinary transaction; nothing on this page |
@@ -286,21 +298,58 @@ body = """
 :::steps Checkout as an orchestrated saga
 - order service | order 812: pending, outbox: CheckoutStarted | One local transaction starts the saga and records it.
 - inventory | reserve 1 mug, idempotent on order id | Compensation: release the reservation.
-- payments | charge with idempotency key order-812 | Compensation: refund. This is the point of no return for the customer.
+- payments | charge with idempotency key order-812 | Compensation: refund. The customer sees both the charge and the refund.
 - shipping | book courier: fails, no courier | The orchestrator decides: compensate backwards.
 - payments, inventory | refund, then release | Retried until both succeed; the order ends cancelled, with an email.
 :::
 """
 
 [[sections]]
+heading = "Simpler first, and what fails"
+body = """
+Each step up adds machinery, so take it only at the revisit point.
+
+| Start with | Enough until (revisit point) | Then |
+|---|---|---|
+| one database transaction | the steps touch another service's data or a third-party API | a saga with compensations |
+| a status column and a retrying job in the owning service | steps wait for hours, people or timers, or step types multiply | a durable workflow engine |
+| a polling outbox relay | the polling query costs more than it is worth, or events need per-key order across relays | change data capture |
+| choreography between two or three services | nobody can say where an instance is stuck | orchestration |
+
+| Failure | What happens | Handling |
+|---|---|---|
+| the orchestrator crashes after the charge | the order is charged but not shipped | resume from the durable progress log; the retried step reuses the idempotency key |
+| a compensation fails (the refund API is down) | the saga cannot finish backwards | retry with backoff until it succeeds; escalate to a person after a limit |
+| the relay publishes twice | consumers see the event twice | inbox table keyed by event id, in the consumer's transaction |
+| new workflow code meets running instances | replay hits non-determinism errors | Worker Versioning or a patch |
+"""
+
+[[sections]]
 heading = "In the interview"
 body = """
-1. Say why there is **no single transaction** (separate services, a third-party API) and why not 2PC (blocking, participants that cannot prepare).
-2. List the **steps and their compensations**, and order them by reversibility.
-3. Choose **orchestration or choreography** and say where the saga's state lives.
-4. Show the **outbox** for every "update and publish", and the **inbox** or idempotency key for every consumer.
-5. Name what other requests see **mid-saga** and how a pending status protects them.
-6. Bring in a **workflow engine** when steps wait for long, with timers or people.
+Raise this when one user action changes data in two or more services.
+
+1. Say why there is no single transaction (separate services, a third-party API) and why not 2PC (blocking, participants that cannot prepare).
+2. List the steps and their compensations, ordered by reversibility.
+3. Choose orchestration or choreography and say where the saga's state lives.
+4. Show the outbox for every "update and publish", and the inbox or idempotency key for every consumer.
+5. Name what other requests see mid-saga and how a pending status protects them.
+6. Bring in a workflow engine when steps wait long, on timers or people.
+
+| Probe | Answer |
+|---|---|
+| the orchestrator crashes after charging | durable progress log, resume, retry the charge with the same idempotency key |
+| a step's side effect must happen exactly once | idempotency key at the provider, inbox at the consumer |
+| new workflow code ships with 10,000 instances running | Worker Versioning, or a patch |
+| a workflow runs for a year | Continue-As-New keeps the history under its cap |
+
+> [!WARNING]
+> Common mistakes: publishing to Kafka after the commit with no outbox. Compensations that can fail silently. Choreography across many teams with nobody owning the flow. "Exactly once" claimed without an idempotent consumer.
+
+Do not raise sagas when all the data lives in one database.
+
+> [!INTERVIEW]
+> "Checkout is an orchestrated saga in Temporal: reserve, charge with idempotency key order-812, book the courier. Each step has a compensation, and the step that cannot be undone, handing the parcel over, comes last. Services publish through an outbox, consumers dedupe on event id in an inbox table, and the order shows 'pending' until the saga ends."
 """
 
 [[checks]]
@@ -330,6 +379,10 @@ answer = "Workflow code is replayed from the event history after a crash or when
 [[checks]]
 prompt = "Six teams' services take part in onboarding a merchant. Each reacts to the previous service's event. A step silently stops, and nobody can say where merchants get stuck. What would you change?"
 answer = "Choreography spreads the flow across services, so no one owns its state. Move to orchestration: one service (or a workflow engine) owns the onboarding saga, records each step's progress, applies timeouts and retries, runs compensations, and can show where every merchant is. Events can still announce facts, but one place decides the next step."
+
+[[checks]]
+prompt = "You change a Temporal workflow to add a fraud-check activity before the charge and deploy it while 10,000 orders are mid-workflow. Some of them start failing with non-determinism errors. Why, and how should the change have shipped?"
+answer = "Running workflows are replayed against their recorded history; the new code produces a fraud-check command where the history has the charge, so replay no longer matches. Ship it with versioning: Worker Versioning, so executions keep running on the code revision they started with while new ones use the new code, or a patch (Patched or GetVersion) that takes the old path for executions that started before the change."
 
 [[terms]]
 term = "Two-phase commit"
@@ -426,13 +479,13 @@ note = "routing outbox rows from the database log to topics, keyed by aggregate 
 title = "Temporal: workflow definition and determinism"
 kind = "docs"
 url = "https://docs.temporal.io/workflow-definition"
-note = "replay, deterministic constraints, where side effects go"
+note = "replay, deterministic constraints, where side effects go, Worker Versioning and patching"
 
 [[sources]]
 title = "Temporal: retry policies"
 kind = "docs"
 url = "https://docs.temporal.io/encyclopedia/retry-policies"
-note = "the default policy for activities"
+note = "the default policy for activities; workflows do not retry by default"
 
 [[sources]]
 title = "Temporal: workflow execution limits"
