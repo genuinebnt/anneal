@@ -45,7 +45,7 @@ Recipes are never moved, so names and links elsewhere stay valid. 🔜 marks a r
 - [`concurrency`](folders/concurrency.md) (27 recipes)
 - [`cryptography`](folders/cryptography.md) (8 recipes)
 - [`data_structures`](folders/data_structures.md) (27 recipes)
-- [`database`](folders/database.md) (69 recipes)
+- [`database`](folders/database.md) (73 recipes)
 - [`dev_tools`](folders/dev_tools.md) (5 recipes)
 - [`distributed`](folders/distributed.md) (25 recipes)
 - [`encoding_compression`](folders/encoding_compression.md) (5 recipes)

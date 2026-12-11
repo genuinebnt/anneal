@@ -7,9 +7,9 @@ this file says where the work stands today.
 **Keep it current.** At the end of every batch: add a line to "Done" (newest first, with the commit), update "Now" and "Next", and set
 the date below. Do not let it drift: a wrong line here costs the next agent more than a missing one.
 
-Last updated: **2026-12-11** (cookbook database internals P1 and P2 items, see its section below; before it, 2026-11-28: the Vim area, phase 1, now on real Neovim in wasm, see its section below; before it, 2026-11-27: BusTub review branch, see its section below; before it, 2026-11-02: SQL course modules 5 to 7, which finish part I; system design in depth and the reading view, error screens, the crash fix, the SQL performance course pilot with its plan pipeline and plan view; see section 0 for what to do next).
+Last updated: **2026-12-11** (cookbook database internals P1, P2 and P3 items, see its section below; before it, 2026-11-28: the Vim area, phase 1, now on real Neovim in wasm, see its section below; before it, 2026-11-27: BusTub review branch, see its section below; before it, 2026-11-02: SQL course modules 5 to 7, which finish part I; system design in depth and the reading view, error screens, the crash fix, the SQL performance course pilot with its plan pipeline and plan view; see section 0 for what to do next).
 
-## Cookbook: database internals, P1 and P2 items (merged to master; 2026-12-11)
+## Cookbook: database internals, P1, P2 and P3 items (merged to master; 2026-12-11)
 
 From [cookbook/DB_INTERNALS_COVERAGE.md](cookbook/DB_INTERNALS_COVERAGE.md), P1 list. Each is a crate under `cookbook/crates/` with a
 README (worked examples, break-it table checked by mutation, questions), registered in `cookbook/courses.py`:
@@ -33,7 +33,8 @@ README (worked examples, break-it table checked by mutation, questions), registe
   mapping table to Postgres, Aurora, Neon, RocksDB, Titan or Badger is from memory and marked UNVERIFIED where it names a setting or a number.
   One mutation went unnoticed in each of `cb-property-graph-traversal` (first versus best meeting in bidirectional search) and
   `cb-benchmark-harness-ycsb-tpch` (a sub-1% shift in the zipfian second rank); both are recorded in the README, not hidden.
-- Next in this area: P3 items in the coverage file (Calvin, chain replication, time-series tag index, exactly-once sinks, optimizer calibration, DiskANN depth).
+- P3 (all six built, same bar, one PR each): 4114 `cb-calvin-deterministic-transactions` (PR 98), 4115 `cb-chain-replication-craq` (PR 100), 4116 `cb-timeseries-tag-index` (PR 102), 4117 `cb-exactly-once-streaming-sinks` (PR 103), 4118 `cb-optimizer-calibration` (PR 104), 4119 `cb-diskann-vamana` (PR 105). Each README records the mutations it was tested against, including the ones the tests do not catch.
+- Next in this area: the P3 list is done. What remains is in the coverage file (items marked not built).
 
 ## Vim area, phase 1 (branch `vim-tutor/app`, not pushed; 2026-11-28)
 

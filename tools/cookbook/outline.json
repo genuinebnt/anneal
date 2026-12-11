@@ -384,6 +384,9 @@
     ],
     "recipes": [
      "crates/cb-consistent-snapshots-sql-logic-tests"
+    ],
+    "crates": [
+     "cb-benchmark-harness-ycsb-tpch"
     ]
    },
    {
@@ -845,6 +848,10 @@
      "crates/cb-lru-k-replacer-disk-scheduler",
      "crates/cb-buffer-management-vmcache-swizzling",
      "crates/cb-lsm-compaction-strategies"
+    ],
+    "crates": [
+     "cb-heap-vacuum-toast-hot",
+     "cb-wisckey-kv-separation"
     ]
    },
    {
@@ -896,6 +903,10 @@
      "examples/database/succinct_wavelet_fm_index.rs",
      "examples/database/database_cracking_zone_maps_imprints.rs",
      "examples/database/bitweaving_bit_sliced_scans.rs"
+    ],
+    "crates": [
+     "cb-cow-btree",
+     "cb-disk-btree-on-buffer-pool"
     ]
    },
    {
@@ -988,6 +999,9 @@
      "examples/database/leapfrog_triejoin_worst_case_optimal.rs",
      "examples/database/dremel_nested_columnar_shredding.rs",
      "examples/database/distributed_query_shuffle_broadcast_join.rs"
+    ],
+    "crates": [
+     "cb-scan-kernels-runtime-filters"
     ]
    },
    {
@@ -1061,6 +1075,9 @@
      "examples/database/adaptive_feedback_reoptimization.rs",
      "examples/database/adaptive_query_processing_eddies_sip.rs",
      "crates/cb-plan-cache-multiplan-trial"
+    ],
+    "crates": [
+     "cb-optimizer-calibration"
     ]
    },
    {
@@ -1102,6 +1119,9 @@
      "examples/database/mvcc_snapshot_isolation.rs",
      "crates/cb-mvcc-version-storage-gc",
      "crates/cb-hybrid-logical-clock-snapshots-percolator"
+    ],
+    "crates": [
+     "cb-ssi-serializable-snapshot-isolation"
     ]
    },
    {
@@ -1127,6 +1147,11 @@
     "recipes": [
      "examples/database/aries_recovery.rs",
      "crates/cb-logging-schemes-group-commit"
+    ],
+    "crates": [
+     "cb-full-page-writes-pitr",
+     "cb-crash-consistency-fault-fs",
+     "cb-disaggregated-log-storage"
     ]
    },
    {
@@ -1192,6 +1217,10 @@
      "examples/database/cloud_warehouse_micro_partitions.rs",
      "examples/database/cdc_logical_replication_log.rs",
      "examples/database/online_schema_change.rs"
+    ],
+    "crates": [
+     "cb-parquet-arrow-format",
+     "cb-timeseries-tag-index"
     ]
    },
    {
@@ -1274,7 +1303,11 @@
       "Networking protocols"
      ]
     ],
-    "recipes": []
+    "recipes": [],
+    "crates": [
+     "cb-pg-wire-frontend",
+     "cb-property-graph-traversal"
+    ]
    },
    {
     "title": "Data from many sources",
@@ -1317,6 +1350,9 @@
      "examples/search_vectors/scalar_binary_quantization_rescoring.rs",
      "crates/cb-vector-distance-kernels-simd",
      "crates/cb-dimensionality-reduction-jl-pca"
+    ],
+    "crates": [
+     "cb-diskann-vamana"
     ]
    },
    {
@@ -1362,6 +1398,10 @@
      "examples/distributed/quorum_replication_dynamo.rs",
      "examples/distributed/swim_gossip.rs",
      "examples/distributed/chandy_lamport_snapshot.rs"
+    ],
+    "crates": [
+     "cb-chain-replication-craq",
+     "cb-abd-register-simulation"
     ]
    },
    {
@@ -1386,6 +1426,10 @@
      "crates/cb-two-phase-commit",
      "examples/distributed/saga_orchestrator.rs",
      "examples/distributed/spanner_truetime_commit_wait.rs"
+    ],
+    "crates": [
+     "cb-raft-membership-snapshots-multiraft",
+     "cb-calvin-deterministic-transactions"
     ]
    },
    {
@@ -1413,6 +1457,9 @@
      "crates/cb-stream-processing-windows",
      "examples/distributed/retry_backoff_jitter.rs",
      "examples/distributed/token_bucket.rs"
+    ],
+    "crates": [
+     "cb-exactly-once-streaming-sinks"
     ]
    },
    {

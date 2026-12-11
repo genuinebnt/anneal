@@ -70,6 +70,10 @@ COURSES = {
   ("WiscKey and key-value separation", ["lsm_compaction_strategies", "wisckey_kv_separation", "mini_kv_store"]),
     ("Calvin: deterministic transactions", ["calvin_deterministic_transactions"]),
     ("Chain replication and CRAQ", ["chain_replication_craq"]),
+    ("Time-series tag index", ["timeseries_tag_index"]),
+    ("Exactly-once streaming sinks", ["exactly_once_streaming_sinks"]),
+    ("Optimizer calibration", ["optimizer_calibration"]),
+    ("DiskANN and the Vamana graph", ["diskann_vamana"]),
     ("Redshift: columnar MPP warehouse", ["columnar_encodings", "distributed_query_shuffle_broadcast_join"]),
  ]},
 "CMU_15-799_query_optimization": {

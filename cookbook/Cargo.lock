@@ -746,6 +746,10 @@ name = "cb-disk-btree-on-buffer-pool"
 version = "0.1.0"
 
 [[package]]
+name = "cb-diskann-vamana"
+version = "0.1.0"
+
+[[package]]
 name = "cb-egraph-equality-saturation"
 version = "0.1.0"
 
@@ -757,6 +761,10 @@ dependencies = [
  "serde_json",
  "thiserror",
 ]
+
+[[package]]
+name = "cb-exactly-once-streaming-sinks"
+version = "0.1.0"
 
 [[package]]
 name = "cb-expression-parsing-three-ways"
@@ -1024,6 +1032,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-optimizer-calibration"
+version = "0.1.0"
+
+[[package]]
 name = "cb-packet-parsing-checksums"
 version = "0.1.0"
 
@@ -1246,6 +1258,10 @@ version = "0.1.0"
 
 [[package]]
 name = "cb-timeseries-sketches-downsampling-anomaly"
+version = "0.1.0"
+
+[[package]]
+name = "cb-timeseries-tag-index"
 version = "0.1.0"
 
 [[package]]
