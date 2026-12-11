@@ -64,6 +64,7 @@ COURSES = {
   ("Lakehouse: Delta Lake, Spark RDDs", ["delta_lake_transaction_log"]),
   ("Kafka: distributed log", ["kafka_log_model", "record_batch_codec"]),
   ("Aurora and Neon: the log is the database", ["quorum_replication_dynamo", "raft_membership_snapshots_multiraft", "disaggregated_log_storage"]),
+  ("Graph databases: Neo4j, Kuzu, worst-case optimal joins", ["property_graph_traversal", "join_algorithms", "volcano_vectorized_push"]),
   ("Redshift: columnar MPP warehouse", ["columnar_encodings", "distributed_query_shuffle_broadcast_join"]),
  ]},
 "CMU_15-799_query_optimization": {
