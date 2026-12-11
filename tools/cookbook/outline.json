@@ -697,7 +697,8 @@
      "cb-atomics-lab",
      "cb-contention-and-scheduling",
      "cb-io-amortization",
-     "cb-hash-tables"
+     "cb-hash-tables",
+     "cb-unsafe-codegen"
     ]
    },
    {
