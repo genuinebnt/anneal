@@ -1479,6 +1479,283 @@ The Linux kernel uses seqlocks for the system time. The ordering is the part tha
     ),
 ))
 
+# ---------------------------------------------------------------- lock-free: a latency histogram
+
+HIST_COMMON = """
+/// Buckets: values below 64 each have their own; above that, 32 buckets per power of two. A value is at most
+/// 1/32 below the top of its bucket.
+pub const BUCKETS: usize = 64 + 58 * 32;
+
+/// The bucket a value falls in.
+pub fn bucket_of(v: u64) -> usize {
+    if v < 64 {
+        v as usize
+    } else {
+        let e = 63 - v.leading_zeros() as usize;
+        let sub = (v >> (e - 5)) as usize - 32;
+        64 + (e - 6) * 32 + sub
+    }
+}
+
+/// The largest value that falls in bucket `idx`.
+pub fn upper_bound(idx: usize) -> u64 {
+    if idx < 64 {
+        idx as u64
+    } else {
+        let k = idx - 64;
+        let (e, sub) = (k / 32 + 6, (k % 32) as u64);
+        ((32 + sub) << (e - 5)) + (1u64 << (e - 5)) - 1
+    }
+}
+"""
+
+HIST_STARTER = """
+use std::sync::Mutex;
+""" + HIST_COMMON + """
+/// A latency histogram that many threads record into and one thread reads from time to time.
+pub struct Histogram {
+    counts: Mutex<Vec<u64>>,
+}
+
+impl Histogram {
+    pub fn new() -> Histogram {
+        Histogram { counts: Mutex::new(vec![0; BUCKETS]) }
+    }
+
+    /// Counts one value.
+    pub fn record(&self, v: u64) {
+        self.counts.lock().unwrap()[bucket_of(v)] += 1;
+    }
+
+    /// How many values have been recorded.
+    pub fn count(&self) -> u64 {
+        self.counts.lock().unwrap().iter().sum()
+    }
+
+    /// The upper bound of the bucket holding the value of rank `ceil(q * count)` (at least 1) when the values are
+    /// sorted. `q` is clamped to 0..=1. An empty histogram returns 0.
+    pub fn quantile(&self, q: f64) -> u64 {
+        let counts = self.counts.lock().unwrap();
+        let total: u64 = counts.iter().sum();
+        if total == 0 {
+            return 0;
+        }
+        let rank = ((q.clamp(0.0, 1.0) * total as f64).ceil() as u64).max(1);
+        let mut seen = 0;
+        for (i, &c) in counts.iter().enumerate() {
+            seen += c;
+            if seen >= rank {
+                return upper_bound(i);
+            }
+        }
+        upper_bound(BUCKETS - 1)
+    }
+}
+
+impl Default for Histogram {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+"""
+
+
+def hist_solution(record="self.counts[bucket_of(v)].fetch_add(1, Relaxed);", quantile_ret="return upper_bound(i);", rank_expr="((q.clamp(0.0, 1.0) * total as f64).ceil() as u64).max(1)"):
+    return """
+use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
+""" + HIST_COMMON + """
+/// A latency histogram that many threads record into and one thread reads from time to time.
+pub struct Histogram {
+    counts: Vec<AtomicU64>,
+}
+
+impl Histogram {
+    pub fn new() -> Histogram {
+        Histogram { counts: (0..BUCKETS).map(|_| AtomicU64::new(0)).collect() }
+    }
+
+    /// Counts one value.
+    pub fn record(&self, v: u64) {
+        """ + record + """
+    }
+
+    /// How many values have been recorded.
+    pub fn count(&self) -> u64 {
+        self.counts.iter().map(|c| c.load(Relaxed)).sum()
+    }
+
+    /// The upper bound of the bucket holding the value of rank `ceil(q * count)` (at least 1) when the values are
+    /// sorted. `q` is clamped to 0..=1. An empty histogram returns 0.
+    pub fn quantile(&self, q: f64) -> u64 {
+        let total = self.count();
+        if total == 0 {
+            return 0;
+        }
+        let rank = """ + rank_expr + """;
+        let mut seen = 0;
+        for (i, c) in self.counts.iter().enumerate() {
+            seen += c.load(Relaxed);
+            if seen >= rank {
+                """ + quantile_ret + """
+            }
+        }
+        upper_bound(BUCKETS - 1)
+    }
+}
+
+impl Default for Histogram {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+"""
+
+
+HIST_SOLUTION = hist_solution()
+
+HIST_TEST_HEAD = """
+use std::sync::Mutex;
+
+/// What the starter does: one mutex around the counts.
+#[allow(dead_code)]
+struct Locked(Mutex<Vec<u64>>);
+
+#[allow(dead_code)]
+fn next(s: &mut u64) -> u64 {
+    *s ^= *s << 13;
+    *s ^= *s >> 7;
+    *s ^= *s << 17;
+    *s
+}
+
+/// The answer computed the slow way: sort the values and take the bucket top of the one at rank ceil(q * n).
+#[allow(dead_code)]
+fn reference(values: &[u64], q: f64) -> u64 {
+    if values.is_empty() {
+        return 0;
+    }
+    let mut v = values.to_vec();
+    v.sort();
+    let rank = ((q.clamp(0.0, 1.0) * v.len() as f64).ceil() as usize).max(1);
+    upper_bound(bucket_of(v[rank - 1]))
+}
+"""
+
+HIST_RANDOM = """
+#[test]
+fn random_values_give_the_reference_quantiles() {
+    let mut rng = anneal_prelude::Rng::new(8707);
+    for _ in 0..200 {
+        let n = rng.int(0, 200) as usize;
+        let scale = *rng.pick(&[10u64, 100, 10_000, 1_000_000, 1 << 40]);
+        let values: Vec<u64> = (0..n).map(|_| rng.int(0, scale as i64) as u64).collect();
+        let h = Histogram::new();
+        values.iter().for_each(|&v| h.record(v));
+        for q in [0.0, 0.01, 0.5, 0.9, 0.99, 1.0] {
+            check!(format!("{n} values up to {scale}, quantile {q}"), h.quantile(q), reference(&values, q));
+        }
+    }
+}
+"""
+
+P2.append(dict(
+    slug="atomic-histogram", title="A latency histogram with no lock", mode="write", level="hard", stage="lock-free",
+    tags=["histogram", "HdrHistogram", "AtomicU64", "fetch_add", "quantile", "log-linear buckets"],
+    teaches=["A histogram is an array of counters, and `fetch_add` on each counter needs no lock: two threads in the same bucket still add up correctly.",
+             "A load followed by a store is not an atomic add: two threads can both read 5 and both write 6.",
+             "A quantile reads the counters while writers run. It sees some consistent past, not an instant, and that is enough for a metric.",
+             "Log-linear buckets keep the relative error at 1/32 over the whole range of a u64, in 1,900 counters."],
+    statement="""
+        Latency metrics are recorded by every request thread and read by one reporter. The starter keeps the bucket
+        counts behind a `Mutex`, so every request waits for the lock.
+
+        `bucket_of` and `upper_bound` are given: values below 64 have a bucket each, and above that there are 32
+        buckets per power of two. Write the `Histogram` without a lock:
+
+        - `record(v)` adds one to `v`'s bucket and can be called from any number of threads at once.
+        - `count()` is the number of recorded values.
+        - `quantile(q)` returns `upper_bound` of the bucket that holds the value of rank `ceil(q * count)` (at
+          least 1) in sorted order. `q` is clamped to 0 to 1. With nothing recorded it returns 0.
+
+        The tests record from eight threads and compare against sorting the values, and time four threads against
+        the starter's mutex (3 times faster needed).
+    """,
+    examples=[("record 1, 2, 3, 100; quantile(0.5)", "2"), ("record 1000; quantile(1.0)", "upper_bound(bucket_of(1000)) = 1007")],
+    constraints=["std only", "values are any u64", "the reader may run while writers record"],
+    starter=HIST_STARTER,
+    solution=HIST_SOLUTION,
+    visible=[
+        HIST_TEST_HEAD,
+        T("empty_histogram", "no values", "(h.count(), h.quantile(0.5), h.quantile(1.0))", "(0, 0, 0)", setup="let h = Histogram::new();"),
+        T("small_values_are_exact", "record 1, 2, 3, 100: quantile(0.5)", "(h.quantile(0.5), h.quantile(0.25), h.quantile(0.75))", "(2, 1, 3)", setup="let h = Histogram::new();\nfor v in [1, 2, 3, 100] {\n    h.record(v);\n}"),
+        T("a_big_value_reads_as_its_bucket_top", "record 1000", "(h.quantile(1.0), h.quantile(0.0))", "(1007, 1007)", setup="let h = Histogram::new();\nh.record(1000);"),
+        T("count_counts", "5 records", "h.count()", "5", setup="let h = Histogram::new();\nfor v in [5, 5, 5, 9, 1_000_000] {\n    h.record(v);\n}"),
+        T("extremes_do_not_panic", "0 and u64::MAX", "(h.count(), h.quantile(0.0), h.quantile(1.0))", "(2, 0, u64::MAX)", setup="let h = Histogram::new();\nh.record(0);\nh.record(u64::MAX);"),
+        """
+        #[test]
+        fn four_threads_beat_a_mutex_by_three() {
+            let cores = std::thread::available_parallelism().map_or(1, |n| n.get());
+            if cores < 4 {
+                println!("skipped: fewer than four cores");
+                return;
+            }
+            let locked = Locked(Mutex::new(vec![0; BUCKETS]));
+            let yours = Histogram::new();
+            let work = |record: &(dyn Fn(u64) + Sync)| {
+                std::thread::scope(|s| {
+                    for t in 0..4u64 {
+                        s.spawn(move || {
+                            let mut x = 0x9E37_79B9_7F4A_7C15u64 ^ t;
+                            for _ in 0..500_000 {
+                                record(next(&mut x) % 200_000);
+                            }
+                        });
+                    }
+                });
+            };
+            anneal_prelude::assert_faster(
+                "4 threads x 500k records",
+                3.0,
+                5,
+                || work(&|v| locked.0.lock().unwrap()[bucket_of(v)] += 1),
+                || work(&|v| yours.record(v)),
+            );
+            check!("every record was counted", yours.count() % 2_000_000, 0);
+        }
+        """,
+    ],
+    hidden=[
+        HIST_TEST_HEAD,
+        T("bucket_tops_are_consistent", "upper_bound(bucket_of(v)) >= v and within 1/32", "ok", "true",
+          setup="let ok = [0u64, 1, 63, 64, 65, 127, 128, 1000, 123_456_789, 1 << 40, u64::MAX].iter().all(|&v| {\n    let top = upper_bound(bucket_of(v));\n    top >= v && (top - v) as f64 <= v as f64 / 32.0 + 1.0\n});"),
+        T("eight_threads_lose_nothing", "8 threads x 100,000 records of the same value", "(h.count(), h.quantile(0.5))", "(800_000, 1007)",
+          setup="let h = Histogram::new();\nstd::thread::scope(|s| {\n    for _ in 0..8 {\n        s.spawn(|| {\n            for _ in 0..100_000 {\n                h.record(1000);\n            }\n        });\n    }\n});"),
+        T("eight_threads_in_different_buckets", "thread t records value t * 10, 50,000 times", "(h.count(), (0..8).map(|t| h.quantile((t + 1) as f64 / 8.0)).collect::<Vec<_>>())", "(400_000, vec![0, 10, 20, 30, 40, 50, 60, 71])",
+          setup="let h = Histogram::new();\nstd::thread::scope(|s| {\n    for t in 0..8u64 {\n        let h = &h;\n        s.spawn(move || {\n            for _ in 0..50_000 {\n                h.record(t * 10);\n            }\n        });\n    }\n});"),
+        T("a_reader_during_writes_sees_a_growing_count", "polls count while 4 threads record", "(ok, h.count())", "(true, 400_000)",
+          setup="let h = Histogram::new();\nlet mut ok = true;\nstd::thread::scope(|s| {\n    for _ in 0..4 {\n        s.spawn(|| (0..100_000).for_each(|i| h.record(i)));\n    }\n    let mut last = 0;\n    for _ in 0..200 {\n        let now = h.count();\n        ok &= now >= last && now <= 400_000;\n        last = now;\n    }\n});"),
+        T("quantile_above_one_is_the_maximum", "q = 2.0 and q = -1.0", "(h.quantile(2.0), h.quantile(-1.0))", "(30, 10)", setup="let h = Histogram::new();\nfor v in [10, 20, 30] {\n    h.record(v);\n}"),
+        T("the_median_of_two_is_the_lower", "record 10 and 20: quantile(0.5)", "h.quantile(0.5)", "10", setup="let h = Histogram::new();\nh.record(10);\nh.record(20);"),
+        T("the_histogram_is_shareable", "Histogram is Sync and Send", "ok", "true", setup="fn both<T: Sync + Send>() -> bool {\n    true\n}\nlet ok = both::<Histogram>();"),
+        HIST_RANDOM,
+    ],
+    hints=[("approach", "One `AtomicU64` per bucket. `record` is a single `fetch_add` on the right one; the buckets never need to agree with each other."),
+           ("rust", "`Vec<AtomicU64>` built with `(0..BUCKETS).map(|_| AtomicU64::new(0)).collect()`. `Relaxed` is enough: each counter is independent. `quantile` sums with `load(Relaxed)` and walks the buckets in order until the running total reaches the rank."),
+           ("edge case", "`counts[i].store(counts[i].load() + 1)` is two operations, and two threads can both read the same number. The rank is `ceil(q * total)`, at least 1, so `quantile(0.0)` is the smallest value's bucket and not zero.")],
+    notes=("""This is HdrHistogram's shape: counters in log-linear buckets, so that the error is a fixed fraction of the value at any scale. Recording is one `fetch_add`: a bucket is a counter and counters are independent, so no lock is needed, and two threads hitting the same bucket still add up. Reading is not a snapshot (a record may land while the reader walks the buckets), which a metric tolerates.
+
+The cost that remains is cache-line contention when threads hit the same hot bucket, the problem the sharded counter solves. Production histograms keep a copy per thread and merge on read, or pad the hot buckets.""", "O(1) record, O(buckets) quantile", "O(buckets)"),
+    follow_up="Latency values cluster in a few buckets, so threads contend on the same cache lines. What would you do to keep recording cheap, and what would the reader have to do?",
+    source="HdrHistogram, hdrhistogram-rust, Prometheus client histograms",
+    related=["F6", "F1"],
+    perf=dict(release=True),
+    wrong=dict(
+        load_then_store=hist_solution(record="let c = &self.counts[bucket_of(v)];\n        c.store(c.load(Relaxed) + 1, Relaxed);"),
+        quantile_returns_the_bucket_floor=hist_solution(quantile_ret="return if i < 64 { i as u64 } else { upper_bound(i - 1) + 1 };"),
+        rank_rounds_down=hist_solution(rank_expr="((q.clamp(0.0, 1.0) * total as f64).floor() as u64).max(1)"),
+    ),
+))
+
 STAGES = [
     ("contention", "Contention", "medium"),
     ("waiting", "Waiting", "medium"),

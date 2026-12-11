@@ -1,0 +1,46 @@
+slug = "tiled-matmul"
+title = "Matrix multiply that fits the cache"
+mode = "write"
+level = "hard"
+stage = "cache-and-simd"
+order = 5
+status = "ready"
+tags = ["cache blocking", "loop tiling", "matrix multiply", "locality", "autovectorization"]
+teaches = [
+  "The textbook triple loop reads `b` down a column, one cache line per element, and runs at memory speed on a matrix that does not fit the cache.",
+  "Tiling splits the loops into blocks small enough that a block of each matrix stays in cache while it is reused.",
+  "Making the inner loop run along rows (`c[i][j..]` += `a[i][k] * b[k][j..]`) lets the compiler use vector instructions.",
+  "Edge tiles are where tiling goes wrong: when `n` is not a multiple of the tile, the last block is shorter.",
+]
+constraints = ["std only, no unsafe needed", "n up to 512", "entries are finite f32"]
+follow_up = "Try tiles of 8, 16, 64 and 128 and plot the time. Where does it stop improving, and what does that tell you about your cache sizes?"
+related = ["F2", "F1"]
+source = "BLAS, matrixmultiply, 'What Every Programmer Should Know About Memory' (Drepper) section 6.2"
+
+[[examples]]
+input = "n = 2, a = [1, 2, 3, 4], b = [5, 6, 7, 8]"
+output = "[19, 22, 43, 50]"
+
+[[examples]]
+input = "n = 0"
+output = "[]"
+
+[[hints]]
+kind = "approach"
+text = "Keep a block of each matrix in cache and finish all the work on it before moving on: loop over tiles of `i`, `k` and `j`, then over the elements inside a tile."
+
+[[hints]]
+kind = "rust"
+text = "Order the inner loops `i`, `k`, `j`. Then `a[i][k]` is one number for the whole inner loop, and `c[i][j..]` and `b[k][j..]` are rows that you can zip: `crow.iter_mut().zip(brow)`. Add into `c`, which starts at zero."
+
+[[hints]]
+kind = "edge case"
+text = "The last tile can be short: use `(start + TILE).min(n)` for every upper bound. Accumulate with `+=`, since each `(i, j)` receives one contribution per `k` tile. For `n = 0` the loops do not run."
+
+[solution]
+explanation = "Three things are wrong with the triple loop for large `n`, and the fix touches each. The inner loop strides through `b` by `n` floats, so it loads a new cache line per element. Moving `k` outside `j` makes the inner loop walk rows of `b` and `c` in order, which also lets the compiler use vector instructions. And even then a whole row of `b` per `k` evicts the rows needed next, so splitting the loops into 32 x 32 tiles keeps three small blocks (12 KiB) in the L1 cache while all the work on them is done.\n\nReal libraries (BLAS, `matrixmultiply`) go further: they pack tiles into contiguous buffers and use a hand-tuned micro-kernel with registers as the innermost tile. The order of additions for each element stays the same here, which is why the answer is bit-for-bit equal to the naive one."
+time = "O(n^3)"
+space = "O(n^2)"
+
+[perf]
+release = true
