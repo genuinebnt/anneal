@@ -1,0 +1,46 @@
+slug = "spsc-ring-buffer"
+title = "A lock-free ring between two threads"
+mode = "write"
+level = "hard"
+stage = "lock-free"
+order = 5
+status = "ready"
+tags = ["SPSC", "ring buffer", "Acquire", "Release", "MaybeUninit", "UnsafeCell", "false sharing"]
+teaches = [
+  "With one writer per counter, no compare-and-swap is needed: the producer owns `tail`, the consumer owns `head`, and each only reads the other's.",
+  "`Release` on the store that publishes a slot and `Acquire` on the load that sees it are what make the item's bytes visible.",
+  "Slots are `MaybeUninit`: only `head..tail` hold values, and `Drop` must drop exactly those.",
+  "Padding `head` and `tail` to separate cache lines keeps the two threads from fighting over one.",
+]
+constraints = ["std only", "the ends are Send but not Clone", "T: Send, no other bounds"]
+follow_up = "Each `push` loads `head`, a line the consumer writes. How would you avoid that load on most calls, and when is the cached value stale?"
+related = ["C3", "F2"]
+source = "io_uring SQ/CQ rings, rtrb, crossbeam's ArrayQueue, Linux kfifo"
+
+[[examples]]
+input = "channel(2): push(1), push(2), push(3)"
+output = "Ok, Ok, Err(3)"
+
+[[examples]]
+input = "then pop(), pop(), pop()"
+output = "Some(1), Some(2), None"
+
+[[hints]]
+kind = "approach"
+text = "Two counters that only ever grow: `tail` counts pushes and `head` counts pops. The queue is full when `tail - head == cap`, empty when they are equal, and a slot's index is its count modulo `cap`."
+
+[[hints]]
+kind = "rust"
+text = "`Box<[UnsafeCell<MaybeUninit<T>>]>` for the slots. The producer loads its own `tail` with `Relaxed`, the consumer's `head` with `Acquire`, writes the slot, then stores `tail + 1` with `Release`. The consumer mirrors it. `unsafe impl Sync for Inner<T>`, and `Drop` drops `head..tail`."
+
+[[hints]]
+kind = "edge case"
+text = "`Drop for Inner` runs when the last end goes, and the queue may be wrapped: slot `i % cap` for `i` in `head..tail`. Dropping every slot drops uninitialised memory. Put `head` and `tail` on separate cache lines."
+
+[solution]
+explanation = "A ring with one writer per counter needs no atomic read-modify-write. The producer is the only thread that stores `tail`, the consumer the only one that stores `head`, and each reads the other's counter to know how much room or work there is. The `Release` store of `tail` publishes the item written just before it, and the consumer's `Acquire` load of `tail` makes that write visible. The same pair, in the other direction, hands a freed slot back.\n\nThis is the shape of an `io_uring` submission queue and of `crossbeam`'s and `rtrb`'s SPSC queues. The usual refinements are caching the other side's counter to avoid reading its cache line on every call, and rounding the capacity to a power of two so that the modulo is a mask. Miri checks the ordering; a native test cannot see a missing `Acquire` on x86-64."
+time = "O(1) per operation"
+space = "O(cap)"
+
+[perf]
+release = true

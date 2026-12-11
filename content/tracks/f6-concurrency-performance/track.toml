@@ -9,3 +9,13 @@ summary = "Why more threads can be slower, and what to do about it: sharded coun
 slug = "contention"
 name = "Contention"
 band = "medium"
+
+[[stages]]
+slug = "waiting"
+name = "Waiting"
+band = "medium"
+
+[[stages]]
+slug = "lock-free"
+name = "Lock-free"
+band = "hard"
