@@ -68,7 +68,8 @@ COURSES = {
   ("Benchmarking databases: YCSB, TPC-H, coordinated omission", ["perf_measure", "benchmark_harness_ycsb_tpch", "tiny_sql_engine"]),
   ("Backup and recovery: torn pages, WAL archiving, PITR", ["aries_recovery", "full_page_writes_pitr", "disaggregated_log_storage"]),
   ("WiscKey and key-value separation", ["lsm_compaction_strategies", "wisckey_kv_separation", "mini_kv_store"]),
-  ("Redshift: columnar MPP warehouse", ["columnar_encodings", "distributed_query_shuffle_broadcast_join"]),
+    ("Calvin: deterministic transactions", ["calvin_deterministic_transactions"]),
+    ("Redshift: columnar MPP warehouse", ["columnar_encodings", "distributed_query_shuffle_broadcast_join"]),
  ]},
 "CMU_15-799_query_optimization": {
  "title": "CMU 15-799 Special Topics: Query Optimization (Spring 2025 schedule)",
