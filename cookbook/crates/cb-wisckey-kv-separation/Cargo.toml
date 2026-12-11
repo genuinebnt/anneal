@@ -1,0 +1,13 @@
+[package]
+name = "cb-wisckey-kv-separation"
+version = "0.1.0"
+edition = "2024"
+description = "WiscKey: key-value separation for LSM trees. Values go to an append-only value log that also serves as the write-ahead log, the LSM tree holds keys and pointers, so compaction rewrites small entries. Garbage collection by liveness check, crash recovery by replaying the log tail, and the range-scan cost that the design pays (std only)."
+publish = false
+
+[lib]
+name = "wisckey_kv_separation"
+
+[package.metadata.cookbook]
+example = "wisckey_kv_separation"
+chapter = "database"

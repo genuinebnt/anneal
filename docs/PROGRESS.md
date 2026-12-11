@@ -7,9 +7,9 @@ this file says where the work stands today.
 **Keep it current.** At the end of every batch: add a line to "Done" (newest first, with the commit), update "Now" and "Next", and set
 the date below. Do not let it drift: a wrong line here costs the next agent more than a missing one.
 
-Last updated: **2026-12-11** (cookbook database internals P1 items, see its section below; before it, 2026-11-28: the Vim area, phase 1, now on real Neovim in wasm, see its section below; before it, 2026-11-27: BusTub review branch, see its section below; before it, 2026-11-02: SQL course modules 5 to 7, which finish part I; system design in depth and the reading view, error screens, the crash fix, the SQL performance course pilot with its plan pipeline and plan view; see section 0 for what to do next).
+Last updated: **2026-12-11** (cookbook database internals P1 and P2 items, see its section below; before it, 2026-11-28: the Vim area, phase 1, now on real Neovim in wasm, see its section below; before it, 2026-11-27: BusTub review branch, see its section below; before it, 2026-11-02: SQL course modules 5 to 7, which finish part I; system design in depth and the reading view, error screens, the crash fix, the SQL performance course pilot with its plan pipeline and plan view; see section 0 for what to do next).
 
-## Cookbook: database internals, P1 items (merged to master; 2026-12-11)
+## Cookbook: database internals, P1 and P2 items (merged to master; 2026-12-11)
 
 From [cookbook/DB_INTERNALS_COVERAGE.md](cookbook/DB_INTERNALS_COVERAGE.md), P1 list. Each is a crate under `cookbook/crates/` with a
 README (worked examples, break-it table checked by mutation, questions), registered in `cookbook/courses.py`:
@@ -20,7 +20,20 @@ README (worked examples, break-it table checked by mutation, questions), registe
 - Item 6, guided source reads, is `docs/cookbook/SOURCE_READING_GUIDES.md`, written from memory and **unverified**: the build
   environment could read only this repository. Run `python3 tools/check-source-guides.py` where `gh` can read the public repos and fix what it flags.
 - Item 7, the question bank, was skipped on the owner's word (not code).
-- Next in this area: P2 items in the coverage file.
+- P2 (all nine built, same bar: README with worked examples, a break-it table checked by mutation, questions, an honest "does not do"):
+  4105 `cb-cow-btree` (LMDB-style copy-on-write B+tree, 24,395 crash states), 4106 `cb-heap-vacuum-toast-hot` (Postgres heap: HOT
+  chains, VACUUM phases, TOAST, freezing), 4107 `cb-pg-wire-frontend` (protocol v3 in front of the tiny SQL engine, tested with the
+  real `psql`), 4108 `cb-scan-kernels-runtime-filters` (AVX2 selection vectors, runtime Bloom and min/max filters), 4109
+  `cb-disaggregated-log-storage` (Aurora/Neon: 4-of-6 quorum, VDL, 3-of-6 recovery, epoch fencing), 4110
+  `cb-property-graph-traversal` (typed CSR, direction-optimising BFS, path semantics, triangles by binary join vs intersection), 4111
+  `cb-benchmark-harness-ycsb-tpch` (YCSB zipfian and workloads A-F with a verifying runner, TPC-H-like Q1/Q3/Q6 checked against the
+  tiny SQL engine), 4112 `cb-full-page-writes-pitr` (torn pages, full-page writes vs doublewrite, fuzzy backups, PITR, timelines), 4113
+  `cb-wisckey-kv-separation` (value log, GC by offset liveness, replay recovery).
+- Known gaps, stated in each README: nothing here ran against the real systems (the build container reads only this repository), so every
+  mapping table to Postgres, Aurora, Neon, RocksDB, Titan or Badger is from memory and marked UNVERIFIED where it names a setting or a number.
+  One mutation went unnoticed in each of `cb-property-graph-traversal` (first versus best meeting in bidirectional search) and
+  `cb-benchmark-harness-ycsb-tpch` (a sub-1% shift in the zipfian second rank); both are recorded in the README, not hidden.
+- Next in this area: P3 items in the coverage file (Calvin, chain replication, time-series tag index, exactly-once sinks, optimizer calibration, DiskANN depth).
 
 ## Vim area, phase 1 (branch `vim-tutor/app`, not pushed; 2026-11-28)
 

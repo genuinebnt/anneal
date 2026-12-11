@@ -2,7 +2,7 @@
 
 Source: https://www.cs.cmu.edu/~15721-f24/schedule.html (Fall 2025 is taught by a different instructor; use its page for the latest reading list)
 
-Coverage: 51 of 52 recipe slots exist.
+Coverage: 54 of 55 recipe slots exist.
 
 | Lecture / topic | Recipes |
 |---|---|
@@ -26,6 +26,7 @@ Coverage: 51 of 52 recipe slots exist.
 | Graph databases: Neo4j, Kuzu, worst-case optimal joins | [`property_graph_traversal`](../crates/cb-property-graph-traversal/) ✅<br>[`join_algorithms`](../examples/database/join_algorithms.rs) ✅<br>[`volcano_vectorized_push`](../examples/database/volcano_vectorized_push.rs) ✅ |
 | Benchmarking databases: YCSB, TPC-H, coordinated omission | `perf_measure` 🔜<br>[`benchmark_harness_ycsb_tpch`](../crates/cb-benchmark-harness-ycsb-tpch/) ✅<br>[`tiny_sql_engine`](../crates/cb-tiny-sql-engine/) ✅ |
 | Backup and recovery: torn pages, WAL archiving, PITR | [`aries_recovery`](../examples/database/aries_recovery.rs) ✅<br>[`full_page_writes_pitr`](../crates/cb-full-page-writes-pitr/) ✅<br>[`disaggregated_log_storage`](../crates/cb-disaggregated-log-storage/) ✅ |
+| WiscKey and key-value separation | [`lsm_compaction_strategies`](../crates/cb-lsm-compaction-strategies/) ✅<br>[`wisckey_kv_separation`](../crates/cb-wisckey-kv-separation/) ✅<br>[`mini_kv_store`](../crates/cb-mini-kv-store/) ✅ |
 | Redshift: columnar MPP warehouse | [`columnar_encodings`](../crates/cb-columnar-encodings/) ✅<br>[`distributed_query_shuffle_broadcast_join`](../examples/database/distributed_query_shuffle_broadcast_join.rs) ✅ |
 
 How to use: read the lecture's papers, attempt the recipe's asserts yourself (see ../HOW_TO_STUDY.md), then compare.
