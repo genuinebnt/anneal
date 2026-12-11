@@ -2,7 +2,7 @@
 
 Source: https://www.cs.cmu.edu/~15721-f24/schedule.html (Fall 2025 is taught by a different instructor; use its page for the latest reading list)
 
-Coverage: 55 of 56 recipe slots exist.
+Coverage: 56 of 57 recipe slots exist.
 
 | Lecture / topic | Recipes |
 |---|---|
@@ -28,6 +28,7 @@ Coverage: 55 of 56 recipe slots exist.
 | Backup and recovery: torn pages, WAL archiving, PITR | [`aries_recovery`](../examples/database/aries_recovery.rs) ✅<br>[`full_page_writes_pitr`](../crates/cb-full-page-writes-pitr/) ✅<br>[`disaggregated_log_storage`](../crates/cb-disaggregated-log-storage/) ✅ |
 | WiscKey and key-value separation | [`lsm_compaction_strategies`](../crates/cb-lsm-compaction-strategies/) ✅<br>[`wisckey_kv_separation`](../crates/cb-wisckey-kv-separation/) ✅<br>[`mini_kv_store`](../crates/cb-mini-kv-store/) ✅ |
 | Calvin: deterministic transactions | [`calvin_deterministic_transactions`](../crates/cb-calvin-deterministic-transactions/) ✅ |
+| Chain replication and CRAQ | [`chain_replication_craq`](../crates/cb-chain-replication-craq/) ✅ |
 | Redshift: columnar MPP warehouse | [`columnar_encodings`](../crates/cb-columnar-encodings/) ✅<br>[`distributed_query_shuffle_broadcast_join`](../examples/database/distributed_query_shuffle_broadcast_join.rs) ✅ |
 
 How to use: read the lecture's papers, attempt the recipe's asserts yourself (see ../HOW_TO_STUDY.md), then compare.
