@@ -70,3 +70,20 @@ fn a_cycle_through_an_aborted_transaction_is_not_reported() {
     let h = [t(0, true, vec![R(1, vec![])]), t(1, false, vec![A(1, 1), R(2, vec![])]), t(2, true, vec![A(2, 2), R(1, vec![])])];
     assert!(check(&h).valid(), "{:?}", names(&h));
 }
+
+#[test]
+fn the_readme_inference_example() {
+    let base = |read_y: Vec<u64>| {
+        vec![
+            t(0, true, vec![A(1, 1)]),
+            t(1, true, vec![A(1, 2), A(2, 3)]),
+            t(2, true, vec![R(1, vec![1, 2]), R(2, read_y)]),
+            t(3, true, vec![R(2, vec![3])]), // a later reader reveals y's version order
+        ]
+    };
+    let ok = check(&base(vec![3]));
+    assert!(ok.valid(), "{:?}", ok.anomalies);
+    assert_eq!((ok.ww, ok.wr, ok.rw), (1, 2, 0));
+    let skew = check(&base(vec![]));
+    assert_eq!(skew.names().into_iter().collect::<Vec<_>>(), vec!["G-single"]);
+}

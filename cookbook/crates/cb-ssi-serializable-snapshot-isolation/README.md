@@ -75,15 +75,18 @@ The checker is given only this, from clients that never saw the database's inter
 
 ```text
  T0: append(x, 1)                      T2: read(x) = [1, 2]    read(y) = [3]
- T1: append(x, 2); append(y, 3)
+ T1: append(x, 2); append(y, 3)        T3: read(y) = [3]
 ```
 
 Version order of `x` is the longest list anyone read, `[1, 2]`, so `1` was installed before `2`. Value 1 was appended by T0 and
-value 2 by T1, hence **ww**: `T0 -> T1`. T2's read ended in 2 (T1's value): **wr**, `T1 -> T2`. T2 read `y = [3]` and 3 is the last
-element of `y`, so nothing newer exists: no **rw** edge. The graph `T0 -> T1 -> T2` is acyclic, so the history is serializable
-(in the order T0, T1, T2), and the checker says nothing. Change T2's `read(y)` to `[]` and `y`'s version order is still `[3]`
-(learned from nowhere else, so give T3 a final read of it): now T2 read `y` before T1's write, `T2 -rw-> T1`, closing the cycle
-`T1 -wr-> T2 -rw-> T1`. That is **G-single**: a cycle with exactly one rw edge, read skew, the thing snapshot isolation forbids.
+value 2 by T1, hence **ww**: `T0 -> T1`. T2's read of `x` ended in 2 (T1's value) and its read of `y` ended in 3 (T1's value):
+**wr**, `T1 -> T2`. T3 read `y` as `[3]` as well: **wr**, `T1 -> T3`. Nobody read a list that stops short of the longest, so there is no **rw**
+edge. The graph `T0 -> T1 -> {T2, T3}` is acyclic: serializable, in the order T0, T1, T2, T3, and the checker says nothing.
+
+Now change T2's `read(y)` to `[]`. T3 still shows that `y`'s version order is `[3]`, so T2 read `y` *before* T1's write and
+`T2 -rw-> T1`. Together with `T1 -wr-> T2` (T2 read T1's `x`) that closes a cycle with exactly one rw edge: **G-single**, read skew,
+the anomaly snapshot isolation forbids. T2 saw T1's write to `x` but not its write to `y`: it read half of T1's transaction.
+`tests/checker.rs::the_readme_inference_example` runs both versions.
 
 ## The anomaly ladder
 
