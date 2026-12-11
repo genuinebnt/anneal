@@ -817,6 +817,13 @@ name = "cb-hash-and-bitmap-indexes"
 version = "0.1.0"
 
 [[package]]
+name = "cb-hash-tables"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
 name = "cb-heap-vacuum-toast-hot"
 version = "0.1.0"
 

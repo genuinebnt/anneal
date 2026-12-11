@@ -1,0 +1,12 @@
+[package]
+name = "cb-hash-tables"
+version = "0.1.0"
+edition = "2021"
+description = "Hash functions and hash tables measured: Fx, a multiply-fold hash, FNV and SipHash on speed, avalanche and bucket spread, a HashDoS against Fx, and a Swiss-table with SSE2 and portable group probes against linear probing and std, checked against HashMap."
+publish = false
+
+[lib]
+name = "hash_tables"
+
+[dependencies]
+cb-perf-measure = { path = "../cb-perf-measure" }

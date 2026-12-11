@@ -1,0 +1,299 @@
+title = "Hash tables: hash quality, HashDoS, and a Swiss table built from scratch"
+module = "Performance and systems"
+module_order = 7
+chapter = "Measuring and CPU performance"
+chapter_order = 1
+order = 329
+kind = "lesson"
+level = "advanced"
+code = ["crates/cb-hash-tables/src/lib.rs", "crates/cb-hash-tables/src/main.rs", "crates/cb-hash-tables/README.md", "crates/cb-hash-tables/Cargo.toml", "crates/cb-hash-tables/src/hashers.rs", "crates/cb-hash-tables/src/swiss.rs", "crates/cb-hash-tables/src/linear.rs"]
+lede = "How to judge a hash function, how a cheap one is attacked, and how a Swiss table finds a key by comparing sixteen bytes at once, with every table checked against HashMap."
+summary = """
+A hash table is a hash function plus a probing rule, and each can fail on its own. Fx hashes eight bytes in 5 ns, yet a pattern of keys put all 100,000 into one bucket and made inserts quadratic. A Swiss table visits 2.4 groups to find a missing key at 86% load, where linear probing visits 26. The code is checked against HashMap, and each safety rule is checked by breaking it. Our table lost to std by 2x, and the lesson says so.
+"""
+
+[[sections]]
+heading = "What are the two jobs of a hash table?"
+body = """
+A hash table turns a key into a number, and then turns the number into a place. The first job is the hash function. The second is the probing rule: what to do when two keys want the same place.
+
+Each job fails differently. A bad hash function sends many keys to the same place, and no probing rule can save it. A good hash function with a bad probing rule wastes its spread, as a table does that probes one slot at a time at 90% load.
+
+The lesson takes the jobs in that order. First, three ways to judge a hash function, and a demonstration that a fast one can be made to fail on purpose. Then a Swiss table, the design inside `std::collections::HashMap`, built from a control byte, a tag and one comparison of sixteen bytes. It is checked against `HashMap` on random sequences of operations, so every claim about it is tested and not asserted.
+
+The instruments are those of [Measure first](/cookbook/p/cb-perf-measure). The cache effects that decide the large-table results are in [The memory hierarchy](/cookbook/p/cb-memory-hierarchy), and the SIMD idea is in [Microarchitecture](/cookbook/p/cb-microarch-lab).
+"""
+
+[[sections]]
+heading = "How fast are the hash functions?"
+body = """
+Four functions, each hashing an input of a given length.
+
+| Input | Fx | Fold | FNV-1a | SipHash-1-3 |
+| --- | --- | --- | --- | --- |
+| 8 bytes | 5.0 ns | 6.4 | 2.9 | 8.8 |
+| 16 bytes | 6.1 | 7.3 | 5.4 | 11.1 |
+| 64 bytes | 16.3 | 15.9 | 35.3 | 27.3 |
+| 1,024 bytes | 237 | 241 | 1,024 | 363 |
+
+**Fx** rotates, xors in a word, and multiplies by a constant. One multiply per eight bytes. `rustc` uses it. **Fold** multiplies two 64-bit values into 128 bits and xors the two halves, which is the core of `ahash` and `foldhash`. **FNV-1a** xors in one byte and multiplies, a byte at a time. **SipHash-1-3** is what `std` uses by default. It has a secret key and is built to withstand an attacker who chooses the keys.
+
+For one word, FNV is fastest, since it does one multiply. At 64 bytes it is twice as slow as the others, and at 1 KiB four times, because it spends a multiply on every byte. For long inputs the multiplying hashes win, and all three of Fx, Fold and SipHash are within 50% of each other.
+
+The 1 KiB figures, 237 ns for Fx, are 1.8 ns per eight bytes: the latency of a dependent multiply. Each step needs the previous result. Production hashers such as `xxh3` and `ahash` run several lanes at once on long inputs, and so reach many times this speed. These implementations are for comparing designs, not for beating them.
+
+Speed is the easy question. A hash that is fast and wrong is worse than a slow one.
+"""
+
+[[sections]]
+heading = "How do you tell a good hash from a bad one?"
+body = """
+Two tests, both measurable.
+
+**Avalanche.** Flip one bit of the input. About half the bits of the output should change, whichever input bit it was. The test flips each of the 64 input bits of 2,000 random keys and counts how often each output bit changes. The mean should be 0.5. The worst pair, one input bit and one output bit, should be near 0.5 as well, and its distance from 0.5 should be near 0.
+
+**Spread.** Put 100,000 keys into 1,024 buckets by the low ten bits of the hash, which is how a table chooses a slot. A fair hash puts about 98 in each and the fullest has about 130. The keys are chosen with a pattern: `i`, then `i * 4096`, then `i * 1,048,576`.
+
+| Hash | Mean flip | Worst pair | Fullest bucket, stride 1 | stride 4,096 | stride 1,048,576 |
+| --- | --- | --- | --- | --- | --- |
+| Fx | 0.28 | 0.50 | 98 | 100,000 | 100,000 |
+| FNV-1a | 0.40 | 0.50 | 101 | 102 | 101 |
+| Fold | 0.50 | 0.04 | 129 | 133 | 129 |
+| SipHash | 0.50 | 0.04 | 133 | 131 | 129 |
+
+Fx fails both. Its mean is 0.28, and some pairs of bits never interact at all, which is the "worst pair" of 0.5. The reason is the multiply. The low bits of a product depend only on the low bits of the inputs, so flipping a high input bit can never flip a low output bit. Fx is a good hash of the *high* bits and a poor one of the low.
+
+A table masks the *low* bits to choose a slot. Sequential keys are fine: stride 1 puts 98 per bucket. But keys that are multiples of 4,096 have twelve zero low bits, so the product has twelve zero low bits, and all 100,000 keys land in bucket 0. A real program has such keys: page addresses, aligned offsets, ids that step by a power of two.
+
+FNV has the same flaw in one respect, a worst pair of 0.5, and happens to spread these three patterns because its last step xors in a byte before the multiply. Do not rely on that.
+
+Fold and SipHash pass. The fold brings the high half of the product back down to the low bits, which is what Fx lacks. A cheap repair for Fx is the same idea: finish with `h ^ (h >> 32)` or a rotate.
+
+Four tests pin this: FNV matches its published vectors, every hash depends on every input byte, Fold and SipHash include the length, and the table above is asserted.
+"""
+
+[[sections]]
+heading = "How does a cheap hash become a denial-of-service attack?"
+body = """
+Fx has no key. Anyone who knows the function can compute keys that collide. A server that puts request-supplied keys into a `HashMap` with Fx lets a client pick keys that all land in one place.
+
+The test inserts `n` keys of the form `i << 32` into a standard `HashMap`, three ways.
+
+| Keys | Fx | Fold | SipHash (default) |
+| --- | --- | --- | --- |
+| 2,000 | 0.41 ms | 0.04 | 0.06 |
+| 4,000 | 1.41 | 0.09 | 0.12 |
+| 8,000 | 5.19 | 0.19 | 0.27 |
+| 16,000 | 20.03 | 0.41 | 0.57 |
+
+Doubling the keys multiplies Fx's time by about 3.5 to 4: quadratic. Fold and SipHash double. At 16,000 keys Fx is 49 times slower. Extending the trend, 1,000,000 such keys would take about 80 seconds where the others take well under a second.
+
+The mechanism is the same as the spread test. The product `(i << 32) * K` has 32 zero low bits, so every key has the same slot index in a table of fewer than 2^32 slots. The table's tag, the top seven bits, still varies, which keeps a lookup from comparing every key. But every insert walks the same chain of groups, and the chain grows with each key.
+
+Defences, in order of strength. Use a keyed hash, as the default `RandomState` does, whenever keys come from outside. Use a hash with good avalanche, so patterns do not survive. Cap the number of keys accepted from one source. A fast unkeyed hash is for keys you generate yourself, and `rustc` uses Fx for exactly that.
+
+`std` made SipHash the default for this reason: a slow, safe default that a program opts out of by measuring.
+"""
+
+[[sections]]
+heading = "How does a Swiss table find a key?"
+body = """
+A table has two arrays. `ctrl` holds one byte per slot. `slots` holds the key and value. A control byte is `EMPTY` (0xFF), `DELETED` (0x80, a tombstone), or a **tag**: the top seven bits of the key's hash, with the high bit clear.
+
+A lookup has four steps.
+
+1. Hash the key. The low bits pick a starting position. The top seven bits are the tag.
+2. Load the group of sixteen control bytes at that position, and compare all sixteen with the tag at once. The result is a bitmask of positions that match.
+3. For each match, compare the key in the slot. A wrong tag match is rare: one slot in 128 by chance.
+4. If the group has an `EMPTY` byte, stop: the key would have been placed at or before it. Otherwise move to the next group and repeat.
+
+```walkthrough
+file = "crates/cb-hash-tables/src/swiss.rs"
+[[step]]
+title = "The group is a trait"
+lines = "57-68"
+text = "Three questions about sixteen or eight bytes: which equal the tag, which are empty, which are empty or deleted. Each answer is a bitmask."
+[[step]]
+title = "The probe loop"
+lines = "208-231"
+text = "Compare the group with the tag, check the key of each match, stop on an EMPTY byte, else step to the next group."
+[[step]]
+title = "Insert takes the first free slot on the probe path"
+lines = "261-277"
+text = "Look for the key first. If absent, take the first EMPTY or DELETED slot. Only an EMPTY slot spends room before the table grows."
+```
+
+The table never fills. It holds at most seven eighths of its slots, so there is always an `EMPTY` byte somewhere on a probe path, and a probe always ends.
+
+Probing moves by a stride that grows by the group width each step: 16, then 32, then 48. This is triangular probing. It visits every group of a power-of-two table once, and it breaks the clustering that makes linear probing slow.
+
+One detail removes a branch. The first 16 control bytes are repeated after the end of the array. A group that starts near the end reads the repeated bytes and gets the wrapped-around positions without a test. `set_ctrl` writes both copies, and a test checks after every operation that the mirror equals the start.
+
+The slots are found by the start position plus the bit index, masked to the table size. For a match at bit `b`, the slot is `(pos + b) & mask`.
+"""
+
+[[sections]]
+heading = "How is a group compared in one instruction?"
+body = """
+On x86-64 the sixteen control bytes load into one 128-bit register. `pcmpeqb` compares every byte with the tag and sets each equal byte to 0xFF. `pmovmskb` collects the top bit of each byte into a 16-bit integer. Two instructions find every match in the group.
+
+On any machine, without SIMD, the same idea works on eight bytes held in a `u64`. This is SWAR: SIMD within a register. To find bytes equal to the tag, xor the register with the tag repeated in every byte. A matching byte becomes zero. Then the classic test for a zero byte: `(x - 0x0101..) & !x & 0x8080..` sets the top bit of each zero byte.
+
+The test has one quirk. It can also set the bit of the byte above a true match. A false positive only costs one key comparison, which rejects it. The tests check that every true position is found and that the answers for empty and for empty-or-deleted are exact, on 20,000 random groups of eight bytes.
+
+`EMPTY` and `DELETED` need distinct tests. Both have the high bit set, and a tag never does, so "empty or deleted" is just `group & 0x8080..`. `EMPTY` is 0xFF, with bit 6 set as well, so "empty" is `group & (group << 1) & 0x8080..`, which is true only where both bit 7 and bit 6 are set.
+
+Both groups implement one trait, `Group`, so the table is written once. Every test runs for both. The SSE2 version is compiled only on x86-64. A NEON version for AArch64 would be a third implementation of the same trait; `hashbrown` has one.
+
+The next section asks whether the wider group won. It did not, here.
+"""
+
+[[sections]]
+heading = "What does load factor cost?"
+body = """
+The load factor is the share of slots in use. Linear probing walks one slot at a time and visits about `(1 + 1/(1-a)^2) / 2` slots for a missing key at load `a`. That is 2.5 slots at one half and 32 at seven eighths. A Swiss table checks a group of sixteen or eight at once, so the same miss usually ends in the first group.
+
+The tables are built with a fixed number of slots and a fixed number of keys, so the load is exact. The hits and misses are random.
+
+| Slots | Load | Table | Hit ns | Miss ns | Slots or groups visited, hit | miss |
+| --- | --- | --- | --- | --- | --- | --- |
+| 4,096 | 0.50 | linear | 6.6 | 12.6 | 1.51 | 2.51 |
+| 4,096 | 0.50 | Swiss SWAR | 3.1 | 3.4 | 1.01 | 1.04 |
+| 4,096 | 0.86 | linear | 11.9 | 22.2 | 3.64 | 17.97 |
+| 4,096 | 0.86 | Swiss SWAR | 4.6 | 14.2 | 1.16 | 2.16 |
+| 4,096 | 0.86 | Swiss SSE2 | 5.7 | 17.3 | 1.06 | 1.57 |
+| 1,048,576 | 0.50 | linear | 11.6 | 19.6 | 1.50 | 2.50 |
+| 1,048,576 | 0.50 | Swiss SWAR | 11.0 | 4.6 | 1.01 | 1.04 |
+| 1,048,576 | 0.86 | linear | 24.7 | 52.4 | 4.10 | 26.14 |
+| 1,048,576 | 0.86 | Swiss SWAR | 26.5 | 20.5 | 1.17 | 2.42 |
+
+The count of slots visited is exact, and it matches the formula: 2.5 at one half and 26 to 32 at seven eighths for a miss. The Swiss table visits 1.04 and 2.4 groups.
+
+Four results, with their limits.
+
+At 4,096 slots, in the cache, the Swiss table wins everywhere: 2 to 3 times on a hit and 1.5 to 3.7 times on a miss. The miss column is the largest gap at low load, 12.6 against 3.4 ns, because a miss is where linear probing walks.
+
+At a million slots a **hit at 50% load** is a tie, 11.6 against 11.0 ns, and at 86% the Swiss table is slightly slower, 26.5 against 24.7. The time is the cache miss for the slot, and a table with fewer probes cannot make a memory access cheaper. The control bytes are 1 MB and stay in L2 or L3, but the slot holding the key is a random access into 16 MB.
+
+A **miss** at a million slots still wins big, 4.6 against 19.6 ns at half load and 20.5 against 52.4 at 86%, because a miss reads only the control bytes. It never touches the 16 MB array unless a tag collides.
+
+The SSE2 group is not faster than the SWAR group. Lookups tie or SSE2 is slower, by 1 to 3 ns in cache. A 16-byte unaligned load crosses a cache-line boundary 23% of the time, an 8-byte load 11%. SWAR also needs no move between register files. The wider group visits fewer groups, 1.57 against 2.16 at 86%, and that does not pay for the extra cost of each.
+
+The rule for a table you build: keep the load below about 0.8, and use the Swiss design if misses are common, as they are in a set-membership test or a cache lookup.
+"""
+
+[[sections]]
+heading = "How does it compare with std?"
+body = """
+One million random keys inserted into a growing table, then looked up. The three tables are interleaved over three rounds so that a slow stretch of the VM hits each, and the table gives the best and worst round.
+
+| Table | Insert ns | Lookup ns |
+| --- | --- | --- |
+| `std`, SipHash | 58 to 71 | 37 to 50 |
+| `std`, Fx | 44 to 49 | 10 to 13 |
+| `std`, Fold | 48 to 54 | 11 to 17 |
+| Ours, SWAR group | 55 to 63 | 19 to 30 |
+| Ours, SSE2 group | 70 to 97 | 24 to 30 |
+
+Ours is about 2 times slower than `std` on lookups, and the SSE2 version is slower than the SWAR one at inserts. That is the result, and the lesson does not hide it.
+
+Part of the gap is the hash. `std` here uses Fx, which is a single multiply. Ours uses `mix64`, three multiplies and shifts, to be safe against patterned keys. Replacing `mix64` with one multiply took 2 to 8 ns off our lookup in three runs. Part of the rest is probably bounds checks on `ctrl` and `slots`, which `hashbrown` removes with unsafe indexing, and its layout, which keeps keys and values near the control bytes.
+
+SipHash costs `std` 25 to 35 ns per lookup over Fx. That is the price of the keyed hash that defends against the attack above: a program that handles hostile keys pays it, and a program that does not can choose to drop it.
+
+The SSE2 insert slowness has no explanation here. It repeated in every run, and the lookups are equal. A guess is store forwarding: an insert writes one control byte and then a 16-byte load reads it, and a narrow store followed by a wide load that overlaps it cannot be forwarded. The SWAR load of 8 bytes has the same problem, so the guess does not explain the gap. It is listed in what to try.
+
+The point of the comparison is the order of magnitude and the structure. The table is correct against `HashMap` on every operation, and it is within 2 to 3 times of the standard library. The remaining factor is engineering, not design.
+"""
+
+[[sections]]
+heading = "What happens when keys are removed?"
+body = """
+Removing a key cannot always set its slot to `EMPTY`. A lookup stops at the first `EMPTY` byte, on the argument that the key would have been placed at or before it. If a removal opens an `EMPTY` in the middle of a probe path, a later lookup for a key that probed past it stops early and misses a key that is present.
+
+The safe mark is `DELETED`, a tombstone. A lookup passes over it. An insert may reuse it. But tombstones stay until the table is rebuilt, and they count against the room before growth.
+
+`hashbrown` has a refinement, which this table uses. A probe passes through a slot only if the group around it was full. Take the run of non-empty bytes just before the slot and the run just after it. If together they are shorter than a group, no group containing the slot was full. No probe went past it, so the slot can become `EMPTY`. Otherwise it needs a tombstone.
+
+Two tests pin the rule. In a sparse table, removing 300 keys leaves no tombstones. With a hash that makes every probe long, removing a third of the keys leaves some tombstones and every other key is still found. Two mutations show that the tests bite: always writing `EMPTY` breaks five tests, and always writing a tombstone breaks the sparse one.
+
+The churn test removes one random key and inserts another, 2,000,000 times.
+
+| Live keys, in a table of 131,072 slots | Slots at the end | Tombstones at the end |
+| --- | --- | --- |
+| 20,000 (15%) | 131,072 | 19,536 |
+| 100,000 (76%) | 262,144 | 113,443 |
+
+At 15% load tombstones are rare at first and then accumulate. They count as non-empty, which makes the next removal more likely to need one, and the count settles at about the number of live keys. That is harmless at this load: lookups still end quickly.
+
+At 76% load the table doubled. Tombstones used up the room before growth, and the rule is the same as `hashbrown`'s: rebuild in place if at most half the capacity is live, otherwise double. A table at three quarters full that churns will grow to twice the size and run at 38%. A workload that churns should leave room, or the program pays in memory.
+"""
+
+[[sections]]
+heading = "When does this go wrong?"
+body = """
+| Symptom | Cause | What to do |
+| --- | --- | --- |
+| Inserts get quadratically slower | Keys collide under a weak hash, or an attacker chose them | Use a keyed hash for outside keys; mix the bits |
+| A table of aligned or strided keys is slow | The low bits of the hash are poor | Use a hash with a fold, or finish Fx with a shift |
+| A fast hash works in tests and fails in production | Test keys are sequential and production keys are not | Test with patterned keys: multiples, high bits only |
+| A miss is slow at high load | Linear probing walks | Lower the load, or use group probing |
+| A hit is not faster with a better table | The cost is the cache miss for the slot | Reduce the footprint, or batch and prefetch lookups |
+| Memory grows under churn | Tombstones use the growth budget, and the table doubles | Leave headroom, or rebuild on a schedule |
+| A lookup misses a key that was inserted | A removal wrote EMPTY inside a probe path | Use the neighbour rule, and fuzz against `HashMap` |
+| SIMD is not faster than a scalar group | Unaligned wide loads, and a little work per group | Measure both; keep the portable one |
+| Iteration order differs between runs | Randomly keyed hasher | Do not depend on order; sort when output must be stable |
+
+An unkeyed hash is a performance decision with a security side. Make it deliberately, once, where the keys are yours.
+"""
+
+[[sections]]
+heading = "What to try next"
+body = """
+1. Finish Fx with `h ^ (h >> 32)` and rerun the spread and HashDoS tables. How much does it cost on 8 bytes?
+2. Replace the bounds-checked indexing in `find` with `get_unchecked`, justified by a `SAFETY` comment, and measure how much of the 2x gap to `std` it closes.
+3. Store keys and values in separate arrays, and then interleave the control bytes with the slots of their group, as some designs do. Which wins on a miss at a million slots?
+4. Add a NEON group for AArch64 and run the lookup table on the M4. Does the 16-byte group win there?
+5. Prefetch the slot for a batch of eight lookups before comparing any, and repeat the hit column at a million slots.
+6. Add a lane-parallel Fold for long inputs, with four independent accumulators, and see how close it gets to memory speed.
+7. Write a keyed variant of Fold, with a random per-table seed, and repeat the HashDoS table with keys chosen against the unkeyed one.
+8. Find out why the SSE2 insert is slower. A counter for store-forwarding stalls would settle it, and the M4 has one.
+"""
+
+[[connections]]
+kind = "before"
+title = "Measure first: benchmarks, profiles and counters"
+link = "/cookbook/p/cb-perf-measure"
+why = "The harness and the discipline of reporting a range."
+
+[[connections]]
+kind = "before"
+title = "The memory hierarchy: caches, pages, huge pages and sharing"
+link = "/cookbook/p/cb-memory-hierarchy"
+why = "Why a hit at a million slots costs a cache miss whatever the probing."
+
+[[connections]]
+kind = "returns"
+title = "Fast hashing"
+link = "/cookbook/p/fast-hashing"
+why = "A shorter treatment of hash functions."
+
+[[sources]]
+title = "hashbrown and the SwissTable design (Abseil)"
+url = "https://abseil.io/about/design/swisstables"
+note = "The control bytes, tags and group probing this table follows. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "hashbrown source: raw/mod.rs and raw/sse2.rs"
+url = "https://github.com/rust-lang/hashbrown"
+note = "The tombstone rule for removal, and the SSE2 group. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "rustc-hash"
+url = "https://github.com/rust-lang/rustc-hash"
+note = "Fx, and the change that mixed the high bits down. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "SipHash: a fast short-input PRF (Aumasson and Bernstein, 2012)"
+url = "https://www.aumasson.jp/siphash/siphash.pdf"
+note = "Why std's default hasher is keyed. Not opened from the environment that wrote this page."
