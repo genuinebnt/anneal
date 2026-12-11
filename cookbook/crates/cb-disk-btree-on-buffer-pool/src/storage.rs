@@ -164,6 +164,10 @@ impl FileStorage {
         let pages = OpenOptions::new().read(true).write(true).create(true).truncate(false).open(dir.join("pages.db"))?;
         let log_path = dir.join("wal.log");
         let log = OpenOptions::new().read(true).append(true).create(true).open(&log_path)?;
+        // Creating a file is a change to the DIRECTORY, and only an fsync of the directory makes the new name survive a crash.
+        // Without it, a crash could lose `wal.log` altogether even though every record in it was synced: the crash tester
+        // (cb-crash-consistency-fault-fs) found exactly that.
+        File::open(dir)?.sync_all()?;
         let count = pages.metadata()?.len() / PAGE_SIZE as u64;
         Ok(Self { pages, log: Mutex::new(log), log_path, count: Mutex::new(count) })
     }

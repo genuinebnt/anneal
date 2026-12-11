@@ -16,6 +16,7 @@
 //! A log append that fails is cut back off the log, so later writes never sit behind half a frame; if even that fails, the log refuses
 //! more writes. The directory is synced after a table is renamed into place (before the log is emptied) and after each delete. Once a
 //! write is logged and applied it has happened: a failed automatic flush is counted and retried by the next write, not returned.
+//! A log reset (after a flush) is synced, so a crash cannot revive old frames under newer ones: `cb-crash-consistency-fault-fs` found that bug.
 //! Opening a table also checks that its index offsets rise and stay inside the data. NOT promised: the log itself is never synced, so
 //! an acknowledged write can still be lost when the power fails.
 //! VERIFIED by a model test: thousands of seeded random operations (put/delete/get/scan/flush/compact/crash/torn-tail) against a BTreeMap.

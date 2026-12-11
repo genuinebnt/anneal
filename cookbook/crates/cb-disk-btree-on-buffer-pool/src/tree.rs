@@ -98,8 +98,8 @@ impl BTree {
         BTree { pool, storage, wal, free: Mutex::new(free), params, gate: RwLock::new(()) }
     }
 
-    /// Redo: apply each intact record's page images whose LSN is newer than the page on disk, then make that durable and
-    /// empty the log. Replaying twice (a crash during recovery) is harmless because the LSN test makes it idempotent.
+    /// Redo: apply each intact record's page images in log order (skipping a page that already holds a NEWER record's image),
+    /// then make that durable and empty the log. Replaying twice (a crash during recovery) is harmless: images are whole pages.
     fn recover(storage: &dyn Storage) {
         let mut buf = [0u8; PAGE_SIZE];
         for rec in Wal::read_records(storage) {
@@ -108,7 +108,9 @@ impl BTree {
                     storage.allocate();
                 }
                 storage.read_page(id, &mut buf);
-                if page::lsn(&buf) < rec.lsn {
+                // `<=`, not `<`: the image is a whole page, so redoing it is always safe, and a page written to disk in pieces
+                // can carry the NEW lsn in its first sector while the rest is old. `<` would trust that header and skip the repair.
+                if page::lsn(&buf) <= rec.lsn {
                     storage.write_page(id, &img);
                 }
             }

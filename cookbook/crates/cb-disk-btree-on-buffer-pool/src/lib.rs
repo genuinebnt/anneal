@@ -27,8 +27,8 @@
 //! readers running; and a real file on disk.
 //!
 //! LIMITS (see README): fixed 8-byte keys and values, one global log lock, a log record per operation (no group commit), no
-//! optimistic descent, no free-space map, no checksums on data pages (so torn page writes are not handled: that needs full-page
-//! writes or a doublewrite buffer).
+//! optimistic descent, no free-space map, no checksums on data pages (a torn page is repaired from the full page images in the log,
+//! not detected; the crash tester `cb-crash-consistency-fault-fs` checks that with 64-byte sectors).
 //!
 //! COMMON USES: PostgreSQL btree (nbtree), InnoDB clustered and secondary indexes, SQLite tables and indexes, LMDB (copy-on-write
 //! variant), every filesystem directory index (ext4 htree, XFS, btrfs).

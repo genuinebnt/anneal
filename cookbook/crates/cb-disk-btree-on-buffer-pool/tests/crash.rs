@@ -90,3 +90,25 @@ fn recovery_is_idempotent() {
     assert_eq!(contents(&t2), *models.last().unwrap());
     t2.check().unwrap();
 }
+
+#[test]
+fn a_torn_page_with_a_new_header_and_an_old_body_is_repaired_from_the_log() {
+    // A page written in pieces can reach the disk with its first sector (the header, holding the NEW lsn) and not the rest.
+    // Redo must not trust that header: the log holds the whole image, so it overwrites the page. (`lsn < rec.lsn` would skip it.)
+    use disk_btree_on_buffer_pool::{PAGE_SIZE, Storage};
+    let (st, models, _) = record(9, 90, Params::new(3, 4), None);
+    let end = st.event_count();
+    let want = models.last().unwrap().clone();
+    let pages = st.crash_at(end, 0).num_pages();
+    assert!(pages > 10);
+    for id in 1..pages {
+        let disk = st.crash_at(end, 0);
+        let mut buf = [0u8; PAGE_SIZE];
+        disk.read_page(id, &mut buf);
+        buf[24..].fill(0xAB); // keep the 24-byte header (kind, count, lsn, aux), scribble the body
+        disk.write_page(id, &buf);
+        let t = BTree::open(Arc::new(disk), 14, Params::new(3, 4));
+        t.check().unwrap_or_else(|e| panic!("page {id}: {e}"));
+        assert_eq!(contents(&t), want, "page {id}");
+    }
+}

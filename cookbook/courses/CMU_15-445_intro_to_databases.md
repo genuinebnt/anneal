@@ -2,7 +2,7 @@
 
 Source: https://15445.courses.cs.cmu.edu/fall2025/schedule.html (lecture list read from the course site on 2026-11-25)
 
-Coverage: 52 of 52 recipe slots exist.
+Coverage: 53 of 53 recipe slots exist.
 
 | Lecture / topic | Recipes |
 |---|---|
@@ -26,7 +26,7 @@ Coverage: 52 of 52 recipe slots exist.
 | 19 Timestamp Ordering Concurrency Control | [`timestamp_ordering_occ`](../examples/database/timestamp_ordering_occ.rs) ✅ |
 | 20 Multi-Version Concurrency Control | [`mvcc_snapshot_isolation`](../examples/database/mvcc_snapshot_isolation.rs) ✅<br>[`mvcc_version_storage_gc`](../crates/cb-mvcc-version-storage-gc/) ✅<br>[`ssi_serializable_snapshot_isolation`](../crates/cb-ssi-serializable-snapshot-isolation/) ✅ |
 | 21 Database Logging | [`wal_append_log`](../examples/os_and_storage/wal_append_log.rs) ✅<br>[`logging_schemes_group_commit`](../crates/cb-logging-schemes-group-commit/) ✅ |
-| 22 Database Recovery | [`aries_recovery`](../examples/database/aries_recovery.rs) ✅ |
+| 22 Database Recovery | [`aries_recovery`](../examples/database/aries_recovery.rs) ✅<br>[`crash_consistency_fault_fs`](../crates/cb-crash-consistency-fault-fs/) ✅ |
 | 23-24 Distributed Database Systems I-II | [`two_phase_commit`](../crates/cb-two-phase-commit/) ✅<br>[`raft_consensus`](../crates/cb-raft-consensus/) ✅<br>[`paxos_basic_and_multi`](../crates/cb-paxos-basic-and-multi/) ✅<br>[`quorum_replication_dynamo`](../examples/distributed/quorum_replication_dynamo.rs) ✅<br>[`distributed_query_shuffle_broadcast_join`](../examples/database/distributed_query_shuffle_broadcast_join.rs) ✅ |
 | Projects: buffer pool, B+tree index, query executors, MVCC transactions | [`buffer_pool_clock`](../examples/database/buffer_pool_clock.rs) ✅<br>[`bplus_tree`](../examples/data_structures/bplus_tree.rs) ✅<br>[`disk_btree_on_buffer_pool`](../crates/cb-disk-btree-on-buffer-pool/) ✅<br>[`tiny_sql_engine`](../crates/cb-tiny-sql-engine/) ✅<br>[`mvcc_snapshot_isolation`](../examples/database/mvcc_snapshot_isolation.rs) ✅ |
 

@@ -580,6 +580,14 @@ name = "cb-cps-closure-conversion-lambda-lifting"
 version = "0.1.0"
 
 [[package]]
+name = "cb-crash-consistency-fault-fs"
+version = "0.1.0"
+dependencies = [
+ "cb-disk-btree-on-buffer-pool",
+ "cb-mini-kv-store",
+]
+
+[[package]]
 name = "cb-crate-tour"
 version = "0.0.0"
 dependencies = [
