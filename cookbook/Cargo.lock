@@ -855,6 +855,13 @@ name = "cb-hypertables-continuous-aggregates"
 version = "0.1.0"
 
 [[package]]
+name = "cb-io-amortization"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
 name = "cb-job-service-axum"
 version = "0.1.0"
 dependencies = [
