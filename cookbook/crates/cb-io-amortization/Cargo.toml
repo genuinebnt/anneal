@@ -1,0 +1,12 @@
+[package]
+name = "cb-io-amortization"
+version = "0.1.0"
+edition = "2021"
+description = "I/O costs amortized and counted: the price of one system call, per-record against buffered against vectored writes with exact call counts, read and sendfile copies, an epoll echo server against thread-per-connection, and a hand-written io_uring ring that submits many operations in one call."
+publish = false
+
+[lib]
+name = "io_amortization"
+
+[dependencies]
+cb-perf-measure = { path = "../cb-perf-measure" }
