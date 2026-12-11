@@ -2,14 +2,14 @@
 
 Source: https://www.cs.cmu.edu/~15721-f24/schedule.html (Fall 2025 is taught by a different instructor; use its page for the latest reading list)
 
-Coverage: 39 of 39 recipe slots exist.
+Coverage: 55 of 56 recipe slots exist.
 
 | Lecture / topic | Recipes |
 |---|---|
 | Architecture of a Database System (Hellerstein, Stonebraker, Hamilton) | [`mini_kv_store`](../crates/cb-mini-kv-store/) ✅<br>[`tiny_sql_engine`](../crates/cb-tiny-sql-engine/) ✅<br>[`pg_wire_frontend`](../crates/cb-pg-wire-frontend/) ✅<br>[`toy_filesystem`](../crates/cb-toy-filesystem/) ✅ |
 | Query optimization: Selinger / System R; extensible optimisers; join enumeration | [`query_optimizer`](../crates/cb-query-optimizer/) ✅<br>[`cascades_memo_optimizer`](../crates/cb-cascades-memo-optimizer/) ✅<br>[`join_enumeration_dpccp_dphyp`](../crates/cb-join-enumeration-dpccp-dphyp/) ✅ |
 | Adaptive query processing: Eddies, sideways information passing, robust plans | [`adaptive_query_processing_eddies_sip`](../examples/database/adaptive_query_processing_eddies_sip.rs) ✅ |
-| High-performance query processing: MonetDB/X100, compiled vs vectorized | [`volcano_vectorized_push`](../examples/database/volcano_vectorized_push.rs) ✅<br>[`vector_distance_kernels_simd`](../crates/cb-vector-distance-kernels-simd/) ✅ |
+| High-performance query processing: MonetDB/X100, compiled vs vectorized | [`volcano_vectorized_push`](../examples/database/volcano_vectorized_push.rs) ✅<br>[`vector_distance_kernels_simd`](../crates/cb-vector-distance-kernels-simd/) ✅<br>[`scan_kernels_runtime_filters`](../crates/cb-scan-kernels-runtime-filters/) ✅ |
 | Joins: equi-join comparison, to-partition-or-not | [`join_algorithms`](../examples/database/join_algorithms.rs) ✅<br>[`radix_partitioned_hash_join`](../examples/database/radix_partitioned_hash_join.rs) ✅ |
 | Parallel database systems (DeWitt/Gray) | [`parallel_query_morsel_exchange`](../crates/cb-parallel-query-morsel-exchange/) ✅ |
 | Transaction management: granularity of locks, OCC, Hekaton, MVCC | [`lock_manager_deadlock`](../examples/database/lock_manager_deadlock.rs) ✅<br>[`timestamp_ordering_occ`](../examples/database/timestamp_ordering_occ.rs) ✅<br>[`mvcc_version_storage_gc`](../crates/cb-mvcc-version-storage-gc/) ✅ |
@@ -22,6 +22,12 @@ Coverage: 39 of 39 recipe slots exist.
 | Spanner: TrueTime and SQL | [`spanner_truetime_commit_wait`](../examples/distributed/spanner_truetime_commit_wait.rs) ✅<br>[`raft_membership_snapshots_multiraft`](../crates/cb-raft-membership-snapshots-multiraft/) ✅ |
 | Lakehouse: Delta Lake, Spark RDDs | [`delta_lake_transaction_log`](../examples/database/delta_lake_transaction_log.rs) ✅ |
 | Kafka: distributed log | [`kafka_log_model`](../crates/cb-kafka-log-model/) ✅<br>[`record_batch_codec`](../examples/distributed/record_batch_codec.rs) ✅ |
+| Aurora and Neon: the log is the database | [`quorum_replication_dynamo`](../examples/distributed/quorum_replication_dynamo.rs) ✅<br>[`raft_membership_snapshots_multiraft`](../crates/cb-raft-membership-snapshots-multiraft/) ✅<br>[`disaggregated_log_storage`](../crates/cb-disaggregated-log-storage/) ✅ |
+| Graph databases: Neo4j, Kuzu, worst-case optimal joins | [`property_graph_traversal`](../crates/cb-property-graph-traversal/) ✅<br>[`join_algorithms`](../examples/database/join_algorithms.rs) ✅<br>[`volcano_vectorized_push`](../examples/database/volcano_vectorized_push.rs) ✅ |
+| Benchmarking databases: YCSB, TPC-H, coordinated omission | `perf_measure` 🔜<br>[`benchmark_harness_ycsb_tpch`](../crates/cb-benchmark-harness-ycsb-tpch/) ✅<br>[`tiny_sql_engine`](../crates/cb-tiny-sql-engine/) ✅ |
+| Backup and recovery: torn pages, WAL archiving, PITR | [`aries_recovery`](../examples/database/aries_recovery.rs) ✅<br>[`full_page_writes_pitr`](../crates/cb-full-page-writes-pitr/) ✅<br>[`disaggregated_log_storage`](../crates/cb-disaggregated-log-storage/) ✅ |
+| WiscKey and key-value separation | [`lsm_compaction_strategies`](../crates/cb-lsm-compaction-strategies/) ✅<br>[`wisckey_kv_separation`](../crates/cb-wisckey-kv-separation/) ✅<br>[`mini_kv_store`](../crates/cb-mini-kv-store/) ✅ |
+| Calvin: deterministic transactions | [`calvin_deterministic_transactions`](../crates/cb-calvin-deterministic-transactions/) ✅ |
 | Redshift: columnar MPP warehouse | [`columnar_encodings`](../crates/cb-columnar-encodings/) ✅<br>[`distributed_query_shuffle_broadcast_join`](../examples/database/distributed_query_shuffle_broadcast_join.rs) ✅ |
 
 How to use: read the lecture's papers, attempt the recipe's asserts yourself (see ../HOW_TO_STUDY.md), then compare.

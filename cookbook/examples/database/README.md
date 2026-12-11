@@ -4,7 +4,7 @@ Buffer pools, execution models, query optimisation, SQL, event sourcing.
 
 Run any recipe from the `cookbook/` directory: `cargo run --release --example <name>` (the name is the file name without `.rs`). Each file starts with a header: what it shows, `LEVEL`, `COMMON USES` and `Read:` links.
 
-61 examples. A link to a folder is an example split into a crate under `crates/`: run it with `cargo run --release -p <crate>` and check it with `cargo test -p <crate>`.
+68 examples. A link to a folder is an example split into a crate under `crates/`: run it with `cargo run --release -p <crate>` and check it with `cargo test -p <crate>`.
 
 | Example | What it shows | Level | Common uses | Crates |
 |---|---|---|---|---|
@@ -69,3 +69,10 @@ Run any recipe from the `cookbook/` directory: `cargo run --release --example <n
 | [`cow_btree`](../../crates/cb-cow-btree/) | a copy-on-write B+tree (the LMDB and redb design) | advanced | LMDB (OpenLDAP, Monero, many embedded stores), redb, BoltDB and etcd's bbolt, CouchDB's append-only B-tree, | std only |
 | [`heap_vacuum_toast_hot`](../../crates/cb-heap-vacuum-toast-hot/) | the PostgreSQL heap: MVCC tuple versions, HOT updates, pruning, VACUUM and TOAST | advanced | PostgreSQL (and the forks that keep its heap: Greenplum, Redshift's lineage, YugabyteDB's YSQL layer), tuning | std only |
 | [`pg_wire_frontend`](../../crates/cb-pg-wire-frontend/) | the PostgreSQL wire protocol, as a server in front of a SQL engine | advanced | every PostgreSQL-compatible database re-implements this: CockroachDB, YugabyteDB, QuestDB, Materialize, DuckDB's | std only |
+| [`scan_kernels_runtime_filters`](../../crates/cb-scan-kernels-runtime-filters/) | column-scan kernels and join runtime filters | advanced | DuckDB, Velox, Photon, ClickHouse, Arrow compute kernels (filter and take), Spark's runtime filters, Trino's dynamic | std only |
+| [`disaggregated_log_storage`](../../crates/cb-disaggregated-log-storage/) | the log is the database, disaggregated log storage as in Aurora and Neon | advanced | Amazon Aurora (MySQL and Postgres), Neon (safekeepers and pageservers), AlloyDB, Azure Hyperscale (Socrates), and | std only |
+| [`property_graph_traversal`](../../crates/cb-property-graph-traversal/) | a property-graph traversal engine, as in Neo4j, Kuzu, and the graph layers of TigerGraph and Memgraph | advanced | Neo4j (Expand operators, shortest path), Kuzu (CSR, factorisation, WCOJ), TigerGraph, Memgraph, GraphBLAS-style BFS in | std only |
+| [`benchmark_harness_ycsb_tpch`](../../crates/cb-benchmark-harness-ycsb-tpch/) | database benchmarks, YCSB and TPC-H, built so that the numbers mean something | advanced | comparing key-value stores and NoSQL databases (YCSB: RocksDB, Cassandra, MongoDB, DynamoDB, TiKV), comparing | std only |
+| [`full_page_writes_pitr`](../../crates/cb-full-page-writes-pitr/) | full-page writes, the doublewrite buffer, crash recovery and point-in-time recovery | advanced | PostgreSQL (`full_page_writes`, `pg_basebackup`, `archive_command`, `recovery_target_*`, timelines), MySQL InnoDB | std only |
+| [`wisckey_kv_separation`](../../crates/cb-wisckey-kv-separation/) | WiscKey, key-value separation in a log-structured merge tree | advanced | RocksDB BlobDB, TiKV Titan, Badger (Dgraph), BadgerDB-derived stores, Bitcask-style stores, ScyllaDB and Cassandra | std only |
+| [`calvin_deterministic_transactions`](../../crates/cb-calvin-deterministic-transactions/) | Calvin, deterministic transactions without two-phase commit | advanced | FaunaDB, the Calvin paper's prototype, deterministic databases (H-Store lineage, BOHM, Aria), and the "sequence, then | std only |

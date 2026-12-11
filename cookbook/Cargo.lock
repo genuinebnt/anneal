@@ -504,6 +504,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-benchmark-harness-ycsb-tpch"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+ "cb-tiny-sql-engine",
+]
+
+[[package]]
 name = "cb-binary-trees-in-rust"
 version = "0.1.0"
 
@@ -520,6 +528,10 @@ dependencies = [
 
 [[package]]
 name = "cb-bw-tree-latch-free"
+version = "0.1.0"
+
+[[package]]
+name = "cb-calvin-deterministic-transactions"
 version = "0.1.0"
 
 [[package]]
@@ -708,6 +720,10 @@ name = "cb-dimensionality-reduction-jl-pca"
 version = "0.1.0"
 
 [[package]]
+name = "cb-disaggregated-log-storage"
+version = "0.1.0"
+
+[[package]]
 name = "cb-disk-btree-on-buffer-pool"
 version = "0.1.0"
 
@@ -753,6 +769,10 @@ version = "0.1.0"
 
 [[package]]
 name = "cb-fractals-noise-automata"
+version = "0.1.0"
+
+[[package]]
+name = "cb-full-page-writes-pitr"
 version = "0.1.0"
 
 [[package]]
@@ -1036,6 +1056,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-property-graph-traversal"
+version = "0.1.0"
+
+[[package]]
 name = "cb-protobuf-grpc-wire-format"
 version = "0.1.0"
 
@@ -1092,6 +1116,10 @@ dependencies = [
  "serde_json",
  "tokio",
 ]
+
+[[package]]
+name = "cb-scan-kernels-runtime-filters"
+version = "0.1.0"
 
 [[package]]
 name = "cb-search-engine"
@@ -1272,6 +1300,10 @@ dependencies = [
  "serde_json",
  "tokio",
 ]
+
+[[package]]
+name = "cb-wisckey-kv-separation"
+version = "0.1.0"
 
 [[package]]
 name = "cc"

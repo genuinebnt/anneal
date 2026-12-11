@@ -1,0 +1,13 @@
+[package]
+name = "cb-scan-kernels-runtime-filters"
+version = "0.1.0"
+edition = "2024"
+description = "Column-scan kernels (branchy, branch-free, auto-vectorised, AVX2 with a compress table) that turn a predicate into a selection vector, and join runtime filters (min/max zone skipping and a blocked Bloom filter) pushed from the build side into the probe scan (std only)."
+publish = false
+
+[lib]
+name = "scan_kernels_runtime_filters"
+
+[package.metadata.cookbook]
+example = "scan_kernels_runtime_filters"
+chapter = "database"
