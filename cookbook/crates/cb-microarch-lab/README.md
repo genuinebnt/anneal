@@ -15,7 +15,7 @@ From the `cookbook/` folder:
 
 ```sh
 cargo run --release -p cb-microarch-lab      # five tables, about 30 seconds
-cargo test --release -p cb-microarch-lab     # 17 checks, a few seconds
+cargo test --release -p cb-microarch-lab     # 16 checks, a few seconds
 ```
 
 `llvm-mca` and `valgrind` are optional. Their rows and checks say so and skip when the tool is missing.
