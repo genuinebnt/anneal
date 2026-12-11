@@ -1033,6 +1033,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-property-graph-traversal"
+version = "0.1.0"
+
+[[package]]
 name = "cb-protobuf-grpc-wire-format"
 version = "0.1.0"
 
