@@ -26,7 +26,7 @@ COURSES = {
   ("05 Database Storage II (log-structured, tuple layout)", ["mini_kv_store", "lsm_compaction_strategies"]),
   ("06 Storage Models & Compression", ["columnar_encodings", "storage_models_nsm_dsm_pax", "parquet_arrow_format"]),
   ("07 Hash Tables", ["open_addressing_map", "cuckoo_hashing", "hash_and_bitmap_indexes", "hash_functions"]),
-  ("08 Indexes & Filters I (B+tree, tries, skip lists)", ["bplus_tree", "trie_radix", "skiplist", "btree_bulk_load_prefix_compression", "disk_btree_on_buffer_pool"]),
+  ("08 Indexes & Filters I (B+tree, tries, skip lists)", ["bplus_tree", "trie_radix", "skiplist", "btree_bulk_load_prefix_compression", "disk_btree_on_buffer_pool", "cow_btree"]),
   ("09 Indexes & Filters II (filters, bitmaps, ART)", ["bloom_filter", "cuckoo_hashing", "bitset_rank_select_roaring", "adaptive_radix_tree"]),
   ("10 Index Concurrency Control (latches, crabbing)", ["optimistic_lock_coupling_btree", "bw_tree_latch_free"]),
   ("11 Sorting & Aggregation Algorithms", ["sorting_networks_external_sort", "external_sort_hash_aggregation"]),
