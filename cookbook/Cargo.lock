@@ -547,6 +547,10 @@ name = "cb-cdylib-c-abi"
 version = "0.1.0"
 
 [[package]]
+name = "cb-chain-replication-craq"
+version = "0.1.0"
+
+[[package]]
 name = "cb-clock-sync-and-trace-context"
 version = "0.1.0"
 
