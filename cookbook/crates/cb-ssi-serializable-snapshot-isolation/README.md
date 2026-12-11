@@ -27,26 +27,124 @@ cargo test --release -p cb-ssi-serializable-snapshot-isolation
 | `tests/engine.rs` | Write skew, the read-only anomaly and a phantom, on SI and SSI. |
 | `tests/random.rs` | 400 seeds per level; the checker against brute force. |
 
-## The ideas worth being able to explain
+## A worked example: write skew, step by step
 
-**Why SI is not serializable.** SI makes each transaction read a snapshot, so a read never conflicts with a write. The
-missing edges are the *rw antidependencies*: `R -rw-> W` means R read a version that W's write replaced, so in any serial
-order R comes before W. Write skew is two of them pointing at each other (`T1 -rw-> T2 -rw-> T1`). Locking databases see
-these as lock conflicts; SI does not look.
+A hospital rule: at least one of two doctors must stay on call. Key 1 is Alice's off-duty list and key 2 is Bob's. A transaction
+that wants to go off duty checks that the other is still on call (the other's list is empty), then appends to its own list.
 
-**What SSI watches.** Fekete et al. proved that every cycle in an SI history has two rw edges in a row,
-`T1 -rw-> T2 -rw-> T3`, with T3 the first of the three to commit. So SSI only needs to find that shape, not cycles: it records
-each rw edge (a read of a key that has a newer or uncommitted write; a write to a key someone concurrent already read; a write
-into a scanned range) and aborts the pivot T2, or T1 if T2 already committed. It cannot miss a cycle, and sometimes aborts a
-transaction that was not in one: the price of not building the full graph.
+```text
+ T1 (Alice)                          T2 (Bob)
+ begin  (snapshot: both lists empty) begin  (snapshot: both lists empty)
+ read key 2  -> []   Bob is on call
+                                     read key 1  -> []   Alice is on call
+ append key 1 (Alice goes off duty)
+                                     append key 2 (Bob goes off duty)
+ commit                              commit
+```
 
-**Why ranges.** If the only record is "I read key 7", a phantom (a concurrent insert of key 8 into the range you scanned)
-leaves no trace. PostgreSQL takes predicate locks on index pages for this; here a scan records its range.
+Snapshot isolation commits both: their write sets are disjoint, so first-updater-wins sees no conflict. Afterwards both lists are
+non-empty and nobody is on call. No serial order allows that: if T1 ran first, T2 would have read `key 1 = [alice]` and stayed.
 
-**How a checker can be trusted without the database's logs.** Reads return whole lists, so the longest one is the version
-order of that key, and unique values name their writers. Every edge is inferred from what clients saw, so a reported cycle is a
-real violation no matter how the database works inside. The brute-force referee checks the checker in both directions on small
-histories, which is what makes a "valid" verdict worth something.
+Read it as a graph. T1 read key 2 and did not see T2's write to it, so T1 must come *before* T2: `T1 -rw-> T2`. T2 read key 1 and
+did not see T1's write, so `T2 -rw-> T1`. Two antidependencies pointing at each other: a cycle, so not serializable. The Elle
+checker finds it from the lists alone (`key 1 = [alice]`, `key 2 = [bob]`, and each reader saw `[]` for the other's key) and names
+it **G2**. SSI finds it as the dangerous structure `T2 -rw-> T1 -rw-> T2`: whichever of the two commits second is the pivot, and
+it is aborted. `tests/engine.rs::write_skew_commits_under_si_and_is_stopped_by_ssi` runs exactly this, in both modes.
+
+## A worked example: the read-only anomaly (why SSI must watch readers)
+
+Three transactions, one of them read-only. Key 1 is a balance, key 2 a savings account; T2 withdraws and charges a fee if the
+combined balance is low; T1 deposits; T3 only prints a report.
+
+```text
+ T2 begin, read key 1, read key 2                        (T2 will write key 2)
+ T1 begin, append key 1 (deposit), commit
+ T3 begin, read key 1 (sees the deposit), read key 2, commit      <- the report
+ T2 append key 2, commit
+```
+
+T3 printed a state in which the deposit happened but T2's withdrawal had not. T2 *did* run before T1 in effect (it read the old
+balance), so no serial order contains that report: `T2 -rw-> T1` (T2 did not see the deposit), `T1 -wr-> T3`, `T3 -rw-> T2`
+(T3 did not see the withdrawal). Without the report, T1 and T2 alone are serializable; the read-only T3 *makes* the anomaly. SSI
+catches it because T3's read of key 2 records an edge to T2 the moment T2 appends to it: T2 becomes a pivot with T1 committed
+first, and the append fails. A scheme that ignored read-only transactions (many "serializable" implementations did) would miss it.
+
+## A worked example: the checker reads a history
+
+The checker is given only this, from clients that never saw the database's internals:
+
+```text
+ T0: append(x, 1)                      T2: read(x) = [1, 2]    read(y) = [3]
+ T1: append(x, 2); append(y, 3)
+```
+
+Version order of `x` is the longest list anyone read, `[1, 2]`, so `1` was installed before `2`. Value 1 was appended by T0 and
+value 2 by T1, hence **ww**: `T0 -> T1`. T2's read ended in 2 (T1's value): **wr**, `T1 -> T2`. T2 read `y = [3]` and 3 is the last
+element of `y`, so nothing newer exists: no **rw** edge. The graph `T0 -> T1 -> T2` is acyclic, so the history is serializable
+(in the order T0, T1, T2), and the checker says nothing. Change T2's `read(y)` to `[]` and `y`'s version order is still `[3]`
+(learned from nowhere else, so give T3 a final read of it): now T2 read `y` before T1's write, `T2 -rw-> T1`, closing the cycle
+`T1 -wr-> T2 -rw-> T1`. That is **G-single**: a cycle with exactly one rw edge, read skew, the thing snapshot isolation forbids.
+
+## The anomaly ladder
+
+| Name | Cycle made of | Example in one line | Forbidden by |
+|---|---|---|---|
+| G0 | ww only | two transactions write x then y in opposite orders | read uncommitted |
+| G1a | (a read) | read a value from a transaction that aborted | read committed |
+| G1b | (a read) | read a value the writer later overwrote in the same transaction | read committed |
+| G1c | ww, wr | each transaction read the other's committed write | read committed |
+| G-single | ww, wr, one rw | read skew: x before a transaction's write, y after it | snapshot isolation |
+| G2 | at least one rw | write skew; the read-only anomaly | serializable |
+
+`tests/random.rs` shows the ladder as measurements: read committed produces G-single, snapshot isolation produces only G2, SSI
+produces nothing in 400 runs.
+
+## Asides
+
+- **"Repeatable read" is not one thing.** In PostgreSQL it is snapshot isolation (write skew possible). In MySQL/InnoDB it is a
+  snapshot for reads and locks for writes. The SQL standard's definition, written in terms of three phenomena, allows both, which
+  is why Berenson et al. (1995) wrote "A Critique of ANSI SQL Isolation Levels" and Adya wrote the cycle-based definitions used here.
+- **Why the rule is about two edges in a row.** Fekete et al. proved that in any SI history, every cycle contains a *consecutive*
+  pair of rw edges, and the transaction at the far end of the pair committed first. Checking pairs is cheap and local; finding
+  cycles is not. The price is false positives: a dangerous structure is necessary for an anomaly, not sufficient.
+- **Why aborting the pivot is usually right.** The pivot has both an in-edge and an out-edge, so it is the one transaction whose
+  removal breaks every cycle through that structure. If the pivot already committed, the remaining active transaction (T1) is aborted.
+- **PostgreSQL's cost.** SIREAD locks live in shared memory, so a very read-heavy serializable workload can run out, and the
+  system promotes row locks to page locks to table locks, aborting more. Its docs say to expect retries and to keep transactions short.
+- **Why list-append?** A register (`x = 5`) tells a checker little: two writes of the same value look identical, and a read shows
+  only one version. A list shows *every* earlier write at once, so one read reveals the whole version order. That is Elle's trick.
+
+## Real systems, mapped
+
+| This recipe | Where it lives |
+|---|---|
+| `Mode::Snapshot` write conflicts | PostgreSQL `REPEATABLE READ` ("could not serialize access due to concurrent update") |
+| SIREAD marks, dangerous structures | PostgreSQL `SERIALIZABLE` (Ports and Grittner, VLDB 2012); `pg_locks` shows `SIReadLock` |
+| Serializable by default, optimistic | CockroachDB (timestamp ordering with read refreshes; also snapshot-based) |
+| The checker | Jepsen/Elle, run against PostgreSQL, MySQL, TiDB, CockroachDB, YugabyteDB and others; each has had anomalies found |
+
+## Try it yourself
+
+1. In `engine.rs`, delete the `ranges` check in `append`. `tests/engine.rs::a_phantom_insert_into_a_scanned_range_is_a_conflict`
+   fails. What does that tell you about row-level read locks alone?
+2. Change the dangerous-structure test so `c` does not have to commit first (`cc < order(b)` becomes `true`). Run the random
+   tests: SSI still passes, and its commit count drops. That is the false-positive cost, made visible.
+3. Make `resolve` always abort `a` instead of the pivot. Does serializability still hold? (Yes, any victim in the structure
+   works; the choice affects which retries succeed.)
+4. Add a transaction type that reads the same key twice with another commit between them. Under which mode does the checker flag
+   it, and as what? (Read committed, as G-single.)
+5. Write a history by hand with a G1b in it, and then change one value until the checker reports `incompatible-order` instead.
+
+## Questions you should now be able to answer
+
+- What is an rw antidependency, and why is it the only edge snapshot isolation cannot see? *Reads do not block writes, and a
+  snapshot reader never learns of a write that happens after it began.*
+- Why does SSI need to track reads at all? *Write-write conflicts are already caught; the dangerous edges are read-write.*
+- Why is a read-only transaction ever aborted? *It can be the third corner of a cycle (the read-only anomaly).*
+- How does Elle check a database it cannot see inside? *It infers version order from list reads and builds the graph from
+  observations; a cycle in inferred edges is a violation however the database works.*
+- What does SSI give up compared to two-phase locking? *Some false-positive aborts. It gains: readers never block and are
+  never blocked.*
 
 ## What this does not do
 

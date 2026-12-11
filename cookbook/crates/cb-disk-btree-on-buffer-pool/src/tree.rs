@@ -428,6 +428,41 @@ impl BTree {
         Some(old)
     }
 
+    // ---- teaching aid ---------------------------------------------------------------------------------------------
+
+    /// The tree as text, one line per page, level by level from the root. Meant for reading and for the README's examples.
+    /// Quiescent only (it takes the gate exclusively).
+    pub fn dump(&self) -> String {
+        let _gate = self.gate.write().unwrap();
+        let root = page::aux(&self.pool.read(0));
+        if root == 0 {
+            return "(empty)\n".into();
+        }
+        let mut out = String::new();
+        let mut level = vec![root];
+        while !level.is_empty() {
+            let mut next = Vec::new();
+            for id in level.drain(..) {
+                let (node, _) = {
+                    let g = self.pool.read(id);
+                    (page::decode(&g), 0)
+                };
+                if node.leaf {
+                    let items: Vec<String> = node.keys.iter().zip(&node.vals).map(|(k, v)| format!("{k}={v}")).collect();
+                    out += &format!("  leaf  p{id}: [{}] -> p{}\n", items.join(" "), node.next);
+                } else {
+                    let ks: Vec<String> = node.keys.iter().map(|k| k.to_string()).collect();
+                    let cs: Vec<String> = node.vals.iter().map(|c| format!("p{c}")).collect();
+                    out += &format!("  inner p{id}: keys [{}] children [{}]\n", ks.join(" "), cs.join(" "));
+                    next.extend(node.vals.iter().copied());
+                }
+            }
+            out += "\n";
+            level = next;
+        }
+        out
+    }
+
     // ---- checking -------------------------------------------------------------------------------------------------
 
     /// Walk the whole tree and verify every structural invariant. Call when no operation is running.

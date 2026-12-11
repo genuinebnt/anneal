@@ -122,3 +122,24 @@ fn a_small_pool_really_evicts_and_nothing_stays_pinned() {
     assert!(st.page_writes() > 0 && st.page_reads() > 0);
     assert_eq!(t.check().unwrap().entries, 500);
 }
+
+#[test]
+fn the_readme_walkthrough_is_what_the_tree_does() {
+    let (_st, t) = tree(Params::new(3, 3), 8);
+    for k in [10, 20, 30] {
+        t.insert(k, k * 10);
+    }
+    assert_eq!(t.dump(), "  leaf  p1: [10=100 20=200 30=300] -> p0\n\n");
+    t.insert(40, 400);
+    assert_eq!(t.dump(), "  inner p3: keys [30] children [p1 p2]\n\n  leaf  p1: [10=100 20=200] -> p2\n  leaf  p2: [30=300 40=400] -> p0\n\n");
+    for k in [50, 60, 70, 80] {
+        t.insert(k, k * 10);
+    }
+    assert!(t.dump().starts_with("  inner p3: keys [30 50 70] children [p1 p2 p4 p5]\n"));
+    t.remove(80);
+    assert!(t.dump().contains("leaf  p4: [50=500 60=600 70=700] -> p0"), "p5 merged into p4");
+    t.remove(70);
+    t.remove(60);
+    assert_eq!(t.dump(), "  inner p3: keys [30] children [p1 p2]\n\n  leaf  p1: [10=100 20=200] -> p2\n  leaf  p2: [30=300 40=400 50=500] -> p0\n\n");
+    t.check().unwrap();
+}
