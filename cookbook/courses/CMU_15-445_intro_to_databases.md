@@ -2,7 +2,7 @@
 
 Source: https://15445.courses.cs.cmu.edu/fall2025/schedule.html (lecture list read from the course site on 2026-11-25)
 
-Coverage: 53 of 53 recipe slots exist.
+Coverage: 54 of 54 recipe slots exist.
 
 | Lecture / topic | Recipes |
 |---|---|
@@ -11,7 +11,7 @@ Coverage: 53 of 53 recipe slots exist.
 | 03 Database Storage I (pages, heap files) | [`slotted_pages_heap_file`](../crates/cb-slotted-pages-heap-file/) ✅ |
 | 04 Memory Management (buffer pool; replacement policies: LRU, CLOCK, LRU-K, 2Q, ARC, SIEVE) | [`buffer_pool_clock`](../examples/database/buffer_pool_clock.rs) ✅<br>[`cache_policy_zoo`](../examples/data_structures/cache_policy_zoo.rs) ✅<br>[`lru_k_replacer_disk_scheduler`](../crates/cb-lru-k-replacer-disk-scheduler/) ✅ |
 | 05 Database Storage II (log-structured, tuple layout) | [`mini_kv_store`](../crates/cb-mini-kv-store/) ✅<br>[`lsm_compaction_strategies`](../crates/cb-lsm-compaction-strategies/) ✅ |
-| 06 Storage Models & Compression | [`columnar_encodings`](../crates/cb-columnar-encodings/) ✅<br>[`storage_models_nsm_dsm_pax`](../crates/cb-storage-models-nsm-dsm-pax/) ✅ |
+| 06 Storage Models & Compression | [`columnar_encodings`](../crates/cb-columnar-encodings/) ✅<br>[`storage_models_nsm_dsm_pax`](../crates/cb-storage-models-nsm-dsm-pax/) ✅<br>[`parquet_arrow_format`](../crates/cb-parquet-arrow-format/) ✅ |
 | 07 Hash Tables | [`open_addressing_map`](../examples/data_structures/open_addressing_map.rs) ✅<br>[`cuckoo_hashing`](../examples/data_structures/cuckoo_hashing.rs) ✅<br>[`hash_and_bitmap_indexes`](../crates/cb-hash-and-bitmap-indexes/) ✅<br>[`hash_functions`](../examples/data_structures/hash_functions.rs) ✅ |
 | 08 Indexes & Filters I (B+tree, tries, skip lists) | [`bplus_tree`](../examples/data_structures/bplus_tree.rs) ✅<br>[`trie_radix`](../examples/data_structures/trie_radix.rs) ✅<br>[`skiplist`](../examples/data_structures/skiplist.rs) ✅<br>[`btree_bulk_load_prefix_compression`](../examples/data_structures/btree_bulk_load_prefix_compression.rs) ✅<br>[`disk_btree_on_buffer_pool`](../crates/cb-disk-btree-on-buffer-pool/) ✅ |
 | 09 Indexes & Filters II (filters, bitmaps, ART) | [`bloom_filter`](../examples/search_vectors/bloom_filter.rs) ✅<br>[`cuckoo_hashing`](../examples/data_structures/cuckoo_hashing.rs) ✅<br>[`bitset_rank_select_roaring`](../examples/data_structures/bitset_rank_select_roaring.rs) ✅<br>[`adaptive_radix_tree`](../examples/data_structures/adaptive_radix_tree.rs) ✅ |

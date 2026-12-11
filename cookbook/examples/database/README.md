@@ -4,7 +4,7 @@ Buffer pools, execution models, query optimisation, SQL, event sourcing.
 
 Run any recipe from the `cookbook/` directory: `cargo run --release --example <name>` (the name is the file name without `.rs`). Each file starts with a header: what it shows, `LEVEL`, `COMMON USES` and `Read:` links.
 
-56 examples. A link to a folder is an example split into a crate under `crates/`: run it with `cargo run --release -p <crate>` and check it with `cargo test -p <crate>`.
+57 examples. A link to a folder is an example split into a crate under `crates/`: run it with `cargo run --release -p <crate>` and check it with `cargo test -p <crate>`.
 
 | Example | What it shows | Level | Common uses | Crates |
 |---|---|---|---|---|
@@ -64,3 +64,4 @@ Run any recipe from the `cookbook/` directory: `cargo run --release --example <n
 | [`disk_btree_on_buffer_pool`](../../crates/cb-disk-btree-on-buffer-pool/) | an on-disk B+tree over a pin/unpin buffer pool: page layout, splits and merges, latch crabbing, range iterators, redo WAL | advanced | PostgreSQL btree (nbtree), InnoDB clustered and secondary indexes, SQLite tables and indexes, LMDB (copy-on-write | std only |
 | [`ssi_serializable_snapshot_isolation`](../../crates/cb-ssi-serializable-snapshot-isolation/) | serializable snapshot isolation (SSI) and an Elle-style isolation anomaly checker | advanced | PostgreSQL `SERIALIZABLE`, CockroachDB (serializable by default), FoundationDB, Jepsen/Elle test suites, | std only |
 | [`crash_consistency_fault_fs`](../../crates/cb-crash-consistency-fault-fs/) | a crash-consistency tester (ALICE style): syscall traces to every legal post-crash disk state, with recovery checked on each | advanced | the method behind ALICE, CrashMonkey, Jepsen's filesystem tests, SQLite's crash tests, and the "fsync the | std only |
+| [`parquet_arrow_format`](../../crates/cb-parquet-arrow-format/) | the Parquet file format from the bytes up, plus Arrow-style columnar arrays: row groups, pages, dictionary and RLE encodings, statistics, pushdown | advanced | data lakes (S3 + Parquet), Delta Lake/Iceberg/Hudi table files, Spark and DuckDB scans, Snowflake and BigQuery | std only |
