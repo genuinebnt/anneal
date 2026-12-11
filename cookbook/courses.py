@@ -47,7 +47,7 @@ COURSES = {
  "title": "CMU 15-721 Advanced Database Systems (topics from the Fall 2024 schedule)",
  "source": "https://www.cs.cmu.edu/~15721-f24/schedule.html (Fall 2025 is taught by a different instructor; use its page for the latest reading list)",
  "rows": [
-  ("Architecture of a Database System (Hellerstein, Stonebraker, Hamilton)", ["mini_kv_store", "tiny_sql_engine", "toy_filesystem"]),
+  ("Architecture of a Database System (Hellerstein, Stonebraker, Hamilton)", ["mini_kv_store", "tiny_sql_engine", "pg_wire_frontend", "toy_filesystem"]),
   ("Query optimization: Selinger / System R; extensible optimisers; join enumeration", ["query_optimizer", "cascades_memo_optimizer", "join_enumeration_dpccp_dphyp"]),
   ("Adaptive query processing: Eddies, sideways information passing, robust plans", ["adaptive_query_processing_eddies_sip"]),
   ("High-performance query processing: MonetDB/X100, compiled vs vectorized", ["volcano_vectorized_push", "vector_distance_kernels_simd"]),
