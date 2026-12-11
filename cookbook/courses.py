@@ -69,6 +69,7 @@ COURSES = {
   ("Backup and recovery: torn pages, WAL archiving, PITR", ["aries_recovery", "full_page_writes_pitr", "disaggregated_log_storage"]),
   ("WiscKey and key-value separation", ["lsm_compaction_strategies", "wisckey_kv_separation", "mini_kv_store"]),
     ("Calvin: deterministic transactions", ["calvin_deterministic_transactions"]),
+    ("Chain replication and CRAQ", ["chain_replication_craq"]),
     ("Redshift: columnar MPP warehouse", ["columnar_encodings", "distributed_query_shuffle_broadcast_join"]),
  ]},
 "CMU_15-799_query_optimization": {
