@@ -2,8 +2,8 @@ title = "Probabilistic data structures"
 group = "advanced"
 order = 4
 minutes = 20
-lede = "When exact answers need too much memory, a small structure can give a nearly right one with a known error: a Bloom filter for 'have I seen this?', HyperLogLog for 'how many distinct?', a count-min sketch for 'how often?', and heavy-hitter sketches for top-k."
-say = "The crawler keeps a Bloom filter of seen URLs, about 1.2 GB for a billion at a 1% false-positive rate; a false positive only skips a page, which is acceptable."
+lede = "When exact answers need too much memory, a small structure gives a nearly right one with a known error. A Bloom filter answers 'seen this?', HyperLogLog 'how many distinct?', a count-min sketch 'how often?', and heavy-hitter sketches give the top k."
+say = "The crawler keeps a Bloom filter of seen URLs: about 1.2 GB for a billion at 1% false positives. A false positive only skips a page, which is acceptable."
 related = ["storage-engines", "redis", "stream-processing", "typeahead-tries", "caching"]
 
 summary = [
@@ -17,7 +17,14 @@ summary = [
 [[sections]]
 heading = "Why approximate"
 body = """
-Exact answers to three common questions need memory that grows with the data:
+These come up as deep dives in four classic problems:
+
+- the web crawler: "have we fetched this URL?"
+- analytics: "unique visitors per page"
+- top-k and trending: "most played songs this hour"
+- caches and LSM stores: "skip lookups for keys that cannot exist"
+
+Exact answers need memory that grows with the data:
 
 | Question | Exact answer | For a billion items |
 |---|---|---|
@@ -25,13 +32,17 @@ Exact answers to three common questions need memory that grows with the data:
 | how many distinct? | the same hash set, then its size | the same 8 GB, per counter |
 | how often has x appeared? | a hash map of item to count | 16 GB or more |
 
-A **sketch** answers the same question from a small, fixed summary. What makes sketches usable in production is that their error is **known in advance and one-sided**:
+A **sketch** answers the same question from a small, fixed summary. Its error is known in advance, and usually one-sided:
 
-- a Bloom filter can say "maybe" when the answer is no, never "no" when it is yes;
-- a count-min sketch can overcount, never undercount;
-- HyperLogLog's estimate has a standard error you choose with its size.
+| Sketch | Can be wrong by | Never |
+|---|---|---|
+| Bloom filter | saying "maybe" when the answer is no | says "no" to an item it holds |
+| count-min sketch | overcounting | undercounts |
+| HyperLogLog | a standard error set by its size | |
 
-Most sketches also **merge**: two summaries built on different machines combine into the summary of both streams, so they can be built per shard or per minute and rolled up. That property matters as much in a design as the memory saving.
+Most sketches also **merge**: two summaries combine into the summary of both streams. So they can be built per shard or per minute and rolled up.
+
+Try the exact answer first. Ten million URLs as 8-byte fingerprints is 80 MB, which fits in one process. Revisit when the set reaches hundreds of millions of items, or when you need one counter per page per day.
 
 > [!NOTE]
 > A sketch does not store the items. It can say *whether* or *how many*, never *which*. If the product needs the list (the actual user ids), a sketch is not the answer.
@@ -42,11 +53,18 @@ heading = "Bloom filter: have I seen it?"
 body = '''
 Burton Bloom's 1970 structure is a bit array of \(m\) bits and \(k\) hash functions.
 
-- **Add**: set the \(k\) bits the item's hashes point to.
-- **Check**: look at those \(k\) bits. If any is 0, the item was **definitely never added**. If all are 1, it was **probably** added: other items may have set those same bits.
+- Add: set the \(k\) bits the item's hashes point to.
+- Check: look at those \(k\) bits. If any is 0, the item was **definitely never added**. If all are 1, it was **probably** added: other items may have set those same bits.
 
-There are **no false negatives** and a false-positive rate you choose when sizing it. The \(k\) positions do not need \(k\) independent hash functions: Kirsch and Mitzenmacher showed that two hashes combined as \(h_1 + i \cdot h_2\) give the same false-positive rate, which is what most implementations do.
+There are **no false negatives**, and the false-positive rate is chosen when sizing it. Most implementations derive the \(k\) positions from two hashes as \(h_1 + i \cdot h_2\).^[Kirsch and Mitzenmacher showed this gives the same false-positive rate as \(k\) independent hashes.]
 
+:::steps Adding and checking one URL
+- add | hash "a.com" to bits 3, 9, 14 and set them | Three bits flip to 1; nothing else is stored.
+- check "b.com" | its bits are 3, 7, 14; bit 7 is 0 | Any zero bit is a sure no: "b.com" was never added.
+- check "c.com" | its bits are 9, 14, 3, all set by others | All ones only means maybe: a false positive.
+:::
+
+:::deeper A Bloom filter in 40 lines | 2 min
 ```rust title=bloom.rs hl=20-21,27-29
 use std::hash::{DefaultHasher, Hash, Hasher};
 
@@ -92,6 +110,8 @@ impl Bloom {
 }
 ```
 
+:::
+
 Run with a million URLs added and a million different URLs checked (rustc 1.97, release build):
 
 | Target rate | Bits per item | Memory | k | False negatives | False positives measured |
@@ -99,19 +119,24 @@ Run with a million URLs added and a million different URLs checked (rustc 1.97, 
 | 1% | 9.59 | 1.20 MB | 7 | 0 | 10,034 of 1,000,000 (1.003%) |
 | 0.1% | 14.38 | 1.80 MB | 10 | 0 | 1,017 of 1,000,000 (0.102%) |
 
-**Items cannot be removed**: clearing an item's bits could clear bits another item needs, creating a false negative. And the filter does not store the items, so it cannot list them or be resized; it must be rebuilt from the source.
+Items cannot be removed: clearing an item's bits could clear bits another item needs, creating a false negative. The filter does not store the items, so it cannot list them or be resized; it is rebuilt from the source.
 
-**Where they are used**: LSM storage engines keep one per SSTable so a read skips files that cannot hold the key (RocksDB, Cassandra); a crawler's "already fetched this URL?"; "has this user already seen this post?" in a feed; a check in front of a cache so lookups for ids that do not exist never reach the database (cache penetration).
+You meet Bloom filters in four places:
+
+- LSM engines (RocksDB, Cassandra) keep one per SSTable, so a read skips files that cannot hold the key.
+- A crawler asks "already fetched this URL?".
+- A feed asks "has this user already seen this post?".
+- In front of a cache, it stops lookups for ids that do not exist from reaching the database (cache penetration).
 '''
 
 [[sections]]
 heading = "Sizing a Bloom filter, and its relatives"
 body = '''
-After \(n\) items, the chance that one bit is still 0 is about \(e^{-kn/m}\), so a check of an item never added finds all \(k\) bits set with probability
+After \(n\) items, the chance that one bit is still 0 is about \(e^{-kn/m}\). So a check of an item never added finds all \(k\) bits set with probability
 
 $$p \approx \left(1 - e^{-\htmlClass{tx-a}{k}\,\htmlClass{tx-b}{n}/\htmlClass{tx-c}{m}}\right)^{\htmlClass{tx-a}{k}}$$
 
-It is smallest at \(k = (m/n)\ln 2\), which gives the sizing rule: **bits per item** \(m/n = -\ln p / (\ln 2)^2 \approx 1.44 \log_2(1/p)\). Every tenfold cut in the false-positive rate costs about 4.8 more bits per item, whatever the item's size.
+It is smallest at \(k = (m/n)\ln 2\). That gives the sizing rule: **bits per item** \(m/n = -\ln p / (\ln 2)^2 \approx 1.44 \log_2(1/p)\). Every tenfold cut in the false-positive rate costs about 4.8 more bits per item, whatever the item's size.
 
 | False-positive rate | Bits per item | Best k | For a billion items |
 |---|---|---|---|
@@ -122,7 +147,7 @@ It is smallest at \(k = (m/n)\ln 2\), which gives the sizing rule: **bits per it
 
 (Redis rounds k up: 7, 10 and 14 hash functions for 1%, 0.1% and 0.01%.)
 
-**Overfilling is the classic mistake.** The rate is set for \(n\) items; past \(n\) it climbs fast. Measured with the filter above, sized for a million items at 1%:
+The rate holds only for the \(n\) items the filter was sized for. Measured with the filter above, sized for a million items at 1%:
 
 | Items added | False positives |
 |---|---|
@@ -130,9 +155,12 @@ It is smallest at \(k = (m/n)\ln 2\), which gives the sizing rule: **bits per it
 | 2 million | 15.8% |
 | 3 million | 43.6% |
 
-Size for the peak, or use a **scalable Bloom filter**: when one fills, add a larger one with a tighter rate and check all of them. Redis's Bloom filter does this (`BF.RESERVE key error_rate capacity EXPANSION 2`); adds stay as fast, but checks slow down with each stacked sub-filter.
+> [!WARNING]
+> Overfilling is the classic mistake: twice the design size gives sixteen times the false positives.
 
-**Relatives**:
+Size for the peak, or use a **scalable Bloom filter**. When one fills, it adds a larger one with a tighter rate and checks all of them. Redis's Bloom filter does this (`BF.RESERVE key error_rate capacity EXPANSION 2`). Adds stay as fast, but checks slow down with each stacked sub-filter.
+
+Four relatives trade memory or CPU for what a plain Bloom filter cannot do:
 
 | Structure | Adds over a Bloom filter | Cost |
 |---|---|---|
@@ -142,20 +170,27 @@ Size for the peak, or use a **scalable Bloom filter**: when one fills, add a lar
 | Ribbon filter (RocksDB 6.15+) | about 30% less memory than Bloom for the same rate (about 7 bits per key for 1%) | three to four times the CPU to build |
 
 > [!TIP]
-> RocksDB's own guidance is a good default for storage engines: around 10 bits per key gives about 1% false positives and almost all of the benefit; going far beyond that buys little.
+> RocksDB's guidance is a good default for storage engines: about 10 bits per key gives about 1% false positives. That captures almost all of the benefit; going far beyond it buys little.
 '''
 
 [[sections]]
 heading = "HyperLogLog: how many distinct?"
 body = '''
-**The intuition**: hash every item to a random-looking 64-bit number. Half of all hashes start with a 1, a quarter with 01, one in \(2^r\) with \(r-1\) zeros and then a 1. If the longest run of leading zeros you have seen is 20, you have probably seen around a million distinct items. Duplicates hash to the same value, so they change nothing: the structure counts **distinct** items for free.
+The intuition: hash every item to a random-looking 64-bit number. Half of all hashes start with a 1, a quarter with 01, one in \(2^r\) with \(r-1\) zeros and then a 1. If the longest run of leading zeros you have seen is 20, you have probably seen around a million distinct items. Duplicates hash to the same value, so they change nothing: the structure counts distinct items for free.
 
-One such estimate is very noisy. Flajolet, Fusy, Gandouet and Meunier's **HyperLogLog** (2007) splits the hashes into \(m\) buckets by their first bits, keeps the longest run (the *rank*) per bucket in a small **register**, and combines the registers with a harmonic mean, which damps outliers. Its standard error is
+One such estimate is noisy. Flajolet, Fusy, Gandouet and Meunier's **HyperLogLog** (2007) fixes that in three steps:
+
+1. Split the hashes into \(m\) buckets by their first bits.
+2. Keep the longest run (the *rank*) per bucket in a small **register**.
+3. Combine the registers with a harmonic mean, which damps outliers.
+
+Its standard error is
 
 $$\sigma \approx \frac{1.04}{\sqrt{\htmlClass{tx-a}{m}}}$$
 
-With \(m = 2^{14} = 16{,}384\) registers of 6 bits that is **12 KB** and **0.81%**, exactly Redis's figures. Four times the memory halves the error.
+With \(m = 2^{14} = 16{,}384\) registers of 6 bits, that is 12 KB (12,288 bytes) and 0.81%. Those are exactly Redis's figures: its `hyperloglog.c` uses 14 index bits. Four times the memory halves the error.
 
+:::deeper HyperLogLog in 30 lines | 2 min
 ```rust title=hll.rs hl=12-15,29-31
 pub struct Hll {
     regs: Vec<u8>, // 2^p registers, each the longest run of zeros seen + 1
@@ -193,7 +228,9 @@ impl Hll {
 }
 ```
 
-Measured with \(p = 14\) (the same `h` as the Bloom filter):
+:::
+
+Measured with \(p = 14\), hashing with the Bloom filter's `h`:
 
 | Distinct items | Estimate | Error |
 |---|---|---|
@@ -202,26 +239,28 @@ Measured with \(p = 14\) (the same `h` as the Bloom filter):
 | 10,000,000 | 10,143,015 | +1.43% |
 | 1,000,000, fifty runs | | 0.84% root-mean-square (theory 0.81%), worst 1.89% |
 
-A single estimate can be off by two standard errors; that is the deal.
+Expect about one estimate in twenty to be off by more than two standard errors (±1.6% here).
 
-**Merging** is where HyperLogLog earns its place in designs. Two sketches of 600,000 visitors each, overlapping by 200,000, estimated 598,622 and 598,298 (adding them says 1.2 million). Merged register by register they estimated **1,001,227** for the true union of 1,000,000, and the merged registers were *identical* to a sketch fed both streams. So unique visitors per page per day can be stored once and rolled up into any week, month, or set of pages without the raw ids. The intersection is not supported directly; estimating it as \(|A| + |B| - |A \cup B|\) has an error relative to the union, which is useless when the overlap is small.
+**Merging** is where HyperLogLog earns its place in designs. Two sketches of 600,000 visitors each, overlapping by 200,000, estimated 598,622 and 598,298 (adding them says 1.2 million). Merged register by register they estimated 1,001,227 for the true union of 1,000,000, and the merged registers were *identical* to a sketch fed both streams. So unique visitors per page per day are stored once and rolled up into any week, month or set of pages without the raw ids.
 
-In Redis: `PFADD visits:2026-11-01 user42`, `PFCOUNT visits:2026-11-01`, `PFMERGE visits:week visits:2026-10-26 …`. Small counters use a compact sparse encoding and grow to the full 12 KB only as they fill. Google's **HyperLogLog++** (Heule et al., 2013) is the variant most systems use: a 64-bit hash, an empirical bias correction for small and medium counts, and a sparse representation.
+Intersections are not supported directly: \(|A| + |B| - |A \cup B|\) carries an error relative to the union, useless when the overlap is small.
 
+In Redis: `PFADD visits:2026-11-01 user42`, `PFCOUNT visits:2026-11-01`, `PFMERGE visits:week visits:2026-10-26 …`. Small counters use a sparse encoding and grow to the full 12 KB only as they fill. Google's **HyperLogLog++** (Heule et al., 2013) is the variant most systems use. It adds a 64-bit hash, a bias correction for small and medium counts, and a sparse form.
 
-> [!NOTE]
-> **How these were checked.** Redis's `hyperloglog.c` (GitHub) uses 14 index bits, so 16,384 registers of 6 bits each, which is the 12 KB (12,288 bytes) dense size; it also has a sparse encoding for small counters. The 0.81% standard error is the HyperLogLog formula 1.04/√m for m = 16,384.'''
+> [!ASIDE]
+> BigQuery exposes HyperLogLog++ sketches as values you can store. `HLL_COUNT.INIT` builds a sketch as `BYTES`, with a precision from 10 to 24 (default 15). `HLL_COUNT.MERGE` returns the count of the union, and `MERGE_PARTIAL` returns a merged sketch. Merging sketches of different precisions downgrades to the lowest one. Plain `APPROX_COUNT_DISTINCT` cannot be re-aggregated, which is why stored sketches exist.'''
 
 [[sections]]
 heading = "Count-min sketch: how often?"
 body = '''
 Cormode and Muthukrishnan's **count-min sketch** (2005) is a grid of \(d\) rows of \(w\) counters, with one hash function per row.
 
-- **Add** x: increment one counter in each row, at that row's hash of x.
-- **Estimate** x: read its \(d\) counters and take the **minimum**.
+- Add x: increment one counter in each row, at that row's hash of x.
+- Estimate x: read its \(d\) counters and take the minimum.
 
-Every counter holds x's true count plus whatever else hashed into it, so every row overcounts and the smallest is closest. With \(w = \lceil e/\varepsilon \rceil\) and \(d = \lceil \ln(1/\delta) \rceil\), the estimate exceeds the true count by more than \(\varepsilon N\), where \(N\) is the **total** of all counts, with probability at most \(\delta\).
+Every counter holds x's true count plus whatever else hashed into it. So every row overcounts, and the smallest is closest. Choose \(w = \lceil e/\varepsilon \rceil\) and \(d = \lceil \ln(1/\delta) \rceil\). Then the estimate exceeds the true count by more than \(\varepsilon N\) with probability at most \(\delta\), where \(N\) is the total of all counts.
 
+:::deeper Count-min in 20 lines | 1 min
 ```rust title=count_min.rs
 pub struct CountMin {
     rows: Vec<Vec<u64>>,
@@ -248,7 +287,9 @@ impl CountMin {
 }
 ```
 
-Measured: \(\varepsilon = 0.001\), \(\delta = 0.01\) gives \(w = 2{,}719\), \(d = 5\): 13,595 counters, about 109 KB as `u64`. Fed **10 million** events drawn from a Zipf distribution over a million items (763,431 distinct items actually appeared):
+:::
+
+Measured: \(\varepsilon = 0.001\), \(\delta = 0.01\) gives \(w = 2{,}719\), \(d = 5\): 13,595 counters, about 109 KB as `u64`. Fed 10 million events drawn from a Zipf distribution over a million items (763,431 distinct items actually appeared):
 
 | | Overcount |
 |---|---|
@@ -258,9 +299,17 @@ Measured: \(\varepsilon = 0.001\), \(\delta = 0.01\) gives \(w = 2{,}719\), \(d 
 | worst item | 5,778 |
 | items over the bound | 0 |
 
-Read that table carefully. An overcount of about 1,400 is nothing for the top item (seen 694,630 times) and meaningless for the hundreds of thousands of items seen fewer than ten times. **A count-min sketch is accurate for heavy items and noise for rare ones**: the error is a share of the whole stream, not of the item. Redis's documentation says the same: ignore estimates below the error threshold.
+An overcount of about 1,400 is nothing for the top item, seen 694,630 times. It swamps the hundreds of thousands of items seen fewer than ten times.
 
-Uses: how often each query, hashtag or IP appears in a stream; approximate per-key rate limits; frequency counts inside caches (Caffeine's admission filter uses a small frequency sketch of this family); the counting half of a top-k pipeline.
+> [!WARNING]
+> A count-min sketch is accurate for heavy items and noise for rare ones. Its error is a share of the whole stream, not of the item. Redis's documentation says the same: ignore estimates below the error threshold.
+
+Count-min sketches turn up in four places:
+
+- how often each query, hashtag or IP appears in a stream
+- approximate per-key rate limits
+- frequency counts inside caches (Caffeine's admission filter uses a small sketch of this family)
+- the counting half of a top-k pipeline
 '''
 
 [[sections]]
@@ -268,13 +317,23 @@ heading = "Top-k and heavy hitters"
 body = '''
 "The 100 most played songs this hour" over billions of plays cannot keep a counter per song on one machine. Three families of answers:
 
-- **Sketch plus heap**: count every item in a count-min sketch and keep a min-heap of the k items with the highest estimates; when an item's estimate beats the heap's smallest, swap it in. Simple, and it inherits count-min's bias toward overcounting.
-- **Counter-based**: keep exactly k counters. **Misra-Gries** (1982) decrements all counters when a new item finds none free; **Space-Saving** (Metwally, Agrawal and El Abbadi, 2005) instead replaces the smallest counter and lets the newcomer inherit its count, remembering that inherited amount as the item's maximum overestimate. Any item more frequent than \(N/k\) is guaranteed to be held.
-- **HeavyKeeper** (Gong et al., 2018): count-min-like buckets that decay the count of the item occupying a bucket when others collide with it, so small items cannot accumulate. Redis's `TOPK.*` commands are built on it.
+| Family | How it works | Cost |
+|---|---|---|
+| sketch plus heap | count-min counts all; a min-heap keeps the k highest | simple; inherits count-min's overcounting |
+| Misra-Gries (1982) | exactly k counters; a new item that finds none free decrements them all | counts are underestimates |
+| Space-Saving (Metwally et al., 2005) | k counters; a newcomer takes the smallest and inherits its count | holds every item above \(N/k\) |
+| HeavyKeeper (Gong et al., 2018) | buckets where a collision decays the occupant's count | behind Redis's `TOPK.*` commands |
 
-Space-Saving with 1,000 counters on the same 10-million-event Zipf stream found the **true top 10 in the right order, with exact counts** (each with an error bound of 0): heavy items arrive early, are never evicted, and so are counted from their first appearance. The 1,000 counters are the memory of 1,000 items, against 763,431 for exact counting.
+Space-Saving with 1,000 counters ran on the same 10-million-event Zipf stream. It found the true top 10 in the right order, with exact counts (error bound 0 each). Heavy items arrive early and are never evicted. That is the memory of 1,000 items, against 763,431 for exact counting.
 
-At scale this is per shard and per window: each stream partition keeps a sketch or a Space-Saving summary per minute, a merger combines the summaries for the hour, and a heap picks the top k. If billing needs exact counts, recompute them later from the raw log in a batch job; the sketch serves the live leaderboard.
+At scale the work is split per shard and per window:
+
+:::steps Top 100 songs of the hour, at scale
+- stream partitions | each keeps a Space-Saving summary per minute | Plays are partitioned by song id, so each summary sees its own songs.
+- merger | combines 60 minutes of summaries from every partition | Summaries merge like sketches; no raw plays move.
+- heap | picks the top 100 from the merged counters | This is the live leaderboard.
+- batch job | recomputes exact counts from the raw log later | Needed only if the counts bill money.
+:::
 
 | Question | Structure | Memory | Error |
 |---|---|---|---|
@@ -285,44 +344,66 @@ At scale this is per shard and per window: each stream partition keeps a sketch 
 '''
 
 [[sections]]
+heading = "Failures to plan for"
+body = """
+A sketch fails quietly: it keeps answering, with a worse error. Plan for these four cases:
+
+| Failure | What happens | Handling |
+|---|---|---|
+| the Bloom filter fills past its design size | false positives rise from 1% to 15.8% at twice the size | alert on items added against capacity; rebuild larger or use a scalable filter |
+| the in-memory filter is lost on restart | every URL looks new, so the crawler refetches | snapshot the bit array periodically, or rebuild from the store before serving |
+| sketches from two machines use different sizes or seeds | the merge is meaningless, with no error raised | fix size and hash seed in configuration |
+| a rare item's count-min estimate is read as real | an item typed 5 times shows as 1,400 | treat estimates below ε·N as "small"; count rare items exactly if they matter |
+
+Each row needs a metric or a configuration rule, because none of them raises an error.
+"""
+
+[[sections]]
 heading = "In the interview"
 body = """
-Reach for a sketch when the exact structure would not fit, and say three things:
+Raise a sketch when your estimate shows the exact structure will not fit: a billion items, or one counter per page per day. Then say three things:
 
-1. **The question and the structure**: membership is a Bloom filter, distinct counts are HyperLogLog, frequencies are count-min, top-k is Space-Saving or a sketch with a heap.
-2. **The size, from the error**: "a billion URLs at 1% is 9.6 bits each, 1.2 GB"; "one HyperLogLog per page per day is 12 KB".
-3. **Which way it errs and why that is acceptable**: a crawler that wrongly skips 1% of new URLs loses little; a payment deduplicator that wrongly rejects 1% of payments is not acceptable, so the Bloom filter there is only a fast path in front of an exact check.
+1. The question and its structure: membership is a Bloom filter, distinct counts HyperLogLog, frequencies count-min. Top-k is Space-Saving or a sketch with a heap.
+2. The size, from the error: "a billion URLs at 1% is 9.6 bits each, 1.2 GB". "One HyperLogLog per page per day is 12 KB."
+3. Which way it errs, and why the product can live with it. A crawler that skips 1% of new URLs loses little. A payment deduplicator that rejects 1% of payments cannot, so its filter only fronts an exact check.
 
 > [!INTERVIEW]
-> "The filter only answers 'definitely new' or 'maybe seen'. 'Definitely new' is the common case and costs one memory lookup; 'maybe seen' falls through to the exact check in the database, so a false positive costs a query, never a wrong answer."
+> "The filter answers only 'definitely new' or 'maybe seen'. 'Definitely new' is the common case and costs one memory lookup. 'Maybe seen' falls through to the exact check in the database, so a false positive costs a query, never a wrong answer."
 
-> [!WARNING]
-> Sketches built on different machines merge only if they were built with the **same size and the same hash functions**. Fix the parameters and the hash seed in configuration, not per process.
+The probe that separates levels: "your sketches are built on 50 machines; how do you get one answer?" A mid-level answer names the structure. A senior answer sizes it from the error and merges per-shard sketches. A staff answer also fixes the hash seed and size in configuration, and says what is recomputed exactly offline.
+
+Expect these follow-up questions:
+
+- "Why not a hash set?" At a billion URLs, 8-byte fingerprints alone take 8 GB, against 1.2 GB for the filter at 1%. Below a few hundred million items, use the set.
+- "What does a false positive cost here?" One extra database query, because "maybe seen" falls through to the exact check. It never gives a wrong answer.
+- "How do you count unique visitors per week?" Keep one HyperLogLog per page per day and merge seven of them. Adding the daily counts would double count returning visitors.
+
+Do not use a sketch when the product needs the items themselves, such as the list of user ids. Do not use one for counts that bill money, or when the exact set fits in memory: ten million fingerprints is 80 MB.
 """
 
 [[checks]]
 prompt = "A Bloom filter says a URL has been crawled. Can you be sure? What if it says it has not?"
-answer = "'Has been' is only probable: all k bits may have been set by other URLs (a false positive), so a small fraction of new URLs are wrongly skipped. 'Has not' is certain: if any of the k bits is 0, the URL was never added."
+answer = "'Has been' is only probable. Other URLs may have set all k bits: a false positive. So a few new URLs are wrongly skipped. 'Has not' is certain: if any of the k bits is 0, the URL was never added."
 
 [[checks]]
 prompt = "Why does a count-min sketch take the minimum across its rows rather than the average?"
-answer = "Each row's counter is the item's true count plus whatever other items collided into it, so every row overestimates; the smallest one has the fewest collisions and is the closest to the true count."
+answer = "Each row's counter is the item's true count plus whatever other items collided into it. So every row overestimates. The smallest has the fewest collisions and is closest to the true count."
 
 [[checks]]
 prompt = "You must report unique daily visitors for 10 million pages and also weekly totals. Why is HyperLogLog a good fit?"
-answer = "Each page's daily counter is 12 KB regardless of visitors, with under 1% error, instead of storing every visitor id; and HyperLogLog counters merge, so a week's unique count is the union of seven daily counters without double counting returning visitors."
+answer = "Each page's daily counter is 12 KB whatever the number of visitors, with under 1% error, instead of every visitor id. HyperLogLog counters also merge. A week's unique count is the union of seven daily counters, with no double counting of returning visitors."
 
 [[checks]]
 prompt = "Size a Bloom filter for 100 million items at a 0.1% false-positive rate. How many bits, how many hash functions, and what happens if 300 million items end up in it?"
-answer = "About 14.4 bits per item (−ln 0.001 / (ln 2)² ≈ 14.38), so 1.44 billion bits, about 180 MB, with k ≈ 10 hash functions. Filled to three times its design size the false-positive rate climbs to tens of percent (a filter sized for one million at 1% measured 43.6% at three million), so size for the peak or use a scalable filter that adds sub-filters as it fills."
+answer = "About 14.4 bits per item (−ln 0.001 / (ln 2)² ≈ 14.38), so 1.44 billion bits, about 180 MB, with k ≈ 10 hash functions. Filled to three times its design size, the false-positive rate climbs to tens of percent. A filter sized for one million at 1% measured 43.6% at three million. So size for the peak, or use a scalable filter that adds sub-filters as it fills."
 
 [[checks]]
 prompt = "Two HyperLogLog counters estimate 600,000 and 600,000 visitors. Why can you not add them to get the visitors of both days, and what do you do instead?"
-answer = "Visitors who came on both days would be counted twice; the sum is only an upper bound. Merge the sketches instead, taking the larger value in each register: the result is exactly the sketch of the union of both streams, so its estimate counts each visitor once (two overlapping sets of 600,000 merged to an estimate of 1,001,227 for a true union of 1,000,000)."
+answer = "Visitors who came on both days would be counted twice; the sum is only an upper bound. Merge the sketches instead, taking the larger value in each register. The result is exactly the sketch of the union of both streams, so it counts each visitor once. Two overlapping sets of 600,000 merged to an estimate of 1,001,227, for a true union of 1,000,000."
 
 [[checks]]
 prompt = "A count-min sketch over ten million events reports 1,400 for a search query that was typed five times. Is the sketch broken?"
-answer = "No. Its error is a share of the whole stream (at most ε·N with high probability, here 0.001 × 10 million = 10,000), not of the item, so rare items are swamped by collisions. Count-min is trustworthy for heavy items; estimates below the error threshold should be treated as 'small' or zero, and an exact counter is needed if rare items' counts matter."
+answer = "No. Its error is a share of the whole stream, not of the item. With high probability it is at most ε·N, here 0.001 × 10 million = 10,000. So rare items are swamped by collisions. Count-min is trustworthy for heavy items. Treat estimates below the error threshold as 'small' or zero, and use an exact counter if rare items' counts matter."
 
 [[terms]]
 term = "Sketch"
@@ -447,6 +528,12 @@ title = "Redis: HyperLogLog"
 kind = "docs"
 url = "https://redis.io/docs/latest/develop/data-types/probabilistic/hyperloglogs/"
 note = "12 KB, 0.81% standard error, PFADD, PFCOUNT, PFMERGE"
+
+[[sources]]
+title = "Google BigQuery: HyperLogLog++ functions"
+kind = "docs"
+url = "https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/hll_functions"
+note = "HLL_COUNT.INIT, MERGE, MERGE_PARTIAL; precision 10 to 24, default 15"
 
 [[sources]]
 title = "RocksDB wiki: RocksDB Bloom filter"

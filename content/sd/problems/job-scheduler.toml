@@ -2,7 +2,7 @@ title = "Distributed job scheduler"
 kind = "hld"
 order = 15
 minutes = 40
-prompt = "Design a service that runs jobs for other teams: one-off jobs at a given time and recurring cron jobs, millions of them a day, each run at least once and on time even when machines fail."
+prompt = "Design a service that runs jobs for other teams. Jobs are one-off at a given time, or recurring by cron, millions a day. Each must run at least once and on time, even when machines fail."
 uses = ["delivery-framework", "leases-and-fencing", "coordination-services", "queues-and-streams", "resilience"]
 companies = ["Amazon", "Google", "Airbnb", "Uber", "Stripe"]
 hints = [
@@ -16,34 +16,38 @@ name = "Requirements"
 minutes = 5
 prompt = "Functional requirements, the non-functional ones made measurable, and an estimate."
 reference = """
+A job scheduler is judged on two promises: no due run is lost, and runs start on time when machines fail.
+
 **Functional**:
 
-1. Teams **create, update and cancel** jobs: one-off ("at 2026-12-01 09:00 UTC") or recurring (a cron expression in a time zone).
-2. The system **runs** each due job on a worker: calls a handler with the payload.
-3. **Retries** with backoff on failure, up to a limit, then a dead-letter state and an alert.
-4. **History**: every run with its status, attempts, timing and error.
+1. FR1: Teams can create, update and cancel jobs, either one-off at a time or recurring by cron in a time zone.
+2. FR2: The system runs each due job on a worker by calling its handler with the payload.
+3. FR3: Failed runs are retried with backoff up to a limit, then marked dead and alerted.
+4. FR4: Teams can see every run with its status, attempts, timing and error.
 
 **Non-functional**:
 
-| Requirement | Target |
-|---|---|
-| Timeliness | a run starts within ~5 s of its scheduled time (p99), outside declared spikes |
-| Semantics | **at least once**: a due run is never silently lost; a duplicate is rare and must be harmless, so jobs are written to be **idempotent** |
-| Availability | no single point of failure; losing a scheduler or a worker loses no runs |
-| Isolation | one team scheduling a million jobs at once cannot starve the others |
+| Requirement | Target | Why |
+|---|---|---|
+| Timeliness | a run starts within 2-5 s of its time, p99 | billing and reports have deadlines |
+| Semantics | at least once; 0 runs silently lost | jobs are idempotent, so rare duplicates are harmless |
+| Availability | 99.9%; losing a scheduler or worker loses no runs | other teams depend on it |
+| Isolation | one team's million jobs delay others by under 5 s | the service is shared |
+| Scale | 10M runs a day, 50,000 due in one second | cron loves :00 |
 
-Exactly-once is not on the list: a worker can always finish the work and die before reporting it, so the honest guarantee is at-least-once plus idempotent jobs. Say this before the interviewer asks.
+**Below the line**: job dependencies (a DAG engine), the jobs' own code, and exactly-once execution.
 
-**Estimate** (assumptions labelled):
+Exactly-once is out because a worker can finish the work and die before reporting it. The estimate shows what drives the design.
 
 ```text
-runs          10M a day ≈ 116/s on average
-spike         cron's favourite moment is :00: assume 50,000 runs due in the same second
-jobs table    10M job definitions × ~1 KB = 10 GB
-runs table    10M/day × ~200 B = 2 GB/day; 30 days kept = 60 GB (partition by day)
+writes        10M runs a day ≈ 116/s average; 50,000 in one second at :00
+reads         schedulers read ~1,000 due rows per poll; run history reads ≈ 100/s
+storage       jobs 10M × ~1 KB = 10 GB; runs 10M/day × ~200 B = 2 GB/day, 60 GB for 30 days
+bandwidth     payloads ~1 KB: 116 KB/s average, a 50 MB burst at :00
+cache         none: the index on next_run_at keeps every due query a range read
 ```
 
-The average is trivial for one Postgres. The design is driven by the **spike** (430 times the average, all at once) and by **failure handling**, not by volume.
+The average is trivial for one Postgres. The spike, at 430 times the average, and failure handling drive the design.
 """
 [[steps.points]]
 id = "req-semantics"
@@ -53,19 +57,27 @@ level = "mid"
 id = "req-spike"
 text = "Noticed the top-of-the-hour spike from cron schedules"
 level = "senior"
+[[steps.points]]
+id = "req-below-line"
+text = "Out of scope named: job dependencies, the jobs' own code, and exactly-once execution"
+level = "mid"
 
 [[steps]]
 name = "Core entities"
 minutes = 3
 prompt = "Name the things the system stores."
 reference = """
-| Entity | Fields | Notes |
-|---|---|---|
-| `Job` | id, owner team, handler (a queue name or an HTTP endpoint), payload, schedule (time, or cron + time zone), retry policy, timeout, **next_run_at**, enabled | the definition; one row per job |
-| `Run` | id, job_id, scheduled_for, **status** (pending → leased → running → succeeded / failed / dead), attempt, **lease_owner**, **lease_expires_at**, started, finished, error | one row per execution; `(job_id, scheduled_for)` unique |
-| `Worker` | id, capabilities, last heartbeat | for routing and liveness |
+A job definition and each of its runs are separate entities, because one definition fires many times.
 
-`Run` is separate from `Job` because a definition fires many times and each firing has its own life: attempts, an owner, a lease, an outcome. The **unique key `(job_id, scheduled_for)`** means a scheduler that tries to create the same firing twice fails the second time: the database, not the code, prevents double dispatch. The lease fields on the run are what let another worker take over safely.
+| Entity | Key fields | Notes |
+|---|---|---|
+| `Job` | id, team, handler, payload, schedule (time or cron + zone), retry policy, timeout, next_run_at, enabled | the definition |
+| `Run` | id, job_id, scheduled_for, status, attempt, lease_owner, lease_expires_at, error | one per firing |
+| `Worker` | id, capabilities, last heartbeat | routing and liveness |
+
+A `Job` has many `Run`s, and a `Run` is leased by at most one `Worker` at a time.
+
+A run moves from pending to leased, running, and then succeeded, failed or dead. The unique key `(job_id, scheduled_for)` makes the database refuse a second copy of a firing, whatever the code does.
 """
 [[steps.points]]
 id = "ent-run"
@@ -77,22 +89,43 @@ name = "API"
 minutes = 3
 prompt = "What do other teams call?"
 reference = """
-**Teams** (HTTP):
+Teams use an HTTP API, and workers use a small internal protocol. FR1 creates a job, with a key so a retried create makes one job.
 
 ```http
 POST /v1/jobs
+Authorization: Bearer <team token>
 Idempotency-Key: billing-monthly-close
 { "handler": "queue://billing.close", "payload": { "region": "eu" },
   "schedule": { "cron": "0 2 1 * *", "tz": "Europe/London" },
   "retry": { "max_attempts": 5, "backoff": "exponential", "base_s": 30 }, "timeout_s": 900 }
--> 201 { "id": "job_77", "next_run_at": "2026-12-01T02:00:00Z" }
 
-PATCH  /v1/jobs/job_77      { "enabled": false }
-DELETE /v1/jobs/job_77
-GET    /v1/jobs/job_77/runs?status=failed
+201 Created
+{ "id": "job_77", "next_run_at": "2026-12-01T02:00:00Z" }
 ```
 
-**Workers** (an internal protocol, the heart of failure handling):
+FR1 also pauses or cancels a job.
+
+```http
+PATCH /v1/jobs/job_77
+Authorization: Bearer <team token>
+{ "enabled": false }
+
+200 OK
+{ "id": "job_77", "enabled": false, "next_run_at": null }
+```
+
+FR4 lists runs, newest first, with a cursor.
+
+```http
+GET /v1/jobs/job_77/runs?status=failed&cursor=r_1182
+Authorization: Bearer <team token>
+
+200 OK
+{ "runs": [ { "id": "r_1181", "scheduled_for": "2026-11-01T02:00:00Z", "attempt": 5, "status": "dead", "error": "timeout" } ],
+  "next_cursor": "r_1170" }
+```
+
+Workers speak an internal protocol, which is the heart of failure handling (FR2, FR3).
 
 ```text
 lease(worker_id, n, lease_s=60) -> [ { run_id, job, payload, attempt } ]
@@ -100,7 +133,7 @@ heartbeat(run_id, attempt)      -> extends lease_expires_at, or "lost" if no lon
 complete(run_id, attempt, ok | error)
 ```
 
-Every call after `lease` carries the **attempt number**; a heartbeat or completion for an attempt that is no longer current is refused, which is how a stale worker learns it lost the run.
+Every call after `lease` carries the attempt number. A call for an attempt that is no longer current is refused, which is how a stale worker learns it lost the run.
 """
 [[steps.points]]
 id = "api-worker"
@@ -112,21 +145,31 @@ name = "High-level design"
 minutes = 15
 prompt = "Draw how a due job becomes a running one."
 reference = """
-**The diagram**:
+We build the design one functional requirement at a time, on this layout.
 
 ```text
 teams ─► jobs API ─► Postgres: jobs (index on next_run_at)
                           │                 runs
               ┌───────────┴──────────┐
-         scheduler A            scheduler B   (each owns some shards)
+         scheduler A            scheduler B
               └──────► run queue ◄───┘       (per tenant / priority)
                           │
                     workers: lease → heartbeat → complete
 ```
 
-**1. Job store.** Postgres with `CREATE INDEX ON jobs (next_run_at) WHERE enabled`. Finding due jobs is a range read on that index, never a scan of 10M rows. Shard by job id when one database is not enough.
+### FR1: Teams can create, update and cancel jobs
 
-**2. Schedulers** (several, for availability). Each loop, every second or so:
+The jobs API writes definitions and computes each job's first `next_run_at`.
+
+1. It validates the cron expression and the time zone.
+2. It computes the next run time with a real time-zone library.
+3. It stores the job, with a partial index on `next_run_at` for enabled jobs.
+
+Time zones need a stated policy. On spring-forward, 02:30 local does not exist, and on fall-back, 01:30 happens twice. Run at the next valid time, run once in the repeated hour, and recommend UTC for exact 24-hour intervals.
+
+### FR2: The system runs each due job
+
+Several stateless schedulers turn due jobs into runs every second or so.
 
 ```sql
 BEGIN;
@@ -141,18 +184,28 @@ UPDATE jobs SET next_run_at = <next cron time after this one> WHERE id = ...;
 COMMIT;
 ```
 
-then publish the new runs to the queue. Creating the run and advancing `next_run_at` in **one transaction** means a crash leaves either both done or neither: never a run without the schedule moving (a duplicate next time), never the schedule moved without a run (a lost firing). PostgreSQL documents `SKIP LOCKED` for exactly this, avoiding lock contention with many consumers of a queue-like table. The alternative is **shard ownership**: each scheduler owns a set of job shards, assigned and fenced through leases in etcd or ZooKeeper, so no two ever read the same rows.
+Creating the run and advancing `next_run_at` in one transaction means a crash leaves both or neither. The scheduler then publishes the new runs to a queue.
 
-**3. Run queue.** Kafka, SQS, or the `runs` table itself at this volume. Separate queues per tenant or priority, with per-tenant concurrency limits, so one team's million jobs cannot fill every worker. Dropbox's task framework (ATF) is a published example: one SQS queue per (handler, priority) pair.
+The queue is Kafka, SQS, or the `runs` table itself at this volume. Each tenant or priority gets its own queue with a concurrency limit, so one team's million jobs cannot fill every worker.
 
-**4. Workers** lease runs, **heartbeat** every ~lease/3 while running, and complete. A run whose lease expires (its worker died, hung or lost the network) goes back to pending and is retried with exponential backoff and jitter, up to `max_attempts`, then marked `dead` with an alert to its owner.
+Workers lease runs, heartbeat every third of the lease, and complete them. On SQS, the visibility timeout plays the lease and `ChangeMessageVisibility` the heartbeat.
+
+### FR3: Failed runs are retried
+
+A failed or abandoned run goes back to pending with the next attempt number.
 
 :::steps A worker dies mid-run
-- worker 1 | lease run r9, attempt 1, expires 10:00:60 | It starts the job and heartbeats.
+- worker 1 | lease run r9, attempt 1, expires 10:01:00 | It starts the job and heartbeats.
 - worker 1 | crashes at 10:00:30 | Heartbeats stop.
-- sweeper | lease_expires_at < now → pending, attempt 2 | A background sweep (or the next lease query) frees it.
-- worker 2 | lease run r9, attempt 2 | Runs it again: the job must be idempotent.
+- sweeper | lease_expires_at < now → pending, attempt 2 | A sweep or the next lease query frees it.
+- worker 2 | lease run r9, attempt 2 | It runs the job again.
 :::
+
+It is safe because the job is idempotent and attempt 1 can no longer complete. Retries use exponential backoff with jitter up to `max_attempts`, then the run is marked dead and its owner alerted.
+
+### FR4: Teams can see run history
+
+Every state change updates the run row, so history is a query on `runs`. The table is partitioned by day and kept for 30 days, about 60 GB.
 """
 [[steps.points]]
 id = "hld-index"
@@ -180,21 +233,161 @@ name = "Deep dives"
 minutes = 14
 prompt = "Duplicates, the hourly spike, and long jobs."
 reference = """
-**1. Double execution and fencing.** A worker can pause (a long GC, a frozen VM, a network partition) past its lease while another worker takes the run. When it wakes, it still believes it owns the run. Leases alone cannot stop it writing; a **fencing token** can: every lease hands out a number that only grows (the attempt number), the worker passes it with every write it makes, and the store rejects writes with a token older than the newest it has seen. Kleppmann's essay on distributed locking makes the case with exactly this scenario; Chubby's sequencers are the same idea. `complete(run_id, attempt=1)` after attempt 2 began is refused. The job should still be idempotent, because side effects outside the fenced store (an email) cannot be fenced.
+Each deep dive answers one non-functional requirement, starting from the answer most candidates give first.
 
-**2. The top-of-the-hour spike.** 50,000 runs due at 10:00:00:
+### 1. Two schedulers see the same due job. What stops a double dispatch?
 
-- **Read ahead**: schedulers claim runs due in the next 5-30 s and enqueue them with their due time; workers start them at the second. The database work is spread over the seconds before.
-- **Jitter by policy**: most "hourly" jobs do not care about the exact second. Offer a `window` (say 60 s) and spread runs over it: 50,000 ÷ 60 ≈ 830 a second instead of 50,000 in one.
-- **Autoscale workers on queue depth**, and keep a warm pool before known peaks (midnight UTC, the first of the month).
+This is the semantics requirement: at least once, and duplicates rare.
 
-**3. Long jobs.** Heartbeats extend the lease, so a two-hour job holds a one-minute lease renewed every 20 s; a job that stops heartbeating is presumed dead after one lease. A timeout per job kills runaways. Multi-step jobs that must survive restarts belong in a **workflow engine** (Temporal, Step Functions) that checkpoints each step, not in one long run.
+### Bad: select due jobs, then insert runs
 
-**4. Missed runs.** After a 3-hour outage, an hourly job has three missed firings. Default: **run once** (the latest), and say so in the API; let a job opt into **catch-up** (run every missed firing) when each one matters, such as daily billing. Cap catch-up so an old outage does not unleash thousands of runs: Kubernetes' CronJob controller, for example, refuses to start a job that has missed more than 100 schedules.
+**Approach**: Each scheduler selects due jobs, inserts a run for each, then updates `next_run_at` in a second statement.
 
-**5. Time zones and DST.** Store cron with its time zone and compute the next time with a real time-zone library. On a spring-forward day, 02:30 local does not exist; on fall-back, 01:30 happens twice. Pick a policy (run at the next valid time; run once on the repeated hour) and document it, or recommend UTC for jobs that must run exactly every 24 hours.
+**Challenges**: Two schedulers read the same rows and both insert. A crash between the insert and the update creates the run again on the next poll.
 
-**6. Scheduler failure.** Schedulers are stateless: the database holds everything. With `SKIP LOCKED`, any surviving scheduler simply picks up the rows; with shard ownership, a dead scheduler's lease in etcd expires and another takes its shards.
+### Good: a unique key on the firing
+
+**Approach**: The `runs` table has a unique key on `(job_id, scheduled_for)`. A second insert for the same firing fails, whatever the schedulers do.
+
+**Challenges**: Schedulers still waste work on the same rows and contend on their locks. A crash before `next_run_at` moves still re-reads the row.
+
+### Great: claim with `SKIP LOCKED` in one transaction
+
+**Approach**: Each scheduler locks due rows with `FOR UPDATE SKIP LOCKED`, skipping rows another holds. It inserts the run and advances `next_run_at` in the same transaction. The unique key stays as the last line of defence.
+
+**Challenges**: Every scheduler competes for the head of one index. Past a few thousand claims a second, give each scheduler its own shards through leases in etcd or ZooKeeper.
+
+> [!WARNING]
+> A common first design is one scheduler host running a cron loop. It is correct until that host dies, and then every job stops without an error.
+
+### 2. A worker freezes past its lease. How do you stop two runs writing?
+
+This is the semantics requirement under a pause. Take a VM frozen for two minutes on a one-minute lease.
+
+### Bad: trust the lease
+
+**Approach**: A worker owns a run until its lease expires, then another worker may take it.
+
+**Challenges**: The frozen worker wakes still believing it owns the run. Both workers write results, and the older one may win.
+
+### Good: heartbeats and short leases
+
+**Approach**: Workers heartbeat every 20 s on a 60 s lease. A worker whose heartbeat fails stops itself.
+
+**Challenges**: A worker cannot notice its own freeze. It wakes after the lease has passed and writes before its next heartbeat fails.
+
+### Great: fencing tokens
+
+**Approach**: Each lease hands out an attempt number that only grows. The worker sends it with every write, and the store rejects any token older than the newest it has seen.
+
+**Challenges**: Side effects outside the fenced store, such as an email, cannot be fenced. Jobs must stay idempotent.
+
+> [!ASIDE]
+> Dropbox's async task framework schedules about 9,000 tasks a second, with 95% starting within 5 s. An executor terminates itself after three failed heartbeats. Heartbeat timeouts are long enough that the store cannot reissue a task before that.
+
+### 3. How do 50,000 runs start on time at 10:00:00?
+
+This is the timeliness requirement at the cron spike.
+
+### Bad: poll the database every second
+
+**Approach**: Schedulers claim due rows every second and dispatch them at once.
+
+**Challenges**: All 50,000 claims land in one second on one index range. One slow poll makes every run late.
+
+### Good: read ahead
+
+**Approach**: Schedulers claim runs due in the next 5-30 s and enqueue them with their due time. Workers start each one on its second.
+
+**Challenges**: A job cancelled after it was claimed must be re-checked before it starts.
+
+### Great: two tiers, plus jitter windows
+
+**Approach**: A scan every few minutes moves the next window into a delay queue, such as SQS message timers of up to 15 minutes. The queue releases each run on its second. Jobs that allow it get a 60 s window, which spreads 50,000 to about 830 a second.
+
+**Challenges**: A job created inside the current window must go straight to the queue. Workers still need warm capacity before known peaks, such as midnight UTC.
+
+### 4. The scheduler was down for 3 hours. What runs when it returns?
+
+This is the semantics requirement after an outage. An hourly job has three missed firings, and a per-minute job has 180.
+
+### Bad: run every missed firing
+
+**Approach**: The scheduler creates a run for each missed time and dispatches them all.
+
+**Challenges**: Thousands of runs start at once, and many are pointless repeats of the same report.
+
+### Good: run the latest firing once
+
+**Approach**: Each job runs once for its latest missed time, and the rest are recorded as missed.
+
+**Challenges**: Daily billing needs every missed day, not only the last.
+
+### Great: a policy per job
+
+**Approach**: Each job declares latest-only (the default), capped catch-up, or skip after a deadline. Kubernetes CronJob is latest-only: it starts only the most recent missed schedule, and past 100 missed it also records a warning.
+
+**Challenges**: Catch-up must be rate-limited, or one job's backlog starves the tenant's other jobs.
+
+### 5. How do long, multi-step jobs survive restarts?
+
+This is the availability requirement for jobs that run for hours.
+
+### Bad: one long run with a long lease
+
+**Approach**: A two-hour job gets a three-hour lease.
+
+**Challenges**: If its worker dies in minute one, nobody retries for three hours.
+
+### Good: a short lease, renewed by heartbeats
+
+**Approach**: The job holds a 60 s lease renewed every 20 s, so silence for one lease means dead.
+
+**Challenges**: A retry starts from the beginning. A restart at minute 110 repeats 110 minutes of work.
+
+### Great: a workflow engine with checkpoints
+
+**Approach**: Multi-step jobs run in a workflow engine such as Temporal or Step Functions. Each step's result is checkpointed, so a restart resumes at the failed step.
+
+**Challenges**: Step code must be deterministic and idempotent, which teams must learn.
+
+### 6. How does one team avoid starving the others?
+
+This is the isolation requirement. Take one team scheduling a million jobs at 09:00.
+
+### Bad: one shared queue
+
+**Approach**: All runs go into one FIFO queue served by all workers.
+
+**Challenges**: The million jobs sit ahead of everyone else's, and other teams wait hours.
+
+### Great: queues and quotas per tenant
+
+**Approach**: Each tenant and priority gets its own queue, and workers pull with a concurrency limit per tenant. Dropbox's framework uses one queue per handler and priority, with dedicated workers and quotas.
+
+**Challenges**: Idle quota is wasted unless workers can borrow capacity from quiet tenants.
+
+### Revisit points
+
+Each choice beats its simpler option only past the scale in the last column.
+
+| Choice | Simpler option | Revisit when |
+|---|---|---|
+| `SKIP LOCKED` claims | one scheduler | availability needs a second scheduler |
+| shard ownership | `SKIP LOCKED` | claims pass a few thousand a second |
+| delay-queue tier | read-ahead polling | due runs pass ~10k a second |
+| workflow engine | heartbeated runs | jobs have steps that must not repeat |
+
+> [!INTERVIEW]
+> The probe that separates levels is "a worker's VM freezes past its lease; what happens?" A staff answer names fencing tokens and why idempotency is still needed.
+
+### Level expectations
+
+**Mid**: About 80% breadth and 20% depth, with the interviewer driving the deep dives. You index `next_run_at`, state at-least-once with idempotent jobs, and retry with backoff. The bar is Good on double dispatch; the spike and missed runs may need prompting.
+
+**Senior**: About 60% breadth and 40% depth, and you drive the high-level design. You separate runs from jobs, claim with `SKIP LOCKED` in one transaction, lease runs with heartbeats, and give each tenant its own queue. The bar is Great on double dispatch, missed runs and long jobs, plus Good on the spike.
+
+**Staff**: About 40% breadth and 60% depth, and you drive throughout. You reach Great on the frozen worker with fencing tokens, and on the spike with two tiers. You raise the DST policy and borrowing idle quota between tenants before being asked.
 """
 [[steps.points]]
 id = "dd-fencing"
@@ -212,22 +405,30 @@ level = "senior"
 id = "dd-workflow"
 text = "Long multi-step jobs moved to a workflow engine with checkpoints"
 level = "senior"
+[[steps.points]]
+id = "dd-two-tier"
+text = "Precise start times from a coarse database scan feeding a delay queue, instead of polling the database every second"
+level = "staff"
 
 [[probes]]
 question = "Two scheduler instances poll the same jobs table. How do you stop them dispatching the same run twice?"
-answer = "Either give each scheduler exclusive ownership of shards (assigned through etcd or ZooKeeper leases), or claim rows with SELECT … FOR UPDATE SKIP LOCKED inside a transaction that creates the run and advances next_run_at, so a second scheduler skips rows already locked and sees the advanced time afterwards."
+answer = "Either give each scheduler its own shards through etcd or ZooKeeper leases, or claim rows with SELECT … FOR UPDATE SKIP LOCKED. The claiming transaction creates the run and advances next_run_at. A second scheduler skips the locked rows and later sees the advanced time. The unique (job_id, scheduled_for) key is the last line of defence."
 
 [[probes]]
 question = "A worker leases a run, then its VM freezes for two minutes. The lease was one minute. What happens?"
-answer = "The lease expires and the run is handed to another worker with a new attempt number. When the frozen worker wakes and tries to complete or write results, its old attempt number (fencing token) is rejected, so only the new attempt's results count; idempotent jobs make any side effects already done harmless."
+answer = "The lease expires and another worker gets the run with a new attempt number. When the frozen worker wakes, its old attempt number is rejected on complete or any write. That number is the fencing token, so only the new attempt's results count. Idempotent jobs make side effects already done harmless."
 
 [[probes]]
 question = "Why advance next_run_at in the same transaction that creates the run?"
-answer = "If they were separate, a crash between them would either create the run without moving the schedule (the next poll creates a duplicate) or move the schedule without a run (the run is lost). One transaction makes both happen or neither."
+answer = "Done separately, a crash between them causes one of two faults. A run without a moved schedule makes the next poll create a duplicate. A moved schedule without a run loses the firing. One transaction makes both happen or neither."
 
 [[probes]]
 question = "The scheduler was down for six hours. A job runs every minute. What should happen when it comes back?"
-answer = "Not 360 runs at once. By default run the latest firing once and skip the rest (recorded as missed); jobs that need every firing opt into catch-up, which is rate-limited and capped. Kubernetes CronJob applies such a cap: past 100 missed schedules it does not start the job."
+answer = "Not 360 runs at once. By default run the latest firing once and record the rest as missed. Jobs that need every firing opt into catch-up, rate-limited and capped. Kubernetes CronJob starts only the most recent missed schedule, and warns once more than 100 were missed."
+
+[[probes]]
+question = "Runs must start within 2 seconds of their time at 10,000 a second. Why does polling Postgres every second struggle, and what do you do instead?"
+answer = "Each poll claims thousands of rows in one second on the same index range, and one slow poll makes every run late. Claim ahead instead. A periodic scan moves upcoming runs into a delay queue keyed by due time. The queue's clock starts them, and the database is read once per window."
 
 [[sources]]
 title = "PostgreSQL: SELECT, the locking clause (SKIP LOCKED)"
@@ -251,10 +452,22 @@ note = "at-least-once callbacks, a queue per handler and priority"
 title = "Kubernetes: CronJob"
 kind = "docs"
 url = "https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/"
-note = "concurrency policy, starting deadlines, and the 100 missed schedules limit"
+note = "concurrency policy, startingDeadlineSeconds; past 100 missed schedules only the most recent is started"
 
 [[sources]]
 title = "Burrows: The Chubby lock service for loosely-coupled distributed systems (OSDI 2006)"
 kind = "paper"
 url = "https://research.google/pubs/the-chubby-lock-service-for-loosely-coupled-distributed-systems/"
 note = "sequencers: a lock generation number passed with each request so servers reject stale holders"
+
+[[sources]]
+title = "Amazon SQS: delay queues"
+kind = "docs"
+url = "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-delay-queues.html"
+note = "delays and message timers up to 15 minutes; EventBridge Scheduler for longer"
+
+[[sources]]
+title = "Hello Interview: Design a job scheduler"
+kind = "guide"
+url = "https://www.hellointerview.com/learn/system-design/problem-breakdowns/job-scheduler"
+note = "deep dives on 2-second precision, 10k jobs a second and at-least-once execution"

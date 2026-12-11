@@ -16,29 +16,28 @@ name = "Requirements"
 minutes = 5
 prompt = "Functional requirements, the non-functional ones made measurable, and an estimate."
 reference = """
-Two features that look alike and are not: one is **exact and per player**, the other **approximate and global**. Saying so first is half the answer.
+The two features look alike but are opposite problems. The leaderboard is exact and per player; trending is approximate and global. Say so first, because it decides every later choice.
 
-**Leaderboard (game)**:
+**Functional**:
 
-1. Game servers report score changes for a player.
-2. Players see the **top 100**, **their own rank and score**, and the **players just above and below** them.
-3. Leaderboards are per **season** and reset; old seasons stay readable.
-
-**Trending (music)**:
-
-1. The **top 100 songs by plays** over the last **hour**, **day** and **week**, refreshed every minute.
-2. Approximate counts are fine for the list (nobody can check the 37th song's exact count); charts that pay royalties are not, and are computed separately.
+1. Game servers can report a player's score change after each match.
+2. Players can see the top 100 of the current season.
+3. Players can see their own rank and score, and the 5 players above and below them.
+4. Listeners can see the top 100 songs by plays over the last hour, day and week.
 
 **Non-functional**:
 
 | | Leaderboard | Trending |
 |---|---|---|
-| Latency | rank queries under 50 ms | served from a cache, under 50 ms |
-| Freshness | my score change visible within ~1 s | the list may lag ~1 minute |
-| Accuracy | **exact**: players notice and rewards depend on it | approximate is acceptable |
-| Durability | scores never lost | counts can be recomputed from the event log |
+| Read latency | p99 under 50 ms | p99 under 50 ms, from a cache |
+| Freshness | a score change visible within 1 s | the list lags at most 1 minute |
+| Accuracy | exact: rewards depend on it | approximate: an error that rarely moves a position |
+| Durability | no score is ever lost | counts can be recomputed from the event log |
+| Scale | 50M players, 6,000 updates/s at peak | 5B plays a day, 200,000/s at peak |
 
-**Estimate** (assumptions labelled):
+**Below the line**: royalty charts (an exact batch job, sketched in the deep dives), friends-only and regional boards, personalised trending, anti-cheat beyond validating scores on the game server.
+
+The estimate, with assumptions labelled:
 
 ```text
 leaderboard  50M players × ~100 B per sorted-set entry (assumption;
@@ -47,7 +46,7 @@ updates      10M daily players × 10 games ≈ 100M/day ≈ 1,200/s (×5 peak �
 plays        5B/day ≈ 58,000/s average, peaks ~200,000/s
 ```
 
-The numbers say the leaderboard is **small** (one node) and the trending feature is a **stream** problem (200,000 events a second, counted over three sliding windows).
+The leaderboard is small: one node holds it. Trending is a stream problem: 200,000 events a second counted over three windows.
 """
 [[steps.points]]
 id = "req-split"
@@ -57,20 +56,34 @@ level = "senior"
 id = "req-est"
 text = "Estimated the sorted set size and the play event rate"
 level = "mid"
+[[steps.points]]
+id = "req-functional"
+text = "Functional requirements cover score reports, top 100, my rank with neighbours, and trending per window"
+level = "mid"
+[[steps.points]]
+id = "req-nfr-numbers"
+text = "Non-functional targets with numbers: latency, freshness (1 s vs 1 minute), exact vs approximate"
+level = "mid"
+[[steps.points]]
+id = "req-below-line"
+text = "Named what is out of scope, such as royalty charts and friends-only boards"
+level = "mid"
 
 [[steps]]
 name = "Core entities"
 minutes = 2
 prompt = "Name the things the system stores."
 reference = """
-| Entity | Fields | Store |
-|---|---|---|
-| `Score` | player, season, points, achieved_at | the durable record: a database table; mirrored into a sorted set |
-| `PlayEvent` | song, user, time, duration listened | an event in a log (Kafka), never a row per play in a database |
-| `WindowCount` | song, **time bucket** (a minute or an hour), count | state in the stream processor |
-| `TopList` | window (1h, 24h, 7d), computed_at, ranked songs with counts | small; written every minute to Redis or a table |
+Four entities carry the design. Scores and play events are the sources of truth; the other two are derived and can be rebuilt.
 
-The key choice is `WindowCount` **per bucket**: a count per song per minute (and per hour for longer windows) can be added up into any window, and a bucket that leaves the window is dropped as a whole. Counting "the last 24 hours" directly would mean remembering every play's time.
+| Entity | Key fields | Store | Relationship |
+|---|---|---|---|
+| `Score` | player, season, points, achieved_at, last match_id | a database table, mirrored into a sorted set | one per player per season |
+| `PlayEvent` | song, user, event time, seconds listened | an event in Kafka, never a database row | many per song |
+| `WindowCount` | song, time bucket (minute or hour), count | state in the stream processor | sums `PlayEvent`s per bucket |
+| `TopList` | window (1h, 24h, 7d), computed_at, ranked songs with counts | Redis or a small table | built from `WindowCount`s every minute |
+
+`WindowCount` per bucket is the key choice. Minute and hour buckets add up to any window, and a bucket leaving the window drops out whole. A raw "last 24 hours" count would need every play's timestamp.
 """
 [[steps.points]]
 id = "ent-bucket"
@@ -82,18 +95,41 @@ name = "API"
 minutes = 3
 prompt = "What do clients call?"
 reference = """
-```http
-POST /internal/scores        (game server → leaderboard, mutual TLS)
-{ "season": 12, "player_id": "p_7", "delta": 50, "match_id": "m_9921" }   -> 204
+Four endpoints cover the functional requirements. Only the game server writes scores, over mutual TLS.
 
-GET /leaderboards/12/top?n=100          -> { "entries": [ { "rank": 1, "player": "p_3", "score": 98410 }, ... ] }
-GET /leaderboards/12/me                 -> { "rank": 48211, "score": 7340, "around": [ ...5 above, 5 below... ] }
-GET /trending?window=1h|24h|7d&n=100    -> { "computed_at": "...", "songs": [ { "id": "s_1", "plays": 412000 }, ... ] }
+```http title="report a match result (game server)"
+POST /internal/seasons/12/scores
+{ "player_id": "p_7", "delta": 50, "match_id": "m_9921" }
+
+204 No Content
 ```
 
-- **Scores come from game servers, never from the client.** A client can be modified to send any number; the game server that ran the match is the authority. `match_id` makes the report idempotent (a retried report for the same match is ignored).
-- `me` takes the player from the auth token, not a parameter.
-- Trending returns `computed_at`, so the client can say "updated a minute ago" and caches can key on it.
+```http title="top 100"
+GET /leaderboards/12/top?n=100
+
+200 OK
+{ "entries": [ { "rank": 1, "player": "p_3", "score": 98410 }, ... ] }
+```
+
+```http title="my rank and neighbours"
+GET /leaderboards/12/me
+Authorization: Bearer <player token>
+
+200 OK
+{ "rank": 48211, "score": 7340, "around": [ ...5 above, 5 below... ] }
+```
+
+```http title="trending"
+GET /trending?window=24h&n=100
+
+200 OK
+Cache-Control: max-age=60
+{ "computed_at": "2026-11-29T10:41:00Z", "songs": [ { "id": "s_1", "plays": 412000 }, ... ] }
+```
+
+- Scores come from the game server that ran the match, never from the client. A modified client can send any number.
+- `match_id` makes a report idempotent: a retry for the same match is ignored.
+- `me` takes the player from the token. `computed_at` drives "updated a minute ago" and the cache key.
 """
 [[steps.points]]
 id = "api-trust"
@@ -109,13 +145,13 @@ name = "High-level design"
 minutes = 14
 prompt = "Draw both features."
 reference = """
-**The diagram**:
+We build one functional requirement at a time. The first three share one Redis sorted set per season; the fourth is a stream pipeline.
 
 ```text
 LEADERBOARD
 game server ─► score svc ─► scores DB (durable)
                    └──────► Redis sorted set season:12
-player ─► leaderboard svc ─► ZREVRANGE / ZREVRANK
+player ─► leaderboard svc ─► ZRANGE … REV / ZREVRANK
 
 TRENDING
 play events ─► Kafka (by song) ─► stream job: counts per
@@ -123,27 +159,57 @@ play events ─► Kafka (by song) ─► stream job: counts per
                window, every minute ─► Redis ─► API (cached)
 ```
 
-**Leaderboard: a Redis sorted set per season.** A sorted set keeps members ordered by score with a skip list plus a hash table, so updates and rank lookups are O(log n).
+### FR1: game servers can report a score change
+
+1. The score service checks `match_id` against the player's row, then adds the points in the database.
+2. It then runs `ZINCRBY season:12 50 p_7` on the sorted set.
+3. The database is the source of truth. A lost Redis is rebuilt from the table in one pass.
+
+A new season is a new key, `season:13`. The old set stays read-only, then is archived to the database.
+
+### FR2 and FR3: top 100, my rank, my neighbours
+
+A sorted set is a skip list plus a hash table, so updates and ranks cost O(log n). log₂ 50M ≈ 26 steps: microseconds.
 
 | Need | Command | Cost |
 |---|---|---|
-| add points | `ZINCRBY season:12 50 p_7` | O(log n) |
-| top 100 | `ZREVRANGE season:12 0 99 WITHSCORES` | O(log n + 100) |
-| my rank | `ZREVRANK season:12 p_7` (0-based) | O(log n) |
-| my neighbours | `ZREVRANGE season:12 rank-5 rank+5 WITHSCORES` | O(log n + 11) |
+| top 100 | `ZRANGE season:12 0 99 REV WITHSCORES` | O(log n + 100) |
+| my rank and score | `ZREVRANK season:12 p_7 WITHSCORE` (0-based, Redis 7.2+) | O(log n) |
+| my neighbours | `ZRANGE season:12 rank-5 rank+5 REV WITHSCORES` | O(log n + 11) |
 
-With 50M players, log₂ 50M ≈ 26 steps: microseconds. The score service writes the **database first** (the durable record) and then the sorted set; if Redis is lost, the set is rebuilt from the table in one pass.
+`ZREVRANGE` still works but is deprecated since Redis 6.2 in favour of `ZRANGE … REV`.
 
-**Ties**: Redis orders equal scores lexicographically by member, which is arbitrary for players. Encode the tie-break into the score: `points × 10^7 + (season_end − achieved_at in seconds)`, so for equal points the earlier achiever has the larger value. Scores are double-precision floats, exact for integers up to 2^53 ≈ 9.0 × 10^15, so with a 10^7 multiplier points must stay under about 900 million: check the bound before choosing the multiplier.
+> [!WARNING]
+> A common mistake is ranking with SQL: `SELECT COUNT(*) FROM scores WHERE points > ?`. Even with an index, rank 48,000,000 walks 48M index entries per request.
 
-**Trending: buckets in a stream processor.**
+Equal scores are ordered by member name, which is arbitrary for players. Encode the tie-break into the score:
 
-1. Play events go to **Kafka**, partitioned by song id, so each song's count lives on one worker.
-2. A **stream job** (Flink, Kafka Streams) keeps counts per song per **minute** (for the last hour) and per **hour** (for the day and week).
-3. Every minute it merges the buckets of each window and emits the **top 100** per partition; a final step merges the partitions' top lists (the global top 100 is among the union of each partition's top 100, because each song lives in exactly one partition).
-4. The lists go to Redis (or a small table), and the API serves them from cache.
+$$ s = \\text{points} \\times 10^7 + (\\text{season\\_end} - \\text{achieved\\_at}) $$
 
-**Exact or sketched?** (assumptions labelled) If 20M distinct songs are played in an hour, exact counts are 20M × 16 B = 320 MB per hourly bucket, and a week of hourly buckets is 168 × 320 MB ≈ 54 GB across the cluster: affordable when sharded. A **count-min sketch** shrinks it: with error ε = 0.0001 of the total and failure probability δ = 1%, the width is ⌈e/ε⌉ = 27,183 and the depth ⌈ln(1/δ)⌉ = 5, so 136k counters × 4 B ≈ 544 KB per bucket. The price: an hour has 5B ÷ 24 ≈ 208M plays, so each count may be over by up to ε × 208M ≈ 21,000 plays. Pair the sketch with a heap of the current top candidates (keep exact counts only for them). Choose exact counts if the catalogue is moderate and you have the memory; a sketch if it is huge.
+A 90-day season is 7.8M s, under 10^7, so the earlier achiever gets the larger value. Scores are doubles, exact for integers up to 2^53 ≈ 9.0 × 10^15. Points must therefore stay under about 900 million.
+
+The revisit point is one node's limits. One sorted set serves until about 50 GB or about 100,000 updates a second (assumption; measure). This board is 5 GB and 6,000 updates a second, so do not shard it yet.
+
+> [!INTERVIEW]
+> Say the revisit point aloud before the interviewer asks you to shard. It shows you size the design to the numbers, not to the brand names.
+
+### FR4: trending songs per window
+
+1. Play events go to Kafka, partitioned by song id, so each song is counted on one worker.
+2. A stream job (Flink, Kafka Streams) counts per song per minute for the last hour, and per hour for the day and week. It counts by event time.
+3. Every minute it merges each window's buckets and emits each partition's top 100.
+4. A merger combines the partitions' lists. The merge is exact because each song lives in one partition.
+5. Lists go to Redis; the API serves them with a 60 s cache.
+
+Exact counts or a sketch? The table compares them for one hourly bucket.
+
+| | Exact counts | Count-min sketch + candidate heap |
+|---|---|---|
+| Memory | 20M songs × 16 B = 320 MB; a week of 168 buckets ≈ 54 GB, sharded | ε = 0.0001, δ = 1%: 27,183 × 5 counters × 4 B ≈ 544 KB |
+| Error | none | overcount up to ε × 208M plays ≈ 21,000 |
+| Pick when | the catalogue fits in sharded memory | the key space is huge: search queries, URLs |
+
+Songs fit, so exact counts win here. The sketch is the answer for "trending search terms".
 """
 [[steps.points]]
 id = "hld-zset"
@@ -165,29 +231,119 @@ level = "senior"
 id = "hld-tiebreak"
 text = "Ties broken by encoding time into the score, within the 2^53 exact range of a double"
 level = "senior"
+[[steps.points]]
+id = "hld-no-shard-yet"
+text = "Kept one sorted set at 5 GB and 6,000 writes/s, and named the size or rate at which to shard"
+level = "senior"
 
 [[steps]]
 name = "Deep dives"
 minutes = 11
 prompt = "Scale beyond one node, hot keys, and accuracy."
 reference = """
-**1. A leaderboard bigger than one node** (500M players: 500M × 100 B = 50 GB, or more updates than one node takes).
+Each deep dive answers a question an interviewer asks about one non-functional requirement.
 
-| Approach | Rank query | Cost |
-|---|---|---|
-| **Shard by score range** (0-999, 1,000-4,999, ...) | rank = sum of `ZCARD` of every higher shard + rank within my shard | exact; a player **moves** shards when their score crosses a boundary (remove from one, add to another); ranges need rebalancing as scores grow |
-| Shard by player, rank from a histogram | count of players per score bucket gives "about rank 48,000" | approximate for most players, exact top N by asking each shard for its top N and merging |
-| Only the top is exact | exact sorted set for the top 100,000; everyone else sees a percentile ("top 12%") | what many games show anyway |
+### 1. How do you keep ranks exact when the board outgrows one node?
 
-The top 100 is easy in every scheme: it lives in the highest shard, or is the merge of each shard's top 100.
+This tests exactness at 500M players: 50 GB, or more updates than one node takes. Redis Cluster cannot split one sorted set across primaries, so you split it yourself.
 
-**2. Hot keys.** A viral song gets a large share of plays; its partition's worker gets them all. **Pre-aggregate**: each producer or first-stage worker counts locally per second and sends one `(song, +n)` per second instead of n events. For the leaderboard, the hot spot is the sorted set itself during a tournament: batch score updates per player per second, and serve the top 100 from a copy refreshed every second instead of from the primary.
+### Bad: database count per request
 
-**3. Accuracy by purpose.** A sketch overestimates; the trending list tolerates it. Royalty charts do not: recompute **exact** daily counts in a batch job from the raw event log (the log is the source of truth), and publish those. Two paths, one approximate and fast, one exact and late, each for its use.
+**Approach**: Keep scores in Postgres with an index on points. Rank is `COUNT(*)` of higher scores.
 
-**4. Abuse.** Bots replaying a song inflate its count. Filter before counting: cap counted plays per user per song per hour, require a minimum listening time, and drop accounts flagged by fraud detection. For games, validate scores on the game server and flag impossible jumps.
+**Challenges**: The count walks every higher entry. A player at rank 48M costs 48M index reads per request, far over 50 ms.
 
-**5. Seasons.** A new season is a new key (`season:13`); the old set is kept read-only for a while, then archived to the database, never deleted in place.
+### Good: shard by player, scatter-gather the count
+
+**Approach**: Hash players over N sorted sets. Rank = the sum of `ZCOUNT key (my_score +inf` over every shard. The top 100 is the merge of each shard's top 100.
+
+**Challenges**: Every rank query touches all N shards. With 20 shards, p99 is the slowest of 20 calls, and read load grows 20×.
+
+### Great: shard by score range
+
+**Approach**: Shard 1 holds the highest scores, shard 2 the next band, and so on. Rank = the cached `ZCARD` of every higher shard, plus `ZREVRANK` within my shard. One shard call per query.
+
+**Challenges**: A player whose score crosses a boundary moves shards: a remove and an add on two nodes. Bands need rebalancing as scores grow, and the top shard takes the most reads.
+
+> [!TIP]
+> Many games show an exact rank only for the top 100,000 and a percentile below it ("top 12%"). Ask whether rank 48,211 must be exact before you shard.
+
+### 2. How do you keep "last 24 hours" fresh every minute at 200,000 plays a second?
+
+This tests the 1-minute freshness target without recounting a day of events.
+
+### Bad: query the raw plays
+
+**Approach**: Store plays in a table. Every minute, run `GROUP BY song` over the last 24 hours.
+
+**Challenges**: Each run scans about 5B rows. The query takes far longer than the minute it must fit in.
+
+### Good: tumbling buckets, merged each minute
+
+**Approach**: The stream job keeps per-minute and per-hour counts per song. Each minute it sums the buckets in each window and takes the top 100.
+
+**Challenges**: Summing 168 hourly buckets for 20M songs every minute is billions of additions.
+
+### Great: running window sums
+
+**Approach**: Keep a running total per song and window. Each minute, add the newest bucket and subtract the one leaving the window. Keep a top-100 heap per partition, then merge the partition lists.
+
+**Challenges**: The subtraction needs the expiring bucket kept until it leaves. A restart must restore totals and buckets together, which the next dive covers.
+
+### 3. What happens when one song or one tournament gets most of the traffic?
+
+This tests the latency and throughput targets under a hot partition. A viral song with 20% of plays sends 40,000 events a second to one Kafka partition.
+
+### Bad: partition by song and hope
+
+**Approach**: Keep one partition per song hash and add workers.
+
+**Challenges**: Extra workers do not help: one key still lands on one partition. That worker's lag grows, and its top 100 goes stale.
+
+### Good: pre-aggregate before the shuffle
+
+**Approach**: Producers or a first stage count locally and send one `(song, +n)` per second instead of n events.
+
+**Challenges**: It adds up to 1 s of delay, well inside the 1-minute target. A crashed pre-aggregator loses at most its last second, unless it also commits offsets with its state.
+
+### Great: two-stage aggregation
+
+**Approach**: Stage one partitions by a random salt and counts per song per second. Stage two partitions by song and adds the partial counts. Spread the hot leaderboard the same way: batch each player's updates per second, and serve the top 100 from a copy refreshed every second.
+
+**Challenges**: Two stages double the pipeline to run and watch. Use it only after one partition actually lags.
+
+### 4. How do counts stay right when events arrive late or a job restarts?
+
+This tests accuracy and durability. Phones buffer plays offline and upload them minutes later, and a crashed job replays from Kafka.
+
+### Bad: count by arrival time, at least once
+
+**Approach**: Count each event in the bucket of the minute it arrives. On a crash, resume from the last committed offset.
+
+**Challenges**: A replay counts the same plays twice. A phone that syncs after a flight puts yesterday's plays into today's chart.
+
+### Good: event time with a watermark
+
+**Approach**: Assign each play to the bucket of its event time. Accept events up to a few minutes late; later ones go only to the exact batch path.
+
+**Challenges**: Restarts still double-count unless state and offsets are saved together.
+
+### Great: checkpointed state plus an exact batch path
+
+**Approach**: Flink checkpoints window state together with the Kafka offsets, so a restart resumes both from one point. A daily batch job recomputes exact counts from the raw log for royalty charts.
+
+**Challenges**: Two paths can disagree by the late events. Label the fast list approximate, and treat the batch result as the record.
+
+> [!WARNING]
+> Inflated counts are the other accuracy failure. Before counting, cap plays per user per song per hour, require a minimum listen time, and drop flagged accounts. For games, validate scores on the game server and flag impossible jumps.
+
+### Level expectations
+
+**Mid** (about 80% breadth, 20% depth). Reaches a working design: the sorted set with the right commands, a stream job counting plays, and caps on inflated plays. The interviewer drives the deep dives. Time buckets for the windows may need prompting.
+
+**Senior** (about 60/40). Separates exact from approximate without being asked, makes scores durable and reports idempotent, and encodes the tie-break. Keeps one sorted set and names the revisit point. Builds windows from buckets and takes them to Great with running sums, and reaches Good on hot keys.
+
+**Staff** (about 40/60). Drives the session. Reaches Great on range sharding and on late events with checkpointed state. Raises percentile ranks and the exact batch path unprompted.
 """
 [[steps.points]]
 id = "dd-shard-rank"
@@ -205,22 +361,34 @@ level = "senior"
 id = "dd-abuse"
 text = "Inflated counts filtered before counting (per-user caps, minimum listen time)"
 level = "mid"
+[[steps.points]]
+id = "dd-late-events"
+text = "Counts by event time with a watermark for late plays, and checkpointed state so a restart neither drops nor double-counts"
+level = "staff"
+[[steps.points]]
+id = "dd-running-sum"
+text = "Windows kept fresh by adding the newest bucket and subtracting the expiring one"
+level = "senior"
 
 [[probes]]
 question = "How do you compute 'top songs in the last 24 hours' every minute without recounting a day of events?"
-answer = "Keep counts in time buckets (minutes for the last hour, hours for the day). Each minute, add the newest bucket and subtract the one that left the window (or merge the 24 hourly buckets), then take the top 100 from the merged counts: the work is proportional to buckets and distinct songs, not to raw plays."
+answer = "Keep counts in time buckets: minutes for the last hour, hours for the day. Each minute, add the newest bucket and subtract the one that left the window, then take the top 100. The work grows with buckets and distinct songs, not with raw plays."
 
 [[probes]]
 question = "Two players have the same score. How does a sorted set rank them, and how would you make the earlier achiever rank higher?"
-answer = "Redis orders equal scores lexicographically by member, which is arbitrary for players. Encode a tie-breaker into the score, for example score × 10^10 + (max_time − achieved_time), so for equal points the earlier time gives a larger value. Keep the result under 2^53, where a double stops representing every integer exactly."
+answer = "Redis orders equal scores by member name, which is arbitrary for players. Encode a tie-breaker into the score: points × 10^7 + (season_end − achieved_at in seconds). For equal points the earlier time gives a larger value. Keep the result under 2^53, where a double stops representing every integer exactly."
 
 [[probes]]
 question = "Why is it fine for trending to be approximate but not the player's own score?"
-answer = "Trending shows a ranked list where a small counting error rarely changes positions and nobody can check exact numbers; a player sees their own score and rank and will notice any mistake, and rewards may depend on it, so it is exact and durable."
+answer = "In a ranked list, a small counting error rarely changes positions, and nobody can check exact counts. A player sees their own score and rank and will notice any mistake. Rewards may depend on it, so it is exact and durable."
 
 [[probes]]
 question = "Each Kafka partition computes its own top 100 songs. Is the merge of those lists the true global top 100?"
-answer = "Yes, when partitioning is by song: each song is counted in exactly one partition, so a song in the global top 100 must be in its own partition's top 100. If plays of one song were spread over partitions (partitioned by user, say), a song could be 101st everywhere yet first overall, and the merge would miss it."
+answer = "Yes, when partitioning is by song: each song is counted in exactly one partition. A song in the global top 100 must then be in its own partition's top 100. Partitioned by user instead, a song could be 101st everywhere yet first overall, and the merge would miss it."
+
+[[probes]]
+question = "The Redis primary holding season:12 dies. What do players see, and how do you recover?"
+answer = "A replica is promoted within seconds, but replication is asynchronous, so the last few updates may be missing. Replay scores changed in the database since the failover began; the database is the source of truth. If every copy is gone, rebuild the set from the table with pipelined ZADDs. Until then, serve the top 100 from its last cached copy."
 
 [[sources]]
 title = "Redis: sorted sets"
@@ -237,5 +405,35 @@ note = "width e/ε, depth ln(1/δ), error at most ε of the total"
 [[sources]]
 title = "Apache Flink: windows"
 kind = "docs"
-url = "https://ci.apache.org/projects/flink/flink-docs-master/docs/dev/datastream/operators/windows/"
+url = "https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/datastream/operators/windows/"
 note = "tumbling and sliding windows (size and slide)"
+
+[[sources]]
+title = "Apache Flink: timely stream processing"
+kind = "docs"
+url = "https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/"
+note = "event time, watermarks and late elements"
+
+[[sources]]
+title = "Redis: ZREVRANGE"
+kind = "docs"
+url = "https://redis.io/docs/latest/commands/zrevrange/"
+note = "deprecated since 6.2; use ZRANGE with REV"
+
+[[sources]]
+title = "Redis: ZREVRANK"
+kind = "docs"
+url = "https://redis.io/docs/latest/commands/zrevrank/"
+note = "WITHSCORE returns rank and score in one call (Redis 7.2+)"
+
+[[sources]]
+title = "Redis: cluster specification"
+kind = "docs"
+url = "https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/"
+note = "a key, and so one sorted set, lives in one hash slot on one primary"
+
+[[sources]]
+title = "Apache Flink: checkpointing"
+kind = "docs"
+url = "https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/datastream/fault-tolerance/checkpointing/"
+note = "state snapshots consistent with source offsets"

@@ -2,25 +2,32 @@ title = "Typeahead and tries"
 group = "advanced"
 order = 3
 minutes = 17
-lede = "Suggesting completions as someone types: a trie keyed by prefix with the top results stored at each node, built offline from what people search, served from memory in milliseconds."
-say = "Each trie node stores its top 10 completions, so a lookup is a walk down the prefix and a read; the trie is rebuilt hourly from search logs and served from memory, sharded by prefix."
+lede = "Suggesting completions as someone types. A trie keyed by prefix stores the top results at each node. It is built offline from what people search and served from memory in milliseconds."
+say = "Each trie node stores its top 10 completions, so a lookup is a walk down the prefix and a read. The trie is rebuilt hourly from search logs and served from memory."
 related = ["caching", "scaling-reads", "elasticsearch", "probabilistic-structures", "stream-processing"]
 
 summary = [
   "A **trie** turns \"completions of this prefix\" into a walk of a few nodes; the answer is the **subtree** under the last one.",
-  "**Short prefixes are the hard case**: ranking the subtree under one letter visited **134,000 nodes** (19 ms); a stored top-10 list answered in **under 100 ns**.",
+  "**Short prefixes are the hard case**: ranking the subtree under one letter visited **134,000 nodes** (19 ms). A stored top-10 list answered in **under 100 ns**.",
   "So **precompute the top K at every node**, offline, from counted search logs; requests only read.",
-  "Make it small with a **radix tree** or an FST (2.4 million trie nodes became 389,000), and serve it **from memory**, replicated or sharded by prefix.",
+  "Make it small with a **radix tree** or an FST: 2.4 million trie nodes became 389,000. Serve it **from memory**, replicated, or sharded by prefix.",
   "Blend in a **real-time layer** for trending queries, filter unsafe suggestions before publishing, and **debounce and cache** on the client.",
 ]
 
 [[sections]]
 heading = "The trie"
 body = """
-A tree where each edge is a character and each path from the root spells a prefix. To complete `ca`, walk `c → a` and look below. Walking below to rank every word under `ca` is too slow, so each node **stores its top K completions** (by search count), precomputed.
+This is the data structure behind "design typeahead / search autocomplete". The interviewer is looking for three moves:
 
-The trie (from re*trie*val; Fredkin, 1960) shares every common prefix: all queries starting with `ca` hang under one node, so finding the node for a prefix costs one step per character, whatever the number of queries. The work that remains is choosing which of the queries below that node to show.
+- the top K precomputed at every node
+- an offline build from search logs
+- serving from memory, with a small real-time layer for fresh queries
 
+Try the simpler tool first. Postgres with `text_pattern_ops`, or Redis `ZRANGEBYLEX`, finds the rows for a prefix. Neither ranks them, so revisit when short prefixes match thousands of queries (below).
+
+A trie (from re*trie*val; Fredkin, 1960) is a tree where each edge is a character and each path from the root spells a prefix. All queries starting with `ca` hang under one node, so finding it costs one step per character, whatever the number of queries. Ranking everything below that node per request is too slow, so each node **stores its top K completions** (by search count), precomputed.
+
+:::deeper A trie with top-K lists in 80 lines | 3 min
 ```rust title=trie.rs hl=41-49,61-63
 use std::collections::BTreeMap;
 
@@ -101,13 +108,14 @@ impl Trie {
 }
 ```
 
-`build` inserts every query and then fills each node's list bottom up: a node's best K are the best of its own query and its children's lists, so the whole precomputation is one pass over the tree. `suggest` is the request path: walk the prefix, return the stored list.
+`build` inserts every query, then fills each node's list bottom up. A node's best K are the best of its own query and its children's lists. So the precomputation is one pass over the tree. `suggest` is the request path: walk the prefix, return the stored list.
+:::
 """
 
 [[sections]]
 heading = "Precomputed top K, measured"
 body = """
-Run on a synthetic search log of **300,000** distinct queries (one to three made-up words, 4.9 MB of text) with Zipf-like popularity, K = 10, on one core (release build):
+The test log: 300,000 distinct synthetic queries of one to three made-up words (4.9 MB of text). Popularity is Zipf-like, K = 10, on one core (release build):
 
 | | Result |
 |---|---|
@@ -125,19 +133,27 @@ Then 2,000 requests per prefix length, each answered both ways: from the stored 
 | 5 | 1.1 µs | 204 µs | 1,169 |
 | 8 | 1.4 µs | 103 µs | 636 |
 
-The scan is worst exactly where typeahead starts, at the first one or two letters, and those are the most frequent requests because everyone types them. Stored lists make every request a short walk and a copy of ten ids. (The stored lists answered in nanoseconds here because the trie was in memory and hot in cache; over a network the request costs the round trip, which is why the trie lives in the serving process, not behind a database.)
+The scan is worst exactly where typeahead starts, at the first one or two letters, which everyone types. Stored lists make every request a short walk and a copy of ten ids. The nanoseconds assume the trie is in the serving process's memory; behind a network hop each request costs the round trip.
 
-The same lesson holds in a database. On Postgres 18 with 300,000 rows in an `en_US.utf8` database, `WHERE q LIKE 'ab1%'` could not use an ordinary B-tree index on `q` (a parallel scan of all 2,804 pages); an index with `text_pattern_ops` turned it into a range scan of 5 pages. But "top 10 by popularity for prefix `a`" still read 18,681 matching rows and sorted them: a range scan finds the prefix's rows, it does not rank them.
+The same lesson holds in Postgres 18, with 300,000 rows in an `en_US.utf8` database:
+
+| Query | Plan |
+|---|---|
+| `WHERE q LIKE 'ab1%'`, ordinary B-tree on `q` | the index cannot be used: a parallel scan of all 2,804 pages |
+| the same, index with `text_pattern_ops` | a range scan of 5 pages |
+| top 10 by popularity for prefix `a` | read 18,681 matching rows and sorted them |
+
+A range scan finds a prefix's rows; it does not rank them.
 """
 
 [[sections]]
 heading = "Making it smaller"
 body = """
-Most trie nodes have exactly one child: in the log above only **389,126 of 2,408,479** nodes branch or end a query. Three standard ways to shrink it:
+Most trie nodes have exactly one child: in the log above only 389,126 of 2,408,479 nodes branch or end a query. Three standard ways to shrink it:
 
 - **Radix tree** (Patricia trie; Morrison, 1968): merge each chain of single-child nodes into one edge labelled with a string. Here that keeps the 389,126 nodes that matter, about a sixth.
-- **Store ids, not strings**: each node's top K are 4-byte ids into one array of query strings, so a popular query is stored once, not at every node above it.
-- **A finite-state transducer**: a minimised automaton that shares suffixes as well as prefixes, which Lucene uses for its term dictionaries and its suggesters. Elasticsearch's completion suggester is built on this kind of in-memory structure: its documentation describes it as fast to look up but costly to build, which is the same offline-build, read-only-serve trade.
+- Store ids, not strings: each node's top K are 4-byte ids into one array of query strings. A popular query is then stored once, not at every node above it.
+- **A finite-state transducer**: a minimised automaton that shares suffixes as well as prefixes. Lucene builds its term dictionaries and suggesters (`AnalyzingSuggester`, `FreeTextSuggester`) on its `FST` class. Elasticsearch's completion suggester uses this kind of in-memory structure. Its documentation calls it fast to look up but costly to build: the same offline-build, read-only-serve trade.
 
 Cap the depth too: completions are only shown for prefixes up to some length, and nodes deeper than the longest useful prefix need no list.
 """
@@ -145,69 +161,96 @@ Cap the depth too: completions are only shown for prefixes up to some length, an
 [[sections]]
 heading = "Building and serving"
 body = """
-- **Build offline**: aggregate search logs (counts per query, decayed over time), build the trie with top-K per node, publish it (a snapshot file).
-- **Serve from memory**: suggestion servers load the snapshot; a request is a walk of a few nodes. Shard by first character(s) if one server cannot hold it.
-- **Cache** popular prefixes at the edge; clients debounce keystrokes (~100 ms) and cache recent answers.
-
-**The pipeline**, end to end:
+Build offline, serve read-only from memory, cache at the edge and on the client:
 
 :::steps From a search to a suggestion
 - search service | logs every submitted query | Only submitted searches count, not every keystroke, or half-typed prefixes would become suggestions.
 - aggregation job | counts queries per hour, decays older counts | A count from last month weighs less than one from today; the half-life is a tuning choice.
-- builder | filters, builds the trie and its top-K lists, writes a snapshot | Unsafe, personal or very rare queries are removed here, before anyone can see them.
+- builder | filters, builds the trie and its top-K lists, writes a snapshot | Unsafe, personal or rare queries are removed here, before anyone can see them.
 - suggestion servers | load the new snapshot beside the old, then swap | Requests never see a half-built trie; a bad snapshot can be rolled back.
-- client | debounces, calls, caches per prefix | Typing "cat" quickly sends one request, not three, and backspace hits the cache.
+- client | debounces (about 100 ms), calls, caches per prefix | Typing "cat" quickly sends one request, not three, and backspace hits the cache. Popular short prefixes are also cached at the CDN.
 :::
 
-**Sharding.** The trie above holds 300,000 queries in 4.9 MB of text plus 12 MB of top-K ids; tries of that order fit comfortably in one server's memory, so they are usually **replicated** to every server and not sharded at all. When it does not fit, shard by prefix, but not by one letter: query traffic and query counts are skewed (far more start with "s" than with "x"), so split ranges by measured load, for example `a-ca`, `cb-fz`, and so on, with a small routing table.
+### Sharding
+
+The trie above holds 300,000 queries in 4.9 MB of text plus 12 MB of top-K ids. Tries of that order fit easily in one server's memory, so they are usually **replicated** to every server, not sharded.
+
+When it does not fit, shard by prefix ranges, not by one letter. Traffic is skewed: far more queries start with "s" than with "x". So split ranges by measured load (`a-ca`, `cb-fz`, …) and keep a small routing table.
+
+Three failures are worth planning for, because a suggestion box is the most visible text on the site:
+
+| Failure | What happens | Handling |
+|---|---|---|
+| a bad snapshot is published (an offensive suggestion, a broken build) | every server serves it within minutes | keep the previous snapshot loaded; roll back with one switch; check the build before publishing |
+| a coordinated campaign pushes a query into trending | the real-time layer surfaces it in minutes | run the same blocklist and classifier on the real-time layer; cap how far a boost can lift a query |
+| one suggestion server dies | its requests fail over to the others | every server holds the whole trie, so any replica answers |
+
+Keeping the old snapshot loaded is what makes the first two cheap to undo.
+
+> [!ASIDE]
+> Facebook described its typeahead in 2010, built for 400 million users. When the user focuses the search box, the browser fetches the user's friends, pages and groups into a local cache. Misses go to stateless aggregators that fan out to leaf services in parallel and merge the results. The team wrote that "spending more than 100 msec to retrieve a result will cause the typeahead to 'stutter'".
 """
 
 [[sections]]
 heading = "Freshness and filtering"
 body = """
-Trending queries need minutes, not hours: blend the offline trie with a small real-time counter of recent searches. Filter offensive or unsafe suggestions before publishing; personalise by re-ranking candidates per user on top of the global list.
+Trending queries need minutes, not hours, so a small real-time layer is blended into the hourly trie.
 
-- **The real-time layer**: a stream job counts queries over the last few minutes (a count-min sketch or a Space-Saving summary keeps it small) and publishes the trending ones per prefix; the server merges them into the stored list with a boost.
+- **The real-time layer**: a stream job counts queries over the last few minutes and publishes the trending ones per prefix. A count-min sketch or a Space-Saving summary keeps it small. The server merges them into the stored list with a boost.
 - **Decay**: score = count × 2^(−age / half-life), so last week's surge fades on its own.
-- **Personalisation**: fetch more candidates than you show (say 50), then re-rank with the user's history, language and location.
-- **Safety**: a blocklist and a classifier run in the builder, and the real-time layer goes through the same filter, because trending is exactly where abuse shows up first.
+- Personalisation: fetch more candidates than you show (say 50), then re-rank with the user's history, language and location.
+- Safety: a blocklist and a classifier run in the builder. The real-time layer goes through the same filter, because trending is where abuse shows up first.
 """
 
 [[sections]]
 heading = "In the interview"
 body = """
-1. **Numbers first**: queries per second (every keystroke after debounce), the size of the query set, the latency target (under 100 ms end to end, so a few milliseconds on the server).
-2. **Data structure**: a trie or radix tree with the top K stored at every node, ids into a string table.
-3. **Offline build** from logged searches with decayed counts, filtered, published as a snapshot; swap atomically.
-4. **Serving**: in memory, replicated; shard by load-balanced prefix ranges only if it does not fit.
-5. **Freshness**: a small real-time layer blended in; **client**: debounce, cache, CDN for the first letters.
+Typeahead is usually the whole question ("design search autocomplete"), or a box inside search. Say five things, in this order:
+
+1. Numbers first: queries per second (every keystroke after debounce) and the size of the query set. The target is under 100 ms end to end, so a few milliseconds on the server.
+2. The data structure: a trie or radix tree with the top K at every node, as ids into a string table.
+3. The offline build: logged searches with decayed counts, filtered, published as a snapshot and swapped atomically.
+4. Serving: in memory and replicated. Shard by load-balanced prefix ranges only if it does not fit.
+5. Freshness and the client: a small real-time layer blended in; debounce, cache, and a CDN for the first letters.
 
 > [!INTERVIEW]
-> "The hard requests are one and two letters, because a subtree there is huge; storing the top ten at every node makes them as cheap as any other: a walk and a read of ten ids."
+> "The hard requests are one and two letters, because a subtree there is huge. Storing the top ten at every node makes them as cheap as any other: a walk and a read of ten ids."
 
+The probe that separates levels: "how does a query that started trending ten minutes ago get suggested?" A mid-level answer rebuilds the trie more often. A senior answer blends a real-time counter into the stored lists. A staff answer also filters that layer for abuse and bounds its boost.
 
-> [!NOTE]
-> **How these were checked.** Lucene's suggesters (`AnalyzingSuggester`, `FreeTextSuggester`) are built on its `FST` class, which is in the apache/lucene repository on GitHub."""
+Weak answers to the sharding follow-up split the trie by first letter.
+
+> [!WARNING]
+> Sharding by first letter is the common mistake: the "s" shard takes far more traffic than the "x" shard. Split by measured load instead.
+
+Expect these follow-up questions:
+
+- "Why not query the database per keystroke?" A `text_pattern_ops` index finds a prefix's rows, but ranking prefix `a` read 18,681 rows. The stored list answers in under 100 ns.
+- "How big is the trie?" 300,000 queries made 2.4 million nodes: 4.9 MB of text plus 12 MB of ids. A radix tree keeps 389,000 nodes.
+- "What counts as a query?" Only submitted searches. Counting keystrokes would turn half-typed prefixes into suggestions.
+
+Do not build a custom trie for a few thousand fixed items, such as country names. The client can hold the list and filter it locally.
+"""
 
 [[checks]]
 prompt = "Why store the top K completions at every trie node instead of computing them per request?"
-answer = "Finding the best completions under a short prefix like 'a' would mean visiting a huge subtree on every keystroke; precomputing top K per node makes each request a short walk plus a read, in microseconds."
+answer = "The best completions under a short prefix like 'a' would mean visiting a huge subtree on every keystroke. Precomputing top K per node makes each request a short walk plus a read, in microseconds."
 
 [[checks]]
 prompt = "How do you get trending searches into suggestions within minutes if the trie is rebuilt hourly?"
-answer = "Keep a small real-time layer (a sliding-window counter of recent queries in a stream or Redis) and blend its top results with the offline trie's at serving time."
+answer = "Keep a small real-time layer: a sliding-window counter of recent queries in a stream job or Redis. At serving time, blend its top results with the offline trie's."
 
 [[checks]]
 prompt = "Which requests are the most expensive for a trie without stored lists, and why does that matter for typeahead in particular?"
-answer = "The shortest prefixes: one or two letters have the largest subtrees (measured: about 134,000 nodes and 19 ms to rank under one letter, against 636 nodes at eight letters). Typeahead sends exactly those first, and every user types them, so the worst case is also the most common request."
+answer = "The shortest prefixes, because one or two letters have the largest subtrees. Measured: about 134,000 nodes and 19 ms to rank under one letter, against 636 nodes at eight letters. Typeahead sends exactly those first, and every user types them, so the worst case is also the most common request."
 
 [[checks]]
 prompt = "A trie of your query log has 2.4 million nodes, but only 389,000 of them branch or end a query. What does that suggest?"
-answer = "Most nodes sit in single-child chains spelling out the rest of one query. A radix (Patricia) tree merges each chain into one edge labelled with a string, keeping only the branching and terminal nodes, about a sixth here, with the same lookups. Storing query ids rather than strings in the top-K lists, or an FST that also shares suffixes, shrinks it further."
+answer = "Most nodes sit in single-child chains spelling out the rest of one query. A radix (Patricia) tree merges each chain into one edge labelled with a string. It keeps only the branching and terminal nodes, about a sixth here, with the same lookups. Storing query ids rather than strings in the top-K lists, or an FST that also shares suffixes, shrinks it further."
 
 [[checks]]
 prompt = "How would you shard a typeahead service whose trie no longer fits on one server?"
-answer = "By prefix ranges chosen from measured load, not one shard per first letter: traffic and query counts are skewed across letters. A small routing table maps prefix ranges to shards; each shard holds the subtrees for its range with their top-K lists, and popular short prefixes are also cached at the edge. If the trie fits, replicate it whole instead."
+answer = "By prefix ranges chosen from measured load, not one shard per first letter: traffic and query counts are skewed across letters. A small routing table maps prefix ranges to shards. Each shard holds the subtrees for its range with their top-K lists. Popular short prefixes are also cached at the edge. If the trie fits, replicate it whole instead."
 
 [[terms]]
 term = "Trie"
@@ -256,9 +299,21 @@ url = "https://doi.org/10.1145/321479.321481"
 note = "the radix tree"
 
 [[sources]]
+title = "Facebook Engineering: The life of a typeahead query (2010)"
+kind = "article"
+url = "https://engineering.fb.com/2010/05/17/web/the-life-of-a-typeahead-query/"
+note = "browser cache on focus, aggregators and leaf services, the 100 ms stutter"
+
+[[sources]]
 title = "Elasticsearch: completion suggester"
 kind = "docs"
 url = "https://www.elastic.co/guide/en/elasticsearch/reference/current/search-suggesters.html#completion-suggester"
+
+[[sources]]
+title = "Apache Lucene: the FST package"
+kind = "docs"
+url = "https://github.com/apache/lucene/tree/main/lucene/core/src/java/org/apache/lucene/util/fst"
+note = "finite-state transducers behind term dictionaries and suggesters"
 
 [[sources]]
 title = "PostgreSQL: operator classes and operator families (text_pattern_ops)"

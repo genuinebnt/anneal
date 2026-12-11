@@ -1,10 +1,10 @@
 title = "Dealing with contention"
 group = "pattern"
 order = 3
-minutes = 22
-lede = "Many users wanting the same thing at once: the last seat, the last item in stock, the same counter. Contention has two problems in a fixed order: first correctness (exactly one winner, no lost updates), then throughput (one hot row serialises everyone who touches it)."
+minutes = 20
+lede = "Many users want the same thing at once: the last seat, the last item in stock, one counter. Solve correctness first (exactly one winner, no lost updates), then throughput (one hot row serialises everyone who writes it). It comes up in every ticketing, booking, auction, flash-sale and inventory question."
 say = "Holding a seat is one conditional update, UPDATE … WHERE holder IS NULL OR held_until < now(), so the database picks one winner; the hold expires after ten minutes, payment confirms it, and a waiting room meters the rush when sales open."
-related = ["isolation-anomalies", "postgres", "leases-and-fencing", "dynamodb", "redis", "scaling-writes", "queues-and-streams"]
+related = ["isolation-anomalies", "postgres", "leases-and-fencing", "dynamodb", "redis", "scaling-writes", "queues-and-streams", "multi-step-processes"]
 
 summary = [
   "Read-then-write in the application **loses updates**; let the database decide in one statement.",
@@ -17,9 +17,9 @@ summary = [
 [[sections]]
 heading = "What goes wrong: the lost update"
 body = """
-The bug behind most contention questions is a **read-modify-write** done in the application: read the value, compute the new one, write it back. Two sessions that interleave both read the same old value, and one sale disappears.
+The bug behind most contention questions is a **read-modify-write** in the application: read the value, compute the new one, write it back. Two sessions that interleave read the same old value, and one sale disappears.
 
-Measured on Postgres 18 with two `psql` sessions running this script at the same time (one second of "work" between the read and the write):
+Measured on Postgres 18, two `psql` sessions running this at once (one second of "work" between read and write):
 
 ```sql title=read_modify_write.sql
 BEGIN;
@@ -37,23 +37,23 @@ B: wrote stock = 10 - 1
 stock after two sales: 9
 ```
 
-Two items were sold and the stock went down by one. Nothing failed and nothing was logged: the database did exactly what it was told. `BEGIN` did not help, because Postgres's default isolation level, **Read Committed**, lets each statement see the latest committed data and does not stop two transactions from reading the same row.
+Two sales, stock down by one, nothing logged. `BEGIN` does not help. Postgres's default level, **Read Committed**, lets each statement see the latest committed data. It does not stop two transactions reading the same row.
 
-There are five ways to make the database pick one winner, from the cheapest to the most general:
+Five ways to make the database pick one winner, cheapest first:
 
 | Tool | How | Waits or retries? | Fits |
 |---|---|---|---|
 | atomic conditional update | `UPDATE … SET stock = stock - 1 WHERE stock > 0` | the second writer waits a moment | counters, stock, claiming a free seat |
 | constraint | unique index, exclusion constraint | the loser gets an error | "at most one" rules: one booking per room and night |
 | pessimistic lock | `SELECT … FOR UPDATE`, then write | others wait | read, decide in code, write; hot items |
-| optimistic version check | `UPDATE … WHERE version = $read` | the loser retries | conflicts are rare; long edits; HTTP `If-Match` |
-| serializable isolation | `BEGIN ISOLATION LEVEL SERIALIZABLE` | the loser retries | many rows and rules too tangled to lock by hand |
+| optimistic version check | `UPDATE … WHERE version = $read` | the loser retries | rare conflicts; long edits; HTTP `If-Match` |
+| serializable isolation | `BEGIN ISOLATION LEVEL SERIALIZABLE` | the loser retries | rules over many rows, too tangled to lock by hand |
 """
 
 [[sections]]
 heading = "Getting one winner"
 body = """
-**Atomic conditional updates** come first because they need no extra round trip and no lock held across application code. The condition goes into the `WHERE` clause and the arithmetic into `SET`, so the read and the write are one statement:
+**Atomic conditional updates** come first. The condition goes in `WHERE` and the arithmetic in `SET`. Read and write become one statement, with no lock held across application code.
 
 ```sql title=claim.sql
 -- sell one if any are left
@@ -64,7 +64,7 @@ UPDATE seats SET holder = 'ben', held_until = now() + interval '10 minutes'
  WHERE id = 7 AND holder IS NULL;
 ```
 
-Why is the second one safe when two people click at the same moment? In Read Committed, an `UPDATE` that finds its row already changed by an uncommitted transaction **waits** for it; if that transaction commits, Postgres **re-evaluates the `WHERE` clause against the new version of the row** and updates only if it still matches. Measured with session A holding seat 7 (uncommitted, one second) while B tries the same seat:
+Why is the second safe when two people click at once? In Read Committed, an `UPDATE` that finds its row changed by an uncommitted transaction waits. When that transaction commits, Postgres re-evaluates the `WHERE` clause against the new row version. It updates only if the row still matches. Measured, with A holding seat 7 uncommitted for one second:
 
 ```text title=output
 A: committed
@@ -73,9 +73,9 @@ B: waited 0.68 s
 seat 7: ana
 ```
 
-B waited for A, saw that `holder IS NULL` no longer held, and changed nothing. The application reads the row count: 1 means it won, 0 means someone else did.
+The application reads the row count: 1 means it won, 0 means someone else did.
 
-**Constraints** let the database enforce a rule that spans rows. A unique index stops two rows claiming the same thing (`UNIQUE (event_id, seat_no)` on tickets). An **exclusion constraint** generalises it to overlaps, which is what room and calendar bookings need:
+**Constraints** enforce rules that span rows. A unique index stops two rows claiming one thing (`UNIQUE (event_id, seat_no)`). An **exclusion constraint** extends that to overlaps, which room and calendar bookings need:
 
 ```sql title=bookings.sql
 CREATE EXTENSION IF NOT EXISTS btree_gist;
@@ -95,15 +95,15 @@ ERROR:  conflicting key value violates exclusion constraint "bookings_room_durin
 DETAIL:  Key (room, during)=(12, ["2026-12-02 14:00:00+00","2026-12-04 11:00:00+00")) conflicts with existing key (room, during)=(12, ["2026-12-01 14:00:00+00","2026-12-03 11:00:00+00")).
 ```
 
-Ben's stay overlaps Ana's and is refused; Cy's starts the minute Ana's ends (the ranges are half-open, `[start, end)`) and is accepted. No application check, however careful, gives the same guarantee under concurrency.
+Ben overlaps Ana and is refused; Cy starts the minute Ana ends (ranges are half-open, `[start, end)`) and is accepted. No application-side check gives that guarantee under concurrency.
 
-When the decision needs more than a `WHERE` clause can say (a price computed in code, a call to another system between read and write), use a lock or a version check.
+Some decisions need more than a `WHERE` clause: a price computed in code, or a call to another system between read and write. For those, use a lock or a version check.
 """
 
 [[sections]]
 heading = "Pessimistic locking: lock, then decide"
 body = """
-`SELECT … FOR UPDATE` locks the rows it returns until the transaction ends. Anyone else who tries to update, delete or lock them waits. The same two-session sale, with the read changed to `FOR UPDATE`:
+`SELECT … FOR UPDATE` locks the returned rows until the transaction ends; anyone else who updates, deletes or locks them waits. The same two-session sale with `FOR UPDATE` on the read:
 
 ```text title=output
 A: read stock = 10 after waiting 0.02 s
@@ -113,9 +113,9 @@ B: wrote stock = 9 - 1
 stock after two sales: 8
 ```
 
-B waited for A's transaction and then read the committed 9. Correct, at the price of B's wait: under load, every buyer of the item queues behind the one holding it.
+Correct, at the price of B's wait: under load, every buyer of the item queues behind the holder.
 
-Postgres has four row-lock strengths. A plain `UPDATE` takes `FOR NO KEY UPDATE` unless it changes a key column that a foreign key can use; `DELETE` takes `FOR UPDATE`.
+Postgres has four row-lock strengths. A plain `UPDATE` takes `FOR NO KEY UPDATE` unless it changes a column with a unique index usable by a foreign key; `DELETE` takes `FOR UPDATE`.
 
 | Lock | Blocks | Use |
 |---|---|---|
@@ -124,7 +124,9 @@ Postgres has four row-lock strengths. A plain `UPDATE` takes `FOR NO KEY UPDATE`
 | `FOR SHARE` | updates, deletes and the two exclusive locks | "it must not change while I read" |
 | `FOR KEY SHARE` | deletes, key changes and `FOR UPDATE` | "it must keep existing" |
 
-**Do not wait forever.** By default a lock wait has no limit. Two options change that per statement or session:
+### Bound the wait
+
+A lock wait has no limit by default:
 
 ```sql title=bounded_waits.sql
 SELECT * FROM seats WHERE id = 7 FOR UPDATE NOWAIT;
@@ -135,25 +137,18 @@ SELECT * FROM seats WHERE id = 7 FOR UPDATE;
 -- ERROR:  canceling statement due to lock timeout
 ```
 
-**Deadlocks.** A locks seat 1 then wants seat 2; B locks seat 2 then wants seat 1. Neither can go on. Postgres checks for a cycle after a lock has waited `deadlock_timeout` (1 second by default) and aborts one of them:
+### Deadlocks
 
-```text title=output
-B: ERROR:  deadlock detected
-B: DETAIL:  Process 279 waits for ShareLock on transaction 833; blocked by process 272.
-B: Process 272 waits for ShareLock on transaction 834; blocked by process 279.
-A: A committed
-```
-
-The manual's advice is the standard one: acquire locks on several objects **in a consistent order** (lock seats in ascending id: `SELECT … WHERE id IN (1, 2) ORDER BY id FOR UPDATE`), and retry the transaction that was aborted.
+A locks seat 1 and wants seat 2; B locks seat 2 and wants seat 1. Postgres looks for a cycle once a lock has waited `deadlock_timeout` (1 second by default) and aborts one with `ERROR: deadlock detected`; the other commits. Prevent it by locking **in a consistent order** (`SELECT … WHERE id IN (1, 2) ORDER BY id FOR UPDATE`), and retry the aborted transaction.
 
 > [!WARNING]
-> A lock is held until the transaction ends. The Postgres manual calls it "a bad idea for applications to hold transactions open for long periods of time (e.g., while waiting for user input)". Never keep a transaction open across a payment page or a human decision.
+> A lock lasts until the transaction ends. The Postgres manual calls it "a bad idea for applications to hold transactions open for long periods of time (e.g., while waiting for user input)". Never keep a transaction open across a payment page.
 """
 
 [[sections]]
 heading = "Optimistic concurrency: check on write"
 body = """
-Optimistic concurrency control (Kung and Robinson, 1981) does not lock. It reads freely, and at write time checks that nothing changed in between; if something did, the write is rejected and the transaction starts again. The usual form is a **version column**:
+Optimistic concurrency control (Kung and Robinson, 1981) reads without locking. At write time it checks that nothing changed. If something did, the write is rejected and the transaction starts again. The usual form is a **version column**:
 
 ```sql title=versioned_update.sql
 SELECT stock, version FROM items WHERE id = 1;          -- stock 10, version 1
@@ -161,8 +156,6 @@ SELECT stock, version FROM items WHERE id = 1;          -- stock 10, version 1
 UPDATE items SET stock = 9, version = version + 1
  WHERE id = 1 AND version = 1;                          -- 1 row: you won; 0 rows: reread and retry
 ```
-
-Two sessions that both read version 1:
 
 ```text title=output
 A: read stock 10 at version 1
@@ -172,14 +165,26 @@ B: UPDATE 0
 stock 9, version 2
 ```
 
-The same idea appears everywhere under other names:
+### Check a version, not the value
 
-- **DynamoDB**: a `ConditionExpression` on the version attribute; a mismatch fails with `ConditionalCheckFailedException`, and the client rereads and retries.
-- **HTTP**: the server sends an `ETag`; the client updates with `If-Match: "<etag>"`, and a changed resource answers `412 Precondition Failed` instead of overwriting someone else's edit.
-- **CPUs**: compare-and-swap, the instruction lock-free data structures are built on.
+`WHERE stock = 10` still passes if stock went 10 → 9 → 10 after your read. You then overwrite a change you never saw: the ABA problem. A version that only increases cannot repeat.
 
-**Optimistic wins when conflicts are rare and loses when they are not.** A small simulation (16 threads, each selling 200 units, 200 µs of work between read and write, std Rust only) makes the difference concrete:
+The same idea appears elsewhere:
 
+- DynamoDB: a `ConditionExpression` on a version attribute; a mismatch fails with `ConditionalCheckFailedException`.
+- HTTP: `If-Match: "<etag>"`; a changed resource answers `412 Precondition Failed`.
+- CPUs: compare-and-swap.
+
+**Optimistic wins when conflicts are rare and loses when they are not.** Simulated with 16 threads each selling 200 units, 200 µs of work between read and write:
+
+```text title=output
+64 items: sold 3200, attempts 3255, 1.02 attempts per sale, 0.07 s
+1 item : sold 3200, attempts 41209, 12.88 attempts per sale, 0.92 s
+```
+
+Both are correct. On one hot item, each sale takes about 13 attempts and the run is 13 times slower. Each winner invalidates the work of the fifteen threads that read with it. The rule: **optimistic for many items and rare conflicts (editing a document, a profile), pessimistic or an atomic update for one hot item (the last tickets)**. Cap the retries and back off between them.
+
+:::deeper The simulation | 2 min
 ```rust title=occ.rs
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
@@ -241,29 +246,25 @@ fn main() {
 }
 ```
 
-```text title=output
-64 items: sold 3200, attempts 3255, 1.02 attempts per sale, 0.07 s
-1 item : sold 3200, attempts 41209, 12.88 attempts per sale, 0.92 s
-```
-
-A second run agreed to within 2%. Both are correct: 3,200 sold, none lost. Spread over 64 items, almost every attempt succeeds the first time. On one hot item, each sale takes about 13 attempts and the run is 13 times slower, because every winner invalidates the work of the fifteen threads that read alongside it. That is the rule for choosing: **optimistic for many items and rare conflicts (editing a document, updating a profile), pessimistic or an atomic update for one hot item (the last tickets)**. Always cap the retries and back off between them.
+Runs on other machines give 13 to 15 attempts per sale on the hot item, and about 1.0 on 64 items.
+:::
 """
 
 [[sections]]
 heading = "Isolation levels do part of it for you"
 body = """
-Stronger isolation levels turn some races into errors the application retries:
+Stronger isolation turns some races into errors the application retries:
 
-- **Repeatable Read**: a transaction that tries to update a row another transaction changed after its snapshot was taken gets `ERROR: could not serialize access due to concurrent update` instead of silently working on stale data. Measured: B in Repeatable Read, waiting on A's hold of seat 7, got exactly that error when A committed.
-- **Serializable**: Postgres also tracks reads, and aborts a transaction whose result could not have happened in any one-at-a-time order (`could not serialize access due to read/write dependencies among transactions`). It catches races no row lock covers, such as two doctors each checking "someone else is on call" and both going off call (write skew; see the isolation anomalies page).
+- Repeatable Read: updating a row another transaction changed after your snapshot fails with `could not serialize access due to concurrent update` instead of working on stale data. Measured: B in Repeatable Read, waiting on A's hold of seat 7, got that error when A committed.
+- Serializable: Postgres also tracks reads and aborts a transaction whose result matches no one-at-a-time order. It catches races no row lock covers. Two doctors each see "someone else is on call" and both go off call: write skew, on the isolation anomalies page.
 
-Both fail with SQLSTATE `40001`, and the manual is explicit that applications at these levels **must be prepared to retry** the whole transaction. A retry loop with a cap and a little jitter is part of the design, not an afterthought.
+Both fail with SQLSTATE `40001`, and the manual says applications at these levels **must be prepared to retry** the whole transaction. A capped retry loop with jitter is part of the design.
 """
 
 [[sections]]
 heading = "Many workers, many items: SKIP LOCKED"
 body = """
-Some contention is not about one item but about **any** item: workers taking jobs from a table, a booking service handing out any free seat in a section. With plain `FOR UPDATE`, every worker asks for "the first ready job" and they queue behind each other on the same row. `SKIP LOCKED` tells each worker to pass over rows another transaction has locked:
+Some contention is over **any** item: workers taking jobs from a table, a service handing out any free seat in a section. With plain `FOR UPDATE`, every worker asks for "the first ready job" and they queue on the same row. `SKIP LOCKED` passes over rows another transaction holds:
 
 ```sql title=claim_jobs.sql
 BEGIN;
@@ -277,24 +278,24 @@ UPDATE jobs SET status = 'done' WHERE id IN (…);
 COMMIT;
 ```
 
-Two workers running it at once, each holding its jobs for a second:
+Two workers at once, each holding its jobs for a second:
 
 | Clause | Worker A | Worker B |
 |---|---|---|
-| `FOR UPDATE` | jobs 1, 2 after 0.00 s | jobs 3, 4 after **0.81 s** (waited for A) |
-| `FOR UPDATE SKIP LOCKED` | jobs 1, 2 after 0.00 s | jobs 3, 4 after **0.01 s** |
+| `FOR UPDATE` | jobs 1, 2 after 0.00 s | jobs 3, 4 after 0.81 s (waited for A) |
+| `FOR UPDATE SKIP LOCKED` | jobs 1, 2 after 0.00 s | jobs 3, 4 after 0.01 s |
 
-The manual's own description is the right mental model: skipping locked rows "provides an inconsistent view of the data, so this is not suitable for general purpose work, but can be used to avoid lock contention with multiple consumers accessing a queue-like table." It is how Postgres-backed job queues let many workers pull from one table. The lock lasts only as long as the transaction, so a worker that crashes releases its jobs automatically; a job whose work outlives a transaction needs a `claimed_until` column instead, the same expiring hold as below.
+The manual warns that skipping locked rows gives "an inconsistent view of the data". So use it for a queue-like table, not for general reads. A crashed worker's transaction ends, so its jobs return automatically. Work that outlives a transaction needs a `claimed_until` column: the expiring hold below.
 """
 
 [[sections]]
 heading = "Holding, then confirming"
 body = """
-Checkout takes minutes: choose a seat, type card details, pass a bank's check. Holding a database lock for that long would block everyone and leak locks when browsers close. Instead, split the purchase into two short transactions with an **expiring hold** in between:
+Checkout takes minutes (choose a seat, type card details, pass the bank's check). A database lock held that long blocks everyone and leaks when browsers close. Split the purchase into two short transactions with an **expiring hold** between them:
 
-1. **Hold**: a conditional update that also treats an expired hold as free.
-2. **Confirm**: on payment, turn the hold into a sale only if it is still yours and still valid.
-3. **Expire**: nothing to do. A lapsed hold is simply ignored by the next claim; a periodic job can tidy the columns, but correctness does not depend on it.
+1. Hold: a conditional update that treats an expired hold as free.
+2. Confirm: on payment, turn the hold into a sale only if it is still yours and still valid.
+3. Expire: nothing to do; the next claim ignores a lapsed hold. A periodic tidy-up is optional, not needed for correctness.
 
 ```sql title=hold_confirm.sql
 -- 1. hold (one winner, even against an expired hold)
@@ -306,77 +307,127 @@ UPDATE seats SET sold_to = holder
  WHERE id = $seat AND holder = $user AND held_until > now() AND sold_to IS NULL;
 ```
 
-Measured: with seat 9 held by Ana until a minute ago, Ben's hold statement returned `UPDATE 1` and took it.
+Measured: with seat 9 held by Ana until a minute ago, Ben's hold returned `UPDATE 1` and took it.
 
-Two details make or break this:
+Two details decide whether it works:
 
-- **The payment and the confirm can disagree.** If the hold expires while the bank is slow, the confirm updates 0 rows after the card was charged. Either refund automatically, or extend the hold when payment starts (a short second hold) and size the window for the slowest payment you accept.
-- **Use the same idempotency key** for the payment and its retries, so a retried confirm cannot charge twice (see the resilience page).
+- Payment and confirm can disagree. If the hold expires while the bank is slow, the confirm updates 0 rows after the card was charged. Refund automatically, or extend the hold when payment starts and size the window for the slowest payment you accept.
+- One idempotency key for the payment and all its retries, so a retried confirm cannot charge twice (see resilience).
 
-A hold can also live in Redis (`SET hold:seat:9 ben NX PX 600000`), which is fast and expires on its own, but the final sale should still be a conditional write in the database of record.
+A hold can live in Redis (`SET hold:seat:9 ben NX PX 600000`), which is fast and expires by itself. The final sale is still a conditional write in the database of record.
 """
 
 [[sections]]
 heading = "Beyond one database: distributed locks"
 body = """
-When the thing being protected is not a row (a file in object storage, a call to a partner API, a cron job that must run on one machine only), a lock service is used: Redis `SET lock:job ana NX PX 30000`, a ZooKeeper or etcd lease, a DynamoDB conditional put.
+Sometimes the protected thing is not a row: a file in object storage, a partner API call, a cron job that must run on one machine. Then you use a lock service: Redis `SET lock:job ana NX PX 30000`, a ZooKeeper or etcd lease, a DynamoDB conditional put.
 
-Every such lock must **expire**, or a crashed holder keeps it forever. Expiry creates the hard case: the holder pauses (a long garbage-collection pause, a network stall) past the expiry, a second client takes the lock, and the first wakes up still believing it holds it. Both now write. The fix is a **fencing token**: the lock service hands out an increasing number with each grant, the protected resource remembers the highest number it has seen, and it rejects writes carrying a lower one. A Redis lock does not hand out such a token, which is one of the two objections in Martin Kleppmann's critique of using Redlock for correctness (the other is that its safety depends on timing assumptions); the leases and fencing page covers this in depth.
+Every such lock must **expire**, or a crashed holder keeps it forever. Expiry creates the hard case:
+
+1. The holder pauses (a GC pause, a network stall) past the expiry.
+2. A second client takes the lock.
+3. The first wakes up, still believing it holds the lock.
+4. Both write.
+
+The fix is a **fencing token**. Each grant carries an increasing number. The resource rejects any write whose number is lower than the highest it has seen. A Redis lock hands out no such token. That is one of Martin Kleppmann's two objections to Redlock; the other is that its safety depends on timing assumptions. See the leases and fencing page.
+
+**Two rows in two databases** (a transfer between accounts on different shards) have no shared lock or transaction. In order of preference:
+
+1. Put both rows on one shard: shard by the thing that must change atomically.
+2. Use a database that runs distributed transactions across its own shards.
+3. Run a saga with compensations (see multi-step processes).
 
 > [!TIP]
-> Prefer not to need a distributed lock: make the protected operation a conditional write on the data itself, or give each resource a single owner (one partition, one worker) so there is nothing to race.
+> Prefer not to need a distributed lock. Make the operation a conditional write on the data itself. Or give each resource a single owner (one partition, one worker), so there is nothing to race.
 """
 
 [[sections]]
 heading = "Hot rows: why one item caps throughput"
 body = """
-Correct is not the same as fast. Every write to a row must wait for the previous writer's transaction to end, so a single row can take at most about **1 ÷ (time each writer holds its lock)** writes a second, however many servers and connections you add.
+Each write to a row waits for the previous writer's transaction to end. So one row takes at most about 1 ÷ (lock-hold time) writes a second, however many servers you add.
 
-Measured with `pgbench` on Postgres 18 (16 clients, 4 vCPUs, ten seconds each), incrementing one counter row against spreading the same work over 64 rows:
+Measured with `pgbench` on Postgres 18 (16 clients, 4 vCPUs, ten seconds each), one counter row against the same work spread over 64 rows:
 
 | Transaction | One hot row | 64 rows | Ratio |
 |---|---|---|---|
 | a single `UPDATE … SET n = n + 1` | 1,104 per second, 14.5 ms average | 3,991 per second, 4.0 ms | 3.6× |
-| `UPDATE`, then 2 ms of work, then `COMMIT` | **273** per second, 58.6 ms average | 3,076 per second, 5.2 ms | 11× |
+| `UPDATE`, then 2 ms of work, then `COMMIT` | 273 per second, 58.6 ms average | 3,076 per second, 5.2 ms | 11× |
 | the same, one client | 235 per second, 4.3 ms | | |
 
-The hot row with 2 ms of work holds its lock about 3.7 ms per transaction, and 1 ÷ 3.7 ms ≈ 270: sixteen clients get barely more than one. Latency, meanwhile, rises fourteenfold as they queue. The numbers are from a small container and will differ on real hardware; the ratios are the point.
+With 2 ms of work the lock is held about 3.7 ms, and 1 ÷ 3.7 ms ≈ 270. Sixteen clients get barely more than one, and latency rises fourteenfold. Absolute numbers depend on hardware; the ratios are the point.
 
 The ways out:
 
-1. **Hold the lock for less time**: do every slow thing (validation, pricing, calls to other services) before the transaction, and make the write one statement at the end. Moving 2 ms of work out of the lock is the difference between the second row of the table and the first.
-2. **Split the item**: sell a concert's 10,000 tickets from 20 stock buckets of 500 (a buyer picks a bucket at random and falls back to another when it is empty), or count likes in 16 sub-counters summed on read. Each bucket is its own row, so the cap multiplies.
-3. **Queue the writers**: send all requests for one item to one partition of a log, consumed by one worker that applies them in order, in batches. There is no lock contention because there is no concurrency on the item; the price is that the user gets "pending" and a result shortly after.
-4. **Aggregate before writing**: buffer increments in memory or a stream and apply `+137` once a second instead of 137 separate `+1`s (see scaling writes).
+1. Hold the lock for less time. Do validation, pricing and calls to other services before the transaction. Make the write one statement at the end, and row 2 of the table becomes row 1.
+2. Split the item. Sell 10,000 tickets from 20 buckets of 500; a buyer picks one at random and falls back when it is empty. Or count likes in 16 sub-counters summed on read. The cap multiplies by the number of rows.
+3. Queue the writers: route all requests for one item to one log partition, consumed by one worker in order and in batches. Nothing runs concurrently, so nothing waits on a lock; the user sees "pending" until the worker confirms.
+4. Aggregate before writing: apply `+137` once a second instead of 137 `+1`s (see scaling writes).
 """
 
 [[sections]]
 heading = "When everyone arrives at once"
 body = """
-A ticket sale opening, a sneaker drop, a flash sale: demand arrives in the same second, many times over what the booking path can serve. Splitting rows and shortening locks help the database; something must also protect the whole path.
+A ticket sale opening or a flash sale brings many times what the booking path can serve, in the same second. Protect the whole path, not only the rows:
 
-- **A virtual waiting room** in front: arrivals get a place in a queue and are let through at a rate the system can serve. Cloudflare's Waiting Room, for example, is configured with a target of **total active users** and a cap on **new users per minute**; users beyond those wait on a holding page, and a user already admitted stays in until their session expires. The booking service never sees more than it was sized for, and the order of admission is fair.
-- **Pre-split inventory** per shard or per bucket, as above, so the rush spreads across many rows.
-- **Rate limits per user and per IP**, so bots cannot take every hold.
-- **Short holds** (a few minutes), so abandoned holds return stock quickly.
-- **Degrade, do not fall over**: show "sold out in this section" from a cached count rather than letting every page view query the stock row.
+- A virtual waiting room admits users at a rate the system can serve. Cloudflare's Waiting Room, for example, caps total active users and new users per minute. The rest wait on a holding page, in order. The booking service never sees more than it was sized for.
+- Pre-split inventory into buckets, as above.
+- Rate limits per user and per IP, so bots cannot take every hold.
+- Short holds (a few minutes), so abandoned holds return stock quickly.
+- Serve availability from a cache ("sold out in this section"), so page views never query the stock row.
 
 :::steps A flash sale meets a waiting room
 - 10:00:00 | 500,000 users arrive | Every one would hit the stock rows at the same second.
-- waiting room | admits 2,000 a minute | The rest see their place in the queue; nobody is turned away by an error.
+- waiting room | admits 2,000 a minute | The rest see their place in the queue; nobody gets an error.
 - booking path | conditional updates on 20 buckets | Each admitted user holds a ticket in one short statement.
-- payment | confirm or let the hold lapse | Unpaid holds expire after five minutes and the tickets go back on sale.
+- payment | confirm or let the hold lapse | Unpaid holds expire after five minutes and go back on sale.
 :::
+"""
+
+[[sections]]
+heading = "Simpler first, and what fails"
+body = """
+Start with the simplest tool that gives one winner, and move on only at its revisit point.
+
+| Start with | Enough until (revisit point) | Then |
+|---|---|---|
+| one conditional `UPDATE` in the database of record | one item's row nears 1 ÷ lock-hold time (about 1,100 updates a second measured) | split the item into buckets, or queue its writers |
+| a row lock (`FOR UPDATE`) | locks must be held across a call to another system or a person | an expiring hold, then confirm |
+| no waiting room | on-sale arrivals exceed the booking path's measured rate | a waiting room admitting at that rate |
+| no distributed lock | the protected thing is not a row (a file, a partner API, a cron job) | a lease with a fencing token |
+
+| Failure | What happens | Handling |
+|---|---|---|
+| payment completes after the hold expired | the confirm updates 0 rows, but the card was charged | refund automatically, or extend the hold when payment starts |
+| a lock holder pauses past its expiry | two clients write the same resource | fencing tokens; the storage rejects the older token |
+| bots take every hold at on-sale | real fans see "sold out" and the hot rows saturate | per-user limits, a waiting room, verified registration |
+
+> [!ASIDE]
+> Ticketmaster's Taylor Swift Eras Tour presale (15 November 2022) had 3.5 million registered fans. About 1.5 million got codes and 2 million were waitlisted. The site took 3.5 billion system requests, four times its previous peak, driven by bots and fans without codes. Sales were slowed and paused, and about 15% of interactions hit errors. Failed passcode checks made some fans lose tickets already in their carts.
 """
 
 [[sections]]
 heading = "In the interview"
 body = """
-1. Name the **race** (two buyers, the last seat) and say that a read-then-write in the application loses updates.
-2. Give the **one-statement fix** first: a conditional update, or a constraint for "at most one".
-3. Say when you would **lock** (`FOR UPDATE`, hot item, short transaction, locks in a consistent order) and when you would **check a version** (rare conflicts, long edits), and that the loser retries with a cap.
-4. Separate **hold** from **confirm**, with an expiry, and never keep a transaction open across the user's think time.
-5. Do the **throughput arithmetic** for the hottest item (1 ÷ lock-hold time) and say how you would split it, queue it or put a waiting room in front.
+Raise contention as soon as two users can want the same seat, item or counter.
+
+1. Name the race (two buyers, the last seat) and say that read-then-write in the application loses updates.
+2. Give the one-statement fix first: a conditional update, or a constraint for "at most one".
+3. Say when you would lock (hot item, short transaction, consistent lock order). Say when you would check a version (rare conflicts, long edits). The loser retries, with a cap.
+4. Separate hold from confirm, with an expiry; no transaction open across think time.
+5. Do the throughput arithmetic for the hottest item (1 ÷ lock-hold time). Then split it, queue it, or meter it with a waiting room.
+
+> [!WARNING]
+> Common mistakes: a Redis lock or Kafka where one conditional `UPDATE` would do. A lock held across a payment call. A distributed lock without a fencing token. Optimistic retries on the one hot item. "We'll use serializable" with no retry loop.
+
+Do not reach for locks or queues when each user changes only their own rows.
+
+Probes you should expect:
+
+- "Two users click the last seat in the same millisecond?" The conditional `UPDATE` waits, re-checks, and the loser sees 0 rows.
+- "Payment takes longer than the hold?" Extend the hold when payment starts, or refund when the confirm updates 0 rows.
+- "One concert gets 500,000 buyers at 10:00?" A waiting room admits at the booking path's rate, and stock is split into buckets.
+
+A mid-level answer gets exactly one winner. A senior answer adds the expiring hold, the hot-row arithmetic and the failure cases. A staff answer sizes the on-sale rush end to end, from waiting room to buckets.
 
 > [!INTERVIEW]
 > "Seat holds are UPDATE seats SET holder = $me, held_until = now() + 10 min WHERE id = $s AND (holder IS NULL OR held_until < now()). One row changed means you have it. Payment confirms with the same condition plus holder = $me, under an idempotency key. At on-sale we put a waiting room in front and admit at the rate the booking service handles."
@@ -413,6 +464,10 @@ answer = "Each held the row the other wanted, so neither could proceed; Postgres
 [[checks]]
 prompt = "A Redis lock with a 30-second expiry protects writes to a file. Client A stalls for 40 seconds mid-write, client B takes the lock and writes, then A resumes and writes too. What should have stopped A?"
 answer = "A fencing token: the lock service hands out an increasing number with each grant, and the storage rejects any write carrying a number lower than the highest it has seen. A's token is older than B's, so its late write is refused. An expiry alone cannot stop it, because A does not know its lock has lapsed."
+
+[[checks]]
+prompt = "An optimistic update is written as UPDATE items SET stock = $new WHERE id = 1 AND stock = $read. Why can it overwrite a change it never saw, and what should the condition be?"
+answer = "If the stock goes 10 to 9 and back to 10 between the read and the write (a sale and a cancellation), the condition still matches and the write applies on top of changes it never saw: the ABA problem. Compare a version column that only increases (WHERE version = $read, SET version = version + 1), or, for plain arithmetic, write SET stock = stock - 1 WHERE stock > 0 so no read value is needed at all."
 
 [[terms]]
 term = "Lost update"
@@ -537,7 +592,18 @@ kind = "docs"
 url = "https://developers.cloudflare.com/waiting-room/reference/configuration-settings/"
 note = "total active users, new users per minute, session duration"
 
+[[sources]]
+title = "Taylor Swift | The Eras Tour Onsale Explained (Ticketmaster, 2022)"
+kind = "article"
+url = "https://business.ticketmaster.com/press-release/taylor-swift-the-eras-tour-onsale-explained/"
+note = "3.5 million registrations, 1.5 million codes, 3.5 billion system requests, four times the previous peak"
+
 [[figures]]
 name = "lock-vs-version"
 after = "Optimistic concurrency: check on write"
 caption = "With a lock, B waits and then reads A's result; with a version check, B's write matches no row, so it rereads and retries."
+
+[[figures]]
+name = "fencing-token"
+after = "Beyond one database: distributed locks"
+caption = "A paused holder wakes with an old token; storage rejects its late write."

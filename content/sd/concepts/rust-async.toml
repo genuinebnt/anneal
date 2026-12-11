@@ -1,8 +1,8 @@
 title = "Async Rust architecture"
 group = "rust"
 order = 2
-minutes = 22
-lede = "How a Tokio service is built and what interviewers probe: futures, tasks and the runtime, never blocking the executor, which lock to use, channels for ownership and backpressure, actors, cancellation, and shutting down cleanly. Every program on this page was run with Tokio 1.54."
+minutes = 20
+lede = "Every Rust backend round probes async code, and most bugs it hides stall the runtime: on this page one blocking call makes a 10 ms timer 192 ms late. The page covers futures and tasks, the runtime, blocking, locks, channels, bounded fan-out, actors, cancellation and shutdown. Every program was compiled and run with Tokio 1.54."
 say = "Each connection is a task; CPU-heavy parsing goes to spawn_blocking; shared state is an Arc<Mutex> held only between awaits, or an actor owning the state behind an mpsc channel; bounded channels give backpressure."
 related = ["rust-design-patterns", "queues-and-streams", "concurrency-primitives", "resilience"]
 
@@ -17,28 +17,33 @@ summary = [
 [[sections]]
 heading = "Futures and tasks"
 body = """
-An `async fn` compiles to a state machine that implements `Future`: a type with one method, `poll`, which either returns `Ready(value)` or `Pending` after arranging (through a `Waker`) to be polled again when it can make progress. Futures are **lazy**: calling an `async fn` builds the state machine and runs none of its body until something polls it.
+An `async fn` compiles to a state machine implementing `Future`. Its one method, `poll`, returns `Ready(value)`, or `Pending` after registering a `Waker` to be polled again. Futures are **lazy**: calling an `async fn` runs none of its body until something polls it.
 
-- `.await` inside an async block polls the inner future and, if it is pending, returns `Pending` up the chain; the whole task is then parked until a waker fires.
-- A **task** is a top-level future handed to the runtime with `tokio::spawn`; the runtime polls it whenever it is woken. Thousands of tasks share a few threads because a parked task costs only its state machine's memory.
-- `tokio::spawn` requires the future to be `Send + 'static`: the multi-threaded scheduler may move a task to another thread at any `.await`, so everything it holds across an `.await` must be `Send`, and it may outlive the caller, so it cannot borrow from it.
-- Dropping a `JoinHandle` does **not** stop the task: Tokio's documentation says the handle *detaches* it, and it keeps running. Use `abort()`, a cancellation token, or a `JoinSet` (which aborts its tasks when dropped) to stop tasks you started.
+- `.await` polls the inner future. If it is pending, the whole task returns `Pending` and parks until a waker fires.
+- A task is a top-level future handed to the runtime with `tokio::spawn`. A parked task costs only its state machine's memory, so thousands share a few threads.
+- `tokio::spawn` needs `Send + 'static`. The multi-threaded scheduler may move a task to another thread at any `.await`, so what it holds across an `.await` must be `Send`. The task may outlive its caller, so it cannot borrow from it.
+- Dropping a `JoinHandle` does not stop the task. Tokio's documentation says the handle *detaches* it. Use `abort()`, a cancellation token, or a `JoinSet` (which aborts its tasks when dropped).
 """
 
 [[sections]]
 heading = "The runtime"
 body = """
-Tokio's default runtime (`#[tokio::main]`) is **multi-threaded**: one worker thread per CPU core by default, each with a local queue of ready tasks, and idle workers **steal** tasks from busy ones. `#[tokio::main(flavor = "current_thread")]` runs every task on one thread, which suits tests, small tools and code with `!Send` state.
+The runtime has four parts worth knowing, with these defaults.
 
-Scheduling is **cooperative**: a task runs until it returns `Pending` at an `.await`; nothing preempts it. To stop one task that is always ready (a loop over a busy channel) from starving the others, Tokio gives each task a budget of operations on Tokio resources (128 in Tokio 1.54) and makes them report "not ready" once it is spent, so the task yields. That only helps at `.await`s on Tokio's own types: a loop that never awaits is never interrupted.
+| Piece | Default | Notes |
+|---|---|---|
+| `#[tokio::main]` | multi-threaded: one worker per CPU core | each worker has a local queue; idle workers steal tasks from busy ones |
+| `flavor = "current_thread"` | every task on one thread | tests, small tools, `!Send` state |
+| coop budget | 128 operations on Tokio resources per task turn | then Tokio resources report "not ready" so the task yields |
+| blocking pool | up to 512 threads (`max_blocking_threads`), started on demand | idle threads exit after 10 seconds |
 
-Next to the workers, a separate **blocking pool** runs closures passed to `spawn_blocking`: threads are started on demand, up to 512 by default (`max_blocking_threads`), and exit when idle.
+Scheduling is **cooperative**: a task runs until it returns `Pending` at an `.await`, and nothing preempts it. The coop budget stops a task that is always ready (a loop over a busy channel) from starving others. It only acts at `.await`s on Tokio's own types: a loop that never awaits is never interrupted.
 """
 
 [[sections]]
 heading = "Never block the executor"
 body = """
-A blocking call (a file read with `std::fs`, a long computation, `std::thread::sleep`, a synchronous database driver, a `std` lock held by a slow thread) keeps a worker thread busy without returning to the runtime, and **every task scheduled on that worker stalls**. To see it, a task that wants to run every 10 ms shares a one-thread runtime with a job that needs 200 ms:
+A blocking call keeps a worker thread busy without returning to the runtime, and **every task on that worker stalls**. Examples: `std::fs` reads, long computations, `std::thread::sleep`, a synchronous database driver, a `std` lock held by a slow thread. Here a task that wants to run every 10 ms shares a one-thread runtime with a 200 ms job:
 
 ```rust title=blocking.rs hl=29,32,36
 use std::time::{Duration, Instant};
@@ -88,27 +93,33 @@ tokio::time::sleep(200 ms) inside a task     worst tick late by   3.6 ms
 std::thread::sleep(200 ms) in spawn_blocking worst tick late by   2.3 ms
 ```
 
-On the multi-threaded runtime the damage is the same per worker: with 4 workers, four slow blocking calls freeze the whole service, and its timeouts, health checks and heartbeats with it.
+On the multi-threaded runtime the damage is per worker. With 4 workers, four slow blocking calls freeze the whole service, including its timeouts, health checks and heartbeats.
 
-- **CPU-bound work**: `spawn_blocking`, or a dedicated pool (rayon) for heavy parallel computation; or split it into pieces with `tokio::task::yield_now().await` between them.
-- **Blocking I/O**: use async I/O (`tokio::fs`, `tokio::net`, an async database driver), or wrap the blocking call in `spawn_blocking`.
-- **Rule of thumb**: if a step between two `.await`s can take more than a moment (milliseconds, not microseconds), it does not belong on a worker thread.
+| Work | Where it goes |
+|---|---|
+| CPU-bound, short | `spawn_blocking`, or split it with `tokio::task::yield_now().await` between pieces |
+| CPU-bound, heavy and parallel | a dedicated pool such as rayon, with the result sent back over a `oneshot` |
+| blocking I/O | async I/O (`tokio::fs`, `tokio::net`, an async driver), or `spawn_blocking` |
+
+Rule of thumb: a step between two `.await`s that can take milliseconds, not microseconds, does not belong on a worker thread. A `spawn_blocking` closure cannot be aborted once it starts running, so give long blocking work its own way to stop.
 """
 
 [[sections]]
 heading = "Which lock"
 body = """
+Choose the lock by whether you hold it across an `.await`.
+
 | Situation | Use |
 |---|---|
 | short critical section, no `.await` inside | `std::sync::Mutex` (faster), scoped so the guard drops before any await |
 | must hold across an `.await` | `tokio::sync::Mutex` |
 | many readers, few writers | `RwLock` (std or tokio by the same rule) |
 | a counter or flag | atomics |
-| complex state many tasks change | an **actor**: one task owns the state, others send it messages over `mpsc` |
+| complex state many tasks change | an actor: one task owns the state; others send it messages over `mpsc` |
 
-Tokio's own documentation says that, contrary to popular belief, the ordinary `std::sync::Mutex` is fine and often preferred in async code; the async mutex exists to be held **across** an `.await` and costs more, and its main use is shared access to an I/O resource such as a connection, for which a task owning the resource is often better still. A common shape is a struct that wraps `Arc<Mutex<…>>` and offers non-async methods that lock inside.
+Tokio's documentation calls the standard library's `Mutex` "ok and often preferred" in asynchronous code, "contrary to popular belief". The async mutex exists to be held **across** an `.await`, and costs more. Its main use is shared access to an I/O resource such as a connection, where a task owning the resource is often better still. A common shape: a struct wrapping `Arc<Mutex<…>>` with non-async methods that lock inside.
 
-Holding a std `MutexGuard` across an `.await` is caught at compile time when the task is spawned, because the guard is not `Send` (an excerpt of the error from Rust 1.97 with Tokio 1.54):
+Holding a std `MutexGuard` across an `.await` fails to compile when the task is spawned, because the guard is not `Send` (excerpt, Rust 1.98, Tokio 1.54):
 
 ```text title=compiler-output
 error: future cannot be sent between threads safely
@@ -128,7 +139,7 @@ note: future is not `Send` as this value is used across an await
     |                                                       ^^^^^ await occurs here, with `mut n` maybe used later
 ```
 
-The fix is to scope the guard so it is dropped before the next `.await`:
+The fix: scope the guard so it drops before the next `.await`.
 
 ```rust title=fixed.rs hl=10-13
 use std::sync::{Arc, Mutex};
@@ -152,12 +163,14 @@ async fn main() {
 }
 ```
 
-`Rc` and `RefCell` are not `Send` (or not `Sync`) either, so they cannot live across an `.await` in a spawned task; use `Arc` and a lock, or keep the state in one task.
+The same check catches other `!Send` values held across an `.await`. An `Rc` is not `Send`. A `RefCell` the task owns is fine, but its `borrow_mut()` guard (`RefMut`) is not `Send`: checked, it fails with the same error. Use `Arc` and a lock, or keep the state inside one task.
 """
 
 [[sections]]
 heading = "Channels and backpressure"
 body = """
+Tokio offers four channel shapes, each for one job.
+
 | Channel | Shape | Use |
 |---|---|---|
 | `mpsc` | many senders, one receiver, bounded or unbounded | work queues, an actor's inbox |
@@ -165,14 +178,75 @@ body = """
 | `broadcast` | every receiver gets every value; slow receivers lose old ones | events to many listeners |
 | `watch` | receivers see only the latest value | configuration, state ("shutting down") |
 
-A **bounded** channel makes `send` wait when the queue is full: a fast producer slows to the consumer's pace. That is **backpressure**, and it travels upstream: the producer stops reading its socket, TCP's window fills, and the client slows down. An **unbounded** channel never waits, so a consumer that falls behind turns into a queue that grows until memory runs out. Default to bounded; size the bound from how much work you are willing to hold in memory.
+A **bounded** channel makes `send` wait when full, so a fast producer slows to the consumer's pace. That **backpressure** travels upstream: the producer stops reading its socket, TCP's window fills, the client slows. An **unbounded** channel never waits, so a consumer that falls behind becomes a queue that grows until memory runs out. Default to bounded, sized by how much work you will hold in memory.
+
+### Bounded fan-out
+
+"Call 20 services, at most 4 at a time" is a `Semaphore` plus a `JoinSet`:
+
+```rust title=fanout.rs hl=15,17,20
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+
+use tokio::sync::Semaphore;
+use tokio::task::JoinSet;
+
+/// Stands in for a call to another service that takes 100 ms.
+async fn fetch(id: u32) -> u32 {
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    id * 10
+}
+
+#[tokio::main]
+async fn main() {
+    let limit = Arc::new(Semaphore::new(4)); // at most 4 calls in flight
+    let mut set = JoinSet::new();
+    let start = Instant::now();
+    for id in 0..20 {
+        let permit = Arc::clone(&limit).acquire_owned().await.unwrap(); // waits while 4 are running
+        set.spawn(async move {
+            let r = fetch(id).await;
+            drop(permit); // frees a slot for the next call
+            r
+        });
+    }
+    let mut sum = 0;
+    while let Some(r) = set.join_next().await {
+        sum += r.unwrap();
+    }
+    println!("20 calls, 4 at a time: sum {sum} in {:?}", start.elapsed());
+}
+```
+
+```text title=output
+20 calls, 4 at a time: sum 1900 in 510.295459ms
+```
+
+Twenty 100 ms calls, four at a time, take five rounds: about 500 ms. Acquiring the permit **before** spawning also bounds the number of tasks, not only the calls. Dropping the `JoinSet` aborts whatever is still running.
 """
 
 [[sections]]
 heading = "Actors"
 body = """
-An **actor** is a task that owns some state and serves messages from a channel; the rest of the program holds a cloneable **handle** that sends messages. No lock exists because only one task touches the state, and the bounded inbox gives backpressure for free. Requests that need an answer carry a `oneshot` sender for the reply. This is the shape Alice Ryhl (a Tokio maintainer) describes in "Actors with Tokio".
+An **actor** is a task that owns some state and serves messages from a channel. The rest of the program holds a cloneable **handle** that sends messages. No lock exists, because only one task touches the state; the bounded inbox gives backpressure for free. A request that needs an answer carries a `oneshot` sender for the reply. This is the shape Alice Ryhl, a Tokio maintainer, describes in "Actors with Tokio".
 
+The program below runs a counter actor with an inbox of 8, then three workers shut down by a token:
+
+```text title=output
+50 sends took 88.615026ms: the sender waited for the actor
+clicks = 50
+worker 1: stopped cleanly after 10 jobs
+worker 2: stopped cleanly after 10 jobs
+worker 0: stopped cleanly after 10 jobs
+jobs = 30
+actor: every handle dropped, 2 keys, stopping
+```
+
+- Backpressure: 50 sends into a queue of 8, served at about 1 ms each, took 89 ms. The sender waited whenever the queue was full instead of piling messages up.
+- Shutdown: the workers finish their current job when the token is cancelled; the tracker waits for them.
+- The actor stops by itself when the last handle is dropped: `recv()` then returns `None`.
+
+:::deeper The actor program | 3 min
 ```rust title=actor.rs hl=15-27,33-43
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
@@ -263,31 +337,26 @@ async fn main() {
 }
 ```
 
-```text title=output
-50 sends took 88.615026ms: the sender waited for the actor
-clicks = 50
-worker 1: stopped cleanly after 10 jobs
-worker 2: stopped cleanly after 10 jobs
-worker 0: stopped cleanly after 10 jobs
-jobs = 30
-actor: every handle dropped, 2 keys, stopping
-```
-
-The first part shows backpressure: 50 sends into a queue of 8, served at about 1 ms each, took 89 ms (90 ms in another run), because the sender waited whenever the queue was full instead of piling messages up. The actor stops by itself when the **last handle is dropped**: `recv()` then returns `None`.
+Timings vary between runs and machines: another run took 93 ms and 27 jobs.
+:::
 """
 
 [[sections]]
 heading = "Cancellation"
 body = """
-Cancelling a future in Rust means **dropping** it: it simply stops at the `.await` where it was parked, and its destructors run. Several things drop futures for you:
+Cancelling a future means **dropping** it. It stops at the `.await` where it was parked, and its destructors run. Several things drop futures for you:
 
-- `tokio::time::timeout(d, fut)` drops `fut` if `d` passes first;
-- `tokio::select!` drops every branch that did not finish first;
+- `tokio::time::timeout(d, fut)` drops `fut` if `d` passes first.
+- `tokio::select!` drops every branch that did not finish first.
 - `JoinHandle::abort()` and dropping a `JoinSet` cancel tasks.
 
-So any `.await` is a point where a function may stop forever. A function is **cancellation safe** if stopping at any of its `.await`s loses nothing. Tokio's documentation lists `mpsc::Receiver::recv`, `broadcast::Receiver::recv`, `TcpListener::accept` and `AsyncReadExt::read` as cancellation safe, and `read_exact`, `read_to_end` and `write_all` as **not**: they may have consumed or written part of the data when dropped. It also lists `Mutex::lock`, `RwLock` locks, `Semaphore::acquire` and `Notify::notified` as not cancellation safe because a cancelled call loses its place in the fair queue.
+So any `.await` is a point where a function may stop forever. A function is **cancellation safe** if stopping at any `.await` loses nothing. Tokio's `select!` documentation lists them:
 
-In a `select!` loop, use cancellation-safe operations in the racing branches, and do non-safe work (a multi-step write, a transaction) inside the branch **body**, which runs to completion once chosen.
+| Cancellation safe | Not safe: may lose data | Not safe: loses its place in a fair queue |
+|---|---|---|
+| `mpsc::Receiver::recv`, `broadcast::Receiver::recv`, `watch::Receiver::changed`, `TcpListener::accept`, `AsyncReadExt::read`, `AsyncWriteExt::write`, `StreamExt::next` | `read_exact`, `read_to_end`, `read_to_string`, `write_all` | `Mutex::lock`, `RwLock::read` and `write`, `Semaphore::acquire`, `Notify::notified` |
+
+In a `select!` loop, race only cancellation-safe operations. Do non-safe work (a multi-step write, a transaction) in the chosen branch's **body**, which runs to completion.
 """
 
 [[sections]]
@@ -295,24 +364,40 @@ heading = "Graceful shutdown"
 body = """
 Tokio's guide splits it into three parts:
 
-1. **Notice** that it is time: usually `tokio::signal::ctrl_c()` (SIGINT) or SIGTERM from the orchestrator; or an internal error sent over a channel.
-2. **Tell every task**: a `CancellationToken` (from `tokio-util`) that tasks watch in a `select!`, or a `watch` channel. Tasks stop taking new work and finish what they hold.
-3. **Wait for them**: a `TaskTracker` or `JoinSet`, with a deadline (`timeout`) after which the process exits anyway.
+1. Notice it is time: `tokio::signal::ctrl_c()` (SIGINT), SIGTERM from the orchestrator, or an internal error sent over a channel.
+2. Tell every task: a `CancellationToken` (from `tokio-util`) watched in a `select!`, or a `watch` channel. Tasks stop taking new work and finish what they hold.
+3. Wait for them: a `TaskTracker` or `JoinSet`, with a deadline (`timeout`) after which the process exits anyway.
 
-In the actor program above, three workers stop on the token's signal after finishing their current job, the tracker waits for them, and then dropping the last handle stops the actor. In a server the order is: stop accepting connections, let in-flight requests finish, flush queued work (or hand it back to a durable queue), close connections to databases, exit. The deadline should be shorter than the orchestrator's grace period (Kubernetes sends SIGKILL 30 seconds after SIGTERM by default), so the process ends on its own terms.
+In a server the order is:
+
+:::steps Shutting down a server on SIGTERM
+- orchestrator | sends SIGTERM | Kubernetes then waits its grace period, 30 seconds by default, before SIGKILL.
+- server | stops accepting connections | The listener's task sees the token and exits; health checks start failing.
+- handlers | finish in-flight requests | Each checks the token between units of work.
+- workers | flush or hand back queued work | Unfinished jobs go back to a durable queue, not into the void.
+- server | closes database pools, exits | Inside a deadline shorter than the grace period, so it ends on its own terms.
+:::
 """
 
 [[sections]]
 heading = "In the interview"
 body = """
-1. **Tasks**: one per connection or request; name what runs in `spawn_blocking`.
-2. **Shared state**: `Arc<Mutex<…>>` with the guard never held across an `.await`, or an actor; say which and why.
-3. **Channels**: bounded everywhere, and what happens when one is full (wait, drop, or reject with 429/503).
-4. **Timeouts** on every external call, and what is cancellation safe in your `select!` loops.
-5. **Shutdown**: signal, token, tracker, deadline.
+Expect async questions in any Rust backend round.
+
+1. Tasks: one per connection or request; name what runs in `spawn_blocking`.
+2. Shared state: `Arc<Mutex<…>>` with the guard never held across an `.await`, or an actor; say which and why.
+3. Channels: bounded everywhere, and what happens when one is full (wait, drop, or reject with 429/503).
+4. Concurrency limits: a `Semaphore` around fan-out to other services.
+5. Timeouts on every external call, and what is cancellation safe in your `select!` loops.
+6. Shutdown: signal, token, tracker, deadline.
+
+> [!WARNING]
+> "Is this async code correct?" questions usually hide one of three bugs. A blocking call on a worker thread. A std guard held across an `.await`. An unbounded channel or unbounded `tokio::spawn` in a loop. Look for those first.
+
+Do not use async for CPU-bound batch work; plain threads or rayon fit better.
 
 > [!INTERVIEW]
-> "Is this async code correct?" questions usually hide one of three bugs: a blocking call on a worker, a std guard held across an `.await`, or an unbounded channel. Look for those first.
+> The probe that separates levels: "your service's p99 jumps while CPU is low; what do you check?" A mid-level answer finds a blocking call. A senior answer adds how to find it (Tokio's runtime metrics or tokio-console showing long polls) and moves it to `spawn_blocking`. A staff answer also bounds the blocking pool's queue and asks what else shares those threads.
 """
 
 [[checks]]
@@ -338,6 +423,10 @@ answer = "read_exact is not cancellation safe: if the shutdown branch wins, the 
 [[checks]]
 prompt = "Why does tokio::spawn require the future to be Send and 'static?"
 answer = "On the multi-threaded runtime a task can be moved to another worker thread at any .await, so everything it holds across an .await must be safe to send between threads; and the task may outlive the function that spawned it, so it must own its data rather than borrow from the caller's stack. Non-Send futures can run with spawn_local on a LocalSet or a current-thread runtime."
+
+[[checks]]
+prompt = "A handler must call a partner API for each of 10,000 ids, and the partner allows 50 concurrent requests. Someone writes for id in ids { tokio::spawn(call(id)); }. What goes wrong, and how do you bound it?"
+answer = "All 10,000 tasks start at once: the partner sees 10,000 concurrent requests, rejects or throttles most of them, and memory holds 10,000 in-flight futures. Acquire a permit from a Semaphore of 50 before spawning each call (acquire_owned, moved into the task and dropped when the call ends), collect the tasks in a JoinSet, and join_next them; acquiring before spawning bounds the number of tasks as well as the calls."
 
 [[terms]]
 term = "Future"
@@ -437,3 +526,15 @@ url = "https://ryhl.io/blog/actors-with-tokio/"
 title = "tokio-util: CancellationToken and TaskTracker"
 kind = "docs"
 url = "https://docs.rs/tokio-util/latest/tokio_util/task/task_tracker/struct.TaskTracker.html"
+
+[[sources]]
+title = "Tokio API: Semaphore and JoinSet"
+kind = "docs"
+url = "https://docs.rs/tokio/latest/tokio/sync/struct.Semaphore.html"
+note = "limiting concurrency with permits; JoinSet aborts its tasks when dropped"
+
+[[sources]]
+title = "Tokio API: spawn_blocking"
+kind = "docs"
+url = "https://docs.rs/tokio/latest/tokio/task/fn.spawn_blocking.html"
+note = "blocking tasks cannot be aborted once they start running"

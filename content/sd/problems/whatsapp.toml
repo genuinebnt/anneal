@@ -2,7 +2,7 @@ title = "WhatsApp (chat)"
 kind = "hld"
 order = 4
 minutes = 45
-prompt = "Design a chat app like WhatsApp: one-to-one and small group chats, messages delivered in real time when the recipient is online and as soon as they come back when they are not, with delivery and read receipts."
+prompt = "Design a chat app like WhatsApp with one-to-one and small group chats. A message arrives in real time if the recipient is online, or as soon as they reconnect. Senders see delivery and read receipts."
 uses = ["delivery-framework", "realtime-updates", "queues-and-streams", "sharding", "data-modeling", "consistency-cap"]
 companies = ["Meta", "Microsoft", "Amazon", "Uber"]
 hints = [
@@ -16,36 +16,46 @@ name = "Requirements"
 minutes = 5
 prompt = "Functional requirements, measurable non-functional ones, and the estimate that shapes the design."
 reference = """
+Chat looks simple until you count the open connections, so scope it tightly and then size it.
+
 **Functional**:
 
-1. Send and receive text messages in **1:1** and **group** chats (up to a few hundred members).
-2. A message to an **offline** user is delivered when they come back.
-3. **Receipts**: sent (the server has it), delivered (the recipient's device has it), read.
-4. Message **history** lives on the device; a user can have several devices (phone, desktop).
-
-Out of scope unless asked: media (a separate upload path to object storage, with only a reference in the message), calls, status/stories, search.
+1. Users can send and receive text in 1:1 chats and in groups of up to a few hundred members.
+2. Users can receive messages sent while they were offline, for up to 30 days.
+3. Users can see sent, delivered and read receipts.
+4. Users can use several devices, such as a phone and a desktop, on one account.
 
 **Non-functional**:
 
 | Requirement | Target |
 |---|---|
-| Latency | delivered under ~500 ms when both are online |
-| Durability | once the server acknowledges a message (one tick), it is **never lost** |
-| Order | every member of a chat sees the chat's messages in **the same order** |
-| Availability | high; a gateway failure costs a reconnect, not messages |
-| Scale | 1B daily users, ~20B messages a day (assumptions) |
+| Latency | under 500 ms p99 when both are online |
+| Durability | 0 messages lost after the server acks |
+| Order | every member sees one order per chat |
+| Availability | 99.99%; a gateway crash costs a reconnect under 30 s |
+| Scale | 1B daily users, 20B messages a day (assumed) |
 
-**Estimate** (assumptions labelled):
+**Below the line**:
+
+Say these aloud and park them: media, calls, stories, search and spam. Media would upload to object storage by presigned URL, and the message would carry only a reference.
+
+The estimate below assumes 100M devices are connected at peak.
 
 ```text
-messages       20B/day ≈ 231,000/s average, ~2.2× at peak ≈ 510,000/s
-deliveries     an average of ~5 recipient devices per message → ~1.2M deliveries/s
-connections    ~100M devices connected at once
-gateways       at 100,000-500,000 connections per server → 200-1,000 servers
+messages       20B/day ≈ 231,000/s average, ~2.2× at peak ≈ 510,000/s (writes)
+deliveries     ~5 recipient devices per message → 2.6M deliveries/s at peak (reads)
+connections    100M devices; at 100,000-500,000 per server → 200-1,000 gateways
 keepalives     100M connections × 1 ping per 30 s ≈ 3.3M tiny frames/s
+peak egress    2.6M deliveries/s × ~300 B ≈ 780 MB/s ≈ 6 Gbit/s
+online ratio   90% of deliveries find a live socket (assumed) → 260,000 inbox writes/s at peak
+storage        inbox: 10% of 20B × 200 B ≈ 400 GB/day, deleted on delivery
+               full server-side history instead: 4 TB/day ≈ 1.5 PB/year
 ```
 
-The estimate names the real problem: not message volume, which a partitioned store absorbs, but **100 million long-lived connections** and finding, for each message, the one server that holds the recipient's. For scale reference, WhatsApp wrote in 2012 that it pushed single servers past **2 million** TCP connections (Erlang on FreeBSD), so the connection count per box is an engineering choice, not a law.
+The numbers point at one problem, and it is not bandwidth: 6 Gbit/s spreads thinly over hundreds of gateways. The hard part is finding, for each message, the one server among hundreds that holds the recipient's socket.
+
+> [!ASIDE]
+> WhatsApp reported over 2 million TCP connections on a single Erlang server in January 2012. Connections per box are a tuning result, not a fixed limit.
 """
 [[steps.points]]
 id = "req-offline"
@@ -59,23 +69,30 @@ level = "senior"
 id = "req-scale"
 text = "Concurrent connections estimated and named as the scaling problem"
 level = "senior"
+[[steps.points]]
+id = "req-below-line"
+text = "Out of scope named (media, calls, search), with media as a reference to object storage"
+level = "mid"
 
 [[steps]]
 name = "Core entities"
 minutes = 2
 prompt = "Name the things the system stores."
 reference = """
-| Entity | Fields | Keyed by |
+Six nouns carry the design, and the inbox is the one candidates most often miss.
+
+| Entity | Key fields | Relationships |
 |---|---|---|
-| `User` / `Device` | user id, device ids, keys (for encryption), last seen | user |
-| `Chat` | id, kind (1:1 or group), members, **next sequence number** | chat |
-| `Message` | chat_id, **seq** (per chat), msg_id, sender, client_msg_id, body (ciphertext), sent_at | **(chat_id, seq)** |
-| `Inbox` entry | device_id, chat_id, seq (a pointer to an undelivered message) | device |
-| `Receipt` state | per member per chat: last delivered seq, last read seq | (chat, member) |
+| `User` | id, phone, last seen | has many devices and chats |
+| `Device` | id, user_id, public keys, push token | one user; one inbox |
+| `Chat` | id, kind, members, next seq | has many messages |
+| `Message` | chat_id, seq, msg_id, sender, client_msg_id, ciphertext | one chat; keyed (chat_id, seq) |
+| `Inbox` entry | device_id, chat_id, seq | one device, one undelivered message |
+| `Receipt` state | chat_id, member, last delivered and read seq | one per member per chat |
 
-The **inbox** is separate from the message history because the questions differ: "what does this device still need?" (per device, emptied as it acks) against "what was said in this chat?" (per chat, ordered). A message to a group of 50 is stored **once** and referenced by up to 50 × devices inbox entries.
+The inbox and the history answer different questions. The inbox asks what one device still needs, and it empties on ack. The history asks what was said in one chat, in order. A group message is stored once, with one small inbox entry per member device.
 
-**Retention is a product choice**: WhatsApp keeps a message on its servers only until it is delivered (up to 30 days for an undelivered one) and history lives on the devices; Discord or Slack keep full history server-side. The first stores far less (about 400 GB a day of undelivered messages if 10% wait, at 200 B each, against 4 TB a day for all history) and holds less user data; the second makes new devices and search easy.
+Retention is a product choice that changes storage by 10×. WhatsApp keeps a message only until delivery, about 400 GB a day if 10% wait. Discord and Slack keep all history, about 4 TB a day here, which makes new devices and search easy.
 """
 [[steps.points]]
 id = "ent-inbox"
@@ -87,7 +104,17 @@ name = "API"
 minutes = 5
 prompt = "How clients and servers talk, in both directions."
 reference = """
-**One WebSocket (or similar long-lived TLS connection) per device** carries events both ways, because the server must push messages the moment they arrive and polling 100M devices would be ruinous.
+Each device keeps one WebSocket open, because the server must push the moment a message arrives. Polling 100M devices every few seconds would cost far more than holding the sockets.
+
+```http title=connect
+GET /v1/ws HTTP/1.1
+Upgrade: websocket
+Authorization: Bearer <device token>
+
+-> 101 Switching Protocols
+```
+
+The socket carries small JSON events in both directions, and each arrow shows who sends the event.
 
 ```text
 → { "type": "send", "chat_id": "c_9", "client_msg_id": "dev3-000417", "body": "<ciphertext>" }
@@ -98,10 +125,25 @@ reference = """
 → { "type": "sync", "since": { "c_9": 1038, "c_12": 77 } }                                    (on reconnect)
 ```
 
-- **`client_msg_id`** is made on the device before sending. If the ack is lost and the device resends, the server sees the same id and returns the original `msg_id` and `seq` instead of storing a second message.
-- The **ack means durable**: the server sends it only after the message is written, which is what makes "one tick" a promise.
-- Receipts are **cumulative** (`up_to_seq`): one event covers every earlier message.
-- Plain HTTPS for everything that is not real time: `GET /chats`, `GET /chats/{id}/messages?before_seq=1000` (if history is kept server-side), media upload URLs.
+Everything that is not real time stays on plain HTTPS.
+
+```http title=create-group
+POST /v1/chats
+Authorization: Bearer <device token>
+{ "kind": "group", "members": ["u_12", "u_40"], "name": "Climbing" }
+
+-> 201 { "chat_id": "c_9" }
+```
+
+```http title=media-upload
+POST /v1/media/uploads
+Authorization: Bearer <device token>
+{ "size": 2400000, "mime": "image/jpeg" }
+
+-> 201 { "media_id": "md_31", "upload_url": "https://store.example/...signed", "expires_in": 900 }
+```
+
+The device makes `client_msg_id`, so a resend after a lost ack returns the original seq. The ack goes out only after the write, which is what makes one tick a promise. Receipts carry `up_to_seq`, so one event covers every earlier message.
 """
 [[steps.points]]
 id = "api-ws"
@@ -117,7 +159,7 @@ name = "High-level design"
 minutes = 15
 prompt = "A design that works: sending, routing to the recipient's connection, and offline delivery."
 reference = """
-**The diagram**:
+We build the design one requirement at a time, starting with two people who are both online.
 
 ```text
 device A ═══ gateway 1 ─► chat svc (owner of chat c_9) ─► message store
@@ -130,11 +172,30 @@ device A ═══ gateway 1 ─► chat svc (owner of chat c_9) ─► message 
              gateway 7 ═══ device B    inbox:B + push notification
 ```
 
-1. **Gateways** terminate the connections and hold nothing else: authenticate the device, keep the socket, forward events. On connect, a device registers in the **session registry** (Redis or a sharded in-memory map): `device → gateway, connection id`, with a TTL refreshed by keepalives.
-2. **Chat service**: the message goes to the service instance that **owns the chat** (chats are partitioned by `chat_id` with consistent hashing). It checks `client_msg_id` for a duplicate, assigns the chat's **next `seq`**, writes the message to the **message store**, and acks the sender.
-3. **Message store**: a wide-column store (Cassandra, ScyllaDB) partitioned by chat and clustered by seq, so "messages of c_9 after 1038" is one partition read in order. Bound partition size by adding a time bucket to the key: Discord's message store uses `((channel_id, bucket), message_id)` with roughly 10-day buckets for exactly this reason.
-4. **Fan-out**: for each recipient device, look it up in the registry. Online: send the event to its gateway (directly, or through a per-gateway queue). Offline: append to its **inbox** and send a **push notification** (APNs/FCM) to wake the app.
-5. **Reconnect**: the device connects to any gateway, registers, and sends `sync` with its last seq per chat; the server returns everything after it from the inbox and the store; the device acks and the inbox entries are removed.
+### FR1: Users can send and receive messages
+
+A message passes through four components before it reaches the recipient's socket.
+
+1. Gateways hold sockets and nothing else. On connect, each device writes `device → gateway` to a session registry in Redis.
+2. The gateway forwards `send` to the chat service instance that owns the chat, chosen by consistent hashing on `chat_id`.
+3. The owner checks `client_msg_id`, assigns the next seq, writes the message, then acks the sender.
+4. For each member device, the owner looks up the gateway and forwards the event.
+
+The message store is wide-column, such as Cassandra or ScyllaDB. Its partition key is `(chat_id, time bucket)` and rows sort by seq. "Messages in c_9 after 1038" is then one ordered read.
+
+> [!WARNING]
+> Acking before the write, or forwarding before it, loses messages when a server dies. Write first, ack second, fan out third.
+
+### FR2: Users can receive messages sent while offline
+
+The offline path reuses the stored message and adds a per-device inbox.
+
+1. With no registry entry or a failed forward, the owner appends `(chat_id, seq)` to the device's inbox.
+2. It sends a push notification through APNs or FCM to wake the app, without the message body.
+3. On reconnect to any gateway, the device sends `sync` with its last seq per chat.
+4. The server returns the gap, the device acks, and the inbox entries are deleted.
+
+The sequence below traces one message to a phone that is switched off.
 
 :::steps A message to someone who is offline, then comes back
 - device A | send c_9 "hi", client_msg_id dev3-417 | Gateway 1 forwards it to the owner of c_9.
@@ -143,6 +204,29 @@ device A ═══ gateway 1 ─► chat svc (owner of chat c_9) ─► message 
 - device B | connects to gateway 7, sync since 1038 | Gets 1039..1042 in order.
 - device B | delivered up_to 1042 | Inbox entries removed; A sees two ticks.
 :::
+
+This is safe because the write in step two happens before any delivery attempt. Every later step can fail and be retried.
+
+### FR3: Users can see receipts
+
+Sent is the ack the sender already got in FR1. Delivered and read are cumulative events from the recipient's device. The owner stores the highest seq per member and forwards one event to the sender.
+
+### FR4: Users can use several devices
+
+Each device is its own recipient, with its own registry entry, inbox and encryption session. A message fans out to every device of every member, including the sender's other devices.
+
+### When the simpler option is enough
+
+Every component above replaces a simpler one, and each has a point where the simpler one stops working.
+
+| Choice | Simpler option | Switch when (assumed) |
+|---|---|---|
+| gateway fleet + registry | one server holds every socket | past ~1-2M connections |
+| wide-column store | Postgres partitioned by chat | writes pass ~10-50k/s on one primary |
+| inbox + push | client polls on app open | delivery must happen while the app is closed |
+| pull for big channels | push to every member | groups pass a few thousand members |
+
+Below about a million users, one Postgres and two gateways would serve this product.
 """
 [[steps.points]]
 id = "hld-registry"
@@ -160,23 +244,122 @@ level = "mid"
 id = "hld-push"
 text = "A push notification wakes an offline device; the message itself waits in the inbox"
 level = "mid"
+[[steps.points]]
+id = "hld-write-before-fanout"
+text = "The message is persisted before fan-out, so a lossy live path (pub/sub, a dead gateway) never loses it"
+level = "senior"
 
 [[steps]]
 name = "Deep dives"
 minutes = 15
 prompt = "Ordering, failures, groups, and scale."
 reference = """
-**1. Ordering.** Clocks on phones and servers disagree, and two senders can reach different servers at the same instant. Give each chat **one sequencer**: the chat service instance that owns the chat's partition assigns `seq` from a counter (persisted with the message, so a new owner after failover continues from the stored maximum). Every client orders by `seq`. A gap (it has 1040 and 1042) tells the client to fetch 1041; it never guesses. One sequencer per chat is not a bottleneck: even a busy group sends a few messages a second, and there are millions of chats spread over the owners.
+Interviewers push on the non-functional targets: order, durability, availability and the connection count.
 
-**2. At-least-once, shown once.** Every hop can retry: the sender resends without an ack, the server redelivers without a delivered receipt. Duplicates are removed by id: the server by `client_msg_id`, the device by `msg_id`/`seq`. Together that is exactly-once **display** on top of at-least-once **delivery**.
+### 1. How do all members see the same order?
 
-**3. A gateway dies** with 200,000 connections. Those devices notice the dropped socket (or a missed keepalive), reconnect through the load balancer to other gateways, register again and `sync` from their last seq. Messages sent to them in the gap found a stale or expired registry entry (or a failed forward) and went to their inboxes. Nothing is lost because **the message was written before fan-out**. Spread reconnects with jittered backoff so 200,000 devices do not arrive in the same second.
+This question tests the order requirement, because two senders can reach different chat servers in the same millisecond. Phone clocks also drift by minutes.
 
-**4. Groups.** Fan out per member device **at send time** for groups of up to a few hundred: 1 write of the message, N small inbox or gateway events. For very large broadcast channels (100,000 members), switch to **pull**: members fetch the channel's latest seq when they open it, as in the news feed's hybrid.
+### Bad: sort by the sender's timestamp
 
-**5. Receipts at scale.** Receipts would double the traffic if sent per message per member. Send them cumulatively (`up_to_seq`), batch them on the device for a second or two, store only the last delivered and read seq per member per chat, and for large groups show aggregated read state.
+**Approach**: Each device stamps its message with its own clock, and every client sorts the chat by that stamp.
 
-**6. Multiple devices and end-to-end encryption.** Each device is its own recipient with its own inbox. With end-to-end encryption the server only routes ciphertext. WhatsApp's security whitepaper describes the Signal protocol with pairwise sessions per device and, for groups, **Sender Keys**: the sender encrypts the message once with a group key distributed over the pairwise sessions, and the server does the fan-out, so group messages are not encrypted N times.
+**Challenges**: One phone with a wrong clock breaks it. A phone set an hour behind puts its messages an hour back in everyone's chat.
+
+### Good: sort by server receive time
+
+**Approach**: The chat server stamps each message on arrival, with clocks synced by NTP, and clients sort by that stamp.
+
+**Challenges**: Two messages in one group can reach two servers within the same millisecond. NTP keeps clocks within milliseconds, not exactly equal, so ties and inversions remain.
+
+### Great: one sequencer per chat
+
+**Approach**: All messages for a chat go to the one instance that owns it. The owner assigns the next seq and persists it with the message. A client that sees 1040 then 1042 fetches 1041. A busy group sends a few messages a second, so one owner per chat never limits throughput.
+
+**Challenges**: Owner failover must not reuse a number. The new owner reads the highest stored seq, and a lease stops a slow old owner from writing.
+
+### 2. How do you lose nothing and show nothing twice?
+
+For durability, every hop retries: the sender until it gets an ack, the server until it gets a delivered receipt.
+
+### Bad: send once over the socket
+
+**Approach**: The server forwards each message once and forgets it.
+
+**Challenges**: A phone that drops into a tunnel mid-send loses the message for good.
+
+### Good: retry until acked
+
+**Approach**: Sender and server both retry until the next hop acks.
+
+**Challenges**: A lost ack causes a resend, and the recipient sees the same message twice.
+
+### Great: retries plus dedup by id
+
+**Approach**: The server dedups on `client_msg_id`, and the device dedups on `msg_id`. Together they give exactly-once display over at-least-once delivery.
+
+**Challenges**: The server must keep recent `client_msg_id`s per chat, for example for a day, to catch late resends.
+
+### 3. What happens when connections or gateways die?
+
+For availability, the first problem is that TCP can take minutes to notice a phone that lost signal.
+
+### Bad: rely on TCP timeouts
+
+**Approach**: A dead socket is closed when TCP gives up.
+
+**Challenges**: Messages go to a dead socket for minutes. Each one waits for a retry instead of reaching the inbox.
+
+### Great: application heartbeats
+
+**Approach**: The client sends a heartbeat every ~30 s over the socket. With no ping within the timeout, the gateway closes the socket and expires the registry entry. The next message then takes the inbox and push path.
+
+**Challenges**: Pings cost battery and 3.3M frames a second, so the interval is a trade-off.
+
+Two failure scenarios follow from this. When a gateway dies with 200,000 sockets, messages in the gap hit stale entries and land in inboxes. When those 200,000 devices then reconnect at once, they overload the next gateways, so clients back off with jitter over tens of seconds.
+
+### 4. How does a message find the recipient's gateway?
+
+This question tests scale, with 100M sockets spread over hundreds of gateways.
+
+### Bad: broadcast to every gateway
+
+**Approach**: The owner sends each message to every gateway, and the one holding the socket delivers it.
+
+**Challenges**: Traffic grows as gateways times messages. At 500 gateways and 2.6M deliveries a second, that is over a billion internal messages a second.
+
+### Good: hash users to gateways
+
+**Approach**: Each client connects to the gateway its user id hashes to, and the owner computes the same hash.
+
+**Challenges**: Adding a gateway moves many sockets at once, which triggers a reconnect storm on every scale-out.
+
+### Great: a registry or Pub/Sub
+
+**Approach**: The owner looks up `device → gateway` and forwards directly. The alternative is a Redis Pub/Sub channel per user that the gateway subscribes to. Either is safe, because the inbox already holds every message.
+
+**Challenges**: Redis Pub/Sub is at-most-once. A gateway that restarts misses publishes, and its devices recover the gap through `sync`.
+
+Groups follow the same rule up to a few hundred members. Broadcast channels with 100,000 members switch to pull: members fetch the latest seq when they open the channel.
+
+> [!INTERVIEW]
+> When the interviewer asks what happens if a live path drops a message, say: "The message is stored before any delivery, so every live path may lose it. The inbox is the guarantee."
+
+Receipts and presence need the same care at this scale. Batch receipts on the device, and write last seen on disconnect rather than on every heartbeat.
+
+:::deeper End-to-end encryption with many devices | 2 min
+Each device has its own Signal session, so the server routes ciphertext it cannot read.
+
+Groups use Sender Keys. The sender creates a group key and sends it once over each pairwise session. Each message is then encrypted once with that key, and the server fans out one ciphertext instead of N.
+:::
+
+### Level expectations
+
+**Mid** (about 80% breadth, 20% depth). Reaches a working design: a WebSocket API, a registry, a stored message and an inbox for offline devices. The interviewer drives the deep dives. The bar is Good on ordering and on durability.
+
+**Senior** (about 60/40). Raises ordering and duplicates without being asked. Reaches Great on both with the per-chat sequencer and client message ids, plus heartbeats and Great on routing. Fans groups out at send time and switches large channels to pull. Justifies the inbox against polling.
+
+**Staff** (about 40/60). Drives the session and takes three or more deep dives to Great. Covers sequencer failover with leases, reconnect storms after a gateway dies, and the cost of presence. Says when the simpler design is enough.
 """
 [[steps.points]]
 id = "dd-seq"
@@ -194,22 +377,38 @@ level = "staff"
 id = "dd-groups"
 text = "Groups fanned out at send time up to a size, large channels pulled"
 level = "senior"
+[[steps.points]]
+id = "dd-heartbeat"
+text = "Application heartbeats detect dead sockets in seconds and expire the registry entry"
+level = "senior"
+[[steps.points]]
+id = "dd-presence"
+text = "Last seen written on disconnect, online state read from the registry, not a write per heartbeat"
+level = "staff"
 
 [[probes]]
 question = "Two people in a group send a message at the same instant to different servers. How do all members see the same order?"
-answer = "The chat has one sequencer: both messages go through the owner of the chat's partition (or an atomic counter keyed by chat id), which assigns increasing sequence numbers; every client orders by that number, not by arrival or clock."
+answer = "The chat has one sequencer. Both messages go through the owner of the chat's partition, which assigns increasing sequence numbers. Every client orders by that number, not by arrival or clock."
 
 [[probes]]
 question = "A gateway server crashes with 200,000 connected users. What happens to messages sent to them during the next ten seconds?"
-answer = "Sends find no live connection (the registry entry is stale or expires), so messages go to the devices' inboxes. The devices reconnect to other gateways, register again, and drain the inbox from their last seq; nothing is lost because the message was stored before fan-out."
+answer = "Sends find no live connection, because the registry entry is stale or has expired. The messages go to the devices' inboxes. The devices reconnect to other gateways and drain the inbox from their last seq. Nothing is lost, because each message was stored before fan-out."
 
 [[probes]]
 question = "How do you show 'delivered' and 'read' without doubling the traffic?"
-answer = "Receipts are tiny events sent over the same socket, batched (one per chat for the newest message, which implies all earlier ones), stored as the last delivered and read seq per member, and only shown to the sender."
+answer = "Receipts are tiny events on the same socket. The device batches them and sends one per chat for the newest message, which implies all earlier ones. The server stores only the last delivered and read seq per member."
 
 [[probes]]
 question = "The chat service instance that owns chat c_9 dies. How does the new owner continue the sequence without reusing a number?"
-answer = "The sequence is not only in memory: every message is written with its seq before it is acknowledged, so the new owner reads the highest stored seq for c_9 (one query at the end of the partition) and continues from it. Ownership moves through a lease, so the old owner, if it was only slow, can no longer write once the lease is gone."
+answer = "Every message is written with its seq before it is acked. The new owner reads the highest stored seq for c_9 and continues from it. Ownership moves through a lease, so a slow old owner can no longer write once its lease is gone."
+
+[[probes]]
+question = "You route live messages between gateways with Redis Pub/Sub. A subscriber gateway restarts and misses a publish. Is the message lost?"
+answer = "Not for the user. Redis Pub/Sub is at-most-once, so that live delivery is gone. But the message and its inbox entry were written before fan-out. The device syncs the gap on reconnect, or when a heartbeat shows a newer seq."
+
+[[probes]]
+question = "Product wants 'last seen' for 1B users. Where do you write it?"
+answer = "Not on every heartbeat: 100M connections at one ping per 30 s is 3.3M writes a second. Write a timestamp once, on disconnect. 'Online' comes from a live registry entry. A few seconds of staleness is fine."
 
 [[sources]]
 title = "WhatsApp: 1 million is so 2011"
@@ -224,6 +423,12 @@ url = "https://discord.com/blog/how-discord-stores-billions-of-messages"
 note = "partition key (channel_id, bucket), Snowflake message ids as the clustering key"
 
 [[sources]]
+title = "Discord: How Discord stores trillions of messages"
+kind = "article"
+url = "https://discord.com/blog/how-discord-stores-trillions-of-messages"
+note = "Cassandra to ScyllaDB (177 to 72 nodes), Rust data services with request coalescing, p99 insert 5 ms"
+
+[[sources]]
 title = "WhatsApp security whitepaper"
 kind = "paper"
 url = "https://www.whatsapp.com/security/WhatsApp-Security-Whitepaper.pdf"
@@ -234,3 +439,9 @@ title = "WhatsApp privacy policy"
 kind = "docs"
 url = "https://www.whatsapp.com/legal/privacy-policy"
 note = "delivered messages deleted from servers; undelivered kept up to 30 days"
+
+[[sources]]
+title = "Redis: Pub/Sub"
+kind = "docs"
+url = "https://redis.io/docs/latest/develop/pubsub/"
+note = "at-most-once delivery: a disconnected subscriber misses messages"

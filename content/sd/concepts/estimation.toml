@@ -2,51 +2,65 @@ title = "Back-of-envelope estimates"
 group = "fundamentals"
 order = 3
 minutes = 14
-lede = "Rough arithmetic that answers one question at a time: requests a second, storage over years, bandwidth, cache size, servers. The aim is a decision, not a precise figure: each number should end in a sentence that says what it changes in the design."
-say = "Writes are about 1,000 a second and reads 100,000, so the read path gets a cache and replicas; storage is 5 TB over five years, so one database holds it."
+lede = "Rough arithmetic that answers one question at a time: requests a second, storage over years, bandwidth, cache size, servers. You want a decision, not a precise figure. End each number with a sentence that says what it changes in the design."
+say = "Writes are about 1,000 a second and reads 100,000, so the read path gets a cache and replicas. Storage is 5 TB over five years, so one database holds it."
 related = ["numbers-to-know", "delivery-framework", "caching", "sharding"]
 
 summary = [
-  "Users × actions a day ÷ **100,000** = requests a second; × **2 to 3** for the peak.",
-  "Storage = items × size × retention × **replicas**; add indexes and headroom.",
-  "**Little's law**: requests in flight = arrival rate × time each takes; it sizes threads, connections and servers.",
-  "Round to **one significant figure** and powers of ten; state every assumption.",
-  "End each number with **what it means**: fits one machine, needs a cache, needs sharding.",
+  "Users × actions a day ÷ 100,000 = requests a second. Multiply by 2 to 3 for the peak.",
+  "Storage = items × size × retention × replicas. Add indexes and headroom.",
+  "**Little's law**: requests in flight = arrival rate × time each takes. It sizes threads, connections and servers.",
+  "Round to one significant figure and powers of ten. State every assumption.",
+  "End each number with what it means: fits one machine, needs a cache, needs sharding.",
 ]
 
 [[sections]]
 heading = "What an estimate is for"
 body = """
-An estimate exists to make a decision. Before computing anything, ask which decision the number would change:
+Compute a number only if it can change a decision. An estimate answers questions like these:
 
-- Does the data **fit on one machine**, or must it be sharded?
-- Is the system **read-heavy** (cache and replicas) or **write-heavy** (log, batching, partitioned writes)?
-- Does the **hot set fit in memory**?
-- Is **bandwidth** a cost or a bottleneck (video, images, backups)?
-- How many **servers or connections** does the peak need?
+- Does the data fit on one machine, or must it be sharded?
+- Is the system read-heavy, needing cache and replicas, or write-heavy, needing a log, batching and partitioned writes?
+- Does the hot set fit in memory?
+- Is bandwidth a cost or a bottleneck, as with video, images and backups?
+- How many servers or connections does the peak need?
 
-If no answer could change the design ("about 50 requests a second" for an internal tool), say so in one sentence and move on.
+If the answer is clearly small, say so in one sentence and move on. "About 50 requests a second" for an internal tool is enough. Interviewers mark the decision, not the arithmetic.
 """
 
 [[sections]]
 heading = "The method"
 body = """
-1. **Start from users**: daily active users × actions per user per day = actions a day.
-2. **Per second**: divide by 100,000 (a day is 86,400 seconds; rounding up makes the arithmetic trivial and errs a little high). Multiply by **2 to 3** for the daily peak; more for events (a launch, a ticket sale, New Year's midnight).
-3. **Split reads and writes**, with a ratio: social feeds and URL shorteners read 100 times more than they write; logging and metrics are almost all writes.
-4. **Size each item** from its fields, and round up.
-5. **Round hard**: one significant figure, powers of ten. 86,400 is 10⁵; 2.6 million seconds is a month; 3 × 10⁷ is a year.
-6. **Say what it means** before moving on.
+You work through the same six steps every time, from users to a decision:
 
-Write the assumptions on the board as you go ("100 million daily users, 10 views each, 1 KB per post"). An interviewer can then correct an assumption without redoing your arithmetic, and a wrong assumption is a conversation, not a wrong answer.
+1. Start from users: daily active users × actions per user per day = actions a day.
+2. Divide by 100,000 to get requests a second, then multiply by 2 to 3 for the daily peak.
+3. Split reads from writes, with a ratio.
+4. Size each item from its fields, and round up.
+5. Round hard: one significant figure, powers of ten.
+6. Say what the number means before you move on.
+
+A day is 86,400 seconds. Rounding it up to 100,000 makes the arithmetic trivial and errs a little high. The **peak factor** of 2 to 3 covers the daily peak, and events need more: a launch, a ticket sale, New Year's midnight.
+
+The **read-to-write ratio** sets the shape of the design. Social feeds and URL shorteners read 100 times more than they write. Logging and metrics are almost all writes.
+
+Keep three round numbers to hand: 86,400 is 10⁵, 2.6 million seconds is a month, and 3 × 10⁷ is a year.
+
+Write the assumptions on the board as you go: "100 million daily users, 10 views each, 1 KB per post". The interviewer can then correct one without redoing your arithmetic.
 """
 
 [[sections]]
 heading = "Traffic, storage and bandwidth"
 body = """
-**Traffic**:
+Four quantities cover most designs, and each has its own formula and its own point where the design changes.
+
+### Traffic
+
+Requests a second come from users and their actions, divided by the seconds in a day and scaled for the peak:
 
 $$\\text{requests/s} \\approx \\frac{\\htmlClass{tx-a}{\\text{users}} \\times \\htmlClass{tx-b}{\\text{actions per user per day}}}{10^5} \\times \\htmlClass{tx-c}{\\text{peak factor}}$$
+
+The table turns daily counts into average rates a second:
 
 | Per day | Per second (average) |
 |---|---|
@@ -55,33 +69,46 @@ $$\\text{requests/s} \\approx \\frac{\\htmlClass{tx-a}{\\text{users}} \\times \\
 | 1 billion | about 12,000 |
 | 10 billion | about 120,000 |
 
-**Storage**: items per day × bytes per item × days kept × replicas. Add room for indexes (often 20 to 100% of the data for a heavily indexed table) and for growth. Then compare with one machine: a few terabytes fit on one database server; hundreds of terabytes do not.
+Even a billion actions a day average only about 12,000 a second.
 
-**Bandwidth**: requests a second × bytes per response. It matters for media: 10,000 video streams at 5 Mbit/s each is 50 Gbit/s, which is a CDN's job, not your servers'. For APIs returning a few KB, bandwidth rarely decides anything.
+### Storage
 
-**Memory for a cache**: if a small share of items gets most reads (it usually does), cache the hot share. 20% of 100 million items at 500 bytes is 10 GB: one cache node.
+Storage is items per day × bytes per item × days kept × replicas. Add room for indexes and for growth. Indexes are often 20 to 100% of the data for a heavily indexed table.
+
+Then compare the total with one machine. A few terabytes fit on one database server, and hundreds of terabytes do not.
+
+### Bandwidth
+
+Bandwidth is requests a second × bytes per response, and it matters for media. 10,000 video streams at 5 Mbit/s each make 50 Gbit/s, a CDN's job rather than your servers'. For APIs returning a few KB, bandwidth rarely decides anything.
+
+### Memory for a cache
+
+A small share of items usually gets most reads, and that share is the **working set**. Cache it. Caching 20% of 100 million items at 500 bytes takes 10 GB, one cache node.
 """
 
 [[sections]]
 heading = "Little's law: how many in flight"
 body = """
-For any stable system, the average number of requests **in progress** equals the arrival rate times the average time each spends inside:
+For any stable system, the average number of requests in progress equals the arrival rate times the average time each spends inside:
 
 $$\\htmlClass{tx-a}{L} = \\htmlClass{tx-b}{\\lambda} \\times \\htmlClass{tx-c}{W}$$
 
-It holds whatever the arrival pattern or the order of service (John Little proved it in 1961), and it turns latency into concurrency:
+**Little's law** holds whatever the arrival pattern or the order of service. John Little proved it in 1961. It turns latency into concurrency, as three cases show:
 
-- 10,000 requests a second, each taking 200 ms end to end, means about **2,000 in flight**: 2,000 threads in a thread-per-request server, 2,000 open connections at the load balancer.
-- A service handling 3,000 requests a second that each hold a database connection for 5 ms needs about **15 connections busy** on average; size the pool above that (peaks, variance) but nowhere near 3,000.
-- If a dependency slows from 50 ms to 2 s, the same traffic holds **40 times as many** requests in flight, and thread pools, connection pools and memory run out: the reason for timeouts and circuit breakers.
+- 10,000 requests a second, each taking 200 ms end to end, keep about 2,000 in flight. That is 2,000 threads in a thread-per-request server, or 2,000 open connections at the load balancer.
+- A service handles 3,000 requests a second, and each holds a database connection for 5 ms. About 15 connections are busy on average. Size the pool above that for peaks and variance, but nowhere near 3,000.
+- A dependency slows from 50 ms to 2 s, so the same traffic holds 40 times as many requests in flight. Thread pools, connection pools and memory run out. Timeouts and circuit breakers exist for this.
 
-Little's law sizes servers too: if one server can work on 200 requests at once (cores × concurrency per core, or a pool size), the fleet needs L / 200 servers, plus headroom.
+The law sizes servers too. Say one server can work on 200 requests at once, from cores × concurrency per core or a pool size. The fleet then needs L / 200 servers, plus headroom.
+
+> [!ASIDE]
+> Concurrency per server can be high when each connection is idle most of the time. WhatsApp's engineering blog ("1 million is so 2011") showed one FreeBSD server holding over 2 million simultaneous TCP connections. It had 24 CPUs and about 96 GB of memory, and ran Erlang.
 """
 
 [[sections]]
 heading = "A worked example"
 body = """
-A URL shortener with 100 million new links a month and 100 redirects per link. The estimate as a program, so every result is derived from named assumptions:
+Take a URL shortener with 100 million new links a month and 100 redirects per link. Here is the estimate as a program, so every result comes from named assumptions:
 
 ```rust title=estimate.rs
 /// A back-of-envelope estimate as code: every assumption is a named number, every result is derived from them.
@@ -130,56 +157,80 @@ in flight         58 requests at peak (Little's law)
 7 base62 chars: 3.5e12 codes, 2935 years at this rate
 ```
 
-What each line means:
+Each line of output maps to a decision:
 
-- **Writes, about 40 a second (peak about 120)**: trivial for one database primary.
-- **Reads, about 4,000 a second (peak about 12,000)**: one Postgres could serve it, but a cache in front makes redirects sub-millisecond and protects the database.
-- **Storage, 3 TB over five years (9 TB with replicas)**: one database, or a few shards for headroom; no exotic store needed.
-- **Bandwidth, about 6 MB/s**: not a concern.
-- **Cache, 10 GB**: one Redis node, with a replica.
-- **58 requests in flight at peak**: two or three application servers for redundancy, not for capacity.
-- **Codes**: 6 base62 characters last decades at this rate; 7 leave room for a much bigger product.
+- Writes, about 40 a second (peak about 120): trivial for one database primary.
+- Reads, about 4,000 a second (peak about 12,000): one Postgres could serve it. A cache in front makes redirects sub-millisecond and protects the database.
+- Storage, 3 TB over five years (9 TB with replicas): one database, or a few shards for headroom. You need no exotic store.
+- Bandwidth, about 6 MB/s: not a concern.
+- Cache, 10 GB: one Redis node, with a replica.
+- 58 requests in flight at peak: two or three application servers, for redundancy rather than capacity.
+- Codes: 6 base62 characters last decades at this rate. 7 leave room for a much bigger product.
 """
 
 [[sections]]
 heading = "Common slips"
 body = """
-- **Forgetting the peak**: averages hide the evening spike; design for the peak, and say the factor.
-- **Forgetting replicas and indexes**: stored bytes are often 3 to 5 times the raw data.
-- **Mixing bits and bytes**: network links are quoted in bits a second (1 Gbit/s ≈ 125 MB/s).
-- **Mixing units of time**: per day, per second and per month differ by 10⁵ and 3 × 10⁶; write the unit next to every number.
-- **False precision**: "38,580 a second" invites the question of where the 580 came from; "about 40,000" does not.
-- **Estimating what does not matter**: ten minutes of arithmetic that ends in "so it fits on one machine", which was obvious, is ten minutes not spent on the hard part.
+Most wrong estimates come from the same few slips, and the biggest is designing for the average.
+
+> [!WARNING]
+> Design for the peak, not the average. A daily average hides the evening spike (2 to 3 times) and events such as a ticket sale (far more). Say the factor you assume.
+
+Check each estimate against the other five:
+
+- Forgetting replicas and indexes: stored bytes are often 3 to 5 times the raw data.
+- Mixing bits and bytes: network links are quoted in bits a second (1 Gbit/s ≈ 125 MB/s).
+- Mixing units of time: per day, per second and per month differ by 10⁵ and 3 × 10⁶. Write the unit next to every number.
+- False precision: "38,580 a second" invites the question of where the 580 came from. "About 40,000" does not.
+- Estimating what does not matter: ten minutes spent proving "it fits on one machine", which you knew already, are lost to the hard part.
 """
 
 [[sections]]
-heading = "When to skip it"
+heading = "In the interview"
 body = """
-Estimate when a number changes the design. If the answer is obviously "small", say so in one sentence and move on; interviewers value the decision more than the arithmetic.
+Raise an estimate when a number can steer the design, and keep the arithmetic brief. A strong answer says:
+
+1. The assumptions, written on the board as you go.
+2. Requests a second at the peak, split into reads and writes.
+3. Storage over the retention period, with replicas and indexes.
+4. The working set, and whether it fits in one cache node.
+5. Bandwidth, when the product serves media.
+6. What each number changes in the design.
+
+Lead with the conclusion, then show the arithmetic briefly.
 
 > [!INTERVIEW]
-> Lead with the conclusion and show the arithmetic briefly: "About 12,000 reads a second at peak, so one cache node and a couple of replicas; storage is a few terabytes, so no sharding yet."
+> "About 12,000 reads a second at peak, so one cache node and a couple of replicas. Storage is a few terabytes, so no sharding yet."
+
+Expect probes on the numbers you chose:
+
+- "Why multiply by 3?" A daily average hides the evening spike of 2 to 3 times. Events such as a ticket sale go far higher.
+- "What if a dependency slows from 50 ms to 2 s?" The same traffic holds 40 times as many requests in flight, so pools and memory run out. Timeouts and circuit breakers cap it.
+
+What separates levels: a mid-level candidate gets the arithmetic right when asked. A senior one estimates only what changes a decision, and says the decision. A staff one also gives the cost in machines, storage and egress, and names the number that would break the design if it were wrong.
+
+Skip the estimate when the answer is clearly small, such as 50 requests a second for an internal tool.
 """
 
 [[checks]]
 prompt = "A chat app has 50 million daily users sending 40 messages each. Messages a second at peak, and storage a year at 200 bytes each?"
-answer = "2 billion messages a day / 100k s = 20,000 a second, so peak about 50,000. Storage: 2 billion × 200 B = 400 GB a day, about 150 TB a year before replication. That needs a store built for write-heavy horizontal scale."
+answer = "There are 2 billion messages a day. 2 billion / 100k s = 20,000 a second, so peak about 50,000. Storage: 2 billion × 200 B = 400 GB a day, about 150 TB a year before replication. That needs a store built for write-heavy horizontal scale."
 
 [[checks]]
 prompt = "How many base62 characters does a short code need for 1 trillion links?"
-answer = "62⁷ is about 3.5 trillion, so 7 characters; 6 give only about 57 billion."
+answer = "62⁷ is about 3.5 trillion, so 7 characters. 6 give only about 57 billion."
 
 [[checks]]
 prompt = "An API serves 5,000 requests a second and each request takes 100 ms. How many requests are in progress at once, and what happens to that number if a dependency makes requests take 1 second?"
-answer = "By Little's law, in progress = arrival rate × time in system = 5,000 × 0.1 s = 500. At 1 second each it becomes 5,000: ten times as many threads, connections and memory held at once, which is how a slow dependency exhausts pools and takes a healthy service down. Timeouts, bounded pools and circuit breakers cap it."
+answer = "By Little's law, in progress = arrival rate × time in system = 5,000 × 0.1 s = 500. At 1 second each it becomes 5,000. Ten times as many threads, connections and memory are held at once. That is how a slow dependency exhausts pools and takes a healthy service down. Timeouts, bounded pools and circuit breakers cap it."
 
 [[checks]]
 prompt = "A video service streams to 200,000 concurrent viewers at an average of 4 Mbit/s. What egress bandwidth is that, and what does the number tell you about the design?"
-answer = "200,000 × 4 Mbit/s = 800 Gbit/s, about 100 GB/s. No origin server or single data centre link serves that economically; the design needs a CDN (or several) to serve segments from edge caches, with the origin serving only cache misses."
+answer = "200,000 × 4 Mbit/s = 800 Gbit/s, about 100 GB/s. No origin server or single data centre link serves that economically. The design needs a CDN (or several) to serve segments from edge caches. The origin serves only cache misses."
 
 [[checks]]
 prompt = "A photo app stores 10 million new photos a day at 2 MB each, kept forever with 3 copies. How much storage does a year add, and where should the photos live?"
-answer = "10 million × 2 MB = 20 TB a day, × 365 ≈ 7.3 PB a year, × 3 copies ≈ 22 PB. Far beyond a database: photos go to object storage (which handles the replication or erasure coding), with only metadata (id, owner, key, size, time) in a database and a CDN in front for reads."
+answer = "10 million × 2 MB = 20 TB a day. Over a year, × 365 ≈ 7.3 PB, and × 3 copies ≈ 22 PB. That is far beyond a database. Photos go to object storage, which handles the replication or erasure coding. Only metadata (id, owner, key, size, time) goes in a database, with a CDN in front for reads."
 
 [[terms]]
 term = "Peak factor"
@@ -213,6 +264,12 @@ url = "https://pubsonline.informs.org/doi/10.1287/opre.1110.0940"
 note = "the law, its assumptions and its uses, by its author"
 
 [[sources]]
+title = "WhatsApp: 1 million is so 2011"
+kind = "article"
+url = "https://blog.whatsapp.com/1-million-is-so-2011"
+note = "over 2 million TCP connections on one FreeBSD server"
+
+[[sources]]
 title = "Jeff Dean: Designs, lessons and advice from building large distributed systems (LADIS 2009)"
 kind = "article"
 url = "https://www.cs.cornell.edu/projects/ladis2009/talks/dean-keynote-ladis2009.pdf"
@@ -222,3 +279,8 @@ note = "back-of-the-envelope calculations as a design tool"
 title = "The System Design Primer: back-of-the-envelope calculations"
 kind = "guide"
 url = "https://github.com/donnemartin/system-design-primer#back-of-the-envelope-calculations"
+
+[[figures]]
+name = "read-layers"
+after = "A worked example"
+caption = "Each layer answers what it can; only misses reach the database."

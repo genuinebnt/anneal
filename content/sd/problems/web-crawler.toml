@@ -2,7 +2,7 @@ title = "Web crawler"
 kind = "hld"
 order = 11
 minutes = 40
-prompt = "Design a crawler that fetches a billion web pages a month for a search engine: start from seed URLs, follow links, store the pages, and recrawl pages as they change, while staying polite to every site."
+prompt = "Design a crawler that fetches a billion web pages a month for a search engine. It starts from seed URLs, follows links and stores the pages. It recrawls pages as they change and stays polite to every site."
 uses = ["delivery-framework", "queues-and-streams", "probabilistic-structures", "object-storage", "resilience"]
 companies = ["Google", "Microsoft", "Amazon", "OpenAI"]
 hints = [
@@ -14,38 +14,40 @@ hints = [
 [[steps]]
 name = "Requirements"
 minutes = 6
-prompt = "Functional requirements, the non-functional ones made measurable, and an estimate."
+prompt = "Functional requirements, the non-functional ones made measurable, what is below the line, and an estimate."
 reference = """
+A crawler that feeds a search indexer is judged on politeness, on never fetching the same page twice, and on losing no URL.
+
 **Functional**:
 
-1. Start from **seed URLs**; fetch each page, **extract its links**, and add the new ones to the crawl.
-2. **Store the raw HTML** (and headers) for the indexer, which is a separate system downstream.
-3. **Recrawl** pages as they change, important and fast-changing pages more often.
-4. Obey **`robots.txt`** and never overload a site.
-
-Out of scope: rendering JavaScript-heavy pages (a separate, far costlier headless-browser pool; mention it), indexing and ranking, images and video.
+1. Users can start a crawl from seed URLs, and it follows every new link it finds.
+2. Users can read each fetched page's raw HTML and headers, for the indexer downstream.
+3. Users see changed pages again, with important and fast-changing pages recrawled more often.
+4. Site owners can rely on the crawler obeying `robots.txt` and never overloading their site.
 
 **Non-functional**:
 
-| Requirement | Made measurable |
+| Requirement | Target |
 |---|---|
-| Politeness | at most one connection per host at a time; a gap of at least the host's `crawl-delay` (or a default, say 1-2 s) between requests to it |
-| Robustness | a trap, a 50 MB page or a server that never answers costs a bounded amount: a timeout (say 10-30 s) and a size cap |
-| Scale | 1B pages a month now; the design grows by adding machines |
-| Fault tolerance | a crashed worker loses no URLs; work is retried |
-| Freshness | important pages recrawled within hours to days |
+| Politeness | 1 connection per host; ≥ crawl-delay (default 1-2 s) between requests |
+| Trap resistance | each fetch bounded: 10-30 s timeout, ~10 MB cap |
+| Scale | 1B pages a month; grows by adding machines |
+| Fault tolerance | 0 URLs lost when a worker crashes |
+| Freshness | important pages recrawled within hours to a day |
 
-**Estimate** (the arithmetic):
+**Below the line**: rendering JavaScript-heavy pages (a separate headless-browser pool), indexing and ranking, images and video, pages behind a login.
 
 ```text
-fetch rate    1B pages / (30 × 86,400 s) ≈ 386 pages/s; peaks ~1,000/s
-bandwidth     386/s × 100 KB average page (assumption) ≈ 39 MB/s ≈ 310 Mbit/s
+fetch rate    1B pages ÷ (30 × 86,400 s) ≈ 386 pages/s; ~1,000/s at peak
+bandwidth     386/s × 100 KB average page (assumption) ≈ 39 MB/s ≈ 310 Mbit/s; ~800 Mbit/s peak
 storage       1B × 100 KB = 100 TB a month raw; ~25 TB compressed (HTML compresses ~4×)
-concurrency   ~1,000 fetches/s × ~1 s per fetch (assumption) ≈ 1,000 open connections
-URLs known    tens of billions over time (each page links to dozens)
+write QPS     386 pages × ~50 links ≈ 19,000 seen-checks/s; ~20% new (assumption) ≈ 4,000 inserts/s
+connections   ~1,000 fetches/s × ~1 s each (assumption) ≈ 1,000 open connections
+cache hit     DNS: most fetches hit a cached host (~90%, assumption) → ~40-100 resolver queries/s
+URLs known    tens of billions over time
 ```
 
-What it decides: the fetch rate is modest, so the hard parts are **politeness across many workers**, **not fetching the same thing twice** among tens of billions of URLs, and **storage** that grows by 100 TB a month (object storage, not a database).
+So the fetch rate is modest. The hard parts are politeness across many workers and never fetching twice among tens of billions of URLs. Bodies add 100 TB a month, which belongs in object storage.
 """
 [[steps.points]]
 id = "req-polite"
@@ -57,23 +59,33 @@ text = "Fetch rate and storage estimated (about 400 pages/s, ~100 TB a month)"
 level = "mid"
 [[steps.points]]
 id = "req-traps"
-text = "Robustness to crawler traps, duplicates and slow servers named"
+text = "Resistance to crawler traps, duplicates and slow servers named"
 level = "senior"
+[[steps.points]]
+id = "req-functional"
+text = "Functional requirements stated: crawl from seeds, store raw pages, recrawl changes, obey robots.txt"
+level = "mid"
+[[steps.points]]
+id = "req-below-line"
+text = "Out of scope stated (JavaScript rendering, indexing, media, logins) before designing"
+level = "mid"
 
 [[steps]]
 name = "Core entities"
 minutes = 3
-prompt = "Name the things the system stores."
+prompt = "Name the things the system stores, their key fields and how they relate."
 reference = """
-| Entity | Fields | Store |
+Politeness is a per-host decision, so host state is kept apart from URL state.
+
+| Entity | Key fields | Relationships |
 |---|---|---|
-| `Url` | normalised URL, host, priority, depth, last crawled, next due, last content hash, last status | a wide-column or key-value store keyed by URL hash; the frontier holds the ones due |
-| `Host` | name, IP (cached DNS), `robots.txt` rules and when fetched, crawl delay, **next allowed fetch time**, error count | small, hot: in the frontier node's memory, persisted |
-| `Page` | URL, fetched at, status, headers, content hash, SimHash, object-storage key of the HTML, outlinks | metadata in the URL store; the body in object storage |
+| `Url` | URL hash, host, priority, depth, next due, last hash | belongs to one `Host`; has `Page` fetches |
+| `Host` | name, cached IP, robots rules, crawl delay, next allowed fetch | has millions of `Url`s |
+| `Page` | URL hash, fetched at, status, content hash, SimHash, body key | one fetch of a `Url`; body in object storage |
 
-**Host** state is kept apart from URL state because politeness is a per-host decision: "may anyone fetch from `example.com` now?" is asked thousands of times a second and must be answered from one place, while a single host can have millions of URLs.
+"May anyone fetch `example.com` now?" is asked thousands of times a second and needs one answer, while one host has millions of URLs.
 
-Metadata size: 10B URLs × ~200 B = 2 TB, a key-value store's job; bodies are 100 TB a month, an object store's.
+Metadata for 10B URLs at ~200 B is 2 TB, which suits a wide-column or key-value store keyed by URL hash. Bodies add 100 TB a month in object storage.
 """
 [[steps.points]]
 id = "ent-host"
@@ -85,17 +97,42 @@ name = "API and interfaces"
 minutes = 3
 prompt = "This is a pipeline, not a user API: what goes in and out of each stage?"
 reference = """
-Each stage is a service that reads one stream or queue and writes the next, so each scales and fails on its own.
+Operators add seeds through one public endpoint, and the identity comes from the auth header.
 
-| Stage | In | Out |
-|---|---|---|
-| Frontier | `enqueue(url, priority, depth)` | `next_batch(worker, n) -> [url]`, only URLs whose **host is allowed now**, each leased for a time |
-| Fetcher | a leased URL | `Fetched { url, status, headers, body_key, fetched_at }`; `ack(url)` to the frontier, or `retry_after(url, t)` |
-| Parser | `Fetched` | `Discovered { from_url, [normalised url] }`, `Parsed { url, content_hash, simhash, outlinks }` |
-| Dedup / URL filter | `Discovered` | URLs never seen before → `enqueue` |
-| Output | `Parsed` (new or changed content) | `PageFetched { url, body_key, hash }` to the indexer's stream |
+```http
+POST /v1/seeds
+Authorization: Bearer <token>
+{ "urls": ["https://example.com/"], "priority": 5 }
 
-The lease on `next_batch` is what makes a crash harmless: a URL that is not acked before its lease ends goes back to the frontier.
+202 Accepted
+{ "accepted": 1 }
+```
+
+Fetchers lease work from the frontier. The frontier returns only URLs whose host may be contacted now, each leased for a time.
+
+```http
+POST /internal/frontier/lease
+{ "worker": "f-17", "max": 50 }
+
+200 OK
+{ "leases": [ { "lease_id": "l_9", "url": "https://example.com/a", "expires_at": "2026-11-29T10:00:30Z" } ] }
+```
+
+A fetcher acks each lease with the outcome. A URL not acked before its lease ends goes back to the frontier.
+
+```http
+POST /internal/frontier/ack
+{ "lease_id": "l_9", "status": 200, "content_hash": "c41f…", "retry_after_s": null }
+
+204 No Content
+```
+
+The parser publishes discovered links and fetched pages to queues, which the seen-filter and the indexer read.
+
+```text title=messages
+Discovered  { from: "https://example.com/a", urls: ["https://example.com/b", "…"] }
+PageFetched { url: "https://example.com/a", body_key: "pages/9f/…", content_hash: "c41f…" }
+```
 """
 [[steps.points]]
 id = "api-stages"
@@ -103,11 +140,40 @@ text = "Stages connected by queues with clear messages (frontier, fetch, parse, 
 level = "mid"
 
 [[steps]]
-name = "High-level design"
-minutes = 15
-prompt = "Draw the crawl loop and explain how a URL travels through it."
+name = "Data flow"
+minutes = 3
+prompt = "Trace one URL around the crawl loop: what each stage reads, writes and stores."
 reference = """
-**The diagram** (a loop):
+The table follows one URL from the frontier back to the frontier.
+
+| # | Stage | Reads | Writes | Where |
+|---|---|---|---|---|
+| 1 | Frontier | due URLs; host next-allowed times | a lease to a fetcher | frontier log |
+| 2 | Fetcher | DNS cache; robots cache | GET with timeout and byte cap | network |
+| 3 | Store | the response | compressed HTML | object storage |
+| 4 | Ack | the outcome | next due time, status, hash | URL store; frontier |
+| 5 | Parse | the HTML | links; content hash; SimHash | queue |
+| 6 | Normalise | raw links | canonical URLs | in memory |
+| 7 | Seen filter | canonical URLs | only new URLs, enqueued | Bloom filter; frontier |
+| 8 | Content dedup | content hash, SimHash | new or changed pages only | indexer stream |
+
+Each stage reads a durable input and acks only after its output is written. A crash at any stage replays from its queue, and writes keyed by URL and fetch time make replays overwrite instead of duplicate.
+"""
+[[steps.points]]
+id = "df-loop"
+text = "Traced a URL around the loop: frontier, fetch, store, parse, normalise, seen filter, back to the frontier"
+level = "mid"
+[[steps.points]]
+id = "df-replay"
+text = "Each stage acks only after its output is durable, so a crash replays from the queue without duplicates"
+level = "senior"
+
+[[steps]]
+name = "High-level design"
+minutes = 12
+prompt = "Build it one functional requirement at a time and explain how a URL travels through it."
+reference = """
+We build the crawl loop one requirement at a time, on the boxes below.
 
 ```text
 seeds ─► FRONTIER ─────────► FETCHERS ─────► object storage
@@ -120,22 +186,76 @@ seeds ─► FRONTIER ─────────► FETCHERS ─────►
                                        content dedup ─► indexer
 ```
 
-**1. URL frontier**: two layers of queues, the Mercator design described in Manning, Raghavan and Schütze's *Introduction to Information Retrieval*:
+### FR1: users can crawl from seeds and follow links
 
-- **Front queues** (F of them) implement **priority**: a prioritiser gives each URL a level from its importance (link-based rank, the site's importance) and change history; a biased selector pulls more often from high-priority queues.
-- **Back queues** (B of them) implement **politeness**: each holds URLs of **one host only**, and a heap keyed by "earliest time this host may be contacted again" says which back queue to serve next. A worker takes the queue at the top of the heap, fetches one URL, and puts the host back on the heap at now + delay. The Mercator recommendation is about three times as many back queues as fetcher threads, so a thread always has a host it is allowed to fetch from.
+Fetchers are async workers with thousands of connections per machine. The parser extracts links and normalises them, and a seen-URL filter keeps only new ones. Without normalisation, one page enters the frontier under dozens of spellings.
 
-**2. Fetchers**: many asynchronous workers (one machine holds thousands of open connections). Before fetching, the fetcher checks the cached `robots.txt` for the host and the **DNS cache**: a resolver round trip is tens to hundreds of milliseconds, and at hundreds of fetches a second an uncached resolver becomes the bottleneck. Every fetch has a timeout and a byte cap.
+:::deeper URL normalisation in code | 1 min
+```python title=normalise.py
+from urllib.parse import urljoin, urlsplit, urlunsplit, parse_qsl, urlencode
 
-**3. Storage**: the raw HTML, compressed, goes to **object storage** keyed by URL hash and fetch time (cheap, durable, unlimited, read in bulk by the indexer); metadata goes to a wide-column store keyed by URL hash (last fetch, status, hash).
+DEFAULT_PORTS = {"http": 80, "https": 443}
+TRACKING = ("utm_", "fbclid", "gclid")
 
-**4. Parser**: extracts links and **normalises** them: lowercase scheme and host, remove the default port and `#fragment`, resolve relative links against the base URL, sort query parameters and drop known tracking ones (`utm_*`), apply the site's canonical link if declared. Without it, one page enters the frontier under dozens of spellings.
+def normalise(href: str, base: str) -> str:
+    url = urlsplit(urljoin(base, href))               # resolve relative links first
+    scheme, host = url.scheme.lower(), (url.hostname or "").lower()
+    netloc = host if url.port in (None, DEFAULT_PORTS.get(scheme)) else f"{host}:{url.port}"
+    query = sorted((k, v) for k, v in parse_qsl(url.query, keep_blank_values=True)
+                   if not k.startswith(TRACKING))     # stable order, tracking dropped
+    return urlunsplit((scheme, netloc, url.path or "/", urlencode(query), ""))  # no fragment
 
-**5. Seen-URL check**: tens of billions of URLs cannot be looked up in a database once per link. A **Bloom filter** answers "definitely new" or "probably seen" from memory: at a 1% false-positive rate it needs −ln(0.01) ÷ (ln 2)² ≈ **9.6 bits per URL** and 7 hash functions, so 10B URLs take 10B × 9.6 ÷ 8 ≈ **12 GB**. A false positive skips one new page (acceptable); it never causes a refetch.
+base = "https://Example.com:443/news/index.html"
+for href in ["../About?b=2&a=1#team", "/about?a=1&b=2&utm_source=x", "HTTPS://EXAMPLE.COM/about?b=2&a=1"]:
+    print(normalise(href, base))
+```
 
-**6. Content dedup**: the same page under different URLs (mirrors, `www.` and bare host, session ids). An exact hash (e.g. SHA-256 of the normalised text) catches copies; **SimHash** catches near-copies that differ by an ad or a date. Google's crawler work (Manku, Jain and Das Sarma, WWW 2007) found 64-bit SimHash fingerprints with a Hamming distance of at most 3 practical for near-duplicate detection over 8 billion pages.
+The last two print `https://example.com/about?a=1&b=2`. The first keeps its capital `A`, since paths are case-sensitive.
+:::
 
-**7. Queues between stages** (Kafka or similar): each stage scales separately, and a crash at any stage leaves its input in the log to be read again.
+A Bloom filter holds the seen set in memory. At 1% false positives it needs −ln(0.01) ÷ (ln 2)² ≈ 9.6 bits per URL and 7 hash functions, so 10B URLs take ~12 GB. A false positive skips one new page; it never causes a refetch.
+
+### FR2: users can read each page's raw HTML
+
+Compressed HTML goes to object storage, keyed by URL hash and fetch time. Metadata goes to a wide-column store keyed by URL hash. The content dedup stage sends only new or changed pages to the indexer's stream.
+
+An exact hash of the normalised text catches copies. **SimHash** catches near-copies that differ by an ad or a date. Google's 2007 crawler paper used 64-bit fingerprints with a Hamming distance of at most 3, over 8 billion pages.
+
+> [!ASIDE]
+> In Mercator's eight-day crawl, 8.5% of the documents fetched were duplicates. It caught them with 64-bit Rabin fingerprints of each document's content.
+
+### FR3: users see changed pages again
+
+Each URL carries a next-due time, and the frontier releases it when that time comes. The interval adapts to how often the page changed (deep dive 4).
+
+### FR4: site owners can rely on politeness
+
+The frontier is two layers of queues, the Mercator design.
+
+1. Front queues hold priority: each URL gets a level from importance and change history.
+2. A biased selector pulls more often from high levels.
+3. Back queues hold one host each, ordered by a heap on the host's next allowed time.
+4. After a fetch, the host returns to the heap at now + delay.
+
+Keep about 3× as many back queues as fetcher threads, so a thread always has a host it may fetch. Fetchers check the cached `robots.txt` and a DNS cache first.
+
+`robots.txt` follows RFC 9309. Parse at least the first 500 KiB, and cache it for at most 24 hours unless cache headers say otherwise. Fetch it once per host per day, not per page.
+
+> [!WARNING]
+> A common mistake is resolving DNS per fetch with the system resolver. Mercator found DNS took 87% of each thread's time until its own multi-threaded resolver cut that to 25%.
+
+### Why each extra box
+
+Each component replaces a simpler option, and each simple option has a scale where it stops working.
+
+| Choice | Simpler option | Revisit point (estimate) |
+|---|---|---|
+| Bloom filter seen set | a key-value lookup per link | ~100k lookups/s; we need ~19k |
+| Queues between stages | one process per page | when parse CPU and fetch I/O scale apart |
+| Host-partitioned frontier | one frontier node | ~100M URLs due at once |
+| SimHash near-dup check | exact content hash only | near-copies above a few percent |
+
+At 19,000 seen-checks a second, a key-value store would still cope. The Bloom filter earns its place as the URL count heads toward tens of billions.
 """
 [[steps.points]]
 id = "hld-frontier"
@@ -161,31 +281,124 @@ level = "senior"
 id = "hld-bloom-size"
 text = "Bloom filter sized from the false-positive rate (about 10 bits per URL, ~12 GB for 10B)"
 level = "senior"
+[[steps.points]]
+id = "hld-revisit"
+text = "The Bloom filter, queues and partitioned frontier each justified against the simpler option with a revisit point"
+level = "staff"
 
 [[steps]]
 name = "Deep dives"
 minutes = 13
-prompt = "Traps, recrawl scheduling, failure and scale-out."
+prompt = "Take the non-functional requirements one at a time: politeness, trap resistance, freshness, fault tolerance."
 reference = """
-**1. Traps.** Some sites generate infinite URLs: a calendar with a "next month" link forever, session ids appended to every link, faceted search producing every combination of filters, or deliberately hostile link farms.
+Interviewers push on four targets: politeness at scale, traps, freshness and crashes.
 
-- Cap **depth** from the seed and **URLs per host** per crawl cycle (a budget proportional to the host's importance).
-- Cap **URL length** and the number of path segments; detect **repeating path patterns** (`/a/b/a/b/a/b`).
-- Drop known session parameters in normalisation; prefer the page's canonical link.
-- Content dedup is a backstop: a trap's pages are usually near-identical, so SimHash stops them being stored even if fetched.
+> [!INTERVIEW]
+> The probe that separates levels is "two hundred workers hit one host at once." A senior answer gives each host one queue owned by one worker, not a sleep in every worker.
 
-**2. Recrawl scheduling.** Each page gets a **next due** time from its history: if the content hash changed on most recent visits, shorten the interval (halve it, down to a floor such as an hour); if it did not, lengthen it (double it, up to a ceiling such as a month); weight by importance. A news front page settles at hourly, a static manual at monthly.
+### 1. Two hundred workers pull wikipedia.org URLs at once. What stops them?
 
-- Use **conditional GETs**: send `If-Modified-Since` (from `Last-Modified`) and `If-None-Match` (from the `ETag`); an unchanged page answers `304 Not Modified` with no body, which saves the site's bandwidth and ours.
-- Sitemaps with `lastmod` let a site say what changed.
+This targets politeness: one connection per host and a gap of at least the crawl delay.
 
-**3. robots.txt properly.** RFC 9309 (2022) standardised the Robots Exclusion Protocol. Google's announcement of the draft named two rules worth knowing: parse at least the first 500 KiB of the file, and cache it for at most 24 hours unless cache headers say otherwise (longer only when the server is failing, so pages known to be disallowed are not crawled). Fetch it once per host per day, not per page.
+### Bad: each worker sleeps between fetches
 
-**4. Partitioning: by host.** Shard the frontier and its fetchers by **hash of the host**, so all of a host's URLs, its back queue and its politeness timer live on one node: politeness needs no global lock, and the DNS and robots caches are local. A parser that discovers a link to another host routes it to that host's shard. Rebalance with consistent hashing when nodes are added.
+**Approach**: Every worker waits one second after each fetch.
 
-**5. Failure.** The frontier is durable (a log or database, not just memory). Fetchers lease URLs; an unacked lease expires and the URL is reissued, so a crashed worker loses nothing. Writes are keyed by URL and fetch time, so a retried fetch overwrites rather than duplicates. A host that keeps failing is backed off exponentially and eventually parked.
+**Challenges**: Two hundred workers on the same host still send 200 requests a second. The sleep limits a worker, not a site.
 
-**6. Priority.** Crawl the most important pages first, so a crawl cut short is still useful and fresh where it matters.
+### Good: a Redis lock per host
+
+**Approach**: Before fetching, a worker runs `SET host:wikipedia.org f-17 NX PX 1000`. Only the winner fetches, and the lock expires after the delay.
+
+**Challenges**: Every fetch pays a network round trip, and a big site's key is hot. Losers re-queue and retry, which wastes leases.
+
+### Great: partition the frontier by host
+
+**Approach**: Shard the frontier and its fetchers by hash of the host. A host's back queue and timer live on one node, so the check is a local heap pop. A link to another host is routed to that host's shard.
+
+**Challenges**: Adding nodes moves hosts between shards, so use consistent hashing. A moved host waits a full delay before its first fetch.
+
+### 2. A calendar links to "next month" forever. How do you stop it?
+
+This targets trap resistance: every page and every host costs a bounded amount.
+
+### Bad: cap the depth from the seed
+
+**Approach**: Stop following links more than ~15-20 hops from a seed.
+
+**Challenges**: A trap at depth 3 can still generate millions of URLs within the cap.
+
+### Good: per-host budgets and URL rules
+
+**Approach**: Give each host a URL budget per cycle, scaled by its importance. Cap URL length and path segments, and reject repeating patterns such as `/a/b/a/b/a/b`. Drop session parameters, and prefer a declared canonical link.
+
+**Challenges**: A trap that varies its content and its URLs passes the pattern rules.
+
+### Great: budgets plus content dedup as a backstop
+
+**Approach**: Keep the budgets and rules. Trap pages are usually near-identical, so SimHash stops them being stored or followed. Fetch bounds cap each page at a timeout and a byte limit.
+
+**Challenges**: SimHash runs after the fetch, so a trap still costs bandwidth until its host budget runs out.
+
+### 3. How do you keep pages fresh without refetching all of them?
+
+This targets freshness: important pages within hours, at 386 fetches a second in total.
+
+### Bad: recrawl everything each cycle
+
+**Approach**: Every URL is fetched again once a month.
+
+**Challenges**: A news front page is a month stale, while a static manual is fetched for nothing.
+
+### Good: a fixed interval by importance
+
+**Approach**: Important pages are fetched daily, the rest monthly.
+
+**Challenges**: An important page that never changes still costs a daily fetch, and a minor page that changes hourly is missed.
+
+### Great: an adaptive interval and conditional GETs
+
+**Approach**: Halve the interval when the content hash changed, down to ~1 hour, and double it when not, up to ~1 month. Send `If-Modified-Since` and `If-None-Match`, so an unchanged page answers `304` with no body. Read sitemaps' `lastmod`.
+
+**Challenges**: A page that changes only its timestamp looks changed every time. Compare SimHash, not the exact hash, before shortening the interval.
+
+### 4. A fetcher crashes holding 50 URLs. What is lost?
+
+This targets fault tolerance: 0 URLs lost.
+
+### Bad: URLs leave the queue when handed out
+
+**Approach**: The frontier deletes a URL as soon as a fetcher takes it.
+
+**Challenges**: A crash loses all 50 URLs, and nothing notices.
+
+### Great: leases, retries and a dead-letter queue
+
+**Approach**: URLs are leased, and an unacked lease expires and reissues. Failed fetches retry with exponential backoff and jitter. After ~5 attempts they move to a dead-letter queue, and a host that keeps failing is parked.
+
+**Challenges**: A slow fetch that outlives its lease is fetched twice. Writes keyed by URL and fetch time make the second one overwrite the first.
+
+### Failures
+
+The failure scenarios below follow from this design.
+
+| Scenario | Handling |
+|---|---|
+| A fetcher crashes mid-batch | leases expire; URLs reissue |
+| A frontier shard dies | replay its log on a new node; timers restart |
+| A host is down or slow | backoff with jitter; park after repeated failures |
+| The Bloom filter nears capacity | start a larger filter and check both |
+| The parser queue backs up | the frontier lowers its lease rate: backpressure |
+
+None of these loses a URL; the worst case is a delayed or repeated fetch.
+
+### Level expectations
+
+**Mid**: Spend about 80% on breadth and 20% on depth, and expect the interviewer to drive the deep dives. The bar is a working loop: a frontier, fetchers, object storage, a parser and a seen set. Reaching Good on politeness (a lock per host), with retries for failed fetches, is enough.
+
+**Senior**: Split about 60/40, and raise politeness yourself. The bar is per-host back queues in the frontier, Great on freshness and Good on traps. You also size the Bloom filter, cache DNS and robots, dedup content by hash and SimHash, and handle crashes with leases.
+
+**Staff**: Split about 40/60, and drive the session. The bar is Great on three deep dives, including the host-partitioned frontier. You give each box's revisit point, and you handle a shard failure and backpressure unprompted.
 """
 [[steps.points]]
 id = "dd-traps"
@@ -200,30 +413,38 @@ id = "dd-partition"
 text = "Work partitioned by host so politeness needs no global coordination"
 level = "staff"
 [[steps.points]]
+id = "dd-retry"
+text = "Failed fetches retried with exponential backoff and jitter, then dead-lettered; failing hosts parked"
+level = "mid"
+[[steps.points]]
 id = "dd-lease"
 text = "URLs leased to fetchers and reissued when a lease expires, so a crash loses nothing"
 level = "senior"
 
 [[probes]]
 question = "Why is a Bloom filter acceptable for the seen-URL set even though it has false positives?"
-answer = "A false positive makes the crawler think a new URL was seen, so that page is skipped; at 1% that loses a small fraction of pages, which the next crawl or another link may recover. False negatives, which would cause refetching, cannot happen. In exchange, billions of URLs fit in a few GB of memory."
+answer = "A false positive makes the crawler think a new URL was seen, so that page is skipped. At 1% that loses a small fraction of pages, which a later crawl or another link may recover. False negatives, which would cause refetching, cannot happen. In exchange, billions of URLs fit in a few GB of memory."
 
 [[probes]]
 question = "Two hundred workers all pull URLs from wikipedia.org at once. What stops that?"
-answer = "The frontier keeps a back queue per host served by one worker at a time, with a next-allowed timestamp from the crawl delay; URLs of a host only leave the frontier when that host's time has come. Partitioning by host keeps each host on one shard."
+answer = "The frontier keeps one back queue per host, served by one worker at a time. Each host has a next-allowed time from its crawl delay. A host's URLs leave the frontier only when that time has come. Partitioning by host keeps each host on one shard."
 
 [[probes]]
 question = "How do you decide when to recrawl a page?"
-answer = "Track whether its content hash changed on past visits and estimate a change rate; schedule the next crawl sooner for pages that change often or matter more, later for static ones; use conditional GETs (If-Modified-Since, ETag) so an unchanged page costs a tiny 304."
+answer = "Track whether its content hash changed on past visits and estimate a change rate. Recrawl sooner for pages that change often or matter more, later for static ones. Use conditional GETs (If-Modified-Since, ETag), so an unchanged page costs a tiny 304."
 
 [[probes]]
 question = "The Bloom filter has to survive a restart, and the crawl keeps adding URLs. What do you do?"
-answer = "Snapshot it to disk periodically and replay the URLs discovered since the snapshot from the log; size it for the expected number of URLs, because a Bloom filter cannot grow in place (the false-positive rate climbs as it fills). When it nears capacity, start a new, larger filter and check both, or rebuild it from the URL store."
+answer = "Snapshot it to disk periodically and replay URLs discovered since then from the log. Size it for the expected URL count, because a Bloom filter cannot grow in place. Its false-positive rate climbs as it fills. Near capacity, start a new, larger filter and check both, or rebuild it from the URL store."
+
+[[probes]]
+question = "A URL in the frontier points at a 2 GB video, and another at a server that sends one byte every ten seconds. What protects the fetcher?"
+answer = "Bounds on every fetch. Set a connect and total timeout (say 10-30 s) and a byte cap that aborts the read. Check Content-Type and Content-Length before reading the body, so non-HTML is skipped. The fetcher is asynchronous, so a slow server holds one connection, not a thread. The host's error count rises and it is backed off."
 
 [[sources]]
 title = "Heydon and Najork: Mercator, a scalable, extensible web crawler (1999)"
 kind = "paper"
-url = "https://courses.cs.washington.edu/courses/cse454/13wi/papers/mercator.pdf"
+url = "https://webpages.charlotte.edu/sakella/courses/cloud09/papers/Mercator.pdf"
 note = "the crawler whose frontier design is the standard answer"
 
 [[sources]]
@@ -235,7 +456,7 @@ note = "front queues for priority, back queues and a heap for politeness"
 [[sources]]
 title = "Manku, Jain and Das Sarma: Detecting near-duplicates for web crawling (WWW 2007)"
 kind = "paper"
-url = "https://www.www2007.cpsc.ucalgary.ca/papers/paper215.pdf"
+url = "https://research.google/pubs/detecting-near-duplicates-for-web-crawling/"
 note = "64-bit SimHash, Hamming distance 3, 8 billion pages"
 
 [[sources]]

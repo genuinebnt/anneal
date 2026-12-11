@@ -2,27 +2,31 @@ title = "The delivery framework"
 group = "fundamentals"
 order = 1
 minutes = 16
-lede = "A fixed order for a 45-minute design round, so you never stall and the interviewer always knows where you are: requirements, core entities, API, data flow, high-level design, deep dives. The order is not ceremony: each step produces what the next one needs, and the split between functional and non-functional requirements decides what you draw first and what you spend the deep dives on."
-say = "Let me start with requirements, then the core entities and the API, sketch a design that works, and spend the rest of the time on the parts that make it hard."
+lede = "The delivery framework is a fixed order for a 45-minute design round: requirements, core entities, API, data flow, high-level design, deep dives. With it you never stall, and the interviewer always knows where you are. Each step produces what the next one needs. The split between functional and non-functional requirements decides what you draw first and what the deep dives cover."
+say = "Let me start with requirements, then the core entities and the API. Then I'll sketch a design that works, and spend the rest of the time on the parts that make it hard."
 related = ["estimation", "api-styles", "data-modeling", "numbers-to-know"]
 credit = "The questions for scoping a problem in \"Requirements\" are adapted from [The System Design Primer](https://github.com/donnemartin/system-design-primer#how-to-approach-a-system-design-interview-question) by Donne Martin, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The rest is written for anneal."
 
 summary = [
-  "Six steps in a fixed order: **requirements, entities, API, (data flow), high-level design, deep dives**.",
+  "Six steps in a fixed order: requirements, entities, API, (data flow), high-level design, deep dives.",
   "**Functional** requirements drive the high-level design; **non-functional** ones drive the deep dives.",
-  "Make non-functional requirements **measurable**: \"p99 under 100 ms\", not \"fast\".",
-  "Draw a design that **works end to end** before optimising any part of it.",
+  "Make non-functional requirements measurable: \"p99 under 100 ms\", not \"fast\".",
+  "Draw a design that works end to end before optimising any part of it.",
   "You lead: say where you are, check in at each step, and choose the deep dives yourself.",
 ]
 
 [[sections]]
 heading = "Why a fixed order"
 body = """
-A design round is an open-ended conversation that **you are expected to lead**. Without a plan, candidates stall, jump into a database debate in minute three, or spend thirty minutes on requirements and never reach the hard part. A fixed order fixes that:
+You are expected to lead the round. Without a plan, candidates debate databases in minute three. Or they spend thirty minutes on requirements and never reach the hard part. With a plan, three things hold:
 
-- Each step produces what the next one needs: requirements name the entities, entities shape the API, the API is what the high-level design must serve, and the non-functional requirements are the agenda for the deep dives.
-- The interviewer can follow you and steer you ("let's skip the API, I'm happy with it").
-- When you get stuck, you know what to do next.
+- Each step produces the next one's input, from requirements through to the deep dives.
+- The interviewer can steer ("skip the API").
+- A stuck candidate knows what comes next.
+
+The chain runs like this. Requirements name the entities, and entities shape the API. The API is what the design must serve, and the non-functional requirements set the deep dives.
+
+The table gives each step's time in a 45-minute round and what it leaves on the board:
 
 | Step | Time (45 min round) | On the board when done |
 |---|---|---|
@@ -39,24 +43,35 @@ Leave a few minutes at the end for the interviewer's questions and for naming wh
 [[sections]]
 heading = "Requirements (about 5 minutes)"
 body = """
+Requirements come in two kinds, and each drives a different part of the round.
+
+### Functional requirements
+
 **Functional requirements** are what users can do, as 3 to 5 lines starting "Users should be able to…":
 
 - Users should be able to create a short link for a long URL, optionally with a custom alias.
 - Users should be able to open a short link and be redirected to the long URL.
 - *(Out of scope: analytics dashboards, user accounts, link editing.)*
 
-Pick the core ones out loud and **park the rest** in an out-of-scope line; the interviewer will say if they want something back.
+Pick the core ones out loud and park the rest in an out-of-scope line. The interviewer will say if they want something back.
 
-**Non-functional requirements** are the qualities that shape the design, made concrete enough to design against:
+> [!INTERVIEW]
+> Say it as a choice: "I'll focus on creating and following links. Analytics and accounts are out of scope unless you want them." Then ask one question: "Does that match what you had in mind?"
+
+### Non-functional requirements
+
+**Non-functional requirements** are the qualities that shape the design. Make them concrete enough to design against:
 
 - "Redirects in under 100 ms at the 99th percentile."
 - "A short code is never reused, and a link is never lost once created."
 - "Available during a region's outage for redirects; creating links may fail over more slowly."
 - "100 million new links a month, 100 redirects per link."
 
-Decide **consistency or availability per feature**, not for the system: a redirect may be served from a slightly stale cache; a payment may not be taken twice.
+Decide consistency or availability per feature, not for the system. A redirect may be served from a slightly stale cache. A payment may not be taken twice.
 
-Questions that scope a problem quickly:
+### Scoping questions
+
+These questions scope a problem quickly:
 
 - Who will use it, and how?
 - How many users are there, and how many requests a second do we expect?
@@ -64,21 +79,21 @@ Questions that scope a problem quickly:
 - How much data do we expect to handle?
 - What is the expected ratio of reads to writes?
 
-**Capacity**: estimate only what changes a decision (does it fit on one machine? is it read-heavy?), say the number, then what it means. Many interviewers prefer you to do the arithmetic later, when a design choice depends on it.
+### Capacity
+
+Estimate only what changes a decision: does it fit on one machine, and is it read-heavy? Say the number, then what it means. Many interviewers prefer you to do the arithmetic later, when a design choice depends on it.
 """
 
 [[sections]]
 heading = "Core entities (about 2 minutes)"
 body = """
-The nouns the system stores and moves: `User`, `Link`, `Click`. A list is enough here; fields come later, when they matter for a query or a constraint. Entities anchor the API (each endpoint reads or writes some of them) and the data model (each becomes a table, a document or a stream).
-
-If you cannot name the entities, the requirements are not clear yet: go back and ask.
+The core entities are the nouns the system stores and moves: `User`, `Link`, `Click`. A list is enough. Fields come later, when a query or a constraint needs them. Each endpoint reads or writes some of them, and each becomes a table, a document or a stream. If you cannot name them, the requirements are not clear yet.
 """
 
 [[sections]]
 heading = "API (about 5 minutes)"
 body = """
-One endpoint per functional requirement, usually REST: method, path, what goes in, what comes back.
+Write one endpoint per functional requirement, usually REST: method, path, what goes in, what comes back.
 
 ```http title=api.http
 POST /links
@@ -87,17 +102,19 @@ POST /links
 GET /{code}                                                             -> 302 Location: https://example.com/a/very/long/path
 ```
 
-- Take the **user from the auth token**, never from the request body.
-- Lists get a **cursor** for pagination; writes that may be retried get an **idempotency key**.
-- Choose the style with a reason: REST at the edge; gRPC between services; GraphQL only when many clients need different shapes (see "API styles").
+Three rules keep the API sound:
 
-Be quick here: the API is rarely where the round is won, but a missing endpoint for a requirement is a gap the interviewer will note.
+- Take the user from the auth token, never from the request body.
+- Give lists a cursor for pagination, and give writes that may be retried an idempotency key.
+- Choose the style with a reason: REST at the edge, gRPC between services, GraphQL only when many clients need different shapes.
+
+See "API styles" for that last choice. Be quick here, because the API is rarely where the round is won. But a missing endpoint for a requirement is a gap the interviewer will note.
 """
 
 [[sections]]
 heading = "Data flow (optional, about 5 minutes)"
 body = """
-For pipelines and batch systems (a web crawler, an ad-click aggregator, a metrics system), list the stages data passes through before drawing boxes:
+For pipelines and batch systems, list the stages data passes through before you draw boxes. Examples are a web crawler, an ad-click aggregator and a metrics system. A crawler's stages:
 
 1. fetch the URL from the frontier;
 2. download the page, respecting robots.txt and per-site rate limits;
@@ -111,11 +128,11 @@ Each stage becomes a component or a queue in the high-level design. Skip this st
 [[sections]]
 heading = "High-level design (10 to 15 minutes)"
 body = """
-Boxes and arrows that satisfy the **functional** requirements, one endpoint at a time: client, load balancer or gateway, services, databases, caches, queues. Walk each request through the drawing as you add it.
+The high-level design is boxes and arrows that satisfy the functional requirements, one endpoint at a time. Draw the client, the load balancer or gateway, the services, databases, caches and queues. Walk each request through the drawing as you add it.
 
-- **Simple and correct first.** A single service and a single database that work end to end beat a sharded, cached, multi-region design that does not.
-- Say "this will be a bottleneck, I'll come back to it" rather than over-building now; it shows you see it and keeps you moving.
-- **Write the key tables and fields** next to the database: the primary key, the main indexes. Data modelling is where many designs are won or lost.
+- Build simple and correct first. A single service and database that work end to end beat a sharded, cached, multi-region design that does not.
+- Say "this will be a bottleneck, I'll come back to it" rather than over-building now. It shows you see it and keeps you moving.
+- Write the key tables and fields next to the database: the primary key, the main indexes. Data modelling is where many designs are won or lost.
 - Name real technologies where it helps ("Postgres", "Redis", "S3"), with the reason in a few words.
 
 By the end of this step, every functional requirement has a path through the diagram.
@@ -124,7 +141,7 @@ By the end of this step, every functional requirement has a path through the dia
 [[sections]]
 heading = "Deep dives (10 to 15 minutes)"
 body = """
-Now meet the **non-functional** requirements: each one is a question the design must answer.
+Deep dives meet the non-functional requirements, and each one is a question the design must answer. The table pairs each requirement from the example with its deep dive:
 
 | Non-functional requirement | Deep dive |
 |---|---|
@@ -134,51 +151,88 @@ Now meet the **non-functional** requirements: each one is a question the design 
 | a celebrity's link gets 1 million clicks a minute | hot keys: replicate the hot entry, absorb at the CDN |
 | no link lost once created | durability: synchronous replication or a replicated log before acknowledging |
 
-Lead them yourself when you are senior: pick the two or three that matter most for this product, say why, and go deep (numbers, failure modes, alternatives rejected). At staff level, also say why the others matter less, and which decisions would be hard to reverse later. Leave room for the interviewer's own probes: they often have a deep dive in mind.
+Pick the rows that matter most for this product. The levels differ in how many they take and how far:
+
+| Level | Deep dives |
+|---|---|
+| mid | a working design; answers the interviewer's probes soundly, with some steering |
+| senior | picks the two or three that matter most for this product, says why, and goes deep: numbers, failure modes, alternatives rejected |
+| staff | also says why the others matter less, which decisions are hard to reverse, and what the design costs to run |
+
+Leave room for the interviewer's own probes. They often have a deep dive in mind.
 """
 
 [[sections]]
 heading = "Communicating"
 body = """
-- **Say where you are** at each transition: "That's the API; now the high-level design."
-- **Check in, briefly**: "Does this scope sound right?" at the end of requirements, not after every sentence.
-- **Think aloud** when choosing: name the options, the trade-off, and the choice.
-- **Keep the board readable**: requirements top left, API beside them, the diagram in the middle, tables next to their database, deep-dive notes beside the box they change.
-- **When you are corrected**, take it and adjust; arguing a point the interviewer has already decided costs time and signal.
-- **When you are stuck**, go back to the requirements: the design is answering them, and the next step usually follows from the one you have not answered yet.
+You lead the round, so the way you talk shows where you are and why you choose.
+
+- Say where you are at each transition: "That's the API; now the high-level design."
+- Check in briefly: "Does this scope sound right?" at the end of requirements, not after every sentence.
+- Think aloud when choosing: name the options, the trade-off, and the choice.
+- Keep the board readable: requirements top left, API beside them, the diagram in the middle.
+- Put tables next to their database, and deep-dive notes beside the box they change.
+- When you are corrected, take it and adjust. Arguing a point the interviewer has already decided costs time and signal.
+- When you are stuck, go back to the requirements, which the design is answering. The next step usually follows from the one not yet answered.
 """
 
 [[sections]]
 heading = "Common mistakes"
 body = """
-- **Jumping to a solution** ("we'll use Kafka and Cassandra") before the requirements say why.
-- **Vague non-functional requirements** ("scalable, highly available") that no design choice can be checked against.
-- **Estimating everything**: ten minutes of arithmetic for numbers that change nothing.
-- **Over-building the first design**: sharding and multi-region before the design works.
-- **Never reaching the deep dives**: the part that separates levels gets five rushed minutes.
-- **Single points of failure left unnamed**: one database, one cache, one queue, with no word on what happens when it fails.
-- **Waiting to be led**: at senior level and above, the interviewer expects you to drive.
+Each mistake below costs you time or signal in the round.
+
+> [!WARNING]
+> The most common failure is running out of time before the deep dives. They are where levels are told apart. Keep requirements to five minutes and the API to five.
+
+- Jumping to a solution ("we'll use Kafka and Cassandra") before the requirements say why.
+- Vague non-functional requirements ("scalable, highly available") that no design choice can be checked against.
+- Estimating everything: ten minutes of arithmetic for numbers that change nothing.
+- Over-building the first design: sharding and multi-region before the design works.
+- Never reaching the deep dives: the part that separates levels gets five rushed minutes.
+- Single points of failure left unnamed: one database, one cache, one queue, with no word on what happens when it fails.
+- Waiting to be led: at senior level and above, the interviewer expects you to drive.
+"""
+
+[[sections]]
+heading = "In the interview"
+body = """
+You use the framework from the first minute of every design round. Say the plan at the start, so the interviewer knows the order you will follow.
+
+### What to say
+
+1. Open with the plan: "Let me start with requirements, then the core entities and the API."
+2. Check the clock twice. By the table above, the API is done by about minute 12 and the high-level design by about minute 25.
+3. Choose the deep dives yourself, and say why they matter most for this product.
+4. Close with what you would do next: the next bottleneck, and what you would monitor.
+
+### What gets probed
+
+- "Skip the API." Move on to the high-level design. The fixed order exists so the interviewer can steer.
+- "Why not shard it now?" Get a design working end to end first. Then come back to scale in a deep dive.
+- "What would you do with more time?" Name the deep dive you skipped and why it ranked lower than the ones you took.
+
+Bend the order when the interviewer leads. If they open with "design the storage layer", start there and keep requirements to a minute.
 """
 
 [[checks]]
 prompt = "Why design the high-level boxes against the functional requirements first, and leave the non-functional ones to the deep dives?"
-answer = "A simple design that works end to end gives a correct base and something concrete to improve; scaling and resilience changes then have a clear target. Optimising before the design works wastes time and often solves the wrong bottleneck."
+answer = "A simple design that works end to end gives a correct base and something concrete to improve. Scaling and resilience changes then have a clear target. Optimising before the design works wastes time and often solves the wrong bottleneck."
 
 [[checks]]
 prompt = "Turn 'it should be fast and scalable' into non-functional requirements you could design against."
-answer = "Make them measurable and specific to the parts of the system: for example redirects under 100 ms at p99, 10k new links a second at peak, and links never lost once created (durable). Add consistency or availability per feature."
+answer = "Make them measurable and specific to the parts of the system. For example: redirects under 100 ms at p99, 10k new links a second at peak, and links never lost once created (durable). Add consistency or availability per feature."
 
 [[checks]]
 prompt = "Twenty minutes into the round you have requirements, an API, and a long discussion of SQL against NoSQL, but no diagram. What went wrong and how do you recover?"
-answer = "You went deep before the design existed: the database debate belongs in a deep dive, once a working end-to-end design shows what the data and queries are. Recover by saying so and sketching the high-level design now, one endpoint at a time, with a reasonable default store and its key tables, then use the remaining time for the two deep dives that matter most."
+answer = "You went deep before the design existed. The database debate belongs in a deep dive, once a working end-to-end design shows what the data and queries are. Recover by saying so and sketching the high-level design now, one endpoint at a time. Use a reasonable default store and its key tables. Then use the remaining time for the two deep dives that matter most."
 
 [[checks]]
 prompt = "For a ticket-booking system, which features need strong consistency and which can be eventually consistent? Why decide per feature?"
-answer = "Holding and buying a seat must be strongly consistent (a seat sold twice is a real failure), and so must payment. Browsing events, seat maps shown for orientation, search and recommendations can be slightly stale. Deciding per feature lets each part use the cheapest design that is correct for it, instead of paying for strong consistency everywhere or risking double sales."
+answer = "Holding and buying a seat must be strongly consistent (a seat sold twice is a real failure), and so must payment. Browsing events, seat maps shown for orientation, search and recommendations can be slightly stale. Deciding per feature lets each part use the cheapest design that is correct for it. The alternatives are paying for strong consistency everywhere or risking double sales."
 
 [[checks]]
 prompt = "What should be on the board at the end of the high-level design step?"
-answer = "A diagram in which every functional requirement has a path: client, entry point (load balancer or gateway), the services, the data stores with their key tables and fields, and any queues or caches already needed, with each request walked through it. Known bottlenecks are marked for the deep dives rather than solved yet."
+answer = "A diagram in which every functional requirement has a path, with each request walked through it. It shows the client, the entry point (load balancer or gateway) and the services. It also shows the data stores with their key tables and fields, and any queues or caches already needed. Known bottlenecks are marked for the deep dives rather than solved yet."
 
 [[terms]]
 term = "Functional requirement"

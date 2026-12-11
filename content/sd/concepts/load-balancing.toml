@@ -2,60 +2,79 @@ title = "Load balancers and API gateways"
 group = "core"
 order = 9
 minutes = 22
-lede = "The front door of every design: load balancers spread traffic over healthy servers, at the connection (L4) or request (L7) level, and API gateways add authentication, rate limits and routing in one place. Each is replicated so that it is not itself the single point of failure. The choice of algorithm matters more than it looks: on the same servers, the wrong one triples the wait."
-say = "Clients hit a global anycast address, a regional L7 load balancer terminates TLS and routes by path to the services, picking the least-loaded healthy instance; WebSocket servers are behind an L4 balancer."
+lede = "The front door of every design. Load balancers spread traffic over healthy servers, at the connection (L4) or request (L7) level. API gateways add authentication, rate limits and routing in one place. Each is replicated so that it is not itself the single point of failure. The choice of algorithm matters more than it looks. On the same servers, the wrong one triples the wait."
+say = "Clients hit a global anycast address. A regional L7 load balancer terminates TLS and routes by path to the services, picking the least-loaded healthy instance. WebSocket servers are behind an L4 balancer."
 related = ["api-styles", "consistent-hashing", "resilience", "realtime-updates", "caching"]
 credit = "The lists of what load balancers and reverse proxies do, and of their disadvantages, are adapted from [The System Design Primer](https://github.com/donnemartin/system-design-primer#load-balancer) by Donne Martin, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The rest is written for anneal."
 
 summary = [
-  "**L4** balances connections (fast, any protocol); **L7** balances requests (TLS, paths, headers, retries).",
-  "**Least outstanding requests**, or its cheap form **two random choices**, beats round robin whenever request costs vary.",
-  "A balancer acting on **stale load** information herds traffic onto one server; two random choices resists it.",
-  "**Health checks** (active probes and passive ejection) keep failed servers out; **draining** and **slow start** make deploys invisible.",
-  "Run the balancer itself as **several instances** behind a floating IP, anycast or DNS; keep servers stateless behind it.",
+  "L4 balances connections (fast, any protocol). L7 balances requests (TLS, paths, headers, retries).",
+  "Least outstanding requests, or its cheap form two random choices, beats round robin whenever request costs vary.",
+  "A balancer acting on stale load information herds traffic onto one server. Two random choices resists it.",
+  "Health checks (active probes and passive ejection) keep failed servers out. Draining and slow start make deploys invisible.",
+  "Run the balancer itself as several instances behind a floating IP, anycast or DNS. Keep servers stateless behind it.",
 ]
 
 [[sections]]
 heading = "What a load balancer does"
 body = """
-A load balancer receives client requests, sends each to one of a set of servers, and returns the response. It is effective at:
+A load balancer sends each client request to one of a set of servers. That keeps traffic off failed or overloaded servers. It also removes the single server as a single point of failure, which lets a service scale out on many machines.
 
-- keeping requests away from unhealthy servers;
-- keeping any one server from being overloaded;
-- removing the single server as a single point of failure, which is what lets you scale out with many cheap machines instead of up with one large one.
+It also does work every server would otherwise repeat:
 
-It also often does work the servers would otherwise repeat:
+- TLS termination: certificates live in one place and servers skip the cryptography.
+- Session persistence: the same client goes to the same server, when sessions live in server memory. Stateless servers with sessions in Redis or a database are better.
+- Reverse proxy duties: hide server addresses, limit connections per client, compress, cache, serve static files.
 
-- **TLS termination**: decrypt requests and encrypt responses once, at the edge, so certificates live in one place and servers skip the cryptography;
-- **session persistence**: route a client's requests to the same server when the application keeps sessions in memory (better: keep servers stateless and sessions in Redis or a database);
-- as a **reverse proxy**: hide the servers' addresses, limit connections per client, compress responses, cache them, and serve static files.
+A **reverse proxy** is a server in front of other servers that clients talk to instead. It helps even in front of one server. NGINX, HAProxy and Envoy are both reverse proxies and load balancers.
 
-A reverse proxy is useful even in front of one server; a load balancer is useful once there are several servers doing the same job. NGINX, HAProxy and Envoy are both.
+A load balancer has two costs:
 
-The costs: the balancer can become the bottleneck if it is underpowered or misconfigured; it adds a component to run; and a single balancer is itself a single point of failure, so production runs several, which adds more complexity (see "Keeping the balancer up").
+- One more component, which can be the bottleneck if undersized.
+- A single balancer is itself a single point of failure, so production runs several (see "Keeping the balancer up").
 """
 
 [[sections]]
 heading = "L4 and L7"
 body = """
+You balance either connections, at layer 4, or requests, at layer 7. The table compares the two:
+
 | | L4 (transport) | L7 (application) |
 |---|---|---|
 | sees | IP addresses and ports | HTTP: method, path, headers, cookies |
 | routes by | connection | each request |
-| can do | very fast forwarding, any TCP or UDP protocol | TLS termination, path and header routing, retries, compression, header rewriting, per-request metrics |
+| can do | forwarding at line rate, any TCP or UDP protocol | TLS termination, path and header routing, retries, compression, header rewriting, per-request metrics |
 | connections | one end to end (forwarded or NATed), or terminated and copied byte for byte | two: client to balancer, balancer to server |
 | examples | AWS NLB, Linux IPVS, Maglev | AWS ALB, Envoy, NGINX, HAProxy (in HTTP mode) |
 
-An **L4** balancer looks only at the packet headers and forwards each connection's packets to one server, often rewriting addresses (NAT). Some L4 designs use **direct server return**: the request goes through the balancer, but the server replies straight to the client, so the balancer carries only the small inbound half of the traffic. L4 costs less CPU and adds less latency, and works for protocols it does not understand (databases, MQTT, custom TCP).
+The deciding row is "routes by": L4 places a connection once, and L7 places every request.
 
-An **L7** balancer terminates the client's connection, reads each request, chooses a server, and sends the request over its own connection to that server. It can route `/api/*` to one service and `/video/*` to another, send billing traffic to hardened servers, retry an idempotent request on another server, and balance each HTTP/2 or gRPC call separately even when they share one client connection.
+### L4 balancing
 
-**Long-lived connections** (WebSockets, gRPC streams, database connections) are placed once, when they open, and then stay for hours. A server added later gets few of them until clients reconnect, and an L4 balancer cannot spread the calls inside one HTTP/2 connection at all.
+An L4 balancer forwards each connection's packets to one server, often rewriting addresses (NAT). With **direct server return**, the server replies straight to the client, so the balancer carries only the small inbound half.
+
+L4 costs less CPU and latency than L7, and works for any protocol: databases, MQTT, custom TCP. It breaks when one connection carries many calls: an L4 balancer cannot spread the calls inside one HTTP/2 connection at all. Use it for raw TCP or for connections that stay open for hours.
+
+### L7 balancing
+
+An L7 balancer terminates the client's connection and picks a server per request. That allows three things L4 cannot do:
+
+- `/api/*` to one service and `/video/*` to another.
+- A retry of an idempotent request on another server.
+- Each HTTP/2 or gRPC call balanced separately, even when they share one client connection.
+
+The cost is the CPU and latency L4 saves. Use it for HTTP and gRPC.
+
+### Long-lived connections
+
+WebSockets, gRPC streams and database connections are placed once, when they open, and then stay for hours. A server added later gets few of them until clients reconnect.
 """
 
 [[sections]]
 heading = "Choosing a server"
 body = """
+The balancer picks one server per connection or request. The table lists six policies and where each is used:
+
 | Algorithm | How it picks | Good when | In practice |
 |---|---|---|---|
 | round robin (weighted) | each server in turn | requests cost about the same | the default in NGINX, Envoy and HAProxy |
@@ -65,9 +84,35 @@ body = """
 | hash of a key | the same key, the same server | caches, sticky routing | Envoy ring hash and Maglev, NGINX `hash … consistent`, HAProxy `hash` |
 | first available | fill server 1, then 2… | saving power on idle servers | HAProxy `first` |
 
-Round robin is fair in **count**, not in **work**: if one request in ten takes ten times longer, servers that drew several slow ones build queues while others idle. Policies that look at load avoid this. Envoy's documentation, citing Mitzenmacher, notes that sampling two hosts and taking the one with fewer active requests is nearly as good as scanning all of them.
+The rows split into two groups: policies that ignore load, and policies that look at it.
 
-To see how much it matters, a simulation: 10 servers each serving one request at a time, requests arriving at random at 90% of the fleet's capacity, two million requests per policy. Times are a request's wait plus service, in units of the average service time.
+### Round robin and random
+
+Round robin sends to each server in turn, and random sends to any server. Round robin is fair in count, not in work.
+
+It breaks when request costs vary. Say one request in ten takes ten times longer. Servers that drew several slow ones build queues while others idle. Use round robin when requests cost about the same.
+
+### Least outstanding requests
+
+Least outstanding requests sends to the server with the fewest requests in flight. It routes around slow requests, because a server stuck on one shows a longer count.
+
+It breaks when the balancer sees load late, as the simulation below shows. Use it when request costs vary and one balancer has a fresh view of load.
+
+### Two random choices
+
+Two random choices samples two servers and takes the less loaded one. Envoy's documentation cites Mitzenmacher for this shortcut. Sampling two hosts and taking the one with fewer active requests is nearly as good as scanning all of them.
+
+The cost is more waiting than a full scan: a mean of 3.00 against 1.91 in the simulation below. Use it when request costs vary and there are many balancers.
+
+### What a simulation shows
+
+A simulation shows how much the choice matters:
+
+- 10 servers, each serving one request at a time.
+- Requests arrive at random at 90% of the fleet's capacity.
+- Two million requests per policy.
+
+Times in the table are a request's wait plus service, in units of the average service time. "Heavy tail" means the same average cost, but 10% of requests take ten times as long as the rest.
 
 | Policy | Mean | p99 | p99.9 | Mean, heavy tail | p99, heavy tail |
 |---|---|---|---|---|---|
@@ -78,11 +123,13 @@ To see how much it matters, a simulation: 10 servers each serving one request at
 | two random choices, load seen 5 units late | 4.42 | 14.7 | 19.8 | 7.81 | 39.5 |
 | least outstanding, load seen 5 units late | **13.91** | **50.6** | 62.0 | 15.42 | 66.7 |
 
-"Heavy tail": the same average cost, but 10% of requests take ten times as long as the rest. Three lessons:
+The table teaches three lessons:
 
-1. **Looking at load pays.** Two random choices cut round robin's p99 by 2.5× with exponential service times and by 3.7× with the heavy tail.
-2. **Two choices get most of the way** to checking every server, with no global state and O(1) work per request.
-3. **Stale information herds.** When the balancer's view of load is refreshed only every 5 service times (as when several balancers each see load late), "always the least loaded" sends every request in that window to the same server, and does **worse than picking at random**. Two random choices hardly notice: the two samples differ each time, so traffic still spreads.
+1. Looking at load pays. Two random choices cut round robin's p99 by 2.5× with exponential service times and by 3.7× with the heavy tail.
+2. Two choices get most of the way to checking every server, with no global state and O(1) work per request.
+3. Stale information herds. Say the balancer's view of load is refreshed only every 5 service times, as when several balancers each see load late. "Always the least loaded" then sends every request in that window to the same server.
+
+That last effect is **herding**: many decisions made on the same stale view pick the same target. It does worse than picking at random. Two random choices hardly notice, because the two samples differ each time and traffic still spreads.
 
 :::deeper The simulation | 3 min
 ```rust title=lbsim.rs
@@ -211,20 +258,34 @@ fn main() {
     }
 }
 ```
-Run with `cargo run --release` (no dependencies). Random placement at 90% load gives each server an M/M/1 queue, whose mean time in system is 1 / (1 − 0.9) = 10; the simulation's 9.94 agrees.
+Run with `cargo run --release` (no dependencies). Random placement at 90% load gives each server an M/M/1 queue. Its mean time in system is 1 / (1 − 0.9) = 10, and the simulation's 9.94 agrees.
 :::
 """
 
 [[sections]]
 heading = "Sticky routing and hashing"
 body = """
-Sometimes the same key should reach the same server: a cache shard that holds that user's data, a WebSocket server that holds a chat room, a server with a warm local cache.
+Sometimes the same key should reach the same server. Examples are a cache shard that holds that user's data, a WebSocket server that holds a chat room, or a server with a warm local cache.
 
-- **Hash a key** (user id, cache key, room id) with **consistent hashing**, so adding or removing a server moves only its share of keys. Envoy offers ring hash and Maglev; NGINX's `hash $key consistent` uses the ketama ring.
-- **Cookie stickiness**: the balancer sets a cookie naming the server. Exact, but a server's departure loses its users' in-memory sessions.
-- **Source IP hashing** (`ip_hash`, HAProxy `source`): crude. Many users share one IP behind a carrier or office NAT, a phone changes IP when it changes network, and HAProxy's documentation notes that when the number of running servers changes, many clients move to another server.
+### Hashing a key
 
-Stickiness fights balancing: a hot key or a heavy user overloads its server. Prefer stateless servers with state in a shared store, and use hashing where locality is the whole point (caches, sharded in-memory state). Consistent hashing with bounded loads caps how far any server may exceed the average.
+You hash a key, such as a user id, cache key or room id, with **consistent hashing**. Adding or removing a server then moves only its share of keys. Envoy offers ring hash and Maglev. NGINX's `hash $key consistent` uses the ketama ring.
+
+It breaks when one key is hot: a hot key or a heavy user overloads its server. Consistent hashing with bounded loads caps how far any server may exceed the average. Use hashing where locality is the whole point, as in caches and sharded in-memory state.
+
+### Cookie stickiness
+
+The balancer sets a cookie naming the server. It is exact, but a server's departure loses its users' in-memory sessions. Use it only when sessions must live in server memory.
+
+### Source IP hashing
+
+The balancer hashes the client's address (`ip_hash`, HAProxy `source`). It is crude, for three reasons:
+
+- Many users share one IP behind a carrier or office NAT.
+- A phone changes IP when it changes network.
+- HAProxy's documentation notes that many clients move to another server when the number of running servers changes.
+
+Prefer a key or a cookie. Stickiness fights balancing, so prefer stateless servers with state in a shared store.
 """
 
 [[sections]]
@@ -232,47 +293,103 @@ heading = "Health checks"
 body = """
 A balancer must stop sending traffic to a server that has died or is failing, and start again when it recovers.
 
-- **Active checks**: probe each server on a schedule. HAProxy's defaults: a check every 2 seconds (`inter 2000`), marked down after 3 failures in a row (`fall 3`) and up after 2 successes (`rise 2`). Detection takes seconds, by design: one slow probe should not remove a server.
-- **Passive checks (outlier detection)**: watch real traffic. Envoy ejects a host after 5 consecutive server errors by default, for a base ejection time of 30 seconds that grows each time it is ejected again, and never ejects more than 10% of a cluster by default. Open-source NGINX has only passive checks: a server is skipped for `fail_timeout` after `max_fails` failures (1 by default).
-- **What the health endpoint checks**: a **shallow** check (the process answers) removes crashed or hung servers. A **deep** check (the process can reach the database) sounds better but is dangerous: if the shared database blips, every server fails its check at once and the balancer removes the whole fleet. Check what is local to the server; let dependencies fail requests, not health.
-- **Panic mode**: Envoy stops trusting health checks when fewer than 50% of hosts are healthy (by default) and balances across all hosts, because a health checker that marks most of the fleet down is more likely broken than the fleet. Sending some requests to bad hosts beats overloading the few that are left.
+### Active checks
+
+Active checks probe each server on a schedule. By default HAProxy checks every 2 seconds (`inter 2000`). It marks a server down after 3 failures in a row, `fall 3`, and up after 2 successes, `rise 2`.
+
+Detection takes seconds, by design. One slow probe should not remove a server.
+
+### Passive checks (outlier detection)
+
+**Outlier detection** watches real traffic and ejects a server that it shows is failing. By default, Envoy ejects a host after 5 consecutive server errors. The base ejection time is 30 seconds, and it grows each time the host is ejected again.
+
+Envoy also never ejects more than 10% of a cluster by default.
+
+Open-source NGINX has only passive checks. A server is skipped for `fail_timeout` after `max_fails` failures (1 by default).
+
+### What the health endpoint checks
+
+A shallow check asks whether the process answers, and it removes crashed or hung servers. A deep check asks whether the process can reach the database. It sounds better but is dangerous.
+
+It breaks when the shared database blips. Every server fails its check at once, and the balancer removes the whole fleet. Check what is local to the server, and let dependencies fail requests, not health.
+
+### Panic mode
+
+When fewer than 50% of hosts are healthy (by default), Envoy stops trusting health checks and balances across all hosts. A health checker that marks most of the fleet down is more likely broken than the fleet. Sending some requests to bad hosts beats overloading the few that are left.
 
 > [!WARNING]
-> Health checks catch dead servers, not slow ones. A server answering in 5 seconds instead of 50 ms passes its probe; least-outstanding balancing and outlier detection on latency are what route around it.
+> Health checks catch dead servers, not slow ones. A server answering in 5 seconds instead of 50 ms passes its probe. Least-outstanding balancing and outlier detection on latency are what route around it.
 """
 
 [[sections]]
 heading = "Deploys: draining and slow start"
 body = """
-A rolling deploy replaces servers one by one; users should never notice.
+A rolling deploy replaces servers one by one, and users should never notice. Each server goes through four steps:
 
-1. **Drain**: mark the server as leaving. The balancer sends it no new requests while in-flight ones finish (with a deadline, say 30 seconds); long-lived connections are asked to reconnect elsewhere.
+1. Drain: mark the server as leaving. The balancer sends it no new requests while in-flight ones finish, with a deadline of, say, 30 seconds.
 2. Stop, update and start the server.
-3. **Readiness**: it joins only when its health check passes, which should mean caches are loaded and connections open, not just "the process started".
-4. **Slow start**: ramp its share up gradually instead of handing a cold server its full share at once. HAProxy's `slowstart` grows a server's weight linearly from 0 to 100% over the given time; Envoy's slow start mode scales a new endpoint's weight over a configured window, and its documentation notes that this helps when a few endpoints are new, not when the whole fleet is (they all ramp together).
+3. Readiness: it joins only when its health check passes.
+4. Slow start: ramp its share up gradually instead of handing a cold server its full share at once.
 
-Least-connections balancing needs slow start most: a fresh server has zero connections, so without it every new request goes to the server with the coldest caches.
+While a server drains, long-lived connections are asked to reconnect elsewhere. A passing readiness check should mean caches are loaded and connections open, not only "the process started".
+
+**Slow start** has a setting in each balancer. HAProxy's `slowstart` grows a server's weight linearly from 0 to 100% over the given time. Envoy's slow start mode scales a new endpoint's weight over a configured window.
+
+Envoy's documentation notes that slow start helps when a few endpoints are new. It does not help when the whole fleet is new, because they all ramp together.
+
+Least-connections balancing needs slow start most. A fresh server has zero connections. Without slow start, every new request goes to the server with the coldest caches.
 """
 
 [[sections]]
 heading = "Keeping the balancer up"
 body = """
-The balancer must not become the new single point of failure:
+The balancer must not become the new single point of failure, and four set-ups prevent it.
 
-- **Active-passive pair with a floating IP**: two balancers share a virtual IP via VRRP (keepalived); if the active one stops answering, the standby takes over the IP within seconds.
-- **Active-active behind DNS**: several balancers, all returned for the name. Clients spread across them, but DNS answers are cached for their TTL, so a dead balancer keeps receiving some clients until caches expire.
-- **Anycast and ECMP**: many balancers announce the same IP address; routers send each flow to one of them (equal-cost multi-path), and a balancer that fails stops announcing and drops out. Google's **Maglev** (NSDI 2016) works this way on ordinary Linux servers: routers spread packets over Maglev machines with ECMP; each machine picks the backend with the same consistent-hash table, so a connection's packets reach the same backend whichever Maglev machine receives them; and backends reply directly to clients.
-- **Cloud balancers** (AWS ALB and NLB, Google Cloud Load Balancing) are already replicated across zones by the provider; say so, and draw them as one box.
+### Active-passive pair with a floating IP
+
+Two balancers share a virtual IP via VRRP (keepalived). If the active one stops answering, the standby takes over the IP within seconds. The cost is those seconds of failover.
+
+### Active-active behind DNS
+
+Several balancers are all returned for the name, and clients spread across them. It breaks when a balancer dies. DNS answers are cached for their TTL, so a dead balancer keeps receiving some clients until caches expire.
+
+### Anycast and ECMP
+
+Many balancers announce the same IP address. Routers send each flow to one of them by equal-cost multi-path (ECMP). A balancer that fails stops announcing and drops out.
+
+Google's Maglev (NSDI 2016) works this way on ordinary Linux servers:
+
+1. Routers spread packets over Maglev machines with ECMP.
+2. Each machine picks the backend with the same consistent-hash table.
+3. So a connection's packets reach the same backend whichever Maglev machine receives them.
+4. Backends reply directly to clients.
+
+GitHub's design adds a second proxy per flow, for draining.
+
+> [!ASIDE]
+> GitHub's GLB director combines these ideas. Routers spread flows over directors with ECMP. Each stateless director looks a flow up in a rendezvous-hashed table that names a primary and a secondary proxy. A draining proxy forwards packets it does not recognise to the other one, so existing connections survive.
+
+### Cloud balancers
+
+AWS ALB and NLB, and Google Cloud Load Balancing, are already replicated across zones by the provider. Say so, and draw them as one box.
 """
 
 [[sections]]
 heading = "Global load balancing"
 body = """
-With several regions, a first decision sends each user to a region:
+With several regions, a first decision sends each user to a region. Three mechanisms make it.
 
-- **GeoDNS / latency-based DNS**: the DNS answer depends on where the resolver is (or on measured latency). Failover is as fast as the TTL lets clients notice, so keep TTLs short (tens of seconds) for names you may need to move.
-- **Anycast**: one IP announced from every region; the internet's routing delivers each user to a nearby one, and a region that withdraws its announcement stops receiving traffic without any DNS change. CDNs and global cloud balancers use it.
-- **Health-based failover**: the global layer checks each region and stops routing to one that fails, which only works if the other regions have spare capacity for the extra load.
+### GeoDNS and latency-based DNS
+
+The DNS answer depends on where the resolver is, or on measured latency. Failover is as fast as the TTL lets clients notice. Keep TTLs short, tens of seconds, for names you may need to move.
+
+### Anycast
+
+One IP is announced from every region, and the internet's routing delivers each user to a nearby one. A region that withdraws its announcement stops receiving traffic without any DNS change. CDNs and global cloud balancers use it.
+
+### Health-based failover
+
+The global layer checks each region and stops routing to one that fails. It breaks when the other regions lack spare capacity for the extra load.
 
 Inside the region, the regional L7 balancer takes over.
 """
@@ -280,48 +397,67 @@ Inside the region, the regional L7 balancer takes over.
 [[sections]]
 heading = "API gateway"
 body = """
-An L7 entry point for many services that centralises cross-cutting work: **authentication** (validate the JWT once), **rate limiting**, request routing and versioning, request and response transformation, caching, and metrics. A **backend for frontend** is a gateway per client type (mobile, web) that shapes responses for it.
+An **API gateway** is an L7 entry point for many services that centralises cross-cutting work:
 
-Keep business logic out of the gateway; it should stay thin and fast. A gateway is also a load balancer for the services behind it, so everything above (algorithms, health, draining) applies to it as well.
+- authentication, validating the JWT once
+- rate limiting
+- request routing and versioning
+- request and response transformation
+- caching and metrics
 
-> [!INTERVIEW]
-> Draw the load balancer as replicated, say what algorithm it uses and why, and keep the servers behind it stateless.
+A **backend for frontend** is a gateway per client type (mobile, web) that shapes responses for it.
+
+Keep business logic out of the gateway. It should stay thin and fast. A gateway is also a load balancer for the services behind it, so everything above (algorithms, health, draining) applies to it as well.
 """
 
 [[sections]]
 heading = "In the interview"
 body = """
-1. **Where**: a global layer (DNS or anycast) to a region, a regional L7 balancer or gateway, and balancers in front of internal services where they need it.
-2. **L4 or L7**, with the reason: L7 for HTTP and gRPC (per-request routing, TLS, retries), L4 for raw TCP or very long-lived connections.
-3. **The algorithm**: least outstanding requests or two random choices when request costs vary; consistent hashing when locality matters.
-4. **Health**: active checks plus outlier ejection; shallow health endpoints.
-5. **Deploys**: draining and slow start.
-6. **Its own availability**: several instances behind a floating IP, anycast or a managed balancer.
+Raise the load balancer as soon as your design has more than one server, and say what sits in front of each tier. A strong answer covers six points:
+
+1. Where: a global layer (DNS or anycast) to a region, then a regional L7 balancer or gateway. Add balancers in front of internal services where they need it.
+2. L4 or L7, with the reason. L7 suits HTTP and gRPC (per-request routing, TLS, retries). L4 suits raw TCP or connections that stay open for hours.
+3. The algorithm: least outstanding requests or two random choices when request costs vary. Consistent hashing when locality matters.
+4. Health: active checks plus outlier ejection, with shallow health endpoints.
+5. Deploys: draining and slow start.
+6. Its own availability: several instances behind a floating IP, anycast or a managed balancer.
+
+> [!INTERVIEW]
+> Draw the load balancer as replicated, say what algorithm it uses and why, and keep the servers behind it stateless.
+
+Expect these probes:
+
+- "One server is slow, not dead: what happens?" Health checks miss slowness. Least-outstanding or two random choices, plus outlier ejection, route around it.
+- "Your health check calls the database. What happens when it blips?" Every server fails its check at once, and the balancer removes the whole fleet. Check what is local to the server instead.
+
+The first probe separates levels. Mid: health checks remove it. Senior: health checks miss slowness, so least-outstanding or two random choices plus outlier ejection route around it. Staff: also stale load data across many balancers, panic thresholds, and slow start after deploys.
+
+Skip the L7 layer for raw TCP and for connections that stay open for hours, and put those behind an L4 balancer.
 """
 
 [[checks]]
 prompt = "Why can a newly added WebSocket server sit almost idle while the old ones stay overloaded?"
-answer = "Load balancers place a WebSocket when the connection opens and it then lives for hours; existing clients stay on the old servers. Only new or reconnecting clients reach the new server. Fixes: least-connections balancing for new connections and gradually asking clients on busy servers to reconnect."
+answer = "Load balancers place a WebSocket when the connection opens, and it then lives for hours. Existing clients stay on the old servers. Only new or reconnecting clients reach the new server. Fixes: least-connections balancing for new connections and gradually asking clients on busy servers to reconnect."
 
 [[checks]]
 prompt = "What does 'power of two choices' do and why is it better than picking a random server?"
-answer = "For each request it picks two servers at random and sends to the one with fewer outstanding requests. Random choice leaves some servers with much longer queues by chance; comparing just two cuts the worst-case load dramatically, nearly matching checking every server, without global coordination."
+answer = "For each request it picks two servers at random and sends to the one with fewer outstanding requests. Random choice leaves some servers with much longer queues by chance. Comparing just two cuts the worst-case load dramatically. It nearly matches checking every server, without global coordination."
 
 [[checks]]
 prompt = "Six load balancers each send every request to the server they believe has the fewest active requests, but each learns the servers' load only once a second. Latency gets worse than with random routing. Why?"
-answer = "Herding: between updates every balancer believes the same server is least loaded and sends it all of its traffic, so that server is flooded while the others idle, and the next update just moves the flood elsewhere. With stale information, two random choices (sample two servers, take the less loaded) avoids it, because each request compares a different random pair and traffic still spreads."
+answer = "Herding. Between updates, every balancer believes the same server is least loaded and sends it all of its traffic. That server is flooded while the others idle, and the next update just moves the flood elsewhere. With stale information, two random choices (sample two servers, take the less loaded) avoids it. Each request compares a different random pair, so traffic still spreads."
 
 [[checks]]
 prompt = "Your health endpoint returns 500 when the database is unreachable. The database has a 20-second failover. What happens to the site, and what should the health check test instead?"
-answer = "Every server fails its health check at the same moment, so the balancer removes the whole fleet and the site is down even for requests that did not need the database, and possibly for longer than the failover while servers rise back in. The health check should test what is local to the server (the process is up and can serve); dependency failures should fail or degrade individual requests, protected by timeouts and circuit breakers."
+answer = "Every server fails its health check at the same moment, so the balancer removes the whole fleet. The site is down even for requests that did not need the database. It may stay down for longer than the failover while servers rise back in. The health check should test what is local to the server (the process is up and can serve). Dependency failures should fail or degrade individual requests, protected by timeouts and circuit breakers."
 
 [[checks]]
 prompt = "With round robin, why does the 99th percentile latency rise sharply when a small share of requests are much slower than the rest, even though average load is unchanged?"
-answer = "Round robin balances the count of requests, not the work: a server that happens to receive several slow requests builds a queue, and fast requests stuck behind them wait, while other servers sit idle. Balancing by outstanding requests (least requests or two random choices) sends new requests away from the server that is busy with slow ones."
+answer = "Round robin balances the count of requests, not the work. A server that happens to receive several slow requests builds a queue. Fast requests stuck behind them wait, while other servers sit idle. Balancing by outstanding requests (least requests or two random choices) sends new requests away from the server that is busy with slow ones."
 
 [[checks]]
 prompt = "A server rejoins a least-connections pool after a deploy and immediately times out. What happened, and what setting prevents it?"
-answer = "With zero connections it looks like the least loaded server, so the balancer sends it a burst of new requests while its caches, connection pools and JIT are cold, and it falls over. Slow start ramps a returning server's share up gradually (HAProxy slowstart, Envoy slow start mode), and a readiness check should only pass once it is warmed up."
+answer = "With zero connections it looks like the least loaded server. So the balancer sends it a burst of new requests while its caches, connection pools and JIT are cold, and it falls over. Slow start ramps a returning server's share up gradually (HAProxy slowstart, Envoy slow start mode). A readiness check should also only pass once it is warmed up."
 
 [[terms]]
 term = "Reverse proxy"
@@ -404,6 +540,12 @@ means = "A gateway per client type that shapes responses for that client."
 section = "API gateway"
 
 [[sources]]
+title = "GitHub: GLB director, an open-source load balancer (2018)"
+kind = "article"
+url = "https://github.blog/engineering/infrastructure/glb-director-open-source-load-balancer/"
+note = "ECMP, rendezvous hashing, second-chance forwarding while draining"
+
+[[sources]]
 title = "Envoy: supported load balancers"
 kind = "docs"
 url = "https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/load_balancers"
@@ -456,4 +598,4 @@ note = "CC BY 4.0"
 [[figures]]
 name = "two-choices"
 after = "Choosing a server"
-caption = "Each request samples two servers at random and joins the shorter queue; no balancer needs to know every server's load."
+caption = "Each request samples two servers and joins the shorter queue."

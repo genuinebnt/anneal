@@ -2,7 +2,7 @@ title = "Design patterns in Rust"
 group = "rust"
 order = 1
 minutes = 20
-lede = "The patterns interviewers expect from a Rust engineer, and how ownership changes them: newtypes and typestate push rules into the compiler, builders replace long constructors, RAII guards replace try/finally, and traits or closures replace class hierarchies. Each program on this page compiles and runs; the lines marked as not compiling were checked to fail with the error quoted."
+lede = "These are the patterns interviewers expect from a Rust engineer, and how ownership changes them. Newtypes and typestate push rules into the compiler. Builders replace long constructors, RAII guards replace try/finally, and traits or closures replace class hierarchies. Each program on this page compiles and runs; the lines marked as not compiling were checked to fail with the error quoted."
 say = "I'd model the connection with typestate, so `send` only exists on `Connection<Open>`; misuse is a compile error, not a runtime check."
 related = ["rust-async", "solid-and-patterns", "concurrency-primitives"]
 credit = "The choice of idioms, patterns and anti-patterns, and parts of their explanations, are adapted from [Rust Design Patterns](https://rust-unofficial.github.io/patterns/) (rust-unofficial/patterns), licensed under the [Mozilla Public License 2.0](https://www.mozilla.org/en-US/MPL/2.0/). The code is written for anneal."
@@ -18,7 +18,12 @@ summary = [
 [[sections]]
 heading = "Newtype"
 body = """
-Wrap a primitive in a one-field tuple struct to give it meaning and rules. `UserId(u64)` and `OrderId(u64)` are different types although both hold a `u64`, so swapping them is a compile error; a validating constructor means every `Email` that exists has already been checked; and the wrapper chooses which traits it exposes (a `Password` whose `Debug` never prints the secret). A newtype has no runtime cost: it has the same layout as the value inside.
+Wrap a primitive in a one-field tuple struct to give it meaning and rules:
+
+- Distinct types: `UserId(u64)` and `OrderId(u64)` both hold a `u64`, but swapping them is a compile error.
+- Validated once: a constructor that checks means every `Email` that exists is already valid.
+- Chosen traits: the wrapper picks what it exposes, such as a `Password` whose `Debug` never prints the secret.
+- Free at runtime: the compiler lays it out like the inner value in practice; `#[repr(transparent)]` makes that a guarantee, which FFI and `transmute` need.
 
 ```rust title=newtype.rs hl=7-17,21-23,47
 use std::fmt;
@@ -80,13 +85,13 @@ not an email address: "ana.example.com"
 Password(****) matches: true
 ```
 
-Uncommenting the swapped call fails with `error[E0308]: arguments to this function are incorrect`. The cost: a newtype does not inherit the inner type's methods or traits; you implement or derive the ones you want (which is usually the point).
+Uncommenting the swapped call fails with `error[E0308]: arguments to this function are incorrect`. The cost: a newtype inherits none of the inner type's methods or traits. You derive or implement the ones you want, which is usually the point.
 """
 
 [[sections]]
 heading = "Builder"
 body = """
-Rust has no default or named arguments, so a type with many optional settings takes a builder: methods that set one field and return `self`, and a `build()` that validates everything at once and returns a `Result`. Required settings can be enforced by `build` (as here), or at compile time by making the builder itself a typestate.
+Rust has no default or named arguments, so a type with many optional settings takes a builder. Each method sets one field and returns `self`. A final `build()` validates everything at once and returns a `Result`. Required settings are checked in `build` (as here), or at compile time by making the builder a typestate.
 
 ```rust title=builder.rs hl=39-50
 use std::time::Duration;
@@ -156,13 +161,23 @@ Err("base_url is required")
 Err("base_url must use https: http://api.example.com")
 ```
 
-Consuming builders (`fn timeout(mut self, …) -> Self`, as above) chain naturally in one expression; builders that take `&mut self` are easier to fill in a loop or conditionally. Deriving `Default` for the builder keeps `Client::builder()` a one-liner.
+| Builder style | Signature | Good for |
+|---|---|---|
+| consuming (above) | `fn timeout(mut self, t: Duration) -> Self` | one chained expression |
+| by reference | `fn timeout(&mut self, t: Duration) -> &mut Self` | filling it in a loop or conditionally |
+
+Deriving `Default` for the builder keeps `Client::builder()` a one-liner.
 """
 
 [[sections]]
 heading = "Typestate"
 body = """
-Encode the state in the type, so invalid transitions do not compile. Each state is a zero-sized type; the connection is generic over it; methods are implemented only for the states where they make sense; and transitions **consume** the old value and return the new one, so the old state cannot be used afterwards.
+Encode the state in the type, so invalid transitions do not compile:
+
+1. Each state is a zero-sized type.
+2. The connection is generic over the state.
+3. Methods exist only on the states where they make sense.
+4. Transitions consume the old value and return the new one, so the old state cannot be used again.
 
 ```rust title=typestate.rs hl=16-37
 use std::io::{self, Read, Write};
@@ -229,13 +244,18 @@ AUTH secret
 MSG hello
 ```
 
-Uncommenting `conn.send("hi")` before `login` fails with error E0599, "no method named send found for struct Conn<Connected>": the protocol is checked by the compiler. `PhantomData<S>` lets the struct mention `S` without storing one, so the state costs nothing at runtime. Use typestate when misuse is costly and the states are known statically (protocols, builders with required fields, resource lifecycles); use a plain `enum` when the state is only known at runtime (a connection that may drop at any time).
+Uncommenting `conn.send("hi")` before `login` fails with E0599, "no method named send found for struct Conn<Connected>". The compiler checks the protocol. `PhantomData<S>` lets the struct mention `S` without storing one, so the state costs nothing at runtime.
+
+| Use | When |
+|---|---|
+| typestate | misuse is costly and states are known at compile time: protocols, builders with required fields, resource lifecycles |
+| a plain `enum` | the state is only known at runtime: a connection that may drop at any moment, a state loaded from a database |
 """
 
 [[sections]]
 heading = "RAII guards"
 body = """
-Acquire in a constructor, release in `Drop`: `MutexGuard` unlocks when it goes out of scope, a `File` closes, a transaction rolls back unless committed. Cleanup runs on every path, including early returns, `?` and panics, which replaces `try/finally` and `defer`.
+Acquire in a constructor, release in `Drop`. A `MutexGuard` unlocks when it goes out of scope, a `File` closes, a transaction rolls back unless committed. Cleanup runs on every path, including early returns, `?` and panics. It replaces `try/finally` and `defer`.
 
 ```rust title=raii.rs hl=32-38
 use std::cell::RefCell;
@@ -303,15 +323,19 @@ Err("card declined")
 committed rows: ["debit ana 10", "credit bo 10"]
 ```
 
-The early `return Err(…)` never mentions the transaction, yet its pending row is rolled back. `commit` takes `self` by value, so a committed transaction cannot be used again. Destructors do not run if the process aborts or the value is leaked with `mem::forget`, so never rely on `Drop` for durability, only for releasing resources.
+The early `return Err(…)` never mentions the transaction, yet its pending row is rolled back. `commit` takes `self` by value, so a committed transaction cannot be used again.
 
-> [!TIP]
-> Interviewers like hearing that a guard must not be held across an `.await` (a `std::sync::MutexGuard` is not `Send`), so scope it in a block.
+Interviewers like hearing that a guard must not be held across an `.await`, because a `std::sync::MutexGuard` is not `Send`. Scope it in a block.
+
+> [!WARNING]
+> Destructors do not run if the process aborts or the value is leaked with `mem::forget`. Never rely on `Drop` for durability, only for releasing resources.
 """
 
 [[sections]]
 heading = "Strategy and command: traits or closures"
 body = """
+Rust varies behaviour with generics, trait objects or closures, not class hierarchies.
+
 | Need | Rust |
 |---|---|
 | choose behaviour at compile time | generic over a trait: `fn run<S: Scheduler>(s: S)` (static dispatch, inlined) |
@@ -378,11 +402,11 @@ configured policy evicts b
 largest key evicts c
 ```
 
-- **Generics** are monomorphised: the compiler makes a copy of `evict_generic` for each policy, so calls are direct and can be inlined, at the cost of code size and of the type being fixed at compile time.
-- **Trait objects** (`&dyn Eviction`, `Box<dyn Eviction>`) carry a pointer to a vtable: one copy of the code, a choice made at runtime (from configuration), and lists of mixed types. The trait must be object-safe (dyn-compatible): no generic methods, no `Self` by value in signatures.
-- **Closures** need no trait at all for one-off behaviour; `impl Fn` keeps static dispatch, `Box<dyn Fn>` stores them.
+- Generics are monomorphised: the compiler makes a copy of `evict_generic` for each policy. Calls are direct and can be inlined. The cost is code size, and a type fixed at compile time.
+- Trait objects (`&dyn Eviction`, `Box<dyn Eviction>`) carry a pointer to a vtable: one copy of the code, a choice made at runtime, and lists of mixed types. The trait must be dyn-compatible (formerly "object safe"). Its methods take no type parameters and use `Self` only as the receiver, never as a return type or argument. A method that breaks the rule can opt out with `where Self: Sized`. `async fn` in a trait also makes it not dyn-compatible.
+- Closures need no trait at all for one-off behaviour; `impl Fn` keeps static dispatch, `Box<dyn Fn>` stores them.
 
-The **command** pattern is the same idea applied to actions: a `Box<dyn Command>` (or an `enum` of commands, when the set is closed) that can be queued, logged, sent to another thread or undone. In Rust, a closed set of commands is usually an `enum` matched in one place, and an open set is a trait.
+The **command** pattern applies the same idea to actions that can be queued, logged, sent to another thread or undone. In Rust, a closed set of commands is usually an `enum` matched in one place. An open set is a trait, stored as `Box<dyn Command>`.
 """
 
 [[sections]]
@@ -390,10 +414,11 @@ heading = "Idioms worth knowing"
 body = """
 Small habits that interviewers notice:
 
-- **Borrowed argument types**: take `&str` rather than `&String`, `&[T]` rather than `&Vec<T>`, `&Path` rather than `&PathBuf`; callers can then pass owned values, literals and slices alike.
-- **`Default`**: derive it, construct with `Type { field: x, ..Default::default() }`, and let builders and `mem::take` rely on it.
-- **`mem::take` and `mem::replace`**: move a value out of a `&mut` by leaving a default (or a given value) behind, instead of cloning it or wrapping it in `Option`. The classic use is changing an enum's variant while keeping the data it holds.
-- **Extension traits**: add methods to a type you do not own by defining a trait and implementing it for that type.
+- Borrowed argument types: take `&str` rather than `&String`, `&[T]` rather than `&Vec<T>`, `&Path` rather than `&PathBuf`; callers can then pass owned values, literals and slices alike.
+- `Default`: derive it, construct with `Type { field: x, ..Default::default() }`, and let builders and `mem::take` rely on it.
+- `mem::take` and `mem::replace`: move a value out of a `&mut` by leaving a default (or a given value) behind, instead of cloning it or wrapping it in `Option`. The classic use is changing an enum's variant while keeping the data it holds.
+- Extension traits: add methods to a type you do not own by defining a trait and implementing it for that type.
+- Sealed traits: a public trait whose supertrait lives in a private module, so other crates can use it but not implement it. You can then add methods later without a breaking change.
 
 ```rust title=idioms.rs hl=27-29,38-42
 use std::mem;
@@ -468,20 +493,30 @@ cat.png -> https://cdn.example.com/cat.png
 [[sections]]
 heading = "Anti-patterns to name"
 body = """
-- **Cloning to please the borrow checker**: a `.clone()` added only to silence an error usually hides a design problem and costs an allocation; worse, the clone can quietly diverge from the original. Restructure ownership instead: borrow for a shorter scope, split a struct so two fields can be borrowed separately, use `mem::take`, or pass ownership on.
-- **`Deref` to fake inheritance**: implementing `Deref<Target = Base>` on a wrapper so that `wrapper.base_method()` works looks like subclassing, but it is surprising (method lookup silently falls through), it does not make the wrapper usable where a trait bound is required, and `Deref` is meant for smart pointers. Implement the trait, or delegate the few methods explicitly.
-- **`Rc<RefCell<…>>` everywhere**: usually a sign the ownership tree is unclear; turn the graph into a tree with one owner, or use an arena with indices (a `Vec` of nodes and `usize` ids), which also makes the structure easy to share across threads later.
-- **`#![deny(warnings)]` in a library's source**: a new compiler release that adds a warning then breaks the build; deny warnings in CI (`RUSTFLAGS="-D warnings"`) instead.
+Naming the anti-pattern you are avoiding shows judgement.
+
+- Cloning to please the borrow checker: a `.clone()` added only to silence an error usually hides a design problem. It costs an allocation, and the clone can quietly diverge from the original. Restructure ownership instead: borrow for a shorter scope, split a struct so two fields can be borrowed separately, use `mem::take`, or pass ownership on.
+- `Deref` to fake inheritance: `Deref<Target = Base>` on a wrapper makes `wrapper.base_method()` work, which looks like subclassing. But method lookup silently falls through, which surprises readers. The wrapper still fails trait bounds the inner type meets. `Deref` is meant for smart pointers. Implement the trait, or delegate the few methods explicitly.
+- `Rc<RefCell<…>>` everywhere usually means the ownership tree is unclear. Turn the graph into a tree with one owner. Or use an arena: a `Vec` of nodes addressed by `usize` ids, which is also easy to share across threads later.
+- `.unwrap()` in production paths: a malformed input or a lost connection becomes a panic that kills the task or thread. Return errors with `?`; where a value truly cannot be absent, `expect("why this holds")` documents the invariant.
+- `#![deny(warnings)]` in a library's source: a new compiler release that adds a warning then breaks the build. Deny warnings in CI (`RUSTFLAGS="-D warnings"`) instead.
 """
 
 [[sections]]
 heading = "In the interview"
 body = """
-1. Reach for **types first**: a newtype for each id and validated value, an `enum` for each closed set of states, typestate where misuse must be impossible.
-2. Model resources with **RAII**: locks, transactions, connections, temporary files.
-3. Say **why** you chose a generic or a trait object.
-4. Keep ownership a **tree**; reach for `Arc` and locks only where state is truly shared across threads, and say what each lock protects.
+Raise these patterns when an LLD question has states, resources or pluggable rules.
+
+1. Reach for types first: a newtype for each id and validated value, an `enum` for each closed set of states, typestate where misuse must be impossible.
+2. Model resources with RAII: locks, transactions, connections, temporary files.
+3. Say why you chose a generic or a trait object.
+4. Keep ownership a tree; reach for `Arc` and locks only where state is truly shared across threads, and say what each lock protects.
 5. Name the anti-pattern you are avoiding when the obvious fix would be a `.clone()`.
+
+Do not wrap every field in a newtype or every flag in a typestate. Each adds a type and its trait impls, so save them for ids and values that cross module boundaries, and protocols where misuse is costly.
+
+> [!INTERVIEW]
+> The probe that separates levels: "how would you stop callers from sending before login?" A mid-level answer checks a flag and returns an error. A senior answer makes it a typestate, so the bad call does not compile. A staff answer weighs it: typestate for a fixed protocol, an `enum` once states come from the network or a database.
 """
 
 [[checks]]
@@ -586,3 +621,9 @@ url = "https://doc.rust-lang.org/std/mem/fn.take.html"
 title = "Rust standard library: PhantomData"
 kind = "docs"
 url = "https://doc.rust-lang.org/std/marker/struct.PhantomData.html"
+
+[[sources]]
+title = "The Rust Reference: traits, dyn compatibility"
+kind = "docs"
+url = "https://doc.rust-lang.org/reference/items/traits.html#dyn-compatibility"
+note = "the rules for dyn-compatible traits (formerly object safety), including async fn and where Self: Sized"

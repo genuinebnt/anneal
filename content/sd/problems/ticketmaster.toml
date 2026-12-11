@@ -2,7 +2,7 @@ title = "Ticketmaster (booking)"
 kind = "hld"
 order = 5
 minutes = 45
-prompt = "Design a ticket booking site like Ticketmaster: users browse and search events, see a seat map, hold seats while they pay, and buy them, including when a popular concert goes on sale and millions arrive at once."
+prompt = "Design a ticket booking site like Ticketmaster. Users browse and search events, see a seat map, hold seats while they pay, and buy them. It must work when a popular concert goes on sale and millions arrive at once."
 uses = ["delivery-framework", "contention", "postgres", "redis", "consistency-cap", "caching", "scaling-reads"]
 companies = ["Amazon", "Uber", "Meta", "Booking.com"]
 hints = [
@@ -16,33 +16,43 @@ name = "Requirements"
 minutes = 5
 prompt = "Functional requirements, measurable non-functional ones, and what makes it hard."
 reference = """
+Ticketmaster is a contention problem hidden inside a read-heavy site, so the requirements split the two.
+
 **Functional**:
 
-1. **Browse and search** events (by artist, city, date).
-2. See an event's **seat map** with what is available.
-3. **Hold** chosen seats for a few minutes while paying.
-4. **Pay** and receive tickets.
+1. FR1: Users can search events by artist, city and date, and view an event.
+2. FR2: Users can see an event's seat map with what is available.
+3. FR3: Users can hold chosen seats for 10 minutes while they pay.
+4. FR4: Users can pay for held seats and receive tickets.
 
-Out of scope unless asked: resale, dynamic pricing, the venue-side tools, ticket scanning at the door.
+**Non-functional**: the product has two consistency needs.
 
-**Non-functional**, two different consistency needs in one product:
-
-| Part | Need | Why |
+| Requirement | Target | Why |
 |---|---|---|
-| Booking (hold, buy) | **strong consistency: no seat sold twice** | two people at the door with one seat is the failure that matters |
-| Browse, search, seat map | **high availability, low latency**, may be seconds stale | a stale "available" costs one failed hold, which the hold step reports |
-| On-sale moments | survive **millions of users in minutes** on one event | the load is concentrated on a few thousand rows |
+| No double booking | 0 seats sold twice (strong consistency on holds and sales) | two people, one seat, at the door |
+| Browse availability | 99.99%; seat map may be up to ~5 s stale | a stale "free" costs one failed hold, which the hold reports |
+| Search latency | p99 under 500 ms | search is the front door |
+| On-sale scale | 10M users in minutes on one event | load concentrated on a few thousand rows |
+| Hold latency | p99 under 1 s for admitted users | a slow hold loses the seat to someone else |
 
-**Estimate** (assumptions labelled), the hard case:
+**Below the line**: resale, dynamic pricing, venue tools, scanning at the door, adding events.
+
+The estimate covers the hard case, one hot on-sale.
 
 ```text
 arrivals        10M users at 10:00 for 50,000 seats (assumption)
-orders          50,000 seats ÷ ~4 per order ≈ 12,500 orders can succeed
-seat map        50,000 seats × ~50 B ≈ 2.5 MB per event (cacheable)
-naive polling   10M users refreshing every 5 s = 2M requests/s at one event
+orders          50,000 seats ÷ ~4 per order ≈ 12,500 can succeed
+writes          2,000 admitted/min × ~2 hold attempts ≈ 70 holds/s on the hot event
+reads           naive polling: 10M users every 5 s = 2M requests/s at one event
+storage         100k events/year × 20k seats × ~100 B ≈ 200 GB/year of tickets
+bandwidth       10M waiting-room loads × ~50 KB ≈ 500 GB in ~10 min ≈ 830 MB/s at the CDN
+cache           seat map 50,000 × ~50 B ≈ 2.5 MB; refreshed every 2 s, so the origin serves 1 in millions of reads
 ```
 
-Over 99% of the people who arrive cannot buy a ticket. The design's job is to say "no" or "wait" to them cheaply and fairly, while 12,500 orders go through a strongly consistent path. Real on-sales are this lopsided: Ticketmaster reported 3.5 billion system requests, four times its previous peak, during the 2022 presale for Taylor Swift's Eras Tour, and 3.5 million people had registered for its Verified Fan presale.
+Over 99% of arrivals cannot buy. The design tells them "wait" or "no" cheaply and fairly. Meanwhile 12,500 orders take the consistent path at about 70 writes a second.
+
+> [!ASIDE]
+> The 2022 Eras Tour presale drew 3.5 billion system requests, four times Ticketmaster's previous peak, much of it bots and fans without codes. Only about 1.5M of 3.5M registered fans were sent codes, yet about 15% of interactions hit errors. Over 2M tickets still sold that day, a record for one artist.
 """
 [[steps.points]]
 id = "req-double"
@@ -56,21 +66,37 @@ level = "senior"
 id = "req-spike"
 text = "The on-sale spike identified as the hardest load"
 level = "senior"
+[[steps.points]]
+id = "req-below-line"
+text = "Out of scope named: resale, dynamic pricing, venue tools and scanning parked"
+level = "mid"
+[[steps.points]]
+id = "req-estimate"
+text = "Estimated the on-sale: arrivals vs seats, the hold write rate, and the polling load a queue must absorb"
+level = "senior"
 
 [[steps]]
 name = "Core entities"
 minutes = 2
 prompt = "Name the things the system stores."
 reference = """
-| Entity | Fields | Notes |
+The ticket row is the one entity under contention; the rest are read-mostly.
+
+| Entity | Key fields | Notes |
 |---|---|---|
-| `Event` | id, performer, venue, start time, on-sale time | read-mostly; also indexed for search |
+| `Event` | id, performer_id, venue_id, start time, on-sale time | read-mostly; indexed for search |
+| `Performer` | id, name, genre | for search |
 | `Venue` | id, name, layout (sections, rows, seats) | static |
-| `Ticket` (one per seat per event) | event_id, seat (section, row, number), price, **status** (`free`, `held`, `sold`), **held_by**, **held_until**, booking_id | the row that contention is about |
-| `Booking` | id, user, ticket ids, total, payment status, idempotency key | created at payment |
+| `Ticket` (one per seat per event) | event_id, seat (section, row, number), price, status (`free`, `held`, `sold`), held_by, held_until, booking_id | the contended row |
+| `Booking` | id, user_id, ticket ids, total, payment status, idempotency key | created at payment |
 | `User` | id, verified status | |
 
-The ticket row carries its **hold expiry** (`held_until`). That one column is what lets a hold end by itself: a hold whose time has passed is treated as free by the next attempt, so nothing has to run for an abandoned hold to be released.
+These relationships tie them together.
+
+- An `Event` belongs to one `Venue` and one `Performer`, and has one `Ticket` per seat.
+- A `Booking` belongs to one `User` and covers one or more `Ticket`s of one event.
+
+`held_until` makes a hold end by itself. The next attempt treats an expired hold as free, so nothing must run to release an abandoned one.
 """
 [[steps.points]]
 id = "ent-ticket"
@@ -82,23 +108,61 @@ name = "API"
 minutes = 5
 prompt = "Endpoints for browsing, holding and buying."
 reference = """
+One endpoint group serves each functional requirement. FR1 searches and views events.
+
 ```http
-GET  /events?q=taylor&city=london&from=2027-06-01        -> 200 { events: [...] }
-GET  /events/{id}                                         -> 200 { event }        (cacheable)
-GET  /events/{id}/seats                                   -> 200 { sections: [...] } (cacheable for seconds)
+GET /events?q=taylor&city=london&from=2027-06-01&cursor=abc
 
-POST /events/{id}/holds        { "seat_ids": ["A-12-7", "A-12-8"] }
--> 201 { "hold_id": "h_81", "expires_at": "2027-03-01T10:10:00Z" }
--> 409 { "error": "seats_taken", "taken": ["A-12-8"] }
-
-POST /bookings                 Idempotency-Key: 2b7e...   { "hold_id": "h_81", "payment_method": "pm_tok_..." }
--> 201 { "booking_id": "b_9", "tickets": [...] }
--> 410 { "error": "hold_expired" }
+200 OK
+{ "events": [ { "id": "ev_42", "performer": "Taylor Swift", "venue": "Wembley", "starts_at": "2027-06-21T19:00:00Z" } ],
+  "next_cursor": "abd" }
 ```
 
-- **Holding is its own step** with an explicit `expires_at`, so the client can show a countdown, and with `409 Conflict` naming the seats that were taken, so the client can offer others.
-- **Booking takes an idempotency key**: if the response to a booking is lost, the retry must return the same booking, not charge the card a second time.
-- During an on-sale, holds and bookings also require an **admission token** from the waiting room (see the deep dives); requests without one are refused before they reach the booking service.
+FR2 returns the seat map, which the CDN may cache for 2 seconds.
+
+```http
+GET /events/ev_42/seats
+
+200 OK
+Cache-Control: public, max-age=2
+{ "sections": [ { "id": "A", "free": 412, "seats": [ { "id": "A-12-7", "price": 15000, "status": "free" } ] } ] }
+```
+
+FR3 holds seats and needs the waiting room's admission token.
+
+```http
+POST /events/ev_42/holds
+Authorization: Bearer <token>
+X-Admission-Token: <signed by the waiting room>
+{ "seat_ids": ["A-12-7", "A-12-8"] }
+
+201 Created
+{ "hold_id": "h_81", "expires_at": "2027-03-01T10:10:00Z" }
+
+409 Conflict
+{ "error": "seats_taken", "taken": ["A-12-8"] }
+```
+
+FR4 pays for a hold, with an idempotency key.
+
+```http
+POST /bookings
+Authorization: Bearer <token>
+Idempotency-Key: 2b7e4c1a-9d0e-4f6b-8a3c-5e1f2d7b9c60
+{ "hold_id": "h_81", "payment_method": "pm_tok_..." }
+
+201 Created
+{ "booking_id": "b_9", "tickets": [ "A-12-7", "A-12-8" ] }
+
+410 Gone
+{ "error": "hold_expired" }
+```
+
+Three rules shape these endpoints.
+
+- Hold is its own step: `expires_at` drives the countdown, and `409` names the taken seats so the client offers others.
+- Booking takes an idempotency key: a retry after a lost response returns the same booking, never a second charge.
+- During an on-sale, holds and bookings require the waiting room's admission token. The gateway refuses requests without one.
 """
 [[steps.points]]
 id = "api-hold"
@@ -114,20 +178,32 @@ name = "High-level design"
 minutes = 15
 prompt = "Browsing, holding and booking."
 reference = """
-**The diagram**:
+We build the design one functional requirement at a time, on this layout.
 
 ```text
-users ─► CDN (event pages, seat-map snapshots)
+users ─► CDN (event pages, seat-map snapshots, waiting-room page)
   │
   └─► waiting room ─► API gateway (checks admission token)
-                         ├─► event svc ─► Postgres + Elasticsearch
+                         ├─► event svc ─► Postgres ──CDC──► Elasticsearch
                          └─► booking svc ─► Postgres: tickets, bookings
                                    └─► payment provider
 ```
 
-**Browsing** (the read path, kept apart): events live in Postgres and are indexed into **Elasticsearch** for search by text, place and date. Event pages and seat-map snapshots are cached at the **CDN** and in Redis, refreshed every few seconds. Browsing never touches the ticket rows that bookings lock.
+### FR1: Users can search events
 
-**Holding** (the contended write): one statement, all seats or none:
+Search reads a copy of the events, never the ticket rows that bookings lock. Postgres is the source of truth, change data capture streams each change into Elasticsearch, and event pages are cached at the CDN. Deep dive 5 compares this with search inside Postgres.
+
+### FR2: Users can see the seat map
+
+The seat map is a snapshot, rebuilt every 2 seconds.
+
+1. The event service builds a per-section snapshot of free seats every 2 s.
+2. The CDN and Redis serve the snapshot, so 10,000 readers cost the database one query.
+3. The map is advisory. A seat shown "free" can be gone; the hold decides.
+
+### FR3: Users can hold seats
+
+One conditional update holds all the requested seats or none.
 
 ```sql
 BEGIN;
@@ -135,22 +211,47 @@ UPDATE tickets
    SET status = 'held', held_by = $user, held_until = now() + interval '10 minutes'
  WHERE event_id = $event AND seat_id = ANY($seats)
    AND (status = 'free' OR (status = 'held' AND held_until < now()));
--- rows updated must equal the number of seats asked for; otherwise ROLLBACK and answer 409
+-- rows updated must equal the seats asked for; otherwise ROLLBACK and answer 409
 COMMIT;
 ```
 
-Why it is safe: in Postgres's Read Committed mode, a second transaction updating the same row **waits** for the first to finish, then re-checks its `WHERE` against the new row version; it finds `status = 'held'` and updates nothing. Exactly one of two clicks wins, with no lock held beyond a few milliseconds.
+Why it is safe: under Read Committed, a second transaction updating the same row waits for the first. Then it re-checks its `WHERE` on the new row version, finds `held`, and updates nothing. One of two clicks wins, and no lock lives longer than a few ms.
 
 :::steps Two users click seat A-12-8 at once
 - user 1 | UPDATE … WHERE status = 'free' | Locks the row, sets held, commits.
-- user 2 | same UPDATE, waits on the row lock | It blocks for the few ms user 1's transaction takes.
-- user 2 | re-checks WHERE on the new version | status is held and not expired: 0 rows.
-- booking svc | rows 0 < 1 asked → ROLLBACK, 409 | User 2 is told at once and picks another seat.
+- user 2 | same UPDATE, waits on the row lock | It blocks for the few ms user 1 takes.
+- user 2 | re-checks WHERE on the new version | Held and not expired: 0 rows.
+- booking svc | 0 < 1 asked → ROLLBACK, 409 | User 2 picks another seat at once.
 :::
 
-**Buying**: `POST /bookings` checks the hold is still the user's and not expired, charges through the payment provider with an idempotency key, and in one transaction marks the tickets `sold` and writes the booking. If payment fails or the user leaves, the hold simply expires.
+:::deeper The same update under Repeatable Read | 1 min
+Under Repeatable Read the second updater also waits for the first. But when the first commits, Postgres does not re-check the row. It aborts the second transaction with `ERROR: could not serialize access due to concurrent update`.
 
-**Alternatives rejected**: `SELECT … FOR UPDATE` held while the user pays (a database lock for minutes, across a user's think time: connections pile up); a Redis lock per seat (`SET seat NX EX 480`) as the source of truth (fast, but the booking must still be recorded durably and atomically for several seats, and two stores that can disagree is the bug we are trying to avoid; Redis is fine as a cache of availability in front).
+The outcome is the same: one winner. The cost differs. The application must catch the error and retry the whole transaction, and the retry then sees the seat is held. So the hold runs under the default Read Committed, where the loser gets 0 rows and a 409.
+:::
+
+Holding a seat for minutes has four common answers. This table compares them.
+
+| Option | Expiry | Verdict |
+|---|---|---|
+| `SELECT … FOR UPDATE` while paying | lock held for minutes | rejected: the pool runs dry |
+| status + cron sweep | when the job runs | works; seats blocked meanwhile |
+| conditional update, implicit expiry | on the next attempt | kept: one store, no job |
+| Redis `SET seat NX EX 600` in front | by Redis TTL | valid; the database must still refuse a sold seat |
+
+The conditional update wins because expiry costs nothing and the truth stays in one store.
+
+> [!WARNING]
+> Two mistakes come up often. The first holds a database lock while the user types a card number: minutes of think time, and the connection pool runs dry. The second trusts the seat map. A seat shown "free" two seconds ago proves nothing; only the conditional update decides.
+
+### FR4: Users can pay
+
+Paying turns a hold into a sale in one transaction.
+
+1. Check the hold is the user's and unexpired, and extend it briefly so it cannot lapse mid-payment.
+2. Mark the booking `paying` and charge through the provider with an idempotency key.
+3. In one transaction, mark the tickets `sold` and the booking `paid`.
+4. If payment fails or the user leaves, the hold expires and nothing runs.
 """
 [[steps.points]]
 id = "hld-atomic"
@@ -174,24 +275,163 @@ name = "Deep dives"
 minutes = 15
 prompt = "The on-sale rush, real-time seat maps, and failures."
 reference = """
-**1. The virtual waiting room.** Nobody reaches the booking service without passing it.
+Each deep dive answers one non-functional requirement, starting from the answer most candidates give first.
 
-- At on-sale, users land on a **static page** served from the CDN: it costs nothing to serve 10M of them.
-- Each gets a **position** (a Redis sorted set by arrival time, or a random order for everyone who arrived before the start, which removes the advantage of bots refreshing at 9:59:59). Cloudflare's Waiting Room, for example, offers both first-in-first-out and random ordering.
-- The room **admits users at the rate the booking path can serve**, measured, not guessed: say 2,000 a minute. 12,500 successful orders at 2,000 admissions a minute is about 6 minutes, if every admitted user buys (many will not, so admission continues until seats run out).
-- An admitted user gets a short-lived **signed token** (user, event, expiry) that the gateway checks on every hold and booking.
-- Positions are polled slowly (every 20-30 s) or pushed, so the queue itself is cheap: 10M users polling every 20 s is 500,000 small requests a second, served at the edge from a counter, not by the database.
-- When the seats are gone, the room says so at once to everyone still waiting.
+### 1. How do you survive 10 million users arriving at 10:00?
 
-Ticketmaster's real defence went further: its Verified Fan presale registered fans in advance and sent codes to only part of them, which is admission control before the day.
+This is the on-sale requirement. Naive polling alone would send 2M requests a second at one event.
 
-**2. Keep one event's tickets together.** A hold for several seats must be one transaction, so all of an event's tickets live on **one database (shard)**. Shard by `event_id` across events if the total grows, never one event across shards. One event's rows are a few thousand to 100,000: one Postgres handles thousands of short updates a second on them, which is why the waiting room's admission rate, not the database, is the limit.
+### Bad: autoscale and let everyone in
 
-**3. Seat-map freshness.** Admitted users see a map that changes every second. Options: poll a cached per-section summary every few seconds; or push changes over SSE or WebSockets to the few thousand admitted users. Either way the map is advisory: **the hold is the real check**, and a 409 offers the next best seats.
+**Approach**: Put the booking service behind autoscaling and add database replicas before the on-sale. Every user reaches the seat map and the hold endpoint.
 
-**4. Payment failures.** The booking moves through `paying` → `paid` with an idempotency key to the provider. A booking stuck in `paying` (the server died after charging) is found by a sweeper and **reconciled** with the provider: if the charge went through, mark the tickets sold; if not, release them. Never release seats a user has paid for because a response was lost.
+**Challenges**: Servers take minutes to scale, and the spike arrives in seconds. Replicas do not help holds, which all hit one primary on a few thousand rows.
 
-**5. Bots and fairness.** Rate limits per account and per device, verified accounts, purchase limits per user per event, and the randomised queue. They are product rules as much as engineering.
+### Good: rate-limit at the gateway
+
+**Approach**: The gateway caps requests per user and per event, and answers the excess with 429. The database sees only what the cap lets through.
+
+**Challenges**: Users who get 429 retry, and bots retry fastest. Who gets a seat becomes random, and the retry storm adds load.
+
+### Great: a virtual waiting room with admission tokens
+
+**Approach**: Arrivals land on a static CDN page and get a position in a Redis sorted set. The room admits users at the rate the booking path sustains, say 2,000 a minute. Each admitted user gets a signed token (user, event, expiry) that the gateway checks on every hold.
+
+**Challenges**: The admission rate must come from measured throughput, not a guess. Ordering by arrival rewards bots at 9:59:59, so randomise everyone who arrived before the start.
+
+At 2,000 admissions a minute, 12,500 orders take about 6 minutes if everyone admitted buys. Positions are polled every 20-30 s, which is 500,000 tiny requests a second answered at the edge. Verified Fan goes further: fans register days ahead, and codes go to a subset.
+
+### 2. How do multi-seat holds stay in one transaction as events grow?
+
+This is the no-double-booking requirement at scale. A hold of four seats must commit or fail as one.
+
+### Bad: spread one event across shards
+
+**Approach**: Shard tickets by a hash of `ticket_id`, so load spreads evenly over every node.
+
+**Challenges**: Four adjacent seats land on four shards. Each hold becomes a distributed transaction, with two-phase commit on the hottest path.
+
+### Good: one database for every event
+
+**Approach**: All tickets live in one Postgres primary. Every hold is a local transaction.
+
+**Challenges**: Total ticket rows grow by ~200 GB a year. One primary also carries every on-sale at once.
+
+### Great: shard by `event_id`
+
+**Approach**: All of an event's tickets live on one shard, and events spread across shards. One event is at most ~100,000 rows, and Postgres does thousands of short updates a second on them.
+
+**Challenges**: Two huge on-sales on one shard compete. Place known big events on separate shards ahead of time.
+
+### 3. What happens when the event's database fails mid on-sale?
+
+This is the availability requirement under failure. Take the hot event's primary crashing at 10:03.
+
+### Bad: let clients retry until it returns
+
+**Approach**: Holds fail with 503, and admitted users keep clicking until the database is back.
+
+**Challenges**: The recovered primary meets a retry storm, and open holds expire while users wait. Some of those users had already started paying.
+
+### Good: fail over to a synchronous standby
+
+**Approach**: The standby has every committed hold and sale. It is promoted in about 30 s, and holds resume.
+
+**Challenges**: The waiting room keeps admitting during the gap. More users arrive at a booking path that cannot serve them.
+
+### Great: failover, paused admission and extended holds
+
+**Approach**: The waiting room sets admission to zero, so the queue absorbs the gap. After promotion, open holds are extended by the outage length. Admission resumes at the measured rate.
+
+**Challenges**: Extending holds needs one bulk update on the new primary. Run it before admission resumes.
+
+### 4. How fresh is the seat map for admitted users?
+
+This is the freshness requirement: the map may be up to ~5 s stale.
+
+### Bad: fetch the full map from the origin
+
+**Approach**: Each client downloads the full 2.5 MB map every 5 s from the event service.
+
+**Challenges**: Ten thousand admitted users make 2,000 database reads a second for one event, and 5 GB/s of traffic.
+
+### Good: poll a cached per-section summary
+
+**Approach**: Clients poll the 2 s snapshot from the high-level design, served by the CDN. The database answers one query per refresh.
+
+**Challenges**: A seat taken a second ago still shows free. Users who click it get a 409.
+
+### Great: push changes to admitted users
+
+**Approach**: Admitted users hold an SSE connection and receive each section's changes as they happen.
+
+**Challenges**: A connection per admitted user costs memory on the push servers. The map stays advisory, because the hold is the real check.
+
+### 5. How do you keep search under 500 ms?
+
+This is the search latency requirement.
+
+### Bad: `LIKE` on the events table
+
+**Approach**: Search runs `WHERE name LIKE '%taylor%'` on Postgres.
+
+**Challenges**: A leading wildcard cannot use an index, so every search scans the table. A typo finds nothing.
+
+### Good: Postgres full-text search
+
+**Approach**: A `tsvector` column with a GIN index matches words in milliseconds, in the same database.
+
+**Challenges**: Fuzzy matching and ranking are weak. Search load also lands on the primary that serves bookings.
+
+### Great: Elasticsearch fed by change data capture
+
+**Approach**: CDC streams every event change from Postgres into Elasticsearch, and popular queries are cached at the CDN.
+
+**Challenges**: A second store lags a second or two. Never dual-write from the application, or the two stores drift.
+
+### 6. What if the server dies after the card was charged?
+
+This is no double booking seen from the other side: a paid seat must never be lost or resold. The booking was marked `paying`, the provider charged, and the server crashed before it committed.
+
+### Bad: release the seats on a timeout
+
+**Approach**: A job releases holds whose booking stayed in `paying` for 10 minutes.
+
+**Challenges**: The user paid and lost the seat. Someone else may now buy it.
+
+### Good: idempotent retries from the client
+
+**Approach**: The client retries `POST /bookings` with the same idempotency key. The provider returns the original charge, and the booking completes.
+
+**Challenges**: It depends on the client coming back. A closed tab leaves the booking stuck.
+
+### Great: a sweeper that reconciles with the provider
+
+**Approach**: A sweeper finds bookings in `paying` for more than a few minutes and asks the provider. Charged means mark sold; not charged means release.
+
+**Challenges**: The provider's status API has its own rate limit, so the sweeper paces its queries.
+
+### Revisit points
+
+Each choice beats its simpler option only past the scale in the last column.
+
+| Choice | Simpler option | Revisit when |
+|---|---|---|
+| waiting room | gateway rate limits | demand passes what holds can serve |
+| Elasticsearch | Postgres full-text | fuzzy search matters or search hurts the primary |
+| shard by event | one Postgres | tickets near ~1 TB or 5,000 writes/s |
+| pushed seat map | polled snapshot | 409s on seats shown free annoy users |
+
+> [!INTERVIEW]
+> The probe that separates levels is "two users click the same seat; who wins and why?" A senior answer explains that the second update waits and re-checks its condition.
+
+### Level expectations
+
+**Mid**: About 80% breadth and 20% depth, with the interviewer driving the deep dives. You prevent double booking with a status, an expiry and an atomic update, and serve browsing from caches. The bar is Good on multi-seat holds and Good on the on-sale.
+
+**Senior**: About 60% breadth and 40% depth, and you drive the high-level design. You make expiry implicit, explain why the conditional update is safe, and add the waiting room with tokens. The bar is Great on the on-sale and on search, with idempotent booking.
+
+**Staff**: About 40% breadth and 60% depth, and you drive throughout. You size the admission rate from measured throughput, shard by event, and reconcile stuck payments. The bar is Great on sharding, failover and payment failures, raised unprompted.
 """
 [[steps.points]]
 id = "dd-queue"
@@ -209,28 +449,36 @@ level = "staff"
 id = "dd-token"
 text = "Admitted users carry a signed, expiring token that the booking path checks"
 level = "senior"
+[[steps.points]]
+id = "dd-search-cdc"
+text = "Search served by Elasticsearch kept in sync from the database by change data capture, not dual writes"
+level = "senior"
 
 [[probes]]
 question = "A user holds two seats and their browser crashes. What happens to the seats?"
-answer = "Nothing needs to run: the hold has held_until, and the conditional update treats an expired hold as free, so after ten minutes anyone can take them. A background job can tidy the status later, but correctness does not depend on it."
+answer = "Nothing needs to run. The hold has held_until, and the conditional update treats an expired hold as free. After ten minutes anyone can take the seats. A background job can tidy the status later, but correctness does not depend on it."
 
 [[probes]]
 question = "Why not use a Redis lock per seat instead of the database?"
-answer = "You can (SET seat NX EX 600) as a fast first gate, but the booking still has to be recorded durably and atomically for several seats; keeping the truth in one database transaction avoids two systems disagreeing, and Redis can front it to absorb reads."
+answer = "You can use SET seat NX EX 600 as a fast first gate. But the booking must still be recorded durably and atomically for several seats. Keeping the truth in one database transaction avoids two systems disagreeing. Redis can sit in front to absorb contention."
 
 [[probes]]
 question = "Ten million users arrive at 10:00 for 50,000 seats. Walk through the first minute."
-answer = "They land in the waiting room (a static page plus a queue), get a position, and are admitted a few thousand a minute with a signed token; admitted users see the cached seat map and hold seats with conditional updates; the rest keep their place or are told it sold out, and the booking database only sees the admitted rate."
+answer = "They land in the waiting room, a static page plus a queue, and get a position. A few thousand a minute are admitted with a signed token. Admitted users see the cached seat map and hold seats with conditional updates. The rest keep their place or are told it sold out. The booking database only sees the admitted rate."
 
 [[probes]]
-question = "A user's payment succeeds at the provider at 10:10:05, but their hold expired at 10:10:00 and someone else now holds the seat. What do you do?"
-answer = "Prevent it first: check the hold and extend it briefly when payment starts, so a hold being paid cannot expire mid-payment. If it still happens, the booking transaction sees the seat is no longer the user's; refund the charge at once (with an idempotency key) and tell the user, rather than selling the seat twice."
+question = "A user's payment succeeds at 10:10:05. Their hold expired at 10:10:00, and someone else now holds the seat. What do you do?"
+answer = "Prevent it: extend the hold when payment starts, so a hold being paid cannot expire. If it still happens, the booking transaction sees the seat is no longer the user's. Refund at once, with an idempotency key, and tell the user. Never sell the seat twice."
+
+[[probes]]
+question = "A bot skips the waiting room and calls POST /holds directly. What stops it?"
+answer = "The gateway requires a valid admission token on every hold and booking. The waiting room signs it, binds it to the user and event, and expires it in minutes. Without one, the request is refused before any service work. A stolen token is limited by the user binding, per-account rate limits and the ticket cap."
 
 [[sources]]
 title = "Ticketmaster: Taylor Swift | The Eras Tour onsale explained"
 kind = "article"
 url = "https://business.ticketmaster.com/press-release/taylor-swift-the-eras-tour-onsale-explained/"
-note = "3.5 billion system requests, four times the previous peak; Verified Fan registration"
+note = "3.5 billion system requests, 4× the previous peak; ~1.5M of 3.5M registered fans sent codes; ~15% of interactions had issues; over 2M tickets sold"
 
 [[sources]]
 title = "Cloudflare Waiting Room: queueing methods"
@@ -243,3 +491,9 @@ title = "PostgreSQL: transaction isolation, Read Committed"
 kind = "docs"
 url = "https://www.postgresql.org/docs/current/transaction-iso.html#XACT-READ-COMMITTED"
 note = "a second updater waits, then re-checks its WHERE on the updated row"
+
+[[sources]]
+title = "Hello Interview: Design a ticket booking site like Ticketmaster"
+kind = "guide"
+url = "https://www.hellointerview.com/learn/system-design/problem-breakdowns/ticketmaster"
+note = "hold options compared, waiting queue, search with CDC into Elasticsearch, level expectations"

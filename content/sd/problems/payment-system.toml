@@ -2,7 +2,7 @@ title = "Payment system"
 kind = "hld"
 order = 13
 minutes = 40
-prompt = "Design the payments backend of an online marketplace: buyers pay with cards through an external processor, sellers are paid out later, and every cent must be accounted for even when calls time out or services crash."
+prompt = "Design the payments backend of an online marketplace. Buyers pay by card through an external processor, and sellers are paid out later. Every cent must be accounted for, even when calls time out or services crash."
 uses = ["delivery-framework", "multi-step-processes", "resilience", "isolation-anomalies", "postgres"]
 companies = ["Stripe", "PayPal", "Amazon", "Uber", "Shopify"]
 hints = [
@@ -16,31 +16,38 @@ name = "Requirements"
 minutes = 5
 prompt = "Functional requirements, the non-functional ones made measurable, and an estimate."
 reference = """
+A payment system is judged on correctness, not throughput, so the requirements put exactly-once money movement first.
+
 **Functional**:
 
-1. **Charge** a buyer for an order through an external processor (Stripe, Adyen): authorise at checkout, capture when the order ships (or both at once).
-2. **Refund** fully or partly.
-3. **Pay out** sellers on a schedule (say weekly), minus the platform's fee.
-4. Show **balances and history** to sellers, and to finance.
+1. FR1: Buyers can pay for an order by card: authorise at checkout, capture at shipping.
+2. FR2: Sellers and buyers can get a full or partial refund issued.
+3. FR3: Sellers can be paid out weekly, minus the platform's fee.
+4. FR4: Sellers and finance can see balances and history.
 
-**Non-functional**, in priority order:
+**Non-functional**:
 
-| Requirement | Made concrete |
-|---|---|
-| Correctness | the **effect** on money happens exactly once: never charge twice, never lose a payment, never pay a seller twice. Retries are inevitable, so this comes from idempotency, not from hoping requests are delivered once |
-| Auditability | every cent traceable: who, when, why; nothing edited in place |
-| Consistency | balances strongly consistent; a payment's state never goes backwards |
-| Security | card numbers never touch our servers (PCI scope kept minimal) |
-| Availability | high, but **failing a payment beats getting it wrong**: when unsure, stop and reconcile |
+| Requirement | Target | Why |
+|---|---|---|
+| Correctness | 0 double charges, 0 lost payments, 0 double payouts | retries are inevitable |
+| Auditability | 100% of cents traceable; nothing edited in place | auditors recompute balances |
+| Consistency | balances strongly consistent; states only move forward | no refund beyond the charge |
+| Security | 0 card numbers on our servers | keeps PCI scope to SAQ A |
+| Availability | 99.95%; when unsure, stop and reconcile | a failed payment beats a wrong one |
 
-**Estimate** (assumptions labelled):
+**Below the line**: fraud scoring, disputes and chargeback handling, multi-processor routing, tax.
+
+Scale is not the hard part, as the estimate shows.
 
 ```text
-payments      1M a day ≈ 12/s; a sale day at 20× ≈ 230/s
-ledger rows   ~4 entries per payment → 4M/day × ~150 B ≈ 0.6 GB/day ≈ 220 GB/year
+writes        1M payments a day ≈ 12/s; a sale day at 20× ≈ 230/s
+reads         balances and history at ~10× writes ≈ 120/s, 2,300/s on a sale day
+storage       ~4 ledger entries per payment × 4M/day × ~150 B ≈ 0.6 GB/day ≈ 220 GB/year
+bandwidth     230/s × ~2 KB per call ≈ 0.5 MB/s
+cache         none: 2,300 indexed reads/s is light work for Postgres with replicas
 ```
 
-One Postgres primary handles this comfortably. **Scale is not the problem; correctness is.** Saying so lets the rest of the interview go to timeouts, idempotency and the ledger.
+One Postgres primary handles this. Say so, and spend the time on timeouts, idempotency and the ledger.
 """
 [[steps.points]]
 id = "req-correct"
@@ -54,39 +61,47 @@ level = "senior"
 id = "req-scale"
 text = "Noted that the load is modest and correctness, not throughput, is hard"
 level = "senior"
+[[steps.points]]
+id = "req-below-line"
+text = "Out of scope named: fraud, disputes, processor routing and tax parked"
+level = "mid"
 
 [[steps]]
 name = "Core entities"
 minutes = 4
 prompt = "Name the things the system stores."
 reference = """
-| Entity | Fields | Rule |
+Payments, the ledger and payouts are separate entities, because each has its own life cycle.
+
+| Entity | Key fields | Rule |
 |---|---|---|
-| `Payment` | id, order_id, amount (integer minor units), currency, **status**, idempotency_key (unique), processor_ref, attempts | status only moves forward along the state machine |
-| `LedgerTransaction` | id, kind (charge, refund, payout, fee), payment_id, created_at | groups entries; its entries sum to zero |
-| `LedgerEntry` | transaction_id, account_id, amount (signed minor units), currency | **append-only**: never updated or deleted |
-| `Account` | id, kind (buyer clearing, seller payable, platform revenue, processor fees, processor clearing), currency | balances are derived from entries |
+| `Payment` | id, order_id, amount (minor units), currency, status, idempotency_key, processor_ref | status only moves forward |
+| `LedgerTransaction` | id, kind (charge, refund, payout, fee), payment_id | its entries sum to zero |
+| `LedgerEntry` | transaction_id, account_id, signed amount, currency | append-only |
+| `Account` | id, kind (seller payable, platform revenue, processor clearing…), currency | balance = sum of entries |
 | `Payout` | seller, amount, period, status, processor_ref | its own state machine |
 
-**The payment state machine**:
+A `Payment` has many `LedgerTransaction`s, one per charge, refund or fee. Each transaction has two or more `LedgerEntry`s on `Account`s. A `Payout` is one transaction moving a seller's balance out.
+
+A payment moves through these states, and never backwards.
 
 ```text
 created ─► authorising ─► authorised ─► capturing ─► captured ─► refunded (partly / fully)
-              │                              │
-              └──► failed        unknown ◄───┘  (a timeout: resolved later, never guessed)
+              ├─► failed       └─► cancelled (authorisation expired or voided)
+              └─► unknown ◄── capturing      (a timeout: resolved later, never guessed)
 ```
 
-**Double entry, worked**: a $100.00 order, platform fee 10%, processor fee $3.20 (assumption).
+Double entry makes every movement balance. Take a $100.00 order, a 10% platform fee and a $3.20 processor fee.
 
 | Account | Debit | Credit |
 |---|---|---|
-| processor clearing (money the processor owes us) | 10,000 | |
+| processor clearing | 10,000 | |
 | seller payable | | 9,000 |
 | platform revenue | | 1,000 |
 | processor fees (expense) | 320 | |
 | processor clearing | | 320 |
 
-Debits 10,320 = credits 10,320: every transaction balances, so money cannot appear or vanish without an unbalanced transaction exposing it.
+Debits of 10,320 equal credits of 10,320. Money cannot appear or vanish without an unbalanced transaction exposing it.
 """
 [[steps.points]]
 id = "ent-ledger"
@@ -102,25 +117,66 @@ name = "API"
 minutes = 4
 prompt = "How does checkout call it?"
 reference = """
+Every call that moves money takes an idempotency key, so a retry returns the stored result. FR1 starts with an authorisation at checkout.
+
 ```http
 POST /v1/payments
+Authorization: Bearer <service token>
 Idempotency-Key: 6f1c2e0a-4b7d-4d3e-9a51-0c8e7d2f9b11
 { "order_id": "ord_5512", "amount": 10000, "currency": "USD",
   "payment_method": "pm_tok_8f2a", "capture": "on_ship" }
 
-201 { "id": "pay_31", "status": "authorised" }
+201 Created
+{ "id": "pay_31", "status": "authorised", "capture_before": "2026-12-06T10:00:00Z" }
 ```
+
+Capture follows when the order ships.
 
 ```http
-POST /v1/payments/pay_31/capture          Idempotency-Key: ...   -> 200 { "status": "captured" }
-POST /v1/payments/pay_31/refunds          Idempotency-Key: ...   { "amount": 2500 } -> 201 { "refund_id": "re_4" }
-POST /webhooks/processor                  (signature verified)  -> 200
+POST /v1/payments/pay_31/capture
+Idempotency-Key: 0d9a7c3e-1b2f-4e5a-8c6d-7f0e9a1b2c3d
+
+200 OK
+{ "id": "pay_31", "status": "captured" }
 ```
 
-- **Idempotency key on every mutating call.** The first request stores the key with the payment; a retry with the same key returns the **stored result** instead of acting again. Reject a reuse of the key with different parameters (Stripe's API does exactly that, keeps keys for at least 24 hours, and accepts keys up to 255 characters).
-- **Amounts are integers in minor units** (cents) with an explicit currency, never floats: in binary floating point 0.1 + 0.2 = 0.30000000000000004, and a ledger that drifts by a cent is a broken ledger. Currencies differ in minor units (the yen has none), so the currency says how to display the integer.
-- **`payment_method` is a token** from the processor's hosted fields: the card number went from the buyer's browser straight to the processor. That is what keeps the system out of most of PCI DSS scope; under the PCI SSC's rules, for the simplest self-assessment (SAQ A) every card-capturing element of the payment page must come from the validated provider.
-- **Webhooks** are verified by signature and are themselves idempotent (the processor retries them).
+FR2 refunds part or all of a captured payment.
+
+```http
+POST /v1/payments/pay_31/refunds
+Idempotency-Key: 9e8d7c6b-5a4f-4e3d-2c1b-0a9f8e7d6c5b
+{ "amount": 2500 }
+
+201 Created
+{ "refund_id": "re_4", "status": "pending" }
+```
+
+FR4 reads a seller's balance, computed from the ledger.
+
+```http
+GET /v1/sellers/sel_7/balance
+Authorization: Bearer <seller token>
+
+200 OK
+{ "available": 182400, "pending": 9000, "currency": "USD" }
+```
+
+The processor reports outcomes through a signed webhook.
+
+```http
+POST /webhooks/processor
+Processor-Signature: t=1764400000,v1=5257a8…
+{ "id": "evt_91", "type": "charge.captured", "data": { "processor_ref": "ch_3k" } }
+
+200 OK
+```
+
+Four rules apply across these endpoints.
+
+- A retry with the same key returns the stored result. Stripe's v1 API may prune keys after 24 hours, and rejects a reuse with other parameters.
+- Amounts are integer minor units with a currency. In binary floating point, 0.1 + 0.2 = 0.30000000000000004.
+- `payment_method` is a processor token. The card went from the browser to the processor's hosted fields.
+- Webhooks are verified by signature and deduplicated by event id, because the processor retries them.
 """
 [[steps.points]]
 id = "api-idem"
@@ -136,41 +192,80 @@ name = "High-level design"
 minutes = 14
 prompt = "Draw the charge path and where the money is recorded."
 reference = """
-**The diagram**:
+We build the design one functional requirement at a time, on this layout.
 
 ```text
 checkout ─► payment svc ─► Postgres: payments, ledger, outbox
                 │   ▲                         │
                 ▼   │ result / webhook        ▼ outbox relay
             processor (Stripe, Adyen)     events: order paid
-                                          notifications
 nightly: settlement report ─► reconciler ─► mismatches queue
 weekly:  payout job ─► ledger ─► processor payouts
 ```
 
-**The charge, in atomic phases** (each phase one database transaction, committed **before** any call to the outside world, so a crash always leaves a known state to resume from):
+### FR1: Buyers can pay by card
+
+A charge runs in atomic phases. Each phase is one database transaction, committed before the next call outside, so a crash leaves a known state.
 
 :::steps One charge, phase by phase
-- payment svc | tx 1: INSERT payment (created, key) | A retry with the same key finds this row and resumes from its status.
-- payment svc | tx 2: status = authorising | Recorded before the call, so a crash during it is visible as in-flight.
-- payment svc | call processor, Idempotency-Key = pay_31-auth | A retried call returns the original authorisation, never a second one.
-- payment svc | tx 3: status = authorised + ledger entries + outbox row | All or nothing: the state and the money move together.
-- outbox relay | publish PaymentAuthorised | The order service marks the order paid; at-least-once, consumers dedupe by event id.
+- payment svc | tx 1: INSERT payment (created, key) | A retry with the same key finds this row and resumes.
+- payment svc | tx 2: status = authorising | Committed before the call, so a crash shows as in-flight.
+- payment svc | call processor, key pay_31-auth | A retried call returns the original authorisation.
+- payment svc | tx 3: authorised + ledger entries + outbox row | The state and the money move together.
+- outbox relay | publish PaymentAuthorised | At-least-once; consumers dedupe by event id.
 :::
 
-**1. Local idempotency**: a unique index on `idempotency_key` means two concurrent identical requests cannot both insert; the loser reads the winner's row.
+It is safe because every external call is bracketed by committed states, and every call carries a key derived from the payment and the step. Capture repeats the same phases with key `pay_31-capture`.
 
-**2. Processor idempotency**: our key to the processor is derived from our payment id and the step (`pay_31-auth`, `pay_31-capture`). If our server crashes after the call and before tx 3, the retry sends the same key and the processor returns the original result. Without it, a retry could create a second charge.
+:::deeper The idempotency-key table | 2 min
+One row per client key records the request and how far it got. It follows Brandur Leach's design for Stripe-like keys, except that it stores a hash of the request where his stores the parameters.
 
-**3. State change and ledger in one transaction**: the payment becomes `captured` **and** its balanced entries are written in the same commit. A payment marked captured without entries, or entries without the status, cannot exist.
+```sql title=idempotency_keys.sql
+CREATE TABLE idempotency_keys (
+    user_id         bigint      NOT NULL,
+    idempotency_key text        NOT NULL,
+    request_hash    text        NOT NULL,              -- a reuse with other parameters is rejected
+    recovery_point  text        NOT NULL DEFAULT 'started',
+    locked_at       timestamptz,                       -- set while one request is working on the key
+    response_code   int,                               -- filled once, then returned to every retry
+    response_body   jsonb,
+    created_at      timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (user_id, idempotency_key)
+);
+```
 
-**4. Outbox**: events for other services are inserted in that same transaction into an `outbox` table; a relay publishes them afterwards. Publishing to a broker inside the transaction is impossible, and publishing after commit can be lost in a crash; the outbox makes "state changed" and "event will be sent" one atomic fact.
+A request meets one of five cases.
 
-**5. Payouts**: a weekly job computes each seller's payable balance from the ledger, writes a `Payout` (with its own idempotency key per seller and period) and the entries moving money from seller payable to processor clearing, then asks the processor to pay out.
+| Found | Answer |
+|---|---|
+| no row | insert, lock, start from `started` |
+| another `request_hash` | 422: key reused for another request |
+| locked by a live request | 409: retry later |
+| a stored response | return it, even a stored 500 |
+| unlocked, no response | lock and resume from `recovery_point` |
 
-**6. Reconciliation**: every night, compare the processor's settlement report with the ledger line by line (by processor reference): missing on either side, different amounts, different status. Mismatches go to a queue for a person or an automated resolver.
+Each phase advances `recovery_point` in the same transaction as its own writes.
+:::
 
-**Datastore**: Postgres, for transactions across the payment row, ledger entries and outbox, serialisable checks where needed, and constraints (unique keys, a check that entries balance). A NoSQL store would push all of that into application code, the last place to want it for money.
+### FR2: Refunds
+
+A refund is its own ledger transaction that reverses part of the charge. It locks the payment row, checks the refunded total stays within the captured amount, and writes entries in the same transaction.
+
+### FR3: Weekly payouts
+
+The payout job turns each seller's payable balance into money sent.
+
+1. It computes the seller's payable balance from the ledger.
+2. It writes a `Payout` with a key per seller and period, plus entries moving the balance out.
+3. It asks the processor to pay out, with that key.
+
+The key per seller and period means a rerun of the job never pays a seller twice.
+
+### FR4: Balances and history
+
+Balances are sums of ledger entries. A `balances` table keeps them fast, updated in the same transaction as the entries and checked nightly against their sum.
+
+Postgres is the datastore throughout. It gives transactions across payment, entries and outbox, row locks, and unique constraints.
 """
 [[steps.points]]
 id = "hld-idem-proc"
@@ -198,21 +293,54 @@ name = "Deep dives"
 minutes = 13
 prompt = "Timeouts, unknown states, and concurrency."
 reference = """
-**1. The timeout: an unknown outcome.** The processor call times out. The buyer may or may not have been charged; both are possible and you cannot tell from your side.
+Each deep dive answers one non-functional requirement, starting from the answer most candidates give first.
 
-| Option | Verdict |
-|---|---|
-| assume it failed and charge again with a new key | **never**: a double charge |
-| assume it failed and tell the buyer | wrong when it succeeded: money taken, order not placed |
-| mark `unknown`, **retry with the same key** | the processor returns the original outcome if there was one |
-| query the processor's status by our reference | resolves it when retrying is not possible |
-| wait for the webhook | resolves it eventually; the other two are faster |
+### 1. The processor call times out. Was the buyer charged?
 
-Airbnb described the same rule in its payments idempotency library (Orpheus): classify each failure as retryable or not, because getting that wrong either double-charges or leaves payments stuck.
+This is the correctness requirement at its hardest. The buyer may or may not have been charged, and your side cannot tell.
 
-**2. Stuck payments.** A sweeper finds payments in `authorising`, `capturing` or `unknown` for longer than a few minutes and resolves each by querying the processor, then completes the state machine. Nothing is left in limbo.
+### Bad: treat the timeout as a failure
 
-**3. Concurrency.** Two refunds of $60 race on a $100 payment. Each reads "refunded so far: $0" and both succeed: $120 refunded (a write-skew-style anomaly). Serialise them:
+**Approach**: The payment is marked failed, and checkout lets the buyer try again, which creates a new payment and a new key.
+
+**Challenges**: If the first call succeeded, the buyer is charged twice. If they give up, the money is taken and no order exists.
+
+### Good: mark the payment unknown and wait
+
+**Approach**: The payment moves to `unknown`. The processor's webhook, or a status query by our reference, settles it later.
+
+**Challenges**: Webhooks can be lost or late, and the buyer waits. A status query needs the processor to know our reference, which it may not for a call that never arrived.
+
+### Great: retry with the same key, plus a sweeper
+
+**Approach**: The service retries with the same key, and the processor returns the original outcome if there was one. A sweeper resolves payments left in `authorising`, `capturing` or `unknown` for minutes. Webhooks apply only when they move the state forward.
+
+**Challenges**: Classifying errors matters: a declined card must not be retried. Airbnb's Orpheus library classifies every failure as retryable or not.
+
+> [!WARNING]
+> Generating a fresh idempotency key on each retry protects nothing. Create the key once per checkout and store it with the order.
+
+### 2. How do two refunds racing on one payment stay correct?
+
+This is the consistency requirement. Two $60 refunds arrive at once on a $100 payment.
+
+### Bad: check in the application, then write
+
+**Approach**: Each request reads "refunded so far: $0", checks $60 fits, and inserts its refund.
+
+**Challenges**: Both checks pass, and $120 is refunded. This is write skew.
+
+### Good: an optimistic version check
+
+**Approach**: The update runs `UPDATE payments … WHERE id = $1 AND version = $2`. The loser sees zero rows and retries.
+
+**Challenges**: Under heavy contention, retries pile up. For refunds that is rare, so this works.
+
+### Great: lock the payment row in the refund transaction
+
+**Approach**: The refund runs in one transaction that locks the payment row, checks the total, and writes the ledger entries.
+
+**Challenges**: The second refund waits a few milliseconds for the first. That wait is the point.
 
 ```sql
 BEGIN;
@@ -223,13 +351,113 @@ INSERT INTO ledger_entries ...;
 COMMIT;
 ```
 
-or use an optimistic version check (`UPDATE ... WHERE id = $1 AND version = $2`) and retry on conflict.
+The check and the write now happen under one lock, so the second refund sees $60 already refunded and is rejected.
 
-**4. Ledger discipline.** Append-only: a mistake is corrected with a **new reversing transaction**, never an `UPDATE`, so the history explains every balance. Balances are derived from entries; for speed keep a `balances` table updated **in the same transaction** as the entries and check nightly that it equals the sum of entries. Square's *Books* is a published example of an immutable double-entry ledger run as a service.
+### 3. How does every cent stay traceable?
 
-**5. Multi-currency.** Store amount and currency on every entry; never add different currencies. A conversion is its own transaction at a recorded rate, with entries in both currencies through an FX account.
+This is the auditability requirement.
 
-**6. Reconciliation finds what code missed.** Lost webhooks, a bug that skipped entries, a processor-side reversal (a chargeback) all show up as a mismatch the next morning. Each is fixed by new entries, and its cause is fixed in code.
+### Bad: a balance column per seller
+
+**Approach**: Each payment adds to `sellers.balance`, and each refund subtracts.
+
+**Challenges**: A bug that skips an update leaves no trace. Nobody can say why a balance is what it is.
+
+### Good: an append-only list of movements
+
+**Approach**: Every charge, refund and payout is a row that is never edited. A balance is the sum of the rows.
+
+**Challenges**: One-sided rows cannot show money that appeared from nowhere. A missing fee row looks like a correct total.
+
+### Great: an append-only double-entry ledger
+
+**Approach**: Every movement is a transaction whose entries sum to zero across accounts. A mistake is fixed with a reversing transaction, never an `UPDATE`.
+
+**Challenges**: Multi-currency needs care. Never add across currencies, and record a conversion as its own transaction at a stated rate.
+
+> [!ASIDE]
+> Square built its ledger, Books, as an immutable double-entry accounting service. Every balance it reports is derived from entries that are never changed.
+
+### 4. How do other services learn that a payment succeeded?
+
+This is correctness across services: the order must be marked paid exactly when the money is.
+
+### Bad: publish to the broker after commit
+
+**Approach**: After the transaction commits, the service publishes `PaymentCaptured` to Kafka.
+
+**Challenges**: A crash between the commit and the publish loses the event. The order stays unpaid while the money is taken.
+
+### Good: publish before commit, consumers check
+
+**Approach**: The event goes out first, and consumers query the payment before acting.
+
+**Challenges**: A rollback after the publish announces a payment that never happened. Every consumer now carries that check.
+
+### Great: a transactional outbox
+
+**Approach**: The event is inserted into an `outbox` table in the same transaction as the state change. A relay publishes outbox rows, and consumers dedupe by event id.
+
+**Challenges**: Delivery is at least once, so consumers must be idempotent. Relay lag adds a few hundred milliseconds.
+
+### 5. The order ships 10 days after checkout. Can you still capture?
+
+This is correctness over time. An online card authorisation typically lasts about 7 days, about 5 for Visa merchant-initiated payments.
+
+### Bad: capture on ship, whenever that is
+
+**Approach**: The capture runs when the warehouse marks the order shipped.
+
+**Challenges**: After expiry the hold is released and Stripe cancels the payment. The capture fails and the goods have shipped.
+
+### Good: capture at checkout
+
+**Approach**: Authorise and capture together, and refund if the order never ships.
+
+**Challenges**: Buyers pay for goods that have not shipped, and refunds add processor fees.
+
+### Great: track the capture deadline
+
+**Approach**: Store `capture_before` per payment and alert ahead of it. Capture early, re-authorise before expiry, or request an extended authorisation where the card supports it.
+
+**Challenges**: A re-authorisation can decline. The order then needs the buyer back before it ships.
+
+### 6. How do you find what the code missed?
+
+This is auditability again, at the boundary with the processor.
+
+### Bad: trust the webhooks
+
+**Approach**: The ledger is complete if every webhook was handled.
+
+**Challenges**: A lost webhook, a skipped entry or a chargeback leaves the ledger wrong with no signal.
+
+### Great: nightly reconciliation against the settlement report
+
+**Approach**: Every night, the processor's report is matched to the ledger by processor reference. Missing rows, wrong amounts and wrong statuses go to a queue for a person or a resolver. Each fix is new entries.
+
+**Challenges**: Reports arrive a day late. A same-day mismatch shows only the next morning.
+
+### Revisit points
+
+Each choice beats its simpler option only past the scale in the last column.
+
+| Choice | Simpler option | Revisit when |
+|---|---|---|
+| one Postgres primary | a sharded ledger | writes pass a few thousand a second |
+| outbox relay polling | CDC from the WAL | sub-second event lag matters |
+| nightly reconciliation | streaming reconciliation | finance needs same-hour answers |
+
+> [!INTERVIEW]
+> The probe that separates levels is "your service crashes after the processor captured but before you committed; walk through recovery." A senior answer finds the row in `capturing` and retries with the same key.
+
+### Level expectations
+
+**Mid**: About 80% breadth and 20% depth, with the interviewer driving the deep dives. You add an idempotency key, integer amounts and an explicit state machine. The bar is explaining why Bad double-charges on the timeout and over-refunds on the race, then reaching Good with prompting.
+
+**Senior**: About 60% breadth and 40% depth, and you drive the high-level design. You say the load is modest, keep card data with the processor, and pass the key to the processor too. You add the double-entry ledger in the same transaction as the status, the outbox and reconciliation. The bar is Great on the timeout, refunds and the outbox, plus authorisation expiry.
+
+**Staff**: About 40% breadth and 60% depth, and you drive throughout. You commit each phase before the external call and fix the ledger only with reversing entries. You raise reconciliation and authorisation expiry before being asked.
 """
 [[steps.points]]
 id = "dd-unknown"
@@ -247,28 +475,40 @@ level = "staff"
 id = "dd-sweeper"
 text = "A sweeper resolves payments stuck in an in-flight state by asking the processor"
 level = "senior"
+[[steps.points]]
+id = "dd-auth-expiry"
+text = "Card authorisations expire (about 7 days online): capture, re-authorise or extend before expiry"
+level = "senior"
+[[steps.points]]
+id = "dd-webhook-order"
+text = "Webhooks applied only when they move the state forward, deduplicated by event id"
+level = "senior"
 
 [[probes]]
 question = "Why a double-entry ledger instead of a balance column per user?"
-answer = "Every movement is recorded as entries that sum to zero across accounts, so money cannot appear or vanish without an unbalanced transaction showing it; the history explains every balance, and auditors and reconciliation can recompute balances from entries. A single mutable balance column loses that history and hides bugs."
+answer = "Every movement is a set of entries that sum to zero across accounts. So money cannot appear or vanish without an unbalanced transaction showing it. The history explains every balance, and auditors can recompute balances from entries. A mutable balance column loses that history and hides bugs."
 
 [[probes]]
 question = "The client retries POST /payments after a network error. How do you guarantee one charge?"
-answer = "The request carries an idempotency key; the first request stored a payment row under that key (unique constraint), so the retry finds it and returns its state. The processor call uses a key derived from the payment id, so even a retried processor call returns the original charge."
+answer = "The request carries an idempotency key. The first request stored a payment row under it with a unique constraint, so the retry finds that row and returns its state. The processor call uses a key derived from the payment id. So even a retried processor call returns the original charge."
 
 [[probes]]
 question = "At the end of the day the processor says it settled 10,002 payments and your ledger has 10,000. What happens?"
-answer = "Reconciliation flags the two settlements without a matching ledger entry (perhaps webhooks lost or payments stuck pending); they go to an investigation queue, are resolved by querying the processor, and fixed with new ledger entries, never by editing old ones."
+answer = "Reconciliation flags the two settlements with no matching entry. Typical causes are lost webhooks or payments stuck in flight. They go to an investigation queue and are resolved by querying the processor. The fix is new ledger entries, never edits to old ones."
 
 [[probes]]
 question = "Your service crashes after the processor captured the charge but before your transaction committed. Walk through recovery."
-answer = "The payment row says `capturing` (committed before the call). The sweeper finds it, retries the capture with the same idempotency key (or asks the processor for the status), gets the original success, and commits `captured` with its ledger entries and outbox row. No second capture happens, and no captured money goes unrecorded."
+answer = "The row says `capturing`, committed before the call. The sweeper finds it and retries the capture with the same idempotency key, or asks the processor. It gets the original success back. It then commits `captured` with its ledger entries and outbox row. No second capture happens, and no money goes unrecorded."
+
+[[probes]]
+question = "An order authorised on day 1 ships on day 9. The capture fails. Why, and how should the design have handled it?"
+answer = "The authorisation expired after about 7 days, so the hold was released and the payment cancelled. Track each payment's capture-by time and alert on payments nearing it. Then capture before it, or re-authorise before expiry and accept that it may decline. An extended authorisation helps where the card supports it."
 
 [[sources]]
 title = "Stripe API: idempotent requests"
 kind = "docs"
 url = "https://docs.stripe.com/api/idempotent_requests"
-note = "keys up to 255 characters, kept at least 24 hours, a reuse with different parameters is an error"
+note = "keys up to 255 characters, prunable after 24 hours, the first response saved, different parameters rejected"
 
 [[sources]]
 title = "Stripe: Designing robust and predictable APIs with idempotency"
@@ -286,7 +526,7 @@ note = "atomic phases committed before foreign calls, recovery points"
 title = "Airbnb: Avoiding double payments in a distributed payments system"
 kind = "article"
 url = "https://medium.com/airbnb-engineering/avoiding-double-payments-in-a-distributed-payments-system-2981f6b070bb"
-note = "Orpheus: idempotency and classifying failures as retryable"
+note = "Orpheus: idempotency and classifying failures as retryable (Medium refuses automated fetches; opens in a browser)"
 
 [[sources]]
 title = "Square: Books, an immutable double-entry accounting database service"
@@ -299,3 +539,9 @@ title = "PCI SSC FAQ: the payment page for SAQ A merchants using an iframe"
 kind = "standard"
 url = "https://www.pcisecuritystandards.org/faq/articles/Frequently_Asked_Question/How-is-the-payment-page-determined-for-SAQ-A-merchants-using-iframe"
 note = "card fields must come from the validated provider"
+
+[[sources]]
+title = "Stripe: Place a hold on a payment method"
+kind = "docs"
+url = "https://docs.stripe.com/payments/place-a-hold-on-a-payment-method"
+note = "authorisation validity windows (about 7 days online, Visa MIT 5), expiry cancels the payment, extended authorisations"

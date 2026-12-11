@@ -1,8 +1,8 @@
 title = "Resilience: timeouts, retries, circuit breakers"
 group = "pattern"
 order = 8
-minutes = 24
-lede = "In a system of many services, something is always slow or down. Timeouts bound the wait, retries with backoff and jitter recover from blips without a storm, circuit breakers stop calling a dependency that is failing, and bulkheads and load shedding keep one problem from sinking everything."
+minutes = 22
+lede = "In a system of many services, something is always slow or down. Timeouts bound the wait. Retries with backoff and jitter recover from blips without a storm. Circuit breakers stop calling a failing dependency, and bulkheads and load shedding keep one problem from sinking everything. Every deep dive that asks 'what if this service is slow?' is about this page."
 say = "Calls to the payment provider have a 2-second timeout, three retries with exponential backoff and jitter using the same idempotency key, and a circuit breaker; when it opens we queue the payment and tell the user it is processing."
 related = ["multi-step-processes", "queues-and-streams", "api-styles", "load-balancing", "realtime-updates", "contention"]
 
@@ -17,19 +17,21 @@ summary = [
 [[sections]]
 heading = "Why failures spread"
 body = """
-A request that depends on many services is less available than any of them. Hystrix's documentation gives the arithmetic: an application that depends on 30 services, each up 99.99% of the time, is up at best
+A request that depends on many services is less available than any of them. Hystrix's documentation: 30 dependencies, each up 99.99% of the time, give at best
 
 $$0.9999^{30} \\approx 99.7\\%$$
 
-which is 3 million failures in a billion requests, or more than two hours a month, with every dependency behaving well.
+which is 3 million failures in a billion requests, more than two hours a month, with every dependency behaving well.
 
-The worse problem is **latency**, not errors. A dependency that fails fast costs the caller almost nothing. A dependency that hangs holds the caller's thread, connection or task for as long as it hangs; requests keep arriving, so the caller's pools fill with waiting work, and soon the caller cannot serve requests that never needed the slow dependency. Its own callers then see it as slow, and the failure climbs the call graph. That is a **cascading failure**, and every technique on this page is a way to cut that chain:
+### Latency is worse than errors
+
+A dependency that fails fast costs almost nothing. One that hangs holds the caller's thread, connection or task. Requests keep arriving and the caller's pools fill with waiting work. Soon it cannot serve requests that never needed the slow dependency. Its callers now see it as slow, and the failure climbs the call graph: a **cascading failure**.
 
 | Technique | Cuts the chain by |
 |---|---|
 | timeouts and deadlines | bounding how long any one call can hold resources |
 | retries with backoff and jitter | recovering from short blips without multiplying load |
-| circuit breakers | not calling a dependency that is known to be failing |
+| circuit breakers | not calling a dependency known to be failing |
 | bulkheads | keeping one dependency's trouble inside its own pool |
 | load shedding and back pressure | refusing work early instead of queueing it until it is useless |
 | graceful degradation | keeping the core path alive without the extras |
@@ -38,13 +40,17 @@ The worse problem is **latency**, not errors. A dependency that fails fast costs
 [[sections]]
 heading = "Timeouts first"
 body = """
-A call without a timeout can hold a thread or connection forever, and a slow dependency then exhausts the caller's pools: the failure spreads upstream. Set a timeout on every network call, based on the dependency's measured p99, and pass a **deadline** down the chain (a request with 800 ms left should not start a 2-second call).
+Put a timeout on every network call. Many client libraries have none by default, and gRPC sets **no deadline by default**: its guide warns a client can then wait "effectively forever".
 
-**Choosing the value.** Amazon's Builders' Library describes the method: pick the rate of false timeouts you can accept (say 0.1% of calls timing out that would have succeeded), then set the timeout at the dependency's latency at that percentile (here p99.9), measured, with headroom. Too low and you fail healthy calls and add retries; too high and a slow dependency ties up resources for that long.
+To choose the value, Amazon's Builders' Library starts from the false timeouts you accept, say 0.1% of calls that would have succeeded. Set the timeout at the dependency's measured latency at that percentile (p99.9), with headroom. Too low fails healthy calls and adds retries; too high lets a slow dependency hold resources that long.
 
-**Two timeouts, not one**: a short **connect** timeout (a few hundred milliseconds: a host that does not accept a connection quickly is probably gone) and a **request** timeout from the latency percentiles. Many client libraries have no timeout by default, and gRPC sets **no deadline by default**: its guide warns that a client can then wait "effectively forever".
+### Two timeouts
 
-**Deadlines propagate.** The user's request has a budget, say 2 seconds. Every hop should know how much is left and pass that on, not start a fresh 2 seconds. gRPC does this for you in some languages (enabled by default in Java and Go, explicit in C++), and converts the deadline to a remaining timeout at each hop so clock skew between servers does not matter. A server that receives a call whose deadline has already passed should not start the work at all.
+A short **connect** timeout (a few hundred milliseconds: a host that does not accept quickly is probably gone) and a **request** timeout from the latency percentiles.
+
+### Deadlines propagate
+
+The user's request has a budget, say 2 seconds. Each hop passes on what is left instead of starting a fresh 2 seconds. gRPC propagates deadlines by default in Java and Go, and explicitly in C++. It converts them to a remaining timeout per hop, so clock skew does not matter. A server receiving a call whose deadline has passed should not start the work.
 
 :::steps A 2-second budget through three services
 - gateway | deadline: now + 2,000 ms | The user's request starts with the whole budget.
@@ -57,15 +63,36 @@ A call without a timeout can hold a thread or connection forever, and a slow dep
 [[sections]]
 heading = "Retries without a storm"
 body = """
-Retry only what is **transient** (timeouts, 503, connection reset), never 400s, and only **idempotent** operations (or ones carrying an idempotency key).
+Retry only what is **transient** (timeouts, 503, connection reset), never 4xx, and only **idempotent** operations (or ones carrying an idempotency key).
 
-- **Exponential backoff**: wait 100 ms, 200, 400, 800… up to a cap.
-- **Jitter**: randomise each wait (for example uniformly between 0 and the backoff). Without it, every client that failed at the same moment retries at the same moment, and the recovering service is hit by synchronised waves.
-- **Limit**: a few attempts, and a **retry budget** (retries at most 10% of requests) so that a struggling service is not handed three times its normal load.
-- Retry at one layer only: if the client, the gateway and the service each make up to three attempts, one failure becomes 3 × 3 × 3 = 27 calls to the bottom service.
+- Exponential backoff: 100 ms, 200, 400, 800… up to a cap.
+- Jitter: randomise each wait. Without it, clients that failed together retry together, and the recovering service is hit by synchronised waves.
+- Few attempts and a budget: two or three attempts per request. Cap retries at a small share of all requests with a token bucket that successes refill and retries drain. An outage then does not triple the load.
+- One layer only: if client, gateway and service each make three attempts, one failure becomes 3 × 3 × 3 = 27 calls to the bottom service.
 
-**How much jitter matters, measured.** A simulation in plain Rust: 100 clients start within the same 10 ms and each needs one successful call to a server that can take one call per millisecond (two arriving in the same millisecond both fail, as optimistic writes to one row do). Each call takes 1 to 3 ms to arrive. Base wait 2 ms, cap 2 s, averaged over 20 runs:
+### How much jitter matters, simulated
 
+100 clients start within 10 ms, each needing one success from a server that takes one call per millisecond (two in the same millisecond both fail). Base wait 2 ms, cap 2 s, 20 runs:
+
+```text title=output
+NoBackoff     never finished
+Exponential      3322 calls for 100 successes, last success after 100767 ms (20 of 20 runs finished)
+EqualJitter       731 calls for 100 successes, last success after   1085 ms (20 of 20 runs finished)
+FullJitter        752 calls for 100 successes, last success after    993 ms (20 of 20 runs finished)
+Decorrelated     1131 calls for 100 successes, last success after    824 ms (20 of 20 runs finished)
+```
+
+Retrying at once never finished. Backoff without jitter finished but took four to five times the calls and a hundred times longer. Clients that collided once kept colliding, because they waited exactly as long as each other. The jittered strategies were close; Marc Brooker's simulations on the AWS Architecture Blog reached the same conclusion, with full jitter doing the least work:
+
+```text title=full_jitter
+backoff = min(cap, base × 2^attempt)
+wait    = a uniformly random time between 0 and backoff
+```
+
+> [!WARNING]
+> A retry is a bet that the failure was brief. When most calls are failing, stop retrying and let the circuit breaker take over.
+
+:::deeper The simulation | 3 min
 ```rust title=backoff.rs
 use std::collections::BTreeMap;
 
@@ -160,34 +187,15 @@ fn main() {
     }
 }
 ```
-
-```text title=output
-NoBackoff     never finished
-Exponential      3322 calls for 100 successes, last success after 100767 ms (20 of 20 runs finished)
-EqualJitter       731 calls for 100 successes, last success after   1085 ms (20 of 20 runs finished)
-FullJitter        752 calls for 100 successes, last success after    993 ms (20 of 20 runs finished)
-Decorrelated     1131 calls for 100 successes, last success after    824 ms (20 of 20 runs finished)
-```
-
-Retrying at once never got everyone through in a thousand simulated seconds. Exponential backoff without jitter finished, but needed four to five times the calls and **a hundred times longer**: clients that collided once kept colliding, because they waited exactly the same time, until the cap and the small differences in network delay finally pulled them apart. The three jittered strategies were close to each other; the exact ranking depends on the model. Marc Brooker's simulations on the AWS Architecture Blog reached the same conclusion: jitter cuts the work sharply, with "full jitter" (wait a random time between 0 and the exponential backoff) doing the least work.
-
-```text title=full_jitter
-backoff = min(cap, base × 2^attempt)
-wait    = a uniformly random time between 0 and backoff
-```
-
-**Budgets.** Even well-spaced retries add load at the worst moment, when the dependency is already failing. Cap the attempts per request (two or three), and cap retries across the client: allow retries only while they stay a small share of requests (a token bucket that a success refills and a retry drains does this), so that during an outage the client's load stays close to normal instead of tripling.
-
-> [!WARNING]
-> A retry is a bet that the failure was brief. If it is not, retries make it worse. When most calls are failing, stop retrying and let the circuit breaker take over.
+:::
 """
 
 [[sections]]
 heading = "Idempotency keys"
 body = """
-A timeout does not tell you whether the operation happened. The request may have been lost on the way, or the server may have charged the card and the response was lost on the way back. Retrying `POST /charges` blindly can charge twice.
+A timeout does not say whether the operation happened: the request may have been lost, or the card was charged and the response lost. Retrying `POST /charges` blindly can charge twice.
 
-The fix is an **idempotency key**: the client generates a unique key for the operation (a UUID), sends it with the first attempt and with every retry, and the server stores the key with the result. A repeat with the same key returns the stored result instead of acting again.
+The client generates a unique **idempotency key** per operation (a UUID). It sends the key with the first attempt and every retry. The server stores the key with the result and answers a repeat with the stored result.
 
 ```http title=charge_with_key
 POST /charges HTTP/1.1
@@ -197,58 +205,76 @@ Content-Type: application/json
 {"order": 812, "amount": 4999, "currency": "eur"}
 ```
 
-The IETF HTTP APIs working group's draft for an `Idempotency-Key` header writes down the edge cases a server must handle:
+The IETF HTTP APIs working group's `Idempotency-Key` draft (still a draft in late 2026) lists the edge cases:
 
-- a retry **while the first attempt is still running**: answer `409 Conflict` (no correction needed; retry later);
-- the same key **with a different body**: answer `422 Unprocessable Content` (the client has a bug);
-- **expiry**: keys can be purged after a published period, after which a retry is treated as new.
+- a retry while the first attempt is still running: `409 Conflict`;
+- the same key with a different body: `422 Unprocessable Content` (a client bug);
+- expiry: keys may be purged after a published period, after which a retry counts as new.
 
-On the server, store the key, a fingerprint of the request and the outcome in the same transaction as the effect (a unique index on the key makes a concurrent duplicate fail instead of running twice). Payment providers accept such keys, and the key must be the **same** across your own retries of one payment.
+Store the key, a fingerprint of the request and the outcome in the same transaction as the effect. A unique index on the key makes a concurrent duplicate fail instead of running twice. The key must be the **same** across all your retries of one payment.
 """
 
 [[sections]]
 heading = "Circuit breakers"
 body = """
-A breaker wraps calls to one dependency and tracks failures:
+A breaker wraps calls to one dependency:
 
-1. **Closed**: calls pass; failures are counted over a window.
-2. **Open**: once failures pass a threshold (say 50% of the last 20 calls), calls fail immediately without touching the dependency, for a cool-off period.
-3. **Half-open**: after the cool-off, a few trial calls go through; success closes the breaker, failure opens it again.
+1. Closed: calls pass; failures are counted over a window.
+2. Open: past a threshold (say 50% of the last 20 calls), calls fail immediately without touching the dependency, for a cool-off period.
+3. Half-open: after the cool-off, a few trial calls go through; success closes it, failure reopens it.
 
-The caller fails fast and can use a **fallback** (a cached value, a default, queue it for later) instead of piling up waiting requests, and the dependency gets room to recover.
+The caller fails fast and uses a **fallback** instead of piling up waiting requests, and the dependency gets room to recover.
 
-**Real defaults**, from the two libraries most designs borrow from:
-
-| | Hystrix (Netflix) | resilience4j |
+| Defaults | Hystrix (Netflix) | resilience4j |
 |---|---|---|
-| window | rolling 10 seconds | the last 100 calls (count-based by default) |
+| window | rolling 10 seconds | the last 100 calls (count-based) |
 | minimum calls before it can trip | 20 in the window | 100 |
-| trips at | 50% errors | 50% failures (and separately, 100% of calls slower than 60 s) |
+| trips at | 50% errors | 50% failures, or 100% of calls slower than 60 s |
 | stays open | 5 seconds, then one trial call | 60 seconds, then 10 trial calls |
 
-Hystrix itself has been **in maintenance mode** since its final release, 1.5.18. Its README says Netflix's focus moved to "adaptive implementations that react to an application's real time performance rather than pre-configured settings", such as **adaptive concurrency limits**, and recommends resilience4j for new Java projects. The breaker remains the standard idea; the lesson is that fixed thresholds need tuning per dependency.
+Hystrix has been in maintenance mode since 1.5.18. Its README points to adaptive approaches such as adaptive concurrency limits, and to resilience4j for new Java projects. The lesson: fixed thresholds need tuning per dependency.
 
 **What counts as a failure** decides whether the breaker helps:
 
-- **Count**: timeouts, connection errors, 5xx, and calls slower than an agreed threshold.
-- **Do not count**: 4xx client errors. A user sending a bad request says nothing about the dependency's health; counting them lets bad input open the breaker for everyone.
-- **Scope**: one breaker per dependency, and per host or per endpoint when one replica or one endpoint can fail alone. A breaker for "all of payments" opened by one bad host blocks the healthy ones.
+- Count: timeouts, connection errors, 5xx, calls slower than an agreed threshold.
+- Do not count: 4xx. A bad request says nothing about the dependency's health, and counting it lets one client's bad input open the breaker for everyone.
+- Scope: one breaker per dependency, and per host or endpoint when one can fail alone. A breaker for "all of payments" opened by one bad host blocks the healthy ones.
 
-**Fallbacks**, from best to last resort: serve a cached or default value (recommendations: show the bestsellers); queue the work and tell the user it is processing (payments, emails); degrade the page (hide the reviews panel); fail fast with a clear error. A fallback that calls another service needs its own timeout and breaker.
+Fallbacks, best first:
+
+1. A cached or default value: show the bestsellers.
+2. Queue the work and say it is processing: payments, emails.
+3. Degrade the page: hide the reviews panel.
+4. Fail fast with a clear error.
+
+A fallback that calls another service needs its own timeout and breaker.
 """
 
 [[sections]]
 heading = "Bulkheads, shedding and degradation"
 body = """
-- **Bulkheads**: separate connection pools or thread pools per dependency, so a slow recommendations service cannot use up the threads checkout needs.
-- **Load shedding**: when overloaded, reject some work early and cheaply (429 or 503) rather than slowing every request until all time out. Shed low-priority traffic first; prefer dropping requests that have waited past their deadline.
-- **Backpressure**: bounded queues and channels make producers slow down instead of buffering without limit.
-- **Graceful degradation**: turn off non-essential features (recommendations, live counts) to keep the core path working.
+Four techniques keep one overloaded part from taking the rest down.
 
-**Sizing a bulkhead** uses Little's law: concurrent calls = call rate × latency. A dependency called 200 times a second at 50 ms needs about 10 calls in flight. A pool of 20 gives headroom; if latency jumps to 2 s, the same rate would need 400, so the pool of 20 fills, further calls are rejected immediately, and only that dependency's features suffer.
+- Bulkheads: a separate connection or thread pool per dependency, so a slow recommendations service cannot take the threads checkout needs.
+- Load shedding: when overloaded, reject some work early and cheaply (429 or 503) rather than slowing everything until all of it times out. Shed low priority first; drop requests already past their deadline.
+- Back pressure: bounded queues and channels make producers slow down instead of buffering without limit.
+- Graceful degradation: switch off non-essential features (recommendations, live counts) to keep the core path working.
 
-**Why shedding beats queueing, measured.** One server that takes 10 ms per request (100 a second) is offered 150 a second for a minute; clients give up after one second:
+**Sizing a bulkhead** with Little's law: concurrent calls = rate × latency. 200 calls a second at 50 ms is 10 in flight, so a pool of 20 has headroom. If latency jumps to 2 s, the same rate needs 400; the pool of 20 fills, further calls are rejected at once, and only that dependency's features suffer.
 
+### Shedding beats queueing, simulated
+
+One server takes 10 ms per request (100 a second), is offered 150 a second for a minute, and clients give up after one second:
+
+```text title=output
+no limit               goodput   4/s  late  5703  shed     0  last good answer took 1000 ms
+bounded queue of 50    goodput 100/s  late     0  shed  2951  last good answer took 500 ms
+no limit, skip expired goodput 100/s  late  2852  shed     0  last good answer took 999 ms
+```
+
+With no limit the queue grows 50 a second. Within seconds every request waits longer than its client will. The server works flat out answering people who have gone: 4 useful answers a second from a server that can do 100. A queue capped at half a second of work rejects the excess at once and serves 100 a second within half a second. Skipping requests that can no longer finish in time also restores 100 a second, but every answer arrives at the edge of the deadline. Same capacity; only the queueing policy changed. The Builders' Library calls the useful part **goodput**.
+
+:::deeper The simulation | 2 min
 ```rust title=shed.rs
 use std::collections::VecDeque;
 
@@ -294,37 +320,63 @@ fn main() {
     }
 }
 ```
-
-```text title=output
-no limit               goodput   4/s  late  5703  shed     0  last good answer took 1000 ms
-bounded queue of 50    goodput 100/s  late     0  shed  2951  last good answer took 500 ms
-no limit, skip expired goodput 100/s  late  2852  shed     0  last good answer took 999 ms
-```
-
-With no limit, the queue grows by 50 a second; after a few seconds every request waits longer than its client will, so the server works flat out answering people who have gone: **4 useful answers a second** averaged over the minute, from a server that can do 100. A queue capped at 50 (half a second of work) rejects the excess at once and serves 100 a second, each within half a second. Skipping requests that can no longer finish in time also restores 100 a second, but every answer arrives just inside the deadline. Capacity is the same in all three; only the queueing policy changed. The Builders' Library article on load shedding makes the same distinction between throughput and **goodput**, the work that arrives in time to matter.
+:::
 """
 
 [[sections]]
 heading = "Putting it together"
 body = """
-One call from checkout to a payment provider, with every piece in place:
+One call from checkout to a payment provider:
 
-1. **Deadline**: checkout has 1.5 s left of the user's budget; the payment call gets at most 1.2 s, the rest is kept for writing the order.
-2. **Bulkhead**: payment calls use their own pool of 30 connections; a slow provider cannot take checkout's other connections.
-3. **Breaker**: if more than half of the last 50 calls failed or timed out, fail fast for 10 seconds.
-4. **Retry**: one retry on a timeout or 503, after a jittered 100 to 300 ms, with the **same idempotency key**, only if the deadline still allows it.
-5. **Fallback**: when the breaker is open or the retry fails, put the payment on a queue, mark the order "payment pending", and tell the user; a worker charges it when the provider recovers.
-6. **Shedding**: in front of checkout, a bounded queue rejects excess requests with 503 and `Retry-After` rather than letting everyone wait.
+1. Deadline: checkout has 1.5 s left; the payment call gets at most 1.2 s, the rest is kept for writing the order.
+2. Bulkhead: payment calls have their own pool of 30 connections.
+3. Breaker: if more than half of the last 50 calls failed or timed out, fail fast for 10 seconds.
+4. Retry: one retry on a timeout or 503, after a jittered 100 to 300 ms, with the same idempotency key, only if the deadline allows.
+5. Fallback: when the breaker is open or the retry fails, queue the payment and mark the order "payment pending". A worker charges it when the provider recovers.
+6. Shedding: a bounded queue in front of checkout rejects excess with 503 and `Retry-After`.
+"""
+
+[[sections]]
+heading = "Simpler first, and what fails"
+body = """
+Each technique costs tuning and code, so add it when the simpler setup fails.
+
+| Start with | Enough until (revisit point) | Then |
+|---|---|---|
+| a timeout and one jittered retry per call | a failing dependency keeps filling the caller's pool despite timeouts | a circuit breaker and a bulkhead for it |
+| fixed breaker thresholds | load and latency vary so much that one setting trips too early or too late | adaptive concurrency limits |
+| retries in the client library | a retry at another layer is added | remove it: one layer only |
+| an unbounded queue in front of a service | the service is ever offered more than its capacity | a bounded queue and load shedding |
+
+| Failure | What happens | Handling |
+|---|---|---|
+| a dependency becomes slow, not down | callers' threads wait; their own latency climbs; the failure spreads | timeouts from p99.9, deadlines, a bulkhead per dependency |
+| a dependency recovers and falls over again | synchronised retries hit it in waves | jitter, a retry budget, half-open trial calls |
+| a timeout on a payment | the charge may or may not have happened | retry with the same idempotency key |
+| offered load exceeds capacity | an unbounded queue makes every answer late (goodput 4 a second in the simulation) | bound the queue, reject early with 503, drop expired requests |
 """
 
 [[sections]]
 heading = "In the interview"
 body = """
-1. Give each external call a **timeout from its latency percentiles**, and pass a **deadline** down.
-2. Say which calls are **retried**, how many times, with **backoff and jitter**, at which layer, and how a non-idempotent call is made safe (**idempotency key**).
-3. Put a **circuit breaker** on each dependency that can fail, say what counts as a failure, and give the **fallback**.
-4. Isolate dependencies with **bulkheads**, sized by rate × latency.
-5. Say what happens **under overload**: bounded queues, early rejection, what is shed first.
+Raise resilience in every deep dive where a dependency can be slow or down.
+
+1. Give each external call a timeout from its latency percentiles, and pass a deadline down.
+2. Say which calls are retried, how many times, with backoff and jitter, at which layer, and how a non-idempotent call is made safe (idempotency key).
+3. Put a circuit breaker on each dependency that can fail, say what counts as a failure, and give the fallback.
+4. Isolate dependencies with bulkheads, sized by rate × latency.
+5. Say what happens under overload: bounded queues, early rejection, what is shed first.
+
+> [!WARNING]
+> Common mistakes: "we retry three times" with no backoff, jitter or budget. Retries at every layer. Retrying a `POST` without an idempotency key. Timeouts copied from defaults instead of measured. Counting 4xx in the breaker. An unbounded queue in front of a saturated service.
+
+Do not stack breakers and bulkheads on a call with one dependency and modest traffic. A measured timeout and one jittered retry cover it until a slow dependency starts filling the caller's pool.
+
+| Probe | Answer |
+|---|---|
+| "the dependency is slow, not down" | timeouts from p99.9, deadlines, a bulkhead |
+| "it comes back and falls over again" | jitter, half-open trial calls, a retry budget |
+| "did the charge happen?" | the same idempotency key on every retry |
 
 > [!INTERVIEW]
 > "Every outbound call has a timeout from its p99.9 and inherits the request's deadline. We retry once, at the client library only, with full jitter, and payments carry an idempotency key. Each dependency has its own pool and breaker; when payments' breaker opens, orders go to 'payment pending' and a queue. Checkout sheds with 503 when its queue passes half a second of work."
@@ -469,7 +521,7 @@ note = "no default deadline, server-side cancellation, deadline propagation"
 title = "The Idempotency-Key HTTP Header Field (IETF draft)"
 kind = "standard"
 url = "https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/"
-note = "a work in progress: 409 for a concurrent retry, 422 for a reused key with a different body"
+note = "still an Internet-Draft (version 09, November 2026): 409 for a concurrent retry, 422 for a reused key with a different body"
 
 [[figures]]
 name = "retry-jitter"

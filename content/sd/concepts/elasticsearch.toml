@@ -1,23 +1,23 @@
 title = "Elasticsearch"
 group = "technology"
 order = 6
-minutes = 24
+minutes = 20
 lede = "A distributed search engine on Lucene: documents are analysed into terms and stored in inverted indexes, spread over shards, and ranked by relevance. It is the usual answer for full-text search, filters with facets, and log search, but not for the system of record."
 say = "Postgres stays the source of truth; changes flow through CDC into Elasticsearch, which serves the search box with BM25 relevance plus filters on price and category, and a second of lag is acceptable."
 related = ["indexes", "typeahead-tries", "replication", "sharding", "storage-engines", "probabilistic-structures"]
 
 summary = [
-  "Elasticsearch is a **distributed search engine** over Lucene: an **inverted index** maps terms to documents, which makes full-text search, filters and aggregations fast on data that would be slow to scan.",
+  "Elasticsearch is a **distributed search engine** over Lucene. An **inverted index** maps terms to documents, so full-text search, filters and aggregations avoid scanning.",
   "Use it as a **derived view** of your database, fed by change data capture or an outbox, with a way to **rebuild** it. It is not a system of record.",
   "Documents are **near real time**: a refresh makes them searchable about a second later. Writes are not transactional across documents.",
-  "An index is **primary shards plus replicas**; a query fans out to every shard and merges (scatter-gather). Shard count is fixed at creation, and aim for tens of GB per shard.",
-  "Know the traps: `text` vs `keyword`, deep paging, mapping explosions, and cost of fields you never search.",
+  "An index is **primary shards plus replicas**; a query fans out to every shard and merges (scatter-gather). Shard count is fixed at creation; aim for 10 to 50 GB per shard.",
+  "Know the traps: `text` vs `keyword`, deep paging, mapping explosions, and frequently updated fields.",
 ]
 
 [[sections]]
 heading = "The inverted index"
 body = """
-A B-tree finds rows by a value; an **inverted index** finds documents by the words in them. For each term it keeps a **postings list**: the documents that contain it (and where).
+A B-tree finds rows by a value; an **inverted index** finds documents by the words in them. For each term it keeps a **postings list** of the documents that contain it (and where).
 
 | term | postings |
 |---|---|
@@ -27,46 +27,21 @@ A B-tree finds rows by a value; an **inverted index** finds documents by the wor
 
 The query `rust async` intersects the lists: document 4. Lists are sorted and compressed, so intersecting millions of ids is fast.
 
-**Analysis** turns text into terms when indexing and again at query time: a tokenizer splits words, filters lowercase them, remove stop words, stem (`running` → `run`) or add synonyms. A `text` field is analysed for full-text search; a `keyword` field is stored whole for exact filters, sorting and aggregations.
+**Analysis** turns text into terms, at index time and again at query time. A tokenizer splits words; filters lowercase them, drop stop words, stem (`running` → `run`) or add synonyms.
 """
 
 [[sections]]
 heading = "Relevance"
 body = """
-The default score is **BM25**: a document ranks higher when the query's terms appear in it often (with diminishing returns), when those terms are rare across all documents (inverse document frequency), and when the field is short. Boost fields (`title^3`), add recency or popularity with a `function_score`, or rerank the top results.
+The default score is **BM25**. A document ranks higher when:
 
-Use **filter context** for yes/no conditions (price < 50, in stock): filters do not score and are cached, so they are much cheaper than scoring queries.
-"""
+- the query's terms appear in it often, with diminishing returns;
+- those terms are rare across all documents;
+- the field is short.
 
-[[sections]]
-heading = "Shards, replicas and near real time"
-body = """
-- An index is split into **primary shards** (each a Lucene index), fixed when the index is created; changing the count means a split, shrink or reindex. Each has **replica shards** on other nodes for failover and read throughput.
-- A search goes to one copy of every shard, each returns its top hits, and the coordinating node merges them (scatter-gather). Many tiny shards make every query slower; aim for shards of tens of GB.
-- New documents go to an in-memory buffer and a **translog**; a **refresh** (every second by default) writes a new immutable **segment** and makes them searchable. Search is therefore **near real time**: about one second behind. Segments are merged in the background; an update is a delete plus a new document.
-"""
+Tune with field boosts (`title^3`), recency or popularity in a `function_score`, or a reranker over the top hits.
 
-[[sections]]
-heading = "Keeping it in sync with the database"
-body = """
-Elasticsearch can lose recent writes in some failures and has no multi-document transactions, so it is a **derived view**:
-
-1. **Change data capture**: read the database's log (Debezium on Postgres or MySQL) into Kafka, and a consumer indexes each change. Ordered per key, replayable, no dual writes.
-2. **Outbox**: the service writes an event row in the same transaction as the data; a relay publishes it.
-3. Avoid **dual writes** from the app (write the DB, then ES): one can fail and they drift.
-
-Keep a way to **rebuild the index from scratch** (reindex into a new index, then swap an alias), because mappings change and drift happens.
-"""
-
-[[sections]]
-heading = "Pagination and other traps"
-body = """
-- `from` + `size` makes every shard collect `from + size` hits; it is capped at 10,000 by default. For deep paging use **`search_after`** with a sort key (a cursor), or a point-in-time for a stable view.
-- Mapping explosions: indexing arbitrary JSON keys creates a field per key; set dynamic mapping to strict or use a flattened type.
-- High-cardinality aggregations (unique users) are approximate (HyperLogLog-based `cardinality`).
-
-> [!INTERVIEW]
-> Say what is analysed (text) and what is filtered (keyword), how the index is fed (CDC, not dual writes), and that results lag by about a second.
+Put yes/no conditions (price < 50, in stock) in **filter context**. Filters are not scored and are cached, so they cost far less.
 """
 
 [[sections]]
@@ -79,47 +54,131 @@ A field's **mapping** decides how it is stored and what you can do with it:
 | `text` | analysed into terms | full-text search on titles, descriptions |
 | `keyword` | the exact value as one term | filters, sorting, aggregations: status, country, id |
 | numeric, `date`, `boolean` | BKD tree | ranges and sorting |
-| `dense_vector` | HNSW graph | nearest-neighbour search on embeddings |
-| `nested` | each object as its own hidden document | arrays of objects that must match together |
+| `dense_vector` | HNSW graph, quantised by default (int8, or BBQ for 384+ dimensions) | nearest-neighbour search on embeddings |
+| `nested` | each object as a hidden document | arrays of objects that must match together |
 
-Two copies of the same string field are common: `title` as `text` for search and `title.keyword` for sorting and exact filters. Sorting and aggregations read **doc values**, a column-oriented structure on disk built at index time; a `text` field has none by default, which is why you cannot sort on it.
+A string field is often mapped twice: `title` as `text` for search and `title.keyword` for sorting and exact filters. Sorting and aggregations read **doc values**, a columnar structure built at index time; `text` fields have none, so you cannot sort on them.
 
-Changing a mapping for existing data is not possible: you create a new index with the new mapping and **reindex**, then move an alias. Plan for this from day one by always reading and writing through an alias.
+A mapping cannot change for existing data: create a new index and **reindex**, then move an alias. Read and write through an alias from day one.
+"""
+
+[[sections]]
+heading = "Shards, replicas and near real time"
+body = """
+An index is spread over shards, and every search visits each of them.
+
+- An index is split into **primary shards** (each a Lucene index). A document's shard is `hash(_routing or _id) mod primary shards`, so the count is fixed at creation; changing it means split, shrink or reindex.
+- Each primary has **replica shards** on other nodes, for failover and read throughput.
+- A search goes to one copy of every shard; each returns its top hits and the coordinating node merges them (scatter-gather). More shards mean more work per query, so do not over-shard.
+- Sizing: shards of 10 to 50 GB and under 200 million documents. A node holds at most 1,000 non-frozen shards by default, and a master needs about 1 GB of heap per 3,000 indices. Thousands of tiny shards are a classic cause of a slow cluster.
+- Writes become searchable after the next refresh (every second by default), so search is near real time.
 """
 
 [[sections]]
 heading = "Inside a shard: segments, merges and the translog"
 body = """
-Each shard is a Lucene index made of immutable **segments**. A write goes to an in-memory buffer and to the **translog** (fsynced per request by default). A **refresh** (every second by default; a shard with no search for 30 seconds skips background refreshes until the next search arrives) turns the buffer into a new segment that search can see; a **flush** commits segments to disk and clears the translog. Because segments are never edited, an update is a delete flag on the old document plus a new document, and a **background merge** combines small segments into bigger ones and finally drops deleted documents: the same idea as an LSM tree.
+A shard is a set of immutable segments, managed like an LSM tree. A write moves through four steps:
 
-Consequences:
+1. It lands in an in-memory buffer and in the translog, fsynced per request by default.
+2. A refresh turns the buffer into a new searchable segment, every second on shards searched in the last 30 seconds.
+3. A flush commits segments to disk and trims the translog.
+4. Background merges combine small segments and drop deleted documents.
 
-- Many tiny refreshes create many small segments and heavy merging. For a bulk load set `refresh_interval` to `-1` (or 30s), load, then restore it.
-- A document updated often is rewritten each time; keep frequently changing counters (view counts) out of the search index.
-- Shards are fixed in count, and a document's shard is `hash(_routing or _id) mod primary shards`. This is why the count cannot change without reindexing, split or shrink.
-- A node should keep about 20 shards or fewer per GB of heap; thousands of tiny shards are a common cause of slow clusters.
+An update never edits in place. It flags the old document deleted and writes a new one. Two costs follow:
+
+- Frequent refreshes make many small segments and heavy merging. For a bulk load set `refresh_interval` to `-1` (or 30s), load, then restore it.
+- A document updated often is rewritten each time: keep fast-changing counters (view counts) out of the index, or update them in batches.
+"""
+
+[[sections]]
+heading = "Keeping it in sync with the database"
+body = """
+Elasticsearch has no multi-document transactions and can lose recent writes in some failures, so treat it as a derived view:
+
+| Method | How | Trade-off |
+|---|---|---|
+| change data capture | Debezium reads the Postgres or MySQL log into Kafka; a consumer indexes each change | ordered per key, replayable; one more pipeline to run |
+| outbox | the service writes an event row in the same transaction; a relay publishes it | needs code in the service |
+| dual write (avoid) | the app writes the database, then Elasticsearch | one write can fail and the two drift |
+
+Keep a way to rebuild from scratch: reindex into a new index, then swap the alias.
+"""
+
+[[sections]]
+heading = "Pagination and other traps"
+body = """
+Three traps catch most new Elasticsearch designs: deep pages, open-ended fields and exact distinct counts.
+
+### Deep paging
+
+`from` + `size` makes every shard collect `from + size` hits, so page 500 of 20 costs each shard 10,000 hits. The cap is 10,000 (`max_result_window`). For deep paging use `search_after` with the last hit's sort values, plus a point in time for a stable view.
+
+### Mapping explosions
+
+Indexing arbitrary JSON keys (user-defined attributes, log fields) creates a mapped field per key. Every field costs heap, and the cluster state grows until masters struggle. The default cap is 1,000 fields per index (`index.mapping.total_fields.limit`).
+
+> [!WARNING]
+> Dynamic mapping on user-supplied JSON is the usual cause. Set dynamic mapping to `strict`, or map free-form objects as `flattened`.
+
+### Distinct counts
+
+High-cardinality aggregations (unique users) are approximate: `cardinality` uses HyperLogLog++. Counts are close to exact up to `precision_threshold` (3,000 by default). Even at a threshold of 100, Elastic measures 1 to 6% error on millions of values.
 """
 
 [[sections]]
 heading = "Operating it"
 body = """
-- **Cluster state**: a master-eligible quorum (three dedicated nodes) manages the cluster's metadata; a split brain is prevented by requiring a majority. Data nodes hold shards; coordinating nodes route queries.
-- **Health**: `green` means all shards are assigned, `yellow` means a replica is missing, `red` means a primary is missing and some data is unavailable.
-- **Hot-warm-cold**: time-series data (logs) goes into a new index per day or size, with **index lifecycle management** moving old indices to cheaper nodes and then deleting them. Dropping a whole index is instant; deleting millions of documents is not.
-- **Capacity**: size by shards of 10 to 50 GB, document count, query load and the heap (keep the JVM heap under the threshold for compressed object pointers: Elastic documents 26 GB as safe on most systems and up to about 30 GB on some; the rest of memory is the file system cache that Lucene relies on).
-- **Backups**: snapshots to object storage; rebuild from the source of truth if you can.
+A production cluster needs separate node roles and a plan for time-series data.
 
+- Roles: three dedicated master-eligible nodes hold the cluster state; electing a master needs a majority, which prevents split brain. Data nodes hold shards; coordinating nodes route queries.
+- Health: `green` all shards assigned; `yellow` a replica missing; `red` a primary missing, so some data is unavailable.
+- Time-series data (logs): a new index per day or size, with index lifecycle management moving old indices to cheaper hot-warm-cold nodes and deleting them. Dropping an index is instant; deleting millions of documents is not.
+- Memory: keep the JVM heap under the compressed-pointer threshold: 26 GB is safe on most systems, about 30 GB on some. Leave the rest to the file system cache Lucene depends on.
+- Backups: snapshots to object storage; better still, be able to rebuild from the source of truth.
 
-> [!NOTE]
-> **How these figures were checked.** Checked against the Elasticsearch repository's documentation on GitHub: the one-second refresh and 30-second search-idle rule, translog `request` durability, the 10,000-hit `from + size` cap and the compressed-pointer heap guidance (26 GB safe, up to about 30 GB). Not verified (Elastic's sizing guide could not be reached): shards of 10 to 50 GB and about 20 shards per GB of heap."""
+> [!ASIDE]
+> GitHub code search, January 2013. The new search ran 26 storage nodes holding about 17 TB of code, 34 TB with replicas. An upgrade to 0.20.2 a week before was followed by corrupted and missing shards, and 7 of 510 shards lost every copy. Nodes then hit full CPU and were elected master and dropped in quick succession. `minimum_master_nodes` was unset, so paused subsets could form clusters of their own. Current Elasticsearch maintains the master voting configuration itself as nodes join and leave, so this split brain needs no setting today. The other lessons stand: stage upgrades, equal minimum and maximum heap, and planned recovery. ([GitHub blog](https://github.blog/news-insights/the-library/recent-code-search-outages/))
+
+:::deeper How these figures were checked | 1 min
+Checked (November 2026): the Elasticsearch repository docs for the one-second refresh and 30-second search-idle rule, translog `request` durability, the 10,000-hit cap and the heap guidance; Elastic's current shard sizing page for 10 to 50 GB, 200 million documents, 1,000 shards per node and 3,000 indices per GB of master heap (the older "20 shards per GB of heap" rule is no longer in it); the `dense_vector` reference for quantised defaults.
+:::
+"""
 
 [[sections]]
 heading = "Elasticsearch against the alternatives"
 body = """
-Postgres full-text search (`tsvector` with a GIN index) handles modest search with no extra system and transactional consistency; use it first for a few million documents. Elasticsearch (or OpenSearch, its fork) earns its place when you need relevance tuning, facets, typo tolerance, many fields, scale across nodes, or log analytics. Dedicated engines such as Typesense and Meilisearch are simpler for small product-search cases. Vector search (embeddings) is now in Elasticsearch, Postgres (`pgvector`) and dedicated vector stores; choose by scale and by whether you also need filters and keyword matches in the same query (hybrid search).
+Start with the simplest engine that meets the search requirement.
 
-> [!INTERVIEW]
-> Say the index is derived from the database, name the sync method, give the shard sizing, and say the result lags by about a second.
+| Option | Pick it when |
+|---|---|
+| Postgres full-text (`tsvector` + GIN) | modest search (a few million documents), no extra system, transactional consistency |
+| Elasticsearch (9.x) or OpenSearch (3.x, the Linux Foundation fork) | relevance tuning, facets, typo tolerance, many fields, scale across nodes, log analytics |
+| Typesense, Meilisearch | small product search, simpler to run |
+| `pgvector`, Elasticsearch vectors, a vector store | embeddings; prefer the engine that also does your filters and keyword matching (hybrid search) |
+
+Licences: Elasticsearch moved to SSPL and the Elastic License in 2021, and AWS forked OpenSearch in response. AGPL was added as a third option in 2024.
+"""
+
+[[sections]]
+heading = "In the interview"
+body = """
+Raise Elasticsearch when users search free text with relevance, typos and facets, or when you search logs.
+
+What to say:
+
+1. The source of truth stays in the database; Elasticsearch is a derived index.
+2. How it is fed: CDC or an outbox, never dual writes.
+3. The mapping: which fields are `text` and which are `keyword`.
+4. The shard count, from data size at 10 to 50 GB per shard.
+5. The lag: about one second before a write is searchable.
+
+What gets probed:
+
+- "A product edit is not in search results yet." Search refreshes every second. Show the edited page from the database; search catches up.
+- "Users page to page 5,000." `from + size` is capped at 10,000 hits. Use `search_after` with a point in time.
+- "The index drifted from the database." Rebuild from the database into a new index, then swap the alias.
+
+When not to use it: a few million documents with simple matching fit Postgres full-text search, with no extra system to sync.
 """
 
 [[checks]]
@@ -149,6 +208,10 @@ answer = "Segments are immutable, so each update writes a whole new document and
 [[checks]]
 prompt = "The product team wants infinite scroll through search results. Why does from + size break at page 1,000, and what do you use?"
 answer = "Each shard must collect from + size hits and send them to the coordinator, so deep pages cost memory and time and are capped at 10,000 by default. Use search_after with the sort values of the last hit as a cursor, with a point-in-time for a stable view while the index changes."
+
+[[checks]]
+prompt = "You expect 3 TB of product and review documents, growing 50% a year. How many primary shards do you create, and what goes wrong if you pick 1,000?"
+answer = "Aim for shards of 10 to 50 GB: 3 TB growing to about 4.5 TB fits in roughly 100 to 150 primaries of 30 to 45 GB, plus one replica each, and the split API or a reindex behind an alias handles later growth. With 1,000 primaries, each search fans out to 1,000 shards and merges their results, every shard carries fixed heap and file overhead, and the cluster approaches the default limit of 1,000 shards per node on small clusters, so queries get slower, not faster."
 
 [[terms]]
 term = "Inverted index"
@@ -196,10 +259,22 @@ kind = "docs"
 url = "https://www.elastic.co/guide/en/elasticsearch/reference/current/near-real-time.html"
 
 [[sources]]
-title = "Elasticsearch Guide: size your shards"
+title = "Elastic docs: size your shards"
 kind = "docs"
-url = "https://www.elastic.co/guide/en/elasticsearch/reference/current/size-your-shards.html"
-note = "shard size and shards per heap"
+url = "https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards"
+note = "10 to 50 GB, 200 million documents, 1,000 shards per node"
+
+[[sources]]
+title = "Elastic docs: dense_vector field type"
+kind = "docs"
+url = "https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/dense-vector"
+note = "default quantised HNSW index types by version"
+
+[[sources]]
+title = "Elastic: Elasticsearch is open source again (August 2024)"
+kind = "article"
+url = "https://www.elastic.co/blog/elasticsearch-is-open-source-again"
+note = "AGPL added beside ELv2 and SSPL"
 
 [[sources]]
 title = "Elasticsearch Guide: paginate search results"
@@ -211,6 +286,22 @@ note = "from and size cap, search_after, point in time"
 title = "Elasticsearch Guide: translog"
 kind = "docs"
 url = "https://www.elastic.co/guide/en/elasticsearch/reference/current/index-modules-translog.html"
+
+[[sources]]
+title = "Elastic docs: mapping limit settings"
+kind = "docs"
+url = "https://www.elastic.co/docs/reference/elasticsearch/index-settings/mapping-limit"
+note = "index.mapping.total_fields.limit, 1,000"
+
+[[sources]]
+title = "Elastic docs: quorum-based decision making"
+kind = "docs"
+url = "https://www.elastic.co/docs/deploy-manage/distributed-architecture/discovery-cluster-formation/modules-discovery-quorums"
+
+[[sources]]
+title = "GitHub: Recent code search outages (January 2013)"
+kind = "article"
+url = "https://github.blog/news-insights/the-library/recent-code-search-outages/"
 
 [[sources]]
 title = "Apache Lucene: scoring and BM25Similarity"

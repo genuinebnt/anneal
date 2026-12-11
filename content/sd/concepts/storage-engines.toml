@@ -3,12 +3,12 @@ group = "distributed"
 order = 3
 minutes = 22
 lede = "The two ways databases lay data out on disk. A B-tree updates sorted pages in place and reads fast; a log-structured merge tree appends everything and sorts later, so it writes fast. Knowing which one sits under a database explains most of its behaviour."
-say = "This workload is ninety percent writes of new events, so an LSM engine such as Cassandra or RocksDB fits: writes are sequential appends, and time-window compaction drops old files whole."
+say = "This workload is ninety percent writes of new events, so an LSM engine such as Cassandra fits. Writes are sequential appends, and time-window compaction drops old files whole."
 related = ["indexes", "cassandra", "postgres", "probabilistic-structures", "replication"]
 
 summary = [
   "Both engines make a write durable by appending it to a **write-ahead log** first; they differ in where the data goes next.",
-  "A **B-tree** keeps sorted pages and changes them in place: 10 million keys fit in **3 levels**, so a lookup reads three pages, most of them cached.",
+  "A **B-tree** keeps sorted pages and changes them in place. Ten million keys fit in **3 levels**, so a lookup reads three pages, most of them cached.",
   "An **LSM tree** buffers writes in memory, flushes sorted immutable files and **merges them later**; writes are sequential, reads may check several files.",
   "Every engine trades **read, write and space amplification**; compaction strategy is where an LSM chooses its point.",
   "Pick by the workload: transactional and read-heavy suits a B-tree; ingest-heavy events, logs and metrics suit an LSM.",
@@ -17,22 +17,22 @@ summary = [
 [[sections]]
 heading = "The write-ahead log"
 body = """
-Both engines first append each change to a **write-ahead log** (WAL) and flush it to disk before acknowledging. If the process crashes, replaying the log rebuilds what was in memory. The log is sequential, so it is cheap even on slow disks. Replication often ships this same log to followers.
+Every design picks a database. A senior answer says which engine is under it and why that suits the read/write mix. An LSM suits write-heavy events, metrics and messages; a B-tree suits transactional, read-heavy data. The follow-up probes ask what each makes expensive.
 
-The details that matter in a design:
+Both engines first append each change to a **write-ahead log** (WAL) and flush it to disk before acknowledging. After a crash, replaying the log rebuilds what was in memory. The log is sequential, so it is cheap even on slow disks.
 
-- **The flush is the cost of a commit.** An `fsync` waits for the device; on a durable setup that is the floor under commit latency. Engines batch the commits that arrive together into one flush (**group commit**), so throughput grows with concurrency while each commit still waits for one flush.
-- **Torn pages.** A crash halfway through writing an 8 KB page can leave half old and half new bytes. Postgres writes the **whole page** into the WAL the first time it changes after each checkpoint (`full_page_writes`), so recovery can restore it; InnoDB writes pages to a **doublewrite buffer** before their real place. Either way a small change can cost a full page of log after a checkpoint: one reason checkpoints are not run too often.
-- **Checkpoints bound recovery.** Periodically the engine writes the changed pages (B-tree) or flushes the memtable (LSM) and notes how far the log is applied; recovery replays only the log after that point, and older log can be recycled.
-- **The log is the replication stream.** Postgres streaming replication ships WAL; MySQL ships its binlog; Raft-based stores replicate a log and apply it to an engine on each node.
+- The flush is the cost of a commit. An `fsync` waits for the device; on a durable setup that is the floor under commit latency. Engines batch the commits that arrive together into one flush (**group commit**), so throughput grows with concurrency while each commit still waits for one flush.
+- Torn pages. A crash halfway through writing an 8 KB page can leave half old and half new bytes. Postgres writes the whole page into the WAL the first time it changes after each checkpoint (`full_page_writes`). InnoDB writes pages to a **doublewrite buffer** before their real place. Either way a small change can cost a full page of log after a checkpoint, one reason checkpoints are not run too often.
+- Checkpoints bound recovery. Periodically the engine writes the changed pages (B-tree) or flushes the memtable (LSM). It notes how far the log is applied. Recovery replays only the log after that point, and older log is recycled.
+- The log is the replication stream. Postgres streaming replication ships WAL, and MySQL ships its binlog. Raft-based stores replicate a log and apply it to an engine on each node.
 """
 
 [[sections]]
 heading = "B-tree: sorted pages, changed in place"
 body = """
-Data lives in fixed-size **pages** (8 KB in Postgres, 16 KB in InnoDB) forming a balanced tree: a few levels of index pages point to leaf pages holding sorted keys. A lookup reads one page per level, 3 or 4 for billions of rows, most of them cached.
+Data lives in fixed-size pages (8 KB in Postgres, 16 KB in InnoDB) forming a balanced tree. A few levels of index pages point to leaf pages holding sorted keys. A lookup reads one page per level, 3 or 4 for billions of rows, most of them cached.
 
-**Measured** on Postgres 18 with `pageinspect`: a B-tree index on a `bigint` column with 10 million rows.
+The table shows a B-tree index on a `bigint` column with 10 million rows, measured on Postgres 18 with `pageinspect`.
 
 | | |
 |---|---|
@@ -41,35 +41,57 @@ Data lives in fixed-size **pages** (8 KB in Postgres, 16 KB in InnoDB) forming a
 | children of the root | 97 |
 | size | 214 MB, 27,422 pages |
 
-Each internal page points to a few hundred children, so every extra level multiplies capacity by a few hundred: three levels hold tens of millions of keys and four hold billions. The root and the internal level here are 98 pages (under 1 MB), small enough to stay in memory, so a lookup usually costs **one** leaf read from disk.
+Each internal page points to a few hundred children, so each extra level multiplies capacity by a few hundred. Three levels hold tens of millions of keys; four hold billions. The root and internal level here are 98 pages (under 1 MB) and stay in memory. So a lookup usually costs one leaf read from disk.
 
-- **Write**: find the leaf, change it in place (writing the page back), split it when full.
-- **Strengths**: fast point and range reads, predictable latency, each key in one place (easy locking and transactions).
-- **Costs**: random writes, and a whole page rewritten for a small change (**write amplification**); half-empty pages after splits.
+A write finds the leaf, changes it in place, and splits it when full. Point and range reads are fast and predictable, and each key lives in one place, which makes locking easy.
 
-**Splits and key order.** A full page splits in two. When keys arrive in ascending order, Postgres splits the rightmost page unevenly and leaves the left page nearly full; random keys split pages in the middle and leave them half full until later inserts fill them. Measured: 2 million `bigint` keys inserted one by one made a **43 MB** index in ascending order and a **59 MB** index in random order, 37% larger, with the extra pages read and cached for every lookup. That is why random UUIDs (version 4) as a primary key cost more than sequential ids or time-ordered UUIDs (version 7).
+The cost is random writes, and a whole page rewritten for a small change: **write amplification**. Use a B-tree when reads dominate and you need transactions.
 
-Postgres, MySQL InnoDB, SQL Server, Oracle and most relational databases use B-trees.
+### Splits and key order
 
-> [!NOTE]
-> In InnoDB the **table itself** is a B-tree ordered by the primary key (a clustered index), and secondary indexes store the primary key. In Postgres the table is a **heap** of row versions (an `UPDATE` writes a new version and `VACUUM` reclaims the old one), and every index, including the primary key's, is a separate B-tree pointing into it.
+A full page splits in two. With ascending keys, Postgres splits the rightmost page unevenly and leaves the left page nearly full. Random keys split pages in the middle and leave them half full until later inserts fill them.
+
+| 2 million `bigint` keys inserted one by one | Index size |
+|---|---|
+| ascending order | 43 MB |
+| random order | 59 MB, 37% larger, with the extra pages read and cached on every lookup |
+
+Random keys cost 37% more space, and every extra page competes for cache.
+
+> [!WARNING]
+> Random UUIDs (version 4) as the primary key of a large B-tree table are a common mistake. Every insert lands on a random leaf, pages sit half full, and the working set no longer fits in cache. Use sequential ids or time-ordered UUIDs (version 7).
+
+### Where the rows live
+
+The two big relational engines put the table itself in different places:
+
+- In InnoDB the table is a B-tree ordered by the primary key (a clustered index). Secondary indexes store the primary key.
+- In Postgres the table is a **heap** of row versions. An `UPDATE` writes a new version, and `VACUUM` reclaims the old one.
+- Every Postgres index, including the primary key's, is a separate B-tree pointing into the heap.
+
+That difference decides which updates are expensive.
+
+> [!ASIDE]
+> Uber moved from Postgres 9.2 to MySQL in 2016 over this layout. A Postgres update writes a new tuple at a new location, so every index needed the new location ("all 12 indexes" in their example). In InnoDB only the primary index changes, at the price of two lookups per secondary-index read.
+
+The figure shows the lookup path in either engine: one page per level, root to leaf, and a range scan that follows the sorted leaves.
 """
 
 [[sections]]
 heading = "LSM tree: append now, sort later"
 body = """
+A log-structured merge tree never changes a page in place. How it works:
+
 1. Writes go to the WAL and an in-memory sorted table, the **memtable**.
 2. When the memtable is full it is written out as an immutable, sorted file: an **SSTable**.
-3. A read checks the memtable, then SSTables from newest to oldest. Each SSTable has a **Bloom filter** (is the key maybe here?) and a sparse index, so most files are skipped without a disk read.
-4. **Compaction** merges SSTables in the background, keeping the newest version of each key and dropping deleted ones (deletes are **tombstones** until then).
+3. A read checks the memtable, then SSTables from newest to oldest. Each SSTable has a Bloom filter (is the key maybe here?) and a sparse index, so most files are skipped without a disk read.
+4. **Compaction** merges SSTables in the background. It keeps the newest version of each key and drops deleted ones (deletes are tombstones until then).
 
-- **Strengths**: writes are sequential, very high write throughput, good compression.
-- **Costs**: a read may touch several files (**read amplification**), compaction uses disk and CPU and can cause latency spikes, old versions use space until compacted (**space amplification**).
+Writes are sequential, so write throughput is high, and sorted immutable files compress well. The cost is that a read may touch several files (**read amplification**). Compaction uses disk and CPU and can cause latency spikes. Old versions use space until compacted (**space amplification**). Use an LSM when writes dominate and most data is appended, not updated.
 
-The design comes from O'Neil, Cheng, Gawlick and O'Neil's LSM-tree paper (1996); Google's Bigtable (2006) named the memtable and the SSTable, LevelDB (2011) made it a library, and RocksDB grew from LevelDB.
+The design comes from O'Neil, Cheng, Gawlick and O'Neil's LSM-tree paper (1996). Google's Bigtable (2006) named the memtable and the SSTable. LevelDB (2011) made it a library, and RocksDB grew from LevelDB.
 
-A whole LSM engine, without the files, fits on a page:
-
+:::deeper A whole LSM engine, without the files, in 70 lines | 3 min
 ```rust title=lsm.rs hl=29-37,56-60
 use std::collections::BTreeMap;
 
@@ -140,8 +162,9 @@ impl Lsm {
     }
 }
 ```
+:::
 
-Run with 200,000 writes over 50,000 keys (one in ten a delete), a memtable of 1,000 entries, and a full compaction whenever the number of runs passes a limit. The results always matched a plain set; what changes with the limit is the cost:
+That engine was run with 200,000 writes over 50,000 keys, one in ten a delete. The memtable held 1,000 entries, and a full compaction ran whenever the number of runs passed a limit. The results always matched a plain set; only the cost changed with the limit:
 
 | Runs allowed before compacting | Write amplification | Runs searched for a missing key | Space amplification |
 |---|---|---|---|
@@ -151,7 +174,12 @@ Run with 200,000 writes over 50,000 keys (one in ten a delete), a memtable of 1,
 | 16 | 3.1 | 8.3 | 1.15 |
 | 32 | 2.1 | 16.1 | 1.30 |
 
-(Averages sampled every hundred writes; write amplification is entries written to "disk" per user write.) Compacting eagerly rewrites the same data again and again but keeps reads to one run; compacting lazily writes little but leaves reads checking many runs and old versions taking space. **No setting wins all three**: that is the whole design space of LSM engines, and real ones move through it with smarter compaction rather than one big merge.
+Averages were sampled every hundred writes; write amplification is entries written to "disk" per user write.
+
+- Eager compaction rewrites the same data again and again, but keeps reads to one run.
+- Lazy compaction writes little, but reads check many runs and old versions take space.
+
+No setting wins all three. Real engines move through this space with smarter compaction than one big merge.
 
 :::steps Reading one key from an LSM tree
 - memtable | not here | The newest data is in memory; a hit here ends the read at once.
@@ -159,49 +187,55 @@ Run with 200,000 writes over 50,000 keys (one in ten a delete), a memtable of 1,
 - SSTable 3 | Bloom filter says maybe, index points to one block | The sparse index narrows it to one block, read from disk or the block cache.
 - SSTable 3 | key found: value v7 | The newest version wins; older files are never checked.
 :::
+
+Stopping at the first hit is safe because a newer file always shadows an older one for the same key. The figure shows the whole cycle: writes fill the memtable, flushes make SSTables, and compaction merges them.
 """
 
 [[sections]]
 heading = "Compaction strategies"
 body = """
-Compaction decides which files merge and when, and with it where the engine sits on the read, write and space trade.
+Compaction decides which files merge and when. That choice sets where the engine sits on the read, write and space trade.
 
 | Strategy | How files merge | Good at | Costs |
 |---|---|---|---|
-| **leveled** (RocksDB's default; Cassandra LCS) | L0 holds flushed files; each level below is one sorted run about 10 times the size of the one above; a file merges into the overlapping files of the next level | reads touch about one file per level; little space wasted | more rewriting: data is merged again at every level |
-| **size-tiered** (Cassandra STCS, its default; RocksDB universal is in this family) | wait until several files of similar size exist (Cassandra: 4 by default), merge them into one larger file | low write amplification, high ingest rate | more files to check per read; a full merge can briefly need space for the old and new copies |
-| **time-window** (Cassandra TWCS) | size-tiered inside each time window; once a window closes its files are never merged with others | TTL'd, append-only time series: a whole window expires by dropping its files | data that is updated or written out of order lands in the wrong window |
-| **unified** (Cassandra UCS, recommended for new tables in Cassandra 5) | one parameterised strategy that can behave like leveled or tiered | one knob instead of a migration between strategies | newer |
+| leveled | each level one sorted run, 10 times the one above | about one file per level read | data rewritten at every level |
+| size-tiered | merge 4 files of similar size into one | low write amplification | more files per read; spare disk for merges |
+| time-window | size-tiered inside each closed time window | TTL'd time series: drop whole files | out-of-order or updated data |
+| unified | one parameterised strategy, leveled to tiered | one knob, no migration | newer |
 
-With leveled sizing, the last level holds about 90% of the data (each level is a tenth of the next: 1 + 0.1 + 0.01 + … of it), so the space wasted by old versions in upper levels stays near 10%.
+Leveled is RocksDB's default and Cassandra's LCS. Size-tiered is Cassandra's default STCS, and RocksDB's universal compaction is in the same family. Cassandra's documentation recommends unified (UCS) for new workloads.
 
-**Deletes are writes.** A delete writes a **tombstone**, which hides older versions during reads and merges. It cannot be dropped until compaction has merged it with every older file that may still hold the value, or the value would come back. Distributed stores add a second condition: every replica must have the tombstone, or a replica that missed the delete would copy the old value back during repair. Cassandra keeps tombstones for `gc_grace_seconds`, **ten days by default**, and a node that was down longer than that must not rejoin without repair, or deleted data reappears ("zombies").
+With leveled sizing, each level is a tenth of the next, so the last level holds about 90% of the data. The space wasted by old versions in upper levels stays near 10%.
+
+Deletes are writes. A delete writes a **tombstone**, which hides older versions during reads and merges.
+
+- A tombstone can be dropped only after compaction has merged it with every older file that may hold the value. Otherwise the value comes back.
+- Distributed stores add a second condition: every replica must have the tombstone. Otherwise a replica that missed the delete copies the old value back during repair.
+- Cassandra keeps tombstones for `gc_grace_seconds`, ten days by default. A node down longer than that must not rejoin without repair, or deleted data reappears ("zombies").
 
 > [!WARNING]
-> Workloads that delete or overwrite heavily (queues stored in a table, sessions with short TTLs) fill an LSM with tombstones that every read must skip until compaction removes them. Reads slow down long before the disk is full.
+> A queue or a short-TTL session table in an LSM store is a common mistake. Every delete or overwrite adds a tombstone that reads must skip until compaction removes it. Reads slow down long before the disk is full.
 """
 
 [[sections]]
 heading = "The three amplifications"
 body = """
-Every storage engine can be described by three ratios:
+Athanassoulis and colleagues' **RUM conjecture** covers read, update and memory costs. An access method can be optimised for two of the three, at the expense of the third. The compaction table above is that conjecture in miniature.
 
-- **Write amplification**: bytes written to disk per byte the application wrote. Wears SSDs and uses disk bandwidth that reads need.
-- **Read amplification**: pages or files read per lookup.
-- **Space amplification**: disk used per byte of live data.
+| Ratio | Means | B-tree pays with | LSM tree pays with |
+|---|---|---|---|
+| write amplification | disk bytes written per application byte | a whole page per small change | every byte rewritten per compaction level |
+| read amplification | pages or files read per lookup | one page per level, upper levels cached | one probe per run, cut by Bloom filters |
+| space amplification | disk used per byte of live data | free space in pages after splits | old versions and tombstones until compaction |
 
-Athanassoulis and colleagues called the trade the **RUM conjecture** (read, update, memory): an access method can be optimised for two of the three, at the expense of the third. The table above is that conjecture in miniature. A B-tree spends space (half-empty pages after splits) and writes (a page per change, a full page in the WAL after a checkpoint) to keep reads at one path down the tree; an LSM spends reads and background work to make writes sequential.
-
-| | B-tree | LSM tree |
-|---|---|---|
-| write amplification | a whole page per small change | every byte rewritten at each compaction level |
-| read amplification | one page per level, upper levels cached | one probe per run, cut by Bloom filters |
-| space amplification | free space in pages after splits | old versions and tombstones until compaction |
+Write amplification matters most on SSDs, where it wears the drive and takes bandwidth from reads. A B-tree pays its highest write cost right after a checkpoint, when a small change logs a full page.
 """
 
 [[sections]]
 heading = "Choosing"
 body = """
+The two engines trade the same properties in opposite directions. The table puts them side by side.
+
 | | B-tree | LSM tree |
 |---|---|---|
 | write throughput | good | excellent |
@@ -211,28 +245,45 @@ body = """
 | tail latency | steady | compaction can cause spikes |
 | typical home | transactional, read-heavy | ingest-heavy: events, logs, metrics, messages |
 
-> [!NOTE]
-> Leveled compaction keeps one sorted run per level, so reads touch few files at the price of more rewriting; size-tiered merges similar-sized files, writing less but leaving more files to read.
+Neither wins on every row, so the workload decides. Start with the B-tree you already have. Postgres or MySQL serves most products, with transactions and secondary indexes for free. Revisit when the data is append-only with a TTL (events, metrics), or when the index working set outgrows memory and inserts become random disk writes. Then an LSM's sequential writes and whole-file expiry pay for its compaction.
 
-> [!INTERVIEW]
-> When you pick a database, say which engine is under it and why that matches the read/write mix.
+Each engine also fails in its own way. The table lists three failures and their handling.
+
+| Failure | What happens | Handling |
+|---|---|---|
+| a crash halfway through writing an 8 KB page | a torn page, half old and half new | Postgres restores it from the full page in the WAL; InnoDB from the doublewrite buffer |
+| a Cassandra node down for two weeks rejoins | it still holds values whose tombstones were dropped after 10 days, and repair copies them back | repair or rebuild a node before it rejoins if it was down longer than `gc_grace_seconds` |
+| a delete-heavy table in an LSM | reads skip ever more tombstones and slow down | time-window compaction or dropping time partitions; keep queues out of LSM tables |
+
+All three are operational, so name them when the interviewer asks what could go wrong.
 """
 
 [[sections]]
 heading = "In the interview"
 body = """
-1. **Name the engine under the database you pick**: Postgres and MySQL are B-trees; Cassandra, ScyllaDB, HBase, RocksDB-based stores (and CockroachDB's Pebble, TiKV) are LSM trees.
-2. **Match it to the mix**: "ninety percent appends of new events" is an LSM; "read-heavy with transactions and range queries" is a B-tree.
-3. **Say what the engine makes expensive**: random primary keys bloat a B-tree; deletes and overwrites fill an LSM with tombstones; compaction needs spare disk and bandwidth.
-4. **For time series**, say how old data leaves: time-window compaction or dropping a time partition removes files whole instead of deleting rows one by one.
+Raise the engine whenever you pick a database, and say it in one breath with the read/write mix:
+
+1. Name the engine under the database you pick. Postgres and MySQL are B-trees. Cassandra, ScyllaDB, HBase, RocksDB (under TiKV) and Pebble (under CockroachDB) are LSM trees.
+2. Match it to the mix: "ninety percent appends of new events" is an LSM; "read-heavy with transactions and range queries" is a B-tree.
+3. Say what the engine makes expensive. Random primary keys bloat a B-tree. Deletes and overwrites fill an LSM with tombstones. Compaction needs spare disk and bandwidth.
+4. For time series, say how old data leaves. Time-window compaction or dropping a time partition removes files whole, instead of deleting rows one by one.
 
 > [!INTERVIEW]
-> "Events are written once and expire after 30 days, so Cassandra with time-window compaction by day: each day's files are dropped whole when their TTL passes, and no tombstones pile up."
+> "Events are written once and expire after 30 days. So Cassandra with time-window compaction by day: each day's files are dropped whole when their TTL passes, and no tombstones pile up."
+
+The probe that separates levels is "what does that engine make expensive?". Mid-level candidates name the database. Senior candidates name the engine, its amplification and the compaction strategy. Staff candidates add the failure modes: tombstones and `gc_grace_seconds`, random-key page splits, compaction's spare disk.
+
+Two more probes come up often:
+
+- "Why not Cassandra for the orders table?" Orders need transactions and are read and updated in place. A B-tree in Postgres does that without tombstones.
+- "Your LSM reads got slower over a month. Why?" Tombstones and runs pile up faster than compaction removes them. Check the compaction strategy and the delete pattern.
+
+When not to use an LSM: data updated in place, transactional rows, or a queue table. When not to stay on a B-tree: append-only events with a TTL, at an ingest rate where random page writes dominate.
 """
 
 [[checks]]
 prompt = "Why does an LSM tree need Bloom filters, and what would reads look like without them?"
-answer = "A key may be in the memtable or any of many SSTables, so a read for a missing or old key would have to search every file on disk. A Bloom filter per SSTable says 'definitely not here' for most files from memory, so the read touches only the files that may hold the key."
+answer = "A key may be in the memtable or any of many SSTables. A read for a missing or old key would have to search every file on disk. A Bloom filter per SSTable says 'definitely not here' for most files, from memory. The read then touches only the files that may hold the key."
 
 [[checks]]
 prompt = "In an LSM engine a key was deleted, yet an old value of it still sits in older SSTables. How does the delete win, and when is the space freed?"
@@ -244,15 +295,15 @@ answer = "Write amplification (bytes written to disk per byte of data): B-trees 
 
 [[checks]]
 prompt = "A team uses random UUIDs (version 4) as the primary key of a large Postgres table and sees the index grow faster than expected. Why, and what would you change?"
-answer = "Random keys land on random leaf pages, so pages split in the middle and sit half empty, and every insert touches a different page (more pages to cache and write). Ascending keys fill the rightmost page and split it unevenly, leaving full pages: 2 million random bigint keys made a 59 MB index against 43 MB in ascending order. Use a sequential id or a time-ordered UUID (version 7) as the key."
+answer = "Random keys land on random leaf pages. Pages split in the middle and sit half empty, and every insert touches a different page, so more pages are cached and written. Ascending keys fill the rightmost page and split it unevenly, leaving full pages. Measured: 2 million random bigint keys made a 59 MB index, against 43 MB in ascending order. Use a sequential id or a time-ordered UUID (version 7) as the key."
 
 [[checks]]
 prompt = "A Cassandra node is down for two weeks, then rejoins without a repair. Rows deleted while it was away start reappearing. Why?"
-answer = "The deletes were tombstones on the other replicas, and tombstones are dropped by compaction after gc_grace_seconds (ten days by default). The returning node still holds the old values and no tombstone exists any more to hide them, so repair or read repair copies them back to the others. A node down longer than gc_grace_seconds must be repaired or rebuilt before it rejoins."
+answer = "The deletes were tombstones on the other replicas, and tombstones are dropped by compaction after gc_grace_seconds (ten days by default). The returning node still holds the old values, and no tombstone exists any more to hide them. So repair or read repair copies them back to the others. A node down longer than gc_grace_seconds must be repaired or rebuilt before it rejoins."
 
 [[checks]]
 prompt = "When would you choose leveled compaction over size-tiered for an LSM table?"
-answer = "When reads matter more than write throughput, or data is overwritten and deleted often: leveled keeps about one sorted run per level, so a read checks few files and old versions are cleaned up quickly, at the price of rewriting data at every level. Size-tiered suits write-heavy, mostly-append workloads where extra files per read and temporary disk space for big merges are acceptable."
+answer = "When reads matter more than write throughput, or data is overwritten and deleted often. Leveled keeps about one sorted run per level, so a read checks few files and old versions are cleaned up quickly. The price is rewriting data at every level. Size-tiered suits write-heavy, mostly-append workloads where extra files per read and temporary disk space for big merges are acceptable."
 
 [[terms]]
 term = "Write-ahead log"
@@ -322,6 +373,12 @@ url = "https://research.google/pubs/bigtable-a-distributed-storage-system-for-st
 note = "memtables, SSTables, compactions, Bloom filters"
 
 [[sources]]
+title = "Uber Engineering: Why Uber Engineering switched from Postgres to MySQL (2016)"
+kind = "article"
+url = "https://www.uber.com/blog/postgres-to-mysql-migration/"
+note = "index write amplification from immutable tuples; InnoDB secondary indexes hold the primary key"
+
+[[sources]]
 title = "Athanassoulis et al.: Designing access methods: the RUM conjecture (EDBT 2016)"
 kind = "paper"
 url = "https://stratos.seas.harvard.edu/publications/designing-access-methods-rum-conjecture"
@@ -369,3 +426,8 @@ note = "gc_grace_seconds and zombies"
 name = "lsm-tree"
 after = "LSM tree: append now, sort later"
 caption = "Writes fill the memtable, which flushes to sorted files; compaction merges them."
+
+[[figures]]
+name = "btree-index"
+after = "B-tree: sorted pages, changed in place"
+caption = "A lookup walks root to leaf; a range scan follows the sorted leaves."

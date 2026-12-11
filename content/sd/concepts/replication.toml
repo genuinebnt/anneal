@@ -2,26 +2,28 @@ title = "Replication"
 group = "core"
 order = 5
 minutes = 20
-lede = "Keeping copies of the same data on several machines: to survive a machine dying, to serve more reads than one machine can, and to put data near its users. The hard part is not copying; it is what readers see while copies disagree, and what happens when the leader dies."
-say = "Postgres with one primary and two replicas: writes go to the primary, timelines read from replicas, and a user's own reads go to the primary for a few seconds after they post; one replica is synchronous so a failover never loses an acknowledged write."
+lede = "Replication keeps copies of the same data on several machines. They survive a machine dying, serve more reads than one machine can, and put data near its users. The hard part is not copying. It is what readers see while copies disagree, and what happens when the leader dies."
+say = "Postgres with one primary and two replicas. Writes go to the primary, and timelines read from replicas. A user's own reads go to the primary for a few seconds after they post. One replica is synchronous, so a failover never loses an acknowledged write."
 related = ["sharding", "consistency-cap", "scaling-reads", "quorums", "storage-engines", "leases-and-fencing"]
 credit = "The failover patterns and the availability arithmetic in \"Failover and availability in numbers\" are adapted from [The System Design Primer](https://github.com/donnemartin/system-design-primer#availability-patterns) by Donne Martin, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The rest is written for anneal."
 
 summary = [
-  "Replicate for **availability, read scale and latency**; it is not a backup, because mistakes replicate too.",
-  "**Asynchronous** is fast but can lose acknowledged writes on failover; **synchronous or quorum** commits do not.",
-  "Replicas lag, so give users **read-your-writes** and **monotonic reads** where it matters.",
-  "Failover needs detection, promotion and **fencing**, or two leaders accept writes (split brain).",
+  "Replicate for availability, read scale and latency. It is not a backup, because mistakes replicate too.",
+  "Asynchronous is fast but can lose acknowledged writes on failover. Synchronous or quorum commits do not.",
+  "Replicas lag, so give users read-your-writes and monotonic reads where it matters.",
+  "Failover needs detection, promotion and fencing, or two leaders accept writes (split brain).",
   "Multi-leader and leaderless setups trade conflicts for availability across regions.",
 ]
 
 [[sections]]
 heading = "Why replicate"
 body = """
-- **Availability**: when a machine dies, another copy takes over.
-- **Read scale**: replicas serve reads, so the leader handles only writes.
-- **Latency**: a copy in each region serves nearby users.
-- **Isolation**: analytics and backups run on a replica, not on the machine serving users.
+You replicate a database for one or more of four reasons:
+
+- Availability: when a machine dies, another copy takes over.
+- Read scale: replicas serve reads, so the leader handles only writes.
+- Latency: a copy in each region serves nearby users.
+- Isolation: analytics and backups run on a replica, not on the machine serving users.
 
 > [!WARNING]
 > Replication is not a backup. `DELETE FROM orders` without a `WHERE` replicates to every copy in milliseconds. Keep point-in-time backups (base backups plus the archived write-ahead log) as well.
@@ -30,9 +32,11 @@ body = """
 [[sections]]
 heading = "Leader and followers"
 body = """
-One **leader** (primary) takes every write and appends it to its log; **followers** (replicas) apply the same log in the same order and serve reads. Postgres streams its write-ahead log to hot standbys; MySQL ships its binary log.
+One **leader** (primary) takes every write and appends it to its log. **Followers** (replicas) apply the same log in the same order and serve reads. Postgres streams its write-ahead log to hot standbys. MySQL ships its binary log.
 
-**When does the leader say "committed"?**
+### When the leader confirms a write
+
+The main choice is when the leader tells the client "committed". Read the table for what a failover can lose in each mode, and what each write pays.
 
 | Mode | The leader confirms after | On leader failure | Write latency |
 |---|---|---|---|
@@ -41,11 +45,19 @@ One **leader** (primary) takes every write and appends it to its log; **follower
 | synchronous | named replicas have flushed (or applied) it | nothing acknowledged is lost | + one round trip, and a slow replica slows every write |
 | quorum synchronous | any K of N replicas confirm | nothing lost, survives slow replicas | + the K-th fastest round trip |
 
-In Postgres, `synchronous_standby_names = 'ANY 1 (s1, s2)'` waits for whichever of two replicas answers first; `synchronous_commit` chooses how far: `remote_write`, `on` (flushed) or `remote_apply` (visible to reads on the replica).
+Every mode that waits for a replica adds a round trip to each write. In return, a failover need not lose an acknowledged write.
+
+In Postgres, `synchronous_standby_names = 'ANY 1 (s1, s2)'` waits for whichever of two replicas answers first. `synchronous_commit` chooses how far the write must get: `remote_write`, `on` (flushed) or `remote_apply` (visible to reads on the replica).
+
+### Adding a follower
+
+A new follower starts from a snapshot of the leader (`pg_basebackup` in Postgres). It then streams the log from the snapshot's position until it has caught up.
+
+The steps below show what asynchronous mode costs you when the leader dies.
 
 :::steps An asynchronous failover loses an acknowledged write
 - client | write order #42 · leader says OK | The leader confirms as soon as the change is on its own disk.
-- leader | crashes | The change is still in its log; no follower has received it yet.
+- leader | crashes | The change is still only in its log. No follower has received it yet.
 - follower | promoted to leader | It never saw order #42.
 - client | read order #42 · not found | An acknowledged write is gone. A synchronous or quorum commit prevents this.
 :::
@@ -54,15 +66,31 @@ In Postgres, `synchronous_standby_names = 'ANY 1 (s1, s2)'` waits for whichever 
 [[sections]]
 heading = "What gets shipped"
 body = """
-- **Statement-based**: send the SQL. Small, but `NOW()`, `RAND()` and auto-increments can give different results on each replica. Rarely used now.
-- **Physical (write-ahead log) shipping**: send the bytes the storage engine wrote. Exact and efficient, but replicas must run the same database version and layout, which makes zero-downtime upgrades harder. Postgres streaming replication works this way.
-- **Logical (row-based)**: send "row 42 of `orders` changed to …". Independent of storage layout, so it can replicate across versions, to a subset of tables, or to other systems. MySQL's row-format binlog and Postgres logical replication work this way, and **change data capture** (feeding search indexes, caches and Kafka) is built on it.
+A replica can receive the leader's changes in three forms. They differ in size, exactness and how tied they are to the storage engine.
+
+### Statement-based
+
+Statement-based replication sends the SQL itself, which keeps it small. It breaks when a statement is not deterministic: `NOW()`, `RAND()` and auto-increments can give different results on each replica. It is rarely used now.
+
+### Physical shipping
+
+Physical shipping sends the write-ahead log: the bytes the storage engine wrote. It is exact and efficient, and Postgres streaming replication works this way.
+
+The cost is that replicas must run the same database version and layout. That makes zero-downtime upgrades harder.
+
+### Logical replication
+
+Logical (row-based) replication sends changes such as "row 42 of `orders` changed to …". It is independent of storage layout. MySQL's row-format binlog and Postgres logical replication work this way.
+
+Use it when you replicate across versions, to a subset of tables, or to other systems. **Change data capture** (feeding search indexes, caches and Kafka) is built on it.
 """
 
 [[sections]]
 heading = "Replication lag and what users see"
 body = """
-An asynchronous replica may be milliseconds or, under load, minutes behind. Three anomalies follow, each with a standard fix:
+**Replication lag** is how far a replica is behind the leader. An asynchronous replica may be milliseconds or, under load, minutes behind.
+
+Three anomalies follow. The table gives what the user sees and the standard fix for each.
 
 | Anomaly | What the user sees | Fix |
 |---|---|---|
@@ -70,7 +98,9 @@ An asynchronous replica may be milliseconds or, under load, minutes behind. Thre
 | moving back in time | refreshes twice, the second shows older data | pin each user to one replica (by user id hash) |
 | out-of-order reads | sees an answer before the question | write causally related data to the same partition, or read with a consistent snapshot |
 
-Measure lag (Postgres: `pg_stat_replication` on the primary, `pg_last_xact_replay_timestamp()` on a replica) and take a replica out of the read pool when it falls too far behind.
+Only the first fix sends any reads to the leader, and only for a short window.
+
+You measure lag in Postgres with `pg_stat_replication` on the primary and `pg_last_xact_replay_timestamp()` on a replica. Take a replica out of the read pool when it falls too far behind.
 """
 
 [[sections]]
@@ -78,89 +108,143 @@ heading = "Failover"
 body = """
 Replacing a dead leader takes four steps, and each can go wrong:
 
-1. **Detect**: no heartbeat for a timeout. Too short and a busy leader is declared dead; too long and writes are down for longer.
-2. **Choose**: promote the most up-to-date replica (with synchronous replication, the one that has everything).
-3. **Reconfigure**: point clients and the other replicas at the new leader (a floating IP, DNS, a proxy, or a service-discovery key).
-4. **Fence the old leader**: if it comes back thinking it still leads, two leaders accept writes (**split brain**) and the data diverges. Fence it: revoke its lease, shut it off (STONITH: "shoot the other node in the head"), or have storage reject its writes with a fencing token.
+1. Detect: no heartbeat arrives for a timeout.
+2. Choose: promote the most up-to-date replica.
+3. Reconfigure: point clients and the other replicas at the new leader.
+4. Fence the old leader, so it stops accepting writes.
 
-Tools such as **Patroni** (Postgres, with a consensus store like etcd holding the leader lease) and MySQL's group replication automate detection, election and fencing, which is far safer than scripts.
+### Detect, choose, reconfigure
 
-> [!NOTE]
-> A promoted asynchronous replica that was behind can reuse auto-increment ids the old leader already handed out. Anything else keyed by those ids (a cache, another service) then points at the wrong rows. Prefer ids that do not depend on the leader (UUID v7, Snowflake).
+The detection timeout is a trade. Too short, and a busy leader is declared dead. Too long, and writes are down for longer.
+
+With synchronous replication, the most up-to-date replica is the one that has everything. Clients find the new leader through a floating IP, DNS, a proxy, or a service-discovery key.
+
+### Fencing the old leader
+
+The old leader can come back thinking it still leads. Two leaders then accept writes, which is **split brain**, and the data diverges.
+
+**Fencing** stops the old leader from writing after a new one takes over. You revoke its lease, shut it off, or have storage reject its writes with a fencing token. Shutting it off is called STONITH: "shoot the other node in the head".
+
+Tools automate detection, election and fencing, which is far safer than scripts. Patroni does it for Postgres, with a consensus store like etcd holding the leader lease. MySQL's group replication does it for MySQL.
+
+> [!WARNING]
+> A failover timeout shorter than a network blip promotes a new leader for nothing. Promoting across regions can also leave the application talking to a database 60 ms away. Tune detection to the network, and decide in advance where a leader may be promoted.
+
+A failover can also break ids. A promoted asynchronous replica that was behind can reuse auto-increment ids the old leader already handed out. Anything keyed by those ids, such as a cache or another service, then points at the wrong rows. Prefer ids that do not depend on the leader (UUID v7, Snowflake).
+
+> [!ASIDE]
+> On 21 October 2018, GitHub lost connectivity between its US East Coast network hub and its primary East Coast data centre for 43 seconds. Orchestrator promoted MySQL primaries on the West Coast. East Coast writes that had not replicated were left behind: 954 on one busy cluster. The site was degraded for 24 hours and 11 minutes.
 """
 
 [[sections]]
 heading = "Multi-leader and leaderless"
 body = """
-**Multi-leader**: each region (or each device, for offline apps) has a leader that accepts writes and replicates to the others asynchronously. Writes are local and survive a region being cut off, but two leaders can change the same row concurrently, so **conflicts** must be resolved:
+A single leader takes every write in one place. Two other shapes accept writes in several places, and pay for it in conflicts.
 
-- **Last write wins** by timestamp: simple, silently drops one of the writes (and clock skew decides which).
-- **Merge**: keep both and let the application or the user merge them.
-- **CRDTs**: data types whose concurrent changes always merge to the same result (counters, sets, text).
-- **Avoid them**: route all writes for one record to one "home" leader.
+### Multi-leader
 
-**Leaderless** (Dynamo-style, Cassandra): the client writes to several replicas and reads from several; with W + R > N the read and write sets overlap. Background repair converges the copies. See the quorums page.
+In multi-leader replication, each region (or each device, for offline apps) has a leader that accepts writes. Each leader replicates to the others asynchronously. Writes are local and survive a region being cut off.
+
+It breaks when two leaders change the same row concurrently. You then resolve the conflict in one of four ways:
+
+- **Last write wins** keeps the write with the latest timestamp. It is simple, but silently drops the other write, and clock skew decides which.
+- Merge: keep both, and let the application or the user merge them.
+- CRDTs: data types whose concurrent changes always merge to the same result (counters, sets, text).
+- Avoid them: route all writes for one record to one "home" leader.
+
+### Leaderless
+
+In leaderless replication (Dynamo-style, Cassandra), the client writes to several replicas and reads from several. With W + R > N, the read and write sets overlap. Background repair converges the copies. See the quorums page.
+
+### Choosing a shape
+
+The table compares the four shapes by where writes go and how conflicts end.
 
 | Shape | Writes | Conflicts | Fits |
 |---|---|---|---|
 | single leader | one place | none | most applications |
 | multi-leader | each region or device | must be resolved | multi-region writes, offline apps, collaborative editing |
 | leaderless | any replica | resolved by version or LWW | high write availability, simple key-value access |
+| consensus group (Raft, Paxos) | the elected leader; committed once a majority has it | none | automatic failover that never loses a committed write: etcd, CockroachDB |
+
+A single leader fits most applications and has no conflicts to resolve.
+
+A consensus group of 2f + 1 members survives f failures (3 survive 1, 5 survive 2), so groups have an odd size. It is a quorum commit (see "Leader and followers") with leader election and fencing built in.
 """
 
 [[sections]]
 heading = "Failover and availability in numbers"
 body = """
-**Active-passive**: the standby gets heartbeats from the active server and takes over its address when they stop. Downtime depends on whether the standby is **hot** (running, caught up) or **cold** (must start). Only the active server serves traffic.
+A failover setup runs its servers in one of two shapes. In **active-passive**, the standby takes over the active server's address when its heartbeats stop. Downtime depends on whether the standby is hot (running, caught up) or cold (must start).
 
-**Active-active**: both serve traffic and split the load; clients (DNS, a load balancer or the application) must know both. Either way, failover adds hardware and complexity, and an active node that dies before replicating its newest writes can lose them.
+In active-active, both serve traffic, and clients (DNS, a load balancer) must know both. Either way, a node that dies before replicating its newest writes loses them.
 
-**Availability** is counted in nines:
+Availability is counted in nines. The table turns two common targets into downtime.
 
 | Availability | Downtime a year | a month | a day |
 |---|---|---|---|
 | 99.9% (three nines) | 8 h 46 min | 43 min 50 s | 1 min 26 s |
 | 99.99% (four nines) | 52 min 36 s | 4 min 23 s | 8.6 s |
 
-Components **in sequence** (a request needs both) multiply, so the whole is less available than either part; components **in parallel** (either will do) multiply their *failure* chances, so the whole is more available:
+One more nine cuts downtime tenfold, to under an hour a year.
+
+Components in sequence (a request needs both) multiply, so the whole is less available than either part. Components in parallel (either will do) multiply their *failure* chances, so the whole is more available.
 
 $$A_{\\text{sequence}} = A_1 \\cdot A_2 \\qquad A_{\\text{parallel}} = 1 - (1 - A_1)(1 - A_2)$$
 
-Two 99.9% parts in sequence give 99.8%; in parallel, 99.9999%. That is why every hop in the request path should be redundant.
+Two 99.9% parts in sequence give 99.8%. In parallel they give 99.9999%. That is why every hop in the request path should be redundant.
 """
 
 [[sections]]
 heading = "In the interview"
 body = """
-1. Say what the replicas are for (failover, reads, regions) and how many.
-2. Say **sync or async** and what a failover can lose.
-3. Name the **lag** problem for this product (a user not seeing their own post) and its fix.
-4. Say how failover is **detected and fenced**.
-5. For multi-region writes, say how **conflicts** are avoided or resolved.
+Raise replication as soon as your database must survive a machine dying or serve more reads than one machine can.
+
+What to say:
+
+1. What the replicas are for (failover, reads, regions), and how many.
+2. Sync or async, and what a failover can lose.
+3. The lag problem for this product (a user not seeing their own post), and its fix.
+4. How failover is detected and fenced.
+5. For multi-region writes, how conflicts are avoided or resolved.
+
+What gets probed:
+
+- "What does a failover lose?" With asynchronous replication, the writes the leader acknowledged but had not shipped. A synchronous or quorum commit loses none.
+- "A user cannot see their own post. Why?" Their read went to a lagging replica. Read their data from the leader for a short window after they write.
+- "How do you stop two leaders?" Fence the old one: revoke its lease, shut it off, or reject its writes with a fencing token.
+
+Do not offer replication as your backup. A bad `DELETE` reaches every copy in milliseconds.
 
 > [!INTERVIEW]
+> What separates levels. Mid: read replicas for scale. Senior: sync or async and what a failover loses, read-your-writes, fencing. Staff: failover across regions, what users see during it, and how the design avoids conflicts with multiple writers.
+>
 > "One primary in us-east with a synchronous replica in another zone and two async read replicas. Reads after a user's own write go to the primary for five seconds. Patroni with etcd handles failover and fencing."
 """
 
 [[checks]]
 prompt = "A user edits their profile and the page shows the old name on reload. Why, and how do you fix it without reading everything from the primary?"
-answer = "The reload went to an asynchronous replica that had not caught up (replication lag). Read that user's own data from the primary for a short window after a write, or send a write version with the request and read from a replica only once it has caught up."
+answer = "The reload went to an asynchronous replica that had not caught up (replication lag). Read that user's own data from the primary for a short window after a write. Or send a write version with the request, and read from a replica only once it has caught up."
 
 [[checks]]
 prompt = "With N = 3 replicas, which W and R make a read always see the latest acknowledged write?"
-answer = "Any with W + R > N, such as W = 2 and R = 2: every read set overlaps every write set in at least one node."
+answer = "Any with W + R > N, such as W = 2 and R = 2. Every read set then overlaps every write set in at least one node."
 
 [[checks]]
 prompt = "The leader confirmed a payment, crashed a second later, and the promoted replica has no record of it. What replication mode was in use, and what would have prevented it?"
-answer = "Asynchronous replication: the leader acknowledged before any replica had the change. Synchronous or semi-synchronous replication (or a quorum commit such as ANY 1 of 2 replicas) makes the leader wait until a replica has it, so the promoted replica always has every acknowledged write."
+answer = "Asynchronous replication: the leader acknowledged before any replica had the change. Synchronous or semi-synchronous replication makes the leader wait until a replica has it. So does a quorum commit, such as ANY 1 of 2 replicas. The promoted replica then always has every acknowledged write."
 
 [[checks]]
 prompt = "After a network blip, both the old and the new primary accept writes. What is this called, and how is it prevented?"
-answer = "Split brain. Prevent it by fencing: the old leader must lose its right to write, by a lease that expires before a new leader is elected (held in a consensus store like etcd), by shutting it off (STONITH), or by storage rejecting writes with an old fencing token."
+answer = "Split brain. Prevent it by fencing: the old leader must lose its right to write. A lease held in a consensus store like etcd can expire before a new leader is elected. The old leader can be shut off (STONITH). Or storage can reject writes that carry an old fencing token."
 
 [[checks]]
 prompt = "Three services in a request path each have 99.9% availability. Roughly what is the path's availability, and how do you raise it?"
-answer = "In sequence they multiply: 0.999³ ≈ 99.7%, about 26 hours of downtime a year. Run each service redundantly (in parallel, so the path survives one instance failing), remove hops from the critical path, or make some dependencies optional so their failure degrades rather than breaks the request."
+answer = "In sequence they multiply: 0.999³ ≈ 99.7%, about 26 hours of downtime a year. Run each service redundantly, in parallel, so the path survives one instance failing. Remove hops from the critical path. Or make some dependencies optional, so their failure degrades the request rather than breaking it."
+
+[[checks]]
+prompt = "Two regions each run a leader and replicate to each other asynchronously. A user changes their display name in Europe while support changes it in the US a second later, and conflicts resolve by last write wins. What can go wrong, and what are the alternatives?"
+answer = "Last write wins keeps the write with the later timestamp and silently drops the other. With clock skew between regions, the 'later' one may be the earlier change. So the result can be neither what the user nor support last saw. There are three alternatives. Give each record a home region that takes all its writes, so there are no conflicts. Keep both versions for the application or user to merge. Or use a CRDT where the data type allows a defined merge."
 
 [[terms]]
 term = "Leader and follower"
@@ -236,6 +320,24 @@ kind = "docs"
 url = "https://dev.mysql.com/doc/refman/8.4/en/replication-semisync.html"
 
 [[sources]]
+title = "GitHub: October 21 post-incident analysis (2018)"
+kind = "article"
+url = "https://github.blog/news-insights/company-news/oct21-post-incident-analysis/"
+note = "a 43-second partition, a cross-country failover, 24 hours of degraded service"
+
+[[sources]]
+title = "etcd: frequently asked questions"
+kind = "docs"
+url = "https://etcd.io/docs/v3.6/faq/"
+note = "Raft leader, majority quorum, odd cluster sizes"
+
+[[sources]]
+title = "CockroachDB: replication layer"
+kind = "docs"
+url = "https://docs.cockroachlabs.com/docs/stable/architecture/replication-layer"
+note = "each range is a Raft group; a write commits once a quorum agrees"
+
+[[sources]]
 title = "Patroni"
 kind = "docs"
 url = "https://patroni.readthedocs.io/en/latest/"
@@ -251,3 +353,8 @@ note = "lag anomalies, failover pitfalls, multi-leader and leaderless replicatio
 name = "replication"
 after = "Leader and followers"
 caption = "Writes go to the leader and stream to followers; a lagging follower serves an old value."
+
+[[figures]]
+name = "fencing-token"
+after = "Failover"
+caption = "A paused old leader wakes with an old token; storage refuses its write."
