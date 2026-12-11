@@ -708,6 +708,10 @@ name = "cb-dimensionality-reduction-jl-pca"
 version = "0.1.0"
 
 [[package]]
+name = "cb-disaggregated-log-storage"
+version = "0.1.0"
+
+[[package]]
 name = "cb-disk-btree-on-buffer-pool"
 version = "0.1.0"
 

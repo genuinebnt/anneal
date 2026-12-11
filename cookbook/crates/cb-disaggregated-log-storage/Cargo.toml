@@ -1,0 +1,13 @@
+[package]
+name = "cb-disaggregated-log-storage"
+version = "0.1.0"
+edition = "2024"
+description = "The log is the database (Aurora, Neon): a compute node ships only redo records to six storage segments over three zones, durability by a 4-of-6 write quorum, VCL and VDL from consistency points, page reads at an LSN by replay and image coalescing, instant recovery by a 3-of-6 read quorum, and epoch fencing of a stale writer (std only)."
+publish = false
+
+[lib]
+name = "disaggregated_log_storage"
+
+[package.metadata.cookbook]
+example = "disaggregated_log_storage"
+chapter = "database"

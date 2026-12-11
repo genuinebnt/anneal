@@ -2,7 +2,7 @@
 
 Source: https://www.cs.cmu.edu/~15721-f24/schedule.html (Fall 2025 is taught by a different instructor; use its page for the latest reading list)
 
-Coverage: 40 of 40 recipe slots exist.
+Coverage: 43 of 43 recipe slots exist.
 
 | Lecture / topic | Recipes |
 |---|---|
@@ -22,6 +22,7 @@ Coverage: 40 of 40 recipe slots exist.
 | Spanner: TrueTime and SQL | [`spanner_truetime_commit_wait`](../examples/distributed/spanner_truetime_commit_wait.rs) ✅<br>[`raft_membership_snapshots_multiraft`](../crates/cb-raft-membership-snapshots-multiraft/) ✅ |
 | Lakehouse: Delta Lake, Spark RDDs | [`delta_lake_transaction_log`](../examples/database/delta_lake_transaction_log.rs) ✅ |
 | Kafka: distributed log | [`kafka_log_model`](../crates/cb-kafka-log-model/) ✅<br>[`record_batch_codec`](../examples/distributed/record_batch_codec.rs) ✅ |
+| Aurora and Neon: the log is the database | [`quorum_replication_dynamo`](../examples/distributed/quorum_replication_dynamo.rs) ✅<br>[`raft_membership_snapshots_multiraft`](../crates/cb-raft-membership-snapshots-multiraft/) ✅<br>[`disaggregated_log_storage`](../crates/cb-disaggregated-log-storage/) ✅ |
 | Redshift: columnar MPP warehouse | [`columnar_encodings`](../crates/cb-columnar-encodings/) ✅<br>[`distributed_query_shuffle_broadcast_join`](../examples/database/distributed_query_shuffle_broadcast_join.rs) ✅ |
 
 How to use: read the lecture's papers, attempt the recipe's asserts yourself (see ../HOW_TO_STUDY.md), then compare.
