@@ -70,3 +70,4 @@ Ordered simple -> intermediate -> advanced (then alphabetical). Skim `Use in:` a
 | 64 | [`transaction_theory_serializability`](../../examples/database/transaction_theory_serializability.rs) | advanced | Transaction theory: schedules, conflict/view serializability, recoverability classes, ACID, and Adya's isolation phenomena. |
 | 65 | [`tsm_time_series_engine`](../../crates/cb-tsm-time-series-engine/) | advanced | a TSM/Prometheus-TSDB-style time-series engine: tag index with postings, WAL + head, immutable blocks, compaction, retention, tombstones, downsampling queries. |
 | 66 | [`volcano_vectorized_push`](../../examples/database/volcano_vectorized_push.rs) | advanced | one query, four execution models: Volcano, vectorized, push/data-centric, fused loop. |
+| 67 | [`wisckey_kv_separation`](../../crates/cb-wisckey-kv-separation/) | advanced | WiscKey, key-value separation in a log-structured merge tree. |
