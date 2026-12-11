@@ -1,0 +1,46 @@
+slug = "fix-unbuffered-report"
+title = "Fix: a report that makes a system call per field"
+mode = "fix"
+level = "easy"
+stage = "output"
+order = 2
+status = "ready"
+tags = ["BufWriter", "write!", "system calls", "flush", "io::Result", "Write trait"]
+teaches = [
+  "Writing to a file or socket is a system call per `write`, and `write!` and `write_all` on the raw handle make one per piece.",
+  "`BufWriter` collects small writes and sends them in 8 KiB blocks: 1,000 times fewer calls for the same bytes.",
+  "Dropping a `BufWriter` flushes but throws the error away, so call `flush` and return its result.",
+  "A counting writer in a test turns \"fewer system calls\" into a number you can assert.",
+]
+constraints = ["std only", "the signature stays generic over W: Write", "output is UTF-8, names are written as they are"]
+follow_up = "The consumer needs each line as soon as it is written. What do you do about the buffer, and what does it cost?"
+related = ["F1", "S9"]
+source = "std::io::BufWriter, `strace -c`, ripgrep's output handling"
+
+[[examples]]
+input = "10,000 rows (about 200 KB)"
+output = "at most 52 write calls"
+
+[[examples]]
+input = "a writer that fails after 100 bytes, 3 rows"
+output = "Err"
+
+[[hints]]
+kind = "approach"
+text = "Each `write!` and `write_all` on the raw writer is a separate call. Put a buffer in front of the writer so many small writes become one large one."
+
+[[hints]]
+kind = "rust"
+text = "`let mut out = BufWriter::new(out);` shadows the parameter. At the end `out.flush()` returns the `io::Result` the function must return."
+
+[[hints]]
+kind = "edge case"
+text = "`BufWriter`'s `Drop` flushes and ignores errors, so a report smaller than the buffer would report success on a full disk. `LineWriter` flushes at every newline, which is the same one call per row."
+
+[solution]
+explanation = "A `File` or `TcpStream` turns every `write` into a system call, which costs about a microsecond with the kernel entry and exit, many times the cost of formatting a field. `BufWriter` keeps 8 KiB in user space and writes it in one call, so 200 KB takes 25 calls instead of 50,000. `strace -c` shows the count.\n\nThe error is the subtle part. With a buffer, a failure no longer happens at the `write!` that caused it. It happens at a later flush, maybe the last one, and `Drop` hides it. Return the result of `flush`."
+time = "O(bytes)"
+space = "O(1), an 8 KiB buffer"
+
+[rules]
+max_changed_lines = 6

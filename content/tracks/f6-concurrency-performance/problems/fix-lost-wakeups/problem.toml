@@ -1,0 +1,45 @@
+slug = "fix-lost-wakeups"
+title = "Fix: a queue that sometimes hangs"
+mode = "fix"
+level = "medium"
+stage = "waiting"
+order = 4
+status = "ready"
+tags = ["Condvar", "lost wake-up", "notify_one", "notify_all", "bounded queue", "deadlock"]
+teaches = [
+  "Every state change that can let a waiting thread proceed needs a notify: popping frees room, so it must wake a blocked producer.",
+  "`notify_one` wakes one waiter. A change that every waiter must see, such as `close`, needs `notify_all`.",
+  "A hang is not a wrong answer, so tests must wait with a timeout to turn it into a failure.",
+]
+constraints = ["std only", "keep one Mutex and two Condvars", "the queue is closed at most once"]
+follow_up = "With `notify_one` in push and many consumers, is a wake-up ever lost? What would change if two condvars were one?"
+related = ["C1", "C2"]
+source = "Java BlockingQueue, crossbeam-channel, parking_lot's Condvar docs"
+
+[[examples]]
+input = "cap 1: push(1), a second push blocks, pop() == Some(1)"
+output = "the second push completes"
+
+[[examples]]
+input = "4 threads blocked in pop, then close()"
+output = "all four return None"
+
+[[hints]]
+kind = "approach"
+text = "List every thread that can be waiting and what lets it go. A producer waits for room: what makes room? A consumer waits for an item or for close: what ends the wait?"
+
+[[hints]]
+kind = "rust"
+text = "`pop` takes an item out, which makes room, so it must call `not_full.notify_one()`. `close` changes a fact that all waiters test, so it must call `notify_all` on both condvars."
+
+[[hints]]
+kind = "edge case"
+text = "`notify_one` is right for push and pop: one item or one slot serves one thread. It is wrong for close. Notifying while holding the lock is fine."
+
+[solution]
+explanation = "A condition variable only wakes threads that are already waiting, and only when someone calls it. Each place that makes a waiter's condition true needs a notify: push makes an item (wake a consumer), pop makes room (wake a producer), close makes both conditions moot (wake everyone). The loop around `wait` re-checks the condition, so extra wake-ups are harmless and missing ones are hangs.\n\nThe starter's two bugs are the common pair: a notify that was forgotten, and a `notify_one` where the state change matters to every waiter. Both pass any single-threaded test and most races."
+time = "O(1) per operation"
+space = "O(cap)"
+
+[rules]
+max_changed_lines = 6

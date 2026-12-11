@@ -697,9 +697,536 @@ The shard function has to be stable: the same key always maps to the same shard 
     ),
 ))
 
+
+# ---------------------------------------------------------------- waiting: lost wake-ups
+
+QUEUE_HEAD = """
+use std::collections::VecDeque;
+use std::sync::{Condvar, Mutex};
+"""
+
+
+def queue_source(pop_notify="self.not_full.notify_one();", close_notify="self.not_empty.notify_all();\n        self.not_full.notify_all();"):
+    return QUEUE_HEAD + """
+struct State<T> {
+    items: VecDeque<T>,
+    closed: bool,
+}
+
+/// A bounded queue between producer and consumer threads.
+pub struct Queue<T> {
+    cap: usize,
+    state: Mutex<State<T>>,
+    not_empty: Condvar,
+    not_full: Condvar,
+}
+
+impl<T> Queue<T> {
+    pub fn new(cap: usize) -> Queue<T> {
+        Queue { cap: cap.max(1), state: Mutex::new(State { items: VecDeque::new(), closed: false }), not_empty: Condvar::new(), not_full: Condvar::new() }
+    }
+
+    /// Waits for room, then adds `x`. Returns `Err(x)` if the queue is closed (before or while waiting).
+    pub fn push(&self, x: T) -> Result<(), T> {
+        let mut st = self.state.lock().unwrap();
+        while st.items.len() == self.cap && !st.closed {
+            st = self.not_full.wait(st).unwrap();
+        }
+        if st.closed {
+            return Err(x);
+        }
+        st.items.push_back(x);
+        self.not_empty.notify_one();
+        Ok(())
+    }
+
+    /// Waits for an item. Returns `None` once the queue is closed and empty.
+    pub fn pop(&self) -> Option<T> {
+        let mut st = self.state.lock().unwrap();
+        while st.items.is_empty() && !st.closed {
+            st = self.not_empty.wait(st).unwrap();
+        }
+        let x = st.items.pop_front();
+        """ + pop_notify + """
+        x
+    }
+
+    /// No more pushes succeed. Items already in the queue can still be popped.
+    pub fn close(&self) {
+        self.state.lock().unwrap().closed = true;
+        """ + close_notify + """
+    }
+}
+"""
+
+
+QUEUE_STARTER = queue_source(pop_notify="", close_notify="self.not_empty.notify_one();")
+QUEUE_SOLUTION = queue_source()
+QUEUE_TEST_HEAD = """
+use std::sync::Arc;
+use std::time::Duration;
+
+/// Runs `f` on a thread and fails the test if it has not finished after three seconds, instead of hanging.
+#[allow(dead_code)]
+fn within<R: Send + 'static>(what: &str, f: impl FnOnce() -> R + Send + 'static) -> R {
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = tx.send(f());
+    });
+    match rx.recv_timeout(Duration::from_secs(3)) {
+        Ok(r) => r,
+        Err(_) => panic!("{what}: still waiting after 3 seconds (a thread was never woken)"),
+    }
+}
+"""
+
+QUEUE_RANDOM = """
+#[test]
+fn random_producers_and_consumers_move_every_item_once() {
+    let mut rng = anneal_prelude::Rng::new(8404);
+    for _ in 0..12 {
+        let (cap, producers, consumers, per) = (rng.int(1, 5) as usize, rng.int(1, 4) as usize, rng.int(1, 4) as usize, rng.int(0, 300) as u64);
+        let total = within("random queue run", move || {
+            let q = Arc::new(Queue::new(cap));
+            let ps: Vec<_> = (0..producers).map(|p| { let q = q.clone(); std::thread::spawn(move || (0..per).for_each(|i| { q.push(p as u64 * 1000 + i).unwrap(); })) }).collect();
+            let cs: Vec<_> = (0..consumers).map(|_| { let q = q.clone(); std::thread::spawn(move || { let mut sum = 0u64; let mut n = 0u64; while let Some(x) = q.pop() { sum += x; n += 1; } (sum, n) }) }).collect();
+            for p in ps { p.join().unwrap(); }
+            q.close();
+            cs.into_iter().map(|c| c.join().unwrap()).fold((0, 0), |a, b| (a.0 + b.0, a.1 + b.1))
+        });
+        let want: u64 = (0..producers as u64).map(|p| (0..per).map(|i| p * 1000 + i).sum::<u64>()).sum();
+        check!(format!("capacity {cap}, {producers} producers, {consumers} consumers, {per} items each"), total, (want, producers as u64 * per));
+    }
+}
+"""
+
+P2 = []
+P2.append(dict(
+    slug="fix-lost-wakeups", title="Fix: a queue that sometimes hangs", mode="fix", level="medium", stage="waiting",
+    tags=["Condvar", "lost wake-up", "notify_one", "notify_all", "bounded queue", "deadlock"],
+    teaches=["Every state change that can let a waiting thread proceed needs a notify: popping frees room, so it must wake a blocked producer.",
+             "`notify_one` wakes one waiter. A change that every waiter must see, such as `close`, needs `notify_all`.",
+             "A hang is not a wrong answer, so tests must wait with a timeout to turn it into a failure."],
+    statement="""
+        `Queue` is a bounded queue between producer and consumer threads. `push` waits for room, `pop` waits for an
+        item, and `close` ends it: pushes fail, and pops return `None` once the queue is empty.
+
+        The code compiles and the happy path works, but under load some threads sleep forever. Find the two places that
+        fail to wake a waiting thread and fix them.
+
+        Each test runs under a three-second limit and fails with a message if a thread is still waiting.
+    """,
+    examples=[("cap 1: push(1), a second push blocks, pop() == Some(1)", "the second push completes"), ("4 threads blocked in pop, then close()", "all four return None")],
+    constraints=["std only", "keep one Mutex and two Condvars", "the queue is closed at most once"],
+    starter=QUEUE_STARTER,
+    solution=QUEUE_SOLUTION,
+    rules=dict(lines=6),
+    visible=[
+        QUEUE_TEST_HEAD,
+        T("push_then_pop", "push 1, 2, 3 then pop three", "got", "vec![Some(1), Some(2), Some(3)]", setup="let q = Queue::new(4);\nfor i in 1..=3 {\n    q.push(i).unwrap();\n}\nlet got: Vec<_> = (0..3).map(|_| q.pop()).collect();"),
+        T("closed_and_empty_returns_none", "close an empty queue, pop", "q.pop()", "None", setup="let q: Queue<u32> = Queue::new(2);\nq.close();"),
+        T("items_survive_close", "push 7, close, pop twice", "(q.pop(), q.pop())", "(Some(7), None)", setup="let q = Queue::new(2);\nq.push(7).unwrap();\nq.close();"),
+        T("push_after_close_fails", "close, push 5", "q.push(5)", "Err(5)", setup="let q = Queue::new(2);\nq.close();"),
+        """
+        #[test]
+        fn a_pop_wakes_a_blocked_producer() {
+            let r = within("producer blocked on a full queue", || {
+                let q = Arc::new(Queue::new(1));
+                q.push(1).unwrap();
+                let producer = { let q = q.clone(); std::thread::spawn(move || q.push(2)) };
+                std::thread::sleep(Duration::from_millis(100));
+                let first = q.pop();
+                producer.join().unwrap().unwrap();
+                (first, q.pop())
+            });
+            check!("cap 1: push 1, a second push blocks, pop frees room", r, (Some(1), Some(2)));
+        }
+        """,
+        """
+        #[test]
+        fn close_wakes_every_blocked_consumer() {
+            let all = within("four consumers blocked on an empty queue", || {
+                let q: Arc<Queue<u32>> = Arc::new(Queue::new(2));
+                let hs: Vec<_> = (0..4).map(|_| { let q = q.clone(); std::thread::spawn(move || q.pop()) }).collect();
+                std::thread::sleep(Duration::from_millis(100));
+                q.close();
+                hs.into_iter().map(|h| h.join().unwrap()).collect::<Vec<_>>()
+            });
+            check!("4 consumers wait, then close()", all, vec![None; 4]);
+        }
+        """,
+    ],
+    hidden=[
+        QUEUE_TEST_HEAD,
+        """
+        #[test]
+        fn close_wakes_blocked_producers_too() {
+            let r = within("producers blocked on a full queue", || {
+                let q = Arc::new(Queue::new(1));
+                q.push(0).unwrap();
+                let hs: Vec<_> = (1..=3).map(|i| { let q = q.clone(); std::thread::spawn(move || q.push(i)) }).collect();
+                std::thread::sleep(Duration::from_millis(100));
+                q.close();
+                hs.into_iter().map(|h| h.join().unwrap()).collect::<Vec<_>>()
+            });
+            check!("three pushes wait on a full queue, then close()", r, vec![Err(1), Err(2), Err(3)]);
+        }
+        """,
+        """
+        #[test]
+        fn a_stream_through_a_capacity_one_queue() {
+            let sum = within("1000 items through capacity 1", || {
+                let q = Arc::new(Queue::new(1));
+                let p = { let q = q.clone(); std::thread::spawn(move || { for i in 0..1000u64 { q.push(i).unwrap(); } q.close(); }) };
+                let mut sum = 0;
+                while let Some(x) = q.pop() { sum += x; }
+                p.join().unwrap();
+                sum
+            });
+            check!("0..1000 through a queue of capacity 1", sum, 499_500);
+        }
+        """,
+        """
+        #[test]
+        fn two_consumers_share_the_stream() {
+            let (n, sum) = within("two consumers", || {
+                let q = Arc::new(Queue::new(3));
+                let cs: Vec<_> = (0..2).map(|_| { let q = q.clone(); std::thread::spawn(move || { let mut v = Vec::new(); while let Some(x) = q.pop() { v.push(x); } v }) }).collect();
+                for i in 0..500u64 { q.push(i).unwrap(); }
+                q.close();
+                let all: Vec<u64> = cs.into_iter().flat_map(|c| c.join().unwrap()).collect();
+                (all.len(), all.iter().sum::<u64>())
+            });
+            check!("500 items, two consumers", (n, sum), (500, 124_750));
+        }
+        """,
+        T("order_is_fifo", "push 5 items, pop 5", "got", "vec![10, 11, 12, 13, 14]", setup="let q = Queue::new(8);\nfor i in 10..15 {\n    q.push(i).unwrap();\n}\nlet got: Vec<_> = (0..5).map(|_| q.pop().unwrap()).collect();"),
+        T("capacity_zero_is_one", "Queue::new(0): push, pop", "(q.push(1), q.pop())", "(Ok(()), Some(1))", setup="let q = Queue::new(0);"),
+        T("close_is_idempotent_for_waiters", "close twice, pop", "q.pop()", "None", setup="let q: Queue<u8> = Queue::new(1);\nq.close();\nq.close();"),
+        T("non_copy_items", "String items", "(q.pop(), q.pop())", "(Some(\"a\".to_string()), Some(\"b\".to_string()))", setup="let q = Queue::new(2);\nq.push(\"a\".to_string()).unwrap();\nq.push(\"b\".to_string()).unwrap();"),
+        QUEUE_RANDOM,
+    ],
+    hints=[("approach", "List every thread that can be waiting and what lets it go. A producer waits for room: what makes room? A consumer waits for an item or for close: what ends the wait?"),
+           ("rust", "`pop` takes an item out, which makes room, so it must call `not_full.notify_one()`. `close` changes a fact that all waiters test, so it must call `notify_all` on both condvars."),
+           ("edge case", "`notify_one` is right for push and pop: one item or one slot serves one thread. It is wrong for close. Notifying while holding the lock is fine.")],
+    notes=("""A condition variable only wakes threads that are already waiting, and only when someone calls it. Each place that makes a waiter's condition true needs a notify: push makes an item (wake a consumer), pop makes room (wake a producer), close makes both conditions moot (wake everyone). The loop around `wait` re-checks the condition, so extra wake-ups are harmless and missing ones are hangs.
+
+The starter's two bugs are the common pair: a notify that was forgotten, and a `notify_one` where the state change matters to every waiter. Both pass any single-threaded test and most races.""", "O(1) per operation", "O(cap)"),
+    follow_up="With `notify_one` in push and many consumers, is a wake-up ever lost? What would change if two condvars were one?",
+    source="Java BlockingQueue, crossbeam-channel, parking_lot's Condvar docs",
+    related=["C1", "C2"],
+    wrong=dict(
+        only_the_pop_notify=queue_source(close_notify="self.not_empty.notify_one();"),
+        only_the_close_notify=queue_source(pop_notify=""),
+        close_wakes_only_consumers=queue_source(close_notify="self.not_empty.notify_all();"),
+    ),
+))
+
+# ---------------------------------------------------------------- lock-free: SPSC ring
+
+SPSC_HEAD = """
+use std::cell::UnsafeCell;
+use std::mem::MaybeUninit;
+use std::sync::atomic::{AtomicUsize, Ordering::{Acquire, Relaxed, Release}};
+use std::sync::Arc;
+"""
+
+SPSC_STARTER = """
+use std::collections::VecDeque;
+use std::sync::{Arc, Mutex};
+
+/// The sending end. Exactly one thread owns it.
+pub struct Producer<T> {
+    inner: Arc<(usize, Mutex<VecDeque<T>>)>,
+}
+
+/// The receiving end. Exactly one thread owns it.
+pub struct Consumer<T> {
+    inner: Arc<(usize, Mutex<VecDeque<T>>)>,
+}
+
+/// A queue holding at most `cap` items, with one sending end and one receiving end.
+pub fn channel<T: Send>(cap: usize) -> (Producer<T>, Consumer<T>) {
+    assert!(cap > 0, "capacity must be at least 1");
+    let inner = Arc::new((cap, Mutex::new(VecDeque::with_capacity(cap))));
+    (Producer { inner: inner.clone() }, Consumer { inner })
+}
+
+impl<T: Send> Producer<T> {
+    /// Adds `x`, or gives it back if the queue is full. Never blocks.
+    pub fn push(&mut self, x: T) -> Result<(), T> {
+        let mut q = self.inner.1.lock().unwrap();
+        if q.len() == self.inner.0 {
+            return Err(x);
+        }
+        q.push_back(x);
+        Ok(())
+    }
+}
+
+impl<T: Send> Consumer<T> {
+    /// Takes the oldest item, or `None` if the queue is empty. Never blocks.
+    pub fn pop(&mut self) -> Option<T> {
+        self.inner.1.lock().unwrap().pop_front()
+    }
+}
+"""
+
+
+def spsc_solution(full_at="cap", drop_range="head..tail", read_ord="Acquire"):
+    return SPSC_HEAD + """
+/// A cache line to itself, so the producer's counter and the consumer's do not share one.
+#[repr(align(64))]
+struct Padded<T>(T);
+
+struct Inner<T> {
+    buf: Box<[UnsafeCell<MaybeUninit<T>>]>,
+    /// Items taken so far. Written only by the consumer.
+    head: Padded<AtomicUsize>,
+    /// Items added so far. Written only by the producer.
+    tail: Padded<AtomicUsize>,
+}
+
+// SAFETY: a slot is written by the producer before it publishes `tail` with Release, and read by the consumer after it
+// loads `tail` with Acquire; the producer reuses a slot only after the consumer published `head` the same way.
+unsafe impl<T: Send> Sync for Inner<T> {}
+
+impl<T> Drop for Inner<T> {
+    fn drop(&mut self) {
+        let (head, tail) = (*self.head.0.get_mut(), *self.tail.0.get_mut());
+        let cap = self.buf.len();
+        for i in """ + drop_range + """ {
+            // SAFETY: slots head..tail hold initialised items that nobody has taken.
+            unsafe { self.buf[i % cap].get_mut().assume_init_drop() };
+        }
+    }
+}
+
+/// The sending end. Exactly one thread owns it.
+pub struct Producer<T> {
+    inner: Arc<Inner<T>>,
+}
+
+/// The receiving end. Exactly one thread owns it.
+pub struct Consumer<T> {
+    inner: Arc<Inner<T>>,
+}
+
+/// A queue holding at most `cap` items, with one sending end and one receiving end.
+pub fn channel<T: Send>(cap: usize) -> (Producer<T>, Consumer<T>) {
+    assert!(cap > 0, "capacity must be at least 1");
+    let buf = (0..cap).map(|_| UnsafeCell::new(MaybeUninit::uninit())).collect();
+    let inner = Arc::new(Inner { buf, head: Padded(AtomicUsize::new(0)), tail: Padded(AtomicUsize::new(0)) });
+    (Producer { inner: inner.clone() }, Consumer { inner })
+}
+
+impl<T: Send> Producer<T> {
+    /// Adds `x`, or gives it back if the queue is full. Never blocks.
+    pub fn push(&mut self, x: T) -> Result<(), T> {
+        let inner = &*self.inner;
+        let cap = inner.buf.len();
+        let tail = inner.tail.0.load(Relaxed);
+        let head = inner.head.0.load(Acquire);
+        if tail - head == """ + full_at + """ {
+            return Err(x);
+        }
+        // SAFETY: the slot at `tail` is free (the consumer has moved past it) and only this thread writes slots.
+        unsafe { (*inner.buf[tail % cap].get()).write(x) };
+        inner.tail.0.store(tail + 1, Release);
+        Ok(())
+    }
+}
+
+impl<T: Send> Consumer<T> {
+    /// Takes the oldest item, or `None` if the queue is empty. Never blocks.
+    pub fn pop(&mut self) -> Option<T> {
+        let inner = &*self.inner;
+        let cap = inner.buf.len();
+        let head = inner.head.0.load(Relaxed);
+        let tail = inner.tail.0.load(""" + read_ord + """);
+        if head == tail {
+            return None;
+        }
+        // SAFETY: the slot at `head` was written before the producer published `tail`, and only this thread takes items.
+        let x = unsafe { (*inner.buf[head % cap].get()).assume_init_read() };
+        inner.head.0.store(head + 1, Release);
+        Some(x)
+    }
+}
+"""
+
+
+SPSC_SOLUTION = spsc_solution()
+
+SPSC_TEST_HEAD = """
+use std::sync::atomic::{AtomicUsize, Ordering::SeqCst};
+use std::sync::{Arc, Mutex};
+use std::collections::VecDeque;
+
+/// Counts how many of its kind are alive, so a leak or a double drop shows.
+#[derive(Debug)]
+struct Live(u32, Arc<AtomicUsize>);
+impl Live {
+    fn new(n: u32, c: &Arc<AtomicUsize>) -> Live {
+        c.fetch_add(1, SeqCst);
+        Live(n, c.clone())
+    }
+}
+impl Drop for Live {
+    fn drop(&mut self) {
+        self.1.fetch_sub(1, SeqCst);
+    }
+}
+"""
+
+SPSC_RANDOM = """
+#[test]
+fn random_operations_match_a_vecdeque() {
+    let mut rng = anneal_prelude::Rng::new(8505);
+    for _ in 0..300 {
+        let cap = rng.int(1, 8) as usize;
+        let (mut p, mut c) = channel::<u32>(cap);
+        let mut model: VecDeque<u32> = VecDeque::new();
+        let mut log = Vec::new();
+        for step in 0..rng.int(0, 60) as u32 {
+            if rng.bool() {
+                log.push(format!("push({step})"));
+                let want = if model.len() == cap { Err(step) } else { model.push_back(step); Ok(()) };
+                check!(format!("cap {cap}: {}", log.join(", ")), p.push(step), want);
+            } else {
+                log.push("pop".to_string());
+                check!(format!("cap {cap}: {}", log.join(", ")), c.pop(), model.pop_front());
+            }
+        }
+    }
+}
+"""
+
+P2.append(dict(
+    slug="spsc-ring-buffer", title="A lock-free ring between two threads", mode="write", level="hard", stage="lock-free",
+    tags=["SPSC", "ring buffer", "Acquire", "Release", "MaybeUninit", "UnsafeCell", "false sharing"],
+    teaches=["With one writer per counter, no compare-and-swap is needed: the producer owns `tail`, the consumer owns `head`, and each only reads the other's.",
+             "`Release` on the store that publishes a slot and `Acquire` on the load that sees it are what make the item's bytes visible.",
+             "Slots are `MaybeUninit`: only `head..tail` hold values, and `Drop` must drop exactly those.",
+             "Padding `head` and `tail` to separate cache lines keeps the two threads from fighting over one."],
+    statement="""
+        Write a single-producer, single-consumer ring buffer. `channel(cap)` returns a `Producer` and a `Consumer`,
+        each owned by one thread. The queue holds at most `cap` items.
+
+        - `push(x)` stores `x` or returns `Err(x)` if the queue is full. It never blocks.
+        - `pop()` takes the oldest item or returns `None` if the queue is empty. It never blocks.
+        - Items come out in the order they went in. Items still in the queue when both ends are gone are dropped,
+          once each.
+
+        The starter is a `Mutex<VecDeque>`. It is correct and the tests time it: moving a million items between two
+        threads must be at least 1.5 times faster with your ring.
+    """,
+    examples=[("channel(2): push(1), push(2), push(3)", "Ok, Ok, Err(3)"), ("then pop(), pop(), pop()", "Some(1), Some(2), None")],
+    constraints=["std only", "the ends are Send but not Clone", "T: Send, no other bounds"],
+    starter=SPSC_STARTER,
+    solution=SPSC_SOLUTION,
+    visible=[
+        SPSC_TEST_HEAD,
+        T("fifo", "push 1, 2, 3 then pop three", "got", "vec![Some(1), Some(2), Some(3), None]", setup="let (mut p, mut c) = channel(4);\nfor i in 1..=3 {\n    p.push(i).unwrap();\n}\nlet got: Vec<_> = (0..4).map(|_| c.pop()).collect();"),
+        T("full_gives_the_item_back", "channel(2): three pushes", "(a, b, d)", "(Ok(()), Ok(()), Err(3))", setup="let (mut p, _c) = channel(2);\nlet (a, b, d) = (p.push(1), p.push(2), p.push(3));"),
+        T("empty_pops_none", "pop on a new queue", "c.pop()", "None::<u8>", setup="let (_p, mut c) = channel(3);"),
+        T("wraps_around", "cap 3, 100 push-pop pairs", "(0..100).all(|i| p.push(i).is_ok() && c.pop() == Some(i))", "true", setup="let (mut p, mut c) = channel(3);"),
+        T("capacity_one", "cap 1: push, push, pop, push", "(p.push(1), p.push(2), c.pop(), p.push(3), c.pop())", "(Ok(()), Err(2), Some(1), Ok(()), Some(3))", setup="let (mut p, mut c) = channel(1);"),
+        """
+        #[test]
+        fn a_million_items_between_threads_beat_the_mutex() {
+            let cores = std::thread::available_parallelism().map_or(1, |n| n.get());
+            if cores < 2 {
+                println!("skipped: one core");
+                return;
+            }
+            fn mutex_run(n: u64) -> u64 {
+                let q = Arc::new(Mutex::new(VecDeque::with_capacity(1024)));
+                let prod = { let q = q.clone(); std::thread::spawn(move || { for i in 0..n { loop { let mut g = q.lock().unwrap(); if g.len() < 1024 { g.push_back(i); break; } drop(g); std::hint::spin_loop(); } } }) };
+                let mut sum = 0;
+                let mut got = 0;
+                while got < n { if let Some(x) = q.lock().unwrap().pop_front() { sum += x; got += 1; } else { std::hint::spin_loop(); } }
+                prod.join().unwrap();
+                sum
+            }
+            fn ring_run(n: u64) -> u64 {
+                let (mut p, mut c) = channel(1024);
+                let prod = std::thread::spawn(move || { for i in 0..n { while p.push(i).is_err() { std::hint::spin_loop(); } } });
+                let mut sum = 0;
+                let mut got = 0;
+                while got < n { if let Some(x) = c.pop() { sum += x; got += 1; } else { std::hint::spin_loop(); } }
+                prod.join().unwrap();
+                sum
+            }
+            check!("both move the same items", ring_run(1000), mutex_run(1000));
+            anneal_prelude::assert_faster("1M items between two threads", 1.5, 5, || mutex_run(1_000_000), || ring_run(1_000_000));
+        }
+        """,
+    ],
+    hidden=[
+        SPSC_TEST_HEAD,
+        T("items_left_in_the_queue_are_dropped_once", "5 pushed, 2 popped and dropped, then both ends dropped", "live.load(SeqCst)", "0",
+          setup="let live = Arc::new(AtomicUsize::new(0));\n{\n    let (mut p, mut c) = channel(8);\n    for i in 0..5 {\n        p.push(Live::new(i, &live)).unwrap();\n    }\n    drop(c.pop());\n    drop(c.pop());\n}"),
+        T("a_rejected_item_is_not_leaked", "push into a full queue, drop the returned item", "live.load(SeqCst)", "0",
+          setup="let live = Arc::new(AtomicUsize::new(0));\n{\n    let (mut p, _c) = channel(1);\n    p.push(Live::new(1, &live)).unwrap();\n    let back = p.push(Live::new(2, &live));\n    assert!(back.is_err());\n}"),
+        T("wrapped_items_are_dropped_once", "cap 3 wrapped around, 2 left inside", "live.load(SeqCst)", "0",
+          setup="let live = Arc::new(AtomicUsize::new(0));\n{\n    let (mut p, mut c) = channel(3);\n    for i in 0..7 {\n        p.push(Live::new(i, &live)).unwrap();\n        if i >= 1 {\n            drop(c.pop());\n        }\n    }\n}"),
+        T("an_empty_queue_drops_nothing", "a new queue dropped", "live.load(SeqCst)", "0", setup="let live = Arc::new(AtomicUsize::new(0));\n{\n    let _q = channel::<Live>(4);\n}"),
+        T("items_keep_their_values", "Live values survive the trip", "got", "vec![10, 11, 12]",
+          setup="let live = Arc::new(AtomicUsize::new(0));\nlet (mut p, mut c) = channel(4);\nfor i in 10..13 {\n    p.push(Live::new(i, &live)).unwrap();\n}\nlet got: Vec<u32> = (0..3).map(|_| c.pop().unwrap().0).collect();"),
+        T("zero_sized_items", "channel::<()>(2)", "(p.push(()), p.push(()), p.push(()), c.pop(), c.pop(), c.pop())", "(Ok(()), Ok(()), Err(()), Some(()), Some(()), None)", setup="let (mut p, mut c) = channel(2);"),
+        T("the_ends_move_to_other_threads", "send both ends away and back", "got", "vec![1, 2]",
+          setup="let (mut p, mut c) = channel(2);\nstd::thread::spawn(move || {\n    p.push(1).unwrap();\n    p.push(2).unwrap();\n})\n.join()\n.unwrap();\nlet got = std::thread::spawn(move || vec![c.pop().unwrap(), c.pop().unwrap()]).join().unwrap();"),
+        """
+        #[test]
+        fn two_million_items_arrive_in_order_across_threads() {
+            let (mut p, mut c) = channel(64);
+            let prod = std::thread::spawn(move || {
+                for i in 0..2_000_000u64 {
+                    while p.push(i).is_err() {
+                        std::hint::spin_loop();
+                    }
+                }
+            });
+            let mut next = 0u64;
+            while next < 2_000_000 {
+                if let Some(x) = c.pop() {
+                    assert_eq!(x, next, "items must arrive in order");
+                    next += 1;
+                } else {
+                    std::hint::spin_loop();
+                }
+            }
+            prod.join().unwrap();
+            check!("2M items through a ring of 64, in order", next, 2_000_000);
+        }
+        """,
+        SPSC_RANDOM,
+    ],
+    hints=[("approach", "Two counters that only ever grow: `tail` counts pushes and `head` counts pops. The queue is full when `tail - head == cap`, empty when they are equal, and a slot's index is its count modulo `cap`."),
+           ("rust", "`Box<[UnsafeCell<MaybeUninit<T>>]>` for the slots. The producer loads its own `tail` with `Relaxed`, the consumer's `head` with `Acquire`, writes the slot, then stores `tail + 1` with `Release`. The consumer mirrors it. `unsafe impl Sync for Inner<T>`, and `Drop` drops `head..tail`."),
+           ("edge case", "`Drop for Inner` runs when the last end goes, and the queue may be wrapped: slot `i % cap` for `i` in `head..tail`. Dropping every slot drops uninitialised memory. Put `head` and `tail` on separate cache lines.")],
+    notes=("""A ring with one writer per counter needs no atomic read-modify-write. The producer is the only thread that stores `tail`, the consumer the only one that stores `head`, and each reads the other's counter to know how much room or work there is. The `Release` store of `tail` publishes the item written just before it, and the consumer's `Acquire` load of `tail` makes that write visible. The same pair, in the other direction, hands a freed slot back.
+
+This is the shape of an `io_uring` submission queue and of `crossbeam`'s and `rtrb`'s SPSC queues. The usual refinements are caching the other side's counter to avoid reading its cache line on every call, and rounding the capacity to a power of two so that the modulo is a mask. Miri checks the ordering; a native test cannot see a missing `Acquire` on x86-64.""", "O(1) per operation", "O(cap)"),
+    follow_up="Each `push` loads `head`, a line the consumer writes. How would you avoid that load on most calls, and when is the cached value stale?",
+    source="io_uring SQ/CQ rings, rtrb, crossbeam's ArrayQueue, Linux kfifo",
+    related=["C3", "F2"],
+    perf=dict(release=True),
+    wrong=dict(
+        usable_capacity_is_one_less=spsc_solution(full_at="cap - 1"),
+        drops_every_slot=spsc_solution(drop_range="0..cap"),
+        forgets_to_drop_the_rest=spsc_solution(drop_range="0..head.min(0)"),
+    ),
+))
+
 STAGES = [
     ("contention", "Contention", "medium"),
+    ("waiting", "Waiting", "medium"),
+    ("lock-free", "Lock-free", "hard"),
 ]
+
+P.extend(P2)
 
 for p in P:
     if p.get("mode", "write") == "write":

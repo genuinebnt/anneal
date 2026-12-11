@@ -1141,7 +1141,163 @@ P.append(dict(
     related=["F4", "F5", "S4"],
 ))
 
-STAGES = [("sketches-and-rings", "Sketches and rings", "medium"), ("tables", "Build a table", "hard")]
+# ---------------------------------------------------------------- easy: a hasher for u32 keys
+
+HASHER_HEAD = """
+use std::collections::HashMap;
+use std::hash::{BuildHasherDefault, Hasher};
+"""
+
+
+def hasher_source(write_u32, finish, write_body="for &b in bytes {\n            self.state = (self.state.rotate_left(5) ^ b as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15);\n        }"):
+    return HASHER_HEAD + """
+/// A hasher for maps keyed by `u32`. `HashMap` calls `write_u32` once per key, then `finish`.
+#[derive(Default)]
+pub struct U32Hasher {
+    state: u64,
+}
+
+impl Hasher for U32Hasher {
+    fn write(&mut self, bytes: &[u8]) {
+        """ + write_body + """
+    }
+
+    fn write_u32(&mut self, n: u32) {
+        """ + write_u32 + """
+    }
+
+    fn finish(&self) -> u64 {
+        """ + finish + """
+    }
+}
+
+/// A `HashMap` with `u32` keys that uses it.
+pub type FastMap<V> = HashMap<u32, V, BuildHasherDefault<U32Hasher>>;
+"""
+
+
+HASHER_STARTER = hasher_source("self.state = n as u64;", "self.state")
+HASHER_SOLUTION = hasher_source("self.state = (n as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15);", "self.state.rotate_left(26)")
+
+HASHER_TEST_HEAD = """
+use std::collections::{HashMap, HashSet};
+use std::hash::{BuildHasher, BuildHasherDefault, Hasher};
+
+#[allow(dead_code)]
+fn hash(n: u32) -> u64 {
+    BuildHasherDefault::<U32Hasher>::default().hash_one(n)
+}
+"""
+
+HASHER_RANDOM = """
+#[test]
+fn random_operations_match_the_std_map() {
+    let mut rng = anneal_prelude::Rng::new(9101);
+    for _ in 0..200 {
+        let mut fast: FastMap<u32> = FastMap::default();
+        let mut model: HashMap<u32, u32> = HashMap::new();
+        let mut log = Vec::new();
+        for _ in 0..rng.int(0, 40) {
+            let k = *rng.pick(&[0u32, 1, 2, 4096, 8192, 1 << 20, u32::MAX, 7, 123_456]);
+            let v = rng.int(0, 99) as u32;
+            if rng.bool() {
+                log.push(format!("insert({k}, {v})"));
+                check!(log.join(", "), fast.insert(k, v), model.insert(k, v));
+            } else {
+                log.push(format!("remove({k})"));
+                check!(log.join(", "), fast.remove(&k), model.remove(&k));
+            }
+            check!(format!("len after {}", log.join(", ")), (fast.len(), fast.get(&k).copied()), (model.len(), model.get(&k).copied()));
+        }
+    }
+}
+"""
+
+P.append(dict(
+    slug="hasher-for-u32-keys", title="A fast hasher that survives strided keys", mode="write", level="easy", stage="hashing",
+    tags=["Hasher", "BuildHasherDefault", "FxHash", "hashbrown", "hash quality", "HashDoS"],
+    teaches=["SipHash is slow for small keys because it defends against attackers; for trusted `u32` keys a multiply and a fold is enough.",
+             "An identity hash is the fastest and the worst: hashbrown uses the low bits to pick a slot and the top 7 bits as a tag, so keys that differ only in high bits all collide.",
+             "A multiply moves entropy up, not down. The fold (a rotate or a shift-xor) brings it back to the low bits the table reads.",
+             "Hash quality is checkable: count distinct low bits and distinct tags over a strided key set."],
+    statement="""
+        `FastMap<V>` is a `HashMap` keyed by `u32` that should hash faster than the default SipHash. Implement
+        `U32Hasher`: `write_u32` and `finish` (and `write` for other types).
+
+        The starter hashes a key to itself. That is fast and works for `0..n`, and it is a trap: a table takes its
+        slot from the low bits of the hash and a tag from the top 7 bits, so keys like `i * 4096` (a page offset,
+        a bitmask, an aligned id) all land in one slot and the table becomes a linked list.
+
+        Your hash must spread strided keys: for the 20,000 keys `i << 12`, at least 14,000 distinct values in the low
+        16 bits, and at least 120 of the 128 possible top-7-bit tags. It must also be at least 1.5 times faster than
+        the default hasher on random keys.
+    """,
+    examples=[("hash(1) != hash(2)", "true"), ("distinct low 16 bits over keys i << 12, i < 20000", "at least 14000")],
+    constraints=["std only", "U32Hasher: Default", "keys are u32"],
+    starter=HASHER_STARTER,
+    solution=HASHER_SOLUTION,
+    visible=[
+        HASHER_TEST_HEAD,
+        T("it_is_a_map", "insert 1, 2; get both", "(m.get(&1), m.get(&2), m.get(&3), m.len())", "(Some(&\"a\"), Some(&\"b\"), None, 2)", setup="let mut m: FastMap<&str> = FastMap::default();\nm.insert(1, \"a\");\nm.insert(2, \"b\");"),
+        T("equal_keys_hash_equal", "hash(42) twice", "hash(42) == hash(42)", "true"),
+        T("small_keys_do_not_collide", "keys 0..100000", "(0..100_000u32).map(hash).collect::<HashSet<_>>().len()", "100_000"),
+        T("strided_keys_spread_over_the_low_bits", "keys i << 12, i < 20000: distinct hash & 0xFFFF", "(0..20_000u32).map(|i| hash(i << 12) & 0xFFFF).collect::<HashSet<_>>().len() >= 14_000", "true"),
+        T("strided_keys_spread_over_the_tags", "keys i << 12: distinct hash >> 57", "(0..20_000u32).map(|i| hash(i << 12) >> 57).collect::<HashSet<_>>().len() >= 120", "true"),
+        """
+        #[test]
+        fn faster_than_siphash_on_random_keys() {
+            let mut rng = anneal_prelude::Rng::new(9100);
+            let keys: Vec<u32> = (0..200_000).map(|_| rng.int(0, u32::MAX as i64) as u32).collect();
+            let run_std = || {
+                let mut m: HashMap<u32, u32> = HashMap::with_capacity(keys.len());
+                for &k in &keys {
+                    m.insert(k, k);
+                }
+                keys.iter().filter(|k| m.contains_key(k)).count()
+            };
+            let run_fast = || {
+                let mut m: FastMap<u32> = FastMap::with_capacity_and_hasher(keys.len(), Default::default());
+                for &k in &keys {
+                    m.insert(k, k);
+                }
+                keys.iter().filter(|k| m.contains_key(k)).count()
+            };
+            check!("same answer", run_fast(), run_std());
+            anneal_prelude::assert_faster("200k inserts and 200k lookups of random u32", 1.5, 7, run_std, run_fast);
+        }
+        """,
+    ],
+    hidden=[
+        HASHER_TEST_HEAD,
+        T("zero_and_max_work", "keys 0 and u32::MAX", "(m.get(&0), m.get(&u32::MAX))", "(Some(&1), Some(&2))", setup="let mut m: FastMap<u32> = FastMap::default();\nm.insert(0, 1);\nm.insert(u32::MAX, 2);"),
+        T("powers_of_two_spread", "keys 1 << k for k in 0..32 are all different", "(0..32).map(|k| hash(1u32 << k)).collect::<HashSet<_>>().len()", "32"),
+        T("high_bit_keys_spread", "keys i << 16, i < 65536: distinct hash & 0xFFFF", "(0..65_536u32).map(|i| hash(i << 16) & 0xFFFF).collect::<HashSet<_>>().len() >= 40_000", "true"),
+        T("multiples_of_a_million_spread", "keys 1_000_000 * i, i < 4000", "(0..4000u32).map(|i| hash(i * 1_000_000) & 0xFFF).collect::<HashSet<_>>().len() >= 2000", "true"),
+        T("a_page_aligned_map_stays_fast", "inserting 20,000 keys i << 12 takes under 4 times the time of keys i",
+          "slow < fast * 4", "true", setup="let strided = |m: &mut FastMap<u32>| (0..20_000u32).for_each(|i| { m.insert(i << 12, i); });\nlet plain = |m: &mut FastMap<u32>| (0..20_000u32).for_each(|i| { m.insert(i, i); });\nlet fast = anneal_prelude::median_time(9, || plain(&mut FastMap::default())).max(std::time::Duration::from_micros(50));\nlet slow = anneal_prelude::median_time(9, || strided(&mut FastMap::default()));"),
+        T("write_handles_other_types", "a (u32, u32) key through write()", "m.get(&(1, 2))", "Some(&5)",
+          setup="let mut m: HashMap<(u32, u32), u32, BuildHasherDefault<U32Hasher>> = HashMap::default();\nm.insert((1, 2), 5);\nm.insert((2, 1), 6);"),
+        T("finish_does_not_change_the_state", "finish twice", "h.finish() == h.finish()", "true", setup="let mut h = U32Hasher::default();\nh.write_u32(9);"),
+        HASHER_RANDOM,
+    ],
+    hints=[("approach", "A hash table reads the low bits of the hash to find a slot and the top 7 bits for a quick check. You need both ends of the 64-bit result to depend on every bit of the key."),
+           ("rust", "`write_u32`: multiply by an odd 64-bit constant with entropy in every byte, such as `0x9E37_79B9_7F4A_7C15`. `finish`: `rotate_left(26)` (or `x ^ (x >> 32)`) so the high bits of the product reach the low bits."),
+           ("edge case", "A multiply alone fixes the top bits and leaves the low bits as bad as the key's: `i << 12` times an odd number still ends in twelve zero bits. That is the trap in `multiply_only`.")],
+    notes=("""rustc uses `FxHash` for its internal maps for the reason this problem shows: a hash of a small integer does not need to resist an attacker, only to spread. The original Fx multiplies and keeps the top bits as they are, which is fine for hashbrown only because newer versions of `rustc-hash` rotate the result. The multiply spreads low bits upward; a rotate or xor-shift sends them back down to where the table looks.
+
+`std`'s default is SipHash-1-3 with a random key, so a hostile client cannot choose keys that collide. Use a fast hasher only where keys are not attacker-controlled: ids you assigned, offsets, hashes you computed.""", "O(1) per key", "O(1)"),
+    follow_up="You switch a public API's map to this hasher because it benchmarked 2x faster. What attack becomes possible, and how would you keep the speed and close it?",
+    source="rustc-hash, nohash-hasher, hashbrown's control bytes",
+    related=["F5", "S4"],
+    perf=dict(release=True),
+    wrong=dict(
+        identity=HASHER_STARTER,
+        multiply_only=hasher_source("self.state = (n as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15);", "self.state"),
+        constant=hasher_source("self.state = 0;", "0"),
+    ),
+))
+
+STAGES = [("hashing", "Hashing", "easy"), ("sketches-and-rings", "Sketches and rings", "medium"), ("tables", "Build a table", "hard")]
 
 if __name__ == "__main__":
     n = write_track("f4-hashing-structures", "F4", "Hashing & purpose-built structures", "F", "sde3", 4,
