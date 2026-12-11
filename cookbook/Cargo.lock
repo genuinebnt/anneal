@@ -437,6 +437,13 @@ name = "cb-api-gateway-service-discovery"
 version = "0.1.0"
 
 [[package]]
+name = "cb-asm-reading"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
 name = "cb-asof-joins-gap-filling"
 version = "0.1.0"
 
