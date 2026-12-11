@@ -2,7 +2,7 @@
 
 Source: https://15445.courses.cs.cmu.edu/fall2025/schedule.html (lecture list read from the course site on 2026-11-25)
 
-Coverage: 55 of 55 recipe slots exist.
+Coverage: 57 of 57 recipe slots exist.
 
 | Lecture / topic | Recipes |
 |---|---|
@@ -13,7 +13,7 @@ Coverage: 55 of 55 recipe slots exist.
 | 05 Database Storage II (log-structured, tuple layout) | [`mini_kv_store`](../crates/cb-mini-kv-store/) ✅<br>[`lsm_compaction_strategies`](../crates/cb-lsm-compaction-strategies/) ✅ |
 | 06 Storage Models & Compression | [`columnar_encodings`](../crates/cb-columnar-encodings/) ✅<br>[`storage_models_nsm_dsm_pax`](../crates/cb-storage-models-nsm-dsm-pax/) ✅<br>[`parquet_arrow_format`](../crates/cb-parquet-arrow-format/) ✅ |
 | 07 Hash Tables | [`open_addressing_map`](../examples/data_structures/open_addressing_map.rs) ✅<br>[`cuckoo_hashing`](../examples/data_structures/cuckoo_hashing.rs) ✅<br>[`hash_and_bitmap_indexes`](../crates/cb-hash-and-bitmap-indexes/) ✅<br>[`hash_functions`](../examples/data_structures/hash_functions.rs) ✅ |
-| 08 Indexes & Filters I (B+tree, tries, skip lists) | [`bplus_tree`](../examples/data_structures/bplus_tree.rs) ✅<br>[`trie_radix`](../examples/data_structures/trie_radix.rs) ✅<br>[`skiplist`](../examples/data_structures/skiplist.rs) ✅<br>[`btree_bulk_load_prefix_compression`](../examples/data_structures/btree_bulk_load_prefix_compression.rs) ✅<br>[`disk_btree_on_buffer_pool`](../crates/cb-disk-btree-on-buffer-pool/) ✅ |
+| 08 Indexes & Filters I (B+tree, tries, skip lists) | [`bplus_tree`](../examples/data_structures/bplus_tree.rs) ✅<br>[`trie_radix`](../examples/data_structures/trie_radix.rs) ✅<br>[`skiplist`](../examples/data_structures/skiplist.rs) ✅<br>[`btree_bulk_load_prefix_compression`](../examples/data_structures/btree_bulk_load_prefix_compression.rs) ✅<br>[`disk_btree_on_buffer_pool`](../crates/cb-disk-btree-on-buffer-pool/) ✅<br>[`cow_btree`](../crates/cb-cow-btree/) ✅ |
 | 09 Indexes & Filters II (filters, bitmaps, ART) | [`bloom_filter`](../examples/search_vectors/bloom_filter.rs) ✅<br>[`cuckoo_hashing`](../examples/data_structures/cuckoo_hashing.rs) ✅<br>[`bitset_rank_select_roaring`](../examples/data_structures/bitset_rank_select_roaring.rs) ✅<br>[`adaptive_radix_tree`](../examples/data_structures/adaptive_radix_tree.rs) ✅ |
 | 10 Index Concurrency Control (latches, crabbing) | [`optimistic_lock_coupling_btree`](../examples/data_structures/optimistic_lock_coupling_btree.rs) ✅<br>[`bw_tree_latch_free`](../crates/cb-bw-tree-latch-free/) ✅ |
 | 11 Sorting & Aggregation Algorithms | [`sorting_networks_external_sort`](../examples/algorithms/sorting_networks_external_sort.rs) ✅<br>[`external_sort_hash_aggregation`](../examples/database/external_sort_hash_aggregation.rs) ✅ |
@@ -24,7 +24,7 @@ Coverage: 55 of 55 recipe slots exist.
 | 17 Concurrency Control Theory | [`transaction_theory_serializability`](../examples/database/transaction_theory_serializability.rs) ✅ |
 | 18 Two-Phase Locking | [`lock_manager_deadlock`](../examples/database/lock_manager_deadlock.rs) ✅ |
 | 19 Timestamp Ordering Concurrency Control | [`timestamp_ordering_occ`](../examples/database/timestamp_ordering_occ.rs) ✅ |
-| 20 Multi-Version Concurrency Control | [`mvcc_snapshot_isolation`](../examples/database/mvcc_snapshot_isolation.rs) ✅<br>[`mvcc_version_storage_gc`](../crates/cb-mvcc-version-storage-gc/) ✅<br>[`ssi_serializable_snapshot_isolation`](../crates/cb-ssi-serializable-snapshot-isolation/) ✅ |
+| 20 Multi-Version Concurrency Control | [`mvcc_snapshot_isolation`](../examples/database/mvcc_snapshot_isolation.rs) ✅<br>[`mvcc_version_storage_gc`](../crates/cb-mvcc-version-storage-gc/) ✅<br>[`heap_vacuum_toast_hot`](../crates/cb-heap-vacuum-toast-hot/) ✅<br>[`ssi_serializable_snapshot_isolation`](../crates/cb-ssi-serializable-snapshot-isolation/) ✅ |
 | 21 Database Logging | [`wal_append_log`](../examples/os_and_storage/wal_append_log.rs) ✅<br>[`logging_schemes_group_commit`](../crates/cb-logging-schemes-group-commit/) ✅ |
 | 22 Database Recovery | [`aries_recovery`](../examples/database/aries_recovery.rs) ✅<br>[`crash_consistency_fault_fs`](../crates/cb-crash-consistency-fault-fs/) ✅ |
 | 23-24 Distributed Database Systems I-II | [`two_phase_commit`](../crates/cb-two-phase-commit/) ✅<br>[`raft_consensus`](../crates/cb-raft-consensus/) ✅<br>[`raft_membership_snapshots_multiraft`](../crates/cb-raft-membership-snapshots-multiraft/) ✅<br>[`paxos_basic_and_multi`](../crates/cb-paxos-basic-and-multi/) ✅<br>[`quorum_replication_dynamo`](../examples/distributed/quorum_replication_dynamo.rs) ✅<br>[`distributed_query_shuffle_broadcast_join`](../examples/database/distributed_query_shuffle_broadcast_join.rs) ✅ |

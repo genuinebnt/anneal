@@ -590,6 +590,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-cow-btree"
+version = "0.1.0"
+
+[[package]]
 name = "cb-cps-closure-conversion-lambda-lifting"
 version = "0.1.0"
 
@@ -757,6 +761,10 @@ version = "0.1.0"
 
 [[package]]
 name = "cb-hash-and-bitmap-indexes"
+version = "0.1.0"
+
+[[package]]
+name = "cb-heap-vacuum-toast-hot"
 version = "0.1.0"
 
 [[package]]
@@ -999,6 +1007,13 @@ name = "cb-perf-measure"
 version = "0.1.0"
 dependencies = [
  "libc",
+]
+
+[[package]]
+name = "cb-pg-wire-frontend"
+version = "0.1.0"
+dependencies = [
+ "cb-tiny-sql-engine",
 ]
 
 [[package]]
