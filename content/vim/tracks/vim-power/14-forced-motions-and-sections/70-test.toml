@@ -1,0 +1,117 @@
+id = "vim-power/70"
+title = "Test: forced motions and sections"
+kind = "test"
+new_keys = []
+guided = 0
+why = """
+Every key from this section, no hints. Three stars or more marks the section as done.
+"""
+
+[[rep]]
+goal = "Delete the whole `if` block."
+start = """
+fn run(job: &Job) {
+    // BEGIN trace
+    trace(job);
+    // END trace
+    exec(job);
+    if job.retry {
+        requeue(job);
+    }
+}
+"""
+cursor = [7, 5]
+expect = """
+fn run(job: &Job) {
+    // BEGIN trace
+    trace(job);
+    // END trace
+    exec(job);
+    if job.retry {
+    }
+}
+"""
+par = 'dV%'
+
+[[rep]]
+goal = "Delete from this line through the `// END trace` line, whole lines."
+start = """
+fn run(job: &Job) {
+    // BEGIN trace
+    trace(job);
+    // END trace
+    exec(job);
+    if job.retry {
+        requeue(job);
+    }
+}
+"""
+cursor = [3, 5]
+expect = """
+fn run(job: &Job) {
+    // BEGIN trace
+    exec(job);
+    if job.retry {
+        requeue(job);
+    }
+}
+"""
+par = 'dV/ "END" <CR>'
+
+[[rep]]
+goal = "Delete the second sentence."
+start = """
+Jobs are queued in order. Each job runs in its own container. Nothing is shared between runs. Logs are kept for a week.
+"""
+cursor = [1, 30]
+expect = """
+Jobs are queued in order. Nothing is shared between runs. Logs are kept for a week.
+"""
+par = 'das'
+
+[[rep]]
+goal = "Jump to the opening brace of the next method."
+start = """
+impl Stack {
+    fn push(&mut self, x: u32) {
+        self.items.push(x);
+    }
+
+    fn pop(&mut self) -> Option<u32> {
+        if self.items.is_empty() {
+            return None;
+        }
+        self.items.pop()
+    }
+
+    fn peek(&self) -> Option<&u32> {
+        self.items.last()
+    }
+}
+"""
+cursor = [3, 9]
+target = [6, 38]
+par = ']m'
+
+[[rep]]
+goal = "The parser reports an error at byte 108. Put the cursor there."
+start = """
+{"id": 1, "name": "ada", "email": "ada@example.org", "plan": "pro"}
+{"id": 2, "name": "bob", "email": "bob@example.org", "plan": "free"}
+"""
+cursor = [1, 1]
+target = [2, 40]
+par = '108go'
+
+[[rep]]
+goal = "Replace the plan on each line with `team`, leaving the closing brace."
+start = """
+{"id": 1, "name": "ada", "email": "ada@example.org", "plan": "pro"}
+{"id": 2, "name": "bob", "email": "bob@example.org", "plan": "free"}
+"""
+cursor = [1, 1]
+expect = """
+{"id": 1, "name": "ada", "email": "ada@example.org", "plan": "team"}
+{"id": 2, "name": "bob", "email": "bob@example.org", "plan": "team"}
+"""
+par = '$ h ci" "team" <Esc> j $ h .'
