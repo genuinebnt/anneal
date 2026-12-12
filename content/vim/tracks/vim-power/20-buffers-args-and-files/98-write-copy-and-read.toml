@@ -1,0 +1,191 @@
+id = "vim-power/98"
+title = "Write, copy and read files"
+kind = "learn"
+new_keys = [":w name", ":saveas", ":r file", ":e!", ":wa"]
+guided = 2
+why = """
+`:w name` writes a copy and stays on the current file; `:saveas name` writes it and carries on in the new name, with the old one as the alternate. `:r file` reads another file's lines in below the cursor line. `:e!` reloads the file from disk and throws the unsaved changes away. `:update` writes only if the buffer changed, and `:wa` writes every changed buffer.
+"""
+
+[[rep]]
+goal = "Save this file under the new name `src/routes_v2.rs` and carry on in the copy. Ends: the window shows `src/routes_v2.rs` with the same text."
+file = "src/routes.rs"
+windows = ["set ve= noscb nocrb"]
+start = """
+pub async fn health() -> &'static str {
+    "ok"
+}
+
+pub async fn version() -> &'static str {
+    env!("CARGO_PKG_VERSION")
+}
+"""
+cursor = [1, 1]
+end_file = "src/routes_v2.rs"
+end_alternate = "src/routes.rs"
+par = ': "saveas src/routes_v2.rs" <CR>'
+
+[rep.expect_files]
+"src/routes.rs" = """
+pub async fn health() -> &'static str {
+    "ok"
+}
+
+pub async fn version() -> &'static str {
+    env!("CARGO_PKG_VERSION")
+}
+"""
+"src/routes_v2.rs" = """
+pub async fn health() -> &'static str {
+    "ok"
+}
+
+pub async fn version() -> &'static str {
+    env!("CARGO_PKG_VERSION")
+}
+"""
+
+[[rep]]
+goal = "Write a copy of this file to `src/lib.rs.bak`, then delete its first line here. The copy keeps the old text."
+file = "src/lib.rs"
+windows = ["set ve= noscb nocrb"]
+start = """
+pub mod config;
+pub use config::Config;
+
+pub fn app(config: Config) -> Router {
+    Router::new().with_state(config)
+}
+"""
+cursor = [1, 1]
+expect = """
+pub use config::Config;
+
+pub fn app(config: Config) -> Router {
+    Router::new().with_state(config)
+}
+"""
+end_file = "src/lib.rs"
+par = ': "w src/lib.rs.bak" <CR> dd'
+
+[rep.expect_files]
+"src/lib.rs.bak" = """
+pub mod config;
+pub use config::Config;
+
+pub fn app(config: Config) -> Router {
+    Router::new().with_state(config)
+}
+"""
+
+[[rep]]
+goal = "Read the lines of `snippets/header.txt` into this file, below line 1."
+file = "src/main.rs"
+windows = ["set ve= noscb nocrb"]
+start = """
+use anneal_api::{app, Config};
+
+#[tokio::main]
+async fn main() {
+    let config = Config::from_env();
+    serve(app(config)).await;
+}
+"""
+cursor = [1, 1]
+expect = """
+use anneal_api::{app, Config};
+// SPDX-License-Identifier: MIT
+// Copyright the anneal authors
+
+#[tokio::main]
+async fn main() {
+    let config = Config::from_env();
+    serve(app(config)).await;
+}
+"""
+par = ': "r snippets/header.txt" <CR>'
+
+[rep.files]
+"snippets/header.txt" = """
+// SPDX-License-Identifier: MIT
+// Copyright the anneal authors
+"""
+
+[[rep]]
+goal = "The last line was deleted by accident: reload the file from disk, throwing that away, then delete its first line."
+file = "src/lib.rs"
+windows = ["set ve= noscb nocrb", "normal! Gdd"]
+start = """
+pub mod config;
+pub use config::Config;
+
+pub fn app(config: Config) -> Router {
+    Router::new().with_state(config)
+}
+"""
+cursor = [1, 1]
+expect = """
+pub use config::Config;
+
+pub fn app(config: Config) -> Router {
+    Router::new().with_state(config)
+}
+"""
+end_file = "src/lib.rs"
+par = ': "e!" <CR> gg dd'
+
+[[rep]]
+goal = "Save a copy of this file as `docs/routes.txt`, then flip back to the original. Ends: the window shows `src/routes.rs`."
+file = "src/routes.rs"
+windows = ["set ve= noscb nocrb"]
+start = """
+pub async fn health() -> &'static str {
+    "ok"
+}
+
+pub async fn version() -> &'static str {
+    env!("CARGO_PKG_VERSION")
+}
+"""
+cursor = [1, 1]
+end_file = "src/routes.rs"
+end_alternate = "docs/routes.txt"
+par = ': "saveas docs/routes.txt" <CR> <C-^>'
+
+[rep.expect_files]
+"docs/routes.txt" = """
+pub async fn health() -> &'static str {
+    "ok"
+}
+
+pub async fn version() -> &'static str {
+    env!("CARGO_PKG_VERSION")
+}
+"""
+
+[[rep]]
+goal = "Read `docs/todo.md` into the end of this file, below its last line."
+file = "docs/api.md"
+windows = ["set ve= noscb nocrb"]
+start = """
+# API
+
+## Routes
+"""
+cursor = [1, 1]
+expect = """
+# API
+
+## Routes
+- write the migration
+- add the index
+- tag the release
+"""
+par = 'G : "r docs/todo.md" <CR>'
+
+[rep.files]
+"docs/todo.md" = """
+- write the migration
+- add the index
+- tag the release
+"""

@@ -1,0 +1,109 @@
+id = "vim-power/90"
+title = "Test: editing past the text"
+kind = "test"
+new_keys = []
+why = """
+Every key from this section, no hints. Three stars or more marks the section as done.
+"""
+
+[[rep]]
+goal = "Add `# port` after the three services, starting at column 20."
+start = """
+services:
+  api: 8080
+  web: 3000
+  db: 5432
+"""
+cursor = [2, 1]
+expect = """
+services:
+  api: 8080        # port
+  web: 3000        # port
+  db: 5432         # port
+"""
+par = ': "set ve=all" <CR> 20| i "# port" <Esc> j 20| . j 20| .'
+
+[[rep]]
+goal = "Draw a `|` at column 18 on all four lines."
+start = """
+cpu
+memory
+disk
+network
+"""
+cursor = [1, 1]
+expect = """
+cpu              |
+memory           |
+disk             |
+network          |
+"""
+par = ': "set ve=all" <CR> 18| r| j 18| . j 18| . j 18| .'
+
+[[rep]]
+goal = "Set the owner column (columns 12 to 15) to `none` on every row below the header, short rows too."
+start = """
+task       owner
+lint       kim
+test       lee
+ship
+docs
+"""
+cursor = [1, 12]
+expect = """
+task       owner
+lint       none
+test       none
+ship       none
+docs       none
+"""
+par = ': "set ve=block" <CR> j <C-v> 3j 3l c "none" <Esc>'
+
+[[rep]]
+goal = "Put `// ok` two spaces after the longest line, in one column down all four lines."
+start = """
+const total = items.reduce((a, b) => a + b, 0);
+const n = 3;
+const label = "x";
+const ok = true;
+"""
+cursor = [1, 1]
+expect = """
+const total = items.reduce((a, b) => a + b, 0);  // ok
+const n = 3;                                     // ok
+const label = "x";                               // ok
+const ok = true;                                 // ok
+"""
+par = 'g_ <C-v> 3j A "  // ok" <Esc>'
+
+[[rep]]
+goal = "Delete columns 5 to 7 from all four rows, the short last row too."
+start = """
+id  aaa  rest
+1   bbb  more
+22  ccc  here
+3
+"""
+cursor = [1, 5]
+expect = """
+id    rest
+1     more
+22    here
+3
+"""
+par = ': "set ve=block" <CR> <C-v> 3j 2l d'
+
+[[rep]]
+goal = "Write `TODO` at column 12 of the empty line 2, then turn virtual editing off again."
+start = """
+## notes
+
+## links
+"""
+cursor = [2, 1]
+expect = """
+## notes
+           TODO
+## links
+"""
+par = ': "set ve=all" <CR> 12| i "TODO" <Esc> : "set ve=" <CR>'

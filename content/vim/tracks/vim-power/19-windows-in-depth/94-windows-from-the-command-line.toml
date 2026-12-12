@@ -1,0 +1,430 @@
+id = "vim-power/94"
+title = "Windows from the command line"
+kind = "learn"
+new_keys = [":sp file", ":vs file", ":only", ":windo", ":set scb"]
+guided = 2
+why = """
+`:sp file` and `:vs file` open a file in a new window (the new one is current), `:only` closes every other window, and `:windo cmd` runs an Ex command in each window, so `:windo %s/old/new/ge` edits every file you can see; it leaves you in the last window. `:windo set scb` ties the scrolling of the windows together and `:windo set crb` their cursors. Switch them off with `:windo set noscb nocrb`.
+"""
+
+[[rep]]
+goal = "Open `src/routes.rs` in a new window on the left. Ends: routes on the left, lib on the right, the cursor in the left window."
+file = "src/lib.rs"
+windows = ["set ve= noscb nocrb"]
+start = """
+pub mod routes;
+pub mod config;
+
+pub fn app() -> Router {
+    Router::new().route("/health", get(routes::health))
+}
+"""
+cursor = [4, 5]
+target = [1, 1]
+end_file = "src/routes.rs"
+layout = ["row", ["src/routes.rs", "src/lib.rs"]]
+end_window = 1
+par = ': "vs src/routes.rs" <CR>'
+
+[rep.files]
+"src/routes.rs" = """
+pub async fn health() -> &'static str {
+    "ok"
+}
+
+pub async fn version() -> &'static str {
+    env!("CARGO_PKG_VERSION")
+}
+"""
+
+[[rep]]
+goal = "Open `tests/health.rs` in a window above, copy its first line and paste it below the last line of this file. Ends: the cursor in this file's window, on the pasted line."
+file = "src/lib.rs"
+windows = ["set ve= noscb nocrb"]
+start = """
+pub mod routes;
+pub mod config;
+
+pub fn app() -> Router {
+    Router::new().route("/health", get(routes::health))
+}
+"""
+cursor = [1, 1]
+expect = """
+pub mod routes;
+pub mod config;
+
+pub fn app() -> Router {
+    Router::new().route("/health", get(routes::health))
+}
+#[tokio::test]
+"""
+end_file = "src/lib.rs"
+layout = ["col", ["tests/health.rs", "src/lib.rs"]]
+end_window = 2
+par = ': "sp tests/health.rs" <CR> yy <C-w>j G p'
+
+[rep.files]
+"tests/health.rs" = """
+#[tokio::test]
+async fn health_is_ok() {
+    let res = get("/health").await;
+    assert_eq!(res.status(), 200);
+}
+"""
+
+[[rep]]
+goal = "Three windows are open and you are in the top-left one. Close the other two. Ends: only `tests/health.rs`."
+file = "src/lib.rs"
+windows = ["set ve= noscb nocrb", "vsplit src/routes.rs", "split tests/health.rs"]
+start = """
+pub mod routes;
+pub mod config;
+
+pub fn app() -> Router {
+    Router::new().route("/health", get(routes::health))
+}
+"""
+cursor = [1, 1]
+target = [1, 1]
+end_file = "tests/health.rs"
+layout = "tests/health.rs"
+par = ': "only" <CR>'
+
+[rep.files]
+"src/routes.rs" = """
+pub async fn health() -> &'static str {
+    "ok"
+}
+
+pub async fn version() -> &'static str {
+    env!("CARGO_PKG_VERSION")
+}
+"""
+"tests/health.rs" = """
+#[tokio::test]
+async fn health_is_ok() {
+    let res = get("/health").await;
+    assert_eq!(res.status(), 200);
+}
+"""
+
+[[rep]]
+goal = "Rename `health` to `ready` in both files shown, everywhere (in each file, every match)."
+file = "src/lib.rs"
+windows = ["set ve= noscb nocrb", "vsplit src/routes.rs"]
+start = """
+pub mod routes;
+pub mod config;
+
+pub fn app() -> Router {
+    Router::new().route("/health", get(routes::health))
+}
+"""
+cursor = [1, 1]
+expect = """
+pub mod routes;
+pub mod config;
+
+pub fn app() -> Router {
+    Router::new().route("/ready", get(routes::ready))
+}
+"""
+layout = ["row", ["src/routes.rs", "src/lib.rs"]]
+par = ': "windo %s/health/ready/ge" <CR>'
+
+[rep.files]
+"src/routes.rs" = """
+pub async fn health() -> &'static str {
+    "ok"
+}
+
+pub async fn version() -> &'static str {
+    env!("CARGO_PKG_VERSION")
+}
+"""
+
+[rep.expect_files]
+"src/routes.rs" = """
+pub async fn ready() -> &'static str {
+    "ok"
+}
+
+pub async fn version() -> &'static str {
+    env!("CARGO_PKG_VERSION")
+}
+"""
+
+[[rep]]
+goal = "Tie the scrolling of both windows together, scroll 20 lines, and end in the left window. Ends: the left window has line 21 at the top."
+file = "docs/steps.txt"
+windows = ["set ve= noscb nocrb", "vsplit docs/done.txt"]
+start = """
+ 1. parse the manifest
+ 2. load the lesson
+ 3. check the ids
+ 4. write the index
+ 5. build the map
+ 6. sort by title
+ 7. drop the drafts
+ 8. count the reps
+ 9. find the tests
+10. link the next
+11. link the prev
+12. render the intro
+13. render the body
+14. render the tail
+15. check the links
+16. check the code
+17. run the lint
+18. run the tests
+19. bundle the css
+20. bundle the js
+21. hash the assets
+22. write the html
+23. write the feed
+24. write the sitemap
+25. compress it
+26. upload it
+27. purge the cache
+28. ping the search
+29. tag the build
+30. post the notes
+31. parse the manifest
+32. load the lesson
+33. check the ids
+34. write the index
+35. build the map
+36. sort by title
+37. drop the drafts
+38. count the reps
+39. find the tests
+40. link the next
+41. link the prev
+42. render the intro
+43. render the body
+44. render the tail
+45. check the links
+46. check the code
+47. run the lint
+48. run the tests
+49. bundle the css
+50. bundle the js
+51. hash the assets
+52. write the html
+53. write the feed
+54. write the sitemap
+55. compress it
+56. upload it
+57. purge the cache
+58. ping the search
+59. tag the build
+60. post the notes
+"""
+cursor = [1, 1]
+end_file = "docs/done.txt"
+layout = ["row", ["docs/done.txt", "docs/steps.txt"]]
+end_window = 1
+top_line = 21
+par = ': "windo set scb" <CR> 20<C-e> <C-w>h'
+
+[rep.files]
+"docs/done.txt" = """
+ 1. step one done
+ 2. step two done
+ 3. step three done
+ 4. step four done
+ 5. step five done
+ 6. step six done
+ 7. step one done
+ 8. step two done
+ 9. step three done
+10. step four done
+11. step five done
+12. step six done
+13. step one done
+14. step two done
+15. step three done
+16. step four done
+17. step five done
+18. step six done
+19. step one done
+20. step two done
+21. step three done
+22. step four done
+23. step five done
+24. step six done
+25. step one done
+26. step two done
+27. step three done
+28. step four done
+29. step five done
+30. step six done
+31. step one done
+32. step two done
+33. step three done
+34. step four done
+35. step five done
+36. step six done
+37. step one done
+38. step two done
+39. step three done
+40. step four done
+41. step five done
+42. step six done
+43. step one done
+44. step two done
+45. step three done
+46. step four done
+47. step five done
+48. step six done
+49. step one done
+50. step two done
+51. step three done
+52. step four done
+53. step five done
+54. step six done
+55. step one done
+56. step two done
+57. step three done
+58. step four done
+59. step five done
+60. step six done
+"""
+
+[[rep]]
+goal = "Tie the cursors of both windows together, go 7 lines down, and end in the left window on line 8."
+file = "docs/steps.txt"
+windows = ["set ve= noscb nocrb", "vsplit docs/done.txt"]
+start = """
+ 1. parse the manifest
+ 2. load the lesson
+ 3. check the ids
+ 4. write the index
+ 5. build the map
+ 6. sort by title
+ 7. drop the drafts
+ 8. count the reps
+ 9. find the tests
+10. link the next
+11. link the prev
+12. render the intro
+13. render the body
+14. render the tail
+15. check the links
+16. check the code
+17. run the lint
+18. run the tests
+19. bundle the css
+20. bundle the js
+21. hash the assets
+22. write the html
+23. write the feed
+24. write the sitemap
+25. compress it
+26. upload it
+27. purge the cache
+28. ping the search
+29. tag the build
+30. post the notes
+31. parse the manifest
+32. load the lesson
+33. check the ids
+34. write the index
+35. build the map
+36. sort by title
+37. drop the drafts
+38. count the reps
+39. find the tests
+40. link the next
+41. link the prev
+42. render the intro
+43. render the body
+44. render the tail
+45. check the links
+46. check the code
+47. run the lint
+48. run the tests
+49. bundle the css
+50. bundle the js
+51. hash the assets
+52. write the html
+53. write the feed
+54. write the sitemap
+55. compress it
+56. upload it
+57. purge the cache
+58. ping the search
+59. tag the build
+60. post the notes
+"""
+cursor = [1, 1]
+target = [8, 1]
+end_file = "docs/done.txt"
+layout = ["row", ["docs/done.txt", "docs/steps.txt"]]
+end_window = 1
+par = ': "windo set crb" <CR> 7j <C-w>h'
+
+[rep.files]
+"docs/done.txt" = """
+ 1. step one done
+ 2. step two done
+ 3. step three done
+ 4. step four done
+ 5. step five done
+ 6. step six done
+ 7. step one done
+ 8. step two done
+ 9. step three done
+10. step four done
+11. step five done
+12. step six done
+13. step one done
+14. step two done
+15. step three done
+16. step four done
+17. step five done
+18. step six done
+19. step one done
+20. step two done
+21. step three done
+22. step four done
+23. step five done
+24. step six done
+25. step one done
+26. step two done
+27. step three done
+28. step four done
+29. step five done
+30. step six done
+31. step one done
+32. step two done
+33. step three done
+34. step four done
+35. step five done
+36. step six done
+37. step one done
+38. step two done
+39. step three done
+40. step four done
+41. step five done
+42. step six done
+43. step one done
+44. step two done
+45. step three done
+46. step four done
+47. step five done
+48. step six done
+49. step one done
+50. step two done
+51. step three done
+52. step four done
+53. step five done
+54. step six done
+55. step one done
+56. step two done
+57. step three done
+58. step four done
+59. step five done
+60. step six done
+"""

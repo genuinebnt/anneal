@@ -1,0 +1,286 @@
+id = "vim-power/99"
+title = "Edit a whole project"
+kind = "learn"
+new_keys = [":args **/*.rs", ":argdo %s//new/"]
+guided = 2
+why = """
+`**` in an argument pattern goes down through the folders, so `:args crates/**/*.rs` lists every Rust file under `crates/`, and `:args src/*.rs tests/*.rs` joins several patterns. Search for the text first with `/` and `:argdo %s//new/ge | update` reuses it as the pattern, so you type it once. `:argdo g/DEBUG/d` removes matching lines in every file; save with `:argdo update` after.
+"""
+
+[[rep]]
+goal = "Rename `RunError` to `ExecError` in every Rust file under `crates/`, however deep, and save them."
+file = "crates/api/src/main.rs"
+windows = ["set ve= noscb nocrb"]
+start = """
+pub fn start() -> Result<(), RunError> {
+    // TODO(kim) retry once
+    Ok(())
+}
+"""
+cursor = [1, 1]
+expect = """
+pub fn start() -> Result<(), ExecError> {
+    // TODO(kim) retry once
+    Ok(())
+}
+"""
+par = ': "args crates/**/*.rs" <CR> : "argdo %s/RunError/ExecError/ge | update" <CR>'
+
+[rep.files]
+"crates/runner/src/exec.rs" = """
+use crate::RunError;
+
+pub fn run() -> Result<(), RunError> {
+    // TODO(kim) enforce the limit
+    Ok(())
+}
+"""
+"crates/runner/src/lib.rs" = """
+pub enum RunError {
+    Timeout,
+    Killed,
+}
+// TODO(kim) map the exit code
+"""
+"crates/runner/src/show.rs" = """
+fn show(e: RunError) -> String {
+    format!("{e:?}")
+}
+"""
+
+[rep.expect_files]
+"crates/runner/src/exec.rs" = """
+use crate::ExecError;
+
+pub fn run() -> Result<(), ExecError> {
+    // TODO(kim) enforce the limit
+    Ok(())
+}
+"""
+"crates/runner/src/lib.rs" = """
+pub enum ExecError {
+    Timeout,
+    Killed,
+}
+// TODO(kim) map the exit code
+"""
+"crates/runner/src/show.rs" = """
+fn show(e: ExecError) -> String {
+    format!("{e:?}")
+}
+"""
+
+[[rep]]
+goal = "Search for `TODO(kim)`, then change that same text to `TODO(lee)` in every Rust file under `crates/` and save them."
+file = "crates/api/src/main.rs"
+windows = ["set ve= noscb nocrb"]
+start = """
+pub fn start() -> Result<(), RunError> {
+    // TODO(kim) retry once
+    Ok(())
+}
+"""
+cursor = [1, 1]
+expect = """
+pub fn start() -> Result<(), RunError> {
+    // TODO(lee) retry once
+    Ok(())
+}
+"""
+par = '/ "TODO(kim)" <CR> : "args crates/**/*.rs" <CR> : "argdo %s//TODO(lee)/ge | update" <CR>'
+
+[rep.files]
+"crates/runner/src/exec.rs" = """
+use crate::RunError;
+
+pub fn run() -> Result<(), RunError> {
+    // TODO(kim) enforce the limit
+    Ok(())
+}
+"""
+"crates/runner/src/lib.rs" = """
+pub enum RunError {
+    Timeout,
+    Killed,
+}
+// TODO(kim) map the exit code
+"""
+
+[rep.expect_files]
+"crates/runner/src/exec.rs" = """
+use crate::RunError;
+
+pub fn run() -> Result<(), RunError> {
+    // TODO(lee) enforce the limit
+    Ok(())
+}
+"""
+"crates/runner/src/lib.rs" = """
+pub enum RunError {
+    Timeout,
+    Killed,
+}
+// TODO(lee) map the exit code
+"""
+
+[[rep]]
+goal = "Rename `health` to `ready` in the Rust files of both `src/` and `tests/`, and save them."
+file = "src/lib.rs"
+windows = ["set ve= noscb nocrb"]
+start = """
+pub fn app() -> Router {
+    Router::new().route("/health", get(health))
+}
+"""
+cursor = [1, 1]
+expect = """
+pub fn app() -> Router {
+    Router::new().route("/ready", get(ready))
+}
+"""
+par = ': "args src/*.rs tests/*.rs" <CR> : "argdo %s/health/ready/ge | update" <CR>'
+
+[rep.files]
+"src/routes.rs" = """
+pub async fn health() -> &'static str {
+    "ok"
+}
+
+pub async fn version() -> &'static str {
+    env!("CARGO_PKG_VERSION")
+}
+"""
+"tests/health.rs" = """
+#[tokio::test]
+async fn health_is_ok() {
+    let res = get("/health").await;
+    assert_eq!(res.status(), 200);
+}
+"""
+
+[rep.expect_files]
+"src/routes.rs" = """
+pub async fn ready() -> &'static str {
+    "ok"
+}
+
+pub async fn version() -> &'static str {
+    env!("CARGO_PKG_VERSION")
+}
+"""
+"tests/health.rs" = """
+#[tokio::test]
+async fn ready_is_ok() {
+    let res = get("/ready").await;
+    assert_eq!(res.status(), 200);
+}
+"""
+
+[[rep]]
+goal = "Change the port from `8080` to `9090` in every `.env` file in `config/`, and save them."
+file = "config/dev.env"
+windows = ["set ve= noscb nocrb"]
+start = """
+HOST=localhost
+PORT=8080
+"""
+cursor = [1, 1]
+expect = """
+HOST=localhost
+PORT=9090
+"""
+par = ': "args config/*.env" <CR> : "argdo %s/PORT=8080/PORT=9090/ge | update" <CR>'
+
+[rep.files]
+"config/prod.env" = """
+HOST=0.0.0.0
+PORT=8080
+"""
+"config/test.env" = """
+HOST=localhost
+PORT=8080
+DB=memory
+"""
+
+[rep.expect_files]
+"config/prod.env" = """
+HOST=0.0.0.0
+PORT=9090
+"""
+"config/test.env" = """
+HOST=localhost
+PORT=9090
+DB=memory
+"""
+
+[[rep]]
+goal = "Remove every `DEBUG` line from both Rust files in `src/`, then save them."
+file = "src/a.rs"
+windows = ["set ve= noscb nocrb"]
+start = """
+fn work() {
+    step();
+    debug!("DEBUG step");
+    more();
+}
+"""
+cursor = [1, 1]
+expect = """
+fn work() {
+    step();
+    more();
+}
+"""
+par = ': "args src/*.rs" <CR> : "argdo g/DEBUG/d" <CR> : "argdo update" <CR>'
+
+[rep.files]
+"src/b.rs" = """
+fn other() {
+    debug!("DEBUG start");
+    go();
+}
+"""
+
+[rep.expect_files]
+"src/b.rs" = """
+fn other() {
+    go();
+}
+"""
+
+[[rep]]
+goal = "Change `TODO` to `DONE` in every Markdown file under `docs/`, however deep, and save them."
+file = "docs/api.md"
+windows = ["set ve= noscb nocrb"]
+start = """
+# API
+- TODO routes
+"""
+cursor = [1, 1]
+expect = """
+# API
+- DONE routes
+"""
+par = ': "args docs/**/*.md" <CR> : "argdo %s/TODO/DONE/ge | update" <CR>'
+
+[rep.files]
+"docs/guide/intro.md" = """
+# Intro
+- TODO write it
+- TODO review
+"""
+"docs/guide/ops/deploy.md" = """
+# Deploy
+- TODO script
+"""
+
+[rep.expect_files]
+"docs/guide/intro.md" = """
+# Intro
+- DONE write it
+- DONE review
+"""
+"docs/guide/ops/deploy.md" = """
+# Deploy
+- DONE script
+"""

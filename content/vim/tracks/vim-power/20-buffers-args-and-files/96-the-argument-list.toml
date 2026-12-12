@@ -1,0 +1,385 @@
+id = "vim-power/96"
+title = "Edit many files with the argument list"
+kind = "learn"
+requires = ["vim-basics/97"]
+new_keys = [":args", ":argdo", ":update", ":next"]
+guided = 2
+why = """
+`:args src/*.rs` makes a list of the files that match, and opens the first. `:next` walks it, and `:argdo cmd` runs a command in every file of the list: `:argdo %s/old/new/ge | update` replaces in each file and writes it (`e` keeps a file without a match from stopping the run). The list is only the files you named, so what the pattern does not match stays untouched.
+"""
+
+[[rep]]
+goal = "Rename `Config` to `Settings` in every Rust file in `src/` (every match), and save them all. The test in `tests/` stays as it is."
+file = "src/main.rs"
+windows = ["set ve= noscb nocrb"]
+start = """
+use anneal_api::{app, Config};
+
+#[tokio::main]
+async fn main() {
+    let config = Config::from_env();
+    serve(app(config)).await;
+}
+"""
+cursor = [1, 1]
+expect = """
+use anneal_api::{app, Settings};
+
+#[tokio::main]
+async fn main() {
+    let config = Settings::from_env();
+    serve(app(config)).await;
+}
+"""
+par = ': "args src/*.rs" <CR> : "argdo %s/Config/Settings/ge | update" <CR>'
+
+[rep.files]
+"src/config.rs" = """
+pub struct Config {
+    pub port: u16,
+}
+
+impl Config {
+    pub fn from_env() -> Config {
+        Config { port: 8080 }
+    }
+}
+"""
+"src/lib.rs" = """
+pub mod config;
+pub use config::Config;
+
+pub fn app(config: Config) -> Router {
+    Router::new().with_state(config)
+}
+"""
+"tests/api.rs" = """
+use anneal_api::Config;
+
+#[test]
+fn defaults() {
+    assert_eq!(Config::from_env().port, 8080);
+}
+"""
+
+[rep.expect_files]
+"src/config.rs" = """
+pub struct Settings {
+    pub port: u16,
+}
+
+impl Settings {
+    pub fn from_env() -> Settings {
+        Settings { port: 8080 }
+    }
+}
+"""
+"src/lib.rs" = """
+pub mod config;
+pub use config::Settings;
+
+pub fn app(config: Settings) -> Router {
+    Router::new().with_state(config)
+}
+"""
+"tests/api.rs" = """
+use anneal_api::Config;
+
+#[test]
+fn defaults() {
+    assert_eq!(Config::from_env().port, 8080);
+}
+"""
+
+[[rep]]
+goal = "Replace every `print(` with `log.info(` in the Python files of `scripts/`, and save them. `tools/debug.py` stays as it is."
+file = "scripts/migrate.py"
+windows = ["set ve= noscb nocrb"]
+start = """
+import sys
+from db import connect
+
+def main():
+    conn = connect()
+    print("migrating")
+    conn.run("migrations/001.sql")
+    print("done")
+
+main()
+"""
+cursor = [1, 1]
+expect = """
+import sys
+from db import connect
+
+def main():
+    conn = connect()
+    log.info("migrating")
+    conn.run("migrations/001.sql")
+    log.info("done")
+
+main()
+"""
+par = ': "args scripts/*.py" <CR> : "argdo %s/print(/log.info(/ge | update" <CR>'
+
+[rep.files]
+"scripts/backup.py" = """
+import shutil
+
+def main():
+    print("backing up")
+    shutil.copy("data.db", "data.db.bak")
+    print("ok")
+
+main()
+"""
+"scripts/seed.py" = """
+from db import connect
+
+def main():
+    conn = connect()
+    print("seeding")
+    conn.run("seed.sql")
+
+main()
+"""
+"tools/debug.py" = """
+def dump(x):
+    print(x)
+"""
+
+[rep.expect_files]
+"scripts/backup.py" = """
+import shutil
+
+def main():
+    log.info("backing up")
+    shutil.copy("data.db", "data.db.bak")
+    log.info("ok")
+
+main()
+"""
+"scripts/seed.py" = """
+from db import connect
+
+def main():
+    conn = connect()
+    log.info("seeding")
+    conn.run("seed.sql")
+
+main()
+"""
+"tools/debug.py" = """
+def dump(x):
+    print(x)
+"""
+
+[[rep]]
+goal = "Change every `INTEGER` to `BIGINT` in the three migrations in `migrations/`, and save them."
+file = "migrations/001_attempts.sql"
+windows = ["set ve= noscb nocrb"]
+start = """
+CREATE TABLE attempts (
+    id INTEGER PRIMARY KEY,
+    lesson TEXT NOT NULL,
+    ms INTEGER NOT NULL
+);
+"""
+cursor = [1, 1]
+expect = """
+CREATE TABLE attempts (
+    id BIGINT PRIMARY KEY,
+    lesson TEXT NOT NULL,
+    ms BIGINT NOT NULL
+);
+"""
+par = ': "args migrations/*.sql" <CR> : "argdo %s/INTEGER/BIGINT/ge | update" <CR>'
+
+[rep.files]
+"migrations/002_reviews.sql" = """
+CREATE TABLE reviews (
+    id INTEGER PRIMARY KEY,
+    due INTEGER NOT NULL,
+    lesson TEXT NOT NULL
+);
+"""
+"migrations/003_settings.sql" = """
+CREATE TABLE settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
+"""
+
+[rep.expect_files]
+"migrations/002_reviews.sql" = """
+CREATE TABLE reviews (
+    id BIGINT PRIMARY KEY,
+    due BIGINT NOT NULL,
+    lesson TEXT NOT NULL
+);
+"""
+"migrations/003_settings.sql" = """
+CREATE TABLE settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
+"""
+
+[[rep]]
+goal = "Remove the first line (an old header) from every Rust file in `src/`, and save them."
+file = "src/main.rs"
+windows = ["set ve= noscb nocrb"]
+start = """
+// old header for main
+use anneal_api::{app, Config};
+
+#[tokio::main]
+async fn main() {
+    let config = Config::from_env();
+    serve(app(config)).await;
+}
+"""
+cursor = [1, 1]
+expect = """
+use anneal_api::{app, Config};
+
+#[tokio::main]
+async fn main() {
+    let config = Config::from_env();
+    serve(app(config)).await;
+}
+"""
+par = ': "args src/*.rs" <CR> : "argdo 1d | update" <CR>'
+
+[rep.files]
+"src/config.rs" = """
+// old header for config
+pub struct Config {
+    pub port: u16,
+}
+
+impl Config {
+    pub fn from_env() -> Config {
+        Config { port: 8080 }
+    }
+}
+"""
+"src/lib.rs" = """
+// old header for lib
+pub mod config;
+pub use config::Config;
+
+pub fn app(config: Config) -> Router {
+    Router::new().with_state(config)
+}
+"""
+
+[rep.expect_files]
+"src/config.rs" = """
+pub struct Config {
+    pub port: u16,
+}
+
+impl Config {
+    pub fn from_env() -> Config {
+        Config { port: 8080 }
+    }
+}
+"""
+"src/lib.rs" = """
+pub mod config;
+pub use config::Config;
+
+pub fn app(config: Config) -> Router {
+    Router::new().with_state(config)
+}
+"""
+
+[[rep]]
+goal = "Make a list of the Rust files in `src/`, go to the second one, and add `// reviewed` to the end of its first line."
+file = "src/main.rs"
+windows = ["set ve= noscb nocrb"]
+start = """
+use anneal_api::{app, Config};
+
+#[tokio::main]
+async fn main() {
+    let config = Config::from_env();
+    serve(app(config)).await;
+}
+"""
+cursor = [1, 1]
+end_file = "src/lib.rs"
+par = ': "args src/*.rs" <CR> : "next" <CR> A " // reviewed" <Esc>'
+
+[rep.files]
+"src/config.rs" = """
+pub struct Config {
+    pub port: u16,
+}
+
+impl Config {
+    pub fn from_env() -> Config {
+        Config { port: 8080 }
+    }
+}
+"""
+"src/lib.rs" = """
+pub mod config;
+pub use config::Config;
+
+pub fn app(config: Config) -> Router {
+    Router::new().with_state(config)
+}
+"""
+
+[rep.expect_files]
+"src/lib.rs" = """
+pub mod config; // reviewed
+pub use config::Config;
+
+pub fn app(config: Config) -> Router {
+    Router::new().with_state(config)
+}
+"""
+
+[[rep]]
+goal = "In both crates, move every dependency `0.7` to `0.8` in their `Cargo.toml` and save them. The workspace `Cargo.toml` stays as it is."
+file = "Cargo.toml"
+windows = ["set ve= noscb nocrb"]
+start = """
+[workspace]
+members = ["crates/api", "crates/runner"]
+# axum 0.7
+"""
+cursor = [1, 1]
+expect = """
+[workspace]
+members = ["crates/api", "crates/runner"]
+# axum 0.7
+"""
+par = ': "args crates/*/Cargo.toml" <CR> : "argdo %s/0.7/0.8/ge | update" <CR>'
+
+[rep.files]
+"crates/api/Cargo.toml" = """
+[dependencies]
+axum = "0.7"
+tower = "0.7"
+"""
+"crates/runner/Cargo.toml" = """
+[dependencies]
+hyper = "0.7"
+clap = "4"
+"""
+
+[rep.expect_files]
+"crates/api/Cargo.toml" = """
+[dependencies]
+axum = "0.8"
+tower = "0.8"
+"""
+"crates/runner/Cargo.toml" = """
+[dependencies]
+hyper = "0.8"
+clap = "4"
+"""

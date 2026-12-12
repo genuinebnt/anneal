@@ -1,0 +1,300 @@
+id = "vim-power/91"
+title = "Size a window with a count"
+kind = "learn"
+requires = ["vim-basics/94"]
+new_keys = ["{n}Ctrl-w _", "{n}Ctrl-w |", "Ctrl-w +", "Ctrl-w -"]
+guided = 2
+why = """
+A count before `Ctrl-w _` sets the window's height in lines and before `Ctrl-w |` its width in columns: `6<C-w>_` leaves a 6-line window, enough to watch the end of a log or a test run. `Ctrl-w +` and `Ctrl-w -` make it a line taller or shorter, or as many as their count says. `Ctrl-w =` evens everything out again.
+"""
+
+[[rep]]
+goal = "Make this window 6 lines tall, then jump to the last line. Ends: the window shows the last 6 lines of the log."
+file = "target/build.log"
+windows = ["set ve= noscb nocrb", "split"]
+start = """
+  1/40 Compiling tokio v2.1.1
+  2/40 Compiling axum v3.2.2
+  3/40 Compiling tower v1.3.3
+  4/40 Compiling hyper v2.4.4
+  5/40 Compiling sqlx v3.5.0
+  6/40 Compiling tracing v1.6.1
+  7/40 Compiling anyhow v2.0.2
+  8/40 Compiling clap v3.1.3
+  9/40 Compiling regex v1.2.4
+ 10/40 Compiling serde v2.3.0
+ 11/40 Compiling tokio v3.4.1
+ 12/40 Compiling axum v1.5.2
+ 13/40 Compiling tower v2.6.3
+ 14/40 Compiling hyper v3.0.4
+ 15/40 Compiling sqlx v1.1.0
+ 16/40 Compiling tracing v2.2.1
+ 17/40 Compiling anyhow v3.3.2
+ 18/40 Compiling clap v1.4.3
+ 19/40 Compiling regex v2.5.4
+ 20/40 Compiling serde v3.6.0
+ 21/40 Compiling tokio v1.0.1
+ 22/40 Compiling axum v2.1.2
+ 23/40 Compiling tower v3.2.3
+ 24/40 Compiling hyper v1.3.4
+ 25/40 Compiling sqlx v2.4.0
+ 26/40 Compiling tracing v3.5.1
+ 27/40 Compiling anyhow v1.6.2
+ 28/40 Compiling clap v2.0.3
+ 29/40 Compiling regex v3.1.4
+ 30/40 Compiling serde v1.2.0
+ 31/40 Compiling tokio v2.3.1
+ 32/40 Compiling axum v3.4.2
+ 33/40 Compiling tower v1.5.3
+ 34/40 Compiling hyper v2.6.4
+ 35/40 Compiling sqlx v3.0.0
+ 36/40 Compiling tracing v1.1.1
+ 37/40 Compiling anneal-core v0.1.0
+ 38/40 Compiling anneal-api v0.1.0
+ 39/40 Compiling anneal-runner v0.1.0
+ 40/40 Finished release [optimized] target(s) in 41.2s
+"""
+cursor = [1, 1]
+target = [40, 1]
+layout = ["col", ["target/build.log", "target/build.log"]]
+end_window = 1
+top_line = 35
+par = '6<C-w>_ G'
+
+[[rep]]
+goal = "You are in the lower window: make it 5 lines tall and jump to the last line. Ends: it shows the last 5 lines."
+file = "target/build.log"
+windows = ["set ve= noscb nocrb", "split", "wincmd j"]
+start = """
+  1/40 Compiling tokio v2.1.1
+  2/40 Compiling axum v3.2.2
+  3/40 Compiling tower v1.3.3
+  4/40 Compiling hyper v2.4.4
+  5/40 Compiling sqlx v3.5.0
+  6/40 Compiling tracing v1.6.1
+  7/40 Compiling anyhow v2.0.2
+  8/40 Compiling clap v3.1.3
+  9/40 Compiling regex v1.2.4
+ 10/40 Compiling serde v2.3.0
+ 11/40 Compiling tokio v3.4.1
+ 12/40 Compiling axum v1.5.2
+ 13/40 Compiling tower v2.6.3
+ 14/40 Compiling hyper v3.0.4
+ 15/40 Compiling sqlx v1.1.0
+ 16/40 Compiling tracing v2.2.1
+ 17/40 Compiling anyhow v3.3.2
+ 18/40 Compiling clap v1.4.3
+ 19/40 Compiling regex v2.5.4
+ 20/40 Compiling serde v3.6.0
+ 21/40 Compiling tokio v1.0.1
+ 22/40 Compiling axum v2.1.2
+ 23/40 Compiling tower v3.2.3
+ 24/40 Compiling hyper v1.3.4
+ 25/40 Compiling sqlx v2.4.0
+ 26/40 Compiling tracing v3.5.1
+ 27/40 Compiling anyhow v1.6.2
+ 28/40 Compiling clap v2.0.3
+ 29/40 Compiling regex v3.1.4
+ 30/40 Compiling serde v1.2.0
+ 31/40 Compiling tokio v2.3.1
+ 32/40 Compiling axum v3.4.2
+ 33/40 Compiling tower v1.5.3
+ 34/40 Compiling hyper v2.6.4
+ 35/40 Compiling sqlx v3.0.0
+ 36/40 Compiling tracing v1.1.1
+ 37/40 Compiling anneal-core v0.1.0
+ 38/40 Compiling anneal-api v0.1.0
+ 39/40 Compiling anneal-runner v0.1.0
+ 40/40 Finished release [optimized] target(s) in 41.2s
+"""
+cursor = [1, 1]
+target = [40, 1]
+layout = ["col", ["target/build.log", "target/build.log"]]
+end_window = 2
+top_line = 36
+par = '5<C-w>_ G'
+
+[[rep]]
+goal = "Make this window 3 lines taller, then jump to the last line. Ends: the window shows the last 14 lines."
+file = "target/build.log"
+windows = ["set ve= noscb nocrb", "split"]
+start = """
+  1/40 Compiling tokio v2.1.1
+  2/40 Compiling axum v3.2.2
+  3/40 Compiling tower v1.3.3
+  4/40 Compiling hyper v2.4.4
+  5/40 Compiling sqlx v3.5.0
+  6/40 Compiling tracing v1.6.1
+  7/40 Compiling anyhow v2.0.2
+  8/40 Compiling clap v3.1.3
+  9/40 Compiling regex v1.2.4
+ 10/40 Compiling serde v2.3.0
+ 11/40 Compiling tokio v3.4.1
+ 12/40 Compiling axum v1.5.2
+ 13/40 Compiling tower v2.6.3
+ 14/40 Compiling hyper v3.0.4
+ 15/40 Compiling sqlx v1.1.0
+ 16/40 Compiling tracing v2.2.1
+ 17/40 Compiling anyhow v3.3.2
+ 18/40 Compiling clap v1.4.3
+ 19/40 Compiling regex v2.5.4
+ 20/40 Compiling serde v3.6.0
+ 21/40 Compiling tokio v1.0.1
+ 22/40 Compiling axum v2.1.2
+ 23/40 Compiling tower v3.2.3
+ 24/40 Compiling hyper v1.3.4
+ 25/40 Compiling sqlx v2.4.0
+ 26/40 Compiling tracing v3.5.1
+ 27/40 Compiling anyhow v1.6.2
+ 28/40 Compiling clap v2.0.3
+ 29/40 Compiling regex v3.1.4
+ 30/40 Compiling serde v1.2.0
+ 31/40 Compiling tokio v2.3.1
+ 32/40 Compiling axum v3.4.2
+ 33/40 Compiling tower v1.5.3
+ 34/40 Compiling hyper v2.6.4
+ 35/40 Compiling sqlx v3.0.0
+ 36/40 Compiling tracing v1.1.1
+ 37/40 Compiling anneal-core v0.1.0
+ 38/40 Compiling anneal-api v0.1.0
+ 39/40 Compiling anneal-runner v0.1.0
+ 40/40 Finished release [optimized] target(s) in 41.2s
+"""
+cursor = [1, 1]
+target = [40, 1]
+layout = ["col", ["target/build.log", "target/build.log"]]
+end_window = 1
+top_line = 27
+par = '3<C-w>+ G'
+
+[[rep]]
+goal = "Make this window 4 lines shorter, then jump to the last line. Ends: the window shows the last 7 lines."
+file = "target/build.log"
+windows = ["set ve= noscb nocrb", "split"]
+start = """
+  1/40 Compiling tokio v2.1.1
+  2/40 Compiling axum v3.2.2
+  3/40 Compiling tower v1.3.3
+  4/40 Compiling hyper v2.4.4
+  5/40 Compiling sqlx v3.5.0
+  6/40 Compiling tracing v1.6.1
+  7/40 Compiling anyhow v2.0.2
+  8/40 Compiling clap v3.1.3
+  9/40 Compiling regex v1.2.4
+ 10/40 Compiling serde v2.3.0
+ 11/40 Compiling tokio v3.4.1
+ 12/40 Compiling axum v1.5.2
+ 13/40 Compiling tower v2.6.3
+ 14/40 Compiling hyper v3.0.4
+ 15/40 Compiling sqlx v1.1.0
+ 16/40 Compiling tracing v2.2.1
+ 17/40 Compiling anyhow v3.3.2
+ 18/40 Compiling clap v1.4.3
+ 19/40 Compiling regex v2.5.4
+ 20/40 Compiling serde v3.6.0
+ 21/40 Compiling tokio v1.0.1
+ 22/40 Compiling axum v2.1.2
+ 23/40 Compiling tower v3.2.3
+ 24/40 Compiling hyper v1.3.4
+ 25/40 Compiling sqlx v2.4.0
+ 26/40 Compiling tracing v3.5.1
+ 27/40 Compiling anyhow v1.6.2
+ 28/40 Compiling clap v2.0.3
+ 29/40 Compiling regex v3.1.4
+ 30/40 Compiling serde v1.2.0
+ 31/40 Compiling tokio v2.3.1
+ 32/40 Compiling axum v3.4.2
+ 33/40 Compiling tower v1.5.3
+ 34/40 Compiling hyper v2.6.4
+ 35/40 Compiling sqlx v3.0.0
+ 36/40 Compiling tracing v1.1.1
+ 37/40 Compiling anneal-core v0.1.0
+ 38/40 Compiling anneal-api v0.1.0
+ 39/40 Compiling anneal-runner v0.1.0
+ 40/40 Finished release [optimized] target(s) in 41.2s
+"""
+cursor = [1, 1]
+target = [40, 1]
+layout = ["col", ["target/build.log", "target/build.log"]]
+end_window = 1
+top_line = 34
+par = '4<C-w>- G'
+
+[[rep]]
+goal = "Squeeze this window to 10 columns, so the long lines wrap, then jump to the last line. Ends: the narrow window shows lines 8 to 12."
+file = "notes/todo.md"
+windows = ["set ve= noscb nocrb", "vsplit"]
+start = """
+- write the migration for attempts......
+- add an index on lesson id.............
+- cache the lesson list per request.....
+- return 404 for an unknown lesson......
+- log the runner exit code..............
+- test the timeout path.................
+- document the env variables............
+- pin the toolchain in CI...............
+- run clippy on the web crate...........
+- cut the release notes.................
+- tag the release.......................
+- deploy to the server..................
+"""
+cursor = [1, 1]
+target = [12, 1]
+layout = ["row", ["notes/todo.md", "notes/todo.md"]]
+end_window = 1
+top_line = 8
+par = '10<C-w>| G'
+
+[[rep]]
+goal = "Split the window, make the top one 6 lines tall and jump to the last line, then give both windows the same height again."
+file = "target/build.log"
+windows = ["set ve= noscb nocrb"]
+start = """
+  1/40 Compiling tokio v2.1.1
+  2/40 Compiling axum v3.2.2
+  3/40 Compiling tower v1.3.3
+  4/40 Compiling hyper v2.4.4
+  5/40 Compiling sqlx v3.5.0
+  6/40 Compiling tracing v1.6.1
+  7/40 Compiling anyhow v2.0.2
+  8/40 Compiling clap v3.1.3
+  9/40 Compiling regex v1.2.4
+ 10/40 Compiling serde v2.3.0
+ 11/40 Compiling tokio v3.4.1
+ 12/40 Compiling axum v1.5.2
+ 13/40 Compiling tower v2.6.3
+ 14/40 Compiling hyper v3.0.4
+ 15/40 Compiling sqlx v1.1.0
+ 16/40 Compiling tracing v2.2.1
+ 17/40 Compiling anyhow v3.3.2
+ 18/40 Compiling clap v1.4.3
+ 19/40 Compiling regex v2.5.4
+ 20/40 Compiling serde v3.6.0
+ 21/40 Compiling tokio v1.0.1
+ 22/40 Compiling axum v2.1.2
+ 23/40 Compiling tower v3.2.3
+ 24/40 Compiling hyper v1.3.4
+ 25/40 Compiling sqlx v2.4.0
+ 26/40 Compiling tracing v3.5.1
+ 27/40 Compiling anyhow v1.6.2
+ 28/40 Compiling clap v2.0.3
+ 29/40 Compiling regex v3.1.4
+ 30/40 Compiling serde v1.2.0
+ 31/40 Compiling tokio v2.3.1
+ 32/40 Compiling axum v3.4.2
+ 33/40 Compiling tower v1.5.3
+ 34/40 Compiling hyper v2.6.4
+ 35/40 Compiling sqlx v3.0.0
+ 36/40 Compiling tracing v1.1.1
+ 37/40 Compiling anneal-core v0.1.0
+ 38/40 Compiling anneal-api v0.1.0
+ 39/40 Compiling anneal-runner v0.1.0
+ 40/40 Finished release [optimized] target(s) in 41.2s
+"""
+cursor = [1, 1]
+target = [40, 1]
+layout = ["col", ["target/build.log", "target/build.log"]]
+end_window = 1
+top_line = 30
+equal = true
+par = '<C-w>s 6<C-w>_ G <C-w>='
