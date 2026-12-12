@@ -1,0 +1,401 @@
+id = "vim-power/109"
+title = "A range at once"
+kind = "learn"
+new_keys = [":{range}diffget", ":{range}diffput"]
+guided = 2
+why = """
+`:diffget` and `:diffput` do what `do` and `dp` do, for every change inside a range of lines. `:%diffget` makes this file the same as the other one, `:%diffput` the reverse, and after `V` a selection (`:'<,'>diffput`) or a pair of line numbers (`:4,8diffget`) settles part of the file in one command.
+"""
+
+[[rep]]
+goal = "The old config is open beside this file, compared. Make this file the same as the old one."
+start = """
+[server]
+host = "0.0.0.0"
+port = 8080
+workers = 4
+
+[log]
+level = "debug"
+file = "app.log"
+
+[cache]
+ttl = 300
+size = 100
+"""
+cursor = [1, 1]
+file = "config.toml"
+windows = ["vert diffsplit config.old.toml", "wincmd l"]
+expect = """
+[server]
+host = "127.0.0.1"
+port = 8080
+
+[log]
+level = "info"
+file = "app.log"
+
+[cache]
+ttl = 60
+size = 100
+"""
+par = ': "%diffget" <CR>'
+
+[rep.files]
+"config.old.toml" = """
+[server]
+host = "127.0.0.1"
+port = 8080
+
+[log]
+level = "info"
+file = "app.log"
+
+[cache]
+ttl = 60
+size = 100
+"""
+
+[[rep]]
+goal = "The old schema is open beside this file, compared. Send the changes in the `users` table (the first six lines) to the old file."
+start = """
+CREATE TABLE users (
+    id BIGINT PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE,
+    name TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE orders (
+    id BIGINT PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES users (id),
+    placed_at TIMESTAMPTZ NOT NULL,
+    note TEXT,
+    status TEXT NOT NULL,
+    total_cents INTEGER NOT NULL
+);
+
+CREATE INDEX orders_by_user ON orders (user_id);
+"""
+cursor = [1, 1]
+file = "schema.sql"
+windows = ["vert diffsplit schema_v1.sql", "wincmd l"]
+par = 'V 5j : "diffput" <CR>'
+
+[rep.files]
+"schema_v1.sql" = """
+CREATE TABLE users (
+    id BIGINT PRIMARY KEY,
+    email TEXT NOT NULL,
+    name TEXT,
+    created_at TIMESTAMP NOT NULL
+);
+
+CREATE TABLE orders (
+    id BIGINT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    placed_at TIMESTAMPTZ NOT NULL,
+    status TEXT NOT NULL,
+    total INTEGER NOT NULL
+);
+
+CREATE INDEX orders_by_user ON orders (user_id);
+"""
+
+[rep.expect_files]
+"schema_v1.sql" = """
+CREATE TABLE users (
+    id BIGINT PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE,
+    name TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE orders (
+    id BIGINT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    placed_at TIMESTAMPTZ NOT NULL,
+    status TEXT NOT NULL,
+    total INTEGER NOT NULL
+);
+
+CREATE INDEX orders_by_user ON orders (user_id);
+"""
+
+[[rep]]
+goal = "The old module is open beside this file, compared. Take the old version of everything between lines 4 and 8, both included."
+start = """
+import { Line } from "./types";
+
+export function total(lines: Line[]): number {
+    return lines.reduce((n, l) => n + l.qty * l.price, 0);
+}
+
+export function tax(amount: number): number {
+    return Math.round(amount * 0.2);
+}
+
+export function format(cents: number): string {
+    return (cents / 100).toFixed(2);
+}
+
+export function label(line: Line): string {
+    return `${line.qty} x ${line.sku}`;
+}
+"""
+cursor = [1, 1]
+file = "web/src/money.ts"
+windows = ["vert diffsplit web/src/money_old.ts", "wincmd l"]
+expect = """
+import { Line } from "./types";
+
+export function total(lines: Line[]): number {
+    return lines.reduce((n, l) => n + l.qty, 0);
+}
+
+export function tax(amount: number): number {
+    return amount * 0.2;
+}
+
+export function format(cents: number): string {
+    return (cents / 100).toFixed(2);
+}
+
+export function label(line: Line): string {
+    return `${line.qty} x ${line.sku}`;
+}
+"""
+par = ': "4,8diffget" <CR>'
+
+[rep.files]
+"web/src/money_old.ts" = """
+import { Line } from "./types";
+
+export function total(lines: Line[]): number {
+    return lines.reduce((n, l) => n + l.qty, 0);
+}
+
+export function tax(amount: number): number {
+    return amount * 0.2;
+}
+
+export function format(cents: number): string {
+    return (cents / 100).toFixed(2);
+}
+
+export function label(line: Line): string {
+    return line.qty + " x " + line.sku;
+}
+"""
+
+[[rep]]
+goal = "The old cache is open beside this file, compared. Make the old file the same as this one."
+start = """
+use std::collections::HashMap;
+
+pub struct Cache {
+    map: HashMap<String, String>,
+    cap: usize,
+}
+
+impl Cache {
+    pub fn new(cap: usize) -> Self {
+        Cache { map: HashMap::new(), cap }
+    }
+
+    pub fn get(&self, key: &str) -> Option<&String> {
+        self.map.get(key)
+    }
+
+    pub fn put(&mut self, key: String, value: String) {
+        if self.map.len() >= self.cap {
+            self.map.clear();
+        }
+        self.map.insert(key, value);
+    }
+
+    pub fn len(&self) -> usize {
+        self.map.len()
+    }
+}
+"""
+cursor = [1, 1]
+file = "src/cache.rs"
+windows = ["vert diffsplit src/cache_old.rs", "wincmd l"]
+par = ': "%diffput" <CR>'
+
+[rep.files]
+"src/cache_old.rs" = """
+use std::collections::HashMap;
+
+pub struct Cache {
+    map: HashMap<String, String>,
+}
+
+impl Cache {
+    pub fn new() -> Self {
+        Cache { map: HashMap::new() }
+    }
+
+    pub fn get(&self, key: &str) -> Option<&String> {
+        self.map.get(key)
+    }
+
+    pub fn put(&mut self, key: String, value: String) {
+        self.map.insert(key, value);
+    }
+
+    pub fn len(&self) -> usize {
+        self.map.len()
+    }
+}
+"""
+
+[rep.expect_files]
+"src/cache_old.rs" = """
+use std::collections::HashMap;
+
+pub struct Cache {
+    map: HashMap<String, String>,
+    cap: usize,
+}
+
+impl Cache {
+    pub fn new(cap: usize) -> Self {
+        Cache { map: HashMap::new(), cap }
+    }
+
+    pub fn get(&self, key: &str) -> Option<&String> {
+        self.map.get(key)
+    }
+
+    pub fn put(&mut self, key: String, value: String) {
+        if self.map.len() >= self.cap {
+            self.map.clear();
+        }
+        self.map.insert(key, value);
+    }
+
+    pub fn len(&self) -> usize {
+        self.map.len()
+    }
+}
+"""
+
+[[rep]]
+goal = "The old config is open beside this file, compared. Send every change from line 3 down to the old file, but not the first one."
+start = """
+[server]
+host = "0.0.0.0"
+port = 8080
+workers = 4
+
+[log]
+level = "debug"
+file = "app.log"
+
+[cache]
+ttl = 300
+size = 100
+"""
+cursor = [1, 1]
+file = "config.toml"
+windows = ["vert diffsplit config.old.toml", "wincmd l"]
+par = ': "3,$diffput" <CR>'
+
+[rep.files]
+"config.old.toml" = """
+[server]
+host = "127.0.0.1"
+port = 8080
+
+[log]
+level = "info"
+file = "app.log"
+
+[cache]
+ttl = 60
+size = 100
+"""
+
+[rep.expect_files]
+"config.old.toml" = """
+[server]
+host = "127.0.0.1"
+port = 8080
+workers = 4
+
+[log]
+level = "debug"
+file = "app.log"
+
+[cache]
+ttl = 300
+size = 100
+"""
+
+[[rep]]
+goal = "The old pipeline is open beside this file, compared. Take the old version of the changes in the `deploy` job (the last five lines)."
+start = """
+name: ci
+on:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --locked
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - run: ./deploy.sh
+"""
+cursor = [1, 1]
+file = ".github/workflows/ci.yml"
+windows = ["vert diffsplit .github/workflows/ci_old.yml", "wincmd l"]
+expect = """
+name: ci
+on:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --locked
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-20.04
+    steps:
+      - run: ./deploy.sh
+"""
+par = 'G V 4k : "diffget" <CR>'
+
+[rep.files]
+".github/workflows/ci_old.yml" = """
+name: ci
+on:
+  push:
+    branches: [master]
+
+jobs:
+  test:
+    runs-on: ubuntu-20.04
+    steps:
+      - uses: actions/checkout@v3
+      - run: cargo test
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-20.04
+    steps:
+      - run: ./deploy.sh
+"""

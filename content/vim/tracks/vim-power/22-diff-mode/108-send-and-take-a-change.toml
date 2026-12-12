@@ -1,0 +1,488 @@
+id = "vim-power/108"
+title = "Send and take a change"
+kind = "learn"
+new_keys = ["dp", "do"]
+guided = 2
+why = """
+`dp` (diff put) sends the change under the cursor to the other window, and `do` (diff obtain) takes the other window's version into this one; the change then drops out of the diff, and `]c` finds the next. It works for added and removed lines too: `dp` copies lines across, `do` on lines the other file lacks removes them here.
+"""
+
+[[rep]]
+goal = "The old config is open beside this file, compared. Send the first change to the old file."
+start = """
+[server]
+host = "0.0.0.0"
+port = 8080
+workers = 4
+
+[log]
+level = "debug"
+file = "app.log"
+
+[cache]
+ttl = 300
+size = 100
+"""
+cursor = [1, 1]
+file = "config.toml"
+windows = ["vert diffsplit config.old.toml", "wincmd l"]
+par = ']c dp'
+
+[rep.files]
+"config.old.toml" = """
+[server]
+host = "127.0.0.1"
+port = 8080
+
+[log]
+level = "info"
+file = "app.log"
+
+[cache]
+ttl = 60
+size = 100
+"""
+
+[rep.expect_files]
+"config.old.toml" = """
+[server]
+host = "0.0.0.0"
+port = 8080
+
+[log]
+level = "info"
+file = "app.log"
+
+[cache]
+ttl = 60
+size = 100
+"""
+
+[[rep]]
+goal = "The old report is open beside this file, compared. Take the old version of the first change into this file."
+start = """
+import csv
+import sys
+
+
+def load(path):
+    with open(path, newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def total(rows):
+    return sum(float(r["amount"]) for r in rows)
+
+
+def main(path):
+    rows = load(path)
+    print(f"{len(rows)} rows, total {total(rows):.2f}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])
+"""
+cursor = [1, 1]
+file = "report.py"
+windows = ["vert diffsplit report_v1.py", "wincmd l"]
+expect = """
+import csv
+import sys
+
+
+def load(path):
+    f = open(path)
+    return list(csv.DictReader(f))
+
+
+def total(rows):
+    return sum(float(r["amount"]) for r in rows)
+
+
+def main(path):
+    rows = load(path)
+    print(f"{len(rows)} rows, total {total(rows):.2f}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])
+"""
+par = ']c do'
+
+[rep.files]
+"report_v1.py" = """
+import csv
+import sys
+
+
+def load(path):
+    f = open(path)
+    return list(csv.DictReader(f))
+
+
+def total(rows):
+    return sum(int(r["amount"]) for r in rows)
+
+
+def main(path):
+    rows = load(path)
+    print(len(rows), total(rows))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])
+"""
+
+[[rep]]
+goal = "The old config is open beside this file, compared. This file has an extra `workers` line: send it to the old file too."
+start = """
+[server]
+host = "0.0.0.0"
+port = 8080
+workers = 4
+
+[log]
+level = "debug"
+file = "app.log"
+
+[cache]
+ttl = 300
+size = 100
+"""
+cursor = [1, 1]
+file = "config.toml"
+windows = ["vert diffsplit config.old.toml", "wincmd l"]
+par = ']c ]c dp'
+
+[rep.files]
+"config.old.toml" = """
+[server]
+host = "127.0.0.1"
+port = 8080
+
+[log]
+level = "info"
+file = "app.log"
+
+[cache]
+ttl = 60
+size = 100
+"""
+
+[rep.expect_files]
+"config.old.toml" = """
+[server]
+host = "127.0.0.1"
+port = 8080
+workers = 4
+
+[log]
+level = "info"
+file = "app.log"
+
+[cache]
+ttl = 60
+size = 100
+"""
+
+[[rep]]
+goal = "The old config is open beside this file, compared. Get rid of the extra `workers` line here by taking the old version."
+start = """
+[server]
+host = "0.0.0.0"
+port = 8080
+workers = 4
+
+[log]
+level = "debug"
+file = "app.log"
+
+[cache]
+ttl = 300
+size = 100
+"""
+cursor = [1, 1]
+file = "config.toml"
+windows = ["vert diffsplit config.old.toml", "wincmd l"]
+expect = """
+[server]
+host = "0.0.0.0"
+port = 8080
+
+[log]
+level = "debug"
+file = "app.log"
+
+[cache]
+ttl = 300
+size = 100
+"""
+par = ']c ]c do'
+
+[rep.files]
+"config.old.toml" = """
+[server]
+host = "127.0.0.1"
+port = 8080
+
+[log]
+level = "info"
+file = "app.log"
+
+[cache]
+ttl = 60
+size = 100
+"""
+
+[[rep]]
+goal = "The old cache is open beside this file, compared. Send the first two changes to the old file."
+start = """
+use std::collections::HashMap;
+
+pub struct Cache {
+    map: HashMap<String, String>,
+    cap: usize,
+}
+
+impl Cache {
+    pub fn new(cap: usize) -> Self {
+        Cache { map: HashMap::new(), cap }
+    }
+
+    pub fn get(&self, key: &str) -> Option<&String> {
+        self.map.get(key)
+    }
+
+    pub fn put(&mut self, key: String, value: String) {
+        if self.map.len() >= self.cap {
+            self.map.clear();
+        }
+        self.map.insert(key, value);
+    }
+
+    pub fn len(&self) -> usize {
+        self.map.len()
+    }
+}
+"""
+cursor = [1, 1]
+file = "src/cache.rs"
+windows = ["vert diffsplit src/cache_old.rs", "wincmd l"]
+par = ']c dp ]c dp'
+
+[rep.files]
+"src/cache_old.rs" = """
+use std::collections::HashMap;
+
+pub struct Cache {
+    map: HashMap<String, String>,
+}
+
+impl Cache {
+    pub fn new() -> Self {
+        Cache { map: HashMap::new() }
+    }
+
+    pub fn get(&self, key: &str) -> Option<&String> {
+        self.map.get(key)
+    }
+
+    pub fn put(&mut self, key: String, value: String) {
+        self.map.insert(key, value);
+    }
+
+    pub fn len(&self) -> usize {
+        self.map.len()
+    }
+}
+"""
+
+[rep.expect_files]
+"src/cache_old.rs" = """
+use std::collections::HashMap;
+
+pub struct Cache {
+    map: HashMap<String, String>,
+    cap: usize,
+}
+
+impl Cache {
+    pub fn new(cap: usize) -> Self {
+        Cache { map: HashMap::new(), cap }
+    }
+
+    pub fn get(&self, key: &str) -> Option<&String> {
+        self.map.get(key)
+    }
+
+    pub fn put(&mut self, key: String, value: String) {
+        self.map.insert(key, value);
+    }
+
+    pub fn len(&self) -> usize {
+        self.map.len()
+    }
+}
+"""
+
+[[rep]]
+goal = "The old report is open beside this file, compared. Take the old version of the last change into this file."
+start = """
+import csv
+import sys
+
+
+def load(path):
+    with open(path, newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def total(rows):
+    return sum(float(r["amount"]) for r in rows)
+
+
+def main(path):
+    rows = load(path)
+    print(f"{len(rows)} rows, total {total(rows):.2f}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])
+"""
+cursor = [1, 1]
+file = "report.py"
+windows = ["vert diffsplit report_v1.py", "wincmd l"]
+expect = """
+import csv
+import sys
+
+
+def load(path):
+    with open(path, newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def total(rows):
+    return sum(float(r["amount"]) for r in rows)
+
+
+def main(path):
+    rows = load(path)
+    print(len(rows), total(rows))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])
+"""
+par = 'G [c do'
+
+[rep.files]
+"report_v1.py" = """
+import csv
+import sys
+
+
+def load(path):
+    f = open(path)
+    return list(csv.DictReader(f))
+
+
+def total(rows):
+    return sum(int(r["amount"]) for r in rows)
+
+
+def main(path):
+    rows = load(path)
+    print(len(rows), total(rows))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])
+"""
+
+[[rep]]
+goal = "The old pipeline is open beside this file, compared. Send the first change to the old file and take the old version of the third."
+start = """
+name: ci
+on:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --locked
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - run: ./deploy.sh
+"""
+cursor = [1, 1]
+file = ".github/workflows/ci.yml"
+windows = ["vert diffsplit .github/workflows/ci_old.yml", "wincmd l"]
+expect = """
+name: ci
+on:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - run: cargo test
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - run: ./deploy.sh
+"""
+par = ']c dp ]c ]c do'
+
+[rep.files]
+".github/workflows/ci_old.yml" = """
+name: ci
+on:
+  push:
+    branches: [master]
+
+jobs:
+  test:
+    runs-on: ubuntu-20.04
+    steps:
+      - uses: actions/checkout@v3
+      - run: cargo test
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-20.04
+    steps:
+      - run: ./deploy.sh
+"""
+
+[rep.expect_files]
+".github/workflows/ci_old.yml" = """
+name: ci
+on:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-20.04
+    steps:
+      - uses: actions/checkout@v3
+      - run: cargo test
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-20.04
+    steps:
+      - run: ./deploy.sh
+"""
