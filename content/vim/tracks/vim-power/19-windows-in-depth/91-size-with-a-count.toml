@@ -223,7 +223,7 @@ par = '4<C-w>- G'
 [[rep]]
 goal = "Squeeze this window to 10 columns, so the long lines wrap, then jump to the last line. Ends: the narrow window shows lines 8 to 12."
 file = "notes/todo.md"
-windows = ["set ve= noscb nocrb", "vsplit"]
+windows = ["set ve= noscb nocrb", "setl nonu nornu", "vsplit"]
 start = """
 - write the migration for attempts......
 - add an index on lesson id.............

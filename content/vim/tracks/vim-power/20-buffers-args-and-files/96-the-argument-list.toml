@@ -31,7 +31,7 @@ async fn main() {
     serve(app(config)).await;
 }
 """
-par = ': "args src/*.rs" <CR> : "argdo %s/Config/Settings/ge | update" <CR>'
+par = ': "args src/*.rs" <CR> : "argdo %s/Config/Settings/ge | update" <CR> <CR>'
 
 [rep.files]
 "src/config.rs" = """
@@ -120,7 +120,7 @@ def main():
 
 main()
 """
-par = ': "args scripts/*.py" <CR> : "argdo %s/print(/log.info(/ge | update" <CR>'
+par = ': "args scripts/*.py" <CR> : "argdo %s/print(/log.info(/ge | update" <CR> <CR>'
 
 [rep.files]
 "scripts/backup.py" = """
@@ -193,7 +193,7 @@ CREATE TABLE attempts (
     ms BIGINT NOT NULL
 );
 """
-par = ': "args migrations/*.sql" <CR> : "argdo %s/INTEGER/BIGINT/ge | update" <CR>'
+par = ': "args migrations/*.sql" <CR> : "argdo %s/INTEGER/BIGINT/ge | update" <CR> <CR>'
 
 [rep.files]
 "migrations/002_reviews.sql" = """
@@ -249,7 +249,7 @@ async fn main() {
     serve(app(config)).await;
 }
 """
-par = ': "args src/*.rs" <CR> : "argdo 1d | update" <CR>'
+par = ': "args src/*.rs" <CR> : "argdo 1d | update" <CR> <CR>'
 
 [rep.files]
 "src/config.rs" = """
@@ -358,7 +358,7 @@ expect = """
 members = ["crates/api", "crates/runner"]
 # axum 0.7
 """
-par = ': "args crates/*/Cargo.toml" <CR> : "argdo %s/0.7/0.8/ge | update" <CR>'
+par = ': "args crates/*/Cargo.toml" <CR> : "argdo %s/0.7/0.8/ge | update" <CR> <CR>'
 
 [rep.files]
 "crates/api/Cargo.toml" = """

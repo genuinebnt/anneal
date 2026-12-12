@@ -4,9 +4,9 @@ kind = "practice"
 phase = 'serial'
 requires = ['vim-power/96', 'vim-power/97', 'vim-power/98']
 drills = [':argdo', ':bufdo', ':r']
-keys = ['i', 'Esc', 'h', 'j', 'k', 'l', 'w', 'b', 'e', '0', '^', '$', 'gg', 'G', '{n}G', '{n}j', '{n}w', '{n}e', 'I', 'A', 'o', 'O', 'x', 'r', '~', 'X', 'u', 'Ctrl-r', '.', 'd', 'dw', 'dd', 'c', 'cw', 'cc', 'y', 'yy', 'p', 'P', 'xp', '{n}dd', '{n}cc', 'd{n}w', 'D', 'C', 'Y', 'f', 'F', 't', 'T', ';', ',', 'dt)', 'df,', 'ct_', 'cf_', 'iw', 'aw', 'iW', 'aW', 'i"', 'a"', "i'", 'i`', 'i(', 'a(', 'i[', 'i{', 'a{', 'it', 'at', 'ip', 'ap', 'ci"', 'da(', '/', '?', 'Enter', 'n', 'N', '*', '#', '%', '{', '}', 'H', 'M', 'L', 'Ctrl-d', 'Ctrl-u', 'zz', 'zt', 'zb', 'ma', "'a", '`a', "''", '``', 'v', 'V', 'Ctrl-v', '>', '<', 'gU', 'gu', 'U', 'Ctrl-v I', 'Ctrl-v A', 'Ctrl-v $A', 'gv', 'Ctrl-w', 'Ctrl-h', 'Ctrl-o', 'Ctrl-r "', 'Ctrl-r 0', 'Ctrl-t', 'Ctrl-n', 'Ctrl-p', 'Ctrl-x  Ctrl-l', 'Ctrl-x  Ctrl-f', 'Ctrl-a', 'gi', '""', '"0', '"1', '"ayy', '"ap', '"Ayy', '"_d', 'qa', 'q', '@a', '@@', '{n}@a', ':s/old/new/', ':s/old/new/g', ':%s/old/new/g', ':3,9', ':.,+5', ":'<,'>", ':g/pat/d', ':v/pat/d', ':norm', ":'<,'>norm", ':g/pat/norm', ':m', ':t', ':m0', ':t.', 'Ctrl-r Ctrl-w', 'Ctrl-i', 'g;', 'g,', '`.', '`^', 'mA', "'A", '`A', '/pat/e', '/pat/+2', ':earlier', ':later', 'g-', 'g+', '{n}u', 'Ctrl-w s', 'Ctrl-w v', 'Ctrl-w h', 'Ctrl-w j', 'Ctrl-w k', 'Ctrl-w l', 'Ctrl-w c', 'Ctrl-w o', 'Ctrl-w =', 'Ctrl-w H', 'Ctrl-w J', 'Ctrl-w K', 'Ctrl-w L', 'Ctrl-w T', 'Ctrl-w _', 'Ctrl-w |', ':ls', ':b part', 'Ctrl-^', 'gf', 'Ctrl-w f', '%:h', '%:r', ':e', '{n}k', 'd{n}j', 'y{n}j', 'c{n}j', 'Ctrl-f', 'Ctrl-b', 'Ctrl-e', 'Ctrl-y', 'z<CR>', 'z.', 'z-', '{n}z<CR>', '{n}Ctrl-o', '{n}Ctrl-i', 'gd', '`[', "']", "'[,']", 'ib', 'iB', 'ab', 'aB', 'i<', 'a<', 'ci(', 'da{', 'd2i(', 'c2a{', 'vi( i(', 'is', 'as', 'ct,', 'g~', 'g~~', 'gUiw', 'guiw', 'gUap', 'guu', 'vU', 'vu', 'Ctrl-v U', 'g?', 'g??', '{n}Ctrl-a', '{n}Ctrl-x', 'f.<C-a>', 'g<C-a>', 'g<C-x>', 'cgn', 'dgn', 'gn', '\<', '\>', ':s//new/', '\zs', '\ze', '\v', '\_s', '\%V', '\%{n}l', '\%>{n}c', '&', 'g&', ':&&', '\=', "line('.')", 'submatch(0)', 'toupper()', 'printf()', ':let i=0', '\1', '\u', '\U', '\L', '\E', ':g/pat/s/a/b/', ':g/pat/t.', ':g/pat/m0', ':g/pat/,+1d', ':g/pat/-1j', ':g/pat/+1d', ':g/a/,/b/d', ':norm @a', ':g/pat/norm @a', ':v/./,/./-j', ':g/^\s*$/d', ':%s/\s\+$//', ':m+{n}', ':m-{n}', ':m/pat/', ':t+{n}', ":'<,'>m", ':m {n}', ':g/pat/m+1', '==', '=ip', '=i{', '=a{', 'gg=G', '{n}==', '>ap', '>i{', '<i{', ':>', ':<', ']p', '[p', '1v', 'Ctrl-v c', 'Ctrl-v $c', 'Ctrl-v r', 'J', 'gJ', 'vi(i(', 'vi{i{', 'vatat', 'gUgn', ":'<,'>s/\\%V", 'v_p', 'v_P', 'Ctrl-r =', '"=', ':let @a=', ':put a', ':{n}put a', ':put!', 'viwp', 'viw"0p', '"1p', '"1p..', '"{n}p', '"-', 'q:', 'q/', '@:', 'Ctrl-r Ctrl-a', '%:t', ':find', 'zf', 'zfap', 'zf{n}j', 'zo', 'zc', 'za', 'zO', 'zR', 'zM', 'zj', 'zk', '[z', ']z', 'zv', 'zx', 'zd', 'zE', 'gq', 'gqip', 'gqap', 'gqq', 'gw', 'gwip', '{n}J', 'gc', 'gcc', 'gcap', 'gcip', '{n}gcc', 'dgc', 'ygc', 'gqgc', ':set ve=all', '{n}|', '{n}|r', '{n}|p', ':set ve=block', 'g_', 'Ctrl-v {n}| A', '{n}Ctrl-w _', '{n}Ctrl-w |', 'Ctrl-w +', 'Ctrl-w -', 'Ctrl-w x', 'Ctrl-w r', 'Ctrl-w R', 'Ctrl-w p', 'Ctrl-w t', 'Ctrl-w b', 'Ctrl-w ^', ':sp file', ':vs file', ':only', ':windo', ':set scb', ':args', ':argdo', ':update', ':next', ':bn', ':bp', ':bd', ':bufdo', ':w name', ':saveas', ':r file', ':e!', ':wa']
-ghost_per_key = 0.122
-ghost_pause = 0.01
+keys = ['i', 'Esc', 'h', 'j', 'k', 'l', 'w', 'b', 'e', '0', '^', '$', 'gg', 'G', '{n}G', '{n}j', '{n}w', '{n}e', 'I', 'A', 'o', 'O', 'x', 'r', '~', 'X', 'u', 'Ctrl-r', '.', 'd', 'dw', 'dd', 'c', 'cw', 'cc', 'y', 'yy', 'p', 'P', 'xp', '{n}dd', '{n}cc', 'd{n}w', 'D', 'C', 'Y', 'f', 'F', 't', 'T', ';', ',', 'dt)', 'df,', 'ct_', 'cf_', 'iw', 'aw', 'iW', 'aW', 'i"', 'a"', "i'", 'i`', 'i(', 'a(', 'i[', 'i{', 'a{', 'it', 'at', 'ip', 'ap', 'ci"', 'da(', '/', '?', 'Enter', 'n', 'N', '*', '#', '%', '{', '}', 'H', 'M', 'L', 'Ctrl-d', 'Ctrl-u', 'zz', 'zt', 'zb', 'ma', "'a", '`a', "''", '``', 'v', 'V', 'Ctrl-v', '>', '<', 'gU', 'gu', 'U', 'Ctrl-v I', 'Ctrl-v A', 'Ctrl-v $A', 'gv', 'Ctrl-w', 'Ctrl-h', 'Ctrl-o', 'Ctrl-r "', 'Ctrl-r 0', 'Ctrl-t', 'Ctrl-n', 'Ctrl-p', 'Ctrl-x  Ctrl-l', 'Ctrl-x  Ctrl-f', 'Ctrl-a', 'gi', '""', '"0', '"1', '"ayy', '"ap', '"Ayy', '"_d', 'qa', 'q', '@a', '@@', '{n}@a', ':s/old/new/', ':s/old/new/g', ':%s/old/new/g', ':3,9', ':.,+5', ":'<,'>", ':g/pat/d', ':v/pat/d', ':norm', ":'<,'>norm", ':g/pat/norm', ':m', ':t', ':m0', ':t.', 'Ctrl-r Ctrl-w', 'Ctrl-i', 'g;', 'g,', '`.', '`^', 'mA', "'A", '`A', '/pat/e', '/pat/+2', ':earlier', ':later', 'g-', 'g+', '{n}u', 'Ctrl-w s', 'Ctrl-w v', 'Ctrl-w h', 'Ctrl-w j', 'Ctrl-w k', 'Ctrl-w l', 'Ctrl-w c', 'Ctrl-w o', 'Ctrl-w =', 'Ctrl-w H', 'Ctrl-w J', 'Ctrl-w K', 'Ctrl-w L', 'Ctrl-w T', 'Ctrl-w _', 'Ctrl-w |', ':ls', ':b part', 'Ctrl-^', 'gf', 'Ctrl-w f', '%:h', '%:r', ':e', '{n}k', 'd{n}j', 'y{n}j', 'c{n}j', 'Ctrl-f', 'Ctrl-b', 'Ctrl-e', 'Ctrl-y', 'z<CR>', 'z.', 'z-', '{n}z<CR>', '{n}Ctrl-o', '{n}Ctrl-i', 'gd', '`[', "']", "'[,']", 'ib', 'iB', 'ab', 'aB', 'i<', 'a<', 'ci(', 'da{', 'd2i(', 'c2a{', 'vi( i(', 'is', 'as', 'ct,', 'g~', 'g~~', 'gUiw', 'guiw', 'gUap', 'guu', 'vU', 'vu', 'Ctrl-v U', 'g?', 'g??', '{n}Ctrl-a', '{n}Ctrl-x', 'f.<C-a>', 'g<C-a>', 'g<C-x>', 'cgn', 'dgn', 'gn', '\<', '\>', ':s//new/', '\zs', '\ze', '\v', '\_s', '\%V', '\%{n}l', '\%>{n}c', '&', 'g&', ':&&', '\=', "line('.')", 'submatch(0)', 'toupper()', 'printf()', ':let i=0', '\1', '\u', '\U', '\L', '\E', ':g/pat/s/a/b/', ':g/pat/t.', ':g/pat/m0', ':g/pat/,+1d', ':g/pat/-1j', ':g/pat/+1d', ':g/a/,/b/d', ':norm @a', ':g/pat/norm @a', ':v/./,/./-j', ':g/^\s*$/d', ':%s/\s\+$//', ':m+{n}', ':m-{n}', ':m/pat/', ':t+{n}', ":'<,'>m", ':m {n}', ':g/pat/m+1', '==', '=ip', '=i{', '=a{', 'gg=G', '{n}==', '>ap', '>i{', '<i{', ':>', ':<', ']p', '[p', '1v', 'Ctrl-v c', 'Ctrl-v $c', 'Ctrl-v r', 'J', 'gJ', 'vi(i(', 'vi{i{', 'vatat', 'gUgn', ":'<,'>s/\\%V", 'v_p', 'v_P', 'Ctrl-r =', '"=', ':let @a=', ':put a', ':{n}put a', ':put!', 'viwp', 'viw"0p', '"1p', '"1p..', '"{n}p', '"-', 'qaq', 'qa...@a q', ":'<,'>norm @a", '"ay$', 'qA', ':@a', 'Ctrl-o D', 'Ctrl-o ~', 'Ctrl-o zz', 'Ctrl-k', 'Ctrl-v u', 'Ctrl-v x', 'Ctrl-v {code}', 'Ctrl-@', 'dV%', 'dV}', 'dvj', 'd<C-v>j', '(', ')', 'das', 'cis', 'd)', '[{', ']}', '[(', '])', '[m', ']m', '[[', ']]', 'g_', 'cg_', '{n}go', 'q:', 'q/', '@:', 'Ctrl-r Ctrl-a', '%:t', ':find', 'zf', 'zfap', 'zf{n}j', 'zo', 'zc', 'za', 'zO', 'zR', 'zM', 'zj', 'zk', '[z', ']z', 'zv', 'zx', 'zd', 'zE', 'gq', 'gqip', 'gqap', 'gqq', 'gw', 'gwip', '{n}J', 'gc', 'gcc', 'gcap', 'gcip', '{n}gcc', 'dgc', 'ygc', 'gqgc', ':set ve=all', '{n}|', '{n}|r', '{n}|p', ':set ve=block', 'Ctrl-v {n}| A', '{n}Ctrl-w _', '{n}Ctrl-w |', 'Ctrl-w +', 'Ctrl-w -', 'Ctrl-w x', 'Ctrl-w r', 'Ctrl-w R', 'Ctrl-w p', 'Ctrl-w t', 'Ctrl-w b', 'Ctrl-w ^', ':sp file', ':vs file', ':only', ':windo', ':set scb', ':args', ':argdo', ':update', ':next', ':bn', ':bp', ':bd', ':bufdo', ':w name', ':saveas', ':r file', ':e!', ':wa']
+ghost_per_key = 0.127
+ghost_pause = 0.05
 seed = 384005087
 why = 'Every pattern of the section in a fixed order: you know what comes next, so go for speed.'
 # Generated by tools/vim/power_jungle.py; regenerate instead of editing by hand.
@@ -44,6 +44,19 @@ fn make() -> Store { Store { id: 1 } }
 mod model;
 use crate::Store;
 '''
+[rep.expect_files]
+"src/main.rs" = '''
+mod main;
+impl Repo { fn id(&self) -> u32 { self.id } }
+fn make() -> Repo { Repo { id: 1 } }
+use crate::Repo;
+'''
+"src/model.rs" = '''
+pub struct Repo { id: u32 }
+fn make() -> Repo { Repo { id: 1 } }
+mod model;
+use crate::Repo;
+'''
 
 [[rep]]
 drill = ':bufdo'
@@ -71,6 +84,13 @@ mod util;
 fn make() -> Handler { Handler { id: 1 } }
 impl Handler { fn id(&self) -> u32 { self.id } }
 pub struct Handler { id: u32 }
+'''
+[rep.expect_files]
+"src/util.rs" = '''
+mod util;
+fn make() -> Route { Route { id: 1 } }
+impl Route { fn id(&self) -> u32 { self.id } }
+pub struct Route { id: u32 }
 '''
 
 [[rep]]
@@ -134,6 +154,19 @@ use crate::Output;
 mod util;
 impl Output { fn id(&self) -> u32 { self.id } }
 '''
+[rep.expect_files]
+"src/model.rs" = '''
+mod model;
+impl Report { fn id(&self) -> u32 { self.id } }
+fn make() -> Report { Report { id: 1 } }
+pub struct Report { id: u32 }
+'''
+"src/util.rs" = '''
+fn make() -> Report { Report { id: 1 } }
+use crate::Report;
+mod util;
+impl Report { fn id(&self) -> u32 { self.id } }
+'''
 
 [[rep]]
 drill = ':bufdo'
@@ -161,6 +194,13 @@ mod util;
 // Event is the main type here
 use crate::Event;
 pub struct Event { id: u32 }
+'''
+[rep.expect_files]
+"src/util.rs" = '''
+mod util;
+// Signal is the main type here
+use crate::Signal;
+pub struct Signal { id: u32 }
 '''
 
 [[rep]]
@@ -220,6 +260,13 @@ mod util;
 pub struct Client { id: u32 }
 // Client is the main type here
 '''
+[rep.expect_files]
+"src/util.rs" = '''
+use crate::Session;
+mod util;
+pub struct Session { id: u32 }
+// Session is the main type here
+'''
 
 [[rep]]
 drill = ':bufdo'
@@ -253,6 +300,19 @@ mod util;
 use crate::Client;
 fn make() -> Client { Client { id: 1 } }
 impl Client { fn id(&self) -> u32 { self.id } }
+'''
+[rep.expect_files]
+"src/main.rs" = '''
+pub struct Session { id: u32 }
+type Alias = Session;
+impl Session { fn id(&self) -> u32 { self.id } }
+mod main;
+'''
+"src/util.rs" = '''
+mod util;
+use crate::Session;
+fn make() -> Session { Session { id: 1 } }
+impl Session { fn id(&self) -> u32 { self.id } }
 '''
 
 [[rep]]
@@ -314,6 +374,19 @@ use crate::Client;
 mod util;
 fn make() -> Client { Client { id: 1 } }
 '''
+[rep.expect_files]
+"src/main.rs" = '''
+mod main;
+// Session is the main type here
+type Alias = Session;
+pub struct Session { id: u32 }
+'''
+"src/util.rs" = '''
+pub struct Session { id: u32 }
+use crate::Session;
+mod util;
+fn make() -> Session { Session { id: 1 } }
+'''
 
 [[rep]]
 drill = ':bufdo'
@@ -347,6 +420,19 @@ use crate::Config;
 fn make() -> Config { Config { id: 1 } }
 mod model;
 type Alias = Config;
+'''
+[rep.expect_files]
+"src/main.rs" = '''
+mod main;
+type Alias = Settings;
+pub struct Settings { id: u32 }
+use crate::Settings;
+'''
+"src/model.rs" = '''
+use crate::Settings;
+fn make() -> Settings { Settings { id: 1 } }
+mod model;
+type Alias = Settings;
 '''
 
 [[rep]]
@@ -402,6 +488,13 @@ impl Request { fn id(&self) -> u32 { self.id } }
 fn make() -> Request { Request { id: 1 } }
 mod model;
 '''
+[rep.expect_files]
+"src/model.rs" = '''
+impl Call { fn id(&self) -> u32 { self.id } }
+// Call is the main type here
+fn make() -> Call { Call { id: 1 } }
+mod model;
+'''
 
 [[rep]]
 drill = ':bufdo'
@@ -435,6 +528,19 @@ impl Output { fn id(&self) -> u32 { self.id } }
 type Alias = Output;
 mod util;
 impl Output { fn id(&self) -> u32 { self.id } }
+'''
+[rep.expect_files]
+"src/model.rs" = '''
+type Alias = Report;
+mod model;
+fn make() -> Report { Report { id: 1 } }
+impl Report { fn id(&self) -> u32 { self.id } }
+'''
+"src/util.rs" = '''
+// Report is the main type here
+type Alias = Report;
+mod util;
+impl Report { fn id(&self) -> u32 { self.id } }
 '''
 
 [[rep]]
@@ -495,4 +601,17 @@ mod model;
 fn make() -> Event { Event { id: 1 } }
 impl Event { fn id(&self) -> u32 { self.id } }
 // Event is the main type here
+'''
+[rep.expect_files]
+"src/main.rs" = '''
+use crate::Signal;
+mod main;
+pub struct Signal { id: u32 }
+// Signal is the main type here
+'''
+"src/model.rs" = '''
+mod model;
+fn make() -> Signal { Signal { id: 1 } }
+impl Signal { fn id(&self) -> u32 { self.id } }
+// Signal is the main type here
 '''

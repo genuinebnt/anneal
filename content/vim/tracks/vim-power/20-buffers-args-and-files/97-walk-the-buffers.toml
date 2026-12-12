@@ -117,7 +117,7 @@ expect = """
 use app;
 fn main() { ready(); }
 """
-par = ': "bufdo %s/health/ready/ge | update" <CR>'
+par = ': "bufdo %s/health/ready/ge | update" <CR> <CR>'
 
 [rep.files]
 "src/config.rs" = """
@@ -165,7 +165,7 @@ CREATE TABLE attempts (
     ms INTEGER NOT NULL
 );
 """
-par = ': "bufdo $d | update" <CR>'
+par = ': "bufdo $d | update" <CR> <CR>'
 
 [rep.files]
 "migrations/002_reviews.sql" = """

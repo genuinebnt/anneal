@@ -2,11 +2,11 @@ id = 'power-jungle/20-03'
 title = 'Mixed: buffers, args and files with what came before'
 kind = "practice"
 phase = 'mixed'
-requires = ['vim-power/01', 'vim-power/22', 'vim-power/33', 'vim-power/44', 'vim-power/54', 'vim-power/73', 'vim-power/96', 'vim-power/97', 'vim-power/98']
-drills = [':bufdo', ':argdo', 'Ctrl-p', ':let i=0', ':r', '>i{', '{n}j', 'Ctrl-a hex', '"1p..']
-keys = ['i', 'Esc', 'h', 'j', 'k', 'l', 'w', 'b', 'e', '0', '^', '$', 'gg', 'G', '{n}G', '{n}j', '{n}w', '{n}e', 'I', 'A', 'o', 'O', 'x', 'r', '~', 'X', 'u', 'Ctrl-r', '.', 'd', 'dw', 'dd', 'c', 'cw', 'cc', 'y', 'yy', 'p', 'P', 'xp', '{n}dd', '{n}cc', 'd{n}w', 'D', 'C', 'Y', 'f', 'F', 't', 'T', ';', ',', 'dt)', 'df,', 'ct_', 'cf_', 'iw', 'aw', 'iW', 'aW', 'i"', 'a"', "i'", 'i`', 'i(', 'a(', 'i[', 'i{', 'a{', 'it', 'at', 'ip', 'ap', 'ci"', 'da(', '/', '?', 'Enter', 'n', 'N', '*', '#', '%', '{', '}', 'H', 'M', 'L', 'Ctrl-d', 'Ctrl-u', 'zz', 'zt', 'zb', 'ma', "'a", '`a', "''", '``', 'v', 'V', 'Ctrl-v', '>', '<', 'gU', 'gu', 'U', 'Ctrl-v I', 'Ctrl-v A', 'Ctrl-v $A', 'gv', 'Ctrl-w', 'Ctrl-h', 'Ctrl-o', 'Ctrl-r "', 'Ctrl-r 0', 'Ctrl-t', 'Ctrl-n', 'Ctrl-p', 'Ctrl-x  Ctrl-l', 'Ctrl-x  Ctrl-f', 'Ctrl-a', 'gi', '""', '"0', '"1', '"ayy', '"ap', '"Ayy', '"_d', 'qa', 'q', '@a', '@@', '{n}@a', ':s/old/new/', ':s/old/new/g', ':%s/old/new/g', ':3,9', ':.,+5', ":'<,'>", ':g/pat/d', ':v/pat/d', ':norm', ":'<,'>norm", ':g/pat/norm', ':m', ':t', ':m0', ':t.', 'Ctrl-r Ctrl-w', 'Ctrl-i', 'g;', 'g,', '`.', '`^', 'mA', "'A", '`A', '/pat/e', '/pat/+2', ':earlier', ':later', 'g-', 'g+', '{n}u', 'Ctrl-w s', 'Ctrl-w v', 'Ctrl-w h', 'Ctrl-w j', 'Ctrl-w k', 'Ctrl-w l', 'Ctrl-w c', 'Ctrl-w o', 'Ctrl-w =', 'Ctrl-w H', 'Ctrl-w J', 'Ctrl-w K', 'Ctrl-w L', 'Ctrl-w T', 'Ctrl-w _', 'Ctrl-w |', ':ls', ':b part', 'Ctrl-^', 'gf', 'Ctrl-w f', '%:h', '%:r', ':e', '{n}k', 'd{n}j', 'y{n}j', 'c{n}j', 'Ctrl-f', 'Ctrl-b', 'Ctrl-e', 'Ctrl-y', 'z<CR>', 'z.', 'z-', '{n}z<CR>', '{n}Ctrl-o', '{n}Ctrl-i', 'gd', '`[', "']", "'[,']", 'ib', 'iB', 'ab', 'aB', 'i<', 'a<', 'ci(', 'da{', 'd2i(', 'c2a{', 'vi( i(', 'is', 'as', 'ct,', 'g~', 'g~~', 'gUiw', 'guiw', 'gUap', 'guu', 'vU', 'vu', 'Ctrl-v U', 'g?', 'g??', '{n}Ctrl-a', '{n}Ctrl-x', 'f.<C-a>', 'g<C-a>', 'g<C-x>', 'cgn', 'dgn', 'gn', '\<', '\>', ':s//new/', '\zs', '\ze', '\v', '\_s', '\%V', '\%{n}l', '\%>{n}c', '&', 'g&', ':&&', '\=', "line('.')", 'submatch(0)', 'toupper()', 'printf()', ':let i=0', '\1', '\u', '\U', '\L', '\E', ':g/pat/s/a/b/', ':g/pat/t.', ':g/pat/m0', ':g/pat/,+1d', ':g/pat/-1j', ':g/pat/+1d', ':g/a/,/b/d', ':norm @a', ':g/pat/norm @a', ':v/./,/./-j', ':g/^\s*$/d', ':%s/\s\+$//', ':m+{n}', ':m-{n}', ':m/pat/', ':t+{n}', ":'<,'>m", ':m {n}', ':g/pat/m+1', '==', '=ip', '=i{', '=a{', 'gg=G', '{n}==', '>ap', '>i{', '<i{', ':>', ':<', ']p', '[p', '1v', 'Ctrl-v c', 'Ctrl-v $c', 'Ctrl-v r', 'J', 'gJ', 'vi(i(', 'vi{i{', 'vatat', 'gUgn', ":'<,'>s/\\%V", 'v_p', 'v_P', 'Ctrl-r =', '"=', ':let @a=', ':put a', ':{n}put a', ':put!', 'viwp', 'viw"0p', '"1p', '"1p..', '"{n}p', '"-', 'q:', 'q/', '@:', 'Ctrl-r Ctrl-a', '%:t', ':find', 'zf', 'zfap', 'zf{n}j', 'zo', 'zc', 'za', 'zO', 'zR', 'zM', 'zj', 'zk', '[z', ']z', 'zv', 'zx', 'zd', 'zE', 'gq', 'gqip', 'gqap', 'gqq', 'gw', 'gwip', '{n}J', 'gc', 'gcc', 'gcap', 'gcip', '{n}gcc', 'dgc', 'ygc', 'gqgc', ':set ve=all', '{n}|', '{n}|r', '{n}|p', ':set ve=block', 'g_', 'Ctrl-v {n}| A', '{n}Ctrl-w _', '{n}Ctrl-w |', 'Ctrl-w +', 'Ctrl-w -', 'Ctrl-w x', 'Ctrl-w r', 'Ctrl-w R', 'Ctrl-w p', 'Ctrl-w t', 'Ctrl-w b', 'Ctrl-w ^', ':sp file', ':vs file', ':only', ':windo', ':set scb', ':args', ':argdo', ':update', ':next', ':bn', ':bp', ':bd', ':bufdo', ':w name', ':saveas', ':r file', ':e!', ':wa']
-ghost_per_key = 0.121
-ghost_pause = 0.01
+requires = ['vim-power/01', 'vim-power/22', 'vim-power/33', 'vim-power/44', 'vim-power/54', 'vim-power/91', 'vim-power/96', 'vim-power/97', 'vim-power/98']
+drills = [':bufdo', ':argdo', 'Ctrl-a hex', ':let i=0', ':r', '>i{', '{n}j', '{n}Ctrl-w _', '"1p..']
+keys = ['i', 'Esc', 'h', 'j', 'k', 'l', 'w', 'b', 'e', '0', '^', '$', 'gg', 'G', '{n}G', '{n}j', '{n}w', '{n}e', 'I', 'A', 'o', 'O', 'x', 'r', '~', 'X', 'u', 'Ctrl-r', '.', 'd', 'dw', 'dd', 'c', 'cw', 'cc', 'y', 'yy', 'p', 'P', 'xp', '{n}dd', '{n}cc', 'd{n}w', 'D', 'C', 'Y', 'f', 'F', 't', 'T', ';', ',', 'dt)', 'df,', 'ct_', 'cf_', 'iw', 'aw', 'iW', 'aW', 'i"', 'a"', "i'", 'i`', 'i(', 'a(', 'i[', 'i{', 'a{', 'it', 'at', 'ip', 'ap', 'ci"', 'da(', '/', '?', 'Enter', 'n', 'N', '*', '#', '%', '{', '}', 'H', 'M', 'L', 'Ctrl-d', 'Ctrl-u', 'zz', 'zt', 'zb', 'ma', "'a", '`a', "''", '``', 'v', 'V', 'Ctrl-v', '>', '<', 'gU', 'gu', 'U', 'Ctrl-v I', 'Ctrl-v A', 'Ctrl-v $A', 'gv', 'Ctrl-w', 'Ctrl-h', 'Ctrl-o', 'Ctrl-r "', 'Ctrl-r 0', 'Ctrl-t', 'Ctrl-n', 'Ctrl-p', 'Ctrl-x  Ctrl-l', 'Ctrl-x  Ctrl-f', 'Ctrl-a', 'gi', '""', '"0', '"1', '"ayy', '"ap', '"Ayy', '"_d', 'qa', 'q', '@a', '@@', '{n}@a', ':s/old/new/', ':s/old/new/g', ':%s/old/new/g', ':3,9', ':.,+5', ":'<,'>", ':g/pat/d', ':v/pat/d', ':norm', ":'<,'>norm", ':g/pat/norm', ':m', ':t', ':m0', ':t.', 'Ctrl-r Ctrl-w', 'Ctrl-i', 'g;', 'g,', '`.', '`^', 'mA', "'A", '`A', '/pat/e', '/pat/+2', ':earlier', ':later', 'g-', 'g+', '{n}u', 'Ctrl-w s', 'Ctrl-w v', 'Ctrl-w h', 'Ctrl-w j', 'Ctrl-w k', 'Ctrl-w l', 'Ctrl-w c', 'Ctrl-w o', 'Ctrl-w =', 'Ctrl-w H', 'Ctrl-w J', 'Ctrl-w K', 'Ctrl-w L', 'Ctrl-w T', 'Ctrl-w _', 'Ctrl-w |', ':ls', ':b part', 'Ctrl-^', 'gf', 'Ctrl-w f', '%:h', '%:r', ':e', '{n}k', 'd{n}j', 'y{n}j', 'c{n}j', 'Ctrl-f', 'Ctrl-b', 'Ctrl-e', 'Ctrl-y', 'z<CR>', 'z.', 'z-', '{n}z<CR>', '{n}Ctrl-o', '{n}Ctrl-i', 'gd', '`[', "']", "'[,']", 'ib', 'iB', 'ab', 'aB', 'i<', 'a<', 'ci(', 'da{', 'd2i(', 'c2a{', 'vi( i(', 'is', 'as', 'ct,', 'g~', 'g~~', 'gUiw', 'guiw', 'gUap', 'guu', 'vU', 'vu', 'Ctrl-v U', 'g?', 'g??', '{n}Ctrl-a', '{n}Ctrl-x', 'f.<C-a>', 'g<C-a>', 'g<C-x>', 'cgn', 'dgn', 'gn', '\<', '\>', ':s//new/', '\zs', '\ze', '\v', '\_s', '\%V', '\%{n}l', '\%>{n}c', '&', 'g&', ':&&', '\=', "line('.')", 'submatch(0)', 'toupper()', 'printf()', ':let i=0', '\1', '\u', '\U', '\L', '\E', ':g/pat/s/a/b/', ':g/pat/t.', ':g/pat/m0', ':g/pat/,+1d', ':g/pat/-1j', ':g/pat/+1d', ':g/a/,/b/d', ':norm @a', ':g/pat/norm @a', ':v/./,/./-j', ':g/^\s*$/d', ':%s/\s\+$//', ':m+{n}', ':m-{n}', ':m/pat/', ':t+{n}', ":'<,'>m", ':m {n}', ':g/pat/m+1', '==', '=ip', '=i{', '=a{', 'gg=G', '{n}==', '>ap', '>i{', '<i{', ':>', ':<', ']p', '[p', '1v', 'Ctrl-v c', 'Ctrl-v $c', 'Ctrl-v r', 'J', 'gJ', 'vi(i(', 'vi{i{', 'vatat', 'gUgn', ":'<,'>s/\\%V", 'v_p', 'v_P', 'Ctrl-r =', '"=', ':let @a=', ':put a', ':{n}put a', ':put!', 'viwp', 'viw"0p', '"1p', '"1p..', '"{n}p', '"-', 'qaq', 'qa...@a q', ":'<,'>norm @a", '"ay$', 'qA', ':@a', 'Ctrl-o D', 'Ctrl-o ~', 'Ctrl-o zz', 'Ctrl-k', 'Ctrl-v u', 'Ctrl-v x', 'Ctrl-v {code}', 'Ctrl-@', 'dV%', 'dV}', 'dvj', 'd<C-v>j', '(', ')', 'das', 'cis', 'd)', '[{', ']}', '[(', '])', '[m', ']m', '[[', ']]', 'g_', 'cg_', '{n}go', 'q:', 'q/', '@:', 'Ctrl-r Ctrl-a', '%:t', ':find', 'zf', 'zfap', 'zf{n}j', 'zo', 'zc', 'za', 'zO', 'zR', 'zM', 'zj', 'zk', '[z', ']z', 'zv', 'zx', 'zd', 'zE', 'gq', 'gqip', 'gqap', 'gqq', 'gw', 'gwip', '{n}J', 'gc', 'gcc', 'gcap', 'gcip', '{n}gcc', 'dgc', 'ygc', 'gqgc', ':set ve=all', '{n}|', '{n}|r', '{n}|p', ':set ve=block', 'Ctrl-v {n}| A', '{n}Ctrl-w _', '{n}Ctrl-w |', 'Ctrl-w +', 'Ctrl-w -', 'Ctrl-w x', 'Ctrl-w r', 'Ctrl-w R', 'Ctrl-w p', 'Ctrl-w t', 'Ctrl-w b', 'Ctrl-w ^', ':sp file', ':vs file', ':only', ':windo', ':set scb', ':args', ':argdo', ':update', ':next', ':bn', ':bp', ':bd', ':bufdo', ':w name', ':saveas', ':r file', ':e!', ':wa']
+ghost_per_key = 0.126
+ghost_pause = 0.05
 seed = 1642349385
 why = "The section's patterns shuffled in with older ones: choose the keys for each rep, then type them."
 # Generated by tools/vim/power_jungle.py; regenerate instead of editing by hand.
@@ -44,6 +44,19 @@ mod model;
 fn make() -> Event { Event { id: 1 } }
 impl Event { fn id(&self) -> u32 { self.id } }
 '''
+[rep.expect_files]
+"src/main.rs" = '''
+mod main;
+impl Signal { fn id(&self) -> u32 { self.id } }
+type Alias = Signal;
+// Signal is the main type here
+'''
+"src/model.rs" = '''
+// Signal is the main type here
+mod model;
+fn make() -> Signal { Signal { id: 1 } }
+impl Signal { fn id(&self) -> u32 { self.id } }
+'''
 
 [[rep]]
 drill = ':argdo'
@@ -70,6 +83,13 @@ par = ': "args src/*.rs" <CR> : "argdo %s/Request/Call/ge | update" <CR>'
 impl Request { fn id(&self) -> u32 { self.id } }
 use crate::Request;
 // Request is the main type here
+mod main;
+'''
+[rep.expect_files]
+"src/main.rs" = '''
+impl Call { fn id(&self) -> u32 { self.id } }
+use crate::Call;
+// Call is the main type here
 mod main;
 '''
 
@@ -100,126 +120,123 @@ pub struct Config { id: u32 }
 mod main;
 // Config is the main type here
 '''
+[rep.expect_files]
+"src/main.rs" = '''
+impl Settings { fn id(&self) -> u32 { self.id } }
+pub struct Settings { id: u32 }
+mod main;
+// Settings is the main type here
+'''
 
 [[rep]]
-drill = 'Ctrl-p'
-goal = 'Rename `Reverse` to `new_Reverse` on this line, then on every line below it to the end of the file.'
-source = 'cookbook/examples/algorithms/dijkstra.rs:14'
+drill = 'Ctrl-a hex'
+goal = 'Turn `0b10000110` into `0b10000111`.'
+source = 'inline'
 start = '''
-struct Shortest {
-    dist: Vec<Option<u64>>,
-    prev: Vec<Option<usize>>,
-}
 
-fn dijkstra(adj: &[Vec<(usize, u64)>], src: usize) -> Shortest {
-    let n = adj.len();
-    let mut dist: Vec<Option<u64>> = vec![None; n];
-    let mut prev = vec![None; n];
-    let mut heap = BinaryHeap::new();
-    dist[src] = Some(0);
-    heap.push(Reverse((0u64, src)));
-    while let Some(Reverse((d, u))) = heap.pop() {
-        if dist[u].is_some_and(|best| d > best) {
-            continue; // stale entry: a shorter path to u was already found
-        }
-        for &(v, w) in &adj[u] {
-            let nd = d + w;
-            if dist[v].is_none_or(|cur| nd < cur) {
-                dist[v] = Some(nd);
-                prev[v] = Some(u);
-                heap.push(Reverse((nd, v)));
-            }
-        }
-    }
-    Shortest { dist, prev }
-}
+const OFFSET: isize = 0b10000110;
+const A_1: u32 = 6;
 '''
-cursor = [12, 1]
+cursor = [2, 1]
 expect = '''
-struct Shortest {
-    dist: Vec<Option<u64>>,
-    prev: Vec<Option<usize>>,
-}
 
-fn dijkstra(adj: &[Vec<(usize, u64)>], src: usize) -> Shortest {
-    let n = adj.len();
-    let mut dist: Vec<Option<u64>> = vec![None; n];
-    let mut prev = vec![None; n];
-    let mut heap = BinaryHeap::new();
-    dist[src] = Some(0);
-    heap.push(new_Reverse((0u64, src)));
-    while let Some(new_Reverse((d, u))) = heap.pop() {
-        if dist[u].is_some_and(|best| d > best) {
-            continue; // stale entry: a shorter path to u was already found
-        }
-        for &(v, w) in &adj[u] {
-            let nd = d + w;
-            if dist[v].is_none_or(|cur| nd < cur) {
-                dist[v] = Some(nd);
-                prev[v] = Some(u);
-                heap.push(new_Reverse((nd, v)));
-            }
-        }
-    }
-    Shortest { dist, prev }
-}
+const OFFSET: isize = 0b10000111;
+const A_1: u32 = 6;
 '''
-par = ': "s/Reverse/new_Reverse/g" <CR> j : <C-p> <C-b> ".,$" <CR>'
+par = '<C-a>'
 
 [[rep]]
 drill = ':bufdo'
-goal = 'Rename `Output` to `Report` in every open buffer and save them.'
+goal = 'Rename `Event` to `Signal` in every open buffer and save them.'
 source = 'inline'
 start = '''
-mod lib;
-pub struct Output { id: u32 }
-impl Output { fn id(&self) -> u32 { self.id } }
-fn make() -> Output { Output { id: 1 } }
+impl Event { fn id(&self) -> u32 { self.id } }
+// Event is the main type here
+fn make() -> Event { Event { id: 1 } }
+mod main;
 '''
 cursor = [1, 1]
 expect = '''
-mod lib;
-pub struct Report { id: u32 }
-impl Report { fn id(&self) -> u32 { self.id } }
-fn make() -> Report { Report { id: 1 } }
+impl Signal { fn id(&self) -> u32 { self.id } }
+// Signal is the main type here
+fn make() -> Signal { Signal { id: 1 } }
+mod main;
 '''
-file = 'src/lib.rs'
+file = 'src/main.rs'
 windows = ["set ve= noscb nocrb"]
-par = ': "bufdo %s/Output/Report/ge | update" <CR>'
+par = ': "bufdo %s/Event/Signal/ge | update" <CR>'
 [rep.files]
+"src/model.rs" = '''
+use crate::Event;
+impl Event { fn id(&self) -> u32 { self.id } }
+mod model;
+pub struct Event { id: u32 }
+'''
 "src/util.rs" = '''
-pub struct Output { id: u32 }
-use crate::Output;
+use crate::Event;
 mod util;
-// Output is the main type here
+pub struct Event { id: u32 }
+fn make() -> Event { Event { id: 1 } }
+'''
+[rep.expect_files]
+"src/model.rs" = '''
+use crate::Signal;
+impl Signal { fn id(&self) -> u32 { self.id } }
+mod model;
+pub struct Signal { id: u32 }
+'''
+"src/util.rs" = '''
+use crate::Signal;
+mod util;
+pub struct Signal { id: u32 }
+fn make() -> Signal { Signal { id: 1 } }
 '''
 
 [[rep]]
 drill = ':argdo'
-goal = 'Rename `Handler` to `Route` in every Rust file under `src/` and save them.'
+goal = 'Rename `Request` to `Call` in every Rust file under `src/` and save them.'
 source = 'inline'
 start = '''
-impl Handler { fn id(&self) -> u32 { self.id } }
 mod lib;
-fn make() -> Handler { Handler { id: 1 } }
-use crate::Handler;
+// Request is the main type here
+pub struct Request { id: u32 }
+use crate::Request;
 '''
 cursor = [1, 1]
 expect = '''
-impl Route { fn id(&self) -> u32 { self.id } }
 mod lib;
-fn make() -> Route { Route { id: 1 } }
-use crate::Route;
+// Call is the main type here
+pub struct Call { id: u32 }
+use crate::Call;
 '''
 file = 'src/lib.rs'
 windows = ["set ve= noscb nocrb"]
-par = ': "args src/*.rs" <CR> : "argdo %s/Handler/Route/ge | update" <CR>'
+par = ': "args src/*.rs" <CR> : "argdo %s/Request/Call/ge | update" <CR>'
 [rep.files]
+"src/main.rs" = '''
+use crate::Request;
+fn make() -> Request { Request { id: 1 } }
+type Alias = Request;
+mod main;
+'''
 "src/model.rs" = '''
-use crate::Handler;
+type Alias = Request;
+use crate::Request;
+pub struct Request { id: u32 }
 mod model;
-// Handler is the main type here
-pub struct Handler { id: u32 }
+'''
+[rep.expect_files]
+"src/main.rs" = '''
+use crate::Call;
+fn make() -> Call { Call { id: 1 } }
+type Alias = Call;
+mod main;
+'''
+"src/model.rs" = '''
+type Alias = Call;
+use crate::Call;
+pub struct Call { id: u32 }
+mod model;
 '''
 
 [[rep]]
@@ -458,21 +475,62 @@ use std::io;
 '''
 
 [[rep]]
-drill = 'Ctrl-a hex'
-goal = 'Turn `0076` into `0077`.'
-source = 'inline'
+drill = '{n}Ctrl-w _'
+goal = 'Split the window, make the top one 9 lines tall and jump to the last line.'
+source = 'content/tracks/y182-sql-engine-capstone/problems/keep-tables-and-answer/solution.rs:440'
 start = '''
-// tuned by hand
-flags = 0076
-const A_0: u32 = 5;
+                return Ok(Value::Bool(settles));
+            }
+            let right = truth(run(right, row)?);
+            from_truth(match (left, right) {
+                (_, Some(b)) if b == settles => Some(settles),
+                (Some(_), Some(_)) => Some(!settles),
+                _ => None,
+            })
+        }
+        Node::Binary(op, left, right) => {
+            let (left, right) = (run(left, row)?, run(right, row)?);
+            apply(*op, left, right)?
+        }
+    })
+}
+
+fn apply(op: Op, left: Value, right: Value) -> Result<Value, Fault> {
+    if left == Value::Null || right == Value::Null {
+        return Ok(Value::Null);
+    }
+    let order = left.cmp(&right);
+    let result = match op {
+        Op::Eq => order.is_eq(),
+        Op::Ne => order.is_ne(),
+        Op::Lt => order.is_lt(),
+        Op::Le => order.is_le(),
+        Op::Gt => order.is_gt(),
+        Op::Ge => order.is_ge(),
+        Op::And | Op::Or => return Ok(Value::Null),
+        Op::Add | Op::Sub | Op::Mul | Op::Div => {
+            let (Value::Int(a), Value::Int(b)) = (left, right) else {
+                return Ok(Value::Null);
+            };
+            if op == Op::Div && b == 0 {
+                return Err(Fault::DivisionByZero);
+            }
+            let n = match op {
+                Op::Add => a.checked_add(b),
+                Op::Sub => a.checked_sub(b),
+                Op::Mul => a.checked_mul(b),
+                _ => a.checked_div(b),
+            };
+            return n.map(Value::Int).ok_or(Fault::Overflow);
+        }
+    };
+    Ok(Value::Bool(result))
+}
 '''
-cursor = [2, 9]
-expect = '''
-// tuned by hand
-flags = 0077
-const A_0: u32 = 5;
-'''
-par = '<C-a>'
+cursor = [2, 1]
+target = [47, 1]
+top_line = 39
+par = '<C-w>s 9<C-w>_ G'
 
 [[rep]]
 drill = '"1p..'
@@ -531,56 +589,94 @@ par = 'dd k dd k dd 8k \"1p . .'
 
 [[rep]]
 drill = ':argdo'
-goal = 'Rename `Event` to `Signal` in every Rust file under `src/` and save them.'
+goal = 'Rename `Output` to `Report` in every Rust file under `src/` and save them.'
 source = 'inline'
 start = '''
-type Alias = Event;
-pub struct Event { id: u32 }
-use crate::Event;
+impl Output { fn id(&self) -> u32 { self.id } }
 mod lib;
+pub struct Output { id: u32 }
+use crate::Output;
 '''
 cursor = [1, 1]
 expect = '''
-type Alias = Signal;
-pub struct Signal { id: u32 }
-use crate::Signal;
+impl Report { fn id(&self) -> u32 { self.id } }
 mod lib;
+pub struct Report { id: u32 }
+use crate::Report;
 '''
 file = 'src/lib.rs'
 windows = ["set ve= noscb nocrb"]
-par = ': "args src/*.rs" <CR> : "argdo %s/Event/Signal/ge | update" <CR>'
+par = ': "args src/*.rs" <CR> : "argdo %s/Output/Report/ge | update" <CR>'
 [rep.files]
-"src/util.rs" = '''
-mod util;
-impl Event { fn id(&self) -> u32 { self.id } }
-pub struct Event { id: u32 }
-fn make() -> Event { Event { id: 1 } }
+"src/main.rs" = '''
+// Output is the main type here
+pub struct Output { id: u32 }
+type Alias = Output;
+mod main;
+'''
+"src/model.rs" = '''
+use crate::Output;
+type Alias = Output;
+fn make() -> Output { Output { id: 1 } }
+mod model;
+'''
+[rep.expect_files]
+"src/main.rs" = '''
+// Report is the main type here
+pub struct Report { id: u32 }
+type Alias = Report;
+mod main;
+'''
+"src/model.rs" = '''
+use crate::Report;
+type Alias = Report;
+fn make() -> Report { Report { id: 1 } }
+mod model;
 '''
 
 [[rep]]
 drill = ':bufdo'
-goal = 'Rename `Store` to `Repo` in every open buffer and save them.'
+goal = 'Rename `Request` to `Call` in every open buffer and save them.'
 source = 'inline'
 start = '''
-impl Store { fn id(&self) -> u32 { self.id } }
-mod main;
-use crate::Store;
-fn make() -> Store { Store { id: 1 } }
+use crate::Request;
+pub struct Request { id: u32 }
+mod lib;
+type Alias = Request;
 '''
 cursor = [1, 1]
 expect = '''
-impl Repo { fn id(&self) -> u32 { self.id } }
-mod main;
-use crate::Repo;
-fn make() -> Repo { Repo { id: 1 } }
+use crate::Call;
+pub struct Call { id: u32 }
+mod lib;
+type Alias = Call;
 '''
-file = 'src/main.rs'
+file = 'src/lib.rs'
 windows = ["set ve= noscb nocrb"]
-par = ': "bufdo %s/Store/Repo/ge | update" <CR>'
+par = ': "bufdo %s/Request/Call/ge | update" <CR>'
 [rep.files]
+"src/model.rs" = '''
+pub struct Request { id: u32 }
+type Alias = Request;
+mod model;
+impl Request { fn id(&self) -> u32 { self.id } }
+'''
 "src/util.rs" = '''
-fn make() -> Store { Store { id: 1 } }
-pub struct Store { id: u32 }
-// Store is the main type here
+use crate::Request;
+type Alias = Request;
+// Request is the main type here
+mod util;
+'''
+[rep.expect_files]
+"src/model.rs" = '''
+pub struct Call { id: u32 }
+type Alias = Call;
+mod model;
+impl Call { fn id(&self) -> u32 { self.id } }
+'''
+"src/util.rs" = '''
+use crate::Call;
+type Alias = Call;
+// Call is the main type here
 mod util;
 '''

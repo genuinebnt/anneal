@@ -24,7 +24,7 @@ pub fn start() -> Result<(), ExecError> {
     Ok(())
 }
 """
-par = ': "args crates/**/*.rs" <CR> : "argdo %s/RunError/ExecError/ge | update" <CR>'
+par = ': "args crates/**/*.rs" <CR> : "argdo %s/RunError/ExecError/ge | update" <CR> <CR>'
 
 [rep.files]
 "crates/runner/src/exec.rs" = """
@@ -87,7 +87,7 @@ pub fn start() -> Result<(), RunError> {
     Ok(())
 }
 """
-par = '/ "TODO(kim)" <CR> : "args crates/**/*.rs" <CR> : "argdo %s//TODO(lee)/ge | update" <CR>'
+par = '/ "TODO(kim)" <CR> : "args crates/**/*.rs" <CR> : "argdo %s//TODO(lee)/ge | update" <CR> <CR>'
 
 [rep.files]
 "crates/runner/src/exec.rs" = """
@@ -138,7 +138,7 @@ pub fn app() -> Router {
     Router::new().route("/ready", get(ready))
 }
 """
-par = ': "args src/*.rs tests/*.rs" <CR> : "argdo %s/health/ready/ge | update" <CR>'
+par = ': "args src/*.rs tests/*.rs" <CR> : "argdo %s/health/ready/ge | update" <CR> <CR>'
 
 [rep.files]
 "src/routes.rs" = """
@@ -189,7 +189,7 @@ expect = """
 HOST=localhost
 PORT=9090
 """
-par = ': "args config/*.env" <CR> : "argdo %s/PORT=8080/PORT=9090/ge | update" <CR>'
+par = ': "args config/*.env" <CR> : "argdo %s/PORT=8080/PORT=9090/ge | update" <CR> <CR>'
 
 [rep.files]
 "config/prod.env" = """
@@ -231,7 +231,7 @@ fn work() {
     more();
 }
 """
-par = ': "args src/*.rs" <CR> : "argdo g/DEBUG/d" <CR> : "argdo update" <CR>'
+par = ': "args src/*.rs" <CR> : "argdo g/DEBUG/d" <CR> : "argdo update" <CR> <CR>'
 
 [rep.files]
 "src/b.rs" = """
@@ -261,7 +261,7 @@ expect = """
 # API
 - DONE routes
 """
-par = ': "args docs/**/*.md" <CR> : "argdo %s/TODO/DONE/ge | update" <CR>'
+par = ': "args docs/**/*.md" <CR> : "argdo %s/TODO/DONE/ge | update" <CR> <CR>'
 
 [rep.files]
 "docs/guide/intro.md" = """

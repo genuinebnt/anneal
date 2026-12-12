@@ -2,11 +2,11 @@ id = 'power-jungle/20-04'
 title = 'Against the ghost: buffers, args and files with what came before'
 kind = "practice"
 phase = 'ghost'
-requires = ['vim-power/16', 'vim-power/31', 'vim-power/34', 'vim-power/51', 'vim-power/78', 'vim-power/81', 'vim-power/96', 'vim-power/97', 'vim-power/98']
-drills = [':argdo', ':r', 'g~', 'zj', ':bufdo', 'gw', '\u', 'Ctrl-r =', 'g&']
-keys = ['i', 'Esc', 'h', 'j', 'k', 'l', 'w', 'b', 'e', '0', '^', '$', 'gg', 'G', '{n}G', '{n}j', '{n}w', '{n}e', 'I', 'A', 'o', 'O', 'x', 'r', '~', 'X', 'u', 'Ctrl-r', '.', 'd', 'dw', 'dd', 'c', 'cw', 'cc', 'y', 'yy', 'p', 'P', 'xp', '{n}dd', '{n}cc', 'd{n}w', 'D', 'C', 'Y', 'f', 'F', 't', 'T', ';', ',', 'dt)', 'df,', 'ct_', 'cf_', 'iw', 'aw', 'iW', 'aW', 'i"', 'a"', "i'", 'i`', 'i(', 'a(', 'i[', 'i{', 'a{', 'it', 'at', 'ip', 'ap', 'ci"', 'da(', '/', '?', 'Enter', 'n', 'N', '*', '#', '%', '{', '}', 'H', 'M', 'L', 'Ctrl-d', 'Ctrl-u', 'zz', 'zt', 'zb', 'ma', "'a", '`a', "''", '``', 'v', 'V', 'Ctrl-v', '>', '<', 'gU', 'gu', 'U', 'Ctrl-v I', 'Ctrl-v A', 'Ctrl-v $A', 'gv', 'Ctrl-w', 'Ctrl-h', 'Ctrl-o', 'Ctrl-r "', 'Ctrl-r 0', 'Ctrl-t', 'Ctrl-n', 'Ctrl-p', 'Ctrl-x  Ctrl-l', 'Ctrl-x  Ctrl-f', 'Ctrl-a', 'gi', '""', '"0', '"1', '"ayy', '"ap', '"Ayy', '"_d', 'qa', 'q', '@a', '@@', '{n}@a', ':s/old/new/', ':s/old/new/g', ':%s/old/new/g', ':3,9', ':.,+5', ":'<,'>", ':g/pat/d', ':v/pat/d', ':norm', ":'<,'>norm", ':g/pat/norm', ':m', ':t', ':m0', ':t.', 'Ctrl-r Ctrl-w', 'Ctrl-i', 'g;', 'g,', '`.', '`^', 'mA', "'A", '`A', '/pat/e', '/pat/+2', ':earlier', ':later', 'g-', 'g+', '{n}u', 'Ctrl-w s', 'Ctrl-w v', 'Ctrl-w h', 'Ctrl-w j', 'Ctrl-w k', 'Ctrl-w l', 'Ctrl-w c', 'Ctrl-w o', 'Ctrl-w =', 'Ctrl-w H', 'Ctrl-w J', 'Ctrl-w K', 'Ctrl-w L', 'Ctrl-w T', 'Ctrl-w _', 'Ctrl-w |', ':ls', ':b part', 'Ctrl-^', 'gf', 'Ctrl-w f', '%:h', '%:r', ':e', '{n}k', 'd{n}j', 'y{n}j', 'c{n}j', 'Ctrl-f', 'Ctrl-b', 'Ctrl-e', 'Ctrl-y', 'z<CR>', 'z.', 'z-', '{n}z<CR>', '{n}Ctrl-o', '{n}Ctrl-i', 'gd', '`[', "']", "'[,']", 'ib', 'iB', 'ab', 'aB', 'i<', 'a<', 'ci(', 'da{', 'd2i(', 'c2a{', 'vi( i(', 'is', 'as', 'ct,', 'g~', 'g~~', 'gUiw', 'guiw', 'gUap', 'guu', 'vU', 'vu', 'Ctrl-v U', 'g?', 'g??', '{n}Ctrl-a', '{n}Ctrl-x', 'f.<C-a>', 'g<C-a>', 'g<C-x>', 'cgn', 'dgn', 'gn', '\<', '\>', ':s//new/', '\zs', '\ze', '\v', '\_s', '\%V', '\%{n}l', '\%>{n}c', '&', 'g&', ':&&', '\=', "line('.')", 'submatch(0)', 'toupper()', 'printf()', ':let i=0', '\1', '\u', '\U', '\L', '\E', ':g/pat/s/a/b/', ':g/pat/t.', ':g/pat/m0', ':g/pat/,+1d', ':g/pat/-1j', ':g/pat/+1d', ':g/a/,/b/d', ':norm @a', ':g/pat/norm @a', ':v/./,/./-j', ':g/^\s*$/d', ':%s/\s\+$//', ':m+{n}', ':m-{n}', ':m/pat/', ':t+{n}', ":'<,'>m", ':m {n}', ':g/pat/m+1', '==', '=ip', '=i{', '=a{', 'gg=G', '{n}==', '>ap', '>i{', '<i{', ':>', ':<', ']p', '[p', '1v', 'Ctrl-v c', 'Ctrl-v $c', 'Ctrl-v r', 'J', 'gJ', 'vi(i(', 'vi{i{', 'vatat', 'gUgn', ":'<,'>s/\\%V", 'v_p', 'v_P', 'Ctrl-r =', '"=', ':let @a=', ':put a', ':{n}put a', ':put!', 'viwp', 'viw"0p', '"1p', '"1p..', '"{n}p', '"-', 'q:', 'q/', '@:', 'Ctrl-r Ctrl-a', '%:t', ':find', 'zf', 'zfap', 'zf{n}j', 'zo', 'zc', 'za', 'zO', 'zR', 'zM', 'zj', 'zk', '[z', ']z', 'zv', 'zx', 'zd', 'zE', 'gq', 'gqip', 'gqap', 'gqq', 'gw', 'gwip', '{n}J', 'gc', 'gcc', 'gcap', 'gcip', '{n}gcc', 'dgc', 'ygc', 'gqgc', ':set ve=all', '{n}|', '{n}|r', '{n}|p', ':set ve=block', 'g_', 'Ctrl-v {n}| A', '{n}Ctrl-w _', '{n}Ctrl-w |', 'Ctrl-w +', 'Ctrl-w -', 'Ctrl-w x', 'Ctrl-w r', 'Ctrl-w R', 'Ctrl-w p', 'Ctrl-w t', 'Ctrl-w b', 'Ctrl-w ^', ':sp file', ':vs file', ':only', ':windo', ':set scb', ':args', ':argdo', ':update', ':next', ':bn', ':bp', ':bd', ':bufdo', ':w name', ':saveas', ':r file', ':e!', ':wa']
-ghost_per_key = 0.12
-ghost_pause = 0.0
+requires = ['vim-power/16', 'vim-power/31', 'vim-power/34', 'vim-power/51', 'vim-power/61', 'vim-power/64', 'vim-power/96', 'vim-power/97', 'vim-power/98']
+drills = [':argdo', ':r', 'g~', 'Ctrl-o zz', ':bufdo', 'Ctrl-y', '\u', 'Ctrl-r =', 'g&']
+keys = ['i', 'Esc', 'h', 'j', 'k', 'l', 'w', 'b', 'e', '0', '^', '$', 'gg', 'G', '{n}G', '{n}j', '{n}w', '{n}e', 'I', 'A', 'o', 'O', 'x', 'r', '~', 'X', 'u', 'Ctrl-r', '.', 'd', 'dw', 'dd', 'c', 'cw', 'cc', 'y', 'yy', 'p', 'P', 'xp', '{n}dd', '{n}cc', 'd{n}w', 'D', 'C', 'Y', 'f', 'F', 't', 'T', ';', ',', 'dt)', 'df,', 'ct_', 'cf_', 'iw', 'aw', 'iW', 'aW', 'i"', 'a"', "i'", 'i`', 'i(', 'a(', 'i[', 'i{', 'a{', 'it', 'at', 'ip', 'ap', 'ci"', 'da(', '/', '?', 'Enter', 'n', 'N', '*', '#', '%', '{', '}', 'H', 'M', 'L', 'Ctrl-d', 'Ctrl-u', 'zz', 'zt', 'zb', 'ma', "'a", '`a', "''", '``', 'v', 'V', 'Ctrl-v', '>', '<', 'gU', 'gu', 'U', 'Ctrl-v I', 'Ctrl-v A', 'Ctrl-v $A', 'gv', 'Ctrl-w', 'Ctrl-h', 'Ctrl-o', 'Ctrl-r "', 'Ctrl-r 0', 'Ctrl-t', 'Ctrl-n', 'Ctrl-p', 'Ctrl-x  Ctrl-l', 'Ctrl-x  Ctrl-f', 'Ctrl-a', 'gi', '""', '"0', '"1', '"ayy', '"ap', '"Ayy', '"_d', 'qa', 'q', '@a', '@@', '{n}@a', ':s/old/new/', ':s/old/new/g', ':%s/old/new/g', ':3,9', ':.,+5', ":'<,'>", ':g/pat/d', ':v/pat/d', ':norm', ":'<,'>norm", ':g/pat/norm', ':m', ':t', ':m0', ':t.', 'Ctrl-r Ctrl-w', 'Ctrl-i', 'g;', 'g,', '`.', '`^', 'mA', "'A", '`A', '/pat/e', '/pat/+2', ':earlier', ':later', 'g-', 'g+', '{n}u', 'Ctrl-w s', 'Ctrl-w v', 'Ctrl-w h', 'Ctrl-w j', 'Ctrl-w k', 'Ctrl-w l', 'Ctrl-w c', 'Ctrl-w o', 'Ctrl-w =', 'Ctrl-w H', 'Ctrl-w J', 'Ctrl-w K', 'Ctrl-w L', 'Ctrl-w T', 'Ctrl-w _', 'Ctrl-w |', ':ls', ':b part', 'Ctrl-^', 'gf', 'Ctrl-w f', '%:h', '%:r', ':e', '{n}k', 'd{n}j', 'y{n}j', 'c{n}j', 'Ctrl-f', 'Ctrl-b', 'Ctrl-e', 'Ctrl-y', 'z<CR>', 'z.', 'z-', '{n}z<CR>', '{n}Ctrl-o', '{n}Ctrl-i', 'gd', '`[', "']", "'[,']", 'ib', 'iB', 'ab', 'aB', 'i<', 'a<', 'ci(', 'da{', 'd2i(', 'c2a{', 'vi( i(', 'is', 'as', 'ct,', 'g~', 'g~~', 'gUiw', 'guiw', 'gUap', 'guu', 'vU', 'vu', 'Ctrl-v U', 'g?', 'g??', '{n}Ctrl-a', '{n}Ctrl-x', 'f.<C-a>', 'g<C-a>', 'g<C-x>', 'cgn', 'dgn', 'gn', '\<', '\>', ':s//new/', '\zs', '\ze', '\v', '\_s', '\%V', '\%{n}l', '\%>{n}c', '&', 'g&', ':&&', '\=', "line('.')", 'submatch(0)', 'toupper()', 'printf()', ':let i=0', '\1', '\u', '\U', '\L', '\E', ':g/pat/s/a/b/', ':g/pat/t.', ':g/pat/m0', ':g/pat/,+1d', ':g/pat/-1j', ':g/pat/+1d', ':g/a/,/b/d', ':norm @a', ':g/pat/norm @a', ':v/./,/./-j', ':g/^\s*$/d', ':%s/\s\+$//', ':m+{n}', ':m-{n}', ':m/pat/', ':t+{n}', ":'<,'>m", ':m {n}', ':g/pat/m+1', '==', '=ip', '=i{', '=a{', 'gg=G', '{n}==', '>ap', '>i{', '<i{', ':>', ':<', ']p', '[p', '1v', 'Ctrl-v c', 'Ctrl-v $c', 'Ctrl-v r', 'J', 'gJ', 'vi(i(', 'vi{i{', 'vatat', 'gUgn', ":'<,'>s/\\%V", 'v_p', 'v_P', 'Ctrl-r =', '"=', ':let @a=', ':put a', ':{n}put a', ':put!', 'viwp', 'viw"0p', '"1p', '"1p..', '"{n}p', '"-', 'qaq', 'qa...@a q', ":'<,'>norm @a", '"ay$', 'qA', ':@a', 'Ctrl-o D', 'Ctrl-o ~', 'Ctrl-o zz', 'Ctrl-k', 'Ctrl-v u', 'Ctrl-v x', 'Ctrl-v {code}', 'Ctrl-@', 'dV%', 'dV}', 'dvj', 'd<C-v>j', '(', ')', 'das', 'cis', 'd)', '[{', ']}', '[(', '])', '[m', ']m', '[[', ']]', 'g_', 'cg_', '{n}go', 'q:', 'q/', '@:', 'Ctrl-r Ctrl-a', '%:t', ':find', 'zf', 'zfap', 'zf{n}j', 'zo', 'zc', 'za', 'zO', 'zR', 'zM', 'zj', 'zk', '[z', ']z', 'zv', 'zx', 'zd', 'zE', 'gq', 'gqip', 'gqap', 'gqq', 'gw', 'gwip', '{n}J', 'gc', 'gcc', 'gcap', 'gcip', '{n}gcc', 'dgc', 'ygc', 'gqgc', ':set ve=all', '{n}|', '{n}|r', '{n}|p', ':set ve=block', 'Ctrl-v {n}| A', '{n}Ctrl-w _', '{n}Ctrl-w |', 'Ctrl-w +', 'Ctrl-w -', 'Ctrl-w x', 'Ctrl-w r', 'Ctrl-w R', 'Ctrl-w p', 'Ctrl-w t', 'Ctrl-w b', 'Ctrl-w ^', ':sp file', ':vs file', ':only', ':windo', ':set scb', ':args', ':argdo', ':update', ':next', ':bn', ':bp', ':bd', ':bufdo', ':w name', ':saveas', ':r file', ':e!', ':wa']
+ghost_per_key = 0.126
+ghost_pause = 0.04
 seed = 4286633706
 why = 'Mixed reps against a faster ghost: it types the par keys with less time to think.'
 # Generated by tools/vim/power_jungle.py; regenerate instead of editing by hand.
@@ -37,6 +37,13 @@ use crate::Handler;
 mod util;
 type Alias = Handler;
 fn make() -> Handler { Handler { id: 1 } }
+'''
+[rep.expect_files]
+"src/util.rs" = '''
+use crate::Route;
+mod util;
+type Alias = Route;
+fn make() -> Route { Route { id: 1 } }
 '''
 
 [[rep]]
@@ -85,486 +92,656 @@ println!(
 par = 'g~~'
 
 [[rep]]
-drill = 'zj'
-goal = 'To the first line of the next indented block.'
-source = 'content/tracks/y122-script-capstone/problems/read-the-whole-language/solution.rs:411'
+drill = 'Ctrl-o zz'
+goal = 'Add `// here` at the end of this line and put the line in the middle of the screen.'
+source = 'content/tracks/y51-search-engine-prep/problems/the-best-few-of-many/solution.rs:30'
 start = '''
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum FnKind {
-    Function,
-    Method,
-    /// A method called `init`.
-    Initializer,
 }
 
-#[derive(Debug)]
-pub struct FunDecl {
-    pub name: Name,
-    pub params: Vec<Name>,
-    pub body: Vec<Stmt>,
-    pub kind: FnKind,
+impl PartialOrd for Entry {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
 }
 
-#[derive(Debug)]
-pub struct ClassDecl {
-    pub name: Name,
-    pub superclass: Option<Name>,
-    pub methods: Vec<Rc<FunDecl>>,
+/// Equality has to agree with `Ord`, so it is not derived from the float.
+impl PartialEq for Entry {
+    fn eq(&self, other: &Self) -> bool {
+        self.cmp(other) == Ordering::Equal
+    }
 }
+
+impl Eq for Entry {}
+
+pub struct Best<T: Ord> {
+    k: usize,
+    /// `Reverse` puts the worst kept item on top
+    kept: BinaryHeap<Reverse<T>>,
+}
+
+impl<T: Ord> Best<T> {
+    pub fn new(k: usize) -> Best<T> {
+        Best {
+            k,
+            kept: BinaryHeap::new(),
+        }
+    }
+
+    /// Considers one item; true if it is kept.
+    pub fn offer(&mut self, item: T) -> bool {
+        if self.kept.len() < self.k {
+            self.kept.push(Reverse(item));
+            return true;
+        }
+        // here the heap is empty only when k is 0
+        match self.kept.peek_mut() {
+            Some(mut worst) if item > worst.0 => {
+                *worst = Reverse(item);
+                true
+            }
+            _ => false,
+        }
+    }
+
+    /// The worst item kept, once the list is full.
+    pub fn cutoff(&self) -> Option<&T> {
+        if self.kept.len() < self.k {
+            return None;
+        }
+        self.kept.peek().map(|Reverse(item)| item)
+    }
+
+    /// The kept items, greatest first.
+    pub fn into_sorted(self) -> Vec<T> {
+        // ascending order of `Reverse` is greatest first
+        self.kept
 '''
-cursor = [10, 12]
-target = [11, 1]
-par = ': "setl sw=4 fdm=indent" <CR> zR zj'
+cursor = [39, 9]
+expect = '''
+}
+
+impl PartialOrd for Entry {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+/// Equality has to agree with `Ord`, so it is not derived from the float.
+impl PartialEq for Entry {
+    fn eq(&self, other: &Self) -> bool {
+        self.cmp(other) == Ordering::Equal
+    }
+}
+
+impl Eq for Entry {}
+
+pub struct Best<T: Ord> {
+    k: usize,
+    /// `Reverse` puts the worst kept item on top
+    kept: BinaryHeap<Reverse<T>>,
+}
+
+impl<T: Ord> Best<T> {
+    pub fn new(k: usize) -> Best<T> {
+        Best {
+            k,
+            kept: BinaryHeap::new(),
+        }
+    }
+
+    /// Considers one item; true if it is kept.
+    pub fn offer(&mut self, item: T) -> bool {
+        if self.kept.len() < self.k {
+            self.kept.push(Reverse(item));
+            return true;
+        }
+        // here the heap is empty only when k is 0
+        match self.kept.peek_mut() { // here
+            Some(mut worst) if item > worst.0 => {
+                *worst = Reverse(item);
+                true
+            }
+            _ => false,
+        }
+    }
+
+    /// The worst item kept, once the list is full.
+    pub fn cutoff(&self) -> Option<&T> {
+        if self.kept.len() < self.k {
+            return None;
+        }
+        self.kept.peek().map(|Reverse(item)| item)
+    }
+
+    /// The kept items, greatest first.
+    pub fn into_sorted(self) -> Vec<T> {
+        // ascending order of `Reverse` is greatest first
+        self.kept
+'''
+top_line = 29
+par = 'A " // here" <C-o> zz <Esc>'
 
 [[rep]]
 drill = ':argdo'
 goal = 'Rename `Config` to `Settings` in every Rust file under `src/` and save them.'
 source = 'inline'
 start = '''
-use crate::Config;
+mod lib;
 // Config is the main type here
-pub struct Config { id: u32 }
-mod main;
+use crate::Config;
+type Alias = Config;
 '''
 cursor = [1, 1]
 expect = '''
-use crate::Settings;
+mod lib;
 // Settings is the main type here
-pub struct Settings { id: u32 }
-mod main;
-'''
-file = 'src/main.rs'
-windows = ["set ve= noscb nocrb"]
-par = ': "args src/*.rs" <CR> : "argdo %s/Config/Settings/ge | update" <CR>'
-[rep.files]
-"src/model.rs" = '''
-impl Config { fn id(&self) -> u32 { self.id } }
-type Alias = Config;
-mod model;
-fn make() -> Config { Config { id: 1 } }
-'''
-
-[[rep]]
-drill = ':r'
-goal = 'Insert the lines of `src/header.rs` below `load_3`.'
-source = 'inline'
-start = '''
-pub fn split_0() {}
-pub fn flush_1() {}
-pub fn build_2() {}
-pub fn load_3() {}
-'''
-cursor = [4, 1]
-expect = '''
-pub fn split_0() {}
-pub fn flush_1() {}
-pub fn build_2() {}
-pub fn load_3() {}
-#![forbid(unsafe_code)]
-#![warn(missing_docs)]
-'''
-file = 'src/lib.rs'
-windows = ["set ve= noscb nocrb"]
-par = ': "r src/header.rs" <CR>'
-[rep.files]
-"src/header.rs" = '''
-#![forbid(unsafe_code)]
-#![warn(missing_docs)]
-'''
-
-[[rep]]
-drill = ':argdo'
-goal = 'Rename `Request` to `Call` in every Rust file under `src/` and save them.'
-source = 'inline'
-start = '''
-impl Request { fn id(&self) -> u32 { self.id } }
-mod lib;
-pub struct Request { id: u32 }
-use crate::Request;
-'''
-cursor = [1, 1]
-expect = '''
-impl Call { fn id(&self) -> u32 { self.id } }
-mod lib;
-pub struct Call { id: u32 }
-use crate::Call;
-'''
-file = 'src/lib.rs'
-windows = ["set ve= noscb nocrb"]
-par = ': "args src/*.rs" <CR> : "argdo %s/Request/Call/ge | update" <CR>'
-[rep.files]
-"src/model.rs" = '''
-impl Request { fn id(&self) -> u32 { self.id } }
-mod model;
-use crate::Request;
-type Alias = Request;
-'''
-"src/util.rs" = '''
-// Request is the main type here
-fn make() -> Request { Request { id: 1 } }
-mod util;
-use crate::Request;
-'''
-
-[[rep]]
-drill = ':bufdo'
-goal = 'Rename `Parser` to `Reader` in every open buffer and save them.'
-source = 'inline'
-start = '''
-fn make() -> Parser { Parser { id: 1 } }
-impl Parser { fn id(&self) -> u32 { self.id } }
-use crate::Parser;
-mod main;
-'''
-cursor = [1, 1]
-expect = '''
-fn make() -> Reader { Reader { id: 1 } }
-impl Reader { fn id(&self) -> u32 { self.id } }
-use crate::Reader;
-mod main;
-'''
-file = 'src/main.rs'
-windows = ["set ve= noscb nocrb"]
-par = ': "bufdo %s/Parser/Reader/ge | update" <CR>'
-[rep.files]
-"src/util.rs" = '''
-mod util;
-use crate::Parser;
-// Parser is the main type here
-type Alias = Parser;
-'''
-
-[[rep]]
-drill = 'gw'
-goal = 'Rewrap this comment line to 40 columns, and change `either` to `later`.'
-source = 'tools/neetcode/practice.py:93'
-start = '''
-# links between a candidate and a technique's problems, from either side
-links: dict[tuple[str, str], int] = Counter()
-for seed, info in seed_similar.items():
-    if seed not in seeds:
-        continue
-    for other in info["similar"]:
-        if other in pool:
-            links[(other, technique_of[seed])] += 1
-for cand, others in similar.items():
-'''
-cursor = [1, 62]
-expect = '''
-# links between a candidate and a
-# technique's problems, from later side
-links: dict[tuple[str, str], int] = Counter()
-for seed, info in seed_similar.items():
-    if seed not in seeds:
-        continue
-    for other in info["similar"]:
-        if other in pool:
-            links[(other, technique_of[seed])] += 1
-for cand, others in similar.items():
-'''
-par = ': "setl tw=40" <CR> gww cw "later" <Esc>'
-
-[[rep]]
-drill = ':r'
-goal = 'Insert the lines of `src/header.rs` below `retry_2`.'
-source = 'inline'
-start = '''
-pub fn flush_0() {}
-pub fn build_1() {}
-pub fn retry_2() {}
-'''
-cursor = [3, 1]
-expect = '''
-pub fn flush_0() {}
-pub fn build_1() {}
-pub fn retry_2() {}
-#![forbid(unsafe_code)]
-#![warn(missing_docs)]
-'''
-file = 'src/lib.rs'
-windows = ["set ve= noscb nocrb"]
-par = ': "r src/header.rs" <CR>'
-[rep.files]
-"src/header.rs" = '''
-#![forbid(unsafe_code)]
-#![warn(missing_docs)]
-'''
-
-[[rep]]
-drill = '\u'
-goal = 'Turn the snake_case names into camelCase: drop each underscore and capitalise the letter after it.'
-source = 'courses/bustub/reference/src/execution/aggregates.rs:3'
-start = '''
-pub fn count_star(values: &[Option<i64>]) -> usize {
-    values.len()
-}
-
-pub fn count_col(values: &[Option<i64>]) -> usize {
-    values.iter().flatten().count()
-}
-
-pub fn sum(values: &[Option<i64>]) -> Option<i64> {
-    values.iter().flatten().copied().reduce(|a, b| a.wrapping_add(b))
-}
-
-pub fn avg(values: &[Option<i64>]) -> Option<f64> {
-    // @begin 3f-c4
-    let n = count_col(values);
-    if n == 0 {
-        return None;
-    }
-    Some(sum(values)? as f64 / n as f64)
-    //~ let total = sum(values)?;
-    //~ Some(total as f64 / count_star(values) as f64)
-    // @end
-}
-'''
-cursor = [1, 1]
-expect = '''
-pub fn countStar(values: &[Option<i64>]) -> usize {
-    values.len()
-}
-
-pub fn countCol(values: &[Option<i64>]) -> usize {
-    values.iter().flatten().count()
-}
-
-pub fn sum(values: &[Option<i64>]) -> Option<i64> {
-    values.iter().flatten().copied().reduce(|a, b| a.wrappingAdd(b))
-}
-
-pub fn avg(values: &[Option<i64>]) -> Option<f64> {
-    // @begin 3f-c4
-    let n = countCol(values);
-    if n == 0 {
-        return None;
-    }
-    Some(sum(values)? as f64 / n as f64)
-    //~ let total = sum(values)?;
-    //~ Some(total as f64 / countStar(values) as f64)
-    // @end
-}
-'''
-par = ': "%s/_\\(\\w\\)/\\u\\1/g" <CR>'
-
-[[rep]]
-drill = 'Ctrl-r ='
-goal = 'At the end of this line add `//` and the value of 47 * 82, worked out by Vim, not by you.'
-source = 'cookbook/examples/graphics/vec3_matrix_quaternion.rs:655'
-start = '''
-// --- view + projection: frustum corners map to the NDC cube corners
-let (fov, aspect, n, f) = (90f64.to_radians(), 2.0, 0.5, 50.0);
-let p = Mat4::perspective(fov, aspect, n, f);
-let tt = n * (fov / 2.0).tan();
-let rr = tt * aspect;
-assert!(
-    p.transform_point(Vec3::new(rr, tt, -n))
-        .near(Vec3::new(1.0, 1.0, -1.0), 1e-9),
-    "near corner"
-);
-let k = f / n;
-assert!(
-    p.transform_point(Vec3::new(rr * k, tt * k, -f))
-        .near(Vec3::new(1.0, 1.0, 1.0), 1e-9),
-    "far corner"
-);
-assert!(
-    p.transform_point(Vec3::new(-rr * k, -tt * k, -f))
-        .near(Vec3::new(-1.0, -1.0, 1.0), 1e-9)
-);
-let o = Mat4::orthographic(-4.0, 4.0, -3.0, 3.0, 1.0, 10.0);
-'''
-cursor = [20, 1]
-expect = '''
-// --- view + projection: frustum corners map to the NDC cube corners
-let (fov, aspect, n, f) = (90f64.to_radians(), 2.0, 0.5, 50.0);
-let p = Mat4::perspective(fov, aspect, n, f);
-let tt = n * (fov / 2.0).tan();
-let rr = tt * aspect;
-assert!(
-    p.transform_point(Vec3::new(rr, tt, -n))
-        .near(Vec3::new(1.0, 1.0, -1.0), 1e-9),
-    "near corner"
-);
-let k = f / n;
-assert!(
-    p.transform_point(Vec3::new(rr * k, tt * k, -f))
-        .near(Vec3::new(1.0, 1.0, 1.0), 1e-9),
-    "far corner"
-);
-assert!(
-    p.transform_point(Vec3::new(-rr * k, -tt * k, -f))
-        .near(Vec3::new(-1.0, -1.0, 1.0), 1e-9)
-); // 3854
-let o = Mat4::orthographic(-4.0, 4.0, -3.0, 3.0, 1.0, 10.0);
-'''
-par = 'A " // " <C-r> "=47*82" <CR> <Esc>'
-
-[[rep]]
-drill = 'g&'
-goal = 'In every line, replace the first two `_` with `-`; later ones stay.'
-source = 'cookbook/examples/interview/implement_std_from_scratch_stacks_and_queues.rs:280'
-start = '''
-fn main() {
-    q4();
-    println!("Q4: ok");
-    q5();
-    println!("Q5: ok");
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn two_stack_queue_keeps_fifo_order_across_interleaved_pushes() {
-        let mut q = Queue::new();
-        q.push(1);
-        q.push(2);
-        assert_eq!(q.pop(), Some(1)); // pours [1, 2] into the outbox
-        q.push(3); // lands in the inbox, behind 2
-        assert_eq!(q.peek(), Some(&2));
-        assert_eq!((q.pop(), q.pop(), q.pop()), (Some(2), Some(3), None));
-        assert_eq!(q.len(), 0);
-    }
-
-    #[test]
-    fn linked_stack_iterates_in_lifo_order_three_ways() {
-        let mut l = List::new();
-        for x in 1..=3 {
-            l.push(x);
-        }
-        assert_eq!(l.iter().copied().collect::<Vec<_>>(), [3, 2, 1]);
-        l.iter_mut().for_each(|x| *x *= 10);
-        assert_eq!(l.into_iter().collect::<Vec<_>>(), [30, 20, 10]);
-    }
-}
-'''
-cursor = [1, 1]
-expect = '''
-fn main() {
-    q4();
-    println!("Q4: ok");
-    q5();
-    println!("Q5: ok");
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn two-stack-queue_keeps_fifo_order_across_interleaved_pushes() {
-        let mut q = Queue::new();
-        q.push(1);
-        q.push(2);
-        assert-eq!(q.pop(), Some(1)); // pours [1, 2] into the outbox
-        q.push(3); // lands in the inbox, behind 2
-        assert-eq!(q.peek(), Some(&2));
-        assert-eq!((q.pop(), q.pop(), q.pop()), (Some(2), Some(3), None));
-        assert-eq!(q.len(), 0);
-    }
-
-    #[test]
-    fn linked-stack-iterates_in_lifo_order_three_ways() {
-        let mut l = List::new();
-        for x in 1..=3 {
-            l.push(x);
-        }
-        assert-eq!(l.iter().copied().collect::<Vec<->>(), [3, 2, 1]);
-        l.iter-mut().for-each(|x| *x *= 10);
-        assert-eq!(l.into-iter().collect::<Vec<_>>(), [30, 20, 10]);
-    }
-}
-'''
-par = ': "%s/_/-/" <CR> g&'
-
-[[rep]]
-drill = ':bufdo'
-goal = 'Rename `Event` to `Signal` in every open buffer and save them.'
-source = 'inline'
-start = '''
-fn make() -> Event { Event { id: 1 } }
-mod main;
-use crate::Event;
-pub struct Event { id: u32 }
-'''
-cursor = [1, 1]
-expect = '''
-fn make() -> Signal { Signal { id: 1 } }
-mod main;
-use crate::Signal;
-pub struct Signal { id: u32 }
-'''
-file = 'src/main.rs'
-windows = ["set ve= noscb nocrb"]
-par = ': "bufdo %s/Event/Signal/ge | update" <CR>'
-[rep.files]
-"src/model.rs" = '''
-// Event is the main type here
-type Alias = Event;
-mod model;
-pub struct Event { id: u32 }
-'''
-"src/util.rs" = '''
-impl Event { fn id(&self) -> u32 { self.id } }
-type Alias = Event;
-mod util;
-// Event is the main type here
-'''
-
-[[rep]]
-drill = ':bufdo'
-goal = 'Rename `Event` to `Signal` in every open buffer and save them.'
-source = 'inline'
-start = '''
-type Alias = Event;
-impl Event { fn id(&self) -> u32 { self.id } }
-fn make() -> Event { Event { id: 1 } }
-mod lib;
-'''
-cursor = [1, 1]
-expect = '''
-type Alias = Signal;
-impl Signal { fn id(&self) -> u32 { self.id } }
-fn make() -> Signal { Signal { id: 1 } }
-mod lib;
-'''
-file = 'src/lib.rs'
-windows = ["set ve= noscb nocrb"]
-par = ': "bufdo %s/Event/Signal/ge | update" <CR>'
-[rep.files]
-"src/model.rs" = '''
-use crate::Event;
-type Alias = Event;
-fn make() -> Event { Event { id: 1 } }
-mod model;
-'''
-
-[[rep]]
-drill = ':argdo'
-goal = 'Rename `Config` to `Settings` in every Rust file under `src/` and save them.'
-source = 'inline'
-start = '''
-fn make() -> Config { Config { id: 1 } }
-mod lib;
-pub struct Config { id: u32 }
-type Alias = Config;
-'''
-cursor = [1, 1]
-expect = '''
-fn make() -> Settings { Settings { id: 1 } }
-mod lib;
-pub struct Settings { id: u32 }
+use crate::Settings;
 type Alias = Settings;
 '''
 file = 'src/lib.rs'
 windows = ["set ve= noscb nocrb"]
 par = ': "args src/*.rs" <CR> : "argdo %s/Config/Settings/ge | update" <CR>'
 [rep.files]
-"src/main.rs" = '''
-pub struct Config { id: u32 }
+"src/util.rs" = '''
+// Config is the main type here
+type Alias = Config;
 fn make() -> Config { Config { id: 1 } }
+mod util;
+'''
+[rep.expect_files]
+"src/util.rs" = '''
+// Settings is the main type here
+type Alias = Settings;
+fn make() -> Settings { Settings { id: 1 } }
+mod util;
+'''
+
+[[rep]]
+drill = ':r'
+goal = 'Insert the lines of `src/header.rs` below `parse_3`.'
+source = 'inline'
+start = '''
+pub fn close_0() {}
+pub fn split_1() {}
+pub fn emit_2() {}
+pub fn parse_3() {}
+pub fn merge_4() {}
+'''
+cursor = [4, 1]
+expect = '''
+pub fn close_0() {}
+pub fn split_1() {}
+pub fn emit_2() {}
+pub fn parse_3() {}
+use std::fmt;
+use std::io;
+pub fn merge_4() {}
+'''
+file = 'src/lib.rs'
+windows = ["set ve= noscb nocrb"]
+par = ': "r src/header.rs" <CR>'
+[rep.files]
+"src/header.rs" = '''
+use std::fmt;
+use std::io;
+'''
+
+[[rep]]
+drill = ':argdo'
+goal = 'Rename `Parser` to `Reader` in every Rust file under `src/` and save them.'
+source = 'inline'
+start = '''
+use crate::Parser;
+impl Parser { fn id(&self) -> u32 { self.id } }
+pub struct Parser { id: u32 }
+mod lib;
+'''
+cursor = [1, 1]
+expect = '''
+use crate::Reader;
+impl Reader { fn id(&self) -> u32 { self.id } }
+pub struct Reader { id: u32 }
+mod lib;
+'''
+file = 'src/lib.rs'
+windows = ["set ve= noscb nocrb"]
+par = ': "args src/*.rs" <CR> : "argdo %s/Parser/Reader/ge | update" <CR>'
+[rep.files]
+"src/model.rs" = '''
+impl Parser { fn id(&self) -> u32 { self.id } }
+fn make() -> Parser { Parser { id: 1 } }
+use crate::Parser;
+mod model;
+'''
+"src/util.rs" = '''
+mod util;
+pub struct Parser { id: u32 }
+use crate::Parser;
+fn make() -> Parser { Parser { id: 1 } }
+'''
+[rep.expect_files]
+"src/model.rs" = '''
+impl Reader { fn id(&self) -> u32 { self.id } }
+fn make() -> Reader { Reader { id: 1 } }
+use crate::Reader;
+mod model;
+'''
+"src/util.rs" = '''
+mod util;
+pub struct Reader { id: u32 }
+use crate::Reader;
+fn make() -> Reader { Reader { id: 1 } }
+'''
+
+[[rep]]
+drill = ':bufdo'
+goal = 'Rename `Config` to `Settings` in every open buffer and save them.'
+source = 'inline'
+start = '''
+mod lib;
 use crate::Config;
+impl Config { fn id(&self) -> u32 { self.id } }
+type Alias = Config;
+'''
+cursor = [1, 1]
+expect = '''
+mod lib;
+use crate::Settings;
+impl Settings { fn id(&self) -> u32 { self.id } }
+type Alias = Settings;
+'''
+file = 'src/lib.rs'
+windows = ["set ve= noscb nocrb"]
+par = ': "bufdo %s/Config/Settings/ge | update" <CR>'
+[rep.files]
+"src/main.rs" = '''
+// Config is the main type here
+type Alias = Config;
+fn make() -> Config { Config { id: 1 } }
 mod main;
+'''
+"src/util.rs" = '''
+mod util;
+fn make() -> Config { Config { id: 1 } }
+// Config is the main type here
+pub struct Config { id: u32 }
+'''
+[rep.expect_files]
+"src/main.rs" = '''
+// Settings is the main type here
+type Alias = Settings;
+fn make() -> Settings { Settings { id: 1 } }
+mod main;
+'''
+"src/util.rs" = '''
+mod util;
+fn make() -> Settings { Settings { id: 1 } }
+// Settings is the main type here
+pub struct Settings { id: u32 }
+'''
+
+[[rep]]
+drill = 'Ctrl-y'
+goal = 'Add the line `use super::executor_factory::create_executor;` below this one.'
+source = 'courses/bustub/reference/src/execution/execution_engine.rs:3'
+start = '''
+use std::sync::atomic::Ordering;
+
+use super::executor_context::ExecutorContext;
+use super::executors::abstract_executor::{ExecutorBox, BUSTUB_BATCH_SIZE};
+use super::plans::plan_node::PlanRef;
+use crate::common::exception::{ExceptionType, Result};
+use crate::storage::table::tuple::Tuple;
+
+pub struct ExecutionEngine;
+'''
+cursor = [3, 1]
+expect = '''
+use std::sync::atomic::Ordering;
+
+use super::executor_context::ExecutorContext;
+use super::executor_factory::create_executor;
+use super::executors::abstract_executor::{ExecutorBox, BUSTUB_BATCH_SIZE};
+use super::plans::plan_node::PlanRef;
+use crate::common::exception::{ExceptionType, Result};
+use crate::storage::table::tuple::Tuple;
+
+pub struct ExecutionEngine;
+'''
+par = 'o <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> "factory::create_executor;" <Esc>'
+
+[[rep]]
+drill = ':r'
+goal = 'Insert the lines of `src/header.rs` below `check_3`.'
+source = 'inline'
+start = '''
+pub fn build_0() {}
+pub fn split_1() {}
+pub fn close_2() {}
+pub fn check_3() {}
+pub fn load_4() {}
+'''
+cursor = [4, 1]
+expect = '''
+pub fn build_0() {}
+pub fn split_1() {}
+pub fn close_2() {}
+pub fn check_3() {}
+use std::fmt;
+use std::io;
+pub fn load_4() {}
+'''
+file = 'src/lib.rs'
+windows = ["set ve= noscb nocrb"]
+par = ': "r src/header.rs" <CR>'
+[rep.files]
+"src/header.rs" = '''
+use std::fmt;
+use std::io;
+'''
+
+[[rep]]
+drill = '\u'
+goal = 'Turn the camelCase names into snake_case: an underscore and a lower-case letter between the words.'
+source = 'content/tracks/s2-strings-text/problems/split-trim-parse/solution.rs:35'
+start = '''
+pub fn parse_log(line: &str) -> Option<LogLine<'_>> {
+    let mut parts = line.splitn(4, ' ');
+    let (date, time, level) = (parts.next()?, parts.next()?, parts.next()?);
+    if date.is_empty() || time.is_empty() || level.is_empty() {
+        return None;
+    }
+    let message = parts.next().unwrap_or("");
+    let millis = message
+        .rsplitn(2, ' ')
+        .next()
+        .and_then(|word| word.strip_suffix("ms"))
+        .filter(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+        .and_then(|n| n.parse().ok());
+    Some(LogLine {
+        date,
+        time,
+        level,
+        message,
+        millis,
+    })
+}
+'''
+cursor = [1, 1]
+expect = '''
+pub fn parse_log(line: &str) -> Option<Log_line<'_>> {
+    let mut parts = line.splitn(4, ' ');
+    let (date, time, level) = (parts.next()?, parts.next()?, parts.next()?);
+    if date.is_empty() || time.is_empty() || level.is_empty() {
+        return None;
+    }
+    let message = parts.next().unwrap_or("");
+    let millis = message
+        .rsplitn(2, ' ')
+        .next()
+        .and_then(|word| word.strip_suffix("ms"))
+        .filter(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+        .and_then(|n| n.parse().ok());
+    Some(Log_line {
+        date,
+        time,
+        level,
+        message,
+        millis,
+    })
+}
+'''
+par = ': "%s/\\(\\l\\)\\(\\u\\)/\\1_\\l\\2/g" <CR>'
+
+[[rep]]
+drill = 'Ctrl-r ='
+goal = 'At the end of this line add `//` and the value of 60 - 57, worked out by Vim, not by you.'
+source = 'cookbook/examples/errors/anyhow_context.rs:44'
+start = '''
+println!("{:?}", load(good.to_str().unwrap()));
+for p in [
+    bad_json.to_str().unwrap(),
+    empty.to_str().unwrap(),
+    "/no/such/file.json",
+] {
+    let e = load(p).unwrap_err();
+    println!("--- {{:#}} one line:   {e:#}");
+    println!("    chain:");
+    for (i, cause) in e.chain().enumerate() {
+        println!("      {i}: {cause}");
+    }
+    if let Some(io) = e.downcast_ref::<std::io::Error>() {
+        println!("    root cause is io::Error kind={:?}", io.kind());
+    }
+}
+'''
+cursor = [3, 14]
+expect = '''
+println!("{:?}", load(good.to_str().unwrap()));
+for p in [
+    bad_json.to_str().unwrap(), // 3
+    empty.to_str().unwrap(),
+    "/no/such/file.json",
+] {
+    let e = load(p).unwrap_err();
+    println!("--- {{:#}} one line:   {e:#}");
+    println!("    chain:");
+    for (i, cause) in e.chain().enumerate() {
+        println!("      {i}: {cause}");
+    }
+    if let Some(io) = e.downcast_ref::<std::io::Error>() {
+        println!("    root cause is io::Error kind={:?}", io.kind());
+    }
+}
+'''
+par = 'A " // " <C-r> "=60-57" <CR> <Esc>'
+
+[[rep]]
+drill = 'g&'
+goal = 'In every line, replace the first two `-` with `_`; later ones stay.'
+source = '.github/workflows/ci.yml:150'
+start = '''
+web:
+  name: Web (typecheck, build)
+  needs: [nvim-wasm]
+  runs-on: ubuntu-latest
+  defaults:
+    run:
+      working-directory: web
+  steps:
+    - uses: actions/checkout@v4
+    - uses: actions/download-artifact@v4
+      with:
+        name: nvim-wasm
+        path: web/public/nvim
+    - uses: pnpm/action-setup@v4
+      with:
+        version: 9.15.4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 24
+        cache: pnpm
+        cache-dependency-path: web/pnpm-lock.yaml
+    - run: pnpm install --frozen-lockfile
+    - run: pnpm build
+    # the unit tests (Node 24 runs TypeScript directly)
+    - run: node --test src/*.test.ts
+
+e2e:
+  name: Browser tests (${{ matrix.shard }}/4)
+  needs: [nvim-wasm]
+'''
+cursor = [1, 1]
+expect = '''
+web:
+  name: Web (typecheck, build)
+  needs: [nvim_wasm]
+  runs_on: ubuntu_latest
+  defaults:
+    run:
+      working_directory: web
+  steps:
+    _ uses: actions/checkout@v4
+    _ uses: actions/download_artifact@v4
+      with:
+        name: nvim_wasm
+        path: web/public/nvim
+    _ uses: pnpm/action_setup@v4
+      with:
+        version: 9.15.4
+    _ uses: actions/setup_node@v4
+      with:
+        node_version: 24
+        cache: pnpm
+        cache_dependency_path: web/pnpm-lock.yaml
+    _ run: pnpm install _-frozen-lockfile
+    _ run: pnpm build
+    # the unit tests (Node 24 runs TypeScript directly)
+    _ run: node _-test src/*.test.ts
+
+e2e:
+  name: Browser tests (${{ matrix.shard }}/4)
+  needs: [nvim_wasm]
+'''
+par = ': "%s/-/_/" <CR> g&'
+
+[[rep]]
+drill = ':bufdo'
+goal = 'Rename `Handler` to `Route` in every open buffer and save them.'
+source = 'inline'
+start = '''
+use crate::Handler;
+impl Handler { fn id(&self) -> u32 { self.id } }
+mod lib;
+type Alias = Handler;
+'''
+cursor = [1, 1]
+expect = '''
+use crate::Route;
+impl Route { fn id(&self) -> u32 { self.id } }
+mod lib;
+type Alias = Route;
+'''
+file = 'src/lib.rs'
+windows = ["set ve= noscb nocrb"]
+par = ': "bufdo %s/Handler/Route/ge | update" <CR>'
+[rep.files]
+"src/model.rs" = '''
+use crate::Handler;
+mod model;
+pub struct Handler { id: u32 }
+fn make() -> Handler { Handler { id: 1 } }
+'''
+"src/util.rs" = '''
+fn make() -> Handler { Handler { id: 1 } }
+// Handler is the main type here
+mod util;
+pub struct Handler { id: u32 }
+'''
+[rep.expect_files]
+"src/model.rs" = '''
+use crate::Route;
+mod model;
+pub struct Route { id: u32 }
+fn make() -> Route { Route { id: 1 } }
+'''
+"src/util.rs" = '''
+fn make() -> Route { Route { id: 1 } }
+// Route is the main type here
+mod util;
+pub struct Route { id: u32 }
+'''
+
+[[rep]]
+drill = ':bufdo'
+goal = 'Rename `Output` to `Report` in every open buffer and save them.'
+source = 'inline'
+start = '''
+use crate::Output;
+fn make() -> Output { Output { id: 1 } }
+mod lib;
+impl Output { fn id(&self) -> u32 { self.id } }
+'''
+cursor = [1, 1]
+expect = '''
+use crate::Report;
+fn make() -> Report { Report { id: 1 } }
+mod lib;
+impl Report { fn id(&self) -> u32 { self.id } }
+'''
+file = 'src/lib.rs'
+windows = ["set ve= noscb nocrb"]
+par = ': "bufdo %s/Output/Report/ge | update" <CR>'
+[rep.files]
+"src/main.rs" = '''
+mod main;
+fn make() -> Output { Output { id: 1 } }
+impl Output { fn id(&self) -> u32 { self.id } }
+// Output is the main type here
+'''
+"src/util.rs" = '''
+mod util;
+type Alias = Output;
+fn make() -> Output { Output { id: 1 } }
+// Output is the main type here
+'''
+[rep.expect_files]
+"src/main.rs" = '''
+mod main;
+fn make() -> Report { Report { id: 1 } }
+impl Report { fn id(&self) -> u32 { self.id } }
+// Report is the main type here
+'''
+"src/util.rs" = '''
+mod util;
+type Alias = Report;
+fn make() -> Report { Report { id: 1 } }
+// Report is the main type here
+'''
+
+[[rep]]
+drill = ':argdo'
+goal = 'Rename `Client` to `Session` in every Rust file under `src/` and save them.'
+source = 'inline'
+start = '''
+type Alias = Client;
+mod lib;
+// Client is the main type here
+pub struct Client { id: u32 }
+'''
+cursor = [1, 1]
+expect = '''
+type Alias = Session;
+mod lib;
+// Session is the main type here
+pub struct Session { id: u32 }
+'''
+file = 'src/lib.rs'
+windows = ["set ve= noscb nocrb"]
+par = ': "args src/*.rs" <CR> : "argdo %s/Client/Session/ge | update" <CR>'
+[rep.files]
+"src/model.rs" = '''
+impl Client { fn id(&self) -> u32 { self.id } }
+use crate::Client;
+// Client is the main type here
+mod model;
+'''
+"src/util.rs" = '''
+mod util;
+type Alias = Client;
+// Client is the main type here
+use crate::Client;
+'''
+[rep.expect_files]
+"src/model.rs" = '''
+impl Session { fn id(&self) -> u32 { self.id } }
+use crate::Session;
+// Session is the main type here
+mod model;
+'''
+"src/util.rs" = '''
+mod util;
+type Alias = Session;
+// Session is the main type here
+use crate::Session;
 '''

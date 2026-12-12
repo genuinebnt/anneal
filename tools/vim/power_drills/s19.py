@@ -62,11 +62,11 @@ def previous(rng, corpus):
 SECTION = dict(
     dir='19-windows-in-depth',
     title='Windows in depth',
-    summary='Window heights and widths with a count, and back to the window you came from.',
+    summary='Window heights with a count, growing and shrinking, and back to the window you came from.',
     drills=[
         Drill('{n}Ctrl-w _', '{n}Ctrl-w _', [91], height),
         Drill('Ctrl-w +', 'Ctrl-w + -', [91], grow),
-        Drill('{n}Ctrl-w |', '{n}Ctrl-w |', [91], width),
+        # no drill for `{n}Ctrl-w |`: with a fixed width the number column (the checker has none, the app does) changes how lines wrap
         Drill('Ctrl-w p', 'Ctrl-w p', [93], previous),
     ],
 )

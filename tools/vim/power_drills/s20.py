@@ -39,12 +39,12 @@ def _many(rng, corpus, command, drill, how):
 
 
 def argdo(rng, corpus):
-    return _many(rng, corpus, ': "args src/*.rs" <CR> : "argdo %s/{old}/{new}/ge | update" <CR>', ":argdo",
+    return _many(rng, corpus, ': "args src/*.rs" <CR> : "argdo %s/{old}/{new}/ge | update" <CR> <CR>', ":argdo",
                  "in every Rust file under `src/` and save them")
 
 
 def bufdo(rng, corpus):
-    return _many(rng, corpus, ': "bufdo %s/{old}/{new}/ge | update" <CR>', ":bufdo",
+    return _many(rng, corpus, ': "bufdo %s/{old}/{new}/ge | update" <CR> <CR>', ":bufdo",
                  "in every open buffer and save them")
 
 

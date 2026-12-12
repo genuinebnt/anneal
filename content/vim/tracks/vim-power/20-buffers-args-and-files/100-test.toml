@@ -29,7 +29,7 @@ async fn main() {
     serve(app(config)).await;
 }
 """
-par = ': "args src/*.rs" <CR> : "argdo %s/Config/Settings/ge | update" <CR>'
+par = ': "args src/*.rs" <CR> : "argdo %s/Config/Settings/ge | update" <CR> <CR>'
 
 [rep.files]
 "src/config.rs" = """
@@ -102,7 +102,7 @@ expect = """
 use app;
 fn main() { ready(); }
 """
-par = ': "bufdo %s/health/ready/ge | update" <CR>'
+par = ': "bufdo %s/health/ready/ge | update" <CR> <CR>'
 
 [rep.files]
 "src/config.rs" = """
@@ -205,7 +205,7 @@ pub fn start() -> Result<(), RunError> {
     Ok(())
 }
 """
-par = '/ "TODO(kim)" <CR> : "args crates/**/*.rs" <CR> : "argdo %s//TODO(lee)/ge | update" <CR>'
+par = '/ "TODO(kim)" <CR> : "args crates/**/*.rs" <CR> : "argdo %s//TODO(lee)/ge | update" <CR> <CR>'
 
 [rep.files]
 "crates/runner/src/exec.rs" = """

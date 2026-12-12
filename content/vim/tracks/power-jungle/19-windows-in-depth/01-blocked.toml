@@ -1,12 +1,12 @@
 id = 'power-jungle/19-01'
-title = 'Blocked: {n}Ctrl-w _ · Ctrl-w + -'
+title = 'Blocked: {n}Ctrl-w _ · Ctrl-w + - · Ctrl-w p'
 kind = "practice"
 phase = 'blocked'
-requires = ['vim-power/91']
-drills = ['{n}Ctrl-w _', 'Ctrl-w +']
-keys = ['i', 'Esc', 'h', 'j', 'k', 'l', 'w', 'b', 'e', '0', '^', '$', 'gg', 'G', '{n}G', '{n}j', '{n}w', '{n}e', 'I', 'A', 'o', 'O', 'x', 'r', '~', 'X', 'u', 'Ctrl-r', '.', 'd', 'dw', 'dd', 'c', 'cw', 'cc', 'y', 'yy', 'p', 'P', 'xp', '{n}dd', '{n}cc', 'd{n}w', 'D', 'C', 'Y', 'f', 'F', 't', 'T', ';', ',', 'dt)', 'df,', 'ct_', 'cf_', 'iw', 'aw', 'iW', 'aW', 'i"', 'a"', "i'", 'i`', 'i(', 'a(', 'i[', 'i{', 'a{', 'it', 'at', 'ip', 'ap', 'ci"', 'da(', '/', '?', 'Enter', 'n', 'N', '*', '#', '%', '{', '}', 'H', 'M', 'L', 'Ctrl-d', 'Ctrl-u', 'zz', 'zt', 'zb', 'ma', "'a", '`a', "''", '``', 'v', 'V', 'Ctrl-v', '>', '<', 'gU', 'gu', 'U', 'Ctrl-v I', 'Ctrl-v A', 'Ctrl-v $A', 'gv', 'Ctrl-w', 'Ctrl-h', 'Ctrl-o', 'Ctrl-r "', 'Ctrl-r 0', 'Ctrl-t', 'Ctrl-n', 'Ctrl-p', 'Ctrl-x  Ctrl-l', 'Ctrl-x  Ctrl-f', 'Ctrl-a', 'gi', '""', '"0', '"1', '"ayy', '"ap', '"Ayy', '"_d', 'qa', 'q', '@a', '@@', '{n}@a', ':s/old/new/', ':s/old/new/g', ':%s/old/new/g', ':3,9', ':.,+5', ":'<,'>", ':g/pat/d', ':v/pat/d', ':norm', ":'<,'>norm", ':g/pat/norm', ':m', ':t', ':m0', ':t.', 'Ctrl-r Ctrl-w', 'Ctrl-i', 'g;', 'g,', '`.', '`^', 'mA', "'A", '`A', '/pat/e', '/pat/+2', ':earlier', ':later', 'g-', 'g+', '{n}u', 'Ctrl-w s', 'Ctrl-w v', 'Ctrl-w h', 'Ctrl-w j', 'Ctrl-w k', 'Ctrl-w l', 'Ctrl-w c', 'Ctrl-w o', 'Ctrl-w =', 'Ctrl-w H', 'Ctrl-w J', 'Ctrl-w K', 'Ctrl-w L', 'Ctrl-w T', 'Ctrl-w _', 'Ctrl-w |', ':ls', ':b part', 'Ctrl-^', 'gf', 'Ctrl-w f', '%:h', '%:r', ':e', '{n}k', 'd{n}j', 'y{n}j', 'c{n}j', 'Ctrl-f', 'Ctrl-b', 'Ctrl-e', 'Ctrl-y', 'z<CR>', 'z.', 'z-', '{n}z<CR>', '{n}Ctrl-o', '{n}Ctrl-i', 'gd', '`[', "']", "'[,']", 'ib', 'iB', 'ab', 'aB', 'i<', 'a<', 'ci(', 'da{', 'd2i(', 'c2a{', 'vi( i(', 'is', 'as', 'ct,', 'g~', 'g~~', 'gUiw', 'guiw', 'gUap', 'guu', 'vU', 'vu', 'Ctrl-v U', 'g?', 'g??', '{n}Ctrl-a', '{n}Ctrl-x', 'f.<C-a>', 'g<C-a>', 'g<C-x>', 'cgn', 'dgn', 'gn', '\<', '\>', ':s//new/', '\zs', '\ze', '\v', '\_s', '\%V', '\%{n}l', '\%>{n}c', '&', 'g&', ':&&', '\=', "line('.')", 'submatch(0)', 'toupper()', 'printf()', ':let i=0', '\1', '\u', '\U', '\L', '\E', ':g/pat/s/a/b/', ':g/pat/t.', ':g/pat/m0', ':g/pat/,+1d', ':g/pat/-1j', ':g/pat/+1d', ':g/a/,/b/d', ':norm @a', ':g/pat/norm @a', ':v/./,/./-j', ':g/^\s*$/d', ':%s/\s\+$//', ':set ve=all', '{n}|', '{n}|r', '{n}|p', ':set ve=block', 'g_', 'Ctrl-v {n}| A', '{n}Ctrl-w _', '{n}Ctrl-w |', 'Ctrl-w +', 'Ctrl-w -']
-ghost_per_key = 0.126
-ghost_pause = 0.05
+requires = ['vim-power/91', 'vim-power/93']
+drills = ['{n}Ctrl-w _', 'Ctrl-w +', 'Ctrl-w p']
+keys = ['i', 'Esc', 'h', 'j', 'k', 'l', 'w', 'b', 'e', '0', '^', '$', 'gg', 'G', '{n}G', '{n}j', '{n}w', '{n}e', 'I', 'A', 'o', 'O', 'x', 'r', '~', 'X', 'u', 'Ctrl-r', '.', 'd', 'dw', 'dd', 'c', 'cw', 'cc', 'y', 'yy', 'p', 'P', 'xp', '{n}dd', '{n}cc', 'd{n}w', 'D', 'C', 'Y', 'f', 'F', 't', 'T', ';', ',', 'dt)', 'df,', 'ct_', 'cf_', 'iw', 'aw', 'iW', 'aW', 'i"', 'a"', "i'", 'i`', 'i(', 'a(', 'i[', 'i{', 'a{', 'it', 'at', 'ip', 'ap', 'ci"', 'da(', '/', '?', 'Enter', 'n', 'N', '*', '#', '%', '{', '}', 'H', 'M', 'L', 'Ctrl-d', 'Ctrl-u', 'zz', 'zt', 'zb', 'ma', "'a", '`a', "''", '``', 'v', 'V', 'Ctrl-v', '>', '<', 'gU', 'gu', 'U', 'Ctrl-v I', 'Ctrl-v A', 'Ctrl-v $A', 'gv', 'Ctrl-w', 'Ctrl-h', 'Ctrl-o', 'Ctrl-r "', 'Ctrl-r 0', 'Ctrl-t', 'Ctrl-n', 'Ctrl-p', 'Ctrl-x  Ctrl-l', 'Ctrl-x  Ctrl-f', 'Ctrl-a', 'gi', '""', '"0', '"1', '"ayy', '"ap', '"Ayy', '"_d', 'qa', 'q', '@a', '@@', '{n}@a', ':s/old/new/', ':s/old/new/g', ':%s/old/new/g', ':3,9', ':.,+5', ":'<,'>", ':g/pat/d', ':v/pat/d', ':norm', ":'<,'>norm", ':g/pat/norm', ':m', ':t', ':m0', ':t.', 'Ctrl-r Ctrl-w', 'Ctrl-i', 'g;', 'g,', '`.', '`^', 'mA', "'A", '`A', '/pat/e', '/pat/+2', ':earlier', ':later', 'g-', 'g+', '{n}u', 'Ctrl-w s', 'Ctrl-w v', 'Ctrl-w h', 'Ctrl-w j', 'Ctrl-w k', 'Ctrl-w l', 'Ctrl-w c', 'Ctrl-w o', 'Ctrl-w =', 'Ctrl-w H', 'Ctrl-w J', 'Ctrl-w K', 'Ctrl-w L', 'Ctrl-w T', 'Ctrl-w _', 'Ctrl-w |', ':ls', ':b part', 'Ctrl-^', 'gf', 'Ctrl-w f', '%:h', '%:r', ':e', '{n}k', 'd{n}j', 'y{n}j', 'c{n}j', 'Ctrl-f', 'Ctrl-b', 'Ctrl-e', 'Ctrl-y', 'z<CR>', 'z.', 'z-', '{n}z<CR>', '{n}Ctrl-o', '{n}Ctrl-i', 'gd', '`[', "']", "'[,']", 'ib', 'iB', 'ab', 'aB', 'i<', 'a<', 'ci(', 'da{', 'd2i(', 'c2a{', 'vi( i(', 'is', 'as', 'ct,', 'g~', 'g~~', 'gUiw', 'guiw', 'gUap', 'guu', 'vU', 'vu', 'Ctrl-v U', 'g?', 'g??', '{n}Ctrl-a', '{n}Ctrl-x', 'f.<C-a>', 'g<C-a>', 'g<C-x>', 'cgn', 'dgn', 'gn', '\<', '\>', ':s//new/', '\zs', '\ze', '\v', '\_s', '\%V', '\%{n}l', '\%>{n}c', '&', 'g&', ':&&', '\=', "line('.')", 'submatch(0)', 'toupper()', 'printf()', ':let i=0', '\1', '\u', '\U', '\L', '\E', ':g/pat/s/a/b/', ':g/pat/t.', ':g/pat/m0', ':g/pat/,+1d', ':g/pat/-1j', ':g/pat/+1d', ':g/a/,/b/d', ':norm @a', ':g/pat/norm @a', ':v/./,/./-j', ':g/^\s*$/d', ':%s/\s\+$//', ':m+{n}', ':m-{n}', ':m/pat/', ':t+{n}', ":'<,'>m", ':m {n}', ':g/pat/m+1', '==', '=ip', '=i{', '=a{', 'gg=G', '{n}==', '>ap', '>i{', '<i{', ':>', ':<', ']p', '[p', '1v', 'Ctrl-v c', 'Ctrl-v $c', 'Ctrl-v r', 'J', 'gJ', 'vi(i(', 'vi{i{', 'vatat', 'gUgn', ":'<,'>s/\\%V", 'v_p', 'v_P', 'Ctrl-r =', '"=', ':let @a=', ':put a', ':{n}put a', ':put!', 'viwp', 'viw"0p', '"1p', '"1p..', '"{n}p', '"-', 'qaq', 'qa...@a q', ":'<,'>norm @a", '"ay$', 'qA', ':@a', 'Ctrl-o D', 'Ctrl-o ~', 'Ctrl-o zz', 'Ctrl-k', 'Ctrl-v u', 'Ctrl-v x', 'Ctrl-v {code}', 'Ctrl-@', 'dV%', 'dV}', 'dvj', 'd<C-v>j', '(', ')', 'das', 'cis', 'd)', '[{', ']}', '[(', '])', '[m', ']m', '[[', ']]', 'g_', 'cg_', '{n}go', 'q:', 'q/', '@:', 'Ctrl-r Ctrl-a', '%:t', ':find', 'zf', 'zfap', 'zf{n}j', 'zo', 'zc', 'za', 'zO', 'zR', 'zM', 'zj', 'zk', '[z', ']z', 'zv', 'zx', 'zd', 'zE', 'gq', 'gqip', 'gqap', 'gqq', 'gw', 'gwip', '{n}J', 'gc', 'gcc', 'gcap', 'gcip', '{n}gcc', 'dgc', 'ygc', 'gqgc', ':set ve=all', '{n}|', '{n}|r', '{n}|p', ':set ve=block', 'Ctrl-v {n}| A', '{n}Ctrl-w _', '{n}Ctrl-w |', 'Ctrl-w +', 'Ctrl-w -', 'Ctrl-w x', 'Ctrl-w r', 'Ctrl-w R', 'Ctrl-w p', 'Ctrl-w t', 'Ctrl-w b', 'Ctrl-w ^']
+ghost_per_key = 0.131
+ghost_pause = 0.08
 seed = 3041007423
 why = 'One pattern at a time, four reps in a row, until the keys come without thinking.'
 # Generated by tools/vim/power_jungle.py; regenerate instead of editing by hand.
@@ -351,8 +351,8 @@ top_line = 46
 par = '<C-w>s 7<C-w>_ G'
 
 [[rep]]
-drill = '{n}Ctrl-w _'
-goal = 'Split the window, make the top one 7 lines tall and jump to the last line.'
+drill = 'Ctrl-w +'
+goal = 'Split the window, make the top one 4 lines taller and jump to the last line.'
 source = 'cookbook/examples/patterns/design_patterns_low.rs:556'
 start = '''
     .set(Packed::KIND, 5)
@@ -399,75 +399,142 @@ for _ in 0..1000 {
         (p.get(Packed::KIND), p.get(Packed::PRIO), p.get(Packed::LEN)),
         (k, pr, l)
 '''
-cursor = [5, 1]
-target = [43, 1]
-top_line = 37
-par = '<C-w>s 7<C-w>_ G'
-
-[[rep]]
-drill = '{n}Ctrl-w _'
-goal = 'Split the window, make the top one 9 lines tall and jump to the last line.'
-source = 'content/tracks/y71-ledger-preparation/problems/last-years-records/solution.rs:72'
-start = '''
-            carrier: take_str(&mut r.data, "carrier")?,
-        })
-    } else {
-        Ok(Parcel::Lost {
-            note: take_str(&mut r.data, "note")?,
-        })
-    }
-}
-
-fn knows(version: u64, kind: &str) -> bool {
-    match kind {
-        "lost" => true,
-        "shipped" => version == 1,
-        "sent" => version >= 2,
-        _ => false,
-    }
-}
-
-/// Reads a stored record, of any version this code knows.
-pub fn read(stored: &str) -> Result<Parcel, ReadError> {
-    let Ok(Value::Object(mut top)) = serde_json::from_str(stored) else {
-        return Err(ReadError::NotARecord);
-    };
-    let version = match top.get("v") {
-        None => 1,
-        Some(v) => v.as_u64().ok_or(ReadError::NotARecord)?,
-    };
-    let Some(Value::String(kind)) = top.remove("kind") else {
-        return Err(ReadError::NotARecord);
-    };
-    if version == 0 || version > CURRENT {
-        return Err(ReadError::UnknownVersion(version));
-    }
-    if !knows(version, &kind) {
-        return Err(ReadError::UnknownKind(kind));
-    }
-    let Some(Value::Object(data)) = top.remove("data") else {
-        return Err(ReadError::BadData);
-    };
-    let mut record = Record { kind, data };
-    if version <= 1 {
-        record = from_1(record)?;
-    }
-    if version <= 2 {
-        record = from_2(record)?;
-    }
-    current(record)
-}
-'''
-cursor = [4, 12]
-target = [48, 1]
-top_line = 40
-par = '<C-w>s 9<C-w>_ G'
+cursor = [2, 10]
+target = [43, 10]
+top_line = 29
+par = '<C-w>s 4<C-w>+ G'
 
 [[rep]]
 drill = 'Ctrl-w +'
-goal = 'Split the window, make the top one 5 lines shorter and jump to the last line.'
-source = 'content/tracks/y16-regex-capstone/problems/catch-a-wrong-engine/solution.rs:26'
+goal = 'Split the window, make the top one 4 lines taller and jump to the last line.'
+source = 'content/tracks/y15-regex-preparation/problems/characters-in-a-few-keystrokes/solution.rs:59'
 start = '''
+}
+
+fn complement(ranges: &[(char, char)]) -> Vec<(char, char)> {
+    let mut out = Vec::new();
+    let mut from = Some('\0');
+    for &(low, high) in ranges {
+        if let (Some(start), Some(end)) = (from, previous(low)) {
+            if start <= end {
+                out.push((start, end));
+            }
+        }
+        from = next(high);
+    }
+    if let Some(start) = from {
+        out.push((start, char::MAX));
+    }
+    out
+}
+
+impl CharSet {
+    pub fn parse(spec: &str) -> Result<CharSet, SetError> {
+        let chars: Vec<char> = spec.chars().collect();
+        let negated = chars.first() == Some(&'^');
+        let mut pos = usize::from(negated);
+        let mut pairs = Vec::new();
+        while pos < chars.len() {
+            let at = pos;
+            let low = item(&chars, &mut pos)?;
+            let mut high = low;
+            if chars.get(pos) == Some(&'-') && pos + 1 < chars.len() {
+                pos += 1;
+                high = item(&chars, &mut pos)?;
+                if high < low {
+                    return Err(SetError::Reversed(at));
+                }
+            }
+            pairs.push((low, high));
+        }
+        let mut ranges = join(pairs);
+        if negated {
+            ranges = complement(&ranges);
+        }
+        Ok(CharSet { ranges })
+    }
+'''
+cursor = [1, 1]
+target = [44, 1]
+top_line = 30
+par = '<C-w>s 4<C-w>+ G'
+
+[[rep]]
+drill = 'Ctrl-w +'
+goal = 'Split the window, make the top one 3 lines taller and jump to the last line.'
+source = 'content/tracks/y8-classic-engines/problems/regex-nfa-matcher/solution.rs:100'
+start = '''
+    Any,
+    Split(usize, usize),
+    Jmp(usize),
+    Match,
+}
+
+fn emit(node: &Node, prog: &mut Vec<Inst>) {
+    match node {
+        Node::Empty => {}
+        Node::Char(c) => prog.push(Inst::Char(*c)),
+        Node::Any => prog.push(Inst::Any),
+        Node::Cat(items) => {
+            for n in items {
+                emit(n, prog);
+            }
+        }
+        Node::Alt(branches) => {
+            let mut jumps = Vec::new();
+            for (i, b) in branches.iter().enumerate() {
+                if i + 1 < branches.len() {
+                    let split = prog.len();
+                    prog.push(Inst::Split(0, 0));
+                    emit(b, prog);
+                    jumps.push(prog.len());
+                    prog.push(Inst::Jmp(0));
+                    prog[split] = Inst::Split(split + 1, prog.len());
+                } else {
+                    emit(b, prog);
+                }
+            }
+            for j in jumps {
+                prog[j] = Inst::Jmp(prog.len());
+            }
+        }
+        Node::Star(inner) => {
+            let split = prog.len();
+            prog.push(Inst::Split(0, 0));
+            emit(inner, prog);
+            prog.push(Inst::Jmp(split));
+            prog[split] = Inst::Split(split + 1, prog.len());
+        }
+        Node::Plus(inner) => {
+            let start = prog.len();
+            emit(inner, prog);
+            prog.push(Inst::Split(start, prog.len() + 1));
+        }
+        Node::Quest(inner) => {
+            let split = prog.len();
+            prog.push(Inst::Split(0, 0));
+            emit(inner, prog);
+            prog[split] = Inst::Split(split + 1, prog.len());
+        }
+    }
+}
+'''
+cursor = [2, 18]
+target = [54, 1]
+top_line = 41
+par = '<C-w>s 3<C-w>+ G'
+
+[[rep]]
+drill = 'Ctrl-w +'
+goal = 'Split the window, make the top one 2 lines shorter and jump to the last line.'
+source = 'content/tracks/y16-regex-capstone/problems/match-the-whole-text/solution.rs:20'
+start = '''
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Ast {
+    Empty,
+    Class(Class),
     Any,
     Start,
     End,
@@ -504,431 +571,444 @@ pub fn parse(pattern: &str) -> Result<Ast, ParseError> {
     let ast = parser.alt()?;
     // `alt` stops early only at a `)` that no `(` owns.
     if parser.pos < parser.chars.len() {
-        return Err(ParseError::UnmatchedClose(parser.pos));
-    }
-    Ok(ast)
-}
-
-struct Parser {
-    chars: Vec<char>,
-    pos: usize,
-    open: usize,
-}
-
-impl Parser {
-    fn peek(&self) -> Option<char> {
-        self.chars.get(self.pos).copied()
-    }
-
-    fn bump(&mut self) -> Option<char> {
-        let c = self.peek();
 '''
-cursor = [3, 5]
-target = [54, 5]
-top_line = 49
-par = '<C-w>s 5<C-w>- G'
+cursor = [5, 5]
+target = [42, 5]
+top_line = 34
+par = '<C-w>s 2<C-w>- G'
 
 [[rep]]
 drill = 'Ctrl-w +'
-goal = 'Split the window, make the top one 5 lines shorter and jump to the last line.'
-source = 'content/tracks/y72-ledger-capstone/problems/the-account-rules/solution.rs:108'
+goal = 'Split the window, make the top one 4 lines shorter and jump to the last line.'
+source = 'cookbook/examples/interview/tries_core_questions.rs:137'
 start = '''
-    };
-}
-if !account.open {
-    return Err(DomainError::NotOpen);
-}
-let event = match command {
-    Command::Open => unreachable!("handled above"),
-    Command::Deposit { amount } => {
-        allow(account, positive(*amount)?)?;
-        Event::Deposited { amount: *amount }
+    fn count_prefix(&self, p: &str) -> usize {
+        self.find(p).map_or(0, |n| n.pass)
     }
-    Command::Withdraw { amount, reason } => {
-        allow(account, -positive(*amount)?)?;
-        Event::Withdrawn {
-            amount: *amount,
-            reason: reason.clone(),
-        }
-    }
-    Command::TransferOut {
-        transfer,
-        to,
-        amount,
-    } => {
-        allow(account, -positive(*amount)?)?;
-        Event::TransferredOut {
-            transfer: *transfer,
-            to: to.clone(),
-            amount: *amount,
-        }
-    }
-    Command::ReceiveTransfer {
-        transfer,
-        from,
-        amount,
-    } => {
-        allow(account, positive(*amount)?)?;
-        Event::TransferredIn {
-            transfer: *transfer,
-            from: from.clone(),
-            amount: *amount,
-        }
-    }
-    Command::Reverse { target } => {
-        let effect = *account
-            .reversible
-            .get(target)
-            .ok_or(DomainError::NotReversible(*target))?;
-        if account.reversed.contains(target) {
-            return Err(DomainError::AlreadyReversed(*target));
-        }
-        let delta = effect.checked_neg().ok_or(DomainError::Overflow)?;
-'''
-cursor = [4, 12]
-target = [51, 12]
-top_line = 46
-par = '<C-w>s 5<C-w>- G'
-
-[[rep]]
-drill = 'Ctrl-w +'
-goal = 'Split the window, make the top one 5 lines taller and jump to the last line.'
-source = 'courses/bustub/reference/src/buffer/lfu_replacer.rs:16'
-start = '''
-}
-
-impl LfuReplacer {
-    /// A replacer that tracks no frames.
-    pub fn new() -> LfuReplacer {
-        // @begin 1c-c1
-        LfuReplacer { frames: Vec::new(), tick: 0 }
-        //~ todo!("1c-c1: a replacer that knows no frames")
-        // @end
-    }
-}
-
-impl Default for LfuReplacer {
-    fn default() -> Self {
-        LfuReplacer::new()
-    }
-}
-
-impl FrameReplacer for LfuReplacer {
-    fn record_access(&mut self, frame: FrameId, _page: PageId) {
-        // @begin 1c-c1
-        self.tick += 1;
-        match self.frames.iter_mut().find(|e| e.0 == frame) {
-            Some(e) => {
-                e.1 += 1;
-                e.2 = self.tick;
+    fn delete(&mut self, w: &str) -> bool {
+        fn del(node: &mut ANode, w: &[u8]) {
+            node.pass -= 1;
+            if let Some((&b, rest)) = w.split_first() {
+                let c = node.kids[ix(b)].as_mut().unwrap();
+                del(c, rest);
+                if c.pass == 0 {
+                    node.kids[ix(b)] = None; // prune the exhausted branch
+                }
+            } else {
+                node.end = false;
             }
-            None => self.frames.push((frame, 1, self.tick, false)),
         }
-        //~ todo!("1c-c1: count the access")
-        // @end
-    }
-
-    fn set_evictable(&mut self, frame: FrameId, evictable: bool) {
-        // @begin 1c-c1
-        if let Some(e) = self.frames.iter_mut().find(|e| e.0 == frame) {
-            e.3 = evictable;
+        if !self.search(w) {
+            return false;
         }
-        //~ todo!("1c-c1: mark the frame")
-        // @end
+        del(&mut self.root, w.as_bytes());
+        true
     }
+    fn nodes(&self) -> usize {
+        fn go(n: &ANode) -> usize {
+            1 + n.kids.iter().flatten().map(|k| go(k)).sum::<usize>()
+        }
+        go(&self.root)
+    }
+}
+impl PrefixSet for ArrTrie {
+    fn ins(&mut self, w: &str) -> bool {
+        self.insert(w)
+    }
+    fn has(&self, w: &str) -> bool {
+        self.search(w)
+    }
+    fn pre(&self, p: &str) -> bool {
+        self.starts_with(p)
+    }
+    fn cnt(&self, p: &str) -> usize {
+        self.count_prefix(p)
+    }
+}
+fn q1() {
+    let mut t = ArrTrie::default();
+    assert!(t.insert("apple") && !t.insert("apple"));
+    assert!(t.search("apple") && !t.search("app") && t.starts_with("app"));
+    assert!(t.insert("app") && t.search("app"));
+    assert_eq!(t.count_prefix("app"), 2);
 '''
-cursor = [5, 12]
-target = [41, 5]
-top_line = 26
-par = '<C-w>s 5<C-w>+ G'
-
-[[rep]]
-drill = 'Ctrl-w +'
-goal = 'Split the window, make the top one 2 lines taller and jump to the last line.'
-source = 'courses/bustub/reference/src/primer/hll_registers.rs:5'
-start = '''
-    bits: u32,
-    regs: Vec<u8>,
-}
-
-#[derive(Debug, PartialEq, Eq)]
-pub struct SizeMismatch;
-
-impl Registers {
-    /// `2^bits` registers, `bits` in `1..=16`.
-    pub fn new(bits: u32) -> Registers {
-        let bits = bits.clamp(1, 16);
-        Registers { bits, regs: vec![0; 1 << bits] }
-    }
-
-    /// Records one hashed element.
-    pub fn update(&mut self, hash: u64) {
-        let idx = (hash >> (64 - self.bits)) as usize;
-        let rest = hash << self.bits;
-        let rank = (rest.leading_zeros().min(64 - self.bits) + 1) as u8;
-        self.regs[idx] = self.regs[idx].max(rank);
-    }
-
-    pub fn registers(&self) -> &[u8] {
-        &self.regs
-    }
-
-    /// Absorbs another sketch of the same size.
-    pub fn merge(&mut self, other: &Registers) -> Result<(), SizeMismatch> {
-        if self.bits != other.bits {
-            return Err(SizeMismatch);
-        }
-        for (a, b) in self.regs.iter_mut().zip(&other.regs) {
-            // @begin 0d-c5
-            *a = (*a).max(*b);
-            //~ *a = a.saturating_add(*b);
-            // @end
-        }
-        Ok(())
-    }
-}
-'''
-cursor = [4, 1]
-target = [40, 1]
-top_line = 28
-par = '<C-w>s 2<C-w>+ G'
-
-[[rep]]
-drill = 'Ctrl-w +'
-goal = 'Split the window, make the top one 4 lines shorter and jump to the last line.'
-source = 'courses/bustub/reference/src/rust_primer/bits.rs:17'
-start = '''
-    // @end
-}
-
-/// How many indexes fit: `0..capacity`.
-pub fn capacity(&self) -> usize {
-    // @begin r-c3
-    self.capacity
-    //~ todo!("r-c3: how many indexes fit")
-    // @end
-}
-
-/// Sets bit `i`; true if it was clear. Out of range: false, no change.
-pub fn set(&mut self, i: usize) -> bool {
-    // @begin r-c3
-    if i >= self.capacity {
-        return false;
-    }
-    let (w, b) = (i / 64, i % 64);
-    let was = self.words[w] >> b & 1 == 1;
-    self.words[w] |= 1 << b;
-    !was
-    //~ todo!("r-c3: set the bit and say whether it changed")
-    // @end
-}
-
-/// Clears bit `i`; true if it was set. Out of range: false, no change.
-pub fn clear(&mut self, i: usize) -> bool {
-    // @begin r-c3
-    if i >= self.capacity {
-        return false;
-    }
-    let (w, b) = (i / 64, i % 64);
-    let was = self.words[w] >> b & 1 == 1;
-    self.words[w] &= !(1 << b);
-    was
-    //~ todo!("r-c3: clear the bit and say whether it changed")
-    // @end
-}
-
-/// Whether bit `i` is set; `false` past the capacity.
-pub fn test(&self, i: usize) -> bool {
-    // @begin r-c3
-    i < self.capacity && self.words[i / 64] >> (i % 64) & 1 == 1
-    //~ todo!("r-c3: is the bit set (false past the capacity)")
-    // @end
-}
-
-/// The number of bits set.
-pub fn count(&self) -> usize {
-    // @begin r-c3
-    self.words.iter().map(|w| w.count_ones() as usize).sum()
-'''
-cursor = [1, 9]
-target = [51, 9]
-top_line = 45
+cursor = [2, 29]
+target = [49, 29]
+top_line = 43
 par = '<C-w>s 4<C-w>- G'
 
 [[rep]]
-drill = 'Ctrl-w +'
-goal = 'Split the window, make the top one 3 lines shorter and jump to the last line.'
-source = 'content/tracks/y92-query-planner-capstone/problems/how-many-rows-will-pass/solution.rs:96'
+drill = 'Ctrl-w p'
+goal = 'Split the window, copy the line with `decode` in the new window, and paste it above this line in the window you came from.'
+source = 'content/tracks/y72-ledger-capstone/problems/commands-that-collide/solution.rs:322'
 start = '''
-    /// The estimated number of rows whose value is in `low..=high`.
-    pub fn between(&self, low: i64, high: i64) -> f64 {
-        if low > high {
-            return 0.0;
-        }
-        if low == high {
-            return self.equal_to(low);
-        }
-        let below = low.checked_sub(1).map_or(0.0, |v| self.at_most(v));
-        (self.at_most(high) - below).max(0.0)
+/// The event a stored line stands for, whatever version wrote it.
+pub fn decode(stored: &Stored) -> Result<Event, DecodeError> {
+    if stored.schema == 0 || stored.schema > SCHEMA {
+        return Err(DecodeError::UnknownSchema(stored.schema));
     }
+    let mut payload = stored.payload.clone();
+    if stored.schema == 1 {
+        from_1(&mut payload).ok_or(DecodeError::BadPayload)?;
+    }
+    serde_json::from_value(payload).map_err(|_| DecodeError::BadPayload)
 }
 
-// ---- conditions and how much they keep ----
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct Column {
-    /// The table's number in the catalog.
-    pub table: usize,
-    /// The column's number in that table.
-    pub column: usize,
-}
-
+/// Why a batch read from somewhere else cannot continue this log.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Cmp {
-    Eq,
-    Ne,
-    Lt,
-    Le,
-    Gt,
-    Ge,
+pub enum BadBatch {
+    Empty,
+    /// This line's position or stream version is not the next one.
+    OutOfSequence {
+        pos: u64,
+    },
+    Unreadable {
+        pos: u64,
+        why: DecodeError,
+    },
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Cond {
-    /// `column <cmp> number`
-    Compare(Column, Cmp, i64),
-    /// `column = column`, for two different columns
-    Same(Column, Column),
-    /// `column in (numbers)`
-    OneOf(Column, Vec<i64>),
-    /// Every part holds. An empty list always holds.
-    All(Vec<Cond>),
-    /// At least one part holds. An empty list never holds.
-    Any(Vec<Cond>),
-}
-
-#[derive(Debug, Clone)]
-pub struct Table {
-    pub name: String,
-    pub column_names: Vec<String>,
-    pub rows: usize,
-    /// One summary per column.
-    pub stats: Vec<ColumnStats>,
-    /// The columns that have an index.
-    pub indexed: Vec<usize>,
+#[derive(Debug, Default)]
+pub struct MemStore {
+    log: Vec<Stored>,
+    /// stream -> places in `log`
+    streams: BTreeMap<String, Vec<usize>>,
 }
 '''
-cursor = [2, 12]
-target = [57, 1]
-top_line = 50
-par = '<C-w>s 3<C-w>- G'
+cursor = [28, 1]
+expect = '''
+/// The event a stored line stands for, whatever version wrote it.
+pub fn decode(stored: &Stored) -> Result<Event, DecodeError> {
+    if stored.schema == 0 || stored.schema > SCHEMA {
+        return Err(DecodeError::UnknownSchema(stored.schema));
+    }
+    let mut payload = stored.payload.clone();
+    if stored.schema == 1 {
+        from_1(&mut payload).ok_or(DecodeError::BadPayload)?;
+    }
+    serde_json::from_value(payload).map_err(|_| DecodeError::BadPayload)
+}
+
+/// Why a batch read from somewhere else cannot continue this log.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BadBatch {
+    Empty,
+    /// This line's position or stream version is not the next one.
+    OutOfSequence {
+        pos: u64,
+    },
+    Unreadable {
+        pos: u64,
+        why: DecodeError,
+    },
+}
+
+#[derive(Debug, Default)]
+pub fn decode(stored: &Stored) -> Result<Event, DecodeError> {
+pub struct MemStore {
+    log: Vec<Stored>,
+    /// stream -> places in `log`
+    streams: BTreeMap<String, Vec<usize>>,
+}
+'''
+par = '<C-w>s / "decode" <CR> yy <C-w>p P'
 
 [[rep]]
-drill = 'Ctrl-w +'
-goal = 'Split the window, make the top one 4 lines shorter and jump to the last line.'
-source = 'cookbook/examples/std_tour/std_fs_file_operations_usecases.rs:790'
+drill = 'Ctrl-w p'
+goal = 'Split the window, copy the line with `with_capacity` in the new window, and paste it above this line in the window you came from.'
+source = 'content/tracks/l1-ownership-moves/problems/option-take-batcher/solution.rs:6'
 start = '''
-            Err(e) if e.kind() == ErrorKind::Interrupted => continue,
-            Err(e) => return Err(e),
-        };
-        w.write_all(&buf[..n])?;
-        done += n as u64;
-        progress(done, total);
+impl Batcher {
+    pub fn new(size: usize) -> Self {
+        assert!(size > 0, "batch size must be at least 1");
+        Batcher {
+            current: None,
+            size,
+        }
     }
-    w.sync_all()?;
-    Ok(done)
+
+    pub fn push(&mut self, value: u32) -> Option<Vec<u32>> {
+        let batch = self
+            .current
+            .get_or_insert_with(|| Vec::with_capacity(self.size));
+        batch.push(value);
+        if batch.len() == self.size {
+            self.current.take()
+        } else {
+            None
+        }
+    }
+
+    pub fn flush(&mut self) -> Option<Vec<u32>> {
+        self.current.take()
+    }
 }
-
-fn rotation_copy_section() {
-    section(8, "Log rotation by size, copy with progress");
-    let d = TempDir::new("rot");
-    let mut log = RotatingLog::open(&d.0, 100, 3).unwrap();
-    for i in 0..60 {
-        log.line(&format!("event number {i:04}")).unwrap();
-    } // 19 bytes each, ~5 per file
-    assert_eq!(
-        sorted_names(&d.0),
-        ["app.log", "app.log.1", "app.log.2", "app.log.3"].map(String::from)
-    );
-    for name in ["app.log", "app.log.1", "app.log.2", "app.log.3"] {
-        assert!(
-            fs::metadata(d.path(name)).unwrap().len() <= 100,
-            "{name} within the cap"
-        );
-    }
-    let newest = fs::read_to_string(d.path("app.log")).unwrap();
-    assert!(newest.contains("event number 0059"));
-    assert!(
-        !fs::read_to_string(d.path("app.log.3"))
-            .unwrap()
-            .contains("event number 0000"),
-        "oldest generations are dropped"
-    );
-
-    let src = d.path("big.bin");
-    fs::write(&src, vec![7u8; 300_000]).unwrap();
-    let mut ticks = vec![];
-    let n = copy_with_progress(&src, &d.path("big.copy"), |done, total| {
-        ticks.push((done, total))
-    })
-    .unwrap();
-    assert_eq!(n, 300_000);
-    assert!(
-        ticks.windows(2).all(|w| w[0].0 < w[1].0),
-        "progress is strictly increasing"
 '''
-cursor = [2, 30]
-target = [48, 30]
-top_line = 42
-par = '<C-w>s 4<C-w>- G'
+cursor = [23, 9]
+expect = '''
+impl Batcher {
+    pub fn new(size: usize) -> Self {
+        assert!(size > 0, "batch size must be at least 1");
+        Batcher {
+            current: None,
+            size,
+        }
+    }
+
+    pub fn push(&mut self, value: u32) -> Option<Vec<u32>> {
+        let batch = self
+            .current
+            .get_or_insert_with(|| Vec::with_capacity(self.size));
+        batch.push(value);
+        if batch.len() == self.size {
+            self.current.take()
+        } else {
+            None
+        }
+    }
+
+    pub fn flush(&mut self) -> Option<Vec<u32>> {
+            .get_or_insert_with(|| Vec::with_capacity(self.size));
+        self.current.take()
+    }
+}
+'''
+par = '<C-w>s / "with_capacity" <CR> yy <C-w>p P'
 
 [[rep]]
-drill = 'Ctrl-w +'
-goal = 'Split the window, make the top one 3 lines shorter and jump to the last line.'
-source = 'content/tracks/f2-data-layout/problems/slotted-page/solution.rs:44'
+drill = 'Ctrl-w p'
+goal = 'Split the window, copy the line with `Quoted` in the new window, and paste it above this line in the window you came from.'
+source = 'content/tracks/y52-search-engine-capstone/problems/merge-batches/solution.rs:396'
 start = '''
-    self.buf[at..at + 2].copy_from_slice(&(v as u16).to_le_bytes());
+fn not(&mut self) -> Result<Expr, QueryError> {
+    if !self.is_keyword("NOT") {
+        return self.atom();
+    }
+    self.go_deeper()?;
+    let inner = self.not()?;
+    self.nesting -= 1;
+    Ok(Expr::Not(Box::new(inner)))
 }
 
-/// Number of cells.
-pub fn len(&self) -> usize {
-    self.u16_at(0)
+fn atom(&mut self) -> Result<Expr, QueryError> {
+    let item = match self.peek() {
+        Some(Token::Open) => {
+            self.go_deeper()?;
+            let inside = self.or()?;
+            if self.peek() != Some(&Token::Close) {
+                return Err(self.stuck());
+            }
+            self.nesting -= 1;
+            inside
+        }
+        Some(Token::Quoted(text)) => words_of(text),
+        Some(Token::Bare(word)) if word != "AND" && word != "OR" => {
+            if word.contains('*') {
+                Expr::Pattern(fold(word))
+            } else {
+                words_of(word)
+            }
+        }
+        _ => return Err(self.stuck()),
+    };
+    self.at += 1;
+    Ok(item)
 }
-
-pub fn is_empty(&self) -> bool {
-    self.len() == 0
-}
-
-fn cell_start(&self) -> usize {
-    self.u16_at(2)
-}
-
-fn fragmented(&self) -> usize {
-    self.u16_at(4)
-}
-
-/// The contiguous free bytes between the slot array and the cells.
-fn gap(&self) -> usize {
-    self.cell_start() - (HEADER + SLOT * self.len())
-}
-
-/// Bytes still available for slots and cells, counting fragmented ones.
-pub fn free_space(&self) -> usize {
-    self.gap() + self.fragmented()
-}
-
-fn slot(&self, i: usize) -> (usize, usize) {
-    (
-        self.u16_at(HEADER + SLOT * i),
-        self.u16_at(HEADER + SLOT * i + 2),
-    )
-}
-
-fn set_slot(&mut self, i: usize, offset: usize, len: usize) {
-    self.set_u16(HEADER + SLOT * i, offset);
-    self.set_u16(HEADER + SLOT * i + 2, len);
 '''
-cursor = [2, 1]
-target = [40, 1]
-top_line = 33
-par = '<C-w>s 3<C-w>- G'
+cursor = [13, 14]
+expect = '''
+fn not(&mut self) -> Result<Expr, QueryError> {
+    if !self.is_keyword("NOT") {
+        return self.atom();
+    }
+    self.go_deeper()?;
+    let inner = self.not()?;
+    self.nesting -= 1;
+    Ok(Expr::Not(Box::new(inner)))
+}
+
+fn atom(&mut self) -> Result<Expr, QueryError> {
+    let item = match self.peek() {
+        Some(Token::Quoted(text)) => words_of(text),
+        Some(Token::Open) => {
+            self.go_deeper()?;
+            let inside = self.or()?;
+            if self.peek() != Some(&Token::Close) {
+                return Err(self.stuck());
+            }
+            self.nesting -= 1;
+            inside
+        }
+        Some(Token::Quoted(text)) => words_of(text),
+        Some(Token::Bare(word)) if word != "AND" && word != "OR" => {
+            if word.contains('*') {
+                Expr::Pattern(fold(word))
+            } else {
+                words_of(word)
+            }
+        }
+        _ => return Err(self.stuck()),
+    };
+    self.at += 1;
+    Ok(item)
+}
+'''
+par = '<C-w>s / "Quoted" <CR> yy <C-w>p P'
+
+[[rep]]
+drill = 'Ctrl-w p'
+goal = 'Split the window, copy the line with `bytes` in the new window, and paste it above this line in the window you came from.'
+source = 'content/tracks/y181-sql-engine-prep/problems/read-a-removal-order/solution.rs:1'
+start = '''
+/// A word or a comma, with the bytes of the message it covers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Piece<'a> {
+    pub text: &'a str,
+    pub start: usize,
+    pub end: usize,
+}
+
+/// Cuts a message at white space. A comma is always a piece of its own.
+pub fn pieces(message: &str) -> Vec<Piece<'_>> {
+    let mut out = Vec::new();
+    let mut open = None;
+    let mut push = |start: usize, end: usize| {
+        out.push(Piece {
+            text: &message[start..end],
+            start,
+            end,
+        })
+    };
+    for (at, c) in message.char_indices() {
+        if c.is_whitespace() || c == ',' {
+            if let Some(start) = open.take() {
+                push(start, at);
+            }
+            if c == ',' {
+                push(at, at + 1);
+            }
+        } else if open.is_none() {
+            open = Some(at);
+        }
+    }
+    if let Some(start) = open {
+        push(start, message.len());
+    }
+    out
+}
+'''
+cursor = [19, 1]
+expect = '''
+/// A word or a comma, with the bytes of the message it covers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Piece<'a> {
+    pub text: &'a str,
+    pub start: usize,
+    pub end: usize,
+}
+
+/// Cuts a message at white space. A comma is always a piece of its own.
+pub fn pieces(message: &str) -> Vec<Piece<'_>> {
+    let mut out = Vec::new();
+    let mut open = None;
+    let mut push = |start: usize, end: usize| {
+        out.push(Piece {
+            text: &message[start..end],
+            start,
+            end,
+        })
+/// A word or a comma, with the bytes of the message it covers.
+    };
+    for (at, c) in message.char_indices() {
+        if c.is_whitespace() || c == ',' {
+            if let Some(start) = open.take() {
+                push(start, at);
+            }
+            if c == ',' {
+                push(at, at + 1);
+            }
+        } else if open.is_none() {
+            open = Some(at);
+        }
+    }
+    if let Some(start) = open {
+        push(start, message.len());
+    }
+    out
+}
+'''
+par = '<C-w>s / "bytes" <CR> yy <C-w>p P'
+
+[[rep]]
+drill = 'Ctrl-w p'
+goal = 'Split the window, copy the line with `payload` in the new window, and paste it above this line in the window you came from.'
+source = 'content/tracks/f7-io-serialization/problems/wire-format-json/solution.rs:1'
+start = '''
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Event {
+    pub id: String,
+    pub created: u64,
+    #[serde(flatten)]
+    pub payload: Payload,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tags: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "type", content = "data")]
+pub enum Payload {
+    #[serde(rename = "charge.succeeded", rename_all = "camelCase")]
+    Charge {
+        #[serde(with = "digits")]
+        amount_cents: u64,
+        currency: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        note: Option<String>,
+    },
+    #[serde(rename = "charge.refunded", rename_all = "camelCase")]
+    Refund { charge_id: String, reason: Reason },
+    #[serde(rename = "ping")]
+    Ping,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+'''
+cursor = [20, 9]
+expect = '''
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Event {
+    pub id: String,
+    pub created: u64,
+    #[serde(flatten)]
+    pub payload: Payload,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tags: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "type", content = "data")]
+pub enum Payload {
+    #[serde(rename = "charge.succeeded", rename_all = "camelCase")]
+    Charge {
+        #[serde(with = "digits")]
+        amount_cents: u64,
+    pub payload: Payload,
+        currency: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        note: Option<String>,
+    },
+    #[serde(rename = "charge.refunded", rename_all = "camelCase")]
+    Refund { charge_id: String, reason: Reason },
+    #[serde(rename = "ping")]
+    Ping,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+'''
+par = '<C-w>s / "payload" <CR> yy <C-w>p P'
