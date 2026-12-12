@@ -1,0 +1,112 @@
+id = "vim-power/17"
+title = "Upper and lower, by object"
+kind = "learn"
+new_keys = ["gUiw", "guiw", "gUap", "guu"]
+guided = 2
+why = """
+`gU` and `gu` take any motion or text object, so you choose how much to change: `gUiw` a word (an underscore is part of the word,
+a dash is not), `gUap` a paragraph, `guu` a line. They repeat with `.`, which makes a column of names one command and a few moves:
+change the first, then `j` and `.`. After `gUiw`, a search and `.` finds and changes the next match, and `n .` the one after.
+"""
+
+[[rep]]
+goal = "Constants are upper case: fix `max_conns`."
+start = """
+use std::time::Duration;
+
+const max_conns: usize = 64;
+const IDLE: Duration = Duration::from_secs(30);
+"""
+cursor = [3, 7]
+expect = """
+use std::time::Duration;
+
+const MAX_CONNS: usize = 64;
+const IDLE: Duration = Duration::from_secs(30);
+"""
+par = 'gUiw'
+
+[[rep]]
+goal = "These are module constants: upper-case all three names."
+start = """
+timeout = 30
+retries = 5
+backoff = 2
+"""
+cursor = [1, 1]
+expect = """
+TIMEOUT = 30
+RETRIES = 5
+BACKOFF = 2
+"""
+par = 'gUiw j . j .'
+
+[[rep]]
+goal = "Config keys are lower case: fix all three."
+start = """
+HOST: db.internal
+PORT: 5432
+USER: app
+"""
+cursor = [1, 1]
+expect = """
+host: db.internal
+port: 5432
+user: app
+"""
+par = 'guiw j . j .'
+
+[[rep]]
+goal = "Shout the warning, both lines of it."
+start = """
+## Reset
+
+Do not run this against production.
+It drops every table first.
+
+Run it on a fresh clone instead.
+"""
+cursor = [3, 1]
+expect = """
+## Reset
+
+DO NOT RUN THIS AGAINST PRODUCTION.
+IT DROPS EVERY TABLE FIRST.
+
+Run it on a fresh clone instead.
+"""
+par = 'gUap'
+
+[[rep]]
+goal = "Lowercase this comment line, only this line."
+start = """
+-- LIST THE ACTIVE USERS
+SELECT id, name FROM users WHERE active = 1;
+"""
+cursor = [1, 4]
+expect = """
+-- list the active users
+SELECT id, name FROM users WHERE active = 1;
+"""
+par = 'guu'
+
+[[rep]]
+goal = "Every `todo` marker becomes `TODO`."
+start = """
+// todo: handle the empty case
+fn first(v: &[u32]) -> u32 {
+    // todo: return an Option
+    v[0]
+    // todo: remove after the refactor
+}
+"""
+cursor = [1, 4]
+expect = """
+// TODO: handle the empty case
+fn first(v: &[u32]) -> u32 {
+    // TODO: return an Option
+    v[0]
+    // TODO: remove after the refactor
+}
+"""
+par = 'gUiw / "todo" <CR> . n .'

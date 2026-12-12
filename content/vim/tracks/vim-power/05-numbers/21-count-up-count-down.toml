@@ -1,0 +1,102 @@
+id = "vim-power/21"
+title = "Count up, count down"
+kind = "learn"
+requires = ["vim-basics/56"]
+new_keys = ["{n}Ctrl-a", "{n}Ctrl-x"]
+guided = 2
+why = """
+`Ctrl-a` adds 1 to the number under the cursor, or to the first number after it on the line; `Ctrl-x` takes 1 away. A count says
+how much: `10<C-a>` adds ten, `3<C-x>` takes three. Neither stops at zero (`0` then `Ctrl-x` is `-1`), both repeat with `.`, and they
+find a digit inside a word too (`v9` becomes `v10`). Ports, timeouts, retry counts and numbered steps never need retyping.
+"""
+config_note = "Your LazyVim maps `Ctrl-a`, `Ctrl-x`, `g Ctrl-a` and `g Ctrl-x` to its own Increment and Decrement; the reps are checked in stock Neovim, so try them on dates and dashes in your editor before you rely on them."
+
+[[rep]]
+goal = "Publish the service on the next host port."
+start = """
+services:
+  api:
+    image: anneal-api
+    ports:
+      - "8080:8080"
+"""
+cursor = [5, 10]
+expect = """
+services:
+  api:
+    image: anneal-api
+    ports:
+      - "8081:8080"
+"""
+par = '<C-a>'
+
+[[rep]]
+goal = "Give the client ten more seconds."
+start = """
+[client]
+timeout = 30
+retries = 3
+"""
+cursor = [2, 1]
+expect = """
+[client]
+timeout = 40
+retries = 3
+"""
+par = '10<C-a>'
+
+[[rep]]
+goal = "One worker fewer."
+start = """
+pool:
+  workers: 8
+  queue: 64
+"""
+cursor = [2, 3]
+expect = """
+pool:
+  workers: 7
+  queue: 64
+"""
+par = '<C-x>'
+
+[[rep]]
+goal = "Wait 100 ms longer between tries; the cursor is on `delay_ms`."
+start = """
+RETRY = {"attempts": 3, "delay_ms": 500}
+"""
+cursor = [1, 26]
+expect = """
+RETRY = {"attempts": 3, "delay_ms": 600}
+"""
+par = '100<C-a>'
+
+[[rep]]
+goal = "A new step 3 is coming: move steps 3 and 4 down one."
+start = """
+1. Install the toolchain
+2. Clone the repository
+3. Run the tests
+4. Open a pull request
+"""
+cursor = [3, 1]
+expect = """
+1. Install the toolchain
+2. Clone the repository
+4. Run the tests
+5. Open a pull request
+"""
+par = '<C-a> j .'
+
+[[rep]]
+goal = "The offset goes below zero: move it down 3."
+start = """
+let mut seen = 2;
+let mut offset: i32 = 0;
+"""
+cursor = [2, 23]
+expect = """
+let mut seen = 2;
+let mut offset: i32 = -3;
+"""
+par = '3<C-x>'

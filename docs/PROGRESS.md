@@ -24,6 +24,9 @@ The next Vim track after Basics (plan: `content/vim/CURRICULUM.md`, "Vim Power")
   and `Ctrl-e` pages and `top_line` are the keys most likely to differ from native Neovim.
 - **Lost work:** the LazyVim-in-wasm step started on 2026-11-29 (branch `vim-tutor/lazyvim`) was never committed and its
   scratch folder is empty; that step restarts from zero.
+- **Batch 2 (sections 03 to 05, directories numbered in build order; plan items 4 to 6):** precise text objects, case and numbers,
+  with their drills (`tools/vim/power_drills/sNN.py`, one file per section; `tools/vim/POWER_AUTHORING.md` is the guide, `power_author.py`
+  writes a section). Power Jungle is now 400 reps; browser engine check 144 + 400 reps, 0 diverge.
 - **Next:** Vim Power section 3 onwards (`CURRICULUM.md`: 4 precise text objects, 5 case, 6 numbers, 7 search like a pro, ...), each with its
   Power Jungle drills; then good habits, F7 watch the ghost and Speed tests (see the Vim phase 1 section's "Next").
 

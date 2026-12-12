@@ -1,0 +1,111 @@
+id = "vim-power/19"
+title = "ROT13"
+kind = "learn"
+new_keys = ["g?", "g??"]
+guided = 2
+why = """
+`g?` is the ROT13 operator: each letter moves 13 places in the alphabet, digits and symbols stay. Apply it twice and you get the
+text back, so the same key hides and reveals: `g??` (or `g?g?`) for the line, `g?iw` for a word, `g?$` for the rest of the line,
+`g?ap` for a paragraph, `3g??` for three lines. It is for spoilers, puzzles and test data you do not want to read at a glance,
+not for secrets.
+"""
+
+[[rep]]
+goal = "Read the hint: decode the line."
+start = """
+// Hint, ROT13:
+// gur zbfg pbzzba obhaqf zvfgnxr vf na bss-ol-bar.
+fn in_bounds(len: usize, i: usize) -> bool {
+    i < len
+}
+"""
+cursor = [2, 4]
+expect = """
+// Hint, ROT13:
+// the most common bounds mistake is an off-by-one.
+fn in_bounds(len: usize, i: usize) -> bool {
+    i < len
+}
+"""
+par = 'g??'
+
+[[rep]]
+goal = "Hide the answer from a casual glance."
+start = """
+Q: Which command deletes the line under the cursor?
+A: dd
+"""
+cursor = [2, 4]
+expect = """
+Q: Which command deletes the line under the cursor?
+A: qq
+"""
+par = 'g?iw'
+
+[[rep]]
+goal = "Hide the spoiler from `the butler` to the end of the line."
+start = """
+## Chapter 3
+
+Spoiler: the butler did it, after the party.
+"""
+cursor = [3, 10]
+expect = """
+## Chapter 3
+
+Spoiler: gur ohgyre qvq vg, nsgre gur cnegl.
+"""
+par = 'g?$'
+
+[[rep]]
+goal = "Hide the whole spoiler paragraph."
+start = """
+## Reviews
+
+The twist is in the second chapter.
+The butler did it, and the cook knew.
+
+Four stars.
+"""
+cursor = [3, 1]
+expect = """
+## Reviews
+
+Gur gjvfg vf va gur frpbaq puncgre.
+Gur ohgyre qvq vg, naq gur pbbx xarj.
+
+Four stars.
+"""
+par = 'g?ap'
+
+[[rep]]
+goal = "Obfuscate the name in the fixture; keep the quotes."
+start = """
+def sample_user():
+    return User(id=7, name="alice", plan="free")
+"""
+cursor = [2, 29]
+expect = """
+def sample_user():
+    return User(id=7, name="nyvpr", plan="free")
+"""
+par = 'g?i"'
+
+[[rep]]
+goal = "Decode all three lines of the hint."
+start = """
+// Hints, ROT13:
+// hfr gur pbasvt svyr orsber gur rai
+// gur zvtengvba ehaf svefg, gura gur onpxsvyy.
+// gur nafjre vf uvqqra va gur frpbaq puncgre.
+fn main() {}
+"""
+cursor = [2, 4]
+expect = """
+// Hints, ROT13:
+// use the config file before the env
+// the migration runs first, then the backfill.
+// the answer is hidden in the second chapter.
+fn main() {}
+"""
+par = '3g??'
