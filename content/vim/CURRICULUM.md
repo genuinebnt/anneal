@@ -248,9 +248,9 @@ lines), marks (marks set in the rep: `` `a `` `'a`), anywhere so far: 10 levels,
 2. **Places you have been** (built; the plan's old 2 and 3 in one section, because Basics 11 already teaches `Ctrl-o`, `g;`,
    `` `. `` and `` `^ ``): round trips with `{n}Ctrl-o` and `{n}Ctrl-i`, `gd` and back, `gi`, `` `[ `` `` `] `` and `:'[,']`
 3. *(merged into 2)*
-4. **Precise text objects**: `ci(` from before the bracket, `da{`, `ci[`, `cit` `dat`, `dip` `yap`, `df,` on one argument
-5. **Case**: `~` `g~iw` `gUiw` `guiw` `gUU`, `g?` (ROT13)
-6. **Numbers**: `Ctrl-a` `Ctrl-x` (hex, negative), `g Ctrl-a` for a sequence over a `Ctrl-v` column
+4. **Precise text objects** (built): `ci(` from before the bracket, `da{`, `ci[`, `cit` `dat`, `dip` `yap`, `df,` on one argument
+5. **Case** (built): `~` `g~iw` `gUiw` `guiw` `gUU`, `g?` (ROT13)
+6. **Numbers** (built): `Ctrl-a` `Ctrl-x` (hex, negative), `g Ctrl-a` for a sequence over a `Ctrl-v` column
 7. **Search like a pro**: `*` `cgn` `.`, `/pat/e`, `\zs` `\ze`, `\<` `\>`, `\_s` across lines, `\%V`, `\%10l`, `\%>80c`
 8. **Substitute with expressions**: `&` `g&`, `\=line('.')`, `\=submatch(0)`, `toupper()`, `printf('%03d', …)`
 9. **Global and normal**: `:g/console\.log/d`, `:v/ERROR/d`, `:g/pat/norm A;`, `:'<,'>norm I// `, `:norm @a`
