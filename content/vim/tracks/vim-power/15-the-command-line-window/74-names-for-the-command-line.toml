@@ -1,0 +1,141 @@
+id = "vim-power/74"
+title = "Names for the command line"
+kind = "learn"
+new_keys = ["Ctrl-r Ctrl-a", "%:t", ":find"]
+guided = 2
+why = """
+`Ctrl-r Ctrl-a` types the WORD under the cursor (everything up to the next space, dots and dashes included) where `Ctrl-r Ctrl-w` types only the word. `%:t` is the current file's name without its folder, so `:w %:h/%:t.bak` writes a copy beside it. With `:setlocal path+=**`, `:find name` opens a file by name from anywhere below the current folder.
+"""
+
+[[rep]]
+goal = "Replace `self.timeout_ms` with the constant `DEFAULT_TIMEOUT_MS` everywhere in the file."
+start = """
+impl Client {
+    fn send(&mut self, req: Request) -> Result<Response, Error> {
+        let limit = Instant::now() + self.timeout_ms * 2;
+        self.conn.set_timeout(self.timeout_ms)?;
+        self.conn.write(req)?;
+        log::debug!("timeout {}", self.timeout_ms);
+        self.conn.read()
+    }
+}
+"""
+cursor = [3, 41]
+expect = """
+impl Client {
+    fn send(&mut self, req: Request) -> Result<Response, Error> {
+        let limit = Instant::now() + DEFAULT_TIMEOUT_MS * 2;
+        self.conn.set_timeout(DEFAULT_TIMEOUT_MS)?;
+        self.conn.write(req)?;
+        log::debug!("timeout {}", DEFAULT_TIMEOUT_MS);
+        self.conn.read()
+    }
+}
+"""
+par = ': "%s/" <C-r><C-a> "/DEFAULT_TIMEOUT_MS/g" <CR>'
+
+[[rep]]
+goal = "Change `--output-dir` to `--out` in the whole script."
+start = """
+#!/bin/sh
+build() {
+    tool compile --output-dir build/ "$@"
+}
+test() {
+    tool test --output-dir build/ --jobs 4
+}
+clean() {
+    rm -rf build/
+}
+"""
+cursor = [3, 22]
+expect = """
+#!/bin/sh
+build() {
+    tool compile --out build/ "$@"
+}
+test() {
+    tool test --out build/ --jobs 4
+}
+clean() {
+    rm -rf build/
+}
+"""
+par = ': "%s/" <C-r><C-a> "/--out/g" <CR>'
+
+[[rep]]
+goal = "Point every `/etc/app/app.conf` at `/etc/app/app.toml`."
+start = """
+[Service]
+ExecStartPre=/usr/bin/test -f /etc/app/app.conf
+ExecStart=/usr/bin/app --config /etc/app/app.conf
+ExecReload=/usr/bin/app --reload /etc/app/app.conf
+Restart=on-failure
+"""
+cursor = [3, 38]
+expect = """
+[Service]
+ExecStartPre=/usr/bin/test -f /etc/app/app.toml
+ExecStart=/usr/bin/app --config /etc/app/app.toml
+ExecReload=/usr/bin/app --reload /etc/app/app.toml
+Restart=on-failure
+"""
+par = ': "%s#" <C-r><C-a> "#/etc/app/app.toml#g" <CR>'
+
+[[rep]]
+goal = "Put the contents of `LICENSE_HEADER` from this file's folder above line 1."
+start = """
+use std::net::TcpStream;
+
+pub struct Client {
+    stream: TcpStream,
+}
+"""
+cursor = [4, 1]
+file = "src/net/client.rs"
+files = { "src/net/LICENSE_HEADER" = "// Copyright the anneal authors.\n// Licensed under the MIT license.\n" }
+expect = """
+// Copyright the anneal authors.
+// Licensed under the MIT license.
+use std::net::TcpStream;
+
+pub struct Client {
+    stream: TcpStream,
+}
+"""
+par = ': "0r %:h/LICENSE_HEADER" <CR>'
+
+[[rep]]
+goal = "Save a copy of this file beside it, with `.bak` added to its name, then delete line 3 of the file itself."
+start = """
+# Deploy
+
+Take a backup first.
+Then run the migration.
+"""
+cursor = [1, 1]
+file = "docs/deploy.md"
+expect = """
+# Deploy
+
+Then run the migration.
+"""
+expect_files = { "docs/deploy.md.bak" = "# Deploy\n\nTake a backup first.\nThen run the migration.\n" }
+end_file = "docs/deploy.md"
+par = ': "w %:h/%:t.bak" <CR> 2j dd'
+
+[[rep]]
+goal = "Open `routes.rs`, wherever it is in this project. Ends: the window shows `src/api/routes.rs`."
+start = """
+export async function load() {
+    return fetch("/api/routes");
+}
+"""
+cursor = [2, 12]
+file = "web/src/main.ts"
+files = { "src/api/routes.rs" = "pub fn routes() -> Router {\n    Router::new()\n}\n", "src/api/auth.rs" = "pub fn auth() {}\n" }
+windows = ["setl path+=**"]
+target = [1, 1]
+end_file = "src/api/routes.rs"
+end_alternate = "web/src/main.ts"
+par = ': "find routes.rs" <CR>'
