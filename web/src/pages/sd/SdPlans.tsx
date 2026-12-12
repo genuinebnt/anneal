@@ -101,7 +101,7 @@ export function SdPlans() {
     const [compare, setCompare] = useState(false);
     const [pageId, setPageId] = useState("");
     const overview = useQuery({ queryKey: ["sd"], queryFn: api.sd, staleTime: 60_000 });
-    const sqlPages = useMemo(() => (overview.data?.concepts ?? []).filter((c) => c.group.startsWith("sql-")).sort((x, y) => x.order - y.order), [overview.data]);
+    const sqlPages = useMemo(() => [...(overview.data?.sql_pages ?? [])].sort((x, y) => x.order - y.order), [overview.data]);
     const examples = useQuery({ queryKey: ["sd-concept", pageId], queryFn: () => api.sdConcept(pageId), enabled: !!pageId, staleTime: 60_000 });
     const plans = useMemo(() => Object.values(examples.data?.plans ?? {}), [examples.data]);
     const [query, setQuery] = useState<string | undefined>();

@@ -684,6 +684,27 @@ async fn a_sql_course_page_carries_the_plans_it_shows(db: PgPool) {
 }
 
 #[sqlx::test(migrator = "anneal_api::MIGRATOR")]
+async fn the_sql_course_is_not_listed_in_system_design_but_its_pages_open_and_its_cards_stay(db: PgPool) {
+    let app = test_app_with(db.clone(), &Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"));
+    // a saved check on a SQL page, due today
+    sqlx::query("INSERT INTO sd_cards (card_id, kind, due) VALUES ('check:sql-anatomy:0', 'check', current_date)").execute(&db).await.unwrap();
+    let (_, o) = call(&app, Method::GET, "/api/sd", None).await;
+    let concepts = o["concepts"].as_array().unwrap();
+    assert!(!concepts.is_empty());
+    assert!(concepts.iter().all(|c| !c["id"].as_str().unwrap().starts_with("sql-")), "no SQL page in the system design list");
+    assert!(concepts.iter().all(|c| !c["group"].as_str().unwrap().starts_with("sql-")));
+    assert_eq!(o["due"], 0, "a SQL card is not counted as due");
+    assert!(o["sql_pages"].as_array().unwrap().iter().any(|p| p["id"] == "sql-anatomy"), "the plan explorer still lists them");
+    let (_, r) = call(&app, Method::GET, "/api/sd/review", None).await;
+    assert!(r["due"].as_array().unwrap().is_empty(), "a SQL card is not in the system design review");
+    // the page opens by id, and the card is still stored
+    let (status, _) = call(&app, Method::GET, "/api/sd/concepts/sql-anatomy", None).await;
+    assert_eq!(status, StatusCode::OK);
+    let kept: i64 = sqlx::query_scalar("SELECT count(*) FROM sd_cards WHERE card_id = 'check:sql-anatomy:0'").fetch_one(&db).await.unwrap();
+    assert_eq!(kept, 1);
+}
+
+#[sqlx::test(migrator = "anneal_api::MIGRATOR")]
 async fn ai_help_says_plainly_when_it_is_off(db: PgPool) {
     let app = test_app(db);
     let (status, s) = call(&app, Method::GET, "/api/ai", None).await;
