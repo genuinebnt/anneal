@@ -1,0 +1,3 @@
+id = "07"
+title = 'Substitute with expressions'
+summary = 'Repeat a substitute on the right lines, compute the replacement with Vim expressions, and change case and groups.'

@@ -124,7 +124,7 @@ def rep_toml(r: dict) -> str:
         if k in r and k != "top_line":
             s.append(f"{k} = {tv(r[k])}")
     par = r["par"]
-    s.append("par = " + (t_str(par) if "'" in par else repr(par)))
+    s.append("par = " + t_str(par))  # a TOML basic string: backslashes and quotes are escaped
     return "\n".join(s)
 
 
