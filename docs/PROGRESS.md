@@ -9,6 +9,10 @@ the date below. Do not let it drift: a wrong line here costs the next agent more
 
 Last updated: **2026-12-11** (cookbook database internals P1, P2 and P3 items, see its section below; before it, 2026-11-28: the Vim area, phase 1, now on real Neovim in wasm, see its section below; before it, 2026-11-27: BusTub review branch, see its section below; before it, 2026-11-02: SQL course modules 5 to 7, which finish part I; system design in depth and the reading view, error screens, the crash fix, the SQL performance course pilot with its plan pipeline and plan view; see section 0 for what to do next).
 
+## Y2 review problems (2026-12-12, PR open)
+
+Two new Y2 problems in a new stage `review-it`, both fix-mode and graded without Miri: `panic-safe-replace-with` (a `ptr::read`/`ptr::write` helper that double-drops when the closure panics; graded by a drop-recording type and `catch_unwind`) and `slot-send-and-sync` (a raw-pointer cell with unconditional `unsafe impl Send/Sync`; graded by a trait probe over a table of types). From the planned rows 10 and 11 in [RUST_PRACTICE.md](RUST_PRACTICE.md). `mini-vec` and `unsafe-linked-list` moved to order 4 and 5 (display order only; ids unchanged). `anneal verify y2` passes the two new problems; `array-vec`, `mini-vec` and `unsafe-linked-list` fail here only because this Mac's pinned nightly has no Miri (`rustup component add --toolchain nightly-2026-09-07 miri rust-src` installs it). Still unwritten in Y2: the Miri-graded rows in RUST_PERF_COVERAGE.md section 6 (aliasing, `UnsafeCell` from scratch, provenance, `MaybeUninit` partial init).
+
 ## Cookbook: database internals, P1, P2 and P3 items (merged to master; 2026-12-11)
 
 From [cookbook/DB_INTERNALS_COVERAGE.md](cookbook/DB_INTERNALS_COVERAGE.md), P1 list. Each is a crate under `cookbook/crates/` with a
