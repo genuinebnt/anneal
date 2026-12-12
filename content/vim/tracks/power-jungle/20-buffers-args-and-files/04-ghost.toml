@@ -30,7 +30,7 @@ pub struct Route { id: u32 }
 '''
 file = 'src/main.rs'
 windows = ["set ve= noscb nocrb"]
-par = ': "args src/*.rs" <CR> : "argdo %s/Handler/Route/ge | update" <CR>'
+par = ': "args src/*.rs" <CR> : "argdo %s/Handler/Route/ge | update" <CR> <CR>'
 [rep.files]
 "src/util.rs" = '''
 use crate::Handler;
@@ -240,7 +240,7 @@ type Alias = Settings;
 '''
 file = 'src/lib.rs'
 windows = ["set ve= noscb nocrb"]
-par = ': "args src/*.rs" <CR> : "argdo %s/Config/Settings/ge | update" <CR>'
+par = ': "args src/*.rs" <CR> : "argdo %s/Config/Settings/ge | update" <CR> <CR>'
 [rep.files]
 "src/util.rs" = '''
 // Config is the main type here
@@ -305,7 +305,7 @@ mod lib;
 '''
 file = 'src/lib.rs'
 windows = ["set ve= noscb nocrb"]
-par = ': "args src/*.rs" <CR> : "argdo %s/Parser/Reader/ge | update" <CR>'
+par = ': "args src/*.rs" <CR> : "argdo %s/Parser/Reader/ge | update" <CR> <CR>'
 [rep.files]
 "src/model.rs" = '''
 impl Parser { fn id(&self) -> u32 { self.id } }
@@ -352,7 +352,7 @@ type Alias = Settings;
 '''
 file = 'src/lib.rs'
 windows = ["set ve= noscb nocrb"]
-par = ': "bufdo %s/Config/Settings/ge | update" <CR>'
+par = ': "bufdo %s/Config/Settings/ge | update" <CR> <CR>'
 [rep.files]
 "src/main.rs" = '''
 // Config is the main type here
@@ -624,7 +624,7 @@ type Alias = Route;
 '''
 file = 'src/lib.rs'
 windows = ["set ve= noscb nocrb"]
-par = ': "bufdo %s/Handler/Route/ge | update" <CR>'
+par = ': "bufdo %s/Handler/Route/ge | update" <CR> <CR>'
 [rep.files]
 "src/model.rs" = '''
 use crate::Handler;
@@ -671,7 +671,7 @@ impl Report { fn id(&self) -> u32 { self.id } }
 '''
 file = 'src/lib.rs'
 windows = ["set ve= noscb nocrb"]
-par = ': "bufdo %s/Output/Report/ge | update" <CR>'
+par = ': "bufdo %s/Output/Report/ge | update" <CR> <CR>'
 [rep.files]
 "src/main.rs" = '''
 mod main;
@@ -718,7 +718,7 @@ pub struct Session { id: u32 }
 '''
 file = 'src/lib.rs'
 windows = ["set ve= noscb nocrb"]
-par = ': "args src/*.rs" <CR> : "argdo %s/Client/Session/ge | update" <CR>'
+par = ': "args src/*.rs" <CR> : "argdo %s/Client/Session/ge | update" <CR> <CR>'
 [rep.files]
 "src/model.rs" = '''
 impl Client { fn id(&self) -> u32 { self.id } }

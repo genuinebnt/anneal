@@ -13,7 +13,7 @@ why = 'Mixed reps against a faster ghost: it types the par keys with less time t
 
 [[rep]]
 drill = ':g/pat/s'
-goal = 'Rename `serde` to `handle` on the lines that have `rename_all`; the other `serde` stay.'
+goal = 'Rename `serde` to `handle` on the lines that have `camelCase`; the other `serde` stay.'
 source = 'content/tracks/f7-io-serialization/problems/wire-format-json/solution.rs:3'
 start = '''
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -72,7 +72,7 @@ pub enum Payload {
     Ping,
 }
 '''
-par = ': "g/rename_all/s/serde/handle/g" <CR>'
+par = ': "g/camelCase/s/serde/handle/g" <CR>'
 
 [[rep]]
 drill = 'dp'

@@ -2,9 +2,9 @@ id = 'power-jungle/21-03'
 title = 'Mixed: quickfix and grep with what came before'
 kind = "practice"
 phase = 'mixed'
-requires = ['vim-power/103', 'vim-power/17', 'vim-power/26', 'vim-power/61', 'vim-power/66', 'vim-power/78', 'vim-power/91']
-drills = ['Ctrl-o cw', ':cfdo', ':cdo', 'cgn', ':cdo d', 'gUiw', '{n}Ctrl-w |', 'zj', 'dV}']
-keys = ['i', 'Esc', 'h', 'j', 'k', 'l', 'w', 'b', 'e', '0', '^', '$', 'gg', 'G', '{n}G', '{n}j', '{n}w', '{n}e', 'I', 'A', 'o', 'O', 'x', 'r', '~', 'X', 'u', 'Ctrl-r', '.', 'd', 'dw', 'dd', 'c', 'cw', 'cc', 'y', 'yy', 'p', 'P', 'xp', '{n}dd', '{n}cc', 'd{n}w', 'D', 'C', 'Y', 'f', 'F', 't', 'T', ';', ',', 'dt)', 'df,', 'ct_', 'cf_', 'iw', 'aw', 'iW', 'aW', 'i"', 'a"', "i'", 'i`', 'i(', 'a(', 'i[', 'i{', 'a{', 'it', 'at', 'ip', 'ap', 'ci"', 'da(', '/', '?', 'Enter', 'n', 'N', '*', '#', '%', '{', '}', 'H', 'M', 'L', 'Ctrl-d', 'Ctrl-u', 'zz', 'zt', 'zb', 'ma', "'a", '`a', "''", '``', 'v', 'V', 'Ctrl-v', '>', '<', 'gU', 'gu', 'U', 'Ctrl-v I', 'Ctrl-v A', 'Ctrl-v $A', 'gv', 'Ctrl-w', 'Ctrl-h', 'Ctrl-o', 'Ctrl-r "', 'Ctrl-r 0', 'Ctrl-t', 'Ctrl-n', 'Ctrl-p', 'Ctrl-x  Ctrl-l', 'Ctrl-x  Ctrl-f', 'Ctrl-a', 'gi', '""', '"0', '"1', '"ayy', '"ap', '"Ayy', '"_d', 'qa', 'q', '@a', '@@', '{n}@a', ':s/old/new/', ':s/old/new/g', ':%s/old/new/g', ':3,9', ':.,+5', ":'<,'>", ':g/pat/d', ':v/pat/d', ':norm', ":'<,'>norm", ':g/pat/norm', ':m', ':t', ':m0', ':t.', 'Ctrl-r Ctrl-w', 'Ctrl-i', 'g;', 'g,', '`.', '`^', 'mA', "'A", '`A', '/pat/e', '/pat/+2', ':earlier', ':later', 'g-', 'g+', '{n}u', 'Ctrl-w s', 'Ctrl-w v', 'Ctrl-w h', 'Ctrl-w j', 'Ctrl-w k', 'Ctrl-w l', 'Ctrl-w c', 'Ctrl-w o', 'Ctrl-w =', 'Ctrl-w H', 'Ctrl-w J', 'Ctrl-w K', 'Ctrl-w L', 'Ctrl-w T', 'Ctrl-w _', 'Ctrl-w |', ':ls', ':b part', 'Ctrl-^', 'gf', 'Ctrl-w f', '%:h', '%:r', ':e', '{n}k', 'd{n}j', 'y{n}j', 'c{n}j', 'Ctrl-f', 'Ctrl-b', 'Ctrl-e', 'Ctrl-y', 'z<CR>', 'z.', 'z-', '{n}z<CR>', '{n}Ctrl-o', '{n}Ctrl-i', 'gd', '`[', "']", "'[,']", 'ib', 'iB', 'ab', 'aB', 'i<', 'a<', 'ci(', 'da{', 'd2i(', 'c2a{', 'vi( i(', 'is', 'as', 'ct,', 'g~', 'g~~', 'gUiw', 'guiw', 'gUap', 'guu', 'vU', 'vu', 'Ctrl-v U', 'g?', 'g??', '{n}Ctrl-a', '{n}Ctrl-x', 'f.<C-a>', 'g<C-a>', 'g<C-x>', 'cgn', 'dgn', 'gn', '\<', '\>', ':s//new/', '\zs', '\ze', '\v', '\_s', '\%V', '\%{n}l', '\%>{n}c', '&', 'g&', ':&&', '\=', "line('.')", 'submatch(0)', 'toupper()', 'printf()', ':let i=0', '\1', '\u', '\U', '\L', '\E', ':g/pat/s/a/b/', ':g/pat/t.', ':g/pat/m0', ':g/pat/,+1d', ':g/pat/-1j', ':g/pat/+1d', ':g/a/,/b/d', ':norm @a', ':g/pat/norm @a', ':v/./,/./-j', ':g/^\s*$/d', ':%s/\s\+$//', ':m+{n}', ':m-{n}', ':m/pat/', ':t+{n}', ":'<,'>m", ':m {n}', ':g/pat/m+1', '==', '=ip', '=i{', '=a{', 'gg=G', '{n}==', '>ap', '>i{', '<i{', ':>', ':<', ']p', '[p', '1v', 'Ctrl-v c', 'Ctrl-v $c', 'Ctrl-v r', 'J', 'gJ', 'vi(i(', 'vi{i{', 'vatat', 'gUgn', ":'<,'>s/\\%V", 'v_p', 'v_P', 'Ctrl-r =', '"=', ':let @a=', ':put a', ':{n}put a', ':put!', 'viwp', 'viw"0p', '"1p', '"1p..', '"{n}p', '"-', 'qaq', 'qa...@a q', ":'<,'>norm @a", '"ay$', 'qA', ':@a', 'Ctrl-o D', 'Ctrl-o ~', 'Ctrl-o zz', 'Ctrl-k', 'Ctrl-v u', 'Ctrl-v x', 'Ctrl-v {code}', 'Ctrl-@', 'dV%', 'dV}', 'dvj', 'd<C-v>j', '(', ')', 'das', 'cis', 'd)', '[{', ']}', '[(', '])', '[m', ']m', '[[', ']]', 'g_', 'cg_', '{n}go', 'q:', 'q/', '@:', 'Ctrl-r Ctrl-a', '%:t', ':find', 'zf', 'zfap', 'zf{n}j', 'zo', 'zc', 'za', 'zO', 'zR', 'zM', 'zj', 'zk', '[z', ']z', 'zv', 'zx', 'zd', 'zE', 'gq', 'gqip', 'gqap', 'gqq', 'gw', 'gwip', '{n}J', 'gc', 'gcc', 'gcap', 'gcip', '{n}gcc', 'dgc', 'ygc', 'gqgc', ':set ve=all', '{n}|', '{n}|r', '{n}|p', ':set ve=block', 'Ctrl-v {n}| A', '{n}Ctrl-w _', '{n}Ctrl-w |', 'Ctrl-w +', 'Ctrl-w -']
+requires = ['vim-power/103', 'vim-power/17', 'vim-power/26', 'vim-power/61', 'vim-power/66', 'vim-power/78', 'vim-power/93']
+drills = ['Ctrl-o cw', ':cfdo', ':cdo', 'cgn', ':cdo d', 'gUiw', 'Ctrl-w p', 'zj', 'dV}']
+keys = ['i', 'Esc', 'h', 'j', 'k', 'l', 'w', 'b', 'e', '0', '^', '$', 'gg', 'G', '{n}G', '{n}j', '{n}w', '{n}e', 'I', 'A', 'o', 'O', 'x', 'r', '~', 'X', 'u', 'Ctrl-r', '.', 'd', 'dw', 'dd', 'c', 'cw', 'cc', 'y', 'yy', 'p', 'P', 'xp', '{n}dd', '{n}cc', 'd{n}w', 'D', 'C', 'Y', 'f', 'F', 't', 'T', ';', ',', 'dt)', 'df,', 'ct_', 'cf_', 'iw', 'aw', 'iW', 'aW', 'i"', 'a"', "i'", 'i`', 'i(', 'a(', 'i[', 'i{', 'a{', 'it', 'at', 'ip', 'ap', 'ci"', 'da(', '/', '?', 'Enter', 'n', 'N', '*', '#', '%', '{', '}', 'H', 'M', 'L', 'Ctrl-d', 'Ctrl-u', 'zz', 'zt', 'zb', 'ma', "'a", '`a', "''", '``', 'v', 'V', 'Ctrl-v', '>', '<', 'gU', 'gu', 'U', 'Ctrl-v I', 'Ctrl-v A', 'Ctrl-v $A', 'gv', 'Ctrl-w', 'Ctrl-h', 'Ctrl-o', 'Ctrl-r "', 'Ctrl-r 0', 'Ctrl-t', 'Ctrl-n', 'Ctrl-p', 'Ctrl-x  Ctrl-l', 'Ctrl-x  Ctrl-f', 'Ctrl-a', 'gi', '""', '"0', '"1', '"ayy', '"ap', '"Ayy', '"_d', 'qa', 'q', '@a', '@@', '{n}@a', ':s/old/new/', ':s/old/new/g', ':%s/old/new/g', ':3,9', ':.,+5', ":'<,'>", ':g/pat/d', ':v/pat/d', ':norm', ":'<,'>norm", ':g/pat/norm', ':m', ':t', ':m0', ':t.', 'Ctrl-r Ctrl-w', 'Ctrl-i', 'g;', 'g,', '`.', '`^', 'mA', "'A", '`A', '/pat/e', '/pat/+2', ':earlier', ':later', 'g-', 'g+', '{n}u', 'Ctrl-w s', 'Ctrl-w v', 'Ctrl-w h', 'Ctrl-w j', 'Ctrl-w k', 'Ctrl-w l', 'Ctrl-w c', 'Ctrl-w o', 'Ctrl-w =', 'Ctrl-w H', 'Ctrl-w J', 'Ctrl-w K', 'Ctrl-w L', 'Ctrl-w T', 'Ctrl-w _', 'Ctrl-w |', ':ls', ':b part', 'Ctrl-^', 'gf', 'Ctrl-w f', '%:h', '%:r', ':e', '{n}k', 'd{n}j', 'y{n}j', 'c{n}j', 'Ctrl-f', 'Ctrl-b', 'Ctrl-e', 'Ctrl-y', 'z<CR>', 'z.', 'z-', '{n}z<CR>', '{n}Ctrl-o', '{n}Ctrl-i', 'gd', '`[', "']", "'[,']", 'ib', 'iB', 'ab', 'aB', 'i<', 'a<', 'ci(', 'da{', 'd2i(', 'c2a{', 'vi( i(', 'is', 'as', 'ct,', 'g~', 'g~~', 'gUiw', 'guiw', 'gUap', 'guu', 'vU', 'vu', 'Ctrl-v U', 'g?', 'g??', '{n}Ctrl-a', '{n}Ctrl-x', 'f.<C-a>', 'g<C-a>', 'g<C-x>', 'cgn', 'dgn', 'gn', '\<', '\>', ':s//new/', '\zs', '\ze', '\v', '\_s', '\%V', '\%{n}l', '\%>{n}c', '&', 'g&', ':&&', '\=', "line('.')", 'submatch(0)', 'toupper()', 'printf()', ':let i=0', '\1', '\u', '\U', '\L', '\E', ':g/pat/s/a/b/', ':g/pat/t.', ':g/pat/m0', ':g/pat/,+1d', ':g/pat/-1j', ':g/pat/+1d', ':g/a/,/b/d', ':norm @a', ':g/pat/norm @a', ':v/./,/./-j', ':g/^\s*$/d', ':%s/\s\+$//', ':m+{n}', ':m-{n}', ':m/pat/', ':t+{n}', ":'<,'>m", ':m {n}', ':g/pat/m+1', '==', '=ip', '=i{', '=a{', 'gg=G', '{n}==', '>ap', '>i{', '<i{', ':>', ':<', ']p', '[p', '1v', 'Ctrl-v c', 'Ctrl-v $c', 'Ctrl-v r', 'J', 'gJ', 'vi(i(', 'vi{i{', 'vatat', 'gUgn', ":'<,'>s/\\%V", 'v_p', 'v_P', 'Ctrl-r =', '"=', ':let @a=', ':put a', ':{n}put a', ':put!', 'viwp', 'viw"0p', '"1p', '"1p..', '"{n}p', '"-', 'qaq', 'qa...@a q', ":'<,'>norm @a", '"ay$', 'qA', ':@a', 'Ctrl-o D', 'Ctrl-o ~', 'Ctrl-o zz', 'Ctrl-k', 'Ctrl-v u', 'Ctrl-v x', 'Ctrl-v {code}', 'Ctrl-@', 'dV%', 'dV}', 'dvj', 'd<C-v>j', '(', ')', 'das', 'cis', 'd)', '[{', ']}', '[(', '])', '[m', ']m', '[[', ']]', 'g_', 'cg_', '{n}go', 'q:', 'q/', '@:', 'Ctrl-r Ctrl-a', '%:t', ':find', 'zf', 'zfap', 'zf{n}j', 'zo', 'zc', 'za', 'zO', 'zR', 'zM', 'zj', 'zk', '[z', ']z', 'zv', 'zx', 'zd', 'zE', 'gq', 'gqip', 'gqap', 'gqq', 'gw', 'gwip', '{n}J', 'gc', 'gcc', 'gcap', 'gcip', '{n}gcc', 'dgc', 'ygc', 'gqgc', ':set ve=all', '{n}|', '{n}|r', '{n}|p', ':set ve=block', 'Ctrl-v {n}| A', '{n}Ctrl-w _', '{n}Ctrl-w |', 'Ctrl-w +', 'Ctrl-w -', 'Ctrl-w x', 'Ctrl-w r', 'Ctrl-w R', 'Ctrl-w p', 'Ctrl-w t', 'Ctrl-w b', 'Ctrl-w ^']
 ghost_per_key = 0.124
 ghost_pause = 0.03
 seed = 3646432300
@@ -298,20 +298,263 @@ par = 'gUiw'
 
 [[rep]]
 drill = ':cdo'
-goal = 'Rename `Request` to `Call` on every line that has it in the Rust files under `src/`, and save them.'
+goal = 'Rename `Event` to `Signal` on every line that has it in the Rust files under `src/`, and save them.'
 source = 'inline'
 start = '''
-use crate::Request;
-impl Request { fn id(&self) -> u32 { self.id } }
-mod main;
-// Request is the main type here
+use crate::Event;
+impl Event { fn id(&self) -> u32 { self.id } }
+mod lib;
+pub struct Event { id: u32 }
 '''
 cursor = [1, 1]
 expect = '''
-use crate::Call;
-impl Call { fn id(&self) -> u32 { self.id } }
+use crate::Signal;
+impl Signal { fn id(&self) -> u32 { self.id } }
+mod lib;
+pub struct Signal { id: u32 }
+'''
+file = 'src/lib.rs'
+windows = ["set ve= noscb nocrb"]
+par = ': "vimgrep /Event/ src/*.rs" <CR> : "cdo s/Event/Signal/ | update" <CR> <CR>'
+[rep.files]
+"src/model.rs" = '''
+type Alias = Event;
+mod model;
+impl Event { fn id(&self) -> u32 { self.id } }
+// Event is the main type here
+'''
+[rep.expect_files]
+"src/model.rs" = '''
+type Alias = Signal;
+mod model;
+impl Signal { fn id(&self) -> u32 { self.id } }
+// Signal is the main type here
+'''
+
+[[rep]]
+drill = 'Ctrl-w p'
+goal = 'Split the window, copy the line with `operands` in the new window, and paste it above this line in the window you came from.'
+source = 'content/tracks/y182-sql-engine-capstone/problems/read-a-statement/solution.rs:14'
+start = '''
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Type {
+    Int,
+    Text,
+    Bool,
+}
+
+/// An operator with two operands. `!=` is `Ne`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Op {
+    Or,
+    And,
+    Eq,
+    Ne,
+    Lt,
+    Le,
+    Gt,
+    Ge,
+    Add,
+    Sub,
+    Mul,
+    Div,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Expr {
+    Lit(Value),
+    /// A column, in small letters.
+    Column(String),
+    Not(Box<Expr>),
+    Neg(Box<Expr>),
+    /// `x IS NULL`, or `x IS NOT NULL` when `negated`.
+    IsNull {
+        of: Box<Expr>,
+        negated: bool,
+    },
+    Binary(Op, Box<Expr>, Box<Expr>),
+}
+'''
+cursor = [34, 13]
+expect = '''
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Type {
+    Int,
+    Text,
+    Bool,
+}
+
+/// An operator with two operands. `!=` is `Ne`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Op {
+    Or,
+    And,
+    Eq,
+    Ne,
+    Lt,
+    Le,
+    Gt,
+    Ge,
+    Add,
+    Sub,
+    Mul,
+    Div,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Expr {
+    Lit(Value),
+    /// A column, in small letters.
+    Column(String),
+    Not(Box<Expr>),
+    Neg(Box<Expr>),
+    /// `x IS NULL`, or `x IS NOT NULL` when `negated`.
+    IsNull {
+/// An operator with two operands. `!=` is `Ne`.
+        of: Box<Expr>,
+        negated: bool,
+    },
+    Binary(Op, Box<Expr>, Box<Expr>),
+}
+'''
+par = '<C-w>s / "operands" <CR> yy <C-w>p P'
+
+[[rep]]
+drill = ':cdo'
+goal = 'Rename `Event` to `Signal` on every line that has it in the Rust files under `src/`, and save them.'
+source = 'inline'
+start = '''
+type Alias = Event;
+use crate::Event;
 mod main;
+pub struct Event { id: u32 }
+'''
+cursor = [1, 1]
+expect = '''
+type Alias = Signal;
+use crate::Signal;
+mod main;
+pub struct Signal { id: u32 }
+'''
+file = 'src/main.rs'
+windows = ["set ve= noscb nocrb"]
+par = ': "vimgrep /Event/ src/*.rs" <CR> : "cdo s/Event/Signal/ | update" <CR> <CR>'
+[rep.files]
+"src/util.rs" = '''
+type Alias = Event;
+impl Event { fn id(&self) -> u32 { self.id } }
+mod util;
+use crate::Event;
+'''
+[rep.expect_files]
+"src/util.rs" = '''
+type Alias = Signal;
+impl Signal { fn id(&self) -> u32 { self.id } }
+mod util;
+use crate::Signal;
+'''
+
+[[rep]]
+drill = ':cdo d'
+goal = 'Delete every line with `Request` in the Rust files under `src/`, and save them.'
+source = 'inline'
+start = '''
+impl Request { fn id(&self) -> u32 { self.id } }
+mod main;
+fn make() -> Request { Request { id: 1 } }
+pub struct Request { id: u32 }
+'''
+cursor = [1, 1]
+expect = '''
+mod main;
+'''
+file = 'src/main.rs'
+windows = ["set ve= noscb nocrb"]
+par = ': "vimgrep /Request/ src/*.rs" <CR> : "cdo d | update" <CR> <CR>'
+[rep.files]
+"src/model.rs" = '''
+use crate::Request;
+mod model;
+pub struct Request { id: u32 }
+type Alias = Request;
+'''
+"src/util.rs" = '''
+use crate::Request;
+type Alias = Request;
+mod util;
+fn make() -> Request { Request { id: 1 } }
+'''
+[rep.expect_files]
+"src/model.rs" = '''
+mod model;
+'''
+"src/util.rs" = '''
+mod util;
+'''
+
+[[rep]]
+drill = ':cfdo'
+goal = 'Rename every `Config` to `Settings` in the Rust files under `src/` that have it, and save them.'
+source = 'inline'
+start = '''
+pub struct Config { id: u32 }
+mod lib;
+type Alias = Config;
+fn make() -> Config { Config { id: 1 } }
+'''
+cursor = [1, 1]
+expect = '''
+pub struct Settings { id: u32 }
+mod lib;
+type Alias = Settings;
+fn make() -> Settings { Settings { id: 1 } }
+'''
+file = 'src/lib.rs'
+windows = ["set ve= noscb nocrb"]
+par = ': "vimgrep /Config/ src/*.rs" <CR> : "cfdo %s/Config/Settings/g | update" <CR> <CR>'
+[rep.files]
+"src/model.rs" = '''
+// Config is the main type here
+pub struct Config { id: u32 }
+impl Config { fn id(&self) -> u32 { self.id } }
+mod model;
+'''
+"src/util.rs" = '''
+type Alias = Config;
+mod util;
+impl Config { fn id(&self) -> u32 { self.id } }
+use crate::Config;
+'''
+[rep.expect_files]
+"src/model.rs" = '''
+// Settings is the main type here
+pub struct Settings { id: u32 }
+impl Settings { fn id(&self) -> u32 { self.id } }
+mod model;
+'''
+"src/util.rs" = '''
+type Alias = Settings;
+mod util;
+impl Settings { fn id(&self) -> u32 { self.id } }
+use crate::Settings;
+'''
+
+[[rep]]
+drill = ':cdo'
+goal = 'Rename `Request` to `Call` on every line that has it in the Rust files under `src/`, and save them.'
+source = 'inline'
+start = '''
+mod main;
+pub struct Request { id: u32 }
+// Request is the main type here
+type Alias = Request;
+'''
+cursor = [1, 1]
+expect = '''
+mod main;
+pub struct Call { id: u32 }
 // Call is the main type here
+type Alias = Call;
 '''
 file = 'src/main.rs'
 windows = ["set ve= noscb nocrb"]
@@ -319,235 +562,26 @@ par = ': "vimgrep /Request/ src/*.rs" <CR> : "cdo s/Request/Call/ | update" <CR>
 [rep.files]
 "src/model.rs" = '''
 mod model;
-impl Request { fn id(&self) -> u32 { self.id } }
+type Alias = Request;
+pub struct Request { id: u32 }
 use crate::Request;
-// Request is the main type here
 '''
 "src/util.rs" = '''
-pub struct Request { id: u32 }
 mod util;
-type Alias = Request;
+pub struct Request { id: u32 }
+use crate::Request;
 impl Request { fn id(&self) -> u32 { self.id } }
 '''
 [rep.expect_files]
 "src/model.rs" = '''
 mod model;
-impl Call { fn id(&self) -> u32 { self.id } }
-use crate::Call;
-// Call is the main type here
-'''
-"src/util.rs" = '''
-pub struct Call { id: u32 }
-mod util;
-type Alias = Call;
-impl Call { fn id(&self) -> u32 { self.id } }
-'''
-
-[[rep]]
-drill = '{n}Ctrl-w |'
-goal = 'Split the window side by side, squeeze the new one to 15 columns and jump to the last line.'
-source = 'cookbook/examples/language/pattern_matching.rs:85'
-start = '''
-    Msg::Move { x: 3, y: 0 },
-    Msg::Move { x: 1, y: 2 },
-    Msg::Text(String::new()),
-    Msg::Text("abc".into()),
-    Msg::Pair(1, 15),
-    Msg::Pair(1, 99),
-] {
-    println!("{}", handle(&m));
-}
-println!(
-    "{:?}",
-    [&[][..], &[7], &[4, 5, 4], &[1, 2, 3]].map(slice_pat)
-);
-println!(
-    "{:?} {:?} {:?}",
-    port("host:8080"),
-    port("host"),
-    port("h:xx")
-);
-
-// tuples, nesting, matches!, while-let, if-let chains of Option/Result
-let pair = (3, "x");
-if let (n @ 1..=5, "x") = pair {
-    println!("matched {n}");
-}
-let nested: Option<Result<i32, String>> = Some(Ok(4));
-match nested {
-    Some(Ok(n)) if n > 3 => println!("big ok {n}"),
-    Some(Ok(_)) => println!("ok"),
-    Some(Err(e)) => println!("err {e}"),
-    None => println!("none"),
-}
-println!("{}", matches!(Msg::Quit, Msg::Quit | Msg::Text(_)));
-let mut stack = vec![1, 2, 3];
-while let Some(top) = stack.pop() {
-    print!("{top} ");
-}
-println!();
-// ref patterns: borrow inside a pattern instead of moving
-let name = Some(String::from("owned"));
-'''
-cursor = [5, 5]
-target = [40, 5]
-top_line = 32
-par = '<C-w>v 15<C-w>| G'
-
-[[rep]]
-drill = ':cdo'
-goal = 'Rename `Request` to `Call` on every line that has it in the Rust files under `src/`, and save them.'
-source = 'inline'
-start = '''
-type Alias = Request;
-mod lib;
-impl Request { fn id(&self) -> u32 { self.id } }
-use crate::Request;
-'''
-cursor = [1, 1]
-expect = '''
-type Alias = Call;
-mod lib;
-impl Call { fn id(&self) -> u32 { self.id } }
-use crate::Call;
-'''
-file = 'src/lib.rs'
-windows = ["set ve= noscb nocrb"]
-par = ': "vimgrep /Request/ src/*.rs" <CR> : "cdo s/Request/Call/ | update" <CR> <CR>'
-[rep.files]
-"src/util.rs" = '''
-mod util;
-impl Request { fn id(&self) -> u32 { self.id } }
-type Alias = Request;
-pub struct Request { id: u32 }
-'''
-[rep.expect_files]
-"src/util.rs" = '''
-mod util;
-impl Call { fn id(&self) -> u32 { self.id } }
 type Alias = Call;
 pub struct Call { id: u32 }
-'''
-
-[[rep]]
-drill = ':cdo d'
-goal = 'Delete every line with `Handler` in the Rust files under `src/`, and save them.'
-source = 'inline'
-start = '''
-mod lib;
-pub struct Handler { id: u32 }
-impl Handler { fn id(&self) -> u32 { self.id } }
-fn make() -> Handler { Handler { id: 1 } }
-'''
-cursor = [1, 1]
-expect = '''
-mod lib;
-'''
-file = 'src/lib.rs'
-windows = ["set ve= noscb nocrb"]
-par = ': "vimgrep /Handler/ src/*.rs" <CR> : "cdo d | update" <CR> <CR>'
-[rep.files]
-"src/util.rs" = '''
-// Handler is the main type here
-type Alias = Handler;
-mod util;
-pub struct Handler { id: u32 }
-'''
-[rep.expect_files]
-"src/util.rs" = '''
-mod util;
-'''
-
-[[rep]]
-drill = ':cfdo'
-goal = 'Rename every `Event` to `Signal` in the Rust files under `src/` that have it, and save them.'
-source = 'inline'
-start = '''
-// Event is the main type here
-use crate::Event;
-type Alias = Event;
-mod lib;
-'''
-cursor = [1, 1]
-expect = '''
-// Signal is the main type here
-use crate::Signal;
-type Alias = Signal;
-mod lib;
-'''
-file = 'src/lib.rs'
-windows = ["set ve= noscb nocrb"]
-par = ': "vimgrep /Event/ src/*.rs" <CR> : "cfdo %s/Event/Signal/g | update" <CR> <CR>'
-[rep.files]
-"src/main.rs" = '''
-mod main;
-// Event is the main type here
-impl Event { fn id(&self) -> u32 { self.id } }
-type Alias = Event;
-'''
-"src/model.rs" = '''
-pub struct Event { id: u32 }
-fn make() -> Event { Event { id: 1 } }
-type Alias = Event;
-mod model;
-'''
-[rep.expect_files]
-"src/main.rs" = '''
-mod main;
-// Signal is the main type here
-impl Signal { fn id(&self) -> u32 { self.id } }
-type Alias = Signal;
-'''
-"src/model.rs" = '''
-pub struct Signal { id: u32 }
-fn make() -> Signal { Signal { id: 1 } }
-type Alias = Signal;
-mod model;
-'''
-
-[[rep]]
-drill = ':cdo'
-goal = 'Rename `Request` to `Call` on every line that has it in the Rust files under `src/`, and save them.'
-source = 'inline'
-start = '''
-use crate::Request;
-// Request is the main type here
-pub struct Request { id: u32 }
-mod lib;
-'''
-cursor = [1, 1]
-expect = '''
 use crate::Call;
-// Call is the main type here
-pub struct Call { id: u32 }
-mod lib;
-'''
-file = 'src/lib.rs'
-windows = ["set ve= noscb nocrb"]
-par = ': "vimgrep /Request/ src/*.rs" <CR> : "cdo s/Request/Call/ | update" <CR> <CR>'
-[rep.files]
-"src/main.rs" = '''
-pub struct Request { id: u32 }
-// Request is the main type here
-use crate::Request;
-mod main;
 '''
 "src/util.rs" = '''
-pub struct Request { id: u32 }
 mod util;
-use crate::Request;
-impl Request { fn id(&self) -> u32 { self.id } }
-'''
-[rep.expect_files]
-"src/main.rs" = '''
 pub struct Call { id: u32 }
-// Call is the main type here
-use crate::Call;
-mod main;
-'''
-"src/util.rs" = '''
-pub struct Call { id: u32 }
-mod util;
 use crate::Call;
 impl Call { fn id(&self) -> u32 { self.id } }
 '''
@@ -555,95 +589,97 @@ impl Call { fn id(&self) -> u32 { self.id } }
 [[rep]]
 drill = 'zj'
 goal = 'To the first line of the next indented block.'
-source = 'courses/bustub/reference/src/execution/null_rejection.rs:11'
+source = 'content/tracks/y17-storage-engine-parts/problems/after-the-power-cut/solution.rs:22'
 start = '''
-/// A condition.
-#[derive(Debug, Clone, PartialEq)]
-pub enum B {
-    Gt(S, S),
-    Eq(S, S),
-    IsNull(S),
-    IsNotNull(S),
-    And(Box<B>, Box<B>),
-    Or(Box<B>, Box<B>),
-    Not(Box<B>),
+/// A file's bytes, apart from any name it has.
+#[derive(Default, Clone)]
+struct Inode {
+    data: Vec<u8>,
+    /// How many bytes at the front a power cut cannot take.
+    durable: usize,
 }
 
-pub fn eval_s(s: &S, row: &[Option<i64>]) -> Option<i64> {
-    match s {
-        S::Col(i) => row[*i],
-        S::Lit(v) => Some(*v),
-        S::Coalesce(a, b) => eval_s(a, row).or_else(|| eval_s(b, row)),
+#[derive(Clone)]
+enum DirChange {
+    Link(String, usize),
+    Move(String, String),
+    Unlink(String),
+}
+
+fn apply(dir: &mut BTreeMap<String, usize>, change: &DirChange) {
+    match change {
+        DirChange::Link(name, inode) => {
+            dir.insert(name.clone(), *inode);
+        }
+        DirChange::Move(from, to) => {
+            if let Some(inode) = dir.remove(from) {
+                dir.insert(to.clone(), inode);
+            }
+        }
+        DirChange::Unlink(name) => {
+            dir.remove(name);
+        }
     }
 }
-
-/// Three-valued evaluation: `None` is unknown.
 '''
-cursor = [3, 5]
-target = [4, 1]
+cursor = [9, 10]
+target = [11, 1]
 par = ': "setl sw=4 fdm=indent" <CR> zR zj'
 
 [[rep]]
 drill = 'dV}'
 goal = 'Delete this line and the rest of the paragraph, with the blank line after it.'
-source = 'tools/neetcode/practice.py:60'
+source = 'content/tracks/c12-async-runtime-capstone/problems/reactor/solution.rs:990'
 start = '''
-def load():
-    problems = json.loads((REPO / "content/dsa/problems.json").read_text())
-    return (
-        problems,
-        json.loads((CACHE / "problemset.json").read_text()),
-        json.loads((CACHE / "similar.json").read_text()),
-        json.loads((CACHE / "leetcode.json").read_text()),
-        json.loads((CACHE / "companies.json").read_text()),
-    )
+impl Wake for Unpark {
+    fn wake(self: Arc<Self>) {
+        self.woken.store(true, Ordering::Release);
+        self.thread.unpark();
+    }
+}
 
-
-def main():
-    problems, problemset, similar, seed_similar, company_rows = load()
-    seeds = {p["slug"]: p for p in problems["problems"]}
+/// A runtime with worker threads and a timer thread.
+pub struct Runtime {
+    shared: Arc<Shared>,
+    threads: Vec<std::thread::JoinHandle<()>>,
+}
 '''
-cursor = [8, 1]
+cursor = [2, 1]
 expect = '''
-def load():
-    problems = json.loads((REPO / "content/dsa/problems.json").read_text())
-    return (
-        problems,
-        json.loads((CACHE / "problemset.json").read_text()),
-        json.loads((CACHE / "similar.json").read_text()),
-        json.loads((CACHE / "leetcode.json").read_text()),
-
-def main():
-    problems, problemset, similar, seed_similar, company_rows = load()
-    seeds = {p["slug"]: p for p in problems["problems"]}
+impl Wake for Unpark {
+/// A runtime with worker threads and a timer thread.
+pub struct Runtime {
+    shared: Arc<Shared>,
+    threads: Vec<std::thread::JoinHandle<()>>,
+}
 '''
 par = 'dV}'
 
 [[rep]]
 drill = ':cdo d'
-goal = 'Delete every line with `Client` in the Rust files under `src/`, and save them.'
+goal = 'Delete every line with `Parser` in the Rust files under `src/`, and save them.'
 source = 'inline'
 start = '''
-mod lib;
-fn make() -> Client { Client { id: 1 } }
-use crate::Client;
-// Client is the main type here
+impl Parser { fn id(&self) -> u32 { self.id } }
+type Alias = Parser;
+mod model;
+use crate::Parser;
 '''
 cursor = [1, 1]
 expect = '''
-mod lib;
-'''
-file = 'src/lib.rs'
-windows = ["set ve= noscb nocrb"]
-par = ': "vimgrep /Client/ src/*.rs" <CR> : "cdo d | update" <CR> <CR>'
-[rep.files]
-"src/model.rs" = '''
-// Client is the main type here
 mod model;
-fn make() -> Client { Client { id: 1 } }
-pub struct Client { id: u32 }
+'''
+file = 'src/model.rs'
+windows = ["set ve= noscb nocrb"]
+par = ': "vimgrep /Parser/ src/*.rs" <CR> : "cdo d | update" <CR> <CR>'
+[rep.files]
+"src/util.rs" = '''
+use crate::Parser;
+pub struct Parser { id: u32 }
+mod util;
+// Parser is the main type here
 '''
 [rep.expect_files]
-"src/model.rs" = '''
-mod model;
+"src/util.rs" = '''
+mod util;
 '''

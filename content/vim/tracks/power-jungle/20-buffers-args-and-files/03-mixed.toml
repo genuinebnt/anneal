@@ -30,7 +30,7 @@ mod lib;
 '''
 file = 'src/lib.rs'
 windows = ["set ve= noscb nocrb"]
-par = ': "bufdo %s/Event/Signal/ge | update" <CR>'
+par = ': "bufdo %s/Event/Signal/ge | update" <CR> <CR>'
 [rep.files]
 "src/main.rs" = '''
 mod main;
@@ -77,7 +77,7 @@ impl Call { fn id(&self) -> u32 { self.id } }
 '''
 file = 'src/lib.rs'
 windows = ["set ve= noscb nocrb"]
-par = ': "args src/*.rs" <CR> : "argdo %s/Request/Call/ge | update" <CR>'
+par = ': "args src/*.rs" <CR> : "argdo %s/Request/Call/ge | update" <CR> <CR>'
 [rep.files]
 "src/main.rs" = '''
 impl Request { fn id(&self) -> u32 { self.id } }
@@ -112,7 +112,7 @@ type Alias = Settings;
 '''
 file = 'src/lib.rs'
 windows = ["set ve= noscb nocrb"]
-par = ': "args src/*.rs" <CR> : "argdo %s/Config/Settings/ge | update" <CR>'
+par = ': "args src/*.rs" <CR> : "argdo %s/Config/Settings/ge | update" <CR> <CR>'
 [rep.files]
 "src/main.rs" = '''
 impl Config { fn id(&self) -> u32 { self.id } }
@@ -164,7 +164,7 @@ mod main;
 '''
 file = 'src/main.rs'
 windows = ["set ve= noscb nocrb"]
-par = ': "bufdo %s/Event/Signal/ge | update" <CR>'
+par = ': "bufdo %s/Event/Signal/ge | update" <CR> <CR>'
 [rep.files]
 "src/model.rs" = '''
 use crate::Event;
@@ -211,7 +211,7 @@ use crate::Call;
 '''
 file = 'src/lib.rs'
 windows = ["set ve= noscb nocrb"]
-par = ': "args src/*.rs" <CR> : "argdo %s/Request/Call/ge | update" <CR>'
+par = ': "args src/*.rs" <CR> : "argdo %s/Request/Call/ge | update" <CR> <CR>'
 [rep.files]
 "src/main.rs" = '''
 use crate::Request;
@@ -606,7 +606,7 @@ use crate::Report;
 '''
 file = 'src/lib.rs'
 windows = ["set ve= noscb nocrb"]
-par = ': "args src/*.rs" <CR> : "argdo %s/Output/Report/ge | update" <CR>'
+par = ': "args src/*.rs" <CR> : "argdo %s/Output/Report/ge | update" <CR> <CR>'
 [rep.files]
 "src/main.rs" = '''
 // Output is the main type here
@@ -653,7 +653,7 @@ type Alias = Call;
 '''
 file = 'src/lib.rs'
 windows = ["set ve= noscb nocrb"]
-par = ': "bufdo %s/Request/Call/ge | update" <CR>'
+par = ': "bufdo %s/Request/Call/ge | update" <CR> <CR>'
 [rep.files]
 "src/model.rs" = '''
 pub struct Request { id: u32 }

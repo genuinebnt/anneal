@@ -2,9 +2,9 @@ id = 'power-jungle/21-04'
 title = 'Against the ghost: quickfix and grep with what came before'
 kind = "practice"
 phase = 'ghost'
-requires = ['vim-power/103', 'vim-power/21', 'vim-power/66', 'vim-power/68', 'vim-power/89', 'vim-power/97']
-drills = [':cdo', '{n}Ctrl-a', 'd<C-v>j', ':cfdo', ':cdo d', 'Ctrl-v {n}| A', ':bufdo', ']m', 'd])']
-keys = ['i', 'Esc', 'h', 'j', 'k', 'l', 'w', 'b', 'e', '0', '^', '$', 'gg', 'G', '{n}G', '{n}j', '{n}w', '{n}e', 'I', 'A', 'o', 'O', 'x', 'r', '~', 'X', 'u', 'Ctrl-r', '.', 'd', 'dw', 'dd', 'c', 'cw', 'cc', 'y', 'yy', 'p', 'P', 'xp', '{n}dd', '{n}cc', 'd{n}w', 'D', 'C', 'Y', 'f', 'F', 't', 'T', ';', ',', 'dt)', 'df,', 'ct_', 'cf_', 'iw', 'aw', 'iW', 'aW', 'i"', 'a"', "i'", 'i`', 'i(', 'a(', 'i[', 'i{', 'a{', 'it', 'at', 'ip', 'ap', 'ci"', 'da(', '/', '?', 'Enter', 'n', 'N', '*', '#', '%', '{', '}', 'H', 'M', 'L', 'Ctrl-d', 'Ctrl-u', 'zz', 'zt', 'zb', 'ma', "'a", '`a', "''", '``', 'v', 'V', 'Ctrl-v', '>', '<', 'gU', 'gu', 'U', 'Ctrl-v I', 'Ctrl-v A', 'Ctrl-v $A', 'gv', 'Ctrl-w', 'Ctrl-h', 'Ctrl-o', 'Ctrl-r "', 'Ctrl-r 0', 'Ctrl-t', 'Ctrl-n', 'Ctrl-p', 'Ctrl-x  Ctrl-l', 'Ctrl-x  Ctrl-f', 'Ctrl-a', 'gi', '""', '"0', '"1', '"ayy', '"ap', '"Ayy', '"_d', 'qa', 'q', '@a', '@@', '{n}@a', ':s/old/new/', ':s/old/new/g', ':%s/old/new/g', ':3,9', ':.,+5', ":'<,'>", ':g/pat/d', ':v/pat/d', ':norm', ":'<,'>norm", ':g/pat/norm', ':m', ':t', ':m0', ':t.', 'Ctrl-r Ctrl-w', 'Ctrl-i', 'g;', 'g,', '`.', '`^', 'mA', "'A", '`A', '/pat/e', '/pat/+2', ':earlier', ':later', 'g-', 'g+', '{n}u', 'Ctrl-w s', 'Ctrl-w v', 'Ctrl-w h', 'Ctrl-w j', 'Ctrl-w k', 'Ctrl-w l', 'Ctrl-w c', 'Ctrl-w o', 'Ctrl-w =', 'Ctrl-w H', 'Ctrl-w J', 'Ctrl-w K', 'Ctrl-w L', 'Ctrl-w T', 'Ctrl-w _', 'Ctrl-w |', ':ls', ':b part', 'Ctrl-^', 'gf', 'Ctrl-w f', '%:h', '%:r', ':e', '{n}k', 'd{n}j', 'y{n}j', 'c{n}j', 'Ctrl-f', 'Ctrl-b', 'Ctrl-e', 'Ctrl-y', 'z<CR>', 'z.', 'z-', '{n}z<CR>', '{n}Ctrl-o', '{n}Ctrl-i', 'gd', '`[', "']", "'[,']", 'ib', 'iB', 'ab', 'aB', 'i<', 'a<', 'ci(', 'da{', 'd2i(', 'c2a{', 'vi( i(', 'is', 'as', 'ct,', 'g~', 'g~~', 'gUiw', 'guiw', 'gUap', 'guu', 'vU', 'vu', 'Ctrl-v U', 'g?', 'g??', '{n}Ctrl-a', '{n}Ctrl-x', 'f.<C-a>', 'g<C-a>', 'g<C-x>', 'cgn', 'dgn', 'gn', '\<', '\>', ':s//new/', '\zs', '\ze', '\v', '\_s', '\%V', '\%{n}l', '\%>{n}c', '&', 'g&', ':&&', '\=', "line('.')", 'submatch(0)', 'toupper()', 'printf()', ':let i=0', '\1', '\u', '\U', '\L', '\E', ':g/pat/s/a/b/', ':g/pat/t.', ':g/pat/m0', ':g/pat/,+1d', ':g/pat/-1j', ':g/pat/+1d', ':g/a/,/b/d', ':norm @a', ':g/pat/norm @a', ':v/./,/./-j', ':g/^\s*$/d', ':%s/\s\+$//', ':m+{n}', ':m-{n}', ':m/pat/', ':t+{n}', ":'<,'>m", ':m {n}', ':g/pat/m+1', '==', '=ip', '=i{', '=a{', 'gg=G', '{n}==', '>ap', '>i{', '<i{', ':>', ':<', ']p', '[p', '1v', 'Ctrl-v c', 'Ctrl-v $c', 'Ctrl-v r', 'J', 'gJ', 'vi(i(', 'vi{i{', 'vatat', 'gUgn', ":'<,'>s/\\%V", 'v_p', 'v_P', 'Ctrl-r =', '"=', ':let @a=', ':put a', ':{n}put a', ':put!', 'viwp', 'viw"0p', '"1p', '"1p..', '"{n}p', '"-', 'qaq', 'qa...@a q', ":'<,'>norm @a", '"ay$', 'qA', ':@a', 'Ctrl-o D', 'Ctrl-o ~', 'Ctrl-o zz', 'Ctrl-k', 'Ctrl-v u', 'Ctrl-v x', 'Ctrl-v {code}', 'Ctrl-@', 'dV%', 'dV}', 'dvj', 'd<C-v>j', '(', ')', 'das', 'cis', 'd)', '[{', ']}', '[(', '])', '[m', ']m', '[[', ']]', 'g_', 'cg_', '{n}go', 'q:', 'q/', '@:', 'Ctrl-r Ctrl-a', '%:t', ':find', 'zf', 'zfap', 'zf{n}j', 'zo', 'zc', 'za', 'zO', 'zR', 'zM', 'zj', 'zk', '[z', ']z', 'zv', 'zx', 'zd', 'zE', 'gq', 'gqip', 'gqap', 'gqq', 'gw', 'gwip', '{n}J', 'gc', 'gcc', 'gcap', 'gcip', '{n}gcc', 'dgc', 'ygc', 'gqgc', ':set ve=all', '{n}|', '{n}|r', '{n}|p', ':set ve=block', 'Ctrl-v {n}| A', '{n}Ctrl-w _', '{n}Ctrl-w |', 'Ctrl-w +', 'Ctrl-w -', 'Ctrl-w x', 'Ctrl-w r', 'Ctrl-w R', 'Ctrl-w p', 'Ctrl-w t', 'Ctrl-w b', 'Ctrl-w ^', ':sp file', ':vs file', ':only', ':windo', ':set scb', ':args', ':argdo', ':update', ':next', ':bn', ':bp', ':bd', ':bufdo']
+requires = ['vim-power/103', 'vim-power/21', 'vim-power/66', 'vim-power/68', 'vim-power/89', 'vim-power/98']
+drills = [':cdo', '{n}Ctrl-a', 'd<C-v>j', ':cfdo', ':cdo d', 'Ctrl-v {n}| A', ':r', ']m', 'd])']
+keys = ['i', 'Esc', 'h', 'j', 'k', 'l', 'w', 'b', 'e', '0', '^', '$', 'gg', 'G', '{n}G', '{n}j', '{n}w', '{n}e', 'I', 'A', 'o', 'O', 'x', 'r', '~', 'X', 'u', 'Ctrl-r', '.', 'd', 'dw', 'dd', 'c', 'cw', 'cc', 'y', 'yy', 'p', 'P', 'xp', '{n}dd', '{n}cc', 'd{n}w', 'D', 'C', 'Y', 'f', 'F', 't', 'T', ';', ',', 'dt)', 'df,', 'ct_', 'cf_', 'iw', 'aw', 'iW', 'aW', 'i"', 'a"', "i'", 'i`', 'i(', 'a(', 'i[', 'i{', 'a{', 'it', 'at', 'ip', 'ap', 'ci"', 'da(', '/', '?', 'Enter', 'n', 'N', '*', '#', '%', '{', '}', 'H', 'M', 'L', 'Ctrl-d', 'Ctrl-u', 'zz', 'zt', 'zb', 'ma', "'a", '`a', "''", '``', 'v', 'V', 'Ctrl-v', '>', '<', 'gU', 'gu', 'U', 'Ctrl-v I', 'Ctrl-v A', 'Ctrl-v $A', 'gv', 'Ctrl-w', 'Ctrl-h', 'Ctrl-o', 'Ctrl-r "', 'Ctrl-r 0', 'Ctrl-t', 'Ctrl-n', 'Ctrl-p', 'Ctrl-x  Ctrl-l', 'Ctrl-x  Ctrl-f', 'Ctrl-a', 'gi', '""', '"0', '"1', '"ayy', '"ap', '"Ayy', '"_d', 'qa', 'q', '@a', '@@', '{n}@a', ':s/old/new/', ':s/old/new/g', ':%s/old/new/g', ':3,9', ':.,+5', ":'<,'>", ':g/pat/d', ':v/pat/d', ':norm', ":'<,'>norm", ':g/pat/norm', ':m', ':t', ':m0', ':t.', 'Ctrl-r Ctrl-w', 'Ctrl-i', 'g;', 'g,', '`.', '`^', 'mA', "'A", '`A', '/pat/e', '/pat/+2', ':earlier', ':later', 'g-', 'g+', '{n}u', 'Ctrl-w s', 'Ctrl-w v', 'Ctrl-w h', 'Ctrl-w j', 'Ctrl-w k', 'Ctrl-w l', 'Ctrl-w c', 'Ctrl-w o', 'Ctrl-w =', 'Ctrl-w H', 'Ctrl-w J', 'Ctrl-w K', 'Ctrl-w L', 'Ctrl-w T', 'Ctrl-w _', 'Ctrl-w |', ':ls', ':b part', 'Ctrl-^', 'gf', 'Ctrl-w f', '%:h', '%:r', ':e', '{n}k', 'd{n}j', 'y{n}j', 'c{n}j', 'Ctrl-f', 'Ctrl-b', 'Ctrl-e', 'Ctrl-y', 'z<CR>', 'z.', 'z-', '{n}z<CR>', '{n}Ctrl-o', '{n}Ctrl-i', 'gd', '`[', "']", "'[,']", 'ib', 'iB', 'ab', 'aB', 'i<', 'a<', 'ci(', 'da{', 'd2i(', 'c2a{', 'vi( i(', 'is', 'as', 'ct,', 'g~', 'g~~', 'gUiw', 'guiw', 'gUap', 'guu', 'vU', 'vu', 'Ctrl-v U', 'g?', 'g??', '{n}Ctrl-a', '{n}Ctrl-x', 'f.<C-a>', 'g<C-a>', 'g<C-x>', 'cgn', 'dgn', 'gn', '\<', '\>', ':s//new/', '\zs', '\ze', '\v', '\_s', '\%V', '\%{n}l', '\%>{n}c', '&', 'g&', ':&&', '\=', "line('.')", 'submatch(0)', 'toupper()', 'printf()', ':let i=0', '\1', '\u', '\U', '\L', '\E', ':g/pat/s/a/b/', ':g/pat/t.', ':g/pat/m0', ':g/pat/,+1d', ':g/pat/-1j', ':g/pat/+1d', ':g/a/,/b/d', ':norm @a', ':g/pat/norm @a', ':v/./,/./-j', ':g/^\s*$/d', ':%s/\s\+$//', ':m+{n}', ':m-{n}', ':m/pat/', ':t+{n}', ":'<,'>m", ':m {n}', ':g/pat/m+1', '==', '=ip', '=i{', '=a{', 'gg=G', '{n}==', '>ap', '>i{', '<i{', ':>', ':<', ']p', '[p', '1v', 'Ctrl-v c', 'Ctrl-v $c', 'Ctrl-v r', 'J', 'gJ', 'vi(i(', 'vi{i{', 'vatat', 'gUgn', ":'<,'>s/\\%V", 'v_p', 'v_P', 'Ctrl-r =', '"=', ':let @a=', ':put a', ':{n}put a', ':put!', 'viwp', 'viw"0p', '"1p', '"1p..', '"{n}p', '"-', 'qaq', 'qa...@a q', ":'<,'>norm @a", '"ay$', 'qA', ':@a', 'Ctrl-o D', 'Ctrl-o ~', 'Ctrl-o zz', 'Ctrl-k', 'Ctrl-v u', 'Ctrl-v x', 'Ctrl-v {code}', 'Ctrl-@', 'dV%', 'dV}', 'dvj', 'd<C-v>j', '(', ')', 'das', 'cis', 'd)', '[{', ']}', '[(', '])', '[m', ']m', '[[', ']]', 'g_', 'cg_', '{n}go', 'q:', 'q/', '@:', 'Ctrl-r Ctrl-a', '%:t', ':find', 'zf', 'zfap', 'zf{n}j', 'zo', 'zc', 'za', 'zO', 'zR', 'zM', 'zj', 'zk', '[z', ']z', 'zv', 'zx', 'zd', 'zE', 'gq', 'gqip', 'gqap', 'gqq', 'gw', 'gwip', '{n}J', 'gc', 'gcc', 'gcap', 'gcip', '{n}gcc', 'dgc', 'ygc', 'gqgc', ':set ve=all', '{n}|', '{n}|r', '{n}|p', ':set ve=block', 'Ctrl-v {n}| A', '{n}Ctrl-w _', '{n}Ctrl-w |', 'Ctrl-w +', 'Ctrl-w -', 'Ctrl-w x', 'Ctrl-w r', 'Ctrl-w R', 'Ctrl-w p', 'Ctrl-w t', 'Ctrl-w b', 'Ctrl-w ^', ':sp file', ':vs file', ':only', ':windo', ':set scb', ':args', ':argdo', ':update', ':next', ':bn', ':bp', ':bd', ':bufdo', ':w name', ':saveas', ':r file', ':e!', ':wa']
 ghost_per_key = 0.123
 ghost_pause = 0.02
 seed = 1195159951
@@ -13,49 +13,37 @@ why = 'Mixed reps against a faster ghost: it types the par keys with less time t
 
 [[rep]]
 drill = ':cdo'
-goal = 'Rename `Config` to `Settings` on every line that has it in the Rust files under `src/`, and save them.'
+goal = 'Rename `Client` to `Session` on every line that has it in the Rust files under `src/`, and save them.'
 source = 'inline'
 start = '''
+pub struct Client { id: u32 }
+use crate::Client;
 mod lib;
-type Alias = Config;
-use crate::Config;
-impl Config { fn id(&self) -> u32 { self.id } }
+impl Client { fn id(&self) -> u32 { self.id } }
 '''
 cursor = [1, 1]
 expect = '''
+pub struct Session { id: u32 }
+use crate::Session;
 mod lib;
-type Alias = Settings;
-use crate::Settings;
-impl Settings { fn id(&self) -> u32 { self.id } }
+impl Session { fn id(&self) -> u32 { self.id } }
 '''
 file = 'src/lib.rs'
 windows = ["set ve= noscb nocrb"]
-par = ': "vimgrep /Config/ src/*.rs" <CR> : "cdo s/Config/Settings/ | update" <CR> <CR>'
+par = ': "vimgrep /Client/ src/*.rs" <CR> : "cdo s/Client/Session/ | update" <CR> <CR>'
 [rep.files]
-"src/main.rs" = '''
-type Alias = Config;
-mod main;
-pub struct Config { id: u32 }
-use crate::Config;
-'''
-"src/model.rs" = '''
-use crate::Config;
-mod model;
-pub struct Config { id: u32 }
-type Alias = Config;
+"src/util.rs" = '''
+mod util;
+use crate::Client;
+// Client is the main type here
+impl Client { fn id(&self) -> u32 { self.id } }
 '''
 [rep.expect_files]
-"src/main.rs" = '''
-type Alias = Settings;
-mod main;
-pub struct Settings { id: u32 }
-use crate::Settings;
-'''
-"src/model.rs" = '''
-use crate::Settings;
-mod model;
-pub struct Settings { id: u32 }
-type Alias = Settings;
+"src/util.rs" = '''
+mod util;
+use crate::Session;
+// Session is the main type here
+impl Session { fn id(&self) -> u32 { self.id } }
 '''
 
 [[rep]]
@@ -442,48 +430,40 @@ fn make() -> Route { Route { id: 1 } }
 '''
 
 [[rep]]
-drill = ':bufdo'
-goal = 'Rename `Request` to `Call` in every open buffer and save them.'
+drill = ':r'
+goal = 'Insert the lines of `src/header.rs` below `build_1`.'
 source = 'inline'
 start = '''
-mod lib;
-// Request is the main type here
-pub struct Request { id: u32 }
-type Alias = Request;
+pub fn parse_0() {}
+pub fn build_1() {}
+pub fn close_2() {}
+pub fn emit_3() {}
+pub fn flush_4() {}
 '''
-cursor = [1, 1]
+cursor = [2, 1]
 expect = '''
-mod lib;
-// Call is the main type here
-pub struct Call { id: u32 }
-type Alias = Call;
+pub fn parse_0() {}
+pub fn build_1() {}
+// Copyright 2026 the authors
+// SPDX-License-Identifier: MIT
+pub fn close_2() {}
+pub fn emit_3() {}
+pub fn flush_4() {}
 '''
 file = 'src/lib.rs'
 windows = ["set ve= noscb nocrb"]
-par = ': "bufdo %s/Request/Call/ge | update" <CR>'
+par = ': "r src/header.rs" <CR>'
 [rep.files]
-"src/main.rs" = '''
-mod main;
-pub struct Request { id: u32 }
-fn make() -> Request { Request { id: 1 } }
-type Alias = Request;
-'''
-[rep.expect_files]
-"src/main.rs" = '''
-mod main;
-pub struct Call { id: u32 }
-fn make() -> Call { Call { id: 1 } }
-type Alias = Call;
+"src/header.rs" = '''
+// Copyright 2026 the authors
+// SPDX-License-Identifier: MIT
 '''
 
 [[rep]]
 drill = ']m'
 goal = 'Jump to the opening brace of the method this line is in.'
-source = 'courses/bustub/reference/src/primer/hll_registers.rs:9'
+source = 'courses/bustub/reference/src/primer/hll_registers.rs:12'
 start = '''
-#[derive(Debug, PartialEq, Eq)]
-pub struct SizeMismatch;
-
 impl Registers {
     /// `2^bits` registers, `bits` in `1..=16`.
     pub fn new(bits: u32) -> Registers {
@@ -518,8 +498,8 @@ impl Registers {
     }
 }
 '''
-cursor = [13, 1]
-target = [12, 41]
+cursor = [10, 1]
+target = [9, 41]
 par = '[m'
 
 [[rep]]
@@ -559,13 +539,13 @@ use crate::Settings;
 
 [[rep]]
 drill = ':cdo d'
-goal = 'Delete every line with `Event` in the Rust files under `src/`, and save them.'
+goal = 'Delete every line with `Output` in the Rust files under `src/`, and save them.'
 source = 'inline'
 start = '''
-pub struct Event { id: u32 }
+fn make() -> Output { Output { id: 1 } }
 mod lib;
-type Alias = Event;
-fn make() -> Event { Event { id: 1 } }
+impl Output { fn id(&self) -> u32 { self.id } }
+type Alias = Output;
 '''
 cursor = [1, 1]
 expect = '''
@@ -573,19 +553,19 @@ mod lib;
 '''
 file = 'src/lib.rs'
 windows = ["set ve= noscb nocrb"]
-par = ': "vimgrep /Event/ src/*.rs" <CR> : "cdo d | update" <CR> <CR>'
+par = ': "vimgrep /Output/ src/*.rs" <CR> : "cdo d | update" <CR> <CR>'
 [rep.files]
 "src/main.rs" = '''
-impl Event { fn id(&self) -> u32 { self.id } }
+use crate::Output;
 mod main;
-pub struct Event { id: u32 }
-// Event is the main type here
+// Output is the main type here
+type Alias = Output;
 '''
 "src/model.rs" = '''
-fn make() -> Event { Event { id: 1 } }
-use crate::Event;
+use crate::Output;
+impl Output { fn id(&self) -> u32 { self.id } }
+pub struct Output { id: u32 }
 mod model;
-// Event is the main type here
 '''
 [rep.expect_files]
 "src/main.rs" = '''
@@ -598,28 +578,28 @@ mod model;
 [[rep]]
 drill = 'd])'
 goal = 'Delete from here to the closing parenthesis of the call, keeping the parenthesis.'
-source = 'cookbook/examples/database/statistics_histograms_sketches.rs:953'
+source = 'content/tracks/s1-option-result/problems/option-ref-to-str/solution.rs:29'
 start = '''
-fn main() {
-    section_histograms();
-    let (col, _truth) = section_ndv();
-    section_skew(&col);
-    section_sampling();
-    section_multicolumn();
-    section_maintenance();
-    println!("\nall statistics checks passed");
+/// "Hello, <nickname>!" if there is a nickname, else "Hello, <name>!".
+pub fn greeting(name: &str, nickname: Option<&str>) -> String {
+    format!("Hello, {}!", nickname.unwrap_or(name))
+}
+
+/// The label for `id`, or `default`.
+pub fn label_or<'a>(p: &'a Profile, id: u32, default: &'a str) -> &'a str {
+    p.label(id).unwrap_or(default)
 }
 '''
-cursor = [4, 19]
+cursor = [7, 57]
 expect = '''
-fn main() {
-    section_histograms();
-    let (col, _truth) = section_ndv();
-    section_skew(&);
-    section_sampling();
-    section_multicolumn();
-    section_maintenance();
-    println!("\nall statistics checks passed");
+/// "Hello, <nickname>!" if there is a nickname, else "Hello, <name>!".
+pub fn greeting(name: &str, nickname: Option<&str>) -> String {
+    format!("Hello, {}!", nickname.unwrap_or(name))
+}
+
+/// The label for `id`, or `default`.
+pub fn label_or<'a>(p: &'a Profile, id: u32, default: &') -> &'a str {
+    p.label(id).unwrap_or(default)
 }
 '''
 par = 'd])'

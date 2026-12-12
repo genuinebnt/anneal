@@ -30,7 +30,7 @@ mod model;
 '''
 file = 'src/model.rs'
 windows = ["set ve= noscb nocrb"]
-par = ': "args src/*.rs" <CR> : "argdo %s/Config/Settings/ge | update" <CR>'
+par = ': "args src/*.rs" <CR> : "argdo %s/Config/Settings/ge | update" <CR> <CR>'
 [rep.files]
 "src/util.rs" = '''
 // Config is the main type here
@@ -65,7 +65,7 @@ fn make() -> Route { Route { id: 1 } }
 '''
 file = 'src/lib.rs'
 windows = ["set ve= noscb nocrb"]
-par = ': "args src/*.rs" <CR> : "argdo %s/Handler/Route/ge | update" <CR>'
+par = ': "args src/*.rs" <CR> : "argdo %s/Handler/Route/ge | update" <CR> <CR>'
 [rep.files]
 "src/util.rs" = '''
 type Alias = Handler;
@@ -100,7 +100,7 @@ mod main;
 '''
 file = 'src/main.rs'
 windows = ["set ve= noscb nocrb"]
-par = ': "args src/*.rs" <CR> : "argdo %s/Parser/Reader/ge | update" <CR>'
+par = ': "args src/*.rs" <CR> : "argdo %s/Parser/Reader/ge | update" <CR> <CR>'
 [rep.files]
 "src/model.rs" = '''
 impl Parser { fn id(&self) -> u32 { self.id } }
@@ -135,7 +135,7 @@ pub struct Reader { id: u32 }
 '''
 file = 'src/lib.rs'
 windows = ["set ve= noscb nocrb"]
-par = ': "args src/*.rs" <CR> : "argdo %s/Parser/Reader/ge | update" <CR>'
+par = ': "args src/*.rs" <CR> : "argdo %s/Parser/Reader/ge | update" <CR> <CR>'
 [rep.files]
 "src/model.rs" = '''
 pub struct Parser { id: u32 }
@@ -182,7 +182,7 @@ use crate::Signal;
 '''
 file = 'src/lib.rs'
 windows = ["set ve= noscb nocrb"]
-par = ': "args src/*.rs" <CR> : "argdo %s/Event/Signal/ge | update" <CR>'
+par = ': "args src/*.rs" <CR> : "argdo %s/Event/Signal/ge | update" <CR> <CR>'
 [rep.files]
 "src/main.rs" = '''
 use crate::Event;
@@ -229,7 +229,7 @@ pub struct Reader { id: u32 }
 '''
 file = 'src/model.rs'
 windows = ["set ve= noscb nocrb"]
-par = ': "args src/*.rs" <CR> : "argdo %s/Parser/Reader/ge | update" <CR>'
+par = ': "args src/*.rs" <CR> : "argdo %s/Parser/Reader/ge | update" <CR> <CR>'
 [rep.files]
 "src/util.rs" = '''
 mod util;
@@ -264,7 +264,7 @@ fn make() -> Route { Route { id: 1 } }
 '''
 file = 'src/lib.rs'
 windows = ["set ve= noscb nocrb"]
-par = ': "bufdo %s/Handler/Route/ge | update" <CR>'
+par = ': "bufdo %s/Handler/Route/ge | update" <CR> <CR>'
 [rep.files]
 "src/main.rs" = '''
 impl Handler { fn id(&self) -> u32 { self.id } }
@@ -311,7 +311,7 @@ type Alias = Settings;
 '''
 file = 'src/lib.rs'
 windows = ["set ve= noscb nocrb"]
-par = ': "bufdo %s/Config/Settings/ge | update" <CR>'
+par = ': "bufdo %s/Config/Settings/ge | update" <CR> <CR>'
 [rep.files]
 "src/model.rs" = '''
 fn make() -> Config { Config { id: 1 } }
@@ -346,7 +346,7 @@ fn make() -> Signal { Signal { id: 1 } }
 '''
 file = 'src/main.rs'
 windows = ["set ve= noscb nocrb"]
-par = ': "bufdo %s/Event/Signal/ge | update" <CR>'
+par = ': "bufdo %s/Event/Signal/ge | update" <CR> <CR>'
 [rep.files]
 "src/util.rs" = '''
 // Event is the main type here
@@ -381,7 +381,7 @@ mod main;
 '''
 file = 'src/main.rs'
 windows = ["set ve= noscb nocrb"]
-par = ': "bufdo %s/Store/Repo/ge | update" <CR>'
+par = ': "bufdo %s/Store/Repo/ge | update" <CR> <CR>'
 [rep.files]
 "src/model.rs" = '''
 use crate::Store;
@@ -428,7 +428,7 @@ use crate::Signal;
 '''
 file = 'src/main.rs'
 windows = ["set ve= noscb nocrb"]
-par = ': "bufdo %s/Event/Signal/ge | update" <CR>'
+par = ': "bufdo %s/Event/Signal/ge | update" <CR> <CR>'
 [rep.files]
 "src/model.rs" = '''
 mod model;
