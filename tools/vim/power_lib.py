@@ -16,9 +16,10 @@ class Skip(Exception):
 
 
 class Rep:
-    def __init__(self, drill, goal, sn, cursor, par, edit=False, top=False, want=None):
+    def __init__(self, drill, goal, sn, cursor, par, edit=False, top=False, want=None, extra=None):
         self.drill, self.goal, self.sn, self.cursor, self.par = drill, goal, sn, cursor, par
         self.edit, self.top, self.want = edit, top, want  # want(out) -> bool: the outcome means what the goal says
+        self.extra = extra  # fixture fields and checks (file, files, windows, expect, expect_files, end_file, ...): the drill gives the outcome itself, verify.py judges it
         self.out = None
 
 
@@ -52,16 +53,22 @@ def unique_text(lines, li) -> bool:
 
 def run_reps(reps: list[Rep]) -> None:
     """Type every par into a clean Neovim and keep what it leaves behind."""
-    jobs = []
+    jobs, idx = [], []
     for i, r in enumerate(reps):
+        if r.extra is not None:
+            r.out = {"mode": "n", "lines": r.sn.lines, "cursor": list(r.cursor), "topline": 1}
+            continue
+        idx.append(i)
         jobs.append({"id": str(i), "lines": r.sn.lines, "cursor": list(r.cursor), "keys": G.verify.par_keys(r.par)[0]})
+    if not jobs:
+        return
     with tempfile.TemporaryDirectory() as d:
         inp, out = pathlib.Path(d, "in.json"), pathlib.Path(d, "out.json")
         inp.write_text(json.dumps(jobs))
         subprocess.run(["nvim", "--clean", "--headless", "-l", str(RUNNER), str(inp), str(out)], check=True,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=600)
-        for r, o in zip(reps, json.loads(out.read_text())):
-            r.out = o
+        for i, o in zip(idx, json.loads(out.read_text())):
+            reps[i].out = o
 
 
 def to_dict(r: Rep) -> dict | None:
@@ -72,6 +79,10 @@ def to_dict(r: Rep) -> dict | None:
         return None
     d = {"drill": r.drill, "goal": r.goal, "source": r.sn.source, "start": "\n".join(r.sn.lines) + "\n",
          "cursor": list(r.cursor)}
+    if r.extra is not None:
+        d.update(r.extra)
+        d["par"] = r.par
+        return d
     if r.edit:
         if o["lines"] == r.sn.lines:
             return None
@@ -80,6 +91,9 @@ def to_dict(r: Rep) -> dict | None:
         d["target"] = list(o["cursor"])
         if list(o["cursor"]) == list(r.cursor):
             return None
+        row, col = o["cursor"]
+        if row > len(o["lines"]) or col > max(1, len(o["lines"][row - 1])):
+            return None  # the cursor Neovim reports is not on a character of the line (the checker would refuse it)
     if r.top:
         d["top_line"] = o["topline"]
     d["par"] = r.par

@@ -1,0 +1,312 @@
+id = "vim-power/107"
+title = "Jump between changes"
+kind = "learn"
+new_keys = ["]c", "[c", "{n}]c"]
+guided = 2
+why = """
+`]c` jumps to the start of the next change and `[c` to the one before, in the window you are in; a count (`3]c`) goes that many changes on. A run of changed lines counts as one change.
+"""
+
+[[rep]]
+goal = "The old config is open beside this file, compared. Go to the second change."
+start = """
+[server]
+host = "0.0.0.0"
+port = 8080
+workers = 4
+
+[log]
+level = "debug"
+file = "app.log"
+
+[cache]
+ttl = 300
+size = 100
+"""
+cursor = [1, 1]
+file = "config.toml"
+windows = ["vert diffsplit config.old.toml", "wincmd l"]
+target = [4, 1]
+end_file = "config.toml"
+par = ']c ]c'
+
+[rep.files]
+"config.old.toml" = """
+[server]
+host = "127.0.0.1"
+port = 8080
+
+[log]
+level = "info"
+file = "app.log"
+
+[cache]
+ttl = 60
+size = 100
+"""
+
+[[rep]]
+goal = "The old report is open beside this file, compared. Go to the third change."
+start = """
+import csv
+import sys
+
+
+def load(path):
+    with open(path, newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def total(rows):
+    return sum(float(r["amount"]) for r in rows)
+
+
+def main(path):
+    rows = load(path)
+    print(f"{len(rows)} rows, total {total(rows):.2f}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])
+"""
+cursor = [1, 1]
+file = "report.py"
+windows = ["vert diffsplit report_v1.py", "wincmd l"]
+target = [16, 1]
+end_file = "report.py"
+par = '3]c'
+
+[rep.files]
+"report_v1.py" = """
+import csv
+import sys
+
+
+def load(path):
+    f = open(path)
+    return list(csv.DictReader(f))
+
+
+def total(rows):
+    return sum(int(r["amount"]) for r in rows)
+
+
+def main(path):
+    rows = load(path)
+    print(len(rows), total(rows))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])
+"""
+
+[[rep]]
+goal = "The old cache is open beside this file, compared. From the last line, go back to the last change."
+start = """
+use std::collections::HashMap;
+
+pub struct Cache {
+    map: HashMap<String, String>,
+    cap: usize,
+}
+
+impl Cache {
+    pub fn new(cap: usize) -> Self {
+        Cache { map: HashMap::new(), cap }
+    }
+
+    pub fn get(&self, key: &str) -> Option<&String> {
+        self.map.get(key)
+    }
+
+    pub fn put(&mut self, key: String, value: String) {
+        if self.map.len() >= self.cap {
+            self.map.clear();
+        }
+        self.map.insert(key, value);
+    }
+
+    pub fn len(&self) -> usize {
+        self.map.len()
+    }
+}
+"""
+cursor = [1, 1]
+file = "src/cache.rs"
+windows = ["vert diffsplit src/cache_old.rs", "wincmd l"]
+target = [18, 1]
+end_file = "src/cache.rs"
+par = 'G [c'
+
+[rep.files]
+"src/cache_old.rs" = """
+use std::collections::HashMap;
+
+pub struct Cache {
+    map: HashMap<String, String>,
+}
+
+impl Cache {
+    pub fn new() -> Self {
+        Cache { map: HashMap::new() }
+    }
+
+    pub fn get(&self, key: &str) -> Option<&String> {
+        self.map.get(key)
+    }
+
+    pub fn put(&mut self, key: String, value: String) {
+        self.map.insert(key, value);
+    }
+
+    pub fn len(&self) -> usize {
+        self.map.len()
+    }
+}
+"""
+
+[[rep]]
+goal = "The old module is open beside this file, compared. Go back two changes from here."
+start = """
+import { Line } from "./types";
+
+export function total(lines: Line[]): number {
+    return lines.reduce((n, l) => n + l.qty * l.price, 0);
+}
+
+export function tax(amount: number): number {
+    return Math.round(amount * 0.2);
+}
+
+export function format(cents: number): string {
+    return (cents / 100).toFixed(2);
+}
+
+export function label(line: Line): string {
+    return `${line.qty} x ${line.sku}`;
+}
+"""
+cursor = [12, 1]
+file = "web/src/money.ts"
+windows = ["vert diffsplit web/src/money_old.ts", "wincmd l"]
+target = [4, 1]
+end_file = "web/src/money.ts"
+par = '2[c'
+
+[rep.files]
+"web/src/money_old.ts" = """
+import { Line } from "./types";
+
+export function total(lines: Line[]): number {
+    return lines.reduce((n, l) => n + l.qty, 0);
+}
+
+export function tax(amount: number): number {
+    return amount * 0.2;
+}
+
+export function format(cents: number): string {
+    return (cents / 100).toFixed(2);
+}
+
+export function label(line: Line): string {
+    return line.qty + " x " + line.sku;
+}
+"""
+
+[[rep]]
+goal = "The old pipeline is open beside this file, compared. Go to the next change after this line."
+start = """
+name: ci
+on:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --locked
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - run: ./deploy.sh
+"""
+cursor = [9, 1]
+file = ".github/workflows/ci.yml"
+windows = ["vert diffsplit .github/workflows/ci_old.yml", "wincmd l"]
+target = [10, 1]
+end_file = ".github/workflows/ci.yml"
+par = ']c'
+
+[rep.files]
+".github/workflows/ci_old.yml" = """
+name: ci
+on:
+  push:
+    branches: [master]
+
+jobs:
+  test:
+    runs-on: ubuntu-20.04
+    steps:
+      - uses: actions/checkout@v3
+      - run: cargo test
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-20.04
+    steps:
+      - run: ./deploy.sh
+"""
+
+[[rep]]
+goal = "The old schema is open beside this file, compared. Go to the fourth change."
+start = """
+CREATE TABLE users (
+    id BIGINT PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE,
+    name TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE orders (
+    id BIGINT PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES users (id),
+    placed_at TIMESTAMPTZ NOT NULL,
+    note TEXT,
+    status TEXT NOT NULL,
+    total_cents INTEGER NOT NULL
+);
+
+CREATE INDEX orders_by_user ON orders (user_id);
+"""
+cursor = [1, 1]
+file = "schema.sql"
+windows = ["vert diffsplit schema_v1.sql", "wincmd l"]
+target = [12, 1]
+end_file = "schema.sql"
+par = '4]c'
+
+[rep.files]
+"schema_v1.sql" = """
+CREATE TABLE users (
+    id BIGINT PRIMARY KEY,
+    email TEXT NOT NULL,
+    name TEXT,
+    created_at TIMESTAMP NOT NULL
+);
+
+CREATE TABLE orders (
+    id BIGINT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    placed_at TIMESTAMPTZ NOT NULL,
+    status TEXT NOT NULL,
+    total INTEGER NOT NULL
+);
+
+CREATE INDEX orders_by_user ON orders (user_id);
+"""

@@ -1,0 +1,182 @@
+id = "vim-power/68"
+title = "Blocks, methods and sections"
+kind = "learn"
+new_keys = ["[{", "]}", "[(", "])", "[m", "]m", "[[", "]]"]
+guided = 2
+why = """
+`[{` jumps to the `{` that encloses the cursor and `]}` to its closing `}`; `[(` and `])` do the same for parentheses, and all four work as targets for an operator (`d])` deletes to the closing parenthesis, which stays). `]m` and `[m` jump to the opening brace of the next and the previous method inside a `class` or `impl`. `]]` and `[[` go to the next and previous `{` in the first column of a line, so in a plain buffer they find the functions of C-style code where the brace is on a line of its own and do nothing useful in Rust or Go, where the brace ends the line.
+"""
+config_note = "Your LazyVim maps `]]` and `[[` to the next and previous reference of the word under the cursor, so they do not jump to a brace; the other keys here are unchanged."
+
+[[rep]]
+goal = "Jump to the opening brace of the next method."
+start = """
+impl Stack {
+    fn push(&mut self, x: u32) {
+        self.items.push(x);
+    }
+
+    fn pop(&mut self) -> Option<u32> {
+        if self.items.is_empty() {
+            return None;
+        }
+        self.items.pop()
+    }
+
+    fn peek(&self) -> Option<&u32> {
+        self.items.last()
+    }
+}
+"""
+cursor = [3, 9]
+target = [6, 38]
+par = ']m'
+
+[[rep]]
+goal = "From inside `pop`'s `if`, jump to the opening brace of the method."
+start = """
+impl Stack {
+    fn push(&mut self, x: u32) {
+        self.items.push(x);
+    }
+
+    fn pop(&mut self) -> Option<u32> {
+        if self.items.is_empty() {
+            return None;
+        }
+        self.items.pop()
+    }
+
+    fn peek(&self) -> Option<&u32> {
+        self.items.last()
+    }
+}
+"""
+cursor = [8, 13]
+target = [6, 38]
+par = '[m'
+
+[[rep]]
+goal = "Jump to the `{` that opens this method."
+start = """
+impl Stack {
+    fn push(&mut self, x: u32) {
+        self.items.push(x);
+    }
+
+    fn pop(&mut self) -> Option<u32> {
+        if self.items.is_empty() {
+            return None;
+        }
+        self.items.pop()
+    }
+
+    fn peek(&self) -> Option<&u32> {
+        self.items.last()
+    }
+}
+"""
+cursor = [3, 9]
+target = [2, 32]
+par = '[{'
+
+[[rep]]
+goal = "Delete from here up to the closing brace of this block (the brace stays)."
+start = """
+impl Stack {
+    fn push(&mut self, x: u32) {
+        self.items.push(x);
+    }
+
+    fn pop(&mut self) -> Option<u32> {
+        if self.items.is_empty() {
+            return None;
+        }
+        self.items.pop()
+    }
+
+    fn peek(&self) -> Option<&u32> {
+        self.items.last()
+    }
+}
+"""
+cursor = [8, 13]
+expect = """
+impl Stack {
+    fn push(&mut self, x: u32) {
+        self.items.push(x);
+    }
+
+    fn pop(&mut self) -> Option<u32> {
+        if self.items.is_empty() {
+            }
+        self.items.pop()
+    }
+
+    fn peek(&self) -> Option<&u32> {
+        self.items.last()
+    }
+}
+"""
+par = 'd]}'
+
+[[rep]]
+goal = "Delete the rest of the arguments, keeping the closing parenthesis."
+start = """
+let report = build_report(user.id, &orders, limits.max_rows, true, None);
+"""
+cursor = [1, 41]
+expect = """
+let report = build_report(user.id, &orde);
+"""
+par = 'd])'
+
+[[rep]]
+goal = "Jump to the brace that opens the second function (each is on a line of its own)."
+start = """
+#include <stdio.h>
+
+int add(int a, int b)
+{
+    return a + b;
+}
+
+static int sub(int a, int b)
+{
+    return a - b;
+}
+
+int main(void)
+{
+    printf("done");
+    return 0;
+}
+"""
+cursor = [1, 1]
+target = [9, 1]
+par = ']] ]]'
+
+[[rep]]
+goal = "Jump back to the brace that opens the previous function."
+start = """
+#include <stdio.h>
+
+int add(int a, int b)
+{
+    return a + b;
+}
+
+static int sub(int a, int b)
+{
+    return a - b;
+}
+
+int main(void)
+{
+    printf("done");
+    return 0;
+}
+"""
+cursor = [16, 5]
+target = [14, 1]
+par = '[['

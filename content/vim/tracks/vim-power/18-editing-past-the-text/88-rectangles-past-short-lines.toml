@@ -1,0 +1,118 @@
+id = "vim-power/88"
+title = "Rectangles past short lines"
+kind = "learn"
+new_keys = [":set ve=block"]
+guided = 2
+why = """
+`:set ve=block` frees the cursor only inside a Visual block, so Normal mode keeps its edges. A rectangle then keeps its shape over short rows: the cursor can stand past the end of a row, so `r` fills and `c` replaces the whole rectangle (padding the short rows), and `d`, `U` or `g?` act on the same columns of every row, where otherwise a short last row would shrink the block.
+"""
+
+[[rep]]
+goal = "Set the status column (columns 21 to 24) of every row below the header to `n/a`, short rows too."
+start = """
+name      owner     status
+auth      kim       ok
+billing   lee
+search    kim       down
+cache
+"""
+cursor = [1, 21]
+expect = """
+name      owner     status
+auth      kim       n/a
+billing   lee       n/a
+search    kim       n/a
+cache               n/a
+"""
+par = ': "set ve=block" <CR> j <C-v> 3j 3l c "n/a" <Esc>'
+
+[[rep]]
+goal = "Fill the three empty lines with a block of `#`, 12 columns wide."
+start = """
+## Placeholder
+
+
+
+(end)
+"""
+cursor = [2, 1]
+expect = """
+## Placeholder
+############
+############
+############
+(end)
+"""
+par = ': "set ve=block" <CR> <C-v> j j 12| r#'
+
+[[rep]]
+goal = "Make the code column (columns 5 to 8) upper case on every row, the short last row too."
+start = """
+id  code  name
+1   ab12  ann
+22  cd34  bo
+3   ef
+"""
+cursor = [1, 5]
+expect = """
+id  CODE  name
+1   AB12  ann
+22  CD34  bo
+3   EF
+"""
+par = ': "set ve=block" <CR> <C-v> 3j 3l U'
+
+[[rep]]
+goal = "Delete the name column, columns 7 to 13, from every row."
+start = """
+id    name   plan
+1     ann    pro
+22    bo     free
+333   cyd
+
+total: 4 rows
+"""
+cursor = [1, 7]
+expect = """
+id    plan
+1     pro
+22    free
+333   
+
+total: 4 rows
+"""
+par = ': "set ve=block" <CR> <C-v> 3j 13| d'
+
+[[rep]]
+goal = "Hide the answers (columns 16 to 20) with ROT13, rows that stop early included."
+start = """
+Q1  2 + 2      four
+Q2  capital    paris
+Q3  language   rust
+Q4  last
+"""
+cursor = [1, 16]
+expect = """
+Q1  2 + 2      sbhe
+Q2  capital    cnevf
+Q3  language   ehfg
+Q4  last
+"""
+par = ': "set ve=block" <CR> <C-v> 3j 4l g?'
+
+[[rep]]
+goal = "Replace columns 10 to 12 of all four lines with `-`, short lines included."
+start = """
+header line that is long
+a
+bbbbbbbbbbbbbbb
+cc
+"""
+cursor = [1, 10]
+expect = """
+header li---that is long
+a        ---
+bbbbbbbbb---bbb
+cc       ---
+"""
+par = ': "set ve=block" <CR> <C-v> 3j 2l r-'

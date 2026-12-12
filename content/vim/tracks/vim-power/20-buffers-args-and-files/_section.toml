@@ -1,0 +1,3 @@
+id = "20"
+title = "Buffers, args and files"
+summary = "Edit many files at once with the argument list and the open buffers, and write, copy and read files from the command line."

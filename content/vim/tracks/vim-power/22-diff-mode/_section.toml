@@ -1,0 +1,3 @@
+id = "22"
+title = "Diff mode"
+summary = "Compare two files side by side, jump between the changes, and send or take them one by one or by range."

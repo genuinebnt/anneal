@@ -1,0 +1,219 @@
+id = "vim-power/92"
+title = "Swap and rotate windows"
+kind = "learn"
+new_keys = ["Ctrl-w x", "Ctrl-w r", "Ctrl-w R"]
+guided = 2
+why = """
+`Ctrl-w x` exchanges the current window with the next one (with a count, with that window), so the two files change places. `Ctrl-w r` rotates every window of the row or column one place right or down, `Ctrl-w R` one place left or up: the file at the end comes round to the other end.
+"""
+
+[[rep]]
+goal = "The test is on the left and the code on the right, and you are in the test: swap the two windows. Ends: the code on the left, the test on the right, the cursor in the left window."
+file = "src/lib.rs"
+windows = ["set ve= noscb nocrb", "vsplit tests/health.rs"]
+start = """
+pub mod routes;
+pub mod config;
+
+pub fn app() -> Router {
+    Router::new().route("/health", get(routes::health))
+}
+"""
+cursor = [4, 5]
+target = [4, 5]
+end_file = "src/lib.rs"
+layout = ["row", ["src/lib.rs", "tests/health.rs"]]
+end_window = 1
+par = '<C-w>x'
+
+[rep.files]
+"tests/health.rs" = """
+#[tokio::test]
+async fn health_is_ok() {
+    let res = get("/health").await;
+    assert_eq!(res.status(), 200);
+}
+"""
+
+[[rep]]
+goal = "Three windows side by side, you are in the test on the left. Rotate them one place to the right. Ends: lib, test, routes from left to right, the cursor still in the test."
+file = "src/lib.rs"
+windows = ["set ve= noscb nocrb", "vsplit src/routes.rs", "vsplit tests/health.rs"]
+start = """
+pub mod routes;
+pub mod config;
+
+pub fn app() -> Router {
+    Router::new().route("/health", get(routes::health))
+}
+"""
+cursor = [1, 1]
+target = [1, 1]
+end_file = "tests/health.rs"
+layout = ["row", ["src/lib.rs", "tests/health.rs", "src/routes.rs"]]
+end_window = 2
+par = '<C-w>r'
+
+[rep.files]
+"src/routes.rs" = """
+pub async fn health() -> &'static str {
+    "ok"
+}
+
+pub async fn version() -> &'static str {
+    env!("CARGO_PKG_VERSION")
+}
+"""
+"tests/health.rs" = """
+#[tokio::test]
+async fn health_is_ok() {
+    let res = get("/health").await;
+    assert_eq!(res.status(), 200);
+}
+"""
+
+[[rep]]
+goal = "Three windows side by side, you are in the test on the left. Rotate them one place to the left. Ends: routes, lib, test from left to right, the cursor still in the test."
+file = "src/lib.rs"
+windows = ["set ve= noscb nocrb", "vsplit src/routes.rs", "vsplit tests/health.rs"]
+start = """
+pub mod routes;
+pub mod config;
+
+pub fn app() -> Router {
+    Router::new().route("/health", get(routes::health))
+}
+"""
+cursor = [1, 1]
+target = [1, 1]
+end_file = "tests/health.rs"
+layout = ["row", ["src/routes.rs", "src/lib.rs", "tests/health.rs"]]
+end_window = 3
+par = '<C-w>R'
+
+[rep.files]
+"src/routes.rs" = """
+pub async fn health() -> &'static str {
+    "ok"
+}
+
+pub async fn version() -> &'static str {
+    env!("CARGO_PKG_VERSION")
+}
+"""
+"tests/health.rs" = """
+#[tokio::test]
+async fn health_is_ok() {
+    let res = get("/health").await;
+    assert_eq!(res.status(), 200);
+}
+"""
+
+[[rep]]
+goal = "Three stacked windows, the test on top. Swap the top window with the bottom one. Ends: lib, routes, test from top to bottom."
+file = "src/lib.rs"
+windows = ["set ve= noscb nocrb", "split src/routes.rs", "split tests/health.rs"]
+start = """
+pub mod routes;
+pub mod config;
+
+pub fn app() -> Router {
+    Router::new().route("/health", get(routes::health))
+}
+"""
+cursor = [1, 1]
+target = [1, 1]
+end_file = "src/lib.rs"
+layout = ["col", ["src/lib.rs", "src/routes.rs", "tests/health.rs"]]
+end_window = 1
+par = '3<C-w>x'
+
+[rep.files]
+"src/routes.rs" = """
+pub async fn health() -> &'static str {
+    "ok"
+}
+
+pub async fn version() -> &'static str {
+    env!("CARGO_PKG_VERSION")
+}
+"""
+"tests/health.rs" = """
+#[tokio::test]
+async fn health_is_ok() {
+    let res = get("/health").await;
+    assert_eq!(res.status(), 200);
+}
+"""
+
+[[rep]]
+goal = "Swap the two windows so the code is on the left, then add `// checked` to the end of line 4."
+file = "src/lib.rs"
+windows = ["set ve= noscb nocrb", "vsplit tests/health.rs"]
+start = """
+pub mod routes;
+pub mod config;
+
+pub fn app() -> Router {
+    Router::new().route("/health", get(routes::health))
+}
+"""
+cursor = [4, 5]
+expect = """
+pub mod routes;
+pub mod config;
+
+pub fn app() -> Router { // checked
+    Router::new().route("/health", get(routes::health))
+}
+"""
+end_file = "src/lib.rs"
+layout = ["row", ["src/lib.rs", "tests/health.rs"]]
+end_window = 1
+par = '<C-w>x A " // checked" <Esc>'
+
+[rep.files]
+"tests/health.rs" = """
+#[tokio::test]
+async fn health_is_ok() {
+    let res = get("/health").await;
+    assert_eq!(res.status(), 200);
+}
+"""
+
+[[rep]]
+goal = "Three stacked windows, you are in the test at the top. Rotate them one place down. Ends: lib, test, routes from top to bottom, the cursor in the test."
+file = "src/lib.rs"
+windows = ["set ve= noscb nocrb", "split src/routes.rs", "split tests/health.rs"]
+start = """
+pub mod routes;
+pub mod config;
+
+pub fn app() -> Router {
+    Router::new().route("/health", get(routes::health))
+}
+"""
+cursor = [1, 1]
+target = [1, 1]
+end_file = "tests/health.rs"
+layout = ["col", ["src/lib.rs", "tests/health.rs", "src/routes.rs"]]
+end_window = 2
+par = '<C-w>r'
+
+[rep.files]
+"src/routes.rs" = """
+pub async fn health() -> &'static str {
+    "ok"
+}
+
+pub async fn version() -> &'static str {
+    env!("CARGO_PKG_VERSION")
+}
+"""
+"tests/health.rs" = """
+#[tokio::test]
+async fn health_is_ok() {
+    let res = get("/health").await;
+    assert_eq!(res.status(), 200);
+}
+"""

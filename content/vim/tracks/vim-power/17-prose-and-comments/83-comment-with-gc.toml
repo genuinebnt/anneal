@@ -1,0 +1,150 @@
+id = "vim-power/83"
+title = "Comment with gc"
+kind = "learn"
+new_keys = ["gc", "gcc", "gcap", "gcip", "{n}gcc"]
+guided = 2
+why = """
+Neovim has `gc` built in: `gc` plus a motion toggles comments on those lines, `gcc` on one line, `3gcc` on three, `gcip` on a paragraph, and in Visual mode `gc` on the selection. It adds the comment marker of the file type (`:setlocal filetype=rust` here) and, run on lines that are already comments, takes it off.
+"""
+
+[[rep]]
+goal = "Comment out the `debug!` line."
+start = """
+fn run(job: &Job) {
+    debug!("start {}", job.id);
+    job.execute();
+    debug!("done {}", job.id);
+}
+"""
+cursor = [2, 9]
+expect = """
+fn run(job: &Job) {
+    // debug!("start {}", job.id);
+    job.execute();
+    debug!("done {}", job.id);
+}
+"""
+par = ': "setl ft=rust" <CR> gcc'
+
+[[rep]]
+goal = "Comment out the three lines of the `if` body."
+start = """
+fn run(job: &Job) {
+    if job.retry {
+        job.reset();
+        job.execute();
+        job.report();
+    }
+}
+"""
+cursor = [3, 1]
+expect = """
+fn run(job: &Job) {
+    if job.retry {
+        // job.reset();
+        // job.execute();
+        // job.report();
+    }
+}
+"""
+par = ': "setl ft=rust" <CR> 3gcc'
+
+[[rep]]
+goal = "Comment out the whole `main` body, which sits between blank lines."
+start = """
+import sys
+
+def main():
+    args = parse(sys.argv)
+    run(args)
+    sys.exit(0)
+
+main()
+"""
+cursor = [4, 1]
+expect = """
+import sys
+
+# def main():
+#     args = parse(sys.argv)
+#     run(args)
+#     sys.exit(0)
+
+main()
+"""
+par = ': "setl ft=python" <CR> gcip'
+
+[[rep]]
+goal = "Uncomment the commented block."
+start = """
+[server]
+host = "0.0.0.0"
+
+# port = 8080
+# workers = 4
+# timeout = 30
+
+[logging]
+level = "info"
+"""
+cursor = [4, 3]
+expect = """
+[server]
+host = "0.0.0.0"
+
+port = 8080
+workers = 4
+timeout = 30
+
+[logging]
+level = "info"
+"""
+par = ': "setl ft=toml" <CR> gcip'
+
+[[rep]]
+goal = "Comment out the three `console.log` lines, which are not next to each other."
+start = """
+function load(id) {
+    console.log("load", id);
+    const row = db.get(id);
+    validate(row);
+    console.log("row", row);
+    const out = render(row);
+    cache.set(id, out);
+    console.log("out", out);
+    return out;
+}
+"""
+cursor = [2, 1]
+expect = """
+function load(id) {
+    // console.log("load", id);
+    const row = db.get(id);
+    validate(row);
+    // console.log("row", row);
+    const out = render(row);
+    cache.set(id, out);
+    // console.log("out", out);
+    return out;
+}
+"""
+par = ': "setl ft=javascript" <CR> gcc 3j . 3j .'
+
+[[rep]]
+goal = "Comment out the two `DROP` statements."
+start = """
+BEGIN;
+DROP INDEX users_email_idx;
+DROP INDEX users_name_idx;
+CREATE INDEX users_lower_email_idx ON users (lower(email));
+COMMIT;
+"""
+cursor = [2, 1]
+expect = """
+BEGIN;
+-- DROP INDEX users_email_idx;
+-- DROP INDEX users_name_idx;
+CREATE INDEX users_lower_email_idx ON users (lower(email));
+COMMIT;
+"""
+par = ': "setl ft=sql" <CR> gcj'

@@ -1,0 +1,96 @@
+id = "vim-power/52"
+title = "Registers are text"
+kind = "learn"
+new_keys = [":let @a=", ":put a", ":{n}put a", ":put!"]
+guided = 2
+why = """
+A register is just text you can set and read: `:let @a='some line'` fills it, `:let @a=@@` copies the unnamed register into it, and
+`:put a` puts it as new lines below the cursor even when it holds only a word. `:put!` puts above, and an address goes in front
+(`:3put a`, `:0put a` for above the first line), so you can drop a line anywhere without moving. `:reg` lists them all, but
+it only shows you things; every rep here sets and uses registers instead.
+"""
+
+[[rep]]
+goal = "Put the name `pool_size` on a line of its own below the first line, as a copy."
+start = """
+let pool_size = 8;
+let timeout = 30;
+"""
+cursor = [1, 5]
+expect = """
+let pool_size = 8;
+pool_size
+let timeout = 30;
+"""
+par = 'yiw : "put" <CR>'
+
+[[rep]]
+goal = "Put the line `// TODO: check` below each of the three functions, from one ready-made copy in a register."
+start = """
+fn load() {}
+
+fn parse() {}
+
+fn save() {}
+"""
+cursor = [1, 1]
+expect = """
+fn load() {}
+// TODO: check
+
+fn parse() {}
+// TODO: check
+
+fn save() {}
+// TODO: check
+"""
+par = ": \"let @a='// TODO: check'\" <CR> : \"5put a\" <CR> : \"3put a\" <CR> : \"1put a\" <CR>"
+
+[[rep]]
+goal = "Delete the `debug` line and the `cache` line and put both back at the end of the file, `debug` first. Keep the first delete safe in register a."
+start = """
+level = info
+debug = true
+cache = off
+mode = fast
+"""
+cursor = [2, 1]
+expect = """
+level = info
+mode = fast
+debug = true
+cache = off
+"""
+par = 'dd : "let @a=@@" <CR> dd G \\"ap p'
+
+[[rep]]
+goal = "Add the shebang `#!/bin/sh` above the first line, with a register and an address."
+start = """
+set -e
+cd build
+make test
+"""
+cursor = [3, 1]
+expect = """
+#!/bin/sh
+set -e
+cd build
+make test
+"""
+par = ": \"let @a='#!/bin/sh'\" <CR> : \"0put a\" <CR>"
+
+[[rep]]
+goal = "Copy the word `env` onto a line of its own above the `std::fs` line."
+start = """
+use std::io;
+use std::fs;
+use std::env;
+"""
+cursor = [3, 10]
+expect = """
+use std::io;
+env
+use std::fs;
+use std::env;
+"""
+par = 'yiw k : "put!" <CR>'

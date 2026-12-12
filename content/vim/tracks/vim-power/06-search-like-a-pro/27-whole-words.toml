@@ -1,0 +1,150 @@
+id = "vim-power/27"
+title = "Whole words and the last pattern"
+kind = "learn"
+new_keys = ["\\<", "\\>", ":s//new/"]
+guided = 3
+why = """
+`\\<` matches the start of a word and `\\>` its end, so `\\<get` finds `getUser` but not `budget`, and `Id\\>` finds `UserId` but not `Identity`. `*` is a search for `\\<word\\>`, and an empty pattern in `:s` means the last search pattern: `*` then `:%s//new/g` renames every whole word without spelling it out. A `/` search with the atoms goes straight to the whole word, where a plain one stops on `valid`, `width` and `ident` first.
+"""
+
+[[rep]]
+goal = "Rename every function that starts with `get` to start with `fetch`; `budget` and `target` stay."
+start = """
+const user = getUser(id);
+const team = getTeam(user.teamId);
+const budget = getBudget(team);
+let target = budget.target;
+log(getUser, getTeam, target);
+"""
+cursor = [1, 1]
+expect = """
+const user = fetchUser(id);
+const team = fetchTeam(user.teamId);
+const budget = fetchBudget(team);
+let target = budget.target;
+log(fetchUser, fetchTeam, target);
+"""
+par = ": \"%s/\\\\<get/fetch/g\" <CR>"
+
+[[rep]]
+goal = "Make every name that ends in `Id` end in `ID` instead; `Identity` and `Idle` stay."
+start = """
+type Session struct {
+    UserId   string
+    TeamId   string
+    Identity string
+    Idle     bool
+}
+
+func (s Session) Key() string {
+    return s.UserId + ":" + s.TeamId
+}
+"""
+cursor = [1, 1]
+expect = """
+type Session struct {
+    UserID   string
+    TeamID   string
+    Identity string
+    Idle     bool
+}
+
+func (s Session) Key() string {
+    return s.UserID + ":" + s.TeamID
+}
+"""
+par = ": \"%s/Id\\\\>/ID/g\" <CR>"
+
+[[rep]]
+goal = "Drop the unit from every name that ends in `_ms`; `_msg` stays."
+start = """
+timeout_ms = 500
+retry_ms = 250
+error_msg = "gave up"
+for attempt in range(3):
+    sleep(retry_ms)
+    log(error_msg, timeout_ms)
+"""
+cursor = [1, 1]
+expect = """
+timeout = 500
+retry = 250
+error_msg = "gave up"
+for attempt in range(3):
+    sleep(retry)
+    log(error_msg, timeout)
+"""
+par = ": \"%s/_ms\\\\>//g\" <CR>"
+
+[[rep]]
+goal = "Rename `i` to `idx` everywhere, whole words only."
+start = """
+fn find(items: &[Item], key: &str) -> Option<usize> {
+    for i in 0..items.len() {
+        if items[i].key == key {
+            return Some(i);
+        }
+    }
+    None
+}
+"""
+cursor = [2, 9]
+expect = """
+fn find(items: &[Item], key: &str) -> Option<usize> {
+    for idx in 0..items.len() {
+        if items[idx].key == key {
+            return Some(idx);
+        }
+    }
+    None
+}
+"""
+par = '* : "%s//idx/g" <CR>'
+
+[[rep]]
+goal = "Rename `acc` to `state` everywhere in the file."
+start = """
+function reduce(list, fn, init) {
+    let acc = init;
+    for (const item of list) {
+        acc = fn(acc, item);
+    }
+    return acc;
+}
+"""
+cursor = [2, 9]
+expect = """
+function reduce(list, fn, init) {
+    let state = init;
+    for (const item of list) {
+        state = fn(state, item);
+    }
+    return state;
+}
+"""
+par = '* : "%s//state/g" <CR>'
+
+[[rep]]
+goal = "Go to the word `id`; the longer words that contain it come first."
+start = """
+def check(valid, width):
+    ident = valid and width
+    if not ident:
+        return None
+    hid = lookup(ident)
+    return hid, id(hid)
+"""
+cursor = [1, 1]
+target = [6, 17]
+par = "/ \"\\\\<id\\\\>\" <CR>"
+
+[[rep]]
+goal = "Go to the word `it` in the last line."
+start = """
+// split the item list on every comma
+// the first part is the title
+// keep it as is, but trim it
+"""
+cursor = [1, 1]
+target = [3, 9]
+par = "/ \"\\\\<it\\\\>\" <CR>"

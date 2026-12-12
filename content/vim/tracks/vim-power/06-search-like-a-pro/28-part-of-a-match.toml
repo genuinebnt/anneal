@@ -1,0 +1,149 @@
+id = "vim-power/28"
+title = "Part of a match"
+kind = "learn"
+new_keys = ["\\zs", "\\ze", "\\v"]
+guided = 3
+why = """
+`\\zs` and `\\ze` mark which part of a match counts: the text before `\\zs` and after `\\ze` must be there but is not touched, so `:%s/version = "\\zs[^"]*/2.0/` changes only the value, and `\\<log\\ze(` finds `log` only when a `(` follows. In a `/` search, `gn` selects just that part. `\\v` ("very magic") at the start of a pattern makes `( ) | + ? { } < >` special without a backslash, so `\\v<(WARN|ERROR)>` reads like the regular expressions of other tools.
+"""
+
+[[rep]]
+goal = "Set every `version` to `2.0.0`, keeping the rest of each line."
+start = """
+[package]
+name = "api"
+version = "0.4.1"
+
+[dependencies.core]
+version = "0.4.1"
+
+[dependencies.cli]
+version = "0.3.9"
+"""
+cursor = [1, 1]
+expect = """
+[package]
+name = "api"
+version = "2.0.0"
+
+[dependencies.core]
+version = "2.0.0"
+
+[dependencies.cli]
+version = "2.0.0"
+"""
+par = ": \"%s/version = \\\"\\\\zs[^\\\"]*/2.0.0/\" <CR>"
+
+[[rep]]
+goal = "Point `dev` and `staging` at `localhost`; `prod` keeps its host."
+start = """
+[dev]
+host = "10.0.0.5"
+port = 5432
+
+[staging]
+host = "10.0.0.9"
+port = 5432
+
+[prod]
+host = "10.0.1.2"
+port = 5432
+"""
+cursor = [1, 1]
+expect = """
+[dev]
+host = "localhost"
+port = 5432
+
+[staging]
+host = "localhost"
+port = 5432
+
+[prod]
+host = "10.0.1.2"
+port = 5432
+"""
+par = "/ \"host = \\\"\\\\zs[0-9.]\\\\+\" <CR> cgn \"localhost\" <Esc> ."
+
+[[rep]]
+goal = "Make each `GET` route a `POST` route; leave the paths alone."
+start = """
+app.get("/users", listUsers);
+app.get("/users/:id", showUser);
+app.get("/teams", listTeams);
+app.delete("/users/:id", removeUser);
+"""
+cursor = [1, 1]
+expect = """
+app.post("/users", listUsers);
+app.post("/users/:id", showUser);
+app.post("/teams", listTeams);
+app.delete("/users/:id", removeUser);
+"""
+par = ": \"%s/app\\\\.\\\\zsget/post/\" <CR>"
+
+[[rep]]
+goal = "Rename the calls to `log` to `trace`; the variable `log` stays."
+start = """
+log = logging.getLogger(__name__)
+log("start")
+if verbose:
+    log("details", extra=log)
+log("done")
+"""
+cursor = [1, 1]
+expect = """
+log = logging.getLogger(__name__)
+trace("start")
+if verbose:
+    trace("details", extra=log)
+trace("done")
+"""
+par = ": \"%s/\\\\<log\\\\ze(/trace/\" <CR>"
+
+[[rep]]
+goal = "Make every version in the file a 2.y.z, keeping the minor and patch numbers."
+start = """
+FROM node:18.4.1
+RUN curl -sL https://dl.example.com/tool-18.4.1.tgz | tar xz
+LABEL tool=18.4.1 base=3.19.0
+"""
+cursor = [1, 1]
+expect = """
+FROM node:2.4.1
+RUN curl -sL https://dl.example.com/tool-2.4.1.tgz | tar xz
+LABEL tool=2.4.1 base=2.19.0
+"""
+par = ": \"%s/\\\\d\\\\+\\\\ze\\\\.\\\\d\\\\+\\\\.\\\\d\\\\+/2/g\" <CR>"
+
+[[rep]]
+goal = "Turn every `WARN` and `ERROR` level into `ALERT`."
+start = """
+2026-01-04 10:02 INFO start
+2026-01-04 10:02 WARN slow disk
+2026-01-04 10:03 ERROR lost peer
+2026-01-04 10:03 INFO retry
+2026-01-04 10:04 ERROR gave up, WARNING left
+"""
+cursor = [1, 1]
+expect = """
+2026-01-04 10:02 INFO start
+2026-01-04 10:02 ALERT slow disk
+2026-01-04 10:03 ALERT lost peer
+2026-01-04 10:03 INFO retry
+2026-01-04 10:04 ALERT gave up, WARNING left
+"""
+par = ": \"%s/\\\\v<(WARN|ERROR)>/ALERT/\" <CR>"
+
+[[rep]]
+goal = "Mask every phone number as `XXX-XXXX`."
+start = """
+call 555-0142 or 555-0199 after nine
+fax 555-0100, order 20-4471
+"""
+cursor = [1, 1]
+expect = """
+call XXX-XXXX or XXX-XXXX after nine
+fax XXX-XXXX, order 20-4471
+"""
+par = ": \"%s/\\\\v\\\\d{3}-\\\\d{4}/XXX-XXXX/g\" <CR>"

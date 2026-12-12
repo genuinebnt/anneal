@@ -1,0 +1,103 @@
+id = "vim-power/35"
+title = "Test: substitute with expressions"
+kind = "test"
+new_keys = []
+why = """
+Every pattern from this section, no hints. Three stars or more marks the section as done.
+"""
+
+[[rep]]
+goal = "Move lines 1 and 3 to `1.5`; the other images stay on `1.4`."
+start = """
+image: app:1.4
+image: db:1.4
+image: cache:1.4
+image: queue:1.4
+"""
+cursor = [1, 1]
+expect = """
+image: app:1.5
+image: db:1.4
+image: cache:1.5
+image: queue:1.4
+"""
+par = ': "s/1.4/1.5/" <CR> j j &'
+
+[[rep]]
+goal = "Use dashes in the clock part of each line, its first two colons; the message keeps its colon."
+start = """
+10:30:15 INFO: server started
+10:30:42 WARN: slow query: 2.1s
+10:31:07 INFO: client connected
+"""
+cursor = [1, 1]
+expect = """
+10-30-15 INFO: server started
+10-30-42 WARN: slow query: 2.1s
+10-31-07 INFO: client connected
+"""
+par = ': "%s/:/-/" <CR> g&'
+
+[[rep]]
+goal = "Start each task with its line number in brackets, like `[3]`."
+start = """
+write the parser
+add the tests
+document the flags
+tag the release
+"""
+cursor = [1, 1]
+expect = """
+[1] write the parser
+[2] add the tests
+[3] document the flags
+[4] tag the release
+"""
+par = ": \"%s/^/\\\\='[' . line('.') . '] '/\" <CR>"
+
+[[rep]]
+goal = "Pad the user numbers to four digits."
+start = """
+grant read to user_42
+grant read to user_7
+grant write to user_1031
+"""
+cursor = [1, 1]
+expect = """
+grant read to user_0042
+grant read to user_0007
+grant write to user_1031
+"""
+par = ": \"%s/\\\\d\\\\+/\\\\=printf('%04d', submatch(0))/\" <CR>"
+
+[[rep]]
+goal = "Write the keys as camelCase."
+start = """
+{
+  "max_retry_count": 3,
+  "base_delay_ms": 250,
+  "on_first_error": "log"
+}
+"""
+cursor = [1, 1]
+expect = """
+{
+  "maxRetryCount": 3,
+  "baseDelayMs": 250,
+  "onFirstError": "log"
+}
+"""
+par = ": \"%s/_\\\\(\\\\w\\\\)/\\\\u\\\\1/g\" <CR>"
+
+[[rep]]
+goal = "Put every function name in backticks, and nothing else."
+start = """
+Call load(path) first, then save(rows) and close(file).
+Skip load(path) when the cache is warm.
+"""
+cursor = [1, 1]
+expect = """
+Call `load`(path) first, then `save`(rows) and `close`(file).
+Skip `load`(path) when the cache is warm.
+"""
+par = ": \"%s/\\\\<\\\\w\\\\+\\\\ze(/`&`/g\" <CR>"

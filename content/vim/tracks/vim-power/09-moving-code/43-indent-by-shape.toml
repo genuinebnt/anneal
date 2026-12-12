@@ -1,0 +1,240 @@
+id = "vim-power/43"
+title = "Indent by shape"
+kind = "learn"
+new_keys = ["==", "=ip", "=i{", "=a{", "gg=G", "{n}=="]
+guided = 2
+why = """
+`=` re-indents the way a C programmer would: from the braces. `==` fixes one line, `3==` three, `=ip` a paragraph, `=i{` the inside of a
+block, `=a{` the block with its braces, `gg=G` the whole file. It indents by `shiftwidth`, so every rep first sets four spaces with
+`:setl sw=4 et`. With no filetype indent rules Vim falls back on this C-style indent, which is right for Rust, C, Java and
+JavaScript with semicolons and wrong for Python or Go. Wrap lines in a new block, then `=a{` indents them for you.
+"""
+
+[[rep]]
+goal = "The pasted function lost all its indent. Let Vim put it back, whole."
+start = """
+fn parse_pair(s: &str) -> Option<(&str, &str)> {
+let mut it = s.splitn(2, '=');
+let k = it.next()?;
+let v = it.next()?;
+if k.is_empty() {
+return None;
+}
+Some((k.trim(), v.trim()))
+}
+"""
+cursor = [1, 1]
+expect = """
+fn parse_pair(s: &str) -> Option<(&str, &str)> {
+    let mut it = s.splitn(2, '=');
+    let k = it.next()?;
+    let v = it.next()?;
+    if k.is_empty() {
+        return None;
+    }
+    Some((k.trim(), v.trim()))
+}
+"""
+par = ': "setl sw=4 et" <CR> gg=G'
+
+[[rep]]
+goal = "Re-indent just the lines inside the `for` loop's braces."
+start = """
+export function groupBy<T>(rows: T[], key: (r: T) => string) {
+    const out: Record<string, T[]> = {};
+    for (const row of rows) {
+const k = key(row);
+if (!out[k]) {
+out[k] = [];
+}
+out[k].push(row);
+    }
+    return out;
+}
+"""
+cursor = [4, 1]
+expect = """
+export function groupBy<T>(rows: T[], key: (r: T) => string) {
+    const out: Record<string, T[]> = {};
+    for (const row of rows) {
+        const k = key(row);
+        if (!out[k]) {
+            out[k] = [];
+        }
+        out[k].push(row);
+    }
+    return out;
+}
+"""
+par = ': "setl sw=4 et" <CR> =i{'
+
+[[rep]]
+goal = "The first `if` block, from its `if` line to its closing brace, lost its indent. Fix only that."
+start = """
+static int parse_port(const char *s, int *out) {
+    char *end;
+    long v = strtol(s, &end, 10);
+if (*end != 0 || end == s) {
+errno = EINVAL;
+return -1;
+}
+    if (v < 1 || v > 65535) {
+        errno = ERANGE;
+        return -1;
+    }
+    *out = (int)v;
+    return 0;
+}
+"""
+cursor = [5, 1]
+expect = """
+static int parse_port(const char *s, int *out) {
+    char *end;
+    long v = strtol(s, &end, 10);
+    if (*end != 0 || end == s) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (v < 1 || v > 65535) {
+        errno = ERANGE;
+        return -1;
+    }
+    *out = (int)v;
+    return 0;
+}
+"""
+par = ': "setl sw=4 et" <CR> =a{'
+
+[[rep]]
+goal = "Fix the indent of this one line."
+start = """
+fn parse_pair(s: &str) -> Option<(&str, &str)> {
+    let mut it = s.splitn(2, '=');
+    let k = it.next()?;
+    let v = it.next()?;
+    if k.is_empty() {
+        return None;
+    }
+            Some((k.trim(), v.trim()))
+}
+"""
+cursor = [8, 1]
+expect = """
+fn parse_pair(s: &str) -> Option<(&str, &str)> {
+    let mut it = s.splitn(2, '=');
+    let k = it.next()?;
+    let v = it.next()?;
+    if k.is_empty() {
+        return None;
+    }
+    Some((k.trim(), v.trim()))
+}
+"""
+par = ': "setl sw=4 et" <CR> =='
+
+[[rep]]
+goal = "The `call` method was pasted flat. Fix that method and nothing else (it is one paragraph)."
+start = """
+public final class Retry {
+    private final int max;
+
+    Retry(int max) {
+        this.max = max;
+    }
+
+    <T> T call(Supplier<T> job) throws Exception {
+for (int i = 1; ; i++) {
+try {
+return job.get();
+} catch (Exception e) {
+if (i >= max) {
+throw e;
+}
+}
+}
+}
+}
+"""
+cursor = [9, 1]
+expect = """
+public final class Retry {
+    private final int max;
+
+    Retry(int max) {
+        this.max = max;
+    }
+
+    <T> T call(Supplier<T> job) throws Exception {
+        for (int i = 1; ; i++) {
+            try {
+                return job.get();
+            } catch (Exception e) {
+                if (i >= max) {
+                    throw e;
+                }
+            }
+        }
+    }
+}
+"""
+par = ': "setl sw=4 et" <CR> =ip'
+
+[[rep]]
+goal = "Re-indent this line and the 2 below it."
+start = """
+static int parse_port(const char *s, int *out) {
+    char *end;
+    long v = strtol(s, &end, 10);
+    if (*end != 0 || end == s) {
+        errno = EINVAL;
+        return -1;
+    }
+  if (v < 1 || v > 65535) {
+  errno = ERANGE;
+  return -1;
+    }
+    *out = (int)v;
+    return 0;
+}
+"""
+cursor = [8, 1]
+expect = """
+static int parse_port(const char *s, int *out) {
+    char *end;
+    long v = strtol(s, &end, 10);
+    if (*end != 0 || end == s) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (v < 1 || v > 65535) {
+        errno = ERANGE;
+        return -1;
+    }
+    *out = (int)v;
+    return 0;
+}
+"""
+par = ': "setl sw=4 et" <CR> 3=='
+
+[[rep]]
+goal = "Wrap the `write_all` and `clear` lines in `if n > 0 { ... }`, the new lines and the indent included."
+start = """
+fn flush(&mut self) -> io::Result<()> {
+    let n = self.buf.len();
+    self.out.write_all(&self.buf)?;
+    self.buf.clear();
+    Ok(())
+}
+"""
+cursor = [2, 1]
+expect = """
+fn flush(&mut self) -> io::Result<()> {
+    let n = self.buf.len();
+    if n > 0 {
+        self.out.write_all(&self.buf)?;
+        self.buf.clear();
+    }
+    Ok(())
+}
+"""
+par = ': "setl sw=4 et" <CR> j O "if n > 0 {" <Esc> j j o "}" <Esc> =a{'

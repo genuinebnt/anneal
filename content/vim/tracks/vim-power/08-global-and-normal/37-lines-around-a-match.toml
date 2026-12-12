@@ -1,0 +1,151 @@
+id = "vim-power/37"
+title = "Lines around a match"
+kind = "learn"
+new_keys = [":g/pat/,+1d", ":g/pat/-1j", ":g/pat/+1d", ":g/a/,/b/d"]
+guided = 3
+why = """
+Inside `:g` an address is relative to the matching line: `,+1d` deletes the line and the one below, `.,+2d` the line and two more, `+1d` only the line below and `-1j` joins the line to the one above it. An address can be a pattern too: `:g/^BEGIN/,/^END/d` deletes every block from its first marker to its last. The commands run one match at a time, so each sees the text as the earlier ones left it.
+"""
+
+[[rep]]
+goal = "Delete every `# debug` comment together with the line under it."
+start = """
+def run(job):
+    # debug: dump the job
+    print(job)
+    result = job.start()
+    # debug: dump the result
+    print(result)
+    return result
+"""
+cursor = [1, 1]
+expect = """
+def run(job):
+    result = job.start()
+    return result
+"""
+par = ': "g/debug/,+1d" <CR>'
+
+[[rep]]
+goal = "Delete every `TODO` box with the two lines under it."
+start = """
+# Release notes
+
+TODO: write the summary
+the summary goes here
+and here
+
+Fixed
+- the parser no longer panics
+
+TODO: credit the reviewers
+names go here
+and here
+
+Thanks to everyone.
+"""
+cursor = [1, 1]
+expect = """
+# Release notes
+
+
+Fixed
+- the parser no longer panics
+
+
+Thanks to everyone.
+"""
+par = ': "g/TODO/,+2d" <CR>'
+
+[[rep]]
+goal = "Put each opening brace on the line of its signature."
+start = """
+fn parse(s: &str) -> u8
+{
+    s.len() as u8
+}
+
+fn emit(n: u8)
+{
+    println!("{}", n);
+}
+"""
+cursor = [1, 1]
+expect = """
+fn parse(s: &str) -> u8 {
+    s.len() as u8
+}
+
+fn emit(n: u8) {
+    println!("{}", n);
+}
+"""
+par = ': "g/^{$/-1j" <CR>'
+
+[[rep]]
+goal = "Put every `AND` condition on the line above it."
+start = """
+SELECT id FROM users
+WHERE active
+AND plan = 'pro'
+AND age > 18;
+
+SELECT id FROM teams
+WHERE open
+AND size > 3;
+"""
+cursor = [1, 1]
+expect = """
+SELECT id FROM users
+WHERE active AND plan = 'pro' AND age > 18;
+
+SELECT id FROM teams
+WHERE open AND size > 3;
+"""
+par = ': "g/^AND/-1j" <CR>'
+
+[[rep]]
+goal = "Delete the empty line under every `--` heading."
+start = """
+-- users
+
+SELECT id, name FROM users;
+-- teams
+
+SELECT id FROM teams;
+-- orgs
+
+SELECT id FROM orgs;
+"""
+cursor = [1, 1]
+expect = """
+-- users
+SELECT id, name FROM users;
+-- teams
+SELECT id FROM teams;
+-- orgs
+SELECT id FROM orgs;
+"""
+par = ': "g/^--/+1d" <CR>'
+
+[[rep]]
+goal = "Remove every `BEGIN` ... `END` block, its markers too."
+start = """
+setup
+BEGIN generated
+a = 1
+b = 2
+END generated
+run
+BEGIN generated
+c = 3
+END generated
+teardown
+"""
+cursor = [1, 1]
+expect = """
+setup
+run
+teardown
+"""
+par = ': "g/^BEGIN/,/^END/d" <CR>'

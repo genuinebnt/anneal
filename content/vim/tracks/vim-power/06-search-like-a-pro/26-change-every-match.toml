@@ -1,0 +1,150 @@
+id = "vim-power/26"
+title = "Change every match, one dot at a time"
+kind = "learn"
+new_keys = ["cgn", "dgn", "gn"]
+guided = 3
+why = """
+`gn` selects the next match of the last search, so `cgn` changes it, `dgn` deletes it and `gUgn` upper-cases it, and `.` repeats that on the next match with no `n` in between. `*` `cgn` `new` `Esc` and then a `.` per match renames a word everywhere, and you stay in charge: stop pressing `.` when the rest should stay, or press `n` to step over one match you want to keep. `*` jumps to the next occurrence, so `N` steps back onto the one you started on; a typed search, `/pat` `Enter`, works the same and lets the pattern be more than a word.
+"""
+
+[[rep]]
+goal = "Rename `acc` to `total` everywhere in the function."
+start = """
+fn mean(xs: &[f64]) -> f64 {
+    let mut acc = 0.0;
+    for x in xs {
+        acc += x;
+    }
+    let avg = acc / xs.len() as f64;
+    println!("sum so far: {}", acc);
+    avg
+}
+"""
+cursor = [2, 13]
+expect = """
+fn mean(xs: &[f64]) -> f64 {
+    let mut total = 0.0;
+    for x in xs {
+        total += x;
+    }
+    let avg = total / xs.len() as f64;
+    println!("sum so far: {}", total);
+    avg
+}
+"""
+par = '* cgn "total" <Esc> . . .'
+
+[[rep]]
+goal = "Remove every `await` (the helpers are synchronous now)."
+start = """
+const user = await loadUser(id);
+const teams = await loadTeams(user.orgId);
+const prefs = await loadPrefs(user.id);
+await audit.record("open", user.id);
+render(user, teams, prefs);
+"""
+cursor = [1, 1]
+expect = """
+const user = loadUser(id);
+const teams = loadTeams(user.orgId);
+const prefs = loadPrefs(user.id);
+audit.record("open", user.id);
+render(user, teams, prefs);
+"""
+par = '/ "await " <CR> dgn . . .'
+
+[[rep]]
+goal = "Bump `serde`, `tokio`, `anyhow` and `regex` to `1.1`; the dev-dependency stays."
+start = """
+[dependencies]
+serde = "1.0"
+tokio = "1.0"
+anyhow = "1.0"
+regex = "1.0"
+
+[dev-dependencies]
+criterion = "1.0"
+"""
+cursor = [1, 1]
+expect = """
+[dependencies]
+serde = "1.1"
+tokio = "1.1"
+anyhow = "1.1"
+regex = "1.1"
+
+[dev-dependencies]
+criterion = "1.0"
+"""
+par = '/ "1.0" <CR> cgn "1.1" <Esc> . . .'
+
+[[rep]]
+goal = "Rename the loop variable `row` to `r` in `load` only; `dump` keeps its own `row`."
+start = """
+def load(path):
+    rows = read(path)
+    for row in rows:
+        row.id = int(row.id)
+    return rows
+
+
+def dump(path, rows):
+    for row in rows:
+        write(path, row)
+"""
+cursor = [3, 9]
+expect = """
+def load(path):
+    rows = read(path)
+    for r in rows:
+        r.id = int(r.id)
+    return rows
+
+
+def dump(path, rows):
+    for row in rows:
+        write(path, row)
+"""
+par = '* N cgn "r" <Esc> . .'
+
+[[rep]]
+goal = "Rename the variable `user` to `u`, but leave the words inside the log strings alone."
+start = """
+user = get_user(uid)
+log.info("user %s loaded", user.id)
+if user.banned:
+    log.warning("user %s is banned", user.id)
+    return None
+return user
+"""
+cursor = [1, 1]
+expect = """
+u = get_user(uid)
+log.info("user %s loaded", u.id)
+if u.banned:
+    log.warning("user %s is banned", u.id)
+    return None
+return u
+"""
+par = '* N cgn "u" <Esc> n n . . n n . .'
+
+[[rep]]
+goal = "Make every `todo` marker upper case."
+start = """
+# todo: handle the empty case
+def split(items, n):
+    # todo: check n > 0
+    size = len(items) // n
+    # todo: spread the remainder
+    return [items[i:i + size] for i in range(0, len(items), size)]
+"""
+cursor = [1, 1]
+expect = """
+# TODO: handle the empty case
+def split(items, n):
+    # TODO: check n > 0
+    size = len(items) // n
+    # TODO: spread the remainder
+    return [items[i:i + size] for i in range(0, len(items), size)]
+"""
+par = '/ "todo" <CR> gUgn . .'

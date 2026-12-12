@@ -1,0 +1,86 @@
+id = "vim-power/53"
+title = "Swap and replace"
+kind = "learn"
+new_keys = ["viwp", "viw\"0p"]
+guided = 2
+why = """
+Visual `p` puts the register over the selection, and the text it replaced goes into the unnamed register. That makes a swap:
+`yiw`, select the other word with `viwp` (it now holds the first word, and the register holds the second), go back and `viwp`
+again. The yank is still in `"0`, so a second place that must get the same word needs `viw"0p`. `xp` and `ddp` swap letters and lines.
+"""
+config_note = "In your LazyVim, `p` and `P` go through yanky; after a put, `[y` and `]y` cycle the yank history."
+
+[[rep]]
+goal = "Swap the two arguments, `host` and `port`."
+start = """
+let conn = connect(host, port, 30);
+"""
+cursor = [1, 20]
+expect = """
+let conn = connect(port, host, 30);
+"""
+par = 'yiw 2w viwp 3b viwp'
+
+[[rep]]
+goal = "Replace both `TODO` words with `done`, the first word of the file."
+start = """
+done
+status: TODO
+owner: anna
+notes: TODO
+"""
+cursor = [1, 1]
+expect = """
+done
+status: done
+owner: anna
+notes: done
+"""
+par = 'yiw / "TODO" <CR> viwp n viw\\"0p'
+
+[[rep]]
+goal = "Swap the two field names, `left` and `right`."
+start = """
+struct Span {
+    left: u32,
+    right: u32,
+}
+"""
+cursor = [2, 5]
+expect = """
+struct Span {
+    right: u32,
+    left: u32,
+}
+"""
+par = 'yiw j viwp k viwp'
+
+[[rep]]
+goal = "Make `timeout` 30 as `retries` is, and note the old value after it as `# was 15`."
+start = """
+timeout = 15
+retries = 30
+"""
+cursor = [2, 11]
+expect = """
+timeout = 30 # was 15
+retries = 30
+"""
+par = 'yiw k viwp $ a " # was " <Esc> p'
+
+[[rep]]
+goal = "Fix both mistakes: the swapped letters in `mian`, and `base` must be defined before `total` uses it."
+start = """
+fn mian() {
+    let total = base + tip;
+    let base = 100;
+}
+"""
+cursor = [1, 5]
+expect = """
+fn main() {
+    let base = 100;
+    let total = base + tip;
+}
+"""
+par = 'xp j ddp'

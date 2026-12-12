@@ -1,0 +1,129 @@
+id = "vim-power/33"
+title = "Functions and counters"
+kind = "learn"
+new_keys = ["toupper()", "printf()", ":let i=0"]
+guided = 3
+why = """
+Every Vim function works in the replacement: `toupper(submatch(0))` upper-cases the match, `printf('%03d', submatch(0))` pads a number to three digits and `printf('%.2f', submatch(0) * 0.01)` turns cents into euros. A counter is a variable the expression bumps: `:let i=0 | %s/ID/\\=execute('let i+=1') . i/` numbers the matches 1, 2, 3 in order, and with `:g/pat/s/…/` only the lines that match are counted. A `/` inside the expression would end the replacement, so multiply by `0.01` instead of dividing by 100.
+"""
+
+[[rep]]
+goal = "Upper-case the name of every constant."
+start = """
+const retry_limit = 3;
+const base_delay = 250;
+let attempt = 0;
+const max_backoff = 8000;
+"""
+cursor = [1, 1]
+expect = """
+const RETRY_LIMIT = 3;
+const BASE_DELAY = 250;
+let attempt = 0;
+const MAX_BACKOFF = 8000;
+"""
+par = ": \"%s/const \\\\zs\\\\w\\\\+/\\\\=toupper(submatch(0))/\" <CR>"
+
+[[rep]]
+goal = "Pad the frame numbers to three digits."
+start = """
+ffmpeg -i frame_7.png -o out_7.mkv
+ffmpeg -i frame_12.png -o out_12.mkv
+ffmpeg -i frame_103.png -o out_103.mkv
+"""
+cursor = [1, 1]
+expect = """
+ffmpeg -i frame_007.png -o out_007.mkv
+ffmpeg -i frame_012.png -o out_012.mkv
+ffmpeg -i frame_103.png -o out_103.mkv
+"""
+par = ": \"%s/\\\\d\\\\+/\\\\=printf('%03d', submatch(0))/g\" <CR>"
+
+[[rep]]
+goal = "Pad every single-digit number to two digits."
+start = """
+slots = [9:5, 10:30, 8:0, 12:45]
+backup = 3:7
+"""
+cursor = [1, 1]
+expect = """
+slots = [09:05, 10:30, 08:00, 12:45]
+backup = 03:07
+"""
+par = ": \"%s/\\\\<\\\\d\\\\>/\\\\=printf('%02d', submatch(0))/g\" <CR>"
+
+[[rep]]
+goal = "Show the prices in euros: 450 cents is `4.50`."
+start = """
+coffee 450
+bagel 275
+juice 1999
+tea 80
+"""
+cursor = [1, 1]
+expect = """
+coffee 4.50
+bagel 2.75
+juice 19.99
+tea 0.80
+"""
+par = ": \"%s/\\\\d\\\\+/\\\\=printf('%.2f', submatch(0) * 0.01)/\" <CR>"
+
+[[rep]]
+goal = "Give every `ID` placeholder the next number, starting at 101."
+start = """
+INSERT INTO users VALUES (ID, 'ann', 'free');
+INSERT INTO users VALUES (ID, 'bob', 'pro');
+INSERT INTO users VALUES (ID, 'cyd', 'free');
+INSERT INTO users VALUES (ID, 'dee', 'team');
+"""
+cursor = [1, 1]
+expect = """
+INSERT INTO users VALUES (101, 'ann', 'free');
+INSERT INTO users VALUES (102, 'bob', 'pro');
+INSERT INTO users VALUES (103, 'cyd', 'free');
+INSERT INTO users VALUES (104, 'dee', 'team');
+"""
+par = ": \"let i=100 | %s/ID/\\\\=execute('let i+=1') . i/\" <CR>"
+
+[[rep]]
+goal = "Number every bullet in the file in order, `1.`, `2.`, `3.`, and so on; the other lines stay."
+start = """
+Steps to ship:
+- tag the release
+- build the images
+- run the smoke tests
+
+Afterwards:
+- post the notes
+"""
+cursor = [1, 1]
+expect = """
+Steps to ship:
+1. tag the release
+2. build the images
+3. run the smoke tests
+
+Afterwards:
+4. post the notes
+"""
+par = ": \"let i=0 | g/^- /s/-/\\\\=execute('let i+=1') . i . '.'/\" <CR>"
+
+[[rep]]
+goal = "Put its own line number first in every `log(` call."
+start = """
+log("start")
+work()
+log("middle")
+work()
+log("end")
+"""
+cursor = [1, 1]
+expect = """
+log(1, "start")
+work()
+log(3, "middle")
+work()
+log(5, "end")
+"""
+par = ": \"g/log(/s//\\\\='log(' . line('.') . ', '/\" <CR>"

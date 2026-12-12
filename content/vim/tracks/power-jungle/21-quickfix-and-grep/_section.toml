@@ -1,0 +1,3 @@
+id = "21"
+title = 'Quickfix and grep'
+summary = 'Search every file with `:vimgrep`, then change every match with `:cdo` and `:cfdo`.'

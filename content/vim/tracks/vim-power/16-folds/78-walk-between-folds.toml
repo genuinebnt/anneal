@@ -1,0 +1,172 @@
+id = "vim-power/78"
+title = "Walk between folds"
+kind = "learn"
+new_keys = ["zj", "zk", "[z", "]z"]
+guided = 2
+why = """
+With `:setlocal foldmethod=indent` every indented block is a fold, and `zR` opens them all so you can walk the structure. `[z` jumps to the first line of the fold you are in, `]z` to its last (`2]z` to the one around it), `zj` to the start of the next fold and `zk` to the end of the one above.
+"""
+
+[[rep]]
+goal = "To the first line of this loop body."
+start = """
+def report(rows):
+    total = 0
+    for row in rows:
+        if row.skip:
+            log(row)
+            count += 1
+            continue
+        total += row.amount
+        total += row.fee
+    print(total)
+    return total
+
+def main():
+    rows = load()
+    report(rows)
+    done()
+"""
+cursor = [8, 9]
+target = [4, 1]
+par = ': "setl sw=4 fdm=indent" <CR> zR [z'
+
+[[rep]]
+goal = "To the last line of this `if` body."
+start = """
+def report(rows):
+    total = 0
+    for row in rows:
+        if row.skip:
+            log(row)
+            count += 1
+            continue
+        total += row.amount
+        total += row.fee
+    print(total)
+    return total
+
+def main():
+    rows = load()
+    report(rows)
+    done()
+"""
+cursor = [6, 13]
+target = [7, 1]
+par = ': "setl sw=4 fdm=indent" <CR> zR ]z'
+
+[[rep]]
+goal = "To the first line of the next block of indented code."
+start = """
+def report(rows):
+    total = 0
+    for row in rows:
+        if row.skip:
+            log(row)
+            count += 1
+            continue
+        total += row.amount
+        total += row.fee
+    print(total)
+    return total
+
+def main():
+    rows = load()
+    report(rows)
+    done()
+"""
+cursor = [2, 5]
+target = [4, 1]
+par = ': "setl sw=4 fdm=indent" <CR> zR zj'
+
+[[rep]]
+goal = "To the last line of the indented block above this function."
+start = """
+def report(rows):
+    total = 0
+    for row in rows:
+        if row.skip:
+            log(row)
+            count += 1
+            continue
+        total += row.amount
+        total += row.fee
+    print(total)
+    return total
+
+def main():
+    rows = load()
+    report(rows)
+    done()
+"""
+cursor = [14, 5]
+target = [11, 1]
+par = ': "setl sw=4 fdm=indent" <CR> zR zk'
+
+[[rep]]
+goal = "To the first line of this method body."
+start = """
+impl Pool {
+    fn acquire(&mut self) -> Conn {
+        if let Some(c) = self.free.pop() {
+            self.hits += 1;
+            return c;
+        }
+        self.misses += 1;
+        Conn::dial(&self.addr)
+    }
+
+    fn release(&mut self, c: Conn) {
+        self.free.push(c);
+        self.returned += 1;
+        self.notify.notify_one();
+    }
+}
+"""
+cursor = [14, 9]
+target = [12, 1]
+par = ': "setl sw=4 fdm=indent" <CR> zR [z'
+
+[[rep]]
+goal = "To the last line of the `acquire` method body."
+start = """
+impl Pool {
+    fn acquire(&mut self) -> Conn {
+        if let Some(c) = self.free.pop() {
+            self.hits += 1;
+            return c;
+        }
+        self.misses += 1;
+        Conn::dial(&self.addr)
+    }
+
+    fn release(&mut self, c: Conn) {
+        self.free.push(c);
+        self.returned += 1;
+        self.notify.notify_one();
+    }
+}
+"""
+cursor = [4, 13]
+target = [8, 1]
+par = ': "setl sw=4 fdm=indent" <CR> zR 2]z'
+
+[[rep]]
+goal = "To the last line of the `api` service."
+start = """
+services:
+  api:
+    image: anneal/api
+    ports:
+      - "8080:8080"
+    environment:
+      LOG_LEVEL: info
+      DATABASE_URL: postgres://db/anneal
+  db:
+    image: postgres:16
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+"""
+cursor = [6, 5]
+target = [8, 1]
+par = ': "setl sw=2 fdm=indent" <CR> zR ]z'

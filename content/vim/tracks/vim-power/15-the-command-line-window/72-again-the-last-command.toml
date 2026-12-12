@@ -1,0 +1,153 @@
+id = "vim-power/72"
+title = "Again, the last command"
+kind = "learn"
+new_keys = ["@:", "@@"]
+guided = 2
+why = """
+`@:` repeats the last command-line command, and `@@` repeats whatever `@` ran last, so after `@:` it runs the command again. Where `.` repeats a change made in Normal mode, `@:` repeats any `:` command: a substitute, a move, a copy. Run the command once, move to the next place, and tap `@:` or `@@`.
+"""
+
+[[rep]]
+goal = "Comment out the three `export AWS_` lines with `# `."
+start = """
+export APP_ENV=production
+export AWS_REGION=eu-west-1
+export LOG_LEVEL=info
+export PORT=8080
+export AWS_ACCESS_KEY_ID=AKIAEXAMPLE
+export WORKERS=4
+export DEBUG=0
+export AWS_SECRET_ACCESS_KEY=example
+export TZ=UTC
+"""
+cursor = [2, 1]
+expect = """
+export APP_ENV=production
+# export AWS_REGION=eu-west-1
+export LOG_LEVEL=info
+export PORT=8080
+# export AWS_ACCESS_KEY_ID=AKIAEXAMPLE
+export WORKERS=4
+export DEBUG=0
+# export AWS_SECRET_ACCESS_KEY=example
+export TZ=UTC
+"""
+par = ': "s/^/# /" <CR> 3j @: 3j @@'
+
+[[rep]]
+goal = "Rename `Step` to `Phase` in the three headings only, not in the text below them."
+start = """
+# Rollout
+
+## Step 1: prepare
+Run the checks.
+This step takes five minutes.
+## Step 2: migrate
+Step 2 is the risky one.
+Watch the logs.
+## Step 3: verify
+Compare the row counts after each step.
+"""
+cursor = [3, 1]
+expect = """
+# Rollout
+
+## Phase 1: prepare
+Run the checks.
+This step takes five minutes.
+## Phase 2: migrate
+Step 2 is the risky one.
+Watch the logs.
+## Phase 3: verify
+Compare the row counts after each step.
+"""
+par = ': "s/Step/Phase/" <CR> 3j @: 3j @@'
+
+[[rep]]
+goal = "Remove the `.clone()` from the three `render(` calls and nowhere else."
+start = """
+fn draw(frame: &mut Frame, app: &App) {
+    let title = app.title.clone();
+    let rows = app.rows.clone();
+    render(frame, title.clone());
+    let footer = app.footer.clone();
+    let notes = app.notes.clone();
+    render(frame, rows.clone());
+    render(frame, footer.clone());
+}
+"""
+cursor = [4, 1]
+expect = """
+fn draw(frame: &mut Frame, app: &App) {
+    let title = app.title.clone();
+    let rows = app.rows.clone();
+    render(frame, title);
+    let footer = app.footer.clone();
+    let notes = app.notes.clone();
+    render(frame, rows);
+    render(frame, footer);
+}
+"""
+par = ': "s/.clone()//" <CR> 3j @: j @@'
+
+[[rep]]
+goal = "Change `varchar(255)` to `text` on the `bio`, `notes` and `about` columns only."
+start = """
+CREATE TABLE profiles (
+    id bigint PRIMARY KEY,
+    name varchar(255) NOT NULL,
+    email varchar(255) NOT NULL,
+    bio varchar(255),
+    country char(2),
+    plan text NOT NULL,
+    notes varchar(255),
+    created_at timestamptz,
+    locale char(5),
+    about varchar(255)
+);
+"""
+cursor = [5, 1]
+expect = """
+CREATE TABLE profiles (
+    id bigint PRIMARY KEY,
+    name varchar(255) NOT NULL,
+    email varchar(255) NOT NULL,
+    bio text,
+    country char(2),
+    plan text NOT NULL,
+    notes text,
+    created_at timestamptz,
+    locale char(5),
+    about text
+);
+"""
+par = ': "s/varchar(255)/text/" <CR> 3j @: 3j @@'
+
+[[rep]]
+goal = "Turn on the `search`, `export` and `audit` flags."
+start = """
+[features]
+auth = true
+search = false
+billing = true
+reports = true
+export = false
+beta = true
+legal = true
+audit = false
+retry = true
+"""
+cursor = [3, 1]
+expect = """
+[features]
+auth = true
+search = true
+billing = true
+reports = true
+export = true
+beta = true
+legal = true
+audit = true
+retry = true
+"""
+par = ': "s/false/true/" <CR> 3j @: 3j @@'

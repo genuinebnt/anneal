@@ -1,0 +1,369 @@
+id = "vim-power/103"
+title = "Change every match"
+kind = "learn"
+new_keys = [":cdo s/old/new/ | update", ":cfdo %s/old/new/g | update", ":cdo d | update"]
+guided = 2
+why = """
+After a search, `:cdo {command}` runs the command at each match in turn (Neovim lists them as it goes, so press `<CR>` at its prompt), and `:cfdo {command}` runs it once in each file. `:cdo s/old/new/g | update` edits each matching line and saves its file as it goes; `:s` without `g` changes only the first match on a line, so add it when a line can match twice. `:cfdo %s/old/new/g | update` does a whole file at once, and any Ex command works: `:cdo d` deletes every matching line, in every file.
+"""
+
+[[rep]]
+goal = "Rename `parse_line` to `parse_record` everywhere in the Rust sources, and save the files."
+start = """
+mod import;
+mod parser;
+
+fn main() {
+    let rows = import::read("a,b");
+    println!("{} rows", rows.len());
+}
+"""
+cursor = [1, 1]
+file = "src/main.rs"
+par = ': "vimgrep /parse_line/ **/*.rs" <CR> : "cdo s/parse_line/parse_record/g | update" <CR> <CR>'
+
+[rep.files]
+"src/parser.rs" = """
+pub fn parse_line(line: &str) -> Option<Vec<&str>> {
+    if line.is_empty() {
+        return None;
+    }
+    Some(line.split(',').collect())
+}
+"""
+"src/import.rs" = """
+use crate::parser::parse_line;
+
+pub fn read(text: &str) -> Vec<Vec<&str>> {
+    text.lines().filter_map(parse_line).collect()
+}
+
+pub fn first(a: &str, b: &str) -> Option<Vec<&str>> {
+    parse_line(a).or(parse_line(b))
+}
+"""
+"tests/parse_test.rs" = """
+use widget::parser::parse_line;
+
+#[test]
+fn empty_line_is_none() {
+    assert!(parse_line("").is_none());
+}
+"""
+
+[rep.expect_files]
+"src/parser.rs" = """
+pub fn parse_record(line: &str) -> Option<Vec<&str>> {
+    if line.is_empty() {
+        return None;
+    }
+    Some(line.split(',').collect())
+}
+"""
+"src/import.rs" = """
+use crate::parser::parse_record;
+
+pub fn read(text: &str) -> Vec<Vec<&str>> {
+    text.lines().filter_map(parse_record).collect()
+}
+
+pub fn first(a: &str, b: &str) -> Option<Vec<&str>> {
+    parse_record(a).or(parse_record(b))
+}
+"""
+"tests/parse_test.rs" = """
+use widget::parser::parse_record;
+
+#[test]
+fn empty_line_is_none() {
+    assert!(parse_record("").is_none());
+}
+"""
+
+[[rep]]
+goal = "Replace every `.unwrap()` by `?` in the Rust sources, and save the files."
+start = """
+mod load;
+mod save;
+
+fn main() {
+    let lines = load::load("in.txt");
+    save::save("out.txt", &lines);
+    let n: usize = std::env::args().nth(1).unwrap().parse().unwrap();
+    println!("{n}");
+}
+"""
+cursor = [1, 1]
+file = "src/app.rs"
+expect = """
+mod load;
+mod save;
+
+fn main() {
+    let lines = load::load("in.txt");
+    save::save("out.txt", &lines);
+    let n: usize = std::env::args().nth(1)?.parse()?;
+    println!("{n}");
+}
+"""
+par = ': "vimgrep /unwrap()/ **/*.rs" <CR> : "cdo s/.unwrap()/?/g | update" <CR> <CR>'
+
+[rep.files]
+"src/load.rs" = """
+use std::fs;
+
+pub fn load(path: &str) -> Vec<String> {
+    let text = fs::read_to_string(path).unwrap();
+    text.lines().map(str::to_owned).collect()
+}
+
+pub fn first_line(path: &str) -> String {
+    load(path).into_iter().next().unwrap()
+}
+"""
+"src/save.rs" = """
+use std::fs;
+
+pub fn save(path: &str, lines: &[String]) {
+    fs::write(path, lines.join(",")).unwrap();
+}
+"""
+
+[rep.expect_files]
+"src/load.rs" = """
+use std::fs;
+
+pub fn load(path: &str) -> Vec<String> {
+    let text = fs::read_to_string(path)?;
+    text.lines().map(str::to_owned).collect()
+}
+
+pub fn first_line(path: &str) -> String {
+    load(path).into_iter().next()?
+}
+"""
+"src/save.rs" = """
+use std::fs;
+
+pub fn save(path: &str, lines: &[String]) {
+    fs::write(path, lines.join(","))?;
+}
+"""
+
+[[rep]]
+goal = "Replace every `print(` call by `log.info(` in the Python files, and save the files."
+start = """
+import sys
+
+from app.jobs import run_all
+
+
+def main(argv):
+    print("starting")
+    return run_all(argv[1:])
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
+"""
+cursor = [1, 1]
+file = "app/main.py"
+expect = """
+import sys
+
+from app.jobs import run_all
+
+
+def main(argv):
+    log.info("starting")
+    return run_all(argv[1:])
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
+"""
+par = ': "vimgrep /print(/ **/*.py" <CR> : "cdo s/print(/log.info(/ | update" <CR> <CR>'
+
+[rep.files]
+"app/jobs.py" = """
+def run_all(names):
+    results = []
+    for name in names:
+        print("running", name)
+        results.append(run(name))
+    return results
+"""
+"app/store.py" = """
+import json
+
+
+def save(path, data):
+    with open(path, "w") as f:
+        json.dump(data, f)
+    print("saved", path)
+"""
+"tests/test_store.py" = """
+from app.store import save
+
+
+def test_save(tmp_path):
+    save(tmp_path / "x.json", {"a": 1})
+    print(tmp_path)
+    assert (tmp_path / "x.json").exists()
+"""
+
+[rep.expect_files]
+"app/jobs.py" = """
+def run_all(names):
+    results = []
+    for name in names:
+        log.info("running", name)
+        results.append(run(name))
+    return results
+"""
+"app/store.py" = """
+import json
+
+
+def save(path, data):
+    with open(path, "w") as f:
+        json.dump(data, f)
+    log.info("saved", path)
+"""
+"tests/test_store.py" = """
+from app.store import save
+
+
+def test_save(tmp_path):
+    save(tmp_path / "x.json", {"a": 1})
+    log.info(tmp_path)
+    assert (tmp_path / "x.json").exists()
+"""
+
+[[rep]]
+goal = "Point every `localhost` in the TOML and Python settings, even a second one on the same line, at `db.internal`. Save the files."
+start = """
+DEBUG = False
+DB_HOST = "localhost"
+CACHE = "localhost:6379"
+ALLOWED = ["localhost", "example.org"]
+"""
+cursor = [1, 1]
+file = "app/settings.py"
+expect = """
+DEBUG = False
+DB_HOST = "db.internal"
+CACHE = "db.internal:6379"
+ALLOWED = ["db.internal", "example.org"]
+"""
+par = ': "vimgrep /localhost/ **/*.toml **/*.py" <CR> : "cfdo %s/localhost/db.internal/g | update" <CR> <CR>'
+
+[rep.files]
+"config/dev.toml" = """
+[database]
+url = "postgres://localhost:5432/app"
+
+[cache]
+url = "redis://localhost:6379"
+note = "localhost only, or localhost via tunnel"
+"""
+"app/conn.py" = """
+import os
+
+HOST = os.environ.get("DB_HOST", "localhost")
+"""
+
+[rep.expect_files]
+"config/dev.toml" = """
+[database]
+url = "postgres://db.internal:5432/app"
+
+[cache]
+url = "redis://db.internal:6379"
+note = "db.internal only, or db.internal via tunnel"
+"""
+"app/conn.py" = """
+import os
+
+HOST = os.environ.get("DB_HOST", "db.internal")
+"""
+
+[[rep]]
+goal = "Delete every line with `dbg!` in all the Rust sources, and save the files."
+start = """
+fn main() {
+    dbg!(0);
+    run();
+}
+"""
+cursor = [1, 1]
+file = "src/main.rs"
+expect = """
+fn main() {
+    run();
+}
+"""
+par = ': "vimgrep /dbg!/ **/*.rs" <CR> : "cdo d | update" <CR> <CR>'
+
+[rep.files]
+"src/a.rs" = """
+fn a() {
+    dbg!(1);
+    let x = 2;
+    dbg!(x);
+    dbg!(3);
+}
+"""
+"src/b.rs" = """
+fn b() {
+    let y = 1;
+    dbg!(y); let z = 2;
+}
+"""
+
+[rep.expect_files]
+"src/a.rs" = """
+fn a() {
+    let x = 2;
+}
+"""
+"src/b.rs" = """
+fn b() {
+    let y = 1;
+}
+"""
+
+[[rep]]
+goal = "Rename the column `user_id` to `account_id` in every SQL file, both occurrences on a line included. Save the files."
+start = """
+SELECT user_id, total FROM orders;
+SELECT user_id, user_id AS owner FROM carts;
+"""
+cursor = [1, 1]
+file = "queries/orders.sql"
+expect = """
+SELECT account_id, total FROM orders;
+SELECT account_id, account_id AS owner FROM carts;
+"""
+par = ': "vimgrep /user_id/ **/*.sql" <CR> : "cfdo %s/user_id/account_id/g | update" <CR> <CR>'
+
+[rep.files]
+"queries/sessions.sql" = """
+UPDATE sessions SET seen = now() WHERE user_id = 7;
+"""
+"queries/products.sql" = """
+SELECT name FROM products;
+"""
+"views/recent.sql" = """
+CREATE VIEW recent AS
+SELECT user_id FROM orders WHERE placed > now() - interval '7 days';
+"""
+
+[rep.expect_files]
+"queries/sessions.sql" = """
+UPDATE sessions SET seen = now() WHERE account_id = 7;
+"""
+"views/recent.sql" = """
+CREATE VIEW recent AS
+SELECT account_id FROM orders WHERE placed > now() - interval '7 days';
+"""

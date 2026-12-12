@@ -1,0 +1,182 @@
+id = "vim-power/45"
+title = "Test: moving code"
+kind = "test"
+new_keys = []
+why = """
+Every key from this section, no hints. Three stars or more marks the section as done.
+"""
+
+[[rep]]
+goal = "Move `set -euo pipefail` up to just below the shebang line."
+start = """
+#!/usr/bin/env bash
+cd "$(dirname "$0")"
+export LANG=C
+mkdir -p out
+rm -f out/*.log
+set -euo pipefail
+./build.sh
+"""
+cursor = [6, 1]
+expect = """
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+export LANG=C
+mkdir -p out
+rm -f out/*.log
+./build.sh
+"""
+par = ': "m-5" <CR>'
+
+[[rep]]
+goal = "Move the whole `fn parse_args` function, with the blank line after it, to just below line 2, above `fn main`."
+start = """
+use std::env;
+
+fn main() {
+    let args = parse_args();
+    run(args);
+}
+
+fn parse_args() -> Vec<String> {
+    env::args().skip(1).collect()
+}
+
+fn run(args: Vec<String>) {
+    println!("{}", args.join(" "));
+}
+"""
+cursor = [8, 1]
+expect = """
+use std::env;
+
+fn parse_args() -> Vec<String> {
+    env::args().skip(1).collect()
+}
+
+fn main() {
+    let args = parse_args();
+    run(args);
+}
+
+fn run(args: Vec<String>) {
+    println!("{}", args.join(" "));
+}
+"""
+par = 'V } : "m 2" <CR>'
+
+[[rep]]
+goal = "This function was pasted with no indent at all. Let Vim indent the whole file."
+start = """
+function retry(fn, n) {
+let last;
+for (let i = 0; i < n; i++) {
+try {
+return fn();
+} catch (e) {
+last = e;
+}
+}
+throw last;
+}
+"""
+cursor = [1, 1]
+expect = """
+function retry(fn, n) {
+    let last;
+    for (let i = 0; i < n; i++) {
+        try {
+            return fn();
+        } catch (e) {
+            last = e;
+        }
+    }
+    throw last;
+}
+"""
+par = ': "setl sw=4 et" <CR> gg=G'
+
+[[rep]]
+goal = "Indent every line between the braces of `if verbose` one level (4 spaces)."
+start = """
+int main(int argc, char **argv) {
+    int verbose = argc > 1;
+    if (verbose) {
+    puts("starting");
+    puts("loading");
+    puts("ready");
+    }
+    return 0;
+}
+"""
+cursor = [4, 1]
+expect = """
+int main(int argc, char **argv) {
+    int verbose = argc > 1;
+    if (verbose) {
+        puts("starting");
+        puts("loading");
+        puts("ready");
+    }
+    return 0;
+}
+"""
+par = ': "setl sw=4 et" <CR> >i{'
+
+[[rep]]
+goal = "Copy the `rows.sort()` line into the `else` branch, directly above `show(rows)`, at that line's depth."
+start = """
+def render(rows, pretty):
+    rows.sort()
+    if pretty:
+        show(rows)
+    else:
+        show(rows)
+    return len(rows)
+
+def count(rows):
+    return len(rows)
+
+def total(rows):
+    return sum(r.n for r in rows)
+"""
+cursor = [2, 1]
+expect = """
+def render(rows, pretty):
+    rows.sort()
+    if pretty:
+        show(rows)
+    else:
+        show(rows)
+    rows.sort()
+    return len(rows)
+
+def count(rows):
+    return len(rows)
+
+def total(rows):
+    return sum(r.n for r in rows)
+"""
+par = ': "setl et" <CR> yy 5j [p'
+
+[[rep]]
+goal = "Each `-- name:` comment sits below its query's first line by mistake. Put every one above the line it follows."
+start = """
+SELECT id, name FROM teams;
+-- name: list_teams
+SELECT id FROM users WHERE team = $1;
+-- name: team_users
+DELETE FROM sessions WHERE expires < now();
+-- name: purge_sessions
+"""
+cursor = [1, 1]
+expect = """
+-- name: list_teams
+SELECT id, name FROM teams;
+-- name: team_users
+SELECT id FROM users WHERE team = $1;
+-- name: purge_sessions
+DELETE FROM sessions WHERE expires < now();
+"""
+par = ': "g/^-- name/m-2" <CR>'

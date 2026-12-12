@@ -1,0 +1,303 @@
+id = "vim-power/105"
+title = "Test: quickfix and grep"
+kind = "test"
+new_keys = []
+why = """
+Every key from this section, no hints. Three stars or more marks the section as done.
+"""
+
+[[rep]]
+goal = "Find every `console.log` in the TypeScript files and go to the match just before the last one. Add `// check` at the end of the line you land on."
+start = """
+import { log } from "./log";
+
+export function start(port: number) {
+    console.log("listening", port);
+    log("up");
+}
+"""
+cursor = [1, 1]
+file = "src/a.ts"
+end_file = "src/c.ts"
+par = ': "vimgrep /console.log/ **/*.ts" <CR> ]Q [q A " // check" <Esc>'
+
+[rep.files]
+"src/b.ts" = """
+export function stop() {
+    console.log("stopping");
+    return true;
+}
+"""
+"src/c.ts" = """
+export const retries = 3;
+console.log("config loaded");
+export const name = "api";
+"""
+"src/d.ts" = """
+import { start } from "./a";
+
+start(8080);
+console.log("started");
+"""
+
+[rep.expect_files]
+"src/c.ts" = """
+export const retries = 3;
+console.log("config loaded"); // check
+export const name = "api";
+"""
+
+[[rep]]
+goal = "List every `old_sku` in the Python files, open the list and use it to jump to the match in `views.py`. Close the list. Add `# check` at the end of the line you land on."
+start = """
+class Order:
+    old_sku = None
+
+    def total(self):
+        return self.old_sku or 0
+"""
+cursor = [1, 1]
+file = "shop/models.py"
+end_file = "shop/views.py"
+layout = "shop/views.py"
+par = ': "vimgrep /old_sku/ **/*.py" <CR> : "copen" <CR> /views <CR> <CR> : "cclose" <CR> A " # check" <Esc>'
+
+[rep.files]
+"shop/views.py" = """
+from shop.models import Order
+
+
+def show(order):
+    return order.old_sku
+"""
+"shop/urls.py" = """
+urls = ["/orders", "/orders/old_sku"]
+"""
+"shop/other.py" = """
+DEBUG = True
+"""
+
+[rep.expect_files]
+"shop/views.py" = """
+from shop.models import Order
+
+
+def show(order):
+    return order.old_sku # check
+"""
+
+[[rep]]
+goal = "Rename `old_sku` to `sku` in every Python file, all occurrences, and save the files."
+start = """
+class Order:
+    old_sku = None
+
+    def total(self):
+        return self.old_sku or 0
+"""
+cursor = [1, 1]
+file = "shop/models.py"
+expect = """
+class Order:
+    sku = None
+
+    def total(self):
+        return self.sku or 0
+"""
+par = ': "vimgrep /old_sku/ **/*.py" <CR> : "cfdo %s/old_sku/sku/g | update" <CR> <CR>'
+
+[rep.files]
+"shop/views.py" = """
+from shop.models import Order
+
+
+def show(order):
+    return order.old_sku
+"""
+"shop/urls.py" = """
+urls = ["/orders", "/orders/old_sku"]
+"""
+"shop/other.py" = """
+DEBUG = True
+"""
+
+[rep.expect_files]
+"shop/views.py" = """
+from shop.models import Order
+
+
+def show(order):
+    return order.sku
+"""
+"shop/urls.py" = """
+urls = ["/orders", "/orders/sku"]
+"""
+
+[[rep]]
+goal = "Add `--fail` after `curl` on every line of the shell scripts that calls it. Save the files."
+start = """
+#!/usr/bin/env bash
+set -eu
+
+curl -s "$BASE/ping"
+curl -s "$BASE/ready"
+echo done
+"""
+cursor = [1, 1]
+file = "scripts/run.sh"
+expect = """
+#!/usr/bin/env bash
+set -eu
+
+curl --fail -s "$BASE/ping"
+curl --fail -s "$BASE/ready"
+echo done
+"""
+par = ': "vimgrep /curl / **/*.sh" <CR> : "cdo s/curl /curl --fail / | update" <CR> <CR>'
+
+[rep.files]
+"scripts/push.sh" = """
+#!/usr/bin/env bash
+curl -s -X POST "$BASE/push"
+"""
+
+[rep.expect_files]
+"scripts/push.sh" = """
+#!/usr/bin/env bash
+curl --fail -s -X POST "$BASE/push"
+"""
+
+[[rep]]
+goal = "You searched for `FIXME`, then `HACK`. Go back to the `FIXME` results and to their last match. Add `// check` at the end of the line you land on."
+start = """
+mod a;
+mod b;
+mod c;
+
+fn main() {
+    a::a();
+    b::b();
+    c::c();
+}
+"""
+cursor = [1, 1]
+file = "src/main.rs"
+windows = ["vimgrep /FIXME/ **/*.rs", "vimgrep /HACK/ **/*.rs"]
+end_file = "src/b.rs"
+par = ': "colder" <CR> ]Q A " // check" <Esc>'
+
+[rep.files]
+"src/a.rs" = """
+pub fn a() {
+    // TODO: batch these
+    let x = fetch(1);
+    // FIXME: panics on empty
+    let y = x.unwrap();
+}
+"""
+"src/b.rs" = """
+pub fn b() {
+    // FIXME: wrong unit
+    let z = 5;
+    // HACK: remove with v2
+}
+"""
+"src/c.rs" = """
+pub fn c() {
+    // TODO: cache
+    // HACK: skip locking
+}
+"""
+
+[rep.expect_files]
+"src/b.rs" = """
+pub fn b() {
+    // FIXME: wrong unit // check
+    let z = 5;
+    // HACK: remove with v2
+}
+"""
+
+[[rep]]
+goal = "This buffer holds failing test lines. Make a list from them and go to the second failure. Add `# check` at the end of the line you land on."
+start = """
+============ FAILURES ============
+tests/test_cart.py:14: AssertionError: total is 3, want 4
+tests/test_cart.py:27: KeyError: 'sku'
+tests/test_store.py:6: OSError: disk full
+"""
+cursor = [1, 1]
+file = "failures.txt"
+end_file = "tests/test_cart.py"
+par = ': "cbuffer" <CR> ]q A " # check" <Esc>'
+
+[rep.files]
+"tests/test_cart.py" = """
+def test_total():
+    cart = make()
+
+
+
+
+
+
+
+
+
+
+
+    assert cart.total == 4
+
+
+
+
+
+
+
+
+
+
+
+
+    assert cart.rows[0]['sku']
+"""
+"tests/test_store.py" = """
+import os
+
+
+
+
+def test_save():
+    os.write()
+"""
+
+[rep.expect_files]
+"tests/test_cart.py" = """
+def test_total():
+    cart = make()
+
+
+
+
+
+
+
+
+
+
+
+    assert cart.total == 4
+
+
+
+
+
+
+
+
+
+
+
+
+    assert cart.rows[0]['sku'] # check
+"""

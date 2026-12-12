@@ -1,0 +1,346 @@
+id = "vim-power/102"
+title = "First, last and the list"
+kind = "learn"
+new_keys = ["]Q", "[Q", ":copen", ":cclose"]
+guided = 2
+why = """
+`]Q` jumps to the last match and `[Q` to the first. `:copen` shows the list in a window at the bottom, one match per line: it is an ordinary buffer, so `3G` or `/pattern` finds an entry and `<CR>` jumps to it in the window above. `:cclose` closes the list window, and the list stays: `]q` still works.
+"""
+
+[[rep]]
+goal = "Find every `unwrap()` in the Rust sources and go straight to the last one. Add `// check` at the end of the line you land on."
+start = """
+mod load;
+mod save;
+
+fn main() {
+    let lines = load::load("in.txt");
+    save::save("out.txt", &lines);
+    let n: usize = std::env::args().nth(1).unwrap().parse().unwrap();
+    println!("{n}");
+}
+"""
+cursor = [1, 1]
+file = "src/app.rs"
+end_file = "src/save.rs"
+par = ': "vimgrep /unwrap()/ **/*.rs" <CR> ]Q A " // check" <Esc>'
+
+[rep.files]
+"src/load.rs" = """
+use std::fs;
+
+pub fn load(path: &str) -> Vec<String> {
+    let text = fs::read_to_string(path).unwrap();
+    text.lines().map(str::to_owned).collect()
+}
+
+pub fn first_line(path: &str) -> String {
+    load(path).into_iter().next().unwrap()
+}
+"""
+"src/save.rs" = """
+use std::fs;
+
+pub fn save(path: &str, lines: &[String]) {
+    fs::write(path, lines.join(",")).unwrap();
+}
+"""
+
+[rep.expect_files]
+"src/save.rs" = """
+use std::fs;
+
+pub fn save(path: &str, lines: &[String]) {
+    fs::write(path, lines.join(",")).unwrap(); // check
+}
+"""
+
+[[rep]]
+goal = "The `TODO` matches in the TypeScript files are listed and you are on the last one. Go to the first. Add `// check` at the end of the line you land on."
+start = """
+export type Line = { sku: string; qty: number };
+
+// TODO: validate quantity
+export function add(lines: Line[], sku: string): Line[] {
+    return [...lines, { sku, qty: 1 }];
+}
+
+export function total(lines: Line[]): number {
+    // TODO: use prices from the catalogue
+    return lines.reduce((n, l) => n + l.qty, 0);
+}
+"""
+cursor = [1, 1]
+file = "web/src/cart.ts"
+windows = ["vimgrep /TODO/ **/*.ts", "clast"]
+end_file = "web/src/api.ts"
+par = '[Q A " // check" <Esc>'
+
+[rep.files]
+"web/src/api.ts" = """
+export async function load(id: string) {
+    // TODO: retry on 503
+    const res = await fetch(`/api/cart/${id}`);
+    return res.json();
+}
+"""
+"web/src/store.ts" = """
+export const state = { open: false };
+// TODO: persist to localStorage
+export function toggle() {
+    state.open = !state.open;
+}
+"""
+
+[rep.expect_files]
+"web/src/api.ts" = """
+export async function load(id: string) {
+    // TODO: retry on 503 // check
+    const res = await fetch(`/api/cart/${id}`);
+    return res.json();
+}
+"""
+
+[[rep]]
+goal = "Find every `connect(` in the Python files and go to the match just before the last one. Add `# check` at the end of the line you land on."
+start = """
+import sys
+
+from app.db import init
+
+
+def main():
+    conn = init(sys.argv[1])
+    conn.commit()
+"""
+cursor = [1, 1]
+file = "app/cli.py"
+end_file = "app/db.py"
+par = ': "vimgrep /connect(/ **/*.py" <CR> ]Q [q A " # check" <Esc>'
+
+[rep.files]
+"app/db.py" = """
+import sqlite3
+
+
+def connect(path):
+    return sqlite3.connect(path)
+
+
+def init(path):
+    conn = connect(path)
+    conn.execute("create table if not exists t (id integer)")
+    return conn
+"""
+"app/api.py" = """
+from app.db import connect
+
+
+def handler(req):
+    conn = connect(req.db)
+    rows = conn.execute("select id from t").fetchall()
+    return {"ids": [r[0] for r in rows]}
+"""
+"app/jobs.py" = """
+from app.db import connect
+
+
+def nightly(path):
+    conn = connect(path)
+    conn.execute("delete from t where id < 10")
+    conn.commit()
+"""
+
+[rep.expect_files]
+"app/db.py" = """
+import sqlite3
+
+
+def connect(path):
+    return sqlite3.connect(path)
+
+
+def init(path):
+    conn = connect(path) # check
+    conn.execute("create table if not exists t (id integer)")
+    return conn
+"""
+
+[[rep]]
+goal = "List every `connect(` in the Python files, open the list window, jump to the third match from there and close the list again. Add `# check` at the end of the line you land on."
+start = """
+import sys
+
+from app.db import init
+
+
+def main():
+    conn = init(sys.argv[1])
+    conn.commit()
+"""
+cursor = [1, 1]
+file = "app/cli.py"
+end_file = "app/db.py"
+layout = "app/db.py"
+par = ': "vimgrep /connect(/ **/*.py" <CR> : "copen" <CR> 3G <CR> : "cclose" <CR> A " # check" <Esc>'
+
+[rep.files]
+"app/db.py" = """
+import sqlite3
+
+
+def connect(path):
+    return sqlite3.connect(path)
+
+
+def init(path):
+    conn = connect(path)
+    conn.execute("create table if not exists t (id integer)")
+    return conn
+"""
+"app/api.py" = """
+from app.db import connect
+
+
+def handler(req):
+    conn = connect(req.db)
+    rows = conn.execute("select id from t").fetchall()
+    return {"ids": [r[0] for r in rows]}
+"""
+"app/jobs.py" = """
+from app.db import connect
+
+
+def nightly(path):
+    conn = connect(path)
+    conn.execute("delete from t where id < 10")
+    conn.commit()
+"""
+
+[rep.expect_files]
+"app/db.py" = """
+import sqlite3
+
+
+def connect(path):
+    return sqlite3.connect(path) # check
+
+
+def init(path):
+    conn = connect(path)
+    conn.execute("create table if not exists t (id integer)")
+    return conn
+"""
+
+[[rep]]
+goal = "List every `connect(` in the Python files, open the list window and use it to jump to the match in `jobs.py`. Close the list. Add `# check` at the end of the line you land on."
+start = """
+import sys
+
+from app.db import init
+
+
+def main():
+    conn = init(sys.argv[1])
+    conn.commit()
+"""
+cursor = [1, 1]
+file = "app/cli.py"
+end_file = "app/jobs.py"
+layout = "app/jobs.py"
+par = ': "vimgrep /connect(/ **/*.py" <CR> : "copen" <CR> /jobs <CR> <CR> : "cclose" <CR> A " # check" <Esc>'
+
+[rep.files]
+"app/db.py" = """
+import sqlite3
+
+
+def connect(path):
+    return sqlite3.connect(path)
+
+
+def init(path):
+    conn = connect(path)
+    conn.execute("create table if not exists t (id integer)")
+    return conn
+"""
+"app/api.py" = """
+from app.db import connect
+
+
+def handler(req):
+    conn = connect(req.db)
+    rows = conn.execute("select id from t").fetchall()
+    return {"ids": [r[0] for r in rows]}
+"""
+"app/jobs.py" = """
+from app.db import connect
+
+
+def nightly(path):
+    conn = connect(path)
+    conn.execute("delete from t where id < 10")
+    conn.commit()
+"""
+
+[rep.expect_files]
+"app/jobs.py" = """
+from app.db import connect
+
+
+def nightly(path):
+    conn = connect(path) # check
+    conn.execute("delete from t where id < 10")
+    conn.commit()
+"""
+
+[[rep]]
+goal = "The list of `TODO` matches is open and the cursor is in it. Jump to the third match and close the list. Add `// check` at the end of the line you land on."
+start = """
+export type Line = { sku: string; qty: number };
+
+// TODO: validate quantity
+export function add(lines: Line[], sku: string): Line[] {
+    return [...lines, { sku, qty: 1 }];
+}
+
+export function total(lines: Line[]): number {
+    // TODO: use prices from the catalogue
+    return lines.reduce((n, l) => n + l.qty, 0);
+}
+"""
+cursor = [1, 1]
+file = "web/src/cart.ts"
+windows = ["vimgrep /TODO/ **/*.ts", "copen"]
+expect = """
+export type Line = { sku: string; qty: number };
+
+// TODO: validate quantity
+export function add(lines: Line[], sku: string): Line[] {
+    return [...lines, { sku, qty: 1 }];
+}
+
+export function total(lines: Line[]): number {
+    // TODO: use prices from the catalogue // check
+    return lines.reduce((n, l) => n + l.qty, 0);
+}
+"""
+end_file = "web/src/cart.ts"
+layout = "web/src/cart.ts"
+par = '2j <CR> : "cclose" <CR> A " // check" <Esc>'
+
+[rep.files]
+"web/src/api.ts" = """
+export async function load(id: string) {
+    // TODO: retry on 503
+    const res = await fetch(`/api/cart/${id}`);
+    return res.json();
+}
+"""
+"web/src/store.ts" = """
+export const state = { open: false };
+// TODO: persist to localStorage
+export function toggle() {
+    state.open = !state.open;
+}
+"""

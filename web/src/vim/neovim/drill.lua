@@ -80,6 +80,8 @@ function M.setup(rep, checks)
       Rep.write(r.root .. "/" .. name, text)
       table.insert(r.files, name)
     end
+    -- `pairs` has no order: sort, as verify.py does, so :bn and :bp walk the same buffer list in both engines
+    table.sort(r.files)
   end
   start_buf = Rep.setup(r, function(buf)
     -- colours only: the syntax file, not the filetype's settings, which would change how motions see words

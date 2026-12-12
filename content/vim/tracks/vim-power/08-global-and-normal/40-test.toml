@@ -1,0 +1,141 @@
+id = "vim-power/40"
+title = "Test: global and normal"
+kind = "test"
+new_keys = []
+why = """
+Every command from this section, no hints. Three stars or more marks the section as done.
+"""
+
+[[rep]]
+goal = "Use `https` in the `href` lines only."
+start = """
+<a href="http://example.com/a">a</a>
+<img src="http://example.com/a.png">
+<a href="http://example.com/b">b</a>
+<script src="http://example.com/x.js">
+"""
+cursor = [1, 1]
+expect = """
+<a href="https://example.com/a">a</a>
+<img src="http://example.com/a.png">
+<a href="https://example.com/b">b</a>
+<script src="http://example.com/x.js">
+"""
+par = ': "g/href/s/http:/https:/" <CR>'
+
+[[rep]]
+goal = "Delete every `log.debug` line together with the line under it."
+start = """
+def sync(rows):
+    log.debug("start")
+    print(len(rows))
+    for r in rows:
+        push(r)
+    log.debug("end")
+    print("done")
+"""
+cursor = [1, 1]
+expect = """
+def sync(rows):
+    for r in rows:
+        push(r)
+"""
+par = ': "g/debug/,+1d" <CR>'
+
+[[rep]]
+goal = "Squeeze every run of empty lines down to one."
+start = """
+[server]
+port = 8080
+
+
+[client]
+port = 9090
+
+
+
+[log]
+level = "info"
+"""
+cursor = [1, 1]
+expect = """
+[server]
+port = 8080
+
+[client]
+port = 9090
+
+[log]
+level = "info"
+"""
+par = ': "v/./,/./-j" <CR>'
+
+[[rep]]
+goal = "Put every `else` on the line of the brace above it."
+start = """
+if ready {
+    start();
+}
+else {
+    wait();
+}
+while busy {
+    poll();
+}
+else {
+    stop();
+}
+"""
+cursor = [1, 1]
+expect = """
+if ready {
+    start();
+} else {
+    wait();
+}
+while busy {
+    poll();
+} else {
+    stop();
+}
+"""
+par = ': "g/^else/-1j" <CR>'
+
+[[rep]]
+goal = "Write every `key: value` line as `key = value`; leave the others."
+start = """
+host: db
+# the port
+port: 5432
+
+user: app
+"""
+cursor = [1, 1]
+expect = """
+host = db
+# the port
+port = 5432
+
+user = app
+"""
+par = 'qa f: s " =" <Esc> q : "2,$norm @a" <CR>'
+
+[[rep]]
+goal = "Add a copy of every `fn` line at the end of the file, as an index."
+start = """
+fn open() {}
+// helper
+fn close() {}
+fn read() {}
+"""
+cursor = [1, 1]
+expect = """
+fn open() {}
+// helper
+fn close() {}
+fn read() {}
+fn open() {}
+fn close() {}
+fn read() {}
+"""
+par = ': "g/^fn/t$" <CR>'

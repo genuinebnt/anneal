@@ -1,0 +1,193 @@
+id = "vim-power/76"
+title = "Make a fold"
+kind = "learn"
+new_keys = ["zf", "zfap", "zf{n}j"]
+guided = 2
+why = """
+`zf` takes a motion and folds the lines it covers into one: `zfap` folds a paragraph, `zf3j` this line and the three below. A closed fold counts as a single line, so `j` steps over it and `dd`, `yy` and `p` work on the whole block. That makes moving a block of any length one `dd` and one `p`, with no lines to count.
+"""
+
+[[rep]]
+goal = "Swap the `Build` and `Test` steps."
+start = """
+jobs:
+  build:
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build
+        run: cargo build --release
+        env:
+          RUSTFLAGS: -D warnings
+      - name: Test
+        run: cargo test
+      - name: Package
+        run: tar czf out.tgz target/release/app
+"""
+cursor = [6, 7]
+expect = """
+jobs:
+  build:
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Test
+        run: cargo test
+      - name: Build
+        run: cargo build --release
+        env:
+          RUSTFLAGS: -D warnings
+      - name: Package
+        run: tar czf out.tgz target/release/app
+"""
+par = 'zf3j dd zfj p'
+
+[[rep]]
+goal = "Move the `Build` item, with its sub-items, above the `Install` item."
+start = """
+- Install
+  - brew install neovim
+  - copy the config
+- Build
+  - cargo build
+  - cargo test
+  - cargo clippy
+- Deploy
+  - copy the binary
+"""
+cursor = [4, 1]
+expect = """
+- Build
+  - cargo build
+  - cargo test
+  - cargo clippy
+- Install
+  - brew install neovim
+  - copy the config
+- Deploy
+  - copy the binary
+"""
+par = 'zf3j dd gg P'
+
+[[rep]]
+goal = "Copy the `Install` item, with its sub-items, to the end of the list."
+start = """
+- Install
+  - brew install neovim
+  - copy the config
+- Build
+  - cargo build
+  - cargo test
+- Deploy
+  - copy the binary
+"""
+cursor = [1, 1]
+expect = """
+- Install
+  - brew install neovim
+  - copy the config
+- Build
+  - cargo build
+  - cargo test
+- Deploy
+  - copy the binary
+- Install
+  - brew install neovim
+  - copy the config
+"""
+par = 'zf2j yy G p'
+
+[[rep]]
+goal = "Move the `Save` arm to the end of the `match`."
+start = """
+fn run(app: &mut App, cmd: Cmd) {
+    match cmd {
+        Cmd::Open(path) => {
+            app.open(path);
+            app.redraw();
+        }
+        Cmd::Save => {
+            app.save();
+            app.redraw();
+        }
+        Cmd::Quit => app.quit(),
+    }
+}
+"""
+cursor = [7, 9]
+expect = """
+fn run(app: &mut App, cmd: Cmd) {
+    match cmd {
+        Cmd::Open(path) => {
+            app.open(path);
+            app.redraw();
+        }
+        Cmd::Quit => app.quit(),
+        Cmd::Save => {
+            app.save();
+            app.redraw();
+        }
+    }
+}
+"""
+par = 'zf3j dd p'
+
+[[rep]]
+goal = "Move the `Usage` paragraph above the `Install` paragraph."
+start = """
+# anneal
+
+Install with cargo install anneal-cli.
+
+Usage: run anneal serve and open the
+printed address. It reads anneal.toml.
+
+License: MIT.
+"""
+cursor = [5, 1]
+expect = """
+# anneal
+
+Usage: run anneal serve and open the
+printed address. It reads anneal.toml.
+
+Install with cargo install anneal-cli.
+
+License: MIT.
+"""
+par = 'zfap dd k k P'
+
+[[rep]]
+goal = "Swap the `api` and `worker` entries."
+start = """
+SERVICES = {
+    "api": {
+        "port": 8080,
+        "workers": 4,
+    },
+    "worker": {
+        "queue": "default",
+        "workers": 2,
+    },
+    "cron": {
+        "tz": "UTC",
+    },
+}
+"""
+cursor = [2, 5]
+expect = """
+SERVICES = {
+    "worker": {
+        "queue": "default",
+        "workers": 2,
+    },
+    "api": {
+        "port": 8080,
+        "workers": 4,
+    },
+    "cron": {
+        "tz": "UTC",
+    },
+}
+"""
+par = 'zf3j dd zf3j p'

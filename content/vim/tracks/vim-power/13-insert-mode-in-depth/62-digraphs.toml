@@ -1,0 +1,112 @@
+id = "vim-power/62"
+title = "Digraphs"
+kind = "learn"
+new_keys = ["Ctrl-k"]
+guided = 2
+why = """
+`Ctrl-k` followed by two characters inserts the symbol they stand for: `Ctrl-k ->` gives →, `Ctrl-k Co` gives ©, `Ctrl-k DG` gives °, `Ctrl-k ,.` gives …, `Ctrl-k e'` gives é, `Ctrl-k =<` gives ≤. It works in Insert mode, after `r` and `c`, and on the command line, so `:%s/->/` then `Ctrl-k ->` swaps every ASCII arrow for a real one.
+"""
+
+[[rep]]
+goal = "Turn every `->` in the list into an arrow, `\u2192`."
+start = """
+# Request flow
+
+1. client -> gateway
+2. gateway -> auth
+3. auth -> users
+4. users -> gateway
+"""
+cursor = [3, 1]
+expect = """
+# Request flow
+
+1. client → gateway
+2. gateway → auth
+3. auth → users
+4. users → gateway
+"""
+par = ': "%s/->/" <C-k> "->" "/" <CR>'
+
+[[rep]]
+goal = "Use the copyright sign: `(c)` becomes `\u00a9`."
+start = """
+// (c) 2026 Anneal Labs
+// Licensed under the MIT license.
+
+pub mod runner;
+"""
+cursor = [1, 4]
+expect = """
+// © 2026 Anneal Labs
+// Licensed under the MIT license.
+
+pub mod runner;
+"""
+par = 'cf) <C-k> "Co" <Esc>'
+
+[[rep]]
+goal = "Give the oven temperature a degree sign: `180 \u00b0C`."
+start = """
+Bake the loaf at 180 C for 40 minutes.
+Rest it for 10 minutes before slicing.
+"""
+cursor = [1, 1]
+expect = """
+Bake the loaf at 180 °C for 40 minutes.
+Rest it for 10 minutes before slicing.
+"""
+par = 'f1 4l i <C-k> "DG" <Esc>'
+
+[[rep]]
+goal = "Use the ellipsis character `\u2026` in place of the three dots in both labels."
+start = """
+const labels = {
+    save: "Saving...",
+    load: "Loading...",
+};
+"""
+cursor = [2, 1]
+expect = """
+const labels = {
+    save: "Saving…",
+    load: "Loading…",
+};
+"""
+par = 'f. c3l <C-k> ",." <Esc> j 0 f. .'
+
+[[rep]]
+goal = "Add the accent to the last letter of each name: `Jos\u00e9`, `Andr\u00e9`."
+start = """
+Jose
+Andre
+Rene
+Zoe
+Chloe
+"""
+cursor = [1, 1]
+expect = """
+José
+André
+Rene
+Zoe
+Chloe
+"""
+par = "$ r<C-k>e' j $ ."
+
+[[rep]]
+goal = "Use the real symbols in the comment: `\u2264` for `<=` and `\u2260` for `!=`."
+start = """
+// valid when 2 <= n <= 10 and n != 5
+fn valid(n: u32) -> bool {
+    (2..=10).contains(&n) && n != 5
+}
+"""
+cursor = [1, 1]
+expect = """
+// valid when 2 ≤ n ≤ 10 and n ≠ 5
+fn valid(n: u32) -> bool {
+    (2..=10).contains(&n) && n != 5
+}
+"""
+par = 'f< c2l <C-k> "=<" <Esc> ; . f! c2l <C-k> "!=" <Esc>'

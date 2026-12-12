@@ -1,0 +1,109 @@
+id = "vim-power/49"
+title = "Only the selection"
+kind = "learn"
+new_keys = [":'<,'>s/\\%V", "v_p", "v_P"]
+guided = 2
+why = """
+`\\%V` in a pattern matches only inside the selected text, so `:s/\\%Vold/new/g` after `vi"` changes the string and nothing else on the
+line, and after a `Ctrl-v` block it changes one column. `p` in Visual mode replaces the selection with the register, a word
+with `viwp`, a line with `Vp`. `P` does the same but leaves the register as it was, so the same copy can go over several places.
+"""
+config_note = "In your LazyVim, `p` and `P` go through yanky; after a put, `[y` and `]y` cycle the yank history."
+
+[[rep]]
+goal = "Rename `old` to `new` inside the SQL string only; the comment and `old_total` stay."
+start = """
+# old-style query, kept for the report
+sql = "select old_price, old_qty from items"
+old_total = 0
+"""
+cursor = [2, 8]
+expect = """
+# old-style query, kept for the report
+sql = "select new_price, new_qty from items"
+old_total = 0
+"""
+par = 'vi" : "s/\\%Vold/new/g" <CR>'
+
+[[rep]]
+goal = "Change the dashes of the dates, the first column, to slashes. The build names keep theirs."
+start = """
+2026-03-14  nightly-build  ok
+2026-03-15  nightly-build  fail
+2026-03-16  release-build  ok
+"""
+cursor = [1, 1]
+expect = """
+2026/03/14  nightly-build  ok
+2026/03/15  nightly-build  fail
+2026/03/16  release-build  ok
+"""
+par = '<C-v> j j t<Space> : "s#\\%V-#/#g" <CR>'
+
+[[rep]]
+goal = "Replace `old_name` in the last line with the word `name` from the first line."
+start = """
+let name = String::new();
+let age = 0;
+println!("{} {}", old_name, age);
+"""
+cursor = [1, 5]
+expect = """
+let name = String::new();
+let age = 0;
+println!("{} {}", name, age);
+"""
+par = 'yiw / "old_name" <CR> viwp'
+
+[[rep]]
+goal = "Replace the `timeout` line with a copy of the `timeout_ms` line."
+start = """
+[client]
+timeout_ms = 2500
+retries = 3
+timeout = 30
+
+[server]
+port = 8080
+"""
+cursor = [2, 1]
+expect = """
+[client]
+timeout_ms = 2500
+retries = 3
+timeout_ms = 2500
+
+[server]
+port = 8080
+"""
+par = 'yy j j V p'
+
+[[rep]]
+goal = "Replace both `TODO` words with `done`, the first word of the file."
+start = """
+done
+status: TODO
+owner: anna
+notes: TODO
+"""
+cursor = [1, 1]
+expect = """
+done
+status: done
+owner: anna
+notes: done
+"""
+par = 'yiw / "TODO" <CR> viwP n viwP'
+
+[[rep]]
+goal = "Replace the argument of `open` with the path string from the first line."
+start = """
+let path = "data/teams.json";
+let f = open("data/old.json")?;
+"""
+cursor = [1, 14]
+expect = """
+let path = "data/teams.json";
+let f = open("data/teams.json")?;
+"""
+par = 'yi" j vi" p'

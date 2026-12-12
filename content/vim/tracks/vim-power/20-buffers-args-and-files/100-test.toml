@@ -1,0 +1,266 @@
+id = "vim-power/100"
+title = "Test: buffers, args and files"
+kind = "test"
+new_keys = []
+why = """
+Every key from this section, no hints. Three stars or more marks the section as done.
+"""
+
+[[rep]]
+goal = "Rename `Config` to `Settings` in every Rust file in `src/` and save them. The test in `tests/` stays as it is."
+file = "src/main.rs"
+windows = ["set ve= noscb nocrb"]
+start = """
+use anneal_api::{app, Config};
+
+#[tokio::main]
+async fn main() {
+    let config = Config::from_env();
+    serve(app(config)).await;
+}
+"""
+cursor = [1, 1]
+expect = """
+use anneal_api::{app, Settings};
+
+#[tokio::main]
+async fn main() {
+    let config = Settings::from_env();
+    serve(app(config)).await;
+}
+"""
+par = ': "args src/*.rs" <CR> : "argdo %s/Config/Settings/ge | update" <CR> <CR>'
+
+[rep.files]
+"src/config.rs" = """
+pub struct Config {
+    pub port: u16,
+}
+
+impl Config {
+    pub fn from_env() -> Config {
+        Config { port: 8080 }
+    }
+}
+"""
+"src/lib.rs" = """
+pub mod config;
+pub use config::Config;
+
+pub fn app(config: Config) -> Router {
+    Router::new().with_state(config)
+}
+"""
+"tests/api.rs" = """
+use anneal_api::Config;
+
+#[test]
+fn defaults() {
+    assert_eq!(Config::from_env().port, 8080);
+}
+"""
+
+[rep.expect_files]
+"src/config.rs" = """
+pub struct Settings {
+    pub port: u16,
+}
+
+impl Settings {
+    pub fn from_env() -> Settings {
+        Settings { port: 8080 }
+    }
+}
+"""
+"src/lib.rs" = """
+pub mod config;
+pub use config::Settings;
+
+pub fn app(config: Settings) -> Router {
+    Router::new().with_state(config)
+}
+"""
+"tests/api.rs" = """
+use anneal_api::Config;
+
+#[test]
+fn defaults() {
+    assert_eq!(Config::from_env().port, 8080);
+}
+"""
+
+[[rep]]
+goal = "Rename `health` to `ready` in every open buffer, and save them."
+file = "src/main.rs"
+windows = ["set ve= noscb nocrb"]
+start = """
+use app;
+fn main() { health(); }
+"""
+cursor = [1, 1]
+expect = """
+use app;
+fn main() { ready(); }
+"""
+par = ': "bufdo %s/health/ready/ge | update" <CR> <CR>'
+
+[rep.files]
+"src/config.rs" = """
+struct Config;
+fn check() { health(); }
+"""
+"src/lib.rs" = """
+fn app() {}
+pub fn health() {}
+"""
+
+[rep.expect_files]
+"src/config.rs" = """
+struct Config;
+fn check() { ready(); }
+"""
+"src/lib.rs" = """
+fn app() {}
+pub fn ready() {}
+"""
+
+[[rep]]
+goal = "Go to the previous buffer and add `// seen` to the end of its first line. Ends: `src/lib.rs`."
+file = "src/main.rs"
+windows = ["set ve= noscb nocrb"]
+start = """
+use app;
+fn main() { app(); }
+"""
+cursor = [1, 1]
+end_file = "src/lib.rs"
+par = ': "bp" <CR> A " // seen" <Esc>'
+
+[rep.files]
+"src/config.rs" = """
+struct Config;
+fn check() { health(); }
+"""
+"src/lib.rs" = """
+fn app() {}
+pub fn health() {}
+"""
+
+[rep.expect_files]
+"src/lib.rs" = """
+fn app() {} // seen
+pub fn health() {}
+"""
+
+[[rep]]
+goal = "Read `snippets/header.txt` into this file below line 1, and save a copy of the result as `src/main_v2.rs`."
+file = "src/main.rs"
+windows = ["set ve= noscb nocrb"]
+start = """
+use anneal_api::{app, Config};
+
+#[tokio::main]
+async fn main() {
+    let config = Config::from_env();
+    serve(app(config)).await;
+}
+"""
+cursor = [1, 1]
+end_file = "src/main_v2.rs"
+par = ': "r snippets/header.txt" <CR> : "saveas src/main_v2.rs" <CR>'
+
+[rep.files]
+"snippets/header.txt" = """
+// SPDX-License-Identifier: MIT
+// Copyright the anneal authors
+"""
+
+[rep.expect_files]
+"src/main_v2.rs" = """
+use anneal_api::{app, Config};
+// SPDX-License-Identifier: MIT
+// Copyright the anneal authors
+
+#[tokio::main]
+async fn main() {
+    let config = Config::from_env();
+    serve(app(config)).await;
+}
+"""
+
+[[rep]]
+goal = "Search for `TODO(kim)`, then change that text to `TODO(lee)` in every Rust file under `crates/` and save them."
+file = "crates/api/src/main.rs"
+windows = ["set ve= noscb nocrb"]
+start = """
+pub fn start() -> Result<(), RunError> {
+    // TODO(kim) retry once
+    Ok(())
+}
+"""
+cursor = [1, 1]
+expect = """
+pub fn start() -> Result<(), RunError> {
+    // TODO(lee) retry once
+    Ok(())
+}
+"""
+par = '/ "TODO(kim)" <CR> : "args crates/**/*.rs" <CR> : "argdo %s//TODO(lee)/ge | update" <CR> <CR>'
+
+[rep.files]
+"crates/runner/src/exec.rs" = """
+use crate::RunError;
+
+pub fn run() -> Result<(), RunError> {
+    // TODO(kim) enforce the limit
+    Ok(())
+}
+"""
+"crates/runner/src/lib.rs" = """
+pub enum RunError {
+    Timeout,
+    Killed,
+}
+// TODO(kim) map the exit code
+"""
+
+[rep.expect_files]
+"crates/runner/src/exec.rs" = """
+use crate::RunError;
+
+pub fn run() -> Result<(), RunError> {
+    // TODO(lee) enforce the limit
+    Ok(())
+}
+"""
+"crates/runner/src/lib.rs" = """
+pub enum RunError {
+    Timeout,
+    Killed,
+}
+// TODO(lee) map the exit code
+"""
+
+[[rep]]
+goal = "The last line was deleted by accident: reload the file from disk, then add `// ok` to the end of its last line."
+file = "src/lib.rs"
+windows = ["set ve= noscb nocrb", "normal! Gdd"]
+start = """
+pub mod config;
+pub use config::Config;
+
+pub fn app(config: Config) -> Router {
+    Router::new().with_state(config)
+}
+"""
+cursor = [1, 1]
+expect = """
+pub mod config;
+pub use config::Config;
+
+pub fn app(config: Config) -> Router {
+    Router::new().with_state(config)
+} // ok
+"""
+end_file = "src/lib.rs"
+par = ': "e!" <CR> G A " // ok" <Esc>'

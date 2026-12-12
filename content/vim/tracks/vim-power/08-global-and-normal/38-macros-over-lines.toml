@@ -1,0 +1,139 @@
+id = "vim-power/38"
+title = "A macro on many lines"
+kind = "learn"
+new_keys = [":norm @a", ":g/pat/norm @a"]
+guided = 3
+why = """
+Record a macro on one line, then run it on a whole range with `:2,$norm @a`, on a selection with `V` `:norm @a`, or on the matching lines with `:g/pat/norm @a`. Every line starts at its first column, and a line where the macro fails (a missing `f:`) is skipped while the others still run, which is where `99@a` would stop at the first failure. The macro already ran once while you recorded it, so start the range below that line, or undo its changes first and use `:%norm @a`.
+"""
+
+[[rep]]
+goal = "Write `=` instead of `:` in every `key: value` line; the comment and the blank line stay."
+start = """
+retries: 3
+# keep it short
+timeout: 30
+pool: 4
+
+burst: 9
+"""
+cursor = [1, 1]
+expect = """
+retries = 3
+# keep it short
+timeout = 30
+pool = 4
+
+burst = 9
+"""
+par = 'qa f: s " =" <Esc> q : "2,$norm @a" <CR>'
+
+[[rep]]
+goal = "Quote the value of every `name = value` line; the comments stay as they are."
+start = """
+name = ada
+# the second one is a nickname
+nick = countess
+role = analyst
+
+# not a setting
+team = engines
+"""
+cursor = [1, 1]
+expect = """
+name = "ada"
+# the second one is a nickname
+nick = "countess"
+role = "analyst"
+
+# not a setting
+team = "engines"
+"""
+par = "qa f= w i \"\\\"\" <Esc> A \"\\\"\" <Esc> q : \"2,$norm @a\" <CR>"
+
+[[rep]]
+goal = "Check every open box and write ` (done)` after it; the boxes that are already checked stay as they are."
+start = """
+- [ ] read the manifest
+- [x] resolve the graph
+- [ ] fetch the sources
+- [ ] verify the hashes
+- [x] unpack the archive
+- [ ] write the report
+"""
+cursor = [1, 1]
+expect = """
+- [x] read the manifest (done)
+- [x] resolve the graph
+- [x] fetch the sources (done)
+- [x] verify the hashes (done)
+- [x] unpack the archive
+- [x] write the report (done)
+"""
+par = "qa f[ l r x A \" (done)\" <Esc> q : \"g/\\\\[ \\\\]/norm @a\" <CR>"
+
+[[rep]]
+goal = "Make every `get_` function public and give it a `/// Getter.` doc line above it; the setters stay."
+start = """
+fn get_name(&self) -> &str { &self.name }
+fn set_name(&mut self, n: String) { self.name = n; }
+fn get_age(&self) -> u8 { self.age }
+fn get_role(&self) -> Role { self.role }
+fn set_role(&mut self, r: Role) { self.role = r; }
+"""
+cursor = [1, 1]
+expect = """
+/// Getter.
+pub fn get_name(&self) -> &str { &self.name }
+fn set_name(&mut self, n: String) { self.name = n; }
+/// Getter.
+pub fn get_age(&self) -> u8 { self.age }
+/// Getter.
+pub fn get_role(&self) -> Role { self.role }
+fn set_role(&mut self, r: Role) { self.role = r; }
+"""
+par = 'qa I "pub " <Esc> O "/// Getter." <Esc> j q : "g/^fn get_/norm @a" <CR>'
+
+[[rep]]
+goal = "Give the values in the second block an `int(...)` wrapper; the first block and the comment stay."
+start = """
+a = 1
+b = 2
+
+c = 3
+# the rest
+d = 4
+e = 5
+"""
+cursor = [4, 1]
+expect = """
+a = 1
+b = 2
+
+c = int(3)
+# the rest
+d = int(4)
+e = int(5)
+"""
+par = 'qa f= w i "int(" <Esc> A ")" <Esc> q j V G : "norm @a" <CR>'
+
+[[rep]]
+goal = "Use single quotes on every line that has a string; the other lines stay."
+start = """
+say("hello")
+count += 1
+say("goodbye")
+# say it twice
+log("saved")
+return
+"""
+cursor = [1, 1]
+expect = """
+say('hello')
+count += 1
+say('goodbye')
+# say it twice
+log('saved')
+return
+"""
+par = "qa 0 f\" r ' $ F\" r ' q u u : \"%norm @a\" <CR>"

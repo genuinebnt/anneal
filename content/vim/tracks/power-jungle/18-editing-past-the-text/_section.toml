@@ -1,0 +1,3 @@
+id = "18"
+title = 'Editing past the text'
+summary = 'Text at an exact column, past the end of lines, and rectangles that keep their shape over short lines.'
