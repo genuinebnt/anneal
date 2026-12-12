@@ -1,0 +1,3 @@
+id = "08"
+title = "Global and normal"
+summary = "Run any command on the matching lines, work on the lines around them, replay a macro over a range, and squeeze blank lines."

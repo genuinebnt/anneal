@@ -1,0 +1,111 @@
+id = "vim-power/34"
+title = "Case and groups in the replacement"
+kind = "learn"
+new_keys = ["\\1", "\\u", "\\U", "\\L", "\\E", "&"]
+guided = 3
+why = """
+In the replacement `&` is the whole match and `\\1` to `\\9` are the `\\(...\\)` groups of the pattern, so `:%s/\\(\\w\\+\\), \\(\\w\\+\\)/\\2 \\1/` swaps two words. `\\u` upper-cases the next character and `\\l` lower-cases it; `\\U` and `\\L` do it for everything after them until `\\E` or the end. `:%s/_\\(\\w\\)/\\u\\1/g` turns snake_case into camelCase, and `\\U&` upper-cases whatever matched.
+"""
+
+[[rep]]
+goal = "Put every number in square brackets."
+start = """
+see 12 and 40 for the setup
+the limit is 8 per user, 300 per team
+"""
+cursor = [1, 1]
+expect = """
+see [12] and [40] for the setup
+the limit is [8] per user, [300] per team
+"""
+par = ": \"%s/\\\\d\\\\+/[&]/g\" <CR>"
+
+[[rep]]
+goal = "Write each name as `first last` instead of `last, first`."
+start = """
+Hopper, Grace
+Lovelace, Ada
+Turing, Alan
+Liskov, Barbara
+"""
+cursor = [1, 1]
+expect = """
+Grace Hopper
+Ada Lovelace
+Alan Turing
+Barbara Liskov
+"""
+par = ": \"%s/\\\\(\\\\w\\\\+\\\\), \\\\(\\\\w\\\\+\\\\)/\\\\2 \\\\1/\" <CR>"
+
+[[rep]]
+goal = "Turn the snake_case names into camelCase."
+start = """
+let max_retry_count = 3;
+let base_delay_ms = 250;
+let on_first_error = handler;
+"""
+cursor = [1, 1]
+expect = """
+let maxRetryCount = 3;
+let baseDelayMs = 250;
+let onFirstError = handler;
+"""
+par = ": \"%s/_\\\\(\\\\w\\\\)/\\\\u\\\\1/g\" <CR>"
+
+[[rep]]
+goal = "Turn the camelCase names into snake_case."
+start = """
+fn parse(maxRetryCount: u32, baseDelayMs: u64) {}
+fn emit(onFirstError: Handler) {}
+"""
+cursor = [1, 1]
+expect = """
+fn parse(max_retry_count: u32, base_delay_ms: u64) {}
+fn emit(on_first_error: Handler) {}
+"""
+par = ": \"%s/\\\\(\\\\l\\\\)\\\\(\\\\u\\\\)/\\\\1_\\\\l\\\\2/g\" <CR>"
+
+[[rep]]
+goal = "Upper-case the name in every `name=value` line: `DEBUG_LEVEL=3`."
+start = """
+debug_level=3
+log_file=/var/log/app.log
+api_token=abc123
+"""
+cursor = [1, 1]
+expect = """
+DEBUG_LEVEL=3
+LOG_FILE=/var/log/app.log
+API_TOKEN=abc123
+"""
+par = ": \"%s/^\\\\(\\\\w\\\\+\\\\)=/\\\\U\\\\1\\\\E=/\" <CR>"
+
+[[rep]]
+goal = "Write every heading in Title Case: each word capitalised, the rest lower case."
+start = """
+# GETTING STARTED
+## installing the TOOLCHAIN
+## first Steps
+"""
+cursor = [1, 1]
+expect = """
+# Getting Started
+## Installing The Toolchain
+## First Steps
+"""
+par = ": \"%s/\\\\<\\\\(\\\\w\\\\)\\\\(\\\\w*\\\\)\\\\>/\\\\u\\\\1\\\\L\\\\2/g\" <CR>"
+
+[[rep]]
+goal = "Upper-case the keywords `select`, `from` and `where`."
+start = """
+select id, name from users where active
+select count(*) from teams where plan = 'pro'
+select name from orgs
+"""
+cursor = [1, 1]
+expect = """
+SELECT id, name FROM users WHERE active
+SELECT count(*) FROM teams WHERE plan = 'pro'
+SELECT name FROM orgs
+"""
+par = ": \"%s/\\\\<\\\\(select\\\\|from\\\\|where\\\\)\\\\>/\\\\U&/g\" <CR>"
