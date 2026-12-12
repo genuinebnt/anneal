@@ -1,0 +1,96 @@
+id = "vim-power/69"
+title = "The end of the text, and byte offsets"
+kind = "learn"
+new_keys = ["g_", "cg_", "{n}go"]
+guided = 2
+why = """
+`g_` goes to the last character of the line that is not blank, so `cg_` and `dg_` leave the spaces at the end of the line alone (two of them are a hard line break in Markdown), where `$` would take them. `{n}go` goes to byte `n` of the whole buffer, counting from 1 and counting each line break as one byte: the place to jump to when a parser says `error at byte 61`.
+"""
+
+[[rep]]
+goal = "Go to the last letter of this line's text, before the spaces that end it."
+start = """
+Install the toolchain.  
+Build the course.   
+Run the tests.  
+"""
+cursor = [1, 1]
+target = [1, 22]
+par = 'g_'
+
+[[rep]]
+goal = "Replace everything on the line from `3` on with `5`, and keep the spaces at the end of the line."
+start = """
+retries = 3   
+timeout = 30   
+backoff = 2   
+"""
+cursor = [1, 11]
+expect = """
+retries = 5   
+timeout = 30   
+backoff = 2   
+"""
+par = 'cg_ "5" <Esc>'
+
+[[rep]]
+goal = "Change the value on each line to `0`, keeping the spaces at the end of each line."
+start = """
+retries = 3   
+timeout = 30   
+backoff = 2   
+"""
+cursor = [1, 11]
+expect = """
+retries = 0   
+timeout = 0   
+backoff = 0   
+"""
+par = 'cg_ "0" <Esc> j . j .'
+
+[[rep]]
+goal = "The parser reports an error at byte 70. Put the cursor there."
+start = """
+{"name": "anneal", "port": 8080, "tags": ["rust", "vim"],
+ "debug": tru, "workers": 4,
+ "log": {"level": "info"}}
+"""
+cursor = [1, 1]
+target = [2, 12]
+par = '70go'
+
+[[rep]]
+goal = "The parser reports an error at byte 38: delete the stray character there."
+start = """
+[server]
+host = "0.0.0.0"
+port = 8080;
+workers = 4
+"""
+cursor = [1, 1]
+expect = """
+[server]
+host = "0.0.0.0"
+port = 8080
+workers = 4
+"""
+par = '38go x'
+
+[[rep]]
+goal = "The parser expected a `,` at byte 49: insert one there."
+start = """
+services:
+  web:
+    image: nginx
+    ports: [80 443]
+    env: prod
+"""
+cursor = [1, 1]
+expect = """
+services:
+  web:
+    image: nginx
+    ports: [80, 443]
+    env: prod
+"""
+par = '49go i "," <Esc>'

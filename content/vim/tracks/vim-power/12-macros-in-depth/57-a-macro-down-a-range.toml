@@ -1,0 +1,180 @@
+id = "vim-power/57"
+title = "A macro down a range"
+kind = "learn"
+new_keys = [":'<,'>norm @a", ":g/pat/norm @a"]
+guided = 2
+why = """
+`:'<,'>norm @a` runs the macro on every line of a selection, each from the start of the line, so record it without a closing `j`. Unlike `20@a`, which stops for good at the first line where the macro fails, `:norm @a` just goes on to the next line, so start the macro with a command that fails on the lines you want left alone (an `f=` on a comment) and let it skip them. `:g/pat/norm @a` runs it only on the lines that match.
+"""
+
+[[rep]]
+goal = "Make every setting an assignment: `name = value` becomes `let name = value;`. The comments stay as they are."
+start = """
+# server
+host = 0.0.0.0
+port = 8080
+
+# limits
+max_conn = 200
+timeout = 30
+retries = 3
+
+# cache
+ttl = 3600
+size = 256
+"""
+cursor = [2, 1]
+expect = """
+# server
+let host = 0.0.0.0;
+let port = 8080;
+
+# limits
+let max_conn = 200;
+let timeout = 30;
+let retries = 3;
+
+# cache
+let ttl = 3600;
+let size = 256;
+"""
+par = 'qa f= I "let " <Esc> A ";" <Esc> q j V G : "norm @a" <CR>'
+
+[[rep]]
+goal = "Make every constant a `const` ending in a semicolon: `RETRIES = 5` becomes `const RETRIES = 5;`."
+start = """
+// limits
+RETRIES = 5
+TIMEOUT_MS = 2500
+MAX_BODY = 1048576
+
+// names
+SERVICE = "billing"
+REGION = "eu-west-1"
+"""
+cursor = [2, 1]
+expect = """
+// limits
+const RETRIES = 5;
+const TIMEOUT_MS = 2500;
+const MAX_BODY = 1048576;
+
+// names
+const SERVICE = "billing";
+const REGION = "eu-west-1";
+"""
+par = 'qa f= I "const " <Esc> A ";" <Esc> q j V G : "norm @a" <CR>'
+
+[[rep]]
+goal = "Under `## Release` only, tick every box."
+start = """
+## Release
+
+- [ ] write the changelog
+- [ ] bump the version
+- [ ] tag and push
+
+## Later
+
+- [ ] drop the old API
+- [ ] rewrite the docs
+"""
+cursor = [3, 1]
+expect = """
+## Release
+
+- [x] write the changelog
+- [x] bump the version
+- [x] tag and push
+
+## Later
+
+- [ ] drop the old API
+- [ ] rewrite the docs
+"""
+par = 'qa f[ l r x q V i p : "norm @a" <CR>'
+
+[[rep]]
+goal = "Turn every `print` call into a `log.debug` call, and end each of those lines with ` # trace`."
+start = """
+def handle(req):
+    print("start", req.id)
+    user = load_user(req.user_id)
+    print("user", user.name)
+    items = fetch_items(user)
+    print("items", len(items))
+    total = sum(i.price for i in items)
+    return total
+"""
+cursor = [2, 1]
+expect = """
+def handle(req):
+    log.debug("start", req.id) # trace
+    user = load_user(req.user_id)
+    log.debug("user", user.name) # trace
+    items = fetch_items(user)
+    log.debug("items", len(items)) # trace
+    total = sum(i.price for i in items)
+    return total
+"""
+par = 'qa ^ cw "log.debug" <Esc> A " # trace" <Esc> q : "g/print/norm @a" <CR>'
+
+[[rep]]
+goal = "Wrap both returned errors as `fmt.Errorf(\"save: %w\", err)`."
+start = """
+func Save(db *sql.DB, u User) error {
+    _, err := db.Exec(insertUser, u.ID, u.Name)
+    if err != nil {
+        return err
+    }
+    _, err = db.Exec(insertProfile, u.ID, u.Bio)
+    if err != nil {
+        return err
+    }
+    return nil
+}
+"""
+cursor = [4, 1]
+expect = """
+func Save(db *sql.DB, u User) error {
+    _, err := db.Exec(insertUser, u.ID, u.Name)
+    if err != nil {
+        return fmt.Errorf("save: %w", err)
+    }
+    _, err = db.Exec(insertProfile, u.ID, u.Bio)
+    if err != nil {
+        return fmt.Errorf("save: %w", err)
+    }
+    return nil
+}
+"""
+par = 'qa ^ w cw "fmt.Errorf(\"save: %w\", err)" <Esc> q : "g/return err/norm @a" <CR>'
+
+[[rep]]
+goal = "Add `trace: ` at the start of the message of every `info!` line."
+start = """
+fn sync(db: &Db, jobs: &[Job]) -> Result<()> {
+    for job in jobs {
+        let rows = db.query(job.sql())?;
+        info!("job {} read {} rows", job.id, rows.len());
+        db.apply(job, rows)?;
+        info!("job {} applied", job.id);
+    }
+    info!("sync done");
+    Ok(())
+}
+"""
+cursor = [4, 1]
+expect = """
+fn sync(db: &Db, jobs: &[Job]) -> Result<()> {
+    for job in jobs {
+        let rows = db.query(job.sql())?;
+        info!("trace: job {} read {} rows", job.id, rows.len());
+        db.apply(job, rows)?;
+        info!("trace: job {} applied", job.id);
+    }
+    info!("trace: sync done");
+    Ok(())
+}
+"""
+par = 'qa f" l i "trace: " <Esc> q j V G : "norm @a" <CR>'
