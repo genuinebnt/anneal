@@ -1,0 +1,51 @@
+slug = "weighted-sum-no-bounds-check"
+title = "Remove the bounds check from a hot loop"
+mode = "write"
+level = "medium"
+stage = "read"
+order = 4
+status = "ready"
+tags = ["bounds checks", "panic_bounds_check", "slicing", "assembly", "zip"]
+teaches = [
+  "Indexing `weights[i]` in a loop over `values` checks `i < weights.len()` on every element, and the compiler cannot drop it because it does not know the two lengths are related.",
+  "One check before the loop (`&weights[..values.len()]`) leaves a slice that matches `values`, and a loop that walks both together has nothing left to check.",
+  "Reading the assembly is how you know: the function either calls `panic_bounds_check` or it does not.",
+  "`zip` has no checks of its own but stops at the shorter slice, so on its own it changes what the function does when `weights` is short.",
+]
+constraints = ["std only", "the sum fits a u64", "no unsafe"]
+follow_up = "You re-sliced once and the checks went away. Name two other ways to give the compiler the same fact, and one change to this loop that would bring the checks back."
+related = ["F1", "F5"]
+source = "The Rust Performance Book on bounds checks; Rust's `chunks_exact` and `zip` documentation"
+
+[[examples]]
+input = "weighted_sum(&[1, 2, 3], &[10, 20, 30])"
+output = "140"
+
+[[examples]]
+input = "weighted_sum(&[1, 2], &[5, 5, 5])"
+output = "15"
+
+[[examples]]
+input = "weighted_sum(&[1, 2], &[5])"
+output = "panics"
+
+[[hints]]
+kind = "approach"
+text = "The compiler removes `weights[i]`'s check when it can prove `i < weights.len()`. It knows `i < values.len()`. Either make it know the two lengths are equal, or stop indexing and walk the two slices together."
+
+[[hints]]
+kind = "rust"
+text = "Shadow `weights` with a sub-slice of exactly the right length: `let weights = &weights[..values.len()];`. That panics when `weights` is too short, and it is one check outside the loop. Then `values.iter().zip(weights)` has no index to check."
+
+[[hints]]
+kind = "edge case"
+text = "`values.iter().zip(weights)` on its own ends at the shorter slice and never panics, so short weights would go unnoticed. And keep the extra weights ignored. If you keep the index loop, `assert!(weights.len() >= values.len())` before it works; adding `.enumerate()` to the loop does not clear the check."
+
+[solution]
+explanation = "A bounds check is a compare and a branch to a panic function. One is nothing; one per element in a hot loop blocks the compiler from vectorizing it, because a vector iteration cannot stop halfway when the check fails. The compiler removes a check when it can prove it never fires, so the fix is to hand it the proof, or to leave nothing to prove. Slicing `weights` to `values.len()` once, before the loop, is a single check, and it states the invariant: after it the two slices have the same length. `zip` then walks both without an index.\n\nCompilers are uneven at this. When this problem was written, an index loop with `assert!(weights.len() >= values.len())` in front of it, and one over a pair of equally sliced slices, compiled with no check on both x86-64 and AArch64, while the same loop written with `.enumerate()` and `weights[i]` kept one. Read the assembly; do not trust the idiom.\n\nThe tempting bare `zip` is a different function. It silently stops at the shorter slice, so a caller that passes too few weights gets a wrong answer instead of a panic. Whether that matters is a design decision; the problem keeps the panic. Do this only where the assembly shows a check in a loop that is hot: elsewhere the check costs nothing you could measure, and `get_unchecked` is rarely the better answer."
+time = "O(n)"
+space = "O(1)"
+
+[perf]
+release = true
+asm = true
