@@ -1,0 +1,43 @@
+slug = "panic-safe-replace-with"
+title = "Fix: this `unsafe` drops twice when the closure panics"
+mode = "fix"
+level = "medium"
+stage = "review-it"
+order = 2
+status = "ready"
+tags = ["panic safety", "ptr::read", "ptr::write", "unwinding", "Drop guard", "double drop"]
+teaches = [
+  "`ptr::read` makes a second owner of a value. Until the original is overwritten, a panic leaves two owners, and both will drop it.",
+  "Unsafe code has to be correct on the unwinding path too: every call that can panic (a closure, a `Clone`, a `Drop`) is an exit.",
+  "A guard whose `Drop` repairs the invariant runs on unwind, and is the usual way to restore a valid state.",
+  "Overwrite stale bytes with `ptr::write`. Assigning with `*slot = value` first drops the old value, which here is the stale copy.",
+]
+constraints = ["std only", "T: Default, f: FnOnce(T) -> T", "the panic must propagate to the caller"]
+follow_up = "Suppose `T` has no `Default`. What can the guard put in the slot, and why do the `take_mut` crate and the standard library both choose to abort in that case?"
+related = ["Y2", "L5"]
+source = "take_mut and replace_with crates, the Rustonomicon on exception safety, std's `Vec::retain` drop guard"
+
+[[examples]]
+input = "slot = \"a\"; replace_with_or_default(&mut slot, |s| s + \"b\")"
+output = "slot is \"ab\""
+
+[[examples]]
+input = "f panics on Tracked(1)"
+output = "drops == [1], slot is Tracked(0), then [1, 0] when the slot is dropped"
+
+[[hints]]
+kind = "approach"
+text = "After `ptr::read` there are two copies of the value and only one is real. While `f` runs, the slot holds the stale copy; if `f` unwinds, the slot must not be left that way."
+
+[[hints]]
+kind = "rust"
+text = "Put a struct with a `Drop` impl in scope before calling `f`: it holds `&mut T` and a `done` flag, and if it is dropped with `done` still false it writes `T::default()` into the slot with `ptr::write`. Set `done` after the normal write."
+
+[[hints]]
+kind = "edge case"
+text = "Write the default with `ptr::write`, not `*slot = T::default()`: an assignment drops the old contents first, and they are the stale copy `f` already dropped. And if `done` is never set, the guard overwrites the new value on the success path."
+
+[solution]
+explanation = "The bug is in the code that cannot be seen: the path where `f` panics. `ptr::read` copies the bytes of `*slot` without taking them away, which is fine as long as the original is overwritten before anything can look at it. A closure can run arbitrary code, including a panic, between the read and the write. After the unwind the caller's `T` still holds the same bytes that `f` has already dropped, and it drops them again.\n\nRust has no `finally`; the tool is a value whose `Drop` runs when the stack unwinds. The guard here puts a valid `T::default()` into the slot with `ptr::write`, which does not drop the stale bytes. The `take_mut` and `replace_with` crates do the same, and also offer a version that aborts instead, because a type with no default has no value to put back. `Vec::retain`, `drain` and `sort` need the same care: the standard library's versions all keep a guard that restores the length if the predicate or the comparison panics.\n\nWriting a panic-safety test is half the work: a drop-counting type plus `catch_unwind` at each point the code can unwind."
+time = "O(1)"
+space = "O(1)"

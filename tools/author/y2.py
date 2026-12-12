@@ -1311,9 +1311,478 @@ P.append(dict(
     related=["F2", "F3", "D13"],
 ))
 
-P.sort(key=lambda p: ["array-vec", "mini-vec", "unsafe-linked-list"].index(p["slug"]))
+# ---------------------------------------------------------------- review it: panic safety
 
-STAGES = [("understand-it", "Understand it", "medium"), ("build-it", "Build it", "hard")]
+RW_STARTER = """
+use std::ptr;
+
+/// Replaces `*slot` with `f(old)`, handing `f` the old value by move.
+///
+/// If `f` panics, the panic goes on to the caller, the old value is dropped exactly once (by `f`, which owns it), and
+/// `*slot` holds `T::default()`, so nothing is dropped twice and the caller's value is still valid.
+pub fn replace_with_or_default<T: Default>(slot: &mut T, f: impl FnOnce(T) -> T) {
+    // SAFETY: `slot` is valid for reads and writes. `old` is a bitwise copy of `*slot`, which is overwritten below.
+    unsafe {
+        let old = ptr::read(slot);
+        let new = f(old);
+        ptr::write(slot, new);
+    }
+}
+"""
+
+
+def rw_solution(restore="ptr::write(self.slot, T::default())", done="restore.done = true;"):
+    return """
+use std::ptr;
+
+/// Puts a default value back into the slot if `f` unwinds.
+struct Restore<'a, T: Default> {
+    slot: &'a mut T,
+    done: bool,
+}
+
+impl<T: Default> Drop for Restore<'_, T> {
+    fn drop(&mut self) {
+        if !self.done {
+            // SAFETY: `*self.slot` is a bitwise copy of a value that `f` owns and is dropping while it unwinds, so it must
+            // not be dropped again: `ptr::write` overwrites it without running its destructor.
+            unsafe { """ + restore + """ };
+        }
+    }
+}
+
+/// Replaces `*slot` with `f(old)`, handing `f` the old value by move.
+///
+/// If `f` panics, the panic goes on to the caller, the old value is dropped exactly once (by `f`, which owns it), and
+/// `*slot` holds `T::default()`, so nothing is dropped twice and the caller's value is still valid.
+pub fn replace_with_or_default<T: Default>(slot: &mut T, f: impl FnOnce(T) -> T) {
+    // SAFETY: `slot` is valid for reads. `old` is a bitwise copy of `*slot`; until the write below, `*slot` must not be
+    // dropped or read, and `Restore` is what makes that true if `f` unwinds.
+    let old = unsafe { ptr::read(slot) };
+    let mut restore = Restore { slot, done: false };
+    let new = f(old);
+    // SAFETY: the copy in `*restore.slot` was moved into `f` and is gone, so it is overwritten without a drop.
+    unsafe { ptr::write(restore.slot, new) };
+    """ + done + """
+}
+"""
+
+
+RW_SOLUTION = rw_solution()
+
+RW_HEAD = """
+use std::cell::RefCell;
+use std::panic::{catch_unwind, AssertUnwindSafe};
+
+thread_local! {
+    static DROPS: RefCell<Vec<u32>> = const { RefCell::new(Vec::new()) };
+}
+
+/// A value that records its id when it is dropped. `Default` is id 0.
+#[derive(Debug, PartialEq)]
+#[allow(dead_code)]
+struct Tracked(u32);
+
+impl Default for Tracked {
+    fn default() -> Tracked {
+        Tracked(0)
+    }
+}
+
+impl Drop for Tracked {
+    fn drop(&mut self) {
+        DROPS.with(|d| d.borrow_mut().push(self.0));
+    }
+}
+
+#[allow(dead_code)]
+fn reset() {
+    DROPS.with(|d| d.borrow_mut().clear());
+}
+
+#[allow(dead_code)]
+fn drops() -> Vec<u32> {
+    DROPS.with(|d| d.borrow().clone())
+}
+
+#[allow(dead_code)]
+fn sorted(mut v: Vec<u32>) -> Vec<u32> {
+    v.sort();
+    v
+}
+"""
+
+RW_RANDOM = """
+#[test]
+fn random_replacements_match_a_model() {
+    let mut rng = anneal_prelude::Rng::new(2718);
+    for _ in 0..300 {
+        reset();
+        let mut slot = Tracked(1);
+        let mut model_id = 1u32;
+        let mut model_drops: Vec<u32> = Vec::new();
+        let steps = rng.below(12) + 1;
+        let mut log = String::new();
+        for step in 0..steps {
+            let next_id = 10 + step as u32;
+            let panics = rng.bool();
+            log.push_str(if panics { "panic, " } else { "ok, " });
+            let r = catch_unwind(AssertUnwindSafe(|| {
+                replace_with_or_default(&mut slot, |old| {
+                    if panics {
+                        let _own = old;
+                        panic!("planned");
+                    }
+                    Tracked(next_id)
+                })
+            }));
+            check!(format!("steps so far: {log}"), r.is_err(), panics);
+            model_drops.push(model_id);
+            model_id = if panics { 0 } else { next_id };
+            check!(format!("steps so far: {log}"), slot.0, model_id);
+            check!(format!("steps so far: {log}"), drops(), model_drops.clone());
+        }
+        drop(slot);
+        model_drops.push(model_id);
+        check!(format!("steps: {log}"), drops(), model_drops);
+    }
+}
+"""
+
+P.append(dict(
+    slug="panic-safe-replace-with", title="Fix: this `unsafe` drops twice when the closure panics", mode="fix", level="medium", stage="review-it",
+    tags=["panic safety", "ptr::read", "ptr::write", "unwinding", "Drop guard", "double drop"],
+    teaches=["`ptr::read` makes a second owner of a value. Until the original is overwritten, a panic leaves two owners, and both will drop it.",
+             "Unsafe code has to be correct on the unwinding path too: every call that can panic (a closure, a `Clone`, a `Drop`) is an exit.",
+             "A guard whose `Drop` repairs the invariant runs on unwind, and is the usual way to restore a valid state.",
+             "Overwrite stale bytes with `ptr::write`. Assigning with `*slot = value` first drops the old value, which here is the stale copy."],
+    statement="""
+        `replace_with_or_default(slot, f)` moves the value out of `*slot`, passes it to `f` by value, and stores what `f`
+        returns. Moving out of a `&mut T` is not allowed in safe Rust, so it uses `ptr::read` and `ptr::write`.
+
+        It works until `f` panics. Then `f` drops the old value while it unwinds, and the caller drops it again when
+        its own `T` goes away: a double drop, which for a `Box` or a `Vec` is a double free.
+
+        Fix it so that if `f` panics:
+        - the panic still reaches the caller,
+        - the old value is dropped exactly once,
+        - `*slot` holds `T::default()`, a valid value that the caller can use or drop.
+
+        The tests use a type that records each drop, and catch the panic with `catch_unwind`.
+    """,
+    examples=[("slot = \"a\"; replace_with_or_default(&mut slot, |s| s + \"b\")", "slot is \"ab\""), ("f panics on Tracked(1)", "drops == [1], slot is Tracked(0), then [1, 0] when the slot is dropped")],
+    constraints=["std only", "T: Default, f: FnOnce(T) -> T", "the panic must propagate to the caller"],
+    starter=RW_STARTER,
+    solution=RW_SOLUTION,
+    visible=[
+        RW_HEAD,
+        T("replaces_a_string", "\"a\" with s + \"b\"", "slot", "\"ab\".to_string()", setup="let mut slot = String::from(\"a\");\nreplace_with_or_default(&mut slot, |s| s + \"b\");"),
+        T("the_closure_gets_the_old_value", "Tracked(1) becomes Tracked(11)", "(seen, slot.0)", "(1, 11)",
+          setup="reset();\nlet mut slot = Tracked(1);\nlet mut seen = 0;\nreplace_with_or_default(&mut slot, |old| {\n    seen = old.0;\n    Tracked(old.0 + 10)\n});"),
+        T("the_old_value_is_dropped_once", "Tracked(1) replaced, then the slot dropped", "(before, drops())", "(vec![1], vec![1, 11])",
+          setup="reset();\nlet mut slot = Tracked(1);\nreplace_with_or_default(&mut slot, |old| Tracked(old.0 + 10));\nlet before = drops();\ndrop(slot);"),
+        T("returning_the_same_value_drops_nothing_yet", "|old| old", "(before, drops())", "(Vec::<u32>::new(), vec![1])",
+          setup="reset();\nlet mut slot = Tracked(1);\nreplace_with_or_default(&mut slot, |old| old);\nlet before = drops();\ndrop(slot);"),
+        """
+        #[test]
+        fn a_panic_leaves_the_default_and_drops_the_old_value_once() {
+            reset();
+            let mut slot = Tracked(1);
+            let r = catch_unwind(AssertUnwindSafe(|| {
+                replace_with_or_default(&mut slot, |old| {
+                    let _own = old;
+                    panic!("boom")
+                })
+            }));
+            check!("the panic reaches the caller", r.is_err(), true);
+            check!("the slot holds the default", slot.0, 0);
+            check!("the old value was dropped once", drops(), vec![1]);
+            drop(slot);
+            check!("then the default is dropped when the slot is", drops(), vec![1, 0]);
+        }
+        """,
+    ],
+    hidden=[
+        RW_HEAD,
+        T("the_panic_payload_is_unchanged", "panic!(\"boom\")", "msg", "\"boom\".to_string()",
+          setup="let mut slot = String::from(\"x\");\nlet err = catch_unwind(AssertUnwindSafe(|| replace_with_or_default(&mut slot, |_| panic!(\"boom\")))).unwrap_err();\nlet msg = err.downcast_ref::<&str>().unwrap().to_string();"),
+        T("a_string_slot_is_empty_after_a_panic", "String slot, f panics", "slot", "String::new()",
+          setup="let mut slot = String::from(\"keep me\");\nlet _ = catch_unwind(AssertUnwindSafe(|| replace_with_or_default(&mut slot, |_| panic!(\"boom\"))));"),
+        T("a_panic_before_touching_the_value_still_drops_it_once", "f panics without using its argument", "(drops(), slot.0)", "(vec![1], 0)",
+          setup="reset();\nlet mut slot = Tracked(1);\nlet _ = catch_unwind(AssertUnwindSafe(|| replace_with_or_default(&mut slot, |_old| -> Tracked { panic!(\"boom\") })));"),
+        T("a_value_made_before_the_panic_is_dropped_too", "f makes Tracked(2) and then panics", "(sorted(drops()), slot.0)", "(vec![1, 2], 0)",
+          setup="reset();\nlet mut slot = Tracked(1);\nlet _ = catch_unwind(AssertUnwindSafe(|| {\n    replace_with_or_default(&mut slot, |old| {\n        let _made = Tracked(2);\n        let _own = old;\n        panic!(\"boom\")\n    })\n}));"),
+        T("a_vector_of_values_is_dropped_once", "slot of Vec<Tracked>, f panics", "(sorted(drops()), slot.len())", "(vec![1, 2, 3], 0)",
+          setup="reset();\nlet mut slot = vec![Tracked(1), Tracked(2), Tracked(3)];\nlet _ = catch_unwind(AssertUnwindSafe(|| {\n    replace_with_or_default(&mut slot, |old| {\n        let _own = old;\n        panic!(\"boom\")\n    })\n}));"),
+        T("the_slot_works_again_after_a_panic", "a panic, then a normal replacement", "(slot.0, drops())", "(5, vec![1, 0])",
+          setup="reset();\nlet mut slot = Tracked(1);\nlet _ = catch_unwind(AssertUnwindSafe(|| replace_with_or_default(&mut slot, |_old| -> Tracked { panic!(\"boom\") })));\nreplace_with_or_default(&mut slot, |_| Tracked(5));"),
+        T("a_boxed_slot_is_not_freed_twice", "Box<Tracked> slot, f panics", "(drops(), slot.0)", "(vec![1], 0)",
+          setup="reset();\nlet mut slot = Box::new(Tracked(1));\nlet _ = catch_unwind(AssertUnwindSafe(|| {\n    replace_with_or_default(&mut slot, |old| {\n        let _own = old;\n        panic!(\"boom\")\n    })\n}));"),
+        T("a_zero_sized_value", "slot of ()", "slot", "()", setup="let mut slot = ();\nreplace_with_or_default(&mut slot, |u| u);"),
+        RW_RANDOM,
+    ],
+    hints=[("approach", "After `ptr::read` there are two copies of the value and only one is real. While `f` runs, the slot holds the stale copy; if `f` unwinds, the slot must not be left that way."),
+           ("rust", "Put a struct with a `Drop` impl in scope before calling `f`: it holds `&mut T` and a `done` flag, and if it is dropped with `done` still false it writes `T::default()` into the slot with `ptr::write`. Set `done` after the normal write."),
+           ("edge case", "Write the default with `ptr::write`, not `*slot = T::default()`: an assignment drops the old contents first, and they are the stale copy `f` already dropped. And if `done` is never set, the guard overwrites the new value on the success path.")],
+    notes=("""The bug is in the code that cannot be seen: the path where `f` panics. `ptr::read` copies the bytes of `*slot` without taking them away, which is fine as long as the original is overwritten before anything can look at it. A closure can run arbitrary code, including a panic, between the read and the write. After the unwind the caller's `T` still holds the same bytes that `f` has already dropped, and it drops them again.
+
+Rust has no `finally`; the tool is a value whose `Drop` runs when the stack unwinds. The guard here puts a valid `T::default()` into the slot with `ptr::write`, which does not drop the stale bytes. The `take_mut` and `replace_with` crates do the same, and also offer a version that aborts instead, because a type with no default has no value to put back. `Vec::retain`, `drain` and `sort` need the same care: the standard library's versions all keep a guard that restores the length if the predicate or the comparison panics.
+
+Writing a panic-safety test is half the work: a drop-counting type plus `catch_unwind` at each point the code can unwind.""", "O(1)", "O(1)"),
+    wrong=dict(
+        double_drop_on_panic=RW_STARTER,
+        assigns_the_default=rw_solution(restore="*self.slot = T::default()"),
+        overwrites_the_new_value=rw_solution(done="let _ = &restore;"),
+    ),
+    follow_up="Suppose `T` has no `Default`. What can the guard put in the slot, and why do the `take_mut` crate and the standard library both choose to abort in that case?",
+    source="take_mut and replace_with crates, the Rustonomicon on exception safety, std's `Vec::retain` drop guard",
+    related=["Y2", "L5"],
+))
+
+# ---------------------------------------------------------------- review it: Send and Sync
+
+SL_STARTER = """
+use std::marker::PhantomData;
+use std::mem::ManuallyDrop;
+
+/// A heap cell that owns one `T` and hands out references to it, like a `Box<T>` built on a raw pointer.
+pub struct Slot<T> {
+    ptr: *mut T,
+    _owns: PhantomData<T>,
+}
+
+// A raw pointer is neither `Send` nor `Sync`, so these two lines are what let a `Slot` cross threads.
+// SAFETY: a `Slot` owns its value and is the only thing that points at it.
+unsafe impl<T> Send for Slot<T> {}
+unsafe impl<T> Sync for Slot<T> {}
+
+impl<T> Slot<T> {
+    pub fn new(value: T) -> Slot<T> {
+        Slot { ptr: Box::into_raw(Box::new(value)), _owns: PhantomData }
+    }
+
+    pub fn get(&self) -> &T {
+        // SAFETY: `ptr` came from `Box::into_raw` and is valid until the `Slot` is dropped.
+        unsafe { &*self.ptr }
+    }
+
+    pub fn get_mut(&mut self) -> &mut T {
+        // SAFETY: as above, and `&mut self` means nobody else has a reference.
+        unsafe { &mut *self.ptr }
+    }
+
+    pub fn into_inner(self) -> T {
+        let this = ManuallyDrop::new(self);
+        // SAFETY: `this` is not dropped, so the box is freed here exactly once.
+        unsafe { *Box::from_raw(this.ptr) }
+    }
+}
+
+impl<T> Drop for Slot<T> {
+    fn drop(&mut self) {
+        // SAFETY: `ptr` came from `Box::into_raw` and is freed only here (or in `into_inner`, which skips this).
+        drop(unsafe { Box::from_raw(self.ptr) });
+    }
+}
+"""
+
+
+def sl_solution(send="unsafe impl<T: Send> Send for Slot<T> {}", sync="unsafe impl<T: Sync> Sync for Slot<T> {}"):
+    return SL_STARTER.replace("unsafe impl<T> Send for Slot<T> {}", send).replace("unsafe impl<T> Sync for Slot<T> {}", sync).replace(
+        "// A raw pointer is neither `Send` nor `Sync`, so these two lines are what let a `Slot` cross threads.\n// SAFETY: a `Slot` owns its value and is the only thing that points at it.",
+        "// A raw pointer is neither `Send` nor `Sync`, so these two lines are what let a `Slot` cross threads. A `Slot` owns its `T`,\n// so moving it to another thread moves the `T` (needs `T: Send`), and sharing it hands out `&T` to that thread (needs `T: Sync`).\n// SAFETY: a `Slot` owns its value and is the only thing that points at it; the bounds above are all it takes.")
+
+
+SL_SOLUTION = sl_solution()
+
+SL_HEAD = """
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
+use std::sync::atomic::{AtomicUsize, Ordering::SeqCst};
+use std::sync::{Arc, Mutex, MutexGuard};
+
+/// Whether a type is `Send`. Method resolution picks the inherent method when the bound holds and the trait's otherwise,
+/// so the answer is a value the test can check. It works for concrete types only, which is why it is a macro.
+#[allow(unused_macros)]
+macro_rules! is_send {
+    ($t:ty) => {{
+        trait Fallback {
+            fn probe(&self) -> bool {
+                false
+            }
+        }
+        impl<T> Fallback for T {}
+        struct P<T>(std::marker::PhantomData<T>);
+        #[allow(dead_code)]
+        impl<T: Send> P<T> {
+            fn probe(&self) -> bool {
+                true
+            }
+        }
+        P::<$t>(std::marker::PhantomData).probe()
+    }};
+}
+
+#[allow(unused_macros)]
+macro_rules! is_sync {
+    ($t:ty) => {{
+        trait Fallback {
+            fn probe(&self) -> bool {
+                false
+            }
+        }
+        impl<T> Fallback for T {}
+        struct P<T>(std::marker::PhantomData<T>);
+        #[allow(dead_code)]
+        impl<T: Sync> P<T> {
+            fn probe(&self) -> bool {
+                true
+            }
+        }
+        P::<$t>(std::marker::PhantomData).probe()
+    }};
+}
+
+/// Counts how many of its kind are alive.
+#[allow(dead_code)]
+struct Counted(Arc<AtomicUsize>);
+
+#[allow(dead_code)]
+impl Counted {
+    fn new(live: &Arc<AtomicUsize>) -> Counted {
+        live.fetch_add(1, SeqCst);
+        Counted(live.clone())
+    }
+}
+
+impl Drop for Counted {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, SeqCst);
+    }
+}
+"""
+
+SL_RANDOM = """
+#[test]
+fn random_slots_hold_what_was_put_in() {
+    let mut rng = anneal_prelude::Rng::new(3141);
+    for _ in 0..300 {
+        let n = rng.below(20);
+        let v: Vec<i64> = rng.vec::<i64>(n, -1000, 1000);
+        let mut s = Slot::new(v.clone());
+        check!(format!("a vector {:?}", v), s.get().clone(), v.clone());
+        s.get_mut().push(7);
+        let mut want = v;
+        want.push(7);
+        check!(format!("after a push, want {:?}", want), s.into_inner(), want.clone());
+    }
+}
+"""
+
+P.append(dict(
+    slug="slot-send-and-sync", title="Fix: who said a `Slot<Rc<_>>` was `Send`?", mode="fix", level="medium", stage="review-it",
+    tags=["Send", "Sync", "unsafe impl", "auto traits", "raw pointers", "data race"],
+    teaches=["A type with a raw pointer is neither `Send` nor `Sync`; `unsafe impl` is a promise that you checked, and the compiler stops checking.",
+             "An owner of a `T` is `Send` exactly when `T: Send`: moving the owner moves the value to the other thread.",
+             "A type that hands out `&T` is `Sync` exactly when `T: Sync`: sharing it shares those references across threads.",
+             "`Send` and `Sync` are independent. `MutexGuard<u32>` is `Sync` and not `Send`; `Cell<u32>` is `Send` and not `Sync`; `Rc<u32>` is neither.",
+             "An unconditional `unsafe impl<T> Send` lets safe code move an `Rc` to another thread, where two threads change its count without synchronisation."],
+    statement="""
+        `Slot<T>` is a heap cell that owns one `T` through a raw pointer, like a `Box`. A raw pointer makes the type
+        neither `Send` nor `Sync`, so the author added two `unsafe impl`s to make it usable across threads. They work
+        for `Slot<String>` and they are wrong for `Slot<Rc<u32>>`: safe code can now send the `Rc` to another thread.
+
+        Fix the two `unsafe impl` lines so that `Slot<T>` is `Send` and `Sync` exactly when it is sound to be. Do not
+        change anything else: the methods are correct.
+
+        The tests check a table of types with a trait probe, and run the slot on real threads.
+    """,
+    examples=[("is_send!(Slot<String>)", "true"), ("is_send!(Slot<Rc<u32>>)", "false"), ("is_sync!(Slot<Cell<u32>>)", "false"), ("is_sync!(Slot<MutexGuard<'static, u32>>)", "true (a MutexGuard is Sync, and not Send)")],
+    constraints=["std only", "change the bounds, not the methods", "no negative impls (they are unstable)"],
+    starter=SL_STARTER,
+    solution=SL_SOLUTION,
+    visible=[
+        SL_HEAD,
+        T("get_reads_the_value", "Slot::new(5)", "*s.get()", "5", setup="let s = Slot::new(5);"),
+        T("get_mut_changes_it", "push into a Slot<Vec>", "s.get().clone()", "vec![1, 2]", setup="let mut s = Slot::new(vec![1]);\ns.get_mut().push(2);"),
+        T("into_inner_gives_the_value_back", "a String", "s.into_inner()", "\"hi\".to_string()", setup="let s = Slot::new(String::from(\"hi\"));"),
+        T("a_slot_of_strings_can_cross_threads", "Slot<String> is Send and Sync", "(is_send!(Slot<String>), is_sync!(Slot<String>))", "(true, true)"),
+        T("an_rc_must_not_cross_threads", "Slot<Rc<u32>> is not Send", "is_send!(Slot<Rc<u32>>)", "false"),
+        T("a_cell_must_not_be_shared", "Slot<Cell<u32>> is not Sync", "is_sync!(Slot<Cell<u32>>)", "false"),
+    ],
+    hidden=[
+        SL_HEAD,
+        T("a_slot_of_rc_is_not_sync_either", "Slot<Rc<u32>> is not Sync", "is_sync!(Slot<Rc<u32>>)", "false"),
+        T("a_cell_can_be_moved", "Slot<Cell<u32>> is Send", "is_send!(Slot<Cell<u32>>)", "true"),
+        T("a_refcell_can_be_moved_not_shared", "Slot<RefCell<u32>>: Send, not Sync", "(is_send!(Slot<RefCell<u32>>), is_sync!(Slot<RefCell<u32>>))", "(true, false)"),
+        T("a_mutex_guard_can_be_shared_not_moved", "Slot<MutexGuard<u32>>: Sync, not Send", "(is_send!(Slot<MutexGuard<'static, u32>>), is_sync!(Slot<MutexGuard<'static, u32>>))", "(false, true)"),
+        T("a_raw_pointer_is_neither", "Slot<*const u8>", "(is_send!(Slot<*const u8>), is_sync!(Slot<*const u8>))", "(false, false)"),
+        T("an_arc_of_a_cell_is_not_send", "Slot<Arc<Cell<u32>>>: Arc<Cell> is neither Send nor Sync", "(is_send!(Slot<Arc<Cell<u32>>>), is_sync!(Slot<Arc<Cell<u32>>>))", "(false, false)"),
+        T("an_arc_of_a_mutex_is_both", "Slot<Arc<Mutex<u32>>>", "(is_send!(Slot<Arc<Mutex<u32>>>), is_sync!(Slot<Arc<Mutex<u32>>>))", "(true, true)"),
+        T("a_mutex_is_both", "Slot<Mutex<u32>>", "(is_send!(Slot<Mutex<u32>>), is_sync!(Slot<Mutex<u32>>))", "(true, true)"),
+        """
+        #[test]
+        fn the_value_is_dropped_once() {
+            let live = Arc::new(AtomicUsize::new(0));
+            let s = Slot::new(Counted::new(&live));
+            check!("one alive", live.load(SeqCst), 1);
+            drop(s);
+            check!("dropped with the slot", live.load(SeqCst), 0);
+            let s = Slot::new(Counted::new(&live));
+            let inner = s.into_inner();
+            check!("into_inner does not drop it", live.load(SeqCst), 1);
+            drop(inner);
+            check!("and it is dropped once", live.load(SeqCst), 0);
+        }
+        """,
+        """
+        #[test]
+        fn a_slot_moves_to_another_thread_and_back() {
+            let s = Slot::new(vec![1u32, 2, 3]);
+            let s = std::thread::spawn(move || {
+                let mut s = s;
+                s.get_mut().push(4);
+                s
+            })
+            .join()
+            .unwrap();
+            check!("pushed on another thread", s.into_inner(), vec![1, 2, 3, 4]);
+        }
+        """,
+        """
+        #[test]
+        fn four_threads_read_one_slot() {
+            let s = Slot::new((1..=1000u64).collect::<Vec<_>>());
+            let totals: Vec<u64> = std::thread::scope(|sc| {
+                let hs: Vec<_> = (0..4).map(|_| sc.spawn(|| s.get().iter().sum::<u64>())).collect();
+                hs.into_iter().map(|h| h.join().unwrap()).collect()
+            });
+            check!("four readers of 1..=1000", totals, vec![500_500u64; 4]);
+        }
+        """,
+        SL_RANDOM,
+    ],
+    hints=[("approach", "Ask what each trait promises. `Send`: it is safe to move the value to another thread. `Sync`: it is safe to share `&Slot<T>` between threads. Then ask what that does to the `T` inside: the `Slot` owns it, and `get` gives out `&T`."),
+           ("rust", "Moving the owner moves the `T`: `unsafe impl<T: Send> Send for Slot<T> {}`. Sharing the owner shares `&T`, and `&T` is `Send` exactly when `T: Sync`: `unsafe impl<T: Sync> Sync for Slot<T> {}`. These are the bounds `Box<T>` has."),
+           ("edge case", "`Mutex<T>` is `Sync` when `T: Send` because it never gives out `&T` without the lock. This type does, so `T: Send` is not enough for `Sync`. Do not swap the two bounds: `MutexGuard` is `Sync` and not `Send`.")],
+    notes=("""`Send` and `Sync` are auto traits: the compiler works them out from the fields, and a raw pointer is neither, so a hand-written `unsafe impl` is how a pointer-based container gets them back. That `unsafe` is a claim, and the compiler does not check it. The starter claims `Slot<T>` is thread safe for every `T`, so safe code can build a `Slot<Rc<u32>>`, move it to a thread, and clone the `Rc` there while the original thread does the same: two unsynchronised writes to one reference count.
+
+The rule is to ask what the type does with its parameter. Owning a `T` makes the owner `Send` when `T` is. Handing out `&T` makes it `Sync` when `T` is. A type that locks before it hands out access, like `Mutex<T>`, can be `Sync` for any `T: Send`, which is why the standard library has no single rule to copy. The probe in the tests is the practical lesson: write a table of awkward types and check it, because a missing bound produces no error and no failing behaviour test until two threads race.""", "O(1)", "O(1)"),
+    follow_up="Add `Slot::set(&self, value: T)` that swaps the value through the shared reference using an `AtomicPtr`. What are the bounds on `Send` and `Sync` now, and which new problem appears when `get` hands out a `&T` while another thread calls `set`?",
+    source="The Rustonomicon on Send and Sync, std's `Box`, `Mutex` and `MutexGuard` impls, the `Arc` documentation on its `Send` bounds",
+    related=["Y2", "C3"],
+    wrong=dict(
+        sync_needs_only_send=sl_solution(sync="unsafe impl<T: Send> Sync for Slot<T> {}"),
+        both_bounds_are_sync=sl_solution(send="unsafe impl<T: Sync> Send for Slot<T> {}"),
+        sync_is_unconditional=sl_solution(sync="unsafe impl<T> Sync for Slot<T> {}"),
+        send_is_unconditional=sl_solution(send="unsafe impl<T> Send for Slot<T> {}"),
+        everything_is_unconditional=SL_STARTER,
+    ),
+))
+
+P.sort(key=lambda p: ["array-vec", "panic-safe-replace-with", "slot-send-and-sync", "mini-vec", "unsafe-linked-list"].index(p["slug"]))
+
+STAGES = [("understand-it", "Understand it", "medium"), ("review-it", "Review it", "medium"), ("build-it", "Build it", "hard")]
 
 if __name__ == "__main__":
     n = write_track("y2-unsafe-rust", "Y2", "Unsafe Rust", "Y", "sde3", 2,
