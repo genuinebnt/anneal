@@ -1,0 +1,172 @@
+id = "vim-power/84"
+title = "Comment blocks as objects"
+kind = "learn"
+new_keys = ["dgc", "ygc", "gqgc"]
+guided = 2
+why = """
+In an operator `gc` is also a text object: the block of comment lines around the cursor. `dgc` deletes that whole block, `ygc` yanks it and `gqgc` rewraps it, wherever in the block the cursor is. It needs a file type with a comment marker, like `gc` itself.
+"""
+
+[[rep]]
+goal = "Delete the comment above `load`, and nothing else."
+start = """
+use std::fs;
+
+// Reads the whole config file into memory and parses it, returning an error when the file is missing.
+// Callers should not retry.
+fn load(p: &Path) -> Result<Config, Error> {
+    let text = fs::read_to_string(p)?;
+    parse(&text)
+}
+
+fn parse(text: &str) -> Result<Config, Error> {
+    toml::from_str(text)
+}
+"""
+cursor = [4, 5]
+expect = """
+use std::fs;
+
+fn load(p: &Path) -> Result<Config, Error> {
+    let text = fs::read_to_string(p)?;
+    parse(&text)
+}
+
+fn parse(text: &str) -> Result<Config, Error> {
+    toml::from_str(text)
+}
+"""
+par = ': "setl ft=rust" <CR> dgc'
+
+[[rep]]
+goal = "Copy the comment above `load` and paste it above `parse`."
+start = """
+use std::fs;
+
+// Reads the whole config file into memory and parses it, returning an error when the file is missing.
+// Callers should not retry.
+fn load(p: &Path) -> Result<Config, Error> {
+    let text = fs::read_to_string(p)?;
+    parse(&text)
+}
+
+fn parse(text: &str) -> Result<Config, Error> {
+    toml::from_str(text)
+}
+"""
+cursor = [3, 5]
+expect = """
+use std::fs;
+
+// Reads the whole config file into memory and parses it, returning an error when the file is missing.
+// Callers should not retry.
+fn load(p: &Path) -> Result<Config, Error> {
+    let text = fs::read_to_string(p)?;
+    parse(&text)
+}
+
+// Reads the whole config file into memory and parses it, returning an error when the file is missing.
+// Callers should not retry.
+fn parse(text: &str) -> Result<Config, Error> {
+    toml::from_str(text)
+}
+"""
+par = ': "setl ft=rust" <CR> ygc 7j P'
+
+[[rep]]
+goal = "Rewrap the comment above `load` to 40 columns, and nothing else."
+start = """
+use std::fs;
+
+// Reads the whole config file into memory and parses it, returning an error when the file is missing.
+// Callers should not retry.
+fn load(p: &Path) -> Result<Config, Error> {
+    let text = fs::read_to_string(p)?;
+    parse(&text)
+}
+
+fn parse(text: &str) -> Result<Config, Error> {
+    toml::from_str(text)
+}
+"""
+cursor = [3, 5]
+expect = """
+use std::fs;
+
+// Reads the whole config file into
+// memory and parses it, returning an
+// error when the file is missing.
+// Callers should not retry.
+fn load(p: &Path) -> Result<Config, Error> {
+    let text = fs::read_to_string(p)?;
+    parse(&text)
+}
+
+fn parse(text: &str) -> Result<Config, Error> {
+    toml::from_str(text)
+}
+"""
+par = ': "setl ft=rust tw=40" <CR> gqgc'
+
+[[rep]]
+goal = "Delete the comment above `parse`."
+start = """
+fn load() -> Config {
+    parse(&read())
+}
+
+// Parses TOML text; the error says which key
+// was wrong and on which line it was found.
+fn parse(text: &str) -> Result<Config, Error> {
+    toml::from_str(text)
+}
+"""
+cursor = [5, 1]
+expect = """
+fn load() -> Config {
+    parse(&read())
+}
+
+fn parse(text: &str) -> Result<Config, Error> {
+    toml::from_str(text)
+}
+"""
+par = ': "setl ft=rust" <CR> dgc'
+
+[[rep]]
+goal = "Uncomment the first block and wrap it to 40 columns."
+start = """
+# Reads the whole config file into memory and parses it, returning an error when the file is missing.
+# Callers should not retry.
+
+def load(path):
+    return parse(open(path).read())
+"""
+cursor = [2, 1]
+expect = """
+Reads the whole config file into memory
+and parses it, returning an error when
+the file is missing. Callers should not
+retry.
+
+def load(path):
+    return parse(open(path).read())
+"""
+par = ': "setl ft=python tw=40" <CR> gcip gqip'
+
+[[rep]]
+goal = "Delete the `TODO` comment."
+start = """
+use std::io;
+
+// TODO: take the port from the CLI
+// instead of the environment.
+fn main() {}
+"""
+cursor = [4, 1]
+expect = """
+use std::io;
+
+fn main() {}
+"""
+par = ': "setl ft=rust" <CR> dgc'

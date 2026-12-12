@@ -1,0 +1,316 @@
+id = "vim-power/106"
+title = "Compare two files"
+kind = "learn"
+new_keys = [":vert diffsplit file", ":windo diffthis", ":diffoff!"]
+guided = 2
+why = """
+`:vert diffsplit other.toml` opens the other file beside this one in diff mode: the two windows scroll together and the lines that differ are highlighted, and the cursor goes to the new window on the left. When the two files are already in windows, `:windo diffthis` switches diff mode on in both. `:diffoff!` switches it off everywhere; closing one of the two windows switches it off in the other.
+"""
+
+[[rep]]
+goal = "Compare this file with `config.old.toml` side by side, then go to the first change in this file's window."
+start = """
+[server]
+host = "0.0.0.0"
+port = 8080
+workers = 4
+
+[log]
+level = "debug"
+file = "app.log"
+
+[cache]
+ttl = 300
+size = 100
+"""
+cursor = [1, 1]
+file = "config.toml"
+target = [2, 1]
+end_file = "config.toml"
+layout = ["row", ["config.old.toml", "config.toml"]]
+par = ': "vert diffsplit config.old.toml" <CR> <C-w>l ]c'
+
+[rep.files]
+"config.old.toml" = """
+[server]
+host = "127.0.0.1"
+port = 8080
+
+[log]
+level = "info"
+file = "app.log"
+
+[cache]
+ttl = 60
+size = 100
+"""
+
+[[rep]]
+goal = "Open `report_v1.py` in a window to the left of this one, compare the two, and go to the first change in this file's window."
+start = """
+import csv
+import sys
+
+
+def load(path):
+    with open(path, newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def total(rows):
+    return sum(float(r["amount"]) for r in rows)
+
+
+def main(path):
+    rows = load(path)
+    print(f"{len(rows)} rows, total {total(rows):.2f}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])
+"""
+cursor = [1, 1]
+file = "report.py"
+target = [6, 1]
+end_file = "report.py"
+layout = ["row", ["report_v1.py", "report.py"]]
+end_window = 2
+par = '<C-w>v : "e report_v1.py" <CR> : "windo diffthis" <CR> ]c'
+
+[rep.files]
+"report_v1.py" = """
+import csv
+import sys
+
+
+def load(path):
+    f = open(path)
+    return list(csv.DictReader(f))
+
+
+def total(rows):
+    return sum(int(r["amount"]) for r in rows)
+
+
+def main(path):
+    rows = load(path)
+    print(len(rows), total(rows))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])
+"""
+
+[[rep]]
+goal = "Compare this file with `schema_v1.sql` side by side, then go to the second change in this file's window."
+start = """
+CREATE TABLE users (
+    id BIGINT PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE,
+    name TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE orders (
+    id BIGINT PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES users (id),
+    placed_at TIMESTAMPTZ NOT NULL,
+    note TEXT,
+    status TEXT NOT NULL,
+    total_cents INTEGER NOT NULL
+);
+
+CREATE INDEX orders_by_user ON orders (user_id);
+"""
+cursor = [1, 1]
+file = "schema.sql"
+target = [5, 1]
+end_file = "schema.sql"
+layout = ["row", ["schema_v1.sql", "schema.sql"]]
+par = ': "vert diffsplit schema_v1.sql" <CR> <C-w>l ]c ]c'
+
+[rep.files]
+"schema_v1.sql" = """
+CREATE TABLE users (
+    id BIGINT PRIMARY KEY,
+    email TEXT NOT NULL,
+    name TEXT,
+    created_at TIMESTAMP NOT NULL
+);
+
+CREATE TABLE orders (
+    id BIGINT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    placed_at TIMESTAMPTZ NOT NULL,
+    status TEXT NOT NULL,
+    total INTEGER NOT NULL
+);
+
+CREATE INDEX orders_by_user ON orders (user_id);
+"""
+
+[[rep]]
+goal = "Open `src/cache_old.rs` in a window to the left of this one, compare the two, and go to the first change in this file's window."
+start = """
+use std::collections::HashMap;
+
+pub struct Cache {
+    map: HashMap<String, String>,
+    cap: usize,
+}
+
+impl Cache {
+    pub fn new(cap: usize) -> Self {
+        Cache { map: HashMap::new(), cap }
+    }
+
+    pub fn get(&self, key: &str) -> Option<&String> {
+        self.map.get(key)
+    }
+
+    pub fn put(&mut self, key: String, value: String) {
+        if self.map.len() >= self.cap {
+            self.map.clear();
+        }
+        self.map.insert(key, value);
+    }
+
+    pub fn len(&self) -> usize {
+        self.map.len()
+    }
+}
+"""
+cursor = [1, 1]
+file = "src/cache.rs"
+target = [5, 1]
+end_file = "src/cache.rs"
+layout = ["row", ["src/cache_old.rs", "src/cache.rs"]]
+end_window = 2
+par = '<C-w>v : "e src/cache_old.rs" <CR> : "windo diffthis" <CR> ]c'
+
+[rep.files]
+"src/cache_old.rs" = """
+use std::collections::HashMap;
+
+pub struct Cache {
+    map: HashMap<String, String>,
+}
+
+impl Cache {
+    pub fn new() -> Self {
+        Cache { map: HashMap::new() }
+    }
+
+    pub fn get(&self, key: &str) -> Option<&String> {
+        self.map.get(key)
+    }
+
+    pub fn put(&mut self, key: String, value: String) {
+        self.map.insert(key, value);
+    }
+
+    pub fn len(&self) -> usize {
+        self.map.len()
+    }
+}
+"""
+
+[[rep]]
+goal = "The two windows are compared. Stop comparing, then check that they are independent again: go to the end of the left file and come back here, where the cursor must still be on the first line."
+start = """
+name: ci
+on:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --locked
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - run: ./deploy.sh
+"""
+cursor = [1, 1]
+file = ".github/workflows/ci.yml"
+windows = ["vert diffsplit .github/workflows/ci_old.yml", "wincmd l"]
+target = [1, 1]
+end_file = ".github/workflows/ci.yml"
+layout = ["row", [".github/workflows/ci_old.yml", ".github/workflows/ci.yml"]]
+end_window = 2
+par = ': "diffoff!" <CR> <C-w>h G <C-w>l'
+
+[rep.files]
+".github/workflows/ci_old.yml" = """
+name: ci
+on:
+  push:
+    branches: [master]
+
+jobs:
+  test:
+    runs-on: ubuntu-20.04
+    steps:
+      - uses: actions/checkout@v3
+      - run: cargo test
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-20.04
+    steps:
+      - run: ./deploy.sh
+"""
+
+[[rep]]
+goal = "Compare this file with `web/src/money_old.ts` side by side, then go to the third change in this file's window."
+start = """
+import { Line } from "./types";
+
+export function total(lines: Line[]): number {
+    return lines.reduce((n, l) => n + l.qty * l.price, 0);
+}
+
+export function tax(amount: number): number {
+    return Math.round(amount * 0.2);
+}
+
+export function format(cents: number): string {
+    return (cents / 100).toFixed(2);
+}
+
+export function label(line: Line): string {
+    return `${line.qty} x ${line.sku}`;
+}
+"""
+cursor = [1, 1]
+file = "web/src/money.ts"
+target = [16, 1]
+end_file = "web/src/money.ts"
+layout = ["row", ["web/src/money_old.ts", "web/src/money.ts"]]
+par = ': "vert diffsplit web/src/money_old.ts" <CR> <C-w>l ]c ]c ]c'
+
+[rep.files]
+"web/src/money_old.ts" = """
+import { Line } from "./types";
+
+export function total(lines: Line[]): number {
+    return lines.reduce((n, l) => n + l.qty, 0);
+}
+
+export function tax(amount: number): number {
+    return amount * 0.2;
+}
+
+export function format(cents: number): string {
+    return (cents / 100).toFixed(2);
+}
+
+export function label(line: Line): string {
+    return line.qty + " x " + line.sku;
+}
+"""

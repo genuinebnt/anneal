@@ -1,0 +1,128 @@
+id = "vim-power/89"
+title = "Line up the ends"
+kind = "learn"
+new_keys = ["g_", "Ctrl-v {n}| A"]
+guided = 2
+why = """
+In a block, `A` appends after the block's right edge and pads every row that stops short of it, so the text lines up in one column; `$A` follows each row's own end instead. To line up after the longest line, stand on its last character (`g_`), start the block, go down and press `A`; to line up at a column, put the edge there with `{n}|` (with `:set ve=block` when no row reaches it). `I` never pads: it skips rows shorter than the block's left edge, so blank lines stay blank.
+"""
+
+[[rep]]
+goal = "Chain lines 1 to 3 with ` &&`, all the `&&` starting at column 32."
+start = """
+cargo fmt --check
+cargo clippy -- -D warnings
+cargo test --workspace
+cargo build --release
+"""
+cursor = [1, 1]
+expect = """
+cargo fmt --check              &&
+cargo clippy -- -D warnings    &&
+cargo test --workspace         &&
+cargo build --release
+"""
+par = ': "set ve=block" <CR> <C-v> j j 30| A " &&" <Esc>'
+
+[[rep]]
+goal = "Put `// ok` two spaces after the longest line, in one column down all four lines."
+start = """
+#define CHECK(x) if (!(x)) abort()
+int a;
+int bb;
+int cccccc;
+"""
+cursor = [1, 1]
+expect = """
+#define CHECK(x) if (!(x)) abort()  // ok
+int a;                              // ok
+int bb;                             // ok
+int cccccc;                         // ok
+"""
+par = 'g_ <C-v> 3j A "  // ok" <Esc>'
+
+[[rep]]
+goal = "End lines 2 to 4 with a `;`, each right after its own text."
+start = """
+fn main() {
+    let a = 1
+    let long_name = compute(a)
+    let b = a
+}
+"""
+cursor = [2, 1]
+expect = """
+fn main() {
+    let a = 1;
+    let long_name = compute(a);
+    let b = a;
+}
+"""
+par = '<C-v> j j $A ";" <Esc>'
+
+[[rep]]
+goal = "Add `-- v1` in one column right after the longest line, on all five lines."
+start = """
+SELECT id, lesson, avg(ms)
+FROM attempts
+WHERE ok
+GROUP BY lesson
+ORDER BY 3 DESC
+"""
+cursor = [1, 1]
+expect = """
+SELECT id, lesson, avg(ms)  -- v1
+FROM attempts               -- v1
+WHERE ok                    -- v1
+GROUP BY lesson             -- v1
+ORDER BY 3 DESC             -- v1
+"""
+par = 'g_ <C-v> 4j A "  -- v1" <Esc>'
+
+[[rep]]
+goal = "Close the three table rows with ` |`, the closing bars all in column 26."
+start = """
+| id | name | plan
+| 1 | ann | pro
+| 22 | bo | free
+| 333 | cyd | team
+
+(rows above: one per user)
+"""
+cursor = [1, 1]
+expect = """
+| id | name | plan       |
+| 1 | ann | pro          |
+| 22 | bo | free         |
+| 333 | cyd | team       |
+
+(rows above: one per user)
+"""
+par = ': "set ve=block" <CR> <C-v> 3j 24| A " |" <Esc>'
+
+[[rep]]
+goal = "Comment out the body of `run` from column 5 with `# `; the blank lines stay blank."
+start = """
+def run():
+    setup()
+
+    work()
+
+    done()
+
+run()
+print("finished")
+"""
+cursor = [2, 5]
+expect = """
+def run():
+    # setup()
+
+    # work()
+
+    # done()
+
+run()
+print("finished")
+"""
+par = '<C-v> 4j I "# " <Esc>'

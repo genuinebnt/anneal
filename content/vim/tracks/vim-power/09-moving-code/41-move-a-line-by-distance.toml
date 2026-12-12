@@ -1,0 +1,204 @@
+id = "vim-power/41"
+title = "Move a line by distance"
+kind = "learn"
+requires = ["vim-basics/81", "vim-basics/56"]
+new_keys = [":m+{n}", ":m-{n}", ":m/pat/", ":t+{n}"]
+guided = 2
+why = """
+`:m` puts the line just below an address, and the address can be relative. `:m+5` goes below the line that reads 5 in the margin,
+`:m-5` below the line 5 above, so one line up is `:m-2`. `:m/pat/` goes below the next line that matches, and `:m/pat/-1` just
+above it. `:t` takes the same addresses. The cursor follows the line and no register is touched, so your last yank is safe.
+For a line next door `ddp` is as short; these pay off from about five lines away.
+"""
+config_note = "In your LazyVim `Alt-Up` and `Alt-Down` move the line (or the selection) one step; `:m` goes any distance."
+
+[[rep]]
+goal = "Move the `bump version` item down to just below `write the announcement`, the line that reads 6 in the margin."
+start = """
+## Release checklist
+
+- [ ] bump version in Cargo.toml
+- [ ] update CHANGELOG.md
+- [ ] run the full test suite
+- [ ] tag the commit
+- [ ] push the tag
+- [ ] open the GitHub release
+- [ ] write the announcement
+- [ ] close the milestone
+"""
+cursor = [3, 1]
+expect = """
+## Release checklist
+
+- [ ] update CHANGELOG.md
+- [ ] run the full test suite
+- [ ] tag the commit
+- [ ] push the tag
+- [ ] open the GitHub release
+- [ ] write the announcement
+- [ ] bump version in Cargo.toml
+- [ ] close the milestone
+"""
+par = ': "m+6" <CR>'
+
+[[rep]]
+goal = "Move `mod config;` up to just below `mod cli;`, the line that reads 5 above it."
+start = """
+use std::process::ExitCode;
+
+mod cli;
+mod catalog;
+mod cache;
+mod render;
+mod report;
+mod config;
+
+fn main() -> ExitCode {
+    cli::run()
+}
+"""
+cursor = [8, 1]
+expect = """
+use std::process::ExitCode;
+
+mod cli;
+mod config;
+mod catalog;
+mod cache;
+mod render;
+mod report;
+
+fn main() -> ExitCode {
+    cli::run()
+}
+"""
+par = ': "m-5" <CR>'
+
+[[rep]]
+goal = "Move the `TIMEOUT` line to just below the `HOST` line, 7 lines down."
+start = """
+# connection
+TIMEOUT=30
+USER=anneal
+PASSWORD_FILE=/run/secrets/db
+SSL_MODE=require
+POOL_MIN=2
+POOL_MAX=16
+HOST=db.internal
+PORT=5432
+"""
+cursor = [2, 1]
+expect = """
+# connection
+USER=anneal
+PASSWORD_FILE=/run/secrets/db
+SSL_MODE=require
+POOL_MIN=2
+POOL_MAX=16
+HOST=db.internal
+PORT=5432
+TIMEOUT=30
+"""
+par = ': "m+7" <CR>'
+
+[[rep]]
+goal = "Move the `reviews_problem` index to just below the `-- indexes` comment, next to the other index."
+start = """
+CREATE TABLE attempts (
+    id INTEGER PRIMARY KEY,
+    problem TEXT NOT NULL,
+    passed INTEGER NOT NULL,
+    at TEXT NOT NULL
+);
+
+-- indexes
+CREATE INDEX attempts_problem ON attempts (problem);
+CREATE TABLE reviews (
+    id INTEGER PRIMARY KEY,
+    problem TEXT NOT NULL
+);
+CREATE INDEX reviews_problem ON reviews (problem);
+"""
+cursor = [14, 1]
+expect = """
+CREATE TABLE attempts (
+    id INTEGER PRIMARY KEY,
+    problem TEXT NOT NULL,
+    passed INTEGER NOT NULL,
+    at TEXT NOT NULL
+);
+
+-- indexes
+CREATE INDEX reviews_problem ON reviews (problem);
+CREATE INDEX attempts_problem ON attempts (problem);
+CREATE TABLE reviews (
+    id INTEGER PRIMARY KEY,
+    problem TEXT NOT NULL
+);
+"""
+par = ': "m/-- indexes/" <CR>'
+
+[[rep]]
+goal = "Move the `export default App;` line to just above the `if (import.meta.hot)` line, wherever that is."
+start = """
+import { useState } from "react";
+export default App;
+
+function App() {
+    const [n, setN] = useState(0);
+    return <button onClick={() => setN(n + 1)}>{n}</button>;
+}
+
+if (import.meta.hot) {
+    import.meta.hot.accept();
+}
+"""
+cursor = [2, 1]
+expect = """
+import { useState } from "react";
+
+function App() {
+    const [n, setN] = useState(0);
+    return <button onClick={() => setN(n + 1)}>{n}</button>;
+}
+
+export default App;
+if (import.meta.hot) {
+    import.meta.hot.accept();
+}
+"""
+par = ': "m/import.meta/-1" <CR>'
+
+[[rep]]
+goal = "Copy the `let app = test_app();` line to just below `fn lists_teams() {`, 6 lines down."
+start = """
+#[test]
+fn creates_a_team() {
+    let app = test_app();
+    let res = app.post("/teams").send();
+    assert_eq!(res.status(), 201);
+}
+
+#[test]
+fn lists_teams() {
+    let res = app.get("/teams").send();
+    assert_eq!(res.status(), 200);
+}
+"""
+cursor = [4, 1]
+expect = """
+#[test]
+fn creates_a_team() {
+    let app = test_app();
+    let res = app.post("/teams").send();
+    assert_eq!(res.status(), 201);
+}
+
+#[test]
+fn lists_teams() {
+    let res = app.get("/teams").send();
+    let res = app.post("/teams").send();
+    assert_eq!(res.status(), 200);
+}
+"""
+par = ': "t+6" <CR>'

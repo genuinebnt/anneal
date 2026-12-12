@@ -1,0 +1,3 @@
+id = "21"
+title = "Quickfix and grep"
+summary = "Search every file into a list, walk it, change every match with one command, and keep more than one list."

@@ -1,0 +1,123 @@
+id = "vim-power/86"
+title = "Type past the end of the line"
+kind = "learn"
+requires = ["vim-basics/54"]
+new_keys = [":set ve=all", "{n}|"]
+guided = 2
+why = """
+By default the cursor can only stand on text. `:set virtualedit=all` (short: `:set ve=all`) lets it go anywhere: `l` runs past the end of a line and `{n}|` jumps to column n on any line. Insert there and Vim pads the gap with spaces, so text can start at an exact column, and `j {n}| .` repeats it down the lines. Switch it off again with `:set ve=`; `:set ve=onemore` is the mild version, which only lets the cursor rest after the last character.
+"""
+
+[[rep]]
+goal = "Put `// ok` after each of these four lines, all starting at column 30."
+start = """
+let host = "localhost";
+let port = 8080;
+let debug = true;
+let name = "anneal";
+"""
+cursor = [1, 1]
+expect = """
+let host = "localhost";      // ok
+let port = 8080;             // ok
+let debug = true;            // ok
+let name = "anneal";         // ok
+"""
+par = ': "set ve=all" <CR> 30| i "// ok" <Esc> j 30| . j 30| . j 30| .'
+
+[[rep]]
+goal = "Tag the last three constants with `# tune`, starting at column 24."
+start = """
+import logging
+
+RETRIES = 3
+TIMEOUT = 30
+BACKOFF = 1.5
+log = logging.getLogger(__name__)
+"""
+cursor = [3, 1]
+expect = """
+import logging
+
+RETRIES = 3            # tune
+TIMEOUT = 30           # tune
+BACKOFF = 1.5          # tune
+log = logging.getLogger(__name__)
+"""
+par = ': "set ve=all" <CR> 24| i "# tune" <Esc> j 24| . j 24| .'
+
+[[rep]]
+goal = "Mark lines 2 to 5 with `-- v1`, starting at column 32."
+start = """
+CREATE TABLE attempts (
+    id INTEGER PRIMARY KEY,
+    lesson TEXT NOT NULL,
+    ms INTEGER NOT NULL,
+    ok BOOLEAN NOT NULL
+);
+"""
+cursor = [2, 1]
+expect = """
+CREATE TABLE attempts (
+    id INTEGER PRIMARY KEY,    -- v1
+    lesson TEXT NOT NULL,      -- v1
+    ms INTEGER NOT NULL,       -- v1
+    ok BOOLEAN NOT NULL        -- v1
+);
+"""
+par = ': "set ve=all" <CR> 32| i "-- v1" <Esc> j 32| . j 32| . j 32| .'
+
+[[rep]]
+goal = "On the empty line, write `lint` at column 5, `test` at column 20 and `ship` at column 40."
+start = """
+# pipeline
+
+# end
+"""
+cursor = [2, 1]
+expect = """
+# pipeline
+    lint           test                ship
+# end
+"""
+par = ': "set ve=all" <CR> 5| i "lint" <Esc> 20| i "test" <Esc> 40| i "ship" <Esc>'
+
+[[rep]]
+goal = "Add `// tune` after the four settings, starting at column 28."
+start = """
+export const LIMITS = {
+    maxRetries: 5,
+    timeoutMs: 3000,
+    pageSize: 50,
+    cacheTtl: 600,
+};
+"""
+cursor = [2, 1]
+expect = """
+export const LIMITS = {
+    maxRetries: 5,         // tune
+    timeoutMs: 3000,       // tune
+    pageSize: 50,          // tune
+    cacheTtl: 600,         // tune
+};
+"""
+par = ': "set ve=all" <CR> 28| i "// tune" <Esc> j 28| . j 28| . j 28| .'
+
+[[rep]]
+goal = "Mark the three `export` lines with `# secret` at column 36."
+start = """
+#!/bin/sh
+export DB_URL=sqlite://anneal.db
+export API_KEY=abc123
+export PORT=8080
+echo "ready"
+"""
+cursor = [2, 1]
+expect = """
+#!/bin/sh
+export DB_URL=sqlite://anneal.db   # secret
+export API_KEY=abc123              # secret
+export PORT=8080                   # secret
+echo "ready"
+"""
+par = ': "set ve=all" <CR> 36| i "# secret" <Esc> j 36| . j 36| .'

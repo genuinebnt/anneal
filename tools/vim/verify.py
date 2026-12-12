@@ -120,7 +120,7 @@ def check(reps: list[dict]) -> list[tuple[dict, list[str]]]:
             if r["fixtures"]:
                 root = pathlib.Path(d, f"rep{n}")
                 write_fixtures(r, root)
-                item.update(root=str(root), file=r["file"], files=list(r["files_text"]))
+                item.update(root=str(root), file=r["file"], files=sorted(r["files_text"]))
             for k in ("alternate", "marks", "windows"):
                 if r[k] is not None:
                     item[k] = r[k]

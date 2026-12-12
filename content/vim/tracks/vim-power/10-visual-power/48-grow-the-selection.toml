@@ -1,0 +1,99 @@
+id = "vim-power/48"
+title = "Grow the selection"
+kind = "learn"
+new_keys = ["vi(i(", "vi{i{", "vatat", "gn", "dgn", "gUgn"]
+guided = 2
+why = """
+Press an object key again in Visual mode and the selection grows to the next level out: `vi(i(` takes the contents of the parens
+around the first pair, `vi{i{i{` three block bodies, `vatat` the tag around the tag. The operator forms (`c2i(`) cannot do this.
+`gn` selects the next match of the last search, so `dgn` deletes it and `.` repeats on the next one; `n` first skips one. `c` works the same way.
+"""
+
+[[rep]]
+goal = "Replace the whole argument list of `fetch` with `url`. The cursor is on `retries`, inside the inner call."
+start = """
+let body = fetch(client, with_retry(retries, backoff), timeout)?;
+let size = body.len();
+"""
+cursor = [1, 31]
+expect = """
+let body = fetch(url)?;
+let size = body.len();
+"""
+par = 'v i ( i ( c "url" <Esc>'
+
+[[rep]]
+goal = "Empty the body of `serve`: everything between its braces, however deep the cursor is."
+start = """
+fn serve(addr: &str) -> io::Result<()> {
+    let listener = TcpListener::bind(addr)?;
+    for stream in listener.incoming() {
+        match stream {
+            Ok(s) => handle(s),
+            Err(e) => log::warn!("accept: {e}"),
+        }
+    }
+    Ok(())
+}
+"""
+cursor = [5, 20]
+expect = """
+fn serve(addr: &str) -> io::Result<()> {
+}
+"""
+par = 'v i { i { i { d'
+
+[[rep]]
+goal = "Replace the whole `<li>` that holds the cursor, its tags included, with `<li>None</li>`."
+start = """
+<ul>
+  <li><a href="/a">Alpha</a></li>
+  <li>Beta <b>(new)</b></li>
+  <li><a href="/c">Gamma</a></li>
+</ul>
+"""
+cursor = [3, 17]
+expect = """
+<ul>
+  <li><a href="/a">Alpha</a></li>
+  <li>None</li>
+  <li><a href="/c">Gamma</a></li>
+</ul>
+"""
+par = 'v a t a t c "<li>None</li>" <Esc>'
+
+[[rep]]
+goal = "Make the next `retry` in this file upper case."
+start = """
+let attempts = 0;
+// give up when attempts passes the limit
+let delay = base;
+// retry with a doubled delay
+delay *= 2;
+"""
+cursor = [1, 1]
+expect = """
+let attempts = 0;
+// give up when attempts passes the limit
+let delay = base;
+// RETRY with a doubled delay
+delay *= 2;
+"""
+par = '/ "retry" <CR> gUgn'
+
+[[rep]]
+goal = "Take the `DEBUG: ` marker out of the first and the third message, and leave the second."
+start = """
+log::info!("DEBUG: loading {path}");
+log::info!("DEBUG: found {n} keys");
+log::info!("DEBUG: checking {path}");
+log::info!("ready");
+"""
+cursor = [1, 1]
+expect = """
+log::info!("loading {path}");
+log::info!("DEBUG: found {n} keys");
+log::info!("checking {path}");
+log::info!("ready");
+"""
+par = '/ "DEBUG: " <CR> dgn n n .'

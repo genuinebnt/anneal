@@ -1,0 +1,109 @@
+id = "vim-power/85"
+title = "Test: prose and comments"
+kind = "test"
+new_keys = []
+why = """
+Every key from this section, no hints. Three stars or more marks the section as done.
+"""
+
+[[rep]]
+goal = "Rewrap the comment above `retry` to 40 columns."
+start = """
+// Calls the closure again after a pause whenever it returns an error, up to the given number of times.
+// The pause doubles each time.
+
+fn retry<T>(n: u32, f: impl Fn() -> Result<T, Error>) -> Result<T, Error> {
+    f()
+}
+"""
+cursor = [1, 1]
+expect = """
+// Calls the closure again after a pause
+// whenever it returns an error, up to
+// the given number of times. The pause
+// doubles each time.
+
+fn retry<T>(n: u32, f: impl Fn() -> Result<T, Error>) -> Result<T, Error> {
+    f()
+}
+"""
+par = ': "setl tw=40" <CR> gqip'
+
+[[rep]]
+goal = "Join the four lines of the call into one line."
+start = """
+let total = add(
+    base,
+    extra,
+);
+println!("{}", total);
+"""
+cursor = [1, 1]
+expect = """
+let total = add( base, extra,);
+println!("{}", total);
+"""
+par = '4J'
+
+[[rep]]
+goal = "Comment out the `unwrap` line and the two lines after it."
+start = """
+fn main() {
+    let cfg = load().unwrap();
+    serve(cfg);
+    log("started");
+    wait();
+}
+"""
+cursor = [2, 1]
+expect = """
+fn main() {
+    // let cfg = load().unwrap();
+    // serve(cfg);
+    // log("started");
+    wait();
+}
+"""
+par = ': "setl ft=rust" <CR> 3gcc'
+
+[[rep]]
+goal = "Delete the comment above `run`."
+start = """
+// Runs the job and reports the result back to
+// the queue, even when the job panics.
+fn run(job: Job) {
+    job.go();
+}
+"""
+cursor = [2, 1]
+expect = """
+fn run(job: Job) {
+    job.go();
+}
+"""
+par = ': "setl ft=rust" <CR> dgc'
+
+[[rep]]
+goal = "Rewrap the paragraph to 40 columns and change `slow` to `cold`."
+start = """
+Startup is slow when the cache is empty because every table is read and parsed before the first request is served.
+"""
+cursor = [1, 12]
+expect = """
+Startup is cold when the cache is empty
+because every table is read and parsed
+before the first request is served.
+"""
+par = ': "setl tw=40" <CR> gwip cw "cold" <Esc>'
+
+[[rep]]
+goal = "Join the wrapped path back into one piece, with no space in it."
+start = """
+Config lives in /etc/anneal/conf-
+ig.toml on the server.
+"""
+cursor = [1, 1]
+expect = """
+Config lives in /etc/anneal/conf-ig.toml on the server.
+"""
+par = 'gJ'

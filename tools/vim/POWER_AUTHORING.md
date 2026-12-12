@@ -27,6 +27,11 @@ Jungle in `tools/vim/power_drills/sNN.py`. Read first: `content/vim/README.md` (
 - Do not edit `power_jungle.py`, `power_lib.py`, `CURRICULUM.md`, `README.md`, `docs/PROGRESS.md`, another section's files or the
   generated `content/vim/tracks/power-jungle/`. If you need a change there, say so in your report.
 
+- **Options must not leak between reps.** `verify.py` runs every rep in one Neovim, the browser starts a fresh one, so a global option set by
+  one rep would change the next only in the checker. Use `:setl` (`setl sw=4 et`, `setl tw=40`, `setl fdm=indent`), never `:set`, and
+  turn off what a rep switches on (`virtualedit`, `scrollbind`) in the same par or in `windows`. `=` in `nvim --clean` indents C-like
+  code from its braces even with no filetype. A command in `windows` that contains `res` counts as a resize (keep "address" out).
+
 ## Tools
 
 Authoring (outcomes computed by Neovim, so `expect` and `target` cannot disagree with the par):

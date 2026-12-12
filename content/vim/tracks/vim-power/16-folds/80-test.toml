@@ -1,0 +1,165 @@
+id = "vim-power/80"
+title = "Test: folds"
+kind = "test"
+new_keys = []
+why = """
+Every key from this section, no hints. Three stars or more marks the section as done.
+"""
+
+[[rep]]
+goal = "Swap the `lint` and `test` steps."
+start = """
+steps:
+  - name: fetch
+    run: git fetch --tags
+  - name: lint
+    run: cargo clippy
+    env:
+      RUSTFLAGS: -D warnings
+  - name: test
+    run: cargo test
+  - name: ship
+    run: ./deploy.sh
+"""
+cursor = [4, 3]
+expect = """
+steps:
+  - name: fetch
+    run: git fetch --tags
+  - name: test
+    run: cargo test
+  - name: lint
+    run: cargo clippy
+    env:
+      RUSTFLAGS: -D warnings
+  - name: ship
+    run: ./deploy.sh
+"""
+par = 'zf3j dd zfj p'
+
+[[rep]]
+goal = "Delete the `rsync` line."
+start = """
+# Fetch {{{
+git pull --ff-only
+git submodule update
+# }}}
+# Sync {{{
+rsync -a site/ host:/var/www/
+ssh host nginx -s reload
+# }}}
+# Report {{{
+echo done
+# }}}
+"""
+cursor = [1, 1]
+expect = """
+# Fetch {{{
+git pull --ff-only
+git submodule update
+# }}}
+# Sync {{{
+ssh host nginx -s reload
+# }}}
+# Report {{{
+echo done
+# }}}
+"""
+par = ': "setl fdm=marker" <CR> 6G zv dd'
+
+[[rep]]
+goal = "Delete the `echo done` line, then the whole `Fetch` section."
+start = """
+# Fetch {{{
+git pull --ff-only
+git submodule update
+# }}}
+# Sync {{{
+rsync -a site/ host:/var/www/
+# }}}
+# Report {{{
+echo done
+echo bye
+# }}}
+"""
+cursor = [1, 1]
+expect = """
+# Sync {{{
+rsync -a site/ host:/var/www/
+# }}}
+# Report {{{
+echo bye
+# }}}
+"""
+par = ': "setl fdm=marker" <CR> zR 8j dd zM gg dd'
+
+[[rep]]
+goal = "To the last line of this function body."
+start = """
+def report(rows):
+    total = 0
+    for row in rows:
+        if row.skip:
+            log(row)
+            count += 1
+            continue
+        total += row.amount
+        total += row.fee
+    print(total)
+    return total
+
+def main():
+    rows = load()
+    report(rows)
+    done()
+"""
+cursor = [10, 5]
+target = [11, 1]
+par = ': "setl sw=4 fdm=indent" <CR> zR ]z'
+
+[[rep]]
+goal = "To the first line of this `release` body."
+start = """
+impl Pool {
+    fn acquire(&mut self) -> Conn {
+        if let Some(c) = self.free.pop() {
+            self.hits += 1;
+            return c;
+        }
+        self.misses += 1;
+        Conn::dial(&self.addr)
+    }
+
+    fn release(&mut self, c: Conn) {
+        self.free.push(c);
+        self.returned += 1;
+        self.notify.notify_one();
+    }
+}
+"""
+cursor = [13, 9]
+target = [12, 1]
+par = ': "setl sw=4 fdm=indent" <CR> zR [z'
+
+[[rep]]
+goal = "Move the `License` paragraph above the `Usage` paragraph."
+start = """
+# demo
+
+Usage: demo --help.
+
+Install: cargo install demo.
+
+License: MIT.
+"""
+cursor = [5, 1]
+expect = """
+# demo
+
+Install: cargo install demo.
+
+Usage: demo --help.
+
+License: MIT.
+"""
+par = 'zfap dd k k P'

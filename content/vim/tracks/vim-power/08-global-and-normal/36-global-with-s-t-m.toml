@@ -1,0 +1,136 @@
+id = "vim-power/36"
+title = "Global with s, t and m"
+kind = "learn"
+new_keys = [":g/pat/s/a/b/", ":g/pat/t.", ":g/pat/m0"]
+guided = 3
+why = """
+`:g/pat/cmd` runs any Ex command on every matching line, so `:g/println/s/{:?}/{}/` substitutes only on the lines that have `println`. `:g/TODO/t$` copies each match to the end of the file, `:g/timeout/t.|s/^/# /` keeps a commented copy below each match (`|` chains commands), and `:g/ERROR/m0` moves each match to the top: they arrive one by one, so the last ends up first and the order is reversed. With a range, `:3,6g/^/m2` reverses just those lines.
+"""
+
+[[rep]]
+goal = "Show the values with `{}` instead of `{:?}` in the `println!` lines only; the assert keeps its `{:?}`."
+start = """
+let v = parse(input)?;
+println!("parsed {:?}", v);
+let w = lower(v);
+assert_eq!(format!("{:?}", w), "ok");
+println!("lowered {:?}", w);
+"""
+cursor = [1, 1]
+expect = """
+let v = parse(input)?;
+println!("parsed {}", v);
+let w = lower(v);
+assert_eq!(format!("{:?}", w), "ok");
+println!("lowered {}", w);
+"""
+par = ': "g/println/s/{:?}/{}/" <CR>'
+
+[[rep]]
+goal = "Use `DEFAULT` instead of `NULL` in the `INSERT` lines, wherever it appears there; the `UPDATE` keeps its `NULL`."
+start = """
+INSERT INTO users VALUES (1, 'ann', NULL, NULL);
+INSERT INTO users VALUES (2, 'bob', 'b@x.io', NULL);
+UPDATE users SET email = NULL WHERE id = 2;
+INSERT INTO teams VALUES (7, NULL);
+"""
+cursor = [1, 1]
+expect = """
+INSERT INTO users VALUES (1, 'ann', DEFAULT, DEFAULT);
+INSERT INTO users VALUES (2, 'bob', 'b@x.io', DEFAULT);
+UPDATE users SET email = NULL WHERE id = 2;
+INSERT INTO teams VALUES (7, DEFAULT);
+"""
+par = ': "g/INSERT/s/NULL/DEFAULT/g" <CR>'
+
+[[rep]]
+goal = "Keep a commented-out copy of every `timeout` line right below it."
+start = """
+[client]
+timeout = 5
+retries = 3
+read_timeout = 9
+pool = 4
+"""
+cursor = [1, 1]
+expect = """
+[client]
+timeout = 5
+# timeout = 5
+retries = 3
+read_timeout = 9
+# read_timeout = 9
+pool = 4
+"""
+par = ': "g/timeout/t.|s/^/# /" <CR>'
+
+[[rep]]
+goal = "Add every `TODO` line again at the end of the file, as a summary."
+start = """
+fn load() {
+    // TODO: handle the empty file
+    read();
+    // TODO: log the path
+}
+fn save() {
+    write();
+}
+"""
+cursor = [1, 1]
+expect = """
+fn load() {
+    // TODO: handle the empty file
+    read();
+    // TODO: log the path
+}
+fn save() {
+    write();
+}
+    // TODO: handle the empty file
+    // TODO: log the path
+"""
+par = ': "g/TODO/t$" <CR>'
+
+[[rep]]
+goal = "Bring the `ERROR` lines to the top of the log, the newest first."
+start = """
+10:01 INFO boot
+10:02 ERROR disk full
+10:03 INFO retry
+10:04 ERROR disk still full
+10:05 INFO ok
+10:06 ERROR gave up
+"""
+cursor = [1, 1]
+expect = """
+10:06 ERROR gave up
+10:04 ERROR disk still full
+10:02 ERROR disk full
+10:01 INFO boot
+10:03 INFO retry
+10:05 INFO ok
+"""
+par = ': "g/ERROR/m0" <CR>'
+
+[[rep]]
+goal = "Reverse the four steps (lines 3 to 6); the rest stays."
+start = """
+# Deploy
+Order matters:
+1. drain traffic
+2. stop the old pods
+3. start the new pods
+4. restore traffic
+Done.
+"""
+cursor = [1, 1]
+expect = """
+# Deploy
+Order matters:
+4. restore traffic
+3. start the new pods
+2. stop the old pods
+1. drain traffic
+Done.
+"""
+par = ': "3,6g/^/m2" <CR>'

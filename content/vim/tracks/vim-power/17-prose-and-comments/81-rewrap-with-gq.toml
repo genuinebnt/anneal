@@ -1,0 +1,130 @@
+id = "vim-power/81"
+title = "Rewrap with gq and gw"
+kind = "learn"
+new_keys = ["gq", "gqip", "gqap", "gqq", "gw", "gwip"]
+guided = 2
+why = """
+`gq` followed by a motion or text object rewraps those lines to 'textwidth' (`:setlocal textwidth=40`; with 0 it uses the screen width, up to 79). `gqip` rewraps a paragraph, `gqap` the paragraph and its blank line, `gqq` one line. Comment leaders such as `//`, `#` and `>` are kept on every new line. `gw` rewraps the same way but leaves the cursor on the same word, so you can carry on editing.
+"""
+
+[[rep]]
+goal = "Rewrap the comment above `fetch` to 40 columns."
+start = """
+# Retries the request when the server answers 503 and waits a little longer after each failed attempt.
+# Gives up after five tries.
+
+def fetch(url):
+    return get(url)
+"""
+cursor = [2, 3]
+expect = """
+# Retries the request when the server
+# answers 503 and waits a little longer
+# after each failed attempt. Gives up
+# after five tries.
+
+def fetch(url):
+    return get(url)
+"""
+par = ': "setl tw=40" <CR> gqip'
+
+[[rep]]
+goal = "Rewrap the first paragraph of the README to 40 columns."
+start = """
+# anneal
+
+anneal is a personal interview-prep platform with an API, a sandboxed runner and a web app, all in one repository.
+
+Run it with docker compose up and open the printed address in a browser.
+"""
+cursor = [3, 1]
+expect = """
+# anneal
+
+anneal is a personal interview-prep
+platform with an API, a sandboxed runner
+and a web app, all in one repository.
+
+Run it with docker compose up and open the printed address in a browser.
+"""
+par = ': "setl tw=40" <CR> gqap'
+
+[[rep]]
+goal = "Rewrap this one comment line to 40 columns."
+start = """
+// Returns the number of bytes written, or an error when the disk is full or the file was closed.
+pub fn write_all(&mut self, buf: &[u8]) -> io::Result<usize> {
+    self.inner.write(buf)
+}
+"""
+cursor = [1, 1]
+expect = """
+// Returns the number of bytes written,
+// or an error when the disk is full or
+// the file was closed.
+pub fn write_all(&mut self, buf: &[u8]) -> io::Result<usize> {
+    self.inner.write(buf)
+}
+"""
+par = ': "setl tw=40" <CR> gqq'
+
+[[rep]]
+goal = "Rewrap the paragraph to 40 columns and change `retries` to `attempts`."
+start = """
+Fix flaky upload
+
+The upload client now backs off after a failure and then tries the same chunk again. The number of retries is read from the settings, and the default is three.
+"""
+cursor = [3, 100]
+expect = """
+Fix flaky upload
+
+The upload client now backs off after a
+failure and then tries the same chunk
+again. The number of attempts is read
+from the settings, and the default is
+three.
+"""
+par = ': "setl tw=40" <CR> gwip cw "attempts" <Esc>'
+
+[[rep]]
+goal = "Rewrap the body of this commit message to 40 columns."
+start = """
+Cache the parsed config
+
+Parsing the config file on every request showed up in the profile, so keep the parsed value in memory and reload it only when the file changes on disk.
+
+Refs: 412
+"""
+cursor = [3, 1]
+expect = """
+Cache the parsed config
+
+Parsing the config file on every request
+showed up in the profile, so keep the
+parsed value in memory and reload it
+only when the file changes on disk.
+
+Refs: 412
+"""
+par = ': "setl tw=40" <CR> gqip'
+
+[[rep]]
+goal = "Rewrap the quoted reply to 40 columns."
+start = """
+> I looked at the failing job again and it only fails when the cache is cold, which makes me think the migration runs twice.
+> Can you check the order of the steps?
+
+Sure, I will look this afternoon.
+"""
+cursor = [1, 3]
+expect = """
+> I looked at the failing job again and
+> it only fails when the cache is cold,
+> which makes me think the migration
+> runs twice. Can you check the order of
+> the steps?
+
+Sure, I will look this afternoon.
+"""
+par = ': "setl tw=40" <CR> gqap'

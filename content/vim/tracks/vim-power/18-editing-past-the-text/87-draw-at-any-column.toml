@@ -1,0 +1,108 @@
+id = "vim-power/87"
+title = "Draw at any column"
+kind = "learn"
+new_keys = ["{n}|r", "{n}|p"]
+guided = 2
+why = """
+With `ve=all` every command that writes works at a column that has no text yet: `r` puts a character there (`4r#` four of them), and `p` or `P` puts the register there, each padding the gap with spaces. A mark in a column down ragged lines, or a bar, takes one command and `j {n}| .`.
+"""
+
+[[rep]]
+goal = "Draw a `|` at column 24 on all four lines."
+start = """
+host    port
+alpha   22
+beta    443
+gamma   8080
+"""
+cursor = [1, 1]
+expect = """
+host    port           |
+alpha   22             |
+beta    443            |
+gamma   8080           |
+"""
+par = ': "set ve=all" <CR> 24| r| j 24| . j 24| . j 24| .'
+
+[[rep]]
+goal = "Copy `prod` from line 1 and put it on lines 2 to 4, right after column 20."
+start = """
+env: prod
+node-a   up
+node-b   up
+node-c   down
+"""
+cursor = [1, 6]
+expect = """
+env: prod
+node-a   up         prod
+node-b   up         prod
+node-c   down       prod
+"""
+par = ': "set ve=all" <CR> yiw j 20| p j 20| . j 20| .'
+
+[[rep]]
+goal = "Draw a bar of `#` at column 8 on each line: 4 for mon, 7 for tue, 3 for wed, 5 for thu."
+start = """
+mon
+tue
+wed
+thu
+"""
+cursor = [1, 1]
+expect = """
+mon    ####
+tue    #######
+wed    ###
+thu    #####
+"""
+par = ': "set ve=all" <CR> 8| 4r# j 8| 7r# j 8| 3r# j 8| 5r#'
+
+[[rep]]
+goal = "Draw `|` at columns 12 and 24 on all three lines."
+start = """
+alpha
+beta
+gamma
+"""
+cursor = [1, 1]
+expect = """
+alpha      |           |
+beta       |           |
+gamma      |           |
+"""
+par = ': "set ve=all" <CR> 12| r| j 12| . j 12| . 24| r| k 24| . k 24| .'
+
+[[rep]]
+goal = "Copy the version number from line 1 and put it after lines 2 and 3, starting at column 30."
+start = """
+# version 1.4.2
+cargo build --release
+cargo test --workspace
+"""
+cursor = [1, 11]
+expect = """
+# version 1.4.2
+cargo build --release        1.4.2
+cargo test --workspace       1.4.2
+"""
+par = ': "set ve=all" <CR> yiW j 30| P j 30| P'
+
+[[rep]]
+goal = "Put a `*` at column 10 on lines 2 to 5, then another at column 20 on the same lines."
+start = """
+ruler
+a
+bb
+ccc
+dd
+"""
+cursor = [2, 1]
+expect = """
+ruler
+a        *         *
+bb       *         *
+ccc      *         *
+dd       *         *
+"""
+par = ': "set ve=all" <CR> 10| r* j 10| . j 10| . j 10| . 20| r* k 20| . k 20| . k 20| .'

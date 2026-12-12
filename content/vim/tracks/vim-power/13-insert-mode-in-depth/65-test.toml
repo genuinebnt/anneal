@@ -1,0 +1,84 @@
+id = "vim-power/65"
+title = "Test: insert mode in depth"
+kind = "test"
+new_keys = []
+guided = 0
+why = """
+Every key from this section, no hints. Three stars or more marks the section as done.
+"""
+
+[[rep]]
+goal = "Make it `async def subtotal(items):`."
+start = """
+def total(items):
+    return sum(i.price for i in items)
+"""
+cursor = [1, 1]
+expect = """
+async def subtotal(items):
+    return sum(i.price for i in items)
+"""
+par = 'I "async " <C-o> w <C-o> cw "subtotal" <Esc>'
+
+[[rep]]
+goal = "Use real arrows, `\u2192`, in the pipeline."
+start = """
+Pipeline: lex -> parse -> check -> emit
+"""
+cursor = [1, 1]
+expect = """
+Pipeline: lex → parse → check → emit
+"""
+par = 'f- cf> <C-k> "->" <Esc> f- . f- .'
+
+[[rep]]
+goal = "Separate the tags with a middle dot, `\u00b7`, instead of the bars."
+start = """
+rust | vim | sqlite | tui
+"""
+cursor = [1, 1]
+expect = """
+rust · vim · sqlite · tui
+"""
+par = 'f| r<C-v> "u00b7" ; . ; .'
+
+[[rep]]
+goal = "Add the row `2026-05-14,bob,upload,ok` below the last one."
+start = """
+2026-05-14,alice,login,ok
+2026-05-14,bob,login,ok
+"""
+cursor = [2, 1]
+expect = """
+2026-05-14,alice,login,ok
+2026-05-14,bob,login,ok
+2026-05-14,bob,upload,ok
+"""
+par = 'o <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> "upload,ok" <Esc>'
+
+[[rep]]
+goal = "Add `# checked` at the end of the first and third lines, and delete the second line."
+start = """
+host = "db1"
+port = 5432
+user = "app"
+"""
+cursor = [1, 1]
+expect = """
+host = "db1" # checked
+user = "app" # checked
+"""
+par = 'A " # checked" <Esc> j dd A <C-@>'
+
+[[rep]]
+goal = "Pin the image to `20`, and drop the comment."
+start = """
+FROM node:18  # pinned last spring
+RUN npm ci
+"""
+cursor = [1, 11]
+expect = """
+FROM node:20
+RUN npm ci
+"""
+par = 'cw "20" <C-o> D <Esc>'

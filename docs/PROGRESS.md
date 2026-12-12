@@ -24,11 +24,17 @@ The next Vim track after Basics (plan: `content/vim/CURRICULUM.md`, "Vim Power")
   and `Ctrl-e` pages and `top_line` are the keys most likely to differ from native Neovim.
 - **Lost work:** the LazyVim-in-wasm step started on 2026-11-29 (branch `vim-tutor/lazyvim`) was never committed and its
   scratch folder is empty; that step restarts from zero.
-- **Batch 2 (sections 03 to 05, directories numbered in build order; plan items 4 to 6):** precise text objects, case and numbers,
-  with their drills (`tools/vim/power_drills/sNN.py`, one file per section; `tools/vim/POWER_AUTHORING.md` is the guide, `power_author.py`
-  writes a section). Power Jungle is now 400 reps; browser engine check 144 + 400 reps, 0 diverge.
-- **Next:** Vim Power section 3 onwards (`CURRICULUM.md`: 4 precise text objects, 5 case, 6 numbers, 7 search like a pro, ...), each with its
-  Power Jungle drills; then good habits, F7 watch the ghost and Speed tests (see the Vim phase 1 section's "Next").
+- **Sections 03 to 22 built** (directories are numbered in build order, so they differ from the plan's item numbers; `CURRICULUM.md` marks
+  what is built): precise text objects, case, numbers, search like a pro, substitute with expressions, global and normal, moving code,
+  visual power, registers, macros, insert mode, forced motions and sections, the command-line window, folds, prose and comments,
+  editing past the text, windows, buffers and args, quickfix, diff. 5 lessons each (ids `vim-power/11` to `110`), 660 lesson reps, with
+  Power Jungle at 1,823 reps in 100+ levels. `tools/vim/POWER_AUTHORING.md` is the guide, `power_author.py` writes a section,
+  `power_drills/sNN.py` holds each section's drills (sections 20 to 22 have file-based drills: `Rep(extra=...)`).
+- **Not built:** plan items 17 (undo tree: Basics 87 and 88 cover it), 25 (the shell) and 26 (sessions, netrw, tags): they need a process or a
+  file system the browser's Neovim lacks (CURRICULUM says "neovim").
+- **Known limits:** the checker cannot tell whether a rep saved a file (`:update`), only the buffer text; `Rep.reset` does not restore
+  global options, so reps use `:setl` and switch `virtualedit`/`scrollbind` off themselves; `nvim --clean` has `autoindent` on.
+- **Next:** good habits, F7 watch the ghost and Speed tests (see the Vim phase 1 section's "Next").
 
 ## Y2 review problems (2026-12-12, PR open)
 
