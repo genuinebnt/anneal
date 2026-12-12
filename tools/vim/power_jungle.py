@@ -24,7 +24,9 @@ import tomllib
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import generate as G  # noqa: E402
+import power_lib as PL  # noqa: E402
 from corpus import Corpus  # noqa: E402
+from power_lib import Skip, run_reps, to_dict  # noqa: E402
 
 ROOT = G.ROOT
 TRACK = "power-jungle"
@@ -33,299 +35,16 @@ RUNNER = ROOT / "tools" / "vim" / "run_reps.lua"
 
 
 # ---------------------------------------------------------------------------------------------------------
-# What a rep needs
+# Drills and levels: one module per section in power_drills/ (each defines SECTION)
 
+import importlib  # noqa: E402
 
-class Skip(Exception):
-    """This candidate does not fit the drill; try another snippet."""
-
-
-class Rep:
-    def __init__(self, drill, goal, sn, cursor, par, edit=False, top=False, want=None):
-        self.drill, self.goal, self.sn, self.cursor, self.par = drill, goal, sn, cursor, par
-        self.edit, self.top, self.want = edit, top, want  # want(out) -> bool: the outcome means what the goal says
-        self.out = None
-
-
-def code(s: str) -> str:
-    return G.D.code(s)
-
-
-def snippet(rng, corpus, lo, hi, langs=None, anywhere=False):
-    sn = corpus.snippet(rng, langs, lo, hi, anywhere=anywhere)
-    if not sn:
-        raise Skip
-    return sn
-
-
-def start_at(rng, lines, line=None, col_word=True):
-    """(line, col), both 1-based: on the first character of a word, or the start of the line."""
-    li = line if line is not None else rng.randrange(len(lines))
-    words = [m.start() for m in re.finditer(r"\b\w", lines[li])]
-    return li + 1, (rng.choice(words) + 1 if words and col_word else 1)
-
-
-def label(line: str) -> str:
-    text = " ".join(line.split())
-    return code(text if len(text) <= 44 else text[:43].rstrip() + "…")
-
-
-def unique_text(lines, li) -> bool:
-    t = lines[li].strip()
-    return len(t) >= 6 and sum(1 for l in lines if l.strip() == t) == 1
-
-
-def run_reps(reps: list[Rep]) -> None:
-    """Type every par into a clean Neovim and keep what it leaves behind."""
-    jobs = []
-    for i, r in enumerate(reps):
-        jobs.append({"id": str(i), "lines": r.sn.lines, "cursor": list(r.cursor), "keys": G.verify.par_keys(r.par)[0]})
-    with tempfile.TemporaryDirectory() as d:
-        inp, out = pathlib.Path(d, "in.json"), pathlib.Path(d, "out.json")
-        inp.write_text(json.dumps(jobs))
-        subprocess.run(["nvim", "--clean", "--headless", "-l", str(RUNNER), str(inp), str(out)], check=True,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=600)
-        for r, o in zip(reps, json.loads(out.read_text())):
-            r.out = o
-
-
-def to_dict(r: Rep) -> dict | None:
-    o = r.out
-    if not o or o.get("error") or o.get("mode") not in ("n", "nt"):
-        return None
-    if r.want and not r.want(o):
-        return None
-    d = {"drill": r.drill, "goal": r.goal, "source": r.sn.source, "start": "\n".join(r.sn.lines) + "\n",
-         "cursor": list(r.cursor)}
-    if r.edit:
-        if o["lines"] == r.sn.lines:
-            return None
-        d["expect"] = "\n".join(o["lines"]) + "\n"
-    else:
-        d["target"] = list(o["cursor"])
-        if list(o["cursor"]) == list(r.cursor):
-            return None
-    if r.top:
-        d["top_line"] = o["topline"]
-    d["par"] = r.par
-    return d
-
-
-# ---------------------------------------------------------------------------------------------------------
-# Section 01: no counting lines
-
-
-def n_move(rng, corpus):
-    sn = snippet(rng, corpus, 26, 40)
-    n = len(sn.lines)
-    a = rng.randrange(n)
-    dist = rng.randint(6, min(23, n - 2))
-    down = rng.random() < 0.5
-    b = a + dist if down else a - dist
-    if not 0 <= b < n or not unique_text(sn.lines, b):
-        raise Skip
-    cur = start_at(rng, sn.lines, a)
-    par = f"{dist}{'j' if down else 'k'}"
-    want = lambda o: o["cursor"][0] == b + 1  # noqa: E731
-    return Rep("{n}j", f"Onto the line {label(sn.lines[b])}.", sn, cur, par, want=want)
-
-
-def _span(rng, corpus, lo=2, hi=12):
-    sn = snippet(rng, corpus, 20, 40)
-    n = len(sn.lines)
-    a = rng.randrange(n)
-    dist = rng.randint(lo, hi)
-    down = rng.random() < 0.6
-    b = a + dist if down else a - dist
-    if not 0 <= b < n or not unique_text(sn.lines, b) or not sn.lines[a].strip():
-        raise Skip
-    return sn, a, b, dist, down
-
-
-def d_nj(rng, corpus):
-    sn, a, b, dist, down = _span(rng, corpus)
-    where = "down" if down else "up"
-    return Rep("d{n}j", f"Delete this line and every line {where} to {label(sn.lines[b])}, that one too.", sn,
-               start_at(rng, sn.lines, a), f"d{dist}{'j' if down else 'k'}", edit=True)
-
-
-def y_nj(rng, corpus):
-    sn, a, b, dist, down = _span(rng, corpus, 2, 9)
-    if not down:
-        raise Skip
-    return Rep("y{n}j", f"Copy this line and every line down to {label(sn.lines[b])}, and paste the copy above this line.",
-               sn, start_at(rng, sn.lines, a), f"y{dist}j P", edit=True)
-
-
-def pages(rng, corpus):
-    sn = snippet(rng, corpus, 50, 60, anywhere=True)
-    n = len(sn.lines)
-    kind = rng.choice(["fwd1", "fwd2", "back1", "back2"])
-    if kind.startswith("fwd"):
-        k = int(kind[-1])
-        cur = start_at(rng, sn.lines, rng.randrange(0, 6))
-        return Rep("Ctrl-f", "Page forward" + (" once." if k == 1 else " twice."), sn, cur,
-                   "<C-f>" if k == 1 else "2<C-f>", top=True)
-    k = int(kind[-1])
-    cur = start_at(rng, sn.lines, rng.randrange(n - 6, n))
-    return Rep("Ctrl-b", "Page back" + (" once." if k == 1 else " twice."), sn, cur,
-               "<C-b>" if k == 1 else "2<C-b>", top=True)
-
-
-def scrolls(rng, corpus):
-    sn = snippet(rng, corpus, 50, 60, anywhere=True)
-    n = rng.randint(2, 12)
-    kind = rng.choice(["down", "up", "bottom"])
-    if kind == "down":
-        cur = start_at(rng, sn.lines, rng.randrange(0, 12))
-        return Rep("Ctrl-e", f"Scroll the screen down {n} lines.", sn, cur, f"{n}<C-e>", top=True)
-    cur = start_at(rng, sn.lines, rng.randrange(25, 40))
-    if kind == "up":
-        return Rep("Ctrl-y", f"Put this line at the top of the screen, then scroll up {n} lines.", sn, cur,
-                   f"zt {n}<C-y>", top=True)
-    return Rep("Ctrl-e", f"Put this line at the bottom of the screen, then scroll down {n} lines.", sn, cur,
-               f"zb {n}<C-e>", top=True)
-
-
-def z_place(rng, corpus):
-    sn = snippet(rng, corpus, 50, 60, anywhere=True)
-    n = len(sn.lines)
-    kind = rng.choice(["z<CR>", "z.", "z-", "go<CR>", "go.", "go-"])
-    where = {"<CR>": "at the top of", ".": "in the middle of", "-": "at the bottom of"}
-    if kind.startswith("go"):
-        li = rng.randrange(20, n - 8)
-        if not unique_text(sn.lines, li):
-            raise Skip
-        z = kind[2:]
-        return Rep("z<CR>", f"Go to {label(sn.lines[li])} and put it {where[z]} the screen.", sn,
-                   start_at(rng, sn.lines, rng.randrange(0, 8)), f"{li + 1}z{z}", top=True)
-    li = rng.randrange(25, n - 8)
-    if not sn.lines[li].strip():
-        raise Skip
-    cur = (li + 1, rng.randint(1, max(1, len(sn.lines[li]))))
-    return Rep("z<CR>", f"Put this line {where[kind[1:]]} the screen, with the cursor on its first word.", sn, cur, kind,
-               top=True)
-
-
-# ---------------------------------------------------------------------------------------------------------
-# Section 02: places you have been
-
-
-def far_word(rng, lines, a):
-    """A word that appears on exactly one line (even inside another word), 8 or more lines from a: (line, word)."""
-    out = []
-    for li, line in enumerate(lines):
-        if abs(li - a) < 8:
-            continue
-        for m in re.finditer(r"[A-Za-z_][A-Za-z0-9_]{4,}", line):
-            w = m.group()
-            if sum(1 for l in lines if w in l) == 1 and not re.search(r"[A-Z]", w[1:]):
-                out.append((li, w))
-    if not out:
-        raise Skip
-    return rng.choice(out)
-
-
-def trips(rng, corpus):
-    sn = snippet(rng, corpus, 24, 40)
-    a = rng.randrange(len(sn.lines))
-    if not sn.lines[a].strip():
-        raise Skip
-    b, w = far_word(rng, sn.lines, a)
-    cur = start_at(rng, sn.lines, a)
-    if rng.random() < 0.5:
-        par = f'A " // a" <Esc> / "{w}" <CR> A " // b" <Esc> <C-o> A " // c" <Esc>'
-        goal = f"Add `// a` at the end of this line and `// b` at the end of the line with `{w}`, then come back and add `// c` here."
-    else:
-        par = f'/ "{w}" <CR> dd <C-o> dd'
-        goal = f"Delete the line with `{w}`, then come back and delete this line too."
-    return Rep("Ctrl-o", goal, sn, cur, par, edit=True)
-
-
-def gd_move(rng, corpus):
-    sn = snippet(rng, corpus, 14, 36, langs=["rust"])
-    decls = [(li, m.group(2)) for li, l in enumerate(sn.lines) if (m := re.match(r"\s*let (mut )?([a-z_][a-z0-9_]*)\b", l))]
-    rng.shuffle(decls)
-    for li, name in decls:
-        uses = [u for u in range(li + 3, len(sn.lines)) if re.search(rf"(?<![\w]){name}(?![\w])", sn.lines[u])]
-        first = [u for u in range(len(sn.lines)) if re.search(rf"(?<![\w]){name}(?![\w])", sn.lines[u])][0]
-        if uses and first == li and len(name) >= 3:
-            u = rng.choice(uses)
-            col = re.search(rf"(?<![\w]){name}(?![\w])", sn.lines[u]).start() + 1
-            want = lambda o, li=li: o["cursor"][0] == li + 1  # noqa: E731
-            return Rep("gd", f"To where {code(name)} is declared.", sn, (u + 1, col), "gd", want=want)
-    raise Skip
-
-
-def gi_back(rng, corpus):
-    sn = snippet(rng, corpus, 14, 40)
-    a = rng.randrange(len(sn.lines))
-    if not sn.lines[a].strip():
-        raise Skip
-    first = rng.choice([" // see", " // TODO", " // note", " // fix"])
-    rest = rng.choice([" below", " later", " here", " now"])
-    where = rng.choice(["G", "gg", "/", "}"])
-    if where == "/":
-        b, w = far_word(rng, sn.lines, a)
-        move, phrase = f'/ "{w}" <CR>', f"the line with `{w}`"
-    else:
-        move, phrase = where, {"G": "the last line", "gg": "the first line", "}": "the next blank line"}[where]
-    return Rep("gi", f"Add `{first}` at the end of this line, go to {phrase}, then come back and add `{rest}` right after it.",
-               sn, start_at(rng, sn.lines, a), f'A "{first}" <Esc> {move} gi "{rest}" <Esc>', edit=True)
-
-
-def change_marks(rng, corpus):
-    sn = snippet(rng, corpus, 26, 40)
-    a = rng.randrange(0, 8)
-    if not sn.lines[a].strip() or not sn.lines[a + 1].strip():
-        raise Skip
-    dist = rng.randint(6, min(18, len(sn.lines) - a - 4))
-    base = f"yj {dist}j p"
-    kind = rng.choice(["first", "last", "norm", "append"])
-    cur = start_at(rng, sn.lines, a)
-    if kind == "first":
-        return Rep("`[", "Copy this line and the next, paste them below, and jump to the first line you pasted.",
-                   sn, cur, base + " `[")
-    if kind == "last":
-        return Rep("']", "Copy this line and the next, paste them below, and jump to the last line you pasted.",
-                   sn, cur, base + " ']")
-    if kind == "norm":
-        return Rep("'[,']", "Copy this line and the next, paste them below, and put `// ` before each pasted line.",
-                   sn, cur, base + ''' ":'[,']norm I// " <CR>''', edit=True)
-    return Rep("'[,']", "Copy this line and the next, paste them below, and put `;` at the end of each pasted line.",
-               sn, cur, base + ''' ":'[,']norm A;" <CR>''', edit=True)
-
-
-# ---------------------------------------------------------------------------------------------------------
-# Drills and levels
-
-
-class Drill:
-    def __init__(self, name, title, lessons, build):
-        self.name, self.title, self.lessons, self.build = name, title, [f"{POWER}/{n:02d}" for n in lessons], build
-
-
-SECTIONS = [
-    ("01-no-counting-lines", "No counting lines", [
-        Drill("{n}j", "23j 12k", [1], n_move),
-        Drill("d{n}j", "d4j", [1], d_nj),
-        Drill("y{n}j", "y3j P", [1], y_nj),
-        Drill("Ctrl-f", "Ctrl-f Ctrl-b", [2], pages),
-        Drill("Ctrl-e", "Ctrl-e Ctrl-y", [3], scrolls),
-        Drill("z<CR>", "z<CR> z. z-", [4], z_place),
-    ]),
-    ("02-places-you-have-been", "Places you have been", [
-        Drill("Ctrl-o", "Ctrl-o", [6], trips),
-        Drill("gd", "gd", [7], gd_move),
-        Drill("gi", "gi", [8], gi_back),
-        Drill("`[", "`[ '] :'[,']", [9], change_marks),
-    ]),
-]
-DRILLS = {d.name: d for _, _, ds in SECTIONS for d in ds}
-SECTION_SUMMARY = {
-    "01-no-counting-lines": "Counts read off the margin, pages, scrolling under the cursor and placing the line.",
-    "02-places-you-have-been": "Round trips with `Ctrl-o`, `gd`, `gi` and the marks of the text you just changed.",
-}
+SECTIONS = []
+for _f in sorted((pathlib.Path(__file__).resolve().parent / "power_drills").glob("s*.py")):
+    _m = importlib.import_module(f"power_drills.{_f.stem}")
+    SECTIONS.append((_m.SECTION["dir"], _m.SECTION["title"], _m.SECTION["drills"], _m.SECTION["summary"]))
+DRILLS = {d.name: d for _, _, ds, _ in SECTIONS for d in ds}
+SECTION_SUMMARY = {d: summ for d, _, _, summ in SECTIONS}
 TRACK_TOML = '''id = "power-jungle"
 title = "Power Jungle"
 kind = "practice"
@@ -358,7 +77,7 @@ def keys_upto(lesson: str) -> list[str]:
 
 def levels(seed: int) -> list[dict]:
     out, older = [], []
-    for sec, title, drills in SECTIONS:
+    for sec, title, drills, _ in SECTIONS:
         names = [d.name for d in drills]
         specs = []
         chunks = G.balanced(names, 3)
