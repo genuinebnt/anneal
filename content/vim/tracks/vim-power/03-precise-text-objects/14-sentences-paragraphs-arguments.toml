@@ -1,0 +1,105 @@
+id = "vim-power/14"
+title = "Sentences, paragraphs, arguments"
+kind = "learn"
+new_keys = ["is", "as", "ct,", "dt)"]
+guided = 2
+why = """
+`is` is the sentence around the cursor and `as` the sentence with its space, so `das` deletes one cleanly and `cis` rewrites it,
+across wrapped lines; `ip` leaves the blank lines (`dip`) where `ap` takes one with it. One argument is a thing you can name too:
+`ct,` changes it up to its comma, `df<Space>` removes a first or middle one, and the last has no comma after it, so go back to the
+comma before it (`F,`) and `dt)`.
+"""
+config_note = "Your LazyVim replaces `i` and `a` with a text-object plugin (it adds `in(` and `il(` for the next and last pair), so a bracket object can behave a little differently there; the reps are checked in stock Neovim."
+
+[[rep]]
+goal = "Rewrite the second sentence: entries last `a minute`."
+start = """
+The cache is warm after the first request. Entries expire after
+thirty seconds, so a quiet service starts cold again. Restart the
+server to clear every entry.
+"""
+cursor = [1, 44]
+expect = """
+The cache is warm after the first request. Entries last a minute. Restart the
+server to clear every entry.
+"""
+par = 'cis "Entries last a minute." <Esc>'
+
+[[rep]]
+goal = "Drop the last sentence of the commit message body."
+start = """
+Fix the retry loop
+
+Retries now back off. The old fixed delay was too short. Tests cover both.
+"""
+cursor = [3, 58]
+expect = """
+Fix the retry loop
+
+Retries now back off. The old fixed delay was too short.
+"""
+par = 'das'
+
+[[rep]]
+goal = "Drop the sentence about the header; keep the other two."
+start = """
+def load(path):
+    '''Read the file and parse it. Raises on a bad header. Not thread safe.'''
+    return parse(read(path))
+"""
+cursor = [2, 52]
+expect = """
+def load(path):
+    '''Read the file and parse it. Not thread safe.'''
+    return parse(read(path))
+"""
+par = 'das'
+
+[[rep]]
+goal = "Clear the placeholder under `Notes`, but keep the empty line around it."
+start = """
+## Notes
+
+TODO: write the notes here.
+Remember to link the issue.
+
+## Usage
+"""
+cursor = [3, 1]
+expect = """
+## Notes
+
+
+## Usage
+"""
+par = 'dip'
+
+[[rep]]
+goal = "Send `query` as the params."
+start = """
+import requests
+
+resp = requests.get(url, params, timeout=5)
+resp.raise_for_status()
+"""
+cursor = [3, 26]
+expect = """
+import requests
+
+resp = requests.get(url, query, timeout=5)
+resp.raise_for_status()
+"""
+par = 'ct, "query" <Esc>'
+
+[[rep]]
+goal = "Drop the last argument, with its comma."
+start = """
+let pool = Pool::new(size, timeout, max_workers);
+pool.start();
+"""
+cursor = [1, 42]
+expect = """
+let pool = Pool::new(size, timeout);
+pool.start();
+"""
+par = 'F, dt)'

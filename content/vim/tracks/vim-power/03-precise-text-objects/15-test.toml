@@ -1,0 +1,98 @@
+id = "vim-power/15"
+title = "Test: precise text objects"
+kind = "test"
+new_keys = []
+why = """
+Every key from this section, no hints. Three stars or more marks the section as done.
+"""
+
+[[rep]]
+goal = "`get` takes only `url`."
+start = """
+timeout = 30
+resp = session.get(url, headers=auth(token), timeout=timeout)
+resp.raise_for_status()
+"""
+cursor = [2, 8]
+expect = """
+timeout = 30
+resp = session.get(url)
+resp.raise_for_status()
+"""
+par = 'cib "url" <Esc>'
+
+[[rep]]
+goal = "The set starts untyped: drop the type argument."
+start = """
+export function dedupe(items) {
+    const seen = new Set<string>();
+    return items.filter((x) => !seen.has(x));
+}
+"""
+cursor = [2, 18]
+expect = """
+export function dedupe(items) {
+    const seen = new Set();
+    return items.filter((x) => !seen.has(x));
+}
+"""
+par = 'da<'
+
+[[rep]]
+goal = "Replace the whole body of `tick` with `drain(&mut queue);`."
+start = """
+fn tick(queue: &mut Queue) {
+    while let Some(job) = queue.pop() {
+        if job.expired() {
+            continue;
+        }
+    }
+}
+"""
+cursor = [4, 13]
+expect = """
+fn tick(queue: &mut Queue) {
+    while let Some(job) = queue.pop() {
+        drain(&mut queue);
+    }
+}
+"""
+par = 'c2iB "drain(&mut queue);" <Esc>'
+
+[[rep]]
+goal = "Empty the outer `IN ( ... )` list."
+start = """
+SELECT name FROM users
+WHERE id IN (SELECT user_id FROM orders WHERE total IN (10, 20, 30));
+"""
+cursor = [2, 61]
+expect = """
+SELECT name FROM users
+WHERE id IN ();
+"""
+par = 'd2i('
+
+[[rep]]
+goal = "Drop the middle sentence."
+start = """
+Run the migration before you deploy. It locks the table for a few
+seconds. Run it in a quiet hour.
+"""
+cursor = [1, 38]
+expect = """
+Run the migration before you deploy. Run it in a quiet hour.
+"""
+par = 'das'
+
+[[rep]]
+goal = "Drop the last argument, with its comma."
+start = """
+for attempt in range(3):
+    fetch(url, retries, timeout)
+"""
+cursor = [2, 29]
+expect = """
+for attempt in range(3):
+    fetch(url, retries)
+"""
+par = 'F, dt)'

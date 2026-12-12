@@ -1,0 +1,129 @@
+id = "vim-power/24"
+title = "Number a column"
+kind = "learn"
+new_keys = ["g<C-a>", "g<C-x>"]
+guided = 2
+why = """
+In Visual mode `Ctrl-a` adds 1 to the first number of every selected line, the same on each. `g Ctrl-a` adds 1 to the first line, 2 to
+the second, 3 to the third: a column of zeros becomes `1 2 3 4` in one command, whether you select the column with `Ctrl-v` or whole
+lines with `V`. A count sets the step (`100g<C-a>` gives 100, 200, 300) and `g Ctrl-x` counts down. Lines with no number are skipped.
+"""
+config_note = "Your LazyVim maps `Ctrl-a`, `Ctrl-x`, `g Ctrl-a` and `g Ctrl-x` to its own Increment and Decrement; the reps are checked in stock Neovim, so try them on dates and dashes in your editor before you rely on them."
+
+[[rep]]
+goal = "Number the steps 1 to 4."
+start = """
+## Steps
+
+0. Install the toolchain
+0. Clone the repository
+0. Run the tests
+0. Open a pull request
+"""
+cursor = [3, 1]
+expect = """
+## Steps
+
+1. Install the toolchain
+2. Clone the repository
+3. Run the tests
+4. Open a pull request
+"""
+par = 'V ip g<C-a>'
+
+[[rep]]
+goal = "Give the mock records the ids 1 to 4."
+start = """
+let users = vec![
+    User { id: 0, name: "ada" },
+    User { id: 0, name: "bob" },
+    User { id: 0, name: "cyd" },
+    User { id: 0, name: "dee" },
+];
+"""
+cursor = [2, 16]
+expect = """
+let users = vec![
+    User { id: 1, name: "ada" },
+    User { id: 2, name: "bob" },
+    User { id: 3, name: "cyd" },
+    User { id: 4, name: "dee" },
+];
+"""
+par = '<C-v> 3j g<C-a>'
+
+[[rep]]
+goal = "Space the delays 100 ms apart: 100, 200, 300, 400."
+start = """
+steps:
+  - delay: 0
+  - delay: 0
+  - delay: 0
+  - delay: 0
+done: true
+"""
+cursor = [2, 12]
+expect = """
+steps:
+  - delay: 100
+  - delay: 200
+  - delay: 300
+  - delay: 400
+done: true
+"""
+par = '<C-v> 3j 100g<C-a>'
+
+[[rep]]
+goal = "Move every port up by 10."
+start = """
+[ports]
+8080
+8081
+8082
+"""
+cursor = [2, 1]
+expect = """
+[ports]
+8090
+8091
+8092
+"""
+par = 'V j j 10<C-a>'
+
+[[rep]]
+goal = "Number the rows from 5 down to 1."
+start = """
+const ROWS: [(u32, &str); 5] = [
+    (6, "a"),
+    (6, "b"),
+    (6, "c"),
+    (6, "d"),
+    (6, "e"),
+];
+"""
+cursor = [2, 6]
+expect = """
+const ROWS: [(u32, &str); 5] = [
+    (5, "a"),
+    (4, "b"),
+    (3, "c"),
+    (2, "d"),
+    (1, "e"),
+];
+"""
+par = '<C-v> 4j g<C-x>'
+
+[[rep]]
+goal = "Add the order numbers 1 to 3 to the test names."
+start = """
+fn test_0_empty() {}
+fn test_0_single() {}
+fn test_0_many() {}
+"""
+cursor = [1, 4]
+expect = """
+fn test_1_empty() {}
+fn test_2_single() {}
+fn test_3_many() {}
+"""
+par = 'V j j g<C-a>'

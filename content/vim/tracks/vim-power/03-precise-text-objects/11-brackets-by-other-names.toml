@@ -1,0 +1,149 @@
+id = "vim-power/11"
+title = "Brackets by other names"
+kind = "learn"
+requires = ["vim-basics/39"]
+new_keys = ["ib", "iB", "ab", "aB", "i<", "a<"]
+guided = 2
+why = """
+`b` stands for the parentheses block and `B` for the braces block: `ib` and `ab` are `i(` and `a(`, `iB` and `aB` are `i{` and
+`a{`, and they are cheaper to reach (no Shift on `b`). `i<` and `a<` (or `i>` and `a>`) do the same for angle brackets, which
+is where generics live: `Arc<Mutex<Vec<String>>>`. They find the pair around the cursor, so put the cursor on or inside the type,
+not before an arrow or a comparison, which also contain `<` and `>`.
+"""
+config_note = "Your LazyVim replaces `i` and `a` with a text-object plugin (it adds `in(` and `il(` for the next and last pair), so a bracket object can behave a little differently there; the reps are checked in stock Neovim."
+
+[[rep]]
+goal = "Pass the rect to `scale` instead: its arguments become just `r`."
+start = """
+use crate::geo::{scale, Rect};
+
+pub fn area(r: &Rect, zoom: u32) -> u32 {
+    let total = scale(r.width * r.height, zoom);
+    log_area(total);
+    total
+}
+"""
+cursor = [4, 17]
+expect = """
+use crate::geo::{scale, Rect};
+
+pub fn area(r: &Rect, zoom: u32) -> u32 {
+    let total = scale(r);
+    log_area(total);
+    total
+}
+"""
+par = 'cib "r" <Esc>'
+
+[[rep]]
+goal = "Empty the hover rule and keep its selector and braces."
+start = """
+.card {
+    padding: 8px;
+    margin: 0 auto;
+}
+
+.card:hover {
+    opacity: 0.8;
+    transform: scale(1.02);
+}
+"""
+cursor = [6, 1]
+expect = """
+.card {
+    padding: 8px;
+    margin: 0 auto;
+}
+
+.card:hover {
+}
+"""
+par = 'diB'
+
+[[rep]]
+goal = "Make `Marker` a unit struct."
+start = """
+/// Proves a guard was taken.
+pub struct Marker {
+    _private: (),
+}
+
+impl Marker {
+    pub fn new() -> Self {
+        Marker { _private: () }
+    }
+}
+"""
+cursor = [2, 12]
+expect = """
+/// Proves a guard was taken.
+pub struct Marker;
+
+impl Marker {
+    pub fn new() -> Self {
+        Marker { _private: () }
+    }
+}
+"""
+par = 'daB r;'
+
+[[rep]]
+goal = "Replace the parenthesised sum with `sum`."
+start = """
+fn price(a: u32, b: u32, rate: u32) -> u32 {
+    let sum = a + b;
+    (a + b) * rate / 100
+}
+"""
+cursor = [3, 6]
+expect = """
+fn price(a: u32, b: u32, rate: u32) -> u32 {
+    let sum = a + b;
+    sum * rate / 100
+}
+"""
+par = 'cab "sum" <Esc>'
+
+[[rep]]
+goal = "The `Arc` holds the `Vec<String>` itself; drop the lock."
+start = """
+use std::sync::{Arc, Mutex};
+
+type Shared = Arc<Mutex<Vec<String>>>;
+
+pub fn shared() -> Shared {
+    Arc::new(Vec::new())
+}
+"""
+cursor = [3, 19]
+expect = """
+use std::sync::{Arc, Mutex};
+
+type Shared = Arc<Vec<String>>;
+
+pub fn shared() -> Shared {
+    Arc::new(Vec::new())
+}
+"""
+par = 'ci< "Vec<String>" <Esc>'
+
+[[rep]]
+goal = "Let TypeScript infer the state's type."
+start = """
+import { useState } from "react";
+
+export function Profile() {
+    const [user, setUser] = useState<User | null>(null);
+    return user ? user.name : "guest";
+}
+"""
+cursor = [4, 29]
+expect = """
+import { useState } from "react";
+
+export function Profile() {
+    const [user, setUser] = useState(null);
+    return user ? user.name : "guest";
+}
+"""
+par = 'da<'
