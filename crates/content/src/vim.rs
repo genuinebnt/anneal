@@ -815,7 +815,8 @@ mod tests {
         assert!(cat.lessons().all(|(_, _, l)| l.reps.iter().all(|r| !r.keys.is_empty())));
         // the generated practice levels: a phase, the lessons that open them, and a drill and source on every rep
         for (t, _, l) in cat.lessons().filter(|(t, _, _)| t.kind == "practice") {
-            assert_eq!(t.practice_for.as_deref(), Some("vim-basics"), "{}", t.id);
+            let teaches = if t.id == "power-jungle" { "vim-power" } else { "vim-basics" };
+            assert_eq!(t.practice_for.as_deref(), Some(teaches), "{}", t.id);
             assert!(l.phase.is_some() && !l.requires.is_empty() && !l.drills.is_empty() && l.seed.is_some(), "{}", l.id);
             assert!(l.reps.iter().all(|r| r.drill.is_some() && r.source.is_some()), "{}", l.id);
         }

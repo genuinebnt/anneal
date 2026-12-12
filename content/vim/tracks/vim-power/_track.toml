@@ -1,0 +1,7 @@
+id = "vim-power"
+title = "Vim Power"
+kind = "teaches"
+summary = "The ideas beyond Basics: moving without counting, jumping, precise edits, search, substitute, registers, macros and the command line."
+engine = "browser"
+stock = true   # stock Vim and Neovim behaviour only; verified in `nvim --clean`
+published = true
