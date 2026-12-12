@@ -244,9 +244,10 @@ lines), marks (marks set in the rep: `` `a `` `'a`), anywhere so far: 10 levels,
 
 ## Vim Power (stock Vim, the ideas beyond Basics)
 
-1. **No counting lines**: relative numbers, `H` `M` `L`, `Ctrl-d` `Ctrl-u` `Ctrl-f` `Ctrl-b`, `zz` `zt` `zb`
-2. **The jump list as a habit**: jump, read, `Ctrl-o` back; `Ctrl-i` forward
-3. **Editing without moving**: `gi`, `g;`, `` `[ `` `` `] ``, `'.`
+1. **No counting lines** (built; Basics 45 already teaches `H` `M` `L` `Ctrl-d` `Ctrl-u` `zz` `zt` `zb`): counts read off the margin (`23j`, `d4j`, `y3j`), `Ctrl-f` `Ctrl-b`, `Ctrl-e` `Ctrl-y`, `z<CR>` `z.` `z-` and `{n}z<CR>`
+2. **Places you have been** (built; the plan's old 2 and 3 in one section, because Basics 11 already teaches `Ctrl-o`, `g;`,
+   `` `. `` and `` `^ ``): round trips with `{n}Ctrl-o` and `{n}Ctrl-i`, `gd` and back, `gi`, `` `[ `` `` `] `` and `:'[,']`
+3. *(merged into 2)*
 4. **Precise text objects**: `ci(` from before the bracket, `da{`, `ci[`, `cit` `dat`, `dip` `yap`, `df,` on one argument
 5. **Case**: `~` `g~iw` `gUiw` `guiw` `gUU`, `g?` (ROT13)
 6. **Numbers**: `Ctrl-a` `Ctrl-x` (hex, negative), `g Ctrl-a` for a sequence over a `Ctrl-v` column

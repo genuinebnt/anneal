@@ -1,0 +1,3 @@
+id = "01"
+title = 'No counting lines'
+summary = 'Counts read off the margin, pages, scrolling under the cursor and placing the line.'

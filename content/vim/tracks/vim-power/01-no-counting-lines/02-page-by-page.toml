@@ -1,0 +1,543 @@
+id = "vim-power/02"
+title = "Page by page"
+kind = "learn"
+new_keys = ["Ctrl-f", "Ctrl-b"]
+guided = 3
+why = """
+`Ctrl-f` moves a screen forward and `Ctrl-b` a screen back, and the cursor goes with the view. Use them when you do not
+know where the thing is: you read a page, you decide, you turn it. A count turns that many pages (`2<C-f>`).
+`Ctrl-d` and `Ctrl-u` are half a page: use those when you want to keep your place on the screen.
+"""
+config_note = "With `scrolloff = 4` in your LazyVim, the cursor stops four lines in from the top or bottom edge."
+
+[[rep]]
+goal = "Page forward once."
+start = """
+use std::collections::VecDeque;
+use std::sync::{Mutex, OnceLock};
+use std::time::{Duration, Instant};
+
+use axum::Json;
+use axum::extract::{Request, State};
+use axum::middleware::Next;
+use axum::response::Response;
+use serde::Serialize;
+use serde_json::Value;
+use tokio::process::Command;
+
+use crate::AppState;
+use crate::error::ApiResult;
+
+/// A day of one-minute samples.
+const SAMPLES: usize = 24 * 60;
+/// The requests kept for the live log.
+const HITS: usize = 300;
+/// A day of one-minute request counts.
+const MINUTES: usize = 24 * 60;
+/// How long a Docker command may take before its answer is left out.
+const DOCKER_WAIT: Duration = Duration::from_secs(5);
+
+#[derive(Clone, Serialize)]
+pub struct Sample {
+    /// Unix seconds.
+    t: i64,
+    /// Busy share of all CPUs over the minute's measuring window, 0 to 100.
+    cpu: Option<f32>,
+    load1: Option<f32>,
+    mem_used: Option<u64>,
+    swap_used: Option<u64>,
+}
+
+#[derive(Clone, Serialize)]
+struct Hit {
+    t: i64,
+    method: String,
+    path: String,
+    status: u16,
+    ms: u32,
+}
+
+#[derive(Clone, Serialize)]
+struct Minute {
+    t: i64,
+    n: u32,
+    errors: u32,
+    ms_sum: u64,
+    ms_max: u32,
+}
+
+struct Monitor {
+    started: Instant,
+    samples: Mutex<VecDeque<Sample>>,
+    hits: Mutex<VecDeque<Hit>>,
+    minutes: Mutex<VecDeque<Minute>>,
+    totals: Mutex<(u64, u64)>,
+}
+"""
+cursor = [1, 1]
+target = [21, 1]
+top_line = 21
+par = '<C-f>'
+
+[[rep]]
+goal = "Page forward twice."
+start = """
+use std::collections::VecDeque;
+use std::sync::{Mutex, OnceLock};
+use std::time::{Duration, Instant};
+
+use axum::Json;
+use axum::extract::{Request, State};
+use axum::middleware::Next;
+use axum::response::Response;
+use serde::Serialize;
+use serde_json::Value;
+use tokio::process::Command;
+
+use crate::AppState;
+use crate::error::ApiResult;
+
+/// A day of one-minute samples.
+const SAMPLES: usize = 24 * 60;
+/// The requests kept for the live log.
+const HITS: usize = 300;
+/// A day of one-minute request counts.
+const MINUTES: usize = 24 * 60;
+/// How long a Docker command may take before its answer is left out.
+const DOCKER_WAIT: Duration = Duration::from_secs(5);
+
+#[derive(Clone, Serialize)]
+pub struct Sample {
+    /// Unix seconds.
+    t: i64,
+    /// Busy share of all CPUs over the minute's measuring window, 0 to 100.
+    cpu: Option<f32>,
+    load1: Option<f32>,
+    mem_used: Option<u64>,
+    swap_used: Option<u64>,
+}
+
+#[derive(Clone, Serialize)]
+struct Hit {
+    t: i64,
+    method: String,
+    path: String,
+    status: u16,
+    ms: u32,
+}
+
+#[derive(Clone, Serialize)]
+struct Minute {
+    t: i64,
+    n: u32,
+    errors: u32,
+    ms_sum: u64,
+    ms_max: u32,
+}
+
+struct Monitor {
+    started: Instant,
+    samples: Mutex<VecDeque<Sample>>,
+    hits: Mutex<VecDeque<Hit>>,
+    minutes: Mutex<VecDeque<Minute>>,
+    totals: Mutex<(u64, u64)>,
+}
+"""
+cursor = [1, 1]
+target = [41, 1]
+top_line = 41
+par = '2<C-f>'
+
+[[rep]]
+goal = "Page back once."
+start = """
+use std::collections::VecDeque;
+use std::sync::{Mutex, OnceLock};
+use std::time::{Duration, Instant};
+
+use axum::Json;
+use axum::extract::{Request, State};
+use axum::middleware::Next;
+use axum::response::Response;
+use serde::Serialize;
+use serde_json::Value;
+use tokio::process::Command;
+
+use crate::AppState;
+use crate::error::ApiResult;
+
+/// A day of one-minute samples.
+const SAMPLES: usize = 24 * 60;
+/// The requests kept for the live log.
+const HITS: usize = 300;
+/// A day of one-minute request counts.
+const MINUTES: usize = 24 * 60;
+/// How long a Docker command may take before its answer is left out.
+const DOCKER_WAIT: Duration = Duration::from_secs(5);
+
+#[derive(Clone, Serialize)]
+pub struct Sample {
+    /// Unix seconds.
+    t: i64,
+    /// Busy share of all CPUs over the minute's measuring window, 0 to 100.
+    cpu: Option<f32>,
+    load1: Option<f32>,
+    mem_used: Option<u64>,
+    swap_used: Option<u64>,
+}
+
+#[derive(Clone, Serialize)]
+struct Hit {
+    t: i64,
+    method: String,
+    path: String,
+    status: u16,
+    ms: u32,
+}
+
+#[derive(Clone, Serialize)]
+struct Minute {
+    t: i64,
+    n: u32,
+    errors: u32,
+    ms_sum: u64,
+    ms_max: u32,
+}
+
+struct Monitor {
+    started: Instant,
+    samples: Mutex<VecDeque<Sample>>,
+    hits: Mutex<VecDeque<Hit>>,
+    minutes: Mutex<VecDeque<Minute>>,
+    totals: Mutex<(u64, u64)>,
+}
+"""
+cursor = [41, 1]
+target = [31, 1]
+top_line = 10
+par = '<C-b>'
+
+[[rep]]
+goal = "Page forward and delete the line at the top of the screen."
+start = """
+use std::collections::VecDeque;
+use std::sync::{Mutex, OnceLock};
+use std::time::{Duration, Instant};
+
+use axum::Json;
+use axum::extract::{Request, State};
+use axum::middleware::Next;
+use axum::response::Response;
+use serde::Serialize;
+use serde_json::Value;
+use tokio::process::Command;
+
+use crate::AppState;
+use crate::error::ApiResult;
+
+/// A day of one-minute samples.
+const SAMPLES: usize = 24 * 60;
+/// The requests kept for the live log.
+const HITS: usize = 300;
+/// A day of one-minute request counts.
+const MINUTES: usize = 24 * 60;
+/// How long a Docker command may take before its answer is left out.
+const DOCKER_WAIT: Duration = Duration::from_secs(5);
+
+#[derive(Clone, Serialize)]
+pub struct Sample {
+    /// Unix seconds.
+    t: i64,
+    /// Busy share of all CPUs over the minute's measuring window, 0 to 100.
+    cpu: Option<f32>,
+    load1: Option<f32>,
+    mem_used: Option<u64>,
+    swap_used: Option<u64>,
+}
+
+#[derive(Clone, Serialize)]
+struct Hit {
+    t: i64,
+    method: String,
+    path: String,
+    status: u16,
+    ms: u32,
+}
+
+#[derive(Clone, Serialize)]
+struct Minute {
+    t: i64,
+    n: u32,
+    errors: u32,
+    ms_sum: u64,
+    ms_max: u32,
+}
+
+struct Monitor {
+    started: Instant,
+    samples: Mutex<VecDeque<Sample>>,
+    hits: Mutex<VecDeque<Hit>>,
+    minutes: Mutex<VecDeque<Minute>>,
+    totals: Mutex<(u64, u64)>,
+}
+"""
+cursor = [1, 1]
+expect = """
+use std::collections::VecDeque;
+use std::sync::{Mutex, OnceLock};
+use std::time::{Duration, Instant};
+
+use axum::Json;
+use axum::extract::{Request, State};
+use axum::middleware::Next;
+use axum::response::Response;
+use serde::Serialize;
+use serde_json::Value;
+use tokio::process::Command;
+
+use crate::AppState;
+use crate::error::ApiResult;
+
+/// A day of one-minute samples.
+const SAMPLES: usize = 24 * 60;
+/// The requests kept for the live log.
+const HITS: usize = 300;
+/// A day of one-minute request counts.
+/// How long a Docker command may take before its answer is left out.
+const DOCKER_WAIT: Duration = Duration::from_secs(5);
+
+#[derive(Clone, Serialize)]
+pub struct Sample {
+    /// Unix seconds.
+    t: i64,
+    /// Busy share of all CPUs over the minute's measuring window, 0 to 100.
+    cpu: Option<f32>,
+    load1: Option<f32>,
+    mem_used: Option<u64>,
+    swap_used: Option<u64>,
+}
+
+#[derive(Clone, Serialize)]
+struct Hit {
+    t: i64,
+    method: String,
+    path: String,
+    status: u16,
+    ms: u32,
+}
+
+#[derive(Clone, Serialize)]
+struct Minute {
+    t: i64,
+    n: u32,
+    errors: u32,
+    ms_sum: u64,
+    ms_max: u32,
+}
+
+struct Monitor {
+    started: Instant,
+    samples: Mutex<VecDeque<Sample>>,
+    hits: Mutex<VecDeque<Hit>>,
+    minutes: Mutex<VecDeque<Minute>>,
+    totals: Mutex<(u64, u64)>,
+}
+"""
+par = '<C-f> dd'
+
+[[rep]]
+goal = "Page back from the end of the file and delete the line at the top of the screen."
+start = """
+use std::collections::VecDeque;
+use std::sync::{Mutex, OnceLock};
+use std::time::{Duration, Instant};
+
+use axum::Json;
+use axum::extract::{Request, State};
+use axum::middleware::Next;
+use axum::response::Response;
+use serde::Serialize;
+use serde_json::Value;
+use tokio::process::Command;
+
+use crate::AppState;
+use crate::error::ApiResult;
+
+/// A day of one-minute samples.
+const SAMPLES: usize = 24 * 60;
+/// The requests kept for the live log.
+const HITS: usize = 300;
+/// A day of one-minute request counts.
+const MINUTES: usize = 24 * 60;
+/// How long a Docker command may take before its answer is left out.
+const DOCKER_WAIT: Duration = Duration::from_secs(5);
+
+#[derive(Clone, Serialize)]
+pub struct Sample {
+    /// Unix seconds.
+    t: i64,
+    /// Busy share of all CPUs over the minute's measuring window, 0 to 100.
+    cpu: Option<f32>,
+    load1: Option<f32>,
+    mem_used: Option<u64>,
+    swap_used: Option<u64>,
+}
+
+#[derive(Clone, Serialize)]
+struct Hit {
+    t: i64,
+    method: String,
+    path: String,
+    status: u16,
+    ms: u32,
+}
+
+#[derive(Clone, Serialize)]
+struct Minute {
+    t: i64,
+    n: u32,
+    errors: u32,
+    ms_sum: u64,
+    ms_max: u32,
+}
+
+struct Monitor {
+    started: Instant,
+    samples: Mutex<VecDeque<Sample>>,
+    hits: Mutex<VecDeque<Hit>>,
+    minutes: Mutex<VecDeque<Minute>>,
+    totals: Mutex<(u64, u64)>,
+}
+"""
+cursor = [60, 1]
+expect = """
+use std::collections::VecDeque;
+use std::sync::{Mutex, OnceLock};
+use std::time::{Duration, Instant};
+
+use axum::Json;
+use axum::extract::{Request, State};
+use axum::middleware::Next;
+use axum::response::Response;
+use serde::Serialize;
+use serde_json::Value;
+use tokio::process::Command;
+
+use crate::AppState;
+use crate::error::ApiResult;
+
+/// A day of one-minute samples.
+const SAMPLES: usize = 24 * 60;
+/// The requests kept for the live log.
+const HITS: usize = 300;
+/// A day of one-minute request counts.
+const MINUTES: usize = 24 * 60;
+/// How long a Docker command may take before its answer is left out.
+const DOCKER_WAIT: Duration = Duration::from_secs(5);
+
+#[derive(Clone, Serialize)]
+pub struct Sample {
+    /// Unix seconds.
+    t: i64,
+    /// Busy share of all CPUs over the minute's measuring window, 0 to 100.
+    cpu: Option<f32>,
+    load1: Option<f32>,
+    mem_used: Option<u64>,
+    swap_used: Option<u64>,
+}
+
+#[derive(Clone, Serialize)]
+struct Hit {
+    t: i64,
+    method: String,
+    status: u16,
+    ms: u32,
+}
+
+#[derive(Clone, Serialize)]
+struct Minute {
+    t: i64,
+    n: u32,
+    errors: u32,
+    ms_sum: u64,
+    ms_max: u32,
+}
+
+struct Monitor {
+    started: Instant,
+    samples: Mutex<VecDeque<Sample>>,
+    hits: Mutex<VecDeque<Hit>>,
+    minutes: Mutex<VecDeque<Minute>>,
+    totals: Mutex<(u64, u64)>,
+}
+"""
+par = '<C-b> dd'
+
+[[rep]]
+goal = "Page back twice from the end of the file."
+start = """
+use std::collections::VecDeque;
+use std::sync::{Mutex, OnceLock};
+use std::time::{Duration, Instant};
+
+use axum::Json;
+use axum::extract::{Request, State};
+use axum::middleware::Next;
+use axum::response::Response;
+use serde::Serialize;
+use serde_json::Value;
+use tokio::process::Command;
+
+use crate::AppState;
+use crate::error::ApiResult;
+
+/// A day of one-minute samples.
+const SAMPLES: usize = 24 * 60;
+/// The requests kept for the live log.
+const HITS: usize = 300;
+/// A day of one-minute request counts.
+const MINUTES: usize = 24 * 60;
+/// How long a Docker command may take before its answer is left out.
+const DOCKER_WAIT: Duration = Duration::from_secs(5);
+
+#[derive(Clone, Serialize)]
+pub struct Sample {
+    /// Unix seconds.
+    t: i64,
+    /// Busy share of all CPUs over the minute's measuring window, 0 to 100.
+    cpu: Option<f32>,
+    load1: Option<f32>,
+    mem_used: Option<u64>,
+    swap_used: Option<u64>,
+}
+
+#[derive(Clone, Serialize)]
+struct Hit {
+    t: i64,
+    method: String,
+    path: String,
+    status: u16,
+    ms: u32,
+}
+
+#[derive(Clone, Serialize)]
+struct Minute {
+    t: i64,
+    n: u32,
+    errors: u32,
+    ms_sum: u64,
+    ms_max: u32,
+}
+
+struct Monitor {
+    started: Instant,
+    samples: Mutex<VecDeque<Sample>>,
+    hits: Mutex<VecDeque<Hit>>,
+    minutes: Mutex<VecDeque<Minute>>,
+    totals: Mutex<(u64, u64)>,
+}
+"""
+cursor = [60, 1]
+target = [22, 1]
+top_line = 1
+par = '2<C-b>'
