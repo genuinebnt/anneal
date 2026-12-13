@@ -778,6 +778,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-dbperf-memory-contexts"
+version = "0.1.0"
+dependencies = [
+ "cb-dbperf-workbench",
+ "cb-perf-measure",
+]
+
+[[package]]
 name = "cb-dbperf-node-layout"
 version = "0.1.0"
 dependencies = [

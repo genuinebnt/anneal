@@ -1349,7 +1349,8 @@
      "cb-dbperf-direct-io",
      "cb-dbperf-lsm-tuning",
      "cb-dbperf-latches-timestamps",
-     "cb-dbperf-numa-placement"
+     "cb-dbperf-numa-placement",
+     "cb-dbperf-memory-contexts"
     ]
    },
    {
