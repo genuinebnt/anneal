@@ -27,11 +27,11 @@ bugs the tests must catch) and real-world notes marked UNVERIFIED (written from 
 - Only existing code touched: two additive getters on `cb_query_optimizer::Plan` (`estimated_rows`, `estimated_cost`).
 - Not done: "How this is tested" pointers inside the existing crate READMEs; URLs in the pages are unchecked.
 
-## Database performance chapter (2026-12-13, in flight)
+## Database performance chapter (2026-12-13, done on the cloud VM; M4 runs pending)
 
-Plan: [docs/cookbook/DB_PERF_PLAN.md](cookbook/DB_PERF_PLAN.md) (15 `cb-dbperf-*` crates, research, source reading); what waits for the M4:
+Plan: [docs/cookbook/DB_PERF_PLAN.md](cookbook/DB_PERF_PLAN.md) (16 `cb-dbperf-*` crates, research, source reading); what waits for the M4:
 [docs/cookbook/DB_PERF_M4.md](cookbook/DB_PERF_M4.md). Built: crate 0 `cb-dbperf-workbench` (7 tests; lesson in Data / Databases / Performance
-engineering for databases). Crates 1 to 8 built and merged: node-layout, prefetch-interleave, buffer-hotpath, vectorized-engine, decode-kernels, join-aggregate, sort-kernels (7 tests), commit-path (6 tests), direct-io (4 tests, Linux), lsm-tuning (6 tests), latches-timestamps (8 tests), numa-placement (8 tests; one-node VM, mostly a model), memory-contexts (5 tests), ingest-kernels (7 tests). Next, in plan order: 14.
+engineering for databases). Crates 1 to 14 and 15 built and merged: node-layout, prefetch-interleave, buffer-hotpath, vectorized-engine, decode-kernels, join-aggregate, sort-kernels (7 tests), commit-path (6 tests), direct-io (4 tests, Linux), lsm-tuning (6 tests), latches-timestamps (8 tests), numa-placement (8 tests; one-node VM, mostly a model), memory-contexts (5 tests), ingest-kernels (7 tests). capstone (3 tests; the ladder reaches 33x on the workbench query, and LTO, CPU target and PGO changed nothing measurable). **All 16 crates are built and merged**; every row that needs the M4 is in DB_PERF_M4.md and none has been run there.
 
 ## Vim Power, sections 1 and 2 and Power Jungle (2026-12-12, PR open)
 
