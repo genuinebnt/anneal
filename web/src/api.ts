@@ -1065,6 +1065,8 @@ export interface VimSettings {
     habits_practice: "coach" | "strict";
     block_arrows: boolean;
     block_mouse: boolean;
+    limit_repeats: boolean;
+    slow_hints: boolean;
 }
 export type VimState = "done" | "open" | "locked";
 export interface VimBest { runs: number; completed: boolean; stars: number | null; keys: number | null; par: number | null; ms: number | null }
@@ -1089,7 +1091,7 @@ export interface VimRepFixtures { file: string; files?: Record<string, string>; 
 export interface VimRepChecks { expect_files?: Record<string, string>; end_file?: string; end_alternate?: string; layout?: unknown; end_window?: number; tabs?: number; top_line?: number; equal?: boolean }
 export interface VimRep { id: string; goal: string; file: string | null; drill: string | null; source: string | null; shares: [string, number][]; start: string; cursor: [number, number]; expect: string | null; target: [number, number] | null; par: string; verify: boolean; stars: boolean; keys: string[]; fixtures: VimRepFixtures | null; checks: VimRepChecks | null; screen: boolean; wide: boolean }
 export interface VimLesson { id: string; n: string; title: string; kind: string; new_keys: string[]; guided: number; why: string; config_note: string | null; stars_on: boolean; phase: string | null; requires: string[]; drills: string[]; ghost_pause: number; ghost_per_key: number; reps: VimRep[] }
-export interface VimLessonView { track: { id: string; title: string; kind: string }; section: { id: string; title: string }; lesson: VimLesson; state: VimState; why: string | null; best: VimBest | null; rep_stars: (number | null)[]; next: VimLessonRow | null }
+export interface VimLessonView { track: { id: string; title: string; kind: string }; section: { id: string; title: string }; lesson: VimLesson; state: VimState; why: string | null; best: VimBest | null; rep_stars: (number | null)[]; next: VimLessonRow | null; counts_learned: boolean }
 /** What a drill reports about a rep; par, the ghost and stars are the server's to work out. */
 export interface VimRepResult {
     rep_id: string; run_key: string | null; source: "lesson" | "practice"; done: boolean; skipped: boolean; keys: number; effort: number;
@@ -1098,7 +1100,7 @@ export interface VimRepResult {
 export interface VimRunDone { completed: boolean; stars: number | null; keys: number; par: number; ms: number; ghost_ms: number; goal_ms: number; best: VimBest | null; state: VimState; next: VimLessonRow | null }
 export interface VimPracticeRep extends VimRep { lesson: { id: string; n: string; title: string; track: string; section: string; ghost_pause: number; ghost_per_key: number; stars_on: boolean } }
 export interface VimKeyStat { key: string; ema_ms: number; samples: number; misses: number }
-export interface VimPractice { reps: VimPracticeRep[]; keys: VimKeyStat[]; due: { key: string; stage: number; due: string }[]; alpha: number }
+export interface VimPractice { reps: VimPracticeRep[]; keys: VimKeyStat[]; due: { key: string; stage: number; due: string }[]; alpha: number; counts_learned: boolean }
 export interface VimStats {
     days: { day: string; reps: number; at_par: number; rpm: number | null; pause_ms: number | null }[];
     streak: { current: number; longest: number };

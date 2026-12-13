@@ -8,6 +8,7 @@ import { KEY_ROWS, capsFor, finger } from "../../vim/keys";
 import { parCount, parEffort, parKeys, parTokens } from "../../vim/par";
 import { ghostMs, goalMs, stars as starsFor, typedEffort, type Typed } from "../../vim/score";
 import { Kc, beep, buzz, mmss } from "./shared";
+import { parRepeats, slowHints, type Hint } from "../../vim/habits";
 import { fileFor } from "../../vim/lang";
 
 export type Outcome = {
@@ -23,9 +24,13 @@ export type Outcome = {
     goalMs: number;
     typed: Typed[];
     /** Slow habits: keys stopped (strict), or let through and marked (coach), and clicks. */
-    stopped: { key: string; passed: boolean }[];
+    stopped: Stopped[];
+    /** Slow patterns in what was typed that have a one-command form. */
+    hints: Hint[];
     stars: number;
 };
+
+export type Stopped = { key: string; passed: boolean; why: "move" | "repeat" | "mouse" | "limit" };
 
 export type PaneHandle = { restart: () => void; snapshot: () => Outcome; focus: () => void };
 
@@ -39,6 +44,8 @@ type Props = {
     guide: boolean;
     /** What slow habits do here (the lesson or the practice setting). */
     habits: "strict" | "coach";
+    /** Counts have been taught, so a motion pressed over and over has a faster form. */
+    countsLearned: boolean;
     /** The rep's file name in the buffer line. */
     file: string;
     onDone: (o: Outcome) => void;
@@ -55,11 +62,14 @@ export function bufferName(rep: VimRep): string {
     return path?.split("/").pop() || fileFor(rep.start);
 }
 
-export const DrillPane = forwardRef<PaneHandle, Props>(function DrillPane({ rep, ghost, settings, size, lineHeight, guide, habits, file, onDone, children, clock }, ref) {
+export const DrillPane = forwardRef<PaneHandle, Props>(function DrillPane({ rep, ghost, settings, size, lineHeight, guide, habits, countsLearned, file, onDone, children, clock }, ref) {
     const host = useRef<HTMLDivElement>(null);
     const drill = useRef<DrillEngine | null>(null);
     const typed = useRef<Typed[]>([]);
-    const stopped = useRef<{ key: string; passed: boolean }[]>([]);
+    const stopped = useRef<Stopped[]>([]);
+    /** The motion the repeat limit just stopped, shown over the editor until the next key. */
+    const over = useRef<string | null>(null);
+    const limit = settings.limit_repeats && countsLearned;
     const start = useRef(performance.now());
     const end = useRef<number | null>(null);
     const [, setTick] = useState(0);
@@ -75,8 +85,8 @@ export const DrillPane = forwardRef<PaneHandle, Props>(function DrillPane({ rep,
     haptics.current = settings.haptics;
 
     // the Drill's callbacks are made once; they read the rep in view through this
-    const live = useRef({ rep, par, g, goal });
-    live.current = { rep, par, g, goal };
+    const live = useRef({ rep, par, g, goal, hints: settings.slow_hints });
+    live.current = { rep, par, g, goal, hints: settings.slow_hints };
 
     const snapshot = (finished: boolean): Outcome => {
         const { rep, par, g, goal } = live.current;
@@ -98,6 +108,7 @@ export const DrillPane = forwardRef<PaneHandle, Props>(function DrillPane({ rep,
             goalMs: goal,
             typed: [...typed.current],
             stopped: [...stopped.current],
+            hints: live.current.hints ? slowHints(typed.current, parKeys(rep.par)) : [],
             stars: starsFor(o),
         };
     };
@@ -105,10 +116,11 @@ export const DrillPane = forwardRef<PaneHandle, Props>(function DrillPane({ rep,
     const load = () => {
         typed.current = [];
         stopped.current = [];
+        over.current = null;
         end.current = null;
         start.current = performance.now();
         const { rep } = live.current;
-        drill.current?.load({ start: rep.start, cursor: rep.cursor, expect: rep.expect, target: rep.target, fixtures: rep.fixtures, checks: rep.checks, screen: rep.screen, wide: rep.wide });
+        drill.current?.load({ start: rep.start, cursor: rep.cursor, expect: rep.expect, target: rep.target, fixtures: rep.fixtures, checks: rep.checks, screen: rep.screen, wide: rep.wide, repeats: parRepeats(parKeys(rep.par)) });
         setTick((n) => n + 1);
     };
 
@@ -122,13 +134,16 @@ export const DrillPane = forwardRef<PaneHandle, Props>(function DrillPane({ rep,
             relative: settings.relative_numbers,
             blockArrows: settings.block_arrows,
             blockMouse: settings.block_mouse,
+            limitRepeats: limit,
             habits,
             onKey: (k) => {
+                over.current = null;
                 typed.current.push(k);
                 setTick((n) => n + 1);
             },
             onStopped: (k, why, passed) => {
-                stopped.current.push({ key: why === "mouse" ? "click" : k, passed });
+                stopped.current.push({ key: why === "mouse" ? "click" : k, passed, why });
+                if (why === "limit" && !passed) over.current = k;
                 beep("stop", sound.current);
                 buzz(haptics.current);
                 setTick((n) => n + 1);
@@ -152,8 +167,8 @@ export const DrillPane = forwardRef<PaneHandle, Props>(function DrillPane({ rep,
     }, []);
 
     useEffect(() => {
-        drill.current?.setOptions({ blockArrows: settings.block_arrows, blockMouse: settings.block_mouse, habits });
-    }, [settings.block_arrows, settings.block_mouse, habits]);
+        drill.current?.setOptions({ blockArrows: settings.block_arrows, blockMouse: settings.block_mouse, limitRepeats: limit, habits });
+    }, [settings.block_arrows, settings.block_mouse, limit, habits]);
     useEffect(() => {
         drill.current?.setOptions({ relative: settings.relative_numbers });
     }, [settings.relative_numbers]);
@@ -185,6 +200,7 @@ export const DrillPane = forwardRef<PaneHandle, Props>(function DrillPane({ rep,
             <section className="vm-win" aria-label="Editor" style={{ "--vd-size": `${size}px`, "--vd-line": String(lineHeight) } as React.CSSProperties}>
                 <div className="vm-bl"><span className="on">{file}</span></div>
                 <div className="vm-ed" ref={host} data-testid="vim-editor" />
+                {over.current && end.current === null && <StoppedSheet k={over.current} par={rep.par} />}
                 <footer className="vm-sl" aria-label="Status">
                     <span className={`md ${mode.split(" ")[0]}`}>{mode.toUpperCase()}</span>
                     <span style={{ gap: 5 }} aria-label="Keys typed">
@@ -231,6 +247,40 @@ export const DrillPane = forwardRef<PaneHandle, Props>(function DrillPane({ rep,
         </>
     );
 });
+
+/** Over the editor when the repeat limit stops a key (mockup Habits): what was pressed, and the shorter ways. */
+function StoppedSheet({ k, par }: { k: string; par: string }) {
+    return (
+        <div className="vm-sheet stopped" role="status" aria-label="A key was stopped" data-testid="vim-stopped">
+            <div className="vm-acts" style={{ gap: "12px 22px" }}>
+                <b style={{ color: "var(--bad)", fontSize: 16 }}>The 4th {k} did nothing.</b>
+                <span className="vm-keys" aria-label={`You pressed ${k} four times`}>
+                    <Kc k={k} /><Kc k={k} /><Kc k={k} /><Kc k={k} cls="waste" />
+                </span>
+                <span className="vm-keys" aria-label="Faster">
+                    <Kc k={`4${k}`} cls="good" />
+                    <span className="vm-dim">or par:</span>
+                    {parTokens(par).map((t, i) => <Kc key={i} k={t.keys} cls={t.text ? "" : "good"} />)}
+                </span>
+                <span className="vm-sp" />
+                <span className="vm-dim vm-mono" style={{ fontSize: 12 }}>keep typing: this goes on your next key</span>
+            </div>
+        </div>
+    );
+}
+
+/** A slow pattern and its one-command form: "`$` `a` is `A`". */
+export function HintLine({ hints }: { hints: Hint[] }) {
+    return (
+        <span style={{ display: "inline-flex", flexWrap: "wrap", gap: "4px 18px", alignItems: "center" }} data-testid="vim-hint">
+            {hints.map((h) => (
+                <span key={h.better} style={{ display: "inline-flex", gap: 4, alignItems: "center" }}>
+                    {h.slow.map((k, i) => <Kc key={i} k={k} />)} is <Kc k={h.better} cls="good" />
+                </span>
+            ))}
+        </span>
+    );
+}
 
 /** Slow habits in a few words: "2 keys stopped", "3 slow keys let through". */
 export function habitsLine(stopped: { passed: boolean }[]): string {

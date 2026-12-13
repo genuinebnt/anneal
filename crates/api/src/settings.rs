@@ -108,6 +108,10 @@ pub struct VimSettings {
     pub block_arrows: bool,
     /// Mouse clicks do not move the cursor in drills, and a held-down key does not repeat.
     pub block_mouse: bool,
+    /// A fourth press of one motion (`h j k l`, `w b e`, `x`) within a second is a slow habit, once counts are learned.
+    pub limit_repeats: bool,
+    /// Point out a slow pattern after the rep (`$a` for `A`, a run of Backspaces for `Ctrl-w`).
+    pub slow_hints: bool,
 }
 
 impl Default for VimSettings {
@@ -123,6 +127,8 @@ impl Default for VimSettings {
             habits_practice: "strict".into(),
             block_arrows: true,
             block_mouse: true,
+            limit_repeats: true,
+            slow_hints: true,
         }
     }
 }
