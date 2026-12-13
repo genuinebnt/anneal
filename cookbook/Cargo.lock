@@ -764,6 +764,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-dbperf-lsm-tuning"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
 name = "cb-dbperf-node-layout"
 version = "0.1.0"
 dependencies = [
