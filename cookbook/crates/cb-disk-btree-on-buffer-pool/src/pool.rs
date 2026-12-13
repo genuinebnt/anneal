@@ -109,7 +109,9 @@ impl BufferPool {
             "WAL rule broken: page {id} has LSN {lsn} but the log is only durable to {}",
             self.durable_lsn.load(Ordering::SeqCst)
         );
-        self.storage.write_page(id, data);
+        let mut sealed = *data;
+        page::seal(&mut sealed);
+        self.storage.write_page(id, &sealed);
         self.frames[frame].dirty.store(false, Ordering::Relaxed);
         self.write_backs.fetch_add(1, Ordering::Relaxed);
     }
@@ -154,6 +156,8 @@ impl BufferPool {
         };
         // SAFETY: frame `f` is free or just evicted (pin count 0) and we hold `state`.
         self.storage.read_page(id, unsafe { &mut *self.frames[f].data.get() });
+        // `BTree::try_open` verified every page, so this only fires if a page is damaged while the tree is open
+        assert!(page::page_ok(unsafe { &*self.frames[f].data.get() }), "page {id} fails its checksum");
         self.frames[f].dirty.store(false, Ordering::Relaxed);
         st.page_of[f] = Some(id);
         st.table.insert(id, f);
