@@ -1,0 +1,100 @@
+title = "Direct I/O, priced"
+module = "Databases"
+module_order = 8
+chapter = "Performance engineering for databases"
+chapter_order = 11
+order = 550
+kind = "lesson"
+level = "advanced"
+code = ["crates/cb-dbperf-direct-io/src/lib.rs", "crates/cb-dbperf-direct-io/src/main.rs", "crates/cb-dbperf-direct-io/README.md", "crates/cb-dbperf-direct-io/Cargo.toml", "crates/cb-dbperf-direct-io/src/dio.rs"]
+lede = "What O_DIRECT changes and what it does not, where queue depth stops paying, why 4 KiB scans are slow, and a scan that got slower with more threads."
+summary = """
+Direct I/O did not make any single read faster. Throughput stopped rising at about four outstanding reads while latency kept climbing. Large aligned reads were 55 times faster than 4 KiB ones for a scan. Splitting a scan across threads made it slower.
+"""
+
+[[sections]]
+heading = "What does O_DIRECT change?"
+body = """
+A normal read goes through the page cache: the kernel reads the device into its cache, copies into your buffer, and may read ahead. `O_DIRECT` skips the cache and reads from the device into your buffer. The database then decides what stays in memory, which is why engines with their own buffer pool use it.
+
+It has rules. The buffer address, the file offset and the length must all be aligned to the device block, here 4 KiB. The crate allocates aligned buffers with `std::alloc`. A misaligned call returns an error, and a test checks that all three misalignments are refused and the aligned one works.
+
+Every read path is checked against a byte pattern that depends only on the file offset, so any read can be verified by itself.
+"""
+
+[[sections]]
+heading = "Is a direct read faster?"
+body = """
+No. On a 1 GiB file with a cold page cache:
+
+| Random 4 KiB reads | Reads per second | p50 µs |
+| --- | --- | --- |
+| Buffered, cold | 25,124 | 37 |
+| Direct, depth 1 | 25,215 | 39 |
+| Buffered, warm | 1,231,116 | 0.7 |
+
+A cold buffered read and a direct read both cost about 38 microseconds. What direct I/O removes is the kernel copy, the double buffering and the cache pollution, and it gives the database the choice of what to keep.
+
+A warm page-cache hit was 50 times faster than a device read. The buffer pool has to match that hit rate, or direct I/O is a loss.
+"""
+
+[[sections]]
+heading = "How deep should the queue be?"
+body = """
+Depth here is the number of threads, each holding one blocking `pread`. `io_uring` would do it with one thread, but needs raw syscalls, so it is not in this std-only crate.
+
+| Depth | Reads per second | p50 µs | p99 µs |
+| --- | --- | --- | --- |
+| 1 | 25,215 | 39 | 64 |
+| 2 | 48,212 | 39 | 68 |
+| 4 | 69,388 | 52 | 143 |
+| 16 | 66,967 | 238 | 344 |
+| 32 | 70,815 | 442 | 606 |
+
+Throughput doubled from depth 1 to 2 and rose again to depth 4, then stayed near 70,000 a second. Past that knee a deeper queue buys only latency: p50 went from 52 to 442 microseconds. The knee belongs to this virtual device, and must be found again on each device.
+"""
+
+[[sections]]
+heading = "How should a scan read?"
+body = """
+Sequential reads of the same 1 GiB file, in GB per second:
+
+| Path | GB/s |
+| --- | --- |
+| Buffered, cold, 1 MiB | 3.64 |
+| Direct, 4 KiB | 0.11 |
+| Direct, 64 KiB | 1.19 |
+| Direct, 1 MiB | 4.86 |
+| Direct, 8 MiB | 6.06 |
+
+A 4 KiB direct read ran 55 times slower than a 1 MiB one. Each call pays a syscall and nothing reads ahead, since the kernel's readahead is gone with the cache. A direct scan has to read large blocks, or run its own prefetch. Eight-megabyte reads beat cold buffered reads.
+
+Splitting the scan across 2 or 4 threads was slower, at 3.2 and 3.0 GB/s against 4.9. The cause was not found, and contention on a 4-vCPU VM is only a guess.
+"""
+
+[[sections]]
+heading = "What about durable writes?"
+body = """
+Microseconds for a 64 KiB write, median and p99:
+
+| Path | Median | p99 |
+| --- | --- | --- |
+| Buffered write, `fdatasync` | 59 | 125 |
+| `O_DIRECT`, no sync | 65 | 152 |
+| `O_DIRECT`, `fdatasync` | 94 | 121 |
+| `O_DIRECT`, `O_DSYNC` | 94 | 123 |
+
+The flag `O_DSYNC` and a separate `fdatasync` cost the same. A buffered write was a little cheaper. On this device the device sets the price and not the path.
+
+Whether a direct write reaches the drive's own cache or the flash is a property of the device and the file system, not of the flag. The commit-path crate in this chapter looks at the sync itself. The owner's M4 needs `F_NOCACHE` and `F_FULLFSYNC`, which this crate does not cover.
+"""
+
+[[sources]]
+title = "Are You Sure You Want to Use MMAP in Your DBMS? (CIDR 2022)"
+url = "https://db.cs.cmu.edu/mmap-cidr2022/"
+note = "Found by search; not opened from the environment that wrote this page. Why engines manage their own buffers."
+
+[[sources]]
+title = "Linux open(2): O_DIRECT"
+url = "https://man7.org/linux/man-pages/man2/open.2.html"
+note = "Found by search; not opened from the environment that wrote this page. The alignment rules and the flag semantics."
