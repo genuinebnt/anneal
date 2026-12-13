@@ -1,0 +1,12 @@
+[package]
+name = "cb-dbperf-sort-kernels"
+version = "0.1.0"
+edition = "2021"
+description = "Sort kernels for a database operator: order-preserving normalized keys (memcmp equals the comparator, packed into a u128), LSD radix sort that skips constant bytes, a loser tree against a binary heap for k-way merge, and top-k by heap against partial sort, checked against std sorts (std only)."
+publish = false
+
+[lib]
+name = "dbperf_sort"
+
+[dependencies]
+cb-perf-measure = { path = "../cb-perf-measure" }
