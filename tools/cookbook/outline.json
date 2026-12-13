@@ -1316,6 +1316,23 @@
     ]
    },
    {
+    "title": "Testing database code",
+    "sections": [],
+    "recipes": [],
+    "crates": [
+     "cb-dbtest-kit",
+     "cb-dbtest-storage",
+     "cb-dbtest-indexes",
+     "cb-dbtest-execution",
+     "cb-dbtest-optimizer",
+     "cb-dbtest-transactions",
+     "cb-dbtest-recovery",
+     "cb-dbtest-analytics",
+     "cb-dbtest-distributed",
+     "cb-dbtest-bug-catalog"
+    ]
+   },
+   {
     "title": "Data from many sources",
     "sections": [],
     "recipes": [

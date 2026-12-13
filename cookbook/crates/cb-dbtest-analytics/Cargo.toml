@@ -1,0 +1,18 @@
+[package]
+name = "cb-dbtest-analytics"
+version = "0.1.0"
+edition = "2024"
+description = "Testing a columnar file format: round-trip properties over generated tables with the awkward values (NaN, extremes, empty strings, all-NULL columns) at row-group and page boundaries, codec laws for the RLE/bit-packing hybrid, pushdown against a filter-after-scan oracle, truncation and bit-flip fuzzing of the reader, and golden files from pyarrow (std only)."
+publish = false
+
+[lib]
+name = "dbtest_analytics"
+
+[dependencies]
+cb-dbtest-kit = { path = "../cb-dbtest-kit" }
+cb-parquet-arrow-format = { path = "../cb-parquet-arrow-format" }
+libc = "0.2"
+
+[package.metadata.cookbook]
+example = "dbtest_analytics"
+chapter = "database"

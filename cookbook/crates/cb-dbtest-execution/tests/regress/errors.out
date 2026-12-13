@@ -1,0 +1,32 @@
+SELECT 1;
+ERROR:  syntax error: expected FROM
+
+CREATE TABLE t (a INT, a INT);
+ERROR:  catalog error: duplicate column `a`
+
+CREATE TABLE t (a INT, b TEXT);
+CREATE TABLE
+
+CREATE TABLE t (a INT);
+ERROR:  catalog error: table `t` already exists
+
+INSERT INTO t VALUES (1), ('x');
+ERROR:  catalog error: expected 2 values, got 1
+
+SELECT a FROM t;
+a
+-
+(0 rows)
+
+SELECT zzz FROM t;
+ERROR:  catalog error: unknown column `zzz`
+
+SELECT a FROM nosuch;
+ERROR:  catalog error: no such table `nosuch`
+
+SELECT a FROM t WHERE a = 'x';
+ERROR:  type error: cannot compare Int with Text
+
+SELECT a FROM t WHERE (a;
+ERROR:  syntax error: expected `)`
+

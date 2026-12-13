@@ -9,6 +9,21 @@ the date below. Do not let it drift: a wrong line here costs the next agent more
 
 Last updated: **2026-12-12** (Vim Power sections 1 and 2 and Power Jungle, see its section below; before it, 2026-12-11: cookbook database internals P1, P2 and P3 items, see its section below; before it, 2026-11-28: the Vim area, phase 1, now on real Neovim in wasm, see its section below; before it, 2026-11-27: BusTub review branch, see its section below; before it, 2026-11-02: SQL course modules 5 to 7, which finish part I; system design in depth and the reading view, error screens, the crash fix, the SQL performance course pilot with its plan pipeline and plan view; see section 0 for what to do next).
 
+## Cookbook: testing database code (2026-12-13, PR open)
+
+Ten new crates under the Databases module, chapter "Testing database code" (recipes 4200 to 4209). Each reuses the
+engines already in the cookbook as the system under test, has passing tests, a README with a mutation table (planted
+bugs the tests must catch) and real-world notes marked UNVERIFIED (written from memory, no web access).
+
+- `cb-dbtest-kit` (shared rng, ddmin, model runner, fault injectors, invariants), `-storage`, `-indexes`, `-execution`
+  (differential against SQLite, TLP and NoREC, golden files, fuzzing), `-optimizer`, `-transactions` (all interleavings,
+  Elle-style checker, loom), `-recovery`, `-analytics`, `-distributed` (linearizability, nemesis, shrinking), `-bug-catalog` (13 bugs).
+- Bugs found in existing code and pinned by characterization tests, not fixed: cow-btree tree pages are unchecksummed
+  (flips can panic); the parquet reader panics on some flipped page or footer bytes; rle `decode` with width 0 and a huge
+  bit-packed header hangs.
+- Only existing code touched: two additive getters on `cb_query_optimizer::Plan` (`estimated_rows`, `estimated_cost`).
+- Not done: "How this is tested" pointers inside the existing crate READMEs; URLs in the pages are unchecked.
+
 ## Vim Power, sections 1 and 2 and Power Jungle (2026-12-12, PR open)
 
 The next Vim track after Basics (plan: `content/vim/CURRICULUM.md`, "Vim Power"), with its practice track, both published.

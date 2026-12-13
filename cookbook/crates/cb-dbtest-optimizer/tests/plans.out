@@ -1,0 +1,39 @@
+-- no indexes: point lookup
+   -> Project t1.v  (rows=1 cost=91.2)
+      -> Filter t1.k = 7  (rows=1 cost=91.2)
+         -> SeqScan t1  (rows=4016 cost=81.2)
+
+-- no indexes: two-table join
+   -> Project t0.k,t1.k  (rows=4016 cost=328.7)
+      -> HashJoin probe t1.fk = build t0.k  (rows=4016 cost=318.6)
+         -> SeqScan t1  (rows=4016 cost=81.2)
+         -> SeqScan t0  (rows=3905 cost=79.1)
+
+-- no indexes: three-table join, one filter
+   -> Project t2.k  (rows=1378 cost=411.4)
+      -> HashJoin probe t2.fk = build t1.k  (rows=1378 cost=408.0)
+         -> SeqScan t2  (rows=3547 cost=71.5)
+         -> HashJoin probe t1.fk = build t0.k  (rows=1560 cost=256.1)
+            -> SeqScan t1  (rows=4016 cost=81.2)
+            -> Filter t0.v < 2  (rows=1517 cost=88.8)
+               -> SeqScan t0  (rows=3905 cost=79.1)
+
+-- indexes on k and fk: point lookup
+   -> Project t1.v  (rows=1 cost=16.0)
+      -> IndexScan t1.k [7..7]  (rows=1 cost=16.0)
+
+-- indexes on k and fk: two-table join
+   -> Project t0.k,t1.k  (rows=4016 cost=328.7)
+      -> HashJoin probe t1.fk = build t0.k  (rows=4016 cost=318.6)
+         -> SeqScan t1  (rows=4016 cost=81.2)
+         -> SeqScan t0  (rows=3905 cost=79.1)
+
+-- indexes on k and fk: three-table join, one filter
+   -> Project t2.k  (rows=1378 cost=411.4)
+      -> HashJoin probe t2.fk = build t1.k  (rows=1378 cost=408.0)
+         -> SeqScan t2  (rows=3547 cost=71.5)
+         -> HashJoin probe t1.fk = build t0.k  (rows=1560 cost=256.1)
+            -> SeqScan t1  (rows=4016 cost=81.2)
+            -> Filter t0.v < 2  (rows=1517 cost=88.8)
+               -> SeqScan t0  (rows=3905 cost=79.1)
+
