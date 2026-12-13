@@ -12,12 +12,13 @@
 //! - `Optimistic`: the same word is a version; a reader reads the page and checks the version did not change, writing nothing.
 //!   This is the optimistic latch of LeanStore, vmcache and Umbra, and of the seqlock in `cb-atomics-lab`.
 //!
-//! `evict` compares clock eviction one victim at a time against a batch, `scan` shows a ring buffer protecting a hot set from a
+//! `atomics` prices the one instruction a pin is made of. `evict` compares clock eviction one victim at a time against a batch, `scan` shows a ring buffer protecting a hot set from a
 //! table scan, and `usl` fits the universal scalability law to a throughput curve.
 //!
 //! Correctness first: a writer thread rewrites pages (all eight header words equal the page's version), and every reader on
 //! every path must see eight equal words, never a torn page.
 
+pub mod atomics;
 pub mod evict;
 pub mod pools;
 pub mod scan;
@@ -35,6 +36,33 @@ mod tests {
 
     fn all_pools(n: usize) -> Vec<Box<dyn Pool>> {
         vec![Box::new(Global::new(n)), Box::new(Partitioned::new(n)), Box::new(PinWord::new(n)), Box::new(Optimistic::new(n))]
+    }
+
+    #[test]
+    fn atomic_adds_lose_nothing() {
+        use super::atomics::{run, Add};
+        for kind in Add::all() {
+            for shared in [true, false] {
+                let (_, total) = run(kind, 4, shared, 50_000);
+                if kind == Add::LoadStore && shared {
+                    assert!(total <= 200_000, "{}", kind.name()); // it may lose updates: that is why it is not a pin
+                } else {
+                    assert_eq!(total, 200_000, "{} shared={shared}", kind.name());
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn scan_page_sums_the_whole_page_for_every_path_and_page_size() {
+        for words in [512, 2048] {
+            let pools: Vec<Box<dyn Pool>> = vec![Box::new(Global::with_page(4, words)), Box::new(Partitioned::with_page(4, words)), Box::new(PinWord::with_page(4, words)), Box::new(Optimistic::with_page(4, words))];
+            for p in pools {
+                p.write_page(2, 9);
+                // eight header words of value 9, every other word the page id
+                assert_eq!(p.scan_page(2), 8 * 9 + (words as u64 - 8) * 2, "{} {words}", p.name());
+            }
+        }
     }
 
     #[test]

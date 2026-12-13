@@ -6,7 +6,7 @@ chapter_order = 11
 order = 544
 kind = "lesson"
 level = "advanced"
-code = ["crates/cb-dbperf-buffer-hotpath/src/lib.rs", "crates/cb-dbperf-buffer-hotpath/src/main.rs", "crates/cb-dbperf-buffer-hotpath/README.md", "crates/cb-dbperf-buffer-hotpath/Cargo.toml", "crates/cb-dbperf-buffer-hotpath/src/evict.rs", "crates/cb-dbperf-buffer-hotpath/src/pools.rs", "crates/cb-dbperf-buffer-hotpath/src/scan.rs", "crates/cb-dbperf-buffer-hotpath/src/usl.rs"]
+code = ["crates/cb-dbperf-buffer-hotpath/src/lib.rs", "crates/cb-dbperf-buffer-hotpath/src/main.rs", "crates/cb-dbperf-buffer-hotpath/README.md", "crates/cb-dbperf-buffer-hotpath/Cargo.toml", "crates/cb-dbperf-buffer-hotpath/src/evict.rs", "crates/cb-dbperf-buffer-hotpath/src/pools.rs", "crates/cb-dbperf-buffer-hotpath/src/scan.rs", "crates/cb-dbperf-buffer-hotpath/src/usl.rs", "crates/cb-dbperf-buffer-hotpath/src/atomics.rs"]
 lede = "Why finding and pinning a page that is already in memory can cost more than reading it, and the designs that make the cost vanish."
 summary = """
 Four ways to pin a resident page were run on four threads. A global mutex over a map fell from 17 to 1.8 million reads a second. Readers that write nothing and only check a version reached 297 million, and stayed fast when 80 percent of reads hit eight pages. Batching eviction cut write calls by 8x, and a scan ring kept a hot set from being flushed.
@@ -63,6 +63,29 @@ Evicting one victim at a time takes the eviction path for every miss. Evicting a
 This workload never rereads a page, so it shows the write side only. A large batch evicts pages that a real workload would have hit, and that cost was not measured. A model check against 30,000 random operations, at batch sizes from 1 to 1,000, confirms that no write is lost.
 
 A table scan reads every page once and should not flush the hot set. PostgreSQL's source gives a bulk read a private ring of 256 KB. In a simulation with a 200-frame pool and a 150-page hot set, the plain clock lost every hot hit once the scan began, and a 32-frame ring kept all of them. The size of the effect belongs to the simulation, but the direction does not.
+"""
+
+[[sections]]
+heading = "What changes on an Apple M4?"
+body = """
+The same program on a MacBook Pro with an M4 Pro (8 fast and 4 slow cores, 128-byte lines, 16 KiB pages). Median of 3 runs, with another process keeping one core busy. Million fixes a second, all threads together:
+
+| Path | 1 thread | 4 | 10 |
+| --- | --- | --- | --- |
+| Global mutex and map | 50 | 8.7 | 9.1 |
+| Partitioned, atomic pin | 52 | 39 | 40 |
+| Pin word, CAS | 175 | 119 | 132 |
+| Optimistic version | 207 | 728 | 1,021 |
+
+The shape is the x86 one with more cores to show it. The skewed pin paths are paying for one atomic add: one `fetch_add` on one shared counter took 1.8 ns alone and 214 ns with 8 threads, against 2.3 ns with a line per thread.
+
+`fetch_add` compiles to the single LSE instruction `ldadd`. Written out as a load-exclusive and store-exclusive loop it was slower alone and, to our surprise, twice as fast with 12 threads on one counter. Why was not measured.
+
+Frames of 16 KiB were scanned 1.6 to 1.8 times faster per core than 4 KiB ones, and made little difference to a fix that reads only the header. There are no huge pages to try.
+
+Porting the optimistic path turned up a missing `fence(Release)` in its writer. `compare_exchange(Acquire)` does not stop the page's new words from becoming visible before the odd version does. x86 hides the mistake. A stress run on the M4 did not catch it either, so it was fixed from the memory model, not from a failing test.
+
+Windows was not run.
 """
 
 [[sources]]

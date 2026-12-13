@@ -1,6 +1,8 @@
-//! `cargo run --release -p cb-dbperf-latches-timestamps` (about 2 minutes). The VM has 4 vCPUs: rows with 8 threads share cores.
+//! `cargo run --release -p cb-dbperf-latches-timestamps` (about 3 minutes; `-- litmus <seconds>` runs only the
+//! litmus check). Rows with more threads than cores share cores.
 
 use dbperf_conc::index::*;
+use dbperf_conc::litmus::{self, Protocol};
 use dbperf_conc::locktable::LockTable;
 use dbperf_conc::timestamps::*;
 use dbperf_conc::versions::*;
@@ -78,7 +80,32 @@ fn stamps<A: Allocator>(a: &A, threads: usize) -> f64 {
     })
 }
 
+/// 1, 4 and 8 threads, and 2 and 10 where the machine has at least 10 cores (the M4 Pro has 8 fast and 4 slow).
+fn thread_counts() -> Vec<usize> {
+    if std::thread::available_parallelism().map_or(1, |n| n.get()) >= 10 {
+        vec![1, 2, 4, 8, 10]
+    } else {
+        vec![1, 4, 8]
+    }
+}
+
+fn litmus_table(seconds: u64) {
+    println!("\n== 5. The optimistic read protocol: accepted reads that saw a torn record, {seconds} s each, 1 writer and 3 readers ==");
+    println!("{:>8} {:>18} {:>16} {:>14} {:>14}", "records", "protocol", "accepted reads", "writes", "torn");
+    for records in [1usize, 64] {
+        for p in Protocol::ALL {
+            let c = litmus::run(p, records, 3, Duration::from_secs(seconds));
+            println!("{:>8} {:>18} {:>16} {:>14} {:>14}", records, p.name(), c.accepted, c.writes, c.torn);
+        }
+    }
+}
+
 fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    if args.get(1).map(String::as_str) == Some("litmus") {
+        litmus_table(args.get(2).and_then(|s| s.parse().ok()).unwrap_or(10));
+        return;
+    }
     println!("== 1. One index, three latching schemes: Mops/s, 65,536 keys in 4,096 leaves ==");
     println!("{:>12} {:>8} {:>8} {:>9} {:>9} {:>11}", "workload", "threads", "mutex", "leaf rw", "optimistic", "retries/op");
     let (m, rw, op) = (GlobalMutex::new(), LeafRw::new(), Optimistic::new());
@@ -86,7 +113,7 @@ fn main() {
     preload(&rw);
     preload(&op);
     for (name, hot, wp) in [("uniform r100", false, 0u64), ("uniform r95", false, 5), ("uniform r50", false, 50), ("hot80/1% r95", true, 5), ("hot80/1% r50", true, 50)] {
-        for threads in [1usize, 4, 8] {
+        for threads in thread_counts() {
             let a = mixed(&m, &keys, hot, wp, threads);
             let b = mixed(&rw, &keys, hot, wp, threads);
             let before = op.retries.load(Relaxed);
@@ -98,7 +125,7 @@ fn main() {
 
     println!("\n== 2. Timestamp allocators: Mops/s ==");
     println!("{:>8} {:>10} {:>12} {:>12} {:>12}", "threads", "global", "leased 64", "sharded 4", "clock+id");
-    for threads in [1usize, 2, 4, 8] {
+    for threads in [1usize, 2, 4, 8, 10].into_iter().filter(|&t| t <= 8 || thread_counts().contains(&t)) {
         println!(
             "{:>8} {:>10.1} {:>12.1} {:>12.1} {:>12.1}",
             threads,
@@ -152,7 +179,7 @@ fn main() {
     println!("{:>8} {:>10} {:>10} {:>10} {:>10} {:>10}", "threads", "1 shard", "4", "16", "64", "256");
     for (name, keyspace) in [("uniform over 1 M keys", 1_000_000u64), ("hot: 64 keys", 64)] {
         println!("-- {name}");
-        for threads in [1usize, 4, 8] {
+        for threads in thread_counts() {
             let mut row = vec![];
             for shards in [1usize, 4, 16, 64, 256] {
                 let lt = LockTable::new(shards);
@@ -172,4 +199,5 @@ fn main() {
             println!("{:>8} {:>10.1} {:>10.1} {:>10.1} {:>10.1} {:>10.1}", threads, row[0], row[1], row[2], row[3], row[4]);
         }
     }
+    litmus_table(5);
 }
