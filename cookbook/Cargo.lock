@@ -736,6 +736,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-dbperf-capstone"
+version = "0.1.0"
+dependencies = [
+ "cb-dbperf-workbench",
+ "cb-perf-measure",
+]
+
+[[package]]
 name = "cb-dbperf-commit-path"
 version = "0.1.0"
 dependencies = [

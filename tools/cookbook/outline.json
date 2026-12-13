@@ -1351,7 +1351,8 @@
      "cb-dbperf-latches-timestamps",
      "cb-dbperf-numa-placement",
      "cb-dbperf-memory-contexts",
-     "cb-dbperf-ingest-kernels"
+     "cb-dbperf-ingest-kernels",
+     "cb-dbperf-capstone"
     ]
    },
    {
