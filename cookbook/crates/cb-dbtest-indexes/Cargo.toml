@@ -1,0 +1,19 @@
+[package]
+name = "cb-dbtest-indexes"
+version = "0.1.0"
+edition = "2024"
+description = "Testing indexes: a disk B+tree against a BTreeMap with a structural checker after every operation, adversarial insertion orders and a height bound, a crash at every event, copy-on-write snapshot isolation, algebraic laws for compressed bitmaps, and decoder fuzzing (std only)."
+publish = false
+
+[lib]
+name = "dbtest_indexes"
+
+[dependencies]
+cb-dbtest-kit = { path = "../cb-dbtest-kit" }
+cb-disk-btree-on-buffer-pool = { path = "../cb-disk-btree-on-buffer-pool" }
+cb-cow-btree = { path = "../cb-cow-btree" }
+cb-hash-and-bitmap-indexes = { path = "../cb-hash-and-bitmap-indexes" }
+
+[package.metadata.cookbook]
+example = "dbtest_indexes"
+chapter = "database"

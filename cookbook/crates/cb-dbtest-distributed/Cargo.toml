@@ -1,0 +1,16 @@
+[package]
+name = "cb-dbtest-distributed"
+version = "0.1.0"
+edition = "2024"
+description = "Testing replicated databases: a linearizability checker you test against a brute-force referee, a seeded nemesis (partitions) over a quorum register, planted bugs found from a seed and shrunk to a minimal plan, and how this maps to Jepsen, Elle and FoundationDB simulation (std only)."
+publish = false
+
+[lib]
+name = "dbtest_distributed"
+
+[dependencies]
+cb-dbtest-kit = { path = "../cb-dbtest-kit" }
+
+[package.metadata.cookbook]
+example = "dbtest_distributed"
+chapter = "database"

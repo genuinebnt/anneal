@@ -1,0 +1,89 @@
+title = "Dbtest distributed project"
+module = "Databases"
+module_order = 8
+chapter = "Testing database code"
+chapter_order = 10
+order = 539
+kind = "project"
+lede = "A linearizability checker, a seeded nemesis and a quorum register with two planted bugs. Everything is a pure function of a seed, so a failure is a number that replays and shrinks."
+code = ["crates/cb-dbtest-distributed/src/lib.rs", "crates/cb-dbtest-distributed/README.md", "crates/cb-dbtest-distributed/Cargo.toml", "crates/cb-dbtest-distributed/src/history.rs", "crates/cb-dbtest-distributed/src/checker.rs", "crates/cb-dbtest-distributed/src/cluster.rs", "crates/cb-dbtest-distributed/tests/distributed.rs"]
+
+[[sections]]
+heading = "Design notes"
+body = """
+**Recipe** 4208 (database testing): testing a replicated database. A history checker (linearizability), a nemesis that partitions the cluster, a quorum register under test with two planted bugs, and a shrinker that cuts a failing plan down.
+
+The ideas are the ones Jepsen and FoundationDB use, at a size you can read in one sitting:
+
+1. Record a **history** of client operations: when each started, when it returned, what it saw.
+2. Check the history against a **model** (here a register) with a linearizability checker.
+3. Make the plan (client operations plus faults) plain **data** fixed by a seed, so a failure replays and shrinks.
+4. **Test the checker** too: against a brute-force referee, and against histories whose verdict you know by hand.
+
+Read in this order: `history` (the records), `checker` (the search), `cluster` (system under test and nemesis).
+"""
+
+[[sections]]
+heading = "About the project"
+body = """
+A linearizability checker, a seeded nemesis and a quorum register with two planted bugs. Everything is a pure function of a
+seed, so a failure is a number that replays and shrinks.
+
+Run: `cargo test --release -p cb-dbtest-distributed -- --nocapture`
+
+Reading order: `src/history.rs` (what is recorded), `src/checker.rs` (the search and its referee), `src/cluster.rs` (the
+system, the plan, the nemesis), `tests/distributed.rs`.
+
+### What each test teaches
+
+- **Known verdicts by hand.** Before trusting a checker, feed it histories whose answer you can see: a read after a finished
+  write must see it, overlapping operations may go either way, a read must not go back to an old value (new/old inversion).
+- **The checker against a brute-force referee.** 4000 random small histories, every permutation tried, verdicts must match.
+  The test also asserts both verdicts occur often, because a generator that makes only legal histories proves nothing.
+  This is the pattern for any clever algorithm: pair it with a slow, obviously correct one.
+- **The correct cluster over 3000 seeds.** No failures, otherwise the harness is wrong, not the system.
+- **Planted bugs.** `StaleLocalRead` (read from the local replica) and `WriteAckedByOne` (ack before the quorum has it) must
+  each be found from a seed, replay identically, and shrink with `ddmin` to a plan that is 1-minimal (every item needed)
+  and passes on the correct cluster. Both shrink to three items: an isolation, a write, a read.
+
+### Why plans are data
+
+The plan stores every random choice inside its items, so deleting an item does not shift later choices. The DST recipe
+(`cb-deterministic-simulation-testing`) names this limit: with one generator driving the whole world, removing an event
+shifts later draws. Choose which suits you: a world driven by one RNG is easier to write, a plan of data shrinks better.
+
+### Real systems (from memory, UNVERIFIED)
+
+- **Jepsen** runs real databases under a nemesis (partitions, clock skew, kills), records a history and checks it with
+  Knossos (linearizability search, the same idea as `checker.rs`) or Elle (finds anomalies from transaction dependencies).
+- **FoundationDB** runs the whole cluster in one simulated process with injected faults; TigerBeetle's VOPR does the same.
+- **etcd** and **CockroachDB** run Jepsen-style and randomized tests in CI.
+- Indeterminate operations (timeouts that may have happened) are modelled by Jepsen as "info" operations that may linearize
+  at any point after their start. This recipe records only definite results.
+
+### Questions
+
+1. Add `NoWriteBack` (reads do not write back what they saw). Why can this not fail in this simulator, and what would you
+   need to change (non atomic writes) to expose it?
+2. Make the checker accept operations with no end (timeouts). Which line decides whether such an operation may go first?
+3. The checker is exponential in the worst case. What bounds it here, and what does Elle do instead?
+
+### What this does not do
+
+One key, one register, atomic quorum writes, no real network. Run the full simulator for Raft in
+`cb-deterministic-simulation-testing`; this recipe is the smaller version for learning the shape.
+"""
+
+[[sections]]
+heading = "What is in it"
+body = """
+```text title="cb-dbtest-distributed"
+src/lib.rs
+README.md
+Cargo.toml
+src/history.rs
+src/checker.rs
+src/cluster.rs
+tests/distributed.rs
+```
+"""

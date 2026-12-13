@@ -1,0 +1,18 @@
+[package]
+name = "cb-dbtest-execution"
+version = "0.1.0"
+edition = "2024"
+description = "Testing a SQL engine: differential testing against SQLite on random tables and queries, ternary-logic partitioning and NoREC metamorphic oracles, a pg_regress-style golden-file runner, parser fuzzing and a nesting bomb, and the divergences found, written down (rusqlite bundled for the oracle)."
+publish = false
+
+[lib]
+name = "dbtest_execution"
+
+[dependencies]
+cb-dbtest-kit = { path = "../cb-dbtest-kit" }
+cb-tiny-sql-engine = { path = "../cb-tiny-sql-engine" }
+rusqlite = { version = "0.32", features = ["bundled"] }
+
+[package.metadata.cookbook]
+example = "dbtest_execution"
+chapter = "database"
