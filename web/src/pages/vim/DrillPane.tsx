@@ -32,7 +32,17 @@ export type Outcome = {
 
 export type Stopped = { key: string; passed: boolean; why: "move" | "repeat" | "mouse" | "limit" };
 
-export type PaneHandle = { restart: () => void; snapshot: () => Outcome; focus: () => void };
+export type PaneHandle = {
+    restart: () => void;
+    snapshot: () => Outcome;
+    focus: () => void;
+    /** Starts the rep again and plays par in it at the ghost's pace (F7); `after` runs once its end has shown a moment. */
+    watch: (after?: () => void) => void;
+    stopWatching: () => void;
+};
+
+/** How long the ghost's finished rep stays before the page moves on. */
+const HOLD_MS = 1500;
 
 type Props = {
     rep: VimRep;
@@ -49,6 +59,8 @@ type Props = {
     /** The rep's file name in the buffer line. */
     file: string;
     onDone: (o: Outcome) => void;
+    /** The ghost started or stopped playing the rep. */
+    onWatch?: (watching: boolean) => void;
     /** Over the editor: the sheet after a rep. */
     children?: ReactNode;
     /** Time already spent in this lesson, for the status line's lesson clock, and the lesson's goal. */
@@ -62,7 +74,7 @@ export function bufferName(rep: VimRep): string {
     return path?.split("/").pop() || fileFor(rep.start);
 }
 
-export const DrillPane = forwardRef<PaneHandle, Props>(function DrillPane({ rep, ghost, settings, size, lineHeight, guide, habits, countsLearned, file, onDone, children, clock }, ref) {
+export const DrillPane = forwardRef<PaneHandle, Props>(function DrillPane({ rep, ghost, settings, size, lineHeight, guide, habits, countsLearned, file, onDone, onWatch, children, clock }, ref) {
     const host = useRef<HTMLDivElement>(null);
     const drill = useRef<DrillEngine | null>(null);
     const typed = useRef<Typed[]>([]);
@@ -113,7 +125,19 @@ export const DrillPane = forwardRef<PaneHandle, Props>(function DrillPane({ rep,
         };
     };
 
+    /** The ghost's replay, when one is on: how many keys it has typed, and its next timer. */
+    const replay = useRef<{ n: number; timer: number } | null>(null);
+    const watched = useRef(onWatch);
+    watched.current = onWatch;
+    const endReplay = () => {
+        if (!replay.current) return;
+        clearTimeout(replay.current.timer);
+        replay.current = null;
+        watched.current?.(false);
+    };
+
     const load = () => {
+        endReplay();
         typed.current = [];
         stopped.current = [];
         over.current = null;
@@ -127,7 +151,38 @@ export const DrillPane = forwardRef<PaneHandle, Props>(function DrillPane({ rep,
     const loadRef = useRef(load);
     loadRef.current = load;
 
-    useImperativeHandle(ref, () => ({ restart: load, snapshot: () => snapshot(false), focus: () => drill.current?.focus() }));
+    const watch = (after?: () => void) => {
+        load();
+        const d = drill.current;
+        if (!d) return;
+        // frozen: the learner's keys and clicks are ignored, and the rep ending does not score
+        d.freeze();
+        end.current = start.current;
+        const keys = parKeys(live.current.rep.par);
+        const r = { n: 0, timer: 0 };
+        replay.current = r;
+        watched.current?.(true);
+        const type = () => {
+            if (r.n < keys.length) {
+                d.feed(keys[r.n]!);
+                r.n++;
+                setTick((n) => n + 1);
+                r.timer = window.setTimeout(type, ghost.key * 1000);
+            } else {
+                r.timer = window.setTimeout(() => {
+                    endReplay();
+                    after?.();
+                }, HOLD_MS);
+            }
+        };
+        // the ghost's thinking time starts once the rep's Neovim is up
+        const wait = () => {
+            r.timer = window.setTimeout(d.ready() ? type : wait, d.ready() ? ghost.pause * 1000 : 50);
+        };
+        wait();
+    };
+
+    useImperativeHandle(ref, () => ({ restart: load, snapshot: () => snapshot(false), focus: () => drill.current?.focus(), watch, stopWatching: endReplay }));
 
     useEffect(() => {
         const d = createDrill(host.current!, {
@@ -160,6 +215,7 @@ export const DrillPane = forwardRef<PaneHandle, Props>(function DrillPane({ rep,
         });
         drill.current = d;
         return () => {
+            if (replay.current) clearTimeout(replay.current.timer);
             d.destroy();
             drill.current = null;
         };
@@ -184,14 +240,17 @@ export const DrillPane = forwardRef<PaneHandle, Props>(function DrillPane({ rep,
     const d = drill.current;
     const mode = d?.mode() ?? "normal";
     const now = (end.current ?? performance.now()) - start.current;
-    const keysTyped = typed.current.map((k) => k.key);
+    // while the ghost plays, the status line shows its keys
+    const ghostPlay = replay.current;
+    const keysTyped = ghostPlay ? pk.slice(0, ghostPlay.n) : typed.current.map((k) => k.key);
     const norm = (k: string | undefined) => (k === "<Space>" ? " " : k === "<lt>" ? "<" : k);
     // how far along par the keys so far go: the next par key, for the guide
     let p = 0;
     while (p < keysTyped.length && p < pk.length && norm(keysTyped[p]) === norm(pk[p])) p++;
     const on = p === keysTyped.length;
     const next = on ? pk[p] : undefined;
-    const ghostTyped = Math.max(0, Math.min(pk.length, Math.floor((now / 1000 - ghost.pause) / ghost.key)));
+    // in a replay the ghost is where the replay is; otherwise it races your clock
+    const ghostTyped = ghostPlay ? ghostPlay.n : Math.max(0, Math.min(pk.length, Math.floor((now / 1000 - ghost.pause) / ghost.key)));
     const [line, col] = d?.cursor() ?? rep.cursor;
     const nextCaps = new Set(next ? capsFor(next) : []);
     const known = new Set(pk.flatMap(capsFor));
@@ -200,15 +259,16 @@ export const DrillPane = forwardRef<PaneHandle, Props>(function DrillPane({ rep,
             <section className="vm-win" aria-label="Editor" style={{ "--vd-size": `${size}px`, "--vd-line": String(lineHeight) } as React.CSSProperties}>
                 <div className="vm-bl"><span className="on">{file}</span></div>
                 <div className="vm-ed" ref={host} data-testid="vim-editor" />
-                {over.current && end.current === null && <StoppedSheet k={over.current} par={rep.par} />}
+                {over.current && end.current === null && !ghostPlay && <StoppedSheet k={over.current} par={rep.par} />}
                 <footer className="vm-sl" aria-label="Status">
                     <span className={`md ${mode.split(" ")[0]}`}>{mode.toUpperCase()}</span>
                     <span style={{ gap: 5 }} aria-label="Keys typed">
                         {keysTyped.slice(-6).map((k, i) => <Kc key={i} k={k} />)}
-                        {guide && on && pk.slice(p, p + 6).map((k, i) => <Kc key={`g${i}`} k={k} cls="ghost" />)}
+                        {guide && !ghostPlay && on && pk.slice(p, p + 6).map((k, i) => <Kc key={`g${i}`} k={k} cls="ghost" />)}
                         {d?.pending() && <b>{d.pending()}</b>}
                     </span>
                     <span className="vm-sp" style={{ padding: 0 }} />
+                    {ghostPlay && <span data-testid="vim-watching" style={{ color: "var(--vc)" }}>the ghost's run</span>}
                     <span data-testid="vim-count"><b>{keysTyped.length}</b> keys · par {par}</span>
                     {stopped.current.length > 0 && <span className="stop" data-testid="vim-habits">{habitsLine(stopped.current)}</span>}
                     <span>
@@ -220,7 +280,7 @@ export const DrillPane = forwardRef<PaneHandle, Props>(function DrillPane({ rep,
                     </span>
                     <span><b>{clock ? mmss(clock.spent + now) : mmss(now)}</b> / {clock ? mmss(clock.goal) : mmss(goal)}</span>
                     <span>{line}:{col}</span>
-                    <span>F5 restart · F6 skip</span>
+                    <span>F5 restart · F6 skip · F7 ghost</span>
                 </footer>
                 {children}
             </section>
@@ -263,7 +323,7 @@ function StoppedSheet({ k, par }: { k: string; par: string }) {
                     {parTokens(par).map((t, i) => <Kc key={i} k={t.keys} cls={t.text ? "" : "good"} />)}
                 </span>
                 <span className="vm-sp" />
-                <span className="vm-dim vm-mono" style={{ fontSize: 12 }}>keep typing: this goes on your next key</span>
+                <span className="vm-dim vm-mono" style={{ fontSize: 12 }}>keep typing: this goes on your next key · F7 watch the ghost</span>
             </div>
         </div>
     );
