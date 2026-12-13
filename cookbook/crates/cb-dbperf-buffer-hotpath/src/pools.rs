@@ -1,5 +1,6 @@
-//! Four hit paths. A page is 512 `u64` words; word `i` of a page holds the page's current version for `i < 8` (the "header")
-//! and the page id elsewhere. `read_header` returns the common value of the eight header words, or `TORN` if they differ.
+//! Four hit paths. A page is `u64` words, 512 (4 KiB) unless `with_page` says otherwise; word `i` of a page holds the page's
+//! current version for `i < 8` (the "header") and the page id elsewhere. `read_header` returns the common value of the eight
+//! header words, or `TORN` if they differ. `scan_page` reads every word under the same latch and returns their sum.
 
 use std::collections::HashMap;
 use std::sync::atomic::{fence, AtomicU32, AtomicU64, Ordering::*};
@@ -11,19 +12,25 @@ pub const HEADER: usize = 8;
 pub const TORN: u64 = u64::MAX;
 
 pub struct Frames {
-    words: Vec<AtomicU64>, // n * WORDS
+    words: Vec<AtomicU64>, // n * page
+    page: usize,
     pub n: usize,
 }
 
 impl Frames {
     pub fn new(n: usize) -> Frames {
-        let words = (0..n * WORDS).map(|i| AtomicU64::new(if i % WORDS < HEADER { 0 } else { (i / WORDS) as u64 })).collect();
-        Frames { words, n }
+        Frames::with_page(n, WORDS)
+    }
+    /// `n` frames of `page` words each.
+    pub fn with_page(n: usize, page: usize) -> Frames {
+        assert!(page >= HEADER);
+        let words = (0..n * page).map(|i| AtomicU64::new(if i % page < HEADER { 0 } else { (i / page) as u64 })).collect();
+        Frames { words, page, n }
     }
     /// The common value of the eight header words, or `TORN` if they differ.
     #[inline(always)]
     fn header_sum(&self, frame: usize) -> u64 {
-        let base = frame * WORDS;
+        let base = frame * self.page;
         let first = self.words[base].load(Relaxed);
         let mut same = true;
         for i in 1..HEADER {
@@ -31,9 +38,15 @@ impl Frames {
         }
         if same { first } else { TORN }
     }
+    /// The wrapping sum of every word of the page: the work a scan does with a fixed page. The caller must hold the latch
+    /// (or validate a version afterwards).
+    #[inline(always)]
+    fn page_sum(&self, frame: usize) -> u64 {
+        self.words[frame * self.page..][..self.page].iter().fold(0u64, |a, w| a.wrapping_add(w.load(Relaxed)))
+    }
     /// Rewrite the header so all eight words equal `v`. The caller must hold the page exclusively.
     fn write_version(&self, frame: usize, v: u64) {
-        let base = frame * WORDS;
+        let base = frame * self.page;
         for i in 0..HEADER {
             self.words[base + i].store(v, Relaxed);
         }
@@ -44,6 +57,8 @@ pub trait Pool: Sync {
     fn name(&self) -> &'static str;
     /// Reads page `pid`'s header: its version, or `TORN` if the eight words disagree (a bug on every path here).
     fn read_header(&self, pid: usize) -> u64;
+    /// Reads every word of page `pid` under the same latch and returns the wrapping sum.
+    fn scan_page(&self, pid: usize) -> u64;
     /// Replaces page `pid`'s version with `v` (writer path).
     fn write_page(&self, pid: usize, v: u64);
 }
@@ -58,7 +73,18 @@ pub struct Global {
 
 impl Global {
     pub fn new(n: usize) -> Global {
-        Global { map: Mutex::new((0..n).map(|i| (i, i)).collect()), pins: (0..n).map(|_| AtomicU32::new(0)).collect(), frames: Frames::new(n), latch: (0..n).map(|_| RwLock::new(())).collect() }
+        Global::with_page(n, WORDS)
+    }
+    pub fn with_page(n: usize, page: usize) -> Global {
+        Global { map: Mutex::new((0..n).map(|i| (i, i)).collect()), pins: (0..n).map(|_| AtomicU32::new(0)).collect(), frames: Frames::with_page(n, page), latch: (0..n).map(|_| RwLock::new(())).collect() }
+    }
+    #[inline(always)]
+    fn fix(&self, pid: usize, read: impl Fn(&Frames, usize) -> u64) -> u64 {
+        let f = { let m = self.map.lock().unwrap(); let f = m[&pid]; self.pins[f].fetch_add(1, Acquire); f };
+        let _g = self.latch[f].read().unwrap();
+        let s = read(&self.frames, f);
+        self.pins[f].fetch_sub(1, Release);
+        s
     }
 }
 
@@ -67,11 +93,10 @@ impl Pool for Global {
         "global mutex + map"
     }
     fn read_header(&self, pid: usize) -> u64 {
-        let f = { let m = self.map.lock().unwrap(); let f = m[&pid]; self.pins[f].fetch_add(1, Acquire); f };
-        let _g = self.latch[f].read().unwrap();
-        let s = self.frames.header_sum(f);
-        self.pins[f].fetch_sub(1, Release);
-        s
+        self.fix(pid, Frames::header_sum)
+    }
+    fn scan_page(&self, pid: usize) -> u64 {
+        self.fix(pid, Frames::page_sum)
     }
     fn write_page(&self, pid: usize, v: u64) {
         let f = { let m = self.map.lock().unwrap(); m[&pid] };
@@ -92,11 +117,23 @@ pub struct Partitioned {
 
 impl Partitioned {
     pub fn new(n: usize) -> Partitioned {
+        Partitioned::with_page(n, WORDS)
+    }
+    pub fn with_page(n: usize, page: usize) -> Partitioned {
         let mut parts: Vec<HashMap<usize, usize>> = (0..PARTS).map(|_| HashMap::new()).collect();
         for i in 0..n {
             parts[i % PARTS].insert(i, i);
         }
-        Partitioned { parts: parts.into_iter().map(RwLock::new).collect(), pins: (0..n).map(|_| AtomicU32::new(0)).collect(), frames: Frames::new(n), latch: (0..n).map(|_| RwLock::new(())).collect() }
+        Partitioned { parts: parts.into_iter().map(RwLock::new).collect(), pins: (0..n).map(|_| AtomicU32::new(0)).collect(), frames: Frames::with_page(n, page), latch: (0..n).map(|_| RwLock::new(())).collect() }
+    }
+    #[inline(always)]
+    fn fix(&self, pid: usize, read: impl Fn(&Frames, usize) -> u64) -> u64 {
+        let f = self.lookup(pid);
+        self.pins[f].fetch_add(1, Acquire);
+        let _g = self.latch[f].read().unwrap();
+        let s = read(&self.frames, f);
+        self.pins[f].fetch_sub(1, Release);
+        s
     }
     fn lookup(&self, pid: usize) -> usize {
         self.parts[pid % PARTS].read().unwrap()[&pid]
@@ -108,12 +145,10 @@ impl Pool for Partitioned {
         "partitioned map, atomic pin"
     }
     fn read_header(&self, pid: usize) -> u64 {
-        let f = self.lookup(pid);
-        self.pins[f].fetch_add(1, Acquire);
-        let _g = self.latch[f].read().unwrap();
-        let s = self.frames.header_sum(f);
-        self.pins[f].fetch_sub(1, Release);
-        s
+        self.fix(pid, Frames::header_sum)
+    }
+    fn scan_page(&self, pid: usize) -> u64 {
+        self.fix(pid, Frames::page_sum)
     }
     fn write_page(&self, pid: usize, v: u64) {
         let f = self.lookup(pid);
@@ -132,15 +167,13 @@ pub struct PinWord {
 
 impl PinWord {
     pub fn new(n: usize) -> PinWord {
-        PinWord { state: (0..n).map(|_| AtomicU64::new(0)).collect(), frames: Frames::new(n) }
+        PinWord::with_page(n, WORDS)
     }
-}
-
-impl Pool for PinWord {
-    fn name(&self) -> &'static str {
-        "pin word per page (CAS)"
+    pub fn with_page(n: usize, page: usize) -> PinWord {
+        PinWord { state: (0..n).map(|_| AtomicU64::new(0)).collect(), frames: Frames::with_page(n, page) }
     }
-    fn read_header(&self, pid: usize) -> u64 {
+    #[inline(always)]
+    fn fix(&self, pid: usize, read: impl Fn(&Frames, usize) -> u64) -> u64 {
         let st = &self.state[pid];
         loop {
             let s = st.load(Relaxed);
@@ -149,9 +182,21 @@ impl Pool for PinWord {
             }
             std::hint::spin_loop();
         }
-        let sum = self.frames.header_sum(pid);
+        let sum = read(&self.frames, pid);
         st.fetch_sub(1, Release);
         sum
+    }
+}
+
+impl Pool for PinWord {
+    fn name(&self) -> &'static str {
+        "pin word per page (CAS)"
+    }
+    fn read_header(&self, pid: usize) -> u64 {
+        self.fix(pid, Frames::header_sum)
+    }
+    fn scan_page(&self, pid: usize) -> u64 {
+        self.fix(pid, Frames::page_sum)
     }
     fn write_page(&self, pid: usize, v: u64) {
         let st = &self.state[pid];
@@ -177,20 +222,18 @@ pub struct Optimistic {
 
 impl Optimistic {
     pub fn new(n: usize) -> Optimistic {
-        Optimistic { version: (0..n).map(|_| AtomicU64::new(0)).collect(), frames: Frames::new(n), retries: AtomicU64::new(0) }
+        Optimistic::with_page(n, WORDS)
     }
-}
-
-impl Pool for Optimistic {
-    fn name(&self) -> &'static str {
-        "optimistic version (no writes)"
+    pub fn with_page(n: usize, page: usize) -> Optimistic {
+        Optimistic { version: (0..n).map(|_| AtomicU64::new(0)).collect(), frames: Frames::with_page(n, page), retries: AtomicU64::new(0) }
     }
-    fn read_header(&self, pid: usize) -> u64 {
+    #[inline(always)]
+    fn fix(&self, pid: usize, read: impl Fn(&Frames, usize) -> u64) -> u64 {
         let v = &self.version[pid];
         loop {
             let v1 = v.load(Acquire);
             if v1 & 1 == 0 {
-                let sum = self.frames.header_sum(pid);
+                let sum = read(&self.frames, pid);
                 fence(Acquire);
                 if v.load(Relaxed) == v1 {
                     return sum;
@@ -200,11 +243,27 @@ impl Pool for Optimistic {
             std::hint::spin_loop();
         }
     }
+}
+
+impl Pool for Optimistic {
+    fn name(&self) -> &'static str {
+        "optimistic version (no writes)"
+    }
+    fn read_header(&self, pid: usize) -> u64 {
+        self.fix(pid, Frames::header_sum)
+    }
+    fn scan_page(&self, pid: usize) -> u64 {
+        self.fix(pid, Frames::page_sum)
+    }
     fn write_page(&self, pid: usize, val: u64) {
         let v = &self.version[pid];
         loop {
             let s = v.load(Relaxed);
             if s & 1 == 0 && v.compare_exchange_weak(s, s + 1, Acquire, Relaxed).is_ok() {
+                // The odd version must be visible before any new word. `Acquire` on the exchange orders what follows
+                // after the load it did, not after the store of the odd version; x86-64 keeps that order anyway, Arm
+                // need not.
+                fence(Release);
                 self.frames.write_version(pid, val);
                 v.store(s + 2, Release);
                 return;

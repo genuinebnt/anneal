@@ -1,6 +1,7 @@
-//! Four small concurrency experiments, each with an oracle test.
+//! Four small concurrency experiments, each with an oracle test, and a litmus run of the optimistic read protocol.
 
 pub mod index;
+pub mod litmus;
 pub mod locktable;
 pub mod timestamps;
 pub mod versions;

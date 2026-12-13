@@ -1,4 +1,5 @@
 use dbperf_conc::index::*;
+use dbperf_conc::litmus::{self, Protocol};
 use dbperf_conc::locktable::LockTable;
 use dbperf_conc::timestamps::*;
 use dbperf_conc::versions::*;
@@ -257,4 +258,14 @@ fn inserts_that_shift_a_leaf_never_show_a_reader_another_keys_value() {
             });
         }
     });
+}
+
+/// The correct protocol only: the broken ones are allowed to pass, because whether they fail depends on the machine.
+#[test]
+fn the_fenced_optimistic_read_never_accepts_a_torn_record() {
+    for records in [1usize, 64] {
+        let c = litmus::run(Protocol::Correct, records, 3, std::time::Duration::from_millis(300));
+        assert!(c.accepted > 0 && c.writes > 0, "{c:?}");
+        assert_eq!(c.torn, 0, "{c:?}");
+    }
 }

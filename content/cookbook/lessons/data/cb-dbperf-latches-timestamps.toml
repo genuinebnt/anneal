@@ -6,7 +6,7 @@ chapter_order = 11
 order = 552
 kind = "lesson"
 level = "advanced"
-code = ["crates/cb-dbperf-latches-timestamps/src/lib.rs", "crates/cb-dbperf-latches-timestamps/src/main.rs", "crates/cb-dbperf-latches-timestamps/README.md", "crates/cb-dbperf-latches-timestamps/Cargo.toml", "crates/cb-dbperf-latches-timestamps/src/index.rs", "crates/cb-dbperf-latches-timestamps/src/locktable.rs", "crates/cb-dbperf-latches-timestamps/src/timestamps.rs", "crates/cb-dbperf-latches-timestamps/src/versions.rs"]
+code = ["crates/cb-dbperf-latches-timestamps/src/lib.rs", "crates/cb-dbperf-latches-timestamps/src/main.rs", "crates/cb-dbperf-latches-timestamps/src/litmus.rs", "crates/cb-dbperf-latches-timestamps/README.md", "crates/cb-dbperf-latches-timestamps/Cargo.toml", "crates/cb-dbperf-latches-timestamps/src/index.rs", "crates/cb-dbperf-latches-timestamps/src/locktable.rs", "crates/cb-dbperf-latches-timestamps/src/timestamps.rs", "crates/cb-dbperf-latches-timestamps/src/versions.rs"]
 lede = "What a shared cache line costs: three latching schemes on one index, four timestamp allocators, version chains, and a sharded lock table."
 summary = """
 One mutex was fastest on one thread and 9 times slower on four. An optimistic version lock doubled read throughput, then lost its edge when writes rose. A shared timestamp counter slowed 5.6 times when a second core joined. A linked version chain cost 140 microseconds for an old snapshot.
@@ -93,6 +93,34 @@ A lock table is a hash map under a mutex. Acquire and release one exclusive lock
 On one thread it ran at 24 whatever the shard count. One shard was 8 times slower on four threads. Sharding helped until the shard count was well above the thread count.
 
 A hot set of 64 keys cost the same here, because the lock is held for nanoseconds. A lock held for a transaction's life, with waiting and deadlock detection, was not built.
+"""
+
+[[sections]]
+heading = "What changes on an Apple M4?"
+body = """
+The same program on a MacBook Pro with an M4 Pro. Median of 3 runs, with another process keeping one core busy.
+
+The important result is about correctness. The optimistic read protocol was run alone, with one of its two fences removed at a time, counting reads that were accepted although their words came from two writes:
+
+| 5 seconds, 1 writer and 3 readers | 1 record | 64 records |
+| --- | --- | --- |
+| Both fences | 0 | 0 |
+| No writer fence | 0 | 0 |
+| No reader fence | 3.9 million | 1,223 |
+
+Without `fence(Acquire)` before the second read of the version, about one accepted read in 85 of a contended record was torn. x86 keeps loads in order, so the same mistake cannot show itself there, and code tested only on x86 can ship with it. A count of zero proves nothing: the writer-side omission did not fail in these runs, and it is still a bug under the memory model.
+
+The speeds moved too:
+
+| Threads | 1 | 4 | 10 |
+| --- | --- | --- | --- |
+| Read only, one mutex, Mops/s | 92 | 28 | 34 |
+| Read only, lock per leaf | 110 | 187 | 148 |
+| Read only, optimistic | 48 | 187 | 402 |
+| One shared timestamp counter | 563 | 94 | 13 |
+| Per-thread clock | 48 | 189 | 415 |
+
+Windows was not run.
 """
 
 [[sources]]
