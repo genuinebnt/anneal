@@ -1,0 +1,90 @@
+title = "Hash join and group-by, tuned"
+module = "Databases"
+module_order = 8
+chapter = "Performance engineering for databases"
+chapter_order = 11
+order = 547
+kind = "lesson"
+level = "advanced"
+code = ["crates/cb-dbperf-join-aggregate/src/lib.rs", "crates/cb-dbperf-join-aggregate/src/main.rs", "crates/cb-dbperf-join-aggregate/README.md", "crates/cb-dbperf-join-aggregate/Cargo.toml", "crates/cb-dbperf-join-aggregate/src/agg.rs", "crates/cb-dbperf-join-aggregate/src/join.rs", "crates/cb-dbperf-join-aggregate/src/radix.rs"]
+lede = "Which join table to build, when a tag in the pointer pays, when radix partitioning is worth a pass, and why the first partitioned join was 17 times too slow."
+summary = """
+No join table won everywhere. A flat table won when probes hit. A tagged chained table won when most probes missed: 17 ns against 44 at 99 percent absent. Radix partitioning nearly halved a join with a 256 MiB table. Write-combining and pre-aggregation did not help here, and a partition table that reused the partitioner's hash bits cost 17 times.
+"""
+
+[[sections]]
+heading = "What are the choices?"
+body = """
+A hash join builds a table on the smaller input and probes it with the larger. A group-by is the same table holding running sums. When the table is bigger than the cache, each probe is a cache miss, so the design is about misses.
+
+Three join tables sit behind one trait. `Chained` has a directory of heads and an entry array with next links, so a hit costs two misses. `Flat` is one array of open-addressed slots at load one half. `Tagged` is chained, but each 64-bit directory entry keeps a 48-bit index. Its spare 16 bits hold a tiny Bloom filter of the chain's keys. Each key sets one bit, chosen by hash bits the directory index does not use.
+
+A probe for an absent key sees the tag bit clear and never reads an entry. CedarDB's join design write-up describes this, and TiDB's Go join carries a tagged pointer; both were read for this chapter, and the plan lists the files.
+
+Every join equals a `std::HashMap` oracle, for empty sides, tiny and larger inputs, and with and without radix partitioning.
+"""
+
+[[sections]]
+heading = "When does the tag pay?"
+body = """
+Nanoseconds per probe against a table of 8 million build rows (256 MiB), by the share of probe keys that are absent:
+
+| Absent | Chained | Flat | Tagged |
+| --- | --- | --- | --- |
+| 0% | 32.8 | 25.3 | 54.7 |
+| 50% | 40.8 | 47.0 | 31.4 |
+| 90% | 24.3 | 59.0 | 21.9 |
+| 99% | 22.7 | 43.6 | 16.9 |
+
+The flat table is best when every probe finds its key and worst when most miss, because an absent key walks a probe sequence. The tag reverses that. At 99 percent absent most probes end at the directory entry, so the tagged table is 2.6 times faster than the flat one. When every key is present the tag is pure overhead, at 55 ns against 25, since a hit needs the directory and then an entry.
+
+A tag is a bet on how many probes miss. Joins against a filtered dimension, anti-joins and semi-joins are the cases where it pays. Timings moved by 10 to 40 percent between runs on this machine, so the order of the rows is solid and the second digit is not.
+"""
+
+[[sections]]
+heading = "When is radix partitioning worth a pass?"
+body = """
+Radix partitioning splits both inputs by the top bits of the hash, then joins each partition with a table that fits in cache. It costs a pass over both inputs. The whole join, partitioning included, in nanoseconds per probe row with half the probes absent:
+
+| Build rows | One table | 8 radix bits | 8 bits, write-combining |
+| --- | --- | --- | --- |
+| 2^18 | 24.9 | 24.2 | 26.6 |
+| 2^21 | 44.0 | 36.0 | 38.3 |
+| 2^23 | 133.4 | 71.2 | 77.4 |
+
+When the table already fits in L2 the pass buys nothing. At 256 MiB it nearly halves the join. Software write-combining, which stages a cache line per partition before writing, was no faster than a plain scatter into 256 partitions, and 1,024 partitions with it were slower. The targets of 256 partitions already fit the cache and TLB, so the buffers add work without saving any.
+
+The first version of the partitioned join took 435 ns a row. The per-partition table hashed with the same top bits as the partitioner, so all the keys of a partition shared them and fell into a few slots. A salt XORed into the key before hashing fixed it. A test now builds one partition both ways and asserts that the longest run of occupied slots is more than 20 times worse without the salt.
+"""
+
+[[sections]]
+heading = "What about the group-by?"
+body = """
+The same table holding sums, over 8 million rows, in nanoseconds a row:
+
+| Groups | `std` map | Flat | Flat plus pre-aggregation |
+| --- | --- | --- | --- |
+| 16 | 8.5 | 2.7 | 2.9 |
+| 4,096 | 8.1 | 1.6 | 3.6 |
+| 262,144 | 30.5 | 10.3 | 17.4 |
+| 8 million | 140.7 | 112.0 | 121.0 |
+
+A flat table with a cheap hash beat the standard map by 2 to 5 times while the groups fit in cache, and by 1.25 times at 8 million groups, where both wait on memory. SipHash and the standard layout cost a fixed amount per row.
+
+Pre-aggregation, a small direct-mapped cache in front of the big table that absorbs hot keys, did not help. With 90 percent of rows on 64 keys it ran at 16.0 against 15.7 ns, because those keys were already in cache in the big table. It should pay when the big table is far out of cache and the skew is high. That case was not built, and it is not claimed.
+"""
+
+[[sources]]
+title = "Simple, Efficient, and Robust Hash Tables for Join Processing (CedarDB)"
+url = "https://cedardb.com/blog/simple_efficient_hash_tables/"
+note = "Opened. The pointer tag, the 16 spare bits and the lock-free build."
+
+[[sources]]
+title = "Main-Memory Hash Joins on Multi-Core CPUs (Balkesen et al.)"
+url = "https://www.comp.nus.edu.sg/~hebs/course/cs6284/papers/Balkesen-icde2013.pdf"
+note = "Found by search; not opened from the environment that wrote this page. Radix partitioning and software write-combining."
+
+[[sources]]
+title = "To Partition or Not to Partition, That is the Join Question"
+url = "https://www.cs.cmu.edu/~15721-f24/papers/To_Partition_Or_Not_HashJoin.pdf"
+note = "Found by search; not opened from the environment that wrote this page."

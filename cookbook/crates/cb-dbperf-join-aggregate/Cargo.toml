@@ -1,0 +1,12 @@
+[package]
+name = "cb-dbperf-join-aggregate"
+version = "0.1.0"
+edition = "2021"
+description = "Hash join and group-by tuned: chained, flat and tagged-pointer join tables (a Bloom tag in the high bits of each directory entry skips absent keys), a radix-partitioned join with plain and write-combining partitioning, and aggregation with std maps, a flat table and a cache-resident pre-aggregation, checked against std maps (std only)."
+publish = false
+
+[lib]
+name = "dbperf_join"
+
+[dependencies]
+cb-perf-measure = { path = "../cb-perf-measure" }
