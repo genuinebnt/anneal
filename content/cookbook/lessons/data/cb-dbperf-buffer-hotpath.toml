@@ -81,7 +81,7 @@ The shape is the x86 one with more cores to show it. The skewed pin paths are pa
 
 `fetch_add` compiles to the single LSE instruction `ldadd`. Written out as a load-exclusive and store-exclusive loop it was slower alone and, to our surprise, twice as fast with 12 threads on one counter. Why was not measured.
 
-Frames of 16 KiB were scanned 1.6 to 1.8 times faster per core than 4 KiB ones, and made little difference to a fix that reads only the header. There are no huge pages to try.
+Frames of 16 KiB were scanned about 1.8 times faster per core than 4 KiB ones, and made little difference to a fix that reads only the header. There are no huge pages to try.
 
 Porting the optimistic path turned up a missing `fence(Release)` in its writer. `compare_exchange(Acquire)` does not stop the page's new words from becoming visible before the odd version does. x86 hides the mistake. A stress run on the M4 did not catch it either, so it was fixed from the memory model, not from a failing test.
 

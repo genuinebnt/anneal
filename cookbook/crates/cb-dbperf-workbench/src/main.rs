@@ -1,6 +1,8 @@
 //! `cargo run --release -p cb-dbperf-workbench` (about 40 seconds). `... -- count <0..3>` runs one version once, for
-//! `valgrind --tool=cachegrind`.
+//! `valgrind --tool=cachegrind`. `... -- ab [rounds]` compares versions over many processes with randomized memory layout on
+//! two classes of core. `... -- profile <operator> [seconds]` loops one operator, for a profiler or counters.
 
+use dbperf_workbench::ab;
 use dbperf_workbench::counts;
 use dbperf_workbench::data;
 use dbperf_workbench::lookup::*;
@@ -14,8 +16,89 @@ use std::time::Duration;
 const N_ORDERS: usize = 2_000_000;
 const N_CUST: usize = 100_000;
 
+/// The operators `profile` can loop, one at a time, so a profile or a counter reading belongs to one of them.
+const OPERATORS: [&str; 6] = ["setup", "filter", "join-std", "join-flat", "aggregate", "fused"];
+
+fn profile(operator: &str, seconds: f64) {
+    let c = data::customers(N_CUST);
+    let o = data::orders(N_ORDERS, &c);
+    let (lo, hi) = (1000, 1900);
+    let sel = select_day(&o, lo, hi);
+    let flat = Flat::build(&c.rows);
+    let map: std::collections::HashMap<u32, u8> = c.rows.iter().cloned().collect();
+    let (regs, vals) = probe_flat(&o, &flat, &sel);
+    let mut run: Box<dyn FnMut() -> usize + '_> = match operator {
+        // Only the data is built: subtract this from the others.
+        "setup" => Box::new(|| {
+            std::thread::sleep(Duration::from_millis(1));
+            0
+        }),
+        "filter" => Box::new(|| select_day(black_box(&o), lo, hi).len()),
+        "join-std" => Box::new(|| sel.iter().filter_map(|&i| map.get(&black_box(&o).cust[i as usize]).map(|&r| (r, i))).count()),
+        "join-flat" => Box::new(|| probe_flat(black_box(&o), &flat, &sel).0.len()),
+        "aggregate" => Box::new(|| aggregate_array(black_box(&regs), &vals).len()),
+        "fused" => Box::new(|| v3_fused(black_box(&o), &c, lo, hi).0.len()),
+        _ => {
+            eprintln!("unknown operator {operator}; one of {OPERATORS:?}");
+            std::process::exit(2);
+        }
+    };
+    let (start, mut runs) = (std::time::Instant::now(), 0u64);
+    while start.elapsed().as_secs_f64() < seconds {
+        black_box(run());
+        runs += 1;
+    }
+    let ns = start.elapsed().as_nanos() as f64 / runs as f64;
+    println!("{operator}: {runs} runs, {:.0} us each, {} selected rows, {} orders", ns / 1e3, sel.len(), o.day.len());
+}
+
+fn ab_report(rounds: usize) {
+    let variants = [1usize, 2, 3];
+    let exe = std::env::current_exe().expect("own path");
+    let samples = ab::collect(&exe, &variants, rounds, 11).expect("samples");
+    println!("== Layout-randomized A/B: {rounds} processes per version per class, {} orders, ms per query ==", ab::ORDERS);
+    println!("{:<20} {:<32} {:>8} {:>8} {:>8}  cpus seen", "class", "version", "median", "p25", "p75");
+    for (class, per_class) in samples.iter().enumerate() {
+        for (v, s) in per_class.iter().enumerate() {
+            let ns: Vec<f64> = s.iter().map(|x| x.ns).collect();
+            let sm = summarize(&ns);
+            let cpus: std::collections::BTreeSet<usize> = s.iter().flat_map(|x| x.cpus.iter().copied()).collect();
+            let mut sorted = ns.clone();
+            sorted.sort_by(f64::total_cmp);
+            println!("{:<20} {:<32} {:>8.2} {:>8.2} {:>8.2}  {:?}", ab::CLASSES[class].name(), VARIANTS[variants[v]].0, sm.median / 1e6, sorted[sorted.len() / 4] / 1e6, sorted[sorted.len() * 3 / 4] / 1e6, cpus);
+        }
+    }
+    println!("\n-- verdicts (rank test, 5% minimum effect)");
+    for (class, per_class) in samples.iter().enumerate() {
+        for (from, to) in [(0usize, 1usize), (1, 2)] {
+            let ns = |v: usize| per_class[v].iter().map(|x| x.ns).collect::<Vec<f64>>();
+            let e = Entry {
+                hypothesis: format!("on {}", ab::CLASSES[class].name()),
+                change: format!("{} -> {}", VARIANTS[variants[from]].0, VARIANTS[variants[to]].0),
+                before: ns(from),
+                after: ns(to),
+            };
+            println!("{}", e.line(0.05));
+        }
+    }
+    println!("\n-- background over user-interactive, median of each version");
+    for (v, &variant) in variants.iter().enumerate() {
+        let median = |class: usize| summarize(&samples[class][v].iter().map(|x| x.ns).collect::<Vec<f64>>()).median;
+        println!("{:<32} {:>6.1}x", VARIANTS[variant].0, median(1) / median(0));
+    }
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
+    match args.get(1).map(String::as_str) {
+        Some("ab") => return ab_report(args.get(2).and_then(|s| s.parse().ok()).unwrap_or(30)),
+        Some("ab-child") => {
+            let (variant, pad) = (args[2].parse().expect("version"), args[4].parse().expect("padding"));
+            return println!("{}", ab::child(variant, ab::class_of(&args[3]), pad));
+        }
+        Some("profile") => return profile(args.get(2).map_or("filter", |s| s), args.get(3).and_then(|s| s.parse().ok()).unwrap_or(5.0)),
+        _ => {}
+    }
     let c = data::customers(N_CUST);
     let o = data::orders(N_ORDERS, &c);
     let (lo, hi) = (1000, 1900);
@@ -82,7 +165,7 @@ fn main() {
         let t3 = bench(&cfg, || v3_fused(&o, &c, lo2, hi2).0);
         println!("{:>12} {:>14.2} {:>14.2}", label, summarize(&t2.ns_per_iter).median / 1e6, summarize(&t3.ns_per_iter).median / 1e6);
     }
-    println!("(fused loses at 1% and 25% and wins at 50% and 99%; the cause is not shown by timing alone: a branch-miss counter on the M4 or a Linux host with counters would say)");
+    println!("(on the x86 VM fused lost at 1% and 25% and won at 50% and 99%; timing alone does not say why: that needs branch-miss counters)");
 
     println!("\n== 4. Point lookups: closed loop against open loop at 1 lookup per 2 us ==");
     let kv = SortedKv::new(4_000_000);

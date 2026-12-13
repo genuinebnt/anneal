@@ -1,9 +1,37 @@
 //! Updating one table of counters from several threads in three ways. On one NUMA node the cost left is cache-line traffic
 //! and routing; the extra cost of remote memory on a multi-node machine comes on top and is not measured here.
 
+use perf_measure::env::{current_cpu, set_qos, Qos};
 use perf_measure::rng::Rng;
+use std::collections::BTreeSet;
 use std::sync::atomic::{AtomicU64, Ordering::*};
-use std::sync::mpsc;
+use std::sync::{mpsc, Mutex};
+
+/// The quality-of-service class every worker takes before it starts, and the cpus workers were on when they finished. A
+/// thread does not get its creator's class, so it has to be set in the worker itself.
+static WORKERS: Mutex<(Option<Qos>, BTreeSet<usize>)> = Mutex::new((None, BTreeSet::new()));
+
+/// Choose the class for workers started from now on, and forget the cpus seen.
+pub fn set_worker_class(class: Option<Qos>) {
+    *WORKERS.lock().expect("workers") = (class, BTreeSet::new());
+}
+
+/// The cpus on which workers finished since the last `set_worker_class`.
+pub fn worker_cpus() -> BTreeSet<usize> {
+    WORKERS.lock().expect("workers").1.clone()
+}
+
+fn enter_worker() {
+    let class = WORKERS.lock().expect("workers").0;
+    if let Some(q) = class {
+        let _ = set_qos(q); // only macOS has classes
+    }
+}
+
+fn leave_worker() {
+    let cpu = current_cpu();
+    WORKERS.lock().expect("workers").1.extend(cpu);
+}
 
 
 #[repr(align(64))]
@@ -17,9 +45,11 @@ pub fn shared(keys: usize, threads: usize, ops: &[Vec<u64>]) -> Vec<u64> {
         for t in 0..threads {
             let (table, my) = (&table, &ops[t]);
             s.spawn(move || {
+                enter_worker();
                 for &k in my {
                     table[k as usize].0.fetch_add(1, Relaxed);
                 }
+                leave_worker();
             });
         }
     });
@@ -39,6 +69,7 @@ pub fn delegated(keys: usize, threads: usize, ops: &[Vec<u64>], batch: usize) ->
                 let txs = txs.clone();
                 let my = &ops[t];
                 s.spawn(move || {
+                    enter_worker();
                     let mut local = vec![0u64; keys.div_ceil(threads) + 1];
                     let mut out: Vec<Vec<u64>> = vec![Vec::with_capacity(batch); threads];
                     let apply = |local: &mut Vec<u64>, k: u64| local[k as usize / threads] += 1;
@@ -65,6 +96,7 @@ pub fn delegated(keys: usize, threads: usize, ops: &[Vec<u64>], batch: usize) ->
                         }
                     }
                     drop(txs);
+                    leave_worker();
                     (t, local, rx)
                 })
             })
@@ -94,11 +126,13 @@ pub fn owned(keys: usize, threads: usize, ops: &[Vec<u64>]) -> Vec<u64> {
             .map(|t| {
                 let my = &ops[t];
                 s.spawn(move || {
+                    enter_worker();
                     let mut local = vec![0u64; keys.div_ceil(threads) + 1];
                     for &k in my {
                         assert_eq!(k as usize % threads, t, "owned() needs pre-partitioned ops");
                         local[k as usize / threads] += 1;
                     }
+                    leave_worker();
                     local
                 })
             })

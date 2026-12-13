@@ -6,7 +6,7 @@ chapter_order = 11
 order = 553
 kind = "lesson"
 level = "advanced"
-code = ["crates/cb-dbperf-numa-placement/src/lib.rs", "crates/cb-dbperf-numa-placement/src/main.rs", "crates/cb-dbperf-numa-placement/README.md", "crates/cb-dbperf-numa-placement/Cargo.toml", "crates/cb-dbperf-numa-placement/src/delegate.rs", "crates/cb-dbperf-numa-placement/src/sim.rs", "crates/cb-dbperf-numa-placement/src/topology.rs"]
+code = ["crates/cb-dbperf-numa-placement/src/lib.rs", "crates/cb-dbperf-numa-placement/src/main.rs", "crates/cb-dbperf-numa-placement/README.md", "crates/cb-dbperf-numa-placement/Cargo.toml", "crates/cb-dbperf-numa-placement/src/delegate.rs", "crates/cb-dbperf-numa-placement/src/sim.rs", "crates/cb-dbperf-numa-placement/src/topology.rs", "crates/cb-dbperf-numa-placement/src/cluster.rs"]
 lede = "Where data lives against how work is scheduled, modelled on assumptions because the test machine has one NUMA node, plus what can be measured on one node."
 summary = """
 This page is mostly a model, because the machine has one NUMA node. In the model, data on one node made scheduling irrelevant, and local-first scheduling cut remote reads to zero only when data was spread. The measured part found no win from routing updates to an owner.
@@ -73,6 +73,24 @@ Linux places a page on the node of the thread that first writes it. Filling 1 Gi
 The scan afterwards took the same time, 0.027 and 0.026 seconds, because on one node every page is local whoever touched it. On a multi-node host the two would differ. It was not measured.
 
 Pinning threads and binding memory need `sched_setaffinity`, `mbind` or `libnuma`, which are not in the standard library. They are listed as not done.
+"""
+
+[[sections]]
+heading = "What changes on an Apple M4?"
+body = """
+The M4 Pro has no NUMA. It has two clusters of four fast cores and one of four slow ones, each with its own second-level cache, and no way to pin a thread: only a quality-of-service class. Measured on a MacBook Pro, median of 3 runs, with another process keeping one core busy.
+
+| One cache line there and back | ns |
+| --- | --- |
+| Two threads on one fast cluster | 71 to 80 |
+| Fast cluster to fast cluster | 246 |
+| One normal and one background thread | 445 to 545 |
+
+The clusters do what sockets do. With hot keys and 12 threads, sending an update to the thread that owns the key did 581 million updates a second against 213 for atomics on one shared table. On the one-node x86 machine delegation never won.
+
+Two traps. A class is a hint: background threads were mostly on the slow cores, but not always, so record which cpu ran. And a new thread does not inherit its creator's class. The first version of this measurement set it on the starting thread and reported identical figures for both classes.
+
+Windows was not run.
 """
 
 [[sources]]

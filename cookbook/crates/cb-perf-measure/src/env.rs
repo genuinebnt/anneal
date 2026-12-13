@@ -94,6 +94,69 @@ pub fn pin_to_cpu(_cpu: usize) -> Result<usize, String> {
     Err("thread pinning by cpu number is Linux only (macOS has QoS classes, Windows has SetThreadAffinityMask)".into())
 }
 
+/// A macOS quality-of-service class: the only say a program has in which cores of Apple silicon run a thread. It is a hint
+/// to the scheduler, not a pin.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Qos {
+    /// Scheduled for latency: performance cores first.
+    UserInteractive,
+    /// What a thread has if nobody says anything.
+    Default,
+    /// Long work the user can wait for.
+    Utility,
+    /// Maintenance: kept to the efficiency cores.
+    Background,
+}
+
+impl Qos {
+    pub fn name(self) -> &'static str {
+        match self {
+            Qos::UserInteractive => "user-interactive",
+            Qos::Default => "default",
+            Qos::Utility => "utility",
+            Qos::Background => "background",
+        }
+    }
+}
+
+/// Gives the calling thread a quality-of-service class. macOS only; elsewhere returns `Err` with the reason.
+pub fn set_qos(q: Qos) -> Result<(), String> {
+    #[cfg(target_os = "macos")]
+    {
+        use libc::qos_class_t::*;
+        let class = match q {
+            Qos::UserInteractive => QOS_CLASS_USER_INTERACTIVE,
+            Qos::Default => QOS_CLASS_DEFAULT,
+            Qos::Utility => QOS_CLASS_UTILITY,
+            Qos::Background => QOS_CLASS_BACKGROUND,
+        };
+        // SAFETY: changes only the calling thread's scheduling class; 0 is the relative priority within the class.
+        match unsafe { libc::pthread_set_qos_class_self_np(class, 0) } {
+            0 => Ok(()),
+            e => Err(std::io::Error::from_raw_os_error(e).to_string()),
+        }
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        Err(format!("the {} class is a macOS quality of service; use pin_to_cpu on Linux", q.name()))
+    }
+}
+
+/// The logical cpu the calling thread is on now (it may move at any time). `None` where this crate cannot ask.
+pub fn current_cpu() -> Option<usize> {
+    #[cfg(target_os = "linux")]
+    // SAFETY: sched_getcpu has no preconditions.
+    return usize::try_from(unsafe { libc::sched_getcpu() }).ok();
+    #[cfg(target_os = "macos")]
+    {
+        let mut cpu = 0usize;
+        // SAFETY: writes one size_t to `cpu`.
+        (unsafe { libc::pthread_cpu_number_np(&mut cpu) } == 0).then_some(cpu)
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+    None
+}
+
 /// The cpus this process may run on (respects cgroup and taskset limits).
 #[cfg(target_os = "linux")]
 pub fn allowed_cpus() -> Vec<usize> {
@@ -123,6 +186,22 @@ mod tests {
         for f in &p {
             assert!(!f.value.is_empty());
         }
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn macos_has_no_pinning_but_takes_a_qos_class_and_says_which_cpu() {
+        let err = pin_to_cpu(0).unwrap_err();
+        assert!(err.contains("Linux only") && err.contains("QoS"), "{err}");
+        // On a fresh thread: a class cannot be raised back once lowered for the test runner's threads.
+        std::thread::spawn(|| {
+            for q in [Qos::UserInteractive, Qos::Default, Qos::Utility, Qos::Background] {
+                assert_eq!(set_qos(q), Ok(()), "{}", q.name());
+                assert!(current_cpu().is_some_and(|c| c < logical_cpus()));
+            }
+        })
+        .join()
+        .unwrap();
     }
 
     #[cfg(target_os = "linux")]

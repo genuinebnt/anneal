@@ -99,7 +99,8 @@ pub fn v1_columns(o: &Orders, c: &Customers, lo: u32, hi: u32) -> (Out, Stages) 
     (out, st)
 }
 
-fn aggregate_array(regs: &[u8], vals: &[u64]) -> Out {
+/// The aggregate stage of v1 and v2: group by region in a small array.
+pub fn aggregate_array(regs: &[u8], vals: &[u64]) -> Out {
     let mut sums = [0u64; REGIONS];
     let mut seen = [false; REGIONS];
     for (&r, &v) in regs.iter().zip(vals) {
@@ -157,31 +158,43 @@ impl Flat {
 pub fn v2_flat_join(o: &Orders, c: &Customers, lo: u32, hi: u32) -> (Out, Stages) {
     let (_, mut st) = (0, Stages::default());
     let t = Instant::now();
-    let mut sel: Vec<u32> = Vec::with_capacity(o.day.len() / 4);
-    for (i, &d) in o.day.iter().enumerate() {
-        if d >= lo && d < hi {
-            sel.push(i as u32);
-        }
-    }
+    let sel = select_day(o, lo, hi);
     st.filter = t.elapsed().as_nanos() as f64;
 
     let t = Instant::now();
     let flat = Flat::build(&c.rows);
-    let mut regs = Vec::with_capacity(sel.len());
-    let mut vals = Vec::with_capacity(sel.len());
-    for &i in &sel {
-        let i = i as usize;
-        if let Some(r) = flat.get(o.cust[i]) {
-            regs.push(r);
-            vals.push(o.qty[i] as u64 * o.price[i] as u64);
-        }
-    }
+    let (regs, vals) = probe_flat(o, &flat, &sel);
     st.join = t.elapsed().as_nanos() as f64;
 
     let t = Instant::now();
     let out = aggregate_array(&regs, &vals);
     st.aggregate = t.elapsed().as_nanos() as f64;
     (out, st)
+}
+
+/// The filter stage of v2: the positions of the orders in `lo..hi`.
+pub fn select_day(o: &Orders, lo: u32, hi: u32) -> Vec<u32> {
+    let mut sel: Vec<u32> = Vec::with_capacity(o.day.len() / 4);
+    for (i, &d) in o.day.iter().enumerate() {
+        if d >= lo && d < hi {
+            sel.push(i as u32);
+        }
+    }
+    sel
+}
+
+/// The join stage of v2: for each selected order whose customer exists, its region and its amount.
+pub fn probe_flat(o: &Orders, flat: &Flat, sel: &[u32]) -> (Vec<u8>, Vec<u64>) {
+    let mut regs = Vec::with_capacity(sel.len());
+    let mut vals = Vec::with_capacity(sel.len());
+    for &i in sel {
+        let i = i as usize;
+        if let Some(r) = flat.get(o.cust[i]) {
+            regs.push(r);
+            vals.push(o.qty[i] as u64 * o.price[i] as u64);
+        }
+    }
+    (regs, vals)
 }
 
 /// V3: one fused loop: filter, probe and accumulate per row, with no intermediate vectors.

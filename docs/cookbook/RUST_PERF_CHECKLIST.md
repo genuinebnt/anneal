@@ -226,6 +226,25 @@ The cloud VM is x86-64 (Xeon with AVX2 and AVX-512), has no performance-monitori
 
 The agent that builds on the Mac should start with the phase 1 and 2 rows, because the later phases reuse those instruments.
 
+**First look on the M4, 2026-12-13** (M4 Pro, macOS 27, rustc 1.98.1; alongside the database runs of [DB_PERF_M4](DB_PERF_M4.md)).
+Only the instruments the database crates use were worked through; for the rest, `cargo test --release` was run and nothing was fixed. No lesson
+tables were given an M4 column.
+
+| Phase | Seen on the M4 | Still to do |
+|---|---|---|
+| 1 | asm parser fixed (row above). `env.rs` gained `set_qos` and `current_cpu`, with a test that `pin_to_cpu` is refused. Scanner demo, ns a line: naive 371, borrowed 58, bytes 59, skipping 26 (one run). CPU Counters and Time Profiler record from `xctrace` | Counters on the scanner itself; the M4 column in the lesson |
+| 2 | `cb-codegen-lab`: 15 pass, 2 fail (the indirect-call assertion in `dispatch`, the `inline(never)` one in `mono`) | Read the AArch64 listings; `target-cpu`, PGO |
+| 2a | `cb-asm-reading`: 12 pass | `asm!` kernels, `ldar`/`stlr` and LSE lowering |
+| 2b | `cb-microarch-lab`: 14 pass, 2 fail (no store-forwarding split penalty of the size asserted; a load across a line is barely slower) | `llvm-mca -mcpu=apple-m4` |
+| 3 | `cb-memory-hierarchy`: 20 pass, 2 fail (instruction-cache footprint effect 6%; sorted against random branch 2x, both under the thresholds) | The ladder |
+| 5 | `cb-allocator-lab`: 43 pass, 1 fails (threads that exit do not return cached blocks: reserved grew by 61 MB) and the `global` test **crashes with SIGSEGV** | Fix both; the cross-thread table; Windows |
+| 6 | `cb-atomics-lab`: 25 pass. Litmus: relaxed message passing failed 11 to 15 times per 200,000 rounds, acquire/release 0 | `asm/orderings.rs` for `apple-m4` |
+| 7 | `cb-contention-and-scheduling`: 22 pass | Tables 3 and 4 |
+| 8 | `cb-io-amortization` does not build its `count` example (it imports the Linux-only `syscalls`) | The fix, and the `kqueue` reactor |
+| 9 | `cb-hash-tables`: 17 pass | A NEON `Group`; the counters |
+| 10, 12 | not run | Miri, `anneal verify F1 F6` |
+| 11 | `cb-simd-text`: 18 pass | The three tables; `target-cpu=apple-m4` |
+
 ### Windows machine (🪟)
 
 The owner also has a Windows machine. These items need it, and nothing here has been run on Windows.
