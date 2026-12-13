@@ -6,7 +6,7 @@ chapter_order = 11
 order = 555
 kind = "lesson"
 level = "advanced"
-code = ["crates/cb-dbperf-ingest-kernels/src/lib.rs", "crates/cb-dbperf-ingest-kernels/src/main.rs", "crates/cb-dbperf-ingest-kernels/README.md", "crates/cb-dbperf-ingest-kernels/Cargo.toml", "crates/cb-dbperf-ingest-kernels/src/columns.rs", "crates/cb-dbperf-ingest-kernels/src/index.rs", "crates/cb-dbperf-ingest-kernels/src/number.rs"]
+code = ["crates/cb-dbperf-ingest-kernels/src/lib.rs", "crates/cb-dbperf-ingest-kernels/src/main.rs", "crates/cb-dbperf-ingest-kernels/README.md", "crates/cb-dbperf-ingest-kernels/Cargo.toml", "crates/cb-dbperf-ingest-kernels/src/columns.rs", "crates/cb-dbperf-ingest-kernels/src/index.rs", "crates/cb-dbperf-ingest-kernels/src/json.rs", "crates/cb-dbperf-ingest-kernels/src/number.rs"]
 lede = "Find every delimiter outside a quote 64 bytes at a time, parse integers eight digits at a time, and see which of the two ideas paid."
 summary = """
 A bitmask structural index ran at 6.8 GB/s against 1.3 for a state machine, but only with the movemask instruction: the portable loop was slower. SWAR integer parsing did not beat the standard library. End to end the load was 1.5 times faster.
@@ -78,6 +78,26 @@ Index, cut fields, and parse three integer columns, in MB per second of CSV:
 The load became 1.5 times faster, not 5 times. At 0% quoted, 400,000 rows took 4.1 ms to index, 12.1 ms to cut fields and 14.8 ms to parse integers. Once the index was fast, the other two stages were 90 percent of the time.
 
 The next work is there: cut fields while building the index, and parse columns in batches. This is the lesson of the whole chapter, that the bottleneck moves after each fix.
+"""
+
+[[sections]]
+heading = "What changes on an Apple M4?"
+body = """
+The same program on a MacBook Pro with an M4 Pro, with NEON running for the first time and a structural index for JSON lines added. Median of 3 runs, with another process keeping one core busy. Gigabytes a second:
+
+| Index | Scalar | NEON, fold each 16 bytes | NEON, fold 64 at once |
+| --- | --- | --- | --- |
+| CSV, nothing quoted | 1.90 | 4.48 | 7.68 |
+| CSV, everything quoted | 1.75 | 5.48 | 10.86 |
+| JSON lines, no escapes | 0.85 | | 5.52 |
+
+NEON has no `movemask`, the instruction that turns a comparison into a bitmask on x86. How the replacement is written matters: one fold for all 64 bytes is up to twice as fast as one for every 16.
+
+JSON adds one problem to CSV: a quote may be escaped, and whether it is depends on whether the run of backslashes before it is odd. An addition carries along each run and answers that for 64 bytes at once. It is checked against a byte-at-a-time machine on backslash-heavy random text, with runs placed across block edges.
+
+Integer parsing did not change its verdict: `std` wins except on very long numbers.
+
+Windows was not run.
 """
 
 [[sources]]

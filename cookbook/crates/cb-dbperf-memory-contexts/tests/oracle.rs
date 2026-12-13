@@ -1,5 +1,6 @@
 use dbperf_mem::arena::Arena;
 use dbperf_mem::layouts::*;
+use dbperf_mem::padded::{Padded, PAD};
 use dbperf_mem::result::*;
 use perf_measure::alloc::{measure, CountingAlloc};
 use perf_measure::rng::Rng;
@@ -92,4 +93,27 @@ fn every_result_path_writes_the_same_bytes_and_borrowing_allocates_nothing() {
     let (_, c2) = measure(|| clone_then_serialize(&src, &mut again));
     let nonempty = names.iter().filter(|n| !n.is_empty()).count() as u64;
     assert!(c2.allocs >= nonempty, "cloning allocates per non-empty row: {} for {nonempty}", c2.allocs);
+}
+
+/// Every length around the 16-byte step, the last string included (its over-read is what the padding is for).
+#[test]
+fn over_copying_appends_exactly_what_an_exact_copy_appends() {
+    let mut r = Rng(12);
+    let items: Vec<Vec<u8>> = (0..600).map(|i| (0..i % 49).map(|_| r.below(256) as u8).collect()).collect();
+    let mut with_longest_last = items.clone();
+    with_longest_last.push(vec![9; 33]);
+    for items in [items, with_longest_last, vec![], vec![vec![]], vec![vec![1; 16]]] {
+        let refs: Vec<&[u8]> = items.iter().map(|v| &v[..]).collect();
+        let p = Padded::new(&refs);
+        assert_eq!(p.len(), refs.len());
+        let (mut exact, mut over) = (vec![7u8; 3], vec![7u8; 3]);
+        for (i, want) in refs.iter().enumerate() {
+            assert_eq!(p.get(i), *want);
+            p.append_exact(i, &mut exact);
+            p.append_overcopy(i, &mut over);
+            assert!(over.capacity() >= over.len() + PAD - want.len().min(PAD));
+        }
+        assert_eq!(over, exact);
+        assert_eq!(over.len(), 3 + refs.iter().map(|s| s.len()).sum::<usize>());
+    }
 }

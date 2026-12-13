@@ -12,13 +12,29 @@ fn gvals(cfg: &Config, n: usize, f: impl FnMut() -> usize) -> f64 {
     n as f64 / summarize(&bench(cfg, f).ns_per_iter).median
 }
 
+const NEON_HEADING: &str = if cfg!(target_arch = "aarch64") { "vert NEON" } else { "-" };
+
+/// The hand-written NEON decode of the interleaved layout; not a number (printed as NaN) where there is no NEON.
+fn neon(cfg: &Config, n: usize, p: &vertical::Packed, base: u32, out: &mut Vec<u32>) -> f64 {
+    #[cfg(target_arch = "aarch64")]
+    return gvals(cfg, n, || {
+        vertical::unpack_neon(p, base, out);
+        out.len()
+    });
+    #[cfg(not(target_arch = "aarch64"))]
+    {
+        let _ = (cfg, n, p, base, out);
+        f64::NAN
+    }
+}
+
 fn main() {
     let cfg = Config { warmup: Duration::from_millis(100), samples: 10, target_sample: Duration::from_millis(40) };
     let mut rng = Rng(1);
 
     for (label, n) in [("64 Ki values (256 KiB output: in cache)", 1usize << 16), ("32 Mi values (128 MiB output: memory)", 1 << 25)] {
         println!("\n== 1. Bit unpacking, {label}: billions of values per second ==");
-        println!("{:>5} {:>9} {:>9} {:>9} {:>14}", "width", "naive", "unrolled", "vertical", "packed bytes/v");
+        println!("{:>5} {:>9} {:>9} {:>9} {:>9} {:>14}", "width", "naive", "unrolled", "vertical", NEON_HEADING, "packed bytes/v");
         let widths: &[u32] = if n > 1 << 20 { &[4, 12] } else { &[1, 3, 4, 7, 8, 12, 16, 20, 24, 32] };
         for &w in widths {
             let v: Vec<u32> = (0..n).map(|_| (rng.next_u64() as u32) & mask(w)).collect();
@@ -28,7 +44,8 @@ fn main() {
             let a = gvals(&cfg, n, || { horizontal::unpack_naive(&h, n, w, &mut out); out.len() });
             let b = gvals(&cfg, n, || { horizontal::unpack_unrolled(&h, n, w, &mut out); out.len() });
             let c = gvals(&cfg, n, || { vertical::unpack(&vp, 0, &mut out); out.len() });
-            println!("{:>5} {:>9.2} {:>9.2} {:>9.2} {:>14.3}", w, a, b, c, w as f64 / 8.0);
+            let d = neon(&cfg, n, &vp, 0, &mut out);
+            println!("{:>5} {:>9.2} {:>9.2} {:>9.2} {:>9.2} {:>14.3}", w, a, b, c, d, w as f64 / 8.0);
         }
     }
 
@@ -39,7 +56,9 @@ fn main() {
     let mut out = Vec::with_capacity(n);
     let two = gvals(&cfg, n, || { vertical::unpack(&vp, 0, &mut out); for x in out.iter_mut() { *x = x.wrapping_add(1_000_000); } out.len() });
     let one = gvals(&cfg, n, || { vertical::unpack(&vp, 1_000_000, &mut out); out.len() });
-    println!("two passes {two:.2}   one pass {one:.2}  (billions of values per second)");
+    let hand = neon(&cfg, n, &vp, 1_000_000, &mut out);
+    println!("two passes {two:.2}   one pass {one:.2}   one pass, NEON {hand:.2}  (billions of values per second)");
+    println!("as GB/s of decoded output: two passes {:.1}   one pass {:.1}   one pass, NEON {:.1}", 4.0 * two, 4.0 * one, 4.0 * hand);
 
     println!("\n== 3. Delta decoding, 1 Mi values: billions of values per second ==");
     let n = 1 << 20;

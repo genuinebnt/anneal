@@ -6,7 +6,7 @@ chapter_order = 11
 order = 554
 kind = "lesson"
 level = "advanced"
-code = ["crates/cb-dbperf-memory-contexts/src/lib.rs", "crates/cb-dbperf-memory-contexts/src/main.rs", "crates/cb-dbperf-memory-contexts/README.md", "crates/cb-dbperf-memory-contexts/Cargo.toml", "crates/cb-dbperf-memory-contexts/src/arena.rs", "crates/cb-dbperf-memory-contexts/src/layouts.rs", "crates/cb-dbperf-memory-contexts/src/result.rs"]
+code = ["crates/cb-dbperf-memory-contexts/src/lib.rs", "crates/cb-dbperf-memory-contexts/src/main.rs", "crates/cb-dbperf-memory-contexts/README.md", "crates/cb-dbperf-memory-contexts/Cargo.toml", "crates/cb-dbperf-memory-contexts/src/arena.rs", "crates/cb-dbperf-memory-contexts/src/layouts.rs", "crates/cb-dbperf-memory-contexts/src/padded.rs", "crates/cb-dbperf-memory-contexts/src/result.rs"]
 lede = "What a million allocations cost, where an arena helps and where it does not, why large scratch buffers should be reused, and the clone a result path does not need."
 summary = """
 A box per string made two million allocations; a packed buffer made two. An arena removed the per-object free but did not speed up the build. Large scratch buffers should be reused. Freeing on another thread cost 17 times more. Serializing borrowed rows was 10 times faster than cloning.
@@ -83,6 +83,25 @@ One million rows leave the engine as a wire format. The first path clones each r
 Both write identical bytes, which a parser checks. The borrowed path was 10 times faster and allocated nothing. An API that returns owned rows costs a clone per row that the wire format never needed.
 
 The four workbench queries made 36, 7, 7 and 4 allocations, so allocation count is not what separates them. Their time comes from layout and access.
+"""
+
+[[sections]]
+heading = "What changes on an Apple M4?"
+body = """
+The same program on a MacBook Pro with an M4 Pro. The system allocator there is macOS's own, not glibc, so the "system" rows compare two allocators as much as two machines. Median of 3 runs, with another process keeping one core busy.
+
+Freeing a box on a different thread cost 13.6 ns against 12.5 on the same thread. On the Linux machine it cost 17 times more. Do not carry an allocator result from one system to another.
+
+Added for this run: strings stored with 16 spare bytes after the last, copied 16 bytes at a time without caring where each ends.
+
+| Copy 2 M strings, ns each | Exact | Over padding |
+| --- | --- | --- |
+| 1 to 15 bytes | 9.1 | 0.78 |
+| 8 to 64 bytes | 11.3 | 4.8 |
+
+The over-copy is one load and one store for a short string, where the exact copy is a call that branches on a length it cannot predict. It is safe only because the padding is real on both sides, and a test checks it at every length around the step.
+
+Windows was not run.
 """
 
 [[sources]]

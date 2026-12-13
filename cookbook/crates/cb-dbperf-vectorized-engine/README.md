@@ -17,6 +17,8 @@ cargo test --release -p cb-dbperf-vectorized-engine    # 4 checks
 
 ## What one run showed
 
+The x86 tables first; the Apple M4 Pro run follows them.
+
 4 vCPU x86-64 VM with AVX2, ns per input row, columns of 8 M `u32`. Numbers move 10 to 30 percent between runs.
 
 | Execution model (both predicates keep 50%) | ns per row |
@@ -41,6 +43,41 @@ cargo test --release -p cb-dbperf-vectorized-engine    # 4 checks
 - **When the projection is expensive** (16 dependent steps, standing in for a decimal divide or a string function), selection wins at every
   selectivity tested: 1.25 against 6.33 ns at 0.5 percent kept, 4.4 against 6.4 at 49.5 percent. The rule that falls out: predicate-and-multiply is
   right when the work per row is cheap; select first when it is not.
+
+## On the MacBook Pro (Apple M4 Pro)
+
+Apple M4 Pro (8 performance and 4 efficiency cores), 24 GB, macOS 27.0, rustc 1.98.1. Median of 3 runs; the machine was not quiet
+(another process held one core at 100%). 128 KiB L1 data cache on a performance core. Spreads were about 1 to 3 percent.
+
+| Execution model (both predicates keep 50%) | ns per row |
+|---|---|
+| volcano, one row per virtual call | 10.7 |
+| vectorized, v=1024, selection vectors | 0.65 |
+| vectorized, bitmaps | 1.96 |
+| predicated | 0.19 |
+| fused, branches (the compiled form) | 4.27 |
+
+| Vector size | 16 | 64 | 128 | 256 | 512 | 1,024 to 1 M | 8 M |
+|---|---|---|---|---|---|---|---|
+| selection vectors | 1.22 | 0.76 | 0.73 | 0.68 | 0.66 | 0.65 | 0.68 |
+
+| First predicate keeps | 1% | 10% | 30% | 50% | 90% | 99% |
+|---|---|---|---|---|---|---|
+| selection, v=1024 | 0.52 | 0.39 | 0.53 | 0.65 | 0.91 | 0.97 |
+| bitmap | 1.78 | 1.82 | 1.89 | 1.95 | 2.07 | 2.09 |
+| predicated | 0.22 | 0.23 | 0.22 | 0.22 | 0.22 | 0.22 |
+| fused, branches | 0.73 | 1.11 | 2.65 | 4.27 | 3.88 | 3.70 |
+
+With the 16-step projection, selection took 0.58 ns at 0.5% kept and 2.73 at 49.5%, against a flat 3.88 for predicated: selection still wins when the
+work per row is expensive.
+
+- **The expected "larger best vector" did not appear.** The curve is flat from 512 rows to 1 M (0.65 to 0.66 ns), and even a vector as large as the table
+  costs only 0.68. Memory is fast enough here that intermediates that leave the L1 do not show, so there is no best size to speak of, only a floor of
+  about 256.
+- **Bitmaps never win.** On the VM they overtook selection vectors above about 60% kept; here selection stays under 1 ns and bitmaps sit near 2. The
+  crossover did not move, it left the chart.
+- Predicated beats everything at every selectivity (0.22 ns), and by more than on the VM. The branchy loop peaks at 50% as expected (4.27 ns).
+- Compiled against vectorized: the fused loop with branches is 6.6 times slower than the vectorized selection plan at 50%, and 1.4 times at 1%.
 
 ## Not done
 

@@ -8,7 +8,8 @@
 //!   no branches and no division. A generic loop recomputes them for each value.
 //! - **An interleaved layout** (`vertical`, the FastLanes idea): store 8 independent lanes word by word so that one shift
 //!   extracts the next value of all 8 lanes at once. The compiler turns the lane loop into vector instructions with no
-//!   intrinsics. Delta decoding becomes 8 independent chains instead of one long dependency.
+//!   intrinsics. Delta decoding becomes 8 independent chains instead of one long dependency. On AArch64 the same layout is
+//!   also decoded with hand-written NEON, to see what the intrinsics add.
 //! - **Compressed execution** (`dict`): test `col == 'x'` on the dictionary codes, never decoding the strings.
 //!
 //! Every width from 1 to 32 is checked against the plain values.
@@ -82,6 +83,26 @@ mod tests {
                 let want: Vec<u32> = v.iter().map(|x| x.wrapping_add(1000)).collect();
                 assert_eq!(out, want, "base w={w} n={n}");
             }
+        }
+    }
+
+    #[cfg(target_arch = "aarch64")]
+    #[test]
+    fn neon_decodes_what_the_scalar_layout_decodes() {
+        let (mut scalar, mut neon) = (vec![], vec![]);
+        for w in 1..=32u32 {
+            for n in [0usize, 1, 7, 255, 256, 257, 1000, 4096] {
+                let v = values(n, w, 11 * w as u64 + n as u64);
+                let p = vertical::pack(&v, w);
+                for base in [0u32, 1000, u32::MAX] {
+                    vertical::unpack(&p, base, &mut scalar);
+                    vertical::unpack_neon(&p, base, &mut neon);
+                    assert_eq!(neon, scalar, "w={w} n={n} base={base}");
+                }
+            }
+            let extremes = vec![0, mask(w), mask(w), 0, 1, mask(w) / 2, mask(w)];
+            vertical::unpack_neon(&vertical::pack(&extremes, w), 0, &mut neon);
+            assert_eq!(neon, extremes, "w={w}");
         }
     }
 

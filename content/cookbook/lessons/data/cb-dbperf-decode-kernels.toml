@@ -61,6 +61,24 @@ With 2 million rows, 64 distinct strings and 6-bit codes, decoding strings and c
 The gain is only 2x because the scan still unpacks all 2 million codes first, and that now dominates. The next step is to compare on the packed words directly, which removes the unpack. That is left to the reader and noted in the crate.
 """
 
+[[sections]]
+heading = "What changes on an Apple M4?"
+body = """
+The same program on a MacBook Pro with an M4 Pro, plus a decoder written with NEON intrinsics for the interleaved layout. Median of 3 runs, with another process keeping one core busy. Billions of values a second, in cache:
+
+| Width | Naive | Vertical, plain Rust | Vertical, hand NEON |
+| --- | --- | --- | --- |
+| 4 | 1.33 | 4.1 | 11.4 |
+| 12 | 1.39 | 3.4 | 10.0 |
+| 24 | 1.58 | 3.2 | 9.5 |
+
+The interleaved layout is meant to make the compiler vectorize plain code. On AArch64 it did not: the assembly of the plain decoder has no vector instruction and checks bounds on every word. Writing the NEON by hand was 2 to 3 times faster, and a frame-of-reference decode reached 40 GB/s against 13.7.
+
+A layout can allow vectorization without causing it. Read the assembly for the target you ship.
+
+Windows was not run.
+"""
+
 [[sources]]
 title = "The FastLanes Compression Layout (VLDB 2023)"
 url = "https://vldb.org/pvldb/volumes/16/paper/The%20FastLanes%20Compression%20Layout%3A%20Decoding%20%3E100%20Billion%20Integers%20per%20Second%20with%20Scalar%20Code"

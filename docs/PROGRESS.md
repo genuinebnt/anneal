@@ -34,6 +34,8 @@ macOS; `cb-perf-measure` asm facts read Mach-O; node-layout (NEON search, a node
 prefetch-interleave (`prfm` forms, distance measured at run time) have M4 tables in their READMEs and lessons.
 Batch 2: buffer-hotpath and latches-timestamps (M4 tables; on the M4 a reader without its fence accepts torn records, and
 the buffer pool's optimistic writer was missing a release fence, now added).
+Batch 3: vectorized, decode, join, sort, memory-contexts and ingest (NEON decode, NEON merge, JSON lines index and padded
+over-copy added; hand NEON beats the scalar layout, which does not autovectorize on AArch64).
 
 Plan: [docs/cookbook/DB_PERF_PLAN.md](cookbook/DB_PERF_PLAN.md) (16 `cb-dbperf-*` crates, research, source reading); what waits for the M4:
 [docs/cookbook/DB_PERF_M4.md](cookbook/DB_PERF_M4.md). Built: crate 0 `cb-dbperf-workbench` (7 tests; lesson in Data / Databases / Performance

@@ -1,5 +1,6 @@
 use dbperf_ingest::columns::*;
 use dbperf_ingest::index;
+use dbperf_ingest::json;
 use dbperf_ingest::number::*;
 use perf_measure::rng::Rng;
 
@@ -10,6 +11,12 @@ fn all_indexes(buf: &[u8]) -> Vec<(&'static str, Vec<u32>)> {
     }
     if let Some(x) = index::avx512(buf) {
         v.push(("avx512", x));
+    }
+    if let Some(x) = index::neon(buf) {
+        v.push(("neon", x));
+    }
+    if let Some(x) = index::neon_fold(buf) {
+        v.push(("neon fold", x));
     }
     v.push(("best", index::best(buf)));
     v
@@ -144,4 +151,52 @@ fn a_whole_generated_file_parses_to_the_same_values_by_every_route() {
             assert_eq!(unquote(t.field(&text, row, 2)).as_ref(), w.2.as_bytes(), "{name} name");
         }
     }
+}
+
+fn assert_json_equal(buf: &[u8], what: &str) {
+    let want = json::scalar(buf);
+    assert_eq!(json::portable(buf), want, "portable: {what}");
+    if let Some(got) = json::neon(buf) {
+        assert_eq!(got, want, "neon: {what}");
+    }
+}
+
+#[test]
+fn every_json_index_equals_the_scalar_state_machine_on_random_hostile_text() {
+    // Many backslashes and quotes, so runs of escapes cross 64-byte block edges.
+    let alphabet = [b'"', b'"', b'\\', b'\\', b'\\', b'{', b'}', b'[', b']', b':', b',', b'\n', b'a', b' ', b';', b'z'];
+    for seed in 0..600u64 {
+        let mut r = Rng(seed);
+        let len = match seed % 6 {
+            0 => r.below(8),
+            1 => 63 + r.below(3),
+            2 => 127 + r.below(3),
+            _ => r.below(700),
+        };
+        let buf: Vec<u8> = (0..len).map(|_| *r.pick(&alphabet)).collect();
+        assert_json_equal(&buf, &format!("seed {seed} len {len}"));
+    }
+}
+
+#[test]
+fn an_escape_run_across_a_block_edge_keeps_its_parity() {
+    // A string holding `n` backslashes then a quote, placed so the run straddles byte 64. An odd run escapes the quote.
+    for start in 50..66usize {
+        for n in 0..9usize {
+            let mut buf = vec![b' '; start];
+            buf.push(b'"');
+            buf.extend(std::iter::repeat_n(b'\\', n));
+            buf.extend_from_slice(b"\",:{}\n[1,2]\n");
+            assert_json_equal(&buf, &format!("start {start} run {n}"));
+        }
+    }
+}
+
+#[test]
+fn a_json_line_is_cut_at_its_structure_only() {
+    let line = br#"{"a":"x,y:{}","b":[1,"q\"z"]}
+"#;
+    let found: Vec<u8> = json::scalar(line).iter().map(|&i| line[i as usize]).collect();
+    assert_eq!(found, b"{:,:[,]}\n");
+    assert_json_equal(line, "one line");
 }

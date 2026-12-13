@@ -89,6 +89,27 @@ After warm-up almost no key enters the heap, so each input costs one compare. At
 The sampled threshold takes a sample, picks a bound that should keep about 4k keys, drops the rest with one compare, then runs a partial sort. It matched the best method at both ends. All four methods are tested against the full sort for empty input and k of 0, 1 and beyond n.
 """
 
+[[sections]]
+heading = "What changes on an Apple M4?"
+body = """
+The same program on a MacBook Pro with an M4 Pro, with a two-way merge written as a NEON network. Median of 3 runs, with another process keeping one core busy. Nanoseconds per key:
+
+| 4 M u64 keys | `std` | Radix |
+| --- | --- | --- |
+| 2^8 range | 3.8 | 2.4 |
+| 2^64 range | 10.8 | 6.1 |
+
+Radix sort wins at every key range, including the two where it lost on x86.
+
+| Merging 4 M keys from 64 runs | Heap | Loser tree | Two at a time, branchless | Two at a time, NEON |
+| --- | --- | --- | --- | --- |
+| ns per key | 23.6 | 42.5 | 12.2 | 7.8 |
+
+The loser tree lost again, so its earlier loss was not about x86. Cascading two-way merges beat both k-way merges even though they read the data once per level.
+
+Windows was not run.
+"""
+
 [[sources]]
 title = "Order-preserving key encoding (DuckDB, row-wise sorting)"
 url = "https://duckdb.org/2021/08/27/external-sorting.html"
