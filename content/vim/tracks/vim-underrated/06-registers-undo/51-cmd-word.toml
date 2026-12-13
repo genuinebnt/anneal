@@ -1,0 +1,85 @@
+id = "vim-underrated/51"
+title = "Ctrl-r Ctrl-w \u2014 the word under the cursor, on the command line"
+kind = "tip"
+new_keys = ["<C-r><C-w>"]
+guided = 2
+why = """
+On the `:` or `/` line, `Ctrl-r Ctrl-w` types the word under the cursor. Start a substitute from the name you are on instead of typing it.
+"""
+
+[[rep]]
+goal = "Rename `retries` to `attempts` everywhere."
+start = """
+let retries = 3;
+loop(retries);
+log(retries);
+"""
+cursor = [1, 5]
+expect = """
+let attempts = 3;
+loop(attempts);
+log(attempts);
+"""
+par = ": \"%s/\" <C-r> <C-w> \"/attempts/g\" <CR>"
+
+[[rep]]
+goal = "Delete every line that mentions `debug`."
+start = """
+debug = 1
+a = 2
+debug_on(debug)
+b = 3
+"""
+cursor = [1, 1]
+expect = """
+a = 2
+b = 3
+"""
+par = ": \"g/\" <C-r> <C-w> \"/d\" <CR>"
+
+[[rep]]
+goal = "Wrap every `name` in `self.`."
+start = """
+return name
+print(name)
+"""
+cursor = [1, 8]
+expect = """
+return self.name
+print(self.name)
+"""
+par = ": \"%s/\" <C-r> <C-w> \"/self.&/g\" <CR>"
+
+[[rep]]
+goal = "Change `cfg` to `config` everywhere."
+start = """
+fn run(cfg: Cfg) {
+    load(cfg);
+    cfg.check();
+}
+"""
+cursor = [1, 8]
+expect = """
+fn run(config: Cfg) {
+    load(config);
+    config.check();
+}
+"""
+par = ": \"%s/\" <C-r> <C-w> \"/config/g\" <CR>"
+
+[[rep]]
+goal = "Gather every line that uses `tmp` at the end."
+start = """
+tmp = 1
+a = 2
+use(tmp)
+b = 3
+"""
+cursor = [1, 1]
+expect = """
+a = 2
+b = 3
+tmp = 1
+use(tmp)
+"""
+par = ": \"g/\" <C-r> <C-w> \"/m$\" <CR>"

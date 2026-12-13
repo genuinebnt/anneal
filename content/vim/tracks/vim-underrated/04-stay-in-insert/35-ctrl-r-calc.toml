@@ -1,0 +1,64 @@
+id = "vim-underrated/35"
+title = "Ctrl-r = \u2014 a calculator in Insert mode"
+kind = "tip"
+new_keys = ["<C-r>="]
+guided = 2
+why = """
+`Ctrl-r =` asks for an expression and types its value: a sum, a size, today's date. Type it, press `Enter`, carry on.
+"""
+
+[[rep]]
+goal = "The buffer is 64 KiB: write the number of bytes."
+start = """
+const SIZE: usize = ;
+"""
+cursor = [1, 21]
+expect = """
+const SIZE: usize = 65536;
+"""
+par = "i <C-r> = \"64*1024\" <CR> <Esc>"
+
+[[rep]]
+goal = "Write how many seconds are in a day."
+start = """
+ttl =
+"""
+cursor = [1, 6]
+expect = """
+ttl = 86400
+"""
+par = "A \" \" <C-r> = \"60*60*24\" <CR> <Esc>"
+
+[[rep]]
+goal = "Put the total of 1280 and 720 in the brackets."
+start = """
+perimeter()
+"""
+cursor = [1, 11]
+expect = """
+perimeter(2000)
+"""
+par = "i <C-r> = \"1280+720\" <CR> <Esc>"
+
+[[rep]]
+goal = "The page holds 4096 bytes and a row 24: write the rows a page."
+start = """
+rows_per_page =
+"""
+cursor = [1, 16]
+expect = """
+rows_per_page = 170
+"""
+par = "A \" \" <C-r> = \"4096/24\" <CR> <Esc>"
+
+[[rep]]
+goal = "Write the line `----------` (ten dashes) under the title."
+start = """
+Title
+"""
+cursor = [1, 1]
+expect = """
+Title
+----------
+"""
+par = "o <C-r> = \"repeat('-',10)\" <CR> <Esc>"

@@ -1,0 +1,81 @@
+id = "vim-underrated/47"
+title = "\\\\zs \u2014 match here, having looked behind"
+kind = "tip"
+new_keys = ["\\\\zs", "\\\\ze"]
+guided = 2
+why = """
+`\\zs` sets where the match starts and `\\ze` where it ends: `s/port = \\zs\\d\\+/80/` changes only the number, with no need to retype what comes before it.
+"""
+
+[[rep]]
+goal = "Change only the number after `port = `, on every line."
+start = """
+port = 8080
+port = 9090
+limit = 8080
+"""
+cursor = [1, 1]
+expect = """
+port = 80
+port = 80
+limit = 8080
+"""
+par = ": \"%s/port = \\\\zs\\\\d\\\\+/80/\" <CR>"
+
+[[rep]]
+goal = "Rename `id` to `key` only where `user_` comes before it."
+start = """
+user_id = 1
+order_id = 2
+log(user_id)
+"""
+cursor = [1, 1]
+expect = """
+user_key = 1
+order_id = 2
+log(user_key)
+"""
+par = ": \"%s/user_\\\\zsid/key/\" <CR>"
+
+[[rep]]
+goal = "Change `foo` to `bar` only where a `(` follows."
+start = """
+foo(1)
+let foo = 2;
+foo(foo)
+"""
+cursor = [1, 1]
+expect = """
+bar(1)
+let foo = 2;
+bar(foo)
+"""
+par = ": \"%s/foo\\\\ze(/bar/g\" <CR>"
+
+[[rep]]
+goal = "Set every `timeout:` value to `30`."
+start = """
+a: { timeout: 5 }
+b: { timeout: 120 }
+c: { retries: 5 }
+"""
+cursor = [1, 1]
+expect = """
+a: { timeout: 30 }
+b: { timeout: 30 }
+c: { retries: 5 }
+"""
+par = ": \"%s/timeout: \\\\zs\\\\d\\\\+/30/\" <CR>"
+
+[[rep]]
+goal = "Upper-case the value after each `=`."
+start = """
+level = info
+mode = fast
+"""
+cursor = [1, 1]
+expect = """
+level = INFO
+mode = FAST
+"""
+par = ": \"%s/= \\\\zs\\\\w\\\\+/\\\\U&/\" <CR>"

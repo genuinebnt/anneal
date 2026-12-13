@@ -1,0 +1,83 @@
+id = "vim-underrated/60"
+title = "P in Visual mode \u2014 paste over, keep the copy"
+kind = "tip"
+new_keys = ["v_P"]
+guided = 2
+why = """
+Putting over a selection with `p` swaps the deleted text into the register. A capital `P` pastes and leaves your copy alone, ready for the next place.
+"""
+
+[[rep]]
+goal = "Put `total` over both `tmp`s."
+start = """
+total
+tmp
+tmp
+"""
+cursor = [1, 1]
+expect = """
+total
+total
+total
+"""
+par = "yiw j viw P j viw P"
+
+[[rep]]
+goal = "Replace both numbers with the first."
+start = """
+8080
+port = 1
+web = 2
+"""
+cursor = [1, 1]
+expect = """
+8080
+port = 8080
+web = 8080
+"""
+par = "yiw w w w viw P j viw P"
+
+[[rep]]
+goal = "Paste the good name over the two bad ones."
+start = """
+ann
+hi bob
+bye bob
+"""
+cursor = [1, 1]
+expect = """
+ann
+hi ann
+bye ann
+"""
+par = "yiw w w viw P j viw P"
+
+[[rep]]
+goal = "Use line 1's type in both fields."
+start = """
+Uuid
+id: int,
+ref: int,
+"""
+cursor = [1, 1]
+expect = """
+Uuid
+idUuid int,
+ref: Uuid,
+"""
+par = "yiw w w viw P j viw P"
+
+[[rep]]
+goal = "Put the quoted path into the other two quotes."
+start = """
+"/api"
+a("x")
+b("y")
+"""
+cursor = [1, 1]
+expect = """
+"/api"
+a("/api")
+b("y"/api
+"""
+par = "yi\" 4e vi\" P j vi\" P"

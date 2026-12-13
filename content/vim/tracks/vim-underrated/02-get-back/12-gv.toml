@@ -1,0 +1,84 @@
+id = "vim-underrated/12"
+title = "gv \u2014 the same selection again"
+kind = "tip"
+new_keys = ["gv"]
+guided = 2
+why = """
+`gv` selects what you last selected. Indent once, look, and indent again; or change the case of the block you just moved over.
+"""
+
+[[rep]]
+goal = "Indent the two body lines twice."
+start = """
+fn f() {
+a();
+b();
+}
+"""
+cursor = [2, 1]
+expect = """
+fn f() {
+		a();
+		b();
+}
+"""
+par = "V j > gv >"
+
+[[rep]]
+goal = "Uppercase the key and then indent the same two lines."
+start = """
+[env]
+path = 1
+home = 2
+"""
+cursor = [2, 1]
+expect = """
+[env]
+	PATH = 1
+	HOME = 2
+"""
+par = "V j U gv >"
+
+[[rep]]
+goal = "Upper-case the two names, then join the same two lines."
+start = """
+alpha
+beta
+gamma
+"""
+cursor = [1, 1]
+expect = """
+ALPHA BETA
+gamma
+"""
+par = "V j U gv J"
+
+[[rep]]
+goal = "Shift the block right, then right again, for its new depth."
+start = """
+if ok {
+one();
+two();
+three();
+}
+"""
+cursor = [2, 1]
+expect = """
+if ok {
+		one();
+		two();
+		three();
+}
+"""
+par = "V j j > gv >"
+
+[[rep]]
+goal = "Turn the word to capitals, then put it back in small letters."
+start = """
+const Retries = 3;
+"""
+cursor = [1, 7]
+expect = """
+const retries = 3;
+"""
+par = "viw U gv u"

@@ -1,0 +1,70 @@
+id = "vim-underrated/09"
+title = "Ctrl-a, Ctrl-x \u2014 do the sum in place"
+kind = "tip"
+new_keys = ["Ctrl-a", "Ctrl-x", "{n}Ctrl-a"]
+guided = 2
+why = """
+`Ctrl-a` adds to the next number on the line and `Ctrl-x` subtracts; give a count for the amount. No need to move onto the number first.
+"""
+config_note = "Your LazyVim uses dial.nvim here: it also flips booleans, dates and words."
+
+[[rep]]
+goal = "Raise the retry count by one."
+start = """
+retries = 3
+"""
+cursor = [1, 1]
+expect = """
+retries = 4
+"""
+par = "<C-a>"
+
+[[rep]]
+goal = "The timeout should be 45, not 30."
+start = """
+timeout_secs: 30
+"""
+cursor = [1, 1]
+expect = """
+timeout_secs: 45
+"""
+par = "15 <C-a>"
+
+[[rep]]
+goal = "Lower `workers` to 4."
+start = """
+workers = 16
+"""
+cursor = [1, 1]
+expect = """
+workers = 4
+"""
+par = "12 <C-x>"
+
+[[rep]]
+goal = "Both versions go up one patch: `1.4.2` to `1.4.3`."
+start = """
+version = "1.4.2"
+next = "1.4.2"
+"""
+cursor = [1, 1]
+expect = """
+version = "1.4.3"
+next = "1.4.2"
+"""
+par = "f2 <C-a> j ."
+
+[[rep]]
+goal = "Raise all three limits by 100."
+start = """
+read: 200
+write: 200
+scan: 200
+"""
+cursor = [1, 1]
+expect = """
+read: 300
+write: 300
+scan: 300
+"""
+par = "100 <C-a> j . j ."

@@ -1,0 +1,115 @@
+id = "vim-underrated/03"
+title = "& \u2014 the last substitute, on this line"
+kind = "tip"
+new_keys = ["&"]
+guided = 2
+why = """
+`&` repeats the last `:s` on the current line. Fix one line with a substitute, then walk to the others and press one key each.
+"""
+
+[[rep]]
+goal = "Use `https` on lines 1, 3 and 5."
+start = """
+a = "http://one"
+# keep
+b = "http://two"
+# keep
+c = "http://three"
+"""
+cursor = [1, 1]
+expect = """
+a = "https://one"
+# keep
+b = "https://two"
+# keep
+c = "https://three"
+"""
+par = ": \"s/http:/https:/\" <CR> j j & j j &"
+
+[[rep]]
+goal = "Dashes become spaces on the first, second and fourth line."
+start = """
+read-the-docs
+write-the-test
+keep-as-is
+ship-the-fix
+"""
+cursor = [1, 1]
+expect = """
+read the docs
+write the test
+keep-as-is
+ship the fix
+"""
+par = ": \"s/-/ /g\" <CR> j & j j &"
+
+[[rep]]
+goal = "Tick the three boxes that are done: lines 1, 5 and 9."
+start = """
+- [ ] parse the header
+- [ ] cache it
+- [ ] retry
+- [ ] log
+- [ ] read the body
+- [ ] metrics
+- [ ] docs
+- [ ] bench
+- [ ] check the sum
+"""
+cursor = [1, 1]
+expect = """
+- [x] parse the header
+- [ ] cache it
+- [ ] retry
+- [ ] log
+- [x] read the body
+- [ ] metrics
+- [ ] docs
+- [ ] bench
+- [x] check the sum
+"""
+par = ": \"s/\\\\[ \\\\]/[x]/\" <CR> M & L &"
+
+[[rep]]
+goal = "Comment out lines 1, 5 and 9."
+start = """
+print("a")
+x = 1
+y = 2
+z = 3
+print("b")
+x += 1
+y += 1
+z += 1
+print("c")
+"""
+cursor = [1, 1]
+expect = """
+# print("a")
+x = 1
+y = 2
+z = 3
+# print("b")
+x += 1
+y += 1
+z += 1
+# print("c")
+"""
+par = ": \"s/^/# /\" <CR> M & L &"
+
+[[rep]]
+goal = "Bump `1.4` to `1.5` for the first three services."
+start = """
+api: app:1.4
+worker: app:1.4
+cron: app:1.4
+legacy: app:1.4
+"""
+cursor = [1, 6]
+expect = """
+api: app:1.5
+worker: app:1.5
+cron: app:1.5
+legacy: app:1.4
+"""
+par = ": \"s/1.4/1.5/\" <CR> j & j &"

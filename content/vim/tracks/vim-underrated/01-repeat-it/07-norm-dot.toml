@@ -1,0 +1,93 @@
+id = "vim-underrated/07"
+title = ":norm . \u2014 the dot over a range"
+kind = "tip"
+new_keys = [":norm"]
+guided = 2
+why = """
+`:norm .` repeats the last change on every line of a range. Make the change once, then give the command the lines: `:2,9norm .`, or select them and type `:norm .`.
+"""
+
+[[rep]]
+goal = "Add a `;` to the end of all four lines."
+start = """
+let a = 1
+let b = 2
+let c = 3
+let d = 4
+"""
+cursor = [1, 1]
+expect = """
+let a = 1;
+let b = 2;
+let c = 3;
+let d = 4;
+"""
+par = "A \";\" <Esc> : \"2,4norm .\" <CR>"
+
+[[rep]]
+goal = "Comment out the four config lines."
+start = """
+host = a
+port = 1
+user = b
+pass = c
+"""
+cursor = [1, 1]
+expect = """
+# host = a
+# port = 1
+# user = b
+# pass = c
+"""
+par = "I \"# \" <Esc> : \"2,4norm .\" <CR>"
+
+[[rep]]
+goal = "Delete the first word of every line."
+start = """
+export PATH
+export HOME
+export LANG
+export TERM
+"""
+cursor = [1, 1]
+expect = """
+PATH
+HOME
+LANG
+TERM
+"""
+par = "dw : \"2,4norm .\" <CR>"
+
+[[rep]]
+goal = "Quote-mark every line as a reply."
+start = """
+first point
+second point
+third point
+"""
+cursor = [1, 1]
+expect = """
+> first point
+> second point
+> third point
+"""
+par = "I \"> \" <Esc> : \"2,3norm .\" <CR>"
+
+[[rep]]
+goal = "Make each entry end with a comma."
+start = """
+colors = [
+    "red"
+    "green"
+    "blue"
+]
+"""
+cursor = [2, 5]
+expect = """
+colors = [
+    "red",
+    "green",
+    "blue",
+]
+"""
+par = "A \",\" <Esc> : \"3,4norm .\" <CR>"

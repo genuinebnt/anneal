@@ -1,0 +1,78 @@
+id = "vim-underrated/37"
+title = "Ctrl-x Ctrl-l \u2014 complete the whole line"
+kind = "tip"
+new_keys = ["<C-x><C-l>"]
+guided = 2
+why = """
+`Ctrl-x Ctrl-l` completes a whole line from the lines you already have. Type its first characters; `Ctrl-p` and `Ctrl-n` walk the choices.
+"""
+
+[[rep]]
+goal = "Add the same `use` line for the second module by copying the whole line."
+start = """
+use std::collections::HashMap;
+fn a() {}
+"""
+cursor = [2, 10]
+expect = """
+use std::collections::HashMap;
+fn a() {}
+use std::collections::HashMap;
+"""
+par = "o \"use\" <C-x> <C-l> <Esc>"
+
+[[rep]]
+goal = "Repeat the `assert` line under the last one."
+start = """
+assert_eq!(total, 10);
+run();
+"""
+cursor = [2, 7]
+expect = """
+assert_eq!(total, 10);
+run();
+assert_eq!(total, 10);
+"""
+par = "o \"ass\" <C-x> <C-l> <Esc>"
+
+[[rep]]
+goal = "Add the logging line again at the bottom."
+start = """
+log.debug("enter")
+work()
+"""
+cursor = [2, 7]
+expect = """
+log.debug("enter")
+work()
+log.debug("enter")
+"""
+par = "o \"log\" <C-x> <C-l> <Esc>"
+
+[[rep]]
+goal = "Write a third field like the first, by completing its line."
+start = """
+    retries: u32,
+    other: bool,
+"""
+cursor = [2, 17]
+expect = """
+    retries: u32,
+    other: bool,
+    retries: u32,
+"""
+par = "o \"ret\" <C-x> <C-l> <Esc>"
+
+[[rep]]
+goal = "End the script with the same `export` line it began with."
+start = """
+export PATH="$HOME/bin:$PATH"
+build
+"""
+cursor = [2, 6]
+expect = """
+export PATH="$HOME/bin:$PATH"
+build
+export PATH="$HOME/bin:$PATH"
+"""
+par = "o \"exp\" <C-x> <C-l> <Esc>"

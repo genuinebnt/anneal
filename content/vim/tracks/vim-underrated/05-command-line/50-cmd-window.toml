@@ -1,0 +1,81 @@
+id = "vim-underrated/50"
+title = "q: \u2014 edit a command like text"
+kind = "tip"
+new_keys = ["q:"]
+guided = 2
+why = """
+`q:` opens your command history in a window you edit with Vim: fix the long command, press `Enter` on the line, and it runs. `q/` does the same for searches.
+"""
+
+[[rep]]
+goal = "Turn every `a` into `x`, then edit that command in the history to do the same for `b`."
+start = """
+a b a
+b a b
+"""
+cursor = [1, 1]
+expect = """
+x x x
+x x x
+"""
+par = ": \"%s/a/x/g\" <CR> q: k f a r b <CR>"
+
+[[rep]]
+goal = "Replace `old` with `new` on line 1, then re-run the command for the whole file."
+start = """
+old = 1
+use(old)
+old += 2
+"""
+cursor = [1, 1]
+expect = """
+new = 1
+use(new)
+new += 2
+"""
+par = ": \"s/old/new/\" <CR> q: k I \"%\" <Esc> <CR>"
+
+[[rep]]
+goal = "Strip ` now` from this line, then from all the others."
+start = """
+set x now
+set y now
+set z now
+"""
+cursor = [1, 1]
+expect = """
+set x
+set y
+set z
+"""
+par = ": \"s/ now//\" <CR> q: k I \"2,3\" <Esc> <CR>"
+
+[[rep]]
+goal = "Move this line down one, then edit the command to move it down two more."
+start = """
+head
+a
+b
+c
+"""
+cursor = [1, 1]
+expect = """
+a
+b
+c
+head
+"""
+par = ": \"m+1\" <CR> q: k f1 r2 <CR>"
+
+[[rep]]
+goal = "Change `http` to `https` here, then add the `g` flag and apply it to every line."
+start = """
+http://a http://b
+http://c http://d
+"""
+cursor = [1, 1]
+expect = """
+https://a https://b
+https://c https://d
+"""
+par = ": \"s/http:/https:/\" <CR> q: k A \"g\" <Esc> I \"%\" <Esc> <CR>"

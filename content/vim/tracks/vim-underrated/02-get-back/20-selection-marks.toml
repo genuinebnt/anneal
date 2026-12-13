@@ -1,0 +1,84 @@
+id = "vim-underrated/20"
+title = "'< and '> \u2014 the edges of the last selection"
+kind = "tip"
+new_keys = ["'<", "'>"]
+guided = 2
+why = """
+The last selection leaves two marks: `'<` at its first line and `'>` at its last (with backticks, the exact character). They work as jumps and as the range `:'<,'>`.
+"""
+
+[[rep]]
+goal = "Upper-case the two lines, then add a `#` line above them."
+start = """
+x
+a
+b
+y
+"""
+cursor = [2, 1]
+expect = """
+x
+#
+A
+B
+y
+"""
+par = "V j U $ O \"#\" <Esc>"
+
+[[rep]]
+goal = "Indent the two lines, then add `end` below them."
+start = """
+loop
+a
+b
+tail
+"""
+cursor = [2, 1]
+expect = """
+loop
+	a
+	b
+end
+tail
+"""
+par = "V j > '> o <C-u> \"end\" <Esc>"
+
+[[rep]]
+goal = "Upper-case the word, then jump to its end and add `!`."
+start = """
+it is done now
+"""
+cursor = [1, 7]
+expect = """
+it is DONE! now
+"""
+par = "viw U e a \"!\" <Esc>"
+
+[[rep]]
+goal = "Yank the block's two lines and put them after the block's end."
+start = """
+one
+two
+tail
+"""
+cursor = [1, 1]
+expect = """
+one
+two
+one
+two
+tail
+"""
+par = "V j y '> p"
+
+[[rep]]
+goal = "Join the two lines, then go to the start of what you selected and add `- `."
+start = """
+alpha
+beta
+"""
+cursor = [1, 1]
+expect = """
+- alpha beta
+"""
+par = "V j J b I \"- \" <Esc>"

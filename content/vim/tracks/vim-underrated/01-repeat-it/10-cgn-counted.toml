@@ -1,0 +1,83 @@
+id = "vim-underrated/10"
+title = "cgn after / \u2014 change matches of any pattern"
+kind = "tip"
+new_keys = ["cgn", "."]
+guided = 2
+why = """
+`cgn` works after any search, not only `*`: search a pattern, `cgn` to change the next match, `.` for each one after it. A substitute you can watch.
+"""
+
+[[rep]]
+goal = "Every `== None` becomes `.is_none()` (drop the space before)."
+start = """
+// guards
+if a == None {}
+if b == None {}
+if c == None {}
+"""
+cursor = [1, 1]
+expect = """
+// guards
+if a.is_none() {}
+if b.is_none() {}
+if c.is_none() {}
+"""
+par = "\"/ == None\" <CR> cgn \".is_none()\" <Esc> . ."
+
+[[rep]]
+goal = "Turn each run of three dots into `\u2026`."
+start = """
+wait...
+load...
+done...
+"""
+cursor = [1, 1]
+expect = """
+wait…
+load…
+done…
+"""
+par = "\"/\\\\.\\\\.\\\\.\" <CR> cgn \"\u2026\" <Esc> . ."
+
+[[rep]]
+goal = "Change every `print(` to `log.info(`."
+start = """
+# trace
+print("start")
+print("load")
+print("end")
+"""
+cursor = [1, 1]
+expect = """
+# trace
+log.info("start")
+log.info("load")
+log.info("end")
+"""
+par = "\"/print(\" <CR> cgn \"log.info(\" <Esc> . ."
+
+[[rep]]
+goal = "All three `v1` paths move to `v2`."
+start = """
+/api/v1/users
+/api/v1/orders
+/api/v1/items
+"""
+cursor = [1, 1]
+expect = """
+/api/v2/users
+/api/v2/orders
+/api/v2/items
+"""
+par = "\"/v1\" <CR> cgn \"v2\" <Esc> . ."
+
+[[rep]]
+goal = "`&str` parameters only: change `String` to `&str` in the two arguments, not the return."
+start = """
+fn join(a: String, b: String) -> String {
+"""
+cursor = [1, 4]
+expect = """
+fn join(a: &str, b: &str) -> String {
+"""
+par = "\"/String\" <CR> cgn \"&str\" <Esc> ."

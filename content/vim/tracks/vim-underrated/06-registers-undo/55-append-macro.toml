@@ -1,0 +1,84 @@
+id = "vim-underrated/55"
+title = "qA \u2014 add a step to a macro"
+kind = "tip"
+new_keys = ["qA"]
+guided = 2
+why = """
+A capital register when recording appends: `qa` records, `qA` carries on recording into the same macro. The step you
+forgot costs one more key, not a new recording.
+"""
+
+[[rep]]
+goal = "Record adding `;`, then add the step down to the macro and run it on the other lines."
+start = """
+a
+b
+c
+"""
+cursor = [1, 1]
+expect = """
+a;
+b;
+c;
+"""
+par = "qa A \";\" <Esc> q qA j q @a @a"
+
+[[rep]]
+goal = "Record upper-casing the first word, add the step to the next line, and run it twice more."
+start = """
+name ann
+city oslo
+role dev
+"""
+cursor = [1, 1]
+expect = """
+NAME ann
+CITY oslo
+ROLE dev
+"""
+par = "qa 0 gUiw q qA j q @a @a"
+
+[[rep]]
+goal = "Record commenting the line out, add the move down, then finish the block."
+start = """
+a();
+b();
+c();
+"""
+cursor = [1, 1]
+expect = """
+// a();
+// b();
+// c();
+"""
+par = "qa I \"// \" <Esc> q qA j q @a @a"
+
+[[rep]]
+goal = "A macro removes the first word: add the step down to it and run it on the rest."
+start = """
+let a = 1
+let b = 2
+let c = 3
+"""
+cursor = [1, 1]
+expect = """
+a = 1
+b = 2
+c = 3
+"""
+par = "qa 0 dw q qA j q 2@a"
+
+[[rep]]
+goal = "Record the `- ` bullet, append the step down, and bullet the other two lines."
+start = """
+one
+two
+three
+"""
+cursor = [1, 1]
+expect = """
+- one
+- two
+- three
+"""
+par = "qa I \"- \" <Esc> q qA j q 2@a"

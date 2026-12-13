@@ -1,0 +1,83 @@
+id = "vim-underrated/46"
+title = ":norm @a \u2014 a macro over a range"
+kind = "tip"
+new_keys = [":norm @"]
+guided = 2
+why = """
+Record one line's edit into a register, then `:2,9norm @a` plays it on each line. A line where it fails stops only itself, not the rest.
+"""
+
+[[rep]]
+goal = "Turn every line into a quoted string with a comma."
+start = """
+red
+green
+blue
+"""
+cursor = [1, 1]
+expect = """
+"red",
+"green",
+"blue",
+"""
+par = "qa I \"\\\"\" <Esc> A \"\\\",\" <Esc> q : \"2,3norm @a\" <CR>"
+
+[[rep]]
+goal = "Make each line a `let` with `= 0;`."
+start = """
+a
+b
+c
+"""
+cursor = [1, 1]
+expect = """
+let a = 0;
+let b = 0;
+let c = 0;
+"""
+par = "qa I \"let \" <Esc> A \" = 0;\" <Esc> q : \"2,3norm @a\" <CR>"
+
+[[rep]]
+goal = "Upper-case the first word of each line and add `:`."
+start = """
+name ann
+city oslo
+role dev
+"""
+cursor = [1, 1]
+expect = """
+NAME: ann
+CITY: oslo
+ROLE: dev
+"""
+par = "qa 0 gUiw e a \":\" <Esc> q : \"2,3norm @a\" <CR>"
+
+[[rep]]
+goal = "Comment out each line, keeping its indent."
+start = """
+    a();
+    b();
+    c();
+"""
+cursor = [1, 1]
+expect = """
+    // a();
+    // b();
+    // c();
+"""
+par = "qa I \"// \" <Esc> q : \"2,3norm @a\" <CR>"
+
+[[rep]]
+goal = "Turn `key value` into `key = value` on every line."
+start = """
+port 80
+host db
+mode fast
+"""
+cursor = [1, 1]
+expect = """
+port = 80
+host = db
+mode = fast
+"""
+par = "qa e a \" =\" <Esc> q : \"2,3norm @a\" <CR>"

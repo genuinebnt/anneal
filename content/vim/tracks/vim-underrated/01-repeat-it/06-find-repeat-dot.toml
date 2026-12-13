@@ -1,0 +1,63 @@
+id = "vim-underrated/06"
+title = "; . \u2014 find again, change again"
+kind = "tip"
+new_keys = [";", "."]
+guided = 2
+why = """
+After one change at an `f` or `t` target, `;` jumps to the next target and `.` repeats the change. Two keys a place, with your eyes on each.
+"""
+
+[[rep]]
+goal = "Turn every `,` of the row into `;`."
+start = """
+a, b, c, d
+"""
+cursor = [1, 1]
+expect = """
+a; b; c; d
+"""
+par = "f, r; ; . ; ."
+
+[[rep]]
+goal = "Make the path's dots slashes."
+start = """
+use.crate.net.tcp
+"""
+cursor = [1, 1]
+expect = """
+use/crate/net/tcp
+"""
+par = "f. r/ ; . ; ."
+
+[[rep]]
+goal = "Add a space after each comma."
+start = """
+let t = [a,b,c,d];
+"""
+cursor = [1, 9]
+expect = """
+let t = [a, b, c, d];
+"""
+par = "f, a \" \" <Esc> ; . ; ."
+
+[[rep]]
+goal = "Change each `=` in the braces to `:`."
+start = """
+opts = {a=1, b=2, c=3}
+"""
+cursor = [1, 9]
+expect = """
+opts = {a:1, b:2, c:3}
+"""
+par = "f= r: ; . ; ."
+
+[[rep]]
+goal = "Drop the three `&`s."
+start = """
+call(&a, &b, &c)
+"""
+cursor = [1, 6]
+expect = """
+call(a, b, c)
+"""
+par = "x f& . ; ."

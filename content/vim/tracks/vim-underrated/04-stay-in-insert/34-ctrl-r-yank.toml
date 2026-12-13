@@ -1,0 +1,73 @@
+id = "vim-underrated/34"
+title = "Ctrl-r 0 \u2014 the last copy, even after a delete"
+kind = "tip"
+new_keys = ["<C-r>0"]
+guided = 2
+why = """
+Deleting fills the unnamed register, so `"` no longer holds what you copied. Register `0` still holds the last yank: `Ctrl-r 0` types it.
+"""
+
+[[rep]]
+goal = "Copy `total`, then change `tmp` into it."
+start = """
+let total = 0;
+send(tmp);
+"""
+cursor = [1, 5]
+expect = """
+let total = 0;
+send(total);
+"""
+par = "yiw j l ciw <C-r> 0 <Esc>"
+
+[[rep]]
+goal = "Put the name from line 1 in place of `NAME`."
+start = """
+anneal
+title: NAME
+"""
+cursor = [1, 1]
+expect = """
+anneal
+title: anneal
+"""
+par = "yiw } ciw <C-r> 0 <Esc>"
+
+[[rep]]
+goal = "Change both `x`s on the second line to `width`."
+start = """
+width = 3
+area = x * x
+"""
+cursor = [1, 1]
+expect = """
+width = 3
+area = width * width
+"""
+par = "yiw j fx ciw <C-r> 0 <Esc> ; ."
+
+[[rep]]
+goal = "Replace the old port with the new one."
+start = """
+new = 9000
+listen(8080)
+"""
+cursor = [1, 7]
+expect = """
+new = 9000
+listen(9000)
+"""
+par = "yiw w w w ciw <C-r> 0 <Esc>"
+
+[[rep]]
+goal = "Replace the placeholder with the branch name."
+start = """
+main
+git push origin BRANCH
+"""
+cursor = [1, 1]
+expect = """
+main
+git push origin main
+"""
+par = "yiw } ciw <C-r> 0 <Esc>"

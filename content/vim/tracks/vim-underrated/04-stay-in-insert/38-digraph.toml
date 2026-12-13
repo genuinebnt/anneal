@@ -1,0 +1,63 @@
+id = "vim-underrated/38"
+title = "Ctrl-k \u2014 the characters your keyboard lacks"
+kind = "tip"
+new_keys = ["<C-k>"]
+guided = 2
+why = """
+`Ctrl-k` and two characters make one you cannot type: `->` is →, `'e` is é, `DG` is °, `OK` is ✓. `:digraphs` lists them all.
+"""
+
+[[rep]]
+goal = "Make the note read `input \u2192 output`."
+start = """
+input output
+"""
+cursor = [1, 7]
+expect = """
+input → output
+"""
+par = "i <C-k> \"->\" \" \" <Esc>"
+
+[[rep]]
+goal = "Spell the caf\u00e9 properly: add the \u00e9."
+start = """
+caf
+"""
+cursor = [1, 4]
+expect = """
+café
+"""
+par = "A <C-k> \"'e\" <Esc>"
+
+[[rep]]
+goal = "Write the temperature as `21\u00b0`."
+start = """
+temp = 21
+"""
+cursor = [1, 10]
+expect = """
+temp = 21°
+"""
+par = "A <C-k> \"DG\" <Esc>"
+
+[[rep]]
+goal = "Tick the finished task: put \u2713 and a space in front."
+start = """
+tests pass
+"""
+cursor = [1, 1]
+expect = """
+✓ tests pass
+"""
+par = "i <C-k> \"OK\" \" \" <Esc>"
+
+[[rep]]
+goal = "The range should use \u2264: write `n \u2264 10`."
+start = """
+n 10
+"""
+cursor = [1, 3]
+expect = """
+n ≤ 10
+"""
+par = "i <C-k> \"=<\" \" \" <Esc>"

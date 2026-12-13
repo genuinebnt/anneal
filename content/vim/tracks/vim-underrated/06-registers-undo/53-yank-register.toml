@@ -1,0 +1,82 @@
+id = "vim-underrated/53"
+title = "\"0p \u2014 put what you copied, not what you deleted"
+kind = "tip"
+new_keys = ["\"0p"]
+guided = 2
+why = """
+A delete replaces the unnamed register, but the last yank stays in `0`. Copy, delete what is in the way, then `"0p`.
+"""
+
+[[rep]]
+goal = "Replace line 3 with a copy of line 1."
+start = """
+let a = 1;
+let b = 2;
+let x = 0;
+"""
+cursor = [1, 1]
+expect = """
+let a = 1;
+let b = 2;
+let a = 1;
+"""
+par = "yy L dd \\\"0p"
+
+[[rep]]
+goal = "Put the first name in place of the second."
+start = """
+alice
+bob
+"""
+cursor = [1, 1]
+expect = """
+alice
+alice
+"""
+par = "yiw j diw \\\"0P"
+
+[[rep]]
+goal = "Delete the two junk lines, keeping the copy of line 1 to put at the end."
+start = """
+port = 80
+junk
+junk
+end
+"""
+cursor = [1, 1]
+expect = """
+port = 80
+end
+port = 80
+"""
+par = "yy j 2dd \\\"0p"
+
+[[rep]]
+goal = "Swap in the good URL for the bad one."
+start = """
+good.example
+url = bad.example
+"""
+cursor = [1, 1]
+expect = """
+good.example
+url = good.example
+"""
+par = "yiW } diW \\\"0p"
+
+[[rep]]
+goal = "Put the header again after clearing the old one."
+start = """
+## Api
+text
+## Old
+more
+"""
+cursor = [1, 1]
+expect = """
+## Api
+text
+## Api
+more
+"""
+par = "yy j j dd \\\"0P"

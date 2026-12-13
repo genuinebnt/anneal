@@ -1,0 +1,81 @@
+id = "vim-underrated/48"
+title = ":%s//new/g \u2014 substitute the last search"
+kind = "tip"
+new_keys = [":s//"]
+guided = 2
+why = """
+An empty pattern means the last search. `*` on a word, check the highlights, then `:%s//sum/g` renames it without typing it again.
+"""
+
+[[rep]]
+goal = "Rename `total` to `sum`, everywhere."
+start = """
+let total = 0;
+for x in xs { total += x; }
+println!("{total}");
+"""
+cursor = [1, 5]
+expect = """
+let sum = 0;
+for x in xs { sum += x; }
+println!("{sum}");
+"""
+par = "* : \"%s//sum/g\" <CR>"
+
+[[rep]]
+goal = "Change `db_host` to `host` in all three places."
+start = """
+db_host = "a"
+url = db_host + "/x"
+ping(db_host)
+"""
+cursor = [1, 1]
+expect = """
+host = "a"
+url = host + "/x"
+ping(host)
+"""
+par = "* : \"%s//host/g\" <CR>"
+
+[[rep]]
+goal = "Every `colour` becomes `color`."
+start = """
+# colour theme
+colour = "red"
+use(colour)
+"""
+cursor = [1, 3]
+expect = """
+# color theme
+color = "red"
+use(color)
+"""
+par = "* : \"%s//color/g\" <CR>"
+
+[[rep]]
+goal = "Rename `n` to `len`, but only the whole word."
+start = """
+let n = v.len();
+if n > 0 { run(n); }
+"""
+cursor = [1, 5]
+expect = """
+let len = v.len();
+if len > 0 { run(len); }
+"""
+par = "* : \"%s//len/g\" <CR>"
+
+[[rep]]
+goal = "Change `Vec` to `List`."
+start = """
+fn a(x: Vec<u8>) -> Vec<u8> {
+    Vec::new()
+}
+"""
+cursor = [1, 9]
+expect = """
+fn a(x: List<u8>) -> List<u8> {
+    List::new()
+}
+"""
+par = "* : \"%s//List/g\" <CR>"

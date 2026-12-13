@@ -1,0 +1,75 @@
+id = "vim-underrated/40"
+title = "Ctrl-y and Ctrl-e \u2014 copy from the line above or below"
+kind = "tip"
+new_keys = ["<C-y>", "<C-e>"]
+guided = 2
+why = """
+In Insert mode `Ctrl-y` types the character above the cursor and `Ctrl-e` the one below, one a press: handy for lining up a row like its neighbour.
+"""
+
+[[rep]]
+goal = "Type the line's ending like the one above: `);`."
+start = """
+call(a);
+call(b
+"""
+cursor = [2, 7]
+expect = """
+call(a);
+call(b);
+"""
+par = "A <C-y> <C-y> <Esc>"
+
+[[rep]]
+goal = "Copy the arrow `->` from the line above."
+start = """
+a ->
+b
+"""
+cursor = [2, 2]
+expect = """
+a ->
+b ->
+"""
+par = "A <C-y> <C-y> <C-y> <Esc>"
+
+[[rep]]
+goal = "Start the middle row with `| `, like the row below it."
+start = """
+| key
+name
+| total
+"""
+cursor = [2, 1]
+expect = """
+| key
+| name
+| total
+"""
+par = "I <C-e> <C-e> <Esc>"
+
+[[rep]]
+goal = "Finish the second rule so it is as long as the first."
+start = """
+======
+===
+"""
+cursor = [2, 4]
+expect = """
+======
+======
+"""
+par = "A <C-y> <C-y> <C-y> <Esc>"
+
+[[rep]]
+goal = "Give the second variable the same `: u8` as the first."
+start = """
+x: u8,
+y
+"""
+cursor = [2, 2]
+expect = """
+x: u8,
+y: u8,
+"""
+par = "A <C-y> <C-y> <C-y> <C-y> <C-y> <Esc>"

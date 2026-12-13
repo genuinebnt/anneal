@@ -1,0 +1,87 @@
+id = "vim-underrated/41"
+title = ":m \u2014 move lines by their address"
+kind = "tip"
+new_keys = [":m"]
+guided = 2
+why = """
+`:m` moves the line (or a range) to after the line you name: `:m+2` two down, `:m0` to the top, `:m$` to the end. No registers touched.
+"""
+
+[[rep]]
+goal = "Move this `use` line to the top of the file."
+start = """
+fn a() {}
+fn b() {}
+use std::io;
+"""
+cursor = [3, 1]
+expect = """
+use std::io;
+fn a() {}
+fn b() {}
+"""
+par = ": \"m0\" <CR>"
+
+[[rep]]
+goal = "Move the heading below the two lines under it."
+start = """
+## Usage
+one
+two
+"""
+cursor = [1, 1]
+expect = """
+one
+two
+## Usage
+"""
+par = ": \"m+2\" <CR>"
+
+[[rep]]
+goal = "Send the `TODO` line to the end."
+start = """
+// TODO: tidy
+let a = 1;
+let b = 2;
+"""
+cursor = [1, 1]
+expect = """
+let a = 1;
+let b = 2;
+// TODO: tidy
+"""
+par = ": \"m$\" <CR>"
+
+[[rep]]
+goal = "Put this field above the one over it."
+start = """
+struct P {
+    name: String,
+    id: u64,
+}
+"""
+cursor = [3, 5]
+expect = """
+struct P {
+    id: u64,
+    name: String,
+}
+"""
+par = ": \"m-2\" <CR>"
+
+[[rep]]
+goal = "Move the last two lines, the imports, to the top."
+start = """
+x = main()
+print(x)
+import os
+import re
+"""
+cursor = [3, 1]
+expect = """
+import os
+import re
+x = main()
+print(x)
+"""
+par = ": \".,$m0\" <CR>"

@@ -1,0 +1,72 @@
+id = "vim-underrated/11"
+title = "gi \u2014 carry on typing where you stopped"
+kind = "tip"
+new_keys = ["gi"]
+guided = 2
+why = """
+`gi` goes back to where you last left Insert mode and starts inserting there. Leave to fix something, then return in two keys and finish the line.
+"""
+
+[[rep]]
+goal = "Start the call, upper-case `total` above, then come back and finish it with `, extra)`."
+start = """
+let total = 0;
+sum(a
+"""
+cursor = [2, 5]
+expect = """
+let TOTAL = 0;
+sum(a, b, extra)
+"""
+par = "a \", b\" <Esc> k b gUiw gi \", extra)\" <Esc>"
+
+[[rep]]
+goal = "Start the list item, fix the heading's `Todo` to `TODO`, then finish the item with ` today`."
+start = """
+# Todo
+- 
+"""
+cursor = [2, 3]
+expect = """
+# Todo
+- ship today
+"""
+par = "A \"ship\" <Esc> 0 gUiw gi \" today\" <Esc>"
+
+[[rep]]
+goal = "Add `b` to the tuple, rename `x` above to `y`, then add `c` too."
+start = """
+let x = 1;
+let t = (a);
+"""
+cursor = [2, 10]
+expect = """
+let y = 1;
+let t = (a, b, c);
+"""
+par = "a \", b\" <Esc> - w r y gi \", c\" <Esc>"
+
+[[rep]]
+goal = "Type `and tests` after `code`, capitalise `write` on the line above, then end with a full stop."
+start = """
+write it well:
+the code
+"""
+cursor = [2, 9]
+expect = """
+Write it well:
+the code and tests.
+"""
+par = "A \" and tests\" <Esc> - ~ gi \".\" <Esc>"
+
+[[rep]]
+goal = "Add `, 3` to the list, delete the comment above, then add `, 4`."
+start = """
+# old
+nums = [1, 2]
+"""
+cursor = [2, 12]
+expect = """
+nums = [1, 2, 3, 4]
+"""
+par = "a \", 3\" <Esc> k dd gi \", 4\" <Esc>"

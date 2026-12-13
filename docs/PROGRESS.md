@@ -7,7 +7,19 @@ this file says where the work stands today.
 **Keep it current.** At the end of every batch: add a line to "Done" (newest first, with the commit), update "Now" and "Next", and set
 the date below. Do not let it drift: a wrong line here costs the next agent more than a missing one.
 
-Last updated: **2026-12-12** (Vim Power sections 1 and 2 and Power Jungle, see its section below; before it, 2026-12-11: cookbook database internals P1, P2 and P3 items, see its section below; before it, 2026-11-28: the Vim area, phase 1, now on real Neovim in wasm, see its section below; before it, 2026-11-27: BusTub review branch, see its section below; before it, 2026-11-02: SQL course modules 5 to 7, which finish part I; system design in depth and the reading view, error screens, the crash fix, the SQL performance course pilot with its plan pipeline and plan view; see section 0 for what to do next).
+Last updated: **2026-12-13** (Underrated Vim, Vim speed tests and the M4 database runs; before it, Vim Power sections 1 and 2 and Power Jungle, see its section below; before it, 2026-12-11: cookbook database internals P1, P2 and P3 items, see its section below; before it, 2026-11-28: the Vim area, phase 1, now on real Neovim in wasm, see its section below; before it, 2026-11-27: BusTub review branch, see its section below; before it, 2026-11-02: SQL course modules 5 to 7, which finish part I; system design in depth and the reading view, error screens, the crash fix, the SQL performance course pilot with its plan pipeline and plan view; see section 0 for what to do next).
+
+## Underrated Vim (2026-12-13)
+
+The tips track from `content/vim/CURRICULUM.md`: 60 tips of 5 reps in six sections (`content/vim/tracks/vim-underrated`,
+kind `tips`, stock Vim, published). Its practice is Power Jungle, infinite practice and spaced review, as the curriculum
+has it. Checked with `verify.py`, `verify_engine.mjs` and `par_search.py` (which searches every motion for this track).
+- Not included from the curriculum's examples: `ga` (changes nothing, so there is nothing to score) and `zz` `zt` `zb`
+  (Basics 45 teaches them).
+- Fixed on the way, in `web/src/vim/neovim/rep.lua`: a rep's text was loaded as an undoable change, so one `u` too many,
+  `U` or `:earlier` emptied the buffer in any drill.
+- Still unbuilt: Real-world edits, the coding tracks, LazyVim Basics and Jungle, Vim config and autocmds, Vim Power's
+  undo tree, shell and sessions items.
 
 ## Cookbook: testing database code (2026-12-13, PR open)
 
@@ -27,7 +39,7 @@ bugs the tests must catch) and real-world notes marked UNVERIFIED (written from 
 - Only existing code touched: two additive getters on `cb_query_optimizer::Plan` (`estimated_rows`, `estimated_cost`).
 - Not done: "How this is tested" pointers inside the existing crate READMEs; URLs in the pages are unchecked.
 
-## Database performance chapter (2026-12-13, built on the cloud VM; M4 runs done, five stacked PRs open)
+## Database performance chapter (2026-12-13, built on the cloud VM; M4 runs done, merged #152 to #156)
 
 M4 runs, batch 1 (stacked PRs; the last column of DB_PERF_M4.md says which rows are done): every crate builds and passes on
 macOS; `cb-perf-measure` asm facts read Mach-O; node-layout (NEON search, a node-size sweep: 128 bytes wins) and

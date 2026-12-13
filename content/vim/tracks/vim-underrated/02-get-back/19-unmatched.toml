@@ -1,0 +1,77 @@
+id = "vim-underrated/19"
+title = "[{ ]} [( ]) \u2014 to the bracket that encloses you"
+kind = "tip"
+new_keys = ["[{", "]}", "[(", "])"]
+guided = 2
+why = """
+`[{` jumps to the `{` you are inside, `]}` to its `}`; `[(` and `])` do the same for parentheses. However deep the nesting, and without counting.
+"""
+
+[[rep]]
+goal = "Jump to the `{` that opens the block you are in."
+start = """
+match x {
+    Some(v) => {
+        if v > 0 {
+            log(v);
+        }
+        done();
+    }
+    None => {}
+}
+"""
+cursor = [6, 9]
+target = [2, 16]
+par = "[{"
+
+[[rep]]
+goal = "Jump to the `}` that closes the block you are in."
+start = """
+fn f() {
+    if a {
+        one();
+        two();
+    }
+}
+"""
+cursor = [3, 9]
+target = [5, 5]
+par = "]}"
+
+[[rep]]
+goal = "Jump back to the `(` around these arguments."
+start = """
+let v = build(name, size(1), flags);
+"""
+cursor = [1, 30]
+target = [1, 14]
+par = "[("
+
+[[rep]]
+goal = "Add a last line `end();` inside this `if`, before its `}`."
+start = """
+if ready {
+    start();
+    wait();
+}
+next();
+"""
+cursor = [2, 5]
+expect = """
+if ready {
+    start();
+    wait();
+end();
+}
+next();
+"""
+par = "]} O \"end();\" <Esc>"
+
+[[rep]]
+goal = "Jump to the `)` that closes this argument list."
+start = """
+call(a, f(b, c), d, e(g));
+"""
+cursor = [1, 18]
+target = [1, 25]
+par = "])"

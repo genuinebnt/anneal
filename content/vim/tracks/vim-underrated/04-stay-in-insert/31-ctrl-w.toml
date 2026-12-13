@@ -1,0 +1,63 @@
+id = "vim-underrated/31"
+title = "Ctrl-w \u2014 rub out a word without leaving Insert"
+kind = "tip"
+new_keys = ["<C-w>"]
+guided = 2
+why = """
+In Insert mode `Ctrl-w` deletes the word before the cursor. A typo three words back costs a few presses, not a trip to Normal mode.
+"""
+
+[[rep]]
+goal = "The last word is wrong: make it `total`."
+start = """
+return count
+"""
+cursor = [1, 13]
+expect = """
+return total
+"""
+par = "A <C-w> \"total\" <Esc>"
+
+[[rep]]
+goal = "Replace the last two words with `the cache`."
+start = """
+# flush to disk now
+"""
+cursor = [1, 20]
+expect = """
+# flush the cache
+"""
+par = "A <C-w> <C-w> <C-w> \"the cache\" <Esc>"
+
+[[rep]]
+goal = "Finish the path with `lib.rs` instead of `main`."
+start = """
+path = src/main
+"""
+cursor = [1, 16]
+expect = """
+path = src/lib.rs
+"""
+par = "A <C-w> \"lib.rs\" <Esc>"
+
+[[rep]]
+goal = "Type `let` again as `const` before the name is typed."
+start = """
+
+"""
+cursor = [1, 1]
+expect = """
+const x = 1;
+"""
+par = "i \"let \" <C-w> \"const x = 1;\" <Esc>"
+
+[[rep]]
+goal = "Change the trailing type to `u64`."
+start = """
+let id: u32
+"""
+cursor = [1, 12]
+expect = """
+let id: u64
+"""
+par = "A <C-w> \"u64\" <Esc>"

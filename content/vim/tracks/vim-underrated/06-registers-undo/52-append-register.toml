@@ -1,0 +1,97 @@
+id = "vim-underrated/52"
+title = "\"A \u2014 add to a register instead of replacing it"
+kind = "tip"
+new_keys = ["\"A"]
+guided = 2
+why = """
+A capital register name appends: `"ayy` yanks into `a`, `"Ayy` adds more lines to it. Collect from all over, put once.
+"""
+
+[[rep]]
+goal = "Gather the two `use` lines and put them at the top."
+start = """
+fn a() {}
+use x;
+fn b() {}
+use y;
+"""
+cursor = [2, 1]
+expect = """
+use x;
+use y;
+fn a() {}
+fn b() {}
+"""
+par = "\\\"add j \\\"Add k \\\"aP"
+
+[[rep]]
+goal = "Collect both TODOs at the bottom."
+start = """
+TODO one
+a
+TODO two
+b
+"""
+cursor = [1, 1]
+expect = """
+a
+b
+TODO one
+TODO two
+"""
+par = "\\\"add j \\\"Add G \\\"ap"
+
+[[rep]]
+goal = "Copy the first and last lines to the end, in that order."
+start = """
+head
+mid
+tail
+---
+"""
+cursor = [1, 1]
+expect = """
+head
+mid
+tail
+---
+head
+tail
+"""
+par = "\\\"ayy j j \\\"Ayy j \\\"ap"
+
+[[rep]]
+goal = "Build the list: copy the two names under `names:`."
+start = """
+- ann
+skip
+- bo
+names:
+"""
+cursor = [1, 1]
+expect = """
+- ann
+skip
+- bo
+names:
+- ann
+- bo
+"""
+par = "\\\"ayy j j \\\"Ayy j \\\"ap"
+
+[[rep]]
+goal = "Move the two `export` lines above `run`."
+start = """
+run
+export A=1
+# note
+export B=2
+"""
+cursor = [2, 1]
+expect = """
+export A=1
+export B=2
+run
+# note
+"""
+par = "\\\"add j \\\"Add k \\\"aP"

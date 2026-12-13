@@ -1,0 +1,83 @@
+id = "vim-underrated/43"
+title = ":v \u2014 keep only what matches"
+kind = "tip"
+new_keys = [":v"]
+guided = 2
+why = """
+`:v/pat/d` deletes every line that does *not* match, the opposite of `:g`. Cut a log down to what you came to read.
+"""
+
+[[rep]]
+goal = "Keep only the `ERROR` lines."
+start = """
+INFO start
+ERROR disk full
+INFO retry
+ERROR gave up
+"""
+cursor = [1, 1]
+expect = """
+ERROR disk full
+ERROR gave up
+"""
+par = ": \"v/ERROR/d\" <CR>"
+
+[[rep]]
+goal = "Keep only the `use` lines."
+start = """
+use a;
+fn x() {}
+use b;
+// end
+"""
+cursor = [1, 1]
+expect = """
+use a;
+use b;
+"""
+par = ": \"v/^use/d\" <CR>"
+
+[[rep]]
+goal = "Drop every line that sets nothing."
+start = """
+# config
+a = 1
+# more
+b = 2
+"""
+cursor = [1, 1]
+expect = """
+a = 1
+b = 2
+"""
+par = ": \"v/=/d\" <CR>"
+
+[[rep]]
+goal = "Keep just the function signatures."
+start = """
+fn one() {
+    body();
+}
+fn two() {
+}
+"""
+cursor = [1, 1]
+expect = """
+fn one() {
+fn two() {
+"""
+par = ": \"v/^fn/d\" <CR>"
+
+[[rep]]
+goal = "Keep only the passing tests."
+start = """
+test a ... ok
+test b ... FAILED
+test c ... ok
+"""
+cursor = [1, 1]
+expect = """
+test a ... ok
+test c ... ok
+"""
+par = ": \"v/ok$/d\" <CR>"

@@ -1,0 +1,65 @@
+id = "vim-underrated/22"
+title = "ciW and yiW \u2014 the whole thing, punctuation and all"
+kind = "tip"
+new_keys = ["ciW", "diW", "yiW"]
+guided = 2
+why = """
+A WORD is everything between spaces, so `ciW` takes `self.cfg.name` or `--max=10` whole, where `ciw` stops at each dot.
+"""
+
+[[rep]]
+goal = "Replace the whole path with `dir`."
+start = """
+open( self.cfg.path )
+"""
+cursor = [1, 7]
+expect = """
+open( dir )
+"""
+par = "ciW \"dir\" <Esc>"
+
+[[rep]]
+goal = "Change the flag to `--all`."
+start = """
+cargo test --package=core -q
+"""
+cursor = [1, 12]
+expect = """
+cargo test --all -q
+"""
+par = "ciW \"--all\" <Esc>"
+
+[[rep]]
+goal = "Delete the whole URL, leaving the spaces."
+start = """
+see https://a.b/c?d=1 now
+"""
+cursor = [1, 5]
+expect = """
+see  now
+"""
+par = "diW"
+
+[[rep]]
+goal = "Change the expression `a.len()+1` to `n`."
+start = """
+let x = a.len()+1 ;
+"""
+cursor = [1, 9]
+expect = """
+let x = n ;
+"""
+par = "ciW \"n\" <Esc>"
+
+[[rep]]
+goal = "Copy the address and put it after `to`."
+start = """
+from: ann@x.io
+to: 
+"""
+cursor = [1, 7]
+expect = """
+from: ann@x.io
+to: ann@x.io
+"""
+par = "yiW j p"

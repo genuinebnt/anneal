@@ -1,0 +1,80 @@
+id = "vim-underrated/54"
+title = "\"_d \u2014 delete and keep what you copied"
+kind = "tip"
+new_keys = ["\"_d"]
+guided = 2
+why = """
+`"_` is the black hole: `"_dd` throws a line away without touching any register, so your copy survives for `p`.
+"""
+
+[[rep]]
+goal = "Copy line 1 over line 2."
+start = """
+keep = true
+keep = fals
+"""
+cursor = [1, 1]
+expect = """
+keep = true
+keep = true
+"""
+par = "yy j \\\"_dd P"
+
+[[rep]]
+goal = "Put `total` in place of `tmp`, keeping it ready for the next line too."
+start = """
+total
+tmp
+tmp
+"""
+cursor = [1, 1]
+expect = """
+total
+total
+total
+"""
+par = "yiw j \\\"_diw P j \\\"_diw P"
+
+[[rep]]
+goal = "Drop the junk line, then put the copied line at the end."
+start = """
+use a;
+junk
+fn x() {}
+"""
+cursor = [1, 1]
+expect = """
+use a;
+fn x() {}
+use a;
+"""
+par = "yy j \\\"_dd p"
+
+[[rep]]
+goal = "Change `x` to the name above without losing it."
+start = """
+width
+let x = 1;
+"""
+cursor = [1, 1]
+expect = """
+width
+let width = 1;
+"""
+par = "yiw w w \\\"_diw P"
+
+[[rep]]
+goal = "Replace the two old lines with the copied one."
+start = """
+fresh
+old
+old
+end
+"""
+cursor = [1, 1]
+expect = """
+fresh
+fresh
+end
+"""
+par = "yy j \\\"_2dd P"

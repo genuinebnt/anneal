@@ -1,0 +1,63 @@
+id = "vim-underrated/57"
+title = "U \u2014 put the whole line back"
+kind = "tip"
+new_keys = ["U"]
+guided = 2
+why = """
+`U` undoes all the latest changes on one line at once, however many there were. It is a change itself, so `u` brings them back.
+"""
+
+[[rep]]
+goal = "Make two edits to line 1, take both back with one key, then capitalise the word."
+start = """
+name = bob
+"""
+cursor = [1, 1]
+expect = """
+Name = bob
+"""
+par = "r N w r - U ~"
+
+[[rep]]
+goal = "Delete two words by mistake, restore the line, then delete only the first."
+start = """
+very old car
+"""
+cursor = [1, 1]
+expect = """
+old car
+"""
+par = "dw dw U dw"
+
+[[rep]]
+goal = "Change two letters, undo the line at once, then add `;`."
+start = """
+let a = 1
+"""
+cursor = [1, 1]
+expect = """
+let a = 1;
+"""
+par = "r x w r b U A \";\" <Esc>"
+
+[[rep]]
+goal = "Three edits, one undo, then add `!`."
+start = """
+hello world
+"""
+cursor = [1, 1]
+expect = """
+hello world!
+"""
+par = "x x x U A \"!\" <Esc>"
+
+[[rep]]
+goal = "Break the word twice, restore it, and upper-case it."
+start = """
+retry
+"""
+cursor = [1, 1]
+expect = """
+RETRY
+"""
+par = "x ~ U gUiw"

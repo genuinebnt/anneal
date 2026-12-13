@@ -1,0 +1,92 @@
+id = "vim-underrated/42"
+title = ":t \u2014 copy lines to anywhere"
+kind = "tip"
+new_keys = [":t"]
+guided = 2
+why = """
+`:t` (or `:co`) copies lines to after an address: `:t.` duplicates the line, `:t$` sends a copy to the end, `:5t.` fetches line 5 to here. The unnamed register stays as it was.
+"""
+
+[[rep]]
+goal = "Duplicate this match arm."
+start = """
+match k {
+    'a' => go(1),
+}
+"""
+cursor = [2, 5]
+expect = """
+match k {
+    'a' => go(1),
+    'a' => go(1),
+}
+"""
+par = ": \"t.\" <CR>"
+
+[[rep]]
+goal = "Put a copy of this line at the end of the file."
+start = """
+// ----
+fn a() {}
+fn b() {}
+"""
+cursor = [1, 1]
+expect = """
+// ----
+fn a() {}
+fn b() {}
+// ----
+"""
+par = ": \"t$\" <CR>"
+
+[[rep]]
+goal = "Fetch a copy of line 1 to below the cursor."
+start = """
+let base = dir();
+fn run() {
+    start();
+}
+"""
+cursor = [3, 5]
+expect = """
+let base = dir();
+fn run() {
+    start();
+let base = dir();
+}
+"""
+par = ": \"1t.\" <CR>"
+
+[[rep]]
+goal = "Copy this line to the top."
+start = """
+a
+b
+#!/bin/sh
+"""
+cursor = [3, 1]
+expect = """
+#!/bin/sh
+a
+b
+#!/bin/sh
+"""
+par = ": \"t0\" <CR>"
+
+[[rep]]
+goal = "Duplicate these three lines below themselves."
+start = """
+[server]
+port = 1
+tls = false
+"""
+cursor = [1, 1]
+expect = """
+[server]
+port = 1
+tls = false
+[server]
+port = 1
+tls = false
+"""
+par = ": \".,.+2t.+2\" <CR>"

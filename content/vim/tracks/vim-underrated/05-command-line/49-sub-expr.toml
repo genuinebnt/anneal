@@ -1,0 +1,81 @@
+id = "vim-underrated/49"
+title = "\\\\= \u2014 compute the replacement"
+kind = "tip"
+new_keys = ["\\\\="]
+guided = 2
+why = """
+When a replacement starts with `\\=` it is an expression: `submatch(0)` is the match, `line('.')` the line number. Numbering, doubling and padding in one command.
+"""
+
+[[rep]]
+goal = "Number the lines `1. `, `2. `, `3. `."
+start = """
+ann
+bo
+cy
+"""
+cursor = [1, 1]
+expect = """
+1. ann
+2. bo
+3. cy
+"""
+par = ": \"%s/^/\\\\=line('.') . '. '/\" <CR>"
+
+[[rep]]
+goal = "Double every number."
+start = """
+a = 2
+b = 21
+c = 100
+"""
+cursor = [1, 1]
+expect = """
+a = 4
+b = 42
+c = 200
+"""
+par = ": \"%s/\\\\d\\\\+/\\\\=submatch(0) * 2/\" <CR>"
+
+[[rep]]
+goal = "Pad each id to three digits."
+start = """
+id-7
+id-42
+id-5
+"""
+cursor = [1, 1]
+expect = """
+id-007
+id-042
+id-005
+"""
+par = ": \"%s/\\\\d\\\\+/\\\\=printf('%03d', submatch(0))/\" <CR>"
+
+[[rep]]
+goal = "Add 1 to each version number after `v`."
+start = """
+api v1
+db v4
+ui v9
+"""
+cursor = [1, 1]
+expect = """
+api v2
+db v5
+ui v10
+"""
+par = ": \"%s/v\\\\zs\\\\d/\\\\=submatch(0) + 1/\" <CR>"
+
+[[rep]]
+goal = "Upper-case every first letter, with a function."
+start = """
+red green
+blue
+"""
+cursor = [1, 1]
+expect = """
+Red Green
+Blue
+"""
+par = ": \"%s/\\\\<\\\\l/\\\\=toupper(submatch(0))/g\" <CR>"
