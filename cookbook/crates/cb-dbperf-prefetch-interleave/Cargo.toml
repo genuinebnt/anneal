@@ -1,0 +1,12 @@
+[package]
+name = "cb-dbperf-prefetch-interleave"
+version = "0.1.0"
+edition = "2021"
+description = "Memory-level parallelism for lookups: a hash table probed one key at a time, with software prefetch a fixed distance ahead, with group prefetching, and with an adaptive distance measured at run time; and a pointer-based search tree walked one query at a time against interleaved state machines (AMAC), checked against sequential lookups (std only)."
+publish = false
+
+[lib]
+name = "dbperf_prefetch"
+
+[dependencies]
+cb-perf-measure = { path = "../cb-perf-measure" }

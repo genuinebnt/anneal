@@ -1337,7 +1337,8 @@
     "sections": [],
     "recipes": [],
     "crates": [
-     "cb-dbperf-workbench"
+     "cb-dbperf-workbench",
+     "cb-dbperf-prefetch-interleave"
     ]
    },
    {
