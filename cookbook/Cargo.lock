@@ -757,6 +757,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-dbperf-ingest-kernels"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
 name = "cb-dbperf-join-aggregate"
 version = "0.1.0"
 dependencies = [
