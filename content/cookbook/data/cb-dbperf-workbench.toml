@@ -1,0 +1,44 @@
+title = "Dbperf workbench project"
+module = "Databases"
+module_order = 8
+chapter = "Performance engineering for databases"
+chapter_order = 10
+order = 531
+kind = "project"
+lede = "# The performance loop on a database query Use case: a report query is slow and the owner has to say where the time goes and what to change first. The query is"
+code = ["crates/cb-dbperf-workbench/src/lib.rs", "crates/cb-dbperf-workbench/src/main.rs", "crates/cb-dbperf-workbench/Cargo.toml", "crates/cb-dbperf-workbench/src/counts.rs", "crates/cb-dbperf-workbench/src/data.rs", "crates/cb-dbperf-workbench/src/lookup.rs", "crates/cb-dbperf-workbench/src/notebook.rs", "crates/cb-dbperf-workbench/src/query.rs"]
+
+[[sections]]
+heading = "Design notes"
+body = """
+&#35; The performance loop on a database query
+
+Use case: a report query is slow and the owner has to say where the time goes and what to change first. The query is the shape every analytics engine runs thousands of times a second:
+
+'''sql SELECT c.region, SUM(o.qty &#42; o.price) FROM orders o JOIN customers c ON o.cust = c.id WHERE o.day >= :lo AND o.day &lt; :hi GROUP BY c.region '''
+
+It is written four times. Each version returns exactly the same rows as a slow, obviously correct oracle (`oracle`), and each is timed per stage (filter, join, aggregate) so the table says which stage to attack.
+
+The method is the one in `cb-perf-measure`: measure, find the stage, change one thing, re-measure, decide with a rank test and a minimum effect, write the line in the notebook. This crate applies it to an engine and is the template every `cb-dbperf-*` crate uses.
+
+- `data`: seeded tables with a skewed customer key and orphan orders (an inner join must drop them).
+- `query`: the four versions and the oracle.
+- `notebook`: before and after, verdict, one line per change.
+- `counts`: instruction counts through `valgrind --tool=cachegrind`, for a machine where time is noisy.
+- `lookup`: point lookups (a key-value read path) with a latency histogram.
+"""
+
+[[sections]]
+heading = "What is in it"
+body = """
+```text title="cb-dbperf-workbench"
+src/lib.rs
+src/main.rs
+Cargo.toml
+src/counts.rs
+src/data.rs
+src/lookup.rs
+src/notebook.rs
+src/query.rs
+```
+"""
