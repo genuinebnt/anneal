@@ -436,6 +436,14 @@ export class NeovimEngine implements DrillEngine {
         return this.idle() && !!this.st?.done;
     }
 
+    ready(): boolean {
+        return this.queue === null && !!this.host;
+    }
+
+    feed(key: string) {
+        this.send(key);
+    }
+
     freeze(on = true) {
         this.frozen = on;
         if (on) this.input.blur();

@@ -43,7 +43,12 @@ Built to the approved Habits board (design canvas `VeXBHAyC4GBnRAytnUShcd`).
 - Two new drill settings, both on by default, additive in the settings JSON (no migration): `limit_repeats`, `slow_hints`.
 - Also fixed: the global `.sec{padding-top:80px}` leaked into the drill settings popover.
 - Not built: the popover's "your habits this week, in Stats" link (the Stats board draws no habits panel).
-- **Next:** F7 watch the ghost (approved on the RepOverPar board), then Speed tests (needs a mockup and the owner's approval).
+- **F7 watch the ghost** (approved on the RepOverPar and Habits boards): par typed into the rep's Neovim at the ghost's
+  pace, mid-rep (the rep then starts again) or from the after-rep sheet (which comes back). Input is ignored, nothing is
+  scored; F7 again replays, Esc stops. In lessons and infinite practice.
+- **Next:** Speed tests. Mocked up in `docs/mockups/vim-speed-tests.html` (https://claude.ai/artifact/XZTdxNvQgEViRdi9sYAiuU),
+  **waiting for the owner's approval**. Open questions: only never-played reps? Do test reps feed key stats and review?
+  It needs one new table for test runs (additive migration).
 
 ## Vim Power, sections 1 and 2 and Power Jungle (2026-12-12, merged #125 to #127)
 

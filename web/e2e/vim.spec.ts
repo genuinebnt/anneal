@@ -407,6 +407,45 @@ test("good habits: a slow pattern is named after the rep", async ({ page }) => {
     }
 });
 
+test("F7 plays par as the ghost, mid-rep and from the sheet, and nothing of it is counted", async ({ page }) => {
+    const reps = await openLesson(page, "vim-basics/01");
+    const watching = page.getByTestId("vim-watching");
+    // mid-rep: the ghost types par, then the rep starts again for you
+    await page.keyboard.press("F7");
+    await expect(watching).toBeVisible();
+    await expect(page.getByTestId("vim-count")).toContainText(`${parKeys(reps[0]!.par).length} keys`);
+    await expect(page.getByTestId("vim-sheet")).toHaveCount(0);
+    await expect(watching).toHaveCount(0);
+    await expect(page.getByTestId("vim-count")).toContainText("0 keys");
+    // Esc stops it
+    await page.keyboard.press("F7");
+    await expect(watching).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(watching).toHaveCount(0);
+    // from the sheet: it goes while the ghost plays and comes back after
+    await typePar(page, reps[0]!.par);
+    const sheet = page.getByTestId("vim-sheet");
+    await sheet.getByRole("button", { name: /Watch the ghost/ }).click();
+    await expect(sheet).toHaveCount(0);
+    await expect(watching).toBeVisible();
+    await expect(sheet).toBeVisible();
+    await expect(page.locator(".vm-dots i.ok")).toHaveCount(1);
+});
+
+test("F7 in infinite practice: the ghost plays, then the rep starts again for you", async ({ page }) => {
+    await pass(page, ["vim-basics/01"]);
+    await page.goto("/vim/practice");
+    await expect(page.locator(".vm-ed .vd-nvim[data-ready]:focus-within")).toHaveCount(1);
+    const goal = await page.locator(".vm-goal p").first().innerText();
+    await page.keyboard.press("F7");
+    const watching = page.getByTestId("vim-watching");
+    await expect(watching).toBeVisible();
+    await expect(watching).toHaveCount(0, { timeout: 20_000 });
+    await expect(page.locator(".vm-goal p").first()).toHaveText(goal);
+    await expect(page.getByTestId("vim-count")).toContainText("0 keys");
+    await expect(page.getByTestId("vim-session").locator(".v").first()).toHaveText("0");
+});
+
 test("the drill runs real Neovim: a rep set up on split windows ends on the layout it checks", async ({ page }) => {
     const view = await (await page.request.get("/api/vim/lessons/vim-basics/94")).json();
     const rep = view.lesson.reps[0];

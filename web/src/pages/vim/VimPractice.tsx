@@ -64,6 +64,7 @@ function Session({ data, review }: { data: PracticeData; review: boolean }) {
     const [sprintEnd, setSprintEnd] = useState<number | null>(null);
     const [now, setNow] = useState(() => Date.now());
     const [open, setOpen] = useState(false);
+    const [watching, setWatching] = useState(false);
     const [turn, setTurn] = useState(0);
     const pane = useRef<PaneHandle>(null);
     const gear = useRef<HTMLButtonElement>(null);
@@ -73,6 +74,7 @@ function Session({ data, review }: { data: PracticeData; review: boolean }) {
     const flashing = useRef<Done | null>(null);
     const nextRep = (s = stats, d = due, r = recent) => {
         flashing.current = null;
+        setWatching(false);
         setFlash(null);
         setTurn((n) => n + 1);
         setCur(pick(poolFor(d), s, d, r));
@@ -114,13 +116,24 @@ function Session({ data, review }: { data: PracticeData; review: boolean }) {
 
     useEffect(() => {
         const key = (e: KeyboardEvent) => {
-            if (e.key === "F5" || e.key === "F6") e.preventDefault();
+            if (e.key === "F5" || e.key === "F6" || e.key === "F7") e.preventDefault();
             if (open) return;
             if (e.key === "F9" || (summary && e.key === "Escape")) {
                 e.preventDefault();
                 setSummary(!summary);
             } else if (summary) return;
-            else if (e.key === "F5") {
+            else if (e.key === "F7") {
+                e.stopPropagation();
+                // after a rep: hold the next one back until Enter; mid-rep: start it again once the ghost is done
+                const after = flash ? undefined : () => pane.current?.restart();
+                flashing.current = null;
+                pane.current?.watch(after);
+            } else if (e.key === "Escape" && watching) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (flash) pane.current?.stopWatching();
+                else pane.current?.restart();
+            } else if (e.key === "F5") {
                 e.preventDefault();
                 e.stopPropagation();
                 pane.current?.restart();
@@ -206,10 +219,11 @@ function Session({ data, review }: { data: PracticeData; review: boolean }) {
                     <section className="vm-goal" aria-label="Goal">
                         <span className={`vm-eb${due.some((k) => rep.keys.includes(k)) ? " over" : ""}`}>Rep {done.length + 1}{cur?.focus ? ` · focus ${cur.focus}` : ""}</span>
                         <p><Goal text={rep.goal} /></p>
+                        {watching && <span className="vm-dim">watching the ghost · Esc stops</span>}
                         {flash && flash.hints.length > 0 && <HintLine hints={flash.hints} />}
                         {flash ? <span className={`vm-flash${flash.ok ? "" : " over"}`} data-testid="vim-flash">{flash.ok ? "at par" : `${flash.keys - flash.par} over par`} · {(flash.ms / 1000).toFixed(1)} s · Enter for the next</span> : <span className="vm-dim vm-mono" style={{ fontSize: 12.5 }}>{rep.lesson.track} · {rep.lesson.n} {rep.lesson.title}{cur?.focus ? due.includes(cur.focus) ? ` · ${cur.focus} is due for review` : ` · ${cur.focus} is your slowest key right now` : ""}</span>}
                     </section>
-                    <DrillPane key={turn} ref={pane} habits={vim.habits_practice} countsLearned={data.counts_learned} rep={rep} ghost={{ pause: rep.lesson.ghost_pause, key: rep.lesson.ghost_per_key }} settings={vim} size={size} lineHeight={editor.line_height} guide={vim.keyboard === "always"} file={bufferName(rep)} onDone={onDone} />
+                    <DrillPane key={turn} ref={pane} onWatch={setWatching} habits={vim.habits_practice} countsLearned={data.counts_learned} rep={rep} ghost={{ pause: rep.lesson.ghost_pause, key: rep.lesson.ghost_per_key }} settings={vim} size={size} lineHeight={editor.line_height} guide={vim.keyboard === "always"} file={bufferName(rep)} onDone={onDone} />
                     {sheet}
                 </>
             )}

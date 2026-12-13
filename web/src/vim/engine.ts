@@ -59,6 +59,10 @@ export interface DrillEngine {
     cursor(): [number, number];
     reached(): boolean;
     freeze(on?: boolean): void;
+    /** The rep's Neovim is set up and takes keys. */
+    ready(): boolean;
+    /** Types a key that is not the learner's (the ghost's): not counted and not held to good habits. */
+    feed(key: string): void;
     /** Gives the editor the keyboard. */
     focus(): void;
     destroy(): void;
