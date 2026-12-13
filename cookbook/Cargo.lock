@@ -729,6 +729,13 @@ name = "cb-datalog-engine-semi-naive"
 version = "0.1.0"
 
 [[package]]
+name = "cb-dbperf-buffer-hotpath"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
 name = "cb-dbperf-node-layout"
 version = "0.1.0"
 dependencies = [
