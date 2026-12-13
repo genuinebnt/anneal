@@ -46,7 +46,9 @@ Built to the approved Habits board (design canvas `VeXBHAyC4GBnRAytnUShcd`).
 - **F7 watch the ghost** (approved on the RepOverPar and Habits boards): par typed into the rep's Neovim at the ghost's
   pace, mid-rep (the rep then starts again) or from the after-rep sheet (which comes back). Input is ignored, nothing is
   scored; F7 again replays, Esc stops. In lessons and infinite practice.
-- **Next:** Speed tests (needs a mockup and the owner's approval).
+- **Next:** Speed tests. Mocked up in `docs/mockups/vim-speed-tests.html` (https://claude.ai/artifact/XZTdxNvQgEViRdi9sYAiuU),
+  **waiting for the owner's approval**. Open questions: only never-played reps? Do test reps feed key stats and review?
+  It needs one new table for test runs (additive migration).
 
 ## Vim Power, sections 1 and 2 and Power Jungle (2026-12-12, merged #125 to #127)
 
