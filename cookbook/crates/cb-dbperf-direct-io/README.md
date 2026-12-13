@@ -119,7 +119,8 @@ What stands in for them, and how it differs:
 | `F_NOCACHE` + `F_FULLFSYNC` | 4,063 / 4,981 | yes |
 
 - A `kqueue` ring on one thread matches threads up to depth 8 and passes them at 4 KiB, depth 32 (167,000 against 137,000 reads/s); at 16 KiB it
-  stops at 118,000 where 32 threads reach 182,000. `kern.aiothreads` is 4 on this machine; whether that is the limit was not tested.
+  stops at 118,000 where 32 threads reach 182,000. `kern.aiothreads` is 4 on this machine; whether that is the limit was not tested. The 32-thread figure is the least stable: one of the
+  three runs did 14,000 reads/s.
 - Unlike on the VM, **threads make a sequential scan faster** (3.1 to 6.5 GB/s from 1 to 4), and an uncached single thread with small reads is
   far below the drive: nothing reads ahead for it.
 - `O_DSYNC` on macOS is not durability: it costs what a plain write costs.

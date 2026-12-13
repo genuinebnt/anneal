@@ -110,7 +110,7 @@ against tiered 4, absent key 100 against 152 ns; put latency inline p99.99 2 us 
 | slice 1,024 | 0.3 / 434 / 8,260 | 115 / 217 / 492 | 121 / 238 / 508 |
 
 - **The block size can now be read**: 4 to 16 KiB. Smaller blocks do not read faster on this drive (a read costs about 110 us whatever its size) and
-  make compaction, which reads one block per call with no readahead, several times slower (21 s against 3.5 s to load). Larger blocks cost 70 to 135% on
+  make the load several times slower (21 s against 3.5 s), most likely because compaction reads one block per call with no readahead. Larger blocks cost 70 to 135% on
   the get.
 - With a device read at 115 us, one more bit of Bloom filter is worth far more than in memory: 10 bits instead of 0 turns a 492 us absent lookup into
   0.1 us at the median.

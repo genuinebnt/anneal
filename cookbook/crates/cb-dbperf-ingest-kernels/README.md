@@ -85,7 +85,7 @@ End to end, 400,000 rows: 770 MB/s with the scalar index and `std` parse against
 - There is no `movemask`, and the cost of doing without depends on how it is done: folding the four registers together once per 64 bytes is 1.7 to 2
   times faster than folding each 16 bytes alone, and passes the AVX-512 figure of the VM (7.3 GB/s) on unquoted text. Different machines, so not a
   claim about the instruction sets.
-- JSON lines gain 5 to 6 times over the state machine; the escape handling costs one addition and a few shifts per block.
+- JSON lines gain 4.6 to 6.5 times over the state machine; the escape handling costs one addition and a few shifts per block.
 - The portable loop is faster than the scalar machine here (it was 2 times slower on x86).
 - SWAR beats `std` only at 18 digits. Parsing is now most of the load (10 of about 15 ms).
 

@@ -70,8 +70,8 @@ passes, 13.7 in one, **40 GB/s with NEON**. Delta: one chain 0.98, eight chains 
 decoding, 1.1 ms on codes.
 
 - **The expectation that the scalar layout would already match NEON was wrong here.** Hand NEON is 1.7 to 3 times faster than the same layout in plain Rust at
-  every width but 1. The assembly says why: on AArch64 the scalar `vertical::unpack` was not vectorized at all (no vector instruction in it, a bounds check on
-  every word). It is still about 2.5 times faster than the naive loop, from constant shifts alone. On x86 this page credited the layout's speed to
+  every width measured. The assembly says why: on AArch64 the scalar `vertical::unpack` was not vectorized at all (no vector instruction in it, a bounds check on
+  every word). It is still 2 to 6 times faster than the naive loop, from constant shifts alone. On x86 this page credited the layout's speed to
   vectorization; that assembly was not re-read.
 - Unrolled wins at width 1, where the compiler turned it into vector code.
 - 8 lanes against NEON's 4 cost nothing: each step is two registers.

@@ -105,7 +105,7 @@ pages to measure: macOS on Apple silicon has no `MAP_HUGETLB`.
 - **Honest surprise:** under heavy contention the `ldxr`/`stxr` loop was twice as fast as the single `ldadd` instruction (253 against 501 ns at 12
   threads), though 30% slower alone. These are totals divided by operations, so a loop that lets one core keep the line for several adds looks
   faster; fairness was not measured, and neither was the cause.
-- Frames of 16 KiB scan 1.6 to 1.8 times faster than 4 KiB ones per core. Fixes on the header change little: 4 KiB against 16 KiB is not what the
+- Frames of 16 KiB scan about 1.8 times faster than 4 KiB ones per core. Fixes on the header change little: 4 KiB against 16 KiB is not what the
   hit path pays for.
 - The scalability fit on six points: optimistic `sigma` 0.085, `kappa` 0.0027; the mutex and the partitioned paths are retrograde again (`sigma` above 1).
 

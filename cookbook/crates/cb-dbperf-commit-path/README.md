@@ -31,6 +31,8 @@ The x86 tables first; the Apple M4 Pro run follows them.
 nothing like a spinning disk, so it probably does not flush a device cache on every call.** The numbers show the shape of each trade-off and not the owner's
 hardware. The M4 run in [DB_PERF_M4](../../../docs/cookbook/DB_PERF_M4.md) is the real price. Timings moved 10 to 40 percent between runs.
 
+The figures come from a histogram with coarse buckets at this size, which is why the 4 ms medians are identical.
+
 | Write then sync, median / p99 us | no sync | fdatasync | fsync |
 |---|---|---|---|
 | 512 B, append | 0.2 / 2.1 | 48 / 197 | 48 / 121 |
@@ -105,7 +107,7 @@ On Apple targets Rust's `File::sync_data` and `sync_all` both call `fcntl(F_FULL
 
 With plain `fsync` the same tables read 47,875 commits/s for one thread (22 us), 318,731 for 64 threads with a 100 us window.
 
-- **`fsync` returns about 100 times sooner than `F_FULLFSYNC` and does not make the data durable.** A benchmark that calls `fsync` on a Mac is
+- **`fsync` returns 80 to 170 times sooner than `F_FULLFSYNC` and does not make the data durable.** A benchmark that calls `fsync` on a Mac is
   measuring the drive's cache. `fdatasync` behaves like `fsync`; `F_BARRIERFSYNC` (order only) sits between.
 - A durable commit costs 4 ms, so one committer gets 248 a second. Group commit reaches 13,858 with 64 (56 times).
 - **The group window pays here**, the reverse of the x86 result: 50 us of waiting nearly doubles the rate at 16 threads, because a sync is 4 ms and
