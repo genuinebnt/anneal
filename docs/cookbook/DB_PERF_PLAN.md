@@ -128,7 +128,8 @@ Each crate also gets: a lesson page, a line in `docs/PROGRESS.md`, the outline e
 - Cloud VM: x86-64, 4 vCPUs, one NUMA node, no hardware counters, `perf` is not installed (`valgrind` and `llvm-mca` are). Counter
   tables are produced on the owner's hardware; here the crates use instruction counts (cachegrind) and calibrated time, as phase 2b did.
 - AArch64 and Apple silicon: code compiles for the target where installed and the asm is read, but nothing runs. Add the M4 column
-  to the RUST_PERF_CHECKLIST section 7 table as each crate lands.
+  to the RUST_PERF_CHECKLIST section 7 table as each crate lands. The full list of what waits for the M4 is in
+  [DB_PERF_M4](DB_PERF_M4.md) (the owner asked for this on 2026-12-13); a crate that cannot show an effect here says so and links its row.
 - `io_uring` and `O_DIRECT` may be blocked or unsupported on the file system in the sandbox; tests skip with a stated reason.
 - fsync numbers on a cloud disk tell you about that disk. The lesson says so and gives the method, not a rule of thumb.
 - No NUMA hardware. Placement code is `cfg`-gated and tested against a model; real effects are described as expected, not measured.
