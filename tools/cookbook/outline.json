@@ -1346,7 +1346,8 @@
      "cb-dbperf-join-aggregate",
      "cb-dbperf-sort-kernels",
      "cb-dbperf-commit-path",
-     "cb-dbperf-direct-io"
+     "cb-dbperf-direct-io",
+     "cb-dbperf-lsm-tuning"
     ]
    },
    {
