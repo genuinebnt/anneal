@@ -67,6 +67,22 @@ Predication computes every row, so its cost is flat and set by the projection. S
 Real engines do both. They use predication for cheap arithmetic and selection vectors before an expensive operator such as a hash probe, a string function or a decompression. Choose by measuring the projection's cost, not by following the design that is in the paper.
 """
 
+[[sections]]
+heading = "What changes on an Apple M4?"
+body = """
+The same program on a MacBook Pro with an M4 Pro. Median of 3 runs, with another process keeping one core busy. Nanoseconds per row, both predicates keeping half:
+
+| Volcano | Vectorized, v=1024 | Bitmap | Predicated | Fused with branches |
+| --- | --- | --- | --- | --- |
+| 10.7 | 0.65 | 1.96 | 0.19 | 4.27 |
+
+Two expectations from the x86 run failed. A larger L1 was supposed to move the best vector size up. There is no best size to move: from 512 rows to a million the cost stays at 0.65 ns, and a vector as large as the whole table costs 0.68. And the point where bitmaps overtake selection vectors, about 60% kept on the VM, does not exist here: selection stays under 1 ns at every selectivity and bitmaps stay near 2.
+
+What held: the branch-free predicated loop is fastest (0.22 ns flat) and the branchy fused loop is worst in the middle. With an expensive projection selection wins again (0.58 ns at 0.5% kept, against 3.88 predicated).
+
+Windows was not run.
+"""
+
 [[sources]]
 title = "MonetDB/X100: Hyper-Pipelining Query Execution"
 url = "https://ir.cwi.nl/pub/11098/11098B.pdf"

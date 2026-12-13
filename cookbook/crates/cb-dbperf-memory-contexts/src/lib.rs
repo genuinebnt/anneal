@@ -2,4 +2,5 @@
 
 pub mod arena;
 pub mod layouts;
+pub mod padded;
 pub mod result;

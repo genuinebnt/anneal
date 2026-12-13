@@ -2,6 +2,7 @@
 
 use dbperf_ingest::columns::*;
 use dbperf_ingest::index;
+use dbperf_ingest::json;
 use dbperf_ingest::number::*;
 use perf_measure::harness::{bench, Config};
 use perf_measure::rng::Rng;
@@ -26,6 +27,19 @@ fn csv(rows: usize, quoted_pct: u64, seed: u64) -> Vec<u8> {
     out
 }
 
+/// About `bytes` of JSON lines; `escaped_pct` of the comments hold escaped quotes and a backslash.
+fn json_lines(bytes: usize, escaped_pct: u64, seed: u64) -> Vec<u8> {
+    let mut r = Rng(seed);
+    let mut out = Vec::with_capacity(bytes + 200);
+    let mut i = 0;
+    while out.len() < bytes {
+        let comment = if r.below(100) < escaped_pct { format!("said \\\"ok\\\", then C:\\\\tmp {{{}}}", r.below(1000)) } else { format!("note {}", r.below(1000)) };
+        out.extend_from_slice(format!("{{\"id\":{i},\"q\":{},\"tags\":[{},{}],\"name\":\"customer-{}\",\"comment\":\"{comment}\"}}\n", r.below(100_000), r.below(10), r.below(10), r.below(100_000)).as_bytes());
+        i += 1;
+    }
+    out
+}
+
 fn gbps(cfg: &Config, bytes: usize, f: impl FnMut() -> usize) -> f64 {
     bytes as f64 / summarize(&bench(cfg, f).ns_per_iter).median
 }
@@ -38,21 +52,48 @@ fn main() {
     println!("CPU features: neon {}\n", std::arch::is_aarch64_feature_detected!("neon"));
 
     println!("== 1. Structural index, GB/s, 8 MiB of CSV (fits in L2/L3 so memory does not cap it) ==");
-    println!("{:>14} {:>8} {:>10} {:>8} {:>9} {:>8} {:>11}", "quoted fields", "scalar", "portable", "avx2", "avx512", "neon", "positions/KiB");
+    println!("{:>14} {:>8} {:>10} {:>8} {:>9} {:>8} {:>10} {:>11}", "quoted fields", "scalar", "portable", "avx2", "avx512", "neon", "neon fold", "positions/KiB");
     for pct in [0u64, 10, 50, 100] {
         let buf = csv(110_000, pct, 1);
         let n = buf.len();
         let want = index::scalar(&buf);
         assert_eq!(index::portable(&buf), want);
         assert_eq!(index::best(&buf), want);
+        // An instruction set the CPU does not have prints `-`, not the speed of doing nothing.
+        let simd = |f: &dyn Fn(&[u8]) -> Option<Vec<u32>>| match f(&buf) {
+            Some(v) => {
+                assert_eq!(v, want);
+                format!("{:.2}", gbps(&cfg, n, || f(black_box(&buf)).map_or(0, |v| v.len())))
+            }
+            None => "-".to_string(),
+        };
         println!(
-            "{:>13}% {:>8.2} {:>10.2} {:>8.2} {:>9.2} {:>8.2} {:>11.1}",
+            "{:>13}% {:>8.2} {:>10.2} {:>8} {:>9} {:>8} {:>10} {:>11.1}",
             pct,
             gbps(&cfg, n, || index::scalar(black_box(&buf)).len()),
             gbps(&cfg, n, || index::portable(black_box(&buf)).len()),
-            gbps(&cfg, n, || index::avx2(black_box(&buf)).map_or(0, |v| v.len())),
-            gbps(&cfg, n, || index::avx512(black_box(&buf)).map_or(0, |v| v.len())),
-            gbps(&cfg, n, || index::neon(black_box(&buf)).map_or(0, |v| v.len())),
+            simd(&index::avx2),
+            simd(&index::avx512),
+            simd(&index::neon),
+            simd(&index::neon_fold),
+            want.len() as f64 / (n as f64 / 1024.0)
+        );
+    }
+
+    println!("\n== 1b. Structural index of JSON lines, GB/s, 8 MiB ==");
+    println!("{:>14} {:>8} {:>10} {:>8} {:>13}", "escapes", "scalar", "portable", "neon", "positions/KiB");
+    for pct in [0u64, 10, 50] {
+        let buf = json_lines(8 << 20, pct, 3);
+        let n = buf.len();
+        let want = json::scalar(&buf);
+        assert_eq!(json::portable(&buf), want);
+        assert_eq!(json::neon(&buf).unwrap_or_else(|| want.clone()), want);
+        println!(
+            "{:>13}% {:>8.2} {:>10.2} {:>8.2} {:>13.1}",
+            pct,
+            gbps(&cfg, n, || json::scalar(black_box(&buf)).len()),
+            gbps(&cfg, n, || json::portable(black_box(&buf)).len()),
+            gbps(&cfg, n, || json::neon(black_box(&buf)).map_or(0, |v| v.len())),
             want.len() as f64 / (n as f64 / 1024.0)
         );
     }

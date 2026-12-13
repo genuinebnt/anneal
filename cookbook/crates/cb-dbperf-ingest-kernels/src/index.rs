@@ -56,7 +56,6 @@ pub unsafe fn classify_avx512(b: &[u8; 64]) -> Masks {
 }
 
 /// NEON has no `movemask`. The usual replacement: AND each lane with its bit weight, then three pairwise adds fold 16 lanes into 2 bytes.
-/// Compiled for AArch64 but never run (the environment is x86-64).
 #[cfg(target_arch = "aarch64")]
 #[target_feature(enable = "neon")]
 pub unsafe fn classify_neon(b: &[u8; 64]) -> Masks {
@@ -73,6 +72,54 @@ pub unsafe fn classify_neon(b: &[u8; 64]) -> Masks {
     };
     let m = |ch: u8| chunk(ch, 0) | chunk(ch, 1) << 16 | chunk(ch, 2) << 32 | chunk(ch, 3) << 48;
     (m(b'"'), m(b','), m(b'\n'))
+}
+
+/// Each byte of the mask keeps the bit of its place in its group of 8, so that pairwise adds gather 16 lanes into 16 bits.
+#[cfg(target_arch = "aarch64")]
+const WEIGHTS: [u8; 16] = [1, 2, 4, 8, 16, 32, 64, 128, 1, 2, 4, 8, 16, 32, 64, 128];
+
+/// Four comparison results (64 lanes, each all ones or all zeros) to one 64-bit mask: AND with the bit weights, then fold
+/// the four registers together with pairwise adds. One fold per 64 bytes, where `classify_neon` folds each 16 alone.
+#[cfg(target_arch = "aarch64")]
+#[inline(always)]
+pub(crate) fn bitmask64(m: [std::arch::aarch64::uint8x16_t; 4]) -> u64 {
+    use std::arch::aarch64::*;
+    // SAFETY: NEON is part of the AArch64 baseline, and `WEIGHTS` is 16 bytes.
+    unsafe {
+        let w = vld1q_u8(WEIGHTS.as_ptr());
+        let a = vpaddq_u8(vandq_u8(m[0], w), vandq_u8(m[1], w));
+        let b = vpaddq_u8(vandq_u8(m[2], w), vandq_u8(m[3], w));
+        let c = vpaddq_u8(a, b);
+        let d = vpaddq_u8(c, c);
+        vgetq_lane_u64(vreinterpretq_u64_u8(d), 0)
+    }
+}
+
+/// `classify_neon` with the fold of `bitmask64`.
+#[cfg(target_arch = "aarch64")]
+#[inline(always)]
+pub fn classify_neon_fold(b: &[u8; 64]) -> Masks {
+    use std::arch::aarch64::*;
+    // SAFETY: NEON is part of the AArch64 baseline; the four loads read the 64 bytes of `b`.
+    unsafe {
+        let v = [vld1q_u8(b.as_ptr()), vld1q_u8(b.as_ptr().add(16)), vld1q_u8(b.as_ptr().add(32)), vld1q_u8(b.as_ptr().add(48))];
+        let m = |ch: u8| {
+            let c = vdupq_n_u8(ch);
+            bitmask64([vceqq_u8(v[0], c), vceqq_u8(v[1], c), vceqq_u8(v[2], c), vceqq_u8(v[3], c)])
+        };
+        (m(b'"'), m(b','), m(b'\n'))
+    }
+}
+
+/// `None` where there is no NEON.
+pub fn neon_fold(buf: &[u8]) -> Option<Vec<u32>> {
+    #[cfg(target_arch = "aarch64")]
+    return Some(drive(buf, classify_neon_fold));
+    #[cfg(not(target_arch = "aarch64"))]
+    {
+        let _ = buf;
+        None
+    }
 }
 
 /// Bit i of the result is the parity of the set bits at positions 0 to i of `x`: the quote state after each byte.
@@ -171,5 +218,5 @@ pub fn neon(buf: &[u8]) -> Option<Vec<u32>> {
 
 /// The fastest index this CPU can run.
 pub fn best(buf: &[u8]) -> Vec<u32> {
-    avx512(buf).or_else(|| avx2(buf)).or_else(|| neon(buf)).unwrap_or_else(|| portable(buf))
+    avx512(buf).or_else(|| avx2(buf)).or_else(|| neon_fold(buf)).unwrap_or_else(|| portable(buf))
 }

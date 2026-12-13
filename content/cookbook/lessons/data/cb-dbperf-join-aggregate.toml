@@ -74,6 +74,23 @@ A flat table with a cheap hash beat the standard map by 2 to 5 times while the g
 Pre-aggregation, a small direct-mapped cache in front of the big table that absorbs hot keys, did not help. With 90 percent of rows on 64 keys it ran at 16.0 against 15.7 ns, because those keys were already in cache in the big table. It should pay when the big table is far out of cache and the skew is high. That case was not built, and it is not claimed.
 """
 
+[[sections]]
+heading = "What changes on an Apple M4?"
+body = """
+The same program on a MacBook Pro with an M4 Pro, with a sweep of the number of partition bits. Median of 3 runs, with another process keeping one core busy. Nanoseconds per probe row, 2^23 build rows:
+
+| Partition bits | 0 | 4 | 6 | 8 | 10 | 12 | 14 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Plain scatter | 87.6 | 31.6 | 23.4 | 22.6 | 24.3 | 28.8 | 33.4 |
+| Write-combining | | 34.9 | 25.8 | 25.0 | 27.6 | 34.7 | 38.0 |
+
+Six to eight bits win. Partitioning is worth twice as much here as on the x86 machine. Software write-combining won at no fan-out: the scatter on its own was slower with it at every width, up to 16,384 partitions.
+
+The tagged table still wins when most probes miss (6.7 ns against 42 for the flat table at 99% absent) and loses when every probe hits. Pre-aggregation still did not pay.
+
+Windows was not run.
+"""
+
 [[sources]]
 title = "Simple, Efficient, and Robust Hash Tables for Join Processing (CedarDB)"
 url = "https://cedardb.com/blog/simple_efficient_hash_tables/"

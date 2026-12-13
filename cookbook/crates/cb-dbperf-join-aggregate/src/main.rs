@@ -1,4 +1,4 @@
-//! `cargo run --release -p cb-dbperf-join-aggregate` (about 2 minutes).
+//! `cargo run --release -p cb-dbperf-join-aggregate` (about 4 minutes).
 
 use dbperf_join::agg;
 use dbperf_join::join::*;
@@ -71,6 +71,23 @@ fn main() {
             per(&cfg, pk.len(), || radix::join(&bk, &bv, &pk, &pp, 8, true)),
             per(&cfg, pk.len(), || radix::join(&bk, &bv, &pk, &pp, 10, true)),
         );
+    }
+
+    println!("\n== 3b. Partition bits: ns per probe row for the whole join, and ns per row for the scatter of the 2^22 probes alone ==");
+    println!("{:>12} {:>6} {:>12} {:>12} {:>14} {:>14}", "build rows", "bits", "join plain", "join WC", "scatter plain", "scatter WC");
+    for exp in [21u32, 23] {
+        let (bk, bv, pk, pp) = data(1 << exp, 1 << 22, 50, exp as u64 + 100);
+        for bits in [4u32, 6, 8, 10, 12, 14] {
+            println!(
+                "{:>12} {:>6} {:>12.1} {:>12.1} {:>14.2} {:>14.2}",
+                format!("2^{exp}"),
+                bits,
+                per(&cfg, pk.len(), || radix::join(&bk, &bv, &pk, &pp, bits, false)),
+                per(&cfg, pk.len(), || radix::join(&bk, &bv, &pk, &pp, bits, true)),
+                per(&cfg, pk.len(), || (radix::partition_plain(&pk, &pp, bits).len() as u64, 0)),
+                per(&cfg, pk.len(), || (radix::partition_wc(&pk, &pp, bits).len() as u64, 0)),
+            );
+        }
     }
 
     println!("\n== 4. Group-by SUM, 8 M rows: ns per row ==");

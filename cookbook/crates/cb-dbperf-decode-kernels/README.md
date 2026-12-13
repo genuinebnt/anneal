@@ -5,7 +5,7 @@ Decoding compressed columns at memory speed. Crate 6 of the [database performanc
 | Module | What |
 |---|---|
 | `horizontal` | Parquet-style bit packing; `unpack_naive` (generic loop) and `unpack_unrolled` (a 32-value block per width, 32 monomorphized widths) |
-| `vertical` | 8 interleaved lanes (the FastLanes idea): one shift extracts a value from all lanes; frame-of-reference base added in the same pass |
+| `vertical` | 8 interleaved lanes (the FastLanes idea): one shift extracts a value from all lanes; frame-of-reference base added in the same pass. On AArch64 also decoded with hand-written NEON |
 | `delta` | stride-1 and stride-8 deltas, and an eight-chain decoder |
 | `dict` | a dictionary string column and an equality scan on codes against decoding strings |
 
@@ -17,10 +17,12 @@ unknown strings, one-value and empty columns.
 
 ```sh
 cargo run --release -p cb-dbperf-decode-kernels     # about 60 seconds
-cargo test --release -p cb-dbperf-decode-kernels    # 6 checks
+cargo test --release -p cb-dbperf-decode-kernels    # 6 checks, 7 on AArch64 (the NEON decode against the scalar one)
 ```
 
 ## What one run showed
+
+The x86 tables first; the Apple M4 Pro run follows them.
 
 4 vCPU x86-64 VM with AVX2; billions of values a second (4 bytes out each), 64 Ki values in cache unless stated. Moves 10 to 30
 percent between runs.
@@ -48,9 +50,35 @@ percent between runs.
   is not in the dictionary took no scan at all. The packed column is 1.4 MiB against 38 MiB of raw strings. The code scan is only
   2x faster here because unpacking the 2 M codes dominates; a comparison on the packed words (SWAR) would remove it.
 
+## On the MacBook Pro (Apple M4 Pro)
+
+Apple M4 Pro (8 performance and 4 efficiency cores), 24 GB, macOS 27.0, rustc 1.98.1. Median of 3 runs; the machine was not quiet
+(another process held one core at 100%). Billions of values a second (4 bytes out each).
+
+| Width, 64 Ki values in cache | naive | unrolled | vertical (scalar source) | vertical, hand NEON |
+|---|---|---|---|---|
+| 1 | 1.33 | 16.2 | 7.4 | 12.4 |
+| 4 | 1.33 | 2.9 | 4.1 | 11.4 |
+| 7 | 1.25 | 2.0 | 3.5 | 10.0 |
+| 12 | 1.39 | 2.2 | 3.4 | 10.0 |
+| 16 | 1.43 | 2.9 | 4.6 | 11.8 |
+| 24 | 1.58 | 2.0 | 3.2 | 9.5 |
+| 32 | 1.33 | 5.6 | 5.1 | 10.3 |
+
+Out of cache (32 Mi values) at width 4 and 12: naive 1.6 and 1.45, vertical 3.9 and 3.6, NEON 12.1 and 10.3. Frame of reference at width 12: 11.5 GB/s in two
+passes, 13.7 in one, **40 GB/s with NEON**. Delta: one chain 0.98, eight chains 2.6 (3.8 written eight at a time). Dictionary equality on 2 M strings: 4.3 ms
+decoding, 1.1 ms on codes.
+
+- **The expectation that the scalar layout would already match NEON was wrong here.** Hand NEON is 1.7 to 3 times faster than the same layout in plain Rust at
+  every width but 1. The assembly says why: on AArch64 the scalar `vertical::unpack` was not vectorized at all (no vector instruction in it, a bounds check on
+  every word). It is still about 2.5 times faster than the naive loop, from constant shifts alone. On x86 this page credited the layout's speed to
+  vectorization; that assembly was not re-read.
+- Unrolled wins at width 1, where the compiler turned it into vector code.
+- 8 lanes against NEON's 4 cost nothing: each step is two registers.
+
 ## Not done
 
-Intrinsics (AVX2 `vpsrlvd`, AVX-512, NEON `ushl`) and a comparison with `std::simd` when stable, runtime dispatch, the 1,024-bit
+Intrinsics on x86 (AVX2 `vpsrlvd`, AVX-512) and a comparison with `std::simd` when stable, runtime dispatch, the 1,024-bit
 FastLanes layout and its transposition, SWAR equality on packed words, patched frame of reference for outliers, string
-compression with a symbol table (FSST), and the M4 (NEON; the lane count should match 128-bit registers, so 4 lanes may beat 8). See
+compression with a symbol table (FSST), and a 4-lane layout that matches a NEON register. See
 [DB_PERF_M4](../../../docs/cookbook/DB_PERF_M4.md).

@@ -31,7 +31,7 @@ fn main() {
 
     println!("\n== 2. Vector size, same query: ns per input row ==");
     println!("{:>10} {:>12} {:>10} {:>14}", "v", "selection", "bitmap", "intermediates");
-    for v in [16usize, 64, 256, 1024, 4096, 16_384, 65_536, 1 << 20, 8 << 20] {
+    for v in [16usize, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16_384, 65_536, 1 << 20, 8 << 20] {
         println!("{:>10} {:>12.2} {:>10.2} {:>11} KiB", v, ns_per_row(&cfg, n, || vectorized(&t, 500, 500, v)), ns_per_row(&cfg, n, || bitmap(&t, 500, 500, v)), 2 * v * 4 / 1024);
     }
 

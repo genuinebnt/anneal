@@ -3,12 +3,15 @@
 
 use dbperf_mem::arena::Arena;
 use dbperf_mem::layouts::*;
+use dbperf_mem::padded::Padded;
 use dbperf_mem::result::*;
 use dbperf_workbench::{data, query::*};
 use perf_measure::alloc::{measure, CountingAlloc};
 use perf_measure::rng::Rng;
 use std::hint::black_box;
-use std::time::Instant;
+use perf_measure::harness::{bench, Config};
+use perf_measure::stats::summarize;
+use std::time::{Duration, Instant};
 
 #[global_allocator]
 static A: CountingAlloc = CountingAlloc;
@@ -50,6 +53,33 @@ fn main() {
     row!("box per string", boxed(&refs), v, i => v.get(i));
     row!("arena, 1 MiB", in_arena(&refs, 1 << 20), v, i => v.get(i));
     row!("packed + offsets", packed(&refs), v, i => v.get(i));
+
+    println!("\n== 1b. Copy 2 M strings into one buffer: an exact copy against 16-byte steps over padded buffers, ns per string ==");
+    println!("{:>16} {:>10} {:>10}", "lengths", "exact", "over-copy");
+    let mut r = Rng(5);
+    for (label, lo, hi) in [("1 to 15", 1u64, 15u64), ("8 to 64", 8, 64), ("all 8", 8, 8)] {
+        let items: Vec<Vec<u8>> = (0..2_000_000).map(|_| (0..lo + r.below(hi - lo + 1)).map(|i| i as u8).collect()).collect();
+        let refs: Vec<&[u8]> = items.iter().map(|v| &v[..]).collect();
+        let p = Padded::new(&refs);
+        let mut out = Vec::with_capacity(refs.iter().map(|s| s.len()).sum::<usize>() + 16);
+        let cfg = Config { warmup: Duration::from_millis(100), samples: 10, target_sample: Duration::from_millis(40) };
+        let exact = bench(&cfg, || {
+            out.clear();
+            for i in 0..p.len() {
+                p.append_exact(i, &mut out);
+            }
+            out.len()
+        });
+        let over = bench(&cfg, || {
+            out.clear();
+            for i in 0..p.len() {
+                p.append_overcopy(i, &mut out);
+            }
+            out.len()
+        });
+        let per = |m: &perf_measure::harness::Measurement| summarize(&m.ns_per_iter).median / p.len() as f64;
+        println!("{:>16} {:>10.2} {:>10.2}", label, per(&exact), per(&over));
+    }
 
     println!("\n== 2. A zeroed scratch buffer per batch, every 4 KiB page touched: microseconds per batch ==");
     println!("{:>10} {:>14} {:>14}", "size", "fresh (calloc)", "reused (fill)");

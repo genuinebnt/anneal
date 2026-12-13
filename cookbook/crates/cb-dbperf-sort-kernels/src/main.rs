@@ -75,6 +75,38 @@ fn main() {
         println!("{:>8} {:>10.1} {:>12.1}", k, ns(&cfg, n, || merge_heap(&runs)[n / 2]), ns(&cfg, n, || merge_loser(&runs)[n / 2]));
     }
 
+    println!("\n== 3b. The same runs merged two at a time (log2 k passes), and two runs of 2M keys alone: ns per output key ==");
+    print!("{:>8}", "runs");
+    for (name, _) in merge2_kernels() {
+        print!(" {:>14}", name);
+    }
+    println!();
+    for k in [2usize, 8, 64, 512] {
+        let mut r = Rng(21);
+        let runs: Vec<Vec<u64>> = (0..k)
+            .map(|_| {
+                let mut v: Vec<u64> = (0..n / k).map(|_| r.next_u64() >> 1).collect();
+                v.sort_unstable();
+                v
+            })
+            .collect();
+        print!("{:>8}", k);
+        for (_, kernel) in merge2_kernels() {
+            if k == 2 {
+                // one pass, into a buffer that is already allocated and touched
+                let mut out = Vec::with_capacity(n);
+                print!(" {:>14.2}", ns(&cfg, n, || {
+                    out.clear();
+                    kernel(&runs[0], &runs[1], &mut out);
+                    out[n / 2]
+                }));
+            } else {
+                print!(" {:>14.2}", ns(&cfg, n, || merge_cascade(&runs, kernel)[n / 2]));
+            }
+        }
+        println!();
+    }
+
     println!("\n== 4. smallest k of 4M random keys: ns per input key ==");
     println!("{:>8} {:>8} {:>10} {:>10} {:>14}", "k", "heap", "partial", "full sort", "sample+partial");
     let mut r = Rng(5);

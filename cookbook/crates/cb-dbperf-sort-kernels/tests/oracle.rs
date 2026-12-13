@@ -106,3 +106,44 @@ fn top_k_methods_agree_including_edges() {
         }
     }
 }
+
+#[test]
+fn every_two_way_merge_and_the_cascade_equal_sorting() {
+    let mut r = Rng(31);
+    // Lengths around the 4-key block of the NEON kernel, and key ranges that force ties and the extremes.
+    let lens = [0usize, 1, 3, 4, 5, 7, 8, 9, 12, 16, 17, 100, 1003];
+    for &la in &lens {
+        for &lb in &lens {
+            for range in [1u64, 4, 1 << 40, u64::MAX] {
+                let mut run = |n: usize| {
+                    let mut v: Vec<u64> = (0..n).map(|i| if i % 9 == 8 { u64::MAX } else { r.below(range) }).collect();
+                    v.sort_unstable();
+                    v
+                };
+                let (a, b) = (run(la), run(lb));
+                let mut want = [a.clone(), b.clone()].concat();
+                want.sort_unstable();
+                for (name, kernel) in merge2_kernels() {
+                    let mut out = vec![7u64]; // a kernel appends
+                    kernel(&a, &b, &mut out);
+                    assert_eq!(out[1..], want[..], "{name} {la}+{lb} range {range}");
+                    assert_eq!(out[0], 7);
+                }
+            }
+        }
+    }
+    for k in 0..40usize {
+        let runs: Vec<Vec<u64>> = (0..k)
+            .map(|i| {
+                let mut v: Vec<u64> = (0..(i * 7) % 23).map(|_| r.below(1000)).collect();
+                v.sort_unstable();
+                v
+            })
+            .collect();
+        let mut want = runs.concat();
+        want.sort_unstable();
+        for (name, kernel) in merge2_kernels() {
+            assert_eq!(merge_cascade(&runs, kernel), want, "{name} cascade of {k}");
+        }
+    }
+}
