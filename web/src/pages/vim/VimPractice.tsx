@@ -10,8 +10,9 @@ import { Icon, SettingsPopover, mmss, useDrillSettings } from "./shared";
 
 const SPRINT_MS = 120_000;
 
-export function VimPractice({ review = false }: { review?: boolean }) {
+export function VimPractice({ review = false, keys }: { review?: boolean; keys?: string[] }) {
     // `review` (the tracks page's Today list): reps on keys due for review only, until none is due
+    // `keys` (a speed test's "Practise these keys"): those keys first, as if they were due
     const q = useQuery({ queryKey: ["vim-practice"], queryFn: api.vimPractice, staleTime: Infinity, refetchOnMount: "always" });
     // the drill starts with the saved settings, never the defaults while they load
     const { ready } = useDrillSettings();
@@ -32,7 +33,7 @@ export function VimPractice({ review = false }: { review?: boolean }) {
                 </section>
             </Shell>
         );
-    return <Session data={q.data} review={review} />;
+    return <Session data={q.data} review={review} keys={keys} />;
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
@@ -46,15 +47,15 @@ function Shell({ children }: { children: React.ReactNode }) {
 
 type Done = { id: string; ms: number; keys: number; par: number; ok: boolean; hints: Outcome["hints"] };
 
-function Session({ data, review }: { data: PracticeData; review: boolean }) {
+function Session({ data, review, keys = [] }: { data: PracticeData; review: boolean; keys?: string[] }) {
     const qc = useQueryClient();
     const { vim, editor, size } = useDrillSettings();
     const [mode, setMode] = useState<"endless" | "sprint">("endless");
     const [stats, setStats] = useState<Record<string, KeyStat>>(() => Object.fromEntries(data.keys.map((k) => [k.key, { ema_ms: k.ema_ms, samples: k.samples }])));
-    const [due, setDue] = useState<string[]>(() => data.due.map((d) => d.key));
+    const [due, setDue] = useState<string[]>(() => [...new Set([...keys, ...data.due.map((d) => d.key)])]);
     const [recent, setRecent] = useState<string[]>([]);
     const poolFor = (d: string[]) => {
-        const due = review && d.length ? data.reps.filter((r) => r.keys.some((k) => d.includes(k))) : [];
+        const due = (review || keys.length > 0) && d.length ? data.reps.filter((r) => r.keys.some((k) => d.includes(k))) : [];
         return due.length ? due : data.reps;
     };
     const [cur, setCur] = useState(() => pick(poolFor(due), stats, due, []));
@@ -221,7 +222,7 @@ function Session({ data, review }: { data: PracticeData; review: boolean }) {
                         <p><Goal text={rep.goal} /></p>
                         {watching && <span className="vm-dim">watching the ghost · Esc stops</span>}
                         {flash && flash.hints.length > 0 && <HintLine hints={flash.hints} />}
-                        {flash ? <span className={`vm-flash${flash.ok ? "" : " over"}`} data-testid="vim-flash">{flash.ok ? "at par" : `${flash.keys - flash.par} over par`} · {(flash.ms / 1000).toFixed(1)} s · Enter for the next</span> : <span className="vm-dim vm-mono" style={{ fontSize: 12.5 }}>{rep.lesson.track} · {rep.lesson.n} {rep.lesson.title}{cur?.focus ? due.includes(cur.focus) ? ` · ${cur.focus} is due for review` : ` · ${cur.focus} is your slowest key right now` : ""}</span>}
+                        {flash ? <span className={`vm-flash${flash.ok ? "" : " over"}`} data-testid="vim-flash">{flash.ok ? "at par" : `${flash.keys - flash.par} over par`} · {(flash.ms / 1000).toFixed(1)} s · Enter for the next</span> : <span className="vm-dim vm-mono" style={{ fontSize: 12.5 }}>{rep.lesson.track} · {rep.lesson.n} {rep.lesson.title}{cur?.focus ? keys.includes(cur.focus) && due.includes(cur.focus) ? ` · ${cur.focus}, from your speed test` : due.includes(cur.focus) ? ` · ${cur.focus} is due for review` : ` · ${cur.focus} is your slowest key right now` : ""}</span>}
                     </section>
                     <DrillPane key={turn} ref={pane} onWatch={setWatching} habits={vim.habits_practice} countsLearned={data.counts_learned} rep={rep} ghost={{ pause: rep.lesson.ghost_pause, key: rep.lesson.ghost_per_key }} settings={vim} size={size} lineHeight={editor.line_height} guide={vim.keyboard === "always"} file={bufferName(rep)} onDone={onDone} />
                     {sheet}

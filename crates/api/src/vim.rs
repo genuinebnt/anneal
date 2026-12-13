@@ -4,6 +4,8 @@
 //! Only tracks with `published = true` are served; `ANNEAL_VIM_DRAFTS=1` serves the others too (the browser tests use it).
 //! Results are only ever added; the per-key tables are updated in place and never emptied.
 
+pub mod speed;
+
 use std::collections::{HashMap, HashSet};
 
 use axum::Json;
@@ -12,7 +14,7 @@ use chrono::NaiveDate;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
-use anneal_content::vim::{RepEnd, VimCatalog, VimLesson, VimRep, VimTrack, par_count, par_effort};
+use anneal_content::vim::{RepEnd, VimCatalog, VimLesson, VimRep, VimSection, VimTrack, par_count, par_effort};
 
 use crate::AppState;
 use crate::activity::today;
@@ -248,6 +250,7 @@ pub async fn overview(State(s): State<AppState>) -> ApiResult<Json<Value>> {
         .collect();
     let due: i64 = sqlx::query_scalar("SELECT count(*) FROM vim_key_reviews WHERE due <= $1").bind(today()).fetch_one(&s.db).await?;
     let totals: (i64, Option<i64>, Option<f64>) = sqlx::query_as("SELECT count(*) FILTER (WHERE done AND NOT skipped), sum(ms) FILTER (WHERE done AND NOT skipped)::bigint, avg(first_key_ms) FILTER (WHERE done AND NOT skipped)::float8 FROM vim_rep_results").fetch_one(&s.db).await?;
+    let speed: Option<(i16, i32)> = sqlx::query_as("SELECT minutes, edits FROM vim_speed_tests ORDER BY edits::float8 / minutes DESC, id DESC LIMIT 1").fetch_optional(&s.db).await?;
     let profile = cat.profile.as_ref().map(|p| {
         let leader = p.get("leader").and_then(Value::as_str).unwrap_or("Space");
         let leader_keys = p.get("modes").and_then(Value::as_object).map_or(0, |m| m.values().filter_map(Value::as_array).flatten().filter(|k| k.get("keys").and_then(Value::as_str).is_some_and(|k| k.starts_with(leader))).count());
@@ -258,6 +261,7 @@ pub async fn overview(State(s): State<AppState>) -> ApiResult<Json<Value>> {
         "today": { "due_keys": due },
         "totals": { "reps": totals.0, "rpm": reps_a_minute(totals.0, totals.1.unwrap_or(0)), "pause_ms": totals.2.map(|p| p.round() as i64) },
         "profile": profile,
+        "speed": speed.map(|(minutes, edits)| json!({ "minutes": minutes, "edits": edits })),
     })))
 }
 
@@ -277,6 +281,14 @@ fn rep_json(r: &VimRep) -> Value {
         "stars": r.stars, "keys": r.keys, "shares": r.shares, "file": r.file, "drill": r.drill, "source": r.source,
         "fixtures": r.fixtures, "checks": r.checks, "screen": r.screen, "wide": r.wide,
     })
+}
+
+/// A rep drawn outside its lesson: the rep, and which lesson it comes from.
+fn pool_rep(t: &VimTrack, sec: &VimSection, l: &VimLesson, r: &VimRep) -> Value {
+    let mut v = rep_json(r);
+    v["stars"] = json!(r.stars && l.stars);
+    v["lesson"] = json!({ "id": l.id, "n": number(&l.id), "title": l.title, "track": t.title, "section": sec.title, "ghost_pause": l.ghost_pause, "ghost_per_key": l.ghost_per_key, "stars_on": l.stars });
+    v
 }
 
 /// The ghost's time on a rep: its thinking time, then the par keys at its pace, in milliseconds.
@@ -597,12 +609,7 @@ pub async fn practice(State(s): State<AppState>) -> ApiResult<Json<Value>> {
         if !ok {
             continue;
         }
-        for r in l.reps.iter().filter(|r| r.verify) {
-            let mut v = rep_json(r);
-            v["stars"] = json!(r.stars && l.stars);
-            v["lesson"] = json!({ "id": l.id, "n": number(&l.id), "title": l.title, "track": t.title, "section": sec.title, "ghost_pause": l.ghost_pause, "ghost_per_key": l.ghost_per_key, "stars_on": l.stars });
-            pool.push(v);
-        }
+        pool.extend(l.reps.iter().filter(|r| r.verify).map(|r| pool_rep(t, sec, l, r)));
     }
     let stats: Vec<(String, f32, i32, i32)> = sqlx::query_as("SELECT key, ema_ms, samples, misses FROM vim_key_stats ORDER BY key").fetch_all(&s.db).await?;
     let due: Vec<(String, i16, Option<NaiveDate>)> = sqlx::query_as("SELECT key, stage, due FROM vim_key_reviews WHERE due <= $1 ORDER BY due, key").bind(today()).fetch_all(&s.db).await?;

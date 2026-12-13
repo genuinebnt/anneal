@@ -8,6 +8,7 @@ import { capsFor, vimKey } from "./vim/keys.ts";
 import { costTokens, parCount, parKeys, parNotation, compress } from "./vim/par.ts";
 import { focusKey, pick, updated, weakest } from "./vim/pick.ts";
 import { commands, ghostMs, goalMs, nextStar, stars, timeSplit, typedEffort, type Typed } from "./vim/score.ts";
+import { best, chips, firstRep, furthestOver, perMinute } from "./vim/speed.ts";
 import { Grid } from "./vim/neovim/grid.ts";
 import { goalLines, gridFor, inputNotation, setupFor } from "./vim/neovim/rep.ts";
 import { StreamDecoder } from "./vim/neovim/msgpack.ts";
@@ -232,4 +233,23 @@ test("no hint where the keys mean something else, or par types them", () => {
     assert.deepEqual(better("$ a", ["$", "a"]), []);
     // typed into the text
     assert.deepEqual(slowHints(keysOfRun("$ a", true), []), []);
+});
+
+test("a speed test's rate, bests and first rep", () => {
+    assert.equal(perMinute(28, 3), 9.3);
+    const t = [{ minutes: 1, edits: 10 }, { minutes: 3, edits: 24 }, { minutes: 3, edits: 30 }, { minutes: 3, edits: 30, last: true }];
+    assert.equal(best(t, 3), t[3]);
+    assert.equal(best(t, 5), undefined);
+    assert.deepEqual(firstRep(9000, 8000), { ms: 2000, firstKeyMs: null });
+    assert.deepEqual(firstRep(900, 400), { ms: 900, firstKeyMs: null });
+});
+
+test("the reps furthest over par, and what was typed in them as key caps", () => {
+    const reps = [{ keys: 5, par: 2 }, { keys: 2, par: 2 }, { keys: 9, par: 2 }, { keys: 3, par: 2 }, { keys: 4, par: 2 }];
+    assert.deepEqual(furthestOver(reps), [reps[2], reps[0], reps[4]]);
+    const k = (keys: string, text = false) => [...keys].map((key) => ({ key, text }));
+    assert.deepEqual(chips([...k("jjjjjdd")]).map((c) => [c.key, c.n, c.waste]), [["j", 5, true], ["d", 1, false], ["d", 1, false]]);
+    assert.deepEqual(chips([...k("llldwi"), ...k("row", true), { key: "<Esc>", text: true }]).map((c) => [c.key, c.n]), [["l", 3], ["d", 1], ["w", 1], ["i", 1], ["row", 1], ["<Esc>", 1]]);
+    assert.deepEqual(chips(k("$a"), [["$", "a"]]).map((c) => c.waste), [true, true]);
+    assert.deepEqual(chips(k("jjjj"), [], ["j"]).map((c) => [c.n, c.waste]), [[4, false]], "par presses j four times too");
 });

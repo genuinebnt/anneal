@@ -1084,6 +1084,8 @@ export interface VimOverview {
     today: { due_keys: number };
     totals: { reps: number; rpm: number | null; pause_ms: number | null };
     profile: { name: string; leader: string; leader_keys: number } | null;
+    /** The best speed test so far. */
+    speed: { minutes: number; edits: number } | null;
 }
 /** A rep's set-up on files, marks and windows (content/vim/README.md, "Files, marks and windows"). */
 export interface VimRepFixtures { file: string; files?: Record<string, string>; alternate?: string; marks?: Record<string, [number, number] | [string, number, number]>; windows?: string[] }
@@ -1101,6 +1103,10 @@ export interface VimRunDone { completed: boolean; stars: number | null; keys: nu
 export interface VimPracticeRep extends VimRep { lesson: { id: string; n: string; title: string; track: string; section: string; ghost_pause: number; ghost_per_key: number; stars_on: boolean } }
 export interface VimKeyStat { key: string; ema_ms: number; samples: number; misses: number }
 export interface VimPractice { reps: VimPracticeRep[]; keys: VimKeyStat[]; due: { key: string; stage: number; due: string }[]; alpha: number; counts_learned: boolean }
+/** A speed test that ran its full time: reps done, how many at par, keys over par and the mean pause before a first key. */
+export interface VimSpeedTest { minutes: number; day: string; at: string; edits: number; at_par: number; skipped: number; keys_over: number; pause_ms: number | null }
+/** The tests taken, oldest first, and reps never played to draw the next from (`available`: how many there are in all). */
+export interface VimSpeed { tests: VimSpeedTest[]; reps: VimPracticeRep[]; available: number; counts_learned: boolean }
 export interface VimStats {
     days: { day: string; reps: number; at_par: number; rpm: number | null; pause_ms: number | null }[];
     streak: { current: number; longest: number };
@@ -1116,6 +1122,8 @@ export const api = {
     vimRun: (r: { run_key: string; lesson_id: string }) => request<VimRunDone>("POST", "/vim/runs", r),
     vimPractice: () => request<VimPractice>("GET", "/vim/practice"),
     vimStats: () => request<VimStats>("GET", "/vim/stats"),
+    vimSpeed: () => request<VimSpeed>("GET", "/vim/speed"),
+    vimSpeedDone: (t: { run_key: string; minutes: number }) => request<VimSpeedTest>("POST", "/vim/speed", t),
     saveVim: (v: VimSettings) => request<VimSettings>("PUT", "/settings/vim", v),
     cookbook: () => request<CbIndex>("GET", "/cookbook"),
     cookbookPage: (id: string) => request<CbPageView>("GET", `/cookbook/pages/${encodeURIComponent(id)}`),
