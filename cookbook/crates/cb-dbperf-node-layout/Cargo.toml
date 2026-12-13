@@ -1,0 +1,12 @@
+[package]
+name = "cb-dbperf-node-layout"
+version = "0.1.0"
+edition = "2021"
+description = "Cache-conscious index nodes measured: lower-bound search over sorted arrays as std binary search, branchless, Eytzinger with prefetch and a static B-tree with SIMD node search, then slotted pages of string keys with prefix truncation and a hint array, all checked against a sorted-vector oracle (std only)."
+publish = false
+
+[lib]
+name = "dbperf_node_layout"
+
+[dependencies]
+cb-perf-measure = { path = "../cb-perf-measure" }

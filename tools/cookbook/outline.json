@@ -1338,6 +1338,7 @@
     "recipes": [],
     "crates": [
      "cb-dbperf-workbench",
+     "cb-dbperf-node-layout",
      "cb-dbperf-prefetch-interleave"
     ]
    },
