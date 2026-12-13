@@ -6,7 +6,7 @@ chapter_order = 11
 order = 550
 kind = "lesson"
 level = "advanced"
-code = ["crates/cb-dbperf-direct-io/src/lib.rs", "crates/cb-dbperf-direct-io/src/main.rs", "crates/cb-dbperf-direct-io/README.md", "crates/cb-dbperf-direct-io/Cargo.toml", "crates/cb-dbperf-direct-io/src/dio.rs"]
+code = ["crates/cb-dbperf-direct-io/src/lib.rs", "crates/cb-dbperf-direct-io/src/main.rs", "crates/cb-dbperf-direct-io/README.md", "crates/cb-dbperf-direct-io/Cargo.toml", "crates/cb-dbperf-direct-io/src/dio.rs", "crates/cb-dbperf-direct-io/src/buf.rs", "crates/cb-dbperf-direct-io/src/mac.rs"]
 lede = "What O_DIRECT changes and what it does not, where queue depth stops paying, why 4 KiB scans are slow, and a scan that got slower with more threads."
 summary = """
 Direct I/O did not make any single read faster. Throughput stopped rising at about four outstanding reads while latency kept climbing. Large aligned reads were 55 times faster than 4 KiB ones for a scan. Splitting a scan across threads made it slower.
@@ -87,6 +87,23 @@ Microseconds for a 64 KiB write, median and p99:
 The flag `O_DSYNC` and a separate `fdatasync` cost the same. A buffered write was a little cheaper. On this device the device sets the price and not the path.
 
 Whether a direct write reaches the drive's own cache or the flash is a property of the device and the file system, not of the flag. The commit-path crate in this chapter looks at the sync itself. The owner's M4 needs `F_NOCACHE` and `F_FULLFSYNC`, which this crate does not cover.
+"""
+
+[[sections]]
+heading = "What changes on an Apple M4?"
+body = """
+macOS has no `O_DIRECT` and no `io_uring`, so this lesson's ladder is Linux only. The crate gained a macOS module: `F_NOCACHE`, and POSIX `aio_read` completed through `kqueue`. Measured on a MacBook Pro's SSD, median of 3 runs, with another process keeping one core busy.
+
+Three differences matter before any number. `F_NOCACHE` serves a misaligned read instead of refusing it, and reads a cached file from memory. `kqueue` alone cannot tell you a file read finished, because a file is always readable. And the completion event of an `aio` request already collects it, so the result comes from `kevent64`, not from `aio_return`.
+
+| 4 KiB random reads, cold | 1 in flight | 8 | 32 |
+| --- | --- | --- | --- |
+| Threads, `F_NOCACHE`, reads/s | 13,010 | 100,074 | 137,082 |
+| One thread, `kqueue`, reads/s | 12,216 | 91,491 | 166,609 |
+
+A sequential scan through four threads was twice as fast as one (6.5 against 3.1 GB/s), the reverse of the virtual disk. A durable write costs 4 ms whichever path it takes; `O_DSYNC` costs nothing extra and buys no durability.
+
+Windows was not run.
 """
 
 [[sources]]

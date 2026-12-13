@@ -2,7 +2,7 @@
 name = "cb-dbperf-direct-io"
 version = "0.1.0"
 edition = "2021"
-description = "Direct I/O priced on a real file: O_DIRECT with aligned buffers against the page cache, queue depth by thread count, block size sweep for sequential reads, readahead against explicit prefetch, and O_DSYNC writes against write plus fdatasync, with oracle checks that every read path returns the bytes written (std only, Linux; tests skip where the file system refuses O_DIRECT)."
+description = "Direct I/O priced on a real file: O_DIRECT with aligned buffers against the page cache, queue depth by thread count, block size sweep for sequential reads, readahead against explicit prefetch, and O_DSYNC writes against write plus fdatasync, with oracle checks that every read path returns the bytes written (Linux: std only, tests skip where the file system refuses O_DIRECT; macOS: F_NOCACHE and POSIX aio completed through kqueue, with libc)."
 publish = false
 
 [lib]
@@ -10,3 +10,6 @@ name = "dbperf_dio"
 
 [dependencies]
 cb-perf-measure = { path = "../cb-perf-measure" }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+libc = "0.2"

@@ -147,3 +147,23 @@ fn a_preallocated_log_scans_to_the_same_records() {
     assert!(all.len() >= 1 << 20);
     check_complete(&all, 4, 50);
 }
+
+/// Every sync call of this platform works on a log: the commits come back from the file whichever one they waited for.
+#[test]
+fn every_sync_call_keeps_the_committed_records() {
+    use dbperf_commit::sync::Sync;
+    #[cfg(target_os = "macos")]
+    let calls = [Sync::Std, Sync::Fsync, Sync::Fdatasync, Sync::Barrier];
+    #[cfg(not(target_os = "macos"))]
+    let calls = [Sync::Std, Sync::Fsync];
+    for (i, call) in calls.into_iter().enumerate() {
+        let log = Log::create_synced(&tmp(&format!("s{i}")), Mode::Group { window: Duration::ZERO }, 4096, call).unwrap();
+        for n in 0..5u8 {
+            log.commit(&[n; 16]);
+        }
+        let bytes = log.read_all();
+        let (recs, _) = scan(&bytes);
+        assert_eq!(recs.len(), 5, "{call:?}");
+        assert_eq!(recs[4].payload(&bytes), &[4u8; 16]);
+    }
+}

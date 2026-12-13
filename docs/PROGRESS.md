@@ -36,6 +36,8 @@ Batch 2: buffer-hotpath and latches-timestamps (M4 tables; on the M4 a reader wi
 the buffer pool's optimistic writer was missing a release fence, now added).
 Batch 3: vectorized, decode, join, sort, memory-contexts and ingest (NEON decode, NEON merge, JSON lines index and padded
 over-copy added; hand NEON beats the scalar layout, which does not autovectorize on AArch64).
+Batch 4: commit-path, direct-io (new macOS module) and lsm-tuning (new table files); `F_FULLFSYNC` is what durability costs
+on this Mac (4 ms), and `kqueue` needs POSIX aio to complete a file read.
 
 Plan: [docs/cookbook/DB_PERF_PLAN.md](cookbook/DB_PERF_PLAN.md) (16 `cb-dbperf-*` crates, research, source reading); what waits for the M4:
 [docs/cookbook/DB_PERF_M4.md](cookbook/DB_PERF_M4.md). Built: crate 0 `cb-dbperf-workbench` (7 tests; lesson in Data / Databases / Performance
