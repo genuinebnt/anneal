@@ -4,9 +4,12 @@
 query performance optimisation and everything about SQL performance. If multiple databases are needed, use them; if an analytical load
 needs an analytical engine, use it." The content must be **researched** (official docs, source, papers), with the best breadth and depth.
 
-**Status:** pilot started, **9 of about 47 modules written**: all of part I (1 `sql-anatomy`, 2 `sql-equality`, 3 `sql-multicolumn`,
-4 `sql-functions`, 5 `sql-ranges`, 6 `sql-partial-null`, 7 `sql-obfuscated`) and part II's first two, 8 `sql-explain` and 9 `sql-access-filter`. The pipeline (plan capture, loader, reader,
-plan view) works end to end for them. Everything below the "Built" section is still to do. Mockup (approved: "ok"):
+**Status (audited 2026-12-11):** **43 of 47 modules written**: 1 to 42 and 44, plus the back matter (myths, schema, glossary). Measured on
+Postgres 18.6 with captured plans, except modules 26 to 31, 36, 39, 40, 41, 42 and 44, which have no plans (figures from scripts, pgbench or
+a real replica on loopback, stated on each page). **Module 36 `sql-vectors` is concepts only, nothing measured** (pgvector not built yet).
+**Not written: 43 `sql-mysql`, 45 `sql-columnar`, 46 `sql-olap-vs-oltp`, 47 `sql-engine-compare`** (they need MySQL or MariaDB, DuckDB and
+ClickHouse; see part X). The plan explorer exists at `/sd/plans`; the course map `/sql` and the labs are not built. The pipeline (plan
+capture, loader, reader, plan view) works end to end. Mockup (approved: "ok"):
 https://claude.ai/artifact/2m75DYbPU1u4v5j2GjQTx2 (private to the owner's account; the course map, a reference page, a lab, the plan explorer).
 
 Use Use The Index, Luke (use-the-index-luke.com, Markus Winand, all rights reserved) and the book *SQL Performance Explained* for
