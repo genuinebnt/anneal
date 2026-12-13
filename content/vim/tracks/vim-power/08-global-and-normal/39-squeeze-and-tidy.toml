@@ -1,0 +1,167 @@
+id = "vim-power/39"
+title = "Squeeze blank lines and tidy"
+kind = "learn"
+new_keys = [":v/./,/./-j", ":g/^\\s*$/d", ":%s/\\s\\+$//"]
+guided = 3
+why = """
+`:v/./,/./-j` squeezes every run of empty lines to one: for each line with no character on it (`:v/./`) it joins, with `-j`, the range up to the line before the next line that has one. `:g/^\\s*$/d` and `:v/\\S/d` also delete the lines that only hold spaces, and `:%s/\\s\\+$//` strips the trailing white space of every line. A Visual range in front, as in `vi{` `:g/^$/d`, limits any of them to one block.
+"""
+
+[[rep]]
+goal = "Squeeze every run of empty lines down to one."
+start = """
+# Setup
+
+
+
+Install the toolchain.
+
+
+Then run the tests.
+
+
+
+
+# Release
+
+Tag it.
+"""
+cursor = [1, 1]
+expect = """
+# Setup
+
+Install the toolchain.
+
+Then run the tests.
+
+# Release
+
+Tag it.
+"""
+par = ': "v/./,/./-j" <CR>'
+
+[[rep]]
+goal = "Squeeze every run of empty lines down to one."
+start = """
+import os
+
+
+import sys
+
+
+
+def main():
+    pass
+
+
+main()
+"""
+cursor = [1, 1]
+expect = """
+import os
+
+import sys
+
+def main():
+    pass
+
+main()
+"""
+par = ': "v/./,/./-j" <CR>'
+
+[[rep]]
+goal = "Delete every blank line, including the ones that only hold spaces."
+start = """
+SELECT id,
+    
+       name
+
+  FROM users
+ WHERE active
+   
+ ORDER BY name;
+"""
+cursor = [1, 1]
+expect = """
+SELECT id,
+       name
+  FROM users
+ WHERE active
+ ORDER BY name;
+"""
+par = ": \"g/^\\\\s*$/d\" <CR>"
+
+[[rep]]
+goal = "Remove the trailing spaces and tabs from every line."
+start = """
+let a = 1;   
+let b = 2;
+fn run() {  
+    work();	
+}
+"""
+cursor = [1, 1]
+expect = """
+let a = 1;
+let b = 2;
+fn run() {
+    work();
+}
+"""
+par = ": \"%s/\\\\s\\\\+$//\" <CR>"
+
+[[rep]]
+goal = "Delete the empty lines inside the function only; the ones around it stay."
+start = """
+use std::fs;
+
+fn load(path: &str) -> String {
+    let raw = fs::read_to_string(path).unwrap();
+
+    let text = raw.trim().to_string();
+
+    text
+}
+
+fn main() {}
+"""
+cursor = [4, 1]
+expect = """
+use std::fs;
+
+fn load(path: &str) -> String {
+    let raw = fs::read_to_string(path).unwrap();
+    let text = raw.trim().to_string();
+    text
+}
+
+fn main() {}
+"""
+par = 'vi{ : "g/^$/d" <CR>'
+
+[[rep]]
+goal = "Keep only the lines that have something on them: no empty lines, no lines of spaces."
+start = """
+name: build
+
+on: push
+  
+jobs:
+
+  test:
+    runs-on: ubuntu
+	
+    steps:
+      - run: cargo test
+"""
+cursor = [1, 1]
+expect = """
+name: build
+on: push
+jobs:
+  test:
+    runs-on: ubuntu
+    steps:
+      - run: cargo test
+"""
+par = ": \"v/\\\\S/d\" <CR>"

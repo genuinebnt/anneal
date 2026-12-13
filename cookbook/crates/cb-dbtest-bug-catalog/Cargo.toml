@@ -1,0 +1,16 @@
+[package]
+name = "cb-dbtest-bug-catalog"
+version = "0.1.0"
+edition = "2024"
+description = "A catalog of thirteen classic database bugs, each as a tiny correct and buggy pair with the test technique that catches it: lost update, resurrected delete, off-by-one range, NULL join, overflow, non-idempotent redo, torn write, missing fsync, slot reuse, midpoint overflow, key encoding, stale cache, bad split (std only)."
+publish = false
+
+[lib]
+name = "dbtest_bug_catalog"
+
+[dependencies]
+cb-dbtest-kit = { path = "../cb-dbtest-kit" }
+
+[package.metadata.cookbook]
+example = "dbtest_bug_catalog"
+chapter = "database"

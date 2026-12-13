@@ -1,0 +1,86 @@
+title = "Placement on a NUMA machine"
+module = "Databases"
+module_order = 8
+chapter = "Performance engineering for databases"
+chapter_order = 11
+order = 553
+kind = "lesson"
+level = "advanced"
+code = ["crates/cb-dbperf-numa-placement/src/lib.rs", "crates/cb-dbperf-numa-placement/src/main.rs", "crates/cb-dbperf-numa-placement/README.md", "crates/cb-dbperf-numa-placement/Cargo.toml", "crates/cb-dbperf-numa-placement/src/delegate.rs", "crates/cb-dbperf-numa-placement/src/sim.rs", "crates/cb-dbperf-numa-placement/src/topology.rs"]
+lede = "Where data lives against how work is scheduled, modelled on assumptions because the test machine has one NUMA node, plus what can be measured on one node."
+summary = """
+This page is mostly a model, because the machine has one NUMA node. In the model, data on one node made scheduling irrelevant, and local-first scheduling cut remote reads to zero only when data was spread. The measured part found no win from routing updates to an owner.
+"""
+
+[[sections]]
+heading = "What can be measured without a second node?"
+body = """
+On a multi-socket server, memory attached to another socket is slower to reach, and the memory controller of one node serves a limited number of cores. A database engine places data and threads with that in mind.
+
+The test VM has one node with 4 CPUs, read from `/sys/devices/system/node`. **No remote-memory cost can be measured on it.** So every number here about remote reads is a model with stated assumptions. The rows that are real measurements are labelled, and they cover cache-line sharing, routing and parallel first touch.
+
+The real multi-node rows are listed for a host that has the hardware. The owner's M4 has no NUMA, only performance and efficiency clusters, which behave differently.
+"""
+
+[[sections]]
+heading = "Does scheduling or placement matter more?"
+body = """
+The model schedules 4,000 morsels over nodes of 4 workers. A remote morsel costs 1.6 times as much on 2 nodes and 2.0 times on 4, and a node's memory serves 4 readers at full speed. These are assumptions. The table shows the makespan against the ideal, where 1.20x is perfect once the model's jitter is counted.
+
+| Nodes | Data placement | Naive | Local-first | Remote reads, naive |
+| --- | --- | --- | --- | --- |
+| 2 | All on node 0 | 2.95x | 2.95x | 39% |
+| 2 | Interleaved | 1.65x | 1.20x | 48% |
+| 4 | All on node 0 | 7.68x | 7.68x | 59% |
+| 4 | Interleaved | 2.39x | 1.21x | 77% |
+
+With all data on one node, local-first was exactly as slow as naive. One node's memory was the bottleneck and many readers were remote besides. Local-first helped only when data was spread, where it cut remote reads to zero.
+
+The lesson is to place data first. A loader thread that touches every page makes node 0 the home of everything.
+"""
+
+[[sections]]
+heading = "What did the model get wrong at first?"
+body = """
+An earlier version showed in-order scheduling of interleaved data reading nothing remote and running at the ideal speed. That was an accident. With identical costs, workers on one node marched in lock step and each happened to pick its own parity.
+
+The fix was a fixed jitter of 0 to 40 percent per morsel, and a test that interleaved data read in order is about half remote.
+
+A model that flatters a naive policy is a reason to distrust it. Tests on each side of the claim, with the model run under conditions where the answer is known, are how this one was checked.
+"""
+
+[[sections]]
+heading = "Does delegation to an owner help?"
+body = """
+Thread-per-core engines route each update to the thread that owns the data, so no cache line is shared. This part is real and runs on the VM. One million counters, million operations per second in total:
+
+| Threads | Keys | Shared atomics | Delegated | Owned |
+| --- | --- | --- | --- | --- |
+| 1 | Uniform | 37.8 | 51.5 | 104 |
+| 4 | Uniform | 157 | 133 | 663 |
+| 4 | Hot, 80% on 1% | 149 | 147 | 779 |
+
+Delegation did not beat shared atomics on one node. The routing cost, a channel batch per remote key, was as large as the cache-line traffic it avoided. It may win across sockets, where a shared line costs far more. That is not shown.
+
+The owned column is not a clean test of partitioning. It also uses packed 8-byte counters against padded 64-byte slots, so it is an upper bound that mixes two effects.
+"""
+
+[[sections]]
+heading = "What does first touch change?"
+body = """
+Linux places a page on the node of the thread that first writes it. Filling 1 GiB with one thread took 0.43 seconds. Filling it with the four threads that later scan it took 0.13 seconds, but only because four threads wrote.
+
+The scan afterwards took the same time, 0.027 and 0.026 seconds, because on one node every page is local whoever touched it. On a multi-node host the two would differ. It was not measured.
+
+Pinning threads and binding memory need `sched_setaffinity`, `mbind` or `libnuma`, which are not in the standard library. They are listed as not done.
+"""
+
+[[sources]]
+title = "Morsel-Driven Parallelism: A NUMA-Aware Query Evaluation Framework (Leis et al.)"
+url = "https://db.in.tum.de/~leis/papers/morsels.pdf"
+note = "Found by search; not opened from the environment that wrote this page. NUMA-aware morsel dispatch with local-first stealing."
+
+[[sources]]
+title = "Linux kernel NUMA memory policy"
+url = "https://www.kernel.org/doc/html/latest/admin-guide/mm/numa_memory_policy.html"
+note = "Found by search; not opened from the environment that wrote this page. First-touch placement and interleave policy."

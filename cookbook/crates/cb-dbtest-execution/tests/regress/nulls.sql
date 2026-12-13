@@ -1,0 +1,12 @@
+CREATE TABLE emp (id INT, name TEXT, salary INT, active BOOL);
+INSERT INTO emp VALUES (1,'ann',100,true),(2,'bob',80,true),(3,'cy',70,false),(4,'di',NULL,true),(5,'ed',60,NULL);
+SELECT name FROM emp WHERE salary > 70;
+SELECT name FROM emp WHERE NOT (salary > 70);
+SELECT name FROM emp WHERE salary > 70 OR active;
+SELECT name FROM emp WHERE salary = NULL;
+SELECT name FROM emp WHERE salary IS NULL;
+SELECT COUNT(*), COUNT(salary), SUM(salary), MIN(salary), MAX(salary) FROM emp;
+SELECT name FROM emp ORDER BY salary;
+SELECT name FROM emp ORDER BY salary DESC LIMIT 2;
+SELECT SUM(salary) FROM emp WHERE id > 99;
+SELECT name FROM emp WHERE salary / 0 = 1;

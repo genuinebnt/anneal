@@ -1,0 +1,94 @@
+id = "vim-power/23"
+title = "Versions, dates and dashes"
+kind = "learn"
+new_keys = ["f.<C-a>"]
+guided = 2
+why = """
+In `0.4.17` the cursor can sit before the number you want: `f.` puts it on the dot before the minor version and `Ctrl-a` takes the
+next number, `2f.` the patch. A dash counts as a minus when digits follow it, so on the day of `2026-12-12` the key goes the wrong
+way. Select just the digits first (`viw`, or `v` for one) and the sign is left out, or tell Vim once that numbers have no sign with
+`:set nrformats+=unsigned`.
+"""
+config_note = "Your LazyVim maps `Ctrl-a`, `Ctrl-x`, `g Ctrl-a` and `g Ctrl-x` to its own Increment and Decrement; the reps are checked in stock Neovim, so try them on dates and dashes in your editor before you rely on them."
+
+[[rep]]
+goal = "Bump the minor version."
+start = """
+[package]
+name = "anneal-cli"
+version = "0.4.17"
+"""
+cursor = [3, 12]
+expect = """
+[package]
+name = "anneal-cli"
+version = "0.5.17"
+"""
+par = 'f. <C-a>'
+
+[[rep]]
+goal = "Bump the patch version."
+start = """
+{
+  "name": "anneal-web",
+  "version": "1.2.9",
+}
+"""
+cursor = [3, 15]
+expect = """
+{
+  "name": "anneal-web",
+  "version": "1.2.10",
+}
+"""
+par = '2f. <C-a>'
+
+[[rep]]
+goal = "The cache is a point release ahead: bump the image tag."
+start = """
+services:
+  cache:
+    image: redis:7.2.4
+"""
+cursor = [3, 12]
+expect = """
+services:
+  cache:
+    image: redis:7.2.5
+"""
+par = '2f. <C-a>'
+
+[[rep]]
+goal = "Move the day one later without it going the wrong way."
+start = """
+Last run: 2026-12-12
+"""
+cursor = [1, 19]
+expect = """
+Last run: 2026-12-13
+"""
+par = 'viw <C-a>'
+
+[[rep]]
+goal = "Next column: the dash is not a minus."
+start = """
+<div class="col-6"></div>
+"""
+cursor = [1, 17]
+expect = """
+<div class="col-7"></div>
+"""
+par = 'v <C-a>'
+
+[[rep]]
+goal = "Point the branch at the next issue."
+start = """
+git fetch origin
+git switch fix-issue-41
+"""
+cursor = [2, 1]
+expect = """
+git fetch origin
+git switch fix-issue-42
+"""
+par = '$ viw <C-a>'

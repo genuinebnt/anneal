@@ -1,0 +1,12 @@
+[package]
+name = "cb-dbperf-commit-path"
+version = "0.1.0"
+edition = "2021"
+description = "The commit path priced on a real file: write plus fsync, fdatasync and none, append against preallocated log, sync-per-commit against leader-follower group commit with a window sweep, p50 and p99 against throughput, CRC32 bytewise against slicing-by-8, and parallel log files, with a scan that proves torn and corrupt tails are cut (std only, Unix)."
+publish = false
+
+[lib]
+name = "dbperf_commit"
+
+[dependencies]
+cb-perf-measure = { path = "../cb-perf-measure" }

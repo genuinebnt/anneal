@@ -1,0 +1,161 @@
+id = "vim-power/29"
+title = "Across lines, inside areas, by position"
+kind = "learn"
+new_keys = ["\\_s", "\\%V", "\\%{n}l", "\\%>{n}c"]
+guided = 3
+why = """
+`\\_s` matches white space including line breaks, so `)\\_s*{` finds a brace on the same line or any number of lines further down, and one `:s` reshapes code across lines. `\\%V` matches only inside the Visual area: select `vi"` and `:s/\\%V-/_/g` changes the hyphens between the quotes only (a `Ctrl-v` block works too). `\\%12l` is line 12, `\\%>12l` any line after it and `\\%>40c` any column after 40, so a search can be limited by position and `cgn` and `n` obey it.
+"""
+
+[[rep]]
+goal = "Put each method's opening brace on the line of its signature; the class line stays as it is."
+start = """
+class Cache
+{
+    int size()
+    {
+        return map.size();
+    }
+
+    void clear()
+    {
+        map.clear();
+    }
+}
+"""
+cursor = [1, 1]
+expect = """
+class Cache
+{
+    int size() {
+        return map.size();
+    }
+
+    void clear() {
+        map.clear();
+    }
+}
+"""
+par = ": \"%s/)\\\\_s*{/) {/\" <CR>"
+
+[[rep]]
+goal = "Close each call right after its last argument: drop the trailing comma and the line break."
+start = """
+let cfg = Config::new(
+    path,
+    retries,
+    timeout,
+);
+send(
+    cfg,
+);
+"""
+cursor = [1, 1]
+expect = """
+let cfg = Config::new(
+    path,
+    retries,
+    timeout);
+send(
+    cfg);
+"""
+par = ": \"%s/,\\\\_s*)/)/\" <CR>"
+
+[[rep]]
+goal = "Go to the `else` that is followed by an `if`, even across the line break."
+start = """
+if (a) {
+  x();
+} else {
+  y();
+}
+if (b) {
+  z();
+} else
+if (c) {
+  w();
+}
+"""
+cursor = [1, 1]
+target = [8, 3]
+par = "/ \"else\\\\_s*if\" <CR>"
+
+[[rep]]
+goal = "Make the slug use underscores instead of hyphens; leave the title alone."
+start = """
+title: "Post-mortem: the 2026-01 outage"
+slug: "post-mortem-for-the-2026-01-outage"
+date: 2026-01-09
+"""
+cursor = [2, 1]
+expect = """
+title: "Post-mortem: the 2026-01 outage"
+slug: "post_mortem_for_the_2026_01_outage"
+date: 2026-01-09
+"""
+par = "vi\" : \"s/\\\\%V-/_/g\" <CR>"
+
+[[rep]]
+goal = "Replace every 0 in the middle column with a dash."
+start = """
+10 100 20
+30 200 40
+50 300 60
+"""
+cursor = [1, 4]
+expect = """
+10 1-- 20
+30 2-- 40
+50 3-- 60
+"""
+par = "<C-v> e 2j : \"s/\\\\%V0/-/g\" <CR>"
+
+[[rep]]
+goal = "Rename `count` to `total` in the second function only; the first keeps its own."
+start = """
+def tally(items):
+    count = 0
+    for item in items:
+        count += item.weight
+    return count
+
+
+def average(items):
+    count = len(items)
+    if count == 0:
+        return 0
+    return sum(i.weight for i in items) / count
+"""
+cursor = [1, 1]
+expect = """
+def tally(items):
+    count = 0
+    for item in items:
+        count += item.weight
+    return count
+
+
+def average(items):
+    total = len(items)
+    if total == 0:
+        return 0
+    return sum(i.weight for i in items) / total
+"""
+par = "/ \"\\\\%>6lcount\" <CR> cgn \"total\" <Esc> . ."
+
+[[rep]]
+goal = "Remove the trailing comments, which all start after column 40."
+start = """
+export PATH="$HOME/bin:$PATH"            # tools
+cd "$WORK"                               # build dir
+make -j4                                 # fast
+echo "built # ok"
+"""
+cursor = [1, 1]
+expect = """
+export PATH="$HOME/bin:$PATH"
+cd "$WORK"
+make -j4
+echo "built # ok"
+"""
+par = ": \"%s/\\\\s*\\\\%>40c#.*//\" <CR>"

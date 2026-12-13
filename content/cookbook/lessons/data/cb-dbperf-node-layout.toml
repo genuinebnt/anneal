@@ -1,0 +1,85 @@
+title = "Cache-conscious index nodes"
+module = "Databases"
+module_order = 8
+chapter = "Performance engineering for databases"
+chapter_order = 11
+order = 542
+kind = "lesson"
+level = "advanced"
+code = ["crates/cb-dbperf-node-layout/src/lib.rs", "crates/cb-dbperf-node-layout/src/main.rs", "crates/cb-dbperf-node-layout/README.md", "crates/cb-dbperf-node-layout/Cargo.toml", "crates/cb-dbperf-node-layout/src/search.rs", "crates/cb-dbperf-node-layout/src/strpage.rs"]
+lede = "Why the layout of an index node, not the count of comparisons, decides a lookup once the index is bigger than the cache."
+summary = """
+A lookup in a 128 MiB sorted array took about 900 ns with a binary search when each query waited for the last. A static B-tree of 64-byte nodes took 92 ns. Inside the cache, a plain binary search was as good as anything. Prefix truncation more than halved a page of string keys and a hint array saved a little more. The hand-written branchless loop lost to the standard library, and the page says so.
+"""
+
+[[sections]]
+heading = "What is being measured?"
+body = """
+A B-tree lookup, a fence-key directory over an immutable table and a dictionary lookup all do the same thing: find the smallest key at least as large as the query. The classic count of comparisons says a binary search over 2^25 keys needs 25 steps, which is fast. The real cost is that each step in a large array reads a different cache line, and each read waits for the one before it.
+
+Six searches run over sorted 4-byte keys. They are `std`'s binary search, a branchless loop, an Eytzinger layout without and with prefetch, and a static B-tree. The tree's 16-key nodes are exactly one 64-byte cache line, searched by a portable loop or by AVX2.
+
+All of them are checked against `partition_point` on a sorted vector. The queries sit below the first key, above the last, on each key and one either side. The sizes straddle the node boundaries: 15, 16, 17, 255, 256, 257 and so on.
+
+Two timings answer two questions. In **throughput** the queries are independent, so the processor works on several at once and hides some misses. In **latency** each query's input depends on the previous answer, as it does in a join that probes with the results of the last probe, so nothing overlaps.
+"""
+
+[[sections]]
+heading = "What does the layout change?"
+body = """
+Nanoseconds per lookup on a 4-vCPU VM with AVX2:
+
+| Keys | `std` | Eytzinger + prefetch | Static B-tree | B-tree + AVX2 |
+| --- | --- | --- | --- | --- |
+| 4 KiB, latency | 25 | 26 | 28 | 24 |
+| 16 MiB, latency | 730 | 153 | 73 | 66 |
+| 128 MiB, latency | 912 | 259 | 108 | 92 |
+| 128 MiB, throughput | 322 | 93 | 62 | 55 |
+
+Inside the cache nothing matters, and the standard search is as good as the rest. Past it the layout is the story. A 16-way tree over 2^25 keys has 7 levels against 25 for a binary search, and each level is one cache line. That is a 10x gain in latency at 128 MiB.
+
+The Eytzinger layout stores the binary tree breadth-first so the top levels share cache lines. It is fast only with a prefetch four levels ahead: without it the 128 MiB latency was 640 ns, with it 259 ns. A SIMD compare in each node of the static tree gave another quarter to a third.
+
+Timings moved by 10 to 30 percent between runs on this machine. The 10x gap is real; the gap between 55 and 62 ns is not.
+"""
+
+[[sections]]
+heading = "What did not work?"
+body = """
+Two results went against the plan.
+
+The hand-written branchless loop is 4 times slower than `std::binary_search` in cache (40 ns against 10). Removing its bounds checks changed nothing, and writing the step as a mask did not either. The assembly was not read here, so the cause is unknown. Out of cache the branchless loop beat `std` in latency at 16 MiB (517 ns against 730) and lost at the other sizes. The lesson is to measure the standard library before replacing it.
+
+The static B-tree is slower than Eytzinger on a 4 KiB array (12.5 ns against 7.7 in throughput). When every line is cached, a SIMD compare and a population count cost more than a few well-predicted branches. A node layout earns its keep only when misses dominate.
+"""
+
+[[sections]]
+heading = "How do string keys change it?"
+body = """
+Real index keys are strings, often with a long shared prefix such as a tenant, a table and a date. A slotted page of 70 keys like `tenant-00042/orders/2026-07/id-00918273` was built three ways and searched with a random page per lookup, so each search starts cold:
+
+| Page | Bytes | ns per search |
+| --- | --- | --- |
+| Plain keys | 3,010 | 246 |
+| Common prefix stored once | 1,285 | 211 |
+| Prefix plus 16 hints | 1,357 | 198 |
+
+Prefix truncation more than halves the page, which means more keys per cache line and more per I/O. Search first compares the query with the prefix: a query that is below, above or a proper prefix of it is answered with no key comparison at all. The hint array holds the first 4 bytes of every few-th key, so one pass over 16 integers narrows the binary search to a few slots before any string is compared.
+
+A test builds 400 random key sets, with prefixes, a two-letter alphabet, keys that are prefixes of one another and zero bytes, and checks all three pages against `binary_search` for present, extended and truncated targets. The hint bounds are the easy part to get wrong: a head compares only strictly, because two different keys can share a head.
+"""
+
+[[sources]]
+title = "Binary search variants and the effects of batching"
+url = "https://curiouscoding.nl/posts/binsearch/"
+note = "Opened. Branchless search, prefetch and the batched Eytzinger result that motivates the next lesson."
+
+[[sources]]
+title = "Static B-Trees (Algorithmica)"
+url = "https://en.algorithmica.org/hpc/data-structures/s-tree/"
+note = "Found by search; not opened from the environment that wrote this page. The layout this crate's static tree follows."
+
+[[sources]]
+title = "Array Layouts for Comparison-Based Searching (Khuong and Morin)"
+url = "https://arxiv.org/pdf/1509.05053"
+note = "Found by search; not opened from the environment that wrote this page. Sorted, Eytzinger, B-tree and van Emde Boas layouts compared."

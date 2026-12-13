@@ -1,0 +1,301 @@
+title = "Contention and scheduling: thread-locals, work stealing, blocked executors and head-of-line blocking"
+module = "Performance and systems"
+module_order = 7
+chapter = "Measuring and CPU performance"
+chapter_order = 1
+order = 327
+kind = "lesson"
+level = "advanced"
+code = ["crates/cb-contention-and-scheduling/src/lib.rs", "crates/cb-contention-and-scheduling/src/main.rs", "crates/cb-contention-and-scheduling/README.md", "crates/cb-contention-and-scheduling/Cargo.toml", "crates/cb-contention-and-scheduling/src/tls.rs", "crates/cb-contention-and-scheduling/src/pool.rs", "crates/cb-contention-and-scheduling/src/exec.rs", "crates/cb-contention-and-scheduling/src/queueing.rs"]
+lede = "Four places where threads wait, measured and fixed: a hot counter, a task queue, an async executor that a blocking call has stalled, and a queue with a slow job at its head."
+summary = """
+Adding threads helps only if they stop waiting on each other. A counter shared by four threads cost 103 ns an increment; a thread-local batch cost 5. A work-stealing pool beat one shared queue only for tasks near 100 ns. One blocking call stalled an async executor for 5 ms at a time, and a 50 µs budget cut that to 51 µs. An exact simulation shows what removes head-of-line blocking and what a full queue should do.
+"""
+
+[[sections]]
+heading = "Where do threads wait?"
+body = """
+A program on four cores should run four times faster. It rarely does, because threads wait. They wait for a lock, for a cache line another core holds, for a task that has not been handed out yet, or behind a slow job in a queue.
+
+This lesson takes four of those waits and fixes each. A hot counter is fixed by counting in thread-local storage and flushing in batches. A task queue is fixed by giving each worker its own deque and letting idle workers steal. An async executor stalled by a blocking call is fixed by yielding on a budget or moving the call to another thread. A queue with a slow job at its head is fixed by one of four changes, and the lesson shows why the obvious fix does not work.
+
+The thread experiments are timings on a shared four-core VM, best of three, so read their ratios and not their last digit. The queue experiments are exact simulations, so a result there is a fact about the design, not about the machine. The instruments are those of [Measure first](/cookbook/p/cb-perf-measure), and the cost of a contended atomic is derived in [Atomics](/cookbook/p/cb-atomics-lab).
+"""
+
+[[sections]]
+heading = "What does a thread-local cost?"
+body = """
+A `thread_local!` value is reached through a per-thread base register, so a hit is a load at a fixed offset. What differs between forms is what must be checked first.
+
+| Form | ns per access |
+| --- | --- |
+| A local variable | 0.55 |
+| `const` initialized `Cell` | 0.53 |
+| Lazily initialized `Cell` | 0.88 |
+| `const` `RefCell<Vec>`, which has a destructor | 1.36 |
+| Shared `AtomicU64::fetch_add` | 5.97 |
+
+A `const` initializer with no destructor costs the same as a local. The compiler knows the value is always ready, so there is nothing to test. A lazy initializer adds a "have I been set up?" check to each access, about 0.35 ns. A type with a destructor adds more, because the runtime must register the destructor the first time and run it when the thread exits.
+
+Write `const { ... }` whenever the initial value allows it. Clippy's `missing_const_for_thread_local` lint says so. The lazy form is for values that really need runtime setup, such as a random-number seed.
+
+An access is a tenth to a twentieth of an atomic read-modify-write. That gap is the reason for the next section.
+"""
+
+[[sections]]
+heading = "How do you count without contention?"
+body = """
+A shared counter is correct and slow once threads share it: the cache line holding it moves between cores on every increment. A thread-local counter is fast and invisible to other threads. A batch joins them: count in the thread-local, and add it to the shared total when it reaches 1,024, when the thread exits, and when asked.
+
+```walkthrough
+file = "crates/cb-contention-and-scheduling/src/tls.rs"
+[[step]]
+title = "A pending count that flushes itself"
+lines = "49-58"
+text = "The thread-local holds the pending counts. Its Drop adds them to the shared total when the thread exits."
+[[step]]
+title = "Count, and flush at the threshold"
+lines = "73-90"
+text = "An increment is a thread-local add. Only every 1,024th touches the shared atomic."
+[[step]]
+title = "Flush on request, and the lagging total"
+lines = "92-107"
+text = "The total other threads read lags by up to 1,023 per thread. That is the stated price of the design."
+```
+
+Two million increments per thread, wall time per increment:
+
+| Threads | `Mutex<u64>` | `AtomicU64` | Thread-local batch |
+| --- | --- | --- | --- |
+| 1 | 11.8 ns | 4.8 | 2.9 |
+| 2 | 155 | 47 | 3.2 |
+| 4 | 546 | 103 | 5.0 |
+
+The batch scales almost flat. The atomic is 20 times slower at four threads and the mutex 100 times slower. The `Mutex` is worst because it adds sleeping and waking to the line movement.
+
+Each variant is checked to count exactly after its threads are joined: 8,000,000 for four threads. Correctness is the part that is easy to lose, so the tests cover the three ways the total can be wrong. It can lag, which is the documented behaviour. It can mix two counters, and a test uses two. It can drop the last partial batch when a thread exits.
+
+The third one has a trap. A thread-local destructor runs when the thread exits, but `std::thread::scope` may return before it runs. Only `JoinHandle::join` waits for it. The counters here are joined, not scoped, for that reason. A scoped version would sometimes read a total that was missing the last batches.
+"""
+
+[[sections]]
+heading = "Shared queue or work stealing?"
+body = """
+A pool with one queue behind one lock is the simplest design. Every worker takes the lock for every task, so the lock is the limit: a task shorter than the hand-off cannot be parallelized.
+
+A work-stealing pool gives each worker its own deque behind its own lock. A worker takes from the back of its own deque and, when empty, steals from the front of another's, so owner and thief seldom want the same end. Each lock is rarely contended and mostly in its owner's cache.
+
+```walkthrough
+file = "crates/cb-contention-and-scheduling/src/pool.rs"
+[[step]]
+title = "The shared pool"
+lines = "81-97"
+text = "One queue, one lock, taken for every task."
+[[step]]
+title = "The stealing pool"
+lines = "99-135"
+text = "Own deque from the back, then the front of the next workers' deques in turn. The count of stolen tasks is kept."
+```
+
+Both pools run a fixed batch with exact checks: every task runs once, and the sum of results equals a sequential run. Forty milliseconds of work is cut into tasks of one size. The table gives wall time as speed-up over one worker, best of three.
+
+| Tasks | Workers | Shared queue | Stealing, dealt evenly | Stealing, all in one deque |
+| --- | --- | --- | --- | --- |
+| 100 ns | 2 | 0.9x | 0.8x | 0.8x |
+| 100 ns | 4 | 0.4x | 0.9x | 0.2x |
+| 2 µs | 2 | 1.9x | 1.9x | 1.9x |
+| 2 µs | 4 | 3.6x | 3.6x | 3.4x |
+| 50 µs | 4 | 3.0x | 2.8x | 3.9x |
+| 2 µs mean, heavy tail | 4 | 3.7x | 3.9x | 3.7x |
+
+Three results are worth stating.
+
+At 2 µs and above both designs scale, and the shared queue is as good as stealing. A lock taken every 2 µs is not the bottleneck. Do not build a stealing pool for tasks of that size.
+
+At 100 ns neither scales. The shared queue at four workers is 2.5 times slower than one worker, because every task pays for a lock and a line transfer that costs more than the task. Stealing from an even start holds at 0.9x. The right fix for 100 ns tasks is bigger tasks: batch 100 of them into one.
+
+The skewed start at 100 ns is the failure. All tasks begin in worker 0's deque, so three thieves and the owner fight over one lock, and four workers run five times slower than one. At 50 µs the same start is the best case, 3.9x: thieves find work at once and the lock is a small part of 50 µs.
+
+The heavy-tail row shows what stealing is for. One task in 50 is 50 times larger. A static split would leave a worker with several giants. Both pools handle it, because both hand out tasks dynamically: the shared queue by construction, stealing by balancing.
+
+A real pool, such as `rayon`'s, uses a lock-free Chase-Lev deque, so the owner's push and pop take no lock. It lowers the cost of the owner's path, which matters most for the smallest tasks.
+"""
+
+[[sections]]
+heading = "What does a blocking call do to an async executor?"
+body = """
+An async task runs until it returns `Pending`. Nothing interrupts it. An executor worker is a thread running tasks one at a time, so a task that blocks the worker holds every other task on that worker until it returns.
+
+The executor here has a shared queue and `workers` threads. A **ticker** task only calls `yield_now` in a loop and records the gap between its polls. That gap is the scheduling latency a ready task sees. Hog tasks handle one "request" per turn, each taking 5 ms, and then await the next.
+
+| Setup | Ticker gap p50 | p99 | Hog turns in 400 ms |
+| --- | --- | --- | --- |
+| 1 worker, no hog | 0.2 µs | 0.2 | 0 |
+| 1 worker, hog blocks in `sleep` | 5,112 µs | 5,175 | 79 |
+| 1 worker, hog computes 5 ms without yielding | 5,004 | 5,004 | 81 |
+| 1 worker, hog computes in 50 µs pieces and yields | 51 | 60 | 80 |
+| 1 worker, hog blocks on its own thread | 0.2 | 0.2 | 78 |
+| 2 workers, 1 blocking hog | 0.2 | 0.3 | 79 |
+| 2 workers, 2 blocking hogs | 3,736 | 5,089 | 158 |
+
+A blocking hog turns a gap of 0.2 µs into 5 ms, 25,000 times worse. A sleeping hog and a computing one do the same damage: the executor cannot tell them apart, and both hold the worker.
+
+There are two repairs, and the table shows that each keeps the hog's work. The hog finished 76 to 80 turns in every row, so the fix did not just stop it.
+
+**Yield on a budget.** The hog does 50 µs of work, then `yield_now().await`. Every other ready task gets a turn. The ticker's gap is now the hog's slice, 51 µs. This is the fix for CPU-heavy tasks. Its price is a trip through the queue every slice.
+
+**Move the blocking call to another thread.** The task calls `spawn_blocking`, which runs the call on a new thread and wakes the task when it finishes. The worker is free the whole time. This is the fix for a call that cannot be sliced: a file read, a database driver, a library that blocks. Tokio does exactly this with a separate pool of blocking threads.
+
+The last two rows show the limit of a plain extra worker. One blocking hog on two workers costs the ticker nothing, since the second worker runs it. Two blocking hogs hold both workers, and the ticker waits 3.7 ms. More workers only postpone the problem to the next hog.
+
+Tests keep the table honest. Without a hog the ticker runs at least 100 times more often than with one. With a budget or an off-thread call its p99 stays under 2 ms and the hog completes more than ten turns.
+"""
+
+[[sections]]
+heading = "What is head-of-line blocking, and what fixes it?"
+body = """
+One queue serves every connection in arrival order. A slow job at the head holds every job behind it, however short. That is head-of-line (HOL) blocking.
+
+The experiment is a simulation, so its numbers are exact. One connection sends a 5 ms job every 25 ms on average. Seven others send a 40 µs job every millisecond. A single server would be 48% busy. There are 70,400 jobs.
+
+| Setup | Light jobs p50 | p99 |
+| --- | --- | --- |
+| One server, one FIFO queue | 40 µs | 4,863 |
+| One server, a queue per connection | 40 | 4,991 |
+| Two servers, one FIFO queue | 40 | 77 |
+| Bulkhead: the light jobs alone on a server | 40 | 99 |
+| One server, 100 µs time slices, free switch | 40 | 211 |
+| One server, 100 µs slices, 20 µs switch | 93 | 335 |
+| One server, 20 µs slices, 20 µs switch | 203 | 447 |
+
+The p50 is 40 µs everywhere: most light jobs find the server free. The p99 is the jobs that arrive during a 5 ms job, and it is where the designs differ.
+
+**A queue per connection does nothing here.** It looks like the cure, and the test says otherwise. A light job that arrives while the heavy job is running waits for the rest of it, whatever order the queue is in. A queue discipline chooses *which* job runs next. It cannot interrupt the one running. With one non-preemptive server, that wait is built in.
+
+Four changes help, and each does it differently.
+
+| Change | How it removes the blocking | Its price |
+| --- | --- | --- |
+| A second server | The light job finds a free server | Cost of a server, and a second heavy job at the wrong moment blocks both |
+| A bulkhead | Heavy and light work are separated, so the heavy job cannot block the light | Capacity is split, and the heavy server idles when there is no heavy job |
+| Time slices | The heavy job is preempted after 100 µs | Switch cost, and the heavy job runs longer |
+| Smaller jobs | Split the 5 ms job into pieces | Code changes at the source |
+
+Time slicing is how the kernel does it. Its price shows in the last rows. With a 20 µs switch cost, the light p99 is 335 µs rather than 211, and the heavy job's p99 rises from 5.1 ms to 7.2 ms. A shorter slice of 20 µs, with the same switch cost, is worse for light jobs than 100 µs: p99 447 against 335. Switching is spent time. A quantum should be many times the switch cost.
+
+The same applies to the executor above. Yielding every 50 µs is time slicing done by hand, and a task budget in a real runtime is the same idea with a counter.
+
+A check on the model: the simulation obeys Little's law. The average number of jobs in the system equals the arrival rate times the average time each spends there. The test holds it to 1%, for both FIFO and per-connection queues. It also checks that every job is served once, and that the server's busy time equals the work it was given.
+"""
+
+[[sections]]
+heading = "What should a full queue do?"
+body = """
+A queue with no limit is a promise to accept work faster than it is done, and it keeps that promise by making every job wait longer. The simulation sends one job per 100 µs, each taking 125 µs: 125% load, 5,000 jobs.
+
+| Policy | Served | Dropped | Max queue | p50 latency | p99 latency |
+| --- | --- | --- | --- | --- | --- |
+| Unbounded | 5,000 | 0 | 1,000 | 63 ms | 125 ms |
+| Drop newest, cap 50 | 4,050 | 950 | 50 | 6.4 ms | 6.4 ms |
+| Drop oldest, cap 50 | 4,050 | 950 | 50 | 5.1 ms | 5.4 ms |
+| Block the producer, cap 50 | 5,000 | 0 | 50 | 6.4 ms | 6.4 ms |
+
+The unbounded queue serves everything and every job waits 63 ms or more, because the backlog never clears. The bounded queues serve 4,050 jobs at about 6 ms. They keep the latency of what they accept near the cap times the service time, 50 times 125 µs. A test asserts that bound.
+
+There is no free option. The bound is paid for in one of three ways.
+
+- **Drop newest** refuses the arriving job. The client sees an error at once and can retry elsewhere. The queue holds older work, which may already have timed out.
+- **Drop oldest** discards the job that has waited longest and keeps the freshest. Its p50 is the lowest, 5.1 ms. It fits work whose value falls with age, such as a stale quote or a frame.
+- **Block the producer** serves all 5,000 jobs and keeps the queue at 50. The cost moved: producers waited 56 ms per job on average. That is backpressure, the slowdown travelling upstream to the source. It is right when the producer can slow down, and wrong when the producer is an external client that cannot, because then the wait moves into the network.
+
+A real bounded channel does the same. With `sync_channel(8)` and a slow consumer, 2,000 items never had more than 10 in flight: the capacity, the item the consumer holds, and the one being sent.
+
+Choose by asking who can bear the wait. The producer can: block it. The client can: refuse with an error. The data goes stale: drop oldest. Nobody can: add capacity, because no queue discipline gives more throughput than the server has.
+"""
+
+[[sections]]
+heading = "When does this go wrong?"
+body = """
+| Symptom | Cause | What to do |
+| --- | --- | --- |
+| A shared counter stops scaling at 2 threads | The line moves on every increment | Batch in a thread-local and flush |
+| A counter reads low after the threads end | The last batch was not flushed, or the scope ended before the destructor | `join` the threads, and flush on request |
+| A thread-local access is slower than expected | A lazy initializer or a destructor | Use `const { ... }` and avoid `Drop` types |
+| A pool is slower with more workers | Tasks shorter than the lock hand-off | Batch tasks until each is at least a few microseconds |
+| Thieves slow the owner | Everything starts in one deque | Deal tasks out, or spawn from the worker that will run them |
+| A latency spike on an async service | A blocking call in a task | Yield on a budget, or use `spawn_blocking` |
+| An executor with more workers still stalls | There are as many blockers as workers | Isolate blocking work in its own pool |
+| A slow request delays fast ones | One FIFO queue and a non-preemptive server | A bulkhead, more servers, smaller jobs, or time slices |
+| A queue's memory and latency grow without end | No bound, and load above capacity | Bound it, then choose drop or block |
+| A blocked producer starves other work | It blocks while holding a resource | Block only where the producer has nothing else to do |
+
+A tail-latency fix is rarely about speed. In each row above the work took the same time. What changed was who waited for whom.
+"""
+
+[[sections]]
+heading = "What to try next"
+body = """
+1. Make the pool's deque a Chase-Lev deque, with the owner's push and pop lock-free, and repeat the 100 ns row.
+2. Make the thief steal half of the victim's deque instead of one task, and repeat the skewed start.
+3. Give the executor one queue per worker and a steal path, and measure the ticker gap again with a hog on each worker.
+4. Add a timer to the executor and let the ticker `sleep(1 ms)` instead of yielding. Compare the lateness of its wake-ups with a hog on the worker.
+5. Run the simulation with a heavy job whose size depends on the connection, and find the quantum at which the sum of both classes' latencies is lowest.
+6. Add a fourth backpressure policy that sheds only low-priority jobs, and compare it to the three above.
+7. Run all of this on the M4 and on Windows. Timer granularity differs, and so will the 5 ms rows.
+"""
+
+[[connections]]
+kind = "before"
+title = "Atomics: what each ordering costs, futex locks, ABA, seqlocks and SPSC rings"
+link = "/cookbook/p/cb-atomics-lab"
+why = "Why a shared counter costs what it does, and the tools the pools are built from."
+
+[[connections]]
+kind = "before"
+title = "Measure first: benchmarks, profiles and counters"
+link = "/cookbook/p/cb-perf-measure"
+why = "The histogram and the harness behind these tables."
+
+[[connections]]
+kind = "returns"
+title = "Thread pool with work stealing"
+link = "/cookbook/p/thread-pool-work-stealing"
+why = "A full lock-free design of the pool."
+
+[[connections]]
+kind = "returns"
+title = "Bounded channels and backpressure"
+link = "/cookbook/p/bounded-channel"
+why = "The channel behind the backpressure table."
+
+[[connections]]
+kind = "returns"
+title = "Build a real executor"
+link = "/cookbook/p/waker-executor"
+why = "The waker and executor design in full."
+
+[[connections]]
+kind = "returns"
+title = "Scheduler policies"
+link = "/cookbook/p/scheduler-policies"
+why = "Round robin, priorities and fairness."
+
+[[sources]]
+title = "Tokio: Bridging with sync code, and spawn_blocking"
+url = "https://tokio.rs/tokio/topics/bridging"
+note = "The separate pool for blocking calls. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "Scheduling multithreaded computations by work stealing (Blumofe and Leiserson, 1999)"
+url = "https://dl.acm.org/doi/10.1145/324133.324234"
+note = "The analysis behind work stealing. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "Dynamic circular work-stealing deque (Chase and Lev, 2005)"
+url = "https://dl.acm.org/doi/10.1145/1073970.1073974"
+note = "The lock-free deque real pools use. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "A proof for the queueing formula: L = lambda W (Little, 1961)"
+url = "https://pubsonline.informs.org/doi/10.1287/opre.9.3.383"
+note = "The law the simulation is checked against. Not opened from the environment that wrote this page."

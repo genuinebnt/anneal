@@ -1,0 +1,173 @@
+id = "vim-power/79"
+title = "Open just enough, remove folds"
+kind = "learn"
+new_keys = ["zv", "zx", "zd", "zE"]
+guided = 2
+why = """
+A jump such as `7G` can land inside a closed fold, and then `dd` deletes the whole fold. `zv` opens just enough folds to show the cursor line; `zx` closes everything opened by hand, reapplies the fold level and then does `zv`. `zd` removes the fold under the cursor and `zE` removes every fold, leaving the text as it was.
+"""
+
+[[rep]]
+goal = "Delete the `cargo clippy` line and nothing else."
+start = """
+# Setup {{{
+export PATH=$HOME/bin:$PATH
+export EDITOR=nvim
+# }}}
+# Build {{{
+cargo fmt --check
+cargo clippy
+cargo build
+# }}}
+# Deploy {{{
+scp target/app host:/srv/
+ssh host systemctl restart app
+# }}}
+"""
+cursor = [1, 1]
+expect = """
+# Setup {{{
+export PATH=$HOME/bin:$PATH
+export EDITOR=nvim
+# }}}
+# Build {{{
+cargo fmt --check
+cargo build
+# }}}
+# Deploy {{{
+scp target/app host:/srv/
+ssh host systemctl restart app
+# }}}
+"""
+par = ': "setl fdm=marker" <CR> 7G zv dd'
+
+[[rep]]
+goal = "Delete the `seen.add(line)` line and nothing else."
+start = """
+def load(path):
+    rows = []
+    with open(path) as f:
+        for line in f:
+            rows.append(line)
+            seen.add(line)
+    return rows
+"""
+cursor = [1, 1]
+expect = """
+def load(path):
+    rows = []
+    with open(path) as f:
+        for line in f:
+            rows.append(line)
+    return rows
+"""
+par = ': "setl sw=4 fdm=indent" <CR> 6G zv dd'
+
+[[rep]]
+goal = "Open the `Setup` section to read it, then delete the `cargo clippy` line, and finally delete the whole `Setup` section."
+start = """
+# Setup {{{
+export PATH=$HOME/bin:$PATH
+export EDITOR=nvim
+# }}}
+# Build {{{
+cargo fmt --check
+cargo clippy
+cargo build
+# }}}
+# Deploy {{{
+scp target/app host:/srv/
+ssh host systemctl restart app
+# }}}
+"""
+cursor = [1, 1]
+expect = """
+# Build {{{
+cargo fmt --check
+cargo build
+# }}}
+# Deploy {{{
+scp target/app host:/srv/
+ssh host systemctl restart app
+# }}}
+"""
+par = ': "setl fdm=marker" <CR> zo 7G zx dd gg dd'
+
+[[rep]]
+goal = "Delete the `<leader>q` mapping."
+start = """
+-- options {{{
+vim.o.number = true
+-- keys {{{
+vim.keymap.set("n", "<leader>w", "<cmd>w<cr>")
+vim.keymap.set("n", "<leader>q", "<cmd>q<cr>")
+-- }}}
+vim.o.wrap = false
+-- }}}
+"""
+cursor = [1, 1]
+expect = """
+-- options {{{
+vim.o.number = true
+-- keys {{{
+vim.keymap.set("n", "<leader>w", "<cmd>w<cr>")
+-- }}}
+vim.o.wrap = false
+-- }}}
+"""
+par = ': "setl fdm=marker" <CR> 5G zv dd'
+
+[[rep]]
+goal = "The `[logging]` table is folded. Delete the `file = \"app.log\"` line and nothing else."
+start = """
+[server]
+host = "0.0.0.0"
+port = 8080
+workers = 4
+
+[logging]
+level = "info"
+file = "app.log"
+rotate = 7
+"""
+cursor = [6, 1]
+file = "app.toml"
+windows = ["normal! 6Gzf3j", "normal! 6G"]
+expect = """
+[server]
+host = "0.0.0.0"
+port = 8080
+workers = 4
+
+[logging]
+level = "info"
+rotate = 7
+"""
+par = 'zd j j dd'
+
+[[rep]]
+goal = "Both tables are folded. Delete the `port = 8080` line and the `rotate = 7` line."
+start = """
+[server]
+host = "0.0.0.0"
+port = 8080
+workers = 4
+
+[logging]
+level = "info"
+file = "app.log"
+rotate = 7
+"""
+cursor = [1, 1]
+file = "app.toml"
+windows = ["normal! 1Gzf3j", "normal! 6Gzf3j", "normal! 1G"]
+expect = """
+[server]
+host = "0.0.0.0"
+workers = 4
+
+[logging]
+level = "info"
+file = "app.log"
+"""
+par = 'zE 2j dd 5j dd'

@@ -1,0 +1,46 @@
+slug = "object-pool"
+title = "An object pool that takes its objects back"
+mode = "write"
+level = "hard"
+stage = "arena-and-allocator"
+order = 5
+status = "ready"
+tags = ["object pool", "Drop", "RAII guard", "Deref", "RefCell", "allocation reuse"]
+teaches = [
+  "A pool hands out guards, and the guard's `Drop` returns the object: forgetting to return is then impossible, and a panic returns it too.",
+  "Reuse beats re-allocation only if the reused object keeps its capacity: reset it with `clear`, not by replacing it.",
+  "`Option<T>` inside the guard lets `Drop` and `detach` both take the object out without a double return.",
+  "After a warm-up that builds as many objects as are in use at once, taking and returning allocates nothing.",
+]
+constraints = ["std only, one thread (RefCell and Cell are fine)", "make and reset are plain fn pointers", "the guard borrows the pool"]
+follow_up = "Make the pool shared across threads. What goes in the lock, how long is it held, and would a per-thread pool with a shared overflow list do better?"
+related = ["F3", "C1"]
+source = "deadpool, r2d2, object-pool, Go's sync.Pool"
+
+[[examples]]
+input = "get(), drop, get(), drop"
+output = "created() == 1, idle() == 1"
+
+[[examples]]
+input = "three guards alive at once, then dropped"
+output = "created() == 3, idle() == 3"
+
+[[hints]]
+kind = "approach"
+text = "`get` pops from the idle list and only calls `make` when it is empty. The guard owns the object while it is out, and gives it back in its `Drop`."
+
+[[hints]]
+kind = "rust"
+text = "Store the object as `Option<T>` in the guard: `Drop` and `detach` both call `take()`, so whichever runs first leaves `None` for the other. `Deref` and `DerefMut` unwrap it. `self.pool.idle.borrow_mut().push(item)` in `Drop`, after `(self.pool.reset)(&mut item)`."
+
+[[hints]]
+kind = "edge case"
+text = "Count `created` only when `make` runs, not on every `get`. Reset on return, not on `get`, so that a detached object is untouched. After a warm-up the idle list has capacity, so pushes do not allocate."
+
+[solution]
+explanation = "An object pool trades memory for allocation: it keeps objects alive so that the next request finds one ready, with the capacity it grew to. The guard makes returning automatic. A `Drop` that gives the object back runs on every exit, including a panic, so a request that fails halfway cannot leak a buffer.\n\nThe pool must not make reuse a bug: `reset` runs on return, so the next user sees an empty buffer, and `detach` is the way out for an object that must outlive the loan. Real pools (`object-pool`, `sharded-slab`, connection pools such as `deadpool`) add thread safety, a maximum size, and a health check on checkout."
+time = "O(1) per get and per drop"
+space = "O(peak objects in use)"
+
+[perf]
+count_allocs = true

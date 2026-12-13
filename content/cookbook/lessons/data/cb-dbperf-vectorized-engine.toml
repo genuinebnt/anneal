@@ -1,0 +1,83 @@
+title = "Vectorized execution: batch size, selection and branches"
+module = "Databases"
+module_order = 8
+chapter = "Performance engineering for databases"
+chapter_order = 11
+order = 545
+kind = "lesson"
+level = "advanced"
+code = ["crates/cb-dbperf-vectorized-engine/src/lib.rs", "crates/cb-dbperf-vectorized-engine/src/main.rs", "crates/cb-dbperf-vectorized-engine/README.md", "crates/cb-dbperf-vectorized-engine/Cargo.toml", "crates/cb-dbperf-vectorized-engine/src/columns.rs", "crates/cb-dbperf-vectorized-engine/src/exec.rs"]
+lede = "What running a query in batches really buys, which batch size is right, and why the plain branch-free loop sometimes beats the textbook design."
+summary = """
+A filter-and-sum over 8 million rows cost 20.8 ns a row one row at a time through virtual calls, and 2.3 ns in vectors of 1,024. A branch-free loop that computes every row and masks the result took 0.86 ns. When the projection was expensive, selection vectors won at every selectivity. The branchy fused loop was worst once the predicate became unpredictable.
+"""
+
+[[sections]]
+heading = "What is being compared?"
+body = """
+The query is `SELECT SUM(a * b) FROM t WHERE x < c1 AND y < c2` over four columns of 8 million 4-byte values. The thresholds set the selectivity.
+
+`volcano` is the textbook iterator: scan, filter, filter and sum, each a `Box<dyn Operator>` whose `next` returns one row. `vectorized` runs each operator as a tight loop over a vector of `v` values. A filter writes the positions that passed into a selection vector with a branch-free append, and the next operator reads only those positions. `bitmap` writes one bit per row. `predicated` computes `a * b` for every row and multiplies it by the predicate. `fused` is one loop with an `if` per row.
+
+Every variant returns the same sum as a plain oracle. The checks use sizes from 0 to 50,000, thresholds that select nothing and everything, and vector sizes from 1 to a million.
+"""
+
+[[sections]]
+heading = "What does batching buy?"
+body = """
+Nanoseconds per input row, both predicates keeping half the rows:
+
+| Model | ns per row |
+| --- | --- |
+| volcano, one virtual call per row | 20.8 |
+| vectorized, v=1024, selection vector | 2.3 |
+| vectorized, bitmap | 2.3 |
+| predicated, no selection | 0.86 |
+| fused, one loop with branches | 5.7 |
+
+Batching is a 9x gain over the iterator. Nearly all of it is the removed virtual call and per-row control flow. The operators are now simple loops that the compiler can unroll and the processor can predict.
+
+The surprise is the predicated loop. At 0.86 ns it beat every selection scheme, because here the projection is a single multiply, cheaper than building and reading a selection vector, and the compiler turned the loop into vector instructions. It lost only at a first predicate keeping 1 percent (1.10 ns against 0.91).
+"""
+
+[[sections]]
+heading = "Which selection form, and which batch size?"
+body = """
+Selection vectors slow down as more rows pass, since there is more to append and gather: 0.9 ns at 1 percent and 4.4 ns at 99. Bitmaps cost about the same per row at any selectivity, near 2.5 ns, so they win above roughly 60 percent.
+
+The fused loop with branches was the worst non-interpreted form from 30 to 99 percent (4 to 5.6 ns a row). The predicate is unpredictable on uniform data, and a mispredicted branch costs more than a whole branch-free row. At 1 percent it was as good as anything, because the branch is almost always not taken. No branch-miss counter ran here, so the explanation is a hypothesis.
+
+For vector size, 256 was best at 1.33 ns, and anything from 64 to 4,096 stayed within a factor of two. A vector as large as the table, 8 million rows with 64 MiB of intermediates, cost 4.2 ns. The sweet spot keeps the intermediates in L1 or L2. A bump at 1,024 is unexplained and worth a counter run.
+"""
+
+[[sections]]
+heading = "When does selection win?"
+body = """
+The projection above is nearly free. Replace it with 16 dependent multiply-and-shift steps, standing in for a decimal divide, a string function or a hash, and the result flips:
+
+| Rows kept | Selection | Predicated |
+| --- | --- | --- |
+| 0.5% | 1.25 | 6.33 |
+| 5% | 2.44 | 6.30 |
+| 30% | 3.15 | 6.19 |
+| 49.5% | 4.43 | 6.38 |
+
+Predication computes every row, so its cost is flat and set by the projection. Selection computes only the survivors and pays for the bookkeeping. The rule: when the work per row is cheap, compute everything and mask. When it is not, filter first.
+
+Real engines do both. They use predication for cheap arithmetic and selection vectors before an expensive operator such as a hash probe, a string function or a decompression. Choose by measuring the projection's cost, not by following the design that is in the paper.
+"""
+
+[[sources]]
+title = "MonetDB/X100: Hyper-Pipelining Query Execution"
+url = "https://ir.cwi.nl/pub/11098/11098B.pdf"
+note = "Found by search; not opened from the environment that wrote this page. The vectorized execution paper."
+
+[[sources]]
+title = "Selection conditions in main memory (Ross)"
+url = "https://courses.cs.washington.edu/courses/cse591d/02sp/109-Ross.pdf"
+note = "Found by search; not opened from the environment that wrote this page. Branch misprediction and predicated selection."
+
+[[sources]]
+title = "Vectorization vs. compilation in query execution (Sompolski et al.)"
+url = "https://cse.hkust.edu.hk/damon2011/proceedings/p5-sompolski.pdf"
+note = "Found by search; not opened from the environment that wrote this page. Where each model wins."

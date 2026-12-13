@@ -1,0 +1,160 @@
+title = "Dbtest indexes project"
+module = "Databases"
+module_order = 8
+chapter = "Testing database code"
+chapter_order = 10
+order = 533
+kind = "project"
+lede = "How to test an index: a disk B+tree, a copy-on-write B+tree and compressed bitmaps. The systems under test are cb-disk-btree-on-buffer-pool, cb-cow-btree and cb-hash-and-bitmap-indexes. Seven test shapes, each a file in tests/."
+code = ["crates/cb-dbtest-indexes/src/lib.rs", "crates/cb-dbtest-indexes/README.md", "crates/cb-dbtest-indexes/Cargo.toml", "crates/cb-dbtest-indexes/tests/btree_model.rs", "crates/cb-dbtest-indexes/tests/btree_math.rs", "crates/cb-dbtest-indexes/tests/btree_crash.rs", "crates/cb-dbtest-indexes/tests/cow_snapshots.rs", "crates/cb-dbtest-indexes/tests/bitmap_laws.rs", "crates/cb-dbtest-indexes/tests/hash_model.rs", "crates/cb-dbtest-indexes/tests/decoder_fuzz.rs"]
+
+[[sections]]
+heading = "Design notes"
+body = """
+**Recipe** 4202 (database testing): testing indexes: B+trees, copy-on-write trees and compressed bitmaps. **Level**: advanced Use in: proving an ordered index keeps its keys sorted, balanced and findable through splits, merges, crashes and readers.
+
+**What**: an index has three kinds of promise. Answers: `get` and `range` equal a sorted map. Structure: every node is sorted, within its fill bounds, every leaf is at one depth, and every separator bounds its children.
+
+**Cost.** The height is logarithmic. A test that checks only answers passes a tree that has become a linked list; a test that checks only structure passes a tree that lost a key. Check both after every operation.
+
+**How**: `tests/` runs five shapes. This file has the operation type shared by the B+tree model test and the helper that applies a workload to the disk tree and to a `BTreeMap`.
+
+**Verified**: `cargo test --release -p cb-dbtest-indexes`.
+
+Read: <https://www.postgresql.org/docs/current/amcheck.html> (PostgreSQL amcheck: the B-tree invariant checker, the real thing `BTree::check` imitates) and <https://www.sqlite.org/testing.html> (SQLite: a model-based fuzzer for the b-tree)
+"""
+
+[[sections]]
+heading = "About the project"
+body = """
+How to test an index: a disk B+tree, a copy-on-write B+tree and compressed bitmaps. The systems under test are
+`cb-disk-btree-on-buffer-pool`, `cb-cow-btree` and `cb-hash-and-bitmap-indexes`. Seven test shapes, each a file in `tests/`.
+
+### Run it
+
+From the `cookbook/` folder:
+
+```sh
+cargo test --release -p cb-dbtest-indexes
+cargo test --release -p cb-dbtest-indexes --test decoder_fuzz -- --nocapture   # prints the fuzz counts (and panic messages from the finding)
+```
+
+### Reading order
+
+| File | Shape |
+|---|---|
+| `src/lib.rs` | `IxOp`, the model (`BTreeMap`), and `run_btree`: answers and structure checked after every operation. |
+| `tests/btree_model.rs` | Model-based testing with a structural checker and a shrinker. |
+| `tests/btree_math.rs` | Mathematical properties: height and fill bounds, page conservation, an algebraic law, and a bound restated independently of the checker. |
+| `tests/btree_crash.rs` | Crash at every recorded event, with torn log tails; recovery must show a prefix of the operations. |
+| `tests/cow_snapshots.rs` | Snapshot isolation of a copy-on-write tree, and exact page accounting. |
+| `tests/bitmap_laws.rs` | Compressed bitmaps against a `Vec<bool>` oracle, then the laws of set algebra. |
+| `tests/hash_model.rs` | One generic model test for two hash indexes (extendible and linear) over awkward key sets. |
+| `tests/decoder_fuzz.rs` | Fuzzing what is read from disk: noise, and a valid file with flipped bits. Includes a characterization test. |
+
+### Three promises, three kinds of check
+
+An index promises **answers** (`get` and `range` equal a sorted map), **structure** (nodes sorted and within fill bounds, all leaves at
+one depth, separators bounding their children) and **cost** (height about log of the size). The model test checks the first two
+after every operation, not just at the end: a bug that heals itself by the final scan is found at the step that introduced it.
+The math tests check the third.
+
+#### The structural checker is part of the tree
+
+`BTree::check` walks the whole tree. PostgreSQL ships the same idea as a contrib module (`amcheck`'s `bt_index_check`), SQLite as
+`PRAGMA integrity_check`, InnoDB as `CHECK TABLE` (all from memory, UNVERIFIED). Write the checker first, call it after every
+operation in every test. It is the cheapest oracle you will ever have, because it needs no model.
+
+#### Mathematics: bounds that must hold
+
+With leaves holding at least `ceil(L/2)` entries, `n` entries need at most `n / ceil(L/2)` leaves. With internal nodes having at least
+2 children, height is at most `2 + log2(leaves)`. The test inserts 2,000 keys in ascending, descending, "organ pipe" and random order
+(the orders that unbalance naive trees) and asserts both bounds. Then it checks **conservation**: insert 500 keys, delete them all, the
+tree is empty and every page is back on the free list; refilling does not grow the file by more than 10%.
+
+**An independent check.** `check` uses the tree's own `min_leaf`. If that function is wrong (say it returns 1), the checker agrees with
+the bug. `the_fill_bound_is_checked_independently_of_the_checker` restates the bound from the definition. Mutation result below.
+
+#### Crash at every event
+
+`MemStorage::recording()` remembers every page write and log append. `crash_at(i, torn)` rebuilds the disk as a crash just before
+event `i` would leave it, with `torn` bytes of the unsynced log tail surviving. The test crashes at every event with three tear
+lengths, runs recovery, runs `check`, and demands the content be the state after operation `k` where `returned <= k <= returned + 1`
+(not less than what had been acknowledged, not more than what had begun). Note the subtlety: a remove of an absent key emits no
+events and leaves the state unchanged, so several prefixes share one state; the assertion asks "is there a k in range with this
+state", not "which k". The first version of this test failed on exactly that.
+
+#### Snapshot isolation of a copy-on-write tree
+
+Hold a snapshot, keep writing, release other snapshots so pages are recycled, and assert every held snapshot still equals the model
+as it was when taken. `Db::check` accounts for every page after each commit.
+
+#### Algebraic laws
+
+A compressed bitmap is a set. Tests: equality with a `Vec<bool>` for AND, OR, AND-NOT, NOT and count, at lengths around the 63-bit
+group (1, 62, 63, 64, 125...127) where padding bugs live; then commutativity, associativity, distributivity, idempotence, double
+negation, De Morgan, and inclusion-exclusion `|A or B| + |A and B| = |A| + |B|`. Generators mix dense, sparse, long-run and
+boundary-aligned inputs, because compression bugs sit where runs meet.
+
+#### Fuzzing a decoder, and a characterization test
+
+Anything read from disk is untrusted. The test feeds `Db::open` pure noise (200 files), flips bits in the checksummed meta pages
+(1,000 files), and flips bits in the tree pages (2,000 files). Result: noise and meta flips never panic. **Tree-page flips panic in
+about 2% of trials**: a flipped child pointer is followed to a page that does not exist (`Disk::read` index out of bounds), or a page of
+unknown kind hits a `panic!` in `decode`. This is a real finding in this cookbook's code, noted in that crate's README as "no checksums
+on tree pages". The test is a **characterization test**: it asserts the panic still happens, so that when someone hardens the decoder it
+fails loudly and is flipped to "never panics". Use this technique whenever you find a bug you are not fixing now.
+
+### Break it yourself (mutation results)
+
+| Change | Where | Caught by |
+|---|---|---|
+| `not` uses a universe one bit too large | `Wah::not` | both bitmap tests |
+| Off-by-one in the last group mask | `Wah::ones` | both bitmap tests |
+| `or` computed as xor | `Wah::or` | both bitmap tests |
+| Reuse a page although a reader holds it | `Txn::alloc` | `old_snapshots_never_change_and_pages_are_never_leaked` |
+| Minimum leaf fill 1 instead of `ceil(L/2)` | `BTree::min_leaf` | only `the_fill_bound_is_checked_independently_of_the_checker`; the model test, the checker and the first math tests all **passed** (the checker shares the constant) |
+| Recovery skips a page whose lsn equals the record's (`<=` to `<`) | `BTree::recover` | **survived**: `MemStorage` tears the log but not page writes, so no test here makes a page with a new header and an old body. `cb-crash-consistency-fault-fs` and `cb-full-page-writes-pitr` model torn pages. |
+
+### Real systems, mapped (from memory, UNVERIFIED)
+
+| Idea here | In real systems |
+|---|---|
+| Structural checker | PostgreSQL `amcheck` (`bt_index_check`, `bt_index_parent_check`); SQLite `PRAGMA integrity_check`; InnoDB `CHECK TABLE`. |
+| Model + random operations | SQLite fuzzers and `testfixture` scripts that compare b-tree behaviour; LevelDB/RocksDB tests against `std::map` models. |
+| Crash at every event | SQLite's crash test VFS; PostgreSQL's `recovery` TAP tests restart a node after `pg_ctl stop -m immediate`. |
+| Characterization tests | "Golden master" tests in legacy code bases; here used to pin a known gap. |
+
+### Questions you should now be able to answer
+
+1. Why call the checker after every operation, not once at the end?
+2. State the height and fill bounds of a B+tree with leaf capacity `L`. Why do ascending inserts test them?
+3. Why can a checker that shares a constant with the code miss a bug in that constant? How did the test fix that?
+4. A crash recovered to prefix `k`. What range may `k` lie in, and why a range, not equality?
+5. Name three set-algebra laws and a bug each would catch in a compressed bitmap.
+6. What is a characterization test, and when do you write one?
+7. Why test lengths 62, 63 and 64 for a bitmap with 63-bit groups?
+
+### What this does not do
+
+- No concurrent operations on the trees (`cb-dbtest-transactions` has threads and histories).
+- No torn page writes (see the survivor above).
+- The hash indexes get one generic model test (`hash_model.rs`); their directory-doubling and split-pointer internals are exercised only through that trait.
+"""
+
+[[sections]]
+heading = "What is in it"
+body = """
+```text title="cb-dbtest-indexes"
+src/lib.rs
+README.md
+Cargo.toml
+tests/btree_model.rs
+tests/btree_math.rs
+tests/btree_crash.rs
+tests/cow_snapshots.rs
+tests/bitmap_laws.rs
+tests/hash_model.rs
+tests/decoder_fuzz.rs
+```
+"""

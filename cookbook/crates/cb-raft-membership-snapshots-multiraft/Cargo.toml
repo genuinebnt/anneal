@@ -1,0 +1,14 @@
+[package]
+name = "cb-raft-membership-snapshots-multiraft"
+version = "0.1.0"
+edition = "2024"
+description = "Raft beyond the basics in a deterministic simulation: joint-consensus membership changes, learners, log compaction and InstallSnapshot, and multi-Raft range sharding with splits, all checked by invariants after every event (std only)."
+publish = false
+
+[lib]
+name = "raft_membership_snapshots_multiraft"
+
+# A new recipe that lives as a crate from the start; the table tells the cookbook's tools its name and chapter.
+[package.metadata.cookbook]
+example = "raft_membership_snapshots_multiraft"
+chapter = "database"

@@ -1,0 +1,114 @@
+id = "vim-power/82"
+title = "Join lines"
+kind = "learn"
+new_keys = ["J", "{n}J", "gJ"]
+guided = 2
+why = """
+`J` joins the next line onto this one with a single space, drops its indent, and drops a comment leader such as `//`. `3J` joins three lines in all. `gJ` joins without touching spaces, for text that was wrapped inside a word or a link. In Visual mode `J` joins every selected line, and `.` repeats a join.
+"""
+
+[[rep]]
+goal = "Join the query into a single line."
+start = """
+SELECT id,
+       name,
+       email
+FROM users
+WHERE active
+"""
+cursor = [1, 1]
+expect = """
+SELECT id, name, email FROM users
+WHERE active
+"""
+par = '4J'
+
+[[rep]]
+goal = "Join the two comment lines into one comment."
+start = """
+// Returns the first match,
+// or None when the list is empty.
+fn first(items: &[Item]) -> Option<&Item> {
+    items.first()
+}
+"""
+cursor = [1, 1]
+expect = """
+// Returns the first match, or None when the list is empty.
+fn first(items: &[Item]) -> Option<&Item> {
+    items.first()
+}
+"""
+par = 'J'
+
+[[rep]]
+goal = "Join the wrapped link back into one piece, with no space in it."
+start = """
+See https://docs.example.com/guides/getting-
+started/install for the full steps.
+Then come back here.
+"""
+cursor = [1, 1]
+expect = """
+See https://docs.example.com/guides/getting-started/install for the full steps.
+Then come back here.
+"""
+par = 'gJ'
+
+[[rep]]
+goal = "Turn the paragraph back into a single line."
+start = """
+Cache the parsed config
+
+Parsing the config file on every
+request showed up in the profile, so
+keep the parsed value in memory and
+reload it only when the file changes.
+
+Refs: 412
+"""
+cursor = [3, 1]
+expect = """
+Cache the parsed config
+
+Parsing the config file on every request showed up in the profile, so keep the parsed value in memory and reload it only when the file changes.
+
+Refs: 412
+"""
+par = 'V ip J'
+
+[[rep]]
+goal = "Put each key and its value on one line."
+start = """
+env = {
+    "HOST":
+        "localhost",
+    "PORT":
+        "8080",
+    "MODE":
+        "dev",
+}
+"""
+cursor = [2, 1]
+expect = """
+env = {
+    "HOST": "localhost",
+    "PORT": "8080",
+    "MODE": "dev",
+}
+"""
+par = 'J j . j .'
+
+[[rep]]
+goal = "Join the condition into one line."
+start = """
+if (user.is_active and
+        user.has_role("admin")):
+    grant(user)
+"""
+cursor = [1, 1]
+expect = """
+if (user.is_active and user.has_role("admin")):
+    grant(user)
+"""
+par = 'J'

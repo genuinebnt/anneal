@@ -1,106 +1,170 @@
 use solution::*;
 
 #[test]
-fn out_of_range() {
+fn remove_everything() {
+    let mut v = vec![5, 6, 7];
+    remove_indices(&mut v, &[2, 1, 0]);
     check!(
-        r#"Push 5, Insert(3, 9), Remove(1)"#,
-        apply(&[Op::Push(5), Op::Insert(3, 9), Op::Remove(1)]),
-        vec![5]
+        r#"v = [5, 6, 7], indices = [2, 1, 0]"#,
+        v,
+        Vec::<i32>::new()
     );
 }
 
 #[test]
-fn insert_at_end() {
+fn all_out_of_range() {
+    let mut v = vec![5, 6];
+    remove_indices(&mut v, &[2, 7, 100]);
+    check!(r#"v = [5, 6], indices = [2, 7, 100]"#, v, vec![5, 6]);
+}
+
+#[test]
+fn empty_vec() {
+    let mut v: Vec<i32> = vec![];
+    remove_indices(&mut v, &[0, 1]);
+    check!(r#"v = [], indices = [0, 1]"#, v, Vec::<i32>::new());
+}
+
+#[test]
+fn first_and_last() {
+    let mut v = vec![1, 2, 3, 4, 5];
+    remove_indices(&mut v, &[4, 0]);
+    check!(r#"v = [1, 2, 3, 4, 5], indices = [4, 0]"#, v, vec![2, 3, 4]);
+}
+
+#[test]
+fn many_repeats() {
+    let mut v = vec![1, 2, 3];
+    remove_indices(&mut v, &[1, 1, 1, 1]);
+    check!(r#"v = [1, 2, 3], indices = [1, 1, 1, 1]"#, v, vec![1, 3]);
+}
+
+#[test]
+fn huge_index() {
+    let mut v = vec![1, 2];
+    remove_indices(&mut v, &[18446744073709551615]);
     check!(
-        r#"Push 1, Insert(1, 2), Remove(0)"#,
-        apply(&[Op::Push(1), Op::Insert(1, 2), Op::Remove(0)]),
-        vec![2]
+        r#"v = [1, 2], indices = [18446744073709551615]"#,
+        v,
+        vec![1, 2]
     );
 }
 
 #[test]
-fn no_ops() {
-    check!(r#"[]"#, apply(&[]), Vec::<i32>::new());
-}
-
-#[test]
-fn remove_on_empty() {
-    check!(r#"Remove(0)"#, apply(&[Op::Remove(0)]), Vec::<i32>::new());
-}
-
-#[test]
-fn remove_last_index() {
+fn unordered_everything() {
+    let mut v: Vec<i32> = vec![1, 2, 3, 4];
+    let removed = remove_indices_unordered(&mut v, &[0, 1, 2, 3]);
     check!(
-        r#"Push 1, Push 2, Remove(1)"#,
-        apply(&[Op::Push(1), Op::Push(2), Op::Remove(1)]),
-        vec![1]
+        r#"v = [1, 2, 3, 4], indices = [0, 1, 2, 3]"#,
+        (removed, v),
+        (vec![4, 3, 2, 1], Vec::<i32>::new())
     );
 }
 
 #[test]
-fn insert_middle() {
+fn unordered_repeats_and_out_of_range() {
+    let mut v: Vec<i32> = vec![1, 2, 3, 4, 5];
+    let removed = remove_indices_unordered(&mut v, &[1, 1, 9, 4]);
     check!(
-        r#"Push 1, Push 3, Insert(1, 2)"#,
-        apply(&[Op::Push(1), Op::Push(3), Op::Insert(1, 2)]),
-        vec![1, 2, 3]
+        r#"v = [1, 2, 3, 4, 5], indices = [1, 1, 9, 4]"#,
+        (removed, v),
+        (vec![5, 2], vec![1, 4, 3])
     );
 }
 
 #[test]
-fn extremes() {
+fn unordered_last_two() {
+    let mut v: Vec<i32> = vec![1, 2, 3, 4];
+    let removed = remove_indices_unordered(&mut v, &[3, 2]);
     check!(
-        r#"Push i32::MIN, Push i32::MAX, Insert(0, 0)"#,
-        apply(&[Op::Push(i32::MIN), Op::Push(i32::MAX), Op::Insert(0, 0)]),
-        vec![0, i32::MIN, i32::MAX]
+        r#"v = [1, 2, 3, 4], indices = [3, 2]"#,
+        (removed, v),
+        (vec![4, 3], vec![1, 2])
     );
 }
 
 #[test]
-fn pop_until_empty_then_more() {
+fn unordered_nothing() {
+    let mut v: Vec<i32> = vec![1, 2];
+    let removed = remove_indices_unordered(&mut v, &[5]);
     check!(
-        r#"Push 1, Pop, Pop, Push 2"#,
-        apply(&[Op::Push(1), Op::Pop, Op::Pop, Op::Push(2)]),
-        vec![2]
+        r#"v = [1, 2], indices = [5]"#,
+        (removed, v),
+        (Vec::<i32>::new(), vec![1, 2])
+    );
+}
+
+#[test]
+fn strings() {
+    let words = vec![
+        "a".to_string(),
+        "b".to_string(),
+        "c".to_string(),
+        "d".to_string(),
+    ];
+    let (mut a, mut b) = (words.clone(), words);
+    remove_indices(&mut a, &[0, 2]);
+    let removed = remove_indices_unordered(&mut b, &[0, 2]);
+    check!(
+        r#"v = ["a", "b", "c", "d"], remove [0, 2] (both ways)"#,
+        (a, b, removed),
+        (
+            ["b", "d"].map(String::from).to_vec(),
+            ["d", "b"].map(String::from).to_vec(),
+            ["c", "a"].map(String::from).to_vec()
+        )
     );
 }
 
 #[test]
 fn random_vs_brute_force() {
-    let mut rng = anneal_prelude::Rng::new(2301);
-    for _ in 0..300 {
-        let n = rng.below(12);
-        let mut ops = Vec::new();
-        let mut want: Vec<i32> = Vec::new();
-        for _ in 0..n {
-            let x = rng.int(-9, 9) as i32;
-            let i = rng.below(5);
-            let op = match rng.below(4) {
-                0 => Op::Push(x),
-                1 => Op::Pop,
-                2 => Op::Insert(i, x),
-                _ => Op::Remove(i),
-            };
-            ops.push(op);
-            want = match op {
-                Op::Push(x) => [&want[..], &[x]].concat(),
-                Op::Pop => want[..want.len().saturating_sub(1)].to_vec(),
-                Op::Insert(i, x) if i <= want.len() => [&want[..i], &[x], &want[i..]].concat(),
-                Op::Remove(i) if i < want.len() => [&want[..i], &want[i + 1..]].concat(),
-                _ => want,
-            };
+    let mut rng = anneal_prelude::Rng::new(7301);
+    for _ in 0..400 {
+        let n = rng.below(10);
+        let v: Vec<i32> = (0..n as i32).collect();
+        let k = rng.below(6);
+        let idx: Vec<usize> = (0..k).map(|_| rng.below(n + 2)).collect();
+        let want: Vec<i32> = v
+            .iter()
+            .copied()
+            .filter(|&x| !idx.contains(&(x as usize)))
+            .collect();
+        let mut sorted: Vec<usize> = idx.iter().copied().filter(|&i| i < n).collect();
+        sorted.sort();
+        sorted.dedup();
+        let mut left = v.clone();
+        let mut removed = Vec::new();
+        for &i in sorted.iter().rev() {
+            let last = left.len() - 1;
+            left.swap(i, last);
+            removed.push(left.pop().unwrap());
         }
-        check!(format!("ops = {ops:?}"), apply(&ops), want);
+        let (mut a, mut b) = (v.clone(), v.clone());
+        remove_indices(&mut a, &idx);
+        let got_removed = remove_indices_unordered(&mut b, &idx);
+        check!(
+            format!("v = {v:?}, indices = {idx:?}"),
+            (a, got_removed, b),
+            (want, removed, left)
+        );
     }
 }
 
 #[test]
-fn scale_200k() {
-    let mut ops: Vec<Op> = (0..200_000).map(Op::Push).collect();
-    ops.extend((0..100_000).map(|_| Op::Pop));
-    let v = apply(&ops);
+fn scale_remove_100k_of_300k() {
+    let mut v: Vec<u64> = (0..900_000).collect();
+    let idx: Vec<usize> = (1..600_000).step_by(2).rev().collect();
+    remove_indices(&mut v, &idx);
     check!(
-        "200000 pushes, then 100000 pops",
-        (v.len(), v[99_999]),
-        (100_000, 99_999)
+        "v = 0..900000, remove the odd indices below 600000 (listed high to low)",
+        (v.len(), v[0], v[299_999], v[300_000]),
+        (600_000, 0, 599_998, 600_000)
+    );
+    let mut w: Vec<u64> = (0..900_000).collect();
+    let removed = remove_indices_unordered(&mut w, &idx);
+    check!(
+        "the same, unordered",
+        (w.len(), removed.len(), removed[0]),
+        (600_000, 300_000, 599_999)
     );
 }

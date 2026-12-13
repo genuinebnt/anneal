@@ -92,7 +92,10 @@ impl Wal {
         if self.broken {
             return Err(KvError::LogUnusable);
         }
-        if let Err(e) = self.file.set_len(0) {
+        // The truncation must be DURABLE before any later append. If the cut were lost in a crash while a later frame was
+        // not, replay would see an old frame where the new log begins and revive a stale value over newer table data: a
+        // state no prefix of the writes explains (found by cb-crash-consistency-fault-fs).
+        if let Err(e) = self.file.set_len(0).and_then(|()| self.file.sync_all()) {
             self.broken = true; // the real length is unknown now
             return Err(e.into());
         }

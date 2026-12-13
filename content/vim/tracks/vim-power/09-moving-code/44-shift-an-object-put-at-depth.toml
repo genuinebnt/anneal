@@ -1,0 +1,196 @@
+id = "vim-power/44"
+title = "Shift an object, put at depth"
+kind = "learn"
+new_keys = [">ap", ">i{", "<i{", ":>", ":<", "]p", "[p"]
+guided = 2
+why = """
+`>` and `<` take any object: `>ap` shifts a paragraph, `>i{` the inside of a brace pair (the braces stay), `<i{` takes a level off.
+The Ex forms `:>` and `:<` take a range or a `:g`, so `:g/^case/>` shifts every matching line with nothing selected. `]p` puts
+a line like `p` but first sets its indent to the line you put it under, and `[p` puts it above with that line's indent: use them
+whenever the copy lands at a different depth.
+"""
+config_note = "In your config `]p`, `[p`, `]P` and `[P` are yanky.nvim's \"Put Indented\" keys: the same job, with a history on `Space p`."
+
+[[rep]]
+goal = "Nest the three steps under `Configure`: indent them as one block, two spaces."
+start = """
+- Install
+- Configure
+
+1. copy `config.sample.toml` to `config.toml`
+2. set the database path
+3. restart the service
+
+- Run
+"""
+cursor = [4, 1]
+expect = """
+- Install
+- Configure
+
+  1. copy `config.sample.toml` to `config.toml`
+  2. set the database path
+  3. restart the service
+
+- Run
+"""
+par = ': "setl sw=2 et" <CR> >ap'
+
+[[rep]]
+goal = "Indent the body of `render`, the lines between its braces, one level (4 spaces)."
+start = """
+export function render(rows: Row[]): string {
+const lines: string[] = [];
+for (const r of rows) {
+    lines.push(`${r.id}: ${r.name}`);
+}
+return lines.join(", ");
+}
+
+export const VERSION = "1";
+"""
+cursor = [2, 1]
+expect = """
+export function render(rows: Row[]): string {
+    const lines: string[] = [];
+    for (const r of rows) {
+        lines.push(`${r.id}: ${r.name}`);
+    }
+    return lines.join(", ");
+}
+
+export const VERSION = "1";
+"""
+par = ': "setl sw=4 et" <CR> >i{'
+
+[[rep]]
+goal = "Take one level of indent off the lines inside the `else` braces."
+start = """
+int clamp(int v, int lo, int hi) {
+	if (v < lo) {
+		return lo;
+	} else {
+			if (v > hi) {
+				return hi;
+			}
+			return v;
+	}
+}
+"""
+cursor = [5, 1]
+expect = """
+int clamp(int v, int lo, int hi) {
+	if (v < lo) {
+		return lo;
+	} else {
+		if (v > hi) {
+			return hi;
+		}
+		return v;
+	}
+}
+"""
+par = '<i{'
+
+[[rep]]
+goal = "Indent every `case` line one level (4 spaces), without selecting anything."
+start = """
+switch (op) {
+case '+': return a + b;
+case '-': return a - b;
+case '*': return a * b;
+case '/': return b ? a / b : 0;
+}
+"""
+cursor = [1, 1]
+expect = """
+switch (op) {
+    case '+': return a + b;
+    case '-': return a - b;
+    case '*': return a * b;
+    case '/': return b ? a / b : 0;
+}
+"""
+par = ': "setl sw=4 et" <CR> : "g/^case/>" <CR>'
+
+[[rep]]
+goal = "Take one level of indent off every `AND` line."
+start = """
+SELECT id, name
+FROM users
+WHERE active = 1
+		AND team_id = 7
+		AND created_at > '2026-01-01'
+		AND name LIKE 'a%'
+ORDER BY name;
+"""
+cursor = [1, 1]
+expect = """
+SELECT id, name
+FROM users
+WHERE active = 1
+	AND team_id = 7
+	AND created_at > '2026-01-01'
+	AND name LIKE 'a%'
+ORDER BY name;
+"""
+par = ': "g/^\\s*AND/<" <CR>'
+
+[[rep]]
+goal = "Copy the `stats.incr` line into `ping`, directly below `client.send`, at that line's depth."
+start = """
+def connect(url):
+    stats.incr("calls")
+    return Client(url)
+
+def ping(client):
+    if client.ok:
+        client.send("ping")
+        return True
+    return False
+"""
+cursor = [2, 1]
+expect = """
+def connect(url):
+    stats.incr("calls")
+    return Client(url)
+
+def ping(client):
+    if client.ok:
+        client.send("ping")
+        stats.incr("calls")
+        return True
+    return False
+"""
+par = ': "setl et" <CR> yy 5j ]p'
+
+[[rep]]
+goal = "Copy the two `log::` lines into `restart`'s `if` block, above `stop();`."
+start = """
+fn start(cfg: &Config) {
+    log::info!("starting");
+    log::debug!("{cfg:?}");
+}
+
+fn restart(cfg: &Config) {
+    if cfg.dirty {
+        stop();
+    }
+}
+"""
+cursor = [2, 1]
+expect = """
+fn start(cfg: &Config) {
+    log::info!("starting");
+    log::debug!("{cfg:?}");
+}
+
+fn restart(cfg: &Config) {
+    if cfg.dirty {
+        log::info!("starting");
+        log::debug!("{cfg:?}");
+        stop();
+    }
+}
+"""
+par = ': "setl sw=4 et" <CR> yj 6j [p'

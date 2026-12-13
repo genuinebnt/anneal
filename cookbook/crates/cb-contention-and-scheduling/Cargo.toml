@@ -1,0 +1,12 @@
+[package]
+name = "cb-contention-and-scheduling"
+version = "0.1.0"
+edition = "2021"
+description = "Contention and scheduling measured: thread-local counters that flush in batches, a shared-queue pool against a work-stealing pool, an async executor starved by a blocking task and repaired two ways, and a queueing simulation of head-of-line blocking and backpressure."
+publish = false
+
+[lib]
+name = "contention_lab"
+
+[dependencies]
+cb-perf-measure = { path = "../cb-perf-measure" }

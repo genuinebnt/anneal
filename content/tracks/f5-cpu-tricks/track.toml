@@ -19,3 +19,8 @@ band = "medium"
 slug = "roaring"
 name = "Scan eight bytes at a time"
 band = "hard"
+
+[[stages]]
+slug = "cache-and-simd"
+name = "Cache and SIMD"
+band = "hard"

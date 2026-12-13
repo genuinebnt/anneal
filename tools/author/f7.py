@@ -388,6 +388,183 @@ P.append(dict(
     related=["F5", "F7", "F4"],
 ))
 
+# ---------------------------------------------------------------- fix: unbuffered output (graded by write calls)
+
+REPORT_HEAD = """
+use std::io::{self, BufWriter, Write};
+
+/// One line of the report.
+pub struct Row<'a> {
+    pub id: u32,
+    pub name: &'a str,
+    pub score: f64,
+}
+"""
+
+
+def report_source(body, imports=""):
+    return REPORT_HEAD.replace("use std::io::{self, BufWriter, Write};", imports or "use std::io::{self, Write};") + """
+/// Writes one line `id,name,score` per row, with the score to two decimals and no quoting or escaping.
+pub fn write_report<W: Write>(mut out: W, rows: &[Row]) -> io::Result<()> {
+""" + body + "}\n"
+
+
+REPORT_LOOP = """    for r in rows {
+        write!(out, "{}", r.id)?;
+        out.write_all(b",")?;
+        out.write_all(r.name.as_bytes())?;
+        out.write_all(b",")?;
+        write!(out, "{:.2}", r.score)?;
+        out.write_all(b"\\n")?;
+    }
+"""
+
+REPORT_STARTER = report_source(REPORT_LOOP + "    Ok(())\n")
+
+
+def report_solution(wrap="BufWriter::new(out)", end="    out.flush()\n", imports="use std::io::{self, BufWriter, Write};"):
+    return report_source("    let mut out = " + wrap + ";\n" + REPORT_LOOP + end, imports=imports)
+
+
+REPORT_SOLUTION = report_solution()
+
+REPORT_TEST_HEAD = """
+use std::io::{self, Write};
+
+/// Records how many times `write` was called and what was written: each call to the inner writer is a system call
+/// when the writer is a file or a socket.
+#[derive(Default)]
+struct Counting {
+    calls: usize,
+    bytes: Vec<u8>,
+}
+impl Write for Counting {
+    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+        self.calls += 1;
+        self.bytes.extend_from_slice(buf);
+        Ok(buf.len())
+    }
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
+    }
+}
+
+/// A writer that fails once `limit` bytes have been accepted.
+struct FailAfter {
+    limit: usize,
+    taken: usize,
+}
+impl Write for FailAfter {
+    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+        if self.taken + buf.len() > self.limit {
+            return Err(io::Error::new(io::ErrorKind::Other, "disk full"));
+        }
+        self.taken += buf.len();
+        Ok(buf.len())
+    }
+    fn flush(&mut self) -> io::Result<()> {
+        if self.taken > self.limit {
+            return Err(io::Error::new(io::ErrorKind::Other, "disk full"));
+        }
+        Ok(())
+    }
+}
+
+#[allow(dead_code)]
+fn expected(rows: &[Row]) -> String {
+    rows.iter().map(|r| format!("{},{},{:.2}\n", r.id, r.name, r.score)).collect()
+}
+
+#[allow(dead_code)]
+fn rows(n: u32) -> Vec<Row<'static>> {
+    (0..n).map(|i| Row { id: i, name: ["ada", "grace", "edsger", "barbara"][i as usize % 4], score: i as f64 * 0.37 }).collect()
+}
+"""
+
+REPORT_RANDOM = """
+#[test]
+fn random_reports_are_byte_identical() {
+    let mut rng = anneal_prelude::Rng::new(7404);
+    let names = ["", "a", "ada lovelace", "x,y", "Zoë", "名前"];
+    for _ in 0..200 {
+        let n = rng.int(0, 40) as usize;
+        let data: Vec<(u32, &str, f64)> = (0..n).map(|_| (rng.int(0, 1_000_000) as u32, *rng.pick(&names), rng.int(-5000, 5000) as f64 / 7.0)).collect();
+        let rs: Vec<Row> = data.iter().map(|&(id, name, score)| Row { id, name, score }).collect();
+        let mut sink = Counting::default();
+        write_report(&mut sink, &rs).unwrap();
+        check!(format!("{n} random rows"), String::from_utf8(sink.bytes).unwrap(), expected(&rs));
+    }
+}
+"""
+
+P.append(dict(
+    slug="fix-unbuffered-report", title="Fix: a report that makes a system call per field", mode="fix", level="easy", stage="output",
+    tags=["BufWriter", "write!", "system calls", "flush", "io::Result", "Write trait"],
+    teaches=["Writing to a file or socket is a system call per `write`, and `write!` and `write_all` on the raw handle make one per piece.",
+             "`BufWriter` collects small writes and sends them in 8 KiB blocks: 1,000 times fewer calls for the same bytes.",
+             "Dropping a `BufWriter` flushes but throws the error away, so call `flush` and return its result.",
+             "A counting writer in a test turns \"fewer system calls\" into a number you can assert."],
+    statement="""
+        `write_report` writes one line `id,name,score` per row to any `Write`. It is correct, but it hands the writer
+        five small pieces per row. To a file or a socket that is five system calls per row, and a hundred thousand
+        rows take longer in the kernel than in your code.
+
+        Make the number of `write` calls to the underlying writer at most one per 4 KiB written, plus two. Do not
+        change the bytes. If the writer fails, the function must return that error, even when the whole report fits
+        in the buffer and the failure only shows when it is flushed.
+    """,
+    examples=[("10,000 rows (about 200 KB)", "at most 52 write calls"), ("a writer that fails after 100 bytes, 3 rows", "Err")],
+    constraints=["std only", "the signature stays generic over W: Write", "output is UTF-8, names are written as they are"],
+    starter=REPORT_STARTER,
+    solution=REPORT_SOLUTION,
+    rules=dict(lines=6),
+    visible=[
+        REPORT_TEST_HEAD,
+        T("small_report_bytes", "two rows", "String::from_utf8(sink.bytes).unwrap()", "\"1,ada,0.50\\n2,grace,10.00\\n\"",
+          setup="let mut sink = Counting::default();\nwrite_report(&mut sink, &[Row { id: 1, name: \"ada\", score: 0.5 }, Row { id: 2, name: \"grace\", score: 10.0 }]).unwrap();"),
+        T("empty_report_writes_nothing", "no rows", "(sink.calls, sink.bytes.len())", "(0, 0)", setup="let mut sink = Counting::default();\nwrite_report(&mut sink, &[]).unwrap();"),
+        T("a_small_report_is_one_write", "100 rows, about 2 KB", "sink.calls", "1", setup="let mut sink = Counting::default();\nwrite_report(&mut sink, &rows(100)).unwrap();"),
+        T("a_big_report_is_few_writes", "10,000 rows: calls <= bytes / 4096 + 2", "sink.calls <= sink.bytes.len() / 4096 + 2", "true",
+          setup="let mut sink = Counting::default();\nwrite_report(&mut sink, &rows(10_000)).unwrap();"),
+        T("the_bytes_are_the_same_when_big", "10,000 rows", "String::from_utf8(sink.bytes).unwrap() == expected(&r)", "true",
+          setup="let r = rows(10_000);\nlet mut sink = Counting::default();\nwrite_report(&mut sink, &r).unwrap();"),
+        T("a_failing_writer_is_an_error", "a writer that fails after 100 bytes, 1,000 rows", "r.is_err()", "true",
+          setup="let r = write_report(FailAfter { limit: 100, taken: 0 }, &rows(1000));"),
+    ],
+    hidden=[
+        REPORT_TEST_HEAD,
+        T("an_error_that_only_shows_at_the_end_is_returned", "a writer that fails after 10 bytes, 2 rows (24 bytes in all)", "r.is_err()", "true",
+          setup="let r = write_report(FailAfter { limit: 10, taken: 0 }, &rows(2));"),
+        T("a_writer_with_room_succeeds", "a writer with room for everything", "r.is_ok()", "true", setup="let r = write_report(FailAfter { limit: 1 << 20, taken: 0 }, &rows(100));"),
+        T("a_vec_works_as_the_writer", "&mut Vec<u8>", "String::from_utf8(v).unwrap()", "expected(&r)", setup="let r = rows(50);\nlet mut v = Vec::new();\nwrite_report(&mut v, &r).unwrap();"),
+        T("a_huge_name_passes_through", "one name of 100,000 bytes", "(sink.bytes.len(), sink.calls <= 100_000 / 4096 + 2)", "(100_000 + 12, true)",
+          setup="let long = \"n\".repeat(100_000);\nlet mut sink = Counting::default();\nwrite_report(&mut sink, &[Row { id: 12345, name: &long, score: 1.5 }]).unwrap();"),
+        T("names_are_not_quoted", "a name with a comma and a newline", "String::from_utf8(sink.bytes).unwrap()", "\"7,a,b\\nc,0.00\\n\"",
+          setup="let mut sink = Counting::default();\nwrite_report(&mut sink, &[Row { id: 7, name: \"a,b\\nc\", score: 0.0 }]).unwrap();"),
+        T("score_rounding_matches_format", "0.005, 1.005, -0.0, NaN, infinity", "String::from_utf8(sink.bytes).unwrap() == expected(&r)", "true",
+          setup="let r = [0.005, 1.005, -0.0, f64::NAN, f64::INFINITY].map(|score| Row { id: 1, name: \"x\", score });\nlet mut sink = Counting::default();\nwrite_report(&mut sink, &r).unwrap();"),
+        T("u32_max_id", "id = u32::MAX", "String::from_utf8(sink.bytes).unwrap()", "\"4294967295,m,2.50\\n\"",
+          setup="let mut sink = Counting::default();\nwrite_report(&mut sink, &[Row { id: u32::MAX, name: \"m\", score: 2.5 }]).unwrap();"),
+        T("a_medium_report_is_a_handful_of_writes", "1,000 rows (about 20 KB)", "sink.calls <= sink.bytes.len() / 4096 + 2", "true",
+          setup="let mut sink = Counting::default();\nwrite_report(&mut sink, &rows(1000)).unwrap();"),
+        REPORT_RANDOM,
+    ],
+    hints=[("approach", "Each `write!` and `write_all` on the raw writer is a separate call. Put a buffer in front of the writer so many small writes become one large one."),
+           ("rust", "`let mut out = BufWriter::new(out);` shadows the parameter. At the end `out.flush()` returns the `io::Result` the function must return."),
+           ("edge case", "`BufWriter`'s `Drop` flushes and ignores errors, so a report smaller than the buffer would report success on a full disk. `LineWriter` flushes at every newline, which is the same one call per row.")],
+    notes=("""A `File` or `TcpStream` turns every `write` into a system call, which costs about a microsecond with the kernel entry and exit, many times the cost of formatting a field. `BufWriter` keeps 8 KiB in user space and writes it in one call, so 200 KB takes 25 calls instead of 50,000. `strace -c` shows the count.
+
+The error is the subtle part. With a buffer, a failure no longer happens at the `write!` that caused it. It happens at a later flush, maybe the last one, and `Drop` hides it. Return the result of `flush`.""", "O(bytes)", "O(1), an 8 KiB buffer"),
+    follow_up="The consumer needs each line as soon as it is written. What do you do about the buffer, and what does it cost?",
+    source="std::io::BufWriter, `strace -c`, ripgrep's output handling",
+    related=["F1", "S9"],
+    wrong=dict(
+        buffer_of_sixteen_bytes=report_solution(wrap="BufWriter::with_capacity(16, out)"),
+        flushes_every_line=report_solution(wrap="std::io::LineWriter::new(out)", imports="use std::io::{self, Write};"),
+        drops_the_flush_error=report_solution(end="    let _ = out.flush();\n    Ok(())\n"),
+    ),
+))
+
 STAGES = [("output", "Output", "easy"), ("encodings", "Encodings", "medium")]
 
 if __name__ == "__main__":

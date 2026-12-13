@@ -1,0 +1,3 @@
+id = "11"
+title = 'Registers in depth'
+summary = 'Maths with `Ctrl-r =`, registers as text with `:put`, swaps with Visual `p`, and the numbered registers.'

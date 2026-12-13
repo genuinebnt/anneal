@@ -815,10 +815,21 @@ mod tests {
         assert!(cat.lessons().all(|(_, _, l)| l.reps.iter().all(|r| !r.keys.is_empty())));
         // the generated practice levels: a phase, the lessons that open them, and a drill and source on every rep
         for (t, _, l) in cat.lessons().filter(|(t, _, _)| t.kind == "practice") {
-            assert_eq!(t.practice_for.as_deref(), Some("vim-basics"), "{}", t.id);
+            let teaches = if t.id == "power-jungle" { "vim-power" } else { "vim-basics" };
+            assert_eq!(t.practice_for.as_deref(), Some(teaches), "{}", t.id);
             assert!(l.phase.is_some() && !l.requires.is_empty() && !l.drills.is_empty() && l.seed.is_some(), "{}", l.id);
             assert!(l.reps.iter().all(|r| r.drill.is_some() && r.source.is_some()), "{}", l.id);
         }
+    }
+
+    #[test]
+    fn counts_are_taught_by_the_lesson_the_repeat_limit_waits_for() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let mut issues = Vec::new();
+        let cat = load(&root, &mut issues);
+        // crates/api/src/vim.rs, COUNTS_LESSON
+        let (_, _, l) = cat.lesson("vim-basics/07").expect("the counts lesson");
+        assert!(l.new_keys.iter().any(|k| k == "{n}j"), "vim-basics/07 should teach counts, it teaches {:?}", l.new_keys);
     }
 
     #[test]

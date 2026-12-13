@@ -271,3 +271,58 @@ pub(crate) fn write_atomic(path: &Path, bytes: &[u8], io: &IoHook) -> io::Result
     fs::rename(&tmp, path)?; // readers see the old file or the complete new one, never a torn mix
     sync_dir(path, io)
 }
+
+#[cfg(test)]
+mod hostile_tests {
+    use super::*;
+    use std::collections::VecDeque;
+    use std::panic::catch_unwind;
+
+    fn sample() -> Vec<u8> {
+        let mut map = BTreeMap::new();
+        map.insert(b"s".to_vec(), Value::Str(b"hello".to_vec()));
+        map.insert(b"l".to_vec(), Value::List(VecDeque::from([b"a".to_vec(), b"b".to_vec()])));
+        map.insert(b"h".to_vec(), Value::Hash(BTreeMap::from([(b"f".to_vec(), b"v".to_vec())])));
+        map.insert(b"t".to_vec(), Value::Set(BTreeSet::from([b"m".to_vec(), b"n".to_vec()])));
+        let mut z = ZSet::default();
+        z.add(&b"x".to_vec(), 1.5);
+        z.add(&b"y".to_vec(), -2.0);
+        map.insert(b"z".to_vec(), Value::ZSet(z));
+        let exp = HashMap::from([(b"s".to_vec(), 12345u64)]);
+        rdb_encode(&Snapshot { map, exp })
+    }
+
+    /// The checksum stops accidents. A hostile or buggy writer can produce a file that passes it, so the decoder must also
+    /// survive bytes that change structure (counts, lengths, types) with a CORRECT checksum: error or a snapshot, never a panic.
+    #[test]
+    fn bytes_that_pass_the_checksum_never_panic_the_decoder() {
+        let good = sample();
+        assert!(rdb_decode(&good).is_ok());
+        let mut x = 0x9E37_79B9_7F4A_7C15u64;
+        let mut next = move || {
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            x
+        };
+        let (mut ok, mut err) = (0, 0);
+        for _ in 0..30_000 {
+            let mut b = good.clone();
+            let body = b.len() - 4;
+            for _ in 0..1 + next() % 3 {
+                let at = (next() as usize) % body;
+                b[at] = next() as u8;
+            }
+            let cut = if next() % 4 == 0 { body - (next() as usize) % body.min(40) } else { body };
+            b.truncate(cut);
+            let crc = crc32(&b).to_le_bytes();
+            b.extend(crc);
+            match catch_unwind(|| rdb_decode(&b).is_ok()) {
+                Ok(true) => ok += 1,
+                Ok(false) => err += 1,
+                Err(_) => panic!("decoder panicked on {b:?}"),
+            }
+        }
+        assert!(err > 1000, "ok {ok}, err {err}");
+    }
+}

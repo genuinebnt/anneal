@@ -1,0 +1,13 @@
+[package]
+name = "cb-cow-btree"
+version = "0.1.0"
+edition = "2024"
+description = "A copy-on-write B+tree in the LMDB/redb style: no log, two alternating meta pages as the atomic commit, snapshot readers that never block the writer, a persistent freelist with reader-aware page reuse, and a crash tester (std only)."
+publish = false
+
+[lib]
+name = "cow_btree"
+
+[package.metadata.cookbook]
+example = "cow_btree"
+chapter = "database"

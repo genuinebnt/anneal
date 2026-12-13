@@ -1,0 +1,12 @@
+[package]
+name = "cb-layout-and-zero-copy"
+version = "0.1.0"
+edition = "2021"
+description = "How data is laid out and how it is read without copying: repr and niches, array-of-structs against struct-of-arrays, a small-string type, owning against borrowing parsers, safe casts of bytes to records, and UTF-8 validation."
+publish = false
+
+[lib]
+name = "layout_zero_copy"
+
+[dependencies]
+cb-perf-measure = { path = "../cb-perf-measure" }

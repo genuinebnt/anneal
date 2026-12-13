@@ -1,0 +1,77 @@
+title = "Decoding compressed columns at memory speed"
+module = "Databases"
+module_order = 8
+chapter = "Performance engineering for databases"
+chapter_order = 11
+order = 546
+kind = "lesson"
+level = "advanced"
+code = ["crates/cb-dbperf-decode-kernels/src/lib.rs", "crates/cb-dbperf-decode-kernels/src/main.rs", "crates/cb-dbperf-decode-kernels/README.md", "crates/cb-dbperf-decode-kernels/Cargo.toml", "crates/cb-dbperf-decode-kernels/src/delta.rs", "crates/cb-dbperf-decode-kernels/src/dict.rs", "crates/cb-dbperf-decode-kernels/src/horizontal.rs", "crates/cb-dbperf-decode-kernels/src/vertical.rs"]
+lede = "Compression makes a scan read fewer bytes only if decoding keeps up: bit unpacking, delta and dictionary scans, and the layout that lets a compiler vectorize them."
+summary = """
+Generic bit unpacking ran at about 1 billion values a second at every width. Unrolling per width helped only at widths that line up with a word. An interleaved eight-lane layout was 1.6 to 2 times faster at all widths with no intrinsics, and delta decoding in eight independent chains was 3.3 times faster. A dictionary scan compared codes and never decoded strings.
+"""
+
+[[sections]]
+heading = "Why does decoding speed matter?"
+body = """
+A column scan is limited by memory bandwidth, so a column packed to 3 bits a value moves a tenth of the bytes. The saving is real only if the decoder emits values faster than the memory delivers them. At 1 billion values a second a decoder writes 4 GB/s, which is below what one core can read, so the decoder, not memory, would be the limit.
+
+The crate packs 4-byte values at any width from 1 to 32, decodes them several ways, and checks every width against the plain values. The checks cover lengths of 0, 1, 31, 32, 33 and larger, all-ones and all-zero values, and the padded tail of the interleaved layout.
+
+Timings are billions of values a second on a 4-vCPU VM with AVX2, with the packed data in cache unless stated.
+"""
+
+[[sections]]
+heading = "What helps bit unpacking?"
+body = """
+Three decoders. `naive` computes the word, shift and a possible spill into the next word for every value. `unrolled` is a block of 32 values for a width known at compile time, so every shift is a constant. `vertical` stores eight independent lanes interleaved word by word, so one shift extracts the next value of all eight lanes and the compiler turns the lane loop into vector instructions. This is the idea of the FastLanes layout.
+
+| Width | naive | unrolled | vertical |
+| --- | --- | --- | --- |
+| 1 | 1.15 | 4.15 | 5.49 |
+| 4 | 1.09 | 1.49 | 2.04 |
+| 12 | 0.98 | 0.92 | 1.80 |
+| 16 | 1.15 | 3.16 | 2.08 |
+| 24 | 0.90 | 0.75 | 1.58 |
+| 32 | 1.08 | 3.41 | 3.24 |
+
+Unrolling did not help at most widths. Widths 7, 12, 20 and 24 were equal to the generic loop or slower, because the compiler already handles the generic loop. It helped at 1, 16 and 32, where the shifts line up with words and the loop became vector code.
+
+The interleaved layout was the consistent win, at 1.6 to 2 times at every width in between, with no intrinsics. Out of cache, with 128 MiB of output, everything fell to 0.7 to 1.2 billion a second because the writes dominate, and the layout still led by 1.2 to 1.6 times.
+"""
+
+[[sections]]
+heading = "What about frame of reference and delta?"
+body = """
+Frame of reference stores values as small offsets from a base. Adding the base in the same pass as the unpack ran at 1.84 billion values a second against 1.68 for a second loop, a gain of 10 percent for no extra code.
+
+Delta coding stores differences between neighbours, which turns a sorted column into small numbers. Decoding is a prefix sum, and the usual one is a single dependency chain: each value waits for the one before it. It ran at 0.43 billion values a second.
+
+If each value is instead a difference from the one eight places back, there are eight independent chains. Decoding them with an explicit eight-wide step ran at 1.42 billion, 3.3 times faster, and the plain scalar loop already reached 1.12. The price is compression: a difference from eight positions back is usually larger than from the neighbour.
+"""
+
+[[sections]]
+heading = "Can a scan skip decoding?"
+body = """
+A dictionary column stores each distinct string once and a small code per row. For `region = 'x'` the engine can look up the code of `'x'` once and compare integers, never building a string.
+
+With 2 million rows, 64 distinct strings and 6-bit codes, decoding strings and comparing took 6.1 ms. Comparing codes took 2.8 ms. If the string is not in the dictionary, the answer is zero and no scan happens at all. The packed column is 1.4 MiB against 38 MiB of raw strings.
+
+The gain is only 2x because the scan still unpacks all 2 million codes first, and that now dominates. The next step is to compare on the packed words directly, which removes the unpack. That is left to the reader and noted in the crate.
+"""
+
+[[sources]]
+title = "The FastLanes Compression Layout (VLDB 2023)"
+url = "https://vldb.org/pvldb/volumes/16/paper/The%20FastLanes%20Compression%20Layout%3A%20Decoding%20%3E100%20Billion%20Integers%20per%20Second%20with%20Scalar%20Code"
+note = "Found by search; not opened from the environment that wrote this page. The interleaved layout and its scalar-code results."
+
+[[sources]]
+title = "FastLanes reference implementation"
+url = "https://github.com/cwida/FastLanes"
+note = "Found by search; not opened from the environment that wrote this page."
+
+[[sources]]
+title = "Parsing Gigabytes of JSON per Second (Langdale and Lemire)"
+url = "https://arxiv.org/abs/1902.08318"
+note = "Found by search; not opened from the environment that wrote this page. The same branch-free, vector-friendly style applied to parsing."

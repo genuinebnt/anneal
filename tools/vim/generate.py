@@ -696,6 +696,9 @@ def level_toml(lv: dict, reps: list[dict], seed: int) -> str:
         if "files" in r:
             out.append("[rep.files]")
             out += [f"{json.dumps(name)} = {t_multi(text)}" for name, text in sorted(r["files"].items())]
+        if "expect_files" in r:
+            out.append("[rep.expect_files]")
+            out += [f"{json.dumps(name)} = {t_multi(text)}" for name, text in sorted(r["expect_files"].items())]
     text = "\n".join(out) + "\n"
     parsed = tomllib.loads(text)
     assert [x["par"] for x in parsed["rep"]] == [r["par"] for r in reps]

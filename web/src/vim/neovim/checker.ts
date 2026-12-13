@@ -44,7 +44,7 @@ window.vimCheck = {
         return pool.boot;
     },
     async load(rep) {
-        drill ??= createDrill(document.getElementById("host")!, { relative: true, blockArrows: false, blockMouse: false, habits: "strict", freezeOnDone: false }) as NeovimEngine;
+        drill ??= createDrill(document.getElementById("host")!, { relative: true, blockArrows: false, blockMouse: false, limitRepeats: false, habits: "strict", freezeOnDone: false }) as NeovimEngine;
         drill.load(rep);
         await until(() => drill!.settled() && !!drill!.neovim(), 20_000);
     },

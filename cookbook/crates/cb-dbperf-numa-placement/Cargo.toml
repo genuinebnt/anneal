@@ -1,0 +1,12 @@
+[package]
+name = "cb-dbperf-numa-placement"
+version = "0.1.0"
+edition = "2021"
+description = "Placement for a multi-node machine, tested on a one-node VM: topology read from sysfs, a deterministic cost model that schedules morsels over nodes (first touch against partitioned data, naive against local-first with stealing), and a real shared against partitioned against delegated key-update benchmark whose first-touch and routing costs are measurable even without a second node (std only)."
+publish = false
+
+[lib]
+name = "dbperf_numa"
+
+[dependencies]
+cb-perf-measure = { path = "../cb-perf-measure" }

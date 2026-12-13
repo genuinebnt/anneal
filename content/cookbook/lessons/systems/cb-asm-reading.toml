@@ -1,0 +1,313 @@
+title = "Reading assembly: x86-64 and ARM side by side"
+module = "Performance and systems"
+module_order = 7
+chapter = "Measuring and CPU performance"
+chapter_order = 1
+order = 321
+kind = "lesson"
+level = "advanced"
+code = ["crates/cb-asm-reading/src/lib.rs", "crates/cb-asm-reading/src/main.rs", "crates/cb-asm-reading/src/handwritten.rs", "crates/cb-asm-reading/README.md", "crates/cb-asm-reading/Cargo.toml", "crates/cb-asm-reading/snippets/kernels.rs", "crates/cb-asm-reading/tests/lowering.rs"]
+lede = "A method for reading compiler output, then fourteen small functions compiled for x86-64 and AArch64, on Linux, Windows and Apple silicon."
+summary = """
+Most of what separates x86-64 from ARM is a handful of facts: which registers carry arguments, how addresses are formed, which operations take one instruction and which take two, and what a memory ordering costs. This lesson reads each fact from real compiler output for four targets. You will find a function in a listing and tell a branch from a select. You will spot a bounds check. And you will see why one atomic is a plain load on one chip and a special instruction on the other.
+"""
+
+[[sections]]
+heading = "Why read assembly at all?"
+body = """
+Source code says what you asked for. Assembly says what the machine was told to do. When a loop is slow, a check survives that you thought was gone, or a build for another chip behaves differently, only the assembly can settle it.
+
+You do not need to write it. You need to read it well enough to answer three questions: did the compiler do what I assumed, how many instructions does the hot path take, and what changes on the other architecture.
+
+This lesson uses one source file, `snippets/kernels.rs`. It holds fourteen small functions, each chosen to isolate one fact. The crate compiles them with `rustc --emit asm` for four targets. Emitting assembly needs no linker and no way to run the result, so an x86-64 Linux machine produces all four listings.
+
+Nothing here was run on Windows or ARM. The listings are what the compiler wrote. Their speed is a different question, taken up in the next lesson.
+"""
+
+[[sections]]
+heading = "How do you find your function in a listing?"
+body = """
+A raw listing is mostly noise. Directives start with a dot, labels end with a colon, and comments start with `#` on x86 or `//` on ARM. The instructions are the indented lines left over.
+
+The crate's `function` helper does the filtering. It finds the label named after the function and collects lines until the next top-level label. Three details make it work on all four targets.
+
+| Target | Local label | Function ends at | Symbol prefix |
+| --- | --- | --- | --- |
+| Linux, x86-64 and ARM | `.LBB5_2` | `.cfi_endproc` | none |
+| Windows x86-64 | `.LBB5_2` | `.seh_endproc` | none |
+| Apple silicon | `LBB5_2` | next symbol | `_` |
+
+Apple adds an underscore to every symbol and drops the leading dot from local labels. A reader that looks only for `name:` finds nothing there, so the helper tries both spellings.
+
+To read one function by hand, run `cargo run --release -p cb-asm-reading k_cas`. The same tool is `cargo asm`, Compiler Explorer, or `objdump -d` on a built binary. The method is identical: find the label, read down to the return.
+"""
+
+[[sections]]
+heading = "What are the two syntaxes?"
+body = """
+x86 listings here use AT&T syntax: the source comes first and the destination last, and registers carry a `%`. `movq %rsi, %rax` copies `rsi` into `rax`. Intel syntax reverses the order. Tools can print either, and the rustc default is AT&T.
+
+ARM puts the destination first. `add x0, x1, x0` means `x0 = x1 + x0`.
+
+Mnemonic suffixes tell the width on x86: `q` is 64 bits, `l` is 32. ARM names the register instead: `x0` is 64 bits and `w0` is the low 32 bits of the same register.
+
+One structural difference runs through everything else. x86 instructions can read memory directly, as in `addl (%rdi), %eax`. ARM is a load-store design. Memory is touched only by load and store instructions, and everything else works on registers. In practice the two come out close, because x86 splits those combined forms into micro-operations internally.
+"""
+
+[[sections]]
+heading = "Where do the arguments arrive?"
+body = """
+The smallest function is `a + b` on two `u64`.
+
+```compare
+takeaway = "The arithmetic is the same. The registers are not, and that is the calling convention."
+[wrong]
+title = "x86-64"
+code = '''
+; System V (Linux)        ; Windows x64
+leaq (%rdi,%rsi), %rax    leaq (%rcx,%rdx), %rax
+retq                      retq
+'''
+result = "Arguments in rdi, rsi on Linux and rcx, rdx on Windows. The add is done by lea, an address calculation that happens to add."
+[fixed]
+title = "AArch64"
+code = '''
+; Linux and Apple
+add x0, x1, x0
+ret
+'''
+result = "Arguments in x0, x1, result in x0. One real add instruction."
+```
+
+The compiler used `lea` for the x86 add because it takes two inputs and writes a third register without overwriting either. Plain `add` on x86 destroys one of its inputs. ARM has three-operand instructions throughout, so `add` is enough.
+
+This is why reading a listing needs the target's convention. On System V the first six integer arguments go in `rdi, rsi, rdx, rcx, r8, r9`. On Windows x64 the first four go in `rcx, rdx, r8, r9`. On AArch64 the first eight go in `x0` to `x7`. Return values come back in `rax` or `x0`.
+
+Windows has one more rule that shows up in every function that calls another. The caller reserves 32 bytes of **shadow space** on the stack for the callee to spill its register arguments, plus 8 to keep the stack aligned. In the listing it is `subq $40, %rsp` before the call and `addq $40, %rsp` after.
+"""
+
+[[sections]]
+heading = "How does the compiler form an address, and where is the bounds check?"
+body = """
+`v[i]` on a `&[u32]` is the function `k_index_scaled`. A slice arrives as two arguments, a pointer and a length, followed here by the index.
+
+| Step | x86-64 Linux | AArch64 Linux |
+| --- | --- | --- |
+| Compare index with length | `cmpq %rsi, %rdx` | `cmp x2, x1` |
+| Branch to the panic if out of range | `jae .LBB5_2` | `b.hs .LBB5_2` |
+| Load `base + index * 4` | `movl (%rdi,%rdx,4), %eax` | `ldr w0, [x0, x2, lsl #2]` |
+| Return | `retq` | `ret` |
+
+The bounds check is the first two rows. `jae` ("jump if above or equal") and `b.hs` ("branch if higher or same") are the same unsigned comparison. They go to a block at the end of the function that calls `panic_bounds_check`.
+
+Both ISAs scale the index inside the load. The x86 form is `(base, index, scale)`. The ARM form is `[base, index, lsl #2]`. Neither spends an extra instruction on the multiply by four.
+
+On Windows the listing is the same with different registers and the 40-byte frame around it. The panic path is the part you can skip when reading: it sits after the `ret` and runs only when the check fails.
+"""
+
+[[sections]]
+heading = "How does a sum get vectorized?"
+body = """
+`k_sum` adds a slice of `u32` with wrapping arithmetic. At `opt-level=3` the compiler turns the loop into vector code. The listings differ in width and in how much the compiler unrolls.
+
+| Target | Vector instruction | Values per add | Unrolled by | Instructions in the function |
+| --- | --- | --- | --- | --- |
+| x86-64 baseline | `paddd %xmm2, %xmm1` | 4 | 2 | 35 |
+| AArch64 Linux | `add v0.4s, v2.4s, v0.4s` | 4 | 2 | 33 |
+| Apple silicon | `add.4s` | 4 | 4 | 60 |
+
+All three use 128-bit registers. That is the x86-64 baseline, which stops at SSE2 unless you ask for more, and it is the AArch64 baseline, NEON. A build with `-C target-cpu=x86-64-v3` would use 256-bit AVX2 and add eight values per instruction. The `target-cpu` section of the previous lesson measured that at 1.9x on a loop that fits in the cache.
+
+Look for three things in a vectorized loop. The vector add itself. A scalar loop after it, which handles the leftover elements when the length is not a multiple of the vector width. And a horizontal reduction, `addv` on ARM and a short sequence of shuffles and adds on x86, that folds the vector accumulator into one number.
+
+Apple's listing unrolls twice as far, with four accumulators where the others use two, so it is longer. Longer is not slower. It gives a core that can issue several vector adds per cycle independent work to do.
+"""
+
+[[sections]]
+heading = "Branch or select?"
+body = """
+`k_max_branchy` is written with an `if`. `k_clamp` is `x.max(lo).min(hi)`. Neither compiled to a branch.
+
+| ISA | `if a > b { a } else { b }` |
+| --- | --- |
+| x86-64 | `movq %rsi, %rax`, `cmpq %rsi, %rdi`, `cmovgq %rdi, %rax` |
+| AArch64 | `cmp x0, x1`, `csel x0, x0, x1, gt` |
+
+`cmov` and `csel` compute both values and pick one based on the flags. There is no jump to mispredict. A mispredicted branch costs about 15 cycles on current cores, so on data where the comparison is unpredictable, a select wins. When the comparison is predictable, a branch can win, because the CPU then skips the work of the unused side.
+
+The compiler decides this by a cost model, not by your syntax. An `if` is not a branch and a `max` is not a select. The only way to know is to read the listing. If you need one or the other, [Branches and vectorization](/cookbook/p/branches-vectorization) shows how to steer it.
+
+ARM's `csel` takes the condition as a suffix on the instruction, `gt` for greater than. Almost every ARM instruction can carry a condition of this kind. On x86 the condition lives in the mnemonic, `cmovg` and `jae`.
+"""
+
+[[sections]]
+heading = "Which operations take more instructions on one side?"
+body = """
+Three small functions show where the instruction sets differ in what one instruction does.
+
+**A 64-by-64 to 128-bit multiply** (`k_mul_wide`). x86 has one instruction, `mulq`, that leaves the 128-bit product in `rdx:rax`. AArch64 has no instruction with two results. It uses `mul` for the low half and `umulh` for the high half, 4 instructions with the move against 3.
+
+**Population count** (`k_popcount`).
+
+| Target | Instructions | What it does |
+| --- | --- | --- |
+| x86-64 baseline | 20 | The bit-twiddling sum with three masks and a multiply |
+| x86-64 with `x86-64-v2` | 2 | `popcntq %rdi, %rax` and `retq` |
+| AArch64 | 5 | `fmov` to a vector register, `cnt`, `addv`, `fmov` back, `ret` |
+
+The first row is the lesson. A build that does not allow `popcnt` pays 20 instructions where 1 would do. Raising the baseline is a deployment decision: `x86-64-v2` runs on CPUs from about 2009 on. AArch64 has no scalar population count, so it borrows the vector unit to count the bits of each byte and add the bytes.
+
+**Division by a constant** (`k_div_const`, `x / 10`). Neither target divides. Both multiply by a magic number, `3435973837` on x86 and `52429` plus `52428 << 16` on ARM (the same value, built by two instructions because an ARM immediate cannot hold 32 bits), then shift right by 35. A divide instruction costs 20 to 40 cycles. The multiply and shift cost about 4.
+
+That last one is why a `% 10` in a hot loop is cheap and a `% n` with a runtime `n` is not.
+"""
+
+[[sections]]
+heading = "What does a memory ordering cost on each chip?"
+body = """
+This is where the two families differ most, and it is the question the later atomics lessons build on.
+
+x86 has a strong memory model. Loads are not reordered with other loads, and stores are not reordered with other stores. Only a store followed by a load can swap. ARM has a weak model and reorders freely unless told not to. So the same Rust ordering needs different instructions.
+
+| Operation | x86-64 | AArch64 Linux | Apple silicon |
+| --- | --- | --- | --- |
+| `load(Relaxed)` | `mov` | `ldr` | `ldr` |
+| `load(Acquire)` | `mov` | `ldar` | `ldapr` |
+| `store(Release)` | `mov` | `stlr` | `stlr` |
+| `store(SeqCst)` | `xchg` | `stlr` | `stlr` |
+
+Read the second row. On x86 an acquire load is the same instruction as a relaxed load, because the hardware already gives that guarantee. On ARM it is a different instruction, `ldar`, which orders later accesses after it. The Apple compiler used `ldapr`, a weaker and cheaper form that the M-series supports and a baseline AArch64 Linux target does not assume.
+
+The `SeqCst` store is the surprise on x86. A plain `mov` is not enough, because x86 may let a later load pass an earlier store, and sequential consistency forbids it. The compiler uses `xchg`, which carries an implicit full barrier. That is the one place a stronger ordering costs more on the strong-model chip.
+
+The practical rule: code that is correct with `Acquire` and `Release` runs at full speed on x86 even if you wrote the orderings carelessly, and the same code can fail or slow down on ARM. Test atomic code on ARM. See [Atomics and memory ordering](/cookbook/p/atomics-ordering).
+"""
+
+[[sections]]
+heading = "How is a read-modify-write compiled?"
+body = """
+`fetch_add` and `compare_exchange` need an atomic read-modify-write.
+
+```walkthrough
+file = "crates/cb-asm-reading/snippets/kernels.rs"
+[[step]]
+title = "A fetch_add on a u64"
+lines = "66-69"
+text = "Relaxed ordering: only atomicity is requested, so the instruction needs no barrier."
+[[step]]
+title = "A compare_exchange on a u32"
+lines = "71-74"
+text = "AcqRel on success and Acquire on failure. The result is a bool, so the compiler adds a compare and a set."
+```
+
+On x86 the answer is one locked instruction each: `lock xaddq` for the add and `lock cmpxchgl` for the exchange. The `lock` prefix makes it atomic and a full barrier.
+
+ARM has two ways to do it, and which one you get depends on the build.
+
+| Build | `fetch_add` | `compare_exchange` | Instructions |
+| --- | --- | --- | --- |
+| Apple silicon | `ldadd` | `casal` | 2 and 5 |
+| Linux with `+lse` | `ldadd` | `casal` | 2 and 5 |
+| Linux baseline | `bl __aarch64_ldadd8_relax` | `bl __aarch64_cas4_acq_rel` | 8 and 14 |
+| Linux with `-outline-atomics` | not built here | `ldaxr`, `stlxr`, `cbnz` loop | 10 |
+
+LSE (Large System Extensions, ARMv8.1) added single-instruction atomics. Apple silicon always has them. A generic Linux target cannot assume them, so the compiler emits a call to a helper that checks the CPU at start-up and picks `ldadd` or an `ldxr/stxr` loop. That call costs a function frame, which is why the baseline listing is four times longer.
+
+The `ldxr/stxr` loop is the older way. Load exclusive marks the address, store exclusive succeeds only if nothing else wrote it, and the `cbnz` retries. Under contention this loop can retry many times, while `ldadd` completes in one step. On a Graviton or Ampere server, build with `-C target-feature=+lse` if you know the fleet supports it.
+"""
+
+[[sections]]
+heading = "When should you write assembly yourself?"
+body = """
+Almost never. `handwritten.rs` has two `asm!` functions to show the syntax and the cost.
+
+```walkthrough
+file = "crates/cb-asm-reading/src/handwritten.rs"
+[[step]]
+title = "Population count on x86-64, behind a run-time check"
+lines = "12-25"
+text = "Executing `popcnt` on a CPU without it is an illegal instruction, so the function tests for the feature first and falls back."
+[[step]]
+title = "A 128-bit add on AArch64"
+lines = "79-99"
+text = "`adds` sets the carry flag, `adcs` consumes it, `cset` reads it. Everything stays inside one block, which is what makes it sound."
+```
+
+Each version is tested against the portable result on a hundred thousand random inputs, plus the edge values. That test is the point. A block of assembly the compiler cannot see through is a block you must verify yourself.
+
+What `asm!` costs you. The compiler cannot schedule across it, fold constants into it, or inline and simplify it. You must declare every register and flag it touches. A missed clobber produces a program that is wrong only sometimes, in code far from the block.
+
+Use the intrinsic or a library function first. `count_ones` already gives `popcnt` or `cnt`, as the listings above show. Reach for `asm!` only when the compiler produces the wrong instruction and you have listed it, measured it, and can say what the right one is.
+"""
+
+[[sections]]
+heading = "What can go wrong when reading a listing?"
+body = """
+| Mistake | What happens | Fix |
+| --- | --- | --- |
+| Reading debug-build assembly | Hundreds of instructions of spills and calls that the release build removes | Compile with `opt-level=3` |
+| Comparing instruction counts across ISAs | ARM looks longer because it splits what x86 fuses, and the counts do not map to time | Compare structure, not counts |
+| Assuming the baseline | A listing for `x86-64` has no `popcnt` and no AVX; the same code for your CPU does | State `target-cpu` when you share a listing |
+| Reading the panic path as hot | It runs once, at the end | Read from the label to the first return |
+| Trusting a symbol that is not yours | A function inlined away has no label | Mark the function `#[no_mangle]` or `#[inline(never)]` while you inspect it |
+| Generalizing one compiler version | Unrolling, cmov choices and merging change from release to release | Pin the toolchain and treat listings as facts about that version |
+
+The crate's tests follow the last rule. They assert what this compiler did, and they skip a target whose standard library is not installed instead of failing.
+"""
+
+[[sections]]
+heading = "What to try next"
+body = """
+Run `cargo run --release -p cb-asm-reading` and read the listings next to this page. Then change one thing at a time.
+
+1. Change `k_sum` to sum `u64`. Predict the vector width and count, then check.
+2. Change `k_store_seqcst` to `SeqCst` for a load. Is it an `mfence`, an `xchg`, or a plain `mov`?
+3. Add `-C target-cpu=native` to `k_sum` and find the first instruction that did not exist in the baseline listing.
+4. Add a `k_div_var(x, n)` and find the `div` instruction. Count its cycles in the next lesson's tool.
+
+On an M4 Mac, build the crate natively, run `cargo test --release -p cb-asm-reading`, and compare the listings you get from `cargo asm` with the Apple column here. The checklist records which questions need that machine.
+"""
+
+[[connections]]
+kind = "before"
+title = "Measure first: benchmarks, profiles and counters"
+link = "/cookbook/p/cb-perf-measure"
+why = "The tools that turn a listing you read into a time you measure."
+
+[[connections]]
+kind = "before"
+title = "What the compiler does: inlining, checks, dispatch and build flags"
+link = "/cookbook/p/cb-codegen-lab"
+why = "The same assembly checker, applied to inlining, bounds checks and build flags."
+
+[[connections]]
+kind = "returns"
+title = "Branches and vectorization"
+link = "/cookbook/p/branches-vectorization"
+why = "How to steer the compiler toward a branch or a select."
+
+[[connections]]
+kind = "returns"
+title = "Atomics and memory ordering"
+link = "/cookbook/p/atomics-ordering"
+why = "The orderings in the table above, with the reasoning for when each is enough."
+
+[[sources]]
+title = "Arm Architecture Reference Manual for A-profile"
+url = "https://developer.arm.com/documentation/ddi0487/latest"
+note = "The definitive text for `ldar`, `ldapr`, `ldadd`, `casal` and the exclusives. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "Intel 64 and IA-32 Architectures Software Developer's Manual"
+url = "https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html"
+note = "The reference for `lock`, `xchg`, `cmov` and `popcnt`. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "Microsoft: x64 calling convention"
+url = "https://learn.microsoft.com/en-us/cpp/build/x64-calling-convention"
+note = "Shadow space and the four register arguments. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "Procedure Call Standard for the Arm 64-bit Architecture"
+url = "https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst"
+note = "Argument registers x0 to x7 on AArch64. Not opened from the environment that wrote this page."

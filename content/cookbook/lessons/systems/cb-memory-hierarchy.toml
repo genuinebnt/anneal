@@ -1,0 +1,301 @@
+title = "The memory hierarchy: caches, pages, huge pages and sharing"
+module = "Performance and systems"
+module_order = 7
+chapter = "Measuring and CPU performance"
+chapter_order = 1
+order = 323
+kind = "lesson"
+level = "advanced"
+code = ["crates/cb-memory-hierarchy/src/lib.rs", "crates/cb-memory-hierarchy/src/main.rs", "crates/cb-memory-hierarchy/README.md", "crates/cb-memory-hierarchy/Cargo.toml", "crates/cb-memory-hierarchy/src/chase.rs", "crates/cb-memory-hierarchy/src/icache.rs", "crates/cb-memory-hierarchy/src/pages.rs", "crates/cb-memory-hierarchy/src/sharing.rs", "crates/cb-memory-hierarchy/src/sorted.rs", "crates/cb-memory-hierarchy/src/stride.rs", "crates/cb-memory-hierarchy/tests/effects.rs"]
+lede = "Find the cache sizes with no counters, price a page fault and a TLB miss, and see what false sharing and sorted data do to the same code."
+summary = """
+A load can take 1.5 ns or 250 ns, and the source looks the same. This lesson measures the layers in between. A pointer chase finds the cache sizes from the shape of a curve. A stride table shows the line. A first touch costs a thousand times a second touch. Huge pages cut a 16 MiB walk from 16 ns to under 6. Four threads on one cache line ran 36 times slower than on four lines, and sorting made a branch ten times cheaper.
+"""
+
+[[sections]]
+heading = "Why does one load cost anything from 1.5 ns to 250 ns?"
+body = """
+A load is a request to a hierarchy. The core asks the L1 cache. On a miss it asks L2, then L3, then main memory. Each level is larger and slower than the last, and the program cannot see which one answered.
+
+This lesson measures the answer from outside. It uses no counters, so it works on a virtual machine that hides them. Each experiment changes one variable and holds the arithmetic fixed, so the time that moves belongs to the memory system.
+
+| Layer | Question | Experiment |
+| --- | --- | --- |
+| Caches | How big is each level, and how slow? | Pointer-chase ladder |
+| The line | What does a stride cost? | Stride table |
+| The kernel | What does a fresh page cost? | First touch |
+| Translation | How many pages can the core map at once? | Page chase, huge pages |
+| Instructions | What does a large hot code footprint cost? | Function cycle |
+| Coherence | What does sharing a line cost? | Counters per thread |
+
+All numbers come from one 4-core x86-64 cloud VM. The earlier lessons gave the instruments: [Measure first](/cookbook/p/cb-perf-measure), and [Cycles, chains and stalls](/cookbook/p/cb-microarch-lab) for the core itself.
+"""
+
+[[sections]]
+heading = "How do you find the cache sizes without counters?"
+body = """
+Build a ring of nodes, one per 64-byte line, linked in a single random cycle. Walk it: each load's address is the value of the one before. The core cannot overlap the loads or prefetch them, so the time per step is the latency of whichever level holds the ring.
+
+The random cycle must be one cycle. Sattolo's shuffle gives that: swap each element with a strictly earlier one, never itself. A plain shuffle can leave several short cycles, and a walk would circle in a small part of the ring and read a cache that is smaller than it claims. The test follows the cycle and counts the nodes it visits.
+
+Grow the ring and the time per step steps up each time it outgrows a level.
+
+| Ring size | ns per step | Level that answered |
+| --- | --- | --- |
+| 8 to 48 KiB | 1.5 to 1.6 | L1 data cache (48 KiB) |
+| 64 KiB to 1.5 MiB | 4.9 to 6.6 | L2 (2 MiB) |
+| 2 MiB | 17 | L2 starting to overflow |
+| 3 to 6 MiB | 32 to 36 | L3 |
+| 12 to 64 MiB | 87 to 171 | L3, slow and shared |
+| 128 MiB to 1 GiB | 175 to 244 | Main memory |
+
+At 3.8 GHz the L1 answer takes about 6 cycles, L2 about 19, and memory 700 to 900. Reading the first two steps off the table gives 48 KiB and about 2 MiB, which is what the machine reports.
+
+The upper levels are less clean. The machine claims 504 MiB of L3, but the curve reaches memory speed by 100 MiB. The L3 is probably shared with other tenants of the host, and its latency drifted between runs. Believe the curve over the label: it is what your program experiences.
+
+Most programs sit on one of the plateaus. Moving a working set from the L2 plateau to the L1 plateau is a 3x gain. Moving it from memory to L2 is a 40x gain. That is the reason to shrink data.
+"""
+
+[[sections]]
+heading = "What does a stride cost?"
+body = """
+The next table reads one `u32` per step from a 256 MiB array, at index `i * stride`. Every row does the same number of reads. Only the spacing changes.
+
+| Stride (elements) | Bytes apart | ns per read |
+| --- | --- | --- |
+| 1 | 4 | 0.39 |
+| 2 | 8 | 0.63 |
+| 4 | 16 | 0.99 |
+| 8 | 32 | 2.6 |
+| 16 | 64 | 5.0 |
+| 32 | 128 | 7.5 |
+| 64 | 256 | 12.4 |
+
+At stride 1 sixteen reads share each 64-byte line, so one fetch pays for sixteen. At stride 16 each read needs its own line, and the cost per read is 13 times higher with the same number of instructions. The gain flattens after that, where the hardware prefetcher keeps up with a regular pattern and the loop becomes limited by bandwidth.
+
+The lesson is the line, not the stride. Memory moves in lines, and a line you touch once is a line you paid for and mostly threw away. An array of structs that reads one 4-byte field of a 64-byte struct runs at the stride-16 rate. Split the field into its own array and it runs at the stride-1 rate. That is the case for a struct of arrays.
+
+A first version of this table went out to a stride of 4,096 and showed the cost falling again. The index wraps, so a large stride touches fewer lines and the footprint shrinks into the cache. A measurement that improves for the wrong reason is worse than no measurement. The table now stops at 64.
+"""
+
+[[sections]]
+heading = "Why is the first touch of a page a thousand times slower?"
+body = """
+Memory from `mmap` or the allocator is promised, not backed. The kernel gives physical memory when you first touch a page. That is a **page fault**: the core traps to the kernel, which finds a free page, zeroes it, maps it, and returns.
+
+The lab writes one byte in each 4 KiB page twice.
+
+| Pages | First pass, ns per page | Faults counted | Second pass, ns per page |
+| --- | --- | --- | --- |
+| 1,000 | 1,153 | 1,000 | 12.7 |
+| 10,000 | 1,130 | 10,000 | 17.2 |
+| 100,000 | 1,179 | 100,000 | 22.7 |
+
+The kernel's own count confirms it: one fault per page. A fault costs about 1.1 microseconds, and the second touch about 13 to 23 ns. That is 50 to 90 times. The cost per page does not change with the count, so a fault is a fixed price.
+
+This is why `Vec::with_capacity(1 << 30)` is instant and the first loop that fills it is slow. The time was deferred, not saved. It is also why a benchmark must warm its memory first. A first run that includes the faults measures the kernel, and the second measures your code.
+
+Ways to move the cost. `MAP_POPULATE` backs the whole mapping in one call, which is cheaper per page than a fault each. A program with a latency budget touches its buffers at start-up, not on the first request. A server that must never fault can lock its memory with `mlock`.
+"""
+
+[[sections]]
+heading = "What is TLB reach, and what do huge pages fix?"
+body = """
+A program addresses virtual memory. Every access needs the physical address, from a page table in memory. The **TLB** caches recent translations. A TLB entry covers one page. If the program touches more pages than the TLB holds, each access pays a walk of the page table, which can itself miss the cache. In a virtual machine the walk is nested and costs more still.
+
+A **huge page** is 2 MiB. One entry then covers 512 times as much, so the same TLB reaches 1 GiB.
+
+The test is a chase with one node per page, so each step needs a different translation while the cache footprint stays at one line per page.
+
+| Pages | Memory spanned | 4 KiB pages | Huge pages |
+| --- | --- | --- | --- |
+| 64 | 256 KiB | 2.7 ns | 2.8 ns |
+| 1,024 | 4 MiB | 7.4 ns | 5.6 ns |
+| 4,096 | 16 MiB | 14.1 ns | 5.6 ns |
+| 16,384 | 64 MiB | 16.0 ns | 5.6 ns |
+| 262,144 | 1 GiB | 159 ns | 89 ns |
+
+With small pages the cost climbs from 2.7 ns to 16 ns as the pages outgrow the TLB. With huge pages it stays at 5.6 ns, which is the L2 latency. At 1 GiB the data itself no longer fits any cache, but huge pages still cut the time by 44%, because the walk goes away.
+
+On Linux, ask for them with `madvise(MADV_HUGEPAGE)` on a 2 MiB-aligned range. The kernel may refuse. The lab maps 2 MiB extra, aligns the pointer, and checks `AnonHugePages` in `/proc/self/smaps_rollup`. Do the same check in your own code. A program that asks and does not verify may be running on small pages and measuring nothing.
+
+The right use is a large, long-lived, randomly accessed buffer: a hash table, a buffer pool, an index. A sequential scan gains little, because the prefetcher already hides the walks.
+"""
+
+[[sections]]
+heading = "How did the first TLB test give a wrong answer?"
+body = """
+The first version put every node at the same offset inside its page. It measured 80 ns per step at 4,096 pages, for small pages and huge pages alike.
+
+The identical result was the clue. Huge pages remove the TLB cost, so a TLB effect could not be the same under both. The nodes were fighting for cache sets. The L2 picks a set from address bits 6 to 16, and the page number supplies bits 12 and up. Nodes at the same offset in every page land in a few sets, miss for lack of ways, and go to L3. The "TLB cost" was a conflict miss.
+
+The fix is to vary the line offset inside the page so that 2,048 consecutive pages use 2,048 different sets. With that, huge pages ran at 5.6 ns, the L2 latency, and the real TLB cost appeared for small pages.
+
+Two rules follow. When two configurations that should differ give the same wrong number, suspect something the two share. And when an experiment strides by a power of two, think about which cache sets it uses. This is the same trap as the page-aligned arrays that run slowly in real code.
+"""
+
+[[sections]]
+heading = "Is mmap faster than read?"
+body = """
+`mmap` avoids a copy: the file's pages in the page cache appear directly in your address space. `read` copies them into a buffer you supply. It sounds as if `mmap` must win.
+
+The lab sums a 256 MiB file that is already in the page cache.
+
+| Method | Time |
+| --- | --- |
+| `read` into a 1 MiB buffer | 74 ms |
+| `mmap`, faulting on touch | 176 ms |
+| `mmap` with `MAP_POPULATE` | 163 ms |
+
+`read` won by 2.4x. The lab did not split the gap, so the cause is a likely one. The mapping faults in the file's pages as the sum reaches them, and `read` copies in large blocks with no faults.
+
+`mmap` wins in other cases. When you access a large file at random and `read` would need a buffer and a seek each time. When many processes share one file and the page cache is the only copy. When you want the kernel to evict pages for you. Its cost is hidden: faults you cannot see in the source, and a process that stalls on a disk read at any load.
+
+So the question is not which is faster but what the access pattern is. A sequential scan wants `read`, or `read` with a large buffer. A sparse, random, or shared access wants `mmap`. Measure both on the real pattern, with the file cold and warm.
+"""
+
+[[sections]]
+heading = "What does a large code footprint cost?"
+body = """
+Instructions come through their own cache: an L1 instruction cache of 32 to 64 KiB, and behind it a cache of decoded operations. A loop that cycles through more code than fits fetches from L2, and the front end, not the arithmetic, sets the speed.
+
+The lab calls the first N of 1,024 functions in a loop. Each is a different 529-byte block of straight-line code, made from a different constant so that no two share machine code. The order is perfectly predictable, so the branch predictor is not the variable.
+
+| Functions | Code footprint | ns per call |
+| --- | --- | --- |
+| 1 to 16 | 1 to 8 KiB | 8.5 |
+| 64 | 33 KiB | 8.7 |
+| 128 | 66 KiB | 9.7 |
+| 256 | 132 KiB | 11.9 |
+| 512 | 264 KiB | 12.1 |
+| 1,024 | 529 KiB | 19.4 |
+
+The cost is flat to about 64 functions, where the code still fits the 64 KiB L1 instruction cache. It rises as the code spills into L2, and at 529 KiB a call takes 2.3 times as long. The work per call is identical.
+
+This is the real cost of code bloat. Over-inlining, heavy monomorphization and large generic functions all enlarge the hot footprint. A microbenchmark of one function never shows it, because that function fits. The effect appears when the whole program runs. The previous lesson, [What the compiler does](/cookbook/p/cb-codegen-lab), showed the inner-function trick that cut a generic's copies. The tools to fix a footprint are `#[cold]` on error paths, `#[inline(never)]` on large rarely-used helpers, and profile-guided layout that places hot code together.
+"""
+
+[[sections]]
+heading = "What does false sharing cost?"
+body = """
+A cache line is owned by one core at a time for writing. If two threads write different words on one line, the line moves between their caches on every write, though they share no data.
+
+Each thread adds to its own counter with `fetch_add`, 20 million times. Both layouts use the same block of memory and the same code. In one the counters are 8 bytes apart. In the other they are 128 bytes apart. The table shows the wall time per increment of one thread.
+
+| Threads | Same line | Own line | Slowdown in total throughput |
+| --- | --- | --- | --- |
+| 1 | 4.7 ns | 5.0 ns | none |
+| 2 | 53 ns | 4.6 ns | 12x |
+| 3 | 101 ns | 4.7 ns | 21x |
+| 4 | 182 ns | 5.0 ns | 36x |
+
+With one thread there is no difference, which shows the layout alone costs nothing. Each added thread on the shared line makes every thread slower. At four threads each increment takes 36 times longer, and the four threads together do less work than one thread did.
+
+A first version used plain loads and stores and showed no slowdown at all on this VM. The cause is unexplained. The lesson is to test the code you will ship: a shared counter uses an atomic add, and the atomic version shows the effect.
+
+Fix it by giving each hot writer its own line. In Rust, `#[repr(align(64))]` or a wrapper type with 128-byte alignment. Use 128 where a prefetcher fetches pairs of lines, as some Intel cores do, and on Apple silicon, where the line is 128 bytes (both from documentation, not run here). The cost is memory: eight counters become 1 KiB. Pad only what is hot and written by different threads.
+"""
+
+[[sections]]
+heading = "What does sorted data do to a branch?"
+body = """
+The sum of the bytes that are at least 128 is a branch on each element. The same data and the same work run in two orders.
+
+| Version | Random order | Sorted |
+| --- | --- | --- |
+| Branch kept | 3.13 ns | 0.31 ns |
+| Branchless | 0.33 ns | 0.49 ns |
+
+Sorted, the comparison is false for half the array and then true for the rest, a single change, and the predictor is right nearly every time. Random, it is a coin flip and half the elements pay a flush. The branchless version does not care about order. It costs the same either way. One run printed 0.49 for the sorted case, and the others 0.34, so do not read anything into the difference.
+
+This is the bridge to the branch-history table in the previous lesson. There the question was how long a pattern the predictor can learn. Here it is whether your data has a pattern at all. If you sort or group before a hot loop, even a loop with a branch runs at full speed.
+
+The mistake in the opposite direction: sorting to make a branch predictable costs an `O(n log n)` pass. It pays when the same data feeds many loops, or when the loop runs many times. For one pass, write the branchless form instead.
+"""
+
+[[sections]]
+heading = "What about NUMA and other machines?"
+body = """
+On a server with several sockets each socket has its own memory. A thread that reads memory attached to another socket pays a longer latency, often 1.5 to 2 times, and shares less bandwidth. The tools are `numactl --hardware` to see the topology, `numactl --cpunodebind --membind` to place a run, and `perf stat` events for remote accesses.
+
+The cloud VM here has one socket, so none of this was run. Treat it as unverified until it is measured on a two-socket machine.
+
+On Apple silicon the numbers shift. The line is 128 bytes, a page is 16 KiB, and the caches are larger, so every size in the ladder moves, and the false-sharing padding must be 128. The plan lists the M4 runs: the same ladder, the same stride table, and a check of whether `madvise` does anything on macOS.
+"""
+
+[[sections]]
+heading = "When does this go wrong?"
+body = """
+| Mistake | What happens | Fix |
+| --- | --- | --- |
+| Reading the cache sizes off a label | A shared L3 is not yours | Measure the curve |
+| A chase that is not one cycle | It circles in a small part of the ring | Use Sattolo's shuffle and test the cycle |
+| Striding by a power of two without thinking | The nodes crowd a few cache sets | Vary the offsets |
+| A stride so large the index wraps | The footprint shrinks into the cache | Keep touched lines above the cache size |
+| Timing a fresh buffer | The first run includes the page faults | Touch the memory first |
+| Asking for huge pages and not checking | The kernel may refuse | Read `AnonHugePages` |
+| Using `mmap` for a sequential scan | Faults per page cost more than a copy | Measure `read` as well |
+| Padding every counter | Memory grows and caches hold less | Pad only hot, multi-writer data |
+"""
+
+[[sections]]
+heading = "What to try next"
+body = """
+Run `cargo run --release -p cb-memory-hierarchy` and read the eight tables against this page. Then change one thing.
+
+1. Walk the ladder with huge pages. Does the L3 plateau become cleaner?
+2. Change the node size from 64 bytes to 128. Which plateau moves, and why?
+3. Add a software prefetch to the stride loop. Where does it help?
+4. Run the false-sharing table with 8 counters in one line and 2 threads. Does the owner of the line matter?
+5. Run the whole lab on an M4 Mac and compare each table with this page.
+"""
+
+[[connections]]
+kind = "before"
+title = "Cycles, chains and stalls: what a core does with your loop"
+link = "/cookbook/p/cb-microarch-lab"
+why = "The core-bound side of the same questions: latency, store forwarding and branch history."
+
+[[connections]]
+kind = "before"
+title = "What the compiler does: inlining, checks, dispatch and build flags"
+link = "/cookbook/p/cb-codegen-lab"
+why = "How code size grows, and the tools that shrink it."
+
+[[connections]]
+kind = "returns"
+title = "Cache locality"
+link = "/cookbook/p/cache-locality"
+why = "The single-file survey of the access patterns measured here."
+
+[[connections]]
+kind = "returns"
+title = "False sharing"
+link = "/cookbook/p/false-sharing"
+why = "More on padding and the types that use it."
+
+[[connections]]
+kind = "returns"
+title = "Memory-mapped files"
+link = "/cookbook/p/mmap-files"
+why = "When mmap is the right tool, beyond the sequential scan measured here."
+
+[[sources]]
+title = "Ulrich Drepper: What every programmer should know about memory"
+url = "https://people.freedesktop.org/~lennart/drepper/cpumemory.pdf"
+note = "The long reference on caches, TLBs and NUMA. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "Linux kernel documentation: transparent hugepage support"
+url = "https://www.kernel.org/doc/html/latest/admin-guide/mm/transhuge.html"
+note = "`madvise` mode, `AnonHugePages` and when the kernel declines. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "man 2 mmap and man 2 madvise"
+url = "https://man7.org/linux/man-pages/man2/mmap.2.html"
+note = "`MAP_POPULATE`, `MAP_PRIVATE` and the fault behaviour of file mappings. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "Intel 64 and IA-32 Optimization Reference Manual"
+url = "https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html"
+note = "Cache and TLB sizes by core, and the adjacent-line prefetcher. Not opened from the environment that wrote this page."

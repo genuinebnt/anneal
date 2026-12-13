@@ -60,6 +60,17 @@ pub struct Plan {
     order: Option<ColRef>,
 }
 
+impl Plan {
+    /// The estimated number of rows this plan returns (what EXPLAIN prints). Public so that tests can compare it with the truth.
+    pub fn estimated_rows(&self) -> f64 {
+        self.rows
+    }
+    /// The estimated cost of this plan in the cost model's units.
+    pub fn estimated_cost(&self) -> f64 {
+        self.cost
+    }
+}
+
 pub(crate) fn pages(cat: &Catalog, t: usize) -> f64 {
     (cat.tables[t].rows as f64 / PAGE_ROWS).ceil().max(1.0)
 }

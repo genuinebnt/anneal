@@ -19,6 +19,8 @@ export type RepSpec = {
     screen?: boolean;
     /** And on its width: run at the checker's 160 columns too. */
     wide?: boolean;
+    /** Motions the repeat limit leaves alone, because par itself presses them that often. */
+    repeats?: string[];
 };
 
 export type DrillOptions = {
@@ -27,12 +29,14 @@ export type DrillOptions = {
     blockArrows: boolean;
     /** Clicks and a held-down key's repeats are slow habits. */
     blockMouse: boolean;
+    /** A fourth press of one motion within a second is a slow habit. */
+    limitRepeats: boolean;
     /** What a slow habit does: `strict` stops the key; `coach` lets it through and reports it. */
     habits: "strict" | "coach";
     /** Every key typed (not the stopped ones), as it was typed. */
     onKey?: (k: Typed) => void;
     /** A slow habit: stopped (`strict`), or let through and marked (`coach`, `passed`). */
-    onStopped?: (key: string, why: "move" | "repeat" | "mouse", passed: boolean) => void;
+    onStopped?: (key: string, why: "move" | "repeat" | "mouse" | "limit", passed: boolean) => void;
     /** The rep is done. */
     onDone?: () => void;
     /** Anything changed: mode, text, cursor, pending keys. */
@@ -55,6 +59,10 @@ export interface DrillEngine {
     cursor(): [number, number];
     reached(): boolean;
     freeze(on?: boolean): void;
+    /** The rep's Neovim is set up and takes keys. */
+    ready(): boolean;
+    /** Types a key that is not the learner's (the ghost's): not counted and not held to good habits. */
+    feed(key: string): void;
     /** Gives the editor the keyboard. */
     focus(): void;
     destroy(): void;

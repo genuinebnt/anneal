@@ -1,0 +1,259 @@
+title = "What the compiler does: inlining, checks, dispatch and build flags"
+module = "Performance and systems"
+module_order = 7
+chapter = "Measuring and CPU performance"
+chapter_order = 1
+order = 320
+kind = "lesson"
+level = "advanced"
+code = ["crates/cb-codegen-lab/src/lib.rs", "crates/cb-codegen-lab/src/main.rs", "crates/cb-codegen-lab/README.md", "crates/cb-codegen-lab/Cargo.toml", "crates/cb-codegen-lab/snippets/bce.rs", "crates/cb-codegen-lab/snippets/dispatch.rs", "crates/cb-codegen-lab/snippets/inline.rs", "crates/cb-codegen-lab/snippets/mono.rs", "crates/cb-codegen-lab/src/bce.rs", "crates/cb-codegen-lab/src/builds.rs", "crates/cb-codegen-lab/src/dispatch.rs", "crates/cb-codegen-lab/src/inline.rs", "crates/cb-codegen-lab/src/mono.rs"]
+lede = "What inlining, bounds checks, trait objects, generics and build flags really do to the machine code, and how much each is worth."
+summary = """
+Advice about compiler optimizations travels as folklore: remove bounds checks, inline everything, avoid trait objects, turn on LTO. This lesson tests each claim two ways, by reading the assembly and by timing it. A bounds check cost almost nothing, an inline hint changed a serial loop by 12%, and LTO and PGO changed nothing. Data order moved the result 5x, one concrete type 7x, and `target-cpu` 1.9x on the one loop that could use it.
+"""
+
+[[sections]]
+heading = "Why read the assembly and time the code?"
+body = """
+Time says how fast the code ran. It does not say why. Assembly says what the machine was asked to do. It does not say what that cost. Alone, each misleads.
+
+A benchmark that shows no change after you removed a bounds check could mean the check was free, or that your change never reached the compiled code. The assembly tells you which. A test that finds a call in the assembly shows the compiler kept it. It does not show whether the call matters.
+
+So every function in this lab is compiled twice from one source file. Once into the crate, where it is timed and checked against a plain reference. Once alone through `rustc --emit asm`, where the tests read its instructions. The assembly you read is the code that ran.
+
+The instruments are those of the previous lesson, [Measure first](/cookbook/p/cb-perf-measure). Read that one if the words MAD or ablation are new.
+"""
+
+[[sections]]
+heading = "Does a bounds check cost anything?"
+body = """
+Indexing a slice with `v[i]` compares `i` with the length and branches to a panic. The branch is almost never taken, so it is well predicted, and the comparison runs beside other work. One check is close to free.
+
+A check can cost something indirectly. A loop that might panic partway through cannot be reordered freely, and that blocks vectorization. So the question is not "is there a check" but "what does it stop".
+
+Seven functions read a slice. All are summed over 16,384 values that fit in the cache.
+
+| Function | ns per element | Check in the assembly | Vectorized |
+| --- | --- | --- | --- |
+| `v[i]` for `i < n`, with `n` unrelated | 0.043 | yes, once, before the loop | yes |
+| Slice first: `let v = &v[..n]` | 0.050 | no, one slice check | yes |
+| Iterator over `v[..n]` | 0.045 | no, one slice check | yes |
+| `chunks_exact(4)` | 0.044 | no | yes |
+| Gather `v[idx[i]]` | 0.278 | yes, per element | no |
+| Gather with `get_unchecked` | 0.264 | no | no |
+| Gather with `min(last)` first | 0.400 | yes | no |
+
+The first four cost the same. In the first, the compiler sees that the loop must stop at the first bad index, so it tests the last index once and then vectorizes. The check is in the assembly and not in the loop.
+
+In the gather, the index is data. Every element needs its own test, and the loop cannot use plain vector loads. Yet removing the check with `get_unchecked` saved 5%, inside the noise. The loop is limited by loading from random places, not by comparing.
+
+```compare
+takeaway = "Check the table before reaching for `unsafe`. The safe version here was within noise of the unsafe one, and the safe version cannot read out of bounds."
+[wrong]
+title = "Unsafe to remove a check that was free"
+code = '''
+pub unsafe fn gather(v: &[u32], idx: &[u32]) -> u32 {
+    let mut s = 0u32;
+    for &i in idx {
+        s = s.wrapping_add(unsafe { *v.get_unchecked(i as usize) });
+    }
+    s
+}
+'''
+result = "0.264 ns per element, and an index past the end is undefined behaviour."
+[fixed]
+title = "Safe, and nearly as fast"
+code = '''
+pub fn gather(v: &[u32], idx: &[u32]) -> u32 {
+    let mut s = 0u32;
+    for &i in idx {
+        s = s.wrapping_add(v[i as usize]);
+    }
+    s
+}
+'''
+result = "0.278 ns per element, and an index past the end panics with a message."
+```
+
+The clamped version is the surprise. Writing `v[(i as usize).min(last)]` looks like it proves the index is in range. The compiler did not accept it, kept the check, and added an instruction, so it ran 44% slower. You cannot always tell the compiler a fact by writing code that implies it. Read the assembly to find out.
+"""
+
+[[sections]]
+heading = "When does inlining matter?"
+body = """
+A call costs a few cycles. The larger cost is what a call hides. Across a call the compiler cannot keep values in registers, unroll the loop around it, or vectorize it.
+
+The lab calls one tiny helper once per element with three hints.
+
+| Hint | ns per element | Instructions | Calls in the loop |
+| --- | --- | --- | --- |
+| `#[inline(never)]` | 0.877 | 22 | 1 |
+| `#[inline(always)]` | 0.783 | 61 | 0 |
+| No hint | 0.792 | 61 | 0 |
+
+With no hint, the compiler inlined the helper by itself. The result matches `always` exactly, down to the instruction count. `never` cost 12%.
+
+That is small, because the loop is a serial hash. Each step needs the result of the one before, so the CPU waits on that chain, and the call overhead overlaps with the wait. In a loop that can vectorize, the same call would stop the vectorization and cost several times more. The size of an inlining effect depends on what the loop is limited by.
+
+Two rules from the exercise. A hint on an exported (`#[no_mangle]`) function is ignored, because other code may call it through the symbol table. The first version of this test measured nothing for that reason. And `#[inline(never)]` is the one hint the compiler always keeps.
+
+`#[cold]` is a different tool. Mark the function that builds an error message, and the hot function shrinks.
+
+| Form | Instructions in the hot function |
+| --- | --- |
+| Error built inline with `format!` and `panic!` | 26 |
+| Error built in a function marked `#[cold]` | 8 |
+
+The cold version also calls nothing from the formatting machinery in the fast path. That is less code to decode and fewer lines in the instruction cache. Use it for paths that exist only to fail.
+"""
+
+[[sections]]
+heading = "What does a trait object cost?"
+body = """
+A generic function is compiled once per type. A call to it has a known address, so the compiler can inline it and vectorize the loop around it. A trait object keeps one copy of the code. Each call reads a method address from a table and jumps there, and the compiler cannot see through it.
+
+An enum sits between them. All variants are known, so each arm can be inlined, but every value has the size of the largest variant.
+
+The lab sums the area of one million shapes, three kinds, six ways.
+
+| Layout | ns per shape |
+| --- | --- |
+| Generic over one type | 0.37 |
+| `enum`, kinds grouped | 0.97 |
+| `dyn`, one concrete type | 2.78 |
+| `dyn`, kinds grouped | 2.77 |
+| `enum`, kinds in random order | 5.13 |
+| `dyn`, kinds in random order | 6.24 |
+
+The assembly shows the mechanism. The `dyn` loop contains an indirect call, `call *24(%rax)`, which names a memory operand and not a symbol. The generic loop contains no call, and it is vectorized.
+
+The table shows more than that. Going from `dyn` to a generic is a factor of 7.5, because one concrete type lets the compiler vectorize. But the choice between `enum` and `dyn` matters little next to the order of the data. Random kinds cost the enum five times more than grouped kinds. The CPU cannot predict which arm or which method comes next, and each wrong guess costs a pipeline flush.
+
+So sort or group by kind before a hot loop when you can. A trait object whose kinds arrive in a predictable order is fast enough for most programs. The same sum, on the same data, changed by 5x with no change to the code.
+
+^[The test for this table asserts only the direction, with wide margins: random order at least 1.5 times slower than grouped, and `dyn` at least twice as slow as the generic. Exact figures belong to one machine.]
+"""
+
+[[sections]]
+heading = "How much code does a generic function make?"
+body = """
+`fn read<T: AsRef<[u8]>>(data: T)` called with `&str`, `String`, `Vec<u8>`, `[u8; 2]`, `&[u8]` and `Box<[u8]>` is up to six functions in the binary. If the body is large and does not depend on `T`, most of them are waste: more code to compile, to load, and to keep in the instruction cache.
+
+The standard library uses the **inner-function trick**. The generic outer function does only the conversion that depends on `T`. It passes a concrete `&[u8]` to a nested function that is not generic.
+
+```walkthrough
+file = "crates/cb-codegen-lab/snippets/mono.rs"
+[[step]]
+title = "The generic with a big body"
+lines = "6-24"
+text = "Everything runs inside the generic function, so each type gets its own copy of the loop."
+[[step]]
+title = "The trick"
+lines = "26-46"
+text = "The loop moves into a nested `fn inner(b: &[u8])`. The generic function only calls `data.as_ref()` and passes the result in."
+[[step]]
+title = "The attribute that makes it stick"
+lines = "48-69"
+text = "The same code with `#[inline(never)]` on the nested function. Without it, LLVM sees a small caller per type and may inline the body back."
+```
+
+Instruction counts from the assembly:
+
+| Form | Functions | Instructions |
+| --- | --- | --- |
+| Generic with a big body | 4 | 352 |
+| Inner function, no attribute | 6 | 454 |
+| Inner function with `#[inline(never)]` | 5 wrappers plus 1 body | 47 + 86 |
+
+Two surprises. Six types gave only four copies, because LLVM merges functions whose machine code is identical, and `String` and `Vec<u8>` have the same layout. And the trick on its own made the program **larger**, 454 against 352. LLVM inlined the nested function into each wrapper and also kept the shared copy. Only the attribute produced the saving, 133 instructions against 352.
+
+Whether this matters depends on the build. The size comes out of the binary and the compile time, and a library compiled once for many callers gains most. If the function is hot and used with one type, there is nothing to share.
+"""
+
+[[sections]]
+heading = "Which build flags are worth turning on?"
+body = """
+The lab builds a real two-crate project and runs three kernels from the application.
+
+- `mix` is a small function with a loop, in the library, called once per element. It is marked `#[inline(never)]`.
+- `dot` multiplies and adds `u32` slices that fit in the cache.
+- `classify` is a function with skewed branches, taken 90% one way.
+
+| Build | Build time | `mix` | `dot` | `classify` |
+| --- | --- | --- | --- | --- |
+| LTO off | 0.3 s | 15.95 ms | 5.53 ms | 9.34 ms |
+| Thin LTO | 2.3 s | 16.50 ms | 5.57 ms | 9.35 ms |
+| Fat LTO | 2.8 s | 16.80 ms | 5.81 ms | 10.91 ms |
+| `target-cpu = x86-64` | 0.2 s | 16.83 ms | 5.75 ms | 9.80 ms |
+| `target-cpu = x86-64-v3` | 0.2 s | 17.15 ms | **2.98 ms** | 9.79 ms |
+| Profile-guided | 0.3 s | 17.08 ms | 5.89 ms | 9.99 ms |
+
+LTO bought nothing, because the one function that crosses the crate boundary is marked `#[inline(never)]` and the others do enough work per call that the call is lost in it. Profile-guided optimization bought nothing either. The branches in `classify` were skewed, but the compiler's default layout was already good enough here.
+
+`target-cpu` halved `dot`. The baseline x86-64 target has no 32-bit vector multiply, since `pmulld` arrived with SSE4.1, so the compiler emulated it. The `x86-64-v3` level includes AVX2 and produced a direct instruction.
+
+A first version of this test used 32 MB arrays and showed **no** gain at all. The loop was waiting for memory, so faster arithmetic could not help. The final version uses 8,192 elements that stay in the cache. Before you enable a flag, decide what the loop is limited by.
+
+The cost of `target-cpu` is portability. A binary built for `x86-64-v3` fails on a CPU without AVX2, so ship the baseline or detect the CPU at run time, as `cb-simd-intrinsics` does.
+
+PGO has four steps: build instrumented, run on a representative input, merge the profile, rebuild. The merge tool must match the LLVM inside `rustc`. On the first run here it did not, and failed with "raw profile version mismatch". `rustup component add llvm-tools` fixed it.
+"""
+
+[[sections]]
+heading = "When does this go wrong?"
+body = """
+| Symptom | Likely cause | What to do |
+| --- | --- | --- |
+| A hint changed nothing | It was on an exported function, or the compiler already inlined it | Read the assembly for a `call` |
+| A flag gave no speedup | The loop waits for memory or a dependency chain | Find the limit first, with counters or ablation |
+| `get_unchecked` gained under 5% | The loop is bound by loads, not checks | Keep the safe version |
+| A function label is missing from the assembly | LLVM merged identical functions | Make the bodies differ, or search for the merged name |
+| The inner-function trick grew the binary | LLVM inlined the body back | Add `#[inline(never)]` to the inner function |
+| Dispatch cost swings with the data | Branch mispredicts on random kinds | Group or sort by kind |
+| A `target-cpu` binary crashes with an illegal instruction | The CPU lacks the feature | Build for a baseline level, or dispatch at run time |
+| An assembly test fails after a toolchain update | It describes one compiler version | Update the threshold and note the version |
+"""
+
+[[connections]]
+kind = "before"
+title = "Measure first: benchmarks, profiles and counters"
+link = "/cookbook/p/cb-perf-measure"
+why = "The harness, the rank test and the assembly checker this lab is built on."
+
+[[connections]]
+kind = "returns"
+title = "Explicit SIMD with std::arch"
+link = "/cookbook/p/simd-intrinsics"
+why = "When the compiler will not vectorize a loop, write it with intrinsics and check it against a scalar reference."
+
+[[connections]]
+kind = "returns"
+title = "Branches and vectorization"
+link = "/cookbook/p/branches-vectorization"
+why = "More on the branch prediction effect that made random-order dispatch five times slower."
+
+[[connections]]
+kind = "returns"
+title = "Inlining and code generation"
+link = "/cookbook/p/inlining-codegen"
+why = "A single-file survey of the same topics, without the measured tables."
+
+[[sources]]
+title = "The Cargo book: profiles"
+url = "https://doc.rust-lang.org/cargo/reference/profiles.html"
+note = "The settings for `lto`, `codegen-units`, `panic` and `opt-level`. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "The Rust Performance Book: inlining and build configuration"
+url = "https://nnethercote.github.io/perf-book/"
+note = "Practical advice on inline attributes, LTO, PGO and `target-cpu`. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "Rust reference: the inline attribute"
+url = "https://doc.rust-lang.org/reference/attributes/codegen.html"
+note = "What `inline`, `cold` and `no_mangle` promise. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "Rust reference: target features and x86-64 levels"
+url = "https://doc.rust-lang.org/rustc/codegen-options/index.html"
+note = "The `target-cpu` and `profile-generate` options. Not opened from the environment that wrote this page."

@@ -125,7 +125,7 @@ const server = await createServer({
 await server.listen();
 const url = `http://127.0.0.1:${server.httpServer.address().port}/__vimcheck`;
 const browser = await chromium.launch(process.env.E2E_CHROME ? { channel: "chrome" } : {}).catch(() => chromium.launch({ channel: "chrome" }));
-const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+let page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 page.on("pageerror", (e) => console.log("page error:", String(e)));
 if (process.env.DEBUG) { page.on("console", (m) => console.log("console:", m.text())); page.on("requestfailed", (r) => console.log("failed:", r.url(), r.failure()?.errorText)); page.on("response", (r) => r.status() >= 400 && console.log("http", r.status(), r.url())); }
 await page.goto(url);
@@ -136,20 +136,42 @@ const nat = native ? nativeResults() : null;
 const t0 = Date.now();
 const failed = [];
 let compared = 0;
+let started = 0;
+let sinceReload = 0;
+/** A call that never answers fails the rep instead of hanging the run. */
+const within = (p, ms, what) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error(`${what} gave no answer in ${ms / 1000} s`)), ms))]);
+/** A new page (and so a new set of Neovims), keeping the count of the old one. */
+async function reload() {
+    started += await within(page.evaluate(() => window.vimCheck.started()), 5000, "count").catch(() => 0);
+    await page.goto(url);
+    await page.waitForFunction(() => window.vimCheck !== undefined);
+    await page.evaluate(() => window.vimCheck.ready());
+    sinceReload = 0;
+}
+let done = 0;
 for (const rep of reps) {
-    await page.evaluate((r) => window.vimCheck.load({ start: r.start, cursor: r.cursor, expect: r.end.text ?? null, target: r.end.cursor ?? null, fixtures: r.fixtures, checks: r.checks, screen: r.screen, wide: r.wide }), rep);
+    // a page that has made thousands of fresh Neovims slows to a crawl: start a new one every so often
+    if (sinceReload++ >= 500) await reload();
+    if (++done % 500 === 0) console.error(`${done}/${reps.length} reps`);
     const why = [];
     try {
+        await within(page.evaluate((r) => window.vimCheck.load({ start: r.start, cursor: r.cursor, expect: r.end.text ?? null, target: r.end.cursor ?? null, fixtures: r.fixtures, checks: r.checks, screen: r.screen, wide: r.wide }), rep), 60000, "load");
+    } catch (e) {
+        why.push(`error: ${e}`);
+        await reload().catch(() => undefined);
+    }
+    if (!why.length) try {
         for (const k of parKeys(rep.par)) {
             const p = press(k);
             if (p.type) await page.keyboard.type(p.type);
             else await page.keyboard.press(p.press);
         }
-        if (!(await page.evaluate(() => window.vimCheck.settle(3000)))) why.push("Neovim is still waiting for keys");
+        if (!(await within(page.evaluate(() => window.vimCheck.settle(3000)), 30000, "settle"))) why.push("Neovim is still waiting for keys");
     } catch (e) {
         why.push(`error: ${e}`);
+        await reload().catch(() => undefined);
     }
-    const got = why.length ? null : await page.evaluate((w) => window.vimCheck.report(w), Object.keys(rep.checks?.expect_files ?? {}));
+    const got = why.length ? null : await within(page.evaluate((w) => window.vimCheck.report(w), Object.keys(rep.checks?.expect_files ?? {})), 30000, "report").catch((e) => (why.push(`error: ${e}`), null));
     if (got) {
         why.push(...problems(rep, got));
         if (!why.length && !(await page.evaluate(() => window.vimCheck.done()))) why.push("the drill did not say the rep was done");
@@ -170,7 +192,7 @@ for (const rep of reps) {
         console.log(`DIVERGES ${rep.id}\n    par ${rep.par}\n    ${why.join("\n    ")}`);
     }
 }
-const started = await page.evaluate(() => window.vimCheck.started()).catch(() => 0);
+started += await page.evaluate(() => window.vimCheck.started()).catch(() => 0);
 await browser.close();
 await server.close();
 const secs = ((Date.now() - t0) / 1000).toFixed(1);

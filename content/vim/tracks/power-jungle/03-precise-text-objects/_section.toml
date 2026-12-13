@@ -1,0 +1,3 @@
+id = "03"
+title = 'Precise text objects'
+summary = '`ib` `iB` `i<`, where the cursor may be, counts that reach outward, sentences and one argument.'

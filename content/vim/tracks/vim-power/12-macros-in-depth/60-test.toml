@@ -1,0 +1,146 @@
+id = "vim-power/60"
+title = "Test: macros in depth"
+kind = "test"
+new_keys = []
+guided = 0
+why = """
+Every key from this section, no hints. Three stars or more marks the section as done.
+"""
+
+[[rep]]
+goal = "Turn every bullet into a numbered step, `1.` style, however many there are."
+start = """
+Install the toolchain
+- Clone the repository
+- Run the tests
+- Open a pull request
+- Wait for the review
+- Merge when green
+- Delete the branch
+"""
+cursor = [2, 1]
+expect = """
+Install the toolchain
+1. Clone the repository
+1. Run the tests
+1. Open a pull request
+1. Wait for the review
+1. Merge when green
+1. Delete the branch
+"""
+par = 'qaq qa ^ r1 l i "." <Esc> j @a q @a'
+
+[[rep]]
+goal = "Turn every import into a `require`: `import fs from \"fs\";` becomes `const fs = require(\"fs\");`."
+start = """
+import fs from "fs";
+import path from "path";
+import express from "express";
+import helmet from "helmet";
+
+const app = express();
+app.use(helmet());
+"""
+cursor = [1, 1]
+expect = """
+const fs = require("fs");
+const path = require("path");
+const express = require("express");
+const helmet = require("helmet");
+
+const app = express();
+app.use(helmet());
+"""
+par = 'qa cw "const" <Esc> 2w ct" "= require(" <Esc> $ i ")" <Esc> q : "g/^import/norm @a" <CR>'
+
+[[rep]]
+goal = "Turn every flag under `[features]` on."
+start = """
+[features]
+search = false
+export = false
+audit = false
+beta = false
+
+[limits]
+rate = 100
+burst = 20
+"""
+cursor = [2, 1]
+expect = """
+[features]
+search = true
+export = true
+audit = true
+beta = true
+
+[limits]
+rate = 100
+burst = 20
+"""
+par = 'qa f= 2l cw "true" <Esc> q V i p : "norm @a" <CR>'
+
+[[rep]]
+goal = "Line 1 turns parentheses into square brackets. Make it use braces instead, and run it on every line below."
+start = """
+0f(r[f)r]j
+Point(1, 2)
+Size(640, 480)
+Rect(0, 0, 10, 10)
+Color(255, 128, 0)
+Range(1, 99)
+Vec3(1, 0, 0)
+"""
+cursor = [1, 1]
+expect = """
+0f(r{f)r}j
+Point{1, 2}
+Size{640, 480}
+Rect{0, 0, 10, 10}
+Color{255, 128, 0}
+Range{1, 99}
+Vec3{1, 0, 0}
+"""
+par = 'f[ r{ f] r} 0 \"ay$ j 20@a'
+
+[[rep]]
+goal = "Line 1 is a macro that drops the first word of a line. Run it on every line below, and also end each line with ` // done`."
+start = """
+^dw
+let alpha = 1;
+let beta = 2;
+let gamma = 3;
+let delta = 4;
+let theta = 5;
+"""
+cursor = [1, 1]
+expect = """
+^dw
+alpha = 1; // done
+beta = 2; // done
+gamma = 3; // done
+delta = 4; // done
+theta = 5; // done
+"""
+par = '\"ay$ j @a qA A " // done" <Esc> j q 20@a'
+
+[[rep]]
+goal = "The last line is a command that squeezes the file. Run it from the buffer; the line must not stay."
+start = """
+SELECT id, name
+FROM users
+
+WHERE active
+
+ORDER BY name;
+
+g/^$/d
+"""
+cursor = [8, 1]
+expect = """
+SELECT id, name
+FROM users
+WHERE active
+ORDER BY name;
+"""
+par = '\"ayy dd : "@a" <CR>'

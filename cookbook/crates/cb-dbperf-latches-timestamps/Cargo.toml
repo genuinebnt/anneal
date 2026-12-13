@@ -1,0 +1,12 @@
+[package]
+name = "cb-dbperf-latches-timestamps"
+version = "0.1.0"
+edition = "2021"
+description = "Concurrency costs measured: one mutex, per-leaf RwLock and per-leaf optimistic version locks over the same fixed-shape index; four timestamp allocators (global counter, leased blocks, sharded counters, per-thread clock with id bits); version-chain walk against binary search; and a lock table at 1 to 256 shards, with concurrency oracles for torn reads, uniqueness and mutual exclusion (std only)."
+publish = false
+
+[lib]
+name = "dbperf_conc"
+
+[dependencies]
+cb-perf-measure = { path = "../cb-perf-measure" }

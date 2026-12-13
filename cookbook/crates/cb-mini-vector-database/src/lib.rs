@@ -86,6 +86,8 @@
 // puts a text interface on top. The checks are in checks/.
 mod bitmap; // a fixed-size set of row numbers
 pub mod checks;
+#[cfg(test)]
+mod hostile_snapshot_tests; // snapshots that pass the checksum but have the wrong structure
 mod codec; // the little-endian writer and the checked reader
 mod collection; // memtable + segments + tombstones, and compaction in three steps
 mod config; // the settings and the METRICS counters

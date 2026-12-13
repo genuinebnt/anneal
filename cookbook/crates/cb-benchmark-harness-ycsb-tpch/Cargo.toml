@@ -1,0 +1,17 @@
+[package]
+name = "cb-benchmark-harness-ycsb-tpch"
+version = "0.1.0"
+edition = "2024"
+description = "Database benchmarking done carefully: YCSB workloads A to F with the real zipfian generator, scrambled and latest variants, a verifying runner, cache and partition effects of skew, closed versus open loop in virtual time, and a TPC-H-like generator with Q1, Q3 and Q6 checked against a row-wise reference and against the tiny SQL engine."
+publish = false
+
+[lib]
+name = "benchmark_harness_ycsb_tpch"
+
+[dependencies]
+cb-perf-measure = { path = "../cb-perf-measure" }
+cb-tiny-sql-engine = { path = "../cb-tiny-sql-engine" }
+
+[package.metadata.cookbook]
+example = "benchmark_harness_ycsb_tpch"
+chapter = "database"

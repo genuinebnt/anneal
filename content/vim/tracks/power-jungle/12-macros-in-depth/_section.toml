@@ -1,0 +1,3 @@
+id = "12"
+title = 'Macros in depth'
+summary = 'Recursive macros, macros down a range, macros edited as text and extended, and commands run from the buffer.'

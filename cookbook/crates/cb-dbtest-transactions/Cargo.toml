@@ -1,0 +1,20 @@
+[package]
+name = "cb-dbtest-transactions"
+version = "0.1.0"
+edition = "2024"
+description = "Testing transactions and concurrency control: an isolation tester that runs every interleaving of scripted sessions (PostgreSQL's isolation-spec idea), anomaly tables per isolation level, an Elle-style checker tested by planting bugs in histories, and loom models of a timestamp allocator and a publish flag."
+publish = false
+
+[lib]
+name = "dbtest_transactions"
+
+[dependencies]
+cb-dbtest-kit = { path = "../cb-dbtest-kit" }
+cb-ssi-serializable-snapshot-isolation = { path = "../cb-ssi-serializable-snapshot-isolation" }
+
+[dev-dependencies]
+loom = "0.7"
+
+[package.metadata.cookbook]
+example = "dbtest_transactions"
+chapter = "database"

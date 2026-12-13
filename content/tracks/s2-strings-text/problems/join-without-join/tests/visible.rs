@@ -1,7 +1,7 @@
 use solution::*;
 
 #[test]
-fn three() {
+fn join_three() {
     check!(
         r#"words = ["a", "bc", "d"], sep = ", ""#,
         join_words(&["a", "bc", "d"], ", "),
@@ -10,48 +10,39 @@ fn three() {
 }
 
 #[test]
-fn one() {
+fn join_one_allocation() {
+    let (s, n) = anneal_prelude::allocs(|| join_words(&["abc"; 10], ", "));
     check!(
-        r#"words = ["solo"], sep = "-""#,
-        join_words(&["solo"], "-"),
-        "solo".to_string()
+        r#"words = ["abc"; 10], sep = ", ""#,
+        (s.len(), s.capacity(), n.count),
+        (48, 48, 1)
     );
 }
 
 #[test]
-fn no_words() {
+fn squeeze_runs() {
+    let mut s = String::from("  a \t b  c ");
+    squeeze(&mut s);
+    check!(r#""  a \t b  c ""#, s, "a b c".to_string());
+}
+
+#[test]
+fn pop_crlf_line() {
+    let mut buf = String::from("GET /\r\nHost: x\r\npart");
+    let first = pop_line(&mut buf);
     check!(
-        r#"words = [], sep = ", ""#,
-        join_words(&[], ", "),
-        String::new()
+        r#""GET /\r\nHost: x\r\npart""#,
+        (first, buf.as_str()),
+        (Some("GET /".to_string()), "Host: x\r\npart")
     );
 }
 
 #[test]
-fn no_trailing_sep() {
+fn pop_incomplete_line() {
+    let mut buf = String::from("partial");
     check!(
-        r#"words = ["a", "b"], sep = "+""#,
-        join_words(&["a", "b"], "+"),
-        "a+b".to_string()
-    );
-}
-
-#[test]
-fn empty_words_keep_seps() {
-    check!(
-        r#"words = ["", "", ""], sep = "-""#,
-        join_words(&["", "", ""], "-"),
-        "--".to_string()
-    );
-}
-
-#[test]
-fn allocates_once() {
-    check!(
-        r#"words = ["a", "bc", "d"], sep = ", ": heap allocations"#,
-        anneal_prelude::allocs(|| join_words(&["a", "bc", "d"], ", "))
-            .1
-            .count,
-        1
+        r#""partial""#,
+        (pop_line(&mut buf), buf.as_str()),
+        (None, "partial")
     );
 }

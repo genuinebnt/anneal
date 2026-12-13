@@ -1,0 +1,110 @@
+id = "vim-power/18"
+title = "Case on a selection"
+kind = "learn"
+new_keys = ["vU", "vu", "Ctrl-v U"]
+guided = 2
+why = """
+When no object covers what you want, select it and press `U`, `u` or `~`. A block takes a column (`Ctrl-v 3j U` capitalises the
+first letter of four lines; add `$` and it runs to the end of each line, however long), a character selection can start mid-line
+and end on another line, and the block can be drawn upward from the bottom corner. The selection shows exactly what will change
+before you press the key.
+"""
+
+[[rep]]
+goal = "Capitalise the level names."
+start = """
+const LEVELS: [&str; 4] = [
+    "debug",
+    "info",
+    "warn",
+    "error",
+];
+"""
+cursor = [2, 6]
+expect = """
+const LEVELS: [&str; 4] = [
+    "Debug",
+    "Info",
+    "Warn",
+    "Error",
+];
+"""
+par = '<C-v> 3j U'
+
+[[rep]]
+goal = "Upper-case the values, whatever their length."
+start = """
+host=localhost
+port=5432
+user=app_reader
+mode=readonly
+"""
+cursor = [1, 6]
+expect = """
+host=LOCALHOST
+port=5432
+user=APP_READER
+mode=READONLY
+"""
+par = '<C-v> 3j $ U'
+
+[[rep]]
+goal = "Shout from `The migration` to the end of the next line."
+start = """
+## Notes
+
+Back up first. The migration drops the old column,
+so there is no way back.
+
+Then deploy.
+"""
+cursor = [3, 16]
+expect = """
+## Notes
+
+Back up first. THE MIGRATION DROPS THE OLD COLUMN,
+SO THERE IS NO WAY BACK.
+
+Then deploy.
+"""
+par = 'v j $ U'
+
+[[rep]]
+goal = "Go-style names in a Rust struct: lower-case the first letter of each field."
+start = """
+struct User {
+    Id: u64,
+    Name: String,
+    Email: String,
+}
+"""
+cursor = [2, 5]
+expect = """
+struct User {
+    id: u64,
+    name: String,
+    email: String,
+}
+"""
+par = '<C-v> j j u'
+
+[[rep]]
+goal = "Capitalise the bottom three names; the cursor is on the last one."
+start = """
+let names = [
+    "debug",
+    "info",
+    "warn",
+    "error",
+];
+"""
+cursor = [5, 6]
+expect = """
+let names = [
+    "debug",
+    "Info",
+    "Warn",
+    "Error",
+];
+"""
+par = '<C-v> k k U'

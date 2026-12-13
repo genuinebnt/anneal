@@ -1,0 +1,16 @@
+[package]
+name = "cb-pg-wire-frontend"
+version = "0.1.0"
+edition = "2024"
+description = "The PostgreSQL frontend/backend protocol v3 as a server: startup, SSL refusal, cleartext auth, simple and extended query, error recovery, in front of the tiny SQL engine, tested with the real psql (std only plus the engine)."
+publish = false
+
+[lib]
+name = "pg_wire_frontend"
+
+[dependencies]
+cb-tiny-sql-engine = { path = "../cb-tiny-sql-engine" }
+
+[package.metadata.cookbook]
+example = "pg_wire_frontend"
+chapter = "database"

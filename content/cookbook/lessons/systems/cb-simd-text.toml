@@ -1,0 +1,317 @@
+title = "SIMD on text: UTF-8 validation, substring search and target-cpu"
+module = "Performance and systems"
+module_order = 7
+chapter = "Measuring and CPU performance"
+chapter_order = 1
+order = 331
+kind = "lesson"
+level = "advanced"
+code = ["crates/cb-simd-text/src/lib.rs", "crates/cb-simd-text/src/main.rs", "crates/cb-simd-text/README.md", "crates/cb-simd-text/Cargo.toml", "crates/cb-simd-text/src/utf8.rs", "crates/cb-simd-text/src/search.rs", "crates/cb-simd-text/src/portable.rs", "crates/cb-simd-text/tests/asm_target_cpu.rs", "crates/cb-simd-text/target_cpu.sh"]
+lede = "A UTF-8 validator built from three table lookups on sixteen bytes at a time, substring search that compares the first and last byte of the needle across a whole vector, and what -C target-cpu changes in the code the compiler writes."
+summary = """
+SIMD pays where a rule applies to every byte. The three-table UTF-8 validator ran at 3.7 to 13 GB/s on text with accents, Greek, Chinese and emoji, where std ran at 1.4 to 3.8, and it matched std on ASCII. First-and-last search reached 15 to 29 GB/s against 0.7 for the naive scan, and fell to the naive speed on an input built to beat it. The same plain Rust ran 52 times faster for a fused multiply-add after one target-cpu flag. NEON is written, not run.
+"""
+
+[[sections]]
+heading = "When does a vector instruction help with text?"
+body = """
+A sum over bytes is easy to vectorise: add sixteen at once. Text checks are harder, because the answer for a byte depends on the bytes next to it, and the usual code is a branch per byte. A vector instruction helps when the rule can be written without branches, so that the same few instructions run on sixteen or thirty-two bytes.
+
+This lesson takes two text problems and makes each branch-free. The first is UTF-8 validation: is this byte string valid text? The second is substring search: where does this needle first occur? The third part is smaller and affects everything else. It measures what the compiler does with ordinary loops when you tell it which CPU to build for.
+
+The kernels and the dispatch table are in [Explicit SIMD with `std::arch`](/cookbook/p/simd-intrinsics). The assembly reading is in [Assembly](/cookbook/p/cb-asm-reading), and the instruments for the measurements are in [Measure first](/cookbook/p/cb-perf-measure).
+
+Every x86-64 vector function here runs only after a runtime feature check, or on a target the build guarantees. The NEON versions compile for AArch64 and were not run, because the machine that wrote this page is x86-64.
+"""
+
+[[sections]]
+heading = "What makes UTF-8 hard to check?"
+body = """
+UTF-8 stores a code point in one to four bytes. The first byte says how many.
+
+| First byte | Length | Bytes after it |
+| --- | --- | --- |
+| `00` to `7F` | 1 | none |
+| `C2` to `DF` | 2 | one continuation, `80` to `BF` |
+| `E0` to `EF` | 3 | two continuations |
+| `F0` to `F4` | 4 | three continuations |
+
+The table is not the whole rule. Four more rules exclude encodings that the standard forbids.
+
+- `C0` and `C1` are overlong forms of ASCII, so they are invalid.
+- `E0` must be followed by `A0` to `BF`, because a smaller byte would be an overlong three-byte form.
+- `ED` must be followed by `80` to `9F`, because `A0` to `BF` would encode a surrogate.
+- `F0` must be followed by `90` to `BF`, and `F4` by `80` to `8F`, so that nothing is above U+10FFFF or overlong.
+
+The branchy decoder in the crate is that table written as a `match`. It reads a byte, branches on its range, and checks the continuation bytes one at a time. On ASCII it runs at 3.2 to 3.8 GB/s. On Chinese text, where every character is three bytes and the lengths are always the same, it runs at 1.3 GB/s, because every character takes several branches.
+
+The standard library does better on ASCII by reading eight bytes at a time and checking that no byte has the top bit set. That is the fast path for text that is mostly ASCII, and it is hard to beat. The work left is to be fast when bytes are not ASCII.
+"""
+
+[[sections]]
+heading = "How do three tables replace the branches?"
+body = """
+Look at the validity rules again. Every one of them is about a pair: a byte and the byte just before it. `E0` followed by `80` is wrong, and `E0` followed by `A0` is fine. `ED` followed by `A0` is wrong. A continuation byte after an ASCII byte is wrong. A lead byte after a lead byte is wrong.
+
+Keiser and Lemire noticed that a pair can be checked with three lookups in tables of sixteen entries. The rules depend only on the high nibble of each byte and the low nibble of the first. Each entry is a set of error bits. A pair is invalid when all three entries have a bit in common.
+
+```walkthrough
+file = "crates/cb-simd-text/src/utf8.rs"
+[[step]]
+title = "Eight kinds of error, one bit each"
+lines = "14-23"
+text = "TOO_SHORT is a lead byte followed by a non-continuation. TOO_LONG is an ASCII byte followed by a continuation. The others are the overlong, surrogate and too-large rules."
+[[step]]
+title = "The three tables"
+lines = "25-62"
+text = "One indexed by the high nibble of the previous byte, one by its low nibble, one by the high nibble of the current byte. An entry holds every error that this nibble could take part in."
+[[step]]
+title = "The classification"
+lines = "64-67"
+text = "AND the three entries. A bit survives only if all three nibbles allow that error, which is exactly when the pair is wrong."
+```
+
+A worked example. The pair `ED A0` is a surrogate. The previous byte `ED` has high nibble `E` and low nibble `D`. The current byte `A0` has high nibble `A`.
+
+| Table | Index | Entry includes `SURROGATE`? |
+| --- | --- | --- |
+| By the previous high nibble | `E` | yes, with `TOO_SHORT` and `OVERLONG_3` |
+| By the previous low nibble | `D` | yes, with the carry bits and `TOO_LARGE` |
+| By the current high nibble | `A` | yes, with `TOO_LONG`, `OVERLONG_2`, `TWO_CONTS` and `TOO_LARGE` |
+
+All three share the `SURROGATE` bit, so the AND is nonzero and the pair is rejected. For `ED 9F`, the current nibble is `9`, whose entry has `OVERLONG_3` and `TOO_LARGE` but not `SURROGATE`. The three entries share no bit, the AND is zero, and the pair is accepted.
+
+The bit sharing does the work of a branch. The tables are the whole rule, and every entry can be read and tested. The `model` validator in the crate is the same tables run one byte at a time. A test checks it against `std` for all 16.7 million three-byte inputs.
+
+The tables hold sixteen entries so that one instruction can look up sixteen bytes at once. That is the next section.
+"""
+
+[[sections]]
+heading = "What does the pair table miss?"
+body = """
+A pair sees one byte back. A three-byte character has two continuation bytes, and the second one follows a continuation, not the lead. The pair of two continuations in a row is flagged `TWO_CONTS`, which is an error after ASCII but expected after a lead byte two or three places back.
+
+The fix is one more test on the bytes two and three places back. If the byte two back is `E0` or above, or the byte three back is `F0` or above, then this byte must be a continuation, so `TWO_CONTS` is expected. The code makes `0x80` in that case and XORs it into the table result.
+
+Where `TWO_CONTS` was raised and expected, the two cancel. Where it was raised and not expected, it stays. Where it was expected and not raised, which is a three-byte character cut short by an ASCII byte, `0x80` stays and the byte is rejected.
+
+```walkthrough
+file = "crates/cb-simd-text/src/utf8.rs"
+[[step]]
+title = "The expected continuation"
+lines = "69-79"
+text = "0x80 where the byte two back is a three-byte lead or the byte three back is a four-byte lead."
+[[step]]
+title = "The whole rule, one byte at a time"
+lines = "81-86"
+text = "Classify the pair, XOR the expected continuation, and require zero. A zero byte is appended so that a sequence cut short at the end is caught."
+```
+
+This is the model, and it is the shape the vector code follows. Writing it first has a use beyond teaching. When the vector version disagrees with `std` on some input, the model tells you whether the tables or the vector code is wrong.
+"""
+
+[[sections]]
+heading = "How does it run on sixteen bytes at once?"
+body = """
+On x86-64 the lookup is `pshufb`, a byte shuffle that uses each byte of the index vector to pick a byte of a 16-byte table. It is an SSSE3 instruction, so the validator checks for SSSE3 at run time. On AArch64 the same job is done by `tbl`, which is part of NEON.
+
+```walkthrough
+file = "crates/cb-simd-text/src/utf8.rs"
+[[step]]
+title = "Check one block"
+lines = "133-152"
+text = "alignr shifts in the last bytes of the previous block to make prev1, prev2 and prev3. Split each into nibbles, look up three tables, AND them, then XOR the expected-continuation mask."
+[[step]]
+title = "An unfinished sequence"
+lines = "154-160"
+text = "The last byte of a block may start a sequence, and so may the second and third to last. If any does, the next block must start with continuations."
+[[step]]
+title = "The loop"
+lines = "162-186"
+text = "Full blocks, an ASCII shortcut, a zero-padded last block, and one test of the accumulated error vector at the end."
+```
+
+`alignr` (`palignr`) takes two vectors, treats them as 32 bytes in a row, and returns the 16 bytes that start some bytes in. With the previous block and this block it gives, for every lane, the byte one back, two back and three back, across the block edge. That one instruction is why the algorithm needs no special case at block edges.
+
+The validator never branches on the data. Errors are ORed into one vector for the whole input and tested once at the end. The cost is that a bad byte near the start is found only at the end. Real code checks the accumulator every few kilobytes to stop early.
+
+**The ASCII shortcut.** A block with no top bit set is valid on its own, so the full check is skipped. It is not skipped entirely. The block must still finish a sequence the previous block began, and `incomplete(prev)` tests that. Without this test, a sequence cut at a block edge and followed by an ASCII block would be accepted. A mutation that removed the test made the edge tests fail, so they do catch it.
+
+**The last block.** The remaining bytes are copied into a zeroed 16-byte buffer and checked as one more block. A zero after a lead byte is `TOO_SHORT`, so a sequence cut short by the end of the input is rejected. When the input is a whole number of blocks, the buffer is all zeros, and it still catches a sequence left unfinished by the last full block.
+"""
+
+[[sections]]
+heading = "How fast is it, and where does it not win?"
+body = """
+Four megabytes of each input, validated in a loop. Ranges are over three runs, because the VM is shared.
+
+| Input | std | branchy | model | SIMD, full path | SIMD, with ASCII shortcut |
+| --- | --- | --- | --- | --- | --- |
+| ASCII words | 16 to 30 | 3.2 to 3.8 | 0.8 | 3.8 to 7.1 | 12 to 30 |
+| Latin, 1 byte in 10 an accent | 2.8 to 3.8 | 2.1 to 2.3 | 0.8 | 3.9 to 7.0 | 9.5 to 13 |
+| Greek, 2 bytes each | 1.7 to 1.8 | 2.7 to 3.0 | 0.8 | 3.7 to 7.0 | 3.7 to 4.7 |
+| Chinese, 3 bytes each | 1.35 to 1.4 | 1.3 to 1.4 | 0.8 | 3.9 to 7.0 | 3.9 to 6.8 |
+| Emoji, 4 bytes each | 2.3 to 3.1 | 2.4 to 2.7 | 0.8 | 3.8 to 7.0 | 3.7 to 6.5 |
+
+All figures are GB/s.
+
+- **On text that is not ASCII**, the vector validator is 1.2 to 5 times faster than `std`. On Chinese text, which `std` handles at 1.4 GB/s, it is about 3 to 5 times faster.
+- **On ASCII**, `std` is as fast as the vector version, 16 to 30 GB/s. Its eight-bytes-at-a-time check is already near memory speed. The vector path's gain there comes from the shortcut, and without it the validator is 3 to 5 times slower.
+- **The model** is 0.8 GB/s on everything. That is the cost of looking up three tables per byte in scalar code. It exists to be read and tested.
+- **The full path** ranged between 3.8 and 7.1 GB/s for the same code and input in different runs. The path has no branch that depends on the data, so the input does not explain the spread. It is the machine. Compare columns within one run, not between runs.
+
+The result for a service that reads mostly-ASCII JSON is that `std` is the right choice, and for one that reads Chinese, Japanese or Arabic text the vector validator is a real saving. Run the validator on your own data before replacing `std`.
+
+The AVX2 version of the algorithm, which processes 32 bytes, needs a lane-crossing shuffle for `alignr` and is not written here. The `simdutf` library has wider versions.
+"""
+
+[[sections]]
+heading = "How does first-and-last search work?"
+body = """
+Searching for a needle of `k` bytes. Load 16 bytes of the haystack from offset `i`, and 16 more from offset `i + k - 1`. Compare the first against the needle's first byte, and the second against the needle's last byte. AND the two masks. A set bit at position `j` means that at offset `i + j` the needle's first and last bytes both match, which a real match must do. Check the whole needle only at those positions.
+
+```walkthrough
+file = "crates/cb-simd-text/src/search.rs"
+[[step]]
+title = "First and last, 16 offsets at a time"
+lines = "105-126"
+text = "Two unaligned loads, two compares, one AND, one movemask. Each set bit is a candidate, checked with a slice comparison and cleared with m &= m - 1."
+[[step]]
+title = "The rare-byte alternative"
+lines = "50-72"
+text = "Find the byte of the needle that is rarest in English text, scan for it with a vector compare, and check the whole needle around each hit."
+```
+
+Two bytes are a much stronger filter than one. On English text, a common byte such as `e` matches one position in eight, and a pair at a distance matches far less often. The AND removes most candidates before any code looks at the bytes in between.
+
+The rare-byte search makes the opposite bet: one byte, chosen well. It is the idea in the `memchr` crate's searcher: rank bytes by how common they are in typical data, and scan for the rarest one in the needle. If that byte is `z`, the scan skips almost all of the haystack at memory speed.
+
+The results, searching 4 MiB of English-like words for a needle that does not occur, so that every method reads everything. The figures are GB/s over three runs.
+
+| Needle | naive | `str::find` | rare byte | first and last, 128-bit | first and last, widest |
+| --- | --- | --- | --- | --- | --- |
+| 3 bytes | 0.7 | 4.2 to 7.6 | 13 to 16 | 11 to 13 | 15 to 16 |
+| 8 bytes | 0.7 | 1.8 | 16 | 13 to 14 | 15 to 20 |
+| 24 bytes | 0.7 | 1.8 to 2.3 | 16 to 29 | 14 to 25 | 16 to 26 |
+| 40 bytes | 0.6 | 1.7 | 15 to 31 | 14 to 25 | 16 to 27 |
+
+The vector searches are 20 to 40 times faster than the naive scan and 1.5 to 16 times faster than `str::find`. The ceiling is near 15 GB/s, which looks like the cache bandwidth of this machine for a 4 MiB input. The wider vector helped in one run and not in the next, so the width is not the limit.
+
+In the narrow cases the winner depends on the needle and the text. The rare byte wins when the needle contains a byte that is rare in the haystack. First-and-last wins when no byte is rare but two bytes at a distance still filter well.
+"""
+
+[[sections]]
+heading = "When does first-and-last search fail?"
+body = """
+It fails when the first and last bytes match at nearly every offset. The crate builds that input: a haystack of 4 MiB of `a`, and a needle of eleven `a`, one `b`, and twelve `a`.
+
+| Method | GB/s on the adversarial input |
+| --- | --- |
+| naive | 0.7 |
+| rare byte | 15 |
+| first and last | 0.6 |
+
+Every offset has an `a` at both ends, so every offset is a candidate, and each candidate is a slice comparison that fails after eleven bytes. The vector filter has removed nothing, and first-and-last is no faster than the naive scan. It is a little slower, because it does the vector work first.
+
+The rare-byte search chose `b`, which never occurs in the haystack, so it reads the haystack once and finds nothing at 15 GB/s. The same rare byte would be the worst choice for a haystack that is mostly `b`. The `memchr` crate guards against this: it counts how often the candidate check fails and switches strategy when it fails too often. The crate here does not, so the table shows the bet each method makes.
+
+The rule is that a filter is as good as its rarity. If you search for needles that you did not choose, in text you did not write, use a library that has both strategies and a fallback. `memchr`'s `memmem` does.
+"""
+
+[[sections]]
+heading = "What does target-cpu change?"
+body = """
+Everything above ran on code that names its instructions. The compiler also writes vector code on its own for plain loops, and what it may use depends on the CPU the build targets. The default target for x86-64 is the 2003 baseline: SSE2 and nothing newer. A flag, `-C target-cpu=...`, moves that line.
+
+| Level | Adds | A CPU from about |
+| --- | --- | --- |
+| `x86-64` | SSE2 | any 64-bit x86 |
+| `x86-64-v2` | SSE4.2, POPCNT | 2009 |
+| `x86-64-v3` | AVX, AVX2, FMA, BMI2 | 2013 (Intel), 2015 (AMD) |
+| `x86-64-v4` | AVX-512 subset | 2017 on servers |
+| `native` | what this CPU has | the build machine |
+
+The crate's plain kernels, built four times with `target_cpu.sh`, ns per element. The first column of each pair is data in L1 (4,096 elements) and the second is 4M elements in memory.
+
+| Kernel | x86-64 | x86-64-v2 | x86-64-v3 | native, with AVX-512 |
+| --- | --- | --- | --- | --- |
+| sum of bytes | 0.131 / 0.209 | 0.100 / 0.194 | 0.065 / 0.076 | 0.063 / 0.066 |
+| count a byte | 0.326 / 0.355 | 0.240 / 0.290 | 0.089 / 0.262 | 0.076 / 0.104 |
+| popcount of u64 | 0.568 / 1.705 | 0.338 / 0.364 | 0.174 / 0.454 | 0.064 / 0.278 |
+| fused multiply-add, `mul_add` | 2.326 / 2.348 | 2.467 / 2.504 | 0.045 / 0.349 | 0.046 / 0.278 |
+| `a * x + y` with no `mul_add` | 0.072 / 0.386 | 0.070 / 0.339 | 0.053 / 0.343 | 0.055 / 0.403 |
+
+Four things to read from it.
+
+1. **`mul_add` without FMA is a function call.** A fused result cannot be built from a multiply and an add, so on the baseline the compiler calls `fmaf` in the C library for every element. That is 2.3 ns an element. The same source at `v3` is one `vfmadd` instruction, 0.045 ns, a factor of 52. A test compiles the kernel for both targets and checks for `fmaf` in one and `vfmadd` in the other.
+2. **`count_ones` without POPCNT is a bit-twiddling sequence.** The baseline has no popcount instruction, so the compiler writes a sequence of shifts, masks and a multiply. At `v2` it is one `popcnt`, in L1 1.7 times faster. With AVX-512 it is `vpopcntq` on eight words, and the same loop runs nine times faster than the baseline.
+3. **Memory-bound loops do not change.** `a * x + y` over 4M elements takes 0.34 to 0.40 ns at every level, because the loop waits for memory. The flag cannot help a loop that is not waiting for the CPU.
+4. **The saturating add is already vectorised at the baseline.** The compiler used 128-bit registers at `x86-64` and 256-bit ones at `v3`, and a test checks for `xmm` against `ymm`. Only the width changed.
+
+The flag has a price. A binary built for `v3` or `native` is not valid on a CPU without those instructions, and it fails with an illegal-instruction signal, not an error. For code you ship, there are two safe choices. One is to build for the lowest CPU you support, as a level such as `x86-64-v2`. The other is runtime dispatch, as in [Explicit SIMD](/cookbook/p/simd-intrinsics): compile the hot function twice, check the CPU once, and call the right one through a function pointer. `target-cpu=native` is for the machine that built it and nothing else.
+"""
+
+[[sections]]
+heading = "When does this go wrong?"
+body = """
+| Mistake | What happens | Defence |
+| --- | --- | --- |
+| Run an SSSE3 function without checking | Illegal instruction on an old CPU | Detect once and keep the result; the wrapper here does it per call, which is a cached read |
+| Check the block, not the sequence across blocks | A sequence cut at a 16-byte edge is accepted | Slide each sequence over every offset, including the end of input |
+| Validate only the full blocks | A sequence cut by the end of input is accepted | Check a zero-padded last block, even when the length is a multiple of 16 |
+| Report the first run | A noisy machine gives a spread of 2x for the same code | Run three times and give a range |
+| Replace `std` without measuring | On ASCII it is no faster, and it adds code to maintain | Run it on your data |
+| Use first-and-last on adversarial text | No faster than the naive scan | Use a rare byte, or a library with a fallback |
+| Ship `target-cpu=native` | Illegal instruction on another machine | A named level, or runtime dispatch |
+
+The check that mattered most was a mutation test. One of five deliberate bugs in the vector code survived the first set of tests: the limit for an `E0` lead byte at the second-to-last place of a block. No test put an `E0` lead at a block edge. The fix was to add the lowest and highest lead byte of each length to the edge test. A test suite that you have not broken on purpose is not yet shown to catch breaks.
+"""
+
+[[sections]]
+heading = "What to try next"
+body = """
+- Run `cargo test --release -p cb-simd-text` on an Apple M-series Mac. The NEON validator and search were never run. If a test fails, the model tells you whether it is the tables or the lane handling.
+- Run the three tables on the Mac. NEON has no `movemask`, so the search uses a shifted narrowing instead, and the figures are worth comparing with this page.
+- Add an early exit to the validator: test the error vector after every 4 KiB and stop. Measure it on input that is invalid at the start.
+- Write the AVX2 validator. The 256-bit `alignr` works within each 128-bit lane, so the previous bytes need `permute2x128` first.
+- Add the fallback to `find_rare`: count failed candidates, and switch to first-and-last when there are too many.
+- Run `target_cpu.sh` on a Windows machine with `RUSTFLAGS` set the same way, and check that `popcnt` and `vfmadd` appear in the MSVC build.
+"""
+
+[[connections]]
+kind = "before"
+title = "Explicit SIMD with `std::arch`"
+link = "/cookbook/p/simd-intrinsics"
+why = "The kernels, the dispatch table and the movemask idiom this lesson builds on."
+
+[[connections]]
+kind = "before"
+title = "Assembly: reading x86-64 and AArch64"
+link = "/cookbook/p/cb-asm-reading"
+why = "How to read the instructions the target-cpu table is about."
+
+[[connections]]
+kind = "before"
+title = "Layout and zero-copy: padding, niches, hot and cold data, and reading bytes in place"
+link = "/cookbook/p/cb-layout-and-zero-copy"
+why = "Byte-level parsing and the cost of UTF-8 checks, first treatment."
+
+[[sources]]
+title = "Validating UTF-8 In Less Than One Instruction Per Byte"
+url = "https://arxiv.org/abs/2010.03090"
+note = "Keiser and Lemire. The three-table method used here. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "SIMD-friendly algorithms for substring searching"
+url = "http://0x80.pl/articles/simd-strfind.html"
+note = "Wojciech Muła. The first-and-last method. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "memchr crate"
+url = "https://github.com/BurntSushi/memchr"
+note = "A production searcher with rare-byte and vector strategies. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "x86-64 microarchitecture levels"
+url = "https://gitlab.com/x86-psABIs/x86-64-ABI"
+note = "The definition of v2, v3 and v4. Not opened from the environment that wrote this page."

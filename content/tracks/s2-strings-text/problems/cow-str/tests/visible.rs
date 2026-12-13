@@ -19,15 +19,6 @@ fn borrows() {
 }
 
 #[test]
-fn ampersand() {
-    check!(
-        r#""a&b""#,
-        escape_html("a&b").into_owned(),
-        "a&amp;b".to_string()
-    );
-}
-
-#[test]
 fn already_escaped() {
     check!(
         r#""&lt;""#,
@@ -37,10 +28,19 @@ fn already_escaped() {
 }
 
 #[test]
-fn quotes_and_gt() {
+fn bytes_valid_and_plain_borrow() {
     check!(
-        r#""\"x\" > y""#,
-        escape_html("\"x\" > y").into_owned(),
-        "&quot;x&quot; &gt; y".to_string()
+        r#"b"plain""#,
+        matches!(escape_bytes(b"plain"), std::borrow::Cow::Borrowed("plain")),
+        true
+    );
+}
+
+#[test]
+fn bytes_invalid_replaced() {
+    check!(
+        r#"b"a\xffb""#,
+        escape_bytes(b"a\xffb").into_owned(),
+        "a\u{FFFD}b".to_string()
     );
 }

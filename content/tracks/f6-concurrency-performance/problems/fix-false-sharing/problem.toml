@@ -1,0 +1,48 @@
+slug = "fix-false-sharing"
+title = "Fix: eight workers, no faster than one"
+mode = "fix"
+level = "medium"
+stage = "contention"
+order = 2
+status = "ready"
+tags = ["false sharing", "repr(align)", "cache line", "size_of", "align_of"]
+teaches = [
+  "Two values in one cache line contend even when different threads touch different values: the line moves, not the variable.",
+  "`#[repr(align(64))]` raises a type's alignment, and so its size, to a whole number of cache lines.",
+  "The layout is checkable: `size_of` and `align_of` say whether slots can share a line, and the timing confirms it.",
+]
+constraints = ["std only", "the public API stays as it is", "x86-64 and aarch64 both run the layout tests"]
+follow_up = "A struct holds a read-mostly config next to a hot counter that is written by one thread. Is padding between them false-sharing protection or waste, and how would you check?"
+related = ["F2", "C3"]
+source = "crossbeam CachePadded, the Linux kernel's ____cacheline_aligned"
+
+[[examples]]
+input = "size_of::<Slot>(), align_of::<Slot>()"
+output = "64, 64"
+
+[[examples]]
+input = "address(1) - address(0)"
+output = "at least 64"
+
+[[hints]]
+kind = "approach"
+text = "The slots are 8 bytes each, so eight share a line. The type's alignment decides where an array of them can put each one."
+
+[[hints]]
+kind = "rust"
+text = "`#[repr(align(64))]` on `Slot`. A type's size is rounded up to its alignment, so the slot becomes 64 bytes by itself."
+
+[[hints]]
+kind = "edge case"
+text = "Padding with a `[u8; 56]` field gives the right size and the wrong alignment: the `Vec` may start anywhere, and slots then straddle two lines. The alignment is the fix."
+
+[solution]
+explanation = "False sharing is contention on a line, not on a variable. The hardware moves whole 64-byte lines between cores, so two threads writing two different `u64`s in one line fight as if they wrote the same one. The fix is layout: `#[repr(align(64))]` raises both the alignment and the size of `Slot` to 64, and `Vec<Slot>` then puts each slot in its own line.\n\nOn Apple silicon the line is 128 bytes, which is why `crossbeam`'s `CachePadded` uses 128 there and on recent x86-64 (the adjacent-line prefetcher pairs lines). The layout tests here ask for at least 64 and pass for 128. The timing check runs on x86-64 only."
+time = "O(1)"
+space = "one cache line per worker"
+
+[rules]
+max_changed_lines = 3
+
+[perf]
+release = true

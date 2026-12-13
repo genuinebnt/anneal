@@ -1,0 +1,13 @@
+[package]
+name = "cb-exactly-once-streaming-sinks"
+version = "0.1.0"
+edition = "2024"
+description = "Exactly-once stream processing end to end: a replayable source, a keyed operator with aligned barrier checkpoints over several input channels, and four sink strategies (at-most-once, at-least-once, idempotent upsert, two-phase commit tied to checkpoints) run through random and exhaustive crash schedules, with a checker that counts loss, duplicates, inconsistency and retractions (std only)."
+publish = false
+
+[lib]
+name = "exactly_once_streaming_sinks"
+
+[package.metadata.cookbook]
+example = "exactly_once_streaming_sinks"
+chapter = "database"

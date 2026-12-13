@@ -1,0 +1,13 @@
+[package]
+name = "cb-full-page-writes-pitr"
+version = "0.1.0"
+edition = "2024"
+description = "Torn pages and how databases survive them (Postgres full-page writes versus the InnoDB doublewrite buffer), crash recovery by redo with page LSNs, and point-in-time recovery: fuzzy base backups, a WAL archive, recovery targets, and timelines (std only)."
+publish = false
+
+[lib]
+name = "full_page_writes_pitr"
+
+[package.metadata.cookbook]
+example = "full_page_writes_pitr"
+chapter = "database"

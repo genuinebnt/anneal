@@ -1,0 +1,3 @@
+id = "15"
+title = 'The command-line window'
+summary = 'Edit and repeat commands: `q:` and `q/`, `@:`, recalling the line you type, and the WORD under the cursor.'

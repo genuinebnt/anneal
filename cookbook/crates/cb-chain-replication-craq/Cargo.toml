@@ -1,0 +1,13 @@
+[package]
+name = "cb-chain-replication-craq"
+version = "0.1.0"
+edition = "2024"
+description = "Chain replication and CRAQ: writes flow head to tail and acknowledgements flow back, reads are served by the tail (classic) or by any node (CRAQ, which asks the tail for the committed version when its copy is dirty). Failure of the head, a middle node or the tail, node join, a message-level simulator with per-link FIFO queues, and a linearizability checker that the tests run against random failures (std only)."
+publish = false
+
+[lib]
+name = "chain_replication_craq"
+
+[package.metadata.cookbook]
+example = "chain_replication_craq"
+chapter = "database"

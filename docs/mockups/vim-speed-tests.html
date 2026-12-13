@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vim speed tests, mockup</title>
+<meta name="claude:search" content="A mockup of a Vim speed test, like a typing test: choose one, three or five minutes, edit code against the clock, and read the result in edits a minute. Three static screens with example data.">
+<style>
+:root{--bg:oklch(0.975 0.003 255);--panel:oklch(0.995 0.002 255);--raise:oklch(0.95 0.005 255);--line:oklch(0.86 0.008 255);--line2:oklch(0.915 0.006 255);--fg:oklch(0.20 0.015 255);--mut:oklch(0.40 0.015 255);--dim:oklch(0.48 0.015 255);--grn:oklch(0.47 0.12 165);--warn:oklch(0.49 0.12 75);--vc:oklch(0.47 0.13 250);--on-acc:oklch(0.99 0.002 255);--ed:oklch(0.99 0.002 255);--kw:oklch(0.50 0.17 290);--ty:oklch(0.52 0.11 65);--fnc:oklch(0.47 0.13 250);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:oklch(0.135 0.012 262);--panel:oklch(0.158 0.013 262);--raise:oklch(0.185 0.015 262);--line:oklch(0.285 0.016 262);--line2:oklch(0.215 0.014 262);--fg:oklch(0.95 0.005 255);--mut:oklch(0.79 0.012 262);--dim:oklch(0.66 0.014 262);--grn:oklch(0.73 0.12 160);--warn:oklch(0.80 0.11 80);--vc:oklch(0.79 0.10 235);--on-acc:oklch(0.17 0.02 255);--ed:oklch(0.118 0.011 262);--kw:oklch(0.75 0.12 290);--ty:oklch(0.82 0.10 70);--fnc:oklch(0.79 0.10 235);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:oklch(0.135 0.012 262);--panel:oklch(0.158 0.013 262);--raise:oklch(0.185 0.015 262);--line:oklch(0.285 0.016 262);--line2:oklch(0.215 0.014 262);--fg:oklch(0.95 0.005 255);--mut:oklch(0.79 0.012 262);--dim:oklch(0.66 0.014 262);--grn:oklch(0.73 0.12 160);--warn:oklch(0.80 0.11 80);--vc:oklch(0.79 0.10 235);--on-acc:oklch(0.17 0.02 255);--ed:oklch(0.118 0.011 262);--kw:oklch(0.75 0.12 290);--ty:oklch(0.82 0.10 70);--fnc:oklch(0.79 0.10 235);color-scheme:dark}
+*{box-sizing:border-box}
+::-webkit-scrollbar{display:none}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 Inter,system-ui,sans-serif;scrollbar-width:none}
+.mono,.kc,.md{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace}
+.board{max-width:1200px;margin:0 auto;padding:40px 20px 8px}
+.label{font:600 11.5px ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:0 0 12px}
+.screen{border:1px solid var(--line);border-radius:18px;background:var(--bg);overflow:hidden}
+.pad{padding:28px}
+h1{margin:0;font-size:clamp(32px,4.4vw,52px);line-height:1.04;letter-spacing:-.04em}
+p{margin:0}
+.lead{margin-top:14px;max-width:64ch;color:var(--mut);font-size:16px}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:28px}
+.pick{display:grid;gap:4px;padding:18px 20px;border:1px solid var(--line2);border-radius:16px;background:var(--panel);text-align:left;color:inherit;font:inherit}
+.pick b{font:700 34px ui-monospace,Menlo,monospace;letter-spacing:-.03em}
+.pick span{color:var(--dim);font-size:13px}
+.pick.on{border-color:var(--vc);background:radial-gradient(120% 120% at 100% 0%,color-mix(in oklab,var(--vc) 18%,transparent),transparent 62%),var(--panel)}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:20px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 20px;border-radius:10px;border:1px solid transparent;background:var(--vc);color:var(--on-acc);font:600 14.5px Inter,system-ui,sans-serif}
+.btn.sec{background:transparent;border-color:var(--line);color:var(--fg)}
+kbd{padding:0 6px;border:1px solid currentColor;border-radius:4px;font:500 11.5px ui-monospace,Menlo,monospace;opacity:.75}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-top:28px}
+.panel{padding:18px 20px;border:1px solid var(--line2);border-radius:16px;background:var(--panel);min-width:0}
+.panel h3{margin:0 0 12px;font-size:15px}
+.panel h3 small{font:500 12px ui-monospace,Menlo,monospace;color:var(--dim);margin-left:8px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-weight:600;color:var(--dim);font-size:12px;padding:0 8px 8px 0}
+td{padding:6px 8px 6px 0;vertical-align:top}
+.scroll{overflow-x:auto;scrollbar-width:none}
+.bar{display:flex;align-items:center;gap:16px;min-height:56px;padding:0 20px;flex-wrap:wrap}
+.bar .t{font-weight:600;font-size:16px}
+.bar .sp{flex:1}
+.clock{font:700 30px ui-monospace,Menlo,monospace;letter-spacing:-.02em}
+.count{font:600 13px ui-monospace,Menlo,monospace;color:var(--dim)}
+.count b{color:var(--fg)}
+.drain{height:4px;margin:0 20px;border-radius:2px;background:var(--raise);overflow:hidden}
+.drain i{display:block;height:100%;width:63%;background:var(--vc)}
+.goal{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 16px;padding:14px 20px}
+.goal .eb{font:600 11.5px ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--vc)}
+.goal p{font-size:20px;font-weight:600}
+code{font:500 .9em ui-monospace,Menlo,monospace;padding:1px 7px;border-radius:6px;background:var(--raise)}
+.win{margin:0 20px 20px;border:1px solid var(--line2);border-radius:14px;background:var(--ed);overflow:hidden}
+pre{margin:0;padding:12px 0;font:16px/1.65 'Fira Code',ui-monospace,Menlo,monospace;overflow-x:auto;scrollbar-width:none}
+pre i{font-style:normal;display:inline-block;width:52px;padding-right:18px;text-align:right;color:var(--dim)}
+.k{color:var(--kw)}.y{color:var(--ty)}.f{color:var(--fnc)}
+.cur{background:var(--fg);color:var(--ed);border-radius:2px}
+.sl{display:flex;flex-wrap:wrap;align-items:stretch;font:600 12.5px ui-monospace,Menlo,monospace;background:var(--panel);color:var(--mut)}
+.sl span{display:flex;align-items:center;padding:6px 14px}
+.md{background:var(--vc);color:var(--on-acc);font-weight:700}
+.sl .sp{flex:1;padding:0}
+.tiles{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 0}
+.tiles div{min-width:140px;padding:12px 16px;border:1px solid var(--line2);border-radius:14px;background:var(--panel)}
+.tiles dt{font-size:12px;color:var(--dim)}
+.tiles dd{margin:2px 0 0;font:700 28px ui-monospace,Menlo,monospace}
+.tiles dd small{font-size:14px;color:var(--dim);margin-left:6px}
+.up{color:var(--grn)}
+.kc{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;font-size:11.5px;margin-right:4px;white-space:nowrap}
+.kc.good{border-color:var(--grn);color:var(--grn)}
+.kc.waste{border-color:var(--warn);color:var(--warn)}
+</style>
+</head>
+<body>
+
+<section class="board">
+  <p class="label">1 · Vim → Speed tests: choose a length (example data)</p>
+  <div class="screen"><div class="pad">
+    <h1>One number: edits a minute.</h1>
+    <p class="lead">Like a typing test. Reps you have never played, using only keys from lessons you have passed. No guide, no ghost keys, good habits strict. A rep still open when the time runs out does not count.</p>
+    <div class="picks">
+      <button class="pick"><b>1 min</b><span>best 10.1 · 6 days ago</span></button>
+      <button class="pick on"><b>3 min</b><span>best 8.2 · 12 days ago</span></button>
+      <button class="pick"><b>5 min</b><span>not taken yet</span></button>
+    </div>
+    <div class="acts"><button class="btn">Start 3:00 <kbd>Enter</kbd></button><span class="count">the clock starts with your first key · about 26 reps</span></div>
+    <div class="two">
+      <div class="panel">
+        <h3>3 minute tests <small>edits a minute</small></h3>
+        <svg viewBox="0 0 440 150" width="100%" role="img" aria-label="Edits a minute rising from 5.9 to 8.2 over six tests">
+          <line x1="30" y1="130" x2="430" y2="130" stroke="var(--line2)"></line>
+          <polyline fill="none" stroke="var(--vc)" stroke-width="2.5" points="40,112 118,94 196,99 274,70 352,58 420,36"></polyline>
+          <circle cx="420" cy="36" r="4.5" fill="var(--vc)"></circle>
+          <text x="412" y="24" text-anchor="end" font-size="13" font-weight="700" fill="var(--fg)">8.2</text>
+          <text x="40" y="146" font-size="11" fill="var(--dim)">6 tests ago</text>
+          <text x="420" y="146" text-anchor="end" font-size="11" fill="var(--dim)">last</text>
+        </svg>
+      </div>
+      <div class="panel scroll">
+        <h3>Recent tests</h3>
+        <table>
+          <thead><tr><th>When</th><th>Length</th><th>Edits a minute</th><th>At par</th><th>Keys over</th></tr></thead>
+          <tbody class="mono">
+            <tr><td>1 Dec</td><td>3 min</td><td>8.2</td><td>76%</td><td>+31</td></tr>
+            <tr><td>24 Nov</td><td>1 min</td><td>10.1</td><td>80%</td><td>+9</td></tr>
+            <tr><td>17 Nov</td><td>3 min</td><td>7.4</td><td>68%</td><td>+44</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<section class="board">
+  <p class="label">2 · During the test: focus mode, nothing but the clock, the goal and the editor</p>
+  <div class="screen">
+    <div class="bar"><span class="t">‹ Speed test · 3 min</span><span class="sp"></span><span class="clock">1:53</span><span class="count"><b>11</b> edits</span><span class="sp"></span><button class="btn sec">End <kbd>F9</kbd></button></div>
+    <div class="drain"><i></i></div>
+    <div class="goal"><span class="eb">Rep 12</span><p>Change <code>width</code> to <code>cols</code> on line 3.</p></div>
+    <div class="win">
+<pre><i>2</i><span class="k">fn</span> <span class="f">grid</span>(cells: &amp;[<span class="y">u8</span>]) {
+<i>1</i>    <span class="k">let</span> width = <span class="f">cells_per_row</span>();
+<i>3</i>    <span class="k">for</span> row <span class="k">in</span> cells.<span class="f">chunks</span>(<span class="cur">w</span>idth) {
+<i>1</i>        <span class="f">draw</span>(row);
+<i>2</i>    }
+<i>3</i>}</pre>
+      <div class="sl"><span class="md">NORMAL</span><span>0 keys · par 8</span><span class="sp"></span><span>F5 restart · F6 skip (the clock runs on)</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="board" style="padding-bottom:56px">
+  <p class="label">3 · Time up</p>
+  <div class="screen"><div class="pad">
+    <h1>9.4 edits a minute.</h1>
+    <p class="lead"><span class="up">1.2 faster than your best three minute test.</span> 28 edits, 21 of them at par.</p>
+    <dl class="tiles">
+      <div><dt>Edits a minute</dt><dd>9.4<small>best was 8.2</small></dd></div>
+      <div><dt>At par</dt><dd>75<small>%</small></dd></div>
+      <div><dt>Keys over par</dt><dd>+19</dd></div>
+      <div><dt>Pause before a key</dt><dd>1.1<small>s</small></dd></div>
+      <div><dt>Skipped</dt><dd>1</dd></div>
+    </dl>
+    <div class="two">
+      <div class="panel scroll" style="grid-column:1/-1">
+        <h3>Where the keys went <small>the three reps furthest over par</small></h3>
+        <table>
+          <thead><tr><th>Goal</th><th>Your keys</th><th>Par</th></tr></thead>
+          <tbody>
+            <tr><td>Delete the debug line, line 8.</td><td><span class="kc waste">j ×5</span><span class="kc">d</span><span class="kc">d</span></td><td><span class="kc good">8G</span><span class="kc good">dd</span></td></tr>
+            <tr><td>Change the string to <code>"row"</code>.</td><td><span class="kc waste">l ×9</span><span class="kc">d</span><span class="kc">w</span><span class="kc">i</span><span class="kc">row</span></td><td><span class="kc good">ci"</span><span class="kc good">row</span></td></tr>
+            <tr><td>Append <code>?</code> to line 4.</td><td><span class="kc waste">$</span><span class="kc waste">a</span><span class="kc">?</span></td><td><span class="kc good">A</span><span class="kc good">?</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="acts"><button class="btn">Test again <kbd>Enter</kbd></button><button class="btn sec">Practise these keys</button><button class="btn sec">Back to Speed tests</button></div>
+  </div></div>
+</section>
+
+</body>
+</html>

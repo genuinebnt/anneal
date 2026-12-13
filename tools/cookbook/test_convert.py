@@ -120,3 +120,17 @@ class Lessons(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EveryCrateHasAPage(unittest.TestCase):
+    def test_outline_lists_every_crate(self):
+        import convert
+        self.assertEqual(convert.unlisted_crates(), [], "list these in tools/cookbook/outline.json, then run convert.py --crates-only")
+
+    def test_every_listed_crate_has_a_page(self):
+        import json, pathlib
+        root = pathlib.Path(__file__).resolve().parents[2]
+        have = {f.stem for f in (root / "content/cookbook").glob("*/*.toml")}
+        outline = json.loads((root / "tools/cookbook/outline.json").read_text())
+        listed = [c for m in outline for ch in m["chapters"] for c in ch.get("crates", [])]
+        self.assertEqual([c for c in listed if c not in have], [])

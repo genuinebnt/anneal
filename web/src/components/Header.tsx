@@ -48,7 +48,7 @@ function AreaIcon({ id }: { id: AreaId }) {
 /** How long the Mock page's data counts as fresh, so coming back to it within a minute shows it at once. */
 export const MOCK_FRESH = 60_000;
 
-type Tab = { to: "/vim" | "/vim/practice" | "/vim/stats" | "/dsa" | "/dsa/plan" | "/dsa/review" | "/dsa/calendar" | "/dsa/company" | "/dsa/mock" | "/dsa/graph" | "/dsa/read" | "/progress" | "/analytics" | "/settings" | "/log" | "/rust" | "/courses" | "/sd" | "/sd/learn" | "/sd/problems" | "/sd/review" | "/cookbook"; label: string; match: (path: string) => boolean; badge?: "due" };
+type Tab = { to: "/vim" | "/vim/practice" | "/vim/speed" | "/vim/stats" | "/dsa" | "/dsa/plan" | "/dsa/review" | "/dsa/calendar" | "/dsa/company" | "/dsa/mock" | "/dsa/graph" | "/dsa/read" | "/progress" | "/analytics" | "/settings" | "/log" | "/rust" | "/courses" | "/sd" | "/sd/learn" | "/sd/problems" | "/sd/review" | "/cookbook"; label: string; match: (path: string) => boolean; badge?: "due" };
 
 /** Pages about everything, not one area: Progress covers DSA, Rust and Courses; it has its own place beside the areas. */
 const GLOBAL: Tab[] = [
@@ -96,14 +96,15 @@ const TABS: Record<AreaId, Tab[]> = {
         { to: "/cookbook/projects" as Tab["to"], label: "Projects", match: (p) => p === "/cookbook/projects" },
     ],
     vim: [
-        { to: "/vim", label: "Tracks", match: (p) => p.startsWith("/vim") && !p.startsWith("/vim/practice") && !p.startsWith("/vim/stats") },
+        { to: "/vim", label: "Tracks", match: (p) => p.startsWith("/vim") && !p.startsWith("/vim/practice") && !p.startsWith("/vim/speed") && !p.startsWith("/vim/stats") },
         { to: "/vim/practice", label: "Infinite practice", match: (p) => p.startsWith("/vim/practice") },
+        { to: "/vim/speed", label: "Speed tests", match: (p) => p.startsWith("/vim/speed") },
         { to: "/vim/stats", label: "Stats", match: (p) => p.startsWith("/vim/stats") },
     ],
 };
 
 /** Pages that are designed but not built yet; dimmed, in the area they belong to. */
-const LATER: Record<AreaId, string[]> = { dsa: [], rust: ["Library"], courses: ["Readiness"], sd: ["Stories", "Mock interview"], cb: [], vim: ["Speed tests"] };
+const LATER: Record<AreaId, string[]> = { dsa: [], rust: ["Library"], courses: ["Readiness"], sd: ["Stories", "Mock interview"], cb: [], vim: [] };
 
 const AREA_KEY = "anneal.area";
 const areaFromPath = (path: string): AreaId | null => {

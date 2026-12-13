@@ -5,6 +5,7 @@
 // with the checks tools/vim/verify.py makes, stamped with how much of the input it had read, so the page knows which
 // keys (and clicks) a report covers.
 import { MOVE_KEYS, vimKey } from "../keys.ts";
+import { RepeatLimiter } from "../habits.ts";
 import type { Typed } from "../score.ts";
 import type { DrillEngine, DrillOptions, RepSpec } from "../engine.ts";
 import { neovim, neovimSupported, type NeovimHost } from "./host.ts";
@@ -33,6 +34,7 @@ export class NeovimEngine implements DrillEngine {
     private rep: RepSpec | null = null;
     private st: NvimState | null = null;
     private keys: Typed[] = [];
+    private readonly limiter = new RepeatLimiter();
     /** For each key, the input total once it was written; and the total after the last input (a key or a click). */
     private ends: number[] = [];
     private last = 0;
@@ -119,6 +121,7 @@ export class NeovimEngine implements DrillEngine {
         this.rep = rep;
         this.frozen = false;
         this.finished = false;
+        this.limiter.reset();
         this.keys = [];
         this.ends = [];
         this.last = 0;
@@ -329,7 +332,8 @@ export class NeovimEngine implements DrillEngine {
             e.stopPropagation();
             return;
         }
-        const slow = e.repeat && this.opts.blockMouse ? "repeat" : this.opts.blockArrows && MOVE_KEYS.has(k.replace(/^<C-/, "<")) ? "move" : null;
+        let slow: "repeat" | "move" | "limit" | null = e.repeat && this.opts.blockMouse ? "repeat" : this.opts.blockArrows && MOVE_KEYS.has(k.replace(/^<C-/, "<")) ? "move" : null;
+        if (!slow && this.tooOften(k)) slow = "limit";
         if (slow) {
             const coach = this.opts.habits === "coach";
             this.opts.onStopped?.(k, slow, coach);
@@ -339,6 +343,16 @@ export class NeovimEngine implements DrillEngine {
             }
         }
         this.typed(k);
+    }
+
+    /** The repeat limit, where keys are commands: not in Insert or Replace mode or on the command line. */
+    private tooOften(k: string): boolean {
+        const mode = this.mode();
+        if (!this.opts.limitRepeats || mode === "insert" || mode === "replace" || mode === "command" || this.rep?.repeats?.includes(k)) {
+            this.limiter.reset();
+            return false;
+        }
+        return this.limiter.over(k, performance.now());
     }
 
     private typed(k: string) {
@@ -420,6 +434,14 @@ export class NeovimEngine implements DrillEngine {
 
     reached(): boolean {
         return this.idle() && !!this.st?.done;
+    }
+
+    ready(): boolean {
+        return this.queue === null && !!this.host;
+    }
+
+    feed(key: string) {
+        this.send(key);
     }
 
     freeze(on = true) {

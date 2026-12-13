@@ -1,0 +1,223 @@
+id = "vim-power/61"
+title = "Normal commands from Insert"
+kind = "learn"
+new_keys = ["Ctrl-o D", "Ctrl-o ~", "Ctrl-o zz"]
+guided = 2
+why = """
+`Ctrl-o` runs one Normal command from exactly where the cursor is and then puts you back in Insert mode, and that command can be more than a motion: `Ctrl-o D` deletes the rest of the line, `Ctrl-o cw` changes the word ahead, `Ctrl-o ~` flips the case of the next letter, `Ctrl-o zz` centres the line. It starts from the cursor itself, so the text you just typed stays where it is. `Esc` would have stepped one character back first.
+"""
+
+[[rep]]
+goal = "In the `let total` line only, make the binding mutable and call it `subtotal`."
+start = """
+fn checkout(cart: &Cart) -> Result<Receipt, Error> {
+    let total = cart.items().map(|i| i.price).sum::<u32>();
+    let tax = total * 20 / 100;
+    Ok(Receipt::new(total + tax))
+}
+"""
+cursor = [2, 9]
+expect = """
+fn checkout(cart: &Cart) -> Result<Receipt, Error> {
+    let mut subtotal = cart.items().map(|i| i.price).sum::<u32>();
+    let tax = total * 20 / 100;
+    Ok(Receipt::new(total + tax))
+}
+"""
+par = 'i "mut " <C-o> cw "subtotal" <Esc>'
+
+[[rep]]
+goal = "Change the plan on this line to `pro` and drop the `legacy` flag."
+start = """
+{"id": 7, "name": "ada", "plan": "free", "legacy": true}
+{"id": 8, "name": "bob", "plan": "free", "legacy": true}
+"""
+cursor = [1, 35]
+expect = """
+{"id": 7, "name": "ada", "plan": "pro"}
+{"id": 8, "name": "bob", "plan": "free", "legacy": true}
+"""
+par = 'cw "pro" <C-o> D "\"}" <Esc>'
+
+[[rep]]
+goal = "Make the first two lines bullets that start with a capital: `- Fix the column on G`."
+start = """
+fix the column on G
+add the jungle levels
+stop at the last line
+"""
+cursor = [1, 1]
+expect = """
+- Fix the column on G
+- Add the jungle levels
+stop at the last line
+"""
+par = 'I "- " <C-o> ~ <Esc> j I "- " <C-o> ~ <Esc>'
+
+[[rep]]
+goal = "Add `// TODO` at the end of line 30 and put that line in the middle of the screen."
+start = """
+
+use std::collections::VecDeque;
+use std::sync::{Mutex, OnceLock};
+use std::time::{Duration, Instant};
+
+use axum::Json;
+use axum::extract::{Request, State};
+use axum::middleware::Next;
+use axum::response::Response;
+use serde::Serialize;
+use serde_json::Value;
+use tokio::process::Command;
+
+use crate::AppState;
+use crate::error::ApiResult;
+
+/// A day of one-minute samples.
+const SAMPLES: usize = 24 * 60;
+/// The requests kept for the live log.
+const HITS: usize = 300;
+/// A day of one-minute request counts.
+const MINUTES: usize = 24 * 60;
+/// How long a Docker command may take before its answer is left out.
+const DOCKER_WAIT: Duration = Duration::from_secs(5);
+
+#[derive(Clone, Serialize)]
+pub struct Sample {
+    /// Unix seconds.
+    t: i64,
+    /// Busy share of all CPUs over the minute's measuring window, 0 to 100.
+    cpu: Option<f32>,
+    load1: Option<f32>,
+    mem_used: Option<u64>,
+    swap_used: Option<u64>,
+}
+
+#[derive(Clone, Serialize)]
+struct Hit {
+    t: i64,
+    method: String,
+    path: String,
+    status: u16,
+    ms: u32,
+}
+
+#[derive(Clone, Serialize)]
+struct Minute {
+    t: i64,
+    n: u32,
+    errors: u32,
+    ms_sum: u64,
+    ms_max: u32,
+}
+
+struct Monitor {
+    started: Instant,
+    samples: Mutex<VecDeque<Sample>>,
+    hits: Mutex<VecDeque<Hit>>,
+    minutes: Mutex<VecDeque<Minute>>,
+    totals: Mutex<(u64, u64)>,
+"""
+cursor = [30, 1]
+expect = """
+
+use std::collections::VecDeque;
+use std::sync::{Mutex, OnceLock};
+use std::time::{Duration, Instant};
+
+use axum::Json;
+use axum::extract::{Request, State};
+use axum::middleware::Next;
+use axum::response::Response;
+use serde::Serialize;
+use serde_json::Value;
+use tokio::process::Command;
+
+use crate::AppState;
+use crate::error::ApiResult;
+
+/// A day of one-minute samples.
+const SAMPLES: usize = 24 * 60;
+/// The requests kept for the live log.
+const HITS: usize = 300;
+/// A day of one-minute request counts.
+const MINUTES: usize = 24 * 60;
+/// How long a Docker command may take before its answer is left out.
+const DOCKER_WAIT: Duration = Duration::from_secs(5);
+
+#[derive(Clone, Serialize)]
+pub struct Sample {
+    /// Unix seconds.
+    t: i64,
+    /// Busy share of all CPUs over the minute's measuring window, 0 to 100. // TODO
+    cpu: Option<f32>,
+    load1: Option<f32>,
+    mem_used: Option<u64>,
+    swap_used: Option<u64>,
+}
+
+#[derive(Clone, Serialize)]
+struct Hit {
+    t: i64,
+    method: String,
+    path: String,
+    status: u16,
+    ms: u32,
+}
+
+#[derive(Clone, Serialize)]
+struct Minute {
+    t: i64,
+    n: u32,
+    errors: u32,
+    ms_sum: u64,
+    ms_max: u32,
+}
+
+struct Monitor {
+    started: Instant,
+    samples: Mutex<VecDeque<Sample>>,
+    hits: Mutex<VecDeque<Hit>>,
+    minutes: Mutex<VecDeque<Minute>>,
+    totals: Mutex<(u64, u64)>,
+"""
+top_line = 20
+par = 'A " // TODO" <C-o> zz <Esc>'
+
+[[rep]]
+goal = "Pin the web tag to `1.27` and drop the comment on that line."
+start = """
+services:
+  web:
+    tag: latest  # pin before the release
+    ports:
+      - "8080:80"
+  cache:
+    tag: 7.0  # old, check it
+"""
+cursor = [3, 10]
+expect = """
+services:
+  web:
+    tag: 1.27
+    ports:
+      - "8080:80"
+  cache:
+    tag: 7.0  # old, check it
+"""
+par = 'cw "1.27" <C-o> D <Esc>'
+
+[[rep]]
+goal = "Make `save` an `async` function named `persist`."
+start = """
+function save(user) {
+    return db.insert("users", user);
+}
+"""
+cursor = [1, 1]
+expect = """
+async function persist(user) {
+    return db.insert("users", user);
+}
+"""
+par = 'I "async " <C-o> w <C-o> cw "persist" <Esc>'

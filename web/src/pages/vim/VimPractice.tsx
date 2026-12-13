@@ -5,13 +5,14 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api, type VimPractice as PracticeData, type VimPracticeRep } from "../../api";
 import { pick, updated, weakest, type KeyStat } from "../../vim/pick";
-import { DrillPane, Goal, bufferName, type Outcome, type PaneHandle } from "./DrillPane";
+import { DrillPane, Goal, HintLine, bufferName, type Outcome, type PaneHandle } from "./DrillPane";
 import { Icon, SettingsPopover, mmss, useDrillSettings } from "./shared";
 
 const SPRINT_MS = 120_000;
 
-export function VimPractice({ review = false }: { review?: boolean }) {
+export function VimPractice({ review = false, keys }: { review?: boolean; keys?: string[] }) {
     // `review` (the tracks page's Today list): reps on keys due for review only, until none is due
+    // `keys` (a speed test's "Practise these keys"): those keys first, as if they were due
     const q = useQuery({ queryKey: ["vim-practice"], queryFn: api.vimPractice, staleTime: Infinity, refetchOnMount: "always" });
     // the drill starts with the saved settings, never the defaults while they load
     const { ready } = useDrillSettings();
@@ -32,7 +33,7 @@ export function VimPractice({ review = false }: { review?: boolean }) {
                 </section>
             </Shell>
         );
-    return <Session data={q.data} review={review} />;
+    return <Session data={q.data} review={review} keys={keys} />;
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
@@ -44,17 +45,17 @@ function Shell({ children }: { children: React.ReactNode }) {
     );
 }
 
-type Done = { id: string; ms: number; keys: number; par: number; ok: boolean };
+type Done = { id: string; ms: number; keys: number; par: number; ok: boolean; hints: Outcome["hints"] };
 
-function Session({ data, review }: { data: PracticeData; review: boolean }) {
+function Session({ data, review, keys = [] }: { data: PracticeData; review: boolean; keys?: string[] }) {
     const qc = useQueryClient();
     const { vim, editor, size } = useDrillSettings();
     const [mode, setMode] = useState<"endless" | "sprint">("endless");
     const [stats, setStats] = useState<Record<string, KeyStat>>(() => Object.fromEntries(data.keys.map((k) => [k.key, { ema_ms: k.ema_ms, samples: k.samples }])));
-    const [due, setDue] = useState<string[]>(() => data.due.map((d) => d.key));
+    const [due, setDue] = useState<string[]>(() => [...new Set([...keys, ...data.due.map((d) => d.key)])]);
     const [recent, setRecent] = useState<string[]>([]);
     const poolFor = (d: string[]) => {
-        const due = review && d.length ? data.reps.filter((r) => r.keys.some((k) => d.includes(k))) : [];
+        const due = (review || keys.length > 0) && d.length ? data.reps.filter((r) => r.keys.some((k) => d.includes(k))) : [];
         return due.length ? due : data.reps;
     };
     const [cur, setCur] = useState(() => pick(poolFor(due), stats, due, []));
@@ -64,6 +65,7 @@ function Session({ data, review }: { data: PracticeData; review: boolean }) {
     const [sprintEnd, setSprintEnd] = useState<number | null>(null);
     const [now, setNow] = useState(() => Date.now());
     const [open, setOpen] = useState(false);
+    const [watching, setWatching] = useState(false);
     const [turn, setTurn] = useState(0);
     const pane = useRef<PaneHandle>(null);
     const gear = useRef<HTMLButtonElement>(null);
@@ -73,6 +75,7 @@ function Session({ data, review }: { data: PracticeData; review: boolean }) {
     const flashing = useRef<Done | null>(null);
     const nextRep = (s = stats, d = due, r = recent) => {
         flashing.current = null;
+        setWatching(false);
         setFlash(null);
         setTurn((n) => n + 1);
         setCur(pick(poolFor(d), s, d, r));
@@ -91,7 +94,7 @@ function Session({ data, review }: { data: PracticeData; review: boolean }) {
         for (const [k, share] of rep.shares) s[k] = updated(s[k], o.ms * share, data.alpha);
         const d = ok ? due.filter((k) => !rep.keys.includes(k)) : [...new Set([...due, ...rep.keys])];
         const r = [...recent, rep.id];
-        const entry = { id: rep.id, ms: o.ms, keys: o.keys, par: o.par, ok };
+        const entry = { id: rep.id, ms: o.ms, keys: o.keys, par: o.par, ok, hints: o.hints };
         setStats(s);
         setDue(d);
         setRecent(r);
@@ -114,13 +117,24 @@ function Session({ data, review }: { data: PracticeData; review: boolean }) {
 
     useEffect(() => {
         const key = (e: KeyboardEvent) => {
-            if (e.key === "F5" || e.key === "F6") e.preventDefault();
+            if (e.key === "F5" || e.key === "F6" || e.key === "F7") e.preventDefault();
             if (open) return;
             if (e.key === "F9" || (summary && e.key === "Escape")) {
                 e.preventDefault();
                 setSummary(!summary);
             } else if (summary) return;
-            else if (e.key === "F5") {
+            else if (e.key === "F7") {
+                e.stopPropagation();
+                // after a rep: hold the next one back until Enter; mid-rep: start it again once the ghost is done
+                const after = flash ? undefined : () => pane.current?.restart();
+                flashing.current = null;
+                pane.current?.watch(after);
+            } else if (e.key === "Escape" && watching) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (flash) pane.current?.stopWatching();
+                else pane.current?.restart();
+            } else if (e.key === "F5") {
                 e.preventDefault();
                 e.stopPropagation();
                 pane.current?.restart();
@@ -206,9 +220,11 @@ function Session({ data, review }: { data: PracticeData; review: boolean }) {
                     <section className="vm-goal" aria-label="Goal">
                         <span className={`vm-eb${due.some((k) => rep.keys.includes(k)) ? " over" : ""}`}>Rep {done.length + 1}{cur?.focus ? ` · focus ${cur.focus}` : ""}</span>
                         <p><Goal text={rep.goal} /></p>
-                        {flash ? <span className={`vm-flash${flash.ok ? "" : " over"}`} data-testid="vim-flash">{flash.ok ? "at par" : `${flash.keys - flash.par} over par`} · {(flash.ms / 1000).toFixed(1)} s · Enter for the next</span> : <span className="vm-dim vm-mono" style={{ fontSize: 12.5 }}>{rep.lesson.track} · {rep.lesson.n} {rep.lesson.title}{cur?.focus ? due.includes(cur.focus) ? ` · ${cur.focus} is due for review` : ` · ${cur.focus} is your slowest key right now` : ""}</span>}
+                        {watching && <span className="vm-dim">watching the ghost · Esc stops</span>}
+                        {flash && flash.hints.length > 0 && <HintLine hints={flash.hints} />}
+                        {flash ? <span className={`vm-flash${flash.ok ? "" : " over"}`} data-testid="vim-flash">{flash.ok ? "at par" : `${flash.keys - flash.par} over par`} · {(flash.ms / 1000).toFixed(1)} s · Enter for the next</span> : <span className="vm-dim vm-mono" style={{ fontSize: 12.5 }}>{rep.lesson.track} · {rep.lesson.n} {rep.lesson.title}{cur?.focus ? keys.includes(cur.focus) && due.includes(cur.focus) ? ` · ${cur.focus}, from your speed test` : due.includes(cur.focus) ? ` · ${cur.focus} is due for review` : ` · ${cur.focus} is your slowest key right now` : ""}</span>}
                     </section>
-                    <DrillPane key={turn} ref={pane} habits={vim.habits_practice} rep={rep} ghost={{ pause: rep.lesson.ghost_pause, key: rep.lesson.ghost_per_key }} settings={vim} size={size} lineHeight={editor.line_height} guide={vim.keyboard === "always"} file={bufferName(rep)} onDone={onDone} />
+                    <DrillPane key={turn} ref={pane} onWatch={setWatching} habits={vim.habits_practice} countsLearned={data.counts_learned} rep={rep} ghost={{ pause: rep.lesson.ghost_pause, key: rep.lesson.ghost_per_key }} settings={vim} size={size} lineHeight={editor.line_height} guide={vim.keyboard === "always"} file={bufferName(rep)} onDone={onDone} />
                     {sheet}
                 </>
             )}

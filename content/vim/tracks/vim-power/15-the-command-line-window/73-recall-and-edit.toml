@@ -1,0 +1,130 @@
+id = "vim-power/73"
+title = "Recall and edit"
+kind = "learn"
+new_keys = ["Ctrl-p", "Ctrl-b", "Ctrl-e", "Ctrl-w"]
+guided = 2
+why = """
+On the command line `Ctrl-p` brings back the previous command (press it again for the one before), `Ctrl-b` jumps to its start, `Ctrl-e` to its end and `Ctrl-w` deletes the word before the cursor. Recall a command, add a range at the start or a flag at the end, and run it again. Each goal says what your last command was.
+"""
+
+[[rep]]
+goal = "Your last command was `:s#http://localhost:8080#https://api.example.com#`. Use it to change every `http://localhost:8080` in the file."
+start = """
+server:
+  public_url: http://localhost:8080/app
+  health_url: http://localhost:8080/health
+clients:
+  - name: web
+    callback: http://localhost:8080/cb http://localhost:8080/cb2
+"""
+cursor = [2, 3]
+file = "config.yaml"
+windows = ["call histadd(':', 's#http://localhost:8080#https://api.example.com#')"]
+expect = """
+server:
+  public_url: https://api.example.com/app
+  health_url: https://api.example.com/health
+clients:
+  - name: web
+    callback: https://api.example.com/cb https://api.example.com/cb2
+"""
+par = ': <C-p> <C-b> "%" <C-e> "g" <CR>'
+
+[[rep]]
+goal = "Your last command, `:s/ *#.*$//`, removed a trailing comment from one line. Remove the trailing comments from this line to the end of the file."
+start = """
+def total(items):
+    n = 0  # running sum
+    for it in items:
+        n += it.price  # in cents
+        n += it.tax  # in cents
+    return n  # done
+"""
+cursor = [4, 1]
+file = "totals.py"
+windows = ["call histadd(':', 's/ *#.*$//')"]
+expect = """
+def total(items):
+    n = 0  # running sum
+    for it in items:
+        n += it.price
+        n += it.tax
+    return n
+"""
+par = ': <C-p> <C-b> ".,$" <CR>'
+
+[[rep]]
+goal = "Your last command, `:s/timeout_ms/timeout_secs/`, picked the wrong new name. Change `timeout_ms` on this line to `timeout_millis`."
+start = """
+DEFAULTS = {
+    "timeout_ms": 30000,
+    "retries": 3,
+}
+"""
+cursor = [2, 5]
+file = "settings.py"
+windows = ["call histadd(':', 's/timeout_ms/timeout_secs/')"]
+expect = """
+DEFAULTS = {
+    "timeout_millis": 30000,
+    "retries": 3,
+}
+"""
+par = ': <C-p> <C-w> <C-w> "timeout_millis/" <CR>'
+
+[[rep]]
+goal = "Your last two commands were `:s/DEBUG/INFO/` and `:s/.log/.txt/`. Run the first one again on this line."
+start = """
+level = DEBUG
+file = app.log
+rotate = 7
+"""
+cursor = [1, 1]
+file = "log.conf"
+windows = ["call histadd(':', 's/DEBUG/INFO/')", "call histadd(':', 's/.log/.txt/')"]
+expect = """
+level = INFO
+file = app.log
+rotate = 7
+"""
+par = ': <C-p> <C-p> <CR>'
+
+[[rep]]
+goal = "Your last command, `:s/=/ = /`, spaced out the `=` on one line. Do that on every line that is not a comment."
+start = """
+# a=b is the format
+name=app
+port=8080
+# tune=false
+mode=fast
+"""
+cursor = [1, 1]
+file = "app.ini"
+windows = ["call histadd(':', 's/=/ = /')"]
+expect = """
+# a=b is the format
+name = app
+port = 8080
+# tune=false
+mode = fast
+"""
+par = ': <C-p> <C-b> "v/^#/" <CR>'
+
+[[rep]]
+goal = "Your last command was `:%s/ms/millis/`, which changes only the first `ms` on each line. Change every `ms`."
+start = """
+[net]
+connect_ms = 500
+read_ms = 2000
+retry = { max = 3, delay_ms = 100, jitter_ms = 20 }
+"""
+cursor = [1, 1]
+file = "limits.toml"
+windows = ["call histadd(':', '%s/ms/millis/')"]
+expect = """
+[net]
+connect_millis = 500
+read_millis = 2000
+retry = { max = 3, delay_millis = 100, jitter_millis = 20 }
+"""
+par = ': <C-p> <C-e> "g" <CR>'

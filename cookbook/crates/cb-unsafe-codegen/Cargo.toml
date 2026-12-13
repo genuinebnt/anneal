@@ -1,0 +1,16 @@
+[package]
+name = "cb-unsafe-codegen"
+version = "0.1.0"
+edition = "2021"
+description = "What unsafe buys, measured: five classic unsafe tweaks against their safe forms, niches and Pin, type erasure by hand against dyn, enum and generics, and the code the compiler writes when it may assume pointers do not alias."
+publish = false
+
+[lib]
+name = "unsafe_codegen"
+
+[features]
+# Examples that are undefined behaviour, for running under Miri. Off by default: they must never run in a normal build.
+unsound = []
+
+[dependencies]
+cb-perf-measure = { path = "../cb-perf-measure" }

@@ -1,0 +1,81 @@
+title = "The buffer pool hit path"
+module = "Databases"
+module_order = 8
+chapter = "Performance engineering for databases"
+chapter_order = 11
+order = 544
+kind = "lesson"
+level = "advanced"
+code = ["crates/cb-dbperf-buffer-hotpath/src/lib.rs", "crates/cb-dbperf-buffer-hotpath/src/main.rs", "crates/cb-dbperf-buffer-hotpath/README.md", "crates/cb-dbperf-buffer-hotpath/Cargo.toml", "crates/cb-dbperf-buffer-hotpath/src/evict.rs", "crates/cb-dbperf-buffer-hotpath/src/pools.rs", "crates/cb-dbperf-buffer-hotpath/src/scan.rs", "crates/cb-dbperf-buffer-hotpath/src/usl.rs"]
+lede = "Why finding and pinning a page that is already in memory can cost more than reading it, and the designs that make the cost vanish."
+summary = """
+Four ways to pin a resident page were run on four threads. A global mutex over a map fell from 17 to 1.8 million reads a second. Readers that write nothing and only check a version reached 297 million, and stayed fast when 80 percent of reads hit eight pages. Batching eviction cut write calls by 8x, and a scan ring kept a hot set from being flushed.
+"""
+
+[[sections]]
+heading = "What does a hit cost?"
+body = """
+Most page requests find the page in memory. The work left is to find the frame, stop it from being evicted, read, and release it. It happens billions of times, on every core, and the pages hit most are the ones every query passes through: the root and upper levels of each index.
+
+Four hit paths read the same frames. `Global` takes one mutex over a map. `Partitioned` uses 64 read-write-locked maps and atomic pin counts, as PostgreSQL's buffer mapping partitions do. `PinWord` has no table: a state word per page id, pinned with a compare-and-swap. `Optimistic` reads the page, then checks that a version word did not change, and writes nothing.
+
+Correctness comes first. Writer threads rewrite page headers, whose eight words must always be equal, while readers read. A torn page is a failure on any path. Removing the version check from the optimistic path makes that test fail, which was tried.
+"""
+
+[[sections]]
+heading = "How do the paths scale?"
+body = """
+Million reads a second, all threads together, on a VM with 4 vCPUs. The skewed column sends 80 percent of reads to eight pages.
+
+| Path | 1 thread | 4 threads | Skewed, 4 threads |
+| --- | --- | --- | --- |
+| Global mutex and map | 17.1 | 1.8 | 2.4 |
+| Partitioned, atomic pin | 21.8 | 29.1 | 5.2 |
+| Pin word, CAS | 60.3 | 144.7 | 15.2 |
+| Optimistic version | 76.8 | 296.8 | 276.0 |
+
+The global mutex gets slower with every thread. Partitioning fixes uniform access and does nothing for skew, because the hot pages still share a partition and a pin counter. The pin word is fast alone and collapses on skew: every reader writes the same cache line, so the line moves between cores.
+
+The optimistic reader writes nothing, so a hot page costs the same as a cold one. At 4 threads on the skewed load it was 115 times the global mutex. This is why LeanStore, vmcache and Umbra put a version check on the hit path.
+"""
+
+[[sections]]
+heading = "What does the scalability law say?"
+body = """
+The universal scalability law describes throughput with two terms: contention, from waiting on a shared resource, and coherency, from keeping copies agreed, which makes the curve turn down. `usl::fit` solves for both by least squares and `peak` gives the thread count where the curve tops out.
+
+The fit recovers known parameters exactly from a synthetic curve. On the measured curves it is only partly useful. The optimistic path fits with contention near zero and a small coherency term. The global mutex falls from the first added thread, which the law has no term for, so its fit returns contention above 1 and means only "retrograde".
+
+Four points, one of them oversubscribed, is too few to trust the second digit. A machine with more cores gives a better fit.
+"""
+
+[[sections]]
+heading = "What do batched eviction and a scan ring buy?"
+body = """
+Evicting one victim at a time takes the eviction path for every miss. Evicting a batch amortizes that, and lets the dirty victims be sorted so neighbouring pages leave in one write. The model disk counts calls exactly. For a pool of 256 frames and 100,000 page writes, mostly a moving sequential front:
+
+| Batch | Write calls | Eviction rounds |
+| --- | --- | --- |
+| 1 | 99,718 | 99,718 |
+| 16 | 16,522 | 6,233 |
+| 64 | 11,785 | 1,559 |
+
+This workload never rereads a page, so it shows the write side only. A large batch evicts pages that a real workload would have hit, and that cost was not measured. A model check against 30,000 random operations, at batch sizes from 1 to 1,000, confirms that no write is lost.
+
+A table scan reads every page once and should not flush the hot set. PostgreSQL's source gives a bulk read a private ring of 256 KB. In a simulation with a 200-frame pool and a 150-page hot set, the plain clock lost every hot hit once the scan began, and a 32-frame ring kept all of them. The size of the effect belongs to the simulation, but the direction does not.
+"""
+
+[[sources]]
+title = "What Modern NVMe Storage Can Do, And How To Exploit It (Haas and Leis)"
+url = "https://www.vldb.org/pvldb/vol16/p2090-haas.pdf"
+note = "Opened. Partition the replacement and I/O locks by page id; optimistic parent pointers; 4 KB pages."
+
+[[sources]]
+title = "LeanStore: In-Memory Data Management Beyond Main Memory"
+url = "https://db.in.tum.de/~leis/papers/leanstore.pdf"
+note = "Found by search; not opened from the environment that wrote this page. Optimistic latches and pointer swizzling."
+
+[[sources]]
+title = "Getting in the Zone for Successful Scalability (Gunther)"
+url = "https://arxiv.org/pdf/0809.2541"
+note = "Found by search; not opened from the environment that wrote this page. The universal scalability law."

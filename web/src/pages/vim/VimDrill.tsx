@@ -7,7 +7,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { api, type VimLessonView, type VimRep } from "../../api";
 import { compress, parCount, parTokens } from "../../vim/par";
 import { ghostMs, goalMs, nextStar, stars as starsFor, timeSplit, type Tally } from "../../vim/score";
-import { DrillPane, Goal, GuideLine, bufferName, habitsLine, type Outcome, type PaneHandle } from "./DrillPane";
+import { DrillPane, Goal, GuideLine, HintLine, bufferName, habitsLine, type Outcome, type PaneHandle } from "./DrillPane";
 import { Icon, Kc, SettingsPopover, StarRow, mmss, useDrillSettings } from "./shared";
 
 export function VimDrill({ track, lesson }: { track: string; lesson: string }) {
@@ -53,6 +53,7 @@ function Run({ view, again }: { view: VimLessonView; again: () => void }) {
     const [results, setResults] = useState<(RepResult | undefined)[]>([]);
     const [guideOn, setGuideOn] = useState<boolean | null>(null);
     const [open, setOpen] = useState(false);
+    const [watching, setWatching] = useState(false);
     const [info, setInfo] = useState(false);
     const [finish, setFinish] = useState<{ stars: number | null; nextOpen: boolean } | null>(null);
     const runKey = useRef(globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`);
@@ -100,6 +101,9 @@ function Run({ view, again }: { view: VimLessonView; again: () => void }) {
         pane.current?.restart();
     }, []);
 
+    // the ghost plays the rep; mid-rep the rep then starts again for you, after it the sheet comes back
+    const watch = () => pane.current?.watch(phase === "rep" ? () => pane.current?.restart() : undefined);
+
     const advance = useCallback(() => {
         if (i + 1 < lesson.reps.length) {
             setI(i + 1);
@@ -126,13 +130,21 @@ function Run({ view, again }: { view: VimLessonView; again: () => void }) {
             .catch(() => undefined);
     }, [phase, finish, lesson, results, lessonGoal, lessonGhost, scoredReps, qc]);
 
-    // F5 restart, F6 skip, Enter next: before the editor sees them
+    // F5 restart, F6 skip, F7 watch the ghost, Enter next: before the editor sees them
     useEffect(() => {
         const key = (e: KeyboardEvent) => {
-            // the browser never reloads or searches on F5 and F6 here, even with the settings open
-            if (e.key === "F5" || e.key === "F6") e.preventDefault();
+            // the browser never reloads, searches or turns on caret browsing here, even with the settings open
+            if (e.key === "F5" || e.key === "F6" || e.key === "F7") e.preventDefault();
             if (open) return;
-            if (e.key === "F5") {
+            if (e.key === "F7" && phase !== "result" && rep.verify) {
+                e.stopPropagation();
+                watch();
+            } else if (e.key === "Escape" && watching) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (phase === "rep") pane.current?.restart();
+                else pane.current?.stopWatching();
+            } else if (e.key === "F5") {
                 e.stopPropagation();
                 if (phase === "rep") pane.current?.restart();
                 if (phase === "sheet") retry();
@@ -205,6 +217,7 @@ function Run({ view, again }: { view: VimLessonView; again: () => void }) {
                             Rep {i + 1}{phase === "sheet" ? ` · done · ${results[i]!.keys > results[i]!.par ? "over par" : "at par"}` : guided ? " · guided" : ""}{!rep.verify ? " · in your own Neovim" : ""}
                         </span>
                         <p><Goal text={rep.goal} /></p>
+                        {watching && <span className="vm-dim">watching the ghost · Esc stops</span>}
                         {guide && rep.verify && phase === "rep" && <GuideLine par={rep.par} />}
                         {guided && i === lesson.guided - 1 && phase === "rep" && <span className="vm-dim">the keys hide from the next rep</span>}
                     </section>
@@ -215,8 +228,8 @@ function Run({ view, again }: { view: VimLessonView; again: () => void }) {
                         </section>
                     )}
                     {rep.verify ? (
-                        <DrillPane ref={pane} rep={rep} ghost={ghost} settings={vim} size={size} lineHeight={editor.line_height} guide={guide && phase === "rep"} habits={habits} file={bufferName(rep)} onDone={onDone} clock={{ spent, goal: lessonGoal }}>
-                            {phase === "sheet" && results[i] && <Sheet rep={rep} o={results[i]!} n={i + 1} starsOn={lesson.stars_on && rep.stars} onNext={advance} onRetry={retry} last={i + 1 === lesson.reps.length} />}
+                        <DrillPane ref={pane} rep={rep} ghost={ghost} settings={vim} size={size} lineHeight={editor.line_height} guide={guide && phase === "rep"} onWatch={setWatching} habits={habits} countsLearned={view.counts_learned} file={bufferName(rep)} onDone={onDone} clock={{ spent, goal: lessonGoal }}>
+                            {phase === "sheet" && !watching && results[i] && <Sheet rep={rep} o={results[i]!} n={i + 1} starsOn={lesson.stars_on && rep.stars} onNext={advance} onRetry={retry} onWatch={watch} last={i + 1 === lesson.reps.length} />}
                         </DrillPane>
                     ) : (
                         <NeovimCard rep={rep} onNext={() => { record({ ...EMPTY, nv: true }); advance(); }} />
@@ -227,7 +240,7 @@ function Run({ view, again }: { view: VimLessonView; again: () => void }) {
     );
 }
 
-const EMPTY: Outcome = { done: false, skipped: false, keys: 0, par: 0, effort: 0, parEffort: 0, ms: 0, firstKeyMs: null, ghostMs: 0, goalMs: 0, typed: [], stopped: [], stars: 0 };
+const EMPTY: Outcome = { done: false, skipped: false, keys: 0, par: 0, effort: 0, parEffort: 0, ms: 0, firstKeyMs: null, ghostMs: 0, goalMs: 0, typed: [], stopped: [], hints: [], stars: 0 };
 
 const ghostOf = (r: VimRep, g: { pause: number; key: number }) => ghostMs(parCount(r.par), g.pause, g.key);
 
@@ -252,7 +265,7 @@ function NeovimCard({ rep, onNext }: { rep: VimRep; onNext: () => void }) {
     );
 }
 
-function Sheet({ rep, o, n, starsOn, onNext, onRetry, last }: { rep: VimRep; o: Outcome; n: number; starsOn: boolean; onNext: () => void; onRetry: () => void; last: boolean }) {
+function Sheet({ rep, o, n, starsOn, onNext, onRetry, onWatch, last }: { rep: VimRep; o: Outcome; n: number; starsOn: boolean; onNext: () => void; onRetry: () => void; onWatch: () => void; last: boolean }) {
     const over = o.keys > o.par;
     const yours = compress(o.typed.map((k) => (k.key === " " ? "<Space>" : k.key)));
     const split = timeSplitFrom(o);
@@ -272,7 +285,9 @@ function Sheet({ rep, o, n, starsOn, onNext, onRetry, last }: { rep: VimRep; o: 
                     <h3>Your keys · {o.keys}</h3>
                     <div className="vm-keys">{yours.map((y, k) => <Kc key={k} k={y.key} n={y.n} cls={over && y.n >= 3 && WASTE.has(y.key) ? "waste" : ""} />)}</div>
                     <p>Effort {(o.effort / 10).toFixed(1)} against par's {(o.parEffort / 10).toFixed(1)}{o.stopped.length ? `; ${habitsLine(o.stopped)} (${[...new Set(o.stopped.map((x) => x.key))].join(" ")})` : ""}.</p>
-                    {o.stopped.some((x) => x.passed) && <p>Arrow keys, clicks and held keys move one step at a time; the keys on the right get there in fewer.</p>}
+                    {o.stopped.some((x) => x.passed && x.why !== "limit") && <p>Arrow keys, clicks and held keys move one step at a time; the keys on the right get there in fewer.</p>}
+                    {o.stopped.some((x) => x.passed && x.why === "limit") && <p>A motion pressed four times in a second has a shorter form with a count, like <Kc k={`4${o.stopped.find((x) => x.why === "limit")!.key}`} />.</p>}
+                    {o.hints.length > 0 && <p><HintLine hints={o.hints} /></p>}
                 </div>
                 <div>
                     <h3>{over ? "A shorter way" : "Par"} · {o.par}</h3>
@@ -288,6 +303,7 @@ function Sheet({ rep, o, n, starsOn, onNext, onRetry, last }: { rep: VimRep; o: 
             <div className="vm-acts">
                 <button type="button" ref={first} className="vm-btn" onClick={onNext}>{last ? "See the result" : "Next rep"} <kbd>Enter</kbd></button>
                 <button type="button" className="vm-btn sec" onClick={onRetry}>Try rep {n} again <kbd>F5</kbd></button>
+                <button type="button" className="vm-btn sec" onClick={onWatch}>Watch the ghost <kbd>F7</kbd></button>
             </div>
         </div>
     );
