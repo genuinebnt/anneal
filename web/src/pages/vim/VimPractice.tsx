@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api, type VimPractice as PracticeData, type VimPracticeRep } from "../../api";
 import { pick, updated, weakest, type KeyStat } from "../../vim/pick";
-import { DrillPane, Goal, bufferName, type Outcome, type PaneHandle } from "./DrillPane";
+import { DrillPane, Goal, HintLine, bufferName, type Outcome, type PaneHandle } from "./DrillPane";
 import { Icon, SettingsPopover, mmss, useDrillSettings } from "./shared";
 
 const SPRINT_MS = 120_000;
@@ -44,7 +44,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     );
 }
 
-type Done = { id: string; ms: number; keys: number; par: number; ok: boolean };
+type Done = { id: string; ms: number; keys: number; par: number; ok: boolean; hints: Outcome["hints"] };
 
 function Session({ data, review }: { data: PracticeData; review: boolean }) {
     const qc = useQueryClient();
@@ -91,7 +91,7 @@ function Session({ data, review }: { data: PracticeData; review: boolean }) {
         for (const [k, share] of rep.shares) s[k] = updated(s[k], o.ms * share, data.alpha);
         const d = ok ? due.filter((k) => !rep.keys.includes(k)) : [...new Set([...due, ...rep.keys])];
         const r = [...recent, rep.id];
-        const entry = { id: rep.id, ms: o.ms, keys: o.keys, par: o.par, ok };
+        const entry = { id: rep.id, ms: o.ms, keys: o.keys, par: o.par, ok, hints: o.hints };
         setStats(s);
         setDue(d);
         setRecent(r);
@@ -206,9 +206,10 @@ function Session({ data, review }: { data: PracticeData; review: boolean }) {
                     <section className="vm-goal" aria-label="Goal">
                         <span className={`vm-eb${due.some((k) => rep.keys.includes(k)) ? " over" : ""}`}>Rep {done.length + 1}{cur?.focus ? ` · focus ${cur.focus}` : ""}</span>
                         <p><Goal text={rep.goal} /></p>
+                        {flash && flash.hints.length > 0 && <HintLine hints={flash.hints} />}
                         {flash ? <span className={`vm-flash${flash.ok ? "" : " over"}`} data-testid="vim-flash">{flash.ok ? "at par" : `${flash.keys - flash.par} over par`} · {(flash.ms / 1000).toFixed(1)} s · Enter for the next</span> : <span className="vm-dim vm-mono" style={{ fontSize: 12.5 }}>{rep.lesson.track} · {rep.lesson.n} {rep.lesson.title}{cur?.focus ? due.includes(cur.focus) ? ` · ${cur.focus} is due for review` : ` · ${cur.focus} is your slowest key right now` : ""}</span>}
                     </section>
-                    <DrillPane key={turn} ref={pane} habits={vim.habits_practice} rep={rep} ghost={{ pause: rep.lesson.ghost_pause, key: rep.lesson.ghost_per_key }} settings={vim} size={size} lineHeight={editor.line_height} guide={vim.keyboard === "always"} file={bufferName(rep)} onDone={onDone} />
+                    <DrillPane key={turn} ref={pane} habits={vim.habits_practice} countsLearned={data.counts_learned} rep={rep} ghost={{ pause: rep.lesson.ghost_pause, key: rep.lesson.ghost_per_key }} settings={vim} size={size} lineHeight={editor.line_height} guide={vim.keyboard === "always"} file={bufferName(rep)} onDone={onDone} />
                     {sheet}
                 </>
             )}

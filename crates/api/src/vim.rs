@@ -144,6 +144,13 @@ pub fn states(cat: &VimCatalog, best: &HashMap<String, Best>) -> HashMap<String,
     out
 }
 
+/// The lesson that teaches counts. Until it is passed there is no faster key to ask for, so the repeat limit stays off.
+pub const COUNTS_LESSON: &str = "vim-basics/07";
+
+fn counts_learned(st: &HashMap<String, LessonState>) -> bool {
+    st.get(COUNTS_LESSON).is_some_and(|x| x.state == State3::Done)
+}
+
 async fn bests(db: &sqlx::PgPool) -> sqlx::Result<HashMap<String, Best>> {
     type Row = (String, i64, bool, Option<i16>, Option<i32>, Option<i32>, Option<i32>);
     let rows: Vec<Row> = sqlx::query_as(
@@ -337,6 +344,7 @@ pub async fn lesson(State(s): State<AppState>, Path(id): Path<String>) -> ApiRes
         "best": best_json(best.get(&l.id)),
         "rep_stars": l.reps.iter().map(|r| reps.get(&r.id).copied()).collect::<Vec<_>>(),
         "next": next,
+        "counts_learned": counts_learned(&st),
     })))
 }
 
@@ -600,6 +608,7 @@ pub async fn practice(State(s): State<AppState>) -> ApiResult<Json<Value>> {
     let due: Vec<(String, i16, Option<NaiveDate>)> = sqlx::query_as("SELECT key, stage, due FROM vim_key_reviews WHERE due <= $1 ORDER BY due, key").bind(today()).fetch_all(&s.db).await?;
     Ok(Json(json!({
         "reps": pool,
+        "counts_learned": counts_learned(&st),
         "keys": stats.into_iter().map(|(key, ema, n, misses)| json!({ "key": key, "ema_ms": ema.round() as i64, "samples": n, "misses": misses })).collect::<Vec<_>>(),
         "due": due.into_iter().map(|(key, stage, due)| json!({ "key": key, "stage": stage, "due": due })).collect::<Vec<_>>(),
         "alpha": EMA_ALPHA,

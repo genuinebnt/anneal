@@ -33,7 +33,19 @@ Plan: [docs/cookbook/DB_PERF_PLAN.md](cookbook/DB_PERF_PLAN.md) (16 `cb-dbperf-*
 [docs/cookbook/DB_PERF_M4.md](cookbook/DB_PERF_M4.md). Built: crate 0 `cb-dbperf-workbench` (7 tests; lesson in Data / Databases / Performance
 engineering for databases). Crates 1 to 14 and 15 built and merged: node-layout, prefetch-interleave, buffer-hotpath, vectorized-engine, decode-kernels, join-aggregate, sort-kernels (7 tests), commit-path (6 tests), direct-io (4 tests, Linux), lsm-tuning (6 tests), latches-timestamps (8 tests), numa-placement (8 tests; one-node VM, mostly a model), memory-contexts (5 tests), ingest-kernels (7 tests). capstone (3 tests; the ladder reaches 33x on the workbench query, and LTO, CPU target and PGO changed nothing measurable). **All 16 crates are built and merged**; every row that needs the M4 is in DB_PERF_M4.md and none has been run there.
 
-## Vim Power, sections 1 and 2 and Power Jungle (2026-12-12, PR open)
+## Vim good habits: repeat limit and slow-pattern hints (2026-12-13)
+
+Built to the approved Habits board (design canvas `VeXBHAyC4GBnRAytnUShcd`).
+- A fourth press of one motion (`h j k l`, `w b e`, `x`) within a second is stopped (strict, with a sheet naming the shorter
+  ways) or let through and marked (coach). Only once Basics lesson 07 (Counts) is passed (`COUNTS_LESSON`, held by a content
+  test), and never for a motion the rep's par itself repeats. Rules: `web/src/vim/habits.ts`.
+- After a rep: `$a`→`A`, `d$`→`D`, `ddO`→`cc`, a run of Backspaces→`Ctrl-w`.
+- Two new drill settings, both on by default, additive in the settings JSON (no migration): `limit_repeats`, `slow_hints`.
+- Also fixed: the global `.sec{padding-top:80px}` leaked into the drill settings popover.
+- Not built: the popover's "your habits this week, in Stats" link (the Stats board draws no habits panel).
+- **Next:** F7 watch the ghost (approved on the RepOverPar board), then Speed tests (needs a mockup and the owner's approval).
+
+## Vim Power, sections 1 and 2 and Power Jungle (2026-12-12, merged #125 to #127)
 
 The next Vim track after Basics (plan: `content/vim/CURRICULUM.md`, "Vim Power"), with its practice track, both published.
 - **Vim Power** (`content/vim/tracks/vim-power`, 10 lessons, 55 reps): section 01 *No counting lines* (counts read off the
@@ -58,7 +70,7 @@ The next Vim track after Basics (plan: `content/vim/CURRICULUM.md`, "Vim Power")
   file system the browser's Neovim lacks (CURRICULUM says "neovim").
 - **Known limits:** the checker cannot tell whether a rep saved a file (`:update`), only the buffer text; `Rep.reset` does not restore
   global options, so reps use `:setl` and switch `virtualedit`/`scrollbind` off themselves; `nvim --clean` has `autoindent` on.
-- **Next:** good habits, F7 watch the ghost and Speed tests (see the Vim phase 1 section's "Next").
+- **Next:** see the good habits section above.
 
 ## Y2 review problems (2026-12-12, PR open)
 

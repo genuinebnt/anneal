@@ -823,6 +823,16 @@ mod tests {
     }
 
     #[test]
+    fn counts_are_taught_by_the_lesson_the_repeat_limit_waits_for() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let mut issues = Vec::new();
+        let cat = load(&root, &mut issues);
+        // crates/api/src/vim.rs, COUNTS_LESSON
+        let (_, _, l) = cat.lesson("vim-basics/07").expect("the counts lesson");
+        assert!(l.new_keys.iter().any(|k| k == "{n}j"), "vim-basics/07 should teach counts, it teaches {:?}", l.new_keys);
+    }
+
+    #[test]
     fn a_rep_needs_exactly_one_end_and_a_cursor_inside_the_text() {
         let lesson_with = |rep: &str| -> Result<VimLesson, String> {
             let f: LessonFile = toml::from_str(&format!("id = \"t/1\"\ntitle = \"x\"\n[[rep]]\ngoal = \"g\"\nstart = \"ab\\n\"\npar = \"x\"\n{rep}")).unwrap();

@@ -364,6 +364,49 @@ test("good habits: strict stops an arrow key, coach lets it through and marks it
     }
 });
 
+test("good habits: once counts are learned, the fourth j in a second is stopped, and the switch turns that off", async ({ page }) => {
+    const before = await (await page.request.get("/api/settings")).json();
+    try {
+        await pass(page, ["vim-basics/07"]);
+        await page.request.put("/api/settings/vim", { data: { ...before.vim, limit_repeats: true, habits_lessons: "strict" } });
+        await openLesson(page, "vim-basics/07");
+        for (let i = 0; i < 4; i++) await page.keyboard.press("j");
+        const stopped = page.getByTestId("vim-stopped");
+        await expect(stopped).toContainText("The 4th j did nothing.");
+        await expect(stopped.getByLabel("Faster")).toContainText("4j");
+        await expect(page.getByTestId("vim-count")).toContainText("3 keys");
+        await expect(page.getByTestId("vim-habits")).toContainText("1 key stopped");
+        // the next key takes the sheet away
+        await page.keyboard.press("k");
+        await expect(stopped).toHaveCount(0);
+
+        await page.request.put("/api/settings/vim", { data: { ...before.vim, limit_repeats: false, habits_lessons: "strict" } });
+        await openLesson(page, "vim-basics/07");
+        for (let i = 0; i < 4; i++) await page.keyboard.press("j");
+        await expect(page.getByTestId("vim-count")).toContainText("4 keys");
+        await expect(stopped).toHaveCount(0);
+    } finally {
+        await page.request.put("/api/settings/vim", { data: before.vim });
+    }
+});
+
+test("good habits: a slow pattern is named after the rep", async ({ page }) => {
+    const before = await (await page.request.get("/api/settings")).json();
+    try {
+        await page.request.put("/api/settings/vim", { data: { ...before.vim, slow_hints: true, habits_lessons: "coach" } });
+        const reps = await openLesson(page, "vim-basics/07");
+        const rep = reps[0]!;
+        // to the end of the line and append, then back to where the rep starts, and par from there
+        await page.keyboard.type("$a");
+        await page.keyboard.press("Escape");
+        await page.keyboard.type(`${rep.cursor[0]}G${rep.cursor[1]}|`);
+        await typePar(page, rep.par);
+        await expect(page.getByTestId("vim-sheet").getByTestId("vim-hint")).toContainText("is A");
+    } finally {
+        await page.request.put("/api/settings/vim", { data: before.vim });
+    }
+});
+
 test("the drill runs real Neovim: a rep set up on split windows ends on the layout it checks", async ({ page }) => {
     const view = await (await page.request.get("/api/vim/lessons/vim-basics/94")).json();
     const rep = view.lesson.reps[0];

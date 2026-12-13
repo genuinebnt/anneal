@@ -157,6 +157,8 @@ async fn practice_draws_from_passed_lessons_and_open_levels(db: PgPool) {
     let app = vim_app(db);
     let p = get(&app, "/api/vim/practice").await;
     assert_eq!(p["reps"].as_array().unwrap().len(), 0, "nothing is passed yet");
+    // the fixtures have no counts lesson, so the repeat limit stays off
+    assert_eq!(p["counts_learned"], false);
     pass_words(&app, "run-2").await;
     let p = get(&app, "/api/vim/practice").await;
     let ids: Vec<&str> = p["reps"].as_array().unwrap().iter().map(|r| r["id"].as_str().unwrap()).collect();
@@ -176,6 +178,15 @@ async fn drill_settings_have_defaults_and_the_editor_gains_line_spacing(db: PgPo
     assert_eq!(s["vim"]["keyboard"], "learning");
     assert_eq!(s["vim"]["relative_numbers"], true);
     assert_eq!(s["editor"]["line_height"], 1.55);
+    assert_eq!((&s["vim"]["limit_repeats"], &s["vim"]["slow_hints"]), (&json!(true), &json!(true)));
+
+    // drill settings saved before the repeat limit and the hints existed keep what was saved and get both on
+    let mut old = s["vim"].clone();
+    old.as_object_mut().unwrap().retain(|k, _| k != "limit_repeats" && k != "slow_hints");
+    old["habits_practice"] = json!("coach");
+    let (status, saved) = call(&app, Method::PUT, "/api/settings/vim", Some(old)).await;
+    assert_eq!(status, StatusCode::OK, "{saved}");
+    assert_eq!((&saved["habits_practice"], &saved["limit_repeats"], &saved["slow_hints"]), (&json!("coach"), &json!(true), &json!(true)));
 
     let mut v = s["vim"].clone();
     v["sound"] = json!("loud");
