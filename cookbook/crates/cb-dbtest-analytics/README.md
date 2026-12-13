@@ -19,7 +19,7 @@ The bit-flip tests start a child process per trial (see below); they need the te
 |---|---|
 | `src/lib.rs` | Generators for tables full of awkward values, sized on page and row-group boundaries; `same_table` compares floats by bit pattern. |
 | `tests/roundtrip.rs` | `read(write(t)) == t`, determinism, and a size property of dictionaries. |
-| `tests/codec_laws.rs` | Round trip at every width and length, size laws, golden bytes from the specification, garbage input, one hang. |
+| `tests/codec_laws.rs` | Round trip at every width and length, size laws, golden bytes from the specification, garbage input, one hang (fixed). |
 | `tests/pushdown.rs` | Skipping must never change an answer; the oracle is a full scan filtered by hand. |
 | `tests/hostile_bytes.rs` | Truncation at every byte, bit flips in a child process per trial, files written by pyarrow. |
 
@@ -72,13 +72,18 @@ Everything read from disk is untrusted. Three campaigns:
   | Page data | 1,914 | 1,071 | 15 |
   | Footer | 2,191 | 802 | 7 |
 
-  The 1,071 are silent corruption (no page checksums here; real Parquet's are optional). The 22 panics are real findings in this
-  cookbook's reader: a flipped length reaches `Vec::with_capacity` (capacity overflow), a slice index in the RLE decoder, or a footer index.
-  Both tests are **characterization tests**: they assert today's behaviour, so hardening the reader fails them on purpose.
+  The 1,071 are silent corruption (no page checksums here; real Parquet's are optional). The first run found 22 panics: a flipped
+  length reaching `Vec::with_capacity` (capacity overflow), a slice index in the RLE decoder, and sums of untrusted lengths that
+  overflow. All of them are now fixed (lengths checked against the buffer, counts capped, sizes and offsets rejected if negative,
+  structure nesting bounded) and the tests assert **zero panics and zero kills** over 4,000 flips in each region.
 
-  **One more finding, found by accident**: with a bit-packed header whose group count is huge and a bit width of **0**, the decoder loops
-  `groups * 8` times doing nothing, a hang from a 7-byte input. `width_zero_with_a_huge_bit_packed_header_hangs_the_decoder_today` runs it on a thread
-  and asserts it has not returned after a second.
+  **One more finding, found by accident**: with a bit-packed header whose group count is huge and a bit width of **0**, the decoder looped
+  `groups * 8` times doing nothing, a hang from a 7-byte input. It is fixed (the loop is capped by the values still wanted) and
+  `width_zero_with_a_huge_bit_packed_header_returns_promptly` runs it on a thread and asserts it returns within a second.
+  A footer nested 5,000 structures deep, which would overflow the stack, is also rejected (`deeply_nested_footer_is_rejected_not_a_stack_overflow`).
+
+  What the fix still does not give: a reader can be told a page holds 16 million values with a few bytes of run-length data, so memory use
+  is bounded by a cap (`MAX_PAGE_VALUES`), not by the file size.
 
 **Why a child process per trial.** The first version of the flip test ran in-process with `catch_unwind` and was killed by the operating system for using
 too much memory: a flipped length asked for gigabytes, and Rust **aborts** on allocation failure, which no `catch_unwind` can catch. So each trial now runs
@@ -122,7 +127,7 @@ repository exists for this: every implementation reads the same set of files, in
 4. What is the oracle for predicate pushdown, and why must the comparison be written again in the test?
 5. Why assert that the test skipped something, as well as that answers match?
 6. Why does a fuzz test of a parser run each trial in a child process? What does Rust do when an allocation fails?
-7. What is a characterization test, and what did these ones pin?
+7. What is a characterization test? These bugs were pinned by one first and fixed later: what did the failing test tell you when the fix landed?
 8. Why did one mutant survive even though it changes the output, and which kind of test kills it?
 
 ## What this does not do

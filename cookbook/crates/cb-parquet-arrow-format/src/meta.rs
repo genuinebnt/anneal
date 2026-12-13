@@ -226,7 +226,20 @@ pub fn decode_footer(bytes: &[u8]) -> Result<FileMeta, String> {
                 stats: st,
             });
         }
-        row_groups.push(RowGroupMeta { columns, num_rows: int(rg, 3, "num_rows")?, total_byte_size: rg.field(2).and_then(Tv::as_i64).unwrap_or(0) });
+        let num_rows = int(rg, 3, "num_rows")?;
+        // a flat file has one chunk per column, and every chunk holds one value per row; sizes and offsets are never negative
+        if columns.len() != fields.len() {
+            return Err(format!("a row group has {} column chunks for {} columns", columns.len(), fields.len()));
+        }
+        for c in &columns {
+            if c.num_values != num_rows || c.num_values < 0 || c.total_compressed < 0 || c.data_page_offset < 0 || c.dictionary_page_offset.is_some_and(|d| d < 0) {
+                return Err(format!("column {} has impossible sizes or offsets", c.name));
+            }
+        }
+        if num_rows < 0 {
+            return Err("a row group has a negative row count".into());
+        }
+        row_groups.push(RowGroupMeta { columns, num_rows, total_byte_size: rg.field(2).and_then(Tv::as_i64).unwrap_or(0) });
     }
     Ok(FileMeta {
         fields,
@@ -273,6 +286,9 @@ pub fn decode_page_header(bytes: &[u8]) -> Result<(PageHeader, usize), String> {
         num_values: int(sub, 1, "num_values")? as i32,
         encoding: int(sub, 2, "encoding")? as i32,
     };
+    if h.compressed_size < 0 || h.uncompressed_size < 0 || h.num_values < 0 {
+        return Err("a page header has a negative size".into());
+    }
     Ok((h, r.pos))
 }
 
