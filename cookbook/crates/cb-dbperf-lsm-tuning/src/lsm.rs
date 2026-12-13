@@ -1,9 +1,13 @@
 //! The tree. Sorted runs are tables of blocks with an index and a Bloom filter. A compaction is a resumable job, so
-//! it can run to the end at once (inline) or a few entries per put (incremental).
+//! it can run to the end at once (inline) or a few entries per put (incremental). Tables live in memory, or, with
+//! `Lsm::on_disk`, in files (`disk`); the memtable and the value log are in memory either way.
 
 use crate::bloom::Bloom;
+use crate::disk::{TableFile, TableWriter};
+use std::borrow::Cow;
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BinaryHeap};
+use std::path::PathBuf;
 use std::sync::Arc;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -25,12 +29,18 @@ fn esize(e: &Entry) -> usize {
     }
 }
 
+enum Blocks {
+    Memory(Vec<Vec<Entry>>),
+    File(TableFile),
+}
+
 pub struct Table {
     id: u64,
-    blocks: Vec<Vec<Entry>>,
+    blocks: Blocks,
     first: Vec<u64>,
     sizes: Vec<u32>,
     bloom: Bloom,
+    entries: usize,
     pub bytes: u64,
 }
 
@@ -41,6 +51,16 @@ impl Table {
     pub fn bloom_bytes(&self) -> usize {
         self.bloom.bytes()
     }
+    fn block_count(&self) -> usize {
+        self.first.len()
+    }
+    /// Block `i`: borrowed from memory, or read from the table's file.
+    fn block(&self, i: usize) -> Cow<'_, [Entry]> {
+        match &self.blocks {
+            Blocks::Memory(b) => Cow::Borrowed(&b[i]),
+            Blocks::File(f) => Cow::Owned(f.read_block(i)),
+        }
+    }
 }
 
 struct Builder {
@@ -48,37 +68,50 @@ struct Builder {
     cur: Vec<Entry>,
     cur_bytes: usize,
     blocks: Vec<Vec<Entry>>,
+    file: Option<TableWriter>,
     first: Vec<u64>,
     sizes: Vec<u32>,
     bloom: Bloom,
+    entries: usize,
     bytes: u64,
 }
 
 impl Builder {
-    fn new(block_size: usize, est_keys: usize, bpk: u32) -> Builder {
-        Builder { block_size, cur: vec![], cur_bytes: 0, blocks: vec![], first: vec![], sizes: vec![], bloom: Bloom::new(est_keys, bpk), bytes: 0 }
+    fn new(block_size: usize, est_keys: usize, bpk: u32, file: Option<TableWriter>) -> Builder {
+        Builder { block_size, cur: vec![], cur_bytes: 0, blocks: vec![], file, first: vec![], sizes: vec![], bloom: Bloom::new(est_keys, bpk), entries: 0, bytes: 0 }
+    }
+    fn end_block(&mut self) {
+        self.sizes.push(self.cur_bytes as u32);
+        self.cur_bytes = 0;
+        let block = std::mem::take(&mut self.cur);
+        match &mut self.file {
+            Some(w) => w.push_block(&block),
+            None => self.blocks.push(block),
+        }
     }
     fn push(&mut self, e: Entry) {
         let s = esize(&e);
         if self.cur_bytes + s > self.block_size && !self.cur.is_empty() {
-            self.blocks.push(std::mem::take(&mut self.cur));
-            self.sizes.push(self.cur_bytes as u32);
-            self.cur_bytes = 0;
+            self.end_block();
         }
         if self.cur.is_empty() {
             self.first.push(e.key);
         }
         self.bloom.insert(e.key);
+        self.entries += 1;
         self.cur_bytes += s;
         self.bytes += s as u64;
         self.cur.push(e);
     }
     fn finish(mut self, id: u64) -> Table {
         if !self.cur.is_empty() {
-            self.blocks.push(self.cur);
-            self.sizes.push(self.cur_bytes as u32);
+            self.end_block();
         }
-        Table { id, blocks: self.blocks, first: self.first, sizes: self.sizes, bloom: self.bloom, bytes: self.bytes }
+        let blocks = match self.file {
+            Some(w) => Blocks::File(w.finish()),
+            None => Blocks::Memory(self.blocks),
+        };
+        Table { id, blocks, first: self.first, sizes: self.sizes, bloom: self.bloom, entries: self.entries, bytes: self.bytes }
     }
 }
 
@@ -89,16 +122,10 @@ enum Source {
 }
 
 impl Source {
-    fn get(&self, i: usize) -> Option<&Entry> {
-        match self {
-            Source::Imm(v) => v.get(i),
-            Source::Table(_) => None,
-        }
-    }
     fn est_keys(&self) -> usize {
         match self {
             Source::Imm(v) => v.len(),
-            Source::Table(t) => t.blocks.iter().map(|b| b.len()).sum(),
+            Source::Table(t) => t.entries,
         }
     }
 }
@@ -107,21 +134,42 @@ struct Cursor {
     src: Source,
     block: usize,
     i: usize,
+    /// The current block of a table on disk, read once. Unused for blocks already in memory.
+    loaded: Vec<Entry>,
 }
 
 impl Cursor {
-    fn peek(&self) -> Option<&Entry> {
-        match &self.src {
-            Source::Imm(_) => self.src.get(self.i),
-            Source::Table(t) => t.blocks.get(self.block).and_then(|b| b.get(self.i)),
+    fn new(src: Source) -> Cursor {
+        let mut c = Cursor { src, block: 0, i: 0, loaded: vec![] };
+        c.load();
+        c
+    }
+    fn load(&mut self) {
+        if let Source::Table(t) = &self.src {
+            if let Blocks::File(f) = &t.blocks {
+                self.loaded = if self.block < f.blocks() { f.read_block(self.block) } else { vec![] };
+            }
         }
+    }
+    fn current(&self) -> &[Entry] {
+        match &self.src {
+            Source::Imm(v) => v,
+            Source::Table(t) => match &t.blocks {
+                Blocks::Memory(b) => b.get(self.block).map_or(&[], |b| b),
+                Blocks::File(_) => &self.loaded,
+            },
+        }
+    }
+    fn peek(&self) -> Option<&Entry> {
+        self.current().get(self.i)
     }
     fn advance(&mut self) {
         self.i += 1;
         if let Source::Table(t) = &self.src {
-            if self.block < t.blocks.len() && self.i >= t.blocks[self.block].len() {
+            if self.block < t.block_count() && self.i >= self.current().len() {
                 self.block += 1;
                 self.i = 0;
+                self.load();
             }
         }
     }
@@ -178,12 +226,21 @@ pub struct Lsm {
     jobs: Option<Job>,
     vlog: Vec<u8>,
     next_id: u64,
+    /// Where table files go; `None` keeps tables in memory.
+    dir: Option<PathBuf>,
     pub stats: Stats,
 }
 
 impl Lsm {
     pub fn new(cfg: Config) -> Lsm {
-        Lsm { cfg, mem: BTreeMap::new(), mem_bytes: 0, imm: None, levels: vec![], jobs: None, vlog: vec![], next_id: 1, stats: Stats::default() }
+        Lsm { cfg, mem: BTreeMap::new(), mem_bytes: 0, imm: None, levels: vec![], jobs: None, vlog: vec![], next_id: 1, dir: None, stats: Stats::default() }
+    }
+
+    /// The same tree with its tables as files in `dir`, which must exist and hold no `.sst` files. A table's file is
+    /// removed when compaction replaces it, and all of them when the tree is dropped. Nothing is recovered from them: there
+    /// is no manifest and no log.
+    pub fn on_disk(cfg: Config, dir: impl Into<PathBuf>) -> Lsm {
+        Lsm { dir: Some(dir.into()), ..Lsm::new(cfg) }
     }
 
     pub fn put(&mut self, k: u64, v: Vec<u8>) {
@@ -300,14 +357,15 @@ impl Lsm {
             }
         }
         let est: usize = inputs.iter().map(|s| s.est_keys()).sum();
-        let cursors: Vec<Cursor> = inputs.into_iter().map(|src| Cursor { src, block: 0, i: 0 }).collect();
+        let cursors: Vec<Cursor> = inputs.into_iter().map(Cursor::new).collect();
         let mut heap = BinaryHeap::new();
         for (ci, c) in cursors.iter().enumerate() {
             if let Some(e) = c.peek() {
                 heap.push(Reverse((e.key, ci)));
             }
         }
-        let out = Builder::new(self.cfg.block_size, est, self.cfg.bits_per_key);
+        let file = self.dir.as_ref().map(|d| TableWriter::create(d, self.next_id));
+        let out = Builder::new(self.cfg.block_size, est, self.cfg.bits_per_key, file);
         self.jobs = Some(Job { cursors, heap, out, dest, remove, flush });
         true
     }
@@ -394,7 +452,7 @@ impl Lsm {
                     self.stats.bloom_false_pos += 1;
                     continue;
                 }
-                let block = &t.blocks[b - 1];
+                let block = t.block(b - 1);
                 self.stats.blocks_read += 1;
                 self.stats.bytes_read += t.sizes[b - 1] as u64;
                 match block.binary_search_by_key(&k, |e| e.key) {

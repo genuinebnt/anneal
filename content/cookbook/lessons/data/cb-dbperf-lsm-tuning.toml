@@ -6,7 +6,7 @@ chapter_order = 11
 order = 551
 kind = "lesson"
 level = "advanced"
-code = ["crates/cb-dbperf-lsm-tuning/src/lib.rs", "crates/cb-dbperf-lsm-tuning/src/main.rs", "crates/cb-dbperf-lsm-tuning/README.md", "crates/cb-dbperf-lsm-tuning/Cargo.toml", "crates/cb-dbperf-lsm-tuning/src/bloom.rs", "crates/cb-dbperf-lsm-tuning/src/lsm.rs", "crates/cb-dbperf-lsm-tuning/src/memtable.rs"]
+code = ["crates/cb-dbperf-lsm-tuning/src/lib.rs", "crates/cb-dbperf-lsm-tuning/src/main.rs", "crates/cb-dbperf-lsm-tuning/README.md", "crates/cb-dbperf-lsm-tuning/Cargo.toml", "crates/cb-dbperf-lsm-tuning/src/bloom.rs", "crates/cb-dbperf-lsm-tuning/src/lsm.rs", "crates/cb-dbperf-lsm-tuning/src/memtable.rs", "crates/cb-dbperf-lsm-tuning/src/disk.rs"]
 lede = "Filter bits, block size, leveled against tiered, a value log, and compaction stalls, each measured on one small LSM tree whose every cost is a counter."
 summary = """
 Ten Bloom bits per key cut the blocks read for an absent key from four to 0.02. Tiered compaction wrote half as much as leveled and read more runs. Value separation cut write amplification from 13 to 1. Spreading compaction over puts did not remove the worst pause.
@@ -100,6 +100,23 @@ Compaction rewrites every value many times. A value log stores large values once
 Write amplification fell by 6 to 14 times, and the larger the value the more it saved. A lookup now reads a pointer and then the value, so on a device it costs one more I/O.
 
 There is no garbage collection of the log here, so overwritten values are never reclaimed. Space cost is not measured, and would grow with updates.
+"""
+
+[[sections]]
+heading = "What changes on an Apple M4?"
+body = """
+The crate gained table files: blocks written as the merge produces them, synced before use and read with the cache off. So the sweeps now have a device in them. Measured on a MacBook Pro's SSD, median of 3 runs, with another process keeping one core busy.
+
+| Get of a present key, microseconds | 512 B blocks | 4 KiB | 64 KiB | 256 KiB |
+| --- | --- | --- | --- | --- |
+| Median | 113 | 115 | 197 | 270 |
+| Seconds to load 1.5 M keys | 21.4 | 3.5 | 2.4 | 1.6 |
+
+The question the in-memory run could not answer has an answer here: 4 to 16 KiB blocks. A read costs about 110 microseconds whatever its size up to a few pages, and compaction that reads one tiny block at a time is slow.
+
+A Bloom filter is worth more with a device behind it: with no filter an absent key cost 492 microseconds, with 10 bits per key 0.1 at the median. Spreading compaction over puts cut the worst put from 376 ms to 8. The one expectation that failed: gets during compaction were no slower than on a quiet tree, in a test where reads and compaction writes never overlap.
+
+Windows was not run.
 """
 
 [[sources]]

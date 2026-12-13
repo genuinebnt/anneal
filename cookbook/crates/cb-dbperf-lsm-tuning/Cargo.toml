@@ -2,7 +2,7 @@
 name = "cb-dbperf-lsm-tuning"
 version = "0.1.0"
 edition = "2021"
-description = "An in-memory LSM tree built to be tuned: Bloom bits per key, block size, memtable structure, leveled against tiered compaction, a value log with a separation threshold, and inline against incremental compaction for write stalls and put tail latency, with counters for blocks read, bytes written and space, checked against a BTreeMap oracle (std only)."
+description = "An in-memory LSM tree built to be tuned: Bloom bits per key, block size, memtable structure, leveled against tiered compaction, a value log with a separation threshold, and inline against incremental compaction for write stalls and put tail latency, with counters for blocks read, bytes written and space, checked against a BTreeMap oracle, with tables in memory or in files (std only, plus F_NOCACHE from cb-dbperf-direct-io on macOS)."
 publish = false
 
 [lib]
@@ -10,3 +10,6 @@ name = "dbperf_lsm"
 
 [dependencies]
 cb-perf-measure = { path = "../cb-perf-measure" }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+cb-dbperf-direct-io = { path = "../cb-dbperf-direct-io" }

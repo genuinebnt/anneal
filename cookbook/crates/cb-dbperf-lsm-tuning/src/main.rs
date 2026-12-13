@@ -1,4 +1,5 @@
-//! `cargo run --release -p cb-dbperf-lsm-tuning` (a few minutes).
+//! `cargo run --release -p cb-dbperf-lsm-tuning` (a few minutes). `-- disk` runs the sweeps with tables in files under the
+//! temp directory instead: on macOS the reads and writes skip the cache (`F_NOCACHE`) and reach the drive.
 
 use dbperf_lsm::lsm::*;
 use dbperf_lsm::memtable::*;
@@ -38,7 +39,123 @@ fn base() -> Config {
     Config { mem_bytes: 4 << 20, block_size: 4096, bits_per_key: 10, policy: Policy::Tiered(4), separate_at: None, slice: None }
 }
 
+/// A tree with its tables in a fresh temporary directory, loaded like `load`. Returns the load time in seconds too.
+fn load_disk(dir: &std::path::Path, cfg: Config, puts: usize, distinct: u64, vlen: usize, seed: u64) -> (Lsm, f64) {
+    let mut l = Lsm::on_disk(cfg, dir);
+    let mut r = Rng(seed);
+    let v = vec![9u8; vlen];
+    let t = Instant::now();
+    for _ in 0..puts {
+        l.put(r.below(distinct) * 2, v.clone());
+    }
+    l.settle();
+    (l, t.elapsed().as_secs_f64())
+}
+
+/// Latency of `n` gets, half of present keys, as a histogram.
+fn get_latency(l: &mut Lsm, distinct: u64, n: usize, present: bool) -> (Histogram, f64) {
+    let mut r = Rng(99);
+    let mut h = Histogram::new();
+    let before = l.stats.blocks_read;
+    for _ in 0..n {
+        let k = r.below(distinct) * 2 + if present { 0 } else { 1 };
+        let t = Instant::now();
+        std::hint::black_box(l.get(k));
+        h.record(t.elapsed().as_nanos() as u64);
+    }
+    (h, (l.stats.blocks_read - before) as f64 / n as f64)
+}
+
+fn us(n: u64) -> f64 {
+    n as f64 / 1000.0
+}
+
+fn disk_tables() {
+    let dir = std::env::temp_dir().join(format!("dbperf-lsm-bench-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let distinct = 1_000_000u64;
+    let lookups_n = 10_000;
+
+    println!("== D1. Bloom bits per key, tables in files: 1 M keys of 64 B, tiered (4), {lookups_n} gets each; microseconds ==");
+    println!("{:>5} {:>16} {:>10} {:>10} {:>16} {:>10} {:>10}", "bits", "absent: blocks", "p50", "p99", "present: blocks", "p50", "p99");
+    for bpk in [0u32, 2, 5, 10, 16] {
+        let (mut l, _) = load_disk(&dir, Config { bits_per_key: bpk, ..base() }, 1_500_000, distinct, 56, 1);
+        let (a, ab) = get_latency(&mut l, distinct, lookups_n, false);
+        let (p, pb) = get_latency(&mut l, distinct, lookups_n, true);
+        println!("{:>5} {:>16.2} {:>10.1} {:>10.1} {:>16.2} {:>10.1} {:>10.1}", bpk, ab, us(a.quantile(0.5)), us(a.quantile(0.99)), pb, us(p.quantile(0.5)), us(p.quantile(0.99)));
+    }
+
+    println!("\n== D2. Block size, tables in files: 1 M keys of 64 B, leveled (10), 10 bits, {lookups_n} present-key gets; microseconds ==");
+    println!("{:>8} {:>11} {:>14} {:>10} {:>10} {:>12}", "block", "index KiB", "bytes read/get", "p50", "p99", "load, s");
+    for bs in [512usize, 1024, 4096, 16384, 65536, 262144] {
+        let (mut l, secs) = load_disk(&dir, Config { block_size: bs, policy: Policy::Leveled(10), ..base() }, 1_500_000, distinct, 56, 2);
+        let (_, ix) = l.filter_and_index_bytes();
+        let before = l.stats.bytes_read;
+        let (p, _) = get_latency(&mut l, distinct, lookups_n, true);
+        let bytes = (l.stats.bytes_read - before) as f64 / lookups_n as f64;
+        println!("{:>8} {:>11.0} {:>14.0} {:>10.1} {:>10.1} {:>12.2}", bs, ix as f64 / 1024.0, bytes, us(p.quantile(0.5)), us(p.quantile(0.99)), secs);
+    }
+
+    println!("\n== D3. Compaction policy, tables in files: 2 M puts over 1 M keys of 64 B; gets in microseconds ==");
+    println!("{:>12} {:>8} {:>10} {:>6} {:>12} {:>10} {:>12} {:>10}", "policy", "load, s", "write amp", "runs", "present p50", "p99", "absent p50", "p99");
+    for policy in [Policy::Leveled(4), Policy::Leveled(10), Policy::Tiered(4), Policy::Tiered(10)] {
+        let (mut l, secs) = load_disk(&dir, Config { policy, ..base() }, 2_000_000, distinct, 56, 3);
+        let (p, _) = get_latency(&mut l, distinct, lookups_n, true);
+        let (a, _) = get_latency(&mut l, distinct, lookups_n, false);
+        println!(
+            "{:>12} {:>8.2} {:>10.2} {:>6} {:>12.1} {:>10.1} {:>12.1} {:>10.1}",
+            format!("{policy:?}"),
+            secs,
+            l.stats.table_bytes_written as f64 / l.stats.user_bytes as f64,
+            l.runs().iter().sum::<usize>(),
+            us(p.quantile(0.5)),
+            us(p.quantile(0.99)),
+            us(a.quantile(0.5)),
+            us(a.quantile(0.99))
+        );
+    }
+
+    println!("\n== D4. Tails with compaction running: 600 k puts, 1 MiB memtable, leveled (4); a get of a present key every 50 puts; microseconds ==");
+    println!("{:>12} {:>9} {:>9} {:>9} {:>9} {:>9} {:>9}", "compaction", "op", "p50", "p99", "p99.9", "max", "stalls");
+    for (name, slice) in [("inline", None), ("slice 64", Some(64usize)), ("slice 1024", Some(1024))] {
+        let mut l = Lsm::on_disk(Config { mem_bytes: 1 << 20, policy: Policy::Leveled(4), slice, ..base() }, &dir);
+        let mut r = Rng(4);
+        let v = vec![1u8; 56];
+        let (mut puts, mut gets) = (Histogram::new(), Histogram::new());
+        let mut keys = Vec::new();
+        for i in 0..600_000u32 {
+            let k = r.below(2_000_000);
+            let t = Instant::now();
+            l.put(k, v.clone());
+            puts.record(t.elapsed().as_nanos() as u64);
+            keys.push(k);
+            if i % 50 == 49 {
+                let q = keys[r.below(keys.len() as u64) as usize];
+                let t = Instant::now();
+                std::hint::black_box(l.get(q));
+                gets.record(t.elapsed().as_nanos() as u64);
+            }
+        }
+        // the same gets with no writes and no compaction
+        l.settle();
+        let mut quiet = Histogram::new();
+        for _ in 0..12_000 {
+            let q = keys[r.below(keys.len() as u64) as usize];
+            let t = Instant::now();
+            std::hint::black_box(l.get(q));
+            quiet.record(t.elapsed().as_nanos() as u64);
+        }
+        for (op, h) in [("put", &puts), ("get", &gets), ("quiet get", &quiet)] {
+            println!("{:>12} {:>9} {:>9.1} {:>9.1} {:>9.1} {:>9.0} {:>9}", name, op, us(h.quantile(0.5)), us(h.quantile(0.99)), us(h.quantile(0.999)), us(h.max()), l.stats.stalls);
+        }
+    }
+    std::fs::remove_dir(&dir).unwrap();
+}
+
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("disk") {
+        return disk_tables();
+    }
     let distinct = 1_000_000u64;
 
     println!("== 1. Bloom bits per key: 1 M keys of 64 B, tiered (4), 200 k lookups each ==");

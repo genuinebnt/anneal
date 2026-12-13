@@ -1,7 +1,8 @@
 //! A write-ahead log file with two commit strategies. `commit` returns only after the record is written
-//! and `fdatasync` has returned for a call that covers it.
+//! and the sync call (`sync`) has returned for a call that covers it.
 
 use crate::record::{encode, Checksum};
+use crate::sync::Sync;
 use std::fs::{File, OpenOptions};
 use std::os::unix::fs::FileExt;
 use std::path::Path;
@@ -29,6 +30,7 @@ struct St {
 pub struct Log {
     file: File,
     mode: Mode,
+    sync: Sync,
     st: Mutex<St>,
     cv: Condvar,
     pub syncs: AtomicU64,
@@ -38,6 +40,11 @@ pub struct Log {
 impl Log {
     /// `prealloc` bytes of zeros are written and synced first, so later `fdatasync` calls have no size change to record.
     pub fn create(path: &Path, mode: Mode, prealloc: u64) -> std::io::Result<Log> {
+        Log::create_synced(path, mode, prealloc, Sync::Std)
+    }
+
+    /// `create` with the call a commit waits for chosen by the caller. Anything but `Sync::Std` may not be durable.
+    pub fn create_synced(path: &Path, mode: Mode, prealloc: u64, sync: Sync) -> std::io::Result<Log> {
         let file = OpenOptions::new().read(true).write(true).create(true).truncate(true).open(path)?;
         if prealloc > 0 {
             let z = vec![0u8; 1 << 20];
@@ -52,6 +59,7 @@ impl Log {
         Ok(Log {
             file,
             mode,
+            sync,
             st: Mutex::new(St { buf: Vec::new(), next_lsn: 1, flushed: 0, flushing: false, off: 0 }),
             cv: Condvar::new(),
             syncs: AtomicU64::new(0),
@@ -61,7 +69,7 @@ impl Log {
 
     fn flush(&self, data: &[u8], off: u64) {
         self.file.write_all_at(data, off).expect("log write");
-        self.file.sync_data().expect("log sync");
+        self.sync.run(&self.file).expect("log sync");
         self.syncs.fetch_add(1, Ordering::Relaxed);
         self.bytes.fetch_add(data.len() as u64, Ordering::Relaxed);
     }

@@ -6,7 +6,7 @@ chapter_order = 11
 order = 549
 kind = "lesson"
 level = "advanced"
-code = ["crates/cb-dbperf-commit-path/src/lib.rs", "crates/cb-dbperf-commit-path/src/main.rs", "crates/cb-dbperf-commit-path/README.md", "crates/cb-dbperf-commit-path/Cargo.toml", "crates/cb-dbperf-commit-path/src/crc.rs", "crates/cb-dbperf-commit-path/src/log.rs", "crates/cb-dbperf-commit-path/src/record.rs"]
+code = ["crates/cb-dbperf-commit-path/src/lib.rs", "crates/cb-dbperf-commit-path/src/main.rs", "crates/cb-dbperf-commit-path/README.md", "crates/cb-dbperf-commit-path/Cargo.toml", "crates/cb-dbperf-commit-path/src/crc.rs", "crates/cb-dbperf-commit-path/src/log.rs", "crates/cb-dbperf-commit-path/src/record.rs", "crates/cb-dbperf-commit-path/src/sync.rs"]
 lede = "What a durable commit costs on a real file, how group commit trades latency for throughput, and why a waiting window can lose when the sync is cheap."
 summary = """
 A commit waits for a sync, so the commit path is a sync-sharing problem. Group commit doubled throughput at 16 threads. A preallocated log made a sync 3.5 times cheaper. A 100 microsecond window only added latency on this fast disk. A bytewise CRC was 4.4 times slower than slicing-by-8.
@@ -77,6 +77,24 @@ Splitting the log into several files, each with its own leader, gave 42,500, 72,
 The checksum is a separate cost. CRC-32 one byte at a time ran at 0.5 GB/s. Slicing-by-8 ran at 2.3 GB/s, so an 8 KiB record took 4.3 microseconds against 17.
 
 For a 128-byte record the checksum is 55 nanoseconds of a commit that takes 20 microseconds, so it is not what limits commits. On a large-record path, or a recovery scan, it is. Hardware CRC instructions were not tried.
+"""
+
+[[sections]]
+heading = "What changes on an Apple M4?"
+body = """
+The same program on a MacBook Pro with an M4 Pro, writing to its internal SSD. Median of 3 runs, with another process keeping one core busy.
+
+macOS has a trap that decides every number. `fsync` hands the data to the drive and returns; only `fcntl(F_FULLFSYNC)` asks the drive to write it to the media. Rust's `sync_data` and `sync_all` do the second on Apple targets, so this crate's log is durable there; code that calls `fsync` through `libc` is not.
+
+| One 4 KiB write and a sync, median | `fsync` | `F_BARRIERFSYNC` | `F_FULLFSYNC` |
+| --- | --- | --- | --- |
+| microseconds | 49 | 164 | 4,063 |
+
+With a 4 ms flush, group commit stops being a tuning knob and becomes the design: 248 commits a second alone, 13,858 with 64 committers and a 100 us window. The window that did not pay on x86 pays here, because it is a hundredth of the sync.
+
+Two results the x86 machine could not show. Splitting one log into four halved the durable commit rate, because the drive does one full flush at a time. And a sync per commit under threads had a 99th percentile of 1.6 seconds: a mutex held across a 4 ms flush is not fair, and some threads wait for hundreds of flushes.
+
+Windows was not run.
 """
 
 [[sources]]

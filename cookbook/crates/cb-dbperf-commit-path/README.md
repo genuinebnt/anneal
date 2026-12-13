@@ -19,11 +19,13 @@ file system (`cb-crash-consistency-fault-fs`) or a real power pull.
 ## Run it
 
 ```sh
-cargo run --release -p cb-dbperf-commit-path     # about 40 seconds, writes under the temp directory
-cargo test --release -p cb-dbperf-commit-path    # 6 checks
+cargo run --release -p cb-dbperf-commit-path     # about 40 seconds (80 on macOS), writes under the temp directory
+cargo test --release -p cb-dbperf-commit-path    # 7 checks
 ```
 
 ## What one run showed
+
+The x86 tables first; the Apple M4 Pro run follows them.
 
 4 vCPU x86-64 cloud VM, ext4 on a virtual disk. **This disk's sync is fast (25 to 150 us), far from a consumer SSD's flush (hundreds of us to ms) and
 nothing like a spinning disk, so it probably does not flush a device cache on every call.** The numbers show the shape of each trade-off and not the owner's
@@ -69,7 +71,53 @@ hardware. The M4 run in [DB_PERF_M4](../../../docs/cookbook/DB_PERF_M4.md) is th
 - Splitting one log into 2 and 4 files raised throughput to 72,000 and 88,000 and halved p99 here. On a device that serializes flushes it will not; this VM's disk overlaps them. Not verified on real hardware.
 - CRC-32 one byte at a time ran at 0.5 GB/s, 4.4 times slower than slicing-by-8 (2.3 GB/s): 16,983 against 4,325 ns for an 8 KiB record. At 128 bytes the checksum is 55 ns of a 20 us commit, so it is not what limits the commit rate, but a byte-at-a-time CRC on a large-record path is. Hardware CRC (`crc32` on AArch64, `pclmulqdq` on x86) was not tried.
 
+## On the MacBook Pro (Apple M4 Pro, internal SSD)
+
+Apple M4 Pro, 24 GB, macOS 27.0, rustc 1.98.1, APFS on the internal drive. Median of 3 runs; the machine was not quiet (another process
+held one core at 100%).
+
+On Apple targets Rust's `File::sync_data` and `sync_all` both call `fcntl(F_FULLFSYNC)`, so the log here is durable as written. The crate's
+`Sync` enum adds the calls that are not.
+
+| Write then sync, median / p99 us | no sync | `fsync` | `fdatasync` | `F_BARRIERFSYNC` | `F_FULLFSYNC` |
+|---|---|---|---|---|---|
+| 512 B, append | 1.3 / 6.7 | 24 / 42 | 23 / 38 | 125 / 737 | 4,063 / 4,981 |
+| 512 B, preallocated | 6.4 / 20 | 49 / 109 | 34 / 54 | 129 / 623 | 4,063 / 5,112 |
+| 4 KiB, preallocated | 9.2 / 42 | 49 / 156 | 49 / 197 | 164 / 688 | 4,063 / 5,112 |
+| 64 KiB, preallocated | 17 / 164 | 41 / 52 | 33 / 47 | 117 / 508 | 4,063 / 5,112 |
+
+| 128 B commits, `F_FULLFSYNC` | threads | commits/s | p50 us | p99 us | commits per sync |
+|---|---|---|---|---|---|
+| sync each | 1 / 16 / 64 | 248 / 248 / 243 | 4,063 | 5,243 / 1,567,166 / 1,744,830 | 1.0 |
+| group, no wait | 16 / 64 | 2,064 / 7,607 | 8,126 | 9,961 / 11,010 | 8.5 / 32 |
+| group, 100 us | 16 / 64 | 3,823 / 13,858 | 4,063 / 4,325 | 5,767 / 9,175 | 16 / 62 |
+| group, 1 ms | 16 / 64 | 2,851 / 11,166 | 5,636 / 5,898 | 7,340 / 7,995 | 16 / 64 |
+
+| Window at 16 threads | 0 | 50 us | 200 us | 1 ms | 4 ms |
+|---|---|---|---|---|---|
+| `F_FULLFSYNC`, commits/s | 2,053 | 3,794 | 3,416 | 2,783 | 1,761 |
+| plain `fsync` (not durable), commits/s | 198,253 | 147,743 | 43,173 | 11,273 | 3,181 |
+
+| Parallel log files, 16 threads | 1 | 2 | 4 |
+|---|---|---|---|
+| `F_FULLFSYNC`, commits/s | 2,077 | 1,188 | 1,022 |
+| plain `fsync`, commits/s | 198,146 | 214,320 | 154,031 |
+
+With plain `fsync` the same tables read 47,875 commits/s for one thread (22 us), 318,731 for 64 threads with a 100 us window.
+
+- **`fsync` returns about 100 times sooner than `F_FULLFSYNC` and does not make the data durable.** A benchmark that calls `fsync` on a Mac is
+  measuring the drive's cache. `fdatasync` behaves like `fsync`; `F_BARRIERFSYNC` (order only) sits between.
+- A durable commit costs 4 ms, so one committer gets 248 a second. Group commit reaches 13,858 with 64 (56 times).
+- **The group window pays here**, the reverse of the x86 result: 50 us of waiting nearly doubles the rate at 16 threads, because a sync is 4 ms and
+  the window is 1% of it.
+- **Splitting the log makes it slower** (2,077 commits/s for one file, 1,022 for four): the drive serializes full flushes, as the x86 run guessed it
+  might.
+- **Sync per commit has tails of seconds** under threads (p99 1.6 s at 16): the mutex is held across a 4 ms flush and is not fair, so some threads
+  wait hundreds of flushes. Group commit does not have this, and it is a reason of its own to use it.
+- Append and preallocated cost the same under `F_FULLFSYNC`: the flush dwarfs the size update that made preallocation 3.5 times cheaper on the VM.
+- CRC: slice-by-8 2.3 to 3.1 GB/s, bytewise 0.53 to 0.64.
+
 ## Not done
 
-`O_DIRECT` and `O_DSYNC` (crate 9), a real `F_FULLFSYNC` price, power-loss testing, pipelined commit (ack on a flushed LSN while the next batch fills),
-a ring-buffer log with padded insert slots (see the PostgreSQL notes in the plan), compression, and the M4. See [DB_PERF_M4](../../../docs/cookbook/DB_PERF_M4.md).
+`O_DIRECT` and `O_DSYNC` (crate 9), power-loss testing, pipelined commit (ack on a flushed LSN while the next batch fills),
+a ring-buffer log with padded insert slots (see the PostgreSQL notes in the plan), compression, and a fair lock for sync-per-commit (see the M4 tails below). See [DB_PERF_M4](../../../docs/cookbook/DB_PERF_M4.md).

@@ -130,3 +130,32 @@ fn both_memtables_return_the_same_sorted_newest_values() {
     assert_eq!(o.len(), h.len());
     assert_eq!(o.drain_sorted(), h.drain_sorted());
 }
+
+/// The same tree with its tables in files: every read path goes through the encoding and `pread`.
+#[test]
+fn a_tree_on_disk_matches_a_btreemap_and_removes_its_replaced_files() {
+    let dir = std::env::temp_dir().join(format!("dbperf-lsm-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let files = || std::fs::read_dir(&dir).unwrap().count();
+    for (n, cfg) in cfgs().into_iter().enumerate().step_by(5) {
+        let mut lsm = Lsm::on_disk(cfg, &dir);
+        let mut oracle = BTreeMap::new();
+        let mut r = Rng(n as u64);
+        for i in 0..3000 {
+            let k = r.below(900);
+            let v = value(&mut r, 120);
+            oracle.insert(k, v.clone());
+            lsm.put(k, v);
+            if i % 101 == 0 {
+                let q = r.below(900);
+                assert_eq!(lsm.get(q), oracle.get(&q).cloned(), "mid-run read of {q} at op {i}");
+            }
+        }
+        lsm.settle();
+        check_all(&mut lsm, &oracle, 900);
+        assert_eq!(files(), lsm.runs().iter().sum::<usize>(), "one file per live table");
+        drop(lsm);
+        assert_eq!(files(), 0);
+    }
+    std::fs::remove_dir(&dir).unwrap();
+}
