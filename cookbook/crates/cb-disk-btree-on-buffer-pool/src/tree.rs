@@ -71,52 +71,113 @@ pub struct BTree {
 type Path<'a> = Vec<WriteGuard<'a>>;
 
 impl BTree {
-    /// Open the tree on `storage`: format it if empty, otherwise recover from the log first.
+    /// Open the tree on `storage`: format it if empty, otherwise recover from the log first. Panics on a damaged file; use
+    /// `try_open` for storage you do not trust.
     pub fn open(storage: Arc<dyn Storage>, frames: usize, params: Params) -> BTree {
+        Self::try_open(storage, frames, params).unwrap_or_else(|e| panic!("cannot open the tree: {e}"))
+    }
+
+    /// Like `open`, but a damaged file is an `Err`. After recovery every page is checked (checksum), and the tree is walked
+    /// from the meta page: page numbers in range, kinds, entry counts, key order, no page reached twice, bounded depth.
+    pub fn try_open(storage: Arc<dyn Storage>, frames: usize, params: Params) -> Result<BTree, String> {
         if storage.num_pages() == 0 {
             let id = storage.allocate();
             assert_eq!(id, 0);
             let mut meta = [0u8; PAGE_SIZE];
             meta[0] = page::META;
+            page::seal(&mut meta);
             storage.write_page(0, &meta);
             storage.sync_pages();
         } else {
-            Self::recover(&*storage);
+            Self::recover(&*storage)?;
         }
         let (mut max_lsn, mut free) = (0, Vec::new());
         let mut buf = [0u8; PAGE_SIZE];
+        // a crash between allocating page 0 and writing it leaves a blank meta page: format it
+        storage.read_page(0, &mut buf);
+        if buf.iter().all(|&b| b == 0) {
+            buf[0] = page::META;
+            page::seal(&mut buf);
+            storage.write_page(0, &buf);
+            storage.sync_pages();
+        }
         for id in 0..storage.num_pages() {
             storage.read_page(id, &mut buf);
+            if !page::page_ok(&buf) {
+                return Err(format!("page {id} fails its checksum"));
+            }
             max_lsn = max_lsn.max(page::lsn(&buf));
             if id > 0 && page::kind(&buf) == page::FREE {
                 free.push(id);
             }
         }
+        Self::verify(&*storage)?;
         free.reverse();
         let wal = Wal::new(storage.clone(), max_lsn + 1);
         let pool = BufferPool::new(storage.clone(), frames, wal.durable.clone());
-        BTree { pool, storage, wal, free: Mutex::new(free), params, gate: RwLock::new(()) }
+        Ok(BTree { pool, storage, wal, free: Mutex::new(free), params, gate: RwLock::new(()) })
+    }
+
+    fn verify(storage: &dyn Storage) -> Result<(), String> {
+        let mut buf = [0u8; PAGE_SIZE];
+        storage.read_page(0, &mut buf);
+        if page::kind(&buf) != page::META {
+            return Err("page 0 is not the meta page".into());
+        }
+        let n = storage.num_pages();
+        let mut seen = HashSet::new();
+        let mut stack = vec![(page::aux(&buf), 0usize)];
+        while let Some((id, depth)) = stack.pop() {
+            if id == 0 {
+                continue; // an empty tree
+            }
+            if id >= n || depth > 64 || !seen.insert(id) {
+                return Err(format!("page {id} is out of range, reached twice or too deep"));
+            }
+            storage.read_page(id, &mut buf);
+            let (k, cnt) = (page::kind(&buf), page::n(&buf));
+            if (k != page::LEAF && k != page::INTERNAL) || cnt > FIT {
+                return Err(format!("page {id} has kind {k} and {cnt} entries"));
+            }
+            if (1..cnt).any(|i| page::key_at(&buf, i - 1) >= page::key_at(&buf, i)) {
+                return Err(format!("page {id}: keys are not sorted"));
+            }
+            if k == page::INTERNAL {
+                stack.push((page::aux(&buf), depth + 1));
+                stack.extend((0..cnt).map(|i| (page::word_at(&buf, i), depth + 1)));
+            } else if page::aux(&buf) >= n {
+                return Err(format!("leaf {id} points to a next leaf outside the file"));
+            }
+        }
+        Ok(())
     }
 
     /// Redo: apply each intact record's page images in log order (skipping a page that already holds a NEWER record's image),
     /// then make that durable and empty the log. Replaying twice (a crash during recovery) is harmless: images are whole pages.
-    fn recover(storage: &dyn Storage) {
+    fn recover(storage: &dyn Storage) -> Result<(), String> {
         let mut buf = [0u8; PAGE_SIZE];
         for rec in Wal::read_records(storage) {
             for (id, img) in rec.images {
+                if id > storage.num_pages() + (1 << 20) {
+                    return Err(format!("the log names page {id}, far beyond the file"));
+                }
                 while id >= storage.num_pages() {
                     storage.allocate();
                 }
                 storage.read_page(id, &mut buf);
                 // `<=`, not `<`: the image is a whole page, so redoing it is always safe, and a page written to disk in pieces
-                // can carry the NEW lsn in its first sector while the rest is old. `<` would trust that header and skip the repair.
-                if page::lsn(&buf) <= rec.lsn {
+                // can carry the NEW lsn in its first sector while the rest is old. A page that fails its checksum (a torn
+                // write) is always replaced.
+                if !page::page_ok(&buf) || page::lsn(&buf) <= rec.lsn {
+                    let mut img = img;
+                    page::seal(&mut img);
                     storage.write_page(id, &img);
                 }
             }
         }
         storage.sync_pages();
         storage.log_truncate();
+        Ok(())
     }
 
     pub fn params(&self) -> Params {

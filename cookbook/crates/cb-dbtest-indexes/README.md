@@ -23,6 +23,7 @@ cargo test --release -p cb-dbtest-indexes --test decoder_fuzz -- --nocapture   #
 | `tests/cow_snapshots.rs` | Snapshot isolation of a copy-on-write tree, and exact page accounting. |
 | `tests/bitmap_laws.rs` | Compressed bitmaps against a `Vec<bool>` oracle, then the laws of set algebra. |
 | `tests/hash_model.rs` | One generic model test for two hash indexes (extendible and linear) over awkward key sets. |
+| `tests/btree_fuzz.rs` | The disk B-tree's pages: every single bit flip of every page must be an error from `BTree::try_open`, never a panic; noise; a torn page repaired from the log. Found that these pages had no checksum (now a CRC in each page header). |
 | `tests/decoder_fuzz.rs` | Fuzzing what is read from disk: noise, and a valid file with flipped bits. Found a bug, now a regression test. |
 
 ## Three promises, three kinds of check
