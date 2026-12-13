@@ -1343,7 +1343,8 @@
      "cb-dbperf-buffer-hotpath",
      "cb-dbperf-vectorized-engine",
      "cb-dbperf-decode-kernels",
-     "cb-dbperf-join-aggregate"
+     "cb-dbperf-join-aggregate",
+     "cb-dbperf-sort-kernels"
     ]
    },
    {
