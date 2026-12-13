@@ -104,6 +104,16 @@ The next Vim track after Basics (plan: `content/vim/CURRICULUM.md`, "Vim Power")
 
 Two new Y2 problems in a new stage `review-it`, both fix-mode and graded without Miri: `panic-safe-replace-with` (a `ptr::read`/`ptr::write` helper that double-drops when the closure panics; graded by a drop-recording type and `catch_unwind`) and `slot-send-and-sync` (a raw-pointer cell with unconditional `unsafe impl Send/Sync`; graded by a trait probe over a table of types). From the planned rows 10 and 11 in [RUST_PRACTICE.md](RUST_PRACTICE.md). `mini-vec` and `unsafe-linked-list` moved to order 4 and 5 (display order only; ids unchanged). `anneal verify y2` passes the two new problems; `array-vec`, `mini-vec` and `unsafe-linked-list` fail here only because this Mac's pinned nightly has no Miri (`rustup component add --toolchain nightly-2026-09-07 miri rust-src` installs it). Still unwritten in Y2: the Miri-graded rows in RUST_PERF_COVERAGE.md section 6 (aliasing, `UnsafeCell` from scratch, provenance, `MaybeUninit` partial init).
 
+## SQL performance course unlinked from system design (2026-12-12, not yet released)
+
+The owner said the SQL performance course got mixed up with system design and will get a section of its own. For now it is
+**hidden from System design, nothing deleted**: `GET /api/sd` leaves `sql-*` pages out of `concepts`, `due`, `week` and `cards`
+and sends them as `sql_pages` (the plan explorer's picker); `GET /api/sd/review` skips `check:sql-*` cards; `SdHome` no longer lists
+the eleven `sql-*` groups. Pages still open by id (`/sd/learn/sql-...`, the plan explorer), but a SQL page has no previous/next
+links or related titles until its own section exists. `content/sql`, the loader (`crates/content/src/sd.rs`) and every saved
+`sd_cards` row are untouched; to bring the course back, undo `is_sql` in `crates/api/src/sd.rs` and the group list in `SdHome.tsx`.
+Test: `the_sql_course_is_not_listed_in_system_design_but_its_pages_open_and_its_cards_stay`.
+
 ## Cookbook: database internals, P1, P2 and P3 items (merged to master; 2026-12-11)
 
 From [cookbook/DB_INTERNALS_COVERAGE.md](cookbook/DB_INTERNALS_COVERAGE.md), P1 list. Each is a crate under `cookbook/crates/` with a

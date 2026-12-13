@@ -7,7 +7,8 @@ Checks, each a place where a page can exist and still be unlinked:
   - cookbook: every `cb-*` crate and every example file is placed by tools/cookbook/outline.json and has a page;
   - courses: every concept article is named by a stage (`concepts` or `concepts_optional`) and every module is
     published or planned;
-  - system design and SQL course: every concept page's `group` is a group the Learn page draws (web SdHome.tsx);
+  - system design: every concept page's `group` is a group the Learn page draws (web SdHome.tsx). The SQL course's pages
+    (content/sql) are not listed there on purpose: hidden until the course has a section of its own;
   - tracks: every track's section is one a navigation area shows (web/src/curriculum.ts);
   - Vim: every track is published (an unpublished track is hidden everywhere, so say so on purpose with `--allow-hidden`).
 """
@@ -50,7 +51,8 @@ def courses():
 
 def groups():
     shown = set(re.findall(r'id: "([a-z-]+)"', (ROOT / "web/src/pages/sd/SdHome.tsx").read_text()))
-    for f in sorted(glob.glob(str(ROOT / "content/sd/concepts/*.toml")) + glob.glob(str(ROOT / "content/sql/pages/*.toml"))):
+    # not content/sql/pages: the owner asked for the SQL course to be hidden until it has a section of its own
+    for f in sorted(glob.glob(str(ROOT / "content/sd/concepts/*.toml"))):
         g = tomllib.loads(pathlib.Path(f).read_text()).get("group")
         if g not in shown:
             bad.append(f"{os.path.relpath(f, ROOT)}: group {g!r} is not drawn by web/src/pages/sd/SdHome.tsx")

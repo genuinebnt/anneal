@@ -43,10 +43,17 @@ fn score(marks: &Value, points: usize) -> Option<f32> {
 }
 
 /// `GET /api/sd`: every concept and problem with where it stands, the cards due, and readiness by section.
+/// The SQL performance course shares the page catalog but is not part of system design: its pages are left out of the
+/// lists, counts and review queue here, and still open by id (the plan explorer and old links need them). Its saved
+/// check cards stay in `sd_cards`, untouched, for the day the course gets a section of its own.
+fn is_sql(id: &str) -> bool {
+    id.starts_with("sql-")
+}
+
 pub async fn overview(State(s): State<AppState>) -> ApiResult<Json<Value>> {
     let sd = &s.catalog.sd;
     let attempts: Vec<AttemptRow> = sqlx::query_as("SELECT id, problem_id, finished_at, seconds, marks, marked_at FROM sd_attempts ORDER BY id").fetch_all(&s.db).await?;
-    let cards: Vec<(String, NaiveDate, Option<String>)> = sqlx::query_as("SELECT card_id, due, last_grade FROM sd_cards").fetch_all(&s.db).await?;
+    let cards: Vec<(String, NaiveDate, Option<String>)> = sqlx::query_as("SELECT card_id, due, last_grade FROM sd_cards WHERE card_id NOT LIKE 'check:sql-%'").fetch_all(&s.db).await?;
     let t = today();
     let mut by_problem: HashMap<&str, Vec<&AttemptRow>> = HashMap::new();
     for a in &attempts {
@@ -71,14 +78,16 @@ pub async fn overview(State(s): State<AppState>) -> ApiResult<Json<Value>> {
         *m.entry(c).or_insert(0) += 1;
         m
     });
+    let sql_pages: Vec<Value> = sd.concepts.values().filter(|c| is_sql(&c.id)).map(|c| json!({ "id": c.id, "title": c.title, "order": c.order })).collect();
     let concepts: Vec<Value> = sd
         .concepts
         .values()
+        .filter(|c| !is_sql(&c.id))
         .map(|c| json!({ "id": c.id, "title": c.title, "group": c.group, "order": c.order, "minutes": c.minutes, "lede": c.lede, "checks": c.checks.len(), "checked": checked.get(c.id.as_str()).copied().unwrap_or(0) }))
         .collect();
     let due = cards.iter().filter(|(_, d, _)| *d <= t).count();
     let week = cards.iter().filter(|(_, d, _)| *d > t && *d <= t + Days::new(7)).count();
-    Ok(Json(json!({ "today": t, "concepts": concepts, "problems": problems, "due": due, "week": week, "cards": cards.len() })))
+    Ok(Json(json!({ "today": t, "concepts": concepts, "sql_pages": sql_pages, "problems": problems, "due": due, "week": week, "cards": cards.len() })))
 }
 
 /// `GET /api/sd/concepts/{id}`.
@@ -239,7 +248,7 @@ fn resolve(s: &AppState, card_id: &str) -> Option<(Value, String, String, Option
 /// `GET /api/sd/review`: the cards due today, most overdue first, and how many come in the next week.
 pub async fn review(State(s): State<AppState>) -> ApiResult<Json<Value>> {
     let t = today();
-    let rows: Vec<CardRow> = sqlx::query_as("SELECT card_id, kind, due, stability, difficulty, last_review, last_grade, reps, lapses FROM sd_cards WHERE due <= $1 ORDER BY due, card_id").bind(t).fetch_all(&s.db).await?;
+    let rows: Vec<CardRow> = sqlx::query_as("SELECT card_id, kind, due, stability, difficulty, last_review, last_grade, reps, lapses FROM sd_cards WHERE due <= $1 AND card_id NOT LIKE 'check:sql-%' ORDER BY due, card_id").bind(t).fetch_all(&s.db).await?;
     let due: Vec<DueCard> = rows
         .into_iter()
         .filter_map(|(card_id, kind, due, _, _, _, last_grade, reps, lapses)| {
@@ -247,7 +256,7 @@ pub async fn review(State(s): State<AppState>) -> ApiResult<Json<Value>> {
             Some(DueCard { card_id, kind, due, reps, lapses, last_grade, source, prompt, answer, level })
         })
         .collect();
-    let week: Vec<(NaiveDate, i64)> = sqlx::query_as("SELECT due, count(*) FROM sd_cards WHERE due > $1 AND due <= $2 GROUP BY due ORDER BY due").bind(t).bind(t + Days::new(7)).fetch_all(&s.db).await?;
+    let week: Vec<(NaiveDate, i64)> = sqlx::query_as("SELECT due, count(*) FROM sd_cards WHERE due > $1 AND due <= $2 AND card_id NOT LIKE 'check:sql-%' GROUP BY due ORDER BY due").bind(t).bind(t + Days::new(7)).fetch_all(&s.db).await?;
     Ok(Json(json!({ "today": t, "due": due, "week": week.into_iter().map(|(d, n)| json!({ "day": d, "n": n })).collect::<Vec<_>>() })))
 }
 
