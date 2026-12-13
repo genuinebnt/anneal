@@ -743,6 +743,88 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-dbtest-analytics"
+version = "0.1.0"
+dependencies = [
+ "cb-dbtest-kit",
+ "cb-parquet-arrow-format",
+ "libc",
+]
+
+[[package]]
+name = "cb-dbtest-bug-catalog"
+version = "0.1.0"
+dependencies = [
+ "cb-dbtest-kit",
+]
+
+[[package]]
+name = "cb-dbtest-distributed"
+version = "0.1.0"
+dependencies = [
+ "cb-dbtest-kit",
+]
+
+[[package]]
+name = "cb-dbtest-execution"
+version = "0.1.0"
+dependencies = [
+ "cb-dbtest-kit",
+ "cb-tiny-sql-engine",
+ "rusqlite",
+]
+
+[[package]]
+name = "cb-dbtest-indexes"
+version = "0.1.0"
+dependencies = [
+ "cb-cow-btree",
+ "cb-dbtest-kit",
+ "cb-disk-btree-on-buffer-pool",
+ "cb-hash-and-bitmap-indexes",
+]
+
+[[package]]
+name = "cb-dbtest-kit"
+version = "0.1.0"
+
+[[package]]
+name = "cb-dbtest-optimizer"
+version = "0.1.0"
+dependencies = [
+ "cb-dbtest-kit",
+ "cb-query-optimizer",
+]
+
+[[package]]
+name = "cb-dbtest-recovery"
+version = "0.1.0"
+dependencies = [
+ "cb-crash-consistency-fault-fs",
+ "cb-dbtest-kit",
+ "cb-full-page-writes-pitr",
+]
+
+[[package]]
+name = "cb-dbtest-storage"
+version = "0.1.0"
+dependencies = [
+ "cb-dbtest-kit",
+ "cb-lru-k-replacer-disk-scheduler",
+ "cb-lsm-compaction-strategies",
+ "cb-mini-kv-store",
+]
+
+[[package]]
+name = "cb-dbtest-transactions"
+version = "0.1.0"
+dependencies = [
+ "cb-dbtest-kit",
+ "cb-ssi-serializable-snapshot-isolation",
+ "loom",
+]
+
+[[package]]
 name = "cb-decimal-fixed-point-money"
 version = "0.1.0"
 

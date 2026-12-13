@@ -1,0 +1,17 @@
+[package]
+name = "cb-dbtest-optimizer"
+version = "0.1.0"
+edition = "2024"
+description = "Testing a query optimizer: optimized plans against a brute-force cross-product oracle on random databases, physical-design invariance (indexes and table order must not change answers), estimate-versus-truth q-error checks that expose the independence assumption, and golden EXPLAIN plans (std only)."
+publish = false
+
+[lib]
+name = "dbtest_optimizer"
+
+[dependencies]
+cb-dbtest-kit = { path = "../cb-dbtest-kit" }
+cb-query-optimizer = { path = "../cb-query-optimizer" }
+
+[package.metadata.cookbook]
+example = "dbtest_optimizer"
+chapter = "database"
