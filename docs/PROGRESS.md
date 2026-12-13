@@ -13,7 +13,7 @@ Last updated: **2026-12-12** (Vim Power sections 1 and 2 and Power Jungle, see i
 
 Plan: [docs/cookbook/DB_PERF_PLAN.md](cookbook/DB_PERF_PLAN.md) (15 `cb-dbperf-*` crates, research, source reading); what waits for the M4:
 [docs/cookbook/DB_PERF_M4.md](cookbook/DB_PERF_M4.md). Built: crate 0 `cb-dbperf-workbench` (7 tests; lesson in Data / Databases / Performance
-engineering for databases). Next, in plan order: 1 node layout, 2 prefetch and interleave, 3 buffer hot path, then 5 to 8, 4, 9, 11, 12, 10, 13, 15, 14.
+engineering for databases). Crate 1 `cb-dbperf-node-layout` (5 tests). Next, in plan order: 2 prefetch and interleave, 3 buffer hot path, then 5 to 8, 4, 9, 11, 12, 10, 13, 15, 14.
 
 ## Vim Power, sections 1 and 2 and Power Jungle (2026-12-12, PR open)
 
