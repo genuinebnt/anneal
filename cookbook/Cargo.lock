@@ -785,6 +785,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-dbperf-numa-placement"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
 name = "cb-dbperf-prefetch-interleave"
 version = "0.1.0"
 dependencies = [
