@@ -1340,7 +1340,8 @@
      "cb-dbperf-workbench",
      "cb-dbperf-node-layout",
      "cb-dbperf-prefetch-interleave",
-     "cb-dbperf-buffer-hotpath"
+     "cb-dbperf-buffer-hotpath",
+     "cb-dbperf-vectorized-engine"
     ]
    },
    {
