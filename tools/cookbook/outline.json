@@ -1347,7 +1347,8 @@
      "cb-dbperf-sort-kernels",
      "cb-dbperf-commit-path",
      "cb-dbperf-direct-io",
-     "cb-dbperf-lsm-tuning"
+     "cb-dbperf-lsm-tuning",
+     "cb-dbperf-latches-timestamps"
     ]
    },
    {
