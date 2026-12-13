@@ -28,8 +28,8 @@ test("the Vim area: its tab in the header, the tracks home and a track card", as
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto("/vim");
     await expect(page.locator(".hd-areas a.on")).toHaveAttribute("aria-label", "Vim");
-    await expect(page.locator(".hd-tabs a")).toHaveText(["Tracks", "Infinite practice", "Stats"]);
-    await expect(page.locator(".hd-tabs .hd-later")).toHaveText("Speed tests");
+    await expect(page.locator(".hd-tabs a")).toHaveText(["Tracks", "Infinite practice", "Speed tests", "Stats"]);
+    await expect(page.locator(".hd-tabs .hd-later")).toHaveCount(0);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Learn Vim by hand");
     const card = page.locator('a.vm-trk[href="/vim/vim-basics"]');
     await expect(card).toBeVisible();
@@ -405,6 +405,76 @@ test("good habits: a slow pattern is named after the rep", async ({ page }) => {
     } finally {
         await page.request.put("/api/settings/vim", { data: before.vim });
     }
+});
+
+test("a speed test: the clock starts with the first key, and only a test that runs its time is recorded", async ({ page }) => {
+    await pass(page, ["vim-basics/07"]);
+    const taken = async () => (await (await page.request.get("/api/vim/speed")).json()).tests as { minutes: number; edits: number; skipped: number; at_par: number }[];
+    const before = (await taken()).length;
+    await page.clock.install();
+    await page.goto("/vim");
+    const drawn = page.waitForResponse((r) => r.url().endsWith("/api/vim/speed") && r.request().method() === "GET");
+    await page.getByRole("link", { name: /Speed test/ }).click();
+    const reps = (await (await drawn).json()).reps as Rep[];
+    await expect(page.locator(".vm-speed h1")).toHaveText("One number: edits a minute.");
+    await expect(page.locator(".hd-tabs a.on")).toHaveText("Speed tests");
+    await page.getByRole("radio", { name: /1 min/ }).click();
+    expect(await noSideScroll(page)).toBe(0);
+    await page.getByRole("button", { name: /Start 1:00/ }).click();
+
+    // focus mode: no app header, no ghost, and the clock waits for a key
+    await expect(page.locator(".hd-areas")).toHaveCount(0);
+    await expect(page.locator(".vm-race")).toHaveCount(0);
+    await expect(page.locator(".vm-ed .vd-nvim[data-ready]:focus-within")).toHaveCount(1);
+    await page.clock.fastForward(5_000);
+    await expect(page.getByTestId("vim-clock")).toHaveText("1:00");
+    await typePar(page, reps[0]!.par);
+    await expect(page.locator(".vm-goal .vm-eb")).toHaveText("Rep 2");
+    await expect(page.getByTestId("vim-edits")).toHaveText("1 edit");
+    await page.keyboard.press("F6");
+    await expect(page.locator(".vm-goal .vm-eb")).toHaveText("Rep 3");
+    await expect(page.getByTestId("vim-edits")).toHaveText("1 edit");
+
+    await page.clock.fastForward(61_000);
+    await expect(page.locator(".vm-speed h1")).toHaveText("1.0 edits a minute.");
+    await expect(page.locator(".vm-speed-lead")).toContainText("1 edit, 1 of them at par.");
+    await expect.poll(async () => (await taken()).length).toBe(before + 1);
+    expect((await taken()).at(-1)).toMatchObject({ minutes: 1, edits: 1, at_par: 1, skipped: 1 });
+
+    // another, ended early: shown, not recorded
+    const again = page.getByRole("button", { name: /Test again/ });
+    await expect(again).toBeEnabled();
+    await again.click();
+    await expect(page.locator(".vm-ed .vd-nvim[data-ready]:focus-within")).toHaveCount(1);
+    await page.keyboard.press("F9");
+    await expect(page.locator(".vm-speed-lead")).toContainText("Ended early, so it is not recorded");
+    await page.getByRole("button", { name: "Back to Speed tests" }).click();
+    await expect(page.getByRole("radio", { name: /1 min/ })).toContainText("best 1.0 · today");
+    await page.setViewportSize({ width: 390, height: 800 });
+    expect(await noSideScroll(page)).toBe(0);
+    expect((await taken()).length).toBe(before + 1);
+});
+
+test("a speed test names the reps furthest over par and takes their keys to practice", async ({ page }) => {
+    await pass(page, ["vim-basics/07"]);
+    const drawn = page.waitForResponse((r) => r.url().endsWith("/api/vim/speed") && r.request().method() === "GET");
+    await page.clock.install();
+    await page.goto("/vim/speed");
+    const rep = ((await (await drawn).json()).reps as (Rep & { keys: string[] })[])[0]!;
+    await page.getByRole("button", { name: /Start [135]:00/ }).click();
+    await expect(page.locator(".vm-ed .vd-nvim[data-ready]:focus-within")).toHaveCount(1);
+    // two keys that leave the cursor where it was, then par
+    await page.keyboard.press("l");
+    await page.waitForTimeout(100);
+    await page.keyboard.press("h");
+    await typePar(page, rep.par);
+    await expect(page.getByTestId("vim-edits")).toHaveText("1 edit");
+    await page.clock.fastForward(181_000);
+    await expect(page.locator(".vm-speed h2", { hasText: "Where the keys went" })).toBeVisible();
+    await expect(page.locator(".vm-speed .vm-tbl tbody tr")).toHaveCount(1);
+    await page.getByRole("link", { name: "Practise these keys" }).click();
+    await expect(page).toHaveURL(/\/vim\/practice\?keys=/);
+    await expect(page.locator(".vm-goal")).toContainText("from your speed test");
 });
 
 test("F7 plays par as the ghost, mid-rep and from the sheet, and nothing of it is counted", async ({ page }) => {

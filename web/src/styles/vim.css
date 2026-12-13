@@ -49,7 +49,7 @@
 .vm-art code{padding:7px 14px;border:1.5px solid color-mix(in oklab,var(--c) 55%,transparent);border-radius:5px;background:color-mix(in oklab,var(--c) 9%,transparent);color:var(--c);font:500 13px var(--code);font-variant-ligatures:none;white-space:pre}
 .vm-lead-t{display:block;font-size:clamp(30px,3.2vw,44px);line-height:1.05;font-weight:700;letter-spacing:-.035em}
 .vm-lead-d{display:block;margin:14px 0 20px;max-width:62ch;font-size:16px;line-height:1.6;color:var(--mut)}
-.vm-minis{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:12px}
+.vm-minis{display:grid;grid-auto-rows:minmax(0,1fr);gap:12px}
 .vm-mini{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:16px;align-items:center;padding:18px 20px;border:1px solid var(--line2);border-radius:16px;background:var(--panel);color:var(--fg);text-decoration:none}
 .vm-mini>span:first-child{display:grid;gap:8px;min-width:0}
 .vm-mini-m{font:500 12px var(--mono);color:var(--dim)}
@@ -345,5 +345,26 @@
 }
 .vm-ks .vm-kc{display:inline-flex;align-items:center;height:26px;gap:6px}
 .vm-ks .vm-kc small{font-weight:500;opacity:.8}
-/* the Vim pages' row of tabs fits a phone: the page designed for later is left out there */
-@media (max-width:480px){.hdr[data-area="vim"] .hd-later{display:none}}
+/* the Vim pages' four tabs fit a phone */
+@media (max-width:480px){.hdr[data-area="vim"] .hd-tabs a{padding:0 6px}}
+
+/* speed tests */
+.vm-speed .vm-speed-lead{margin:14px 0 0;max-width:68ch;font-size:16px;line-height:1.6;color:var(--mut)}
+.vm-speed .vm-up{color:var(--grn)}
+.vm-speed .vm-tiles dd small{font-size:14px;color:var(--dim)}
+.vm-picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.vm-pick{display:grid;gap:4px;justify-items:start;padding:18px 20px;border:1px solid var(--line2);border-radius:16px;background:var(--panel);color:var(--fg);font:inherit;text-align:left;cursor:pointer}
+.vm-pick b{font:700 34px var(--mono);letter-spacing:-.03em}
+.vm-pick span{font-size:13px;color:var(--dim)}
+.vm-pick.on{border-color:var(--vio);background:radial-gradient(120% 120% at 100% 0%,color-mix(in oklab,var(--vio) 18%,transparent),transparent 62%),var(--panel)}
+.vm-tblx{overflow-x:auto}
+.vm-tblx .vm-tbl .vm-keys{display:flex;flex-wrap:wrap;gap:4px}
+.vm-clock{font:700 30px var(--mono);letter-spacing:-.02em}
+.vm-drain{height:4px;margin:0 20px 10px;border-radius:2px;background:var(--raise);overflow:hidden}
+.vm-drain i{display:block;height:100%;background:var(--vc)}
+button.vm-back{border:0;background:none;padding:0;font-family:inherit;cursor:pointer}
+@media (max-width:640px){
+    .vm-drain{margin:0 12px 8px}
+    .vm-clock{font-size:22px}
+    .vm-drill .vm-wide{display:none}
+}

@@ -166,6 +166,7 @@ pub fn app(state: AppState, web_dist: Option<&Path>) -> Router {
         .route("/vim/runs", post(vim::post_run))
         .route("/vim/practice", get(vim::practice))
         .route("/vim/stats", get(vim::stats))
+        .route("/vim/speed", get(vim::speed::speed).post(vim::speed::finish))
         .route("/settings", get(settings::get))
         .route("/system", get(system::get))
         .route("/format", post(format::format))

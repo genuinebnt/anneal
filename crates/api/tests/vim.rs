@@ -270,3 +270,42 @@ async fn every_key_passed_comes_back_for_review(db: PgPool) {
     let due_now = get(&app, "/api/vim/practice").await["due"].as_array().unwrap().len();
     assert_eq!(due_now, 0, "not due today");
 }
+
+#[sqlx::test(migrator = "anneal_api::MIGRATOR")]
+async fn a_speed_test_draws_reps_never_played_and_is_worked_out_from_its_reps(db: PgPool) {
+    let app = vim_app(db);
+    let s = get(&app, "/api/vim/speed").await;
+    assert_eq!((s["tests"].clone(), s["available"].clone(), s["reps"].clone()), (json!([]), json!(0), json!([])), "nothing is passed yet");
+
+    pass_words(&app, "run-1").await;
+    let s = get(&app, "/api/vim/speed").await;
+    let mut ids: Vec<&str> = s["reps"].as_array().unwrap().iter().map(|r| r["id"].as_str().unwrap()).collect();
+    ids.sort_unstable();
+    assert_eq!((s["available"].clone(), ids), (json!(2), vec!["jungle/1#1", "jungle/2#1"]), "the open levels' reps; basics/1's have been played");
+
+    let (status, _) = call(&app, Method::POST, "/api/vim/speed", Some(json!({ "run_key": "t1", "minutes": 3 }))).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "no reps under this key");
+    let mut done = rep("jungle/1#1", Some("t1"), 3, 2000);
+    done["source"] = json!("practice");
+    post(&app, "/api/vim/reps", done.clone()).await;
+    // a rep sent twice (a save tried again) is still one edit
+    post(&app, "/api/vim/reps", done).await;
+    let mut skipped = rep("jungle/2#1", Some("t1"), 0, 500);
+    skipped["source"] = json!("practice");
+    skipped["done"] = json!(false);
+    skipped["skipped"] = json!(true);
+    post(&app, "/api/vim/reps", skipped).await;
+    let (status, _) = call(&app, Method::POST, "/api/vim/speed", Some(json!({ "run_key": "t1", "minutes": 2 }))).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "tests are 1, 3 or 5 minutes");
+
+    let t = post(&app, "/api/vim/speed", json!({ "run_key": "t1", "minutes": 3 })).await;
+    let got = |t: &Value| ["minutes", "edits", "at_par", "skipped", "keys_over", "pause_ms"].map(|k| t[k].as_i64().unwrap());
+    assert_eq!(got(&t), [3, 1, 0, 1, 1, 400]);
+    let again = post(&app, "/api/vim/speed", json!({ "run_key": "t1", "minutes": 5 })).await;
+    assert_eq!(got(&again), got(&t), "a test is recorded once");
+
+    let s = get(&app, "/api/vim/speed").await;
+    assert_eq!((s["tests"].as_array().unwrap().len(), s["available"].clone()), (1, json!(0)));
+    assert_eq!(get(&app, "/api/vim").await["speed"], json!({ "minutes": 3, "edits": 1 }));
+    assert_eq!(get(&app, "/api/export").await["tables"]["vim_speed_tests"].as_array().unwrap().len(), 1, "a backup holds the tests");
+}

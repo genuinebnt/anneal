@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Header } from "../../components/Header";
 import type { VimLessonRow, VimTrackRow } from "../../api";
 import { useVim } from "./shared";
+import { perMinute } from "../../vim/speed";
 
 const TRACK_COLOUR: Record<string, string> = { teaches: "var(--fn)", practice: "var(--grn)", tips: "var(--warn)", coding: "var(--acc)", test: "var(--warn)" };
 const GROUPS: { kind: string; title: string; note: string }[] = [
@@ -110,6 +111,10 @@ export function VimHome() {
                             <Link className="vm-mini" to="/vim/practice" style={{ "--c": "var(--mac)" } as React.CSSProperties}>
                                 <span><span className="vm-mini-m"><b>Infinite practice</b> · Endless or a 2:00 sprint</span><span className="vm-mini-t">{due > 0 ? `${due} ${due === 1 ? "key" : "keys"} due for review` : "Your slowest keys first"}</span><span className="vm-mini-d">Reps from every lesson you have passed, most of them on the key that is slowest right now.</span></span>
                                 <span className="vm-thumb" aria-hidden="true"><code>weakest key{"\n"}in most reps</code></span>
+                            </Link>
+                            <Link className="vm-mini" to="/vim/speed" style={{ "--c": "var(--vio)" } as React.CSSProperties}>
+                                <span><span className="vm-mini-m"><b>Speed test</b> · 1, 3 or 5 minutes</span><span className="vm-mini-t">{data.speed ? `Your best: ${perMinute(data.speed.edits, data.speed.minutes)} edits a minute` : "Edits a minute, against the clock"}</span><span className="vm-mini-d">Like a typing test, on reps you have never played, with the keys you have learned.</span></span>
+                                <span className="vm-thumb" aria-hidden="true"><code>1  3  5 min</code></span>
                             </Link>
                             <Link className="vm-mini" to="/vim/stats" style={{ "--c": "var(--warn)" } as React.CSSProperties}>
                                 <span><span className="vm-mini-m"><b>Stats</b> · day by day</span><span className="vm-mini-t">{data.totals.rpm ? `${data.totals.rpm} reps a minute` : "No reps yet"}</span><span className="vm-mini-d">Reps a minute, the pause before the first key, the streak and every lesson's stars.</span></span>

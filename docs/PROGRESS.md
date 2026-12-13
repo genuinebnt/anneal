@@ -33,6 +33,19 @@ Plan: [docs/cookbook/DB_PERF_PLAN.md](cookbook/DB_PERF_PLAN.md) (16 `cb-dbperf-*
 [docs/cookbook/DB_PERF_M4.md](cookbook/DB_PERF_M4.md). Built: crate 0 `cb-dbperf-workbench` (7 tests; lesson in Data / Databases / Performance
 engineering for databases). Crates 1 to 14 and 15 built and merged: node-layout, prefetch-interleave, buffer-hotpath, vectorized-engine, decode-kernels, join-aggregate, sort-kernels (7 tests), commit-path (6 tests), direct-io (4 tests, Linux), lsm-tuning (6 tests), latches-timestamps (8 tests), numa-placement (8 tests; one-node VM, mostly a model), memory-contexts (5 tests), ingest-kernels (7 tests). capstone (3 tests; the ladder reaches 33x on the workbench query, and LTO, CPU target and PGO changed nothing measurable). **All 16 crates are built and merged**; every row that needs the M4 is in DB_PERF_M4.md and none has been run there.
 
+## Vim speed tests (2026-12-13)
+
+Built to `docs/mockups/vim-speed-tests.html`, approved by the owner with: only never-played reps, and test reps count
+towards key stats and review.
+- `/vim/speed` (a tab, and a card on the Vim home): 1, 3 or 5 minutes. The clock starts with the first key; a rep open
+  when it runs out does not count. Focus mode, strict habits, no guide or ghost. The result shows edits a minute against the
+  best of that length, the three reps furthest over par, and "Practise these keys" (`/vim/practice?keys=`).
+- Reps are drawn from passed lessons and open practice levels, only those with no result yet (`GET /api/vim/speed` sends up
+  to 240 at random). Each is posted as a practice rep under the test's `run_key`; `POST /api/vim/speed` works the test out
+  from them. New table `vim_speed_tests` (migration 0027, additive), in the backup.
+- A test ended early (F9, leaving, or no reps left) is not recorded; its reps still are.
+- The first rep's time counts at most 1 s of the wait before the first key, and it has no pause-before-a-key.
+
 ## Vim good habits: repeat limit and slow-pattern hints (2026-12-13)
 
 Built to the approved Habits board (design canvas `VeXBHAyC4GBnRAytnUShcd`).
@@ -46,9 +59,7 @@ Built to the approved Habits board (design canvas `VeXBHAyC4GBnRAytnUShcd`).
 - **F7 watch the ghost** (approved on the RepOverPar and Habits boards): par typed into the rep's Neovim at the ghost's
   pace, mid-rep (the rep then starts again) or from the after-rep sheet (which comes back). Input is ignored, nothing is
   scored; F7 again replays, Esc stops. In lessons and infinite practice.
-- **Next:** Speed tests. Mocked up in `docs/mockups/vim-speed-tests.html` (https://claude.ai/artifact/XZTdxNvQgEViRdi9sYAiuU),
-  **waiting for the owner's approval**. Open questions: only never-played reps? Do test reps feed key stats and review?
-  It needs one new table for test runs (additive migration).
+- Speed tests followed: see the section below.
 
 ## Vim Power, sections 1 and 2 and Power Jungle (2026-12-12, merged #125 to #127)
 
