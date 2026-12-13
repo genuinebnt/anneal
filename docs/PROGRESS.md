@@ -27,7 +27,7 @@ bugs the tests must catch) and real-world notes marked UNVERIFIED (written from 
 - Only existing code touched: two additive getters on `cb_query_optimizer::Plan` (`estimated_rows`, `estimated_cost`).
 - Not done: "How this is tested" pointers inside the existing crate READMEs; URLs in the pages are unchecked.
 
-## Database performance chapter (2026-12-13, built on the cloud VM; M4 runs in progress)
+## Database performance chapter (2026-12-13, built on the cloud VM; M4 runs done, five stacked PRs open)
 
 M4 runs, batch 1 (stacked PRs; the last column of DB_PERF_M4.md says which rows are done): every crate builds and passes on
 macOS; `cb-perf-measure` asm facts read Mach-O; node-layout (NEON search, a node-size sweep: 128 bytes wins) and
@@ -38,10 +38,12 @@ Batch 3: vectorized, decode, join, sort, memory-contexts and ingest (NEON decode
 over-copy added; hand NEON beats the scalar layout, which does not autovectorize on AArch64).
 Batch 4: commit-path, direct-io (new macOS module) and lsm-tuning (new table files); `F_FULLFSYNC` is what durability costs
 on this Mac (4 ms), and `kqueue` needs POSIX aio to complete a file read.
+Batch 5: workbench (Instruments counters per operator, layout-randomized A/B on performance and efficiency cores),
+numa-placement (clusters and QoS classes) and capstone (the M4 column). **Every row of DB_PERF_M4.md has been run.**
 
 Plan: [docs/cookbook/DB_PERF_PLAN.md](cookbook/DB_PERF_PLAN.md) (16 `cb-dbperf-*` crates, research, source reading); what waits for the M4:
 [docs/cookbook/DB_PERF_M4.md](cookbook/DB_PERF_M4.md). Built: crate 0 `cb-dbperf-workbench` (7 tests; lesson in Data / Databases / Performance
-engineering for databases). Crates 1 to 14 and 15 built and merged: node-layout, prefetch-interleave, buffer-hotpath, vectorized-engine, decode-kernels, join-aggregate, sort-kernels (7 tests), commit-path (6 tests), direct-io (4 tests, Linux), lsm-tuning (6 tests), latches-timestamps (8 tests), numa-placement (8 tests; one-node VM, mostly a model), memory-contexts (5 tests), ingest-kernels (7 tests). capstone (3 tests; the ladder reaches 33x on the workbench query, and LTO, CPU target and PGO changed nothing measurable). **All 16 crates are built and merged**; every row that needs the M4 is in DB_PERF_M4.md and none has been run there.
+engineering for databases). Crates 1 to 14 and 15 built and merged: node-layout, prefetch-interleave, buffer-hotpath, vectorized-engine, decode-kernels, join-aggregate, sort-kernels (7 tests), commit-path (6 tests), direct-io (4 tests, Linux), lsm-tuning (6 tests), latches-timestamps (8 tests), numa-placement (8 tests; one-node VM, mostly a model), memory-contexts (5 tests), ingest-kernels (7 tests). capstone (3 tests; the ladder reaches 33x on the workbench query, and LTO, CPU target and PGO changed nothing measurable). **All 16 crates are built and merged**; the M4 runs are above and in the last column of DB_PERF_M4.md.
 
 ## Vim good habits: repeat limit and slow-pattern hints (2026-12-13)
 

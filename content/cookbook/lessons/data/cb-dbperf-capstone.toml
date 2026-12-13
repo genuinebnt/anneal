@@ -84,6 +84,27 @@ Nothing moved by more than the run-to-run spread, and the PGO build of E3 was a 
 A large engine with a deep branchy call tree is where PGO pays, and none was measured. The M4 column of this ladder is not run: see the M4 list.
 """
 
+[[sections]]
+heading = "What does the other architecture say?"
+body = """
+The same ladder on a MacBook Pro with an M4 Pro. Median of 3 runs, with another process keeping one core busy. Nanoseconds per order row:
+
+| Version | x86 VM | M4 Pro |
+| --- | --- | --- |
+| Rows and `std` maps | 20.4 | 7.37 |
+| Columns | 7.7 | 2.95 |
+| Flat hash join | 5.3 | 2.40 |
+| Fused, with branches | 10.1 | 1.98 |
+| One predicated pass | 1.59 | 1.44 |
+| Four threads | 0.61 | 0.46 |
+
+The whole ladder is worth 16 times on the M4 against 33.5 on x86. The first draft starts much closer to the finish, because a wide core and fast memory forgive a row layout and a slow map. The fused loop that was reverted on x86 is kept here. Threads stop paying at the eight fast cores.
+
+LTO, a CPU target and profile-guided optimization moved nothing on either machine, and PGO made one variant 7% slower on both. A ladder measured on one machine gives the order to try things in, not the size of each step.
+
+Windows was not run.
+"""
+
 [[sources]]
 title = "Rust PGO guide: profile-guided optimization in rustc"
 url = "https://doc.rust-lang.org/rustc/profile-guided-optimization.html"

@@ -20,7 +20,9 @@
 //! - `notebook`: before and after, verdict, one line per change.
 //! - `counts`: instruction counts through `valgrind --tool=cachegrind`, for a machine where time is noisy.
 //! - `lookup`: point lookups (a key-value read path) with a latency histogram.
+//! - `ab`: the same comparison over many processes with randomized memory layout, on a chosen class of core.
 
+pub mod ab;
 pub mod counts;
 pub mod data;
 pub mod lookup;
@@ -71,6 +73,20 @@ mod tests {
         let (a, b) = (orders(1000, &c), orders(1000, &c));
         assert_eq!(a.cust, b.cust);
         assert_eq!(a.price, b.price);
+    }
+
+    #[test]
+    fn a_child_sample_round_trips_and_the_stages_of_v2_give_the_oracle() {
+        use super::ab;
+        let s = ab::parse("1500.5 2,9").unwrap();
+        assert_eq!((s.ns, s.cpus.into_iter().collect::<Vec<_>>()), (1500.5, vec![2, 9]));
+        assert!(ab::parse("").is_none());
+        assert_eq!(ab::class_of("background"), Some(perf_measure::env::Qos::Background));
+        let c = customers(500);
+        let o = orders(10_000, &c);
+        let sel = select_day(&o, 100, 1000);
+        let (regs, vals) = probe_flat(&o, &Flat::build(&c.rows), &sel);
+        assert_eq!(aggregate_array(&regs, &vals), oracle(&o, &c, 100, 1000));
     }
 
     #[test]

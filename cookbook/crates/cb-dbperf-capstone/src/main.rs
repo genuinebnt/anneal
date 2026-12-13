@@ -41,7 +41,8 @@ fn main() {
         return;
     }
 
-    println!("== The ladder: {N_ORDERS} orders, {N_CUST} customers, 4 vCPU. ns per order row (median of {} samples) ==", cfg.samples);
+    let cpus = std::thread::available_parallelism().map_or(1, |n| n.get());
+    println!("== The ladder: {N_ORDERS} orders, {N_CUST} customers, {cpus} cpus. ns per order row (median of {} samples) ==", cfg.samples);
     println!("{:<32} {:>9} {:>9} {:>9}", "version", "ns/row", "vs v0", "noise");
     let base = summarize(&samples[0]).median;
     for ((name, _), s) in steps.iter().zip(&samples) {
@@ -67,7 +68,8 @@ fn main() {
     println!("\n== Threads for E5 (morsels of 65,536 rows): ns per order row ==");
     println!("{:>8} {:>9} {:>9}", "threads", "ns/row", "vs 1");
     let mut one = 0.0;
-    for t in [1usize, 2, 4, 8] {
+    // 10 and 12 only where there are that many cores (the M4 Pro has 8 fast and 4 slow).
+    for t in [1usize, 2, 4, 8, 10, 12].into_iter().filter(|&t| t <= 8 || t <= cpus) {
         let s = summarize(&bench(&cfg, || black_box(e5_parallel(&o, &c, lo, hi, t, 1 << 16))).ns_per_iter).median / N_ORDERS as f64;
         if t == 1 {
             one = s;

@@ -6,7 +6,7 @@ chapter_order = 11
 order = 541
 kind = "lesson"
 level = "advanced"
-code = ["crates/cb-dbperf-workbench/src/lib.rs", "crates/cb-dbperf-workbench/src/main.rs", "crates/cb-dbperf-workbench/Cargo.toml", "crates/cb-dbperf-workbench/src/counts.rs", "crates/cb-dbperf-workbench/src/data.rs", "crates/cb-dbperf-workbench/src/lookup.rs", "crates/cb-dbperf-workbench/src/notebook.rs", "crates/cb-dbperf-workbench/src/query.rs"]
+code = ["crates/cb-dbperf-workbench/src/lib.rs", "crates/cb-dbperf-workbench/src/main.rs", "crates/cb-dbperf-workbench/Cargo.toml", "crates/cb-dbperf-workbench/src/counts.rs", "crates/cb-dbperf-workbench/src/data.rs", "crates/cb-dbperf-workbench/src/lookup.rs", "crates/cb-dbperf-workbench/src/notebook.rs", "crates/cb-dbperf-workbench/src/query.rs", "crates/cb-dbperf-workbench/src/ab.rs"]
 lede = "One analytics query written four ways, timed stage by stage, checked against an oracle, and judged by a rank test: the loop every later performance lesson repeats."
 summary = """
 A join, filter and group-by over 2,000,000 orders ran in about 30 ms with row structs and `std` maps. Reading only the columns the query needs cut that to about 11 ms, and a flat hash table to about 8 to 9 ms. Fusing the loop into one pass cut instructions by 30 percent and made it slower at 25 percent selectivity. A notebook line per change, decided by a rank test, keeps the wins and reverts the loss.
@@ -83,6 +83,33 @@ Closed loop, where each lookup starts when the last ended, gave a median near 44
 The closed loop is not wrong about the service time, but it never shows the queue: one slow lookup delays nothing, so a stall is under-counted. This is coordinated omission. The cause of the tail here is cache misses in the search, which the next lessons attack.
 
 Every later lesson in this chapter reports through the same pieces: a seeded oracle, stage times or counts, a notebook line per change with a rank test, and a tail table where latency matters.
+"""
+
+[[sections]]
+heading = "What changes on an Apple M4?"
+body = """
+The same program on a MacBook Pro with an M4 Pro, with two additions: a comparison run over many processes with randomized memory layout, and Instruments counters per operator. Another process kept one core busy.
+
+The fused loop that lost on x86 wins here by 1.2x, at 25% selectivity. So a notebook verdict belongs to a machine.
+
+| ms per query, 1 M orders | Columns | Flat join | Fused |
+| --- | --- | --- | --- |
+| Performance cores | 3.38 | 2.42 | 2.02 |
+| Efficiency cores | 22.16 | 12.24 | 8.63 |
+
+The same code is 4 to 7 times slower on the efficiency cores. macOS cannot pin a thread; a quality-of-service class chose the core type, and each sample records the cpus it saw.
+
+Instruments records from the command line (`xctrace record --template "CPU Counters"`). Per operator:
+
+| Operator | Wrong predictions, share of bandwidth | IPC | L1D load misses per run |
+| --- | --- | --- | --- |
+| Branchy filter | 49% | 1.29 | 0.17 M |
+| Flat join probe | 5% | 5.80 | 1.27 M |
+| Fused loop | 50% | 1.89 | 3.05 M |
+
+The joins miss the cache a million times a run and still execute at 4 to 6 instructions a cycle, because the misses overlap. What costs is branches: the filter and the fused loop throw away half of what the core could do. That is the answer the x86 run could not give.
+
+Windows was not run.
 """
 
 [[sources]]

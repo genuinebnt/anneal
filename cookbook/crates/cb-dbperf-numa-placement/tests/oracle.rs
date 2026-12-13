@@ -88,3 +88,16 @@ fn interleaved_data_read_in_order_is_about_half_remote_not_by_accident_zero() {
     let l = run(machine(), &place(4000, 2, Placement::Interleaved), Policy::LocalFirst);
     assert!(l.remote_fraction < 0.01 && l.makespan < o.makespan);
 }
+
+#[test]
+fn a_ping_pong_hands_the_line_over_and_reports_where_each_side_ran() {
+    use dbperf_numa::cluster::ping_pong;
+    use perf_measure::env::Qos;
+    for classes in [[None, None], [Some(Qos::UserInteractive), Some(Qos::Background)]] {
+        let p = ping_pong(classes, 10_000);
+        assert!(p.round_ns > 0.0);
+        if cfg!(any(target_os = "linux", target_os = "macos")) {
+            assert!(p.cpus.iter().all(|c| !c.is_empty()), "{p:?}");
+        }
+    }
+}
