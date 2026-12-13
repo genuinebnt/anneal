@@ -750,6 +750,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-dbperf-direct-io"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
 name = "cb-dbperf-join-aggregate"
 version = "0.1.0"
 dependencies = [
