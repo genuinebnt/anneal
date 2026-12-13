@@ -3,7 +3,7 @@
 // both use it; the page decides what happens when a rep is done.
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type ReactNode } from "react";
 import type { VimRep, VimSettings } from "../../api";
-import { createDrill, type DrillEngine } from "../../vim/engine";
+import { createDrill, neovimSupported, type DrillEngine } from "../../vim/engine";
 import { KEY_ROWS, capsFor, finger } from "../../vim/keys";
 import { parCount, parEffort, parKeys, parTokens } from "../../vim/par";
 import { ghostMs, goalMs, stars as starsFor, typedEffort, type Typed } from "../../vim/score";
@@ -154,7 +154,8 @@ export const DrillPane = forwardRef<PaneHandle, Props>(function DrillPane({ rep,
     const watch = (after?: () => void) => {
         load();
         const d = drill.current;
-        if (!d) return;
+        // no Neovim, no replay: the editor already says why
+        if (!d || !neovimSupported()) return;
         // frozen: the learner's keys and clicks are ignored, and the rep ending does not score
         d.freeze();
         end.current = start.current;
