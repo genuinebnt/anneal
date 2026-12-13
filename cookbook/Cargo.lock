@@ -750,6 +750,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-dbperf-vectorized-engine"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
 name = "cb-dbperf-workbench"
 version = "0.1.0"
 dependencies = [
