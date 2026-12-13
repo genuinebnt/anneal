@@ -1341,7 +1341,8 @@
      "cb-dbperf-node-layout",
      "cb-dbperf-prefetch-interleave",
      "cb-dbperf-buffer-hotpath",
-     "cb-dbperf-vectorized-engine"
+     "cb-dbperf-vectorized-engine",
+     "cb-dbperf-decode-kernels"
     ]
    },
    {
