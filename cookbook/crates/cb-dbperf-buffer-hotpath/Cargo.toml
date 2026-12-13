@@ -1,0 +1,12 @@
+[package]
+name = "cb-dbperf-buffer-hotpath"
+version = "0.1.0"
+edition = "2021"
+description = "The buffer pool hit path under threads: a global mutex over a map, a partitioned map with atomic pins, pin words indexed by page id, and optimistic version-checked reads that write nothing; clock eviction one victim against a batch; a scan ring against a plain clock; and a fit of the universal scalability law (std only)."
+publish = false
+
+[lib]
+name = "dbperf_buffer"
+
+[dependencies]
+cb-perf-measure = { path = "../cb-perf-measure" }
