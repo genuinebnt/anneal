@@ -20,8 +20,10 @@ bugs the tests must catch) and real-world notes marked UNVERIFIED (written from 
   Elle-style checker, loom), `-recovery`, `-analytics`, `-distributed` (linearizability, nemesis, shrinking), `-bug-catalog` (13 bugs).
 - Bugs the tests found, then fixed (2026-12-13): cow-btree tree and freelist pages now carry checksums and `Db::open` verifies
   every reachable page; the parquet reader checks every length from the file (overflow, negative sizes, caps, nesting depth);
-  rle `decode` no longer hangs at width 0. The pinned tests became regression tests. Not tested or fixed: the disk B-tree
-  (`cb-disk-btree-on-buffer-pool`) pages and the mini-vector-database and mini-redis snapshots are also unchecksummed readers.
+  rle `decode` no longer hangs at width 0. The pinned tests became regression tests. Also fixed: the disk B-tree
+  (`cb-disk-btree-on-buffer-pool`) pages now carry a CRC (sealed on write, checked on read; `BTree::try_open` verifies every page
+  and walks the tree; recovery replaces a page that fails its checksum). The mini-vector-database and mini-redis snapshot
+  readers were already hardened (checksum, bounded reads); new tests show checksum-correct hostile bytes never panic them.
 - Only existing code touched: two additive getters on `cb_query_optimizer::Plan` (`estimated_rows`, `estimated_cost`).
 - Not done: "How this is tested" pointers inside the existing crate READMEs; URLs in the pages are unchecked.
 
