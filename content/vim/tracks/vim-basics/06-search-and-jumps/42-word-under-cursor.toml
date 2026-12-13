@@ -1,0 +1,117 @@
+id = "vim-basics/42"
+title = "The word under the cursor"
+kind = "learn"
+new_keys = ["*", "#"]
+guided = 3
+why = """
+`*` searches for the word under the cursor, forward; `#` does the same backward. They match whole words only, so
+on `id` they skip `user_id`, and they set the search, so `n` and `N` carry on from there. On a name you want to
+rename, `*` then `cw` and `n .` changes every use without typing the old name once.
+"""
+
+[[rep]]
+goal = "Onto the next `sum`."
+start = """
+fn total(items: &[Item]) -> u64 {
+    let mut sum = 0;
+    for item in items {
+        sum += item.price * item.qty as u64;
+    }
+    sum
+}
+"""
+cursor = [2, 13]
+target = [4, 9]
+par = '*'
+
+[[rep]]
+goal = "Back onto the `item` of the `for` loop: `#` skips `items`."
+start = """
+fn total(items: &[Item]) -> u64 {
+    let mut sum = 0;
+    for item in items {
+        sum += item.price * item.qty as u64;
+    }
+    sum
+}
+"""
+cursor = [4, 16]
+target = [3, 9]
+par = '#'
+
+[[rep]]
+goal = "Rename `sum` to `acc`: `*` first, then change and repeat."
+start = """
+fn total(items: &[Item]) -> u64 {
+    let mut sum = 0;
+    for item in items {
+        sum += item.price * item.qty as u64;
+    }
+    sum
+}
+"""
+cursor = [2, 13]
+expect = """
+fn total(items: &[Item]) -> u64 {
+    let mut acc = 0;
+    for item in items {
+        acc += item.price * item.qty as u64;
+    }
+    acc
+}
+"""
+par = '* cw "acc" <Esc> n . n .'
+
+[[rep]]
+goal = "Rename the `id` parameter to `key`; leave `user_id` alone."
+start = """
+def find(id, rows):
+    for row in rows:
+        if row.user_id == id:
+            return row
+    raise KeyError(id)
+"""
+cursor = [1, 10]
+expect = """
+def find(key, rows):
+    for row in rows:
+        if row.user_id == key:
+            return row
+    raise KeyError(key)
+"""
+par = '* cw "key" <Esc> n . n .'
+
+[[rep]]
+goal = "Onto the last `max_attempts`."
+start = """
+[retry]
+max_attempts = 5
+backoff = "exponential"
+
+[retry.http]
+max_attempts = 3
+
+[retry.db]
+max_attempts = 8
+backoff = "linear"
+"""
+cursor = [2, 1]
+target = [9, 1]
+par = '#'
+
+[[rep]]
+goal = "Rename `res` to `response`; `result` keeps its name."
+start = """
+const res = await fetch(url);
+if (!res.ok) throw new Error(`status ${res.status}`);
+const result = await res.json();
+return result;
+"""
+cursor = [1, 7]
+expect = """
+const response = await fetch(url);
+if (!response.ok) throw new Error(`status ${response.status}`);
+const result = await response.json();
+return result;
+"""
+par = '* cw "response" <Esc> n . n . n .'

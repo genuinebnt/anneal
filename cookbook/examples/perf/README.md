@@ -4,7 +4,7 @@ Measuring, allocation counting, cache behaviour, layout, inlining, branches, has
 
 Run any recipe from the `cookbook/` directory: `cargo run --release --example <name>` (the name is the file name without `.rs`). Each file starts with a header: what it shows, `LEVEL`, `COMMON USES` and `Read:` links.
 
-15 examples.
+15 examples. A link to a folder is an example split into a crate under `crates/`: run it with `cargo run --release -p <crate>` and check it with `cargo test -p <crate>`.
 
 | Example | What it shows | Level | Common uses | Crates |
 |---|---|---|---|---|
@@ -21,5 +21,5 @@ Run any recipe from the `cookbook/` directory: `cargo run --release --example <n
 | [`branches_vectorization`](branches_vectorization.rs) | branch prediction, branchless code, bounds checks, and auto-vectorisation (SIMD) friendliness | intermediate | filters/scoring loops, vectorisable numeric kernels, avoiding bounds checks. | std only |
 | [`small_string_inline`](small_string_inline.rs) | small-value optimisation: store short strings INLINE and avoid the heap entirely | advanced | interners, symbol tables, DB keys, tags/labels: strings that are almost always short. | std only |
 | [`perf_checklist`](perf_checklist.rs) | the performance workflow and checklist: what to try, in what order, and how to verify | simple | the workflow for any perf work: measure, algorithm, allocations, layout, branches, build flags, parallelism. | std only |
-| [`simd_intrinsics`](simd_intrinsics.rs) | explicit SIMD with `std::arch`: NEON and SSE2/AVX2 kernels, runtime dispatch, and tail handling | advanced | the `memchr` crate (used by ripgrep, `regex`, `bstr`), simdjson-style parsers and Lemire's SIMD UTF-8 | std only |
+| [`simd_intrinsics`](../../crates/cb-simd-intrinsics/) | explicit SIMD with `std::arch`: NEON and SSE2/AVX2 kernels, runtime dispatch, and tail handling | advanced | the `memchr` crate (used by ripgrep, `regex`, `bstr`), simdjson-style parsers and Lemire's SIMD UTF-8 | std only |
 | [`matmul_optimization`](matmul_optimization.rs) | matrix multiplication optimisation ladder: loop order, transposition, tiling, register blocking, SIMD, threads | intermediate | the GEMM at the heart of neural-network layers (BLAS `sgemm`/`dgemm`, `ndarray`'s `dot`, the `matrixmultiply` | rayon |

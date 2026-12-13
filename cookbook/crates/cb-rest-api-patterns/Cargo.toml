@@ -1,0 +1,23 @@
+[package]
+name = "cb-rest-api-patterns"
+version = "0.1.0"
+edition = "2024"
+description = "REST API design patterns on a real axum server, shown as curl -v style transcripts: offset vs cursor pagination, whitelisted filters, ETags and If-Match, JSON Merge Patch and JSON Patch by hand, idempotency keys, 202 jobs, 207 bulk results, versioning and problem+json errors."
+publish = false
+
+[lib]
+name = "rest_api_patterns"
+
+[dependencies]
+axum = "0.8"
+reqwest = { version = "0.12", default-features = false, features = ["json", "gzip"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "net"] }
+
+# This crate was split from the single example file examples/web/rest_api_patterns.rs. The cookbook's tools
+# (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's address
+# stay the same.
+[package.metadata.cookbook]
+example = "rest_api_patterns"
+chapter = "web"
+study_keep = ["src/transcript.rs"]   # the loopback server and transcript printer the checks run on

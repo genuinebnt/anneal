@@ -1,0 +1,24 @@
+[package]
+name = "cb-auth-basic-bearer-jwt"
+version = "0.1.0"
+edition = "2024"
+description = "Authentication on the wire behind one axum server: HTTP Basic, hashed API keys, opaque bearer tokens and a from-scratch HS256 JWT behind an extractor, with the classic attacks rejected, rotating refresh tokens with reuse detection, and an access log that never holds a secret."
+publish = false
+
+[lib]
+name = "auth_basic_bearer_jwt"
+
+[dependencies]
+axum = "0.8"
+bytes = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "gzip"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "net"] }
+
+# This crate was split from the single example file examples/web/auth_basic_bearer_jwt.rs. The cookbook's tools
+# (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's address
+# stay the same.
+[package.metadata.cookbook]
+example = "auth_basic_bearer_jwt"
+chapter = "web"
+study_keep = ["src/transcript.rs"]   # the loopback server and transcript printer the checks run on

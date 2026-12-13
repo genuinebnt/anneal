@@ -1,7 +1,7 @@
 use solution::*;
 
 #[test]
-fn two() {
+fn rotate_two() {
     check!(
         r#"v = [1, 2, 3, 4, 5], k = 2"#,
         {
@@ -14,20 +14,7 @@ fn two() {
 }
 
 #[test]
-fn full_turn() {
-    check!(
-        r#"v = [1, 2], k = 2"#,
-        {
-            let mut v = [1, 2];
-            rotate_right(&mut v, 2);
-            v
-        },
-        [1, 2]
-    );
-}
-
-#[test]
-fn leetcode_189_first() {
+fn rotate_leetcode_189() {
     check!(
         r#"v = [1, 2, 3, 4, 5, 6, 7], k = 3"#,
         {
@@ -40,27 +27,36 @@ fn leetcode_189_first() {
 }
 
 #[test]
-fn leetcode_189_second() {
+fn move_right() {
+    let mut v = ["a", "b", "c", "d", "e"];
+    move_item(&mut v, 1, 3);
     check!(
-        r#"v = [-1, -100, 3, 99], k = 2"#,
-        {
-            let mut v = [-1, -100, 3, 99];
-            rotate_right(&mut v, 2);
-            v
-        },
-        [3, 99, -1, -100]
+        r#"v = ["a", "b", "c", "d", "e"], from = 1, to = 3"#,
+        v,
+        ["a", "c", "d", "b", "e"]
     );
 }
 
 #[test]
-fn k_zero() {
+fn move_left() {
+    let mut v = ["a", "b", "c", "d", "e"];
+    move_item(&mut v, 4, 0);
     check!(
-        r#"v = [1, 2, 3], k = 0"#,
+        r#"v = ["a", "b", "c", "d", "e"], from = 4, to = 0"#,
+        v,
+        ["e", "a", "b", "c", "d"]
+    );
+}
+
+#[test]
+fn swap_odd_length() {
+    check!(
+        r#"v = [1, 2, 3, 4, 5]"#,
         {
-            let mut v = [1, 2, 3];
-            rotate_right(&mut v, 0);
+            let mut v = [1, 2, 3, 4, 5];
+            swap_pairs(&mut v);
             v
         },
-        [1, 2, 3]
+        [2, 1, 4, 3, 5]
     );
 }

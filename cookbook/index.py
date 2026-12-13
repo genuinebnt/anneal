@@ -157,7 +157,14 @@ print(f"{len(files)} examples, {len([c for c in CHAPTERS if any(chapter_of[d['id
 # --- interview question bank: collect `//! Q<n>. text [Difficulty] [freq: x]` lines from examples/interview/*.rs ---
 import re as _re2
 qs = []
-for d in sorted([d for d in files if chapter_of[d["id"]] == "interview"], key=lambda d: d["name"]):
+_iv = [d for d in files if chapter_of[d["id"]] == "interview"]
+_names = {d["name"] for d in _iv}
+def _q_order(d):
+    """By file name, except that the parts of a split collection (`<stem>_<topic>`, where `<stem>` is another file)
+    follow that file in header-number order, which is their reading order."""
+    base = max((n for n in _names if d["name"].startswith(n + "_")), key=len, default=None)
+    return (base, 1, d["num"]) if base else (d["name"], 0, d["num"])
+for d in sorted(_iv, key=_q_order):
     for line in open(d["path"]).read().split("\n")[:400]:
         m = _re2.match(r"//!\s*(Q\d+)\.\s*(.*)", line)
         if m: qs.append((d, m.group(1), m.group(2).strip()))

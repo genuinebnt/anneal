@@ -1,0 +1,12 @@
+[package]
+name = "cb-dbperf-decode-kernels"
+version = "0.1.0"
+edition = "2021"
+description = "Decoding compressed columns at memory speed: bit unpacking horizontally (naive, per-width unrolled) and in an 8-lane interleaved layout the compiler vectorizes, frame-of-reference and delta decoding as independent lanes, and an equality scan on dictionary codes against decoding strings, every width checked against plain values (std only)."
+publish = false
+
+[lib]
+name = "dbperf_decode"
+
+[dependencies]
+cb-perf-measure = { path = "../cb-perf-measure" }

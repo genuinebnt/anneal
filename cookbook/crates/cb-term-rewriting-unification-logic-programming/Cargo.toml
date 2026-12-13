@@ -1,0 +1,17 @@
+[package]
+name = "cb-term-rewriting-unification-logic-programming"
+version = "0.1.0"
+edition = "2024"
+description = "Equations between terms, five ways: three unifiers, term rewriting with Knuth-Bendix completion, a Prolog engine, miniKanren and Datalog, each checked against an oracle (std only)."
+publish = false
+
+[lib]
+name = "term_rewriting_unification_logic_programming"
+
+# This crate was split from the single example file
+# examples/compilers_runtimes/term_rewriting_unification_logic_programming.rs. The cookbook's tools (layout.py,
+# paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's address stay the
+# same.
+[package.metadata.cookbook]
+example = "term_rewriting_unification_logic_programming"
+chapter = "compilers_runtimes"

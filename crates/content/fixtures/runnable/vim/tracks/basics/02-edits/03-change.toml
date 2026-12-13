@@ -1,0 +1,27 @@
+id = "basics/3"
+title = "Change a word"
+kind = "learn"
+new_keys = ["cw"]
+why = "Change."
+
+[[rep]]
+goal = "Change `a` to `x`."
+start = "a b\n"
+cursor = [1, 1]
+expect = "x b\n"
+par = 'cw "x" <Esc>'
+
+[[rep]]
+goal = "Split the window (in your own Neovim)."
+start = "a\n"
+cursor = [1, 1]
+par = "<C-w>s"
+verify = false
+
+[[rep]]
+goal = "Split the window (the drill's Neovim sets up the first split)."
+start = "a\n"
+cursor = [1, 1]
+par = "<C-w>s"
+windows = ["vsplit"]
+layout = ["col", [["row", ["leaf", "leaf"]], "leaf"]]

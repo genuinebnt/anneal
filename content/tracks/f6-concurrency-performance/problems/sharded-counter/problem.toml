@@ -1,0 +1,46 @@
+slug = "sharded-counter"
+title = "A counter that scales with threads"
+mode = "write"
+level = "medium"
+stage = "contention"
+order = 1
+status = "ready"
+tags = ["false sharing", "cache line", "sharding", "AtomicU64", "thread_local", "repr(align)"]
+teaches = [
+  "Threads adding to one atomic take turns: the cache line holding it moves between cores on every add, so four threads are slower than one.",
+  "Sharding gives each thread its own counter, and the read adds them up. Writes stop contending, and the read costs one load per shard.",
+  "Shards that sit in the same cache line still contend. `#[repr(align(64))]` puts each in a line of its own.",
+  "`Relaxed` is enough for a counter that is only read as a total: no other memory depends on the order of the adds.",
+]
+constraints = ["std only", "get is called after the writers are done, or from one thread while they run", "totals fit in a u64"]
+follow_up = "A thread that exits and a new one that starts take the next shard number. What happens over a long-running server that spawns a thread per request, and what would you do?"
+related = ["C3", "F2"]
+source = "crossbeam CachePadded, Linux per-CPU counters, Prometheus client libraries"
+
+[[examples]]
+input = "Counter::new(8), then 4 threads each add 1000 times"
+output = "get() == 4000"
+
+[[examples]]
+input = "Counter::new(0).get()"
+output = "0"
+
+[[hints]]
+kind = "approach"
+text = "One atomic is one cache line, and every add moves it to the adding core. Give each thread its own counter and add them up when asked."
+
+[[hints]]
+kind = "rust"
+text = "`Vec` of a `#[repr(align(64))] struct Shard(AtomicU64)`. Pick the shard from a `thread_local!` number handed out by a global `AtomicUsize`, modulo the shard count."
+
+[[hints]]
+kind = "edge case"
+text = "Without the alignment, eight `AtomicU64`s share one 64-byte line and the shards contend as before. `Relaxed` is enough for both the add and the load."
+
+[solution]
+explanation = "A cache line is the unit the cores trade. An `AtomicU64` add needs the line in exclusive state, so with one hot counter the line bounces between cores on every add, at roughly the cost of a cache miss. Sharding turns one hot line into one line per thread, and the add becomes a local read-modify-write.\n\nSharding moves the cost to the read, which now loads every shard. That is the right trade for a metrics counter that is added to a million times for every time it is read. `crossbeam-utils`' `CachePadded` does the alignment, with 128 bytes on aarch64 and recent x86-64 for the same reason."
+time = "O(1) per add, O(shards) per get"
+space = "O(shards) cache lines"
+
+[perf]
+release = true

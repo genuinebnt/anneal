@@ -1,0 +1,137 @@
+id = "vim-basics/51"
+title = "Select a block"
+kind = "learn"
+new_keys = ["Ctrl-v"]
+guided = 3
+why = """
+`Ctrl-v` selects a rectangle: the same columns on every line from the cursor to where a motion takes it. `d`
+deletes the columns, `c` replaces them on every line with what you type (it shows on the first line until you
+press `Esc`), and `r` overwrites every character in the block. Aligned code, tables and comment prefixes are where
+it pays.
+"""
+
+[[rep]]
+goal = "Uncomment the four lines: delete the `// ` column."
+start = """
+fn main() {
+    // let cfg = Config::load()?;
+    // let db = Db::connect(&cfg.url)?;
+    // db.migrate()?;
+    // serve(cfg, db)?;
+    println!("dry run");
+}
+"""
+cursor = [2, 5]
+expect = """
+fn main() {
+    let cfg = Config::load()?;
+    let db = Db::connect(&cfg.url)?;
+    db.migrate()?;
+    serve(cfg, db)?;
+    println!("dry run");
+}
+"""
+par = '<C-v> l l j j j d'
+
+[[rep]]
+goal = "Tick every box."
+start = """
+## Release 0.5
+
+- [ ] Bump the version
+- [ ] Tag the commit
+- [ ] Publish the crate
+- [ ] Post the notes
+- [x] Write the changelog
+"""
+cursor = [3, 4]
+expect = """
+## Release 0.5
+
+- [x] Bump the version
+- [x] Tag the commit
+- [x] Publish the crate
+- [x] Post the notes
+- [x] Write the changelog
+"""
+par = '<C-v> 3j rx'
+
+[[rep]]
+goal = "Make the three `TEXT` columns `VARCHAR(64)`."
+start = """
+CREATE TABLE accounts (
+    id         BIGINT PRIMARY KEY,
+    email      TEXT   NOT NULL,
+    name       TEXT   NOT NULL,
+    plan       TEXT   NOT NULL
+);
+"""
+cursor = [3, 16]
+expect = """
+CREATE TABLE accounts (
+    id         BIGINT PRIMARY KEY,
+    email      VARCHAR(64)   NOT NULL,
+    name       VARCHAR(64)   NOT NULL,
+    plan       VARCHAR(64)   NOT NULL
+);
+"""
+par = '<C-v> e j j c "VARCHAR(64)" <Esc>'
+
+[[rep]]
+goal = "Delete the `Owner` column."
+start = """
+| Service | Owner  | Port |
+|---------|--------|------|
+| api     | team-a | 8080 |
+| worker  | team-b | 9000 |
+
+_Updated weekly._
+"""
+cursor = [1, 11]
+expect = """
+| Service | Port |
+|---------|------|
+| api     | 8080 |
+| worker  | 9000 |
+
+_Updated weekly._
+"""
+par = '<C-v> 3j t| d'
+
+[[rep]]
+goal = "Make all four bindings `const`."
+start = """
+let baseUrl = process.env.API_URL;
+let token = process.env.API_TOKEN;
+let retries = 3;
+let timeoutMs = 5000;
+export { baseUrl, token };
+"""
+cursor = [1, 1]
+expect = """
+const baseUrl = process.env.API_URL;
+const token = process.env.API_TOKEN;
+const retries = 3;
+const timeoutMs = 5000;
+export { baseUrl, token };
+"""
+par = '<C-v> 3j e c "const" <Esc>'
+
+[[rep]]
+goal = "Strip the timestamps."
+start = """
+12:00:01 GET /health 200
+12:00:07 POST /orders 201
+12:00:09 GET /orders/42 404
+12:00:15 GET /health 200
+-- 4 requests --
+"""
+cursor = [1, 1]
+expect = """
+GET /health 200
+POST /orders 201
+GET /orders/42 404
+GET /health 200
+-- 4 requests --
+"""
+par = '<C-v> 3j f<Space> d'

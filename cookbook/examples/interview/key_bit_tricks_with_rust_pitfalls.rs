@@ -7,7 +7,7 @@
 //! https://doc.rust-lang.org/std/primitive.u32.html , https://doc.rust-lang.org/std/primitive.slice.html#method.sort_by_key
 //! FREQUENCY TAGS ARE EDITORIAL JUDGMENT: the LeetCode problem-list pages answered HTTP 403 to curl, so per-company counts could not be confirmed. The question SELECTION follows the
 //! interval/greedy/bit sections of the Grind 75 and NeetCode lists linked above (pages reachable; the exact membership of each problem was not machine-checked), and `[asked: ...]` is my own estimate.
-//! See also: examples/algorithms/bit_manipulation_real_world.rs and bit_tricks.rs (the bit toolbox),
+//! See also: examples/algorithms/bit_manipulation_real_world_endianness_and_pitfalls.rs (the shift and overflow pitfalls), bit_manipulation_real_world.rs (flags and CIDR) and bit_tricks.rs (the bit toolbox),
 //! examples/interview/tries_advanced_questions.rs and tries_binary_xor_questions.rs (Maximum XOR lives there, deliberately not here).
 //! Part 5 of 5 of the interval, greedy and bit questions. Before: key_bit_tricks_questions.rs (Q15-Q22).
 //!
@@ -77,7 +77,7 @@ fn q23() {
 // Q24. Subsets by bitmask. Interviewer: "Return all subsets of a list of distinct integers (the power set)." Approach: every mask in 0..2^n selects a subset (bit i = take nums[i]); O(n 2^n) time, which
 // is optimal since that is the output size. Alternatives: backtracking, iterative doubling (`for each x: extend with copies + x`). Rust wrinkle: `1u32 << n` is fine for n <= 31 and panics in debug at
 // n = 32; for n <= 63 use u64, beyond that the output cannot fit in memory anyway. `(0..n).filter(|i| mask >> i & 1 == 1)` builds each subset.
-// Follow-ups: subsets with duplicates (sort + skip), only k-element subsets (Gosper's hack: bit_manipulation_real_world.rs), order of output.
+// Follow-ups: subsets with duplicates (sort + skip), only k-element subsets (Gosper's hack: bit_manipulation_real_world_branchless_xor_and_subsets.rs), order of output.
 // ---------------------------------------------------------------------------------------------------------------------
 fn subsets_mask(nums: &[i32]) -> Vec<Vec<i32>> {
     assert!(nums.len() < 32, "mask would not fit in u32");

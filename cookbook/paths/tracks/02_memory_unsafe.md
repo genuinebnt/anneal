@@ -37,7 +37,9 @@ Only after track 01. About 3 weeks.
 | # | Recipe | Why here |
 |---|---|---|
 | 3.1 | [`size_class_allocator`](../../examples/memory/size_class_allocator.rs) · advanced | A malloc in miniature. |
-| 3.2 | [`garbage_collectors`](../../examples/memory/garbage_collectors.rs) · advanced | Tracing collectors. |
+| 3.2 | [`garbage_collectors`](../../crates/cb-garbage-collectors/) · advanced | Tracing collectors. |
 | 3.3 | [`ffi_c_interop`](../../examples/unsafe_ffi/ffi_c_interop.rs) · advanced | Calling and being called by C. |
 | 3.4 | [`cb-cdylib-c-abi`](../../crates/cb-cdylib-c-abi/) · crate | A real cdylib crate. |
 | 3.5 | [`rust_unsafe_memory_layout_qa`](../../examples/interview/rust_unsafe_memory_layout_qa.rs) · advanced | Self-test. |
+| 3.6 | [`rust_unsafe_memory_layout_qa_heap_strings_numbers`](../../examples/interview/rust_unsafe_memory_layout_qa_heap_strings_numbers.rs) · advanced | Self-test: heap, strings, numbers. |
+| 3.7 | [`rust_unsafe_memory_layout_qa_pin_drop_ffi`](../../examples/interview/rust_unsafe_memory_layout_qa_pin_drop_ffi.rs) · advanced | Self-test: Pin, Drop, FFI. |

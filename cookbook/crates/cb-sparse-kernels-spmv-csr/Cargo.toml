@@ -1,0 +1,16 @@
+[package]
+name = "cb-sparse-kernels-spmv-csr"
+version = "0.1.0"
+edition = "2024"
+description = "Sparse matrix kernels over exact i64: COO/CSR/CSC/ELL/SELL-C-sigma SpMV, row-parallel and merge-path SpMV, SpGEMM, level-scheduled SpTRSV and RCM, all checked against a dense oracle (std only)."
+publish = false
+
+[lib]
+name = "sparse_kernels_spmv_csr"
+
+# This crate was split from the single example file examples/hpc/sparse_kernels_spmv_csr.rs. The cookbook's tools
+# (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's address
+# stay the same.
+[package.metadata.cookbook]
+example = "sparse_kernels_spmv_csr"
+chapter = "hpc"

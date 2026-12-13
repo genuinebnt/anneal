@@ -4,7 +4,7 @@ Lexers, parser combinators, recursive descent, Pratt parsing, JSON/CSV, bytecode
 
 Run any recipe from the `cookbook/` directory: `cargo run --release --example <name>` (the name is the file name without `.rs`). Each file starts with a header: what it shows, `LEVEL`, `COMMON USES` and `Read:` links.
 
-15 examples.
+15 examples. A link to a folder is an example split into a crate under `crates/`: run it with `cargo run --release -p <crate>` and check it with `cargo test -p <crate>`.
 
 | Example | What it shows | Level | Common uses | Crates |
 |---|---|---|---|---|
@@ -17,8 +17,8 @@ Run any recipe from the `cookbook/` directory: `cargo run --release --example <n
 | [`csv_state_machine`](csv_state_machine.rs) | a CSV parser as an explicit character state machine, plus a round-trip property test | intermediate | CSV/TSV ingestion, any format where quoting/escaping changes the meaning of characters. | std only |
 | [`bytecode_vm`](bytecode_vm.rs) | a mini compiler pipeline: lex -> Pratt parse -> AST -> optimise -> bytecode -> stack VM | advanced | scripting/DSL engines, query evaluators, config languages, WASM-like VMs; differential testing against an oracle. | std only |
 | [`binary_format_parsing`](binary_format_parsing.rs) | safe binary format parsing: a bounds-checked Reader, TLV, a PNG-like chunk container, bit reading, zero-copy | advanced | image/audio/video container parsers, protobuf-like wire formats, network packet dissectors, database page and | std only |
-| [`expression_parsing_three_ways`](expression_parsing_three_ways.rs) | one expression language, four parsers (recursive descent, precedence climbing, Pratt, shunting-yard) that must agree | advanced | query-language WHERE clauses, spreadsheet formulas, feature-flag/rule expressions, calculators, template engines, | std only |
-| [`markdown_block_parser`](markdown_block_parser.rs) | a CommonMark-subset parser that produces the BLOCK model of a block editor: two-phase parsing, delimiter-run emphasis, printer, HTML and flat blocks | intermediate | paste/import in Notion-like editors, docs tooling, chat message formatting, linters and formatters. | std only |
+| [`expression_parsing_three_ways`](../../crates/cb-expression-parsing-three-ways/) | one expression language, four parsers (recursive descent, precedence climbing, Pratt, shunting-yard) that must agree | advanced | query-language WHERE clauses, spreadsheet formulas, feature-flag/rule expressions, calculators, template engines, | std only |
+| [`markdown_block_parser`](../../crates/cb-markdown-block-parser/) | a CommonMark-subset parser that produces the BLOCK model of a block editor: two-phase parsing, delimiter-run emphasis, printer, HTML and flat blocks | intermediate | paste/import in Notion-like editors, docs tooling, chat message formatting, linters and formatters. | std only |
 | [`reading_html_safely`](reading_html_safely.rs) | Reading HTML safely: pull links and text out of a page you don't trust | intermediate | crawlers, link previews in chat and mail, feed readers, site audits. | std only |
 | [`javascript_syntax_tree`](javascript_syntax_tree.rs) | Reading JavaScript as a syntax tree: find the addresses a script fetches, without running it | advanced | linters, bundlers, code search, finding the API calls in a script. | std only |
 | [`source_maps`](source_maps.rs) | Source maps: from a place in generated code back to the file a person wrote | advanced | minified JavaScript and CSS, TypeScript and Sass output, crash report services. | serde, serde-json |

@@ -1,0 +1,16 @@
+[package]
+name = "cb-timeseries-sketches-downsampling-anomaly"
+version = "0.1.0"
+edition = "2024"
+description = "Analytics on sample streams: LTTB and min/max downsampling, DDSketch and t-digest quantiles, irregular EWMA, Holt-Winters, anomaly detectors, PELT change points and forecasting, each checked against an oracle (std only)."
+publish = false
+
+[lib]
+name = "timeseries_sketches_downsampling_anomaly"
+
+# This crate was split from the single example file examples/database/timeseries_sketches_downsampling_anomaly.rs.
+# The cookbook's tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links
+# and the page's address stay the same.
+[package.metadata.cookbook]
+example = "timeseries_sketches_downsampling_anomaly"
+chapter = "database"

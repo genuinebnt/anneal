@@ -1,0 +1,15 @@
+[package]
+name = "cb-datalog-engine-semi-naive"
+version = "0.1.0"
+edition = "2024"
+description = "A Datalog engine: parser, safety checks, stratified negation and aggregation, naive vs semi-naive evaluation with hash indexes, and magic sets, checked against a brute-force oracle (std only)."
+publish = false
+
+[lib]
+name = "datalog_engine_semi_naive"
+
+# This crate was split from the single example file examples/database/datalog_engine_semi_naive.rs. The cookbook's tools
+# list it under that name and chapter, so links and the page's address stay the same.
+[package.metadata.cookbook]
+example = "datalog_engine_semi_naive"
+chapter = "database"

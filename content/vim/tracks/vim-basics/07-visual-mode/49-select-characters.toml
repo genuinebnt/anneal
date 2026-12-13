@@ -1,0 +1,102 @@
+id = "vim-basics/49"
+title = "Select characters"
+kind = "learn"
+new_keys = ["v"]
+guided = 3
+why = """
+`v` starts a selection at the cursor; any motion or text object then stretches it, and an operator (`d` `c` `y`)
+acts on it. The most useful one is `p`: it replaces the selection with what you yanked, so `viwp` swaps a word for
+the yank without retyping it. `p` puts the replaced text in the register (handy for a swap); `P` keeps the yank,
+so you can replace several places with the same text.
+"""
+config_note = "In your LazyVim, `p` and `P` go through yanky; after a put, `[y` and `]y` cycle the yank history."
+
+[[rep]]
+goal = "Use `from_secs` for the read timeout too: yank it, then replace `from_millis` with it."
+start = """
+let connect = Duration::from_secs(5);
+let read = Duration::from_millis(5);
+"""
+cursor = [1, 25]
+expect = """
+let connect = Duration::from_secs(5);
+let read = Duration::from_secs(5);
+"""
+par = 'yiw j viwp'
+
+[[rep]]
+goal = "Point every replica at the primary host: yank it once, then `vi\"P` on each."
+start = """
+{
+  "primary": "db-primary.internal.example.com",
+  "replicas": {
+    "eu": "db-eu-old",
+    "us": "db-us-old",
+    "ap": "db-ap-old"
+  }
+}
+"""
+cursor = [2, 16]
+expect = """
+{
+  "primary": "db-primary.internal.example.com",
+  "replicas": {
+    "eu": "db-primary.internal.example.com",
+    "us": "db-primary.internal.example.com",
+    "ap": "db-primary.internal.example.com"
+  }
+}
+"""
+par = 'yi" M vi"P j b vi"P j vi"P'
+
+[[rep]]
+goal = "Swap `height` and `width` in the signature."
+start = """
+def resize(image, height, width):
+    return image.scale(width, height)
+"""
+cursor = [1, 19]
+expect = """
+def resize(image, width, height):
+    return image.scale(width, height)
+"""
+par = 'yiw w w viwp # viwp'
+
+[[rep]]
+goal = "Give `fetchOptions` the same object as `fallback`."
+start = """
+const fallback = { retries: 3, timeoutMs: 2000 };
+const fetchOptions = { retries: 0, timeoutMs: 500 };
+"""
+cursor = [1, 18]
+expect = """
+const fallback = { retries: 3, timeoutMs: 2000 };
+const fetchOptions = { retries: 3, timeoutMs: 2000 };
+"""
+par = 'y% j % v%p'
+
+[[rep]]
+goal = "Filter orders the same way: replace `status = 'paid'` with the condition from the first query."
+start = """
+SELECT id, email FROM users WHERE deleted_at IS NULL;
+SELECT id, total FROM orders WHERE status = 'paid';
+"""
+cursor = [1, 35]
+expect = """
+SELECT id, email FROM users WHERE deleted_at IS NULL;
+SELECT id, total FROM orders WHERE deleted_at IS NULL;
+"""
+par = 'yt; j w vt;p'
+
+[[rep]]
+goal = "Call `render` with the same arguments as `layout`."
+start = """
+node := layout(ctx, root, Bounds{W: 800, H: 600})
+out := render(ctx, tree)
+"""
+cursor = [1, 15]
+expect = """
+node := layout(ctx, root, Bounds{W: 800, H: 600})
+out := render(ctx, root, Bounds{W: 800, H: 600})
+"""
+par = 'yi( j vi(p'

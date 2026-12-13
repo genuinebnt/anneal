@@ -20,6 +20,6 @@ Use this when you have a real project in front of you. For each stage: **attempt
 
 | # | Recipe | Why here |
 |---|---|---|
-| 2.1 | [`raft_consensus`](../../examples/distributed/raft_consensus.rs) · advanced | Raft. |
-| 2.2 | [`paxos_basic_and_multi`](../../examples/distributed/paxos_basic_and_multi.rs) · advanced | Paxos. |
+| 2.1 | [`raft_consensus`](../../crates/cb-raft-consensus/) · advanced | Raft. |
+| 2.2 | [`paxos_basic_and_multi`](../../crates/cb-paxos-basic-and-multi/) · advanced | Paxos. |
 | 2.3 | [`swim_gossip`](../../examples/distributed/swim_gossip.rs) · advanced | Membership. |

@@ -1,0 +1,92 @@
+id = "vim-basics/09"
+title = "Insert at the ends"
+kind = "learn"
+new_keys = ["I", "A"]
+guided = 3
+why = """
+`A` enters Insert mode after the last character of the line, `I` before the first character that is not a
+space. They work from anywhere on the line, so you never walk to the end first. Most missing `;`, `:` and
+`pub ` fixes are one of the two.
+"""
+
+[[rep]]
+goal = "Add the missing `;` at the end."
+start = "let total = a + b\n"
+cursor = [1, 5]
+expect = "let total = a + b;\n"
+par = 'A ";" <Esc>'
+
+[[rep]]
+goal = "Make `len` public: `pub ` before `fn`."
+start = """
+impl Stack {
+    fn len(&self) -> usize {
+        self.items.len()
+    }
+}
+"""
+cursor = [2, 12]
+expect = """
+impl Stack {
+    pub fn len(&self) -> usize {
+        self.items.len()
+    }
+}
+"""
+par = 'I "pub " <Esc>'
+
+[[rep]]
+goal = "Add the `:` the function header is missing."
+start = """
+def area(r)
+    return 3.14 * r * r
+"""
+cursor = [1, 5]
+expect = """
+def area(r):
+    return 3.14 * r * r
+"""
+par = 'A ":" <Esc>'
+
+[[rep]]
+goal = "Make the line bold: `**` at both ends."
+start = "Back up the database before you migrate.\n"
+cursor = [1, 10]
+expect = "**Back up the database before you migrate.**\n"
+par = 'I "**" <Esc> A "**" <Esc>'
+
+[[rep]]
+goal = "End all three statements with `;`."
+start = """
+fn main() {
+    let a = 1
+    let b = 2
+    println!("{}", a + b)
+}
+"""
+cursor = [2, 5]
+expect = """
+fn main() {
+    let a = 1;
+    let b = 2;
+    println!("{}", a + b);
+}
+"""
+par = 'A ";" <Esc> j A ";" <Esc> j A ";" <Esc>'
+
+[[rep]]
+goal = "Turn the three lines under the heading into a list: `- ` before each."
+start = """
+## Before release
+bump the version
+update the changelog
+tag the commit
+"""
+cursor = [2, 6]
+expect = """
+## Before release
+- bump the version
+- update the changelog
+- tag the commit
+"""
+par = 'I "- " <Esc> j I "- " <Esc> j I "- " <Esc>'

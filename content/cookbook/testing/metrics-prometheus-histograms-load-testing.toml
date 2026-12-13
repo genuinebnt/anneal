@@ -3,11 +3,11 @@ module = "Testing and benchmarking"
 module_order = 4
 chapter = "Methods: benchmarking and profiling"
 chapter_order = 6
-order = 149
+order = 153
 kind = "recipe"
 lede = "a small metrics library with Prometheus text output, and a load-testing lab: coordinated omission, Little's law, M/M/c, the knee"
 level = "advanced"
-code = ["examples/dev_tools/metrics_prometheus_histograms_load_testing.rs"]
+code = ["crates/cb-metrics-prometheus-histograms-load-testing/src/lib.rs", "crates/cb-metrics-prometheus-histograms-load-testing/src/main.rs", "crates/cb-metrics-prometheus-histograms-load-testing/README.md", "crates/cb-metrics-prometheus-histograms-load-testing/Cargo.toml", "crates/cb-metrics-prometheus-histograms-load-testing/src/instruments.rs", "crates/cb-metrics-prometheus-histograms-load-testing/src/exposition.rs", "crates/cb-metrics-prometheus-histograms-load-testing/src/queueing.rs", "crates/cb-metrics-prometheus-histograms-load-testing/src/checks/mod.rs", "crates/cb-metrics-prometheus-histograms-load-testing/src/checks/quantiles.rs", "crates/cb-metrics-prometheus-histograms-load-testing/src/checks/registry.rs", "crates/cb-metrics-prometheus-histograms-load-testing/src/checks/load.rs", "crates/cb-metrics-prometheus-histograms-load-testing/tests/checks.rs", "crates/cb-metrics-prometheus-histograms-load-testing/tests/api.rs"]
 
 [[sections]]
 heading = "Where you would use it"

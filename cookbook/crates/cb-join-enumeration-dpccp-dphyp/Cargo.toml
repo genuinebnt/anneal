@@ -1,0 +1,15 @@
+[package]
+name = "cb-join-enumeration-dpccp-dphyp"
+version = "0.1.0"
+edition = "2024"
+description = "Join enumeration: DPsize, DPsub, DPccp and DPhyp bottom up, top-down partitioning, and GOO, IDP and linearised DP for queries of hundreds of relations, all checked against each other and brute force (std only)."
+publish = false
+
+[lib]
+name = "join_enumeration_dpccp_dphyp"
+
+# This crate was split from the single example file examples/database/join_enumeration_dpccp_dphyp.rs. The cookbook's
+# tools list it under that name and chapter, so links and the page's address stay the same.
+[package.metadata.cookbook]
+example = "join_enumeration_dpccp_dphyp"
+chapter = "database"

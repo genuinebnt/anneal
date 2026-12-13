@@ -1,0 +1,13 @@
+[package]
+name = "cb-optimizer-calibration"
+version = "0.1.0"
+edition = "2024"
+description = "Calibrating a query optimizer: an instrumented mini engine whose operators count the work they do, a cost model that is a weight vector over those counters, non-negative least squares to fit the weights from measured runs, a correlation-exponent estimate fitted from executed queries (cardinality feedback), and plan regret to measure how much each kind of error (constants, cardinalities) costs the chosen plan (std only)."
+publish = false
+
+[lib]
+name = "optimizer_calibration"
+
+[package.metadata.cookbook]
+example = "optimizer_calibration"
+chapter = "database"

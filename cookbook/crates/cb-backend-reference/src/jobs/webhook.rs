@@ -7,7 +7,7 @@
 //! private/loopback address literals, and never follow redirects. NOT covered: a public DNS name that
 //! resolves to a private address (DNS rebinding). That needs checking the resolved address at connect
 //! time, or an egress proxy such as Smokescreen.
-//! Recipe: `examples/web/webhooks_signatures.rs`.
+//! Recipe: `crates/cb-webhooks-signatures/src/signature.rs`.
 
 use std::net::IpAddr;
 use std::time::Duration;

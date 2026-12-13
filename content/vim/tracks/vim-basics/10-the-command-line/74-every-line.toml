@@ -1,0 +1,157 @@
+id = "vim-basics/74"
+title = "Every line, and flags"
+kind = "learn"
+new_keys = [":%s/old/new/g", "c", "i"]
+guided = 3
+why = """
+`%` before `s` means every line of the file: `:%s/old/new/` changes the first `old` on each line, and `g` makes
+it every `old` on each line. `c` asks before each change (`y` yes, `n` no, `a` all the rest, `q` stop), and `i`
+ignores case, so `users` also finds `Users` and `USERS`. The pattern is a regular expression: `.` matches any
+character, and a `*` at the very start is a plain star.
+"""
+
+[[rep]]
+goal = "Rename `cfg` to `settings` in the whole function."
+start = """
+fn run(cfg: &Config) -> Result<()> {
+    let db = connect(&cfg.db_url)?;
+    let pool = Pool::new(cfg.pool_size);
+    if cfg.verbose && cfg.trace {
+        eprintln!("{:?}", cfg);
+    }
+    serve(cfg.addr, pool, db)
+}
+"""
+cursor = [1, 1]
+expect = """
+fn run(settings: &Config) -> Result<()> {
+    let db = connect(&settings.db_url)?;
+    let pool = Pool::new(settings.pool_size);
+    if settings.verbose && settings.trace {
+        eprintln!("{:?}", settings);
+    }
+    serve(settings.addr, pool, db)
+}
+"""
+par = ': "%s/cfg/settings/g" <CR>'
+
+[[rep]]
+goal = "Turn every bullet `*` into `-`, and leave the emphasis alone."
+start = """
+* Install with `cargo install anneal`
+  * needs Rust 1.80 or *newer*
+  * runs on Linux and macOS
+* Start it with `anneal serve`
+  * the port is 3000 by *default*
+* Open *localhost:3000*
+"""
+cursor = [1, 1]
+expect = """
+- Install with `cargo install anneal`
+  - needs Rust 1.80 or *newer*
+  - runs on Linux and macOS
+- Start it with `anneal serve`
+  - the port is 3000 by *default*
+- Open *localhost:3000*
+"""
+par = ': "%s/*/-" <CR>'
+
+[[rep]]
+goal = "Keep the first `print` (it is the output); make every other one `log.debug`."
+start = """
+def main(args):
+    rows = load(args.path)
+    print(f"{len(rows)} rows")
+    print("loaded", args.path)
+    rows = [r for r in rows if r.ok]
+    print("filtered", len(rows))
+    rows.sort(key=lambda r: r.date)
+    print("sorted")
+    rows = dedupe(rows)
+    print("deduped", len(rows))
+    save(rows, args.out)
+    print("saved to", args.out)
+    print("done")
+"""
+cursor = [1, 1]
+expect = """
+def main(args):
+    rows = load(args.path)
+    print(f"{len(rows)} rows")
+    log.debug("loaded", args.path)
+    rows = [r for r in rows if r.ok]
+    log.debug("filtered", len(rows))
+    rows.sort(key=lambda r: r.date)
+    log.debug("sorted")
+    rows = dedupe(rows)
+    log.debug("deduped", len(rows))
+    save(rows, args.out)
+    log.debug("saved to", args.out)
+    log.debug("done")
+"""
+par = ': "%s/print/log.debug/c" <CR> n a'
+
+[[rep]]
+goal = "Rename the table to `accounts`, however it is written."
+start = """
+SELECT u.id, u.email
+FROM users u
+JOIN orders o ON o.user_id = u.id
+WHERE u.id IN (SELECT user_id FROM USERS WHERE active)
+  AND NOT EXISTS (SELECT 1 FROM Users WHERE banned);
+"""
+cursor = [1, 1]
+expect = """
+SELECT u.id, u.email
+FROM accounts u
+JOIN orders o ON o.user_id = u.id
+WHERE u.id IN (SELECT user_id FROM accounts WHERE active)
+  AND NOT EXISTS (SELECT 1 FROM accounts WHERE banned);
+"""
+par = ': "%s/users/accounts/i" <CR>'
+
+[[rep]]
+goal = "Bump every image from `1.4.2` to `1.5.0`."
+start = """
+services:
+  api:
+    image: anneal/api:1.4.2
+    environment:
+      DATABASE_URL: postgres://db/anneal
+  worker:
+    image: anneal/worker:1.4.2
+  web:
+    image: anneal/web:1.4.2
+"""
+cursor = [1, 1]
+expect = """
+services:
+  api:
+    image: anneal/api:1.5.0
+    environment:
+      DATABASE_URL: postgres://db/anneal
+  worker:
+    image: anneal/worker:1.5.0
+  web:
+    image: anneal/web:1.5.0
+"""
+par = ': "%s/4.2/5.0" <CR>'
+
+[[rep]]
+goal = "Rename `props` to `card`."
+start = """
+export function Card(props: CardProps) {
+    const title = props.title ?? "Untitled";
+    const body = props.body.trim();
+    return <div className={props.className}>{title}{body}</div>;
+}
+"""
+cursor = [1, 1]
+expect = """
+export function Card(card: CardProps) {
+    const title = card.title ?? "Untitled";
+    const body = card.body.trim();
+    return <div className={card.className}>{title}{body}</div>;
+}
+"""
+par = ': "%s/props/card" <CR>'

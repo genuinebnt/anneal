@@ -1,0 +1,81 @@
+id = "vim-basics/37"
+title = "Change inside, delete around"
+kind = "learn"
+new_keys = ["ci\"", "da("]
+guided = 3
+why = """
+Text objects look ahead in different ways, and knowing which saves a move. Bracket objects search forward
+past the end of the line: from a comment, `di(` empties the call below it. Tag objects do not look ahead at
+all; they act on the element around the cursor, so step onto the tag first. Quote objects look ahead on the
+line, but with the cursor between two strings `ci"` takes the gap between them (` + `), so step into the string.
+"""
+config_note = 'In your LazyVim, mini.ai provides these objects and looks ahead for all of them, tags and quotes on later lines too; between two strings it takes the next string, not the gap.'
+
+[[rep]]
+goal = "Use the defaults: empty the `Client::new` arguments without leaving the comment line."
+start = """
+// Use the defaults from now on.
+let client = Client::new(Duration::from_secs(30), 3, true);
+"""
+cursor = [1, 1]
+expect = """
+// Use the defaults from now on.
+let client = Client::new();
+"""
+par = "di("
+
+[[rep]]
+goal = "Drop `(optional)` from the item under the heading, from the heading line."
+start = """
+## Flags
+- `--verbose` (optional) prints every step
+"""
+cursor = [1, 1]
+expect = """
+## Flags
+- `--verbose` prints every step
+"""
+par = "da( x"
+
+[[rep]]
+goal = "Remove the `draft` badge and the space before it; step onto `<span>` first, or `dat` takes the whole `<li>`."
+start = "<li>Release notes <span class=\"tag\">draft</span></li>\n"
+cursor = [1, 5]
+expect = "<li>Release notes</li>\n"
+par = "w w dat X"
+
+[[rep]]
+goal = "Greet with `Hi, `; the cursor is between the strings, where `ci\"` would take the gap."
+start = "msg = \"Hello, \" + name + \"!\"\n"
+cursor = [1, 19]
+expect = "msg = \"Hi, \" + name + \"!\"\n"
+par = 'b b ci" "Hi, " <Esc>'
+
+[[rep]]
+goal = "Both values are `TBD` for now; get inside each `<b>` first."
+start = """
+<p>Status: <b>draft</b></p>
+<p>Owner: <b>nobody</b></p>
+"""
+cursor = [1, 1]
+expect = """
+<p>Status: <b>TBD</b></p>
+<p>Owner: <b>TBD</b></p>
+"""
+par = 'td cit "TBD" <Esc> j .'
+
+[[rep]]
+goal = "Replace the whole object with `sharedOpts`, from the comment line."
+start = """
+// Shared with the worker now.
+const opts = {
+  retries: 3,
+  timeout: 1000,
+};
+"""
+cursor = [1, 1]
+expect = """
+// Shared with the worker now.
+const opts = sharedOpts;
+"""
+par = 'ca{ "sharedOpts" <Esc>'

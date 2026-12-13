@@ -1,74 +1,109 @@
 use solution::*;
 
 #[test]
-fn empty_first() {
+fn newline_is_quoted() {
+    check!(r#""a\nb""#, csv_field("a\nb"), "\"a\nb\"".to_string());
+}
+
+#[test]
+fn carriage_return_is_quoted() {
+    check!(r#""a\rb""#, csv_field("a\rb"), "\"a\rb\"".to_string());
+}
+
+#[test]
+fn lone_quote() {
+    check!(r#""\"""#, csv_field("\""), "\"\"\"\"".to_string());
+}
+
+#[test]
+fn plain_field_unchanged() {
     check!(
-        r#""", "X""#,
-        full_name(String::new(), "X".into()),
-        "X, ".to_string()
+        r#""hello world""#,
+        csv_field("hello world"),
+        "hello world".to_string()
     );
 }
 
 #[test]
-fn zero() {
-    check!(r#""a", 0"#, tag("a", 0), "a#0".to_string());
+fn empty_field() {
+    check!(r#""""#, csv_field(""), String::new());
 }
 
 #[test]
-fn max_id() {
+fn all_empty_fields() {
+    check!(r#"["", "", ""]"#, csv_row(&["", "", ""]), ",,".to_string());
+}
+
+#[test]
+fn one_empty_field() {
+    check!(r#"[""]"#, csv_row(&[""]), String::new());
+}
+
+#[test]
+fn mixed_row() {
     check!(
-        r#""a", u32::MAX"#,
-        tag("a", u32::MAX),
-        "a#4294967295".to_string()
+        r#"["id", "a,b", "", "x\"y"]"#,
+        csv_row(&["id", "a,b", "", "x\"y"]),
+        "id,\"a,b\",,\"x\"\"y\"".to_string()
     );
 }
 
 #[test]
-fn ten() {
-    check!(r#""v", 10"#, tag("v", 10), "v#10".to_string());
-}
-
-#[test]
-fn empty_name_tag() {
-    check!(r#""", 5"#, tag("", 5), "#5".to_string());
-}
-
-#[test]
-fn both_empty() {
+fn unicode_fields() {
     check!(
-        r#""", """#,
-        full_name(String::new(), String::new()),
-        ", ".to_string()
+        r#"["café", "日本,語"]"#,
+        csv_row(&["café", "日本,語"]),
+        "café,\"日本,語\"".to_string()
     );
 }
 
 #[test]
-fn unicode_names() {
-    check!(
-        r#""Zoë", "Ünal""#,
-        full_name("Zoë".into(), "Ünal".into()),
-        "Ünal, Zoë".to_string()
-    );
-}
-
-#[test]
-fn unicode_tag() {
-    check!(r#""日本", 3"#, tag("日本", 3), "日本#3".to_string());
+fn single_quote_not_special() {
+    check!(r#""it's""#, csv_field("it's"), "it's".to_string());
 }
 
 #[test]
 fn random_vs_brute_force() {
-    let mut rng = anneal_prelude::Rng::new(2203);
-    for _ in 0..300 {
-        let (l1, l2) = (rng.below(6), rng.below(6));
-        let first = rng.string(l1, "ab é");
-        let last = rng.string(l2, "xy ü");
-        let id = rng.next_u64() as u32 >> rng.below(32);
-        let want = (format!("{last}, {first}"), format!("{first}#{id}"));
-        check!(
-            format!("first = {first:?}, last = {last:?}, id = {id}"),
-            (full_name(first.clone(), last.clone()), tag(&first, id)),
-            want
-        );
+    let mut rng = anneal_prelude::Rng::new(7203);
+    for _ in 0..400 {
+        let n = rng.below(5);
+        let mut fields = Vec::new();
+        for _ in 0..n {
+            let len = rng.below(4);
+            fields.push(rng.string(len, "a,\"\né "));
+        }
+        let mut want = String::new();
+        for (i, f) in fields.iter().enumerate() {
+            if i > 0 {
+                want.push(',');
+            }
+            if f.chars()
+                .any(|c| c == ',' || c == '"' || c == '\n' || c == '\r')
+            {
+                want.push('"');
+                for c in f.chars() {
+                    if c == '"' {
+                        want.push('"');
+                    }
+                    want.push(c);
+                }
+                want.push('"');
+            } else {
+                want.push_str(f);
+            }
+        }
+        let refs: Vec<&str> = fields.iter().map(|f| f.as_str()).collect();
+        check!(format!("fields = {fields:?}"), csv_row(&refs), want);
     }
+}
+
+#[test]
+fn scale_100k_fields() {
+    let fields = vec!["a\"b"; 100_000];
+    let row = csv_row(&fields);
+    check!(
+        "fields = [\"a\\\"b\"; 100000]",
+        (row.len(), &row[..13]),
+        (100_000 * 7 - 1, "\"a\"\"b\",\"a\"\"b\"")
+    );
 }

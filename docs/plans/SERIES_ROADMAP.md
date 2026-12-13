@@ -4191,7 +4191,7 @@ appendix names methods.
 |---|---|---|
 | `database/transaction_theory_serializability` | a short working Kahn topological order with smallest-ready tie-break, returning none on a cycle; no warning | W05, W06, W07 (most serious) |
 | `database/timestamp_ordering_occ` | a working indegree-based acyclicity check; no warning | W05 |
-| `interview/concurrency_interview_questions` | Kahn-based cycle check in Q11; has a SPOILER line | W05 |
+| `interview/concurrency_interview_questions_building_primitives` | Kahn-based cycle check in Q11; has a SPOILER line | W05 |
 | `memory/garbage_collectors` | indegree peeling that counts what cannot be removed; no warning seen in header | W05 |
 | `algorithms/tarjan_scc` | finds cycle members with an iterative component algorithm | W05, W08, AG05 |
 | `algorithms/dp_edit_distance` | edit distance with name suggestions | AD01 (not W04 itself) |

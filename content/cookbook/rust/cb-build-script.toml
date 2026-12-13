@@ -3,7 +3,7 @@ module = "Crates and tooling"
 module_order = 3
 chapter = "Multi-file projects"
 chapter_order = 3
-order = 135
+order = 139
 kind = "project"
 lede = "Shows five things a build script does (see build.rs, each section numbered): 1. Stamp the build: cargo::rustc-env=NAME=value makes env!(\"NAME\") work (git hash, RUSTC --version, PROFILE, TARGET, HOST). 2. Probe for capabilities: compile a snippet with $RUSTC; on success emit cargo::rustc-cfg=has_x…"
 code = ["crates/cb-build-script/src/lib.rs", "crates/cb-build-script/README.md", "crates/cb-build-script/Cargo.toml", "crates/cb-build-script/build.rs", "crates/cb-build-script/csrc/add.c", "crates/cb-build-script/tests/build_script.rs"]

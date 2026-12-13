@@ -1,0 +1,205 @@
+id = "vim-basics/66"
+title = "Named registers"
+kind = "learn"
+new_keys = ["\"ayy", "\"ap", "\"Ayy"]
+guided = 3
+why = """
+`"a` before a yank, delete or put names the register to use, so `"ayy` keeps the line in `a` whatever you yank
+or delete next, and `"ap` puts it back. A capital letter appends instead of replacing: `"Ayy` adds the line to
+what `a` already holds, which gathers lines from all over a file into one put.
+"""
+stars = false
+
+[[rep]]
+goal = "Collect the three TODO comments under `// Open items:`: yank the first into `a`, append the others with `\"A`, put `a` at the end."
+start = """
+// TODO: handle timeouts
+fn connect(addr: &str) -> io::Result<TcpStream> {
+    TcpStream::connect(addr)
+}
+
+// TODO: retry on EAGAIN
+fn read_frame(s: &mut TcpStream) -> io::Result<Frame> {
+    Frame::decode(s)
+}
+
+// TODO: close idle sockets
+fn serve(l: TcpListener) {
+    for s in l.incoming() { handle(s) }
+}
+
+// Open items:
+"""
+cursor = [1, 1]
+expect = """
+// TODO: handle timeouts
+fn connect(addr: &str) -> io::Result<TcpStream> {
+    TcpStream::connect(addr)
+}
+
+// TODO: retry on EAGAIN
+fn read_frame(s: &mut TcpStream) -> io::Result<Frame> {
+    Frame::decode(s)
+}
+
+// TODO: close idle sockets
+fn serve(l: TcpListener) {
+    for s in l.incoming() { handle(s) }
+}
+
+// Open items:
+// TODO: handle timeouts
+// TODO: retry on EAGAIN
+// TODO: close idle sockets
+"""
+par = '\"ayy 5j \"Ayy 5j \"Ayy G \"ap'
+
+[[rep]]
+goal = "Keep the derive line in `d` and the serde line in `s`, then put each where it is missing: both above `TeamId`, serde above `Invite`, derive above `OrgId`."
+start = """
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[serde(rename_all = "camelCase")]
+pub struct UserId(String);
+
+pub struct TeamId(String);
+
+#[derive(Serialize)]
+pub struct Invite { team: TeamId, user: UserId }
+
+pub struct OrgId(String);
+"""
+cursor = [1, 1]
+expect = """
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[serde(rename_all = "camelCase")]
+pub struct UserId(String);
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[serde(rename_all = "camelCase")]
+pub struct TeamId(String);
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Invite { team: TeamId, user: UserId }
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct OrgId(String);
+"""
+par = '\"dyy j \"syy j j \"dp \"sp 3j \"sp G \"dP'
+
+[[rep]]
+goal = "Gather the three `CREATE INDEX` lines under `-- indexes`: delete each into `a` (`\"add`, then `\"Add`), put them below the comment."
+start = """
+-- indexes
+CREATE INDEX users_email ON users (email);
+
+CREATE TABLE orders (id BIGINT, user_id BIGINT);
+CREATE INDEX orders_user ON orders (user_id);
+
+CREATE TABLE refunds (id BIGINT, order_id BIGINT);
+CREATE INDEX refunds_order ON refunds (order_id);
+"""
+cursor = [8, 1]
+expect = """
+-- indexes
+CREATE INDEX refunds_order ON refunds (order_id);
+CREATE INDEX orders_user ON orders (user_id);
+CREATE INDEX users_email ON users (email);
+
+CREATE TABLE orders (id BIGINT, user_id BIGINT);
+
+CREATE TABLE refunds (id BIGINT, order_id BIGINT);
+"""
+par = '\"add k k \"Add 3k \"Add k \"ap'
+
+[[rep]]
+goal = "Copy the two `Added` entries under the new heading."
+start = """
+# Changelog
+
+## 0.4.0
+- Added: retries
+- Fixed: crash on empty input
+- Added: metrics endpoint
+- Fixed: slow startup
+
+## Added in 0.4.0
+"""
+cursor = [4, 1]
+expect = """
+# Changelog
+
+## 0.4.0
+- Added: retries
+- Fixed: crash on empty input
+- Added: metrics endpoint
+- Fixed: slow startup
+
+## Added in 0.4.0
+- Added: retries
+- Added: metrics endpoint
+"""
+par = '\"ayy j j \"Ayy G \"ap'
+
+[[rep]]
+goal = "Give `staging` and `preview` the same `api` and `cdn` lines as `prod`."
+start = """
+export const prod = {
+  api: "https://api.example.com/v2",
+  cdn: "https://cdn.example.com/assets",
+  debug: false,
+};
+export const staging = {
+  debug: true,
+};
+export const preview = {
+  debug: true,
+};
+"""
+cursor = [2, 1]
+expect = """
+export const prod = {
+  api: "https://api.example.com/v2",
+  cdn: "https://cdn.example.com/assets",
+  debug: false,
+};
+export const staging = {
+  api: "https://api.example.com/v2",
+  cdn: "https://cdn.example.com/assets",
+  debug: true,
+};
+export const preview = {
+  api: "https://api.example.com/v2",
+  cdn: "https://cdn.example.com/assets",
+  debug: true,
+};
+"""
+par = '\"u2yy M \"up 4j \"up'
+
+[[rep]]
+goal = "Use `db = connect(DB_URL)` from the comment in both tests, and delete the unused `REDIS_URL` line on the way."
+start = """
+# fixtures: db = connect(DB_URL)
+DB_URL = "postgres://localhost/test"
+REDIS_URL = "redis://localhost/1"
+
+def test_users():
+    pass
+
+def test_orders():
+    pass
+"""
+cursor = [1, 13]
+expect = """
+# fixtures: db = connect(DB_URL)
+DB_URL = "postgres://localhost/test"
+
+def test_users():
+    db = connect(DB_URL)
+    pass
+
+def test_orders():
+    db = connect(DB_URL)
+    pass
+"""
+par = '\"cy$ j j dd j j O <C-r>c <Esc> G .'

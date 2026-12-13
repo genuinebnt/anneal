@@ -1,0 +1,19 @@
+[package]
+name = "cb-udp-sockets-reliable"
+version = "0.1.0"
+edition = "2024"
+description = "Real UDP on loopback (message boundaries, truncation, connect, multicast, socket options through libc), then stop-and-wait, Go-Back-N and Selective Repeat over a seeded lossy channel with an RFC 6298 timer, checked against an exact delivery oracle."
+publish = false
+
+[lib]
+name = "udp_sockets_reliable"
+
+[dependencies]
+libc = "0.2"
+
+# This crate was split from the single example file examples/networking/udp_sockets_reliable.rs. The cookbook's
+# tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's
+# address stay the same.
+[package.metadata.cookbook]
+example = "udp_sockets_reliable"
+chapter = "networking"

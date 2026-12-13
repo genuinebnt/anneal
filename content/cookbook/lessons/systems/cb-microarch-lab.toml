@@ -1,0 +1,295 @@
+title = "Cycles, chains and stalls: what a core does with your loop"
+module = "Performance and systems"
+module_order = 7
+chapter = "Measuring and CPU performance"
+chapter_order = 1
+order = 322
+kind = "lesson"
+level = "advanced"
+code = ["crates/cb-microarch-lab/src/lib.rs", "crates/cb-microarch-lab/src/main.rs", "crates/cb-microarch-lab/README.md", "crates/cb-microarch-lab/Cargo.toml", "crates/cb-microarch-lab/src/branches.rs", "crates/cb-microarch-lab/src/chains.rs", "crates/cb-microarch-lab/src/mca.rs", "crates/cb-microarch-lab/src/memory.rs", "crates/cb-microarch-lab/src/valgrind.rs", "crates/cb-microarch-lab/tests/effects.rs"]
+lede = "Why two loops with the same instructions differ by 5x: dependency chains, store forwarding, cache-line splits and branch history, measured in cycles."
+summary = """
+Instruction counts say how much work a loop does. They do not say how long the core waits. This lesson holds the work fixed and changes only a dependency, an address or a data pattern. One accumulator against eight changed a sum by 5x, with 13% fewer instructions. A failed store forward cost 21 cycles. A split load cost twice a normal one, and a long branch pattern cost eight times a short one. It then shows how to predict each with `llvm-mca` and how to profile on three systems.
+"""
+
+[[sections]]
+heading = "What limits the speed of a loop?"
+body = """
+A core is a pipeline with many units working at once. A loop runs at the speed of its slowest limit, and there are three.
+
+| Limit | What it means | How to see it |
+| --- | --- | --- |
+| Latency | Each step needs the result of the one before, so the steps run one after another | A chain in the dependency graph |
+| Throughput | The core can start only so many operations of one kind per cycle | `llvm-mca` port pressure |
+| Memory | The data is not in the cache, or the access is awkward | Cache misses, store forwarding, line splits |
+
+Only a count of instructions can be read from the source. All three limits come from the hardware. Two loops can run the same number of instructions and differ by 5x because one is latency-bound and the other is not.
+
+This lesson isolates each limit in a small experiment. The earlier lessons gave the instruments: [Measure first](/cookbook/p/cb-perf-measure) for the harness and the rank test, and [Reading assembly](/cookbook/p/cb-asm-reading) for the listings.
+"""
+
+[[sections]]
+heading = "How do you count cycles without hardware counters?"
+body = """
+On a laptop or a bare-metal server, `perf stat` reports cycles directly. A cloud VM often hides the performance-monitoring unit, and this one does. So the crate derives cycles: it times a loop and multiplies by the clock.
+
+The clock comes from `ghz()`. It runs a chain of 64 dependent `imul` instructions. A multiply has a latency of three cycles on every recent Intel and AMD core, so the chain's time divided by 192 cycles is the clock. Here it gives 3.82 GHz.
+
+The first version was wrong twice, and each mistake teaches something.
+
+| First attempt | Reported clock | Why it was wrong |
+| --- | --- | --- |
+| Chain of `add reg, 1` | 20 GHz | Newer cores fold adds of a constant when they rename registers, so the chain does not run one add per cycle |
+| Chain of multiplies, but each call independent of the last | 11 GHz | The out-of-order window held several calls at once, so the chains overlapped |
+
+The fix was a multiply, which cannot be folded, and a call that starts from the result of the previous call.
+
+A calibration must be a chain that nothing can shorten or overlap. Treat derived cycles as good to about 10%. The tables below are meant to be read for their shape.
+"""
+
+[[sections]]
+heading = "What does one accumulator cost?"
+body = """
+Summing a slice of `f64` is the cleanest latency experiment. Floating-point addition is not associative, so `((a+b)+c)+d` may not be reordered. A plain loop is one chain: each add waits for the one before.
+
+`sum_f64::<N>` keeps `N` independent partial sums and adds them at the end. The result differs from the plain sum only in rounding.
+
+| Accumulators | Cycles per element | `llvm-mca` predicts |
+| --- | --- | --- |
+| 1 | 2.00 | 4.04 |
+| 2 | 1.01 | 2.02 |
+| 4 | 0.51 | 1.01 |
+| 8 | 0.37 | 0.51 |
+| 16 | 0.34 | 0.50 |
+
+The cost halves with each doubling until it reaches a floor. At the start the loop is latency-bound: one add takes 2 cycles here, and the chain makes the loop take exactly that. At the floor it is throughput-bound: the core cannot start more adds. The rule is that you need about latency times throughput accumulators to fill the core. Here that is 2 cycles times 2 to 3 adds per cycle, so 8 is enough, and 16 gains nothing.
+
+The model and the machine agree on the shape and disagree on the scale. `llvm-mca` models this core with a 4-cycle add, and the hardware does it in 2. A model is a table someone wrote for a family of chips. When the prediction is off by a clean factor, suspect the table, not the code.
+
+```compare
+takeaway = "The compiler may not reorder a float sum, so the split is yours to write. Eight accumulators ran 5x faster for the same arithmetic."
+[wrong]
+title = "One chain"
+code = '''
+pub fn sum(v: &[f64]) -> f64 {
+    let mut s = 0.0;
+    for x in v {
+        s += x; // each add waits for the last
+    }
+    s
+}
+'''
+result = "2.00 cycles per element: the latency of one add."
+[fixed]
+title = "Eight chains"
+code = '''
+pub fn sum8(v: &[f64]) -> f64 {
+    let mut acc = [0.0f64; 8];
+    let mut chunks = v.chunks_exact(8);
+    for c in &mut chunks {
+        for k in 0..8 {
+            acc[k] += c[k];
+        }
+    }
+    acc.iter().sum::<f64>() + chunks.remainder().iter().sum::<f64>()
+}
+'''
+result = "0.37 cycles per element. The rounding differs in the last digits, which is the price of the speed."
+```
+
+The control is the same sum on `u64`. Integer addition is associative, so the compiler splits and vectorizes the loop itself. One accumulator and eight both run at about 0.1 ns per element. Hand-splitting integers gains nothing. Hand-splitting floats is the case where you must do it.
+"""
+
+[[sections]]
+heading = "How do you predict it with llvm-mca?"
+body = """
+`llvm-mca` takes a block of assembly and simulates it on a model of one core. It reports cycles per iteration, instructions per cycle, and which ports are busy. It needs no run of your program, so it works on a loop you have not built yet, or for a core you do not own.
+
+The crate pipes AT&T assembly to it. For the sum with four accumulators the block is four lines.
+
+```
+addsd 0(%rdi), %xmm0
+addsd 8(%rdi), %xmm1
+addsd 16(%rdi), %xmm2
+addsd 24(%rdi), %xmm3
+```
+
+Run `llvm-mca -mcpu=sapphirerapids --iterations=200` on it and read three numbers: **Total Cycles** divided by **Iterations** is the cycles per pass, **Block RThroughput** is the floor from ports alone, and **IPC** is instructions per cycle. A pass of 4 adds in 1.01 cycles means about 4 adds per cycle.
+
+What it does not model is the part that is not the core: cache misses, branch mispredictions, and dependences through memory. It predicts the sums above and says nothing useful about the store-forwarding or line-split experiments below.
+
+Use it in three ways. To check your reading of a latency chain before you change code. To compare two instruction sequences on a core you cannot test. And to find out whether the loop is limited by one port, which `llvm-mca` shows as a port at 100% in its resource table.
+"""
+
+[[sections]]
+heading = "What can an instruction count not see?"
+body = """
+`valgrind --tool=cachegrind` counts every instruction a program executes, exactly, with no noise. Two runs give the same number to the digit, which timing never does.
+
+The sum workload ran 50 passes over 16,384 elements.
+
+| Accumulators | Instructions | Time |
+| --- | --- | --- |
+| 1 | 1,738,621 | 5.4x longer |
+| 8 | 1,509,321 | baseline |
+
+The eight-accumulator loop runs 13% fewer instructions and finishes five times faster. Almost all of its saving is waiting that the count cannot see.
+
+Use the count and the clock for different questions. The count tells you whether a change removed work. It is stable enough for a test that fails when a function gets heavier. The clock tells you whether a change removed waiting. A change that helps one and not the other is the sign that you are in a latency or memory case.
+
+The crate runs valgrind on its own binary (`cb-microarch-lab work 8`) and parses the `I refs` line. If valgrind is missing the check skips with a message.
+"""
+
+[[sections]]
+heading = "When does a load wait for a store?"
+body = """
+A load that reads bytes a recent store wrote is answered from the **store buffer**, without waiting for the cache. This is store forwarding. It works when one store covers the whole load. It fails when the load needs bytes from two stores.
+
+`forward_same` stores a `u64`, loads the same `u64`, and adds one, ten thousand times. `forward_split` stores the two 4-byte halves and loads the 8 bytes.
+
+| Pattern | Cycles per round |
+| --- | --- |
+| One 8-byte store, one 8-byte load | 0.8 |
+| Two 4-byte stores, one 8-byte load | 21 to 22 |
+
+The first number is surprisingly low. This core forwards from a store to a load so quickly that it hides the add. Older cores need about 4 to 5 cycles. The second is the stall: the hardware cannot merge two stores into one value, so the load waits for both to reach the cache. The penalty is a dozen to two dozen cycles on x86-64 cores.
+
+The pattern appears in real code. A struct is written field by field and then copied as one block. Bytes are stored one at a time and read back as a word. A `u64` is assembled from two `u32` writes and read through a pointer cast. In a profile it looks like a slow load with a normal address.
+
+The fix is to match the widths. Build the value in a register and store it once, or read it back in the pieces you wrote.
+"""
+
+[[sections]]
+heading = "What does it cost to cross a cache line?"
+body = """
+The cache moves 64-byte lines. A load that starts inside a line and ends inside the next needs two accesses.
+
+`load_chain` follows 10,000 loads, each of whose address depends on the last (the data is zeros, but the core cannot know). So the time is the load-to-use latency of that access. The buffer is aligned to 64, so the offset is the position in a line.
+
+| Offset | Crosses a line | Cycles per load |
+| --- | --- | --- |
+| 0, 8, 56 | no | 5.7 to 6.0 |
+| 57, 60, 63 | yes | 12.9 to 13.9 |
+| 64, 112 | no | 6.0 |
+
+The split load costs 2.2x. The access at offset 56 ends exactly at the line boundary and is free. At 57 it spills one byte into the next line and pays in full.
+
+A line split needs an unaligned access, and safe Rust rarely produces one. It happens with a packed struct, a byte buffer read with `read_unaligned`, or a parser that reads a `u64` at an arbitrary byte offset. Check `crosses_line(off)` on the pattern your parser produces. With random offsets, about 1 in 9 of the 8-byte loads splits.
+
+On Apple silicon the cost of a split load is different and unmeasured here; the M4 checks in the plan cover it.
+"""
+
+[[sections]]
+heading = "How long a branch pattern can the predictor learn?"
+body = """
+The predictor guesses each branch from the outcomes before it. A short repeating pattern is learned. A pattern with no repeat cannot be. A wrong guess flushes the pipeline and costs 15 to 20 cycles.
+
+`count_branchy` counts the ones in a byte array with a branch the compiler must keep (a `black_box` in the taken arm, so it cannot become a select). Every array has exactly half ones, so the fraction of taken branches is fixed. Only the repetition length changes.
+
+| Period | Cycles per element |
+| --- | --- |
+| 2, 8 | 1.6 |
+| 64, 512, 4,096 | 3.4 to 3.5 |
+| 16,384 | 11.0 |
+| 32,768 | 12.7 |
+| 65,536 (random) | 13.2 |
+| Branchless sum of the same data | 0.5 |
+
+There are three regimes. A short pattern is almost free. A pattern up to 4,096 branches is still learned, at a small cost. Beyond that, the history runs out and the loop pays a flush on about every other element. The branchless version is 26x faster on random data and does not care about the pattern at all.
+
+Read the middle: the predictor on this core remembers a pattern thousands of branches long. Textbook advice that "branches are slow" is true only when the data is unpredictable. When data is sorted, or mostly one way, the branch wins, because the core skips the work of the arm it does not take.
+
+So the right question is not "is there a branch" but "how predictable is it on my data". Measure with your data, not random data.
+"""
+
+[[sections]]
+heading = "How do you profile for real?"
+body = """
+The experiments above isolate one effect. A real program has all of them at once. The workflow on a real program is the same on every platform: start from a count of where the time goes, then ask the hardware why.
+
+| Step | Question | Linux | macOS | Windows |
+| --- | --- | --- | --- | --- |
+| 1 | Is the time in my code at all? | `perf stat`, `time` | `time`, Instruments Time Profiler | Windows Performance Recorder |
+| 2 | Which functions? | `perf record -g`, then a flamegraph | `samply`, Instruments | Windows Performance Analyzer, ETW |
+| 3 | Which lines and instructions? | `perf annotate` | Instruments, `samply` | Visual Studio profiler |
+| 4 | Why is it slow: latency, ports or memory? | `perf stat -e cycles,instructions,cache-misses`, `perf stat --topdown` | Instruments CPU Counters | VTune or AMD uProf |
+| 5 | Exact instruction counts | `valgrind --tool=cachegrind`, `callgrind` | not available on current Apple silicon | not available |
+
+**The Linux session.** Build with debug symbols in release: `[profile.release] debug = 1`. Run `perf stat -e cycles,instructions,branch-misses,cache-misses ./target/release/app`. Instructions per cycle near 4 means the core is busy and you must do less work. Near 0.5 means it is waiting, and you must find on what. Then `perf record -g --call-graph dwarf ./app`, and open the report or feed it to a flamegraph tool.
+
+**Top-down.** `perf stat --topdown` splits all pipeline slots into retiring (useful work), bad speculation (branch misses), front-end bound (instruction fetch) and back-end bound (waiting on memory or execution units). It tells you which experiment in this lesson you are in.
+
+**Without counters.** On a VM that hides the PMU, use `perf record -e cpu-clock` for a sampling profile by time, valgrind for instruction counts, and the harness here for cycles by calibrated clock.
+
+^[The macOS and Windows rows, and the `perf stat --topdown` details, are written from documentation and are not run here. Mark each as unverified until it has been checked on the M4 Mac or the Windows machine; the plan lists them.]
+"""
+
+[[sections]]
+heading = "When does this go wrong?"
+body = """
+| Mistake | What happens | Fix |
+| --- | --- | --- |
+| Calibrating the clock with an add chain | A core that folds constant adds reports 20 GHz | Use a multiply, and feed each call the last result |
+| Timing independent calls of a chain | The window overlaps them and hides the latency | Make each call depend on the previous one |
+| Trusting a model's absolute cycles | A table for another core is off by a clean factor | Trust the shape, then measure |
+| Comparing instruction counts to find the faster loop | The count misses waiting | Use counts for work, the clock for speed |
+| Benchmarking branches on random data | The worst case, and rarely your data | Test with data like production's |
+| Reading the split-load number as a general penalty | It is one core's number | Re-run on the target core |
+| Reading cycles on a VM as exact | They are derived from a clock | Treat them as 10% figures |
+"""
+
+[[sections]]
+heading = "What to try next"
+body = """
+Run `cargo run --release -p cb-microarch-lab` and read the five tables. Then change one thing at a time.
+
+1. Change `sum_f64` to `f32`. Predict the cost per element and the number of accumulators that fills the core, then check.
+2. Write a `forward_wide` that stores a `u64` and loads its low `u32`. Does forwarding work, and at what cost?
+3. Run `load_chain` at every offset from 0 to 119 and plot the result. Where are the steps?
+4. Extend `count_branchy` to periods 128 and 256. Where does the cost first rise, and why there?
+5. On an M4 Mac, run the whole lab and compare the tables with these. The plan lists what to look for.
+"""
+
+[[connections]]
+kind = "before"
+title = "Measure first: benchmarks, profiles and counters"
+link = "/cookbook/p/cb-perf-measure"
+why = "The harness, the rank test and the counters this lab is built on."
+
+[[connections]]
+kind = "before"
+title = "Reading assembly: x86-64 and ARM side by side"
+link = "/cookbook/p/cb-asm-reading"
+why = "The listings that `llvm-mca` takes as input."
+
+[[connections]]
+kind = "returns"
+title = "Cache locality"
+link = "/cookbook/p/cache-locality"
+why = "The memory-bound case that this lab leaves out: what happens when the data is not in the cache."
+
+[[connections]]
+kind = "returns"
+title = "Branches and vectorization"
+link = "/cookbook/p/branches-vectorization"
+why = "How to write the branchless version, and when the compiler does it for you."
+
+[[sources]]
+title = "LLVM: llvm-mca, a machine code performance analyzer"
+url = "https://llvm.org/docs/CommandGuide/llvm-mca.html"
+note = "How to read the report: Block RThroughput, IPC and the resource pressure table. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "Agner Fog: instruction tables and the microarchitecture manual"
+url = "https://www.agner.org/optimize/"
+note = "Measured latencies and throughputs per core, and the rules for store forwarding and line splits. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "Valgrind manual: Cachegrind"
+url = "https://valgrind.org/docs/manual/cg-manual.html"
+note = "The `I refs` line and `cg_annotate`. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "Brendan Gregg: perf examples"
+url = "https://www.brendangregg.com/perf.html"
+note = "The `perf stat`, `perf record` and flamegraph workflow. Not opened from the environment that wrote this page."

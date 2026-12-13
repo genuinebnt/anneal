@@ -21,10 +21,10 @@ Use this when you have a real project in front of you. For each stage: **attempt
 
 | # | Recipe | Why here |
 |---|---|---|
-| 2.1 | [`rest_api_patterns`](../../examples/web/rest_api_patterns.rs) · advanced | Pagination, filtering. |
+| 2.1 | [`rest_api_patterns`](../../crates/cb-rest-api-patterns/) · advanced | Pagination, filtering. |
 | 2.2 | [`axum_idempotency`](../../examples/web/axum_idempotency.rs) · intermediate | Retries. |
-| 2.3 | [`http_caching_conditional`](../../examples/web/http_caching_conditional.rs) · advanced | ETags. |
-| 2.4 | [`cors_security_headers`](../../examples/web/cors_security_headers.rs) · intermediate | Headers. |
+| 2.3 | [`http_caching_conditional`](../../crates/cb-http-caching-conditional/) · advanced | ETags. |
+| 2.4 | [`cors_security_headers`](../../crates/cb-cors-security-headers/) · intermediate | Headers. |
 | 2.5 | [`axum_sse_replay`](../../examples/web/axum_sse_replay.rs) · intermediate | Streaming. |
 
 ### Step 3: Security
@@ -33,10 +33,10 @@ Use this when you have a real project in front of you. For each stage: **attempt
 
 | # | Recipe | Why here |
 |---|---|---|
-| 3.1 | [`auth_basic_bearer_jwt`](../../examples/web/auth_basic_bearer_jwt.rs) · advanced | Tokens. |
-| 3.2 | [`cookies_sessions_csrf`](../../examples/web/cookies_sessions_csrf.rs) · advanced | Sessions. |
-| 3.3 | [`oauth2_pkce_flow`](../../examples/web/oauth2_pkce_flow.rs) · advanced | OAuth. |
-| 3.4 | [`webhooks_signatures`](../../examples/web/webhooks_signatures.rs) · advanced | Signed callbacks. |
+| 3.1 | [`auth_basic_bearer_jwt`](../../crates/cb-auth-basic-bearer-jwt/) · advanced | Tokens. |
+| 3.2 | [`cookies_sessions_csrf`](../../crates/cb-cookies-sessions-csrf/) · advanced | Sessions. |
+| 3.3 | [`oauth2_pkce_flow`](../../crates/cb-oauth2-pkce-flow/) · advanced | OAuth. |
+| 3.4 | [`webhooks_signatures`](../../crates/cb-webhooks-signatures/) · advanced | Signed callbacks. |
 | 3.5 | [`constant_time_side_channels`](../../examples/cryptography/constant_time_side_channels.rs) · intermediate | Comparisons. |
 | 3.6 | [`secure_random_and_passwords`](../../examples/cryptography/secure_random_and_passwords.rs) · intermediate | Hashing. |
 
@@ -46,8 +46,8 @@ Use this when you have a real project in front of you. For each stage: **attempt
 
 | # | Recipe | Why here |
 |---|---|---|
-| 4.1 | [`http_client_resilience`](../../examples/web/http_client_resilience.rs) · advanced | Timeouts, retries. |
+| 4.1 | [`http_client_resilience`](../../crates/cb-http-client-resilience/) · advanced | Timeouts, retries. |
 | 4.2 | [`retry_backoff_jitter`](../../examples/distributed/retry_backoff_jitter.rs) · simple | Backoff. |
 | 4.3 | [`token_bucket`](../../examples/distributed/token_bucket.rs) · intermediate | Limit. |
-| 4.4 | [`rate_limiter_lab`](../../examples/capstones/rate_limiter_lab.rs) · capstone | Compare limiters. |
+| 4.4 | [`rate_limiter_lab`](../../crates/cb-rate-limiter-lab/) · capstone | Compare limiters. |
 | 4.5 | [`graceful_shutdown`](../../examples/async/graceful_shutdown.rs) · intermediate | Deploy safely. |

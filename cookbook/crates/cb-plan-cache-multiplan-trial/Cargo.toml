@@ -1,0 +1,15 @@
+[package]
+name = "cb-plan-cache-multiplan-trial"
+version = "0.1.0"
+edition = "2024"
+description = "The plumbing around an optimizer: a plan cache keyed by fingerprints with exact invalidation, plan baselines, a MongoDB-style multi-plan trial, UDF inlining and batching, and hints, all measured in executed work (std only)."
+publish = false
+
+[lib]
+name = "plan_cache_multiplan_trial"
+
+# This crate was split from the single example file examples/database/plan_cache_multiplan_trial.rs. The cookbook's
+# tools list it under that name and chapter, so links and the page's address stay the same.
+[package.metadata.cookbook]
+example = "plan_cache_multiplan_trial"
+chapter = "database"

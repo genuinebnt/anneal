@@ -33,7 +33,7 @@ Measure first. About 3 weeks.
 | # | Recipe | Why here |
 |---|---|---|
 | 3.1 | [`branches_vectorization`](../../examples/perf/branches_vectorization.rs) · intermediate | Help the autovectoriser. |
-| 3.2 | [`simd_intrinsics`](../../examples/perf/simd_intrinsics.rs) · advanced | Explicit SIMD. |
+| 3.2 | [`simd_intrinsics`](../../crates/cb-simd-intrinsics/) · advanced | Explicit SIMD. |
 | 3.3 | [`matmul_optimization`](../../examples/perf/matmul_optimization.rs) · intermediate | The classic ladder. |
 | 3.4 | [`inlining_codegen`](../../examples/perf/inlining_codegen.rs) · advanced | Read the assembly. |
 | 3.5 | [`fast_hashing`](../../examples/perf/fast_hashing.rs) · intermediate | Hasher choice. |

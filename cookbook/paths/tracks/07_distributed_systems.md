@@ -11,7 +11,7 @@ About 6 weeks.
 | # | Recipe | Why here |
 |---|---|---|
 | 1.1 | [`vector_clocks_hlc`](../../examples/distributed/vector_clocks_hlc.rs) · intermediate | Logical and hybrid clocks. |
-| 1.2 | [`clock_sync_and_trace_context`](../../examples/distributed/clock_sync_and_trace_context.rs) · intermediate | Clocks and tracing. |
+| 1.2 | [`clock_sync_and_trace_context`](../../crates/cb-clock-sync-and-trace-context/) · intermediate | Clocks and tracing. |
 | 1.3 | [`chandy_lamport_snapshot`](../../examples/distributed/chandy_lamport_snapshot.rs) · advanced | Consistent snapshots. |
 
 ### Step 2: Partitioning and replication
@@ -32,9 +32,9 @@ About 6 weeks.
 
 | # | Recipe | Why here |
 |---|---|---|
-| 3.1 | [`paxos_basic_and_multi`](../../examples/distributed/paxos_basic_and_multi.rs) · advanced | Paxos. |
-| 3.2 | [`raft_consensus`](../../examples/distributed/raft_consensus.rs) · advanced | Raft. |
-| 3.3 | [`two_phase_commit`](../../examples/distributed/two_phase_commit.rs) · advanced | 2PC. |
+| 3.1 | [`paxos_basic_and_multi`](../../crates/cb-paxos-basic-and-multi/) · advanced | Paxos. |
+| 3.2 | [`raft_consensus`](../../crates/cb-raft-consensus/) · advanced | Raft. |
+| 3.3 | [`two_phase_commit`](../../crates/cb-two-phase-commit/) · advanced | 2PC. |
 | 3.4 | [`saga_orchestrator`](../../examples/distributed/saga_orchestrator.rs) · advanced | Sagas. |
 | 3.5 | [`linearizability_checker`](../../examples/distributed/linearizability_checker.rs) · advanced | Check your claims. |
 | 3.6 | [`swim_gossip`](../../examples/distributed/swim_gossip.rs) · advanced | Failure detection. |
@@ -45,7 +45,7 @@ About 6 weeks.
 
 | # | Recipe | Why here |
 |---|---|---|
-| 4.1 | [`kafka_log_model`](../../examples/distributed/kafka_log_model.rs) · advanced | Log-structured messaging. |
+| 4.1 | [`kafka_log_model`](../../crates/cb-kafka-log-model/) · advanced | Log-structured messaging. |
 | 4.2 | [`record_batch_codec`](../../examples/distributed/record_batch_codec.rs) · intermediate | Batch formats. |
 | 4.3 | [`retry_backoff_jitter`](../../examples/distributed/retry_backoff_jitter.rs) · simple | Retries. |
 | 4.4 | [`token_bucket`](../../examples/distributed/token_bucket.rs) · intermediate | Rate limiting. |

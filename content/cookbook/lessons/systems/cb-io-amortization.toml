@@ -1,0 +1,284 @@
+title = "I/O amortization: system calls, buffering, epoll and io_uring"
+module = "Performance and systems"
+module_order = 7
+chapter = "Measuring and CPU performance"
+chapter_order = 1
+order = 328
+kind = "lesson"
+level = "advanced"
+code = ["crates/cb-io-amortization/src/lib.rs", "crates/cb-io-amortization/src/main.rs", "crates/cb-io-amortization/README.md", "crates/cb-io-amortization/Cargo.toml", "crates/cb-io-amortization/src/sys.rs", "crates/cb-io-amortization/src/syscalls.rs", "crates/cb-io-amortization/src/copy.rs", "crates/cb-io-amortization/src/reactor.rs", "crates/cb-io-amortization/src/uring.rs", "crates/cb-io-amortization/examples/count.rs"]
+lede = "What a system call costs, how buffering and batching cut the number of them, and how epoll and io_uring let one thread drive many operations, with every call counted."
+summary = """
+A system call costs 65 ns before it moves a byte. Writing 1,000,000 small records one call at a time cost 197 ns each; a 64 KiB buffer cost 11. An epoll thread served 128 connections at 3.4 µs a message, against 11.8 µs for a thread each. A hand-written io_uring cut a no-op from 158 ns to 18 ns by submitting 64 at once. One expected win did not appear: sendfile did not beat read and write on this machine. The lesson reports that too.
+"""
+
+[[sections]]
+heading = "What does a system call cost?"
+body = """
+A program asks the kernel for I/O with a system call. The call switches the processor from user mode to kernel mode, runs the kernel's code, and switches back. That toll is paid before any byte moves.
+
+The cheapest real call is `getppid`, which reads one field. On this VM it took 65 ns. A call that needs no kernel at all, `Instant::now()`, which reads the clock through the vDSO, took 21 ns. So the toll is 40 to 50 ns on top of the work, and it is the same for a call that writes one byte and one that writes a megabyte.
+
+That is the whole case for amortizing: pay the toll once for many bytes. Every technique in this lesson does it in a different way. Buffering gathers small writes into one large one. Vectored writes gather pieces without copying them. `epoll` asks about many sockets in one call. `io_uring` submits many operations in one call.
+
+The numbers come from a Linux VM with the files in the page cache, so a "disk" write here is a memory copy and the toll is a large share of it. On a real disk the storage cost is bigger and the toll matters less per call, but the call count still sets how often the program waits.
+
+The instruments are those of [Measure first](/cookbook/p/cb-perf-measure). The cache and page effects underneath are in [The memory hierarchy](/cookbook/p/cb-memory-hierarchy).
+"""
+
+[[sections]]
+heading = "How do you count system calls exactly?"
+body = """
+A timing varies with the machine. A count does not. `Counting<F>` wraps a `File` and counts the `write`, `write_vectored` and `read` calls that reach it. Because `File` hands each one straight to the kernel, the number of calls the wrapper sees is the number of system calls.
+
+```walkthrough
+file = "crates/cb-io-amortization/src/syscalls.rs"
+[[step]]
+title = "The wrapper"
+lines = "17-50"
+text = "Three counters, bumped before each call is forwarded to the file."
+[[step]]
+title = "Five ways to write the same records"
+lines = "72-126"
+text = "One write per record, two buffer sizes, vectored writes of 64 records, and one write of the lot."
+```
+
+An independent check keeps the wrapper honest. `strace -c` counts the calls the kernel actually receives. The example `count` writes 10,000 records one way and prints the wrapper's count.
+
+| Way | Wrapper | strace |
+| --- | --- | --- |
+| One write per record | 10,000 | 10,001 |
+| `BufWriter` 8 KiB | 20 | 21 |
+| `BufWriter` 64 KiB | 3 | 4 |
+| `write_vectored`, 64 records | 157 | 157 `writev` |
+| One write | 1 | 2 |
+
+`strace` is one higher because the program's `println!` is itself a `write`. Everything else matches.
+
+Every variant must also write the same bytes. `write_records` fills a file for each way, and a test reads it back and compares it with records 0 to n in order. An optimization that changed the output would be a bug, and a speed table without this check would not show it.
+"""
+
+[[sections]]
+heading = "How much does buffering save?"
+body = """
+Sixteen-byte records, 1,000,000 of them, 16 MB in all.
+
+| Way | System calls | ns per record to a file | to `/dev/null` |
+| --- | --- | --- | --- |
+| One `write` per record | 1,000,000 | 197 | 74 |
+| `BufWriter`, 8 KiB | 1,954 | 15.3 | 5.3 |
+| `BufWriter`, 64 KiB | 245 | 11.4 | 5.1 |
+| `write_vectored`, 64 a call | 15,625 | 29 | 5.1 |
+| One `write` of everything | 1 | 7.4 | 1.0 |
+
+The unbuffered write takes 197 ns a record. The `/dev/null` column separates the toll from the file. Writing nowhere costs 74 ns, which is the call. The other 123 ns is the file system taking 16 bytes into a page. Buffering removes both. An 8 KiB buffer is 13 times faster, and 64 KiB is 17 times faster.
+
+The curve flattens. Going from 8 KiB to 64 KiB cut the calls from 1,954 to 245 and gained only 4 ns. By then the per-byte cost is most of what is left: the copy into the buffer and into the page cache. A buffer should be large enough that the toll is a few percent of the work. Past that, a larger one only costs memory.
+
+The last row is not a fair match: assembling 16 MB in one buffer is itself a copy, and the row includes it. Its lesson is the floor, 1 call, and what buffering approaches.
+
+The vectored write is the surprise. It makes 64 times fewer calls than one per record, and it is still twice as slow as buffering, 29 ns against 15. Each call hands the kernel 64 small slices to walk, and the program builds a vector of slices for each. Vectored writes pay when the pieces are large and already exist, such as a header and a payload that you do not want to copy together. For 16-byte records, copying into a buffer is cheaper than describing them separately.
+
+Reading is the same story.
+
+| Way | System calls | ns per record |
+| --- | --- | --- |
+| `read_exact` per record | 1,000,001 | 157 |
+| `BufReader`, 64 KiB | 246 | 18 |
+| `read_to_end` | 21 | 19 |
+
+`read_to_end` took 21 calls for 16 MB, not the one a reader might expect. A `Vec` that grows as it reads probes with another read each time it fills. Where the size is known, `fs::read` asks the file for its length first and avoids the probes.
+
+The rule is to put a buffer between your code and any file or socket that you read or write in pieces smaller than a few kilobytes. `BufReader` and `BufWriter` are in the standard library for exactly this. An unbuffered `File` is correct and costs 10 to 15 times as much per small operation.
+"""
+
+[[sections]]
+heading = "Does sendfile beat read and write?"
+body = """
+A `read` and `write` loop moves every byte twice: from the page cache into a buffer in the process, and from the buffer back into the kernel. `sendfile` asks the kernel to move the bytes itself, so no byte enters the process. On paper it saves a copy and most of the calls.
+
+A 256 MiB file, copied four ways, each result hashed and compared with the source.
+
+| Way | System calls | ms | GB/s |
+| --- | --- | --- | --- |
+| Read and write, 4 KiB buffer | 131,073 | 156 | 1.72 |
+| Read and write, 64 KiB buffer | 8,193 | 176 | 1.52 |
+| Read and write, 1 MiB buffer | 513 | 171 | 1.57 |
+| `sendfile`, 1 GiB asked | 2 | 161 | 1.67 |
+| `std::io::copy` (`copy_file_range`) | not counted | 159 | 1.69 |
+
+All five took about the same time. The calls went from 131,073 to 2 and the speed did not change. That is a real result, and the opposite of what the text above predicts.
+
+The explanation is where the time goes. The destination file is new, so each copy must allocate and fill 65,536 pages of page cache. That is memory-bandwidth and page-allocation work that no copy method avoids, and it is the same in all five. The copy through user space, a 1.6 GB/s stream that fits in the cache, is a small part. A large call count did not matter either: 131,073 calls at 65 ns is 8.5 ms of a 156 ms copy.
+
+Zero-copy pays when the copy is the bottleneck. A server sending a cached file to a socket does the user-space copy twice, in and out, and `sendfile` removes both, and on a fast network card the memory bandwidth it frees matters. A file-to-file copy in the page cache is not that case. The measurement that would show it is a copy to a socket over a real network link, which this VM cannot do. Say that, and do not claim a speed-up the data does not show.
+
+Choose `std::io::copy` for file-to-file work. It uses `copy_file_range` where it can, so it gets the kernel path with no code, and on other platforms it falls back to a loop.
+"""
+
+[[sections]]
+heading = "How does one thread serve many connections? epoll"
+body = """
+A blocking `read` waits on one socket. To serve a thousand connections the obvious answer is a thread each. Each thread costs a stack and a wake-up through the scheduler for every message.
+
+The alternative is readiness notification. A thread registers its sockets with `epoll`, calls `epoll_wait`, which returns the ones that are ready, handles each with a non-blocking read and write, and waits again. When many sockets are ready together, one `epoll_wait` returns all of them.
+
+```walkthrough
+file = "crates/cb-io-amortization/src/reactor.rs"
+[[step]]
+title = "Wait for a batch of events"
+lines = "70-80"
+text = "One epoll_wait call returns up to 256 ready sockets. The counters record how many calls and how many events."
+[[step]]
+title = "Handle each ready connection"
+lines = "81-105"
+text = "Accept new connections, or read what arrived and echo it back. Level-triggered: anything left shows up in the next wait."
+```
+
+The client sends one 64-byte message on each connection, then reads each echo, and checks that each echoed message carries the right round and connection number. One thread drives all connections on the client side.
+
+| Connections | epoll, ns per message | Thread per connection | Events per `epoll_wait` |
+| --- | --- | --- | --- |
+| 1 | 29,377 | 28,883 | 1.0 |
+| 16 | 5,518 | 11,970 | 3.1 |
+| 128 | 3,399 | 11,833 | 9.6 |
+| 1,024 | 4,370 | 11,306 | 38.0 |
+
+With one connection both servers take 29 µs: a round trip through loopback is two thread wake-ups, and neither design can hide that. With 128 connections `epoll` is 3.5 times faster, and `epoll_wait` returns 9.6 ready sockets each time. The notification call is shared across them, which is the amortization.
+
+The thread-per-connection server stays near 11.5 µs however many connections there are. Each message wakes a thread, so the cost per message is a context switch and does not fall as load rises. The epoll server gets cheaper as load rises, until at 1,024 connections the loop itself is the limit.
+
+Two features of this design are worth knowing. Level-triggered `epoll` re-reports a socket that still has data, which makes a one-read-per-event loop correct. Edge-triggered reports only a change, which is faster and requires reading until the socket would block. And a single thread uses a single core: a real server runs one loop per core.
+
+Tests check that the server echoes correctly for 64 connections, that the events per wait exceed 1.5 when 64 are active, and that a single connection gives about one event per wait.
+"""
+
+[[sections]]
+heading = "What does io_uring change?"
+body = """
+`epoll` says a socket is ready, and then the program still makes a call to read it. `io_uring` removes the second call. The program writes a request into a ring in shared memory, "read 4 KiB from this file into this buffer", and the kernel does it and writes the result into a second ring.
+
+There are two rings, the submission queue and the completion queue. The program fills any number of submission entries, publishes the tail once, and makes one `io_uring_enter` call. The kernel runs the entries and posts a completion for each. One call can start hundreds of operations.
+
+```walkthrough
+file = "crates/cb-io-amortization/src/uring.rs"
+[[step]]
+title = "Write an entry"
+lines = "178-195"
+text = "The entry goes into the array at the tail index, and the index array points to it. The tail is local until submit."
+[[step]]
+title = "Submit with one call"
+lines = "204-216"
+text = "Publish the tail with Release, then one io_uring_enter with the count to submit and the count to wait for."
+[[step]]
+title = "Reap completions"
+lines = "218-231"
+text = "Acquire the completion tail, read the entry, then publish the new head with Release."
+```
+
+The rest is structures. `io_uring_setup` returns a file descriptor and fills a parameter block with offsets. Three `mmap` calls map the two rings and the entry array. Each structure's size is asserted at compile time: a 64-byte entry, a 16-byte completion, a 120-byte parameter block. A wrong size would not fail loudly; it would corrupt the ring.
+
+The ordering is the same bridge as in [Atomics](/cookbook/p/cb-atomics-lab). The program writes entries and then stores the tail with `Release`, so the kernel sees complete entries. It loads the completion tail with `Acquire` before reading entries the kernel wrote.
+
+First the no-op, which has no work and so shows the toll alone.
+
+| Batch | ns per no-op | `enter` calls for 400,000 |
+| --- | --- | --- |
+| 1 | 158 | 400,000 |
+| 8 | 29 | 50,000 |
+| 64 | 18 | 6,250 |
+| 256 | 21 | 1,563 |
+
+A batch of 1 costs 158 ns: the call, plus the ring's own work. A batch of 64 costs 18 ns, 9 times less. It stops improving there, since the per-entry cost of writing and reaping the ring is about 18 ns, and a larger batch can only reach that floor. A test checks that the number of `enter` calls is the total divided by the batch size.
+
+Then real reads, 4 KiB at scattered offsets of a cached 256 MiB file, each batch's sum checked against a plain `pread` of the same blocks.
+
+| Way | `enter` calls for 200,000 reads | ns per read |
+| --- | --- | --- |
+| `pread`, one per read | 200,000 | 1,195 |
+| `io_uring`, batch 1 | 200,000 | 1,310 |
+| `io_uring`, batch 8 | 25,000 | 1,172 |
+| `io_uring`, batch 64 | 3,125 | 1,148 |
+| `io_uring`, batch 256 | 782 | 1,013 |
+
+Batching saved 150 to 300 ns of a 1,200 ns read: 15 to 20%. The read itself, with a cache miss on the page-cache lookup and a 4 KiB copy, is the bulk. The toll is the part `io_uring` removes, and it is a small part of this operation. The ring pays off where the work per operation is small and the number of operations is large, or where operations can overlap, such as many sockets and files in flight at once. It does not make a cached read cheaper.
+
+A ring at batch 1 is slower than `pread`, 1,310 against 1,195, since it does the same call and the ring's bookkeeping besides. Use it when you can batch.
+
+The kernel is a variable. `io_uring` needs Linux 5.1 or later, and some container runtimes block it. The sandbox here allowed it, and the tests print a message and skip when `io_uring_setup` fails.
+"""
+
+[[sections]]
+heading = "When does this go wrong?"
+body = """
+| Symptom | Cause | What to do |
+| --- | --- | --- |
+| A program writes slowly, with high system time | Many small unbuffered writes | Wrap the file or socket in `BufWriter`, or build records in one buffer |
+| Output is missing after a crash | Data is still in the buffer | Flush at points that matter, and on drop at the end |
+| A buffered reader and a raw handle disagree | Both read from the same file, and the buffer has read ahead | Use one or the other, or `seek` the buffer |
+| `write_vectored` is slower than a copy | The pieces are small | Copy small pieces into a buffer; keep vectored writes for large ones |
+| `sendfile` shows no speed-up | The bottleneck is not the copy | Measure first, and test with the real destination |
+| Latency stays high at one connection | A round trip is two wake-ups | Batching helps throughput, not the latency of one request |
+| An epoll loop misses data | Edge-triggered mode and a partial read | Read until the call would block, or use level-triggered |
+| One slow handler stalls every connection | It blocks the only thread | Hand it off, as in [Contention and scheduling](/cookbook/p/cb-contention-and-scheduling) |
+| `io_uring` fails to start | An old kernel, or blocked by seccomp | Fall back to `epoll` and reads; do not assume it |
+| A buffer is freed while a request is in the ring | The kernel still holds the pointer | Keep it alive until the completion arrives |
+
+The last row is the dangerous one. Memory handed to the ring must stay put until the operation completes, and Rust's borrow checker does not see across the kernel boundary. That is why the safe wrapper in a production library, such as `tokio-uring`, takes ownership of the buffer and gives it back with the result.
+"""
+
+[[sections]]
+heading = "What to try next"
+body = """
+1. Copy the file to a socket on a machine with a real network link, and compare `sendfile` with read and write. This is the case the file-to-file table could not test.
+2. Make the epoll server edge-triggered, reading until it would block, and repeat the 128-connection row.
+3. Run one epoll loop per core with `SO_REUSEPORT`, and find where 1,024 connections stops scaling.
+4. Add `io_uring` accept and recv to the echo server, so the server makes no `epoll_wait` and no `read` call, and count its calls per message.
+5. Use `io_uring` registered buffers and see what is left of the 1,013 ns per read.
+6. Run the write table on the M4, where `write` costs more or less than here, and on an `O_DIRECT` file, where the buffer size matters more.
+7. Replace `Counting` with the `strace` count for a whole program, and find one library that makes ten calls where one would do.
+"""
+
+[[connections]]
+kind = "before"
+title = "Measure first: benchmarks, profiles and counters"
+link = "/cookbook/p/cb-perf-measure"
+why = "The harness and the discipline of counting."
+
+[[connections]]
+kind = "before"
+title = "Atomics: what each ordering costs, futex locks, ABA, seqlocks and SPSC rings"
+link = "/cookbook/p/cb-atomics-lab"
+why = "The Release and Acquire bridge that the ring's tail uses."
+
+[[connections]]
+kind = "before"
+title = "Contention and scheduling: thread-locals, work stealing, blocked executors and head-of-line blocking"
+link = "/cookbook/p/cb-contention-and-scheduling"
+why = "Why one blocking handler stalls an event loop."
+
+[[connections]]
+kind = "returns"
+title = "Zero copy sendfile splice"
+link = "/cookbook/p/zero-copy-sendfile-splice"
+why = "The same calls, as a networking recipe."
+
+[[sources]]
+title = "io_uring(7) and the io_uring_setup man pages"
+url = "https://man7.org/linux/man-pages/man7/io_uring.7.html"
+note = "The ring layout and the rules for the memory it shares. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "Efficient IO with io_uring (Jens Axboe)"
+url = "https://kernel.dk/io_uring.pdf"
+note = "The design of the two rings. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "epoll(7)"
+url = "https://man7.org/linux/man-pages/man7/epoll.7.html"
+note = "Level-triggered and edge-triggered readiness. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "sendfile(2) and copy_file_range(2)"
+url = "https://man7.org/linux/man-pages/man2/sendfile.2.html"
+note = "What each moves in the kernel and what it needs. Not opened from the environment that wrote this page."

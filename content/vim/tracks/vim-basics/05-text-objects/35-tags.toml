@@ -1,0 +1,75 @@
+id = "vim-basics/35"
+title = "Tags"
+kind = "learn"
+new_keys = ["it", "at"]
+guided = 3
+why = """
+In HTML, XML and JSX, `it` is the text between an opening and a closing tag and `at` the whole element, tags
+included. The cursor can be on the text or on either tag; a count reaches out to an enclosing element
+(`2at` is the parent).
+"""
+config_note = 'In your LazyVim, mini.ai provides `it` and `at`; it also finds the next tag on later lines.'
+
+[[rep]]
+goal = "Change the link text to `Docs`."
+start = "<a href=\"/docs\">Read the docs</a>\n"
+cursor = [1, 1]
+expect = "<a href=\"/docs\">Docs</a>\n"
+par = 'cit "Docs" <Esc>'
+
+[[rep]]
+goal = "Delete the `<small>` element and the space before it."
+start = "<h1>Release notes <small>draft</small></h1>\n"
+cursor = [1, 28]
+expect = "<h1>Release notes</h1>\n"
+par = "dat X"
+
+[[rep]]
+goal = "Copy the heading text into the empty `<title>`."
+start = """
+<title></title>
+<h1>Anneal: learn Vim</h1>
+"""
+cursor = [2, 1]
+expect = """
+<title>Anneal: learn Vim</title>
+<h1>Anneal: learn Vim</h1>
+"""
+par = "yit k t/ P"
+
+[[rep]]
+goal = "Hide the prices: each cell becomes `--`."
+start = """
+<td>$12.00</td>
+<td>$8.50</td>
+<td>$120.00</td>
+"""
+cursor = [1, 1]
+expect = """
+<td>--</td>
+<td>--</td>
+<td>--</td>
+"""
+par = 'cit "--" <Esc> j . j .'
+
+[[rep]]
+goal = "Clear the sample values from all three fields."
+start = """
+<Field label="Name">Ada</Field>
+<Field label="Email">ada@example.com</Field>
+<Field label="Role">admin</Field>
+"""
+cursor = [1, 1]
+expect = """
+<Field label="Name"></Field>
+<Field label="Email"></Field>
+<Field label="Role"></Field>
+"""
+par = "dit j . j ."
+
+[[rep]]
+goal = "Remove the `<span>` around the Labs link, link included, and the space before it."
+start = "<nav><a href=\"/\">Home</a> <span><a href=\"/labs\">Labs</a></span></nav>\n"
+cursor = [1, 49]
+expect = "<nav><a href=\"/\">Home</a></nav>\n"
+par = "d2at X"

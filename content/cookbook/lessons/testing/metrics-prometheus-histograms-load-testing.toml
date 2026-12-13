@@ -6,7 +6,7 @@ chapter_order = 6
 order = 149
 kind = "lesson"
 level = "advanced"
-code = ["examples/dev_tools/metrics_prometheus_histograms_load_testing.rs"]
+code = ["crates/cb-metrics-prometheus-histograms-load-testing/src/lib.rs", "crates/cb-metrics-prometheus-histograms-load-testing/src/main.rs", "crates/cb-metrics-prometheus-histograms-load-testing/README.md", "crates/cb-metrics-prometheus-histograms-load-testing/Cargo.toml", "crates/cb-metrics-prometheus-histograms-load-testing/src/instruments.rs", "crates/cb-metrics-prometheus-histograms-load-testing/src/exposition.rs", "crates/cb-metrics-prometheus-histograms-load-testing/src/queueing.rs", "crates/cb-metrics-prometheus-histograms-load-testing/src/checks/mod.rs", "crates/cb-metrics-prometheus-histograms-load-testing/src/checks/quantiles.rs", "crates/cb-metrics-prometheus-histograms-load-testing/src/checks/registry.rs", "crates/cb-metrics-prometheus-histograms-load-testing/src/checks/load.rs", "crates/cb-metrics-prometheus-histograms-load-testing/tests/checks.rs", "crates/cb-metrics-prometheus-histograms-load-testing/tests/api.rs"]
 code_spoils = ["/p/b7-how-long-requests-take", "/p/b8-report-what-is-happening"]
 lede = "How to count what a server does, read percentiles from those counts, and spot a load test that hides the slow requests."
 summary = """
@@ -74,30 +74,30 @@ Buckets have one large advantage: you can add them. Sum each bucket across ten s
 The rest of this fold covers ideas that [How long do requests take?](/p/b7-how-long-requests-take) asks you to find. A walkthrough also shows the whole file. Solve that exercise first if you want to find them yourself.
 
 ```walkthrough
-file = "examples/dev_tools/metrics_prometheus_histograms_load_testing.rs"
+file = "crates/cb-metrics-prometheus-histograms-load-testing/src/instruments.rs"
 [[step]]
 title = "Record one value"
-lines = "111-118"
+lines = "60-67"
 text = "A binary search finds the first limit that is not below the value. Only that one counter changes. NaN is ignored, because it would turn the sum into NaN for good."
 [[step]]
 title = "Add up for the report"
-lines = "119-127"
+lines = "68-76"
 text = "The running total is built only when someone reads. The count and the sum are read separately, so a read during writes can see slightly different moments."
 [[step]]
 title = "Estimate a quantile"
-lines = "128-150"
+lines = "77-99"
 text = "The rank is `q` times the count, not rounded. Find its bucket, then place it evenly between the two limits."
 [[step]]
 title = "Let bucket width grow with the value"
-lines = "152-170"
+lines = "102-121"
 text = "The `Sketch` makes each bucket a fixed factor wider than the one before. That factor comes from the error you accept."
 [[step]]
 title = "Find the bucket by logarithm"
-lines = "171-178"
+lines = "122-129"
 text = "The logarithm of the value picks its bucket. Only buckets that were hit are stored."
 [[step]]
 title = "Answer from inside the bucket"
-lines = "205-216"
+lines = "156-167"
 text = "The returned number is close to every value in its bucket. In the 60 datasets, the worst error was 0.999% against a bound of 1%."
 ```
 

@@ -1,0 +1,16 @@
+[package]
+name = "cb-stream-processing-windows"
+version = "0.1.0"
+edition = "2024"
+description = "Stream processing on a deterministic simulator: event-time windows, watermarks, triggers, late data, aligned checkpoint barriers, exactly-once effects, an interval join and backpressure, checked against batch oracles under random crashes (std only)."
+publish = false
+
+[lib]
+name = "stream_processing_windows"
+
+# This crate was split from the single example file examples/distributed/stream_processing_windows.rs. The cookbook's
+# tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's
+# address stay the same.
+[package.metadata.cookbook]
+example = "stream_processing_windows"
+chapter = "distributed"

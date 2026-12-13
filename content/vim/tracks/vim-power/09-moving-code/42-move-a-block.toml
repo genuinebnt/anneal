@@ -1,0 +1,255 @@
+id = "vim-power/42"
+title = "Move a block"
+kind = "learn"
+new_keys = [":'<,'>m", ":m {n}", ":g/pat/m+1"]
+guided = 2
+why = """
+Select the lines (`V}`, `V2j`, `Vip`) and press `:`: Vim fills in `'<,'>`, and you finish with `m` and an address. `:m 12` goes below
+line 12 as numbered before the move, `:m+7` and `:m-5` count from the first selected line, and `:m0`, `:m$` and `:m/pat/` work
+as before. With `:g` the same command runs on every matching line: `:g/^20/m+1` moves each of them below the line after it.
+"""
+
+[[rep]]
+goal = "Move the `impl fmt::Display` block, with the blank line after it, to just below line 7, the blank line under `struct Money`."
+start = """
+use std::fmt;
+
+#[derive(Clone, Copy)]
+pub struct Money {
+    pub cents: i64,
+}
+
+pub fn total(items: &[Money]) -> Money {
+    Money { cents: items.iter().map(|m| m.cents).sum() }
+}
+
+impl fmt::Display for Money {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "{}.{:02}", self.cents / 100, self.cents % 100)
+    }
+}
+
+pub const ZERO: Money = Money { cents: 0 };
+"""
+cursor = [12, 1]
+expect = """
+use std::fmt;
+
+#[derive(Clone, Copy)]
+pub struct Money {
+    pub cents: i64,
+}
+
+impl fmt::Display for Money {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "{}.{:02}", self.cents / 100, self.cents % 100)
+    }
+}
+
+pub fn total(items: &[Money]) -> Money {
+    Money { cents: items.iter().map(|m| m.cents).sum() }
+}
+
+pub const ZERO: Money = Money { cents: 0 };
+"""
+par = 'V } : "m 7" <CR>'
+
+[[rep]]
+goal = "Move the `## Rollback` section (heading, text and the blank lines) to just below the `## Deploy` section."
+start = """
+# Runbook
+
+## Rollback
+
+Run `deploy/rollback.sh <version>` and wait for the health check.
+
+## Deploy
+
+Run `deploy/release.sh` from a clean `master`.
+
+## Verify
+
+Open the status page and confirm the new version.
+"""
+cursor = [3, 1]
+expect = """
+# Runbook
+
+## Deploy
+
+Run `deploy/release.sh` from a clean `master`.
+
+## Rollback
+
+Run `deploy/rollback.sh <version>` and wait for the health check.
+
+## Verify
+
+Open the status page and confirm the new version.
+"""
+par = 'V 2 } : "m+7" <CR>'
+
+[[rep]]
+goal = "Move the `[profile.release]` table, with its blank line, above `[dependencies]`."
+start = """
+[package]
+name = "anneal-cli"
+version = "0.4.0"
+
+[dependencies]
+clap = "4"
+serde = { version = "1", features = ["derive"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+
+[dev-dependencies]
+tempfile = "3"
+"""
+cursor = [9, 1]
+expect = """
+[package]
+name = "anneal-cli"
+version = "0.4.0"
+
+[profile.release]
+lto = true
+codegen-units = 1
+
+[dependencies]
+clap = "4"
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+tempfile = "3"
+"""
+par = 'V } : "m-5" <CR>'
+
+[[rep]]
+goal = "Move `func Close`, with the blank line after it, to just below line 2, above `Open`."
+start = """
+package store
+
+func Open(path string) (*Store, error) {
+	db, err := sql.Open("sqlite3", path)
+	if err != nil {
+		return nil, err
+	}
+	return &Store{db: db}, nil
+}
+
+func (s *Store) Close() error {
+	return s.db.Close()
+}
+
+func (s *Store) Ping() error {
+	return s.db.Ping()
+}
+"""
+cursor = [11, 1]
+expect = """
+package store
+
+func (s *Store) Close() error {
+	return s.db.Close()
+}
+
+func Open(path string) (*Store, error) {
+	db, err := sql.Open("sqlite3", path)
+	if err != nil {
+		return nil, err
+	}
+	return &Store{db: db}, nil
+}
+
+func (s *Store) Ping() error {
+	return s.db.Ping()
+}
+"""
+par = 'V } : "m 2" <CR>'
+
+[[rep]]
+goal = "The three `const` lines belong under the imports: move them to just below the last `import`."
+start = """
+const BASE = "https://api.example.com";
+const TIMEOUT = 5000;
+const RETRIES = 3;
+import { fetchJson } from "./http";
+import { retry } from "./retry";
+import type { Team } from "./types";
+
+export async function teams(): Promise<Team[]> {
+    return retry(RETRIES, () => fetchJson(BASE + "/teams", TIMEOUT));
+}
+"""
+cursor = [1, 1]
+expect = """
+import { fetchJson } from "./http";
+import { retry } from "./retry";
+import type { Team } from "./types";
+const BASE = "https://api.example.com";
+const TIMEOUT = 5000;
+const RETRIES = 3;
+
+export async function teams(): Promise<Team[]> {
+    return retry(RETRIES, () => fetchJson(BASE + "/teams", TIMEOUT));
+}
+"""
+par = 'V j j : "m/import type/" <CR>'
+
+[[rep]]
+goal = "Move the two `println!` lines to just above `Ok(())`."
+start = """
+fn report(stats: &Stats) -> Result<()> {
+    println!("hits: {}", stats.hits);
+    println!("misses: {}", stats.misses);
+    let rate = stats.hits as f64 / stats.total() as f64;
+    log::debug!("rate {rate}");
+    save(stats)?;
+    Ok(())
+}
+"""
+cursor = [2, 1]
+expect = """
+fn report(stats: &Stats) -> Result<()> {
+    let rate = stats.hits as f64 / stats.total() as f64;
+    log::debug!("rate {rate}");
+    save(stats)?;
+    println!("hits: {}", stats.hits);
+    println!("misses: {}", stats.misses);
+    Ok(())
+}
+"""
+par = 'V j : "m+4" <CR>'
+
+[[rep]]
+goal = "Each date sits above its heading. Put every date under its heading."
+start = """
+2026-03-01
+## Added
+- dark mode
+- export to CSV
+2026-02-12
+## Fixed
+- login loop
+- stale cache after rename
+2026-01-30
+## Added
+- first release
+"""
+cursor = [1, 1]
+expect = """
+## Added
+2026-03-01
+- dark mode
+- export to CSV
+## Fixed
+2026-02-12
+- login loop
+- stale cache after rename
+## Added
+2026-01-30
+- first release
+"""
+par = ': "g/^20/m+1" <CR>'

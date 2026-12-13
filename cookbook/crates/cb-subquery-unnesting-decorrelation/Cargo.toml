@@ -1,0 +1,15 @@
+[package]
+name = "cb-subquery-unnesting-decorrelation"
+version = "0.1.0"
+edition = "2024"
+description = "Subquery unnesting with dependent joins (Neumann and Kemper): scalar, EXISTS, IN, NOT IN, ANY, ALL and LATERAL subqueries decorrelated, with the COUNT-bug fix and three-valued logic, checked against naive re-execution (std only)."
+publish = false
+
+[lib]
+name = "subquery_unnesting_decorrelation"
+
+# This crate was split from the single example file examples/database/subquery_unnesting_decorrelation.rs. The
+# cookbook's tools list it under that name and chapter, so links and the page's address stay the same.
+[package.metadata.cookbook]
+example = "subquery_unnesting_decorrelation"
+chapter = "database"

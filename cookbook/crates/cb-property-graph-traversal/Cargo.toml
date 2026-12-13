@@ -1,0 +1,13 @@
+[package]
+name = "cb-property-graph-traversal"
+version = "0.1.0"
+edition = "2024"
+description = "A property-graph traversal engine: typed CSR storage, top-down and direction-optimising BFS, bidirectional shortest path, Dijkstra, variable-length paths under walk, trail and simple-path semantics, factorised pattern counts, and triangle counting by binary join versus worst-case-optimal intersection (std only)."
+publish = false
+
+[lib]
+name = "property_graph_traversal"
+
+[package.metadata.cookbook]
+example = "property_graph_traversal"
+chapter = "database"

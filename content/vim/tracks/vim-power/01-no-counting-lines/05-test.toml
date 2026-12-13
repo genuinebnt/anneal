@@ -1,0 +1,513 @@
+id = "vim-power/05"
+title = "Test: no counting lines"
+kind = "test"
+new_keys = []
+why = """
+Every key from this section, no hints. Three stars or more marks the section as done.
+"""
+
+[[rep]]
+goal = "Down to `let cat = VimCatalog`: read the number."
+start = """
+pub(crate) fn load(root: &Path, issues: &mut Vec<Issue>) -> VimCatalog {
+    let dir = root.join("vim");
+    let profile = std::fs::read_to_string(dir.join("profiles").join("mine.json")).ok().and_then(|t| serde_json::from_str(&t).ok());
+    let mut tracks = Vec::new();
+    for tdir in sorted(&dir.join("tracks"), true) {
+        let Some(meta) = read::<TrackFile>(&tdir.join("_track.toml"), issues) else { continue };
+        let tid = meta.id.unwrap_or_else(|| name_of(&tdir));
+        let lessons_in = |dir: &Path, issues: &mut Vec<Issue>| {
+            let mut lessons = Vec::new();
+            for path in sorted(dir, false) {
+                if path.extension().is_none_or(|x| x != "toml") || path.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with('_')) {
+                    continue;
+                }
+                let Some(lf) = read::<LessonFile>(&path, issues) else { continue };
+                match lesson(&tid, &path, lf) {
+                    Ok(l) => lessons.push(l),
+                    Err(message) => issues.push(Issue { path, message }),
+                }
+            }
+            lessons
+        };
+        let mut sections = Vec::new();
+        // a track without sections (Get there) keeps its levels beside `_track.toml`: one section of them
+        let loose = lessons_in(&tdir, issues);
+        if !loose.is_empty() {
+            sections.push(VimSection { id: "levels".into(), title: "Levels".into(), summary: String::new(), lessons: loose });
+        }
+        for sdir in sorted(&tdir, true) {
+            let Some(sm) = read::<SectionFile>(&sdir.join("_section.toml"), issues) else { continue };
+            let lessons = lessons_in(&sdir, issues);
+            sections.push(VimSection { id: sm.id.unwrap_or_else(|| name_of(&sdir)), title: sm.title, summary: sm.summary, lessons });
+        }
+        tracks.push(VimTrack {
+            id: tid,
+            title: meta.title,
+            kind: meta.kind,
+            summary: meta.summary,
+            engine: meta.engine,
+            published: meta.published,
+            practice_for: meta.practice_for,
+            sections,
+        });
+    }
+    let cat = VimCatalog { tracks, profile };
+    check(&dir, &cat, issues);
+    cat
+"""
+cursor = [4, 5]
+target = [44, 5]
+par = '40j'
+
+[[rep]]
+goal = "Delete this line and the 6 below it."
+start = """
+pub(crate) fn load(root: &Path, issues: &mut Vec<Issue>) -> VimCatalog {
+    let dir = root.join("vim");
+    let profile = std::fs::read_to_string(dir.join("profiles").join("mine.json")).ok().and_then(|t| serde_json::from_str(&t).ok());
+    let mut tracks = Vec::new();
+    for tdir in sorted(&dir.join("tracks"), true) {
+        let Some(meta) = read::<TrackFile>(&tdir.join("_track.toml"), issues) else { continue };
+        let tid = meta.id.unwrap_or_else(|| name_of(&tdir));
+        let lessons_in = |dir: &Path, issues: &mut Vec<Issue>| {
+            let mut lessons = Vec::new();
+            for path in sorted(dir, false) {
+                if path.extension().is_none_or(|x| x != "toml") || path.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with('_')) {
+                    continue;
+                }
+                let Some(lf) = read::<LessonFile>(&path, issues) else { continue };
+                match lesson(&tid, &path, lf) {
+                    Ok(l) => lessons.push(l),
+                    Err(message) => issues.push(Issue { path, message }),
+                }
+            }
+            lessons
+        };
+        let mut sections = Vec::new();
+        // a track without sections (Get there) keeps its levels beside `_track.toml`: one section of them
+        let loose = lessons_in(&tdir, issues);
+        if !loose.is_empty() {
+            sections.push(VimSection { id: "levels".into(), title: "Levels".into(), summary: String::new(), lessons: loose });
+        }
+        for sdir in sorted(&tdir, true) {
+            let Some(sm) = read::<SectionFile>(&sdir.join("_section.toml"), issues) else { continue };
+            let lessons = lessons_in(&sdir, issues);
+            sections.push(VimSection { id: sm.id.unwrap_or_else(|| name_of(&sdir)), title: sm.title, summary: sm.summary, lessons });
+        }
+        tracks.push(VimTrack {
+            id: tid,
+            title: meta.title,
+            kind: meta.kind,
+            summary: meta.summary,
+            engine: meta.engine,
+            published: meta.published,
+            practice_for: meta.practice_for,
+            sections,
+        });
+    }
+    let cat = VimCatalog { tracks, profile };
+    check(&dir, &cat, issues);
+    cat
+"""
+cursor = [8, 5]
+expect = """
+pub(crate) fn load(root: &Path, issues: &mut Vec<Issue>) -> VimCatalog {
+    let dir = root.join("vim");
+    let profile = std::fs::read_to_string(dir.join("profiles").join("mine.json")).ok().and_then(|t| serde_json::from_str(&t).ok());
+    let mut tracks = Vec::new();
+    for tdir in sorted(&dir.join("tracks"), true) {
+        let Some(meta) = read::<TrackFile>(&tdir.join("_track.toml"), issues) else { continue };
+        let tid = meta.id.unwrap_or_else(|| name_of(&tdir));
+                match lesson(&tid, &path, lf) {
+                    Ok(l) => lessons.push(l),
+                    Err(message) => issues.push(Issue { path, message }),
+                }
+            }
+            lessons
+        };
+        let mut sections = Vec::new();
+        // a track without sections (Get there) keeps its levels beside `_track.toml`: one section of them
+        let loose = lessons_in(&tdir, issues);
+        if !loose.is_empty() {
+            sections.push(VimSection { id: "levels".into(), title: "Levels".into(), summary: String::new(), lessons: loose });
+        }
+        for sdir in sorted(&tdir, true) {
+            let Some(sm) = read::<SectionFile>(&sdir.join("_section.toml"), issues) else { continue };
+            let lessons = lessons_in(&sdir, issues);
+            sections.push(VimSection { id: sm.id.unwrap_or_else(|| name_of(&sdir)), title: sm.title, summary: sm.summary, lessons });
+        }
+        tracks.push(VimTrack {
+            id: tid,
+            title: meta.title,
+            kind: meta.kind,
+            summary: meta.summary,
+            engine: meta.engine,
+            published: meta.published,
+            practice_for: meta.practice_for,
+            sections,
+        });
+    }
+    let cat = VimCatalog { tracks, profile };
+    check(&dir, &cat, issues);
+    cat
+"""
+par = 'd6j'
+
+[[rep]]
+goal = "Three pages forward."
+start = """
+use std::collections::VecDeque;
+use std::sync::{Mutex, OnceLock};
+use std::time::{Duration, Instant};
+
+use axum::Json;
+use axum::extract::{Request, State};
+use axum::middleware::Next;
+use axum::response::Response;
+use serde::Serialize;
+use serde_json::Value;
+use tokio::process::Command;
+
+use crate::AppState;
+use crate::error::ApiResult;
+
+/// A day of one-minute samples.
+const SAMPLES: usize = 24 * 60;
+/// The requests kept for the live log.
+const HITS: usize = 300;
+/// A day of one-minute request counts.
+const MINUTES: usize = 24 * 60;
+/// How long a Docker command may take before its answer is left out.
+const DOCKER_WAIT: Duration = Duration::from_secs(5);
+
+#[derive(Clone, Serialize)]
+pub struct Sample {
+    /// Unix seconds.
+    t: i64,
+    /// Busy share of all CPUs over the minute's measuring window, 0 to 100.
+    cpu: Option<f32>,
+    load1: Option<f32>,
+    mem_used: Option<u64>,
+    swap_used: Option<u64>,
+}
+
+#[derive(Clone, Serialize)]
+struct Hit {
+    t: i64,
+    method: String,
+    path: String,
+    status: u16,
+    ms: u32,
+}
+
+#[derive(Clone, Serialize)]
+struct Minute {
+    t: i64,
+    n: u32,
+    errors: u32,
+    ms_sum: u64,
+    ms_max: u32,
+}
+
+struct Monitor {
+    started: Instant,
+    samples: Mutex<VecDeque<Sample>>,
+    hits: Mutex<VecDeque<Hit>>,
+    minutes: Mutex<VecDeque<Minute>>,
+    totals: Mutex<(u64, u64)>,
+}
+"""
+cursor = [1, 1]
+target = [60, 1]
+top_line = 60
+par = '3<C-f>'
+
+[[rep]]
+goal = "Scroll 6 lines down, then delete the line at the top of the screen."
+start = """
+use std::collections::VecDeque;
+use std::sync::{Mutex, OnceLock};
+use std::time::{Duration, Instant};
+
+use axum::Json;
+use axum::extract::{Request, State};
+use axum::middleware::Next;
+use axum::response::Response;
+use serde::Serialize;
+use serde_json::Value;
+use tokio::process::Command;
+
+use crate::AppState;
+use crate::error::ApiResult;
+
+/// A day of one-minute samples.
+const SAMPLES: usize = 24 * 60;
+/// The requests kept for the live log.
+const HITS: usize = 300;
+/// A day of one-minute request counts.
+const MINUTES: usize = 24 * 60;
+/// How long a Docker command may take before its answer is left out.
+const DOCKER_WAIT: Duration = Duration::from_secs(5);
+
+#[derive(Clone, Serialize)]
+pub struct Sample {
+    /// Unix seconds.
+    t: i64,
+    /// Busy share of all CPUs over the minute's measuring window, 0 to 100.
+    cpu: Option<f32>,
+    load1: Option<f32>,
+    mem_used: Option<u64>,
+    swap_used: Option<u64>,
+}
+
+#[derive(Clone, Serialize)]
+struct Hit {
+    t: i64,
+    method: String,
+    path: String,
+    status: u16,
+    ms: u32,
+}
+
+#[derive(Clone, Serialize)]
+struct Minute {
+    t: i64,
+    n: u32,
+    errors: u32,
+    ms_sum: u64,
+    ms_max: u32,
+}
+
+struct Monitor {
+    started: Instant,
+    samples: Mutex<VecDeque<Sample>>,
+    hits: Mutex<VecDeque<Hit>>,
+    minutes: Mutex<VecDeque<Minute>>,
+    totals: Mutex<(u64, u64)>,
+}
+"""
+cursor = [1, 1]
+expect = """
+use std::collections::VecDeque;
+use std::sync::{Mutex, OnceLock};
+use std::time::{Duration, Instant};
+
+use axum::Json;
+use axum::extract::{Request, State};
+use axum::response::Response;
+use serde::Serialize;
+use serde_json::Value;
+use tokio::process::Command;
+
+use crate::AppState;
+use crate::error::ApiResult;
+
+/// A day of one-minute samples.
+const SAMPLES: usize = 24 * 60;
+/// The requests kept for the live log.
+const HITS: usize = 300;
+/// A day of one-minute request counts.
+const MINUTES: usize = 24 * 60;
+/// How long a Docker command may take before its answer is left out.
+const DOCKER_WAIT: Duration = Duration::from_secs(5);
+
+#[derive(Clone, Serialize)]
+pub struct Sample {
+    /// Unix seconds.
+    t: i64,
+    /// Busy share of all CPUs over the minute's measuring window, 0 to 100.
+    cpu: Option<f32>,
+    load1: Option<f32>,
+    mem_used: Option<u64>,
+    swap_used: Option<u64>,
+}
+
+#[derive(Clone, Serialize)]
+struct Hit {
+    t: i64,
+    method: String,
+    path: String,
+    status: u16,
+    ms: u32,
+}
+
+#[derive(Clone, Serialize)]
+struct Minute {
+    t: i64,
+    n: u32,
+    errors: u32,
+    ms_sum: u64,
+    ms_max: u32,
+}
+
+struct Monitor {
+    started: Instant,
+    samples: Mutex<VecDeque<Sample>>,
+    hits: Mutex<VecDeque<Hit>>,
+    minutes: Mutex<VecDeque<Minute>>,
+    totals: Mutex<(u64, u64)>,
+}
+"""
+par = '6<C-e> dd'
+
+[[rep]]
+goal = "Line 50 to the top of the screen."
+start = """
+use std::collections::VecDeque;
+use std::sync::{Mutex, OnceLock};
+use std::time::{Duration, Instant};
+
+use axum::Json;
+use axum::extract::{Request, State};
+use axum::middleware::Next;
+use axum::response::Response;
+use serde::Serialize;
+use serde_json::Value;
+use tokio::process::Command;
+
+use crate::AppState;
+use crate::error::ApiResult;
+
+/// A day of one-minute samples.
+const SAMPLES: usize = 24 * 60;
+/// The requests kept for the live log.
+const HITS: usize = 300;
+/// A day of one-minute request counts.
+const MINUTES: usize = 24 * 60;
+/// How long a Docker command may take before its answer is left out.
+const DOCKER_WAIT: Duration = Duration::from_secs(5);
+
+#[derive(Clone, Serialize)]
+pub struct Sample {
+    /// Unix seconds.
+    t: i64,
+    /// Busy share of all CPUs over the minute's measuring window, 0 to 100.
+    cpu: Option<f32>,
+    load1: Option<f32>,
+    mem_used: Option<u64>,
+    swap_used: Option<u64>,
+}
+
+#[derive(Clone, Serialize)]
+struct Hit {
+    t: i64,
+    method: String,
+    path: String,
+    status: u16,
+    ms: u32,
+}
+
+#[derive(Clone, Serialize)]
+struct Minute {
+    t: i64,
+    n: u32,
+    errors: u32,
+    ms_sum: u64,
+    ms_max: u32,
+}
+
+struct Monitor {
+    started: Instant,
+    samples: Mutex<VecDeque<Sample>>,
+    hits: Mutex<VecDeque<Hit>>,
+    minutes: Mutex<VecDeque<Minute>>,
+    totals: Mutex<(u64, u64)>,
+}
+"""
+cursor = [1, 1]
+target = [50, 5]
+top_line = 50
+par = '50z<CR>'
+
+[[rep]]
+goal = "Copy this line and the 2 below it, and paste them above."
+start = """
+pub struct VimCatalog {
+    /// In folder order.
+    pub tracks: Vec<VimTrack>,
+    /// The owner's LazyVim keys (`profiles/mine.json`), as read out of their Neovim.
+    pub profile: Option<serde_json::Value>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct VimTrack {
+    pub id: String,
+    pub title: String,
+    /// `teaches`, `practice`, `tips`, `coding`, `test`.
+    pub kind: String,
+    pub summary: String,
+    /// `browser` or `neovim`: where the track's reps can run.
+    pub engine: String,
+    /// Shown in the app. Unpublished tracks are kept out of every list and of practice.
+    pub published: bool,
+    /// For a practice track, the teaching track it practises.
+    pub practice_for: Option<String>,
+    pub sections: Vec<VimSection>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct VimSection {
+    pub id: String,
+    pub title: String,
+    pub summary: String,
+    pub lessons: Vec<VimLesson>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct VimLesson {
+    /// `<track>/<number>`, e.g. `vim-basics/17`. Progress is stored under it.
+    pub id: String,
+    pub title: String,
+    /// `learn`, `practice`, `golf`, `test`, `tip`, or a practice track's `level`.
+    pub kind: String,
+    pub new_keys: Vec<String>,
+    /// How many reps at the start show the keys (the keyboard guide follows it).
+"""
+cursor = [24, 5]
+expect = """
+pub struct VimCatalog {
+    /// In folder order.
+    pub tracks: Vec<VimTrack>,
+    /// The owner's LazyVim keys (`profiles/mine.json`), as read out of their Neovim.
+    pub profile: Option<serde_json::Value>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct VimTrack {
+    pub id: String,
+    pub title: String,
+    /// `teaches`, `practice`, `tips`, `coding`, `test`.
+    pub kind: String,
+    pub summary: String,
+    /// `browser` or `neovim`: where the track's reps can run.
+    pub engine: String,
+    /// Shown in the app. Unpublished tracks are kept out of every list and of practice.
+    pub published: bool,
+    /// For a practice track, the teaching track it practises.
+    pub practice_for: Option<String>,
+    pub sections: Vec<VimSection>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct VimSection {
+    pub id: String,
+#[derive(Debug, Clone, Serialize)]
+pub struct VimSection {
+    pub id: String,
+    pub title: String,
+    pub summary: String,
+    pub lessons: Vec<VimLesson>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct VimLesson {
+    /// `<track>/<number>`, e.g. `vim-basics/17`. Progress is stored under it.
+    pub id: String,
+    pub title: String,
+    /// `learn`, `practice`, `golf`, `test`, `tip`, or a practice track's `level`.
+    pub kind: String,
+    pub new_keys: Vec<String>,
+    /// How many reps at the start show the keys (the keyboard guide follows it).
+"""
+par = 'y2j P'

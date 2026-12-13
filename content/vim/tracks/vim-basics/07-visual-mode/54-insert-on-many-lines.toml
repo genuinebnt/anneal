@@ -1,0 +1,179 @@
+id = "vim-basics/54"
+title = "Insert on many lines"
+kind = "learn"
+new_keys = ["Ctrl-v I", "Ctrl-v A", "Ctrl-v $A", "gv"]
+guided = 3
+why = """
+In a `Ctrl-v` block, `I` inserts before the block on every line and `A` appends after it: type once, and the
+text appears on every line when you press `Esc`. `$` in a block reaches the end of every line however long it
+is, so `Ctrl-v 3j $A` adds the same ending to four jagged lines. `gv` selects the last block again, so a second
+`I` or `$A` on the same lines needs no new selection.
+"""
+
+[[rep]]
+goal = "Comment out the four lines: `Ctrl-v` down the column, `I`, type `// `, `Esc`."
+start = """
+fn main() {
+    let args = Args::parse();
+    let cfg = Config::load(&args.config)?;
+    let db = Db::connect(&cfg.url)?;
+    db.migrate()?;
+    serve(cfg, db)
+}
+"""
+cursor = [2, 5]
+expect = """
+fn main() {
+    // let args = Args::parse();
+    // let cfg = Config::load(&args.config)?;
+    // let db = Db::connect(&cfg.url)?;
+    // db.migrate()?;
+    serve(cfg, db)
+}
+"""
+par = '<C-v> 3j I "// " <Esc>'
+
+[[rep]]
+goal = "End every route with a comma: `$` makes the block reach each line's end, then `A`."
+start = """
+const routes = {
+  home: "/"
+  users: "/users"
+  userDetail: "/users/:id"
+  settings: "/settings"
+};
+"""
+cursor = [2, 3]
+expect = """
+const routes = {
+  home: "/",
+  users: "/users",
+  userDetail: "/users/:id",
+  settings: "/settings",
+};
+"""
+par = '<C-v> 3j $A "," <Esc>'
+
+[[rep]]
+goal = "Turn the dates into timestamps: select up to the closing quotes, `A`, type `T00:00:00Z`."
+start = """
+CUTOFFS = [
+    "2026-01-01",
+    "2026-04-01",
+    "2026-07-01",
+    "2026-10-01",
+]
+"""
+cursor = [2, 6]
+expect = """
+CUTOFFS = [
+    "2026-01-01T00:00:00Z",
+    "2026-04-01T00:00:00Z",
+    "2026-07-01T00:00:00Z",
+    "2026-10-01T00:00:00Z",
+]
+"""
+par = '<C-v> 3j t" A "T00:00:00Z" <Esc>'
+
+[[rep]]
+goal = "Make every field `pub`."
+start = """
+pub struct Job {
+    id: u64,
+    name: String,
+    attempts: u32,
+    last_error: Option<String>,
+}
+"""
+cursor = [2, 5]
+expect = """
+pub struct Job {
+    pub id: u64,
+    pub name: String,
+    pub attempts: u32,
+    pub last_error: Option<String>,
+}
+"""
+par = '<C-v> 3j I "pub " <Esc>'
+
+[[rep]]
+goal = "Continue the command over its lines: add ` \\` to the end of all but the last."
+start = """
+docker run
+  --rm
+  -p 8080:8080
+  -e RUST_LOG=info
+  ghcr.io/acme/relay:latest
+"""
+cursor = [1, 1]
+expect = '''
+docker run \
+  --rm \
+  -p 8080:8080 \
+  -e RUST_LOG=info \
+  ghcr.io/acme/relay:latest
+'''
+par = '<C-v> 3j $A " \\" <Esc>'
+
+[[rep]]
+goal = "Quote the regions and end each with a comma."
+start = """
+let regions = [
+    eu-west-1
+    us-east-2
+    ap-south-1
+];
+"""
+cursor = [2, 5]
+expect = """
+let regions = [
+    "eu-west-1",
+    "us-east-2",
+    "ap-south-1",
+];
+"""
+par = '<C-v> j j I "\"" <Esc> gv $A "\"," <Esc>'
+
+[[rep]]
+goal = "Comment out the three declarations with `/* ` and ` */`."
+start = """
+.card {
+  border: 1px solid #ddd;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s;
+}
+"""
+cursor = [2, 3]
+expect = """
+.card {
+  /* border: 1px solid #ddd; */
+  /* box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1); */
+  /* transition: transform 0.2s; */
+}
+"""
+par = '<C-v> j j I "/* " <Esc> gv $A " */" <Esc>'
+
+[[rep]]
+goal = "Comment out every step after the checkout."
+start = """
+steps:
+  - uses: actions/checkout@v4
+  - run: cargo fmt --check
+  - run: cargo clippy -- -D warnings
+  - run: cargo test
+  - run: cargo build --release
+permissions:
+  contents: read
+"""
+cursor = [3, 3]
+expect = """
+steps:
+  - uses: actions/checkout@v4
+  # - run: cargo fmt --check
+  # - run: cargo clippy -- -D warnings
+  # - run: cargo test
+  # - run: cargo build --release
+permissions:
+  contents: read
+"""
+par = '<C-v> 3j I "# " <Esc>'

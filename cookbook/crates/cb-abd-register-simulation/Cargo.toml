@@ -1,0 +1,16 @@
+[package]
+name = "cb-abd-register-simulation"
+version = "0.1.0"
+edition = "2024"
+description = "A deterministic simulation of an ABD atomic register: a tape of choices, a faulty network and disks, a linearizability checker, seven planted bugs found from a seed and shrunk tapes (std only)."
+publish = false
+
+[lib]
+name = "abd_register_simulation"
+
+# This crate was split from the single example file examples/distributed/abd_register_simulation.rs. The cookbook's
+# tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's
+# address stay the same.
+[package.metadata.cookbook]
+example = "abd_register_simulation"
+chapter = "distributed"

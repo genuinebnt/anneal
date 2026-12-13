@@ -1,0 +1,16 @@
+[package]
+name = "cb-protobuf-grpc-wire-format"
+version = "0.1.0"
+edition = "2024"
+description = "Protocol Buffers by hand (a .proto subset parser, a reflective codec, the compatibility rules) and gRPC framing and streaming over a flow-controlled HTTP/2 model (std only)."
+publish = false
+
+[lib]
+name = "protobuf_grpc_wire_format"
+
+# This crate was split from the single example file examples/networking/protobuf_grpc_wire_format.rs. The cookbook's
+# tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's
+# address stay the same.
+[package.metadata.cookbook]
+example = "protobuf_grpc_wire_format"
+chapter = "networking"

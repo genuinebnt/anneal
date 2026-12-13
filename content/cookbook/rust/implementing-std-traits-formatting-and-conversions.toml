@@ -1,0 +1,62 @@
+title = "Implementing std traits: formatting and conversions"
+module = "Rust language"
+module_order = 1
+chapter = "Types, traits and generics"
+chapter_order = 2
+order = 17
+kind = "recipe"
+lede = "`Display` that honours width and precision, a redacting `Debug`, and `From`, `TryFrom` and `FromStr` with real error types."
+level = "intermediate"
+code = ["examples/language/implementing_std_traits_formatting_and_conversions.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+<ul class="cb-g-uses"><li>domain values with a text form</li><li>newtypes</li><li>config parsing</li><li>error types</li></ul>
+"""
+
+[[sections]]
+heading = "What it is"
+body = """
+part 3 of the std traits tour. Formatting: a `Display` that honours width, fill and precision flags, and a hand-written `Debug` that redacts a secret. Conversions: `Default`, `From` for lossless conversions, `TryFrom` and `FromStr` with real error types, a `Display`/`FromStr` round trip, and an error chain through `Error::source`.
+"""
+
+[[sections]]
+heading = "Why it matters"
+body = """
+users of your type expect `{:>8}`, `{:#?}`, `.parse()`, `.into()` and `?` to just work, and an error to say what went wrong at each level.
+"""
+
+[[sections]]
+heading = "How it works"
+body = """
+every section prints a line and asserts the law, including seeded random tests (xorshift, no deps).
+"""
+
+[[sections]]
+heading = "The whole tour"
+body = """
+The tour of the std traits has five parts. Each one runs on its own:
+
+- Part 1: [collections, Index, Send and Sync, and the checklist](/cookbook/p/implementing-std-traits)
+- Part 2: [keys and ordering](/cookbook/p/implementing-std-traits-keys-and-ordering)
+- Part 3: this page (formatting and conversions)
+- Part 4: [lifecycle and iterators](/cookbook/p/implementing-std-traits-lifecycle-and-iterators)
+- Part 5: [operators and I/O](/cookbook/p/implementing-std-traits-operators-and-io)
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>colour/version/id values with a text form</li><li>numeric newtypes (money, units)</li><li>redacting secrets in logs</li><li>error chains in CLIs</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+The Rust API Guidelines, Interoperability <https://rust-lang.github.io/api-guidelines/interoperability.html>
+"""
+
+[[sources]]
+title = "rust-lang.github.io/api-guidelines/interoperability.html"
+url = "https://rust-lang.github.io/api-guidelines/interoperability.html"

@@ -11,6 +11,11 @@ name = "Understand it"
 band = "medium"
 
 [[stages]]
+slug = "review-it"
+name = "Review it"
+band = "medium"
+
+[[stages]]
 slug = "build-it"
 name = "Build it"
 band = "hard"

@@ -1,0 +1,52 @@
+title = "DP speed-ups: divide and conquer, Knuth, convex hull trick"
+module = "Data structures and algorithms"
+module_order = 5
+chapter = "Sorting, strings, bits and theory"
+chapter_order = 6
+order = 256
+kind = "recipe"
+lede = "Three ways to cut a power of n from a DP, each against the plain DP with counted operations: divide-and-conquer optimisation, Knuth's optimisation and the convex hull trick."
+level = "advanced"
+code = ["examples/algorithms/algorithmic_optimization_toolbox_dp_speedups.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+Your DP is right, and one power of n too slow. Often the best split point has structure you can use.
+
+When the best split moves right as i grows, divide and conquer finds a whole row in O(n log n). When the split of [i, j] lies between the splits of its two sub-intervals, Knuth's optimisation drops an interval DP from n&#94;3 to n&#94;2. When the transition is a minimum over lines, the convex hull trick keeps only the useful lines.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>scheduling and partitioning DPs (split work into groups)</li><li>optimal merge orders</li><li>line-container queries in cost models</li><li>contest/interview problems</li></ul>
+"""
+
+[[sections]]
+heading = "What it is"
+body = """
+Section 6 of the toolbox, in three parts. **6a** splits an array into g groups minimising the sum of squared group sums. **6b** merges adjacent piles at a cost equal to their total weight. **6c** solves dp[i] = min over j of dp[j] + (h[i]-h[j])&#94;2 + c with a deque of lines, amortised O(1) per step.
+
+Every section is a pair: a naive version and an optimised one. Both run on the same seeded random inputs and must return the same answer. Both count their work with an explicit **operation counter**: comparisons, cell updates, pointer moves, or misses of a simulated cache.
+
+The gap between them is **asserted** on those counters, never on wall-clock time, so the asserts hold on any machine. The counts are printed, so you see O(n&#94;2) against O(n log n) as real numbers.
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**Limits**: the group-split and Knuth optimisations are only valid for non-negative numbers, and the convex hull trick expects the heights in increasing order. SMAWK, which generalises the divide-and-conquer optimisation, is described in the file but not coded.
+
+**The optimisation toolbox** has twelve numbered sections in five files. A note such as "section 6" means that section, in whichever page holds it: <a href="/cookbook/p/algorithmic-optimization-toolbox">pairs, range adds, window max, meet in the middle</a> · <a href="/cookbook/p/algorithmic-optimization-toolbox-sqrt-and-mo">sqrt decomposition and Mo's algorithm</a> · <b>DP speed-ups</b> · <a href="/cookbook/p/algorithmic-optimization-toolbox-bitsets-memo-and-amortised">bitsets, memoisation and amortised costs</a> · <a href="/cookbook/p/algorithmic-optimization-toolbox-randomised-search-and-cache">randomised selection, A* and the cache</a>.
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://cp-algorithms.com/" target="_blank" rel="noreferrer">https://cp-algorithms.com/</a></li></ul>
+"""
+
+[[sources]]
+title = "cp-algorithms.com"
+url = "https://cp-algorithms.com/"

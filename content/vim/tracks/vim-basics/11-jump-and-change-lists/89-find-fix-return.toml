@@ -1,0 +1,111 @@
+id = "vim-basics/89"
+title = "Find it, fix it, come back"
+kind = "practice"
+new_keys = []
+why = """
+No new keys. Go and get what you need, then return without counting: `Ctrl-o` after a jump, `g;` or `` `. `` after
+an edit, `` `^ `` after typing, and a search offset to land next to the thing you searched for.
+"""
+
+[[rep]]
+goal = "Fill the empty description with the text after `anneal-cli: ` in the release message."
+start = """
+[package]
+name = "anneal-cli"
+description = ""
+
+[package.metadata.release]
+tag-message = "anneal-cli: run Vim tutor reps from your own Neovim"
+"""
+cursor = [3, 16]
+expect = """
+[package]
+name = "anneal-cli"
+description = "run Vim tutor reps from your own Neovim"
+
+[package.metadata.release]
+tag-message = "anneal-cli: run Vim tutor reps from your own Neovim"
+"""
+par = 'L fr yt" <C-o> P'
+
+[[rep]]
+goal = "Start the cursor at the centre of the board, from the comment below, instead of `TODO`."
+start = """
+let start = Point::new(TODO);
+// centre of the board: (BOARD_W / 2, BOARD_H / 2)
+"""
+cursor = [1, 24]
+expect = """
+let start = Point::new(BOARD_W / 2, BOARD_H / 2);
+// centre of the board: (BOARD_W / 2, BOARD_H / 2)
+"""
+par = "di( j yi( g; P"
+
+[[rep]]
+goal = "Comment out the line after each `TODO(remove)`, at its own indent."
+start = """
+export function setup(app: App) {
+    // TODO(remove)
+    app.use(legacyAuth());
+    app.use(logger());
+    if (process.env.CI) {
+        // TODO(remove)
+        app.disable("etag");
+    }
+    // TODO(remove)
+    patchFetch(globalThis);
+}
+"""
+cursor = [1, 1]
+expect = """
+export function setup(app: App) {
+    // TODO(remove)
+    // app.use(legacyAuth());
+    app.use(logger());
+    if (process.env.CI) {
+        // TODO(remove)
+        // app.disable("etag");
+    }
+    // TODO(remove)
+    // patchFetch(globalThis);
+}
+"""
+par = '/ "D/+" <CR> I "// " <Esc> n . n .'
+
+[[rep]]
+goal = "Select only the listed fields: type `, ` before the `)`, then copy the tuple from the comment after it."
+start = """
+# fields: ("id", "email", "created_at")
+rows = db.select("users")
+
+db.close()
+"""
+cursor = [2, 25]
+expect = """
+# fields: ("id", "email", "created_at")
+rows = db.select("users", ("id", "email", "created_at"))
+
+db.close()
+"""
+par = 'i ", " <Esc> k ya( `^ P'
+
+[[rep]]
+goal = "Write the default into the empty parentheses of the doc comment."
+start = """
+/// Waits at most DEFAULT_TIMEOUT ().
+pub async fn wait(ready: &Notify) -> bool {
+    timeout(DEFAULT_TIMEOUT, ready.notified()).await.is_ok()
+}
+
+const DEFAULT_TIMEOUT: Duration = Duration::from_secs(30);
+"""
+cursor = [1, 36]
+expect = """
+/// Waits at most DEFAULT_TIMEOUT (Duration::from_secs(30)).
+pub async fn wait(ready: &Notify) -> bool {
+    timeout(DEFAULT_TIMEOUT, ready.notified()).await.is_ok()
+}
+
+const DEFAULT_TIMEOUT: Duration = Duration::from_secs(30);
+"""
+par = "G b yt; <C-o> P"

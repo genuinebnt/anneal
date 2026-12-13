@@ -57,6 +57,8 @@ html[data-motion="reduce"] .hd-accp{animation:none}
 .hd-areas .hd-asep{width:1px;margin:7px 4px;background:var(--line2);flex:none}
 .hd-areas .hd-tro,.hd-dock .hd-tro{width:15px;height:15px;flex:none}
 @media (max-width:900px){.hd-dock a{min-width:0;flex:1}}
+/* six areas and Progress share a phone's width: the labels shrink with it and keep to one line */
+@media (max-width:480px){.hd-dock{padding-left:4px;padding-right:4px}.hd-dock a{padding:6px 1px;font-size:min(11px,2.45vw);white-space:nowrap}}
 /* Phones: the touch rule's min-width lets tabs shrink below their text, so they never shrink; the header's buttons keep their size and the
    word beside the logo gives way first */
 .hd-tabs a,.hd-tabs .hd-later{flex:none}

@@ -1,0 +1,140 @@
+id = "vim-power/31"
+title = "Repeat a substitute"
+kind = "learn"
+new_keys = ["&", "g&", ":&&"]
+guided = 3
+why = """
+`&` repeats the last `:s` on the cursor's line, so after one `:s/old/new/` you walk to each line that needs it and press `&`: `2j&` for every other line, `3j&` for every third, `}j&` for the first line of each block. In Neovim `&` keeps the flags, like `:&&`, which also takes a range (`:2,5&&`); plain `:s` repeats without them. `g&` repeats the substitute on every line with the same flags, and `:%s/-/_/` then `g&` changes the first two hyphens of every line. It uses the last search pattern, so press it before you search for anything else.
+"""
+
+[[rep]]
+goal = "Use `https` for the three `example.com` lines; the two `localhost` lines stay."
+start = """
+site: http://example.com
+dev: http://localhost:3000
+docs: http://example.com/docs
+api: http://example.com/api
+mock: http://localhost:4000
+"""
+cursor = [1, 1]
+expect = """
+site: https://example.com
+dev: http://localhost:3000
+docs: https://example.com/docs
+api: https://example.com/api
+mock: http://localhost:4000
+"""
+par = ': "s/http:/https:/" <CR> j j & j &'
+
+[[rep]]
+goal = "Turn the hyphens into spaces in the job names on lines 1, 2 and 4; line 3 stays."
+start = """
+build-all-targets
+test-all-targets
+deploy-staging-eu
+deploy-staging-us
+"""
+cursor = [1, 1]
+expect = """
+build all targets
+test all targets
+deploy-staging-eu
+deploy staging us
+"""
+par = ': "s/-/ /g" <CR> j & j j &'
+
+[[rep]]
+goal = "Mark every fourth row as checked: rows 1, 5 and 9."
+start = """
+- [ ] read the manifest
+- [ ] resolve the graph
+- [ ] fetch the sources
+- [ ] verify the hashes
+- [ ] unpack the archive
+- [ ] patch the build file
+- [ ] compile the crates
+- [ ] link the binary
+- [ ] run the unit tests
+- [ ] write the report
+- [ ] publish the notes
+- [ ] announce the release
+"""
+cursor = [1, 1]
+expect = """
+- [x] read the manifest
+- [ ] resolve the graph
+- [ ] fetch the sources
+- [ ] verify the hashes
+- [x] unpack the archive
+- [ ] patch the build file
+- [ ] compile the crates
+- [ ] link the binary
+- [x] run the unit tests
+- [ ] write the report
+- [ ] publish the notes
+- [ ] announce the release
+"""
+par = ": \"s/\\\\[ \\\\]/[x]/\" <CR> 4j & 4j &"
+
+[[rep]]
+goal = "Comment out the first line of each of the three blocks."
+start = """
+tmp = load(path)
+tmp = clean(tmp)
+store(tmp)
+
+rows = query(db)
+rows = trim(rows)
+show(rows)
+
+out = render(page)
+out = minify(out)
+write(out)
+"""
+cursor = [1, 1]
+expect = """
+# tmp = load(path)
+tmp = clean(tmp)
+store(tmp)
+
+# rows = query(db)
+rows = trim(rows)
+show(rows)
+
+# out = render(page)
+out = minify(out)
+write(out)
+"""
+par = ': "s/^/# /" <CR> 4j & 4j &'
+
+[[rep]]
+goal = "Write the date part of every name with underscores: its first two hyphens."
+start = """
+2026-01-09-standup-notes.md
+2026-01-12-design-review.md
+2026-02-03-retro-for-q1.md
+"""
+cursor = [1, 1]
+expect = """
+2026_01_09-standup-notes.md
+2026_01_12-design-review.md
+2026_02_03-retro-for-q1.md
+"""
+par = ': "%s/-/_/" <CR> g&'
+
+[[rep]]
+goal = "Turn the first two hyphens of every tag into dots: `v2-4-1-rc1` becomes `v2.4.1-rc1`."
+start = """
+v2-4-1-rc1
+v2-4-2
+v3-0-0-beta-2
+v3-1-0-rc1
+"""
+cursor = [1, 1]
+expect = """
+v2.4.1-rc1
+v2.4.2
+v3.0.0-beta-2
+v3.1.0-rc1
+"""
+par = ': "%s/-/./" <CR> g&'

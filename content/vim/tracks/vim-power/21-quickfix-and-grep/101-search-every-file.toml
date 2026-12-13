@@ -1,0 +1,299 @@
+id = "vim-power/101"
+title = "Search every file"
+kind = "learn"
+new_keys = [":vimgrep /pat/ **/*.rs", "]q", "[q"]
+guided = 2
+why = """
+`:vimgrep /pattern/ **/*.rs` searches every file the glob names, collects the matches in the quickfix list and jumps to the first one; `**` reaches into sub-folders and you can give several globs. `]q` goes to the next match, opening its file, and `[q` to the previous one; a count (`3]q`) goes that many matches on. The matches come file by file, in the order of the files, and a line counts once however often it matches.
+"""
+config_note = "In your LazyVim `]q` and `[q` step through Trouble's list while Trouble is open, and through the quickfix list otherwise."
+
+[[rep]]
+goal = "Find every use of `retry_limit` in the Rust sources and stop on the third match. Add `// check` at the end of the line you land on."
+start = """
+mod client;
+mod config;
+
+fn main() {
+    let cfg = config::load();
+    let client = client::Client::new(cfg);
+    client.run();
+}
+"""
+cursor = [1, 1]
+file = "src/main.rs"
+end_file = "src/config.rs"
+par = ': "vimgrep /retry_limit/ **/*.rs" <CR> ]q ]q A " // check" <Esc>'
+
+[rep.files]
+"src/client.rs" = """
+use crate::config::Config;
+
+pub struct Client {
+    cfg: Config,
+}
+
+impl Client {
+    pub fn new(cfg: Config) -> Self {
+        Client { cfg }
+    }
+
+    pub fn run(&self) {
+        for attempt in 0..self.cfg.retry_limit {
+            if self.send().is_ok() {
+                return;
+            }
+            eprintln!("attempt {attempt} of {}", self.cfg.retry_limit);
+        }
+    }
+
+    fn send(&self) -> Result<(), String> {
+        Ok(())
+    }
+}
+"""
+"src/config.rs" = """
+pub struct Config {
+    pub host: String,
+    pub retry_limit: u32,
+}
+
+pub fn load() -> Config {
+    Config { host: "localhost".into(), retry_limit: 3 }
+}
+"""
+
+[rep.expect_files]
+"src/config.rs" = """
+pub struct Config {
+    pub host: String,
+    pub retry_limit: u32, // check
+}
+
+pub fn load() -> Config {
+    Config { host: "localhost".into(), retry_limit: 3 }
+}
+"""
+
+[[rep]]
+goal = "Find the leftover `print(` calls in the Python files and go to the last one. Add `# check` at the end of the line you land on."
+start = """
+import sys
+
+from app.jobs import run_all
+
+
+def main(argv):
+    print("starting")
+    return run_all(argv[1:])
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
+"""
+cursor = [1, 1]
+file = "app/main.py"
+end_file = "tests/test_store.py"
+par = ': "vimgrep /print(/ **/*.py" <CR> 3]q A " # check" <Esc>'
+
+[rep.files]
+"app/jobs.py" = """
+def run_all(names):
+    results = []
+    for name in names:
+        print("running", name)
+        results.append(run(name))
+    return results
+"""
+"app/store.py" = """
+import json
+
+
+def save(path, data):
+    with open(path, "w") as f:
+        json.dump(data, f)
+    print("saved", path)
+"""
+"tests/test_store.py" = """
+from app.store import save
+
+
+def test_save(tmp_path):
+    save(tmp_path / "x.json", {"a": 1})
+    print(tmp_path)
+    assert (tmp_path / "x.json").exists()
+"""
+
+[rep.expect_files]
+"tests/test_store.py" = """
+from app.store import save
+
+
+def test_save(tmp_path):
+    save(tmp_path / "x.json", {"a": 1})
+    print(tmp_path) # check
+    assert (tmp_path / "x.json").exists()
+"""
+
+[[rep]]
+goal = "The list of `TODO` comments in the TypeScript files is on the last match. Go back two matches. Add `// check` at the end of the line you land on."
+start = """
+export type Line = { sku: string; qty: number };
+
+// TODO: validate quantity
+export function add(lines: Line[], sku: string): Line[] {
+    return [...lines, { sku, qty: 1 }];
+}
+
+export function total(lines: Line[]): number {
+    // TODO: use prices from the catalogue
+    return lines.reduce((n, l) => n + l.qty, 0);
+}
+"""
+cursor = [1, 1]
+file = "web/src/cart.ts"
+windows = ["vimgrep /TODO/ **/*.ts", "cnext", "cnext", "cnext"]
+expect = """
+export type Line = { sku: string; qty: number };
+
+// TODO: validate quantity // check
+export function add(lines: Line[], sku: string): Line[] {
+    return [...lines, { sku, qty: 1 }];
+}
+
+export function total(lines: Line[]): number {
+    // TODO: use prices from the catalogue
+    return lines.reduce((n, l) => n + l.qty, 0);
+}
+"""
+end_file = "web/src/cart.ts"
+par = '[q [q A " // check" <Esc>'
+
+[rep.files]
+"web/src/api.ts" = """
+export async function load(id: string) {
+    // TODO: retry on 503
+    const res = await fetch(`/api/cart/${id}`);
+    return res.json();
+}
+"""
+"web/src/store.ts" = """
+export const state = { open: false };
+// TODO: persist to localStorage
+export function toggle() {
+    state.open = !state.open;
+}
+"""
+
+[[rep]]
+goal = "Find every `DROP TABLE` in the migrations and stop on the third match. Add `-- check` at the end of the line you land on."
+start = """
+CREATE INDEX orders_by_customer ON orders (customer_id);
+ALTER TABLE orders ADD COLUMN note TEXT;
+"""
+cursor = [1, 1]
+file = "migrations/0007_orders_index.sql"
+end_file = "migrations/0009_cleanup.sql"
+par = ': "vimgrep /DROP TABLE/ migrations/*.sql" <CR> ]q ]q A " -- check" <Esc>'
+
+[rep.files]
+"migrations/0003_drop_legacy.sql" = """
+DROP TABLE legacy_users;
+DROP TABLE legacy_sessions;
+"""
+"migrations/0005_rename.sql" = """
+ALTER TABLE users RENAME TO accounts;
+"""
+"migrations/0009_cleanup.sql" = """
+DROP TABLE IF EXISTS tmp_import;
+-- DROP TABLE old_audit; kept for now
+"""
+
+[rep.expect_files]
+"migrations/0009_cleanup.sql" = """
+DROP TABLE IF EXISTS tmp_import; -- check
+-- DROP TABLE old_audit; kept for now
+"""
+
+[[rep]]
+goal = "Find where version `0.4.2` is written, in `Cargo.toml` and the Markdown docs, and stop on the last match. Add `<!-- check -->` at the end of the line you land on."
+start = """
+[package]
+name = "widget"
+version = "0.4.2"
+edition = "2021"
+
+[dependencies]
+serde = "1"
+"""
+cursor = [1, 1]
+file = "Cargo.toml"
+end_file = "docs/usage.md"
+par = ': "vimgrep /0.4.2/ Cargo.toml **/*.md" <CR> 2]q A " <!-- check -->" <Esc>'
+
+[rep.files]
+"docs/install.md" = """
+# Install
+
+    cargo add widget@0.4.2
+"""
+"docs/usage.md" = """
+# Usage
+
+Needs widget 0.4.2 or newer.
+Run `widget --help`.
+"""
+
+[rep.expect_files]
+"docs/usage.md" = """
+# Usage
+
+Needs widget 0.4.2 or newer. <!-- check -->
+Run `widget --help`.
+"""
+
+[[rep]]
+goal = "Find the scripts that call `curl` and stop on the third match. Add `# check` at the end of the line you land on."
+start = """
+#!/usr/bin/env bash
+set -euo pipefail
+
+build() {
+    cargo build --release
+}
+
+health() {
+    curl -fsS "$HOST/health"
+}
+"""
+cursor = [1, 1]
+file = "scripts/deploy.sh"
+end_file = "scripts/notify.sh"
+par = ': "vimgrep /curl / **/*.sh" <CR> ]q ]q A " # check" <Esc>'
+
+[rep.files]
+"scripts/backup.sh" = """
+#!/usr/bin/env bash
+set -eu
+
+curl -o db.sql "$HOST/dump"
+gzip db.sql
+"""
+"scripts/notify.sh" = """
+#!/usr/bin/env bash
+set -eu
+
+msg="$1"
+curl -X POST -d "$msg" "$HOOK"
+echo "sent: $msg"
+"""
+
+[rep.expect_files]
+"scripts/notify.sh" = """
+#!/usr/bin/env bash
+set -eu
+
+msg="$1"
+curl -X POST -d "$msg" "$HOOK" # check
+echo "sent: $msg"
+"""

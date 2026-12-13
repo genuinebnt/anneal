@@ -1,0 +1,116 @@
+id = "vim-power/16"
+title = "Flip case with an operator"
+kind = "learn"
+requires = ["vim-basics/56"]
+new_keys = ["g~", "g~~"]
+guided = 2
+why = """
+`g~` is the third case operator, after `gU` and `gu`: it flips every letter in what it covers, so it undoes a Caps Lock slip
+whichever way the case went. `g~iw` flips a word, `g~$` the rest of the line, `g~ip` a paragraph, and `g~~` (or `g~g~`) the
+line; put a count in front to take more lines (`3g~~`). The one-character `~` stays for single letters; with a count it flips
+that many and stops at the end of the line.
+"""
+
+[[rep]]
+goal = "Caps Lock caught a word in the comment: fix its case."
+start = """
+# Retry the request when the tIMEOUT is hit.
+retries = 3
+backoff = 2
+"""
+cursor = [1, 31]
+expect = """
+# Retry the request when the Timeout is hit.
+retries = 3
+backoff = 2
+"""
+par = 'g~iw'
+
+[[rep]]
+goal = "Caps Lock was on for this doc comment: fix the line."
+start = """
+/// nOTE: THE POOL IS EMPTY UNTIL THE FIRST CONNECTION.
+pub struct Pool {
+    conns: Vec<Conn>,
+}
+"""
+cursor = [1, 5]
+expect = """
+/// Note: the pool is empty until the first connection.
+pub struct Pool {
+    conns: Vec<Conn>,
+}
+"""
+par = 'g~~'
+
+[[rep]]
+goal = "The message came out wrong from the colon on: fix the rest of the line."
+start = """
+def check(cfg):
+    if "key" not in cfg:
+        raise ValueError("config: mISSING KEY")
+"""
+cursor = [3, 35]
+expect = """
+def check(cfg):
+    if "key" not in cfg:
+        raise ValueError("config: Missing key")
+"""
+par = 'g~$'
+
+[[rep]]
+goal = "Caps Lock was on for this paragraph: fix all three lines."
+start = """
+## Install
+
+rUN THE INSTALLER FIRST.
+iT TAKES ABOUT A MINUTE.
+tHEN RESTART THE SHELL.
+
+## Usage
+"""
+cursor = [3, 1]
+expect = """
+## Install
+
+Run the installer first.
+It takes about a minute.
+Then restart the shell.
+
+## Usage
+"""
+par = 'g~ip'
+
+[[rep]]
+goal = "Fix the first three items; the fourth is right."
+start = """
+- fIX THE CACHE KEY
+- aDD A RETRY TEST
+- dROP THE OLD FLAG
+- Update the docs
+"""
+cursor = [1, 3]
+expect = """
+- Fix the cache key
+- Add a retry test
+- Drop the old flag
+- Update the docs
+"""
+par = '3g~~'
+
+[[rep]]
+goal = "Local variables are lower case: fix the name."
+start = """
+fn connect(addr: &str) -> Conn {
+    let READ_TIMEOUT = Duration::from_secs(5);
+    Conn::open(addr, READ_TIMEOUT)
+}
+"""
+cursor = [2, 9]
+expect = """
+fn connect(addr: &str) -> Conn {
+    let read_timeout = Duration::from_secs(5);
+    Conn::open(addr, READ_TIMEOUT)
+}
+"""
+par = 'g~iw'

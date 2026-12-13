@@ -1,0 +1,393 @@
+title = "Atomics: what each ordering costs, futex locks, ABA, seqlocks and SPSC rings"
+module = "Performance and systems"
+module_order = 7
+chapter = "Measuring and CPU performance"
+chapter_order = 1
+order = 326
+kind = "lesson"
+level = "advanced"
+code = ["crates/cb-atomics-lab/src/lib.rs", "crates/cb-atomics-lab/src/main.rs", "crates/cb-atomics-lab/README.md", "crates/cb-atomics-lab/Cargo.toml", "crates/cb-atomics-lab/src/litmus.rs", "crates/cb-atomics-lab/src/cost.rs", "crates/cb-atomics-lab/src/futex.rs", "crates/cb-atomics-lab/src/tagged.rs", "crates/cb-atomics-lab/src/seqlock.rs", "crates/cb-atomics-lab/src/spsc.rs", "crates/cb-atomics-lab/asm/orderings.rs", "crates/cb-atomics-lab/tests/asm_orderings.rs"]
+lede = "What each memory ordering means, what it compiles to on x86-64 and AArch64, what it costs alone and under contention, and four structures built on it: a futex mutex, a tagged stack, a seqlock and a ring."
+summary = """
+An atomic operation has two prices. Alone, it costs a fence: 6.5 ns for a locked instruction against 0.3 ns for a load. Under contention it costs a cache line moving between cores: four threads on one counter ran 15 times slower than four on their own. The lesson runs litmus tests and reads the assembly of each ordering on two architectures. It then builds a futex mutex, a tagged stack, a seqlock and an SPSC ring, each with an oracle.
+"""
+
+[[sections]]
+heading = "What does an ordering promise?"
+body = """
+An atomic operation is indivisible: no thread sees half of it. An ordering says something different. It says which *other* memory operations a thread may see before or after it.
+
+Without an ordering, each core is free to execute loads and stores in any order that preserves its own results. Stores wait in a buffer before they reach the cache, and loads run ahead of them. Compilers reorder too. `Relaxed` asks for atomicity and nothing more.
+
+| Ordering | What it adds |
+| --- | --- |
+| `Relaxed` | Atomicity only. No ordering with other memory |
+| `Release` (store) | Everything this thread wrote before the store is visible to a thread that sees the stored value |
+| `Acquire` (load) | Everything the other thread wrote before its `Release` is visible after this load |
+| `AcqRel` | Both, for a read-modify-write |
+| `SeqCst` | Also one global order of all `SeqCst` operations, which every thread agrees on |
+
+The pair that matters most is `Release` and `Acquire`. A producer writes data, then does a `Release` store of a flag. A consumer does an `Acquire` load of the flag, sees it set, and may read the data. The pair forms a bridge: writes before the release cross it.
+
+This lesson tests those promises with threads, reads the instructions they compile to, and measures what they cost. The instruments are those of [Measure first](/cookbook/p/cb-perf-measure), and the store buffer is introduced in [Microarchitecture](/cookbook/p/cb-microarch-lab).
+"""
+
+[[sections]]
+heading = "How do you see an ordering at work? Litmus tests"
+body = """
+A litmus test is a tiny program with one interesting outcome. If the outcome appears, the machine allowed it.
+
+**Store buffering.** Thread 1 stores `x = 1` and then loads `y`. Thread 2 stores `y = 1` and then loads `x`. Both loads returning 0 means each load ran before the other thread's store was visible. In a sequentially consistent world one store must come first, so one load sees 1. The outcome is forbidden only by `SeqCst`.
+
+```walkthrough
+file = "crates/cb-atomics-lab/src/litmus.rs"
+[[step]]
+title = "A fresh pair of cells per round"
+lines = "26-32"
+text = "Each round gets its own cells, each on its own cache line, so rounds do not interfere and the two operations race closely."
+[[step]]
+title = "A barrier before every round"
+lines = "34-39"
+text = "Both threads arrive at a counter and spin until the other is there. Without it the threads drift apart and never race."
+[[step]]
+title = "The test itself"
+lines = "42-63"
+text = "Store, optional fence, load. The loaded values are kept and counted after the threads finish."
+```
+
+Per 200,000 rounds, five runs each:
+
+| Stores and loads | Rounds with both loads 0 |
+| --- | --- |
+| `Relaxed`, `Relaxed` | 5,600 to 49,700 |
+| `Release` store, `Acquire` load | 13,000 to 50,500 |
+| `SeqCst`, `SeqCst` | 0 in all five |
+| `Relaxed`, then `fence(SeqCst)`, then load | 0 in all five |
+
+`Release` and `Acquire` do not help, because they order a thread's *earlier* operations against its store and its *later* operations against its load, and here the load comes after the store. Only a full barrier between a store and a later load stops it. A `SeqCst` store is one, and so is a `SeqCst` fence between relaxed operations.
+
+The count is a timing result, not a constant. It swings by 10x between runs with the alignment of the two threads, and the rule is only that it is allowed, and that `SeqCst` makes it zero.
+
+**Message passing.** The producer writes data, then a flag. The consumer reads the flag, then the data. Seeing the flag set with the data missing is the bad outcome. `Release` on the flag store and `Acquire` on the flag load forbid it. With `Relaxed` the language allows it.
+
+On this machine it showed 0 in 1,000,000 rounds for both. x86-64 never reorders two stores with each other or two loads with each other, so the hardware supplies what `Release` and `Acquire` ask for. A test that passes on x86 with `Relaxed` is not evidence the code is correct. On AArch64 the same test can fail. That is the reason to run this lesson's code on an M4.
+"""
+
+[[sections]]
+heading = "What does each ordering compile to?"
+body = """
+The cost of an ordering is the instruction the compiler emits for it. `asm/orderings.rs` has one function per operation and ordering. `tests/asm_orderings.rs` compiles it for both architectures and checks the instruction.
+
+| Operation | x86-64 | AArch64 |
+| --- | --- | --- |
+| load `Relaxed` | `mov` | `ldr` |
+| load `Acquire` | `mov` | `ldar` |
+| load `SeqCst` | `mov` | `ldar` |
+| store `Relaxed` | `mov` | `str` |
+| store `Release` | `mov` | `stlr` |
+| store `SeqCst` | `xchg` | `stlr` |
+| `fetch_add`, any ordering | `lock xadd` | `ldadd` call, or `ldaddal` with LSE |
+| compare-exchange | `lock cmpxchg` | `cas` call, or `casal` with LSE |
+| fence `Acquire` | nothing | `dmb ishld` |
+| fence `SeqCst` | `lock or` | `dmb ish` |
+
+Three facts follow.
+
+First, on x86-64 only two things are expensive: a `SeqCst` store, which is an exchange that drains the store buffer, and a read-modify-write, which is a locked instruction. Loads and `Release` stores are plain moves. The architecture already provides what they promise.
+
+Second, on x86-64 a `Relaxed` `fetch_add` and a `SeqCst` one are the same instruction. Choosing `Relaxed` there saves nothing in this one place, and on AArch64 it saves a barrier. Portable code should state the weakest ordering that is correct and let each target pay what it must.
+
+Third, AArch64 has a different instruction for every ordering. Without the Large System Extensions (LSE) the compiler calls a helper whose name carries the ordering, for example `__aarch64_ldadd8_acq_rel`. With `-C target-feature=+lse` it emits one instruction with the ordering built in: `ldaddal` for `AcqRel`, `casal` for `SeqCst` compare-exchange. The M4 has LSE, so a native build uses the single instruction.
+
+The `SeqCst` fence on x86-64 compiles to `lock or $0, -64(%rsp)`: a locked no-op on the stack. It does what `mfence` does at lower cost, because any locked instruction drains the store buffer.
+"""
+
+[[sections]]
+heading = "What does an atomic operation cost on one core?"
+body = """
+Each operation ran 1,000 times in a loop, one thread, one address.
+
+| Operation | ns |
+| --- | --- |
+| plain store | 0.52 |
+| load `Relaxed`, `Acquire`, `SeqCst` | 0.27, 0.44, 0.38 |
+| store `Relaxed`, `Release` | 0.53, 0.53 |
+| store `SeqCst` | 6.79 |
+| `fetch_add` `Relaxed`, `SeqCst` | 6.45, 6.64 |
+| `swap` `SeqCst` | 7.57 |
+| compare-exchange, succeeding | 8.11 |
+| fence `Acquire` | 0.15 |
+| fence `SeqCst` | 6.67 |
+
+The table has two groups, 0.1 to 0.5 ns and 6.5 to 8 ns, and nothing between. The cheap group is what x86-64 gets for free. The expensive group is every instruction that must drain the store buffer: all of them take about 20 cycles at the 3.8 GHz this VM calibrated to.
+
+Two consequences matter in practice. A `Release` store is free on x86, so a producer's hot path can publish without cost. A `SeqCst` store is 13 times dearer than that, so `SeqCst` everywhere, the safe default, costs a locked instruction on every store.
+
+The loads in the table are one cycle because the value is in the L1 cache and no other core writes it. A load of a line another core keeps writing misses the cache. The next section is that case.
+"""
+
+[[sections]]
+heading = "What happens when threads share the atomic?"
+body = """
+One counter, incremented a million times per thread, four ways. The number is wall time per operation per thread.
+
+| Threads | Shared `fetch_add` | Shared CAS loop | Padded shards | Adjacent shards |
+| --- | --- | --- | --- | --- |
+| 1 | 5.0 | 9.0 | 4.8 | 4.8 |
+| 2 | 46 | 114 | 5.4 | 56 |
+| 4 | 100 | 267 | 6.5 | 119 |
+
+One thread costs 5 ns whatever the layout. At four threads the shared counter costs 100 ns and a counter on its own line costs 6.5. Every increment of the shared one needs the cache line in the modified state, so the line travels between cores, and each trip costs tens of nanoseconds. The work is serialized by the line, and adding threads adds waiting.
+
+The CAS loop is worse for a second reason: it can fail. A compare-exchange fails when another core changed the value between the load and the swap, and then the thread loops. At four threads there were 0.36 failed attempts per success, and each attempt moves the line too. `fetch_add` cannot fail, so it never retries. Use `fetch_add` for a counter and keep CAS for updates that depend on the old value.
+
+The padded shards are the fix: each thread increments its own line, and a reader sums them when it needs the total. The adjacent shards show why padding is part of the fix. Eight counters in one cache line are separate variables but one line, and four threads run at 119 ns, as slow as sharing one counter. This is false sharing, measured in full in [The memory hierarchy](/cookbook/p/cb-memory-hierarchy).
+
+The ordering did not matter here: all of the shared variants use `Relaxed`, and on x86 `SeqCst` would be the same instruction. The line is the cost, not the fence.
+"""
+
+[[sections]]
+heading = "How does a mutex sleep? Futexes"
+body = """
+A spin lock wastes a core while it waits. A lock that sleeps needs the kernel. The Linux `futex` call is the smallest way to ask: a 32-bit word in user space, a *wait* that sleeps if the word still holds a value, and a *wake* that rouses sleepers. The kernel is entered only to sleep or to wake.
+
+The mutex has three states in one word: 0 unlocked, 1 locked with no waiters, 2 locked with possible waiters.
+
+```walkthrough
+file = "crates/cb-atomics-lab/src/futex.rs"
+[[step]]
+title = "Lock: one compare-exchange"
+lines = "94-99"
+text = "If the word is 0 the lock is taken with one locked instruction and no system call. Otherwise the slow path runs."
+[[step]]
+title = "Slow path: mark it contended, then sleep"
+lines = "101-111"
+text = "swap(2) says there is a waiter. If the old value was 0 the lock was free and is now ours. Otherwise sleep until the word is no longer 2."
+[[step]]
+title = "Unlock: wake only if someone may sleep"
+lines = "113-118"
+text = "swap(0) releases the lock. Only if the old value was 2 is there a call to the kernel."
+```
+
+The word is compared in the kernel against the value the caller expected, which closes the race between "I decided to sleep" and "the holder released it". If the word changed, the kernel returns at once.
+
+The condition variable is a sequence number. `wait` reads it, unlocks the mutex, and sleeps only if the number is unchanged. `notify` bumps the number and wakes. A notification that lands between the unlock and the sleep changes the number, so the kernel does not sleep and the wake-up is not lost.
+
+Four tests check the pieces. Four threads incrementing under the lock reach exactly 800,000. An uncontended lock makes no system calls. A held lock makes a waiter sleep, and the release wakes it. A producer and consumer hand 20,000 values across a condvar pair without losing one.
+
+| Threads | `std::sync::Mutex` | Futex mutex | Spin lock | Futex waits, wakes |
+| --- | --- | --- | --- | --- |
+| 1 | 11.7 ns | 11.6 | 7.0 | 0, 0 |
+| 2 | 170 | 123 | 105 | 57,061 and 113,187 |
+| 4 | 627 | 210 | 713 | 80,630 and 140,423 |
+
+With one thread the futex mutex makes no system calls in 500,000 locks. Under contention it makes one wait for roughly each of 6 to 16 operations, and more wakes than waits, because state 2 means a wake call even when nobody is asleep. A mutex that wakes unconditionally on unlock would call the kernel on every release.
+
+The spin lock wins at two threads, where the wait is short, and loses at four, where a spinner burns a core the lock holder may need. The 4-thread row of `std` is slower than the futex mutex here; the figures come from a shared VM with four vCPUs, so do not read it as a ranking of the two. Read it as: all three are within an order of magnitude, and all three are far above the 5 ns of an uncontended atomic.
+
+A sleep costs more than any of these numbers. The condvar ping-pong, 40,000 hand-offs between two threads, took 12.7 µs each: two context switches. Sleeping is for waits longer than that.
+"""
+
+[[sections]]
+heading = "What is the ABA problem, and how does a tag fix it?"
+body = """
+A lock-free stack pops by reading the head `A` and its next `B`, then swapping the head from `A` to `B`. The swap checks that the head is *still `A`*. It does not check that nothing happened.
+
+Take the stack A, B, C. Thread 1 reads head A and next B, then stops. Thread 2 pops A, pops B, and pushes A back. The stack is now A, C. Thread 1 resumes. The head is A, so its swap succeeds, and the head becomes B: a node thread 2 already took. C is now unreachable. That is ABA.
+
+`aba_scenario` runs exactly that interleaving in fixed order, by splitting a pop into `pop_begin` and `pop_commit`.
+
+| Head | Stale swap | Stack afterwards |
+| --- | --- | --- |
+| Index only | Succeeds | B, C: A is lost and B is back |
+| Index and tag | Fails | A, C: intact |
+
+The tag is a counter in the high 32 bits of the head word, next to the node index in the low 32. Every successful change increments it. A head that went A, other, A is `(tag 0, A)` before and `(tag 2, A)` after, so the stale swap compares unequal and fails, and the thread retries from a fresh read.
+
+The scripted case proves the mechanism. A stress test shows it matters. Sixty-four nodes circulate between two stacks while four threads move them, and afterwards every node must be in exactly one stack.
+
+| Head | Runs that lost or duplicated a node |
+| --- | --- |
+| Index only | 10 of 10 |
+| Index and tag | 0 of 10 |
+
+The untagged version failed in every run, which a test that never fails would not have shown. The cost of the tag is half the word: 32 bits of index, 32 of counter. A 32-bit counter wraps after four billion changes, and a thread would have to be stopped for that long between its read and its swap for a wrap to matter. On 128-bit compare-exchange hardware the counter can be wider.
+
+The tag is one of three cures. Hazard pointers and epochs, in [Epoch and hazard-pointer reclamation](/cookbook/p/epoch-hazard-pointer-reclamation), delay freeing a node until no thread can still hold it. They are needed when nodes are freed to the allocator. This stack never frees: its nodes live in an array, so the tag is enough.
+"""
+
+[[sections]]
+heading = "How do readers avoid writing? The seqlock"
+body = """
+A reader-writer lock makes every reader write: it increments a reader count, and the line holding it moves between cores. A seqlock gives readers no writes at all. The writer makes a counter odd, writes the data, makes the counter even. A reader reads the counter, reads the data, reads the counter again, and keeps the data only if both reads match and are even. Otherwise a write overlapped, and it retries.
+
+```walkthrough
+file = "crates/cb-atomics-lab/src/seqlock.rs"
+[[step]]
+title = "Write: odd, fence, data, even"
+lines = "28-40"
+text = "The Release fence keeps the data stores from moving above the odd counter. The final Release store makes the data visible before the counter says it is stable."
+[[step]]
+title = "Read: check before and after"
+lines = "42-58"
+text = "The Acquire fence keeps the data loads from moving below the second counter read. A mismatch or an odd value means retry."
+```
+
+The data is stored as atomic words with `Relaxed` accesses. A plain read that races with a write is undefined behaviour in Rust, even when the result is discarded. Atomic words make a torn read well-defined, and the counter makes it detectable.
+
+A stress test runs one writer storing `[i; 8]` and three readers for 500 ms. A torn read is one whose words are not all equal.
+
+| Read | Reads | Torn |
+| --- | --- | --- |
+| Checked | 51 million | 0 |
+| Unchecked | 207 million | 17 million |
+
+The unchecked read shows what the counter prevents: about one read in twelve was torn. The checked read paid 2.9 million retries to get none.
+
+With a writer that stores every 20 µs, three readers cost this much per read.
+
+| Lock | ns per read |
+| --- | --- |
+| Seqlock | 0.6 |
+| `RwLock` | 348 |
+| `Mutex` | 291 |
+
+The gap is the line. The seqlock reader only reads, so every core keeps the line in its cache until the writer changes it. The locks write on every read. The table favours the seqlock, because the writer is rare. Under a continuous writer the readers retry and the advantage shrinks.
+
+Use a seqlock for small data that is read often and written rarely: a clock, a configuration snapshot, a statistics block. Do not use it for data with pointers, because a reader can follow a pointer the writer is freeing before the check catches the overlap.
+"""
+
+[[sections]]
+heading = "How do two threads pass items? The SPSC ring"
+body = """
+One thread produces and one consumes. The producer owns `tail` and the consumer owns `head`. The producer must read `head` to know the ring is not full. The consumer must read `tail` to know it is not empty. Each of those reads pulls in a line the other core keeps writing.
+
+Three layouts of the same ring:
+
+| Layout | What it does |
+| --- | --- |
+| Adjacent | `head` and `tail` share a cache line |
+| Padded | Each index has a line of its own |
+| Cached | Padded, and each side keeps a private copy of the other's index, refreshed only when the ring looks full or empty |
+
+The cached version reads the other side's index once per ring's worth of items. A 1,024-slot ring means once per 1,024 pushes. Each side runs against its own copy, which no one else writes.
+
+```walkthrough
+file = "crates/cb-atomics-lab/src/spsc.rs"
+[[step]]
+title = "Push: check the cached head first"
+lines = "70-88"
+text = "Only when the ring looks full does the producer reload the real head, with Acquire. The slot is written, then the tail is published with Release."
+[[step]]
+title = "Pop: the mirror image"
+lines = "92-110"
+text = "Only when the ring looks empty does the consumer reload the real tail."
+```
+
+Five million items through a 1,024-slot ring, three runs:
+
+| Layout | ns per item |
+| --- | --- |
+| Adjacent | 11, 29, 38 |
+| Padded | 17, 24, 34 |
+| Cached | 8, 11, 14 |
+
+The cached layout was fastest in every run, by 2 to 3 times. Padding alone did not reliably beat the adjacent layout: the ranges overlap, and the VM's noise is larger than that effect. Report both ranges and conclude the little the data supports: caching the other side's index is what works.
+
+Every run checks the oracle. The consumer asserts that item `n` is exactly `n`, so a lost, repeated or reordered item fails the run. The test `indices_pass_the_wrap_point` pushes and pops 10,000 items through a 2-slot ring so the indices wrap many times.
+
+The orderings are the minimum. The producer's `Release` store of `tail` pairs with the consumer's `Acquire` load of it, so the item written before the store is visible after the load. The same pair runs the other way for `head`, so the consumer finishes reading a slot before the producer reuses it.
+"""
+
+[[sections]]
+heading = "When does this go wrong?"
+body = """
+| Symptom | Cause | What to do |
+| --- | --- | --- |
+| A test passes on x86 and fails on ARM | `Relaxed` where `Acquire` or `Release` was needed; x86 hides it | Run the litmus tests on an ARM machine, or under `loom` |
+| A `SeqCst` store is slow in a hot loop | It is an `xchg` on x86 and a full barrier elsewhere | Use `Release` unless a store-then-load order is needed |
+| A shared counter does not scale | One cache line bounces between cores | Shard it, pad the shards, sum on read |
+| Eight counters in an array scale no better | They share a line | `#[repr(align(64))]` each one |
+| A CAS loop spins | Many threads change the same word | Use `fetch_add`, or shard |
+| A lock-free stack loses nodes | ABA: the head returned to a value after a change | Tag the head, or defer reuse with hazard pointers or epochs |
+| A mutex makes a system call on every release | It wakes unconditionally | Wake only from the contended state |
+| A condvar loses a wake-up | The sleep did not re-check the counter | Sleep only if the sequence number is unchanged |
+| A seqlock reader returns garbage | Data holds pointers, or a plain read raced | Use words, and a checked read |
+| A ring is slow for a reason a profile does not show | Index cache lines bounce | Cache the other side's index |
+
+The tests behind this table share one rule: each has an oracle that can fail. A sum, a sequence, a count of nodes, a torn-read counter. A concurrency test that cannot fail on a broken structure has proved nothing.
+"""
+
+[[sections]]
+heading = "What to try next"
+body = """
+1. Run the litmus tests on an M4 and a Windows machine. Message passing with `Relaxed` should show the bad outcome on the M4.
+2. Compile `asm/orderings.rs` for `apple-m4` with and without LSE, and read the two `fetch_add` outputs.
+3. Add a third counter variant that updates a thread-local count and flushes to the shared one every 1,000 operations. Where does it sit in the contention table?
+4. Replace `Ordering::SeqCst` with `AcqRel` or `Release` in the stack, find the weakest that passes the circulate test on x86, and then argue why it is wrong on ARM. Run it under `loom`.
+5. Make the futex mutex spin briefly before it sleeps, as `parking_lot` does, and rerun the lock table at 2 threads.
+6. Write a multi-producer version of the ring and see which of its three layouts survives.
+7. Build the hazard-pointer variant of the stack, let it free nodes, and run the stress test under Miri.
+"""
+
+[[connections]]
+kind = "before"
+title = "Atomics, and what `Ordering` actually buys you"
+link = "/cookbook/p/atomics-ordering"
+why = "The first treatment of orderings, before the hardware."
+
+[[connections]]
+kind = "before"
+title = "The memory hierarchy: caches, pages, huge pages and sharing"
+link = "/cookbook/p/cb-memory-hierarchy"
+why = "False sharing and the cost of a line that moves between cores."
+
+[[connections]]
+kind = "before"
+title = "Measure first: benchmarks, profiles and counters"
+link = "/cookbook/p/cb-perf-measure"
+why = "The harness behind the one-thread table."
+
+[[connections]]
+kind = "returns"
+title = "Memory-ordering litmus tests with real threads"
+link = "/cookbook/p/memory-ordering-litmus"
+why = "The test-suite view of the same experiments."
+
+[[connections]]
+kind = "returns"
+title = "Lockfree stack aba"
+link = "/cookbook/p/lockfree-stack-aba"
+why = "ABA with hazard pointers and epochs."
+
+[[connections]]
+kind = "returns"
+title = "Seqlock and priority inversion"
+link = "/cookbook/p/seqlock-and-priority-inversion"
+why = "Seqlocks next to the priority-inversion problem."
+
+[[connections]]
+kind = "returns"
+title = "Spsc ring buffer"
+link = "/cookbook/p/spsc-ring-buffer"
+why = "The single-file ring."
+
+[[sources]]
+title = "Rust Atomics and Locks (Mara Bos)"
+url = "https://marabos.nl/atomics/"
+note = "Orderings, fences, futexes, locks and a lock-free queue. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "Futexes Are Tricky (Ulrich Drepper)"
+url = "https://www.akkadia.org/drepper/futex.pdf"
+note = "The three-state mutex this lesson uses. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "The Linux kernel memory model"
+url = "https://www.kernel.org/doc/Documentation/memory-barriers.txt"
+note = "Barriers and ordering on real architectures. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "Arm Architecture Reference Manual: load-acquire, store-release and the LSE atomics"
+url = "https://developer.arm.com/documentation/ddi0487/latest"
+note = "`ldar`, `stlr`, `ldaddal`, `casal`. Not opened from the environment that wrote this page."

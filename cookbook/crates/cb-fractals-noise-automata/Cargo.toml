@@ -1,0 +1,17 @@
+[package]
+name = "cb-fractals-noise-automata"
+version = "0.1.0"
+edition = "2024"
+description = "Generative graphics: Mandelbrot and Julia with smooth colouring, Perlin, value, fBm and Worley noise, L-systems, Life, elementary automata, Gray-Scott and marching squares, checked by their invariants and drawn as one PNG mosaic (std only)."
+publish = false
+
+[lib]
+name = "fractals_noise_automata"
+
+# This crate was split from the single example file examples/graphics/fractals_noise_automata.rs. The cookbook's tools
+# (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's address
+# stay the same.
+[package.metadata.cookbook]
+example = "fractals_noise_automata"
+chapter = "graphics"
+study_keep = ["src/demo.rs"]   # the binary draws the mosaic from the checks' results: --blank keeps it

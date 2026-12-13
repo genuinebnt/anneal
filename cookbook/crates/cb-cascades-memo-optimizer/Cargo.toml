@@ -1,0 +1,15 @@
+[package]
+name = "cb-cascades-memo-optimizer"
+version = "0.1.0"
+edition = "2024"
+description = "A Cascades-style top-down optimiser: memo of groups, transformation and implementation rules, a sort enforcer and branch-and-bound, checked against a brute force over every bushy tree and by executing the plans (std only)."
+publish = false
+
+[lib]
+name = "cascades_memo_optimizer"
+
+# This crate was split from the single example file examples/database/cascades_memo_optimizer.rs. The cookbook's tools
+# list it under that name and chapter, so links and the page's address stay the same.
+[package.metadata.cookbook]
+example = "cascades_memo_optimizer"
+chapter = "database"

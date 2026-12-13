@@ -1,0 +1,52 @@
+title = "Bitset subset sum, memoisation and amortised analysis"
+module = "Data structures and algorithms"
+module_order = 5
+chapter = "Sorting, strings, bits and theory"
+chapter_order = 6
+order = 257
+kind = "recipe"
+lede = "Sixty-four DP cells per word, recursion against memoisation and one-row tabulation, and the amortised bounds of a two-stack queue, a doubling array and union-find."
+level = "advanced"
+code = ["examples/algorithms/algorithmic_optimization_toolbox_bitsets_memo_and_amortised.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+Three everyday speed-ups. Pack a boolean DP into machine words, so one shift and one OR advance 64 cells. Stop a recursion from solving the same subproblem twice. And prove that an operation that is sometimes slow is cheap on average.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>subset-sum and partition checks with shift-or bitsets</li><li>knapsack DPs with one rolling row</li><li>queues built from two stacks</li><li>growable arrays</li><li>union-find in graph and clustering code</li></ul>
+"""
+
+[[sections]]
+heading = "What it is"
+body = """
+Sections 7 to 9 of the toolbox.
+
+- **Section 7**: subset-sum reachability as a bitset, against one bool per cell.
+- **Section 8**: the 0/1 knapsack by plain recursion, by memoisation, and by tabulation with the table compressed to one row.
+- **Section 9**: a queue made of two stacks (each element moves once), a doubling array (fewer than 2n copies in total), and union-find with and without path compression on an adversarial path.
+
+Every section is a pair: a naive version and an optimised one. Both run on the same seeded random inputs and must return the same answer. Both count their work with an explicit **operation counter**: comparisons, cell updates, pointer moves, or misses of a simulated cache.
+
+The gap between them is **asserted** on those counters, never on wall-clock time, so the asserts hold on any machine. The counts are printed, so you see O(n&#94;2) against O(n log n) as real numbers.
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The optimisation toolbox** has twelve numbered sections in five files. A note such as "section 6" means that section, in whichever page holds it: <a href="/cookbook/p/algorithmic-optimization-toolbox">pairs, range adds, window max, meet in the middle</a> · <a href="/cookbook/p/algorithmic-optimization-toolbox-sqrt-and-mo">sqrt decomposition and Mo's algorithm</a> · <a href="/cookbook/p/algorithmic-optimization-toolbox-dp-speedups">DP speed-ups</a> · <b>bitsets, memoisation and amortised costs</b> · <a href="/cookbook/p/algorithmic-optimization-toolbox-randomised-search-and-cache">randomised selection, A* and the cache</a>.
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://en.wikipedia.org/wiki/Amortized_analysis" target="_blank" rel="noreferrer">https://en.wikipedia.org/wiki/Amortized_analysis</a></li></ul>
+"""
+
+[[sources]]
+title = "en.wikipedia.org/wiki/Amortized_analysis"
+url = "https://en.wikipedia.org/wiki/Amortized_analysis"

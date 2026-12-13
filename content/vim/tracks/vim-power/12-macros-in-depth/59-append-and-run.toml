@@ -1,0 +1,157 @@
+id = "vim-power/59"
+title = "Append to a macro, run text as commands"
+kind = "learn"
+new_keys = ["qA", ":@a"]
+guided = 2
+why = """
+`qA` records more keys onto the end of register `a` instead of starting over, so a macro you loaded from a line can be extended: run what you have on one line, then `qA`, type the extra steps, `q`, and replay the lot. `:@a` runs the register as an Ex command, so a `:s` or `:g` line written in the buffer can be yanked, deleted (so it cannot match itself) and run.
+"""
+
+[[rep]]
+goal = "Line 1 is a macro that turns `=` into `:`. Run it on every line below, and also end each line with a comma."
+start = """
+0f=r:
+retries = 3
+timeout = 30
+workers = 4
+max_conn = 200
+log_level = info
+cache_ttl = 3600
+"""
+cursor = [1, 1]
+expect = """
+0f=r:
+retries : 3,
+timeout : 30,
+workers : 4,
+max_conn : 200,
+log_level : info,
+cache_ttl : 3600,
+"""
+par = '\"ay$ j @a qA A "," <Esc> j q 20@a'
+
+[[rep]]
+goal = "Line 1 is a macro that capitalises the first letter. Run it on every line below, and also end each line with a full stop."
+start = """
+^~
+fix the column on G
+add the jungle levels
+stop at the last line
+explain par in the docs
+keep the diff small
+bump the wasm build
+"""
+cursor = [1, 1]
+expect = """
+^~
+Fix the column on G.
+Add the jungle levels.
+Stop at the last line.
+Explain par in the docs.
+Keep the diff small.
+Bump the wasm build.
+"""
+par = '\"ay$ j @a qA A "." <Esc> j q 20@a'
+
+[[rep]]
+goal = "Line 1 is a macro that removes the last character of a line. Run it on every line below, and also comment each line out with `# `."
+start = """
+$x
+"alpha",
+"beta",
+"gamma",
+"delta",
+"epsilon",
+"zeta",
+"""
+cursor = [1, 1]
+expect = """
+$x
+# "alpha"
+# "beta"
+# "gamma"
+# "delta"
+# "epsilon"
+# "zeta"
+"""
+par = '\"ay$ j @a qA I "# " <Esc> j q 20@a'
+
+[[rep]]
+goal = "The last line is a substitute command for this file. Run it from the buffer, then remove the line."
+start = """
+fn handle(req: &Request) -> Response {
+    info!("start {}", req.id);
+    let user = users.get(req.user_id);
+    info!("loaded {}", user.name);
+    let out = render(user);
+    info!("rendered {} bytes", out.len());
+    Response::ok(out)
+}
+
+%s/info!/debug!/g
+"""
+cursor = [10, 1]
+expect = """
+fn handle(req: &Request) -> Response {
+    debug!("start {}", req.id);
+    let user = users.get(req.user_id);
+    debug!("loaded {}", user.name);
+    let out = render(user);
+    debug!("rendered {} bytes", out.len());
+    Response::ok(out)
+}
+
+"""
+par = '\"ayy dd : "@a" <CR>'
+
+[[rep]]
+goal = "The last line is a command that removes the `TODO` items. Run it from the buffer; the line must not stay."
+start = """
+# Notes for the next release
+
+- TODO: write the migration guide
+- Rework the cache layer
+- TODO: drop the legacy flag
+- Add the status page
+- TODO: update the screenshots
+
+g/TODO/d
+"""
+cursor = [9, 1]
+expect = """
+# Notes for the next release
+
+- Rework the cache layer
+- Add the status page
+
+"""
+par = '\"ayy dd : "@a" <CR>'
+
+[[rep]]
+goal = "The two lines at the end are commands for this file. Run both from the buffer, then remove them."
+start = """
+def load(path):
+    rows = read(path)
+    rows = [r for r in rows if r]
+    return rows
+
+def save(path, rows):
+    rows = [r for r in rows if r]
+    write(path, rows)
+
+%s/rows/records/g
+%s/read(/read_all(/g
+"""
+cursor = [10, 1]
+expect = """
+def load(path):
+    records = read_all(path)
+    records = [r for r in records if r]
+    return records
+
+def save(path, records):
+    records = [r for r in records if r]
+    write(path, records)
+
+"""
+par = '\"a2yy 2dd : "@a" <CR>'

@@ -1,0 +1,51 @@
+title = "Randomised algorithms: Karger's min cut and quicksort"
+module = "Data structures and algorithms"
+module_order = 5
+chapter = "Sorting, strings, bits and theory"
+chapter_order = 6
+order = 263
+kind = "recipe"
+lede = "Randomised algorithms with measured probabilities: Karger's contraction for the global min cut, and quicksort and quickselect with a random pivot."
+level = "advanced"
+code = ["examples/algorithms/approximation_randomized_algorithms_karger_and_quicksort.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+A randomised algorithm flips coins. A **Las Vegas** one is always right and only its running time is random. A **Monte Carlo** one may be wrong, with a probability you can bound and drive down by repeating it.
+
+Karger's contraction is Monte Carlo: one run finds the minimum cut with a small but known chance, and repetition makes failure rare. Randomised quicksort is Las Vegas: no input is bad any more, only an unlucky run.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>quickselect in std's select_nth_unstable</li><li>randomised pivots in sort libraries</li><li>network reliability via Karger min-cut</li><li>graph partitioning</li></ul>
+"""
+
+[[sections]]
+heading = "What it is"
+body = """
+Sections 8 and 9 of the set.
+
+- **Karger contraction**: a fixed min cut survives one run with probability at least 2/(n(n-1)). Repeating C(n,2) ln n times drives the failure below 1/n. The program **measures** the single-run success rate and the amplified failure rate.
+- **Randomised quicksort**: the expected number of comparisons is exactly 2(n+1)H_n - 4n. The first-element pivot degrades to n&#94;2/2 on sorted input; the random pivot does not. Quickselect needs about 3.4n comparisons for the median.
+
+Referenced only, not implemented here: skip lists and treaps (random priorities give expected O(log n) height), and MinHash.
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The approximation and randomised set** has eleven numbered sections in five files. A note such as "section 3" means that section, in whichever page holds it: <a href="/cookbook/p/approximation-randomized-algorithms">vertex cover and set cover</a> · <a href="/cookbook/p/approximation-randomized-algorithms-metric-tsp">metric TSP</a> · <a href="/cookbook/p/approximation-randomized-algorithms-cuts-centers-and-packing">max-cut, k-center, knapsack and LPT</a> · <b>Karger and quicksort</b> · <a href="/cookbook/p/approximation-randomized-algorithms-miller-rabin-and-freivalds">Miller-Rabin and Freivalds</a>.
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://en.wikipedia.org/wiki/Karger%27s_algorithm" target="_blank" rel="noreferrer">https://en.wikipedia.org/wiki/Karger%27s_algorithm</a></li><li>Vazirani "Approximation Algorithms" and Motwani/Raghavan "Randomized Algorithms" (books, cited by title only)</li></ul>
+"""
+
+[[sources]]
+title = "en.wikipedia.org/wiki/Karger%27s_algorithm"
+url = "https://en.wikipedia.org/wiki/Karger%27s_algorithm"

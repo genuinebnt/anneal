@@ -34,6 +34,7 @@ pub mod sd;
 pub mod series;
 pub mod system;
 mod views;
+pub mod vim;
 
 use std::path::Path;
 use std::sync::Arc;
@@ -159,12 +160,20 @@ pub fn app(state: AppState, web_dist: Option<&Path>) -> Router {
         .route("/courses/{course}/reset", post(course::reset_progress))
         .route("/courses/{course}/solutions", put(course::put_solutions))
         .route("/courses/{course}/repo", get(course::get_repo).put(course::put_repo))
+        .route("/vim", get(vim::overview))
+        .route("/vim/lessons/{*id}", get(vim::lesson))
+        .route("/vim/reps", post(vim::post_rep))
+        .route("/vim/runs", post(vim::post_run))
+        .route("/vim/practice", get(vim::practice))
+        .route("/vim/stats", get(vim::stats))
+        .route("/vim/speed", get(vim::speed::speed).post(vim::speed::finish))
         .route("/settings", get(settings::get))
         .route("/system", get(system::get))
         .route("/format", post(format::format))
         .route("/settings/editor", put(settings::put_editor))
         .route("/settings/appearance", put(settings::put_appearance))
         .route("/settings/srs", put(settings::put_srs))
+        .route("/settings/vim", put(settings::put_vim))
         .route("/lsp/{id}", get(routes::lsp))
         .route_layer(middleware::from_fn_with_state(state.clone(), auth::require));
     let api = Router::new()
@@ -189,7 +198,13 @@ pub fn app(state: AppState, web_dist: Option<&Path>) -> Router {
         Some(std::env::var_os("ANNEAL_COURSES").map(std::path::PathBuf::from).unwrap_or_else(|| "courses".into())).filter(|d| d.is_dir()),
         std::env::var_os("ANNEAL_DOWNLOADS").map(std::path::PathBuf::from).filter(|d| d.is_dir()),
     ));
+    let mut nvim = Router::new();
     if let Some(dist) = web_dist.filter(|d| d.join("index.html").is_file()) {
+        // Neovim for the Vim drills (tools/nvim-wasm): compressed once at build time (.br, .gz beside each file),
+        // never again here; a missing file is a 404, never index.html (the drill would cache that as Neovim).
+        nvim = Router::new()
+            .nest_service("/nvim", ServeDir::new(dist.join("nvim")).precompressed_br().precompressed_gzip())
+            .layer(middleware::from_fn(nvim_cache));
         // Vite names everything under /assets by content hash, so those files never change: browsers and
         // Cloudflare may keep them for a year without asking again. A missing one is a plain 404, never the
         // index.html fallback, so a stale page can't get HTML cached under an asset's name.
@@ -203,7 +218,26 @@ pub fn app(state: AppState, web_dist: Option<&Path>) -> Router {
         router = router.merge(assets).merge(pages);
     }
     // Large answers (the problem list is over a megabyte of JSON, the app itself over one of script) are sent compressed.
-    router.layer(CompressionLayer::new()).layer(TraceLayer::new_for_http())
+    router.layer(CompressionLayer::new()).merge(nvim).layer(middleware::from_fn(cross_origin_isolated)).layer(TraceLayer::new_for_http())
+}
+
+/// Neovim's files under a `?v=<content hash>` address never change, so they are kept for a year; the manifest that
+/// names the hashes, and an address without one, are asked for again.
+async fn nvim_cache(req: Request, next: Next) -> Response {
+    let versioned = req.uri().query().is_some_and(|q| q.split('&').any(|p| p.strip_prefix("v=").is_some_and(|v| !v.is_empty())));
+    let res = next.run(req).await;
+    with_cache_control(res, if versioned { "public, max-age=31536000, immutable" } else { "no-cache" })
+}
+
+/// Every page is cross-origin isolated, so it may use SharedArrayBuffer: the Vim drills run Neovim (compiled to
+/// WebAssembly) on one. `credentialless` keeps cross-origin loads that need no credentials working without their
+/// consent (the Google Fonts stylesheet and font files).
+async fn cross_origin_isolated(req: Request, next: Next) -> Response {
+    let mut res = next.run(req).await;
+    let h = res.headers_mut();
+    h.insert("cross-origin-opener-policy", HeaderValue::from_static("same-origin"));
+    h.insert("cross-origin-embedder-policy", HeaderValue::from_static("credentialless"));
+    res
 }
 
 const INSTALL_SH: &str = include_str!("install.sh");

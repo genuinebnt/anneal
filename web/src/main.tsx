@@ -1,7 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Navigate, Outlet, RouterProvider, createRootRoute, createRoute, createRouter, useParams } from "@tanstack/react-router";
+import { Navigate, Outlet, RouterProvider, createRootRoute, createRoute, createRouter, useParams, useSearch } from "@tanstack/react-router";
 import { DsaPage } from "./pages/DsaPage";
 import { PatternIdea } from "./pages/PatternIdea";
 import { PatternProblems } from "./pages/PatternProblems";
@@ -46,6 +46,12 @@ import { SdPlans } from "./pages/sd/SdPlans";
 import { SdProblems } from "./pages/sd/SdProblems";
 import { SdPractice } from "./pages/sd/SdPractice";
 import { SdReview } from "./pages/sd/SdReview";
+import { VimHome } from "./pages/vim/VimHome";
+import { VimTrack } from "./pages/vim/VimTrack";
+import { VimDrill } from "./pages/vim/VimDrill";
+import { VimPractice } from "./pages/vim/VimPractice";
+import { VimStats } from "./pages/vim/VimStats";
+import { VimSpeed } from "./pages/vim/VimSpeed";
 import "./styles/design.css";
 import "./styles/app.css";
 import "./styles/catalog.css";
@@ -85,6 +91,7 @@ import "./styles/restyle.css";
 import "./styles/sd-reading.css";
 import "./styles/restyle-dsa.css";
 import "./styles/rs-pages.css";
+import "./styles/vim.css";
 
 const rootRoute = createRootRoute({
   component: () => (
@@ -249,6 +256,40 @@ const routes = [
   }),
   // added last: the routes above are picked out by their position
   createRoute({ getParentRoute: () => rootRoute, path: "/rust/series", component: SeriesListPage }),
+  // the Vim tutor (pages/vim); a lesson's page is focus mode, with no app header
+  createRoute({ getParentRoute: () => rootRoute, path: "/vim", component: VimHome }),
+  createRoute({ getParentRoute: () => rootRoute, path: "/vim/stats", component: VimStats }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/vim/practice",
+    validateSearch: (search: Record<string, unknown>): { review?: boolean; keys?: string[] } => ({
+      ...(search.review === true || search.review === "true" ? { review: true } : {}),
+      ...(Array.isArray(search.keys) ? { keys: search.keys.filter((k): k is string => typeof k === "string") } : {}),
+    }),
+    component: function VimPracticeRoute() {
+      const { review, keys } = useSearch({ strict: false }) as { review?: boolean; keys?: string[] };
+      return <VimPractice review={!!review} keys={keys} />;
+    },
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/vim/$track",
+    validateSearch: (search: Record<string, unknown>): { s?: string } => (typeof search.s === "string" ? { s: search.s } : {}),
+    component: function VimTrackRoute() {
+      const { track } = useParams({ strict: false }) as { track: string };
+      const { s } = useSearch({ strict: false }) as { s?: string };
+      return <VimTrack key={track} track={track} section={s} />;
+    },
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/vim/$track/$lesson",
+    component: function VimDrillRoute() {
+      const { track, lesson } = useParams({ strict: false }) as { track: string; lesson: string };
+      return <VimDrill key={`${track}/${lesson}`} track={track} lesson={lesson} />;
+    },
+  }),
+  createRoute({ getParentRoute: () => rootRoute, path: "/vim/speed", component: VimSpeed }),
 ] as const;
 const patternsRoute = routes[7];
 const practiceRoute = routes[8];

@@ -1,0 +1,54 @@
+title = "Sqrt decomposition and Mo's algorithm"
+module = "Data structures and algorithms"
+module_order = 5
+chapter = "Sorting, strings, bits and theory"
+chapter_order = 6
+order = 255
+kind = "recipe"
+lede = "Range queries in O(sqrt n) with sqrt decomposition, and many offline range queries reordered by Mo's algorithm, with asserted operation counts."
+level = "advanced"
+code = ["examples/algorithms/algorithmic_optimization_toolbox_sqrt_and_mo.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+You have an array, point updates, and range sums. A segment tree would do, but sqrt decomposition is ten lines: cut the array into blocks of about sqrt(n) and keep one sum per block.
+
+Now the queries are all known up front and ask "how many distinct values in this range?". Mo's algorithm sorts them so one sliding window serves them all, moving far less than answering each one from scratch.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>range aggregates in query engines and analytics</li><li>offline "distinct values in a range" reports</li><li>contest problems</li></ul>
+"""
+
+[[sections]]
+heading = "What it is"
+body = """
+Section 5 of the toolbox. A range sum touches at most 2&#42;sqrt(n) single cells and sqrt(n) blocks, and the check asserts that bound on every query.
+
+Mo's algorithm sorts the queries by (block of the left end, right end). Then the window moves about q&#42;B + n&#42;(n/B) steps in total instead of q&#42;n, and the check asserts that bound too.
+
+Every section is a pair: a naive version and an optimised one. Both run on the same seeded random inputs and must return the same answer. Both count their work with an explicit **operation counter**: comparisons, cell updates, pointer moves, or misses of a simulated cache.
+
+The gap between them is **asserted** on those counters, never on wall-clock time, so the asserts hold on any machine. The counts are printed, so you see O(n&#94;2) against O(n log n) as real numbers.
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+Mo's algorithm here keeps one counter for every value up to the largest one, so values must be small: a huge value can overflow or exhaust memory. Compress the values first for real data.
+
+**The optimisation toolbox** has twelve numbered sections in five files. A note such as "section 6" means that section, in whichever page holds it: <a href="/cookbook/p/algorithmic-optimization-toolbox">pairs, range adds, window max, meet in the middle</a> · <b>sqrt decomposition and Mo's algorithm</b> · <a href="/cookbook/p/algorithmic-optimization-toolbox-dp-speedups">DP speed-ups</a> · <a href="/cookbook/p/algorithmic-optimization-toolbox-bitsets-memo-and-amortised">bitsets, memoisation and amortised costs</a> · <a href="/cookbook/p/algorithmic-optimization-toolbox-randomised-search-and-cache">randomised selection, A* and the cache</a>.
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://cp-algorithms.com/" target="_blank" rel="noreferrer">https://cp-algorithms.com/</a></li></ul>
+"""
+
+[[sources]]
+title = "cp-algorithms.com"
+url = "https://cp-algorithms.com/"

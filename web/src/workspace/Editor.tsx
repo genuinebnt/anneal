@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Vim, vim } from "@replit/codemirror-vim";
+import { workspaceMaps } from "../vim/maps";
 import { Compartment, EditorState, RangeSetBuilder, StateEffect, StateField, Transaction, type Extension } from "@codemirror/state";
 import {
   Decoration,
@@ -253,12 +254,9 @@ export interface EditorProps {
   onFormatError?: (message: string) => void;
 }
 
-// Vim: leave insert mode with `jk` or `kj`, typed within insertModeEscKeysTimeout (200 ms).
-Vim.map("jk", "<Esc>", "insert");
-Vim.map("kj", "<Esc>", "insert");
-// Space w in normal mode saves, like :w. Space alone moves right by default, so that goes first.
-Vim.unmap("<Space>", undefined as unknown as string);
-Vim.map("<Space>w", ":w<CR>", "normal");
+// Vim: leave insert mode with `jk` or `kj`, typed within insertModeEscKeysTimeout (200 ms); Space w in normal mode saves,
+// like :w. The Vim tutor's drills take these off while they are open (vim/maps.ts).
+workspaceMaps();
 
 // Vim's :w formats and saves the editor it was typed in, like ⌘S.
 const vimSave = new WeakMap<EditorView, () => void>();

@@ -1,0 +1,40 @@
+id = "vim-basics/30"
+title = "Test: find in a line"
+kind = "test"
+new_keys = []
+why = "Every key from this section, no hints. Three stars or more marks the section as done."
+
+[[rep]]
+goal = "Print three decimals, and call them `records`."
+start = "print(f\"loaded {count} rows in {elapsed:.2f}s\")\n"
+cursor = [1, 1]
+expect = "print(f\"loaded {count} records in {elapsed:.3f}s\")\n"
+par = '2fr cw "records" <Esc> f2 r3'
+
+[[rep]]
+goal = "Sum into a `u32`, and read `item.qty` instead of `item.quantity`."
+start = "let total: u64 = items.iter().map(|item| item.price * item.quantity).sum();\n"
+cursor = [1, 1]
+expect = "let total: u32 = items.iter().map(|item| item.price * item.qty).sum();\n"
+par = "f6 r3 l r2 fu dfi"
+
+[[rep]]
+goal = "Delete the three type annotations; the cursor starts in the middle one."
+start = "function scale(shape: Shape, factor: number, origin: Point) {\n"
+cursor = [1, 40]
+expect = "function scale(shape, factor, origin) {\n"
+par = "F: d2w , . ; ."
+
+[[rep]]
+goal = "Call `load_config` with `path` alone, and shorten the message to `no config`."
+start = "let cfg = load_config(path, true).context(\"could not load the config file\")?;\n"
+cursor = [1, 1]
+expect = "let cfg = load_config(path).context(\"no config\")?;\n"
+par = 'f, dt) w w w ct" "no config" <Esc>'
+
+[[rep]]
+goal = "The repository was renamed: point the remote at `kiln.git`."
+start = "git remote set-url origin https://github.com/anneal-dev/anneal-web-app.git\n"
+cursor = [1, 75]
+expect = "git remote set-url origin https://github.com/anneal-dev/kiln.git\n"
+par = 'T/ ct. "kiln" <Esc>'

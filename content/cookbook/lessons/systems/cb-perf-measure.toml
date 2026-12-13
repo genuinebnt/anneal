@@ -1,0 +1,362 @@
+title = "Measure first: benchmarks, profiles and counters"
+module = "Performance and systems"
+module_order = 7
+chapter = "Measuring and CPU performance"
+chapter_order = 1
+order = 319
+kind = "lesson"
+level = "advanced"
+code = ["crates/cb-perf-measure/src/lib.rs", "crates/cb-perf-measure/src/main.rs", "crates/cb-perf-measure/README.md", "crates/cb-perf-measure/Cargo.toml", "crates/cb-perf-measure/src/ablation.rs", "crates/cb-perf-measure/src/alloc.rs", "crates/cb-perf-measure/src/asm.rs", "crates/cb-perf-measure/src/counters.rs", "crates/cb-perf-measure/src/env.rs", "crates/cb-perf-measure/src/harness.rs", "crates/cb-perf-measure/src/histogram.rs", "crates/cb-perf-measure/src/openloop.rs", "crates/cb-perf-measure/src/profiles.rs", "crates/cb-perf-measure/src/regression.rs", "crates/cb-perf-measure/src/rng.rs", "crates/cb-perf-measure/src/rusage.rs", "crates/cb-perf-measure/src/scanner.rs", "crates/cb-perf-measure/src/stats.rs", "crates/cb-perf-measure/tests/scanner.rs"]
+lede = "How to time code honestly, find what makes it slow, prove a fix worked, and read what the compiler did."
+summary = """
+A timing is a sample from a noisy machine, not a fact. This lesson builds the instruments that make timings trustworthy: a harness, a rank test, a latency histogram and counters. Then it uses them on a log scanner that starts at about 490 ns per line and ends at 38. One fix gives a 6x gain, one gives almost nothing, and the numbers say which is which before you write code.
+"""
+
+[[sections]]
+heading = "Why isn't one timing enough?"
+body = """
+Run the same function ten times and you get ten different times. Part of the spread is the machine: another process wakes up, the CPU changes its clock, a cache line is evicted. None of it is your code.
+
+Timings have a floor, which is the fastest the code can run. They also have a long tail above it. So the average is dragged upward by the worst runs, and the **median** is not. The **MAD**, the median of the distances from the median, plays the part of the standard deviation. One outlier moves the mean a lot and the MAD not at all.
+
+| Statistic | What one 10 ms stall among 99 runs of 1 ms does to it |
+| --- | --- |
+| Mean | rises to about 1.09 ms |
+| Median | stays at 1.0 ms |
+| MAD | stays at 0 or close to it |
+| Maximum | becomes 10 ms |
+
+Report the median, the noise (MAD divided by the median), and how many samples you took. Noise under 1% means the machine is quiet. Noise over 5% means a 3% improvement cannot be trusted.
+
+^[When more than half of the samples are identical, the MAD is exactly 0 and a naive outlier rule flags every other sample. `stats.rs` falls back to the mean absolute deviation in that case. A test caught this before the page did.]
+"""
+
+[[sections]]
+heading = "How does a harness get one honest number?"
+body = """
+Four mistakes spoil most first benchmarks, and each has a fix in the harness.
+
+1. **The clock costs time.** One reading of `Instant::now()` took 25 ns on the machine behind this page, in steps of 20 ns. A function that takes 5 ns cannot be timed one call at a time. So each sample times a batch and divides.
+2. **The first calls are slow.** Caches are cold, the branch predictor knows nothing, and the CPU may still be raising its clock. So the harness runs the function for 100 ms before it records anything.
+3. **The batch size is a guess.** The harness doubles the count until a batch takes about a quarter of the target time, then scales it to hit the target.
+4. **The optimizer removes work nobody uses.** The result of every call goes through `black_box`, which the compiler must treat as an unknown read.
+
+```walkthrough
+file = "crates/cb-perf-measure/src/harness.rs"
+[[step]]
+title = "Warm up"
+lines = "73-76"
+text = "Run the function until the warm-up time has passed. Nothing is recorded. `black_box` keeps the call alive."
+[[step]]
+title = "Choose the batch size"
+lines = "77-77"
+text = "`calibrate` doubles the number of calls per batch until one batch takes about a quarter of `target_sample`, then scales it. The default target is 5 ms, so the 25 ns clock reading is 0.0005% of a batch."
+[[step]]
+title = "Take the samples"
+lines = "78-79"
+text = "Each sample is the time of one batch divided by the calls in it. Samples stay in the order they were taken, because the order shows drift."
+```
+
+A benchmark can still lie in one way the harness cannot fix. If the measured work is the same every call, a modern CPU learns it: the branch predictor and caches adapt to that one input. Production sees varied input. Measure with the varied input you expect.
+"""
+
+[[sections]]
+heading = "How do you know a difference is real?"
+body = """
+You have 30 samples of the old code and 30 of the new code, and the medians differ by 4%. Is that a result?
+
+The **Mann-Whitney U test** answers without assuming the shape of the timings. Take every pair of one old and one new sample. Count the pairs where the old one is smaller, counting a tie as half. If the two sets came from one distribution, that count sits near half of all pairs. The further it is from half, the smaller the p-value.
+
+Work one by hand. Old samples 1, 2, 3 and new samples 4, 5, 6. Every old sample is below every new one, so U is 9 of 9 pairs. Under "no difference", U would average 4.5 with a standard deviation of √(3 × 3 × 7 ÷ 12) = 2.29. The distance is 4.5 ÷ 2.29 = 1.96 deviations, which gives p ≈ 0.049. With only three samples a perfect split barely reaches the usual 0.05 line.
+
+A p-value says a difference exists. It does not say the difference matters. With 400 samples, a 1% shift is "significant". So the gate in `regression.rs` needs both conditions.
+
+```compare
+takeaway = "A gate that fires on noise gets switched off within a week. Require a real difference and a big enough one."
+[wrong]
+title = "Compare the means"
+code = '''
+fn slower(base: &[f64], new: &[f64]) -> bool {
+    let mean = |v: &[f64]| v.iter().sum::<f64>() / v.len() as f64;
+    mean(new) > mean(base)
+}
+'''
+result = "One slow sample in a run makes the build fail, and a real 3% slowdown passes when the noise is 5%."
+[fixed]
+title = "Test, then check the size"
+code = '''
+pub fn compare(baseline: &[f64], candidate: &[f64], min_effect: f64, alpha: f64) -> Verdict {
+    let ratio = median(baseline) / median(candidate);
+    let p = mann_whitney(baseline, candidate).p;
+    if p < alpha && ratio >= 1.0 + min_effect {
+        Verdict::Faster { ratio, p }
+    } else if p < alpha && ratio <= 1.0 / (1.0 + min_effect) {
+        Verdict::Slower { ratio, p }
+    } else {
+        Verdict::Same { ratio, p }
+    }
+}
+'''
+result = "In the crate's tests, 50 pairs of runs from one distribution never fail the gate, and a 12% slowdown is caught."
+```
+
+The crate's tests check the rank test three ways: against the hand-worked case above, against a brute-force count of pairs on 200 random small sets, and for symmetry. Swapping the two sets must mirror U and leave p unchanged.
+"""
+
+[[sections]]
+heading = "What does the machine add?"
+body = """
+A benchmark result describes the program and the machine together. `env::probe` lists what it can read and what each finding means for you.
+
+| Setting | Why it matters | On the machine behind this page |
+| --- | --- | --- |
+| CPU governor | A governor other than `performance` changes the clock during the run | Not exposed (a virtual machine) |
+| Turbo | The first seconds run faster than the rest | Not exposed |
+| SMT | A busy sibling thread shares your core's execution units | Off |
+| ASLR | Address layout changes per run, which shifts alignment and cache effects | On |
+| Load average | Other work adds noise | 0.44 on 4 cores |
+
+A virtual machine hides most of these. When you cannot control the clock, repeat the run and trust only large differences.
+
+You can control one thing almost everywhere on Linux: which core runs the thread. `env::pin_to_cpu` calls `sched_setaffinity`, then asks `sched_getcpu` where the thread went, and the test checks the answer. Pinning stops the scheduler from moving the benchmark between cores with different cache contents. It does not stop a neighbour from using the same core.
+
+macOS has no core pinning on Apple silicon, only quality-of-service classes. Windows has `SetThreadAffinityMask`. The crate reports that these exist and leaves them unrun.
+"""
+
+[[sections]]
+heading = "How do you find where the time goes?"
+body = """
+The workload is a log scanner. A service writes lines such as `2026-03-14T09:26:53.589Z ERROR payments 412ms card declined`. The report holds, for each module, how many `ERROR` or `WARN` lines there were and their total latency. About 90% of lines are `INFO` or `DEBUG`, so a fast scanner is mostly a fast way to discard lines.
+
+First write the contract, because all four versions must obey it exactly. Fields are separated by ASCII whitespace. The level matches `ERROR` or `WARN` in any case. A latency is digits followed by `ms`, and `+5ms` is rejected. The report is sorted by module. The tests then run all four versions on 2,000 random inputs, including cut-off lines, tabs, `\\r`, non-ASCII text and numbers above `u64::MAX`. They must all equal the naive version.
+
+Now measure the naive version: **489 ns per line**, 15 allocations per line, 2.2% noise. That tells you it is slow. It does not tell you why.
+
+**Ablation** finds the why without a profiler. Run the loop in stages, each doing a little more, and subtract.
+
+| Stage | Cost of this stage |
+| --- | --- |
+| Split the text into lines | 30 ns |
+| Copy each line into a `String` | 12 ns |
+| Split into fields and copy each field into a `String` | **373 ns** |
+| Upper-case the level | 33 ns |
+| Parse the latency | 1 ns |
+| Update the hash map | 41 ns |
+
+The stages add up to 490 ns, within 1% of the naive total of 489. Three quarters of the time is the `Vec<String>` of fields. The latency parse, which looks like the hard part, costs 1 ns.
+
+^[A sampling profiler such as `perf record` reaches the same answer by statistics and needs no source change. Ablation needs more setup but no tool, runs on any operating system, and cannot be misled by inlining. Each stage keeps the earlier work alive with `black_box`, or the optimizer deletes it and the subtraction means nothing.]
+"""
+
+[[sections]]
+heading = "What does each fix buy?"
+body = """
+The first fix follows the profile. Split with `split_ascii_whitespace` and keep each field as a `&str` into the original text. No `String` is created, and allocations drop from 15 per line to 0.
+
+The second fix is a guess. If hashing and UTF-8 handling led the profile, byte slices and a cheap hash (FxHash) should help. The ablation said otherwise: the whole map update was 41 ns of 490, so even a free hash could not give more than about 8%.
+
+The third fix follows the contract. About 90% of lines are rejected on their level, so decide as early as possible. Read the timestamp and the level, and if the level is wrong, find the next newline without looking at anything else. The newline search reads eight bytes at a time.
+
+| Version | ns per line | Noise | Allocations per line | Against the previous version |
+| --- | --- | --- | --- | --- |
+| `naive` | 489 | 2.2% | 15.1 | baseline |
+| `borrowed` | 73 | 1.4% | 0 | 6.4x faster, p = 1e-9 |
+| `bytes` | 69 | 6.6% | 0 | 1.06x faster, p = 5e-7 |
+| `skipping` | 38 | 3.2% | 0 | 1.8x faster, p = 1e-9 |
+
+Read the `bytes` row twice. In another run it was 76 ns and "no difference" (p = 0.12). An effect of 5% inside 6% of noise is not a result, and that is why the gate also needs a minimum size. The fix was worth keeping only if you value 5% over simpler code.
+
+```walkthrough
+file = "crates/cb-perf-measure/src/scanner.rs"
+[[step]]
+title = "Find the end of the line"
+lines = "206-218"
+text = "Compare eight bytes at once. XOR with eight copies of `\\n` turns a newline into a zero byte. The expression `(x - LO) & !x & HI` sets the top bit of a byte exactly where `x` has a zero. The first set bit is the answer, which is what `trailing_zeros` finds on a little-endian load."
+[[step]]
+title = "Reject on the level"
+lines = "224-233"
+text = "Take two tokens, the timestamp and the level. If the level is neither `ERROR` nor `WARN`, `continue` before the module and latency are touched. This is the line that 90% of the input takes."
+[[step]]
+title = "Do the rest only for the lines that matter"
+lines = "234-240"
+text = "Module and latency are read only now. The map is keyed by a slice of the input, so even an accepted line allocates nothing."
+```
+
+A trap hides in the newline search. A byte above a real zero can look like a zero after the subtraction borrows from it. That is harmless only because the lowest set bit is used. `scanner.rs` has a test with the bytes `0x0B`, which become `0x01` after the XOR, and it checks the offset of the true newline.
+"""
+
+[[sections]]
+heading = "What do hardware counters tell you that time cannot?"
+body = """
+Time says that a program is slow. Counters say what the CPU was doing. The ones to read first are **instructions** and **cycles**. Their ratio is the **IPC**, instructions per cycle.
+
+A chain of dependent multiplications can finish at most one step per few cycles, because each step waits for the one before. Four independent additions can all issue together. The crate's test runs both and checks that the independent loop has the higher IPC.
+
+| Pattern | Typical IPC on a recent x86 core | What limits it |
+| --- | --- | --- |
+| Dependent chain | below 1 | Latency of each step |
+| Independent work | above 2 | Width of the core |
+| Cache-miss bound | well below 1 | Waiting for memory |
+
+The figures in the table are expectations from the instruction latencies of such cores, not measurements from this page. **The machine behind this page has no performance-monitoring unit.** It is a virtual machine, so `perf_event_open` for cycles failed, and `counters` printed the reason instead of zeros. A counter that quietly reads 0 is worse than an error.
+
+On Linux with a real PMU, `perf stat -e cycles,instructions,branch-misses,cache-misses ./program` prints the same counts. On macOS, Instruments has a CPU Counters template. On Windows, the Windows Performance Recorder can record CPU counters. None of these three was run for this lesson.
+
+When counters are not available, count something that does not need them. Allocation counts are exact on any machine. In this crate, a test installs a counting allocator and asserts that `naive` makes more than 8 allocations per line while the other three make fewer than 100 for the whole 40,000-line input.
+"""
+
+[[sections]]
+heading = "Can you trust a load test?"
+body = """
+A load test that waits for each reply before it sends the next request is a **closed loop**. When the server stalls, the tester stalls with it, and the requests that should have been sent during the stall never exist. One slow request shows up where hundreds would have waited.
+
+An **open loop** sends on a schedule. It measures each request from the moment it was due, so a request that waits behind a stalled one is charged for the wait.
+
+The crate runs 400 requests, one per millisecond, against a server that takes 0.1 ms, with one 60 ms stall at request 100.
+
+| Tester | p50 | p99 | Maximum |
+| --- | --- | --- | --- |
+| Closed loop | 0.10 ms | 0.10 ms | 60.24 ms |
+| Open loop | 0.10 ms | 57.67 ms | 60.25 ms |
+
+Both testers saw the same server. The closed loop reports 99% of requests at 0.1 ms. The open loop counts the 60 requests due during the stall, about 15% of the run, and reports a p99 near the stall itself.
+
+The latencies are stored in a log-linear histogram. Every power of two is split into 32 buckets, so any value is within 3.1% of what was recorded, and all of `u64` fits in under 2,000 counters.
+
+```walkthrough
+file = "crates/cb-perf-measure/src/histogram.rs"
+[[step]]
+title = "Pick a bucket"
+lines = "18-25"
+text = "Below 32 the value is its own bucket. Above that, the top bit says which power of two the value is in, and the next five bits say which of the 32 slices. Two shifts and an add, so recording is cheap enough for a hot path."
+[[step]]
+title = "Report the top of the bucket"
+lines = "27-37"
+text = "A quantile returns the largest value its bucket can hold, so it never under-reports. The top bucket's edge is computed in `u128`, because the shift would overflow `u64` there. The tests caught that in a build with overflow checks."
+```
+
+The same idea is explained from the monitoring side in [Metrics, histograms and load testing](/cookbook/p/metrics-prometheus-histograms-load-testing), including how to repair a closed-loop result after the fact and where that repair falls short.
+"""
+
+[[sections]]
+heading = "What can you read in the assembly?"
+body = """
+When you change source and the time does not move, look at what the compiler produced. `asm::facts_of` compiles a snippet with `rustc --emit asm -C opt-level=3` and reports, for one function, the instruction count, whether it calls `panic_bounds_check`, whether it uses vector instructions, and what else it calls.
+
+Three small functions show the point.
+
+| Function | Instructions | Bounds check | Vector instructions |
+| --- | --- | --- | --- |
+| `indexed`: `v[i]` for `i` in `0..n` | 40 | present | yes |
+| `gather`: `v[idx[i]]` | 19 | present | no |
+| `iter`: sum with an iterator | 35 | absent | yes |
+
+`indexed` and `gather` both keep a bounds check, but they are different. Here is the start of `indexed` on x86-64:
+
+```text
+testq   %rdx, %rdx        ; n == 0: return 0
+je      .LBB0_1
+leaq    -1(%rdx), %rax    ; the last index the loop would use: n - 1
+cmpq    %rax, %rsi        ; compare the slice length with it
+jbe     .LBB0_11          ; too short: jump to the panic
+...
+.LBB0_7:                  ; the loop: two vector loads and two vector adds
+movdqu  (%rdi,%rax,4), %xmm2
+paddd   %xmm2, %xmm1
+```
+
+The compiler sees that the loop only has to stop at the first bad index, so it tests the last index once, before the loop. Inside the loop there is no check, and it vectorizes. Nothing like that is possible in `gather`: the index comes from data, so every element needs its own test, and the loop cannot use plain vector loads. A check in the assembly is not a check in the loop. Look at where it is.
+
+At `opt-level = 0` the same iterator function is a few lines that call into `core`, with no vector instructions. At `opt-level = 3` the calls are inlined and the loop is vectorized. The test asserts both.
+
+Results depend on the compiler version, so treat these as facts about this toolchain, not about Rust. The checks are written for the architecture they run on: x86-64 looks for packed instructions on `xmm` and `ymm` registers, and AArch64 looks for lane arrangements such as `v0.4s`. Reading the two side by side is the subject of a later cookbook page.
+"""
+
+[[sections]]
+heading = "What do Cargo settings buy?"
+body = """
+`profiles.rs` writes one small program to a temporary directory and builds it six ways. The program does an indexed loop, some formatting and a hash map, so inlining, bounds checks and panic code all appear. Every build must print the same answer, and the test checks it.
+
+| Profile | Build time | Binary | Run time |
+| --- | --- | --- | --- |
+| dev | 0.3 s | 4,807 KB | 2,437 ms |
+| release | 0.5 s | 467 KB | 77 ms |
+| release with `strip` | 0.4 s | 359 KB | 81 ms |
+| release with `opt-level = "z"` | 0.4 s | 358 KB | 325 ms |
+| release, fat LTO, one codegen unit, `panic = "abort"` | 2.8 s | 322 KB | 47 ms |
+| release with debug info | 0.5 s | 4,614 KB | 49 ms |
+
+Three things in the table are reliable. A dev build runs 30 times slower. Stripping removes about 23% of the file with no change in speed. Optimizing for size makes this program four times slower, so choose it only where size is the constraint.
+
+One thing is not reliable, and the table shows it. The last row has the same machine code as plain release, yet it ran in 49 ms against 77. In an earlier run every release row was within 3 ms of 75. The cause is the machine, not the build. Size and build time are stable, and a 30% difference between two runs of one binary is not a result.
+"""
+
+[[sections]]
+heading = "When does this go wrong?"
+body = """
+| Symptom | Likely cause | What to do |
+| --- | --- | --- |
+| The benchmark takes 0 ns | The optimizer removed the work | Pass inputs and results through `black_box` |
+| The first sample is far slower | Cold caches or a low clock | Warm up before sampling |
+| A 3% win appears and vanishes | Noise above the effect | Check the noise figure, add samples, require a minimum effect |
+| The result changes between builds of identical code | Alignment, address layout or a noisy core | Repeat on a pinned core, report the spread |
+| A counter reads exactly 0 | The event was never counted | Treat it as an error, not a measurement |
+| A bounds check is in the assembly but the loop is fast | The compiler hoisted it | Look at where the check sits |
+| The load test is calm but users complain | A closed-loop tester | Measure from the time each request was due |
+| The fix you guessed gave nothing | The profile did not point there | Measure the cost of the thing before you change it |
+"""
+
+[[connections]]
+kind = "before"
+title = "Performance checklist"
+link = "/cookbook/p/perf-checklist"
+why = "The questions to ask before you measure: what is the workload, what is the target, and what is the budget."
+
+[[connections]]
+kind = "before"
+title = "Metrics, histograms and load testing"
+link = "/cookbook/p/metrics-prometheus-histograms-load-testing"
+why = "Percentiles from fixed memory, and how a closed-loop tester hides a stall."
+
+[[connections]]
+kind = "returns"
+title = "Counting allocator"
+link = "/cookbook/p/counting-allocator"
+why = "A fuller allocator wrapper that this crate's per-thread counter is a small version of."
+
+[[connections]]
+kind = "returns"
+title = "Explicit SIMD with std::arch"
+link = "/cookbook/p/simd-intrinsics"
+why = "The next step after reading a vector loop in the assembly: writing one yourself, and checking it against a scalar reference."
+
+[[connections]]
+kind = "returns"
+title = "Cache locality"
+link = "/cookbook/p/cache-locality"
+why = "When the counters say the program waits for memory, this is where to look."
+
+[[sources]]
+title = "The Rust Performance Book"
+url = "https://nnethercote.github.io/perf-book/"
+note = "Build settings, profiling and heap allocation advice. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "The Cargo book: profiles"
+url = "https://doc.rust-lang.org/cargo/reference/profiles.html"
+note = "What each setting in the profile table means. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "perf_event_open(2)"
+url = "https://man7.org/linux/man-pages/man2/perf_event_open.2.html"
+note = "The call behind `counters.rs`: event types, flags, and the error codes. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "Brendan Gregg: Linux perf examples"
+url = "https://www.brendangregg.com/perf.html"
+note = "`perf stat` and `perf record` in practice. Not opened from the environment that wrote this page."
+
+[[sources]]
+title = "HdrHistogram"
+url = "https://github.com/HdrHistogram/HdrHistogram"
+note = "The design behind the log-linear histogram and the correction for coordinated omission. Not opened from the environment that wrote this page."

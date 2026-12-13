@@ -105,7 +105,8 @@ TRACKS = {
    ("phantomdata_typed", "Variance and ownership markers."), ("pin_projection", "Why Pin exists."), ("repr_layout_ffi", "repr(C), packed, transparent.")]),
  ("Applying it", "Allocators and boundaries.", [
    ("size_class_allocator", "A malloc in miniature."), ("garbage_collectors", "Tracing collectors."), ("ffi_c_interop", "Calling and being called by C."),
-   ("cb-cdylib-c-abi", "A real cdylib crate."), ("rust_unsafe_memory_layout_qa", "Self-test.")]),
+   ("cb-cdylib-c-abi", "A real cdylib crate."), ("rust_unsafe_memory_layout_qa", "Self-test."),
+   ("rust_unsafe_memory_layout_qa_heap_strings_numbers", "Self-test: heap, strings, numbers."), ("rust_unsafe_memory_layout_qa_pin_drop_ffi", "Self-test: Pin, Drop, FFI.")]),
 ]),
 "03_concurrency_async": ("Concurrency and async", "About 4 weeks.", [
  ("Threads and locks", "Share state without data races.", [
@@ -158,7 +159,10 @@ TRACKS = {
    ("backtracking_strings_grid_questions", "Backtracking over strings and grids."), ("backtracking_constraint_questions", "Constraint search."),
    ("intervals_greedy_bit_questions", "Intervals."), ("intervals_sweep_questions", "Intervals with a sweep."),
    ("jump_game_and_greedy_questions", "Greedy."), ("key_bit_tricks_questions", "Bit tricks."), ("key_bit_tricks_with_rust_pitfalls", "Bit tricks, part two."),
-   ("implement_std_from_scratch", "Implement Vec, Rc, HashMap.")]),
+   ("implement_std_from_scratch", "Implement Vec."), ("implement_std_from_scratch_box_and_rc", "Implement Box and Rc."),
+   ("implement_std_from_scratch_stacks_and_queues", "Stacks and queues by hand."), ("implement_std_from_scratch_hashmap_and_string", "Implement HashMap and String."),
+   ("implement_std_from_scratch_iterators_and_option", "Iterator adapters and Option."), ("implement_std_from_scratch_spinlock_and_scope", "A spinlock and scoped threads."),
+   ("implement_std_from_scratch_cow_and_errors", "Cow and error types."), ("implement_std_from_scratch_closures_and_operators", "Closures, Display, operators.")]),
 ]),
 "05_performance": ("Performance engineering", "Measure first. About 3 weeks.", [
  ("Measure", "Never optimise unmeasured.", [("bench_harness", "A trustworthy micro-benchmark."), ("counting_allocator", "Count allocations."), ("perf_checklist", "Order of investigation.")]),

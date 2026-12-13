@@ -1,0 +1,62 @@
+title = "Implementing std traits: operators and I/O"
+module = "Rust language"
+module_order = 1
+chapter = "Types, traits and generics"
+chapter_order = 2
+order = 19
+kind = "recipe"
+lede = "`Add`, `Sum` and `Product` with their laws, and an in-memory pipe that implements `Read` and `Write`."
+level = "intermediate"
+code = ["examples/language/implementing_std_traits_operators_and_io.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+<ul class="cb-g-uses"><li>numeric newtypes</li><li>in-memory byte sources and sinks</li><li>test doubles for sockets and files</li></ul>
+"""
+
+[[sections]]
+heading = "What it is"
+body = """
+part 5 of the std traits tour. Operators: `Add` for owned and borrowed values, and `Sum` and `Product` so `.sum()` and `.product()` work, with their identity and associativity laws. I/O: an in-memory pipe that implements `Write` and `Read`, so `writeln!`, `read_to_end`, `io::copy` and `BufReader::lines` all work on it.
+"""
+
+[[sections]]
+heading = "Why it matters"
+body = """
+users of your type expect `a + b`, `.iter().sum()` and the std I/O adapters to work. The `Read` contract is "some bytes", not "all bytes", and code that forgets it breaks on short reads.
+"""
+
+[[sections]]
+heading = "How it works"
+body = """
+every section prints a line and asserts the law, including seeded random tests (xorshift, no deps).
+"""
+
+[[sections]]
+heading = "The whole tour"
+body = """
+The tour of the std traits has five parts. Each one runs on its own:
+
+- Part 1: [collections, Index, Send and Sync, and the checklist](/cookbook/p/implementing-std-traits)
+- Part 2: [keys and ordering](/cookbook/p/implementing-std-traits-keys-and-ordering)
+- Part 3: [formatting and conversions](/cookbook/p/implementing-std-traits-formatting-and-conversions)
+- Part 4: [lifecycle and iterators](/cookbook/p/implementing-std-traits-lifecycle-and-iterators)
+- Part 5: this page (operators and I/O)
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>numeric newtypes (money, units)</li><li>in-memory buffers for tests</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+The Rust API Guidelines, Interoperability <https://rust-lang.github.io/api-guidelines/interoperability.html>
+"""
+
+[[sources]]
+title = "rust-lang.github.io/api-guidelines/interoperability.html"
+url = "https://rust-lang.github.io/api-guidelines/interoperability.html"

@@ -1,0 +1,106 @@
+id = "vim-power/13"
+title = "Reach outward"
+kind = "learn"
+new_keys = ["d2i(", "c2a{", "vi( i("]
+guided = 2
+why = """
+A count in front of a bracket object reaches that many pairs out: with the cursor deep in nested calls, `d2i(` empties the
+arguments of the call that holds the call you are in, and `c2a{` replaces the block around the block, braces included. Each kind
+of bracket counts for itself (`2i[` skips parentheses). In Visual mode the object grows the same way: `vi(` selects the inside,
+and `i(` again takes the next pair out, so you can look at the selection before you act on it.
+"""
+config_note = "Your LazyVim replaces `i` and `a` with a text-object plugin (it adds `in(` and `il(` for the next and last pair), so a bracket object can behave a little differently there; the reps are checked in stock Neovim."
+
+[[rep]]
+goal = "Empty every argument of `sum`, the discount too."
+start = """
+fn checkout(prices: &[u32], coupon: u32, region: Region) -> u32 {
+    let total = sum(prices, discount(coupon, region), tax);
+    total
+}
+"""
+cursor = [2, 38]
+expect = """
+fn checkout(prices: &[u32], coupon: u32, region: Region) -> u32 {
+    let total = sum();
+    total
+}
+"""
+par = 'd2i('
+
+[[rep]]
+goal = "Pass `raw` straight to `len`."
+start = """
+def width(raw):
+    n = len(abs(int(raw)))
+    return n
+"""
+cursor = [2, 21]
+expect = """
+def width(raw):
+    n = len(raw)
+    return n
+"""
+par = 'c3i( "raw" <Esc>'
+
+[[rep]]
+goal = "Replace the whole body of `tick` with `state.reset();`."
+start = """
+fn tick(state: &mut State) {
+    if state.ready {
+        state.n += 1;
+    }
+}
+"""
+cursor = [3, 9]
+expect = """
+fn tick(state: &mut State) {
+    state.reset();
+}
+"""
+par = 'c2i{ "state.reset();" <Esc>'
+
+[[rep]]
+goal = "Make the handler a one-liner that returns `res.end()`."
+start = """
+const app = express();
+app.get("/health", (req, res) => { res.json({ ok: true }); });
+app.listen(3000);
+"""
+cursor = [2, 51]
+expect = """
+const app = express();
+app.get("/health", (req, res) => res.end());
+app.listen(3000);
+"""
+par = 'c2a{ "res.end()" <Esc>'
+
+[[rep]]
+goal = "Always write the first cell of `grid`."
+start = """
+function clear(grid, idx, n) {
+    grid[idx[n]] = 0;
+}
+"""
+cursor = [2, 14]
+expect = """
+function clear(grid, idx, n) {
+    grid[0] = 0;
+}
+"""
+par = 'c2i[ "0" <Esc>'
+
+[[rep]]
+goal = "Delete everything between the parentheses of `report`."
+start = """
+def run(job):
+    text = report(format(wrap(job.name), 80))
+    return text
+"""
+cursor = [2, 31]
+expect = """
+def run(job):
+    text = report()
+    return text
+"""
+par = 'vi( i( i( d'

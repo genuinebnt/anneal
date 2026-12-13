@@ -1,0 +1,52 @@
+title = "Wave function collapse and counting islands"
+module = "Data structures and algorithms"
+module_order = 5
+chapter = "Dynamic programming, greedy and search"
+chapter_order = 5
+order = 237
+kind = "recipe"
+lede = "Wave function collapse on a pipe tileset with constraint propagation and restarts, and flood fill cross-checked against union-find."
+level = "advanced"
+code = ["examples/algorithms/procedural_puzzles_wfc_and_islands.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+Wave function collapse fills a grid with tiles whose edges must match. Every cell starts with all tiles possible. Collapse the cell with the fewest options, propagate what that rules out to its neighbours, and restart if a cell runs out of options.
+
+Counting islands is the simplest connected-components question. Flood fill answers it by walking each island; union-find answers it by merging neighbours. Two methods, one answer.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>constraint propagation in procedural content (wave function collapse)</li><li>flood fill/connected components in image processing and paint tools</li><li>counting islands in a grid map</li></ul>
+"""
+
+[[sections]]
+heading = "What it is"
+body = """
+Each section is a small, classic algorithm with a **self-check** that does not trust the algorithm, and each draws its result as an ASCII picture.
+
+Every WFC map is re-checked cell by cell against the adjacency rules. Flood fill and union-find must count the same islands on 300 random grids.
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The puzzle set** has nine numbered sections in four files. A note such as "section 4" means that section, in whichever page holds it: <a href="/cookbook/p/procedural-puzzles">mazes</a> · <a href="/cookbook/p/procedural-puzzles-sudoku-and-queens">Sudoku and N-queens</a> · <b>wave function collapse and islands</b> · <a href="/cookbook/p/procedural-puzzles-knight-hanoi-gray-and-permutations">knight's tours, Hanoi, Gray codes and permutations</a>.
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://en.wikipedia.org/wiki/Wave_function_collapse" target="_blank" rel="noreferrer">https://en.wikipedia.org/wiki/Wave_function_collapse</a></li><li><a href="https://cp-algorithms.com/data_structures/disjoint_set_union.html" target="_blank" rel="noreferrer">https://cp-algorithms.com/data_structures/disjoint_set_union.html</a></li></ul>
+"""
+
+[[sources]]
+title = "en.wikipedia.org/wiki/Wave_function_collapse"
+url = "https://en.wikipedia.org/wiki/Wave_function_collapse"
+
+[[sources]]
+title = "cp-algorithms.com/data_structures/disjoint_set_union.html"
+url = "https://cp-algorithms.com/data_structures/disjoint_set_union.html"

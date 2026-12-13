@@ -1,0 +1,15 @@
+[package]
+name = "cb-memory-hierarchy"
+version = "0.1.0"
+edition = "2021"
+description = "The memory hierarchy measured from the outside: a pointer-chase ladder that finds the cache sizes, stride and line effects, TLB reach and page faults, mmap against read, instruction-cache footprint, false sharing and the sorted-data branch effect."
+publish = false
+
+[lib]
+name = "memory_hierarchy"
+
+[dependencies]
+cb-perf-measure = { path = "../cb-perf-measure" }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

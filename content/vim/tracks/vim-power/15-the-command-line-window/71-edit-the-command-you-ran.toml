@@ -1,0 +1,159 @@
+id = "vim-power/71"
+title = "Edit the command you ran"
+kind = "learn"
+new_keys = ["q:", "q/"]
+guided = 2
+why = """
+`q:` opens the command-line window: your history of `:` commands as an ordinary buffer, one command per line, with the cursor on a new empty line at the bottom. `k` takes you to the last command, any Normal-mode key edits it, and `Enter` runs the line you are on and closes the window. `q/` is the same window for searches. A long command with one thing to change is then a few keys, and `:q` closes the window without running anything.
+"""
+
+[[rep]]
+goal = "Add ` (open)` to the end of every `TODO` line with one command, then do the same for every `FIXME` line."
+start = """
+// TODO: retry on timeout
+fn connect(addr: &str) -> Result<Conn, Error> {
+    Conn::dial(addr)
+}
+
+// FIXME: leaks the socket on drop
+fn close(conn: Conn) {
+    drop(conn);
+}
+
+// TODO: log the error before returning
+fn send(conn: &mut Conn, data: &[u8]) -> Result<(), Error> {
+    conn.write_all(data)
+}
+
+// FIXME: no backoff
+fn reconnect(conn: &mut Conn) {
+    *conn = connect(&conn.addr).unwrap();
+}
+"""
+cursor = [1, 1]
+expect = """
+// TODO: retry on timeout (open)
+fn connect(addr: &str) -> Result<Conn, Error> {
+    Conn::dial(addr)
+}
+
+// FIXME: leaks the socket on drop (open)
+fn close(conn: Conn) {
+    drop(conn);
+}
+
+// TODO: log the error before returning (open)
+fn send(conn: &mut Conn, data: &[u8]) -> Result<(), Error> {
+    conn.write_all(data)
+}
+
+// FIXME: no backoff (open)
+fn reconnect(conn: &mut Conn) {
+    *conn = connect(&conn.addr).unwrap();
+}
+"""
+par = ': "g/TODO/s/$/ (open)/" <CR> q: k fT cw "FIXME" <CR>'
+
+[[rep]]
+goal = "Change the type of `created_at` and `updated_at` to `timestamptz`, and leave `deleted_at` as it is."
+start = """
+CREATE TABLE events (
+    id bigserial PRIMARY KEY,
+    kind text NOT NULL,
+    created_at timestamp without time zone NOT NULL,
+    updated_at timestamp without time zone NOT NULL,
+    deleted_at timestamp without time zone,
+    payload jsonb NOT NULL DEFAULT '{}'
+);
+"""
+cursor = [1, 1]
+expect = """
+CREATE TABLE events (
+    id bigserial PRIMARY KEY,
+    kind text NOT NULL,
+    created_at timestamptz NOT NULL,
+    updated_at timestamptz NOT NULL,
+    deleted_at timestamp without time zone,
+    payload jsonb NOT NULL DEFAULT '{}'
+);
+"""
+par = ': "4s/timestamp without time zone/timestamptz/" <CR> q: k r5 <CR>'
+
+[[rep]]
+goal = "Turn the `print(` on every `debug` line into `log.debug(`, and the `print(` on every `warn` line into `log.warn(`."
+start = """
+def sync(items):
+    print("debug: start", len(items))
+    for item in items:
+        push(item)
+        print("warn: slow push", item.id)
+    print("debug: done")
+    print("warn: queue is long")
+"""
+cursor = [1, 1]
+expect = """
+def sync(items):
+    log.debug("debug: start", len(items))
+    for item in items:
+        push(item)
+        log.warn("warn: slow push", item.id)
+    log.debug("debug: done")
+    log.warn("warn: queue is long")
+"""
+par = ': "g/debug/s/print(/log.debug(/" <CR> q: k fd cw "warn" <Esc> fd . <CR>'
+
+[[rep]]
+goal = "Delete the `read_timeout_ms` line and the `write_timeout_ms` line."
+start = """
+[server]
+bind = "0.0.0.0:8080"
+connect_timeout_ms = 500
+read_timeout_ms = 2000
+write_timeout_ms = 2000
+idle_timeout_ms = 60000
+max_connections = 64
+"""
+cursor = [1, 1]
+expect = """
+[server]
+bind = "0.0.0.0:8080"
+connect_timeout_ms = 500
+idle_timeout_ms = 60000
+max_connections = 64
+"""
+par = '/ "read_timeout_ms" <CR> dd q/ k ct_ "write" <CR> dd'
+
+[[rep]]
+goal = "Delete the first `parse_` function and the first `render_` function, each with the blank line after it."
+start = """
+use crate::proto::{Body, Header};
+
+fn parse_header(buf: &[u8]) -> Header {
+    Header::from_bytes(&buf[..8])
+}
+
+fn parse_body(buf: &[u8]) -> Body {
+    Body::from_bytes(&buf[8..])
+}
+
+fn render_header(h: &Header) -> String {
+    format!("{} {}", h.kind, h.len)
+}
+
+fn render_body(b: &Body) -> String {
+    String::from_utf8_lossy(&b.bytes).into_owned()
+}
+"""
+cursor = [1, 1]
+expect = """
+use crate::proto::{Body, Header};
+
+fn parse_body(buf: &[u8]) -> Body {
+    Body::from_bytes(&buf[8..])
+}
+
+fn render_body(b: &Body) -> String {
+    String::from_utf8_lossy(&b.bytes).into_owned()
+}
+"""
+par = '/ "fn parse_[a-z]*(" <CR> dap q/ k fp cw "render_" <CR> dap'

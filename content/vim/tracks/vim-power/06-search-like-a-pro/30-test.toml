@@ -1,0 +1,122 @@
+id = "vim-power/30"
+title = "Test: search like a pro"
+kind = "test"
+new_keys = []
+why = """
+Every pattern from this section, no hints. Three stars or more marks the section as done.
+"""
+
+[[rep]]
+goal = "Rename `buf` to `chunk` everywhere in the function."
+start = """
+fn drain(r: &mut impl Read) -> io::Result<Vec<u8>> {
+    let mut buf = [0u8; 512];
+    let mut out = Vec::new();
+    loop {
+        let n = r.read(&mut buf)?;
+        if n == 0 { break; }
+        out.extend_from_slice(&buf[..n]);
+    }
+    Ok(out)
+}
+"""
+cursor = [2, 13]
+expect = """
+fn drain(r: &mut impl Read) -> io::Result<Vec<u8>> {
+    let mut chunk = [0u8; 512];
+    let mut out = Vec::new();
+    loop {
+        let n = r.read(&mut chunk)?;
+        if n == 0 { break; }
+        out.extend_from_slice(&chunk[..n]);
+    }
+    Ok(out)
+}
+"""
+par = '* cgn "chunk" <Esc> . .'
+
+[[rep]]
+goal = "Rename the fields that start with `max_` to start with `limit_`; `maximum` and `climax_ms` stay."
+start = """
+max_len: 120
+max_age: 3600
+maximum: true
+climax_ms: 40
+retry: { max_tries: 5 }
+"""
+cursor = [1, 1]
+expect = """
+limit_len: 120
+limit_age: 3600
+maximum: true
+climax_ms: 40
+retry: { limit_tries: 5 }
+"""
+par = ": \"%s/\\\\<max_/limit_/\" <CR>"
+
+[[rep]]
+goal = "Set every `timeout` to 30."
+start = """
+db:    { timeout: 5, pool: 4 }
+cache: { timeout: 2, pool: 8 }
+queue: { timeout: 9, pool: 2 }
+"""
+cursor = [1, 1]
+expect = """
+db:    { timeout: 30, pool: 4 }
+cache: { timeout: 30, pool: 8 }
+queue: { timeout: 30, pool: 2 }
+"""
+par = ": \"%s/timeout: \\\\zs\\\\d\\\\+/30/\" <CR>"
+
+[[rep]]
+goal = "Collapse every empty body to `{}` on the declaration's line."
+start = """
+struct Marker {
+}
+enum Never {
+}
+fn noop() {
+}
+struct Pair { a: u8 }
+"""
+cursor = [1, 1]
+expect = """
+struct Marker {}
+enum Never {}
+fn noop() {}
+struct Pair { a: u8 }
+"""
+par = ": \"%s/{\\\\_s*}/{}/\" <CR>"
+
+[[rep]]
+goal = "Use underscores in the `target-dir` value; its key and the other path stay."
+start = """
+[paths]
+target-dir = "out-dir/build-cache"
+log-dir = "var/app-logs"
+"""
+cursor = [2, 1]
+expect = """
+[paths]
+target-dir = "out_dir/build_cache"
+log-dir = "var/app-logs"
+"""
+par = "vi\" : \"s/\\\\%V-/_/g\" <CR>"
+
+[[rep]]
+goal = "Remove the `# fixme` tail from every line that has one."
+start = """
+a = load()  # fixme
+b = parse(a)  # fixme
+c = check(b)
+d = apply(c)  # fixme
+"""
+cursor = [1, 1]
+expect = """
+a = load()
+b = parse(a)
+c = check(b)
+d = apply(c)
+"""
+par = '/ "  # fixme" <CR> dgn . .'

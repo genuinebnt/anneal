@@ -1,0 +1,109 @@
+id = "vim-power/20"
+title = "Test: case"
+kind = "test"
+new_keys = []
+why = """
+Every key from this section, no hints. Three stars or more marks the section as done.
+"""
+
+[[rep]]
+goal = "Caps Lock was on for this comment: fix the line."
+start = """
+fn main() {
+    // sTART THE SERVER, THEN THE WORKER.
+    serve();
+    work();
+}
+"""
+cursor = [2, 8]
+expect = """
+fn main() {
+    // Start the server, then the worker.
+    serve();
+    work();
+}
+"""
+par = 'g~~'
+
+[[rep]]
+goal = "Constants are upper case: fix both names."
+start = """
+retry_limit = 5
+retry_delay = 2
+"""
+cursor = [1, 1]
+expect = """
+RETRY_LIMIT = 5
+RETRY_DELAY = 2
+"""
+par = 'gUiw j .'
+
+[[rep]]
+goal = "Lowercase the whole query line; the next line is fine."
+start = """
+-- ACTIVE USERS ONLY
+SELECT id FROM users WHERE active = 1;
+"""
+cursor = [1, 4]
+expect = """
+-- active users only
+SELECT id FROM users WHERE active = 1;
+"""
+par = 'guu'
+
+[[rep]]
+goal = "Shout the note, both lines of it."
+start = """
+## Caution
+
+Back up the database first.
+The migration cannot be undone.
+
+Then deploy.
+"""
+cursor = [3, 1]
+expect = """
+## Caution
+
+BACK UP THE DATABASE FIRST.
+THE MIGRATION CANNOT BE UNDONE.
+
+Then deploy.
+"""
+par = 'gUap'
+
+[[rep]]
+goal = "Capitalise the four command names."
+start = """
+commands = [
+    "build",
+    "test",
+    "lint",
+    "ship",
+]
+"""
+cursor = [2, 6]
+expect = """
+commands = [
+    "Build",
+    "Test",
+    "Lint",
+    "Ship",
+]
+"""
+par = '<C-v> 3j U'
+
+[[rep]]
+goal = "Decode the hint."
+start = """
+// ROT13:
+// nqq n erfrg orsber gur ghor ehaf
+fn run() {}
+"""
+cursor = [2, 4]
+expect = """
+// ROT13:
+// add a reset before the tube runs
+fn run() {}
+"""
+par = 'g??'

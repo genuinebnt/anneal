@@ -3,11 +3,11 @@ module = "Testing and benchmarking"
 module_order = 4
 chapter = "Systems: distributed systems"
 chapter_order = 7
-order = 151
+order = 155
 kind = "recipe"
 lede = "deterministic simulation testing (FoundationDB / TigerBeetle style): a Raft KV store in one thread with simulated time, network and disk"
 level = "advanced"
-code = ["examples/distributed/deterministic_simulation_testing.rs"]
+code = ["crates/cb-deterministic-simulation-testing/src/lib.rs", "crates/cb-deterministic-simulation-testing/src/main.rs", "crates/cb-deterministic-simulation-testing/README.md", "crates/cb-deterministic-simulation-testing/Cargo.toml", "crates/cb-deterministic-simulation-testing/src/plan.rs", "crates/cb-deterministic-simulation-testing/src/state.rs", "crates/cb-deterministic-simulation-testing/src/sim.rs", "crates/cb-deterministic-simulation-testing/src/disk.rs", "crates/cb-deterministic-simulation-testing/src/raft.rs", "crates/cb-deterministic-simulation-testing/src/handlers.rs", "crates/cb-deterministic-simulation-testing/src/clients.rs", "crates/cb-deterministic-simulation-testing/src/event_loop.rs", "crates/cb-deterministic-simulation-testing/src/linearizability.rs", "crates/cb-deterministic-simulation-testing/src/driver.rs", "crates/cb-deterministic-simulation-testing/src/checks.rs", "crates/cb-deterministic-simulation-testing/tests/checks.rs"]
 
 [[sections]]
 heading = "Where you would use it"
@@ -40,7 +40,7 @@ election safety (one leader per term), state-machine safety (no two different en
 
 **A liveness check needs a fault-free phase and no client policy inside it**: after T_END every injected fault (drops, fsync failures, buggify) is off, and the probe retries until T_STOP. An earlier version broke both rules and reported healthy clusters as stuck (seeds 589 and 82213, pinned in `main`).
 
-A bounded-retry probe measures the client's patience, not the cluster; the only deadline is T_STOP, and `main` prints how much of it the slowest probe used.
+A bounded-retry probe measures the client's patience, not the cluster; the only deadline is T_STOP, and the binary prints how much of it the slowest probe used.
 
 **Injected bugs**: `AckBeforeFsync` (a follower acknowledges AppendEntries before its disk write is durable: a majority "commits" an entry that evaporates when the follower crashes) and `StaleLeaderRead` (a leader answers GETs from local state without going through the log, so a partitioned old leader serves stale values).
 

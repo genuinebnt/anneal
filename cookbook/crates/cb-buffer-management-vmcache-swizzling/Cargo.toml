@@ -1,0 +1,16 @@
+[package]
+name = "cb-buffer-management-vmcache-swizzling"
+version = "0.1.0"
+edition = "2024"
+description = "Modern buffer management: pointer swizzling with a cooling FIFO (LeanStore) against a hash-table + CLOCK pool, and vmcache-style page-state words with optimistic latches, checked against oracles and under 8 threads (std only)."
+publish = false
+
+[lib]
+name = "buffer_management_vmcache_swizzling"
+
+# This crate was split from the single example file examples/database/buffer_management_vmcache_swizzling.rs.
+# The cookbook's tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links
+# and the page's address stay the same.
+[package.metadata.cookbook]
+example = "buffer_management_vmcache_swizzling"
+chapter = "database"

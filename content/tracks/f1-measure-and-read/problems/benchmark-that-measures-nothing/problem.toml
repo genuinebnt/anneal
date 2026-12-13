@@ -1,0 +1,45 @@
+slug = "benchmark-that-measures-nothing"
+title = "The benchmark that measures nothing"
+mode = "write"
+level = "easy"
+stage = "measure"
+order = 1
+status = "ready"
+tags = ["black_box", "benchmarking", "dead code elimination", "release build"]
+teaches = [
+  "In a release build the compiler deletes work whose result nobody uses, so a timing loop can report the cost of an empty loop.",
+  "`std::hint::black_box` hides a value from the optimizer: pass the result of the code under test through it.",
+  "A timing function's contract is part of its API: how many calls it makes, whether it returns a total or an average, and what it does for zero.",
+]
+constraints = ["iters fits a u32", "f is FnMut and returns any type", "std only"]
+follow_up = "The closure's input is a constant and the loop still reads suspiciously fast. What else can the compiler do, and where in the benchmark would you put `black_box`?"
+related = ["F2", "F5"]
+source = "criterion, divan, std::hint::black_box"
+
+[[examples]]
+input = "ns_per_call(1000, || spin(x, 2000))"
+output = "about 2000 times the cost of one round"
+
+[[examples]]
+input = "ns_per_call(0, || panic!())"
+output = "0.0"
+
+[[hints]]
+kind = "approach"
+text = "The optimizer may remove any call whose result is unused and whose work has no side effect. Your loop calls `f()` and drops the result."
+
+[[hints]]
+kind = "rust"
+text = "`std::hint::black_box(f())` forces the value to exist. Keep the `Instant` calls outside the loop, and return early for zero."
+
+[[hints]]
+kind = "edge case"
+text = "Divide by `iters` once at the end. Dividing when `iters` is 0 gives NaN, and the tests expect `0.0` and no call."
+
+[solution]
+explanation = "A release build removes work whose result is unused and whose effects it can see, which is what makes a benchmark of pure code read as zero. `black_box` is an opaque use of a value: the compiler must produce it, but may not look inside. It is not free, so put it around the result of each call and leave the timer outside the loop.\n\n`black_box` on the result is not always enough. If the closure's inputs are constants, the compiler may compute the answer once and reuse it for every iteration, so hide the inputs too. `criterion` and `divan` do both."
+time = "O(iters)"
+space = "O(1)"
+
+[perf]
+release = true

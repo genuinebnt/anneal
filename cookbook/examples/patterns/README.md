@@ -4,7 +4,7 @@ Typestate, state machines, builders, command/undo, middleware, sans-IO, type era
 
 Run any recipe from the `cookbook/` directory: `cargo run --release --example <name>` (the name is the file name without `.rs`). Each file starts with a header: what it shows, `LEVEL`, `COMMON USES` and `Read:` links.
 
-11 examples.
+11 examples. A link to a folder is an example split into a crate under `crates/`: run it with `cargo run --release -p <crate>` and check it with `cargo test -p <crate>`.
 
 | Example | What it shows | Level | Common uses | Crates |
 |---|---|---|---|---|
@@ -18,4 +18,4 @@ Run any recipe from the `cookbook/` directory: `cargo run --release --example <n
 | [`design_patterns_low`](design_patterns_low.rs) | low-level, data-oriented patterns: arenas, interning, SoA, zero-copy, pools, bitfields, inline storage | advanced | rustc/rust-analyzer style id-indexed IRs and symbol interners, ECS and game engines (struct-of-arrays), database | std only |
 | [`sans_io_protocol`](sans_io_protocol.rs) | sans-IO protocol design: a pure state machine driven by a simulator, a blocking socket and tokio | advanced | QUIC and TLS libraries, WebRTC/SIP/DNS clients, embedded or `no_std` protocol cores, deterministic simulation | tokio |
 | [`tower_service_layer`](tower_service_layer.rs) | a mini re-implementation of tower's Service/Layer model with timeout, retry, limits and a circuit breaker | advanced | client resilience (timeouts, retries with backoff, circuit breakers, rate limits) in hyper/tonic/reqwest-style stacks, | axum, futures-util, tokio, tower |
-| [`undo_redo_editors`](undo_redo_editors.rs) | undo/redo for a text editor: command, memento, persistent rope, piece table and undo tree, tested against a model | advanced | text and code editors (VS Code uses a piece-tree buffer; Vim has an undo tree), Photoshop-style history, | std only |
+| [`undo_redo_editors`](../../crates/cb-undo-redo-editors/) | undo/redo for a text editor: command, memento, persistent rope, piece table and undo tree, tested against a model | advanced | text and code editors (VS Code uses a piece-tree buffer; Vim has an undo tree), Photoshop-style history, | std only |

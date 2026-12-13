@@ -1,0 +1,15 @@
+[package]
+name = "cb-tsm-time-series-engine"
+version = "0.1.0"
+edition = "2024"
+description = "A TSM/Prometheus-TSDB-style time-series engine: postings index, WAL + head, immutable blocks, compaction, retention, tombstones, crash recovery and downsampling, checked against a brute-force oracle (std only)."
+publish = false
+
+[lib]
+name = "tsm_time_series_engine"
+
+# This crate was split from the single example file examples/database/tsm_time_series_engine.rs. The cookbook's tools
+# list it under that name and chapter, so links and the page's address stay the same.
+[package.metadata.cookbook]
+example = "tsm_time_series_engine"
+chapter = "database"

@@ -1,0 +1,16 @@
+[package]
+name = "cb-crdt-todo-app-no-db"
+version = "0.1.0"
+edition = "2024"
+description = "An offline-first collaborative todo list with no database: composed CRDTs, three list orderings (RGA, Logoot/LSEQ, Fugue), causal delivery, causal-stability GC and binary snapshots, checked on 3000 lossy, partitioned schedules (std only)."
+publish = false
+
+[lib]
+name = "crdt_todo_app_no_db"
+
+# This crate was split from the single example file examples/distributed/crdt_todo_app_no_db.rs. The cookbook's tools
+# (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's address
+# stay the same.
+[package.metadata.cookbook]
+example = "crdt_todo_app_no_db"
+chapter = "distributed"

@@ -1,0 +1,143 @@
+id = "vim-power/46"
+title = "Select it again"
+kind = "learn"
+requires = ["vim-basics/56", "vim-basics/81"]
+new_keys = ["gv", "1v"]
+guided = 2
+why = """
+`gv` selects the last Visual area again, wherever the cursor is. An operator or an Ex command ends Visual mode, so use `gv` to run
+a second command on the same lines: `V3j` `:s/a/b/`, then `gv` `:s/c/d/`, with no range to type. `1v` selects as much text as the
+last selection, starting at the cursor: copy a block once, jump, and `1v` `p` puts it over the same-size place without counting
+a thing.
+"""
+config_note = "In your LazyVim, Visual `<` and `>` keep the selection (they are mapped to `<gv` and `>gv`), so after them `gv` is not needed."
+
+[[rep]]
+goal = "Indent the three `let` lines one level, then put `// ` in front of each: select them once."
+start = """
+fn main() {
+    let a = parse(&args[1])?;
+    let b = parse(&args[2])?;
+    let c = parse(&args[3])?;
+    println!("{}", a + b + c);
+}
+"""
+cursor = [2, 1]
+expect = """
+fn main() {
+        // let a = parse(&args[1])?;
+        // let b = parse(&args[2])?;
+        // let c = parse(&args[3])?;
+    println!("{}", a + b + c);
+}
+"""
+par = ': "setl sw=4 et" <CR> V j j > gv : "norm I// " <CR>'
+
+[[rep]]
+goal = "In these four lines rename `src` to `source` and then `dst` to `target`, and nowhere else."
+start = """
+cp src/a.txt dst/a.txt
+cp src/b.txt dst/b.txt
+cp src/c.txt dst/c.txt
+cp src/d.txt dst/d.txt
+echo "src is left alone here"
+"""
+cursor = [1, 1]
+expect = """
+cp source/a.txt target/a.txt
+cp source/b.txt target/b.txt
+cp source/c.txt target/c.txt
+cp source/d.txt target/d.txt
+echo "src is left alone here"
+"""
+par = 'V 3j : "s/src/source/" <CR> gv : "s/dst/target/" <CR>'
+
+[[rep]]
+goal = "Mark the `todo` paragraph `done`, then indent it, without selecting it twice."
+start = """
+## Next
+
+- todo: write the CHANGELOG entry
+- todo: tag the release
+- todo: update the docs
+
+## Later
+
+- todo: rewrite the cache
+"""
+cursor = [3, 1]
+expect = """
+## Next
+
+  - done: write the CHANGELOG entry
+  - done: tag the release
+  - done: update the docs
+
+## Later
+
+- todo: rewrite the cache
+"""
+par = ': "setl sw=2 et" <CR> V i p : "s/todo/done/" <CR> gv >'
+
+[[rep]]
+goal = "Turn the underscores in these three flags into dashes, then make the three flags upper case."
+start = """
+--max_open=5
+--idle_timeout=30
+--max_lifetime=300
+serve --port=8080
+"""
+cursor = [1, 1]
+expect = """
+--MAX-OPEN=5
+--IDLE-TIMEOUT=30
+--MAX-LIFETIME=300
+serve --port=8080
+"""
+par = 'V j j : "s/_/-/g" <CR> gv U'
+
+[[rep]]
+goal = "Copy the first job's start time (19 characters) over the start time of the third job."
+start = """
+jobs:
+  - name: backup
+    start: 2026-03-14T02:00:00
+  - name: vacuum
+    start: 2026-03-14T03:30:00
+  - name: report
+    start: 2026-03-15T06:45:00
+"""
+cursor = [3, 12]
+expect = """
+jobs:
+  - name: backup
+    start: 2026-03-14T02:00:00
+  - name: vacuum
+    start: 2026-03-14T03:30:00
+  - name: report
+    start: 2026-03-14T02:00:00
+"""
+par = 'viW y 4j 1v p'
+
+[[rep]]
+goal = "Copy the first two number columns of the first table over the same block of the second table."
+start = """
+a  1000  2000  3000
+b  1100  2100  3100
+c  1200  2200  3200
+
+a  0000  0000  0000
+b  0000  0000  0000
+c  0000  0000  0000
+"""
+cursor = [1, 4]
+expect = """
+a  1000  2000  3000
+b  1100  2100  3100
+c  1200  2200  3200
+
+a  1000  2000  0000
+b  1100  2100  0000
+c  1200  2200  0000
+"""
+par = '<C-v> j j e e y 4j 1v p'

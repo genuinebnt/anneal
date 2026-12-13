@@ -1,0 +1,16 @@
+[package]
+name = "cb-ann-evaluation-harness"
+version = "0.1.0"
+edition = "2024"
+description = "Evaluating ANN indexes honestly: three recall definitions, Pareto frontiers, tail latency, dataset difficulty (contrast, LID, hubness) and out-of-distribution queries, over brute force, IVF-lite and HNSW-lite (std only)."
+publish = false
+
+[lib]
+name = "ann_evaluation_harness"
+
+# This crate was split from the single example file examples/search_vectors/ann_evaluation_harness.rs. The cookbook's
+# tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's
+# address stay the same.
+[package.metadata.cookbook]
+example = "ann_evaluation_harness"
+chapter = "search_vectors"

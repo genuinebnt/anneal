@@ -1,0 +1,114 @@
+id = "vim-basics/43"
+title = "The matching bracket"
+kind = "learn"
+new_keys = ["%"]
+guided = 3
+why = """
+`%` jumps from a bracket to the one that matches it: `(` and `)`, `[` and `]`, `{` and `}`. When the cursor is
+not on a bracket, it uses the first one after the cursor on the line, so from the start of `match cmd {` one key
+takes you to the end of the block. As a motion, `d%` and `c%` act on everything up to the match.
+"""
+
+[[rep]]
+goal = "From the `{` of `route`, onto its closing `}`."
+start = """
+fn route(cmd: &str, args: &[String]) -> Result<(), Error> {
+    match cmd {
+        "add" => add(&args[0]),
+        "rm" => remove(&args[0]),
+        "ls" => list(),
+        _ => return Err(Error::Unknown(cmd.to_string())),
+    }
+    Ok(())
+}
+
+fn add(name: &str) -> Result<(), Error> {
+    todo!()
+}
+"""
+cursor = [1, 59]
+target = [9, 1]
+par = '%'
+
+[[rep]]
+goal = "From the `)` that closes the call, back onto its `(`."
+start = """
+response = client.post(
+    "/v1/orders",
+    json={"sku": sku, "qty": qty},
+    headers={"Authorization": token},
+    timeout=10,
+)
+log.info("created %s", response.json()["id"])
+"""
+cursor = [6, 1]
+target = [1, 23]
+par = '%'
+
+[[rep]]
+goal = "Onto the `}` that closes the `match`: `%` finds the first bracket on the line by itself."
+start = """
+fn route(cmd: &str, args: &[String]) -> Result<(), Error> {
+    match cmd {
+        "add" => add(&args[0]),
+        "rm" => remove(&args[0]),
+        "ls" => list(),
+        _ => return Err(Error::Unknown(cmd.to_string())),
+    }
+    Ok(())
+}
+
+fn add(name: &str) -> Result<(), Error> {
+    todo!()
+}
+"""
+cursor = [2, 1]
+target = [7, 5]
+par = '%'
+
+[[rep]]
+goal = "Replace each `.unwrap()` with `?`."
+start = """
+let host = env::var("HOST").unwrap(); // required
+let port = env::var("PORT").unwrap(); // required
+let user = env::var("USER").unwrap(); // set by the shell
+"""
+cursor = [1, 28]
+expect = """
+let host = env::var("HOST")?; // required
+let port = env::var("PORT")?; // required
+let user = env::var("USER")?; // set by the shell
+"""
+par = 'c% "?" <Esc> j . j .'
+
+[[rep]]
+goal = "Drop the options: delete from the comma to the closing `}`."
+start = """
+const res = await fetch(url, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(payload),
+});
+"""
+cursor = [1, 28]
+expect = """
+const res = await fetch(url);
+"""
+par = 'd%'
+
+[[rep]]
+goal = "From the `targets` line, onto the `]` that closes the list."
+start = """
+{
+  "name": "relay",
+  "targets": [
+    "x86_64-unknown-linux-gnu",
+    "aarch64-apple-darwin",
+    "x86_64-pc-windows-msvc"
+  ],
+  "features": ["tls", "metrics"]
+}
+"""
+cursor = [3, 1]
+target = [7, 3]
+par = '%'

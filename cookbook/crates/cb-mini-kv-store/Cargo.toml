@@ -1,0 +1,20 @@
+[package]
+name = "cb-mini-kv-store"
+version = "0.1.0"
+edition = "2024"
+description = "An LSM-tree-lite key-value store: WAL + memtable + SSTables with bloom filters + k-way merge compaction, checked by a crash-injecting model test."
+publish = false
+
+[lib]
+name = "mini_kv_store"
+
+[dependencies]
+anyhow = "1"
+thiserror = "2"
+
+# This crate was split from the single example file examples/capstones/mini_kv_store.rs. The cookbook's tools
+# (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's address
+# stay the same.
+[package.metadata.cookbook]
+example = "mini_kv_store"
+chapter = "capstones"

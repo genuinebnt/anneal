@@ -1,0 +1,9 @@
+id = "power-jungle"
+title = "Power Jungle"
+kind = "practice"
+practice_for = "vim-power"
+summary = "Muscle memory for every Vim Power section: each pattern blocked, then in order, then mixed with older ones, then against the ghost."
+engine = "browser"
+stock = true   # stock Vim and Neovim behaviour only; verified in `nvim --clean`
+generated = "python3 tools/vim/power_jungle.py"
+published = true

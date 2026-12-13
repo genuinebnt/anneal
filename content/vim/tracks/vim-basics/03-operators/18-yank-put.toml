@@ -1,0 +1,103 @@
+id = "vim-basics/18"
+title = "Yank and put"
+kind = "learn"
+new_keys = ["y", "yy", "p", "P", "xp"]
+guided = 3
+why = """
+`y` copies (yanks) what a motion covers and `yy` copies the line. `p` puts after the cursor, `P` before it;
+whole lines go below or above the current one. Deleted text is kept too, so `dd p` moves a line down and
+`xp` swaps two characters: `x` takes one out, `p` puts it back after the next.
+"""
+config_note = "In your LazyVim, yanky handles `p` and `P`: after a put, `[y` and `]y` cycle through earlier yanks."
+
+[[rep]]
+goal = "Duplicate the `assert_eq!` line."
+start = """
+#[test]
+fn parses() {
+    assert_eq!(parse("1"), 1);
+}
+"""
+cursor = [3, 9]
+expect = """
+#[test]
+fn parses() {
+    assert_eq!(parse("1"), 1);
+    assert_eq!(parse("1"), 1);
+}
+"""
+par = "yy p"
+
+[[rep]]
+goal = "Swap the two lines: `a` has to exist before `b` uses it."
+start = """
+let b = a + 1;
+let a = 1;
+"""
+cursor = [1, 1]
+expect = """
+let a = 1;
+let b = a + 1;
+"""
+par = "dd p"
+
+[[rep]]
+goal = "Fix both swapped pairs with `xp`: `mian` and `pritn`."
+start = """
+def mian():
+    pritn("ready")
+"""
+cursor = [1, 5]
+expect = """
+def main():
+    print("ready")
+"""
+par = "l xp j l xp"
+
+[[rep]]
+goal = "`hi` changes too: copy `mut ` from the line above and put it before `hi`."
+start = """
+let mut lo = 0;
+let hi = items.len();
+"""
+cursor = [1, 1]
+expect = """
+let mut lo = 0;
+let mut hi = items.len();
+"""
+par = "w yw j P"
+
+[[rep]]
+goal = "Make both fields public: yank `pub ` from the first line and put it before each field."
+start = """
+pub struct User {
+    id: u64,
+    name: String,
+}
+"""
+cursor = [1, 1]
+expect = """
+pub struct User {
+    pub id: u64,
+    pub name: String,
+}
+"""
+par = "yw 4w P j b ."
+
+[[rep]]
+goal = "Copy the derive line above `struct Size` too."
+start = """
+#[derive(Debug, Clone)]
+struct Point { x: i32, y: i32 }
+
+struct Size { w: i32, h: i32 }
+"""
+cursor = [1, 1]
+expect = """
+#[derive(Debug, Clone)]
+struct Point { x: i32, y: i32 }
+
+#[derive(Debug, Clone)]
+struct Size { w: i32, h: i32 }
+"""
+par = "yy G P"

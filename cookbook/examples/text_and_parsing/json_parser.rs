@@ -196,6 +196,10 @@ impl<'a> P<'a> {
             msg: "truncated \\u escape".into(),
             pos: self.pos,
         })?;
+        // exactly four hex digits: `u32::from_str_radix` alone would also take a sign (`\u+041`)
+        if !h.bytes().all(|b| b.is_ascii_hexdigit()) {
+            return self.err("invalid \\u escape");
+        }
         let v = u32::from_str_radix(h, 16).or_else(|_| self.err("invalid \\u escape"))?;
         self.pos += 4;
         Ok(v)
@@ -357,4 +361,11 @@ fn main() {
         Json::Arr(vec![Json::Arr(vec![Json::Arr(vec![])])])
     );
     assert_eq!(parse("\"\\ud83d\\ude80\"").unwrap(), Json::Str("🚀".into()));
+    for signed in ["\"\\u+041\"", "\"\\u-041\""] {
+        let e = parse(signed).unwrap_err();
+        assert_eq!(
+            e.msg, "invalid \\u escape",
+            "a sign is not a hex digit: {signed}"
+        );
+    }
 }

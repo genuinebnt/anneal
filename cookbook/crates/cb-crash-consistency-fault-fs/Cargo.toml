@@ -1,0 +1,19 @@
+[package]
+name = "cb-crash-consistency-fault-fs"
+version = "0.1.0"
+edition = "2024"
+description = "An ALICE-style crash-consistency tester: a syscall trace (recorded by hand or parsed from strace) becomes every legal post-crash disk state under a strict or an ordered filesystem model, and recovery is checked on each; run against the cookbook's LSM store and disk B+tree (std only apart from those two crates)."
+publish = false
+default-run = "cb-crash-consistency-fault-fs"
+
+[lib]
+name = "crash_consistency_fault_fs"
+
+[dependencies]
+cb-mini-kv-store = { path = "../cb-mini-kv-store" }
+cb-disk-btree-on-buffer-pool = { path = "../cb-disk-btree-on-buffer-pool" }
+
+# A new recipe that lives as a crate from the start; the table tells the cookbook's tools its name and chapter.
+[package.metadata.cookbook]
+example = "crash_consistency_fault_fs"
+chapter = "database"

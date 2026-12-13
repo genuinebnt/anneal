@@ -1,0 +1,76 @@
+id = "vim-basics/73"
+title = "Substitute on a line"
+kind = "learn"
+new_keys = [":s/old/new/", ":s/old/new/g"]
+guided = 3
+why = """
+`:` opens the command line; `:s/old/new/` and `Enter` replace the first `old` on the cursor's line, and the `g`
+flag, `:s/old/new/g`, replaces every one on it. The last `/` can be left off when no flag follows. When the same
+text sits three or four times in a line, one command beats walking to each copy and repeating the change.
+"""
+
+[[rep]]
+goal = "Rename `item` to `row` everywhere on the line."
+start = "const total = item.price * item.qty + item.tax * item.qty;\n"
+cursor = [1, 1]
+expect = "const total = row.price * row.qty + row.tax * row.qty;\n"
+par = ': "s/item/row/g" <CR>'
+
+[[rep]]
+goal = "Copy from `lib` instead of `src`: change every `src`."
+start = "cp src/app.js src/app.css src/app.map src/robots.txt dist/\n"
+cursor = [1, 1]
+expect = "cp lib/app.js lib/app.css lib/app.map lib/robots.txt dist/\n"
+par = ': "s/src/lib/g" <CR>'
+
+[[rep]]
+goal = "Make every channel an `f32`."
+start = "pub struct Rgb { pub r: u8, pub g: u8, pub b: u8 }\n"
+cursor = [1, 1]
+expect = "pub struct Rgb { pub r: f32, pub g: f32, pub b: f32 }\n"
+par = ': "s/u8/f32/g" <CR>'
+
+[[rep]]
+goal = "Rename `pt` to `v` in the return line."
+start = """
+def norm(pt):
+    return math.sqrt(pt.x * pt.x + pt.y * pt.y)
+"""
+cursor = [2, 5]
+expect = """
+def norm(pt):
+    return math.sqrt(v.x * v.x + v.y * v.y)
+"""
+par = ': "s/pt/v/g" <CR>'
+
+[[rep]]
+goal = "Switch every `px` on the line to `rem`."
+start = """
+.card {
+  margin: 0px 4px 0px 4px; padding: 2px;
+}
+"""
+cursor = [2, 3]
+expect = """
+.card {
+  margin: 0rem 4rem 0rem 4rem; padding: 2rem;
+}
+"""
+par = ': "s/px/rem/g" <CR>'
+
+[[rep]]
+goal = "Rename `order` to `cart` on the line."
+start = """
+fn total(order: &Order) -> Cents {
+    let total = order.subtotal + order.shipping + order.tax - order.discount;
+    total
+}
+"""
+cursor = [2, 5]
+expect = """
+fn total(order: &Order) -> Cents {
+    let total = cart.subtotal + cart.shipping + cart.tax - cart.discount;
+    total
+}
+"""
+par = ': "s/order/cart/g" <CR>'

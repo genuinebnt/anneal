@@ -7,7 +7,161 @@ this file says where the work stands today.
 **Keep it current.** At the end of every batch: add a line to "Done" (newest first, with the commit), update "Now" and "Next", and set
 the date below. Do not let it drift: a wrong line here costs the next agent more than a missing one.
 
-Last updated: **2026-11-27** (BusTub review branch, see its section below; before it, 2026-11-02: SQL course modules 5 to 7, which finish part I; system design in depth and the reading view, error screens, the crash fix, the SQL performance course pilot with its plan pipeline and plan view; see section 0 for what to do next).
+Last updated: **2026-12-12** (Vim Power sections 1 and 2 and Power Jungle, see its section below; before it, 2026-12-11: cookbook database internals P1, P2 and P3 items, see its section below; before it, 2026-11-28: the Vim area, phase 1, now on real Neovim in wasm, see its section below; before it, 2026-11-27: BusTub review branch, see its section below; before it, 2026-11-02: SQL course modules 5 to 7, which finish part I; system design in depth and the reading view, error screens, the crash fix, the SQL performance course pilot with its plan pipeline and plan view; see section 0 for what to do next).
+
+## Cookbook: testing database code (2026-12-13, PR open)
+
+Ten new crates under the Databases module, chapter "Testing database code" (recipes 4200 to 4209). Each reuses the
+engines already in the cookbook as the system under test, has passing tests, a README with a mutation table (planted
+bugs the tests must catch) and real-world notes marked UNVERIFIED (written from memory, no web access).
+
+- `cb-dbtest-kit` (shared rng, ddmin, model runner, fault injectors, invariants), `-storage`, `-indexes`, `-execution`
+  (differential against SQLite, TLP and NoREC, golden files, fuzzing), `-optimizer`, `-transactions` (all interleavings,
+  Elle-style checker, loom), `-recovery`, `-analytics`, `-distributed` (linearizability, nemesis, shrinking), `-bug-catalog` (13 bugs).
+- Bugs the tests found, then fixed (2026-12-13): cow-btree tree and freelist pages now carry checksums and `Db::open` verifies
+  every reachable page; the parquet reader checks every length from the file (overflow, negative sizes, caps, nesting depth);
+  rle `decode` no longer hangs at width 0. The pinned tests became regression tests. Also fixed: the disk B-tree
+  (`cb-disk-btree-on-buffer-pool`) pages now carry a CRC (sealed on write, checked on read; `BTree::try_open` verifies every page
+  and walks the tree; recovery replaces a page that fails its checksum). The mini-vector-database and mini-redis snapshot
+  readers were already hardened (checksum, bounded reads); new tests show checksum-correct hostile bytes never panic them.
+- Only existing code touched: two additive getters on `cb_query_optimizer::Plan` (`estimated_rows`, `estimated_cost`).
+- Not done: "How this is tested" pointers inside the existing crate READMEs; URLs in the pages are unchecked.
+
+## Database performance chapter (2026-12-13, done on the cloud VM; M4 runs pending)
+
+Plan: [docs/cookbook/DB_PERF_PLAN.md](cookbook/DB_PERF_PLAN.md) (16 `cb-dbperf-*` crates, research, source reading); what waits for the M4:
+[docs/cookbook/DB_PERF_M4.md](cookbook/DB_PERF_M4.md). Built: crate 0 `cb-dbperf-workbench` (7 tests; lesson in Data / Databases / Performance
+engineering for databases). Crates 1 to 14 and 15 built and merged: node-layout, prefetch-interleave, buffer-hotpath, vectorized-engine, decode-kernels, join-aggregate, sort-kernels (7 tests), commit-path (6 tests), direct-io (4 tests, Linux), lsm-tuning (6 tests), latches-timestamps (8 tests), numa-placement (8 tests; one-node VM, mostly a model), memory-contexts (5 tests), ingest-kernels (7 tests). capstone (3 tests; the ladder reaches 33x on the workbench query, and LTO, CPU target and PGO changed nothing measurable). **All 16 crates are built and merged**; every row that needs the M4 is in DB_PERF_M4.md and none has been run there.
+
+## Vim speed tests (2026-12-13)
+
+Built to `docs/mockups/vim-speed-tests.html`, approved by the owner with: only never-played reps, and test reps count
+towards key stats and review.
+- `/vim/speed` (a tab, and a card on the Vim home): 1, 3 or 5 minutes. The clock starts with the first key; a rep open
+  when it runs out does not count. Focus mode, strict habits, no guide or ghost. The result shows edits a minute against the
+  best of that length, the three reps furthest over par, and "Practise these keys" (`/vim/practice?keys=`).
+- Reps are drawn from passed lessons and open practice levels, only those with no result yet (`GET /api/vim/speed` sends up
+  to 240 at random). Each is posted as a practice rep under the test's `run_key`; `POST /api/vim/speed` works the test out
+  from them. New table `vim_speed_tests` (migration 0027, additive), in the backup.
+- A test ended early (F9, leaving, or no reps left) is not recorded; its reps still are.
+- The first rep's time counts at most 1 s of the wait before the first key, and it has no pause-before-a-key.
+
+## Vim good habits: repeat limit and slow-pattern hints (2026-12-13)
+
+Built to the approved Habits board (design canvas `VeXBHAyC4GBnRAytnUShcd`).
+- A fourth press of one motion (`h j k l`, `w b e`, `x`) within a second is stopped (strict, with a sheet naming the shorter
+  ways) or let through and marked (coach). Only once Basics lesson 07 (Counts) is passed (`COUNTS_LESSON`, held by a content
+  test), and never for a motion the rep's par itself repeats. Rules: `web/src/vim/habits.ts`.
+- After a rep: `$a`→`A`, `d$`→`D`, `ddO`→`cc`, a run of Backspaces→`Ctrl-w`.
+- Two new drill settings, both on by default, additive in the settings JSON (no migration): `limit_repeats`, `slow_hints`.
+- Also fixed: the global `.sec{padding-top:80px}` leaked into the drill settings popover.
+- Not built: the popover's "your habits this week, in Stats" link (the Stats board draws no habits panel).
+- **F7 watch the ghost** (approved on the RepOverPar and Habits boards): par typed into the rep's Neovim at the ghost's
+  pace, mid-rep (the rep then starts again) or from the after-rep sheet (which comes back). Input is ignored, nothing is
+  scored; F7 again replays, Esc stops. In lessons and infinite practice.
+- Speed tests followed: see the section below.
+
+## Vim Power, sections 1 and 2 and Power Jungle (2026-12-12, merged #125 to #127)
+
+The next Vim track after Basics (plan: `content/vim/CURRICULUM.md`, "Vim Power"), with its practice track, both published.
+- **Vim Power** (`content/vim/tracks/vim-power`, 10 lessons, 55 reps): section 01 *No counting lines* (counts read off the
+  margin, `Ctrl-f` `Ctrl-b`, `Ctrl-e` `Ctrl-y`, `z<CR>` `z.` `z-` and `{n}z<CR>`) and 02 *Places you have been* (`{n}Ctrl-o`,
+  `gd`, `gi`, `` `[ `` `` `] `` and `:'[,']`). The plan's sections 2 and 3 are one section, because Basics 11 already teaches `Ctrl-o`,
+  `g;`, `` `. `` and `` `^ ``. Lesson 01 opens after the Basics test of section 06 and lesson 06 after the one of section 11.
+  Reps are real code from this repository; every outcome was computed by `nvim --clean`, then checked by `verify.py` and `par_search.py`.
+- **Power Jungle** (`content/vim/tracks/power-jungle`, 10 levels, 160 reps) is generated by the new `tools/vim/power_jungle.py`
+  (ten drills, one per key group; fixed pars checked afterwards; the README says how to add a drill).
+- **Not run here:** the browser check (`node tools/vim/verify_engine.mjs vim-power`) needs the wasm build in `web/public/nvim`,
+  which this machine lacks; CI's "Vim drills on the browser's Neovim" job runs it on the published tracks. `gd`, the `Ctrl-f`
+  and `Ctrl-e` pages and `top_line` are the keys most likely to differ from native Neovim.
+- **Lost work:** the LazyVim-in-wasm step started on 2026-11-29 (branch `vim-tutor/lazyvim`) was never committed and its
+  scratch folder is empty; that step restarts from zero.
+- **Sections 03 to 22 built** (directories are numbered in build order, so they differ from the plan's item numbers; `CURRICULUM.md` marks
+  what is built): precise text objects, case, numbers, search like a pro, substitute with expressions, global and normal, moving code,
+  visual power, registers, macros, insert mode, forced motions and sections, the command-line window, folds, prose and comments,
+  editing past the text, windows, buffers and args, quickfix, diff. 5 lessons each (ids `vim-power/11` to `110`), 660 lesson reps, with
+  Power Jungle at 1,823 reps in 100+ levels. `tools/vim/POWER_AUTHORING.md` is the guide, `power_author.py` writes a section,
+  `power_drills/sNN.py` holds each section's drills (sections 20 to 22 have file-based drills: `Rep(extra=...)`).
+- **Not built:** plan items 17 (undo tree: Basics 87 and 88 cover it), 25 (the shell) and 26 (sessions, netrw, tags): they need a process or a
+  file system the browser's Neovim lacks (CURRICULUM says "neovim").
+- **Known limits:** the checker cannot tell whether a rep saved a file (`:update`), only the buffer text; `Rep.reset` does not restore
+  global options, so reps use `:setl` and switch `virtualedit`/`scrollbind` off themselves; `nvim --clean` has `autoindent` on.
+- **Next:** see the good habits section above.
+
+## Y2 review problems (2026-12-12, PR open)
+
+Two new Y2 problems in a new stage `review-it`, both fix-mode and graded without Miri: `panic-safe-replace-with` (a `ptr::read`/`ptr::write` helper that double-drops when the closure panics; graded by a drop-recording type and `catch_unwind`) and `slot-send-and-sync` (a raw-pointer cell with unconditional `unsafe impl Send/Sync`; graded by a trait probe over a table of types). From the planned rows 10 and 11 in [RUST_PRACTICE.md](RUST_PRACTICE.md). `mini-vec` and `unsafe-linked-list` moved to order 4 and 5 (display order only; ids unchanged). `anneal verify y2` passes the two new problems; `array-vec`, `mini-vec` and `unsafe-linked-list` fail here only because this Mac's pinned nightly has no Miri (`rustup component add --toolchain nightly-2026-09-07 miri rust-src` installs it). Still unwritten in Y2: the Miri-graded rows in RUST_PERF_COVERAGE.md section 6 (aliasing, `UnsafeCell` from scratch, provenance, `MaybeUninit` partial init).
+
+## Cookbook: database internals, P1, P2 and P3 items (merged to master; 2026-12-11)
+
+From [cookbook/DB_INTERNALS_COVERAGE.md](cookbook/DB_INTERNALS_COVERAGE.md), P1 list. Each is a crate under `cookbook/crates/` with a
+README (worked examples, break-it table checked by mutation, questions), registered in `cookbook/courses.py`:
+
+- 4100 `cb-disk-btree-on-buffer-pool`, 4101 `cb-ssi-serializable-snapshot-isolation`, 4102 `cb-crash-consistency-fault-fs`
+  (found and fixed three real bugs in 4100 and `cb-mini-kv-store`), 4103 `cb-parquet-arrow-format` (checked against pyarrow when
+  it is installed), 4104 `cb-raft-membership-snapshots-multiraft`.
+- Item 6, guided source reads, is `docs/cookbook/SOURCE_READING_GUIDES.md`, written from memory and **unverified**: the build
+  environment could read only this repository. Run `python3 tools/check-source-guides.py` where `gh` can read the public repos and fix what it flags.
+- Item 7, the question bank, was skipped on the owner's word (not code).
+- P2 (all nine built, same bar: README with worked examples, a break-it table checked by mutation, questions, an honest "does not do"):
+  4105 `cb-cow-btree` (LMDB-style copy-on-write B+tree, 24,395 crash states), 4106 `cb-heap-vacuum-toast-hot` (Postgres heap: HOT
+  chains, VACUUM phases, TOAST, freezing), 4107 `cb-pg-wire-frontend` (protocol v3 in front of the tiny SQL engine, tested with the
+  real `psql`), 4108 `cb-scan-kernels-runtime-filters` (AVX2 selection vectors, runtime Bloom and min/max filters), 4109
+  `cb-disaggregated-log-storage` (Aurora/Neon: 4-of-6 quorum, VDL, 3-of-6 recovery, epoch fencing), 4110
+  `cb-property-graph-traversal` (typed CSR, direction-optimising BFS, path semantics, triangles by binary join vs intersection), 4111
+  `cb-benchmark-harness-ycsb-tpch` (YCSB zipfian and workloads A-F with a verifying runner, TPC-H-like Q1/Q3/Q6 checked against the
+  tiny SQL engine), 4112 `cb-full-page-writes-pitr` (torn pages, full-page writes vs doublewrite, fuzzy backups, PITR, timelines), 4113
+  `cb-wisckey-kv-separation` (value log, GC by offset liveness, replay recovery).
+- Known gaps, stated in each README: nothing here ran against the real systems (the build container reads only this repository), so every
+  mapping table to Postgres, Aurora, Neon, RocksDB, Titan or Badger is from memory and marked UNVERIFIED where it names a setting or a number.
+  One mutation went unnoticed in each of `cb-property-graph-traversal` (first versus best meeting in bidirectional search) and
+  `cb-benchmark-harness-ycsb-tpch` (a sub-1% shift in the zipfian second rank); both are recorded in the README, not hidden.
+- P3 (all six built, same bar, one PR each): 4114 `cb-calvin-deterministic-transactions` (PR 98), 4115 `cb-chain-replication-craq` (PR 100), 4116 `cb-timeseries-tag-index` (PR 102), 4117 `cb-exactly-once-streaming-sinks` (PR 103), 4118 `cb-optimizer-calibration` (PR 104), 4119 `cb-diskann-vamana` (PR 105). Each README records the mutations it was tested against, including the ones the tests do not catch.
+- Next in this area: the P3 list is done. What remains is in the coverage file (items marked not built).
+
+## Vim area, phase 1 (branch `vim-tutor/app`, not pushed; 2026-11-28)
+
+A sixth area, Vim (`/vim`), built to the approved mockups (Main, Section, Jungle, Lesson, RepOverPar, Result, Practice,
+Stats, Settings, Habits) in anneal's tokens. Content is `content/vim` (format and how the app reads it: its README).
+- **Content and API:** `crates/content/src/vim.rs` loads tracks, sections, lessons and practice levels (phase, ghost speed,
+  `unlock`), only `published = true` tracks are served (`ANNEAL_VIM_DRAFTS=1` shows all). `crates/api/src/vim.rs`: `GET
+  /api/vim`, `/api/vim/lessons/{id}`, `/api/vim/practice`, `/api/vim/stats`; `POST /api/vim/reps`, `/api/vim/runs`. One
+  star opens the next lesson; a section test at 3 stars passes its section; a level opens with the lessons it names.
+- **Progress (migration 0026, additive):** `vim_rep_results`, `vim_lesson_runs`, `vim_key_stats` (per-key EMA of rep time,
+  alpha 0.1), `vim_key_reviews` (a key used in a rep over par comes back after 1, 3, 7, 21 days; a miss restarts it). All
+  four are in the backup.
+- **Drill engine (`web/src/vim`, 2026-11-28/29): real Neovim, compiled to WebAssembly.** `tools/nvim-wasm/build.sh`
+  (Docker, pinned sources and package versions: MuNeNICK/nvim-wasm, Neovim c40cb2a, wasi-sdk 29) builds `nvim.wasm`
+  (9.1 MB, 1.9 MB brotli) and `nvim-runtime.tar` (17 MB, 3.0 MB brotli), with `.br`/`.gz` beside each, into
+  `web/public/nvim`; CI builds it once (cached by the folder's hash); the web build stops without it; the API serves
+  `/nvim/` as built. The engine (`web/src/vim/neovim`) gives every rep a fresh Neovim in a Worker (the next boots while
+  a rep runs; module compiled once, runtime shared), set up by `rep.lua`, the module `tools/vim/run_reps.lua` uses for
+  the checker. A rep is done when Neovim, idle, reports verify.py's checks having read all the input sent. Screen reps
+  run on the checker's 24 rows; everything else fits the pane at the learner's font. The canvas shows text rows, the
+  status line only with two windows, the command line only in use. Keys are counted as typed; Option/AltGr characters
+  and input-method text are typed as text; `:q` restarts the rep with a notice; no isolation (Safari) is a message.
+- **Browser check:** `node tools/vim/verify_engine.mjs` types every published rep's par into that engine in headless
+  Chrome at a small pane and the owner's font (CI job "Vim drills on the browser's Neovim"); `--native` compares every
+  field with `nvim --clean`. Last run: 1,728 of 1,728 reps (Basics 568, Jungle 960, Get there 200) identical to
+  native, 0 divergences. Every checked rep is scored in the browser; only `verify = false` reps are for your own
+  Neovim. Run it after changing reps.
+- **Engine review (2026-11-29, scratchpad/REVIEW_ENGINE.md):** every item fixed with a test (e2e: click, Alt chord,
+  leaks across reps, `:q`, input method, look, split font, no isolation; API: `/nvim/` serving; unit: msgpack chunks,
+  keys, grid sizes). Not done: apt pinned by version, not by Ubuntu's snapshot (unreachable from the build); the x86
+  build checked only through its toolchain checksums and host build under emulation (CI builds it fully).
+- **Review fixes (2026-11-28):** the server works out par, effort, the ghost and stars (effort ported to Rust, checked on
+  the shared fixture) and refuses Neovim-only reps, impossibly fast reps and locked lessons; every practised key is
+  reviewed at 1/3/7/21 days; good habits coach (let through and marked) or strict (stopped); focus mode is one screen.
+  The engine-fidelity items of the review are settled by the move to Neovim in wasm.
+- **Practice tracks:** Vim Jungle and Get there (generated, not yet published) load with the generator's fields (`phase`,
+  `requires`, `drills`, `keys`, `ghost_per_key`, `ghost_pause`, `seed`; `drill` and `source` on reps). CI's e2e job serves
+  unpublished Vim tracks (`ANNEAL_VIM_DRAFTS=1`) so a Jungle level and a Get there level are played to the end there.
+- **Settings:** line spacing is a new editor setting (`line_height`, default 1.55, the old spacing; the workspace editor
+  uses it); drill settings live in `settings.vim`.
+- **Tests:** content and API unit tests, `crates/api/tests/vim.rs`, `web/src/vim.test.ts`, `web/e2e/vim.spec.ts`.
+- **Next:** the repeat limit and pattern hints (good habits), F7 watch the ghost, Speed tests, LazyVim tracks (the
+  wasm Neovim first needs its PUC Lua patched for `goto` and `\x` escapes, and a fuller libuv), and a first CI run of the
+  nvim-wasm job on GitHub (about half an hour uncached).
 
 ## BusTub course: review and fixes (branch `review/bustub-assessment`, not merged or released; 2026-11-27)
 
@@ -206,10 +360,13 @@ built); rotating the AI key (replace it on the server with `ssh deploy@46.224.10
 
 | Commit | What |
 |---|---|
+| Rust and performance coverage audit (2026-12-11) | **`docs/cookbook/RUST_PERF_COVERAGE.md`**: a 22-row coverage matrix (profiling, benchmarking, memory hierarchy, F6, Y2, allocators, SIMD, compile time, no_std, FFI, proc macros and more) and a four-batch build plan. Nothing built; the owner picks. Recommended first: profiling workflow, memory hierarchy and real-latency recipes. No external source was fetched; section 5 lists the ones to verify. |
+| Rust performance checklist and plan (2026-12-11) | **`docs/cookbook/RUST_PERF_CHECKLIST.md`**: the owner's topic list mapped to the repo (64 rows, with status), a skills ladder (profiling, asm x86 vs ARM, microarchitecture, benchmarking rigor), the quality bar, and a 13-phase build plan (one cookbook crate per phase). Phase 1 `cb-perf-measure` is next; no runner change needed. | **Phase 1 done**: crate `cb-perf-measure` (harness, rank test, histogram, open-loop load, counters, asm facts, ablation, Cargo profiles, log scanner 489 to 38 ns per line) and a cookbook lesson at Performance and systems, Measuring and CPU performance. **Phase 2 done**: crate `cb-codegen-lab` (bounds checks, inlining, dispatch, monomorphization, LTO, target-cpu, PGO) and its lesson. **Phase 12 partly done** (F1 `weighted-sum-no-bounds-check` and `keep-the-error-path-out` added 2026-12-12, the first assembly-graded problems; 14 graded problems, then F6 `rcu-cell` on 2026-12-12 across F1, F4, F6, F7, verified; asm-graded and Miri-graded rows need the nightly toolchain). **Phase 11 done** (`cb-simd-text`: three-table UTF-8 validator, first-and-last search, target-cpu table). **Phase 10 done** (`cb-unsafe-codegen`: what unsafe buys, niches, erasure cost, `noalias` asm). **Phase 9 done**: crate `cb-hash-tables` (four hash functions judged on speed, avalanche and spread, a HashDoS demonstration, a Swiss table with SSE2 and SWAR groups, linear probing, all fuzzed against `HashMap`) and its lesson. **Phase 8 done**: crate `cb-io-amortization` (counted system calls, buffered and vectored I/O, `sendfile`, `epoll` against threads, a hand-written `io_uring`) and its lesson. **Phase 7 done**: crate `cb-contention-and-scheduling` (thread-local batching, shared-queue against stealing pools, blocked-executor repairs, exact head-of-line and backpressure simulation) and its lesson. **Phase 6 done**: crate `cb-atomics-lab` (litmus tests, ordering costs and assembly on two architectures, contention, futex mutex, tagged stack, seqlock, SPSC ring) and its lesson. **Phase 5 done**: crate `cb-allocator-lab` (bump and typed arenas, size-class and thread-caching `GlobalAlloc`, model fuzzer, canary, fragmentation, drop glue) and its lesson. **Phase 4 done**: crate `cb-layout-and-zero-copy` (layout and niches, AoS against SoA, `SmallStr`, owning against borrowing parsers, in-place casts, UTF-8 validation) and its lesson. **Phase 3 done**: crate `cb-memory-hierarchy` (cache ladder, stride, page faults, TLB and huge pages, `read` against `mmap`, instruction footprint, false sharing, sorted data) and its lesson. **Phase 2b done**: crate `cb-microarch-lab` (latency chains, store forwarding, line splits, branch history, `llvm-mca`, cachegrind) and its lesson. **Phase 2a done**: crate `cb-asm-reading` (x86-64 and AArch64 assembly side by side on four targets, hand-written `asm!`) and its lesson. The checklist now has a section of items that need the owner's MacBook M4 (🍎) or Windows machine (🪟).
 | Rust stages and test results | **Phases and run results on the Rust track Learn tab** (follow-up to the Rust pages redesign): `PhaseBar` (Learn / Build / Practice, from the stage slug: `understand*`, `build*`, `use*`/`practi*`; stages named otherwise get no phase and the bar hides), `PhaseTag` on each stage, and `TestResults` (one dot per test, failing cases with input/expected/got, shown for the latest run of each problem) in `components/trackBits.tsx`. **No new content field**: if the course thread wants an explicit phase, add an optional `phase` to `[[stages]]` in track.toml and read it in `phaseOf`. |
 | Rust pages redesign | **The Rust home (`/rust`) and track pages (`/t/<track>`) now use the DSA three-panel frame** (owner asked 2026-11-02, "redesign rust page to match ui ux of dsa page"). `/rust`: tiles (tracks, problems, to finish, re-solves due), left panel with Status and Area filters (shared `Opt` rows, now in `components/filterBits.tsx`), Next up and the track cards in the centre, activity on the right. Track page: strip of tracks with progress rings, tabs **Learn** (stage path with `ReadingPath`, then each problem as a brief: what it teaches, a folded list of numbered follow-up questions, related tracks; loaded from the problem endpoint) and **Problems** (`?tab=problems`; left-panel filters for stage, status, level, mode, topics, companies with live counts, search, sort menu, j/k/Enter), keys 1 2 `[` `]` Esc, Reset progress and Next as on pattern pages. New shared pieces `components/trackBits.tsx` (`FollowUps`, `Teaches`, `Fold`) and `styles/rust.css`; the workspace now shows follow-ups as the same numbered list. UI only; the DSA pattern shell is unchanged (not yet folded into a generic shell). **Not done**: no mockup was shown (owner said no approvals); the full Playwright suite was not run locally (left to CI); phase/build-project stages wait on the Rust course content (PR #6 onward) to define their data. |
 | claude/project-thread-i3j6qf (part 15) | **Rust mastery course, part 15: Y10 Search engine core (the code-search capstone)** (2 problems, `anneal verify Y10` 0 failed, every wrong solution rejected; spec `tools/author/y10.py`): trigram-index (index narrows, verification confirms, replace/remove, char-based windows, brute-force property test), bm25-ranking (idf, saturation, length normalisation, ties, replace, from-scratch oracle on random corpora). |
 | claude/project-thread-i3j6qf (part 16) | **Rust curriculum cleanup**: the /rust section lists only tracks that exist. Removed the unwritten L6-L10, S5-S11, C4, C6, Y5, F1, F6 rows (they need the Docker runner or perf grading, deferred); added the written Y6-Y10 tracks with real problem counts. |
+| S2 and S3 senior-bar upgrade (2026-12-11) | Ported from the old unmerged branch `claude/modest-goodall-374je6` (September; unrelated history, so applied as a 3-way file merge, then rustfmt): S2 now has 21 problems (3 new: natural-order-compare, paths-and-osstr, utf8-chunk-decoder; Understand and Use reworked) and 7 S3 Use-it problems reworked; generators `tools/author/s2.py`, `s3.py` updated. Scale tests in remove-duplicates-sorted and vec-ops enlarged so their slow wrong solutions time out. `verify s2-strings-text` 21/21; `verify s3-vec-slices` 19/20 (minivec-deref needs Miri, not installed in the thread container). The `wip/d9-d12-unverified` branch was **not** merged: the old D1-D12 tracks were retired on 2026-10-07 (content/retired.txt) in favour of the NeetCode lists. |
 | claude/project-thread-i3j6qf (part 17) | **No planned pages reachable**: course stage links to unwritten Rust tracks are now plain text (350 links in 142 files), `rust_prereqs.py` only links written tracks, and the planned-track notice page and `trackSlugs.ts` are removed. `anneal course lint` 0 problems. |
 | claude/project-thread-i3j6qf (part 18) | **Course links re-pointed**: links to a written track under a different slug (e.g. Y2) now point at the real directory; only unwritten tracks stay plain text. |
 | claude/project-thread-i3j6qf (part 14) | **Rust mastery course, part 14: F7 I/O & serialization (correctness parts)** (2 problems, `anneal verify F7` 0 failed, every wrong solution rejected; spec `tools/author/f7.py`): itoa-stack-buffer (allocation-free formatting, i64::MIN, grouping), posting-list-codec (delta + per-block bit-packing, exact byte layout, error cases). No timing or counter grading: the runner's perf support is not available here, so the speed-focused F7 items (BufWriter, serde borrowing, columnar batches) are still to do. |

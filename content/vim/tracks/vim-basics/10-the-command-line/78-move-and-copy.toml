@@ -1,0 +1,176 @@
+id = "vim-basics/78"
+title = "Move and copy lines"
+kind = "learn"
+new_keys = [":m", ":t", ":m0", ":t."]
+guided = 3
+why = """
+`:m {address}` moves lines to below that line and `:t {address}` copies them there; the cursor does not have
+to go anywhere first. The address is a number, `.` for the cursor's line, `0` for above the first line, `$`
+for the last, or `+1` and `-2` from the cursor, so `:m0` moves this line to the top and `:5t.` copies line 5
+to below this one. For a line next door `ddp` and `yyp` are shorter; `:m` and `:t` pay off across the file,
+and with `:g` (`:g/^/m0` turns the file upside down).
+"""
+
+[[rep]]
+goal = "Move the `use` line to the top."
+start = """
+fn main() -> io::Result<()> {
+    let stdin = io::stdin();
+    for line in stdin.lock().lines() {
+        println!("{}", line?.trim());
+    }
+    Ok(())
+}
+use std::io::{self, BufRead};
+"""
+cursor = [8, 1]
+expect = """
+use std::io::{self, BufRead};
+fn main() -> io::Result<()> {
+    let stdin = io::stdin();
+    for line in stdin.lock().lines() {
+        println!("{}", line?.trim());
+    }
+    Ok(())
+}
+"""
+par = ': "m0" <CR>'
+
+[[rep]]
+goal = "Copy the `connect` line (line 5) to the start of `test_reset`."
+start = """
+from app.db import connect
+
+
+def test_insert():
+    db = connect(":memory:")
+    db.insert("a")
+    assert db.count() == 1
+
+
+def test_reset():
+    db.reset()
+    assert db.count() == 0
+"""
+cursor = [10, 1]
+expect = """
+from app.db import connect
+
+
+def test_insert():
+    db = connect(":memory:")
+    db.insert("a")
+    assert db.count() == 1
+
+
+def test_reset():
+    db = connect(":memory:")
+    db.reset()
+    assert db.count() == 0
+"""
+par = ': "5t." <CR>'
+
+[[rep]]
+goal = "Copy the three timestamp columns (lines 3 to 5) into `teams`, below its `id`."
+start = """
+CREATE TABLE users (
+    id bigserial PRIMARY KEY,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now(),
+    deleted_at timestamptz,
+    email text NOT NULL UNIQUE
+);
+
+CREATE TABLE teams (
+    id bigserial PRIMARY KEY,
+    name text NOT NULL
+);
+"""
+cursor = [10, 5]
+expect = """
+CREATE TABLE users (
+    id bigserial PRIMARY KEY,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now(),
+    deleted_at timestamptz,
+    email text NOT NULL UNIQUE
+);
+
+CREATE TABLE teams (
+    id bigserial PRIMARY KEY,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now(),
+    deleted_at timestamptz,
+    name text NOT NULL
+);
+"""
+par = ': "3,5t." <CR>'
+
+[[rep]]
+goal = "Move the last line up to below the cursor."
+start = """
+use std::collections::HashMap;
+
+pub fn word_counts(text: &str) -> HashMap<&str, usize> {
+    let mut counts = HashMap::new();
+    for word in text.split_whitespace() {
+        *counts.entry(word).or_insert(0) += 1;
+    }
+    counts
+}
+use std::fmt::Write;
+"""
+cursor = [1, 1]
+expect = """
+use std::collections::HashMap;
+use std::fmt::Write;
+
+pub fn word_counts(text: &str) -> HashMap<&str, usize> {
+    let mut counts = HashMap::new();
+    for word in text.split_whitespace() {
+        *counts.entry(word).or_insert(0) += 1;
+    }
+    counts
+}
+"""
+par = ': "$m." <CR>'
+
+[[rep]]
+goal = "Move every done item to the bottom, keeping their order."
+start = """
+- [x] write lesson 73
+- [ ] write lesson 74
+- [x] verify section 10
+- [ ] write lesson 82
+- [x] commit section 09
+- [ ] mock up the window lessons
+"""
+cursor = [1, 1]
+expect = """
+- [ ] write lesson 74
+- [ ] write lesson 82
+- [ ] mock up the window lessons
+- [x] write lesson 73
+- [x] verify section 10
+- [x] commit section 09
+"""
+par = ': "g/x/m$" <CR>'
+
+[[rep]]
+goal = "Put the changelog newest first: reverse the lines."
+start = """
+- 0.1.0: first release
+- 0.2.0: course lint
+- 0.3.0: Vim tutor
+- 0.4.0: key profile
+- 0.5.0: Jungle levels
+"""
+cursor = [1, 1]
+expect = """
+- 0.5.0: Jungle levels
+- 0.4.0: key profile
+- 0.3.0: Vim tutor
+- 0.2.0: course lint
+- 0.1.0: first release
+"""
+par = ': "g/^/m0" <CR>'

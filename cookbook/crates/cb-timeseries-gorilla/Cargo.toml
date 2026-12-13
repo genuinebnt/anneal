@@ -1,0 +1,16 @@
+[package]
+name = "cb-timeseries-gorilla"
+version = "0.1.0"
+edition = "2024"
+description = "Gorilla time-series compression (delta-of-delta timestamps, XOR floats) beside Chimp, Chimp128, an Elf-style eraser, simple8b integers and dictionary + RLE tags, checked bit-exact on 3000 random series (std only)."
+publish = false
+
+[lib]
+name = "timeseries_gorilla"
+
+# This crate was split from the single example file examples/encoding_compression/timeseries_gorilla.rs. The cookbook's
+# tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's
+# address stay the same.
+[package.metadata.cookbook]
+example = "timeseries_gorilla"
+chapter = "encoding_compression"

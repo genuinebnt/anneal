@@ -46,6 +46,11 @@ python3 tools/cookbook/convert.py ~/dbms.html ~/compiler.html
 cargo run -q -p anneal-cli -- validate
 ```
 
+**New project crate or example file**: `python3 tools/check_links.py` (also in CI) lists every one the site cannot reach. Add a crate's name to a chapter's `"crates"` in `tools/cookbook/outline.json`,
+(or an example file `examples/<chapter>/<name>.rs` to its `"recipes"`), then run `python3 tools/cookbook/convert.py --crates-only`. That needs no guides and writes only the missing pages
+(`content/cookbook/<subject>/<crate>.toml`), leaving every other page alone. `python3 -m unittest discover -s tools/cookbook -p 'test_*.py'`
+fails while a crate is unlisted or a listed crate has no page.
+
 `tools/cookbook/outline.json` says which guide section, example file and project goes in which subject, module and chapter.
 **A new section or file appears only once it is listed there.** The guide pages leave out exercises and "Done when" lists,
 turn reading links into sources, and repair the guide's malformed code blocks and unescaped generics. A code page's text is
@@ -138,7 +143,7 @@ notes), plus:
 4. Ideas from books (*Rust in Action*, *Rust for Rustaceans*, *Rust Atomics and Locks*, *Zero To Production*) and two
    separate sections drawn from 40tude.fr/rust and the nextechtide interview guide. Research notes are kept
    outside this repository. 40tude shows a copyright notice and no article licence was found: link, never copy.
-5. The sample author reported bugs in `cookbook/examples/capstones/mini_kv_store.rs` that nobody has reproduced yet.
+5. The sample author reported bugs in `cookbook/examples/capstones/mini_kv_store.rs` (now `cookbook/crates/cb-mini-kv-store/`) that nobody has reproduced yet.
 6. Not built: meaning search, compare and error look-up pages.
 
 Earlier design notes: [cookbook/PLAN_HISTORY.md](cookbook/PLAN_HISTORY.md). The proposed full outline:

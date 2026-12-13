@@ -1,0 +1,12 @@
+[package]
+name = "cb-asm-reading"
+version = "0.1.0"
+edition = "2021"
+description = "The same Rust functions compiled for x86-64 (System V and Windows) and AArch64 (Linux and Apple), with the differences in calling convention, atomics, addressing and branches read from the assembly and checked by tests."
+publish = false
+
+[lib]
+name = "asm_reading"
+
+[dependencies]
+cb-perf-measure = { path = "../cb-perf-measure" }

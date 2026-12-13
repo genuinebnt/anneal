@@ -1,0 +1,15 @@
+[package]
+name = "cb-slotted-pages-heap-file"
+version = "0.1.0"
+edition = "2024"
+description = "Slotted pages and a heap file: variable-length tuples, stable record ids, tombstones and compaction, forward pointers, overflow pages, checksums and three placement strategies, checked against a HashMap model on a memory disk and a real file (std only)."
+publish = false
+
+[lib]
+name = "slotted_pages_heap_file"
+
+# This crate was split from the single example file examples/database/slotted_pages_heap_file.rs. The cookbook's tools
+# list it under that name and chapter, so links and the page's address stay the same.
+[package.metadata.cookbook]
+example = "slotted_pages_heap_file"
+chapter = "database"

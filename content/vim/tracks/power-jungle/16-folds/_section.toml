@@ -1,0 +1,3 @@
+id = "16"
+title = 'Folds'
+summary = 'Fold a block with `zf`, open folds, walk between them with `[z` `]z` `zj`, and open just enough with `zv`.'

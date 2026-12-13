@@ -1,0 +1,16 @@
+[package]
+name = "cb-algebraic-effects-handlers"
+version = "0.1.0"
+edition = "2024"
+description = "Algebraic effects and handlers, three ways: CPS with delimited continuations, a free monad, and a stack machine with one-shot and multi-shot continuations, compared on random programs (std only)."
+publish = false
+
+[lib]
+name = "algebraic_effects_handlers"
+
+# This crate was split from the single example file examples/compilers_runtimes/algebraic_effects_handlers.rs. The
+# cookbook's tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the
+# page's address stay the same.
+[package.metadata.cookbook]
+example = "algebraic_effects_handlers"
+chapter = "compilers_runtimes"

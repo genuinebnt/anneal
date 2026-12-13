@@ -10,4 +10,4 @@ Ordered simple -> intermediate -> advanced (then alphabetical). Skim `Use in:` a
 | 4 | [`mpi_collectives_simulation`](../../examples/hpc/mpi_collectives_simulation.rs) | advanced | MPI-style collectives over a simulated message-passing network (threads + channels) with alpha-beta cost models |
 | 5 | [`parallel_prefix_scan_reduction`](../../examples/hpc/parallel_prefix_scan_reduction.rs) | advanced | parallel prefix scan and reduction: Hillis-Steele, Blelloch, blocked 3-phase, segmented, compaction |
 | 6 | [`parallel_sample_sort_radix`](../../examples/hpc/parallel_sample_sort_radix.rs) | advanced | parallel sample sort and parallel LSD/MSD radix sort (histogram + prefix-sum scatter) |
-| 7 | [`sparse_kernels_spmv_csr`](../../examples/hpc/sparse_kernels_spmv_csr.rs) | advanced | sparse kernels: CSR/CSC/COO/ELL/SELL-C-sigma SpMV, merge-path SpMV, SpGEMM, SpTRSV, RCM reordering |
+| 7 | [`sparse_kernels_spmv_csr`](../../crates/cb-sparse-kernels-spmv-csr/) | advanced | sparse kernels: CSR/CSC/COO/ELL/SELL-C-sigma SpMV, merge-path SpMV, SpGEMM, SpTRSV, RCM reordering |

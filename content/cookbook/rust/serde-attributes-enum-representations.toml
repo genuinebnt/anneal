@@ -3,7 +3,7 @@ module = "Crates and tooling"
 module_order = 3
 chapter = "Data, text and encoding crates"
 chapter_order = 1
-order = 112
+order = 116
 kind = "recipe"
 lede = "Enum representations, defaults, flatten, with, borrow, Value, RawValue, streaming"
 level = "intermediate"
@@ -42,7 +42,7 @@ serde = "1" (1.0.229 current), serde_json = "1" (1.0.154 current, feature raw_va
 [[sections]]
 heading = "Not covered"
 body = """
-hand-written Serializer/Deserializer formats (see examples/encoding_compression/serde_custom.rs), `serde_with` (external crate), `#[serde(getter)]`/remote derive (rare).
+hand-written Serializer/Deserializer formats (see crates/cb-serde-custom), `serde_with` (external crate), `#[serde(getter)]`/remote derive (rare).
 """
 
 [[sections]]

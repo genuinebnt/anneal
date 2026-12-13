@@ -1,0 +1,16 @@
+[package]
+name = "cb-abstract-interpretation-intervals"
+version = "0.1.0"
+edition = "2024"
+description = "Abstract interpretation in miniature: interval, sign, parity and reduced-product domains, widening and narrowing, and a zones (DBM) sketch, checked for soundness against concrete runs on 2000 random programs (std only)."
+publish = false
+
+[lib]
+name = "abstract_interpretation_intervals"
+
+# This crate was split from the single example file examples/compilers_runtimes/abstract_interpretation_intervals.rs.
+# The cookbook's tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links
+# and the page's address stay the same.
+[package.metadata.cookbook]
+example = "abstract_interpretation_intervals"
+chapter = "compilers_runtimes"

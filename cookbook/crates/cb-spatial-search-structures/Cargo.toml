@@ -1,0 +1,18 @@
+[package]
+name = "cb-spatial-search-structures"
+version = "0.1.0"
+edition = "2024"
+description = "Six spatial and metric indexes (k-d tree, quadtree, STR R-tree, grid hash, BK-tree, VP-tree), each checked against brute force on seeded data with the work per query counted (std only)."
+publish = false
+
+[lib]
+name = "spatial_search_structures"
+
+# This crate was split from the single example file examples/math_science/spatial_search_structures.rs. The cookbook's
+# tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's
+# address stay the same. overflow_checks: the grid hash's overflow check only fails with them, so check.sh runs the
+# tests a second time with overflow checks on for this package.
+[package.metadata.cookbook]
+example = "spatial_search_structures"
+chapter = "math_science"
+overflow_checks = true

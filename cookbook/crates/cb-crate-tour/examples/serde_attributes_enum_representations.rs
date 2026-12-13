@@ -5,7 +5,7 @@
 //! METHODS: serde::Serialize, serde::Deserialize, #[serde(rename)], #[serde(rename_all)], #[serde(alias)], #[serde(default)], #[serde(skip)], #[serde(skip_serializing_if)], #[serde(flatten)], #[serde(with)], #[serde(serialize_with)], #[serde(deserialize_with)], #[serde(borrow)], #[serde(bound)], #[serde(transparent)], #[serde(from)], #[serde(into)], #[serde(try_from)], #[serde(deny_unknown_fields)], #[serde(tag)], #[serde(content)], #[serde(untagged)], serde_json::to_string, serde_json::from_str, serde_json::to_value, serde_json::from_value, serde_json::json, serde_json::Value::pointer, serde_json::Value::get, serde_json::Value::as_str, serde_json::value::RawValue, serde_json::Deserializer::from_str, serde_json::StreamDeserializer, serde::de::Visitor, serde_json::Error::line, serde_json::Error::column, serde_json::Error::classify
 //! DOCS: https://serde.rs/ and https://docs.rs/serde_json/1/serde_json/
 //! CRATES: serde = "1" (1.0.229 current), serde_json = "1" (1.0.154 current, feature raw_value)
-//! NOT COVERED (and why): hand-written Serializer/Deserializer formats (see examples/encoding_compression/serde_custom.rs), `serde_with` (external crate), `#[serde(getter)]`/remote derive (rare).
+//! NOT COVERED (and why): hand-written Serializer/Deserializer formats (see crates/cb-serde-custom), `serde_with` (external crate), `#[serde(getter)]`/remote derive (rare).
 //!
 //! CHEAT SHEET (I want to ... -> use ...)
 //!   snake_case JSON keys from camelCase  -> #[serde(rename_all = "camelCase")]  (container) ; #[serde(rename = "x")] (field)
@@ -373,9 +373,16 @@ mod hex_bytes {
         if s.len() % 2 != 0 {
             return Err(de::Error::custom("odd hex length"));
         }
-        (0..s.len())
-            .step_by(2)
-            .map(|i| u8::from_str_radix(&s[i..i + 2], 16).map_err(de::Error::custom))
+        // One hex digit at a time. `u8::from_str_radix` would also take a sign ("+f"), and slicing the
+        // text in twos would panic inside a multi-byte character ("aéb").
+        let nibble = |c: u8| {
+            char::from(c)
+                .to_digit(16)
+                .ok_or_else(|| de::Error::custom("not a hex digit"))
+        };
+        s.as_bytes()
+            .chunks(2)
+            .map(|p| Ok((nibble(p[0])? * 16 + nibble(p[1])?) as u8))
             .collect()
     }
 }
@@ -422,6 +429,13 @@ fn with_modules() {
         serde_json::from_str::<Job>(r#"{"timeout":"soon","digest":"","region":""}"#).unwrap_err();
     assert!(e.to_string().contains("expected milliseconds"), "{e}");
     assert!(serde_json::from_str::<Job>(r#"{"timeout":1,"digest":"abc","region":""}"#).is_err());
+    for bad in ["+f", "aéb"] {
+        let json = format!(r#"{{"timeout":1,"digest":"{bad}","region":""}}"#);
+        assert!(
+            serde_json::from_str::<Job>(&json).is_err(),
+            "{bad} is not hex"
+        );
+    }
 }
 
 // =================================================================================================================

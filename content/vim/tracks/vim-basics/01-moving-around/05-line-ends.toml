@@ -1,0 +1,58 @@
+id = "vim-basics/05"
+title = "Ends of the line"
+kind = "learn"
+new_keys = ["0", "^", "$"]
+guided = 3
+why = "`0` goes to the first column, `^` to the first character that is not a space, `$` to the last character. In indented code `^` is the one you want almost every time."
+
+[[rep]]
+goal = "Onto `return`, the first non-blank."
+start = "        return items.len() * price;\n"
+cursor = [1, 30]
+target = [1, 9]
+par = "^"
+
+[[rep]]
+goal = "Onto the `;` at the end."
+start = "        return items.len() * price;\n"
+cursor = [1, 9]
+target = [1, 35]
+par = "$"
+
+[[rep]]
+goal = "To the very first column."
+start = "    x = compute(a, b)\n"
+cursor = [1, 15]
+target = [1, 1]
+par = "0"
+
+[[rep]]
+goal = "To the end of the line below."
+start = """
+let a = 1;
+let total = a + b + c;
+"""
+cursor = [1, 1]
+target = [2, 22]
+par = "j $"
+
+[[rep]]
+goal = "Onto `for`, the first word of the line above."
+start = """
+    for (i, item) in items.iter().enumerate() {
+        total += item.price * item.qty * (i as u32 + 1);
+"""
+cursor = [2, 30]
+target = [1, 5]
+par = "k ^"
+
+[[rep]]
+goal = "To the first column of the line below, before its indent."
+start = """
+    if total > limit {
+        return Err(Error::OverLimit);
+    }
+"""
+cursor = [1, 12]
+target = [2, 1]
+par = "j 0"

@@ -1,0 +1,12 @@
+[package]
+name = "cb-simd-text"
+version = "0.1.0"
+edition = "2021"
+description = "SIMD on text: a UTF-8 validator built from three table lookups, substring search from the first and last byte, and what -C target-cpu changes in the code the compiler writes."
+publish = false
+
+[lib]
+name = "simd_text"
+
+[dependencies]
+cb-perf-measure = { path = "../cb-perf-measure" }

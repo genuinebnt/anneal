@@ -1,0 +1,111 @@
+id = "vim-basics/14"
+title = "Do it again"
+kind = "learn"
+new_keys = ["."]
+guided = 3
+why = """
+`.` repeats the last change: an `A` with its text, an `r*`, an `8~`, an `x`. Make the edit once, move, press
+`.`. When the same fix appears in several places, this is the cheapest way through them.
+"""
+
+[[rep]]
+goal = "End all three statements with `;`."
+start = """
+const host = "localhost"
+const port = 8080
+export default { host, port }
+"""
+cursor = [1, 1]
+expect = """
+const host = "localhost";
+const port = 8080;
+export default { host, port };
+"""
+par = 'A ";" <Esc> j . j .'
+[[rep]]
+goal = "Uncomment all four imports: delete each `#`."
+start = """
+#import os
+#import sys
+#import json
+#import time
+"""
+cursor = [1, 1]
+expect = """
+import os
+import sys
+import json
+import time
+"""
+par = "x j . j . j ."
+[[rep]]
+goal = "Comment out the three debug lines with `// `."
+start = """
+fn run(cfg: &Config) {
+    println!("{cfg:?}");
+    dbg!(cfg.port);
+    eprintln!("starting");
+    serve(cfg);
+}
+"""
+cursor = [2, 9]
+expect = """
+fn run(cfg: &Config) {
+    // println!("{cfg:?}");
+    // dbg!(cfg.port);
+    // eprintln!("starting");
+    serve(cfg);
+}
+"""
+par = 'I "// " <Esc> j . j .'
+
+[[rep]]
+goal = "Make both methods static: `@staticmethod` above each."
+start = """
+class Paths:
+    def home():
+        return "~"
+
+    def config():
+        return "~/.config"
+"""
+cursor = [2, 5]
+expect = """
+class Paths:
+    @staticmethod
+    def home():
+        return "~"
+
+    @staticmethod
+    def config():
+        return "~/.config"
+"""
+par = 'O "@staticmethod" <Esc> 4j .'
+[[rep]]
+goal = "Python needs no `;`: delete all three."
+start = """
+total = 0;
+count = len(items);
+mean = total / count if count else 0;
+"""
+cursor = [1, 1]
+expect = """
+total = 0
+count = len(items)
+mean = total / count if count else 0
+"""
+par = "$ x j $ . j $ ."
+[[rep]]
+goal = "Environment variables are upper case: fix all three names."
+start = """
+export db_host=localhost
+export db_port=5432
+export db_name=anneal
+"""
+cursor = [1, 8]
+expect = """
+export DB_HOST=localhost
+export DB_PORT=5432
+export DB_NAME=anneal
+"""
+par = "7~ j b . j b ."

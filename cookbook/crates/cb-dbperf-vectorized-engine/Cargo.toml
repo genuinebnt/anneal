@@ -1,0 +1,12 @@
+[package]
+name = "cb-dbperf-vectorized-engine"
+version = "0.1.0"
+edition = "2021"
+description = "One filter-and-aggregate query run as tuple-at-a-time operators behind a trait object, as vectors of 16 to 65,536 values with selection vectors, as bitmaps, as a branchless predicated loop and as one fused loop, across selectivities, all checked against a scalar oracle (std only)."
+publish = false
+
+[lib]
+name = "dbperf_vectorized"
+
+[dependencies]
+cb-perf-measure = { path = "../cb-perf-measure" }

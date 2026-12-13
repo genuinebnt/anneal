@@ -6,7 +6,7 @@ chapter_order = 7
 order = 150
 kind = "lesson"
 level = "advanced"
-code = ["examples/distributed/abd_register_simulation.rs"]
+code = ["crates/cb-abd-register-simulation/src/lib.rs", "crates/cb-abd-register-simulation/src/main.rs", "crates/cb-abd-register-simulation/README.md", "crates/cb-abd-register-simulation/Cargo.toml", "crates/cb-abd-register-simulation/src/lin.rs", "crates/cb-abd-register-simulation/src/tape.rs", "crates/cb-abd-register-simulation/src/config.rs", "crates/cb-abd-register-simulation/src/sim.rs", "crates/cb-abd-register-simulation/src/client.rs", "crates/cb-abd-register-simulation/src/events.rs", "crates/cb-abd-register-simulation/src/run.rs", "crates/cb-abd-register-simulation/src/shrink.rs", "crates/cb-abd-register-simulation/src/checks.rs", "crates/cb-abd-register-simulation/tests/checks.rs", "crates/cb-abd-register-simulation/tests/api.rs"]
 code_spoils = ["/p/y5-shrink-failing-input"]
 lede = "Run a replicated value in one thread, replay every failure from a seed and cut it down until you can read it."
 summary = """
@@ -177,30 +177,42 @@ The rest of this fold covers ideas that [Shrink a failing input](/p/y5-shrink-fa
 The shrinker tries three kinds of edit, over and over, while any of them helps. It deletes stretches of the tape, longest first. It sets stretches to zero. Then it lowers single entries to zero, to half, or by one.
 
 ```walkthrough
-file = "examples/distributed/abd_register_simulation.rs"
+file = "crates/cb-abd-register-simulation/src/tape.rs"
 [[step]]
 title = "One door for all chance"
-lines = "203-215"
+lines = "41-53"
 text = "A fresh run records each draw. A replay reads the recorded one, and uses zero after the end."
+```
+```walkthrough
+file = "crates/cb-abd-register-simulation/src/sim.rs"
 [[step]]
 title = "A faulty network"
-lines = "463-491"
+lines = "187-215"
 text = "A message may be dropped, delayed or sent twice, and every decision comes from the tape. `chance` treats the high draws as the fault, so zero means no fault."
+```
+```walkthrough
+file = "crates/cb-abd-register-simulation/src/events.rs"
 [[step]]
 title = "Writes that a crash can lose"
-lines = "597-618"
+lines = "19-40"
 text = "Each crash starts a new **epoch** for the replica. A disk write from an old epoch is thrown away."
+```
+```walkthrough
+file = "crates/cb-abd-register-simulation/src/client.rs"
 [[step]]
 title = "The writer's counter"
-lines = "779-786"
+lines = "130-137"
 text = "The new counter is larger than both the replies and the writer's own last one."
 [[step]]
 title = "Read, then store back"
-lines = "796-809"
+lines = "147-160"
 text = "Unless the bug is on, the read starts a second round with the value it found."
+```
+```walkthrough
+file = "crates/cb-abd-register-simulation/src/shrink.rs"
 [[step]]
 title = "Shrink the tape"
-lines = "970-1040"
+lines = "8-78"
 text = "Each candidate tape is replayed. It replaces the best one only if the checker still says no order exists."
 ```
 :::

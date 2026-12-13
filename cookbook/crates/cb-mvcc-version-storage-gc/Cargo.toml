@@ -1,0 +1,16 @@
+[package]
+name = "cb-mvcc-version-storage-gc"
+version = "0.1.0"
+edition = "2024"
+description = "MVCC design choices as swappable parts: MVTO and MVOCC-lite, append-only (O2N, N2O), time-travel and delta storage, cooperative, vacuum and epoch GC, logical index pointers; 32000 random runs against an oracle (std only)."
+publish = false
+
+[lib]
+name = "mvcc_version_storage_gc"
+
+# This crate was split from the single example file examples/database/mvcc_version_storage_gc.rs.
+# The cookbook's tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links
+# and the page's address stay the same.
+[package.metadata.cookbook]
+example = "mvcc_version_storage_gc"
+chapter = "database"

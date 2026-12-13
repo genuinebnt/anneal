@@ -1,0 +1,16 @@
+[package]
+name = "cb-spann-disk-ivf-lite"
+version = "0.1.0"
+edition = "2024"
+description = "SPANN-style disk-resident ANN: centroids in RAM, posting lists on a simulated SSD, boundary replication and query-aware pruning, with block-read accounting against a DiskANN-style graph (std only)."
+publish = false
+
+[lib]
+name = "spann_disk_ivf_lite"
+
+# This crate was split from the single example file examples/search_vectors/spann_disk_ivf_lite.rs. The cookbook's
+# tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's
+# address stay the same.
+[package.metadata.cookbook]
+example = "spann_disk_ivf_lite"
+chapter = "search_vectors"

@@ -1,0 +1,21 @@
+[package]
+name = "cb-serde-custom"
+version = "0.1.0"
+edition = "2024"
+description = "Serde beyond derive: hand-written Serialize/Deserialize with visitors, the attribute toolbox and its errors, borrowed fields, DeserializeSeed, and a complete compact binary data format checked by round trips and fuzzing."
+publish = false
+
+[lib]
+name = "serde_custom"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+
+# This crate was split from the single example file examples/encoding_compression/serde_custom.rs. The cookbook's tools
+# (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's address
+# stay the same.
+[package.metadata.cookbook]
+example = "serde_custom"
+chapter = "encoding_compression"

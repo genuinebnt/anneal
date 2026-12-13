@@ -413,6 +413,78 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "37b2a672a2cb129a2e41c10b1224bb368f9f37a2b16b612598138befd7b37eb5"
 
 [[package]]
+name = "cb-abd-register-simulation"
+version = "0.1.0"
+
+[[package]]
+name = "cb-abstract-interpretation-intervals"
+version = "0.1.0"
+
+[[package]]
+name = "cb-algebraic-effects-handlers"
+version = "0.1.0"
+
+[[package]]
+name = "cb-alias-analysis-points-to"
+version = "0.1.0"
+
+[[package]]
+name = "cb-allocator-lab"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
+name = "cb-ann-evaluation-harness"
+version = "0.1.0"
+
+[[package]]
+name = "cb-api-gateway-service-discovery"
+version = "0.1.0"
+
+[[package]]
+name = "cb-asm-reading"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
+name = "cb-asof-joins-gap-filling"
+version = "0.1.0"
+
+[[package]]
+name = "cb-atomics-lab"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
+name = "cb-auth-basic-bearer-jwt"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "bytes",
+ "reqwest",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "cb-backend-password-accounts-totp-mfa"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "parking_lot",
+ "rusqlite",
+ "serde_json",
+ "tokio",
+ "tower",
+]
+
+[[package]]
 name = "cb-backend-reference"
 version = "0.1.0"
 dependencies = [
@@ -446,7 +518,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-benchmark-harness-ycsb-tpch"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+ "cb-tiny-sql-engine",
+]
+
+[[package]]
 name = "cb-binary-trees-in-rust"
+version = "0.1.0"
+
+[[package]]
+name = "cb-buffer-management-vmcache-swizzling"
 version = "0.1.0"
 
 [[package]]
@@ -457,7 +541,42 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-bw-tree-latch-free"
+version = "0.1.0"
+
+[[package]]
+name = "cb-calvin-deterministic-transactions"
+version = "0.1.0"
+
+[[package]]
+name = "cb-cardinality-estimation-lab"
+version = "0.1.0"
+
+[[package]]
+name = "cb-cascades-memo-optimizer"
+version = "0.1.0"
+
+[[package]]
 name = "cb-cdylib-c-abi"
+version = "0.1.0"
+
+[[package]]
+name = "cb-chain-replication-craq"
+version = "0.1.0"
+
+[[package]]
+name = "cb-clock-sync-and-trace-context"
+version = "0.1.0"
+
+[[package]]
+name = "cb-codegen-lab"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
+name = "cb-columnar-encodings"
 version = "0.1.0"
 
 [[package]]
@@ -470,6 +589,57 @@ version = "0.1.0"
 dependencies = [
  "cb-compiler",
  "serde_json",
+]
+
+[[package]]
+name = "cb-consistent-snapshots-sql-logic-tests"
+version = "0.1.0"
+
+[[package]]
+name = "cb-contention-and-scheduling"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
+name = "cb-cookies-sessions-csrf"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "bytes",
+ "reqwest",
+ "serde",
+ "tokio",
+]
+
+[[package]]
+name = "cb-cors-security-headers"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "bytes",
+ "futures-util",
+ "reqwest",
+ "serde_json",
+ "tokio",
+ "tower-http",
+]
+
+[[package]]
+name = "cb-cow-btree"
+version = "0.1.0"
+
+[[package]]
+name = "cb-cps-closure-conversion-lambda-lifting"
+version = "0.1.0"
+
+[[package]]
+name = "cb-crash-consistency-fault-fs"
+version = "0.1.0"
+dependencies = [
+ "cb-disk-btree-on-buffer-pool",
+ "cb-mini-kv-store",
 ]
 
 [[package]]
@@ -539,6 +709,254 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-crdt-block-editor-notion-like"
+version = "0.1.0"
+
+[[package]]
+name = "cb-crdt-fugue-text-editor"
+version = "0.1.0"
+
+[[package]]
+name = "cb-crdt-todo-app-no-db"
+version = "0.1.0"
+
+[[package]]
+name = "cb-dataflow-analysis-framework"
+version = "0.1.0"
+
+[[package]]
+name = "cb-datalog-engine-semi-naive"
+version = "0.1.0"
+
+[[package]]
+name = "cb-dbperf-buffer-hotpath"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
+name = "cb-dbperf-capstone"
+version = "0.1.0"
+dependencies = [
+ "cb-dbperf-workbench",
+ "cb-perf-measure",
+]
+
+[[package]]
+name = "cb-dbperf-commit-path"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
+name = "cb-dbperf-decode-kernels"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
+name = "cb-dbperf-direct-io"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
+name = "cb-dbperf-ingest-kernels"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
+name = "cb-dbperf-join-aggregate"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
+name = "cb-dbperf-latches-timestamps"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
+name = "cb-dbperf-lsm-tuning"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
+name = "cb-dbperf-memory-contexts"
+version = "0.1.0"
+dependencies = [
+ "cb-dbperf-workbench",
+ "cb-perf-measure",
+]
+
+[[package]]
+name = "cb-dbperf-node-layout"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
+name = "cb-dbperf-numa-placement"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
+name = "cb-dbperf-prefetch-interleave"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
+name = "cb-dbperf-sort-kernels"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
+name = "cb-dbperf-vectorized-engine"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
+name = "cb-dbperf-workbench"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
+name = "cb-dbtest-analytics"
+version = "0.1.0"
+dependencies = [
+ "cb-dbtest-kit",
+ "cb-parquet-arrow-format",
+ "libc",
+]
+
+[[package]]
+name = "cb-dbtest-bug-catalog"
+version = "0.1.0"
+dependencies = [
+ "cb-dbtest-kit",
+]
+
+[[package]]
+name = "cb-dbtest-distributed"
+version = "0.1.0"
+dependencies = [
+ "cb-dbtest-kit",
+]
+
+[[package]]
+name = "cb-dbtest-execution"
+version = "0.1.0"
+dependencies = [
+ "cb-dbtest-kit",
+ "cb-tiny-sql-engine",
+ "rusqlite",
+]
+
+[[package]]
+name = "cb-dbtest-indexes"
+version = "0.1.0"
+dependencies = [
+ "cb-cow-btree",
+ "cb-dbtest-kit",
+ "cb-disk-btree-on-buffer-pool",
+ "cb-hash-and-bitmap-indexes",
+]
+
+[[package]]
+name = "cb-dbtest-kit"
+version = "0.1.0"
+
+[[package]]
+name = "cb-dbtest-optimizer"
+version = "0.1.0"
+dependencies = [
+ "cb-dbtest-kit",
+ "cb-query-optimizer",
+]
+
+[[package]]
+name = "cb-dbtest-recovery"
+version = "0.1.0"
+dependencies = [
+ "cb-crash-consistency-fault-fs",
+ "cb-dbtest-kit",
+ "cb-full-page-writes-pitr",
+]
+
+[[package]]
+name = "cb-dbtest-storage"
+version = "0.1.0"
+dependencies = [
+ "cb-dbtest-kit",
+ "cb-lru-k-replacer-disk-scheduler",
+ "cb-lsm-compaction-strategies",
+ "cb-mini-kv-store",
+]
+
+[[package]]
+name = "cb-dbtest-transactions"
+version = "0.1.0"
+dependencies = [
+ "cb-dbtest-kit",
+ "cb-ssi-serializable-snapshot-isolation",
+ "loom",
+]
+
+[[package]]
+name = "cb-decimal-fixed-point-money"
+version = "0.1.0"
+
+[[package]]
+name = "cb-dependent-types-nbe"
+version = "0.1.0"
+
+[[package]]
+name = "cb-deterministic-simulation-testing"
+version = "0.1.0"
+
+[[package]]
+name = "cb-dimensionality-reduction-jl-pca"
+version = "0.1.0"
+
+[[package]]
+name = "cb-disaggregated-log-storage"
+version = "0.1.0"
+
+[[package]]
+name = "cb-disk-btree-on-buffer-pool"
+version = "0.1.0"
+
+[[package]]
+name = "cb-diskann-vamana"
+version = "0.1.0"
+
+[[package]]
+name = "cb-egraph-equality-saturation"
+version = "0.1.0"
+
+[[package]]
 name = "cb-event-sourced-ledger"
 version = "0.1.0"
 dependencies = [
@@ -548,10 +966,102 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-exactly-once-streaming-sinks"
+version = "0.1.0"
+
+[[package]]
+name = "cb-expression-parsing-three-ways"
+version = "0.1.0"
+
+[[package]]
 name = "cb-features-workspace"
 version = "0.1.0"
 dependencies = [
  "serde_json",
+]
+
+[[package]]
+name = "cb-fetch-policy"
+version = "0.1.0"
+dependencies = [
+ "reqwest",
+ "tokio",
+]
+
+[[package]]
+name = "cb-filtered-ann-hybrid-search"
+version = "0.1.0"
+
+[[package]]
+name = "cb-floating-point-ieee754"
+version = "0.1.0"
+
+[[package]]
+name = "cb-fractals-noise-automata"
+version = "0.1.0"
+
+[[package]]
+name = "cb-full-page-writes-pitr"
+version = "0.1.0"
+
+[[package]]
+name = "cb-garbage-collectors"
+version = "0.1.0"
+
+[[package]]
+name = "cb-hash-and-bitmap-indexes"
+version = "0.1.0"
+
+[[package]]
+name = "cb-hash-tables"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
+name = "cb-heap-vacuum-toast-hot"
+version = "0.1.0"
+
+[[package]]
+name = "cb-hindley-milner-inference"
+version = "0.1.0"
+
+[[package]]
+name = "cb-http-caching-conditional"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "bytes",
+ "futures-util",
+ "reqwest",
+ "tokio",
+ "tower-http",
+]
+
+[[package]]
+name = "cb-http-client-resilience"
+version = "0.1.0"
+dependencies = [
+ "futures-util",
+ "reqwest",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "cb-hybrid-logical-clock-snapshots-percolator"
+version = "0.1.0"
+
+[[package]]
+name = "cb-hypertables-continuous-aggregates"
+version = "0.1.0"
+
+[[package]]
+name = "cb-io-amortization"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
 ]
 
 [[package]]
@@ -571,6 +1081,64 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-join-enumeration-dpccp-dphyp"
+version = "0.1.0"
+
+[[package]]
+name = "cb-jsonrpc-graphql-dataloader"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "futures-util",
+ "reqwest",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "cb-kafka-log-model"
+version = "0.1.0"
+
+[[package]]
+name = "cb-kway-merge-family"
+version = "0.1.0"
+
+[[package]]
+name = "cb-lambda-calculus-toolkit"
+version = "0.1.0"
+
+[[package]]
+name = "cb-layout-and-zero-copy"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
+name = "cb-linear-programming-simplex"
+version = "0.1.0"
+
+[[package]]
+name = "cb-lines-curves-fills"
+version = "0.1.0"
+
+[[package]]
+name = "cb-logging-schemes-group-commit"
+version = "0.1.0"
+
+[[package]]
+name = "cb-loop-optimizations"
+version = "0.1.0"
+
+[[package]]
+name = "cb-lru-k-replacer-disk-scheduler"
+version = "0.1.0"
+
+[[package]]
+name = "cb-lsm-compaction-strategies"
+version = "0.1.0"
+
+[[package]]
 name = "cb-macros"
 version = "0.1.0"
 dependencies = [
@@ -585,6 +1153,29 @@ version = "0.1.0"
 dependencies = [
  "cb-macros",
  "trybuild",
+]
+
+[[package]]
+name = "cb-markdown-block-parser"
+version = "0.1.0"
+
+[[package]]
+name = "cb-memory-hierarchy"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+ "libc",
+]
+
+[[package]]
+name = "cb-metrics-prometheus-histograms-load-testing"
+version = "0.1.0"
+
+[[package]]
+name = "cb-microarch-lab"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
 ]
 
 [[package]]
@@ -605,6 +1196,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-mini-kv-store"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "thiserror",
+]
+
+[[package]]
 name = "cb-mini-redis"
 version = "0.1.0"
 dependencies = [
@@ -614,7 +1213,105 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-mini-vector-database"
+version = "0.1.0"
+dependencies = [
+ "thiserror",
+]
+
+[[package]]
+name = "cb-multipart-forms-uploads"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "futures-util",
+ "reqwest",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "cb-mvcc-version-storage-gc"
+version = "0.1.0"
+
+[[package]]
 name = "cb-no-std"
+version = "0.1.0"
+
+[[package]]
+name = "cb-oauth2-pkce-flow"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "reqwest",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "cb-optimizer-calibration"
+version = "0.1.0"
+
+[[package]]
+name = "cb-packet-parsing-checksums"
+version = "0.1.0"
+
+[[package]]
+name = "cb-parallel-query-morsel-exchange"
+version = "0.1.0"
+
+[[package]]
+name = "cb-parquet-arrow-format"
+version = "0.1.0"
+
+[[package]]
+name = "cb-parser-generators-lr-peg-earley"
+version = "0.1.0"
+
+[[package]]
+name = "cb-pattern-match-compilation-decision-trees"
+version = "0.1.0"
+
+[[package]]
+name = "cb-paxos-basic-and-multi"
+version = "0.1.0"
+
+[[package]]
+name = "cb-perf-measure"
+version = "0.1.0"
+dependencies = [
+ "libc",
+]
+
+[[package]]
+name = "cb-pg-wire-frontend"
+version = "0.1.0"
+dependencies = [
+ "cb-tiny-sql-engine",
+]
+
+[[package]]
+name = "cb-plan-cache-multiplan-trial"
+version = "0.1.0"
+
+[[package]]
+name = "cb-polite-fetching"
+version = "0.1.0"
+dependencies = [
+ "reqwest",
+ "tokio",
+]
+
+[[package]]
+name = "cb-property-graph-traversal"
+version = "0.1.0"
+
+[[package]]
+name = "cb-protobuf-grpc-wire-format"
+version = "0.1.0"
+
+[[package]]
+name = "cb-query-compilation-data-centric-codegen"
 version = "0.1.0"
 
 [[package]]
@@ -622,7 +1319,150 @@ name = "cb-query-optimizer"
 version = "0.1.0"
 
 [[package]]
+name = "cb-query-rewrite-rules-magic-sets"
+version = "0.1.0"
+
+[[package]]
+name = "cb-raft-consensus"
+version = "0.1.0"
+
+[[package]]
+name = "cb-raft-membership-snapshots-multiraft"
+version = "0.1.0"
+
+[[package]]
+name = "cb-rate-limiter-lab"
+version = "0.1.0"
+
+[[package]]
 name = "cb-ray-tracer"
+version = "0.1.0"
+
+[[package]]
+name = "cb-relational-algebra-engine"
+version = "0.1.0"
+
+[[package]]
+name = "cb-rest-api-patterns"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "reqwest",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "cb-reverse-proxy-load-balancer"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "bytes",
+ "futures-util",
+ "reqwest",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "cb-scan-kernels-runtime-filters"
+version = "0.1.0"
+
+[[package]]
+name = "cb-search-engine"
+version = "0.1.0"
+dependencies = [
+ "thiserror",
+]
+
+[[package]]
+name = "cb-security-pitfalls-secure-coding"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "rusqlite",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "cb-serde-custom"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
+name = "cb-simd-intrinsics"
+version = "0.1.0"
+
+[[package]]
+name = "cb-simd-text"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
+name = "cb-slotted-pages-heap-file"
+version = "0.1.0"
+
+[[package]]
+name = "cb-software-rasterizer"
+version = "0.1.0"
+
+[[package]]
+name = "cb-spann-disk-ivf-lite"
+version = "0.1.0"
+
+[[package]]
+name = "cb-sparse-kernels-spmv-csr"
+version = "0.1.0"
+
+[[package]]
+name = "cb-spatial-search-structures"
+version = "0.1.0"
+
+[[package]]
+name = "cb-sql-window-functions-ctes"
+version = "0.1.0"
+
+[[package]]
+name = "cb-ssa-register-allocation"
+version = "0.1.0"
+
+[[package]]
+name = "cb-ssi-serializable-snapshot-isolation"
+version = "0.1.0"
+
+[[package]]
+name = "cb-storage-models-nsm-dsm-pax"
+version = "0.1.0"
+
+[[package]]
+name = "cb-stream-processing-windows"
+version = "0.1.0"
+
+[[package]]
+name = "cb-subquery-unnesting-decorrelation"
+version = "0.1.0"
+
+[[package]]
+name = "cb-symbolic-execution-smt-lite"
+version = "0.1.0"
+
+[[package]]
+name = "cb-system-f-bidirectional-typing"
+version = "0.1.0"
+
+[[package]]
+name = "cb-tcp-congestion-control-sim"
+version = "0.1.0"
+
+[[package]]
+name = "cb-term-rewriting-unification-logic-programming"
 version = "0.1.0"
 
 [[package]]
@@ -637,6 +1477,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-timeseries-gorilla"
+version = "0.1.0"
+
+[[package]]
+name = "cb-timeseries-sketches-downsampling-anomaly"
+version = "0.1.0"
+
+[[package]]
+name = "cb-timeseries-tag-index"
+version = "0.1.0"
+
+[[package]]
 name = "cb-tiny-sql-engine"
 version = "0.1.0"
 dependencies = [
@@ -644,11 +1496,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "cb-tls-handshake-x509-der"
+version = "0.1.0"
+
+[[package]]
 name = "cb-toy-filesystem"
 version = "0.1.0"
 
 [[package]]
 name = "cb-toy-language-interpreter"
+version = "0.1.0"
+
+[[package]]
+name = "cb-tsm-time-series-engine"
+version = "0.1.0"
+
+[[package]]
+name = "cb-two-phase-commit"
 version = "0.1.0"
 
 [[package]]
@@ -661,6 +1525,50 @@ dependencies = [
  "serde_json",
  "tokio",
 ]
+
+[[package]]
+name = "cb-udp-sockets-reliable"
+version = "0.1.0"
+dependencies = [
+ "libc",
+]
+
+[[package]]
+name = "cb-undo-redo-editors"
+version = "0.1.0"
+
+[[package]]
+name = "cb-unsafe-codegen"
+version = "0.1.0"
+dependencies = [
+ "cb-perf-measure",
+]
+
+[[package]]
+name = "cb-vector-distance-kernels-simd"
+version = "0.1.0"
+
+[[package]]
+name = "cb-vector-index-updates-persistence"
+version = "0.1.0"
+
+[[package]]
+name = "cb-wasm-binary-interpreter"
+version = "0.1.0"
+
+[[package]]
+name = "cb-webhooks-signatures"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "reqwest",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "cb-wisckey-kv-separation"
+version = "0.1.0"
 
 [[package]]
 name = "cc"

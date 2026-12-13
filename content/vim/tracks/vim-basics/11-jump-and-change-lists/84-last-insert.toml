@@ -1,0 +1,110 @@
+id = "vim-basics/84"
+title = "Where you last inserted"
+kind = "learn"
+new_keys = ["`.", "`^"]
+guided = 3
+why = """
+Two marks follow your edits: `` `. `` is where the last change was made and `` `^ `` is where you last left
+Insert mode, right after the text you typed. (`gi`, from the Insert mode lessons, goes there and starts typing.)
+Type the start of an edit, go and copy the rest, then `` `^ `` and `P` put it right after what you typed.
+"""
+
+[[rep]]
+goal = "Use the message from the comment below instead of `TODO`."
+start = """
+    return fmt.Errorf("TODO: %w", err)
+    // message: open config
+"""
+cursor = [1, 24]
+expect = """
+    return fmt.Errorf("open config: %w", err)
+    // message: open config
+"""
+par = "dt: j b b y$ `. P"
+
+[[rep]]
+goal = "Pass the default headers: type `, headers=` before the `)`, then copy the dict from line 1 after it."
+start = """
+DEFAULT_HEADERS = {"Accept": "application/json"}
+def get(url): return session.get(url)
+
+session = requests.Session()
+"""
+cursor = [2, 37]
+expect = """
+DEFAULT_HEADERS = {"Accept": "application/json"}
+def get(url): return session.get(url, headers={"Accept": "application/json"})
+
+session = requests.Session()
+"""
+par = 'i ", headers=" <Esc> k ya{ `^ P'
+
+[[rep]]
+goal = "Derive the traits each comment lists instead of the two `TODO`s."
+start = """
+// derive (Debug, Clone, Copy, PartialEq)
+#[derive(TODO)]
+struct Vec2 { x: f32, y: f32 }
+// derive (Debug, Clone, Default)
+#[derive(TODO)]
+struct Camera { pos: Vec2, zoom: f32 }
+"""
+cursor = [2, 10]
+expect = """
+// derive (Debug, Clone, Copy, PartialEq)
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Vec2 { x: f32, y: f32 }
+// derive (Debug, Clone, Default)
+#[derive(Debug, Clone, Default)]
+struct Camera { pos: Vec2, zoom: f32 }
+"""
+par = "diw k yi( `. P j j j b b diw k yi( `. P"
+
+[[rep]]
+goal = "Make it a B-tree index: type ` USING btree ` before the `;`, then copy the column list from the comment after it."
+start = """
+-- the index: (account_id, created_at DESC)
+CREATE INDEX ON events; -- for the activity feed
+"""
+cursor = [2, 23]
+expect = """
+-- the index: (account_id, created_at DESC)
+CREATE INDEX ON events USING btree (account_id, created_at DESC); -- for the activity feed
+"""
+par = 'i " USING btree " <Esc> k ya( `^ P'
+
+[[rep]]
+goal = "Pass the defaults to both calls: type `, headers=` and `, params=` before each `)`, copying each dict from the line above."
+start = """
+DEFAULT_HEADERS = {"Accept": "application/json"}
+def get(url): return session.get(url)
+DEFAULT_PARAMS = {"per_page": 100, "sort": "updated"}
+def page(url): return session.get(url)
+
+session = requests.Session()
+"""
+cursor = [2, 37]
+expect = """
+DEFAULT_HEADERS = {"Accept": "application/json"}
+def get(url): return session.get(url, headers={"Accept": "application/json"})
+DEFAULT_PARAMS = {"per_page": 100, "sort": "updated"}
+def page(url): return session.get(url, params={"per_page": 100, "sort": "updated"})
+
+session = requests.Session()
+"""
+par = 'i ", headers=" <Esc> k ya{ `^ P j j i ", params=" <Esc> k ya{ `^ P'
+
+[[rep]]
+goal = "Abort the fetch after 5 s: type `, ` before the `)`, then copy the options object from the comment after it."
+start = """
+// abort after 5 s: { signal: AbortSignal.timeout(5000) }
+const res = await fetch(url);
+if (!res.ok) throw new HttpError(res.status);
+"""
+cursor = [2, 28]
+expect = """
+// abort after 5 s: { signal: AbortSignal.timeout(5000) }
+const res = await fetch(url, { signal: AbortSignal.timeout(5000) });
+if (!res.ok) throw new HttpError(res.status);
+"""
+par = 'i ", " <Esc> k ya{ `^ P'

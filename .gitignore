@@ -14,3 +14,6 @@ web/playwright-report
 
 # CLI binaries built by CI for the app image
 dist-cli/anneal-*
+
+# Neovim as WebAssembly for the Vim drills, built by tools/nvim-wasm/build.sh (or downloaded from CI)
+web/public/nvim/

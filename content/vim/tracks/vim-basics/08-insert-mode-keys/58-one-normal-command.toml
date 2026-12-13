@@ -1,0 +1,77 @@
+id = "vim-basics/58"
+title = "One Normal command"
+kind = "learn"
+new_keys = ["Ctrl-o"]
+guided = 3
+why = """
+`Ctrl-o` runs one Normal-mode command and drops you back in Insert mode where the cursor lands. Typing in two
+places on a line becomes type, `Ctrl-o` and a motion, type again: one key fewer than `Esc`, the motion and `i`.
+"""
+
+[[rep]]
+goal = "Make `total` mutable and cast the sum: type `mut `, `Ctrl-o f;` to jump, type ` as u64`."
+start = """
+let total = items.iter().map(|i| i.price).sum::<u32>();
+"""
+cursor = [1, 5]
+expect = """
+let mut total = items.iter().map(|i| i.price).sum::<u32>() as u64;
+"""
+par = 'i "mut " <C-o> f; " as u64" <Esc>'
+
+[[rep]]
+goal = "Make it `async` and add a `timeout` parameter, without leaving Insert mode in between."
+start = """
+def fetch(url):
+    return session.get(url)
+"""
+cursor = [1, 1]
+expect = """
+async def fetch(url, timeout):
+    return session.get(url)
+"""
+par = 'I "async " <C-o> f) ", timeout" <Esc>'
+
+[[rep]]
+goal = "Add `id, ` before `name`, then `Ctrl-o 2w` and `active_` before `users`."
+start = """
+SELECT name FROM users;
+"""
+cursor = [1, 8]
+expect = """
+SELECT id, name FROM active_users;
+"""
+par = 'i "id, " <C-o> 2w "active_" <Esc>'
+
+[[rep]]
+goal = "Export it, and give the port a default of `\"8080\"`."
+start = """
+const port = Number(env.PORT);
+"""
+cursor = [1, 1]
+expect = """
+export const port = Number(env.PORT ?? "8080");
+"""
+par = 'I "export " <C-o> f) " ?? \"8080\"" <Esc>'
+
+[[rep]]
+goal = "Rename `Start` to `Run` and give it a `ctx context.Context` parameter."
+start = """
+func (s *Server) Start() error {
+"""
+cursor = [1, 18]
+expect = """
+func (s *Server) Run(ctx context.Context) error {
+"""
+par = 'cw "Run" <C-o> l "ctx context.Context" <Esc>'
+
+[[rep]]
+goal = "Make the constructor `pub` and say it returns `Self`."
+start = """
+    fn new(name: String) {
+"""
+cursor = [1, 5]
+expect = """
+    pub fn new(name: String) -> Self {
+"""
+par = 'I "pub " <C-o> f{ "-> Self " <Esc>'

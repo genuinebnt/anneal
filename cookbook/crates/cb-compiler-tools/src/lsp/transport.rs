@@ -28,8 +28,12 @@ pub fn read_message<R: BufRead>(r: &mut R) -> io::Result<Option<Vec<u8>>> {
         if let Some((name, value)) = line.split_once(':')
             && name.trim().eq_ignore_ascii_case("content-length")
         {
+            // Digits only, as in HTTP: `str::parse` would also take a sign ("+2").
+            let value = value.trim();
+            let digits = !value.is_empty() && value.bytes().all(|b| b.is_ascii_digit());
+            let n = digits.then(|| value.parse().ok()).flatten();
             len =
-                Some(value.trim().parse().map_err(|_| {
+                Some(n.ok_or_else(|| {
                     io::Error::new(io::ErrorKind::InvalidData, "bad Content-Length")
                 })?);
         }
@@ -87,5 +91,14 @@ mod tests {
     fn missing_length_is_an_error() {
         let mut r = io::Cursor::new(b"X: 1\r\n\r\n{}".to_vec());
         assert!(read_message(&mut r).is_err());
+    }
+
+    #[test]
+    fn a_signed_length_is_an_error() {
+        for bad in ["+2", "-2", ""] {
+            let raw = format!("Content-Length: {bad}\r\n\r\n{{}}");
+            let mut r = io::Cursor::new(raw.into_bytes());
+            assert!(read_message(&mut r).is_err(), "Content-Length: {bad:?}");
+        }
     }
 }

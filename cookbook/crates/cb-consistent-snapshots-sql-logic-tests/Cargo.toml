@@ -1,0 +1,15 @@
+[package]
+name = "cb-consistent-snapshots-sql-logic-tests"
+version = "0.1.0"
+edition = "2024"
+description = "How database engines are tested: sqllogictest scripts, differential testing, TLP and NoREC oracles, delta-debugging reduction and coverage-guided fuzzing, against two engines with injected optimiser bugs (std only)."
+publish = false
+
+[lib]
+name = "consistent_snapshots_sql_logic_tests"
+
+# This crate was split from the single example file examples/database/consistent_snapshots_sql_logic_tests.rs. The cookbook's tools
+# list it under that name and chapter, so links and the page's address stay the same.
+[package.metadata.cookbook]
+example = "consistent_snapshots_sql_logic_tests"
+chapter = "database"

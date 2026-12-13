@@ -1,0 +1,16 @@
+[package]
+name = "cb-metrics-prometheus-histograms-load-testing"
+version = "0.1.0"
+edition = "2024"
+description = "A small metrics library with Prometheus text output (counters, gauges, histograms, a DDSketch-style sketch, a series cap) and a load-testing lab: Little's law, M/M/c, coordinated omission and the knee (std only)."
+publish = false
+
+[lib]
+name = "metrics_prometheus_histograms_load_testing"
+
+# This crate was split from the single example file examples/dev_tools/metrics_prometheus_histograms_load_testing.rs.
+# The cookbook's tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links
+# and the page's address stay the same.
+[package.metadata.cookbook]
+example = "metrics_prometheus_histograms_load_testing"
+chapter = "dev_tools"

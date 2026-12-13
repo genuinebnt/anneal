@@ -1,0 +1,19 @@
+[package]
+name = "cb-mini-vector-database"
+version = "0.1.0"
+edition = "2024"
+description = "An embedded mini vector database: schema'd collections, WAL + memtable + immutable HNSW-lite segments, SQ8 with rescoring, filtered and hybrid search, snapshots, crash recovery and a text protocol, checked against a brute-force oracle."
+publish = false
+
+[lib]
+name = "mini_vector_database"
+
+[dependencies]
+thiserror = "2"
+
+# This crate was split from the single example file examples/search_vectors/mini_vector_database.rs. The cookbook's
+# tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's
+# address stay the same.
+[package.metadata.cookbook]
+example = "mini_vector_database"
+chapter = "search_vectors"

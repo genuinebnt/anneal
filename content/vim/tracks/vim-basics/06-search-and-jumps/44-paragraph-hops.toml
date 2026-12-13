@@ -1,0 +1,170 @@
+id = "vim-basics/44"
+title = "Paragraph hops"
+kind = "learn"
+new_keys = ["{", "}"]
+guided = 3
+why = """
+`}` jumps to the next blank line and `{` to the one before: in code that is the gap between functions or between
+the steps of one. With a count, `3}` hops three paragraphs. As a motion, `d}` deletes from the cursor's line to
+the end of its paragraph, and `y}` yanks it.
+"""
+
+[[rep]]
+goal = "Onto the blank line after `load`."
+start = """
+import json
+
+
+def load(path):
+    with open(path) as f:
+        data = json.load(f)
+    return data
+
+
+def save(path, data):
+    with open(path, "w") as f:
+        json.dump(data, f, indent=2)
+
+
+def merge(a, b):
+    out = dict(a)
+    out.update(b)
+    return out
+"""
+cursor = [5, 9]
+target = [8, 1]
+par = '}'
+
+[[rep]]
+goal = "Up onto the blank line above `def save`."
+start = """
+import json
+
+
+def load(path):
+    with open(path) as f:
+        data = json.load(f)
+    return data
+
+
+def save(path, data):
+    with open(path, "w") as f:
+        json.dump(data, f, indent=2)
+
+
+def merge(a, b):
+    out = dict(a)
+    out.update(b)
+    return out
+"""
+cursor = [12, 9]
+target = [9, 1]
+par = '{'
+
+[[rep]]
+goal = "Duplicate the `[[server]]` table: from the blank line, yank to the end of the paragraph and put it above."
+start = """
+[log]
+level = "info"
+
+[[server]]
+name = "eu-1"
+host = "10.0.1.4"
+port = 8443
+
+[metrics]
+enabled = true
+"""
+cursor = [3, 1]
+expect = """
+[log]
+level = "info"
+
+[[server]]
+name = "eu-1"
+host = "10.0.1.4"
+port = 8443
+
+[[server]]
+name = "eu-1"
+host = "10.0.1.4"
+port = 8443
+
+[metrics]
+enabled = true
+"""
+par = 'y} P'
+
+[[rep]]
+goal = "Delete the three debug prints: from here to the end of the paragraph."
+start = """
+def handler(event):
+    body = json.loads(event["body"])
+    user = body["user"]
+    print("DEBUG", body)
+    print("DEBUG", user)
+    print("DEBUG", event)
+
+    return save(user)
+"""
+cursor = [4, 1]
+expect = """
+def handler(event):
+    body = json.loads(event["body"])
+    user = body["user"]
+
+    return save(user)
+"""
+par = 'd}'
+
+[[rep]]
+goal = "Delete both groups of `dbg!` lines."
+start = """
+fn main() -> Result<()> {
+    let cfg = Config::load()?;
+    dbg!(&cfg);
+    dbg!(cfg.port);
+    dbg!(&cfg.host);
+
+    let server = Server::bind(cfg.addr())?;
+    dbg!(&server);
+    dbg!(server.local_addr());
+    dbg!(server.workers());
+
+    server.run()
+}
+"""
+cursor = [3, 1]
+expect = """
+fn main() -> Result<()> {
+    let cfg = Config::load()?;
+
+    let server = Server::bind(cfg.addr())?;
+
+    server.run()
+}
+"""
+par = 'd} j j .'
+
+[[rep]]
+goal = "Onto the blank line above `## Licence`: six blank lines down."
+start = """
+# Relay
+
+A small TCP relay with retries.
+
+## Install
+
+    cargo install relay
+
+## Usage
+
+    relay --listen 0.0.0.0:9000 --to db:5432
+
+## Licence
+
+MIT
+"""
+cursor = [1, 1]
+target = [12, 1]
+par = '6}'

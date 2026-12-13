@@ -1,0 +1,16 @@
+[package]
+name = "cb-clock-sync-and-trace-context"
+version = "0.1.0"
+edition = "2024"
+description = "Clock synchronisation (Cristian, NTP, Berkeley, step against slew) and W3C Trace Context: strict header parsing, five services that propagate it, trace trees rebuilt from span ids and their critical paths (std only)."
+publish = false
+
+[lib]
+name = "clock_sync_and_trace_context"
+
+# This crate was split from the single example file examples/distributed/clock_sync_and_trace_context.rs. The
+# cookbook's tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and
+# the page's address stay the same.
+[package.metadata.cookbook]
+example = "clock_sync_and_trace_context"
+chapter = "distributed"

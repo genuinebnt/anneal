@@ -1,0 +1,16 @@
+[package]
+name = "cb-parser-generators-lr-peg-earley"
+version = "0.1.0"
+edition = "2024"
+description = "Three general parsing techniques on the same grammars: a packrat PEG, an SLR(1) LR table generator with conflict reports and precedence, and an Earley parser that counts parse trees (std only)."
+publish = false
+
+[lib]
+name = "parser_generators_lr_peg_earley"
+
+# This crate was split from the single example file examples/compilers_runtimes/parser_generators_lr_peg_earley.rs. The
+# cookbook's tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the
+# page's address stay the same.
+[package.metadata.cookbook]
+example = "parser_generators_lr_peg_earley"
+chapter = "compilers_runtimes"

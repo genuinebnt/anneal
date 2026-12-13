@@ -13,6 +13,7 @@ pub mod sd;
 pub mod series;
 pub mod model;
 pub mod test_source;
+pub mod vim;
 
 pub use catalog::{Catalog, Issue, LoadError, Loaded, Problem, ProblemFiles, Track};
 pub use dsa::{Approach, Company, CompanyGroup, DsaCatalog, DsaProblem, External, Extra, IDEA_DEMOS, IDEA_GLYPHS, Idea, IdeaCost, IdeaWhich, IdeaWith, Lesson, Listed, Page, Role, Technique, Variant};

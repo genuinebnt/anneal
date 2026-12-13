@@ -1,0 +1,96 @@
+title = "The performance loop on a database query"
+module = "Databases"
+module_order = 8
+chapter = "Performance engineering for databases"
+chapter_order = 11
+order = 541
+kind = "lesson"
+level = "advanced"
+code = ["crates/cb-dbperf-workbench/src/lib.rs", "crates/cb-dbperf-workbench/src/main.rs", "crates/cb-dbperf-workbench/Cargo.toml", "crates/cb-dbperf-workbench/src/counts.rs", "crates/cb-dbperf-workbench/src/data.rs", "crates/cb-dbperf-workbench/src/lookup.rs", "crates/cb-dbperf-workbench/src/notebook.rs", "crates/cb-dbperf-workbench/src/query.rs"]
+lede = "One analytics query written four ways, timed stage by stage, checked against an oracle, and judged by a rank test: the loop every later performance lesson repeats."
+summary = """
+A join, filter and group-by over 2,000,000 orders ran in about 30 ms with row structs and `std` maps. Reading only the columns the query needs cut that to about 11 ms, and a flat hash table to about 8 to 9 ms. Fusing the loop into one pass cut instructions by 30 percent and made it slower at 25 percent selectivity. A notebook line per change, decided by a rank test, keeps the wins and reverts the loss.
+"""
+
+[[sections]]
+heading = "What is the query, and why four versions?"
+body = """
+The query sums `qty * price` per region over orders in a day range, joined to customers. It is the shape of most reporting queries: a filter, a join on a key, a small group-by.
+
+Four versions return the same rows. Version 0 is a first draft: an array of 64-byte row structs, `std::collections::HashMap` for the join and the groups. Version 1 stores columns and builds a selection vector of the rows that pass the filter. Version 2 replaces the map with a flat open-addressing table. Version 3 fuses filter, probe and aggregate into one loop.
+
+Each is checked against `oracle`, a `BTreeMap` implementation that is slow and obviously right, on edge ranges: empty, one day, everything, the last day, and an inverted range. The data includes orphan orders whose customer does not exist, because an inner join must drop them, and a version that forgets would still look fast.
+
+A test caught one real bug on the way: the flat table uses key 0 as the empty marker, so looking up key 0 returned a hit. Edge cases are part of the loop, not an extra.
+"""
+
+[[sections]]
+heading = "Where does the time go?"
+body = """
+Time each stage, not the whole query. One run on the VM, in microseconds:
+
+| Version | Filter | Join | Aggregate | Total |
+| --- | --- | --- | --- | --- |
+| v0 rows + `std` maps | 14,136 | 12,178 | 3,890 | 30,203 |
+| v1 columns + selection vector | 1,706 | 8,631 | 337 | 10,673 |
+| v2 flat hash join | 5,071 | 2,728 | 295 | 8,094 |
+
+Version 0 spends nearly half its time on the filter. The filter reads one 4-byte field, but each row is a 64-byte cache line, so the scan moves 16 times the bytes it needs. Columns fix that, and the filter drops from 14 ms to 1.7 ms. The join becomes the largest stage, so the next change goes there.
+
+In version 2 the filter went back up to 5 ms. It uses a branch where version 1 appends branch-free, and the day filter passes a quarter of the rows in random order, which a branch predictor cannot learn. The stage table makes a trade like this visible; a whole-query timer hides it.
+"""
+
+[[sections]]
+heading = "How do you decide a change helped?"
+body = """
+Timings on a shared VM move by tens of percent between runs. The notebook therefore takes 20 samples of each version, compares them with a Mann-Whitney rank test, and requires both a p-value under 0.01 and a minimum effect of 5 percent. One line per change records the hypothesis, the change, the two medians, the noise, and the verdict:
+
+| Change | Result |
+| --- | --- |
+| rows to columns and a selection vector | KEEP, 2.9x faster |
+| `std` map to a flat table | KEEP, 1.2 to 1.6x faster (varied between runs) |
+| fuse the loop | REVERT, 1.5 to 2.2x slower |
+
+The spread between runs on the second row is the reason for the rule. Read the direction and the size class, not the second digit.
+
+Instruction counts from cachegrind give a second view that does not depend on the clock: 13.1, 9.9, 2.9 and 2.1 million instructions for 100,000 orders. They fall at every step, including the fused one that got slower. Instruction counts do not see cache misses or mispredicted branches, so they guard against regressions and confirm that a change removed work. They never rank versions that differ in memory behaviour.
+"""
+
+[[sections]]
+heading = "Why did fusing lose?"
+body = """
+Fusing removes two intermediate vectors, so it should help. Timing it by selectivity shows it does not always:
+
+| Rows passing | v2 (ms) | v3 fused (ms) |
+| --- | --- | --- |
+| 1% | 1.93 | 2.62 |
+| 25% | 8.49 | 16.92 |
+| 50% | 22.01 | 15.46 |
+| 99% | 12.41 | 8.53 |
+
+Fused is slower at 1 and 25 percent and faster at 50 and 99. The likely cause is the filter branch sitting in the same loop as the dependent loads of the hash probe, so a misprediction throws away work that has started on a probe. Nothing here measured a branch-miss count (the VM has no counters), so this is a hypothesis, and the lesson says so. The check is a counter run on the M4 or a Linux host: see the work list for that machine.
+
+The general rule is that a fused loop is not a free win. It changes what the branch predictor and the memory system see. Measure at the selectivities the workload really has.
+"""
+
+[[sections]]
+heading = "What does latency look like, not throughput?"
+body = """
+A report query is judged by its total. A key-value read is judged by its tail. The `lookup` module times binary search over a sorted array of 4,000,000 keys (a read path of an immutable table) with skewed keys and records every lookup in a histogram.
+
+Closed loop, where each lookup starts when the last ended, gave a median near 440 to 620 ns and a p99 of about 1 microsecond. Open loop at one arrival every 2 microseconds, measured from the intended start time, gave a p99 of 10 to 15 microseconds.
+
+The closed loop is not wrong about the service time, but it never shows the queue: one slow lookup delays nothing, so a stall is under-counted. This is coordinated omission. The cause of the tail here is cache misses in the search, which the next lessons attack.
+
+Every later lesson in this chapter reports through the same pieces: a seeded oracle, stage times or counts, a notebook line per change with a rank test, and a tail table where latency matters.
+"""
+
+[[sources]]
+title = "Gil Tene, How NOT to measure latency (slides)"
+url = "https://videog.infoq.com/downloads/pdfdownloads/presentations/QConSF2015-GilTene-HowNOTtomeasureLatency.pdf"
+note = "Coordinated omission. Found by search; not opened from the environment that wrote this page."
+
+[[sources]]
+title = "Production code read for this chapter"
+url = "https://github.com/genuinebnt/anneal/blob/master/docs/cookbook/DB_PERF_PLAN.md"
+note = "Section 6.3b lists the files read in PostgreSQL, SQLite, ClickHouse, Turso and TiDB."

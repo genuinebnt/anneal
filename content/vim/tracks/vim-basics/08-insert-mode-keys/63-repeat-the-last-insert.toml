@@ -1,0 +1,102 @@
+id = "vim-basics/63"
+title = "Repeat the last insert"
+kind = "learn"
+new_keys = ["Ctrl-a", "gi"]
+guided = 3
+why = """
+`Ctrl-a` in Insert mode types again the text you typed in the last Insert session, so a second insert that starts
+the same way needs only the new part. `gi` goes back to where you last left Insert mode and starts inserting
+there: type, step away to copy something, `gi`, and put it.
+"""
+
+[[rep]]
+goal = "Type `: str` after `user`, then after `password` type `: str` again plus ` = \"\"`: `Ctrl-a` brings back `: str`."
+start = """
+def connect(host, port, user, password):
+"""
+cursor = [1, 29]
+expect = """
+def connect(host, port, user: str, password: str = ""):
+"""
+par = 'i ": str" <Esc> w w w i <C-a> " = \"\"" <Esc>'
+
+[[rep]]
+goal = "Make `created_at` `NOT NULL`, and `updated_at` `NOT NULL DEFAULT now()`."
+start = """
+CREATE TABLE posts (
+    id         BIGSERIAL PRIMARY KEY,
+    created_at TIMESTAMPTZ,
+    updated_at TIMESTAMPTZ,
+    title      TEXT
+);
+"""
+cursor = [3, 27]
+expect = """
+CREATE TABLE posts (
+    id         BIGSERIAL PRIMARY KEY,
+    created_at TIMESTAMPTZ NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    title      TEXT
+);
+"""
+par = 'i " NOT NULL" <Esc> j i <C-a> " DEFAULT now()" <Esc>'
+
+[[rep]]
+goal = "Give `Fetch` a `ctx context.Context` first parameter, and `FetchAll` the same plus `limit int`."
+start = """
+func Fetch(url string) ([]byte, error) {
+}
+
+func FetchAll(urls []string) ([][]byte, error) {
+}
+"""
+cursor = [1, 12]
+expect = """
+func Fetch(ctx context.Context, url string) ([]byte, error) {
+}
+
+func FetchAll(ctx context.Context, limit int, urls []string) ([][]byte, error) {
+}
+"""
+par = 'i "ctx context.Context, " <Esc> j 5w i <C-a> "limit int, " <Esc>'
+
+[[rep]]
+goal = "Fill the empty argument with `email.trim().to_lowercase()`, copying the `.trim().to_lowercase()` part from `name`."
+start = """
+let row = Row::new(id, name.trim().to_lowercase(), , created_at);
+"""
+cursor = [1, 52]
+expect = """
+let row = Row::new(id, name.trim().to_lowercase(), email.trim().to_lowercase(), created_at);
+"""
+par = 'i "email" <Esc> 2F. yt, gi <C-r>" <Esc>'
+
+[[rep]]
+goal = "Prefix the api image with `ghcr.io/acme/`, and the worker image with `ghcr.io/acme/workers/`."
+start = """
+services:
+  api:
+    image: relay
+  worker:
+    image: relay
+"""
+cursor = [3, 12]
+expect = """
+services:
+  api:
+    image: ghcr.io/acme/relay
+  worker:
+    image: ghcr.io/acme/workers/relay
+"""
+par = 'i "ghcr.io/acme/" <Esc> * i <C-a> "workers/" <Esc>'
+
+[[rep]]
+goal = "Fill `email` the same way as `name`: `user.email.trim().toLowerCase()`."
+start = """
+const row = { id, name: user.name.trim().toLowerCase(), email: , role };
+"""
+cursor = [1, 64]
+expect = """
+const row = { id, name: user.name.trim().toLowerCase(), email: user.email.trim().toLowerCase(), role };
+"""
+par = 'i "user.email" <Esc> 3F. yt, gi <C-r>" <Esc>'

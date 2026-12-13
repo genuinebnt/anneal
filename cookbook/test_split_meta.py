@@ -147,10 +147,15 @@ class Generated(unittest.TestCase):
             shutil.copy(f, cls.root)
         shutil.copytree(HERE / "examples", cls.root / "examples", ignore=shutil.ignore_patterns("scratch", "*.md"))
         for crate in (HERE / "crates").iterdir():
-            for name in ("Cargo.toml", "README.md", "src/lib.rs"):
+            if not crate.is_dir():
+                continue
+            # The manifest, README and src/ (split_meta checks that `study_keep` files exist).
+            for name in ("Cargo.toml", "README.md"):
                 if (crate / name).exists():
-                    (cls.root / "crates" / crate.name / name).parent.mkdir(parents=True, exist_ok=True)
+                    (cls.root / "crates" / crate.name).mkdir(parents=True, exist_ok=True)
                     shutil.copy(crate / name, cls.root / "crates" / crate.name / name)
+            if (crate / "src").is_dir():
+                shutil.copytree(crate / "src", cls.root / "crates" / crate.name / "src")
         subprocess.run([sys.executable, "index.py"], cwd=cls.root, check=True, capture_output=True)
         cls.split = split_meta.split_crates(HERE)
         assert cls.split, "the cookbook has at least one split example"

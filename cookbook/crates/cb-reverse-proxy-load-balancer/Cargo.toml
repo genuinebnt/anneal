@@ -1,0 +1,25 @@
+[package]
+name = "cb-reverse-proxy-load-balancer"
+version = "0.1.0"
+edition = "2024"
+description = "A reverse proxy and load balancer (axum + reqwest) in front of three real backends: hop-by-hop headers, X-Forwarded-* trust, request ids, streaming, four balancing strategies, active and passive health, retries, timeouts and error mapping."
+publish = false
+
+[lib]
+name = "reverse_proxy_load_balancer"
+
+[dependencies]
+axum = "0.8"
+bytes = "1"
+futures-util = "0.3"
+reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "gzip"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "net"] }
+
+# This crate was split from the single example file examples/web/reverse_proxy_load_balancer.rs. The cookbook's tools
+# (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's address
+# stay the same.
+[package.metadata.cookbook]
+example = "reverse_proxy_load_balancer"
+chapter = "web"
+study_keep = ["src/transcript.rs", "src/backends.rs"]   # the loopback servers, the transcript printer and the echo backends the checks run on

@@ -293,7 +293,7 @@ used_again = ["y32-snapshots-and-rewrite"]
 real_uses = "The log and table formats of storage engines."
 know_first = "This is also step 1 of the key-value store capstone, and its statement says so"
 cookbook = [
-    { level = "similar", page = "mini-kv-store-code", note = "The Cookbook store's record and frame code. It shows the method; it accepts some records this step refuses.", source = "examples/capstones/mini_kv_store.rs", hidden = true },
+    { level = "similar", page = "mini-kv-store-code", note = "The Cookbook store's record and frame code. It shows the method; it accepts some records this step refuses.", source = "crates/cb-mini-kv-store/src/wal.rs", hidden = true },
 ]
 
 [[part]]

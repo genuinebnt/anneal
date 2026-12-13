@@ -1,0 +1,18 @@
+[package]
+name = "cb-ssa-register-allocation"
+version = "0.1.0"
+edition = "2024"
+description = "A mini compiler back end: CFG, dominators, SSA, optimisations, out-of-SSA, liveness, graph-colouring and linear-scan register allocation, checked by running every stage (std only)."
+publish = false
+
+[lib]
+name = "ssa_register_allocation"
+
+# This crate was split from the single example file examples/compilers_runtimes/ssa_register_allocation.rs. The
+# cookbook's tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and
+# the page's address stay the same.
+[package.metadata.cookbook]
+example = "ssa_register_allocation"
+chapter = "compilers_runtimes"
+# The demo the binary prints first sits outside src/checks/, so ./study.sh --blank keeps it.
+study_keep = ["src/demo.rs"]

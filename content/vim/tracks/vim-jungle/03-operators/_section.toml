@@ -1,0 +1,3 @@
+id = "03"
+title = 'Operators'
+summary = 'Delete, change, yank and put with motions, counts and to the end of the line.'

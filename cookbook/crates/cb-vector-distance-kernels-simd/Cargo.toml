@@ -1,0 +1,18 @@
+[package]
+name = "cb-vector-distance-kernels-simd"
+version = "0.1.0"
+edition = "2024"
+description = "Distance kernels for vector search: scalar, multi-accumulator, autovectorised, AVX2/FMA and NEON, f16/bf16/i8 storage, batch layouts and early abandon, checked against f64 oracles (std only)."
+publish = false
+
+[lib]
+name = "vector_distance_kernels_simd"
+
+# This crate was split from the single example file examples/search_vectors/vector_distance_kernels_simd.rs. The
+# cookbook's tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and
+# the page's address stay the same.
+[package.metadata.cookbook]
+example = "vector_distance_kernels_simd"
+chapter = "search_vectors"
+# ./study.sh --blank keeps this file: the binary prints its benchmark table after the checks
+study_keep = ["src/bench.rs"]

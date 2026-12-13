@@ -1,0 +1,13 @@
+[package]
+name = "cb-timeseries-tag-index"
+version = "0.1.0"
+edition = "2024"
+description = "The inverted index of a time-series database: series identity from a label set, postings lists per label value, galloping intersection and union, delta-varint compressed postings with skip pointers, label matchers with Prometheus semantics for missing labels (equal, not equal, regex), an in-memory head and immutable segments with time pruning and retention, and the cardinality arithmetic that decides whether such a system survives (std only)."
+publish = false
+
+[lib]
+name = "timeseries_tag_index"
+
+[package.metadata.cookbook]
+example = "timeseries_tag_index"
+chapter = "database"

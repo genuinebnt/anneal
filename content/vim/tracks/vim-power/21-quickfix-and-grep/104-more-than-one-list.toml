@@ -1,0 +1,298 @@
+id = "vim-power/104"
+title = "More than one list"
+kind = "learn"
+new_keys = [":colder", ":cnewer", ":lvimgrep /pat/ **/*.rs", "]l", "[l", ":cbuffer"]
+guided = 2
+why = """
+Each new search keeps the one before it: `:colder` goes back to the previous list and `:cnewer` forward again, each at the match you left. `:lvimgrep` fills a location list that belongs to the current window only, so the quickfix list stays as it is; `]l` and `[l` step through it. `:cbuffer` turns the lines of the current buffer, such as compiler messages in `file:line:col: message` form, into a quickfix list.
+"""
+
+[[rep]]
+goal = "List every `TODO` in the Rust sources, then every `FIXME`. Go back to the `TODO` results and move to the next one. Add `// check` at the end of the line you land on."
+start = """
+mod a;
+mod b;
+mod c;
+
+fn main() {
+    a::a();
+    b::b();
+    c::c();
+}
+"""
+cursor = [1, 1]
+file = "src/main.rs"
+end_file = "src/c.rs"
+par = ': "vimgrep /TODO/ **/*.rs" <CR> : "vimgrep /FIXME/ **/*.rs" <CR> : "colder" <CR> ]q A " // check" <Esc>'
+
+[rep.files]
+"src/a.rs" = """
+pub fn a() {
+    // TODO: batch these
+    let x = fetch(1);
+    // FIXME: panics on empty
+    let y = x.unwrap();
+}
+"""
+"src/b.rs" = """
+pub fn b() {
+    // FIXME: wrong unit
+    let z = 5;
+    // HACK: remove with v2
+}
+"""
+"src/c.rs" = """
+pub fn c() {
+    // TODO: cache
+    // HACK: skip locking
+}
+"""
+
+[rep.expect_files]
+"src/c.rs" = """
+pub fn c() {
+    // TODO: cache // check
+    // HACK: skip locking
+}
+"""
+
+[[rep]]
+goal = "You searched for `TODO`, then `FIXME`, then `HACK`. Go back to the `TODO` results and move to the last one. Add `// check` at the end of the line you land on."
+start = """
+mod a;
+mod b;
+mod c;
+
+fn main() {
+    a::a();
+    b::b();
+    c::c();
+}
+"""
+cursor = [1, 1]
+file = "src/main.rs"
+windows = ["vimgrep /TODO/ **/*.rs", "vimgrep /FIXME/ **/*.rs", "vimgrep /HACK/ **/*.rs"]
+end_file = "src/c.rs"
+par = ': "colder" <CR> : "colder" <CR> ]Q A " // check" <Esc>'
+
+[rep.files]
+"src/a.rs" = """
+pub fn a() {
+    // TODO: batch these
+    let x = fetch(1);
+    // FIXME: panics on empty
+    let y = x.unwrap();
+}
+"""
+"src/b.rs" = """
+pub fn b() {
+    // FIXME: wrong unit
+    let z = 5;
+    // HACK: remove with v2
+}
+"""
+"src/c.rs" = """
+pub fn c() {
+    // TODO: cache
+    // HACK: skip locking
+}
+"""
+
+[rep.expect_files]
+"src/c.rs" = """
+pub fn c() {
+    // TODO: cache // check
+    // HACK: skip locking
+}
+"""
+
+[[rep]]
+goal = "Go back to the `FIXME` results, step to the second match, then return to the newest results (`HACK`) and go to its second match. Add `// check` at the end of the line you land on."
+start = """
+mod a;
+mod b;
+mod c;
+
+fn main() {
+    a::a();
+    b::b();
+    c::c();
+}
+"""
+cursor = [1, 1]
+file = "src/main.rs"
+windows = ["vimgrep /FIXME/ **/*.rs", "vimgrep /HACK/ **/*.rs"]
+end_file = "src/c.rs"
+par = ': "colder" <CR> ]q : "cnewer" <CR> ]q A " // check" <Esc>'
+
+[rep.files]
+"src/a.rs" = """
+pub fn a() {
+    // TODO: batch these
+    let x = fetch(1);
+    // FIXME: panics on empty
+    let y = x.unwrap();
+}
+"""
+"src/b.rs" = """
+pub fn b() {
+    // FIXME: wrong unit
+    let z = 5;
+    // HACK: remove with v2
+}
+"""
+"src/c.rs" = """
+pub fn c() {
+    // TODO: cache
+    // HACK: skip locking
+}
+"""
+
+[rep.expect_files]
+"src/c.rs" = """
+pub fn c() {
+    // TODO: cache
+    // HACK: skip locking // check
+}
+"""
+
+[[rep]]
+goal = "The quickfix list holds the `TODO` matches. List the `FIXME` matches for this window only and step to its second match. Then step the quickfix list to its second match. Add `// check` at the end of the line you land on."
+start = """
+mod a;
+mod b;
+mod c;
+
+fn main() {
+    a::a();
+    b::b();
+    c::c();
+}
+"""
+cursor = [1, 1]
+file = "src/main.rs"
+windows = ["vimgrep /TODO/ **/*.rs"]
+end_file = "src/c.rs"
+par = ': "lvimgrep /FIXME/ **/*.rs" <CR> ]l ]q A " // check" <Esc>'
+
+[rep.files]
+"src/a.rs" = """
+pub fn a() {
+    // TODO: batch these
+    let x = fetch(1);
+    // FIXME: panics on empty
+    let y = x.unwrap();
+}
+"""
+"src/b.rs" = """
+pub fn b() {
+    // FIXME: wrong unit
+    let z = 5;
+    // HACK: remove with v2
+}
+"""
+"src/c.rs" = """
+pub fn c() {
+    // TODO: cache
+    // HACK: skip locking
+}
+"""
+
+[rep.expect_files]
+"src/c.rs" = """
+pub fn c() {
+    // TODO: cache // check
+    // HACK: skip locking
+}
+"""
+
+[[rep]]
+goal = "Make a list from the compiler messages in this buffer and go to the second message. Add `// check` at the end of the line you land on."
+start = """
+   Compiling widget v0.4.2
+src/a.rs:5:9: warning: unused variable: `y`
+src/b.rs:3:9: error[E0384]: cannot assign twice to variable `z`
+
+src/c.rs:2:5: warning: unused import: `std::fs`
+"""
+cursor = [1, 1]
+file = "check.txt"
+end_file = "src/b.rs"
+par = ': "cbuffer" <CR> ]q A " // check" <Esc>'
+
+[rep.files]
+"src/a.rs" = """
+use std::io;
+use std::fs;
+
+pub fn a() {
+    let y = 1;
+}
+"""
+"src/b.rs" = """
+pub fn b() {
+    // FIXME: wrong unit
+    let z = 5;
+    // HACK: remove with v2
+}
+"""
+"src/c.rs" = """
+pub fn c() {
+    // TODO: cache
+    // HACK: skip locking
+}
+"""
+
+[rep.expect_files]
+"src/b.rs" = """
+pub fn b() {
+    // FIXME: wrong unit
+    let z = 5; // check
+    // HACK: remove with v2
+}
+"""
+
+[[rep]]
+goal = "Make a list from the compiler messages in this buffer and go to the last one. Add `// check` at the end of the line you land on."
+start = """
+   Compiling widget v0.4.2
+src/a.rs:5:9: warning: unused variable: `y`
+src/b.rs:3:9: error[E0384]: cannot assign twice to variable `z`
+
+src/c.rs:2:5: warning: unused import: `std::fs`
+"""
+cursor = [1, 1]
+file = "check.txt"
+end_file = "src/c.rs"
+par = ': "cbuffer" <CR> ]Q A " // check" <Esc>'
+
+[rep.files]
+"src/a.rs" = """
+use std::io;
+use std::fs;
+
+pub fn a() {
+    let y = 1;
+}
+"""
+"src/b.rs" = """
+pub fn b() {
+    // FIXME: wrong unit
+    let z = 5;
+    // HACK: remove with v2
+}
+"""
+"src/c.rs" = """
+pub fn c() {
+    // TODO: cache
+    // HACK: skip locking
+}
+"""
+
+[rep.expect_files]
+"src/c.rs" = """
+pub fn c() {
+    // TODO: cache // check
+    // HACK: skip locking
+}
+"""

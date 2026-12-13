@@ -1,0 +1,113 @@
+title = "Tuning an LSM tree"
+module = "Databases"
+module_order = 8
+chapter = "Performance engineering for databases"
+chapter_order = 11
+order = 551
+kind = "lesson"
+level = "advanced"
+code = ["crates/cb-dbperf-lsm-tuning/src/lib.rs", "crates/cb-dbperf-lsm-tuning/src/main.rs", "crates/cb-dbperf-lsm-tuning/README.md", "crates/cb-dbperf-lsm-tuning/Cargo.toml", "crates/cb-dbperf-lsm-tuning/src/bloom.rs", "crates/cb-dbperf-lsm-tuning/src/lsm.rs", "crates/cb-dbperf-lsm-tuning/src/memtable.rs"]
+lede = "Filter bits, block size, leveled against tiered, a value log, and compaction stalls, each measured on one small LSM tree whose every cost is a counter."
+summary = """
+Ten Bloom bits per key cut the blocks read for an absent key from four to 0.02. Tiered compaction wrote half as much as leveled and read more runs. Value separation cut write amplification from 13 to 1. Spreading compaction over puts did not remove the worst pause.
+"""
+
+[[sections]]
+heading = "What is being tuned?"
+body = """
+An LSM tree buffers writes in a memtable, flushes it to a sorted run, and merges runs in the background. Every knob moves cost between writes, reads and space, and no setting wins on all three.
+
+The crate is a small tree in memory. Each knob is a parameter: filter bits per key, block size, memtable, compaction policy, value-log threshold, and inline or incremental compaction. Counters record blocks and bytes read, bytes written and stalls.
+
+Tables are in memory, so reads are counted and the nanoseconds are CPU only. The counters repeat exactly. The timings moved by 10 to 40 percent between runs. All 36 configurations match a `BTreeMap` for every key, during and after compaction.
+"""
+
+[[sections]]
+heading = "How many filter bits?"
+body = """
+One million keys of 64 bytes in four tiered runs. An absent key must check every run unless a filter says no.
+
+| Bits per key | Filter MiB | Blocks read, absent | ns, absent |
+| --- | --- | --- | --- |
+| 0 | 0 | 4.00 | 1,017 |
+| 2 | 0.32 | 1.45 | 669 |
+| 5 | 0.80 | 0.30 | 324 |
+| 10 | 1.60 | 0.02 | 224 |
+| 16 | 2.56 | 0.00 | 221 |
+
+Ten bits cut the block reads by 200 times, and sixteen added nothing. The measured false positives matched the theory: 0.023 a lookup against about 0.03. The filter pays most when there are many runs and many lookups for keys that are not there, so tiered trees need it more.
+"""
+
+[[sections]]
+heading = "How big should a block be?"
+body = """
+A lookup reads one block, so a bigger block means more bytes per get and a smaller index.
+
+| Block | Index KiB | Bytes read per get |
+| --- | --- | --- |
+| 512 B | 973 | 397 |
+| 4 KiB | 122 | 3,173 |
+| 64 KiB | 8 | 50,748 |
+
+The index fell 120 times and the bytes per get rose 128 times. In memory the CPU time barely moved, 690 to 920 ns, so this run cannot name the best block size. It depends on the device: its latency favours big blocks, and its bandwidth and the cache hit rate favour small ones. Measure it on the target device before choosing.
+"""
+
+[[sections]]
+heading = "Leveled or tiered?"
+body = """
+Two million puts over one million keys:
+
+| Policy | Write amp | Space amp | Runs | ns, absent |
+| --- | --- | --- | --- | --- |
+| Leveled, T 4 | 4.05 | 1.22 | 2 | 228 |
+| Leveled, T 10 | 5.94 | 1.44 | 2 | 248 |
+| Tiered, T 4 | 2.11 | 1.67 | 5 | 360 |
+| Tiered, T 10 | 1.44 | 1.82 | 11 | 487 |
+
+Leveled keeps one run per level, so reads are cheap and each entry is rewritten many times. Tiered lets runs pile up, so writes are cheap and reads must check more runs. Tiered 4 wrote half as much as leveled 4 and read 5 runs against 2.
+
+The write amplification counters are exact, so those columns are the reliable ones. A write-heavy workload picks tiered, a read-heavy one leveled, and the filter bits decide how much the extra runs cost.
+"""
+
+[[sections]]
+heading = "Does spreading compaction fix stalls?"
+body = """
+Inline compaction runs a whole merge inside one put. The alternative advances the merge by a few entries per put. Put latency in microseconds:
+
+| Compaction | p99 | p99.99 | Max |
+| --- | --- | --- | --- |
+| Inline | 0.33 | 78 | 193,306 |
+| 16 entries per put | 2.56 | 737 | 151,994 |
+| 256 per put | 18.94 | 557 | 42,440 |
+| 1024 per put | 0.46 | 508 | 40,959 |
+
+It did not remove the worst case. The p99 and p99.99 got worse, and the maximum fell from 193 ms to about 41 ms but stayed there. The cause of that floor was not measured. Freeing the large replaced tables when a job installs is the first suspect.
+
+Slicing trades one rare long pause for many short ones. The slice size sets where the p99 lands. Memtable size and the stall rule matter as much.
+"""
+
+[[sections]]
+heading = "When does a value log pay?"
+body = """
+Compaction rewrites every value many times. A value log stores large values once, and the tree keeps a 12-byte pointer to each.
+
+| Value size | Total write amp, inline | With a value log | Tree MiB, inline | With a log |
+| --- | --- | --- | --- | --- |
+| 128 B | 6.62 | 1.12 | 22.5 | 1.9 |
+| 1 KiB | 13.18 | 1.02 | 102 | 1.9 |
+| 4 KiB | 13.98 | 1.00 | 430 | 1.9 |
+
+Write amplification fell by 6 to 14 times, and the larger the value the more it saved. A lookup now reads a pointer and then the value, so on a device it costs one more I/O.
+
+There is no garbage collection of the log here, so overwritten values are never reclaimed. Space cost is not measured, and would grow with updates.
+"""
+
+[[sources]]
+title = "WiscKey: Separating Keys from Values in SSD-conscious Storage"
+url = "https://www.usenix.org/conference/fast16/technical-sessions/presentation/lu"
+note = "Found by search; not opened from the environment that wrote this page. The value-log idea."
+
+[[sources]]
+title = "Monkey: Optimal Navigable Key-Value Store"
+url = "https://nivdayan.github.io/monkeykeyvaluestore.pdf"
+note = "Found by search; not opened from the environment that wrote this page. Per-level filter allocation, not built here."

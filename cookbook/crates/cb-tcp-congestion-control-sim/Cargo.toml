@@ -1,0 +1,16 @@
+[package]
+name = "cb-tcp-congestion-control-sim"
+version = "0.1.0"
+edition = "2024"
+description = "A deterministic packet-level simulator of TCP congestion control (Reno, NewReno with SACK, CUBIC, simplified BBR) over a drop-tail bottleneck: slow start, the AIMD sawtooth, bufferbloat, fairness and Mathis' law, each asserted (std only)."
+publish = false
+
+[lib]
+name = "tcp_congestion_control_sim"
+
+# This crate was split from the single example file examples/networking/tcp_congestion_control_sim.rs. The cookbook's
+# tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's
+# address stay the same.
+[package.metadata.cookbook]
+example = "tcp_congestion_control_sim"
+chapter = "networking"

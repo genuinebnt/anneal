@@ -1,0 +1,57 @@
+id = "vim-basics/03"
+title = "Word by word"
+kind = "learn"
+new_keys = ["w", "b", "e"]
+guided = 3
+why = """
+`w` jumps to the start of the next word, `b` back to the start of this or the previous one, `e` to the end of
+this or the next one. A word is a run of letters, digits and underscores, or a run of other punctuation, so
+`items.len()` is four words: `items`, `.`, `len`, `()`. (`ge` goes back to the end of a word; it is rarely
+the shortest way, so it is not drilled here.)
+"""
+
+[[rep]]
+goal = "Onto `items`."
+start = "let total_count = items.len();\n"
+cursor = [1, 1]
+target = [1, 19]
+par = "w w w"
+
+[[rep]]
+goal = "Onto the last letter of `total_count`."
+start = "let total_count = items.len();\n"
+cursor = [1, 1]
+target = [1, 15]
+par = "e e"
+
+[[rep]]
+goal = "Back to the start of `items`."
+start = "let total_count = items.len();\n"
+cursor = [1, 25]
+target = [1, 19]
+par = "b b"
+
+[[rep]]
+goal = "Onto `radius`."
+start = "def area(radius, pi=3.14):\n"
+cursor = [1, 1]
+target = [1, 10]
+par = "w w w"
+
+[[rep]]
+goal = "Onto the end of `radius`."
+start = "def area(radius, pi=3.14):\n"
+cursor = [1, 10]
+target = [1, 15]
+par = "e"
+
+[[rep]]
+goal = "Onto `run` on the next line: `w` crosses lines."
+start = """
+fn main() {
+    run();
+}
+"""
+cursor = [1, 11]
+target = [2, 5]
+par = "w"

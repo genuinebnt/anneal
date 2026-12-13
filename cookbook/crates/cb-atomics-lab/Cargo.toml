@@ -1,0 +1,12 @@
+[package]
+name = "cb-atomics-lab"
+version = "0.1.0"
+edition = "2021"
+description = "Atomics measured and built: litmus tests for memory ordering, the cost of each ordering and of contention, a futex mutex and condvar, a tagged stack that survives ABA, a seqlock and an SPSC ring, with the x86-64 and AArch64 assembly of each ordering."
+publish = false
+
+[lib]
+name = "atomics_lab"
+
+[dependencies]
+cb-perf-measure = { path = "../cb-perf-measure" }

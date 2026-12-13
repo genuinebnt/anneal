@@ -1,0 +1,16 @@
+[package]
+name = "cb-bw-tree-latch-free"
+version = "0.1.0"
+edition = "2024"
+description = "A Bw-tree style latch-free B+tree: a mapping table, immutable delta chains installed by CAS, consolidation, two-step splits with help-along, and epoch reclamation (std only)."
+publish = false
+
+[lib]
+name = "bw_tree_latch_free"
+
+# This crate was split from the single example file examples/data_structures/bw_tree_latch_free.rs. The cookbook's tools
+# (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's address
+# stay the same.
+[package.metadata.cookbook]
+example = "bw_tree_latch_free"
+chapter = "data_structures"

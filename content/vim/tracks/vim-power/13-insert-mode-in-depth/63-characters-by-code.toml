@@ -1,0 +1,96 @@
+id = "vim-power/63"
+title = "Characters by code"
+kind = "learn"
+new_keys = ["Ctrl-v u", "Ctrl-v x", "Ctrl-v {code}"]
+guided = 2
+why = """
+`Ctrl-v` inserts the next thing you type literally, and a number after it is a character code: `Ctrl-v u2014` is the character U+2014 (four hex digits), `Ctrl-v xd7` takes two hex digits, `Ctrl-v 169` three decimal digits. It ends by itself after the last digit, so you can keep typing. Use it for any symbol you have the code of, such as box-drawing characters, and it works after `r` and `c` too.
+"""
+
+[[rep]]
+goal = "Draw the tree: `\u251c\u2500\u2500 ` before the first two files and `\u2514\u2500\u2500 ` before the last."
+start = """
+anneal
+cli.rs
+config.rs
+runner.rs
+"""
+cursor = [1, 1]
+expect = """
+anneal
+├── cli.rs
+├── config.rs
+└── runner.rs
+"""
+par = 'j I <C-v> "u251c" <C-v> "u2500" <C-v> "u2500" " " <Esc> j . j I <C-v> "u2514" <C-v> "u2500" <C-v> "u2500" " " <Esc>'
+
+[[rep]]
+goal = "Use a real em dash, `\u2014`, in place of each ` - ` in the text."
+start = """
+The runner is sandboxed - nothing leaves the container.
+It has no network - and no clock.
+"""
+cursor = [1, 25]
+expect = """
+The runner is sandboxed — nothing leaves the container.
+It has no network — and no clock.
+"""
+par = 'r<C-v> "u2014" j 0 f- .'
+
+[[rep]]
+goal = "Make the three features bullet points with `\u2022` instead of `-`."
+start = """
+Features
+- offline reports
+- keyboard first
+- no accounts
+"""
+cursor = [2, 1]
+expect = """
+Features
+• offline reports
+• keyboard first
+• no accounts
+"""
+par = 'r<C-v> "u2022" j .  j .'
+
+[[rep]]
+goal = "Tick every box with `\u2713` instead of the space inside the brackets."
+start = """
+- [ ] unit tests
+- [ ] lint
+- [ ] docs build
+"""
+cursor = [1, 1]
+expect = """
+- [✓] unit tests
+- [✓] lint
+- [✓] docs build
+"""
+par = 'f[ l r<C-v> "u2713" j . j .'
+
+[[rep]]
+goal = "Replace `(c)` with `\u00a9` and keep the rest of the line."
+start = """
+Copyright (c) 2026 Anneal Labs
+All rights reserved.
+"""
+cursor = [1, 11]
+expect = """
+Copyright © 2026 Anneal Labs
+All rights reserved.
+"""
+par = 'cf) <C-v> "169" <Esc>'
+
+[[rep]]
+goal = "Write the sizes with a multiplication sign, `\u00d7`, instead of the `x`."
+start = """
+icon: 16x16
+banner: 640x80
+"""
+cursor = [1, 1]
+expect = """
+icon: 16×16
+banner: 640×80
+"""
+par = 'fx r<C-v> "xd7" j 0 fx .'

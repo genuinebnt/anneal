@@ -3,7 +3,7 @@ module = "Crates and tooling"
 module_order = 3
 chapter = "Multi-file projects"
 chapter_order = 3
-order = 138
+order = 142
 kind = "project"
 lede = "crate-type = [\"rlib\", \"cdylib\", \"staticlib\"] produces libcb_cdylib_c_abi.{dylib,so} (dynamic) and .a (static). include/cb_c_abi.h is hand-written; tests/c/client.c is a C program that tests/c_client.rs compiles with cc, links both ways, runs, and checks stdout and exit code."
 code = ["crates/cb-cdylib-c-abi/src/lib.rs", "crates/cb-cdylib-c-abi/README.md", "crates/cb-cdylib-c-abi/Cargo.toml", "crates/cb-cdylib-c-abi/include/cb_c_abi.h", "crates/cb-cdylib-c-abi/tests/c/client.c", "crates/cb-cdylib-c-abi/tests/c_client.rs"]

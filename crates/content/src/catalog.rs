@@ -25,6 +25,8 @@ pub struct Catalog {
     pub cookbook: crate::cookbook::Cookbook,
     /// Ordered paths through the problems that end in a capstone (`content/series`, docs/SERIES.md).
     pub series: Vec<crate::series::Series>,
+    /// The Vim tutor: tracks of lessons and practice levels (`content/vim`).
+    pub vim: crate::vim::VimCatalog,
 }
 
 #[derive(Debug)]
@@ -130,11 +132,12 @@ impl Catalog {
             .collect();
         crate::lesson::resolve_spoils(root, &mut cookbook, &titles, &mut issues);
         crate::lesson::check_links(root, &cookbook, &tracks, &practice_tracks, &series, &mut issues);
+        let vim = crate::vim::load(root, &mut issues);
         for id in tracks.iter().flat_map(|t| &t.problems).map(|p| &p.id).filter(|id| retired.contains(*id)) {
             issues.push(Issue { path: root.join("retired.txt"), message: format!("{id} is retired but also a current problem") });
         }
         Ok(Loaded {
-            catalog: Catalog { tracks, dsa, practice_tracks, retired, sd, cookbook, series },
+            catalog: Catalog { tracks, dsa, practice_tracks, retired, sd, cookbook, series, vim },
             issues,
         })
     }

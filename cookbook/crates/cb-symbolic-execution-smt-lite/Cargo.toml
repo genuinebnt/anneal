@@ -1,0 +1,16 @@
+[package]
+name = "cb-symbolic-execution-smt-lite"
+version = "0.1.0"
+edition = "2024"
+description = "Symbolic and concolic execution of a tiny imperative language with a DPLL(T)-lite solver (boolean core + bounded linear-integer theory), state merging, bug finding and bounded proofs (std only)."
+publish = false
+
+[lib]
+name = "symbolic_execution_smt_lite"
+
+# This crate was split from the single example file examples/compilers_runtimes/symbolic_execution_smt_lite.rs. The
+# cookbook's tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the
+# page's address stay the same.
+[package.metadata.cookbook]
+example = "symbolic_execution_smt_lite"
+chapter = "compilers_runtimes"

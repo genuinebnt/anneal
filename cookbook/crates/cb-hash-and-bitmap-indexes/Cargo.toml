@@ -1,0 +1,16 @@
+[package]
+name = "cb-hash-and-bitmap-indexes"
+version = "0.1.0"
+edition = "2024"
+description = "Disk-style hash indexes (extendible, linear) and WAH-compressed bitmap indexes (equality and range encoded), each checked against a plain oracle (std only)."
+publish = false
+
+[lib]
+name = "hash_and_bitmap_indexes"
+
+# This crate was split from the single example file examples/database/hash_and_bitmap_indexes.rs. The cookbook's tools
+# (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's address
+# stay the same.
+[package.metadata.cookbook]
+example = "hash_and_bitmap_indexes"
+chapter = "database"

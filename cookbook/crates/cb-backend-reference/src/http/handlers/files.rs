@@ -4,7 +4,7 @@
 //! writer while we count, hash and sniff. The object is written BEFORE the database row, so a row never
 //! points at a missing object; if the transaction fails we delete the object. A crash in between leaves
 //! an orphan object, which production systems sweep with a periodic job or bucket lifecycle rule.
-//! Recipe: `examples/web/multipart_forms_uploads.rs`.
+//! Recipe: `crates/cb-multipart-forms-uploads/src/multipart.rs`.
 
 use axum::Json;
 use axum::extract::multipart::{Field, Multipart, MultipartError, MultipartRejection};

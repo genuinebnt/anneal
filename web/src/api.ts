@@ -262,6 +262,8 @@ export interface EditorSettings {
   live_clippy: boolean;
   /** rustfmt after a 1.5 s pause in typing, not only on ⌘S / ⇧⌥F. */
   format_on_pause: boolean;
+  /** Line height as a multiple of the font size (1.55 before it was a setting). */
+  line_height: number;
 }
 
 export type Accent = "red" | "teal" | "orange" | "blue" | "purple" | "yellow" | "copper" | "rose" | "sky" | "custom";
@@ -297,6 +299,7 @@ export interface SrsSettings {
 export interface Settings {
   editor: EditorSettings;
   appearance: AppearanceSettings;
+  vim: VimSettings;
   srs: SrsSettings;
   accents: Accent[];
   font_families: string[];
@@ -1049,7 +1052,79 @@ export interface CbConnection { kind: "before" | "practise" | "returns" | "proje
 export interface CbNear { id: string; title: string; chapter: string }
 export interface CbPageView { page: CbPage; previous: CbNear | null; next: CbNear | null; linked_from: CbRow[] }
 
+// ---- the Vim tutor (crates/api/src/vim.rs, content/vim) ----
+export interface VimSettings {
+    /** null: the editor's size plus 3. */
+    drill_size: number | null;
+    relative_numbers: boolean;
+    keyboard: "learning" | "always" | "never";
+    finger_guide: boolean;
+    sound: "off" | "quiet" | "loud";
+    haptics: boolean;
+    habits_lessons: "coach" | "strict";
+    habits_practice: "coach" | "strict";
+    block_arrows: boolean;
+    block_mouse: boolean;
+    limit_repeats: boolean;
+    slow_hints: boolean;
+}
+export type VimState = "done" | "open" | "locked";
+export interface VimBest { runs: number; completed: boolean; stars: number | null; keys: number | null; par: number | null; ms: number | null }
+export interface VimLessonRow {
+    id: string; n: string; title: string; kind: string; new_keys: string[]; phase: string | null; drills: string[]; stars_on: boolean; reps: number; browser_reps: number; ghost_per_key: number;
+    state: VimState; why: string | null; best: VimBest | null; rep_stars: (number | null)[];
+}
+export interface VimSectionRow { id: string; title: string; summary: string; lessons: VimLessonRow[] }
+export interface VimTrackRow {
+    id: string; title: string; kind: string; summary: string; engine: string; published: boolean; practice_for: string | null; lessons: number; exercises: number; done: number; stars: number; stars_max: number;
+    next: { id: string; n: string; title: string; new_keys: string[] } | null; sections: VimSectionRow[];
+}
+export interface VimOverview {
+    tracks: VimTrackRow[];
+    today: { due_keys: number };
+    totals: { reps: number; rpm: number | null; pause_ms: number | null };
+    profile: { name: string; leader: string; leader_keys: number } | null;
+    /** The best speed test so far. */
+    speed: { minutes: number; edits: number } | null;
+}
+/** A rep's set-up on files, marks and windows (content/vim/README.md, "Files, marks and windows"). */
+export interface VimRepFixtures { file: string; files?: Record<string, string>; alternate?: string; marks?: Record<string, [number, number] | [string, number, number]>; windows?: string[] }
+/** What a rep checks at the end besides its text or cursor. */
+export interface VimRepChecks { expect_files?: Record<string, string>; end_file?: string; end_alternate?: string; layout?: unknown; end_window?: number; tabs?: number; top_line?: number; equal?: boolean }
+export interface VimRep { id: string; goal: string; file: string | null; drill: string | null; source: string | null; shares: [string, number][]; start: string; cursor: [number, number]; expect: string | null; target: [number, number] | null; par: string; verify: boolean; stars: boolean; keys: string[]; fixtures: VimRepFixtures | null; checks: VimRepChecks | null; screen: boolean; wide: boolean }
+export interface VimLesson { id: string; n: string; title: string; kind: string; new_keys: string[]; guided: number; why: string; config_note: string | null; stars_on: boolean; phase: string | null; requires: string[]; drills: string[]; ghost_pause: number; ghost_per_key: number; reps: VimRep[] }
+export interface VimLessonView { track: { id: string; title: string; kind: string }; section: { id: string; title: string }; lesson: VimLesson; state: VimState; why: string | null; best: VimBest | null; rep_stars: (number | null)[]; next: VimLessonRow | null; counts_learned: boolean }
+/** What a drill reports about a rep; par, the ghost and stars are the server's to work out. */
+export interface VimRepResult {
+    rep_id: string; run_key: string | null; source: "lesson" | "practice"; done: boolean; skipped: boolean; keys: number; effort: number;
+    ms: number; first_key_ms: number | null; stopped: number; typed: string[];
+}
+export interface VimRunDone { completed: boolean; stars: number | null; keys: number; par: number; ms: number; ghost_ms: number; goal_ms: number; best: VimBest | null; state: VimState; next: VimLessonRow | null }
+export interface VimPracticeRep extends VimRep { lesson: { id: string; n: string; title: string; track: string; section: string; ghost_pause: number; ghost_per_key: number; stars_on: boolean } }
+export interface VimKeyStat { key: string; ema_ms: number; samples: number; misses: number }
+export interface VimPractice { reps: VimPracticeRep[]; keys: VimKeyStat[]; due: { key: string; stage: number; due: string }[]; alpha: number; counts_learned: boolean }
+/** A speed test that ran its full time: reps done, how many at par, keys over par and the mean pause before a first key. */
+export interface VimSpeedTest { minutes: number; day: string; at: string; edits: number; at_par: number; skipped: number; keys_over: number; pause_ms: number | null }
+/** The tests taken, oldest first, and reps never played to draw the next from (`available`: how many there are in all). */
+export interface VimSpeed { tests: VimSpeedTest[]; reps: VimPracticeRep[]; available: number; counts_learned: boolean }
+export interface VimStats {
+    days: { day: string; reps: number; at_par: number; rpm: number | null; pause_ms: number | null }[];
+    streak: { current: number; longest: number };
+    totals: { reps: number; at_par: number; ms: number };
+    lessons: { id: string; n: string; title: string; track: string; stars_on: boolean; best: VimBest | null }[];
+    keys: (VimKeyStat & { stage: number | null; due: string | null })[];
+}
+
 export const api = {
+    vim: () => request<VimOverview>("GET", "/vim"),
+    vimLesson: (id: string) => request<VimLessonView>("GET", `/vim/lessons/${id.split("/").map(encodeURIComponent).join("/")}`),
+    vimRep: (r: VimRepResult) => request<{ id: number; par: number; ghost_ms: number; stars: number | null }>("POST", "/vim/reps", r),
+    vimRun: (r: { run_key: string; lesson_id: string }) => request<VimRunDone>("POST", "/vim/runs", r),
+    vimPractice: () => request<VimPractice>("GET", "/vim/practice"),
+    vimStats: () => request<VimStats>("GET", "/vim/stats"),
+    vimSpeed: () => request<VimSpeed>("GET", "/vim/speed"),
+    vimSpeedDone: (t: { run_key: string; minutes: number }) => request<VimSpeedTest>("POST", "/vim/speed", t),
+    saveVim: (v: VimSettings) => request<VimSettings>("PUT", "/settings/vim", v),
     cookbook: () => request<CbIndex>("GET", "/cookbook"),
     cookbookPage: (id: string) => request<CbPageView>("GET", `/cookbook/pages/${encodeURIComponent(id)}`),
   tracks: () => request<TrackSummary[]>("GET", "/tracks"),

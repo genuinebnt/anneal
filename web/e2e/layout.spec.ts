@@ -154,14 +154,14 @@ test("on a phone the small controls are big enough to press, and the bottom bar 
     await open(page, "/courses/bustub/4a-04", 390);
     expect((await page.locator('[data-jump="task"]').boundingBox())!.height).toBeGreaterThanOrEqual(36);
     await expect(page.locator("h1")).toHaveCount(1);
-    await expect(page.locator(".hd-dock a .hd-aicon")).toHaveCount(5);
-    await expect(page.locator(".hd-dock a")).toHaveText(["DSA", "Rust", "Courses", "Design", "Cookbook", "Progress"]);
+    await expect(page.locator(".hd-dock a .hd-aicon")).toHaveCount(6);
+    await expect(page.locator(".hd-dock a")).toHaveText(["DSA", "Rust", "Courses", "Design", "Cookbook", "Vim", "Progress"]);
     await expect(page.locator(".hd-dock").getByRole("link", { name: "System design" })).toHaveCount(1);
     // every label is one line
     expect(await page.locator(".hd-dock a").evaluateAll((all) => new Set(all.map((a) => { const r = document.createRange(); r.selectNode([...a.childNodes].find((n) => n.nodeType === 3)!); return r.getClientRects().length; })).size)).toBe(1);
     // each area that has a goal says how far along it is, without a tap: a bar under its name, all on one line
     const bars = page.locator(".hd-dock .hd-dbar");
-    await expect(bars).toHaveCount(4);
+    await expect(bars).toHaveCount(5);
     const m = await bars.evaluateAll((all) => all.map((e) => ({ y: Math.round(e.getBoundingClientRect().bottom), w: e.getBoundingClientRect().width, fill: e.firstElementChild!.getBoundingClientRect().width })));
     expect(new Set(m.map((x) => x.y)).size).toBe(1);
     for (const x of m) expect(x.w).toBeGreaterThanOrEqual(24);

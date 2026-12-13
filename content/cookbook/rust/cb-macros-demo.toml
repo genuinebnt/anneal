@@ -3,7 +3,7 @@ module = "Crates and tooling"
 module_order = 3
 chapter = "Multi-file projects"
 chapter_order = 3
-order = 134
+order = 138
 kind = "project"
 lede = "Two crates: cb-macros (the proc-macro = true crate) and cb-macros-demo (a consumer whose tests exercise it). Demonstrates every kind of proc macro:"
 code = ["crates/cb-macros-demo/src/lib.rs", "crates/cb-macros-demo/README.md", "crates/cb-macros-demo/Cargo.toml", "crates/cb-macros-demo/tests/behaviour.rs", "crates/cb-macros-demo/tests/ui.rs", "crates/cb-macros-demo/tests/ui/builder_enum.rs", "crates/cb-macros-demo/tests/ui/builder_tuple.rs", "crates/cb-macros-demo/tests/ui/const_assert_fail.rs", "crates/cb-macros-demo/tests/ui/memoize_method.rs", "crates/cb-macros-demo/tests/ui/timed_args.rs"]

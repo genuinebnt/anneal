@@ -1,0 +1,105 @@
+id = "vim-basics/93"
+title = "Close, only, equalize"
+kind = "learn"
+new_keys = ["Ctrl-w c", "Ctrl-w o", "Ctrl-w ="]
+guided = 3
+why = """
+`Ctrl-w c` closes the window you are in (the file stays open as a buffer), `Ctrl-w o` closes every other
+window so only this one is left, and `Ctrl-w =` makes all windows the same size again after you have resized
+some or the terminal changed. Open a split to look something up, then close it: the split should not outlive
+the question.
+"""
+
+[[rep]]
+goal = "You looked up the struct in the top window: close it with `Ctrl-w c`. Ends: one window, the cursor on line 8, column 9."
+start = """
+pub struct Lesson {
+    pub id: String,
+    pub reps: Vec<Rep>,
+}
+
+impl Lesson {
+    pub fn par_total(&self) -> usize {
+        self.reps.iter().map(|r| r.par_keys).sum()
+    }
+}
+"""
+cursor = [8, 9]
+windows = ["split", "normal! gg"]
+target = [8, 9]
+layout = "leaf"
+par = "<C-w>c"
+
+[[rep]]
+goal = "Four windows are open from a long session: keep only this one with `Ctrl-w o`. Ends: one window, the cursor on line 2, column 5."
+start = """
+fn main() {
+    anneal_api::serve().unwrap();
+}
+"""
+cursor = [2, 5]
+windows = ["split", "vsplit", "split"]
+target = [2, 5]
+layout = "leaf"
+par = "<C-w>o"
+
+[[rep]]
+goal = "The three stacked windows are uneven: even them out with `Ctrl-w =`. Ends: three windows of the same height, the cursor still on line 3, column 3."
+start = """
+# Progress
+
+- Vim Basics: sections 01 to 12 written
+"""
+cursor = [3, 3]
+windows = ["split", "split", "resize 3"]
+target = [3, 3]
+layout = ["col", ["leaf", "leaf", "leaf"]]
+equal = true
+par = "<C-w>="
+
+[[rep]]
+goal = "Three windows side by side; you are in the left one. Close the window on the far right. Ends: two windows side by side, the cursor in the right one of them on line 2, column 5."
+start = """
+def test_parse_port():
+    assert parse_port("8080") == 8080
+"""
+cursor = [2, 5]
+windows = ["vsplit", "vsplit"]
+target = [2, 5]
+layout = ["row", ["leaf", "leaf"]]
+end_window = 2
+par = "<C-w>l <C-w>l <C-w>c"
+
+[[rep]]
+goal = "The top window shows the header row; copy it, close that window, and put the header below the cursor in the window that stays. Ends: one window, the header repeated as line 6."
+start = """
+id,name,email
+1,ada,ada@example.com
+2,linus,linus@example.com
+3,grace,grace@example.com
+4,ken,ken@example.com
+"""
+cursor = [5, 1]
+windows = ["split", "normal! gg"]
+expect = """
+id,name,email
+1,ada,ada@example.com
+2,linus,linus@example.com
+3,grace,grace@example.com
+4,ken,ken@example.com
+id,name,email
+"""
+layout = "leaf"
+par = "yy <C-w>c p"
+
+[[rep]]
+goal = "Two windows side by side, the left one squeezed narrow: make them the same width again. Ends: two windows side by side of the same width, the cursor in the left one on line 1, column 30."
+start = """
+export const routes = ["/", "/rust", "/dsa", "/vim"];
+"""
+cursor = [1, 30]
+windows = ["vsplit", "vertical resize 20"]
+target = [1, 30]
+layout = ["row", ["leaf", "leaf"]]
+equal = true
+par = "<C-w>="

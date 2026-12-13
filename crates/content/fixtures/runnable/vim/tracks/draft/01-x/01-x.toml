@@ -1,0 +1,10 @@
+id = "draft/1"
+title = "Hidden"
+kind = "learn"
+
+[[rep]]
+goal = "g"
+start = "a\n"
+cursor = [1, 1]
+target = [1, 1]
+par = "0"

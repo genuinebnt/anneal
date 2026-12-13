@@ -1,0 +1,87 @@
+id = "vim-power/25"
+title = "Test: numbers"
+kind = "test"
+new_keys = []
+why = """
+Every key from this section, no hints. Three stars or more marks the section as done.
+"""
+
+[[rep]]
+goal = "Move the retry delay up 250 ms; the cursor is on `delay_ms`."
+start = """
+RETRY = {"attempts": 3, "delay_ms": 500}
+"""
+cursor = [1, 26]
+expect = """
+RETRY = {"attempts": 3, "delay_ms": 750}
+"""
+par = '250<C-a>'
+
+[[rep]]
+goal = "The offset goes up 10: it ends positive."
+start = """
+let offset: i32 = -4;
+"""
+cursor = [1, 19]
+expect = """
+let offset: i32 = 6;
+"""
+par = '10<C-a>'
+
+[[rep]]
+goal = "Next flag value."
+start = """
+const FLAGS: u8 = 0x1f;
+"""
+cursor = [1, 19]
+expect = """
+const FLAGS: u8 = 0x20;
+"""
+par = '<C-a>'
+
+[[rep]]
+goal = "Bump the patch version."
+start = """
+version = "0.9.9"
+"""
+cursor = [1, 12]
+expect = """
+version = "0.9.10"
+"""
+par = '2f. <C-a>'
+
+[[rep]]
+goal = "Move the day one later."
+start = """
+Released: 2026-03-09
+"""
+cursor = [1, 19]
+expect = """
+Released: 2026-03-10
+"""
+par = 'viw <C-a>'
+
+[[rep]]
+goal = "Number the rows 1 to 4."
+start = """
+- id: 0
+  name: ada
+- id: 0
+  name: bob
+- id: 0
+  name: cyd
+- id: 0
+  name: dee
+"""
+cursor = [1, 7]
+expect = """
+- id: 1
+  name: ada
+- id: 2
+  name: bob
+- id: 3
+  name: cyd
+- id: 4
+  name: dee
+"""
+par = 'V G g<C-a>'

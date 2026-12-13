@@ -1,0 +1,62 @@
+title = "Implementing std traits: keys and ordering"
+module = "Rust language"
+module_order = 1
+chapter = "Types, traits and generics"
+chapter_order = 2
+order = 16
+kind = "recipe"
+lede = "Keys whose `Eq` and `Hash` agree, `Borrow` and `AsRef` for cheap lookups, and a total order for floats."
+level = "intermediate"
+code = ["examples/language/implementing_std_traits_keys_and_ordering.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+<ul class="cb-g-uses"><li>map and set keys</li><li>newtypes</li><li>sorted data</li><li>anything you put in a <code>HashMap</code> or <code>BTreeMap</code> or sort</li></ul>
+"""
+
+[[sections]]
+heading = "What it is"
+body = """
+part 2 of the std traits tour. Keys: a case-insensitive key whose `Eq` and `Hash` agree, a broken one whose `Hash` disagrees with `Eq` (a map then loses equal keys), and `Borrow` and `AsRef` for cheap lookups and views. Ordering: why `f64` is not `Ord`, and a total-order wrapper that sorts NaN and -0 the same way every time.
+"""
+
+[[sections]]
+heading = "Why it matters"
+body = """
+`HashMap`, `HashSet`, `BTreeMap`, `sort` and `binary_search` trust these laws. Break one and you get wrong answers, not compile errors.
+"""
+
+[[sections]]
+heading = "How it works"
+body = """
+every section prints a line and asserts the law, including seeded random tests (xorshift, no deps).
+"""
+
+[[sections]]
+heading = "The whole tour"
+body = """
+The tour of the std traits has five parts. Each one runs on its own:
+
+- Part 1: [collections, Index, Send and Sync, and the checklist](/cookbook/p/implementing-std-traits)
+- Part 2: this page (keys and ordering)
+- Part 3: [formatting and conversions](/cookbook/p/implementing-std-traits-formatting-and-conversions)
+- Part 4: [lifecycle and iterators](/cookbook/p/implementing-std-traits-lifecycle-and-iterators)
+- Part 5: [operators and I/O](/cookbook/p/implementing-std-traits-operators-and-io)
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>case-insensitive map keys (HTTP headers, identifiers)</li><li>looking up <code>String</code> keys with a <code>&amp;str</code></li><li>sorting floats and using them as keys</li></ul>
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+std::borrow::Borrow <https://doc.rust-lang.org/std/borrow/trait.Borrow.html> (the Hash/Eq contract)
+"""
+
+[[sources]]
+title = "doc.rust-lang.org/std/borrow/trait.Borrow.html"
+url = "https://doc.rust-lang.org/std/borrow/trait.Borrow.html"

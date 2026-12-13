@@ -1,0 +1,91 @@
+id = "vim-basics/72"
+title = "Test: registers and macros"
+kind = "test"
+new_keys = []
+why = "Every key from this section, no hints. Three stars or more marks the section as done."
+
+[[rep]]
+goal = "Turn each `.unwrap()` into `.context(\"key\")?` with the key from the same line, except the one under the comment."
+start = """
+let a = cfg.get("timeout").unwrap();
+let b = cfg.get("retries").unwrap();
+// keep: tests rely on this panic
+let c = cfg.get("region").unwrap();
+let d = cfg.get("zone").unwrap();
+"""
+cursor = [1, 1]
+expect = """
+let a = cfg.get("timeout").context("timeout")?;
+let b = cfg.get("retries").context("retries")?;
+// keep: tests rely on this panic
+let c = cfg.get("region").unwrap();
+let d = cfg.get("zone").context("zone")?;
+"""
+par = 'qa f" yi" w w ct; "context(\"" <C-r>0 "\")?" <Esc> w q @a j j @@'
+
+[[rep]]
+goal = "Copy the three `fix` lines under `## Fixes`."
+start = """
+- fix login redirect (#212)
+- bump deps
+- fix crash on empty cart (#219)
+- docs: new install guide
+- fix timezone in reports (#230)
+## Fixes
+"""
+cursor = [1, 1]
+expect = """
+- fix login redirect (#212)
+- bump deps
+- fix crash on empty cart (#219)
+- docs: new install guide
+- fix timezone in reports (#230)
+## Fixes
+- fix login redirect (#212)
+- fix crash on empty cart (#219)
+- fix timezone in reports (#230)
+"""
+par = '\"ayy j j \"Ayy j j \"Ayy j \"ap'
+
+[[rep]]
+goal = "Turn the CSV rows into `INSERT` statements."
+start = """
+id,name
+1,alice
+2,bob
+3,carol
+"""
+cursor = [2, 1]
+expect = """
+id,name
+INSERT INTO users VALUES (1, 'alice');
+INSERT INTO users VALUES (2, 'bob');
+INSERT INTO users VALUES (3, 'carol');
+"""
+par = "qa I \"INSERT INTO users VALUES (\" <Esc> f, l i \" '\" <Esc> A \"');\" <Esc> j q 2@a"
+
+[[rep]]
+goal = "Give every service a `url: http://<name>.internal` line under its name."
+start = """
+services:
+  - name: api
+    port: 8080
+  - name: worker
+    port: 9090
+  - name: admin
+    port: 7070
+"""
+cursor = [2, 1]
+expect = """
+services:
+  - name: api
+    url: http://api.internal
+    port: 8080
+  - name: worker
+    url: http://worker.internal
+    port: 9090
+  - name: admin
+    url: http://admin.internal
+    port: 7070
+"""
+par = 'qa $ yiw o "  url: http://" <C-r>0 ".internal" <Esc> j j q 2@a'

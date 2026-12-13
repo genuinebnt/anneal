@@ -1,0 +1,16 @@
+[package]
+name = "cb-dimensionality-reduction-jl-pca"
+version = "0.1.0"
+edition = "2024"
+description = "Dimensionality reduction for vector search: Johnson-Lindenstrauss projections (Gaussian, sparse, Hadamard), PCA by Jacobi and power iteration, whitening, eigenvalue allocation before PQ, Matryoshka-style prefixes (std only)."
+publish = false
+
+[lib]
+name = "dimensionality_reduction_jl_pca"
+
+# This crate was split from the single example file examples/search_vectors/dimensionality_reduction_jl_pca.rs. The
+# cookbook's tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and
+# the page's address stay the same.
+[package.metadata.cookbook]
+example = "dimensionality_reduction_jl_pca"
+chapter = "search_vectors"

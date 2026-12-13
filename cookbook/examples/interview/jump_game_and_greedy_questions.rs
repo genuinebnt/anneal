@@ -7,7 +7,7 @@
 //! https://doc.rust-lang.org/std/primitive.u32.html , https://doc.rust-lang.org/std/primitive.slice.html#method.sort_by_key
 //! FREQUENCY TAGS ARE EDITORIAL JUDGMENT: the LeetCode problem-list pages answered HTTP 403 to curl, so per-company counts could not be confirmed. The question SELECTION follows the
 //! interval/greedy/bit sections of the Grind 75 and NeetCode lists linked above (pages reachable; the exact membership of each problem was not machine-checked), and `[asked: ...]` is my own estimate.
-//! See also: examples/algorithms/greedy_and_interval_algorithms.rs (exchange arguments and counterexamples for greedy choices),
+//! See also: examples/algorithms/greedy_and_interval_algorithms_array_greedies.rs (exchange arguments and counterexamples for greedy choices),
 //! examples/interview/heaps_streams_scheduling_questions.rs (Q18 task scheduler with a heap).
 //! Part 3 of 5 of the interval, greedy and bit questions. Before: intervals_sweep_questions.rs (Q6-Q9). Next: key_bit_tricks_questions.rs (Q15-Q22).
 //!

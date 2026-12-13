@@ -1,0 +1,50 @@
+title = "Metric TSP: MST doubling and Christofides-lite"
+module = "Data structures and algorithms"
+module_order = 5
+chapter = "Sorting, strings, bits and theory"
+chapter_order = 6
+order = 261
+kind = "recipe"
+lede = "Two tours you can prove are short: MST doubling within 2 of the optimum and Christofides-lite within 1.5, both checked against brute force."
+level = "advanced"
+code = ["examples/algorithms/approximation_randomized_algorithms_metric_tsp.rs"]
+
+[[sections]]
+heading = "Where you would use it"
+body = """
+You must visit every point once and come back: a delivery round, a drill path, a plotter pen. Finding the shortest tour is NP-hard. When distances obey the triangle inequality, a minimum spanning tree gets you a guaranteed answer fast.
+
+Walk the tree in preorder and skip vertices you have seen: that tour is at most twice the optimum. Add a minimum matching on the odd-degree vertices first, and the tour is at most 1.5 times the optimum.
+"""
+
+[[sections]]
+heading = "Common uses"
+body = """
+<ul class="cb-g-uses"><li>tour construction in routing and logistics tools</li><li>PCB drilling and pen-plotter ordering</li><li>the start tour that a local search such as 2-opt then improves</li></ul>
+"""
+
+[[sections]]
+heading = "What it is"
+body = """
+Section 3 of the set. **MST doubling** shortcuts a preorder walk of the MST. The MST is no longer than the optimal tour (drop one edge of the tour and you have a spanning tree), and every shortcut is no longer than the path it skips. So the tour is at most 2&#42;**opt**.
+
+**Christofides-lite** adds a minimum matching on the odd-degree vertices of the MST, takes an Euler tour of the result and shortcuts it. The matching is brute-forced here, since the instances are tiny. The tour is at most 1.5&#42;**opt**.
+
+Both ratios are asserted against the exact optimum, a brute force over all tours, on random point sets.
+"""
+
+[[sections]]
+heading = "Design notes"
+body = """
+**The approximation and randomised set** has eleven numbered sections in five files. A note such as "section 3" means that section, in whichever page holds it: <a href="/cookbook/p/approximation-randomized-algorithms">vertex cover and set cover</a> · <b>metric TSP</b> · <a href="/cookbook/p/approximation-randomized-algorithms-cuts-centers-and-packing">max-cut, k-center, knapsack and LPT</a> · <a href="/cookbook/p/approximation-randomized-algorithms-karger-and-quicksort">Karger and quicksort</a> · <a href="/cookbook/p/approximation-randomized-algorithms-miller-rabin-and-freivalds">Miller-Rabin and Freivalds</a>.
+"""
+
+[[sections]]
+heading = "Further reading"
+body = """
+<ul class="cb-g-reading"><li><a href="https://en.wikipedia.org/wiki/Approximation_algorithm" target="_blank" rel="noreferrer">https://en.wikipedia.org/wiki/Approximation_algorithm</a></li></ul>
+"""
+
+[[sources]]
+title = "en.wikipedia.org/wiki/Approximation_algorithm"
+url = "https://en.wikipedia.org/wiki/Approximation_algorithm"

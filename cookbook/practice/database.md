@@ -285,7 +285,7 @@ Do not look for solutions here; there are none. S is about 30 min, M about 2 h, 
 **Try next**
 - [S] Count versions alive over time per design.
 - [M] Add a long-running snapshot and measure GC lag per design.
-- [A] Build a variant using delta storage with a chain-length cap, verified by the oracle in this file.
+- [A] Build a variant using delta storage with a chain-length cap, verified by the oracle in this crate.
 
 **Use it in:** choosing an MVCC storage layer. Real code: [postgres/postgres](https://github.com/postgres/postgres).
 **Pitfall:** GC safe point must be the min active snapshot, not the latest commit.

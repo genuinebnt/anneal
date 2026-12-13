@@ -1,0 +1,190 @@
+id = "vim-power/77"
+title = "Open and close"
+kind = "learn"
+new_keys = ["zo", "zc", "za", "zO", "zR", "zM"]
+guided = 2
+why = """
+Some files carry their folds in the text: `{{{` and `}}}` markers once `:setlocal foldmethod=marker` is on. Every fold starts closed, so a section is one line to `j` and `dd`. `zo` opens the fold under the cursor, `zc` closes it, `za` toggles it, `zO` opens the folds inside it too, and `zR` and `zM` open and close every fold in the file.
+"""
+
+[[rep]]
+goal = "Delete the whole `Build` section, from its first marker line to its last."
+start = """
+# Setup {{{
+export PATH=$HOME/bin:$PATH
+export EDITOR=nvim
+# }}}
+# Build {{{
+cargo fmt --check
+cargo clippy
+cargo build
+# }}}
+# Deploy {{{
+scp target/app host:/srv/
+ssh host systemctl restart app
+# }}}
+"""
+cursor = [1, 1]
+expect = """
+# Setup {{{
+export PATH=$HOME/bin:$PATH
+export EDITOR=nvim
+# }}}
+# Deploy {{{
+scp target/app host:/srv/
+ssh host systemctl restart app
+# }}}
+"""
+par = ': "setl fdm=marker" <CR> j dd'
+
+[[rep]]
+goal = "Delete the `export EDITOR=nvim` line."
+start = """
+# Setup {{{
+export PATH=$HOME/bin:$PATH
+export EDITOR=nvim
+# }}}
+# Build {{{
+cargo fmt --check
+cargo clippy
+cargo build
+# }}}
+# Deploy {{{
+scp target/app host:/srv/
+ssh host systemctl restart app
+# }}}
+"""
+cursor = [1, 1]
+expect = """
+# Setup {{{
+export PATH=$HOME/bin:$PATH
+# }}}
+# Build {{{
+cargo fmt --check
+cargo clippy
+cargo build
+# }}}
+# Deploy {{{
+scp target/app host:/srv/
+ssh host systemctl restart app
+# }}}
+"""
+par = ': "setl fdm=marker" <CR> zo j j dd'
+
+[[rep]]
+goal = "Delete the `cargo clippy` line, then the whole `Deploy` section."
+start = """
+# Setup {{{
+export PATH=$HOME/bin:$PATH
+export EDITOR=nvim
+# }}}
+# Build {{{
+cargo fmt --check
+cargo clippy
+cargo build
+# }}}
+# Deploy {{{
+scp target/app host:/srv/
+ssh host systemctl restart app
+# }}}
+"""
+cursor = [5, 1]
+expect = """
+# Setup {{{
+export PATH=$HOME/bin:$PATH
+export EDITOR=nvim
+# }}}
+# Build {{{
+cargo fmt --check
+cargo build
+# }}}
+"""
+par = ': "setl fdm=marker" <CR> za j j dd za j dd'
+
+[[rep]]
+goal = "Delete the `ssh` line."
+start = """
+# Setup {{{
+export PATH=$HOME/bin:$PATH
+export EDITOR=nvim
+# }}}
+# Build {{{
+cargo fmt --check
+cargo clippy
+cargo build
+# }}}
+# Deploy {{{
+scp target/app host:/srv/
+ssh host systemctl restart app
+# }}}
+"""
+cursor = [1, 1]
+expect = """
+# Setup {{{
+export PATH=$HOME/bin:$PATH
+export EDITOR=nvim
+# }}}
+# Build {{{
+cargo fmt --check
+cargo clippy
+cargo build
+# }}}
+# Deploy {{{
+scp target/app host:/srv/
+# }}}
+"""
+par = ': "setl fdm=marker" <CR> zR G k dd'
+
+[[rep]]
+goal = "Delete the `cargo build` line, then the whole `Setup` section."
+start = """
+# Setup {{{
+export PATH=$HOME/bin:$PATH
+export EDITOR=nvim
+# }}}
+# Build {{{
+cargo fmt --check
+cargo clippy
+cargo build
+# }}}
+# Deploy {{{
+scp target/app host:/srv/
+ssh host systemctl restart app
+# }}}
+"""
+cursor = [1, 1]
+expect = """
+# Build {{{
+cargo fmt --check
+cargo clippy
+# }}}
+# Deploy {{{
+scp target/app host:/srv/
+ssh host systemctl restart app
+# }}}
+"""
+par = ': "setl fdm=marker" <CR> zR 7j dd zM gg dd'
+
+[[rep]]
+goal = "Delete the `<leader>q` mapping."
+start = """
+-- options {{{
+vim.o.number = true
+-- keys {{{
+vim.keymap.set("n", "<leader>w", "<cmd>w<cr>")
+vim.keymap.set("n", "<leader>q", "<cmd>q<cr>")
+-- }}}
+vim.o.wrap = false
+-- }}}
+"""
+cursor = [1, 1]
+expect = """
+-- options {{{
+vim.o.number = true
+-- keys {{{
+vim.keymap.set("n", "<leader>w", "<cmd>w<cr>")
+-- }}}
+vim.o.wrap = false
+-- }}}
+"""
+par = ': "setl fdm=marker" <CR> zO 4j dd'

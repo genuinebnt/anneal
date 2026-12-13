@@ -3,9 +3,9 @@ module = "Data structures and algorithms"
 module_order = 5
 chapter = "Graph algorithms"
 chapter_order = 4
-order = 189
+order = 193
 kind = "recipe"
-lede = "CSR (compressed sparse row) graph: counting-sort build, reverse graph, BFS and PageRank vs Vec<Vec<u32>>."
+lede = "CSR (compressed sparse row) graph: counting-sort build, reverse graph, BFS and PageRank vs `Vec<Vec<u32>>`."
 level = "intermediate"
 code = ["examples/algorithms/csr_graph.rs"]
 

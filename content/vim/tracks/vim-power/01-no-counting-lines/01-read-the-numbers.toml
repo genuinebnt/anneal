@@ -1,0 +1,479 @@
+id = "vim-power/01"
+title = "Read the numbers"
+kind = "learn"
+requires = ["vim-basics/48"]
+new_keys = ["{n}j", "{n}k", "d{n}j", "y{n}j", "c{n}j"]
+guided = 3
+why = """
+With `relativenumber` on, the number beside a line is how far it is from the cursor. That number is the count: `23j` goes
+to the line that reads 23, `d4j` deletes this line and the 4 below it (5 lines), `y3j` copies 4 lines. A count is a
+single glance and a few keys, so it beats holding `j`. Counts past about 30 are slower to read than to search for.
+"""
+config_note = "Your LazyVim turns `relativenumber` on, so the margin already shows these numbers."
+
+[[rep]]
+goal = "Down to the `for sdir` loop. Its relative number is 23: read it, type it, count nothing."
+start = """
+pub(crate) fn load(root: &Path, issues: &mut Vec<Issue>) -> VimCatalog {
+    let dir = root.join("vim");
+    let profile = std::fs::read_to_string(dir.join("profiles").join("mine.json")).ok().and_then(|t| serde_json::from_str(&t).ok());
+    let mut tracks = Vec::new();
+    for tdir in sorted(&dir.join("tracks"), true) {
+        let Some(meta) = read::<TrackFile>(&tdir.join("_track.toml"), issues) else { continue };
+        let tid = meta.id.unwrap_or_else(|| name_of(&tdir));
+        let lessons_in = |dir: &Path, issues: &mut Vec<Issue>| {
+            let mut lessons = Vec::new();
+            for path in sorted(dir, false) {
+                if path.extension().is_none_or(|x| x != "toml") || path.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with('_')) {
+                    continue;
+                }
+                let Some(lf) = read::<LessonFile>(&path, issues) else { continue };
+                match lesson(&tid, &path, lf) {
+                    Ok(l) => lessons.push(l),
+                    Err(message) => issues.push(Issue { path, message }),
+                }
+            }
+            lessons
+        };
+        let mut sections = Vec::new();
+        // a track without sections (Get there) keeps its levels beside `_track.toml`: one section of them
+        let loose = lessons_in(&tdir, issues);
+        if !loose.is_empty() {
+            sections.push(VimSection { id: "levels".into(), title: "Levels".into(), summary: String::new(), lessons: loose });
+        }
+        for sdir in sorted(&tdir, true) {
+            let Some(sm) = read::<SectionFile>(&sdir.join("_section.toml"), issues) else { continue };
+            let lessons = lessons_in(&sdir, issues);
+            sections.push(VimSection { id: sm.id.unwrap_or_else(|| name_of(&sdir)), title: sm.title, summary: sm.summary, lessons });
+        }
+        tracks.push(VimTrack {
+            id: tid,
+            title: meta.title,
+            kind: meta.kind,
+            summary: meta.summary,
+            engine: meta.engine,
+            published: meta.published,
+            practice_for: meta.practice_for,
+"""
+cursor = [5, 5]
+target = [28, 5]
+par = '23j'
+
+[[rep]]
+goal = "Up to `tracks.push(VimTrack {`, 12 lines above."
+start = """
+pub(crate) fn load(root: &Path, issues: &mut Vec<Issue>) -> VimCatalog {
+    let dir = root.join("vim");
+    let profile = std::fs::read_to_string(dir.join("profiles").join("mine.json")).ok().and_then(|t| serde_json::from_str(&t).ok());
+    let mut tracks = Vec::new();
+    for tdir in sorted(&dir.join("tracks"), true) {
+        let Some(meta) = read::<TrackFile>(&tdir.join("_track.toml"), issues) else { continue };
+        let tid = meta.id.unwrap_or_else(|| name_of(&tdir));
+        let lessons_in = |dir: &Path, issues: &mut Vec<Issue>| {
+            let mut lessons = Vec::new();
+            for path in sorted(dir, false) {
+                if path.extension().is_none_or(|x| x != "toml") || path.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with('_')) {
+                    continue;
+                }
+                let Some(lf) = read::<LessonFile>(&path, issues) else { continue };
+                match lesson(&tid, &path, lf) {
+                    Ok(l) => lessons.push(l),
+                    Err(message) => issues.push(Issue { path, message }),
+                }
+            }
+            lessons
+        };
+        let mut sections = Vec::new();
+        // a track without sections (Get there) keeps its levels beside `_track.toml`: one section of them
+        let loose = lessons_in(&tdir, issues);
+        if !loose.is_empty() {
+            sections.push(VimSection { id: "levels".into(), title: "Levels".into(), summary: String::new(), lessons: loose });
+        }
+        for sdir in sorted(&tdir, true) {
+            let Some(sm) = read::<SectionFile>(&sdir.join("_section.toml"), issues) else { continue };
+            let lessons = lessons_in(&sdir, issues);
+            sections.push(VimSection { id: sm.id.unwrap_or_else(|| name_of(&sdir)), title: sm.title, summary: sm.summary, lessons });
+        }
+        tracks.push(VimTrack {
+            id: tid,
+            title: meta.title,
+            kind: meta.kind,
+            summary: meta.summary,
+            engine: meta.engine,
+            published: meta.published,
+            practice_for: meta.practice_for,
+            sections,
+        });
+    }
+    let cat = VimCatalog { tracks, profile };
+    check(&dir, &cat, issues);
+    cat
+"""
+cursor = [45, 5]
+target = [33, 5]
+par = '12k'
+
+[[rep]]
+goal = "Delete the `loose` block: this line and the 4 below it."
+start = """
+pub(crate) fn load(root: &Path, issues: &mut Vec<Issue>) -> VimCatalog {
+    let dir = root.join("vim");
+    let profile = std::fs::read_to_string(dir.join("profiles").join("mine.json")).ok().and_then(|t| serde_json::from_str(&t).ok());
+    let mut tracks = Vec::new();
+    for tdir in sorted(&dir.join("tracks"), true) {
+        let Some(meta) = read::<TrackFile>(&tdir.join("_track.toml"), issues) else { continue };
+        let tid = meta.id.unwrap_or_else(|| name_of(&tdir));
+        let lessons_in = |dir: &Path, issues: &mut Vec<Issue>| {
+            let mut lessons = Vec::new();
+            for path in sorted(dir, false) {
+                if path.extension().is_none_or(|x| x != "toml") || path.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with('_')) {
+                    continue;
+                }
+                let Some(lf) = read::<LessonFile>(&path, issues) else { continue };
+                match lesson(&tid, &path, lf) {
+                    Ok(l) => lessons.push(l),
+                    Err(message) => issues.push(Issue { path, message }),
+                }
+            }
+            lessons
+        };
+        let mut sections = Vec::new();
+        // a track without sections (Get there) keeps its levels beside `_track.toml`: one section of them
+        let loose = lessons_in(&tdir, issues);
+        if !loose.is_empty() {
+            sections.push(VimSection { id: "levels".into(), title: "Levels".into(), summary: String::new(), lessons: loose });
+        }
+        for sdir in sorted(&tdir, true) {
+            let Some(sm) = read::<SectionFile>(&sdir.join("_section.toml"), issues) else { continue };
+            let lessons = lessons_in(&sdir, issues);
+            sections.push(VimSection { id: sm.id.unwrap_or_else(|| name_of(&sdir)), title: sm.title, summary: sm.summary, lessons });
+        }
+        tracks.push(VimTrack {
+            id: tid,
+            title: meta.title,
+            kind: meta.kind,
+            summary: meta.summary,
+            engine: meta.engine,
+            published: meta.published,
+            practice_for: meta.practice_for,
+"""
+cursor = [23, 9]
+expect = """
+pub(crate) fn load(root: &Path, issues: &mut Vec<Issue>) -> VimCatalog {
+    let dir = root.join("vim");
+    let profile = std::fs::read_to_string(dir.join("profiles").join("mine.json")).ok().and_then(|t| serde_json::from_str(&t).ok());
+    let mut tracks = Vec::new();
+    for tdir in sorted(&dir.join("tracks"), true) {
+        let Some(meta) = read::<TrackFile>(&tdir.join("_track.toml"), issues) else { continue };
+        let tid = meta.id.unwrap_or_else(|| name_of(&tdir));
+        let lessons_in = |dir: &Path, issues: &mut Vec<Issue>| {
+            let mut lessons = Vec::new();
+            for path in sorted(dir, false) {
+                if path.extension().is_none_or(|x| x != "toml") || path.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with('_')) {
+                    continue;
+                }
+                let Some(lf) = read::<LessonFile>(&path, issues) else { continue };
+                match lesson(&tid, &path, lf) {
+                    Ok(l) => lessons.push(l),
+                    Err(message) => issues.push(Issue { path, message }),
+                }
+            }
+            lessons
+        };
+        let mut sections = Vec::new();
+        for sdir in sorted(&tdir, true) {
+            let Some(sm) = read::<SectionFile>(&sdir.join("_section.toml"), issues) else { continue };
+            let lessons = lessons_in(&sdir, issues);
+            sections.push(VimSection { id: sm.id.unwrap_or_else(|| name_of(&sdir)), title: sm.title, summary: sm.summary, lessons });
+        }
+        tracks.push(VimTrack {
+            id: tid,
+            title: meta.title,
+            kind: meta.kind,
+            summary: meta.summary,
+            engine: meta.engine,
+            published: meta.published,
+            practice_for: meta.practice_for,
+"""
+par = 'd4j'
+
+[[rep]]
+goal = "Copy these 4 lines of `VimTrack` and paste the copy above them."
+start = """
+pub struct VimCatalog {
+    /// In folder order.
+    pub tracks: Vec<VimTrack>,
+    /// The owner's LazyVim keys (`profiles/mine.json`), as read out of their Neovim.
+    pub profile: Option<serde_json::Value>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct VimTrack {
+    pub id: String,
+    pub title: String,
+    /// `teaches`, `practice`, `tips`, `coding`, `test`.
+    pub kind: String,
+    pub summary: String,
+    /// `browser` or `neovim`: where the track's reps can run.
+    pub engine: String,
+    /// Shown in the app. Unpublished tracks are kept out of every list and of practice.
+    pub published: bool,
+    /// For a practice track, the teaching track it practises.
+    pub practice_for: Option<String>,
+    pub sections: Vec<VimSection>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct VimSection {
+    pub id: String,
+    pub title: String,
+    pub summary: String,
+    pub lessons: Vec<VimLesson>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct VimLesson {
+    /// `<track>/<number>`, e.g. `vim-basics/17`. Progress is stored under it.
+    pub id: String,
+    pub title: String,
+    /// `learn`, `practice`, `golf`, `test`, `tip`, or a practice track's `level`.
+    pub kind: String,
+    pub new_keys: Vec<String>,
+    /// How many reps at the start show the keys (the keyboard guide follows it).
+"""
+cursor = [10, 5]
+expect = """
+pub struct VimCatalog {
+    /// In folder order.
+    pub tracks: Vec<VimTrack>,
+    /// The owner's LazyVim keys (`profiles/mine.json`), as read out of their Neovim.
+    pub profile: Option<serde_json::Value>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct VimTrack {
+    pub id: String,
+    pub title: String,
+    /// `teaches`, `practice`, `tips`, `coding`, `test`.
+    pub kind: String,
+    pub id: String,
+    pub title: String,
+    /// `teaches`, `practice`, `tips`, `coding`, `test`.
+    pub kind: String,
+    pub summary: String,
+    /// `browser` or `neovim`: where the track's reps can run.
+    pub engine: String,
+    /// Shown in the app. Unpublished tracks are kept out of every list and of practice.
+    pub published: bool,
+    /// For a practice track, the teaching track it practises.
+    pub practice_for: Option<String>,
+    pub sections: Vec<VimSection>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct VimSection {
+    pub id: String,
+    pub title: String,
+    pub summary: String,
+    pub lessons: Vec<VimLesson>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct VimLesson {
+    /// `<track>/<number>`, e.g. `vim-basics/17`. Progress is stored under it.
+    pub id: String,
+    pub title: String,
+    /// `learn`, `practice`, `golf`, `test`, `tip`, or a practice track's `level`.
+    pub kind: String,
+    pub new_keys: Vec<String>,
+    /// How many reps at the start show the keys (the keyboard guide follows it).
+"""
+par = 'y3j P'
+
+[[rep]]
+goal = "Delete this line and the 9 above it."
+start = """
+pub(crate) fn load(root: &Path, issues: &mut Vec<Issue>) -> VimCatalog {
+    let dir = root.join("vim");
+    let profile = std::fs::read_to_string(dir.join("profiles").join("mine.json")).ok().and_then(|t| serde_json::from_str(&t).ok());
+    let mut tracks = Vec::new();
+    for tdir in sorted(&dir.join("tracks"), true) {
+        let Some(meta) = read::<TrackFile>(&tdir.join("_track.toml"), issues) else { continue };
+        let tid = meta.id.unwrap_or_else(|| name_of(&tdir));
+        let lessons_in = |dir: &Path, issues: &mut Vec<Issue>| {
+            let mut lessons = Vec::new();
+            for path in sorted(dir, false) {
+                if path.extension().is_none_or(|x| x != "toml") || path.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with('_')) {
+                    continue;
+                }
+                let Some(lf) = read::<LessonFile>(&path, issues) else { continue };
+                match lesson(&tid, &path, lf) {
+                    Ok(l) => lessons.push(l),
+                    Err(message) => issues.push(Issue { path, message }),
+                }
+            }
+            lessons
+        };
+        let mut sections = Vec::new();
+        // a track without sections (Get there) keeps its levels beside `_track.toml`: one section of them
+        let loose = lessons_in(&tdir, issues);
+        if !loose.is_empty() {
+            sections.push(VimSection { id: "levels".into(), title: "Levels".into(), summary: String::new(), lessons: loose });
+        }
+        for sdir in sorted(&tdir, true) {
+            let Some(sm) = read::<SectionFile>(&sdir.join("_section.toml"), issues) else { continue };
+            let lessons = lessons_in(&sdir, issues);
+            sections.push(VimSection { id: sm.id.unwrap_or_else(|| name_of(&sdir)), title: sm.title, summary: sm.summary, lessons });
+        }
+        tracks.push(VimTrack {
+            id: tid,
+            title: meta.title,
+            kind: meta.kind,
+            summary: meta.summary,
+            engine: meta.engine,
+            published: meta.published,
+            practice_for: meta.practice_for,
+            sections,
+        });
+    }
+    let cat = VimCatalog { tracks, profile };
+    check(&dir, &cat, issues);
+    cat
+"""
+cursor = [20, 5]
+expect = """
+pub(crate) fn load(root: &Path, issues: &mut Vec<Issue>) -> VimCatalog {
+    let dir = root.join("vim");
+    let profile = std::fs::read_to_string(dir.join("profiles").join("mine.json")).ok().and_then(|t| serde_json::from_str(&t).ok());
+    let mut tracks = Vec::new();
+    for tdir in sorted(&dir.join("tracks"), true) {
+        let Some(meta) = read::<TrackFile>(&tdir.join("_track.toml"), issues) else { continue };
+        let tid = meta.id.unwrap_or_else(|| name_of(&tdir));
+        let lessons_in = |dir: &Path, issues: &mut Vec<Issue>| {
+            let mut lessons = Vec::new();
+            for path in sorted(dir, false) {
+        };
+        let mut sections = Vec::new();
+        // a track without sections (Get there) keeps its levels beside `_track.toml`: one section of them
+        let loose = lessons_in(&tdir, issues);
+        if !loose.is_empty() {
+            sections.push(VimSection { id: "levels".into(), title: "Levels".into(), summary: String::new(), lessons: loose });
+        }
+        for sdir in sorted(&tdir, true) {
+            let Some(sm) = read::<SectionFile>(&sdir.join("_section.toml"), issues) else { continue };
+            let lessons = lessons_in(&sdir, issues);
+            sections.push(VimSection { id: sm.id.unwrap_or_else(|| name_of(&sdir)), title: sm.title, summary: sm.summary, lessons });
+        }
+        tracks.push(VimTrack {
+            id: tid,
+            title: meta.title,
+            kind: meta.kind,
+            summary: meta.summary,
+            engine: meta.engine,
+            published: meta.published,
+            practice_for: meta.practice_for,
+            sections,
+        });
+    }
+    let cat = VimCatalog { tracks, profile };
+    check(&dir, &cat, issues);
+    cat
+"""
+par = 'd9k'
+
+[[rep]]
+goal = "Replace these 5 lines with a single `todo!();`."
+start = """
+pub(crate) fn load(root: &Path, issues: &mut Vec<Issue>) -> VimCatalog {
+    let dir = root.join("vim");
+    let profile = std::fs::read_to_string(dir.join("profiles").join("mine.json")).ok().and_then(|t| serde_json::from_str(&t).ok());
+    let mut tracks = Vec::new();
+    for tdir in sorted(&dir.join("tracks"), true) {
+        let Some(meta) = read::<TrackFile>(&tdir.join("_track.toml"), issues) else { continue };
+        let tid = meta.id.unwrap_or_else(|| name_of(&tdir));
+        let lessons_in = |dir: &Path, issues: &mut Vec<Issue>| {
+            let mut lessons = Vec::new();
+            for path in sorted(dir, false) {
+                if path.extension().is_none_or(|x| x != "toml") || path.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with('_')) {
+                    continue;
+                }
+                let Some(lf) = read::<LessonFile>(&path, issues) else { continue };
+                match lesson(&tid, &path, lf) {
+                    Ok(l) => lessons.push(l),
+                    Err(message) => issues.push(Issue { path, message }),
+                }
+            }
+            lessons
+        };
+        let mut sections = Vec::new();
+        // a track without sections (Get there) keeps its levels beside `_track.toml`: one section of them
+        let loose = lessons_in(&tdir, issues);
+        if !loose.is_empty() {
+            sections.push(VimSection { id: "levels".into(), title: "Levels".into(), summary: String::new(), lessons: loose });
+        }
+        for sdir in sorted(&tdir, true) {
+            let Some(sm) = read::<SectionFile>(&sdir.join("_section.toml"), issues) else { continue };
+            let lessons = lessons_in(&sdir, issues);
+            sections.push(VimSection { id: sm.id.unwrap_or_else(|| name_of(&sdir)), title: sm.title, summary: sm.summary, lessons });
+        }
+        tracks.push(VimTrack {
+            id: tid,
+            title: meta.title,
+            kind: meta.kind,
+            summary: meta.summary,
+            engine: meta.engine,
+            published: meta.published,
+            practice_for: meta.practice_for,
+            sections,
+        });
+    }
+    let cat = VimCatalog { tracks, profile };
+    check(&dir, &cat, issues);
+    cat
+"""
+cursor = [23, 9]
+expect = """
+pub(crate) fn load(root: &Path, issues: &mut Vec<Issue>) -> VimCatalog {
+    let dir = root.join("vim");
+    let profile = std::fs::read_to_string(dir.join("profiles").join("mine.json")).ok().and_then(|t| serde_json::from_str(&t).ok());
+    let mut tracks = Vec::new();
+    for tdir in sorted(&dir.join("tracks"), true) {
+        let Some(meta) = read::<TrackFile>(&tdir.join("_track.toml"), issues) else { continue };
+        let tid = meta.id.unwrap_or_else(|| name_of(&tdir));
+        let lessons_in = |dir: &Path, issues: &mut Vec<Issue>| {
+            let mut lessons = Vec::new();
+            for path in sorted(dir, false) {
+                if path.extension().is_none_or(|x| x != "toml") || path.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with('_')) {
+                    continue;
+                }
+                let Some(lf) = read::<LessonFile>(&path, issues) else { continue };
+                match lesson(&tid, &path, lf) {
+                    Ok(l) => lessons.push(l),
+                    Err(message) => issues.push(Issue { path, message }),
+                }
+            }
+            lessons
+        };
+        let mut sections = Vec::new();
+        todo!();
+        for sdir in sorted(&tdir, true) {
+            let Some(sm) = read::<SectionFile>(&sdir.join("_section.toml"), issues) else { continue };
+            let lessons = lessons_in(&sdir, issues);
+            sections.push(VimSection { id: sm.id.unwrap_or_else(|| name_of(&sdir)), title: sm.title, summary: sm.summary, lessons });
+        }
+        tracks.push(VimTrack {
+            id: tid,
+            title: meta.title,
+            kind: meta.kind,
+            summary: meta.summary,
+            engine: meta.engine,
+            published: meta.published,
+            practice_for: meta.practice_for,
+            sections,
+        });
+    }
+    let cat = VimCatalog { tracks, profile };
+    check(&dir, &cat, issues);
+    cat
+"""
+par = 'c4j "todo!();" <Esc>'

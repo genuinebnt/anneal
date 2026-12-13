@@ -1,0 +1,101 @@
+id = "vim-basics/57"
+title = "Delete back"
+kind = "learn"
+new_keys = ["Ctrl-w", "Ctrl-u", "Ctrl-h"]
+guided = 3
+why = """
+In Insert mode `Ctrl-w` deletes the word before the cursor, `Ctrl-u` everything before it on the line (back to
+the indent), and `Ctrl-h` one character, like Backspace. Paired with `A` they replace the end of a line in one
+go, and the `.` that repeats them works on lines of any length. If you typed something since entering Insert
+mode, `Ctrl-u` first deletes only that.
+"""
+
+[[rep]]
+goal = "Set the level to `info`: append, `Ctrl-w` the old word, type the new one."
+start = """
+logging:
+  format: json
+  level: debug
+"""
+cursor = [3, 3]
+expect = """
+logging:
+  format: json
+  level: info
+"""
+par = 'A <C-w> "info" <Esc>'
+
+[[rep]]
+goal = "Turn the assignment into a `return`: insert before `math`, `Ctrl-u` back to the indent, type `return `."
+start = """
+def area(r):
+    result = math.pi * r ** 2
+"""
+cursor = [2, 14]
+expect = """
+def area(r):
+    return math.pi * r ** 2
+"""
+par = 'i <C-u> "return " <Esc>'
+
+[[rep]]
+goal = "Start the method body: swap the `;` for ` {`."
+start = """
+impl Shape for Circle {
+    fn area(&self) -> f64;
+}
+"""
+cursor = [2, 5]
+expect = """
+impl Shape for Circle {
+    fn area(&self) -> f64 {
+}
+"""
+par = 'A <C-h> " {" <Esc>'
+
+[[rep]]
+goal = "Turn all three features on."
+start = """
+[features]
+metrics = false
+tracing = false
+tls = false
+"""
+cursor = [2, 1]
+expect = """
+[features]
+metrics = true
+tracing = true
+tls = true
+"""
+par = 'A <C-w> "true" <Esc> j . j .'
+
+[[rep]]
+goal = "Order by `id` instead."
+start = """
+SELECT id, email, plan FROM users WHERE active AND plan <> 'free' ORDER BY created_at DESC
+"""
+cursor = [1, 1]
+expect = """
+SELECT id, email, plan FROM users WHERE active AND plan <> 'free' ORDER BY id
+"""
+par = 'A <C-w> <C-w> "id" <Esc>'
+
+[[rep]]
+goal = "Start all three method bodies."
+start = """
+impl Animal for Dog {
+    fn name(&self) -> &str;
+    fn sound(&self) -> Sound;
+    fn legs(&self) -> u8;
+}
+"""
+cursor = [2, 5]
+expect = """
+impl Animal for Dog {
+    fn name(&self) -> &str {
+    fn sound(&self) -> Sound {
+    fn legs(&self) -> u8 {
+}
+"""
+par = 'A <C-h> " {" <Esc> j . j .'

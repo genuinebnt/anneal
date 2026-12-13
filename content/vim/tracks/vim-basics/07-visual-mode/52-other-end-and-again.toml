@@ -1,0 +1,88 @@
+id = "vim-basics/52"
+title = "The other end"
+kind = "learn"
+new_keys = ["o", "O"]
+guided = 3
+why = """
+In Visual mode `o` moves the cursor to the other end of the selection, so you can stretch the start as well as
+the end: `va"` then `o` and `h` takes the `b` of a byte string too. In a block, `O` goes to the other corner on the
+same line, which fixes a block whose left edge you set one column too far right.
+"""
+
+[[rep]]
+goal = "Replace the byte string, `b` and all, with `&request`: select the string, `o` to its start, one more left."
+start = '''
+stream.write_all(&mut buf, b"GET /bus/stops?limit=50 HTTP/1.1 before bytes\r\n")?;
+'''
+cursor = [1, 63]
+expect = """
+stream.write_all(&mut buf, &request)?;
+"""
+par = 'va"oh c "&request" <Esc>'
+
+[[rep]]
+goal = "Replace the raw string, `r` and all, with `ORDER_RE`."
+start = """
+let re = Regex::with_flags(FLAGS, r"^order [a-z]+ ref: [0-9]+ for ref [0-9]+$").unwrap();
+"""
+cursor = [1, 63]
+expect = """
+let re = Regex::with_flags(FLAGS, ORDER_RE).unwrap();
+"""
+par = 'va"oh c "ORDER_RE" <Esc>'
+
+[[rep]]
+goal = "Replace the whole tagged template, `sql` and all, with `byStatus`: select the template, `o`, back a word."
+start = """
+const rows = await db.query(conn, sql`SELECT * FROM users WHERE status = ${s} AND id = ${id}`);
+"""
+cursor = [1, 79]
+expect = """
+const rows = await db.query(conn, byStatus);
+"""
+par = 'va`ob c "byStatus" <Esc>'
+
+[[rep]]
+goal = "Delete the whole `Removed` section, its heading and the blank lines around it included."
+start = """
+## Changelog
+
+### Removed
+
+- the `--legacy` flag
+- Python 3.8 support
+- the old config loader
+
+### Added
+- retries
+"""
+cursor = [5, 1]
+expect = """
+## Changelog
+
+### Added
+- retries
+"""
+par = 'vap o k k d'
+
+[[rep]]
+goal = "Replace the raw byte string, `rb` and all, with `PING`."
+start = '''
+sock.sendall(rb"PING \r\n from the health probe, every 30 seconds\r\n")
+'''
+cursor = [1, 50]
+expect = """
+sock.sendall(PING)
+"""
+par = 'va"o2h c "PING" <Esc>'
+
+[[rep]]
+goal = "Replace the f-string, `f` and all, with `msg`."
+start = """
+log.info(level, f"user {uid} failed to log in from {ip} after {n} tries")
+"""
+cursor = [1, 67]
+expect = """
+log.info(level, msg)
+"""
+par = 'va"oh c "msg" <Esc>'

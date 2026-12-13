@@ -1,6 +1,6 @@
 //! Cross-cutting layers: request id + trace span + metrics, security headers, timeout, panic guard,
 //! authentication + rate limiting, content negotiation.
-//! Recipes: `examples/web/axum_middleware.rs`, `examples/web/cors_security_headers.rs`.
+//! Recipes: `examples/web/axum_middleware.rs`, `crates/cb-cors-security-headers`.
 
 use std::any::Any;
 use std::time::Instant;

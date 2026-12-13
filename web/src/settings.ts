@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, type Accent, type EditorSettings, type Settings } from "./api";
 
-export const DEFAULT_EDITOR: EditorSettings = { font_size: 13, font_family: "Fira Code", vim: false, autocomplete: true, rust_analyzer: true, borrow_lanes: false, live_clippy: true, format_on_pause: false, ligatures: false };
+export const DEFAULT_EDITOR: EditorSettings = { font_size: 13, font_family: "Fira Code", vim: false, autocomplete: true, rust_analyzer: true, borrow_lanes: false, live_clippy: true, format_on_pause: false, ligatures: false, line_height: 1.55 };
 
 const STACK: Record<string, string> = {
   system: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
@@ -37,7 +37,8 @@ export function applyEditor(e: EditorSettings) {
   const root = document.documentElement.style;
   root.setProperty("--editor-font", stack(e.font_family));
   root.setProperty("--editor-size", `${e.font_size}px`);
-  root.setProperty("--editor-line", `${Math.round(e.font_size * 1.55)}px`);
+  root.setProperty("--editor-line", `${Math.round(e.font_size * (e.line_height ?? 1.55))}px`);
+  root.setProperty("--editor-line-height", String(e.line_height ?? 1.55));
   // Ligatures come from the fonts' contextual alternates; both properties are set so every browser agrees.
   root.setProperty("--editor-ligatures", e.ligatures ? "normal" : "none");
   root.setProperty("--editor-features", e.ligatures ? "normal" : '"liga" 0, "calt" 0');
@@ -64,7 +65,7 @@ export function useEditorSettings() {
   });
   useEffect(() => {
     applyEditor(editor);
-  }, [editor.font_family, editor.font_size, editor.ligatures]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [editor.font_family, editor.font_size, editor.ligatures, editor.line_height]); // eslint-disable-line react-hooks/exhaustive-deps
   return {
     editor,
     families: settings.data?.font_families ?? [DEFAULT_EDITOR.font_family],

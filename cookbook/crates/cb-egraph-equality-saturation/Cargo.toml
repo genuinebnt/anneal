@@ -1,0 +1,16 @@
+[package]
+name = "cb-egraph-equality-saturation"
+version = "0.1.0"
+edition = "2024"
+description = "E-graphs and equality saturation in the style of egg: hash-consing, congruence closure with deferred rebuilding, e-matching, a backoff scheduler, constant folding as an analysis, tree and DAG extraction (std only)."
+publish = false
+
+[lib]
+name = "egraph_equality_saturation"
+
+# This crate was split from the single example file examples/compilers_runtimes/egraph_equality_saturation.rs. The
+# cookbook's tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the
+# page's address stay the same.
+[package.metadata.cookbook]
+example = "egraph_equality_saturation"
+chapter = "compilers_runtimes"

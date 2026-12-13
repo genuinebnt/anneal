@@ -1,0 +1,16 @@
+[package]
+name = "cb-lru-k-replacer-disk-scheduler"
+version = "0.1.0"
+edition = "2024"
+description = "A buffer pool in three pieces: an LRU-K replacer, a disk scheduler thread with futures and write coalescing, and RAII page guards over latched frames (std only)."
+publish = false
+
+[lib]
+name = "lru_k_replacer_disk_scheduler"
+
+# This crate was split from the single example file examples/database/lru_k_replacer_disk_scheduler.rs. The cookbook's
+# tools (layout.py, paths.py, tools/cookbook/convert.py) list it under that name and chapter, so links and the page's
+# address stay the same.
+[package.metadata.cookbook]
+example = "lru_k_replacer_disk_scheduler"
+chapter = "database"
