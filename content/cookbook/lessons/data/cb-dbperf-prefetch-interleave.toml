@@ -63,6 +63,24 @@ AMAC, asynchronous memory access chaining, keeps `g` lookups in flight. Each is 
 It had not stopped at 64 lanes. The limit is how many misses the core can hold outstanding, and it was not located here because the VM has no counters. The cost is code: the loop is now a state machine, and the result order is by query, not by completion.
 """
 
+[[sections]]
+heading = "What changes on an Apple M4?"
+body = """
+The same program on a MacBook Pro with an M4 Pro. Median of 3 runs, with another process keeping one core busy. Nanoseconds per lookup:
+
+| Workload | Plain | Look-ahead d=8 | Look-ahead d=64 | Measured distance |
+| --- | --- | --- | --- | --- |
+| Hash probe, 256 MiB | 6.6 | 4.7 | 5.1 | 5.3 |
+
+A plain probe costs less than a quarter of the x86 figure: this core keeps many more independent misses in flight by itself, so one line of prefetch buys 1.4x instead of 2.3x. AMAC on the tree went from 301 ns to 30 ns at 64 lanes and then stopped, where the VM had not yet stopped.
+
+The distance measured at run time chose 32, the top of its clamp, and was no better than a fixed 8. The loop is so cheap that the rule asks for more than the clamp allows, and the sweep is flat enough to forgive it.
+
+ClickHouse's source warns that a `prfm` with a scaled index was slower than no prefetch on a Neoverse V1. On the M4 it was not: every `pldl1keep` form cost 5.1 to 5.3 ns against 8.1 with no prefetch in the same loop, and `pldl2keep` cost 6.6. The warning is about one core, so measure on yours.
+
+Windows was not run.
+"""
+
 [[sources]]
 title = "Binary search variants and the effects of batching"
 url = "https://curiouscoding.nl/posts/binsearch/"

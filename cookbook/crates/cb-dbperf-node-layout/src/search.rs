@@ -1,7 +1,79 @@
 //! Four searches over `u32` keys. All return `Some(smallest key >= x)` or `None`. Keys must be less than `u32::MAX`
 //! (which pads the static tree) and distinct.
 
+#[cfg(target_arch = "aarch64")]
+use std::arch::aarch64::*;
+#[cfg(target_arch = "x86_64")]
 use std::arch::x86_64::*;
+
+/// The node search the hand-written SIMD path uses on this machine.
+pub fn simd_name() -> &'static str {
+    if cfg!(target_arch = "aarch64") {
+        "neon"
+    } else if simd_available() {
+        "avx2"
+    } else {
+        "portable"
+    }
+}
+
+fn simd_available() -> bool {
+    #[cfg(target_arch = "x86_64")]
+    {
+        std::is_x86_feature_detected!("avx2")
+    }
+    #[cfg(not(target_arch = "x86_64"))]
+    {
+        cfg!(target_arch = "aarch64") // NEON is part of the AArch64 baseline
+    }
+}
+
+/// Asks the CPU to start loading the line that holds `p`. A hint: it never faults and does nothing on targets without one.
+#[inline(always)]
+fn prefetch(p: *const u32) {
+    #[cfg(target_arch = "x86_64")]
+    // SAFETY: a prefetch has no memory effect and is defined for any address.
+    unsafe {
+        _mm_prefetch(p as *const i8, _MM_HINT_T0)
+    };
+    #[cfg(target_arch = "aarch64")]
+    // SAFETY: `prfm` is a hint: it cannot fault, writes nothing and changes no flags. The stable intrinsic does not exist
+    // yet, so it is written as assembly.
+    unsafe {
+        std::arch::asm!("prfm pldl1keep, [{p}]", p = in(reg) p, options(nostack, preserves_flags, readonly))
+    };
+    #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
+    let _ = p;
+}
+
+/// An assembly block that holds only a comment. The two arms need different comments, or the compiler merges them into one.
+macro_rules! keep_branch {
+    ($arm:literal) => {
+        #[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
+        // SAFETY: the block is a comment: it executes nothing, reads nothing and writes nothing.
+        unsafe {
+            std::arch::asm!($arm, options(nostack, preserves_flags))
+        };
+    };
+}
+
+/// The textbook binary search: compare, branch, keep one half. The branch is unpredictable on random queries. Written as
+/// an ordinary `if`, the compiler turns it into conditional moves; a different comment-only assembly block in each arm is a
+/// side effect it can neither run speculatively nor merge, so a real branch stays (read the assembly if you change this).
+pub fn branchy(sorted: &[u32], x: u32) -> Option<u32> {
+    let (mut lo, mut hi) = (0usize, sorted.len());
+    while lo < hi {
+        let mid = lo + (hi - lo) / 2;
+        if sorted[mid] < x {
+            keep_branch!("# below");
+            lo = mid + 1;
+        } else {
+            keep_branch!("# not below");
+            hi = mid;
+        }
+    }
+    sorted.get(lo).copied()
+}
 
 /// Oracle: the sorted vector and `partition_point`.
 pub fn oracle(sorted: &[u32], x: u32) -> Option<u32> {
@@ -82,7 +154,7 @@ impl Eytzinger {
         let mut k = 1usize;
         while k <= n {
             if prefetch {
-                unsafe { _mm_prefetch(a.as_ptr().wrapping_add(16 * k) as *const i8, _MM_HINT_T0) };
+                self::prefetch(a.as_ptr().wrapping_add(16 * k));
             }
             k = 2 * k + (a[k] < x) as usize;
         }
@@ -102,7 +174,7 @@ struct Node([u32; 16]);
 pub struct STree {
     levels: Vec<Vec<Node>>, // levels[0] = leaves, last = the root (one node)
     n: usize,
-    avx2: bool,
+    simd: bool,
 }
 
 impl STree {
@@ -129,7 +201,7 @@ impl STree {
             }).collect();
         }
         levels.push(cur);
-        STree { levels, n: sorted.len(), avx2: std::is_x86_feature_detected!("avx2") }
+        STree { levels, n: sorted.len(), simd: simd_available() }
     }
 
     pub fn height(&self) -> usize {
@@ -147,6 +219,7 @@ impl STree {
     }
 
     /// The same with AVX2. There is no unsigned compare, so both sides are biased by 2^31 and compared as signed.
+    #[cfg(target_arch = "x86_64")]
     #[target_feature(enable = "avx2")]
     unsafe fn count_less_avx2(node: &Node, x: u32) -> usize {
         let bias = _mm256_set1_epi32(i32::MIN);
@@ -160,16 +233,37 @@ impl STree {
         (m_lo.count_ones() + m_hi.count_ones()) as usize
     }
 
+    /// The same with NEON: four registers of 4 keys. NEON has an unsigned compare, so no bias is needed; each lane that
+    /// matches is all ones (-1), and there is no `movemask`, so the four masks are added and the lanes summed.
+    #[cfg(target_arch = "aarch64")]
     #[inline(always)]
-    fn count(&self, node: &Node, x: u32, simd: bool) -> usize {
-        if simd && self.avx2 {
-            unsafe { Self::count_less_avx2(node, x) }
-        } else {
-            Self::count_less_portable(node, x)
+    fn count_less_neon(node: &Node, x: u32) -> usize {
+        // SAFETY: NEON is part of the AArch64 baseline, and `node.0` is 16 initialised u32, four loads of 4.
+        unsafe {
+            let xv = vdupq_n_u32(x);
+            let p = node.0.as_ptr();
+            let a = vcltq_u32(vld1q_u32(p), xv);
+            let b = vcltq_u32(vld1q_u32(p.add(4)), xv);
+            let c = vcltq_u32(vld1q_u32(p.add(8)), xv);
+            let d = vcltq_u32(vld1q_u32(p.add(12)), xv);
+            let sum = vaddq_u32(vaddq_u32(a, b), vaddq_u32(c, d));
+            0u32.wrapping_sub(vaddvq_u32(sum)) as usize
         }
     }
 
-    /// `simd` selects the AVX2 node search when the CPU has it; otherwise the portable loop runs.
+    #[inline(always)]
+    fn count(&self, node: &Node, x: u32, simd: bool) -> usize {
+        if simd && self.simd {
+            #[cfg(target_arch = "x86_64")]
+            // SAFETY: `self.simd` is true only when the CPU reported AVX2.
+            return unsafe { Self::count_less_avx2(node, x) };
+            #[cfg(target_arch = "aarch64")]
+            return Self::count_less_neon(node, x);
+        }
+        Self::count_less_portable(node, x)
+    }
+
+    /// `simd` selects the hand-written node search (AVX2 or NEON) when the CPU has it; otherwise the portable loop runs.
     pub fn search(&self, x: u32, simd: bool) -> Option<u32> {
         let mut block = 0usize;
         for (depth, level) in self.levels.iter().enumerate().rev() {

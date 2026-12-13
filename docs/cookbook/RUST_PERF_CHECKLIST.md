@@ -203,7 +203,7 @@ The cloud VM is x86-64 (Xeon with AVX2 and AVX-512), has no performance-monitori
 
 | Phase | Item | Why the VM cannot show it | What to do on the M4 |
 |---|---|---|---|
-| 1 (merged) | `asm.rs` facts on AArch64 | The `is_simd` lane test (`v0.4s`) and the call detection for `bl` are written but never ran | `cargo test --release -p cb-perf-measure asm`; fix any threshold that differs |
+| 1 (merged) | `asm.rs` facts on AArch64 | The `is_simd` lane test (`v0.4s`) and the call detection for `bl` are written but never ran | `cargo test --release -p cb-perf-measure asm`; fix any threshold that differs. **Run 2026-12-13 (M4 Pro):** 5 of the 6 asm tests failed because the parser did not read Mach-O (underscored symbols, `L` labels, no end marker); fixed, no threshold changed. The profile test also failed: `opt-level z` made a binary 240 bytes larger than `opt-level 3` (359,248 against 359,008), now allowed 1% |
 | 1 (merged) | `counters.rs` | There is no `perf_event_open` on macOS, and the VM has no PMU. The module returns "unavailable" on both | Use Instruments (CPU Counters, Time Profiler) on the scanner; a macOS counter backend (`kpc`, private) is out of scope, say so in the lesson |
 | 1 (merged) | `env.rs` pinning and probe | macOS has no core pinning on Apple silicon, only QoS classes | Check the probe output and add a QoS note; confirm `pin_to_cpu` returns the documented error |
 | 1 (merged) | Scanner and Cargo-profile tables | Numbers are from an x86 VM | Run the demo; add an M4 column to the lesson tables |

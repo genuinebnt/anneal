@@ -1,7 +1,8 @@
 //! An open-addressing hash table with 16-byte slots, load factor one half, probed by key. Slot empty = key 0 (keys are
 //! non-zero). `get` is the oracle.
 
-use crate::prefetch::prefetch;
+use crate::adaptive;
+use crate::prefetch::{prefetch, prefetch_form};
 
 #[derive(Clone, Copy)]
 #[repr(C)]
@@ -75,7 +76,14 @@ pub fn probe_plain(t: &Table, keys: &[u64], out: &mut Vec<Option<u32>>) {
 /// Look-ahead: before probing key `i`, prefetch the slot of key `i + d`.
 pub fn probe_lookahead(t: &Table, keys: &[u64], d: usize, out: &mut Vec<Option<u32>>) {
     out.clear();
-    for i in 0..keys.len() {
+    lookahead_range(t, keys, 0..keys.len(), d, out);
+}
+
+/// The look-ahead loop over part of a batch. Kept out of line so that a fixed and a measured distance run the very same
+/// machine code, and a difference between them is the distance's.
+#[inline(never)]
+fn lookahead_range(t: &Table, keys: &[u64], range: std::ops::Range<usize>, d: usize, out: &mut Vec<Option<u32>>) {
+    for i in range {
         if let Some(&k) = keys.get(i + d) {
             prefetch(t.slot_ptr(k));
         }
@@ -94,4 +102,28 @@ pub fn probe_group(t: &Table, keys: &[u64], g: usize, out: &mut Vec<Option<u32>>
             out.push(t.get(k));
         }
     }
+}
+
+/// Look-ahead with one of the `prfm` forms of `prefetch`, to price the addressing form.
+pub fn probe_lookahead_form<const F: u8>(t: &Table, keys: &[u64], d: usize, out: &mut Vec<Option<u32>>) {
+    out.clear();
+    for i in 0..keys.len() {
+        if let Some(&k) = keys.get(i + d) {
+            prefetch_form::<F, Slot>(t.slots.as_ptr(), hash(k) & t.mask);
+        }
+        out.push(t.get(keys[i]));
+    }
+}
+
+/// The distance measured while running, as ClickHouse's `PrefetchingHelper` does: probe the first `SAMPLE` keys with the
+/// smallest distance, time them, choose the distance from that cost and probe the rest with it. Returns the distance.
+pub fn probe_adaptive(t: &Table, keys: &[u64], out: &mut Vec<Option<u32>>) -> usize {
+    out.clear();
+    let sample = adaptive::SAMPLE.min(keys.len());
+    let start = std::time::Instant::now();
+    lookahead_range(t, keys, 0..sample, adaptive::MIN, out);
+    let ns = start.elapsed().as_nanos() as f64 / sample.max(1) as f64;
+    let d = adaptive::distance(ns, adaptive::MIN, adaptive::MAX);
+    lookahead_range(t, keys, sample..keys.len(), d, out);
+    d
 }

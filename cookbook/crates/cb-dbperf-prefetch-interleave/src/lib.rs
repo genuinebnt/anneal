@@ -64,6 +64,18 @@ mod tests {
                 probe_lookahead(&t, &q, d, &mut out);
                 assert_eq!(out, want, "lookahead d={d} n={n} m={m}");
             }
+            probe_adaptive(&t, &q, &mut out);
+            assert_eq!(out, want, "adaptive n={n} m={m}");
+            for d in [0usize, 1, 16, 100_000] {
+                use super::prefetch::*;
+                macro_rules! check {
+                    ($($f:ident),*) => {$(
+                        probe_lookahead_form::<$f>(&t, &q, d, &mut out);
+                        assert_eq!(out, want, "form {} d={d} n={n} m={m}", stringify!($f));
+                    )*};
+                }
+                check!(NONE, REGISTER, OFFSET, SCALED, L2, STREAM);
+            }
             for g in [0usize, 1, 2, 3, 8, 64, 100_000] {
                 probe_group(&t, &q, g, &mut out);
                 assert_eq!(out, want, "group g={g} n={n} m={m}");
@@ -97,7 +109,7 @@ mod tests {
             let mut out = vec![];
             lookup_plain(&t, &q, &mut out);
             assert_eq!(out, want);
-            for g in [0usize, 1, 2, 3, 7, 16, 64, 5000] {
+            for g in [0usize, 1, 2, 3, 7, 16, 64, 256, 5000] {
                 lookup_amac(&t, &q, g, &mut out);
                 assert_eq!(out, want, "g={g} n={n} m={m}");
             }

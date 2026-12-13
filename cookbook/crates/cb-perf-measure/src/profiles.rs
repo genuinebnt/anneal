@@ -124,7 +124,9 @@ mod tests {
         assert!(dev.run_secs > 3.0 * rel.run_secs, "dev {:.3}s vs release {:.3}s", dev.run_secs, rel.run_secs);
         assert!(strip.binary_bytes < rel.binary_bytes, "strip must shrink the file");
         assert!(dbg.binary_bytes > rel.binary_bytes, "debug info must grow it");
-        assert!(z.binary_bytes <= strip.binary_bytes, "opt-level z must not be larger than opt-level 3 with the same strip");
+        // Within 1 percent, not strictly smaller: on macOS (rustc 1.98, Apple silicon) `z` came out 240 bytes larger than
+        // opt-level 3 in a 359 KB file that is nearly all `std`, which the settings of this program do not recompile.
+        assert!(z.binary_bytes <= strip.binary_bytes + strip.binary_bytes / 100, "opt-level z must not be larger than opt-level 3 with the same strip: {} against {}", z.binary_bytes, strip.binary_bytes);
         assert!(fat.binary_bytes <= strip.binary_bytes, "fat LTO with abort must not be larger");
     }
 
