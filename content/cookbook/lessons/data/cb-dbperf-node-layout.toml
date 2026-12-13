@@ -6,7 +6,7 @@ chapter_order = 11
 order = 542
 kind = "lesson"
 level = "advanced"
-code = ["crates/cb-dbperf-node-layout/src/lib.rs", "crates/cb-dbperf-node-layout/src/main.rs", "crates/cb-dbperf-node-layout/README.md", "crates/cb-dbperf-node-layout/Cargo.toml", "crates/cb-dbperf-node-layout/src/search.rs", "crates/cb-dbperf-node-layout/src/strpage.rs"]
+code = ["crates/cb-dbperf-node-layout/src/lib.rs", "crates/cb-dbperf-node-layout/src/main.rs", "crates/cb-dbperf-node-layout/README.md", "crates/cb-dbperf-node-layout/Cargo.toml", "crates/cb-dbperf-node-layout/src/search.rs", "crates/cb-dbperf-node-layout/src/strpage.rs", "crates/cb-dbperf-node-layout/src/sweep.rs"]
 lede = "Why the layout of an index node, not the count of comparisons, decides a lookup once the index is bigger than the cache."
 summary = """
 A lookup in a 128 MiB sorted array took about 900 ns with a binary search when each query waited for the last. A static B-tree of 64-byte nodes took 92 ns. Inside the cache, a plain binary search was as good as anything. Prefix truncation more than halved a page of string keys and a hint array saved a little more. The hand-written branchless loop lost to the standard library, and the page says so.
@@ -67,6 +67,37 @@ Real index keys are strings, often with a long shared prefix such as a tenant, a
 Prefix truncation more than halves the page, which means more keys per cache line and more per I/O. Search first compares the query with the prefix: a query that is below, above or a proper prefix of it is answered with no key comparison at all. The hint array holds the first 4 bytes of every few-th key, so one pass over 16 integers narrows the binary search to a few slots before any string is compared.
 
 A test builds 400 random key sets, with prefixes, a two-letter alphabet, keys that are prefixes of one another and zero bytes, and checks all three pages against `binary_search` for present, extended and truncated targets. The hint bounds are the easy part to get wrong: a head compares only strictly, because two different keys can share a head.
+"""
+
+[[sections]]
+heading = "What changes on an Apple M4?"
+body = """
+The same program on a MacBook Pro with an M4 Pro (128-byte cache lines, 16 KiB pages, NEON). Median of 3 runs, with another process keeping one core busy. Nanoseconds per lookup:
+
+| Keys | `std` | Branchy | Eytzinger + prefetch | Static B-tree + NEON |
+| --- | --- | --- | --- | --- |
+| 4 KiB, throughput | 5.1 | 13.5 | 41 | 4.4 |
+| 128 MiB, throughput | 153 | 241 | 57 | 21 |
+| 128 MiB, latency | 440 | 203 | 64 | 78 |
+
+A sweep of the node size over 128 MiB of keys, counting the smaller keys with vector compares:
+
+| Node | 64 B | 128 B | 256 B | 1 KiB | 16 KiB |
+| --- | --- | --- | --- | --- | --- |
+| Throughput, ns | 21.2 | 18.0 | 29.5 | 72 | 754 |
+| Latency, ns | 81 | 68 | 72 | 90 | 779 |
+
+The best node is one M4 cache line, 128 bytes, not the 64 bytes that is right on x86. The larger page does not ask for larger nodes.
+
+Three results were not expected.
+
+Hand-written NEON was no faster than the portable loop, which the compiler vectorizes into the same compares. The same plain loop, inlined into a descent with a different node type, became 16 chained scalar compares and was 3 times slower. Read the assembly before blaming a node size.
+
+A real branch is the slowest way to search in cache and the fastest sorted-array search when each query depends on the last: the branch predictor starts the next load before the comparison is known. A plain `if` does not give you that branch, because the compiler turns it into a conditional move.
+
+The Eytzinger prefetch made small searches 8 times slower. Near the leaves it asks for an index past the end of the array. In a standalone copy of the loop, clamping the index to the array took 1,024 keys from 77 ns to 7.6. The x86 machine did not show this.
+
+Windows was not run.
 """
 
 [[sources]]

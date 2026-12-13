@@ -6,8 +6,10 @@
 //!
 //! - `search`: a sorted array of `u32` keys searched four ways: `std`'s binary search, a branchless lower bound, an
 //!   **Eytzinger** (breadth-first) layout with prefetch, and a **static B-tree** whose 16-key nodes are one cache line each and
-//!   are searched with a SIMD compare (AVX2 when present, a portable loop otherwise). Every search returns the smallest key
+//!   are searched with a SIMD compare (AVX2 or NEON, a portable loop otherwise). Every search returns the smallest key
 //!   at least as large as the query, checked against `slice::partition_point` on a sorted vector.
+//! - `sweep`: the same static tree with nodes from 64 bytes to 16 KiB, each searched by a linear SIMD count or by a binary
+//!   search inside the node, to see where the best node size is on a given machine.
 //! - `strpage`: a 4 KiB slotted page of string keys, searched plain, with the common prefix stored once (**prefix truncation**),
 //!   and with a **hint array** of leading 4-byte heads that narrows the binary search before any key is compared.
 //!
@@ -16,6 +18,7 @@
 
 pub mod search;
 pub mod strpage;
+pub mod sweep;
 
 #[cfg(test)]
 mod tests {
@@ -55,6 +58,7 @@ mod tests {
             for x in queries(&s, 7) {
                 let want = oracle(&s, x);
                 assert_eq!(std_search(&s, x), want, "std n={n} x={x}");
+                assert_eq!(branchy(&s, x), want, "branchy n={n} x={x}");
                 assert_eq!(branchless(&s, x), want, "branchless n={n} x={x}");
                 assert_eq!(branchless_unchecked(&s, x), want, "branchless unchecked n={n} x={x}");
                 assert_eq!(e.search(x, false), want, "eytzinger n={n} x={x}");
@@ -62,6 +66,27 @@ mod tests {
                 assert_eq!(t.search(x, false), want, "stree portable n={n} x={x}");
                 assert_eq!(t.search(x, true), want, "stree simd n={}, x={x}", s.len());
             }
+        }
+    }
+
+    #[test]
+    fn every_node_size_matches_the_oracle() {
+        use super::sweep::WideTree;
+        fn check<const K: usize>(s: &[u32], qs: &[u32]) {
+            let t = WideTree::<K>::build(s);
+            for &x in qs {
+                let want = oracle(s, x);
+                assert_eq!(t.search_scan(x), want, "scan K={K} n={} x={x}", s.len());
+                assert_eq!(t.search_binary(x), want, "binary K={K} n={} x={x}", s.len());
+            }
+        }
+        for (i, &n) in SIZES.iter().enumerate() {
+            let s = keys(n, 100 + i as u64);
+            let qs = queries(&s, 7);
+            check::<16>(&s, &qs);
+            check::<32>(&s, &qs);
+            check::<256>(&s, &qs);
+            check::<4096>(&s, &qs);
         }
     }
 

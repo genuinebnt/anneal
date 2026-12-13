@@ -5,6 +5,10 @@
 //! idle figure.
 
 pub const ASSUMED_LATENCY_NS: f64 = 100.0;
+/// Iterations timed before the distance is chosen, and the clamp on the distance, all as in ClickHouse.
+pub const SAMPLE: usize = 100;
+pub const MIN: usize = 4;
+pub const MAX: usize = 32;
 
 pub fn distance(ns_per_iteration: f64, min: usize, max: usize) -> usize {
     if ns_per_iteration <= 0.0 {

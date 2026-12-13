@@ -27,7 +27,11 @@ bugs the tests must catch) and real-world notes marked UNVERIFIED (written from 
 - Only existing code touched: two additive getters on `cb_query_optimizer::Plan` (`estimated_rows`, `estimated_cost`).
 - Not done: "How this is tested" pointers inside the existing crate READMEs; URLs in the pages are unchecked.
 
-## Database performance chapter (2026-12-13, done on the cloud VM; M4 runs pending)
+## Database performance chapter (2026-12-13, built on the cloud VM; M4 runs in progress)
+
+M4 runs, batch 1 (stacked PRs; the last column of DB_PERF_M4.md says which rows are done): every crate builds and passes on
+macOS; `cb-perf-measure` asm facts read Mach-O; node-layout (NEON search, a node-size sweep: 128 bytes wins) and
+prefetch-interleave (`prfm` forms, distance measured at run time) have M4 tables in their READMEs and lessons.
 
 Plan: [docs/cookbook/DB_PERF_PLAN.md](cookbook/DB_PERF_PLAN.md) (16 `cb-dbperf-*` crates, research, source reading); what waits for the M4:
 [docs/cookbook/DB_PERF_M4.md](cookbook/DB_PERF_M4.md). Built: crate 0 `cb-dbperf-workbench` (7 tests; lesson in Data / Databases / Performance

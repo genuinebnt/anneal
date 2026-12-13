@@ -66,24 +66,46 @@ fn next_id() -> u64 {
 
 /// The instruction lines of function `name` in `asm`, without labels, directives and comments.
 pub fn function(asm: &str, name: &str) -> Option<String> {
-    let mut lines = asm.lines().skip_while(|l| l.trim_end() != format!("{name}:"));
+    // Mach-O (macOS) puts an underscore before every C symbol and follows the label with a comment on the same line.
+    let (elf, macho) = (format!("{name}:"), format!("_{name}:"));
+    let mut lines = asm.lines().skip_while(|l| {
+        let label = l.split(';').next().unwrap_or("").trim_end();
+        label != elf && label != macho
+    });
     lines.next()?;
     let mut body = Vec::new();
     for l in lines {
         let t = l.trim();
-        if t.starts_with(".cfi_endproc") || t.starts_with(".Lfunc_end") || t.starts_with(".size") {
+        if t.starts_with(".cfi_endproc") || t.starts_with(".Lfunc_end") || t.starts_with("Lfunc_end") || t.starts_with(".size") {
             break;
         }
-        // A local label such as `.LBB0_2:` is a jump target inside the function; the instructions after it belong to it.
-        if t.is_empty() || t.starts_with('.') && (t.ends_with(':') || !t.contains('\t') && !t.contains(' ')) || t.starts_with('#') || t.starts_with("//") || t.starts_with(';') {
-            continue;
+        // Mach-O has no end marker when there is no unwind table (`panic=abort`): the function ends where the next
+        // section or symbol starts.
+        if t.starts_with(".section") || t.starts_with(".globl") || t.starts_with(".subsections_via_symbols") || l.starts_with('_') && is_label(t) {
+            break;
         }
-        if t.starts_with('.') {
-            continue; // directive
+        // A local label such as `.LBB0_2:` (`LBB0_2:` on Mach-O) is a jump target inside the function; the instructions
+        // after it belong to it. Directives start with a dot; comments with `#`, `//` or `;`.
+        if t.is_empty() || t.starts_with('.') || t.starts_with('#') || t.starts_with("//") || t.starts_with(';') || is_local_label(t) {
+            continue;
         }
         body.push(t.to_string());
     }
     Some(body.join("\n"))
+}
+
+/// A label line local to the function in Mach-O assembly, which has no leading dot: `LBB0_2:  ; =>This Inner Loop`.
+fn is_local_label(line: &str) -> bool {
+    line.starts_with('L') && is_label(line)
+}
+
+fn is_label(line: &str) -> bool {
+    line.split(';').next().unwrap_or("").trim_end().ends_with(':')
+}
+
+/// A branch target inside the function: ELF `.LBB..`, Mach-O `LBB..`. Mach-O symbols start with an underscore.
+fn is_local_target(target: &str) -> bool {
+    target.starts_with(".L") || ["LBB", "Ltmp", "LJTI"].iter().any(|p| target.starts_with(p))
 }
 
 fn is_simd(line: &str) -> bool {
@@ -112,7 +134,7 @@ pub fn facts(asm: &str, name: &str) -> Option<Facts> {
         .filter(|l| call_op.iter().any(|c| l.starts_with(c)))
         .filter_map(|l| l.split_whitespace().last())
         .map(|t| t.trim_start_matches('*').split('@').next().unwrap_or("").to_string())
-        .filter(|t| !t.is_empty() && !t.starts_with(".L") && !t.starts_with('[') && !t.starts_with('%'))
+        .filter(|t| !t.is_empty() && !is_local_target(t) && !t.starts_with('[') && !t.starts_with('%'))
         .collect();
     calls.sort();
     calls.dedup();
@@ -212,6 +234,18 @@ mod tests {
     fn missing_function_and_bad_source_are_errors() {
         assert!(facts_of(INDEXED, "nope", &Options::default()).unwrap_err().contains("not found"));
         assert!(facts_of("fn broken(", "x", &Options::default()).is_err());
+    }
+
+    #[test]
+    fn mach_o_labels_and_comments_are_understood() {
+        let asm = "_a:                  ; @a\n\t.cfi_startproc\n\tcbz\tx1, LBB0_2\nLBB0_1:          ; =>This Inner Loop\n\tbl\t_callee\n\tb\tLBB0_1\nLBB0_2:\n\tret\n\t.cfi_endproc\n\t; -- End function\n_b:\n\tnop\n";
+        assert_eq!(function(asm, "a").unwrap(), "cbz\tx1, LBB0_2\nbl\t_callee\nb\tLBB0_1\nret");
+        if cfg!(target_arch = "aarch64") {
+            assert_eq!(facts(asm, "a").unwrap().calls, ["_callee"]);
+        }
+        // Without unwind tables nothing marks the end: the next symbol or section does.
+        assert_eq!(function("_a:\n\tret\n_b:\n\tnop\n", "a").unwrap(), "ret");
+        assert_eq!(function("_a:\n\tret\n\t.section\t__TEXT,__cstring\nl_anon.0:\n\t.asciz\t\"x\"\n", "a").unwrap(), "ret");
     }
 
     #[test]
