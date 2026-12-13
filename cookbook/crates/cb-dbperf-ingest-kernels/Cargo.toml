@@ -1,0 +1,12 @@
+[package]
+name = "cb-dbperf-ingest-kernels"
+version = "0.1.0"
+edition = "2021"
+description = "Bulk load kernels for CSV: a scalar quote-aware state machine, a 64-byte bitmask structural index (portable, AVX2, AVX-512 and a compile-checked NEON classifier, with a prefix-XOR quote mask carried across blocks), SWAR parsing of eight digits at a time, and columns built from the index, all checked against the scalar parser and std::str::parse on adversarial input (std only)."
+publish = false
+
+[lib]
+name = "dbperf_ingest"
+
+[dependencies]
+cb-perf-measure = { path = "../cb-perf-measure" }
