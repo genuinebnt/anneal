@@ -78,7 +78,7 @@ The same program on a MacBook Pro with an M4 Pro. Median of 3 runs, with another
 
 Two expectations from the x86 run failed. A larger L1 was supposed to move the best vector size up. There is no best size to move: from 512 rows to a million the cost stays at 0.65 ns, and a vector as large as the whole table costs 0.68. And the point where bitmaps overtake selection vectors, about 60% kept on the VM, does not exist here: selection stays under 1 ns at every selectivity and bitmaps stay near 2.
 
-What held: the branch-free predicated loop is fastest (0.22 ns flat), the branchy fused loop is worst in the middle, and with an expensive projection selection wins again (0.58 ns at 0.5% kept, against 3.88 predicated).
+What held: the branch-free predicated loop is fastest (0.22 ns flat) and the branchy fused loop is worst in the middle. With an expensive projection selection wins again (0.58 ns at 0.5% kept, against 3.88 predicated).
 
 Windows was not run.
 """
