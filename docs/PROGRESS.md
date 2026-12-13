@@ -9,6 +9,12 @@ the date below. Do not let it drift: a wrong line here costs the next agent more
 
 Last updated: **2026-12-12** (Vim Power sections 1 and 2 and Power Jungle, see its section below; before it, 2026-12-11: cookbook database internals P1, P2 and P3 items, see its section below; before it, 2026-11-28: the Vim area, phase 1, now on real Neovim in wasm, see its section below; before it, 2026-11-27: BusTub review branch, see its section below; before it, 2026-11-02: SQL course modules 5 to 7, which finish part I; system design in depth and the reading view, error screens, the crash fix, the SQL performance course pilot with its plan pipeline and plan view; see section 0 for what to do next).
 
+## Database performance chapter (2026-12-13, in flight)
+
+Plan: [docs/cookbook/DB_PERF_PLAN.md](cookbook/DB_PERF_PLAN.md) (15 `cb-dbperf-*` crates, research, source reading); what waits for the M4:
+[docs/cookbook/DB_PERF_M4.md](cookbook/DB_PERF_M4.md). Built: crate 0 `cb-dbperf-workbench` (7 tests; lesson in Data / Databases / Performance
+engineering for databases). Next, in plan order: 1 node layout, 2 prefetch and interleave, 3 buffer hot path, then 5 to 8, 4, 9, 11, 12, 10, 13, 15, 14.
+
 ## Vim Power, sections 1 and 2 and Power Jungle (2026-12-12, PR open)
 
 The next Vim track after Basics (plan: `content/vim/CURRICULUM.md`, "Vim Power"), with its practice track, both published.
