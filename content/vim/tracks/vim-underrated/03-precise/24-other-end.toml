@@ -1,0 +1,74 @@
+id = "vim-underrated/24"
+title = "o in Visual mode \u2014 move the other end"
+kind = "tip"
+new_keys = ["o"]
+guided = 2
+why = """
+In Visual mode `o` jumps to the other end of the selection, so you can fix the start after stretching the end. In a block, `O` goes to the other corner of the same line.
+"""
+
+[[rep]]
+goal = "Delete `very old `: start at `old`, then move the start back."
+start = """
+a very old car
+"""
+cursor = [1, 8]
+expect = """
+a car
+"""
+par = "v f<Space> o b d"
+
+[[rep]]
+goal = "Delete the three lines of the body, starting from the middle one."
+start = """
+start
+    a();
+    b();
+    c();
+end
+"""
+cursor = [3, 5]
+expect = """
+start
+end
+"""
+par = "V j o k d"
+
+[[rep]]
+goal = "Upper-case `get user`, selecting from `user` backwards."
+start = """
+get user by id
+"""
+cursor = [1, 5]
+expect = """
+GET USER by id
+"""
+par = "v e o b U"
+
+[[rep]]
+goal = "Delete the parameters `, mut y`: select `y`, extend the start back over them."
+start = """
+fn f(x, mut y) {}
+"""
+cursor = [1, 13]
+expect = """
+fn f(x) {}
+"""
+par = "v o b b d"
+
+[[rep]]
+goal = "Indent the block, selecting down then up from the middle."
+start = """
+if x:
+a()
+b()
+c()
+"""
+cursor = [3, 1]
+expect = """
+if x:
+	a()
+	b()
+	c()
+"""
+par = "V j o k >"

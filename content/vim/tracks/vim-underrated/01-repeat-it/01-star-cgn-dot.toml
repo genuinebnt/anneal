@@ -1,0 +1,89 @@
+id = "vim-underrated/01"
+title = "* cgn . \u2014 change the next match, then dot"
+kind = "tip"
+new_keys = ["*", "cgn", "."]
+guided = 2
+why = """
+`*` searches for the word under the cursor and `cgn` changes the next match of it. After that `.` does the whole thing again, one match a press, and `n` skips one you want to keep.
+"""
+
+[[rep]]
+goal = "Rename `tmp` to `sum` everywhere."
+start = """
+let tmp = 0;
+for x in xs {
+    tmp += x;
+}
+println!("{tmp}");
+"""
+cursor = [1, 5]
+expect = """
+let sum = 0;
+for x in xs {
+    sum += x;
+}
+println!("{sum}");
+"""
+par = "* cgn \"sum\" <Esc> . ."
+
+[[rep]]
+goal = "The port moved: every `8080` becomes `9000`."
+start = """
+listen: 8080
+health: http://localhost:8080/ok
+metrics: http://localhost:8080/m
+"""
+cursor = [1, 9]
+expect = """
+listen: 9000
+health: http://localhost:9000/ok
+metrics: http://localhost:9000/m
+"""
+par = "* cgn \"9000\" <Esc> . ."
+
+[[rep]]
+goal = "Rename `usr` to `user` in all three places."
+start = """
+def greet(usr):
+    name = usr.name
+    return f"hi {name}, {usr.id}"
+"""
+cursor = [1, 11]
+expect = """
+def greet(user):
+    name = user.name
+    return f"hi {name}, {user.id}"
+"""
+par = "* cgn \"user\" <Esc> . ."
+
+[[rep]]
+goal = "Rename `cnt` to `total`, but leave the one on line 3 alone."
+start = """
+let mut cnt = 0;
+cnt += 1;
+log("cnt");
+send(cnt);
+"""
+cursor = [1, 9]
+expect = """
+let mut total = 0;
+total += 1;
+log("cnt");
+send(total);
+"""
+par = "* cgn \"total\" <Esc> n n . ."
+
+[[rep]]
+goal = "`staging` is now `prod`, on every line."
+start = """
+db: staging-db
+cache: staging-cache
+queue: staging-queue
+"""
+cursor = [1, 5]
+expect = """
+db: prod-db
+cache: prod-cache
+queue: prod-queue
+"""
+par = "* cgn \"prod\" <Esc> . ."

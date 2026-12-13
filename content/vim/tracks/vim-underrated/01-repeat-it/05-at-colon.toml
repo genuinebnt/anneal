@@ -1,0 +1,91 @@
+id = "vim-underrated/05"
+title = "@: \u2014 the last command again"
+kind = "tip"
+new_keys = ["@:", "@@"]
+guided = 2
+why = """
+`@:` repeats the last `:` command, whatever it was, and after it `@@` does so again. Good for `:m`, `:t` and ranged commands that `.` cannot repeat.
+"""
+
+[[rep]]
+goal = "Move the `use` line down three lines, one `:m+1` at a time."
+start = """
+use std::fmt;
+use a::b;
+use c::d;
+use e::f;
+fn main() {}
+"""
+cursor = [1, 1]
+expect = """
+use a::b;
+use c::d;
+use e::f;
+use std::fmt;
+fn main() {}
+"""
+par = ": \"m+1\" <CR> @: @@"
+
+[[rep]]
+goal = "Make three more copies of the separator below it."
+start = """
+---
+title
+"""
+cursor = [1, 1]
+expect = """
+---
+---
+---
+---
+title
+"""
+par = ": \"t.\" <CR> @: @@"
+
+[[rep]]
+goal = "Indent these three lines, one command a line."
+start = """
+a
+b
+c
+"""
+cursor = [1, 1]
+expect = """
+	a
+	b
+	c
+"""
+par = ": \">\" <CR> j @: j @@"
+
+[[rep]]
+goal = "Delete the three debug lines."
+start = """
+fn run() {
+    dbg!(a);
+    dbg!(b);
+    dbg!(c);
+    done()
+}
+"""
+cursor = [2, 5]
+expect = """
+fn run() {
+    done()
+}
+"""
+par = ": \"d\" <CR> @: @@"
+
+[[rep]]
+goal = "Move `main` to the bottom, past both helpers, by repeating."
+start = """
+def main(): run()
+def load(): pass
+def save(): pass
+"""
+cursor = [1, 1]
+expect = """
+def load(): pass
+def save(): pass
+def main(): run()
+"""
+par = ": \"m+1\" <CR> @:"

@@ -1,0 +1,97 @@
+id = "vim-underrated/18"
+title = "Ctrl-o and Ctrl-i \u2014 back and forward through jumps"
+kind = "tip"
+new_keys = ["<C-o>", "<C-i>"]
+guided = 2
+why = """
+Every jump is remembered. `Ctrl-o` goes back to the one before, `Ctrl-i` forward again, as often as you like.
+"""
+config_note = "Your LazyVim maps `Tab`, the same key as `Ctrl-i`, to the next buffer: use `gB` there."
+
+[[rep]]
+goal = "Go to the top, then the bottom; come back twice and change `here` to `there`."
+start = """
+title
+x = here
+y
+z
+end
+"""
+cursor = [2, 5]
+expect = """
+title
+x = there
+y
+z
+end
+"""
+par = "<C-f> k k k cw \"there\" <Esc>"
+
+[[rep]]
+goal = "Delete the debug line at the bottom and return to fix `ture`."
+start = """
+ok = ture
+a
+b
+dbg!(x)
+"""
+cursor = [1, 6]
+expect = """
+ok = true
+a
+b
+"""
+par = "G dd <C-o> cw \"true\" <Esc>"
+
+[[rep]]
+goal = "Visit the top, come back, then add `;` here."
+start = """
+use a;
+
+fn f() {
+    go()
+}
+"""
+cursor = [4, 9]
+expect = """
+use a;
+
+fn f() {
+    go();
+}
+"""
+par = "$ a \";\" <Esc>"
+
+[[rep]]
+goal = "Fix the header's `titel`, then come back and set `x` to 1."
+start = """
+# titel
+body
+body
+x = 0
+"""
+cursor = [4, 5]
+expect = """
+# title
+body
+body
+x = 1
+"""
+par = "gg ciw \"title\" <Esc> <C-o> r 1"
+
+[[rep]]
+goal = "Append `!` to the last line, return here and capitalise the word."
+start = """
+note
+a
+b
+done
+"""
+cursor = [1, 1]
+expect = """
+Note
+a
+b
+done!
+"""
+par = "G A \"!\" <Esc> <C-o> ~"

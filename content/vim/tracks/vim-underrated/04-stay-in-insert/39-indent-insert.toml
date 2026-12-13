@@ -1,0 +1,76 @@
+id = "vim-underrated/39"
+title = "Ctrl-t and Ctrl-d \u2014 shift the line while typing"
+kind = "tip"
+new_keys = ["<C-t>", "<C-d>"]
+guided = 2
+why = """
+In Insert mode `Ctrl-t` indents the line one step and `Ctrl-d` takes one away, wherever the cursor is on it.
+"""
+
+[[rep]]
+goal = "Indent this line one step while adding `;`."
+start = """
+if x {
+return
+}
+"""
+cursor = [2, 7]
+expect = """
+if x {
+	return;
+}
+"""
+par = "A \";\" <C-t> <Esc>"
+
+[[rep]]
+goal = "The closing line is indented too far: pull it back and add `;`."
+start = """
+let a = [
+        ]
+"""
+cursor = [2, 10]
+expect = """
+let a = [
+];
+"""
+par = "A \";\" <C-d> <Esc>"
+
+[[rep]]
+goal = "Add the body line under the `def`, indented."
+start = """
+def f():
+"""
+cursor = [1, 9]
+expect = """
+def f():
+	pass
+"""
+par = "o <C-t> \"pass\" <Esc>"
+
+[[rep]]
+goal = "Add an `else:` below the indented line, one step back out."
+start = """
+if a:
+	b()
+"""
+cursor = [2, 5]
+expect = """
+if a:
+	b()
+else:
+"""
+par = "o <C-d> \"else:\" <Esc>"
+
+[[rep]]
+goal = "Indent both list items, one as you type it."
+start = """
+items:
+- one
+"""
+cursor = [2, 6]
+expect = """
+items:
+	- one
+	- two
+"""
+par = "A <C-t> <Esc> o \"- two\" <Esc>"

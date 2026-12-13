@@ -1,0 +1,7 @@
+id = "vim-underrated"
+title = "Underrated Vim"
+kind = "tips"
+summary = "Sixty commands few people use and that save the most: one trick a lesson, then five reps of it."
+engine = "browser"
+stock = true   # stock Vim and Neovim behaviour only; verified in `nvim --clean`
+published = true

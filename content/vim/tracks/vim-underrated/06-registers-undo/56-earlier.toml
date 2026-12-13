@@ -1,0 +1,77 @@
+id = "vim-underrated/56"
+title = ":earlier \u2014 undo by time"
+kind = "tip"
+new_keys = [":earlier"]
+guided = 2
+why = """
+`:earlier 10m` takes the buffer back to how it was ten minutes ago, `:earlier 3f` three writes ago, `:later` forward again. No counting undos.
+"""
+
+[[rep]]
+goal = "Undo everything from the last ten minutes: make the edits, then take them all back and add `# ok`."
+start = """
+x = 1
+y = 2
+"""
+cursor = [1, 1]
+expect = """
+x = 1  # ok
+y = 2
+"""
+par = "r 9 j r 8 : \"earlier 10m\" <CR> A \"  # ok\" <Esc>"
+
+[[rep]]
+goal = "Wreck the file with two deletes, then get it back in one command and uppercase the first word."
+start = """
+keep this
+and this
+and that
+"""
+cursor = [1, 1]
+expect = """
+KEEP this
+and this
+and that
+"""
+par = "dd dd : \"earlier 10m\" <CR> gUiw"
+
+[[rep]]
+goal = "Try `foo`, take it back by time, and use `sum` instead."
+start = """
+let tmp = 1;
+"""
+cursor = [1, 5]
+expect = """
+let sum = 1;
+"""
+par = "cw \"foo\" <Esc> : \"earlier 1h\" <CR> cw \"sum\" <Esc>"
+
+[[rep]]
+goal = "Make three changes, then go back one and keep the other two."
+start = """
+a
+b
+c
+"""
+cursor = [1, 1]
+expect = """
+1
+2
+c
+"""
+par = "r 1 j r 2 j r 3 : \"earlier 1\" <CR>"
+
+[[rep]]
+goal = "Make three changes, take two back, then bring one of them back."
+start = """
+a
+b
+c
+"""
+cursor = [1, 1]
+expect = """
+1
+2
+c
+"""
+par = "r 1 j r 2 j r 3 : \"earlier 2\" <CR> : \"later 1\" <CR>"

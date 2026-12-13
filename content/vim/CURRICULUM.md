@@ -276,6 +276,7 @@ lines), marks (marks set in the rep: `` `a `` `'a`), anywhere so far: 10 levels,
 
 ## Underrated Vim (stock Vim)
 
+Built 2026-12-13 (`tracks/vim-underrated`, six sections of ten), without `ga` (nothing to score) and `zz` `zt` `zb` (Basics 45).
 One tip a lesson, five reps each, taken from Vim Power: `* cgn .`, `gi`, `gv`, `g;` `g,`, `g Ctrl-a`,
 `Ctrl-a` on numbers, `zz` `zt` `zb`, `Ctrl-r "` and `Ctrl-r 0`, `q:`, `:m` and `:t`, `:earlier 10m`, `@:`, `&`,
 `ciW`, `ct_`, `dvj`, `ga`, `Ctrl-k` digraphs, `:v/pat/d`, `\zs`, `:norm @a`, `"Ayy`, `Ctrl-r =`, `gq`, `=a{`,

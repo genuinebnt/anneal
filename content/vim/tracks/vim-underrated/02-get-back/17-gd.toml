@@ -1,0 +1,98 @@
+id = "vim-underrated/17"
+title = "gd \u2014 to where this name is declared"
+kind = "tip"
+new_keys = ["gd"]
+guided = 2
+why = """
+`gd` goes to the first use of the word under the cursor in this function: usually its declaration. No tags, no plugins, and `` `` `` brings you back.
+"""
+
+[[rep]]
+goal = "`total` should start at 100: fix where it is declared."
+start = """
+fn f() {
+    let total = 0;
+    for x in xs {
+        add(x);
+    }
+    print(total);
+}
+"""
+cursor = [6, 11]
+expect = """
+fn f() {
+    let total = 100;
+    for x in xs {
+        add(x);
+    }
+    print(total);
+}
+"""
+par = "gd w w s \"100\" <Esc>"
+
+[[rep]]
+goal = "The declaration of `limit` needs `mut`: add it."
+start = """
+fn g() {
+    let limit = 9;
+    check();
+    use_it(limit);
+}
+"""
+cursor = [4, 12]
+expect = """
+fn g() {
+    let mut limit = 9;
+    check();
+    use_it(limit);
+}
+"""
+par = "gd i \"mut \" <Esc>"
+
+[[rep]]
+goal = "Go to where `path` is declared."
+start = """
+fn load() {
+    let path = base();
+    let data = read();
+    parse(data);
+    close(path);
+}
+"""
+cursor = [5, 11]
+target = [2, 9]
+par = "gd"
+
+[[rep]]
+goal = "Go to where `count` is declared."
+start = """
+function tally(rows) {
+  let count = 0;
+  for (const r of rows) {
+    if (r.ok) log(r);
+  }
+  return count;
+}
+"""
+cursor = [6, 10]
+target = [2, 7]
+par = "gd"
+
+[[rep]]
+goal = "`name` starts empty here, but should start as `\"?\"`: fix the declaration."
+start = """
+fn h() {
+    let name = "";
+    fill();
+    send(name);
+}
+"""
+cursor = [4, 10]
+expect = """
+fn h() {
+    let name = "?";
+    fill();
+    send(name);
+}
+"""
+par = "gd w w a \"?\" <Esc>"

@@ -1,0 +1,89 @@
+id = "vim-underrated/02"
+title = "dgn . \u2014 delete the next match, then dot"
+kind = "tip"
+new_keys = ["gn", "dgn"]
+guided = 2
+why = """
+`gn` is a text object for the next match of the last search, so `dgn` deletes it and `.` deletes the one after. Search once, then decide match by match; `n` skips one.
+"""
+
+[[rep]]
+goal = "Drop every ` mut` this code does not need."
+start = """
+let mut a = 1;
+let mut b = 2;
+let mut c = a + b;
+"""
+cursor = [1, 1]
+expect = """
+let a = 1;
+let b = 2;
+let c = a + b;
+"""
+par = "\"/ mut\" <CR> dgn . ."
+
+[[rep]]
+goal = "Remove all three `.clone()` calls."
+start = """
+let a = name.clone();
+let b = path.clone();
+send(id.clone());
+"""
+cursor = [1, 1]
+expect = """
+let a = name;
+let b = path;
+send(id);
+"""
+par = "\"/.clone()\" <CR> dgn . ."
+
+[[rep]]
+goal = "Strip `console.` from the two `log` calls, keep the one on `error`."
+start = """
+// report both
+console.log(a);
+console.error(b);
+console.log(c);
+"""
+cursor = [1, 1]
+expect = """
+// report both
+log(a);
+console.error(b);
+log(c);
+"""
+par = "\"/console.\" <CR> dgn n n ."
+
+[[rep]]
+goal = "Delete every trailing `;` from this settings file."
+start = """
+debug = true;
+color = false;
+jobs = 4;
+"""
+cursor = [1, 1]
+expect = """
+debug = true
+color = false
+jobs = 4
+"""
+par = "\"/;$\" <CR> dgn . ."
+
+[[rep]]
+goal = "Remove the `pub ` from all three fields."
+start = """
+struct Row {
+    pub id: u64,
+    pub name: String,
+    pub age: u8,
+}
+"""
+cursor = [1, 1]
+expect = """
+struct Row {
+    id: u64,
+    name: String,
+    age: u8,
+}
+"""
+par = "\"/pub \" <CR> dgn . ."

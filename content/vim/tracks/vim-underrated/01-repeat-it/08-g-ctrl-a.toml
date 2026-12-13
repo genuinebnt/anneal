@@ -1,0 +1,91 @@
+id = "vim-underrated/08"
+title = "g Ctrl-a \u2014 a numbered column in one go"
+kind = "tip"
+new_keys = ["V", "g Ctrl-a"]
+guided = 2
+why = """
+Select lines with `V` and `g Ctrl-a` adds 1 to the first number of the first line, 2 to the second line's and so on: a list of zeros becomes 1, 2, 3.
+"""
+
+[[rep]]
+goal = "Number the four steps 1 to 4."
+start = """
+0. clone
+0. build
+0. test
+0. ship
+"""
+cursor = [1, 1]
+expect = """
+1. clone
+2. build
+3. test
+4. ship
+"""
+par = "V L g <C-a>"
+
+[[rep]]
+goal = "Give the variants 1, 2, 3."
+start = """
+Red = 0,
+Green = 0,
+Blue = 0,
+"""
+cursor = [1, 7]
+expect = """
+Red = 1,
+Green = 2,
+Blue = 3,
+"""
+par = "V L g <C-a>"
+
+[[rep]]
+goal = "Turn the indexes into 1 to 5."
+start = """
+a[0] = x
+a[0] = y
+a[0] = z
+a[0] = u
+a[0] = v
+"""
+cursor = [1, 1]
+expect = """
+a[1] = x
+a[2] = y
+a[3] = z
+a[4] = u
+a[5] = v
+"""
+par = "V L g <C-a>"
+
+[[rep]]
+goal = "The ports should be 8001, 8002, 8003, 8004."
+start = """
+api: 8000
+web: 8000
+job: 8000
+log: 8000
+"""
+cursor = [1, 6]
+expect = """
+api: 8001
+web: 8002
+job: 8003
+log: 8004
+"""
+par = "V L g <C-a>"
+
+[[rep]]
+goal = "Renumber the ids from 101."
+start = """
+(100, 'ann'),
+(100, 'bo'),
+(100, 'cy'),
+"""
+cursor = [1, 2]
+expect = """
+(101, 'ann'),
+(102, 'bo'),
+(103, 'cy'),
+"""
+par = "V L g <C-a>"

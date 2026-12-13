@@ -1,0 +1,64 @@
+id = "vim-underrated/36"
+title = "Ctrl-o \u2014 one Normal command, then back to Insert"
+kind = "tip"
+new_keys = ["<C-o>"]
+guided = 2
+why = """
+`Ctrl-o` in Insert mode runs a single Normal command and returns you to Insert: jump to the end of the line, delete a word, centre the screen, and go on typing.
+"""
+
+[[rep]]
+goal = "Type `old ` here, then, still in Insert, delete the word after it."
+start = """
+the new value
+"""
+cursor = [1, 5]
+expect = """
+the old value
+"""
+par = "i \"old \" <C-o> dw <Esc>"
+
+[[rep]]
+goal = "Start typing `key: `, delete the rest of the line from Insert, then finish with `1`."
+start = """
+junk junk junk
+"""
+cursor = [1, 1]
+expect = """
+key: 1
+"""
+par = "i \"key: \" <C-o> D \"1\" <Esc>"
+
+[[rep]]
+goal = "Type `see ` and then upper-case the word in front of you without leaving Insert."
+start = """
+docs today
+"""
+cursor = [1, 1]
+expect = """
+see DOCS today
+"""
+par = "i \"see \" <C-o> gUiw <Esc>"
+
+[[rep]]
+goal = "Add `// ` here and join the next line up, all from Insert."
+start = """
+a long
+comment
+"""
+cursor = [1, 1]
+expect = """
+// a long comment
+"""
+par = "i \"// \" <C-o> J <Esc>"
+
+[[rep]]
+goal = "Insert `v` here, then delete the three characters that follow from Insert."
+start = """
+tag: ver1.0
+"""
+cursor = [1, 6]
+expect = """
+tag: v1.0
+"""
+par = "i \"v\" <C-o> 3x <Esc>"

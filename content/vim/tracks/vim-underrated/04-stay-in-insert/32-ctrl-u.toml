@@ -1,0 +1,71 @@
+id = "vim-underrated/32"
+title = "Ctrl-u \u2014 start the line over"
+kind = "tip"
+new_keys = ["<C-u>"]
+guided = 2
+why = """
+`Ctrl-u` in Insert mode deletes back to the first character of the line (first what you typed, then the rest), keeping the indent. When a line has gone wrong, do not mend it.
+"""
+
+[[rep]]
+goal = "Rewrite this comment as `# retry twice`."
+start = """
+# try it again and again maybe
+"""
+cursor = [1, 31]
+expect = """
+# retry twice
+"""
+par = "A <C-u> \"# retry twice\" <Esc>"
+
+[[rep]]
+goal = "Replace the statement with `break;`, keeping its indent."
+start = """
+loop {
+    continue;
+}
+"""
+cursor = [2, 14]
+expect = """
+loop {
+    break;
+}
+"""
+par = "A <C-u> \"break;\" <Esc>"
+
+[[rep]]
+goal = "Make the line `name = x`."
+start = """
+nmae == 'x
+"""
+cursor = [1, 11]
+expect = """
+name = x
+"""
+par = "A <C-u> \"name = x\" <Esc>"
+
+[[rep]]
+goal = "The call is all wrong: make it `close();`, indented as it is."
+start = """
+fn f() {
+    opne(db, 1)
+}
+"""
+cursor = [2, 16]
+expect = """
+fn f() {
+    close();
+}
+"""
+par = "A <C-u> \"close();\" <Esc>"
+
+[[rep]]
+goal = "Start the heading again as `## Setup`."
+start = """
+# instalation steps
+"""
+cursor = [1, 20]
+expect = """
+## Setup
+"""
+par = "A <C-u> \"## Setup\" <Esc>"

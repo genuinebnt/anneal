@@ -1,0 +1,65 @@
+id = "vim-underrated/33"
+title = "Ctrl-r \" \u2014 paste without leaving Insert"
+kind = "tip"
+new_keys = ["<C-r>\""]
+guided = 2
+why = """
+`Ctrl-r` then a register name types its contents where you are: `"` is the last delete or copy. No `Esc`, `p`, and `a` again.
+"""
+
+[[rep]]
+goal = "Copy `count` and use it inside the brackets."
+start = """
+let count = 1;
+log()
+"""
+cursor = [1, 5]
+expect = """
+let count = 1;
+log(count)
+"""
+par = "yiw j i <C-r> \\\" <Esc>"
+
+[[rep]]
+goal = "Wrap the word in `Some(...)`."
+start = """
+let v = value;
+"""
+cursor = [1, 9]
+expect = """
+let v = Some(value);
+"""
+par = "cw \"Some(\" <C-r> \\\" \")\" <Esc>"
+
+[[rep]]
+goal = "Use the key's name as its value too."
+start = """
+timeout =
+"""
+cursor = [1, 1]
+expect = """
+timeout = timeout
+"""
+par = "yiw A \" \" <C-r> \\\" <Esc>"
+
+[[rep]]
+goal = "Make `id` into `user_id`, keeping what is there by pasting it back."
+start = """
+get(id)
+"""
+cursor = [1, 5]
+expect = """
+get(user_id)
+"""
+par = "cw \"user_\" <C-r> \\\" <Esc>"
+
+[[rep]]
+goal = "Copy the type and use it for the return value."
+start = """
+fn make(x: Frame) ->
+"""
+cursor = [1, 12]
+expect = """
+fn make(x: Frame) -> Frame
+"""
+par = "yiw A \" \" <C-r> \\\" <Esc>"

@@ -1,0 +1,89 @@
+id = "vim-underrated/59"
+title = "Ctrl-v $ A \u2014 append to ragged lines"
+kind = "tip"
+new_keys = ["<C-v>$A"]
+guided = 2
+why = """
+In a block, `$` makes the block reach the end of every line, however long, so `A` appends to all of them.
+"""
+
+[[rep]]
+goal = "End all three lines with `;`."
+start = """
+let a = 1
+let bbbb = 22
+let cc = 333
+"""
+cursor = [1, 1]
+expect = """
+let a = 1;
+let bbbb = 22;
+let cc = 333;
+"""
+par = "<C-v> 2j $ A \";\" <Esc>"
+
+[[rep]]
+goal = "Add `,` after each entry."
+start = """
+items = [
+    "a"
+    "bbb"
+    "cc"
+]
+"""
+cursor = [2, 5]
+expect = """
+items = [
+    "a",
+    "bbb",
+    "cc",
+]
+"""
+par = "<C-v> 2j $ A \",\" <Esc>"
+
+[[rep]]
+goal = "End all three commands with ` &&`."
+start = """
+cargo fmt
+cargo clippy
+cargo test
+done
+"""
+cursor = [1, 1]
+expect = """
+cargo fmt &&
+cargo clippy &&
+cargo test &&
+done
+"""
+par = "<C-v> 2j $ A \" &&\" <Esc>"
+
+[[rep]]
+goal = "Add `()` to all the calls."
+start = """
+init
+load_config
+run
+"""
+cursor = [1, 1]
+expect = """
+init()
+load_config()
+run()
+"""
+par = "<C-v> 2j $ A \"()\" <Esc>"
+
+[[rep]]
+goal = "Add ` ok` after every item."
+start = """
+- parse
+- cache it
+- ship
+"""
+cursor = [1, 1]
+expect = """
+- parse ok
+- cache it ok
+- ship ok
+"""
+par = "<C-v> 2j $ A \" ok\" <Esc>"

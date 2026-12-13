@@ -1,0 +1,85 @@
+id = "vim-underrated/16"
+title = "`[ and `] \u2014 the ends of what you just put"
+kind = "tip"
+new_keys = ["`[", "`]", "`[v`]"]
+guided = 2
+why = """
+`` `[ `` and `` `] `` are the first and last character of the last change or put. `` `[v`] `` selects a paste so you can indent or recase it.
+"""
+
+[[rep]]
+goal = "Put a copy of the line below, then indent just the copy."
+start = """
+item();
+done
+"""
+cursor = [1, 1]
+expect = """
+item();
+	item();
+done
+"""
+par = "yy p `[ V E >"
+
+[[rep]]
+goal = "Move the two lines to the end and indent them where they land."
+start = """
+a()
+b()
+if x:
+"""
+cursor = [1, 1]
+expect = """
+if x:
+	a()
+	b()
+"""
+par = "d j G p `[ V } >"
+
+[[rep]]
+goal = "Duplicate the pair of lines below and upper-case the duplicate."
+start = """
+red
+green
+"""
+cursor = [1, 1]
+expect = """
+red
+green
+RED
+GREEN
+"""
+par = "y j j p `[ V w w U"
+
+[[rep]]
+goal = "Copy line 1 to the end of the file and change the copy's `1` to `2`."
+start = """
+port_1 = open()
+log()
+close()
+"""
+cursor = [1, 1]
+expect = """
+port_1 = open()
+log()
+close()
+port_2 = open()
+"""
+par = "yy G p e r 2"
+
+[[rep]]
+goal = "Duplicate the two fields, then make the last one you put optional: `u8?`."
+start = """
+a: u8,
+b: u8,
+}
+"""
+cursor = [1, 1]
+expect = """
+a: u8,
+b: u8,
+a: u8,
+b: u8?,
+}
+"""
+par = "y j j p 4E i \"?\" <Esc>"

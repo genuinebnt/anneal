@@ -1,0 +1,78 @@
+id = "vim-underrated/58"
+title = "Ctrl-w T \u2014 this split becomes a tab"
+kind = "tip"
+new_keys = ["<C-w>T"]
+guided = 2
+why = """
+`Ctrl-w T` moves the current window to a new tab page of its own, and `gt` steps between tabs. A split you want to keep, without the squeeze.
+"""
+
+[[rep]]
+goal = "Give the split you are in its own tab."
+start = """
+fn main() {}
+"""
+cursor = [1, 1]
+file = "src/main.rs"
+windows = ["split"]
+expect = """
+fn main() {}
+"""
+tabs = 2
+par = "<C-w>T"
+
+[[rep]]
+goal = "This side by side view is too narrow: move the current window to a tab."
+start = """
+pub mod pool;
+"""
+cursor = [1, 1]
+file = "src/lib.rs"
+windows = ["vsplit"]
+expect = """
+pub mod pool;
+"""
+tabs = 2
+par = "<C-w>T"
+
+[[rep]]
+goal = "Move to the other split, then give it its own tab."
+start = """
+# notes
+"""
+cursor = [1, 1]
+file = "notes.md"
+windows = ["split"]
+expect = """
+# notes
+"""
+tabs = 2
+par = "<C-w>w <C-w>T"
+
+[[rep]]
+goal = "Give this window a tab, then step back to the first tab."
+start = """
+import os
+"""
+cursor = [1, 1]
+file = "app.py"
+windows = ["vsplit"]
+expect = """
+import os
+"""
+tabs = 2
+par = "<C-w>T gt"
+
+[[rep]]
+goal = "Three windows are open: send the current one to a tab."
+start = """
+[package]
+"""
+cursor = [1, 1]
+file = "Cargo.toml"
+windows = ["split", "vsplit"]
+expect = """
+[package]
+"""
+tabs = 2
+par = "<C-w>T"

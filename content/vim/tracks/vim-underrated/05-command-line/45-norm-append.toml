@@ -1,0 +1,89 @@
+id = "vim-underrated/45"
+title = ":norm \u2014 the same keys on every line"
+kind = "tip"
+new_keys = [":norm"]
+guided = 2
+why = """
+`:%norm A;` types `A;` on every line. After a range or a Visual selection (`:'<,'>norm I- `) it is the macro you did not have to record.
+"""
+
+[[rep]]
+goal = "End every line with a semicolon."
+start = """
+a = 1
+b = 2
+c = 3
+"""
+cursor = [1, 1]
+expect = """
+a = 1;
+b = 2;
+c = 3;
+"""
+par = ": \"%norm A;\" <CR>"
+
+[[rep]]
+goal = "Turn all four lines into list items."
+start = """
+one
+two
+three
+four
+"""
+cursor = [1, 1]
+expect = """
+- one
+- two
+- three
+- four
+"""
+par = ": \"%norm I- \" <CR>"
+
+[[rep]]
+goal = "Delete the first word of every line."
+start = """
+export A=1
+export B=2
+export C=3
+"""
+cursor = [1, 1]
+expect = """
+A=1
+B=2
+C=3
+"""
+par = ": \"%norm dw\" <CR>"
+
+[[rep]]
+goal = "Capitalise the first letter of every name."
+start = """
+ann
+bo
+cy
+"""
+cursor = [1, 1]
+expect = """
+Ann
+Bo
+Cy
+"""
+par = ": \"%norm ~\" <CR>"
+
+[[rep]]
+goal = "Add `,` to the end of the three middle lines."
+start = """
+[
+  "a"
+  "b"
+  "c"
+]
+"""
+cursor = [2, 3]
+expect = """
+[
+  "a",
+  "b",
+  "c",
+]
+"""
+par = ": \".,+2norm A,\" <CR>"

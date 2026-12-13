@@ -131,7 +131,8 @@ def collect(only: str | None) -> list[dict]:
             if path.name.startswith("_"):
                 continue
             lessons.append((path, tomllib.loads(path.read_text())))
-        everything = not any(lesson.get("new_keys") for _, lesson in lessons)
+        # Underrated Vim's tips come after everything Basics and Power teach, so any motion may be par there
+        everything = track.name == "vim-underrated" or not any(lesson.get("new_keys") for _, lesson in lessons)
         taught: set[str] = set()
         for path, lesson in lessons:
             taught |= set(lesson.get("new_keys", []))

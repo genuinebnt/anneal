@@ -140,7 +140,15 @@ function M.setup(rep, before_windows)
       vim.cmd("silent edit #")
     end
   else
+    -- not a change the learner can undo: without this, one `u` too many (or `U`, or `:earlier`) empties the buffer
+    local levels = vim.bo.undolevels
+    vim.bo.undolevels = -1
     vim.api.nvim_buf_set_lines(0, 0, -1, false, rep.lines)
+    -- `U` keeps one line as it was before its changes, and the load left it the buffer's first, empty, line: removing a
+    -- line added past the end moves what it keeps off the text
+    vim.api.nvim_buf_set_lines(0, -1, -1, false, { "" })
+    vim.api.nvim_buf_set_lines(0, -2, -1, false, {})
+    vim.bo.undolevels = levels
   end
   local start = vim.api.nvim_get_current_buf()
   for mark, at in pairs(rep.marks or {}) do

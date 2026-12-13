@@ -1,0 +1,86 @@
+id = "vim-underrated/13"
+title = "g; and g, \u2014 walk your own changes"
+kind = "tip"
+new_keys = ["g;", "g,"]
+guided = 2
+why = """
+`g;` jumps to where you made the last change, again to the one before; `g,` comes forward. The quickest way back to work you left a screen ago.
+"""
+
+[[rep]]
+goal = "Change the port to 81 and the host to `db`, then return to the port and make it 82."
+start = """
+port = 80
+mode = fast
+host = x
+"""
+cursor = [1, 8]
+expect = """
+port = 82
+mode = fast
+host = db
+"""
+par = "cw \"81\" <Esc> L cw \"db\" <Esc> g; g; ciw \"82\" <Esc>"
+
+[[rep]]
+goal = "Fix `teh` on both lines, then go back to the first and add a full stop."
+start = """
+teh end
+middle
+teh start
+"""
+cursor = [1, 1]
+expect = """
+the end.
+middle
+the start
+"""
+par = "cw \"the\" <Esc> w w w cw \"the\" <Esc> g; g; A \".\" <Esc>"
+
+[[rep]]
+goal = "Delete the first TODO, then the second; go back to the first place and add an empty line there."
+start = """
+TODO a
+keep
+keep
+TODO b
+keep
+"""
+cursor = [1, 1]
+expect = """
+
+keep
+keep
+keep
+"""
+par = "dd j j dd g; g; O <Esc>"
+
+[[rep]]
+goal = "Set `a` to 9 and `c` to 8, then come back to `a` and make it 7."
+start = """
+a = 1
+b = 2
+c = 3
+"""
+cursor = [1, 5]
+expect = """
+a = 7
+b = 2
+c = 8
+"""
+par = "r 9 2j r 8 g; g; r 7"
+
+[[rep]]
+goal = "Change `x` to `i` and `y` to `j`, then add `mut` before the first."
+start = """
+let x = 0;
+let w = 1;
+let y = 2;
+"""
+cursor = [1, 5]
+expect = """
+let mut i = 0;
+let w = 1;
+let j = 2;
+"""
+par = "r i L r j g; g; i \"mut \" <Esc>"

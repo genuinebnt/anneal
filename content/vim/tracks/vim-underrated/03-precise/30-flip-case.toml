@@ -1,0 +1,63 @@
+id = "vim-underrated/30"
+title = "~ with a count, g~ with a motion"
+kind = "tip"
+new_keys = ["~", "{n}~", "g~iw"]
+guided = 2
+why = """
+`~` flips one letter and moves on, so `3~` fixes three in a row; `g~` takes a motion or object: `g~iw` flips a word typed with Caps Lock on.
+"""
+
+[[rep]]
+goal = "Capitalise the first three letters: `ABC`."
+start = """
+abc_id
+"""
+cursor = [1, 1]
+expect = """
+ABC_id
+"""
+par = "3~"
+
+[[rep]]
+goal = "Caps Lock caught this word: flip it."
+start = """
+the sERVER is up
+"""
+cursor = [1, 5]
+expect = """
+the Server is up
+"""
+par = "g~iw"
+
+[[rep]]
+goal = "Flip the case of the rest of the line."
+start = """
+note: hELLO wORLD
+"""
+cursor = [1, 7]
+expect = """
+note: Hello World
+"""
+par = "g~$"
+
+[[rep]]
+goal = "Make `id` capitals: `ID`."
+start = """
+userid
+"""
+cursor = [1, 5]
+expect = """
+userID
+"""
+par = "2~"
+
+[[rep]]
+goal = "This whole line came out inverted."
+start = """
+tHE pOOL iS fULL.
+"""
+cursor = [1, 1]
+expect = """
+The Pool Is Full.
+"""
+par = "g~~"

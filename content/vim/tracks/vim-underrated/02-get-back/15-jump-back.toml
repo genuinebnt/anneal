@@ -1,0 +1,90 @@
+id = "vim-underrated/15"
+title = "`` \u2014 back to where you jumped from"
+kind = "tip"
+new_keys = ["``", "''"]
+guided = 2
+why = """
+After any jump (`G`, a search, `%`) two backticks take you back to where you were, to the column; `''` to the line.
+"""
+
+[[rep]]
+goal = "Set the constant at the top to `64`, then jump back and pass `M` here instead of `N`."
+start = """
+const N: usize = 32;
+fn main() {
+    a();
+    run(N);
+}
+"""
+cursor = [4, 9]
+expect = """
+const N: usize = 64;
+fn main() {
+    a();
+    run(M);
+}
+"""
+par = "gg f3 cw \"64\" <Esc> `` r M"
+
+[[rep]]
+goal = "Delete the last line, then jump back and change `off` to `on`."
+start = """
+mode = off
+a = 1
+b = 2
+trailing junk
+"""
+cursor = [1, 8]
+expect = """
+mode = on
+a = 1
+b = 2
+"""
+par = "G dd `` cw \"on\" <Esc>"
+
+[[rep]]
+goal = "Add ` (today)` to the title, then jump back and tick this box."
+start = """
+# plan
+- [x] one
+- [ ] two
+"""
+cursor = [3, 4]
+expect = """
+# plan (today)
+- [x] one
+- [x] two
+"""
+par = "gg A \" (today)\" <Esc> `` r x"
+
+[[rep]]
+goal = "Change `v1` to `v2` in the header, then jump back and do the same here."
+start = """
+# api v1
+a
+b
+url = "/v1"
+"""
+cursor = [4, 9]
+expect = """
+# api v2
+a
+b
+url = "/v2"
+"""
+par = "H r 2 `` l r 2"
+
+[[rep]]
+goal = "Add `;` to the last line, then return to the start of your word and uppercase it."
+start = """
+max
+x = 1;
+y = 2
+"""
+cursor = [1, 1]
+expect = """
+MAX
+x = 1;
+y = 2;
+"""
+par = "G A \";\" <Esc> '' gUiw"

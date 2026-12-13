@@ -1,0 +1,63 @@
+id = "vim-underrated/21"
+title = "ct_ and dt, \u2014 up to, not including"
+kind = "tip"
+new_keys = ["ct_", "dt,", "cf_"]
+guided = 2
+why = """
+`t` stops one short of the character, so `ct_` changes the first part of `old_name` and keeps the rest, and `dt)` clears a call's arguments up to its bracket. `cf_` takes the underscore too.
+"""
+
+[[rep]]
+goal = "Rename the prefix `old` of this name to `new`."
+start = """
+fn old_count() {}
+"""
+cursor = [1, 4]
+expect = """
+fn new_count() {}
+"""
+par = "ct_ \"new\" <Esc>"
+
+[[rep]]
+goal = "Empty the brackets: drop both arguments."
+start = """
+send(user_id, retries)
+"""
+cursor = [1, 6]
+expect = """
+send()
+"""
+par = "dt)"
+
+[[rep]]
+goal = "Delete the first field, up to the comma and with it."
+start = """
+[legacy, name, age]
+"""
+cursor = [1, 2]
+expect = """
+[name, age]
+"""
+par = "df, x"
+
+[[rep]]
+goal = "Change the host, keeping the port."
+start = """
+addr = "localhost:8080"
+"""
+cursor = [1, 9]
+expect = """
+addr = "db:8080"
+"""
+par = "ct: \"db\" <Esc>"
+
+[[rep]]
+goal = "Drop the `tmp_` prefix."
+start = """
+let tmp_total = sum();
+"""
+cursor = [1, 5]
+expect = """
+let total = sum();
+"""
+par = "df_"

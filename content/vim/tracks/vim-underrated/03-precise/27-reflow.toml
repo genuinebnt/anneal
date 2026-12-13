@@ -1,0 +1,83 @@
+id = "vim-underrated/27"
+title = "gq \u2014 wrap long prose to the width"
+kind = "tip"
+new_keys = ["gqq", "gqip", "gqap"]
+guided = 2
+why = """
+`gq` reflows text to `textwidth` (79 when unset): `gqq` the line, `gqip` the paragraph. Comment markers are kept on the new lines where the filetype knows them.
+"""
+
+[[rep]]
+goal = "Wrap this long line."
+start = """
+The buffer pool keeps pages in memory so that reads do not go to disk every time a row is wanted by a query that is running now.
+"""
+cursor = [1, 1]
+expect = """
+The buffer pool keeps pages in memory so that reads do not go to disk every
+time a row is wanted by a query that is running now.
+"""
+par = "gqq"
+
+[[rep]]
+goal = "Reflow the ragged paragraph."
+start = """
+This paragraph
+was edited
+many times and now
+its lines are all
+different lengths.
+"""
+cursor = [1, 1]
+expect = """
+This paragraph was edited many times and now its lines are all different
+lengths.
+"""
+par = "gqip"
+
+[[rep]]
+goal = "Wrap the long bullet text on line 2."
+start = """
+Notes
+A page is the unit of reading and writing, and the pool decides which pages stay in memory when there is not room for all of them.
+"""
+cursor = [2, 1]
+expect = """
+Notes
+A page is the unit of reading and writing, and the pool decides which pages
+stay in memory when there is not room for all of them.
+"""
+par = "gqq"
+
+[[rep]]
+goal = "Reflow the first paragraph only."
+start = """
+one short line
+and another short line
+that belong together.
+
+keep this
+as it is
+"""
+cursor = [1, 1]
+expect = """
+one short line and another short line that belong together.
+
+keep this
+as it is
+"""
+par = "gqip"
+
+[[rep]]
+goal = "Reflow from here to the end of the file."
+start = """
+alpha beta
+gamma
+delta epsilon
+zeta
+"""
+cursor = [1, 1]
+expect = """
+alpha beta gamma delta epsilon zeta
+"""
+par = "gqG"

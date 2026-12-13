@@ -238,7 +238,7 @@ async function pass(page: Page, ids: string[]) {
 }
 
 /** Plays every rep of a level in the drill page and returns the result. */
-async function playLevel(page: Page, track: string, n: string) {
+async function playLevel(page: Page, track: string, n: string, { source = true } = {}) {
     const view = await (await page.request.get(`/api/vim/lessons/${track}/${n}`)).json();
     const reps: (Rep & { drill: string; source: string })[] = view.lesson.reps;
     await page.goto(`/vim/${track}/${n}`);
@@ -250,7 +250,7 @@ async function playLevel(page: Page, track: string, n: string) {
             continue;
         }
         // the buffer line names the file the snippet was cut from
-        await expect(page.locator(".vm-bl span.on")).toHaveText(rep.source.replace(/:\d+$/, "").split("/").pop()!);
+        if (source) await expect(page.locator(".vm-bl span.on")).toHaveText(rep.source.replace(/:\d+$/, "").split("/").pop()!);
         await typePar(page, rep.par);
         await expect(page.getByTestId("vim-sheet")).toBeVisible();
         await page.keyboard.press("Enter");
@@ -475,6 +475,17 @@ test("a speed test names the reps furthest over par and takes their keys to prac
     await page.getByRole("link", { name: "Practise these keys" }).click();
     await expect(page).toHaveURL(/\/vim\/practice\?keys=/);
     await expect(page.locator(".vm-goal")).toContainText("from your speed test");
+});
+
+test("Underrated Vim: listed under tips, and a tip's reps are drilled to the end", async ({ page }) => {
+    await page.goto("/vim");
+    const card = page.locator('a.vm-trk[href="/vim/vim-underrated"]');
+    await expect(card).toContainText("Tips");
+    await expect(card).toContainText("60 lessons · 6 sections");
+    // a tips track comes after the teaching tracks, so it is never what "Continue" offers first
+    await expect(page.locator(".vm-lead")).not.toContainText("Underrated Vim");
+    const { result } = await playLevel(page, "vim-underrated", "01", { source: false });
+    await expect(result.getByRole("img", { name: /of 5 stars/ }).first()).toBeVisible();
 });
 
 test("F7 plays par as the ghost, mid-rep and from the sheet, and nothing of it is counted", async ({ page }) => {

@@ -1,0 +1,99 @@
+id = "vim-underrated/44"
+title = ":g/pat/m$ \u2014 gather matching lines"
+kind = "tip"
+new_keys = [":g"]
+guided = 2
+why = """
+`:g` runs a command on every matching line. With `m$` it collects them at the end; with `t$` it copies them there and leaves the originals.
+"""
+
+[[rep]]
+goal = "Gather the `TODO` lines at the bottom."
+start = """
+a
+TODO one
+b
+TODO two
+c
+"""
+cursor = [1, 1]
+expect = """
+a
+b
+c
+TODO one
+TODO two
+"""
+par = ": \"g/TODO/m$\" <CR>"
+
+[[rep]]
+goal = "Move every `use` to the top."
+start = """
+fn a() {}
+use x;
+fn b() {}
+use y;
+"""
+cursor = [1, 1]
+expect = """
+use y;
+use x;
+fn a() {}
+fn b() {}
+"""
+par = ": \"g/^use/m0\" <CR>"
+
+[[rep]]
+goal = "Copy all the headings to the end, as a table of contents."
+start = """
+# Intro
+text
+# Usage
+more
+---
+"""
+cursor = [1, 1]
+expect = """
+# Intro
+text
+# Usage
+more
+---
+# Intro
+# Usage
+"""
+par = ": \"g/^#/t$\" <CR>"
+
+[[rep]]
+goal = "Reverse the order of the lines."
+start = """
+one
+two
+three
+four
+"""
+cursor = [1, 1]
+expect = """
+four
+three
+two
+one
+"""
+par = ": \"g/^/m0\" <CR>"
+
+[[rep]]
+goal = "Move every `//` comment line to the end."
+start = """
+// a
+x();
+// b
+y();
+"""
+cursor = [1, 1]
+expect = """
+x();
+y();
+// a
+// b
+"""
+par = ": \"g/^\\/\\//m$\" <CR>"

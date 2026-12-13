@@ -1,0 +1,71 @@
+id = "vim-underrated/23"
+title = "dvj, dVw \u2014 force the motion's kind"
+kind = "tip"
+new_keys = ["dvj", "yVw", "v", "V"]
+guided = 2
+why = """
+A `v` or `V` between an operator and its motion changes how it takes text: `dvj` deletes from here to the same column below instead of two whole lines, and `dVw` takes the whole line.
+"""
+
+[[rep]]
+goal = "Join the halves: delete from the cursor to the same column on the next line."
+start = """
+keep this part
+drop this keep that
+"""
+cursor = [1, 6]
+expect = """
+keep this keep that
+"""
+par = "dvj"
+
+[[rep]]
+goal = "Delete the two half lines so `let x = 2;` remains."
+start = """
+let x = one +
+        2;
+"""
+cursor = [1, 9]
+expect = """
+let x = 2;
+"""
+par = "dvj"
+
+[[rep]]
+goal = "Delete the column of dashes from all three lines."
+start = """
+-alpha
+-beta
+-gamma
+"""
+cursor = [1, 1]
+expect = """
+alpha
+beta
+gamma
+"""
+par = "d <C-v> L"
+
+[[rep]]
+goal = "Keep only the second call: delete from `start` to the same column on the next line."
+start = """
+log(start);
+log(end);
+"""
+cursor = [1, 5]
+expect = """
+log(end);
+"""
+par = "dvj"
+
+[[rep]]
+goal = "Delete from the cursor through the next line's same column."
+start = """
+width = 100 * scale
+limit = 2 + 1
+"""
+cursor = [1, 9]
+expect = """
+width = 2 + 1
+"""
+par = "dvj"

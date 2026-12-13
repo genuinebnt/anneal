@@ -1,0 +1,96 @@
+id = "vim-underrated/25"
+title = "]p \u2014 put, matching this line's indent"
+kind = "tip"
+new_keys = ["]p", "[p"]
+guided = 2
+why = """
+`]p` puts the lines and re-indents them to where you are, `[p` does it above. Code moved in or out of a block needs no second fix.
+"""
+config_note = "Your LazyVim's yanky adds `[y` `]y` to cycle what was put."
+
+[[rep]]
+goal = "Move the `log` line into the `if`."
+start = """
+log(x);
+if ok {
+    run();
+}
+"""
+cursor = [1, 1]
+expect = """
+if ok {
+    run();
+    log(x);
+}
+"""
+par = "dd j ]p"
+
+[[rep]]
+goal = "Copy the `return` under the `else`, indented to match."
+start = """
+    if a:
+        return None
+    else:
+        pass
+"""
+cursor = [2, 9]
+expect = """
+    if a:
+        return None
+    else:
+    return None
+        pass
+"""
+par = "yy j ]p"
+
+[[rep]]
+goal = "Move `init()` above `run()`, inside the braces."
+start = """
+init();
+{
+    run();
+}
+"""
+cursor = [1, 1]
+expect = """
+{
+    init();
+    run();
+}
+"""
+par = "dd j [p"
+
+[[rep]]
+goal = "Put a copy of the top field inside the nested struct."
+start = """
+id: u64,
+inner {
+    name: String,
+}
+"""
+cursor = [1, 1]
+expect = """
+id: u64,
+inner {
+    name: String,
+    id: u64,
+}
+"""
+par = "yy j j ]p"
+
+[[rep]]
+goal = "Move the last line up into the function, after `a()`."
+start = """
+fn f() {
+    a();
+}
+b();
+"""
+cursor = [4, 1]
+expect = """
+fn f() {
+b();
+    a();
+}
+"""
+par = "dd k k ]p"

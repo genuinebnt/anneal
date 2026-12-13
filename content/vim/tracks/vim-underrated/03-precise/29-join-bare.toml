@@ -1,0 +1,71 @@
+id = "vim-underrated/29"
+title = "J and gJ \u2014 join, with or without a space"
+kind = "tip"
+new_keys = ["J", "gJ", "{n}J"]
+guided = 2
+why = """
+`J` joins the next line with one space and trims its indent; `gJ` joins with nothing added. A count joins that many lines at once.
+"""
+
+[[rep]]
+goal = "Put the three arguments on one line."
+start = """
+f(a,
+    b,
+    c)
+"""
+cursor = [1, 1]
+expect = """
+f(a, b, c)
+"""
+par = "3J"
+
+[[rep]]
+goal = "Glue the split word back together."
+start = """
+infor
+mation
+"""
+cursor = [1, 1]
+expect = """
+information
+"""
+par = "gJ"
+
+[[rep]]
+goal = "Join the string's two halves with nothing between."
+start = """
+url = https://example.
+com/path
+"""
+cursor = [2, 1]
+expect = """
+url = https://example.com/path
+"""
+par = "k gJ"
+
+[[rep]]
+goal = "Make the four imports one line."
+start = """
+use a::{
+    b,
+    c
+};
+"""
+cursor = [1, 5]
+expect = """
+use a::{ b, c };
+"""
+par = "4J"
+
+[[rep]]
+goal = "Glue the number split over two lines."
+start = """
+id = 12345
+67890
+"""
+cursor = [1, 6]
+expect = """
+id = 1234567890
+"""
+par = "gJ"

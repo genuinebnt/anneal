@@ -1,0 +1,89 @@
+id = "vim-underrated/14"
+title = "`. \u2014 back to the last change"
+kind = "tip"
+new_keys = ["`.", "`^"]
+guided = 2
+why = """
+`` `. `` jumps to the spot of the last change, wherever you have gone since. `` `^ `` is where Insert mode was last left.
+"""
+
+[[rep]]
+goal = "Change `foo` to `bar`, look at the bottom, then come back and add `()`."
+start = """
+call foo;
+a
+b
+c
+end
+"""
+cursor = [1, 6]
+expect = """
+call bar();
+a
+b
+c
+end
+"""
+par = "cw \"bar\" <Esc> <C-f> gg a \"()\" <Esc>"
+
+[[rep]]
+goal = "Delete the word `very`, check the last line, then come back and type `quite `."
+start = """
+a very good plan
+more
+lines
+"""
+cursor = [1, 3]
+expect = """
+a quite good plan
+more
+lines
+"""
+par = "dw <C-f> gg i \"quite \" <Esc>"
+
+[[rep]]
+goal = "Set the limit to 5, look at the top, come back and append `  # tuned`."
+start = """
+# config
+retries = 2
+limit = 9
+"""
+cursor = [3, 9]
+expect = """
+# config
+retries = 2
+limit = 5  # tuned
+"""
+par = "r 5 gg L A \"  # tuned\" <Esc>"
+
+[[rep]]
+goal = "Rename `n` to `len`, check the closing brace, then come back and add `: usize` after it."
+start = """
+fn f(n) {
+    let a = 1;
+    a
+}
+"""
+cursor = [1, 6]
+expect = """
+fn f(len: usize) {
+    let a = 1;
+    a
+}
+"""
+par = "cw \"len\" <Esc> l i \": usize\" <Esc>"
+
+[[rep]]
+goal = "Fix `recieve`, read on, then return and capitalise it."
+start = """
+we recieve it
+later
+on
+"""
+cursor = [1, 4]
+expect = """
+we Receive it
+later
+on
+"""
+par = "cw \"receive\" <Esc> b ~"

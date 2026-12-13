@@ -1,0 +1,84 @@
+id = "vim-underrated/28"
+title = "gw \u2014 wrap and stay where you are"
+kind = "tip"
+new_keys = ["gww", "gwip"]
+guided = 2
+why = """
+`gw` reflows like `gq` but leaves the cursor where it was, and always uses Vim's own wrapping: the one to press while you are still writing the sentence.
+"""
+
+[[rep]]
+goal = "Wrap the long line without losing your place."
+start = """
+The log is written before the page so that a crash between the two writes can be repaired by replaying it from the last checkpoint.
+"""
+cursor = [1, 68]
+expect = """
+The log is written before the page so that a crash between the two writes can
+be repaired by replaying it from the last checkpoint.
+"""
+par = "gww"
+
+[[rep]]
+goal = "Reflow the paragraph, staying put."
+start = """
+short
+lines here
+all over
+the place
+"""
+cursor = [2, 7]
+expect = """
+short lines here all over the place
+"""
+par = "gwip"
+
+[[rep]]
+goal = "Tidy the second paragraph only."
+start = """
+title
+
+b one
+b two
+b three
+
+tail
+"""
+cursor = [3, 1]
+expect = """
+title
+
+b one b two b three
+
+tail
+"""
+par = "gwip"
+
+[[rep]]
+goal = "Wrap this long line, keeping the cursor on `lock`."
+start = """
+Two transactions that each hold what the other needs wait for ever unless one of them gives up its lock and starts again.
+"""
+cursor = [1, 100]
+expect = """
+Two transactions that each hold what the other needs wait for ever unless one
+of them gives up its lock and starts again.
+"""
+par = "gww"
+
+[[rep]]
+goal = "Reflow the whole note."
+start = """
+a
+b
+c
+
+d
+"""
+cursor = [1, 1]
+expect = """
+a b c
+
+d
+"""
+par = "gwG"
