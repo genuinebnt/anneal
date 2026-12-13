@@ -18,9 +18,10 @@ bugs the tests must catch) and real-world notes marked UNVERIFIED (written from 
 - `cb-dbtest-kit` (shared rng, ddmin, model runner, fault injectors, invariants), `-storage`, `-indexes`, `-execution`
   (differential against SQLite, TLP and NoREC, golden files, fuzzing), `-optimizer`, `-transactions` (all interleavings,
   Elle-style checker, loom), `-recovery`, `-analytics`, `-distributed` (linearizability, nemesis, shrinking), `-bug-catalog` (13 bugs).
-- Bugs found in existing code and pinned by characterization tests, not fixed: cow-btree tree pages are unchecksummed
-  (flips can panic); the parquet reader panics on some flipped page or footer bytes; rle `decode` with width 0 and a huge
-  bit-packed header hangs.
+- Bugs the tests found, then fixed (2026-12-13): cow-btree tree and freelist pages now carry checksums and `Db::open` verifies
+  every reachable page; the parquet reader checks every length from the file (overflow, negative sizes, caps, nesting depth);
+  rle `decode` no longer hangs at width 0. The pinned tests became regression tests. Not tested or fixed: the disk B-tree
+  (`cb-disk-btree-on-buffer-pool`) pages and the mini-vector-database and mini-redis snapshots are also unchecksummed readers.
 - Only existing code touched: two additive getters on `cb_query_optimizer::Plan` (`estimated_rows`, `estimated_cost`).
 - Not done: "How this is tested" pointers inside the existing crate READMEs; URLs in the pages are unchecked.
 

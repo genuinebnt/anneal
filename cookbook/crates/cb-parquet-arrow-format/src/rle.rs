@@ -64,36 +64,55 @@ pub fn encode(values: &[u32], width: u8) -> Vec<u8> {
     out
 }
 
-/// Decode exactly `count` values.
+/// Decode exactly `count` values. The input is untrusted: every length is checked against the buffer before it is used, a run
+/// never produces more than the values still wanted, and nothing is allocated from a claimed size.
 pub fn decode(buf: &[u8], width: u8, count: usize) -> Result<Vec<u32>, String> {
-    let mut out = Vec::with_capacity(count);
+    if width > 32 {
+        return Err(format!("bit width {width} is more than 32"));
+    }
+    // `count` comes from the file: reserve at most a modest amount and let the vector grow as real values arrive
+    let mut out = Vec::with_capacity(count.min(1 << 16));
     let mut pos = 0;
     let short = || "RLE data ends early".to_string();
     while out.len() < count {
-        let (mut header, mut shift) = (0u64, 0);
+        let (mut header, mut shift) = (0u64, 0u32);
         loop {
             let b = *buf.get(pos).ok_or_else(short)?;
             pos += 1;
+            if shift >= 64 {
+                return Err("RLE run header is too long".into());
+            }
             header |= ((b & 0x7F) as u64) << shift;
             if b & 0x80 == 0 {
                 break;
             }
             shift += 7;
         }
+        let want = count - out.len();
         if header & 1 == 0 {
-            let n = (header >> 1) as usize;
+            let n = usize::try_from(header >> 1).unwrap_or(usize::MAX);
             let nbytes = (width as usize).div_ceil(8);
             let mut v = [0u8; 4];
             v[..nbytes].copy_from_slice(buf.get(pos..pos + nbytes).ok_or_else(short)?);
             pos += nbytes;
             let v = u32::from_le_bytes(v);
-            out.extend(std::iter::repeat_n(v, n.min(count - out.len())));
+            if width < 32 && v >> width != 0 {
+                return Err(format!("RLE value {v} does not fit in {width} bits"));
+            }
+            out.extend(std::iter::repeat_n(v, n.min(want)));
         } else {
-            let groups = (header >> 1) as usize;
-            let bytes = buf.get(pos..pos + groups * width as usize).ok_or_else(short)?;
-            pos += groups * width as usize;
+            let groups = usize::try_from(header >> 1).unwrap_or(usize::MAX);
+            let nbytes = groups.checked_mul(width as usize).ok_or_else(short)?;
+            let end = pos.checked_add(nbytes).ok_or_else(short)?;
+            let bytes = buf.get(pos..end).ok_or_else(short)?;
+            pos = end;
+            if width == 0 {
+                // zero-width values are all 0 and take no bytes: do not loop over a claimed group count
+                out.extend(std::iter::repeat_n(0, groups.saturating_mul(8).min(want)));
+                continue;
+            }
             let (mut acc, mut bits, mut at) = (0u64, 0u32, 0);
-            for _ in 0..groups * 8 {
+            for _ in 0..groups.saturating_mul(8).min(want) {
                 while bits < width as u32 {
                     acc |= (bytes[at] as u64) << bits;
                     at += 1;
@@ -102,9 +121,7 @@ pub fn decode(buf: &[u8], width: u8, count: usize) -> Result<Vec<u32>, String> {
                 let v = (acc & ((1u64 << width) - 1)) as u32;
                 acc >>= width;
                 bits -= width as u32;
-                if out.len() < count {
-                    out.push(v);
-                }
+                out.push(v);
             }
         }
     }
