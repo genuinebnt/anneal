@@ -24,6 +24,12 @@ bugs the tests must catch) and real-world notes marked UNVERIFIED (written from 
 - Only existing code touched: two additive getters on `cb_query_optimizer::Plan` (`estimated_rows`, `estimated_cost`).
 - Not done: "How this is tested" pointers inside the existing crate READMEs; URLs in the pages are unchecked.
 
+## Database performance chapter (2026-12-13, in flight)
+
+Plan: [docs/cookbook/DB_PERF_PLAN.md](cookbook/DB_PERF_PLAN.md) (15 `cb-dbperf-*` crates, research, source reading); what waits for the M4:
+[docs/cookbook/DB_PERF_M4.md](cookbook/DB_PERF_M4.md). Built: crate 0 `cb-dbperf-workbench` (7 tests; lesson in Data / Databases / Performance
+engineering for databases). Next, in plan order: 1 node layout, 2 prefetch and interleave, 3 buffer hot path, then 5 to 8, 4, 9, 11, 12, 10, 13, 15, 14.
+
 ## Vim Power, sections 1 and 2 and Power Jungle (2026-12-12, PR open)
 
 The next Vim track after Basics (plan: `content/vim/CURRICULUM.md`, "Vim Power"), with its practice track, both published.

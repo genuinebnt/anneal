@@ -1333,6 +1333,14 @@
     ]
    },
    {
+    "title": "Performance engineering for databases",
+    "sections": [],
+    "recipes": [],
+    "crates": [
+     "cb-dbperf-workbench"
+    ]
+   },
+   {
     "title": "Data from many sources",
     "sections": [],
     "recipes": [
