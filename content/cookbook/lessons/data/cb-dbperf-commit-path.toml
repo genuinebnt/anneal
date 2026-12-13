@@ -1,0 +1,90 @@
+title = "The commit path, priced"
+module = "Databases"
+module_order = 8
+chapter = "Performance engineering for databases"
+chapter_order = 11
+order = 549
+kind = "lesson"
+level = "advanced"
+code = ["crates/cb-dbperf-commit-path/src/lib.rs", "crates/cb-dbperf-commit-path/src/main.rs", "crates/cb-dbperf-commit-path/README.md", "crates/cb-dbperf-commit-path/Cargo.toml", "crates/cb-dbperf-commit-path/src/crc.rs", "crates/cb-dbperf-commit-path/src/log.rs", "crates/cb-dbperf-commit-path/src/record.rs"]
+lede = "What a durable commit costs on a real file, how group commit trades latency for throughput, and why a waiting window can lose when the sync is cheap."
+summary = """
+A commit waits for a sync, so the commit path is a sync-sharing problem. Group commit doubled throughput at 16 threads. A preallocated log made a sync 3.5 times cheaper. A 100 microsecond window only added latency on this fast disk. A bytewise CRC was 4.4 times slower than slicing-by-8.
+"""
+
+[[sections]]
+heading = "What does a durable commit cost?"
+body = """
+A transaction is durable when its log record has reached stable storage, so every commit ends in `fsync` or `fdatasync`. Everything else in the commit path is small beside it.
+
+The crate writes real files in the temp directory. Microseconds for one write then one sync, median over 400 tries:
+
+| Size | Layout | `fdatasync` | `fsync` |
+| --- | --- | --- | --- |
+| 512 B | append | 48 | 48 |
+| 4 KiB | append | 98 | 100 |
+| 4 KiB | preallocated | 28 | 29 |
+| 64 KiB | preallocated | 63 | 57 |
+
+This is a cloud VM on a virtual disk, and its sync is far cheaper than a consumer SSD's flush. It probably does not flush a device cache on every call. Read the table as the shape of the trade-offs, not as anyone's hardware. The owner's M4 is the real price, and macOS needs `F_FULLFSYNC` to flush the drive.
+"""
+
+[[sections]]
+heading = "Why preallocate the log?"
+body = """
+Appending grows the file, and `fdatasync` must then write the new size as well as the data. A log filled with zeros once, up front, is only overwritten later. The sync then has no size change to record.
+
+That made a 4 KiB sync 3.5 times cheaper here, 28 against 98 microseconds. At 64 KiB the gap was 2.4 times, and for 512 bytes it was 1.9 times.
+
+A preallocated log needs a record format that tells data from zeros. Each record is a length, a CRC, an LSN and the payload, and the CRC covers the length and the LSN. An all-zero header has a bad CRC, so the scan stops at the end of the real log with no extra marker.
+"""
+
+[[sections]]
+heading = "What does group commit buy?"
+body = """
+With one lock around write and sync, commits queue and each pays its own sync: 18,000 per second at 16 threads. In group commit the first committer becomes the leader. It takes everything queued, writes it, syncs once, and wakes the followers whose records it covered.
+
+| 16 threads | Commits per second | p50 µs | p99 µs | Commits per sync |
+| --- | --- | --- | --- | --- |
+| Sync each | 18,365 | 54 | 106 | 1.0 |
+| Group, no wait | 42,536 | 344 | 1,049 | 4.3 |
+| Group, 100 µs | 41,279 | 369 | 754 | 14.5 |
+
+Throughput more than doubled, and latency rose with it, because each commit now waits for the batch ahead. A single thread gained nothing at 1.0 commits per sync. Group commit needs concurrent committers.
+
+Tests check that each acked record is already in the file when `commit` returns and that no commit is lost, duplicated or reordered.
+"""
+
+[[sections]]
+heading = "When does a waiting window lose?"
+body = """
+A leader may wait a short window before it takes the queue, so more commits join the sync. The sweep at 16 threads:
+
+| Window | 0 | 50 µs | 200 µs | 1 ms | 4 ms |
+| --- | --- | --- | --- | --- | --- |
+| Commits per second | 40,818 | 39,560 | 36,156 | 12,578 | 3,707 |
+
+The window did not pay here. A sync cost 30 to 100 microseconds, and the leader's sleep overshot, so 100 microseconds was really about 170. One thread then saw p50 latency go from 47 to 221 microseconds for no gain.
+
+A window helps when many writers share an expensive sync. With 64 threads and 1 ms, 63.8 commits shared each sync. A good window is a fraction of the sync cost, so measure the sync on the target disk first.
+"""
+
+[[sections]]
+heading = "What about parallel logs and the checksum?"
+body = """
+Splitting the log into several files, each with its own leader, gave 42,500, 72,000 and 88,000 commits per second for 1, 2 and 4 files, and halved p99. This disk overlaps flushes. A device that serializes them would show nothing, so this is not verified on real hardware.
+
+The checksum is a separate cost. CRC-32 one byte at a time ran at 0.5 GB/s. Slicing-by-8 ran at 2.3 GB/s, so an 8 KiB record took 4.3 microseconds against 17.
+
+For a 128-byte record the checksum is 55 nanoseconds of a commit that takes 20 microseconds, so it is not what limits commits. On a large-record path, or a recovery scan, it is. Hardware CRC instructions were not tried.
+"""
+
+[[sources]]
+title = "PostgreSQL WAL internals: group commit and insert locks"
+url = "https://www.postgresql.org/docs/current/wal-async-commit.html"
+note = "Found by search; not opened from the environment that wrote this page. Asynchronous commit and the wal_writer; the source read for this chapter is listed in the plan."
+
+[[sources]]
+title = "Fast CRC computation for generic polynomials using PCLMULQDQ"
+url = "https://www.intel.com/content/dam/www/public/us/en/documents/white-papers/fast-crc-computation-generic-polynomials-pclmulqdq-paper.pdf"
+note = "Found by search; not opened from the environment that wrote this page. The hardware path not tried here."

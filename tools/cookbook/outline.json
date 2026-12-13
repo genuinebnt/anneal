@@ -1344,7 +1344,8 @@
      "cb-dbperf-vectorized-engine",
      "cb-dbperf-decode-kernels",
      "cb-dbperf-join-aggregate",
-     "cb-dbperf-sort-kernels"
+     "cb-dbperf-sort-kernels",
+     "cb-dbperf-commit-path"
     ]
    },
    {
