@@ -1,0 +1,44 @@
+slug = "rcu-cell"
+title = "A cell that readers never wait on"
+mode = "write"
+level = "hard"
+stage = "lock-free"
+order = 8
+status = "ready"
+tags = ["RCU", "read-copy-update", "Arc", "snapshot", "deferred reclamation", "arc-swap"]
+teaches = [
+  "Read-copy-update: a reader takes a snapshot and keeps using it; a writer builds a new version beside it and swaps the pointer. Nobody edits a version a reader can see.",
+  "The old version is freed when its last reader lets go. `Arc` is the simplest way to know when that is.",
+  "Writers need a lock of their own so that each `f` sees the one before it, but readers must never take it.",
+  "Do the slow things outside the lock that readers use: the computation of the new value, and the drop of the old one.",
+  "A panic in the computation must leave the cell as it was and must not poison later updates.",
+]
+constraints = ["std only", "no unsafe needed", "T: no bounds beyond what the starter has", "f is FnOnce and may panic"]
+follow_up = "The pointer swap still takes a short lock on every read. What would you need to know about a reader that is halfway through cloning the `Arc` to make that lock-free, and how do hazard pointers or epochs answer it?"
+related = ["F6", "C3"]
+source = "Linux RCU (McKenney), arc-swap, crossbeam-epoch, Go's atomic.Pointer config reload pattern"
+
+[[examples]]
+input = "let old = r.read(); r.update(|v| v + 10)"
+output = "*old is unchanged, *r.read() is 10 more"
+
+[[examples]]
+input = "two reads with no update between them"
+output = "the same Arc: Arc::ptr_eq is true"
+
+[[hints]]
+kind = "approach"
+text = "Readers need only the pointer to the current version, so keep that behind a lock held for a pointer copy and nothing else. The slow part, running `f`, happens before that lock is taken."
+
+[[hints]]
+kind = "rust"
+text = "A second `Mutex<()>` makes writers take turns. In `update`: lock it, `read()` the current version, build `Arc::new(f(&old))`, then swap with `std::mem::replace(&mut *self.current.lock().unwrap(), next)`. Bind the returned old `Arc` to a variable so it is dropped after the lock guard is gone."
+
+[[hints]]
+kind = "edge case"
+text = "`*guard = next` drops the old `Arc` while the guard is still alive; if that was the last reference, `T`'s `Drop` runs under the readers' lock. A panic inside `f` poisons the writers' lock, so take it with `unwrap_or_else(|e| e.into_inner())`: the poison carries no broken state."
+
+[solution]
+explanation = "Read-copy-update is the pattern behind the kernel's routing tables and every config that is read on each request and replaced once an hour. Readers take a snapshot and use it for as long as they like; a writer never edits what a reader can see. It builds a new version beside the old one and swaps the pointer, and the old version is freed once the last reader has let go.\n\nThe kernel needs a grace period to learn when that is. Here `Arc`'s reference count says so, and the same count keeps a snapshot alive in a reader that is descheduled for a second. Two things are easy to get wrong. Running `f` under the lock readers use makes a slow update a full outage. Dropping the old version under that lock does the same with a slow destructor.\n\nThe pointer swap is still a short lock here. `arc-swap` replaces it with an atomic pointer and a way of knowing which readers are mid-clone, so that readers never take a lock at all; that part is what makes real RCU hard, and what hazard pointers and epochs solve."
+time = "O(1) read, O(f) update"
+space = "O(live versions)"

@@ -1,0 +1,52 @@
+slug = "slot-send-and-sync"
+title = "Fix: who said a `Slot<Rc<_>>` was `Send`?"
+mode = "fix"
+level = "medium"
+stage = "review-it"
+order = 3
+status = "ready"
+tags = ["Send", "Sync", "unsafe impl", "auto traits", "raw pointers", "data race"]
+teaches = [
+  "A type with a raw pointer is neither `Send` nor `Sync`; `unsafe impl` is a promise that you checked, and the compiler stops checking.",
+  "An owner of a `T` is `Send` exactly when `T: Send`: moving the owner moves the value to the other thread.",
+  "A type that hands out `&T` is `Sync` exactly when `T: Sync`: sharing it shares those references across threads.",
+  "`Send` and `Sync` are independent. `MutexGuard<u32>` is `Sync` and not `Send`; `Cell<u32>` is `Send` and not `Sync`; `Rc<u32>` is neither.",
+  "An unconditional `unsafe impl<T> Send` lets safe code move an `Rc` to another thread, where two threads change its count without synchronisation.",
+]
+constraints = ["std only", "change the bounds, not the methods", "no negative impls (they are unstable)"]
+follow_up = "Add `Slot::set(&self, value: T)` that swaps the value through the shared reference using an `AtomicPtr`. What are the bounds on `Send` and `Sync` now, and which new problem appears when `get` hands out a `&T` while another thread calls `set`?"
+related = ["Y2", "C3"]
+source = "The Rustonomicon on Send and Sync, std's `Box`, `Mutex` and `MutexGuard` impls, the `Arc` documentation on its `Send` bounds"
+
+[[examples]]
+input = "is_send!(Slot<String>)"
+output = "true"
+
+[[examples]]
+input = "is_send!(Slot<Rc<u32>>)"
+output = "false"
+
+[[examples]]
+input = "is_sync!(Slot<Cell<u32>>)"
+output = "false"
+
+[[examples]]
+input = "is_sync!(Slot<MutexGuard<'static, u32>>)"
+output = "true (a MutexGuard is Sync, and not Send)"
+
+[[hints]]
+kind = "approach"
+text = "Ask what each trait promises. `Send`: it is safe to move the value to another thread. `Sync`: it is safe to share `&Slot<T>` between threads. Then ask what that does to the `T` inside: the `Slot` owns it, and `get` gives out `&T`."
+
+[[hints]]
+kind = "rust"
+text = "Moving the owner moves the `T`: `unsafe impl<T: Send> Send for Slot<T> {}`. Sharing the owner shares `&T`, and `&T` is `Send` exactly when `T: Sync`: `unsafe impl<T: Sync> Sync for Slot<T> {}`. These are the bounds `Box<T>` has."
+
+[[hints]]
+kind = "edge case"
+text = "`Mutex<T>` is `Sync` when `T: Send` because it never gives out `&T` without the lock. This type does, so `T: Send` is not enough for `Sync`. Do not swap the two bounds: `MutexGuard` is `Sync` and not `Send`."
+
+[solution]
+explanation = "`Send` and `Sync` are auto traits: the compiler works them out from the fields, and a raw pointer is neither, so a hand-written `unsafe impl` is how a pointer-based container gets them back. That `unsafe` is a claim, and the compiler does not check it. The starter claims `Slot<T>` is thread safe for every `T`, so safe code can build a `Slot<Rc<u32>>`, move it to a thread, and clone the `Rc` there while the original thread does the same: two unsynchronised writes to one reference count.\n\nThe rule is to ask what the type does with its parameter. Owning a `T` makes the owner `Send` when `T` is. Handing out `&T` makes it `Sync` when `T` is. A type that locks before it hands out access, like `Mutex<T>`, can be `Sync` for any `T: Send`, which is why the standard library has no single rule to copy. The probe in the tests is the practical lesson: write a table of awkward types and check it, because a missing bound produces no error and no failing behaviour test until two threads race."
+time = "O(1)"
+space = "O(1)"

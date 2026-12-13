@@ -56,6 +56,8 @@ writes its meta page to page `t % 2`, which holds the version from two commits a
 ```
 
 Opening a file reads both meta pages, discards a page whose magic or checksum is wrong, and takes the one with the larger txid.
+
+Tree and freelist pages carry a checksum too (header bytes 4 to 8). `Db::open` then walks the whole tree and the freelist and checks every page before trusting it, so a damaged file is an error at open, never a panic later. The testing recipe `cb-dbtest-indexes` flips every bit of every page to prove it.
 There is nothing to replay. `crashtest.rs` shows why this is enough, by crashing at every operation of the trace:
 
 | Crash point | What is on disk | Opens to |

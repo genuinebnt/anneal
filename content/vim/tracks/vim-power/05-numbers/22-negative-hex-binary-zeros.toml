@@ -1,0 +1,97 @@
+id = "vim-power/22"
+title = "Negative, hex, binary and zeros"
+kind = "learn"
+new_keys = []
+guided = 2
+why = """
+A `-` right before the digits makes the number negative, so `-5` plus ten is `5`. `0x` numbers are hex and keep the case of
+their last letter (`0xff` becomes `0x100`, `0xCAFE` becomes `0xCAFF`), `0b` numbers are binary, and a number with leading zeros keeps
+its width (`0009` becomes `0010`, and `007` is decimal, not octal, because Neovim's `nrformats` is `bin,hex`).
+"""
+config_note = "Your LazyVim maps `Ctrl-a`, `Ctrl-x`, `g Ctrl-a` and `g Ctrl-x` to its own Increment and Decrement; the reps are checked in stock Neovim, so try them on dates and dashes in your editor before you rely on them."
+
+[[rep]]
+goal = "The offset has to go up 10: it ends positive."
+start = """
+const OFFSET: i32 = -5;
+const LIMIT: i32 = 40;
+"""
+cursor = [1, 21]
+expect = """
+const OFFSET: i32 = 5;
+const LIMIT: i32 = 40;
+"""
+par = '10<C-a>'
+
+[[rep]]
+goal = "Next flag value."
+start = """
+const FLAGS: u8 = 0x0f;
+const NONE: u8 = 0x00;
+"""
+cursor = [1, 19]
+expect = """
+const FLAGS: u8 = 0x10;
+const NONE: u8 = 0x00;
+"""
+par = '<C-a>'
+
+[[rep]]
+goal = "Next magic number; the letters keep their case."
+start = """
+#[repr(u32)]
+enum Magic {
+    A = 0xCAFE,
+}
+"""
+cursor = [3, 9]
+expect = """
+#[repr(u32)]
+enum Magic {
+    A = 0xCAFF,
+}
+"""
+par = '<C-a>'
+
+[[rep]]
+goal = "The next mask pattern."
+start = """
+let mask: u8 = 0b0111;
+let hits = mask.count_ones();
+"""
+cursor = [1, 16]
+expect = """
+let mask: u8 = 0b1000;
+let hits = mask.count_ones();
+"""
+par = '<C-a>'
+
+[[rep]]
+goal = "The next migration: keep the zeros."
+start = """
+set -e
+psql -f migrations/0009_orders.sql
+echo done
+"""
+cursor = [2, 20]
+expect = """
+set -e
+psql -f migrations/0010_orders.sql
+echo done
+"""
+par = '<C-a>'
+
+[[rep]]
+goal = "Two builds later; the leading zeros stay."
+start = """
+[release]
+channel = "stable"
+build = 0042
+"""
+cursor = [3, 9]
+expect = """
+[release]
+channel = "stable"
+build = 0044
+"""
+par = '2<C-a>'

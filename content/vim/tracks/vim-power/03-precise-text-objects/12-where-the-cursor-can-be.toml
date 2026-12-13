@@ -1,0 +1,122 @@
+id = "vim-power/12"
+title = "Where the cursor can be"
+kind = "learn"
+new_keys = ["ci(", "da{"]
+guided = 2
+why = """
+A bracket object is the pair that encloses the cursor, the innermost one, even when the pair you wanted is on the same line.
+On a bracket, it is that pair; in a gap outside every pair, it is the next pair ahead, on this line or a later one. So with the
+cursor on a function's name inside another call you change the outer call, and to reach an inner call you stand inside its
+brackets, or on its closing one.
+"""
+config_note = "Your LazyVim replaces `i` and `a` with a text-object plugin (it adds `in(` and `il(` for the next and last pair), so a bracket object can behave a little differently there; the reps are checked in stock Neovim."
+
+[[rep]]
+goal = "Give `max` the single argument `limit`."
+start = """
+fn clamp_both(a: i32, b: i32) -> i32 {
+    let y = max(min(a, 10), min(b, 10));
+    y
+}
+"""
+cursor = [2, 17]
+expect = """
+fn clamp_both(a: i32, b: i32) -> i32 {
+    let y = max(limit);
+    y
+}
+"""
+par = 'ci( "limit" <Esc>'
+
+[[rep]]
+goal = "`truncate` takes the whole `page` and 80."
+start = """
+def render(page, lang):
+    title = escape(truncate(page.title, 60))
+    return layout(title, lang)
+"""
+cursor = [2, 29]
+expect = """
+def render(page, lang):
+    title = escape(truncate(page, 80))
+    return layout(title, lang)
+"""
+par = 'ci( "page, 80" <Esc>'
+
+[[rep]]
+goal = "`mul` takes only `k`."
+start = """
+fn blend(a: f32, b: f32, c: f32, d: f32, e: f32, k: f32) -> f32 {
+    let sum = add(a, b) + mul(c, d) - neg(e);
+    sum
+}
+"""
+cursor = [2, 25]
+expect = """
+fn blend(a: f32, b: f32, c: f32, d: f32, e: f32, k: f32) -> f32 {
+    let sum = add(a, b) + mul(k) - neg(e);
+    sum
+}
+"""
+par = 'ci( "k" <Esc>'
+
+[[rep]]
+goal = "`format` takes only `date`."
+start = """
+fn banner(page: &Page, date: Date) -> String {
+    let msg = render(page, format(date, "iso"));
+    msg
+}
+"""
+cursor = [2, 46]
+expect = """
+fn banner(page: &Page, date: Date) -> String {
+    let msg = render(page, format(date));
+    msg
+}
+"""
+par = 'ci( "date" <Esc>'
+
+[[rep]]
+goal = "Use the router's default options."
+start = """
+import express from "express";
+
+const app = express();
+const router = express.Router({ mergeParams: true });
+app.use("/users", router);
+"""
+cursor = [4, 24]
+expect = """
+import express from "express";
+
+const app = express();
+const router = express.Router();
+app.use("/users", router);
+"""
+par = 'da{'
+
+[[rep]]
+goal = "Log the skip instead of only continuing: the `if` body becomes `log_skip(&step);`."
+start = """
+fn run(job: Job) {
+    for step in job.steps {
+        if step.skip {
+            continue;
+        }
+        step.run();
+    }
+}
+"""
+cursor = [4, 13]
+expect = """
+fn run(job: Job) {
+    for step in job.steps {
+        if step.skip {
+            log_skip(&step);
+        }
+        step.run();
+    }
+}
+"""
+par = 'ci{ "log_skip(&step);" <Esc>'

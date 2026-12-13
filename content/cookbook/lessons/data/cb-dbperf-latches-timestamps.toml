@@ -1,0 +1,106 @@
+title = "Latches, timestamps and lock tables"
+module = "Databases"
+module_order = 8
+chapter = "Performance engineering for databases"
+chapter_order = 11
+order = 552
+kind = "lesson"
+level = "advanced"
+code = ["crates/cb-dbperf-latches-timestamps/src/lib.rs", "crates/cb-dbperf-latches-timestamps/src/main.rs", "crates/cb-dbperf-latches-timestamps/README.md", "crates/cb-dbperf-latches-timestamps/Cargo.toml", "crates/cb-dbperf-latches-timestamps/src/index.rs", "crates/cb-dbperf-latches-timestamps/src/locktable.rs", "crates/cb-dbperf-latches-timestamps/src/timestamps.rs", "crates/cb-dbperf-latches-timestamps/src/versions.rs"]
+lede = "What a shared cache line costs: three latching schemes on one index, four timestamp allocators, version chains, and a sharded lock table."
+summary = """
+One mutex was fastest on one thread and 9 times slower on four. An optimistic version lock doubled read throughput, then lost its edge when writes rose. A shared timestamp counter slowed 5.6 times when a second core joined. A linked version chain cost 140 microseconds for an old snapshot.
+"""
+
+[[sections]]
+heading = "Why does a shared word cost so much?"
+body = """
+Every concurrent structure in a database comes down to which cache lines many cores write. A core that writes a line takes it away from the others, and that transfer costs far more than the instruction.
+
+The four parts of this crate are one index under three latching schemes, four timestamp allocators, version chains, and a lock table. Each has an oracle test.
+
+The VM has 4 vCPUs, so rows with 8 threads show oversubscription as well as contention. Timings moved by 10 to 40 percent between runs. The shapes are solid and the second digit is not.
+"""
+
+[[sections]]
+heading = "Which latch for an index leaf?"
+body = """
+A fixed index of 4,096 leaves with a latch per leaf, under three schemes. Million operations per second, uniform keys:
+
+| Workload | Threads | One mutex | Leaf RwLock | Optimistic |
+| --- | --- | --- | --- | --- |
+| Read only | 1 | 37 | 30 | 25 |
+| Read only | 4 | 4.1 | 52 | 108 |
+| 95% read | 8 | 3.2 | 36 | 57 |
+| 50% read | 8 | 3.0 | 37 | 33 |
+
+The global mutex won on one thread and fell 9 times on four. An optimistic reader takes no lock and writes nothing, so it beat the read lock by 2 times at 4 threads. A read lock still increments a shared counter.
+
+Writes erased the lead. At 50% writes and 8 threads the optimistic scheme retried 0.23 times per operation and was no better than the read lock. On one thread it was the slowest, partly because its leaf is a linear scan.
+"""
+
+[[sections]]
+heading = "How is an optimistic latch made safe?"
+body = """
+Each leaf has a version word, odd while a writer is inside. A reader loads the version, reads the leaf, and checks that the version did not move. If it did, the read retries.
+
+Every field is an atomic, so a torn read is a retry and never undefined behaviour. The writer takes the lock with a compare-and-swap and a release fence before it changes data.
+
+A test inserts into the middle of a leaf, which shifts keys and values, while readers check that each key's value belongs to it. It was mutation checked: removing the reader's version check made it fail with a value paired to the wrong key.
+
+This is x86 memory ordering. The M4 is where this code is most likely to break.
+"""
+
+[[sections]]
+heading = "What does a timestamp cost?"
+body = """
+Million timestamps per second:
+
+| Threads | One counter | Leased 64 | Sharded 4 | Clock plus id |
+| --- | --- | --- | --- | --- |
+| 1 | 155 | 2,353 | 123 | 36 |
+| 4 | 23 | 719 | 469 | 144 |
+| 8 | 26 | 738 | 363 | 147 |
+
+One shared counter fell 5.6 times when a second core wrote its line, and stayed down. Leasing 64 numbers at a time removed the contention. The 2,353 figure is a local increment that the optimizer reduced to almost nothing.
+
+Leased stamps do not follow real time. A test shows a later call on one thread returning a smaller number than an earlier call on another. They are unique, but they cannot be a commit order. The clock with thread id in the low bits scales and orders by time, at about 28 ns a call.
+"""
+
+[[sections]]
+heading = "How should versions be chained?"
+body = """
+A snapshot needs the newest version no later than its timestamp. A linked chain is walked from the head. A sorted array is searched.
+
+| Chain length | List, new snapshot | List, old snapshot | Array, old snapshot |
+| --- | --- | --- | --- |
+| 16 | 24 ns | 550 ns | 82 ns |
+| 256 | 3 ns | 29,255 ns | 93 ns |
+| 1,024 | 3 ns | 140,048 ns | 142 ns |
+
+A recent snapshot found its version at the head in 3 ns. A snapshot older than almost every version walked the chain, and each hop is a cache miss because the nodes are far apart. A long-running transaction is what pays the list's price. The array took 60 to 145 ns for any snapshot.
+"""
+
+[[sections]]
+heading = "How many lock-table shards?"
+body = """
+A lock table is a hash map under a mutex. Acquire and release one exclusive lock, in million operations per second, on 4 threads:
+
+| Shards | 1 | 4 | 16 | 64 | 256 |
+| --- | --- | --- | --- | --- | --- |
+| Uniform keys | 2.9 | 4.2 | 9.5 | 15.4 | 20.5 |
+
+On one thread it ran at 24 whatever the shard count. One shard was 8 times slower on four threads. Sharding helped until the shard count was well above the thread count.
+
+A hot set of 64 keys cost the same here, because the lock is held for nanoseconds. A lock held for a transaction's life, with waiting and deadlock detection, was not built.
+"""
+
+[[sources]]
+title = "Optimistic Lock Coupling: A Scalable and Efficient General-Purpose Synchronization Method (Leis et al.)"
+url = "https://db.in.tum.de/~leis/papers/OLC.pdf"
+note = "Found by search; not opened from the environment that wrote this page. The version-lock scheme."
+
+[[sources]]
+title = "Scalable Garbage Collection for In-Memory MVCC Systems (Böttcher et al.)"
+url = "https://db.in.tum.de/~boettcher/p128-boettcher.pdf"
+note = "Found by search; not opened from the environment that wrote this page. Version chains and long-running transactions."

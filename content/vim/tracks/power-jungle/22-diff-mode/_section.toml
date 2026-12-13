@@ -1,0 +1,3 @@
+id = "22"
+title = 'Diff mode'
+summary = 'Send a change with `dp`, take one with `do`, and walk the changes with `]c`.'

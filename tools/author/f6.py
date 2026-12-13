@@ -1756,6 +1756,390 @@ The cost that remains is cache-line contention when threads hit the same hot buc
     ),
 ))
 
+# ---------------------------------------------------------------- lock-free: read-copy-update
+
+RCU_STARTER = """
+use std::sync::{Arc, Mutex};
+
+/// A value that is read often and replaced rarely. Readers hold a snapshot; an update never changes a snapshot that a
+/// reader already has.
+pub struct Rcu<T> {
+    current: Mutex<Arc<T>>,
+}
+
+impl<T> Rcu<T> {
+    pub fn new(value: T) -> Rcu<T> {
+        Rcu { current: Mutex::new(Arc::new(value)) }
+    }
+
+    /// The current version. Later updates do not change what this returns.
+    pub fn read(&self) -> Arc<T> {
+        Arc::clone(&self.current.lock().unwrap())
+    }
+
+    /// Replaces the value with `f(&current)`. Updates take turns: `f` sees the result of every update before it, and runs
+    /// once. `f` may be slow, and readers must not wait for it, nor for the old version to be freed.
+    pub fn update(&self, f: impl FnOnce(&T) -> T) {
+        let mut current = self.current.lock().unwrap();
+        let next = Arc::new(f(&current));
+        *current = next;
+    }
+}
+"""
+
+
+def rcu_solution(
+    turn="let _turn = self.writers.lock().unwrap_or_else(|e| e.into_inner());",
+    body="""let old = self.read();
+        let next = Arc::new(f(&old));
+        // The old version is dropped after the lock is released, so a slow `Drop` never holds readers up.
+        let _retired = std::mem::replace(&mut *self.current.lock().unwrap(), next);""",
+):
+    return """
+use std::sync::{Arc, Mutex};
+
+/// A value that is read often and replaced rarely. Readers hold a snapshot; an update never changes a snapshot that a
+/// reader already has.
+pub struct Rcu<T> {
+    /// The published version. Locked only long enough to clone or replace the pointer, never while user code runs.
+    current: Mutex<Arc<T>>,
+    /// Makes writers take turns. Readers never touch it, so a slow `f` cannot hold them up.
+    writers: Mutex<()>,
+}
+
+impl<T> Rcu<T> {
+    pub fn new(value: T) -> Rcu<T> {
+        Rcu { current: Mutex::new(Arc::new(value)), writers: Mutex::new(()) }
+    }
+
+    /// The current version. Later updates do not change what this returns.
+    pub fn read(&self) -> Arc<T> {
+        Arc::clone(&self.current.lock().unwrap())
+    }
+
+    /// Replaces the value with `f(&current)`. Updates take turns: `f` sees the result of every update before it, and runs
+    /// once. `f` may be slow, and readers must not wait for it, nor for the old version to be freed.
+    pub fn update(&self, f: impl FnOnce(&T) -> T) {
+        // A panic in an earlier `f` poisons this lock but leaves nothing half-written: the swap below never ran.
+        """ + turn + """
+        """ + body + """
+    }
+}
+"""
+
+
+RCU_SOLUTION = rcu_solution()
+
+RCU_TEST_HEAD = """
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::SeqCst};
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+
+/// Runs `update` on another thread and returns the slowest `read` this thread saw while it ran.
+#[allow(dead_code)]
+fn slowest_read(read: impl Fn(), update: impl FnOnce() + Send) -> Duration {
+    let done = AtomicBool::new(false);
+    let mut worst = Duration::ZERO;
+    std::thread::scope(|s| {
+        s.spawn(|| {
+            update();
+            done.store(true, SeqCst);
+        });
+        while !done.load(SeqCst) {
+            let t = Instant::now();
+            read();
+            worst = worst.max(t.elapsed());
+        }
+    });
+    worst
+}
+
+/// A value that counts how many of its kind are alive.
+#[allow(dead_code)]
+struct D {
+    id: u32,
+    live: Arc<AtomicUsize>,
+}
+
+#[allow(dead_code)]
+fn counted(live: &Arc<AtomicUsize>, id: u32) -> D {
+    live.fetch_add(1, SeqCst);
+    D { id, live: live.clone() }
+}
+
+impl Drop for D {
+    fn drop(&mut self) {
+        self.live.fetch_sub(1, SeqCst);
+    }
+}
+"""
+
+RCU_RANDOM = """
+#[test]
+fn random_updates_and_snapshots_match_a_model() {
+    let mut rng = anneal_prelude::Rng::new(6107);
+    for _ in 0..300 {
+        let r = Rcu::new(vec![0u32]);
+        let mut model = vec![0u32];
+        let mut saved: Vec<(Arc<Vec<u32>>, Vec<u32>)> = Vec::new();
+        let ops = rng.below(40) + 1;
+        for _ in 0..ops {
+            match rng.below(3) {
+                0 => saved.push((r.read(), model.clone())),
+                1 => {
+                    let x = rng.below(1000) as u32;
+                    r.update(|v| {
+                        let mut next = v.clone();
+                        next.push(x);
+                        next
+                    });
+                    model.push(x);
+                }
+                _ => {
+                    check!(format!("the current value after {:?}", model), (*r.read()).clone(), model.clone());
+                }
+            }
+            for (snapshot, want) in &saved {
+                check!(format!("a snapshot taken earlier, model now {:?}", model), (**snapshot).clone(), want.clone());
+            }
+        }
+    }
+}
+"""
+
+P2.append(dict(
+    slug="rcu-cell", title="A cell that readers never wait on", mode="write", level="hard", stage="lock-free",
+    tags=["RCU", "read-copy-update", "Arc", "snapshot", "deferred reclamation", "arc-swap"],
+    teaches=["Read-copy-update: a reader takes a snapshot and keeps using it; a writer builds a new version beside it and swaps the pointer. Nobody edits a version a reader can see.",
+             "The old version is freed when its last reader lets go. `Arc` is the simplest way to know when that is.",
+             "Writers need a lock of their own so that each `f` sees the one before it, but readers must never take it.",
+             "Do the slow things outside the lock that readers use: the computation of the new value, and the drop of the old one.",
+             "A panic in the computation must leave the cell as it was and must not poison later updates."],
+    statement="""
+        An `Rcu<T>` holds a value that many threads read and a few replace. `read()` returns an `Arc<T>`: a snapshot
+        that stays the same however many updates follow. `update(f)` stores `f(&current)` as the next version.
+
+        The starter keeps the whole value behind one `Mutex` and holds it while `f` runs, so a slow update stops every
+        reader. Fix it so that:
+
+        - A reader never waits for a running `f`. `f` can take a second.
+        - A reader never waits for an old version to be dropped. Dropping a `T` can be slow too.
+        - Updates still take turns: `f` sees the result of the update before it, and no update is lost.
+        - `f` runs exactly once per update. If it panics, the value stays as it was, and later updates and reads work.
+        - A snapshot a reader holds stays valid and unchanged, and its memory is freed when the last holder drops it.
+
+        The tests time the slowest `read` while a slow `f` runs and while a slow `Drop` runs, and need it under 150 ms.
+    """,
+    examples=[("let old = r.read(); r.update(|v| v + 10)", "*old is unchanged, *r.read() is 10 more"), ("two reads with no update between them", "the same Arc: Arc::ptr_eq is true")],
+    constraints=["std only", "no unsafe needed", "T: no bounds beyond what the starter has", "f is FnOnce and may panic"],
+    starter=RCU_STARTER,
+    solution=RCU_SOLUTION,
+    visible=[
+        RCU_TEST_HEAD,
+        T("reads_the_initial_value", "Rcu::new(5).read()", "*Rcu::new(5).read()", "5"),
+        T("update_replaces_the_value", "update(|v| v + 1) on 1", "*r.read()", "2", setup="let r = Rcu::new(1);\nr.update(|v| v + 1);"),
+        T("a_snapshot_is_not_changed_by_an_update", "snapshot of 1, then update(|v| v + 10)", "(*old, *r.read())", "(1, 11)", setup="let r = Rcu::new(1);\nlet old = r.read();\nr.update(|v| v + 10);"),
+        T("reads_without_an_update_share_one_allocation", "two reads in a row", "Arc::ptr_eq(&r.read(), &r.read())", "true", setup="let r = Rcu::new(String::from(\"x\"));"),
+        T("each_update_sees_the_one_before", "append 'a', 'b', 'c'", "r.read().as_str().to_string()", "\"abc\".to_string()",
+          setup="let r = Rcu::new(String::new());\nfor c in ['a', 'b', 'c'] {\n    r.update(|s| format!(\"{s}{c}\"));\n}"),
+        T("a_vector_grows_and_old_snapshots_keep_their_length", "snapshot of [], push 1, push 2", "(old.len(), mid.len(), r.read().len())", "(0, 1, 2)",
+          setup="let r = Rcu::new(Vec::<u32>::new());\nlet old = r.read();\nr.update(|v| [v.as_slice(), &[1]].concat());\nlet mid = r.read();\nr.update(|v| [v.as_slice(), &[2]].concat());"),
+        """
+        #[test]
+        fn a_reader_does_not_wait_for_a_slow_update() {
+            let r = Rcu::new(1u32);
+            let worst = slowest_read(
+                || {
+                    assert!(*r.read() >= 1);
+                },
+                || r.update(|v| {
+                    std::thread::sleep(Duration::from_millis(300));
+                    v + 1
+                }),
+            );
+            check!("slowest read during a 300 ms update was under 150 ms", worst < Duration::from_millis(150), true);
+            check!("the update still landed", *r.read(), 2);
+        }
+        """,
+    ],
+    hidden=[
+        RCU_TEST_HEAD,
+        T("a_unit_value", "Rcu<()>", "*r.read()", "()", setup="let r = Rcu::new(());\nr.update(|_| ());"),
+        T("f_runs_once_per_update", "10 updates, count the calls to f", "calls", "10",
+          setup="let r = Rcu::new(0u32);\nlet mut calls = 0;\nfor _ in 0..10 {\n    r.update(|v| {\n        calls += 1;\n        v + 1\n    });\n}"),
+        T("f_may_return_a_value_built_from_a_borrow", "update(|s| s.to_uppercase())", "r.read().as_str().to_string()", "\"HELLO\".to_string()", setup="let r = Rcu::new(String::from(\"hello\"));\nr.update(|s| s.to_uppercase());"),
+        T("the_cell_is_shareable", "Rcu<u64> is Sync and Send", "ok", "true", setup="fn both<T: Sync + Send>() -> bool {\n    true\n}\nlet ok = both::<Rcu<u64>>();"),
+        """
+        #[test]
+        fn an_old_version_lives_until_its_last_reader_lets_go() {
+            let live = Arc::new(AtomicUsize::new(0));
+            let r = Rcu::new(counted(&live, 0));
+            check!("one version alive", live.load(SeqCst), 1);
+            let held = r.read();
+            r.update(|d| counted(&live, d.id + 1));
+            check!("a reader still holds version 0, version 1 is current", live.load(SeqCst), 2);
+            check!("the held snapshot is still version 0", held.id, 0);
+            check!("the current version is 1", r.read().id, 1);
+            drop(held);
+            check!("the last reader of version 0 is gone", live.load(SeqCst), 1);
+            drop(r);
+            check!("the cell is dropped", live.load(SeqCst), 0);
+        }
+        """,
+        """
+        #[test]
+        fn a_panicking_update_changes_nothing_and_blocks_nobody() {
+            let r = Rcu::new(5i32);
+            let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| r.update(|_| -> i32 { panic!("boom") })));
+            check!("the panic reaches the caller, the value is as it was", (result.is_err(), *r.read()), (true, 5));
+            r.update(|v| v + 1);
+            check!("a later update works", *r.read(), 6);
+            std::thread::scope(|s| {
+                s.spawn(|| r.update(|v| v + 1));
+            });
+            check!("and one from another thread", *r.read(), 7);
+        }
+        """,
+        """
+        #[test]
+        fn concurrent_updates_lose_nothing() {
+            let r = Rcu::new(0u64);
+            std::thread::scope(|s| {
+                for _ in 0..8 {
+                    s.spawn(|| {
+                        for _ in 0..3_000 {
+                            r.update(|v| {
+                                std::thread::yield_now();
+                                v + 1
+                            });
+                        }
+                    });
+                }
+            });
+            check!("8 threads x 3,000 increments", *r.read(), 24_000);
+        }
+        """,
+        """
+        #[test]
+        fn readers_see_whole_versions_in_order() {
+            // Version n is a vector of n copies of n, so a torn or reused version is easy to spot.
+            let r = Rcu::new(Vec::<u64>::new());
+            let stop = AtomicBool::new(false);
+            let bad = AtomicUsize::new(0);
+            std::thread::scope(|s| {
+                let readers: Vec<_> = (0..3)
+                    .map(|_| {
+                        s.spawn(|| {
+                            let mut last = 0;
+                            while !stop.load(SeqCst) {
+                                let v = r.read();
+                                let n = v.len() as u64;
+                                if n < last || v.iter().any(|&x| x != n) {
+                                    bad.fetch_add(1, SeqCst);
+                                }
+                                last = n;
+                            }
+                        })
+                    })
+                    .collect();
+                std::thread::scope(|w| {
+                    for _ in 0..2 {
+                        w.spawn(|| {
+                            for _ in 0..1_000 {
+                                r.update(|v| vec![v.len() as u64 + 1; v.len() + 1]);
+                            }
+                        });
+                    }
+                });
+                stop.store(true, SeqCst);
+                for h in readers {
+                    h.join().unwrap();
+                }
+            });
+            check!("reads that were torn, reused or went backwards", bad.load(SeqCst), 0);
+            check!("versions after 2 x 1,000 updates", r.read().len(), 2_000);
+        }
+        """,
+        """
+        #[test]
+        fn a_reader_does_not_wait_for_a_slow_drop() {
+            // Version 0 sleeps in its destructor. The update that replaces it must not keep readers waiting for that.
+            struct Slow(u32);
+            impl Drop for Slow {
+                fn drop(&mut self) {
+                    if self.0 == 0 {
+                        std::thread::sleep(Duration::from_millis(300));
+                    }
+                }
+            }
+            let r = Rcu::new(Slow(0));
+            let worst = slowest_read(
+                || {
+                    std::hint::black_box(r.read().0);
+                },
+                || r.update(|_| Slow(1)),
+            );
+            check!("slowest read while version 0 was being dropped was under 150 ms", worst < Duration::from_millis(150), true);
+            check!("the new version is current", r.read().0, 1);
+        }
+        """,
+        """
+        #[test]
+        fn many_readers_during_a_slow_update() {
+            let r = Rcu::new(0u32);
+            let worst = std::sync::Mutex::new(Duration::ZERO);
+            std::thread::scope(|s| {
+                for _ in 0..3 {
+                    s.spawn(|| {
+                        let start = Instant::now();
+                        let mut slowest = Duration::ZERO;
+                        while start.elapsed() < Duration::from_millis(400) {
+                            let t = Instant::now();
+                            std::hint::black_box(*r.read());
+                            slowest = slowest.max(t.elapsed());
+                        }
+                        let mut w = worst.lock().unwrap();
+                        *w = (*w).max(slowest);
+                    });
+                }
+                std::thread::sleep(Duration::from_millis(50));
+                r.update(|v| {
+                    std::thread::sleep(Duration::from_millis(250));
+                    v + 1
+                });
+            });
+            check!("slowest read among 3 readers during a 250 ms update was under 150 ms", *worst.lock().unwrap() < Duration::from_millis(150), true);
+        }
+        """,
+        RCU_RANDOM,
+    ],
+    hints=[("approach", "Readers need only the pointer to the current version, so keep that behind a lock held for a pointer copy and nothing else. The slow part, running `f`, happens before that lock is taken."),
+           ("rust", "A second `Mutex<()>` makes writers take turns. In `update`: lock it, `read()` the current version, build `Arc::new(f(&old))`, then swap with `std::mem::replace(&mut *self.current.lock().unwrap(), next)`. Bind the returned old `Arc` to a variable so it is dropped after the lock guard is gone."),
+           ("edge case", "`*guard = next` drops the old `Arc` while the guard is still alive; if that was the last reference, `T`'s `Drop` runs under the readers' lock. A panic inside `f` poisons the writers' lock, so take it with `unwrap_or_else(|e| e.into_inner())`: the poison carries no broken state.")],
+    notes=("""Read-copy-update is the pattern behind the kernel's routing tables and every config that is read on each request and replaced once an hour. Readers take a snapshot and use it for as long as they like; a writer never edits what a reader can see. It builds a new version beside the old one and swaps the pointer, and the old version is freed once the last reader has let go.
+
+The kernel needs a grace period to learn when that is. Here `Arc`'s reference count says so, and the same count keeps a snapshot alive in a reader that is descheduled for a second. Two things are easy to get wrong. Running `f` under the lock readers use makes a slow update a full outage. Dropping the old version under that lock does the same with a slow destructor.
+
+The pointer swap is still a short lock here. `arc-swap` replaces it with an atomic pointer and a way of knowing which readers are mid-clone, so that readers never take a lock at all; that part is what makes real RCU hard, and what hazard pointers and epochs solve.""", "O(1) read, O(f) update", "O(live versions)"),
+    follow_up="The pointer swap still takes a short lock on every read. What would you need to know about a reader that is halfway through cloning the `Arc` to make that lock-free, and how do hazard pointers or epochs answer it?",
+    source="Linux RCU (McKenney), arc-swap, crossbeam-epoch, Go's atomic.Pointer config reload pattern",
+    related=["F6", "C3"],
+    wrong=dict(
+        holds_the_lock_while_computing=rcu_solution(body="""let mut current = self.current.lock().unwrap();
+        let next = Arc::new(f(&current));
+        *current = next;"""),
+        reads_before_its_turn=rcu_solution(
+            turn="let old = self.read();\n        let _turn = self.writers.lock().unwrap_or_else(|e| e.into_inner());",
+            body="""let next = Arc::new(f(&old));
+        let _retired = std::mem::replace(&mut *self.current.lock().unwrap(), next);"""),
+        drops_the_old_value_under_the_lock=rcu_solution(body="""let old = self.read();
+        let next = Arc::new(f(&old));
+        drop(old);
+        *self.current.lock().unwrap() = next;"""),
+        a_panic_poisons_the_writers=rcu_solution(turn="let _turn = self.writers.lock().unwrap();"),
+    ),
+))
+
 STAGES = [
     ("contention", "Contention", "medium"),
     ("waiting", "Waiting", "medium"),

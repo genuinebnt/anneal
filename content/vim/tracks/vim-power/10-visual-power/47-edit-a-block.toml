@@ -1,0 +1,125 @@
+id = "vim-power/47"
+title = "Edit a block"
+kind = "learn"
+new_keys = ["Ctrl-v c", "Ctrl-v $c", "Ctrl-v r", "J", "gJ"]
+guided = 2
+why = """
+In a `Ctrl-v` block `c` deletes the block and starts Insert on the first line; what you type lands on every line when you press `Esc`.
+`$c` does it for the rest of every line, however ragged, and `r` followed by a character fills the block with that character. `J`
+joins the selected lines into one with single spaces, `gJ` with nothing between them: `vipJ` makes a wrapped paragraph one line.
+"""
+
+[[rep]]
+goal = "Rename the `get_` prefix of these four functions to `fetch_`: one block, one edit."
+start = """
+fn get_user(id: Id) -> User { todo!() }
+fn get_team(id: Id) -> Team { todo!() }
+fn get_role(id: Id) -> Role { todo!() }
+fn get_plan(id: Id) -> Plan { todo!() }
+"""
+cursor = [1, 4]
+expect = """
+fn fetch_user(id: Id) -> User { todo!() }
+fn fetch_team(id: Id) -> Team { todo!() }
+fn fetch_role(id: Id) -> Role { todo!() }
+fn fetch_plan(id: Id) -> Plan { todo!() }
+"""
+par = '<C-v> j j j 2l c "fetch" <Esc>'
+
+[[rep]]
+goal = "Check all four boxes."
+start = """
+- [ ] bump the version
+- [ ] update the changelog
+- [ ] tag the release
+- [ ] publish the crate
+
+Announce it once the last box is checked.
+"""
+cursor = [1, 4]
+expect = """
+- [x] bump the version
+- [x] update the changelog
+- [x] tag the release
+- [x] publish the crate
+
+Announce it once the last box is checked.
+"""
+par = '<C-v> j j j r "x"'
+
+[[rep]]
+goal = "Replace everything after the `=` on these three lines with `todo`."
+start = """
+host = db.internal
+port = 5432
+user = anneal_prod
+name = anneal
+"""
+cursor = [1, 8]
+expect = """
+host = todo
+port = todo
+user = todo
+name = anneal
+"""
+par = '<C-v> j j $ c "todo" <Esc>'
+
+[[rep]]
+goal = "This paragraph was hard-wrapped. Make it one line."
+start = """
+# Notes
+
+The runner starts a fresh container for every
+submission, copies the files in, runs the tests
+with a ten second limit and throws the container
+away when the run ends.
+
+Output is capped at 64 KiB.
+"""
+cursor = [3, 1]
+expect = """
+# Notes
+
+The runner starts a fresh container for every submission, copies the files in, runs the tests with a ten second limit and throws the container away when the run ends.
+
+Output is capped at 64 KiB.
+"""
+par = 'v i p J'
+
+[[rep]]
+goal = "The URL was broken over three lines. Join them with no spaces."
+start = """
+See the full report at
+
+https://example.org/reports/2026/
+quarterly/throughput-by-region/
+summary.html
+
+for the numbers.
+"""
+cursor = [4, 1]
+expect = """
+See the full report at
+
+https://example.org/reports/2026/quarterly/throughput-by-region/summary.html
+
+for the numbers.
+"""
+par = 'v i p g J'
+
+[[rep]]
+goal = "Change the year in these three dates to 2027, one edit."
+start = """
+due: 2026-03-01
+due: 2026-06-15
+due: 2026-09-30
+review: 2026
+"""
+cursor = [1, 6]
+expect = """
+due: 2027-03-01
+due: 2027-06-15
+due: 2027-09-30
+review: 2026
+"""
+par = '<C-v> j j e c "2027" <Esc>'

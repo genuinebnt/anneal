@@ -1,0 +1,13 @@
+[package]
+name = "cb-dbtest-kit"
+version = "0.1.0"
+edition = "2024"
+description = "The toolbox every database-testing recipe shares: a seeded generator, delta-debugging shrinker, a model-based test runner that shrinks a failing operation sequence, fault injectors (failing writer, torn and flipped bytes) and invariant helpers (std only)."
+publish = false
+
+[lib]
+name = "dbtest_kit"
+
+[package.metadata.cookbook]
+example = "dbtest_kit"
+chapter = "database"

@@ -1,0 +1,250 @@
+id = "vim-power/93"
+title = "Jump to the window you want"
+kind = "learn"
+new_keys = ["Ctrl-w p", "Ctrl-w t", "Ctrl-w b", "Ctrl-w ^"]
+guided = 2
+why = """
+`Ctrl-w p` goes to the window you were in before and back again, like `Ctrl-^` does for files, so a copy in one window and a paste in the other is `yy <C-w>p p`. `Ctrl-w t` goes to the top-left window and `Ctrl-w b` to the bottom-right one, however many there are. `Ctrl-w ^` splits the window and opens the alternate file in the new one.
+"""
+
+[[rep]]
+goal = "Copy this line, jump back to the window you came from and paste it below the cursor line there. Ends: `docs/api.md` in the top window with the signature added below its last line."
+file = "src/lib.rs"
+windows = ["set ve= noscb nocrb", "split docs/api.md", "call cursor(3, 1)", "wincmd j"]
+start = """
+pub mod routes;
+pub mod config;
+
+pub fn app() -> Router {
+    Router::new().route("/health", get(routes::health))
+}
+"""
+cursor = [4, 1]
+target = [4, 1]
+end_file = "docs/api.md"
+layout = ["col", ["docs/api.md", "src/lib.rs"]]
+end_window = 1
+par = 'yy <C-w>p p'
+
+[rep.files]
+"docs/api.md" = """
+# API
+
+## Routes
+"""
+
+[rep.expect_files]
+"docs/api.md" = """
+# API
+
+## Routes
+pub fn app() -> Router {
+"""
+
+[[rep]]
+goal = "Mark both files as done: add `// done` to the end of the first line here and of the first line in the other window, and come back here."
+file = "src/lib.rs"
+windows = ["set ve= noscb nocrb", "vsplit src/routes.rs", "wincmd l"]
+start = """
+pub mod routes;
+pub mod config;
+
+pub fn app() -> Router {
+    Router::new().route("/health", get(routes::health))
+}
+"""
+cursor = [1, 1]
+expect = """
+pub mod routes; // done
+pub mod config;
+
+pub fn app() -> Router {
+    Router::new().route("/health", get(routes::health))
+}
+"""
+end_file = "src/lib.rs"
+layout = ["row", ["src/routes.rs", "src/lib.rs"]]
+end_window = 2
+par = 'A " // done" <Esc> <C-w>p A " // done" <Esc> <C-w>p'
+
+[rep.files]
+"src/routes.rs" = """
+pub async fn health() -> &'static str {
+    "ok"
+}
+
+pub async fn version() -> &'static str {
+    env!("CARGO_PKG_VERSION")
+}
+"""
+
+[rep.expect_files]
+"src/routes.rs" = """
+pub async fn health() -> &'static str { // done
+    "ok"
+}
+
+pub async fn version() -> &'static str {
+    env!("CARGO_PKG_VERSION")
+}
+"""
+
+[[rep]]
+goal = "Three windows, the cursor in the bottom one. Jump to the top-left window and delete its first line."
+file = "src/lib.rs"
+windows = ["set ve= noscb nocrb", "split src/routes.rs", "vsplit tests/health.rs", "wincmd j"]
+start = """
+pub mod routes;
+pub mod config;
+
+pub fn app() -> Router {
+    Router::new().route("/health", get(routes::health))
+}
+"""
+cursor = [1, 1]
+end_file = "tests/health.rs"
+layout = ["col", [["row", ["tests/health.rs", "src/routes.rs"]], "src/lib.rs"]]
+end_window = 1
+par = '<C-w>t dd'
+
+[rep.files]
+"src/routes.rs" = """
+pub async fn health() -> &'static str {
+    "ok"
+}
+
+pub async fn version() -> &'static str {
+    env!("CARGO_PKG_VERSION")
+}
+"""
+"tests/health.rs" = """
+#[tokio::test]
+async fn health_is_ok() {
+    let res = get("/health").await;
+    assert_eq!(res.status(), 200);
+}
+"""
+
+[rep.expect_files]
+"tests/health.rs" = """
+async fn health_is_ok() {
+    let res = get("/health").await;
+    assert_eq!(res.status(), 200);
+}
+"""
+
+[[rep]]
+goal = "Three windows, the cursor in the top-left one. Jump to the bottom-right window and add `// ok` to the end of its first line."
+file = "src/lib.rs"
+windows = ["set ve= noscb nocrb", "split src/routes.rs", "vsplit tests/health.rs"]
+start = """
+pub mod routes;
+pub mod config;
+
+pub fn app() -> Router {
+    Router::new().route("/health", get(routes::health))
+}
+"""
+cursor = [1, 1]
+expect = """
+pub mod routes; // ok
+pub mod config;
+
+pub fn app() -> Router {
+    Router::new().route("/health", get(routes::health))
+}
+"""
+end_file = "src/lib.rs"
+layout = ["col", [["row", ["tests/health.rs", "src/routes.rs"]], "src/lib.rs"]]
+end_window = 3
+par = '<C-w>b A " // ok" <Esc>'
+
+[rep.files]
+"src/routes.rs" = """
+pub async fn health() -> &'static str {
+    "ok"
+}
+
+pub async fn version() -> &'static str {
+    env!("CARGO_PKG_VERSION")
+}
+"""
+"tests/health.rs" = """
+#[tokio::test]
+async fn health_is_ok() {
+    let res = get("/health").await;
+    assert_eq!(res.status(), 200);
+}
+"""
+
+[[rep]]
+goal = "Open the alternate file in a new window above and add `// see routes` to the end of its first line."
+file = "src/routes.rs"
+alternate = "src/lib.rs"
+windows = ["set ve= noscb nocrb"]
+start = """
+pub async fn health() -> &'static str {
+    "ok"
+}
+
+pub async fn version() -> &'static str {
+    env!("CARGO_PKG_VERSION")
+}
+"""
+cursor = [1, 1]
+end_file = "src/lib.rs"
+layout = ["col", ["src/lib.rs", "src/routes.rs"]]
+end_window = 1
+par = '<C-w>^ A " // see routes" <Esc>'
+
+[rep.files]
+"src/lib.rs" = """
+pub mod routes;
+pub mod config;
+
+pub fn app() -> Router {
+    Router::new().route("/health", get(routes::health))
+}
+"""
+
+[rep.expect_files]
+"src/lib.rs" = """
+pub mod routes; // see routes
+pub mod config;
+
+pub fn app() -> Router {
+    Router::new().route("/health", get(routes::health))
+}
+"""
+
+[[rep]]
+goal = "Open the alternate file in a new window, copy its line 4, go back to the window you came from and paste it below this last line. Ends: `docs/api.md` with the copied line added."
+file = "docs/api.md"
+alternate = "src/lib.rs"
+windows = ["set ve= noscb nocrb"]
+start = """
+# API
+
+## Routes
+"""
+cursor = [3, 1]
+expect = """
+# API
+
+## Routes
+pub fn app() -> Router {
+"""
+end_file = "docs/api.md"
+layout = ["col", ["src/lib.rs", "docs/api.md"]]
+end_window = 2
+par = '<C-w>^ 4G yy <C-w>p p'
+
+[rep.files]
+"src/lib.rs" = """
+pub mod routes;
+pub mod config;
+
+pub fn app() -> Router {
+    Router::new().route("/health", get(routes::health))
+}
+"""

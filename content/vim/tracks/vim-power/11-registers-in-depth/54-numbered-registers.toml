@@ -1,0 +1,89 @@
+id = "vim-power/54"
+title = "Numbered registers"
+kind = "learn"
+new_keys = ["\"1p", "\"1p..", "\"{n}p", "\"-"]
+guided = 2
+why = """
+Every delete of a line or more goes into `"1` and pushes the older ones to `"2` ... `"9`, so `"3p` is the third delete back. `.`
+after `"1p` becomes `"2p`, then `"3p`: `"1p..` puts back the last three deletes, newest first (delete bottom-up and
+they come back in order). A delete inside one line goes to `"-` instead and leaves the numbers alone, but a search, `%`, `(`, `)` or
+`{` `}` delete always counts. Without knowing the number, `"1p` then `u.` swaps in the next register until you see the right text.
+"""
+
+[[rep]]
+goal = "Delete the three `// debug` lines at the end, bottom one first, and put them back in their original order under `fn main() {`."
+start = """
+fn main() {
+    run();
+}
+// debug a
+// debug b
+// debug c
+"""
+cursor = [6, 1]
+expect = """
+fn main() {
+// debug a
+// debug b
+// debug c
+    run();
+}
+"""
+par = 'dd dd dd gg \\"1p . .'
+
+[[rep]]
+goal = "Delete these four lines one by one from the top, then put the second one you deleted back at the bottom."
+start = """
+alpha
+beta
+gamma
+delta
+omega
+"""
+cursor = [1, 1]
+expect = """
+omega
+beta
+"""
+par = 'dd dd dd dd G \\"3p'
+
+[[rep]]
+goal = "Delete the `retries` line, then the first letter of the next line, then that whole line. Put `retries` back at the end."
+start = """
+host = a
+retries = 3
+# old note
+timeout = 30
+"""
+cursor = [2, 1]
+expect = """
+host = a
+timeout = 30
+retries = 3
+"""
+par = 'dd x dd G \\"2p'
+
+[[rep]]
+goal = "Delete the word `draft`, then the whole `old` line, then put the word back after `status: `."
+start = """
+note: draft
+old: remove me
+status: 
+"""
+cursor = [1, 7]
+expect = """
+note: 
+status: draft
+"""
+par = 'diw j dd $ \\"- p'
+
+[[rep]]
+goal = "Take the marker `END` out of the line: delete up to it with a search, then the marker itself, and keep the words before it."
+start = """
+first words END last words
+"""
+cursor = [1, 1]
+expect = """
+first words last words
+"""
+par = 'd / "END" <CR> dw \\"1P'

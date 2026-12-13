@@ -51,6 +51,7 @@ import { VimTrack } from "./pages/vim/VimTrack";
 import { VimDrill } from "./pages/vim/VimDrill";
 import { VimPractice } from "./pages/vim/VimPractice";
 import { VimStats } from "./pages/vim/VimStats";
+import { VimSpeed } from "./pages/vim/VimSpeed";
 import "./styles/design.css";
 import "./styles/app.css";
 import "./styles/catalog.css";
@@ -261,10 +262,13 @@ const routes = [
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/vim/practice",
-    validateSearch: (search: Record<string, unknown>): { review?: boolean } => (search.review === true || search.review === "true" ? { review: true } : {}),
+    validateSearch: (search: Record<string, unknown>): { review?: boolean; keys?: string[] } => ({
+      ...(search.review === true || search.review === "true" ? { review: true } : {}),
+      ...(Array.isArray(search.keys) ? { keys: search.keys.filter((k): k is string => typeof k === "string") } : {}),
+    }),
     component: function VimPracticeRoute() {
-      const { review } = useSearch({ strict: false }) as { review?: boolean };
-      return <VimPractice review={!!review} />;
+      const { review, keys } = useSearch({ strict: false }) as { review?: boolean; keys?: string[] };
+      return <VimPractice review={!!review} keys={keys} />;
     },
   }),
   createRoute({
@@ -285,6 +289,7 @@ const routes = [
       return <VimDrill key={`${track}/${lesson}`} track={track} lesson={lesson} />;
     },
   }),
+  createRoute({ getParentRoute: () => rootRoute, path: "/vim/speed", component: VimSpeed }),
 ] as const;
 const patternsRoute = routes[7];
 const practiceRoute = routes[8];

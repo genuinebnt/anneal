@@ -1,0 +1,102 @@
+id = "vim-power/50"
+title = "Test: visual power"
+kind = "test"
+new_keys = []
+why = """
+Every key from this section, no hints. Three stars or more marks the section as done.
+"""
+
+[[rep]]
+goal = "In these three lines rename `db` to `pool` and then `conn` to `handle`; the last line stays as it is."
+start = """
+let rows = db.query(conn, sql)?;
+let n = db.count(conn, table)?;
+db.close(conn);
+// db and conn stay in this comment
+"""
+cursor = [1, 1]
+expect = """
+let rows = pool.query(handle, sql)?;
+let n = pool.count(handle, table)?;
+pool.close(handle);
+// db and conn stay in this comment
+"""
+par = 'V j j : "s/db/pool/" <CR> gv : "s/conn/handle/" <CR>'
+
+[[rep]]
+goal = "Replace the value on each of these three lines with `TODO`."
+start = """
+host    = "db.internal"
+port    = 5432
+user    = "anneal"
+mode    = "ro"
+"""
+cursor = [1, 11]
+expect = """
+host    = TODO
+port    = TODO
+user    = TODO
+mode    = "ro"
+"""
+par = '<C-v> j j $ c "TODO" <Esc>'
+
+[[rep]]
+goal = "Replace the whole argument list of `merge` with `ids`. The cursor is on `ids_a`, deep inside."
+start = """
+let out = merge(load(a), pick(first(ids_a), 2), load(b));
+"""
+cursor = [1, 38]
+expect = """
+let out = merge(ids);
+"""
+par = 'vi( i( i( c "ids" <Esc>'
+
+[[rep]]
+goal = "Change the `-` to `:` in the clock times only (the first column), not in the ids."
+start = """
+12-30  job-17  ok
+12-45  job-18  fail
+13-05  job-19  ok
+"""
+cursor = [1, 1]
+expect = """
+12:30  job-17  ok
+12:45  job-18  fail
+13:05  job-19  ok
+"""
+par = '<C-v> j j t<Space> : "s/\\%V-/:/" <CR>'
+
+[[rep]]
+goal = "Replace both `localhost` words with `db.internal`, the first word of the file."
+start = """
+db.internal
+url = "postgres://localhost/app"
+cache = "redis://localhost/0"
+"""
+cursor = [1, 1]
+expect = """
+db.internal
+url = "postgres://db.internal/app"
+cache = "redis://db.internal/0"
+"""
+par = 'yiW / "localhost" <CR> viwP n viwP'
+
+[[rep]]
+goal = "The download URL was wrapped over two lines. Join them with no space."
+start = """
+Download the archive from
+
+https://static.example.org/releases/v0.4.0/
+anneal-cli-x86_64-unknown-linux-gnu.tar.gz
+
+and unpack it.
+"""
+cursor = [3, 1]
+expect = """
+Download the archive from
+
+https://static.example.org/releases/v0.4.0/anneal-cli-x86_64-unknown-linux-gnu.tar.gz
+
+and unpack it.
+"""
+par = 'v i p g J'

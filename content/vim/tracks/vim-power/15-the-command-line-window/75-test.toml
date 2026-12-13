@@ -1,0 +1,171 @@
+id = "vim-power/75"
+title = "Test: the command-line window"
+kind = "test"
+new_keys = []
+why = """
+Every key from this section, no hints. Three stars or more marks the section as done.
+"""
+
+[[rep]]
+goal = "Add ` (stale)` to the end of every `TODO` comment, then to every `NOTE` comment."
+start = """
+# TODO: drop the legacy flag
+def load(path):
+    return parse(open(path).read())
+
+# NOTE: keeps the order of the file
+def parse(text):
+    return [l for l in text.split() if l]
+
+# TODO: handle utf-16
+def dump(rows):
+    return " ".join(rows)
+
+# NOTE: used only by the CLI
+def main():
+    print(dump(load("in.txt")))
+"""
+cursor = [1, 1]
+expect = """
+# TODO: drop the legacy flag (stale)
+def load(path):
+    return parse(open(path).read())
+
+# NOTE: keeps the order of the file (stale)
+def parse(text):
+    return [l for l in text.split() if l]
+
+# TODO: handle utf-16 (stale)
+def dump(rows):
+    return " ".join(rows)
+
+# NOTE: used only by the CLI (stale)
+def main():
+    print(dump(load("in.txt")))
+"""
+par = ': "g/TODO/s/$/ (stale)/" <CR> q: k fT cw "NOTE" <CR>'
+
+[[rep]]
+goal = "Delete the first `def get_` function and the first `def put_` function, each with the blank line after it."
+start = """
+import logging
+
+def get_user(db, uid):
+    return db.fetch("users", uid)
+
+def get_team(db, tid):
+    return db.fetch("teams", tid)
+
+def put_user(db, user):
+    db.store("users", user.id, user)
+
+def put_team(db, team):
+    db.store("teams", team.id, team)
+"""
+cursor = [1, 1]
+expect = """
+import logging
+
+def get_team(db, tid):
+    return db.fetch("teams", tid)
+
+def put_team(db, team):
+    db.store("teams", team.id, team)
+"""
+par = '/ "def get_[a-z]*(" <CR> dap q/ k fg cw "put_" <CR> dap'
+
+[[rep]]
+goal = "Change `let` to `const` on the `url`, `retries` and `fast` lines only."
+start = """
+function setup(opts) {
+    let url = opts.url;
+    let timeout = opts.timeout;
+    let attempt = 0;
+    let retries = opts.retries ?? 3;
+    let delay = 100;
+    let jitter = 0.1;
+    let fast = opts.fast === true;
+    return { url, timeout, retries, attempt, fast, delay, jitter };
+}
+"""
+cursor = [2, 1]
+expect = """
+function setup(opts) {
+    const url = opts.url;
+    let timeout = opts.timeout;
+    let attempt = 0;
+    const retries = opts.retries ?? 3;
+    let delay = 100;
+    let jitter = 0.1;
+    const fast = opts.fast === true;
+    return { url, timeout, retries, attempt, fast, delay, jitter };
+}
+"""
+par = ': "s/let/const/" <CR> 3j @: 3j @@'
+
+[[rep]]
+goal = "Your last command, `:s/WARN/ERROR/`, raised one line. Raise every `WARN` from this line to the end of the file."
+start = """
+[log]
+level = WARN
+sink = WARN
+audit = INFO
+queue = WARN
+"""
+cursor = [2, 1]
+file = "logging.toml"
+windows = ["call histadd(':', 's/WARN/ERROR/')"]
+expect = """
+[log]
+level = ERROR
+sink = ERROR
+audit = INFO
+queue = ERROR
+"""
+par = ': <C-p> <C-b> ".,$" <CR>'
+
+[[rep]]
+goal = "Change `--verbose` to `-v` in the whole script."
+start = """
+#!/bin/sh
+check() {
+    lint --verbose src/
+}
+fmt() {
+    lint --verbose --fix src/
+}
+all() {
+    check && fmt
+}
+"""
+cursor = [3, 10]
+expect = """
+#!/bin/sh
+check() {
+    lint -v src/
+}
+fmt() {
+    lint -v --fix src/
+}
+all() {
+    check && fmt
+}
+"""
+par = ': "%s/" <C-r><C-a> "/-v/g" <CR>'
+
+[[rep]]
+goal = "Save a copy of this file next to it with `.orig` added to its name, then delete its first line."
+start = """
+[package]
+name = "demo"
+version = "0.1.0"
+"""
+cursor = [2, 1]
+file = "crates/demo/Cargo.toml"
+expect = """
+name = "demo"
+version = "0.1.0"
+"""
+expect_files = { "crates/demo/Cargo.toml.orig" = "[package]\nname = \"demo\"\nversion = \"0.1.0\"\n" }
+end_file = "crates/demo/Cargo.toml"
+par = ': "w %:h/%:t.orig" <CR> gg dd'

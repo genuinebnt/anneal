@@ -18,6 +18,8 @@ export const DEFAULT_VIM: VimSettings = {
     habits_practice: "strict",
     block_arrows: true,
     block_mouse: true,
+    limit_repeats: true,
+    slow_hints: true,
 };
 
 let saving: Promise<unknown> = Promise.resolve();
@@ -247,6 +249,14 @@ export function SettingsPopover({ onClose, anchor }: { onClose: () => void; anch
                 <div className="vm-row">
                     <span>The mouse and held-down keys<small>clicks do not move the cursor; auto-repeat is ignored</small></span>
                     <Toggle label="Block mouse and held keys" on={vim.block_mouse} onChange={(v) => setVim({ block_mouse: v })} />
+                </div>
+                <div className="vm-row">
+                    <span>A motion more than 3 times in a second<small>h j k l, w b e, x; only once counts are learned</small></span>
+                    <Toggle label="Limit repeated motions" on={vim.limit_repeats} onChange={(v) => setVim({ limit_repeats: v })} />
+                </div>
+                <div className="vm-row">
+                    <span>Hints for slow patterns<small>$a to A, d$ to D, ddO to cc, a Backspace run to Ctrl-w</small></span>
+                    <Toggle label="Hints for slow patterns" on={vim.slow_hints} onChange={(v) => setVim({ slow_hints: v })} />
                 </div>
             </div>
             <p className="vm-dim" style={{ margin: 0, fontFamily: "var(--mono)", fontSize: 11.5 }}>⌘+ and ⌘− zoom the whole page · F5 restarts a rep, F6 skips it</p>

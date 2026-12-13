@@ -1,0 +1,19 @@
+[package]
+name = "cb-dbtest-storage"
+version = "0.1.0"
+edition = "2024"
+description = "Testing storage engines: model-based tests of the LSM key-value store and the buffer pool, torn-log prefix tests at every byte, bit-flip corruption tests, differential tests across compaction policies, and a threaded pin-count stress test (std only)."
+publish = false
+
+[lib]
+name = "dbtest_storage"
+
+[dependencies]
+cb-dbtest-kit = { path = "../cb-dbtest-kit" }
+cb-mini-kv-store = { path = "../cb-mini-kv-store" }
+cb-lsm-compaction-strategies = { path = "../cb-lsm-compaction-strategies" }
+cb-lru-k-replacer-disk-scheduler = { path = "../cb-lru-k-replacer-disk-scheduler" }
+
+[package.metadata.cookbook]
+example = "dbtest_storage"
+chapter = "database"

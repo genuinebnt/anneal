@@ -3,8 +3,7 @@ from author import T, allow, write_track
 P = []
 
 # Section F grading (CURRICULUM §6.1): size, then allocation counters, then relative timing. The assembly checks need the
-# nightly toolchain the runner pins, which the environment that wrote this spec does not have, so no problem here uses
-# `[perf] asm`.
+# nightly toolchain the runner pins. The first three problems do not use it; the two in the Read stage do (`[perf] asm`).
 
 # ---------------------------------------------------------------- measure (easy)
 
@@ -611,8 +610,307 @@ The same work with no allocation is what makes an HTTP parser like `httparse` fa
     ),
 ))
 
+# ---------------------------------------------------------------- read: bounds checks in the assembly
+# These two read the assembly of the solution (`[perf] asm`, HANDOFF §5). The runner emits it with the pinned toolchain
+# flags, so a check names a symbol or an instruction kind, never a count that one architecture would not share.
+
+WS_STARTER = """
+/// The sum of `values[i] * weights[i]` for every index of `values`. Weights past the end of `values` are ignored.
+/// Panics when `weights` is shorter than `values`.
+#[allow(clippy::needless_range_loop)]
+pub fn weighted_sum(values: &[u32], weights: &[u32]) -> u64 {
+    let mut total = 0u64;
+    for i in 0..values.len() {
+        total += values[i] as u64 * weights[i] as u64;
+    }
+    total
+}
+"""
+
+
+def ws_solution(prologue="let weights = &weights[..values.len()];", body="""for (&v, &w) in values.iter().zip(weights) {
+        total += v as u64 * w as u64;
+    }"""):
+    return """
+/// The sum of `values[i] * weights[i]` for every index of `values`. Weights past the end of `values` are ignored.
+/// Panics when `weights` is shorter than `values`.
+pub fn weighted_sum(values: &[u32], weights: &[u32]) -> u64 {
+    // One check here, before the loop: it panics when `weights` is too short and leaves a slice of exactly the length of
+    // `values`, so the loop below has nothing left to check.
+    """ + prologue + """
+    let mut total = 0u64;
+    """ + body + """
+    total
+}
+"""
+
+
+WS_SOLUTION = ws_solution()
+
+WS_HEAD = """
+use std::panic::{catch_unwind, AssertUnwindSafe};
+
+/// What the function is for, written the plain way.
+#[allow(dead_code)]
+fn reference(values: &[u32], weights: &[u32]) -> u64 {
+    values.iter().zip(weights).map(|(&v, &w)| v as u64 * w as u64).sum()
+}
+"""
+
+WS_ASM = """
+#[test]
+fn the_loop_has_no_bounds_check() {
+    let body = anneal_prelude::asm::function("weighted_sum");
+    check!("`weighted_sum` calls panic_bounds_check", anneal_prelude::asm::calls(&body, "panic_bounds_check"), false);
+}
+"""
+
+WS_RANDOM = """
+#[test]
+fn random_slices_match_the_reference() {
+    let mut rng = anneal_prelude::Rng::new(4471);
+    for _ in 0..300 {
+        let n = rng.below(40);
+        let extra = rng.below(4);
+        let values: Vec<u32> = rng.vec::<i64>(n, 0, u32::MAX as i64).into_iter().map(|x| x as u32).collect();
+        let weights: Vec<u32> = rng.vec::<i64>(n + extra, 0, 1000).into_iter().map(|x| x as u32).collect();
+        check!(format!("values {:?}, weights {:?}", values, weights), weighted_sum(&values, &weights), reference(&values, &weights));
+    }
+}
+"""
+
+P.append(dict(
+    slug="weighted-sum-no-bounds-check", title="Remove the bounds check from a hot loop", mode="write", level="medium", stage="read",
+    tags=["bounds checks", "panic_bounds_check", "slicing", "assembly", "zip"],
+    teaches=["Indexing `weights[i]` in a loop over `values` checks `i < weights.len()` on every element, and the compiler cannot drop it because it does not know the two lengths are related.",
+             "One check before the loop (`&weights[..values.len()]`) leaves a slice that matches `values`, and a loop that walks both together has nothing left to check.",
+             "Reading the assembly is how you know: the function either calls `panic_bounds_check` or it does not.",
+             "`zip` has no checks of its own but stops at the shorter slice, so on its own it changes what the function does when `weights` is short."],
+    statement="""
+        `weighted_sum(values, weights)` returns the sum of `values[i] * weights[i]` over every index of `values`. Extra
+        weights past the end of `values` are ignored. When `weights` is shorter than `values` it panics.
+
+        The starter does that, but its loop checks `weights[i]` against the length of `weights` on every element, so each
+        iteration carries a compare and a branch to a panic. The compiler cannot remove them, because nothing tells it
+        that `weights` is at least as long as `values`.
+
+        Rewrite it so that the function's assembly contains no call to `panic_bounds_check`, and keep every behaviour: the
+        result, the ignored extra weights, and the panic when `weights` is too short.
+
+        The tests build the library in release mode and read the assembly of `weighted_sum`.
+    """,
+    examples=[("weighted_sum(&[1, 2, 3], &[10, 20, 30])", "140"), ("weighted_sum(&[1, 2], &[5, 5, 5])", "15"), ("weighted_sum(&[1, 2], &[5])", "panics")],
+    constraints=["std only", "the sum fits a u64", "no unsafe"],
+    starter=WS_STARTER,
+    solution=WS_SOLUTION,
+    visible=[
+        WS_HEAD,
+        T("equal_lengths", "values [1, 2, 3], weights [10, 20, 30]", "weighted_sum(&[1, 2, 3], &[10, 20, 30])", "140"),
+        T("empty", "no values", "weighted_sum(&[], &[7, 7])", "0"),
+        T("extra_weights_are_ignored", "values [1, 2], weights [5, 5, 5]", "weighted_sum(&[1, 2], &[5, 5, 5])", "15"),
+        T("products_are_computed_in_64_bits", "u32::MAX * 2", "weighted_sum(&[u32::MAX], &[2])", "8_589_934_590"),
+        """
+        #[test]
+        fn short_weights_panic() {
+            let r = catch_unwind(AssertUnwindSafe(|| weighted_sum(&[1, 2], &[5])));
+            check!("values [1, 2], weights [5] panics", r.is_err(), true);
+        }
+        """,
+        WS_ASM,
+    ],
+    hidden=[
+        WS_HEAD,
+        T("no_weights_at_all_with_no_values", "both empty", "weighted_sum(&[], &[])", "0"),
+        T("one_value_one_weight", "[6], [7]", "weighted_sum(&[6], &[7])", "42"),
+        T("zero_weights_give_zero", "[9, 9, 9], [0, 0, 0]", "weighted_sum(&[9, 9, 9], &[0, 0, 0])", "0"),
+        T("the_largest_product_fits", "u32::MAX * u32::MAX", "weighted_sum(&[u32::MAX], &[u32::MAX])", "18_446_744_065_119_617_025"),
+        T("each_weight_goes_with_its_own_value", "[1, 0, 0], [5, 100, 100]", "weighted_sum(&[1, 0, 0], &[5, 100, 100])", "5"),
+        """
+        #[test]
+        fn no_weights_for_some_values_panics() {
+            let r = catch_unwind(AssertUnwindSafe(|| weighted_sum(&[1], &[])));
+            check!("values [1], weights [] panics", r.is_err(), true);
+        }
+        """,
+        """
+        #[test]
+        fn one_weight_short_panics_even_when_the_sum_would_not_need_it() {
+            // The last value is zero, so a version that stops early would still get the right number. It must panic.
+            let r = catch_unwind(AssertUnwindSafe(|| weighted_sum(&[3, 4, 0], &[1, 1])));
+            check!("values [3, 4, 0], weights [1, 1] panics", r.is_err(), true);
+        }
+        """,
+        """
+        #[test]
+        fn a_long_input() {
+            let values: Vec<u32> = (0..1_000_000u32).collect();
+            let weights = vec![3u32; 1_000_000];
+            check!("a million values, every weight 3", weighted_sum(&values, &weights), 3 * (999_999u64 * 1_000_000 / 2));
+        }
+        """,
+        WS_RANDOM,
+        WS_ASM,
+    ],
+    hints=[("approach", "The compiler removes `weights[i]`'s check when it can prove `i < weights.len()`. It knows `i < values.len()`. Either make it know the two lengths are equal, or stop indexing and walk the two slices together."),
+           ("rust", "Shadow `weights` with a sub-slice of exactly the right length: `let weights = &weights[..values.len()];`. That panics when `weights` is too short, and it is one check outside the loop. Then `values.iter().zip(weights)` has no index to check."),
+           ("edge case", "`values.iter().zip(weights)` on its own ends at the shorter slice and never panics, so short weights would go unnoticed. And keep the extra weights ignored. If you keep the index loop, `assert!(weights.len() >= values.len())` before it works; adding `.enumerate()` to the loop does not clear the check.")],
+    notes=("""A bounds check is a compare and a branch to a panic function. One is nothing; one per element in a hot loop blocks the compiler from vectorizing it, because a vector iteration cannot stop halfway when the check fails. The compiler removes a check when it can prove it never fires, so the fix is to hand it the proof, or to leave nothing to prove. Slicing `weights` to `values.len()` once, before the loop, is a single check, and it states the invariant: after it the two slices have the same length. `zip` then walks both without an index.
+
+Compilers are uneven at this. When this problem was written, an index loop with `assert!(weights.len() >= values.len())` in front of it, and one over a pair of equally sliced slices, compiled with no check on both x86-64 and AArch64, while the same loop written with `.enumerate()` and `weights[i]` kept one. Read the assembly; do not trust the idiom.
+
+The tempting bare `zip` is a different function. It silently stops at the shorter slice, so a caller that passes too few weights gets a wrong answer instead of a panic. Whether that matters is a design decision; the problem keeps the panic. Do this only where the assembly shows a check in a loop that is hot: elsewhere the check costs nothing you could measure, and `get_unchecked` is rarely the better answer.""", "O(n)", "O(1)"),
+    follow_up="You re-sliced once and the checks went away. Name two other ways to give the compiler the same fact, and one change to this loop that would bring the checks back.",
+    source="The Rust Performance Book on bounds checks; Rust's `chunks_exact` and `zip` documentation",
+    related=["F1", "F5"],
+    perf=dict(release=True, asm=True),
+    wrong=dict(
+        indexes_every_element=WS_STARTER,
+        zips_and_never_panics=ws_solution(prologue="", body="for (&v, &w) in values.iter().zip(weights) {\n        total += v as u64 * w as u64;\n    }"),
+        slices_the_values_instead=ws_solution(prologue="let values = &values[..weights.len()];"),
+    ),
+))
+
+# ---------------------------------------------------------------- read: the error path in the hot function
+
+CP_STARTER = """
+/// The sum of `xs`, or the index of the first element at which the running total no longer fits a `u32`, as text.
+pub fn checked_total(xs: &[u32]) -> Result<u32, String> {
+    let mut total = 0u32;
+    for (i, &x) in xs.iter().enumerate() {
+        total = match total.checked_add(x) {
+            Some(t) => t,
+            None => return Err(format!("overflow at index {i}")),
+        };
+    }
+    Ok(total)
+}
+"""
+
+
+def cp_solution(helper="""#[cold]
+#[inline(never)]
+fn overflow_at(i: usize) -> String {
+    format!("overflow at index {i}")
+}
+""", call="overflow_at(i)"):
+    return """
+""" + helper + """
+/// The sum of `xs`, or the index of the first element at which the running total no longer fits a `u32`, as text.
+pub fn checked_total(xs: &[u32]) -> Result<u32, String> {
+    let mut total = 0u32;
+    for (i, &x) in xs.iter().enumerate() {
+        total = match total.checked_add(x) {
+            Some(t) => t,
+            None => return Err(""" + call + """),
+        };
+    }
+    Ok(total)
+}
+"""
+
+
+CP_SOLUTION = cp_solution()
+
+CP_ASM = """
+#[test]
+fn the_hot_function_does_not_build_the_message() {
+    let body = anneal_prelude::asm::function("checked_total");
+    check!("`checked_total` calls a formatting function", anneal_prelude::asm::calls(&body, "format"), false);
+    check!("`checked_total` calls an allocator", anneal_prelude::asm::calls(&body, "alloc"), false);
+}
+"""
+
+CP_RANDOM = """
+#[test]
+fn random_inputs_match_a_plain_loop() {
+    let mut rng = anneal_prelude::Rng::new(9031);
+    for _ in 0..300 {
+        let n = rng.below(12);
+        let xs: Vec<u32> = rng.vec::<i64>(n, 0, u32::MAX as i64 / 2).into_iter().map(|x| x as u32).collect();
+        let mut total = 0u32;
+        let mut want = None;
+        for (i, &x) in xs.iter().enumerate() {
+            match total.checked_add(x) {
+                Some(t) => total = t,
+                None => {
+                    want = Some(i);
+                    break;
+                }
+            }
+        }
+        let want = match want {
+            Some(i) => Err(format!("overflow at index {i}")),
+            None => Ok(total),
+        };
+        check!(format!("xs {:?}", xs), checked_total(&xs), want);
+    }
+}
+"""
+
+P.append(dict(
+    slug="keep-the-error-path-out", title="Keep the error path out of the hot function", mode="write", level="medium", stage="read",
+    tags=["#[cold]", "#[inline(never)]", "format!", "code size", "assembly", "error path"],
+    teaches=["Building an error message with `format!` pulls an allocation and the formatting machinery into the function that returns it, and the compiler may inline all of it into the hot path.",
+             "Moving the rare work into its own function marked `#[cold]` and `#[inline(never)]` leaves one call in the hot function and moves the code away from it.",
+             "The assembly shows it: the hot function calls the helper, and no longer calls `format` or an allocator.",
+             "`#[cold]` is a hint about which branch is unlikely; `#[inline(never)]` is what keeps the body from coming back."],
+    statement="""
+        `checked_total(xs)` adds the numbers in `xs`. It returns `Ok(total)`, or `Err` with the text
+        `overflow at index {i}` for the first index `i` at which the running total no longer fits a `u32`.
+
+        The starter builds the message inline with `format!`. The rare case drags a string allocation and the formatting
+        code into the function that runs on every call, and into the instruction cache with it.
+
+        Change it so that `checked_total` itself calls neither a formatting function nor an allocator: its assembly
+        should only call a helper where the error is built. Keep the output exactly as it is.
+
+        The tests build the library in release mode and read the assembly of `checked_total`.
+    """,
+    examples=[("checked_total(&[1, 2, 3])", "Ok(6)"), ("checked_total(&[u32::MAX, 1])", "Err(\"overflow at index 1\")"), ("checked_total(&[])", "Ok(0)")],
+    constraints=["std only", "the message is exactly `overflow at index {i}`", "no unsafe"],
+    starter=CP_STARTER,
+    solution=CP_SOLUTION,
+    visible=[
+        T("a_small_sum", "[1, 2, 3]", "checked_total(&[1, 2, 3])", "Ok(6)"),
+        T("empty", "no numbers", "checked_total(&[])", "Ok(0)"),
+        T("the_largest_sum_that_fits", "[u32::MAX]", "checked_total(&[u32::MAX])", "Ok(u32::MAX)"),
+        T("overflow_names_the_index", "[u32::MAX, 1]", "checked_total(&[u32::MAX, 1])", "Err(\"overflow at index 1\".to_string())"),
+        T("the_first_overflow_wins", "[u32::MAX, 1, 1]", "checked_total(&[u32::MAX, 1, 1])", "Err(\"overflow at index 1\".to_string())"),
+        CP_ASM,
+    ],
+    hidden=[
+        T("a_zero_never_overflows", "[u32::MAX, 0, 0]", "checked_total(&[u32::MAX, 0, 0])", "Ok(u32::MAX)"),
+        T("overflow_at_index_zero_is_impossible", "[0, 0, 0]", "checked_total(&[0, 0, 0])", "Ok(0)"),
+        T("index_in_the_middle", "[1, 2, 3, u32::MAX, 5]", "checked_total(&[1, 2, 3, u32::MAX, 5])", "Err(\"overflow at index 3\".to_string())"),
+        T("two_halves_that_just_fit", "[u32::MAX / 2, u32::MAX / 2, 1]", "checked_total(&[u32::MAX / 2, u32::MAX / 2, 1])", "Ok(u32::MAX)"),
+        T("two_halves_that_just_do_not", "[u32::MAX / 2 + 1, u32::MAX / 2 + 1]", "checked_total(&[u32::MAX / 2 + 1, u32::MAX / 2 + 1])", "Err(\"overflow at index 1\".to_string())"),
+        T("a_long_input_that_fits", "a million ones", "checked_total(&vec![1u32; 1_000_000])", "Ok(1_000_000)"),
+        T("a_two_digit_index", "[1; 40] then u32::MAX", "checked_total(&xs)", "Err(\"overflow at index 40\".to_string())", setup="let mut xs = vec![1u32; 40];\nxs.push(u32::MAX);"),
+        CP_RANDOM,
+        CP_ASM,
+    ],
+    hints=[("approach", "The hot function should only decide that an error happened. Building the text is the rare case, so give it its own function and call that."),
+           ("rust", "`#[cold] #[inline(never)] fn overflow_at(i: usize) -> String { format!(...) }`. `#[cold]` tells the optimizer the call is unlikely; `#[inline(never)]` keeps the body out of the caller, which is what the assembly check sees."),
+           ("edge case", "The message must be byte for byte the same. A helper that takes the index and does the `format!` keeps it in one place.")],
+    notes=("""A function that runs on every request should contain the work of the request and little else. An error message is the opposite: rare, slow to build, and large, because `format!` brings an allocation, the formatting traits and a growth path with it. When the compiler inlines all of that, the hot function gets bigger, its loop is further from its neighbours in the instruction cache, and the optimizer sees a function with an allocation in it and treats the whole thing more carefully.
+
+Moving the cold work into a helper marked `#[cold]` and `#[inline(never)]` leaves one call in the hot function. `#[cold]` tells the compiler the branch that calls it is unlikely, so it moves the call out of the straight path; `#[inline(never)]` keeps it from copying the body back. The standard library does this for its panics: a `Vec` index that fails calls one shared, cold `panic_bounds_check` rather than carrying the message at every site.
+
+Check with the assembly, not by feel. Whether the speed changes depends on the program; the code size does, and that is what the test reads.""", "O(n)", "O(1)"),
+    follow_up="The helper is called from one place. Would you still mark it `#[inline(never)]` if it were called from twenty hot functions, and what would you look at to decide?",
+    source="The Rust Performance Book on inlining and cold code; the standard library's `panic_bounds_check` and `#[cold]` helpers",
+    related=["F1", "F5"],
+    perf=dict(release=True, asm=True),
+    wrong=dict(
+        formats_inline=CP_STARTER,
+        wrong_index_in_the_message=cp_solution(call="overflow_at(i + 1)"),
+        wraps_instead_of_failing=cp_solution().replace("total.checked_add(x)", "Some(total.wrapping_add(x))"),
+    ),
+))
+
 STAGES = [
     ("measure", "Measure", "easy"),
+    ("read", "Read the machine", "medium"),
 ]
 
 for p in P:

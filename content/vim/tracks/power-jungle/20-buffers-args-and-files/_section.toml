@@ -1,0 +1,3 @@
+id = "20"
+title = 'Buffers, args and files'
+summary = 'One edit in many files with `:argdo` and `:bufdo`, and reading a file in with `:r`.'

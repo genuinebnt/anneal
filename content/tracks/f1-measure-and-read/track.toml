@@ -9,3 +9,8 @@ summary = "How to know what the machine is doing: benchmarks that measure real w
 slug = "measure"
 name = "Measure"
 band = "easy"
+
+[[stages]]
+slug = "read"
+name = "Read the machine"
+band = "medium"

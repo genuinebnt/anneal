@@ -1,0 +1,13 @@
+[package]
+name = "cb-dbperf-memory-contexts"
+version = "0.1.0"
+edition = "2021"
+description = "Allocation as a cost centre: a chunked arena with handles against one Box per string and a packed buffer with offsets, fresh against reused scratch buffers across page-fault sizes, cross-thread free, and a result path that serializes borrowed rows against one that clones first, with exact allocation counts from a counting allocator and the four workbench query versions counted too (std only)."
+publish = false
+
+[lib]
+name = "dbperf_mem"
+
+[dependencies]
+cb-perf-measure = { path = "../cb-perf-measure" }
+cb-dbperf-workbench = { path = "../cb-dbperf-workbench" }

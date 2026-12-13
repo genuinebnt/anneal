@@ -31,6 +31,25 @@ fn wr(p: &mut PageBuf, at: usize, v: u64) {
     p[at..at + 8].copy_from_slice(&v.to_le_bytes());
 }
 
+/// Header bytes 4..8 hold a CRC-32 of the whole page taken with those four bytes zero. A page is sealed when it is written to
+/// storage (not in memory, where the log stamps the LSN), and checked when it is read back. An all-zero page is a page that
+/// was allocated and never written, and counts as valid.
+pub fn seal(p: &mut PageBuf) {
+    p[4..8].fill(0);
+    let c = crate::wal::crc32(p);
+    p[4..8].copy_from_slice(&c.to_le_bytes());
+}
+
+pub fn page_ok(p: &PageBuf) -> bool {
+    if p.iter().all(|&b| b == 0) {
+        return true;
+    }
+    let stored = u32::from_le_bytes([p[4], p[5], p[6], p[7]]);
+    let mut q = *p;
+    q[4..8].fill(0);
+    crate::wal::crc32(&q) == stored
+}
+
 pub fn kind(p: &PageBuf) -> u8 {
     p[0]
 }

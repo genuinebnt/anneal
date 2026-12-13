@@ -1,0 +1,420 @@
+id = "vim-power/110"
+title = "Test: diff mode"
+kind = "test"
+new_keys = []
+why = """
+Every key from this section, no hints. Three stars or more marks the section as done.
+"""
+
+[[rep]]
+goal = "Compare this file with `config.old.toml` side by side and send the second change to the old file."
+start = """
+[server]
+host = "0.0.0.0"
+port = 8080
+workers = 4
+
+[log]
+level = "debug"
+file = "app.log"
+
+[cache]
+ttl = 300
+size = 100
+"""
+cursor = [1, 1]
+file = "config.toml"
+par = ': "vert diffsplit config.old.toml" <CR> <C-w>l ]c ]c dp'
+
+[rep.files]
+"config.old.toml" = """
+[server]
+host = "127.0.0.1"
+port = 8080
+
+[log]
+level = "info"
+file = "app.log"
+
+[cache]
+ttl = 60
+size = 100
+"""
+
+[rep.expect_files]
+"config.old.toml" = """
+[server]
+host = "127.0.0.1"
+port = 8080
+workers = 4
+
+[log]
+level = "info"
+file = "app.log"
+
+[cache]
+ttl = 60
+size = 100
+"""
+
+[[rep]]
+goal = "The old report is open beside this file, compared. Take the old version of the second change into this file."
+start = """
+import csv
+import sys
+
+
+def load(path):
+    with open(path, newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def total(rows):
+    return sum(float(r["amount"]) for r in rows)
+
+
+def main(path):
+    rows = load(path)
+    print(f"{len(rows)} rows, total {total(rows):.2f}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])
+"""
+cursor = [1, 1]
+file = "report.py"
+windows = ["vert diffsplit report_v1.py", "wincmd l"]
+expect = """
+import csv
+import sys
+
+
+def load(path):
+    with open(path, newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def total(rows):
+    return sum(int(r["amount"]) for r in rows)
+
+
+def main(path):
+    rows = load(path)
+    print(f"{len(rows)} rows, total {total(rows):.2f}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])
+"""
+par = ']c ]c do'
+
+[rep.files]
+"report_v1.py" = """
+import csv
+import sys
+
+
+def load(path):
+    f = open(path)
+    return list(csv.DictReader(f))
+
+
+def total(rows):
+    return sum(int(r["amount"]) for r in rows)
+
+
+def main(path):
+    rows = load(path)
+    print(len(rows), total(rows))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])
+"""
+
+[[rep]]
+goal = "The old schema is open beside this file, compared. Send the third change to the old file."
+start = """
+CREATE TABLE users (
+    id BIGINT PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE,
+    name TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE orders (
+    id BIGINT PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES users (id),
+    placed_at TIMESTAMPTZ NOT NULL,
+    note TEXT,
+    status TEXT NOT NULL,
+    total_cents INTEGER NOT NULL
+);
+
+CREATE INDEX orders_by_user ON orders (user_id);
+"""
+cursor = [1, 1]
+file = "schema.sql"
+windows = ["vert diffsplit schema_v1.sql", "wincmd l"]
+par = '3]c dp'
+
+[rep.files]
+"schema_v1.sql" = """
+CREATE TABLE users (
+    id BIGINT PRIMARY KEY,
+    email TEXT NOT NULL,
+    name TEXT,
+    created_at TIMESTAMP NOT NULL
+);
+
+CREATE TABLE orders (
+    id BIGINT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    placed_at TIMESTAMPTZ NOT NULL,
+    status TEXT NOT NULL,
+    total INTEGER NOT NULL
+);
+
+CREATE INDEX orders_by_user ON orders (user_id);
+"""
+
+[rep.expect_files]
+"schema_v1.sql" = """
+CREATE TABLE users (
+    id BIGINT PRIMARY KEY,
+    email TEXT NOT NULL,
+    name TEXT,
+    created_at TIMESTAMP NOT NULL
+);
+
+CREATE TABLE orders (
+    id BIGINT PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES users (id),
+    placed_at TIMESTAMPTZ NOT NULL,
+    status TEXT NOT NULL,
+    total INTEGER NOT NULL
+);
+
+CREATE INDEX orders_by_user ON orders (user_id);
+"""
+
+[[rep]]
+goal = "Open `web/src/money_old.ts` in a window to the left of this one, compare the two, and make the old file the same as this one."
+start = """
+import { Line } from "./types";
+
+export function total(lines: Line[]): number {
+    return lines.reduce((n, l) => n + l.qty * l.price, 0);
+}
+
+export function tax(amount: number): number {
+    return Math.round(amount * 0.2);
+}
+
+export function format(cents: number): string {
+    return (cents / 100).toFixed(2);
+}
+
+export function label(line: Line): string {
+    return `${line.qty} x ${line.sku}`;
+}
+"""
+cursor = [1, 1]
+file = "web/src/money.ts"
+par = '<C-w>v : "e web/src/money_old.ts" <CR> : "windo diffthis" <CR> : "%diffput" <CR>'
+
+[rep.files]
+"web/src/money_old.ts" = """
+import { Line } from "./types";
+
+export function total(lines: Line[]): number {
+    return lines.reduce((n, l) => n + l.qty, 0);
+}
+
+export function tax(amount: number): number {
+    return amount * 0.2;
+}
+
+export function format(cents: number): string {
+    return (cents / 100).toFixed(2);
+}
+
+export function label(line: Line): string {
+    return line.qty + " x " + line.sku;
+}
+"""
+
+[rep.expect_files]
+"web/src/money_old.ts" = """
+import { Line } from "./types";
+
+export function total(lines: Line[]): number {
+    return lines.reduce((n, l) => n + l.qty * l.price, 0);
+}
+
+export function tax(amount: number): number {
+    return Math.round(amount * 0.2);
+}
+
+export function format(cents: number): string {
+    return (cents / 100).toFixed(2);
+}
+
+export function label(line: Line): string {
+    return `${line.qty} x ${line.sku}`;
+}
+"""
+
+[[rep]]
+goal = "The old cache is open beside this file, compared. Take the old version of the first change and of the last one."
+start = """
+use std::collections::HashMap;
+
+pub struct Cache {
+    map: HashMap<String, String>,
+    cap: usize,
+}
+
+impl Cache {
+    pub fn new(cap: usize) -> Self {
+        Cache { map: HashMap::new(), cap }
+    }
+
+    pub fn get(&self, key: &str) -> Option<&String> {
+        self.map.get(key)
+    }
+
+    pub fn put(&mut self, key: String, value: String) {
+        if self.map.len() >= self.cap {
+            self.map.clear();
+        }
+        self.map.insert(key, value);
+    }
+
+    pub fn len(&self) -> usize {
+        self.map.len()
+    }
+}
+"""
+cursor = [1, 1]
+file = "src/cache.rs"
+windows = ["vert diffsplit src/cache_old.rs", "wincmd l"]
+expect = """
+use std::collections::HashMap;
+
+pub struct Cache {
+    map: HashMap<String, String>,
+}
+
+impl Cache {
+    pub fn new(cap: usize) -> Self {
+        Cache { map: HashMap::new(), cap }
+    }
+
+    pub fn get(&self, key: &str) -> Option<&String> {
+        self.map.get(key)
+    }
+
+    pub fn put(&mut self, key: String, value: String) {
+        self.map.insert(key, value);
+    }
+
+    pub fn len(&self) -> usize {
+        self.map.len()
+    }
+}
+"""
+par = ']c do G [c do'
+
+[rep.files]
+"src/cache_old.rs" = """
+use std::collections::HashMap;
+
+pub struct Cache {
+    map: HashMap<String, String>,
+}
+
+impl Cache {
+    pub fn new() -> Self {
+        Cache { map: HashMap::new() }
+    }
+
+    pub fn get(&self, key: &str) -> Option<&String> {
+        self.map.get(key)
+    }
+
+    pub fn put(&mut self, key: String, value: String) {
+        self.map.insert(key, value);
+    }
+
+    pub fn len(&self) -> usize {
+        self.map.len()
+    }
+}
+"""
+
+[[rep]]
+goal = "The old pipeline is open beside this file, compared. Take the old version of the changes from line 8 to the end."
+start = """
+name: ci
+on:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --locked
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - run: ./deploy.sh
+"""
+cursor = [1, 1]
+file = ".github/workflows/ci.yml"
+windows = ["vert diffsplit .github/workflows/ci_old.yml", "wincmd l"]
+expect = """
+name: ci
+on:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-20.04
+    steps:
+      - uses: actions/checkout@v3
+      - run: cargo test
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-20.04
+    steps:
+      - run: ./deploy.sh
+"""
+par = ': "8,$diffget" <CR>'
+
+[rep.files]
+".github/workflows/ci_old.yml" = """
+name: ci
+on:
+  push:
+    branches: [master]
+
+jobs:
+  test:
+    runs-on: ubuntu-20.04
+    steps:
+      - uses: actions/checkout@v3
+      - run: cargo test
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-20.04
+    steps:
+      - run: ./deploy.sh
+"""

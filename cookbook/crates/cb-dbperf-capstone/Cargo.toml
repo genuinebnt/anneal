@@ -1,0 +1,13 @@
+[package]
+name = "cb-dbperf-capstone"
+version = "0.1.0"
+edition = "2021"
+description = "The whole performance loop on one query: start from the workbench engine, add one measured change at a time (columns, flat join, direct-array join, a predicated single pass, four threads), keep or revert each by a rank test and a minimum effect, then rebuild the result with LTO, a CPU target and profile-guided optimization, every step equal to the oracle (std only)."
+publish = false
+
+[lib]
+name = "dbperf_capstone"
+
+[dependencies]
+cb-perf-measure = { path = "../cb-perf-measure" }
+cb-dbperf-workbench = { path = "../cb-dbperf-workbench" }

@@ -1,0 +1,98 @@
+id = "vim-power/55"
+title = "Test: registers in depth"
+kind = "test"
+new_keys = []
+why = """
+Every key from this section, no hints. Three stars or more marks the section as done.
+"""
+
+[[rep]]
+goal = "Set `cache_ttl` to 15 minutes in seconds, letting Vim do the maths."
+start = """
+[cache]
+size = 512
+cache_ttl = 
+"""
+cursor = [3, 1]
+expect = """
+[cache]
+size = 512
+cache_ttl = 900
+"""
+par = '$ a <C-r> "=60*15" <CR> <Esc>'
+
+[[rep]]
+goal = "Swap the two keys, `src` and `dst`, on the first line."
+start = """
+copy(src, dst, mode);
+log(done);
+"""
+cursor = [1, 6]
+expect = """
+copy(dst, src, mode);
+log(done);
+"""
+par = 'yiw 2w viwp 3b viwp'
+
+[[rep]]
+goal = "Put the line `use std::fmt;` under each of the three `mod` lines, from one register."
+start = """
+mod a;
+mod b;
+mod c;
+"""
+cursor = [1, 1]
+expect = """
+mod a;
+use std::fmt;
+mod b;
+use std::fmt;
+mod c;
+use std::fmt;
+"""
+par = ": \"let @a='use std::fmt;'\" <CR> : \"3put a\" <CR> : \"2put a\" <CR> : \"1put a\" <CR>"
+
+[[rep]]
+goal = "Delete the three `log` lines from the top, one at a time, and put them back in reverse order under `serve();`."
+start = """
+log(a);
+log(b);
+log(c);
+serve();
+"""
+cursor = [1, 1]
+expect = """
+serve();
+log(c);
+log(b);
+log(a);
+"""
+par = 'dd dd dd \\"1p . .'
+
+[[rep]]
+goal = "Delete the word `old`, then the `junk` line, then put the word back at the end of the `name` line."
+start = """
+name = new
+tag = old
+junk = 1
+"""
+cursor = [2, 7]
+expect = """
+name = new old
+tag = 
+"""
+par = 'diw j dd k $ a " " <C-r> - <Esc>'
+
+[[rep]]
+goal = "Copy the word `retries` onto a line of its own below this one, with one command."
+start = """
+let retries = 3;
+let delay = 200;
+"""
+cursor = [1, 5]
+expect = """
+let retries = 3;
+retries
+let delay = 200;
+"""
+par = 'yiw : "put" <CR>'

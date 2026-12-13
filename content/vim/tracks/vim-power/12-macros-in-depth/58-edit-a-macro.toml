@@ -1,0 +1,145 @@
+id = "vim-power/58"
+title = "Edit a macro as text"
+kind = "learn"
+new_keys = ["\"ay$"]
+guided = 2
+why = """
+A register is just text, so a macro can be fixed like any line: write it in the buffer (or paste it with `"ap`), change it, and put it back with `0"ay$`. Use `y$`, not `yy`: a linewise yank adds a newline at the end, and as a macro that newline is an `Enter`, which moves the cursor down a line.
+"""
+
+[[rep]]
+goal = "Line 1 is a macro that turns `=` into `;`. Make it turn it into `:` instead, and run it on every line below."
+start = """
+0f=r;j
+retries = 3
+timeout = 30
+workers = 4
+max_conn = 200
+log_level = info
+cache_ttl = 3600
+batch_size = 64
+"""
+cursor = [1, 1]
+expect = """
+0f=r:j
+retries : 3
+timeout : 30
+workers : 4
+max_conn : 200
+log_level : info
+cache_ttl : 3600
+batch_size : 64
+"""
+par = 'f; r: 0 \"ay$ j 20@a'
+
+[[rep]]
+goal = "Line 1 is a macro that drops the first word of a line. Make it drop two words, and strip the hash and the author from every commit below."
+start = """
+^dwj
+a1f3e2c alice keep the column on G
+9b2d417 bob skip empty reps
+5c0e8aa alice explain par
+e47d2b1 carol add the jungle levels
+0a9c6d3 bob stop at the last line
+b81f4e7 dave bump the wasm build
+"""
+cursor = [1, 1]
+expect = """
+^d2wj
+keep the column on G
+skip empty reps
+explain par
+add the jungle levels
+stop at the last line
+bump the wasm build
+"""
+par = 'fd l i "2" <Esc> 0 \"ay$ j 20@a'
+
+[[rep]]
+goal = "Line 1 is a macro that cuts a row from its first comma. Make it cut only the last field, and run it on every row below."
+start = """
+0f,Dj
+2024-05-01,alice,login,ok
+2024-05-01,bob,login,failed
+2024-05-02,alice,upload,ok
+2024-05-02,carol,login,ok
+2024-05-03,bob,logout,ok
+2024-05-03,dave,login,failed
+"""
+cursor = [1, 1]
+expect = """
+$F,Dj
+2024-05-01,alice,login
+2024-05-01,bob,login
+2024-05-02,alice,upload
+2024-05-02,carol,login
+2024-05-03,bob,logout
+2024-05-03,dave,login
+"""
+par = 'r$ l rF 0 \"ay$ j 20@a'
+
+[[rep]]
+goal = "Line 1 is a macro that removes the first character of a line. Make it remove the first two, and strip the bullets below."
+start = """
+^xj
+- write the failing test first
+- keep the diff small
+- run the formatter
+- explain why in the commit
+- ask for review early
+- delete the dead code
+"""
+cursor = [1, 1]
+expect = """
+^2xj
+write the failing test first
+keep the diff small
+run the formatter
+explain why in the commit
+ask for review early
+delete the dead code
+"""
+par = 'fx i "2" <Esc> 0 \"ay$ j 20@a'
+
+[[rep]]
+goal = "Line 1 is a macro that removes `.clone` and leaves a stray `)`. Make it remove the whole `.clone()`, and run it on every line below."
+start = """
+0f.dt)j
+let a = name.clone();
+let b = path.clone();
+let c = items.clone();
+let d = cache.clone();
+let e = config.clone();
+let f = state.clone();
+"""
+cursor = [1, 1]
+expect = """
+0f.df)j
+let a = name;
+let b = path;
+let c = items;
+let d = cache;
+let e = config;
+let f = state;
+"""
+par = 'ft rf 0 \"ay$ j 20@a'
+
+[[rep]]
+goal = "The macro on the last line removes the colon after a name. Make it remove everything from the colon on, run it on every line above, and delete the macro line."
+start = """
+web: bin/server --port 8080
+worker: bin/worker --queue default
+cron: bin/cron --tz utc
+mailer: bin/mailer --batch 50
+metrics: bin/metrics --every 10
+0f:xj
+"""
+cursor = [6, 1]
+expect = """
+web
+worker
+cron
+mailer
+metrics
+"""
+par = 'fx rD 0 \"ay$ dd gg 20@a'

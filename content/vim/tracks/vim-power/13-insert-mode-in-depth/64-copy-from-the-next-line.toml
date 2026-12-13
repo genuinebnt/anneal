@@ -1,0 +1,96 @@
+id = "vim-power/64"
+title = "Copy from the line above or below"
+kind = "learn"
+new_keys = ["Ctrl-y", "Ctrl-e", "Ctrl-@"]
+guided = 2
+why = """
+In Insert mode `Ctrl-y` copies the character that sits in the same column of the line above, and `Ctrl-e` the one below: press it as many times as you want to copy. It is fastest for lines that share a long start or a common shape, such as log lines, table rows and aligned config. `Ctrl-@` types the text of your last insert again and leaves Insert mode, so `A Ctrl-@` repeats it when `.` would repeat something else.
+"""
+
+[[rep]]
+goal = "Add the log line `2026-05-14 12:00:19 INFO  job 42 queued` below the last one."
+start = """
+2026-05-14 12:00:01 INFO  worker started
+2026-05-14 12:00:07 INFO  job 41 queued
+"""
+cursor = [2, 1]
+expect = """
+2026-05-14 12:00:01 INFO  worker started
+2026-05-14 12:00:07 INFO  job 41 queued
+2026-05-14 12:00:19 INFO  job 42 queued
+"""
+par = 'o <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> "19" <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> "2" <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <Esc>'
+
+[[rep]]
+goal = "Add the row `| nginx   | 8080 | tcp   |` at the bottom of the table."
+start = """
+| name    | port | proto |
+|---------|------|-------|
+| redis   | 6379 | tcp   |
+"""
+cursor = [3, 1]
+expect = """
+| name    | port | proto |
+|---------|------|-------|
+| redis   | 6379 | tcp   |
+| nginx   | 8080 | tcp   |
+"""
+par = 'o "| nginx" <C-y> <C-y> <C-y> <C-y> <C-y> "8080" <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <Esc>'
+
+[[rep]]
+goal = "Add `DB_USER: ada` between the host and the port."
+start = """
+env:
+  DB_HOST: db.internal
+  DB_PORT: 5432
+"""
+cursor = [3, 3]
+expect = """
+env:
+  DB_HOST: db.internal
+  DB_USER: ada
+  DB_PORT: 5432
+"""
+par = 'O <C-e> <C-e> <C-e> "USER: ada" <Esc>'
+
+[[rep]]
+goal = "Add the line `clap  = { version = \"4.5\", features = [\"derive\"] }` below `serde`."
+start = """
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+"""
+cursor = [2, 1]
+expect = """
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+clap  = { version = "4.5", features = ["derive"] }
+"""
+par = 'o "clap " <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> "4.5" <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <C-y> <Esc>'
+
+[[rep]]
+goal = "Add `# checked` at the end of the first and third lines, and delete the second line."
+start = """
+host = "db1"
+port = 5432
+user = "app"
+"""
+cursor = [1, 1]
+expect = """
+host = "db1" # checked
+user = "app" # checked
+"""
+par = 'A " # checked" <Esc> j dd A <C-@>'
+
+[[rep]]
+goal = "Comment out the first and third lines with `// `, and delete the second line."
+start = """
+retries = 3
+timeout = 30
+backoff = 2
+"""
+cursor = [1, 1]
+expect = """
+// retries = 3
+// backoff = 2
+"""
+par = 'I "// " <Esc> j dd I <C-@>'

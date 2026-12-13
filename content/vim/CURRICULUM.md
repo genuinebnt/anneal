@@ -244,33 +244,34 @@ lines), marks (marks set in the rep: `` `a `` `'a`), anywhere so far: 10 levels,
 
 ## Vim Power (stock Vim, the ideas beyond Basics)
 
-1. **No counting lines**: relative numbers, `H` `M` `L`, `Ctrl-d` `Ctrl-u` `Ctrl-f` `Ctrl-b`, `zz` `zt` `zb`
-2. **The jump list as a habit**: jump, read, `Ctrl-o` back; `Ctrl-i` forward
-3. **Editing without moving**: `gi`, `g;`, `` `[ `` `` `] ``, `'.`
-4. **Precise text objects**: `ci(` from before the bracket, `da{`, `ci[`, `cit` `dat`, `dip` `yap`, `df,` on one argument
-5. **Case**: `~` `g~iw` `gUiw` `guiw` `gUU`, `g?` (ROT13)
-6. **Numbers**: `Ctrl-a` `Ctrl-x` (hex, negative), `g Ctrl-a` for a sequence over a `Ctrl-v` column
-7. **Search like a pro**: `*` `cgn` `.`, `/pat/e`, `\zs` `\ze`, `\<` `\>`, `\_s` across lines, `\%V`, `\%10l`, `\%>80c`
-8. **Substitute with expressions**: `&` `g&`, `\=line('.')`, `\=submatch(0)`, `toupper()`, `printf('%03d', …)`
-9. **Global and normal**: `:g/console\.log/d`, `:v/ERROR/d`, `:g/pat/norm A;`, `:'<,'>norm I// `, `:norm @a`
-10. **Moving code**: `:m` `:t`, `V}` then `:m 12`, `=a{` `==` `gg=G`, wrap a block (`>` `O` … `=a{`)
-11. **Visual power**: `gv`, `o` `O`, `Ctrl-v c`, `Ctrl-v $A`, `:'<,'>s/\%Vold/new/`
-12. **Registers in depth**: `"0p` after a delete, `"A` gathering lines, `"_`, `Ctrl-r =` maths, `:reg`
-13. **Macros in depth**: recursive macros, `:norm @a` over a range, edit a macro (`"ap` … `"ay$`), `:@a`
-14. **Insert mode in depth**: `Ctrl-o zz`, `Ctrl-r Ctrl-w`, `Ctrl-k` digraphs (`Ctrl-k ->` gives →), `Ctrl-v` literal
-15. **Forced motions**: `dV}` `dvj`; sentences `(` `)`; sections `[[` `]]` `[m` `]m`
-16. **The command-line window**: `q:` `q/`, `@:`, history, `Ctrl-r Ctrl-w`, `%` `%:h` `%:r`, `:find **` with `path+=**`
-17. **Undo tree**: `:undolist`, `g-` `g+`, `:earlier 3f`, `undofile` (neovim)
-18. **Folds**: `zf` `za` `zo` `zc` `zR` `zM` `zj` `zk`, `foldmethod=indent`, markers `{{{`
-19. **Prose and comments**: `gq` `gw`, `textwidth`; spell `]s` `[s` `z=` `zg` (neovim)
-20. **Inspecting text**: `ga` `g8`, `:digraphs`, `virtualedit=all` and `block`
-21. **Windows in depth** (neovim): `Ctrl-w H/J/K/L` `T` `=` `_` `|`, `scrollbind` `cursorbind`, `:windo`
-22. **Buffers, args and files** (neovim): `:args src/*.rs`, `:argdo %s/…/…/ge | update`, `:b part`, `Ctrl-^`
-23. **Quickfix and grep** (neovim): `:vimgrep`, `:copen`, `]q` `[q`, `:cdo` `:cfdo`, `:make`
-24. **Diff** (neovim): `vim -d`, `:diffthis`, `]c` `[c`, `dp` `do`
-25. **The shell** (neovim): `!ip sort`, `:%!sort -u`, `:'<,'>!jq .`, `:r !git log`, `:w !cmd`, `:terminal` and
+1. **No counting lines** (built; Basics 45 already teaches `H` `M` `L` `Ctrl-d` `Ctrl-u` `zz` `zt` `zb`): counts read off the margin (`23j`, `d4j`, `y3j`), `Ctrl-f` `Ctrl-b`, `Ctrl-e` `Ctrl-y`, `z<CR>` `z.` `z-` and `{n}z<CR>`
+2. **Places you have been** (built; the plan's old 2 and 3 in one section, because Basics 11 already teaches `Ctrl-o`, `g;`,
+   `` `. `` and `` `^ ``): round trips with `{n}Ctrl-o` and `{n}Ctrl-i`, `gd` and back, `gi`, `` `[ `` `` `] `` and `:'[,']`
+3. *(merged into 2)*
+4. **Precise text objects** (built): `ci(` from before the bracket, `da{`, `ci[`, `cit` `dat`, `dip` `yap`, `df,` on one argument
+5. **Case** (built): `~` `g~iw` `gUiw` `guiw` `gUU`, `g?` (ROT13)
+6. **Numbers** (built): `Ctrl-a` `Ctrl-x` (hex, negative), `g Ctrl-a` for a sequence over a `Ctrl-v` column
+7. **Search like a pro** (built): `*` `cgn` `.`, `/pat/e`, `\zs` `\ze`, `\<` `\>`, `\_s` across lines, `\%V`, `\%10l`, `\%>80c`
+8. **Substitute with expressions** (built): `&` `g&`, `\=line('.')`, `\=submatch(0)`, `toupper()`, `printf('%03d', …)`
+9. **Global and normal** (built): `:g/console\.log/d`, `:v/ERROR/d`, `:g/pat/norm A;`, `:'<,'>norm I// `, `:norm @a`
+10. **Moving code** (built): `:m` `:t`, `V}` then `:m 12`, `=a{` `==` `gg=G`, wrap a block (`>` `O` … `=a{`)
+11. **Visual power** (built): `gv`, `o` `O`, `Ctrl-v c`, `Ctrl-v $A`, `:'<,'>s/\%Vold/new/`
+12. **Registers in depth** (built): `"0p` after a delete, `"A` gathering lines, `"_`, `Ctrl-r =` maths, `:reg`
+13. **Macros in depth** (built): recursive macros, `:norm @a` over a range, edit a macro (`"ap` … `"ay$`), `:@a`
+14. **Insert mode in depth** (built): `Ctrl-o zz`, `Ctrl-r Ctrl-w`, `Ctrl-k` digraphs (`Ctrl-k ->` gives →), `Ctrl-v` literal
+15. **Forced motions** (built): `dV}` `dvj`; sentences `(` `)`; sections `[[` `]]` `[m` `]m`
+16. **The command-line window** (built): `q:` `q/`, `@:`, history, `Ctrl-r Ctrl-w`, `%` `%:h` `%:r`, `:find **` with `path+=**`
+17. **Undo tree** (not built: Basics 87 and 88 teach `:earlier`, `:later`, `g-`, `g+`, `{n}u`): `:undolist`, `g-` `g+`, `:earlier 3f`, `undofile` (neovim)
+18. **Folds** (built): `zf` `za` `zo` `zc` `zR` `zM` `zj` `zk`, `foldmethod=indent`, markers `{{{`
+19. **Prose and comments** (built): `gq` `gw`, `textwidth`; spell `]s` `[s` `z=` `zg` (neovim)
+20. **Inspecting text** (built): `ga` `g8`, `:digraphs`, `virtualedit=all` and `block`
+21. **Windows in depth** (built) (neovim): `Ctrl-w H/J/K/L` `T` `=` `_` `|`, `scrollbind` `cursorbind`, `:windo`
+22. **Buffers, args and files** (built) (neovim): `:args src/*.rs`, `:argdo %s/…/…/ge | update`, `:b part`, `Ctrl-^`
+23. **Quickfix and grep** (built) (neovim): `:vimgrep`, `:copen`, `]q` `[q`, `:cdo` `:cfdo`, `:make`
+24. **Diff** (built) (neovim): `vim -d`, `:diffthis`, `]c` `[c`, `dp` `do`
+25. **The shell** (neovim; not built: needs a process the browser's Neovim does not have): `!ip sort`, `:%!sort -u`, `:'<,'>!jq .`, `:r !git log`, `:w !cmd`, `:terminal` and
     `Ctrl-\ Ctrl-n`, hex editing with `:%!xxd` and `:%!xxd -r`
-26. **Sessions and the rest** (neovim): `:mksession`, `vim -S`, scratch buffers, `scp://` and archives (netrw),
+26. **Sessions and the rest** (neovim; not built: sessions, netrw over `scp://` and tags need the shell or a real file system): `:mksession`, `vim -S`, scratch buffers, `scp://` and archives (netrw),
     tags (`ctags -R`, `Ctrl-]` `Ctrl-t` `:ts` `Ctrl-w }`)
 
 ## Underrated Vim (stock Vim)

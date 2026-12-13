@@ -1,0 +1,171 @@
+title = "Dbtest recovery project"
+module = "Databases"
+module_order = 8
+chapter = "Testing database code"
+chapter_order = 10
+order = 537
+kind = "project"
+lede = "How to test crash recovery: logging, checkpoints, torn pages, backups, point-in-time restore. Systems under test: cb-full-page-writes-pitr (an engine with a log, checkpoints, page tearing and three protection modes) and the explorer of cb-crash-consistency-fault-fs (every legal disk state after a…"
+code = ["crates/cb-dbtest-recovery/src/lib.rs", "crates/cb-dbtest-recovery/README.md", "crates/cb-dbtest-recovery/Cargo.toml", "crates/cb-dbtest-recovery/tests/oracle_and_wal_rule.rs", "crates/cb-dbtest-recovery/tests/idempotence_and_chaos.rs", "crates/cb-dbtest-recovery/tests/own_protocol.rs", "crates/cb-dbtest-recovery/tests/pitr_sweep.rs"]
+
+[[sections]]
+heading = "Design notes"
+body = """
+**Recipe** 4206 (database testing): testing crash recovery: what a database promises after the power fails, and how to check it. **Level**: advanced Use in: any write-ahead log, checkpoint, backup or restore code. The questions an interviewer asks about **aries**, as tests.
+
+**What**: recovery code runs rarely and under the worst conditions, so it is the code most likely to be wrong and the hardest to test by waiting. Five properties, each a test:
+
+<div class="cb-g-terms"><div class="cb-g-term"><div class="cb-g-name">Oracle</div><div class="cb-g-says"><p>The recovered state equals "replay the durable log from nothing". Durable means flushed before the crash.</p></div></div><div class="cb-g-term"><div class="cb-g-name">WAL rule</div><div class="cb-g-says"><p>No page on disk carries a change the durable log does not contain. Violate it and recovery cannot undo or redo.</p></div></div><div class="cb-g-term"><div class="cb-g-name">IDEMPOTENCE</div><div class="cb-g-says"><p>Recovery may crash and run again, at any point, and must end in the same state. Redo that is not idempotent corrupts data the second time it runs.</p></div></div><div class="cb-g-term"><div class="cb-g-name">Fail-stop</div><div class="cb-g-says"><p>When recovery cannot succeed it must say so, never return a wrong state silently.</p></div></div><div class="cb-g-term"><div class="cb-g-name">Repeated crashes</div><div class="cb-g-says"><p>Crash, recover, work, crash again, thousands of times: the chaos loop that RocksDB and others run in CI.</p></div></div></div>
+
+**How**: `Driver` runs a random workload on the engine of `cb-full-page-writes-pitr` while recording, outside the engine, every change it made (the oracle must not trust the engine's own log). `oracle` replays that record up to an LSN.
+
+**Verified**: `cargo test --release -p cb-dbtest-recovery`.
+
+Read: <https://web.stanford.edu/class/cs345d-01/rl/aries.pdf> (**aries**), <https://www.postgresql.org/docs/current/wal-reliability.html> and <https://github.com/facebook/rocksdb/wiki/Stress-test> (the crash test; from memory, UNVERIFIED)
+"""
+
+[[sections]]
+heading = "About the project"
+body = """
+How to test crash recovery: logging, checkpoints, torn pages, backups, point-in-time restore. Systems under test:
+`cb-full-page-writes-pitr` (an engine with a log, checkpoints, page tearing and three protection modes) and the explorer of
+`cb-crash-consistency-fault-fs` (every legal disk state after a crash).
+
+### Run it
+
+From the `cookbook/` folder:
+
+```sh
+cargo test --release -p cb-dbtest-recovery -- --nocapture
+```
+
+### Reading order
+
+| File | Property |
+|---|---|
+| `src/lib.rs` | `Driver` (a random workload that records, outside the engine, each change it made) and `oracle`. |
+| `tests/oracle_and_wal_rule.rs` | Recovered state = durable log replayed from nothing; the WAL rule; fail-stop. |
+| `tests/idempotence_and_chaos.rs` | Redo idempotence, a crash at every prefix of recovery, recover-twice, and the kill-and-recover chaos loop. |
+| `tests/own_protocol.rs` | Write your own crash test: a journaled in-place update checked over every reachable disk state. |
+| `tests/pitr_sweep.rs` | Point-in-time restore to every LSN. |
+
+### The five questions of recovery testing
+
+#### 1. What is the right answer? An oracle outside the engine
+
+After a crash, "correct" means: the state that results from applying every change whose log record was durable, and nothing else.
+The oracle in `lib.rs` is eight lines: start from empty pages, apply the recorded changes up to the durable LSN. It never reads the
+engine's pages or its log, because a recovery bug that corrupts the log would corrupt an oracle built from it. The `Driver` records what
+it did in its own memory. Over 400 seeds and three protection modes, with a crash that tears a page write at random sectors:
+
+- `Protect::FullPageWrites` and `Protect::Doublewrite` recover **all 400** crashes to exactly the oracle's state.
+- `Protect::None` recovers 145 and **fail-stops** on the other 255 with `TornPage`: the log has only small deltas, the page is torn, and
+  it cannot be repaired.
+
+#### 2. What must never be true? The write-ahead-log rule
+
+An invariant that holds in every reachable state needs no oracle: no page on disk carries a change that the durable log lacks. If a page
+is ahead of the log, a crash leaves a change that cannot be redone or undone. The test checks every intact disk page after 300 x 3
+random crashes, and that the checkpoint's redo pointer is inside the log.
+
+#### 3. What may fail loudly? Fail-stop
+
+Recovery must either produce the right state or refuse. A test that only asserts "the state is right" when recovery returns `Ok`
+passes a recovery that returns garbage by mistake; so the test also asserts what happens on `Err`: allowed only in the unprotected mode,
+only as `TornPage`, and the count of failures must be above zero, or the crash injector is too gentle to have proved anything about the
+protected modes. (A protected mode that failed a torn page would fail the test.)
+
+#### 4. Does it survive another crash? Idempotence
+
+Recovery itself can crash, and the next recovery starts from what the first left. Redo must therefore be **idempotent**: applying it again
+changes nothing. The mechanism is the page LSN: skip a record if the page already has it. Tests:
+
+- redo, then redo again: equal;
+- redo only the first `cut` records, "crash", then redo everything, for **every** `cut` from 0 to the end of the log: the same final
+  state each time (this is the crash at every prefix of recovery);
+- recover, crash immediately, recover again: the data is unchanged.
+
+All three run in all three modes, and the reason is in the mutation table: with full-page writes each page's first change after a
+checkpoint is a whole image, which resets the page and **hides** a missing LSN test. Only the plain-delta mode exposes it.
+
+#### 5. Does damage accumulate? The chaos loop
+
+RocksDB's crash test runs its stress tool, kills it, restarts, verifies, and repeats; Jepsen's kill nemesis does the same to clusters. Here:
+30 rounds of work, an injected crash with a torn page at a random mask, recovery, a comparison with the oracle, on the **same database**, in two
+modes and 25 seeds. A leftover from one recovery (a stale doublewrite copy, a wrong redo pointer) shows up in a later round. The driver must
+`forget_after` the durable end of the log: after a crash the lost tail's LSNs are reused, and an oracle that remembered the lost changes would
+disagree with a correct engine.
+
+#### 6. Write your own crash test
+
+`own_protocol.rs` uses the explorer on a protocol invented in the test: update a 24-byte value in place, protected by a journal. You write
+two things: the **trace** (create, write, fsync, markers where the caller is told "done") and the **check** (recovery, then "the value is
+the old one or the new one, never a mixture, and the new one if the update was acknowledged"). Results:
+
+| Protocol | Result |
+|---|---|
+| No journal | 6 failing states, first: `torn value: "NEW VALUe old value old!"` (a crash in the middle of the in-place write) |
+| Journal written but not fsynced before the in-place write | 96 failing states. The journal's own bytes are partly lost, so there is nothing valid to redo from, and the data is torn. |
+| fsync journal, fsync directory, write, fsync data, truncate | clean: 26 states checked at 15 crash points |
+
+The first thing to check in such a test is that it can fail: two of the three variants are broken on purpose.
+
+#### 7. Sweep every target
+
+A point-in-time restore has a parameter. One example target proves little. The sweep restores to every LSN from the end of the backup to the
+end of the log (dozens of targets here), in two modes, and compares each with the oracle at that LSN: a target in the middle of a transaction, on a
+commit, on a checkpoint, on a full-page image. It also checks the two refusals: a target before the backup ended (an inconsistent
+database) and a target past the end of the archive.
+
+### Break it yourself (mutation results)
+
+| Change | Where | Caught by |
+|---|---|---|
+| Redo applies deltas without the page-LSN test | `replay` | the oracle test, the idempotence test, the chaos loop. **The idempotence test did not catch it until it ran in `Protect::None` too.** |
+| Doublewrite copy never restored | `recover` | the oracle test and the chaos loop |
+| Redo starts one record after the checkpoint's redo pointer | `recover` | the oracle test and the chaos loop |
+| The first change after a checkpoint no longer logs a full-page image | `Db::write` | oracle test, recover-twice, chaos loop |
+| PITR stops one record early | `restore` | the sweep only |
+
+### Real systems, mapped (from memory, UNVERIFIED)
+
+| Idea here | In real systems |
+|---|---|
+| Kill and recover loop | RocksDB `db_crash_test.py` (black-box: kill at random; white-box: kill at named points); PostgreSQL's `src/test/recovery` TAP tests stop a node with `pg_ctl stop -m immediate`, restart it, and check. |
+| Crash-state enumeration | ALICE (Pillai et al.), CrashMonkey, SQLite's crash tests with a simulated VFS that loses unsynced writes. |
+| Torn pages | PostgreSQL `full_page_writes`; InnoDB doublewrite buffer; SQLite journal modes. |
+| Idempotent redo, page LSN | ARIES; PostgreSQL redo compares the page LSN with the record's. |
+| PITR sweeps | PostgreSQL `recovery_target_lsn`, `recovery_target_time`, `recovery_target_name`; the TAP tests restore to several targets and compare. |
+
+### Questions you should now be able to answer
+
+1. Why must the oracle not read the engine's log? What does it read instead?
+2. State the write-ahead-log rule as a property of a disk image after a crash.
+3. When is it correct for recovery to return an error? What must a test assert about the error?
+4. Why does redo need the page LSN? In which mode is the LSN test hidden, and why?
+5. List the three tests of recovery's own crash safety.
+6. After a crash, the driver "forgets" the tail of its record. Why?
+7. Your crash-state explorer reports 0 failures. What two checks tell you it was able to fail?
+8. Why is a PITR test over one target weak, and what does the sweep add?
+
+### What this does not do
+
+- The engine is redo-only: there is no undo, no abort, no CLRs. Uncommitted changes that reached the log are replayed by recovery (the
+  oracle does the same). `aries_recovery` and `cb-logging-schemes-group-commit` have undo.
+- No real files: the disk is in memory with a tear injector. `cb-dbtest-storage` and the explorer use real files.
+- Concurrency during recovery and during backup is not tested.
+"""
+
+[[sections]]
+heading = "What is in it"
+body = """
+```text title="cb-dbtest-recovery"
+src/lib.rs
+README.md
+Cargo.toml
+tests/oracle_and_wal_rule.rs
+tests/idempotence_and_chaos.rs
+tests/own_protocol.rs
+tests/pitr_sweep.rs
+```
+"""

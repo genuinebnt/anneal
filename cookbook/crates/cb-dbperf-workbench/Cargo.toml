@@ -1,0 +1,12 @@
+[package]
+name = "cb-dbperf-workbench"
+version = "0.1.0"
+edition = "2021"
+description = "The performance loop on a database query: one join-and-group-by query in four versions (row structs and std maps, columns with a selection vector, a flat hash join, a fused loop), per-stage time, instruction counts from cachegrind, a lab notebook that decides with a rank test, and a point-lookup latency histogram."
+publish = false
+
+[lib]
+name = "dbperf_workbench"
+
+[dependencies]
+cb-perf-measure = { path = "../cb-perf-measure" }

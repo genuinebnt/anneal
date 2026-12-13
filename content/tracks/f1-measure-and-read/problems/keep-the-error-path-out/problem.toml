@@ -1,0 +1,51 @@
+slug = "keep-the-error-path-out"
+title = "Keep the error path out of the hot function"
+mode = "write"
+level = "medium"
+stage = "read"
+order = 5
+status = "ready"
+tags = ["#[cold]", "#[inline(never)]", "format!", "code size", "assembly", "error path"]
+teaches = [
+  "Building an error message with `format!` pulls an allocation and the formatting machinery into the function that returns it, and the compiler may inline all of it into the hot path.",
+  "Moving the rare work into its own function marked `#[cold]` and `#[inline(never)]` leaves one call in the hot function and moves the code away from it.",
+  "The assembly shows it: the hot function calls the helper, and no longer calls `format` or an allocator.",
+  "`#[cold]` is a hint about which branch is unlikely; `#[inline(never)]` is what keeps the body from coming back.",
+]
+constraints = ["std only", "the message is exactly `overflow at index {i}`", "no unsafe"]
+follow_up = "The helper is called from one place. Would you still mark it `#[inline(never)]` if it were called from twenty hot functions, and what would you look at to decide?"
+related = ["F1", "F5"]
+source = "The Rust Performance Book on inlining and cold code; the standard library's `panic_bounds_check` and `#[cold]` helpers"
+
+[[examples]]
+input = "checked_total(&[1, 2, 3])"
+output = "Ok(6)"
+
+[[examples]]
+input = "checked_total(&[u32::MAX, 1])"
+output = "Err(\"overflow at index 1\")"
+
+[[examples]]
+input = "checked_total(&[])"
+output = "Ok(0)"
+
+[[hints]]
+kind = "approach"
+text = "The hot function should only decide that an error happened. Building the text is the rare case, so give it its own function and call that."
+
+[[hints]]
+kind = "rust"
+text = "`#[cold] #[inline(never)] fn overflow_at(i: usize) -> String { format!(...) }`. `#[cold]` tells the optimizer the call is unlikely; `#[inline(never)]` keeps the body out of the caller, which is what the assembly check sees."
+
+[[hints]]
+kind = "edge case"
+text = "The message must be byte for byte the same. A helper that takes the index and does the `format!` keeps it in one place."
+
+[solution]
+explanation = "A function that runs on every request should contain the work of the request and little else. An error message is the opposite: rare, slow to build, and large, because `format!` brings an allocation, the formatting traits and a growth path with it. When the compiler inlines all of that, the hot function gets bigger, its loop is further from its neighbours in the instruction cache, and the optimizer sees a function with an allocation in it and treats the whole thing more carefully.\n\nMoving the cold work into a helper marked `#[cold]` and `#[inline(never)]` leaves one call in the hot function. `#[cold]` tells the compiler the branch that calls it is unlikely, so it moves the call out of the straight path; `#[inline(never)]` keeps it from copying the body back. The standard library does this for its panics: a `Vec` index that fails calls one shared, cold `panic_bounds_check` rather than carrying the message at every site.\n\nCheck with the assembly, not by feel. Whether the speed changes depends on the program; the code size does, and that is what the test reads."
+time = "O(n)"
+space = "O(1)"
+
+[perf]
+release = true
+asm = true

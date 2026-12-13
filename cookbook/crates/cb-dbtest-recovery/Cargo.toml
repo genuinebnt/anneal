@@ -1,0 +1,18 @@
+[package]
+name = "cb-dbtest-recovery"
+version = "0.1.0"
+edition = "2024"
+description = "Testing crash recovery: a durable-log oracle, the write-ahead-log invariant, redo idempotence and a crash at every prefix of recovery, a kill-and-recover chaos loop with torn page writes, a point-in-time restore swept over every target, and a hand-made crash-state enumerator for a tiny log (std only)."
+publish = false
+
+[lib]
+name = "dbtest_recovery"
+
+[dependencies]
+cb-dbtest-kit = { path = "../cb-dbtest-kit" }
+cb-full-page-writes-pitr = { path = "../cb-full-page-writes-pitr" }
+cb-crash-consistency-fault-fs = { path = "../cb-crash-consistency-fault-fs" }
+
+[package.metadata.cookbook]
+example = "dbtest_recovery"
+chapter = "database"

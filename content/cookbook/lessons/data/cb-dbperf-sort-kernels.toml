@@ -1,0 +1,100 @@
+title = "Sort kernels"
+module = "Databases"
+module_order = 8
+chapter = "Performance engineering for databases"
+chapter_order = 11
+order = 548
+kind = "lesson"
+level = "advanced"
+code = ["crates/cb-dbperf-sort-kernels/src/lib.rs", "crates/cb-dbperf-sort-kernels/src/main.rs", "crates/cb-dbperf-sort-kernels/README.md", "crates/cb-dbperf-sort-kernels/Cargo.toml", "crates/cb-dbperf-sort-kernels/src/keys.rs", "crates/cb-dbperf-sort-kernels/src/radix.rs", "crates/cb-dbperf-sort-kernels/src/merge.rs", "crates/cb-dbperf-sort-kernels/src/topk.rs"]
+lede = "Normalized keys, radix sort, a loser tree and top-k, each measured against the standard library, and the two textbook wins that did not show up."
+summary = """
+Normalized keys helped only when packed into fixed width. Radix sort beat the standard sort at 32 bits or fewer. A loser tree lost to a binary heap. A heap won top-k for small k and a partial sort for large k.
+"""
+
+[[sections]]
+heading = "What does a normalized key do?"
+body = """
+A comparator that reads several columns, checks NULLs and walks strings runs a branchy function on every comparison. A normalized key encodes the whole ORDER BY into bytes whose memcmp order is the row order, so the sort needs no knowledge of the schema.
+
+The rules are short. A signed integer flips its sign bit and goes big-endian. A float flips its sign bit, or all its bits if negative. A NULL is a flag byte in front of the value. A string escapes `0x00` as `0x00 0xFF` and ends with `0x00 0x00`. DESC inverts every byte of that column.
+
+Tests sort 300-row random tables with NULLs, both zeros, strings holding NUL bytes and many ties. Both key forms must give the comparator's exact order, and a string must sort before its longer neighbour.
+"""
+
+[[sections]]
+heading = "Is it faster?"
+body = """
+Nanoseconds per row, sorting row indices by `a ASC, b DESC NULLS FIRST, s ASC`:
+
+| Rows | Comparator | One `Vec<u8>` per row | Packed 16 bytes |
+| --- | --- | --- | --- |
+| 65,536 | 56 | 154 | 63 |
+| 1 M, 1 M distinct a | 118 | 280 | 93 |
+| 1 M, 64 distinct a | 159 | 223 | 115 |
+
+Only the packed key won, and only at 1 M rows with many distinct leading values. One allocation per row was 1.5 to 2.5 times slower than the comparator. Normalizing is not free: the win comes from fixed-width keys in one buffer, not from the encoding by itself.
+
+The packed key holds the integer and the float but not the string. Rows with equal packed keys are fixed up by the full comparator, so with many ties that pass eats the gain.
+"""
+
+[[sections]]
+heading = "When does radix sort win?"
+body = """
+An LSD radix sort makes one scatter pass per key byte. One scan builds all eight histograms, and a pass is skipped if every key has the same byte there. Four million `u64` keys, nanoseconds per key:
+
+| Key range | `sort_unstable` | Radix (passes) |
+| --- | --- | --- |
+| 2^8 | 8.7 | 11.1 (1) |
+| 2^16 | 15.1 | 14.3 (2) |
+| 2^32 | 21.1 | 17.2 (4) |
+| 2^64 | 21.0 | 26.3 (8) |
+
+The standard sort is strong. Radix won only at 32 bits or fewer, and by 20 percent. At 64 bits eight scatters cost more than the comparison sort. Skipping constant bytes is what made the narrow ranges competitive at all.
+
+A database knows the range from statistics or a min and max scan, so the choice can be made per sort.
+"""
+
+[[sections]]
+heading = "Why did the loser tree lose?"
+body = """
+Merging sorted runs is the second half of an external sort. A loser tree stores the loser at each internal node, so a replay after a pop does one comparison per level. A binary heap does about two. The textbook says the tree wins.
+
+Four million keys, nanoseconds per output key:
+
+| Runs | Heap | Loser tree |
+| --- | --- | --- |
+| 2 | 13.0 | 12.3 |
+| 8 | 23.5 | 29.2 |
+| 64 | 45.7 | 63.3 |
+| 512 | 55.3 | 91.6 |
+
+The tree was slower from 8 runs up. The likely cause is this implementation. Each comparison fetches a head through an `Option` with bounds checks, and the replay loop has a data-dependent branch per level. That cause was not measured, since this VM has no branch counters. A tree that caches the key in each node is the next try.
+"""
+
+[[sections]]
+heading = "How should top-k be done?"
+body = """
+The smallest k of four million keys, nanoseconds per input key:
+
+| k | Heap | Partial sort | Full sort | Sampled threshold |
+| --- | --- | --- | --- | --- |
+| 10 | 0.43 | 3.4 | 18.5 | 0.41 |
+| 1,000 | 0.52 | 3.6 | 18.5 | 0.45 |
+| 100,000 | 8.5 | 3.9 | 19.2 | 4.3 |
+| 2 M | 283 | 12.4 | 20.9 | 12.6 |
+
+After warm-up almost no key enters the heap, so each input costs one compare. At large k the heap thrashes and `select_nth_unstable` wins. The crossover sat between k of 1,000 and 100,000.
+
+The sampled threshold takes a sample, picks a bound that should keep about 4k keys, drops the rest with one compare, then runs a partial sort. It matched the best method at both ends. All four methods are tested against the full sort for empty input and k of 0, 1 and beyond n.
+"""
+
+[[sources]]
+title = "Order-preserving key encoding (DuckDB, row-wise sorting)"
+url = "https://duckdb.org/2021/08/27/external-sorting.html"
+note = "Found by search; not opened from the environment that wrote this page. Normalized keys with NULL flags and inverted DESC."
+
+[[sources]]
+title = "Fast Sorting: A Loser Tree Walkthrough"
+url = "https://en.wikipedia.org/wiki/K-way_merge_algorithm"
+note = "Found by search; not opened from the environment that wrote this page. Tournament and loser trees for k-way merge."

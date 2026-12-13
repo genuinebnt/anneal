@@ -1,0 +1,120 @@
+id = "vim-power/32"
+title = "An expression as the replacement"
+kind = "learn"
+new_keys = ["\\=", "line('.')", "submatch(0)"]
+guided = 3
+why = """
+`\\=` at the start of the replacement makes the rest an expression, and its value is the new text: `:%s/^/\\=line('.') . '. '/` numbers every line, with `line('.')` the line of the match and `line('$')` the last line. `submatch(0)` is the matched text and Vim does arithmetic on it, so `\\=submatch(0) + 1` adds one to every number it finds. `.` joins numbers and strings, and the pattern can come from `:g`: `:g/TODO/s//\\='TODO#' . line('.')/`.
+"""
+
+[[rep]]
+goal = "Number the steps: `1. `, `2. `, and so on."
+start = """
+Clone the repository
+Install the toolchain
+Run the migrations
+Start the server
+Open the dashboard
+"""
+cursor = [1, 1]
+expect = """
+1. Clone the repository
+2. Install the toolchain
+3. Run the migrations
+4. Start the server
+5. Open the dashboard
+"""
+par = ": \"%s/^/\\\\=line('.') . '. '/\" <CR>"
+
+[[rep]]
+goal = "Number the rows from 0: `0: `, `1: `, and so on."
+start = """
+"alpha",
+"beta",
+"gamma",
+"delta",
+"epsilon",
+"""
+cursor = [1, 1]
+expect = """
+0: "alpha",
+1: "beta",
+2: "gamma",
+3: "delta",
+4: "epsilon",
+"""
+par = ": \"%s/^/\\\\=line('.') - 1 . ': '/\" <CR>"
+
+[[rep]]
+goal = "Double the recipe: every quantity twice as big."
+start = """
+2 eggs
+250 g flour
+100 g butter
+3 tbsp sugar
+1 pinch salt
+"""
+cursor = [1, 1]
+expect = """
+4 eggs
+500 g flour
+200 g butter
+6 tbsp sugar
+2 pinch salt
+"""
+par = ": \"%s/\\\\d\\\\+/\\\\=submatch(0) * 2/\" <CR>"
+
+[[rep]]
+goal = "Bump every build number by one."
+start = """
+api build 41 ok
+web build 118 ok
+worker build 7 failed
+cron build 20 ok
+"""
+cursor = [1, 1]
+expect = """
+api build 42 ok
+web build 119 ok
+worker build 8 failed
+cron build 21 ok
+"""
+par = ": \"%s/build \\\\zs\\\\d\\\\+/\\\\=submatch(0) + 1/\" <CR>"
+
+[[rep]]
+goal = "Fill in the number of steps where it says `N`."
+start = """
+step 1 of N: fetch
+step 2 of N: build
+step 3 of N: test
+step 4 of N: ship
+"""
+cursor = [1, 1]
+expect = """
+step 1 of 4: fetch
+step 2 of 4: build
+step 3 of 4: test
+step 4 of 4: ship
+"""
+par = ": \"%s/N/\\\\=line('$')/\" <CR>"
+
+[[rep]]
+goal = "Tag every `TODO` with the number of its own line: `TODO#7`."
+start = """
+def run(job):
+    # TODO retry on timeout
+    result = job.start()
+    log(result)
+    # TODO close the handle
+    return result
+"""
+cursor = [1, 1]
+expect = """
+def run(job):
+    # TODO#2 retry on timeout
+    result = job.start()
+    log(result)
+    # TODO#5 close the handle
+    return result
+"""
+par = ": \"g/TODO/s//\\\\='TODO#' . line('.')/\" <CR>"

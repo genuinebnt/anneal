@@ -1,0 +1,137 @@
+id = "vim-power/66"
+title = "Force a motion to lines, characters or a block"
+kind = "learn"
+new_keys = ["dV%", "dV}", "dvj", "d<C-v>j"]
+guided = 2
+why = """
+Put `V`, `v` or `Ctrl-v` between an operator and its motion to choose what it takes. `dV%` takes whole lines, from the line with the `{` to the line with the `}` (plain `d%` leaves the rest of both lines), `dV}` takes whole lines to the end of the paragraph and the blank line, `dvj` takes characters from here to the same column on the next line (plain `dj` takes both whole lines), and `d Ctrl-v 3j` takes a one-character-wide column. `v` also flips an exclusive motion to inclusive: `dve` stops one character short of where `de` stops.
+"""
+
+[[rep]]
+goal = "Delete the whole `for` loop, every line of it."
+start = """
+fn tally(rows: &[Row]) -> u32 {
+    let mut n = 0;
+    for r in rows {
+        if r.ok {
+            n += 1;
+        }
+    }
+    n
+}
+"""
+cursor = [3, 5]
+expect = """
+fn tally(rows: &[Row]) -> u32 {
+    let mut n = 0;
+    n
+}
+"""
+par = 'dV%'
+
+[[rep]]
+goal = "Delete this line and the rest of the paragraph, with the blank line after it."
+start = """
+## Install
+
+Clone the repository.
+Build it with cargo.
+Run the tests.
+
+## Use
+
+Start the server with `anneal serve`.
+"""
+cursor = [4, 1]
+expect = """
+## Install
+
+Clone the repository.
+## Use
+
+Start the server with `anneal serve`.
+"""
+par = 'dV}'
+
+[[rep]]
+goal = "Delete from this line through the `// END debug` line, whole lines."
+start = """
+fn main() {
+    // BEGIN debug
+    println!("a");
+    println!("b");
+    // END debug
+    run();
+}
+"""
+cursor = [2, 5]
+expect = """
+fn main() {
+    run();
+}
+"""
+par = 'dV/ "END" <CR>'
+
+[[rep]]
+goal = "Replace the whole `if` block with the single line `n = n.min(limit);`."
+start = """
+fn clamp(mut n: u32, limit: u32) -> u32 {
+    if n > limit {
+        n = limit;
+    }
+    n
+}
+"""
+cursor = [2, 5]
+expect = """
+fn clamp(mut n: u32, limit: u32) -> u32 {
+    n = n.min(limit);
+    n
+}
+"""
+par = 'cV% "n = n.min(limit);" <Esc>'
+
+[[rep]]
+goal = "Cut from `up` down to `so`, joining the two lines into one."
+start = """
+// Jobs are retried up to five times and then they are
+// dropped quietly, so look at the dead-letter queue daily.
+"""
+cursor = [1, 21]
+expect = """
+// Jobs are retried so look at the dead-letter queue daily.
+"""
+par = 'dvj'
+
+[[rep]]
+goal = "Cut from the start of `Install` down to the start of `from`, so the comment starts with `from`."
+start = """
+// Install with cargo install anneal, or download a build
+// from the releases page; both need a recent toolchain.
+"""
+cursor = [2, 4]
+expect = """
+// from the releases page; both need a recent toolchain.
+"""
+par = 'dvk'
+
+[[rep]]
+goal = "Remove the `>` quote marker from the four quoted lines (the space after it stays)."
+start = """
+> The runner is sandboxed.
+> It has no network.
+> It has no clock.
+> Nothing persists.
+
+Is that enough?
+"""
+cursor = [1, 1]
+expect = """
+ The runner is sandboxed.
+ It has no network.
+ It has no clock.
+ Nothing persists.
+
+Is that enough?
+"""
+par = 'd<C-v>3j'

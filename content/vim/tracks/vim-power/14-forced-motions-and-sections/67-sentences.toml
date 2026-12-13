@@ -1,0 +1,72 @@
+id = "vim-power/67"
+title = "Sentences"
+kind = "learn"
+new_keys = ["(", ")", "das", "cis", "d)"]
+guided = 2
+why = """
+`)` jumps to the start of the next sentence and `(` to the start of this one, or of the one before if you are already on its first letter. A sentence ends at `.`, `!` or `?` followed by a space or the end of the line, so these keys want prose, not code: in a `//` comment the marker counts as part of the first sentence. `das` deletes a sentence with the space after it, `cis` rewrites one without touching the spaces around it, and `d)` deletes from the cursor to the start of the next sentence.
+"""
+
+[[rep]]
+goal = "Move to the start of the third sentence."
+start = """
+Retries are capped at five. After that the job fails. A failed job is never retried automatically; an operator must requeue it. The queue is drained on shutdown.
+"""
+cursor = [1, 1]
+target = [1, 55]
+par = '))'
+
+[[rep]]
+goal = "Delete the second sentence."
+start = """
+Retries are capped at five. After that the job fails. A failed job is never retried automatically; an operator must requeue it. The queue is drained on shutdown.
+"""
+cursor = [1, 35]
+expect = """
+Retries are capped at five. A failed job is never retried automatically; an operator must requeue it. The queue is drained on shutdown.
+"""
+par = 'das'
+
+[[rep]]
+goal = "Rewrite the third sentence as `Failed jobs wait for an operator.`"
+start = """
+Retries are capped at five. After that the job fails. A failed job is never retried automatically; an operator must requeue it. The queue is drained on shutdown.
+"""
+cursor = [1, 60]
+expect = """
+Retries are capped at five. After that the job fails. Failed jobs wait for an operator. The queue is drained on shutdown.
+"""
+par = 'cis "Failed jobs wait for an operator." <Esc>'
+
+[[rep]]
+goal = "Delete from here up to the start of the next sentence."
+start = """
+The runner starts a fresh container for every submission. It has no network and no clock. Output is cut off at one megabyte. A run that exceeds its time limit is killed and reported as a timeout.
+"""
+cursor = [1, 70]
+expect = """
+The runner starts a fresh container for every submission. It has no nOutput is cut off at one megabyte. A run that exceeds its time limit is killed and reported as a timeout.
+"""
+par = 'd)'
+
+[[rep]]
+goal = "Swap the first two sentences."
+start = """
+Backups run nightly at three. They are copied off the server. Restoring a backup replaces the live database, so stop the API first. Test a restore each quarter.
+"""
+cursor = [1, 1]
+expect = """
+They are copied off the server. Backups run nightly at three. Restoring a backup replaces the live database, so stop the API first. Test a restore each quarter.
+"""
+par = 'das ) P'
+
+[[rep]]
+goal = "Delete the first two sentences."
+start = """
+Anneal is a personal interview-prep platform. It runs on one small server. There are no accounts, no ads and no tracking. Everything you do is stored in one database.
+"""
+cursor = [1, 1]
+expect = """
+There are no accounts, no ads and no tracking. Everything you do is stored in one database.
+"""
+par = '2das'

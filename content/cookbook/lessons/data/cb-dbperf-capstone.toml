@@ -1,0 +1,95 @@
+title = "The whole loop: 20 ns to 0.6 ns per row"
+module = "Databases"
+module_order = 8
+chapter = "Performance engineering for databases"
+chapter_order = 11
+order = 556
+kind = "lesson"
+level = "advanced"
+code = ["crates/cb-dbperf-capstone/src/lib.rs", "crates/cb-dbperf-capstone/src/main.rs", "crates/cb-dbperf-capstone/README.md", "crates/cb-dbperf-capstone/Cargo.toml"]
+lede = "One query, six measured changes in order, each kept or reverted by a rank test, then three compiler settings that did nothing, and an ablation that corrected an earlier guess."
+summary = """
+Six measured changes took one query from 20.4 to 0.61 ns per row, 33 times. Columns, a predicated pass and four threads were the big ones. A fused loop was reverted. Link-time optimization, a CPU target and profile-guided optimization changed nothing measurable.
+"""
+
+[[sections]]
+heading = "What is being optimized?"
+body = """
+The query filters orders by day, joins to customers for a region, groups by region and sums quantity times price. It runs over 2 million orders and 100,000 customers.
+
+The ladder starts at the workbench's first draft: row structs and standard hash maps. Each step changes one thing, has to equal the slow oracle, and is kept only if a rank test and a 5 percent minimum effect agree. The notebook prints each decision with the hypothesis that motivated it.
+
+The machine is a 4 vCPU x86-64 VM. Medians of 21 samples, noise under 2 percent except the threaded row.
+"""
+
+[[sections]]
+heading = "What did each step buy?"
+body = """
+Nanoseconds per order row:
+
+| Version | ns/row | vs first draft |
+| --- | --- | --- |
+| Rows and std maps | 20.4 | 1.0x |
+| Columns, selection vector | 7.7 | 2.6x |
+| Flat hash join | 5.3 | 3.8x |
+| Direct-array join | 3.36 | 6.1x |
+| One predicated pass | 1.59 | 12.8x |
+| Four threads | 0.61 | 33.5x |
+
+The direct array replaces the hash because customer ids are bounded. It is guarded: a density test chooses it, a hash table is the fallback, and a test checks that sparse 32-bit ids never allocate a 4 GiB array.
+
+The predicated pass multiplies the filter result into the sum instead of branching on it. About a quarter of days pass the filter in random order, so the branch is unpredictable.
+"""
+
+[[sections]]
+heading = "What was reverted, and what did the ablation show?"
+body = """
+Fusing the three stages into one loop with branches was 1.9 times slower than the staged version, so the notebook reverted it. The crate-0 guess was that branch misses were the cause.
+
+To test it, the ablation fuses the stages over the direct array and keeps the branches. It ran at 3.03 ns a row, a little faster than the staged 3.36. So branches alone were not the problem.
+
+The fused loop lost for another reason, probably the hash probe's data-dependent loop inside a branchy body. That was not measured. What the ablation did show is that removing the filter branch is worth 1.9 times, from 3.03 to 1.59.
+"""
+
+[[sections]]
+heading = "How far do threads go?"
+body = """
+Morsels of 65,536 rows come from one atomic counter, and each thread keeps its own accumulators, merged at the end.
+
+| Threads | 1 | 2 | 4 | 8 |
+| --- | --- | --- | --- | --- |
+| ns per row | 1.86 | 1.07 | 0.69 | 0.75 |
+| Speedup | 1.00x | 1.74x | 2.71x | 2.49x |
+
+Four threads gave 2.7 times, and eight on four vCPUs gave nothing more. Part of the gap from 4 times may be memory bandwidth, since the pass streams 16 bytes a row. That was not measured.
+
+A result per thread, merged at the end, avoids the shared counter that cost 5.6 times in the timestamp experiment earlier in this chapter.
+"""
+
+[[sections]]
+heading = "Do compiler settings help?"
+body = """
+The same code rebuilt five ways, ns per row for the last three versions:
+
+| Build | E3 | E4 | E5 |
+| --- | --- | --- | --- |
+| Default release | 2.99 to 3.37 | 1.58 to 1.64 | 0.59 to 0.61 |
+| Fat LTO | 3.09 to 3.21 | 1.54 to 1.57 | 0.55 to 0.59 |
+| LTO and x86-64-v3 | 3.02 to 3.11 | 1.51 to 1.53 | 0.56 to 0.62 |
+| LTO and native | 3.08 to 3.43 | 1.56 to 1.61 | 0.56 to 0.58 |
+| LTO and PGO | 3.32 to 3.62 | 1.54 to 1.63 | 0.52 to 0.68 |
+
+Nothing moved by more than the run-to-run spread, and the PGO build of E3 was a little slower. The hot loops are small and straight, in one crate, so there is little for inlining or code layout to fix.
+
+A large engine with a deep branchy call tree is where PGO pays, and none was measured. The M4 column of this ladder is not run: see the M4 list.
+"""
+
+[[sources]]
+title = "Rust PGO guide: profile-guided optimization in rustc"
+url = "https://doc.rust-lang.org/rustc/profile-guided-optimization.html"
+note = "Found by search; not opened from the environment that wrote this page. The generate, merge and use steps this run followed with the llvm-tools component."
+
+[[sources]]
+title = "Measurement bias: producing wrong data without doing anything obviously wrong (Mytkowicz et al.)"
+url = "https://dl.acm.org/doi/10.1145/1508244.1508275"
+note = "Found by search; not opened from the environment that wrote this page. Why the ladder uses a rank test, a minimum effect and several samples."

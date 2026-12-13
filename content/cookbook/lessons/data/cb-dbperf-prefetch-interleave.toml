@@ -1,0 +1,79 @@
+title = "Hiding memory latency: prefetch and interleaving"
+module = "Databases"
+module_order = 8
+chapter = "Performance engineering for databases"
+chapter_order = 11
+order = 543
+kind = "lesson"
+level = "advanced"
+code = ["crates/cb-dbperf-prefetch-interleave/src/lib.rs", "crates/cb-dbperf-prefetch-interleave/src/main.rs", "crates/cb-dbperf-prefetch-interleave/README.md", "crates/cb-dbperf-prefetch-interleave/Cargo.toml", "crates/cb-dbperf-prefetch-interleave/src/adaptive.rs", "crates/cb-dbperf-prefetch-interleave/src/prefetch.rs", "crates/cb-dbperf-prefetch-interleave/src/table.rs", "crates/cb-dbperf-prefetch-interleave/src/tree.rs"]
+lede = "How a lookup that waits on memory can keep ten cache misses in flight: a prefetch a few keys ahead, and state machines that interleave pointer walks."
+summary = """
+A hash probe into a 256 MiB table took 29.5 ns plain and 13.1 ns with one line of look-ahead prefetch. A search tree of 4 million scattered nodes took 795 ns per lookup, and 79 ns when 64 lookups were interleaved as state machines. Prefetching a table that fits in cache gained little, and prefetching in small groups lost.
+"""
+
+[[sections]]
+heading = "Why do lookups wait?"
+body = """
+A lookup in a large index is a few dependent cache misses, each about 80 to 100 ns. The core can have ten or more misses outstanding, but a plain loop does not give it ten independent addresses. It issues one, waits, and issues the next.
+
+Two kinds of waiting need different tools. A hash probe needs one miss per key, and the keys are independent, so it only needs the address of a later key to be requested early. A pointer walk, such as a search tree, needs a miss at each level, and the next address is not known until the last node arrives. For that, many walks have to be interleaved.
+
+Both are checked against plain sequential lookups. The tests cover present and absent keys, the reserved key 0, repeated keys, an empty batch, and distances and lane counts of 0, 1, 2, 3, 7, 16, 64 and more than the input.
+"""
+
+[[sections]]
+heading = "What does one line of prefetch buy?"
+body = """
+The table has 16-byte slots at load one half. In `probe_lookahead`, before probing key `i`, the loop prefetches the slot of key `i + d`. Nanoseconds per lookup, half of the keys absent:
+
+| Table | Plain | d=4 | d=16 | Group g=16 |
+| --- | --- | --- | --- | --- |
+| 2 MiB, in cache | 13.1 | 12.1 | 10.3 | 12.0 |
+| 256 MiB | 29.5 | 15.8 | 13.1 | 20.6 |
+
+The plain probe at 256 MiB cost 29.5 ns, not a full miss. The out-of-order core already overlaps three or four independent probes by itself. Look-ahead adds the rest and halves the time.
+
+Group prefetching, which prefetches `g` slots and then probes them, was worse: 20.6 ns at g=16 and 22.6 at g=64. A group waits for its slowest line and then stalls while the next group starts. Look-ahead keeps a steady stream in flight.
+
+Prefetch costs instructions, so with the table in cache it gained 1.3x at best, and a group of 4 was slower than plain.
+"""
+
+[[sections]]
+heading = "How do you pick the distance?"
+body = """
+Too small and the line has not arrived when the probe needs it. Too large and it may be evicted first. The sweep on the 256 MiB table has a wide flat floor from d=16 to d=64.
+
+ClickHouse's hash-table code measures the cost of its first 100 iterations, then sets the distance to four times an assumed 100 ns latency divided by the cost of an iteration, clamped to 4 through 32. The rule, read from that source and not run there, is in `adaptive`. On this machine it chose 14 for the large table (best in the sweep: 16), and 31 for the small one (best: 16, and 31 cost 3 percent).
+
+Treat the rule as a starting value that avoids a bad guess, not as an optimum. The best distance depends on the machine, so it is worth measuring on each one.
+"""
+
+[[sections]]
+heading = "What is AMAC, and when is it needed?"
+body = """
+A search tree built by inserting random keys has scattered nodes and, at 4 million keys, a deepest path of 58 levels, against 22 if balanced. A plain loop took 795 ns per lookup, which is a few dozen dependent misses.
+
+AMAC, asynchronous memory access chaining, keeps `g` lookups in flight. Each is a small state: the query and the next node. One step looks at a node that was prefetched earlier, chooses the child, prefetches it, and moves on to the next lookup. When a lookup finishes, the lane starts the next query. A fixed group cannot do this, because the lookups end after different numbers of steps.
+
+| Lanes | 1 | 4 | 8 | 16 | 32 | 64 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Speedup over plain | 1.0x | 1.7x | 3.5x | 4.2x | 7.5x | 10x |
+
+It had not stopped at 64 lanes. The limit is how many misses the core can hold outstanding, and it was not located here because the VM has no counters. The cost is code: the loop is now a state machine, and the result order is by query, not by completion.
+"""
+
+[[sources]]
+title = "Binary search variants and the effects of batching"
+url = "https://curiouscoding.nl/posts/binsearch/"
+note = "Opened. Batching and prefetching a search; the batched result is 12x on a 1 GB array."
+
+[[sources]]
+title = "Asynchronous memory access chaining (EPFL record)"
+url = "https://infoscience.epfl.ch/record/220654?ln=en"
+note = "Found by search; not opened from the environment that wrote this page. The AMAC paper."
+
+[[sources]]
+title = "Improving hash join performance through prefetching (Chen et al., ICDE 2004)"
+url = "https://www.pdl.cmu.edu/ftp/Database/icde04.pdf"
+note = "Found by search; not opened from the environment that wrote this page. Group prefetching for hash joins."

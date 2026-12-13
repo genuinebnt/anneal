@@ -1,0 +1,90 @@
+id = "vim-power/51"
+title = "Calculate as you type"
+kind = "learn"
+requires = ["vim-basics/72", "vim-basics/64"]
+new_keys = ["Ctrl-r =", "\"="]
+guided = 2
+why = """
+`Ctrl-r =` in Insert mode opens a one-line prompt: type an expression, press Enter, and the result is typed for you. It does
+the sums (`60*60*24`), reads registers (`@0*2` doubles the yanked number) and calls functions (`repeat('-', 24)`, `line('.')`).
+In Normal mode the same thing is the expression register: `"=` then the expression and Enter, then `p`. A division of whole numbers rounds down.
+"""
+
+[[rep]]
+goal = "Fill in `timeout_ms` with 30 seconds in milliseconds: have Vim do the maths."
+start = """
+[client]
+retries = 3
+timeout_ms =
+"""
+cursor = [3, 1]
+expect = """
+[client]
+retries = 3
+timeout_ms = 30000
+"""
+par = 'A " " <C-r> "=30*1000" <CR> <Esc>'
+
+[[rep]]
+goal = "Replace the `?` with the number of seconds in a day."
+start = """
+// seconds in a day
+const DAY: u64 = ?;
+"""
+cursor = [2, 18]
+expect = """
+// seconds in a day
+const DAY: u64 = 86400;
+"""
+par = 'x i <C-r> "=60*60*24" <CR> <Esc>'
+
+[[rep]]
+goal = "Double the pool size: yank the number, then make `max_pool` twice its value."
+start = """
+min_pool = 8
+max_pool = 0
+"""
+cursor = [1, 12]
+expect = """
+min_pool = 8
+max_pool = 16
+"""
+par = 'yiw j ciw <C-r> "=@0*2" <CR> <Esc>'
+
+[[rep]]
+goal = "Draw an underline of 24 dashes below the heading, without typing them."
+start = """
+Release notes
+"""
+cursor = [1, 1]
+expect = """
+Release notes
+------------------------
+"""
+par = "o <C-r> \"=repeat('-', 24)\" <CR> <Esc>"
+
+[[rep]]
+goal = "Put the value of 1024 * 1024 * 64 at the end of `max_bytes = ` using the expression register in Normal mode."
+start = """
+max_bytes = 
+"""
+cursor = [1, 1]
+expect = """
+max_bytes = 67108864
+"""
+par = '$ \\"= "1024*1024*64" <CR> p'
+
+[[rep]]
+goal = "Write the number of the line you are on after `# line`."
+start = """
+fn a() {}
+fn b() {}
+fn c() {} # line
+"""
+cursor = [3, 1]
+expect = """
+fn a() {}
+fn b() {}
+fn c() {} # line 3
+"""
+par = "$ a \" \" <C-r> \"=line('.')\" <CR> <Esc>"

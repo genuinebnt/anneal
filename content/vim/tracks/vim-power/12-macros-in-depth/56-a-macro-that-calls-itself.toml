@@ -1,0 +1,179 @@
+id = "vim-power/56"
+title = "A macro that calls itself"
+kind = "learn"
+new_keys = ["qaq", "qa...@a q"]
+guided = 2
+why = """
+A macro can end with `@a`: it repeats until one of its commands fails (a `j` on the last line, an `f` that finds nothing, a search with no match), and then everything stops, so you never guess a count. Clear the register first with `qaq`, so `@a` has nothing to run while you record, then record the edit with `@a` as its last step and press `@a` once to start it. `20@a` stops on the first error the same way when you can bound the number of repeats.
+"""
+
+[[rep]]
+goal = "Export every variable in the file, however many there are."
+start = """
+PORT=8080
+HOST=0.0.0.0
+LOG_LEVEL=info
+DATABASE_URL=postgres://localhost/app
+REDIS_URL=redis://localhost:6379
+SESSION_TTL=3600
+CACHE_SIZE=256
+WORKERS=4
+SENTRY_DSN=
+FEATURE_FLAGS=beta,search
+RATE_LIMIT=100
+REQUEST_TIMEOUT=30
+"""
+cursor = [1, 1]
+expect = """
+export PORT=8080
+export HOST=0.0.0.0
+export LOG_LEVEL=info
+export DATABASE_URL=postgres://localhost/app
+export REDIS_URL=redis://localhost:6379
+export SESSION_TTL=3600
+export CACHE_SIZE=256
+export WORKERS=4
+export SENTRY_DSN=
+export FEATURE_FLAGS=beta,search
+export RATE_LIMIT=100
+export REQUEST_TIMEOUT=30
+"""
+par = 'qaq qa I "export " <Esc> j @a q @a'
+
+[[rep]]
+goal = "Quote every value."
+start = """
+name: web
+image: nginx
+region: eu-west-1
+tier: gold
+owner: platform
+team: payments
+env: prod
+zone: a
+runtime: node
+cluster: blue
+"""
+cursor = [1, 1]
+expect = """
+name: "web"
+image: "nginx"
+region: "eu-west-1"
+tier: "gold"
+owner: "platform"
+team: "payments"
+env: "prod"
+zone: "a"
+runtime: "node"
+cluster: "blue"
+"""
+par = 'qaq qa 0 f: 2l i "\"" <Esc> A "\"" <Esc> j @a q @a'
+
+[[rep]]
+goal = "Replace every `.unwrap()` with `?`, wherever they are."
+start = """
+fn load(path: &Path) -> Result<Config, Error> {
+    let text = fs::read_to_string(path).unwrap();
+    let raw: toml::Value = text.parse().unwrap();
+    let port = raw["port"].as_integer().unwrap();
+    let name = raw["name"].as_str().unwrap().to_string();
+    let tags = raw["tags"].as_array().unwrap();
+    let mut seen = HashSet::new();
+    for t in tags {
+        seen.insert(t.as_str().unwrap().to_owned());
+    }
+    Ok(Config { port: port as u16, name, tags: seen })
+}
+"""
+cursor = [1, 1]
+expect = """
+fn load(path: &Path) -> Result<Config, Error> {
+    let text = fs::read_to_string(path)?;
+    let raw: toml::Value = text.parse()?;
+    let port = raw["port"].as_integer()?;
+    let name = raw["name"].as_str()?.to_string();
+    let tags = raw["tags"].as_array()?;
+    let mut seen = HashSet::new();
+    for t in tags {
+        seen.insert(t.as_str()?.to_owned());
+    }
+    Ok(Config { port: port as u16, name, tags: seen })
+}
+"""
+par = 'qaq qa / "unwrap" <CR> h cf) "?" <Esc> @a q @a'
+
+[[rep]]
+goal = "Put each directory of the `PATH` on its own line."
+start = """
+# Colon separated list, one directory per line below.
+export PATH=/usr/local/bin:/usr/bin:/bin:/opt/tools/bin:/usr/sbin:/sbin
+"""
+cursor = [2, 1]
+expect = """
+# Colon separated list, one directory per line below.
+export PATH=/usr/local/bin
+/usr/bin
+/bin
+/opt/tools/bin
+/usr/sbin
+/sbin
+"""
+par = 'qaq qa f: r<CR> @a q @a'
+
+[[rep]]
+goal = "Await every call that is assigned to a variable."
+start = """
+async function sync(api: Api, store: Store) {
+    const user = loadUser(api, store.id);
+    const orders = loadOrders(api, user.id);
+    const invoices = loadInvoices(api, user.id);
+    const balance = loadBalance(api, user.id);
+    const limits = loadLimits(api, user.plan);
+    const prefs = loadPrefs(api, user.id);
+    const flags = loadFlags(api, user.plan);
+    return merge(user, orders, invoices, balance, limits, prefs, flags);
+}
+"""
+cursor = [2, 1]
+expect = """
+async function sync(api: Api, store: Store) {
+    const user = await loadUser(api, store.id);
+    const orders = await loadOrders(api, user.id);
+    const invoices = await loadInvoices(api, user.id);
+    const balance = await loadBalance(api, user.id);
+    const limits = await loadLimits(api, user.plan);
+    const prefs = await loadPrefs(api, user.id);
+    const flags = await loadFlags(api, user.plan);
+    return merge(user, orders, invoices, balance, limits, prefs, flags);
+}
+"""
+par = 'qaq qa 0 f= 2l i "await " <Esc> j @a q @a'
+
+[[rep]]
+goal = "Make every name bold, up to the dash."
+start = """
+Ada Lovelace - wrote the first program
+Grace Hopper - built the first compiler
+Alan Turing - defined computability
+Edsger Dijkstra - shortest paths and semaphores
+Barbara Liskov - data abstraction
+Donald Knuth - the art of programming
+Margaret Hamilton - flight software
+Dennis Ritchie - C and Unix
+Ken Thompson - B and Unix
+Leslie Lamport - logical clocks
+"""
+cursor = [1, 1]
+expect = """
+**Ada Lovelace** - wrote the first program
+**Grace Hopper** - built the first compiler
+**Alan Turing** - defined computability
+**Edsger Dijkstra** - shortest paths and semaphores
+**Barbara Liskov** - data abstraction
+**Donald Knuth** - the art of programming
+**Margaret Hamilton** - flight software
+**Dennis Ritchie** - C and Unix
+**Ken Thompson** - B and Unix
+**Leslie Lamport** - logical clocks
+"""
+par = 'qaq qa 0 i "**" <Esc> f- h i "**" <Esc> j @a q @a'

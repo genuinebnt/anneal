@@ -1,3 +1,4 @@
+import { RepeatLimiter, parRepeats, slowHints } from "./vim/habits.ts";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -7,6 +8,7 @@ import { capsFor, vimKey } from "./vim/keys.ts";
 import { costTokens, parCount, parKeys, parNotation, compress } from "./vim/par.ts";
 import { focusKey, pick, updated, weakest } from "./vim/pick.ts";
 import { commands, ghostMs, goalMs, nextStar, stars, timeSplit, typedEffort, type Typed } from "./vim/score.ts";
+import { best, chips, firstRep, furthestOver, perMinute } from "./vim/speed.ts";
 import { Grid } from "./vim/neovim/grid.ts";
 import { goalLines, gridFor, inputNotation, setupFor } from "./vim/neovim/rep.ts";
 import { StreamDecoder } from "./vim/neovim/msgpack.ts";
@@ -189,4 +191,65 @@ test("Option and AltGr characters are typed as characters; Alt with a key's own 
     assert.equal(vimKey(e("J", "KeyJ", { altKey: true })), "<A-J>");
     assert.equal(vimKey(e("r", "KeyR", { ctrlKey: true })), "<C-r>");
     assert.equal(vimKey(e("Process", "KeyA")), null, "an input method's key: its text comes when it is done");
+});
+
+const keysOfRun = (keys: string, text = false) => keys.split(" ").map((key) => ({ key, text }));
+
+test("the fourth press of a motion inside a second is over the limit, and only of a motion", () => {
+    const l = new RepeatLimiter();
+    assert.deepEqual([0, 100, 200, 300].map((t) => l.over("j", t)), [false, false, false, true]);
+    // the stopped press is not counted: a second after the first, j goes through again
+    assert.equal(l.over("j", 1050), false);
+    // another key starts the run over
+    assert.equal(l.over("k", 1100), false);
+    assert.deepEqual([1150, 1200, 1250].map((t) => l.over("j", t)), [false, false, false]);
+    const other = new RepeatLimiter();
+    assert.deepEqual([0, 1, 2, 3, 4].map((t) => other.over("p", t)), [false, false, false, false, false]);
+    const slow = new RepeatLimiter();
+    assert.deepEqual([0, 400, 800, 1200, 1600].map((t) => slow.over("w", t)), [false, false, false, false, false]);
+});
+
+test("a motion par itself repeats is left alone", () => {
+    assert.deepEqual(parRepeats(["j", "j", "j", "j", "d", "d"]), ["j"]);
+    assert.deepEqual(parRepeats(["j", "j", "j", "x", "j"]), []);
+});
+
+test("slow patterns have their one-command form", () => {
+    const better = (keys: string, text = false) => slowHints(keysOfRun(keys, text), []).map((h) => h.better);
+    assert.deepEqual(better("$ a"), ["A"]);
+    assert.deepEqual(better("d $"), ["D"]);
+    assert.deepEqual(better("d d O"), ["cc"]);
+    assert.deepEqual(better("<BS> <BS> <BS> <BS>", true), ["<C-w>"]);
+    assert.deepEqual(better("<BS> <BS> <BS>", true), []);
+    // the same hint once
+    assert.deepEqual(better("d $ j d $"), ["D"]);
+});
+
+test("no hint where the keys mean something else, or par types them", () => {
+    const better = (keys: string, par: string[] = []) => slowHints(keysOfRun(keys), par).map((h) => h.better);
+    assert.deepEqual(better("f $ a"), []);
+    assert.deepEqual(better("d $ a"), ["D"]);
+    assert.deepEqual(better("f d $"), []);
+    assert.deepEqual(better("$ a", ["$", "a"]), []);
+    // typed into the text
+    assert.deepEqual(slowHints(keysOfRun("$ a", true), []), []);
+});
+
+test("a speed test's rate, bests and first rep", () => {
+    assert.equal(perMinute(28, 3), 9.3);
+    const t = [{ minutes: 1, edits: 10 }, { minutes: 3, edits: 24 }, { minutes: 3, edits: 30 }, { minutes: 3, edits: 30, last: true }];
+    assert.equal(best(t, 3), t[3]);
+    assert.equal(best(t, 5), undefined);
+    assert.deepEqual(firstRep(9000, 8000), { ms: 2000, firstKeyMs: null });
+    assert.deepEqual(firstRep(900, 400), { ms: 900, firstKeyMs: null });
+});
+
+test("the reps furthest over par, and what was typed in them as key caps", () => {
+    const reps = [{ keys: 5, par: 2 }, { keys: 2, par: 2 }, { keys: 9, par: 2 }, { keys: 3, par: 2 }, { keys: 4, par: 2 }];
+    assert.deepEqual(furthestOver(reps), [reps[2], reps[0], reps[4]]);
+    const k = (keys: string, text = false) => [...keys].map((key) => ({ key, text }));
+    assert.deepEqual(chips([...k("jjjjjdd")]).map((c) => [c.key, c.n, c.waste]), [["j", 5, true], ["d", 1, false], ["d", 1, false]]);
+    assert.deepEqual(chips([...k("llldwi"), ...k("row", true), { key: "<Esc>", text: true }]).map((c) => [c.key, c.n]), [["l", 3], ["d", 1], ["w", 1], ["i", 1], ["row", 1], ["<Esc>", 1]]);
+    assert.deepEqual(chips(k("$a"), [["$", "a"]]).map((c) => c.waste), [true, true]);
+    assert.deepEqual(chips(k("jjjj"), [], ["j"]).map((c) => [c.n, c.waste]), [[4, false]], "par presses j four times too");
 });
