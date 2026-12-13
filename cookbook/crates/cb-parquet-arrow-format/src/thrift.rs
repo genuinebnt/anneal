@@ -192,11 +192,12 @@ fn write_value(out: &mut Vec<u8>, v: &Tv) {
 pub struct Reader<'a> {
     pub buf: &'a [u8],
     pub pos: usize,
+    depth: usize,
 }
 
 impl<'a> Reader<'a> {
     pub fn new(buf: &'a [u8]) -> Self {
-        Reader { buf, pos: 0 }
+        Reader { buf, pos: 0, depth: 0 }
     }
     fn byte(&mut self) -> Res<u8> {
         let b = *self.buf.get(self.pos).ok_or_else(|| ThriftError("unexpected end".into()))?;
@@ -218,13 +219,25 @@ impl<'a> Reader<'a> {
         }
     }
     fn bytes(&mut self, n: usize) -> Res<&'a [u8]> {
-        let s = self.buf.get(self.pos..self.pos + n).ok_or_else(|| ThriftError("unexpected end".into()))?;
+        let end = self.pos.checked_add(n).ok_or_else(|| ThriftError("length overflows".into()))?;
+        let s = self.buf.get(self.pos..end).ok_or_else(|| ThriftError("unexpected end".into()))?;
         self.pos += n;
         Ok(s)
     }
 
     /// Read one struct (after its opening: the caller is at the first field header).
     pub fn read_struct(&mut self) -> Res<Tv> {
+        // nested structs and lists recurse: bound the depth so hostile bytes cannot overflow the stack (an abort, not a panic)
+        if self.depth >= 64 {
+            return err("structures nest too deeply");
+        }
+        self.depth += 1;
+        let r = self.read_struct_body();
+        self.depth -= 1;
+        r
+    }
+
+    fn read_struct_body(&mut self) -> Res<Tv> {
         let mut fields = Vec::new();
         let mut last = 0i16;
         loop {
@@ -234,7 +247,7 @@ impl<'a> Reader<'a> {
             }
             let t = Ty::from(h & 0x0F)?;
             let delta = (h >> 4) as i16;
-            let id = if delta == 0 { unzigzag(self.varint()?) as i16 } else { last + delta };
+            let id = if delta == 0 { unzigzag(self.varint()?) as i16 } else { last.wrapping_add(delta) };
             last = id;
             let v = self.read_value(t)?;
             fields.push((id, v));
@@ -255,6 +268,9 @@ impl<'a> Reader<'a> {
                 Tv::Binary(self.bytes(n)?.to_vec())
             }
             Ty::List | Ty::Set => {
+                if self.depth >= 64 {
+                    return err("lists nest too deeply");
+                }
                 let h = self.byte()?;
                 let mut n = (h >> 4) as usize;
                 if n == 15 {
@@ -263,12 +279,21 @@ impl<'a> Reader<'a> {
                 let et = h & 0x0F;
                 let t = if et == 2 { Ty::BoolFalse } else { Ty::from(et)? };
                 let mut items = Vec::with_capacity(n.min(1 << 16));
+                self.depth += 1;
                 for _ in 0..n {
-                    items.push(match t {
-                        Ty::BoolTrue | Ty::BoolFalse => Tv::Bool(self.byte()? == 1),
-                        _ => self.read_value(t)?,
-                    });
+                    let item = match t {
+                        Ty::BoolTrue | Ty::BoolFalse => self.byte().map(|b| Tv::Bool(b == 1)),
+                        _ => self.read_value(t),
+                    };
+                    match item {
+                        Ok(v) => items.push(v),
+                        Err(e) => {
+                            self.depth -= 1;
+                            return Err(e);
+                        }
+                    }
                 }
+                self.depth -= 1;
                 Tv::List(t, items)
             }
             Ty::Map => return err("maps are not used by the metadata this module reads"),

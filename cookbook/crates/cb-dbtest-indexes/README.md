@@ -23,7 +23,7 @@ cargo test --release -p cb-dbtest-indexes --test decoder_fuzz -- --nocapture   #
 | `tests/cow_snapshots.rs` | Snapshot isolation of a copy-on-write tree, and exact page accounting. |
 | `tests/bitmap_laws.rs` | Compressed bitmaps against a `Vec<bool>` oracle, then the laws of set algebra. |
 | `tests/hash_model.rs` | One generic model test for two hash indexes (extendible and linear) over awkward key sets. |
-| `tests/decoder_fuzz.rs` | Fuzzing what is read from disk: noise, and a valid file with flipped bits. Includes a characterization test. |
+| `tests/decoder_fuzz.rs` | Fuzzing what is read from disk: noise, and a valid file with flipped bits. Found a bug, now a regression test. |
 
 ## Three promises, three kinds of check
 
@@ -69,14 +69,19 @@ group (1, 62, 63, 64, 125...127) where padding bugs live; then commutativity, as
 negation, De Morgan, and inclusion-exclusion `|A or B| + |A and B| = |A| + |B|`. Generators mix dense, sparse, long-run and
 boundary-aligned inputs, because compression bugs sit where runs meet.
 
-### Fuzzing a decoder, and a characterization test
+### Fuzzing a decoder: finding a bug, pinning it, fixing it
 
 Anything read from disk is untrusted. The test feeds `Db::open` pure noise (200 files), flips bits in the checksummed meta pages
-(1,000 files), and flips bits in the tree pages (2,000 files). Result: noise and meta flips never panic. **Tree-page flips panic in
-about 2% of trials**: a flipped child pointer is followed to a page that does not exist (`Disk::read` index out of bounds), or a page of
-unknown kind hits a `panic!` in `decode`. This is a real finding in this cookbook's code, noted in that crate's README as "no checksums
-on tree pages". The test is a **characterization test**: it asserts the panic still happens, so that when someone hardens the decoder it
-fails loudly and is flipped to "never panics". Use this technique whenever you find a bug you are not fixing now.
+(1,000 files), and flips bits in the tree pages. **The first run found a real bug**: tree-page flips panicked in about 2% of trials,
+because a flipped child pointer was followed to a page that does not exist, or a page of unknown kind hit a `panic!` in `decode`.
+Tree pages had no checksum.
+
+The fix, in `cb-cow-btree`: every tree and freelist page now carries a checksum in its header, and `Db::open` walks the whole tree
+and freelist and checks every page (range, checksum, kind, entry count, key order, depth) before it trusts any of them. The
+fuzz test is now a regression test (`flips_in_tree_pages_never_panic_and_are_detected`). A second test goes further and flips **every
+single bit of every page**: a live page must reject all 2,048 flips (padding bytes included), and the pages whose flips are
+accepted must be exactly the pages no version reaches. Between the discovery and the fix the test was a **characterization test**
+(it asserted the panic still happened); that is the right way to hold a bug you are not fixing yet.
 
 ## Break it yourself (mutation results)
 

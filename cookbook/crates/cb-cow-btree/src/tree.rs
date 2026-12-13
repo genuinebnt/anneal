@@ -35,7 +35,23 @@ fn encode(n: &Node) -> [u8; PAGE] {
         p[8 + i * 16..16 + i * 16].copy_from_slice(&a.to_le_bytes());
         p[16 + i * 16..24 + i * 16].copy_from_slice(&b.to_le_bytes());
     }
+    seal(&mut p);
     p
+}
+
+/// Every tree and freelist page carries a checksum in header bytes 4..8 (the low 32 bits of the page's FNV hash taken with
+/// those four bytes zero), so a flipped bit anywhere in the page is detected before the page is trusted.
+fn seal(p: &mut [u8; PAGE]) {
+    p[4..8].fill(0);
+    let c = checksum(p) as u32;
+    p[4..8].copy_from_slice(&c.to_le_bytes());
+}
+
+fn page_ok(p: &[u8; PAGE]) -> bool {
+    let mut q = *p;
+    let stored = u32::from_le_bytes([p[4], p[5], p[6], p[7]]);
+    q[4..8].fill(0);
+    checksum(&q) as u32 == stored
 }
 
 fn decode(p: &[u8; PAGE]) -> Node {
@@ -114,7 +130,37 @@ impl Snapshot {
 }
 
 fn read(disk: &Disk, page: u64) -> Node {
-    decode(&disk.read(page as usize))
+    let p = disk.read(page as usize);
+    // `Db::open` already checked every reachable page; this guards against damage after open.
+    assert!(page_ok(&p), "page {page} fails its checksum");
+    decode(&p)
+}
+
+/// Walk the whole tree from `root` and check every page: in range, checksum, kind, entry count and order. Returns the
+/// first problem. Depth is bounded so a cycle made by damage cannot loop forever.
+fn verify_tree(disk: &Disk, page: u64, npages: u64, depth: usize) -> Result<(), String> {
+    if page == NONE {
+        return Ok(());
+    }
+    if depth > 64 {
+        return Err("tree is too deep: a cycle".into());
+    }
+    if page < 2 || page >= npages || page as usize >= disk.len() {
+        return Err(format!("page number {page} is outside the file"));
+    }
+    let p = disk.read(page as usize);
+    if !page_ok(&p) {
+        return Err(format!("page {page} fails its checksum"));
+    }
+    let n = u16::from_le_bytes([p[2], p[3]]) as usize;
+    if n > FANOUT || (p[0] != LEAF && p[0] != BRANCH) {
+        return Err(format!("page {page} has kind {} and {n} entries", p[0]));
+    }
+    match decode(&p) {
+        Node::Leaf(es) | Node::Branch(es) if es.windows(2).any(|w| w[0].0 >= w[1].0) => Err(format!("page {page} keys are not sorted")),
+        Node::Leaf(_) => Ok(()),
+        Node::Branch(es) => es.iter().try_for_each(|e| verify_tree(disk, e.1, npages, depth + 1)),
+    }
 }
 
 fn pick(entries: &[(u64, u64)], key: u64) -> usize {
@@ -199,12 +245,18 @@ impl Db {
         let (mut free, mut chain) = (Vec::new(), Vec::new());
         let mut p = m.free_head;
         while p != NONE {
+            if p < 2 || p >= m.npages || p as usize >= disk.len() || chain.len() > disk.len() {
+                return Err(format!("freelist page number {p} is outside the file"));
+            }
             let page = disk.read(p as usize);
-            if page[0] != FREELIST {
-                return Err(format!("page {p} is not a freelist page"));
+            if page[0] != FREELIST || !page_ok(&page) {
+                return Err(format!("page {p} is not a valid freelist page"));
             }
             chain.push(p);
             let n = u16::from_le_bytes([page[2], page[3]]) as usize;
+            if n > FANOUT {
+                return Err(format!("freelist page {p} claims {n} entries"));
+            }
             for i in 0..n {
                 let a = u64::from_le_bytes(page[16 + i * 16..24 + i * 16].try_into().unwrap());
                 let b = u64::from_le_bytes(page[24 + i * 16..32 + i * 16].try_into().unwrap());
@@ -212,6 +264,7 @@ impl Db {
             }
             p = u64::from_le_bytes(page[8..16].try_into().unwrap());
         }
+        verify_tree(&disk, m.root, m.npages, 0)?;
         Ok(Db { disk, txid: m.txid, root: m.root, free_head: m.free_head, npages: m.npages, free, chain, readers: Default::default(), commits: 0 })
     }
 
@@ -278,6 +331,7 @@ impl Db {
                 p[16 + i * 16..24 + i * 16].copy_from_slice(&a.to_le_bytes());
                 p[24 + i * 16..32 + i * 16].copy_from_slice(&b.to_le_bytes());
             }
+            seal(&mut p);
             self.disk.write(no as usize, p);
             chain.push(no);
             next = no;

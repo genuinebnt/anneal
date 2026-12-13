@@ -67,10 +67,10 @@ fn bit_packed_noise_costs_at_most_the_packed_size_plus_headers() {
 
 #[test]
 fn decoding_garbage_is_an_error_or_a_value_never_a_crash() {
-    // Widths 1 to 32 only: width 0 has a known hang, pinned in the next test.
+    // Widths 0 to 33: width 0 used to hang (next test) and widths above 32 are not valid.
     let mut rng = Rng::new(8);
     for _ in 0..5000 {
-        let width = 1 + rng.below(32) as u8;
+        let width = rng.below(34) as u8;
         let n = rng.below(40) as usize;
         let buf = rng.bytes(n);
         let count = rng.below(100) as usize;
@@ -82,20 +82,29 @@ fn decoding_garbage_is_an_error_or_a_value_never_a_crash() {
     assert!(matches!(r, Ok(Err(_))), "{r:?}");
 }
 
-/// CHARACTERIZATION TEST of a bug that fuzzing found. With width 0 a bit-packed run needs no bytes, so the decoder's loop
-/// `for _ in 0..groups * 8` is bounded only by the number in the header, which the input controls: a 7-byte input can keep the
-/// decoder busy for hours. (For width > 0 the same loop is bounded by the buffer length.) A hostile Parquet file can therefore hang
-/// a reader. The test runs the decoder on its own thread and asserts it has NOT finished after a second. When the loop is capped
-/// by `count`, this test fails: flip it to `assert!(finished)`.
+/// REGRESSION TEST of a bug that fuzzing found. With width 0 a bit-packed run needs no bytes, so the decoder's loop
+/// `for _ in 0..groups * 8` was bounded only by the number in the header, which the input controls: a 7-byte input kept the
+/// decoder busy for hours, so a hostile Parquet file could hang a reader. The loop is now capped by the values still wanted.
+/// The decoder runs on its own thread so a regression fails after a second instead of hanging the test run.
 #[test]
-fn width_zero_with_a_huge_bit_packed_header_hangs_the_decoder_today() {
+fn width_zero_with_a_huge_bit_packed_header_returns_promptly() {
     let (tx, rx) = std::sync::mpsc::channel();
     let header = [0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x0F]; // varint: (2^41 - 1) groups, odd, so bit-packed
     std::thread::spawn(move || {
-        let _ = tx.send(decode(&header, 0, 10).is_ok());
+        let _ = tx.send(decode(&header, 0, 10));
     });
-    let finished = rx.recv_timeout(std::time::Duration::from_millis(1000)).is_ok();
-    assert!(!finished, "the decoder returned: has the width-0 loop been bounded? Then assert that it returns, and delete this note.");
+    let r = rx.recv_timeout(std::time::Duration::from_millis(1000)).expect("the decoder hung on a width-0 run");
+    assert_eq!(r, Ok(vec![0; 10]));
+}
+
+#[test]
+fn run_lengths_and_widths_that_do_not_fit_are_errors() {
+    assert!(decode(&[0x02, 0x01], 33, 1).is_err(), "width above 32");
+    assert!(decode(&[0x02, 0x04], 2, 1).is_err(), "an RLE value 4 does not fit in 2 bits");
+    // a run header of 11 continuation bytes would shift past 64 bits
+    assert!(decode(&[0xFF; 11], 8, 1).is_err());
+    // a claimed group count whose byte size overflows usize
+    assert!(decode(&[0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x7F], 8, 1).is_err());
 }
 
 #[test]

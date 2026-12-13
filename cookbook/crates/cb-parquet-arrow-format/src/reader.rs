@@ -87,8 +87,12 @@ pub struct ParquetFile<'a> {
     pub meta: FileMeta,
 }
 
+/// No page may claim more values than this. Run-length data can say "a billion zeros" in a few bytes, so a count taken from
+/// the file is a memory request the reader must refuse before honouring it.
+const MAX_PAGE_VALUES: usize = 1 << 24;
+
 fn plain_values(ty: DataType, mut b: &[u8], count: usize) -> Result<Vec<Value>, String> {
-    let mut out = Vec::with_capacity(count);
+    let mut out = Vec::with_capacity(count.min(MAX_PAGE_VALUES.min(1 << 16)));
     if ty == DataType::Bool {
         for i in 0..count {
             out.push(Value::Bool(*b.get(i / 8).ok_or("boolean page ends early")? >> (i % 8) & 1 == 1));
@@ -129,8 +133,8 @@ impl<'a> ParquetFile<'a> {
     }
 
     fn chunk_bytes(&self, c: &ColumnMeta) -> Result<&'a [u8], String> {
-        let (s, len) = (c.start() as usize, c.total_compressed as usize);
-        self.bytes.get(s..s + len).ok_or_else(|| format!("column chunk {} lies outside the file", c.name))
+        let (s, len) = (usize::try_from(c.start()).unwrap_or(usize::MAX), usize::try_from(c.total_compressed).unwrap_or(usize::MAX));
+        self.bytes.get(s..s.checked_add(len).unwrap_or(usize::MAX)).ok_or_else(|| format!("column chunk {} lies outside the file", c.name))
     }
 
     /// Decode one column chunk into one value per row. `dictionary_only` stops after the dictionary page.
@@ -142,20 +146,25 @@ impl<'a> ParquetFile<'a> {
         let (mut dict, mut values): (Option<Vec<Value>>, Vec<Option<Value>>) = (None, Vec::new());
         while !buf.is_empty() && values.len() < c.num_values as usize {
             let (h, used) = decode_page_header(buf)?;
-            let payload = buf.get(used..used + h.compressed_size as usize).ok_or("page payload ends early")?;
-            buf = &buf[used + h.compressed_size as usize..];
+            let end = used.checked_add(h.compressed_size as usize).ok_or("page size overflows")?;
+            if h.num_values as usize > MAX_PAGE_VALUES {
+                return Err(format!("a page claims {} values", h.num_values));
+            }
+            let payload = buf.get(used..end).ok_or("page payload ends early")?;
+            buf = &buf[end..];
             if h.kind == PAGE_DICTIONARY {
                 dict = Some(plain_values(c.ty, payload, h.num_values as usize)?);
                 if dictionary_only {
-                    return Ok(ChunkOut::Dictionary(dict.unwrap(), used + h.compressed_size as usize));
+                    return Ok(ChunkOut::Dictionary(dict.unwrap(), end));
                 }
                 continue;
             }
             let rows = h.num_values as usize;
             let (levels, mut body) = if nullable {
                 let n = u32::from_le_bytes(payload.get(..4).ok_or("definition levels end early")?.try_into().unwrap()) as usize;
-                let enc = payload.get(4..4 + n).ok_or("definition levels end early")?;
-                (rle::decode(enc, 1, rows)?, &payload[4 + n..])
+                let end = n.checked_add(4).ok_or("definition levels end early")?;
+                let enc = payload.get(4..end).ok_or("definition levels end early")?;
+                (rle::decode(enc, 1, rows)?, &payload[end..])
             } else {
                 (vec![1; rows], payload)
             };
@@ -237,7 +246,7 @@ impl<'a> ParquetFile<'a> {
                     let c = &rg.columns[ci];
                     stats.chunks_read += 1;
                     // A dictionary page already fetched for pruning is not paid for twice.
-                    stats.bytes_read += c.total_compressed as usize - dict_bytes.get(&ci).copied().unwrap_or(0);
+                    stats.bytes_read += (c.total_compressed as usize).saturating_sub(dict_bytes.get(&ci).copied().unwrap_or(0));
                     stats.rows_decoded += c.num_values as usize;
                     match self.decode_chunk(c, schema[ci].nullable, false)? {
                         ChunkOut::Values(v) => decoded[ci] = Some(v),

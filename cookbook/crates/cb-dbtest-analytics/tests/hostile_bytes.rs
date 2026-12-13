@@ -92,28 +92,43 @@ fn regions() -> (usize, usize, usize) {
     (footer_start, bytes.len() - 8, bytes.len())
 }
 
-/// CHARACTERIZATION TEST. Fuzzing found that a flipped bit in page data can make the reader panic (an RLE slice out of range), ask
-/// for an impossible capacity ("capacity overflow"), or allocate until the process is killed. The format has no page checksums, so
-/// the reader trusts every length it reads. The test pins today's behaviour: some trials must end badly. When the decoders check
-/// lengths against the buffer, this test fails; flip it to `panicked + killed == 0`.
+/// REGRESSION TEST. Fuzzing found that a flipped bit in page data made the reader panic (an RLE slice out of range), ask for an
+/// impossible capacity ("capacity overflow") or allocate until the process was killed, because the reader trusted every length
+/// it read. Lengths are now checked against the buffer and counts are capped, so a flip may be rejected or read as different
+/// data (the format has no page checksums) but never crashes the process.
 #[test]
-fn flips_in_the_page_data_can_crash_the_reader_today() {
+fn flips_in_the_page_data_never_crash_the_reader() {
     let (footer_start, _, _) = regions();
-    let t = campaign(4, footer_start, 3000);
+    let t = campaign(4, footer_start, 4000);
     println!("page data flips: {t:?}");
+    assert_eq!(t.panicked + t.killed, 0, "{t:?}");
     assert!(t.rejected > 500, "most flips should be rejected cleanly: {t:?}");
     assert!(t.accepted > 0, "no page checksums: some flips are read as different data without any error: {t:?}");
-    assert!(t.panicked + t.killed > 0, "no flip crashed the reader: has the decoder been hardened? Then assert it never does. {t:?}");
 }
 
 /// The footer is the part of the file an attacker changes first, since one flipped byte redirects every read.
 #[test]
-fn flips_in_the_footer_can_crash_the_reader_today() {
+fn flips_in_the_footer_never_crash_the_reader() {
     let (start, end, _) = regions();
-    let t = campaign(start, end, 3000);
+    let t = campaign(start, end, 4000);
     println!("footer flips: {t:?}");
+    assert_eq!(t.panicked + t.killed, 0, "{t:?}");
     assert!(t.rejected > 1000, "{t:?}");
-    assert!(t.panicked + t.killed > 0, "no footer flip crashed the reader: hardened? Then assert it never does. {t:?}");
+}
+
+/// A footer made of structures nested a thousand deep must be rejected, not recurse until the stack overflows (an abort).
+#[test]
+fn deeply_nested_footer_is_rejected_not_a_stack_overflow() {
+    let mut footer = vec![];
+    for _ in 0..5000 {
+        footer.push(0x1C); // field 1, type struct
+    }
+    let mut file = b"PAR1".to_vec();
+    file.extend(&footer);
+    file.extend((footer.len() as u32).to_le_bytes());
+    file.extend(b"PAR1");
+    let r = std::thread::Builder::new().stack_size(256 * 1024).spawn(move || ParquetFile::open(&file).map(|_| ())).unwrap().join();
+    assert!(matches!(r, Ok(Err(_))), "{r:?}");
 }
 
 #[test]

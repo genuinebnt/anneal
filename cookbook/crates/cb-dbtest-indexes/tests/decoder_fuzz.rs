@@ -67,21 +67,49 @@ fn flips_in_the_checksummed_meta_pages_never_panic() {
     println!("meta flips: {rejected} of 1000 files rejected outright (the rest opened the older or the same version)");
 }
 
-/// CHARACTERIZATION TEST. Fuzzing found this: tree pages carry no checksum, so a flipped child pointer is followed to a page
-/// that does not exist and `Disk::read` indexes out of bounds. A characterization test pins down what the code does TODAY,
-/// bug included, so that fixing it is a visible, deliberate change: when `Db::open`/`get` return errors instead, this
-/// test fails, and you flip the assertion to "never panics".
+/// REGRESSION TEST for a bug this fuzzer found: tree pages used to carry no checksum, so a flipped child pointer was
+/// followed to a page that does not exist and the read panicked (about 41 of 2000 flips). Tree and freelist pages are now
+/// sealed with a checksum and `Db::open` verifies every reachable page, so damage is an error, never a panic. Every
+/// single-bit flip in a tree page must also be DETECTED: either open fails, or the flip hit a page nothing reaches.
 #[test]
-fn flips_in_unchecksummed_tree_pages_can_panic_today() {
+fn flips_in_tree_pages_never_panic_and_are_detected() {
     let base = valid_db().disk.clone();
     let mut r = Rng::new(3);
-    let mut panics = 0;
-    for _ in 0..2000 {
+    let (mut rejected, mut accepted) = (0, 0);
+    for trial in 0..4000 {
         let disk = flipped(&base, &mut r, 2..base.pages.len());
-        if catch_unwind(AssertUnwindSafe(|| exercise(disk))).is_err() {
-            panics += 1;
+        match catch_unwind(AssertUnwindSafe(|| exercise(disk))) {
+            Ok(true) => accepted += 1,
+            Ok(false) => rejected += 1,
+            Err(_) => panic!("trial {trial}: panic on a flipped tree page"),
         }
     }
-    println!("{panics} of 2000 tree-page flips panicked");
-    assert!(panics > 0, "no panic found: has the decoder been hardened? Then turn this into a no-panic test.");
+    println!("tree-page flips: {rejected} rejected, {accepted} accepted (pages no version reaches)");
+    assert!(rejected > 1000, "the checksum should reject most flips, got {rejected}");
+}
+
+#[test]
+fn every_single_bit_flip_in_a_reachable_page_is_rejected() {
+    let db = valid_db();
+    let st = db.stats();
+    let base = db.disk.clone();
+    let mut fully_detected = 0;
+    for no in 2..base.pages.len() {
+        let mut opened = 0;
+        for bit in 0..256 * 8 {
+            let mut disk = cow_btree::disk::Disk::new();
+            for (n, p) in base.pages.iter().enumerate() {
+                disk.write(n, *p);
+            }
+            disk.pages[no][bit / 8] ^= 1 << (bit % 8);
+            match catch_unwind(AssertUnwindSafe(|| exercise(disk))) {
+                Ok(accepted) => opened += accepted as usize,
+                Err(_) => panic!("panic: page {no} bit {bit}"),
+            }
+        }
+        // a page is either live (every flip is caught, padding bytes included) or dead (no version reaches it: none is)
+        assert!(opened == 0 || opened == 256 * 8, "page {no}: {opened} of 2048 flips went unnoticed");
+        fully_detected += (opened == 0) as usize;
+    }
+    assert_eq!(fully_detected, st.tree_pages + st.chain_pages, "live pages are exactly those whose every flip is caught");
 }
