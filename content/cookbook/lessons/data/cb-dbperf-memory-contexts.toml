@@ -1,0 +1,96 @@
+title = "Memory contexts and allocation cost"
+module = "Databases"
+module_order = 8
+chapter = "Performance engineering for databases"
+chapter_order = 11
+order = 554
+kind = "lesson"
+level = "advanced"
+code = ["crates/cb-dbperf-memory-contexts/src/lib.rs", "crates/cb-dbperf-memory-contexts/src/main.rs", "crates/cb-dbperf-memory-contexts/README.md", "crates/cb-dbperf-memory-contexts/Cargo.toml", "crates/cb-dbperf-memory-contexts/src/arena.rs", "crates/cb-dbperf-memory-contexts/src/layouts.rs", "crates/cb-dbperf-memory-contexts/src/result.rs"]
+lede = "What a million allocations cost, where an arena helps and where it does not, why large scratch buffers should be reused, and the clone a result path does not need."
+summary = """
+A box per string made two million allocations; a packed buffer made two. An arena removed the per-object free but did not speed up the build. Large scratch buffers should be reused. Freeing on another thread cost 17 times more. Serializing borrowed rows was 10 times faster than cloning.
+"""
+
+[[sections]]
+heading = "What is a memory context?"
+body = """
+A query allocates many small objects that all die together when it ends. PostgreSQL gives each query a memory context and frees the whole context at once. An arena is the same idea: allocate by bumping a pointer, free everything with one reset.
+
+The crate has a chunked arena with handles in place of references, so it is safe code and chunks never move. It also has two other layouts, a box per string and one packed buffer with end offsets, so the cost is compared on the same data.
+
+A counting allocator is installed in the tests, so allocation counts are exact and asserted. Timings moved 10 to 40 percent between runs.
+"""
+
+[[sections]]
+heading = "Is an arena faster than a box per string?"
+body = """
+Two million strings of 8 to 64 bytes, in nanoseconds per string:
+
+| Layout | Build | Drop | Allocations |
+| --- | --- | --- | --- |
+| Box each | 46.8 | 10.1 | 2,000,001 |
+| Arena | 44.9 | 0.0 | 76 |
+| Packed | 23.2 | 0.8 | 2 |
+
+The arena did not speed up the build. It paid at the other end: 76 allocations instead of 2 million, and no per-object free. The packed layout was twice as fast to build.
+
+The arena does more work per string than the packed layout: a chunk check and a 12-byte handle pushed to a list that is not pre-sized. glibc's fast path for small allocations is already cheap. That extra cost was not isolated.
+"""
+
+[[sections]]
+heading = "Should scratch buffers be reused?"
+body = """
+An operator needs a zeroed scratch buffer per batch and touches every page. Fresh buffers against one reused and cleared, in microseconds:
+
+| Size | Fresh | Reused |
+| --- | --- | --- |
+| 64 KiB | 1.2 | 1.2 |
+| 1 MiB | 17.8 | 17.6 |
+| 16 MiB | 790 | 730 |
+| 64 MiB | 16,782 | 6,471 |
+
+Up to 1 MiB the two were equal, because malloc hands the same freed memory back. At 64 MiB the fresh buffer was 2.6 times slower. The likely cause is that the allocator returns a large block to the kernel, so the next one faults in every page again. That was not confirmed with a page-fault count.
+
+Large per-batch scratch should be allocated once and kept.
+"""
+
+[[sections]]
+heading = "What does freeing on another thread cost?"
+body = """
+A pipeline often allocates in one stage and drops in another. Four million 64-byte boxes:
+
+| Where it is freed | Nanoseconds per box |
+| --- | --- |
+| The allocating thread | 11.5 |
+| Another thread | 192.3 |
+
+Cross-thread frees were 17 times slower. The figure includes a channel hand-off, so not all of it is the free. The likely cause is that glibc keeps a per-thread arena, and a free on another thread must take that arena's lock. It was not isolated.
+
+A consumer that drops what its upstream allocated is where this shows. Returning memory through a queue to the thread that owns it, or reusing batches, avoids it.
+"""
+
+[[sections]]
+heading = "Does the result path need a copy?"
+body = """
+One million rows leave the engine as a wire format. The first path clones each row into an owned value and then serializes. The second serializes straight from the borrowed rows into a buffer the caller reuses.
+
+| Path | ns per row | Allocations |
+| --- | --- | --- |
+| Clone, then serialize | 108.1 | 1,000,024 |
+| Serialize borrowed | 10.6 | 0 |
+
+Both write identical bytes, which a parser checks. The borrowed path was 10 times faster and allocated nothing. An API that returns owned rows costs a clone per row that the wire format never needed.
+
+The four workbench queries made 36, 7, 7 and 4 allocations, so allocation count is not what separates them. Their time comes from layout and access.
+"""
+
+[[sources]]
+title = "PostgreSQL source: src/backend/utils/mmgr (memory contexts)"
+url = "https://github.com/postgres/postgres/tree/master/src/backend/utils/mmgr"
+note = "Read in a sparse clone for the plan: AllocSet, per-query contexts and reset. The page does not reproduce its code."
+
+[[sources]]
+title = "glibc malloc internals: arenas and tcache"
+url = "https://sourceware.org/glibc/wiki/MallocInternals"
+note = "Found by search; not opened from the environment that wrote this page. Per-thread arenas and the mmap threshold behind the large-buffer result."
