@@ -1,0 +1,128 @@
+id = "boss1"
+version = 1
+kind = "boss"
+run = """
+Night shift is a text game with three rooms: a badge reader, a safe and a dark hall. Get through all three in one run and it prints a code. Enter that code here.
+
+The program is stripped, so it has no function names, and you get no source. Every system has the same rooms and the same code, so pick the one you like working on.
+
+The code is worked out from what you type. If you patch a check out, the program carries on but prints nonsense.
+
+**Linux or WSL**
+
+```console
+$ unzip boss1-linux-x64.zip && cd boss1
+$ chmod +x nightshift && ./nightshift
+```
+
+**Windows**
+
+Unzip it and run `nightshift.exe` in a terminal, not by double-clicking, or the window closes before you can read it. The file is new and unsigned, so SmartScreen or Defender may ask about it.
+
+**Mac**
+
+Use the `macos-arm64` file on Apple silicon and `macos-x64` on Intel. macOS blocks downloaded programs that aren't from a registered developer, so clear the download mark first:
+
+```console
+$ cd boss1
+$ xattr -d com.apple.quarantine nightshift
+$ chmod +x nightshift && ./nightshift
+```
+"""
+
+[[hints]]
+text = """
+The three rooms are three functions, and `main` calls them in the order you meet them. Find `main` from a message you can see on screen: look up "The reader blinks red." in the strings, then see which code uses it. Give the three functions names of your own before you read any of them closely.
+"""
+
+[[hints]]
+text = """
+- **Badge:** the function goes through your text one letter at a time and does one of four things to each, depending on its position. Then it compares with eight stored bytes. You can undo all four.
+- **Safe:** the number is new on every run, so you won't find it in the file. Stop the program after it has picked the number and before it asks you.
+- **Hall:** four letters move you. Every step is checked against eight bytes, and a byte has eight bits.
+"""
+
+[[hints]]
+text = """
+- **Badge:** positions 0 and 4 are XORed with `0x21`, 1 and 5 have 7 added, 2 and 6 have every bit flipped, and 3 and 7 have 5 taken away. Run that backwards on the stored bytes.
+- **Safe:** break on `time`. Soon after it returns, the program keeps the remainder of a division by 10,000,000. That remainder is the number. The next instruction hides it with an XOR, so read the register before that one runs.
+- **Hall:** print the eight bytes in binary, one under the other. A 1 is a wall. Walk from the top left to the bottom right in exactly 16 steps, using `u`, `d`, `l` and `r`.
+"""
+
+[[downloads]]
+file = "boss1-linux-x64.zip"
+build = "C"
+os = "linux"
+arch = "x64"
+format = "ELF"
+bytes = 3240
+sha256 = "6ef885eea1ef71bf944c62aceac3eeb4566ca3dbcc0696c22a2c2a5debc44bf4"
+tested = "run"
+
+[[downloads]]
+file = "boss1-linux-x86.zip"
+build = "C"
+os = "linux"
+arch = "x86"
+format = "ELF"
+bytes = 3367
+sha256 = "b83ea63b66875c2d4a194717c46c0a031c619007df40baf1692244285dff5c5d"
+tested = "run"
+
+[[downloads]]
+file = "boss1-linux-arm64.zip"
+build = "C"
+os = "linux"
+arch = "arm64"
+format = "ELF"
+bytes = 3437
+sha256 = "f67f424bc9d81e5f630f492b4ca701a555919d40c2b0c01a9a36eb0c41ff21ea"
+tested = "emulated"
+
+[[downloads]]
+file = "boss1-windows-x64.zip"
+build = "C"
+os = "windows"
+arch = "x64"
+format = "PE"
+bytes = 21068
+sha256 = "1e3ec89ba0b677f85eb6e751ecc8d9648431171b6c774ada8f8efe2d88d4ed1e"
+tested = "emulated"
+
+[[downloads]]
+file = "boss1-windows-x86.zip"
+build = "C"
+os = "windows"
+arch = "x86"
+format = "PE"
+bytes = 22712
+sha256 = "85ddbea9105cfb4a36b5649bd28d5eb95d85bb9fa85c36d12433a510d18a4188"
+tested = "emulated"
+
+[[downloads]]
+file = "boss1-macos-arm64.zip"
+build = "C"
+os = "macos"
+arch = "arm64"
+format = "Mach-O"
+bytes = 2835
+sha256 = "7609f48eb7e16d9087a6bf5e499aa6a19434c5357ec97a2d563721ad2a34cb3a"
+tested = "emulated"
+
+[[downloads]]
+file = "boss1-macos-x64.zip"
+build = "C"
+os = "macos"
+arch = "x64"
+format = "Mach-O"
+bytes = 2287
+sha256 = "84fcd96762eae7d4237da5fed941abb5a91811a5a567d1979457df4005ef54a6"
+tested = "emulated"
+
+[[answers]]
+id = "code"
+prompt = "The code the program prints at the end"
+example = "WORD-WORD-WORD"
+case_sensitive = false
+salt = "boss1-code"
+sha256 = ["efbaae532fcbcfac049027a6de7fd7f121896123c536511e02a8b00a782e1e6a"]

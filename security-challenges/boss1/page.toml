@@ -1,0 +1,50 @@
+id = "boss1"
+version = 1
+kind = "boss"
+run = """
+Night shift is a text game with three rooms: a badge reader, a safe and a dark hall. Get through all three in one run and it prints a code. Enter that code here.
+
+The program is stripped, so it has no function names, and you get no source. Every system has the same rooms and the same code, so pick the one you like working on.
+
+The code is worked out from what you type. If you patch a check out, the program carries on but prints nonsense.
+
+**Linux or WSL**
+
+```console
+$ unzip boss1-linux-x64.zip && cd boss1
+$ chmod +x nightshift && ./nightshift
+```
+
+**Windows**
+
+Unzip it and run `nightshift.exe` in a terminal, not by double-clicking, or the window closes before you can read it. The file is new and unsigned, so SmartScreen or Defender may ask about it.
+
+**Mac**
+
+Use the `macos-arm64` file on Apple silicon and `macos-x64` on Intel. macOS blocks downloaded programs that aren't from a registered developer, so clear the download mark first:
+
+```console
+$ cd boss1
+$ xattr -d com.apple.quarantine nightshift
+$ chmod +x nightshift && ./nightshift
+```
+"""
+
+[[hints]]
+text = """
+The three rooms are three functions, and `main` calls them in the order you meet them. Find `main` from a message you can see on screen: look up "The reader blinks red." in the strings, then see which code uses it. Give the three functions names of your own before you read any of them closely.
+"""
+
+[[hints]]
+text = """
+- **Badge:** the function goes through your text one letter at a time and does one of four things to each, depending on its position. Then it compares with eight stored bytes. You can undo all four.
+- **Safe:** the number is new on every run, so you won't find it in the file. Stop the program after it has picked the number and before it asks you.
+- **Hall:** four letters move you. Every step is checked against eight bytes, and a byte has eight bits.
+"""
+
+[[hints]]
+text = """
+- **Badge:** positions 0 and 4 are XORed with `0x21`, 1 and 5 have 7 added, 2 and 6 have every bit flipped, and 3 and 7 have 5 taken away. Run that backwards on the stored bytes.
+- **Safe:** break on `time`. Soon after it returns, the program keeps the remainder of a division by 10,000,000. That remainder is the number. The next instruction hides it with an XOR, so read the register before that one runs.
+- **Hall:** print the eight bytes in binary, one under the other. A 1 is a wall. Walk from the top left to the bottom right in exactly 16 steps, using `u`, `d`, `l` and `r`.
+"""
