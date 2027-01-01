@@ -1,0 +1,64 @@
+// What several Security pages use beside the small parts in security/bits.tsx.
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { tone, type Model } from "../../security/model";
+
+/** Long topic names drop their second half where the row is tight. */
+const split = (name: string): [string, string] => (name.length > 14 && name.includes(" and ") ? [name.slice(0, name.indexOf(" and ")), name.slice(name.indexOf(" and "))] : [name, ""]);
+
+/** One chip for each topic, in the order of its digit. The chosen one stays in sight on a phone, where the row scrolls. */
+export function Topics({ m, value, onChange }: { m: Model; value: number | undefined; onChange: (t: number | undefined) => void }) {
+    const row = useRef<HTMLDivElement>(null);
+    useLayoutEffect(() => {
+        const r = row.current!;
+        const a = r.querySelector<HTMLElement>("[aria-pressed=true]");
+        if (!a) return;
+        const x = a.offsetLeft - r.offsetLeft;
+        if (x < r.scrollLeft + 12 || x + a.offsetWidth > r.scrollLeft + r.clientWidth - 48) r.scrollLeft = x - (r.clientWidth - a.offsetWidth) / 2;
+    }, [value]);
+    return (
+        <div className="hx-topics" role="group" aria-label="Show one topic" ref={row}>
+            {m.topics.map((t, i) => {
+                const [a, b] = split(t);
+                return (
+                    <button key={t} type="button" className="hx-tp" style={tone(i)} aria-pressed={value === i} aria-label={t} onClick={() => onChange(value === i ? undefined : i)}>
+                        <b>{i.toString(16).toUpperCase()}</b>
+                        <span>{a}{b && <span>{b}</span>}</span>
+                    </button>
+                );
+            })}
+        </div>
+    );
+}
+
+/** The index of the last of `elements()` that has scrolled past the top, following the scroll. `hold(i)` keeps one marked that was
+ *  chosen by hand, until the reader scrolls themselves. */
+export function useSpy(elements: () => HTMLElement[], room: number, deps: unknown[]): [number, (i: number) => void] {
+    const [at, setAt] = useState(0);
+    const held = useRef<number | null>(null);
+    useEffect(() => {
+        let frame = 0;
+        const look = () => {
+            frame = 0;
+            if (held.current !== null) return setAt(held.current);
+            const line = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr-h")) || 0) + room;
+            let k = 0;
+            elements().forEach((e, i) => e.getBoundingClientRect().top < line && (k = i));
+            setAt(k);
+        };
+        const soon = () => (frame ||= requestAnimationFrame(look));
+        const free = (e: Event) => {
+            if (!(e instanceof KeyboardEvent) || /^(Arrow|Page|Home|End)/.test(e.key)) held.current = null;
+        };
+        look();
+        addEventListener("scroll", soon, { passive: true });
+        const kinds = ["wheel", "touchmove", "keydown"];
+        kinds.forEach((k) => addEventListener(k, free, { passive: true }));
+        return () => {
+            cancelAnimationFrame(frame);
+            removeEventListener("scroll", soon);
+            kinds.forEach((k) => removeEventListener(k, free));
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, deps);
+    return [at, (i) => ((held.current = i), setAt(i))];
+}

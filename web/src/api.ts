@@ -1,5 +1,6 @@
 import { markDown, markUp, markUpdating } from "./connection";
 import type { PlanFile } from "./plan";
+import type { Compiler, Recorded } from "./security/bench/compare";
 // Types mirror crates/api/src/views.rs and crates/runner/src/result.rs.
 
 export type Band = "easy" | "medium" | "hard";
@@ -1115,7 +1116,46 @@ export interface VimStats {
     keys: (VimKeyStat & { stage: number | null; due: string | null })[];
 }
 
+// ---- Security (crates/api/src/security.rs, content/security; docs/SECURITY.md) ----
+export type SecPriority = "must" | "practice" | "optional";
+export type SecGroupKind = "level" | "track" | "library" | "contest";
+/** One challenge as the lists and the map show it. Text may hold `code` marks. */
+export interface SecStep {
+    id: string; title: string; new: string; topic: number; subtopic: string; difficulty: number; estimated: boolean; priority: SecPriority;
+    relevance: "core" | "support" | "separate" | null; platform: string; format: string | null; kind: string; own: boolean; lessons: string[];
+}
+export interface SecGroup { id: string; kind: SecGroupKind; number: number | null; name: string; summary: string; read: string; extra: string; steps: SecStep[] }
+export interface SecLessonRow { id: string; title: string; summary: string; topic: string; minutes: number; next: string[] }
+export interface SecLesson extends Omit<SecLessonRow, "minutes"> { html: string }
+export interface SecRoute { title: string; summary: string; note: string | null; stages: { title: string; text: string; items: string[]; links: [string, string][] }[] }
+export interface SecCheck { before: number; name: string; test: string; redo: string; back: string; steps: string[] }
+export interface SecOverview {
+    topics: string[]; groups: SecGroup[]; lessons: SecLessonRow[]; routes: Record<string, SecRoute>;
+    path: { checks: SecCheck[]; levels: { number: number; skip: string; opens: string[] }[] };
+    progress: { solved: Record<string, string>; read: string[]; passed: number[] };
+}
+/** A challenge's own page. The long fields hold the short HTML of `security/html.tsx`. */
+export interface SecStepFull extends SecStep {
+    links: [string, string][]; password: string | null; tasks: string[]; done_when: string | null; hint: string | null; alternative: string | null;
+    gap: string | null; rest: string[]; lectures: [string, string, string][];
+}
+export interface SecStepState { solved_at: string | null; tasks: boolean[]; note: string }
+/** The compiler bench: recorded builds, the compilers Compiler Explorer has, and whether this server may ask it for a build. */
+export interface SecBench { recorded: Recorded; compilers: Compiler[]; live: boolean }
+/** A live build: each line of assembly with the line of C it came from, or what the compiler said when it failed. */
+export interface SecListing { ok: boolean; lines: string[]; from: number[]; messages: string }
+export interface SecStepView { group: string; step: SecStepFull; snippet: string | null; state: SecStepState }
+
 export const api = {
+    security: () => request<SecOverview>("GET", "/security"),
+    securityCount: () => request<{ done: number; total: number }>("GET", "/security/count"),
+    securityStep: (id: string) => request<SecStepView>("GET", `/security/steps/${encodeURIComponent(id)}`),
+    saveSecurityStep: (id: string, b: { solved?: boolean; tasks?: boolean[]; note?: string }) => request<SecStepState>("PUT", `/security/steps/${encodeURIComponent(id)}`, b),
+    securityLesson: (id: string) => request<SecLesson>("GET", `/security/lessons/${encodeURIComponent(id)}`),
+    saveSecurityLesson: (id: string, read: boolean) => request<{ read: boolean }>("PUT", `/security/lessons/${encodeURIComponent(id)}`, { read }),
+    securityBench: () => request<SecBench>("GET", "/security/bench"),
+    securityCompile: (b: { compiler: string; flags: string; source: string }) => request<SecListing>("POST", "/security/compile", b),
+    saveSecurityCheck: (level: number, passed: boolean) => request<{ passed: boolean }>("PUT", `/security/checks/${level}`, { passed }),
     vim: () => request<VimOverview>("GET", "/vim"),
     vimLesson: (id: string) => request<VimLessonView>("GET", `/vim/lessons/${id.split("/").map(encodeURIComponent).join("/")}`),
     vimRep: (r: VimRepResult) => request<{ id: number; par: number; ghost_ms: number; stars: number | null }>("POST", "/vim/reps", r),

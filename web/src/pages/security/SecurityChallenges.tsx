@@ -1,0 +1,156 @@
+// Every challenge in one list, with a search and filters. They live in the address, so a reload, Back and a bookmark bring the same list.
+import { useNavigate, useSearch } from "@tanstack/react-router";
+import { useDeferredValue, useEffect, useRef, useState } from "react";
+import type { SecPriority } from "../../api";
+import { toast } from "../../components/toasts";
+import { Page, StepRow, Waiting } from "../../security/bits";
+import { useSecurity } from "../../security/data";
+import { Chevron, Small } from "../../security/icons";
+import { DIFFICULTY, FROM, PLATFORM, PRIORITY, count, find, readSearch, tone, type Filters, type From, type Model } from "../../security/model";
+import { TrailContext, useFollow } from "../../security/trail";
+import { Topics } from "./shared";
+
+const PAGE = 40;
+
+export function SecurityChallenges() {
+    const { model: m, failed, retry } = useSecurity();
+    return <Page title="Challenges">{m ? <List m={m} /> : <Waiting failed={failed} retry={retry} />}</Page>;
+}
+
+const address = (f: Filters) => {
+    const q = new URLSearchParams(Object.entries(f).map(([k, v]) => [k, String(v)]));
+    return `/security/challenges${q.size ? `?${q}` : ""}`;
+};
+/** How many rows were shown, by address, so Back finds the row it left. */
+const shown = new Map<string, number>();
+
+function List({ m }: { m: Model }) {
+    const f = useSearch({ strict: false }) as Filters;
+    const navigate = useNavigate();
+    const follow = useFollow();
+    const box = useRef<HTMLInputElement>(null);
+    const [text, setText] = useState(f.q ?? "");
+    const [panel, setPanel] = useState(false);
+    /** Rows just ticked stay put until the filters change. */
+    const [keep, setKeep] = useState<ReadonlySet<string>>(new Set());
+    const here = address(f);
+    const [n, setN] = useState(() => shown.get(here) ?? PAGE);
+
+    const set = (change: Partial<Filters>) => {
+        const next = Object.fromEntries(Object.entries({ ...f, ...change }).filter(([, v]) => v !== undefined && v !== "")) as Filters;
+        setKeep(new Set());
+        setN(PAGE);
+        void navigate({ to: "/security/challenges", search: next, replace: true, resetScroll: false });
+    };
+    // a search from elsewhere (a link, Back) fills the box; what is typed here goes to the address as it is typed
+    useEffect(() => {
+        if ((f.q ?? "") !== text.trim()) setText(f.q ?? "");
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [f.q]);
+    const live = useDeferredValue(f);
+    const found = find(m, live, keep);
+    const fits = live.state ? found.filter((s) => (live.state === "done") === m.solved.has(s.id)).length : found.length;
+    const search = readSearch(m, live.q);
+    // what a code means is said unless the search was clearly for a name
+    const codes = found[0]?.hay[0].includes(search.text) && search.text.length > 2 ? [] : search.codes;
+
+    const more = () => {
+        shown.set(here, n + PAGE);
+        setN(n + PAGE);
+        requestAnimationFrame(() => document.querySelectorAll<HTMLElement>("#res .hx-st a")[n]?.focus({ preventScroll: true }));
+    };
+    const any = () => {
+        const open = found.filter((s) => !m.solved.has(s.id));
+        const from = open.length ? open : found;
+        if (!open.length) toast("in", "You have solved all of these", "So here is one to do again.");
+        const s = from[Math.floor(Math.random() * from.length)]!;
+        follow(s.id);
+        void navigate({ to: "/security/c/$id", params: { id: s.id } });
+    };
+    const clear = () => {
+        setText("");
+        setKeep(new Set());
+        setN(PAGE);
+        void navigate({ to: "/security/challenges", search: {}, replace: true, resetScroll: false });
+        box.current?.focus({ preventScroll: true });
+    };
+    const drop = (change: Partial<Filters>) => {
+        set(change);
+        requestAnimationFrame(() => (document.querySelector<HTMLElement>(".hx-rm") ?? box.current)?.focus({ preventScroll: true }));
+    };
+    const on: [string, Partial<Filters>][] = [
+        ...[...(f.diff ?? "")].map((d): [string, Partial<Filters>] => [DIFFICULTY[Number(d)]!, { diff: f.diff!.replace(d, "") }]),
+        ...(f.priority ? [[PRIORITY[f.priority], { priority: undefined }] as [string, Partial<Filters>]] : []),
+        ...(f.platform ? [[PLATFORM[f.platform]!, { platform: undefined }] as [string, Partial<Filters>]] : []),
+        ...(f.from ? [[FROM[f.from], { from: undefined }] as [string, Partial<Filters>]] : []),
+        ...(f.state ? [[STATE[f.state], { state: undefined }] as [string, Partial<Filters>]] : []),
+        ...(f.topic !== undefined && m.topics[f.topic] ? [[m.topics[f.topic]!, { topic: undefined }] as [string, Partial<Filters>]] : []),
+        ...(f.q?.trim() ? [[`“${f.q.trim()}”`, { q: undefined }] as [string, Partial<Filters>]] : []),
+    ];
+    const inPanel = on.length - (f.topic !== undefined ? 1 : 0) - (f.q?.trim() ? 1 : 0);
+    return (
+        <TrailContext value={{ to: here, label: `${count(fits)} result${fits === 1 ? "" : "s"}`, within: " in your results", ids: found.map((s) => s.id) }}>
+            <div className="hx-top">
+                <h1 className="hx-h1 sm">Challenges</h1>
+                <div className="hx-find">
+                    <input ref={box} type="search" enterKeyHint="search" autoComplete="off" placeholder="Try 63, keygen or level 3" aria-label="Search challenges" value={text} onChange={(e) => (setText(e.target.value), set({ q: e.target.value.trim() || undefined }))} />
+                    <button type="button" className="hx-btn sec hx-ft" aria-expanded={panel} aria-controls="filters" onClick={() => setPanel(!panel)}>Filters<b>{inPanel || ""}</b></button>
+                </div>
+                <div className={`hx-fp${panel ? " on" : ""}`} id="filters">
+                    <div className="hx-lab">
+                        <span>Difficulty<small>, 1 easy to 5 hard</small></span>
+                        <div className="hx-segm" role="group" aria-label="Difficulty">
+                            {[1, 2, 3, 4, 5].map((d) => {
+                                const picked = !!f.diff?.includes(String(d));
+                                return <button key={d} type="button" aria-pressed={picked} aria-label={`${d}, ${DIFFICULTY[d]}`} title={DIFFICULTY[d]} onClick={() => set({ diff: picked ? f.diff!.replace(String(d), "") : [...(f.diff ?? ""), d].sort().join("") })}>{d}</button>;
+                            })}
+                        </div>
+                    </div>
+                    <Pick name="Priority" any="Any priority" value={f.priority} of={Object.entries(PRIORITY)} onChange={(v) => set({ priority: v as SecPriority })} />
+                    <Pick name="Platform" any="All platforms" value={f.platform} of={Object.entries(PLATFORM).filter(([k]) => m.steps.some((s) => s.platform === k))} onChange={(v) => set({ platform: v })} />
+                    <Pick name="From" any="Anywhere" value={f.from} of={Object.entries(FROM).filter(([k]) => k !== "more" || f.from === "more")} onChange={(v) => set({ from: v as From })} />
+                    <Pick name="Progress" any="Solved or not" value={f.state} of={Object.entries(STATE)} onChange={(v) => set({ state: v as Filters["state"] })} />
+                    <Pick name="Order" any={f.q?.trim() ? "Best match first" : "As in the guide"} value={f.sort} of={[["easy", "Easiest first"], ["hard", "Hardest first"]]} onChange={(v) => set({ sort: v as Filters["sort"] })} />
+                </div>
+                <Topics m={m} value={f.topic} onChange={(topic) => set({ topic })} />
+                <div id="res">
+                    <div className="hx-row hx-rh">
+                        <strong role="status">{count(fits)} challenge{fits === 1 ? "" : "s"}</strong>
+                        {on.map(([name, change]) => <button key={name} type="button" className="hx-rm" aria-label={`Remove ${name}`} onClick={() => drop(change)}>{name}<Small /></button>)}
+                        {on.length > 0 && <button type="button" className="hx-lk" onClick={clear}>Clear all</button>}
+                        {found.length > 1 && <button type="button" id="rnd" className="hx-btn sec" onClick={any}>Pick one for me</button>}
+                    </div>
+                    {codes.map((c) => (
+                        <p key={c} className="hx-code1" style={tone(parseInt(c[0]!, 16))}><b>{c}</b>means {m.topics[parseInt(c[0]!, 16)]}{c[1] && `, ${DIFFICULTY[Number(c[1])]!.toLowerCase()}`}</p>
+                    ))}
+                    {found.length ? (
+                        <ol className="hx-steps">{found.slice(0, n).map((s) => <StepRow key={s.id} m={m} s={s} where onTick={() => f.state && setKeep(new Set([...keep, s.id]))} />)}</ol>
+                    ) : <p className="hx-empty">Nothing matches all of that. Remove a filter above, or search for something wider.</p>}
+                    {found.length > n && (
+                        <>
+                            <button type="button" className="hx-btn sec" style={{ marginTop: 14 }} onClick={more}>Show {PAGE} more</button>
+                            <span className="hx-dim" style={{ marginLeft: 14, fontSize: 14 }}>{n} of {count(found.length)}</span>
+                        </>
+                    )}
+                </div>
+            </div>
+        </TrailContext>
+    );
+}
+
+const STATE = { todo: "Not solved", done: "Solved" };
+
+function Pick({ name, any, value, of, onChange }: { name: string; any: string; value: string | undefined; of: [string, string][]; onChange: (v: string | undefined) => void }) {
+    return (
+        <label>
+            {name}
+            <span className="hx-sel">
+                <select value={value ?? ""} onChange={(e) => onChange(e.target.value || undefined)}>
+                    <option value="">{any}</option>
+                    {of.map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                </select>
+                <Chevron />
+            </span>
+        </label>
+    );
+}

@@ -1,0 +1,419 @@
+// The map: every challenge is one byte. The path and the tracks are bytes to walk through; the libraries and contests, over a thousand
+// of them, are packed squares, one strip for each topic.
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { getPref, setPref } from "../../prefs";
+import { Actions, Page, StepLink, Waiting, byteClass } from "../../security/bits";
+import { useSecurity } from "../../security/data";
+import { Digits } from "../../security/digits";
+import { Txt } from "../../security/html";
+import { Book, Close, Left, Right, TickMark } from "../../security/icons";
+import { DIFFICULTY, PRIORITY, byteOf, capital, count, done, facts, label, listed, nextUp, ofKind, tone, tonight, type Group, type Model, type Step } from "../../security/model";
+import { calm } from "../../security/morph";
+import { TrailContext } from "../../security/trail";
+import { Topics } from "./shared";
+
+/** The byte you left the map with, so Back finds it. */
+let last: string | null = null;
+/** The solved bytes light up one after the other the first time the map is opened. */
+let lit = false;
+const NAMES = "security.names";
+
+/** Steps with a gap (`null`) before each harder set. */
+type Strip = (Step | null)[];
+const gaps = (l: Step[]): Strip => l.flatMap((s, i) => (i && l[i - 1]!.difficulty !== s.difficulty ? [null, s] : [s]));
+
+interface Tip {
+    x: number;
+    y: number;
+    s: Step;
+}
+
+export function SecurityMap() {
+    const { model: m, failed, retry } = useSecurity();
+    return <Page title="Security">{m ? <Dump m={m} /> : <Waiting failed={failed} retry={retry} />}</Page>;
+}
+
+function Dump({ m }: { m: Model }) {
+    const { topic } = useSearch({ strict: false }) as { topic?: number };
+    const navigate = useNavigate();
+    const next = nextUp(m);
+    const [picked, setPicked] = useState(() => (last && m.step.has(last) ? last : (next ?? m.steps.find((x) => !m.solved.has(x.id)) ?? m.steps[0]!).id));
+    const [sheet, setSheet] = useState(false);
+    const [names, setNames] = useState(() => getPref(NAMES, false));
+    const [tip, setTip] = useState<Tip | null>(null);
+    const dump = useRef<HTMLDivElement>(null);
+    const s = m.step.get(picked) ?? m.steps[0]!;
+
+    const strips = useMemo(() => {
+        const rest = ofKind(m, "library", "contest").flatMap((g) => g.steps);
+        return m.topics.map((_, i) => gaps(rest.filter((x) => x.topic === i).sort((a, b) => a.difficulty - b.difficulty)));
+    }, [m.groups]); // eslint-disable-line react-hooks/exhaustive-deps
+    const path = ofKind(m, "level");
+    const tracks = ofKind(m, "track");
+    const shown = useCallback((x: Step) => topic === undefined || x.topic === topic, [topic]);
+    // the arrows follow the squares as they are drawn: the path, the tracks, then each topic's strip
+    const order = useMemo(() => [...[...path, ...tracks].flatMap((g) => g.steps), ...strips.flatMap((l) => l.filter((x) => x !== null))].filter(shown), [strips, shown]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    const pick = useCallback((id: string, bar = true) => {
+        last = id;
+        setPicked(id);
+        setSheet(bar);
+    }, []);
+    const byteEl = (id: string) => dump.current?.querySelector<HTMLElement>(`[data-b="${CSS.escape(id)}"]`);
+    const move = (by: number) => {
+        const at = order.indexOf(s);
+        const to = order[at < 0 ? 0 : (at + by + order.length) % order.length];
+        if (!to) return;
+        pick(to.id, sheet);
+        // keep it in sight, above the sheet on a phone
+        requestAnimationFrame(() => {
+            const el = byteEl(to.id);
+            const strip = dump.current?.querySelector<HTMLElement>(`[data-strip="${to.topic}"]`);
+            const top = el ? el.getBoundingClientRect().top : strip ? strip.getBoundingClientRect().top + Number(strip.dataset.y ?? 0) : null;
+            if (top === null) return;
+            const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr-h")) || 0;
+            const low = hdr + 30;
+            const high = innerHeight - (sheet ? 300 : 80);
+            if (top < low || top > high) scrollBy({ top: top - (low + high) / 2, behavior: calm() ? "instant" : "smooth" });
+        });
+    };
+    const shut = () => {
+        if (sheet) setSheet(false);
+        byteEl(s.id)?.focus({ preventScroll: true });
+    };
+    const keys = (e: KeyboardEvent<HTMLElement>) => {
+        if (e.key === "Escape" && (sheet || (e.target as Element).closest(".hx-insp"))) return shut();
+        const b = (e.target as Element).closest<HTMLElement>("[data-b]");
+        if (!b) return;
+        if (e.key === "Enter") {
+            // the challenge's own buttons are the next stop
+            e.preventDefault();
+            const phone = innerWidth <= 980;
+            pick(b.dataset.b!, phone);
+            requestAnimationFrame(() => document.querySelector<HTMLElement>(phone ? ".hx-sheet .hx-btn" : ".hx-insp .hx-btn")?.focus({ preventScroll: true }));
+            return;
+        }
+        const all = [...dump.current!.querySelectorAll<HTMLElement>("[data-b]")].filter((x) => x.offsetParent);
+        const at = all.indexOf(b);
+        let to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: all.length - 1 }[e.key];
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            const r = b.getBoundingClientRect();
+            const way = e.key === "ArrowDown" ? 1 : -1;
+            to = all
+                .map((x, n) => ({ n, r: x.getBoundingClientRect() }))
+                .filter((x) => (x.r.top - r.top) * way > 4)
+                .sort((x, y) => Math.abs(x.r.top - r.top) - Math.abs(y.r.top - r.top) || Math.abs(x.r.left - r.left) - Math.abs(y.r.left - r.left))[0]?.n;
+        }
+        const el = to === undefined ? undefined : all[to];
+        if (!el) return;
+        e.preventDefault();
+        pick(el.dataset.b!, false);
+        el.focus({ preventScroll: true });
+        el.scrollIntoView({ block: "nearest" });
+    };
+    const hover = (e: PointerEvent<HTMLElement>) => {
+        if (e.pointerType === "touch") return;
+        const b = names ? null : (e.target as Element).closest<HTMLElement>("[data-b]");
+        const x = b && m.step.get(b.dataset.b!);
+        if (!b || !x) return setTip(null);
+        const r = b.getBoundingClientRect();
+        if (tip?.s !== x) setTip({ x: r.left + r.width / 2, y: r.top + 4, s: x });
+    };
+    useEffect(() => {
+        if (!tip) return;
+        const away = () => setTip(null);
+        addEventListener("scroll", away, { passive: true });
+        return () => removeEventListener("scroll", away);
+    }, [tip]);
+    useEffect(() => {
+        if (lit) return;
+        lit = true;
+        if (calm()) return;
+        const on = [...(dump.current?.querySelectorAll(".hx-b.done[data-b]") ?? [])];
+        on.forEach((b, i) => b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: (i * 400) / on.length, fill: "backwards", easing: "ease-out" }));
+    }, []);
+
+    const choose = (t: number | undefined) => {
+        void navigate({ to: "/security", search: { topic: t }, replace: true, resetScroll: false });
+        setSheet(false);
+        if (t !== undefined && s.topic !== t) {
+            const first = m.steps.find((x) => x.topic === t && !m.solved.has(x.id));
+            if (first) pick(first.id, false);
+        }
+    };
+    const show = (on: boolean) => {
+        const top = dump.current!.getBoundingClientRect().top;
+        setNames(on);
+        setPref(NAMES, on);
+        requestAnimationFrame(() => dump.current && scrollBy({ top: dump.current.getBoundingClientRect().top - top, behavior: "instant" }));
+    };
+
+    let offset = 0;
+    const row = (g: Group) => {
+        const at = offset;
+        offset += g.steps.length;
+        return <Row key={g.id} m={m} g={g} offset={at} names={names} topic={topic} next={next?.id} picked={s.id} tab={byteIn(s, topic) ? s.id : order[0]?.id} />;
+    };
+    const level = path.map(row);
+    const track = tracks.map(row);
+    const has = (l: Group[]) => l.some((g) => g.steps.some(shown));
+    const more = strips.reduce((n, l, i) => n + (topic === undefined || topic === i ? l.filter(Boolean).length : 0), 0);
+    return (
+        <TrailContext value={{ to: topic === undefined ? "/security" : `/security?topic=${topic}`, label: "the map", within: " on the map", ids: order.map((x) => x.id) }}>
+            <div className="hx-top" onKeyDown={keys}>
+                <div className="hx-hero">
+                    <div>
+                        <h1 className="hx-h1 sm">Take software apart, byte by byte</h1>
+                        <p className="hx-sub">Every byte is one challenge. The first digit is its topic and the second is how hard it is. Solve one and it lights up.</p>
+                    </div>
+                    <Tonight m={m} />
+                </div>
+                <Topics m={m} value={topic} onChange={choose} />
+                <p className="hx-hm" role="status">{topic !== undefined && <HowMany m={m} topic={topic} onClear={() => choose(undefined)} />}</p>
+                <div className="hx-map">
+                    <div className={`hx-dump${names ? " nms" : ""}`} ref={dump} onPointerMove={hover} onPointerLeave={() => setTip(null)} onClick={(e) => {
+                        const b = (e.target as Element).closest<HTMLElement>("[data-b]");
+                        if (b) pick(b.dataset.b!);
+                    }}>
+                        <div className="hx-seg top">
+                            <div className="hx-key2">
+                                {(["done:solved", ":to do", "opt:optional", "next:next for you"] as const).map((k) => <span key={k}><i className={`hx-b ${k.split(":")[0]}`} style={tone(0)}>01</i>{k.split(":")[1]}</span>)}
+                            </div>
+                            <div className="hx-segm" role="group" aria-label="Show">
+                                <button type="button" aria-pressed={!names} onClick={() => show(false)}>Digits</button>
+                                <button type="button" aria-pressed={names} onClick={() => show(true)}>Names</button>
+                            </div>
+                        </div>
+                        {has(path) && <div className="hx-seg"><h2>The path</h2><small>eight levels, in order</small></div>}
+                        {!names && has(path) && (
+                            <div className="hx-ln hx-cols" aria-hidden="true"><i>offset</i><div>{[..."0123456789ABCDEF"].map((c) => <span key={c}>{c}</span>)}</div><span /></div>
+                        )}
+                        {level}
+                        {has(tracks) && <div className="hx-seg"><h2>Tracks</h2><small>beside the path, one subject each</small></div>}
+                        {track}
+                        {more > 0 && <div className="hx-seg"><h2>Libraries and contests</h2><small>{count(more)} more for practice. Easiest first, with a gap before each harder set</small></div>}
+                        {strips.map((l, i) => {
+                            const at = offset;
+                            offset += l.length;
+                            if (!l.length || !(topic === undefined || topic === i)) return null;
+                            return <StripRow key={i} m={m} topic={i} strip={l} offset={at} picked={s.topic === i ? s.id : null} onPick={pick} onTip={setTip} />;
+                        })}
+                    </div>
+                    <Inspector m={m} s={s} next={s === next} onMove={move} />
+                </div>
+            </div>
+            <Sheet m={m} s={s} open={sheet} onMove={move} onClose={shut} />
+            <ByteTip m={m} tip={tip} />
+        </TrailContext>
+    );
+}
+
+const byteIn = (s: Step, topic?: number) => (topic === undefined || s.topic === topic) && (s.group.kind === "level" || s.group.kind === "track");
+
+const Row = memo(function Row({ m, g, offset, names, topic, next, picked, tab }: { m: Model; g: Group; offset: number; names: boolean; topic: number | undefined; next: string | undefined; picked: string; tab: string | undefined }) {
+    const mine = topic === undefined ? g.steps : g.steps.filter((s) => s.topic === topic);
+    const shared = topic === undefined ? listed(m, g).length - g.steps.length : 0;
+    if (!mine.length) return null;
+    return (
+        <div className={`hx-ln${g.steps.length > 16 ? " wrap" : ""}`}>
+            <i>{offset.toString(16).padStart(8, "0")}</i>
+            <div>
+                {g.steps.map((s) => {
+                    const solved = m.solved.has(s.id);
+                    const cls = `${byteClass(s, solved)}${names ? " nm" : ""}${next === s.id ? " next" : ""}${picked === s.id ? " sel" : ""}${topic !== undefined && s.topic !== topic ? " off" : ""}`;
+                    return (
+                        <button key={s.id} type="button" className={cls} style={tone(s.topic)} data-b={s.id} tabIndex={tab === s.id ? 0 : -1} aria-label={label(m, s)}>
+                            <Digits code={byteOf(s)} lit={solved} />
+                            {names && <em>{s.title}</em>}
+                        </button>
+                    );
+                })}
+            </div>
+            <Link {...(g.kind === "level" ? { to: "/security/path", search: { level: g.number ?? undefined } } : { to: "/security/tracks/$id", params: { id: g.id } })}>
+                <b>{g.kind === "level" && `${g.number}. `}{g.name}{shared > 0 && <small>{g.steps.length} of its own, {shared} shared</small>}</b>
+                <span>{done(m, mine)}/{mine.length}</span>
+                <Right />
+            </Link>
+        </div>
+    );
+});
+
+/** One topic's packed squares, on a canvas: full colour is solved, pale is not. */
+function StripRow({ m, topic, strip, offset, picked, onPick, onTip }: { m: Model; topic: number; strip: Strip; offset: number; picked: string | null; onPick: (id: string) => void; onTip: (t: Tip | null) => void }) {
+    const canvas = useRef<HTMLCanvasElement>(null);
+    const grid = useRef({ n: 1, size: 1 });
+    const total = strip.filter(Boolean).length;
+    const solved = strip.reduce((n, s) => n + (s && m.solved.has(s.id) ? 1 : 0), 0);
+    useLayoutEffect(() => {
+        const c = canvas.current!;
+        const draw = () => {
+            const w = c.clientWidth;
+            if (!w) return;
+            const css = getComputedStyle(c);
+            const n = Math.floor(w / (w < 500 ? 12 : 14));
+            const size = w / n;
+            const h = Math.ceil(strip.length / n) * size;
+            const dpr = Math.min(devicePixelRatio || 1, 3);
+            grid.current = { n, size };
+            c.width = w * dpr;
+            c.height = h * dpr;
+            c.style.height = `${h}px`;
+            const x = c.getContext("2d")!;
+            x.scale(dpr, dpr);
+            x.fillStyle = css.color;
+            strip.forEach((s, i) => {
+                if (!s) return;
+                const X = (i % n) * size + 1;
+                const Y = Math.floor(i / n) * size + 1;
+                x.globalAlpha = m.solved.has(s.id) ? 1 : 0.24;
+                x.fillRect(X, Y, size - 2, size - 2);
+                if (s.id !== picked) return;
+                c.dataset.y = String(Y);
+                x.globalAlpha = 1;
+                x.strokeStyle = css.getPropertyValue("--fg");
+                x.lineWidth = 2;
+                x.strokeRect(X, Y, size - 2, size - 2);
+            });
+        };
+        draw();
+        const ro = new ResizeObserver(draw);
+        ro.observe(c);
+        const theme = new MutationObserver(draw);
+        theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+        const dark = matchMedia("(prefers-color-scheme: dark)");
+        dark.addEventListener("change", draw);
+        return () => {
+            ro.disconnect();
+            theme.disconnect();
+            dark.removeEventListener("change", draw);
+        };
+    }, [strip, m.solved, picked]);
+    const at = (e: { clientX: number; clientY: number }) => {
+        const r = canvas.current!.getBoundingClientRect();
+        const { n, size } = grid.current;
+        return strip[Math.floor((e.clientY - r.top) / size) * n + Math.floor((e.clientX - r.left) / size)];
+    };
+    return (
+        <div className="hx-ln wrap hx-stp" style={tone(topic)}>
+            <i>{offset.toString(16).padStart(8, "0")}</i>
+            <canvas
+                ref={canvas}
+                data-strip={topic}
+                style={{ color: "var(--t)" }}
+                role="img"
+                aria-label={`${total} ${m.topics[topic]} challenges, ${solved} solved`}
+                onClick={(e) => {
+                    const s = at(e);
+                    if (s) onPick(s.id);
+                }}
+                onPointerMove={(e) => {
+                    e.stopPropagation();
+                    const s = e.pointerType === "touch" ? null : at(e);
+                    onTip(s ? { x: e.clientX, y: e.clientY, s } : null);
+                }}
+            />
+            <Link to="/security/challenges" search={{ topic, from: "more" }}>
+                <b>{m.topics[topic]}</b>
+                <span>{solved}/{total}</span>
+                <Right />
+            </Link>
+        </div>
+    );
+}
+
+const MoveButtons = ({ onMove }: { onMove: (by: number) => void }) => (
+    <>
+        <button type="button" className="hx-ib" onClick={() => onMove(-1)} aria-label="Previous byte"><Left /></button>
+        <button type="button" className="hx-ib" onClick={() => onMove(1)} aria-label="Next byte"><Right /></button>
+    </>
+);
+
+/** What the chosen byte is, beside the map. */
+function Inspector({ m, s, next, onMove }: { m: Model; s: Step; next: boolean; onMove: (by: number) => void }) {
+    const g = s.group;
+    return (
+        <aside className="hx-pn hx-insp" style={tone(s.topic)} aria-label="The chosen byte">
+            <div className="hx-insp-in">
+                <div className="hx-row">
+                    <span className="hx-where">{next && <><b>Next for you</b><br /></>}{g.kind === "level" ? `Level ${g.number}, ${g.name}` : capital(g.name)}</span>
+                    <span className="hx-nav"><MoveButtons onMove={onMove} /></span>
+                </div>
+                <div aria-live="polite">
+                    <div className="hx-fade" key={s.id}>
+                        <div className="hx-op">
+                            <b><Digits code={byteOf(s)} lit={m.solved.has(s.id)} /></b>
+                            <dl>
+                                <div><dt>{s.topic.toString(16).toUpperCase()}</dt><dd>{m.topics[s.topic]}</dd></div>
+                                <div><dt>{s.difficulty}</dt><dd>{DIFFICULTY[s.difficulty]}</dd></div>
+                            </dl>
+                            {m.solved.has(s.id) && <span className="hx-sv"><TickMark />Solved</span>}
+                        </div>
+                        <h3><StepLink id={s.id} within=".hx-insp">{s.title}</StepLink></h3>
+                        <p><Txt>{s.new}</Txt></p>
+                        <ul className="hx-facts"><li><b>{PRIORITY[s.priority]}</b></li>{facts(s).map((f) => <li key={f}>{f}</li>)}</ul>
+                    </div>
+                </div>
+                <div className="hx-row hx-act"><Actions m={m} s={s} open /></div>
+            </div>
+        </aside>
+    );
+}
+
+/** The same on a phone: a small sheet above the dock. */
+function Sheet({ m, s, open, onMove, onClose }: { m: Model; s: Step; open: boolean; onMove: (by: number) => void; onClose: () => void }) {
+    return (
+        <section className={`hx-sheet${open ? " on" : ""}`} style={tone(s.topic)} inert={!open} aria-label="The chosen byte" onKeyDown={(e) => e.key === "Escape" && onClose()}>
+            <div className="hx-s1">
+                <StepLink id={s.id} within=".hx-sheet"><b>{byteOf(s)}</b><span><small className="wh">{label(m, s).slice(s.title.length + 2)}</small><strong>{s.title}</strong><small><Txt>{s.new}</Txt></small></span></StepLink>
+                <button type="button" className="hx-ib" onClick={onClose} aria-label="Close"><Close /></button>
+            </div>
+            <div className="hx-s2"><Actions m={m} s={s} open small /><span><MoveButtons onMove={onMove} /></span></div>
+        </section>
+    );
+}
+
+/** Names whatever byte is under the pointer. */
+function ByteTip({ m, tip }: { m: Model; tip: Tip | null }) {
+    const el = useRef<HTMLDivElement>(null);
+    const [shown, setShown] = useState<Tip | null>(null);
+    if (tip && tip !== shown) setShown(tip);
+    useLayoutEffect(() => {
+        const e = el.current;
+        if (!e || !tip) return;
+        const over = tip.y - e.offsetHeight - 12;
+        e.style.transform = `translate(${Math.max(8, Math.min(innerWidth - e.offsetWidth - 8, tip.x - e.offsetWidth / 2))}px,${over < 4 ? tip.y + 22 : over}px)`;
+    }, [tip]);
+    return <div ref={el} className={`hx-tip${tip ? " on" : ""}`} role="tooltip">{shown && <><b>{shown.s.title}</b><span>{label(m, shown.s).slice(shown.s.title.length + 2)}</span></>}</div>;
+}
+
+/** Three ways to start tonight. */
+function Tonight({ m }: { m: Model }) {
+    const { next, change, lesson, due, other } = tonight(m);
+    const pick = (s: Step, why: string, cls = "") => (
+        <StepLink id={s.id} within=".hx-pick" className={`hx-pn hx-pick${cls}`} style={tone(s.topic)}>
+            <i className="hx-b" style={tone(s.topic)}>{byteOf(s)}</i><span><small>{why}</small><strong>{s.title}</strong></span><Right />
+        </StepLink>
+    );
+    return (
+        <nav className="hx-picks" aria-label="Tonight">
+            {next && pick(next, "Next on the path", " nx1")}
+            {change && pick(change, "A change of topic")}
+            {lesson ? (
+                <Link to="/security/lessons/$id" params={{ id: lesson.id }} className="hx-pn hx-pick" style={{ "--t": "var(--sc)" } as CSSProperties}>
+                    <i className="hx-b" style={{ "--t": "var(--sc)" } as CSSProperties}><Book /></i><span><small>{due ? "Read first" : "Read next"}</small><strong>{lesson.title}</strong></span><Right />
+                </Link>
+            ) : other && pick(other, "Something else")}
+        </nav>
+    );
+}
+
+function HowMany({ m, topic, onClear }: { m: Model; topic: number; onClear: () => void }) {
+    const n = (...kinds: Group["kind"][]) => ofKind(m, ...kinds).reduce((a, g) => a + g.steps.filter((s) => s.topic === topic).length, 0);
+    return (
+        <>
+            <span><b>{m.topics[topic]}</b>: {n("level")} on the path, {n("track")} in tracks, {count(n("library", "contest"))} in libraries and contests.</span>
+            <button type="button" className="hx-lk" onClick={onClear}>Show every topic</button>
+        </>
+    );
+}

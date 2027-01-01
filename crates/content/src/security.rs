@@ -219,6 +219,9 @@ pub struct ReadyCheck {
     pub redo: String,
     /// A level number, or a lesson id with `#`.
     pub back: String,
+    /// The steps worth redoing, marked when the page jumps back.
+    #[serde(default)]
+    pub steps: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -462,6 +465,9 @@ fn check(cat: &SecurityCatalog, dir: &Path, issues: &mut Vec<Issue>) {
     }
     let levels = cat.groups.iter().filter(|g| g.kind == GroupKind::Level).count() as u32;
     for c in &cat.path.checks {
+        for id in c.steps.iter().filter(|id| !step(id)) {
+            say("path.toml".into(), format!("the check before level {}: there is no step {id}", c.before));
+        }
         let back = c.back.parse::<u32>().map_or_else(|_| known(&c.back), |n| (1..=levels).contains(&n));
         if !back || !(2..=levels).contains(&c.before) {
             say("path.toml".into(), format!("the check {:?} stands or leads outside the path", c.name));

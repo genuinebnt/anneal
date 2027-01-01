@@ -12,6 +12,8 @@ export interface ToastItem {
     action?: { label: string; run: () => void };
     /** More inside the toast: a link, a few choices. It can be set later with `updateToast`. */
     extra?: ReactNode;
+    /** Drawn in place of the kind's own mark. */
+    icon?: ReactNode;
     leaving?: boolean;
 }
 
@@ -76,10 +78,10 @@ function remove(id: number) {
 }
 
 /** Shows a toast. It stays four seconds (longer with an action or extra content), unless it is closed first. Returns its id. */
-export function toast(kind: ToastKind, title: string, text?: string, action?: ToastItem["action"], extra?: ReactNode) {
+export function toast(kind: ToastKind, title: string, text?: string, action?: ToastItem["action"], extra?: ReactNode, icon?: ReactNode) {
     const id = next++;
     record(kind, title, text);
-    items = [...items.slice(-3), { id, kind, title, text, action, extra }];
+    items = [...items.slice(-3), { id, kind, title, text, action, extra, icon }];
     emit();
     setTimeout(() => remove(id), action || extra ? 9000 : 4000);
     return id;
@@ -109,7 +111,7 @@ export function ToastHost() {
             <div className="k-tstack" role="region" aria-label="Notifications" aria-live="polite">
                 {list.map((t) => (
                     <div key={t.id} className={`k-tt k-${t.kind}${t.leaving ? " k-out" : ""}`} role="status">
-                        <span className="k-i" aria-hidden="true">{ICON[t.kind]}</span>
+                        {t.icon ?? <span className="k-i" aria-hidden="true">{ICON[t.kind]}</span>}
                         <div>
                             <b>{t.title}</b>
                             {t.text && <span>{t.text}</span>}

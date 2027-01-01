@@ -1,12 +1,14 @@
 # The path's readiness checks and level texts. Written by hand.
 
-# A check stands before its level. `back` is where its "go back" link leads: a level number, or a lesson id with #.
+# A check stands before its level. `back` is where its "go back" link leads: a level number, or a lesson id with #. `steps` are the
+# ones to redo there.
 [[checks]]
 before = 3
 name = "Stack exploitation"
 test = "Draw the stack of an unknown function at the moment it returns."
 redo = "redo steps in level 2"
 back = "2"
+steps = ["calling", "phx012"]
 
 [[checks]]
 before = 4
@@ -14,6 +16,7 @@ name = "ROP"
 test = "Redirect a return address twice in one input."
 redo = "redo the calling-convention steps in level 2"
 back = "2"
+steps = ["calling", "phx012"]
 
 [[checks]]
 before = 5
@@ -28,6 +31,7 @@ name = "Heap exploitation"
 test = "Explain what free does to a small block, in a debugger."
 redo = "redo the struct steps in level 3"
 back = "3"
+steps = ["roster", "zoo"]
 
 [[checks]]
 before = 7
@@ -35,6 +39,7 @@ name = "Kernel exploitation"
 test = "Write a ROP chain, exploit a use-after-free, load a kernel module and read a crash."
 redo = "go back to levels 4 and 6"
 back = "6"
+steps = ["phxheap", "dynalloc"]
 
 [[checks]]
 before = 8
@@ -42,6 +47,7 @@ name = "Flare-On"
 test = "Solve three difficulty 4 crackmes with no writeup."
 redo = "finish the hard ones in levels 4 to 6"
 back = "4"
+steps = ["attacklab", "rustylock"]
 
 # `skip`: you can start after this level if you can already do this. `opens`: tracks that start once the level is done.
 [[levels]]

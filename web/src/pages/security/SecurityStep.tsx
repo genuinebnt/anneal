@@ -1,0 +1,205 @@
+// One challenge: where to get it, what to do, how to know you are done, a hint, and your own notes.
+import { Link, useRouter } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
+import type { SecStepView } from "../../api";
+import { Actions, Back, MiniRow, Page, Pager, Waiting, stepTurn } from "../../security/bits";
+import { useProgress, useSecurity, useStep } from "../../security/data";
+import { Digits } from "../../security/digits";
+import { Rich, Txt } from "../../security/html";
+import { Chevron, Left, Out, TickMark } from "../../security/icons";
+import { DIFFICULTY, PRIORITY, RELEVANCE, alike, byteOf, capital, facts, platformOf, tone, type Model, type Step } from "../../security/model";
+import { TrailContext, trailTo, type Trail } from "../../security/trail";
+import { stepBench } from "./benches";
+
+export function SecurityStep({ id }: { id: string }) {
+    const { model: m, failed, retry } = useSecurity();
+    const q = useStep(id);
+    const s = m?.step.get(id);
+    return (
+        <Page title={s?.title}>
+            {m && !s ? (
+                <div className="hx-empty"><p>There is no challenge called {id}.</p><Link className="hx-btn" to="/security/challenges">See all challenges</Link></div>
+            ) : m && s && q.data ? <Challenge key={id} m={m} s={s} v={q.data} /> : <Waiting failed={failed || q.isError} retry={() => (retry(), void q.refetch())} what="The challenge" />}
+        </Page>
+    );
+}
+
+const host = (url: string) => (URL.canParse(url) ? new URL(url).hostname.replace(/^www\./, "") : "");
+
+function Challenge({ m, s, v }: { m: Model; s: Step; v: SecStepView }) {
+    const p = useProgress();
+    const full = v.step;
+    const solved = m.solved.has(s.id);
+    const [trail] = useState(() => trailTo(s.id));
+    const list = trail ? trail.ids.flatMap((id) => m.step.get(id) ?? []) : s.group.steps;
+    const at = list.indexOf(s);
+    const tasks = full.tasks.map((_, i) => v.state.tasks[i] ?? (solved && !s.own));
+    const ticked = tasks.filter(Boolean).length;
+    const lessons = full.lessons.flatMap((l) => m.lesson.get(l) ?? []);
+    const like = alike(m, s);
+    const within = trail ? trail.within : s.group.kind === "level" ? ` in level ${s.group.number}` : "";
+    // a page with somewhere to go first keeps one filled button: marking waits for the tasks
+    const quiet = full.links.length > 0 && ticked < full.tasks.length;
+    const task = (i: number) => p.tasks(s.id, tasks.map((t, j) => (i === j ? !t : t)));
+    return (
+        <TrailContext value={null}>
+            <div className="hx-pg one" style={tone(s.topic)}>
+                <article className="hx-tx">
+                    <Ways s={s} trail={trail} />
+                    <div className="hx-hd">
+                        <b className={`hx-opc${solved ? " done" : ""}`} aria-hidden="true"><Digits code={byteOf(s)} lit={solved} /></b>
+                        <div><h1 className="hx-h1 sm">{s.title}</h1><p className="hx-sub" style={{ marginTop: 10 }}><Txt>{s.new}</Txt></p></div>
+                    </div>
+                    <div className="hx-sum">
+                        <ul className="hx-facts"><li className={`hx-pr ${s.priority[0]}`}>{PRIORITY[s.priority]}</li>{[m.topics[s.topic]!, DIFFICULTY[s.difficulty]!, ...facts(s)].map((f) => <li key={f}>{f}</li>)}</ul>
+                    </div>
+                    {s.own && (
+                        <section className="hx-alt">
+                            <h2>Do this stand-in for now</h2>
+                            <p>{full.alternative ? <Rich html={full.alternative} /> : "Pick any challenge of the same topic and difficulty."}</p>
+                            <small>Our own version isn't built yet. Its plan is further down.</small>
+                        </section>
+                    )}
+                    {(full.links.length > 0 || full.password) && (
+                        <div className="hx-links">
+                            {full.links.map(([label, url], i) => <a key={url} className={`hx-btn two${i ? " sec" : ""}`} href={url} target="_blank" rel="noopener"><span>{label}<small>{host(url)}</small></span><Out /></a>)}
+                            {full.password && <span>Zip password: <code>{full.password}</code></span>}
+                        </div>
+                    )}
+                    {lessons.length > 0 && (
+                        <p className="hx-rf"><strong>Read first</strong>{lessons.map((l) => <Link key={l.id} to="/security/lessons/$id" params={{ id: l.id }} className={m.read.has(l.id) ? "ok" : undefined}>{m.read.has(l.id) && <TickMark />}{l.title}</Link>)}</p>
+                    )}
+                    {full.gap && <Gap m={m} gap={full.gap} rest={full.rest} />}
+                    {!s.own && (
+                        <>
+                            {full.tasks.length > 0 && <h2 className="hx-h2" style={{ marginTop: 30 }}>Do this</h2>}
+                            {full.tasks.map((t, i) => (
+                                <div key={i} className="hx-task">
+                                    <button type="button" className="hx-ck" aria-pressed={tasks[i]} aria-label={`Task ${i + 1} done`} onClick={() => task(i)}><TickMark /></button>
+                                    <div><Rich html={t} /></div>
+                                </div>
+                            ))}
+                            {v.snippet && <div className="hx-body" style={{ marginTop: 22 }}><Rich html={v.snippet} /></div>}
+                            {full.done_when && <div className="hx-goal"><b>You are done when</b><Rich html={full.done_when} /></div>}
+                        </>
+                    )}
+                    {full.hint && !s.own && <details className="hx-hint"><summary>Show a hint<Chevron /></summary><p><Rich html={full.hint} /></p></details>}
+                    {stepBench(s.id)}
+                    {full.lectures.length > 0 && (
+                        <section>
+                            <h2 className="hx-h2">Lectures that go with it</h2>
+                            <ul className="hx-read">{full.lectures.map(([n, title, video]) => <li key={video}><a className="hx-x" href={`https://www.youtube.com/watch?v=${video}`} target="_blank" rel="noopener">{n}. {title}</a></li>)}</ul>
+                        </section>
+                    )}
+                    <div className="hx-row hx-act" style={{ marginTop: 28 }}>
+                        <Actions m={m} s={s} ids={trail && trail.to !== "/security" ? trail.ids : undefined} quiet={quiet} />
+                        {!solved && ticked > 0 && <span className="hx-dim" style={{ fontSize: 14 }} role="status">{ticked === full.tasks.length ? "Every task is ticked. Check the line above, then mark it." : `${ticked} of ${full.tasks.length} tasks ticked`}</span>}
+                    </div>
+                    {s.own && (full.tasks.length > 0 || full.done_when) && (
+                        <details className="hx-hint plan">
+                            <summary>What our own version will ask<Chevron /></summary>
+                            <div>
+                                {full.tasks.length > 0 && <ul>{full.tasks.map((t, i) => <li key={i}><Rich html={t} /></li>)}</ul>}
+                                {full.done_when && <p><b>Done when:</b> <Rich html={full.done_when} /></p>}
+                                {full.hint && <p><b>Hint:</b> <Rich html={full.hint} /></p>}
+                            </div>
+                        </details>
+                    )}
+                </article>
+                <aside className="hx-info">
+                    <section className="hx-fx">
+                        <dl>
+                            <div><dt>Topic</dt><dd>{m.topics[s.topic]}</dd></div>
+                            <div><dt>Difficulty</dt><dd>{DIFFICULTY[s.difficulty]}{s.estimated && ", estimated"}<span className="hx-pips" aria-hidden="true">{[1, 2, 3, 4, 5].map((d) => <i key={d} className={d <= s.difficulty ? "on" : undefined} />)}</span></dd></div>
+                            <div><dt>Priority</dt><dd>{PRIORITY[s.priority]}</dd></div>
+                            <div><dt>Platform</dt><dd>{platformOf(s)}</dd></div>
+                            {s.format && s.format !== "Any" && <div><dt>Format</dt><dd>{s.format}</dd></div>}
+                            <div><dt>Kind</dt><dd>{s.kind}</dd></div>
+                            {s.relevance && <div><dt>For reversing</dt><dd>{RELEVANCE[s.relevance]}</dd></div>}
+                        </dl>
+                    </section>
+                    <Notes id={s.id} saved={v.state.note} />
+                    {like.length > 0 && <section><h2>More like this</h2><ol className="hx-steps">{like.map((x) => <MiniRow key={x.id} m={m} s={x} />)}</ol></section>}
+                </aside>
+                <Pager prev={stepTurn(list[at - 1])} next={stepTurn(list[at + 1])} within={within} />
+            </div>
+        </TrailContext>
+    );
+}
+
+/** Back to the list it was opened from, and where it belongs. */
+function Ways({ s, trail }: { s: Step; trail: Trail | null }) {
+    const router = useRouter();
+    const g = s.group;
+    const name = g.kind === "level" ? `Level ${g.number}, ${g.name}` : capital(g.name);
+    const home = g.kind === "level" ? "/security/path" : `/security/tracks/${g.id}`;
+    const link = g.kind === "level" ? ({ to: "/security/path", search: { level: g.number! } } as const) : ({ to: "/security/tracks/$id", params: { id: g.id } } as const);
+    if (!trail || trail.to === home) return <p className="hx-bks"><Back {...link}>{name}</Back></p>;
+    return (
+        <p className="hx-bks">
+            <a
+                className="hx-back"
+                href={trail.to}
+                onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                    e.preventDefault();
+                    // one page back is the list as it was left: scrolled, and with the same rows
+                    if (trail.steps === 1) router.history.back();
+                    else router.history.push(trail.to);
+                }}
+            >
+                <Left />Back to {trail.label}
+            </a>
+            <Link className="hx-back" {...link}>In {g.kind === "level" ? name.replace("L", "l") : name}</Link>
+        </p>
+    );
+}
+
+function Gap({ m, gap, rest }: { m: Model; gap: string; rest: string[] }) {
+    const links = rest.flatMap((id) => {
+        const s = m.step.get(id);
+        const g = m.group.get(id);
+        return s ? [<Link key={id} className="hx-x" to="/security/c/$id" params={{ id }}>{s.title}</Link>] : g ? [<Link key={id} className="hx-x" to="/security/tracks/$id" params={{ id }}>{g.name}</Link>] : [];
+    });
+    return <p className="hx-gp">{gap}{links.length > 0 && <> The rest is in {links.flatMap((l, i) => (i ? [", ", l] : [l]))}.</>}</p>;
+}
+
+/** The owner's notes: saved a moment after the last key, and when the page is left. */
+function Notes({ id, saved }: { id: string; saved: string }) {
+    const p = useProgress();
+    const [text, setText] = useState(saved);
+    const [state, setState] = useState<"" | "saving" | "Saved" | "failed">("");
+    const last = useRef(saved);
+    const now = useRef(text);
+    now.current = text;
+    const save = () => {
+        const t = now.current;
+        if (t === last.current) return;
+        setState("saving");
+        void p.note(id, t).then((ok) => {
+            if (ok) last.current = t;
+            setState(ok ? (now.current === t ? "Saved" : "saving") : "failed");
+        });
+    };
+    useEffect(() => {
+        if (text === last.current) return;
+        const t = setTimeout(save, 600);
+        return () => clearTimeout(t);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [text]);
+    useEffect(() => {
+        const leave = () => save();
+        addEventListener("pagehide", leave);
+        return () => {
+            removeEventListener("pagehide", leave);
+            leave();
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+    return (
+        <label>
+            <span>Your notes<small role="status">{state === "Saved" && "Saved"}{state === "failed" && <button type="button" className="hx-lk" onClick={save}>Not saved. Try again</button>}</small></span>
+            <textarea value={text} maxLength={20_000} placeholder="What the check does, offsets, names you gave things" onChange={(e) => (setText(e.target.value), setState(""))} onBlur={save} />
+        </label>
+    );
+}

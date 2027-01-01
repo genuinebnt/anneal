@@ -1,0 +1,178 @@
+// The small parts the Security pages share: a byte, a tick box, a row, a progress bar, the page itself.
+import { Link, type LinkProps } from "@tanstack/react-router";
+import { useEffect, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { Header } from "../components/Header";
+import type { SecLessonRow, SecPriority } from "../api";
+import { useProgress } from "./data";
+import { Digits } from "./digits";
+import { Txt } from "./html";
+import { Left, Right, TickMark } from "./icons";
+import { DIFFICULTY, PRIORITY, after, byteOf, done, home, platformOf, tone, type Group, type Model, type Step } from "./model";
+import { canMorph, morph } from "./morph";
+import { useFollow } from "./trail";
+
+/** The frame of every page of the section. */
+export function Page({ children, title }: { children: ReactNode; title?: string }) {
+    useEffect(() => {
+        if (!title) return;
+        const before = document.title;
+        document.title = `${title} · anneal`;
+        return () => void (document.title = before);
+    }, [title]);
+    return (
+        <>
+            <Header area="sec" />
+            <main className="hx">{children}</main>
+        </>
+    );
+}
+
+/** What a page shows until its data is there, or that it could not be loaded. */
+export function Waiting({ failed, retry, what = "The challenge list" }: { failed: boolean; retry: () => void; what?: string }) {
+    if (failed)
+        return (
+            <div className="hx-empty" role="alert">
+                <p>{what} did not load. Check the connection, then try again.</p>
+                <button type="button" className="hx-btn" onClick={retry}>Try again</button>
+            </div>
+        );
+    return (
+        <div className="hx-top" role="status" aria-label="Loading">
+            <div className="hx-sk" style={{ width: "min(520px,80%)", height: 38 }} />
+            <div className="hx-sk" style={{ width: "min(400px,60%)", height: 18, marginTop: 16 }} />
+            <div className="hx-sk" style={{ height: "min(620px,62vh)", marginTop: 28, borderRadius: 16 }} />
+        </div>
+    );
+}
+
+export const byteClass = (s: Step, solved: boolean) => `hx-b${solved ? " done" : ""}${s.priority === "optional" ? " opt" : ""}`;
+
+/** A byte that only shows something. */
+export function Byte({ m, s, big }: { m: Model; s: Step; big?: boolean }) {
+    const solved = m.solved.has(s.id);
+    return (
+        <i className={byteClass(s, solved && !big)} style={tone(s.topic)} title={`${m.topics[s.topic]}, ${DIFFICULTY[s.difficulty]!.toLowerCase()}${solved ? ", solved" : ""}`}>
+            <Digits code={byteOf(s)} lit={solved} />
+        </i>
+    );
+}
+
+/** The link to a challenge: it remembers the list it was opened from and turns the pressed byte into the next page's opcode. */
+export function StepLink({ id, children, within = "li", ...rest }: { id: string; children: ReactNode; within?: string; className?: string; style?: CSSProperties; "aria-label"?: string }) {
+    const follow = useFollow();
+    const press = (e: MouseEvent<HTMLAnchorElement>) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        follow(id);
+        morph(e.currentTarget.closest(within));
+    };
+    return <Link {...rest} to="/security/c/$id" params={{ id }} viewTransition={canMorph()} onClick={press}>{children}</Link>;
+}
+
+/** The tick box that marks a challenge solved without opening it. */
+export function Tick({ m, s, onTick }: { m: Model; s: Step; onTick?: () => void }) {
+    const p = useProgress();
+    const on = m.solved.has(s.id);
+    return (
+        <button type="button" className="hx-ck" aria-pressed={on} aria-label={`Solved: ${s.title}`} onClick={() => (onTick?.(), p.solve(s, !on))}>
+            <TickMark />
+        </button>
+    );
+}
+
+export const PriorityTag = ({ p }: { p: SecPriority }) => <span className={`hx-pr ${p[0]}`}>{PRIORITY[p]}</span>;
+
+/** A challenge in a list. `where` also says what it belongs to; `text` replaces the sentence under the title, and an empty one drops it.
+ *  `hit`: a jump landed here, so it stands out for a moment. `bare`: every row here runs on the same system, which is said once above. */
+export function StepRow({ m, s, where, text, hit, bare = false, onTick }: { m: Model; s: Step; where?: boolean; text?: string; hit?: boolean; bare?: boolean; onTick?: () => void }) {
+    const solved = m.solved.has(s.id);
+    return (
+        <li className={`hx-st${solved ? " ok" : ""}${hit ? " hit" : ""}`}>
+            <Tick m={m} s={s} onTick={onTick} />
+            <Byte m={m} s={s} />
+            <StepLink id={s.id}>
+                <strong>{s.title}</strong>
+                {text !== "" && <span>{text ?? (s.estimated && where ? `${s.subtopic} task` : <Txt>{s.new}</Txt>)}</span>}
+            </StepLink>
+            <div className="hx-tags">
+                {where && <span className="tw">{home(s)}</span>}
+                {s.own && <span className="hx-own">{solved ? "Stand-in done" : "Stand-in for now"}</span>}
+                {!bare && (s.platform !== "any" || !where) && <span className="tp">{platformOf(s)}</span>}
+                <PriorityTag p={s.priority} />
+            </div>
+        </li>
+    );
+}
+
+/** A challenge beside something else: its byte and its name. */
+export const MiniRow = ({ m, s }: { m: Model; s: Step }) => (
+    <li className="hx-st mn">
+        <Byte m={m} s={s} />
+        <StepLink id={s.id}><strong>{s.title}</strong></StepLink>
+    </li>
+);
+
+export function ReadTick({ m, l }: { m: Model; l: SecLessonRow }) {
+    const p = useProgress();
+    const on = m.read.has(l.id);
+    return (
+        <button type="button" className="hx-ck" aria-pressed={on} aria-label={`Read: ${l.title}`} onClick={() => p.read(l.id, !on)}>
+            <TickMark />
+        </button>
+    );
+}
+
+export const Bar = ({ value, of, color = "var(--grn)" }: { value: number; of: number; color?: string }) => (
+    <span className="hx-bar" style={{ "--c": color } as CSSProperties}><i style={{ transform: `scaleX(${of ? value / of : 0})` }} /></span>
+);
+
+/** A group's count and bar. */
+export const Progress = ({ m, steps, more = "" }: { m: Model; steps: Step[]; more?: string }) => (
+    <div className="hx-tkf">
+        <Bar value={done(m, steps)} of={steps.length} />
+        <span>{done(m, steps)} of {steps.length}{more}</span>
+    </div>
+);
+
+/** What to do with a challenge. On its own page: mark it, and go on to the next once it is solved. Anywhere else (`open`) opening it
+ *  always comes first, solved or not. `quiet`: there is something to do before marking it, so the button is an outline. */
+export function Actions({ m, s, ids, open = false, small = false, quiet = false }: { m: Model; s: Step; ids?: readonly string[]; open?: boolean; small?: boolean; quiet?: boolean }) {
+    const p = useProgress();
+    const on = m.solved.has(s.id);
+    const next = after(m, s, ids);
+    const go = on && next && next.step !== s ? next : null;
+    const say = s.own ? (small ? ["Mark done", "Mark not done"] : ["Mark stand-in done", "Mark stand-in not done"]) : ["Mark solved", "Mark unsolved"];
+    return (
+        <>
+            {open ? (
+                <StepLink id={s.id} within=".hx-insp,.hx-sheet" className="hx-btn" aria-label={small ? `Open challenge: ${s.title}` : undefined}><span>{small ? "Open" : "Open challenge"}</span></StepLink>
+            ) : go && (
+                <StepLink id={go.step.id} className="hx-btn"><span>{go.label}: {go.step.title}</span></StepLink>
+            )}
+            <button type="button" className={`hx-btn${on || open || quiet ? " sec" : ""}`} onClick={() => p.solve(s, !on)}><span>{say[Number(on)]}</span></button>
+            {open && !small && go && <StepLink id={go.step.id} within=".hx-insp" className="hx-lk hx-nxl">{go.label}: {go.step.title}</StepLink>}
+        </>
+    );
+}
+
+interface Turn {
+    title: string;
+    link: (children: ReactNode, cls?: string) => ReactNode;
+}
+/** Previous and Next at the end of a page. */
+export function Pager({ prev, next, within = "" }: { prev?: Turn; next?: Turn; within?: string }) {
+    return (
+        <nav className="hx-pager" aria-label="Previous and next">
+            {prev ? prev.link(<><Left /><span><small>Previous{within}</small><strong>{prev.title}</strong></span></>) : <span />}
+            {next?.link(<><span><small>Next{within}</small><strong>{next.title}</strong></span><Right /></>, "n")}
+        </nav>
+    );
+}
+export const stepTurn = (s: Step | undefined): Turn | undefined => s && { title: s.title, link: (c, cls) => <StepLink id={s.id} className={cls}>{c}</StepLink> };
+
+/** Back to where a page belongs. */
+export const Back = ({ children, ...to }: { children: ReactNode } & Pick<LinkProps, "to" | "params" | "search" | "hash">) => (
+    <Link className="hx-back" {...to}><Left />{children}</Link>
+);
+
+/** Where a group lives: a level on the path, anything else on its own page. */
+export const groupLink = (g: Group) => (g.kind === "level" ? ({ to: "/security/path", search: { level: g.number ?? undefined } } as const) : ({ to: "/security/tracks/$id", params: { id: g.id } } as const));

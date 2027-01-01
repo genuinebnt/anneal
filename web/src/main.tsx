@@ -52,6 +52,15 @@ import { VimDrill } from "./pages/vim/VimDrill";
 import { VimPractice } from "./pages/vim/VimPractice";
 import { VimStats } from "./pages/vim/VimStats";
 import { VimSpeed } from "./pages/vim/VimSpeed";
+import { SecurityMap } from "./pages/security/SecurityMap";
+import { SecurityPath } from "./pages/security/SecurityPath";
+import { SecurityTracks } from "./pages/security/SecurityTracks";
+import { SecurityTrack } from "./pages/security/SecurityTrack";
+import { SecurityChallenges } from "./pages/security/SecurityChallenges";
+import { SecurityStep } from "./pages/security/SecurityStep";
+import { SecurityLessons } from "./pages/security/SecurityLessons";
+import { SecurityLesson } from "./pages/security/SecurityLesson";
+import { readFilters } from "./security/model";
 import "./styles/design.css";
 import "./styles/app.css";
 import "./styles/catalog.css";
@@ -92,6 +101,7 @@ import "./styles/sd-reading.css";
 import "./styles/restyle-dsa.css";
 import "./styles/rs-pages.css";
 import "./styles/vim.css";
+import "./styles/security.css";
 
 const rootRoute = createRootRoute({
   component: () => (
@@ -290,6 +300,49 @@ const routes = [
     },
   }),
   createRoute({ getParentRoute: () => rootRoute, path: "/vim/speed", component: VimSpeed }),
+  // the Security section (pages/security); `topic` and `level` are where a link means to land, the filters of the list live in its address
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/security",
+    validateSearch: (search: Record<string, unknown>): { topic?: number } => ({ topic: readFilters({ topic: search.topic }).topic }),
+    component: SecurityMap,
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/security/path",
+    validateSearch: (search: Record<string, unknown>): { level?: number } => {
+      const level = Number(search.level);
+      return level >= 1 && level <= 8 && Number.isInteger(level) ? { level } : {};
+    },
+    component: SecurityPath,
+  }),
+  createRoute({ getParentRoute: () => rootRoute, path: "/security/tracks", component: SecurityTracks }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/security/tracks/$id",
+    component: function SecurityTrackRoute() {
+      const { id } = useParams({ strict: false }) as { id: string };
+      return <SecurityTrack key={id} id={id} />;
+    },
+  }),
+  createRoute({ getParentRoute: () => rootRoute, path: "/security/challenges", validateSearch: readFilters, component: SecurityChallenges }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/security/c/$id",
+    component: function SecurityStepRoute() {
+      const { id } = useParams({ strict: false }) as { id: string };
+      return <SecurityStep id={id} />;
+    },
+  }),
+  createRoute({ getParentRoute: () => rootRoute, path: "/security/lessons", component: SecurityLessons }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/security/lessons/$id",
+    component: function SecurityLessonRoute() {
+      const { id } = useParams({ strict: false }) as { id: string };
+      return <SecurityLesson id={id} />;
+    },
+  }),
 ] as const;
 const patternsRoute = routes[7];
 const practiceRoute = routes[8];

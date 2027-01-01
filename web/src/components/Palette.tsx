@@ -11,6 +11,9 @@ import { useShowIdeas } from "../spoilers";
 import { toast } from "./toasts";
 import { useDialog } from "./useDialog";
 import { plain } from "./InlineMd";
+import { useSecurity } from "../security/data";
+import { DIFFICULTY, byteOf } from "../security/model";
+import { dropTrail } from "../security/trail";
 
 /** Something a result can do: the first runs on ↵, the second on ⌘↵, all of them from Tab. */
 type Act = { label: string; run: () => void };
@@ -32,9 +35,9 @@ type Lens = { type: "about"; kind: "pro" | "tec" | "co"; id: string; title: stri
 type Did = { id: string; title: string; label: string; at: number; undone?: boolean };
 
 /** The order the groups are shown in. */
-const GROUPS = ["Read", "Now", "Did", "Recent", "Alike", "Matching", "Log", "Action", "Page", "Problem", "Concept", "Drill", "Cookbook", "Technique", "Company", "Stage", "Challenge", "Track", "About"];
-const HEADINGS: Record<string, string> = { Cookbook: "COOKBOOK", Read: "READ AS", Alike: "LOOKS LIKE IT", Matching: "MATCHING", Did: "WHAT I DID", Technique: "TECHNIQUES", Company: "COMPANIES", Now: "DO NEXT", Recent: "RECENT", Log: "LOG A PROBLEM", Action: "ACTIONS", Page: "PAGES", Problem: "PROBLEMS", Concept: "SYSTEM DESIGN PAGES", Drill: "SYSTEM DESIGN DRILLS", Stage: "COURSE STAGES", Challenge: "COURSE CHALLENGES", Track: "RUST TRACKS" };
-const KIND_WORD: Record<string, string> = { Cookbook: "page", Problem: "problem", Technique: "technique", Company: "company", Page: "page", Action: "action", Concept: "page", Drill: "drill", Stage: "stage", Challenge: "challenge", Track: "track", Log: "log", Alike: "problem", Matching: "problem", Now: "next", Did: "log", Read: "list", About: "" };
+const GROUPS = ["Read", "Now", "Did", "Recent", "Alike", "Matching", "Log", "Action", "Page", "Problem", "Concept", "Drill", "Cookbook", "Security", "Technique", "Company", "Stage", "Challenge", "Track", "About"];
+const HEADINGS: Record<string, string> = { Cookbook: "COOKBOOK", Security: "SECURITY", Read: "READ AS", Alike: "LOOKS LIKE IT", Matching: "MATCHING", Did: "WHAT I DID", Technique: "TECHNIQUES", Company: "COMPANIES", Now: "DO NEXT", Recent: "RECENT", Log: "LOG A PROBLEM", Action: "ACTIONS", Page: "PAGES", Problem: "PROBLEMS", Concept: "SYSTEM DESIGN PAGES", Drill: "SYSTEM DESIGN DRILLS", Stage: "COURSE STAGES", Challenge: "COURSE CHALLENGES", Track: "RUST TRACKS" };
+const KIND_WORD: Record<string, string> = { Cookbook: "page", Security: "challenge", Problem: "problem", Technique: "technique", Company: "company", Page: "page", Action: "action", Concept: "page", Drill: "drill", Stage: "stage", Challenge: "challenge", Track: "track", Log: "log", Alike: "problem", Matching: "problem", Now: "next", Did: "log", Read: "list", About: "" };
 const DIFF_COL: Record<string, string> = { easy: "var(--grn)", medium: "var(--warn)", hard: "var(--bad)" };
 const OUTCOMES: [Grade, string][] = [["good", "on my own"], ["hard", "with help"], ["again", "attempted"], ["easy", "instant"]];
 const REFRESH = ["dsa", "activity", "tracks", "progress", "stats", "reviews", "dsa-preview", "practice", "dsa-mock"];
@@ -158,6 +161,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
     const course = useQuery({ queryKey: ["course", "bustub"], queryFn: () => api.course("bustub") });
     const sd = useQuery({ queryKey: ["sd"], queryFn: api.sd });
     const cookbook = useQuery({ queryKey: ["cookbook"], queryFn: api.cookbook, staleTime: 5 * 60_000 });
+    const security = useSecurity().model;
     const [q, setQ] = useState("");
     const [sel, setSel] = useState(0);
     const [lens, setLens] = useState<Lens | null>(null);
@@ -279,6 +283,11 @@ export function Palette({ onClose }: { onClose: () => void }) {
             page("p-sd-review", "System design: Review", "/sd/review", sd.data ? `${sd.data.due} due` : undefined, "↺"),
             page("p-cb", "Cookbook", "/cookbook", "reference pages"),
             ...(cookbook.data?.subjects ?? []).map((s) => page(`p-cb-${s.id}`, `Cookbook: ${s.title}`, `/cookbook/${s.id}`, `${s.pages.length} pages`)),
+            page("p-sec", "Security", "/security", "the map"),
+            page("p-sec-path", "Security: Path", "/security/path", "eight levels"),
+            page("p-sec-tracks", "Security: Tracks", "/security/tracks"),
+            page("p-sec-challenges", "Security: Challenges", "/security/challenges", security ? `${security.steps.length.toLocaleString()} challenges` : undefined),
+            page("p-sec-lessons", "Security: Lessons", "/security/lessons", security ? `${security.lessons.length} lessons` : undefined),
             page("p-rust", "Rust tracks", "/rust"),
             page("p-courses", "BusTub course", "/courses"),
             page("p-progress", "Progress", "/progress"),
@@ -357,6 +366,15 @@ export function Palette({ onClose }: { onClose: () => void }) {
             const go = close(() => nav({ to: "/cookbook/p/$id", params: { id: p.id } }), `cb-${p.id}`);
             hits.push({ key: `cb-${p.id}`, label: plain(p.title), kind: "Cookbook", glyph: "≡", color: "var(--mac)", sub: `cookbook · ${p.module} · ${p.chapter}`, rows: [["Chapter", p.chapter]], go, acts: [{ label: "Open", run: go }, { label: "Open in a new tab", run: () => window.open(`/cookbook/p/${p.id}`, "_blank", "noopener") }] });
         }
+        for (const l of security?.lessons ?? []) hits.push({ key: `secl-${l.id}`, label: l.title, kind: "Concept", glyph: "◆", color: "var(--lt)", sub: "security · lesson", go: close(() => nav({ to: "/security/lessons/$id", params: { id: l.id } }), `secl-${l.id}`) });
+        for (const s of security?.steps ?? []) {
+            const go = close(() => {
+                dropTrail();
+                void nav({ to: "/security/c/$id", params: { id: s.id } });
+            }, `sec-${s.id}`);
+            const topic = security!.topics[s.topic]!;
+            hits.push({ key: `sec-${s.id}`, label: s.title, kind: "Security", glyph: byteOf(s), color: "var(--lt)", sub: `security · ${topic} · ${s.group.name}`, rows: [["Topic", topic], ["Difficulty", DIFFICULTY[s.difficulty]!], ["Solved", security!.solved.has(s.id) ? "yes" : "not yet"]], go, acts: [{ label: "Open", run: go }, { label: "Open in a new tab", run: () => window.open(`/security/c/${s.id}`, "_blank", "noopener") }] });
+        }
         for (const t of tracks.data ?? []) hits.push({ key: `t-${t.slug}`, label: `${t.code} · ${t.name}`, kind: "Track", glyph: "R", color: "var(--vio)", go: close(() => nav({ to: "/t/$track", params: { track: t.slug } }), `t-${t.slug}`) });
         for (const p of course.data?.projects ?? [])
             for (const m of p.modules)
@@ -364,7 +382,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
                     hits.push({ key: `s-${s.id}`, label: `${s.id} · ${s.title}`, kind: s.kind === "challenge" ? "Challenge" : "Stage", glyph: s.kind === "challenge" ? "★" : "§", color: "var(--grn)", go: close(() => nav({ to: "/courses/$course/$stage", params: { course: "bustub", stage: s.id } }), `s-${s.id}`) });
         return hits;
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [tracks.data, o, course.data, sd.data, recent, appearance, cookbook.data]);
+    }, [tracks.data, o, course.data, sd.data, recent, appearance, cookbook.data, security]);
 
     const didHits = (rows: Did[]): Hit[] => {
         const latest = new Map<string, number>();

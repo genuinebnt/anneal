@@ -1,0 +1,161 @@
+// A hex editor over the read-only data of `lock`. Change bytes, run the program, see what it prints.
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { Txt } from "../html";
+import { hex, printable } from "./cpu";
+import { BASE, BYTES, REGIONS, runLock } from "./hexdata";
+
+const shown = (c: number) => (c === 32 || printable(c) ? String.fromCharCode(c) : ".");
+const region = (i: number) => REGIONS.find(([a, b]) => i >= a && i < b);
+
+export function HexBench() {
+    const box = useRef<HTMLDivElement>(null);
+    const [bytes, setBytes] = useState<readonly number[]>(BYTES);
+    const [cur, setCur] = useState(0x2e);
+    /** The first digit of a byte that is half typed. */
+    const [half, setHalf] = useState("");
+    const [past, setPast] = useState<[number, number][]>([]);
+    const [password, setPassword] = useState("");
+    const [run, setRun] = useState<{ password: string; prints: string; why: [string, number, string]; old: boolean } | null>(null);
+    const [wide, setWide] = useState(true);
+    /** Set when the next drawing should put the focus on the chosen byte. */
+    const focus = useRef(false);
+
+    useLayoutEffect(() => {
+        const look = () => setWide(box.current!.clientWidth >= 640);
+        look();
+        const ro = new ResizeObserver(look);
+        ro.observe(box.current!);
+        return () => ro.disconnect();
+    }, []);
+    useEffect(() => {
+        if (focus.current) box.current?.querySelector<HTMLElement>(`[data-h="${cur}"]`)?.focus({ preventScroll: true });
+        focus.current = false;
+    });
+
+    const n = wide ? 16 : 8;
+    const changed = bytes.filter((v, i) => v !== BYTES[i]).length;
+    const write = (m: readonly number[]) => {
+        setBytes(m);
+        setRun((r) => r && { ...r, old: true });
+    };
+    const select = (i: number) => {
+        focus.current = true;
+        setHalf("");
+        setCur(Math.max(0, Math.min(bytes.length - 1, i)));
+    };
+    /** Puts a byte at the cursor and moves on. */
+    const put = (v: number) => {
+        if (bytes[cur] !== v) {
+            setPast([...past, [cur, bytes[cur]!]]);
+            write(bytes.map((x, i) => (i === cur ? v : x)));
+        }
+        setHalf("");
+        setCur(Math.min(bytes.length - 1, cur + 1));
+    };
+    const undo = () => {
+        const last = past.at(-1);
+        if (!last) return;
+        setPast(past.slice(0, -1));
+        write(bytes.map((x, i) => (i === last[0] ? last[1] : x)));
+        setHalf("");
+        setCur(last[0]);
+    };
+    const keys = (e: KeyboardEvent) => {
+        const move = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -n, ArrowDown: n }[e.key];
+        const command = e.metaKey || e.ctrlKey;
+        if (move) select(cur + move);
+        else if ((e.key === "Backspace" || e.key === "Escape") && half) setHalf("");
+        else if (e.key.toLowerCase() === "z" && command && !e.shiftKey) {
+            focus.current = true;
+            undo();
+        } else if (/^[0-9a-f]$/i.test(e.key) && !command && !e.altKey) {
+            if (half) {
+                focus.current = true;
+                put(parseInt(half + e.key, 16));
+            } else setHalf(e.key.toLowerCase());
+        } else return;
+        e.preventDefault();
+        e.stopPropagation();
+    };
+    const rows = Array.from({ length: Math.ceil(bytes.length / n) }, (_, r) => bytes.slice(r * n, r * n + n).map((v, j) => ({ v, i: r * n + j })));
+    return (
+        <div className="hx-bench" role="group" aria-label="Hex editor" ref={box}>
+            <header>
+                <h2>The program's read-only data</h2>
+                <p>These are the real bytes of <code>lock</code>, built with GCC. Change some, then run the program and see what it prints.</p>
+            </header>
+            <div className="hx-key">{REGIONS.map(([a, , c, name]) => <button key={a} type="button" style={{ "--t": `var(--${c})` } as CSSProperties} onClick={() => select(a)}><i />{name}</button>)}</div>
+            <div className="hx-hex" role="group" aria-label="Bytes of the program" onKeyDown={keys}>
+                {rows.map((row) => (
+                    <div key={row[0]!.i} className="hx-hl" style={{ "--n": n } as CSSProperties}>
+                        <i>{hex(BASE + row[0]!.i, 4)}</i>
+                        <div>
+                            {row.map(({ v, i }) => {
+                                const g = region(i);
+                                return <button key={i} type="button" data-h={i} className={`hx-hx${v !== BYTES[i] ? " ed" : ""}${i === cur ? " sel" : ""}`} style={g && ({ "--t": `var(--${g[2]})` } as CSSProperties)} tabIndex={i === cur ? 0 : -1} aria-label={`Byte ${hex(BASE + i, 4)}, ${hex(v, 2)}`} onClick={() => select(i)}>{i === cur && half ? `${half}_` : hex(v, 2)}</button>;
+                            })}
+                        </div>
+                        <div className="hx-asc" aria-hidden="true">{row.map(({ v, i }) => <span key={i} className={`${i === cur ? "sel" : ""}${v !== BYTES[i] ? " ed" : ""}`}>{shown(v)}</span>)}</div>
+                    </div>
+                ))}
+            </div>
+            <div className="hx-dec" onFocus={(e) => e.target instanceof HTMLInputElement && e.target.select()}>
+                <div>Address<b>{hex(BASE + cur, 4)}</b></div>
+                <div>Decimal<b>{bytes[cur]}</b></div>
+                <div className="bn">Binary<b>{bytes[cur]!.toString(2).padStart(8, "0")}</b></div>
+                <Cell at={cur} name="Hex" value={hex(bytes[cur]!, 2)} length={2} only={/[^0-9a-f]/gi} read={(t) => (/^[0-9a-f]{2}$/i.test(t) ? parseInt(t, 16) : null)} put={put} />
+                <Cell at={cur} name="Letter" value={printable(bytes[cur]!) ? String.fromCharCode(bytes[cur]!) : ""} length={1} read={(t) => (t.charCodeAt(0) > 31 && t.charCodeAt(0) < 127 ? t.charCodeAt(0) : null)} put={put} />
+                <div className="ed">
+                    <span id="hn">{changed ? `${changed} byte${changed > 1 ? "s" : ""} changed` : "Nothing changed"}</span>
+                    <button type="button" className="hx-btn sec" aria-disabled={!past.length} onClick={undo}>Undo</button>
+                    <button type="button" className="hx-btn sec" aria-disabled={!changed} onClick={() => changed && (setPast([]), setHalf(""), write(BYTES))}>Reset</button>
+                </div>
+            </div>
+            <div className="hx-run">
+                <form onSubmit={(e) => (e.preventDefault(), setRun({ password, ...runLock(bytes, password), old: false }))}>
+                    <label>Password to try<input className="hx-in2" id="pw" value={password} maxLength={32} autoComplete="off" autoCapitalize="off" spellCheck={false} onChange={(e) => setPassword(e.target.value)} /></label>
+                    <button className="hx-btn" type="submit">Run lock</button>
+                </form>
+                <div className={`hx-out${run?.old ? " old" : ""}`} aria-live="polite">
+                    {run ? (
+                        <>
+                            <span>$ ./lock {run.password}<br /><b>{[...run.prints].map((c) => shown(c.charCodeAt(0))).join("") || "(an empty line)"}</b></span>
+                            <span className="hx-sans"><Txt>{run.why[0]}</Txt><button type="button" className="hx-lk" aria-label={`Go to byte ${hex(BASE + run.why[1], 4)}`} onClick={() => select(run.why[1])}>{hex(BASE + run.why[1], 4)}</button><Txt>{run.why[2]}</Txt></span>
+                            {run.old && <span className="hx-sans lt">You changed bytes since this run. Run it again to see what it does now.</span>}
+                        </>
+                    ) : <span className="hx-sans">Not run yet.</span>}
+                </div>
+            </div>
+        </div>
+    );
+}
+
+/** One byte as text. A whole value is taken at once and the cursor moves on; anything else waits. */
+function Cell({ name, at, value, length, only, read, put }: { name: string; at: number; value: string; length: number; only?: RegExp; read: (t: string) => number | null; put: (v: number) => void }) {
+    const [text, setText] = useState(value);
+    const box = useRef<HTMLInputElement>(null);
+    useEffect(() => setText(value), [at, value]);
+    useEffect(() => {
+        if (document.activeElement === box.current) box.current?.select();
+    }, [at]);
+    return (
+        <label>
+            {name}
+            <input
+                ref={box}
+                value={text}
+                maxLength={length}
+                onBlur={() => setText(value)}
+                autoCapitalize="off"
+                autoComplete="off"
+                spellCheck={false}
+                onChange={(e) => {
+                    const t = only ? e.target.value.replace(only, "") : e.target.value;
+                    setText(t);
+                    const v = read(t);
+                    if (v !== null) put(v);
+                }}
+            />
+        </label>
+    );
+}

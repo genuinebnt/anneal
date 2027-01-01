@@ -1,0 +1,111 @@
+// The guide's text on the page. It holds a little HTML (the tags `crates/content/src/security.rs` allows): this turns it into React
+// elements, keeps only those tags and no attributes but a link's, and makes links to other steps and lessons of `<a ref="…">`.
+import { Link } from "@tanstack/react-router";
+import { Children, Fragment, createElement, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Chevron, Out } from "./icons";
+import { LANG_NAME, explorerLink, highlight, isCpp, isFunction, langOf } from "./code";
+import { useSecurity } from "./data";
+import type { Model } from "./model";
+
+const KEEP = new Set(["CODE", "STRONG", "EM", "SUP", "P", "UL", "OL", "LI", "THEAD", "TBODY", "TR", "TH", "TD"]);
+
+/** A link to a step (`id`), a lesson (`#id`) or a track (`#id` of a group), named after it. */
+function Ref({ to, m }: { to: string; m: Model | undefined }) {
+    const id = to.replace(/^#/, "");
+    const lesson = to[0] === "#" ? m?.lesson.get(id) : undefined;
+    if (lesson) return <Link className="hx-x" to="/security/lessons/$id" params={{ id }}>{lesson.title}</Link>;
+    const group = to[0] === "#" ? m?.group.get(id) : undefined;
+    if (group) return <Link className="hx-x" to="/security/tracks/$id" params={{ id }}>the {group.name.toLowerCase()} track</Link>;
+    return <Link className="hx-x" to="/security/c/$id" params={{ id }}>{m?.step.get(id)?.title ?? id}</Link>;
+}
+
+function toReact(nodes: NodeListOf<ChildNode> | ChildNode[], m: Model | undefined, heading: () => string): ReactNode[] {
+    return [...nodes].map((n, i) => {
+        if (n.nodeType === Node.TEXT_NODE) return n.textContent;
+        if (!(n instanceof Element)) return null;
+        const inner = () => toReact(n.childNodes, m, heading);
+        if (KEEP.has(n.tagName)) return createElement(n.tagName.toLowerCase(), { key: i }, ...inner());
+        switch (n.tagName) {
+            case "H2":
+                return <h2 key={i} id={heading()}>{inner()}</h2>;
+            case "PRE":
+                return <CodeBox key={i} text={n.textContent ?? ""} />;
+            case "TABLE":
+                return <div key={i} className="tw" tabIndex={0}><table>{inner()}</table></div>;
+            case "DETAILS":
+                return <details key={i} className="hx-hint">{inner()}</details>;
+            case "SUMMARY":
+                return <summary key={i}>{inner()}<Chevron /></summary>;
+            case "A": {
+                const ref = n.getAttribute("ref");
+                if (ref) return <Ref key={i} to={ref} m={m} />;
+                const href = n.getAttribute("href") ?? "";
+                return /^https?:\/\//.test(href) ? <a key={i} className="hx-x" href={href} target="_blank" rel="noopener">{inner()}</a> : <Fragment key={i}>{inner()}</Fragment>;
+            }
+            default:
+                return <Fragment key={i}>{inner()}</Fragment>;
+        }
+    });
+}
+
+/** `from`: the number of the first heading, when a page is drawn in two pieces. Headings get the ids `h-0`, `h-1`, and so on. */
+export function Rich({ html, from = 0 }: { html: string; from?: number }) {
+    const m = useSecurity().model;
+    return useMemo(() => {
+        let n = from;
+        return <>{toReact(new DOMParser().parseFromString(html, "text/html").body.childNodes, m, () => `h-${n++}`)}</>;
+    }, [html, from, m]);
+}
+
+/** Plain text with `code` marks. */
+export function Txt({ children }: { children: string }) {
+    return <>{Children.toArray(children.split(/`([^`]+)`/g).map((t, i) => (i % 2 ? <code>{t}</code> : t)))}</>;
+}
+
+/** Code with its language's colours, line numbers where they help, Copy, and a way to build it when it is a whole function. */
+export function CodeBox({ text }: { text: string }) {
+    const box = useRef<HTMLPreElement>(null);
+    const [more, setMore] = useState(false);
+    const [said, setSaid] = useState("");
+    const { lang, html, lines } = useMemo(() => {
+        const l = langOf(text);
+        return { lang: l, html: highlight(text, l), lines: text.replace(/\n$/, "").split("\n").length };
+    }, [text]);
+    const cpp = lang === "c" && isCpp(text);
+    // code that runs past the edge fades there until its end is reached
+    const measure = () => box.current && setMore(box.current.scrollWidth - box.current.scrollLeft - box.current.clientWidth > 4);
+    useEffect(() => {
+        const ro = new ResizeObserver(measure);
+        ro.observe(box.current!);
+        return () => ro.disconnect();
+    }, [text]);
+    const copy = () =>
+        navigator.clipboard.writeText(text.replace(/\n$/, "")).then(
+            () => setSaid("Copied"),
+            () => {
+                getSelection()?.selectAllChildren(box.current!);
+                setSaid("Selected");
+            },
+        );
+    useEffect(() => {
+        if (!said) return;
+        const t = setTimeout(() => setSaid(""), 1600);
+        return () => clearTimeout(t);
+    }, [said]);
+    return (
+        <div className={`hx-pre${lines > 2 ? " hd" : ""}${lines > 3 && ["c", "py", "asm"].includes(lang) ? " num" : ""}`}>
+            <div className="bar">
+                <b>{cpp ? "C++" : LANG_NAME[lang]}</b>
+                {lang === "c" && isFunction(text) && (
+                    <a href={explorerLink(text, [{ id: cpp ? "g162" : "cg162", options: "-O1" }], cpp ? "c++" : "c")} target="_blank" rel="noopener" aria-label="Open this code in Compiler Explorer">
+                        Compile<Out />
+                    </a>
+                )}
+                <button type="button" className="hx-copy" onClick={copy} aria-live="polite">{said || "Copy"}</button>
+            </div>
+            <pre ref={box} className={more ? "more" : undefined} tabIndex={0} onScroll={measure}>
+                <code dangerouslySetInnerHTML={{ __html: html }} />
+            </pre>
+        </div>
+    );
+}

@@ -69,6 +69,13 @@ pub async fn overview(State(s): State<AppState>) -> ApiResult<Json<Value>> {
     })))
 }
 
+/// `GET /api/security/count`: how many steps are solved, for the header.
+pub async fn count(State(s): State<AppState>) -> ApiResult<Json<Value>> {
+    let cat = &s.catalog.security;
+    let solved: Vec<String> = sqlx::query_scalar("SELECT step_id FROM security_steps WHERE solved_at IS NOT NULL").fetch_all(&s.db).await?;
+    Ok(Json(json!({ "done": solved.iter().filter(|id| cat.step(id).is_some()).count(), "total": cat.steps().count() })))
+}
+
 fn find<'a>(cat: &'a SecurityCatalog, id: &str) -> ApiResult<(&'a Group, &'a Step)> {
     cat.step(id).ok_or_else(|| ApiError::NotFound(format!("Security step {id}")))
 }

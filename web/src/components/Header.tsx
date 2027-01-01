@@ -5,6 +5,7 @@ import { api } from "../api";
 import { ACCENTS, useAppearance } from "../settings";
 import { fresh, mmss, setTimer, toggleTimer, useFocus } from "../focusStore";
 import { isRustSection } from "../curriculum";
+import { useSecurityCount } from "../security/data";
 import { StatsBar } from "./StatsBar";
 import { Palette } from "./Palette";
 import { useDialog } from "./useDialog";
@@ -16,18 +17,19 @@ import { THEMES, applyTheme, storedTheme, type Theme } from "../theme";
 // the three areas as one switcher with their progress, a search field, the date and time, the focus timer, the accent, and the tools. The second answers "what can I do here": the pages of the current area,
 // a breadcrumb and a few counters. On a phone the areas move to a bar at the bottom.
 
-type AreaId = "dsa" | "rust" | "courses" | "sd" | "cb" | "vim";
+type AreaId = "dsa" | "rust" | "courses" | "sd" | "cb" | "vim" | "sec";
 
-const AREAS: { id: AreaId; label: string; short?: string; to: "/dsa" | "/rust" | "/courses" | "/sd" | "/cookbook" | "/vim"; color: string }[] = [
+const AREAS: { id: AreaId; label: string; short?: string; to: "/dsa" | "/rust" | "/courses" | "/sd" | "/cookbook" | "/vim" | "/security"; color: string }[] = [
     { id: "dsa", label: "DSA", to: "/dsa", color: "var(--acc)" },
     { id: "rust", label: "Rust", to: "/rust", color: "var(--vio)" },
     { id: "courses", label: "Courses", to: "/courses", color: "var(--grn)" },
     { id: "sd", label: "System design", short: "Design", to: "/sd", color: "var(--warn)" },
     { id: "cb", label: "Cookbook", to: "/cookbook", color: "var(--mac)" },
     { id: "vim", label: "Vim", to: "/vim", color: "var(--fn)" },
+    { id: "sec", label: "Security", short: "Sec", to: "/security", color: "var(--lt)" },
 ];
 
-/** One drawing per area, for the icon-only switcher: a tree, a gear, a mortarboard, connected boxes, an open book and a keyboard. */
+/** One drawing per area, for the icon-only switcher: a tree, a gear, a mortarboard, connected boxes, an open book, a keyboard and a shield with code. */
 const AREA_ICONS: Record<AreaId, string> = {
     dsa: "M8 5v2.5M8 7.5 4 10.5M8 7.5l4 3M8 5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM4 13.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM12 13.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z",
     rust: "M8 10.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4zM8 3.6a4.4 4.4 0 1 0 0 8.8 4.4 4.4 0 0 0 0-8.8zM8 1.5v2.1M8 12.4v2.1M1.5 8h2.1M12.4 8h2.1M3.4 3.4l1.5 1.5M11.1 11.1l1.5 1.5M12.6 3.4l-1.5 1.5M4.9 11.1l-1.5 1.5",
@@ -35,6 +37,7 @@ const AREA_ICONS: Record<AreaId, string> = {
     sd: "M5.5 2.5h5v3.5h-5zM1.5 10.5h5V14h-5zM9.5 10.5h5V14h-5zM8 6v2.3M4 10.5V8.3h8v2.2",
     cb: "M8 4.2C6.6 3.2 4.8 2.8 2 2.8v9.6c2.8 0 4.6.4 6 1.4 1.4-1 3.2-1.4 6-1.4V2.8c-2.8 0-4.6.4-6 1.4zM8 4.2v9.6",
     vim: "M1.5 4.5h13v7.5h-13zM4 7h.01M6.5 7h.01M9 7h.01M11.5 7h.01M5 9.7h6",
+    sec: "M8 1.8 13.2 4v3.6c0 3.2-2.1 5.4-5.2 6.6-3.1-1.2-5.2-3.4-5.2-6.6V4zM6 6.4 4.7 7.8 6 9.2M10 6.4l1.3 1.4L10 9.2M8.6 5.8 7.4 9.8",
 };
 
 function AreaIcon({ id }: { id: AreaId }) {
@@ -101,15 +104,24 @@ const TABS: Record<AreaId, Tab[]> = {
         { to: "/vim/speed", label: "Speed tests", match: (p) => p.startsWith("/vim/speed") },
         { to: "/vim/stats", label: "Stats", match: (p) => p.startsWith("/vim/stats") },
     ],
+    // a challenge lights Challenges, wherever it was opened from; its own back link names the place
+    sec: [
+        { to: "/security" as Tab["to"], label: "Map", match: (p) => p === "/security" },
+        { to: "/security/path" as Tab["to"], label: "Path", match: (p) => p.startsWith("/security/path") },
+        { to: "/security/tracks" as Tab["to"], label: "Tracks", match: (p) => p.startsWith("/security/tracks") },
+        { to: "/security/challenges" as Tab["to"], label: "Challenges", match: (p) => p.startsWith("/security/challenges") || p.startsWith("/security/c/") },
+        { to: "/security/lessons" as Tab["to"], label: "Lessons", match: (p) => p.startsWith("/security/lessons") },
+    ],
 };
 
 /** Pages that are designed but not built yet; dimmed, in the area they belong to. */
-const LATER: Record<AreaId, string[]> = { dsa: [], rust: ["Library"], courses: ["Readiness"], sd: ["Stories", "Mock interview"], cb: [], vim: [] };
+const LATER: Record<AreaId, string[]> = { dsa: [], rust: ["Library"], courses: ["Readiness"], sd: ["Stories", "Mock interview"], cb: [], vim: [], sec: [] };
 
 const AREA_KEY = "anneal.area";
 const areaFromPath = (path: string): AreaId | null => {
     if (path.startsWith("/cookbook")) return "cb";
     if (path.startsWith("/vim")) return "vim";
+    if (path.startsWith("/security")) return "sec";
     if (path.startsWith("/courses")) return "courses";
     if (path.startsWith("/sd")) return "sd";
     if (path.startsWith("/rust") || path.startsWith("/t/") || path.startsWith("/p/")) return "rust";
@@ -149,6 +161,7 @@ export function Header({ area, compact = false, stats = true }: { area?: AreaId;
     const sd = useQuery({ queryKey: ["sd"], queryFn: api.sd, staleTime: 60_000 });
     const cookbook = useQuery({ queryKey: ["cookbook"], queryFn: api.cookbook, staleTime: 5 * 60_000 });
     const vimTracks = useQuery({ queryKey: ["vim"], queryFn: api.vim, staleTime: 60_000 });
+    const security = useSecurityCount();
     const streaks = useStreaks();
     const activity = useQuery({ queryKey: ["activity", "header"], queryFn: () => api.activity(["D"]), enabled: current === "dsa" });
     const [paletteOpen, setPaletteOpen] = useState(false);
@@ -172,6 +185,8 @@ export function Header({ area, compact = false, stats = true }: { area?: AreaId;
         cb: { done: cookbook.data ? cookbook.data.subjects.reduce((n, s) => n + s.pages.length, 0) + cookbook.data.samples.length : undefined, total: 0 },
         // the Vim tutor: lessons and levels done, over all there are in the published tracks
         vim: { done: vimTracks.data?.tracks.reduce((n, t) => n + t.done, 0), total: vimTracks.data?.tracks.reduce((n, t) => n + t.lessons, 0) ?? 0 },
+        // the Security section: challenges solved, over all there are
+        sec: { done: security.data?.done, total: security.data?.total ?? 0 },
     };
 
     // The page measures itself against the header: layouts that stick below it read --hdr-h.
@@ -328,7 +343,7 @@ export function Header({ area, compact = false, stats = true }: { area?: AreaId;
                     </div>
                 )}
             </header>
-            {stats && !compact && current !== "cb" && current !== "vim" && <StatsBar area={current} />}
+            {stats && !compact && current !== "cb" && current !== "vim" && current !== "sec" && <StatsBar area={current} />}
             <nav className="hd-dock" ref={dock} aria-label="Areas">
                 {AREAS.map((a) => (
                     <Link key={a.id} to={a.to} className={!global && a.id === current ? "on" : ""} style={{ "--c": a.color } as React.CSSProperties} aria-current={!global && a.id === current ? "page" : undefined} aria-label={a.label} title={areaTitle(a.label, counts[a.id])}>
@@ -383,7 +398,7 @@ function AreaSwitcher({ current, counts, progress }: { current: AreaId | null; c
         void document.fonts?.ready.then(place);
         addEventListener("resize", place);
         return () => removeEventListener("resize", place);
-    }, [current, progress, counts.dsa.done, counts.rust.done, counts.courses.done, counts.sd.done, counts.cb.done, counts.vim.done]);
+    }, [current, progress, counts.dsa.done, counts.rust.done, counts.courses.done, counts.sd.done, counts.cb.done, counts.vim.done, counts.sec.done]);
     const color = current ? AREAS.find((a) => a.id === current)!.color : "var(--acc)";
     return (
         <nav className="hd-areas" ref={box} aria-label="Areas">

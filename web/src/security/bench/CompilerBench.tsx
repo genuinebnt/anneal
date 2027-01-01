@@ -1,0 +1,501 @@
+// The compiler bench: one piece of C, two builds of it side by side, and which instructions each line became. Most builds are
+// recorded; your own code, other flags and Microsoft's compiler are built live on Compiler Explorer when you press Compile.
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { ApiError, api, type SecBench, type SecListing } from "../../api";
+import { toast } from "../../components/toasts";
+import { asmLine, codeLines, esc, explorerLink, operands } from "../code";
+import { Txt } from "../html";
+import { Chevron, Out } from "../icons";
+import { calm } from "../morph";
+import { Lines, type Follow, type Row } from "./Lines";
+import { ARCH, CC, OPT, OS, PAIRS, align, archs, became, buildCommand, change, compilerOf, decompiled, differs, flagsOf, full, hues, instructions, isInstruction, parts, recorded, letterOf, same, say, short, side, systems, why, type Aligned, type Arch, type Build, type Cc, type Listing, type Opt, type Os, type Pair, type Recorded } from "./compare";
+
+/** What a bench shows first. */
+export interface Setup {
+    /** The name its state is kept under. */
+    id: string;
+    program: string;
+    pair: Pair;
+    title: string;
+    lead: string;
+    /** Start with the pairs of lines covered, to guess first. */
+    covered?: boolean;
+}
+
+interface State {
+    program: string;
+    /** Two, or three. */
+    builds: Build[];
+    views: ("asm" | "dec")[];
+    /** The owner's versions of the programs, and whether theirs is the one shown. */
+    own: Record<string, string>;
+    mine: boolean;
+    tab: number;
+    open: boolean;
+    covered: boolean;
+    seen: number[];
+    /** The program to go back to after the canary pair, which needs one with an array. */
+    back: string;
+}
+
+const LEAD = "The same C through two builds. Choose a line to see what it became in each.";
+const KEY = "anneal.security.bench.";
+
+function load(s: Setup, r: Recorded): State {
+    const first: State = { program: s.program, builds: PAIRS[s.pair].of.map((x) => ({ ...x })), views: ["asm", "asm", "asm"], own: {}, mine: false, tab: 0, open: false, covered: !!s.covered, seen: [], back: "" };
+    try {
+        const kept = { ...first, ...(JSON.parse(localStorage.getItem(KEY + s.id) ?? "{}") as Partial<State>) };
+        return kept.program in r.prog ? kept : first;
+    } catch {
+        return first;
+    }
+}
+
+export function CompilerBench({ setup }: { setup: Setup }) {
+    const q = useQuery({ queryKey: ["security-bench"], queryFn: api.securityBench, staleTime: Infinity });
+    return (
+        <div id="cmp">
+            {q.data ? <Compare key={setup.id} setup={setup} data={q.data} /> : (
+                <div className="hx-bench cmp" role="group" aria-label={setup.title}>
+                    <header><h2>{setup.title}</h2><p className="cld"><Txt>{setup.lead}</Txt></p></header>
+                    {q.isError ? (
+                        <div className="hx-empty" style={{ padding: "24px 20px" }}>
+                            <p>The compiler output did not load. Check the connection, then try again.</p>
+                            <button type="button" className="hx-btn" onClick={() => void q.refetch()}>Try again</button>
+                        </div>
+                    ) : <div className="hx-sk" style={{ height: 320, margin: "16px 20px 20px" }} />}
+                </div>
+            )}
+        </div>
+    );
+}
+
+/** A build on Compiler Explorer. Nothing is sent until `refetch`, which is the Compile button. */
+function useLive(source: string, x: Build, data: SecBench) {
+    const k = compilerOf(data.compilers, x);
+    const flags = flagsOf(x, k?.flags);
+    return useQuery({
+        queryKey: ["security-compile", k?.id, flags, source],
+        queryFn: () => api.securityCompile({ compiler: k!.id, flags, source }),
+        enabled: false,
+        retry: false,
+        staleTime: Infinity,
+        gcTime: Infinity,
+    });
+}
+
+function usePhone() {
+    const [is, set] = useState(() => matchMedia("(max-width:720px)").matches);
+    useEffect(() => {
+        const q = matchMedia("(max-width:720px)");
+        const on = () => set(q.matches);
+        q.addEventListener("change", on);
+        return () => q.removeEventListener("change", on);
+    }, []);
+    return is;
+}
+
+/** An instruction with the operands that differ underlined, and the letter a byte is compared with beside it. */
+function instruction(t: string, d: "only" | boolean[] | undefined, open: boolean): string {
+    const letter = open ? letterOf(t) : null;
+    const note = letter ? `<em class="h-c">  '${esc(letter)}'</em>` : "";
+    if (!Array.isArray(d) || !isInstruction(t)) return asmLine(t) + note;
+    const m = t.match(/^(\s*\S+\s*)(.*)$/)!;
+    return asmLine(m[1]!) + parts(m[2]!).map((o, i) => (d[i] ? `<u>${operands(o)}</u>` : operands(o))).join(", ") + note;
+}
+
+function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
+    const r = data.recorded;
+    const all = data.compilers;
+    const [s, setS] = useState(() => load(setup, r));
+    const [edit, setEdit] = useState(false);
+    const [pin, setPin] = useState({ line: 0, from: "" });
+    const [hover, setHover] = useState({ line: 0, from: "" });
+    const phone = usePhone();
+    const text = useRef<HTMLTextAreaElement>(null);
+    const editButton = useRef<HTMLButtonElement>(null);
+    const row = useRef<HTMLDivElement>(null);
+    const set = (part: Partial<State>) => setS((o) => ({ ...o, ...part }));
+    useEffect(() => {
+        try {
+            localStorage.setItem(KEY + setup.id, JSON.stringify(s));
+        } catch {
+            // storage can be refused; the bench then starts over with the page
+        }
+    }, [s, setup.id]);
+
+    const p = s.builds;
+    const original = r.prog[s.program]!.c;
+    const code = s.mine ? (s.own[s.program] ?? original) : original;
+    const sides = p.map((_, i) => i);
+    // hooks are never called a varying number of times: with two builds the third asks for the second again
+    const live = [useLive(code, p[0]!, data), useLive(code, p[1]!, data), useLive(code, p[2] ?? p[1]!, data)] as const;
+    const kept = p.map((x) => (s.mine ? undefined : recorded(r, s.program, x)));
+    const lists = sides.map((i): Listing | undefined => {
+        const l: SecListing | undefined = live[i]!.data;
+        return kept[i] ?? (l?.ok ? [l.lines, l.from] : undefined);
+    });
+    const [left, right, third] = lists;
+    const colours = useMemo(() => hues([left, right, third].filter((l) => l !== undefined)), [left, right, third]);
+    const aligned = useMemo(() => (p.length === 2 && left && right && p[0]!.a === p[1]!.a && !same(p[0]!, p[1]!) ? align(left[0], right[0]) : null), [left, right, p]);
+    const hue = (line: number): CSSProperties | undefined => (colours.has(line) ? ({ "--c": `oklch(var(--tpl) var(--tpc) ${colours.get(line)})` } as CSSProperties) : undefined);
+    const open = (line: number) => !s.covered || s.seen.includes(line);
+    const follow: Follow = { lit: pin.line || (open(hover.line) ? hover.line : 0), pinned: pin.line, from: pin.line ? pin.from : hover.from };
+
+    const unpin = () => setPin({ line: 0, from: "" });
+    const choose = (from: string) => (line: number, keep: boolean) => {
+        const to = !keep && pin.line === line ? 0 : line;
+        setPin({ line: to, from });
+        if (to && s.covered && colours.has(to) && !s.seen.includes(to)) set({ seen: [...s.seen, to] });
+    };
+    const point = (from: string) => (line: number) => {
+        if (!pin.line && (hover.line !== line || hover.from !== from)) setHover({ line, from });
+    };
+    const build = (i: number, part: Partial<Build>) => set({ builds: p.map((x, j) => (i === j ? change(all, x, part) : x)) });
+    const view = (i: number, v: "asm" | "dec") => set({ views: s.views.map((x, j) => (i === j ? v : x)) });
+
+    const pair = (k: Pair) => {
+        unpin();
+        const next: Partial<State> = { builds: PAIRS[k].of.map((x) => ({ ...x })), tab: Math.min(s.tab, PAIRS[k].of.length - 1) };
+        if (k === "can" && !s.mine && s.program !== "greet") Object.assign(next, { back: s.program, program: "greet", seen: [] });
+        else if (k !== "can" && s.back) Object.assign(next, { back: "", ...(s.program === "greet" && !s.mine ? { program: s.back, seen: [] } : {}) });
+        if (next.program) setEdit(false);
+        set(next);
+    };
+    useLayoutEffect(() => {
+        const on = row.current?.querySelector<HTMLElement>("[aria-pressed=true]");
+        if (on && row.current!.scrollWidth > row.current!.clientWidth) row.current!.scrollLeft = on.offsetLeft - row.current!.offsetLeft - 16;
+    }, [p]);
+
+    const write = (t: string) => {
+        const own = { ...s.own };
+        if (t === original) delete own[s.program];
+        else own[s.program] = t;
+        set({ own, mine: t !== original });
+    };
+    const clear = () => {
+        const { [s.program]: gone, ...own } = s.own;
+        const program = s.program;
+        set({ own, mine: false });
+        text.current?.focus({ preventScroll: true });
+        if (gone !== undefined) toast("in", "Your version is cleared", undefined, { label: "Undo", run: () => (setS((o) => ({ ...o, program, own: { ...o.own, [program]: gone }, mine: true })), void requestAnimationFrame(() => (text.current ?? editButton.current)?.focus({ preventScroll: true }))) });
+    };
+    const startEdit = () => {
+        unpin();
+        if (!edit && s.own[s.program] !== undefined) set({ mine: true });
+        setEdit(!edit);
+    };
+    useEffect(() => {
+        if (edit) text.current?.focus({ preventScroll: true });
+    }, [edit]);
+
+    const source = useMemo(() => codeLines(code), [code]);
+    const plain = code.split("\n");
+    const sourceRows = useMemo(
+        (): Row[] => source.map((html, i) => ({ id: `cs${i + 1}`, line: i + 1, mark: i + 1, html: html || " ", live: !!plain[i]!.trim(), tinted: colours.has(i + 1) })),
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [source, colours],
+    );
+    const waiting = sides.filter((i) => !lists[i] && !live[i]!.data);
+    const compile = () => waiting.forEach((i) => void live[i]!.refetch());
+
+    return (
+        <div className="hx-bench cmp" role="group" aria-label={setup.title} data-tab={s.tab} data-n={p.length} onPointerLeave={() => setHover({ line: 0, from: "" })} onKeyDown={(e) => e.key === "Escape" && pin.line > 0 && (e.stopPropagation(), unpin())}>
+            <header>
+                <h2>{setup.title}</h2>
+                <p className="cld"><Txt>{s.program === setup.program && !s.mine ? setup.lead : LEAD}</Txt></p>
+            </header>
+            <div className="hx-cmpb">
+                <div className="hx-cmpt">
+                    <label>
+                        Code
+                        <span className="hx-sel">
+                            <select
+                                value={s.mine ? `${s.program}.own` : s.program}
+                                onChange={(e) => {
+                                    const [program, own] = e.target.value.split(".");
+                                    unpin();
+                                    setEdit(false);
+                                    set({ program: program!, mine: !!own, back: "", seen: [] });
+                                }}
+                            >
+                                {Object.entries(r.prog).flatMap(([k, v]) => [
+                                    <option key={k} value={k}>{v.t}</option>,
+                                    ...(s.own[k] !== undefined ? [<option key={`${k}.own`} value={`${k}.own`}>{v.t}, your version</option>] : []),
+                                ])}
+                            </select>
+                            <Chevron />
+                        </span>
+                    </label>
+                    <div className="hx-prs" role="group" aria-label="Compare" ref={row}>
+                        {(Object.keys(PAIRS) as Pair[]).map((k) => <button key={k} type="button" className="hx-tp" aria-pressed={PAIRS[k].of.length === p.length && PAIRS[k].of.every((x, i) => same(x, p[i]!))} onClick={() => pair(k)}>{PAIRS[k].name}</button>)}
+                    </div>
+                </div>
+                <div className="hx-cmpg">
+                    <section className="csrc" aria-label="C source">
+                        <div className="bar">
+                            <b>C</b>
+                            <span>
+                                {setup.covered && !edit && lists.some(Boolean) && <button type="button" className="hx-copy" onClick={() => (unpin(), set({ covered: !s.covered, seen: [] }))}>{s.covered ? "Show all" : "Cover again"}</button>}
+                                <Copy text={code} />
+                                <button type="button" className="hx-copy" ref={editButton} onClick={startEdit}>{edit ? "Done" : "Edit"}</button>
+                            </span>
+                        </div>
+                        <div id="cs">
+                            {edit ? (
+                                <>
+                                    <div className="ced">
+                                        <pre className="cgt" aria-hidden="true">{plain.map((_, i) => i + 1).join("\n")}</pre>
+                                        <div>
+                                            <pre aria-hidden="true" dangerouslySetInnerHTML={{ __html: `${source.join("\n")}\n` }} />
+                                            <textarea ref={text} value={code} wrap="off" spellCheck={false} autoCapitalize="off" autoComplete="off" autoCorrect="off" aria-label="C source, your version" onChange={(e) => write(e.target.value)} />
+                                        </div>
+                                    </div>
+                                    <button type="button" className="hx-lk" id="cr" onClick={clear}>Start over from the original</button>
+                                </>
+                            ) : (
+                                <>
+                                    <Lines name="source" label="C source. Up and down choose a line." rows={sourceRows} hue={hue} follow={follow} onPin={choose("source")} onHover={point("source")} under={phone && lists.some(Boolean) ? <Answer key={pin.line} line={pin.line} builds={p} lists={lists} aligned={aligned} hue={hue(pin.line)} /> : undefined} />
+                                    {s.mine && <button type="button" className="hx-lk" id="cm" onClick={() => (unpin(), set({ mine: false }), editButton.current?.focus({ preventScroll: true }))}>See the original</button>}
+                                </>
+                            )}
+                        </div>
+                        <div className="hx-cd"><Tell s={s} r={r} pin={pin.line} lists={lists} aligned={aligned} lines={[...colours.keys()]} /></div>
+                    </section>
+                    <div className="hx-segm ctab" role="group" aria-label="Build to show">
+                        {sides.map((i) => <button key={i} type="button" aria-pressed={s.tab === i} onClick={() => set({ tab: i })}>{short(p, i)}</button>)}
+                    </div>
+                    {sides.map((i) => {
+                        const x = p[i]!;
+                        const list = lists[i];
+                        const dec = s.mine ? undefined : decompiled(r, s.program, x);
+                        const where = side(i, p.length);
+                        return (
+                            <section key={i} className={`cpane${s.open ? " opn" : ""}`} id={`p${i}`} aria-label={`Build on the ${where}`}>
+                                <button type="button" className="cbt" aria-expanded={s.open} aria-controls={`cf${i}`} onClick={() => set({ open: !s.open })}>
+                                    <span className="vh">Change the {where} build: </span><b>{full(x)}</b><span aria-hidden="true">Change<Chevron /></span>
+                                </button>
+                                <div className="ccf" id={`cf${i}`}>
+                                    <Choice name={`Compiler, ${where}`} value={x.c} of={Object.entries(CC)} onChange={(c) => build(i, { c: c as Cc })} />
+                                    <Choice name={`Processor, ${where}`} value={x.a} of={archs(all, x).map((a) => [a, ARCH[a]])} onChange={(a) => build(i, { a: a as Arch })} />
+                                    <Choice name={`System, ${where}`} value={x.o} of={systems(all, x).map((o) => [o, OS[o]])} onChange={(o) => build(i, { o: o as Os })} />
+                                    <Choice name={`Optimisation, ${where}`} value={x.l} of={Object.entries(OPT)} onChange={(l) => build(i, { l: l as Opt })} />
+                                    <Flags name={`More flags, ${where}`} value={x.x} onChange={(f) => build(i, { x: f })} />
+                                    <button type="button" className="hx-tp" aria-pressed={x.g} onClick={() => build(i, { g: !x.g })}>Stack canary<span className="vh">, {where}</span></button>
+                                </div>
+                                <div className="bar">
+                                    <div className="cvw" role="group" aria-label={`View, ${where}`}>
+                                        <button type="button" aria-pressed={s.views[i] === "asm"} onClick={() => view(i, "asm")}>Assembly<span className="vh">, {where}</span></button>
+                                        <button type="button" aria-pressed={s.views[i] === "dec"} onClick={() => view(i, "dec")}>Decompiled<span className="vh">, {where}</span></button>
+                                    </div>
+                                    {(s.views[i] === "dec" ? dec : list) && <Copy text={s.views[i] === "dec" ? dec! : list![0].join("\n")} label={`Copy the ${where} side`} />}
+                                </div>
+                                <div className="cout">
+                                    {s.views[i] === "dec" ? (
+                                        dec ? <Decompiled code={dec} label={`Decompiled, ${where}`} /> : (
+                                            <div className="cno">
+                                                <p><b>No decompiled view of this build</b></p>
+                                                <p>It was recorded for Linux builds without a canary, from GCC on every processor except RISC-V and from Clang on x64 and ARM64.</p>
+                                                <button type="button" className="hx-btn sec" onClick={(e) => (view(i, "asm"), e.currentTarget.closest(".cpane")?.querySelector<HTMLElement>(".cvw button")?.focus({ preventScroll: true }))}>Back to the assembly</button>
+                                            </div>
+                                        )
+                                    ) : list ? (
+                                        <Assembly name={`r${i}`} label={`Assembly, ${where}. Up and down follow the instructions.`} list={list} marks={aligned?.near ? aligned.marks[i as 0 | 1] : undefined} open={open} covered={s.covered} seen={s.seen} hue={hue} follow={follow} onPin={choose(`r${i}`)} onHover={point(`r${i}`)} />
+                                    ) : (
+                                        <Ask q={live[i]!} x={x} data={data} code={code} all={waiting.length} compile={compile} mine={s.mine} />
+                                    )}
+                                </div>
+                                <p className="cft">
+                                    {s.views[i] === "dec" ? dec && `Decompiled by ${r.dec.by}. ` : list && `${instructions(list)} instructions. `}
+                                    {(s.views[i] === "dec" ? dec : kept[i]) && `Recorded with ${CC[x.c]} ${r.ver[x.c]}${x.o === "macos" ? ", using Clang's macOS target" : ""}.`}
+                                    {s.views[i] === "asm" && !kept[i] && list && `Compiled live with ${compilerOf(all, x)?.name}.`}
+                                </p>
+                            </section>
+                        );
+                    })}
+                </div>
+                <Foot s={s} r={r} data={data} code={code} kept={kept} />
+            </div>
+        </div>
+    );
+}
+
+function Choice({ name, value, of, onChange }: { name: string; value: string; of: [string, string][]; onChange: (v: string) => void }) {
+    return (
+        <label>
+            <span className="vh">{name}</span>
+            <span className="hx-sel"><select value={value} onChange={(e) => onChange(e.target.value)}>{of.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select><Chevron /></span>
+        </label>
+    );
+}
+
+/** Typed flags take effect a moment after the last key, so half a flag is never a build. */
+function Flags({ name, value, onChange }: { name: string; value: string; onChange: (v: string) => void }) {
+    const [text, setText] = useState(value);
+    useEffect(() => setText(value), [value]);
+    useEffect(() => {
+        if (text === value) return;
+        const t = setTimeout(() => onChange(text), 250);
+        return () => clearTimeout(t);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [text]);
+    return <label className="cfl"><span className="vh">{name}</span><input value={text} maxLength={200} placeholder="More flags" autoCapitalize="off" autoComplete="off" spellCheck={false} onChange={(e) => setText(e.target.value)} /></label>;
+}
+
+function Copy({ text, label }: { text: string; label?: string }) {
+    const [said, setSaid] = useState(false);
+    useEffect(() => {
+        if (!said) return;
+        const t = setTimeout(() => setSaid(false), 1500);
+        return () => clearTimeout(t);
+    }, [said]);
+    const copy = () => navigator.clipboard.writeText(text).then(() => setSaid(true), () => toast("er", "Copying is blocked here", "Select the text and copy it yourself."));
+    return <button type="button" className="hx-copy" aria-label={said ? undefined : label} aria-live="polite" onClick={copy}>{said ? "Copied" : "Copy"}</button>;
+}
+
+function rowsOf(name: string, list: Listing, marks: Aligned["marks"][number] | undefined, open: (line: number) => boolean): Row[] {
+    return list[0].map((l, n) => {
+        const line = list[1][n] ?? 0;
+        const ok = open(line);
+        return { id: `${name}-${n}`, line, mark: line ? (ok ? line : <span aria-label="covered">?</span>) : "", html: instruction(l, marks?.get(n), ok), live: line > 0, tinted: line > 0 && ok, extra: marks?.get(n) === "only" ? " pl" : "" };
+    });
+}
+
+function Assembly({ name, label, list, marks, open, covered, seen, ...rest }: { name: string; label: string; list: Listing; marks: Aligned["marks"][number] | undefined; open: (line: number) => boolean; covered: boolean; seen: number[] } & Pick<Parameters<typeof Lines>[0], "hue" | "follow" | "onPin" | "onHover">) {
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const rows = useMemo(() => rowsOf(name, list, marks, open), [name, list, marks, covered, seen]);
+    return <Lines name={name} label={label} rows={rows} marks={!!marks} {...rest} />;
+}
+
+function Decompiled({ code, label }: { code: string; label: string }) {
+    const lines = useMemo(() => codeLines(code), [code]);
+    return <div className="hx-lines dec" tabIndex={0} role="region" aria-label={label}>{lines.map((l, n) => <div key={n} className="cl"><i>{n + 1}</i><code dangerouslySetInnerHTML={{ __html: l || " " }} /></div>)}</div>;
+}
+
+/** On a phone the instructions of the chosen line open right under it. */
+function Answer({ line, builds, lists, aligned, hue }: { line: number; builds: readonly Build[]; lists: readonly (Listing | undefined)[]; aligned: Aligned | null; hue: CSSProperties | undefined }) {
+    const box = useRef<HTMLDivElement>(null);
+    useLayoutEffect(() => {
+        const b = box.current!;
+        b.style.width = `${b.parentElement!.clientWidth}px`;
+        b.scrollIntoView({ block: "nearest", behavior: calm() ? "instant" : "smooth" });
+        if (!calm()) b.animate([{ opacity: 0, transform: "translateY(-4px)" }, { opacity: 1, transform: "none" }], { duration: 150, easing: "ease-out" });
+    }, []);
+    return (
+        <div className="ans" aria-hidden="true" style={hue} ref={box}>
+            {lists.map((l, i) => (
+                <div key={i}>
+                    <b>{short(builds, i)}</b>
+                    {!l ? <span>Not compiled</span> : became(l, line) ? (
+                        <div className="ar">{rowsOf("a", l, aligned?.near ? aligned.marks[i as 0 | 1] : undefined, () => true).filter((r) => r.line === line).map((r) => <div key={r.id} className={`cl u${r.extra}`} style={hue}><i>{r.mark}</i><code dangerouslySetInnerHTML={{ __html: r.html }} /></div>)}</div>
+                    ) : <span>None of its own</span>}
+                </div>
+            ))}
+        </div>
+    );
+}
+
+/** A build that is not recorded: what would be sent where, and the button that sends it. */
+function Ask({ q, x, data, code, all, compile, mine }: { q: ReturnType<typeof useLive>; x: Build; data: SecBench; code: string; all: number; compile: () => void; mine: boolean }) {
+    const k = compilerOf(data.compilers, x)!;
+    const flags = flagsOf(x, k.flags);
+    const link = <a className={`hx-btn${data.live && !q.data ? " sec" : ""}`} href={explorerLink(code, [{ id: k.id, options: flags }])} target="_blank" rel="noopener">Open in Compiler Explorer<Out /></a>;
+    if (q.data && !q.data.ok)
+        return (
+            <div className="cno" role="status">
+                <p><b>It does not compile</b></p>
+                <pre className="cer" tabIndex={0}>{q.data.messages.trim() || "The compiler gave no reason."}</pre>
+                {link}
+            </div>
+        );
+    const failed = q.isError && !q.isFetching;
+    return (
+        <div className="cno" role="status">
+            <p><b>{k.name}</b><code>{flags}</code></p>
+            {failed && <p className="cer">{q.error instanceof ApiError ? q.error.message : "Compiler Explorer could not be reached. Try again in a moment."}</p>}
+            {data.live ? (
+                <>
+                    <p>{mine ? "Your own code is" : x.c === "msvc" ? "Microsoft's compiler is" : "These flags are"} not recorded here. Compile sends the C on the left and these flags to Compiler Explorer, a public website.</p>
+                    <button type="button" className="hx-btn" disabled={q.isFetching} onClick={compile}>{q.isFetching ? "Compiling…" : failed ? "Try again" : all > 1 ? `Compile ${all > 2 ? "all three" : "both"}` : "Compile"}</button>
+                </>
+            ) : (
+                <><p>This build is not recorded here, and live compiling is turned off on this server.</p>{link}</>
+            )}
+        </div>
+    );
+}
+
+const capital = (t: string) => t && t[0]!.toUpperCase() + t.slice(1);
+const count = (n: number) => `instruction${n === 1 ? "" : "s"}`;
+
+/** What the sides say about the chosen line, or about the whole function. */
+function Tell({ s, r, pin, lists, aligned, lines }: { s: State; r: Recorded; pin: number; lists: readonly (Listing | undefined)[]; aligned: Aligned | null; lines: number[] }) {
+    const p = s.builds;
+    const there = lists.flatMap((l, i) => (l ? [{ l, i }] : []));
+    let head: ReactNode = null;
+    let more: ReactNode = null;
+    /** `At -O0: 12 instructions. At -O2: 3.` */
+    const counts = (of: (l: Listing) => number) => there.map(({ l, i }, k) => <span key={i}>{capital(say(p, i))}: <b>{of(l)}</b>{k === 0 && ` ${count(of(l))}`}. </span>);
+    if (!there.length) head = s.mine ? "This is your version. It is kept on this device." : null;
+    else if (pin) {
+        const n = there.map(({ l }) => became(l, pin));
+        const gone = n.indexOf(0);
+        if (n.every((x) => !x)) head = `Line ${pin} has no instructions of its own in ${there.length > 1 ? "any of these builds" : "this build"}.`;
+        else {
+            head = <><strong>Line {pin}.</strong> {counts((l) => became(l, pin))}</>;
+            if (gone >= 0) more = `No instruction carries this line's number ${say(p, there[gone]!.i)}. The compiler merged it into other lines or dropped it.`;
+        }
+    } else if (s.covered) {
+        const seen = lines.filter((l) => s.seen.includes(l)).length;
+        head = seen ? `You checked ${seen} of ${lines.length} lines.` : `${lines.length} lines became instructions. Which ones go together?`;
+    } else if (p.length === 2 && same(p[0]!, p[1]!)) head = "Both sides are the same build. Change one of them.";
+    else {
+        const marked = aligned?.near && (aligned.changed > 0 || aligned.only[0] > 0 || aligned.only[1] > 0);
+        head = counts(instructions);
+        more = (
+            <>
+                <Txt>{why(p, lists, aligned)}</Txt>
+                {marked && <span className="ckey">{(aligned.only[0] > 0 || aligned.only[1] > 0) && <><b>+</b> is only on that side.</>}{aligned.changed > 0 && <> <u>Underlined</u> parts differ.</>}</span>}
+            </>
+        );
+    }
+    return (
+        <>
+            <p role="status">{head}</p>
+            {(more || s.back) && <p>{s.back && <>Switched to <b>{r.prog[s.program]!.t}</b>, because <code>{s.back}</code> has no array to protect. </>}{more}</p>}
+        </>
+    );
+}
+
+function Foot({ s, r, data, code, kept }: { s: State; r: Recorded; data: SecBench; code: string; kept: readonly (Listing | undefined)[] }) {
+    const p = s.builds;
+    const all = data.compilers;
+    const names = [...new Set(p.map((x) => compilerOf(all, x)?.name))].join(" and ");
+    const old = [...new Set(p.filter((_, i) => kept[i]).map((x) => `${CC[x.c]} ${r.ver[x.c]}`))].join(" and ");
+    // Dogbolt needs a file, so the command follows the side shown, unless only Microsoft's compiler could build it
+    const i = p[s.tab]?.c !== "msvc" ? s.tab : p.findIndex((x) => x.c !== "msvc");
+    const file = s.mine ? "mine" : s.program;
+    const command = i >= 0 ? buildCommand(all, p[i]!, file) : "";
+    return (
+        <footer>
+            <div className="cgo">
+                <a className="hx-btn sec" href={explorerLink(code, p.map((x) => ({ id: compilerOf(all, x)!.id, options: flagsOf(x, compilerOf(all, x)!.flags) })))} target="_blank" rel="noopener">Open {p.length > 2 ? "all three" : "both"} in Compiler Explorer<Out /></a>
+                <span>It opens with {names}.{old && ` That is newer than the ${old} recorded here, so the output may differ.`}</span>
+            </div>
+            <details className="hx-hint dog">
+                <summary>Compare 13 decompilers on Dogbolt<Chevron /></summary>
+                <div>
+                    <p><b>Dogbolt keeps every file you upload</b> and shares it with the makers of the decompilers. It takes files under 2 MB. Send only programs you may share, never private work or malware samples. Nothing is sent from here.</p>
+                    {command && (
+                        <div>
+                            <p>Save the C above as <code>{file}.c</code> and build it {differs(p).length ? say(p, i) : ""}. Then drop <code>{file}.o</code> on their page.</p>
+                            <div className="hx-cmd"><pre tabIndex={0}>{command}</pre><Copy text={command} /></div>
+                        </div>
+                    )}
+                    <a className="hx-btn sec" href="https://dogbolt.org/" target="_blank" rel="noopener">Open Dogbolt<Out /></a>
+                </div>
+            </details>
+        </footer>
+    );
+}
