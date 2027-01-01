@@ -1,0 +1,23 @@
+# SPOILER: the answer is in here.
+[[builds]]
+name = "nightshift"
+letter = "C"
+sources = ["nightshift.c"]
+flags = ["-O1", "-fno-inline"]
+stripped = true
+
+[tested]
+linux-x64 = "run"
+linux-x86 = "run"
+linux-arm64 = "emulated"
+windows-x64 = "emulated"
+windows-x86 = "emulated"
+macos-arm64 = "emulated"
+macos-x64 = "emulated"
+
+[[answers]]
+id = "code"
+prompt = "The code the program prints at the end"
+example = "WORD-WORD-WORD"
+salt = "boss1-code"
+text = "NIGHT-OWL-CLOCKS-OUT"
