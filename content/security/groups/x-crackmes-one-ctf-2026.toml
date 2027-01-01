@@ -1,0 +1,184 @@
+id = "x-crackmes-one-ctf-2026"
+kind = "contest"
+name = "crackmes.one CTF 2026"
+summary = "Pure reversing, straight from the crackme community. Difficulty is estimated from the contest."
+
+[[steps]]
+id = "xcrackmes-one-ctf-2026-a-matteroftime"
+title = "A_MatterOfTime"
+new = "Reversing task from crackmes.one CTF 2026."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/crackmesone/ctf-2026-challenges-public/tree/HEAD/A_MatterOfTime"]]
+
+[[steps]]
+id = "xcrackmes-one-ctf-2026-flrscrnsvr"
+title = "FLRSCRNSVR"
+new = "Reversing task from crackmes.one CTF 2026."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/crackmesone/ctf-2026-challenges-public/tree/HEAD/FLRSCRNSVR"]]
+
+[[steps]]
+id = "xcrackmes-one-ctf-2026-fatmike"
+title = "Fatmike"
+new = "Reversing task from crackmes.one CTF 2026."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/crackmesone/ctf-2026-challenges-public/tree/HEAD/Fatmike"]]
+
+[[steps]]
+id = "xcrackmes-one-ctf-2026-fatmike-02"
+title = "Fatmike_02"
+new = "Reversing task from crackmes.one CTF 2026."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/crackmesone/ctf-2026-challenges-public/tree/HEAD/Fatmike_02"]]
+
+[[steps]]
+id = "xcrackmes-one-ctf-2026-flipvm"
+title = "FlipVM"
+new = "Reversing task from crackmes.one CTF 2026."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/crackmesone/ctf-2026-challenges-public/tree/HEAD/FlipVM"]]
+
+[[steps]]
+id = "xcrackmes-one-ctf-2026-matryoshka-v2"
+title = "Matryoshka v2"
+new = "Reversing task from crackmes.one CTF 2026."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/crackmesone/ctf-2026-challenges-public/tree/HEAD/Matryoshka%20v2"]]
+
+[[steps]]
+id = "xcrackmes-one-ctf-2026-what-did-you-type"
+title = "What did you type"
+new = "Reversing task from crackmes.one CTF 2026."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/crackmesone/ctf-2026-challenges-public/tree/HEAD/What%20did%20you%20type"]]
+
+[[steps]]
+id = "xcrackmes-one-ctf-2026-connected"
+title = "connected"
+new = "Reversing task from crackmes.one CTF 2026."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/crackmesone/ctf-2026-challenges-public/tree/HEAD/connected"]]
+
+[[steps]]
+id = "xcrackmes-one-ctf-2026-cryptpad"
+title = "cryptpad"
+new = "Reversing task from crackmes.one CTF 2026."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/crackmesone/ctf-2026-challenges-public/tree/HEAD/cryptpad"]]
+
+[[steps]]
+id = "xcrackmes-one-ctf-2026-httpd"
+title = "httpd"
+new = "Reversing task from crackmes.one CTF 2026."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/crackmesone/ctf-2026-challenges-public/tree/HEAD/httpd"]]
+
+[[steps]]
+id = "xcrackmes-one-ctf-2026-moment"
+title = "moment"
+new = "Reversing task from crackmes.one CTF 2026."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/crackmesone/ctf-2026-challenges-public/tree/HEAD/moment"]]
+
+[[steps]]
+id = "xcrackmes-one-ctf-2026-wallpaper"
+title = "wallpaper"
+new = "Reversing task from crackmes.one CTF 2026."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/crackmesone/ctf-2026-challenges-public/tree/HEAD/wallpaper"]]

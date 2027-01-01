@@ -1,0 +1,439 @@
+id = "x-hitcon-ctf-2024"
+kind = "contest"
+name = "HITCON CTF 2024"
+summary = "Taiwan's elite contest. Difficulty is estimated from how many teams solved each task."
+
+[[steps]]
+id = "xhitcon-ctf-2024-personal-web-space-1"
+title = "Personal Web Space 1"
+new = "Web task from HITCON CTF 2024."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the contest files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases"]]
+
+[[steps]]
+id = "xhitcon-ctf-2024-personal-web-space-2"
+title = "Personal Web Space 2"
+new = "Misc task from HITCON CTF 2024."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the contest files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases"]]
+
+[[steps]]
+id = "xhitcon-ctf-2024-wtfkeylogger"
+title = "wtfkeylogger"
+new = "Reversing task from HITCON CTF 2024."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/wtfkeylogger-2d758db3bf0852ad8258d0d13f151c0fe50aa010.tar.gz>"]]
+
+[[steps]]
+id = "xhitcon-ctf-2024-seccomp-hell"
+title = "Seccomp Hell"
+new = "Exploitation task from HITCON CTF 2024."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/seccomphell-fe8e817a92294a8810182a9c9737d83083554b61.tar.gz>"]]
+
+[[steps]]
+id = "xhitcon-ctf-2024-penguin-and-crab"
+title = "penguin and crab"
+new = "Reversing task from HITCON CTF 2024."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/penguin-and-crab-276719eb79c08d95ecaa6075e317b0641fb15d1f.tar.gz>"]]
+
+[[steps]]
+id = "xhitcon-ctf-2024-waifutwox"
+title = "waifutwox"
+new = "Reversing task from HITCON CTF 2024."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/waifutwox-f2d7aa662f71515ed0edc5a7b299ce8c0fb80b71.tar.gz>"]]
+
+[[steps]]
+id = "xhitcon-ctf-2024-eclcg"
+title = "ECLCG"
+new = "Crypto task from HITCON CTF 2024."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/eclcg-6337bccedd99545c3d8075968822700284d9512b.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2024-flag-reader"
+title = "Flag Reader"
+new = "Misc task from HITCON CTF 2024."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/flag_reader-d2c3fa42e56f65b5c09b72a55be2e11cf3384d54.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2024-hyper512"
+title = "Hyper512"
+new = "Crypto task from HITCON CTF 2024."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/hyper512-81fe54e5ee9a71b04abc04c7558e753270e67e22.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2024-matprod"
+title = "MatProd"
+new = "Crypto task from HITCON CTF 2024."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/matprod-b05aa9e1f1271be947f2432e23de8071d47d71d5.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2024-private-browsing"
+title = "Private Browsing+"
+new = "Web task from HITCON CTF 2024."
+topic = 12
+subtopic = "CTF web"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/private_browsing_plus-9c3736d0296c04c2571f8cefdc33142d1f7974b7.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2024-rclone"
+title = "RClonE"
+new = "Web task from HITCON CTF 2024."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/rclone-3dc8d6e88e14bc6f19aa6fbed2aea25153761a1d.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2024-truth-of-npm"
+title = "Truth of NPM"
+new = "Web task from HITCON CTF 2024."
+topic = 12
+subtopic = "CTF web"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/truth_of_npm-511dcf7b0f2f3b0b8446797bdec2972cf7f6c3b0.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2024-zkpof"
+title = "ZKPoF"
+new = "Crypto task from HITCON CTF 2024."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/zkpof-71a2e2358509491ea905ef54a7736ea1db6ec0ff.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2024-brokenshare"
+title = "BrokenShare"
+new = "Crypto task from HITCON CTF 2024."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/brokenshare-4af73c97cbac939d9eade6a32503050a7403ba47.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2024-antivirus"
+title = "AntiVirus"
+new = "Reversing task from HITCON CTF 2024."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/antivirus-52203eb98e323ba241c3716caa32f3536f5c8856.tar.gz>"]]
+
+[[steps]]
+id = "xhitcon-ctf-2024-reescape"
+title = "reEscape"
+new = "Exploitation task from HITCON CTF 2024."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/reescape-af42652389044232f9f5da75dee29a72ad840d33.tar.gz>"]]
+
+[[steps]]
+id = "xhitcon-ctf-2024-halloween"
+title = "Halloween"
+new = "Exploitation task from HITCON CTF 2024."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/halloween-40d5819398d8af8d3d264f8da4e1a59bbb348371.tar.gz>"]]
+
+[[steps]]
+id = "xhitcon-ctf-2024-imagikatragicka"
+title = "ImagikaTragicka"
+new = "Web task from HITCON CTF 2024."
+topic = 12
+subtopic = "CTF web"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/ImagikaTragicka-e83fc3ec73ccf441815a0de2bd50ab5a8f9c71d7.tar.gz>"]]
+
+[[steps]]
+id = "xhitcon-ctf-2024-echo-as-a-service"
+title = "Echo as a Service"
+new = "Web task from HITCON CTF 2024."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/eaas-a9e76a905cbde9556353890f49ca9bc6bcd3aade.tar.gz>"]]
+
+[[steps]]
+id = "xhitcon-ctf-2024-lustrous"
+title = "Lustrous"
+new = "Misc task from HITCON CTF 2024."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/lustrous-e8b4ee1f74b5f0f2392436f5def8bc5ede435bbf.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2024-no-exit-room"
+title = "No-Exit Room"
+new = "Misc task from HITCON CTF 2024."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/noexitroom-86ae89dadca8f5b78db0488f5f5e0fcf3b3aed77.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2024-revisual"
+title = "Revisual"
+new = "Reversing task from HITCON CTF 2024."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/revisual-f26d3e360816473269012137ba389ab5da81b9e9.tar.gz>"]]
+
+[[steps]]
+id = "xhitcon-ctf-2024-pcbc-revenge"
+title = "PCBC Revenge"
+new = "Crypto task from HITCON CTF 2024."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/pcbcrevenge-c0d378ae18174b115d12945bfcd9a7d42229e18f.tar.gz>"]]
+
+[[steps]]
+id = "xhitcon-ctf-2024-gleamering-star"
+title = "Gleamering Star"
+new = "Crypto task from HITCON CTF 2024."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/gleamering-f46c2aed80d5851474a001d551724a1f40cfc2ff.tar.gz>"]]
+
+[[steps]]
+id = "xhitcon-ctf-2024-gleamering-hope"
+title = "Gleamering Hope"
+new = "Exploitation task from HITCON CTF 2024."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/gleamering-f46c2aed80d5851474a001d551724a1f40cfc2ff.tar.gz>"]]
+
+[[steps]]
+id = "xhitcon-ctf-2024-setjmp"
+title = "setjmp"
+new = "Exploitation task from HITCON CTF 2024."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/setjmp-eb24f3fa7ace97180f8af895e3858ede02697f5d.tar.gz>"]]
+
+[[steps]]
+id = "xhitcon-ctf-2024-v8-sbx"
+title = "V8 SBX"
+new = "Exploitation task from HITCON CTF 2024."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/v8sbx-41521b9ab15ddbb03a1a083a164f3c4f82d3f12a.tar.gz>"]]
+
+[[steps]]
+id = "xhitcon-ctf-2024-v8-sbx-revenge"
+title = "V8 SBX Revenge"
+new = "Exploitation task from HITCON CTF 2024."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2024.hitcon.org/releases/download/v1.0.0/v8sbx_revenge-772b4668c5867082df541cfcecaa0f81caaf36e8.tar.gz>"]]

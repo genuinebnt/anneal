@@ -1,0 +1,216 @@
+id = "lib-mal"
+kind = "library"
+name = "malware and game practice"
+summary = "More analysis practice. Real samples stay in the isolated lab, and game work stays offline."
+
+[[steps]]
+id = "ml-mb2"
+title = "Malwarebytes CrackMe 2"
+new = "The middle one of the three Malwarebytes crackmes."
+topic = 4
+subtopic = "Protection"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://www.malwarebytes.com/blog/threat-intel/2021/10/the-return-of-the-malwarebytes-crackme"]]
+done_when = "A short note on what you learned."
+
+[[steps]]
+id = "ml-rk-all"
+title = "Rootkits and Bootkits: the rest of the book"
+new = "Everything after the opening chapters of Rootkits and Bootkits, from bootkits to firmware and forensics."
+topic = 8
+subtopic = "Rootkits"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "read"
+kind = "Reading"
+links = [["See the book", "https://nostarch.com/rootkits"]]
+tasks = ["Read every chapter in order. Keep one page of notes for each."]
+done_when = "You can explain each chapter's main technique and how a defender finds it."
+gap = "The chapters are not listed one by one here."
+rest = ["rkbook"]
+
+[[steps]]
+id = "ml-pma-all"
+title = "Practical Malware Analysis: every remaining lab"
+new = "The chapters between the labs in the malware track, so that the whole book is covered."
+topic = 8
+subtopic = "Malware"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "mal"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://github.com/mikesiko/PracticalMalwareAnalysis-Labs"]]
+password = "malware"
+tasks = ["Read every chapter in order, and do its labs before you go on to the next."]
+done_when = "A short note on what you learned."
+gap = "The book's chapters are not listed one by one here."
+rest = ["m-triage", "m-inject", "m-anti", "m-kernel"]
+
+[[steps]]
+id = "ml-pmat-all"
+title = "PMAT labs: the full set"
+new = "Including the challenge binaries at the end."
+topic = 8
+subtopic = "Malware"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "mal"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://github.com/HuskyHacks/PMAT-labs"]]
+password = "infected"
+done_when = "A short note on what you learned."
+gap = "The labs are not listed one by one here."
+
+[[steps]]
+id = "ml-mta"
+title = "malware-traffic-analysis.net: one exercise a month"
+new = "Keep your traffic skills fresh."
+topic = 10
+subtopic = "Network"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Play"
+platform = "mal"
+kind = "Lab"
+links = [["Open", "https://www.malware-traffic-analysis.net"]]
+password = "see the site's about page"
+done_when = "A short note on what you learned."
+
+[[steps]]
+id = "ml-u42"
+title = "Unit 42 Wireshark tutorials with five captures"
+new = "Display filters on real infection traffic."
+topic = 10
+subtopic = "Network"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "mal"
+kind = "Lab"
+links = [["Open", "https://unit42.paloaltonetworks.com/using-wireshark-display-filter-expressions/"]]
+password = "infected"
+done_when = "A short note on what you learned."
+
+[[steps]]
+id = "ml-huntress"
+title = "Huntress CTF: malware and PowerShell tasks"
+new = "A yearly October contest with many script tasks."
+topic = 8
+subtopic = "Scripts"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Play"
+platform = "any"
+format = "Script"
+kind = "Lab"
+links = [["Open", "https://hackerdna.com/blog/huntress-ctf"]]
+done_when = "A short note on what you learned."
+
+[[steps]]
+id = "gm-ctfgames"
+title = "CTF-Game-Challenges list"
+new = "A collection of game tasks from past CTFs."
+topic = 9
+subtopic = "Game"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Play"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://github.com/mrT4ntr4/CTF-Game-Challenges"]]
+done_when = "A short note on what you learned."
+
+[[steps]]
+id = "gm-revlist"
+title = "N4NU's Reversing-Challenges-List"
+new = "A long list of reversing tasks by contest."
+topic = 2
+subtopic = "Crackme"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Play"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://github.com/N4NU/Reversing-Challenges-List"]]
+done_when = "A short note on what you learned."
+
+[[steps]]
+id = "gm-awesome"
+title = "awesome-game-security"
+new = "A large index of game security research and tools. Read, don't run unknown cheats."
+topic = 9
+subtopic = "Anti-cheat"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://github.com/gmh5225/awesome-game-security"]]
+done_when = "A short note on what you learned."
+
+[[steps]]
+id = "gm-bedaisy"
+title = "Read: Reversing BEDaisy.sys (2026)"
+new = "Static analysis of a commercial anti-cheat driver."
+topic = 9
+subtopic = "Anti-cheat"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "read"
+format = "PE"
+kind = "Reading"
+links = [["Open", "https://s4dbrd.github.io/posts/reversing-bedaisy"]]
+done_when = "A short note on what you learned."
+
+[[steps]]
+id = "gm-sc-kernel"
+title = "Read: Why anti-cheat software uses kernel drivers"
+new = "secret.club's plain explanation."
+topic = 9
+subtopic = "Anti-cheat"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "read"
+format = "PE"
+kind = "Reading"
+links = [["Open", "https://secret.club/2020/04/17/kernel-anticheats.html"]]
+done_when = "A short note on what you learned."
+
+[[steps]]
+id = "gm-runescape"
+title = "Read: How Runescape catches botters"
+new = "Server-side detection of bots."
+topic = 9
+subtopic = "Anti-cheat"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "read"
+kind = "Reading"
+links = [["Open", "https://secret.club/2021/04/03/runescape-heuristics.html"]]
+done_when = "A short note on what you learned."

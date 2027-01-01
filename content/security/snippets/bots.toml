@@ -1,0 +1,56 @@
+html = '''
+<p>botornot.py</p><pre>"""Bot or not: twelve made-up players, 400 clicks each.
+  python3 botornot.py make             writes clicks.csv (player,time,x,y)
+  python3 botornot.py check p03 p07    scores your list of bots
+"""
+import csv, random, sys
+
+def human(r):
+    t, out, pace = 0.0, [], r.uniform(0.5, 0.9)
+    for i in range(400):
+        t += r.lognormvariate(0, 0.45) * pace * (1 + i / 1500)
+        if r.random() &lt; 0.02: t += r.uniform(4, 40)
+        out.append((round(t, 3), round(r.gauss(400, 14)), round(r.gauss(300, 11))))
+    return out
+
+def steady(r):
+    t, out = 0.0, []
+    for i in range(400):
+        t += 0.65 + r.uniform(-0.004, 0.004)
+        out.append((round(t, 3), round(r.gauss(400, 14)), round(r.gauss(300, 11))))
+    return out
+
+def jitter(r):
+    t, out = 0.0, []
+    for i in range(400):
+        t += r.uniform(0.35, 1.15)
+        out.append((round(t, 3), r.randint(375, 425), r.randint(280, 320)))
+    return out
+
+def replay(r):
+    loop, t, out = human(r)[:80], 0.0, []
+    for n in range(5):
+        for a in loop: out.append((round(t + a[0], 3), a[1], a[2]))
+        t = out[-1][0] + 0.7
+    return out
+
+def players():
+    r = random.Random(2027)
+    kinds = [human] * 7 + [steady, steady, jitter, jitter, replay]
+    r.shuffle(kinds)
+    return {f"p{i:02}": (k, k(r)) for i, k in enumerate(kinds, 1)}
+
+if sys.argv[1:2] == ["make"]:
+    with open("clicks.csv", "w", newline="") as f:
+        w = csv.writer(f); w.writerow(["player", "time", "x", "y"])
+        for name, (_, rows) in players().items():
+            for row in rows: w.writerow([name, *row])
+    print("wrote clicks.csv")
+elif sys.argv[1:2] == ["check"]:
+    bots = {n for n, (k, _) in players().items() if k is not human}
+    guess = set(sys.argv[2:])
+    print("bots found:", len(guess &amp; bots), "of", len(bots))
+    print("people wrongly accused:", len(guess - bots))
+else:
+    print(__doc__)</pre>
+'''

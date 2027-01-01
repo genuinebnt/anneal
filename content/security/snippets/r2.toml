@@ -1,0 +1,10 @@
+html = '''
+<p>radare2 session</p><pre>$ r2 ./lock
+aaa               analyse everything
+afl~check         list functions, keep lines with "check"
+iz                strings in the data sections
+px 8 @ obj.target eight bytes at the target
+pdf @ sym.check   disassemble the function (use the name afl printed)
+axt sym.check     who calls it?
+q                 quit</pre>
+'''

@@ -1,0 +1,544 @@
+id = "x-google-ctf-2023"
+kind = "contest"
+name = "Google CTF 2023"
+summary = "Every challenge from Google CTF 2023, straight from the organisers' public repository with source and, usually, a solution. Difficulty is estimated from the contest, not from each task."
+
+[[steps]]
+id = "xgoogle-ctf-2023-auxin"
+title = "auxin"
+new = "Reversing task from Google CTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2023/quals/rev-auxin"]]
+
+[[steps]]
+id = "xgoogle-ctf-2023-flangton"
+title = "flangton"
+new = "Reversing task from Google CTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2023/quals/rev-flangton"]]
+
+[[steps]]
+id = "xgoogle-ctf-2023-jxl"
+title = "jxl"
+new = "Reversing task from Google CTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2023/quals/rev-jxl"]]
+
+[[steps]]
+id = "xgoogle-ctf-2023-oldschool"
+title = "oldschool"
+new = "Reversing task from Google CTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2023/quals/rev-oldschool"]]
+
+[[steps]]
+id = "xgoogle-ctf-2023-png2"
+title = "png2"
+new = "Reversing task from Google CTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2023/quals/rev-png2"]]
+
+[[steps]]
+id = "xgoogle-ctf-2023-turtle"
+title = "turtle"
+new = "Reversing task from Google CTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2023/quals/rev-turtle"]]
+
+[[steps]]
+id = "xgoogle-ctf-2023-zermatt"
+title = "zermatt"
+new = "Reversing task from Google CTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2023/quals/rev-zermatt"]]
+
+[[steps]]
+id = "xgoogle-ctf-2023-fastbox"
+title = "fastbox"
+new = "Exploitation task from Google CTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2023/quals/sandbox-fastbox"]]
+
+[[steps]]
+id = "xgoogle-ctf-2023-gradebook"
+title = "gradebook"
+new = "Exploitation task from Google CTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2023/quals/pwn-gradebook"]]
+
+[[steps]]
+id = "xgoogle-ctf-2023-gvisor"
+title = "gvisor"
+new = "Exploitation task from Google CTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2023/quals/sandbox-gvisor"]]
+
+[[steps]]
+id = "xgoogle-ctf-2023-kconcat"
+title = "kconcat"
+new = "Exploitation task from Google CTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2023/quals/pwn-kconcat"]]
+
+[[steps]]
+id = "xgoogle-ctf-2023-lightbox"
+title = "lightbox"
+new = "Exploitation task from Google CTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2023/quals/sandbox-lightbox"]]
+
+[[steps]]
+id = "xgoogle-ctf-2023-storygen"
+title = "storygen"
+new = "Exploitation task from Google CTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2023/quals/pwn-storygen"]]
+
+[[steps]]
+id = "xgoogle-ctf-2023-ubf"
+title = "ubf"
+new = "Exploitation task from Google CTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2023/quals/pwn-ubf"]]
+
+[[steps]]
+id = "xgoogle-ctf-2023-v8box"
+title = "v8box"
+new = "Exploitation task from Google CTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2023/quals/sandbox-v8box"]]
+
+[[steps]]
+id = "xgoogle-ctf-2023-watthewasm"
+title = "watthewasm"
+new = "Exploitation task from Google CTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2023/quals/pwn-watthewasm"]]
+
+[[steps]]
+id = "xgoogle-ctf-2023-write-flag-where"
+title = "write flag where"
+new = "Exploitation task from Google CTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2023/quals/pwn-write-flag-where"]]
+
+[[steps]]
+id = "xgoogle-ctf-2023-write-flag-where2"
+title = "write flag where2"
+new = "Exploitation task from Google CTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2023/quals/pwn-write-flag-where2"]]
+
+[[steps]]
+id = "xgoogle-ctf-2023-write-flag-where3"
+title = "write flag where3"
+new = "Exploitation task from Google CTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2023/quals/pwn-write-flag-where3"]]
+
+[[steps]]
+id = "xgoogle-ctf-2023-cursved"
+title = "cursved"
+new = "Cryptography task from Google CTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2023/quals/crypto-cursved"]]
+
+[[steps]]
+id = "xgoogle-ctf-2023-lcg"
+title = "lcg"
+new = "Cryptography task from Google CTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2023/quals/crypto-lcg"]]
+
+[[steps]]
+id = "xgoogle-ctf-2023-mhk2"
+title = "mhk2"
+new = "Cryptography task from Google CTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2023/quals/crypto-mhk2"]]
+
+[[steps]]
+id = "xgoogle-ctf-2023-mytls"
+title = "mytls"
+new = "Cryptography task from Google CTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2023/quals/crypto-mytls"]]
+
+[[steps]]
+id = "xgoogle-ctf-2023-primes"
+title = "primes"
+new = "Cryptography task from Google CTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2023/quals/crypto-primes"]]
+
+[[steps]]
+id = "xgoogle-ctf-2023-ziphard"
+title = "ziphard"
+new = "Cryptography task from Google CTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2023/quals/crypto-ziphard"]]
+
+[[steps]]
+id = "xgoogle-ctf-2023-biohazard"
+title = "biohazard"
+new = "Web security task from Google CTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2023/quals/web-biohazard"]]
+
+[[steps]]
+id = "xgoogle-ctf-2023-noteninja"
+title = "noteninja"
+new = "Web security task from Google CTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2023/quals/web-noteninja"]]
+
+[[steps]]
+id = "xgoogle-ctf-2023-postviewer2"
+title = "postviewer2"
+new = "Web security task from Google CTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2023/quals/web-postviewer2"]]
+
+[[steps]]
+id = "xgoogle-ctf-2023-under-construction"
+title = "under construction"
+new = "Web security task from Google CTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2023/quals/web-under-construction"]]
+
+[[steps]]
+id = "xgoogle-ctf-2023-under-construction-php"
+title = "under construction php"
+new = "Web security task from Google CTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2023/quals/web-under-construction-php"]]
+
+[[steps]]
+id = "xgoogle-ctf-2023-vegsoda"
+title = "vegsoda"
+new = "Web security task from Google CTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2023/quals/web-vegsoda"]]
+
+[[steps]]
+id = "xgoogle-ctf-2023-mine-the-gap"
+title = "mine the gap"
+new = "Miscellaneous task from Google CTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2023/quals/misc-mine-the-gap"]]
+
+[[steps]]
+id = "xgoogle-ctf-2023-npc"
+title = "npc"
+new = "Miscellaneous task from Google CTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2023/quals/misc-npc"]]
+
+[[steps]]
+id = "xgoogle-ctf-2023-papapapa"
+title = "papapapa"
+new = "Miscellaneous task from Google CTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2023/quals/misc-papapapa"]]
+
+[[steps]]
+id = "xgoogle-ctf-2023-symatrix"
+title = "symatrix"
+new = "Miscellaneous task from Google CTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2023/quals/misc-symatrix"]]
+
+[[steps]]
+id = "xgoogle-ctf-2023-totallynotbruteforce"
+title = "totallynotbruteforce"
+new = "Miscellaneous task from Google CTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2023/quals/misc-totallynotbruteforce"]]

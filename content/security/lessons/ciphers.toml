@@ -1,0 +1,19 @@
+title = "Recognising crypto in a binary"
+summary = "Name the algorithm from its constants and its shape, then look for the weak spot."
+topic = "Crypto / Identification"
+next = ["constants", "ch-xor", "k-aes", "xdownunderctf-2024-aes"]
+html = '''
+<p>You rarely need to reverse a cipher. You need to recognise it, find the key and check whether it was used properly.</p>
+<h2>Constants that give it away</h2>
+<table><thead><tr><th>If you see</th><th>It is probably</th></tr></thead><tbody><tr><td><code>63 7C 77 7B F2 6B</code></td><td>The AES S-box</td></tr><tr><td><code>67452301 EFCDAB89 98BADCFE 10325476</code></td><td>MD5 or SHA-1. SHA-1 adds <code>C3D2E1F0</code></td></tr><tr><td><code>6A09E667 BB67AE85</code></td><td>SHA-256</td></tr><tr><td><code>expand 32-byte k</code></td><td>Salsa20 or ChaCha20</td></tr><tr><td><code>9E3779B9</code></td><td>TEA or XTEA, and also some hash tables</td></tr><tr><td><code>EDB88320</code></td><td>CRC-32, which is a checksum and not encryption</td></tr><tr><td><code>010001</code> beside a long number</td><td>An RSA public key</td></tr></tbody></table>
+<p>Search for each in both byte orders. A number stored on x86 has its bytes reversed in the file.</p>
+<h2>Shapes without constants</h2>
+<ul><li><strong>RC4:</strong> a loop that fills a table with 0 to 255, then a second loop of 256 that swaps entries.</li><li><strong>Simple XOR:</strong> a loop with one <code>xor</code> between data and a short repeating key. <code>xor eax, eax</code> doesn't count, because it only sets a register to zero.</li><li><strong>Stream cipher:</strong> the output is exactly as long as the input.</li><li><strong>Block cipher:</strong> the length is rounded up to 8 or 16 bytes.</li></ul>
+<h2>Weak spots worth checking</h2>
+<p>The algorithm is usually sound, and its use often isn't. These are the mistakes that let researchers write free decryptors and that auditors report in ordinary software.</p>
+<table><thead><tr><th>Mistake</th><th>How to notice it</th></tr></thead><tbody><tr><td>The key is in the program</td><td>It goes into the cipher setup straight from a fixed address</td></tr><tr><td>The key comes from the clock or from <code>rand</code></td><td>Look at what happens just before the key is used</td></tr><tr><td>The same key stream is used twice</td><td>XOR two encrypted files. The cipher cancels out</td></tr><tr><td>ECB mode</td><td>Equal blocks of input give equal blocks of output</td></tr><tr><td>No integrity check</td><td>Change one byte, and the program accepts it anyway</td></tr><tr><td>RSA with a short or shared modulus</td><td>Measure its length, and compare keys from several samples</td></tr></tbody></table>
+<h2>Learn the ideas behind it</h2>
+<p>Christof Paar's lectures explain why each of these works, and CryptoHack lets you break them. The <a ref="#crypto">#crypto</a> track pairs the two.</p>
+<h2>Practice</h2>
+<p>Take any small program that uses AES, strip it, and find the S-box in a hex editor. Then find every place that reads from that address. One of them is the cipher.</p>
+'''

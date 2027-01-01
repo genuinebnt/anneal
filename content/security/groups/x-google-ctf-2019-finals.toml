@@ -1,0 +1,259 @@
+id = "x-google-ctf-2019-finals"
+kind = "contest"
+name = "Google CTF 2019 finals"
+summary = "Every challenge from Google CTF 2019 finals, straight from the organisers' public repository with source and, usually, a solution. Difficulty is estimated from the contest, not from each task."
+
+[[steps]]
+id = "xgoogle-ctf-2019-finals-elisp2"
+title = "elisp2"
+new = "Reversing task from Google CTF 2019 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/finals/reversing-elisp2"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-finals-gpurtl"
+title = "gpurtl"
+new = "Reversing task from Google CTF 2019 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/finals/reversing-gpurtl"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-finals-lay-z"
+title = "lay z"
+new = "Reversing task from Google CTF 2019 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/finals/reversing-lay-z"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-finals-gomium"
+title = "gomium"
+new = "Exploitation task from Google CTF 2019 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/finals/pwn-gomium"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-finals-procbox"
+title = "procbox"
+new = "Exploitation task from Google CTF 2019 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/finals/sandbox-procbox"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-finals-ridl"
+title = "ridl"
+new = "Exploitation task from Google CTF 2019 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/finals/sandbox-ridl"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-finals-sbox"
+title = "sbox"
+new = "Exploitation task from Google CTF 2019 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/finals/sandbox-sbox"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-finals-solver"
+title = "solver"
+new = "Exploitation task from Google CTF 2019 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/finals/pwn-solver"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-finals-fractorization"
+title = "fractorization"
+new = "Cryptography task from Google CTF 2019 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/finals/crypto-fractorization"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-finals-ofidiologist"
+title = "ofidiologist"
+new = "Cryptography task from Google CTF 2019 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/finals/crypto-ofidiologist"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-finals-vmac"
+title = "vmac"
+new = "Cryptography task from Google CTF 2019 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/finals/crypto-vmac"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-finals-bsaber"
+title = "bsaber"
+new = "Web security task from Google CTF 2019 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/finals/web-bsaber"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-finals-genie"
+title = "genie"
+new = "Web security task from Google CTF 2019 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/finals/web-genie"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-finals-gphotos-finals"
+title = "gphotos finals"
+new = "Web security task from Google CTF 2019 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/finals/web-gphotos-finals"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-finals-having-a-blast"
+title = "having a blast"
+new = "Hardware task from Google CTF 2019 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 7
+subtopic = "CTF hardware"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/finals/hardware-having-a-blast"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-finals-sc"
+title = "sc"
+new = "Miscellaneous task from Google CTF 2019 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/finals/misc-sc"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-finals-stuffed-finals"
+title = "stuffed finals"
+new = "Miscellaneous task from Google CTF 2019 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/finals/misc-stuffed-finals"]]

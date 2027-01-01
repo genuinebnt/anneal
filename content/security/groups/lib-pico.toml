@@ -1,0 +1,215 @@
+id = "lib-pico"
+kind = "library"
+name = "picoCTF (Carnegie Mellon)"
+summary = "picoCTF's reversing and binary tasks, grouped by what they teach. Good for quick, self-contained practice."
+
+[[steps]]
+id = "pico-asm"
+title = "picoCTF: asm2, asm3 and asm4 (2019)"
+new = "Work out a function's result from its listing alone."
+topic = 0
+subtopic = "Assembly"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Find it on the advanced reversing list", "https://picoctfsolutions.com/paths/reverse-engineering-advanced"]]
+done_when = "Solved, with a three-line note on the trick."
+
+[[steps]]
+id = "pico-armsm"
+title = "picoCTF: ARMssembly 2 and 4 (2021)"
+new = "The same skill on ARM64."
+topic = 0
+subtopic = "Assembly"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Find it on the advanced reversing list", "https://picoctfsolutions.com/paths/reverse-engineering-advanced"]]
+done_when = "Solved, with a three-line note on the trick."
+
+[[steps]]
+id = "pico-riscy"
+title = "picoCTF: riscy business (2021)"
+new = "RISC-V, a third processor family."
+topic = 0
+subtopic = "Assembly"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Find it on the advanced reversing list", "https://picoctfsolutions.com/paths/reverse-engineering-advanced"]]
+done_when = "Solved, with a three-line note on the trick."
+
+[[steps]]
+id = "pico-gogo"
+title = "picoCTF: gogo (2021)"
+new = "A Go binary with a hidden check."
+topic = 3
+subtopic = "Go"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+lessons = ["languages"]
+links = [["Find it on the advanced reversing list", "https://picoctfsolutions.com/paths/reverse-engineering-advanced"]]
+done_when = "Solved, with a three-line note on the trick."
+
+[[steps]]
+id = "pico-droids"
+title = "picoCTF: droids0 to droids4"
+new = "Five Android apps, from strings to native code."
+topic = 3
+subtopic = "Mobile"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "web"
+kind = "CTF"
+links = [["Find it on the advanced reversing list", "https://picoctfsolutions.com/paths/reverse-engineering-advanced"]]
+done_when = "Solved, with a three-line note on the trick."
+
+[[steps]]
+id = "pico-kg"
+title = "picoCTF: Keygenme (2022)"
+new = "A classic keygen in a modern CTF."
+topic = 2
+subtopic = "Keygen"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+lessons = ["keygen"]
+links = [["Find it on the advanced reversing list", "https://picoctfsolutions.com/paths/reverse-engineering-advanced"]]
+done_when = "Solved, with a three-line note on the trick."
+
+[[steps]]
+id = "pico-checkpass"
+title = "picoCTF: Checkpass (2021)"
+new = "A Rust password check with a shuffle."
+topic = 3
+subtopic = "Rust"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Find it on the advanced reversing list", "https://picoctfsolutions.com/paths/reverse-engineering-advanced"]]
+done_when = "Solved, with a three-line note on the trick."
+
+[[steps]]
+id = "pico-rolling"
+title = "picoCTF: Rolling My Own (2021)"
+new = "Homemade crypto with a flaw to find."
+topic = 5
+subtopic = "Crypto"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Find it on the advanced reversing list", "https://picoctfsolutions.com/paths/reverse-engineering-advanced"]]
+done_when = "Solved, with a three-line note on the trick."
+
+[[steps]]
+id = "pico-b1ll"
+title = "picoCTF: B1ll_Gat35 (2019)"
+new = "A Windows crackme in a Linux-heavy contest."
+topic = 2
+subtopic = "Crackme"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "CTF"
+lessons = ["classes"]
+links = [["Find it on the advanced reversing list", "https://picoctfsolutions.com/paths/reverse-engineering-advanced"]]
+done_when = "Solved, with a three-line note on the trick."
+
+[[steps]]
+id = "pico-dyn"
+title = "picoCTF: Let's get dynamic (2021)"
+new = "Let the program decode the flag for you."
+topic = 1
+subtopic = "Debuggers"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+lessons = ["formats"]
+links = [["Find it on the advanced reversing list", "https://picoctfsolutions.com/paths/reverse-engineering-advanced"]]
+done_when = "Solved, with a three-line note on the trick."
+
+[[steps]]
+id = "pico-vm1"
+title = "picoCTF: Virtual Machine 1 (2023)"
+new = "A small custom machine to understand."
+topic = 4
+subtopic = "Virtual machine"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "web"
+kind = "CTF"
+lessons = ["machines"]
+links = [["Find it on the advanced reversing list", "https://picoctfsolutions.com/paths/reverse-engineering-advanced"]]
+done_when = "Solved, with a three-line note on the trick."
+
+[[steps]]
+id = "pico-bi3"
+title = "picoCTF: Binary Instrumentation 3"
+new = "Use instrumentation instead of reading."
+topic = 1
+subtopic = "Instrumentation"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "CTF"
+links = [["Find it on the advanced reversing list", "https://picoctfsolutions.com/paths/reverse-engineering-advanced"]]
+done_when = "Solved, with a three-line note on the trick."
+
+[[steps]]
+id = "pico-jitfp"
+title = "picoCTF: JITFP (2026)"
+new = "Code built at run time."
+topic = 4
+subtopic = "Virtual machine"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Find it on the advanced reversing list", "https://picoctfsolutions.com/paths/reverse-engineering-advanced"]]
+done_when = "Solved, with a three-line note on the trick."

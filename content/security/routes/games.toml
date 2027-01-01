@@ -1,0 +1,43 @@
+title = "From game memory to anti-cheat research"
+summary = "The order follows Guided Hacking's Game Hacking Bible: a beginner book, a reverse engineering book, an intermediate book, and a last one on anti-debug, anti-cheat and the kernel. Between its lessons sit challenges from every part of this guide, because game hacking is RE, Windows APIs and crypto used together. Everything stays offline, on your own server or on programs built for practice."
+note = "Their site blocks automated readers, so I read the outlines of books 1 and 2 and know the other links by title only. Some of their pages need a paid account. Book 1 practises on AssaultCube and on Squally, a game made for learning this."
+
+[[stages]]
+title = "1. Find a value and the structure around it"
+text = "Book 1, lessons 1 to 8: Cheat Engine, pointers, pointer scans, ReClass."
+items = ["g-ce", "#memory", "t-hex", "g-assault", "roster", "zoo", "g-mono"]
+links = [["GHB1: start here", "https://guidedhacking.com/threads/ghb1-start-here-beginner-guide-to-game-hacking.5911/"], ["ReClass.NET: reversing structures", "https://guidedhacking.com/threads/reclass-tutorial-reclass-net-how-to-reverse-structures.7823/"]]
+
+[[stages]]
+title = "2. Windows programs and the calls they make"
+text = "Book 1, lessons 9 to 20: C++, strings, module bases, multi-level pointers, external and internal programs."
+items = ["#formats", "t-pe", "#apis", "g-apis", "g-viewer", "calling", "g-guest"]
+links = [["Using CreateToolhelp32Snapshot", "https://guidedhacking.com/threads/using-createtoolhelp32snapshot.9565/"], ["ReadProcessMemory and WriteProcessMemory", "https://guidedhacking.com/threads/readprocessmemory-and-writeprocessmemory.7391/"], ["PE header explained", "https://guidedhacking.com/threads/pe-header-explained-dissecting-windows-binaries.20512/"]]
+
+[[stages]]
+title = "3. Reverse the game itself"
+text = "Book 2: registers, the stack, calling conventions, IDA, C++ classes and RTTI."
+items = ["t-x64dbg", "t-ida", "t-ghidra", "#classes", "rm-cpp", "serial7", "vault", "rm-unity3", "il2cpp", "rm-godot1"]
+links = [["GHB2: reverse engineering", "https://guidedhacking.com/threads/ghb2-beginners-guide-to-reverse-engineering.13446/"], ["Calling conventions for beginners", "https://guidedhacking.com/threads/introduction-to-calling-conventions-for-beginners.20041/"]]
+
+[[stages]]
+title = "4. Crypto and network traffic"
+text = "Games protect saves, strings, assets and packets with ciphers, and often get them wrong."
+items = ["#ciphers", "ch-xor", "g-ptr", "constants", "unitysave", "k-stream", "k-rsa", "n-wireshark", "n-proto", "g-packet", "g-pwn3", "lo-pwn-adventure-3-pirate-s-treasure-keygen-series", "cc-sekai-e"]
+
+[[stages]]
+title = "5. Protections"
+text = "The anti-debug half of book 4. The same tricks appear in crackmes, malware and anti-cheats."
+items = ["#protections", "rm-ptrace", "onion", "mbcrackme1", "threeboxes", "#machines", "tinycpu", "binaryshield", "m-anti", "g-aimbot"]
+links = [["Their anti-cheat topic page", "https://guidedhacking.com/tags/anticheat/"]]
+
+[[stages]]
+title = "6. The kernel"
+text = "The kernel half of book 4. Everything here runs in a virtual machine."
+items = ["#kernel", "t-windbg", "ring0", "rkbook", "hideseek", "g-obcb", "m-kernel"]
+links = [["Their kernel topic page", "https://guidedhacking.com/tags/kernel/"]]
+
+[[stages]]
+title = "7. Anti-cheat research"
+text = "You change sides: what can a watcher see, what does it miss, and what does it cost players?"
+items = ["#anticheat", "gm-sc-kernel", "g-referee", "g-uac", "g-howkernel", "g-acsource", "g-club", "gm-runescape", "g-bots", "gm-bedaisy", "g-watch", "g-compare", "g-note"]

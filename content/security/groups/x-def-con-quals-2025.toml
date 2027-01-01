@@ -1,0 +1,289 @@
+id = "x-def-con-quals-2025"
+kind = "contest"
+name = "DEF CON Quals 2025"
+summary = "One of the hardest contests there is. The repository gives no categories, so these are unsorted."
+
+[[steps]]
+id = "xdef-con-quals-2025-nautilusinstitutecontinuousintegrationandcontinuousdelivery"
+title = "NautilusInstituteContinuousIntegrationAndContinuousDelivery"
+new = "Unsorted task from DEF CON Quals 2025."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2025/tree/HEAD/NautilusInstituteContinuousIntegrationAndContinuousDelivery"]]
+
+[[steps]]
+id = "xdef-con-quals-2025-callmerust"
+title = "callmerust"
+new = "Unsorted task from DEF CON Quals 2025."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2025/tree/HEAD/callmerust"]]
+
+[[steps]]
+id = "xdef-con-quals-2025-dialects"
+title = "dialects"
+new = "Unsorted task from DEF CON Quals 2025."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2025/tree/HEAD/dialects"]]
+
+[[steps]]
+id = "xdef-con-quals-2025-echoid"
+title = "echoid"
+new = "Unsorted task from DEF CON Quals 2025."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2025/tree/HEAD/echoid"]]
+
+[[steps]]
+id = "xdef-con-quals-2025-holographic"
+title = "holographic"
+new = "Unsorted task from DEF CON Quals 2025."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2025/tree/HEAD/holographic"]]
+
+[[steps]]
+id = "xdef-con-quals-2025-im-pio-ssible"
+title = "im-pio-ssible"
+new = "Unsorted task from DEF CON Quals 2025."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2025/tree/HEAD/im-pio-ssible"]]
+
+[[steps]]
+id = "xdef-con-quals-2025-jxl4fun"
+title = "jxl4fun"
+new = "Unsorted task from DEF CON Quals 2025."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2025/tree/HEAD/jxl4fun"]]
+
+[[steps]]
+id = "xdef-con-quals-2025-memorybank"
+title = "memorybank"
+new = "Unsorted task from DEF CON Quals 2025."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2025/tree/HEAD/memorybank"]]
+
+[[steps]]
+id = "xdef-con-quals-2025-nfuncs"
+title = "nfuncs"
+new = "Unsorted task from DEF CON Quals 2025."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2025/tree/HEAD/nfuncs"]]
+
+[[steps]]
+id = "xdef-con-quals-2025-petshop"
+title = "petshop"
+new = "Unsorted task from DEF CON Quals 2025."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2025/tree/HEAD/petshop"]]
+
+[[steps]]
+id = "xdef-con-quals-2025-petshop-gate"
+title = "petshop_gate"
+new = "Unsorted task from DEF CON Quals 2025."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2025/tree/HEAD/petshop_gate"]]
+
+[[steps]]
+id = "xdef-con-quals-2025-rbm"
+title = "rbm"
+new = "Unsorted task from DEF CON Quals 2025."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2025/tree/HEAD/rbm"]]
+
+[[steps]]
+id = "xdef-con-quals-2025-seven-el-bee"
+title = "seven_el_bee"
+new = "Unsorted task from DEF CON Quals 2025."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2025/tree/HEAD/seven_el_bee"]]
+
+[[steps]]
+id = "xdef-con-quals-2025-tenspades"
+title = "tenspades"
+new = "Unsorted task from DEF CON Quals 2025."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2025/tree/HEAD/tenspades"]]
+
+[[steps]]
+id = "xdef-con-quals-2025-tetrx"
+title = "tetrx"
+new = "Unsorted task from DEF CON Quals 2025."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2025/tree/HEAD/tetrx"]]
+
+[[steps]]
+id = "xdef-con-quals-2025-tiniii"
+title = "tiniii"
+new = "Unsorted task from DEF CON Quals 2025."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2025/tree/HEAD/tiniii"]]
+
+[[steps]]
+id = "xdef-con-quals-2025-totem1"
+title = "totem1"
+new = "Unsorted task from DEF CON Quals 2025."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2025/tree/HEAD/totem1"]]
+
+[[steps]]
+id = "xdef-con-quals-2025-vibe"
+title = "vibe"
+new = "Unsorted task from DEF CON Quals 2025."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2025/tree/HEAD/vibe"]]
+
+[[steps]]
+id = "xdef-con-quals-2025-ywdap"
+title = "ywdap"
+new = "Unsorted task from DEF CON Quals 2025."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2025/tree/HEAD/ywdap"]]

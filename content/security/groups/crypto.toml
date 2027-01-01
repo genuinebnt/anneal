@@ -1,0 +1,168 @@
+id = "crypto"
+kind = "track"
+name = "Crypto track"
+summary = "Christof Paar teaches the idea, CryptoHack makes you break it, and a step in the main path shows you the same thing inside a binary."
+
+[[steps]]
+id = "k-start"
+title = "Ciphers and modular arithmetic"
+new = "The language of all the rest: remainders, inverses and simple ciphers."
+topic = 5
+subtopic = "Foundations"
+difficulty = 2
+priority = "must"
+relevance = "support"
+feel = "Easy"
+platform = "py"
+kind = "Lecture"
+lessons = ["lectures"]
+tasks = ["Watch the two lectures, then finish CryptoHack's \"Introduction to CryptoHack\"."]
+done_when = "You can find a modular inverse by hand for small numbers."
+lectures = [["1", "Introduction to cryptography", "2aHkqB2-46k"], ["2", "Modular arithmetic and historical ciphers", "W1SY6qKZrUk"]]
+
+[[steps]]
+id = "k-stream"
+title = "Stream ciphers and randomness"
+new = "Why a reused key stream gives everything away."
+topic = 5
+subtopic = "Symmetric"
+difficulty = 2
+priority = "must"
+relevance = "support"
+feel = "Easy"
+platform = "py"
+kind = "Lecture"
+tasks = ["Do the XOR lessons on CryptoHack again with a new key you choose.", "Look for the same pattern in <a ref=\"ch-xor\">ch-xor</a> and <a ref=\"weakdice\">weakdice</a>."]
+done_when = "You can recover the state of a short shift register from its output."
+lectures = [["3", "Stream ciphers, random numbers and the one-time pad", "AELVJL0axRs"], ["4", "Stream ciphers and shift registers", "sKUhFpVxNWc"]]
+
+[[steps]]
+id = "k-des"
+title = "DES and its key schedule"
+new = "What a block cipher looks like inside, and the tables you will meet in binaries."
+topic = 5
+subtopic = "Symmetric"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "py"
+kind = "Lecture"
+tasks = ["Implement the initial permutation and one round in Python."]
+done_when = "You would recognise DES tables in a hex editor."
+lectures = [["5", "DES: encryption", "kPBJIhpcZgE"], ["6", "DES: key schedule and decryption", "l-7YW06BFNs"]]
+
+[[steps]]
+id = "k-aes"
+title = "AES, the cipher you will meet most"
+new = "The finite field behind AES, then AES itself."
+topic = 5
+subtopic = "Symmetric"
+difficulty = 3
+priority = "must"
+relevance = "support"
+feel = "Steady"
+platform = "py"
+kind = "Lecture"
+lessons = ["ciphers"]
+tasks = ["Do the \"How AES works\" part of CryptoHack's Symmetric Cryptography course.", "Then go to <a ref=\"constants\">constants</a> and find the S-box in a binary."]
+done_when = "You have decrypted one AES block with your own code."
+lectures = [["7", "Galois fields for AES", "x1v2tX4_dkQ"], ["8", "AES", "NHuibtoL_qk"]]
+
+[[steps]]
+id = "k-modes"
+title = "Modes of operation"
+new = "A strong cipher used badly is a weak one."
+topic = 5
+subtopic = "Symmetric"
+difficulty = 2
+priority = "must"
+relevance = "support"
+feel = "Play"
+platform = "web"
+kind = "Lecture"
+tasks = ["Do the block cipher attacks in CryptoHack's Symmetric Cryptography course.", "This is what makes the flawed ransomware in <a ref=\"m-known\">m-known</a> and <a ref=\"m-lost\">m-lost</a> breakable."]
+done_when = "You have carried out one attack on ECB and one on CBC."
+lectures = [["9", "Modes of operation", "4FBgb2uobWI"], ["10", "Multiple encryption and brute force", "M10BVpTCzGg"]]
+
+[[steps]]
+id = "k-rsa"
+title = "Number theory and RSA"
+new = "How RSA works, and the ways people break it in practice."
+topic = 5
+subtopic = "Public key"
+difficulty = 3
+priority = "must"
+relevance = "support"
+feel = "Steady"
+platform = "py"
+kind = "Lecture"
+tasks = ["Do CryptoHack's Modular Arithmetic course, then the RSA part of Public-Key Cryptography.", "The same flaw waits inside <a ref=\"lockmaster\">lockmaster</a>."]
+done_when = "You can recover a message from a badly chosen RSA key."
+lectures = [["11", "Number theory for public-key crypto", "fq6SXByItUI"], ["12", "RSA and fast exponentiation", "QSlWzKNbKrU"]]
+
+[[steps]]
+id = "k-dh"
+title = "Diffie-Hellman and discrete logs"
+new = "Agreeing on a secret in public."
+topic = 5
+subtopic = "Public key"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "py"
+kind = "Lecture"
+tasks = ["Do the Diffie-Hellman lessons on CryptoHack."]
+done_when = "You can explain why small subgroups are dangerous."
+lectures = [["13", "Diffie-Hellman and the discrete log problem", "aeOzBCbwxUo"], ["14", "The generalised discrete log problem", "IGqrbM52wtg"], ["15", "Elgamal encryption", "tKNY1zhK3sQ"]]
+
+[[steps]]
+id = "k-ecc"
+title = "Elliptic curves"
+new = "The same ideas on a curve, as used by most modern malware and software."
+topic = 5
+subtopic = "Public key"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+kind = "Lecture"
+tasks = ["Do CryptoHack's Elliptic Curves course."]
+done_when = "You wrote point addition yourself and it matches a library."
+lectures = [["16", "Introduction to elliptic curves", "vnpZXJL6QCQ"], ["17", "Elliptic curve cryptography", "zTt4gvuQ6sY"]]
+
+[[steps]]
+id = "k-hash"
+title = "Hashes and message authentication"
+new = "Recognise hashes by their constants, and see why homemade MACs fail."
+topic = 5
+subtopic = "Integrity"
+difficulty = 2
+priority = "must"
+relevance = "support"
+feel = "Easy"
+platform = "py"
+kind = "Lecture"
+lessons = ["tokens"]
+tasks = ["Do a few tasks from CryptoHack's Hash Functions category."]
+done_when = "You can carry out a length extension attack and say what stops it."
+lectures = [["20", "Hash functions", "tLkHk__-M6Q"], ["21", "SHA-1", "JIhZWgJA-9o"], ["22", "MACs and HMAC", "DiLPn_ldAAQ"]]
+
+[[steps]]
+id = "k-sign"
+title = "Signatures, certificates and key exchange"
+new = "How licences and updates are checked, and where the check goes wrong."
+topic = 5
+subtopic = "Public key"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Play"
+platform = "web"
+kind = "Lecture"
+lessons = ["tokens"]
+tasks = ["Look at a real certificate chain in your browser and name each part.", "Pick one task from CryptoHack's \"Crypto on the Web\"."]
+done_when = "You can explain what a program must check before it trusts a licence file."
+lectures = [["18", "Digital signatures", "jbBe4AS5pk0"], ["19", "Elgamal signatures", "AQXRX55hgHs"], ["23", "Key establishment and Kerberos", "iaH8UG2yMg4"], ["24", "Man in the middle, certificates and PKI", "B9UirR9YDnQ"]]

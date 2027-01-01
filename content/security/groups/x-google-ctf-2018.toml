@@ -1,0 +1,259 @@
+id = "x-google-ctf-2018"
+kind = "contest"
+name = "Google CTF 2018"
+summary = "Every challenge from Google CTF 2018, straight from the organisers' public repository with source and, usually, a solution. Difficulty is estimated from the contest, not from each task."
+
+[[steps]]
+id = "xgoogle-ctf-2018-android"
+title = "android"
+new = "Reversing task from Google CTF 2018. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/quals/re-android"]]
+
+[[steps]]
+id = "xgoogle-ctf-2018-basics"
+title = "basics"
+new = "Reversing task from Google CTF 2018. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/quals/re-basics"]]
+
+[[steps]]
+id = "xgoogle-ctf-2018-proprietary"
+title = "proprietary"
+new = "Reversing task from Google CTF 2018. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/quals/re-proprietary"]]
+
+[[steps]]
+id = "xgoogle-ctf-2018-drive"
+title = "drive"
+new = "Exploitation task from Google CTF 2018. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/quals/pwn-drive"]]
+
+[[steps]]
+id = "xgoogle-ctf-2018-execve-sandbox"
+title = "execve sandbox"
+new = "Exploitation task from Google CTF 2018. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/quals/pwn-execve-sandbox"]]
+
+[[steps]]
+id = "xgoogle-ctf-2018-sandbox-compat"
+title = "sandbox compat"
+new = "Exploitation task from Google CTF 2018. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/quals/pwn-sandbox-compat"]]
+
+[[steps]]
+id = "xgoogle-ctf-2018-sftp"
+title = "sftp"
+new = "Exploitation task from Google CTF 2018. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/quals/pwn-sftp"]]
+
+[[steps]]
+id = "xgoogle-ctf-2018-better-zip"
+title = "better zip"
+new = "Cryptography task from Google CTF 2018. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/quals/crypto-better-zip"]]
+
+[[steps]]
+id = "xgoogle-ctf-2018-perfect-secrecy"
+title = "perfect secrecy"
+new = "Cryptography task from Google CTF 2018. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/quals/crypto-perfect-secrecy"]]
+
+[[steps]]
+id = "xgoogle-ctf-2018-bbs"
+title = "bbs"
+new = "Web security task from Google CTF 2018. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/quals/web-bbs"]]
+
+[[steps]]
+id = "xgoogle-ctf-2018-cat-chat"
+title = "cat chat"
+new = "Web security task from Google CTF 2018. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/quals/web-cat-chat"]]
+
+[[steps]]
+id = "xgoogle-ctf-2018-gcalc"
+title = "gcalc"
+new = "Web security task from Google CTF 2018. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/quals/web-gcalc"]]
+
+[[steps]]
+id = "xgoogle-ctf-2018-js-safe-2"
+title = "js safe 2"
+new = "Web security task from Google CTF 2018. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/quals/web-js-safe-2"]]
+
+[[steps]]
+id = "xgoogle-ctf-2018-translate"
+title = "translate"
+new = "Web security task from Google CTF 2018. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/quals/web-translate"]]
+
+[[steps]]
+id = "xgoogle-ctf-2018-bookshelf"
+title = "bookshelf"
+new = "Miscellaneous task from Google CTF 2018. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/quals/misc-bookshelf"]]
+
+[[steps]]
+id = "xgoogle-ctf-2018-feel-it"
+title = "feel it"
+new = "Miscellaneous task from Google CTF 2018. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/quals/misc-feel-it"]]
+
+[[steps]]
+id = "xgoogle-ctf-2018-wired-csv"
+title = "wired csv"
+new = "Miscellaneous task from Google CTF 2018. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/quals/misc-wired-csv"]]

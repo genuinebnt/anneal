@@ -1,0 +1,409 @@
+id = "x-dicectf-2021"
+kind = "contest"
+name = "DiceCTF 2021"
+summary = "Every task in the organisers' public repository. Folders often hold the solution too, so open only what you need. Difficulty is estimated from the contest."
+
+[[steps]]
+id = "xdicectf-2021-benaloh"
+title = "benaloh"
+new = "Crypto task from DiceCTF 2021."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2021-challenges/tree/HEAD/crypto/benaloh"]]
+
+[[steps]]
+id = "xdicectf-2021-garbled"
+title = "garbled"
+new = "Crypto task from DiceCTF 2021."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2021-challenges/tree/HEAD/crypto/garbled"]]
+
+[[steps]]
+id = "xdicectf-2021-newcrypt-v2"
+title = "newcrypt-v2"
+new = "Crypto task from DiceCTF 2021."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2021-challenges/tree/HEAD/crypto/newcrypt-v2"]]
+
+[[steps]]
+id = "xdicectf-2021-plagiarism"
+title = "plagiarism"
+new = "Crypto task from DiceCTF 2021."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2021-challenges/tree/HEAD/crypto/plagiarism"]]
+
+[[steps]]
+id = "xdicectf-2021-signature-sheep-scheming-signature-schemes"
+title = "signature-sheep-scheming-signature-schemes"
+new = "Crypto task from DiceCTF 2021."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2021-challenges/tree/HEAD/crypto/signature-sheep-scheming-signature-schemes"]]
+
+[[steps]]
+id = "xdicectf-2021-ti1337plusce"
+title = "ti1337plusce"
+new = "Misc task from DiceCTF 2021."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2021-challenges/tree/HEAD/misc/ti1337plusce"]]
+
+[[steps]]
+id = "xdicectf-2021-adult-csp"
+title = "adult-csp"
+new = "Exploitation task from DiceCTF 2021."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2021-challenges/tree/HEAD/pwn/adult-csp"]]
+
+[[steps]]
+id = "xdicectf-2021-babyrop"
+title = "babyrop"
+new = "Exploitation task from DiceCTF 2021."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2021-challenges/tree/HEAD/pwn/babyrop"]]
+
+[[steps]]
+id = "xdicectf-2021-flippidy"
+title = "flippidy"
+new = "Exploitation task from DiceCTF 2021."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2021-challenges/tree/HEAD/pwn/flippidy"]]
+
+[[steps]]
+id = "xdicectf-2021-hashbrown"
+title = "hashbrown"
+new = "Exploitation task from DiceCTF 2021."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2021-challenges/tree/HEAD/pwn/hashbrown"]]
+
+[[steps]]
+id = "xdicectf-2021-sice-sice-baby"
+title = "sice-sice-baby"
+new = "Exploitation task from DiceCTF 2021."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2021-challenges/tree/HEAD/pwn/sice-sice-baby"]]
+
+[[steps]]
+id = "xdicectf-2021-sourcelessrustwasmpwn"
+title = "sourcelessrustwasmpwn"
+new = "Exploitation task from DiceCTF 2021."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2021-challenges/tree/HEAD/pwn/sourcelessrustwasmpwn"]]
+
+[[steps]]
+id = "xdicectf-2021-quantum-1"
+title = "quantum-1"
+new = "Misc task from DiceCTF 2021."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2021-challenges/tree/HEAD/quantum/quantum-1"]]
+
+[[steps]]
+id = "xdicectf-2021-quantum-2"
+title = "quantum-2"
+new = "Misc task from DiceCTF 2021."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2021-challenges/tree/HEAD/quantum/quantum-2"]]
+
+[[steps]]
+id = "xdicectf-2021-babymix"
+title = "babymix"
+new = "Reversing task from DiceCTF 2021."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2021-challenges/tree/HEAD/rev/babymix"]]
+
+[[steps]]
+id = "xdicectf-2021-dice-is-you"
+title = "dice-is-you"
+new = "Reversing task from DiceCTF 2021."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2021-challenges/tree/HEAD/rev/dice-is-you"]]
+
+[[steps]]
+id = "xdicectf-2021-guess-the-vuln"
+title = "guess-the-vuln"
+new = "Reversing task from DiceCTF 2021."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2021-challenges/tree/HEAD/rev/guess-the-vuln"]]
+
+[[steps]]
+id = "xdicectf-2021-lambda"
+title = "lambda"
+new = "Reversing task from DiceCTF 2021."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2021-challenges/tree/HEAD/rev/lambda"]]
+
+[[steps]]
+id = "xdicectf-2021-lost-in-your-eyes"
+title = "lost-in-your-eyes"
+new = "Reversing task from DiceCTF 2021."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2021-challenges/tree/HEAD/rev/lost-in-your-eyes"]]
+
+[[steps]]
+id = "xdicectf-2021-procedural"
+title = "procedural"
+new = "Reversing task from DiceCTF 2021."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2021-challenges/tree/HEAD/rev/procedural"]]
+
+[[steps]]
+id = "xdicectf-2021-babier-csp"
+title = "babier-csp"
+new = "Web task from DiceCTF 2021."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2021-challenges/tree/HEAD/web/babier-csp"]]
+
+[[steps]]
+id = "xdicectf-2021-build-a-better-panel"
+title = "build-a-better-panel"
+new = "Web task from DiceCTF 2021."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2021-challenges/tree/HEAD/web/build-a-better-panel"]]
+
+[[steps]]
+id = "xdicectf-2021-build-a-panel"
+title = "build-a-panel"
+new = "Web task from DiceCTF 2021."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2021-challenges/tree/HEAD/web/build-a-panel"]]
+
+[[steps]]
+id = "xdicectf-2021-missing-flavortext"
+title = "missing-flavortext"
+new = "Web task from DiceCTF 2021."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2021-challenges/tree/HEAD/web/missing-flavortext"]]
+
+[[steps]]
+id = "xdicectf-2021-watermark-as-a-service"
+title = "watermark-as-a-service"
+new = "Web task from DiceCTF 2021."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2021-challenges/tree/HEAD/web/watermark-as-a-service"]]
+
+[[steps]]
+id = "xdicectf-2021-web-ide"
+title = "web-ide"
+new = "Web task from DiceCTF 2021."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2021-challenges/tree/HEAD/web/web-ide"]]
+
+[[steps]]
+id = "xdicectf-2021-web-utils"
+title = "web-utils"
+new = "Web task from DiceCTF 2021."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2021-challenges/tree/HEAD/web/web-utils"]]

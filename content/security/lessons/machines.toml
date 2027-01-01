@@ -1,0 +1,53 @@
+title = "Virtual machines inside programs"
+summary = "Meet a tiny invented processor, write a disassembler for it, and learn to spot the big ones."
+topic = "Protections / Virtual machines"
+next = ["tinycpu", "threeboxes", "binaryshield", "pico-vm1"]
+html = '''
+<p>Some programs hide their logic by inventing a processor. The real code becomes data, and a loop inside the program reads it one instruction at a time. CTF tasks do this for fun, and commercial protectors do it to cost you time. Emulators and scripting languages work the same way, so the skill is useful everywhere.</p>
+<h2>How it looks</h2>
+<pre>for (;;) {
+    switch (code[pc]) {
+        case 1: r[code[pc+1]] = code[pc+2];          pc += 3; break;
+        case 2: r[code[pc+1]] ^= r[code[pc+2]];      pc += 3; break;
+        ...
+    }
+}</pre>
+<p><strong>The shape:</strong> one big loop, a byte read from a table, and a jump to one of many small pieces of code. Each piece is a handler. Each does one simple thing and then goes back to the top.</p>
+<h2>The method</h2>
+<ol><li>Find the loop, and the variable that moves forward through the data. That is the program counter.</li><li>Find where the registers are kept. It is usually one small array or structure.</li><li>Read each handler and write one line: its number, its length, what it does.</li><li>Extract the data and write a disassembler.</li><li>Read the result as a normal program.</li></ol>
+<p>Step 4 is smaller than it sounds. Here is a complete one for a five-instruction machine.</p>
+<pre>code = bytes.fromhex("01 00 2a 01 01 17 02 00 01 03 00 41 04 02 05 01 05 00")
+NAMES = {1: ("set", 2), 2: ("xor", 2), 3: ("cmp", 2), 4: ("jne", 1), 5: ("ret", 1)}
+
+def show(op, a):
+    if op == 1: return f"r{a[0]} = {a[1]:#x}"
+    if op == 2: return f"r{a[0]} ^= r{a[1]}"
+    if op == 3: return f"equal = (r{a[0]} == {a[1]:#x})"
+    if op == 4: return f"if not equal: skip {a[0]} bytes"
+    if op == 5: return f"return {a[0]}"
+
+pc = 0
+while pc &lt; len(code):
+    op = code[pc]
+    name, n = NAMES[op]
+    args = code[pc + 1 : pc + 1 + n]
+    print(f"{pc:02x}  {name:4} {show(op, args)}")
+    pc += 1 + n</pre>
+<pre>00  set  r0 = 0x2a
+03  set  r1 = 0x17
+06  xor  r0 ^= r1
+09  cmp  equal = (r0 == 0x41)
+0c  jne  if not equal: skip 2 bytes
+0e  ret  return 1
+10  ret  return 0</pre>
+<p>Eighteen unreadable bytes became seven lines you can follow.</p>
+<h2>When it is a commercial protector</h2>
+<p>Real protectors change the handlers in every build, have several copies of each, and mix in junk. Doing it by hand stops being practical. Researchers translate the handlers into a compiler's own language and let the compiler's optimiser remove the noise. These are good to read after <a ref="tinycpu">tinycpu</a>:</p>
+<ul><li><a href="https://secret.club/2021/09/08/vmprotect-llvm-lifting-1.html">Tickling VMProtect with LLVM, part 1</a>, secret.club, 2021</li><li><a href="https://secret.club/2026/05/21/striga.html">Striga: Lifting x86 to LLVM IR with Python</a>, secret.club, 2026</li></ul>
+<p>Before any of that, ask whether you need the virtual machine at all. Watching which values go in and come out is often enough to answer your question.</p>
+<h2>Check yourself</h2>
+<ol><li>What does the small program above return?</li><li>Which single byte would you change in the second instruction's constant to make it return 1?</li></ol>
+<details><summary>Show the answers</summary>
+<ol><li>0. <code>0x2a ^ 0x17</code> is <code>0x3d</code>, which is not <code>0x41</code>, so the first return is skipped.</li><li>Change <code>0x17</code> to <code>0x6b</code>, because <code>0x2a ^ 0x6b</code> is <code>0x41</code>.</li></ol>
+</details>
+'''

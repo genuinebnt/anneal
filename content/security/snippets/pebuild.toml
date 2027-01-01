@@ -1,0 +1,4 @@
+html = '''
+<p>Build a Windows copy from Linux or WSL</p><pre>sudo apt install gcc-mingw-w64-x86-64
+x86_64-w64-mingw32-gcc -g -o lock.exe lock.c</pre>
+'''

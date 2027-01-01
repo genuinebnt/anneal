@@ -1,0 +1,830 @@
+id = "x-downunderctf-2025"
+kind = "contest"
+name = "DownUnderCTF 2025"
+summary = "Every challenge from DownUnderCTF 2025, straight from the organisers' public repository with source and, usually, a solution. Difficulty is estimated from the contest, not from each task."
+
+[[steps]]
+id = "xdownunderctf-2025-bilingual"
+title = "bilingual"
+new = "Reversing task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/rev/bilingual"]]
+
+[[steps]]
+id = "xdownunderctf-2025-godot"
+title = "godot"
+new = "Reversing task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/rev/godot"]]
+
+[[steps]]
+id = "xdownunderctf-2025-rocky"
+title = "rocky"
+new = "Reversing task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/rev/rocky"]]
+
+[[steps]]
+id = "xdownunderctf-2025-skippy"
+title = "skippy"
+new = "Reversing task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/rev/skippy"]]
+
+[[steps]]
+id = "xdownunderctf-2025-swiftpasswordmanager-clickme"
+title = "swiftpasswordmanager clickme"
+new = "Reversing task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/rev/swiftpasswordmanager-clickme"]]
+
+[[steps]]
+id = "xdownunderctf-2025-swiftpasswordmanager-crackme"
+title = "swiftpasswordmanager crackme"
+new = "Reversing task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/rev/swiftpasswordmanager-crackme"]]
+
+[[steps]]
+id = "xdownunderctf-2025-swiftpasswordmanager-loadme"
+title = "swiftpasswordmanager loadme"
+new = "Reversing task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/rev/swiftpasswordmanager-loadme"]]
+
+[[steps]]
+id = "xdownunderctf-2025-backdoor"
+title = "backdoor"
+new = "Exploitation task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/pwn/backdoor"]]
+
+[[steps]]
+id = "xdownunderctf-2025-blast"
+title = "blast"
+new = "Exploitation task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/pwn/blast"]]
+
+[[steps]]
+id = "xdownunderctf-2025-entangled"
+title = "entangled"
+new = "Exploitation task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/pwn/entangled"]]
+
+[[steps]]
+id = "xdownunderctf-2025-entangled-revenge"
+title = "entangled revenge"
+new = "Exploitation task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/pwn/entangled-revenge"]]
+
+[[steps]]
+id = "xdownunderctf-2025-fakeobj-py"
+title = "fakeobj.py"
+new = "Exploitation task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/pwn/fakeobj.py"]]
+
+[[steps]]
+id = "xdownunderctf-2025-mysterious-vault"
+title = "mysterious vault"
+new = "Exploitation task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/pwn/mysterious_vault"]]
+
+[[steps]]
+id = "xdownunderctf-2025-rolling-around"
+title = "rolling around"
+new = "Exploitation task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/pwn/rolling_around"]]
+
+[[steps]]
+id = "xdownunderctf-2025-rw-py"
+title = "rw.py"
+new = "Exploitation task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/pwn/rw.py"]]
+
+[[steps]]
+id = "xdownunderctf-2025-certvalidated"
+title = "certvalidated"
+new = "Cryptography task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/crypto/certvalidated"]]
+
+[[steps]]
+id = "xdownunderctf-2025-cheap-logs"
+title = "cheap logs"
+new = "Cryptography task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/crypto/cheap_logs"]]
+
+[[steps]]
+id = "xdownunderctf-2025-good-game-spawn-point"
+title = "good game spawn point"
+new = "Cryptography task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+lessons = ["anticheat"]
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/crypto/good_game_spawn_point"]]
+
+[[steps]]
+id = "xdownunderctf-2025-good-game-well-played"
+title = "good game well played"
+new = "Cryptography task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/crypto/good_game_well_played"]]
+
+[[steps]]
+id = "xdownunderctf-2025-sh-rsa"
+title = "sh rsa"
+new = "Cryptography task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/crypto/sh-rsa"]]
+
+[[steps]]
+id = "xdownunderctf-2025-speak-friend-and-enter"
+title = "speak friend and enter"
+new = "Cryptography task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/crypto/speak-friend-and-enter"]]
+
+[[steps]]
+id = "xdownunderctf-2025-yet-another-login"
+title = "yet another login"
+new = "Cryptography task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/crypto/yet-another-login"]]
+
+[[steps]]
+id = "xdownunderctf-2025-file-upload"
+title = "file upload"
+new = "Web security task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/web/file_upload"]]
+
+[[steps]]
+id = "xdownunderctf-2025-gomail"
+title = "gomail"
+new = "Web security task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/web/gomail"]]
+
+[[steps]]
+id = "xdownunderctf-2025-legendary"
+title = "legendary"
+new = "Web security task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/web/legendary"]]
+
+[[steps]]
+id = "xdownunderctf-2025-mini-me"
+title = "mini me"
+new = "Web security task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/web/mini_me"]]
+
+[[steps]]
+id = "xdownunderctf-2025-more-request-handling"
+title = "more request handling"
+new = "Web security task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/web/more_request_handling"]]
+
+[[steps]]
+id = "xdownunderctf-2025-mutant"
+title = "mutant"
+new = "Web security task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/web/mutant"]]
+
+[[steps]]
+id = "xdownunderctf-2025-off-dah-rails-m8"
+title = "off dah rails m8"
+new = "Web security task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/web/off_dah_rails_m8"]]
+
+[[steps]]
+id = "xdownunderctf-2025-request-handling"
+title = "request handling"
+new = "Web security task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/web/request_handling"]]
+
+[[steps]]
+id = "xdownunderctf-2025-sodium"
+title = "sodium"
+new = "Web security task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/web/sodium"]]
+
+[[steps]]
+id = "xdownunderctf-2025-sweet-treat"
+title = "sweet treat"
+new = "Web security task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/web/sweet_treat"]]
+
+[[steps]]
+id = "xdownunderctf-2025-beepbeep"
+title = "beepbeep"
+new = "Miscellaneous task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/misc/beepbeep"]]
+
+[[steps]]
+id = "xdownunderctf-2025-dualzip"
+title = "dualzip"
+new = "Miscellaneous task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/misc/dualzip"]]
+
+[[steps]]
+id = "xdownunderctf-2025-fishy-website"
+title = "fishy website"
+new = "Miscellaneous task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/misc/fishy_website"]]
+
+[[steps]]
+id = "xdownunderctf-2025-for-golf-hard"
+title = "for golf hard"
+new = "Miscellaneous task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/misc/for_golf_hard"]]
+
+[[steps]]
+id = "xdownunderctf-2025-mary-had-a-little-lambda"
+title = "mary had a little lambda"
+new = "Miscellaneous task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/misc/mary_had_a_little_lambda"]]
+
+[[steps]]
+id = "xdownunderctf-2025-scrapbooking"
+title = "scrapbooking"
+new = "Miscellaneous task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/misc/scrapbooking"]]
+
+[[steps]]
+id = "xdownunderctf-2025-yodawg"
+title = "yodawg"
+new = "Miscellaneous task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/misc/yodawg"]]
+
+[[steps]]
+id = "xdownunderctf-2025-corporate-cliche"
+title = "corporate cliche"
+new = "Beginner task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF beginner"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/beginner/corporate_cliche"]]
+
+[[steps]]
+id = "xdownunderctf-2025-discord"
+title = "discord"
+new = "Beginner task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF beginner"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/beginner/discord"]]
+
+[[steps]]
+id = "xdownunderctf-2025-dtmf"
+title = "dtmf"
+new = "Beginner task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF beginner"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/beginner/dtmf"]]
+
+[[steps]]
+id = "xdownunderctf-2025-ecb-a-tron-9000"
+title = "ecb a tron 9000"
+new = "Beginner task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF beginner"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/beginner/ecb_a_tron_9000"]]
+
+[[steps]]
+id = "xdownunderctf-2025-for-golf-beginner"
+title = "for golf beginner"
+new = "Beginner task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF beginner"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/beginner/for_golf_beginner"]]
+
+[[steps]]
+id = "xdownunderctf-2025-horoscopes"
+title = "horoscopes"
+new = "Beginner task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF beginner"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/beginner/horoscopes"]]
+
+[[steps]]
+id = "xdownunderctf-2025-hungry-hungry-caterpillar"
+title = "hungry hungry caterpillar"
+new = "Beginner task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF beginner"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/beginner/hungry_hungry_caterpillar"]]
+
+[[steps]]
+id = "xdownunderctf-2025-kick-the-bucket"
+title = "kick the bucket"
+new = "Beginner task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF beginner"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/beginner/kick_the_bucket"]]
+
+[[steps]]
+id = "xdownunderctf-2025-our-lonely-dog"
+title = "our lonely dog"
+new = "Beginner task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF beginner"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/beginner/our_lonely_dog"]]
+
+[[steps]]
+id = "xdownunderctf-2025-philtered"
+title = "philtered"
+new = "Beginner task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF beginner"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/beginner/philtered"]]
+
+[[steps]]
+id = "xdownunderctf-2025-secure-email-attachments"
+title = "secure email attachments"
+new = "Beginner task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF beginner"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/beginner/secure_email_attachments"]]
+
+[[steps]]
+id = "xdownunderctf-2025-stonks"
+title = "stonks"
+new = "Beginner task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF beginner"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/beginner/stonks"]]
+
+[[steps]]
+id = "xdownunderctf-2025-trusted"
+title = "trusted"
+new = "Beginner task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF beginner"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/beginner/trusted"]]
+
+[[steps]]
+id = "xdownunderctf-2025-vimfu"
+title = "vimfu"
+new = "Beginner task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF beginner"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/beginner/vimfu"]]
+
+[[steps]]
+id = "xdownunderctf-2025-wiki"
+title = "wiki"
+new = "Beginner task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF beginner"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/beginner/wiki"]]
+
+[[steps]]
+id = "xdownunderctf-2025-zeus"
+title = "zeus"
+new = "Beginner task from DownUnderCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF beginner"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/beginner/zeus"]]

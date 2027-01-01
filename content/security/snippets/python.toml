@@ -1,0 +1,11 @@
+html = '''
+<p>solve.py</p><pre>target = bytes.fromhex("58505e1c5c5e5512")
+print(bytes((value - i) &amp; 0xFF ^ 0x2A for i, value in enumerate(target)))</pre><p>read_pe.py</p><pre>import pefile
+
+pe = pefile.PE("lock.exe")
+print(hex(pe.FILE_HEADER.Machine), hex(pe.OPTIONAL_HEADER.AddressOfEntryPoint))
+for section in pe.sections:
+    print(section.Name.rstrip(b"\0").decode(), round(section.get_entropy(), 2))
+for dll in pe.DIRECTORY_ENTRY_IMPORT:
+    print(dll.dll.decode(), len(dll.imports))</pre>
+'''

@@ -1,0 +1,27 @@
+title = "Windows and Linux APIs for reversers"
+summary = "The functions programs use to talk to the system, and what each one tells you."
+topic = "Reading code / System APIs"
+next = ["t-x64dbg", "t-gdb", "g-referee"]
+html = '''
+<p>A program can't open a file, show a window or use the network alone. It has to ask the operating system. Those requests are the best anchors you will find, because their names and arguments are documented.</p>
+<h2>The layers</h2>
+<p>On <strong>Windows</strong>, a program calls <code>CreateFileW</code> in <code>kernel32.dll</code>. That calls <code>NtCreateFile</code> in <code>ntdll.dll</code>, which enters the kernel. The lower layer is mostly undocumented, and its numbers change between Windows versions.</p>
+<p>On <strong>Linux</strong>, a program calls <code>open</code> in the C library, which makes the <code>openat</code> system call. System call numbers never change, so a program can skip the library and call the kernel directly.</p>
+<h2>What the common ones mean</h2>
+<table><thead><tr><th>Job</th><th>Windows</th><th>Linux</th></tr></thead><tbody><tr><td>Open and read files</td><td><code>CreateFileW</code>, <code>ReadFile</code></td><td><code>openat</code>, <code>read</code></td></tr><tr><td>Get memory</td><td><code>VirtualAlloc</code></td><td><code>mmap</code></td></tr><tr><td>Change memory permissions</td><td><code>VirtualProtect</code></td><td><code>mprotect</code></td></tr><tr><td>Start a program</td><td><code>CreateProcessW</code></td><td><code>clone</code>, <code>execve</code></td></tr><tr><td>Load a library</td><td><code>LoadLibraryW</code></td><td><code>dlopen</code></td></tr><tr><td>Find a function by name</td><td><code>GetProcAddress</code></td><td><code>dlsym</code></td></tr><tr><td>Talk to the network</td><td><code>connect</code>, <code>WinHttpOpen</code></td><td><code>socket</code>, <code>connect</code></td></tr><tr><td>Read settings</td><td><code>RegQueryValueExW</code></td><td>Files under <code>/etc</code> and the home folder</td></tr><tr><td>Look at another process</td><td><code>OpenProcess</code>, <code>ReadProcessMemory</code></td><td><code>ptrace</code>, <code>process_vm_readv</code></td></tr></tbody></table>
+<p>Names that end in <code>W</code> take two-byte text and names that end in <code>A</code> take one-byte text. In memory, two-byte text looks like ordinary letters with a zero after each one.</p>
+<h2>See it happen</h2>
+<p>On Linux, <code>strace</code> prints every system call. This is the end of a run of <code>lock</code> from <a ref="t-hex">t-hex</a>:</p>
+<pre>$ strace -e trace=openat,write ./lock rev3rse!
+openat(AT_FDCWD, "/lib/x86_64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3
+write(1, "Opened\n", 7)                 = 7
++++ exited with 0 +++</pre>
+<p>On Windows, Process Monitor from Microsoft shows file, registry and process activity. API Monitor shows the individual calls with their arguments. On the Mac, <code>fs_usage</code> shows file activity.</p>
+<h2>Libraries loaded into other programs</h2>
+<p>Every process has a list of loaded libraries. Extra ones arrive for good reasons: screen readers, overlays, antivirus products and debuggers all do it. Cheats and malware use the same feature, which is why analysts and anti-cheats check that list.</p>
+<p>As an analyst, ask three questions about a library you didn't expect:</p>
+<ol><li><strong>Where is it on disk, and who signed it?</strong> No file on disk at all is a strong warning sign.</li><li><strong>Who put it there?</strong> Look for the process that held a handle with write access.</li><li><strong>What did it change?</strong> Compare the code of common system functions in memory with the copy on disk.</li></ol>
+<p>You will practise this on our own small game in <a ref="g-guest">g-guest</a>, and from the defender's side in <a ref="g-referee">g-referee</a>.</p>
+<h2>Practice</h2>
+<p>Run <code>strace</code> on <code>ls</code>, then on a program you use every day. Write down one thing it does that surprised you, and find out why.</p>
+'''

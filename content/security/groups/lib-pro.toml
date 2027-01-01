@@ -1,0 +1,284 @@
+id = "lib-pro"
+kind = "library"
+name = "industry and elite CTFs"
+summary = "The contests professionals train on. Expect long evenings."
+
+[[steps]]
+id = "fo-10"
+title = "Flare-On 10 (2023): the whole set"
+new = "Includes AmongRust, HVM, Y0da, Where_am_i and Aimbot."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "mal"
+format = "PE"
+kind = "CTF"
+links = [["Download", "https://flare-on.com/files/Flare-On10_Challenges.7z"]]
+password = "flare"
+done_when = "Each solved task gets a short writeup."
+gap = "Only some of the tasks are named here."
+
+[[steps]]
+id = "fo-11"
+title = "Flare-On 11 (2024): the whole set"
+new = "Includes CATBERT Ransomware and Clearly Fake."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "mal"
+format = "PE"
+kind = "CTF"
+links = [["Download", "https://flare-on.com/files/Flare-On11_Challenges.zip"], ["Official solutions, for afterwards", "https://cloud.google.com/blog/topics/threat-intelligence/flareon-11-challenge-solutions"]]
+password = "flare"
+done_when = "Each solved task gets a short writeup."
+gap = "Only some of the tasks are named here."
+
+[[steps]]
+id = "fo-12"
+title = "Flare-On 12 (2025): the whole set"
+new = "The 2025 set, with official solutions to compare with."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "mal"
+format = "PE"
+kind = "CTF"
+links = [["Download", "https://flare-on.com/files/Flare-On12_Challenges.zip"], ["Official solutions, for afterwards", "https://security.googlecloudcommunity.com/community-blog-42/flare-on-12-challenge-solutions-6061"]]
+password = "flare"
+done_when = "Each solved task gets a short writeup."
+gap = "The tasks are not named here."
+
+[[steps]]
+id = "fo-13"
+title = "Flare-On 13 (2026): the whole set"
+new = "GhostStream, ToxicMiner, catthief, ThreatInvaders, FlareCalc, crux and NeonOutRun."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "mal"
+format = "PE"
+kind = "CTF"
+links = [["Download", "https://flare-on.com/files/Flare-On13_Challenges.zip"]]
+password = "flare"
+done_when = "Each solved task gets a short writeup."
+
+[[steps]]
+id = "fo-old"
+title = "Flare-On 2014 to 2022: year by year"
+new = "Nine earlier years. Start with the first three tasks of each."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "mal"
+format = "PE"
+kind = "CTF"
+links = [["2014", "https://flare-on.com/files/2014_FLAREOn_Challenges.zip"], ["2015", "https://flare-on.com/files/2015_FLAREOn_Challenges.zip"], ["2016", "https://flare-on.com/files/Flare-On3_Challenges.zip"], ["2017", "https://flare-on.com/files/Flare-On4_Challenges.zip"], ["2018", "https://flare-on.com/files/Flare-On5_Challenges.zip"], ["2019", "https://flare-on.com/files/Flare-On6_Challenges.zip"], ["2020", "https://flare-on.com/files/Flare-On7_Challenges.zip"], ["2021", "https://flare-on.com/files/Flare-On8_Challenges.zip"], ["2022", "https://flare-on.com/files/Flare-On9_Challenges.zip"]]
+password = "flare"
+done_when = "Each solved task gets a short writeup."
+gap = "The tasks are not named here."
+
+[[steps]]
+id = "gctf"
+title = "Google CTF 2017 to 2025"
+new = "Google's yearly tasks, with source, under Apache 2.0."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://github.com/google/google-ctf"]]
+done_when = "Keep a list of what each task taught you."
+
+[[steps]]
+id = "j00ru"
+title = "j00ru's Dragon Sector tasks"
+new = "Sixteen tasks, including Windows kernel and RE on Windows (BabyKernel, BadType, Memory, BitmapManager)."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+format = "PE"
+kind = "CTF"
+links = [["Open", "https://github.com/j00ru/ctf-tasks"]]
+done_when = "Keep a list of what each task taught you."
+
+[[steps]]
+id = "ctfarch"
+title = "sajjadium's CTF archives"
+new = "Thousands of past tasks by year and contest. Use it to find anything named in a writeup."
+topic = 11
+subtopic = "Mixed"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://github.com/sajjadium/ctf-archives"]]
+done_when = "Keep a list of what each task taught you."
+
+[[steps]]
+id = "phrack"
+title = "PhrackCTF"
+new = "Tasks from the Phrack community."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://github.com/chompie1337/PhrackCTF"]]
+done_when = "Keep a list of what each task taught you."
+
+[[steps]]
+id = "kdojo"
+title = "Kernel-Exploit-Dojo: 200+ kernel tasks"
+new = "Archived kernel CTF challenges, sorted by difficulty."
+topic = 7
+subtopic = "Kernel"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://github.com/mito753/Kernel-Exploit-Dojo"]]
+done_when = "Keep a list of what each task taught you."
+
+[[steps]]
+id = "htb"
+title = "Hack The Box: reversing, pwn and game challenges"
+new = "Active challenges are free; retired ones need a subscription."
+topic = 11
+subtopic = "Mixed"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://help.hackthebox.com/en/articles/5185158-introduction-to-htb-labs"]]
+done_when = "Keep a list of what each task taught you."
+gap = "The challenges are not listed one by one here."
+
+[[steps]]
+id = "reversingkr"
+title = "Reversing.kr"
+new = "Classic Windows crackmes."
+topic = 2
+subtopic = "Crackme"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+format = "PE"
+kind = "CTF"
+links = [["Open", "https://reversing.kr"]]
+done_when = "Keep a list of what each task taught you."
+gap = "The challenges are not listed one by one here."
+
+[[steps]]
+id = "challre"
+title = "challenges.re"
+new = "Short listings. Say what each function does."
+topic = 0
+subtopic = "Assembly"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://challenges.re"]]
+done_when = "Keep a list of what each task taught you."
+
+[[steps]]
+id = "pwnc-warzone"
+title = "pwn.college Windows Warzone"
+new = "Seventeen Windows exploitation tasks."
+topic = 6
+subtopic = "Exploitation"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "web"
+format = "PE"
+kind = "CTF"
+links = [["Open", "https://pwn.college/dojos"]]
+done_when = "Keep a list of what each task taught you."
+
+[[steps]]
+id = "pwnc-xnu"
+title = "pwn.college XNU dojo, all sixty-one"
+new = "Mach IPC, IOKit and pointer authentication."
+topic = 7
+subtopic = "Kernel"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "web"
+format = "Mach-O"
+kind = "CTF"
+links = [["Open", "https://pwn.college/dojos"]]
+done_when = "Keep a list of what each task taught you."
+
+[[steps]]
+id = "pwnc-kernel"
+title = "pwn.college kernel path, all thirteen modules"
+new = "137 kernel tasks in order."
+topic = 7
+subtopic = "Kernel"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "web"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwn.college/dojos"]]
+done_when = "Keep a list of what each task taught you."
+
+[[steps]]
+id = "pwnc-revhell"
+title = "pwn.college reversing course: babyrev and babyvm"
+new = "Dozens of graded reversing tasks ending in VMs."
+topic = 4
+subtopic = "Virtual machine"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "web"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwn.college/dojos"]]
+done_when = "Keep a list of what each task taught you."

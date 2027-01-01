@@ -1,0 +1,499 @@
+id = "x-dicectf-2025"
+kind = "contest"
+name = "DiceCTF 2025"
+summary = "Every challenge from DiceCTF 2025, straight from the organisers' public repository with source and, usually, a solution. Difficulty is estimated from the contest, not from each task."
+
+[[steps]]
+id = "xdicectf-2025-bcu-transcription"
+title = "bcu transcription"
+new = "Reversing task from DiceCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2025-challenges/tree/main/rev/bcu-transcription"]]
+
+[[steps]]
+id = "xdicectf-2025-bcu-translation"
+title = "bcu translation"
+new = "Reversing task from DiceCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2025-challenges/tree/main/rev/bcu-translation"]]
+
+[[steps]]
+id = "xdicectf-2025-debugalyzer"
+title = "debugalyzer"
+new = "Reversing task from DiceCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2025-challenges/tree/main/rev/debugalyzer"]]
+
+[[steps]]
+id = "xdicectf-2025-dicetok"
+title = "dicetok"
+new = "Reversing task from DiceCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2025-challenges/tree/main/rev/dicetok"]]
+
+[[steps]]
+id = "xdicectf-2025-nonograms"
+title = "nonograms"
+new = "Reversing task from DiceCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2025-challenges/tree/main/rev/nonograms"]]
+
+[[steps]]
+id = "xdicectf-2025-ono"
+title = "ono"
+new = "Reversing task from DiceCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2025-challenges/tree/main/rev/ono"]]
+
+[[steps]]
+id = "xdicectf-2025-bassoon"
+title = "bassoon"
+new = "Exploitation task from DiceCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2025-challenges/tree/main/pwn/bassoon"]]
+
+[[steps]]
+id = "xdicectf-2025-bcu-mutation"
+title = "bcu mutation"
+new = "Exploitation task from DiceCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2025-challenges/tree/main/pwn/bcu-mutation"]]
+
+[[steps]]
+id = "xdicectf-2025-debugapwner"
+title = "debugapwner"
+new = "Exploitation task from DiceCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2025-challenges/tree/main/pwn/debugapwner"]]
+
+[[steps]]
+id = "xdicectf-2025-locked-room"
+title = "locked room"
+new = "Exploitation task from DiceCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2025-challenges/tree/main/pwn/locked-room"]]
+
+[[steps]]
+id = "xdicectf-2025-oboe"
+title = "oboe"
+new = "Exploitation task from DiceCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2025-challenges/tree/main/pwn/oboe"]]
+
+[[steps]]
+id = "xdicectf-2025-r2uwu2s-resort"
+title = "r2uwu2s resort"
+new = "Exploitation task from DiceCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2025-challenges/tree/main/pwn/r2uwu2s-resort"]]
+
+[[steps]]
+id = "xdicectf-2025-fairy-ring"
+title = "fairy ring"
+new = "Cryptography task from DiceCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2025-challenges/tree/main/crypto/fairy-ring"]]
+
+[[steps]]
+id = "xdicectf-2025-nil-circ"
+title = "nil circ"
+new = "Cryptography task from DiceCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2025-challenges/tree/main/crypto/nil-circ"]]
+
+[[steps]]
+id = "xdicectf-2025-satisfied"
+title = "satisfied"
+new = "Cryptography task from DiceCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2025-challenges/tree/main/crypto/satisfied"]]
+
+[[steps]]
+id = "xdicectf-2025-vorpal-sword"
+title = "vorpal sword"
+new = "Cryptography task from DiceCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2025-challenges/tree/main/crypto/vorpal-sword"]]
+
+[[steps]]
+id = "xdicectf-2025-winxy-pistol"
+title = "winxy pistol"
+new = "Cryptography task from DiceCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2025-challenges/tree/main/crypto/winxy-pistol"]]
+
+[[steps]]
+id = "xdicectf-2025-bad-chess-challenge"
+title = "bad chess challenge"
+new = "Web security task from DiceCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2025-challenges/tree/main/web/bad-chess-challenge"]]
+
+[[steps]]
+id = "xdicectf-2025-cookie-recipes-v3"
+title = "cookie recipes v3"
+new = "Web security task from DiceCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2025-challenges/tree/main/web/cookie-recipes-v3"]]
+
+[[steps]]
+id = "xdicectf-2025-dicepass"
+title = "dicepass"
+new = "Web security task from DiceCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2025-challenges/tree/main/web/dicepass"]]
+
+[[steps]]
+id = "xdicectf-2025-nobin"
+title = "nobin"
+new = "Web security task from DiceCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2025-challenges/tree/main/web/nobin"]]
+
+[[steps]]
+id = "xdicectf-2025-old-site-b-side"
+title = "old site b side"
+new = "Web security task from DiceCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2025-challenges/tree/main/web/old-site-b-side"]]
+
+[[steps]]
+id = "xdicectf-2025-pyramid"
+title = "pyramid"
+new = "Web security task from DiceCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2025-challenges/tree/main/web/pyramid"]]
+
+[[steps]]
+id = "xdicectf-2025-safestnote"
+title = "safestnote"
+new = "Web security task from DiceCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2025-challenges/tree/main/web/safestnote"]]
+
+[[steps]]
+id = "xdicectf-2025-bcu-binding"
+title = "bcu binding"
+new = "Miscellaneous task from DiceCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2025-challenges/tree/main/misc/bcu-binding"]]
+
+[[steps]]
+id = "xdicectf-2025-convenience-store"
+title = "convenience store"
+new = "Miscellaneous task from DiceCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2025-challenges/tree/main/misc/convenience-store"]]
+
+[[steps]]
+id = "xdicectf-2025-cppickle"
+title = "cppickle"
+new = "Miscellaneous task from DiceCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2025-challenges/tree/main/misc/cppickle"]]
+
+[[steps]]
+id = "xdicectf-2025-dicecap"
+title = "dicecap"
+new = "Miscellaneous task from DiceCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2025-challenges/tree/main/misc/dicecap"]]
+
+[[steps]]
+id = "xdicectf-2025-diceon"
+title = "diceon"
+new = "Miscellaneous task from DiceCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2025-challenges/tree/main/misc/diceon"]]
+
+[[steps]]
+id = "xdicectf-2025-glail"
+title = "glail"
+new = "Miscellaneous task from DiceCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2025-challenges/tree/main/misc/glail"]]
+
+[[steps]]
+id = "xdicectf-2025-golden-bridge"
+title = "golden bridge"
+new = "Miscellaneous task from DiceCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2025-challenges/tree/main/misc/golden-bridge"]]
+
+[[steps]]
+id = "xdicectf-2025-survey"
+title = "survey"
+new = "Miscellaneous task from DiceCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2025-challenges/tree/main/misc/survey"]]
+
+[[steps]]
+id = "xdicectf-2025-welcome"
+title = "welcome"
+new = "Miscellaneous task from DiceCTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2025-challenges/tree/main/misc/welcome"]]

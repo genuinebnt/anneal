@@ -1,0 +1,210 @@
+id = "L2"
+kind = "level"
+number = 2
+name = "Crackmes that compute"
+summary = "Programs stop comparing your input directly and start calculating with it. You write your first key generators."
+read = "Christof Paar lectures 1 to 3 (see <a ref=\"#crypto\">#crypto</a>). Lena151's early lessons. OST2 Reverse Engineering 2001 and Debuggers 1011 (WinDbg)."
+extra = "<a href=\"https://crackmes.one\">crackmes.one</a> difficulty 2 on Windows, pwnable.kr \"collision\", <a href=\"https://reversing.kr\">Reversing.kr</a>"
+
+[[steps]]
+id = "rm-pe0"
+title = "Root-Me: PE x86 - 0 protection"
+new = "Open a Windows program in x64dbg and find the message box."
+topic = 2
+subtopic = "Crackme"
+difficulty = 1
+priority = "must"
+relevance = "core"
+feel = "Easy"
+platform = "winold"
+format = "PE"
+kind = "Crackme"
+lessons = ["formats"]
+links = [["Open Root-Me Cracking", "https://www.root-me.org/en/Challenges/Cracking/"]]
+tasks = ["Search for string references, then walk back to the check."]
+done_when = "You found the password and the function that checks it."
+
+[[steps]]
+id = "calling"
+title = "C05 Calling card"
+new = "How arguments travel in five calling conventions."
+topic = 0
+subtopic = "Assembly"
+difficulty = 2
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "winlin"
+format = "ELF, PE"
+kind = "Lab"
+own = true
+builds = "A, C"
+tasks = ["Say which convention each of five functions uses.", "Call one of them yourself from a small assembly stub."]
+done_when = "All five are right and your stub gets the expected return value."
+alternative = "Compile one function for Linux and for Windows (see <a ref=\"t-pe\">t-pe</a>) and compare which registers hold the arguments."
+
+[[steps]]
+id = "lena"
+title = "Lena151: every lesson, in order"
+new = "Remove nag screens and checks by patching."
+topic = 2
+subtopic = "Crackme"
+difficulty = 1
+priority = "practice"
+relevance = "core"
+feel = "Play"
+platform = "winold"
+format = "PE"
+kind = "Course"
+links = [["See the lesson list", "https://chennaihackers.blogspot.com/2013/06/reverse-engineering-video-tutorial.html"]]
+tasks = ["Follow the lessons in x64dbg. They were recorded with OllyDbg, and most menus have a match.", "Do the early lessons now. Keep going in order, one or two beside each later step, until the series is finished.", "Get the files from a mirror you trust, and run them in a VM."]
+done_when = "You can patch a program and save a working copy."
+gap = "The lessons are not listed one by one here. The linked page has the list."
+
+[[steps]]
+id = "phx012"
+title = "Phoenix: Stack Zero, One and Two"
+new = "Overflow a buffer to change the variable beside it."
+topic = 6
+subtopic = "Exploitation"
+difficulty = 2
+priority = "must"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "Wargame"
+lessons = ["bugs"]
+links = [["Get the Phoenix VM", "https://exploit.education/downloads"]]
+tasks = ["Read the source, then predict the offset before you test it."]
+done_when = "You can explain each offset from the stack layout alone."
+
+[[steps]]
+id = "serial7"
+title = "C06 Serial No. 7"
+new = "Your first key generator."
+topic = 2
+subtopic = "Keygen"
+difficulty = 3
+priority = "must"
+relevance = "core"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "Keygenme"
+own = true
+builds = "A, C"
+lessons = ["keygen"]
+tasks = ["Reverse a name-and-serial check.", "Write a generator in Python."]
+done_when = "Your generator passes 100 random names."
+alternative = "Yuri's Simple Keygen (<a href=\"https://crackmes.one/crackme/5c2acb8933c5d46a3882b8d4\">crackmes.one</a>, ELF, rated 1.4). Zip password: <code>crackmes.one</code>."
+
+[[steps]]
+id = "ch-xor"
+title = "CryptoHack: Introduction and XOR"
+new = "XOR undoes itself, and that breaks a lot of homemade crypto."
+topic = 5
+subtopic = "Crypto"
+difficulty = 1
+priority = "must"
+relevance = "support"
+feel = "Easy"
+platform = "py"
+kind = "CTF"
+lessons = ["ciphers"]
+links = [["Open the CryptoHack courses", "https://cryptohack.org/courses/"]]
+tasks = ["Finish \"Introduction to CryptoHack\", including its XOR lessons.", "Watch Paar lecture 3 the same week."]
+done_when = "You can recover a repeating XOR key when you know part of the text."
+
+[[steps]]
+id = "mines"
+title = "C07 Minefield"
+new = "Find a game board in memory."
+topic = 9
+subtopic = "Game"
+difficulty = 1
+priority = "optional"
+relevance = "core"
+feel = "Play"
+platform = "winold"
+format = "PE"
+kind = "Game"
+own = true
+builds = "B, C"
+tasks = ["Locate the minefield of a small minesweeper game.", "Write a script that prints every mine."]
+done_when = "Your script wins on any board size."
+alternative = "Do it with the original Minesweeper from Windows XP, in an XP virtual machine."
+
+[[steps]]
+id = "legacyy"
+title = "Legacyy's Keygen me Quick!"
+new = "A Windows keygenme made by someone else, with no hints from us."
+topic = 2
+subtopic = "Keygen"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Keygenme"
+lessons = ["keygen"]
+links = [["Open on crackmes.one", "https://crackmes.one/crackme/60d65d0833c5d410b8843014"]]
+password = "crackmes.one"
+tasks = ["Find where the name is read and where the serial is compared.", "Rebuild the calculation in between as a script."]
+done_when = "Your script produces a valid serial for your own name and for an empty one, or shows why empty fails."
+
+[[steps]]
+id = "rm-ptrace"
+title = "Root-Me: ELF x86 - Ptrace"
+new = "A program that notices your debugger."
+topic = 4
+subtopic = "Protection"
+difficulty = 1
+priority = "must"
+relevance = "core"
+feel = "Easy"
+platform = "lin32"
+format = "ELF"
+kind = "Crackme"
+links = [["Open Root-Me Cracking", "https://www.root-me.org/en/Challenges/Cracking/"]]
+tasks = ["Find the check and get past it once by patching and once from inside GDB."]
+done_when = "Both methods work and you can say which leaves no trace in the file."
+
+[[steps]]
+id = "bitbox"
+title = "C08 Bitbox"
+new = "Undo shifts, masks and a lookup table in optimised code."
+topic = 5
+subtopic = "Crypto"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "Keygenme"
+own = true
+builds = "A, C, D"
+tasks = ["Write the small cipher forwards in Python, then invert it."]
+done_when = "Your inverse works on the stripped <code>-O3</code> build's output."
+alternative = "picoCTF \"Keygenme\" (2022), from the <a href=\"https://picoctfsolutions.com/paths/reverse-engineering-advanced\">advanced reversing list</a>."
+
+[[steps]]
+id = "bomblab"
+title = "CMU Bomb Lab"
+new = "Six phases, one wrong answer and it explodes. The most famous college reversing lab."
+topic = 2
+subtopic = "Puzzle"
+difficulty = 3
+priority = "must"
+relevance = "core"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "Lab"
+lessons = ["crashes"]
+links = [["Download the self-study bomb", "https://csapp.cs.cmu.edu/3e/bomb.tar"], ["About the labs", "https://csapp.cs.cmu.edu/3e/labs.html"]]
+tasks = ["Use GDB and your own notes only. No decompiler for the first four phases.", "Set a breakpoint on the explosion function before anything else."]
+done_when = "All six phases pass from one input file."
+hint = "Each phase adds one idea: a string, a loop, a switch, recursion, pointers, a linked list."

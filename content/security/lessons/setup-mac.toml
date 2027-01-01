@@ -1,0 +1,18 @@
+title = "Set up the MacBook Pro"
+summary = "Use it for Mach-O, ARM64, scripting and reading."
+topic = "Setup / Mac"
+next = ["t-lldb", "nox0", "swiftmac"]
+html = '''
+<p>First check the chip: Apple menu, then About This Mac. Apple M-something is Apple silicon.</p>
+<h2>Tools</h2>
+<pre>xcode-select --install
+brew install radare2</pre>
+<p>The first line gives you <code>clang</code>, <code>lldb</code>, <code>otool</code> and <code>codesign</code>. The second needs <a href="https://brew.sh">Homebrew</a>. Ghidra, IDA Free, ImHex and Wireshark all have Mac versions.</p>
+<h2>If it is Apple silicon</h2>
+<ul><li><strong>Mac crackmes:</strong> most on crackmes.one are for Intel, and need Rosetta. Apple has said full Rosetta support ends with macOS 27, so do those before you move to macOS 28.</li><li><strong>ARM64 Linux:</strong> this is the right machine for it. Use <a href="https://mac.getutm.app">UTM</a> with an ARM64 Ubuntu image, which runs at full speed.</li><li><strong>x86 Linux and Windows:</strong> emulation is slow here. Use the PC.</li><li><strong>After any patch:</strong> sign the file again, or macOS will refuse to run it.</li></ul>
+<pre>codesign -s - -f ./patched</pre>
+<h2>If it is Intel</h2>
+<p>Mac crackmes for Intel run directly, and x86 virtual machines are fast. ARM64 steps need emulation with <code>qemu-aarch64</code> inside a Linux virtual machine.</p>
+<h2>What not to do</h2>
+<p>Don't turn off System Integrity Protection on the Mac you use every day. To debug an app that refuses, debug a copy you signed yourself. Keep real Mac malware in a virtual machine.</p>
+'''

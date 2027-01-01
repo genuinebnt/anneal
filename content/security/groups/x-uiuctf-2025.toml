@@ -1,0 +1,484 @@
+id = "x-uiuctf-2025"
+kind = "contest"
+name = "UIUCTF 2025"
+summary = "Every task in the organisers' public repository. Folders often hold the solution too, so open only what you need. Difficulty is estimated from the contest."
+
+[[steps]]
+id = "xuiuctf-2025-back-to-roots"
+title = "back_to_roots"
+new = "Crypto task from UIUCTF 2025."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2025-Public/tree/HEAD/challenges/crypto/back_to_roots"]]
+
+[[steps]]
+id = "xuiuctf-2025-symmetric"
+title = "symmetric"
+new = "Crypto task from UIUCTF 2025."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2025-Public/tree/HEAD/challenges/crypto/symmetric"]]
+
+[[steps]]
+id = "xuiuctf-2025-the-shortest-crypto-chal"
+title = "the_shortest_crypto_chal"
+new = "Crypto task from UIUCTF 2025."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2025-Public/tree/HEAD/challenges/crypto/the_shortest_crypto_chal"]]
+
+[[steps]]
+id = "xuiuctf-2025-too-many-primes"
+title = "too_many_primes"
+new = "Crypto task from UIUCTF 2025."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2025-Public/tree/HEAD/challenges/crypto/too_many_primes"]]
+
+[[steps]]
+id = "xuiuctf-2025-x-ray"
+title = "X_Ray"
+new = "Misc task from UIUCTF 2025."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2025-Public/tree/HEAD/challenges/misc/X_Ray"]]
+
+[[steps]]
+id = "xuiuctf-2025-ai-clippy"
+title = "ai-clippy"
+new = "Misc task from UIUCTF 2025."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2025-Public/tree/HEAD/challenges/misc/ai-clippy"]]
+
+[[steps]]
+id = "xuiuctf-2025-comments-only"
+title = "comments_only"
+new = "Misc task from UIUCTF 2025."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2025-Public/tree/HEAD/challenges/misc/comments_only"]]
+
+[[steps]]
+id = "xuiuctf-2025-discord"
+title = "discord"
+new = "Misc task from UIUCTF 2025."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2025-Public/tree/HEAD/challenges/misc/discord"]]
+
+[[steps]]
+id = "xuiuctf-2025-emacsjail"
+title = "emacsjail"
+new = "Misc task from UIUCTF 2025."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2025-Public/tree/HEAD/challenges/misc/emacsjail"]]
+
+[[steps]]
+id = "xuiuctf-2025-nocaml"
+title = "nocaml"
+new = "Misc task from UIUCTF 2025."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2025-Public/tree/HEAD/challenges/misc/nocaml"]]
+
+[[steps]]
+id = "xuiuctf-2025-testchal"
+title = "testchal"
+new = "Misc task from UIUCTF 2025."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2025-Public/tree/HEAD/challenges/misc/testchal"]]
+
+[[steps]]
+id = "xuiuctf-2025-age-of-aquarius"
+title = "age-of-aquarius"
+new = "Misc task from UIUCTF 2025."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2025-Public/tree/HEAD/challenges/osint/age-of-aquarius"]]
+
+[[steps]]
+id = "xuiuctf-2025-bad-blood"
+title = "bad-blood"
+new = "Misc task from UIUCTF 2025."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2025-Public/tree/HEAD/challenges/osint/bad-blood"]]
+
+[[steps]]
+id = "xuiuctf-2025-cherry-blossom"
+title = "cherry-blossom"
+new = "Misc task from UIUCTF 2025."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2025-Public/tree/HEAD/challenges/osint/cherry-blossom"]]
+
+[[steps]]
+id = "xuiuctf-2025-mr-blue-sky"
+title = "mr-blue-sky"
+new = "Misc task from UIUCTF 2025."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2025-Public/tree/HEAD/challenges/osint/mr-blue-sky"]]
+
+[[steps]]
+id = "xuiuctf-2025-park"
+title = "park"
+new = "Misc task from UIUCTF 2025."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2025-Public/tree/HEAD/challenges/osint/park"]]
+
+[[steps]]
+id = "xuiuctf-2025-baby-kernel"
+title = "baby-kernel"
+new = "Exploitation task from UIUCTF 2025."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2025-Public/tree/HEAD/challenges/pwn/baby-kernel"]]
+
+[[steps]]
+id = "xuiuctf-2025-bootkit"
+title = "bootkit"
+new = "Exploitation task from UIUCTF 2025."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2025-Public/tree/HEAD/challenges/pwn/bootkit"]]
+
+[[steps]]
+id = "xuiuctf-2025-doremi"
+title = "doremi"
+new = "Exploitation task from UIUCTF 2025."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2025-Public/tree/HEAD/challenges/pwn/doremi"]]
+
+[[steps]]
+id = "xuiuctf-2025-lua-efi"
+title = "lua_efi"
+new = "Exploitation task from UIUCTF 2025."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2025-Public/tree/HEAD/challenges/pwn/lua_efi"]]
+
+[[steps]]
+id = "xuiuctf-2025-qas"
+title = "qas"
+new = "Exploitation task from UIUCTF 2025."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2025-Public/tree/HEAD/challenges/pwn/qas"]]
+
+[[steps]]
+id = "xuiuctf-2025-smm-is-asleep"
+title = "smm_is_asleep"
+new = "Exploitation task from UIUCTF 2025."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2025-Public/tree/HEAD/challenges/pwn/smm_is_asleep"]]
+
+[[steps]]
+id = "xuiuctf-2025-blazing-fast"
+title = "blazing_fast"
+new = "Reversing task from UIUCTF 2025."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2025-Public/tree/HEAD/challenges/rev/blazing_fast"]]
+
+[[steps]]
+id = "xuiuctf-2025-damaged-soc"
+title = "damaged_SoC"
+new = "Reversing task from UIUCTF 2025."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2025-Public/tree/HEAD/challenges/rev/damaged_SoC"]]
+
+[[steps]]
+id = "xuiuctf-2025-elf-capsule"
+title = "elf_capsule"
+new = "Reversing task from UIUCTF 2025."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2025-Public/tree/HEAD/challenges/rev/elf_capsule"]]
+
+[[steps]]
+id = "xuiuctf-2025-flag-checker"
+title = "flag_checker"
+new = "Reversing task from UIUCTF 2025."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2025-Public/tree/HEAD/challenges/rev/flag_checker"]]
+
+[[steps]]
+id = "xuiuctf-2025-launch-sequence"
+title = "launch_sequence"
+new = "Reversing task from UIUCTF 2025."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2025-Public/tree/HEAD/challenges/rev/launch_sequence"]]
+
+[[steps]]
+id = "xuiuctf-2025-weirdcaml"
+title = "weirdcaml"
+new = "Reversing task from UIUCTF 2025."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2025-Public/tree/HEAD/challenges/rev/weirdcaml"]]
+
+[[steps]]
+id = "xuiuctf-2025-ruler-of-the-universe"
+title = "ruler-of-the-universe"
+new = "Web task from UIUCTF 2025."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2025-Public/tree/HEAD/challenges/web/ruler-of-the-universe"]]
+
+[[steps]]
+id = "xuiuctf-2025-shipping-bay"
+title = "shipping-bay"
+new = "Web task from UIUCTF 2025."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2025-Public/tree/HEAD/challenges/web/shipping-bay"]]
+
+[[steps]]
+id = "xuiuctf-2025-supermassive-black-hole"
+title = "supermassive-black-hole"
+new = "Web task from UIUCTF 2025."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2025-Public/tree/HEAD/challenges/web/supermassive-black-hole"]]
+
+[[steps]]
+id = "xuiuctf-2025-upload-upload-and-away"
+title = "upload-upload-and-away"
+new = "Web task from UIUCTF 2025."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2025-Public/tree/HEAD/challenges/web/upload-upload-and-away"]]

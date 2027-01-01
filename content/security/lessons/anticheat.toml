@@ -1,0 +1,25 @@
+title = "How anti-cheats see, and how to research them"
+summary = "Three places to watch from, what each can and can't know, and how to write up what you find."
+topic = "Games and anti-cheat / Research"
+next = ["g-referee", "g-uac", "g-howkernel", "g-acsource", "g-bots", "g-aimbot", "xdownunderctf-2025-good-game-spawn-point"]
+html = '''
+<p>An anti-cheat is the same kind of program as a malware scanner. It must notice something that is trying not to be noticed, on a computer it doesn't own, without upsetting honest people. That makes it a good place to use everything else in this guide.</p>
+<h2>Three places to watch from</h2>
+<table><thead><tr><th>Where</th><th>What it sees well</th><th>What it can't be sure of</th></tr></thead><tbody><tr><td>Inside the game, in user mode</td><td>The game's own code and memory, loaded modules, strange threads</td><td>Anything that runs below it</td></tr><tr><td>In the kernel, as a driver</td><td>Who opens the game, which drivers are loaded, whether system structures look right</td><td>Hardware, and other computers</td></tr><tr><td>On the server</td><td>What the player actually does over thousands of matches</td><td>Why they did it</td></tr></tbody></table>
+<p>Many large games combine all three. The server is the only one a player can't touch, which is why game rules should be checked there first.</p>
+<h2>What the checks look for</h2>
+<table><thead><tr><th>Question</th><th>Typical evidence</th><th>Where you met it before</th></tr></thead><tbody><tr><td>Has the game's code changed?</td><td>Compare memory with the file on disk</td><td><a ref="t-hex">t-hex</a>, <a ref="#formats">#lesson-formats</a></td></tr><tr><td>Is something loaded that shouldn't be?</td><td>Module lists, memory that is executable but belongs to no file</td><td><a ref="#apis">#lesson-apis</a></td></tr><tr><td>Who has access to the game's memory?</td><td>Open handles and their rights</td><td><a ref="g-apis">g-apis</a></td></tr><tr><td>Is someone watching?</td><td>Debugger, virtual machine and timing checks</td><td><a ref="#protections">#lesson-protections</a></td></tr><tr><td>Is this driver trustworthy?</td><td>Signatures, and lists of known weak drivers</td><td><a ref="#kernel">#lesson-kernel</a></td></tr><tr><td>Does this player look human?</td><td>Aim, timing and movement statistics</td><td><a ref="gm-runescape">gm-runescape</a></td></tr></tbody></table>
+<p>No single answer proves cheating. Overlays, screen readers, recording tools and antivirus programs trip many of the same checks. A good design collects several weak signs and weighs them.</p>
+<h2>The price</h2>
+<p>A kernel driver that starts with the computer is a lot of trust to ask for a game. It can crash the machine, a mistake in it can be abused by other software, and it can see far more than the game. Good research states that cost beside the benefit. <a href="https://arxiv.org/pdf/2408.00500">If It Looks Like a Rootkit</a> is a 2024 paper that compares several products with rootkits on exactly this point.</p>
+<h2>Doing your own research</h2>
+<ol><li><strong>Pick a target you may study.</strong> Start with open-source projects and your own toy monitor. For commercial products, read published work first, check the licence and the law where you live, and use an offline machine with no account you care about.</li><li><strong>Ask one question.</strong> "How does it check its own code?" is a project. "How does it work?" is not.</li><li><strong>Separate what you saw from what you think.</strong> Give addresses, file hashes and versions, so that others can check.</li><li><strong>Report weaknesses to the maker first.</strong> Look for a security contact or a bug bounty page.</li><li><strong>Write for defenders.</strong> Say what would detect the problem and what would fix it.</li></ol>
+<p>Keep this work off live servers. Testing there affects real players, breaks the rules you agreed to, and teaches you less than a controlled setup.</p>
+<h2>Read in this order</h2>
+<ul><li><a href="https://secret.club/2020/04/17/kernel-anticheats.html">Why anti-cheat software uses kernel drivers</a>, secret.club, 2020</li><li><a href="https://s4dbrd.github.io/posts/how-kernel-anti-cheats-work/">How Kernel Anti-Cheats Work</a>, s4dbrd, 2026</li><li><a href="https://secret.club/2020/04/16/mono-integrity.html">How Escape from Tarkov ensures game integrity</a>, secret.club, 2020</li><li><a href="https://secret.club/2021/04/03/runescape-heuristics.html">How Runescape catches botters</a>, secret.club, 2021</li><li><a href="https://s4dbrd.github.io/posts/reversing-bedaisy">Reversing BEDaisy.sys</a>, s4dbrd, 2026</li></ul>
+<h2>Check yourself</h2>
+<p>A check finds executable memory in the game that belongs to no file. Name one innocent reason.</p>
+<details><summary>Show the answer</summary>
+<p>A just-in-time compiler. Games built on .NET, JavaScript or Lua create code while they run, and so do some overlays and graphics drivers.</p>
+</details>
+'''

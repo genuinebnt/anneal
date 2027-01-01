@@ -1,0 +1,785 @@
+id = "x-la-ctf-2025"
+kind = "contest"
+name = "LA CTF 2025"
+summary = "Every challenge from LA CTF 2025, straight from the organisers' public repository with source and, usually, a solution. Difficulty is estimated from the contest, not from each task."
+
+[[steps]]
+id = "xla-ctf-2025-bit-by-bit"
+title = "bit by bit"
+new = "Reversing task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/rev/bit-by-bit"]]
+
+[[steps]]
+id = "xla-ctf-2025-crypt-of-the-necropuzzler"
+title = "crypt of the necropuzzler"
+new = "Reversing task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/rev/crypt-of-the-necropuzzler"]]
+
+[[steps]]
+id = "xla-ctf-2025-elfisyou"
+title = "elfisyou"
+new = "Reversing task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/rev/elfisyou"]]
+
+[[steps]]
+id = "xla-ctf-2025-javascryption"
+title = "javascryption"
+new = "Reversing task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/rev/javascryption"]]
+
+[[steps]]
+id = "xla-ctf-2025-mcflagchecker"
+title = "mcflagchecker"
+new = "Reversing task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/rev/mcflagchecker"]]
+
+[[steps]]
+id = "xla-ctf-2025-nine-solves"
+title = "nine solves"
+new = "Reversing task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/rev/nine-solves"]]
+
+[[steps]]
+id = "xla-ctf-2025-patricks-paraflag"
+title = "patricks paraflag"
+new = "Reversing task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/rev/patricks-paraflag"]]
+
+[[steps]]
+id = "xla-ctf-2025-prologue"
+title = "prologue"
+new = "Reversing task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/rev/prologue"]]
+
+[[steps]]
+id = "xla-ctf-2025-the-eye"
+title = "the eye"
+new = "Reversing task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/rev/the-eye"]]
+
+[[steps]]
+id = "xla-ctf-2025-2password"
+title = "2password"
+new = "Exploitation task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/pwn/2password"]]
+
+[[steps]]
+id = "xla-ctf-2025-cloud-computing"
+title = "cloud computing"
+new = "Exploitation task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/pwn/cloud-computing"]]
+
+[[steps]]
+id = "xla-ctf-2025-eepy"
+title = "eepy"
+new = "Exploitation task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/pwn/eepy"]]
+
+[[steps]]
+id = "xla-ctf-2025-gamedev"
+title = "gamedev"
+new = "Exploitation task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/pwn/gamedev"]]
+
+[[steps]]
+id = "xla-ctf-2025-lamp"
+title = "lamp"
+new = "Exploitation task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/pwn/lamp"]]
+
+[[steps]]
+id = "xla-ctf-2025-library"
+title = "library"
+new = "Exploitation task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/pwn/library"]]
+
+[[steps]]
+id = "xla-ctf-2025-messenger"
+title = "messenger"
+new = "Exploitation task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/pwn/messenger"]]
+
+[[steps]]
+id = "xla-ctf-2025-minceraft"
+title = "minceraft"
+new = "Exploitation task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/pwn/minceraft"]]
+
+[[steps]]
+id = "xla-ctf-2025-mmapro"
+title = "mmapro"
+new = "Exploitation task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/pwn/mmapro"]]
+
+[[steps]]
+id = "xla-ctf-2025-state-change"
+title = "state change"
+new = "Exploitation task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/pwn/state-change"]]
+
+[[steps]]
+id = "xla-ctf-2025-unsafe"
+title = "unsafe"
+new = "Exploitation task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/pwn/unsafe"]]
+
+[[steps]]
+id = "xla-ctf-2025-big-e"
+title = "big e"
+new = "Cryptography task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/crypto/big-e"]]
+
+[[steps]]
+id = "xla-ctf-2025-bigram-times"
+title = "bigram times"
+new = "Cryptography task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/crypto/bigram-times"]]
+
+[[steps]]
+id = "xla-ctf-2025-crypto-civilization"
+title = "crypto civilization"
+new = "Cryptography task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/crypto/crypto-civilization"]]
+
+[[steps]]
+id = "xla-ctf-2025-extremely-convenient-breaker"
+title = "extremely convenient breaker"
+new = "Cryptography task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/crypto/extremely-convenient-breaker"]]
+
+[[steps]]
+id = "xla-ctf-2025-good-hash"
+title = "good hash"
+new = "Cryptography task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/crypto/good-hash"]]
+
+[[steps]]
+id = "xla-ctf-2025-p-vs-np"
+title = "p vs np"
+new = "Cryptography task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/crypto/p-vs-np"]]
+
+[[steps]]
+id = "xla-ctf-2025-quickprime"
+title = "quickprime"
+new = "Cryptography task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/crypto/quickprime"]]
+
+[[steps]]
+id = "xla-ctf-2025-rsaaas"
+title = "rsaaas"
+new = "Cryptography task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+lessons = ["server"]
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/crypto/rsaaas"]]
+
+[[steps]]
+id = "xla-ctf-2025-shuffle-revenge"
+title = "shuffle revenge"
+new = "Cryptography task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/crypto/shuffle-revenge"]]
+
+[[steps]]
+id = "xla-ctf-2025-too-loud-to-yap"
+title = "too loud to yap"
+new = "Cryptography task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/crypto/too-loud-to-yap"]]
+
+[[steps]]
+id = "xla-ctf-2025-antisocial-media"
+title = "antisocial media"
+new = "Web security task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/web/antisocial-media"]]
+
+[[steps]]
+id = "xla-ctf-2025-arclbroth"
+title = "arclbroth"
+new = "Web security task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/web/arclbroth"]]
+
+[[steps]]
+id = "xla-ctf-2025-cache-it-to-win-it"
+title = "cache it to win it"
+new = "Web security task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/web/cache-it-to-win-it"]]
+
+[[steps]]
+id = "xla-ctf-2025-chessbased"
+title = "chessbased"
+new = "Web security task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/web/chessbased"]]
+
+[[steps]]
+id = "xla-ctf-2025-gigachessbased"
+title = "gigachessbased"
+new = "Web security task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/web/gigachessbased"]]
+
+[[steps]]
+id = "xla-ctf-2025-i-spy"
+title = "i spy"
+new = "Web security task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/web/i-spy"]]
+
+[[steps]]
+id = "xla-ctf-2025-lucky-flag"
+title = "lucky flag"
+new = "Web security task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/web/lucky-flag"]]
+
+[[steps]]
+id = "xla-ctf-2025-mavs-fan"
+title = "mavs fan"
+new = "Web security task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/web/mavs-fan"]]
+
+[[steps]]
+id = "xla-ctf-2025-old-site"
+title = "old site"
+new = "Web security task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/web/old-site"]]
+
+[[steps]]
+id = "xla-ctf-2025-plinko"
+title = "plinko"
+new = "Web security task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/web/plinko"]]
+
+[[steps]]
+id = "xla-ctf-2025-purell"
+title = "purell"
+new = "Web security task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/web/purell"]]
+
+[[steps]]
+id = "xla-ctf-2025-whack-a-mole"
+title = "whack a mole"
+new = "Web security task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/web/whack-a-mole"]]
+
+[[steps]]
+id = "xla-ctf-2025-whats-my-number"
+title = "whats my number"
+new = "Web security task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/web/whats-my-number"]]
+
+[[steps]]
+id = "xla-ctf-2025-broken-ships"
+title = "broken ships"
+new = "Miscellaneous task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/misc/broken-ships"]]
+
+[[steps]]
+id = "xla-ctf-2025-danger-searching"
+title = "danger searching"
+new = "Miscellaneous task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/misc/danger-searching"]]
+
+[[steps]]
+id = "xla-ctf-2025-extended"
+title = "extended"
+new = "Miscellaneous task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/misc/extended"]]
+
+[[steps]]
+id = "xla-ctf-2025-farquaad"
+title = "farquaad"
+new = "Miscellaneous task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/misc/farquaad"]]
+
+[[steps]]
+id = "xla-ctf-2025-i-am-github"
+title = "i am github"
+new = "Miscellaneous task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/misc/i-am-github"]]
+
+[[steps]]
+id = "xla-ctf-2025-insecure-submission"
+title = "insecure submission"
+new = "Miscellaneous task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/misc/insecure-submission"]]
+
+[[steps]]
+id = "xla-ctf-2025-mikumikubeam"
+title = "mikumikubeam"
+new = "Miscellaneous task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/misc/mikumikubeam"]]
+
+[[steps]]
+id = "xla-ctf-2025-sneckos-lair"
+title = "sneckos lair"
+new = "Miscellaneous task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/misc/sneckos-lair"]]
+
+[[steps]]
+id = "xla-ctf-2025-tokens-please"
+title = "tokens please"
+new = "Miscellaneous task from LA CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2025/misc/tokens-please"]]

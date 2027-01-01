@@ -1,0 +1,199 @@
+id = "x-google-ctf-2017-finals"
+kind = "contest"
+name = "Google CTF 2017 finals"
+summary = "Every challenge from Google CTF 2017 finals, straight from the organisers' public repository with source and, usually, a solution. Difficulty is estimated from the contest, not from each task."
+
+[[steps]]
+id = "xgoogle-ctf-2017-finals-corewars"
+title = "corewars"
+new = "Reversing task from Google CTF 2017 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/finals/2017-finals-re-corewars"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-finals-slotmachine"
+title = "slotmachine"
+new = "Reversing task from Google CTF 2017 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/finals/2017-finals-re-slotmachine"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-finals-vectoring"
+title = "vectoring"
+new = "Reversing task from Google CTF 2017 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/finals/2017-finals-re-vectoring"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-finals-hyperion"
+title = "hyperion"
+new = "Exploitation task from Google CTF 2017 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/finals/2017-finals-pwn-hyperion"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-finals-superman"
+title = "superman"
+new = "Exploitation task from Google CTF 2017 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/finals/2017-finals-pwn-superman"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-finals-trash"
+title = "trash"
+new = "Exploitation task from Google CTF 2017 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/finals/2017-finals-pwn-trash"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-finals-bender"
+title = "bender"
+new = "Cryptography task from Google CTF 2017 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/finals/2017-finals-crypto-bender"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-finals-ed25519finalchallenge"
+title = "ed25519finalchallenge"
+new = "Cryptography task from Google CTF 2017 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/finals/2017-finals-crypto-ed25519finalchallenge"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-finals-tanh"
+title = "tanh"
+new = "Cryptography task from Google CTF 2017 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/finals/2017-finals-crypto-tanh"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-finals-casino"
+title = "casino"
+new = "Web security task from Google CTF 2017 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/finals/2017-finals-web-casino"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-finals-jail1"
+title = "jail1"
+new = "Miscellaneous task from Google CTF 2017 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/finals/2017-finals-misc-jail1"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-finals-jail2"
+title = "jail2"
+new = "Miscellaneous task from Google CTF 2017 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/finals/2017-finals-misc-jail2"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-finals-turing"
+title = "turing"
+new = "Miscellaneous task from Google CTF 2017 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/finals/2017-finals-misc-turing"]]

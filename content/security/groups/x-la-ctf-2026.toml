@@ -1,0 +1,724 @@
+id = "x-la-ctf-2026"
+kind = "contest"
+name = "LA CTF 2026"
+summary = "Every challenge from LA CTF 2026, straight from the organisers' public repository with source and, usually, a solution. Difficulty is estimated from the contest, not from each task."
+
+[[steps]]
+id = "xla-ctf-2026-flag-finder"
+title = "flag finder"
+new = "Reversing task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/rev/flag-finder"]]
+
+[[steps]]
+id = "xla-ctf-2026-helm-hell"
+title = "helm hell"
+new = "Reversing task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/rev/helm-hell"]]
+
+[[steps]]
+id = "xla-ctf-2026-lactf-1986"
+title = "lactf 1986"
+new = "Reversing task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/rev/lactf-1986"]]
+
+[[steps]]
+id = "xla-ctf-2026-ooo"
+title = "ooo"
+new = "Reversing task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/rev/ooo"]]
+
+[[steps]]
+id = "xla-ctf-2026-reflection"
+title = "reflection"
+new = "Reversing task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/rev/reflection"]]
+
+[[steps]]
+id = "xla-ctf-2026-starless-c"
+title = "starless c"
+new = "Reversing task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/rev/starless-c"]]
+
+[[steps]]
+id = "xla-ctf-2026-the-fish"
+title = "the fish"
+new = "Reversing task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/rev/the-fish"]]
+
+[[steps]]
+id = "xla-ctf-2026-the-three-sat-problem"
+title = "the three sat problem"
+new = "Reversing task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/rev/the-three-sat-problem"]]
+
+[[steps]]
+id = "xla-ctf-2026-adventure"
+title = "adventure"
+new = "Exploitation task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/pwn/adventure"]]
+
+[[steps]]
+id = "xla-ctf-2026-ourukla"
+title = "ourukla"
+new = "Exploitation task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/pwn/ourukla"]]
+
+[[steps]]
+id = "xla-ctf-2026-refraction"
+title = "refraction"
+new = "Exploitation task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/pwn/refraction"]]
+
+[[steps]]
+id = "xla-ctf-2026-scrabasm"
+title = "scrabasm"
+new = "Exploitation task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/pwn/scrabasm"]]
+
+[[steps]]
+id = "xla-ctf-2026-tcademy"
+title = "tcademy"
+new = "Exploitation task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/pwn/tcademy"]]
+
+[[steps]]
+id = "xla-ctf-2026-this-is-how-you-pwn-the-time-war"
+title = "this is how you pwn the time war"
+new = "Exploitation task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/pwn/this-is-how-you-pwn-the-time-war"]]
+
+[[steps]]
+id = "xla-ctf-2026-tic-tac-no"
+title = "tic tac no"
+new = "Exploitation task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/pwn/tic-tac-no"]]
+
+[[steps]]
+id = "xla-ctf-2026-lazy-bigrams"
+title = "lazy bigrams"
+new = "Cryptography task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/crypto/lazy-bigrams"]]
+
+[[steps]]
+id = "xla-ctf-2026-misdirection"
+title = "misdirection"
+new = "Cryptography task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/crypto/misdirection"]]
+
+[[steps]]
+id = "xla-ctf-2026-not-so-lazy-trigrams"
+title = "not so lazy trigrams"
+new = "Cryptography task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/crypto/not-so-lazy-trigrams"]]
+
+[[steps]]
+id = "xla-ctf-2026-sisyphus"
+title = "sisyphus"
+new = "Cryptography task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/crypto/sisyphus"]]
+
+[[steps]]
+id = "xla-ctf-2026-six-seven"
+title = "six seven"
+new = "Cryptography task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/crypto/six-seven"]]
+
+[[steps]]
+id = "xla-ctf-2026-six-seven-again"
+title = "six seven again"
+new = "Cryptography task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/crypto/six-seven-again"]]
+
+[[steps]]
+id = "xla-ctf-2026-slow-gold"
+title = "slow gold"
+new = "Cryptography task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/crypto/slow-gold"]]
+
+[[steps]]
+id = "xla-ctf-2026-smol-cat"
+title = "smol cat"
+new = "Cryptography task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/crypto/smol-cat"]]
+
+[[steps]]
+id = "xla-ctf-2026-spreading-secrets"
+title = "spreading secrets"
+new = "Cryptography task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/crypto/spreading-secrets"]]
+
+[[steps]]
+id = "xla-ctf-2026-the-clock"
+title = "the clock"
+new = "Cryptography task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/crypto/the-clock"]]
+
+[[steps]]
+id = "xla-ctf-2026-ttyspin"
+title = "ttyspin"
+new = "Cryptography task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/crypto/ttyspin"]]
+
+[[steps]]
+id = "xla-ctf-2026-ad-note"
+title = "ad note"
+new = "Web security task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/web/ad-note"]]
+
+[[steps]]
+id = "xla-ctf-2026-ad-note-revenge"
+title = "ad note revenge"
+new = "Web security task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/web/ad-note-revenge"]]
+
+[[steps]]
+id = "xla-ctf-2026-append-note"
+title = "append note"
+new = "Web security task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/web/append-note"]]
+
+[[steps]]
+id = "xla-ctf-2026-blogler"
+title = "blogler"
+new = "Web security task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/web/blogler"]]
+
+[[steps]]
+id = "xla-ctf-2026-bobles-and-narnes"
+title = "bobles and narnes"
+new = "Web security task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/web/bobles-and-narnes"]]
+
+[[steps]]
+id = "xla-ctf-2026-clawcha"
+title = "clawcha"
+new = "Web security task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/web/clawcha"]]
+
+[[steps]]
+id = "xla-ctf-2026-extend-note"
+title = "extend note"
+new = "Web security task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/web/extend-note"]]
+
+[[steps]]
+id = "xla-ctf-2026-glotq"
+title = "glotq"
+new = "Web security task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/web/glotq"]]
+
+[[steps]]
+id = "xla-ctf-2026-job-board"
+title = "job board"
+new = "Web security task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/web/job-board"]]
+
+[[steps]]
+id = "xla-ctf-2026-lactf-invoice-generator"
+title = "lactf invoice generator"
+new = "Web security task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/web/lactf-invoice-generator"]]
+
+[[steps]]
+id = "xla-ctf-2026-mutation"
+title = "mutation"
+new = "Web security task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/web/mutation"]]
+
+[[steps]]
+id = "xla-ctf-2026-narnes-and-bobles"
+title = "narnes and bobles"
+new = "Web security task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/web/narnes-and-bobles"]]
+
+[[steps]]
+id = "xla-ctf-2026-single-trust"
+title = "single trust"
+new = "Web security task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/web/single-trust"]]
+
+[[steps]]
+id = "xla-ctf-2026-the-trial"
+title = "the trial"
+new = "Web security task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/web/the-trial"]]
+
+[[steps]]
+id = "xla-ctf-2026-cat-bomb"
+title = "cat bomb"
+new = "Miscellaneous task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/misc/cat-bomb"]]
+
+[[steps]]
+id = "xla-ctf-2026-ctfaas"
+title = "ctfaas"
+new = "Miscellaneous task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/misc/ctfaas"]]
+
+[[steps]]
+id = "xla-ctf-2026-endians"
+title = "endians"
+new = "Miscellaneous task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/misc/endians"]]
+
+[[steps]]
+id = "xla-ctf-2026-error-correction"
+title = "error correction"
+new = "Miscellaneous task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/misc/error-correction"]]
+
+[[steps]]
+id = "xla-ctf-2026-flag-irl"
+title = "flag irl"
+new = "Miscellaneous task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/misc/flag-irl"]]
+
+[[steps]]
+id = "xla-ctf-2026-grammar"
+title = "grammar"
+new = "Miscellaneous task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/misc/grammar"]]
+
+[[steps]]
+id = "xla-ctf-2026-literally-1984"
+title = "literally 1984"
+new = "Miscellaneous task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/misc/literally-1984"]]
+
+[[steps]]
+id = "xla-ctf-2026-not-just-a-hobby"
+title = "not just a hobby"
+new = "Miscellaneous task from LA CTF 2026. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2026/misc/not-just-a-hobby"]]

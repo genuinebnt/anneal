@@ -1,0 +1,62 @@
+title = "Your first keygen, start to finish"
+summary = "A name-and-serial check from source to assembly to a working generator."
+topic = "Crackmes and keygens / Keygen"
+next = ["serial7", "legacyy", "xluma", "pico-kg"]
+html = '''
+<p>A crackme asks for one right answer. A keygenme has a rule that produces a right answer for every name. Your job is to find the rule and write it again.</p>
+<h2>The target</h2>
+<p>Build this yourself with <code>gcc -O1 -o serial serial.c</code>, so that you own every part of it.</p>
+<pre>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+unsigned make(const char *name) {
+  unsigned h = 0x1505;
+  for (; *name; name++) h = h * 33 ^ (unsigned char)*name;
+  return h;
+}
+
+int main(int argc, char **argv) {
+  if (argc != 3) { puts("usage: serial &lt;name&gt; &lt;serial&gt;"); return 2; }
+  unsigned given = strtoul(argv[2], NULL, 16);
+  puts(strlen(argv[1]) &gt;= 4 &amp;&amp; given == (make(argv[1]) ^ 0xC0DE) ? "Registered" : "Wrong serial");
+  return 0;
+}</pre>
+<h2>What the disassembler shows</h2>
+<pre>make:
+    movzx  edx, BYTE PTR [rdi]   ; first letter
+    test   dl, dl
+    je     done                  ; empty name
+    mov    eax, 0x1505           ; starting value
+next:
+    mov    ecx, eax
+    shl    ecx, 5                ; h * 32
+    add    eax, ecx              ; + h, so h * 33
+    movzx  edx, dl
+    xor    eax, edx              ; mix in the letter
+    add    rdi, 1
+    movzx  edx, BYTE PTR [rdi]
+    test   dl, dl
+    jne    next
+    ret</pre>
+<p>Read it in three passes.</p>
+<ol><li><strong>The loop.</strong> It walks along <code>rdi</code> one byte at a time until it finds a zero. That is a string.</li><li><strong>The state.</strong> <code>eax</code> starts at <code>0x1505</code> and survives every round. That is the running result.</li><li><strong>The step.</strong> Shift left by 5 and add the original, and you have multiplied by 33. Then the letter is mixed in with XOR.</li></ol>
+<p>The pair <code>0x1505</code> and 33 is a well-known text hash, often called djb2. Searching for an unusual constant is always worth ten seconds.</p>
+<h2>Write it again</h2>
+<pre>import sys
+
+name = sys.argv[1].encode()
+h = 0x1505
+for byte in name:
+    h = (h * 33 ^ byte) &amp; 0xFFFFFFFF
+print(f"{h ^ 0xC0DE:08x}")</pre>
+<p>The <code>&amp; 0xFFFFFFFF</code> matters. A register throws away everything above 32 bits and Python doesn't, so forgetting it is the most common keygen bug.</p>
+<pre>$ python3 keygen.py Alice
+0c42dc99
+$ ./serial Alice 0c42dc99
+Registered</pre>
+<h2>Test it properly</h2>
+<p>Try the edges, not only your own name. <code>Ada</code> is refused even with the right number, because <code>main</code> also wants at least four letters. A keygen is finished when you can say which names it can't serve, and why.</p>
+<h2>Practice</h2>
+<p>Change the program so that the serial also depends on the length of the name. Strip it with <code>strip serial</code>, wait a day, then write the new keygen from the binary only.</p>
+'''

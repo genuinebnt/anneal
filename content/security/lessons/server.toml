@@ -1,0 +1,44 @@
+title = "Server-side flaws, read from the code"
+summary = "The pattern behind injection, broken access control, path traversal and SSRF, each beside its fix."
+topic = "Web / Server side"
+next = ["w-server", "w-server2", "w-ctf", "xla-ctf-2025-rsaaas"]
+html = '''
+<p>Most server-side flaws come from two mistakes. Either input becomes part of an instruction, or the server forgets to ask whether this user may do this. Learn to see both in code, and the long list of names becomes short.</p>
+<h2>Mistake one: input becomes an instruction</h2>
+<pre>def unsafe(word):
+    sql = f"select title from books where hidden=0 and title like '%{word}%'"
+    print(sql)
+    return db.execute(sql).fetchall()
+
+def safe(word):
+    return db.execute("select title from books where hidden=0 and title like ?",
+                      (f"%{word}%",)).fetchall()</pre>
+<p>I searched for an ordinary surname with both versions:</p>
+<pre>select title from books where hidden=0 and title like '%O'Brien%'
+unsafe: error, near "Brien": syntax error
+safe:   []</pre>
+<p>Nobody attacked anything here. An apostrophe ended the text early, and the database read the rest as SQL. Whatever follows that apostrophe is now part of the question, including the <code>hidden=0</code> rule that was meant to protect drafts. The safe version sends the question and the value separately, so the value can never become part of the question.</p>
+<p>The same mistake has a name for each language it reaches:</p>
+<table><thead><tr><th>Name</th><th>Input ends up in</th><th>The fix</th></tr></thead><tbody><tr><td>SQL injection</td><td>A database query</td><td>Parameters, as above</td></tr><tr><td>Command injection</td><td>A shell command line</td><td>Call the program directly with a list of arguments, and no shell</td></tr><tr><td>Template injection</td><td>A page template</td><td>Pass input as a value, never as the template</td></tr><tr><td>Path traversal</td><td>A file path</td><td>Work out the final path, then check it is still inside the allowed folder</td></tr><tr><td>SSRF</td><td>An address the server will fetch</td><td>Allow a fixed list of destinations, and check after redirects</td></tr><tr><td>Insecure deserialization</td><td>An object the server rebuilds</td><td>Use a plain data format such as JSON</td></tr></tbody></table>
+<p>Filtering out bad characters is not on the list. Lists of forbidden input are always missing something.</p>
+<h2>Mistake two: nobody asked who you are</h2>
+<p>In the practice shop from <a ref="#http">#lesson-http</a>, Ana owns order 1 and Ben owns order 2. Ana is logged in.</p>
+<pre>order 1:        ('lamp',)
+order 2:        ('ring',)      &lt;- this is Ben's
+order-fixed 2:  None</pre>
+<pre># before
+db.execute("select item from orders where id=?", (order_id,))
+# after
+db.execute("select item from orders where id=? and user=?", (order_id, current_user))</pre>
+<p>The first version checks that somebody is logged in. It never checks that the order is theirs. No tool reports this reliably, because the server did exactly what the code says. This is why you map a site with two accounts and compare.</p>
+<h2>Reading a server for bugs</h2>
+<ol><li>List the places where input arrives: path, query, body, headers, cookies, uploaded files.</li><li>List the dangerous places it can reach: queries, commands, templates, file paths, outgoing requests, object loaders.</li><li>Connect them. Every line from the first list to the second needs a reason to be safe.</li><li>For every action, find the line that checks the owner. If you can't find it, that is a finding.</li></ol>
+<p>This is the same work as tracing input through a binary, with friendlier names. If you only have a Java or .NET server's compiled files, a decompiler gives you code to read in the same way.</p>
+<h2>Practise only where you are invited</h2>
+<p>Use the Academy's labs, CTF tasks and servers you run yourself. Testing someone else's site without permission is illegal in most countries, even when you mean well. Bug bounty programmes publish exactly what they allow.</p>
+<h2>Check yourself</h2>
+<p>A page shows <code>/invoice?file=march.pdf</code>. Which two questions do you ask?</p>
+<details><summary>Show the answer</summary>
+<p>Can the name lead outside the invoice folder? And does the server check that this invoice belongs to the person asking? They are separate mistakes, and a page can have both.</p>
+</details>
+'''

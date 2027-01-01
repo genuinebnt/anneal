@@ -1,0 +1,207 @@
+id = "L5"
+kind = "level"
+number = 5
+name = "Protections"
+summary = "Packers, anti-debugging and hidden ciphers. The malware track opens alongside this level."
+read = "OST2 Reverse Engineering 2102. Paar lectures 5 to 9. <a href=\"https://github.com/RPISEC/Malware\">RPISEC Malware</a> slides on packing and anti-analysis. Practical Malware Analysis, chapters 15 to 18. Your 0ffset lectures."
+extra = "Tuts4you's UnPackMe forum, Malwarebytes CrackMe 2, <a href=\"https://rerange.org/\">ReRange</a>"
+
+[[steps]]
+id = "upx"
+title = "Pack it yourself, then unpack it"
+new = "What a packed file looks like, using one you packed."
+topic = 4
+subtopic = "Packing"
+difficulty = 2
+priority = "must"
+relevance = "core"
+feel = "Easy"
+platform = "lin64"
+format = "ELF"
+kind = "Lab"
+lessons = ["protections"]
+tasks = ["Build <code>lock.c</code> from <a ref=\"t-hex\">t-hex</a> with <code>gcc -static -O2 -o packme lock.c</code>, then run <code>upx packme</code>.", "Compare the two files in <a ref=\"t-pe\">t-pe</a>'s tools: sections, strings and entropy.", "Find the jump to the original code in a debugger, then check yourself with <code>upx -d</code>."]
+done_when = "You can list three signs of packing without running the file."
+hint = "After packing, <code>readelf -S packme</code> reports that there are no sections, and the usage message is gone from <code>strings</code>."
+
+[[steps]]
+id = "onion"
+title = "C19 Onion skin"
+new = "Find the original entry point of a hand-written packer and dump the program."
+topic = 4
+subtopic = "Packing"
+difficulty = 3
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "Crackme"
+own = true
+builds = "A, C, D"
+lessons = ["protections"]
+tasks = ["Unpack the one-layer version, then the two-layer version."]
+done_when = "Your dump runs on its own."
+alternative = "Root-Me \"ELF x86 - Packed\", or any UnPackMe on <a href=\"https://forum.tuts4you.com\">Tuts4you</a>."
+
+[[steps]]
+id = "speedrun"
+title = "C20 Speedrunner"
+new = "Change a game that checks itself."
+topic = 9
+subtopic = "Game"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Play"
+platform = "win"
+format = "PE"
+kind = "Game"
+own = true
+builds = "B, C"
+tasks = ["Double your speed without tripping the integrity check."]
+done_when = "You finish a level at double speed with the check still running."
+alternative = "<a ref=\"g-assault\">g-assault</a>, if you haven't done it yet."
+
+[[steps]]
+id = "mbcrackme1"
+title = "Malwarebytes CrackMe 1"
+new = "Anti-debugging, VM checks, XOR and process hollowing, in a safe crackme written by malware analysts."
+topic = 4
+subtopic = "Protection"
+difficulty = 3
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Crackme"
+lessons = ["protections"]
+links = [["Get the crackme and step-by-step solution", "https://www.malwarebytes.com/blog/news/2017/11/how-to-solve-the-malwarebytes-crackme-a-step-by-step-tutorial"]]
+tasks = ["List every anti-analysis check before you bypass any.", "Read the tutorial one section at a time, only after trying that section."]
+done_when = "You have a table of each check, how it works and how you beat it."
+
+[[steps]]
+id = "seh"
+title = "Root-Me: PE x86 - SEHVEH"
+new = "Control flow that hides inside exception handlers."
+topic = 4
+subtopic = "Protection"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "winold"
+format = "PE"
+kind = "Crackme"
+links = [["Open Root-Me Cracking", "https://www.root-me.org/en/Challenges/Cracking/"]]
+tasks = ["Map which handler runs for which exception."]
+done_when = "You can draw the real order of execution."
+
+[[steps]]
+id = "phxfmt"
+title = "Phoenix: Format Zero and One"
+new = "When a program prints your input as a format string."
+topic = 6
+subtopic = "Exploitation"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "lin64"
+format = "ELF"
+kind = "Wargame"
+lessons = ["bugs"]
+links = [["Get the Phoenix VM", "https://exploit.education/downloads"]]
+tasks = ["Read a value from the stack, then write one."]
+done_when = "You can explain what <code>%n</code> does to somebody else."
+
+[[steps]]
+id = "constants"
+title = "C21 Tell me your constants"
+new = "Name a cipher from its constants, then notice one that has been altered."
+topic = 5
+subtopic = "Crypto"
+difficulty = 3
+priority = "must"
+relevance = "support"
+feel = "Steady"
+platform = "multi"
+format = "ELF"
+kind = "Lab"
+own = true
+builds = "C, D"
+lessons = ["ciphers"]
+tasks = ["Identify eight ciphers and hashes in stripped code.", "Decrypt a message made with the altered one."]
+done_when = "All eight named, and the message reads as English."
+alternative = "Compile AES, RC4, MD5 and SHA-256 from any small library with <code>-O2 -s</code> and find them blind."
+
+[[steps]]
+id = "gameboy"
+title = "Root-Me: GB - Basic GameBoy crackme"
+new = "Reverse a game cartridge."
+topic = 2
+subtopic = "Puzzle"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Play"
+platform = "any"
+kind = "Game"
+links = [["Open Root-Me Cracking", "https://www.root-me.org/en/Challenges/Cracking/"]]
+tasks = ["Use an emulator with a debugger, such as BGB or SameBoy."]
+done_when = "You solved it in the emulator."
+
+[[steps]]
+id = "visitor"
+title = "C22 Quiet visitor"
+new = "Hashed API names and a hidden configuration, in a harmless mock implant."
+topic = 8
+subtopic = "Malware"
+difficulty = 3
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+own = true
+builds = "A, C"
+lessons = ["traffic"]
+tasks = ["Write a script that turns the hashes back into API names.", "Extract the settings without running the program."]
+done_when = "Your script works on a second build with different hashes."
+alternative = "The string decryption part of <a href=\"https://unit42.paloaltonetworks.com/using-idapython-to-make-your-life-easier-part-1/\">Unit 42's IDAPython series</a>, rewritten as a plain Python script."
+
+[[steps]]
+id = "crackmeapp"
+title = "CrackMe.app, with the slide deck"
+new = "A Mac keygenme built on MD5, solved by hand, then with Z3 and angr."
+topic = 2
+subtopic = "Keygen"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "macho"
+format = "Mach-O"
+kind = "Keygenme"
+links = [["Open the deck", "https://giuliano108.github.io/reverse-engineering-intro/"]]
+tasks = ["Stop before the solver slides and try to write the constraints yourself."]
+done_when = "You have a generated key and a Z3 version of the check."
+
+[[steps]]
+id = "mbcrackme3"
+title = "Malwarebytes CrackMe 3"
+new = "Everything in this level at once: hidden data in an image, packing, API hashing, hooks and exception handlers."
+topic = 4
+subtopic = "Protection"
+difficulty = 4
+priority = "must"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Crackme"
+links = [["Get the crackme", "https://www.malwarebytes.com/blog/threat-intel/2021/10/the-return-of-the-malwarebytes-crackme"]]
+tasks = ["Keep a running diagram of the stages as you find them."]
+done_when = "You reach the flag and can explain each stage in one sentence."

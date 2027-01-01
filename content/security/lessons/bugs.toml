@@ -1,0 +1,47 @@
+title = "Memory bugs, and how to spot them"
+summary = "Six kinds of mistake behind most exploitation challenges, in source and in assembly."
+topic = "Exploitation / Finding bugs"
+next = ["phx012", "phx345", "phxfmt", "phxheap", "dynalloc", "patchtue"]
+html = '''
+<p>C and C++ trust the programmer to stay inside each piece of memory. When a program forgets, one value quietly overwrites another. Exploitation starts with finding that mistake and explaining it exactly, and so does fixing it.</p>
+<h2>The six kinds</h2>
+<table><thead><tr><th>Bug</th><th>The mistake</th><th>What to look for</th></tr></thead><tbody><tr><td>Stack overflow</td><td>More data than a local buffer holds</td><td>A copy with no limit, or a limit that comes from the input</td></tr><tr><td>Heap overflow</td><td>The same, in allocated memory</td><td>The size allocated and the size copied come from different places</td></tr><tr><td>Use after free</td><td>Memory is used after it was given back</td><td>A <code>free</code> whose pointer is kept, especially on error paths</td></tr><tr><td>Integer mistakes</td><td>A size wraps round or changes sign</td><td>Arithmetic on a length before the check, or a signed comparison</td></tr><tr><td>Format string</td><td>Input is used as the format itself</td><td><code>printf(input)</code> in place of <code>printf("%s", input)</code></td></tr><tr><td>Race</td><td>Something changes between the check and the use</td><td>Two reads of the same file, or of the same user memory</td></tr></tbody></table>
+<h2>One in the source</h2>
+<pre>void label(const char *name) {
+  char buf[16];
+  strcpy(buf, name);              /* nobody checks the length */
+  printf("label: %s\n", buf);
+}</pre>
+<h2>The same one in assembly</h2>
+<pre>label:
+    push   rbx
+    sub    rsp, 0x20
+    ...
+    mov    rbx, rsp        ; the buffer starts at the bottom of the frame
+    mov    rdi, rbx        ; destination
+    call   strcpy@plt      ; no size anywhere</pre>
+<p><strong>The shape:</strong> a destination on the stack, a source that comes from an argument, and no third argument for a length. Compare it with a call that has one. Then ask where that number comes from and what it was compared with.</p>
+<h2>Let the compiler find it</h2>
+<p>AddressSanitizer puts guarded space around every variable and stops at the first wrong access. I built the program with it and passed 27 letters.</p>
+<pre>$ gcc -g -O1 -U_FORTIFY_SOURCE -fsanitize=address -o label label.c
+$ ./label "a name that is far too long"
+ERROR: AddressSanitizer: stack-buffer-overflow
+WRITE of size 28
+    #0 in strcpy
+    #1 in label label.c:5
+    [32, 48) 'buf' (line 4) &lt;== Memory access at offset 48 overflows this variable</pre>
+<p>Read it from the top: what kind, read or write, how many bytes, which line, which variable. It says 28 and not 27, because text in C ends with a zero byte. Forgetting that byte is a bug of its own, called an off-by-one.</p>
+<h2>Use after free</h2>
+<pre>struct Note *n = malloc(sizeof *n);
+n-&gt;id = 7;
+free(n);
+printf("%d\n", n-&gt;id);</pre>
+<p>The report for this one gives three places: where the memory was used, where it was freed and where it was allocated. Those are the three facts you need to work out by hand in a binary. Follow one pointer through its whole life and write down who owns it at each moment.</p>
+<h2>Questions to ask of any parser</h2>
+<ol><li>Which bytes come from outside?</li><li>Is every length checked against the space it is copied into, and not only against the input?</li><li>Can any sum or product in a size overflow?</li><li>What happens to each pointer on the error paths?</li><li>Is anything read twice and expected to be the same?</li></ol>
+<h2>Check yourself</h2>
+<p>A program checks <code>if (len &lt; 64)</code> with <code>len</code> as an <code>int</code>, then calls <code>memcpy(buf, src, len)</code>. What is wrong?</p>
+<details><summary>Show the answer</summary>
+<p>A negative <code>len</code> passes the check, and <code>memcpy</code> treats it as a huge unsigned number. In assembly you see a signed jump such as <code>jl</code> or <code>jg</code> where an unsigned one, <code>jb</code> or <code>ja</code>, was needed.</p>
+</details>
+'''

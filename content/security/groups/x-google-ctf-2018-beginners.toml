@@ -1,0 +1,139 @@
+id = "x-google-ctf-2018-beginners"
+kind = "contest"
+name = "Google CTF 2018 beginners"
+summary = "Every challenge from Google CTF 2018 beginners, straight from the organisers' public repository with source and, usually, a solution. Difficulty is estimated from the contest, not from each task."
+
+[[steps]]
+id = "xgoogle-ctf-2018-beginners-gatekeeper"
+title = "gatekeeper"
+new = "Reversing task from Google CTF 2018 beginners. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/beginners/re-gatekeeper"]]
+
+[[steps]]
+id = "xgoogle-ctf-2018-beginners-env"
+title = "env"
+new = "Exploitation task from Google CTF 2018 beginners. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/beginners/pwn-env"]]
+
+[[steps]]
+id = "xgoogle-ctf-2018-beginners-moar"
+title = "moar"
+new = "Exploitation task from Google CTF 2018 beginners. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/beginners/pwn-moar"]]
+
+[[steps]]
+id = "xgoogle-ctf-2018-beginners-motd"
+title = "motd"
+new = "Exploitation task from Google CTF 2018 beginners. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/beginners/pwn-motd"]]
+
+[[steps]]
+id = "xgoogle-ctf-2018-beginners-poetry"
+title = "poetry"
+new = "Exploitation task from Google CTF 2018 beginners. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/beginners/pwn-poetry"]]
+
+[[steps]]
+id = "xgoogle-ctf-2018-beginners-re-mngmnt-iface"
+title = "re mngmnt iface"
+new = "Exploitation task from Google CTF 2018 beginners. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/beginners/pwn-re-mngmnt-iface"]]
+
+[[steps]]
+id = "xgoogle-ctf-2018-beginners-js-safe-1"
+title = "js safe 1"
+new = "Web security task from Google CTF 2018 beginners. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/beginners/web-js-safe-1"]]
+
+[[steps]]
+id = "xgoogle-ctf-2018-beginners-floppy"
+title = "floppy"
+new = "Miscellaneous task from Google CTF 2018 beginners. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 2
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/beginners/misc-floppy"]]
+
+[[steps]]
+id = "xgoogle-ctf-2018-beginners-security-by-obscurity"
+title = "security by obscurity"
+new = "Miscellaneous task from Google CTF 2018 beginners. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 2
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/beginners/misc-security-by-obscurity"]]

@@ -1,0 +1,143 @@
+# The compilers of the compiler bench, by their ids on Compiler Explorer (https://godbolt.org/api/compilers/c, read 1 January 2027).
+# It lists no macOS compiler: those two rows are Clang with Apple's target, so they know no Apple headers.
+
+[[compilers]]
+compiler = "gcc"
+arch = "x64"
+os = "linux"
+id = "cg162"
+name = "x86-64 gcc 16.2"
+
+[[compilers]]
+compiler = "gcc"
+arch = "x86"
+os = "linux"
+id = "cg162"
+name = "x86-64 gcc 16.2"
+flags = "-m32"
+
+[[compilers]]
+compiler = "gcc"
+arch = "arm64"
+os = "linux"
+id = "carm64g1620"
+name = "ARM64 GCC 16.2.0"
+
+[[compilers]]
+compiler = "gcc"
+arch = "arm32"
+os = "linux"
+id = "carmg1620"
+name = "ARM GCC 16.2.0"
+
+[[compilers]]
+compiler = "gcc"
+arch = "rv64"
+os = "linux"
+id = "rv64-cgcc1620"
+name = "RISC-V (64-bits) gcc 16.2.0"
+
+[[compilers]]
+compiler = "gcc"
+arch = "x64"
+os = "windows"
+id = "cmingw64_ucrt_gcc_1620"
+name = "MinGW gcc 16.2.0"
+
+[[compilers]]
+compiler = "clang"
+arch = "x64"
+os = "linux"
+id = "cclang2318"
+name = "x86-64 clang 23.1"
+
+[[compilers]]
+compiler = "clang"
+arch = "x86"
+os = "linux"
+id = "cclang2318"
+name = "x86-64 clang 23.1"
+flags = "-m32"
+
+[[compilers]]
+compiler = "clang"
+arch = "arm64"
+os = "linux"
+id = "armv8-cclang2310"
+name = "armv8-a clang 23.1.0"
+
+[[compilers]]
+compiler = "clang"
+arch = "arm32"
+os = "linux"
+id = "armv7-cclang2310"
+name = "armv7-a clang 23.1.0"
+
+[[compilers]]
+compiler = "clang"
+arch = "rv64"
+os = "linux"
+id = "cclang2318"
+name = "x86-64 clang 23.1"
+flags = "--target=riscv64-linux-gnu"
+
+[[compilers]]
+compiler = "clang"
+arch = "x64"
+os = "windows"
+id = "cclang2318"
+name = "x86-64 clang 23.1"
+flags = "--target=x86_64-pc-windows-msvc"
+
+[[compilers]]
+compiler = "clang"
+arch = "x86"
+os = "windows"
+id = "cclang2318"
+name = "x86-64 clang 23.1"
+flags = "--target=i686-pc-windows-msvc"
+
+[[compilers]]
+compiler = "clang"
+arch = "arm64"
+os = "windows"
+id = "cclang2318"
+name = "x86-64 clang 23.1"
+flags = "--target=aarch64-pc-windows-msvc"
+
+[[compilers]]
+compiler = "clang"
+arch = "x64"
+os = "macos"
+id = "cclang2318"
+name = "x86-64 clang 23.1"
+flags = "--target=x86_64-apple-macos"
+
+[[compilers]]
+compiler = "clang"
+arch = "arm64"
+os = "macos"
+id = "cclang2318"
+name = "x86-64 clang 23.1"
+flags = "--target=arm64-apple-macos"
+
+[[compilers]]
+compiler = "msvc"
+arch = "x64"
+os = "windows"
+id = "vc_v19_latest_x64"
+name = "x64 msvc v19.latest"
+
+[[compilers]]
+compiler = "msvc"
+arch = "x86"
+os = "windows"
+id = "vc_v19_latest_x86"
+name = "x86 msvc v19.latest"
+
+[[compilers]]
+compiler = "msvc"
+arch = "arm64"
+os = "windows"
+id = "vc_v19_latest_arm64"
+name = "arm64 msvc v19.latest"

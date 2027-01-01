@@ -1,0 +1,965 @@
+id = "lib-lo"
+kind = "library"
+name = "LiveOverflow, challenge by challenge"
+summary = "The real challenges behind his videos, including cookbook. Try the challenge first, then watch. Each link opens a page for that video on an index site, which I could read in full for 2020 and 2021 and in part for 2016 to 2019."
+
+[[steps]]
+id = "lo-protostar-stack0"
+title = "stack0, Protostar"
+new = "Compare your approach with his, video by video."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Buffer overflow on a modern system impossible? stack0: part 1 - bin 0x21", "https://rosetta.to/u/liveoverflow/buffer-overflow-on-a-modern-system-impossible-stack0-part-1-bin-0x21"], ["Identifying another exploit mitigation and find bypass. stack0: part 2 - bin 0x22", "https://rosetta.to/u/liveoverflow/identifying-another-exploit-mitigation-and-find-bypass-stack0-part-2-bin-0x22"], ["Bruteforce 32bit Stack Cookie. stack0: part 3 - bin 0x23", "https://rosetta.to/u/liveoverflow/bruteforce-32bit-stack-cookie-stack0-part-3-bin-0x23"]]
+
+[[steps]]
+id = "lo-protostar-format0"
+title = "format0, Protostar"
+new = "Compare your approach with his, video by video."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Playing around with a Format String vulnerability and ASLR. format0 - bin 0x24", "https://rosetta.to/u/liveoverflow/playing-around-with-a-format-string-vulnerability-and-aslr-format0-bin-0x24"], ["Stack grooming and 100% reliable exploit for format0 - bin 0x25", "https://rosetta.to/u/liveoverflow/stack-grooming-and-100-reliable-exploit-for-format0-bin-0x25"]]
+
+[[steps]]
+id = "lo-protostar-format2"
+title = "format2, Protostar"
+new = "Compare your approach with his, after you have tried it."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["format2 on a modern Ubuntu - bin 0x26", "https://rosetta.to/u/liveoverflow/format2-on-a-modern-ubuntu-bin-0x26"]]
+
+[[steps]]
+id = "lo-protostar-format4"
+title = "format4, Protostar"
+new = "Compare your approach with his, video by video."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Format String Exploit and overwrite the Global Offset Table - bin 0x13 (2016)", "https://rosetta.to/u/liveoverflow/format-string-exploit-and-overwrite-the-global-offset-table-bin-0x13"], ["Adapting the 32bit exploit to 64bit for format4 - bin 0x27 (2017)", "https://rosetta.to/u/liveoverflow/adapting-the-32bit-exploit-to-64bit-for-format4-bin-0x27"]]
+
+[[steps]]
+id = "lo-protostar-format1"
+title = "format1, Protostar"
+new = "Compare your approach with his, after you have tried it."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["A simple Format String exploit example - bin 0x11", "https://rosetta.to/u/liveoverflow/a-simple-format-string-exploit-example-bin-0x11"]]
+
+[[steps]]
+id = "lo-protostar-net0"
+title = "net0, Protostar"
+new = "Compare your approach with his, after you have tried it."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["First steps into networking with net0 from exploit.education protostar - bin 0x19", "https://rosetta.to/u/liveoverflow/first-steps-into-networking-with-net0-from-exploit-education-protostar-bin-0x19"]]
+
+[[steps]]
+id = "lo-protostar-net2"
+title = "net2, Protostar"
+new = "Compare your approach with his, after you have tried it."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Socket programming in python and Integer Overflow - bin 0x1B", "https://rosetta.to/u/liveoverflow/socket-programming-in-python-and-integer-overflow-bin-0x1b"]]
+
+[[steps]]
+id = "lo-protostar-final0"
+title = "final0, Protostar"
+new = "Compare your approach with his, after you have tried it."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["First remote root exploit - bin 0x1D", "https://rosetta.to/u/liveoverflow/first-remote-root-exploit-bin-0x1d"]]
+
+[[steps]]
+id = "lo-protostar-final1"
+title = "final1, Protostar"
+new = "Compare your approach with his, after you have tried it."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Remote format string exploit in syslog() - bin 0x1E", "https://rosetta.to/u/liveoverflow/remote-format-string-exploit-in-syslog-bin-0x1e"]]
+
+[[steps]]
+id = "lo-protostar-protostar-last-level"
+title = "Protostar, last level"
+new = "Compare your approach with his, after you have tried it."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Linux signals and core dumps - bin 0x1C", "https://rosetta.to/u/liveoverflow/linux-signals-and-core-dumps-bin-0x1c"]]
+
+[[steps]]
+id = "lo-protostar-heap1"
+title = "heap1, Protostar"
+new = "Compare your approach with his, after you have tried it."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["The Heap: How to exploit a Heap Overflow - bin 0x15", "https://rosetta.to/u/liveoverflow/the-heap-how-to-exploit-a-heap-overflow-bin-0x15"]]
+
+[[steps]]
+id = "lo-protostar-heap2"
+title = "heap2, Protostar"
+new = "Compare your approach with his, after you have tried it."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["The Heap: How do use-after-free exploits work? - bin 0x16", "https://rosetta.to/u/liveoverflow/the-heap-how-do-use-after-free-exploits-work-bin-0x16"]]
+
+[[steps]]
+id = "lo-protostar-heap0"
+title = "heap0, Protostar"
+new = "Compare your approach with his, after you have tried it."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["heap0 exploit speedrun & weird ASCII string on the Heap - bin 0x28", "https://rosetta.to/u/liveoverflow/heap0-exploit-speedrun-weird-ascii-string-on-the-heap-bin-0x28"]]
+
+[[steps]]
+id = "lo-bkpctf-cookbook-pwn-6"
+title = "cookbook, BKPCTF"
+new = "Three videos follow one heap task from first look to solution."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Reverse Engineering and identifying Bugs - BKPCTF cookbook (pwn 6) part 1", "https://rosetta.to/u/liveoverflow/reverse-engineering-and-identifying-bugs-bkpctf-cookbook-pwn-6-part-1"], ["Leaking Heap and Libc address - BKPCTF cookbook (pwn 6) part 2", "https://rosetta.to/u/liveoverflow/leaking-heap-and-libc-address-bkpctf-cookbook-pwn-6-part-2"], ["Arbitrary write with House of Force (heap exploit) - BKPCTF cookbook (pwn 6) part 3", "https://rosetta.to/u/liveoverflow/arbitrary-write-with-house-of-force-heap-exploit-bkpctf-cookbook-pwn-6-part-3"], ["His solution notes", "https://gist.github.com/LiveOverflow/dadc75ec76a4638ab9ea"]]
+
+[[steps]]
+id = "lo-brucon-ctf-2016-virtual-lockpicking"
+title = "virtual lockpicking, BruCON CTF 2016"
+new = "Compare your approach with his, after you have tried it."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Simple reversing challenge and gaming the system - BruCON CTF part 1", "https://rosetta.to/u/liveoverflow/simple-reversing-challenge-and-gaming-the-system-brucon-ctf-part-1"]]
+
+[[steps]]
+id = "lo-brucon-ctf-2016-breaking-the-crypto"
+title = "Breaking the Crypto, BruCON CTF 2016"
+new = "Compare your approach with his, after you have tried it."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["MD5 Length Extension and Blind SQL Injection - BruCON CTF part 3", "https://rosetta.to/u/liveoverflow/md5-length-extension-and-blind-sql-injection-brucon-ctf-part-3"]]
+
+[[steps]]
+id = "lo-brucon-ctf-2016-log-analysis-bsqli"
+title = "Log Analysis BSQLI, BruCON CTF 2016"
+new = "Compare your approach with his, after you have tried it."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["MD5 Length Extension and Blind SQL Injection - BruCON CTF part 3", "https://rosetta.to/u/liveoverflow/md5-length-extension-and-blind-sql-injection-brucon-ctf-part-3"]]
+
+[[steps]]
+id = "lo-internetwache-ctf-2016-exp50-exp70-exp80"
+title = "exp50, exp70, exp80, Internetwache CTF 2016"
+new = "Compare your approach with his, after you have tried it."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Live Hacking - Internetwache CTF 2016 - exp50, exp70, exp80", "https://rosetta.to/u/liveoverflow/live-hacking-internetwache-ctf-2016-exp50-exp70-exp80"]]
+
+[[steps]]
+id = "lo-internetwache-ctf-2016-crypto60-crypto70-crypto90"
+title = "crypto60, crypto70, crypto90, Internetwache CTF 2016"
+new = "Compare your approach with his, after you have tried it."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Live Hacking - Internetwache CTF 2016 - crypto60, crypto70, crypto90", "https://rosetta.to/u/liveoverflow/live-hacking-internetwache-ctf-2016-crypto60-crypto70-crypto90"]]
+
+[[steps]]
+id = "lo-internetwache-ctf-2016-web50-web60-web80"
+title = "web50, web60, web80, Internetwache CTF 2016"
+new = "Compare your approach with his, after you have tried it."
+topic = 12
+subtopic = "CTF web"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Live Hacking - Internetwache CTF 2016 - web50, web60, web80", "https://rosetta.to/u/liveoverflow/live-hacking-internetwache-ctf-2016-web50-web60-web80"]]
+
+[[steps]]
+id = "lo-tumctf-2016-zwiebel"
+title = "Zwiebel, TUMCTF 2016"
+new = "Compare your approach with his, video by video."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Reverse Engineering with Binary Ninja and gdb a key checking algorithm - TUMCTF 2016 Zwiebel part 1", "https://rosetta.to/u/liveoverflow/reverse-engineering-with-binary-ninja-and-gdb-a-key-checking-algorithm-tumctf-20"], ["Scripting radare2 with python for dynamic analysis - TUMCTF 2016 Zwiebel part 2", "https://rosetta.to/u/liveoverflow/scripting-radare2-with-python-for-dynamic-analysis-tumctf-2016-zwiebel-part-2"]]
+
+[[steps]]
+id = "lo-pwnable-kr-fd-collision-bof-flag"
+title = "fd, collision, bof, flag, pwnable.kr"
+new = "Compare your approach with his, after you have tried it."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["pwnable.kr - Levels: fd, collision, bof, flag", "https://rosetta.to/u/liveoverflow/pwnable-kr-levels-fd-collision-bof-flag"]]
+
+[[steps]]
+id = "lo-32c3-ctf-teufel"
+title = "teufel, 32C3 CTF"
+new = "Compare your approach with his, after you have tried it."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["ROP with a very small stack - 32C3CTF teufel (pwnable 200)", "https://rosetta.to/u/liveoverflow/rop-with-a-very-small-stack-32c3ctf-teufel-pwnable-200"]]
+
+[[steps]]
+id = "lo-google-ctf-2017-a7-gee-cue-elle"
+title = "A7 ~ Gee cue elle, Google CTF 2017"
+new = "Compare your approach with his, after you have tried it."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Blind GQL injection and optimised binary search - A7 ~ Gee cue elle (misc) Google CTF 2017", "https://rosetta.to/u/liveoverflow/blind-gql-injection-and-optimised-binary-search-a7-gee-cue-elle-misc-google-ctf"]]
+
+[[steps]]
+id = "lo-google-ctf-2017-mindreader"
+title = "mindreader, Google CTF 2017"
+new = "Compare your approach with his, after you have tried it."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Failing easy local file inclusion challenge - mindreader (misc) Google CTF 2017", "https://rosetta.to/u/liveoverflow/failing-easy-local-file-inclusion-challenge-mindreader-misc-google-ctf-2017"]]
+
+[[steps]]
+id = "lo-33c3-ctf-hohoho"
+title = "hohoho, 33C3 CTF"
+new = "Compare your approach with his, after you have tried it."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Bash injection without letters or numbers - 33c3ctf hohoho (misc 350)", "https://rosetta.to/u/liveoverflow/bash-injection-without-letters-or-numbers-33c3ctf-hohoho-misc-350"]]
+
+[[steps]]
+id = "lo-33c3-ctf-list0r"
+title = "list0r, 33C3 CTF"
+new = "Compare your approach with his, after you have tried it."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["PHP include and bypass SSRF protection with two DNS A records - 33c3ctf list0r (web 400)", "https://rosetta.to/u/liveoverflow/php-include-and-bypass-ssrf-protection-with-two-dns-a-records-33c3ctf-list0r-web"]]
+
+[[steps]]
+id = "lo-33c3-ctf-espr-eat-sleep-pwn-repeat"
+title = "ESPR, 33C3 CTF"
+new = "Compare your approach with his, after you have tried it."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Format String to dump binary and gain RCE - 33c3ctf ESPR (pwn 150)", "https://rosetta.to/u/liveoverflow/format-string-to-dump-binary-and-gain-rce-33c3ctf-espr-pwn-150"]]
+
+[[steps]]
+id = "lo-rhme2-photo-manager"
+title = "Photo Manager, RHme2"
+new = "Compare your approach with his, after you have tried it."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Defeat a stack cookie with bruteforce - rhme2 Photo manager (pwn 100)", "https://rosetta.to/u/liveoverflow/defeat-a-stack-cookie-with-bruteforce-rhme2-photo-manager-pwn-100"]]
+
+[[steps]]
+id = "lo-rhme2-jumpy"
+title = "Jumpy, RHme2"
+new = "Compare your approach with his, after you have tried it."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Solving AVR reverse engineering challenge with radare2 - rhme2 Jumpy (reversing 100)", "https://rosetta.to/u/liveoverflow/solving-avr-reverse-engineering-challenge-with-radare2-rhme2-jumpy-reversing-100"]]
+
+[[steps]]
+id = "lo-rhme2-secure-filesystem-parts-1-and-2"
+title = "Secure Filesystem, parts 1 and 2, RHme2"
+new = "Compare your approach with his, video by video."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["SHA1 length extension attack on the Secure Filesystem - rhme2 Secure Filesystem (crypto 100)", "https://rosetta.to/u/liveoverflow/sha1-length-extension-attack-on-the-secure-filesystem-rhme2-secure-filesystem-cr"], ["Breaking ECDSA (Elliptic Curve Cryptography) - rhme2 Secure Filesystem v1.92r1 (crypto 150)", "https://rosetta.to/u/liveoverflow/breaking-ecdsa-elliptic-curve-cryptography-rhme2-secure-filesystem-v1-92r1-crypt"]]
+
+[[steps]]
+id = "lo-rhme2-piece-of-scake"
+title = "Piece of scake, RHme2"
+new = "Compare your approach with his, after you have tried it."
+topic = 7
+subtopic = "CTF hardware"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Breaking AES with ChipWhisperer - Piece of scake (Side Channel Analysis 100)", "https://rosetta.to/u/liveoverflow/breaking-aes-with-chipwhisperer-piece-of-scake-side-channel-analysis-100"]]
+
+[[steps]]
+id = "lo-rhme2-whac-the-mole"
+title = "Whac the mole, RHme2"
+new = "Compare your approach with his, after you have tried it."
+topic = 7
+subtopic = "CTF hardware"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Reversing an unkown digital protocol with an Arduino - rhme2 Whac the mole (misc 200)", "https://rosetta.to/u/liveoverflow/reversing-an-unkown-digital-protocol-with-an-arduino-rhme2-whac-the-mole-misc-20"]]
+
+[[steps]]
+id = "lo-rhme2-animals"
+title = "Animals, RHme2"
+new = "Compare your approach with his, after you have tried it."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Blind Buffer Overflow exploitation to leak secret data - rhme2 Animals (pwn 200)", "https://rosetta.to/u/liveoverflow/blind-buffer-overflow-exploitation-to-leak-secret-data-rhme2-animals-pwn-200"]]
+
+[[steps]]
+id = "lo-rhme2-casino"
+title = "Casino, RHme2"
+new = "Compare your approach with his, after you have tried it."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Format string exploit on an arduino - rhme2 Casino (pwn 150)", "https://rosetta.to/u/liveoverflow/format-string-exploit-on-an-arduino-rhme2-casino-pwn-150"]]
+
+[[steps]]
+id = "lo-rhme2-key-server"
+title = "Key Server, RHme2"
+new = "Compare your approach with his, after you have tried it."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Recover RSA private key from public keys - rhme2 Key Server (crypto 200)", "https://rosetta.to/u/liveoverflow/recover-rsa-private-key-from-public-keys-rhme2-key-server-crypto-200"]]
+
+[[steps]]
+id = "lo-rhme2-fiesta"
+title = "Fiesta, RHme2"
+new = "Compare your approach with his, after you have tried it."
+topic = 7
+subtopic = "CTF hardware"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Hardware Power Glitch Attack (Fault Injection) - rhme2 Fiesta (FI 100)", "https://rosetta.to/u/liveoverflow/hardware-power-glitch-attack-fault-injection-rhme2-fiesta-fi-100"]]
+
+[[steps]]
+id = "lo-rhme2-twistword"
+title = "Twistword, RHme2"
+new = "Compare your approach with his, after you have tried it."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Defeat 2FA token because of bad randomness - rhme2 Twistword (Misc 400)", "https://rosetta.to/u/liveoverflow/defeat-2fa-token-because-of-bad-randomness-rhme2-twistword-misc-400"]]
+
+[[steps]]
+id = "lo-rhme3-qualifier-white-box-aes"
+title = "White Box (AES), RHme3 Qualifier"
+new = "Compare your approach with his, video by video."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Understanding the execution flow of the binary - White Box Unboxing 1/4 - RHme3 Qualifier", "https://rosetta.to/u/liveoverflow/understanding-the-execution-flow-of-the-binary-white-box-unboxing-1-4-rhme3-qual"], ["DR it's AES... - White Box Unboxing 2/4 - RHme3 Qualifier", "https://rosetta.to/u/liveoverflow/tl-dr-it-s-aes-white-box-unboxing-2-4-rhme3-qualifier"], ["Some failed attack ideas - White Box Unboxing 3/4 - RHme3 Qualifier", "https://rosetta.to/u/liveoverflow/some-failed-attack-ideas-white-box-unboxing-3-4-rhme3-qualifier"], ["Software Side-Channel attack on AES - White Box Unboxing 4/4 - RHme3 Qualifier", "https://rosetta.to/u/liveoverflow/software-side-channel-attack-on-aes-white-box-unboxing-4-4-rhme3-qualifier"]]
+
+[[steps]]
+id = "lo-rhme3-qualifier-rhme3-exploitation"
+title = "RHme3 exploitation"
+new = "Compare your approach with his, video by video."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Exploring pwnable with ltrace and gdbinit script - Exploitation part 1/2 - RHme3 Qualifier", "https://rosetta.to/u/liveoverflow/exploring-pwnable-with-ltrace-and-gdbinit-script-exploitation-part-1-2-rhme3-qua"], ["Use-after-free and overwrite entry in GOT - Exploitation part 2/2 - RHme3 Qualifier", "https://rosetta.to/u/liveoverflow/use-after-free-and-overwrite-entry-in-got-exploitation-part-2-2-rhme3-qualifier"], ["Use-after-free with fast bins (correction)", "https://rosetta.to/u/liveoverflow/use-after-free-with-fast-bins"]]
+
+[[steps]]
+id = "lo-34c3-ctf-readme-revenge"
+title = "readme_revenge, 34C3 CTF"
+new = "Compare your approach with his, after you have tried it."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Global variable Buffer Overflow to leak memory - 34c3 ctf readme_revenge (pwn)", "https://rosetta.to/u/liveoverflow/global-variable-buffer-overflow-to-leak-memory-34c3-ctf-readme-revenge-pwn"]]
+
+[[steps]]
+id = "lo-34c3-ctf-software-update"
+title = "software_update, 34C3 CTF"
+new = "Compare your approach with his, video by video."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Python code audit of a firmware update - 34C3 CTF software_update (crypto) part 1/2", "https://rosetta.to/u/liveoverflow/python-code-audit-of-a-firmware-update-34c3-ctf-software-update-crypto-part-1-2"], ["Linear independence and GF(2) - 34C3 CTF software_update (crypto) part 2/2", "https://rosetta.to/u/liveoverflow/linear-independence-and-gf-2-34c3-ctf-software-update-crypto-part-2-2"]]
+
+[[steps]]
+id = "lo-google-ctf-2018-js-safe-2-0"
+title = "JS SAFE 2.0, Google CTF 2018"
+new = "Compare your approach with his, video by video."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+lessons = ["client"]
+links = [["Solving a JavaScript crackme: JS SAFE 2.0 (web) - Google CTF 2018", "https://rosetta.to/u/liveoverflow/solving-a-javascript-crackme-js-safe-2-0-web-google-ctf-2018"], ["Some things I got wrong with JS Safe 2.0 - Google CTF 2018 (correction)", "https://rosetta.to/u/liveoverflow/some-things-i-got-wrong-with-js-safe-2-0-google-ctf-2018"]]
+
+[[steps]]
+id = "lo-google-ctf-2019-finals-suidbash"
+title = "suidbash, Google CTF 2019 Finals"
+new = "Compare your approach with his, after you have tried it."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Zero-day vulnerability in Bash - Suidbash Google CTF Finals 2019 (pwn)", "https://rosetta.to/u/liveoverflow/zero-day-vulnerability-in-bash-suidbash-google-ctf-finals-2019-pwn"]]
+
+[[steps]]
+id = "lo-google-ctf-2019-qualifier-minetest-circuit-challenge"
+title = "Minetest Circuit Challenge, Google CTF 2019 Qualifier"
+new = "Compare your approach with his, after you have tried it."
+topic = 7
+subtopic = "CTF hardware"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Minetest Circuit Challenge - Google CTF 2019 Qualifier", "https://rosetta.to/u/liveoverflow/minetest-circuit-challenge-google-ctf-2019-qualifier"]]
+
+[[steps]]
+id = "lo-google-ctf-2019-paste-tastic"
+title = "Paste-Tastic, Google CTF 2019"
+new = "Compare your approach with his, after you have tried it."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Paste-Tastic! - Post Google CTF 2019 Stream", "https://rosetta.to/u/liveoverflow/paste-tastic-post-google-ctf-2019-stream"]]
+
+[[steps]]
+id = "lo-def-con-ctf-qualifier-dc27-speedrun-001"
+title = "speedrun-001, DEF CON Quals 2019"
+new = "Compare your approach with his, after you have tried it."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Speedrun Hacking Buffer Overflow - speedrun-001 DC27", "https://rosetta.to/u/liveoverflow/speedrun-hacking-buffer-overflow-speedrun-001-dc27"]]
+
+[[steps]]
+id = "lo-35c3-ctf-filemanager"
+title = "filemanager, 35C3 CTF"
+new = "Compare your approach with his, after you have tried it."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["XS-Search abusing the Chrome XSS Auditor - filemanager 35c3ctf", "https://rosetta.to/u/liveoverflow/xs-search-abusing-the-chrome-xss-auditor-filemanager-35c3ctf"]]
+
+[[steps]]
+id = "lo-google-ctf-2020-all-the-little-things"
+title = "All The Little Things, Google CTF 2020"
+new = "Compare your approach with his, video by video."
+topic = 12
+subtopic = "CTF web"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Failed DOM Clobbering Research - All The Little Things 1/2 (web) Google CTF 2020", "https://rosetta.to/u/liveoverflow/failed-dom-clobbering-research-all-the-little-things-1-2-web-google-ctf-2020"], ["Chaining Script Gadgets to Full XSS - All The Little Things 2/2 (web) Google CTF 2020", "https://rosetta.to/u/liveoverflow/chaining-script-gadgets-to-full-xss-all-the-little-things-2-2-web-google-ctf-202"]]
+
+[[steps]]
+id = "lo-google-ctf-2020-tech-support"
+title = "Tech Support, Google CTF 2020"
+new = "Compare your approach with his, after you have tried it."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["XSS on the Wrong Domain T_T - Tech Support (web) Google CTF 2020", "https://rosetta.to/u/liveoverflow/xss-on-the-wrong-domain-t-t-tech-support-web-google-ctf-2020"]]
+
+[[steps]]
+id = "lo-google-ctf-2020-pasteurize"
+title = "Pasteurize, Google CTF 2020"
+new = "Compare your approach with his, after you have tried it."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["XSS a Paste Service - Pasteurize (web) Google CTF 2020", "https://rosetta.to/u/liveoverflow/xss-a-paste-service-pasteurize-web-google-ctf-2020"]]
+
+[[steps]]
+id = "lo-google-ctf-finals-2019-gpurtl"
+title = "GPURTL, Google CTF Finals 2019"
+new = "Compare your approach with his, after you have tried it."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["FPGA simulated on a GPU - GPURTL Google CTF Finals 2019 (reversing)", "https://rosetta.to/u/liveoverflow/fpga-simulated-on-a-gpu-gpurtl-google-ctf-finals-2019-reversing"]]
+
+[[steps]]
+id = "lo-google-ctf-finals-2019-having-a-blast"
+title = "Having a Blast, Google CTF Finals 2019"
+new = "Compare your approach with his, after you have tried it."
+topic = 7
+subtopic = "CTF hardware"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Defusing a Bomb at Google London HQ - Having a Blast Google CTF Finals 2019 (hardware)", "https://rosetta.to/u/liveoverflow/defusing-a-bomb-at-google-london-hq-having-a-blast-google-ctf-finals-2019-hardwa"]]
+
+[[steps]]
+id = "lo-cscg-2020-intro-rev-rev1"
+title = "intro_rev/rev1, CSCG 2020"
+new = "Compare your approach with his, after you have tried it."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Reverse Engineering Introduction Walkthrough - intro_rev/rev1 CSCG 2020", "https://rosetta.to/u/liveoverflow/reverse-engineering-introduction-walkthrough-intro-rev-rev1-cscg-2020"]]
+
+[[steps]]
+id = "lo-cscg-2020-intro-pwn-pwn1"
+title = "intro_pwn/pwn1, CSCG 2020"
+new = "Compare your approach with his, after you have tried it."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Mindmapping a Pwnable Challenge - intro_pwn/pwn1 CSCG 2020", "https://rosetta.to/u/liveoverflow/mindmapping-a-pwnable-challenge-intro-pwn-pwn1-cscg-2020"]]
+
+[[steps]]
+id = "lo-cscg-2021-screenshotter"
+title = "screenshotter, CSCG 2021"
+new = "Compare your approach with his, after you have tried it."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["can you hack this screenshot service?? - CSCG 2021", "https://rosetta.to/u/liveoverflow/can-you-hack-this-screenshot-service-cscg-2021"]]
+
+[[steps]]
+id = "lo-nintendo-nintendo-hireme"
+title = "Nintendo HireMe"
+new = "Compare your approach with his, video by video."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Nintendo Hire me!!!!!!!!", "https://rosetta.to/u/liveoverflow/nintendo-hire-me"], ["Solving Nintendo HireMe!!! with \"Basic\" Math", "https://rosetta.to/u/liveoverflow/solving-nintendo-hireme-with-basic-math"]]
+
+[[steps]]
+id = "lo-pwn-adventure-3-fire-and-ice"
+title = "Fire and Ice, Pwn Adventure 3"
+new = "Compare your approach with his, after you have tried it."
+topic = 9
+subtopic = "Game"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Exploiting an Integer Overflow (Fire and Ice) - Pwn Adventure 3", "https://rosetta.to/u/liveoverflow/exploiting-an-integer-overflow-fire-and-ice-pwn-adventure-3"]]
+
+[[steps]]
+id = "lo-pwn-adventure-3-blocky-s-revenge"
+title = "Blocky's Revenge, Pwn Adventure 3"
+new = "Compare your approach with his, video by video."
+topic = 9
+subtopic = "Game"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Analyzing the Blocky Logic Puzzle - Pwn Adventure 3", "https://rosetta.to/u/liveoverflow/analyzing-the-blocky-logic-puzzle-pwn-adventure-3"], ["Failing at Machine Learning (Blocky part 2) - Pwn Adventure 3", "https://rosetta.to/u/liveoverflow/failing-at-machine-learning-blocky-part-2-pwn-adventure-3"]]
+
+[[steps]]
+id = "lo-pwn-adventure-3-pirate-s-treasure-keygen-series"
+title = "Pirate's Treasure, Pwn Adventure 3"
+new = "Compare your approach with his, video by video."
+topic = 2
+subtopic = "Keygen"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Reversing Input Validation (Keygen part 1) - Pwn Adventure 3", "https://rosetta.to/u/liveoverflow/reversing-input-validation-keygen-part-1-pwn-adventure-3"], ["Reversing Custom Encoding (Keygen part 2) - Pwn Adventure 3", "https://rosetta.to/u/liveoverflow/reversing-custom-encoding-keygen-part-2-pwn-adventure-3"], ["Understanding the Key Verification Algorithm (Keygen part 3) - Pwn Adventure 3", "https://rosetta.to/u/liveoverflow/understanding-the-key-verification-algorithm-keygen-part-3-pwn-adventure-3"], ["RSA Implemented in Assembler (Keygen part 4) - Pwn Adventure 3", "https://rosetta.to/u/liveoverflow/rsa-implemented-in-assembler-keygen-part-4-pwn-adventure-3"], ["RSA Implemented in JavaScript (Keygen part 5) - Pwn Adventure 3", "https://rosetta.to/u/liveoverflow/rsa-implemented-in-javascript-keygen-part-5-pwn-adventure-3"]]
+
+[[steps]]
+id = "lo-pwn-adventure-3-until-the-cows-come-home-cow-king"
+title = "Until the Cows Come Home, Pwn Adventure 3"
+new = "Compare your approach with his, after you have tried it."
+topic = 9
+subtopic = "Game"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Flying and our first Flag! (Cow King) - Pwn Adventure 3", "https://rosetta.to/u/liveoverflow/flying-and-our-first-flag-cow-king-pwn-adventure-3"]]
+
+[[steps]]
+id = "lo-pwn-adventure-3-unbearable-revenge"
+title = "Unbearable Revenge, Pwn Adventure 3"
+new = "Compare your approach with his, after you have tried it."
+topic = 9
+subtopic = "Game"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Teleporting and Hovering (Unbearable Revenge) - Pwn Adventure 3", "https://rosetta.to/u/liveoverflow/teleporting-and-hovering-unbearable-revenge-pwn-adventure-3"]]
+
+[[steps]]
+id = "lo-pwn-adventure-3-egg-hunter"
+title = "Egg Hunter, Pwn Adventure 3"
+new = "Compare your approach with his, after you have tried it."
+topic = 9
+subtopic = "Game"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Find the hidden Golden Eggs - Pwn Adventure 3", "https://rosetta.to/u/liveoverflow/find-the-hidden-golden-eggs-pwn-adventure-3"]]
+
+[[steps]]
+id = "lo-pwn-adventure-3-overachiever"
+title = "Overachiever, Pwn Adventure 3"
+new = "Compare your approach with his, after you have tried it."
+topic = 9
+subtopic = "Game"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["The Last Flag (Overachiever) - Pwn Adventure 3", "https://rosetta.to/u/liveoverflow/the-last-flag-overachiever-pwn-adventure-3"]]

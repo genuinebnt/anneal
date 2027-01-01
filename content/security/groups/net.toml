@@ -1,0 +1,76 @@
+id = "net"
+kind = "track"
+name = "Network and traffic"
+summary = "Watch what programs say to each other, then reverse a protocol and the server behind it. Pairs with the malware and game tracks."
+
+[[steps]]
+id = "n-wireshark"
+title = "Wireshark: read one conversation"
+new = "Follow a single connection from first packet to last."
+topic = 10
+subtopic = "Capture"
+difficulty = 2
+priority = "must"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "Mission"
+lessons = ["protocols"]
+links = [["Get Wireshark", "https://www.wireshark.org"], ["Sample captures", "https://wiki.wireshark.org/SampleCaptures"]]
+tasks = ["Open <code>http.cap</code> from the sample list. Right-click a packet and choose Follow, then TCP Stream.", "Learn five display filters: <code>http.request</code>, <code>dns</code>, <code>tcp.port == 443</code>, <code>ip.addr == ...</code>, and <code>tls.handshake.type == 1</code>."]
+done_when = "You can find every request to one host and save the reply bodies."
+hint = "\"Follow stream\" turns a pile of packets back into the conversation the program saw."
+
+[[steps]]
+id = "n-proto"
+title = "C46 Scoreboard"
+new = "Work out a binary protocol with no documentation."
+topic = 10
+subtopic = "Protocol"
+difficulty = 3
+priority = "must"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "ELF, PE"
+kind = "Lab"
+own = true
+builds = "A, C"
+lessons = ["protocols"]
+tasks = ["Capture the game client talking to its server, then reverse the client to confirm the message format.", "Write your own client that posts a score the server accepts."]
+done_when = "Your client and a short written spec of the protocol."
+alternative = "Reverse the small client and server in <a ref=\"#protocols\">#lesson-protocols</a>, whose source you can check afterwards."
+
+[[steps]]
+id = "n-mta"
+title = "malware-traffic-analysis.net: one exercise"
+new = "Identify an infection from its traffic alone."
+topic = 10
+subtopic = "Analysis"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "mal"
+kind = "Real samples"
+lessons = ["protocols"]
+links = [["Open the exercise list", "https://www.malware-traffic-analysis.net"]]
+password = "see the site's about page"
+tasks = ["Work in a non-Windows system, because the captures hold real Windows malware traffic.", "Answer: which host, what was downloaded, and how you would spot it again."]
+done_when = "Your answer matches the site's, found without reading it first."
+
+[[steps]]
+id = "n-tls"
+title = "TLS, and why you sometimes can't read it"
+new = "What the handshake does, and what a capture shows once it is encrypted."
+topic = 10
+subtopic = "Crypto"
+difficulty = 3
+priority = "must"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "Reading"
+with = "Paar lectures 23 and 24, on key exchange and certificates."
+tasks = ["Capture a visit to a site in Wireshark and find the client hello, the certificate and the start of encryption.", "Set <code>SSLKEYLOGFILE</code>, capture again, load the key log into Wireshark and watch the same traffic turn readable."]
+done_when = "You can explain to someone why a proxy has to pretend to be the server to read HTTPS."

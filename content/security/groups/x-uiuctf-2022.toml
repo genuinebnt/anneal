@@ -1,0 +1,709 @@
+id = "x-uiuctf-2022"
+kind = "contest"
+name = "UIUCTF 2022"
+summary = "Every task in the organisers' public repository. Folders often hold the solution too, so open only what you need. Difficulty is estimated from the contest."
+
+[[steps]]
+id = "xuiuctf-2022-asr"
+title = "asr"
+new = "Crypto task from UIUCTF 2022."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/crypto/asr"]]
+
+[[steps]]
+id = "xuiuctf-2022-bro-key-n"
+title = "bro-key-n"
+new = "Crypto task from UIUCTF 2022."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/crypto/bro-key-n"]]
+
+[[steps]]
+id = "xuiuctf-2022-elliptic-clock-crypto"
+title = "elliptic_clock_crypto"
+new = "Crypto task from UIUCTF 2022."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/crypto/elliptic_clock_crypto"]]
+
+[[steps]]
+id = "xuiuctf-2022-military-grade-encryption"
+title = "military_grade_encryption"
+new = "Crypto task from UIUCTF 2022."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/crypto/military_grade_encryption"]]
+
+[[steps]]
+id = "xuiuctf-2022-mom-can-we-have-aes"
+title = "mom_can_we_have_aes"
+new = "Crypto task from UIUCTF 2022."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/crypto/mom_can_we_have_aes"]]
+
+[[steps]]
+id = "xuiuctf-2022-that-crete-log"
+title = "that_crete_log"
+new = "Crypto task from UIUCTF 2022."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/crypto/that_crete_log"]]
+
+[[steps]]
+id = "xuiuctf-2022-wringing-rings"
+title = "wringing_rings"
+new = "Crypto task from UIUCTF 2022."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/crypto/wringing_rings"]]
+
+[[steps]]
+id = "xuiuctf-2022-a-horse-with-no-names"
+title = "a_horse_with_no_names"
+new = "Misc task from UIUCTF 2022."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/jail/a_horse_with_no_names"]]
+
+[[steps]]
+id = "xuiuctf-2022-a-horse-with-no-neighs"
+title = "a_horse_with_no_neighs"
+new = "Misc task from UIUCTF 2022."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/jail/a_horse_with_no_neighs"]]
+
+[[steps]]
+id = "xuiuctf-2022-firefox-shell-1"
+title = "firefox_shell_1"
+new = "Misc task from UIUCTF 2022."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/jail/firefox_shell_1"]]
+
+[[steps]]
+id = "xuiuctf-2022-firefox-shell-2"
+title = "firefox_shell_2"
+new = "Misc task from UIUCTF 2022."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/jail/firefox_shell_2"]]
+
+[[steps]]
+id = "xuiuctf-2022-safepy"
+title = "safepy"
+new = "Misc task from UIUCTF 2022."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/jail/safepy"]]
+
+[[steps]]
+id = "xuiuctf-2022-blackboxwarrior"
+title = "blackboxwarrior"
+new = "Misc task from UIUCTF 2022."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/misc/blackboxwarrior"]]
+
+[[steps]]
+id = "xuiuctf-2022-collection"
+title = "collection"
+new = "Misc task from UIUCTF 2022."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/misc/collection"]]
+
+[[steps]]
+id = "xuiuctf-2022-sussy-ml"
+title = "sussy_ml"
+new = "Misc task from UIUCTF 2022."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/misc/sussy_ml"]]
+
+[[steps]]
+id = "xuiuctf-2022-critic-1"
+title = "critic-1"
+new = "Misc task from UIUCTF 2022."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/osint/critic-1"]]
+
+[[steps]]
+id = "xuiuctf-2022-critic-2"
+title = "critic-2"
+new = "Misc task from UIUCTF 2022."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/osint/critic-2"]]
+
+[[steps]]
+id = "xuiuctf-2022-critic-3"
+title = "critic-3"
+new = "Misc task from UIUCTF 2022."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/osint/critic-3"]]
+
+[[steps]]
+id = "xuiuctf-2022-critic-4"
+title = "critic-4"
+new = "Misc task from UIUCTF 2022."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/osint/critic-4"]]
+
+[[steps]]
+id = "xuiuctf-2022-critic-5"
+title = "critic-5"
+new = "Misc task from UIUCTF 2022."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/osint/critic-5"]]
+
+[[steps]]
+id = "xuiuctf-2022-critic-6"
+title = "critic-6"
+new = "Misc task from UIUCTF 2022."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/osint/critic-6"]]
+
+[[steps]]
+id = "xuiuctf-2022-easy-math-1"
+title = "easy-math-1"
+new = "Exploitation task from UIUCTF 2022."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/pwn/easy-math-1"]]
+
+[[steps]]
+id = "xuiuctf-2022-easy-math-2"
+title = "easy-math-2"
+new = "Exploitation task from UIUCTF 2022."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/pwn/easy-math-2"]]
+
+[[steps]]
+id = "xuiuctf-2022-easy-math-3"
+title = "easy-math-3"
+new = "Exploitation task from UIUCTF 2022."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/pwn/easy-math-3"]]
+
+[[steps]]
+id = "xuiuctf-2022-no-syscalls-allowed"
+title = "no-syscalls-allowed"
+new = "Exploitation task from UIUCTF 2022."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/pwn/no-syscalls-allowed"]]
+
+[[steps]]
+id = "xuiuctf-2022-odd-shell"
+title = "odd_shell"
+new = "Exploitation task from UIUCTF 2022."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/pwn/odd_shell"]]
+
+[[steps]]
+id = "xuiuctf-2022-wasm-1-aot"
+title = "wasm_1_aot"
+new = "Exploitation task from UIUCTF 2022."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/pwn/wasm_1_aot"]]
+
+[[steps]]
+id = "xuiuctf-2022-wasm-2-std-copy"
+title = "wasm_2_std_copy"
+new = "Exploitation task from UIUCTF 2022."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/pwn/wasm_2_std_copy"]]
+
+[[steps]]
+id = "xuiuctf-2022-cpsc"
+title = "cpsc"
+new = "Reversing task from UIUCTF 2022."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/reverse/cpsc"]]
+
+[[steps]]
+id = "xuiuctf-2022-library-of-babel"
+title = "library_of_babel"
+new = "Reversing task from UIUCTF 2022."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/reverse/library_of_babel"]]
+
+[[steps]]
+id = "xuiuctf-2022-pierated-art"
+title = "pierated_art"
+new = "Reversing task from UIUCTF 2022."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/reverse/pierated_art"]]
+
+[[steps]]
+id = "xuiuctf-2022-reject-to-inject"
+title = "reject_to_inject"
+new = "Reversing task from UIUCTF 2022."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/reverse/reject_to_inject"]]
+
+[[steps]]
+id = "xuiuctf-2022-revop"
+title = "revop"
+new = "Reversing task from UIUCTF 2022."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/reverse/revop"]]
+
+[[steps]]
+id = "xuiuctf-2022-vast-cornfields"
+title = "vast_cornfields"
+new = "Reversing task from UIUCTF 2022."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/reverse/vast_cornfields"]]
+
+[[steps]]
+id = "xuiuctf-2022-command-not-found"
+title = "command_not_found"
+new = "Exploitation task from UIUCTF 2022."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/systems/command_not_found"]]
+
+[[steps]]
+id = "xuiuctf-2022-dads-rules"
+title = "dads_rules"
+new = "Exploitation task from UIUCTF 2022."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/systems/dads_rules"]]
+
+[[steps]]
+id = "xuiuctf-2022-dads-rules-fixed"
+title = "dads_rules_fixed"
+new = "Exploitation task from UIUCTF 2022."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/systems/dads_rules_fixed"]]
+
+[[steps]]
+id = "xuiuctf-2022-smm-cowsay-1"
+title = "smm_cowsay_1"
+new = "Exploitation task from UIUCTF 2022."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/systems/smm_cowsay_1"]]
+
+[[steps]]
+id = "xuiuctf-2022-smm-cowsay-2"
+title = "smm_cowsay_2"
+new = "Exploitation task from UIUCTF 2022."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/systems/smm_cowsay_2"]]
+
+[[steps]]
+id = "xuiuctf-2022-smm-cowsay-3"
+title = "smm_cowsay_3"
+new = "Exploitation task from UIUCTF 2022."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/systems/smm_cowsay_3"]]
+
+[[steps]]
+id = "xuiuctf-2022-ar-pwny"
+title = "ar-pwny"
+new = "Web task from UIUCTF 2022."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/web/ar-pwny"]]
+
+[[steps]]
+id = "xuiuctf-2022-frame"
+title = "frame"
+new = "Web task from UIUCTF 2022."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/web/frame"]]
+
+[[steps]]
+id = "xuiuctf-2022-ism-bot"
+title = "ism-bot"
+new = "Web task from UIUCTF 2022."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/web/ism-bot"]]
+
+[[steps]]
+id = "xuiuctf-2022-modernism"
+title = "modernism"
+new = "Web task from UIUCTF 2022."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/web/modernism"]]
+
+[[steps]]
+id = "xuiuctf-2022-precisionism"
+title = "precisionism"
+new = "Web task from UIUCTF 2022."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/web/precisionism"]]
+
+[[steps]]
+id = "xuiuctf-2022-spoink"
+title = "spoink"
+new = "Web task from UIUCTF 2022."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/web/spoink"]]
+
+[[steps]]
+id = "xuiuctf-2022-woeby"
+title = "woeby"
+new = "Web task from UIUCTF 2022."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/web/woeby"]]

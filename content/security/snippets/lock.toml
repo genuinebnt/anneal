@@ -1,0 +1,21 @@
+html = '''
+<p>lock.c</p><pre>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+static const unsigned char target[8] = {
+  0x58, 0x50, 0x5e, 0x1c, 0x5c, 0x5e, 0x55, 0x12
+};
+
+int check(const char *s) {
+  if (strlen(s) != 8) return 0;
+  for (int i = 0; i &lt; 8; i++)
+    if (((unsigned char)(s[i] ^ 0x2a) + i) != target[i]) return 0;
+  return 1;
+}
+
+int main(int argc, char **argv) {
+  if (argc != 2) { puts("usage: lock &lt;password&gt;"); return 2; }
+  puts(check(argv[1]) ? "Opened" : "Locked");
+  return 0;
+}</pre>
+'''

@@ -1,0 +1,484 @@
+id = "x-csaw-quals-2023"
+kind = "contest"
+name = "CSAW Quals 2023"
+summary = "Every challenge from CSAW Quals 2023, straight from the organisers' public repository with source and, usually, a solution. Difficulty is estimated from the contest, not from each task."
+
+[[steps]]
+id = "xcsaw-quals-2023-baby-s-first"
+title = "baby's first"
+new = "Reversing task from CSAW Quals 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2023-Quals/tree/main/rev/baby's first"]]
+
+[[steps]]
+id = "xcsaw-quals-2023-baby-s-third"
+title = "baby's third"
+new = "Reversing task from CSAW Quals 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2023-Quals/tree/main/rev/baby's third"]]
+
+[[steps]]
+id = "xcsaw-quals-2023-impossibrawler"
+title = "Impossibrawler!"
+new = "Reversing task from CSAW Quals 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2023-Quals/tree/main/rev/Impossibrawler!"]]
+
+[[steps]]
+id = "xcsaw-quals-2023-rebug-1"
+title = "rebug 1"
+new = "Reversing task from CSAW Quals 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2023-Quals/tree/main/rev/rebug 1"]]
+
+[[steps]]
+id = "xcsaw-quals-2023-rebug-2"
+title = "rebug 2"
+new = "Reversing task from CSAW Quals 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2023-Quals/tree/main/rev/rebug 2"]]
+
+[[steps]]
+id = "xcsaw-quals-2023-rox"
+title = "rox"
+new = "Reversing task from CSAW Quals 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2023-Quals/tree/main/rev/rox"]]
+
+[[steps]]
+id = "xcsaw-quals-2023-whataxor"
+title = "whataxor"
+new = "Reversing task from CSAW Quals 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2023-Quals/tree/main/rev/whataxor"]]
+
+[[steps]]
+id = "xcsaw-quals-2023-double-zer0-dilemma"
+title = "double zer0 dilemma"
+new = "Exploitation task from CSAW Quals 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2023-Quals/tree/main/pwn/double_zer0_dilemma"]]
+
+[[steps]]
+id = "xcsaw-quals-2023-my-first-pwnie"
+title = "my first pwnie"
+new = "Exploitation task from CSAW Quals 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2023-Quals/tree/main/pwn/my_first_pwnie"]]
+
+[[steps]]
+id = "xcsaw-quals-2023-puffin"
+title = "puffin"
+new = "Exploitation task from CSAW Quals 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2023-Quals/tree/main/pwn/puffin"]]
+
+[[steps]]
+id = "xcsaw-quals-2023-super-secure-heap"
+title = "super secure heap"
+new = "Exploitation task from CSAW Quals 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2023-Quals/tree/main/pwn/super_secure_heap"]]
+
+[[steps]]
+id = "xcsaw-quals-2023-target-practice"
+title = "target practice"
+new = "Exploitation task from CSAW Quals 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2023-Quals/tree/main/pwn/target practice"]]
+
+[[steps]]
+id = "xcsaw-quals-2023-unlimited-subway"
+title = "unlimited subway"
+new = "Exploitation task from CSAW Quals 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2023-Quals/tree/main/pwn/unlimited_subway"]]
+
+[[steps]]
+id = "xcsaw-quals-2023-blocky-noncense"
+title = "blocky noncense"
+new = "Cryptography task from CSAW Quals 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2023-Quals/tree/main/crypto/blocky noncense"]]
+
+[[steps]]
+id = "xcsaw-quals-2023-circles"
+title = "circles"
+new = "Cryptography task from CSAW Quals 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2023-Quals/tree/main/crypto/circles"]]
+
+[[steps]]
+id = "xcsaw-quals-2023-lottery"
+title = "lottery"
+new = "Cryptography task from CSAW Quals 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2023-Quals/tree/main/crypto/lottery"]]
+
+[[steps]]
+id = "xcsaw-quals-2023-mental-poker"
+title = "mental poker"
+new = "Cryptography task from CSAW Quals 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2023-Quals/tree/main/crypto/mental-poker"]]
+
+[[steps]]
+id = "xcsaw-quals-2023-c2"
+title = "c2"
+new = "Web security task from CSAW Quals 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2023-Quals/tree/main/IR/Challenge files/web/c2"]]
+
+[[steps]]
+id = "xcsaw-quals-2023-cookie-injection"
+title = "cookie injection"
+new = "Web security task from CSAW Quals 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2023-Quals/tree/main/web/cookie-injection"]]
+
+[[steps]]
+id = "xcsaw-quals-2023-follina"
+title = "follina"
+new = "Web security task from CSAW Quals 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2023-Quals/tree/main/IR/Challenge files/web/follina"]]
+
+[[steps]]
+id = "xcsaw-quals-2023-nginx"
+title = "nginx"
+new = "Web security task from CSAW Quals 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2023-Quals/tree/main/IR/Challenge files/web/nginx"]]
+
+[[steps]]
+id = "xcsaw-quals-2023-philanthropy"
+title = "philanthropy"
+new = "Web security task from CSAW Quals 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2023-Quals/tree/main/web/philanthropy"]]
+
+[[steps]]
+id = "xcsaw-quals-2023-rainbow-notes"
+title = "rainbow notes"
+new = "Web security task from CSAW Quals 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2023-Quals/tree/main/web/rainbow-notes"]]
+
+[[steps]]
+id = "xcsaw-quals-2023-secrets"
+title = "secrets"
+new = "Web security task from CSAW Quals 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2023-Quals/tree/main/IR/Challenge files/web/secrets"]]
+
+[[steps]]
+id = "xcsaw-quals-2023-smug-dino"
+title = "smug dino"
+new = "Web security task from CSAW Quals 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2023-Quals/tree/main/web/smug-dino"]]
+
+[[steps]]
+id = "xcsaw-quals-2023-1black0white"
+title = "1black0white"
+new = "Miscellaneous task from CSAW Quals 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2023-Quals/tree/main/forensics/1black0white"]]
+
+[[steps]]
+id = "xcsaw-quals-2023-admindiscordbot"
+title = "AdminDiscordBot"
+new = "Miscellaneous task from CSAW Quals 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2023-Quals/tree/main/misc/AdminDiscordBot"]]
+
+[[steps]]
+id = "xcsaw-quals-2023-android-dropper"
+title = "android dropper"
+new = "Miscellaneous task from CSAW Quals 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2023-Quals/tree/main/misc/android-dropper"]]
+
+[[steps]]
+id = "xcsaw-quals-2023-br3akth3vau1t"
+title = "Br3akTh3Vau1t"
+new = "Miscellaneous task from CSAW Quals 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2023-Quals/tree/main/forensics/Br3akTh3Vau1t"]]
+
+[[steps]]
+id = "xcsaw-quals-2023-linear-aggressor"
+title = "linear aggressor"
+new = "Miscellaneous task from CSAW Quals 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2023-Quals/tree/main/misc/linear_aggressor"]]
+
+[[steps]]
+id = "xcsaw-quals-2023-r-u-alive"
+title = "r u alive"
+new = "Miscellaneous task from CSAW Quals 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2023-Quals/tree/main/misc/r u alive"]]
+
+[[steps]]
+id = "xcsaw-quals-2023-tradinggame"
+title = "TradingGame"
+new = "Miscellaneous task from CSAW Quals 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2023-Quals/tree/main/misc/TradingGame"]]

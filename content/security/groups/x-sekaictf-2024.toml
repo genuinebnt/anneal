@@ -1,0 +1,379 @@
+id = "x-sekaictf-2024"
+kind = "contest"
+name = "SekaiCTF 2024"
+summary = "Every challenge from SekaiCTF 2024, straight from the organisers' public repository with source and, usually, a solution. Difficulty is estimated from the contest, not from each task."
+
+[[steps]]
+id = "xsekaictf-2024-crack-me"
+title = "crack me"
+new = "Reversing task from SekaiCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2024/tree/main/reverse/crack-me"]]
+
+[[steps]]
+id = "xsekaictf-2024-magnum-opus"
+title = "magnum opus"
+new = "Reversing task from SekaiCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2024/tree/main/reverse/magnum-opus"]]
+
+[[steps]]
+id = "xsekaictf-2024-secure-computing"
+title = "secure computing"
+new = "Reversing task from SekaiCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2024/tree/main/reverse/secure-computing"]]
+
+[[steps]]
+id = "xsekaictf-2024-sekai-licensing"
+title = "sekai licensing"
+new = "Reversing task from SekaiCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2024/tree/main/reverse/sekai-licensing"]]
+
+[[steps]]
+id = "xsekaictf-2024-x64-extension"
+title = "x64 extension"
+new = "Reversing task from SekaiCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2024/tree/main/reverse/x64-extension"]]
+
+[[steps]]
+id = "xsekaictf-2024-context-reducer"
+title = "context reducer"
+new = "Exploitation task from SekaiCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2024/tree/main/pwn/context-reducer"]]
+
+[[steps]]
+id = "xsekaictf-2024-life-simulator-2"
+title = "life simulator 2"
+new = "Exploitation task from SekaiCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2024/tree/main/pwn/life-simulator-2"]]
+
+[[steps]]
+id = "xsekaictf-2024-nolibc"
+title = "nolibc"
+new = "Exploitation task from SekaiCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2024/tree/main/pwn/nolibc"]]
+
+[[steps]]
+id = "xsekaictf-2024-process-flipper"
+title = "process flipper"
+new = "Exploitation task from SekaiCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2024/tree/main/pwn/process-flipper"]]
+
+[[steps]]
+id = "xsekaictf-2024-speedpwn"
+title = "speedpwn"
+new = "Exploitation task from SekaiCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2024/tree/main/pwn/speedpwn"]]
+
+[[steps]]
+id = "xsekaictf-2024-hayabusa"
+title = "hayabusa"
+new = "Cryptography task from SekaiCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2024/tree/main/crypto/hayabusa"]]
+
+[[steps]]
+id = "xsekaictf-2024-master-spark"
+title = "master spark"
+new = "Cryptography task from SekaiCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2024/tree/main/crypto/master-spark"]]
+
+[[steps]]
+id = "xsekaictf-2024-some-trick"
+title = "some trick"
+new = "Cryptography task from SekaiCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2024/tree/main/crypto/some-trick"]]
+
+[[steps]]
+id = "xsekaictf-2024-sqrt163"
+title = "sqrt163"
+new = "Cryptography task from SekaiCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2024/tree/main/crypto/sqrt163"]]
+
+[[steps]]
+id = "xsekaictf-2024-squares-vs-cubes"
+title = "squares vs cubes"
+new = "Cryptography task from SekaiCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2024/tree/main/crypto/squares-vs-cubes"]]
+
+[[steps]]
+id = "xsekaictf-2024-zerodaycrypto"
+title = "zerodaycrypto"
+new = "Cryptography task from SekaiCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2024/tree/main/crypto/zerodaycrypto"]]
+
+[[steps]]
+id = "xsekaictf-2024-funny-lfr"
+title = "funny lfr"
+new = "Web security task from SekaiCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2024/tree/main/web/funny-lfr"]]
+
+[[steps]]
+id = "xsekaictf-2024-htmlsandbox"
+title = "htmlsandbox"
+new = "Web security task from SekaiCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2024/tree/main/web/htmlsandbox"]]
+
+[[steps]]
+id = "xsekaictf-2024-intruder"
+title = "intruder"
+new = "Web security task from SekaiCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2024/tree/main/web/intruder"]]
+
+[[steps]]
+id = "xsekaictf-2024-lookup"
+title = "lookup"
+new = "Web security task from SekaiCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2024/tree/main/web/lookup"]]
+
+[[steps]]
+id = "xsekaictf-2024-ndwpp"
+title = "ndwpp"
+new = "Web security task from SekaiCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2024/tree/main/web/ndwpp"]]
+
+[[steps]]
+id = "xsekaictf-2024-tagless"
+title = "tagless"
+new = "Web security task from SekaiCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2024/tree/main/web/tagless"]]
+
+[[steps]]
+id = "xsekaictf-2024-calcql"
+title = "calcql"
+new = "Miscellaneous task from SekaiCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2024/tree/main/misc/calcql"]]
+
+[[steps]]
+id = "xsekaictf-2024-hijacker"
+title = "hijacker"
+new = "Miscellaneous task from SekaiCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2024/tree/main/misc/hijacker"]]
+
+[[steps]]
+id = "xsekaictf-2024-miku-jail"
+title = "miku jail"
+new = "Miscellaneous task from SekaiCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2024/tree/main/misc/miku-jail"]]

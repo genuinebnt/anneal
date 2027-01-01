@@ -1,0 +1,454 @@
+id = "x-google-ctf-2021"
+kind = "contest"
+name = "Google CTF 2021"
+summary = "Every challenge from Google CTF 2021, straight from the organisers' public repository with source and, usually, a solution. Difficulty is estimated from the contest, not from each task."
+
+[[steps]]
+id = "xgoogle-ctf-2021-adspam"
+title = "adspam"
+new = "Reversing task from Google CTF 2021. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2021/quals/rev-adspam"]]
+
+[[steps]]
+id = "xgoogle-ctf-2021-cpp"
+title = "cpp"
+new = "Reversing task from Google CTF 2021. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2021/quals/rev-cpp"]]
+
+[[steps]]
+id = "xgoogle-ctf-2021-hexagon"
+title = "hexagon"
+new = "Reversing task from Google CTF 2021. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2021/quals/rev-hexagon"]]
+
+[[steps]]
+id = "xgoogle-ctf-2021-polymorph"
+title = "polymorph"
+new = "Reversing task from Google CTF 2021. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2021/quals/rev-polymorph"]]
+
+[[steps]]
+id = "xgoogle-ctf-2021-weather"
+title = "weather"
+new = "Reversing task from Google CTF 2021. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2021/quals/rev-weather"]]
+
+[[steps]]
+id = "xgoogle-ctf-2021-atheris"
+title = "atheris"
+new = "Exploitation task from Google CTF 2021. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2021/quals/pwn-atheris"]]
+
+[[steps]]
+id = "xgoogle-ctf-2021-compression"
+title = "compression"
+new = "Exploitation task from Google CTF 2021. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2021/quals/pwn-compression"]]
+
+[[steps]]
+id = "xgoogle-ctf-2021-ebpf"
+title = "ebpf"
+new = "Exploitation task from Google CTF 2021. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2021/quals/pwn-ebpf"]]
+
+[[steps]]
+id = "xgoogle-ctf-2021-fullchain"
+title = "fullchain"
+new = "Exploitation task from Google CTF 2021. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2021/quals/pwn-fullchain"]]
+
+[[steps]]
+id = "xgoogle-ctf-2021-memsafety"
+title = "memsafety"
+new = "Exploitation task from Google CTF 2021. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2021/quals/pwn-memsafety"]]
+
+[[steps]]
+id = "xgoogle-ctf-2021-tridroid"
+title = "tridroid"
+new = "Exploitation task from Google CTF 2021. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2021/quals/pwn-tridroid"]]
+
+[[steps]]
+id = "xgoogle-ctf-2021-h1"
+title = "H1"
+new = "Cryptography task from Google CTF 2021. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2021/quals/crypto-H1"]]
+
+[[steps]]
+id = "xgoogle-ctf-2021-pythia"
+title = "pythia"
+new = "Cryptography task from Google CTF 2021. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2021/quals/crypto-pythia"]]
+
+[[steps]]
+id = "xgoogle-ctf-2021-story"
+title = "story"
+new = "Cryptography task from Google CTF 2021. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2021/quals/crypto-story"]]
+
+[[steps]]
+id = "xgoogle-ctf-2021-tiramisu"
+title = "tiramisu"
+new = "Cryptography task from Google CTF 2021. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2021/quals/crypto-tiramisu"]]
+
+[[steps]]
+id = "xgoogle-ctf-2021-tonality"
+title = "tonality"
+new = "Cryptography task from Google CTF 2021. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2021/quals/crypto-tonality"]]
+
+[[steps]]
+id = "xgoogle-ctf-2021-empty-ls"
+title = "empty ls"
+new = "Web security task from Google CTF 2021. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2021/quals/web-empty-ls"]]
+
+[[steps]]
+id = "xgoogle-ctf-2021-empty-ls-admin"
+title = "empty ls admin"
+new = "Web security task from Google CTF 2021. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2021/quals/web-empty-ls-admin"]]
+
+[[steps]]
+id = "xgoogle-ctf-2021-empty-ls-xss-bot"
+title = "empty ls xss bot"
+new = "Web security task from Google CTF 2021. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2021/quals/web-empty-ls-xss-bot"]]
+
+[[steps]]
+id = "xgoogle-ctf-2021-letschatmessages"
+title = "letschatmessages"
+new = "Web security task from Google CTF 2021. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2021/quals/web-letschatmessages"]]
+
+[[steps]]
+id = "xgoogle-ctf-2021-letschatserver"
+title = "letschatserver"
+new = "Web security task from Google CTF 2021. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2021/quals/web-letschatserver"]]
+
+[[steps]]
+id = "xgoogle-ctf-2021-security-driven"
+title = "security driven"
+new = "Web security task from Google CTF 2021. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2021/quals/web-security-driven"]]
+
+[[steps]]
+id = "xgoogle-ctf-2021-comlink"
+title = "comlink"
+new = "Hardware task from Google CTF 2021. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 7
+subtopic = "CTF hardware"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2021/quals/hw-comlink"]]
+
+[[steps]]
+id = "xgoogle-ctf-2021-parking"
+title = "parking"
+new = "Hardware task from Google CTF 2021. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 7
+subtopic = "CTF hardware"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2021/quals/hw-parking"]]
+
+[[steps]]
+id = "xgoogle-ctf-2021-pcivault"
+title = "pcivault"
+new = "Hardware task from Google CTF 2021. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 7
+subtopic = "CTF hardware"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2021/quals/hw-pcivault"]]
+
+[[steps]]
+id = "xgoogle-ctf-2021-filestore"
+title = "filestore"
+new = "Miscellaneous task from Google CTF 2021. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2021/quals/misc-filestore"]]
+
+[[steps]]
+id = "xgoogle-ctf-2021-raid"
+title = "raid"
+new = "Miscellaneous task from Google CTF 2021. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2021/quals/misc-raid"]]
+
+[[steps]]
+id = "xgoogle-ctf-2021-shellcode"
+title = "shellcode"
+new = "Miscellaneous task from Google CTF 2021. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2021/quals/misc-shellcode"]]
+
+[[steps]]
+id = "xgoogle-ctf-2021-steps"
+title = "steps"
+new = "Miscellaneous task from Google CTF 2021. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2021/quals/misc-steps"]]
+
+[[steps]]
+id = "xgoogle-ctf-2021-zippi"
+title = "zippi"
+new = "Miscellaneous task from Google CTF 2021. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2021/quals/misc-zippi"]]

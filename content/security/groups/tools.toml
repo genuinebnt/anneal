@@ -1,0 +1,240 @@
+id = "tools"
+kind = "track"
+name = "Tool missions"
+summary = "One mission per tool, and the first ones share a single tiny program, so you compare tools and not puzzles. Do the first six alongside level 1."
+
+[[steps]]
+id = "t-hex"
+title = "Hex editors: see the bytes"
+new = "Find, read and change raw bytes, and know what you changed."
+topic = 0
+subtopic = "Hex"
+difficulty = 1
+priority = "must"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+format = "ELF, PE, Mach-O"
+kind = "Mission"
+links = [["Get ImHex", "https://github.com/WerWolv/ImHex/releases"]]
+tasks = ["Save the program below as <code>lock.c</code> and build it with <code>gcc -g -o lock lock.c</code>. On the Mac, <code>clang</code> takes the same options.", "Open <code>lock</code> in ImHex and search for the text <code>Locked</code>. Change it to <code>Opened</code> and run the program again. It now lies to you, which shows that text is not logic.", "Search for the bytes <code>58 50 5e 1c 5c 5e 55 12</code>. That is the hidden target. Work out the password on paper from the source."]
+done_when = "You can explain the password byte by byte."
+hint = "Undo the steps in reverse order. Subtract the position, then XOR with <code>0x2a</code>."
+snippet = "lock"
+
+[[steps]]
+id = "t-pe"
+title = "PE viewers, readelf and otool"
+new = "Read a file's headers before you run it."
+topic = 0
+subtopic = "File formats"
+difficulty = 1
+priority = "must"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+format = "ELF, PE, Mach-O"
+kind = "Mission"
+lessons = ["formats", "method", "setup-windows"]
+links = [["PE-bear", "https://github.com/hasherezade/pe-bear"], ["Detect It Easy", "https://github.com/horsicq/detect-it-easy"]]
+tasks = ["Build a Windows copy of <code>lock</code> from Linux or WSL with the command below.", "In PE-bear, find the entry point, the section list and the imported functions. Ask Detect It Easy which compiler made it.", "Do the same for Linux with <code>readelf -h -S lock</code>, and on the Mac with <code>otool -hl lock</code>."]
+done_when = "For any file, you can name the format, processor, entry point and imports in two minutes."
+snippet = "pebuild"
+
+[[steps]]
+id = "t-ghidra"
+title = "Ghidra: from bytes to C"
+new = "Names and types turn decompiler noise into readable code."
+topic = 0
+subtopic = "Decompilers"
+difficulty = 2
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+format = "ELF, PE, Mach-O"
+kind = "Mission"
+links = [["Get Ghidra", "https://github.com/NationalSecurityAgency/ghidra/releases"]]
+tasks = ["Import <code>lock</code>, run the analysis and open the function <code>check</code>.", "Strip a copy with <code>strip lock</code>, import that, and find the same function with no name to help.", "Rename everything and set the target to an array of eight bytes, until both versions read the same."]
+done_when = "Your stripped version reads like the source."
+hint = "In the stripped copy, start from the string <code>Opened</code> and follow its cross-reference."
+
+[[steps]]
+id = "t-ida"
+title = "IDA Free: the other standard"
+new = "Move around in IDA, which most writeups and lectures use."
+topic = 0
+subtopic = "Decompilers"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+format = "ELF, PE"
+kind = "Mission"
+links = [["Get IDA Free", "https://hex-rays.com/ida-free"]]
+tasks = ["Open the same <code>lock</code>. Learn these keys: <code>N</code> rename, <code>X</code> cross-references, <code>Y</code> set a type, <code>F5</code> decompile, <code>Space</code> switch view.", "Compare its output for <code>check</code> with Ghidra's.", "Know the limits. The free version reads x86 and x64 only, its decompiler runs in the cloud, it has no Python scripting, and it is for non-commercial use."]
+done_when = "You can repeat the Ghidra mission in IDA without touching a menu."
+hint = "The cloud decompiler sends code to the vendor, so don't use it on anything private."
+
+[[steps]]
+id = "t-gdb"
+title = "GDB: watch it run"
+new = "Stop a program at the right moment and look inside."
+topic = 1
+subtopic = "Debuggers"
+difficulty = 1
+priority = "must"
+relevance = "core"
+feel = "Easy"
+platform = "lin64"
+format = "ELF"
+kind = "Mission"
+lessons = ["apis"]
+tasks = ["Run the session below and read each answer before you type the next line.", "Run it again and use <code>return (int)1</code> at the breakpoint, then <code>continue</code>. The lock opens with the wrong password.", "Install <a href=\"https://github.com/pwndbg/pwndbg\">pwndbg</a> or GEF and see what it shows without being asked."]
+done_when = "You can open the lock without knowing the password, and explain why that works."
+snippet = "gdb"
+
+[[steps]]
+id = "t-lldb"
+title = "LLDB: the Mac's debugger"
+new = "The same session with different words."
+topic = 1
+subtopic = "Debuggers"
+difficulty = 1
+priority = "must"
+relevance = "core"
+feel = "Easy"
+platform = "macho"
+format = "Mach-O"
+kind = "Mission"
+lessons = ["setup-mac"]
+tasks = ["Build <code>lock</code> on the MacBook with <code>clang -g -o lock lock.c</code> and run the session below.", "Use <code>thread return 1</code>, then <code>continue</code>, to force the lock open.", "Write your own small table of GDB commands and their LLDB twins."]
+done_when = "You did the whole GDB mission again on the Mac."
+snippet = "lldb"
+
+[[steps]]
+id = "t-x64dbg"
+title = "x64dbg: Windows programs"
+new = "Debug a program with no source on Windows."
+topic = 1
+subtopic = "Debuggers"
+difficulty = 2
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Mission"
+lessons = ["apis", "setup-windows"]
+links = [["Get x64dbg", "https://x64dbg.com"]]
+tasks = ["Open <code>lock.exe</code> from the file formats mission, with a wrong password as its argument.", "Find the text <code>Locked</code> in the string references, step back to the jump before it, and flip the jump.", "Save the patched program and run it on its own."]
+done_when = "The patched file opens with any password of any length."
+
+[[steps]]
+id = "t-r2"
+title = "radare2: everything from the keyboard"
+new = "Answer a question about a file without opening a window."
+topic = 1
+subtopic = "Command line"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "lin64"
+format = "ELF, PE, Mach-O"
+kind = "Mission"
+links = [["The radare2 book", "https://book.rada.re"]]
+tasks = ["Run each command below and note what its letters stand for.", "Use the function name that <code>afl~check</code> prints. It differs between versions."]
+done_when = "You can get from file name to the disassembly of any function in under a minute."
+hint = "Add <code>?</code> to any command, such as <code>p?</code>, to see its relatives."
+snippet = "r2"
+
+[[steps]]
+id = "t-python"
+title = "Python: solve it in ten lines"
+new = "Turn what you read into a script that proves you read it right."
+topic = 1
+subtopic = "Scripting"
+difficulty = 2
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "py"
+format = "ELF, PE, Mach-O"
+kind = "Mission"
+tasks = ["Put both scripts in a virtual environment, after <code>pip install pefile lief</code>.", "Write the solver without looking, then compare.", "Change the reader so that it takes any file name and prints sections with their entropy."]
+done_when = "Your own file reader works on a PE and on an ELF."
+hint = "High entropy, above about 7, often means compressed or encrypted data."
+snippet = "python"
+
+[[steps]]
+id = "t-script"
+title = "Scripting your tools"
+new = "Let a script drive the disassembler."
+topic = 1
+subtopic = "Scripting"
+difficulty = 2
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "lin64"
+format = "ELF, PE"
+kind = "Mission"
+links = [["Ghidra scripting guide from SentinelOne", "https://www.sentinelone.com/labs/a-guide-to-ghidra-scripting-development-for-malware-researchers/"]]
+tasks = ["Run the radare2 script below. It reads the target bytes and prints the password.", "Follow the Ghidra guide and write a script that lists every call to <code>strcmp</code> or <code>memcmp</code>."]
+done_when = "You have one script for each tool that you will really use again."
+snippet = "r2pipe"
+
+[[steps]]
+id = "t-solve"
+title = "Z3 and angr: let the machine think"
+new = "Describe a correct answer and let a solver find it."
+topic = 1
+subtopic = "Solvers"
+difficulty = 2
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "py"
+format = "ELF"
+kind = "Mission"
+tasks = ["Run the Z3 version, where you describe the check yourself.", "Run the angr version, which works the check out from the program alone.", "Make the password 12 characters and fix both scripts."]
+done_when = "You can say when each one is the better choice."
+hint = "In angr 10, <code>claripy</code> is imported from <code>angr</code>. Older tutorials import it on its own."
+snippet = "solvers"
+
+[[steps]]
+id = "t-windbg"
+title = "WinDbg: Windows from the inside"
+new = "Debug a whole Windows machine, not just one program."
+topic = 1
+subtopic = "Debuggers"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "winkern"
+format = "PE"
+kind = "Mission"
+lessons = ["kernel"]
+links = [["Microsoft's WinDbg page", "https://learn.microsoft.com/windows-hardware/drivers/debugger/"]]
+tasks = ["Open <code>lock.exe</code> in WinDbg first and repeat the breakpoint exercise.", "Before level 7, connect it to an x64 Windows VM and list the running processes with <code>!process 0 0</code>."]
+done_when = "You can break into the VM, look at a process and let it run again."
+
+[[steps]]
+id = "t-frida"
+title = "Frida: change a program while it runs"
+new = "Hook a function in a running program with a few lines of JavaScript."
+topic = 1
+subtopic = "Instrumentation"
+difficulty = 1
+priority = "practice"
+relevance = "core"
+feel = "Play"
+platform = "any"
+format = "ELF, PE, Mach-O"
+kind = "Mission"
+links = [["Open the Frida docs", "https://frida.re/docs/home/"]]
+tasks = ["Hook <code>check</code> in <code>lock</code> and print its argument and result.", "Then make it return 1 every time."]
+done_when = "The lock opens, and the file on disk never changed."

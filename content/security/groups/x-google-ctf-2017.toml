@@ -1,0 +1,364 @@
+id = "x-google-ctf-2017"
+kind = "contest"
+name = "Google CTF 2017"
+summary = "Every challenge from Google CTF 2017, straight from the organisers' public repository with source and, usually, a solution. Difficulty is estimated from the contest, not from each task."
+
+[[steps]]
+id = "xgoogle-ctf-2017-ascii-art"
+title = "ascii art"
+new = "Reversing task from Google CTF 2017. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/quals/2017-re-ascii-art"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-counting"
+title = "counting"
+new = "Reversing task from Google CTF 2017. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/quals/2017-re-counting"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-food"
+title = "food"
+new = "Reversing task from Google CTF 2017. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/quals/2017-re-food"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-johnny-boy"
+title = "johnny boy"
+new = "Reversing task from Google CTF 2017. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/quals/2017-re-johnny-boy"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-moon"
+title = "moon"
+new = "Reversing task from Google CTF 2017. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/quals/2017-re-moon"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-assignment"
+title = "assignment"
+new = "Exploitation task from Google CTF 2017. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/quals/2017-pwn-assignment"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-cfi"
+title = "cfi"
+new = "Exploitation task from Google CTF 2017. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/quals/2017-pwn-cfi"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-inst-prof"
+title = "inst prof"
+new = "Exploitation task from Google CTF 2017. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/quals/2017-pwn-inst-prof"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-primary"
+title = "primary"
+new = "Exploitation task from Google CTF 2017. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/quals/2017-pwn-primary"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-wars"
+title = "wars"
+new = "Exploitation task from Google CTF 2017. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/quals/2017-pwn-wars"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-wiki"
+title = "wiki"
+new = "Exploitation task from Google CTF 2017. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/quals/2017-pwn-wiki"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-backdoor"
+title = "backdoor"
+new = "Cryptography task from Google CTF 2017. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/quals/2017-crypto-backdoor"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-diffie"
+title = "diffie"
+new = "Cryptography task from Google CTF 2017. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/quals/2017-crypto-diffie"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-ff"
+title = "ff"
+new = "Cryptography task from Google CTF 2017. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/quals/2017-crypto-ff"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-rubik"
+title = "rubik"
+new = "Cryptography task from Google CTF 2017. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/quals/2017-crypto-rubik"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-selfhash"
+title = "selfhash"
+new = "Cryptography task from Google CTF 2017. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/quals/2017-crypto-selfhash"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-200"
+title = "200"
+new = "Web security task from Google CTF 2017. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/quals/2017-web-200"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-asm"
+title = "asm"
+new = "Web security task from Google CTF 2017. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/quals/2017-web-asm"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-b2p"
+title = "b2p"
+new = "Web security task from Google CTF 2017. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/quals/2017-web-b2p"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-geokittiesv2"
+title = "geokittiesv2"
+new = "Web security task from Google CTF 2017. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/quals/2017-web-geokittiesv2"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-anon2"
+title = "anon2"
+new = "Miscellaneous task from Google CTF 2017. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/quals/2017-misc-anon2"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-datastore"
+title = "datastore"
+new = "Miscellaneous task from Google CTF 2017. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/quals/2017-misc-datastore"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-gynvael"
+title = "gynvael"
+new = "Miscellaneous task from Google CTF 2017. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/quals/2017-misc-gynvael"]]
+
+[[steps]]
+id = "xgoogle-ctf-2017-mindreader"
+title = "mindreader"
+new = "Miscellaneous task from Google CTF 2017. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2017/quals/2017-misc-mindreader"]]

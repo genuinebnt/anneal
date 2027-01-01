@@ -1,0 +1,244 @@
+id = "x-def-con-quals-2024"
+kind = "contest"
+name = "DEF CON Quals 2024"
+summary = "One of the hardest contests there is. The repository gives no categories, so these are unsorted."
+
+[[steps]]
+id = "xdef-con-quals-2024-amib"
+title = "amib"
+new = "Unsorted task from DEF CON Quals 2024."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2024/tree/HEAD/amib"]]
+
+[[steps]]
+id = "xdef-con-quals-2024-chatgpt-wasi"
+title = "chatgpt_wasi"
+new = "Unsorted task from DEF CON Quals 2024."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2024/tree/HEAD/chatgpt_wasi"]]
+
+[[steps]]
+id = "xdef-con-quals-2024-deenzone"
+title = "deenzone"
+new = "Unsorted task from DEF CON Quals 2024."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2024/tree/HEAD/deenzone"]]
+
+[[steps]]
+id = "xdef-con-quals-2024-dotcom-airbag"
+title = "dotcom-airbag"
+new = "Unsorted task from DEF CON Quals 2024."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2024/tree/HEAD/dotcom-airbag"]]
+
+[[steps]]
+id = "xdef-con-quals-2024-gilroy"
+title = "gilroy"
+new = "Unsorted task from DEF CON Quals 2024."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2024/tree/HEAD/gilroy"]]
+
+[[steps]]
+id = "xdef-con-quals-2024-hikarrro"
+title = "hikarrro"
+new = "Unsorted task from DEF CON Quals 2024."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2024/tree/HEAD/hikarrro"]]
+
+[[steps]]
+id = "xdef-con-quals-2024-libprce3"
+title = "libprce3"
+new = "Unsorted task from DEF CON Quals 2024."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2024/tree/HEAD/libprce3"]]
+
+[[steps]]
+id = "xdef-con-quals-2024-ligma"
+title = "ligma"
+new = "Unsorted task from DEF CON Quals 2024."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2024/tree/HEAD/ligma"]]
+
+[[steps]]
+id = "xdef-con-quals-2024-nirai"
+title = "nirai"
+new = "Unsorted task from DEF CON Quals 2024."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2024/tree/HEAD/nirai"]]
+
+[[steps]]
+id = "xdef-con-quals-2024-nloads"
+title = "nloads"
+new = "Unsorted task from DEF CON Quals 2024."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2024/tree/HEAD/nloads"]]
+
+[[steps]]
+id = "xdef-con-quals-2024-npc-ua"
+title = "npc-ua"
+new = "Unsorted task from DEF CON Quals 2024."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2024/tree/HEAD/npc-ua"]]
+
+[[steps]]
+id = "xdef-con-quals-2024-pass-it-on"
+title = "pass-it-on"
+new = "Unsorted task from DEF CON Quals 2024."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2024/tree/HEAD/pass-it-on"]]
+
+[[steps]]
+id = "xdef-con-quals-2024-saferrrust"
+title = "saferrrust"
+new = "Unsorted task from DEF CON Quals 2024."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2024/tree/HEAD/saferrrust"]]
+
+[[steps]]
+id = "xdef-con-quals-2024-suscall"
+title = "suscall"
+new = "Unsorted task from DEF CON Quals 2024."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2024/tree/HEAD/suscall"]]
+
+[[steps]]
+id = "xdef-con-quals-2024-walker"
+title = "walker"
+new = "Unsorted task from DEF CON Quals 2024."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2024/tree/HEAD/walker"]]
+
+[[steps]]
+id = "xdef-con-quals-2024-task-1f30c"
+title = "🌌"
+new = "Unsorted task from DEF CON Quals 2024."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2024/tree/HEAD/%F0%9F%8C%8C"]]

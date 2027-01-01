@@ -1,0 +1,264 @@
+id = "lib-cm"
+kind = "library"
+name = "crackmes and keygenmes"
+summary = "Extra crackmes and keygenmes on every format. Dip in any time the main path feels slow. crackmes.one zips use the password crackmes.one."
+
+[[steps]]
+id = "cm-nox1"
+title = "Nox's Crackme0x01 (series of five)"
+new = "Keep going through Nox's five Mac crackmes."
+topic = 2
+subtopic = "Crackme"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "macho"
+format = "Mach-O"
+kind = "Crackme"
+links = [["Open on crackmes.one", "https://crackmes.one/crackme/653d87f30f4238b24302b0d4"]]
+password = "crackmes.one"
+done_when = "Solved without a writeup."
+
+[[steps]]
+id = "cm-scifi"
+title = "scifi's easy_one"
+new = "A short Mac crackme rated 1.3."
+topic = 2
+subtopic = "Crackme"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "macho"
+format = "Mach-O"
+kind = "Crackme"
+links = [["Open on crackmes.one", "https://crackmes.one/crackme/5d443bb533c5d444ad3018b3"]]
+password = "crackmes.one"
+done_when = "Solved without a writeup."
+
+[[steps]]
+id = "cm-mrmtg"
+title = "mrmtg's Pass verification"
+new = "A harder Mac password check, rated 3.0."
+topic = 2
+subtopic = "Crackme"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "macho"
+format = "Mach-O"
+kind = "Crackme"
+links = [["Open on crackmes.one", "https://crackmes.one/crackme/5ef3ba9e33c5d4285070938b"]]
+password = "crackmes.one"
+done_when = "Solved without a writeup."
+
+[[steps]]
+id = "cm-swift"
+title = "nikolas03's Swift Simple crackme"
+new = "Swift on the Mac. It may not run on newer macOS, so read it statically if needed."
+topic = 2
+subtopic = "Crackme"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "macho"
+format = "Mach-O"
+kind = "Crackme"
+links = [["Open on crackmes.one", "https://crackmes.one/crackme/603ea0cb33c5d42c3d016cbd"]]
+password = "crackmes.one"
+done_when = "Solved without a writeup."
+
+[[steps]]
+id = "cm-dosx"
+title = "DosX's VB6 Crackme"
+new = "A packed VB6 crackme rated 4.5 with top quality marks."
+topic = 2
+subtopic = "Crackme"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "winold"
+format = "PE"
+kind = "Crackme"
+links = [["Open on crackmes.one", "https://crackmes.one/crackme/6442408433c5d43938912a8b"]]
+password = "crackmes.one"
+done_when = "Solved without a writeup."
+
+[[steps]]
+id = "rm-elfx64kg"
+title = "Root-Me: ELF x64 - Basic KeygenMe"
+new = "A Linux keygenme with no hints."
+topic = 2
+subtopic = "Keygen"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "Keygenme"
+links = [["Open Root-Me Cracking", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Your generator or patch works on a fresh run."
+
+[[steps]]
+id = "rm-elfkg2"
+title = "Root-Me: ELF x64 - KeyGenMe"
+new = "The harder sequel."
+topic = 9
+subtopic = "Game"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "Game"
+links = [["Open Root-Me Cracking", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Your generator or patch works on a fresh run."
+
+[[steps]]
+id = "rm-pe32kg"
+title = "Root-Me: PE32+ - KeygenMe"
+new = "A 64-bit Windows keygenme worth 85 points."
+topic = 2
+subtopic = "Keygen"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Keygenme"
+links = [["Open Root-Me Cracking", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Your generator or patch works on a fresh run."
+
+[[steps]]
+id = "rm-dnkg"
+title = "Root-Me: PE DotNet - KeygenMe"
+new = ".NET keygen, readable once decompiled."
+topic = 2
+subtopic = "Keygen"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Keygenme"
+links = [["Open Root-Me Cracking", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Your generator or patch works on a fresh run."
+
+[[steps]]
+id = "rm-machokg"
+title = "Root-Me: MachO x64 - keygenme or not"
+new = "Root-Me's Mac keygenme."
+topic = 2
+subtopic = "Keygen"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "macho"
+format = "Mach-O"
+kind = "Keygenme"
+links = [["Open Root-Me Cracking", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Your generator or patch works on a fresh run."
+
+[[steps]]
+id = "rm-godot1"
+title = "Root-Me: Godot series (all four)"
+new = "Four game-engine challenges that get harder one by one."
+topic = 9
+subtopic = "Game"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "Game"
+links = [["Open Root-Me Cracking", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Your generator or patch works on a fresh run."
+
+[[steps]]
+id = "rm-unity3"
+title = "Root-Me: Unity series (all three)"
+new = "Mono, save files and IL2CPP in turn."
+topic = 9
+subtopic = "Game"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+format = "PE"
+kind = "Game"
+links = [["Open Root-Me Cracking", "https://www.root-me.org/en/Challenges/Cracking/"]]
+done_when = "Your generator or patch works on a fresh run."
+
+[[steps]]
+id = "cm-tuts"
+title = "Tuts4you: one KeygenMe and one UnPackMe a week"
+new = "The oldest crackme community is still active. Pick by the tags you are learning."
+topic = 2
+subtopic = "Crackme"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Play"
+platform = "win"
+format = "PE"
+kind = "Crackme"
+links = [["Open Tuts4you", "https://forum.tuts4you.com"]]
+done_when = "Post a short solution in the thread once it is accepted there."
+
+[[steps]]
+id = "cm-rerange"
+title = "ReRange: anti-analysis range"
+new = "A free range of beginner to intermediate anti-analysis targets."
+topic = 4
+subtopic = "Protection"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+links = [["Open ReRange", "https://rerange.org/"]]
+done_when = "One target from each of its sections."
+
+[[steps]]
+id = "cm-tigress"
+title = "Tigress VM-0 to VM-6"
+new = "Seven programs protected by a research obfuscator, each harder than the last."
+topic = 4
+subtopic = "Virtual machine"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "Crackme"
+links = [["Open the challenges", "https://github.com/JonathanSalwan/Tigress_protection"]]
+done_when = "VM-0 to VM-2 solved. The rest are research-level."
+
+[[steps]]
+id = "cm-cmctf"
+title = "crackmes.one CTF 2026: all twelve"
+new = "Finish the set you sampled in level 8."
+topic = 2
+subtopic = "Crackme"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+format = "PE, ELF"
+kind = "CTF"
+links = [["Get the challenges", "https://github.com/crackmesone/ctf-2026-challenges-public"]]
+done_when = "All twelve."

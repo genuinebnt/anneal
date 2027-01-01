@@ -1,0 +1,289 @@
+id = "x-def-con-quals-2023"
+kind = "contest"
+name = "DEF CON Quals 2023"
+summary = "One of the hardest contests there is. The repository gives no categories, so these are unsorted."
+
+[[steps]]
+id = "xdef-con-quals-2023-3guard"
+title = "3guard"
+new = "Unsorted task from DEF CON Quals 2023."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2023/tree/HEAD/3guard"]]
+
+[[steps]]
+id = "xdef-con-quals-2023-artifact-bunker"
+title = "artifact-bunker"
+new = "Unsorted task from DEF CON Quals 2023."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2023/tree/HEAD/artifact-bunker"]]
+
+[[steps]]
+id = "xdef-con-quals-2023-blackbox"
+title = "blackbox"
+new = "Unsorted task from DEF CON Quals 2023."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2023/tree/HEAD/blackbox"]]
+
+[[steps]]
+id = "xdef-con-quals-2023-brinebid"
+title = "brinebid"
+new = "Unsorted task from DEF CON Quals 2023."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2023/tree/HEAD/brinebid"]]
+
+[[steps]]
+id = "xdef-con-quals-2023-chattge"
+title = "chattge"
+new = "Unsorted task from DEF CON Quals 2023."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2023/tree/HEAD/chattge"]]
+
+[[steps]]
+id = "xdef-con-quals-2023-crackme-tscript-dso"
+title = "crackme.tscript.dso"
+new = "Unsorted task from DEF CON Quals 2023."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2023/tree/HEAD/crackme.tscript.dso"]]
+
+[[steps]]
+id = "xdef-con-quals-2023-ifuckup"
+title = "ifuckup"
+new = "Unsorted task from DEF CON Quals 2023."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2023/tree/HEAD/ifuckup"]]
+
+[[steps]]
+id = "xdef-con-quals-2023-kkkkklik"
+title = "kkkkklik"
+new = "Unsorted task from DEF CON Quals 2023."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2023/tree/HEAD/kkkkklik"]]
+
+[[steps]]
+id = "xdef-con-quals-2023-nlinks"
+title = "nlinks"
+new = "Unsorted task from DEF CON Quals 2023."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2023/tree/HEAD/nlinks"]]
+
+[[steps]]
+id = "xdef-con-quals-2023-omgzip"
+title = "omgzip"
+new = "Unsorted task from DEF CON Quals 2023."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2023/tree/HEAD/omgzip"]]
+
+[[steps]]
+id = "xdef-con-quals-2023-opacity"
+title = "opacity"
+new = "Unsorted task from DEF CON Quals 2023."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2023/tree/HEAD/opacity"]]
+
+[[steps]]
+id = "xdef-con-quals-2023-open-house"
+title = "open-house"
+new = "Unsorted task from DEF CON Quals 2023."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2023/tree/HEAD/open-house"]]
+
+[[steps]]
+id = "xdef-con-quals-2023-pawan-gupta"
+title = "pawan_gupta"
+new = "Unsorted task from DEF CON Quals 2023."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2023/tree/HEAD/pawan_gupta"]]
+
+[[steps]]
+id = "xdef-con-quals-2023-perria"
+title = "perria"
+new = "Unsorted task from DEF CON Quals 2023."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2023/tree/HEAD/perria"]]
+
+[[steps]]
+id = "xdef-con-quals-2023-rawwater"
+title = "rawwater"
+new = "Unsorted task from DEF CON Quals 2023."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2023/tree/HEAD/rawwater"]]
+
+[[steps]]
+id = "xdef-con-quals-2023-rest-and-attest"
+title = "rest-and-attest"
+new = "Unsorted task from DEF CON Quals 2023."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2023/tree/HEAD/rest-and-attest"]]
+
+[[steps]]
+id = "xdef-con-quals-2023-seedling"
+title = "seedling"
+new = "Unsorted task from DEF CON Quals 2023."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2023/tree/HEAD/seedling"]]
+
+[[steps]]
+id = "xdef-con-quals-2023-wifi"
+title = "wifi"
+new = "Unsorted task from DEF CON Quals 2023."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2023/tree/HEAD/wifi"]]
+
+[[steps]]
+id = "xdef-con-quals-2023-ziggypop"
+title = "ziggypop"
+new = "Unsorted task from DEF CON Quals 2023."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/quals-2023/tree/HEAD/ziggypop"]]

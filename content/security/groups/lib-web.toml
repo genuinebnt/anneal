@@ -1,0 +1,114 @@
+id = "lib-web"
+kind = "library"
+name = "web and crypto sets"
+summary = "More practice for the web and crypto tracks."
+
+[[steps]]
+id = "wb-ps-all"
+title = "PortSwigger: every Apprentice lab"
+new = "One pass through all 32 topics at the easy level."
+topic = 12
+subtopic = "Web"
+difficulty = 2
+priority = "practice"
+relevance = "separate"
+feel = "Easy"
+platform = "web"
+kind = "Lab"
+links = [["Open", "https://portswigger.net/web-security/all-labs"]]
+done_when = "Finish the set, or stop when it stops teaching you."
+gap = "The labs are not listed one by one here."
+
+[[steps]]
+id = "wb-ps-prac"
+title = "PortSwigger: every Practitioner lab"
+new = "The main body of the Academy."
+topic = 12
+subtopic = "Web"
+difficulty = 3
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "web"
+kind = "Lab"
+links = [["Open", "https://portswigger.net/web-security/all-labs"]]
+done_when = "Finish the set, or stop when it stops teaching you."
+gap = "The labs are not listed one by one here."
+
+[[steps]]
+id = "wb-ps-exp"
+title = "PortSwigger: Expert labs"
+new = "The hardest labs, including request smuggling and cache poisoning."
+topic = 12
+subtopic = "Web"
+difficulty = 4
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "web"
+kind = "Lab"
+links = [["Open", "https://portswigger.net/web-security/all-labs"]]
+done_when = "Finish the set, or stop when it stops teaching you."
+gap = "The labs are not listed one by one here."
+
+[[steps]]
+id = "wb-llm"
+title = "PortSwigger: web LLM attacks and MCP servers"
+new = "The newest Academy topics."
+topic = 12
+subtopic = "Web"
+difficulty = 3
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "web"
+kind = "Lab"
+links = [["Open", "https://portswigger.net/web-security/llm-attacks"]]
+done_when = "Finish the set, or stop when it stops teaching you."
+
+[[steps]]
+id = "kr-ch-all"
+title = "CryptoHack: every category"
+new = "RSA, elliptic curves, lattices, isogenies, zero-knowledge and the CTF archive."
+topic = 5
+subtopic = "Crypto"
+difficulty = 4
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+kind = "Lab"
+links = [["Open", "https://cryptohack.org/challenges"]]
+done_when = "Finish the set, or stop when it stops teaching you."
+gap = "The challenges are not listed one by one here."
+
+[[steps]]
+id = "kr-pals"
+title = "Cryptopals: sets 1 to 8"
+new = "The classic crypto-breaking exercises."
+topic = 5
+subtopic = "Crypto"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "py"
+kind = "Lab"
+links = [["Open", "https://cryptopals.com"]]
+done_when = "Finish the set, or stop when it stops teaching you."
+gap = "The challenges are not listed one by one here."
+
+[[steps]]
+id = "kr-deadpool"
+title = "Deadpool: all five white-box tutorials"
+new = "White-box crypto attacks end to end."
+topic = 5
+subtopic = "Crypto"
+difficulty = 4
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+kind = "Lab"
+links = [["Open", "https://github.com/SideChannelMarvels/Deadpool/wiki/"]]
+done_when = "Finish the set, or stop when it stops teaching you."

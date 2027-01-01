@@ -1,0 +1,190 @@
+id = "L3"
+kind = "level"
+number = 3
+name = "Shapes in memory"
+summary = "Structs, objects and ARM. You learn to see data structures, and you take control of a return address."
+read = "OST2 Architecture 1002 (ARM) and Reverse Engineering 3011 (C++). <a href=\"https://github.com/RPISEC/MBE\">RPISEC MBE</a> slides on shellcode. Practical Reverse Engineering, chapters 1 and 2. Corelan's <a href=\"https://www.corelan.be/index.php/2026/04/02/exploit-writing-tutorial-part-1-the-video/\">Part 1 video</a>."
+extra = "picoCTF \"ARMssembly 2\" and \"4\", scifi's easy_one (Mach-O), pwnable.kr \"leg\""
+
+[[steps]]
+id = "pwnarm"
+title = "pwn.college Intro to ARM, every challenge"
+new = "The same ideas on a second processor."
+topic = 0
+subtopic = "Assembly"
+difficulty = 1
+priority = "must"
+relevance = "core"
+feel = "Easy"
+platform = "web"
+format = "ELF"
+kind = "Course"
+links = [["Open pwn.college", "https://pwn.college/dojos"]]
+tasks = ["Do every challenge in order, and write down the x64 twin of each instruction."]
+done_when = "You have a one-page x64 to ARM64 table in your own words."
+gap = "The challenges are not listed one by one here."
+
+[[steps]]
+id = "threechips"
+title = "C09 Same code, three chips"
+new = "Recognise one program across x86, x64 and ARM64."
+topic = 0
+subtopic = "Assembly"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "multi"
+format = "ELF"
+kind = "Lab"
+own = true
+builds = "A, B, C"
+tasks = ["Match the functions of three binaries built from the same source."]
+done_when = "Every function is matched, including on the stripped set."
+alternative = "Build <code>lock.c</code> with <code>aarch64-linux-gnu-gcc</code> and <code>gcc -m32</code>, and compare <code>check</code> in Ghidra."
+
+[[steps]]
+id = "godot0"
+title = "Root-Me: Godot - 0 protection"
+new = "A game engine ships its scripts with the game."
+topic = 9
+subtopic = "Game"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Play"
+platform = "any"
+kind = "Game"
+links = [["Open Root-Me Cracking", "https://www.root-me.org/en/Challenges/Cracking/"]]
+tasks = ["Work out which engine made the game before you open a disassembler."]
+done_when = "You found the answer in the game's own data."
+
+[[steps]]
+id = "roster"
+title = "C10 Roster"
+new = "Rebuild structs and linked lists from offsets."
+topic = 0
+subtopic = "Structures"
+difficulty = 2
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "Lab"
+own = true
+builds = "B, C"
+lessons = ["asm", "memory"]
+tasks = ["Define the structs in Ghidra until the decompiled code reads like C.", "Edit a saved team file by hand in a hex editor."]
+done_when = "The program loads your edited file without complaint."
+alternative = "Redo Bomb Lab phase 6 and define its list node as a struct in Ghidra."
+
+[[steps]]
+id = "phx345"
+title = "Phoenix: Stack Three, Four and Five"
+new = "Overwrite a return address, then run your own code."
+topic = 6
+subtopic = "Exploitation"
+difficulty = 3
+priority = "must"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "Wargame"
+lessons = ["bugs", "defences", "lectures"]
+links = [["Get the Phoenix VM", "https://exploit.education/downloads"]]
+tasks = ["Redirect to a function that is never called, then to your own shellcode."]
+done_when = "Stack Five gives you a shell from a script, not by hand."
+
+[[steps]]
+id = "rm-cpp"
+title = "Root-Me: ELF C++ - 0 protection"
+new = "Read mangled names and `std::string`."
+topic = 2
+subtopic = "Crackme"
+difficulty = 1
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "lin32"
+format = "ELF"
+kind = "Crackme"
+lessons = ["classes"]
+links = [["Open Root-Me Cracking", "https://www.root-me.org/en/Challenges/Cracking/"]]
+tasks = ["Demangle the names first, then follow the string that gets built."]
+done_when = "You can recognise a <code>std::string</code> in memory."
+
+[[steps]]
+id = "zoo"
+title = "C11 Zoo"
+new = "Virtual tables, and how C++ calls a method it can't name in advance."
+topic = 0
+subtopic = "Structures"
+difficulty = 2
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "multi"
+format = "ELF"
+kind = "Lab"
+own = true
+builds = "A, B, C"
+lessons = ["asm", "classes"]
+tasks = ["Draw the class tree from the virtual tables.", "Find the animal that is never created."]
+done_when = "Your tree matches, including on ARM64."
+alternative = "RPISEC MBE's C++ lab, from the <a href=\"https://github.com/RPISEC/MBE\">course repository</a>."
+
+[[steps]]
+id = "swiftmac"
+title = "Build and break a Swift crackme"
+new = "Native Mac code on your own chip, including re-signing after a patch."
+topic = 2
+subtopic = "Crackme"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Play"
+platform = "macho"
+format = "Mach-O"
+kind = "Crackme"
+lessons = ["setup-mac"]
+links = [["Follow the tutorial", "https://clive819.github.io/posts/reverse-engineering-macos-app-101/"]]
+tasks = ["Compile the small app yourself, then attack it with LLDB and <code>otool</code>.", "Patch it and sign it again."]
+done_when = "The patched app runs on your Mac."
+
+[[steps]]
+id = "rm-arm"
+title = "Root-Me: ELF ARM - Basic Crackme"
+new = "32-bit ARM, conditional instructions included."
+topic = 2
+subtopic = "Crackme"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "arm32"
+format = "ELF"
+kind = "Crackme"
+links = [["Open Root-Me Cracking", "https://www.root-me.org/en/Challenges/Cracking/"]]
+tasks = ["Read it in Ghidra first, then run it under <code>qemu-arm</code>."]
+done_when = "You solved it and traced it live once."
+
+[[steps]]
+id = "vault"
+title = "C12 Vault door"
+new = "A C++ keygenme with no x64 version to fall back on."
+topic = 2
+subtopic = "Keygen"
+difficulty = 3
+priority = "must"
+relevance = "core"
+feel = "Stretch"
+platform = "arm64"
+format = "ELF"
+kind = "Keygenme"
+own = true
+builds = "C"
+tasks = ["Reverse the lock on ARM64 and write a generator."]
+done_when = "Your generator passes 100 random names."
+alternative = "picoCTF \"ARMssembly 4\" (2021), then any ARM64 crackme on <a href=\"https://crackmes.one\">crackmes.one</a>."

@@ -1,0 +1,362 @@
+id = "games"
+kind = "track"
+name = "Game hacking and anti-cheat"
+summary = "Memory, engines, network traffic and then the programs that watch for all of it. Starts after level 2. Everything here is offline, on your own server or on games built for practice."
+
+[[steps]]
+id = "g-ce"
+title = "Cheat Engine's built-in tutorial"
+new = "Scan for values and follow pointers."
+topic = 9
+subtopic = "Memory"
+difficulty = 2
+priority = "must"
+relevance = "core"
+feel = "Easy"
+platform = "win"
+format = "PE"
+kind = "Game"
+lessons = ["memory"]
+links = [["Get Cheat Engine", "https://www.cheatengine.org"]]
+tasks = ["Finish every step, and redo the pointer steps without notes."]
+done_when = "You can explain why an address changes when you restart."
+hint = "Read each installer screen. The official installer has offered extra software in the past."
+gap = "Guided Hacking's first two books were read as outlines. Their other books and courses are missing here."
+
+[[steps]]
+id = "g-assault"
+title = "AssaultCube, with OffSec's walkthrough"
+new = "The same skill in a real 3D game."
+topic = 9
+subtopic = "Memory"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Play"
+platform = "win"
+format = "PE"
+kind = "Game"
+lessons = ["classes"]
+links = [["Open the walkthrough", "https://www.offsec.com/offsec/game-hacking-intro/"]]
+tasks = ["Play offline against bots.", "Find health and ammunition, then the player structure around them."]
+done_when = "You have a labelled structure of the player with at least six fields."
+
+[[steps]]
+id = "g-guest"
+title = "C38 Guest code"
+new = "Run your own code inside a game."
+topic = 9
+subtopic = "Memory"
+difficulty = 3
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE, ELF"
+kind = "Game"
+own = true
+builds = "A, C"
+tasks = ["Load a library into our small practice game and call one of its own functions."]
+done_when = "Your library prints the player's position every second."
+alternative = "Do the same with AssaultCube, offline."
+
+[[steps]]
+id = "g-packet"
+title = "C37 Packet post"
+new = "Read and change a game's network traffic."
+topic = 10
+subtopic = "Network"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "PE, ELF"
+kind = "Game"
+own = true
+builds = "A, C"
+lessons = ["protocols"]
+tasks = ["Put a proxy between the game and its server and decode the messages.", "Find the one check the server forgot."]
+done_when = "Your proxy names every message type."
+alternative = "<a ref=\"g-pwn3\">g-pwn3</a> starts the same way, but on a larger game."
+
+[[steps]]
+id = "g-pwn3"
+title = "Pwn Adventure 3, on your own server"
+new = "Memory, C++ and networking in one big, silly game made to be hacked."
+topic = 10
+subtopic = "Network"
+difficulty = 2
+priority = "optional"
+relevance = "support"
+feel = "Play"
+platform = "win"
+format = "PE"
+kind = "Game"
+links = [["Private server", "https://github.com/beaujeant/PwnAdventure3Servers-docker"]]
+tasks = ["Get the server running first. I couldn't confirm that the game client can still be downloaded.", "Watch LiveOverflow's series after each thing you solve, not before."]
+done_when = "You solved three quests in a way the designers would enjoy."
+
+[[steps]]
+id = "g-mono"
+title = "Root-Me: Unity - Mono - Basic Game Hacking"
+new = "Change C# game logic directly."
+topic = 9
+subtopic = "Engines"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+format = "PE"
+kind = "Game"
+links = [["Open Root-Me Cracking", "https://www.root-me.org/en/Challenges/Cracking/"]]
+tasks = ["Open the game's <code>Assembly-CSharp.dll</code> in dnSpy or ILSpy."]
+done_when = "The game runs with your change."
+
+[[steps]]
+id = "g-aimbot"
+title = "Flare-On 10: Aimbot"
+new = "Reverse a cheat itself, and find out what else it does."
+topic = 9
+subtopic = "Engines"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "mal"
+format = "PE"
+kind = "CTF"
+lessons = ["anticheat"]
+links = [["Get the 2023 set from Flare-On", "https://flare-on.com"]]
+password = "flare"
+tasks = ["Treat it as malware, because cheats often are."]
+done_when = "You can list everything it does besides aiming."
+
+[[steps]]
+id = "g-referee"
+title = "C39 Referee"
+new = "Five checks a small anti-cheat makes."
+topic = 9
+subtopic = "Anti-cheat"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Play"
+platform = "win"
+format = "PE"
+kind = "Lab"
+own = true
+builds = "A, C"
+lessons = ["anticheat", "apis"]
+tasks = ["Write down what each check catches and what it misses."]
+done_when = "Your table is right for all five."
+alternative = "The next step, which is a real open-source one."
+
+[[steps]]
+id = "g-uac"
+title = "Read and build UltimateAntiCheat"
+new = "How a user-mode anti-cheat is put together, in C++ you can read."
+topic = 9
+subtopic = "Anti-cheat"
+difficulty = 3
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Reading"
+lessons = ["anticheat"]
+links = [["Open the project", "https://github.com/AlSch092/UltimateAntiCheat"]]
+tasks = ["Build it, attach it to your own test program and trigger three detections on purpose."]
+done_when = "You can point to the code behind each detection."
+
+[[steps]]
+id = "g-howkernel"
+title = "Read: How Kernel Anti-Cheats Work"
+new = "Why anti-cheats moved into the kernel, and what they look at there."
+topic = 9
+subtopic = "Anti-cheat"
+difficulty = 2
+priority = "must"
+relevance = "core"
+feel = "Easy"
+platform = "read"
+format = "PE"
+kind = "Reading"
+lessons = ["anticheat"]
+links = [["Read the 2026 article", "https://s4dbrd.github.io/posts/how-kernel-anti-cheats-work/"]]
+tasks = ["Draw one diagram with the game, the driver and the server."]
+done_when = "You can explain the diagram to a player who has never programmed."
+
+[[steps]]
+id = "g-club"
+title = "secret.club: read three anti-cheat posts"
+new = "How researchers took commercial anti-cheats apart and wrote it up."
+topic = 9
+subtopic = "Anti-cheat"
+difficulty = 2
+priority = "optional"
+relevance = "core"
+feel = "Play"
+platform = "read"
+format = "PE"
+kind = "Reading"
+links = [["How anti-cheats detect system emulation", "https://secret.club/2020/04/13/how-anti-cheats-detect-system-emulation.html"], ["How Escape from Tarkov ensures game integrity", "https://secret.club/2020/04/16/mono-integrity.html"], ["All posts by topic", "https://secret.club/tags"]]
+tasks = ["For each post, write down the question, the method and the evidence.", "Most of these posts are from 2019 and 2020. Say what has probably changed since then."]
+done_when = "You have three short summaries you would trust in a year."
+
+[[steps]]
+id = "g-obcb"
+title = "kernel-process-protect"
+new = "The Windows feature that lets a driver guard another program's memory."
+topic = 9
+subtopic = "Anti-cheat"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "winkern"
+format = "PE"
+kind = "Lab"
+lessons = ["kernel"]
+links = [["Open the project", "https://github.com/s4dbrd/kernel-process-protect"]]
+tasks = ["Load it in an x64 Windows VM and try to open the guarded program from another one."]
+done_when = "You can show the access rights being removed in WinDbg."
+
+[[steps]]
+id = "g-watch"
+title = "C40 Watchtower"
+new = "See how a driver watches a game, and what it can't see."
+topic = 9
+subtopic = "Anti-cheat"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "winkern"
+format = "PE"
+kind = "Lab"
+own = true
+builds = "A, C"
+tasks = ["Study a toy monitor for our practice game.", "Add one new detection to it, in the supplied VM only."]
+done_when = "Your detection fires on the cheat from <a ref=\"g-guest\">g-guest</a> and never on normal play."
+alternative = "Add a detection to <a ref=\"g-uac\">g-uac</a> instead."
+
+[[steps]]
+id = "g-bots"
+title = "Tell the bots from the people, from their clicks"
+new = "Build the server-side half of an anti-cheat: catch cheats from behaviour alone."
+topic = 9
+subtopic = "Anti-cheat"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "Lab"
+with = "This uses the statistics idea behind <a ref=\"gm-runescape\">gm-runescape</a>, on data you can see."
+lessons = ["anticheat"]
+tasks = ["Run <code>python3 botornot.py make</code>. It writes 400 clicks each for twelve players, five of them bots.", "Work out a test for each kind: timing that is too even, aim that is too tidy, and a pattern that repeats.", "Check your answer with <code>python3 botornot.py check p03 p07</code>, and tune it until you catch all five and accuse nobody."]
+done_when = "Five of five found, nobody wrongly accused. It took me a test on three signals."
+
+[[steps]]
+id = "g-compare"
+title = "Compare two real anti-cheats on one page"
+new = "Read research and judge the evidence."
+topic = 9
+subtopic = "Anti-cheat"
+difficulty = 2
+priority = "optional"
+relevance = "core"
+feel = "Easy"
+platform = "read"
+kind = "Writing"
+links = [["Anti-Cheat Observatory", "https://anti-cheat-observatory.github.io/"], ["If It Looks Like a Rootkit (2024 paper)", "https://arxiv.org/pdf/2408.00500"]]
+tasks = ["Choose two, and compare what they collect, when they load and what players give up."]
+done_when = "Every claim on your page has a source."
+
+[[steps]]
+id = "g-apis"
+title = "Watch the Windows calls a memory tool makes"
+new = "See the few Windows functions that every debugger, trainer and anti-cheat is built around."
+topic = 9
+subtopic = "Memory"
+difficulty = 2
+priority = "must"
+relevance = "core"
+feel = "Play"
+platform = "win"
+format = "PE"
+kind = "Lab"
+tasks = ["Install API Monitor from rohitab.com. Open Cheat Engine's tutorial program in Cheat Engine, and watch Cheat Engine with API Monitor.", "Write down the calls that open the process, list its modules and read its memory, in order.", "Match each call to the table in <a ref=\"#apis\">#lesson-apis</a>."]
+done_when = "You can explain what access each call asks Windows for, and what an observer would notice."
+
+[[steps]]
+id = "g-viewer"
+title = "Write a read-only viewer for your own program"
+new = "Turn an address you found by hand into a small C++ or Python program."
+topic = 9
+subtopic = "Memory"
+difficulty = 3
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "win"
+format = "PE"
+kind = "Lab"
+lessons = ["memory"]
+tasks = ["Write a tiny program of your own that holds a name and a score, and prints their addresses.", "Write a second program that opens the first one for reading only and shows the score.", "Restart the first program and fix what breaks. This is why module bases and pointer paths matter."]
+done_when = "Your viewer still works after a restart."
+hint = "If it reads rubbish, check that both programs are 32-bit or both are 64-bit."
+
+[[steps]]
+id = "g-ptr"
+title = "Read: how games hide their own pointers and strings"
+new = "The same simple ciphers from the crypto track, used inside games to slow you down."
+topic = 5
+subtopic = "Crypto"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "read"
+format = "PE"
+kind = "Reading"
+with = "<a ref=\"ch-xor\">ch-xor</a> and <a ref=\"constants\">constants</a>, which teach the same recognition skill."
+links = [["Guided Hacking: Reversing XOR String Encryption", "https://guidedhacking.com/threads/reversing-xor-string-encryption.20488/"], ["Guided Hacking: Pointer Encryption", "https://guidedhacking.com/threads/pointer-encryption-anticheat-obfuscation-method.20953/"]]
+done_when = "You can say what the program must still do with a hidden pointer before it can use it."
+
+[[steps]]
+id = "g-acsource"
+title = "Read a small kernel anti-cheat's source"
+new = "The kernel half of the picture, in code you can read."
+topic = 9
+subtopic = "Anti-cheat"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "read"
+format = "PE"
+kind = "Reading"
+lessons = ["anticheat"]
+links = [["Open donnaskiez/ac", "https://github.com/donnaskiez/ac"]]
+tasks = ["Pick three checks from its feature list. For each, find the code and name the kernel structure it reads.", "Compare them with <a ref=\"g-uac\">g-uac</a>, which does its work in user mode."]
+done_when = "You can say why each check needs the kernel."
+
+[[steps]]
+id = "g-note"
+title = "Publish one anti-cheat research note"
+new = "Everything on the route, used once, on a target you are allowed to study."
+topic = 9
+subtopic = "Anti-cheat"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win"
+format = "PE"
+kind = "Writing"
+tasks = ["Use your own toy monitor, UltimateAntiCheat or another open-source project as the target.", "Follow the pattern of the posts you read: one question, a method someone can repeat, evidence, and limits.", "Suggest one better detection and say what it would cost honest players."]
+done_when = "A friend can repeat your result from the note alone."

@@ -1,0 +1,192 @@
+id = "L1"
+kind = "level"
+number = 1
+name = "First contact"
+summary = "Get comfortable with one debugger and one decompiler, and see the same ideas as source, assembly and a stripped binary."
+read = "OST2 Architecture 1001 and Debuggers 1012 (GDB) and 1102 (Ghidra). <a href=\"https://www.beginners.re\">Reverse Engineering for Beginners</a>, opening chapters. LiveOverflow bin 0x06, on simple tools for reversing."
+extra = "<a href=\"https://crackmes.one\">crackmes.one</a> difficulty 1, OverTheWire Leviathan, picoCTF \"asm2\" to \"asm4\" (2019)"
+
+[[steps]]
+id = "hello"
+title = "C01 Hello, registers"
+new = "Match ten lines of C to the assembly a compiler made from them."
+topic = 0
+subtopic = "Assembly"
+difficulty = 1
+priority = "must"
+relevance = "core"
+feel = "Easy"
+platform = "lin64"
+format = "ELF"
+kind = "Reading"
+own = true
+builds = "A, B"
+tasks = ["Draw a line from each line of C to its instructions.", "Predict the registers after each call, then check yourself in GDB."]
+done_when = "Your predicted values match GDB for every call."
+alternative = "Compile <code>lock.c</code> from <a ref=\"t-hex\">t-hex</a> and do the same with its <code>check</code> function."
+
+[[steps]]
+id = "bandit"
+title = "OverTheWire Bandit, every level"
+new = "Move around a Linux shell and pull odd data out of files."
+topic = 1
+subtopic = "Tools"
+difficulty = 1
+priority = "optional"
+relevance = "support"
+feel = "Play"
+platform = "web"
+kind = "Wargame"
+lessons = ["setup-windows"]
+links = [["Open Bandit", "https://overthewire.org/wargames/"]]
+tasks = ["Log in over SSH and take every level in order. Reach level 10 before you go on to the next step, and finish the rest alongside levels 1 and 2.", "Keep a note of each command that was new to you."]
+done_when = "You finished every level without a walkthrough."
+hint = "Every level page names the commands worth reading about. Read those man pages first."
+gap = "The levels are not listed one by one here."
+
+[[steps]]
+id = "asm101"
+title = "pwn.college Computing 101, assembly modules"
+new = "Write assembly and system calls yourself, not just read them."
+topic = 0
+subtopic = "Assembly"
+difficulty = 1
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "web"
+format = "ELF"
+kind = "Course"
+links = [["Open pwn.college", "https://pwn.college/dojos"]]
+tasks = ["Work through the assembly modules in the browser.", "You already read assembly, so the early exercises will be quick. Do them all the same."]
+done_when = "You can write a small program that opens a file and prints it, with no C library."
+gap = "The exercises are not listed one by one here."
+
+[[steps]]
+id = "mirror"
+title = "C02 Mirror"
+new = "Recognise `if`, `for`, `while` and `switch` by shape."
+topic = 0
+subtopic = "Assembly"
+difficulty = 1
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "Lab"
+own = true
+builds = "A, B, C"
+lessons = ["asm"]
+tasks = ["Rewrite six small functions in C from their assembly.", "Run the checker, which compares behaviour and not wording."]
+done_when = "All six functions behave the same as the originals."
+alternative = "Take three functions from the first CMU Bomb Lab phases (<a ref=\"bomblab\">bomblab</a>) and write them back as C."
+
+[[steps]]
+id = "rm-elf0"
+title = "Root-Me: ELF x86 - 0 protection"
+new = "Find the secret a program compares your input with."
+topic = 2
+subtopic = "Crackme"
+difficulty = 1
+priority = "must"
+relevance = "core"
+feel = "Easy"
+platform = "lin32"
+format = "ELF"
+kind = "Crackme"
+lessons = ["asm", "defences", "method"]
+links = [["Open Root-Me Cracking", "https://www.root-me.org/en/Challenges/Cracking/"]]
+tasks = ["Look at the strings first, then find the comparison.", "Set a breakpoint on the comparison and read both sides."]
+done_when = "You can point to the exact instruction that decides right or wrong."
+
+[[steps]]
+id = "guess"
+title = "C03 Number guess"
+new = "Stop a running game and read its memory."
+topic = 9
+subtopic = "Game"
+difficulty = 1
+priority = "optional"
+relevance = "core"
+feel = "Play"
+platform = "lin64"
+format = "ELF"
+kind = "Game"
+own = true
+builds = "B, C"
+tasks = ["Break after the secret number is chosen, and read it.", "Win three rounds in a row on the stripped build."]
+done_when = "You win without changing the program."
+alternative = "Use <code>lock</code> from <a ref=\"t-gdb\">t-gdb</a> and read the eight target bytes out of memory."
+
+[[steps]]
+id = "crackme101"
+title = "crackme101, in order"
+new = "Decompile with Ghidra, then patch the check."
+topic = 1
+subtopic = "Tools"
+difficulty = 1
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "Crackme"
+links = [["Open crackme101", "https://github.com/maxpl0it/crackme101"]]
+tasks = ["Solve each one by reading it, then solve it again by patching one jump."]
+done_when = "You have a working key and a patched copy for each one."
+hint = "The repository has a walkthrough. Use it only after you have named the checking function."
+
+[[steps]]
+id = "nox0"
+title = "Nox's Crackme0x00"
+new = "Your first Mac binary, read with `otool` and LLDB."
+topic = 2
+subtopic = "Crackme"
+difficulty = 1
+priority = "must"
+relevance = "core"
+feel = "Play"
+platform = "macho"
+format = "Mach-O"
+kind = "Crackme"
+lessons = ["asm", "formats", "setup-mac"]
+links = [["Open on crackmes.one", "https://crackmes.one/crackme/653d87bb0f4238b24302b0cc"]]
+password = "crackmes.one"
+tasks = ["Run <code>file</code> and <code>otool -L</code> on it before opening it in Ghidra.", "Set a breakpoint in LLDB and watch the comparison."]
+done_when = "You solved it and can name three ways Mach-O differs from ELF."
+
+[[steps]]
+id = "newor"
+title = "Microcorruption: tutorial and New Orleans"
+new = "Debug a processor you have never seen (MSP430)."
+topic = 2
+subtopic = "Puzzle"
+difficulty = 1
+priority = "practice"
+relevance = "core"
+feel = "Play"
+platform = "web"
+kind = "CTF"
+links = [["Open Microcorruption", "https://microcorruption.com"]]
+tasks = ["Use only the in-browser debugger and its manual."]
+done_when = "The lock opens and you understood each instruction on the way."
+
+[[steps]]
+id = "fourdoors"
+title = "C04 Four doors"
+new = "Solve a check with no source and no symbols."
+topic = 2
+subtopic = "Crackme"
+difficulty = 2
+priority = "must"
+relevance = "core"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "Crackme"
+own = true
+builds = "A, B, C, D"
+tasks = ["Open four password doors, each built with less help than the last.", "Finish with the optimised, stripped door."]
+done_when = "All four doors open from one script."
+alternative = "Solve Nora Codes' intro crackmes or any two difficulty 1 ELF crackmes on <a href=\"https://crackmes.one\">crackmes.one</a>, then strip them yourself and solve them again."

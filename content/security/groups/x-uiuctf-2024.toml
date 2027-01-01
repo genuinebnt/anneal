@@ -1,0 +1,484 @@
+id = "x-uiuctf-2024"
+kind = "contest"
+name = "UIUCTF 2024"
+summary = "Every challenge from UIUCTF 2024, straight from the organisers' public repository with source and, usually, a solution. Difficulty is estimated from the contest, not from each task."
+
+[[steps]]
+id = "xuiuctf-2024-goose-chase"
+title = "goose chase"
+new = "Reversing task from UIUCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2024-Public/tree/main/challenges/rev/goose-chase"]]
+
+[[steps]]
+id = "xuiuctf-2024-lost-canary"
+title = "lost canary"
+new = "Reversing task from UIUCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2024-Public/tree/main/challenges/rev/lost-canary"]]
+
+[[steps]]
+id = "xuiuctf-2024-pwnymaps"
+title = "pwnymaps"
+new = "Reversing task from UIUCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2024-Public/tree/main/challenges/rev/pwnymaps"]]
+
+[[steps]]
+id = "xuiuctf-2024-summarize"
+title = "summarize"
+new = "Reversing task from UIUCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2024-Public/tree/main/challenges/rev/summarize"]]
+
+[[steps]]
+id = "xuiuctf-2024-timetravel"
+title = "timetravel"
+new = "Reversing task from UIUCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2024-Public/tree/main/challenges/rev/timetravel"]]
+
+[[steps]]
+id = "xuiuctf-2024-too-fancy"
+title = "too fancy"
+new = "Reversing task from UIUCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2024-Public/tree/main/challenges/rev/too-fancy"]]
+
+[[steps]]
+id = "xuiuctf-2024-wild-goose-chase"
+title = "wild goose chase"
+new = "Reversing task from UIUCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2024-Public/tree/main/challenges/rev/wild-goose-chase"]]
+
+[[steps]]
+id = "xuiuctf-2024-backup-power"
+title = "backup power"
+new = "Exploitation task from UIUCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2024-Public/tree/main/challenges/pwn/backup-power"]]
+
+[[steps]]
+id = "xuiuctf-2024-pwnymalloc"
+title = "pwnymalloc"
+new = "Exploitation task from UIUCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2024-Public/tree/main/challenges/pwn/pwnymalloc"]]
+
+[[steps]]
+id = "xuiuctf-2024-rusty-pointers"
+title = "rusty pointers"
+new = "Exploitation task from UIUCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2024-Public/tree/main/challenges/pwn/rusty-pointers"]]
+
+[[steps]]
+id = "xuiuctf-2024-syscalls"
+title = "syscalls"
+new = "Exploitation task from UIUCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2024-Public/tree/main/challenges/pwn/syscalls"]]
+
+[[steps]]
+id = "xuiuctf-2024-syscalls-2"
+title = "syscalls 2"
+new = "Exploitation task from UIUCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2024-Public/tree/main/challenges/pwn/syscalls-2"]]
+
+[[steps]]
+id = "xuiuctf-2024-determined"
+title = "determined"
+new = "Cryptography task from UIUCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2024-Public/tree/main/challenges/crypto/determined"]]
+
+[[steps]]
+id = "xuiuctf-2024-groups"
+title = "groups"
+new = "Cryptography task from UIUCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2024-Public/tree/main/challenges/crypto/groups"]]
+
+[[steps]]
+id = "xuiuctf-2024-key-in-a-haystack"
+title = "key in a haystack"
+new = "Cryptography task from UIUCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2024-Public/tree/main/challenges/crypto/key-in-a-haystack"]]
+
+[[steps]]
+id = "xuiuctf-2024-marked"
+title = "marked"
+new = "Cryptography task from UIUCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2024-Public/tree/main/challenges/crypto/marked"]]
+
+[[steps]]
+id = "xuiuctf-2024-naptime"
+title = "naptime"
+new = "Cryptography task from UIUCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2024-Public/tree/main/challenges/crypto/naptime"]]
+
+[[steps]]
+id = "xuiuctf-2024-snore-signatures"
+title = "snore signatures"
+new = "Cryptography task from UIUCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2024-Public/tree/main/challenges/crypto/snore-signatures"]]
+
+[[steps]]
+id = "xuiuctf-2024-without-a-trace"
+title = "without a trace"
+new = "Cryptography task from UIUCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2024-Public/tree/main/challenges/crypto/without-a-trace"]]
+
+[[steps]]
+id = "xuiuctf-2024-fare-evasion"
+title = "fare evasion"
+new = "Web security task from UIUCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2024-Public/tree/main/challenges/web/fare-evasion"]]
+
+[[steps]]
+id = "xuiuctf-2024-log-action"
+title = "log action"
+new = "Web security task from UIUCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2024-Public/tree/main/challenges/web/log-action"]]
+
+[[steps]]
+id = "xuiuctf-2024-pwnypass"
+title = "pwnypass"
+new = "Web security task from UIUCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2024-Public/tree/main/challenges/web/pwnypass"]]
+
+[[steps]]
+id = "xuiuctf-2024-pwnypass-2"
+title = "pwnypass 2"
+new = "Web security task from UIUCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2024-Public/tree/main/challenges/web/pwnypass-2"]]
+
+[[steps]]
+id = "xuiuctf-2024-ticket-assertion"
+title = "ticket assertion"
+new = "Web security task from UIUCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2024-Public/tree/main/challenges/web/ticket-assertion"]]
+
+[[steps]]
+id = "xuiuctf-2024-astea"
+title = "astea"
+new = "Miscellaneous task from UIUCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2024-Public/tree/main/challenges/misc/astea"]]
+
+[[steps]]
+id = "xuiuctf-2024-emacsjail"
+title = "emacsjail"
+new = "Miscellaneous task from UIUCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2024-Public/tree/main/challenges/misc/emacsjail"]]
+
+[[steps]]
+id = "xuiuctf-2024-feedback"
+title = "feedback"
+new = "Miscellaneous task from UIUCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2024-Public/tree/main/challenges/misc/feedback"]]
+
+[[steps]]
+id = "xuiuctf-2024-picoify"
+title = "picoify"
+new = "Miscellaneous task from UIUCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2024-Public/tree/main/challenges/misc/picoify"]]
+
+[[steps]]
+id = "xuiuctf-2024-push-and-pickle"
+title = "push and pickle"
+new = "Miscellaneous task from UIUCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2024-Public/tree/main/challenges/misc/push-and-pickle"]]
+
+[[steps]]
+id = "xuiuctf-2024-sanity-check"
+title = "sanity check"
+new = "Miscellaneous task from UIUCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2024-Public/tree/main/challenges/misc/sanity-check"]]
+
+[[steps]]
+id = "xuiuctf-2024-slot-machine"
+title = "slot machine"
+new = "Miscellaneous task from UIUCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2024-Public/tree/main/challenges/misc/slot-machine"]]
+
+[[steps]]
+id = "xuiuctf-2024-testchal"
+title = "testchal"
+new = "Miscellaneous task from UIUCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2024-Public/tree/main/challenges/misc/testchal"]]

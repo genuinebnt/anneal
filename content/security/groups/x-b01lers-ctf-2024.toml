@@ -1,0 +1,619 @@
+id = "x-b01lers-ctf-2024"
+kind = "contest"
+name = "b01lers CTF 2024"
+summary = "Every challenge from b01lers CTF 2024, straight from the organisers' public repository with source and, usually, a solution. Difficulty is estimated from the contest, not from each task."
+
+[[steps]]
+id = "xb01lers-ctf-2024-annnnnnny-second-now"
+title = "Annnnnnny Second Now"
+new = "Reversing task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/rev/Annnnnnny Second Now"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-b01lers-bracket"
+title = "b01lers bracket"
+new = "Reversing task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/rev/b01lers_bracket"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-catch-me-if-you-can"
+title = "catch me if you can"
+new = "Reversing task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/rev/catch-me-if-you-can"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-js-safe"
+title = "js safe"
+new = "Reversing task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/rev/js-safe"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-mixtape"
+title = "mixtape"
+new = "Reversing task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/rev/mixtape"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-to-link-or-not-to-link"
+title = "To Link or Not to Link"
+new = "Reversing task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/rev/To Link or Not to Link"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-arm-and-a-leg"
+title = "arm and a leg"
+new = "Exploitation task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/pwn/arm-and-a-leg"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-easy-note"
+title = "easy note"
+new = "Exploitation task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/pwn/easy-note"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-medium-note"
+title = "medium note"
+new = "Exploitation task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/pwn/medium-note"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-mixtpeailbc"
+title = "mixtpeailbc"
+new = "Exploitation task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/pwn/mixtpeailbc"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-seeing-red"
+title = "seeing red"
+new = "Exploitation task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/pwn/seeing-red"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-shall-we-play-a-game"
+title = "shall we play a game"
+new = "Exploitation task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/pwn/shall-we-play-a-game"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-zero-to-hero"
+title = "zero to hero"
+new = "Exploitation task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/pwn/zero_to_hero"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-choose-the-param"
+title = "choose the param"
+new = "Cryptography task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/crypto/choose_the_param"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-count-the-counter"
+title = "count the counter"
+new = "Cryptography task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/crypto/count_the_counter"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-counter-block-chaining"
+title = "counter block chaining"
+new = "Cryptography task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/crypto/counter_block_chaining"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-fetus-rsa"
+title = "fetus rsa"
+new = "Cryptography task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/crypto/fetus-rsa"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-half-big-rsa"
+title = "half big rsa"
+new = "Cryptography task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/crypto/half-big-rsa"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-resurrection4"
+title = "resurrection4"
+new = "Cryptography task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/crypto/resurrection4"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-schnore"
+title = "schnore"
+new = "Cryptography task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/crypto/schnore"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-shamir-for-dummies"
+title = "shamir for dummies"
+new = "Cryptography task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/crypto/shamir-for-dummies"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-snoopy"
+title = "snoopy"
+new = "Cryptography task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/crypto/snoopy"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-3-city-elves-writeups"
+title = "3 city elves writeups"
+new = "Web security task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/web/3-city-elves-writeups"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-b01ler-ad"
+title = "b01ler ad"
+new = "Web security task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/web/b01ler-ad"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-b01lers-casino"
+title = "b01lers casino"
+new = "Web security task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/web/b01lers_casino"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-ghost-note"
+title = "ghost note"
+new = "Web security task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/web/ghost-note"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-imagehost"
+title = "imagehost"
+new = "Web security task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/web/imagehost"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-library-of-php"
+title = "library of php"
+new = "Web security task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/web/library_of_php"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-pwnhub"
+title = "pwnhub"
+new = "Web security task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/web/pwnhub"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-use-cache"
+title = "use cache"
+new = "Web security task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/web/use-cache"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-awpcode"
+title = "awpcode"
+new = "Miscellaneous task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/misc/awpcode"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-b01lersparlay"
+title = "B01lersParlay"
+new = "Miscellaneous task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/misc/B01lersParlay"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-b02lers"
+title = "b02lers"
+new = "Miscellaneous task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/misc/b02lers"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-bash-cat-with-pipe"
+title = "bash cat with pipe"
+new = "Miscellaneous task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/misc/bash cat with pipe"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-basketball-scholar"
+title = "basketball scholar"
+new = "Miscellaneous task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/misc/basketball-scholar"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-burgercoin"
+title = "burgercoin"
+new = "Miscellaneous task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/blockchain/burgercoin"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-challenge-enterprises"
+title = "Challenge Enterprises"
+new = "Miscellaneous task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/misc/Challenge Enterprises"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-chest-mix"
+title = "chest mix"
+new = "Miscellaneous task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/misc/chest-mix"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-cppjail"
+title = "cppjail"
+new = "Miscellaneous task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/misc/cppjail"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-texnically"
+title = "texnically"
+new = "Miscellaneous task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/misc/texnically"]]
+
+[[steps]]
+id = "xb01lers-ctf-2024-wabash"
+title = "wabash"
+new = "Miscellaneous task from b01lers CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/misc/wabash"]]

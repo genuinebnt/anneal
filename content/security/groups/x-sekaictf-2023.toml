@@ -1,0 +1,544 @@
+id = "x-sekaictf-2023"
+kind = "contest"
+name = "SekaiCTF 2023"
+summary = "Every challenge from SekaiCTF 2023, straight from the organisers' public repository with source and, usually, a solution. Difficulty is estimated from the contest, not from each task."
+
+[[steps]]
+id = "xsekaictf-2023-azusawas-gacha-world"
+title = "azusawas gacha world"
+new = "Reversing task from SekaiCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/reverse/azusawas-gacha-world"]]
+
+[[steps]]
+id = "xsekaictf-2023-conquest-of-camelot"
+title = "conquest of camelot"
+new = "Reversing task from SekaiCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/reverse/conquest-of-camelot"]]
+
+[[steps]]
+id = "xsekaictf-2023-guardians-of-the-kernel"
+title = "guardians of the kernel"
+new = "Reversing task from SekaiCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/reverse/guardians-of-the-kernel"]]
+
+[[steps]]
+id = "xsekaictf-2023-sahuang-flag-checker"
+title = "sahuang flag checker"
+new = "Reversing task from SekaiCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/reverse/sahuang-flag-checker"]]
+
+[[steps]]
+id = "xsekaictf-2023-teyvat-travel-guide"
+title = "teyvat travel guide"
+new = "Reversing task from SekaiCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/reverse/teyvat-travel-guide"]]
+
+[[steps]]
+id = "xsekaictf-2023-algorithm-multitool"
+title = "algorithm multitool"
+new = "Exploitation task from SekaiCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/pwn/algorithm-multitool"]]
+
+[[steps]]
+id = "xsekaictf-2023-cosmic-ray"
+title = "cosmic ray"
+new = "Exploitation task from SekaiCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/pwn/cosmic-ray"]]
+
+[[steps]]
+id = "xsekaictf-2023-hibana"
+title = "hibana"
+new = "Exploitation task from SekaiCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/pwn/hibana"]]
+
+[[steps]]
+id = "xsekaictf-2023-network-tools"
+title = "network tools"
+new = "Exploitation task from SekaiCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/pwn/network-tools"]]
+
+[[steps]]
+id = "xsekaictf-2023-notification"
+title = "notification"
+new = "Exploitation task from SekaiCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/pwn/notification"]]
+
+[[steps]]
+id = "xsekaictf-2023-text-sender"
+title = "text sender"
+new = "Exploitation task from SekaiCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/pwn/text-sender"]]
+
+[[steps]]
+id = "xsekaictf-2023-the-bidding"
+title = "the bidding"
+new = "Exploitation task from SekaiCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/pwn/the-bidding"]]
+
+[[steps]]
+id = "xsekaictf-2023-cryptography-1"
+title = "cryptography 1"
+new = "Cryptography task from SekaiCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/crypto/cryptography-1"]]
+
+[[steps]]
+id = "xsekaictf-2023-cryptography-2"
+title = "cryptography 2"
+new = "Cryptography task from SekaiCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/crypto/cryptography-2"]]
+
+[[steps]]
+id = "xsekaictf-2023-cryptography-3"
+title = "cryptography 3"
+new = "Cryptography task from SekaiCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/crypto/cryptography-3"]]
+
+[[steps]]
+id = "xsekaictf-2023-diffecientwo"
+title = "diffecientwo"
+new = "Cryptography task from SekaiCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/crypto/diffecientwo"]]
+
+[[steps]]
+id = "xsekaictf-2023-noisier-crc"
+title = "noisier crc"
+new = "Cryptography task from SekaiCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/crypto/noisier-crc"]]
+
+[[steps]]
+id = "xsekaictf-2023-noisy-crc"
+title = "noisy crc"
+new = "Cryptography task from SekaiCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/crypto/noisy-crc"]]
+
+[[steps]]
+id = "xsekaictf-2023-randsubware"
+title = "randsubware"
+new = "Cryptography task from SekaiCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/crypto/randsubware"]]
+
+[[steps]]
+id = "xsekaictf-2023-chunky"
+title = "chunky"
+new = "Web security task from SekaiCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/web/chunky"]]
+
+[[steps]]
+id = "xsekaictf-2023-frog-waf"
+title = "frog waf"
+new = "Web security task from SekaiCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/web/frog-waf"]]
+
+[[steps]]
+id = "xsekaictf-2023-golf-jail"
+title = "golf jail"
+new = "Web security task from SekaiCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/web/golf-jail"]]
+
+[[steps]]
+id = "xsekaictf-2023-leakless-note"
+title = "leakless note"
+new = "Web security task from SekaiCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/web/leakless-note"]]
+
+[[steps]]
+id = "xsekaictf-2023-scanner-service"
+title = "scanner service"
+new = "Web security task from SekaiCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/web/scanner-service"]]
+
+[[steps]]
+id = "xsekaictf-2023-a-letter-from-the-human-resource-management"
+title = "a letter from the human resource management"
+new = "Miscellaneous task from SekaiCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/misc/a-letter-from-the-human-resource-management"]]
+
+[[steps]]
+id = "xsekaictf-2023-defcon-invitation"
+title = "defcon invitation"
+new = "Miscellaneous task from SekaiCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/forensics/defcon-invitation"]]
+
+[[steps]]
+id = "xsekaictf-2023-dumpster-dive"
+title = "dumpster dive"
+new = "Miscellaneous task from SekaiCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/forensics/dumpster-dive"]]
+
+[[steps]]
+id = "xsekaictf-2023-eval-me"
+title = "eval me"
+new = "Miscellaneous task from SekaiCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/forensics/eval-me"]]
+
+[[steps]]
+id = "xsekaictf-2023-i-love-this-world"
+title = "i love this world"
+new = "Miscellaneous task from SekaiCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/misc/i-love-this-world"]]
+
+[[steps]]
+id = "xsekaictf-2023-infected"
+title = "infected"
+new = "Miscellaneous task from SekaiCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/forensics/infected"]]
+
+[[steps]]
+id = "xsekaictf-2023-just-another-pickle-jail"
+title = "just another pickle jail"
+new = "Miscellaneous task from SekaiCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/misc/just-another-pickle-jail"]]
+
+[[steps]]
+id = "xsekaictf-2023-play-for-free"
+title = "play for free"
+new = "Miscellaneous task from SekaiCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/misc/play-for-free"]]
+
+[[steps]]
+id = "xsekaictf-2023-qr-god"
+title = "qr god"
+new = "Miscellaneous task from SekaiCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/misc/qr-god"]]
+
+[[steps]]
+id = "xsekaictf-2023-re-remix"
+title = "re remix"
+new = "Miscellaneous task from SekaiCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/misc/re-remix"]]
+
+[[steps]]
+id = "xsekaictf-2023-sekaictfcorp"
+title = "sekaictfcorp"
+new = "Miscellaneous task from SekaiCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/misc/sekaictfcorp"]]
+
+[[steps]]
+id = "xsekaictf-2023-ssh"
+title = "ssh"
+new = "Miscellaneous task from SekaiCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/misc/ssh"]]

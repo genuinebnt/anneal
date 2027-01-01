@@ -1,0 +1,9 @@
+html = '''
+<p>r2_solve.py (needs: pip install r2pipe)</p><pre>import r2pipe
+
+r2 = r2pipe.open("./lock", flags=["-2"])
+r2.cmd("aaa")
+target = r2.cmdj("pxj 8 @ obj.target")
+print(bytes((v - i) &amp; 0xFF ^ 0x2A for i, v in enumerate(target)))
+r2.quit()</pre>
+'''

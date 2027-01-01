@@ -1,0 +1,364 @@
+id = "x-hitcon-ctf-2025"
+kind = "contest"
+name = "HITCON CTF 2025"
+summary = "Taiwan's elite contest. Difficulty is estimated from how many teams solved each task."
+
+[[steps]]
+id = "xhitcon-ctf-2025-pedantic"
+title = "Pedantic"
+new = "Crypto task from HITCON CTF 2025."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2025.hitcon.org/releases/download/v1.0.0/pedantic-04a402300e2ce78855cdba724773406ac3c52092.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2025-wp-admin"
+title = "wp-admin"
+new = "Web task from HITCON CTF 2025."
+topic = 12
+subtopic = "CTF web"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2025.hitcon.org/releases/download/v1.0.0/wp-admin-fa5d89db67aa3d9c044610487787b5489ccc0912.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2025-homo-os"
+title = "Homo OS"
+new = "Reversing task from HITCON CTF 2025."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2025.hitcon.org/releases/download/v1.0.0/homo_os_chall-91a4eb5338397e6f25aa267683a3942b98d94237.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2025-note"
+title = "Note"
+new = "Web task from HITCON CTF 2025."
+topic = 12
+subtopic = "CTF web"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2025.hitcon.org/releases/download/v1.0.0/note_chall-7264b65a8cbb3ea9c494bbfa0edc6b1674d82260.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2025-mrsa"
+title = "MRSA"
+new = "Crypto task from HITCON CTF 2025."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2025.hitcon.org/releases/download/v1.0.0/mrsa-0f077a2f1ff42e19e28c634e76d4b7a764877d5d.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2025-imgc0nv"
+title = "IMGC0NV"
+new = "Web task from HITCON CTF 2025."
+topic = 12
+subtopic = "CTF web"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2025.hitcon.org/releases/download/v1.0.0/imgconv-98f574a48384770f3ac7639a0365655bfefa8106.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2025-leakless"
+title = "LeakLess"
+new = "Exploitation task from HITCON CTF 2025."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2025.hitcon.org/releases/download/v1.0.0/leakless_chall-6f2d3c51aaf29dd81fa5e5358c2be2d2bbb68acf.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2025-pholyglot"
+title = "Pholyglot!"
+new = "Misc task from HITCON CTF 2025."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2025.hitcon.org/releases/download/v1.0.0/pholyglot_chall-e727504315ae704891f95379c02cfd8093256247.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2025-maximal-extractable-vuln"
+title = "Maximal Extractable Vuln"
+new = "Misc task from HITCON CTF 2025."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2025.hitcon.org/releases/download/v1.0.0/maximal-extractable-vuln-9f216576f827b46dc874d997bdaea547a6dd7ddc.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2025-secret-notes"
+title = "secret-notes"
+new = "Exploitation task from HITCON CTF 2025."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2025.hitcon.org/releases/download/v1.0.0/secret-notes-7f375dc1638758d96acd7d2e34498496f6cd5783.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2025-vibe2"
+title = "vibe2"
+new = "Misc task from HITCON CTF 2025."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2025.hitcon.org/releases/download/v1.0.0/vibe2-7df8f29766f0a6aeeea37be5a0878bdfa1061116.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2025-simple-drive"
+title = "simple-drive"
+new = "Crypto task from HITCON CTF 2025."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2025.hitcon.org/releases/download/v1.0.0/simple-drive_-e94f6f7632057058d169c363300e8cc7913d8c80.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2025-concurrent-safe-db"
+title = "concurrent-safe-db"
+new = "Misc task from HITCON CTF 2025."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2025.hitcon.org/releases/download/v1.0.0/concurrent-safe-db_-e3bbd1bddced8f80225f21e3a7342613ccde3ddf.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2025-simple-drive-revenge"
+title = "simple-drive-revenge"
+new = "Crypto task from HITCON CTF 2025."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2025.hitcon.org/releases/download/v1.0.0/simple-drive-revenge_-8fec12cc17e8d70735ae9e04c3d4e5f23ec30847.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2025-paranoid"
+title = "Paranoid"
+new = "Crypto task from HITCON CTF 2025."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2025.hitcon.org/releases/download/v1.0.0/paranoid-84cc34fefa3b7fadb06d26ff3113a3986c5af147.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2025-huge-hashtable"
+title = "huge-hashtable"
+new = "Reversing task from HITCON CTF 2025."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2025.hitcon.org/releases/download/v1.0.0/huge-hashtable_-4bb52a3b156cf3f60a737c941e1b453aded89eda.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2025-granular-counter-mode"
+title = "Granular Counter Mode"
+new = "Crypto task from HITCON CTF 2025."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2025.hitcon.org/releases/download/v1.0.0/granular-counter-mode-3f15808ef1f64efc3f3c445fc93f9ad44784b99e.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2025-no-man-s-echo"
+title = "No Man's Echo"
+new = "Misc task from HITCON CTF 2025."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2025.hitcon.org/releases/download/v1.0.0/no-mans-echo_chall-76a916a81207254228c87f29b3364225471f9bad.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2025-verilog-oj"
+title = "Verilog OJ"
+new = "Web task from HITCON CTF 2025."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2025.hitcon.org/releases/download/v1.0.0/verilog-oj-0e2ef159ca6aac882c8225b8d76b23f25563ec5c.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2025-calc"
+title = "calc"
+new = "Exploitation task from HITCON CTF 2025."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2025.hitcon.org/releases/download/v1.0.0/calc_chall-4bc6e3697f168d794ab3c0f70b23685792efefdd.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2025-sharing-is-caring"
+title = "Sharing is caring"
+new = "Reversing task from HITCON CTF 2025."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2025.hitcon.org/releases/download/v1.0.0/sharing-is-caring-43396ecc7c0bec3f84a6f42bdf9c085fde9916f6.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2025-babylwe"
+title = "BabyLWE"
+new = "Crypto task from HITCON CTF 2025."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2025.hitcon.org/releases/download/v1.0.0/babylwe-4469b12bfd01edab1a08955258d095efd0e1d515.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2025-simp"
+title = "simp"
+new = "Misc task from HITCON CTF 2025."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2025.hitcon.org/releases/download/v1.0.0/simp-805ccd0611a192b51f661ec6e1c484ce82282d9f.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2025-git-playground"
+title = "git-playground"
+new = "Misc task from HITCON CTF 2025."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2025.hitcon.org/releases/download/v1.0.0/git-playground_-f59556b3c6f4b1106c530eb98c67e0d6ece14faf.tar.gz"]]

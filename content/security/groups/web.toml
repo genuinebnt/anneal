@@ -1,0 +1,160 @@
+id = "web"
+kind = "track"
+name = "Web security"
+summary = "The other half of an infosec expert. Some of it reuses your reversing (client code, WebAssembly, crypto), and some is new ground. PortSwigger's Academy is the free spine."
+
+[[steps]]
+id = "w-setup"
+title = "Set up Burp and the Academy"
+new = "The proxy that sits between your browser and a site."
+topic = 1
+subtopic = "Tools"
+difficulty = 2
+priority = "must"
+relevance = "separate"
+feel = "Easy"
+platform = "web"
+kind = "Setup"
+lessons = ["http"]
+links = [["Web Security Academy", "https://portswigger.net/web-security"], ["Burp Suite Community", "https://portswigger.net/burp/communitydownload"]]
+tasks = ["Make a free account, start Burp Community and its browser, and catch one request.", "Send a request to Repeater and change it."]
+done_when = "You can intercept, edit and replay a request."
+
+[[steps]]
+id = "w-recon"
+title = "How a site is put together"
+new = "Requests, responses, headers, cookies, sessions and the same-origin rule."
+topic = 12
+subtopic = "Foundations"
+difficulty = 2
+priority = "must"
+relevance = "separate"
+feel = "Easy"
+platform = "web"
+kind = "Lecture"
+lessons = ["http"]
+tasks = ["Read the Academy's material on how the web works and on essential skills.", "Map one small site by hand: its pages, its parameters and what each cookie seems to do."]
+done_when = "You can draw the request that a login makes, field by field."
+
+[[steps]]
+id = "w-server"
+title = "Server-side flaws"
+new = "Making the server do something it shouldn't."
+topic = 12
+subtopic = "Server"
+difficulty = 3
+priority = "must"
+relevance = "separate"
+feel = "Steady"
+platform = "web"
+kind = "Lab"
+with = "This is where <a ref=\"w-recon\">w-recon</a>'s map pays off."
+lessons = ["server"]
+links = [["All topics", "https://portswigger.net/web-security/all-topics"]]
+tasks = ["Do the Apprentice labs for SQL injection, path traversal, command injection and access control.", "Keep a note of the one request that proved each bug."]
+done_when = "One solved lab in each of the four topics."
+
+[[steps]]
+id = "w-client"
+title = "Client-side flaws"
+new = "Attacks that run in another person's browser."
+topic = 12
+subtopic = "Client"
+difficulty = 3
+priority = "must"
+relevance = "separate"
+feel = "Steady"
+platform = "web"
+format = "Script"
+kind = "Lab"
+lessons = ["client"]
+links = [["Cross-site scripting", "https://portswigger.net/web-security/cross-site-scripting"]]
+tasks = ["Do the Apprentice XSS labs, then one CSRF and one CORS lab.", "Read the JavaScript the labs serve. This is reversing too."]
+done_when = "You can explain why one page is vulnerable and the next is not."
+
+[[steps]]
+id = "w-js"
+title = "Reversing web front-ends"
+new = "Minified JavaScript and WebAssembly are just more compiled code."
+topic = 12
+subtopic = "Overlap"
+difficulty = 3
+priority = "must"
+relevance = "support"
+feel = "Steady"
+platform = "web"
+format = "Script"
+kind = "Lab"
+with = "Your Ghidra and solver skills carry straight over."
+lessons = ["client"]
+links = [["Flare-On 5 \"web2point0\" writeup (WebAssembly)", "https://services.google.com/fh/files/misc/flareon5-challenge5-solution.pdf"]]
+tasks = ["Take a minified script and tidy it with your browser's formatter, then name what it does.", "Convert a small <code>.wasm</code> to text with <code>wasm2wat</code> from <a href=\"https://github.com/WebAssembly/wabt\">WABT</a> and read it like the assembly in <a ref=\"#asm\">#lesson-asm</a>."]
+done_when = "You recovered the logic of one obfuscated script and one WebAssembly module."
+
+[[steps]]
+id = "w-auth"
+title = "Authentication, tokens and OAuth"
+new = "How sessions are proved, and where the proof breaks."
+topic = 12
+subtopic = "Advanced"
+difficulty = 3
+priority = "must"
+relevance = "support"
+feel = "Stretch"
+platform = "web"
+kind = "Lab"
+with = "The crypto track's <a ref=\"k-sign\">k-sign</a> explains the signatures underneath."
+lessons = ["http", "tokens"]
+links = [["JWT", "https://portswigger.net/web-security/jwt"]]
+tasks = ["Do the JWT labs, then one OAuth lab.", "Decode a token by hand and change one field."]
+done_when = "You can say what a server must check on every token, and show one that forgot."
+
+[[steps]]
+id = "w-server2"
+title = "Deserialization, SSRF and injection into templates"
+new = "The server-side bugs that turn into running code."
+topic = 12
+subtopic = "Advanced"
+difficulty = 3
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "web"
+kind = "Lab"
+lessons = ["server"]
+links = [["Insecure deserialization", "https://portswigger.net/web-security/deserialization"]]
+tasks = ["Do one lab each for deserialization, SSRF and server-side template injection."]
+done_when = "You can explain how each one reaches code execution."
+
+[[steps]]
+id = "w-ctf"
+title = "Web CTF challenges"
+new = "Web tasks from real CTFs, which mix several bugs at once."
+topic = 12
+subtopic = "Practice"
+difficulty = 2
+priority = "practice"
+relevance = "separate"
+feel = "Play"
+platform = "web"
+kind = "CTF"
+lessons = ["server"]
+links = [["pwn.college CTF archive", "https://pwn.college/ctf-archive/"], ["PortSwigger's mystery lab", "https://portswigger.net/web-security/all-labs"]]
+tasks = ["Pick two web tasks from recent college CTFs and solve them."]
+done_when = "Two solved, with a short writeup each."
+
+[[steps]]
+id = "w-research"
+title = "Read the web research"
+new = "Where new web attacks are published."
+topic = 12
+subtopic = "Depth"
+difficulty = 2
+priority = "optional"
+relevance = "separate"
+feel = "Easy"
+platform = "read"
+kind = "Reading"
+links = [["PortSwigger Research", "https://portswigger.net/research"]]
+tasks = ["Read one \"top 10 web hacking techniques\" roundup and pick one technique to try."]
+done_when = "You understood one piece of current research well enough to explain it."

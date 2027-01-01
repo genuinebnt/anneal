@@ -1,0 +1,307 @@
+id = "lib-college"
+kind = "library"
+name = "college CTFs"
+summary = "Full sets from university teams. Most run in your browser through the pwn.college archive, or from the teams' public repositories."
+
+[[steps]]
+id = "cc-uiuc-rev"
+title = "UIUCTF 2025 reversing: flag_checker, Capsule, weirdcaml, damaged SoC, Launch Sequence"
+new = "Five reversing tasks from the University of Illinois team, in many languages."
+topic = 11
+subtopic = "Mixed"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+format = "ELF"
+kind = "CTF"
+links = [["Open the public repository", "https://github.com/sigpwny/UIUCTF-2025-Public"]]
+done_when = "Every task has a place on your list. Write one short note for each one you solve."
+
+[[steps]]
+id = "cc-uiuc-pwn"
+title = "UIUCTF 2025 pwn: QAS, do re mi, Lua.efi, SMM Is Asleep"
+new = "Exploitation from user programs down to firmware."
+topic = 6
+subtopic = "Exploitation"
+difficulty = 4
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+format = "ELF, PE"
+kind = "CTF"
+links = [["Open the public repository", "https://github.com/sigpwny/UIUCTF-2025-Public"]]
+done_when = "Every task has a place on your list. Write one short note for each one you solve."
+
+[[steps]]
+id = "cc-lactf"
+title = "LA CTF 2026 (UCLA): the whole set"
+new = "Twelve tasks, in the browser."
+topic = 11
+subtopic = "Mixed"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "web"
+format = "ELF"
+kind = "CTF"
+links = [["Open the CTF archive", "https://pwn.college/ctf-archive/"]]
+done_when = "Every task has a place on your list. Write one short note for each one you solve."
+
+[[steps]]
+id = "cc-umass"
+title = "UMassCTF 2026: thirteen tasks"
+new = "A fresh set from UMass Amherst."
+topic = 11
+subtopic = "Mixed"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "web"
+format = "ELF"
+kind = "CTF"
+links = [["Open the CTF archive", "https://pwn.college/ctf-archive/"]]
+done_when = "Every task has a place on your list. Write one short note for each one you solve."
+
+[[steps]]
+id = "cc-b01lers"
+title = "b01lers CTF 2026 (Purdue)"
+new = "Purdue's yearly contest."
+topic = 11
+subtopic = "Mixed"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "web"
+format = "ELF"
+kind = "CTF"
+links = [["Open the CTF archive", "https://pwn.college/ctf-archive/"]]
+done_when = "Every task has a place on your list. Write one short note for each one you solve."
+
+[[steps]]
+id = "cc-csaw"
+title = "CSAW (NYU) reversing, 2011 to 2024"
+new = "Thirteen years of one of the oldest student CTFs."
+topic = 11
+subtopic = "Mixed"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "web"
+format = "ELF"
+kind = "CTF"
+links = [["Open the CTF archive", "https://pwn.college/ctf-archive/"]]
+done_when = "Every task has a place on your list. Write one short note for each one you solve."
+
+[[steps]]
+id = "cc-plaid"
+title = "PlaidCTF (Carnegie Mellon)"
+new = "Seven tasks from one of the hardest teams."
+topic = 11
+subtopic = "Mixed"
+difficulty = 4
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "web"
+format = "ELF"
+kind = "CTF"
+links = [["Open the CTF archive", "https://pwn.college/ctf-archive/"]]
+done_when = "Every task has a place on your list. Write one short note for each one you solve."
+
+[[steps]]
+id = "cc-fish"
+title = "PlaidCTF 2020: That's a Lot of Fish"
+new = "A virtual machine built out of TypeScript's type system."
+topic = 4
+subtopic = "Virtual machine"
+difficulty = 4
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "web"
+format = "Script"
+kind = "CTF"
+links = [["Find it in the CTF archives", "https://github.com/sajjadium/ctf-archives"]]
+done_when = "Every task has a place on your list. Write one short note for each one you solve."
+
+[[steps]]
+id = "cc-tamu"
+title = "TAMUctf, BuckeyeCTF, RITSEC and UTCTF"
+new = "Four more university contests, gentler on average."
+topic = 11
+subtopic = "Mixed"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Play"
+platform = "web"
+format = "ELF"
+kind = "CTF"
+links = [["Open the CTF archive", "https://pwn.college/ctf-archive/"]]
+done_when = "Every task has a place on your list. Write one short note for each one you solve."
+
+[[steps]]
+id = "cc-pico19"
+title = "picoCTF 2019, all seventeen archived tasks"
+new = "A whole picoCTF year in one place."
+topic = 11
+subtopic = "Mixed"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "web"
+format = "ELF"
+kind = "CTF"
+links = [["Open the CTF archive", "https://pwn.college/ctf-archive/"]]
+done_when = "Every task has a place on your list. Write one short note for each one you solve."
+
+[[steps]]
+id = "cc-sekai-e"
+title = "SekaiCTF 2025: Sekai Bank Signature"
+new = "The easy reversing task, solved by 215 teams."
+topic = 2
+subtopic = "Crackme"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open the repository", "https://github.com/project-sekai-ctf/sekaictf-2025"]]
+done_when = "Every task has a place on your list. Write one short note for each one you solve."
+
+[[steps]]
+id = "cc-sekai-n"
+title = "SekaiCTF 2025: Gondola and sekai-craft"
+new = "Two normal tasks; sekai-craft is a game."
+topic = 9
+subtopic = "Game"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the repository", "https://github.com/project-sekai-ctf/sekaictf-2025"]]
+done_when = "Every task has a place on your list. Write one short note for each one you solve."
+
+[[steps]]
+id = "cc-sekai-h"
+title = "SekaiCTF 2025: Miku Music Machine, Alchemy Master, What in Ternation"
+new = "The hard and expert reversing tasks."
+topic = 11
+subtopic = "Mixed"
+difficulty = 4
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the repository", "https://github.com/project-sekai-ctf/sekaictf-2025"]]
+done_when = "Every task has a place on your list. Write one short note for each one you solve."
+
+[[steps]]
+id = "cc-sekai-pwn"
+title = "SekaiCTF 2025 pwn: speedpwn 2 and Learning OOP"
+new = "An easy and a normal exploitation task."
+topic = 6
+subtopic = "Exploitation"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "ELF"
+kind = "CTF"
+links = [["Open the repository", "https://github.com/project-sekai-ctf/sekaictf-2025"]]
+done_when = "Every task has a place on your list. Write one short note for each one you solve."
+
+[[steps]]
+id = "cc-lactf-old"
+title = "LA CTF 2023 to 2025 archive"
+new = "Earlier UCLA years with source."
+topic = 11
+subtopic = "Mixed"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "web"
+format = "ELF"
+kind = "CTF"
+links = [["Open the archive", "https://github.com/uclaacm/lactf-archive"]]
+done_when = "Every task has a place on your list. Write one short note for each one you solve."
+
+[[steps]]
+id = "cc-rpimal"
+title = "RPISEC Malware: labs and projects"
+new = "The RPI malware course's ten labs and four projects."
+topic = 8
+subtopic = "Malware"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+format = "PE"
+kind = "CTF"
+links = [["Open the course", "https://github.com/RPISEC/Malware"]]
+done_when = "Every task has a place on your list. Write one short note for each one you solve."
+gap = "The labs are not listed one by one here."
+
+[[steps]]
+id = "cc-xv6"
+title = "MIT 6.1810 labs: syscall, page tables, traps, copy-on-write"
+new = "Change a real teaching kernel yourself."
+topic = 7
+subtopic = "Kernel"
+difficulty = 4
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+format = "ELF"
+kind = "CTF"
+links = [["Open the schedule", "https://pdos.csail.mit.edu/6.828/2026/schedule.html"]]
+done_when = "Every task has a place on your list. Write one short note for each one you solve."
+
+[[steps]]
+id = "cc-shd"
+title = "MIT Secure Hardware Design labs: cache attacks, Spectre, Rowhammer"
+new = "Attacks on the processor itself."
+topic = 7
+subtopic = "Hardware"
+difficulty = 4
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+format = "ELF"
+kind = "CTF"
+links = [["Open the course", "https://shd.mit.edu/2026"]]
+done_when = "Every task has a place on your list. Write one short note for each one you solve."
+
+[[steps]]
+id = "cc-css"
+title = "MIT 6.566 labs: buffer overflows, privilege separation, symbolic execution"
+new = "MIT's systems security labs, with lecture videos."
+topic = 6
+subtopic = "Exploitation"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "ELF"
+kind = "CTF"
+lessons = ["crashes"]
+links = [["Open the course", "https://css.csail.mit.edu/6.5660/2026/"]]
+done_when = "Every task has a place on your list. Write one short note for each one you solve."

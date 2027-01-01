@@ -1,0 +1,319 @@
+id = "x-dicectf-2026"
+kind = "contest"
+name = "DiceCTF 2026"
+summary = "Every task in the organisers' public repository. Folders often hold the solution too, so open only what you need. Difficulty is estimated from the contest."
+
+[[steps]]
+id = "xdicectf-2026-carry-the-flame"
+title = "carry-the-flame"
+new = "Crypto task from DiceCTF 2026."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2026-challenges/tree/HEAD/crypto/carry-the-flame"]]
+
+[[steps]]
+id = "xdicectf-2026-dot"
+title = "dot"
+new = "Crypto task from DiceCTF 2026."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2026-challenges/tree/HEAD/crypto/dot"]]
+
+[[steps]]
+id = "xdicectf-2026-plane-or-exchange"
+title = "plane-or-exchange"
+new = "Crypto task from DiceCTF 2026."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2026-challenges/tree/HEAD/crypto/plane-or-exchange"]]
+
+[[steps]]
+id = "xdicectf-2026-the-2000s-american-housing-crisis"
+title = "the-2000s-american-housing-crisis"
+new = "Crypto task from DiceCTF 2026."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2026-challenges/tree/HEAD/crypto/the-2000s-american-housing-crisis"]]
+
+[[steps]]
+id = "xdicectf-2026-good-vibes"
+title = "good-vibes"
+new = "Misc task from DiceCTF 2026."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2026-challenges/tree/HEAD/misc/good-vibes"]]
+
+[[steps]]
+id = "xdicectf-2026-leadgate"
+title = "leadgate"
+new = "Misc task from DiceCTF 2026."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2026-challenges/tree/HEAD/misc/leadgate"]]
+
+[[steps]]
+id = "xdicectf-2026-pytecoding"
+title = "pytecoding"
+new = "Misc task from DiceCTF 2026."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2026-challenges/tree/HEAD/misc/pytecoding"]]
+
+[[steps]]
+id = "xdicectf-2026-yaps"
+title = "yaps"
+new = "Misc task from DiceCTF 2026."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2026-challenges/tree/HEAD/misc/yaps"]]
+
+[[steps]]
+id = "xdicectf-2026-cornelslop"
+title = "CoRnelslop"
+new = "Exploitation task from DiceCTF 2026."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2026-challenges/tree/HEAD/pwn/CoRnelslop"]]
+
+[[steps]]
+id = "xdicectf-2026-bytecrusher"
+title = "bytecrusher"
+new = "Exploitation task from DiceCTF 2026."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2026-challenges/tree/HEAD/pwn/bytecrusher"]]
+
+[[steps]]
+id = "xdicectf-2026-garden"
+title = "garden"
+new = "Exploitation task from DiceCTF 2026."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2026-challenges/tree/HEAD/pwn/garden"]]
+
+[[steps]]
+id = "xdicectf-2026-message-store"
+title = "message-store"
+new = "Exploitation task from DiceCTF 2026."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2026-challenges/tree/HEAD/pwn/message-store"]]
+
+[[steps]]
+id = "xdicectf-2026-another-onion"
+title = "another-onion"
+new = "Reversing task from DiceCTF 2026."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2026-challenges/tree/HEAD/rev/another-onion"]]
+
+[[steps]]
+id = "xdicectf-2026-bedtime"
+title = "bedtime"
+new = "Reversing task from DiceCTF 2026."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2026-challenges/tree/HEAD/rev/bedtime"]]
+
+[[steps]]
+id = "xdicectf-2026-explorer"
+title = "explorer"
+new = "Reversing task from DiceCTF 2026."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2026-challenges/tree/HEAD/rev/explorer"]]
+
+[[steps]]
+id = "xdicectf-2026-interpreter-required"
+title = "interpreter-required"
+new = "Reversing task from DiceCTF 2026."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2026-challenges/tree/HEAD/rev/interpreter-required"]]
+
+[[steps]]
+id = "xdicectf-2026-locked-in"
+title = "locked-in"
+new = "Reversing task from DiceCTF 2026."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2026-challenges/tree/HEAD/rev/locked-in"]]
+
+[[steps]]
+id = "xdicectf-2026-diceminer"
+title = "diceminer"
+new = "Web task from DiceCTF 2026."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2026-challenges/tree/HEAD/web/diceminer"]]
+
+[[steps]]
+id = "xdicectf-2026-dicewallet"
+title = "dicewallet"
+new = "Web task from DiceCTF 2026."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2026-challenges/tree/HEAD/web/dicewallet"]]
+
+[[steps]]
+id = "xdicectf-2026-mirror-temple-b-side"
+title = "mirror-temple-b-side"
+new = "Web task from DiceCTF 2026."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2026-challenges/tree/HEAD/web/mirror-temple-b-side"]]
+
+[[steps]]
+id = "xdicectf-2026-mirror-temple"
+title = "mirror-temple"
+new = "Web task from DiceCTF 2026."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2026-challenges/tree/HEAD/web/mirror-temple"]]

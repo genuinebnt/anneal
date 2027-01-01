@@ -1,0 +1,604 @@
+id = "x-dicectf-2022"
+kind = "contest"
+name = "DiceCTF 2022"
+summary = "Every task in the organisers' public repository. Folders often hold the solution too, so open only what you need. Difficulty is estimated from the contest."
+
+[[steps]]
+id = "xdicectf-2022-baby-rsa"
+title = "baby-rsa"
+new = "Crypto task from DiceCTF 2022."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/crypto/baby-rsa"]]
+
+[[steps]]
+id = "xdicectf-2022-commitment-issues"
+title = "commitment-issues"
+new = "Crypto task from DiceCTF 2022."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/crypto/commitment-issues"]]
+
+[[steps]]
+id = "xdicectf-2022-correlated"
+title = "correlated"
+new = "Crypto task from DiceCTF 2022."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/crypto/correlated"]]
+
+[[steps]]
+id = "xdicectf-2022-learning-without-errors"
+title = "learning-without-errors"
+new = "Crypto task from DiceCTF 2022."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/crypto/learning-without-errors"]]
+
+[[steps]]
+id = "xdicectf-2022-pow-pow"
+title = "pow-pow"
+new = "Crypto task from DiceCTF 2022."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/crypto/pow-pow"]]
+
+[[steps]]
+id = "xdicectf-2022-psych"
+title = "psych"
+new = "Crypto task from DiceCTF 2022."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/crypto/psych"]]
+
+[[steps]]
+id = "xdicectf-2022-rejected"
+title = "rejected"
+new = "Crypto task from DiceCTF 2022."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/crypto/rejected"]]
+
+[[steps]]
+id = "xdicectf-2022-shibari"
+title = "shibari"
+new = "Crypto task from DiceCTF 2022."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/crypto/shibari"]]
+
+[[steps]]
+id = "xdicectf-2022-5dfs"
+title = "5dfs"
+new = "Misc task from DiceCTF 2022."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/misc/5dfs"]]
+
+[[steps]]
+id = "xdicectf-2022-cache-on-the-side"
+title = "cache-on-the-side"
+new = "Misc task from DiceCTF 2022."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/misc/cache-on-the-side"]]
+
+[[steps]]
+id = "xdicectf-2022-sober-bishop"
+title = "sober-bishop"
+new = "Misc task from DiceCTF 2022."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/misc/sober-bishop"]]
+
+[[steps]]
+id = "xdicectf-2022-ti1337se"
+title = "ti1337se"
+new = "Misc task from DiceCTF 2022."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/misc/ti1337se"]]
+
+[[steps]]
+id = "xdicectf-2022-undefined"
+title = "undefined"
+new = "Misc task from DiceCTF 2022."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/misc/undefined"]]
+
+[[steps]]
+id = "xdicectf-2022-vinegar"
+title = "vinegar"
+new = "Misc task from DiceCTF 2022."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/misc/vinegar"]]
+
+[[steps]]
+id = "xdicectf-2022-baby-rop"
+title = "baby-rop"
+new = "Exploitation task from DiceCTF 2022."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/pwn/baby-rop"]]
+
+[[steps]]
+id = "xdicectf-2022-chutes-and-ladders"
+title = "chutes-and-ladders"
+new = "Exploitation task from DiceCTF 2022."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/pwn/chutes-and-ladders"]]
+
+[[steps]]
+id = "xdicectf-2022-containment"
+title = "containment"
+new = "Exploitation task from DiceCTF 2022."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/pwn/containment"]]
+
+[[steps]]
+id = "xdicectf-2022-data-eater"
+title = "data-eater"
+new = "Exploitation task from DiceCTF 2022."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/pwn/data-eater"]]
+
+[[steps]]
+id = "xdicectf-2022-interview-opportunity"
+title = "interview-opportunity"
+new = "Exploitation task from DiceCTF 2022."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/pwn/interview-opportunity"]]
+
+[[steps]]
+id = "xdicectf-2022-memory-hole"
+title = "memory-hole"
+new = "Exploitation task from DiceCTF 2022."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/pwn/memory-hole"]]
+
+[[steps]]
+id = "xdicectf-2022-nightmare"
+title = "nightmare"
+new = "Exploitation task from DiceCTF 2022."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/pwn/nightmare"]]
+
+[[steps]]
+id = "xdicectf-2022-road-to-failure"
+title = "road-to-failure"
+new = "Exploitation task from DiceCTF 2022."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/pwn/road-to-failure"]]
+
+[[steps]]
+id = "xdicectf-2022-breach"
+title = "breach"
+new = "Reversing task from DiceCTF 2022."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/rev/breach"]]
+
+[[steps]]
+id = "xdicectf-2022-cable-management"
+title = "cable-management"
+new = "Reversing task from DiceCTF 2022."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/rev/cable-management"]]
+
+[[steps]]
+id = "xdicectf-2022-dicecraft"
+title = "dicecraft"
+new = "Reversing task from DiceCTF 2022."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/rev/dicecraft"]]
+
+[[steps]]
+id = "xdicectf-2022-flagle"
+title = "flagle"
+new = "Reversing task from DiceCTF 2022."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/rev/flagle"]]
+
+[[steps]]
+id = "xdicectf-2022-hyperlink"
+title = "hyperlink"
+new = "Reversing task from DiceCTF 2022."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/rev/hyperlink"]]
+
+[[steps]]
+id = "xdicectf-2022-taxes"
+title = "taxes"
+new = "Reversing task from DiceCTF 2022."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/rev/taxes"]]
+
+[[steps]]
+id = "xdicectf-2022-typed"
+title = "typed"
+new = "Reversing task from DiceCTF 2022."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/rev/typed"]]
+
+[[steps]]
+id = "xdicectf-2022-universal"
+title = "universal"
+new = "Reversing task from DiceCTF 2022."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/rev/universal"]]
+
+[[steps]]
+id = "xdicectf-2022-blazingfast"
+title = "blazingfast"
+new = "Web task from DiceCTF 2022."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/web/blazingfast"]]
+
+[[steps]]
+id = "xdicectf-2022-carrot"
+title = "carrot"
+new = "Web task from DiceCTF 2022."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/web/carrot"]]
+
+[[steps]]
+id = "xdicectf-2022-denoblog"
+title = "denoblog"
+new = "Web task from DiceCTF 2022."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/web/denoblog"]]
+
+[[steps]]
+id = "xdicectf-2022-dicevault"
+title = "dicevault"
+new = "Web task from DiceCTF 2022."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/web/dicevault"]]
+
+[[steps]]
+id = "xdicectf-2022-flare"
+title = "flare"
+new = "Web task from DiceCTF 2022."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/web/flare"]]
+
+[[steps]]
+id = "xdicectf-2022-knock-knock"
+title = "knock-knock"
+new = "Web task from DiceCTF 2022."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/web/knock-knock"]]
+
+[[steps]]
+id = "xdicectf-2022-no-cookies"
+title = "no-cookies"
+new = "Web task from DiceCTF 2022."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/web/no-cookies"]]
+
+[[steps]]
+id = "xdicectf-2022-notekeeper"
+title = "notekeeper"
+new = "Web task from DiceCTF 2022."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/web/notekeeper"]]
+
+[[steps]]
+id = "xdicectf-2022-shadow"
+title = "shadow"
+new = "Web task from DiceCTF 2022."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/web/shadow"]]
+
+[[steps]]
+id = "xdicectf-2022-vm-calc"
+title = "vm-calc"
+new = "Web task from DiceCTF 2022."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-2022-challenges/tree/HEAD/web/vm-calc"]]

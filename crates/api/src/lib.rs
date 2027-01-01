@@ -31,6 +31,7 @@ pub mod ai;
 pub mod meaning;
 pub mod reading;
 pub mod sd;
+pub mod security;
 pub mod series;
 pub mod system;
 mod views;
@@ -167,6 +168,12 @@ pub fn app(state: AppState, web_dist: Option<&Path>) -> Router {
         .route("/vim/practice", get(vim::practice))
         .route("/vim/stats", get(vim::stats))
         .route("/vim/speed", get(vim::speed::speed).post(vim::speed::finish))
+        .route("/security", get(security::overview))
+        .route("/security/steps/{id}", get(security::step).put(security::put_step))
+        .route("/security/lessons/{id}", get(security::lesson).put(security::put_lesson))
+        .route("/security/checks/{level}", put(security::put_check))
+        .route("/security/bench", get(security::bench))
+        .route("/security/compile", post(security::compile::compile))
         .route("/settings", get(settings::get))
         .route("/system", get(system::get))
         .route("/format", post(format::format))

@@ -1,0 +1,439 @@
+id = "x-google-ctf-2025"
+kind = "contest"
+name = "Google CTF 2025"
+summary = "Every challenge from Google CTF 2025, straight from the organisers' public repository with source and, usually, a solution. Difficulty is estimated from the contest, not from each task."
+
+[[steps]]
+id = "xgoogle-ctf-2025-asteroids-redux"
+title = "asteroids redux"
+new = "Reversing task from Google CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2025/quals/rev-asteroids-redux"]]
+
+[[steps]]
+id = "xgoogle-ctf-2025-cgb"
+title = "cgb"
+new = "Reversing task from Google CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2025/quals/rev-cgb"]]
+
+[[steps]]
+id = "xgoogle-ctf-2025-circo"
+title = "circo"
+new = "Reversing task from Google CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2025/quals/rev-circo"]]
+
+[[steps]]
+id = "xgoogle-ctf-2025-fluffy"
+title = "fluffy"
+new = "Reversing task from Google CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2025/quals/rev-fluffy"]]
+
+[[steps]]
+id = "xgoogle-ctf-2025-multiarch-1"
+title = "multiarch 1"
+new = "Reversing task from Google CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2025/quals/rev-multiarch-1"]]
+
+[[steps]]
+id = "xgoogle-ctf-2025-puzzlepuzzle"
+title = "puzzlepuzzle"
+new = "Reversing task from Google CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2025/quals/rev-puzzlepuzzle"]]
+
+[[steps]]
+id = "xgoogle-ctf-2025-datadefinition"
+title = "datadefinition"
+new = "Exploitation task from Google CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2025/quals/pwn-datadefinition"]]
+
+[[steps]]
+id = "xgoogle-ctf-2025-internship"
+title = "internship"
+new = "Exploitation task from Google CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2025/quals/pwn-internship"]]
+
+[[steps]]
+id = "xgoogle-ctf-2025-multiarch-2"
+title = "multiarch 2"
+new = "Exploitation task from Google CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2025/quals/pwn-multiarch-2"]]
+
+[[steps]]
+id = "xgoogle-ctf-2025-playbook"
+title = "playbook"
+new = "Exploitation task from Google CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2025/quals/pwn-playbook"]]
+
+[[steps]]
+id = "xgoogle-ctf-2025-the-classic-notes-app"
+title = "the classic notes app"
+new = "Exploitation task from Google CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2025/quals/pwn-the-classic-notes-app"]]
+
+[[steps]]
+id = "xgoogle-ctf-2025-webz"
+title = "webz"
+new = "Exploitation task from Google CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2025/quals/pwn-webz"]]
+
+[[steps]]
+id = "xgoogle-ctf-2025-filtermaze"
+title = "filtermaze"
+new = "Cryptography task from Google CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2025/quals/crypto-filtermaze"]]
+
+[[steps]]
+id = "xgoogle-ctf-2025-merkurated"
+title = "merkurated"
+new = "Cryptography task from Google CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2025/quals/crypto-merkurated"]]
+
+[[steps]]
+id = "xgoogle-ctf-2025-numerology"
+title = "numerology"
+new = "Cryptography task from Google CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2025/quals/crypto-numerology"]]
+
+[[steps]]
+id = "xgoogle-ctf-2025-sphinx"
+title = "sphinx"
+new = "Cryptography task from Google CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2025/quals/crypto-sphinx"]]
+
+[[steps]]
+id = "xgoogle-ctf-2025-underhanded"
+title = "underhanded"
+new = "Cryptography task from Google CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2025/quals/crypto-underhanded"]]
+
+[[steps]]
+id = "xgoogle-ctf-2025-inspector-gadget"
+title = "inspector gadget"
+new = "Web security task from Google CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2025/quals/web-inspector-gadget"]]
+
+[[steps]]
+id = "xgoogle-ctf-2025-js-safe-6"
+title = "js safe 6"
+new = "Web security task from Google CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2025/quals/web-js-safe-6"]]
+
+[[steps]]
+id = "xgoogle-ctf-2025-lost-in-transliteration"
+title = "lost in transliteration"
+new = "Web security task from Google CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2025/quals/web-lost-in-transliteration"]]
+
+[[steps]]
+id = "xgoogle-ctf-2025-mythos-perl"
+title = "mythos perl"
+new = "Web security task from Google CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2025/quals/web-mythos-perl"]]
+
+[[steps]]
+id = "xgoogle-ctf-2025-mythos-python"
+title = "mythos python"
+new = "Web security task from Google CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2025/quals/web-mythos-python"]]
+
+[[steps]]
+id = "xgoogle-ctf-2025-postviewer5"
+title = "postviewer5"
+new = "Web security task from Google CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2025/quals/web-postviewer5"]]
+
+[[steps]]
+id = "xgoogle-ctf-2025-postviewer5-ff"
+title = "postviewer5 ff"
+new = "Web security task from Google CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2025/quals/web-postviewer5-ff"]]
+
+[[steps]]
+id = "xgoogle-ctf-2025-sourceless"
+title = "sourceless"
+new = "Web security task from Google CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2025/quals/web-sourceless"]]
+
+[[steps]]
+id = "xgoogle-ctf-2025-bpfbox"
+title = "bpfbox"
+new = "Miscellaneous task from Google CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2025/quals/misc-bpfbox"]]
+
+[[steps]]
+id = "xgoogle-ctf-2025-fishmaze"
+title = "fishmaze"
+new = "Miscellaneous task from Google CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2025/quals/misc-fishmaze"]]
+
+[[steps]]
+id = "xgoogle-ctf-2025-hwsim"
+title = "hwsim"
+new = "Miscellaneous task from Google CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2025/quals/misc-hwsim"]]
+
+[[steps]]
+id = "xgoogle-ctf-2025-mega-rust-1"
+title = "mega rust 1"
+new = "Miscellaneous task from Google CTF 2025. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2025/quals/misc-mega-rust-1"]]

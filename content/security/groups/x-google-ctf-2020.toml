@@ -1,0 +1,365 @@
+id = "x-google-ctf-2020"
+kind = "contest"
+name = "Google CTF 2020"
+summary = "Every challenge from Google CTF 2020, straight from the organisers' public repository with source and, usually, a solution. Difficulty is estimated from the contest, not from each task."
+
+[[steps]]
+id = "xgoogle-ctf-2020-android"
+title = "android"
+new = "Reversing task from Google CTF 2020. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2020/quals/reversing-android"]]
+
+[[steps]]
+id = "xgoogle-ctf-2020-beginner"
+title = "beginner"
+new = "Reversing task from Google CTF 2020. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2020/quals/reversing-beginner"]]
+
+[[steps]]
+id = "xgoogle-ctf-2020-dotnet"
+title = "dotnet"
+new = "Reversing task from Google CTF 2020. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2020/quals/reversing-dotnet"]]
+
+[[steps]]
+id = "xgoogle-ctf-2020-sprint"
+title = "sprint"
+new = "Reversing task from Google CTF 2020. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2020/quals/reversing-sprint"]]
+
+[[steps]]
+id = "xgoogle-ctf-2020-app-ads"
+title = "app ads"
+new = "Exploitation task from Google CTF 2020. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2020/quals/pwn-app-ads"]]
+
+[[steps]]
+id = "xgoogle-ctf-2020-echo"
+title = "echo"
+new = "Exploitation task from Google CTF 2020. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2020/quals/pwn-echo"]]
+
+[[steps]]
+id = "xgoogle-ctf-2020-exceptional"
+title = "exceptional"
+new = "Exploitation task from Google CTF 2020. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2020/quals/pwn-exceptional"]]
+
+[[steps]]
+id = "xgoogle-ctf-2020-gatekey"
+title = "gatekey"
+new = "Exploitation task from Google CTF 2020. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2020/quals/pwn-gatekey"]]
+
+[[steps]]
+id = "xgoogle-ctf-2020-namespacefs"
+title = "namespacefs"
+new = "Exploitation task from Google CTF 2020. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2020/quals/sandbox-namespacefs"]]
+
+[[steps]]
+id = "xgoogle-ctf-2020-teleport"
+title = "teleport"
+new = "Exploitation task from Google CTF 2020. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2020/quals/sandbox-teleport"]]
+
+[[steps]]
+id = "xgoogle-ctf-2020-threading"
+title = "threading"
+new = "Exploitation task from Google CTF 2020. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2020/quals/sandbox-threading"]]
+
+[[steps]]
+id = "xgoogle-ctf-2020-tracing"
+title = "tracing"
+new = "Exploitation task from Google CTF 2020. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2020/quals/pwn-tracing"]]
+
+[[steps]]
+id = "xgoogle-ctf-2020-writeonly"
+title = "writeonly"
+new = "Exploitation task from Google CTF 2020. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2020/quals/sandbox-writeonly"]]
+
+[[steps]]
+id = "xgoogle-ctf-2020-sharky"
+title = "sharky"
+new = "Cryptography task from Google CTF 2020. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2020/quals/crypto-sharky"]]
+
+[[steps]]
+id = "xgoogle-ctf-2020-littlethings"
+title = "littlethings"
+new = "Web security task from Google CTF 2020. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2020/quals/web-littlethings"]]
+
+[[steps]]
+id = "xgoogle-ctf-2020-littlethings-fixed"
+title = "littlethings fixed"
+new = "Web security task from Google CTF 2020. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2020/quals/web-littlethings-fixed"]]
+
+[[steps]]
+id = "xgoogle-ctf-2020-littlethings-public"
+title = "littlethings public"
+new = "Web security task from Google CTF 2020. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2020/quals/web-littlethings-public"]]
+
+[[steps]]
+id = "xgoogle-ctf-2020-log-me-in"
+title = "log me in"
+new = "Web security task from Google CTF 2020. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2020/quals/web-log-me-in"]]
+
+[[steps]]
+id = "xgoogle-ctf-2020-pasteurize"
+title = "pasteurize"
+new = "Web security task from Google CTF 2020. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+lessons = ["client"]
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2020/quals/web-pasteurize"]]
+
+[[steps]]
+id = "xgoogle-ctf-2020-typeselfsub"
+title = "typeselfsub"
+new = "Web security task from Google CTF 2020. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2020/quals/web-typeselfsub"]]
+
+[[steps]]
+id = "xgoogle-ctf-2020-typeselfsub-support"
+title = "typeselfsub support"
+new = "Web security task from Google CTF 2020. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2020/quals/web-typeselfsub-support"]]
+
+[[steps]]
+id = "xgoogle-ctf-2020-avr"
+title = "avr"
+new = "Hardware task from Google CTF 2020. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 7
+subtopic = "CTF hardware"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2020/quals/hardware-avr"]]
+
+[[steps]]
+id = "xgoogle-ctf-2020-basics"
+title = "basics"
+new = "Hardware task from Google CTF 2020. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 7
+subtopic = "CTF hardware"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2020/quals/hardware-basics"]]
+
+[[steps]]
+id = "xgoogle-ctf-2020-registers"
+title = "registers"
+new = "Hardware task from Google CTF 2020. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 7
+subtopic = "CTF hardware"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2020/quals/hardware-registers"]]

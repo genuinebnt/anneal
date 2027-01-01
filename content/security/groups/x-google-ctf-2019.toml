@@ -1,0 +1,259 @@
+id = "x-google-ctf-2019"
+kind = "contest"
+name = "Google CTF 2019"
+summary = "Every challenge from Google CTF 2019, straight from the organisers' public repository with source and, usually, a solution. Difficulty is estimated from the contest, not from each task."
+
+[[steps]]
+id = "xgoogle-ctf-2019-android"
+title = "android"
+new = "Reversing task from Google CTF 2019. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/quals/reversing-android"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-dialtone"
+title = "dialtone"
+new = "Reversing task from Google CTF 2019. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/quals/reversing-dialtone"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-caas"
+title = "caas"
+new = "Exploitation task from Google CTF 2019. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/quals/sandbox-caas"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-devmaster-8001"
+title = "devmaster 8001"
+new = "Exploitation task from Google CTF 2019. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/quals/sandbox-devmaster-8001"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-jit"
+title = "jit"
+new = "Exploitation task from Google CTF 2019. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/quals/pwn-jit"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-monochromatic"
+title = "monochromatic"
+new = "Exploitation task from Google CTF 2019. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/quals/sandbox-monochromatic"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-regex"
+title = "regex"
+new = "Exploitation task from Google CTF 2019. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/quals/pwn-regex"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-sandstone"
+title = "sandstone"
+new = "Exploitation task from Google CTF 2019. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/quals/sandbox-sandstone"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-secureboot"
+title = "secureboot"
+new = "Exploitation task from Google CTF 2019. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/quals/pwn-secureboot"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-bnv"
+title = "bnv"
+new = "Web security task from Google CTF 2019. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/quals/web-bnv"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-glotto"
+title = "glotto"
+new = "Web security task from Google CTF 2019. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/quals/web-glotto"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-gphotos"
+title = "gphotos"
+new = "Web security task from Google CTF 2019. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/quals/web-gphotos"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-pastetastic"
+title = "pastetastic"
+new = "Web security task from Google CTF 2019. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/quals/web-pastetastic"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-flagrom"
+title = "flagrom"
+new = "Hardware task from Google CTF 2019. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 7
+subtopic = "CTF hardware"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/quals/hardware-flagrom"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-remotecontrol"
+title = "remotecontrol"
+new = "Hardware task from Google CTF 2019. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 7
+subtopic = "CTF hardware"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/quals/hardware-remotecontrol"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-doomed"
+title = "doomed"
+new = "Miscellaneous task from Google CTF 2019. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/quals/misc-doomed"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-sc00p"
+title = "sc00p"
+new = "Miscellaneous task from Google CTF 2019. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/quals/misc-sc00p"]]

@@ -1,0 +1,207 @@
+id = "L8"
+kind = "level"
+number = 8
+name = "Expert"
+summary = "Long, mixed challenges. You choose the tools, and the writeup matters as much as the flag."
+read = "Rootkits and Bootkits, parts 2 and 3. OST2 Architecture 4001 and 4021. <a href=\"https://shd.mit.edu/2026\">MIT Secure Hardware Design</a> labs. REcon talks."
+extra = "SekaiCTF 2025 reversing set, UIUCTF 2025 \"SMM Is Asleep\", PhrackCTF, Flare-On 2014 to 2026"
+
+[[steps]]
+id = "flare1"
+title = "Flare-On 13: first challenge"
+new = "How the yearly Flare-On contest feels."
+topic = 2
+subtopic = "Puzzle"
+difficulty = 4
+priority = "must"
+relevance = "core"
+feel = "Easy"
+platform = "win"
+kind = "CTF"
+links = [["Open Flare-On", "https://flare-on.com"]]
+password = "flare"
+tasks = ["Write your notes as if for a colleague."]
+done_when = "Solved, with a writeup you would show someone."
+
+[[steps]]
+id = "mba"
+title = "how2rev: mixed boolean-arithmetic"
+new = "Simplify arithmetic written to confuse you."
+topic = 4
+subtopic = "Obfuscation"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "py"
+format = "ELF"
+kind = "Reading"
+links = [["Open how2rev", "https://how2rev.github.io"]]
+tasks = ["Simplify one expression by hand, one with Z3 and one with a tool."]
+done_when = "You can prove that each simplification is right."
+
+[[steps]]
+id = "nanomites"
+title = "Root-Me: ELF x64 - Nanomites"
+new = "A program that debugs its own child to steer it."
+topic = 4
+subtopic = "Protection"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "Crackme"
+links = [["Open Root-Me Cracking", "https://www.root-me.org/en/Challenges/Cracking/"]]
+tasks = ["Log every trap and what the parent does about it."]
+done_when = "You rebuilt the child so that it runs alone."
+
+[[steps]]
+id = "cartridge"
+title = "C32 Cartridge"
+new = "Write an emulator for an invented console."
+topic = 4
+subtopic = "Virtual machine"
+difficulty = 4
+priority = "optional"
+relevance = "core"
+feel = "Play"
+platform = "lin64"
+format = "ELF"
+kind = "Game"
+own = true
+builds = "C"
+tasks = ["Get the game drawing first, then playable, then beat the hidden level."]
+done_when = "The hidden level is finished in your emulator."
+alternative = "Write a CHIP-8 emulator from its public specification, then reverse one of its games."
+
+[[steps]]
+id = "fsop"
+title = "pwn.college File Struct Exploits, every challenge"
+new = "Turn the C library's file handling into a weapon."
+topic = 6
+subtopic = "Exploitation"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "web"
+format = "ELF"
+kind = "Course"
+links = [["Open pwn.college", "https://pwn.college/dojos"]]
+tasks = ["Read the glibc source for <code>FILE</code> beside the challenge."]
+done_when = "You can read and write any address through a corrupted file structure."
+gap = "The challenges are not listed one by one here."
+
+[[steps]]
+id = "patchtue"
+title = "C33 Patch Tuesday"
+new = "Find a security bug from its fix."
+topic = 4
+subtopic = "Diffing"
+difficulty = 4
+priority = "must"
+relevance = "core"
+feel = "Easy"
+platform = "multi"
+format = "ELF"
+kind = "Lab"
+own = true
+builds = "C, D"
+lessons = ["bugs", "crashes"]
+tasks = ["Compare two versions of a server and name the bug.", "Trigger it in the old version."]
+done_when = "A crash in the old one, and none in the new one."
+alternative = "The diffing chapter of <a href=\"https://how2rev.github.io\">how2rev</a>."
+
+[[steps]]
+id = "whitebox"
+title = "C34 White box, with the Deadpool tutorials"
+new = "Recover a key from a cipher that was built to hide it."
+topic = 5
+subtopic = "Crypto"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "Lab"
+own = true
+builds = "A, C"
+links = [["Deadpool white-box AES tutorials", "https://github.com/SideChannelMarvels/Deadpool/wiki/"]]
+tasks = ["Follow Deadpool tutorials 1 and 2 first.", "Then inject faults into ours and recover the key."]
+done_when = "You decrypt a message with the recovered key."
+alternative = "The Deadpool tutorials are complete on their own."
+
+[[steps]]
+id = "bootfirst"
+title = "C35 Boot first"
+new = "Reverse a lock that runs before any operating system."
+topic = 7
+subtopic = "Firmware"
+difficulty = 5
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "fw"
+kind = "Lab"
+own = true
+builds = "A, C"
+tasks = ["Find the load address, then the entry point, then the check."]
+done_when = "The board boots in QEMU with your key."
+alternative = "UIUCTF 2025 \"Launch Sequence\", from the <a href=\"https://github.com/sigpwny/UIUCTF-2025-Public\">public repository</a>."
+
+[[steps]]
+id = "crackmesctf"
+title = "crackmes.one CTF 2026: all twelve"
+new = "A modern set from the crackmes.one community."
+topic = 2
+subtopic = "Crackme"
+difficulty = 4
+priority = "must"
+relevance = "core"
+feel = "Play"
+platform = "any"
+format = "PE, ELF"
+kind = "CTF"
+links = [["Get the challenges", "https://github.com/crackmesone/ctf-2026-challenges-public"]]
+tasks = ["Start with one Windows and one Linux task, then do the rest."]
+done_when = "Three solved."
+rest = ["x-crackmes-one-ctf-2026"]
+
+[[steps]]
+id = "gsecure"
+title = "Google CTF 2019: Secure Boot"
+new = "Break into UEFI firmware settings and switch off secure boot."
+topic = 7
+subtopic = "Firmware"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "fw"
+format = "PE"
+kind = "CTF"
+links = [["Writeup, which shows the setup", "https://devcraft.io/2019/06/25/secure-boot-google-ctf-2019-quals.html"], ["Google CTF archive", "https://github.com/google/google-ctf"]]
+tasks = ["Find the key that opens the boot menu, then the overflow behind it."]
+done_when = "The modified system boots."
+
+[[steps]]
+id = "capstone"
+title = "C36 Capstone"
+new = "Everything: a Rust client, its own virtual machine, broken crypto and an exploitable server."
+topic = 11
+subtopic = "Mixed"
+difficulty = 5
+priority = "must"
+relevance = "core"
+feel = "Stretch"
+platform = "multi"
+format = "ELF"
+kind = "CTF"
+own = true
+builds = "C"
+tasks = ["Plan on paper before you open a tool.", "Write the report as you go."]
+done_when = "You control the server, and someone else can follow your report."
+alternative = "The last three challenges of any Flare-On year, with a full report."

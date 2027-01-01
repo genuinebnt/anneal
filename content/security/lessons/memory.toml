@@ -1,0 +1,59 @@
+title = "Memory, pointers and structures in a running program"
+summary = "Why an address changes, what stays the same, and a small reader that proves it."
+topic = "Reading code / Memory"
+next = ["g-ce", "g-viewer", "roster"]
+html = '''
+<p>A running program keeps its data in three kinds of place. Globals live inside the program's own file image. Locals live on the stack. Everything created while it runs lives on the heap. The system moves all three each time the program starts, so an address you wrote down yesterday is useless today.</p>
+<p>What stays the same is distance. A global is always the same number of bytes from the start of its module, and a field is always the same number of bytes from the start of its structure. Nearly everything in game hacking, structure recovery and anti-cheat work rests on those two facts.</p>
+<h2>A program to look at</h2>
+<pre>struct Weapon { int id; int ammo; };
+struct Player { char name[16]; int health; float x, y; struct Weapon *gun; };
+struct Player *me;                     /* a global: always at the same offset */
+int main(void) {
+  me = calloc(1, sizeof *me);
+  me-&gt;health = 100; me-&gt;x = 12.5f; me-&gt;y = -3.0f;
+  me-&gt;gun = calloc(1, sizeof *me-&gt;gun); me-&gt;gun-&gt;ammo = 30;
+  snprintf(me-&gt;name, 16, "genny");
+  printf("pid %d  &amp;me %p  me %p  &amp;ammo %p\n", getpid(), (void*)&amp;me, (void*)me, (void*)&amp;me-&gt;gun-&gt;ammo);
+  fflush(stdout); getchar();
+}</pre>
+<p>Two runs on Linux printed this:</p>
+<pre>pid 18297  &amp;me 0x55b7ce59b030  me 0x55b7ff1ff2a0  &amp;ammo 0x55b7ff1ff2d4
+pid 18307  &amp;me 0x5631d6b09030  me 0x563204e912a0  &amp;ammo 0x563204e912d4</pre>
+<p>Every address changed. But <code>&amp;me</code> is <code>0x4030</code> bytes after the start of the module both times, and <code>ammo</code> can always be reached by the same walk.</p>
+<h2>The walk</h2>
+<table><thead><tr><th>Step</th><th>Where you are</th><th>Add</th><th>Then</th></tr></thead><tbody><tr><td>1</td><td>Start of the module</td><td><code>0x4030</code></td><td>Read a pointer: this is the player</td></tr><tr><td>2</td><td>The player</td><td><code>0x20</code></td><td>Read a pointer: this is the gun</td></tr><tr><td>3</td><td>The gun</td><td><code>0x4</code></td><td>Read a number: this is the ammunition</td></tr></tbody></table>
+<p>People write this as <code>module + 0x4030, 0x20, 0x4</code> and call it a pointer path, or a multi-level pointer.</p>
+<h2>Reading it from outside</h2>
+<pre>import struct, sys
+pid, offset = int(sys.argv[1]), int(sys.argv[2], 16)
+
+def module_base(name):
+    for line in open(f"/proc/{pid}/maps"):
+        if line.rstrip().endswith("/" + name):
+            return int(line.split("-")[0], 16)
+
+mem = open(f"/proc/{pid}/mem", "rb")
+def read(addr, fmt):
+    mem.seek(addr)
+    return struct.unpack(fmt, mem.read(struct.calcsize(fmt)))
+
+base = module_base("player")
+player, = read(base + offset, "&lt;Q")
+name, health, x, y, gun = read(player, "&lt;16siff4xQ")
+gun_id, ammo = read(gun, "&lt;ii")
+print(hex(base), name.rstrip(b"\0").decode(), health, x, y, ammo)</pre>
+<pre>$ nm player | grep ' me$'
+0000000000004030 B me
+$ python3 peek.py 18307 4030
+0x5631d6b05000 genny 100 12.5 -3.0 30</pre>
+<p>It printed the same player on both runs, with a different base each time. On Windows the idea is identical. You ask for the module list and then call <code>ReadProcessMemory</code>, as <a ref="#apis">#lesson-apis</a> describes.</p>
+<h2>Working out a structure you have no source for</h2>
+<ol><li>Find one field whose value you can change, such as health.</li><li>Look at the bytes around it. Small whole numbers, sensible decimals and readable text stand out.</li><li>A value that looks like an address is a pointer. Follow it and repeat.</li><li>Change one thing in the program, compare, and name one field at a time.</li><li>Confirm with the code. An access such as <code>[rbx+0x10]</code> tells you an offset and a size for certain.</li></ol>
+<p>ReClass.NET is built for steps 2 to 4, and a decompiler's structure editor for step 5.</p>
+<h2>Check yourself</h2>
+<ol><li>In the format <code>&lt;16siff4xQ</code>, what are the four skipped bytes?</li><li>Why would a 32-bit build of the same program have different offsets?</li></ol>
+<details><summary>Show the answers</summary>
+<ol><li>Padding. The pointer needs an address divisible by 8, and the fields before it end at byte 28, so the compiler leaves four bytes unused.</li><li>Pointers are four bytes, so the padding disappears and <code>gun</code> moves from <code>0x20</code> to <code>0x1c</code>.</li></ol>
+</details>
+'''

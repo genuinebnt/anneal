@@ -1,0 +1,770 @@
+id = "x-la-ctf-2024"
+kind = "contest"
+name = "LA CTF 2024"
+summary = "Every challenge from LA CTF 2024, straight from the organisers' public repository with source and, usually, a solution. Difficulty is estimated from the contest, not from each task."
+
+[[steps]]
+id = "xla-ctf-2024-aplet321"
+title = "aplet321"
+new = "Reversing task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/rev/aplet321"]]
+
+[[steps]]
+id = "xla-ctf-2024-flag-finder"
+title = "flag finder"
+new = "Reversing task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/rev/flag-finder"]]
+
+[[steps]]
+id = "xla-ctf-2024-glottem"
+title = "glottem"
+new = "Reversing task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/rev/glottem"]]
+
+[[steps]]
+id = "xla-ctf-2024-meow-meow"
+title = "meow meow"
+new = "Reversing task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/rev/meow-meow"]]
+
+[[steps]]
+id = "xla-ctf-2024-puzzlepalooza"
+title = "puzzlepalooza"
+new = "Reversing task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/rev/puzzlepalooza"]]
+
+[[steps]]
+id = "xla-ctf-2024-rbp"
+title = "rbp"
+new = "Reversing task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/rev/rbp"]]
+
+[[steps]]
+id = "xla-ctf-2024-shattered-memories"
+title = "shattered memories"
+new = "Reversing task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/rev/shattered-memories"]]
+
+[[steps]]
+id = "xla-ctf-2024-technically-correct"
+title = "technically correct"
+new = "Reversing task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/rev/technically-correct"]]
+
+[[steps]]
+id = "xla-ctf-2024-the-secret-of-java-island"
+title = "the secret of java island"
+new = "Reversing task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/rev/the-secret-of-java-island"]]
+
+[[steps]]
+id = "xla-ctf-2024-52-card-monty"
+title = "52 card monty"
+new = "Exploitation task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/pwn/52-card-monty"]]
+
+[[steps]]
+id = "xla-ctf-2024-53-card-monty"
+title = "53 card monty"
+new = "Exploitation task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/pwn/53-card-monty"]]
+
+[[steps]]
+id = "xla-ctf-2024-aplet123"
+title = "aplet123"
+new = "Exploitation task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/pwn/aplet123"]]
+
+[[steps]]
+id = "xla-ctf-2024-flipma"
+title = "flipma"
+new = "Exploitation task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/pwn/flipma"]]
+
+[[steps]]
+id = "xla-ctf-2024-heapsort"
+title = "heapsort"
+new = "Exploitation task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/pwn/heapsort"]]
+
+[[steps]]
+id = "xla-ctf-2024-pizza"
+title = "pizza"
+new = "Exploitation task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/pwn/pizza"]]
+
+[[steps]]
+id = "xla-ctf-2024-polypwn"
+title = "polypwn"
+new = "Exploitation task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/pwn/polypwn"]]
+
+[[steps]]
+id = "xla-ctf-2024-ppplot"
+title = "ppplot"
+new = "Exploitation task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/pwn/ppplot"]]
+
+[[steps]]
+id = "xla-ctf-2024-sus"
+title = "sus"
+new = "Exploitation task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/pwn/sus"]]
+
+[[steps]]
+id = "xla-ctf-2024-woogie-boogie"
+title = "woogie boogie"
+new = "Exploitation task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/pwn/woogie-boogie"]]
+
+[[steps]]
+id = "xla-ctf-2024-yacc"
+title = "yacc"
+new = "Exploitation task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/pwn/yacc"]]
+
+[[steps]]
+id = "xla-ctf-2024-any-percent-ssg"
+title = "any percent ssg"
+new = "Cryptography task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/crypto/any-percent-ssg"]]
+
+[[steps]]
+id = "xla-ctf-2024-budget-bag"
+title = "budget bag"
+new = "Cryptography task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/crypto/budget-bag"]]
+
+[[steps]]
+id = "xla-ctf-2024-holyt"
+title = "holyt"
+new = "Cryptography task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/crypto/holyt"]]
+
+[[steps]]
+id = "xla-ctf-2024-pprngc"
+title = "pprngc"
+new = "Cryptography task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/crypto/pprngc"]]
+
+[[steps]]
+id = "xla-ctf-2024-prove-it"
+title = "prove it"
+new = "Cryptography task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/crypto/prove-it"]]
+
+[[steps]]
+id = "xla-ctf-2024-selamat-pagi"
+title = "selamat pagi"
+new = "Cryptography task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/crypto/selamat-pagi"]]
+
+[[steps]]
+id = "xla-ctf-2024-shuffle"
+title = "shuffle"
+new = "Cryptography task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/crypto/shuffle"]]
+
+[[steps]]
+id = "xla-ctf-2024-valentines-day"
+title = "valentines day"
+new = "Cryptography task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/crypto/valentines-day"]]
+
+[[steps]]
+id = "xla-ctf-2024-very-hot"
+title = "very hot"
+new = "Cryptography task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/crypto/very-hot"]]
+
+[[steps]]
+id = "xla-ctf-2024-biscuit-of-totality"
+title = "biscuit of totality"
+new = "Web security task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/web/biscuit-of-totality"]]
+
+[[steps]]
+id = "xla-ctf-2024-ctf-wiki"
+title = "ctf wiki"
+new = "Web security task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/web/ctf-wiki"]]
+
+[[steps]]
+id = "xla-ctf-2024-flaglang"
+title = "flaglang"
+new = "Web security task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/web/flaglang"]]
+
+[[steps]]
+id = "xla-ctf-2024-jason-web-token"
+title = "jason web token"
+new = "Web security task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+lessons = ["tokens"]
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/web/jason-web-token"]]
+
+[[steps]]
+id = "xla-ctf-2024-la-housing-portal"
+title = "la housing portal"
+new = "Web security task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/web/la-housing-portal"]]
+
+[[steps]]
+id = "xla-ctf-2024-new-housing-portal"
+title = "new housing portal"
+new = "Web security task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/web/new-housing-portal"]]
+
+[[steps]]
+id = "xla-ctf-2024-penguin-login"
+title = "penguin login"
+new = "Web security task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/web/penguin-login"]]
+
+[[steps]]
+id = "xla-ctf-2024-pogn"
+title = "pogn"
+new = "Web security task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/web/pogn"]]
+
+[[steps]]
+id = "xla-ctf-2024-quickstyle"
+title = "quickstyle"
+new = "Web security task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/web/quickstyle"]]
+
+[[steps]]
+id = "xla-ctf-2024-terms-and-conditions"
+title = "terms and conditions"
+new = "Web security task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/web/terms-and-conditions"]]
+
+[[steps]]
+id = "xla-ctf-2024-closed"
+title = "closed"
+new = "Miscellaneous task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/misc/closed"]]
+
+[[steps]]
+id = "xla-ctf-2024-discord-events"
+title = "discord events"
+new = "Miscellaneous task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/misc/discord-events"]]
+
+[[steps]]
+id = "xla-ctf-2024-eth-challenge-base"
+title = "eth challenge base"
+new = "Miscellaneous task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/misc/eth-challenge-base"]]
+
+[[steps]]
+id = "xla-ctf-2024-gacha"
+title = "gacha"
+new = "Miscellaneous task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/misc/gacha"]]
+
+[[steps]]
+id = "xla-ctf-2024-infinite-loop"
+title = "infinite loop"
+new = "Miscellaneous task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/misc/infinite-loop"]]
+
+[[steps]]
+id = "xla-ctf-2024-jsfudge"
+title = "jsfudge"
+new = "Miscellaneous task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/misc/jsfudge"]]
+
+[[steps]]
+id = "xla-ctf-2024-mixed-signals"
+title = "mixed signals"
+new = "Miscellaneous task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/misc/mixed-signals"]]
+
+[[steps]]
+id = "xla-ctf-2024-my-poor-git"
+title = "my poor git"
+new = "Miscellaneous task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/misc/my-poor-git"]]
+
+[[steps]]
+id = "xla-ctf-2024-my-smart-git"
+title = "my smart git"
+new = "Miscellaneous task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/misc/my-smart-git"]]
+
+[[steps]]
+id = "xla-ctf-2024-one-by-one"
+title = "one by one"
+new = "Miscellaneous task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/misc/one-by-one"]]
+
+[[steps]]
+id = "xla-ctf-2024-remis-world"
+title = "remis world"
+new = "Miscellaneous task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/misc/remis-world"]]
+
+[[steps]]
+id = "xla-ctf-2024-zerocoin"
+title = "zerocoin"
+new = "Miscellaneous task from LA CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/uclaacm/lactf-archive/tree/main/2024/misc/zerocoin"]]

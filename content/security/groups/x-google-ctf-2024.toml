@@ -1,0 +1,514 @@
+id = "x-google-ctf-2024"
+kind = "contest"
+name = "Google CTF 2024"
+summary = "Every challenge from Google CTF 2024, straight from the organisers' public repository with source and, usually, a solution. Difficulty is estimated from the contest, not from each task."
+
+[[steps]]
+id = "xgoogle-ctf-2024-arcade"
+title = "arcade"
+new = "Reversing task from Google CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2024/quals/rev-arcade"]]
+
+[[steps]]
+id = "xgoogle-ctf-2024-bomberman"
+title = "bomberman"
+new = "Reversing task from Google CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2024/quals/rev-bomberman"]]
+
+[[steps]]
+id = "xgoogle-ctf-2024-ieee"
+title = "ieee"
+new = "Reversing task from Google CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2024/quals/rev-ieee"]]
+
+[[steps]]
+id = "xgoogle-ctf-2024-ilovecrackmes"
+title = "ilovecrackmes"
+new = "Reversing task from Google CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2024/quals/rev-ilovecrackmes"]]
+
+[[steps]]
+id = "xgoogle-ctf-2024-notobfuscated"
+title = "notobfuscated"
+new = "Reversing task from Google CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2024/quals/rev-notobfuscated"]]
+
+[[steps]]
+id = "xgoogle-ctf-2024-rustyschool"
+title = "rustyschool"
+new = "Reversing task from Google CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2024/quals/rev-rustyschool"]]
+
+[[steps]]
+id = "xgoogle-ctf-2024-x86perm"
+title = "x86perm"
+new = "Reversing task from Google CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2024/quals/rev-x86perm"]]
+
+[[steps]]
+id = "xgoogle-ctf-2024-encrypted-runner"
+title = "encrypted runner"
+new = "Exploitation task from Google CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2024/quals/pwn-encrypted-runner"]]
+
+[[steps]]
+id = "xgoogle-ctf-2024-fasterbox"
+title = "fasterbox"
+new = "Exploitation task from Google CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2024/quals/pwn-fasterbox"]]
+
+[[steps]]
+id = "xgoogle-ctf-2024-heat"
+title = "heat"
+new = "Exploitation task from Google CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2024/quals/pwn-heat"]]
+
+[[steps]]
+id = "xgoogle-ctf-2024-knife"
+title = "knife"
+new = "Exploitation task from Google CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2024/quals/pwn-knife"]]
+
+[[steps]]
+id = "xgoogle-ctf-2024-unicornel"
+title = "unicornel"
+new = "Exploitation task from Google CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2024/quals/pwn-unicornel"]]
+
+[[steps]]
+id = "xgoogle-ctf-2024-blinders"
+title = "blinders"
+new = "Cryptography task from Google CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2024/quals/crypto-blinders"]]
+
+[[steps]]
+id = "xgoogle-ctf-2024-desfunctional"
+title = "desfunctional"
+new = "Cryptography task from Google CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2024/quals/crypto-desfunctional"]]
+
+[[steps]]
+id = "xgoogle-ctf-2024-idea"
+title = "idea"
+new = "Cryptography task from Google CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2024/quals/crypto-idea"]]
+
+[[steps]]
+id = "xgoogle-ctf-2024-mceliece"
+title = "mceliece"
+new = "Cryptography task from Google CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2024/quals/crypto-mceliece"]]
+
+[[steps]]
+id = "xgoogle-ctf-2024-otp"
+title = "otp"
+new = "Cryptography task from Google CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2024/quals/crypto-otp"]]
+
+[[steps]]
+id = "xgoogle-ctf-2024-zkpok"
+title = "zkpok"
+new = "Cryptography task from Google CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2024/quals/crypto-zkpok"]]
+
+[[steps]]
+id = "xgoogle-ctf-2024-game-arcade"
+title = "game arcade"
+new = "Web security task from Google CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2024/quals/web-game-arcade"]]
+
+[[steps]]
+id = "xgoogle-ctf-2024-game-arcade-bot"
+title = "game arcade bot"
+new = "Web security task from Google CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2024/quals/web-game-arcade-bot"]]
+
+[[steps]]
+id = "xgoogle-ctf-2024-grandprixheaven"
+title = "grandprixheaven"
+new = "Web security task from Google CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2024/quals/web-grandprixheaven"]]
+
+[[steps]]
+id = "xgoogle-ctf-2024-grandprixheaven-bot"
+title = "grandprixheaven bot"
+new = "Web security task from Google CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2024/quals/web-grandprixheaven-bot"]]
+
+[[steps]]
+id = "xgoogle-ctf-2024-in-the-shadows"
+title = "in the shadows"
+new = "Web security task from Google CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2024/quals/web-in-the-shadows"]]
+
+[[steps]]
+id = "xgoogle-ctf-2024-in-the-shadows-bot"
+title = "in the shadows bot"
+new = "Web security task from Google CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2024/quals/web-in-the-shadows-bot"]]
+
+[[steps]]
+id = "xgoogle-ctf-2024-postviewer3"
+title = "postviewer3"
+new = "Web security task from Google CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2024/quals/web-postviewer3"]]
+
+[[steps]]
+id = "xgoogle-ctf-2024-postviewer3-bot"
+title = "postviewer3 bot"
+new = "Web security task from Google CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2024/quals/web-postviewer3-bot"]]
+
+[[steps]]
+id = "xgoogle-ctf-2024-sappy"
+title = "sappy"
+new = "Web security task from Google CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2024/quals/web-sappy"]]
+
+[[steps]]
+id = "xgoogle-ctf-2024-sappy-bot"
+title = "sappy bot"
+new = "Web security task from Google CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2024/quals/web-sappy-bot"]]
+
+[[steps]]
+id = "xgoogle-ctf-2024-auxin2"
+title = "auxin2"
+new = "Miscellaneous task from Google CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2024/quals/misc-auxin2"]]
+
+[[steps]]
+id = "xgoogle-ctf-2024-h8-teaser"
+title = "h8 teaser"
+new = "Miscellaneous task from Google CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2024/quals/misc-h8-teaser"]]
+
+[[steps]]
+id = "xgoogle-ctf-2024-hwsim"
+title = "hwsim"
+new = "Miscellaneous task from Google CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2024/quals/misc-hwsim"]]
+
+[[steps]]
+id = "xgoogle-ctf-2024-onlyecho"
+title = "onlyecho"
+new = "Miscellaneous task from Google CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2024/quals/misc-onlyecho"]]
+
+[[steps]]
+id = "xgoogle-ctf-2024-py-storage"
+title = "py storage"
+new = "Miscellaneous task from Google CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2024/quals/misc-py-storage"]]
+
+[[steps]]
+id = "xgoogle-ctf-2024-pycalc"
+title = "pycalc"
+new = "Miscellaneous task from Google CTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2024/quals/misc-pycalc"]]

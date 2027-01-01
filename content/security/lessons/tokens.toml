@@ -1,0 +1,52 @@
+title = "Tokens, passwords and sessions"
+summary = "Build and check a signed token in thirty lines, then learn the mistakes servers make with them."
+topic = "Web / Authentication"
+next = ["w-auth", "k-hash", "k-sign", "unitysave", "xla-ctf-2024-jason-web-token"]
+html = '''
+<p>There are two ways for a site to remember you. It can give you a random number and keep the facts itself, or it can give you the facts with a signature. The second kind is usually a JSON Web Token, or JWT. The crypto in it is simple, and most failures come from how the server uses it.</p>
+<h2>A token, made by hand</h2>
+<pre>import base64, hashlib, hmac, json
+b64 = lambda b: base64.urlsafe_b64encode(b).rstrip(b"=").decode()
+unb64 = lambda s: base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
+KEY = b"a long random key that only the server knows"
+
+def sign(claims):
+    body = b64(json.dumps({"alg": "HS256", "typ": "JWT"}).encode()) + "." + b64(json.dumps(claims).encode())
+    return body + "." + b64(hmac.new(KEY, body.encode(), hashlib.sha256).digest())
+
+def check(token, now):
+    head, claims, mac = token.split(".")
+    good = hmac.new(KEY, f"{head}.{claims}".encode(), hashlib.sha256).digest()
+    if not hmac.compare_digest(good, unb64(mac)): return "bad signature"
+    data = json.loads(unb64(claims))
+    if data["exp"] &lt; now: return "expired"
+    return data
+
+t = sign({"user": "ana", "admin": False, "exp": 2000})
+print(t)
+print(unb64(t.split(".")[1]).decode())          # anyone can read it
+h, c, m = t.split(".")
+changed = h + "." + b64(unb64(c).replace(b"false", b"true")) + "." + m
+print(check(t, 1000)); print(check(changed, 1000)); print(check(t, 3000))</pre>
+<pre>eyJhbGciOiAiSFMyNTYiLCAidHlwIjogIkpXVCJ9.eyJ1c2VyIjogImFuYSIsICJhZG1pbiI6IGZhbHNlLCAiZXhwIjogMjAwMH0.j9jxAc838G7oaNtQRoIydiW6H60JXYmaUvCOjIQ1Kl0
+{"user": "ana", "admin": false, "exp": 2000}
+{'user': 'ana', 'admin': False, 'exp': 2000}
+bad signature
+expired</pre>
+<p>Three things to see here:</p>
+<ul><li>The middle part is only encoded. Anyone holding the token can read it, so it must never contain a secret.</li><li>Changing <code>false</code> to <code>true</code> broke the signature, because the signature covers the text.</li><li>A correct signature is not enough. The last line has a good signature and is still refused, because it has expired.</li></ul>
+<h2>What a server must check</h2>
+<table><thead><tr><th>Check</th><th>What goes wrong without it</th></tr></thead><tbody><tr><td>The signature, every time</td><td>Anyone can write their own facts</td></tr><tr><td>The algorithm is the one the server chose</td><td>The token gets to decide how it is checked</td></tr><tr><td>The key is long and random</td><td>The key can be guessed offline, with no further contact with the server</td></tr><tr><td><code>exp</code>, and who it was made for</td><td>Old tokens, or tokens from another service, are accepted</td></tr><tr><td>The user still has these rights</td><td>A removed administrator stays one until the token expires</td></tr></tbody></table>
+<p>The PortSwigger JWT labs in <a ref="w-auth">w-auth</a> take these one at a time.</p>
+<h2>Storing passwords</h2>
+<p>A server should never be able to tell you your password. It should store the result of a slow, salted hash.</p>
+<table><thead><tr><th>Stored as</th><th>Verdict</th></tr></thead><tbody><tr><td>Plain text, or encrypted with a key beside it</td><td>Lost as soon as the database is</td></tr><tr><td>MD5, SHA-1 or SHA-256</td><td>Too fast. Common passwords can be tried at enormous speed</td></tr><tr><td>bcrypt, scrypt or Argon2, with a random salt each</td><td>Right. Each guess costs time and memory, and equal passwords look different</td></tr></tbody></table>
+<p>The practice shop stores plain text, which is one more mistake for you to fix in it.</p>
+<h2>The same ideas in binaries</h2>
+<p>You have met all of this already. A licence file with a signature is a token. A game save protected by a hash whose key sits in the program is a token whose key has leaked, and <a ref="unitysave">unitysave</a> lets you see one. When you reverse a check, ask the web questions: what is covered by the signature, where is the key, and what did the author forget to compare?</p>
+<h2>Check yourself</h2>
+<p>Why does the code use <code>compare_digest</code> and not <code>==</code>?</p>
+<details><summary>Show the answer</summary>
+<p>A normal comparison can stop at the first wrong byte, so the time it takes reveals how much was right. <code>compare_digest</code> takes the same time either way. The <a ref="k-hash">k-hash</a> step covers the theory behind these signatures.</p>
+</details>
+'''

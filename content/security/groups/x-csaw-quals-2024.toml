@@ -1,0 +1,349 @@
+id = "x-csaw-quals-2024"
+kind = "contest"
+name = "CSAW Quals 2024"
+summary = "Every challenge from CSAW Quals 2024, straight from the organisers' public repository with source and, usually, a solution. Difficulty is estimated from the contest, not from each task."
+
+[[steps]]
+id = "xcsaw-quals-2024-archaeology"
+title = "archaeology"
+new = "Reversing task from CSAW Quals 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2024-Quals/tree/main/rev/archaeology"]]
+
+[[steps]]
+id = "xcsaw-quals-2024-baby-rev"
+title = "baby rev"
+new = "Reversing task from CSAW Quals 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2024-Quals/tree/main/rev/baby_rev"]]
+
+[[steps]]
+id = "xcsaw-quals-2024-magic-tricks"
+title = "magic tricks"
+new = "Reversing task from CSAW Quals 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2024-Quals/tree/main/rev/magic-tricks"]]
+
+[[steps]]
+id = "xcsaw-quals-2024-obfuscation"
+title = "Obfuscation"
+new = "Reversing task from CSAW Quals 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2024-Quals/tree/main/rev/Obfuscation"]]
+
+[[steps]]
+id = "xcsaw-quals-2024-diving-into-null"
+title = "diving into null"
+new = "Exploitation task from CSAW Quals 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2024-Quals/tree/main/pwn/diving-into-null"]]
+
+[[steps]]
+id = "xcsaw-quals-2024-mini-golfing"
+title = "mini golfing"
+new = "Exploitation task from CSAW Quals 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2024-Quals/tree/main/pwn/mini-golfing"]]
+
+[[steps]]
+id = "xcsaw-quals-2024-nix-philosophies"
+title = "nix philosophies"
+new = "Exploitation task from CSAW Quals 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2024-Quals/tree/main/pwn/nix-philosophies"]]
+
+[[steps]]
+id = "xcsaw-quals-2024-vip-blacklist"
+title = "vip blacklist"
+new = "Exploitation task from CSAW Quals 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2024-Quals/tree/main/pwn/vip_blacklist"]]
+
+[[steps]]
+id = "xcsaw-quals-2024-aes-diffusion"
+title = "AES-Diffusion"
+new = "Cryptography task from CSAW Quals 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2024-Quals/tree/main/crypto/AES-Diffusion"]]
+
+[[steps]]
+id = "xcsaw-quals-2024-cbc"
+title = "cbc"
+new = "Cryptography task from CSAW Quals 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2024-Quals/tree/main/crypto/cbc"]]
+
+[[steps]]
+id = "xcsaw-quals-2024-diffusion-pop-quiz"
+title = "Diffusion-Pop-Quiz"
+new = "Cryptography task from CSAW Quals 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2024-Quals/tree/main/crypto/Diffusion-Pop-Quiz"]]
+
+[[steps]]
+id = "xcsaw-quals-2024-hexhex"
+title = "HexHex"
+new = "Cryptography task from CSAW Quals 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2024-Quals/tree/main/crypto/HexHex"]]
+
+[[steps]]
+id = "xcsaw-quals-2024-trapdoor"
+title = "trapdoor"
+new = "Cryptography task from CSAW Quals 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2024-Quals/tree/main/crypto/trapdoor"]]
+
+[[steps]]
+id = "xcsaw-quals-2024-bucketwars"
+title = "bucketWars"
+new = "Web security task from CSAW Quals 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2024-Quals/tree/main/web/bucketWars"]]
+
+[[steps]]
+id = "xcsaw-quals-2024-charlies-angels"
+title = "charlies angels"
+new = "Web security task from CSAW Quals 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2024-Quals/tree/main/web/charlies-angels"]]
+
+[[steps]]
+id = "xcsaw-quals-2024-logmein1"
+title = "LogMeIn1"
+new = "Web security task from CSAW Quals 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2024-Quals/tree/main/web/LogMeIn1"]]
+
+[[steps]]
+id = "xcsaw-quals-2024-lost-pyramid"
+title = "Lost Pyramid"
+new = "Web security task from CSAW Quals 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2024-Quals/tree/main/web/Lost Pyramid"]]
+
+[[steps]]
+id = "xcsaw-quals-2024-playing-on-the-backcourt"
+title = "playing on the backcourt"
+new = "Web security task from CSAW Quals 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2024-Quals/tree/main/web/playing-on-the-backcourt"]]
+
+[[steps]]
+id = "xcsaw-quals-2024-covert"
+title = "covert"
+new = "Miscellaneous task from CSAW Quals 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2024-Quals/tree/main/forensics/covert"]]
+
+[[steps]]
+id = "xcsaw-quals-2024-i-like-my-camera-raw"
+title = "i_like_my_camera_RAW"
+new = "Miscellaneous task from CSAW Quals 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2024-Quals/tree/main/forensics/i_like_my_camera_RAW"]]
+
+[[steps]]
+id = "xcsaw-quals-2024-is-there-an-echo"
+title = "is there an echo"
+new = "Miscellaneous task from CSAW Quals 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2024-Quals/tree/main/forensics/is_there_an_echo"]]
+
+[[steps]]
+id = "xcsaw-quals-2024-the-triple-illusion"
+title = "the triple illusion"
+new = "Miscellaneous task from CSAW Quals 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2024-Quals/tree/main/forensics/the_triple_illusion"]]
+
+[[steps]]
+id = "xcsaw-quals-2024-zipzipzip"
+title = "ZipZipZip"
+new = "Miscellaneous task from CSAW Quals 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-2024-Quals/tree/main/forensics/ZipZipZip"]]

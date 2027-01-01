@@ -1,0 +1,139 @@
+id = "x-google-ctf-2019-beginners"
+kind = "contest"
+name = "Google CTF 2019 beginners"
+summary = "Every challenge from Google CTF 2019 beginners, straight from the organisers' public repository with source and, usually, a solution. Difficulty is estimated from the contest, not from each task."
+
+[[steps]]
+id = "xgoogle-ctf-2019-beginners-emoji"
+title = "emoji"
+new = "Reversing task from Google CTF 2019 beginners. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/beginners/reversing-emoji"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-beginners-family-computer"
+title = "family computer"
+new = "Reversing task from Google CTF 2019 beginners. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/beginners/reversing-family-computer"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-beginners-buffer-overflow"
+title = "buffer overflow"
+new = "Exploitation task from Google CTF 2019 beginners. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/beginners/pwn-buffer-overflow"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-beginners-readme"
+title = "readme"
+new = "Exploitation task from Google CTF 2019 beginners. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/beginners/sandbox-readme"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-beginners-caulingo"
+title = "caulingo"
+new = "Cryptography task from Google CTF 2019 beginners. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/beginners/crypto-caulingo"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-beginners-cwo-xss"
+title = "cwo xss"
+new = "Web security task from Google CTF 2019 beginners. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/beginners/web-cwo-xss"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-beginners-wafwaf"
+title = "wafwaf"
+new = "Web security task from Google CTF 2019 beginners. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/beginners/web-wafwaf"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-beginners-drive-to-the-target"
+title = "drive to the target"
+new = "Miscellaneous task from Google CTF 2019 beginners. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 2
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/beginners/misc-drive-to-the-target"]]
+
+[[steps]]
+id = "xgoogle-ctf-2019-beginners-satellite"
+title = "satellite"
+new = "Miscellaneous task from Google CTF 2019 beginners. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 2
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2019/beginners/misc-satellite"]]

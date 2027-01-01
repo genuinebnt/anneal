@@ -1,0 +1,439 @@
+id = "x-utctf-2024"
+kind = "contest"
+name = "UTCTF 2024"
+summary = "A student-run contest at UT Austin, friendlier than most. Difficulty is estimated from the contest."
+
+[[steps]]
+id = "xutctf-2024-baby-rsa"
+title = "baby-rsa"
+new = "Crypto task from UTCTF 2024."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/utisss/UTCTF-24/tree/HEAD/crypto-baby-rsa"]]
+
+[[steps]]
+id = "xutctf-2024-bits-and-pieces"
+title = "bits-and-pieces"
+new = "Crypto task from UTCTF 2024."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/utisss/UTCTF-24/tree/HEAD/crypto-bits-and-pieces"]]
+
+[[steps]]
+id = "xutctf-2024-blsforgery"
+title = "blsforgery"
+new = "Crypto task from UTCTF 2024."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/utisss/UTCTF-24/tree/HEAD/crypto-blsforgery"]]
+
+[[steps]]
+id = "xutctf-2024-cryptordle"
+title = "cryptordle"
+new = "Crypto task from UTCTF 2024."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/utisss/UTCTF-24/tree/HEAD/crypto-cryptordle"]]
+
+[[steps]]
+id = "xutctf-2024-long-caesar"
+title = "long-caesar"
+new = "Crypto task from UTCTF 2024."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/utisss/UTCTF-24/tree/HEAD/crypto-long-caesar"]]
+
+[[steps]]
+id = "xutctf-2024-numbers-go-brrr-2"
+title = "numbers-go-brrr-2"
+new = "Crypto task from UTCTF 2024."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/utisss/UTCTF-24/tree/HEAD/crypto-numbers-go-brrr-2"]]
+
+[[steps]]
+id = "xutctf-2024-numbers-go-brrr"
+title = "numbers-go-brrr"
+new = "Crypto task from UTCTF 2024."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/utisss/UTCTF-24/tree/HEAD/crypto-numbers-go-brrr"]]
+
+[[steps]]
+id = "xutctf-2024-simple-morse"
+title = "simple-morse"
+new = "Crypto task from UTCTF 2024."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/utisss/UTCTF-24/tree/HEAD/crypto-simple-morse"]]
+
+[[steps]]
+id = "xutctf-2024-simple-signature"
+title = "simple-signature"
+new = "Crypto task from UTCTF 2024."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/utisss/UTCTF-24/tree/HEAD/crypto-simple-signature"]]
+
+[[steps]]
+id = "xutctf-2024-git"
+title = "git"
+new = "Misc task from UTCTF 2024."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/utisss/UTCTF-24/tree/HEAD/forensics-git"]]
+
+[[steps]]
+id = "xutctf-2024-insanity-check-reimagined"
+title = "insanity-check-reimagined"
+new = "Misc task from UTCTF 2024."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/utisss/UTCTF-24/tree/HEAD/forensics-insanity-check-reimagined"]]
+
+[[steps]]
+id = "xutctf-2024-keyboard"
+title = "keyboard"
+new = "Misc task from UTCTF 2024."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/utisss/UTCTF-24/tree/HEAD/forensics-keyboard"]]
+
+[[steps]]
+id = "xutctf-2024-osint-1"
+title = "osint-1"
+new = "Misc task from UTCTF 2024."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/utisss/UTCTF-24/tree/HEAD/forensics-osint-1"]]
+
+[[steps]]
+id = "xutctf-2024-osint-2"
+title = "osint-2"
+new = "Misc task from UTCTF 2024."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/utisss/UTCTF-24/tree/HEAD/forensics-osint-2"]]
+
+[[steps]]
+id = "xutctf-2024-osint-3"
+title = "osint-3"
+new = "Misc task from UTCTF 2024."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/utisss/UTCTF-24/tree/HEAD/forensics-osint-3"]]
+
+[[steps]]
+id = "xutctf-2024-wizardry"
+title = "wizardry"
+new = "Misc task from UTCTF 2024."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/utisss/UTCTF-24/tree/HEAD/forensics-wizardry"]]
+
+[[steps]]
+id = "xutctf-2024-ccv"
+title = "ccv"
+new = "Misc task from UTCTF 2024."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/utisss/UTCTF-24/tree/HEAD/misc-ccv"]]
+
+[[steps]]
+id = "xutctf-2024-ecorp"
+title = "ecorp"
+new = "Exploitation task from UTCTF 2024."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/utisss/UTCTF-24/tree/HEAD/pwn-ecorp"]]
+
+[[steps]]
+id = "xutctf-2024-webserver"
+title = "webserver"
+new = "Exploitation task from UTCTF 2024."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/utisss/UTCTF-24/tree/HEAD/pwn-webserver"]]
+
+[[steps]]
+id = "xutctf-2024-pes128"
+title = "PES128"
+new = "Reversing task from UTCTF 2024."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/utisss/UTCTF-24/tree/HEAD/rev-PES128"]]
+
+[[steps]]
+id = "xutctf-2024-accelerated-hell"
+title = "accelerated-hell"
+new = "Reversing task from UTCTF 2024."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/utisss/UTCTF-24/tree/HEAD/rev-accelerated-hell"]]
+
+[[steps]]
+id = "xutctf-2024-beginner"
+title = "beginner"
+new = "Reversing task from UTCTF 2024."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/utisss/UTCTF-24/tree/HEAD/rev-beginner"]]
+
+[[steps]]
+id = "xutctf-2024-cave-level-2"
+title = "cave-level-2"
+new = "Reversing task from UTCTF 2024."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/utisss/UTCTF-24/tree/HEAD/rev-cave-level-2"]]
+
+[[steps]]
+id = "xutctf-2024-fruit"
+title = "fruit"
+new = "Reversing task from UTCTF 2024."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/utisss/UTCTF-24/tree/HEAD/rev-fruit"]]
+
+[[steps]]
+id = "xutctf-2024-cookie-clicker"
+title = "cookie-clicker"
+new = "Web task from UTCTF 2024."
+topic = 12
+subtopic = "CTF web"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/utisss/UTCTF-24/tree/HEAD/web-cookie-clicker"]]
+
+[[steps]]
+id = "xutctf-2024-mergers"
+title = "mergers"
+new = "Web task from UTCTF 2024."
+topic = 12
+subtopic = "CTF web"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/utisss/UTCTF-24/tree/HEAD/web-mergers"]]
+
+[[steps]]
+id = "xutctf-2024-range"
+title = "range"
+new = "Web task from UTCTF 2024."
+topic = 12
+subtopic = "CTF web"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/utisss/UTCTF-24/tree/HEAD/web-range"]]
+
+[[steps]]
+id = "xutctf-2024-schrodinger"
+title = "schrodinger"
+new = "Web task from UTCTF 2024."
+topic = 12
+subtopic = "CTF web"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/utisss/UTCTF-24/tree/HEAD/web-schrodinger"]]
+
+[[steps]]
+id = "xutctf-2024-unsound"
+title = "unsound"
+new = "Web task from UTCTF 2024."
+topic = 12
+subtopic = "CTF web"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/utisss/UTCTF-24/tree/HEAD/web-unsound"]]

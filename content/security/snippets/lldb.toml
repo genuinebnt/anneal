@@ -1,0 +1,10 @@
+html = '''
+<p>LLDB session</p><pre>$ lldb ./lock
+(lldb) breakpoint set --name check
+(lldb) run nope1234
+(lldb) frame variable
+(const char *) s = 0x... "nope1234"
+(lldb) memory read --size 1 --count 8 --format x &amp;target
+(lldb) thread step-out
+Return value: (int) $1 = 0</pre>
+'''

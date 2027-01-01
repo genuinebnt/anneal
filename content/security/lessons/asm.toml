@@ -1,0 +1,80 @@
+title = "Reading compiled code by shape"
+summary = "Five small functions, what the compiler did to them, and how to see it at a glance."
+topic = "Reading code / Assembly"
+next = ["mirror", "roster", "zoo", "rm-elf0", "nox0"]
+html = '''
+<p>You already read assembly line by line. The next skill is recognising whole shapes, so that twenty lines read as one idea. Everything below is real GCC output for x64 Linux, where the first two arguments arrive in <code>rdi</code> and <code>rsi</code> and the result leaves in <code>rax</code>.</p>
+<h2>A loop</h2>
+<pre>int f1(int n) {
+  int s = 0;
+  for (int i = 1; i &lt;= n; i++)
+    if (i &amp; 1) s += i;
+  return s;
+}</pre>
+<pre>f1:
+    test   edi, edi
+    jle    .L5            ; nothing to do
+    add    edi, 1
+    mov    eax, 1         ; i
+    mov    edx, 0         ; s
+.L4:
+    lea    ecx, [rdx+rax] ; s + i, worked out early
+    test   al, 1
+    cmovne edx, ecx       ; kept only if i is odd
+    add    eax, 1
+    cmp    eax, edi
+    jne    .L4            ; jump back: this is a loop</pre>
+<p><strong>The shape:</strong> a jump backwards is a loop. The register that changes by a fixed amount before the comparison is the counter. The <code>if</code> has no jump at all. <code>cmovne</code> means "move if not equal", and compilers like it for small choices.</p>
+<h2>Arithmetic that was folded away</h2>
+<pre>int f2(unsigned char c) { return ((c ^ 0x5a) + 3) == 0x40; }</pre>
+<pre>f2:
+    cmp   dil, 103
+    sete  al
+    movzx eax, al
+    ret</pre>
+<p><strong>The shape:</strong> the XOR and the addition are gone. The compiler solved the puzzle for you, and 103 is the letter <code>g</code>. Optimised code is often easier than the source.</p>
+<h2>Division by multiplication</h2>
+<pre>unsigned f3(unsigned x) { return x / 10; }</pre>
+<pre>f3:
+    mov   eax, edi
+    mov   edx, 3435973837
+    imul  rax, rdx
+    shr   rax, 35
+    ret</pre>
+<p><strong>The shape:</strong> a strange large constant, a multiplication, then a right shift. That is a division. To find the divisor, work out 2 to the power of the shift, divided by the constant. Here it is 2<sup>35</sup> / 3435973837, which is almost exactly 10.</p>
+<h2>An array of structures</h2>
+<pre>struct P { int id; int hp; long gold; };
+long f4(struct P *p, long i) { return p[i].hp &gt; 50 ? p[i].gold : 0; }</pre>
+<pre>f4:
+    sal   rsi, 4              ; i * 16
+    xor   eax, eax
+    add   rdi, rsi
+    cmp   DWORD PTR [rdi+4], 50
+    jle   .L12
+    mov   rax, QWORD PTR [rdi+8]
+.L12:
+    ret</pre>
+<p><strong>The shape:</strong> the index is multiplied by the size of one element, so the structure is 16 bytes long. The offsets <code>+4</code> and <code>+8</code> are fields, and the operand sizes tell you their types.</p>
+<h2>A virtual call</h2>
+<pre>struct A { virtual int a(); virtual int b(); virtual int c(int); };
+int f5(A *o) { return o-&gt;c(7); }</pre>
+<pre>f5:
+    mov  rax, QWORD PTR [rdi]      ; the object's table
+    mov  esi, 7
+    mov  rax, QWORD PTR [rax+16]   ; its third entry
+    jmp  rax</pre>
+<p><strong>The shape:</strong> two loads in a row, then an indirect call or jump. The first load fetches the table and the second picks the method. Entry 16 divided by 8 bytes is index 2, so it is the third method.</p>
+<h2>The same thing on ARM64</h2>
+<pre>f3:
+    mov   w8, #52429
+    movk  w8, #52428, lsl #16
+    umull x8, w0, w8
+    lsr   x0, x8, #35
+    ret</pre>
+<p>Arguments arrive in <code>x0</code> and <code>x1</code> here. Large constants are built in two halves, because every instruction is four bytes long. Put the halves together and you get the same 3435973837, with the same shift by 35.</p>
+<h2>Check yourself</h2>
+<ol><li>In <code>f1</code>, what does the function return for 5?</li><li>In <code>f4</code>, what would change if <code>gold</code> were an <code>int</code>?</li></ol>
+<details><summary>Show the answers</summary>
+<ol><li>9, which is 1 + 3 + 5.</li><li>The structure would be 12 bytes, so the index would be multiplied by 12, usually with an <code>lea</code> and a shift. The last load would be a <code>DWORD</code>.</li></ol>
+</details>
+'''

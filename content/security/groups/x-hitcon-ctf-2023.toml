@@ -1,0 +1,379 @@
+id = "x-hitcon-ctf-2023"
+kind = "contest"
+name = "HITCON CTF 2023"
+summary = "Taiwan's elite contest. Difficulty is estimated from how many teams solved each task."
+
+[[steps]]
+id = "xhitcon-ctf-2023-share"
+title = "Share"
+new = "Crypto task from HITCON CTF 2023."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2023.hitcon.org/releases/download/v1.0.0/share-dist-54ed28db36cd98dbc63f52eafc91bb7d6e4598b5.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2023-echo"
+title = "Echo"
+new = "Crypto task from HITCON CTF 2023."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2023.hitcon.org/releases/download/v1.0.0/echo-dist-082b1d8dc00c8b5389807cf468255bdc3b6de7fc.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2023-collision"
+title = "Collision"
+new = "Crypto task from HITCON CTF 2023."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2023.hitcon.org/releases/download/v1.0.0/collision-dist-d5306a8324a2a2678c3fb7af0cde1e72d0775d57.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2023-random-shuffling-algorithm"
+title = "Random Shuffling Algorithm"
+new = "Crypto task from HITCON CTF 2023."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2023.hitcon.org/releases/download/v1.0.0/random_shuffling_algorithm-dist-aaee8d9c742db837662845cfe47f04bdd193c29f.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2023-lisp-js"
+title = "Lisp.js"
+new = "Misc task from HITCON CTF 2023."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2023.hitcon.org/releases/download/v1.0.0/lispjs-dist-0ce6082c58c5bb17853c269ebb6bacb7e0854beb.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2023-login-system"
+title = "Login System"
+new = "Web task from HITCON CTF 2023."
+topic = 12
+subtopic = "CTF web"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2023.hitcon.org/releases/download/v1.0.0/login_system-dist-82bd5bc8056ebb1b1c84a2e54fdb3308795afe3b.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2023-canvas"
+title = "Canvas"
+new = "Web task from HITCON CTF 2023."
+topic = 12
+subtopic = "CTF web"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2023.hitcon.org/releases/download/v1.0.0/canvas-dist-40a3af2285d743647e7d09195159a0a53b0cfc5e.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2023-harmony"
+title = "Harmony"
+new = "Web task from HITCON CTF 2023."
+topic = 12
+subtopic = "CTF web"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2023.hitcon.org/releases/download/v1.0.0/harmony-dist-7c87af81c018d326b4704fd56e3540ab6ffa01f4.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2023-crazyarcade"
+title = "CrazyArcade"
+new = "Reversing task from HITCON CTF 2023."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2023.hitcon.org/releases/download/v1.0.0/CrazyArcade_f07ffc11757e412eb4a109540607073132f06e39.zip"]]
+
+[[steps]]
+id = "xhitcon-ctf-2023-ezrsa"
+title = "EZRSA"
+new = "Crypto task from HITCON CTF 2023."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2023.hitcon.org/releases/download/v1.0.0/ezrsa-dist-e21d56cee11547284dbaba8c9c3100e59b736fa5.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2023-not-just-usbpcap"
+title = "Not Just usbpcap"
+new = "Misc task from HITCON CTF 2023."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2023.hitcon.org/releases/download/v1.0.0/release-7ecaf64448a034214d100258675ca969d2232f54.pcapng"]]
+
+[[steps]]
+id = "xhitcon-ctf-2023-qqq"
+title = "QQQ"
+new = "Exploitation task from HITCON CTF 2023."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2023.hitcon.org/releases/download/v1.0.0/qqq-ca669d818f246e6e1c136f46dad196068d09efc2.zip"]]
+
+[[steps]]
+id = "xhitcon-ctf-2023-careless-padding"
+title = "Careless Padding"
+new = "Crypto task from HITCON CTF 2023."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2023.hitcon.org/releases/download/v1.0.0/dist-6818b607f6269d08bfa8f2f65c9af56bee8fb128.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2023-full-chain-wall-sina"
+title = "Full Chain - Wall Sina"
+new = "Exploitation task from HITCON CTF 2023."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2023.hitcon.org/releases/download/v1.0.0/wall-sina-edcf9a5b1b0b139656e1165864f747bb985a4506.tgz>"]]
+
+[[steps]]
+id = "xhitcon-ctf-2023-full-chain-wall-rose"
+title = "Full Chain - Wall Rose"
+new = "Exploitation task from HITCON CTF 2023."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2023.hitcon.org/releases/download/v1.0.0/wall-rose-a10160050459354487c14f76f6bbd783d8d02c91.tgz>"]]
+
+[[steps]]
+id = "xhitcon-ctf-2023-full-chain-wall-maria"
+title = "Full Chain - Wall Maria"
+new = "Exploitation task from HITCON CTF 2023."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2023.hitcon.org/releases/download/v1.0.0/wall-maria-2f16927abd7f4d1e7be846f29a9c08cd84558099.tgz>"]]
+
+[[steps]]
+id = "xhitcon-ctf-2023-lessequalmore"
+title = "LessEQualmore"
+new = "Reversing task from HITCON CTF 2023."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2023.hitcon.org/releases/download/v1.0.0/dist-52c10fb3db9c802a7bac729dd0b9edef1de988be.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2023-subformore"
+title = "SUBformore"
+new = "Exploitation task from HITCON CTF 2023."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2023.hitcon.org/releases/download/v1.0.0/dist-616e73a1bf021771eaa5253e1a57124367a6b7a8.tar.gz"]]
+
+[[steps]]
+id = "xhitcon-ctf-2023-full-chain-the-blade"
+title = "Full Chain - The Blade"
+new = "Reversing task from HITCON CTF 2023."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2023.hitcon.org/releases/download/v1.0.0/blade-4c2ff1b60902623f702f0245a6a9ea0e71eeb385>"]]
+
+[[steps]]
+id = "xhitcon-ctf-2023-full-chain-the-umi"
+title = "Full Chain - The Umi"
+new = "Exploitation task from HITCON CTF 2023."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the contest files", "https://github.com/hitconctf/ctf2023.hitcon.org/releases"]]
+
+[[steps]]
+id = "xhitcon-ctf-2023-amf"
+title = "AMF"
+new = "Web task from HITCON CTF 2023."
+topic = 12
+subtopic = "CTF web"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2023.hitcon.org/releases/download/v1.0.0/amf-39c56ff09aebf12f7ae39009b14481a96f03c2b5.zip"]]
+
+[[steps]]
+id = "xhitcon-ctf-2023-hitoj-level-1"
+title = "HITOJ - Level 1"
+new = "Misc task from HITCON CTF 2023."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the contest files", "https://github.com/hitconctf/ctf2023.hitcon.org/releases"]]
+
+[[steps]]
+id = "xhitcon-ctf-2023-hitoj-level-2"
+title = "HITOJ - Level 2"
+new = "Misc task from HITCON CTF 2023."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the contest files", "https://github.com/hitconctf/ctf2023.hitcon.org/releases"]]
+
+[[steps]]
+id = "xhitcon-ctf-2023-sharer-s-world"
+title = "Sharer's World"
+new = "Web task from HITCON CTF 2023."
+topic = 12
+subtopic = "CTF web"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Download the files", "https://github.com/hitconctf/ctf2023.hitcon.org/releases/download/v1.0.0/sharer-40bcad178d93c19dc6a2cbfe23dc3b6a32fcf007.zip"]]
+
+[[steps]]
+id = "xhitcon-ctf-2023-hitoj-level-3"
+title = "HITOJ - Level 3"
+new = "Misc task from HITCON CTF 2023."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the contest files", "https://github.com/hitconctf/ctf2023.hitcon.org/releases"]]

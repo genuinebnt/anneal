@@ -1,0 +1,574 @@
+id = "x-dicectf-2024"
+kind = "contest"
+name = "DiceCTF 2024"
+summary = "Every challenge from DiceCTF 2024, straight from the organisers' public repository with source and, usually, a solution. Difficulty is estimated from the contest, not from each task."
+
+[[steps]]
+id = "xdicectf-2024-dicequest"
+title = "dicequest"
+new = "Reversing task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/rev/dicequest"]]
+
+[[steps]]
+id = "xdicectf-2024-neurotic"
+title = "neurotic"
+new = "Reversing task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/rev/neurotic"]]
+
+[[steps]]
+id = "xdicectf-2024-pain-plus-plus"
+title = "pain plus plus"
+new = "Reversing task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/rev/pain-plus-plus"]]
+
+[[steps]]
+id = "xdicectf-2024-scrambled-up"
+title = "scrambled up"
+new = "Reversing task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/rev/scrambled-up"]]
+
+[[steps]]
+id = "xdicectf-2024-tax-evasion"
+title = "tax evasion"
+new = "Reversing task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/rev/tax-evasion"]]
+
+[[steps]]
+id = "xdicectf-2024-three"
+title = "three"
+new = "Reversing task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/rev/three"]]
+
+[[steps]]
+id = "xdicectf-2024-baby-talk"
+title = "baby talk"
+new = "Exploitation task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/pwn/baby-talk"]]
+
+[[steps]]
+id = "xdicectf-2024-boogie-woogie"
+title = "boogie woogie"
+new = "Exploitation task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/pwn/boogie-woogie"]]
+
+[[steps]]
+id = "xdicectf-2024-coooorcpu"
+title = "coooorcpu"
+new = "Exploitation task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/pwn/coooorcpu"]]
+
+[[steps]]
+id = "xdicectf-2024-cooorcpu"
+title = "cooorcpu"
+new = "Exploitation task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/pwn/cooorcpu"]]
+
+[[steps]]
+id = "xdicectf-2024-dicediceotter"
+title = "dicediceotter"
+new = "Exploitation task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/pwn/dicediceotter"]]
+
+[[steps]]
+id = "xdicectf-2024-hop"
+title = "hop"
+new = "Exploitation task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/pwn/hop"]]
+
+[[steps]]
+id = "xdicectf-2024-dicenet"
+title = "dicenet"
+new = "Cryptography task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/crypto/dicenet"]]
+
+[[steps]]
+id = "xdicectf-2024-iinversion"
+title = "iinversion"
+new = "Cryptography task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/crypto/iinversion"]]
+
+[[steps]]
+id = "xdicectf-2024-inversion"
+title = "inversion"
+new = "Cryptography task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/crypto/inversion"]]
+
+[[steps]]
+id = "xdicectf-2024-mea-shor-ment"
+title = "mea shor ment"
+new = "Cryptography task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/crypto/mea-shor-ment"]]
+
+[[steps]]
+id = "xdicectf-2024-pee-side"
+title = "pee side"
+new = "Cryptography task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/crypto/pee-side"]]
+
+[[steps]]
+id = "xdicectf-2024-rps-casino"
+title = "rps casino"
+new = "Cryptography task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/crypto/rps-casino"]]
+
+[[steps]]
+id = "xdicectf-2024-winter"
+title = "winter"
+new = "Cryptography task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/crypto/winter"]]
+
+[[steps]]
+id = "xdicectf-2024-yaonet"
+title = "yaonet"
+new = "Cryptography task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/crypto/yaonet"]]
+
+[[steps]]
+id = "xdicectf-2024-another-csp"
+title = "another csp"
+new = "Web security task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/web/another-csp"]]
+
+[[steps]]
+id = "xdicectf-2024-burnbin"
+title = "burnbin"
+new = "Web security task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/web/burnbin"]]
+
+[[steps]]
+id = "xdicectf-2024-calculator"
+title = "calculator"
+new = "Web security task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/web/calculator"]]
+
+[[steps]]
+id = "xdicectf-2024-calculator-2"
+title = "calculator 2"
+new = "Web security task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/web/calculator-2"]]
+
+[[steps]]
+id = "xdicectf-2024-dicedicegoose"
+title = "dicedicegoose"
+new = "Web security task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/web/dicedicegoose"]]
+
+[[steps]]
+id = "xdicectf-2024-funnylogin"
+title = "funnylogin"
+new = "Web security task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/web/funnylogin"]]
+
+[[steps]]
+id = "xdicectf-2024-gpwaf"
+title = "gpwaf"
+new = "Web security task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/web/gpwaf"]]
+
+[[steps]]
+id = "xdicectf-2024-gpwaf-api"
+title = "gpwaf api"
+new = "Web security task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/web/gpwaf-api"]]
+
+[[steps]]
+id = "xdicectf-2024-safestlist"
+title = "safestlist"
+new = "Web security task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/web/safestlist"]]
+
+[[steps]]
+id = "xdicectf-2024-diligent-auditor"
+title = "diligent auditor"
+new = "Miscellaneous task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/misc/diligent-auditor"]]
+
+[[steps]]
+id = "xdicectf-2024-floordrop"
+title = "floordrop"
+new = "Miscellaneous task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/misc/floordrop"]]
+
+[[steps]]
+id = "xdicectf-2024-irs"
+title = "irs"
+new = "Miscellaneous task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/misc/irs"]]
+
+[[steps]]
+id = "xdicectf-2024-spellbound"
+title = "spellbound"
+new = "Miscellaneous task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/misc/spellbound"]]
+
+[[steps]]
+id = "xdicectf-2024-survey"
+title = "survey"
+new = "Miscellaneous task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/misc/survey"]]
+
+[[steps]]
+id = "xdicectf-2024-unipickle"
+title = "unipickle"
+new = "Miscellaneous task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/misc/unipickle"]]
+
+[[steps]]
+id = "xdicectf-2024-welcome"
+title = "welcome"
+new = "Miscellaneous task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/misc/welcome"]]
+
+[[steps]]
+id = "xdicectf-2024-what-a-jpeg-is"
+title = "what a jpeg is"
+new = "Miscellaneous task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/misc/what-a-jpeg-is"]]
+
+[[steps]]
+id = "xdicectf-2024-zshfuck"
+title = "zshfuck"
+new = "Miscellaneous task from DiceCTF 2024. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/dicegang/dicectf-quals-2024-challenges/tree/main/misc/zshfuck"]]

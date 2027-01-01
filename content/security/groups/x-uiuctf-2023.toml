@@ -1,0 +1,499 @@
+id = "x-uiuctf-2023"
+kind = "contest"
+name = "UIUCTF 2023"
+summary = "Every challenge from UIUCTF 2023, straight from the organisers' public repository with source and, usually, a solution. Difficulty is estimated from the contest, not from each task."
+
+[[steps]]
+id = "xuiuctf-2023-fastcalc"
+title = "fastcalc"
+new = "Reversing task from UIUCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2023-Public/tree/main/challenges/rev/fastcalc"]]
+
+[[steps]]
+id = "xuiuctf-2023-geoguesser"
+title = "geoguesser"
+new = "Reversing task from UIUCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2023-Public/tree/main/challenges/rev/geoguesser"]]
+
+[[steps]]
+id = "xuiuctf-2023-pwnykey"
+title = "pwnykey"
+new = "Reversing task from UIUCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2023-Public/tree/main/challenges/rev/pwnykey"]]
+
+[[steps]]
+id = "xuiuctf-2023-vmwhere1"
+title = "vmwhere1"
+new = "Reversing task from UIUCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2023-Public/tree/main/challenges/rev/vmwhere1"]]
+
+[[steps]]
+id = "xuiuctf-2023-vmwhere2"
+title = "vmwhere2"
+new = "Reversing task from UIUCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2023-Public/tree/main/challenges/rev/vmwhere2"]]
+
+[[steps]]
+id = "xuiuctf-2023-chainmail"
+title = "chainmail"
+new = "Exploitation task from UIUCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2023-Public/tree/main/challenges/pwn/chainmail"]]
+
+[[steps]]
+id = "xuiuctf-2023-mock"
+title = "mock"
+new = "Exploitation task from UIUCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2023-Public/tree/main/challenges/pwn/mock"]]
+
+[[steps]]
+id = "xuiuctf-2023-rattler-read"
+title = "rattler read"
+new = "Exploitation task from UIUCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2023-Public/tree/main/challenges/pwn/rattler_read"]]
+
+[[steps]]
+id = "xuiuctf-2023-virophage"
+title = "virophage"
+new = "Exploitation task from UIUCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2023-Public/tree/main/challenges/pwn/virophage"]]
+
+[[steps]]
+id = "xuiuctf-2023-yifeis-pwns"
+title = "yifeis pwns"
+new = "Exploitation task from UIUCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2023-Public/tree/main/challenges/pwn/yifeis_pwns"]]
+
+[[steps]]
+id = "xuiuctf-2023-zapping-setuid-1"
+title = "zapping setuid 1"
+new = "Exploitation task from UIUCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2023-Public/tree/main/challenges/pwn/zapping_setuid_1"]]
+
+[[steps]]
+id = "xuiuctf-2023-zapping-setuid-2"
+title = "zapping setuid 2"
+new = "Exploitation task from UIUCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2023-Public/tree/main/challenges/pwn/zapping_setuid_2"]]
+
+[[steps]]
+id = "xuiuctf-2023-at-home"
+title = "at home"
+new = "Cryptography task from UIUCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2023-Public/tree/main/challenges/crypto/at_home"]]
+
+[[steps]]
+id = "xuiuctf-2023-crack-the-safe"
+title = "crack the safe"
+new = "Cryptography task from UIUCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2023-Public/tree/main/challenges/crypto/crack_the_safe"]]
+
+[[steps]]
+id = "xuiuctf-2023-group-project"
+title = "group project"
+new = "Cryptography task from UIUCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2023-Public/tree/main/challenges/crypto/group_project"]]
+
+[[steps]]
+id = "xuiuctf-2023-group-projection"
+title = "group projection"
+new = "Cryptography task from UIUCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2023-Public/tree/main/challenges/crypto/group_projection"]]
+
+[[steps]]
+id = "xuiuctf-2023-morphing"
+title = "morphing"
+new = "Cryptography task from UIUCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2023-Public/tree/main/challenges/crypto/morphing"]]
+
+[[steps]]
+id = "xuiuctf-2023-three-time"
+title = "three time"
+new = "Cryptography task from UIUCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2023-Public/tree/main/challenges/crypto/three_time"]]
+
+[[steps]]
+id = "xuiuctf-2023-adminplz"
+title = "adminplz"
+new = "Web security task from UIUCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2023-Public/tree/main/challenges/web/adminplz"]]
+
+[[steps]]
+id = "xuiuctf-2023-futuredisk"
+title = "futuredisk"
+new = "Web security task from UIUCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2023-Public/tree/main/challenges/web/futuredisk"]]
+
+[[steps]]
+id = "xuiuctf-2023-futuredisk2"
+title = "futuredisk2"
+new = "Web security task from UIUCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2023-Public/tree/main/challenges/web/futuredisk2"]]
+
+[[steps]]
+id = "xuiuctf-2023-peanut-xss"
+title = "peanut xss"
+new = "Web security task from UIUCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2023-Public/tree/main/challenges/web/peanut-xss"]]
+
+[[steps]]
+id = "xuiuctf-2023-peanut-xss-bot"
+title = "peanut xss bot"
+new = "Web security task from UIUCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2023-Public/tree/main/challenges/web/peanut-xss-bot"]]
+
+[[steps]]
+id = "xuiuctf-2023-am-i-not-root"
+title = "am i not root"
+new = "Miscellaneous task from UIUCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2023-Public/tree/main/challenges/misc/am-i-not-root"]]
+
+[[steps]]
+id = "xuiuctf-2023-corny-kernel"
+title = "corny kernel"
+new = "Miscellaneous task from UIUCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2023-Public/tree/main/challenges/misc/corny-kernel"]]
+
+[[steps]]
+id = "xuiuctf-2023-feedback-form"
+title = "feedback form"
+new = "Miscellaneous task from UIUCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2023-Public/tree/main/challenges/misc/feedback_form"]]
+
+[[steps]]
+id = "xuiuctf-2023-join-discord"
+title = "join discord"
+new = "Miscellaneous task from UIUCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2023-Public/tree/main/challenges/misc/join_discord"]]
+
+[[steps]]
+id = "xuiuctf-2023-schrodingers-cat"
+title = "schrodingers cat"
+new = "Miscellaneous task from UIUCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2023-Public/tree/main/challenges/misc/schrodingers-cat"]]
+
+[[steps]]
+id = "xuiuctf-2023-tornado-warning"
+title = "tornado warning"
+new = "Miscellaneous task from UIUCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2023-Public/tree/main/challenges/misc/tornado_warning"]]
+
+[[steps]]
+id = "xuiuctf-2023-vimjail1"
+title = "vimjail1"
+new = "Miscellaneous task from UIUCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2023-Public/tree/main/challenges/misc/vimjail1"]]
+
+[[steps]]
+id = "xuiuctf-2023-vimjail1-5"
+title = "vimjail1 5"
+new = "Miscellaneous task from UIUCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2023-Public/tree/main/challenges/misc/vimjail1-5"]]
+
+[[steps]]
+id = "xuiuctf-2023-vimjail2"
+title = "vimjail2"
+new = "Miscellaneous task from UIUCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2023-Public/tree/main/challenges/misc/vimjail2"]]
+
+[[steps]]
+id = "xuiuctf-2023-vimjail2-5"
+title = "vimjail2 5"
+new = "Miscellaneous task from UIUCTF 2023. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/sigpwny/UIUCTF-2023-Public/tree/main/challenges/misc/vimjail2-5"]]

@@ -1,0 +1,454 @@
+id = "x-google-ctf-2022"
+kind = "contest"
+name = "Google CTF 2022"
+summary = "Every challenge from Google CTF 2022, straight from the organisers' public repository with source and, usually, a solution. Difficulty is estimated from the contest, not from each task."
+
+[[steps]]
+id = "xgoogle-ctf-2022-eldar"
+title = "eldar"
+new = "Reversing task from Google CTF 2022. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2022/quals/rev-eldar"]]
+
+[[steps]]
+id = "xgoogle-ctf-2022-js-safe-4"
+title = "js safe 4"
+new = "Reversing task from Google CTF 2022. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2022/quals/rev-js-safe-4"]]
+
+[[steps]]
+id = "xgoogle-ctf-2022-mixed"
+title = "mixed"
+new = "Reversing task from Google CTF 2022. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2022/quals/rev-mixed"]]
+
+[[steps]]
+id = "xgoogle-ctf-2022-rewinden"
+title = "rewinden"
+new = "Reversing task from Google CTF 2022. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2022/quals/rev-rewinden"]]
+
+[[steps]]
+id = "xgoogle-ctf-2022-whitecube"
+title = "whitecube"
+new = "Reversing task from Google CTF 2022. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2022/quals/rev-whitecube"]]
+
+[[steps]]
+id = "xgoogle-ctf-2022-d8"
+title = "d8"
+new = "Exploitation task from Google CTF 2022. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2022/quals/pwn-d8"]]
+
+[[steps]]
+id = "xgoogle-ctf-2022-fixedaslr"
+title = "fixedaslr"
+new = "Exploitation task from Google CTF 2022. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2022/quals/pwn-fixedaslr"]]
+
+[[steps]]
+id = "xgoogle-ctf-2022-ipcz"
+title = "ipcz"
+new = "Exploitation task from Google CTF 2022. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2022/quals/sandbox-ipcz"]]
+
+[[steps]]
+id = "xgoogle-ctf-2022-madcore"
+title = "madcore"
+new = "Exploitation task from Google CTF 2022. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2022/quals/pwn-madcore"]]
+
+[[steps]]
+id = "xgoogle-ctf-2022-s2"
+title = "s2"
+new = "Exploitation task from Google CTF 2022. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2022/quals/sandbox-s2"]]
+
+[[steps]]
+id = "xgoogle-ctf-2022-sendbox"
+title = "sendbox"
+new = "Exploitation task from Google CTF 2022. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2022/quals/sandbox-sendbox"]]
+
+[[steps]]
+id = "xgoogle-ctf-2022-treebox"
+title = "treebox"
+new = "Exploitation task from Google CTF 2022. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2022/quals/sandbox-treebox"]]
+
+[[steps]]
+id = "xgoogle-ctf-2022-custom-protocol"
+title = "custom protocol"
+new = "Cryptography task from Google CTF 2022. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2022/quals/crypto-custom-protocol"]]
+
+[[steps]]
+id = "xgoogle-ctf-2022-cycling"
+title = "cycling"
+new = "Cryptography task from Google CTF 2022. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2022/quals/crypto-cycling"]]
+
+[[steps]]
+id = "xgoogle-ctf-2022-electric-mayhem-cls"
+title = "electric mayhem cls"
+new = "Cryptography task from Google CTF 2022. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2022/quals/crypto-electric-mayhem-cls"]]
+
+[[steps]]
+id = "xgoogle-ctf-2022-electric-mayhem-pqc"
+title = "electric mayhem pqc"
+new = "Cryptography task from Google CTF 2022. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2022/quals/crypto-electric-mayhem-pqc"]]
+
+[[steps]]
+id = "xgoogle-ctf-2022-enigma"
+title = "enigma"
+new = "Cryptography task from Google CTF 2022. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2022/quals/crypto-enigma"]]
+
+[[steps]]
+id = "xgoogle-ctf-2022-maybe-someday"
+title = "maybe someday"
+new = "Cryptography task from Google CTF 2022. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2022/quals/crypto-maybe-someday"]]
+
+[[steps]]
+id = "xgoogle-ctf-2022-gpushop"
+title = "gpushop"
+new = "Web security task from Google CTF 2022. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2022/quals/web-gpushop"]]
+
+[[steps]]
+id = "xgoogle-ctf-2022-horkos"
+title = "horkos"
+new = "Web security task from Google CTF 2022. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2022/quals/web-horkos"]]
+
+[[steps]]
+id = "xgoogle-ctf-2022-log4j"
+title = "log4j"
+new = "Web security task from Google CTF 2022. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2022/quals/web-log4j"]]
+
+[[steps]]
+id = "xgoogle-ctf-2022-postviewer"
+title = "postviewer"
+new = "Web security task from Google CTF 2022. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2022/quals/web-postviewer"]]
+
+[[steps]]
+id = "xgoogle-ctf-2022-engraver"
+title = "engraver"
+new = "Hardware task from Google CTF 2022. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 7
+subtopic = "CTF hardware"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2022/quals/hardware-engraver"]]
+
+[[steps]]
+id = "xgoogle-ctf-2022-iliketrains"
+title = "iliketrains"
+new = "Hardware task from Google CTF 2022. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 7
+subtopic = "CTF hardware"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2022/quals/hardware-iliketrains"]]
+
+[[steps]]
+id = "xgoogle-ctf-2022-weather"
+title = "weather"
+new = "Hardware task from Google CTF 2022. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 7
+subtopic = "CTF hardware"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2022/quals/hardware-weather"]]
+
+[[steps]]
+id = "xgoogle-ctf-2022-appnote"
+title = "appnote"
+new = "Miscellaneous task from Google CTF 2022. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2022/quals/misc-appnote"]]
+
+[[steps]]
+id = "xgoogle-ctf-2022-legit"
+title = "legit"
+new = "Miscellaneous task from Google CTF 2022. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2022/quals/misc-legit"]]
+
+[[steps]]
+id = "xgoogle-ctf-2022-ml-steal"
+title = "ml steal"
+new = "Miscellaneous task from Google CTF 2022. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2022/quals/misc-ml-steal"]]
+
+[[steps]]
+id = "xgoogle-ctf-2022-ocr"
+title = "ocr"
+new = "Miscellaneous task from Google CTF 2022. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2022/quals/misc-ocr"]]
+
+[[steps]]
+id = "xgoogle-ctf-2022-segfault-labyrinth"
+title = "segfault labyrinth"
+new = "Miscellaneous task from Google CTF 2022. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2022/quals/misc-segfault-labyrinth"]]

@@ -1,0 +1,544 @@
+id = "x-sekaictf-2025"
+kind = "contest"
+name = "SekaiCTF 2025"
+summary = "Every task in the organisers' public repository. Folders often hold the solution too, so open only what you need. Difficulty is estimated from the contest."
+
+[[steps]]
+id = "xsekaictf-2025-sekai-lending"
+title = "sekai-lending"
+new = "Misc task from SekaiCTF 2025."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2025/tree/HEAD/blockchains/sekai-lending"]]
+
+[[steps]]
+id = "xsekaictf-2025-sekai-meme-launcher"
+title = "sekai-meme-launcher"
+new = "Misc task from SekaiCTF 2025."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2025/tree/HEAD/blockchains/sekai-meme-launcher"]]
+
+[[steps]]
+id = "xsekaictf-2025-stray-cat"
+title = "stray-cat"
+new = "Misc task from SekaiCTF 2025."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2025/tree/HEAD/blockchains/stray-cat"]]
+
+[[steps]]
+id = "xsekaictf-2025-ticket-master"
+title = "ticket-master"
+new = "Misc task from SekaiCTF 2025."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2025/tree/HEAD/blockchains/ticket-master"]]
+
+[[steps]]
+id = "xsekaictf-2025-alter-ego"
+title = "alter-ego"
+new = "Crypto task from SekaiCTF 2025."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2025/tree/HEAD/crypto/alter-ego"]]
+
+[[steps]]
+id = "xsekaictf-2025-apes"
+title = "apes"
+new = "Crypto task from SekaiCTF 2025."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2025/tree/HEAD/crypto/apes"]]
+
+[[steps]]
+id = "xsekaictf-2025-i-dream-of-genni"
+title = "i-dream-of-genni"
+new = "Crypto task from SekaiCTF 2025."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2025/tree/HEAD/crypto/i-dream-of-genni"]]
+
+[[steps]]
+id = "xsekaictf-2025-law-and-order"
+title = "law-and-order"
+new = "Crypto task from SekaiCTF 2025."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2025/tree/HEAD/crypto/law-and-order"]]
+
+[[steps]]
+id = "xsekaictf-2025-ssss"
+title = "ssss"
+new = "Crypto task from SekaiCTF 2025."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2025/tree/HEAD/crypto/ssss"]]
+
+[[steps]]
+id = "xsekaictf-2025-unfairy-ring-plusplus"
+title = "unfairy-ring-plusplus"
+new = "Crypto task from SekaiCTF 2025."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2025/tree/HEAD/crypto/unfairy-ring-plusplus"]]
+
+[[steps]]
+id = "xsekaictf-2025-unfairy-ring"
+title = "unfairy-ring"
+new = "Crypto task from SekaiCTF 2025."
+topic = 5
+subtopic = "CTF crypto"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2025/tree/HEAD/crypto/unfairy-ring"]]
+
+[[steps]]
+id = "xsekaictf-2025-discrepancy"
+title = "discrepancy"
+new = "Misc task from SekaiCTF 2025."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2025/tree/HEAD/misc/discrepancy"]]
+
+[[steps]]
+id = "xsekaictf-2025-literal-eval"
+title = "literal-eval"
+new = "Misc task from SekaiCTF 2025."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2025/tree/HEAD/misc/literal-eval"]]
+
+[[steps]]
+id = "xsekaictf-2025-sekai-bank-transaction"
+title = "sekai-bank-transaction"
+new = "Misc task from SekaiCTF 2025."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2025/tree/HEAD/misc/sekai-bank-transaction"]]
+
+[[steps]]
+id = "xsekaictf-2025-nokotans-antler-tines"
+title = "nokotans-antler-tines"
+new = "Misc task from SekaiCTF 2025."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2025/tree/HEAD/ppc/nokotans-antler-tines"]]
+
+[[steps]]
+id = "xsekaictf-2025-nokotans-arcade"
+title = "nokotans-arcade"
+new = "Misc task from SekaiCTF 2025."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2025/tree/HEAD/ppc/nokotans-arcade"]]
+
+[[steps]]
+id = "xsekaictf-2025-nokotans-guidance"
+title = "nokotans-guidance"
+new = "Misc task from SekaiCTF 2025."
+topic = 11
+subtopic = "CTF misc"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2025/tree/HEAD/ppc/nokotans-guidance"]]
+
+[[steps]]
+id = "xsekaictf-2025-learning-oop"
+title = "learning-oop"
+new = "Exploitation task from SekaiCTF 2025."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2025/tree/HEAD/pwn/learning-oop"]]
+
+[[steps]]
+id = "xsekaictf-2025-outdated"
+title = "outdated"
+new = "Exploitation task from SekaiCTF 2025."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2025/tree/HEAD/pwn/outdated"]]
+
+[[steps]]
+id = "xsekaictf-2025-speedpwn-2"
+title = "speedpwn-2"
+new = "Exploitation task from SekaiCTF 2025."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2025/tree/HEAD/pwn/speedpwn-2"]]
+
+[[steps]]
+id = "xsekaictf-2025-umiyuri-kaikeitan"
+title = "umiyuri-kaikeitan"
+new = "Exploitation task from SekaiCTF 2025."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2025/tree/HEAD/pwn/umiyuri-kaikeitan"]]
+
+[[steps]]
+id = "xsekaictf-2025-vkfs"
+title = "vkfs"
+new = "Exploitation task from SekaiCTF 2025."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2025/tree/HEAD/pwn/vkfs"]]
+
+[[steps]]
+id = "xsekaictf-2025-wic"
+title = "wic"
+new = "Exploitation task from SekaiCTF 2025."
+topic = 6
+subtopic = "CTF pwn"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2025/tree/HEAD/pwn/wic"]]
+
+[[steps]]
+id = "xsekaictf-2025-alchemy-master"
+title = "alchemy-master"
+new = "Reversing task from SekaiCTF 2025."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2025/tree/HEAD/reverse/alchemy-master"]]
+
+[[steps]]
+id = "xsekaictf-2025-gondola"
+title = "gondola"
+new = "Reversing task from SekaiCTF 2025."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2025/tree/HEAD/reverse/gondola"]]
+
+[[steps]]
+id = "xsekaictf-2025-miku-music-machine"
+title = "miku-music-machine"
+new = "Reversing task from SekaiCTF 2025."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2025/tree/HEAD/reverse/miku-music-machine"]]
+
+[[steps]]
+id = "xsekaictf-2025-sekai-craft"
+title = "sekai-craft"
+new = "Reversing task from SekaiCTF 2025."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2025/tree/HEAD/reverse/sekai-craft"]]
+
+[[steps]]
+id = "xsekaictf-2025-sekaibank-signature"
+title = "sekaibank-signature"
+new = "Reversing task from SekaiCTF 2025."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2025/tree/HEAD/reverse/sekaibank-signature"]]
+
+[[steps]]
+id = "xsekaictf-2025-what-in-ternation"
+title = "what-in-ternation"
+new = "Reversing task from SekaiCTF 2025."
+topic = 2
+subtopic = "CTF reversing"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2025/tree/HEAD/reverse/what-in-ternation"]]
+
+[[steps]]
+id = "xsekaictf-2025-captivating-canvas-contraption"
+title = "captivating-canvas-contraption"
+new = "Web task from SekaiCTF 2025."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2025/tree/HEAD/web/captivating-canvas-contraption"]]
+
+[[steps]]
+id = "xsekaictf-2025-fancy-web"
+title = "fancy-web"
+new = "Web task from SekaiCTF 2025."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2025/tree/HEAD/web/fancy-web"]]
+
+[[steps]]
+id = "xsekaictf-2025-hqli-me"
+title = "hqli-me"
+new = "Web task from SekaiCTF 2025."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2025/tree/HEAD/web/hqli-me"]]
+
+[[steps]]
+id = "xsekaictf-2025-my-flask-app"
+title = "my-flask-app"
+new = "Web task from SekaiCTF 2025."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2025/tree/HEAD/web/my-flask-app"]]
+
+[[steps]]
+id = "xsekaictf-2025-notebook-viewer"
+title = "notebook-viewer"
+new = "Web task from SekaiCTF 2025."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2025/tree/HEAD/web/notebook-viewer"]]
+
+[[steps]]
+id = "xsekaictf-2025-rednote"
+title = "rednote"
+new = "Web task from SekaiCTF 2025."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2025/tree/HEAD/web/rednote"]]
+
+[[steps]]
+id = "xsekaictf-2025-vite"
+title = "vite"
+new = "Web task from SekaiCTF 2025."
+topic = 12
+subtopic = "CTF web"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/project-sekai-ctf/sekaictf-2025/tree/HEAD/web/vite"]]
