@@ -3,22 +3,29 @@
 
     python3 tools/security/import.py <site_data.json>
 
-Writes `index.toml` (topics, groups in order), `groups/<id>.toml` (a group and its steps), `lessons/<id>.toml`, `routes/<id>.toml`
-and `snippets/<id>.toml`. `path.toml`, `challenges/`, `files/` and `bench/` are written by hand and never touched here.
+Writes `index.toml` (topics, groups and skills in order), `groups/<id>.toml` (a group and its steps), `skills/<id>.toml`,
+`lessons/<id>.toml`, `routes/<id>.toml` and `snippets/<id>.toml`, then runs `anneal validate`. Running it again with the same guide
+changes nothing. `path.toml`, `challenges/`, `files/` and `bench/` are written by hand and never touched here.
 
 Progress is saved by step and lesson id, so an id that disappears stops the import: list it in `content/security/retired.txt`
 if that is meant. Topics may be added at the end only, because a topic's position is the first digit of its byte on the map.
+What the guide hides (surveys, files of other tasks, plain articles) is left out, and may come back later under its old id.
 """
 import html
 import html.parser
 import json
 import pathlib
 import re
+import subprocess
 import sys
 import tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parents[2] / "content/security"
 PRI = {"must", "practice", "optional"}
+LANGUAGES = {"c#": "C#", "objective-c": "Objective-C", "javascript": "JavaScript", "typescript": "TypeScript", "powershell": "PowerShell", "php": "PHP", "vba": "VBA", "vb": "Visual Basic", "ocaml": "OCaml", "emacs-lisp": "Emacs Lisp", "webassembly": "WebAssembly", "wasm": "WebAssembly", "autoit": "AutoIt", "autohotkey": "AutoHotkey", "sql": "SQL", "css": "CSS", "html": "HTML", "glsl": "GLSL", "hlsl": "HLSL", "vhdl": "VHDL", ".net": ".NET",
+             "visual basic 6": "Visual Basic 6", "visual basic": "Visual Basic", "visual-basic": "Visual Basic", "vbscript": "VBScript", "vim-script": "Vimscript", "yara": "YARA", "yaml": "YAML",
+             "torquescript": "TorqueScript", "mcfunction": "Minecraft functions", "gdscript": "GDScript", "openqasm": "OpenQASM", "latex": "LaTeX", "kql": "KQL", "go-template": "Go templates", "func": "FunC",
+             "codeql": "CodeQL", "basic": "BASIC", "assemblyscript": "AssemblyScript", "actionscript": "ActionScript", "rasp": "RASP"}
 
 
 def text(v):
@@ -97,7 +104,11 @@ def write(path, body):
         print("wrote", path.relative_to(ROOT))
 
 
-def step(s, areas):
+def language(v):
+    return LANGUAGES.get(v) or (v[:1].upper() + v[1:] if v else None)
+
+
+def step(s, areas, shown):
     assert s["pri"] in PRI, s["id"]
     return {
         "id": s["id"], "title": s["title"], "new": clean(s["new"]), "topic": areas.index(s["area"]), "subtopic": s["subtopic"],
@@ -106,6 +117,9 @@ def step(s, areas):
         "builds": s.get("builds"), "with": clean(s.get("with")), "lessons": [x.removeprefix("lesson-") for x in s.get("lessons") or []],
         "links": s.get("urls"), "password": s.get("pw"), "tasks": clean(s.get("do")), "done_when": clean(s.get("ok")), "hint": clean(s.get("hint")),
         "alternative": clean(s.get("alt")), "snippet": s.get("code"), "gap": clean(s.get("gap")), "rest": s.get("rest"),
+        "language": language(s.get("lang")), "tags": [t.replace("-", " ") for t in s.get("tags") or []], "also": s.get("also"),
+        "needs": [i for i in s.get("needs") or [] if i in shown], "related": [i for i in s.get("related") or [] if i in shown],
+        "repeats": s["dup"] if s.get("dup") in shown else None, "server": s.get("runs") == "remote", "reads": s.get("reads"), "writeups": s.get("sol"),
         "lectures": [[str(n), t, v] for n, t, v in s.get("paar") or []],
     }
 
@@ -124,31 +138,49 @@ def saved():
 
 def main():
     d = json.loads(pathlib.Path(sys.argv[1]).read_text())
-    groups, areas = d["levels"] + d["tracks"], d["areas"]
+    groups, areas, skills = d["levels"] + d["tracks"], d["areas"], d["skills"]
     old_steps, old_lessons, old_topics = saved()
     retired = ROOT / "retired.txt"
     gone = {l.split("#")[0].strip() for l in retired.read_text().splitlines()} if retired.exists() else set()
-    ids = [s["id"] for g in groups for s in g["steps"]]
+    every = [s for g in groups for s in g["steps"]]
+    ids = [s["id"] for s in every]
+    hidden = {s["id"] for s in every if s.get("hidden")}
+    shown = set(ids) - hidden
     lessons = {k.removeprefix("lesson-"): v for k, v in d["lessons"].items()}
     bad = [f"step {i} is used twice" for i in sorted({i for i in ids if ids.count(i) > 1})]
     bad += [f"step {i} disappeared: its saved progress would be lost" for i in sorted(old_steps - set(ids) - gone)]
     bad += [f"lesson {i} disappeared: its saved progress would be lost" for i in sorted(old_lessons - set(lessons) - gone)]
+    bad += [f"step {s['id']} has no skill" for s in every if s["id"] in shown and s.get("skill") not in {k["id"] for k in skills}]
     if areas[: len(old_topics)] != old_topics or len(areas) > 16:
         bad.append("topics keep their place, new ones go at the end, and there are 16 at most")
     if bad:
         sys.exit("\n".join(bad))
-    write(ROOT / "index.toml", "# Written by tools/security/import.py.\n" + table({"topics": areas, "groups": [g["id"] for g in groups]}))
+    inside = {k["id"]: [s["id"] for s in sorted((s for s in every if s["id"] in shown and s["skill"] == k["id"]), key=lambda s: s["order"])] for k in skills}
+    skills = sorted((k for k in skills if inside[k["id"]]), key=lambda k: (areas.index(k["area"]), k["order"]))
+    mix = {m["level"]: [i for i in m["steps"] if i in shown] for m in d["mix"]}
+    write(ROOT / "index.toml", "# Written by tools/security/import.py.\n" + table({"topics": areas, "groups": [g["id"] for g in groups], "skills": [k["id"] for k in skills]}))
     for g in groups:
-        head = {"id": g["id"], "kind": kind(g), "number": int(g["num"]) if g["type"] == "level" else None, "name": g["name"].removeprefix("Library: "), "summary": clean(g["desc"]), "read": clean(g["read"]), "extra": clean(g["extra"])}
-        write(ROOT / f"groups/{g['id']}.toml", table(head) + "".join("\n[[steps]]\n" + table(step(s, areas)) for s in g["steps"]))
+        number = int(g["num"]) if g["type"] == "level" else None
+        head = {"id": g["id"], "kind": kind(g), "number": number, "name": g["name"].removeprefix("Library: "), "summary": clean(g["desc"]), "read": clean(g["read"]), "extra": clean(g["extra"]), "path": mix.get(number)}
+        write(ROOT / f"groups/{g['id']}.toml", table(head) + "".join("\n[[steps]]\n" + table(step(s, areas, shown)) for s in g["steps"] if s["id"] in shown))
+    for k in skills:
+        learn = [[t.removeprefix("Lesson: "), u.replace("#lesson-", "#")] for t, u in k["learn"]]
+        write(ROOT / f"skills/{k['id']}.toml", table({"name": k["name"], "kind": k["kind"], "topic": areas.index(k["area"]), "level": k["level"], "goal": k["goal"], "intro": k["intro"], "needs": [n for n in k["needs"] if inside[n]], "learn": learn, "steps": inside[k["id"]]}))
     for k, l in lessons.items():
-        write(ROOT / f"lessons/{k}.toml", table({"title": l["title"], "summary": l["sum"], "topic": l["topic"], "next": l["next"], "html": clean(l["html"]) + "\n"}))
+        write(ROOT / f"lessons/{k}.toml", table({"title": l["title"], "summary": l["sum"], "topic": l["topic"], "next": [i for i in l["next"] if i in shown], "html": clean(l["html"]) + "\n"}))
     for k, r in d["routes"].items():
-        stages = "".join("\n[[stages]]\n" + table({"title": s["title"], "text": clean(s["text"]), "items": [i.replace("#lesson-", "#") for i in s["items"]], "links": s.get("links")}) for s in r["stages"])
+        keep = [(s, [i.replace("#lesson-", "#") for i in s["items"] if i not in hidden]) for s in r["stages"]]
+        stages = "".join("\n[[stages]]\n" + table({"title": s["title"], "text": clean(s["text"]), "items": items, "links": s.get("links")}) for s, items in keep if items or s.get("links"))
         write(ROOT / f"routes/{k}.toml", table({"title": r["title"], "summary": clean(r["desc"]), "note": clean(r.get("note"))}) + stages)
     for k, body in d["sessions"].items():
         write(ROOT / f"snippets/{k}.toml", table({"html": clean(body) + "\n"}))
-    print(f"{len(ids)} steps in {len(groups)} groups, {len(lessons)} lessons")
+    for folder, used in {"groups": {g["id"] for g in groups}, "skills": {k["id"] for k in skills}, "routes": set(d["routes"])}.items():
+        for f in sorted((ROOT / folder).glob("*.toml")):
+            if f.stem not in used:
+                print("no longer in the guide, and not shown:", f.relative_to(ROOT))
+    new = shown - old_steps
+    print(f"{len(shown)} steps ({len(new)} new) in {len(groups)} groups and {len(skills)} skills, {len(lessons)} lessons, {len(hidden)} left out", flush=True)
+    sys.exit(subprocess.run(["cargo", "run", "-q", "-p", "anneal-cli", "--", "validate"], cwd=ROOT.parents[1]).returncode)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,9 @@
+name = "Shaders and graphics-card code"
+kind = "main"
+topic = 3
+level = 6
+goal = "read code that runs on a graphics card"
+intro = "Starts with a password check that a Windows game hands to the graphics card, then shaders you run backwards, then GPU instructions inside an ordinary program, and a matrix machine in a compute shader."
+needs = ["cm-transform"]
+learn = [["The Book of Shaders", "https://thebookofshaders.com/01/"], ["CUDA Reversing Challenge (OSIRIS Lab, NYU)", "https://blog.osiris.cyber.nyu.edu/cuda-reversing"], ["Parallel Thread Execution ISA (NVIDIA)", "https://docs.nvidia.com/cuda/archive/13.3.1/parallel-thread-execution/index.html"], ["GPU-Assisted Malware (Vasiliadis et al., 2010 paper)", "https://nsl.cs.columbia.edu/papers/2010/gpumalware.malware10.pdf"]]
+steps = ["xgoogle-ctf-2017-moon", "xgoogle-ctf-2022-rewinden", "xgoogle-ctf-2022-whitecube", "xdicectf-2021-procedural", "xutctf-2024-accelerated-hell", "xla-ctf-2023-pbr"]

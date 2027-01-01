@@ -1,0 +1,9 @@
+name = "Windows exploitation"
+kind = "main"
+topic = 6
+level = 7
+goal = "exploit Windows programs, from SEH to DEP"
+intro = "Ordered by difficulty from the labels alone, with sources alternating, and not reviewed by hand yet."
+needs = ["pwn-rop"]
+learn = [["The defences built into every program", "#defences"], ["Windows and Linux APIs for reversers", "#apis"]]
+steps = ["rmx-pe32-stack-buffer-overflow-basic", "rmx-pe32-format-string-bug", "xsekaictf-2025-umiyuri-kaikeitan", "rmx-pe32-advanced-stack-buffer-overflow", "rmx-pe32-basic-rop", "pwnc-warzone", "xsekaictf-2025-wic", "xhitcon-ctf-2025-leakless"]

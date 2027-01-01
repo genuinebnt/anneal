@@ -14,8 +14,8 @@ Last updated: **2027-01-01** (the Security section, see below; before it, 2026-1
 Reverse engineering and infosec as a part of anneal: [SECURITY.md](SECURITY.md) says how it is built and how to take in a new version of
 the guide.
 
-- Done: content (1,691 challenges, 27 lessons), importer and checks, progress in four new tables (in the backup file), all pages (map,
-  path, tracks, challenges, lessons), CPU stepper, hex editor, compiler bench with live compiling, search, ⌘K, browser and screenshot tests.
+- Done: content (2,354 challenges in 90 groups and 135 skills, 27 lessons), importer (one command, repeatable) and checks, progress in
+  four new tables (in the backup file), all pages (map, path, skills, tracks, challenges with papers and write-ups, lessons), CPU stepper, hex editor, compiler bench with live compiling, search, ⌘K, browser and screenshot tests.
 - In flight: design review rounds by a fresh critic on the real pages, until nothing is left.
 - Next, one PR each: what SECURITY.md lists under "Next, agreed with the owner", starting with the loader for our own challenges.
 - Not tried: live compiling against the real Compiler Explorer (the tests use a stand-in), Safari, a real phone.

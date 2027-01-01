@@ -2,13 +2,13 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import type { SecStepView } from "../../api";
-import { Actions, Back, MiniRow, Page, Pager, Waiting, stepTurn } from "../../security/bits";
+import { Actions, Back, Bar, MiniRow, Page, Pager, SkillLink, SkillLinks, StepLink, Waiting, groupLink, stepTurn } from "../../security/bits";
 import { useProgress, useSecurity, useStep } from "../../security/data";
 import { dropDraft, keepDraft, noteOf } from "../../security/drafts";
 import { Digits } from "../../security/digits";
 import { Rich, Txt } from "../../security/html";
 import { Chevron, Left, Out, TickMark } from "../../security/icons";
-import { DIFFICULTY, PRIORITY, RELEVANCE, alike, byteOf, capital, facts, platformOf, tone, type Model, type Step } from "../../security/model";
+import { DIFFICULTY, PRIORITY, RELEVANCE, alike, byteOf, capital, facts, host, levelOf, done, platformOf, tone, type Group, type Model, type Step } from "../../security/model";
 import { TrailContext, trailTo, type Trail } from "../../security/trail";
 import { stepBench } from "./benches";
 
@@ -25,20 +25,22 @@ export function SecurityStep({ id }: { id: string }) {
     );
 }
 
-const host = (url: string) => (URL.canParse(url) ? new URL(url).hostname.replace(/^www\./, "") : "");
-
 function Challenge({ m, s, v }: { m: Model; s: Step; v: SecStepView }) {
     const p = useProgress();
     const full = v.step;
     const solved = m.solved.has(s.id);
     const [trail] = useState(() => trailTo(s.id));
-    const list = trail ? trail.ids.flatMap((id) => m.step.get(id) ?? []) : s.group.steps;
+    const level = levelOf(m, s);
+    const list = trail ? trail.ids.flatMap((id) => m.step.get(id) ?? []) : (level ?? s.group).steps;
     const at = list.indexOf(s);
     const tasks = full.tasks.map((_, i) => v.state.tasks[i] ?? (solved && !s.own));
     const ticked = tasks.filter(Boolean).length;
     const lessons = full.lessons.flatMap((l) => m.lesson.get(l) ?? []);
-    const like = alike(m, s);
-    const within = trail ? trail.within : s.group.kind === "level" ? ` in level ${s.group.number}` : "";
+    const near = full.related.flatMap((id) => m.step.get(id) ?? []);
+    const like = near.length ? near : alike(m, s);
+    const before = full.needs.flatMap((id) => m.step.get(id) ?? []);
+    const same = s.repeats ? m.step.get(s.repeats) : undefined;
+    const within = trail ? trail.within : level ? ` in level ${level.number}` : "";
     // a page with somewhere to go first keeps one filled button: marking waits for the tasks
     const quiet = full.links.length > 0 && ticked < full.tasks.length;
     const task = (i: number) => p.tasks(s.id, tasks.map((t, j) => (i === j ? !t : t)));
@@ -46,7 +48,7 @@ function Challenge({ m, s, v }: { m: Model; s: Step; v: SecStepView }) {
         <TrailContext value={null}>
             <div className="hx-pg one" style={tone(s.topic)}>
                 <article className="hx-tx">
-                    <Ways s={s} trail={trail} />
+                    <Ways g={level ?? s.group} trail={trail} />
                     <div className="hx-hd">
                         <b className={`hx-opc${solved ? " done" : ""}`} aria-hidden="true"><Digits code={byteOf(s)} lit={solved} /></b>
                         <div><h1 className="hx-h1 sm">{s.title}</h1><p className="hx-sub" style={{ marginTop: 10 }}><Txt>{s.new}</Txt></p></div>
@@ -54,6 +56,8 @@ function Challenge({ m, s, v }: { m: Model; s: Step; v: SecStepView }) {
                     <div className="hx-sum">
                         <ul className="hx-facts"><li className={`hx-pr ${s.priority}`}>{PRIORITY[s.priority]}</li>{[m.topics[s.topic]!, DIFFICULTY[s.difficulty]!, ...facts(s)].map((f) => <li key={f}>{f}</li>)}</ul>
                     </div>
+                    {same && <p className="hx-gp">This repeats <StepLink id={same.id} within=".hx-gp" className="hx-x">{same.title}</StepLink>. Do that one. This entry stays because its own list has it too.</p>}
+                    {full.server && <p className="hx-gp">It needs the contest's server, which may be gone. If it is, work from the files and check yourself with a write-up.</p>}
                     {s.own && (
                         <section className="hx-alt">
                             <h2>Do this stand-in for now</h2>
@@ -69,6 +73,9 @@ function Challenge({ m, s, v }: { m: Model; s: Step; v: SecStepView }) {
                     )}
                     {lessons.length > 0 && (
                         <p className="hx-rf"><strong>Read first</strong>{lessons.map((l) => <Link key={l.id} to="/security/lessons/$id" params={{ id: l.id }} className={m.read.has(l.id) ? "ok" : undefined}>{m.read.has(l.id) && <TickMark />}{l.title}</Link>)}</p>
+                    )}
+                    {before.length > 0 && (
+                        <p className="hx-rf"><strong>Solve first</strong>{before.map((x) => <StepLink key={x.id} id={x.id} within=".hx-rf" className={m.solved.has(x.id) ? "ok" : undefined}>{m.solved.has(x.id) && <TickMark />}{x.title}</StepLink>)}</p>
                     )}
                     {full.gap && <Gap m={m} gap={full.gap} rest={full.rest} />}
                     {!s.own && (
@@ -92,6 +99,16 @@ function Challenge({ m, s, v }: { m: Model; s: Step; v: SecStepView }) {
                             <ul className="hx-read">{full.lectures.map(([n, title, video]) => <li key={video}><a className="hx-x" href={`https://www.youtube.com/watch?v=${video}`} target="_blank" rel="noopener">{n}. {title}</a></li>)}</ul>
                         </section>
                     )}
+                    {full.reads.length > 0 && <section><h2 className="hx-h2">Papers and articles</h2><Links links={full.reads} /></section>}
+                    {(full.writeups.length > 0 || full.tags.length > 0) && (
+                        <details className="hx-hint hx-wri" open={solved}>
+                            <summary><span>{full.writeups.length ? "Show write-ups" : "Show the technique"}<small>{solved ? "compare them with your way" : "gives the answer away"}</small></span><Chevron /></summary>
+                            <div>
+                                {full.tags.length > 0 && <p><b>Techniques:</b> {full.tags.join(", ")}</p>}
+                                {full.writeups.length > 0 && <Links links={full.writeups} />}
+                            </div>
+                        </details>
+                    )}
                     <div className="hx-row hx-act" style={{ marginTop: 28 }}>
                         <Actions m={m} s={s} ids={trail && trail.to !== "/security" ? trail.ids : undefined} quiet={quiet} />
                         {!solved && ticked > 0 && <span className="hx-dim" style={{ fontSize: 14 }} role="status">{ticked === full.tasks.length ? "Every task is ticked. Check the line above, then mark it." : `${ticked} of ${full.tasks.length} tasks ticked`}</span>}
@@ -114,13 +131,23 @@ function Challenge({ m, s, v }: { m: Model; s: Step; v: SecStepView }) {
                             <div><dt>Difficulty</dt><dd>{DIFFICULTY[s.difficulty]}{s.estimated && ", estimated"}<span className="hx-pips" aria-hidden="true">{[1, 2, 3, 4, 5].map((d) => <i key={d} className={d <= s.difficulty ? "on" : undefined} />)}</span></dd></div>
                             <div><dt>Priority</dt><dd>{PRIORITY[s.priority]}</dd></div>
                             <div><dt>Platform</dt><dd>{platformOf(s)}</dd></div>
+                            {s.language && <div><dt>Language</dt><dd>{s.language}</dd></div>}
                             {s.format && s.format !== "Any" && <div><dt>Format</dt><dd>{s.format}</dd></div>}
                             <div><dt>Kind</dt><dd>{s.kind}</dd></div>
                             {s.relevance && <div><dt>For reversing</dt><dd>{RELEVANCE[s.relevance]}</dd></div>}
+                            {level && level !== s.group && s.group.kind !== "level" && <div><dt>From</dt><dd><Link className="hx-x" {...groupLink(s.group)}>{capital(s.group.name)}</Link></dd></div>}
                         </dl>
                     </section>
+                    {s.skill && (
+                        <section className="hx-sks1">
+                            <h2>{s.skill.kind === "list" ? "In the collection" : "The skill it trains"}</h2>
+                            <p><SkillLink m={m} id={s.skill.id} /></p>
+                            <div className="hx-tkf"><Bar value={done(m, s.skill.steps)} of={s.skill.steps.length} /><span>{done(m, s.skill.steps)} of {s.skill.steps.length}</span></div>
+                            {full.also.length > 0 && <p className="al">Also uses <SkillLinks m={m} ids={full.also} /></p>}
+                        </section>
+                    )}
                     <Notes id={s.id} saved={v.state.note} />
-                    {like.length > 0 && <section><h2>More like this</h2><ol className="hx-steps">{like.map((x) => <MiniRow key={x.id} m={m} s={x} />)}</ol></section>}
+                    {like.length > 0 && <section><h2>{near.length ? "Related" : "More like this"}</h2><ol className="hx-steps">{like.map((x) => <MiniRow key={x.id} m={m} s={x} />)}</ol></section>}
                 </aside>
                 <Pager prev={stepTurn(list[at - 1])} next={stepTurn(list[at + 1])} within={within} />
             </div>
@@ -129,9 +156,8 @@ function Challenge({ m, s, v }: { m: Model; s: Step; v: SecStepView }) {
 }
 
 /** Back to the list it was opened from, and where it belongs. */
-function Ways({ s, trail }: { s: Step; trail: Trail | null }) {
+function Ways({ g, trail }: { g: Group; trail: Trail | null }) {
     const router = useRouter();
-    const g = s.group;
     const name = g.kind === "level" ? `Level ${g.number}, ${g.name}` : capital(g.name);
     const home = g.kind === "level" ? "/security/path" : `/security/tracks/${g.id}`;
     const link = g.kind === "level" ? ({ to: "/security/path", search: { level: g.number! } } as const) : ({ to: "/security/tracks/$id", params: { id: g.id } } as const);
@@ -155,6 +181,8 @@ function Ways({ s, trail }: { s: Step; trail: Trail | null }) {
         </p>
     );
 }
+
+const Links = ({ links }: { links: [string, string][] }) => <ul className="hx-read">{links.map(([label, url]) => <li key={url}><a className="hx-x" href={url} target="_blank" rel="noopener">{label}</a> <small>{host(url)}</small></li>)}</ul>;
 
 function Gap({ m, gap, rest }: { m: Model; gap: string; rest: string[] }) {
     const links = rest.flatMap((id) => {

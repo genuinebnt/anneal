@@ -1,0 +1,6 @@
+title = "In order"
+
+[[stages]]
+title = "In the site's order"
+text = "Read the page for each one first. It tells you what is new."
+items = ["ropemp", "rop-callme", "rop-write4", "rop-badchars", "rop-fluff", "rop-pivot", "rop-ret2csu"]

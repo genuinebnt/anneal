@@ -1,0 +1,12 @@
+title = "In order"
+note = "Each exploitation lab has three programs, C, B and A, from easiest to hardest."
+
+[[stages]]
+title = "Modern Binary Exploitation"
+text = "Use the course's own virtual machine, called the warzone. 32-bit Linux."
+items = ["rpi-lab-1-reverse-engineering", "rpi-lab-2-memory-corruption", "rpi-lab-3-shellcoding", "rpi-lab-4-format-strings", "rpi-project-1", "rpi-lab-5-dep-and-rop", "rpi-lab-6-aslr", "rpi-lab-7-heap", "rpi-lab-8-misc-and-stack-cookies", "rpi-lab-9-c", "rpi-project-2", "rpi-lab-10-linux-kernel"]
+
+[[stages]]
+title = "Malware Analysis"
+text = "Built around the Practical Malware Analysis book."
+items = ["rpi-lab-1-basic-analysis", "rpi-lab-2-advanced-static-analysis", "rpi-lab-3-analyzing-windows-programs", "rpi-lab-4-advanced-dynamic-analysis", "rpi-project-1-malware-behavior", "rpi-lab-5-malware-behavior", "rpi-lab-6-data-encoding-and-countermeasures", "rpi-project-2-runtime-process-manipulation", "rpi-lab-7-covert-malware-launching", "rpi-lab-8-anti-analysis", "rpi-lab-9-packing-and-unpacking", "rpi-project-3-unpacking-and-automation", "rpi-lab-10-windows-kernel", "rpi-project-4-apt-sample-analysis"]

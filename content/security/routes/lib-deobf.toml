@@ -1,0 +1,52 @@
+title = "In order"
+note = "Genuine's second exit goal: expert at deobfuscation. Written solutions stay behind each step's hint. Supplementary papers are linked in the stage text; the challenges, workshops and tools are the steps."
+
+[[stages]]
+title = "2.1 Lies the disassembler tells"
+text = "Junk bytes, overlapping instructions, fake conditional jumps and return-address tricks; fix the listing by hand before any tool. Course reading: <a href=\"https://sweet.ua.pt/jpbarraca/course/er/9-obfuscation/\">University of Aveiro, lecture 9 \"Obfuscation\"</a>."
+items = ["rmx-elf-x86-fake-instructions", "pma-15-anti-disassembly", "rmx-elf-x64-hidden-control-flow", "reee", "reb-5-obfuscation"]
+
+[[stages]]
+title = "2.2 Script and managed-code obfuscation"
+text = "String arrays and rotators, eval layers, encoded PowerShell, .NET name and control-flow obfuscation; unroll by running safely, then by rewriting. The .NET ConfuserEx items live in Track 1 stage 1.6, so do them there. Reading: <a href=\"https://research.checkpoint.com/2026/breaking-the-seal-static-deobfuscation-of-jsceals-compiled-v8-bytecode/\">Check Point, static deobfuscation of JSCeal's compiled V8 bytecode</a>."
+items = ["fl-flare-meme-maker-3000", "xb01lers-ctf-2024-js-safe", "xgoogle-ctf-2018-js-safe-2", "xgoogle-ctf-2018-finals-js-safe-3", "fl-clearly-fake", "m-ps", "xdownunderctf-2025-fishy-website", "xsekaictf-2023-defcon-invitation", "ml-huntress", "df-htb-javascript-deobfuscation", "df-cyberdefenders-obfuscated"]
+
+[[stages]]
+title = "2.3 Obfuscated mobile apps"
+text = "Plain checks up through native code, anti-tamper and obfuscation, on Android and iOS. Reading: <a href=\"https://github.com/OWASP/owasp-mstg/blob/1.1.3/Document/0x05c-Reverse-Engineering-and-Tampering.md\">OWASP MASTG, Reverse Engineering and Tampering</a>."
+items = ["df-owasp-mas-crackmes"]
+
+[[stages]]
+title = "2.4 Control-flow flattening"
+text = "The dispatcher, the state variable, recovering the real edges (by tracing, or by solving each block), then rebuilding the graph. Reading: <a href=\"https://blog.quarkslab.com/deobfuscation-recovering-an-ollvm-protected-program.html\">Quarkslab, recovering an OLLVM-protected program</a>; <a href=\"https://nccgroup.com/sg/research-blog/a-look-at-some-real-world-obfuscation-techniques\">NCC Group, real-world obfuscation techniques</a>."
+items = ["fog", "xcsaw-quals-2024-obfuscation", "xuiuctf-2022-cpsc", "df-how2rev-obfuscation-course", "df-fcsc-shuffleme", "df-seetf-2022-stomped", "df-modeflattener", "df-d810"]
+
+[[stages]]
+title = "2.5 Mixed boolean-arithmetic and opaque predicates"
+text = "Why <code>(x ^ y) + 2*(x &amp; y)</code> is <code>x + y</code>; linear MBA simplification; opaque predicates proved always-true with a solver. Reading: <a href=\"https://arxiv.org/pdf/2305.06763\">GAMBA</a>, <a href=\"https://arxiv.org/pdf/2406.10016\">semi-linear MBA</a>, <a href=\"https://cs.ru.nl/masters-theses/2017/T_Rinsma___Seeing_through_obfuscation_interactive_detection_and_removal_of_opaque_predicates.pdf\">Rinsma's opaque-predicate thesis</a>, <a href=\"https://arxiv.org/pdf/1612.05675v1.pdf\">Bardin et al., infeasibility questions</a>."
+items = ["mba", "xgoogle-ctf-2024-ieee", "xuiuctf-2024-summarize", "df-hitb-2021-deobfuscation-workshop", "df-simba"]
+
+[[stages]]
+title = "2.6 Small virtual machines"
+text = "Find the dispatcher, list the handlers, write a disassembler for the bytecode, then read the program. The skill set has 42 VM exercises; this stage is the ladder, the rest stay in the skill."
+items = ["xuiuctf-2023-vmwhere1", "xuiuctf-2023-vmwhere2", "rmx-elf-x86-vm", "rkr-simplevm-240", "tinycpu", "xgoogle-ctf-2019-beginners-emoji", "xgoogle-ctf-2017-counting", "xcsaw-quals-2024-archaeology", "xgoogle-ctf-2021-cpp", "xgoogle-ctf-2020-sprint", "xgoogle-ctf-2023-turtle", "fl-vv-max", "fl-catbert-ransomware", "binaryshield", "pwnc-revhell"]
+
+[[stages]]
+title = "2.7 Research obfuscators: Tigress"
+text = "How a compiler-level obfuscator combines virtualisation, flattening, encoded literals and self-modification, and how to attack each. Reading: <a href=\"https://binary.ninja/2021/09/02/winning-the-grand-re-challenge.html\">Vector 35, Winning the Grand RE Challenge</a>; <a href=\"https://tigress.cs.arizona.edu/\">Tigress home, the transformations reference</a>."
+items = ["cm-tigress", "df-uva-cs4630-obfuscate", "df-grenoble-obfuscation-lab"]
+
+[[stages]]
+title = "2.8 Hard and commercial virtualisation"
+text = "Lift handlers to an IR, simplify handler semantics symbolically, devirtualise a whole function. Reading: Rolf Rolles, \"Unpacking Virtualization Obfuscators\" (shared with Track 1 stage 1.8). Paid, optional: <a href=\"https://recon.cx/2025/trainingSoftwareDeobfuscationTechniques.html\">Blazytko, Software Deobfuscation Techniques</a>; <a href=\"https://ringzer0.training/an-analytical-approach-to-modern-binary-deobfuscation-2\">RingZer0, Modern Binary Deobfuscation</a> (the HITB workshop in 2.5 is the free part of the first)."
+items = ["xgoogle-ctf-2017-finals-vectoring", "xdicectf-2022-breach", "xcrackmes-one-ctf-2026-flipvm", "fl-suspicious-floppy-disk", "xsekaictf-2024-secure-computing", "xla-ctf-2026-reflection", "lockmaster", "df-vmprotect-devirtualization-samples"]
+
+[[stages]]
+title = "2.9 Self-modifying and layered code"
+text = "Code that rewrites itself, and layer upon layer that needs your own tracer."
+items = ["lo-tumctf-2016-zwiebel", "fl-leet-editr", "xb01lers-ctf-2025-labyrinth", "xdicectf-2026-another-onion", "fl-y0da", "fl-serpentine", "fl-flare-authenticator", "fl-the-boss-needs-help"]
+
+[[stages]]
+title = "2.10 Automation at scale"
+text = "Turn the method into tools that clean many targets at once. A GAP falls here: no free, graded set of VMProtect or Themida virtualised crackmes with a checker exists; the VMProtect-devirtualization samples in stage 2.8 are the nearest."
+items = ["xdef-con-quals-2023-nlinks", "xgoogle-ctf-2023-zermatt", "rmx-elf-x64-crackme-automating", "rmx-pe-x86-autope"]

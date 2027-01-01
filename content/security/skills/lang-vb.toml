@@ -1,0 +1,9 @@
+name = "Old Visual Basic"
+kind = "main"
+topic = 3
+level = 4
+goal = "read Visual Basic 6 programs, both native and bytecode"
+intro = "Starts with a music player compiled to machine code, then the same language as bytecode, then programs that are packed or hide their checks."
+needs = ["cm-compare", "tool-debug"]
+learn = [["programs in other languages", "#languages"], ["VB6 P-Code Disassembly (Gen Digital)", "https://www.gendigital.com/blog/insights/research/vb6-p-code-disassembly"]]
+steps = ["rkr-music-player-150", "vb1", "vb2", "cm-dosx", "xdef-con-quals-2023-kkkkklik"]

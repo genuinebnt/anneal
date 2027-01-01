@@ -1,0 +1,8 @@
+name = "Warm-ups"
+kind = "side"
+topic = 11
+level = 1
+goal = "get used to flags and remote services"
+intro = "Six short tasks to get used to contests: reading the question, trying the plain idea first, and writing down what you did. It ends with the opening task of Flare-On."
+learn = [["How to approach an unknown program", "#method"], ["picoCTF Primer", "https://primer.picoctf.org/"], ["CTF Field Guide (Trail of Bits)", "https://trailofbits.com/guides/ctf-field-guide/"], ["Getting Started (pwntools docs)", "https://docs.pwntools.com/en/beta/intro.html"], ["Announcing the 13th Flare-On Challenge (Google Cloud)", "https://security.googlecloudcommunity.com/community-blog-42/announcing-the-13th-flare-on-challenge-8279"]]
+steps = ["xcsaw-quals-2023-r-u-alive", "xcsaw-quals-2023-my-first-pwnie", "xcsaw-quals-2023-1black0white", "xdicectf-2025-bcu-binding", "xgoogle-ctf-2018-beginners-security-by-obscurity", "xdownunderctf-2024-intercepted-transmissions", "xdownunderctf-2025-dtmf", "flare1"]

@@ -1,0 +1,7 @@
+title = "In order"
+note = "The site has no public list, so these 79 names come from a player's collection of solved tasks. The site has more, and adds new ones every week."
+
+[[stages]]
+title = "By category"
+text = "Roughly easiest first inside each."
+items = ["htb-reversing-sixteen-tasks", "htb-pwn-first-half", "htb-pwn-second-half", "htb-mobile-seven-tasks", "htb-hardware-three-tasks", "htb-gamepwn", "htb-crypto-nine-tasks"]

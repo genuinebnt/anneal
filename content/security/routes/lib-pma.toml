@@ -1,0 +1,32 @@
+title = "In order"
+note = "The labs use Windows XP and 7 programs. Run them only in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>. Three chapters have no labs of their own, so they point at a step that uses them."
+
+[[stages]]
+title = "Part 1. Basic analysis"
+text = "What you can learn before you read any code."
+items = ["pma-0-and-1-primer-and-basic-static-techniques", "pma-2-malware-analysis-in-virtual-machines", "pma-3-basic-dynamic-analysis"]
+
+[[stages]]
+title = "Part 2. Advanced static analysis"
+text = "From assembly to what a program is for."
+items = ["pma-4-a-crash-course-in-x86-disassembly", "pma-5-ida-pro", "pma-6-recognizing-c-code-constructs", "pma-7-analyzing-malicious-windows-programs"]
+
+[[stages]]
+title = "Part 3. Advanced dynamic analysis"
+text = "Debuggers, in user mode and in the kernel."
+items = ["pma-8-debugging", "pma-9-ollydbg", "pma-10-kernel-debugging-with-windbg"]
+
+[[stages]]
+title = "Part 4. Malware functionality"
+text = "What it does once it is in."
+items = ["pma-11-malware-behavior", "pma-12-covert-malware-launching", "pma-13-data-encoding", "pma-14-malware-focused-network-signatures"]
+
+[[stages]]
+title = "Part 5. Anti-reverse-engineering"
+text = "The chapters behind level 5."
+items = ["pma-15-anti-disassembly", "pma-16-anti-debugging", "pma-17-anti-virtual-machine-techniques", "pma-18-packers-and-unpacking"]
+
+[[stages]]
+title = "Part 6. Special topics"
+text = "Shellcode, C++ and 64 bits."
+items = ["pma-19-shellcode-analysis", "pma-20-c-analysis", "pma-21-64-bit-malware"]

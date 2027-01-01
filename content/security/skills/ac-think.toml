@@ -1,0 +1,9 @@
+name = "Anti-cheat, first look"
+kind = "main"
+topic = 9
+level = 4
+goal = "name what each side can see, without touching the kernel"
+intro = "Reading and small experiments first, all in normal programs, before any driver."
+needs = ["game-memory"]
+learn = [["How anti-cheats see, and how to research them", "#anticheat"], ["If It Looks Like a Rootkit and Deceives Like a Rootkit (paper on kernel anti-cheats)", "https://arxiv.org/abs/2408.00500v1"]]
+steps = ["gm-sc-kernel", "g-club", "g-compare", "g-uac", "g-referee", "gm-runescape", "g-bots"]

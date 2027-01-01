@@ -1,0 +1,9 @@
+name = "Shellcode"
+kind = "main"
+topic = 6
+level = 4
+goal = "write code that fits odd limits"
+intro = "Ordered by difficulty from the labels alone, with sources alternating, and not reviewed by hand yet."
+needs = ["pwn-stack"]
+learn = [["Memory bugs, and how to spot them", "#bugs"], ["The defences built into every program", "#defences"]]
+steps = ["xb01lers-ctf-2025-where", "kr-asm-6", "orw", "rz-shellcode-levels-1-to-7", "pc-program-security-39-challenges", "rpi-lab-3-shellcoding", "xgoogle-ctf-2017-inst-prof", "xla-ctf-2025-eepy", "xuiuctf-2023-virophage", "xb01lers-ctf-2024-zero-to-hero", "xgoogle-ctf-2022-segfault-labyrinth", "xla-ctf-2025-mmapro", "xuiuctf-2024-syscalls", "xla-ctf-2026-scrabasm", "xuiuctf-2022-odd-shell", "tw-start", "xgoogle-ctf-2024-auxin2", "xla-ctf-2024-yacc", "xuiuctf-2024-syscalls-2", "xhitcon-ctf-2023-subformore", "xgoogle-ctf-2025-datadefinition", "kr-tiny-easy", "tw-death-note", "rmx-elf-arm-alphanumeric-shellcode", "xgoogle-ctf-2021-shellcode", "tw-alive-note", "tw-kidding", "tw-mno2"]

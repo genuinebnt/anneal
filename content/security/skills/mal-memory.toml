@@ -1,0 +1,9 @@
+name = "Memory forensics"
+kind = "main"
+topic = 8
+level = 5
+goal = "search a memory image or a crash file for what ran"
+intro = "Starts with one crash file, then whole images of Windows and Linux machines, and ends with an intrusion told by a memory dump and a traffic capture together."
+needs = ["mal-triage", "misc-forensics"]
+learn = [["Windows Tutorial (Volatility 3 documentation)", "https://volatility3.readthedocs.io/en/latest/getting-started-windows-tutorial.html"], ["Linux tutorial (Volatility 3 docs)", "https://volatility3.readthedocs.io/en/stable/getting-started-linux-tutorial.html"], ["Memory forensics: The path forward (Case and Richard, paper)", "https://cct.lsu.edu/~golden/Papers/CaseRichard-memory-forensics-path.pdf"]]
+steps = ["xdownunderctf-2024-lostinmemory", "fl-sshd", "xsekaictf-2023-dumpster-dive", "fl-help"]

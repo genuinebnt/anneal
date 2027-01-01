@@ -1,0 +1,403 @@
+id = "lib-rkb"
+kind = "library"
+name = "Rootkits and Bootkits, chapter by chapter"
+summary = "Matrosov, Rodionov and Bratus. All 19 chapters. Each one points at something to try, because the book itself has no labs."
+
+[[steps]]
+id = "rkb-1-tdl3-a-rootkit-case-study"
+title = "R&B 1. TDL3, a rootkit case study"
+new = "See how one rootkit hid its files below the file system."
+topic = 8
+subtopic = "Rootkits"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "read"
+format = "Document"
+kind = "Reading"
+links = [["Open", "https://nostarch.com/rootkits"]]
+tasks = ["Draw where its hook sits between a program and the disk, then look for the same kind of hook in <a ref=\"m-kernel\">m-kernel</a>."]
+done_when = "You can explain the main idea without the book open."
+tags = ["disk driver hook", "hidden storage", "tdl3"]
+related = ["m-kernel"]
+repeats = "rkbook"
+
+[[steps]]
+id = "rkb-2-festi-the-spam-bot"
+title = "R&B 2. Festi, the spam bot"
+new = "See a whole bot that lives in the kernel."
+topic = 8
+subtopic = "Rootkits"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "read"
+format = "Document"
+kind = "Reading"
+links = [["Open", "https://nostarch.com/rootkits"]]
+tasks = ["List what Festi does in the kernel that most malware does in user mode. Then find a registry callback in the source of <a ref=\"g-obcb\">g-obcb</a>."]
+done_when = "You can explain the main idea without the book open."
+tags = ["kernel bot", "plugins", "network drivers"]
+also = ["mal-c2"]
+related = ["g-obcb"]
+repeats = "rkbook"
+
+[[steps]]
+id = "rkb-3-observing-rootkit-infections"
+title = "R&B 3. Observing rootkit infections"
+new = "Learn the three places a rootkit can step in, and what each leaves behind."
+topic = 8
+subtopic = "Rootkits"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "read"
+format = "Document"
+kind = "Reading"
+links = [["Open", "https://nostarch.com/rootkits"]]
+tasks = ["Build and then find your own hidden item in <a ref=\"hideseek\">hideseek</a>."]
+done_when = "You can explain the main idea without the book open."
+tags = ["interception points", "system events", "object dispatcher"]
+also = ["mal-detect"]
+related = ["hideseek"]
+repeats = "rkbook"
+
+[[steps]]
+id = "rkb-4-bootkit-background-and-history"
+title = "R&B 4. Bootkit background and history"
+new = "See why attackers went back to the boot sector."
+topic = 8
+subtopic = "Bootkits"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "read"
+format = "Document"
+kind = "Reading"
+links = [["Open", "https://nostarch.com/rootkits"]]
+tasks = ["Put the named bootkits on one timeline, and mark the Windows change that ended each idea."]
+done_when = "You can explain the main idea without the book open."
+tags = ["timeline", "driver signing", "mbr"]
+related = ["rkbook"]
+
+[[steps]]
+id = "rkb-5-operating-system-boot-process"
+title = "R&B 5. Operating system boot process"
+new = "Follow a computer from power-on to the kernel."
+topic = 8
+subtopic = "Bootkits"
+difficulty = 3
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "read"
+format = "Document"
+kind = "Reading"
+links = [["Open", "https://nostarch.com/rootkits"]]
+tasks = ["Watch it happen: stop an old boot sector at address 7C00 in an emulator, as <a ref=\"m-bochs\">m-bochs</a> shows."]
+done_when = "You can explain the main idea without the book open."
+tags = ["mbr", "volume boot record", "bootmgr", "winload"]
+also = ["firmware"]
+related = ["rkb-14-uefi-boot-against-mbr-boot", "m-bochs", "reb-architecture-2001-x86-64-os-internals"]
+reads = [["MBR (OSDev wiki)", "https://wiki.osdev.org/MBR_"]]
+
+[[steps]]
+id = "rkb-6-boot-process-security"
+title = "R&B 6. Boot process security"
+new = "Learn what signed drivers, early antivirus and Secure Boot each check."
+topic = 8
+subtopic = "Bootkits"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "read"
+format = "Document"
+kind = "Reading"
+links = [["Open", "https://nostarch.com/rootkits"]]
+tasks = ["On your Windows 11 PC, open System Information and write down which of these are on."]
+done_when = "You can explain the main idea without the book open."
+tags = ["early launch antimalware", "driver signing", "code integrity"]
+also = ["kern-base"]
+related = ["gsecure", "rkb-19-chipsec", "rkb-11-rovnix-and-carberp"]
+reads = [["Trusted Boot (Microsoft)", "https://learn.microsoft.com/en-us/windows/security/operating-system-security/system-security/trusted-boot"]]
+
+[[steps]]
+id = "rkb-7-bootkit-infection-techniques"
+title = "R&B 7. Bootkit infection techniques"
+new = "Compare replacing boot code with changing one field that points to it."
+topic = 8
+subtopic = "Bootkits"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "read"
+format = "Document"
+kind = "Reading"
+links = [["Open", "https://nostarch.com/rootkits"]]
+tasks = ["Parse the partition table of a practice disk image with a short Python script, and say which bytes each technique would change."]
+done_when = "You can explain the main idea without the book open."
+tags = ["mbr infection", "vbr infection", "partition table"]
+also = ["misc-forensics"]
+related = ["m-sector", "rkb-18-analyzing-the-hidden-file-system", "rkb-10-olmasco"]
+
+[[steps]]
+id = "rkb-8-static-analysis-of-a-bootkit-using-ida-pro"
+title = "R&B 8. Static analysis of a bootkit using IDA Pro"
+new = "Load sixteen-bit code properly and find the interrupt handler."
+topic = 8
+subtopic = "Bootkits"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "read"
+format = "Document"
+kind = "Reading"
+links = [["Open", "https://nostarch.com/rootkits"]]
+tasks = ["Load any boot sector in Ghidra as 16-bit real mode at 7C00, then solve <a ref=\"m-petya\">m-petya</a>."]
+done_when = "You can explain the main idea without the book open."
+language = "Assembly"
+tags = ["16 bit code", "int 13h", "ida loader"]
+also = ["tool-decomp"]
+needs = ["m-bochs"]
+related = ["m-petya", "fl-doogie-hacker"]
+reads = [["Real mode assembly I (OSDev wiki)", "https://wiki.osdev.org/Real_mode_assembly_I"]]
+
+[[steps]]
+id = "rkb-9-dynamic-analysis-with-emulators"
+title = "R&B 9. Dynamic analysis with emulators"
+new = "Debug code that runs before any system exists."
+topic = 8
+subtopic = "Bootkits"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "read"
+format = "Document"
+kind = "Reading"
+links = [["Open", "https://nostarch.com/rootkits"]]
+tasks = ["Follow the chapter's Bochs set-up with <a ref=\"m-bochs\">m-bochs</a>."]
+done_when = "You can explain the main idea without the book open."
+language = "Assembly"
+tags = ["bochs", "emulator debugging", "disk image"]
+also = ["tool-debug"]
+needs = ["m-bochs"]
+related = ["cartridge", "m-bochs"]
+
+[[steps]]
+id = "rkb-10-olmasco"
+title = "R&B 10. Olmasco"
+new = "See a bootkit that only edits the partition table."
+topic = 8
+subtopic = "Bootkits"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "read"
+format = "Document"
+kind = "Reading"
+links = [["Open", "https://nostarch.com/rootkits"]]
+tasks = ["Explain in three sentences why a checksum of the boot code alone would miss it."]
+done_when = "You can explain the main idea without the book open."
+tags = ["partition table", "tdl4 evolution", "hidden file system"]
+also = ["mal-root"]
+related = ["rkb-7-bootkit-infection-techniques", "rkb-18-analyzing-the-hidden-file-system", "rkb-12-gapz"]
+reads = [["TDL4 rebooted (ESET)", "https://eset.com/blog/en/tdl4-rebooted/"]]
+
+[[steps]]
+id = "rkb-11-rovnix-and-carberp"
+title = "R&B 11. Rovnix and Carberp"
+new = "See infected code that loads before Windows checks anything."
+topic = 8
+subtopic = "Bootkits"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "read"
+format = "Document"
+kind = "Reading"
+links = [["Open", "https://nostarch.com/rootkits"]]
+tasks = ["Mark each stage on your boot drawing from chapter 5."]
+done_when = "You can explain the main idea without the book open."
+tags = ["initial program loader", "polymorphic code", "driver signing bypass"]
+also = ["mal-root"]
+related = ["rkb-6-boot-process-security", "xgoogle-ctf-2021-polymorph"]
+reads = [["Rovnix bootkit framework updated (ESET)", "https://eset.com/blog/en/rovnix-bootkit-framework-updated/"]]
+
+[[steps]]
+id = "rkb-12-gapz"
+title = "R&B 12. Gapz"
+new = "See the most advanced of its generation change four bytes."
+topic = 8
+subtopic = "Bootkits"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "read"
+format = "Document"
+kind = "Reading"
+links = [["Open", "https://nostarch.com/rootkits"]]
+tasks = ["Find which field it changes in the boot parameter block, and read that field from your practice image."]
+done_when = "You can explain the main idea without the book open."
+tags = ["boot parameter block", "hidden sectors", "kernel shellcode"]
+also = ["mal-root"]
+related = ["rkb-10-olmasco"]
+reads = [["Is Gapz the most complex bootkit yet? (ESET)", "https://welivesecurity.com/2013/04/08/is-gapz-the-most-complex-bootkit-yet"]]
+
+[[steps]]
+id = "rkb-13-the-rise-of-mbr-ransomware"
+title = "R&B 13. The rise of MBR ransomware"
+new = "Compare ransomware that locks the boot process."
+topic = 8
+subtopic = "Bootkits"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "read"
+format = "Document"
+kind = "Reading"
+links = [["Open", "https://nostarch.com/rootkits"]]
+tasks = ["Solve <a ref=\"m-mbr\">m-mbr</a> straight after."]
+done_when = "You can explain the main idea without the book open."
+tags = ["petya", "satana", "boot time encryption"]
+also = ["mal-ransom"]
+related = ["m-petya", "pmat-boss-fight-wannacry", "m-mbr"]
+reads = [["HybridPetya, a Petya copycat with a UEFI Secure Boot bypass (ESET)", "https://eset.com/blog/en/research/introducing-hybridpetya-petya-notpetya-copycat-uefi-secure-boot-bypass/"]]
+
+[[steps]]
+id = "rkb-14-uefi-boot-against-mbr-boot"
+title = "R&B 14. UEFI boot against MBR boot"
+new = "Learn the newer boot path and its files."
+topic = 7
+subtopic = "Boot code and firmware"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "read"
+format = "Document"
+kind = "Reading"
+links = [["Open", "https://nostarch.com/rootkits"]]
+tasks = ["List your own PC's EFI system partition, and name what each <code>.efi</code> file is for."]
+done_when = "You can explain the main idea without the book open."
+tags = ["gpt", "efi system partition", "boot services"]
+also = ["mal-boot"]
+needs = ["rkb-5-operating-system-boot-process"]
+related = ["rkb-5-operating-system-boot-process", "fl-doogie-hacker", "fl-catbert-ransomware", "rkb-15-contemporary-uefi-bootkits"]
+
+[[steps]]
+id = "rkb-15-contemporary-uefi-bootkits"
+title = "R&B 15. Contemporary UEFI bootkits"
+new = "See how firmware implants are built up."
+topic = 8
+subtopic = "Bootkits"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "read"
+format = "Document"
+kind = "Reading"
+links = [["Open", "https://nostarch.com/rootkits"]]
+tasks = ["Solve <a ref=\"m-uefi\">m-uefi</a> straight after."]
+done_when = "You can explain the main idea without the book open."
+tags = ["uefi implant", "lojax", "dxe drivers"]
+also = ["firmware"]
+needs = ["rkb-14-uefi-boot-against-mbr-boot"]
+related = ["m-uefi", "rkb-14-uefi-boot-against-mbr-boot", "rkb-17-how-secure-boot-works"]
+reads = [["LoJax: first UEFI rootkit found in the wild (ESET)", "https://eset.com/blog/en/research/lojax-first-uefi-rootkit-found-wild-courtesy-sednit-group/"]]
+
+[[steps]]
+id = "rkb-16-uefi-firmware-vulnerabilities"
+title = "R&B 16. UEFI firmware vulnerabilities"
+new = "Learn which firmware mistakes let code in."
+topic = 7
+subtopic = "Boot code and firmware"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "read"
+format = "Document"
+kind = "Reading"
+links = [["Open", "https://nostarch.com/rootkits"]]
+tasks = ["Open a firmware image you downloaded from a vendor in UEFITool and find one driver that handles system management interrupts."]
+done_when = "You can explain the main idea without the book open."
+tags = ["system management mode", "spi flash", "smi handler"]
+also = ["pwn-find"]
+needs = ["rkb-14-uefi-boot-against-mbr-boot"]
+related = ["xuiuctf-2022-smm-cowsay-1", "rkb-19-chipsec", "reb-architecture-4001-and-4021-x86-firmware-and-uefi"]
+
+[[steps]]
+id = "rkb-17-how-secure-boot-works"
+title = "R&B 17. How Secure Boot works"
+new = "Follow the chain of signatures from the chip to the kernel."
+topic = 7
+subtopic = "Boot code and firmware"
+difficulty = 4
+priority = "must"
+relevance = "core"
+feel = "Stretch"
+platform = "read"
+format = "Document"
+kind = "Reading"
+links = [["Open", "https://nostarch.com/rootkits"]]
+tasks = ["Solve <a ref=\"gsecure\">gsecure</a> with this chapter open."]
+done_when = "You can explain the main idea without the book open."
+tags = ["signature databases", "boot guard", "measured boot"]
+also = ["cr-sign"]
+needs = ["rkb-14-uefi-boot-against-mbr-boot"]
+related = ["k-sign", "rkb-15-contemporary-uefi-bootkits", "lo-34c3-ctf-software-update", "xdownunderctf-2024-especially-secure-boot"]
+
+[[steps]]
+id = "rkb-18-analyzing-the-hidden-file-system"
+title = "R&B 18. Analyzing the hidden file system"
+new = "Recover files a rootkit kept outside the normal ones."
+topic = 8
+subtopic = "Detection rules"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "read"
+format = "Document"
+kind = "Reading"
+links = [["Open", "https://nostarch.com/rootkits"]]
+tasks = ["Write down the steps the authors use to find the hidden area, then apply the same idea to unused sectors of your practice image."]
+done_when = "You can explain the main idea without the book open."
+tags = ["hidden storage", "offline disk", "rootkit file system"]
+also = ["misc-forensics", "mal-boot"]
+related = ["hideseek", "m-sector", "rkb-7-bootkit-infection-techniques", "rkb-10-olmasco", "xdownunderctf-2025-for-golf-hard"]
+reads = [["Defeating anti-forensics in contemporary complex threats (ESET, paper)", "https://eset.com/fileadmin/eset/US/resources/docs/white-papers/white-papers-defeating-anti-forensics-in-contemporary-complex-threats.pdf"]]
+
+[[steps]]
+id = "rkb-19-chipsec"
+title = "R&B 19. CHIPsec"
+new = "Check a real machine's firmware settings."
+topic = 7
+subtopic = "Boot code and firmware"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "read"
+format = "Document"
+kind = "Reading"
+links = [["Open", "https://nostarch.com/rootkits"]]
+tasks = ["Run CHIPsec's read-only checks in a virtual machine first, and explain three of its results."]
+done_when = "You can explain the main idea without the book open."
+tags = ["chipsec", "spi flash", "firmware acquisition"]
+also = ["mal-detect"]
+needs = ["rkb-14-uefi-boot-against-mbr-boot"]
+related = ["rkb-16-uefi-firmware-vulnerabilities", "rkb-6-boot-process-security", "reb-architecture-4001-and-4021-x86-firmware-and-uefi"]

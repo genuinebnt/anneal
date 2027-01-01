@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { SecOverview } from "../src/api";
-import { find, guideOf, meant, nextIn } from "../src/security/model.ts";
+import { find, guideOf, levels, meant, nextIn, ofKind } from "../src/security/model.ts";
 
 // The Security section (docs/SECURITY.md). Progress made here is undone at the end of each test.
 const guide = async (page: Page) => (await (await page.request.get("/api/security")).json()) as SecOverview;
@@ -8,12 +8,13 @@ const noSideways = async (page: Page) => expect(await page.evaluate(() => docume
 const clear = async (page: Page, id: string) => page.request.put(`/api/security/steps/${id}`, { data: { solved: false, tasks: [], note: "" } });
 
 test("every page opens, fits a phone and a desktop, and logs no error", async ({ page }) => {
+    test.setTimeout(120_000); // some forty pages
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
     for (const width of [390, 820, 1440]) {
         await page.setViewportSize({ width, height: 900 });
-        for (const at of ["", "/path", "/tracks", "/tracks/games", "/challenges", "/lessons", "/lessons/keygen", "/lessons/asm", "/c/t-hex", "/c/hello"]) {
+        for (const at of ["", "/path", "/skills", "/skills/vm-simple", "/skills/set-site", "/tracks", "/tracks/games", "/tracks/lib-rop", "/challenges", "/lessons", "/lessons/keygen", "/lessons/asm", "/c/t-hex", "/c/hello"]) {
             await page.goto(`/security${at}`);
             await expect(page.locator("main.hx h1")).toBeVisible();
             await noSideways(page);
@@ -88,15 +89,15 @@ test("filters live in the address, and Back brings the same rows", async ({ page
 });
 
 test("a challenge keeps its notes and tasks, and walks on along the list it came from", async ({ page }) => {
-    await clear(page, "phx345");
-    await page.goto("/security/path?level=3");
-    await page.locator("#level-3").getByRole("link", { name: /Phoenix/ }).first().click();
+    await clear(page, "phx012");
+    await page.goto("/security/path?level=2");
+    await page.locator("#level-2").getByRole("link", { name: /Phoenix/ }).first().click();
     const url = page.url();
     await page.getByPlaceholder(/What the check does/).fill("offset 72");
     await expect(page.getByText("Saved", { exact: true })).toBeVisible();
     await page.reload();
     await expect(page.getByPlaceholder(/What the check does/)).toHaveValue("offset 72");
-    await expect(page.getByRole("link", { name: "Back to the path" }).or(page.getByRole("link", { name: /^Level 3/ }))).toBeVisible();
+    await expect(page.getByRole("link", { name: "Back to the path" }).or(page.getByRole("link", { name: /^Level 2/ }))).toBeVisible();
     await clear(page, url.split("/").at(-1)!);
 });
 
@@ -156,7 +157,7 @@ test("the compiler bench follows a line through both builds, and asks before it 
 
 test("the whole path solved ends it, and nothing breaks", async ({ page }) => {
     const o = await guide(page);
-    const solved = Object.fromEntries(o.groups.filter((g) => g.kind !== "contest").flatMap((g) => g.steps.map((s) => [s.id, "2027-01-01T00:00:00Z"])));
+    const solved = Object.fromEntries(o.groups.flatMap((g) => g.steps.map((s) => [s.id, "2027-01-01T00:00:00Z"])));
     await page.route("**/api/security", (r) => r.fulfill({ json: { ...o, progress: { ...o.progress, solved } } }));
     await page.goto("/security");
     await expect(page.locator("main.hx h1")).toBeVisible();
@@ -282,4 +283,57 @@ test("no stylesheet of another area reaches into the section", async ({ page }) 
         await page.locator(".hx-bench.cmp").getByRole("button", { name: pair }).click();
         expect(await strays(), pair).toEqual([]);
     }
+});
+
+test("the path, the skills and the map each hold what they should, once", async ({ page }) => {
+    const o = await guide(page);
+    const g = guideOf(o);
+    const path = levels(g).flatMap((l) => l.steps.map((s) => s.id));
+    expect(new Set(path).size).toBe(path.length);
+    expect(g.skills.reduce((n, k) => n + k.steps.length, 0)).toBe(g.steps.length);
+    await page.goto("/security");
+    await expect(page.locator("[data-b]").first()).toBeVisible();
+    const bytes = await page.locator("[data-b]").evaluateAll((l) => l.map((b) => (b as HTMLElement).dataset.b!));
+    const tracks = ofKind(g, "track").flatMap((t) => t.steps.filter((s) => !s.level).map((s) => s.id));
+    expect(bytes).toEqual([...path, ...tracks]);
+    const strips = await page.locator("canvas[data-strip]").evaluateAll((l) => l.reduce((n, c) => n + parseInt(c.getAttribute("aria-label")!), 0));
+    expect(bytes.length + strips).toBe(g.steps.length);
+});
+
+test("a skill lists its exercises, the address keeps the choice, and its challenges lead back to it", async ({ page }) => {
+    const g = guideOf(await guide(page));
+    const k = g.skill.get("vm-simple")!;
+    await page.goto("/security/skills");
+    await page.getByRole("link", { name: k.name, exact: true }).first().click();
+    await expect(page.getByRole("heading", { name: k.name, level: 1 })).toBeVisible();
+    await page.getByRole("button", { name: /^Must learn/ }).click();
+    await expect(page).toHaveURL(/show=must/);
+    const must = k.steps.filter((s) => s.priority === "must" && !s.repeats);
+    await expect(page.locator(".hx-exh + ol.hx-steps > li")).toHaveCount(must.length);
+    await page.locator(".hx-two ol.hx-steps").getByRole("link", { name: must[0]!.title }).first().click();
+    await expect(page.getByRole("link", { name: `Back to ${k.name}` })).toBeVisible();
+    await page.getByRole("link", { name: `Back to ${k.name}` }).click();
+    await expect(page).toHaveURL(/skills\/vm-simple\?show=must/);
+    await page.goto("/security/skills?now=true");
+    await expect(page.getByRole("button", { name: "Open to you now" })).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("button", { name: "All skills" }).click();
+    await expect(page.locator(".hx-skr")).toHaveCount(g.skills.length);
+});
+
+test("write-ups and techniques stay shut until they are asked for or the challenge is solved", async ({ page }) => {
+    const id = "xuiuctf-2023-vmwhere1";
+    await clear(page, id);
+    const { step } = (await (await page.request.get(`/api/security/steps/${id}`)).json()) as { step: { tags: string[]; writeups: [string, string][] } };
+    await page.goto(`/security/c/${id}`);
+    const box = page.locator(".hx-wri");
+    const link = box.getByRole("link", { name: step.writeups[0]![0] });
+    await expect(box).toBeVisible();
+    await expect(link).toBeHidden();
+    await expect(page.getByText(/^Techniques:/)).toBeHidden();
+    await box.locator("summary").click();
+    await expect(link).toBeVisible();
+    await page.request.put(`/api/security/steps/${id}`, { data: { solved: true } });
+    await page.reload();
+    await expect(link).toBeVisible();
+    await clear(page, id);
 });

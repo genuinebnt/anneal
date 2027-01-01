@@ -1,14 +1,26 @@
 // The Security section in memory (docs/SECURITY.md): the guide as the API sends it, indexed, with what is solved, and the few rules the
 // pages share. A step is a byte: its first hex digit is the topic, its second the difficulty.
-import type { SecGroup, SecLessonRow, SecOverview, SecPriority, SecRoute, SecStep } from "../api";
+import type { SecGroup, SecLessonRow, SecOverview, SecPriority, SecRoute, SecSkill, SecStep } from "../api";
 
 export interface Step extends SecStep {
+    /** Where it comes from: a level, a track, a library or a contest. */
     group: Group;
+    /** The level of the path it is on, if it is. */
+    level: number | undefined;
+    skill: Skill | undefined;
     /** What a search looks in, best place first: the title; what it teaches and is; its topic and where it belongs. */
     hay: [string, string, string];
 }
 export interface Group extends Omit<SecGroup, "steps"> {
+    /** A level's are its walk, which borrows from every other group, and then its own. */
     steps: Step[];
+    /** How many of a level's steps are the walk. */
+    walk: number;
+}
+export interface Skill extends Omit<SecSkill, "steps"> {
+    steps: Step[];
+    /** The skills that need this one. */
+    opens: string[];
 }
 /** What never changes while the page is open. */
 export interface Guide {
@@ -17,6 +29,9 @@ export interface Guide {
     steps: Step[];
     step: Map<string, Step>;
     group: Map<string, Group>;
+    /** Topic by topic. */
+    skills: Skill[];
+    skill: Map<string, Skill>;
     /** In the order of the lessons page. */
     lessons: SecLessonRow[];
     lesson: Map<string, SecLessonRow>;
@@ -47,31 +62,53 @@ export const byteOf = (s: SecStep) => `${s.topic.toString(16)}${s.difficulty}`;
 export const tone = (topic: number) => ({ "--t": `var(--tp${topic})` }) as React.CSSProperties;
 /** A name as a heading; not for names like b01lers. */
 export const capital = (s: string) => (/^[a-z]\w*\d/.test(s) ? s : s.charAt(0).toUpperCase() + s.slice(1));
+/** The site an address is on. */
+export const host = (url: string) => (URL.canParse(url) ? new URL(url).hostname.replace(/^www\./, "") : "");
 export const count = (n: number) => n.toLocaleString("en");
 
 export function guideOf(o: SecOverview): Guide {
     const step = new Map<string, Step>();
     const group = new Map<string, Group>();
+    const skill = new Map<string, Skill>();
+    const of = new Map<string, Skill>();
+    // the guide's own name for the sets that fit nowhere else
+    const topics = o.topics.map((t) => (t === "Full CTF sets" ? "Side skills" : t));
+    for (const k of o.skills) {
+        const K: Skill = { ...k, steps: [], opens: [] };
+        skill.set(k.id, K);
+        k.steps.forEach((id) => of.set(id, K));
+    }
+    for (const k of skill.values()) k.needs.forEach((n) => skill.get(n)?.opens.push(k.id));
     for (const g of o.groups) {
-        const G: Group = { ...g, steps: [] };
+        const G: Group = { ...g, steps: [], walk: g.path.length };
         for (const s of g.steps) {
-            const hay = [s.title, `${s.new} ${s.subtopic} ${s.kind} ${s.format ?? ""} ${platformOf(s)} ${PRIORITY[s.priority]}`, `${o.topics[s.topic]} ${g.name}`].map(simple) as Step["hay"];
-            const S: Step = { ...s, group: G, hay };
+            const hay = [s.title, `${s.new} ${s.subtopic} ${s.kind} ${s.format ?? ""} ${s.language ?? ""} ${platformOf(s)} ${PRIORITY[s.priority]}`, `${topics[s.topic]} ${g.name}`].map(simple) as Step["hay"];
+            const S: Step = { ...s, group: G, level: undefined, skill: of.get(s.id), hay };
             G.steps.push(S);
             step.set(s.id, S);
         }
         group.set(g.id, G);
     }
+    for (const k of o.skills) skill.get(k.id)!.steps = k.steps.flatMap((id) => step.get(id) ?? []);
+    // a level's own step that the walk of another level borrows is met there, and only there
+    const walked = new Set(o.groups.flatMap((g) => g.path));
+    for (const g of group.values()) {
+        if (g.kind !== "level") continue;
+        g.steps = [...g.path.flatMap((id) => step.get(id) ?? []), ...g.steps.filter((s) => !walked.has(s.id))];
+        g.steps.forEach((s) => (s.level = g.number ?? undefined));
+    }
     const place = (l: SecLessonRow) => (SUBJECTS.indexOf(subjectOf(l)) + SUBJECTS.length + 1) % (SUBJECTS.length + 1);
     const lessons = [...o.lessons].sort((a, b) => place(a) - place(b));
-    return { topics: o.topics, groups: [...group.values()], steps: [...step.values()], step, group, lessons, lesson: new Map(lessons.map((l) => [l.id, l])), routes: o.routes, path: o.path };
+    return { topics, groups: [...group.values()], steps: [...step.values()], step, group, skills: [...skill.values()], skill, lessons, lesson: new Map(lessons.map((l) => [l.id, l])), routes: o.routes, path: o.path };
 }
 
 export const levels = (g: Guide) => g.groups.filter((x) => x.kind === "level");
 export const ofKind = (g: Guide, ...kinds: Group["kind"][]) => g.groups.filter((x) => kinds.includes(x.kind));
+/** The level a step is met at on the path. */
+export const levelOf = (g: Guide, s: Step) => (s.level === undefined ? undefined : g.groups.find((x) => x.kind === "level" && x.number === s.level));
 export const done = (m: Model, l: readonly { id: string }[]) => l.reduce((n, s) => n + (m.solved.has(s.id) ? 1 : 0), 0);
-/** Every must-learn of a level is solved. */
-export const mastered = (m: Model, g: Group) => g.steps.every((s) => s.priority !== "must" || m.solved.has(s.id));
+/** Every must-learn of a level or a skill is solved. */
+export const mastered = (m: Model, g: { steps: Step[] }) => g.steps.every((s) => s.priority !== "must" || m.solved.has(s.id));
 
 /** The next thing on the path: its first must-learn that is not solved, then whatever else is left. Nothing once it is all done. */
 export function nextUp(m: Model): Step | undefined {
@@ -88,6 +125,25 @@ export function listed(g: Guide, group: Group): Step[] {
     return [...all];
 }
 
+/** The topics in the order the skills page shows them: what belongs to hacking sites after the ciphers, the leftovers last. */
+export const topicOrder = (g: Guide) => {
+    const at = (name: string) => g.topics.indexOf(name);
+    const late = [at("Networks"), at("Web")];
+    const all = g.topics.map((_, i) => i).filter((i) => !late.includes(i) && i !== at("Side skills"));
+    all.splice(all.indexOf(at("Crypto")) + 1, 0, ...late.filter((i) => i >= 0));
+    return [...all, at("Side skills")].filter((i) => i >= 0);
+};
+/** A skill to start or carry on with now: what it needs is done, its level is reached, and it still has must-learns. */
+export function isOpen(m: Model, k: Skill): boolean {
+    const now = nextUp(m)?.level ?? 8;
+    return k.kind !== "list" && k.level <= now && !mastered(m, k) && k.needs.every((n) => mastered(m, m.skill.get(n)!));
+}
+/** The first must-learn of a skill that is not solved, then whatever else is left. */
+export function nextOf(m: Model, k: Skill): Step | undefined {
+    const left = k.steps.filter((s) => !m.solved.has(s.id) && !s.repeats);
+    return left.find((s) => s.priority === "must") ?? left[0];
+}
+
 /** The next step of a track, library or contest: in the first stage that isn't finished, its first must-learn that is not solved, then
  *  whatever else is left there. The track's page says "you are here" at the same stage. */
 export function nextIn(m: Model, g: Group): Step | undefined {
@@ -100,7 +156,7 @@ export function nextIn(m: Model, g: Group): Step | undefined {
 /** What to open after a step: the next unsolved one of the list it was opened from (`ids`), of its track, or of the path; nothing when
  *  those are all solved. */
 export function after(m: Model, s: Step, ids?: readonly string[]): { step: Step; label: string } | null {
-    const list = ids ? ids.flatMap((i) => m.step.get(i) ?? []) : s.group.kind === "level" ? null : s.group.steps;
+    const list = ids ? ids.flatMap((i) => m.step.get(i) ?? []) : s.level ? null : s.group.steps;
     const open = (x: Step) => !m.solved.has(x.id);
     const next = list && (list.slice(list.indexOf(s) + 1).find(open) ?? list.find(open));
     if (next) return { step: next, label: "Next unsolved" };
@@ -110,9 +166,9 @@ export function after(m: Model, s: Step, ids?: readonly string[]): { step: Step;
 
 export const label = (m: Model, s: Step) => `${s.title}. ${m.topics[s.topic]}, ${DIFFICULTY[s.difficulty]!.toLowerCase()}${m.solved.has(s.id) ? ", solved" : ""}`;
 /** What a list says a step belongs to. */
-export const home = (s: Step) => (s.group.kind === "level" ? `Level ${s.group.number}` : s.group.name);
+export const home = (s: Step) => (s.level ? `Level ${s.level}` : capital(s.group.name));
 /** Platform, kind and format, each once. */
-export const facts = (s: SecStep) => [...new Set([platformOf(s), s.kind, s.format && s.format !== "Any" ? s.format : ""])].filter(Boolean);
+export const facts = (s: SecStep) => [...new Set([platformOf(s), s.language, s.kind, s.format && s.format !== "Any" ? s.format : ""])].filter((f): f is string => !!f);
 
 /** Things for tonight: the next step, a change of topic, another one, and the lesson that helps most. Any of them runs out. */
 export function tonight(m: Model): { next: Step | undefined; change: Step | undefined; lesson: SecLessonRow | undefined; due: boolean; other: Step | undefined } {
@@ -182,7 +238,7 @@ const inText = (s: Step, w: string) => {
 const either = (test: (s: Step) => boolean, words: string): Ask => (s) => (test(s) ? 0 : words.split(" ").every((w) => inText(s, w) !== null) ? 1 : null);
 /** What the page itself shows can be typed: `level 3`, `must learn`, `very easy`. */
 const PHRASES: [RegExp, (m: RegExpMatchArray) => Ask][] = [
-    [/ level ([1-8]) /, (m) => either((s) => s.group.number === Number(m[1]), m[0].trim())],
+    [/ level ([1-8]) /, (m) => either((s) => s.level === Number(m[1]), m[0].trim())],
     [/ very (easy|hard) /, (m) => either((s) => s.difficulty === (m[1] === "easy" ? 1 : 5), m[0].trim())],
     [/ must learn /, (m) => either((s) => s.priority === "must", m[0].trim())],
 ];
@@ -213,7 +269,7 @@ export function readSearch(g: Guide, q = ""): { text: string; asks: Ask[]; codes
  *  fits, because they were just ticked. */
 export function find(m: Model, f: Filters, keep: ReadonlySet<string> = new Set()): Step[] {
     const { text, asks } = readSearch(m, f.q);
-    const from = (s: Step) => !f.from || (f.from === "own" ? s.own : f.from === "more" ? s.group.kind === "library" || s.group.kind === "contest" : s.group.kind === f.from);
+    const from = (s: Step) => !f.from || (f.from === "own" ? s.own : f.from === "level" ? !!s.level : f.from === "more" ? !s.level && (s.group.kind === "library" || s.group.kind === "contest") : s.group.kind === f.from);
     const rank = new Map<Step, number>();
     for (const s of m.steps) {
         if (
@@ -273,7 +329,7 @@ export function meant(m: Model, q: string): string | undefined {
     return fixed !== simple(q) && find(m, { q: fixed }).length ? fixed : undefined;
 }
 
-/** Unsolved steps of the same kind, close in difficulty and from somewhere else. */
+/** Unsolved steps of the same skill, close in difficulty and from somewhere else. */
 export const alike = (m: Model, s: Step) =>
     m.steps
         .filter((x) => x !== s && x.subtopic === s.subtopic && x.group !== s.group && !m.solved.has(x.id) && Math.abs(x.difficulty - s.difficulty) < 2)

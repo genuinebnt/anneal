@@ -1,0 +1,9 @@
+name = "Detection rules"
+kind = "main"
+topic = 8
+level = 5
+goal = "write rules that find a sample and its relatives"
+intro = "You write a first rule for a file, look inside an antivirus signature, then write rules for traffic and for code that keeps changing."
+needs = ["mal-triage"]
+learn = [["Yara, lecture notes, Portland State", "https://web.cecs.pdx.edu/~dmcgrath/courses/F26/malware/yara.html"], ["How to Write Simple but Sound YARA Rules (Florian Roth)", "https://www.nextron-systems.com/2015/02/16/write-simple-sound-yara-rules/"]]
+steps = ["pmat-rules-and-reports", "xhitcon-ctf-2024-antivirus", "pma-14-malware-focused-network-signatures", "xgoogle-ctf-2021-polymorph", "rkb-18-analyzing-the-hidden-file-system"]

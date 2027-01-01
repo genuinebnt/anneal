@@ -1,0 +1,9 @@
+name = "Protocols"
+kind = "main"
+topic = 5
+level = 6
+goal = "break a scheme made of sound parts"
+intro = "Every part here is sound and the combination is not. Start with encryption games and a commitment, and end inside real threshold-wallet code."
+needs = ["cr-sign"]
+learn = [["The Joy of Cryptography (Mike Rosulek)", "https://open.oregonstate.education/joyofcryptography"], ["A Graduate Course in Applied Cryptography (Boneh, Shoup)", "https://toc.cryptobook.us/"], ["Breaking the shared key in threshold signature schemes (Trail of Bits)", "https://blog.trailofbits.com/2024/02/20/breaking-the-shared-key-in-threshold-signature-schemes/"], ["Practical Key-Extraction Attacks in Leading MPC Wallets (paper)", "https://eprint.iacr.org/2023/1234"]]
+steps = ["xdicectf-2023-provably-secure", "chk-key-files-and-certificates", "xdicectf-2023-provably-secure-2", "xla-ctf-2025-crypto-civilization", "xdownunderctf-2025-good-game-spawn-point", "xdownunderctf-2024-super-party-computation", "rz-crypto-5-points-and-up", "chk-attacking-a-cloud-store", "xsekaictf-2025-law-and-order", "xdownunderctf-2025-good-game-well-played"]

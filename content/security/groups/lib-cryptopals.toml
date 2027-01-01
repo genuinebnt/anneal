@@ -1,0 +1,174 @@
+id = "lib-cryptopals"
+kind = "library"
+name = "Cryptopals, all 66"
+summary = "Eight sets of programming exercises. You write each attack yourself, from hex to broken elliptic curves. Do a set after the matching CryptoHack stage."
+
+[[steps]]
+id = "pals-set-1-basics"
+title = "Cryptopals: Set 1, basics"
+new = "Find a repeating XOR key with nothing but letter statistics."
+topic = 5
+subtopic = "Encodings, XOR and old ciphers"
+difficulty = 2
+priority = "must"
+relevance = "support"
+feel = "Easy"
+platform = "py"
+kind = "Lab"
+links = [["Open", "https://cryptopals.com/sets/1"]]
+tasks = ["Do all 8, in this order: 1 Convert hex to base64, 2 Fixed XOR, 3 Single-byte XOR cipher, 4 Detect single-character XOR, 5 Implement repeating-key XOR, 6 Break repeating-key XOR, 7 AES in ECB mode, 8 Detect AES in ECB mode."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["hex base64", "repeating xor", "ecb detection"]
+also = ["cr-block"]
+needs = ["ch-xor"]
+related = ["rkr-ransomware-120", "xla-ctf-2024-valentines-day", "otw-krypton-every-level"]
+reads = [["Cryptopals Guided Tour (NCC Group)", "https://www.nccgroup.com/research/announcing-ncc-group-s-cryptopals-guided-tour/"]]
+writeups = [["Cryptopals write-ups, all eight sets (Orelbenr)", "https://github.com/Orelbenr/cryptopals-writeups"]]
+
+[[steps]]
+id = "pals-set-2-block-crypto"
+title = "Cryptopals: Set 2, block crypto"
+new = "Pull a secret out of ECB one byte at a time."
+topic = 5
+subtopic = "Block ciphers and modes"
+difficulty = 3
+priority = "must"
+relevance = "support"
+feel = "Steady"
+platform = "py"
+kind = "Lab"
+links = [["Open", "https://cryptopals.com/sets/2"]]
+tasks = ["Do all 8, in this order: 9 Implement PKCS#7 padding, 10 Implement CBC mode, 11 An ECB/CBC detection oracle, 12 Byte-at-a-time ECB decryption (Simple), 13 ECB cut-and-paste, 14 Byte-at-a-time ECB decryption (Harder), 15 PKCS#7 padding validation, 16 CBC bitflipping attacks."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["pkcs7", "ecb byte at a time", "cbc bitflip"]
+needs = ["pals-set-1-basics"]
+related = ["xb01lers-ctf-2025-what-the-crypto", "xuiuctf-2022-mom-can-we-have-aes", "xcsaw-quals-2024-logmein1"]
+writeups = [["Cryptopals write-ups, all eight sets (Orelbenr)", "https://github.com/Orelbenr/cryptopals-writeups"]]
+
+[[steps]]
+id = "pals-set-3-block-and-stream-crypto"
+title = "Cryptopals: Set 3, block and stream crypto"
+new = "Write a padding oracle attack, and clone a random number generator from its output."
+topic = 5
+subtopic = "Block ciphers and modes"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "py"
+kind = "Lab"
+links = [["Open", "https://cryptopals.com/sets/3"]]
+tasks = ["Do all 8, in this order: 17 The CBC padding oracle, 18 Implement CTR, 19 Break fixed-nonce CTR using substitutions, 20 Break fixed-nonce CTR statistically, 21 Implement the MT19937 Mersenne Twister, 22 Crack an MT19937 seed, 23 Clone an MT19937 RNG from its output, 24 Create the MT19937 stream cipher and break it."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["padding oracle", "ctr", "mt19937"]
+also = ["cr-random"]
+needs = ["pals-set-2-block-crypto"]
+related = ["chk-random-number-generators", "chk-padding-attacks", "xcsaw-quals-2024-cbc"]
+writeups = [["Cryptopals write-ups, all eight sets (Orelbenr)", "https://github.com/Orelbenr/cryptopals-writeups"]]
+
+[[steps]]
+id = "pals-set-4-stream-crypto-and-randomness"
+title = "Cryptopals: Set 4, stream crypto and randomness"
+new = "Forge a signed message with length extension and with a stopwatch."
+topic = 5
+subtopic = "Hashes and MACs"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "py"
+kind = "Lab"
+links = [["Open", "https://cryptopals.com/sets/4"]]
+tasks = ["Do all 8, in this order: 25 Break \"random access read/write\" AES CTR, 26 CTR bitflipping, 27 Recover the key from CBC with IV=Key, 28 Implement a SHA-1 keyed MAC, 29 Break it with length extension, 30 Break an MD4 keyed MAC with length extension, 31 Break HMAC-SHA1 with a timing leak, 32 The same with a smaller leak."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["length extension", "hmac timing", "ctr edit"]
+also = ["cr-block"]
+needs = ["pals-set-2-block-crypto"]
+related = ["chk-length-extension", "chk-edwards-curves-and-side-channels"]
+reads = [["Hash Length Extension Attacks (SANS ISC)", "https://isc.sans.edu/diary/22792"]]
+writeups = [["Cryptopals write-ups, all eight sets (Orelbenr)", "https://github.com/Orelbenr/cryptopals-writeups"]]
+
+[[steps]]
+id = "pals-set-5-diffie-hellman-and-friends"
+title = "Cryptopals: Set 5, Diffie-Hellman and friends"
+new = "Build key exchange, password login and RSA, then break each one."
+topic = 5
+subtopic = "Diffie-Hellman and discrete logs"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "py"
+kind = "Lab"
+links = [["Open", "https://cryptopals.com/sets/5"]]
+tasks = ["Do all 8, in this order: 33 Implement Diffie-Hellman, 34 Key-fixing attack with parameter injection, 35 Malicious \"g\" parameters, 36 Implement Secure Remote Password, 37 Break SRP with a zero key, 38 Offline dictionary attack on simplified SRP, 39 Implement RSA, 40 E=3 RSA broadcast attack."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["diffie hellman", "srp", "rsa broadcast"]
+also = ["cr-rsa"]
+needs = ["k-dh"]
+related = ["chk-bad-public-exponents", "xdicectf-2023-insecure-shell"]
+writeups = [["Cryptopals write-ups, all eight sets (Orelbenr)", "https://github.com/Orelbenr/cryptopals-writeups"]]
+
+[[steps]]
+id = "pals-set-6-rsa-and-dsa"
+title = "Cryptopals: Set 6, RSA and DSA"
+new = "Write Bleichenbacher's two famous attacks, and recover DSA keys from bad nonces."
+topic = 5
+subtopic = "Signatures"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+kind = "Lab"
+links = [["Open", "https://cryptopals.com/sets/6"]]
+tasks = ["Do all 8, in this order: 41 Unpadded message recovery oracle, 42 Bleichenbacher's e=3 RSA attack, 43 DSA key recovery from nonce, 44 DSA nonce recovery from repeated nonce, 45 DSA parameter tampering, 46 RSA parity oracle, 47 Bleichenbacher's PKCS 1.5 padding oracle (simple), 48 The complete case."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["bleichenbacher", "dsa nonce", "parity oracle"]
+also = ["cr-rsa"]
+needs = ["pals-set-5-diffie-hellman-and-friends"]
+related = ["chk-padding", "xgoogle-ctf-2018-perfect-secrecy", "chk-padding-attacks"]
+writeups = [["Cryptopals write-ups, all eight sets (Orelbenr)", "https://github.com/Orelbenr/cryptopals-writeups"]]
+
+[[steps]]
+id = "pals-set-7-hashes"
+title = "Cryptopals: Set 7, hashes"
+new = "Build collisions and use the length of a compressed message as a leak."
+topic = 5
+subtopic = "Hashes and MACs"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+kind = "Lab"
+links = [["Open", "https://cryptopals.com/sets/7"]]
+tasks = ["Do all 8, in this order: 49 CBC-MAC message forgery, 50 Hashing with CBC-MAC, 51 Compression ratio side-channel attacks, 52 Iterated hash function multicollisions, 53 Kelsey and Schneier's expandable messages, 54 Kelsey and Kohno's Nostradamus attack, 55 MD4 collisions, 56 RC4 single-byte biases."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["cbc mac", "compression oracle", "multicollisions"]
+also = ["cr-block"]
+needs = ["pals-set-4-stream-crypto-and-randomness"]
+related = ["chk-collisions", "xuiuctf-2022-precisionism"]
+writeups = [["Cryptopals write-ups, all eight sets (Orelbenr)", "https://github.com/Orelbenr/cryptopals-writeups"]]
+
+[[steps]]
+id = "pals-set-8-abstract-algebra"
+title = "Cryptopals: Set 8, abstract algebra"
+new = "Attack curves and GCM the way research papers do."
+topic = 5
+subtopic = "Number theory"
+difficulty = 5
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+kind = "Lab"
+links = [["Open", "https://cryptopals.com/sets/8"]]
+tasks = ["Do all 10, in this order: 57 Small subgroup confinement, 58 Pollard's method for catching kangaroos, 59 Invalid-curve attacks, 60 Insecure twists, 61 Duplicate-signature key selection, 62 ECDSA with biased nonces, 63 GCM with repeated nonces, 64 GCM with a truncated MAC, 65 Truncated-MAC GCM revisited, 66 Implementation errors in Diffie-Hellman."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["invalid curve", "gcm forgery", "subgroup confinement"]
+also = ["cr-ecc", "cr-block"]
+needs = ["pals-set-5-diffie-hellman-and-friends"]
+related = ["chk-group-theory", "chk-authenticated-encryption", "xgoogle-ctf-2021-tiramisu"]
+reads = [["Practical Invalid Curve Attacks on TLS-ECDH (Jager, Schwenk, Somorovsky)", "https://www.nds.rub.de/media/nds/veroeffentlichungen/2015/09/14/main-full.pdf"], ["Nonce-Disrespecting Adversaries: forgery attacks on GCM in TLS (paper)", "https://www.blackhat.com/docs/us-16/materials/us-16-Devlin-Nonce-Disrespecting-Adversaries-Practical-Forgery-Attacks-On-GCM-In-TLS-wp.pdf"]]
+writeups = [["Cryptopals write-ups, all eight sets (Orelbenr)", "https://github.com/Orelbenr/cryptopals-writeups"]]

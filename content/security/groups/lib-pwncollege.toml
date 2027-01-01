@@ -1,0 +1,876 @@
+id = "lib-pwncollege"
+kind = "library"
+name = "pwn.college, module by module"
+summary = "Arizona State University's free course platform. Everything runs in the browser, each module has lectures, and challenges come in small steps."
+
+[[steps]]
+id = "pc-linux-luminarium-17-modules-128-challenges"
+title = "pwn.college: Linux Luminarium, 17 modules, 128 challenges"
+new = "Learn the Linux command line in small steps, from `ls` to job control."
+topic = 1
+subtopic = "The Linux command line"
+difficulty = 1
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "web"
+format = "ELF"
+kind = "Course"
+links = [["Open", "https://pwn.college/dojos"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Shell"
+tags = ["linux shell", "pipes", "permissions", "job control"]
+also = ["tool-script"]
+related = ["otw-levels-0-to-6"]
+
+[[steps]]
+id = "pc-your-first-program"
+title = "Computing 101: Your First Program"
+new = "Build a working program from three instructions and give it an exit code."
+topic = 0
+subtopic = "Assembly to C"
+difficulty = 1
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "web"
+format = "ELF"
+kind = "Course"
+links = [["Open", "https://pwn.college/computing-101/your-first-program"]]
+tasks = ["Do all 5, in this order: Your First Register, Your First Syscall, Exit Codes, Building Executables, Moving Between Registers."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+language = "Assembly"
+tags = ["registers", "exit syscall", "building binaries"]
+related = ["hello", "t-gdb"]
+
+[[steps]]
+id = "pc-computer-memory"
+title = "Computing 101: Computer Memory"
+new = "Load values from memory, follow pointers, and follow pointers to pointers."
+topic = 0
+subtopic = "Assembly to C"
+difficulty = 1
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "web"
+format = "ELF"
+kind = "Course"
+links = [["Open", "https://pwn.college/computing-101/memory"]]
+tasks = ["Do all 7, in this order: Loading From Memory, More Loading Practice, Dereferencing Pointers, Dereferencing Yourself, Dereferencing with Offsets, Stored Addresses, Double Dereference."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+language = "Assembly"
+tags = ["pointers", "dereferencing", "memory offsets"]
+related = ["t-hex", "guess"]
+
+[[steps]]
+id = "pc-the-stack"
+title = "Computing 101: The Stack"
+new = "Find a program's arguments where the system leaves them on the stack."
+topic = 0
+subtopic = "Assembly to C"
+difficulty = 1
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "web"
+format = "ELF"
+kind = "Course"
+links = [["Open", "https://pwn.college/computing-101/the-stack"]]
+tasks = ["Do all 4, in this order: The Stack, Stack Offsets, Program Arguments on the Stack, Popping From the Stack."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+language = "Assembly"
+tags = ["stack pointer", "argv", "pop"]
+related = ["calling", "kr-bof-5", "pc-building-a-web-server"]
+
+[[steps]]
+id = "pc-nibbling-on-numbers"
+title = "Computing 101: Nibbling on Numbers"
+new = "Convert between decimal, binary, hex and negative numbers in your head."
+topic = 0
+subtopic = "Assembly to C"
+difficulty = 1
+priority = "must"
+relevance = "core"
+feel = "Easy"
+platform = "web"
+kind = "Course"
+links = [["Open", "https://pwn.college/computing-101/nibbling-on-numbers"]]
+tasks = ["Do all 8, in this order: Negative Numbers, the same in 16 bits, the same in 32 bits, Encoding Negatives, Binary and Hex Encoding, More Hex, Decoding Hex, Mixed Conversions."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["two complement", "hexadecimal", "binary"]
+also = ["cr-classic"]
+related = ["t-hex", "pc-endian-escapades", "pc-assembly-assortment", "rkr-multiplicative-170", "pc-dealing-with-data-19-challenges"]
+
+[[steps]]
+id = "pc-software-introspection"
+title = "Computing 101: Software Introspection"
+new = "Take a program apart with a disassembler, a tracer and GDB."
+topic = 1
+subtopic = "Debuggers"
+difficulty = 1
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "web"
+format = "ELF"
+kind = "Course"
+links = [["Open", "https://pwn.college/computing-101/introspecting"]]
+tasks = ["Do all 15, in this order: Disassembling Programs, Tracing Syscalls, Starting GDB, Quitting GDB, Starting Programs in GDB, Disassembling in GDB, Stepping Through Instructions, Reading Register Values, Setting Register Values, Popping Stack Values, Examining Memory, Examining Stack Pointers, Cooperative Debugging, Running with Arguments, Redirecting Input in GDB."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+language = "Assembly"
+tags = ["gdb", "strace", "objdump"]
+also = ["asm-read", "tool-trace"]
+related = ["t-gdb", "t-frida"]
+
+[[steps]]
+id = "pc-output-and-input"
+title = "Computing 101: Output and Input"
+new = "Read and write files with system calls alone."
+topic = 0
+subtopic = "Assembly to C"
+difficulty = 1
+priority = "optional"
+relevance = "core"
+feel = "Easy"
+platform = "web"
+format = "ELF"
+kind = "Course"
+links = [["Open", "https://pwn.college/computing-101/hello-hackers"]]
+tasks = ["Do all 8, in this order: Writing Output, Chaining Syscalls, Writing Strings, Reading Data, Reading Exactly, Opening Files, Hardcoding the Filename, RIP-Relative Strings."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+language = "Assembly"
+tags = ["syscalls", "open read write", "rip relative"]
+related = ["pc-building-a-web-server"]
+
+[[steps]]
+id = "pc-control-flow"
+title = "Computing 101: Control Flow"
+new = "Write the comparisons, loops and calls that you will later recognise."
+topic = 0
+subtopic = "Assembly to C"
+difficulty = 1
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "web"
+format = "ELF"
+kind = "Course"
+links = [["Open", "https://pwn.college/computing-101/control-flow"]]
+tasks = ["Do all 14, in this order: Comparing Values, Comparing Characters, Conditional Control Flow, Comparing Strings, Reverse the Password, Conditionals Without Conditionals, Recognizing Loops, Writing Loops, Writing From a Shared Library, Returning a Value, Calling Through a Pointer, Calling Through a Pointer with an Argument, Saving Caller-Saved Registers, Saving Callee-Saved Registers."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+language = "Assembly"
+tags = ["conditional jumps", "loops", "calling convention"]
+also = ["cm-compare"]
+related = ["mirror", "pma-6-recognizing-c-code-constructs"]
+
+[[steps]]
+id = "pc-endian-escapades"
+title = "Computing 101: Endian Escapades"
+new = "Read numbers out of bytes in every size, then crack a structure."
+topic = 0
+subtopic = "Assembly to C"
+difficulty = 1
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "web"
+format = "ELF"
+kind = "Course"
+links = [["Open", "https://pwn.college/computing-101/endian-escapades"]]
+tasks = ["Do all 8, in this order: Sign Extension, Little-Endian Bytes, Qword by Qword, Dword by Dword, Word by Word, Byte by Byte, Cracking a Struct, Scrambled Struct."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+language = "Assembly"
+tags = ["little endian", "sign extension", "struct fields"]
+also = ["structs"]
+related = ["t-hex", "roster", "pc-nibbling-on-numbers"]
+
+[[steps]]
+id = "pc-assembly-assortment"
+title = "Computing 101: Assembly Assortment"
+new = "Undo small calculations and handle single bits in assembly."
+topic = 0
+subtopic = "Assembly to C"
+difficulty = 2
+priority = "optional"
+relevance = "core"
+feel = "Easy"
+platform = "web"
+format = "ELF"
+kind = "Course"
+links = [["Open", "https://pwn.college/computing-101/assembly-assortment"]]
+tasks = ["Do all 11, in this order: Reverse the Calculation, Reverse the Reverse, Dealing with Bitwise Operations, Even or Odd, Masking Bits, Lowercase a String, Uppercase a String, Swap Case, Shifting Left, Shifting Right, Loops on Data."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+language = "Assembly"
+tags = ["bit masks", "shifts", "case conversion"]
+also = ["cm-transform"]
+related = ["pc-nibbling-on-numbers", "xla-ctf-2024-aplet321"]
+
+[[steps]]
+id = "pc-the-stack-revisited"
+title = "Computing 101: The Stack, Revisited"
+new = "Read what an earlier function left behind in its stack frame."
+topic = 0
+subtopic = "Assembly to C"
+difficulty = 2
+priority = "optional"
+relevance = "core"
+feel = "Easy"
+platform = "web"
+format = "ELF"
+kind = "Course"
+links = [["Open", "https://pwn.college/computing-101/the-stack-revisited"]]
+tasks = ["Do all 9, in this order: Reaching Into the Caller's Frame, Loading Stale Stack Data, Stealing Stale Stack Data, Reserving Your Own Frame, Using Your Own Frame, Environment Variables on the Stack, Aligning the Stack Through the Environment, Aligning the Stack Through GDB, Aligning the Stack Through GDB, Generalized."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+language = "Assembly"
+tags = ["stack frames", "stale data", "stack alignment"]
+also = ["tool-debug"]
+needs = ["pc-the-stack"]
+related = ["calling"]
+
+[[steps]]
+id = "pc-numbers-as-strings"
+title = "Computing 101: Numbers as Strings"
+new = "Write your own `atoi`, calculator and `printf` in assembly."
+topic = 0
+subtopic = "Assembly to C"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "web"
+format = "ELF"
+kind = "Course"
+links = [["Open", "https://pwn.college/computing-101/numbers-as-strings"]]
+tasks = ["Do all 24, in this order: A Single Digit, Two Digits, String to Integer, Negative Numbers, Where the Number Ends, A Whole Program, A Single Digit, Back to Text, Divide and Remainder, Drop the Leading Zero, Integer to String, Negative Numbers, Back to Text, Sum Them All, Addition, Subtraction, Multiplication, Bitwise Operators, Unary Operators, Literal Output, Newline Escapes, Escaped Syntax, Decimal Markers, Multiple Decimal Markers, String Markers, Hex Byte Escapes."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+language = "Assembly"
+tags = ["atoi", "printf", "calculator"]
+related = ["bomblab", "phxfmt", "rpi-lab-4-format-strings", "pc-format-string-exploits-24-challenges"]
+
+[[steps]]
+id = "pc-debugging-refresher"
+title = "Computing 101: Debugging Refresher"
+new = "Script GDB, then change a running program's data and path."
+topic = 1
+subtopic = "Debuggers"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "web"
+format = "ELF"
+kind = "Course"
+links = [["Open", "https://pwn.college/computing-101/debugging-refresher"]]
+tasks = ["Do all 8, in this order: Debugging Programs, Inspecting Registers, Examining Memory, Setting Breakpoints, GDB Scripting, Modifying Data, Modifying Execution, Broken Functions."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+language = "C"
+tags = ["gdb", "gdb scripting", "breakpoints"]
+also = ["tool-script"]
+needs = ["t-gdb"]
+related = ["t-script", "pc-pwntools-tutorials-12-challenges"]
+
+[[steps]]
+id = "pc-building-a-web-server"
+title = "Computing 101: Building a Web Server"
+new = "Write a web server in assembly, one system call at a time."
+topic = 0
+subtopic = "Assembly to C"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "web"
+format = "ELF"
+kind = "Course"
+links = [["Open", "https://pwn.college/computing-101/building-a-web-server"]]
+tasks = ["Do all 11, in this order: Exit, Socket, Bind, Listen, Accept, Static Response, Dynamic Response, Iterative GET Server, Concurrent GET Server, Concurrent POST Server, Web Server."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+language = "Assembly"
+tags = ["sockets", "fork", "http", "syscalls"]
+also = ["net-proto"]
+needs = ["pc-output-and-input"]
+related = ["pc-the-stack", "pc-output-and-input", "xb01lers-ctf-2025-trolley-problem", "lo-protostar-net0"]
+
+[[steps]]
+id = "pc-dealing-with-data-19-challenges"
+title = "pwn.college: Dealing with Data, 19 challenges"
+new = "Change data between encodings until nothing surprises you."
+topic = 5
+subtopic = "Encodings, XOR and old ciphers"
+difficulty = 1
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "web"
+kind = "Course"
+links = [["Open", "https://pwn.college/dojos"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Python"
+tags = ["base64", "hexadecimal", "byte encodings"]
+also = ["tool-script"]
+related = ["pc-nibbling-on-numbers", "xcsaw-quals-2024-baby-rev"]
+
+[[steps]]
+id = "pc-talking-web-36-challenges"
+title = "pwn.college: Talking Web, 36 challenges"
+new = "Speak HTTP by hand, with netcat, curl and Python."
+topic = 12
+subtopic = "How sites work"
+difficulty = 1
+priority = "must"
+relevance = "separate"
+feel = "Easy"
+platform = "web"
+format = "Service"
+kind = "Course"
+links = [["Open", "https://pwn.college/dojos"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Python"
+tags = ["http requests", "curl", "netcat"]
+also = ["tool-script"]
+related = ["n-wireshark", "otw-natas-every-level", "xla-ctf-2024-my-smart-git"]
+
+[[steps]]
+id = "pc-program-misuse-51-challenges"
+title = "pwn.college: Program Misuse, 51 challenges"
+new = "Read a secret with ordinary Linux programs that run with too many rights."
+topic = 1
+subtopic = "The Linux command line"
+difficulty = 2
+priority = "must"
+relevance = "core"
+feel = "Easy"
+platform = "web"
+format = "ELF"
+kind = "Course"
+links = [["Open", "https://pwn.college/dojos"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Shell"
+tags = ["setuid", "gtfobins", "linux utilities"]
+also = ["misc-start"]
+needs = ["otw-levels-18-to-21"]
+related = ["otw-levels-18-to-21", "pc-access-control-19-challenges", "xgoogle-ctf-2018-beginners-env", "rmx-elf-x86-race-condition", "xgoogle-ctf-2018-beginners-moar"]
+
+[[steps]]
+id = "pc-sql-playground-10-challenges"
+title = "pwn.college: SQL Playground, 10 challenges"
+new = "Write the database queries that injections later abuse."
+topic = 12
+subtopic = "Database injection"
+difficulty = 1
+priority = "practice"
+relevance = "separate"
+feel = "Easy"
+platform = "web"
+format = "Service"
+kind = "Course"
+links = [["Open", "https://pwn.college/dojos"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "SQL"
+tags = ["sqlite", "select queries", "filtering"]
+related = ["ps-sql-injection", "rz-sql-injection-and-logins"]
+
+[[steps]]
+id = "pc-web-security-27-challenges"
+title = "pwn.college: Web Security, 27 challenges"
+new = "Attack a small site you can read the source of, one classic bug at a time."
+topic = 12
+subtopic = "How sites work"
+difficulty = 2
+priority = "practice"
+relevance = "separate"
+feel = "Easy"
+platform = "web"
+format = "Service"
+kind = "Course"
+links = [["Open", "https://pwn.college/dojos"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Python"
+tags = ["path traversal", "command injection", "csrf"]
+also = ["web-path", "web-xss", "web-rce"]
+needs = ["pc-talking-web-36-challenges"]
+related = ["otw-natas-every-level", "w-server"]
+
+[[steps]]
+id = "pc-intercepting-communication-29-challenges"
+title = "pwn.college: Intercepting Communication, 29 challenges"
+new = "Scan, listen, spoof and sit in the middle of a small network."
+topic = 10
+subtopic = "Reading traffic"
+difficulty = 3
+priority = "must"
+relevance = "support"
+feel = "Easy"
+platform = "web"
+format = "Capture"
+kind = "Course"
+links = [["Open", "https://pwn.college/dojos"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Python"
+tags = ["scapy", "arp spoofing", "port scanning"]
+also = ["net-proto"]
+needs = ["n-wireshark"]
+related = ["xsekaictf-2023-ssh", "n-proto", "xgoogle-ctf-2018-finals-distributed"]
+
+[[steps]]
+id = "pc-cryptography-35-challenges"
+title = "pwn.college: Cryptography, 35 challenges"
+new = "Go from XOR to certificates and a real handshake."
+topic = 5
+subtopic = "Block ciphers and modes"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "web"
+format = "Script"
+kind = "Course"
+links = [["Open", "https://pwn.college/dojos"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Python"
+tags = ["aes ecb", "cbc", "tls handshake", "certificates"]
+also = ["cr-rsa", "cr-dlog", "net-crypt"]
+needs = ["k-modes"]
+related = ["n-tls", "chk-rsa-starter"]
+reads = [["pwn.college: Cryptography", "https://pwn.college/intro-to-cybersecurity/cryptography/"]]
+
+[[steps]]
+id = "pc-access-control-19-challenges"
+title = "pwn.college: Access Control, 19 challenges"
+new = "Work out who may read what, from file modes to security labels."
+topic = 1
+subtopic = "The Linux command line"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "web"
+format = "ELF"
+kind = "Course"
+links = [["Open", "https://pwn.college/dojos"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Shell"
+tags = ["file modes", "setuid", "mandatory access control"]
+also = ["pwn-logic"]
+related = ["ee-levels-00-to-04", "pc-program-misuse-51-challenges", "xgoogle-ctf-2018-beginners-env", "xuiuctf-2023-zapping-setuid-1"]
+
+[[steps]]
+id = "pc-reverse-engineering-39-challenges"
+title = "pwn.college: Reverse Engineering, 39 challenges"
+new = "Work out file formats from the programs that read them."
+topic = 0
+subtopic = "Unknown formats and codecs"
+difficulty = 2
+priority = "must"
+relevance = "core"
+feel = "Easy"
+platform = "web"
+format = "ELF"
+kind = "Course"
+links = [["Open", "https://pwn.college/dojos"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C"
+tags = ["image parser", "file headers", "custom format"]
+also = ["cm-transform", "tool-script"]
+needs = ["t-hex"]
+related = ["pc-reverse-engineering-36-challenges", "unitysave", "reb-tools-case-studies-and-proprietary-file-formats"]
+
+[[steps]]
+id = "pc-binary-exploitation-21-challenges"
+title = "pwn.college: Binary Exploitation, 21 challenges"
+new = "Overflow a buffer, return where you like and run shellcode."
+topic = 6
+subtopic = "Stack overflows"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "web"
+format = "ELF"
+kind = "Course"
+links = [["Open", "https://pwn.college/dojos"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C"
+tags = ["buffer overflow", "ret2win", "shellcode injection"]
+also = ["pwn-shellcode"]
+related = ["xcsaw-quals-2023-unlimited-subway", "xgoogle-ctf-2018-beginners-motd", "xdicectf-2026-bytecrusher", "rmx-elf-x86-stack-buffer-overflow-basic-1", "xuiuctf-2023-chainmail"]
+
+[[steps]]
+id = "pc-integrated-security-13-challenges"
+title = "pwn.college: Integrated Security, 13 challenges"
+new = "Combine crypto, web and memory bugs in one target."
+topic = 6
+subtopic = "Mixed exploitation"
+difficulty = 3
+priority = "must"
+relevance = "support"
+feel = "Steady"
+platform = "web"
+format = "ELF"
+kind = "Course"
+links = [["Open", "https://pwn.college/dojos"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C"
+tags = ["cross domain chain", "buffer overflow", "aes"]
+also = ["web-xss", "cr-block", "pwn-stack"]
+related = ["attacklab", "hollywood", "xgoogle-ctf-2017-wiki", "phx012", "rpi-lab-2-memory-corruption"]
+
+[[steps]]
+id = "pc-program-security-39-challenges"
+title = "pwn.college: Program Security, 39 challenges"
+new = "Write shellcode under rules, then deliver it through memory errors."
+topic = 6
+subtopic = "Shellcode"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "web"
+format = "ELF"
+kind = "Course"
+links = [["Open", "https://pwn.college/dojos"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C"
+tags = ["byte filters", "stack canary", "pie"]
+also = ["pwn-stack"]
+related = ["lo-protostar-stack0", "lo-rhme2-photo-manager", "rpi-lab-8-misc-and-stack-cookies", "rz-shellcode-levels-1-to-7"]
+
+[[steps]]
+id = "pc-reverse-engineering-36-challenges"
+title = "pwn.college: Reverse Engineering, 36 challenges"
+new = "Reverse input checks that grow step by step into a full virtual machine."
+topic = 4
+subtopic = "Small virtual machines"
+difficulty = 3
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "web"
+format = "ELF"
+kind = "Course"
+links = [["Open", "https://pwn.college/dojos"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C"
+tags = ["babyrev", "yan85", "custom vm"]
+also = ["cm-transform", "tool-debug"]
+related = ["pc-program-exploitation-14-challenges", "pico-rolling", "pc-reverse-engineering-39-challenges"]
+
+[[steps]]
+id = "pc-return-oriented-programming-30-challenges"
+title = "pwn.college: Return Oriented Programming, 30 challenges"
+new = "Build longer and longer chains, ending without any leak."
+topic = 6
+subtopic = "ROP and leaks"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "web"
+format = "ELF"
+kind = "Course"
+links = [["Open", "https://pwn.college/dojos"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C"
+tags = ["ret2libc", "stack pivot", "partial overwrite"]
+also = ["pwn-stack"]
+related = ["xla-ctf-2023-stuff", "rpi-lab-5-dep-and-rop", "xcsaw-quals-2023-double-zer0-dilemma", "xla-ctf-2025-state-change", "xdicectf-2025-debugapwner"]
+
+[[steps]]
+id = "pc-dynamic-allocator-misuse-40-challenges"
+title = "pwn.college: Dynamic Allocator Misuse, 40 challenges"
+new = "Learn the modern allocator by misusing its fast lists."
+topic = 6
+subtopic = "Heap basics"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "web"
+format = "ELF"
+kind = "Course"
+links = [["Open", "https://pwn.college/dojos"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C"
+tags = ["tcache poisoning", "use after free", "safe linking"]
+also = ["pwn-heapadv"]
+related = ["xcsaw-quals-2023-super-secure-heap", "xla-ctf-2026-tcademy", "xla-ctf-2025-cloud-computing", "ee-heap-two"]
+
+[[steps]]
+id = "pc-program-exploitation-14-challenges"
+title = "pwn.college: Program Exploitation, 14 challenges"
+new = "Combine overflows, shellcode and reversing in programs that include a virtual machine."
+topic = 6
+subtopic = "Mixed exploitation"
+difficulty = 4
+priority = "must"
+relevance = "support"
+feel = "Stretch"
+platform = "web"
+format = "ELF"
+kind = "Course"
+links = [["Open", "https://pwn.college/dojos"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C"
+tags = ["yan85", "jit spray", "custom vm"]
+also = ["pwn-shellcode", "vm-simple", "pwn-rop"]
+related = ["pc-reverse-engineering-36-challenges", "xb01lers-ctf-2024-mixtpeailbc", "xdicectf-2022-containment", "xla-ctf-2023-evmvm"]
+
+[[steps]]
+id = "pc-sandboxing-18-challenges"
+title = "pwn.college: Sandboxing, 18 challenges"
+new = "Escape restricted folders, system call filters and namespaces."
+topic = 6
+subtopic = "Sandboxes and escapes"
+difficulty = 3
+priority = "must"
+relevance = "support"
+feel = "Steady"
+platform = "web"
+format = "ELF"
+kind = "Course"
+links = [["Open", "https://pwn.college/dojos"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C"
+tags = ["chroot", "seccomp", "namespaces"]
+also = ["pwn-shellcode"]
+related = ["xgoogle-ctf-2024-fasterbox", "xgoogle-ctf-2019-caas", "xgoogle-ctf-2022-segfault-labyrinth", "xgoogle-ctf-2017-finals-jail1", "xhitcon-ctf-2023-full-chain-wall-sina"]
+
+[[steps]]
+id = "pc-race-conditions-22-challenges"
+title = "pwn.college: Race Conditions, 22 challenges"
+new = "Win races between files, threads and signals."
+topic = 6
+subtopic = "Logic bugs and races in programs"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "web"
+format = "ELF"
+kind = "Course"
+links = [["Open", "https://pwn.college/dojos"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C"
+tags = ["toctou", "signal reentrancy", "thread races"]
+related = ["xdicectf-2025-golden-bridge", "xgoogle-ctf-2018-beginners-poetry", "rmx-elf-arm-race-condition", "xgoogle-ctf-2022-legit", "rmrace"]
+
+[[steps]]
+id = "pc-microarchitecture-exploitation-13-challenges"
+title = "pwn.college: Microarchitecture Exploitation, 13 challenges"
+new = "Read secrets through the processor's cache, in thirteen steps from timing to speculation."
+topic = 7
+subtopic = "CPU side channels"
+difficulty = 4
+priority = "must"
+relevance = "core"
+feel = "Stretch"
+platform = "web"
+format = "ELF"
+kind = "Course"
+links = [["Open", "https://pwn.college/dojos"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C"
+tags = ["flush reload", "spectre", "cache timing"]
+related = ["xdicectf-2022-cache-on-the-side", "cc-shd", "xgoogle-ctf-2022-electric-mayhem-cls", "chk-edwards-curves-and-side-channels", "xgoogle-ctf-2018-finals-securesafe-1"]
+
+[[steps]]
+id = "pc-system-exploitation-16-challenges"
+title = "pwn.college: System Exploitation, 16 challenges"
+new = "Chain a program bug into a kernel bug."
+topic = 7
+subtopic = "Linux kernel exploitation"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "web"
+format = "ELF"
+kind = "Course"
+links = [["Open", "https://pwn.college/dojos"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C"
+tags = ["kernel race", "privilege escalation", "bug chaining"]
+also = ["pwn-boss", "pwn-sandbox"]
+needs = ["pwnkern"]
+related = ["xgoogle-ctf-2021-fullchain", "rpi-project-1", "rpi-project-2", "xhitcon-ctf-2023-full-chain-the-umi"]
+
+[[steps]]
+id = "pc-format-string-exploits-24-challenges"
+title = "pwn.college: Format String Exploits, 24 challenges"
+new = "Write anything anywhere by choosing what `printf` is told to print."
+topic = 6
+subtopic = "Format strings"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "web"
+format = "ELF"
+kind = "Course"
+links = [["Open", "https://pwn.college/software-exploitation"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C"
+tags = ["printf", "arbitrary write", "got overwrite"]
+also = ["pwn-rop"]
+related = ["rpi-lab-4-format-strings", "xb01lers-ctf-2025-guesswhosstack", "pc-numbers-as-strings", "rmx-elf-mips-format-string-glitch", "rmx-elf-x86-information-leakage-with-stack-smashing-protecto"]
+
+[[steps]]
+id = "pc-exploitation-primitives-20-challenges"
+title = "pwn.college: Exploitation Primitives, 20 challenges"
+new = "Turn one small read or write into control of the whole program."
+topic = 6
+subtopic = "Modern heap and file structs"
+difficulty = 4
+priority = "must"
+relevance = "support"
+feel = "Stretch"
+platform = "web"
+format = "ELF"
+kind = "Course"
+links = [["Open", "https://pwn.college/software-exploitation"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C"
+tags = ["arbitrary write", "arbitrary read", "leak chaining"]
+also = ["pwn-rop"]
+related = ["xgoogle-ctf-2023-write-flag-where2", "xgoogle-ctf-2023-write-flag-where3", "xb01lers-ctf-2025-guesswhosstack"]
+
+[[steps]]
+id = "pc-kernel-exploitation-8-challenges"
+title = "pwn.college: Kernel Exploitation, 8 challenges"
+new = "Exploit the kernel's own heap, where freed objects are shared by every process."
+topic = 7
+subtopic = "Linux kernel exploitation"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "web"
+format = "ELF"
+kind = "Course"
+links = [["Open", "https://pwn.college/software-exploitation"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C"
+tags = ["slab allocator", "kernel rop", "kaslr"]
+also = ["pwn-heap"]
+needs = ["pwnkern"]
+related = ["slab"]
+
+[[steps]]
+id = "pc-pwntools-tutorials-12-challenges"
+title = "pwn.college: Pwntools Tutorials, 12 challenges"
+new = "Script an exploit in Python with pwntools instead of typing it."
+topic = 1
+subtopic = "Scripting"
+difficulty = 1
+priority = "must"
+relevance = "core"
+feel = "Easy"
+platform = "web"
+format = "ELF"
+kind = "Course"
+links = [["Open", "https://pwn.college/dojos"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Python"
+tags = ["pwntools", "process tubes", "packing integers"]
+also = ["pwn-stack"]
+related = ["t-python", "pc-debugging-refresher", "rz-programming-against-the-clock"]
+
+[[steps]]
+id = "pc-intro-to-forensics-17-challenges"
+title = "pwn.college: Intro to Forensics, 17 challenges"
+new = "Recover evidence from files, disks and memory."
+topic = 11
+subtopic = "Forensics"
+difficulty = 2
+priority = "must"
+relevance = "separate"
+feel = "Easy"
+platform = "web"
+kind = "Course"
+links = [["Open", "https://pwn.college/dojos"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["file carving", "disk images", "memory images"]
+also = ["misc-stego"]
+related = ["xdownunderctf-2024-lostinmemory", "rmx-forensics-28-tasks"]
+
+[[steps]]
+id = "pc-linux-firmware-rehosting-13-challenges"
+title = "pwn.college: Linux Firmware Rehosting, 13 challenges"
+new = "Run a router's firmware on your own computer inside an emulator."
+topic = 7
+subtopic = "Boot code and firmware"
+difficulty = 3
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "web"
+format = "Firmware"
+kind = "Course"
+links = [["Open", "https://pwn.college/dojos"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C"
+tags = ["router image", "qemu", "filesystem extraction"]
+also = ["pwn-arch"]
+related = ["rmx-linkern-mipsel-vulnerable-ioctl", "htb-hardware-three-tasks", "gsecure", "xdownunderctf-2024-mkductfiso"]
+
+[[steps]]
+id = "pc-fuzz-dojo-80-challenges"
+title = "pwn.college: Fuzz Dojo, 80 challenges"
+new = "Write fuzzers, then aim them at harder and harder targets."
+topic = 6
+subtopic = "Finding bugs"
+difficulty = 3
+priority = "must"
+relevance = "support"
+feel = "Steady"
+platform = "web"
+format = "ELF"
+kind = "Course"
+links = [["Open", "https://pwn.college/dojos"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C"
+tags = ["afl", "coverage guided", "fuzzing harness"]
+also = ["tool-trace"]
+related = ["reb-vulnerabilities-1001-and-1002-c-family-flaws", "xgoogle-ctf-2021-atheris"]
+
+[[steps]]
+id = "pc-browser-exploitation-study-path-47-challenges"
+title = "pwn.college: Browser Exploitation study path, 47 challenges"
+new = "Go from JavaScript engine basics to working exploits."
+topic = 6
+subtopic = "Interpreters, JITs and browsers"
+difficulty = 5
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "web"
+format = "ELF"
+kind = "Course"
+links = [["Open", "https://pwn.college/dojos"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "JavaScript"
+tags = ["v8", "type confusion", "addrof fakeobj"]
+also = ["pwn-heapadv"]
+related = ["xgoogle-ctf-2021-fullchain", "xdicectf-2022-chutes-and-ladders", "xgoogle-ctf-2017-assignment", "rpi-lab-9-c", "xhitcon-ctf-2024-v8-sbx"]
+
+[[steps]]
+id = "pc-cryptographic-exploitation-59-challenges"
+title = "pwn.college: Cryptographic Exploitation, 59 challenges"
+new = "Break the crypto that real programs use, starting from the binary instead of a formula."
+topic = 5
+subtopic = "Block ciphers and modes"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "web"
+format = "ELF"
+kind = "Course"
+links = [["Open", "https://pwn.college/dojos"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C"
+tags = ["padding oracle", "binary crypto", "key recovery"]
+also = ["cm-crypto", "cr-rsa"]
+needs = ["pc-cryptography-35-challenges"]
+related = ["constants", "pmat-challenge-2-sikomode"]

@@ -54,6 +54,8 @@ import { VimStats } from "./pages/vim/VimStats";
 import { VimSpeed } from "./pages/vim/VimSpeed";
 import { SecurityMap } from "./pages/security/SecurityMap";
 import { SecurityPath } from "./pages/security/SecurityPath";
+import { SecuritySkills } from "./pages/security/SecuritySkills";
+import { SecuritySkill } from "./pages/security/SecuritySkill";
 import { SecurityTracks } from "./pages/security/SecurityTracks";
 import { SecurityTrack } from "./pages/security/SecurityTrack";
 import { SecurityChallenges } from "./pages/security/SecurityChallenges";
@@ -315,6 +317,21 @@ const routes = [
       return level >= 1 && level <= 8 && Number.isInteger(level) ? { level } : {};
     },
     component: SecurityPath,
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/security/skills",
+    validateSearch: (search: Record<string, unknown>): { topic?: number; now?: true } => ({ topic: readFilters({ topic: search.topic }).topic, now: search.now ? true : undefined }),
+    component: SecuritySkills,
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/security/skills/$id",
+    validateSearch: (search: Record<string, unknown>): { show?: "must" | "all" } => (search.show === "must" || search.show === "all" ? { show: search.show } : {}),
+    component: function SecuritySkillRoute() {
+      const { id } = useParams({ strict: false }) as { id: string };
+      return <SecuritySkill key={id} id={id} />;
+    },
   }),
   createRoute({ getParentRoute: () => rootRoute, path: "/security/tracks", component: SecurityTracks }),
   createRoute({

@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { api, type SecOverview, type SecStepView } from "../api";
 import { dismissToast, toast } from "../components/toasts";
-import { byteOf, guideOf, mastered, tone, type Guide, type Model, type Step } from "./model";
+import { byteOf, guideOf, levelOf, mastered, tone, type Guide, type Model, type Step } from "./model";
 import { dropDraft } from "./drafts";
 import { Digits } from "./digits";
 
@@ -91,11 +91,12 @@ export function useProgress() {
                 if (!ok) return;
                 const o = qc.getQueryData<SecOverview>(KEY);
                 const m = o && modelOf(o);
-                const level = on && s.group.kind === "level" && s.priority === "must" && m && mastered(m, s.group);
+                const at = m && levelOf(m, m.step.get(s.id)!);
+                const level = on && s.priority === "must" && at && mastered(m, at) && at.number;
                 const what = s.own ? (on ? "stand-in done" : "marked not done") : on ? "solved" : "marked unsolved";
                 // the byte lights up in the message too, because on a long page the one that changed may be out of sight
                 const byte = on ? <i className="hx-b hx-lit" style={tone(s.topic)} aria-hidden="true"><Digits code={byteOf(s)} lit from={false} /></i> : undefined;
-                const id = toast(on ? "ok" : "in", level ? `Level ${s.group.number} must-learns done` : `${s.title} ${what}`, undefined, { label: "Undo", run: () => void mark(s.id, !on) }, undefined, byte);
+                const id = toast(on ? "ok" : "in", level ? `Level ${level} must-learns done` : `${s.title} ${what}`, undefined, { label: "Undo", run: () => void mark(s.id, !on) }, undefined, byte);
                 said.set(s.id, id);
             },
             read(id: string, on: boolean) {

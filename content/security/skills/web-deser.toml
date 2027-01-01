@@ -1,0 +1,9 @@
+name = "Deserialisation and library gadgets"
+kind = "main"
+topic = 12
+level = 5
+goal = "turn a parser or a library into code execution"
+intro = "Starts with PortSwigger labs on changed and ready-made objects, then builds chains of Java classes, and ends with pickle in places nobody expected it."
+needs = ["web-rce"]
+learn = [["Insecure deserialization, PortSwigger", "https://portswigger.net/web-security/deserialization"], ["Java Deserialization Cheat Sheet, GrrrDog", "https://github.com/grrrdog/java-deserialization-cheat-sheet"], ["Automated Discovery of Deserialization Gadget Chains (paper), Ian Haken", "https://i.blackhat.com/us-18/Thu-August-9/us-18-Haken-Automated-Discovery-of-Deserialization-Gadget-Chains-wp.pdf"], ["Sour Pickles (paper), Marco Slaviero", "https://sensepost.com/cms/resources/conferences/2011/sour_pickles/BH_US_11_Slaviero_Sour_Pickles.pdf"]]
+steps = ["ps-insecure-deserialization", "xgoogle-ctf-2022-log4j", "xgoogle-ctf-2025-inspector-gadget", "xsekaictf-2024-lookup", "xdef-con-quals-2023-brinebid", "xhitcon-ctf-2023-amf", "xgoogle-ctf-2022-horkos"]

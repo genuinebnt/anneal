@@ -1,0 +1,9 @@
+name = "Browser boundaries"
+kind = "main"
+topic = 12
+level = 5
+goal = "abuse frames, cookies and the same-origin rule"
+intro = "Starts with forged clicks and requests, moves to the rules for cookies and sockets, and ends with sandboxed frames and the edges of the same-origin rule."
+needs = ["web-xss"]
+learn = [["Client-side flaws and reading front-end code", "#client"], ["Cross-site request forgery, PortSwigger", "https://portswigger.net/web-security/csrf"], ["Bypassing SameSite cookie restrictions, PortSwigger", "https://portswigger.net/web-security/csrf/bypassing-samesite-restrictions"], ["CS 253 Web Security, Stanford", "https://web.stanford.edu/class/cs253"]]
+steps = ["ps-clickjacking", "ps-csrf", "ps-cors", "ps-websockets", "xla-ctf-2024-ctf-wiki", "xdownunderctf-2025-file-upload", "xdicectf-2021-web-ide", "xuiuctf-2022-modernism", "xgoogle-ctf-2019-pastetastic", "xdicectf-2023-impossible-xss", "xdicectf-2023-jnotes", "xdicectf-2022-shadow", "xdicectf-2025-nobin", "xgoogle-ctf-2017-asm", "xgoogle-ctf-2022-postviewer", "xgoogle-ctf-2023-postviewer2", "xgoogle-ctf-2024-postviewer3", "xgoogle-ctf-2024-game-arcade", "xdownunderctf-2025-sweet-treat", "xgoogle-ctf-2025-postviewer5", "xgoogle-ctf-2025-postviewer5-ff", "xgoogle-ctf-2021-security-driven", "xgoogle-ctf-2025-sourceless", "xhitcon-ctf-2023-canvas", "xhitcon-ctf-2023-sharer-s-world", "xhitcon-ctf-2024-private-browsing", "xhitcon-ctf-2025-note", "xhitcon-ctf-2023-harmony", "xsekaictf-2025-captivating-canvas-contraption", "xgoogle-ctf-2019-finals-bsaber", "lo-google-ctf-2019-paste-tastic"]

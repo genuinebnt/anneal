@@ -1,0 +1,16 @@
+title = "In order"
+
+[[stages]]
+title = "1. The 100 to 130 point tasks"
+text = "A good companion for level 2."
+items = ["rkr-easy-crack-100", "rkr-easy-keygen-100", "rkr-easy-unpack-100", "rkr-easy-elf-100", "rkr-imageprc-120", "rkr-ransomware-120", "rkr-cshop-120", "rkr-autohotkey1-130", "rkr-autohotkey2-130"]
+
+[[stages]]
+title = "2. The 140 to 170 point tasks"
+text = "Longer checks and the first games."
+items = ["rkr-direct3d-fps-140", "rkr-x64-lotto-140", "rkr-music-player-150", "rkr-replace-150", "rkr-pepassword-150", "rkr-hateintel-150", "rkr-position-160", "rkr-csharp-160", "rkr-multiplicative-170"]
+
+[[stages]]
+title = "3. The 190 point tasks and up"
+text = "Anti-debugging, a driver and a virtual machine."
+items = ["rkr-twist1-190", "rkr-metroapp-190", "rkr-windowskernel-220", "rkr-customshell-220", "rkr-simplevm-240", "rkr-flash-encrypt-240", "rkr-crc1-250", "rkr-adventure-250", "rkr-crc2-280"]

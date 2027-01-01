@@ -25,6 +25,8 @@ pub struct SecurityCatalog {
     pub topics: Vec<String>,
     /// The levels in order, then tracks, libraries and contests.
     pub groups: Vec<Group>,
+    /// The same steps once more, by what they practise: topic by topic, the earlier skills first.
+    pub skills: Vec<Skill>,
     pub lessons: BTreeMap<String, Lesson>,
     /// A longer order over steps of any group, by the track it belongs to.
     pub routes: BTreeMap<String, Route>,
@@ -93,8 +95,47 @@ pub struct Group {
     /// More of the same kind (HTML).
     #[serde(default)]
     pub extra: String,
+    /// A level's walk: steps of any group with the topics taking turns. The level's own steps come after it.
+    #[serde(default)]
+    pub path: Vec<String>,
     #[serde(default)]
     pub steps: Vec<Step>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum SkillKind {
+    /// Its must-learns are on the path.
+    Main,
+    /// Worth having, but beside the path.
+    Side,
+    /// Not one skill: whole sites and contests.
+    List,
+}
+
+/// One thing to be good at, with its exercises from the easiest up. Every step belongs to exactly one.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Skill {
+    #[serde(default)]
+    pub id: String,
+    pub name: String,
+    pub kind: SkillKind,
+    pub topic: usize,
+    /// The level of the path it starts at.
+    pub level: u32,
+    /// "Learn to …".
+    pub goal: String,
+    /// How its exercises climb.
+    #[serde(default)]
+    pub intro: String,
+    /// Skills that come first.
+    #[serde(default)]
+    pub needs: Vec<String>,
+    /// What to read before: `[label, address]`, or a lesson id with `#`.
+    #[serde(default)]
+    pub learn: Vec<(String, String)>,
+    pub steps: Vec<String>,
 }
 
 /// One challenge. Text fields may hold the short HTML of [`TAGS`].
@@ -153,6 +194,32 @@ pub struct Step {
     /// Steps or groups that hold the rest of it.
     #[serde(default)]
     pub rest: Vec<String>,
+    #[serde(default)]
+    pub language: Option<String>,
+    /// The techniques it takes. They give the answer away, so the app shows them only when asked or once it is solved.
+    #[serde(default)]
+    pub tags: Vec<String>,
+    /// Other skills it practises.
+    #[serde(default)]
+    pub also: Vec<String>,
+    /// Steps that should come first.
+    #[serde(default)]
+    pub needs: Vec<String>,
+    /// Steps close to it, closest first.
+    #[serde(default)]
+    pub related: Vec<String>,
+    /// The step it is the same task as.
+    #[serde(default)]
+    pub repeats: Option<String>,
+    /// It needs the contest's server, which may be gone.
+    #[serde(default)]
+    pub server: bool,
+    /// Papers and articles that go with it: `[label, address]`.
+    #[serde(default)]
+    pub reads: Vec<(String, String)>,
+    /// Solutions by others. Like `tags`, never shown unasked.
+    #[serde(default)]
+    pub writeups: Vec<(String, String)>,
     /// Christof Paar's lectures that go with it: `[number, title, YouTube id]`.
     #[serde(default)]
     pub lectures: Vec<(String, String, String)>,
@@ -183,6 +250,8 @@ impl Lesson {
 #[serde(deny_unknown_fields)]
 pub struct Route {
     pub title: String,
+    /// Nothing when the group's own summary says enough.
+    #[serde(default)]
     pub summary: String,
     #[serde(default)]
     pub note: Option<String>,
@@ -240,6 +309,8 @@ pub struct LevelNote {
 struct Index {
     topics: Vec<String>,
     groups: Vec<String>,
+    #[serde(default)]
+    skills: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -256,6 +327,12 @@ impl SecurityCatalog {
     pub fn step(&self, id: &str) -> Option<(&Group, &Step)> {
         let &(g, s) = self.index.get(id)?;
         Some((&self.groups[g], &self.groups[g].steps[s]))
+    }
+
+    /// The level of the path a step is met at: the one whose walk has it, or else the one it belongs to.
+    pub fn level_of(&self, id: &str) -> Option<u32> {
+        let walk = self.groups.iter().find(|g| g.path.iter().any(|p| p == id));
+        walk.or_else(|| self.step(id).map(|(g, _)| g))?.number
     }
 
     pub fn group(&self, id: &str) -> Option<&Group> {
@@ -278,6 +355,11 @@ pub(crate) fn load(root: &Path, issues: &mut Vec<Issue>) -> SecurityCatalog {
                 issues.push(Issue { path, message: format!("the group calls itself {:?}", g.id) });
             }
             cat.groups.push(g);
+        }
+    }
+    for id in &index.skills {
+        if let Some(k) = read::<Skill>(&dir.join(format!("skills/{id}.toml")), issues) {
+            cat.skills.push(Skill { id: id.clone(), ..k });
         }
     }
     for (id, path) in files(&dir.join("lessons")) {
@@ -398,6 +480,8 @@ fn check_html(html: &str, known: &dyn Fn(&str) -> bool) -> Vec<String> {
 fn check(cat: &SecurityCatalog, dir: &Path, issues: &mut Vec<Issue>) {
     let groups: HashSet<&str> = cat.groups.iter().map(|g| g.id.as_str()).collect();
     let step = |id: &str| cat.index.contains_key(id);
+    let skills: HashSet<&str> = cat.skills.iter().map(|k| k.id.as_str()).collect();
+    let web = |u: &str| u.starts_with("https://") || u.starts_with("http://");
     // `#crypto` is a track the guide links to like a lesson
     let known = |r: &str| r.strip_prefix('#').map_or_else(|| step(r), |l| cat.lessons.contains_key(l) || groups.contains(l));
     let mut say = |file: String, message: String| issues.push(Issue { path: dir.join(file), message });
@@ -414,7 +498,16 @@ fn check(cat: &SecurityCatalog, dir: &Path, issues: &mut Vec<Issue>) {
         for html in [&g.summary, &g.read, &g.extra] {
             check_html(html, &known).into_iter().for_each(|m| say(file(), m));
         }
+        for id in g.path.iter().filter(|id| !step(id)) {
+            say(file(), format!("the path: there is no step {id}"));
+        }
         for s in &g.steps {
+            for id in s.needs.iter().chain(&s.related).chain(&s.repeats).filter(|id| !step(id)) {
+                say(file(), format!("{}: there is no step {id}", s.id));
+            }
+            for k in s.also.iter().filter(|k| !skills.contains(k.as_str())) {
+                say(file(), format!("{}: there is no skill {k}", s.id));
+            }
             if s.topic >= cat.topics.len() {
                 say(file(), format!("{}: there is no topic {}", s.id, s.topic));
             }
@@ -433,13 +526,38 @@ fn check(cat: &SecurityCatalog, dir: &Path, issues: &mut Vec<Issue>) {
             if s.snippet.as_ref().is_some_and(|c| !cat.snippets.contains_key(c)) {
                 say(file(), format!("{}: there is no snippet {:?}", s.id, s.snippet));
             }
-            for (label, url) in s.links.iter().filter(|(_, u)| !u.starts_with("https://") && !u.starts_with("http://")) {
+            for (label, url) in s.links.iter().chain(&s.reads).chain(&s.writeups).filter(|(_, u)| !web(u)) {
                 say(file(), format!("{}: {label} goes to {url}", s.id));
             }
             let texts = [Some(&s.new), s.with.as_ref(), s.done_when.as_ref(), s.hint.as_ref(), s.alternative.as_ref(), s.gap.as_ref()];
             for html in texts.into_iter().flatten().chain(&s.tasks) {
                 check_html(html, &known).into_iter().for_each(|m| say(file(), format!("{}: {m}", s.id)));
             }
+        }
+    }
+    let mut placed: HashMap<&str, &str> = HashMap::new();
+    for k in &cat.skills {
+        let file = || format!("skills/{}.toml", k.id);
+        for n in k.needs.iter().filter(|n| !skills.contains(n.as_str())) {
+            say(file(), format!("there is no skill {n}"));
+        }
+        for (label, to) in k.learn.iter().filter(|(_, to)| !web(to) && !to.strip_prefix('#').is_some_and(|l| cat.lessons.contains_key(l))) {
+            say(file(), format!("{label} goes to {to}"));
+        }
+        for id in &k.steps {
+            match cat.step(id) {
+                None => say(file(), format!("there is no step {id}")),
+                Some((_, s)) if s.topic != k.topic => say(file(), format!("{id} is of another topic")),
+                _ => {}
+            }
+            if let Some(other) = placed.insert(id, &k.id) {
+                say(file(), format!("{id} is in {other} too"));
+            }
+        }
+    }
+    if !skills.is_empty() {
+        for (g, s) in cat.steps().filter(|(_, s)| !placed.contains_key(s.id.as_str())) {
+            say(format!("groups/{}.toml", g.id), format!("{} has no skill", s.id));
         }
     }
     for l in cat.lessons.values() {
@@ -467,6 +585,11 @@ fn check(cat: &SecurityCatalog, dir: &Path, issues: &mut Vec<Issue>) {
     for c in &cat.path.checks {
         for id in c.steps.iter().filter(|id| !step(id)) {
             say("path.toml".into(), format!("the check before level {}: there is no step {id}", c.before));
+        }
+        if let Ok(n) = c.back.parse::<u32>() {
+            for id in c.steps.iter().filter(|id| cat.level_of(id) != Some(n)) {
+                say("path.toml".into(), format!("the check before level {}: {id} is not met at level {n}", c.before));
+            }
         }
         let back = c.back.parse::<u32>().map_or_else(|_| known(&c.back), |n| (1..=levels).contains(&n));
         if !back || !(2..=levels).contains(&c.before) {
@@ -505,6 +628,7 @@ mod tests {
         assert!(cat.steps().count() > 1_000 && cat.lessons.len() > 20 && cat.compiled.is_some() && !cat.compilers.is_empty());
         assert_eq!(cat.step("hello").map(|(g, s)| (g.id.as_str(), s.topic)), Some(("L1", 0)));
         assert!(cat.step("no-such-step").is_none());
+        assert!(cat.skills.len() > 100 && cat.groups[0].path.len() > 10 && cat.steps().any(|(_, s)| !s.writeups.is_empty()));
     }
 
     #[test]

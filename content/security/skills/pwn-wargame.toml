@@ -1,0 +1,9 @@
+name = "Wargames, in the site's own order"
+kind = "list"
+topic = 6
+level = 5
+goal = "climb a whole wargame, task by task"
+intro = "Each site keeps its own order. Do one site at a time."
+needs = ["pwn-stack"]
+learn = [["How to approach an unknown program", "#method"], ["From a crash to its cause", "#crashes"]]
+steps = ["ee-level-09", "ee-level-10", "ee-level-11", "ee-level-12", "ee-level-13", "ee-level-14", "otw-behemoth-9-levels", "otw-utumno-10-levels", "otw-maze-9-levels", "otw-vortex-27-levels", "otw-drifter-every-level", "otw-formulaone-every-level", "kr-the-other-eleven", "kr-grotesque-16-tasks", "kr-hacker-s-secret-10-tasks", "tw-digimon", "rz-services-to-exploit", "rmx-elf-x86-hardened-binary-1-to-4", "pico-pwnroad", "rmx-elf-x86-hardened-binary-5", "rmx-elf-x86-hardened-binary-6-and-7"]

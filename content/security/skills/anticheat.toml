@@ -1,0 +1,9 @@
+name = "Anti-cheat in depth"
+kind = "main"
+topic = 9
+level = 7
+goal = "see the game from the watcher's side, kernel included"
+intro = "Moves from reading open-source anti-cheats to building and testing a watcher of your own."
+needs = ["game-code", "kern-base"]
+learn = [["How anti-cheats see, and how to research them", "#anticheat"], ["The kernel boundary and Windows drivers", "#kernel"], ["If It Looks Like a Rootkit and Deceives Like a Rootkit (paper on kernel anti-cheats)", "https://arxiv.org/abs/2408.00500v1"]]
+steps = ["g-howkernel", "g-obcb", "g-acsource", "g-watch", "gm-bedaisy", "g-note"]

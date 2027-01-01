@@ -1,0 +1,206 @@
+id = "lib-deobf"
+kind = "library"
+name = "Deobfuscation"
+summary = "Given code hidden by junk, fake branches, flattening, mixed arithmetic, virtualisation or script tricks, get readable logic back, by hand first and then with your own scripts and the research tools. Existing challenges only. Do Track 1 stages 1.1 to 1.4 and the scripting and solver lessons first."
+
+[[steps]]
+id = "df-htb-javascript-deobfuscation"
+title = "HTB \"JavaScript Deobfuscation\""
+new = "The HTB Academy module's challenge: peel a layered JS payload."
+topic = 8
+subtopic = "Script malware"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://academy.hackthebox.com/module/details/41"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+hint = "Try first. Write-up: https://infosecwriteups.com/solving-the-javascript-deobfuscation-htb-ctf-challenge-b7054e9d6ce9"
+
+[[steps]]
+id = "df-cyberdefenders-obfuscated"
+title = "CyberDefenders \"Obfuscated\""
+new = "A malicious document and script to deobfuscate, blue-team style."
+topic = 8
+subtopic = "Script malware"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://cyberdefenders.org/blueteam-ctf-challenges/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+hint = "Try first. Write-up: https://txc.gitbook.io/documentation/writeups/cyberdefenders/obfuscated"
+
+[[steps]]
+id = "df-owasp-mas-crackmes"
+title = "OWASP MAS Crackmes"
+new = "Android UnCrackable levels 1 to 4 and iOS levels 1 to 2, rising from plain checks to native code and anti-tamper."
+topic = 3
+subtopic = "Android and Java apps"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+format = "APK"
+kind = "Lab"
+links = [["Open", "https://mas.owasp.org/crackmes"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+hint = "Files: https://github.com/owasp/mas-crackmes . Level 3 write-up (try first): https://enovella.github.io/android/reverse/2017/05/20/android-owasp-crackmes-level-3.html"
+
+[[steps]]
+id = "df-how2rev-obfuscation-course"
+title = "how2rev obfuscation course"
+new = "The free, graded obfuscation chapters around the flattening one, with binaries."
+topic = 4
+subtopic = "Scrambled code and flattening"
+difficulty = 3
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://how2rev.github.io"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "df-fcsc-shuffleme"
+title = "FCSC \"ShuffleMe\""
+new = "A flattened binary to straighten out."
+topic = 4
+subtopic = "Scrambled code and flattening"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://france-cybersecurity-challenge.fr"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+hint = "Try first. Write-up: https://p2lu.github.io/posts/shuffleme-wu/writeup"
+
+[[steps]]
+id = "df-seetf-2022-stomped"
+title = "SEETF 2022 \"Stomped\""
+new = "Another flattened target, harder."
+topic = 4
+subtopic = "Scrambled code and flattening"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://ctftime.org/event/1543"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+hint = "Try first. Write-up: https://fawl.gitbook.io/ctf-writeups/2022/seetf/stomped"
+
+[[steps]]
+id = "df-modeflattener"
+title = "MODeflattener"
+new = "A Miasm-based OLLVM deflattener, with the write-up that explains how it works."
+topic = 4
+subtopic = "Scrambled code and flattening"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "Tool"
+links = [["Open", "https://mrt4ntr4.github.io/MODeflattener"]]
+done_when = "You have deflattened a sample with it and understood each pass."
+
+[[steps]]
+id = "df-d810"
+title = "D810"
+new = "An IDA microcode deobfuscation plugin; use it on a flattened function, then check its work."
+topic = 4
+subtopic = "Scrambled code and flattening"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "Tool"
+links = [["Open", "https://eshard.com/posts/d810-deobfuscation-ida-pro"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "df-hitb-2021-deobfuscation-workshop"
+title = "HITB 2021 deobfuscation workshop"
+new = "Blazytko and Ogilvie's free workshop: samples and solutions for opaque predicates, MBA and VM handlers."
+topic = 4
+subtopic = "Hidden arithmetic and false branches"
+difficulty = 4
+priority = "must"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://github.com/mrphrazer/hitb2021ams_deobfuscation"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "df-simba"
+title = "SiMBA"
+new = "Denuvo's linear-MBA simplifier; run it, then read the paper to know its limits."
+topic = 4
+subtopic = "Hidden arithmetic and false branches"
+difficulty = 4
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "Tool"
+links = [["Open", "https://github.com/DenuvoSoftwareSolutions/SiMBA"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+hint = "Paper: https://arxiv.org/pdf/2209.06335"
+
+[[steps]]
+id = "df-uva-cs4630-obfuscate"
+title = "UVA CS4630 OBFUSCATE"
+new = "Obfuscate a program yourself, then attack a classmate's; learning the attack by building the defence."
+topic = 4
+subtopic = "Scrambled code and flattening"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://www.cs.virginia.edu/~cr4bd/4630/S2025/hw/obfuscate.html"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "df-grenoble-obfuscation-lab"
+title = "Grenoble obfuscation lab"
+new = "A Tigress lab with a worked task set."
+topic = 4
+subtopic = "Scrambled code and flattening"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://im2ag-moodle.univ-grenoble-alpes.fr/pluginfile.php/89043/course/section/11282/LabObfuscation.pdf"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "df-vmprotect-devirtualization-samples"
+title = "VMProtect-devirtualization samples"
+new = "Jonathan Salwan's Triton-and-LLVM devirtualisation; use the sample VMProtect functions as the challenge."
+topic = 4
+subtopic = "Hard virtual machines"
+difficulty = 5
+priority = "must"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://github.com/JonathanSalwan/VMProtect-devirtualization"]]
+done_when = "Solved without a writeup, and you can say what it taught you."

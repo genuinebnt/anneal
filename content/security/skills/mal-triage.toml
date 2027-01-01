@@ -1,0 +1,9 @@
+name = "Triage, method and reports"
+kind = "main"
+topic = 8
+level = 4
+goal = "say what a sample does, safely, and write it up"
+intro = "You build the lab and learn safe handling, take first looks at small samples, then write reports. One advanced sample that you report on alone closes it."
+needs = ["formats"]
+learn = [["Build the isolated malware lab", "#setup-lab"], ["Malware Triage, lecture notes, Portland State", "https://web.cecs.pdx.edu/~dmcgrath/courses/F26/malware/triage.html"], ["RPISEC Malware Analysis course, slides and labs", "https://github.com/RPISEC/Malware"], ["What to Include in a Malware Analysis Report (Lenny Zeltser)", "https://zeltser.com/malware-analysis-report/"], ["capa: Automatically Identify Malware Capabilities (FLARE, research post)", "https://cloud.google.com/blog/topics/threat-intelligence/capa-automatically-identify-malware-capabilities"]]
+steps = ["pmat-handling-and-safety", "m-lab", "pma-2-malware-analysis-in-virtual-machines", "pmat-basic-static-analysis", "pmat-basic-dynamic-analysis", "pmat-challenge-1-sillyputty", "rpi-lab-1-basic-analysis", "m-triage", "m-report", "pmat-sandboxes-and-pipelines", "pma-7-analyzing-malicious-windows-programs", "rpi-lab-5-malware-behavior", "rpi-project-1-malware-behavior", "pmat-course-final", "rpi-lab-3-analyzing-windows-programs", "pmat-specialty-malware-classes", "rz-infected-documents-and-hosts", "rpi-project-4-apt-sample-analysis", "xhitcon-ctf-2024-wtfkeylogger", "pma-0-and-1-primer-and-basic-static-techniques", "pma-3-basic-dynamic-analysis", "pma-11-malware-behavior", "ml-pma-all", "ml-pmat-all", "cc-rpimal"]

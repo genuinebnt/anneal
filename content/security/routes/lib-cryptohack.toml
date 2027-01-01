@@ -1,0 +1,67 @@
+title = "In order"
+note = "Read from the site's own category pages on 2027-01-01. Numbers in brackets are the site's points, and a good guide to difficulty."
+
+[[stages]]
+title = "1. Warm up"
+text = "Encodings, XOR and the arithmetic that everything else uses."
+items = ["ch-xor", "chk-encoding", "chk-xor", "chk-modular-arithmetic", "chk-key-files-and-certificates", "chk-talking-to-a-server"]
+
+[[stages]]
+title = "2. Symmetric ciphers"
+text = "AES from the inside, then every classic mistake made around it."
+items = ["chk-how-aes-works", "chk-symmetric-starter", "chk-block-cipher-modes", "chk-stream-ciphers", "chk-padding-attacks", "chk-authenticated-encryption", "chk-linear-cryptanalysis"]
+
+[[stages]]
+title = "3. Mathematics"
+text = "The number theory behind RSA and Diffie-Hellman."
+items = ["chk-modular-maths", "chk-brainteasers-part-1", "chk-brainteasers-part-2", "chk-fooling-a-prime-test"]
+
+[[stages]]
+title = "4. RSA"
+text = "The public-key scheme you will meet most often in crackmes, malware and CTFs."
+items = ["chk-rsa-starter", "chk-weak-primes-part-1", "chk-bad-public-exponents", "chk-weak-primes-part-2", "chk-padding", "chk-rsa-signatures"]
+
+[[stages]]
+title = "5. Diffie-Hellman"
+text = "Two people agree on a secret in public."
+items = ["chk-diffie-hellman-starter", "chk-man-in-the-middle", "chk-group-theory", "chk-matrices-and-a-script"]
+
+[[stages]]
+title = "6. Elliptic curves"
+text = "Smaller keys, stranger arithmetic, and many ways to choose a bad curve."
+items = ["chk-curves-starter", "chk-bad-curve-choices-part-1", "chk-bad-curve-choices-part-2", "chk-curve-signatures", "chk-edwards-curves-and-side-channels"]
+
+[[stages]]
+title = "7. Hash functions"
+text = "One-way functions, and when they aren't."
+items = ["chk-birthdays", "chk-collisions", "chk-key-derivation", "chk-length-extension", "chk-pre-image-attacks", "chk-hash-based-signatures"]
+
+[[stages]]
+title = "8. Crypto on the web"
+text = "The same ideas inside tokens, TLS and a real cloud service."
+items = ["chk-json-web-tokens", "chk-tls-step-by-step", "chk-attacking-a-cloud-store"]
+
+[[stages]]
+title = "9. Lattices"
+text = "The maths behind post-quantum crypto, and a powerful tool for breaking older schemes."
+items = ["chk-lattice-starter", "chk-lattice-attacks", "chk-learning-with-errors-part-1", "chk-learning-with-errors-part-2", "chk-falcon"]
+
+[[stages]]
+title = "10. Isogenies"
+text = "Maps between curves, and the scheme that fell in 2022."
+items = ["chk-isogeny-starter", "chk-road-to-sidh", "chk-road-to-csidh", "chk-isogeny-challenges"]
+
+[[stages]]
+title = "11. Zero-knowledge proofs"
+text = "Prove that you know something without showing it."
+items = ["chk-sigma-protocols", "chk-proof-challenges"]
+
+[[stages]]
+title = "12. Everything else"
+text = "Random numbers, shift registers and secret sharing. Very close to what crackmes do."
+items = ["chk-one-time-pads-gone-wrong", "chk-random-number-generators", "chk-shift-registers", "chk-elgamal-secret-sharing-and-passwords"]
+
+[[stages]]
+title = "13. The CTF archive"
+text = "76 tasks from real contests, kept running by the site."
+items = ["chk-archive-2020", "chk-archive-2021", "chk-archive-2022", "chk-archive-2023", "chk-archive-2024-and-2025"]

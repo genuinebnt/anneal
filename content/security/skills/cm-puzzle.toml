@@ -1,0 +1,9 @@
+name = "Hidden games and puzzles"
+kind = "main"
+topic = 2
+level = 3
+goal = "recognise the maze, grid or graph inside a program"
+intro = "Starts with a maze whose source you can read, then hides puzzles in tables, pipes, tiny assembly and whole games. You learn to name the puzzle, pull its data out and let a search or a solver play it."
+needs = ["cm-transform"]
+learn = [["Introduction to the A* Algorithm (Red Blob Games)", "https://www.redblobgames.com/pathfinding/a-star/introduction.html"], ["Grids and Graphs (Red Blob Games)", "https://www.redblobgames.com/pathfinding/grids/graphs.html"], ["Solving Every Sudoku Puzzle (Peter Norvig)", "https://www.norvig.com/sudoku.html"], ["SAT/SMT by Example, puzzle chapters (Dennis Yurichev)", "https://smt.st/"]]
+steps = ["fl-frog", "xdownunderctf-2024-jmp-flag", "rkr-imageprc-120", "pico-vm1", "xla-ctf-2024-puzzlepalooza", "xla-ctf-2025-crypt-of-the-necropuzzler", "xcrackmes-one-ctf-2026-wallpaper", "xla-ctf-2026-flag-finder", "xb01lers-ctf-2025-pipe-dream", "xla-ctf-2024-glottem", "xla-ctf-2024-meow-meow", "xb01lers-ctf-2025-segvroad", "xutctf-2024-cave-level-2", "xdicectf-2024-three", "xla-ctf-2026-starless-c", "xdownunderctf-2024-dungeon", "xdicectf-2021-dice-is-you", "xsekaictf-2025-miku-music-machine", "xdicectf-2024-scrambled-up"]

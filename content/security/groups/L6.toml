@@ -5,15 +5,16 @@ name = "Machines inside machines"
 summary = "Solvers, virtual machines, heaps and obfuscation. Scripting stops being optional."
 read = "OST2 Reverse Engineering 3201, Vulnerabilities 1002 and Fuzzing 1001. Paar lectures 10 to 17. Practical Reverse Engineering, chapter 5. LiveOverflow bin 0x14 to 0x18, on the heap."
 extra = "<a href=\"https://github.com/JonathanSalwan/Tigress_protection\">Tigress VM-0 to VM-6</a>, picoCTF \"Virtual Machine 1\" and \"Rolling My Own\", <a href=\"https://guyinatuxedo.github.io\">Nightmare</a>"
+path = ["rmx-pe32-stack-buffer-overflow-basic", "xdicectf-2025-vorpal-sword", "xgoogle-ctf-2017-moon", "xgoogle-ctf-2023-zermatt", "xdicectf-2025-ono", "chk-curves-starter", "xdef-con-quals-2024-libprce3", "m-rw1", "xuiuctf-2024-snore-signatures", "xdicectf-2025-pyramid", "xdownunderctf-2025-fishy-website", "chk-lattice-starter", "ps-server-side-request-forgery", "mac-2-2-parsing-binaries", "xuiuctf-2024-naptime", "xgoogle-ctf-2018-feel-it", "xuiuctf-2024-log-action", "lo-protostar-format2", "xla-ctf-2025-crypto-civilization", "w-server2", "fl-bloke2", "pc-fuzz-dojo-80-challenges", "ps-server-side-template-injection", "xsekaictf-2023-guardians-of-the-kernel", "m-pmat", "xla-ctf-2023-california-state-police", "fl-fullspeed", "m-inject", "ps-csrf", "xdicectf-2024-spellbound", "pmat-shellcode-analysis", "ps-http-host-header", "xgoogle-ctf-2018-js-safe-2", "seh", "xdownunderctf-2024-dungeon", "xgoogle-ctf-2024-rustyschool", "xcrackmes-one-ctf-2026-fatmike", "xdicectf-2022-cable-management", "xdownunderctf-2025-swiftpasswordmanager-crackme", "pma-18-packers-and-unpacking", "xsekaictf-2023-sahuang-flag-checker", "xdicectf-2026-interpreter-required", "fl-magic", "xgoogle-ctf-2024-ieee", "fl-clearly-fake", "xsekaictf-2023-conquest-of-camelot", "xb01lers-ctf-2025-labyrinth", "xgoogle-ctf-2019-finals-sc", "cm-rerange", "ps-web-cache-deception", "df-how2rev-obfuscation-course"]
 
 [[steps]]
 id = "threeboxes"
 title = "C23 Three boxes"
-new = "Let Z3 solve the check for you."
-topic = 2
-subtopic = "Puzzle"
+new = "Turn three locked checks into constraints and let Z3 open them."
+topic = 1
+subtopic = "Solvers and symbolic execution"
 difficulty = 3
-priority = "must"
+priority = "practice"
 relevance = "core"
 feel = "Easy"
 platform = "py"
@@ -25,13 +26,18 @@ lessons = ["machines"]
 tasks = ["Turn each check into constraints."]
 done_when = "All three boxes open from one Python file."
 alternative = "The Z3 exercise in <a ref=\"t-solve\">t-solve</a>, then a Bomb Lab phase written as constraints."
+language = "C"
+tags = ["z3", "bitvectors", "constraints"]
+also = ["cm-equations", "tool-script"]
+needs = ["t-solve"]
+related = ["xla-ctf-2023-universal", "xdownunderctf-2025-swiftpasswordmanager-crackme", "xdicectf-2021-babymix"]
 
 [[steps]]
 id = "phxheap"
 title = "Phoenix: Heap Zero and One"
-new = "Corrupt a neighbour on the heap."
+new = "Overflow one heap block to control a pointer kept in its neighbour."
 topic = 6
-subtopic = "Exploitation"
+subtopic = "Heap basics"
 difficulty = 4
 priority = "must"
 relevance = "support"
@@ -43,15 +49,20 @@ lessons = ["bugs"]
 links = [["Get the Phoenix VM", "https://exploit.education/downloads"]]
 tasks = ["Draw the heap before and after the overflow."]
 done_when = "You control a function pointer, then a write address."
+rest = ["lib-expedu"]
+language = "C"
+tags = ["heap overflow", "function pointer", "got overwrite"]
+also = ["pwn-stack"]
+related = ["rpi-lab-7-heap", "lo-protostar-heap1", "xdef-con-quals-2023-open-house", "lo-protostar-format4", "lo-protostar-final1"]
 
 [[steps]]
 id = "tinycpu"
 title = "C24 Tiny CPU"
 new = "Write a disassembler for a machine somebody invented."
 topic = 4
-subtopic = "Virtual machine"
-difficulty = 4
-priority = "must"
+subtopic = "Small virtual machines"
+difficulty = 3
+priority = "practice"
 relevance = "core"
 feel = "Steady"
 platform = "lin64"
@@ -62,16 +73,21 @@ builds = "A, C, D"
 lessons = ["machines"]
 tasks = ["Name the eight instructions, then print the hidden program.", "Solve a second program with the same tool."]
 done_when = "Your disassembler handles both programs unchanged."
-alternative = "picoCTF \"Virtual Machine 1\" (2023), from the <a href=\"https://picoctfsolutions.com/paths/reverse-engineering-advanced\">advanced reversing list</a>."
+alternative = "<a href=\"https://malwaretech.com/labs/virtualization/vm1\">MalwareTech VM1</a>, then <a href=\"https://pwn.college/cse466-f2025/reverse-engineering/\">pwn.college Yan85</a>, 16 challenges on one invented machine."
+language = "C"
+tags = ["custom bytecode", "disassembler", "dispatcher"]
+also = ["tool-script"]
+needs = ["xuiuctf-2023-vmwhere1"]
+related = ["rmx-elf-x86-vm", "gameboy", "xgoogle-ctf-2023-auxin", "xdicectf-2025-bcu-translation", "vb2"]
 
 [[steps]]
 id = "il2cpp"
 title = "Root-Me: Unity - IL2CPP"
-new = "C# that has been turned into native code."
+new = "Recover names and structures from a Unity game whose C# was turned into native code."
 topic = 9
-subtopic = "Game"
+subtopic = "Game engines"
 difficulty = 3
-priority = "practice"
+priority = "must"
 relevance = "core"
 feel = "Play"
 platform = "any"
@@ -80,13 +96,18 @@ kind = "Game"
 links = [["Open Root-Me Cracking", "https://www.root-me.org/en/Challenges/Cracking/"]]
 tasks = ["Recover the names from the metadata file before you read any assembly."]
 done_when = "You found the game logic by its original C# name."
+language = "C#"
+tags = ["il2cpp", "global metadata", "il2cppdumper"]
+also = ["structs", "lang-dotnet"]
+needs = ["g-mono"]
+related = ["htb-gamepwn", "xgoogle-ctf-2020-dotnet", "rm-godot1"]
 
 [[steps]]
 id = "dynalloc"
 title = "pwn.college Dynamic Allocator Exploitation, every challenge"
 new = "Use a freed block to read and write memory you shouldn't."
 topic = 6
-subtopic = "Exploitation"
+subtopic = "Heap basics"
 difficulty = 5
 priority = "practice"
 relevance = "support"
@@ -98,14 +119,18 @@ lessons = ["bugs"]
 links = [["Open pwn.college", "https://pwn.college/dojos"]]
 tasks = ["Keep <a href=\"https://github.com/shellphish/how2heap\">how2heap</a> open beside it."]
 done_when = "You can draw the free list after each step."
-gap = "The challenges are not listed one by one here."
+rest = ["lib-pwncollege"]
+language = "C"
+tags = ["use after free", "tcache poisoning", "double free"]
+also = ["pwn-heapadv"]
+related = ["xcsaw-quals-2023-super-secure-heap", "xdef-con-quals-2024-deenzone", "slab", "rmx-elf-x64-heap-feng-shui"]
 
 [[steps]]
 id = "weakdice"
 title = "C25 Weak dice"
-new = "Predict a weak random number generator."
+new = "Recover a weak generator's state from three outputs and predict the rest."
 topic = 5
-subtopic = "Crypto"
+subtopic = "Randomness and stream ciphers"
 difficulty = 3
 priority = "practice"
 relevance = "support"
@@ -118,13 +143,17 @@ builds = "A, C"
 tasks = ["Recover the state from three outputs."]
 done_when = "You call the next ten rolls."
 alternative = "Paar lecture 4 on shift registers, then write the attack from the lecture in Python."
+language = "C"
+tags = ["lcg", "state recovery", "prng prediction"]
+also = ["tool-script"]
+related = ["xb01lers-ctf-2025-losecash", "xgoogle-ctf-2023-lcg", "xgoogle-ctf-2018-android", "fl-chat-client", "k-stream"]
 
 [[steps]]
 id = "binaryshield"
 title = "BinaryShield"
 new = "A virtual machine protector on Windows, written to be beginner friendly."
 topic = 4
-subtopic = "Virtual machine"
+subtopic = "Small virtual machines"
 difficulty = 4
 priority = "must"
 relevance = "core"
@@ -136,13 +165,19 @@ lessons = ["machines", "protections"]
 links = [["Get the crackme", "https://forum.tuts4you.com/topic/45143-binaryshield-custom-vm/"], ["Writeup, for afterwards", "https://blog.washi.dev/posts/binaryshield-vm-crackme/"]]
 tasks = ["Reuse your <a ref=\"tinycpu\">tinycpu</a> disassembler's structure."]
 done_when = "You have a readable listing of the protected function."
+language = "Assembly"
+tags = ["vm handlers", "disassembler", "stack machine"]
+also = ["tool-script", "cm-equations"]
+needs = ["xuiuctf-2023-vmwhere2"]
+related = ["xdicectf-2023-disc-rev", "cm-tigress", "fl-golf"]
+writeups = [["BinaryShield VM crackme write-up (Washi)", "https://blog.washi.dev/posts/binaryshield-vm-crackme/"]]
 
 [[steps]]
 id = "lactf26"
 title = "LA CTF 2026: every reversing task"
 new = "Choose for yourself. UCLA's 2026 set runs in the browser on pwn.college."
-topic = 2
-subtopic = "Puzzle"
+topic = 11
+subtopic = "Whole sites and contests"
 difficulty = 3
 priority = "optional"
 relevance = "core"
@@ -151,18 +186,20 @@ platform = "web"
 format = "ELF"
 kind = "CTF"
 links = [["Open the CTF archive", "https://pwn.college/ctf-archive/"]]
-tasks = ["Read all the reversing tasks for ten minutes, start with the two that look most fun, then do the rest."]
-done_when = "Two solved, with a five-line writeup each."
-rest = ["x-la-ctf-2026"]
+tasks = ["Read them all for ten minutes, start with the two that look most fun, then work through the rest in order."]
+done_when = "Every reversing task solved, with a five-line writeup for each."
+tags = ["student ctf", "mixed reversing", "task selection"]
+also = ["vm-simple", "cm-equations"]
+repeats = "xla-ctf-2026-ooo"
 
 [[steps]]
 id = "fog"
 title = "C26 Fog"
 new = "Undo control-flow flattening and fake branches with a script."
 topic = 4
-subtopic = "Obfuscation"
+subtopic = "Scrambled code and flattening"
 difficulty = 4
-priority = "must"
+priority = "practice"
 relevance = "core"
 feel = "Steady"
 platform = "multi"
@@ -172,31 +209,40 @@ own = true
 builds = "A, C"
 tasks = ["Find the dispatcher, then the order of the real blocks."]
 done_when = "Your script prints the original order for a build you haven't seen."
-alternative = "A flattened Tigress sample, made with the free <a href=\"https://github.com/JonathanSalwan/Tigress_protection\">Tigress</a> challenges as your guide."
+alternative = "<a href=\"https://how2rev.github.io/pages/C03/cff.html\">how2rev's control-flow-flattening exercises</a>, two programs; write a deflattening script, since neither asks for one."
+language = "C"
+tags = ["control flow flattening", "opaque predicates", "dispatcher"]
+also = ["tool-script", "tool-solve"]
+related = ["cm-tigress", "reee", "reb-5-obfuscation"]
+reads = [["MODeflattener, Miasm's OLLVM deflattener (mrT4ntr4)", "https://www.github.com/mrT4ntr4/MODeflattener"]]
 
 [[steps]]
 id = "orw"
 title = "pwnable.tw: orw"
 new = "Shellcode that may only open, read and write."
 topic = 6
-subtopic = "Exploitation"
+subtopic = "Shellcode"
 difficulty = 3
-priority = "optional"
+priority = "must"
 relevance = "support"
 feel = "Easy"
-platform = "web"
+platform = "lin32"
 format = "ELF"
 kind = "CTF"
 links = [["Open pwnable.tw", "https://pwnable.tw"]]
 tasks = ["Write the shellcode by hand, not from a generator."]
 done_when = "You read the flag file."
+language = "Assembly"
+tags = ["seccomp", "open read write", "hand written shellcode"]
+also = ["pwn-sandbox"]
+related = ["xgoogle-ctf-2023-lightbox", "xhitcon-ctf-2023-hitoj-level-1", "xgoogle-ctf-2019-caas", "rz-shellcode-levels-1-to-7"]
 
 [[steps]]
 id = "reee"
 title = "PlaidCTF 2020: reee"
 new = "Self-decoding code and fake branches from Carnegie Mellon's CTF team, finished off with Z3."
 topic = 4
-subtopic = "Obfuscation"
+subtopic = "Scrambled code and flattening"
 difficulty = 4
 priority = "practice"
 relevance = "core"
@@ -207,13 +253,18 @@ kind = "CTF"
 links = [["Writeup, which links the task", "https://fascinating-confusion.io/posts/2020/04/plaid20-reee-writeup/"], ["Find the file in the CTF archive", "https://github.com/sajjadium/ctf-archives"]]
 tasks = ["Dump the decoded code at run time, then clean up the fake branches."]
 done_when = "Z3 gives you the flag from your own constraints."
+language = "C"
+tags = ["opaque predicates", "runtime decoding", "z3"]
+also = ["self-modify", "tool-solve", "cm-equations"]
+related = ["xla-ctf-2026-starless-c", "fl-break", "xgoogle-ctf-2018-finals-drm", "fog", "cc-plaid"]
+writeups = [["PlaidCTF 2020 reee write-up (fascinating-confusion)", "https://fascinating-confusion.io/posts/2020/04/plaid20-reee-writeup/"]]
 
 [[steps]]
 id = "lockmaster"
 title = "C27 Lockmaster"
-new = "A weak public key hidden inside a virtual machine."
+new = "Lift a virtual machine that guards a licence, and find out how weak its public key is."
 topic = 4
-subtopic = "Virtual machine"
+subtopic = "Hard virtual machines"
 difficulty = 5
 priority = "practice"
 relevance = "core"
@@ -226,3 +277,8 @@ builds = "C"
 tasks = ["Lift the machine, recognise the crypto, break the key, forge a licence."]
 done_when = "The program accepts your forged licence."
 alternative = "pwn.college's archive of CSAW reversing tasks. Choose one that builds its own virtual machine."
+language = "C"
+tags = ["bytecode lifting", "weak rsa key", "licence forgery"]
+also = ["cr-rsa", "cm-keygen"]
+needs = ["xcrackmes-one-ctf-2026-flipvm"]
+related = ["xsekaictf-2024-sekai-licensing", "rm-machokg", "capstone", "xcrackmes-one-ctf-2026-flipvm", "xla-ctf-2026-smol-cat"]

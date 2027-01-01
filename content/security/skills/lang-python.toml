@@ -1,0 +1,9 @@
+name = "Python bytecode"
+kind = "main"
+topic = 3
+level = 3
+goal = "read packed or compiled Python"
+intro = "Starts with readable bytecode, then a shuffled instruction set, then packed programs, compiled extensions and programs hidden in pickles."
+needs = ["cm-compare"]
+learn = [["An introduction to Python bytecode (Opensource.com)", "https://opensource.com/article/18/4/introduction-python-bytecode"], ["Introduction to the Python Interpreter, Part 3 (Allison Kaptur)", "https://akaptur.github.io/blog/2013/11/17/introduction-to-the-python-interpreter-3/"], ["PyInstaller Extractor (extremecoders-re)", "https://github.com/extremecoders-re/pyinstxtractor"], ["Never a dill moment: pickle files (Trail of Bits)", "https://blog.trailofbits.com/2021/03/15/never-a-dill-moment-exploiting-machine-learning-pickle-files/"], ["Looking Inside the (Drop) Box (WOOT 2013 paper)", "https://www.usenix.org/conference/woot13/workshop-program/presentation/kholia"]]
+steps = ["fl-project-chimera", "xgoogle-ctf-2023-symatrix", "rmx-pyc-bytecode", "fl-flake", "xgoogle-ctf-2022-mixed", "fl-the-eleventh-task", "xsekaictf-2025-discrepancy", "fl-wopr", "xla-ctf-2023-snek", "xb01lers-ctf-2024-catch-me-if-you-can", "fl-chat-client", "xsekaictf-2024-magnum-opus", "xhitcon-ctf-2025-sharing-is-caring"]

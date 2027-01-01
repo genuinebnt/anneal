@@ -1,6 +1,6 @@
 // The small parts the Security pages share: a byte, a tick box, a row, a progress bar, the page itself.
 import { Link, type LinkProps } from "@tanstack/react-router";
-import { useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { Header } from "../components/Header";
 import type { SecLessonRow, SecPriority } from "../api";
 import { useProgress } from "./data";
@@ -103,11 +103,11 @@ export function Tick({ m, s, onTick }: { m: Model; s: Step; onTick?: () => void 
     );
 }
 
-export const PriorityTag = ({ p }: { p: SecPriority }) => <span className={`hx-pr ${p}`}>{PRIORITY[p]}</span>;
+export const PriorityTag = ({ p, children = PRIORITY[p] }: { p: SecPriority; children?: ReactNode }) => <span className={`hx-pr ${p}`}>{children}</span>;
 
 /** A challenge in a list. `where` also says what it belongs to; `text` replaces the sentence under the title, and an empty one drops it.
- *  `hit`: a jump landed here, so it stands out for a moment. `bare`: every row here runs on the same system, which is said once above. */
-export function StepRow({ m, s, where, text, hit, bare = false, onTick }: { m: Model; s: Step; where?: boolean; text?: string; hit?: boolean; bare?: boolean; onTick?: () => void }) {
+ *  `tag` replaces the priority. `hit`: a jump landed here, so it stands out for a moment. `bare`: every row here runs on the same system, which is said once above. */
+export function StepRow({ m, s, where, text, tag, hit, bare = false, onTick }: { m: Model; s: Step; where?: boolean; text?: string; tag?: string; hit?: boolean; bare?: boolean; onTick?: () => void }) {
     const solved = m.solved.has(s.id);
     return (
         <li className={`hx-st${solved ? " ok" : ""}${hit ? " hit" : ""}`}>
@@ -121,7 +121,7 @@ export function StepRow({ m, s, where, text, hit, bare = false, onTick }: { m: M
                 {where && <span className="tw">{home(s)}</span>}
                 {s.own && <span className="hx-own">{solved ? "Stand-in done" : "Stand-in for now"}</span>}
                 {!bare && (s.platform !== "any" || !where) && <span className="tp">{platformOf(s)}</span>}
-                <PriorityTag p={s.priority} />
+                <PriorityTag p={s.priority}>{s.repeats ? "Repeat" : tag}</PriorityTag>
             </div>
         </li>
     );
@@ -197,6 +197,11 @@ export const stepTurn = (s: Step | undefined): Turn | undefined => s && { title:
 export const Back = ({ children, ...to }: { children: ReactNode } & Pick<LinkProps, "to" | "params" | "search" | "hash">) => (
     <Link className="hx-back" {...to}><Left />{children}</Link>
 );
+
+/** A skill's name, which leads to its exercises. */
+export const SkillLink = ({ m, id }: { m: Model; id: string }) => <Link className="hx-x" to="/security/skills/$id" params={{ id }}>{m.skill.get(id)?.name}</Link>;
+/** The same by commas. */
+export const SkillLinks = ({ m, ids }: { m: Model; ids: readonly string[] }) => <>{ids.map((id, i) => <Fragment key={id}>{i > 0 && ", "}<SkillLink m={m} id={id} /></Fragment>)}</>;
 
 /** Where a group lives: a level on the path, anything else on its own page. */
 export const groupLink = (g: Group) => (g.kind === "level" ? ({ to: "/security/path", search: { level: g.number ?? undefined } } as const) : ({ to: "/security/tracks/$id", params: { id: g.id } } as const));

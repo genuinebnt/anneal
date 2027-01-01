@@ -1,0 +1,9 @@
+name = "Structures and classes"
+kind = "main"
+topic = 0
+level = 3
+goal = "recover structs, C++ classes and virtual tables from the way code touches them"
+intro = "Starts with mangled names and one small structure rebuilt from its offsets, then virtual tables, then types recovered across whole programs, and ends with control flow made of C++ exceptions."
+needs = ["asm-read"]
+learn = [["memory and structures", "#memory"], ["classes in assembly", "#classes"], ["Ghidra 101: Creating Structures in Ghidra (Tripwire)", "https://www.tripwire.com/state-of-security/ghidra-101-creating-structures-in-ghidra"], ["Binary type inference in Ghidra (Trail of Bits)", "https://blog.trailofbits.com/2024/02/07/binary-type-inference-in-ghidra/"], ["Reversing C++ programs with IDA pro and Hex-rays (0xbadc0de)", "https://blog.0xbadc0de.be/?p=67"], ["Reversing C++ (Sabanal and Yason, Black Hat DC 2007)", "https://www.blackhat.com/presentations/bh-dc-07/Sabanal_Yason/Paper/bh-dc-07-Sabanal_Yason-WP.pdf"], ["Using OOAnalyzer to Reverse Engineer Object Oriented Code with Ghidra (SEI)", "https://www.sei.cmu.edu/blog/using-ooanalyzer-to-reverse-engineer-object-oriented-code-with-ghidra/"], ["Itanium C++ ABI", "https://itanium-cxx-abi.github.io/cxx-abi/abi.html"], ["TRex: type reconstruction paper (USENIX Security 2025)", "https://www.usenix.org/system/files/usenixsecurity25-bosamiya.pdf"]]
+steps = ["rm-cpp", "roster", "zoo", "reb-reverse-engineering-2001-and-later", "pma-20-c-analysis", "xcrackmes-one-ctf-2026-connected", "xdicectf-2024-pain-plus-plus"]

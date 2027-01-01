@@ -1,0 +1,9 @@
+name = "Small virtual machines"
+kind = "main"
+topic = 4
+level = 5
+goal = "write a disassembler for a made-up machine"
+intro = "You write a first disassembler for a tiny stack machine, extend it, and then meet machines that shuffle themselves, hide behind a packer or run on a single instruction."
+needs = ["tool-script"]
+learn = [["Virtual machines inside programs", "#machines"], ["Virtual Obfuscation, with practice (How2Rev)", "https://how2rev.github.io/pages/C03/vm.html"], ["Reverse Engineering module, Program Security (pwn.college)", "https://future.pwn.college/dojo/program-security/module/reverse-engineering"], ["Reversing a custom instruction set with Binary Ninja, Pot of Gold, 37C3 (Synacktiv)", "https://synacktiv.com/publications/leveraging-binary-ninja-il-to-reverse-a-custom-isa-cracking-the-pot-of-gold-37c3"], ["Unpacking Virtualization Obfuscators, Rolf Rolles (WOOT 2009, paper)", "https://static.usenix.org/events/woot09/tech/full_papers/rolles.pdf"]]
+steps = ["xuiuctf-2023-vmwhere1", "xb01lers-ctf-2025-what", "tinycpu", "pc-reverse-engineering-36-challenges", "xuiuctf-2023-vmwhere2", "xgoogle-ctf-2017-counting", "xcsaw-quals-2024-archaeology", "xdownunderctf-2024-average-assembly-assignment", "xdef-con-quals-2023-blackbox", "xb01lers-ctf-2024-mixtape", "xgoogle-ctf-2025-multiarch-1", "xdef-con-quals-2025-totem1", "binaryshield", "rkr-simplevm-240", "xhitcon-ctf-2023-lessequalmore", "fl-catbert-ransomware", "xdicectf-2023-disc-rev", "xdicectf-2021-lost-in-your-eyes", "rmx-bash-vm", "rmx-elf-x86-vm", "fl-vv-max", "cartridge", "xdicectf-2026-locked-in", "pwnc-revhell"]

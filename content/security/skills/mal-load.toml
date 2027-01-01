@@ -1,0 +1,9 @@
+name = "Loaders and injection"
+kind = "main"
+topic = 8
+level = 6
+goal = "follow a payload into another process"
+intro = "A simple dropper comes first, then the classic ways into another process, then shellcode that finds Windows by itself. Long chains of loaders finish the skill."
+needs = ["mal-triage", "unpack"]
+learn = [["Covert Malware Launching, free chapter 12 of Practical Malware Analysis (PDF)", "https://nostarch.com/download/samples/practical-malware-analysis_ch12.pdf"], ["Ten process injection techniques (Elastic)", "https://www.elastic.co/blog/ten-process-injection-techniques-technical-survey-common-and-trending-process"], ["Shellcode Analysis, lecture notes, Portland State", "https://web.cecs.pdx.edu/~dmcgrath/courses/F26/malware/shellcode.html"], ["Windows and Linux APIs for reversers", "#apis"], ["Process Injection Techniques: Gotta Catch Them All (Black Hat 2019, slides)", "https://i.blackhat.com/USA-19/Thursday/us-19-Kotler-Process-Injection-Techniques-Gotta-Catch-Them-All.pdf"]]
+steps = ["m-pmat", "m-inject", "pmat-shellcode-analysis", "fl-binstall", "pk-pe-sieve-and-mal-unpack", "pma-19-shellcode-analysis", "rmx-pe-x86-runpe", "rpi-lab-7-covert-malware-launching", "rpi-project-2-runtime-process-manipulation", "fl-where-am-i", "m-dolls", "fl-spel", "g-aimbot", "fl-rabbit-hole", "pma-12-covert-malware-launching"]

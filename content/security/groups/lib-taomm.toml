@@ -1,0 +1,537 @@
+id = "lib-taomm"
+kind = "library"
+name = "The Art of Mac Malware, both volumes"
+summary = "Patrick Wardle's two free books, read online. Volume 1 is analysis and volume 2 is detection. Your MacBook is the lab."
+
+[[steps]]
+id = "mac-1-1-infection-vectors"
+title = "Mac malware 1.1 Infection vectors"
+new = "Learn how Mac malware arrives, and which ways in Apple has closed."
+topic = 8
+subtopic = "Mac malware"
+difficulty = 1
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "macho"
+format = "Document"
+kind = "Reading"
+links = [["Open", "https://taomm.org/vol1/read.html"]]
+tasks = ["List which of these Gatekeeper would stop today, and check one claim on your Mac with <code>spctl</code>."]
+done_when = "You can explain the main idea without the book open."
+tags = ["gatekeeper", "trojanized apps", "notarization"]
+related = ["pmat-challenge-1-sillyputty", "nox0"]
+
+[[steps]]
+id = "mac-1-2-persistence"
+title = "Mac malware 1.2 Persistence"
+new = "Learn every place where a program can start by itself on a Mac."
+topic = 8
+subtopic = "Mac malware"
+difficulty = 2
+priority = "must"
+relevance = "core"
+feel = "Easy"
+platform = "macho"
+format = "Document"
+kind = "Reading"
+links = [["Open", "https://taomm.org/vol1/read.html"]]
+tasks = ["List your own launch agents and daemons, and explain each one."]
+done_when = "You can explain the main idea without the book open."
+tags = ["launch agents", "login items", "dylib hijacking"]
+related = ["mac-2-5-persistence", "rpi-lab-5-malware-behavior"]
+reads = [["Beyond the good ol' LaunchAgents, introduction (Csaba Fitzl)", "https://theevilbit.github.io/beyond/beyond_intro"], ["How malware persists on macOS (SentinelOne)", "https://www.sentinelone.com/blog/how-malware-persists-on-macos/"]]
+
+[[steps]]
+id = "mac-1-3-capabilities"
+title = "Mac malware 1.3 Capabilities"
+new = "Learn what Mac malware does once it runs, from spying to stealing and wrecking."
+topic = 8
+subtopic = "Mac malware"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "macho"
+format = "Document"
+kind = "Reading"
+links = [["Open", "https://taomm.org/vol1/read.html"]]
+tasks = ["Match five capabilities to the system call or command behind each."]
+done_when = "You can explain the main idea without the book open."
+tags = ["adware", "credential theft", "process injection"]
+also = ["mal-triage"]
+related = ["rpi-lab-5-malware-behavior", "mac-2-12-mic-and-webcam-monitor"]
+
+[[steps]]
+id = "mac-1-4-nonbinary-analysis"
+title = "Mac malware 1.4 Nonbinary analysis"
+new = "Take apart scripts, disk images and installer packages."
+topic = 8
+subtopic = "Mac malware"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "macho"
+format = "Document"
+kind = "Reading"
+links = [["Open", "https://taomm.org/vol1/read.html"]]
+tasks = ["Unpack any vendor's <code>.pkg</code> with <code>pkgutil --expand</code> and read its install scripts."]
+done_when = "You can explain the main idea without the book open."
+tags = ["disk images", "installer packages", "applescript"]
+also = ["mal-script"]
+related = ["pmat-scripted-delivery"]
+
+[[steps]]
+id = "mac-1-5-binary-triage"
+title = "Mac malware 1.5 Binary triage"
+new = "Read signatures, strings and Objective-C classes before any code."
+topic = 8
+subtopic = "Mac malware"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "macho"
+format = "Mach-O"
+kind = "Reading"
+links = [["Open", "https://taomm.org/vol1/read.html"]]
+tasks = ["Do the same triage on <a ref=\"nox0\">nox0</a> and <a ref=\"xluma\">xluma</a>."]
+done_when = "You can explain the main idea without the book open."
+language = "Objective-C"
+tags = ["codesign", "class dump", "universal binaries"]
+also = ["formats", "mal-triage"]
+related = ["nox0", "pmat-basic-static-analysis", "rpi-lab-1-basic-analysis"]
+reads = [["6 Pro Tricks for Rapid macOS Malware Triage with Radare2 (SentinelLabs)", "https://labs.sentinelone.com/6-pro-tricks-for-rapid-macos-malware-triage-with-radare2"]]
+
+[[steps]]
+id = "mac-1-6-disassembly-and-decompilation"
+title = "Mac malware 1.6 Disassembly and decompilation"
+new = "Read Objective-C message calls in assembly."
+topic = 8
+subtopic = "Mac malware"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "macho"
+format = "Mach-O"
+kind = "Reading"
+links = [["Open", "https://taomm.org/vol1/read.html"]]
+tasks = ["Write a ten-line Objective-C program, and find its <code>objc_msgSend</code> calls in Ghidra."]
+done_when = "You can explain the main idea without the book open."
+language = "Objective-C"
+tags = ["objc msgsend", "selectors", "message calls"]
+also = ["asm-read", "tool-decomp"]
+needs = ["nox0"]
+related = ["xluma", "pma-20-c-analysis"]
+reads = [["Arm'd and Dangerous: arm64 malware on macOS (Patrick Wardle, paper)", "https://i.blackhat.com/USA21/Wednesday-Handouts/US-21-Wardle-Armd-and-Dangerous.pdf"]]
+
+[[steps]]
+id = "mac-1-7-dynamic-analysis-tools"
+title = "Mac malware 1.7 Dynamic analysis tools"
+new = "Watch processes, files and the network on a Mac."
+topic = 8
+subtopic = "Mac malware"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "macho"
+format = "Mach-O"
+kind = "Reading"
+links = [["Open", "https://taomm.org/vol1/read.html"]]
+tasks = ["Record everything <a ref=\"m-macsim\">m-macsim</a>'s stand-in, or any small installer, touches."]
+done_when = "You can explain the main idea without the book open."
+tags = ["process monitor", "file monitor", "network monitor"]
+also = ["tool-trace", "mal-triage"]
+related = ["pmat-basic-dynamic-analysis", "mac-2-1-examining-processes"]
+reads = [["How to Reverse Malware on macOS Without Getting Infected, part 3 (SentinelOne)", "https://www.sentinelone.com/blog/2019/04/17/how-to-reverse-malware-on-macos-without-getting-infected-part-3/"]]
+
+[[steps]]
+id = "mac-1-8-debugging"
+title = "Mac malware 1.8 Debugging"
+new = "Use LLDB on programs that don't want it."
+topic = 8
+subtopic = "Mac malware"
+difficulty = 3
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "macho"
+format = "Mach-O"
+kind = "Reading"
+links = [["Open", "https://taomm.org/vol1/read.html"]]
+tasks = ["Solve <a ref=\"crackmeapp\">crackmeapp</a> with LLDB alone."]
+done_when = "You can explain the main idea without the book open."
+language = "Objective-C"
+tags = ["lldb", "breakpoint commands", "register changes"]
+also = ["tool-debug"]
+needs = ["t-lldb"]
+related = ["crackmeapp", "mac-1-9-anti-analysis"]
+
+[[steps]]
+id = "mac-1-9-anti-analysis"
+title = "Mac malware 1.9 Anti-analysis"
+new = "Recognise string hiding, packing and debugger checks on a Mac."
+topic = 8
+subtopic = "Mac malware"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "macho"
+format = "Mach-O"
+kind = "Reading"
+links = [["Open", "https://taomm.org/vol1/read.html"]]
+tasks = ["Find the <code>ptrace</code> or <code>sysctl</code> check in a Mac crackme, and answer it."]
+done_when = "You can explain the main idea without the book open."
+language = "Objective-C"
+tags = ["ptrace deny attach", "sysctl", "string encryption"]
+also = ["antidebug", "unpack"]
+needs = ["mac-1-8-debugging"]
+related = ["rm-ptrace", "m-anti", "pmat-binary-patching-and-anti-analysis", "onion", "mac-1-8-debugging"]
+reads = [["Analyzing the Anti-Analysis Logic of an Adware Installer (Objective-See)", "https://objective-see.org/blog/blog_0x0C.html"], ["Defeating macOS Malware Anti-Analysis Tricks with Radare2 (SentinelLabs)", "https://www.sentinelone.com/labs/defeating-macos-malware-anti-analysis-tricks-with-radare2/"]]
+
+[[steps]]
+id = "mac-1-10-evilquest-infection-triage-and-deobfuscation"
+title = "Mac malware 1.10 EvilQuest: infection, triage and deobfuscation"
+new = "Follow a whole sample from file to readable strings."
+topic = 8
+subtopic = "Mac malware"
+difficulty = 4
+priority = "must"
+relevance = "core"
+feel = "Stretch"
+platform = "macho"
+format = "Mach-O"
+kind = "Reading"
+links = [["Open", "https://taomm.org/vol1/read.html"]]
+tasks = ["Write the string decoder from the chapter's description before you look at the author's."]
+done_when = "You can explain the main idea without the book open."
+language = "C"
+tags = ["evilquest", "string decryption", "trojanized installer"]
+also = ["cm-crypto", "mal-triage"]
+needs = ["mac-1-8-debugging"]
+related = ["pmat-challenge-2-sikomode", "xdownunderctf-2024-adorable-encrypted-animal"]
+reads = [["OSX.EvilQuest Uncovered, part 1 (Objective-See)", "https://objective-see.org/blog/blog_0x59.html"]]
+
+[[steps]]
+id = "mac-1-11-evilquest-persistence-and-core-functionality"
+title = "Mac malware 1.11 EvilQuest: persistence and core functionality"
+new = "Finish the EvilQuest sample, from how it stays installed to what it steals, and write it up."
+topic = 8
+subtopic = "Mac malware"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "macho"
+format = "Mach-O"
+kind = "Reading"
+links = [["Open", "https://taomm.org/vol1/read.html"]]
+tasks = ["Turn your notes into a one-page report, using <a ref=\"m-report\">m-report</a>."]
+done_when = "You can explain the main idea without the book open."
+language = "C"
+tags = ["evilquest", "file infection", "analysis report"]
+also = ["mal-ransom", "mal-c2"]
+needs = ["mac-1-10-evilquest-infection-triage-and-deobfuscation"]
+related = ["pmat-boss-fight-wannacry", "m-report"]
+reads = [["OSX.EvilQuest, part 2 (Objective-See)", "https://objective-see.org/blog/blog_0x60.html"], ["Breaking EvilQuest: its file encryption (SentinelLabs)", "https://www.sentinelone.com/labs/breaking-evilquest-reversing-a-custom-macos-ransomware-file-encryption-routine/"]]
+
+[[steps]]
+id = "mac-2-1-examining-processes"
+title = "Mac malware 2.1 Examining processes"
+new = "List processes with their paths, parents and signatures."
+topic = 8
+subtopic = "Writing Mac detection tools"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "macho"
+format = "Mach-O"
+kind = "Reading"
+links = [["Open", "https://taomm.org/vol2/read.html"]]
+tasks = ["Write the process lister, and compare its output with <code>ps</code>."]
+done_when = "You can explain the main idea without the book open."
+language = "Objective-C"
+tags = ["process enumeration", "audit tokens", "parent processes"]
+also = ["mal-detect"]
+related = ["mac-1-7-dynamic-analysis-tools"]
+
+[[steps]]
+id = "mac-2-2-parsing-binaries"
+title = "Mac malware 2.2 Parsing binaries"
+new = "Write a parser that reads Mach-O headers and spots packed files."
+topic = 8
+subtopic = "Writing Mac detection tools"
+difficulty = 3
+priority = "must"
+relevance = "core"
+feel = "Steady"
+platform = "macho"
+format = "Mach-O"
+kind = "Reading"
+links = [["Open", "https://taomm.org/vol2/read.html"]]
+tasks = ["Extend your parser from <a ref=\"#formats\">#lesson-formats</a> to Mach-O, and run it on a universal file."]
+done_when = "You can explain the main idea without the book open."
+language = "Objective-C"
+tags = ["mach o headers", "load commands", "entropy"]
+also = ["formats", "mal-detect"]
+related = ["t-pe", "upx"]
+
+[[steps]]
+id = "mac-2-3-code-signing"
+title = "Mac malware 2.3 Code signing"
+new = "Ask the system in code who signed a file and whether the signature still holds."
+topic = 8
+subtopic = "Writing Mac detection tools"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "macho"
+format = "Mach-O"
+kind = "Reading"
+links = [["Open", "https://taomm.org/vol2/read.html"]]
+tasks = ["Check every program in your Applications folder and list the odd ones out."]
+done_when = "You can explain the main idea without the book open."
+language = "Objective-C"
+tags = ["code signature api", "notarization", "entitlements"]
+also = ["mal-detect"]
+related = ["swiftmac"]
+
+[[steps]]
+id = "mac-2-4-network-state-and-statistics"
+title = "Mac malware 2.4 Network state and statistics"
+new = "Tie each open connection on a Mac to the program that owns it."
+topic = 8
+subtopic = "Writing Mac detection tools"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "macho"
+format = "Mach-O"
+kind = "Reading"
+links = [["Open", "https://taomm.org/vol2/read.html"]]
+tasks = ["Compare your tool's output with <code>lsof -i</code>."]
+done_when = "You can explain the main idea without the book open."
+language = "Objective-C"
+tags = ["open sockets", "network statistics", "process mapping"]
+also = ["net-read", "mal-detect"]
+related = ["n-wireshark", "xnu"]
+
+[[steps]]
+id = "mac-2-5-persistence"
+title = "Mac malware 2.5 Persistence"
+new = "List everything that starts by itself, with a tool you write."
+topic = 8
+subtopic = "Writing Mac detection tools"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "macho"
+format = "Mach-O"
+kind = "Reading"
+links = [["Open", "https://taomm.org/vol2/read.html"]]
+tasks = ["Compare your list with the one from volume 1, chapter 2."]
+done_when = "You can explain the main idea without the book open."
+language = "Objective-C"
+tags = ["background task database", "launch items", "enumeration"]
+also = ["mal-detect"]
+needs = ["mac-1-2-persistence"]
+related = ["mac-2-10-persistence-enumerator", "hideseek", "mac-1-2-persistence"]
+
+[[steps]]
+id = "mac-2-6-log-monitoring"
+title = "Mac malware 2.6 Log monitoring"
+new = "Follow the system's own log for one behaviour."
+topic = 8
+subtopic = "Writing Mac detection tools"
+difficulty = 3
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "macho"
+format = "Mach-O"
+kind = "Reading"
+links = [["Open", "https://taomm.org/vol2/read.html"]]
+tasks = ["Write a filter that shows only logins."]
+done_when = "You can explain the main idea without the book open."
+language = "Objective-C"
+tags = ["unified log", "predicates", "login events"]
+also = ["mal-detect"]
+related = ["xla-ctf-2025-insecure-submission"]
+
+[[steps]]
+id = "mac-2-7-network-monitoring"
+title = "Mac malware 2.7 Network monitoring"
+new = "See connections as they are made, and decide which ones may leave."
+topic = 8
+subtopic = "Writing Mac detection tools"
+difficulty = 4
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "macho"
+format = "Mach-O"
+kind = "Reading"
+links = [["Open", "https://taomm.org/vol2/read.html"]]
+tasks = ["Build the sample project, and block one test address."]
+done_when = "You can explain the main idea without the book open."
+language = "Objective-C"
+tags = ["network extension", "content filter", "dns proxy"]
+also = ["net-read", "mal-detect"]
+related = ["mac-2-13-dns-monitor"]
+
+[[steps]]
+id = "mac-2-8-endpoint-security"
+title = "Mac malware 2.8 Endpoint Security"
+new = "Receive an event for every new process and file."
+topic = 8
+subtopic = "Writing Mac detection tools"
+difficulty = 4
+priority = "must"
+relevance = "core"
+feel = "Stretch"
+platform = "macho"
+format = "Mach-O"
+kind = "Reading"
+links = [["Open", "https://taomm.org/vol2/read.html"]]
+tasks = ["Print each new process with its arguments for five minutes of normal use."]
+done_when = "You can explain the main idea without the book open."
+language = "Objective-C"
+tags = ["endpoint security framework", "process events", "entitlements"]
+also = ["mal-detect", "tool-trace"]
+related = ["g-obcb", "mac-2-9-muting-and-authorization-events", "mac-2-11-persistence-monitor"]
+reads = [["Writing a Process Monitor with Apple's Endpoint Security (Objective-See)", "https://objective-see.org/blog/blog_0x47.html"], ["Endpoint Security (Apple developer documentation)", "https://developer.apple.com/documentation/endpointsecurity.md"]]
+
+[[steps]]
+id = "mac-2-9-muting-and-authorization-events"
+title = "Mac malware 2.9 Muting and authorization events"
+new = "Say yes or no to an event without slowing the computer."
+topic = 8
+subtopic = "Writing Mac detection tools"
+difficulty = 4
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "macho"
+format = "Mach-O"
+kind = "Reading"
+links = [["Open", "https://taomm.org/vol2/read.html"]]
+tasks = ["Measure how many events you drop by muting two noisy paths."]
+done_when = "You can explain the main idea without the book open."
+language = "Objective-C"
+tags = ["authorization events", "event muting", "deadlines"]
+also = ["mal-detect"]
+related = ["mac-2-8-endpoint-security"]
+
+[[steps]]
+id = "mac-2-10-persistence-enumerator"
+title = "Mac malware 2.10 Persistence enumerator"
+new = "Build a complete scanner for everything that installs itself on a Mac."
+topic = 8
+subtopic = "Writing Mac detection tools"
+difficulty = 4
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "macho"
+format = "Mach-O"
+kind = "Reading"
+links = [["Open", "https://taomm.org/vol2/read.html"]]
+tasks = ["Test it against <a ref=\"m-macsim\">m-macsim</a>'s stand-in."]
+done_when = "You can explain the main idea without the book open."
+language = "Objective-C"
+tags = ["knockknock", "plugin design", "login items"]
+also = ["mal-detect"]
+related = ["mac-2-5-persistence"]
+
+[[steps]]
+id = "mac-2-11-persistence-monitor"
+title = "Mac malware 2.11 Persistence monitor"
+new = "Get a warning when something installs itself."
+topic = 8
+subtopic = "Writing Mac detection tools"
+difficulty = 4
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "macho"
+format = "Mach-O"
+kind = "Reading"
+links = [["Open", "https://taomm.org/vol2/read.html"]]
+tasks = ["Install a harmless launch agent of your own, and check that you were warned."]
+done_when = "You can explain the main idea without the book open."
+language = "Objective-C"
+tags = ["blockblock", "file events", "user alerts"]
+also = ["mal-detect"]
+related = ["mac-2-8-endpoint-security"]
+
+[[steps]]
+id = "mac-2-12-mic-and-webcam-monitor"
+title = "Mac malware 2.12 Mic and webcam monitor"
+new = "Notice when a program starts to use your microphone or camera."
+topic = 8
+subtopic = "Writing Mac detection tools"
+difficulty = 4
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "macho"
+format = "Mach-O"
+kind = "Reading"
+links = [["Open", "https://taomm.org/vol2/read.html"]]
+tasks = ["Test it with a normal video call."]
+done_when = "You can explain the main idea without the book open."
+language = "Objective-C"
+tags = ["oversight", "core audio", "camera events"]
+also = ["mal-detect"]
+related = ["mac-1-3-capabilities"]
+
+[[steps]]
+id = "mac-2-13-dns-monitor"
+title = "Mac malware 2.13 DNS monitor"
+new = "See which names each program looks up."
+topic = 8
+subtopic = "Writing Mac detection tools"
+difficulty = 4
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "macho"
+format = "Mach-O"
+kind = "Reading"
+links = [["Open", "https://taomm.org/vol2/read.html"]]
+tasks = ["Run it beside <a ref=\"n-wireshark\">n-wireshark</a> and compare."]
+done_when = "You can explain the main idea without the book open."
+language = "Objective-C"
+tags = ["dnsmonitor", "dns proxy", "packet parsing"]
+also = ["net-read", "mal-detect"]
+related = ["n-wireshark", "mac-2-7-network-monitoring"]
+
+[[steps]]
+id = "mac-2-14-case-studies"
+title = "Mac malware 2.14 Case studies"
+new = "Test your tools against the behaviour of real attacks."
+topic = 8
+subtopic = "Writing Mac detection tools"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "macho"
+format = "Mach-O"
+kind = "Reading"
+links = [["Open", "https://taomm.org/vol2/read.html"]]
+tasks = ["For each case, say which of your tools would have fired first."]
+done_when = "You can explain the main idea without the book open."
+tags = ["attack case studies", "detection heuristics", "supply chain"]
+also = ["mal-detect"]
+needs = ["mac-2-8-endpoint-security"]
+related = ["m-macsim", "pmat-course-final"]
+reads = [["The Mac Malware of 2025 (Objective-See)", "https://objective-see.org/blog/blog_0x84.html"]]

@@ -1,0 +1,6 @@
+title = "In order"
+
+[[stages]]
+title = "The eight sets"
+text = "In order. Keep your code, because later sets reuse earlier functions."
+items = ["pals-set-1-basics", "pals-set-2-block-crypto", "pals-set-3-block-and-stream-crypto", "pals-set-4-stream-crypto-and-randomness", "pals-set-5-diffie-hellman-and-friends", "pals-set-6-rsa-and-dsa", "pals-set-7-hashes", "pals-set-8-abstract-algebra"]

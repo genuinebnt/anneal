@@ -1,0 +1,9 @@
+name = "Hard virtual machines"
+kind = "main"
+topic = 4
+level = 8
+goal = "lift and simplify a protected machine"
+intro = "It starts with a machine whose registers and bytecode are encrypted, then lifts programs protected by a research obfuscator, and ends with machines nested in other machines or in the system itself."
+needs = ["vm-simple", "obf-maths"]
+learn = [["Virtual machines inside programs", "#machines"], ["Tickling VMProtect with LLVM, part 1 (secret.club)", "https://secret.club/2021/09/08/vmprotect-llvm-lifting-1.html"], ["Unpacking Virtualization Obfuscators, Rolf Rolles (WOOT 2009, paper)", "https://static.usenix.org/events/woot09/tech/full_papers/rolles.pdf"], ["Striga: Lifting x86 to LLVM IR with Python (secret.club, 2026)", "https://secret.club/2026/05/21/striga.html"], ["VMProtect and Themida in malware analysis", "https://any.run/cybersecurity-blog/vmprotect-themida-malware-analysis/"], ["Tigress_protection (reference solution)", "https://github.com/JonathanSalwan/Tigress_protection"]]
+steps = ["xcrackmes-one-ctf-2026-flipvm", "lockmaster", "cm-tigress", "fl-suspicious-floppy-disk", "xdicectf-2022-breach", "xsekaictf-2024-secure-computing", "xgoogle-ctf-2017-finals-vectoring", "pk-unpacking-vmprotect", "pk-crackmes-one-packer-tag", "pk-vmpeel", "df-vmprotect-devirtualization-samples"]

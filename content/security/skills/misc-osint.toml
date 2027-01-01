@@ -1,0 +1,8 @@
+name = "Open-source research"
+kind = "side"
+topic = 11
+level = 1
+goal = "find a fact from public traces"
+intro = "Starts with one photo or one profile, then places with few clues, then trails that cross several sites. Look only at what is public and never contact anyone."
+learn = [["A Beginner's Guide to Geolocating Videos (Bellingcat)", "https://bellingcat.com/resources/how-tos/2014/07/09/a-beginners-guide-to-geolocation"], ["A Beginner's Guide to Social Media Verification (Bellingcat)", "https://bellingcat.com/resources/2021/11/01/a-beginners-guide-to-social-media-verification/"], ["Geolocation (Exposing the Invisible: The Kit)", "https://kit.exposingtheinvisible.org/en/geolocation.html"], ["Online Investigation Toolkit (Bellingcat)", "https://bellingcat.gitbook.io/toolkit"]]
+steps = ["xla-ctf-2023-cats", "xla-ctf-2023-hike-to-where", "xuiuctf-2025-mr-blue-sky", "xuiuctf-2022-critic-1", "xuiuctf-2022-critic-2", "xuiuctf-2022-critic-3", "xuiuctf-2022-critic-4", "xutctf-2024-osint-1", "xla-ctf-2023-discord-leak", "xla-ctf-2024-discord-events", "xdownunderctf-2025-our-lonely-dog", "xdownunderctf-2024-sounds-nice", "xla-ctf-2025-danger-searching", "xla-ctf-2026-cat-bomb", "xuiuctf-2025-park", "xuiuctf-2025-cherry-blossom", "xuiuctf-2025-bad-blood", "xuiuctf-2025-age-of-aquarius", "xla-ctf-2024-closed", "xutctf-2024-osint-2", "xutctf-2024-osint-3", "xuiuctf-2022-critic-5", "xuiuctf-2022-critic-6", "xb01lers-ctf-2024-b02lers", "xb01lers-ctf-2025-b03lers"]

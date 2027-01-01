@@ -1,0 +1,8 @@
+name = "Encodings, XOR and old ciphers"
+kind = "main"
+topic = 5
+level = 2
+goal = "break the easy ones on sight"
+intro = "Start with XOR and encodings, then break letter ciphers by counting. The end of the section lets a program do the guessing, up to an Enigma."
+learn = [["CryptoHack: General", "https://cryptohack.org/challenges/general/"], ["Christof Paar, lecture 1: Introduction to cryptography", "https://www.youtube.com/watch?v=2aHkqB2-46k"], ["Christof Paar, lecture 2: Modular arithmetic and historical ciphers", "https://www.youtube.com/watch?v=W1SY6qKZrUk"], ["Vigenère and Kasiski, chapter 5 (Bartosz Naskręcki)", "https://bnaskrecki.faculty.wmi.amu.edu.pl/crypto/book/part2_classical_polyalphabetic/ch05_vigenere_kasiski.html"], ["Ciphers lesson", "#ciphers"]]
+steps = ["ch-xor", "pc-dealing-with-data-19-challenges", "xla-ctf-2023-one-more-time-pad", "k-start", "otw-krypton-every-level", "xla-ctf-2026-endians", "xutctf-2024-long-caesar", "xla-ctf-2023-rolling-in-the-mud", "xla-ctf-2023-greek-cipher", "xla-ctf-2024-selamat-pagi", "xla-ctf-2025-extended", "xuiuctf-2024-marked", "pals-set-1-basics", "xcsaw-quals-2024-hexhex", "xdownunderctf-2024-shufflebox", "xla-ctf-2023-hill-easy", "xla-ctf-2024-valentines-day", "xcsaw-quals-2023-br3akth3vau1t", "xla-ctf-2026-not-so-lazy-trigrams", "xla-ctf-2025-too-loud-to-yap", "xdownunderctf-2025-yodawg", "htb-crypto-nine-tasks", "rz-crypto-1-to-4-points", "xdownunderctf-2025-hungry-hungry-caterpillar", "xla-ctf-2023-hill-hard", "xla-ctf-2026-lazy-bigrams", "xdownunderctf-2024-three-line-crypto", "ee-screaming-jesus", "xgoogle-ctf-2024-otp", "xgoogle-ctf-2024-x86perm", "xb01lers-ctf-2025-7note-kalimba", "xgoogle-ctf-2022-enigma", "kr-pals", "chk-encoding", "chk-xor"]

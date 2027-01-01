@@ -1,0 +1,27 @@
+title = "In order"
+note = "Points in brackets. The site doesn't print topic names beside its tasks, so the grouping is ours."
+
+[[stages]]
+title = "1. Reversing"
+text = "From reading assembly to keygens on strange processors."
+items = ["rz-reversing-2-to-3-points", "rz-reversing-4-to-5-points", "rz-reversing-6-to-8-points", "rz-reversing-9-points-and-up"]
+
+[[stages]]
+title = "2. Exploitation and shellcode"
+text = "Seven shellcode levels in a row are the best part of this site."
+items = ["rz-shellcode-levels-1-to-7", "rz-linux-exploitation-ladder", "rz-services-to-exploit", "rz-escape-the-jail"]
+
+[[stages]]
+title = "3. Malware and forensics"
+text = "Captures, documents and one disk-wrecking program."
+items = ["rz-traffic-captures", "rz-infected-documents-and-hosts"]
+
+[[stages]]
+title = "4. Code, crypto and scripts"
+text = "Fast, small, and good between two long steps."
+items = ["rz-javascript", "rz-programming-against-the-clock", "rz-crypto-1-to-4-points", "rz-crypto-5-points-and-up"]
+
+[[stages]]
+title = "5. Servers and the web"
+text = "Administration first, then attacks."
+items = ["rz-sysadmin-linux-parts-1-to-8", "rz-sql-injection-and-logins", "rz-web-1-to-2-points", "rz-web-3-to-5-points", "rz-web-6-points-and-up", "rz-everything-else"]

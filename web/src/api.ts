@@ -1123,14 +1123,17 @@ export type SecGroupKind = "level" | "track" | "library" | "contest";
 export interface SecStep {
     id: string; title: string; new: string; topic: number; subtopic: string; difficulty: number; estimated: boolean; priority: SecPriority;
     relevance: "core" | "support" | "separate" | null; platform: string; format: string | null; kind: string; own: boolean; lessons: string[];
+    language: string | null; repeats: string | null;
 }
-export interface SecGroup { id: string; kind: SecGroupKind; number: number | null; name: string; summary: string; read: string; extra: string; steps: SecStep[] }
+export interface SecGroup { id: string; kind: SecGroupKind; number: number | null; name: string; summary: string; read: string; extra: string; path: string[]; steps: SecStep[] }
+/** One thing to be good at, with its exercises from the easiest up. */
+export interface SecSkill { id: string; name: string; kind: "main" | "side" | "list"; topic: number; level: number; goal: string; intro: string; needs: string[]; learn: [string, string][]; steps: string[] }
 export interface SecLessonRow { id: string; title: string; summary: string; topic: string; minutes: number; next: string[] }
 export interface SecLesson extends Omit<SecLessonRow, "minutes"> { html: string }
 export interface SecRoute { title: string; summary: string; note: string | null; stages: { title: string; text: string; items: string[]; links: [string, string][] }[] }
 export interface SecCheck { before: number; name: string; test: string; redo: string; back: string; steps: string[] }
 export interface SecOverview {
-    topics: string[]; groups: SecGroup[]; lessons: SecLessonRow[]; routes: Record<string, SecRoute>;
+    topics: string[]; groups: SecGroup[]; skills: SecSkill[]; lessons: SecLessonRow[]; routes: Record<string, SecRoute>;
     path: { checks: SecCheck[]; levels: { number: number; skip: string; opens: string[] }[] };
     progress: { solved: Record<string, string>; read: string[]; passed: number[] };
 }
@@ -1138,6 +1141,8 @@ export interface SecOverview {
 export interface SecStepFull extends SecStep {
     links: [string, string][]; password: string | null; tasks: string[]; done_when: string | null; hint: string | null; alternative: string | null;
     gap: string | null; rest: string[]; lectures: [string, string, string][];
+    /** `tags` and `writeups` give the answer away. */
+    tags: string[]; also: string[]; needs: string[]; related: string[]; server: boolean; reads: [string, string][]; writeups: [string, string][];
 }
 export interface SecStepState { solved_at: string | null; tasks: boolean[]; note: string }
 /** The compiler bench: recorded builds, the compilers Compiler Explorer has, and whether this server may ask it for a build. */

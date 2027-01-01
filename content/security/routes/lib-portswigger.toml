@@ -1,0 +1,17 @@
+title = "In order"
+note = "The site builds its lab list in the browser, so the names come from players' lists. They match the counts those players give, 274 labs in all, except for the MCP topic, whose labs we couldn't read."
+
+[[stages]]
+title = "1. Server side"
+text = "The server trusts something it shouldn't. Start here."
+items = ["ps-sql-injection", "ps-authentication", "ps-path-traversal", "ps-os-command-injection", "ps-business-logic", "ps-information-disclosure", "ps-access-control", "ps-file-upload", "ps-race-conditions", "ps-server-side-request-forgery", "ps-xxe-injection", "ps-nosql-injection", "ps-api-testing", "ps-web-cache-deception"]
+
+[[stages]]
+title = "2. Client side"
+text = "The attack runs in somebody else's browser."
+items = ["ps-cross-site-scripting-apprentice", "ps-cross-site-scripting-practitioner", "ps-cross-site-scripting-expert", "ps-csrf", "ps-cors", "ps-clickjacking", "ps-dom-based-flaws", "ps-websockets"]
+
+[[stages]]
+title = "3. Advanced"
+text = "Deeper machinery: parsers, caches, tokens and proxies that disagree."
+items = ["ps-insecure-deserialization", "ps-web-llm-attacks", "ps-mcp-server-vulnerabilities", "ps-graphql", "ps-server-side-template-injection", "ps-web-cache-poisoning", "ps-http-host-header", "ps-request-smuggling-basics", "ps-request-smuggling-advanced", "ps-oauth", "ps-jwt", "ps-prototype-pollution", "ps-essential-skills"]

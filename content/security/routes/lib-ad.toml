@@ -1,0 +1,7 @@
+title = "In order"
+note = "The GOAD project (Orange Cyberdefense) is self-hosted; the machine counts and links come from its own README, read 2027-01-01. Not built or run here."
+
+[[stages]]
+title = "Active Directory"
+text = "Most company networks run on it, and most company break-ins go through it. Build the lab on your own PC, on a network with no way out."
+items = ["ad-goad-minilab", "ad-goad-light", "ad-goad"]

@@ -1,0 +1,9 @@
+name = "Solvers and symbolic execution"
+kind = "main"
+topic = 1
+level = 4
+goal = "hand the maths to Z3 or angr"
+intro = "Starts with a few equations in Z3, then checks copied out of a program, then tools that solve hundreds of programs without you."
+needs = ["tool-script"]
+learn = [["Programming Z3 (Stanford)", "https://theory.stanford.edu/~nikolaj/programmingz3.html"], ["SAT/SMT by Example (Dennis Yurichev)", "https://smt.st/"], ["Intro to Binary Analysis with Z3 and angr (WithSecure Labs)", "https://labs.withsecure.com/archive/intro-to-binary-analysis-with-z3-and-angr"], ["SoK: (State of) The Art of War, the angr paper (IEEE S&P 2016)", "https://sites.cs.ucsb.edu/%7Evigna/publications/2016_SP_angrSoK.pdf"]]
+steps = ["t-solve", "xla-ctf-2023-universal", "threeboxes", "crackmeapp", "rmx-elf-x64-crackme-automating", "fl-magic", "fl-ntfsm", "rmx-pe-x86-autope", "rmx-elf-x64-anti-debug-and-equations"]

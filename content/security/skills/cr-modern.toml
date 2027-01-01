@@ -1,0 +1,9 @@
+name = "Post-quantum and exotic maths"
+kind = "main"
+topic = 5
+level = 8
+goal = "attack schemes from recent papers"
+intro = "Post-quantum families one at a time: lattice signatures, isogenies, multivariate and code-based schemes, plus key exchange in unusual groups. Most of it is research level."
+needs = ["cr-lattice"]
+learn = [["CryptoHack: Isogenies", "https://cryptohack.org/challenges/isogenies/"], ["Supersingular isogeny key exchange for beginners (Craig Costello)", "https://eprint.iacr.org/2019/1321"], ["An efficient key recovery attack on SIDH (Castryck, Decru)", "https://eprint.iacr.org/2022/975"], ["CSIDH: An Efficient Post-Quantum Commutative Group Action (paper)", "https://eprint.iacr.org/2018/383"], ["Oil and Vinegar: Modern Parameters and Implementations (paper)", "https://eprint.iacr.org/2023/059"], ["Group theory in cryptography (survey)", "https://arxiv.org/pdf/0906.5545"]]
+steps = ["xsekaictf-2024-hayabusa", "xdicectf-2026-plane-or-exchange", "chk-isogeny-starter", "xdownunderctf-2024-kyber-decryption-oracle", "xgoogle-ctf-2017-rubik", "xdicectf-2025-fairy-ring", "xdicectf-2021-signature-sheep-scheming-signature-schemes", "chk-road-to-sidh", "xsekaictf-2024-master-spark", "xdicectf-2022-psych", "chk-road-to-csidh", "xdicectf-2023-seaside", "chk-falcon", "xgoogle-ctf-2024-mceliece", "xdownunderctf-2024-aes", "chk-isogeny-challenges", "xdicectf-2023-vinaigrette", "xdicectf-2024-pee-side", "xsekaictf-2024-sqrt163", "xsekaictf-2025-alter-ego", "xhitcon-ctf-2024-matprod", "xsekaictf-2025-unfairy-ring", "xsekaictf-2025-unfairy-ring-plusplus", "xdicectf-2022-shibari"]

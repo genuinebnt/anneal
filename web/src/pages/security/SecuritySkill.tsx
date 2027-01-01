@@ -1,0 +1,106 @@
+// One skill: what it is good for, what to read first, and its exercises from the easiest up.
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
+import { useState } from "react";
+import { Back, Byte, Page, Pager, Progress, ReadTick, SkillLinks, StepLink, StepRow, Waiting } from "../../security/bits";
+import { useSecurity } from "../../security/data";
+import { Txt } from "../../security/html";
+import { Chevron, Out, TickMark } from "../../security/icons";
+import { done, host, mastered, nextOf, tone, type Model, type Skill, type Step } from "../../security/model";
+import { TrailContext } from "../../security/trail";
+
+export function SecuritySkill({ id }: { id: string }) {
+    const { model: m, failed, retry } = useSecurity();
+    const k = m?.skill.get(id);
+    return (
+        <Page title={k?.name}>
+            {!m ? <Waiting failed={failed} retry={retry} /> : k ? <One m={m} k={k} /> : <div className="hx-empty"><p>There is no skill called {id}.</p><Link className="hx-btn" to="/security/skills">See all skills</Link></div>}
+        </Page>
+    );
+}
+
+type Show = "must" | "most" | "all";
+
+function One({ m, k }: { m: Model; k: Skill }) {
+    const { show: asked } = useSearch({ strict: false }) as { show?: "must" | "all" };
+    const navigate = useNavigate();
+    const list = k.kind === "list";
+    const once = k.steps.filter((s) => !s.repeats);
+    const again = k.steps.filter((s) => s.repeats);
+    const sets: [Show, string, Step[]][] = [
+        ["must", "Must learn", once.filter((s) => s.priority === "must")],
+        ["most", "Practice too", once.filter((s) => s.priority !== "optional")],
+        ["all", "Everything", once],
+    ];
+    // a choice that would show nothing new isn't offered
+    const offered = sets.filter(([, , l], i) => l.length && l.length !== sets[i + 1]?.[2].length);
+    const shown = offered.find(([id]) => id === asked) ?? offered.find(([id]) => id === "most") ?? offered.at(-1)!;
+    // a collection is a list of sites, all of them worth seeing
+    const [, , rows] = list && !asked ? offered.at(-1)! : shown;
+    const chosen = list && !asked ? offered.at(-1)![0] : shown[0];
+    const next = nextOf(m, k);
+    const near = m.skills.filter((x) => x.topic === k.topic);
+    const at = near.indexOf(k);
+    const turn = (x: Skill | undefined) => x && { title: x.name, link: (c: React.ReactNode, cls?: string) => <Link className={cls} to="/security/skills/$id" params={{ id: x.id }}>{c}</Link> };
+    const [more, setMore] = useState(false);
+    return (
+        <TrailContext value={{ to: `/security/skills/${k.id}${asked ? `?show=${asked}` : ""}`, label: k.name, within: " in this skill", ids: [...rows, ...(more ? again : [])].map((s) => s.id) }}>
+            <div className="hx-top" style={tone(k.topic)}>
+                <p className="hx-bks"><Back to="/security/skills">All skills</Back><Link className="hx-back" to="/security/skills" search={{ topic: k.topic }}>{m.topics[k.topic]}</Link></p>
+                <h1 className="hx-h1 sm">{k.name}</h1>
+                <p className="hx-sub">{list ? k.intro || "A collection: whole sites and contests, each in its own order." : <>Learn to {k.goal}. {k.intro}</>}</p>
+                <div className="hx-two">
+                    <div>
+                        {k.learn.length > 0 && (
+                            <section className="hx-lrn">
+                                <h2 className="hx-h2">Read first</h2>
+                                <ul>{k.learn.map(([label, to]) => <Learn key={to} m={m} label={label} to={to} />)}</ul>
+                            </section>
+                        )}
+                        <div className="hx-exh">
+                            <h2 className="hx-h2">{list ? "Sites and sets" : "Exercises"}<small>{list ? `${once.length}` : "from the easiest up"}</small></h2>
+                            {offered.length > 1 && (
+                                <div className="hx-segm" role="group" aria-label="Show">
+                                    {offered.map(([id, name, l]) => <button key={id} type="button" aria-pressed={chosen === id} onClick={() => void navigate({ to: "/security/skills/$id", params: { id: k.id }, search: id === "most" ? {} : { show: id }, replace: true, resetScroll: false })}>{name} <small>{l.length}</small></button>)}
+                                </div>
+                            )}
+                        </div>
+                        <ol className="hx-steps">{rows.map((s) => <StepRow key={s.id} m={m} s={s} where={!s.own} bare />)}</ol>
+                        {again.length > 0 && (
+                            <details className="hx-hint" open={more} onToggle={(e) => setMore(e.currentTarget.open)}>
+                                <summary>{again.length === 1 ? "One more is a repeat" : `${again.length} more are repeats`} of a task you meet elsewhere<Chevron /></summary>
+                                <ol className="hx-steps" style={{ padding: "0 16px 10px" }}>{again.map((s) => <StepRow key={s.id} m={m} s={s} where={!s.own} bare />)}</ol>
+                            </details>
+                        )}
+                    </div>
+                    <aside className="hx-rail hx-ks">
+                        <section>
+                            <h2>{!next ? "All solved" : done(m, k.steps) ? "Carry on" : "Start here"}</h2>
+                            {next && (
+                                <StepLink id={next.id} within=".hx-go" className="hx-go" style={tone(next.topic)}>
+                                    <Byte m={m} s={next} />
+                                    <span><strong>{next.title}</strong><small><Txt>{next.new}</Txt></small></span>
+                                </StepLink>
+                            )}
+                            <Progress m={m} steps={k.steps} more=" solved" />
+                        </section>
+                        {k.needs.length > 0 && <section><h2>Learn these first</h2><Names m={m} ids={k.needs} /></section>}
+                        {k.opens.length > 0 && <section><h2>Opens the way to</h2><p><SkillLinks m={m} ids={k.opens} /></p></section>}
+                        {!list && <section><h2>On the path</h2><p>{k.kind === "side" ? "A side skill: useful in contests, and not needed on the path." : <>Starts at <Link className="hx-x" to="/security/path" search={{ level: k.level }}>level {k.level}</Link>.</>}</p></section>}
+                    </aside>
+                </div>
+                <Pager prev={turn(near[at - 1])} next={turn(near[at + 1])} within={` in ${m.topics[k.topic]!.toLowerCase()}`} />
+            </div>
+        </TrailContext>
+    );
+}
+
+const Names = ({ m, ids }: { m: Model; ids: string[] }) => (
+    <ul className="hx-nms">{ids.map((id) => <li key={id} className={mastered(m, m.skill.get(id)!) ? "ok" : undefined}>{mastered(m, m.skill.get(id)!) ? <TickMark /> : <i />}<SkillLinks m={m} ids={[id]} /></li>)}</ul>
+);
+
+/** One of our lessons with its tick, or a page elsewhere. */
+function Learn({ m, label, to }: { m: Model; label: string; to: string }) {
+    const l = to[0] === "#" ? m.lesson.get(to.slice(1)) : undefined;
+    if (l) return <li><ReadTick m={m} l={l} /><Link to="/security/lessons/$id" params={{ id: l.id }}><strong>{l.title}</strong><small>Lesson here, {l.minutes} min</small></Link></li>;
+    return <li><Out /><a href={to} target="_blank" rel="noopener"><strong>{label}</strong><small>{host(to)}</small></a></li>;
+}

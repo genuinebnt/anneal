@@ -1,0 +1,9 @@
+name = "Windows kernel exploitation"
+kind = "main"
+topic = 7
+level = 7
+goal = "do the same on Windows"
+intro = "Begins with drivers built for practice, then contest tasks."
+needs = ["kern-base", "pwn-win"]
+learn = [["The kernel boundary and Windows drivers", "#kernel"], ["Windows and Linux APIs for reversers", "#apis"], ["HackSys Extreme Vulnerable Driver white paper (Black Hat Asia 2016)", "https://www.blackhat.com/docs/asia-16/materials/arsenal/asia-16-Ansari-HackSys-Extreme-Vulnerable-Driver-wp.pdf"], ["Pool overflow exploitation since Windows 10 19H1 (Bayet and Fariello, SSTIC 2020)", "https://www.sstic.org/media/SSTIC2020/SSTIC-actes/pool_overflow_exploitation_since_windows_10_19h1/SSTIC2020-Article-pool_overflow_exploitation_since_windows_10_19h1-bayet_fariello.pdf"], ["x86-64 OS Internals (OpenSecurityTraining2, listed on Class Central)", "https://classcentral.com/course/independent-architecture-2001-x86-64-os-internals-66465"], ["Debuggers 1011: Introductory WinDbg (OpenSecurityTraining2, listed on Class Central)", "https://classcentral.com/course/independent-debuggers-1011-introductory-windbg-66467"], ["Living in the age of VBS, HVCI and kernel CFG (Connor McGarr)", "https://connormcgarr.github.io/hvci"], ["Exploring vulnerable Windows drivers (Cisco Talos)", "https://blog.talosintelligence.com/exploring-vulnerable-windows-drivers/"]]
+steps = ["hevd", "rmx-winkern-x64-advanced-stack-buffer-overflow-rop", "xhitcon-ctf-2023-crazyarcade", "xsekaictf-2024-process-flipper", "rmx-winkern-x64-use-after-free"]

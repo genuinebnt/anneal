@@ -1,0 +1,9 @@
+name = "Active Directory"
+kind = "main"
+topic = 10
+level = 5
+goal = "build a small Windows network, see how one weak account opens all of it, and close the holes"
+intro = "Starts with two machines you set up yourself, then a small company network with two linked domains, then the full lab."
+needs = ["net-read"]
+learn = [["Active Directory, lecture (Graz University of Technology, 2024)", "https://iaik.tugraz.at/wp-content/uploads/2024/05/Active_Directory.pdf"], ["Kerberos fundamentals explained (TryHackMe)", "https://tryhackme.com/resources/blog/kerberos-fundamentals-explained"], ["Beyond the MCSE: Active Directory for the Security Professional (Sean Metcalf, Black Hat USA 2016, paper)", "https://www.blackhat.com/docs/us-16/materials/us-16-Metcalf-Beyond-The-MCSE-Active-Directory-For-The-Security-Professional-wp.pdf"], ["Red vs. Blue: Modern Active Directory Attacks, Detection and Protection (Sean Metcalf, Black Hat USA 2015, paper)", "https://www.blackhat.com/docs/us-15/materials/us-15-Metcalf-Red-Vs-Blue-Modern-Active-Directory-Attacks-Detection-And-Protection-wp.pdf"]]
+steps = ["ad-goad-minilab", "ad-goad-light", "ad-goad"]

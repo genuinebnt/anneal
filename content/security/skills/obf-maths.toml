@@ -1,0 +1,9 @@
+name = "Hidden arithmetic and false branches"
+kind = "main"
+topic = 4
+level = 7
+goal = "simplify mixed arithmetic and prove which branches can never run"
+intro = "Starts with one program written almost entirely with XOR, then a free workshop on false branches and mixed arithmetic, then rules and tools that simplify whole expressions."
+needs = ["obfuscation", "tool-solve"]
+learn = [["What theoretical tools are needed to simplify MBA expressions? (Quarkslab)", "https://blog.quarkslab.com/what-theoretical-tools-are-needed-to-simplify-mba-expressions.html"], ["Syntia: Synthesizing the Semantics of Obfuscated Code (USENIX Security 2017, paper)", "https://www.usenix.org/conference/usenixsecurity17/technical-sessions/presentation/blazytko"]]
+steps = ["rmx-pe-x86-xor-madness", "df-hitb-2021-deobfuscation-workshop", "df-simba", "mba"]

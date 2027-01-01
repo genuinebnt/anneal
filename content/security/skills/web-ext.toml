@@ -1,0 +1,9 @@
+name = "Browser extensions and wallets"
+kind = "main"
+topic = 12
+level = 6
+goal = "attack what the user added to the browser"
+intro = "Starts with an extension that helps a page do what it cannot do alone, then attacks wallets and password managers through the messages they accept."
+needs = ["web-browser"]
+learn = [["Message passing, Chrome extension docs", "https://developer.chrome.com/docs/extensions/messaging"], ["Message passing and security considerations in Chrome extensions, Duo Labs", "https://duo.com/labs/tech-notes/message-passing-and-security-considerations-in-chrome-extensions"], ["EmPoWeb: empowering web applications with browser extensions (paper)", "https://arxiv.org/pdf/1901.03397.pdf"], ["DoubleX: detecting vulnerable data flows in browser extensions (paper)", "https://notify.cispa.uni-saarland.de/papers/fass2021doublex.pdf"]]
+steps = ["xb01lers-ctf-2024-ghost-note", "xuiuctf-2024-pwnypass", "xdicectf-2026-dicewallet", "xuiuctf-2024-pwnypass-2", "xdicectf-2025-dicepass", "xgoogle-ctf-2017-finals-casino"]

@@ -1,0 +1,9 @@
+name = "Unknown formats and codecs"
+kind = "main"
+topic = 0
+level = 5
+goal = "work out a file format nobody documented"
+intro = "Starts with formats you work out from the program that reads them, then a broken PDF, then whole undocumented formats from start to end."
+needs = ["formats", "tool-script"]
+learn = [["Reverse engineering of file formats and network protocols using Kaitai Struct (Recon 2017)", "https://recon.cx/2017/brussels/talks/file_format_re_using_kaitai_struct.html"], ["Parsing binary formats with Kaitai Struct (FOSDEM 2023)", "https://archive.fosdem.org/2023/schedule/event/bintools_kaitai/"], ["binary-parsing: a list of tools and articles (dloss)", "https://www.github.com/dloss/binary-parsing"], ["Tupni: Automatic Reverse Engineering of Input Formats (Microsoft Research paper)", "https://www.microsoft.com/en-us/research/?p=157922"]]
+steps = ["xdef-con-quals-2023-omgzip", "pc-reverse-engineering-39-challenges", "fl-pretty-devilish-file", "xgoogle-ctf-2018-proprietary", "reb-tools-case-studies-and-proprietary-file-formats", "xdownunderctf-2025-swiftpasswordmanager-loadme", "xb01lers-ctf-2025-imagechecker", "xgoogle-ctf-2023-png2"]

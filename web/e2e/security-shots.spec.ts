@@ -12,6 +12,9 @@ const FONTS = `@font-face{font-family:"Fira Code";font-weight:300 700;src:${font
 const VIEWS: [name: string, path: string, ready: string][] = [
     ["map", "", "[data-b]"],
     ["path", "/path?level=2", "#level-2"],
+    ["skills", "/skills", "h1"],
+    ["skill", "/skills/vm-simple", ".hx-exh"],
+    ["write-ups", "/c/xuiuctf-2023-vmwhere1", ".hx-wri"],
     ["tracks", "/tracks", "h1"],
     ["track", "/tracks/games", "h1"],
     ["challenges", "/challenges?topic=6", "#res .hx-st"],
@@ -40,7 +43,8 @@ async function open(page: Page, path: string, ready: string) {
 
 for (const [size, scheme, width, height] of [["desktop", "dark", 1440, 1300], ["desktop", "light", 1440, 1300], ["phone", "dark", 390, 1700]] as const)
     test.describe(`${size}, ${scheme}`, () => {
-        test.use({ viewport: { width, height }, colorScheme: scheme, contextOptions: { reducedMotion: "reduce" }, timezoneId: "Asia/Kolkata", locale: "en-GB" });
+        // at twice the size letters stand where they belong on every system; the pictures are saved at half
+        test.use({ viewport: { width, height }, deviceScaleFactor: 2, colorScheme: scheme, contextOptions: { reducedMotion: "reduce" }, timezoneId: "Asia/Kolkata", locale: "en-GB" });
         for (const [name, path, ready] of VIEWS)
             test(name, async ({ page }) => {
                 await open(page, path, ready);

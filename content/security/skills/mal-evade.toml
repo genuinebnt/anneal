@@ -1,0 +1,9 @@
+name = "Evasion and sandbox checks"
+kind = "main"
+topic = 8
+level = 6
+goal = "see how a sample hides from you"
+intro = "You meet environment checks one at a time on a practice range, then work through real samples that mix tricks against debuggers, disassemblers and virtual machines."
+needs = ["antidebug", "mal-triage"]
+learn = [["Recognising packers and anti-analysis", "#protections"], ["Anti-Analysis Techniques, lecture notes, Portland State", "https://web.cecs.pdx.edu/~dmcgrath/courses/F26/malware/anti_analysis.html"], ["About evasion techniques, the Check Point encyclopedia", "https://evasions.checkpoint.com/about/"], ["Malware Dynamic Analysis Evasion Techniques: A Survey (2018, paper)", "https://arxiv.org/pdf/1811.01190"]]
+steps = ["cm-rerange", "visitor", "m-anti", "rpi-lab-8-anti-analysis", "pma-17-anti-virtual-machine-techniques"]

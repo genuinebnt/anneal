@@ -1,0 +1,9 @@
+name = "Exploits on other processors"
+kind = "main"
+topic = 6
+level = 7
+goal = "do it on ARM, RISC-V or MIPS"
+intro = "Ordered by difficulty from the labels alone, with sources alternating, and not reviewed by hand yet."
+needs = ["pwn-rop", "arm-read"]
+learn = [["Memory bugs, and how to spot them", "#bugs"], ["The defences built into every program", "#defences"]]
+steps = ["armrop", "lo-rhme2-photo-manager", "xdownunderctf-2024-pac-shell", "xla-ctf-2024-polypwn", "xuiuctf-2024-backup-power", "xb01lers-ctf-2024-arm-and-a-leg", "xutctf-2024-ecorp", "lo-rhme2-animals", "rmx-elf-mips-stack-buffer-overflow-no-nx", "hollywood", "xgoogle-ctf-2025-the-classic-notes-app", "xsekaictf-2025-outdated", "xgoogle-ctf-2017-finals-superman"]

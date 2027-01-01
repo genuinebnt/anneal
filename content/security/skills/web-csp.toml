@@ -1,0 +1,9 @@
+name = "Content policies and sanitisers"
+kind = "main"
+topic = 12
+level = 5
+goal = "get a script past a policy or a cleaner"
+intro = "Starts with one policy and the value it trusts, then cleaners that read HTML differently from the browser, then strict policies with one small gap."
+needs = ["web-xss"]
+learn = [["Content security policy, PortSwigger", "https://portswigger.net/web-security/cross-site-scripting/content-security-policy"], ["CSP Is Dead, Long Live CSP! (paper), Google", "https://research.google.com/pubs/archive/45542.pdf"], ["Beyond XSS: mutation XSS, by Huli", "https://aszx87410.github.io/beyond-xss/en/ch2/mutation-xss"], ["mXSS Attacks (paper), Cure53", "https://cure53.de/fp170.pdf"]]
+steps = ["xdicectf-2023-recursive-csp", "xsekaictf-2024-tagless", "xdicectf-2021-babier-csp", "xla-ctf-2023-california-state-police", "xdownunderctf-2025-mutant", "xgoogle-ctf-2017-geokittiesv2", "xuiuctf-2023-peanut-xss", "xdicectf-2023-codebox", "xdicectf-2026-mirror-temple", "xsekaictf-2024-htmlsandbox", "xla-ctf-2025-antisocial-media", "xgoogle-ctf-2018-cat-chat", "xdicectf-2022-notekeeper", "xgoogle-ctf-2023-noteninja", "xgoogle-ctf-2017-200", "xgoogle-ctf-2018-gcalc", "xdicectf-2025-safestnote", "xdicectf-2024-burnbin", "ps-cross-site-scripting-expert", "xdicectf-2026-mirror-temple-b-side"]

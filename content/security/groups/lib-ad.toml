@@ -1,0 +1,49 @@
+id = "lib-ad"
+kind = "library"
+name = "Active Directory attacks"
+summary = "Build a small Windows network on your own PC, take it over starting from one weak account, then close the holes. Keep the lab on a network with no way out. Learn Windows and a scripting language first."
+
+[[steps]]
+id = "ad-goad-minilab"
+title = "GOAD MINILAB"
+new = "Build a domain with one server and one workstation, and map who may do what."
+topic = 10
+subtopic = "Active Directory"
+difficulty = 3
+priority = "must"
+relevance = "support"
+feel = "Steady"
+platform = "winlin"
+kind = "Lab"
+links = [["Open", "https://orange-cyberdefense.github.io/GOAD/labs/MINILAB/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "ad-goad-light"
+title = "GOAD-Light"
+new = "Go from one ordinary account to control of two linked domains, on three machines."
+topic = 10
+subtopic = "Active Directory"
+difficulty = 4
+priority = "must"
+relevance = "support"
+feel = "Stretch"
+platform = "winlin"
+kind = "Lab"
+links = [["Open", "https://orange-cyberdefense.github.io/GOAD/labs/GOAD-Light/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "ad-goad"
+title = "Game of Active Directory, the full lab"
+new = "Find many separate ways through a five-machine company network, then close them and try again."
+topic = 10
+subtopic = "Active Directory"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "winlin"
+kind = "Lab"
+links = [["Open", "https://orange-cyberdefense.github.io/GOAD"]]
+done_when = "Solved without a writeup, and you can say what it taught you."

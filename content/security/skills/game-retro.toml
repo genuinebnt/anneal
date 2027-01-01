@@ -1,0 +1,9 @@
+name = "Consoles and old machines"
+kind = "main"
+topic = 9
+level = 5
+goal = "reverse cartridges and emulated games"
+intro = "Starts with small cartridges you can read in full, then larger and stranger machines."
+needs = ["odd-arch"]
+learn = [["Game Boy memory map (gbdev)", "https://gbdev.gg8.se/wiki/articles/Memory_Map"], ["Pan Docs, the Game Boy reference", "https://github.com/gbdev/pandocs"], ["NES technical notes (NESdev)", "https://nesdev.org/wiki/Nestech"]]
+steps = ["fl-snake", "xgoogle-ctf-2017-johnny-boy", "gameboy", "xgoogle-ctf-2018-basics", "fl-nur-getr-umt", "xgoogle-ctf-2024-arcade", "xgoogle-ctf-2025-mega-rust-1", "xgoogle-ctf-2025-cgb"]

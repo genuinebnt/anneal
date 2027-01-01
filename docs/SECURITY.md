@@ -1,7 +1,7 @@
 # The Security section
 
 Reverse engineering and infosec as a part of anneal: `/security`, in the header as its own area. Eight levels on a main path, side
-tracks, libraries and contest sets (one *step* per challenge), and lessons beside them. The challenges are mostly on other sites;
+tracks, libraries and contest sets (one *step* per challenge), the same challenges again by skill, and lessons beside them. The challenges are mostly on other sites;
 anneal holds the order, the explanation, the progress and the benches.
 
 Design: [the approved mockup](https://claude.ai/artifact/Q2aQB2vgjUVaRLiJPUHqrQ). The real pages have moved on from it since
@@ -12,10 +12,11 @@ Design: [the approved mockup](https://claude.ai/artifact/Q2aQB2vgjUVaRLiJPUHqrQ)
 | Address | What it is |
 | --- | --- |
 | `/security` | The map: a hex dump where each byte is a challenge. First digit topic, second digit difficulty. Solved bytes light up |
-| `/security/path` | The eight levels, the readiness checks between them, what to skip if you already know it |
+| `/security/path` | The eight levels, each a walk with the topics taking turns and then what else belongs to the level; the readiness checks between them, what to skip if you already know it |
+| `/security/skills`, `/skills/:id` | Every challenge by what it trains: topic, skill, exercises from the easiest up, with what to read and learn first |
 | `/security/tracks`, `/tracks/:id` | Tracks (with stages from `routes/`), libraries, contests |
 | `/security/challenges` | Search and filters. All of it lives in the address |
-| `/security/c/:id` | One challenge: tasks, links, hint, notes, next and previous along the list you came from |
+| `/security/c/:id` | One challenge: tasks, links, hint, papers, write-ups (shut until asked for or solved), its skill, related challenges, notes, next and previous along the list you came from |
 | `/security/lessons`, `/lessons/:id` | The lessons |
 
 Three benches are built in (`web/src/security/bench`): a CPU stepper (lesson `keygen`), a hex editor (challenge `t-hex`) and the
@@ -27,7 +28,7 @@ Loaded and checked by `crates/content/src/security.rs`; `anneal validate` report
 
 | File | Written by |
 | --- | --- |
-| `index.toml` (topics, group order), `groups/`, `lessons/`, `routes/`, `snippets/` | `tools/security/import.py` from the guide's `site_data.json`. Don't edit by hand, the next import writes over it |
+| `index.toml` (topics, order of groups and skills), `groups/`, `skills/`, `lessons/`, `routes/`, `snippets/` | `tools/security/import.py` from the guide's `site_data.json`. Don't edit by hand, the next import writes over it |
 | `path.toml` | By hand: readiness checks, what to skip, which tracks open |
 | `bench/compiled.json`, `bench/compilers.toml` | Recorded GCC, Clang and decompiler output; the compilers that can run live |
 | `challenges/<step id>/`, `files/<step id>/` | Our own challenges, built in `security-challenges/`. Not loaded yet |
@@ -38,12 +39,23 @@ Rules that protect saved progress:
    those that are meant to).
 2. Topics keep their order and new ones go at the end, 16 at most: a topic's position is the first digit of its byte.
 
-To take in a new version of the guide:
+To take in a new version of the guide, one command, as often as you like. It checks the content at the end, and with the same guide
+it changes nothing:
 
 ```sh
 python3 tools/security/import.py <site_data.json>
-cargo run -q -p anneal-cli -- validate
 ```
+
+How a challenge is placed:
+
+- A step belongs to one group (where it comes from), one skill (what it trains) and at most one level. `path` in `groups/L*.toml` is
+  the level's walk, which borrows steps from any group; the level's own steps follow it. On the map a borrowed step stands on the path,
+  and is left out of its track's or library's row.
+- Skills may be renamed, split or moved by the guide, so nothing is ever saved against a skill id.
+- `tags` and `writeups` give the answer away: the app shows them only when asked or once the step is solved.
+- What the guide hides (surveys, files of other tasks, plain articles) is left out. It may come back later under its old id.
+- `path.toml` names steps to redo: they have to be met at the level the check goes back to, and `anneal validate` says when a new
+  version of the guide has moved one.
 
 ## Progress
 
@@ -64,7 +76,7 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
 
 - `crates/api/tests/security.rs` (progress, backup, compile), `crates/content` (content rules), `web/src/security.test.ts` (search, model).
 - `web/e2e/security.spec.ts`: every page, the benches, failed loads.
-- `web/e2e/security-shots.spec.ts`: screenshots of eleven views, dark and light on a desktop and dark on a phone. The guide, clock
+- `web/e2e/security-shots.spec.ts`: screenshots of fourteen views, dark and light on a desktop and dark on a phone. The guide, clock
   and fonts are fixed (`e2e/fixtures/security.json`, `e2e/fixtures/fonts`), so new challenges don't change them. After a wanted design
   change, update them and look at each one before you commit:
 
@@ -85,4 +97,3 @@ One pull request each, new screens drawn first:
 3. Linked panes, hover decoder, byte ignition, zoomable call graph, rename as you go, live stack view, focus mode, command palette,
    level skins.
 4. Patch and diff, malware case files, build it then break it, speedruns, tool twins, research trail, season finale.
-5. Skills (topic, then skill, then its exercises in order), related papers and write-ups, once the guide's data has them.

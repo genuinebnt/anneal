@@ -1,0 +1,143 @@
+id = "lib-htb"
+kind = "library"
+name = "Hack The Box challenges"
+summary = "Named challenges by category. Active ones are free. Retired ones need a subscription."
+
+[[steps]]
+id = "htb-reversing-sixteen-tasks"
+title = "HTB: Reversing, sixteen tasks"
+new = "Read small Linux and Windows programs, with ransomware and a spooky printer among them."
+topic = 11
+subtopic = "Whole sites and contests"
+difficulty = 2
+priority = "optional"
+relevance = "separate"
+feel = "Easy"
+platform = "multi"
+kind = "CTF"
+links = [["Open", "https://help.hackthebox.com/en/articles/5185158-introduction-to-htb-labs"]]
+tasks = ["Do all 16, in this order: Find The Easy Pass, Baby RE, Impossible Password, Bypass, Behind the Scenes, You Cant C Me, WIDE, Hunting License, Shattered Tablet, Baby Crypt, Ouija, Anti Flag, Tear Or Dear, Rebuilding, Teleport, Ransom."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+gap = "Only 16 tasks are named, and the site adds more every week."
+tags = ["linux", "windows", "ransomware"]
+also = ["mal-ransom"]
+related = ["rkr-easy-crack-100", "rz-reversing-6-to-8-points"]
+
+[[steps]]
+id = "htb-pwn-first-half"
+title = "HTB: Pwn, first half"
+new = "Practise overflows, format strings and short chains."
+topic = 6
+subtopic = "Stack overflows"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://help.hackthebox.com/en/articles/5185158-introduction-to-htb-labs"]]
+tasks = ["Do all 20, in this order: Jeeves, You know 0xDiablos, racecar, Reg, Bat Computer, Space pirate: Entrypoint, Space pirate: Going Deeper, Blacksmith, Shooting star, HTB Console, Optimistic, Restaurant, Entity, Getting Started, Questionnaire, Regularity, Execute, Writing on the Wall, Leet Test, Space."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["overflow", "format string", "rop"]
+also = ["pwn-fmt", "pwn-rop"]
+related = ["htb-pwn-second-half", "ee-level-14"]
+
+[[steps]]
+id = "htb-pwn-second-half"
+title = "HTB: Pwn, second half"
+new = "Practise canaries, the heap, sigreturn chains and a first kernel task."
+topic = 6
+subtopic = "Heap basics"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://help.hackthebox.com/en/articles/5185158-introduction-to-htb-labs"]]
+tasks = ["Do all 23, in this order: Vault-breaker, Fleet Management, Space pirate: Retribution, Spooky Time, Void, Nightmare, Trick or Deal, PwnShop, Finale, Hellhound, Sacred Scrolls: Revenge, Sick ROP, What does the f say?, Bon-nie-appetit, Great Old Talisman, Spellbook, Oxidized ROP, Rocket Blaster XXX, Sound of Silence, r0bob1rd, Assemblers Avenge, No Gadgets, Kernel Adventures: Part 1."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["canary", "heap", "srop"]
+also = ["pwn-rop", "kern-linux"]
+related = ["otw-narnia-10-levels", "htb-pwn-first-half"]
+
+[[steps]]
+id = "htb-mobile-seven-tasks"
+title = "HTB: Mobile, seven tasks"
+new = "Open Android apps, from a backup file to pinned certificates."
+topic = 3
+subtopic = "Android and Java apps"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+format = "APK"
+kind = "CTF"
+links = [["Open", "https://help.hackthebox.com/en/articles/5185158-introduction-to-htb-labs"]]
+tasks = ["Do all 7, in this order: Cat, Don't Overreact, APKey, APKrypt, Manager, Pinned, Anchored."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["android", "apk", "ssl pinning"]
+related = ["pico-droids"]
+
+[[steps]]
+id = "htb-hardware-three-tasks"
+title = "HTB: Hardware, three tasks"
+new = "Read a serial line, a printer and a router's firmware."
+topic = 7
+subtopic = "Captures, buses and radio"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "fw"
+format = "Firmware"
+kind = "CTF"
+links = [["Open", "https://help.hackthebox.com/en/articles/5185158-introduction-to-htb-labs"]]
+tasks = ["Do all 3, in this order: Debugging Interface, Photon Lockdown, Gawk."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["uart", "printer", "router firmware"]
+also = ["firmware"]
+related = ["pc-linux-firmware-rehosting-13-challenges"]
+
+[[steps]]
+id = "htb-gamepwn"
+title = "HTB: GamePwn"
+new = "Change a small Unity game's memory."
+topic = 9
+subtopic = "Game engines"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "win"
+format = "PE"
+kind = "CTF"
+links = [["Open", "https://help.hackthebox.com/en/articles/5185158-introduction-to-htb-labs"]]
+tasks = ["Do this one: CubeMadness1."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["unity", "memory editing"]
+also = ["game-memory"]
+needs = ["g-ce"]
+related = ["g-mono", "il2cpp", "gm-ctfgames"]
+
+[[steps]]
+id = "htb-crypto-nine-tasks"
+title = "HTB: Crypto, nine tasks"
+new = "Break beginner ciphers and weak keys."
+topic = 5
+subtopic = "Encodings, XOR and old ciphers"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://help.hackthebox.com/en/articles/5185158-introduction-to-htb-labs"]]
+tasks = ["Do all 9, in this order: BabyEncryption, xorxorxor, Ancient Encodings, Android in the Middle, Weak RSA, Classic yet complicated!, Brainy's Cipher, Gonna-Lift-Em-All, Nuclear Sale."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+tags = ["beginner crypto", "weak keys"]
+also = ["cr-rsa"]
+related = ["rz-crypto-1-to-4-points"]

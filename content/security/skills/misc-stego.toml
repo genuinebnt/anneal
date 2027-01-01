@@ -1,0 +1,9 @@
+name = "Hidden data"
+kind = "side"
+topic = 11
+level = 2
+goal = "find what is tucked inside an image or a sound"
+intro = "Starts with extra data in ordinary files, then low bits and tones, and ends with methods that need some signal processing."
+needs = ["formats"]
+learn = [["Steganography notes (zweilosec)", "https://zweilosec.gitbook.io/hackers-rest/os-agnostic/steganography"], ["CTF Bible: Steganography (05t3)", "https://05t3.github.io/posts/CTF-BIBLE-STEG"], ["Techniques for data hiding (Bender and others, paper)", "https://www.slideshare.net/slideshow/techniques-for-data-hiding-p/233567528"]]
+steps = ["xgoogle-ctf-2018-beginners-floppy", "xsekaictf-2023-i-love-this-world", "xuiuctf-2022-ar-pwny", "xutctf-2024-simple-morse", "xb01lers-ctf-2024-basketball-scholar", "xdownunderctf-2025-beepbeep", "xcsaw-quals-2024-the-triple-illusion", "xutctf-2024-insanity-check-reimagined", "xdef-con-quals-2024-ligma", "rmx-steganography-23-tasks", "xcsaw-quals-2024-i-like-my-camera-raw", "xuiuctf-2022-collection", "xsekaictf-2023-qr-god", "xgoogle-ctf-2023-papapapa", "xcsaw-quals-2024-is-there-an-echo", "xgoogle-ctf-2021-zippi", "xla-ctf-2025-mikumikubeam"]

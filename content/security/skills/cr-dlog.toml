@@ -1,0 +1,9 @@
+name = "Diffie-Hellman and discrete logs"
+kind = "main"
+topic = 5
+level = 4
+goal = "solve logs in weak groups"
+intro = "Agree on a key, cheat in the agreement, then solve the logarithm itself when the group is weak. Later steps hide the same problem in odd groups."
+needs = ["cr-rsa"]
+learn = [["CryptoHack: Diffie-Hellman", "https://cryptohack.org/challenges/diffie-hellman/"], ["Christof Paar, lecture 13: Diffie-Hellman and the discrete log problem", "https://www.youtube.com/watch?v=aeOzBCbwxUo"], ["Christof Paar, lecture 14: Generalised discrete log problem", "https://www.youtube.com/watch?v=IGqrbM52wtg"], ["Pohlig-Hellman Algorithm (David Wong)", "https://cryptologie.net/posts/pohlig-hellman-algorithm/"], ["Logjam: weak Diffie-Hellman in practice (weakdh.org)", "https://weakdh.org/"]]
+steps = ["chk-diffie-hellman-starter", "xuiuctf-2023-group-project", "xuiuctf-2023-group-projection", "k-dh", "xuiuctf-2023-morphing", "chk-man-in-the-middle", "xuiuctf-2025-flag-checker", "xuiuctf-2023-crack-the-safe", "chk-group-theory", "xuiuctf-2022-elliptic-clock-crypto", "xla-ctf-2026-the-clock", "xgoogle-ctf-2017-backdoor", "xgoogle-ctf-2017-finals-tanh", "xuiuctf-2024-groups", "chk-matrices-and-a-script", "pals-set-5-diffie-hellman-and-friends", "xuiuctf-2022-that-crete-log", "xgoogle-ctf-2017-diffie", "xdownunderctf-2025-cheap-logs", "xgoogle-ctf-2023-cursved"]

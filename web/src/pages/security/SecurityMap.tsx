@@ -8,7 +8,7 @@ import { useSecurity } from "../../security/data";
 import { Digits } from "../../security/digits";
 import { Txt } from "../../security/html";
 import { Book, Close, Left, Right, TickMark } from "../../security/icons";
-import { DIFFICULTY, PRIORITY, byteOf, capital, count, done, facts, label, listed, nextUp, ofKind, tone, tonight, type Group, type Model, type Step } from "../../security/model";
+import { DIFFICULTY, PRIORITY, byteOf, capital, count, done, facts, label, levelOf, listed, nextUp, ofKind, tone, tonight, type Group, type Model, type Step } from "../../security/model";
 import { calm } from "../../security/morph";
 import { TrailContext } from "../../security/trail";
 import { Topics } from "./shared";
@@ -46,14 +46,15 @@ function Dump({ m }: { m: Model }) {
     const s = m.step.get(picked) ?? m.steps[0]!;
 
     const strips = useMemo(() => {
-        const rest = ofKind(m, "library", "contest").flatMap((g) => g.steps);
+        const rest = ofKind(m, "library", "contest").flatMap((g) => g.steps.filter((x) => !x.level));
         return m.topics.map((_, i) => gaps(rest.filter((x) => x.topic === i).sort((a, b) => a.difficulty - b.difficulty)));
     }, [m.groups]); // eslint-disable-line react-hooks/exhaustive-deps
     const path = ofKind(m, "level");
-    const tracks = ofKind(m, "track");
+    // a byte is on the map once: what the path borrows from a track or a contest stands on the path
+    const tracks = useMemo(() => ofKind(m, "track").map((g) => ({ g, steps: g.steps.filter((x) => !x.level) })), [m.groups]); // eslint-disable-line react-hooks/exhaustive-deps
     const shown = useCallback((x: Step) => topic === undefined || x.topic === topic, [topic]);
     // the arrows follow the squares as they are drawn: the path, the tracks, then each topic's strip
-    const order = useMemo(() => [...[...path, ...tracks].flatMap((g) => g.steps), ...strips.flatMap((l) => l.filter((x) => x !== null))].filter(shown), [strips, shown]); // eslint-disable-line react-hooks/exhaustive-deps
+    const order = useMemo(() => [...path.flatMap((g) => g.steps), ...tracks.flatMap((t) => t.steps), ...strips.flatMap((l) => l.filter((x) => x !== null))].filter(shown), [strips, shown]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const pick = useCallback((id: string, bar = true) => {
         last = id;
@@ -150,14 +151,14 @@ function Dump({ m }: { m: Model }) {
     };
 
     let offset = 0;
-    const row = (g: Group) => {
+    const row = (g: Group, steps: Step[]) => {
         const at = offset;
-        offset += g.steps.length;
-        return <Row key={g.id} m={m} g={g} offset={at} names={names} topic={topic} next={next?.id} picked={s.id} tab={byteIn(s, topic) ? s.id : order[0]?.id} />;
+        offset += steps.length;
+        return <Row key={g.id} m={m} g={g} steps={steps} offset={at} names={names} topic={topic} next={next?.id} picked={s.id} tab={byteIn(s, topic) ? s.id : order[0]?.id} />;
     };
-    const level = path.map(row);
-    const track = tracks.map(row);
-    const has = (l: Group[]) => l.some((g) => g.steps.some(shown));
+    const level = path.map((g) => row(g, g.steps));
+    const track = tracks.map((t) => row(t.g, t.steps));
+    const has = (l: { steps: Step[] }[]) => l.some((g) => g.steps.some(shown));
     const more = strips.reduce((n, l, i) => n + (topic === undefined || topic === i ? l.filter(Boolean).length : 0), 0);
     return (
         <TrailContext value={{ to: topic === undefined ? "/security" : `/security?topic=${topic}`, label: "the map", within: " on the map", ids: order.map((x) => x.id) }}>
@@ -209,17 +210,17 @@ function Dump({ m }: { m: Model }) {
     );
 }
 
-const byteIn = (s: Step, topic?: number) => (topic === undefined || s.topic === topic) && (s.group.kind === "level" || s.group.kind === "track");
+const byteIn = (s: Step, topic?: number) => (topic === undefined || s.topic === topic) && (!!s.level || s.group.kind === "track");
 
-const Row = memo(function Row({ m, g, offset, names, topic, next, picked, tab }: { m: Model; g: Group; offset: number; names: boolean; topic: number | undefined; next: string | undefined; picked: string; tab: string | undefined }) {
-    const mine = topic === undefined ? g.steps : g.steps.filter((s) => s.topic === topic);
-    const shared = topic === undefined ? listed(m, g).length - g.steps.length : 0;
+const Row = memo(function Row({ m, g, steps, offset, names, topic, next, picked, tab }: { m: Model; g: Group; steps: Step[]; offset: number; names: boolean; topic: number | undefined; next: string | undefined; picked: string; tab: string | undefined }) {
+    const mine = topic === undefined ? steps : steps.filter((s) => s.topic === topic);
+    const shared = topic === undefined && g.kind !== "level" ? listed(m, g).length - steps.length : 0;
     if (!mine.length) return null;
     return (
-        <div className={`hx-ln${g.steps.length > 16 ? " hx-rows" : ""}`}>
+        <div className={`hx-ln${steps.length > 16 ? " hx-rows" : ""}`}>
             <i>{offset.toString(16).padStart(8, "0")}</i>
             <div>
-                {g.steps.map((s) => {
+                {steps.map((s) => {
                     const solved = m.solved.has(s.id);
                     const cls = `${byteClass(s, solved)}${names ? " nm" : ""}${next === s.id ? " next" : ""}${picked === s.id ? " sel" : ""}${topic !== undefined && s.topic !== topic ? " off" : ""}`;
                     return (
@@ -231,7 +232,7 @@ const Row = memo(function Row({ m, g, offset, names, topic, next, picked, tab }:
                 })}
             </div>
             <Link {...(g.kind === "level" ? { to: "/security/path", search: { level: g.number ?? undefined } } : { to: "/security/tracks/$id", params: { id: g.id } })}>
-                <b>{g.kind === "level" && `${g.number}. `}{g.name}{shared > 0 && <small>{g.steps.length} of its own, {shared} shared</small>}</b>
+                <b>{g.kind === "level" && `${g.number}. `}{g.name}{shared > 0 && <small>{steps.length} of its own, {shared} shared</small>}</b>
                 <span>{done(m, mine)}/{mine.length}</span>
                 <Right />
             </Link>
@@ -331,7 +332,7 @@ const MoveButtons = ({ onMove }: { onMove: (by: number) => void }) => (
 
 /** What the chosen byte is, beside the map. */
 function Inspector({ m, s, next, onMove }: { m: Model; s: Step; next: boolean; onMove: (by: number) => void }) {
-    const g = s.group;
+    const g = levelOf(m, s) ?? s.group;
     return (
         <aside className="hx-pn hx-insp" style={tone(s.topic)} aria-label="The chosen byte">
             <div className="hx-insp-in">
@@ -409,7 +410,7 @@ function Tonight({ m }: { m: Model }) {
 }
 
 function HowMany({ m, topic, onClear }: { m: Model; topic: number; onClear: () => void }) {
-    const n = (...kinds: Group["kind"][]) => ofKind(m, ...kinds).reduce((a, g) => a + g.steps.filter((s) => s.topic === topic).length, 0);
+    const n = (...kinds: Group["kind"][]) => ofKind(m, ...kinds).reduce((a, g) => a + g.steps.filter((s) => s.topic === topic && (g.kind === "level" || !s.level)).length, 0);
     return (
         <>
             <span><b>{m.topics[topic]}</b>: {n("level")} on the path, {n("track")} in tracks, {count(n("library", "contest"))} in libraries and contests.</span>

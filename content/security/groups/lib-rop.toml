@@ -1,0 +1,112 @@
+id = "lib-rop"
+kind = "library"
+name = "ROP Emporium, all eight"
+summary = "Eight small programs that take away everything except ROP. Each comes for x86, x64, ARMv5 and MIPS, so you can repeat the set on another processor."
+
+[[steps]]
+id = "rop-callme"
+title = "callme"
+new = "Call three functions in order, each with three arguments."
+topic = 6
+subtopic = "ROP and leaks"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://ropemporium.com"]]
+done_when = "The flag prints, and you can say where each argument came from."
+tags = ["rop", "plt", "arguments"]
+related = ["xdicectf-2021-babyrop", "xb01lers-ctf-2025-gadget-freak"]
+
+[[steps]]
+id = "rop-write4"
+title = "write4"
+new = "Write a string into memory with borrowed code, because the one you need isn't there."
+topic = 6
+subtopic = "ROP and leaks"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://ropemporium.com"]]
+done_when = "You can list the three things a write gadget needs."
+tags = ["rop", "write what where"]
+related = ["xla-ctf-2024-sus", "xla-ctf-2023-stuff"]
+
+[[steps]]
+id = "rop-badchars"
+title = "badchars"
+new = "Do the same when some bytes are forbidden."
+topic = 6
+subtopic = "ROP and leaks"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://ropemporium.com"]]
+done_when = "Your script encodes the string and decodes it in memory."
+tags = ["rop", "bad characters", "xor"]
+related = ["xla-ctf-2025-minceraft", "xla-ctf-2024-sus"]
+
+[[steps]]
+id = "rop-fluff"
+title = "fluff"
+new = "Do the same when every useful instruction is awkward."
+topic = 6
+subtopic = "ROP and leaks"
+difficulty = 4
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://ropemporium.com"]]
+done_when = "You can explain what each strange instruction does to its registers."
+tags = ["rop", "awkward gadgets"]
+related = ["rop-pivot", "rmx-pe32-basic-rop"]
+
+[[steps]]
+id = "rop-pivot"
+title = "pivot"
+new = "Move the stack somewhere roomier, because your overflow is too short."
+topic = 6
+subtopic = "ROP and leaks"
+difficulty = 4
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://ropemporium.com"]]
+done_when = "You can draw both stacks and the moment you switch."
+tags = ["stack pivot", "leak"]
+related = ["rop-ret2csu", "rop-fluff"]
+
+[[steps]]
+id = "rop-ret2csu"
+title = "ret2csu"
+new = "Fill registers with code that every older program carries with it."
+topic = 6
+subtopic = "ROP and leaks"
+difficulty = 4
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "Lab"
+links = [["Open", "https://ropemporium.com"]]
+done_when = "You can say why newer builds no longer have this code."
+tags = ["ret2csu", "universal gadget"]
+related = ["lo-32c3-ctf-teufel", "rop-pivot"]

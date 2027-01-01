@@ -1,0 +1,9 @@
+name = "CPU side channels"
+kind = "main"
+topic = 7
+level = 7
+goal = "read a secret from cache timing or speculation"
+intro = "Starts with the university labs on cache timing, then goes to contest tasks."
+needs = ["hw-logic"]
+learn = [["MIT Secure Hardware Design", "https://shd.mit.edu/2026"], ["Spectre Attacks: Exploiting Speculative Execution (Kocher et al.)", "https://arxiv.org/abs/1801.01203"], ["RIDL: Rogue In-Flight Data Load (van Schaik et al., IEEE S&P 2019)", "https://www.ieee-security.org/TC/SP2019/papers/588.pdf"], ["Cache attacks, lecture notes (Graz University of Technology, 2025)", "https://www.isec.tugraz.at/wp-content/uploads/2025/03/chapter2_cache_attacks.pdf"], ["Caches, recitation slides (MIT, 2026)", "https://shd.mit.edu/2026/recitations/slides/Recitation-2-Caches.pdf"]]
+steps = ["pc-microarchitecture-exploitation-13-challenges", "cc-shd", "xdicectf-2022-cache-on-the-side", "xgoogle-ctf-2019-finals-ridl", "rmx-linkern-x64-rowhammer"]

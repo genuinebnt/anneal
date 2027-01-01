@@ -1,0 +1,21 @@
+title = "In order"
+
+[[stages]]
+title = "Lena151, lesson by lesson"
+text = "The classic course on patching, keygens and unpacking, all on 32-bit Windows. The second half is the best free course on unpacking by hand."
+items = ["reb-lessons-1-to-6", "reb-lessons-7-to-12", "reb-lessons-13-to-17", "reb-lessons-18-and-19", "reb-lessons-20-to-23", "reb-lessons-24-to-27", "reb-lessons-28-to-30", "reb-lessons-31-to-36"]
+
+[[stages]]
+title = "Practical Reverse Engineering, all five chapters"
+text = "Dang, Gazet and Bachaalany. The exercises are famous, and answers from other readers are easy to find afterwards."
+items = ["reb-1-x86-and-x64", "reb-2-arm", "reb-3-the-windows-kernel", "reb-4-debugging-and-automation", "reb-5-obfuscation"]
+
+[[stages]]
+title = "Reverse Engineering for Beginners"
+text = "Dennis Yurichev's free book. A thousand short examples, each with the compiler's output."
+items = ["reb-code-patterns", "reb-fundamentals-and-slightly-more-advanced-examples", "reb-java-and-net-finding-important-things-and-os-specifics", "reb-tools-case-studies-and-proprietary-file-formats"]
+
+[[stages]]
+title = "OpenSecurityTraining2"
+text = "Free university-style courses with videos and quizzes. This is the lecture spine of the guide."
+items = ["reb-architecture-1001-x86-64-assembly", "reb-debuggers-1011-and-1012-windbg-and-gdb", "reb-debuggers-1102-ghidra", "reb-reverse-engineering-2001-and-later", "reb-architecture-2001-x86-64-os-internals", "reb-debuggers-2011-and-3011-windows-kernel-debugging", "reb-architecture-4001-and-4021-x86-firmware-and-uefi", "reb-vulnerabilities-1001-and-1002-c-family-flaws", "reb-malware-dynamic-analysis-exploits-4011-and-the-rest"]

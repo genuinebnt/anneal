@@ -1,0 +1,9 @@
+name = "Systems of checks"
+kind = "main"
+topic = 2
+level = 4
+goal = "turn many small checks into equations and solve them"
+intro = "Begins with a short stack of checks that Z3 or angr solves whole, then asks you to help the solver by simplifying the program first. Later the equations hide in a type checker, in tax forms and in a hash."
+needs = ["cm-transform", "tool-solve"]
+learn = [["SAT/SMT by Example (Dennis Yurichev, free book)", "https://smt.st/"], ["Programming Z3 (Bjørner, de Moura, Nachmanson, Wintersteiger)", "https://theory.stanford.edu/~nikolaj/programmingz3.html"], ["angr examples, many of them contest crackmes", "https://docs.angr.io/en/latest/examples.html"], ["Hooks and SimProcedures (angr documentation)", "https://docs.angr.io/en/latest/extending-angr/simprocedures.html"]]
+steps = ["xdicectf-2021-babymix", "fl-aray", "xgoogle-ctf-2020-beginner", "xuiuctf-2024-summarize", "xuiuctf-2025-weirdcaml", "xdicectf-2022-taxes", "lo-nintendo-nintendo-hireme", "fl-10000"]

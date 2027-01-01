@@ -1,0 +1,8 @@
+name = "Scripting"
+kind = "main"
+topic = 1
+level = 2
+goal = "write small scripts that do the boring half"
+intro = "Starts with short Python loops over files and sockets, then scripts that drive your reversing tools, then a query language that reads code for you."
+learn = [["pwntools: Getting Started", "https://pwntools.readthedocs.io/en/dev/intro.html"], ["pwntools-tutorial (Gallopsled)", "https://github.com/Gallopsled/pwntools-tutorial"], ["A Guide to Ghidra Scripting Development for Malware Researchers (SentinelOne)", "https://www.sentinelone.com/labs/a-guide-to-ghidra-scripting-development-for-malware-researchers/"]]
+steps = ["xcsaw-quals-2024-zipzipzip", "pc-pwntools-tutorials-12-challenges", "t-python", "fl-fleggo", "t-script", "xgoogle-ctf-2019-beginners-drive-to-the-target", "chk-talking-to-a-server", "kr-input2-10", "xsekaictf-2024-calcql"]

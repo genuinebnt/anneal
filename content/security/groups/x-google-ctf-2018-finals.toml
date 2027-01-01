@@ -6,284 +6,392 @@ summary = "Every challenge from Google CTF 2018 finals, straight from the organi
 [[steps]]
 id = "xgoogle-ctf-2018-finals-drm"
 title = "drm"
-new = "Reversing task from Google CTF 2018 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+new = "Strip the copy protection from a text adventure that decrypts its functions and checks its own code."
 topic = 2
-subtopic = "CTF reversing"
+subtopic = "Mixed reversing"
 difficulty = 5
-estimated = true
-priority = "optional"
+priority = "must"
 relevance = "core"
 feel = "Stretch"
-platform = "any"
+platform = "lin64"
+format = "ELF"
 kind = "CTF"
 links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/finals/re-drm"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C++"
+tags = ["encrypted functions", "self checksum", "drm removal", "md5"]
+also = ["antidebug", "self-modify"]
+needs = ["fl-reloaderd"]
+related = ["reee", "speedrun", "xcrackmes-one-ctf-2026-moment", "xdicectf-2026-another-onion"]
+writeups = [["Organisers' solution", "https://github.com/google/google-ctf/blob/main/2018/finals/re-drm/healthcheck/solution"]]
 
 [[steps]]
 id = "xgoogle-ctf-2018-finals-elisp"
 title = "elisp"
-new = "Reversing task from Google CTF 2018 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
-topic = 2
-subtopic = "CTF reversing"
-difficulty = 5
-estimated = true
+new = "Follow an Emacs Lisp checker whose code is rearranged text in the editor buffer that it runs from."
+topic = 3
+subtopic = "AutoIt, Lua, OCaml and other runtimes"
+difficulty = 4
 priority = "optional"
 relevance = "core"
 feel = "Stretch"
 platform = "any"
+format = "Script"
 kind = "CTF"
 links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/finals/re-elisp"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Emacs Lisp"
+tags = ["emacs", "buffer permutation", "source obfuscation", "goto in lisp"]
+also = ["self-modify", "cm-transform"]
+related = ["xgoogle-ctf-2019-finals-elisp2"]
 
 [[steps]]
 id = "xgoogle-ctf-2018-finals-journey"
 title = "journey"
-new = "Reversing task from Google CTF 2018 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
-topic = 2
-subtopic = "CTF reversing"
+new = "Recover one key part from each of six small programs built for six different processors."
+topic = 0
+subtopic = "Unusual processors"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "multi"
+format = "ELF"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/finals/re-journey"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C"
+tags = ["arm", "mips", "powerpc", "sparc", "s390"]
+also = ["cm-equations", "tool-trace"]
+needs = ["pico-riscy"]
+related = ["threechips", "challre", "xla-ctf-2024-polypwn", "xutctf-2024-ecorp", "xsekaictf-2025-outdated"]
+
+[[steps]]
+id = "xgoogle-ctf-2018-finals-gdb-as-a-service"
+title = "gdb as a service"
+new = "Turn a browser-facing gdbserver into memory control and ROP your way to the flag."
+topic = 6
+subtopic = "ROP and leaks"
 difficulty = 5
-estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/finals/pwn-gdb-as-a-service"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C"
+tags = ["gdbserver", "rop", "remote protocol", "libc"]
+also = ["net-proto"]
+related = ["xgoogle-ctf-2023-v8box", "xdicectf-2024-dicediceotter", "xdicectf-2025-r2uwu2s-resort", "rmx-elf-x86-blind-rop", "rmx-elf-x64-blind-rop"]
+server = true
+writeups = [["Organisers' solution", "https://github.com/google/google-ctf/tree/main/2018/finals/pwn-gdb-as-a-service/web_challenge/challenge/exploit"]]
+
+[[steps]]
+id = "xgoogle-ctf-2018-finals-just-in-time"
+title = "just in time"
+new = "Exploit a wrong optimization pass added to a browser engine so a typed value is trusted incorrectly."
+topic = 6
+subtopic = "Interpreters, JITs and browsers"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "web"
+format = "Source"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/finals/pwn-just-in-time"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "JavaScript"
+tags = ["v8", "turbofan", "typer bug", "jit"]
+related = ["xdicectf-2022-memory-hole", "xsekaictf-2024-context-reducer", "xgoogle-ctf-2021-fullchain"]
+writeups = [["Organisers' solution", "https://github.com/google/google-ctf/tree/main/2018/finals/pwn-just-in-time/exploit"]]
+
+[[steps]]
+id = "xgoogle-ctf-2018-finals-mitigator"
+title = "mitigator"
+new = "Exploit a static HTTP server past an AppArmor jail with a path-smuggling ROP into shellcode."
+topic = 6
+subtopic = "ROP and leaks"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/finals/pwn-mitigator"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C"
+tags = ["http server", "rop", "shellcode", "apparmor"]
+also = ["pwn-sandbox"]
+related = ["xdicectf-2021-guess-the-vuln", "xgoogle-ctf-2023-v8box", "xdicectf-2024-dicediceotter", "xutctf-2024-webserver", "rmx-elf-x64-blind-rop"]
+writeups = [["Organisers' solution", "https://github.com/google/google-ctf/blob/main/2018/finals/pwn-mitigator/healthcheck/aga_exploit.py"]]
+
+[[steps]]
+id = "xgoogle-ctf-2018-finals-mojo"
+title = "mojo"
+new = "Break out of the Chrome renderer sandbox by abusing a bug in a Mojo inter-process interface."
+topic = 6
+subtopic = "Sandboxes and escapes"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "web"
+format = "Source"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/finals/pwn-mojo"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "JavaScript"
+tags = ["chrome", "mojo", "sandbox escape", "service worker"]
+also = ["pwn-engine"]
+related = ["xgoogle-ctf-2020-teleport", "xdicectf-2021-adult-csp", "xgoogle-ctf-2019-monochromatic", "rmx-elf-x64-seccomp-whitelist"]
+server = true
+writeups = [["Organisers' solution", "https://github.com/google/google-ctf/tree/main/2018/finals/pwn-mojo/exploit"]]
+
+[[steps]]
+id = "xgoogle-ctf-2018-finals-scudo"
+title = "scudo"
+new = "Bend the Scudo hardened allocator's freelist to regain control of a freed allocation."
+topic = 6
+subtopic = "Modern heap and file structs"
+difficulty = 5
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/finals/pwn-scudo"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C++"
+tags = ["scudo", "hardened allocator", "heap"]
+related = ["xsekaictf-2024-nolibc", "xdicectf-2022-chutes-and-ladders", "xgoogle-ctf-2017-wars", "xhitcon-ctf-2024-halloween"]
+
+[[steps]]
+id = "xgoogle-ctf-2018-finals-auth"
+title = "auth"
+new = "Rebuild the grid layout of a shuffled graph and use that shape to trace a cycle through every node."
+topic = 11
+subtopic = "Programming puzzles"
+difficulty = 5
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "lin64"
+format = "Service"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/finals/crypto-auth"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Rust"
+tags = ["hamiltonian cycle", "graph structure", "grid graph", "search"]
+needs = ["xgoogle-ctf-2023-npc"]
+related = ["xdicectf-2025-satisfied"]
+
+[[steps]]
+id = "xgoogle-ctf-2018-finals-ble"
+title = "ble"
+new = "Attack the key exchange between two Bluetooth boards that trust the curve parameters a peer sends."
+topic = 5
+subtopic = "Elliptic curves"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "fw"
+format = "Firmware"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/finals/crypto-ble"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C++"
+tags = ["invalid curve", "bluetooth low energy", "esp32", "ecdh"]
+also = ["hardware", "firmware"]
+needs = ["xgoogle-ctf-2021-tiramisu"]
+related = ["xgoogle-ctf-2021-tiramisu"]
+server = true
+reads = [["You could have invented that Bluetooth attack (Trail of Bits)", "https://blog.trailofbits.com/2018/08/01/bluetooth-invalid-curve-points/"]]
+
+[[steps]]
+id = "xgoogle-ctf-2018-finals-hrefin"
+title = "hrefin"
+new = "Get a certificate signed for one name and use an MD5 collision to present it as another."
+topic = 5
+subtopic = "Hashes and MACs"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "web"
+format = "Service"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/finals/crypto-hrefin"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Python"
+tags = ["md5 collision", "x509", "client certificates", "identical prefix"]
+also = ["net-crypt", "web-access"]
+needs = ["chk-collisions"]
+related = ["xgoogle-ctf-2024-zkpok", "xgoogle-ctf-2024-pycalc"]
+writeups = [["Organisers' solution", "https://github.com/google/google-ctf/tree/main/2018/finals/crypto-hrefin/exploit"]]
+
+[[steps]]
+id = "xgoogle-ctf-2018-finals-blind-xss"
+title = "blind xss"
+new = "Steal a string from a guarded JavaScript closure you can run code beside but never see."
+topic = 12
+subtopic = "Cross-site scripting"
+difficulty = 5
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "web"
+format = "Source"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/finals/web-blind-xss"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "JavaScript"
+tags = ["javascript closures", "proxy object", "arguments callee", "error stack"]
+also = ["lang-js", "misc-jail"]
+related = ["xdicectf-2023-jwtjail", "xhitcon-ctf-2023-canvas", "xdicectf-2022-shadow"]
+
+[[steps]]
+id = "xgoogle-ctf-2018-finals-js-safe-3"
+title = "js safe 3"
+new = "Defeat anti-debug tricks in a browser safe and solve its checks with a solver."
+topic = 3
+subtopic = "JavaScript and WebAssembly"
+difficulty = 5
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "web"
+format = "Document"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/finals/web-js-safe-3"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "JavaScript"
+tags = ["z3", "anti debug", "client side crypto"]
+needs = ["xgoogle-ctf-2018-js-safe-2"]
+related = ["xgoogle-ctf-2022-js-safe-4", "xhitcon-ctf-2025-secret-notes"]
+
+[[steps]]
+id = "xgoogle-ctf-2018-finals-quinify"
+title = "quinify"
+new = "Get a script tag past a page that lowercases, rewrites and reruns itself."
+topic = 12
+subtopic = "Injection into code and templates"
+difficulty = 4
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "web"
+format = "Service"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/finals/web-quinify"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "JavaScript"
+tags = ["quine", "locale lowercase", "tag filter bypass", "server side eval"]
+also = ["lang-js"]
+related = ["xgoogle-ctf-2018-gcalc"]
+
+[[steps]]
+id = "xgoogle-ctf-2018-finals-distributed"
+title = "distributed"
+new = "Sit between Bob and a node network, and rebuild the one answer the network refuses to send."
+topic = 10
+subtopic = "Clients and unknown protocols"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "Service"
+kind = "CTF"
+links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/finals/misc-distributed"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Go"
+tags = ["man in the middle", "json messages", "graph trace", "divisors"]
+also = ["misc-program"]
+related = ["pc-intercepting-communication-29-challenges", "n-proto"]
+writeups = [["Organisers' solution", "https://github.com/google/google-ctf/tree/main/2018/finals/misc-distributed/src/solution"]]
+
+[[steps]]
+id = "xgoogle-ctf-2018-finals-magic"
+title = "magic"
+new = "Reverse a flag checker built entirely from compiled rules for the Unix file command."
+topic = 3
+subtopic = "Weird machines and joke languages"
+difficulty = 4
 priority = "optional"
 relevance = "core"
 feel = "Stretch"
 platform = "any"
 kind = "CTF"
-links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/finals/re-journey"]]
-
-[[steps]]
-id = "xgoogle-ctf-2018-finals-gdb-as-a-service"
-title = "gdb as a service"
-new = "Exploitation task from Google CTF 2018 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
-topic = 6
-subtopic = "CTF pwn"
-difficulty = 5
-estimated = true
-priority = "optional"
-relevance = "support"
-feel = "Stretch"
-platform = "any"
-kind = "CTF"
-links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/finals/pwn-gdb-as-a-service"]]
-
-[[steps]]
-id = "xgoogle-ctf-2018-finals-just-in-time"
-title = "just in time"
-new = "Exploitation task from Google CTF 2018 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
-topic = 6
-subtopic = "CTF pwn"
-difficulty = 5
-estimated = true
-priority = "optional"
-relevance = "support"
-feel = "Stretch"
-platform = "any"
-kind = "CTF"
-links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/finals/pwn-just-in-time"]]
-
-[[steps]]
-id = "xgoogle-ctf-2018-finals-mitigator"
-title = "mitigator"
-new = "Exploitation task from Google CTF 2018 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
-topic = 6
-subtopic = "CTF pwn"
-difficulty = 5
-estimated = true
-priority = "optional"
-relevance = "support"
-feel = "Stretch"
-platform = "any"
-kind = "CTF"
-links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/finals/pwn-mitigator"]]
-
-[[steps]]
-id = "xgoogle-ctf-2018-finals-mojo"
-title = "mojo"
-new = "Exploitation task from Google CTF 2018 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
-topic = 6
-subtopic = "CTF pwn"
-difficulty = 5
-estimated = true
-priority = "optional"
-relevance = "support"
-feel = "Stretch"
-platform = "any"
-kind = "CTF"
-links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/finals/pwn-mojo"]]
-
-[[steps]]
-id = "xgoogle-ctf-2018-finals-scudo"
-title = "scudo"
-new = "Exploitation task from Google CTF 2018 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
-topic = 6
-subtopic = "CTF pwn"
-difficulty = 5
-estimated = true
-priority = "optional"
-relevance = "support"
-feel = "Stretch"
-platform = "any"
-kind = "CTF"
-links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/finals/pwn-scudo"]]
-
-[[steps]]
-id = "xgoogle-ctf-2018-finals-auth"
-title = "auth"
-new = "Cryptography task from Google CTF 2018 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
-topic = 5
-subtopic = "CTF crypto"
-difficulty = 5
-estimated = true
-priority = "optional"
-relevance = "support"
-feel = "Stretch"
-platform = "any"
-kind = "CTF"
-links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/finals/crypto-auth"]]
-
-[[steps]]
-id = "xgoogle-ctf-2018-finals-ble"
-title = "ble"
-new = "Cryptography task from Google CTF 2018 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
-topic = 5
-subtopic = "CTF crypto"
-difficulty = 5
-estimated = true
-priority = "optional"
-relevance = "support"
-feel = "Stretch"
-platform = "any"
-kind = "CTF"
-links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/finals/crypto-ble"]]
-
-[[steps]]
-id = "xgoogle-ctf-2018-finals-hrefin"
-title = "hrefin"
-new = "Cryptography task from Google CTF 2018 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
-topic = 5
-subtopic = "CTF crypto"
-difficulty = 5
-estimated = true
-priority = "optional"
-relevance = "support"
-feel = "Stretch"
-platform = "any"
-kind = "CTF"
-links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/finals/crypto-hrefin"]]
-
-[[steps]]
-id = "xgoogle-ctf-2018-finals-blind-xss"
-title = "blind xss"
-new = "Web security task from Google CTF 2018 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
-topic = 12
-subtopic = "CTF web"
-difficulty = 5
-estimated = true
-priority = "optional"
-relevance = "separate"
-feel = "Stretch"
-platform = "any"
-kind = "CTF"
-links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/finals/web-blind-xss"]]
-
-[[steps]]
-id = "xgoogle-ctf-2018-finals-js-safe-3"
-title = "js safe 3"
-new = "Web security task from Google CTF 2018 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
-topic = 12
-subtopic = "CTF web"
-difficulty = 5
-estimated = true
-priority = "optional"
-relevance = "separate"
-feel = "Stretch"
-platform = "any"
-kind = "CTF"
-links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/finals/web-js-safe-3"]]
-
-[[steps]]
-id = "xgoogle-ctf-2018-finals-quinify"
-title = "quinify"
-new = "Web security task from Google CTF 2018 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
-topic = 12
-subtopic = "CTF web"
-difficulty = 5
-estimated = true
-priority = "optional"
-relevance = "separate"
-feel = "Stretch"
-platform = "any"
-kind = "CTF"
-links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/finals/web-quinify"]]
-
-[[steps]]
-id = "xgoogle-ctf-2018-finals-distributed"
-title = "distributed"
-new = "Miscellaneous task from Google CTF 2018 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
-topic = 11
-subtopic = "CTF misc"
-difficulty = 5
-estimated = true
-priority = "optional"
-relevance = "separate"
-feel = "Stretch"
-platform = "any"
-kind = "CTF"
-links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/finals/misc-distributed"]]
-
-[[steps]]
-id = "xgoogle-ctf-2018-finals-magic"
-title = "magic"
-new = "Miscellaneous task from Google CTF 2018 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
-topic = 11
-subtopic = "CTF misc"
-difficulty = 5
-estimated = true
-priority = "optional"
-relevance = "separate"
-feel = "Stretch"
-platform = "any"
-kind = "CTF"
 links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/finals/misc-magic"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Python"
+tags = ["libmagic", "state machine", "compiled rules", "xor constraints"]
+also = ["formats", "vm-simple"]
+related = ["xgoogle-ctf-2022-eldar", "xgoogle-ctf-2021-cpp", "xhitcon-ctf-2024-antivirus"]
 
 [[steps]]
 id = "xgoogle-ctf-2018-finals-polyglot"
 title = "polyglot"
-new = "Miscellaneous task from Google CTF 2018 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
-topic = 11
-subtopic = "CTF misc"
-difficulty = 5
-estimated = true
+new = "Craft one zip that gives different files to 7z and unzip, with no warning from either."
+topic = 0
+subtopic = "Files and formats"
+difficulty = 4
 priority = "optional"
-relevance = "separate"
+relevance = "core"
 feel = "Stretch"
 platform = "any"
+format = "Service"
 kind = "CTF"
 links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/finals/misc-polyglot"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "Python"
+tags = ["zip ambiguity", "7z", "central directory", "parser mismatch"]
+also = ["misc-odd"]
+needs = ["xgoogle-ctf-2022-appnote"]
+related = ["xgoogle-ctf-2018-better-zip", "xgoogle-ctf-2022-appnote", "xuiuctf-2022-frame", "xhitcon-ctf-2025-pholyglot", "xdownunderctf-2024-prisoner-processor"]
+writeups = [["Organisers' solution", "https://github.com/google/google-ctf/blob/main/2018/finals/misc-polyglot/solution.py"]]
 
 [[steps]]
 id = "xgoogle-ctf-2018-finals-securesafe-1"
 title = "securesafe 1"
-new = "Miscellaneous task from Google CTF 2018 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
-topic = 11
-subtopic = "CTF misc"
-difficulty = 5
-estimated = true
+new = "Study the circuit and AVR firmware of a small safe, and find out how it leaks its password."
+topic = 7
+subtopic = "Captures, buses and radio"
+difficulty = 4
 priority = "optional"
-relevance = "separate"
+relevance = "core"
 feel = "Stretch"
-platform = "any"
+platform = "multi"
+format = "Firmware"
 kind = "CTF"
 links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/finals/misc-securesafe-1"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+language = "C++"
+tags = ["avr", "firmware dump", "timing side channel", "md5", "uart"]
+also = ["odd-arch", "cr-hash"]
+related = ["pc-microarchitecture-exploitation-13-challenges", "xuiuctf-2022-no-syscalls-allowed", "xgoogle-ctf-2020-tracing", "lo-rhme2-animals"]
+server = true
 
 [[steps]]
 id = "xgoogle-ctf-2018-finals-whisperwhileyouwork"
 title = "whisperwhileyouwork"
-new = "Miscellaneous task from Google CTF 2018 finals. The folder has the files, the source and usually the organisers' solution, so read it only after you try."
+new = "Work out a wireless password by studying a single online video of its owner using it."
 topic = 11
-subtopic = "CTF misc"
-difficulty = 5
-estimated = true
+subtopic = "One of a kind"
+difficulty = 3
 priority = "optional"
 relevance = "separate"
 feel = "Stretch"
-platform = "any"
+platform = "read"
 kind = "CTF"
 links = [["Open the challenge folder", "https://github.com/google/google-ctf/tree/main/2018/finals/keys-whisperwhileyouwork"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+tags = ["video analysis", "wireless key"]
+related = ["xla-ctf-2026-flag-irl"]
+server = true

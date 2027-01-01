@@ -7,7 +7,7 @@ import { Bar, Byte, Page, StepLink, StepRow, Waiting } from "../../security/bits
 import { useProgress, useSecurity } from "../../security/data";
 import { Rich, Txt } from "../../security/html";
 import { Chevron, Right, TickMark } from "../../security/icons";
-import { done, levels, listed, mastered, nextUp, tone, type Group, type Model } from "../../security/model";
+import { done, levelOf, levels, listed, mastered, nextUp, tone, type Group, type Model } from "../../security/model";
 import { calm } from "../../security/morph";
 import { TrailContext } from "../../security/trail";
 
@@ -30,7 +30,7 @@ function Flow({ m }: { m: Model }) {
     const navigate = useNavigate();
     const all = levels(m);
     const next = nextUp(m);
-    const current = next?.group;
+    const current = next && levelOf(m, next);
     const { history } = useRouter();
     /** This entry of the history was landed on before, and the page is still as it was left: Back must not move it. */
     const back = useRef(!!kept && !!(history.location.state as Landed).landed);
@@ -174,7 +174,13 @@ function Inside({ m, g, full, hit, fresh }: { m: Model; g: Group; full: boolean;
     const note = m.path.levels.find((l) => l.number === g.number);
     return (
         <div className={`hx-drop${moves ? " hx-new" : ""}`}>
-            <ol className="hx-steps">{g.steps.map((s) => <StepRow key={s.id} m={m} s={s} hit={hit?.includes(s.id)} />)}</ol>
+            <ol className="hx-steps">{g.steps.slice(0, g.walk).map((s) => <StepRow key={s.id} m={m} s={s} hit={hit?.includes(s.id)} tag={s.priority === "must" ? undefined : "Warm-up"} />)}</ol>
+            {g.steps.length > g.walk && (
+                <>
+                    {g.walk > 0 && <h3 className="hx-h3">Also at this level<small>not needed to go on</small></h3>}
+                    <ol className="hx-steps">{g.steps.slice(g.walk).map((s) => <StepRow key={s.id} m={m} s={s} hit={hit?.includes(s.id)} />)}</ol>
+                </>
+            )}
             <div className="hx-side hx-tx">
                 {g.read && <div><b>Read or watch alongside</b><Rich html={g.read} /></div>}
                 {g.extra && <div><b>Extra practice</b><Rich html={g.extra} /></div>}

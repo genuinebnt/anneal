@@ -1,0 +1,37 @@
+title = "In order"
+note = "The task names come from a player's tracking page, because Root-Me blocks automated readers. Newer tasks may be missing, so check the site's own list for anything added since."
+
+[[stages]]
+title = "1. Cracking, first steps"
+text = "Password checks on different formats and processors."
+items = ["rm-elf0", "rmx-elf-x86-basic", "rm-pe0", "rm-cpp", "rmx-pe-dotnet-0-protection", "rmx-elf-mips-basic-crackme", "rmx-elf-x64-golang-basic", "rmx-elf-x86-fake-instructions", "rm-ptrace", "rmx-wasm-introduction", "rm-arm", "rm-elfx64kg", "godot0", "unitysave", "g-mono"]
+
+[[stages]]
+title = "2. Cracking, middle"
+text = "Keygens, managed code, bytecode and the first real anti-debug tricks."
+items = ["rmx-pe-dotnet-basic-anti-debug", "dotnet1", "rmx-pyc-bytecode", "rmx-elf-x86-no-software-breakpoints", "rmx-lua-bytecode", "rm-machokg", "rmx-elf-arm-crackme-1337", "rmx-elf-x86-crackpass", "rmx-elf-x86-exploitme", "rmx-elf-x86-random-crackme", "gameboy", "rmx-pdf-javascript", "rmx-pe-x86-xor-madness", "rmx-elf-arm-crypted", "rmx-elf-x64-crackme-automating", "seh", "m-ps", "rmx-apk-anti-debug", "rm-godot1", "rm-unity3", "il2cpp"]
+
+[[stages]]
+title = "3. Cracking, hard"
+text = "Nanomites, packers, virtual machines and hidden control flow."
+items = ["rmx-elf-x64-nanomites-introduction", "rmx-elf-x86-anti-debug", "rm-dnkg", "rm-pe32kg", "rmx-pe-x86-autope", "rmx-elf-x86-keygenme", "rmx-wasm-find-the-npc", "rmx-bash-vm", "rm-elfkg2", "rmx-elf-x64-anti-debug-and-equations", "nanomites", "rmx-elf-x86-packed", "rmx-pe-x86-runpe", "rmx-elf-x86-vm", "rmx-elf-x64-hidden-control-flow", "rmx-ringgit", "rmx-white-box-cryptography-2"]
+
+[[stages]]
+title = "4. App-System, the basics"
+text = "Memory bugs with the source code given. This is the longest gentle exploitation ladder online."
+items = ["rmx-elf-x86-stack-buffer-overflow-basic-1", "rmx-elf-x86-stack-buffer-overflow-basic-2", "rmx-pe32-stack-buffer-overflow-basic", "rmx-elf-x86-format-string-bug-basic-1", "rmx-elf-x64-stack-buffer-overflow-basic", "rmx-elf-x86-format-string-bug-basic-2", "rmx-elf-x86-race-condition", "rmx-elf-arm-stack-buffer-overflow-basic", "rmx-elf-mips-stack-buffer-overflow-no-nx", "rmx-elf-x64-double-free", "rmx-elf-x86-stack-buffer-overflow-basic-3", "rmx-elf-x86-use-after-free-basic", "rmx-elf-arm-stack-spraying", "rmx-elf-x64-stack-buffer-overflow-pie", "rmx-elf-x86-bss-buffer-overflow", "rmx-elf-x86-stack-buffer-overflow-basic-4", "rmx-elf-x86-stack-buffer-overflow-basic-6", "rmx-elf-x86-format-string-bug-basic-3"]
+
+[[stages]]
+title = "5. App-System, the middle"
+text = "ROP, other processors, information leaks and the heap."
+items = ["rmx-pe32-advanced-stack-buffer-overflow", "rmx-elf-arm-basic-rop", "rmx-elf-mips-basic-rop", "rmx-elf-x86-stack-buffer-overflow-c-vtables", "rmx-pe32-format-string-bug", "rmx-elf-x64-logic-bug", "rmx-elf-x86-bug-hunting-several-issues", "rmx-elf-x86-stack-buffer-and-integer-overflow", "rmx-elf-x86-ret2dl-resolve", "rmx-elf-x86-stack-buffer-overflow-basic-5", "rmx-elf-x64-stack-buffer-overflow-advanced", "rmx-elf-mips-format-string-glitch", "rmx-elf-x64-heap-filling", "rmx-elf-x86-information-leakage-with-stack-smashing-protecto", "rmx-elf-x64-file-structure-hacking", "rmx-elf-arm-race-condition", "rmx-elf-x64-browser-exploit-intro", "rmx-elf-x64-heap-safe-linking-bypass", "rmx-elf-x64-ret2dl-init", "rmx-elf-x86-out-of-bounds-attack-french-paradox", "rmx-elf-x86-remote-bss-buffer-overflow", "rmx-elf-x86-remote-format-string-bug", "rmx-pe32-basic-rop", "rmx-elf-x64-remote-heap-buffer-overflow-fastbin", "rmx-elf-x86-blind-remote-format-string-bug"]
+
+[[stages]]
+title = "6. App-System, kernels and hardened programs"
+text = "The Linux and Windows kernel, and programs with every protection on."
+items = ["rmx-linkern-arm-vulnerable-syscall", "rmx-linkern-x86-buffer-overflow-basic-1", "rmx-linkern-x86-null-pointer-dereference", "rmrace", "rmx-elf-arm-alphanumeric-shellcode", "rmx-elf-mips-urlencoded-format-string-bug", "rmx-elf-x86-hardened-binary-1-to-4", "rmx-linkern-mipsel-vulnerable-ioctl", "rmx-linkern-x64-reentrant-code", "rmx-elf-arm-heap-format-string-bug", "rmx-elf-x64-sigreturn-oriented-programming", "rmx-elf-arm-format-string-bug", "rmx-elf-arm-use-after-free", "rmx-elf-x64-file-structure-hijacking", "rmx-elf-x64-heap-feng-shui", "rmx-elf-x64-off-by-one-bug", "rmx-elf-x86-hardened-binary-5", "rmx-linkern-arm-stack-overflow", "rmx-linkern-x86-basic-rop", "rmx-elf-arm-heap-off-by-one", "rmx-elf-x64-remote-heap-buffer-overflow-1", "rmx-elf-x86-hardened-binary-6-and-7", "rmx-elf-x86-remote-stack-buffer-overflow-hardened", "rmx-linkern-x64-rowhammer", "rmx-linkern-x64-slub-off-by-one", "rmx-elf-arm-heap-buffer-overflow-wilderness", "rmx-elf-arm-heap-overflow", "rmx-elf-x64-seccomp-whitelist", "rmx-elf-x86-blind-rop", "rmx-linkern-x64-memory-exploration", "rmx-winkern-x64-advanced-stack-buffer-overflow-rop", "rmx-winkern-x64-use-after-free", "rmx-elf-x64-remote-heap-buffer-overflow-2", "rmx-elf-x64-advanced-heap-exploitation-heap-leakless-and-for", "rmx-elf-x64-blind-rop", "rmx-elf-x64-browser-exploit-bitstring"]
+
+[[stages]]
+title = "7. The other nine categories"
+text = "Each is a full ladder of its own. Work down it in the site's order. The task names aren't listed here yet."
+items = ["rmx-app-script-28-tasks", "rmx-cryptanalysis-60-tasks", "rmx-forensics-28-tasks", "rmx-network-26-tasks", "rmx-programming-18-tasks", "rmx-realist-44-tasks", "rmx-steganography-23-tasks", "rmx-web-client-33-tasks", "rmx-web-server-74-tasks"]

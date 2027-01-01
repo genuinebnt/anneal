@@ -37,17 +37,17 @@ steps = ["roster", "zoo"]
 before = 7
 name = "Kernel exploitation"
 test = "Write a ROP chain, exploit a use-after-free, load a kernel module and read a crash."
-redo = "go back to levels 4 and 6"
-back = "6"
-steps = ["phxheap", "dynalloc"]
+redo = "redo the ROP, heap and kernel module steps in level 5"
+back = "5"
+steps = ["ropemp", "lo-protostar-heap0", "xuiuctf-2023-corny-kernel"]
 
 [[checks]]
 before = 8
 name = "Flare-On"
 test = "Solve three difficulty 4 crackmes with no writeup."
-redo = "finish the hard ones in levels 4 to 6"
-back = "4"
-steps = ["attacklab", "rustylock"]
+redo = "redo the hard ones in level 6"
+back = "6"
+steps = ["xgoogle-ctf-2024-rustyschool", "fl-magic", "xcrackmes-one-ctf-2026-fatmike"]
 
 # `skip`: you can start after this level if you can already do this. `opens`: tracks that start once the level is done.
 [[levels]]

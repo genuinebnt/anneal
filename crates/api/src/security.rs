@@ -42,12 +42,13 @@ fn row(s: &Step) -> Value {
     json!({
         "id": s.id, "title": s.title, "new": s.new, "topic": s.topic, "subtopic": s.subtopic, "difficulty": s.difficulty,
         "estimated": s.estimated, "priority": s.priority, "relevance": s.relevance, "platform": s.platform, "format": s.format,
-        "kind": s.kind, "own": s.own, "lessons": s.lessons,
+        "kind": s.kind, "own": s.own, "lessons": s.lessons, "language": s.language,
+        "repeats": s.repeats,
     })
 }
 
 fn group(g: &Group) -> Value {
-    json!({ "id": g.id, "kind": g.kind, "number": g.number, "name": g.name, "summary": g.summary, "read": g.read, "extra": g.extra, "steps": g.steps.iter().map(row).collect::<Vec<_>>() })
+    json!({ "id": g.id, "kind": g.kind, "number": g.number, "name": g.name, "summary": g.summary, "read": g.read, "extra": g.extra, "path": g.path, "steps": g.steps.iter().map(row).collect::<Vec<_>>() })
 }
 
 /// `GET /api/security`: everything but the steps' and lessons' own pages, with the owner's progress.
@@ -62,6 +63,7 @@ pub async fn overview(State(s): State<AppState>) -> ApiResult<Json<Value>> {
     Ok(Json(json!({
         "topics": cat.topics,
         "groups": cat.groups.iter().map(group).collect::<Vec<_>>(),
+        "skills": cat.skills,
         "lessons": lessons,
         "routes": cat.routes,
         "path": cat.path,
