@@ -1,0 +1,21 @@
+# SPOILER: see gen.py. {code} in an answer is replaced by gen.code().
+give = ["check.py"]
+
+[[builds]]
+name = "vault"
+letter = "C"
+sources = ["vault.cpp"]
+flags = ["-O1", "-fno-exceptions"]
+stripped = true
+targets = ["linux-arm64", "macos-arm64"]
+
+[tested]
+linux-arm64 = "emulated"
+macos-arm64 = "emulated"
+
+[[answers]]
+id = "code"
+prompt = "The code check.py prints when all 100 serials are right"
+example = "VAULT-0123456789"
+salt = "vault-code"
+text = "{code}"

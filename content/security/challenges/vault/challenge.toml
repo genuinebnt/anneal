@@ -1,0 +1,91 @@
+id = "vault"
+version = 1
+kind = "challenge"
+run = """
+Vault door takes a name and a serial, and every name has exactly one serial that opens it. Write a program that works out the serial for any name.
+
+The program is written in C++ and built for 64-bit ARM, the processor in phones, a Raspberry Pi and newer Macs. It has no function names, and you get no source. The two downloads hold the same vault, so pick the one you can run.
+
+**Check your generator**
+
+The zip also holds `check.py`. It runs your generator for 100 names and prints a code if every serial is right. Enter that code here. Your generator gets the name as its last argument and prints only the serial. It can be in any language:
+
+```console
+$ python3 check.py python3 keygen.py
+```
+
+**Mac with Apple silicon**
+
+Clear the download mark first, because macOS blocks programs that aren't from a registered developer:
+
+```console
+$ cd vault
+$ xattr -d com.apple.quarantine vault
+$ chmod +x vault && ./vault "Ada Lovelace" 01234567-89ABCDEF
+```
+
+**Linux or WSL on an ordinary PC**
+
+QEMU runs the ARM program for you, and `gdb-multiarch` can debug it there:
+
+```console
+$ sudo apt install qemu-user libc6-arm64-cross libstdc++6-arm64-cross gdb-multiarch
+$ unzip vault-linux-arm64.zip && cd vault
+$ chmod +x vault
+$ qemu-aarch64 -L /usr/aarch64-linux-gnu ./vault "Ada Lovelace" 01234567-89ABCDEF
+```
+
+**64-bit ARM Linux, such as a Raspberry Pi**
+
+Use the Linux download and run `./vault` directly.
+"""
+
+[[hints]]
+text = """
+Find `main` from the text "The vault opens." It reads the serial as two 32-bit numbers, makes one object, and passes the name and both numbers to one function. Inside that function you'll find a loop that calls a function whose address comes from memory (`blr` with a register). To know what it calls, go back to where the object is made.
+"""
+
+[[hints]]
+text = """
+- The vault object is a list of four pointers. Each points to a smaller object that holds two things: a pointer to a table of functions, and a 32-bit key.
+- The loop always calls the third function in the table. There are four tables, so there are four such functions, and each is only a few instructions long.
+- C++ leaves the class names in the file, even without function names. Look at what sits just before each table.
+- The name becomes one number first. Everything else is done to your serial, so you need to run that part backwards.
+"""
+
+[[hints]]
+text = """
+- **Name:** start with `0x1F2E3D4C`. For each letter, multiply by 33, then XOR with the letter. Call the result `want`.
+- **Tumblers, in order:** multiply by `0x2545F491`, XOR with `0xC0DEC0DE`, rotate left by 11, add `0x7A11ED00`. Every result keeps 32 bits.
+- **Left half:** goes through all four, starting at number `want % 4` and wrapping round. It must come out as `want`.
+- **Right half:** the same, starting one tumbler later. It must come out as `want` XOR the left half.
+- **Backwards:** undo the last tumbler first. To undo the multiplication, multiply by the inverse, which Python gives you with `pow(0x2545F491, -1, 2**32)`.
+"""
+
+[[downloads]]
+file = "vault-linux-arm64.zip"
+build = "C"
+os = "linux"
+arch = "arm64"
+format = "ELF"
+bytes = 5974
+sha256 = "4902050df381b82da67bb6448004a895b11b9741aa0ef7cb8ce49c9e33a071f9"
+tested = "emulated"
+
+[[downloads]]
+file = "vault-macos-arm64.zip"
+build = "C"
+os = "macos"
+arch = "arm64"
+format = "Mach-O"
+bytes = 4944
+sha256 = "03d3da84f1abdde4dc44bc2543fb94588f8a2f428c84c2aba23d900d95b5f2e1"
+tested = "emulated"
+
+[[answers]]
+id = "code"
+prompt = "The code check.py prints when all 100 serials are right"
+example = "VAULT-0123456789"
+case_sensitive = false
+salt = "vault-code"
+sha256 = ["7f65c676dc6f9612b4fdd02557fe5e9a8cee2d7edc6c002a026d28929d5fc4b5"]

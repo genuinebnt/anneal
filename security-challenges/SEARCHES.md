@@ -56,8 +56,8 @@ Searched on 1 January 2027. "Read" means the exercise page itself was read. "Lis
 
 ### Nothing good found, so build (7)
 
-- **C12 Vault door** (ARM64 C++ keygenme). Found Root-Me's 32-bit ARM crackme and picoCTF's ARM listings, but no C++ keygenme for ARM64.
-- **C14 Ferris wheel** (Rust errors in assembly). Found articles by [Check Point](https://research.checkpoint.com/2023/rust-binary-analysis-feature-by-feature/) and others, and Rust crackmes, but nothing that makes you predict which error path an input takes.
+- **C12 Vault door** (ARM64 C++ keygenme). Found Root-Me's 32-bit ARM crackme and picoCTF's ARM listings, but no C++ keygenme for ARM64. Built: `vault/`.
+- **C14 Ferris wheel** (Rust errors in assembly). Found articles by [Check Point](https://research.checkpoint.com/2023/rust-binary-analysis-feature-by-feature/) and others, and Rust crackmes, but nothing that makes you predict which error path an input takes. PascalCTF 2026's [Curly Crab](https://frederik353.github.io/writeups/ctfs/pascal-26/curly-crab/) is a Rust program, but its writeup treats the error paths as noise, and it links no download. Built: `ferris/`.
 - **C20 Speedrunner** (a game that checks itself). Found single-purpose samples and large commercial games, but no small game for it.
 - **C21 Tell me your constants** (name eight ciphers). Found challenges with one altered cipher each, and [lecture notes](https://github.com/nullteilerfrei/reversing-class/blob/master/lecture-notes/reversing-class.md) that use live malware.
 - **C29 Hide and seek** (write a rootkit detector). Found a [tutorial with its answers](https://tiny.write.as/thomrstrom/diy-linux-kernel-rootkit-detection), and course work that asks for the rootkit instead.
@@ -69,5 +69,4 @@ Three repositories might cover some of these and couldn't be opened: [re-dojo](h
 ### Bosses
 
 - **Level 2:** the CMU Bomb Lab is already in the level and does this job: six mixed phases in one program. Use it, no boss2.
-- **C27, C31 and C36** become the bosses of levels 6, 7 and 8, because they already combine reversing, crypto and exploitation.
-- **Levels 3 to 5:** not searched level by level yet. A first search for one small program that needs unpacking, reversing, crypto and exploitation found only large ones, such as [Hexacon 2022](https://www.robertxiao.ca/hacking/hexacon-2022/).
+- **Levels 3 to 8:** Genuine decided on 2027-01-01 to use existing challenges only for packers, deobfuscation, kernel exploitation and combined exercises. So C27, C31 and C36 are not built, and the thread "Finish blocked curriculum work" picks the bosses. A first search for one small program that needs unpacking, reversing, crypto and exploitation found only large ones, such as [Hexacon 2022](https://www.robertxiao.ca/hacking/hexacon-2022/).

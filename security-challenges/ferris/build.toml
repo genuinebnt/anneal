@@ -1,0 +1,30 @@
+# SPOILER: see gen.py. {code} in an answer is replaced by gen.code().
+give = ["check.py"]
+
+[[builds]]
+name = "ferris"
+letter = "C"
+sources = ["ferris.rs"]
+flags = ["--edition", "2024", "-O", "-C", "overflow-checks=on", "-C", "codegen-units=1"]
+stripped = true
+targets = ["linux-x64", "linux-arm64", "windows-x64"]
+
+[[builds]]
+name = "ferris-names"
+letter = "B"
+sources = ["ferris.rs"]
+flags = ["--edition", "2024", "-O", "-C", "overflow-checks=on", "-C", "codegen-units=1"]
+stripped = false
+targets = ["linux-x64", "linux-arm64", "windows-x64"]
+
+[tested]
+linux-x64 = "run"
+linux-arm64 = "emulated"
+windows-x64 = "emulated"
+
+[[answers]]
+id = "code"
+prompt = "The code check.py prints when it has seen all ten endings"
+example = "FERRIS-0123456789"
+salt = "ferris-code"
+text = "{code}"
