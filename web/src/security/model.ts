@@ -125,6 +125,30 @@ export function nextUp(m: Model): Step | undefined {
     return left.find((s) => s.priority === "must") ?? left[0];
 }
 
+/** The same inside one topic: its first must-learn on the path, then practice, then the optional ones, and only then what the path leaves out,
+ *  the easiest first. */
+export function nextAbout(m: Model, topic: number): Step | undefined {
+    const left = m.steps.filter((s) => s.topic === topic && !m.solved.has(s.id));
+    const path = levels(m).flatMap((g) => g.steps.filter((s) => s.topic === topic && !m.solved.has(s.id)));
+    const first = (l: Step[]) => (["must", "practice", "optional"] as const).map((p) => l.find((s) => s.priority === p)).find(Boolean);
+    return first(path) ?? first(left.sort((a, b) => a.difficulty - b.difficulty));
+}
+
+/** What "Pick one for me" draws from: things to start tonight. On the path that is the level reached and the one after it, elsewhere what is
+ *  no harder than those are; the skills whose basis is done come first. When all that is left is harder, the easiest of it. */
+export function within(m: Model, from: Step[]): Step[] {
+    const now = nextUp(m)?.level ?? 8;
+    const hard = Math.min(5, 1 + Math.ceil(now / 2));
+    const near = from.filter((s) => (s.level ? s.level <= now + 1 : s.difficulty <= hard));
+    if (!near.length) {
+        // a few to draw from, so the same one doesn't come every time
+        const easy = [...from].sort((a, b) => a.difficulty - b.difficulty);
+        return easy.filter((s) => s.difficulty <= easy[Math.min(2, easy.length - 1)]!.difficulty);
+    }
+    const ready = near.filter((s) => s.skill && s.skill.level <= now + 1 && s.skill.needs.every((n) => mastered(m, m.skill.get(n)!)));
+    return ready.length ? ready : near;
+}
+
 /** A track with the steps its route borrows from the path and other tracks. */
 export function listed(g: Guide, group: Group): Step[] {
     const route = g.routes[group.id];
@@ -183,13 +207,14 @@ export const facts = (s: SecStep) => [...new Set([platformOf(s), s.language, s.k
 export function tonight(m: Model): { next: Step | undefined; change: Step | undefined; lesson: SecLessonRow | undefined; due: boolean; other: Step | undefined } {
     const next = nextUp(m);
     const todo = m.steps.filter((s) => !m.solved.has(s.id) && s !== next);
-    const good = todo.filter((s) => !s.own && !s.estimated && s.group.kind !== "contest" && s.topic !== next?.topic);
-    const from = good.length ? good : todo;
-    const change = from.find((s) => s.topic === 9 && s.difficulty <= 3) ?? from.find((s) => s.difficulty <= 2) ?? from[0];
+    // what is next in the other topics, the earliest level first; a game if this level has one
+    const ahead = m.topics.flatMap((_, i) => (i === next?.topic ? [] : (nextAbout(m, i) ?? []))).filter((s) => s.level && s.priority === "must" && !s.own && !s.estimated);
+    const from = ahead.length ? ahead.sort((a, b) => a.level! - b.level!) : todo.filter((s) => s.topic !== next?.topic);
+    const change = from.find((s) => s.topic === 9 && (s.level ?? 9) <= (next?.level ?? 0)) ?? from[0] ?? todo[0];
     const unread = (l: SecLessonRow | undefined) => l && !m.read.has(l.id);
     const due = next && (next.lessons.map((l) => m.lesson.get(l)).find(unread) ?? m.lessons.find((l) => unread(l) && l.next.includes(next.id)));
     const lesson = due ?? [m.lesson.get("asm"), m.lesson.get("method"), ...m.lessons].find(unread);
-    return { next, change, lesson, due: !!due, other: from.find((s) => s !== change && s.topic !== change?.topic && s.difficulty <= 3) };
+    return { next, change, lesson, due: !!due, other: from.find((s) => s !== change && s.topic !== change?.topic) };
 }
 
 // ---- search and filters on the Challenges page ----

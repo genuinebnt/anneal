@@ -84,8 +84,8 @@ function One({ m, k }: { m: Model; k: Skill }) {
                             <Progress m={m} steps={once} more=" solved" />
                         </section>
                         {k.needs.length > 0 && <section><h2>Learn these first</h2><Names m={m} ids={k.needs} /></section>}
-                        {k.opens.length > 0 && <section><h2>Opens the way to</h2><p><SkillLinks m={m} ids={k.opens} /></p></section>}
-                        {!list && <section><h2>On the path</h2><p>{k.kind === "side" ? "A side skill: useful in contests, and not needed on the path." : <>Starts at <Link className="hx-x" to="/security/path" search={{ level: k.level }}>level {k.level}</Link>.</>}</p></section>}
+                        {k.opens.length > 0 && <section className="aft"><h2>Opens the way to</h2><p><SkillLinks m={m} ids={k.opens} /></p></section>}
+                        {!list && <section className="aft"><h2>On the path</h2><p>{k.kind === "side" ? "A side skill: useful in contests, and not needed on the path." : <>Starts at <Link className="hx-x" to="/security/path" search={{ level: k.level }}>level {k.level}</Link>.</>}</p></section>}
                     </aside>
                 </div>
                 <Pager prev={turn(near[at - 1])} next={turn(near[at + 1])} within={` in ${m.topics[k.topic]!.toLowerCase()}`} />

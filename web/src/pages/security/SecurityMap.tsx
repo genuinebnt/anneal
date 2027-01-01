@@ -8,7 +8,7 @@ import { useSecurity } from "../../security/data";
 import { Digits } from "../../security/digits";
 import { Txt } from "../../security/html";
 import { Book, Close, Left, Right, TickMark } from "../../security/icons";
-import { DIFFICULTY, PRIORITY, byteOf, capital, count, done, facts, label, levelOf, listed, nextUp, ofKind, tone, tonight, type Group, type Model, type Step } from "../../security/model";
+import { DIFFICULTY, PRIORITY, byteOf, capital, count, done, facts, label, levelOf, listed, nextAbout, nextUp, ofKind, tone, tonight, type Group, type Model, type Step } from "../../security/model";
 import { calm } from "../../security/morph";
 import { TrailContext } from "../../security/trail";
 import { Topics } from "./shared";
@@ -34,7 +34,12 @@ function Dump({ m }: { m: Model }) {
     const { topic } = useSearch({ strict: false }) as { topic?: number };
     const navigate = useNavigate();
     const next = nextUp(m);
-    const [picked, setPicked] = useState(() => (last && m.step.has(last) ? last : (next ?? m.steps.find((x) => !m.solved.has(x.id)) ?? m.steps[0]!).id));
+    /** What the map opens on: the next of the topic it is narrowed to, or of the path. */
+    const start = (t: number | undefined) => (t === undefined ? (next ?? m.steps.find((x) => !m.solved.has(x.id)) ?? m.steps[0]!) : (nextAbout(m, t) ?? m.steps.find((x) => x.topic === t) ?? m.steps[0]!));
+    const [picked, setPicked] = useState(() => {
+        const was = last ? m.step.get(last) : undefined;
+        return was && (topic === undefined || was.topic === topic) ? was.id : start(topic).id;
+    });
     const [sheet, setSheet] = useState(false);
     const [names, setNames] = useState(() => getPref(NAMES, false));
     const [tip, setTip] = useState<Tip | null>(null);
@@ -140,10 +145,7 @@ function Dump({ m }: { m: Model }) {
     const choose = (t: number | undefined) => {
         void navigate({ to: "/security", search: { topic: t }, replace: true, resetScroll: false });
         setSheet(false);
-        if (t !== undefined && s.topic !== t) {
-            const first = m.steps.find((x) => x.topic === t && !m.solved.has(x.id));
-            if (first) pick(first.id, false);
-        }
+        if (t !== undefined && s.topic !== t) pick(start(t).id, false);
     };
     const show = (on: boolean) => {
         const top = dump.current!.getBoundingClientRect().top;
@@ -203,7 +205,7 @@ function Dump({ m }: { m: Model }) {
                             return <StripRow key={i} m={m} topic={i} strip={l} offset={at} picked={s.topic === i ? s.id : null} onPick={tap} onTip={setTip} />;
                         })}
                     </div>
-                    <Inspector m={m} s={s} next={s === next} onMove={move} />
+                    <Inspector m={m} s={s} why={m.solved.has(s.id) ? undefined : topic !== undefined && s === start(topic) ? `Next in ${m.topics[topic]}` : s === next ? "Next for you" : undefined} onMove={move} />
                 </div>
             </div>
             <Sheet m={m} s={s} open={sheet} onMove={move} onClose={shut} />
@@ -348,13 +350,13 @@ const MoveButtons = ({ onMove }: { onMove: (by: number) => void }) => (
 );
 
 /** What the chosen byte is, beside the map. */
-function Inspector({ m, s, next, onMove }: { m: Model; s: Step; next: boolean; onMove: (by: number) => void }) {
+function Inspector({ m, s, why, onMove }: { m: Model; s: Step; why: string | undefined; onMove: (by: number) => void }) {
     const g = levelOf(m, s) ?? s.group;
     return (
         <aside className="hx-pn hx-insp" style={tone(s.topic)} aria-label="The chosen byte">
             <div className="hx-insp-in">
                 <div className="hx-row">
-                    <span className="hx-where">{next && <><b>Next for you</b><br /></>}{g.kind === "level" ? `Level ${g.number}, ${g.name}` : capital(g.name)}</span>
+                    <span className="hx-where">{why && <><b>{why}</b><br /></>}{g.kind === "level" ? `Level ${g.number}, ${g.name}` : capital(g.name)}</span>
                     <span className="hx-nav"><MoveButtons onMove={onMove} /></span>
                 </div>
                 <div aria-live="polite">

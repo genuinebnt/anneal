@@ -375,7 +375,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
                 void nav({ to: "/security/c/$id", params: { id: s.id } });
             }, `sec-${s.id}`);
             const topic = security!.topics[s.topic]!;
-            hits.push({ key: `sec-${s.id}`, label: s.title, kind: "Security", glyph: byteOf(s), color: "var(--lt)", sub: `security · ${topic} · ${home(s)}`, rows: [["Topic", topic], ["Difficulty", DIFFICULTY[s.difficulty]!], ["Solved", security!.solved.has(s.id) ? "yes" : "not yet"]], go, acts: [{ label: "Open", run: go }, { label: "Open in a new tab", run: () => window.open(`/security/c/${s.id}`, "_blank", "noopener") }] });
+            hits.push({ key: `sec-${s.id}`, label: s.title, kind: "Security", glyph: byteOf(s).toUpperCase(), color: "var(--lt)", sub: `security · ${topic} · ${home(s)}`, rows: [["Topic", topic], ["Difficulty", DIFFICULTY[s.difficulty]!], ["Solved", security!.solved.has(s.id) ? "yes" : "not yet"]], go, acts: [{ label: "Open", run: go }, { label: "Open in a new tab", run: () => window.open(`/security/c/${s.id}`, "_blank", "noopener") }] });
         }
         for (const t of tracks.data ?? []) hits.push({ key: `t-${t.slug}`, label: `${t.code} · ${t.name}`, kind: "Track", glyph: "R", color: "var(--vio)", go: close(() => nav({ to: "/t/$track", params: { track: t.slug } }), `t-${t.slug}`) });
         for (const p of course.data?.projects ?? [])

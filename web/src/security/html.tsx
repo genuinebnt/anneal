@@ -20,7 +20,7 @@ function Ref({ to, m }: { to: string; m: Model | undefined }) {
 }
 
 /** Long code may break after the signs that join its parts, never inside a word. */
-const soft = (t: string): ReactNode => (t.length < 12 ? t : t.split(/(?<=[/._:](?![/._:]))/).map((part, i) => <Fragment key={i}>{i > 0 && <wbr />}{part}</Fragment>));
+const soft = (t: string): ReactNode => (t.length < 24 ? t : t.split(/(?<=[/._:](?![/._:]))/).map((part, i) => <Fragment key={i}>{i > 0 && <wbr />}{part}</Fragment>));
 
 function toReact(nodes: NodeListOf<ChildNode> | ChildNode[], m: Model | undefined, heading: () => string): ReactNode[] {
     return [...nodes].map((n, i) => {

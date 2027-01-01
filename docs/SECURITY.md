@@ -77,6 +77,8 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
 - A skill starts at the level of the path that first asks for it (its earliest must-learn there); its own `level` counts only when the path
   never does. Repeats of a task (`repeats`) are listed but not counted, so every count can reach its end.
 - Nothing that was just pressed may move: what appears after solving comes after the button, and the write-ups stay shut.
+- "What is next" in a topic (`nextAbout`) is the first unsolved must-learn on the path, then practice, then optional; the map's panel, its
+  address and "A change of topic" all use it. "Pick one for me" draws from what can be started now (`within`), unless a difficulty is set.
 - Every difficulty has its own row in the map's strips for libraries and contests.
 
 ## Tests

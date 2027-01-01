@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import type { SecOverview } from "../src/api";
-import { find, guideOf, levels, meant, nextIn, ofKind } from "../src/security/model.ts";
+import { find, guideOf, levels, meant, nextAbout, nextIn, ofKind, within } from "../src/security/model.ts";
 
 // The Security section (docs/SECURITY.md). Progress made here is undone at the end of each test.
 const guide = async (page: Page) => (await (await page.request.get("/api/security")).json()) as SecOverview;
@@ -495,4 +495,41 @@ test("a level is landed on below the header when the letters arrive late", async
     await page.evaluate(() => document.fonts.ready);
     const room = () => level.evaluate((e) => Math.round(e.getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr-h"))));
     await expect.poll(room).toBe(14);
+});
+
+test("a topic on the map offers what comes next in it, pressed or opened by its address", async ({ page }) => {
+    const o = await guide(page);
+    const model = { ...guideOf(o), solved: new Set(Object.keys(o.progress.solved)), read: new Set(o.progress.read), passed: new Set(o.progress.passed) };
+    const panel = page.locator(".hx-insp");
+    for (const name of ["Crypto", "Kernel and firmware"]) {
+        const topic = o.topics.indexOf(name);
+        const next = nextAbout(model, topic)!;
+        const open = levels(model).flatMap((g) => g.steps).filter((s) => s.topic === topic && s.priority === "must" && !model.solved.has(s.id));
+        expect(next.id).toBe(open[0]!.id);
+        await page.goto("/security");
+        await page.getByRole("button", { name, exact: true }).click();
+        await expect(panel.getByRole("heading")).toHaveText(next.title);
+        await page.reload();
+        await expect(panel.getByRole("heading")).toHaveText(next.title);
+        await expect(panel.getByText(`Next in ${name}`)).toBeVisible();
+        await expect(page.locator(`[data-b="${next.id}"]`)).toHaveClass(/\bsel\b/);
+    }
+});
+
+test("Pick one for me draws from what can be started now, unless a difficulty is asked for", async ({ page }) => {
+    const o = await guide(page);
+    const model = { ...guideOf(o), solved: new Set(Object.keys(o.progress.solved)), read: new Set(o.progress.read), passed: new Set(o.progress.passed) };
+    const open = model.steps.filter((s) => !model.solved.has(s.id));
+    const near = within(model, open);
+    expect(near.length).toBeGreaterThan(20);
+    expect(near.every((s) => (s.level ? s.level <= 2 : s.difficulty <= 2))).toBe(true);
+    const heap = find(model, { topic: 6, q: "heap" });
+    expect(Math.max(...within(model, heap).map((s) => s.difficulty))).toBeLessThan(Math.max(...heap.map((s) => s.difficulty)));
+    // the last of them every time, so the test knows which
+    await page.addInitScript(() => (Math.random = () => 0.9999));
+    for (const [search, from] of [["", near], ["?diff=5", open.filter((s) => s.difficulty === 5)]] as const) {
+        await page.goto(`/security/challenges${search}`);
+        await page.getByRole("button", { name: "Pick one for me" }).click();
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText(from.at(-1)!.title);
+    }
 });
