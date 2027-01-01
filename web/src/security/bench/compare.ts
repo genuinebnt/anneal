@@ -168,9 +168,13 @@ export function align(left: readonly string[], right: readonly string[]): Aligne
     return { marks, changed, only: [a.length - pairs, c.length - pairs], near: pairs >= 0.6 * Math.max(a.length, c.length) };
 }
 
-/** A hue for every line of C in use, neighbours far apart, so two lines in a row never look alike. */
-export function hues(lists: readonly Listing[]): Map<number, number> {
-    const lines = [...new Set(lists.flatMap((l) => l[1]))].filter(Boolean).sort((p, q) => p - q);
+/** The lines of C that any recorded build of a program turned into instructions. */
+export const linesOf = (r: Recorded, program: string): number[] =>
+    Object.entries(r.run).flatMap(([k, n]) => (k.startsWith(`${program}.`) ? (r.out[n]?.[1] ?? []) : []));
+
+/** A hue for each of these lines of C, neighbours far apart, so two lines in a row never look alike. */
+export function hues(of: readonly number[]): Map<number, number> {
+    const lines = [...new Set(of)].filter(Boolean).sort((p, q) => p - q);
     const n = lines.length;
     const gcd = (p: number, q: number): number => (q ? gcd(q, p % q) : p);
     let stride = Math.max(1, Math.round(n * 0.38));

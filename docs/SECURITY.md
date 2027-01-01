@@ -91,6 +91,9 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
 - What an action brought about is said in text beside its button, never on a dimmed button.
 - On a phone, what a press brings about is scrolled into sight when it lands below the fold.
 - Every difficulty has its own row in the map's strips for libraries and contests.
+- The keyboard goes with the page: on a new page it starts at the page's name, and after Back at what was opened (`arrive.ts`).
+- A line of C has one colour per program, whatever it is compared with (`linesOf`, `hues`).
+- What a page shows while it loads has the shape of what comes, so nothing moves when it does.
 
 ## Tests
 

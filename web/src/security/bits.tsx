@@ -1,8 +1,9 @@
 // The small parts the Security pages share: a byte, a tick box, a row, a progress bar, the page itself.
 import { Link, type LinkProps } from "@tanstack/react-router";
-import { Fragment, useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { Header } from "../components/Header";
 import type { SecLessonRow, SecPriority } from "../api";
+import { useArrival } from "./arrive";
 import { useFreshMarks, useProgress } from "./data";
 import { Digits } from "./digits";
 import { Txt } from "./html";
@@ -14,6 +15,8 @@ import { useFollow } from "./trail";
 /** The frame of every page of the section. */
 export function Page({ children, title }: { children: ReactNode; title?: string }) {
     useFreshMarks();
+    const main = useRef<HTMLElement>(null);
+    const follow = useArrival(main);
     useEffect(() => {
         if (!title) return;
         const before = document.title;
@@ -23,7 +26,7 @@ export function Page({ children, title }: { children: ReactNode; title?: string 
     return (
         <>
             <Header area="sec" />
-            <main className="hx">{children}</main>
+            <main className="hx" ref={main} onClickCapture={follow}>{children}</main>
         </>
     );
 }
@@ -54,6 +57,27 @@ export function Waiting({ failed, retry, what = "The challenge list", shape }: {
     );
     // the rest of a challenge whose name is already on the page
     if (shape === "body") return <div className="hx-skb" role="status" aria-label="Loading">{body}{late}</div>;
+    // the map's own frame, with its words where they are known, so nothing moves when the challenges come
+    if (shape === "map")
+        return (
+            <div className="hx-top" role="status" aria-label="Loading">
+                <div className="hx-hero">
+                    <MapName />
+                    <div className="hx-picks">{["nx1", "", ""].map((c, i) => <div key={i} className={`hx-pn hx-pick ${c}`}><Sk h={42} w="42px" /><span><Sk h={13} w="45%" top={8} /><Sk h={16} w="80%" top={8} /><Sk h={11} w="0" /></span></div>)}</div>
+                </div>
+                <div className="hx-topics">{[92, 118, 104, 128, 112, 96, 122, 108, 100, 116, 110, 98].map((w, i) => <Sk key={i} h={36} w={`${w}px`} />)}</div>
+                <div className="hx-map">
+                    <div className="hx-dump">
+                        <div className="hx-seg top hx-skt"><Sk h={24} w="min(330px,55%)" /><Sk h={40} w="132px" /></div>
+                        <div className="hx-seg"><Sk h={27} w="230px" /></div>
+                        <div className="hx-ln hx-cols"><i /><div /><span /></div>
+                        {Array.from({ length: 8 }, (_, i) => <div key={i} className="hx-ln hx-skl"><i><Sk h={12} w="66px" /></i><div>{Array.from({ length: 32 }, (_, j) => <Sk key={j} />)}</div><Sk h={14} w="150px" /></div>)}
+                    </div>
+                    <div className="hx-pn hx-insp"><Sk h={350} /></div>
+                </div>
+                {late}
+            </div>
+        );
     return (
         <div className="hx-top" role="status" aria-label="Loading">
             {shape === "step" || shape === "lesson" ? (
@@ -67,13 +91,21 @@ export function Waiting({ failed, retry, what = "The challenge list", shape }: {
                 <>
                     <Sk h={38} w="min(520px,80%)" />
                     <Sk h={18} w="min(400px,60%)" top={16} />
-                    {shape === "map" ? <div className="hx-skm">{Array.from({ length: 9 }, (_, i) => <div key={i}>{Array.from({ length: 18 }, (_, j) => <Sk key={j} />)}</div>)}</div> : Array.from({ length: 7 }, (_, i) => <Sk key={i} h={54} top={i ? 10 : 30} />)}
+                    {Array.from({ length: 7 }, (_, i) => <Sk key={i} h={54} top={i ? 10 : 30} />)}
                 </>
             )}
             {late}
         </div>
     );
 }
+
+/** What the map is called and how it reads, which is known before its challenges are. */
+export const MapName = () => (
+    <div>
+        <h1 className="hx-h1 sm">Take software apart, byte by byte</h1>
+        <p className="hx-sub">Every byte is one challenge. The first digit is its topic and the second is how hard it is. Solve one and it lights up.</p>
+    </div>
+);
 
 const Sk = ({ h, w, top }: { h?: number; w?: string; top?: number }) => <div className="hx-sk" style={{ height: h, width: w, marginTop: top }} />;
 
@@ -124,12 +156,11 @@ export function StepRow({ m, s, where, text, tag, hit, bare = false, onTick }: {
             <Tick m={m} s={s} onTick={onTick} />
             <Byte m={m} s={s} />
             <StepLink id={s.id}>
-                <strong>{s.title}</strong>
+                <strong>{s.title}{s.own && <em className="hx-own">{solved ? "Stand-in done" : "Stand-in for now"}</em>}</strong>
                 {text !== "" && <span>{text ?? (s.estimated && where ? `${s.subtopic} task` : <Txt>{s.new}</Txt>)}</span>}
             </StepLink>
             <div className="hx-tags">
                 {where && <span className="tw">{home(s)}</span>}
-                {s.own && <span className="hx-own">{solved ? "Stand-in done" : "Stand-in for now"}</span>}
                 {!bare && (s.platform !== "any" || !where) && <span className="tp">{platformOf(s)}</span>}
                 <PriorityTag p={s.priority}>{s.repeats ? "Repeat" : tag}</PriorityTag>
             </div>

@@ -1,7 +1,7 @@
 // The compiler bench: one piece of C, two builds of it side by side, and which instructions each line became. Most builds are
 // recorded; your own code, other flags and Microsoft's compiler are built live on Compiler Explorer when you press Compile.
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { ApiError, api, type SecBench, type SecListing } from "../../api";
 import { toast } from "../../components/toasts";
 import { asmLine, codeLines, esc, explorerLink, operands } from "../code";
@@ -11,7 +11,7 @@ import { calm } from "../morph";
 import { useNarrow } from "../narrow";
 import { scrollPage, sight } from "../sight";
 import { Lines, missing, type Follow, type Row } from "./Lines";
-import { ARCH, CC, OPT, OS, PAIRS, align, archs, became, buildCommand, change, compilerOf, decompiled, differs, flagsOf, full, hues, instructions, isInstruction, optFlag, parts, recorded, letterOf, same, say, short, side, systems, why, type Aligned, type Arch, type Build, type Cc, type Listing, type Opt, type Os, type Pair, type Recorded } from "./compare";
+import { ARCH, CC, OPT, OS, PAIRS, align, archs, became, buildCommand, change, compilerOf, decompiled, differs, flagsOf, full, hues, instructions, isInstruction, linesOf, optFlag, parts, recorded, letterOf, same, say, short, side, systems, why, type Aligned, type Arch, type Build, type Cc, type Listing, type Opt, type Os, type Pair, type Recorded } from "./compare";
 
 /** What a bench shows first. */
 export interface Setup {
@@ -158,7 +158,10 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
         return kept[i] ?? (l?.ok ? [l.lines, l.from] : undefined);
     });
     const [left, right, third] = lists;
-    const colours = useMemo(() => hues([left, right, third].filter((l) => l !== undefined)), [left, right, third]);
+    // a line of C keeps its colour whatever it is compiled with: the colours are given out per program, not per pair of builds
+    const colours = useMemo(() => hues(s.mine ? code.split("\n").map((t, i) => (t.trim() ? i + 1 : 0)) : linesOf(r, s.program)), [s.mine, s.program, s.mine ? code : "", r]); // eslint-disable-line react-hooks/exhaustive-deps
+    /** The lines that became instructions in a build on the page. */
+    const used = useMemo(() => [...new Set([left, right, third].flatMap((l) => (l ? l[1] : [])))].filter(Boolean).sort((a, b) => a - b), [left, right, third]);
     const aligned = useMemo(() => (p.length === 2 && left && right && p[0]!.a === p[1]!.a && !same(p[0]!, p[1]!) ? align(left[0], right[0]) : null), [left, right, p]);
     const hue = (line: number): CSSProperties | undefined => (colours.has(line) ? ({ "--c": `oklch(var(--tpl) var(--tpc) ${colours.get(line)})` } as CSSProperties) : undefined);
     const open = (line: number) => !s.covered || s.seen.includes(line);
@@ -175,7 +178,7 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
             scrollPage(shift.current);
         }
         setPin({ line: to, from });
-        if (to && s.covered && colours.has(to) && !s.seen.includes(to)) set({ seen: [...s.seen, to] });
+        if (to && s.covered && used.includes(to) && !s.seen.includes(to)) set({ seen: [...s.seen, to] });
     };
     const point = (from: string) => (line: number) => {
         if (!pin.line && (hover.line !== line || hover.from !== from)) setHover({ line, from });
@@ -222,9 +225,9 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
     const source = useMemo(() => codeLines(code), [code]);
     const plain = code.split("\n");
     const sourceRows = useMemo(
-        (): Row[] => source.map((html, i) => ({ id: `cs${i + 1}`, line: i + 1, mark: i + 1, html: html || " ", live: !!plain[i]!.trim(), tinted: colours.has(i + 1) })),
+        (): Row[] => source.map((html, i) => ({ id: `cs${i + 1}`, line: i + 1, mark: i + 1, html: html || " ", live: !!plain[i]!.trim(), tinted: used.includes(i + 1) })),
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [source, colours],
+        [source, used],
     );
     const waiting = sides.filter((i) => !lists[i] && !live[i]!.data);
     const busy = waiting.some((i) => live[i]!.isFetching);
@@ -273,8 +276,19 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
     const send = central ? (busy ? "Compiling…" : name) : null;
     const went = !central && edit && s.mine && data.live && !waiting.length ? !bad.some((t) => t !== null) : null;
 
+    /** Escape closes the pickers it is pressed in, and lets go of the chosen line anywhere else. */
+    const escape = (e: KeyboardEvent<HTMLElement>) => {
+        if (e.key !== "Escape") return;
+        const pane = s.open && (e.target as Element).closest<HTMLElement>(".cbt,.ccf")?.closest(".cpane");
+        if (!pane && !pin.line) return;
+        e.stopPropagation();
+        if (!pane) return unpin();
+        set({ open: false });
+        pane.querySelector<HTMLElement>(".cbt")?.focus({ preventScroll: true });
+    };
+
     return (
-        <div className="hx-bench cmp" role="group" aria-label={setup.title} data-tab={s.tab} data-n={p.length} data-beside={p.length === 2 && beside ? "" : undefined} style={{ "--cw": `${beside || 0}px` } as CSSProperties} ref={bench} onPointerLeave={() => setHover({ line: 0, from: "" })} onKeyDown={(e) => e.key === "Escape" && pin.line > 0 && (e.stopPropagation(), unpin())}>
+        <div className="hx-bench cmp" role="group" aria-label={setup.title} data-tab={s.tab} data-n={p.length} data-beside={p.length === 2 && beside ? "" : undefined} style={{ "--cw": `${beside || 0}px` } as CSSProperties} ref={bench} onPointerLeave={() => setHover({ line: 0, from: "" })} onKeyDown={escape}>
             <header>
                 <h2>{setup.title}</h2>
                 <p className="cld"><Txt>{s.program === setup.program && !s.mine ? setup.lead : LEAD}</Txt></p>
@@ -331,7 +345,7 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
                                             }} />
                                         </div>
                                     </div>
-                                    <button type="button" className="hx-lk" id="cr" onClick={clear}>Start over from the original</button>
+                                    {s.mine && <button type="button" className="hx-lk" id="cr" onClick={clear}>Start over from the original</button>}
                                 </>
                             ) : (
                                 <>
@@ -342,7 +356,7 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
                         </div>
                         {central && <p className="csay">{lost ? <span role="alert">{reason(lost)}</span> : <>{name} sends your C and the flags to Compiler Explorer, a public website.{edit && <span className="key"> <kbd>{/mac|iphone|ipad/i.test(navigator.platform) ? "⌘" : "Ctrl"}</kbd> <kbd>Enter</kbd> does it too.</span>}</>}</p>}
                         {complaint && <div className="csay" role="status"><b>It does not compile</b><pre className="cer" tabIndex={0}>{complaint}</pre></div>}
-                        <div className="hx-cd"><Tell s={s} r={r} pin={pin.line} lists={lists} aligned={aligned} lines={[...colours.keys()]} /></div>
+                        <div className="hx-cd"><Tell s={s} r={r} pin={pin.line} lists={lists} aligned={aligned} lines={used} /></div>
                     </section>
                     <div className="hx-segm ctab" role="group" aria-label="Build to show">
                         {sides.map((i) => <button key={i} type="button" aria-pressed={s.tab === i} onClick={() => set({ tab: i })}>{short(p, i)}</button>)}
@@ -355,7 +369,7 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
                         return (
                             <section key={i} className={`cpane${s.open ? " opn" : ""}`} id={`p${i}`} aria-label={`Build on the ${where}`}>
                                 <button type="button" className="cbt" aria-expanded={s.open} aria-controls={`cf${i}`} onClick={() => set({ open: !s.open })}>
-                                    <span className="vh">Change the {where} build: </span><b>{full(x).split(/(-\S+)/).map((t, j) => (j % 2 ? <span key={j} style={{ whiteSpace: "nowrap" }}>{t}</span> : t))}</b><span aria-hidden="true">Change<Chevron /></span>
+                                    <span className="vh">{capital(where)} build: </span><b>{full(x).split(/(-\S+)/).map((t, j) => (j % 2 ? <span key={j} style={{ whiteSpace: "nowrap" }}>{t}</span> : t))}</b><span>{s.open ? "Done" : "Change builds"}<Chevron /></span>
                                 </button>
                                 <div className="ccf" id={`cf${i}`}>
                                     <Choice name={`Compiler, ${where}`} value={x.c} of={Object.entries(CC)} onChange={(c) => build(i, { c: c as Cc })} />
@@ -375,7 +389,11 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
                                 <div className="cout">
                                     {s.views[i] === "dec" ? (
                                         dec ? <Decompiled code={dec} label={`Decompiled, ${where}`} /> : (
-                                            <div className="cno">
+                                            s.mine ? <div className="cno">
+                                                <p><b>Your version has no decompiled view</b></p>
+                                                <p>Only the original code was recorded. Dogbolt decompiles a program you built yourself: it is linked under the bench.</p>
+                                                <button type="button" className="hx-btn hx-quiet" onClick={(e) => { const pane = e.currentTarget.closest(".cpane"); unpin(); setEdit(false); set({ mine: false }); pane?.querySelector<HTMLElement>(".cvw [aria-pressed=true]")?.focus({ preventScroll: true }); }}>See the original</button>
+                                            </div> : <div className="cno">
                                                 <p><b>No decompiled view of this build</b></p>
                                                 <p>It was recorded for Linux builds without a canary, from GCC on every processor except RISC-V and from Clang on x64 and ARM64.</p>
                                                 <button type="button" className="hx-btn hx-quiet" onClick={(e) => (view(i, "asm"), e.currentTarget.closest(".cpane")?.querySelector<HTMLElement>(".cvw button")?.focus({ preventScroll: true }))}>Back to the assembly</button>
@@ -453,7 +471,19 @@ function Assembly({ name, label, list, marks, open, covered, seen, ...rest }: { 
 
 function Decompiled({ code, label }: { code: string; label: string }) {
     const lines = useMemo(() => codeLines(code), [code]);
-    return <div className="hx-lines dec" tabIndex={0} role="region" aria-label={label}>{lines.map((l, n) => <div key={n} className="cl"><i>{n + 1}</i><code dangerouslySetInnerHTML={{ __html: l || " " }} /></div>)}</div>;
+    const box = useRef<HTMLDivElement>(null);
+    const [edge, setEdge] = useState("");
+    const measure = () => {
+        const b = box.current!;
+        setEdge(`${b.scrollWidth - b.scrollLeft - b.clientWidth > 4 ? " mx" : ""}${b.scrollHeight - b.scrollTop - b.clientHeight > 12 ? " my" : ""}`);
+    };
+    useLayoutEffect(() => {
+        measure();
+        const ro = new ResizeObserver(measure);
+        ro.observe(box.current!);
+        return () => ro.disconnect();
+    }, [lines]);
+    return <div className={`hx-lines dec${edge}`} tabIndex={0} role="region" aria-label={label} ref={box} onScroll={measure}>{lines.map((l, n) => <div key={n} className="cl"><i>{n + 1}</i><code dangerouslySetInnerHTML={{ __html: l || " " }} /></div>)}</div>;
 }
 
 /** On a phone the instructions of the chosen line open right under it. */

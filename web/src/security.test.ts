@@ -65,7 +65,7 @@ test("a build never asks for what the compiler cannot make", () => {
 });
 
 test("lines next to each other never share a colour", () => {
-    const h = hues([[["a", "b", "c", "d", "e", "f"], [1, 2, 3, 4, 5, 6]]]);
+    const h = hues([1, 2, 3, 4, 5, 6, 3, 0]);
     assert.equal(new Set(h.values()).size, 6);
 });
 

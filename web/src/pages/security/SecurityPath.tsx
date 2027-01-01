@@ -10,6 +10,7 @@ import { Chevron, Right, TickMark } from "../../security/icons";
 import { done, levelOf, levels, listed, mastered, nextUp, tone, type Group, type Model } from "../../security/model";
 import { calm } from "../../security/morph";
 import { TrailContext } from "../../security/trail";
+import { useSpy } from "./shared";
 
 /** The levels left open, so Back finds them open. */
 let kept: Set<string> | null = null;
@@ -85,6 +86,7 @@ function Flow({ m }: { m: Model }) {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [asked]);
 
+    const [at, hold] = useSpy(() => [...(flow.current?.querySelectorAll<HTMLElement>(".hx-blk") ?? [])], 120, [open]);
     const topics = m.topics.map((name, i) => ({ name, i, steps: all.flatMap((g) => g.steps.filter((s) => s.topic === i)) })).filter((t) => t.steps.length);
     const started = m.solved.size > 0;
     return (
@@ -120,15 +122,16 @@ function Flow({ m }: { m: Model }) {
                         <section>
                             <h2>Jump to a level</h2>
                             <div className="hx-jmp">
-                                {all.map((g) => {
+                                {all.map((g, i) => {
                                     const full = mastered(m, g);
                                     return (
-                                        <button key={g.id} type="button" className={`hx-ib${full ? " full" : g === current ? " cur" : ""}`} onClick={() => jump(g.number!)} aria-label={`Level ${g.number}, ${g.name}${full ? ", must-learns done" : g === current ? ", you are here" : ""}`}>
+                                        <button key={g.id} type="button" className={`hx-ib${full ? " full" : g === current ? " cur" : ""}`} aria-current={i === at || undefined} onClick={() => (hold(i), jump(g.number!))} aria-label={`Level ${g.number}, ${g.name}${full ? ", must-learns done" : g === current ? ", your next challenge is here" : ""}`}>
                                             {g.number}
                                         </button>
                                     );
                                 })}
                             </div>
+                            {current && <p className="hx-jk"><i />Your next challenge is in level {current.number}</p>}
                         </section>
                     </aside>
                 </div>

@@ -1,5 +1,5 @@
 // Registers, one instruction at a time: type a name, step through the program, and read the serial it makes.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { toast } from "../../components/toasts";
 import { asmLine, highlight } from "../code";
 import { Left, Right } from "../icons";
@@ -9,9 +9,13 @@ import { PROGRAM, SOURCE, hex, printable, serial, trace } from "./cpu";
 const REGISTERS = ["eax", "ecx", "edx"] as const;
 const LINES = SOURCE.map((l) => highlight(l, "c").replace(/^<span class="hx-l">|\n<\/span>$/g, ""));
 const ASM = PROGRAM.map((l) => asmLine(l.text));
+const JUMPS = PROGRAM.flatMap((l, from) => (l.to === undefined ? [] : [{ from, to: l.to }]));
+/** How many letters of a name fit in the strip over the code. */
+const ROOM = 16;
 
 export function CpuBench() {
     const [name, setName] = useState("Alice");
+    const [cut, setCut] = useState(false);
     const { bytes, steps } = useMemo(() => trace(name), [name]);
     const [k, setK] = useState(0);
     const [running, setRunning] = useState(false);
@@ -84,6 +88,8 @@ export function CpuBench() {
     const long = bytes.length >= 4;
     const { now, before } = step;
     const at = bytes[now.i];
+    /** The jump that just ran went to its target, not on to the next line. */
+    const jumped = line.to !== undefined && steps[k + 1]?.pc === line.to;
     return (
         <div
             className="hx-bench cpu"
@@ -98,7 +104,14 @@ export function CpuBench() {
         >
             <header>
                 <h2>Run it yourself</h2>
-                <label>Name<input className="hx-in2" id="nm" value={name} maxLength={16} autoComplete="off" autoCapitalize="off" spellCheck={false} onChange={(e) => (setName(e.target.value), setK(0), setRunning(false))} /></label>
+                <label>Name<input className="hx-in2" id="nm" value={name} autoComplete="off" autoCapitalize="off" spellCheck={false} aria-describedby="nc" onChange={(e) => {
+                    const letters = [...e.target.value];
+                    setName(letters.slice(0, ROOM).join(""));
+                    setCut(letters.length > ROOM);
+                    setK(0);
+                    setRunning(false);
+                }} /></label>
+                <p className="ncut" id="nc" role="status">{cut && `Only the first ${ROOM} letters are used.`}</p>
             </header>
             <div className="hx-name" id="bn" aria-hidden="true">
                 {[...bytes, 0].map((c, i) => <i key={i} className={i === now.i ? "at" : i < now.i ? "past" : ""}>{c ? (printable(c) ? String.fromCharCode(c) : "·") : "end"}<small>{hex(c, 2)}</small></i>)}
@@ -131,8 +144,8 @@ export function CpuBench() {
                             <span className="rn">points at {at ? (printable(at) ? <code>{String.fromCharCode(at)}</code> : `byte ${hex(at, 2)}`) : "the end"}</span>
                         </div>
                         <div className={`hx-reg${now.zf !== before.zf ? " ch" : ""}`} data-r="zf">
-                            <b>ZF</b><span>{Number(now.zf)}</span>
-                            <span className="rn">last test: {now.zf ? "zero" : "not zero"}</span>
+                            <b>ZF</b><span>{now.zf === null ? "\u2013" : Number(now.zf)}</span>
+                            <span className="rn">{now.zf === null ? "no test yet" : `last test: ${now.zf ? "zero" : "not zero"}`}</span>
                         </div>
                     </div>
                 </section>
@@ -140,9 +153,10 @@ export function CpuBench() {
                     <h3>Assembly<small>=&gt; runs next. Pick a line to run to it</small></h3>
                     <pre className="hx-code" id="ba" tabIndex={0} role="listbox" aria-label="Assembly. Up and down choose a line, Enter runs to it." aria-activedescendant={pick ? `pc${pick}` : undefined} ref={asm} onKeyDown={keys} onBlur={() => setPick(0)}>
                         <i className="hx-bar" role="presentation" />
+                        {JUMPS.map((j, lane) => <i key={j.from} className={`hx-jl${j.to < j.from ? " up" : ""}${jumped && step.pc === j.from ? " on" : ""}`} role="presentation" style={{ "--a": Math.min(j.from, j.to), "--n": Math.abs(j.to - j.from), "--lane": lane } as CSSProperties} />)}
                         {PROGRAM.map((l, i) =>
                             l.does ? (
-                                <span key={i} id={`pc${i}`} role="option" aria-selected={pick === i} data-pc={i} className={`${i === step.pc ? "hot" : ""}${pick === i ? " pk" : ""}${!end && steps[k + 1]!.pc === i ? " nx" : ""}`} onClick={() => (setPick(0), runTo(i))} dangerouslySetInnerHTML={{ __html: ASM[i]! }} />
+                                <span key={i} id={`pc${i}`} role="option" aria-selected={pick === i} data-pc={i} data-way={jumped && step.pc === i ? l.way : undefined} className={`${i === step.pc ? "hot" : ""}${pick === i ? " pk" : ""}${!end && steps[k + 1]!.pc === i ? " nx" : ""}`} onClick={() => (setPick(0), runTo(i))} dangerouslySetInnerHTML={{ __html: ASM[i]! }} />
                             ) : <span key={i} className="lb" role="presentation" dangerouslySetInnerHTML={{ __html: ASM[i]! }} />,
                         )}
                     </pre>

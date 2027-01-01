@@ -9,15 +9,19 @@ export interface Line {
     does?: string;
     /** For a jump, which depends on the last test: what it did this time. */
     did?: { zero: string; not: string };
+    /** The line of `PROGRAM` a jump goes to, and how that is said beside it. */
+    to?: number;
+    way?: string;
 }
 const label = (text: string): Line => ({ text });
-const ins = (text: string, source: number, does: string, did?: Line["did"]): Line => ({ text: `  ${text}`, source, does, did });
+const ins = (text: string, source: number, does: string): Line => ({ text: `  ${text}`, source, does });
+const jump = (text: string, source: number, does: string, did: Line["did"], to: number, way: string): Line => ({ ...ins(text, source, does), did, to, way });
 
 export const PROGRAM: readonly Line[] = [
     label("make:"),
     ins("movzx  edx, BYTE PTR [rdi]", 2, "Load the letter that rdi points at."),
     ins("test   dl, dl", 2, "Is it zero? A zero byte ends a C string."),
-    ins("je     done", 2, "If the name is empty, skip the loop.", { zero: "Zero: the name is empty, so skip the loop.", not: "Not zero: there is a letter, so go on to the loop." }),
+    jump("je     done", 2, "If the name is empty, skip the loop.", { zero: "Zero: the name is empty, so skip the loop.", not: "Not zero: there is a letter, so go on to the loop." }, 17, "jumps to done"),
     ins("mov    eax, 0x1505", 1, "The starting value of h. An unusual number like this is worth a search."),
     label("next:"),
     ins("mov    ecx, eax", 3, "Copy h, because the next two lines need it twice."),
@@ -28,7 +32,7 @@ export const PROGRAM: readonly Line[] = [
     ins("add    rdi, 1", 2, "Move to the next letter."),
     ins("movzx  edx, BYTE PTR [rdi]", 2, "Load it."),
     ins("test   dl, dl", 2, "Zero yet?"),
-    ins("jne    next", 2, "Go round again if it was not zero.", { zero: "Zero: that was the end of the name, so leave the loop.", not: "Not zero: there is another letter, so go round again." }),
+    jump("jne    next", 2, "Go round again if it was not zero.", { zero: "Zero: that was the end of the name, so leave the loop.", not: "Not zero: there is another letter, so go round again." }, 6, "jumps back to next"),
     ins("ret", 4, "h comes back in eax."),
     label("done:"),
     ins("mov    eax, 0x1505", 4, "An empty name just gets the starting value."),
@@ -41,7 +45,8 @@ export interface Registers {
     edx: number;
     /** How far rdi has moved along the name. */
     i: number;
-    zf: boolean;
+    /** What the last test found; null until the first one has run. */
+    zf: boolean | null;
 }
 export interface Step {
     /** The line of `PROGRAM` that just ran. */
@@ -55,7 +60,7 @@ export function trace(name: string): { bytes: number[]; steps: Step[] } {
     const bytes = [...new TextEncoder().encode(name)];
     const at = (i: number) => bytes[i] ?? 0;
     const steps: Step[] = [];
-    let r: Registers = { eax: 0, ecx: 0, edx: 0, i: 0, zf: false };
+    let r: Registers = { eax: 0, ecx: 0, edx: 0, i: 0, zf: null };
     let pc = 1;
     for (;;) {
         const before = r;

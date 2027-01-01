@@ -697,3 +697,100 @@ test("the list starts where the path does, and the search bar starts with this s
     await page.keyboard.type("heap");
     await expect(page.locator(".pk-opt.hd-sel")).toContainText("challenge");
 });
+
+test("the keyboard arrives on the new page's name, and Back returns it to what was opened", async ({ page }) => {
+    const at = () => page.evaluate(() => (document.activeElement as HTMLElement).dataset.b ?? document.activeElement!.getAttribute("href") ?? document.activeElement!.tagName);
+    await page.goto("/security/challenges");
+    const row = page.locator("#res .hx-st a").nth(2);
+    const href = await row.getAttribute("href");
+    await row.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".hx-opc")).toBeVisible();
+    await expect.poll(at).toBe("H1");
+    await page.goBack();
+    await expect.poll(at).toBe(href);
+    await page.goto("/security");
+    await page.locator('[data-b="t-hex"]').focus();
+    await page.keyboard.press("Enter");
+    await expect.poll(at).toBe("/security/c/t-hex");
+    await page.keyboard.press("Enter");
+    await expect.poll(at).toBe("H1");
+    await page.goBack();
+    await expect.poll(at).toBe("t-hex");
+});
+
+test("a line of C keeps its colour in every comparison, and Escape closes the pickers", async ({ page }) => {
+    await page.goto("/security/c/hello");
+    const colours = () => page.locator(".csrc .cl").evaluateAll((l) => l.map((e) => (e as HTMLElement).style.getPropertyValue("--c")));
+    await page.getByRole("button", { name: "GCC and Clang", exact: true }).click();
+    const was = await colours();
+    await page.getByRole("button", { name: "x64 and ARM64", exact: true }).click();
+    const now = await colours();
+    was.forEach((c, i) => c && now[i] && expect(now[i], `line ${i + 1}`).toBe(c));
+    expect(was.filter(Boolean).length).toBeGreaterThan(2);
+    const change = page.getByRole("button", { name: /^Left build/ });
+    await change.click();
+    await expect(change).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("Escape");
+    await expect(change).toHaveAttribute("aria-expanded", "false");
+    await expect(change).toBeFocused();
+});
+
+test("your own code says why it has no decompiled view, and Undo brings a cleared version back", async ({ page }) => {
+    await page.goto("/security/c/hello");
+    await page.getByRole("button", { name: "Edit", exact: true }).click();
+    const again = page.getByRole("button", { name: "Start over from the original" });
+    await expect(again).toHaveCount(0);
+    const code = page.getByLabel("C source, your version");
+    await code.fill("int f(int a) { return a * 3; }");
+    await page.locator("#p0 .cvw button", { hasText: "Decompiled" }).click();
+    await expect(page.getByText("Your version has no decompiled view")).toBeVisible();
+    await again.click();
+    await expect(page.getByText("Your version has no decompiled view")).toHaveCount(0);
+    const undo = page.locator(".k-tt").getByRole("button", { name: "Undo" });
+    await expect.poll(async () => Math.round((await undo.boundingBox())!.height)).toBeGreaterThanOrEqual(32);
+    await undo.click();
+    await expect(code).toHaveValue("int f(int a) { return a * 3; }");
+    await page.getByRole("button", { name: "See the original" }).click();
+    await expect(page.locator(".hx-lines.dec")).toBeVisible();
+});
+
+test("the stepper draws the jump it took, and says nothing of a test that has not run", async ({ page }) => {
+    await page.goto("/security/lessons/keygen");
+    const zf = page.locator('.hx-reg[data-r="zf"]');
+    await expect(zf).toContainText("no test yet");
+    await page.locator("#nm").fill("Alice in Wonderland");
+    await expect(page.getByText("Only the first 16 letters are used.")).toBeVisible();
+    await expect(page.locator("#nm")).toHaveValue("Alice in Wonderl");
+    const on = page.getByRole("button", { name: "Step forward" });
+    await on.click();
+    await expect(zf).toContainText("last test: not zero");
+    await on.click();
+    // the name is not empty, so je went on
+    await expect(page.locator(".hx-jl.on")).toHaveCount(0);
+    while (!(await page.locator("#pc14.hot").count())) await on.click();
+    await expect(page.locator(".hx-jl.up.on")).toHaveCount(1);
+    await expect(page.locator("#pc14")).toHaveAttribute("data-way", "jumps back to next");
+});
+
+test("while the challenges load the map already has its shape", async ({ page }) => {
+    let free = () => {};
+    const held = new Promise<void>((r) => (free = r));
+    await page.route("**/api/security", async (r) => (await held, r.continue()));
+    await page.goto("/security");
+    const first = page.locator(".hx-dump .hx-ln:not(.hx-cols)>div").first();
+    await expect(page.getByRole("status", { name: "Loading" })).toBeVisible();
+    const was = (await first.boundingBox())!.y;
+    free();
+    await expect(page.locator("[data-b]").first()).toBeVisible();
+    expect(Math.abs((await first.boundingBox())!.y - was)).toBeLessThanOrEqual(8);
+});
+
+test("the path marks the level in view apart from the one with your next challenge", async ({ page }) => {
+    await page.goto("/security/path");
+    const jump = page.locator(".hx-jmp button");
+    await jump.nth(3).click();
+    await expect(jump.nth(3)).toHaveAttribute("aria-current", "true");
+    await expect(page.locator(".hx-jmp [aria-current]")).toHaveCount(1);
+    await expect(page.getByText(/^Your next challenge is in level \d$/)).toBeVisible();
+});

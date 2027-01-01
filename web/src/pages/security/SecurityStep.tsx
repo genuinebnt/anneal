@@ -119,7 +119,7 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
                     {full.reads.length > 0 && <section><h2 className="hx-h2">Papers and articles</h2><Links links={full.reads} /></section>}
                     {(full.writeups.length > 0 || full.tags.length > 0) && (
                         <details className="hx-hint hx-wri" open={was}>
-                            <summary><span>{full.writeups.length ? "Show write-ups" : "Show the technique"}<small>{solved ? "compare them with your way" : "gives the answer away"}</small></span><Chevron /></summary>
+                            <summary><span>{full.writeups.length ? "Show write-ups" : "Show the technique"}<small>{solved ? `compare ${full.writeups.length ? "them" : "it"} with your way` : "gives the answer away"}</small></span><Chevron /></summary>
                             <div>
                                 {full.tags.length > 0 && <p><b>Techniques:</b> {full.tags.join(", ")}</p>}
                                 {full.writeups.length > 0 && <Links links={full.writeups} />}

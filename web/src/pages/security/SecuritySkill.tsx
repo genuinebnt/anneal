@@ -98,7 +98,7 @@ function One({ m, k }: { m: Model; k: Skill }) {
 }
 
 const Names = ({ m, ids }: { m: Model; ids: string[] }) => (
-    <ul className="hx-nms">{ids.map((id) => <li key={id} className={mastered(m, m.skill.get(id)!) ? "ok" : undefined}>{mastered(m, m.skill.get(id)!) ? <TickMark /> : <i />}<SkillLinks m={m} ids={[id]} /></li>)}</ul>
+    <ul className="hx-nms">{ids.map((id) => <li key={id}><SkillLinks m={m} ids={[id]} />{mastered(m, m.skill.get(id)!) ? <em><TickMark />Learned</em> : <small>Not learned yet</small>}</li>)}</ul>
 );
 
 /** One of our lessons with its tick, or a page elsewhere. */

@@ -3,7 +3,7 @@
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { getPref, setPref } from "../../prefs";
-import { Actions, Page, StepLink, Waiting, byteClass } from "../../security/bits";
+import { Actions, MapName, Page, StepLink, Waiting, byteClass } from "../../security/bits";
 import { useSecurity } from "../../security/data";
 import { Digits } from "../../security/digits";
 import { Txt } from "../../security/html";
@@ -168,10 +168,7 @@ function Dump({ m }: { m: Model }) {
         <TrailContext value={{ to: topic === undefined ? "/security" : `/security?topic=${topic}`, label: "the map", within: " on the map", ids: order.map((x) => x.id) }}>
             <div className="hx-top" onKeyDown={keys}>
                 <div className="hx-hero">
-                    <div>
-                        <h1 className="hx-h1 sm">Take software apart, byte by byte</h1>
-                        <p className="hx-sub">Every byte is one challenge. The first digit is its topic and the second is how hard it is. Solve one and it lights up.</p>
-                    </div>
+                    <MapName />
                     <Tonight m={m} />
                 </div>
                 <Topics m={m} value={topic} onChange={choose} />
