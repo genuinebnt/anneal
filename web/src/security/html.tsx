@@ -93,7 +93,7 @@ export function CodeBox({ text }: { text: string }) {
         return () => clearTimeout(t);
     }, [said]);
     return (
-        <div className={`hx-pre${lines > 2 ? " hd" : ""}${lines > 3 && ["c", "py", "asm"].includes(lang) ? " num" : ""}`}>
+        <div className={`hx-pre${lines > 2 ? " hd" : ""}${lines > 3 && ["c", "py", "asm"].includes(lang) ? " hx-num" : ""}`}>
             <div className="bar">
                 <b>{cpp ? "C++" : LANG_NAME[lang]}</b>
                 {lang === "c" && isFunction(text) && (

@@ -35,9 +35,9 @@ type Lens = { type: "about"; kind: "pro" | "tec" | "co"; id: string; title: stri
 type Did = { id: string; title: string; label: string; at: number; undone?: boolean };
 
 /** The order the groups are shown in. */
-const GROUPS = ["Read", "Now", "Did", "Recent", "Alike", "Matching", "Log", "Action", "Page", "Problem", "Concept", "Drill", "Cookbook", "Security", "Technique", "Company", "Stage", "Challenge", "Track", "About"];
-const HEADINGS: Record<string, string> = { Cookbook: "COOKBOOK", Security: "SECURITY", Read: "READ AS", Alike: "LOOKS LIKE IT", Matching: "MATCHING", Did: "WHAT I DID", Technique: "TECHNIQUES", Company: "COMPANIES", Now: "DO NEXT", Recent: "RECENT", Log: "LOG A PROBLEM", Action: "ACTIONS", Page: "PAGES", Problem: "PROBLEMS", Concept: "SYSTEM DESIGN PAGES", Drill: "SYSTEM DESIGN DRILLS", Stage: "COURSE STAGES", Challenge: "COURSE CHALLENGES", Track: "RUST TRACKS" };
-const KIND_WORD: Record<string, string> = { Cookbook: "page", Security: "challenge", Problem: "problem", Technique: "technique", Company: "company", Page: "page", Action: "action", Concept: "page", Drill: "drill", Stage: "stage", Challenge: "challenge", Track: "track", Log: "log", Alike: "problem", Matching: "problem", Now: "next", Did: "log", Read: "list", About: "" };
+const GROUPS = ["Read", "Now", "Did", "Recent", "Alike", "Matching", "Log", "Action", "Page", "Problem", "Concept", "Drill", "Cookbook", "Security", "Lesson", "Technique", "Company", "Stage", "Challenge", "Track", "About"];
+const HEADINGS: Record<string, string> = { Cookbook: "COOKBOOK", Security: "SECURITY CHALLENGES", Lesson: "SECURITY LESSONS", Read: "READ AS", Alike: "LOOKS LIKE IT", Matching: "MATCHING", Did: "WHAT I DID", Technique: "TECHNIQUES", Company: "COMPANIES", Now: "DO NEXT", Recent: "RECENT", Log: "LOG A PROBLEM", Action: "ACTIONS", Page: "PAGES", Problem: "PROBLEMS", Concept: "SYSTEM DESIGN PAGES", Drill: "SYSTEM DESIGN DRILLS", Stage: "COURSE STAGES", Challenge: "COURSE CHALLENGES", Track: "RUST TRACKS" };
+const KIND_WORD: Record<string, string> = { Cookbook: "page", Security: "challenge", Lesson: "lesson", Problem: "problem", Technique: "technique", Company: "company", Page: "page", Action: "action", Concept: "page", Drill: "drill", Stage: "stage", Challenge: "challenge", Track: "track", Log: "log", Alike: "problem", Matching: "problem", Now: "next", Did: "log", Read: "list", About: "" };
 const DIFF_COL: Record<string, string> = { easy: "var(--grn)", medium: "var(--warn)", hard: "var(--bad)" };
 const OUTCOMES: [Grade, string][] = [["good", "on my own"], ["hard", "with help"], ["again", "attempted"], ["easy", "instant"]];
 const REFRESH = ["dsa", "activity", "tracks", "progress", "stats", "reviews", "dsa-preview", "practice", "dsa-mock"];
@@ -366,7 +366,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
             const go = close(() => nav({ to: "/cookbook/p/$id", params: { id: p.id } }), `cb-${p.id}`);
             hits.push({ key: `cb-${p.id}`, label: plain(p.title), kind: "Cookbook", glyph: "≡", color: "var(--mac)", sub: `cookbook · ${p.module} · ${p.chapter}`, rows: [["Chapter", p.chapter]], go, acts: [{ label: "Open", run: go }, { label: "Open in a new tab", run: () => window.open(`/cookbook/p/${p.id}`, "_blank", "noopener") }] });
         }
-        for (const l of security?.lessons ?? []) hits.push({ key: `secl-${l.id}`, label: l.title, kind: "Concept", glyph: "◆", color: "var(--lt)", sub: "security · lesson", go: close(() => nav({ to: "/security/lessons/$id", params: { id: l.id } }), `secl-${l.id}`) });
+        for (const l of security?.lessons ?? []) hits.push({ key: `secl-${l.id}`, label: l.title, kind: "Lesson", glyph: "◆", color: "var(--lt)", sub: "security · lesson", go: close(() => nav({ to: "/security/lessons/$id", params: { id: l.id } }), `secl-${l.id}`) });
         for (const s of security?.steps ?? []) {
             const go = close(() => {
                 dropTrail();
@@ -492,7 +492,11 @@ export function Palette({ onClose }: { onClose: () => void }) {
         const pool = actionsOnly ? all.filter((h) => h.kind === "Page" || h.kind === "Action") : all;
         if (!words.length) return pool.slice(0, 16);
         const asNumber = /^\d+$/.test(text) ? text : null;
+        // scattered letters are for typos and abbreviations: they only count when nothing holds the words as they were typed
+        const whole = (h: Hit) => words.every((w) => `${h.label} ${h.kind}`.toLowerCase().includes(w));
+        const exact = pool.some(whole);
         const scored = pool
+            .filter((h) => !exact || whole(h))
             .map((h) => ({ h, base: score(`${h.label} ${h.kind}`, words) }))
             // the bonuses only rank things that matched; they never make a non-match appear
             .filter((x) => x.base > 0)
@@ -508,7 +512,8 @@ export function Palette({ onClose }: { onClose: () => void }) {
               ]
             : [];
         // grouped, each group keeping the best-first order inside it
-        return [...readHits, ...GROUPS.filter((g) => g !== "Read" && g !== "Matching").flatMap((g) => scored.filter((h) => h.kind === g))];
+        const here = location.pathname.startsWith("/security") ? ["Security", "Lesson"] : []; // the section you are in comes first
+        return [...readHits, ...[...here, ...GROUPS.filter((g) => !here.includes(g))].filter((g) => g !== "Read" && g !== "Matching").flatMap((g) => scored.filter((h) => h.kind === g))];
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [all, raw, recent, o, lensHits, read, meaning.data, meaning.isError, meaningText, tilde, did]);
 

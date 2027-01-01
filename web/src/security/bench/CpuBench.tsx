@@ -7,7 +7,7 @@ import { calm } from "../morph";
 import { PROGRAM, SOURCE, hex, printable, serial, trace } from "./cpu";
 
 const REGISTERS = ["eax", "ecx", "edx"] as const;
-const LINES = SOURCE.map((l) => highlight(l, "c").replace(/^<span class="ln">|\n<\/span>$/g, ""));
+const LINES = SOURCE.map((l) => highlight(l, "c").replace(/^<span class="hx-l">|\n<\/span>$/g, ""));
 const ASM = PROGRAM.map((l) => asmLine(l.text));
 
 export function CpuBench() {
@@ -36,7 +36,7 @@ export function CpuBench() {
     // the bar behind the line that runs moves from the last one, so the eye can follow it
     const light = (box: HTMLPreElement | null, i: number) => {
         const row = box?.querySelectorAll<HTMLElement>(":scope>span")[i];
-        const bar = box?.querySelector<HTMLElement>(".hl");
+        const bar = box?.querySelector<HTMLElement>(".hx-bar");
         if (!box || !row || !bar) return;
         bar.style.transform = `translateY(${row.offsetTop}px)`;
         bar.style.height = `${row.offsetHeight}px`;
@@ -107,10 +107,10 @@ export function CpuBench() {
                 <section className="src">
                     <h3>Source</h3>
                     <pre className="hx-code" id="bc" tabIndex={0} aria-label="C source" ref={src}>
-                        <i className="hl" />
+                        <i className="hx-bar" />
                         {LINES.map((l, i) => <span key={i} className={i === line.source ? "hot" : undefined} dangerouslySetInnerHTML={{ __html: l }} />)}
                     </pre>
-                    <p className="hx-say" aria-live="polite"><small>Step {k + 1}, just ran</small><span>{line.does}</span></p>
+                    <p className="hx-say" aria-live="polite"><small>Step {k + 1}, just ran</small><span>{line.did ? line.did[now.zf ? "zero" : "not"] : line.does}</span></p>
                     <div className="regs">
                         <h3>Registers</h3>
                         {REGISTERS.map((r) => (
@@ -139,7 +139,7 @@ export function CpuBench() {
                 <section className="asm">
                     <h3>Assembly<small>=&gt; is the next to run. Pick a line to run to it</small></h3>
                     <pre className="hx-code" id="ba" tabIndex={0} role="listbox" aria-label="Assembly. Up and down choose a line, Enter runs to it." aria-activedescendant={pick ? `pc${pick}` : undefined} ref={asm} onKeyDown={keys} onBlur={() => setPick(0)}>
-                        <i className="hl" role="presentation" />
+                        <i className="hx-bar" role="presentation" />
                         {PROGRAM.map((l, i) =>
                             l.does ? (
                                 <span key={i} id={`pc${i}`} role="option" aria-selected={pick === i} data-pc={i} className={`${i === step.pc ? "hot" : ""}${pick === i ? " pk" : ""}${!end && steps[k + 1]!.pc === i ? " nx" : ""}`} onClick={() => (setPick(0), runTo(i))} dangerouslySetInnerHTML={{ __html: ASM[i]! }} />

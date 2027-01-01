@@ -297,7 +297,7 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
                                             <div className="cno">
                                                 <p><b>No decompiled view of this build</b></p>
                                                 <p>It was recorded for Linux builds without a canary, from GCC on every processor except RISC-V and from Clang on x64 and ARM64.</p>
-                                                <button type="button" className="hx-btn sec" onClick={(e) => (view(i, "asm"), e.currentTarget.closest(".cpane")?.querySelector<HTMLElement>(".cvw button")?.focus({ preventScroll: true }))}>Back to the assembly</button>
+                                                <button type="button" className="hx-btn hx-quiet" onClick={(e) => (view(i, "asm"), e.currentTarget.closest(".cpane")?.querySelector<HTMLElement>(".cvw button")?.focus({ preventScroll: true }))}>Back to the assembly</button>
                                             </div>
                                         )
                                     ) : list ? (
@@ -333,7 +333,9 @@ function Choice({ name, value, of, onChange }: { name: string; value: string; of
 /** Typed flags take effect a moment after the last key, so half a flag is never a build. */
 function Flags({ name, value, onChange }: { name: string; value: string; onChange: (v: string) => void }) {
     const [text, setText] = useState(value);
-    useEffect(() => setText(value), [value]);
+    useEffect(() => {
+        setText(value);
+    }, [value]);
     useEffect(() => {
         if (text === value) return;
         const t = setTimeout(() => onChange(text), 250);
@@ -358,7 +360,7 @@ function rowsOf(name: string, list: Listing, marks: Aligned["marks"][number] | u
     return list[0].map((l, n) => {
         const line = list[1][n] ?? 0;
         const ok = open(line);
-        return { id: `${name}-${n}`, line, mark: line ? (ok ? line : <span aria-label="covered">?</span>) : "", html: instruction(l, marks?.get(n), ok), live: line > 0, tinted: line > 0 && ok, extra: marks?.get(n) === "only" ? " pl" : "" };
+        return { id: `${name}-${n}`, line, mark: line ? (ok ? line : <span aria-label="covered">?</span>) : "", html: instruction(l, marks?.get(n), ok), live: line > 0, tinted: line > 0 && ok, extra: marks?.get(n) === "only" ? " hx-add" : "" };
     });
 }
 
@@ -400,7 +402,7 @@ function Answer({ line, builds, lists, aligned, hue }: { line: number; builds: r
 function Ask({ q, x, data, code, all, compile, mine }: { q: ReturnType<typeof useLive>; x: Build; data: SecBench; code: string; all: number; compile: () => void; mine: boolean }) {
     const k = compilerOf(data.compilers, x)!;
     const flags = flagsOf(x, k.flags);
-    const link = <a className={`hx-btn${data.live && !q.data ? " sec" : ""}`} href={explorerLink(code, [{ id: k.id, options: flags }])} target="_blank" rel="noopener">Open in Compiler Explorer<Out /></a>;
+    const link = <a className={`hx-btn${data.live && !q.data ? " hx-quiet" : ""}`} href={explorerLink(code, [{ id: k.id, options: flags }])} target="_blank" rel="noopener">Open in Compiler Explorer<Out /></a>;
     if (q.data && !q.data.ok)
         return (
             <div className="cno" role="status">
@@ -480,7 +482,7 @@ function Foot({ s, r, data, code, kept }: { s: State; r: Recorded; data: SecBenc
     return (
         <footer>
             <div className="cgo">
-                <a className="hx-btn sec" href={explorerLink(code, p.map((x) => ({ id: compilerOf(all, x)!.id, options: flagsOf(x, compilerOf(all, x)!.flags) })))} target="_blank" rel="noopener">Open {p.length > 2 ? "all three" : "both"} in Compiler Explorer<Out /></a>
+                <a className="hx-btn hx-quiet" href={explorerLink(code, p.map((x) => ({ id: compilerOf(all, x)!.id, options: flagsOf(x, compilerOf(all, x)!.flags) })))} target="_blank" rel="noopener">Open {p.length > 2 ? "all three" : "both"} in Compiler Explorer<Out /></a>
                 <span>It opens with {names}.{old && ` That is newer than the ${old} recorded here, so the output may differ.`}</span>
             </div>
             <details className="hx-hint dog">
@@ -493,7 +495,7 @@ function Foot({ s, r, data, code, kept }: { s: State; r: Recorded; data: SecBenc
                             <div className="hx-cmd"><pre tabIndex={0}>{command}</pre><Copy text={command} /></div>
                         </div>
                     )}
-                    <a className="hx-btn sec" href="https://dogbolt.org/" target="_blank" rel="noopener">Open Dogbolt<Out /></a>
+                    <a className="hx-btn hx-quiet" href="https://dogbolt.org/" target="_blank" rel="noopener">Open Dogbolt<Out /></a>
                 </div>
             </details>
         </footer>

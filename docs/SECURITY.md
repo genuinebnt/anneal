@@ -1,0 +1,88 @@
+# The Security section
+
+Reverse engineering and infosec as a part of anneal: `/security`, in the header as its own area. Eight levels on a main path, side
+tracks, libraries and contest sets (one *step* per challenge), and lessons beside them. The challenges are mostly on other sites;
+anneal holds the order, the explanation, the progress and the benches.
+
+Design: [the approved mockup](https://claude.ai/artifact/Q2aQB2vgjUVaRLiJPUHqrQ). The real pages have moved on from it since
+(several design review rounds); where the two differ, the app is right. New screens are drawn first, as everywhere in anneal.
+
+## Pages
+
+| Address | What it is |
+| --- | --- |
+| `/security` | The map: a hex dump where each byte is a challenge. First digit topic, second digit difficulty. Solved bytes light up |
+| `/security/path` | The eight levels, the readiness checks between them, what to skip if you already know it |
+| `/security/tracks`, `/tracks/:id` | Tracks (with stages from `routes/`), libraries, contests |
+| `/security/challenges` | Search and filters. All of it lives in the address |
+| `/security/c/:id` | One challenge: tasks, links, hint, notes, next and previous along the list you came from |
+| `/security/lessons`, `/lessons/:id` | The lessons |
+
+Three benches are built in (`web/src/security/bench`): a CPU stepper (lesson `keygen`), a hex editor (challenge `t-hex`) and the
+compiler bench (lessons `asm` and `defences`, and several challenges). `pages/security/benches.tsx` says which page holds which.
+
+## Content: `content/security`
+
+Loaded and checked by `crates/content/src/security.rs`; `anneal validate` reports what is wrong.
+
+| File | Written by |
+| --- | --- |
+| `index.toml` (topics, group order), `groups/`, `lessons/`, `routes/`, `snippets/` | `tools/security/import.py` from the guide's `site_data.json`. Don't edit by hand, the next import writes over it |
+| `path.toml` | By hand: readiness checks, what to skip, which tracks open |
+| `bench/compiled.json`, `bench/compilers.toml` | Recorded GCC, Clang and decompiler output; the compilers that can run live |
+| `challenges/<step id>/`, `files/<step id>/` | Our own challenges, built in `security-challenges/`. Not loaded yet |
+
+Rules that protect saved progress:
+
+1. Step and lesson ids never change and are never reused. The import stops if one disappears (`content/security/retired.txt` lists
+   those that are meant to).
+2. Topics keep their order and new ones go at the end, 16 at most: a topic's position is the first digit of its byte.
+
+To take in a new version of the guide:
+
+```sh
+python3 tools/security/import.py <site_data.json>
+cargo run -q -p anneal-cli -- validate
+```
+
+## Progress
+
+Four new tables (`migrations/0028_security.sql`): `security_steps` (solved, tasks, note), `security_lessons`, `security_checks` and
+`security_events`, where rows are only added. Marking something unsolved keeps the event, the tasks and the note. All four are in
+the backup file of `/api/export`.
+
+## API
+
+`crates/api/src/security.rs`: `GET /api/security` (everything the lists need, with progress), `/count`, `/bench`,
+`GET` and `PUT /steps/:id` and `/lessons/:id`, `PUT /checks/:level`, `POST /compile`.
+
+`/compile` sends code to [Compiler Explorer](https://godbolt.org), and only when the owner presses Compile. It accepts the compilers in
+`compilers.toml`, limits size and flags, and reads `ANNEAL_COMPILER_EXPLORER` for another address (the tests use a stand-in).
+Dogbolt has no public API and can't be embedded, so the bench links to it.
+
+## Tests
+
+- `crates/api/tests/security.rs` (progress, backup, compile), `crates/content` (content rules), `web/src/security.test.ts` (search, model).
+- `web/e2e/security.spec.ts`: every page, the benches, failed loads.
+- `web/e2e/security-shots.spec.ts`: screenshots of eleven views, dark and light on a desktop and dark on a phone. The guide, clock
+  and fonts are fixed (`e2e/fixtures/security.json`, `e2e/fixtures/fonts`), so new challenges don't change them. After a wanted design
+  change, update them and look at each one before you commit:
+
+  ```sh
+  cd web && pnpm exec playwright test security-shots --update-snapshots=all
+  ```
+
+Anneal's stylesheets are global. Classes of this section start with `hx-`; a plain name such as `wrap`, `num` or `m` picks up rules
+from elsewhere.
+
+## Next, agreed with the owner
+
+One pull request each, new screens drawn first:
+
+1. Loader for our own challenges: files, answer checker, three hints one at a time, walkthrough.
+2. Lab setup pages, five-minute drills with spaced return, boss fights, solve journal, browser debugger, same program with many
+   faces, smart next pick.
+3. Linked panes, hover decoder, byte ignition, zoomable call graph, rename as you go, live stack view, focus mode, command palette,
+   level skins.
+4. Patch and diff, malware case files, build it then break it, speedruns, tool twins, research trail, season finale.
+5. Skills (topic, then skill, then its exercises in order), related papers and write-ups, once the guide's data has them.

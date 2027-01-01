@@ -7,9 +7,21 @@ import { BASE, BYTES, REGIONS, runLock } from "./hexdata";
 const shown = (c: number) => (c === 32 || printable(c) ? String.fromCharCode(c) : ".");
 const region = (i: number) => REGIONS.find(([a, b]) => i >= a && i < b);
 
+/** The bytes as they were left, kept on this device like the compiler bench's own version. */
+const KEY = "anneal.security.hex.lock";
+function kept(): readonly number[] {
+    try {
+        const t = localStorage.getItem(KEY) ?? "";
+        if (new RegExp(`^[0-9a-f]{${BYTES.length * 2}}$`).test(t)) return t.match(/../g)!.map((h) => parseInt(h, 16));
+    } catch {
+        // storage is off: start from the real bytes
+    }
+    return BYTES;
+}
+
 export function HexBench() {
     const box = useRef<HTMLDivElement>(null);
-    const [bytes, setBytes] = useState<readonly number[]>(BYTES);
+    const [bytes, setBytes] = useState<readonly number[]>(kept);
     const [cur, setCur] = useState(0x2e);
     /** The first digit of a byte that is half typed. */
     const [half, setHalf] = useState("");
@@ -36,6 +48,12 @@ export function HexBench() {
     const changed = bytes.filter((v, i) => v !== BYTES[i]).length;
     const write = (m: readonly number[]) => {
         setBytes(m);
+        try {
+            if (m.every((v, i) => v === BYTES[i])) localStorage.removeItem(KEY);
+            else localStorage.setItem(KEY, m.map((v) => hex(v, 2)).join(""));
+        } catch {
+            // not kept
+        }
         setRun((r) => r && { ...r, old: true });
     };
     const select = (i: number) => {
@@ -107,8 +125,8 @@ export function HexBench() {
                 <Cell at={cur} name="Letter" value={printable(bytes[cur]!) ? String.fromCharCode(bytes[cur]!) : ""} length={1} read={(t) => (t.charCodeAt(0) > 31 && t.charCodeAt(0) < 127 ? t.charCodeAt(0) : null)} put={put} />
                 <div className="ed">
                     <span id="hn">{changed ? `${changed} byte${changed > 1 ? "s" : ""} changed` : "Nothing changed"}</span>
-                    <button type="button" className="hx-btn sec" aria-disabled={!past.length} onClick={undo}>Undo</button>
-                    <button type="button" className="hx-btn sec" aria-disabled={!changed} onClick={() => changed && (setPast([]), setHalf(""), write(BYTES))}>Reset</button>
+                    <button type="button" className="hx-btn hx-quiet" aria-disabled={!past.length} onClick={undo}>Undo</button>
+                    <button type="button" className="hx-btn hx-quiet" aria-disabled={!changed} onClick={() => changed && (setPast([]), setHalf(""), write(BYTES))}>Reset</button>
                 </div>
             </div>
             <div className="hx-run">
@@ -134,7 +152,9 @@ export function HexBench() {
 function Cell({ name, at, value, length, only, read, put }: { name: string; at: number; value: string; length: number; only?: RegExp; read: (t: string) => number | null; put: (v: number) => void }) {
     const [text, setText] = useState(value);
     const box = useRef<HTMLInputElement>(null);
-    useEffect(() => setText(value), [at, value]);
+    useEffect(() => {
+        setText(value);
+    }, [at, value]);
     useEffect(() => {
         if (document.activeElement === box.current) box.current?.select();
     }, [at]);

@@ -74,7 +74,7 @@ function Lesson({ m, l }: { m: Model; l: SecLesson }) {
                         {parts[1] !== undefined && <Rich html={parts[1]} from={headings(parts[0]!).length} />}
                     </div>
                     <div className="hx-row" style={{ marginTop: 34 }}>
-                        <button type="button" className={`hx-btn${read ? " sec" : ""}`} onClick={() => p.read(l.id, !read)}>{read ? "Mark unread" : "Mark as read"}</button>
+                        <button type="button" className={`hx-btn${read ? " hx-quiet" : ""}`} onClick={() => p.read(l.id, !read)}>{read ? "Mark unread" : "Mark as read"}</button>
                     </div>
                 </article>
                 <aside className="hx-info">

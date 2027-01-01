@@ -141,7 +141,7 @@ export const isCpp = (t: string) => /\b(virtual|class|new|delete)\b|struct \w+ :
 /** C that defines a function, which Compiler Explorer can build on its own. */
 export const isFunction = (t: string) => /\w+\s*\([^;{]*\)\s*\{/.test(t) && !/^\s*(for|if|while|switch) ?\(/.test(t);
 
-/** A whole block, one `.ln` per line (a stylesheet counter numbers them). A comment at the end of an assembly line is there twice:
+/** A whole block, one `.hx-l` per line (a stylesheet counter numbers them). A comment at the end of an assembly line is there twice:
  *  beside it on a wide screen, above it on a phone. */
 export function highlight(t: string, g: Lang): string {
     const open: Open = { close: "" };
@@ -158,7 +158,7 @@ export function highlight(t: string, g: Lang): string {
             } else if (g === "asm") html = asmLine(l);
             else if (g === "c" || g === "py") html = codeLine(l, g, open);
             else html = RARE[g]?.(l) ?? esc(l);
-            return `${above}<span class="ln">${html}\n</span>`;
+            return `${above}<span class="hx-l">${html}\n</span>`;
         })
         .join("");
 }

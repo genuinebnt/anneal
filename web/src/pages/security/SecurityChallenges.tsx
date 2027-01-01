@@ -6,7 +6,7 @@ import { toast } from "../../components/toasts";
 import { Page, StepRow, Waiting } from "../../security/bits";
 import { useSecurity } from "../../security/data";
 import { Chevron, Small } from "../../security/icons";
-import { DIFFICULTY, FROM, PLATFORM, PRIORITY, count, find, readSearch, tone, type Filters, type From, type Model } from "../../security/model";
+import { DIFFICULTY, FROM, PLATFORM, PRIORITY, count, find, meant, readSearch, tone, type Filters, type From, type Model } from "../../security/model";
 import { TrailContext, useFollow } from "../../security/trail";
 import { Topics } from "./shared";
 
@@ -54,6 +54,9 @@ function List({ m }: { m: Model }) {
     // what a code means is said unless the search was clearly for a name
     const codes = found[0]?.hay[0].includes(search.text) && search.text.length > 2 ? [] : search.codes;
 
+    const close = found.length || !live.q ? undefined : meant(m, live.q);
+    const guess = close && find(m, { ...f, q: close }).length ? close : undefined;
+
     const more = () => {
         shown.set(here, n + PAGE);
         setN(n + PAGE);
@@ -94,7 +97,7 @@ function List({ m }: { m: Model }) {
                 <h1 className="hx-h1 sm">Challenges</h1>
                 <div className="hx-find">
                     <input ref={box} type="search" enterKeyHint="search" autoComplete="off" placeholder="Try 63, keygen or level 3" aria-label="Search challenges" value={text} onChange={(e) => (setText(e.target.value), set({ q: e.target.value.trim() || undefined }))} />
-                    <button type="button" className="hx-btn sec hx-ft" aria-expanded={panel} aria-controls="filters" onClick={() => setPanel(!panel)}>Filters<b>{inPanel || ""}</b></button>
+                    <button type="button" className="hx-btn hx-quiet hx-ft" aria-expanded={panel} aria-controls="filters" onClick={() => setPanel(!panel)}>Filters<b>{inPanel || ""}</b></button>
                 </div>
                 <div className={`hx-fp${panel ? " on" : ""}`} id="filters">
                     <div className="hx-lab">
@@ -118,17 +121,22 @@ function List({ m }: { m: Model }) {
                         <strong role="status">{count(fits)} challenge{fits === 1 ? "" : "s"}</strong>
                         {on.map(([name, change]) => <button key={name} type="button" className="hx-rm" aria-label={`Remove ${name}`} onClick={() => drop(change)}>{name}<Small /></button>)}
                         {on.length > 0 && <button type="button" className="hx-lk" onClick={clear}>Clear all</button>}
-                        {found.length > 1 && <button type="button" id="rnd" className="hx-btn sec" onClick={any}>Pick one for me</button>}
+                        {found.length > 1 && <button type="button" id="rnd" className="hx-btn hx-quiet" onClick={any}>Pick one for me</button>}
                     </div>
                     {codes.map((c) => (
                         <p key={c} className="hx-code1" style={tone(parseInt(c[0]!, 16))}><b>{c}</b>means {m.topics[parseInt(c[0]!, 16)]}{c[1] && `, ${DIFFICULTY[Number(c[1])]!.toLowerCase()}`}</p>
                     ))}
                     {found.length ? (
                         <ol className="hx-steps">{found.slice(0, n).map((s) => <StepRow key={s.id} m={m} s={s} where onTick={() => f.state && setKeep(new Set([...keep, s.id]))} />)}</ol>
-                    ) : <p className="hx-empty">Nothing matches all of that. Remove a filter above, or search for something wider.</p>}
+                    ) : (
+                        <div className="hx-empty">
+                            <p>{on.length > (f.q?.trim() ? 1 : 0) ? "Nothing matches all of that. Remove a filter above, or search for something wider." : "No challenge has those words. Try fewer, or a tool, a topic or a site."}</p>
+                            {guess && <p>Did you mean <button type="button" className="hx-lk" onClick={() => (setText(guess), set({ q: guess }))}>{guess}</button>? {count(find(m, { ...f, q: guess }).length)} challenges.</p>}
+                        </div>
+                    )}
                     {found.length > n && (
                         <>
-                            <button type="button" className="hx-btn sec" style={{ marginTop: 14 }} onClick={more}>Show {PAGE} more</button>
+                            <button type="button" className="hx-btn hx-quiet" style={{ marginTop: 14 }} onClick={more}>Show {PAGE} more</button>
                             <span className="hx-dim" style={{ marginLeft: 14, fontSize: 14 }}>{n} of {count(found.length)}</span>
                         </>
                     )}

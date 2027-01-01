@@ -3,8 +3,9 @@
 import { useMemo } from "react";
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { api, type SecOverview, type SecStepView } from "../api";
-import { toast } from "../components/toasts";
+import { dismissToast, toast } from "../components/toasts";
 import { byteOf, guideOf, mastered, tone, type Guide, type Model, type Step } from "./model";
+import { dropDraft } from "./drafts";
 import { Digits } from "./digits";
 
 const KEY = ["security"];
@@ -42,6 +43,10 @@ function patch(qc: QueryClient, change: (p: SecOverview["progress"]) => SecOverv
     qc.setQueryData<SecOverview>(KEY, (o) => o && { ...o, progress: change(o.progress) });
 }
 
+/** The steps whose solved mark is on its way, and the message last shown for a step. */
+const saving = new Set<string>();
+const said = new Map<string, number>();
+
 const toggled = <T,>(list: T[], item: T, on: boolean) => (on ? [...new Set([...list, item])] : list.filter((x) => x !== item));
 
 export function useProgress() {
@@ -53,7 +58,8 @@ export function useProgress() {
             void qc.invalidateQueries({ queryKey: COUNT });
             for (const id of ids) void qc.invalidateQueries({ queryKey: stepKey(id) });
         };
-        const mark = (id: string, on: boolean) => {
+        /** Shows the change at once. Resolves to whether the server took it. */
+        const mark = (id: string, on: boolean): Promise<boolean> => {
             const at = new Date().toISOString();
             patch(qc, (p) => {
                 const solved = { ...p.solved };
@@ -62,22 +68,35 @@ export function useProgress() {
                 return { ...p, solved };
             });
             qc.setQueryData<SecStepView>(stepKey(id), (v) => v && { ...v, state: { ...v.state, solved_at: on ? (v.state.solved_at ?? at) : null } });
-            void queued(`step ${id}`, () => api.saveSecurityStep(id, { solved: on })).then(
-                () => qc.invalidateQueries({ queryKey: COUNT }),
-                () => failed([id]),
+            return queued(`step ${id}`, () => api.saveSecurityStep(id, { solved: on })).then(
+                () => {
+                    void qc.invalidateQueries({ queryKey: COUNT });
+                    return true;
+                },
+                () => {
+                    failed([id]);
+                    return false;
+                },
             );
         };
         return {
-            /** Marks a step solved or not, and says so with an Undo. */
-            solve(s: Step, on: boolean) {
-                mark(s.id, on);
+            /** Marks a step solved or not. Once it is saved, a message says so, with an Undo: one message for each step, the newest.
+             *  A second press while the first is being saved (a double click) does nothing. */
+            async solve(s: Step, on: boolean) {
+                if (saving.has(s.id)) return;
+                saving.add(s.id);
+                const old = said.get(s.id);
+                if (old !== undefined) dismissToast(old);
+                const ok = await mark(s.id, on).finally(() => saving.delete(s.id));
+                if (!ok) return;
                 const o = qc.getQueryData<SecOverview>(KEY);
                 const m = o && modelOf(o);
                 const level = on && s.group.kind === "level" && s.priority === "must" && m && mastered(m, s.group);
                 const what = s.own ? (on ? "stand-in done" : "marked not done") : on ? "solved" : "marked unsolved";
                 // the byte lights up in the message too, because on a long page the one that changed may be out of sight
                 const byte = on ? <i className="hx-b hx-lit" style={tone(s.topic)} aria-hidden="true"><Digits code={byteOf(s)} lit from={false} /></i> : undefined;
-                toast(on ? "ok" : "in", level ? `Level ${s.group.number} must-learns done` : `${s.title} ${what}`, undefined, { label: "Undo", run: () => mark(s.id, !on) }, undefined, byte);
+                const id = toast(on ? "ok" : "in", level ? `Level ${s.group.number} must-learns done` : `${s.title} ${what}`, undefined, { label: "Undo", run: () => void mark(s.id, !on) }, undefined, byte);
+                said.set(s.id, id);
             },
             read(id: string, on: boolean) {
                 patch(qc, (p) => ({ ...p, read: toggled(p.read, id, on) }));
@@ -93,9 +112,12 @@ export function useProgress() {
             },
             /** Saves a note; resolves to whether it was saved. The text stays on the page either way. */
             note(id: string, note: string): Promise<boolean> {
-                qc.setQueryData<SecStepView>(stepKey(id), (v) => v && { ...v, state: { ...v.state, note } });
                 return queued(`step ${id}`, () => api.saveSecurityStep(id, { note })).then(
-                    () => true,
+                    () => {
+                        qc.setQueryData<SecStepView>(stepKey(id), (v) => v && { ...v, state: { ...v.state, note } });
+                        dropDraft(id, note);
+                        return true;
+                    },
                     () => false,
                 );
             },

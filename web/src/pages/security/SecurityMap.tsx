@@ -31,7 +31,7 @@ interface Tip {
 
 export function SecurityMap() {
     const { model: m, failed, retry } = useSecurity();
-    return <Page title="Security">{m ? <Dump m={m} /> : <Waiting failed={failed} retry={retry} />}</Page>;
+    return <Page title="Security">{m ? <Dump m={m} /> : <Waiting failed={failed} retry={retry} shape="map" />}</Page>;
 }
 
 function Dump({ m }: { m: Model }) {
@@ -216,7 +216,7 @@ const Row = memo(function Row({ m, g, offset, names, topic, next, picked, tab }:
     const shared = topic === undefined ? listed(m, g).length - g.steps.length : 0;
     if (!mine.length) return null;
     return (
-        <div className={`hx-ln${g.steps.length > 16 ? " wrap" : ""}`}>
+        <div className={`hx-ln${g.steps.length > 16 ? " hx-rows" : ""}`}>
             <i>{offset.toString(16).padStart(8, "0")}</i>
             <div>
                 {g.steps.map((s) => {
@@ -295,7 +295,7 @@ function StripRow({ m, topic, strip, offset, picked, onPick, onTip }: { m: Model
         return strip[Math.floor((e.clientY - r.top) / size) * n + Math.floor((e.clientX - r.left) / size)];
     };
     return (
-        <div className="hx-ln wrap hx-stp" style={tone(topic)}>
+        <div className="hx-ln hx-rows hx-stp" style={tone(topic)}>
             <i>{offset.toString(16).padStart(8, "0")}</i>
             <canvas
                 ref={canvas}

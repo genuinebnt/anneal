@@ -1,6 +1,6 @@
 // The small parts the Security pages share: a byte, a tick box, a row, a progress bar, the page itself.
 import { Link, type LinkProps } from "@tanstack/react-router";
-import { useEffect, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { Header } from "../components/Header";
 import type { SecLessonRow, SecPriority } from "../api";
 import { useProgress } from "./data";
@@ -28,7 +28,14 @@ export function Page({ children, title }: { children: ReactNode; title?: string 
 }
 
 /** What a page shows until its data is there, or that it could not be loaded. */
-export function Waiting({ failed, retry, what = "The challenge list" }: { failed: boolean; retry: () => void; what?: string }) {
+export function Waiting({ failed, retry, what = "The challenge list", shape }: { failed: boolean; retry: () => void; what?: string; shape?: "map" | "step" }) {
+    // a load is tried a few times before it counts as failed, which takes a while
+    const [slow, setSlow] = useState(false);
+    useEffect(() => {
+        setSlow(false);
+        const t = setTimeout(() => setSlow(true), 3000);
+        return () => clearTimeout(t);
+    }, [failed]);
     if (failed)
         return (
             <div className="hx-empty" role="alert">
@@ -38,12 +45,29 @@ export function Waiting({ failed, retry, what = "The challenge list" }: { failed
         );
     return (
         <div className="hx-top" role="status" aria-label="Loading">
-            <div className="hx-sk" style={{ width: "min(520px,80%)", height: 38 }} />
-            <div className="hx-sk" style={{ width: "min(400px,60%)", height: 18, marginTop: 16 }} />
-            <div className="hx-sk" style={{ height: "min(620px,62vh)", marginTop: 28, borderRadius: 16 }} />
+            {shape === "step" ? (
+                <div className="hx-skc">
+                    <div>
+                        <div className="hd"><Sk h={74} /><Sk h={34} w="82%" /><Sk h={18} w="64%" /></div>
+                        <Sk h={46} w="220px" />
+                        {[92, 78, 86, 60].map((w) => <Sk key={w} h={16} w={`${w}%`} />)}
+                        <Sk h={210} />
+                    </div>
+                    <div>{[1, 2, 3, 4, 5, 6].map((i) => <Sk key={i} h={18} />)}<Sk h={130} /></div>
+                </div>
+            ) : (
+                <>
+                    <Sk h={38} w="min(520px,80%)" />
+                    <Sk h={18} w="min(400px,60%)" top={16} />
+                    {shape === "map" ? <div className="hx-skm">{Array.from({ length: 9 }, (_, i) => <div key={i}>{Array.from({ length: 18 }, (_, j) => <Sk key={j} />)}</div>)}</div> : Array.from({ length: 7 }, (_, i) => <Sk key={i} h={54} top={i ? 10 : 30} />)}
+                </>
+            )}
+            {slow && <p className="hx-slow">Still loading. It keeps trying by itself.</p>}
         </div>
     );
 }
+
+const Sk = ({ h, w, top }: { h?: number; w?: string; top?: number }) => <div className="hx-sk" style={{ height: h, width: w, marginTop: top }} />;
 
 export const byteClass = (s: Step, solved: boolean) => `hx-b${solved ? " done" : ""}${s.priority === "optional" ? " opt" : ""}`;
 
@@ -79,7 +103,7 @@ export function Tick({ m, s, onTick }: { m: Model; s: Step; onTick?: () => void 
     );
 }
 
-export const PriorityTag = ({ p }: { p: SecPriority }) => <span className={`hx-pr ${p[0]}`}>{PRIORITY[p]}</span>;
+export const PriorityTag = ({ p }: { p: SecPriority }) => <span className={`hx-pr ${p}`}>{PRIORITY[p]}</span>;
 
 /** A challenge in a list. `where` also says what it belongs to; `text` replaces the sentence under the title, and an empty one drops it.
  *  `hit`: a jump landed here, so it stands out for a moment. `bare`: every row here runs on the same system, which is said once above. */
@@ -148,7 +172,7 @@ export function Actions({ m, s, ids, open = false, small = false, quiet = false 
             ) : go && (
                 <StepLink id={go.step.id} className="hx-btn"><span>{go.label}: {go.step.title}</span></StepLink>
             )}
-            <button type="button" className={`hx-btn${on || open || quiet ? " sec" : ""}`} onClick={() => p.solve(s, !on)}><span>{say[Number(on)]}</span></button>
+            <button type="button" className={`hx-btn${on || open || quiet ? " hx-quiet" : ""}`} onClick={() => p.solve(s, !on)}><span>{say[Number(on)]}</span></button>
             {open && !small && go && <StepLink id={go.step.id} within=".hx-insp" className="hx-lk hx-nxl">{go.label}: {go.step.title}</StepLink>}
         </>
     );

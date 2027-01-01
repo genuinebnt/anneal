@@ -67,14 +67,14 @@ test("on a phone the areas are a bar at the bottom", async ({ page }) => {
 
 // The bottom bar starts at 900, so the top switcher has to be there at every width above it, and still fit beside the search.
 for (const width of [901, 960, 1024, 1100, 1101, 1180, 1181]) {
-    test(`at ${width} the header has all six area links and nothing overflows`, async ({ page }) => {
+    test(`at ${width} the header has every area link and nothing overflows`, async ({ page }) => {
         await page.setViewportSize({ width, height: 800 });
         // a page with the second header row, and a workspace with the compact one
         for (const path of ["/dsa", "/p/l1-fix-use-after-move"]) {
             await page.goto(path);
             await expect(page.locator(".hd-dock")).toBeHidden();
             const areas = page.getByRole("navigation", { name: "Areas" });
-            for (const name of ["DSA", "Rust", "Courses", "System design", "Cookbook", "Progress"]) await expect(areas.getByRole("link", { name, exact: true })).toBeVisible();
+            for (const name of ["DSA", "Rust", "Courses", "System design", "Cookbook", "Vim", "Security", "Progress"]) await expect(areas.getByRole("link", { name, exact: true })).toBeVisible();
             await page.evaluate(() => document.fonts.ready);
             const r = await page.evaluate(() => {
                 const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();

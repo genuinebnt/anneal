@@ -88,6 +88,15 @@ export function listed(g: Guide, group: Group): Step[] {
     return [...all];
 }
 
+/** The next step of a track, library or contest: in the first stage that isn't finished, its first must-learn that is not solved, then
+ *  whatever else is left there. The track's page says "you are here" at the same stage. */
+export function nextIn(m: Model, g: Group): Step | undefined {
+    const open = (l: Step[]) => l.filter((s) => !m.solved.has(s.id));
+    const stages = m.routes[g.id]?.stages.map((s) => open(s.items.flatMap((i) => m.step.get(i) ?? []))) ?? [];
+    const left = stages.find((l) => l.length) ?? open(g.steps);
+    return left.find((s) => s.priority === "must") ?? left[0];
+}
+
 /** What to open after a step: the next unsolved one of the list it was opened from (`ids`), of its track, or of the path; nothing when
  *  those are all solved. */
 export function after(m: Model, s: Step, ids?: readonly string[]): { step: Step; label: string } | null {
@@ -228,6 +237,40 @@ export function find(m: Model, f: Filters, keep: ReadonlySet<string> = new Set()
     const found = [...rank.keys()];
     if (f.sort) return found.sort((a, b) => (f.sort === "easy" ? a.difficulty - b.difficulty : b.difficulty - a.difficulty));
     return asks.length ? found.sort((a, b) => rank.get(a)! - rank.get(b)!) : found;
+}
+
+/** How many letters to change, add, drop or swap to get from one word to the other; anything over 2 is 3. */
+function apart(a: string, b: string): number {
+    if (Math.abs(a.length - b.length) > 2) return 3;
+    let two: number[] = [];
+    let one = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+        const row = [i];
+        for (let j = 1; j <= b.length; j++) {
+            row[j] = Math.min(one[j]! + 1, row[j - 1]! + 1, one[j - 1]! + Number(a[i - 1] !== b[j - 1]));
+            if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j]!, two[j - 2]! + 1);
+        }
+        [two, one] = [one, row];
+    }
+    return Math.min(3, one[b.length]!);
+}
+
+/** The words of titles and of what a step teaches, with how often each is there. */
+const vocabularies = new WeakMap<Step[], Map<string, number>>();
+/** A search that finds nothing, with its unknown words replaced by the closest ones the challenges use; nothing when none is close. */
+export function meant(m: Model, q: string): string | undefined {
+    let words = vocabularies.get(m.steps);
+    if (!words) {
+        words = new Map();
+        for (const s of m.steps) for (const w of new Set(s.hay.join(" ").split(" "))) if (w.length > 2) words.set(w, (words.get(w) ?? 0) + 1);
+        vocabularies.set(m.steps, words);
+    }
+    const fixed = simple(q).split(" ").map((w) => {
+        if (w.length < 4 || m.steps.some((s) => inText(s, w) !== null)) return w;
+        const near = [...words].map(([x, n]) => ({ x, n, d: apart(w, x) })).filter((c) => c.d <= (w.length > 5 ? 2 : 1));
+        return near.sort((a, b) => a.d - b.d || b.n - a.n)[0]?.x ?? w;
+    }).join(" ");
+    return fixed !== simple(q) && find(m, { q: fixed }).length ? fixed : undefined;
 }
 
 /** Unsolved steps of the same kind, close in difficulty and from somewhere else. */

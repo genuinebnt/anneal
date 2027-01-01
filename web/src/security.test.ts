@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { align, buildCommand, change, differs, flagsOf, hues, instructions, recorded, say, why, PAIRS, type Compiler, type Recorded } from "./security/bench/compare.ts";
 import { hex, serial, trace } from "./security/bench/cpu.ts";
 import { BYTES, TARGET, runLock } from "./security/bench/hexdata.ts";
+import { withDraft } from "./security/drafts.ts";
 import { codeLines, highlight, langOf } from "./security/code.ts";
 
 const r = JSON.parse(readFileSync(new URL("../../content/security/bench/compiled.json", import.meta.url), "utf8")) as Recorded;
@@ -73,4 +74,12 @@ test("code is escaped, whatever it is coloured as", () => {
     assert.doesNotMatch(codeLines('char *s = "<script>"; // </script>').join(""), /<\/?script/);
     assert.equal(codeLines("/* a\nb */ int x;")[1], '<em class="h-c">b */</em> <em class="h-t">int</em> x;');
     assert.equal(langOf("  mov eax, 1\n  ret"), "asm");
+});
+
+test("a note that was not saved comes back, and never hides what the server has", () => {
+    assert.equal(withDraft("old", null), "old");
+    assert.equal(withDraft("old", { text: "old and new", from: "old" }), "old and new");
+    assert.equal(withDraft("from the phone", { text: "typed here", from: "old" }), "from the phone\n\ntyped here");
+    assert.equal(withDraft("", { text: "typed here", from: "old" }), "typed here");
+    assert.equal(withDraft("old", { text: "", from: "old" }), "", "clearing a note is a change too");
 });

@@ -7,12 +7,23 @@ this file says where the work stands today.
 **Keep it current.** At the end of every batch: add a line to "Done" (newest first, with the commit), update "Now" and "Next", and set
 the date below. Do not let it drift: a wrong line here costs the next agent more than a missing one.
 
-Last updated: **2026-12-13** (Underrated Vim, Vim speed tests and the M4 database runs; before it, Vim Power sections 1 and 2 and Power Jungle, see its section below; before it, 2026-12-11: cookbook database internals P1, P2 and P3 items, see its section below; before it, 2026-11-28: the Vim area, phase 1, now on real Neovim in wasm, see its section below; before it, 2026-11-27: BusTub review branch, see its section below; before it, 2026-11-02: SQL course modules 5 to 7, which finish part I; system design in depth and the reading view, error screens, the crash fix, the SQL performance course pilot with its plan pipeline and plan view; see section 0 for what to do next).
+Last updated: **2027-01-01** (the Security section, see below; before it, 2026-12-13: Underrated Vim, Vim speed tests and the M4 database runs; before it, Vim Power sections 1 and 2 and Power Jungle, see its section below; before it, 2026-12-11: cookbook database internals P1, P2 and P3 items, see its section below; before it, 2026-11-28: the Vim area, phase 1, now on real Neovim in wasm, see its section below; before it, 2026-11-27: BusTub review branch, see its section below; before it, 2026-11-02: SQL course modules 5 to 7, which finish part I; system design in depth and the reading view, error screens, the crash fix, the SQL performance course pilot with its plan pipeline and plan view; see section 0 for what to do next).
+
+## Security section (2027-01-01, PR open)
+
+Reverse engineering and infosec as a part of anneal: [SECURITY.md](SECURITY.md) says how it is built and how to take in a new version of
+the guide.
+
+- Done: content (1,691 challenges, 27 lessons), importer and checks, progress in four new tables (in the backup file), all pages (map,
+  path, tracks, challenges, lessons), CPU stepper, hex editor, compiler bench with live compiling, search, ⌘K, browser and screenshot tests.
+- In flight: design review rounds by a fresh critic on the real pages, until nothing is left.
+- Next, one PR each: what SECURITY.md lists under "Next, agreed with the owner", starting with the loader for our own challenges.
+- Not tried: live compiling against the real Compiler Explorer (the tests use a stand-in), Safari, a real phone.
 
 ## Our own security challenges (2027-01-01, in flight)
 
 Player files in `content/security/challenges/<step id>/` and `content/security/files/<step id>/`; sources, answers and tests in
-`security-challenges/` (spoilers, read its README first). Nothing loads them yet: the loader comes with the Security section.
+`security-challenges/` (spoilers, read its README first). Nothing loads them yet: the loader is the Security section's next PR.
 
 - `boss1` Night shift, the level 1 boss: one stripped program for Linux (x64, x86, ARM64), Windows (x64, x86) and Mac (ARM64, x64).
   `security-challenges/boss1/test.py` plays every build. Not run on a real Mac or on Windows.

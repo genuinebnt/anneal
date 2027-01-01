@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Byte, Page, Progress, StepLink, Waiting, Bar } from "../../security/bits";
 import { useSecurity } from "../../security/data";
 import { Right } from "../../security/icons";
-import { capital, count, done, listed, ofKind, type Group, type Model } from "../../security/model";
+import { capital, count, done, listed, nextIn, ofKind, type Group, type Model } from "../../security/model";
 import { TrailContext } from "../../security/trail";
 
 export function SecurityTracks() {
@@ -54,8 +54,7 @@ function Tracks({ m }: { m: Model }) {
 
 function Card({ m, g }: { m: Model; g: Group }) {
     const all = listed(m, g);
-    const open = g.steps.filter((s) => !m.solved.has(s.id));
-    const next = open.find((s) => s.priority === "must") ?? open[0];
+    const next = nextIn(m, g);
     const stages = m.routes[g.id]?.stages.length;
     return (
         <article className="hx-pn hx-tk">

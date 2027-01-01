@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { SecStepView } from "../../api";
 import { Actions, Back, MiniRow, Page, Pager, Waiting, stepTurn } from "../../security/bits";
 import { useProgress, useSecurity, useStep } from "../../security/data";
+import { dropDraft, keepDraft, noteOf } from "../../security/drafts";
 import { Digits } from "../../security/digits";
 import { Rich, Txt } from "../../security/html";
 import { Chevron, Left, Out, TickMark } from "../../security/icons";
@@ -19,7 +20,7 @@ export function SecurityStep({ id }: { id: string }) {
         <Page title={s?.title}>
             {m && !s ? (
                 <div className="hx-empty"><p>There is no challenge called {id}.</p><Link className="hx-btn" to="/security/challenges">See all challenges</Link></div>
-            ) : m && s && q.data ? <Challenge key={id} m={m} s={s} v={q.data} /> : <Waiting failed={failed || q.isError} retry={() => (retry(), void q.refetch())} what="The challenge" />}
+            ) : m && s && q.data ? <Challenge key={id} m={m} s={s} v={q.data} /> : <Waiting failed={failed || q.isError} retry={() => (retry(), void q.refetch())} what="The challenge" shape="step" />}
         </Page>
     );
 }
@@ -51,7 +52,7 @@ function Challenge({ m, s, v }: { m: Model; s: Step; v: SecStepView }) {
                         <div><h1 className="hx-h1 sm">{s.title}</h1><p className="hx-sub" style={{ marginTop: 10 }}><Txt>{s.new}</Txt></p></div>
                     </div>
                     <div className="hx-sum">
-                        <ul className="hx-facts"><li className={`hx-pr ${s.priority[0]}`}>{PRIORITY[s.priority]}</li>{[m.topics[s.topic]!, DIFFICULTY[s.difficulty]!, ...facts(s)].map((f) => <li key={f}>{f}</li>)}</ul>
+                        <ul className="hx-facts"><li className={`hx-pr ${s.priority}`}>{PRIORITY[s.priority]}</li>{[m.topics[s.topic]!, DIFFICULTY[s.difficulty]!, ...facts(s)].map((f) => <li key={f}>{f}</li>)}</ul>
                     </div>
                     {s.own && (
                         <section className="hx-alt">
@@ -62,7 +63,7 @@ function Challenge({ m, s, v }: { m: Model; s: Step; v: SecStepView }) {
                     )}
                     {(full.links.length > 0 || full.password) && (
                         <div className="hx-links">
-                            {full.links.map(([label, url], i) => <a key={url} className={`hx-btn two${i ? " sec" : ""}`} href={url} target="_blank" rel="noopener"><span>{label}<small>{host(url)}</small></span><Out /></a>)}
+                            {full.links.map(([label, url], i) => <a key={url} className={`hx-btn two${i ? " hx-quiet" : ""}`} href={url} target="_blank" rel="noopener"><span>{label}<small>{host(url)}</small></span><Out /></a>)}
                             {full.password && <span>Zip password: <code>{full.password}</code></span>}
                         </div>
                     )}
@@ -164,22 +165,31 @@ function Gap({ m, gap, rest }: { m: Model; gap: string; rest: string[] }) {
     return <p className="hx-gp">{gap}{links.length > 0 && <> The rest is in {links.flatMap((l, i) => (i ? [", ", l] : [l]))}.</>}</p>;
 }
 
-/** The owner's notes: saved a moment after the last key, and when the page is left. */
+/** The owner's notes: saved a moment after the last key, and when the page is left. Until the server has them they are kept on this
+ *  device too (security/drafts.ts), and a save that failed is tried again. */
 function Notes({ id, saved }: { id: string; saved: string }) {
     const p = useProgress();
-    const [text, setText] = useState(saved);
-    const [state, setState] = useState<"" | "saving" | "Saved" | "failed">("");
+    const [text, setText] = useState(() => noteOf(id, saved));
+    const [state, setState] = useState<"" | "saving" | "saved" | "failed">("");
     const last = useRef(saved);
     const now = useRef(text);
     now.current = text;
+    /** Set while this browser refuses to keep the text. */
+    const loose = useRef(false);
     const save = () => {
         const t = now.current;
         if (t === last.current) return;
         setState("saving");
         void p.note(id, t).then((ok) => {
             if (ok) last.current = t;
-            setState(ok ? (now.current === t ? "Saved" : "saving") : "failed");
+            setState(ok ? (now.current === t ? "saved" : "saving") : "failed");
         });
+    };
+    const type = (t: string) => {
+        setText(t);
+        setState("");
+        loose.current = !keepDraft(id, t, last.current);
+        if (t === last.current) dropDraft(id, t);
     };
     useEffect(() => {
         if (text === last.current) return;
@@ -188,18 +198,33 @@ function Notes({ id, saved }: { id: string; saved: string }) {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [text]);
     useEffect(() => {
+        if (state !== "failed") return;
+        const t = setInterval(save, 15_000);
+        addEventListener("online", save);
+        return () => {
+            clearInterval(t);
+            removeEventListener("online", save);
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [state]);
+    useEffect(() => {
         const leave = () => save();
+        const warn = (e: BeforeUnloadEvent) => {
+            if (loose.current && now.current !== last.current) e.preventDefault();
+        };
         addEventListener("pagehide", leave);
+        addEventListener("beforeunload", warn);
         return () => {
             removeEventListener("pagehide", leave);
+            removeEventListener("beforeunload", warn);
             leave();
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
     return (
-        <label>
-            <span>Your notes<small role="status">{state === "Saved" && "Saved"}{state === "failed" && <button type="button" className="hx-lk" onClick={save}>Not saved. Try again</button>}</small></span>
-            <textarea value={text} maxLength={20_000} placeholder="What the check does, offsets, names you gave things" onChange={(e) => (setText(e.target.value), setState(""))} onBlur={save} />
-        </label>
+        <section className="hx-note">
+            <span><label htmlFor="note">Your notes</label><small role="status">{state === "saved" && "Saved"}{state === "failed" && <>{loose.current ? "Not saved." : "Kept on this device only."} <button type="button" className="hx-lk" onClick={save}>Try again</button></>}</small></span>
+            <textarea id="note" value={text} maxLength={20_000} placeholder="What the check does, offsets, names you gave things" onChange={(e) => type(e.target.value)} onBlur={save} />
+        </section>
     );
 }

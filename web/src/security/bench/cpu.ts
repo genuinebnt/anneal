@@ -7,15 +7,17 @@ export interface Line {
     text: string;
     source?: number;
     does?: string;
+    /** For a jump, which depends on the last test: what it did this time. */
+    did?: { zero: string; not: string };
 }
 const label = (text: string): Line => ({ text });
-const ins = (text: string, source: number, does: string): Line => ({ text: `  ${text}`, source, does });
+const ins = (text: string, source: number, does: string, did?: Line["did"]): Line => ({ text: `  ${text}`, source, does, did });
 
 export const PROGRAM: readonly Line[] = [
     label("make:"),
     ins("movzx  edx, BYTE PTR [rdi]", 2, "Load the letter that rdi points at."),
     ins("test   dl, dl", 2, "Is it zero? A zero byte ends a C string."),
-    ins("je     done", 2, "If the name is empty, skip the loop."),
+    ins("je     done", 2, "If the name is empty, skip the loop.", { zero: "Zero: the name is empty, so skip the loop.", not: "Not zero: there is a letter, so go on to the loop." }),
     ins("mov    eax, 0x1505", 1, "The starting value of h. An unusual number like this is worth a search."),
     label("next:"),
     ins("mov    ecx, eax", 3, "Copy h, because the next two lines need it twice."),
@@ -26,7 +28,7 @@ export const PROGRAM: readonly Line[] = [
     ins("add    rdi, 1", 2, "Move to the next letter."),
     ins("movzx  edx, BYTE PTR [rdi]", 2, "Load it."),
     ins("test   dl, dl", 2, "Zero yet?"),
-    ins("jne    next", 2, "Not zero, so go round again. Zero, so fall through."),
+    ins("jne    next", 2, "Go round again if it was not zero.", { zero: "Zero: that was the end of the name, so leave the loop.", not: "Not zero: there is another letter, so go round again." }),
     ins("ret", 4, "h comes back in eax."),
     label("done:"),
     ins("mov    eax, 0x1505", 4, "An empty name just gets the starting value."),

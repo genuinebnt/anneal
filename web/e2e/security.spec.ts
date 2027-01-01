@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { SecOverview } from "../src/api";
-import { find, guideOf } from "../src/security/model.ts";
+import { find, guideOf, meant, nextIn } from "../src/security/model.ts";
 
 // The Security section (docs/SECURITY.md). Progress made here is undone at the end of each test.
 const guide = async (page: Page) => (await (await page.request.get("/api/security")).json()) as SecOverview;
@@ -60,6 +60,12 @@ test("every challenge is found by its own name, and codes still mean what the ma
     expect(find(m, { q: "level 3 must learn" }).some((s) => s.group.number === 3)).toBe(true);
     expect(find(m, { q: "rootme" })[0]!.title).toMatch(/^Root-Me/);
     expect(find(m, { q: "stack 0" })[0]!.title).toMatch(/Stack Zero/);
+    expect(meant(m, "keygn")).toBe("keygen");
+    expect(meant(m, "qqqqqqqq")).toBeUndefined();
+    await page.goto("/security/challenges?q=keygn");
+    await page.getByRole("button", { name: "keygen", exact: true }).click();
+    await expect(page).toHaveURL(/q=keygen$/);
+    await expect(page.locator("#res .hx-st").first()).toBeVisible();
     await page.goto("/security/challenges?q=63");
     await expect(page.locator(".hx-code1")).toHaveText("63means Exploitation, medium");
 });
@@ -165,8 +171,115 @@ test("a failed load says so on every page, and Try again recovers", async ({ pag
         fail = true;
         await page.goto(`/security${at}`);
         await expect(page.getByRole("button", { name: "Try again" })).toBeVisible({ timeout: 15_000 });
-        fail = false;
         await page.getByRole("button", { name: "Try again" }).click();
+        fail = false; // the click's own retries find it back; a load already on its way must not take the button first
         await expect(page.locator("main.hx h1")).toBeVisible();
+    }
+});
+
+test("a note that could not be saved survives a reload, and is saved once the server is back", async ({ page }) => {
+    await clear(page, "t-gdb");
+    let down = true;
+    await page.route("**/api/security/steps/t-gdb", (r) => (down && r.request().method() === "PUT" ? r.abort() : r.fallback()));
+    await page.goto("/security/c/t-gdb");
+    const note = page.getByPlaceholder(/What the check does/);
+    await note.fill("break at 0x1139");
+    await expect(page.getByText("Kept on this device only.")).toBeVisible();
+    await page.reload();
+    await expect(note).toHaveValue("break at 0x1139");
+    await expect(page.getByText("Kept on this device only.")).toBeVisible();
+    down = false;
+    await page.locator(".hx-note").getByRole("button", { name: "Try again" }).click();
+    await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+    expect((await (await page.request.get("/api/security/steps/t-gdb")).json()).state.note).toBe("break at 0x1139");
+    expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("anneal.security.note")))).toEqual([]);
+    await clear(page, "t-gdb");
+});
+
+test("solved is only said once it is saved, and once however fast it is pressed", async ({ page }) => {
+    await clear(page, "t-gdb");
+    let down = true;
+    const sent: unknown[] = [];
+    await page.route("**/api/security/steps/t-gdb", async (r) => {
+        if (r.request().method() !== "PUT") return r.fallback();
+        sent.push(r.request().postDataJSON());
+        if (down) return r.abort();
+        await new Promise((f) => setTimeout(f, 400));
+        return r.fallback();
+    });
+    await page.goto("/security/c/t-gdb");
+    await page.getByRole("button", { name: "Mark solved" }).click();
+    await expect(page.getByText("That was not saved")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Mark solved" })).toBeVisible();
+    await expect(page.locator(".k-tt").filter({ hasText: "solved" })).toHaveCount(0);
+    down = false;
+    sent.length = 0;
+    await page.getByRole("button", { name: "Mark solved" }).dblclick();
+    await expect(page.locator(".k-tt").filter({ hasText: "GDB" })).toHaveCount(1);
+    expect(sent).toEqual([{ solved: true }]);
+    await clear(page, "t-gdb");
+});
+
+test("a check on the path keeps the focus, and the address keeps the level", async ({ page }) => {
+    await page.goto("/security/path?level=5");
+    await expect(page.locator("#level-5 > button")).toHaveAttribute("aria-expanded", "true");
+    await expect(page).toHaveURL(/level=5$/);
+    await page.reload();
+    await expect(page.locator("#level-5 > button")).toHaveAttribute("aria-expanded", "true");
+    await page.locator("#level-6 > button").click();
+    await expect(page).toHaveURL(/level=6$/);
+    await page.locator("#level-6 .hx-st a").nth(8).click();
+    await page.goBack();
+    await expect(page.locator("#level-5 > button")).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator("#level-6 .hx-st a").nth(8)).toBeInViewport();
+    const gate = page.locator('.hx-gate[data-from="6"]');
+    await gate.getByRole("button", { name: "I can do this" }).press("Enter");
+    await expect(gate.getByRole("button", { name: "Undo" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(gate.getByRole("button", { name: "I can do this" })).toBeFocused();
+});
+
+test("a track's card and its page agree on where you are", async ({ page }) => {
+    const g = guideOf(await guide(page));
+    const games = g.group.get("games")!;
+    const first = g.routes.games!.stages[0]!.items.flatMap((i) => g.step.get(i) ?? []);
+    const m = { ...g, solved: new Set(first.filter((s) => s.priority === "must").map((s) => s.id)), read: new Set<string>(), passed: new Set<number>() };
+    expect(first).toContain(nextIn(m, games));
+});
+
+test("no stylesheet of another area reaches into the section", async ({ page }) => {
+    const strays = () => page.evaluate(() => {
+        const all = [...document.querySelectorAll("main.hx *")];
+        const found = new Set<string>();
+        /** A list of selectors, split at the commas that are not inside brackets. */
+        const apart = (t: string) => {
+            let deep = 0;
+            return [...t].reduce<string[]>((l, c) => {
+                deep += Number(c === "(") - Number(c === ")");
+                if (c === "," && !deep) l.push("");
+                else l[l.length - 1] += c;
+                return l;
+            }, [""]);
+        };
+        const walk = (rules: CSSRuleList) => {
+            for (const r of rules) {
+                if (r instanceof CSSStyleRule) {
+                    // rules for every page (elements, `.vh`, the active link) are meant to reach it
+                    for (const s of apart(r.selectorText)) if (/\./.test(s) && !/hx|\.vh$|a\.active/.test(s) && all.some((e) => e.matches(s))) found.add(s.trim());
+                } else if ("cssRules" in r) walk((r as CSSGroupingRule).cssRules);
+            }
+        };
+        for (const s of document.styleSheets) if (!s.href || new URL(s.href).origin === location.origin) walk(s.cssRules);
+        return [...found];
+    });
+    for (const at of ["", "/path?level=2", "/tracks", "/tracks/games", "/challenges?topic=6", "/lessons", "/lessons/keygen", "/c/t-hex", "/c/hello", "/c/phx345"]) {
+        await page.goto(`/security${at}`);
+        await expect(page.locator("main.hx h1")).toBeVisible();
+        expect(await strays(), at).toEqual([]);
+    }
+    await page.goto("/security/lessons/defences");
+    for (const pair of ["Canary off and on", "GCC and Clang", "All three processors"]) {
+        await page.locator(".hx-bench.cmp").getByRole("button", { name: pair }).click();
+        expect(await strays(), pair).toEqual([]);
     }
 });

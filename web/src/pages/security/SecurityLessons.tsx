@@ -29,7 +29,7 @@ function Lessons({ m }: { m: Model }) {
                                 <li key={x.id} className={`hx-ls${m.read.has(x.id) ? " ok" : ""}`}>
                                     <ReadTick m={m} l={x} />
                                     <Link to="/security/lessons/$id" params={{ id: x.id }}><strong>{x.title}</strong><span><Txt>{x.summary}</Txt></span></Link>
-                                    <div className="hx-tags">{INTERACTIVE.has(x.id) && <span className="hx-pr m">Interactive</span>}<span>{x.minutes} min</span></div>
+                                    <div className="hx-tags">{INTERACTIVE.has(x.id) && <span className="hx-pr must">Interactive</span>}<span>{x.minutes} min</span></div>
                                 </li>
                             ))}
                         </ol>
