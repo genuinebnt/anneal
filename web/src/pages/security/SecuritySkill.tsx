@@ -1,7 +1,7 @@
 // One skill: what it is good for, what to read first, and its exercises from the easiest up.
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
-import { Back, Byte, Page, Pager, Progress, ReadTick, SkillLinks, StepLink, StepRow, Waiting } from "../../security/bits";
+import { Back, Byte, Musts, Page, Pager, Progress, ReadTick, SkillLinks, StepLink, StepRow, Waiting } from "../../security/bits";
 import { useSecurity } from "../../security/data";
 import { Txt } from "../../security/html";
 import { Chevron, Out, TickMark } from "../../security/icons";
@@ -38,6 +38,8 @@ function One({ m, k }: { m: Model; k: Skill }) {
     const [, , rows] = list && !asked ? offered.at(-1)! : shown;
     const chosen = list && !asked ? offered.at(-1)![0] : shown[0];
     const next = nextOf(m, k);
+    const musts = list ? [] : sets[0]![2];
+    const learned = musts.length > 0 && mastered(m, k);
     const near = m.skills.filter((x) => x.topic === k.topic);
     const at = near.indexOf(k);
     const turn = (x: Skill | undefined) => x && { title: x.name, link: (c: React.ReactNode, cls?: string) => <Link className={cls} to="/security/skills/$id" params={{ id: x.id }}>{c}</Link> };
@@ -74,7 +76,8 @@ function One({ m, k }: { m: Model; k: Skill }) {
                     </div>
                     <aside className="hx-rail hx-ks">
                         <section>
-                            <h2>{!next ? "All solved" : done(m, once) ? "Carry on" : "Start here"}</h2>
+                            {musts.length > 0 && <div className="hx-mus" role="status"><Musts m={m} k={k} />{!learned && <span>{done(m, musts)} of {musts.length} must-learn{musts.length === 1 ? "" : "s"}</span>}</div>}
+                            <h2>{!next ? "All solved" : learned ? "More practice" : done(m, once) ? "Carry on" : "Start here"}</h2>
                             {next && (
                                 <StepLink id={next.id} within=".hx-go" className="hx-go" style={tone(next.topic)}>
                                     <Byte m={m} s={next} />
@@ -83,7 +86,7 @@ function One({ m, k }: { m: Model; k: Skill }) {
                             )}
                             <Progress m={m} steps={once} more=" solved" />
                         </section>
-                        {k.needs.length > 0 && <section><h2>Learn these first</h2><Names m={m} ids={k.needs} /></section>}
+                        {k.needs.length > 0 && !learned && <section><h2>Learn these first</h2><Names m={m} ids={k.needs} /></section>}
                         {k.opens.length > 0 && <section className="aft"><h2>Opens the way to</h2><p><SkillLinks m={m} ids={k.opens} /></p></section>}
                         {!list && <section className="aft"><h2>On the path</h2><p>{k.kind === "side" ? "A side skill: useful in contests, and not needed on the path." : <>Starts at <Link className="hx-x" to="/security/path" search={{ level: k.level }}>level {k.level}</Link>.</>}</p></section>}
                     </aside>

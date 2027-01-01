@@ -205,7 +205,7 @@ function Dump({ m }: { m: Model }) {
                             return <StripRow key={i} m={m} topic={i} strip={l} offset={at} picked={s.topic === i ? s.id : null} onPick={tap} onTip={setTip} />;
                         })}
                     </div>
-                    <Inspector m={m} s={s} why={m.solved.has(s.id) ? undefined : topic !== undefined && s === start(topic) ? `Next in ${m.topics[topic]}` : s === next ? "Next for you" : undefined} onMove={move} />
+                    <Inspector m={m} s={s} why={m.solved.has(s.id) ? undefined : topic !== undefined && s === start(topic) ? `Next in ${m.topics[topic]}` : s === next ? "Next for you" : undefined} then={topic === undefined ? next : start(topic)} thenIs={topic === undefined ? "Next for you" : `Next in ${m.topics[topic]}`} onMove={move} />
                 </div>
             </div>
             <Sheet m={m} s={s} open={sheet} onMove={move} onClose={shut} />
@@ -352,7 +352,7 @@ const MoveButtons = ({ onMove }: { onMove: (by: number) => void }) => (
 );
 
 /** What the chosen byte is, beside the map. */
-function Inspector({ m, s, why, onMove }: { m: Model; s: Step; why: string | undefined; onMove: (by: number) => void }) {
+function Inspector({ m, s, why, then, thenIs, onMove }: { m: Model; s: Step; why: string | undefined; then: Step | undefined; thenIs: string; onMove: (by: number) => void }) {
     const g = levelOf(m, s) ?? s.group;
     return (
         <aside className="hx-pn hx-insp" style={tone(s.topic)} aria-label="The chosen byte">
@@ -376,7 +376,7 @@ function Inspector({ m, s, why, onMove }: { m: Model; s: Step; why: string | und
                         <ul className="hx-facts"><li><b>{PRIORITY[s.priority]}</b></li>{facts(s).map((f) => <li key={f}>{f}</li>)}</ul>
                     </div>
                 </div>
-                <div className="hx-row hx-act"><Actions m={m} s={s} open /></div>
+                <div className="hx-row hx-act"><Actions m={m} s={s} open />{then && then !== s && !m.solved.has(s.id) && <StepLink id={then.id} within=".hx-insp" className="hx-lk hx-nxl">{thenIs}: {then.title}</StepLink>}</div>
             </div>
         </aside>
     );

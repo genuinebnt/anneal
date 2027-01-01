@@ -6,7 +6,7 @@ import type { SecRoute } from "../../api";
 import { Back, Page, Progress, ReadTick, StepRow, Waiting } from "../../security/bits";
 import { useSecurity } from "../../security/data";
 import { Rich, Txt } from "../../security/html";
-import { Book } from "../../security/icons";
+import { Book, TickMark } from "../../security/icons";
 import { capital, done, listed, platformOf, type Group, type Model, type Step } from "../../security/model";
 import { calm } from "../../security/morph";
 import { TrailContext } from "../../security/trail";
@@ -93,11 +93,16 @@ function Route({ m, route, rest }: { m: Model; route: SecRoute; rest: Step[] }) 
                 <nav className="hx-js" aria-label="Jump to a stage">
                     {route.stages.map((s, i) => {
                         const steps = stepsOf(m, s.items);
+                        const n = done(m, steps);
+                        // a title that brings its own number keeps that one
+                        const own = s.title.match(/^(\d+(?:\.\d+)+|\d+(?=\.))\.? /);
+                        const here = i === now && left(s.items);
                         return (
-                            <button key={s.title} type="button" className={at === i ? "on" : undefined} aria-current={at === i ? "true" : undefined} onClick={() => go(i)}>
-                                <b>{i + 1}{i === now && left(s.items) && <em>you are here</em>}</b>
-                                <span>{s.title.replace(/^\d+\. /, "")}</span>
-                                <small>{done(m, steps)}/{steps.length}</small>
+                            <button key={s.title} type="button" className={`${at === i ? "on" : ""}${here ? " now" : ""}`} aria-current={at === i ? "true" : undefined} onClick={() => go(i)}>
+                                <b>{own?.[1] ?? i + 1}{here && <em>you are here</em>}</b>
+                                <span>{s.title.slice(own?.[0].length ?? 0)}</span>
+                                {steps.length > 0 && n === steps.length ? <small className="ok" role="img" aria-label="All solved"><TickMark /></small> : <small>{n}/{steps.length}</small>}
+                                {n > 0 && n < steps.length && <i style={{ transform: `scaleX(${n / steps.length})` }} />}
                             </button>
                         );
                     })}

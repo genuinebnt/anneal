@@ -1,7 +1,8 @@
 // A list of numbered code lines that can be read with the arrow keys and follows the lit line of C: the source and both listings of
 // the compiler bench.
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { calm } from "../morph";
+import { scrollPage, sight } from "../sight";
 
 export interface Row {
     id: string;
@@ -21,10 +22,28 @@ export interface Follow {
     lit: number;
     pinned: number;
     from: string;
+    /** How far the page is about to scroll for it. */
+    shift: RefObject<number>;
 }
 
 /** How tall a line is drawn: taller where a finger picks it. */
 const rowOf = (b: HTMLElement) => parseFloat(getComputedStyle(b).lineHeight) || 21;
+/** The part of a list that can be seen once the page has scrolled by `shift`, counted from its top edge. */
+function seenOf(b: HTMLElement, shift = 0): [number, number] {
+    const [top, bottom] = sight();
+    const y = b.getBoundingClientRect().top - shift;
+    return [Math.min(Math.max(0, top - y), b.clientHeight), Math.max(0, Math.min(b.clientHeight, bottom - y))];
+}
+
+/** How far the page has to scroll so a list can show the first rows of a line; 0 when it can already. */
+export function missing(b: HTMLElement, line: number): number {
+    const t = [...b.querySelectorAll<HTMLElement>(`:scope>[data-c="${line}"]`)].map((e) => e.offsetTop);
+    if (!t.length) return 0;
+    const row = rowOf(b);
+    const end = Math.min(t[0]! + 5 * row, t.at(-1)! + row);
+    const lowest = end - (b.scrollHeight - b.clientHeight);
+    return Math.max(0, Math.max(lowest, Math.min(end, 6 * row)) + 12 - (sight()[1] - b.getBoundingClientRect().top));
+}
 
 export function Lines({ name, label, rows, hue, follow, marks = false, onPin, onHover, under }: {
     name: string;
@@ -43,19 +62,22 @@ export function Lines({ name, label, rows, hue, follow, marks = false, onPin, on
     const box = useRef<HTMLDivElement>(null);
     const [cursor, setCursor] = useState<string | null>(null);
     const [edge, setEdge] = useState({ right: false, below: false, up: 0, down: 0 });
-    const { lit, pinned, from } = follow;
+    const { lit, pinned, from, shift } = follow;
     const hot = (r: Row) => lit > 0 && r.line === lit && (r.tinted || name === "source");
     const tops = () => [...(box.current?.querySelectorAll<HTMLElement>(":scope>.hot") ?? [])].map((e) => e.offsetTop);
 
     const measure = () => {
         const b = box.current;
         if (!b) return;
-        const t = name !== "source" && b.scrollHeight > b.clientHeight + 2 ? tops() : [];
+        // on a phone the answer stands under the line, so only a list that scrolls by itself has to say where the rest is
+        const [start, end] = innerWidth > 720 ? seenOf(b) : [0, b.clientHeight];
+        const t = name !== "source" && end - start > 40 && (innerWidth > 720 || b.scrollHeight > b.clientHeight + 2) ? tops() : [];
+        b.parentElement!.style.setProperty("--lift", `${b.clientHeight - end}px`);
         const next = {
             right: b.scrollWidth - b.scrollLeft - b.clientWidth > 4,
             below: b.scrollHeight - b.scrollTop - b.clientHeight > 12,
             up: t.filter((y) => y < b.scrollTop - 4).length,
-            down: t.filter((y) => y + rowOf(b) > b.scrollTop + b.clientHeight + 4).length,
+            down: t.filter((y) => y + rowOf(b) > b.scrollTop + end + 4).length,
         };
         setEdge((e) => (Object.entries(next).every(([k, v]) => e[k as keyof typeof e] === v) ? e : next));
     };
@@ -63,7 +85,14 @@ export function Lines({ name, label, rows, hue, follow, marks = false, onPin, on
     useEffect(() => {
         const ro = new ResizeObserver(measure);
         ro.observe(box.current!);
-        return () => ro.disconnect();
+        let frame = 0;
+        const soon = () => (frame ||= requestAnimationFrame(() => ((frame = 0), measure())));
+        if (name !== "source") addEventListener("scroll", soon, { passive: true });
+        return () => {
+            ro.disconnect();
+            cancelAnimationFrame(frame);
+            removeEventListener("scroll", soon);
+        };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
     // bring the lit line's rows into view: the whole group if it fits, else the spot that shows most of it
@@ -71,12 +100,15 @@ export function Lines({ name, label, rows, hue, follow, marks = false, onPin, on
         const b = box.current!;
         const t = tops();
         if (!lit || from === name || !t.length || b.scrollHeight <= b.clientHeight + 2) return;
-        const h = b.clientHeight;
-        const seen = (y: number) => t.filter((x) => x >= y && x + rowOf(b) <= y + h - 24).length;
+        // what lies below the window, or under the header, is not in view either
+        const [lo, hi] = seenOf(b, shift.current);
+        const h = hi - lo;
+        const seen = (y: number) => t.filter((x) => x >= y + lo && x + rowOf(b) <= y + hi - 12).length;
         const first = t[0]!;
         const end = t.at(-1)! + rowOf(b);
-        const top = end - first < h - 50 ? first - (h - end + first) / 2 : t.reduce((a, x) => (seen(x - 24) > seen(a) ? x - 24 : a), first - 24);
-        if (seen(b.scrollTop) < seen(Math.max(0, Math.min(top, b.scrollHeight - h))) || !seen(b.scrollTop)) b.scrollTo({ top, behavior: calm() ? "instant" : "smooth" });
+        const at = (y: number) => Math.max(0, Math.min(y - lo, b.scrollHeight - b.clientHeight));
+        const top = at(end - first < h - 50 ? first - (h - end + first) / 2 : t.reduce((a, x) => (seen(at(x - 24)) > seen(at(a)) ? x - 24 : a), first - 24));
+        if (seen(b.scrollTop) < seen(top) || !seen(b.scrollTop)) b.scrollTo({ top, behavior: calm() ? "instant" : "smooth" });
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [lit, from, rows]);
     // a new listing fades in over the old one
@@ -107,7 +139,13 @@ export function Lines({ name, label, rows, hue, follow, marks = false, onPin, on
     const jump = (up: boolean) => {
         const b = box.current!;
         const t = tops();
-        b.scrollTo({ top: up ? t.filter((y) => y < b.scrollTop - 4).at(-1)! - b.clientHeight / 2 : t.find((y) => y + rowOf(b) > b.scrollTop + b.clientHeight + 4)! - 30, behavior: calm() ? "instant" : "smooth" });
+        const hi = seenOf(b)[1];
+        const to = up ? t.filter((y) => y < b.scrollTop - 4).at(-1) : t.find((y) => y + rowOf(b) > b.scrollTop + hi + 4);
+        if (to === undefined) return;
+        const top = Math.max(0, Math.min(up ? to - b.clientHeight / 2 : to - 30, b.scrollHeight - b.clientHeight));
+        b.scrollTo({ top, behavior: calm() ? "instant" : "smooth" });
+        // the end of a list can only come up with the page
+        if (!up) scrollPage(Math.max(0, to - top + 3 * rowOf(b) - hi));
     };
     return (
         <>

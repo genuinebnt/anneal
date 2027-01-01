@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import type { SecOverview } from "../src/api";
-import { find, free, guideOf, levels, meant, nextAbout, nextIn, ofKind, within } from "../src/security/model.ts";
+import { find, free, guideOf, levels, meant, nextAbout, nextIn, nextUp, ofKind, within } from "../src/security/model.ts";
 
 // The Security section (docs/SECURITY.md). Progress made here is undone at the end of each test.
 const guide = async (page: Page) => (await (await page.request.get("/api/security")).json()) as SecOverview;
@@ -537,11 +537,11 @@ test("Pick one for me draws from what can be started now, unless a difficulty is
     }
 });
 
-test("on a phone what the compiler answered comes into sight, and the button says how it went", async ({ page }) => {
+test("on a phone what the compiler answered comes into sight, and a line of text says how it went", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.route("**/api/security/compile", (r) => {
         const bad = (r.request().postDataJSON() as { source: string }).source.includes("oops");
-const said = { ok: !bad, lines: bad ? [] : ["main:", "        mov     eax, 3", "        ret"], from: bad ? [] : [0, 1, 1], messages: bad ? "<source>:1:1: error: unknown type name 'oops'" : "" };
+    const said = { ok: !bad, lines: bad ? [] : ["main:", "        mov     eax, 3", "        ret"], from: bad ? [] : [0, 1, 1], messages: bad ? "<source>:1:1: error: unknown type name 'oops'" : "" };
         return r.fulfill({ json: said });
     });
     await page.goto("/security/c/hello");
@@ -550,11 +550,11 @@ const said = { ok: !bad, lines: bad ? [] : ["main:", "        mov     eax, 3", "
     const code = bench.getByRole("textbox", { name: /^C source/ });
     await code.fill("oops\n".repeat(30));
     await bench.getByRole("button", { name: "Compile both" }).click();
-    await expect(bench.getByRole("button", { name: "Does not compile" })).toBeDisabled();
+    await expect(bench.getByText("Does not compile", { exact: true })).toBeVisible();
     await expect(bench.getByText("It does not compile").first()).toBeInViewport();
     await code.fill("int main(void) { return 3; }\n" + "\n".repeat(30));
     await bench.getByRole("button", { name: "Compile both" }).click();
-    await expect(bench.getByRole("button", { name: "Compiled", exact: true })).toBeDisabled();
+    await expect(bench.getByText("Compiled", { exact: true })).toBeVisible();
     await expect(bench.locator(".hx-lines").filter({ hasText: "mov" }).first()).toBeInViewport();
 });
 
@@ -594,6 +594,70 @@ test("the C stands beside its builds only when all of it can be read there", asy
         expect(left.x >= c.x + c.width - 1).toBe(beside);
         expect(await source.locator(".hx-lines").evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1);
     }
+});
+
+test("a chosen line and what it became are in the window together, and what is not is counted", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 1440, height: 800 });
+    await page.goto("/security/c/hello");
+    const source = page.locator(".hx-bench .csrc");
+    await source.evaluate((e) => scrollBy(0, e.getBoundingClientRect().top - 110));
+    for (const line of [11, 12]) {
+        await source.locator(`.cl[data-c="${line}"]`).click();
+        await expect.poll(() => page.evaluate((c) => {
+            const top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr-h"));
+            const inside = (e: Element, from: number, to: number) => e.getBoundingClientRect().top >= from - 1 && e.getBoundingClientRect().bottom <= to + 1;
+            const panes = [...document.querySelectorAll(".hx-bench .cpane")].map((p) => {
+                const list = p.querySelector(".hx-lines")!;
+                const box = list.getBoundingClientRect();
+                const own = [...list.querySelectorAll(`:scope > [data-c="${c}"]`)];
+                const out = own.filter((e) => !inside(e, Math.max(box.top, top), Math.min(box.bottom, innerHeight))).length;
+                return out === (parseInt(p.querySelector(".cmo")?.textContent ?? "0") || 0);
+            });
+            return [inside(document.querySelector(`.hx-bench .csrc [data-c="${c}"]`)!, top, innerHeight), ...panes];
+        }, line)).toEqual([true, true, true]);
+    }
+});
+
+test("a library counts the same in the list as on its own page", async ({ page }) => {
+    const g = guideOf(await guide(page));
+    await page.goto("/security/tracks");
+    for (const l of ofKind(g, "library").slice(0, 4)) {
+        const said = await page.locator(`.hx-lib a[href="/security/tracks/${l.id}"] small`).textContent();
+        await page.goto(`/security/tracks/${l.id}`);
+        await expect(page.getByText(/^\d+ of \d+ solved$/).first()).toHaveText(said!.replace("/", " of ") + " solved");
+        await page.goBack();
+    }
+});
+
+test("what is open is sorted into under way and ready to start, and a learned skill says so", async ({ page }) => {
+    const o = await guide(page);
+    const g = { ...guideOf(o), solved: new Set(Object.keys(o.progress.solved)), read: new Set(o.progress.read), passed: new Set(o.progress.passed) };
+    const first = nextUp(g)!.skill!;
+    await page.goto("/security/skills?now=true");
+    await expect(page.locator(".hx-sks").filter({ hasText: "Under way" }).getByRole("link", { name: first.name, exact: true })).toBeVisible();
+    const k = g.skill.get("arm-read")!;
+    const musts = k.once.filter((s) => s.priority === "must").map((s) => s.id);
+    for (const id of musts) await page.request.put(`/api/security/steps/${id}`, { data: { solved: true } });
+    await page.goto(`/security/skills/${k.id}`);
+    await expect(page.locator(".hx-mus")).toContainText("Learned");
+    await expect(page.getByRole("heading", { name: "Learn these first" })).toHaveCount(0);
+    for (const id of musts) await clear(page, id);
+    await page.reload();
+    await expect(page.locator(".hx-mus")).toContainText(`0 of ${musts.length} must-learn`);
+});
+
+test("on a phone the topics of the skills fold, and Back finds them as they were left", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/security/skills");
+    const crypto = page.getByRole("button", { name: /^5\s*Crypto/ });
+    await expect(crypto).toHaveAttribute("aria-expanded", "false");
+    await crypto.click();
+    await expect(crypto).toHaveAttribute("aria-expanded", "true");
+    await page.locator("#sk-5").getByRole("link").first().click();
+    await expect(page.locator(".hx-mus, .hx-two").first()).toBeVisible();
+    await page.goBack();
+    await expect(crypto).toHaveAttribute("aria-expanded", "true");
 });
 
 test("a chosen line stays chosen in the next comparison", async ({ page }) => {

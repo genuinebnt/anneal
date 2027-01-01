@@ -86,6 +86,9 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
   always go below it, and show whole functions.
 - A skill is "open to you now" when it is under way, when the path's next step trains it, or when what it needs is learned.
 - Lists start with the path, as it is walked. Inside a contest the topics follow their digits, inside a library the order of the skills.
+- A line chosen in the compiler bench and what it became are in the window together: the lists and the page scroll only as far as that
+  needs, never pushing the chosen line under the header, and a count says what is still out of sight (`sight.ts`).
+- What an action brought about is said in text beside its button, never on a dimmed button.
 - On a phone, what a press brings about is scrolled into sight when it lands below the fold.
 - Every difficulty has its own row in the map's strips for libraries and contests.
 

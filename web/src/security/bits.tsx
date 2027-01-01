@@ -7,7 +7,7 @@ import { useFreshMarks, useProgress } from "./data";
 import { Digits } from "./digits";
 import { Txt } from "./html";
 import { Left, Right, TickMark } from "./icons";
-import { DIFFICULTY, PRIORITY, after, byteOf, done, home, platformOf, tone, type Group, type Model, type Step } from "./model";
+import { DIFFICULTY, PRIORITY, after, byteOf, done, home, mastered, platformOf, tone, type Group, type Model, type Skill, type Step } from "./model";
 import { canMorph, morph } from "./morph";
 import { useFollow } from "./trail";
 
@@ -166,6 +166,13 @@ export const Progress = ({ m, steps, more = "" }: { m: Model; steps: Step[]; mor
         <span>{done(m, steps)} of {steps.length}{more}</span>
     </div>
 );
+
+/** A skill's must-learns as squares, or that it is learned. */
+export function Musts({ m, k }: { m: Model; k: Skill }) {
+    const must = k.kind === "list" ? [] : k.once.filter((s) => s.priority === "must");
+    const full = must.length > 0 && mastered(m, k);
+    return <span className="mu" role={must.length ? "img" : undefined} aria-label={must.length ? `${done(m, must)} of ${must.length} must-learns done` : undefined}>{full ? <em><TickMark />Learned</em> : must.map((s) => <i key={s.id} className={m.solved.has(s.id) ? "on" : undefined} />)}</span>;
+}
 
 /** What to do with a challenge. On its own page: mark it, and go on to the next once it is solved. Anywhere else (`open`) opening it
  *  always comes first, solved or not. `quiet`: there is something to do before marking it, so the button is an outline. */

@@ -6,11 +6,12 @@ import { ApiError, api, type SecBench, type SecListing } from "../../api";
 import { toast } from "../../components/toasts";
 import { asmLine, codeLines, esc, explorerLink, operands } from "../code";
 import { Txt } from "../html";
-import { Chevron, Out } from "../icons";
+import { Chevron, Out, Small, TickMark } from "../icons";
 import { calm } from "../morph";
 import { useNarrow } from "../narrow";
-import { Lines, type Follow, type Row } from "./Lines";
-import { ARCH, CC, OPT, OS, PAIRS, align, archs, became, buildCommand, change, compilerOf, decompiled, differs, flagsOf, full, hues, instructions, isInstruction, parts, recorded, letterOf, same, say, short, side, systems, why, type Aligned, type Arch, type Build, type Cc, type Listing, type Opt, type Os, type Pair, type Recorded } from "./compare";
+import { scrollPage, sight } from "../sight";
+import { Lines, missing, type Follow, type Row } from "./Lines";
+import { ARCH, CC, OPT, OS, PAIRS, align, archs, became, buildCommand, change, compilerOf, decompiled, differs, flagsOf, full, hues, instructions, isInstruction, optFlag, parts, recorded, letterOf, same, say, short, side, systems, why, type Aligned, type Arch, type Build, type Cc, type Listing, type Opt, type Os, type Pair, type Recorded } from "./compare";
 
 /** What a bench shows first. */
 export interface Setup {
@@ -133,6 +134,7 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
     const [hover, setHover] = useState({ line: 0, from: "" });
     const phone = useNarrow(720);
     const text = useRef<HTMLTextAreaElement>(null);
+    const shift = useRef(0);
     const editButton = useRef<HTMLButtonElement>(null);
     const row = useRef<HTMLDivElement>(null);
     const set = (part: Partial<State>) => setS((o) => ({ ...o, ...part }));
@@ -160,11 +162,18 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
     const aligned = useMemo(() => (p.length === 2 && left && right && p[0]!.a === p[1]!.a && !same(p[0]!, p[1]!) ? align(left[0], right[0]) : null), [left, right, p]);
     const hue = (line: number): CSSProperties | undefined => (colours.has(line) ? ({ "--c": `oklch(var(--tpl) var(--tpc) ${colours.get(line)})` } as CSSProperties) : undefined);
     const open = (line: number) => !s.covered || s.seen.includes(line);
-    const follow: Follow = { lit: pin.line || (open(hover.line) ? hover.line : 0), pinned: pin.line, from: pin.line ? pin.from : hover.from };
+    const follow: Follow = { lit: pin.line || (open(hover.line) ? hover.line : 0), pinned: pin.line, from: pin.line ? pin.from : hover.from, shift };
 
     const unpin = () => setPin({ line: 0, from: "" });
     const choose = (from: string) => (line: number, keep: boolean) => {
         const to = !keep && pin.line === line ? 0 : line;
+        // the builds can stand below the window: the page comes up as far as the chosen line lets it
+        if (to && from === "source" && !phone) {
+            const at = bench.current!.querySelector(`.csrc [data-c="${to}"]`)!.getBoundingClientRect().top;
+            const need = Math.max(0, ...[...bench.current!.querySelectorAll<HTMLElement>(".cpane .hx-lines[role=listbox]")].map((b) => missing(b, to)));
+            shift.current = Math.max(0, Math.min(need, at - sight()[0] - 12));
+            scrollPage(shift.current);
+        }
         setPin({ line: to, from });
         if (to && s.covered && colours.has(to) && !s.seen.includes(to)) set({ seen: [...s.seen, to] });
     };
@@ -232,14 +241,15 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
         const said = bench.current?.querySelector<HTMLElement>(".csay:is([role=status],:has([role=alert]))");
         const e = said ?? bench.current?.querySelector<HTMLElement>(".hx-cd");
         if (!e) return;
-        const css = getComputedStyle(document.documentElement);
-        const top = (parseFloat(css.getPropertyValue("--hdr-h")) || 0) + 12;
-        const low = innerHeight - (parseFloat(css.getPropertyValue("--dock-h")) || 0) - 20;
+        const [top, low] = sight();
         const r = e.getBoundingClientRect();
         // a complaint stays with the code above it, a listing starts the screen
-        const by = said ? Math.min(Math.max(0, r.bottom - low), r.top - top) : r.top - top;
-        scrollBy({ top: by, behavior: calm() ? "instant" : "smooth" });
+        scrollPage(said ? Math.min(Math.max(0, r.bottom - low + 20), r.top - top - 12) : r.top - top - 12);
     };
+    // the lists have read it by now: children come before their parent
+    useEffect(() => {
+        shift.current = 0;
+    });
     // the button has nothing left to do once there is something to read: the keyboard goes on from there
     useEffect(() => {
         if (pressed.current === null || busy) return;
@@ -259,8 +269,9 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
     // the same complaint from every side is said once, under the code
     const bad = sides.map((i) => (lists[i] || !live[i]!.data || live[i]!.data!.ok ? null : live[i]!.data!.messages.trim()));
     const complaint = bad.every((t) => t !== null && t === bad[0]) ? bad[0] || "The compiler gave no reason." : undefined;
-    /** What the button over the code says: what it does, or how that went until the code changes again. */
-    const send = central ? (busy ? "Compiling…" : name) : edit && s.mine && data.live && !waiting.length ? (bad.some((t) => t !== null) ? "Does not compile" : "Compiled") : null;
+    /** What the button over the code says; `went` stands in its place once it is done, until the code changes again. */
+    const send = central ? (busy ? "Compiling…" : name) : null;
+    const went = !central && edit && s.mine && data.live && !waiting.length ? !bad.some((t) => t !== null) : null;
 
     return (
         <div className="hx-bench cmp" role="group" aria-label={setup.title} data-tab={s.tab} data-n={p.length} data-beside={p.length === 2 && beside ? "" : undefined} style={{ "--cw": `${beside || 0}px` } as CSSProperties} ref={bench} onPointerLeave={() => setHover({ line: 0, from: "" })} onKeyDown={(e) => e.key === "Escape" && pin.line > 0 && (e.stopPropagation(), unpin())}>
@@ -299,7 +310,8 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
                         <div className="bar">
                             <b>C</b>
                             <span>
-                                {send && <button type="button" className="hx-btn ccp" disabled={busy || !central} onClick={() => compile(-1)}>{send}</button>}
+                                {send && <button type="button" className="hx-btn ccp" disabled={busy} onClick={() => compile(-1)}>{send}</button>}
+                                {went !== null && <span className={`cwt${went ? " ok" : ""}`}>{went ? <TickMark /> : <Small />}{went ? "Compiled" : "Does not compile"}</span>}
                                 {setup.covered && !edit && lists.some(Boolean) && <button type="button" className="hx-copy" onClick={() => (unpin(), set({ covered: !s.covered, seen: [] }))}>{s.covered ? "Show all" : "Cover again"}</button>}
                                 <Copy text={code} />
                                 <button type="button" className="hx-copy" ref={editButton} onClick={startEdit}>{edit ? "Done" : "Edit"}</button>
@@ -349,7 +361,7 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
                                     <Choice name={`Compiler, ${where}`} value={x.c} of={Object.entries(CC)} onChange={(c) => build(i, { c: c as Cc })} />
                                     <Choice name={`Processor, ${where}`} value={x.a} of={archs(all, x).map((a) => [a, ARCH[a]])} onChange={(a) => build(i, { a: a as Arch })} />
                                     <Choice name={`System, ${where}`} value={x.o} of={systems(all, x).map((o) => [o, OS[o]])} onChange={(o) => build(i, { o: o as Os })} />
-                                    <Choice name={`Optimisation, ${where}`} value={x.l} of={Object.entries(OPT)} onChange={(l) => build(i, { l: l as Opt })} />
+                                    <Choice name={`Optimisation, ${where}`} value={x.l} of={Object.entries(OPT).map(([l, t]) => [l, t.replace(/^\S+(?=,)/, optFlag({ ...x, l: l as Opt }))])} onChange={(l) => build(i, { l: l as Opt })} />
                                     <Flags name={`More flags, ${where}`} value={x.x} onChange={(f) => build(i, { x: f })} />
                                     <button type="button" className="hx-tp" aria-pressed={x.g} onClick={() => build(i, { g: !x.g })}>Stack canary<span className="vh">, {where}</span></button>
                                 </div>
@@ -450,7 +462,10 @@ function Answer({ line, builds, lists, aligned, hue }: { line: number; builds: r
     useLayoutEffect(() => {
         const b = box.current!;
         b.style.width = `${b.parentElement!.clientWidth}px`;
-        b.scrollIntoView({ block: "nearest", behavior: calm() ? "instant" : "smooth" });
+        // as much of the answer as fits, and never at the cost of the line it answers
+        const [top, low] = sight();
+        const line = b.previousElementSibling!.getBoundingClientRect().top;
+        scrollPage(Math.max(Math.min(0, line - top - 8), Math.min(b.getBoundingClientRect().bottom - low + 8, line - top - 8)));
         if (!calm()) b.animate([{ opacity: 0, transform: "translateY(-4px)" }, { opacity: 1, transform: "none" }], { duration: 150, easing: "ease-out" });
     }, []);
     return (

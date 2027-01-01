@@ -30,9 +30,11 @@ function Tracks({ m }: { m: Model }) {
             <div className="hx-trk">{ofKind(m, "track").map((g) => <Card key={g.id} m={m} g={g} />)}</div>
             <h2 className="hx-h2">Libraries<small>more of the same kind, by source</small></h2>
             <div className="hx-lib">
-                {ofKind(m, "library").map((g) => (
-                    <Link key={g.id} to="/security/tracks/$id" params={{ id: g.id }}><span>{capital(g.name)}</span><Bar value={done(m, g.steps)} of={g.steps.length} /><small>{done(m, g.steps)}/{g.steps.length}</small></Link>
-                ))}
+                {ofKind(m, "library").map((g) => {
+                    // counted as its own page counts it
+                    const all = listed(m, g);
+                    return <Link key={g.id} to="/security/tracks/$id" params={{ id: g.id }}><span>{capital(g.name)}</span><Bar value={done(m, all)} of={all.length} /><small>{done(m, all)}/{all.length}</small></Link>;
+                })}
             </div>
             <h2 className="hx-h2" id="contests">Contests<small>{count(contests.reduce((n, g) => n + g.steps.length, 0))} tasks, pick a year</small></h2>
             <div className="hx-fam">
