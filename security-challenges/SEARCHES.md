@@ -56,7 +56,7 @@ Searched on 1 January 2027. "Read" means the exercise page itself was read. "Lis
 
 ### Nothing good found, so build (7)
 
-- **C12 Vault door** (ARM64 C++ keygenme). Found Root-Me's 32-bit ARM crackme and picoCTF's ARM listings, but no C++ keygenme for ARM64.
+- **C12 Vault door** (ARM64 C++ keygenme). Found Root-Me's 32-bit ARM crackme and picoCTF's ARM listings, but no C++ keygenme for ARM64. Built: `vault/`.
 - **C14 Ferris wheel** (Rust errors in assembly). Found articles by [Check Point](https://research.checkpoint.com/2023/rust-binary-analysis-feature-by-feature/) and others, and Rust crackmes, but nothing that makes you predict which error path an input takes.
 - **C20 Speedrunner** (a game that checks itself). Found single-purpose samples and large commercial games, but no small game for it.
 - **C21 Tell me your constants** (name eight ciphers). Found challenges with one altered cipher each, and [lecture notes](https://github.com/nullteilerfrei/reversing-class/blob/master/lecture-notes/reversing-class.md) that use live malware.

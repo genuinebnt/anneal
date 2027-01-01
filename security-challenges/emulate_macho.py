@@ -12,7 +12,7 @@ from unicorn import UC_ARCH_ARM64, UC_ARCH_X86, UC_HOOK_CODE, UC_MODE_64, UC_MOD
 from unicorn import arm64_const as A
 from unicorn import x86_const as X
 
-STACK, HOOKS, DATA, END = 0x7F0000000, 0x600000000, 0x610000000, 0x620000000
+STACK, HOOKS, DATA, END, HEAP = 0x7F0000000, 0x600000000, 0x610000000, 0x620000000, 0x630000000
 
 
 def run(path, arch, stdin="", now=0, args=()):
@@ -27,7 +27,7 @@ def run(path, arch, stdin="", now=0, args=()):
     uc.mem_map(low, (high - low + 0xFFFF) & ~0xFFFF)
     for seg in segments:
         uc.mem_write(seg.virtual_address, bytes(seg.content))
-    for base in (STACK, HOOKS, DATA, END):
+    for base in (STACK, HOOKS, DATA, END, HEAP):
         uc.mem_map(base, 0x10000)
 
     hooks = {}
@@ -52,7 +52,7 @@ def run(path, arch, stdin="", now=0, args=()):
         else (X.UC_X86_REG_RAX, X.UC_X86_REG_RIP, X.UC_X86_REG_RSP)
     )
     lines = stdin.splitlines(keepends=True)
-    out, done = [], []
+    out, done, heap = [], [], [HEAP]
 
     def text(p):
         data = b""
@@ -92,6 +92,12 @@ def run(path, arch, stdin="", now=0, args=()):
             return int(m[1]) if m else 0
         elif name == "_time":
             return now
+        elif name in ("_malloc", "__Znwm"):
+            at = heap[0]
+            heap[0] += (a[0] + 31) & ~15
+            return at
+        elif name in ("_free", "__ZdlPvm"):
+            return 0
         else:
             raise NotImplementedError(f"{path} calls {name}")
         return 1

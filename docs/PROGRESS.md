@@ -9,15 +9,18 @@ the date below. Do not let it drift: a wrong line here costs the next agent more
 
 Last updated: **2026-12-13** (Underrated Vim, Vim speed tests and the M4 database runs; before it, Vim Power sections 1 and 2 and Power Jungle, see its section below; before it, 2026-12-11: cookbook database internals P1, P2 and P3 items, see its section below; before it, 2026-11-28: the Vim area, phase 1, now on real Neovim in wasm, see its section below; before it, 2026-11-27: BusTub review branch, see its section below; before it, 2026-11-02: SQL course modules 5 to 7, which finish part I; system design in depth and the reading view, error screens, the crash fix, the SQL performance course pilot with its plan pipeline and plan view; see section 0 for what to do next).
 
-## Our own security challenges (2027-01-01, PR open)
+## Our own security challenges (2027-01-01, in flight)
 
 Player files in `content/security/challenges/<step id>/` and `content/security/files/<step id>/`; sources, answers and tests in
 `security-challenges/` (spoilers, read its README first). Nothing loads them yet: the loader comes with the Security section.
 
 - `boss1` Night shift, the level 1 boss: one stripped program for Linux (x64, x86, ARM64), Windows (x64, x86) and Mac (ARM64, x64).
   `security-challenges/boss1/test.py` plays every build. Not run on a real Mac or on Windows.
+- `vault` Vault door (C12, level 3): an ARM64 C++ key generator challenge for Linux and Mac, with a `check.py` that tries the
+  player's generator on 100 names. `security-challenges/vault/test.py` runs both, the Mac one emulated.
 - The other level 1 customs (C01 to C04) are not built, because good ones exist: `security-challenges/SEARCHES.md`.
-- Levels 2 to 8 and the tracks are searched too: 32 of 42 have a replacement, 7 are to build, 3 become bosses. Same file.
+- Levels 2 to 8 and the tracks are searched too: 32 of 42 have a replacement, 7 are to build
+  (`vault` is the first), 3 become bosses. Same file.
 
 ## Underrated Vim (2026-12-13)
 

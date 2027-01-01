@@ -25,7 +25,23 @@ HERE = Path(__file__).resolve().parent
 CONTENT = HERE.parent / "content" / "security"
 ZIG = os.environ.get("ZIG", f"{sys.executable} -m ziglang").split()
 
+# zig's own linker packs its C++ library into the file and leaves rubbish in a symbol table, so C++
+# programs for the Mac are linked by LLVM's linker against the library that macOS has.
+LLD = os.environ.get("LLD", "ld64.lld-18")
+LIBCXX = """--- !tapi-tbd
+tbd-version: 4
+targets: [ x86_64-macos, arm64-macos ]
+install-name: '/usr/lib/libc++.1.dylib'
+exports:
+  - targets: [ x86_64-macos, arm64-macos ]
+    symbols: [ __Znwm, __ZdlPvm, __ZTVN10__cxxabiv117__class_type_infoE,
+               __ZTVN10__cxxabiv120__si_class_type_infoE ]
+...
+"""
+
 # name: (os, arch, format, compiler, strip command, flags)
+CXX = {"gcc": "g++", "aarch64-linux-gnu-gcc": "aarch64-linux-gnu-g++", "cc": "c++",
+       "x86_64-w64-mingw32-gcc": "x86_64-w64-mingw32-g++", "i686-w64-mingw32-gcc": "i686-w64-mingw32-g++"}
 ELF = ["-fcf-protection=none"]
 PE = ["-static-libgcc", "-Wl,--no-insert-timestamp", "-fcf-protection=none"]
 # Clang would otherwise unroll small loops and fold the tables into plain comparisons, which gives the answer away.
@@ -41,13 +57,36 @@ TARGETS = {
 }
 
 
-def render(challenge, work):
-    """Fill the @NAME@ constants in the sources from the challenge's gen.py."""
+def link_mac_cxx(compile_command, sources, out, arch):
+    """Compile with zig, link with LLVM's linker, keep no names of our own."""
+    env = subprocess.run([*ZIG, "env"], capture_output=True, text=True, check=True).stdout
+    system = Path(re.search(r'\.lib_dir = "(.*?)"', env)[1]) / "libc" / "darwin" / "libSystem.tbd"
+    stubs = out.parent / "stubs"
+    stubs.mkdir(exist_ok=True)
+    # LLVM 18 doesn't know this newer architecture and refuses the whole list because of it.
+    (stubs / "libSystem.tbd").write_text(re.sub(r"(,\s*)?arm64e\.x1-\w+", "", system.read_text()))
+    (stubs / "libc++.tbd").write_text(LIBCXX)
+    objects = []
+    for source in sources:
+        objects.append(stubs / f"{source.stem}.o")
+        subprocess.run([*compile_command, "-c", "-o", str(objects[-1]), str(source)], check=True)
+    subprocess.run([LLD, "-arch", arch, "-platform_version", "macos", "13.0", "13.0", "-x", "-S",
+                    "-unexported_symbol", "_main", "-adhoc_codesign", *map(str, objects),
+                    str(stubs / "libc++.tbd"), str(stubs / "libSystem.tbd"), "-o", str(out)], check=True)
+
+
+def load_gen(challenge):
     spec = importlib.util.spec_from_file_location("gen", HERE / challenge / "gen.py")
     gen = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(gen)
-    values = gen.constants()
-    for source in (HERE / challenge).glob("*.c"):
+    return gen
+
+
+def render(challenge, work):
+    """Fill the @NAME@ constants in the sources from the challenge's gen.py."""
+    values = load_gen(challenge).constants()
+    for source in [*(HERE / challenge).glob("*.c"), *(HERE / challenge).glob("*.cpp"),
+                   *(HERE / challenge).glob("give/*")]:
         text = re.sub(r"@(\w+)@", lambda m: values[m[1]], source.read_text())
         (work / source.name).write_text(text)
 
@@ -55,12 +94,19 @@ def render(challenge, work):
 def compile_one(job):
     target, build, work = job
     compiler, strip, extra = TARGETS[target][3:]
+    cxx = any(s.endswith(".cpp") for s in build["sources"])
+    if cxx:
+        compiler = [CXX.get(word, word) for word in compiler]
     out = work / target / (build["name"] + (".exe" if target.startswith("windows") else ""))
     out.parent.mkdir(parents=True, exist_ok=True)
     flags = [*build["flags"], *extra, f"-ffile-prefix-map={work}=."]
+    sources = [work / s for s in build["sources"]]
+    if cxx and target.startswith("macos"):
+        link_mac_cxx([*compiler, *flags], sources, out, {"arm64": "arm64", "x64": "x86_64"}[target[6:]])
+        return out
     if build["stripped"] and strip is None:
         flags += ["-Wl,-x", "-Wl,-s"]
-    subprocess.run([*compiler, *flags, "-o", str(out), *[str(work / s) for s in build["sources"]]], check=True)
+    subprocess.run([*compiler, *flags, "-o", str(out), *map(str, sources)], check=True)
     if build["stripped"] and strip:
         subprocess.run([*strip, str(out)], check=True)
     return out
@@ -98,7 +144,7 @@ def main(challenge):
         if not members:
             continue
         for name in config.get("give", []):
-            members.append((f"{challenge}/{name}", (HERE / challenge / name).read_bytes(), 0o644))
+            members.append((f"{challenge}/{name}", (work / name).read_bytes(), 0o644))
         zipped = files / f"{challenge}-{target}.zip"
         pack(zipped, members)
         data = zipped.read_bytes()
@@ -115,6 +161,8 @@ def main(challenge):
     answers = []
     for a in config["answers"]:
         text = a["text"].strip()
+        if text == "{code}":
+            text = load_gen(challenge).code()
         if not a.get("case_sensitive"):
             text = text.lower()
         digest = hashlib.sha256(f"{a['salt']}:{text}".encode()).hexdigest()
