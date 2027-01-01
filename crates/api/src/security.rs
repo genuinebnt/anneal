@@ -54,11 +54,6 @@ fn group(g: &Group) -> Value {
 /// `GET /api/security`: everything but the steps' and lessons' own pages, with the owner's progress.
 pub async fn overview(State(s): State<AppState>) -> ApiResult<Json<Value>> {
     let cat = &s.catalog.security;
-    let solved: Vec<(String, DateTime<Utc>)> = sqlx::query_as("SELECT step_id, solved_at FROM security_steps WHERE solved_at IS NOT NULL").fetch_all(&s.db).await?;
-    let read: Vec<String> = sqlx::query_scalar("SELECT lesson_id FROM security_lessons WHERE read_at IS NOT NULL").fetch_all(&s.db).await?;
-    let passed: Vec<i32> = sqlx::query_scalar("SELECT level FROM security_checks WHERE passed_at IS NOT NULL ORDER BY level").fetch_all(&s.db).await?;
-    // a step that left the guide keeps its row, and is simply not shown
-    let solved: HashMap<_, _> = solved.into_iter().filter(|(id, _)| cat.step(id).is_some()).collect();
     let lessons: Vec<Value> = cat.lessons.values().map(|l| json!({ "id": l.id, "title": l.title, "summary": l.summary, "topic": l.topic, "minutes": l.minutes(), "next": l.next })).collect();
     Ok(Json(json!({
         "topics": cat.topics,
@@ -67,8 +62,23 @@ pub async fn overview(State(s): State<AppState>) -> ApiResult<Json<Value>> {
         "lessons": lessons,
         "routes": cat.routes,
         "path": cat.path,
-        "progress": { "solved": solved, "read": read.into_iter().filter(|id| cat.lessons.contains_key(id)).collect::<Vec<_>>(), "passed": passed },
+        "progress": marks(&s).await?,
     })))
+}
+
+/// `GET /api/security/progress`: what is solved, read and passed, for a page that was left open while another device changed it.
+pub async fn progress(State(s): State<AppState>) -> ApiResult<Json<Value>> {
+    Ok(Json(marks(&s).await?))
+}
+
+async fn marks(s: &AppState) -> ApiResult<Value> {
+    let cat = &s.catalog.security;
+    let solved: Vec<(String, DateTime<Utc>)> = sqlx::query_as("SELECT step_id, solved_at FROM security_steps WHERE solved_at IS NOT NULL").fetch_all(&s.db).await?;
+    let read: Vec<String> = sqlx::query_scalar("SELECT lesson_id FROM security_lessons WHERE read_at IS NOT NULL").fetch_all(&s.db).await?;
+    let passed: Vec<i32> = sqlx::query_scalar("SELECT level FROM security_checks WHERE passed_at IS NOT NULL ORDER BY level").fetch_all(&s.db).await?;
+    // a step that left the guide keeps its row, and is simply not shown
+    let solved: HashMap<_, _> = solved.into_iter().filter(|(id, _)| cat.step(id).is_some()).collect();
+    Ok(json!({ "solved": solved, "read": read.into_iter().filter(|id| cat.lessons.contains_key(id)).collect::<Vec<_>>(), "passed": passed }))
 }
 
 /// `GET /api/security/count`: how many steps are solved, for the header.
@@ -99,8 +109,19 @@ pub async fn step(State(s): State<AppState>, Path(id): Path<String>) -> ApiResul
 #[serde(deny_unknown_fields)]
 pub struct StepBody {
     solved: Option<bool>,
-    tasks: Option<Vec<bool>>,
+    /// One task ticked or not, so a page left open elsewhere can't put the others back.
+    task: Option<TaskBody>,
     note: Option<String>,
+    /// The note the new one was written from. When the server has another by now, nothing is saved and the answer is 409 `changed`.
+    #[serde(default)]
+    note_from: String,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TaskBody {
+    at: usize,
+    done: bool,
 }
 
 async fn event(tx: &mut sqlx::Transaction<'_, sqlx::Postgres>, kind: &str, item: &str) -> sqlx::Result<()> {
@@ -108,10 +129,10 @@ async fn event(tx: &mut sqlx::Transaction<'_, sqlx::Postgres>, kind: &str, item:
     Ok(())
 }
 
-/// `PUT /api/security/steps/{id}`: marks it solved or not, ticks its tasks, saves the note.
+/// `PUT /api/security/steps/{id}`: marks it solved or not, ticks a task, saves the note.
 pub async fn put_step(State(s): State<AppState>, Path(id): Path<String>, Json(b): Json<StepBody>) -> ApiResult<Json<Value>> {
     let (_, st) = find(&s.catalog.security, &id)?;
-    if b.tasks.as_ref().is_some_and(|t| t.len() > st.tasks.len()) {
+    if b.task.as_ref().is_some_and(|t| t.at >= st.tasks.len()) {
         return Err(ApiError::BadRequest(format!("{id} has {} tasks", st.tasks.len())));
     }
     if b.note.as_ref().is_some_and(|n| n.chars().count() > MAX_NOTE || n.contains('\0')) {
@@ -119,7 +140,18 @@ pub async fn put_step(State(s): State<AppState>, Path(id): Path<String>, Json(b)
     }
     let mut tx = s.db.begin().await?;
     sqlx::query("INSERT INTO security_steps (step_id) VALUES ($1) ON CONFLICT DO NOTHING").bind(&id).execute(&mut *tx).await?;
-    let was: bool = sqlx::query_scalar("SELECT solved_at IS NOT NULL FROM security_steps WHERE step_id = $1 FOR UPDATE").bind(&id).fetch_one(&mut *tx).await?;
+    let old: StepRow = sqlx::query_as("SELECT solved_at, tasks, note FROM security_steps WHERE step_id = $1 FOR UPDATE").bind(&id).fetch_one(&mut *tx).await?;
+    if b.note.as_ref().is_some_and(|n| *n != old.note && b.note_from != old.note) {
+        return Err(ApiError::Changed("the note was changed elsewhere".into()));
+    }
+    let was = old.solved_at.is_some();
+    let tasks = b.task.map(|t| {
+        let mut all = old.tasks.0;
+        // a task that was never touched counts as done on a solved step
+        all.resize(st.tasks.len().max(all.len()), was);
+        all[t.at] = t.done;
+        Jsonb(all)
+    });
     let now: StepRow = sqlx::query_as(
         "UPDATE security_steps SET
              solved_at = CASE WHEN $2::bool IS NULL THEN solved_at WHEN $2 THEN COALESCE(solved_at, now()) END,
@@ -128,7 +160,7 @@ pub async fn put_step(State(s): State<AppState>, Path(id): Path<String>, Json(b)
     )
     .bind(&id)
     .bind(b.solved)
-    .bind(b.tasks.map(Jsonb))
+    .bind(tasks)
     .bind(b.note)
     .fetch_one(&mut *tx)
     .await?;

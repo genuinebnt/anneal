@@ -5,7 +5,12 @@ import { find, guideOf, levels, meant, nextIn, ofKind } from "../src/security/mo
 // The Security section (docs/SECURITY.md). Progress made here is undone at the end of each test.
 const guide = async (page: Page) => (await (await page.request.get("/api/security")).json()) as SecOverview;
 const noSideways = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
-const clear = async (page: Page, id: string) => page.request.put(`/api/security/steps/${id}`, { data: { solved: false, tasks: [], note: "" } });
+const stateOf = async (page: Page, id: string) => (await (await page.request.get(`/api/security/steps/${id}`)).json()).state as { solved_at: string | null; tasks: boolean[]; note: string };
+const clear = async (page: Page, id: string) => {
+    const was = await stateOf(page, id);
+    for (const [at, done] of was.tasks.entries()) if (done) await page.request.put(`/api/security/steps/${id}`, { data: { task: { at, done: false } } });
+    return page.request.put(`/api/security/steps/${id}`, { data: { solved: false, note: "", note_from: was.note } });
+};
 
 test("every page opens, fits a phone and a desktop, and logs no error", async ({ page }) => {
     test.setTimeout(120_000); // some forty pages
@@ -147,7 +152,7 @@ test("the compiler bench follows a line through both builds, and asks before it 
     expect(await bench.locator("#p0 .cl.hot").count()).toBeGreaterThan(0);
     expect(await bench.locator("#p1 .cl.hot").count()).toBeGreaterThan(0);
     await bench.getByRole("button", { name: "GCC and MSVC" }).click();
-    await expect(bench.locator("#p1")).toContainText("Compile sends the C on the left and these flags to Compiler Explorer, a public website.");
+    await expect(bench.locator("#p1")).toContainText("Compile sends your C and these flags to Compiler Explorer, a public website.");
     expect(sent).toEqual([]);
     await bench.locator("#p1").getByRole("button", { name: "Compile", exact: true }).click();
     await expect(bench.locator("#p1")).toContainText("Compiled live with x64 msvc");
@@ -336,4 +341,79 @@ test("write-ups and techniques stay shut until they are asked for or the challen
     await page.reload();
     await expect(link).toBeVisible();
     await clear(page, id);
+});
+
+test("two tabs on one challenge keep each other's notes, ticks and solved mark", async ({ page, context }) => {
+    await clear(page, "t-gdb");
+    const other = await context.newPage();
+    for (const p of [page, other]) await p.goto("/security/c/t-gdb");
+    const note = (p: Page) => p.getByLabel("Your notes");
+    await note(other).fill("a long note from the phone");
+    await expect(other.getByText("Saved", { exact: true })).toBeVisible();
+    // this tab does not know yet
+    await note(page).fill("from the desk");
+    await expect(page.getByText("Both texts are here")).toBeVisible();
+    await expect(note(page)).toHaveValue("a long note from the phone\n\nfrom the desk");
+    expect((await stateOf(page, "t-gdb")).note).toBe("a long note from the phone\n\nfrom the desk");
+
+    await other.getByRole("button", { name: "Task 1 done" }).click();
+    await expect.poll(async () => (await stateOf(page, "t-gdb")).tasks[0]).toBe(true);
+    await page.getByRole("button", { name: "Task 2 done" }).click();
+    await expect.poll(async () => (await stateOf(page, "t-gdb")).tasks.slice(0, 2)).toEqual([true, true]);
+
+    await page.getByRole("button", { name: "Mark solved" }).click();
+    await expect.poll(async () => (await stateOf(page, "t-gdb")).solved_at).not.toBeNull();
+    await other.waitForTimeout(5_100); // a page asks again at most every five seconds
+    await other.evaluate(() => dispatchEvent(new Event("focus")));
+    await expect(other.getByRole("button", { name: "Mark unsolved" })).toBeVisible();
+    await expect(note(other)).toHaveValue("a long note from the phone\n\nfrom the desk");
+    await clear(page, "t-gdb");
+});
+
+test("Back lands on the row at once, and a challenge shows its name before the rest of it has come", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/security/tracks/games");
+    const row = page.locator(".hx-st a").nth(40);
+    await row.scrollIntoViewIfNeeded();
+    const at = await page.evaluate(() => scrollY);
+    expect(at).toBeGreaterThan(1000);
+    const title = await row.locator("strong").innerText();
+    await page.route(/\/api\/security\/steps\//, async (r) => {
+        await new Promise((done) => setTimeout(done, 1500));
+        await r.continue();
+    });
+    await row.click();
+    await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible({ timeout: 1000 });
+    await expect(page.getByRole("status", { name: "Loading" })).toBeVisible();
+    await expect(page.getByLabel("Your notes")).toBeVisible();
+    await page.goBack();
+    await expect(row).toBeInViewport();
+    const seen = await page.evaluate(async () => {
+        const ys: number[] = [];
+        for (let i = 0; i < 12; i++) await new Promise((done) => requestAnimationFrame(() => (ys.push(scrollY), done(0))));
+        return ys;
+    });
+    expect(new Set(seen).size, `it stands still: ${seen.join(" ")}`).toBe(1);
+    expect(Math.abs(seen[0]! - at)).toBeLessThan(3);
+});
+
+test("on a phone what was just solved is said clear of the sheet", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/security");
+    await page.locator('[data-b="t-hex"]').click();
+    const sheet = page.locator(".hx-sheet.on");
+    await expect(sheet).toBeVisible();
+    await sheet.getByRole("button", { name: /^Mark (solved|done)/ }).click();
+    const said = page.locator(".k-tt").last();
+    await expect(said).toBeVisible();
+    await page.waitForTimeout(400);
+    const [a, b] = [(await said.boundingBox())!, (await sheet.boundingBox())!];
+    expect(a.y + a.height).toBeLessThanOrEqual(b.y);
+    await said.getByRole("button", { name: "Undo" }).click();
+});
+
+test("a level typed as a search brings that level first", async ({ page }) => {
+    await page.goto("/security/challenges?q=level%203");
+    await expect(page.getByText("Level 3 is Shapes in memory.")).toBeVisible();
+    await expect(page.locator("#res .hx-st").first()).toContainText("Level 3");
 });

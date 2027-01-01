@@ -274,7 +274,7 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
                         return (
                             <section key={i} className={`cpane${s.open ? " opn" : ""}`} id={`p${i}`} aria-label={`Build on the ${where}`}>
                                 <button type="button" className="cbt" aria-expanded={s.open} aria-controls={`cf${i}`} onClick={() => set({ open: !s.open })}>
-                                    <span className="vh">Change the {where} build: </span><b>{full(x)}</b><span aria-hidden="true">Change<Chevron /></span>
+                                    <span className="vh">Change the {where} build: </span><b>{full(x).split(/(-\S+)/).map((t, j) => (j % 2 ? <span key={j} style={{ whiteSpace: "nowrap" }}>{t}</span> : t))}</b><span aria-hidden="true">Change<Chevron /></span>
                                 </button>
                                 <div className="ccf" id={`cf${i}`}>
                                     <Choice name={`Compiler, ${where}`} value={x.c} of={Object.entries(CC)} onChange={(c) => build(i, { c: c as Cc })} />
@@ -418,7 +418,7 @@ function Ask({ q, x, data, code, all, compile, mine }: { q: ReturnType<typeof us
             {failed && <p className="cer">{q.error instanceof ApiError ? q.error.message : "Compiler Explorer could not be reached. Try again in a moment."}</p>}
             {data.live ? (
                 <>
-                    <p>{mine ? "Your own code is" : x.c === "msvc" ? "Microsoft's compiler is" : "These flags are"} not recorded here. Compile sends the C on the left and these flags to Compiler Explorer, a public website.</p>
+                    <p>{mine ? "Your own code is" : x.c === "msvc" ? "Microsoft's compiler is" : "These flags are"} not recorded here. Compile sends your C and these flags to Compiler Explorer, a public website.</p>
                     <button type="button" className="hx-btn" disabled={q.isFetching} onClick={compile}>{q.isFetching ? "Compiling…" : failed ? "Try again" : all > 1 ? `Compile ${all > 2 ? "all three" : "both"}` : "Compile"}</button>
                 </>
             ) : (

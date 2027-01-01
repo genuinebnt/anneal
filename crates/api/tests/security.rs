@@ -81,21 +81,41 @@ async fn progress_changes_only_what_was_sent_and_keeps_its_history(db: PgPool) {
     let app = security_app(db.clone());
     let path = "/api/security/steps/hello";
     put(&app, path, json!({ "note": "check() at 0x1139" })).await;
-    let solved = put(&app, path, json!({ "solved": true, "tasks": [true, true] })).await;
+    let solved = put(&app, path, json!({ "solved": true, "task": { "at": 1, "done": true } })).await;
     assert_eq!(solved["note"], "check() at 0x1139", "solving leaves the note alone");
     let again = put(&app, path, json!({ "solved": true })).await;
     assert_eq!(again["solved_at"], solved["solved_at"], "the first solve keeps its date");
     assert!(get(&app, "/api/security").await["progress"]["solved"]["hello"].is_string());
 
     let un = put(&app, path, json!({ "solved": false })).await;
-    assert_eq!((un["solved_at"].is_null(), &un["tasks"], &un["note"]), (true, &json!([true, true]), &json!("check() at 0x1139")));
+    assert_eq!((un["solved_at"].is_null(), &un["tasks"], &un["note"]), (true, &solved["tasks"], &json!("check() at 0x1139")));
+    assert_eq!(un["tasks"][1], true);
     let kinds: Vec<String> = sqlx::query_scalar("SELECT kind FROM security_events WHERE item = 'hello' ORDER BY id").fetch_all(&db).await.unwrap();
     assert_eq!(kinds, ["solved", "unsolved"], "one event per change");
 
-    for bad in [json!({ "tasks": vec![true; 50] }), json!({ "note": "x".repeat(20_001) })] {
+    for bad in [json!({ "task": { "at": 50, "done": true } }), json!({ "note": "x".repeat(20_001) })] {
         assert_eq!(call(&app, Method::PUT, path, Some(bad)).await.0, StatusCode::BAD_REQUEST);
     }
     assert_eq!(call(&app, Method::PUT, "/api/security/steps/nope", Some(json!({ "solved": true }))).await.0, StatusCode::NOT_FOUND);
+}
+
+#[sqlx::test(migrator = "anneal_api::MIGRATOR")]
+async fn a_page_left_open_overwrites_nothing(db: PgPool) {
+    let app = security_app(db);
+    let path = "/api/security/steps/t-gdb";
+    put(&app, path, json!({ "note": "A1" })).await;
+    put(&app, path, json!({ "note": "A1 and more from the phone", "note_from": "A1" })).await;
+    let (status, out) = call(&app, Method::PUT, path, Some(json!({ "note": "A1 desk", "note_from": "A1" }))).await;
+    assert_eq!((status, out["error"].as_str()), (StatusCode::CONFLICT, Some("changed")));
+    assert_eq!(get(&app, path).await["state"]["note"], "A1 and more from the phone");
+    // the same text again is no conflict: the answer to the first save may have been lost
+    put(&app, path, json!({ "note": "A1 and more from the phone", "note_from": "A1" })).await;
+
+    put(&app, path, json!({ "task": { "at": 0, "done": true } })).await;
+    let s = put(&app, path, json!({ "task": { "at": 1, "done": true } })).await;
+    assert_eq!((&s["tasks"][0], &s["tasks"][1]), (&json!(true), &json!(true)), "each tick changes one task");
+    put(&app, path, json!({ "solved": true })).await;
+    assert!(get(&app, "/api/security/progress").await["solved"]["t-gdb"].is_string());
 }
 
 #[sqlx::test(migrator = "anneal_api::MIGRATOR")]

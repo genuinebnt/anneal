@@ -20,7 +20,7 @@ export function SecurityLesson({ id }: { id: string }) {
         <Page title={title}>
             {m && !title ? (
                 <div className="hx-empty"><p>There is no lesson called {id}.</p><Link className="hx-btn" to="/security/lessons">See all lessons</Link></div>
-            ) : m && q.data ? <Lesson key={id} m={m} l={q.data} /> : <Waiting failed={failed || q.isError} retry={() => (retry(), void q.refetch())} what="The lesson" />}
+            ) : m && q.data ? <Lesson key={id} m={m} l={q.data} /> : <Waiting failed={failed || q.isError} retry={() => (retry(), void q.refetch())} what="The lesson" shape="lesson" />}
         </Page>
     );
 }

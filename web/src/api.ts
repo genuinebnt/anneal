@@ -1153,9 +1153,10 @@ export interface SecStepView { group: string; step: SecStepFull; snippet: string
 
 export const api = {
     security: () => request<SecOverview>("GET", "/security"),
+    securityProgress: () => request<SecOverview["progress"]>("GET", "/security/progress"),
     securityCount: () => request<{ done: number; total: number }>("GET", "/security/count"),
     securityStep: (id: string) => request<SecStepView>("GET", `/security/steps/${encodeURIComponent(id)}`),
-    saveSecurityStep: (id: string, b: { solved?: boolean; tasks?: boolean[]; note?: string }) => request<SecStepState>("PUT", `/security/steps/${encodeURIComponent(id)}`, b),
+    saveSecurityStep: (id: string, b: { solved?: boolean; task?: { at: number; done: boolean }; note?: string; note_from?: string }) => request<SecStepState>("PUT", `/security/steps/${encodeURIComponent(id)}`, b),
     securityLesson: (id: string) => request<SecLesson>("GET", `/security/lessons/${encodeURIComponent(id)}`),
     saveSecurityLesson: (id: string, read: boolean) => request<{ read: boolean }>("PUT", `/security/lessons/${encodeURIComponent(id)}`, { read }),
     securityBench: () => request<SecBench>("GET", "/security/bench"),

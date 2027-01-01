@@ -113,7 +113,7 @@ function List({ m }: { m: Model }) {
                     <Pick name="Platform" any="All platforms" value={f.platform} of={Object.entries(PLATFORM).filter(([k]) => m.steps.some((s) => s.platform === k))} onChange={(v) => set({ platform: v })} />
                     <Pick name="From" any="Anywhere" value={f.from} of={Object.entries(FROM).filter(([k]) => k !== "more" || f.from === "more")} onChange={(v) => set({ from: v as From })} />
                     <Pick name="Progress" any="Solved or not" value={f.state} of={Object.entries(STATE)} onChange={(v) => set({ state: v as Filters["state"] })} />
-                    <Pick name="Order" any={f.q?.trim() ? "Best match first" : "As in the guide"} value={f.sort} of={[["easy", "Easiest first"], ["hard", "Hardest first"]]} onChange={(v) => set({ sort: v as Filters["sort"] })} />
+                    <Pick name="Order" wide any={f.q?.trim() ? "Best match first" : "As in the guide"} value={f.sort} of={[["easy", "Easiest first"], ["hard", "Hardest first"]]} onChange={(v) => set({ sort: v as Filters["sort"] })} />
                 </div>
                 <Topics m={m} value={f.topic} onChange={(topic) => set({ topic })} />
                 <div id="res">
@@ -123,6 +123,7 @@ function List({ m }: { m: Model }) {
                         {on.length > 0 && <button type="button" className="hx-lk" onClick={clear}>Clear all</button>}
                         {found.length > 1 && <button type="button" id="rnd" className="hx-btn hx-quiet" onClick={any}>Pick one for me</button>}
                     </div>
+                    {search.level && <p className="hx-code1">Level {search.level} is {m.groups.find((g) => g.kind === "level" && g.number === search.level)?.name}. Its challenges come first.</p>}
                     {codes.map((c) => (
                         <p key={c} className="hx-code1" style={tone(parseInt(c[0]!, 16))}><b>{c}</b>means {m.topics[parseInt(c[0]!, 16)]}{c[1] && `, ${DIFFICULTY[Number(c[1])]!.toLowerCase()}`}</p>
                     ))}
@@ -148,9 +149,9 @@ function List({ m }: { m: Model }) {
 
 const STATE = { todo: "Not solved", done: "Solved" };
 
-function Pick({ name, any, value, of, onChange }: { name: string; any: string; value: string | undefined; of: [string, string][]; onChange: (v: string | undefined) => void }) {
+function Pick({ name, any, value, of, wide, onChange }: { name: string; wide?: boolean; any: string; value: string | undefined; of: [string, string][]; onChange: (v: string | undefined) => void }) {
     return (
-        <label>
+        <label className={wide ? "wide" : undefined}>
             {name}
             <span className="hx-sel">
                 <select value={value ?? ""} onChange={(e) => onChange(e.target.value || undefined)}>

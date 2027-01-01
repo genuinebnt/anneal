@@ -3,7 +3,7 @@ import { Link, type LinkProps } from "@tanstack/react-router";
 import { Fragment, useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { Header } from "../components/Header";
 import type { SecLessonRow, SecPriority } from "../api";
-import { useProgress } from "./data";
+import { useFreshMarks, useProgress } from "./data";
 import { Digits } from "./digits";
 import { Txt } from "./html";
 import { Left, Right, TickMark } from "./icons";
@@ -13,6 +13,7 @@ import { useFollow } from "./trail";
 
 /** The frame of every page of the section. */
 export function Page({ children, title }: { children: ReactNode; title?: string }) {
+    useFreshMarks();
     useEffect(() => {
         if (!title) return;
         const before = document.title;
@@ -28,7 +29,7 @@ export function Page({ children, title }: { children: ReactNode; title?: string 
 }
 
 /** What a page shows until its data is there, or that it could not be loaded. */
-export function Waiting({ failed, retry, what = "The challenge list", shape }: { failed: boolean; retry: () => void; what?: string; shape?: "map" | "step" }) {
+export function Waiting({ failed, retry, what = "The challenge list", shape }: { failed: boolean; retry: () => void; what?: string; shape?: "map" | "step" | "body" | "lesson" }) {
     // a load is tried a few times before it counts as failed, which takes a while
     const [slow, setSlow] = useState(false);
     useEffect(() => {
@@ -43,15 +44,22 @@ export function Waiting({ failed, retry, what = "The challenge list", shape }: {
                 <button type="button" className="hx-btn" onClick={retry}>Try again</button>
             </div>
         );
+    const late = slow && <p className="hx-slow">Still loading. It keeps trying by itself.</p>;
+    const body = (
+        <>
+            <Sk h={46} w="220px" />
+            {[92, 78, 86, 60].map((w) => <Sk key={w} h={16} w={`${w}%`} />)}
+            <Sk h={210} />
+        </>
+    );
+    // the rest of a challenge whose name is already on the page
+    if (shape === "body") return <div className="hx-skb" role="status" aria-label="Loading">{body}{late}</div>;
     return (
         <div className="hx-top" role="status" aria-label="Loading">
-            {shape === "step" ? (
+            {shape === "step" || shape === "lesson" ? (
                 <div className="hx-skc">
                     <div>
-                        <div className="hd"><Sk h={74} /><Sk h={34} w="82%" /><Sk h={18} w="64%" /></div>
-                        <Sk h={46} w="220px" />
-                        {[92, 78, 86, 60].map((w) => <Sk key={w} h={16} w={`${w}%`} />)}
-                        <Sk h={210} />
+                        {shape === "step" ? <><div className="hd"><Sk h={74} /><Sk h={34} w="82%" /><Sk h={18} w="64%" /></div>{body}</> : <><Sk h={34} w="70%" />{[94, 88, 60].map((w) => <Sk key={w} h={16} w={`${w}%`} />)}<Sk h={26} w="40%" top={16} />{[90, 96, 72].map((w) => <Sk key={w} h={16} w={`${w}%`} />)}<Sk h={190} /></>}
                     </div>
                     <div>{[1, 2, 3, 4, 5, 6].map((i) => <Sk key={i} h={18} />)}<Sk h={130} /></div>
                 </div>
@@ -62,7 +70,7 @@ export function Waiting({ failed, retry, what = "The challenge list", shape }: {
                     {shape === "map" ? <div className="hx-skm">{Array.from({ length: 9 }, (_, i) => <div key={i}>{Array.from({ length: 18 }, (_, j) => <Sk key={j} />)}</div>)}</div> : Array.from({ length: 7 }, (_, i) => <Sk key={i} h={54} top={i ? 10 : 30} />)}
                 </>
             )}
-            {slow && <p className="hx-slow">Still loading. It keeps trying by itself.</p>}
+            {late}
         </div>
     );
 }
@@ -109,8 +117,10 @@ export const PriorityTag = ({ p, children = PRIORITY[p] }: { p: SecPriority; chi
  *  `tag` replaces the priority. `hit`: a jump landed here, so it stands out for a moment. `bare`: every row here runs on the same system, which is said once above. */
 export function StepRow({ m, s, where, text, tag, hit, bare = false, onTick }: { m: Model; s: Step; where?: boolean; text?: string; tag?: string; hit?: boolean; bare?: boolean; onTick?: () => void }) {
     const solved = m.solved.has(s.id);
+    // only a name: on a phone its priority then stands beside it
+    const slim = bare && text === "" && !s.own;
     return (
-        <li className={`hx-st${solved ? " ok" : ""}${hit ? " hit" : ""}`}>
+        <li className={`hx-st${solved ? " ok" : ""}${hit ? " hit" : ""}${slim ? " slim" : ""}`}>
             <Tick m={m} s={s} onTick={onTick} />
             <Byte m={m} s={s} />
             <StepLink id={s.id}>

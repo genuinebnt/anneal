@@ -12,6 +12,7 @@ export function morph(from?: Element | null) {
     clearTimeout(off);
     off = window.setTimeout(() => root.classList.remove("hx-vt"), 900);
     // between two challenges the opcode is already there, and a name may be used once
-    const byte = document.querySelector(".hx-opc") ? null : from?.querySelector<HTMLElement>(".hx-op>b,.hx-b,b");
+    const at = (s: string) => from?.querySelector<HTMLElement>(s);
+    const byte = document.querySelector(".hx-opc") ? null : (at(".hx-op>b") ?? at(".hx-b") ?? at("b"));
     if (byte) byte.style.viewTransitionName = "op";
 }

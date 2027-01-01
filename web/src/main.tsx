@@ -62,6 +62,7 @@ import { SecurityChallenges } from "./pages/security/SecurityChallenges";
 import { SecurityStep } from "./pages/security/SecurityStep";
 import { SecurityLessons } from "./pages/security/SecurityLessons";
 import { SecurityLesson } from "./pages/security/SecurityLesson";
+import { stepQuery } from "./security/data";
 import { readFilters } from "./security/model";
 import "./styles/design.css";
 import "./styles/app.css";
@@ -346,6 +347,8 @@ const routes = [
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/security/c/$id",
+    // asked for as soon as a link to it is pointed at or touched
+    loader: ({ params }) => void queryClient.prefetchQuery(stepQuery(params.id)),
     component: function SecurityStepRoute() {
       const { id } = useParams({ strict: false }) as { id: string };
       return <SecurityStep id={id} />;
@@ -375,7 +378,7 @@ const sdConceptRoute = routes[28];
 const sdPracticeRoute = routes[30];
 
 // Pages are preloaded when their link is hovered, scroll positions come back with Back, and a page that throws shows a way out instead of a blank screen.
-const router = createRouter({ routeTree: rootRoute.addChildren([...routes]), defaultPreload: "intent", defaultPreloadStaleTime: 30_000, scrollRestoration: true, defaultErrorComponent: ErrorScreen, defaultNotFoundComponent: NotFound });
+const router = createRouter({ routeTree: rootRoute.addChildren([...routes]), defaultPreload: "intent", defaultPreloadStaleTime: 30_000, scrollRestoration: true, scrollRestorationBehavior: "instant", defaultErrorComponent: ErrorScreen, defaultNotFoundComponent: NotFound });
 
 declare module "@tanstack/react-router" {
   interface Register {

@@ -7,7 +7,7 @@ import { LANG_NAME, explorerLink, highlight, isCpp, isFunction, langOf } from ".
 import { useSecurity } from "./data";
 import type { Model } from "./model";
 
-const KEEP = new Set(["CODE", "STRONG", "EM", "SUP", "P", "UL", "OL", "LI", "THEAD", "TBODY", "TR", "TH", "TD"]);
+const KEEP = new Set(["STRONG", "EM", "SUP", "P", "UL", "OL", "LI", "THEAD", "TBODY", "TR", "TH", "TD"]);
 
 /** A link to a step (`id`), a lesson (`#id`) or a track (`#id` of a group), named after it. */
 function Ref({ to, m }: { to: string; m: Model | undefined }) {
@@ -19,11 +19,15 @@ function Ref({ to, m }: { to: string; m: Model | undefined }) {
     return <Link className="hx-x" to="/security/c/$id" params={{ id }}>{m?.step.get(id)?.title ?? id}</Link>;
 }
 
+/** Long code may break after the signs that join its parts, never inside a word. */
+const soft = (t: string): ReactNode => (t.length < 12 ? t : t.split(/(?<=[/._:](?![/._:]))/).map((part, i) => <Fragment key={i}>{i > 0 && <wbr />}{part}</Fragment>));
+
 function toReact(nodes: NodeListOf<ChildNode> | ChildNode[], m: Model | undefined, heading: () => string): ReactNode[] {
     return [...nodes].map((n, i) => {
         if (n.nodeType === Node.TEXT_NODE) return n.textContent;
         if (!(n instanceof Element)) return null;
         const inner = () => toReact(n.childNodes, m, heading);
+        if (n.tagName === "CODE") return <code key={i}>{soft(n.textContent ?? "")}</code>;
         if (KEEP.has(n.tagName)) return createElement(n.tagName.toLowerCase(), { key: i }, ...inner());
         switch (n.tagName) {
             case "H2":

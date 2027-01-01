@@ -124,7 +124,7 @@ export function HexBench() {
                 <Cell at={cur} name="Hex" value={hex(bytes[cur]!, 2)} length={2} only={/[^0-9a-f]/gi} read={(t) => (/^[0-9a-f]{2}$/i.test(t) ? parseInt(t, 16) : null)} put={put} />
                 <Cell at={cur} name="Letter" value={printable(bytes[cur]!) ? String.fromCharCode(bytes[cur]!) : ""} length={1} read={(t) => (t.charCodeAt(0) > 31 && t.charCodeAt(0) < 127 ? t.charCodeAt(0) : null)} put={put} />
                 <div className="ed">
-                    <span id="hn">{changed ? `${changed} byte${changed > 1 ? "s" : ""} changed` : "Nothing changed"}</span>
+                    <span id="hn">{changed} changed</span>
                     <button type="button" className="hx-btn hx-quiet" aria-disabled={!past.length} onClick={undo}>Undo</button>
                     <button type="button" className="hx-btn hx-quiet" aria-disabled={!changed} onClick={() => changed && (setPast([]), setHalf(""), write(BYTES))}>Reset</button>
                 </div>

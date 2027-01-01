@@ -169,6 +169,7 @@ pub fn app(state: AppState, web_dist: Option<&Path>) -> Router {
         .route("/vim/stats", get(vim::stats))
         .route("/vim/speed", get(vim::speed::speed).post(vim::speed::finish))
         .route("/security", get(security::overview))
+        .route("/security/progress", get(security::progress))
         .route("/security/count", get(security::count))
         .route("/security/steps/{id}", get(security::step).put(security::put_step))
         .route("/security/lessons/{id}", get(security::lesson).put(security::put_lesson))

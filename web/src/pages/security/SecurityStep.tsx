@@ -1,10 +1,11 @@
 // One challenge: where to get it, what to do, how to know you are done, a hint, and your own notes.
+import { useQueryClient } from "@tanstack/react-query";
 import { Link, useRouter } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { SecStepView } from "../../api";
 import { Actions, Back, Bar, MiniRow, Page, Pager, SkillLink, SkillLinks, StepLink, Waiting, groupLink, stepTurn } from "../../security/bits";
-import { useProgress, useSecurity, useStep } from "../../security/data";
-import { dropDraft, keepDraft, noteOf } from "../../security/drafts";
+import { restart, stepQuery, useProgress, useSecurity, useStep } from "../../security/data";
+import { dropDraft, keepDraft, noteOf, withDraft } from "../../security/drafts";
 import { Digits } from "../../security/digits";
 import { Rich, Txt } from "../../security/html";
 import { Chevron, Left, Out, TickMark } from "../../security/icons";
@@ -14,25 +15,37 @@ import { stepBench } from "./benches";
 
 export function SecurityStep({ id }: { id: string }) {
     const { model: m, failed, retry } = useSecurity();
+    const qc = useQueryClient();
     const q = useStep(id);
     const s = m?.step.get(id);
     return (
         <Page title={s?.title}>
             {m && !s ? (
                 <div className="hx-empty"><p>There is no challenge called {id}.</p><Link className="hx-btn" to="/security/challenges">See all challenges</Link></div>
-            ) : m && s && q.data ? <Challenge key={id} m={m} s={s} v={q.data} /> : <Waiting failed={failed || q.isError} retry={() => (retry(), void q.refetch())} what="The challenge" shape="step" />}
+            ) : m && s ? <Challenge key={id} m={m} s={s} v={q.data} wait={<Waiting failed={q.isError} retry={() => restart(qc, stepQuery(id).queryKey)} what="The rest of this challenge" shape="body" />} /> : <Waiting failed={failed} retry={retry} what="The challenge" shape="step" />}
         </Page>
     );
 }
 
-function Challenge({ m, s, v }: { m: Model; s: Step; v: SecStepView }) {
+/** `wait` stands below the name, which is known at once, until the rest (`v`) has come. */
+function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | undefined; wait: ReactNode }) {
     const p = useProgress();
-    const full = v.step;
     const solved = m.solved.has(s.id);
     const [trail] = useState(() => trailTo(s.id));
     const level = levelOf(m, s);
     const list = trail ? trail.ids.flatMap((id) => m.step.get(id) ?? []) : (level ?? s.group).steps;
     const at = list.indexOf(s);
+    const head = (
+        <>
+            <Ways g={level ?? s.group} trail={trail} />
+            <div className="hx-hd">
+                <b className={`hx-opc${solved ? " done" : ""}`} aria-hidden="true"><Digits code={byteOf(s)} lit={solved} /></b>
+                <div><h1 className="hx-h1 sm">{s.title}</h1><p className="hx-sub" style={{ marginTop: 10 }}><Txt>{s.new}</Txt></p></div>
+            </div>
+        </>
+    );
+    if (!v) return <TrailContext value={null}><div className="hx-pg one" style={tone(s.topic)}><article className="hx-tx">{head}{wait}</article></div></TrailContext>;
+    const full = v.step;
     const tasks = full.tasks.map((_, i) => v.state.tasks[i] ?? (solved && !s.own));
     const ticked = tasks.filter(Boolean).length;
     const lessons = full.lessons.flatMap((l) => m.lesson.get(l) ?? []);
@@ -42,17 +55,13 @@ function Challenge({ m, s, v }: { m: Model; s: Step; v: SecStepView }) {
     const same = s.repeats ? m.step.get(s.repeats) : undefined;
     const within = trail ? trail.within : level ? ` in level ${level.number}` : "";
     // a page with somewhere to go first keeps one filled button: marking waits for the tasks
-    const quiet = full.links.length > 0 && ticked < full.tasks.length;
-    const task = (i: number) => p.tasks(s.id, tasks.map((t, j) => (i === j ? !t : t)));
+    const quiet = full.links.length > 0 && (full.tasks.length === 0 || ticked < full.tasks.length);
+    const task = (i: number) => p.task(s.id, i, tasks.map((t, j) => (i === j ? !t : t)));
     return (
         <TrailContext value={null}>
             <div className="hx-pg one" style={tone(s.topic)}>
                 <article className="hx-tx">
-                    <Ways g={level ?? s.group} trail={trail} />
-                    <div className="hx-hd">
-                        <b className={`hx-opc${solved ? " done" : ""}`} aria-hidden="true"><Digits code={byteOf(s)} lit={solved} /></b>
-                        <div><h1 className="hx-h1 sm">{s.title}</h1><p className="hx-sub" style={{ marginTop: 10 }}><Txt>{s.new}</Txt></p></div>
-                    </div>
+                    {head}
                     <div className="hx-sum">
                         <ul className="hx-facts"><li className={`hx-pr ${s.priority}`}>{PRIORITY[s.priority]}</li>{[m.topics[s.topic]!, DIFFICULTY[s.difficulty]!, ...facts(s)].map((f) => <li key={f}>{f}</li>)}</ul>
                     </div>
@@ -198,19 +207,36 @@ function Gap({ m, gap, rest }: { m: Model; gap: string; rest: string[] }) {
 function Notes({ id, saved }: { id: string; saved: string }) {
     const p = useProgress();
     const [text, setText] = useState(() => noteOf(id, saved));
-    const [state, setState] = useState<"" | "saving" | "saved" | "failed">("");
+    const [state, setState] = useState<"" | "saving" | "saved" | "both" | "failed">("");
+    /** What the server has, as far as this page knows. */
     const last = useRef(saved);
     const now = useRef(text);
     now.current = text;
+    const busy = useRef(false);
     /** Set while this browser refuses to keep the text. */
     const loose = useRef(false);
+    const show = (t: string) => {
+        now.current = t;
+        setText(t);
+    };
     const save = () => {
         const t = now.current;
-        if (t === last.current) return;
+        if (t === last.current || busy.current) return;
+        busy.current = true;
         setState("saving");
-        void p.note(id, t).then((ok) => {
-            if (ok) last.current = t;
-            setState(ok ? (now.current === t ? "saved" : "saving") : "failed");
+        void p.note(id, t, last.current).then((server) => {
+            busy.current = false;
+            if (server === undefined) return setState("failed");
+            last.current = server;
+            if (now.current === t) {
+                show(server);
+                setState(server === t ? "saved" : "both");
+                return;
+            }
+            // more was typed meanwhile
+            show(withDraft(server, { text: now.current, from: t }));
+            loose.current = !keepDraft(id, now.current, server);
+            save();
         });
     };
     const type = (t: string) => {
@@ -219,6 +245,12 @@ function Notes({ id, saved }: { id: string; saved: string }) {
         loose.current = !keepDraft(id, t, last.current);
         if (t === last.current) dropDraft(id, t);
     };
+    // the note changed on another device: shown here, unless something is being written; then the save puts the two together
+    useEffect(() => {
+        if (saved === last.current || now.current !== last.current) return;
+        last.current = saved;
+        show(saved);
+    }, [saved]);
     useEffect(() => {
         if (text === last.current) return;
         const t = setTimeout(save, 600);
@@ -251,8 +283,9 @@ function Notes({ id, saved }: { id: string; saved: string }) {
     }, []);
     return (
         <section className="hx-note">
-            <span><label htmlFor="note">Your notes</label><small role="status">{state === "saved" && "Saved"}{state === "failed" && <>{loose.current ? "Not saved." : "Kept on this device only."} <button type="button" className="hx-lk" onClick={save}>Try again</button></>}</small></span>
+            <label htmlFor="note">Your notes</label>
             <textarea id="note" value={text} maxLength={20_000} placeholder="What the check does, offsets, names you gave things" onChange={(e) => type(e.target.value)} onBlur={save} />
+            <small role="status">{state === "saved" && "Saved"}{state === "both" && "Also changed on another device. Both texts are here."}{state === "failed" && <>{loose.current ? "Not saved." : "Kept on this device only."} <button type="button" className="hx-lk" onClick={save}>Try again</button></>}</small>
         </section>
     );
 }

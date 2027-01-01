@@ -244,9 +244,12 @@ const PHRASES: [RegExp, (m: RegExpMatchArray) => Ask][] = [
 ];
 const DIFFICULTY_WORD: Record<string, number> = { easy: 2, medium: 3, hard: 4 };
 
-/** Reads a search. `codes` are its words that mean a topic (`6`, on its own) or a byte of the map (`63`). */
-export function readSearch(g: Guide, q = ""): { text: string; asks: Ask[]; codes: string[] } {
+/** Reads a search. `codes` are its words that mean a topic (`6`, on its own) or a byte of the map (`63`); `level` is set when a level
+ *  (`level 3`) is all that was typed. */
+export function readSearch(g: Guide, q = ""): { text: string; asks: Ask[]; codes: string[]; level?: number } {
     const text = simple(q);
+    const level = Number(/^level ([1-8])$/.exec(text)?.[1]);
+    if (level) return { text, asks: [(s) => (s.level === level ? 0 : has(s.hay[0], text) ? 1 : null)], codes: [], level };
     if (/^[0-9a-f]$/.test(text) && parseInt(text, 16) < g.topics.length) return { text, asks: [(s) => (s.topic === parseInt(text, 16) ? 0 : null)], codes: [text] };
     const asks: Ask[] = [];
     const codes = new Set<string>();
@@ -268,7 +271,7 @@ export function readSearch(g: Guide, q = ""): { text: string; asks: Ask[]; codes
 /** The steps that pass every filter, those that answer the search best first. `keep`: steps that stay although their state no longer
  *  fits, because they were just ticked. */
 export function find(m: Model, f: Filters, keep: ReadonlySet<string> = new Set()): Step[] {
-    const { text, asks } = readSearch(m, f.q);
+    const { text, asks, level } = readSearch(m, f.q);
     const from = (s: Step) => !f.from || (f.from === "own" ? s.own : f.from === "level" ? !!s.level : f.from === "more" ? !s.level && (s.group.kind === "library" || s.group.kind === "contest") : s.group.kind === f.from);
     const rank = new Map<Step, number>();
     for (const s of m.steps) {
@@ -287,8 +290,9 @@ export function find(m: Model, f: Filters, keep: ReadonlySet<string> = new Set()
             sum = r === null ? null : sum + r;
             if (sum === null) break;
         }
+        if (sum !== null && level) rank.set(s, sum);
         // the whole search in a title, and above all as the title, is what was meant
-        if (sum !== null) rank.set(s, text && s.hay[0] === text ? -2 : text.length > 1 && s.hay[0].includes(text) ? -1 : sum);
+        else if (sum !== null) rank.set(s, text && s.hay[0] === text ? -2 : text.length > 1 && s.hay[0].includes(text) ? -1 : sum);
     }
     const found = [...rank.keys()];
     if (f.sort) return found.sort((a, b) => (f.sort === "easy" ? a.difficulty - b.difficulty : b.difficulty - a.difficulty));

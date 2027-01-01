@@ -1,11 +1,11 @@
 // The Security section's data and everything that changes it. A change shows at once and is saved behind it, one save at a time for
 // each thing, in the order made; a save that fails puts the page back to what the server has and says so.
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
-import { api, type SecOverview, type SecStepView } from "../api";
+import { ApiError, api, type SecOverview, type SecStepView } from "../api";
 import { dismissToast, toast } from "../components/toasts";
 import { byteOf, guideOf, levelOf, mastered, tone, type Guide, type Model, type Step } from "./model";
-import { dropDraft } from "./drafts";
+import { dropDraft, withDraft } from "./drafts";
 import { Digits } from "./digits";
 
 const KEY = ["security"];
@@ -21,19 +21,64 @@ function modelOf(o: SecOverview): Model {
 }
 
 export function useSecurity() {
+    const qc = useQueryClient();
     const q = useQuery({ queryKey: KEY, queryFn: api.security, staleTime: 5 * 60_000 });
     const model = useMemo(() => (q.data ? modelOf(q.data) : undefined), [q.data]);
-    return { model, failed: q.isError && !q.data, retry: () => void q.refetch() };
+    return { model, failed: q.isError && !q.data, retry: () => restart(qc, KEY) };
 }
 
-export const useStep = (id: string) => useQuery({ queryKey: stepKey(id), queryFn: () => api.securityStep(id), staleTime: 60_000, retry: false });
+/** Loads again at once, also while an earlier try is waiting for its next turn. */
+export const restart = (qc: QueryClient, key: readonly unknown[]) => void qc.cancelQueries({ queryKey: key }).then(() => qc.refetchQueries({ queryKey: key }));
+
+export const stepQuery = (id: string) => ({
+    queryKey: stepKey(id),
+    queryFn: () => settled(() => api.securityStep(id)),
+    staleTime: 5_000,
+    retry: false,
+});
+export const useStep = (id: string) => useQuery(stepQuery(id));
 export const useLesson = (id: string) => useQuery({ queryKey: ["security-lesson", id], queryFn: () => api.securityLesson(id), staleTime: Infinity, retry: false });
 /** How many steps are solved, for the header: a few bytes instead of the whole guide. */
 export const useSecurityCount = () => useQuery({ queryKey: COUNT, queryFn: api.securityCount, staleTime: 60_000 });
 
 const queues = new Map<string, Promise<unknown>>();
+/** Counts what was changed on this page. */
+let edits = 0;
+/** Asks the server once every save has reached it, and again when something was changed meanwhile: an older answer would undo it here. */
+async function settled<T>(ask: () => Promise<T>): Promise<T> {
+    for (;;) {
+        await Promise.all(queues.values());
+        const before = edits;
+        const answer = await ask();
+        if (before === edits) return answer;
+    }
+}
+
+let asked = 0;
+/** On opening a page and on coming back to it: shows what another tab or device marked since. */
+export function useFreshMarks() {
+    const qc = useQueryClient();
+    useEffect(() => {
+        const look = () => {
+            if (!document.hidden) void qc.refetchQueries({ queryKey: ["security-step"], type: "active", stale: true });
+            const loaded = qc.getQueryState(KEY)?.dataUpdatedAt ?? 0;
+            if (document.hidden || !loaded || Date.now() - Math.max(asked, loaded) < 5_000) return;
+            asked = Date.now();
+            void settled(api.securityProgress).then((now) => patch(qc, (p) => (JSON.stringify(p) === JSON.stringify(now) ? p : now)), () => undefined);
+        };
+        look();
+        addEventListener("focus", look);
+        document.addEventListener("visibilitychange", look);
+        return () => {
+            removeEventListener("focus", look);
+            document.removeEventListener("visibilitychange", look);
+        };
+    }, [qc]);
+}
+
 /** Runs `job` after the earlier saves of the same thing. */
 function queued<T>(key: string, job: () => Promise<T>): Promise<T> {
+    edits++;
     const next = (queues.get(key) ?? Promise.resolve()).then(job, job);
     queues.set(key, next.catch(() => undefined));
     return next;
@@ -43,8 +88,8 @@ function patch(qc: QueryClient, change: (p: SecOverview["progress"]) => SecOverv
     qc.setQueryData<SecOverview>(KEY, (o) => o && { ...o, progress: change(o.progress) });
 }
 
-/** The steps whose solved mark is on its way, and the message last shown for a step. */
-const saving = new Set<string>();
+/** When a step's box was last pressed, how often, and the message last shown for it. */
+const pressed = new Map<string, { at: number; times: number }>();
 const said = new Map<string, number>();
 
 const toggled = <T,>(list: T[], item: T, on: boolean) => (on ? [...new Set([...list, item])] : list.filter((x) => x !== item));
@@ -81,14 +126,17 @@ export function useProgress() {
         };
         return {
             /** Marks a step solved or not. Once it is saved, a message says so, with an Undo: one message for each step, the newest.
-             *  A second press while the first is being saved (a double click) does nothing. */
+             *  The second press of a double click does nothing. A later one counts, also while the first is still being saved: then only
+             *  the last is spoken of. */
             async solve(s: Step, on: boolean) {
-                if (saving.has(s.id)) return;
-                saving.add(s.id);
+                const last = pressed.get(s.id);
+                if (last && Date.now() - last.at < 500) return;
+                const mine = { at: Date.now(), times: (last?.times ?? 0) + 1 };
+                pressed.set(s.id, mine);
                 const old = said.get(s.id);
                 if (old !== undefined) dismissToast(old);
-                const ok = await mark(s.id, on).finally(() => saving.delete(s.id));
-                if (!ok) return;
+                const ok = await mark(s.id, on);
+                if (!ok || pressed.get(s.id) !== mine) return;
                 const o = qc.getQueryData<SecOverview>(KEY);
                 const m = o && modelOf(o);
                 const at = m && levelOf(m, m.step.get(s.id)!);
@@ -107,20 +155,29 @@ export function useProgress() {
                 patch(qc, (p) => ({ ...p, passed: toggled(p.passed, level, on) }));
                 void queued(`check ${level}`, () => api.saveSecurityCheck(level, on)).catch(() => failed([]));
             },
-            tasks(id: string, tasks: boolean[]) {
+            /** Ticks one task. `tasks` is how all of them look afterwards. */
+            task(id: string, at: number, tasks: boolean[]) {
                 qc.setQueryData<SecStepView>(stepKey(id), (v) => v && { ...v, state: { ...v.state, tasks } });
-                void queued(`step ${id}`, () => api.saveSecurityStep(id, { tasks })).catch(() => failed([id]));
+                void queued(`step ${id}`, () => api.saveSecurityStep(id, { task: { at, done: tasks[at]! } })).catch(() => failed([id]));
             },
-            /** Saves a note; resolves to whether it was saved. The text stays on the page either way. */
-            note(id: string, note: string): Promise<boolean> {
-                return queued(`step ${id}`, () => api.saveSecurityStep(id, { note })).then(
-                    () => {
-                        qc.setQueryData<SecStepView>(stepKey(id), (v) => v && { ...v, state: { ...v.state, note } });
-                        dropDraft(id, note);
-                        return true;
-                    },
-                    () => false,
-                );
+            /** Saves a note that was written from `from`. Resolves to the note the server has now, or to nothing when it was not saved; the
+             *  text stays on the page either way. When another tab or device changed it meanwhile, both texts are kept. */
+            async note(id: string, note: string, from: string): Promise<string | undefined> {
+                const save = (text: string, was: string) => queued(`step ${id}`, () => api.saveSecurityStep(id, { note: text, note_from: was }));
+                try {
+                    let now = note;
+                    await save(note, from).catch(async (e: unknown) => {
+                        if (!(e instanceof ApiError) || e.code !== "changed") throw e;
+                        const theirs = (await api.securityStep(id)).state.note;
+                        now = withDraft(theirs, { text: note, from });
+                        await save(now, theirs);
+                    });
+                    qc.setQueryData<SecStepView>(stepKey(id), (v) => v && { ...v, state: { ...v.state, note: now } });
+                    dropDraft(id, note);
+                    return now;
+                } catch {
+                    return undefined;
+                }
             },
         };
     }, [qc]);

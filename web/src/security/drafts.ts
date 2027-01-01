@@ -29,7 +29,8 @@ export function dropDraft(id: string, text: string) {
 /** What to show for a note: the unsaved text if there is one. When the note also changed on the server since, both are shown. */
 export function withDraft(saved: string, draft: Draft | null): string {
     if (!draft || draft.text === saved) return saved;
-    return draft.from === saved || !saved ? draft.text : `${saved}\n\n${draft.text}`;
+    if (draft.from === saved || !saved || draft.text.startsWith(saved)) return draft.text;
+    return saved.startsWith(draft.text) ? saved : `${saved}\n\n${draft.text}`;
 }
 
 export function noteOf(id: string, saved: string): string {
