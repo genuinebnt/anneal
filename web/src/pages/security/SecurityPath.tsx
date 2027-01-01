@@ -187,6 +187,7 @@ function Inside({ m, g, full, hit, fresh }: { m: Model; g: Group; full: boolean;
     const note = m.path.levels.find((l) => l.number === g.number);
     return (
         <div className={`hx-drop${moves ? " hx-new" : ""}`}>
+            {note && !full && <p className="hx-skip"><b>Skip this level if you can already</b> {note.skip}.</p>}
             <ol className="hx-steps">{g.steps.slice(0, g.walk).map((s) => <StepRow key={s.id} m={m} s={s} hit={hit?.includes(s.id)} tag={s.priority === "must" ? undefined : "Warm-up"} />)}</ol>
             {g.steps.length > g.walk && (
                 <>
@@ -197,7 +198,7 @@ function Inside({ m, g, full, hit, fresh }: { m: Model; g: Group; full: boolean;
             <div className="hx-side hx-tx">
                 {g.read && <div><b>Read or watch alongside</b><Rich html={g.read} /></div>}
                 {g.extra && <div><b>Extra practice</b><Rich html={g.extra} /></div>}
-                {note && <div><b>{full ? "You can now" : "Skip this level if you can already"}</b>{note.skip}.</div>}
+                {note && full && <div><b>You can now</b>{note.skip}.</div>}
             </div>
             {note?.opens.map((id) => {
                 const t = m.group.get(id);

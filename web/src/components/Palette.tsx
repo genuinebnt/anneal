@@ -514,8 +514,9 @@ export function Palette({ onClose }: { onClose: () => void }) {
               ]
             : [];
         // grouped, each group keeping the best-first order inside it
-        const here = location.pathname.startsWith("/security") ? ["Security", "Lesson"] : []; // the section you are in comes first
-        return [...readHits, ...[...here, ...GROUPS.filter((g) => !here.includes(g))].filter((g) => g !== "Read" && g !== "Matching").flatMap((g) => scored.filter((h) => h.kind === g))];
+        const here = location.pathname.startsWith("/security") ? ["Security", "Skill", "Lesson"] : []; // the section you are in comes first
+        const of = (kinds: string[]) => kinds.filter((g) => g !== "Read" && g !== "Matching").flatMap((g) => scored.filter((h) => h.kind === g));
+        return [...of(here), ...readHits, ...of(GROUPS.filter((g) => !here.includes(g)))];
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [all, raw, recent, o, lensHits, read, meaning.data, meaning.isError, meaningText, tilde, did]);
 
@@ -544,7 +545,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
     ) : raw.startsWith("~") ? (
         tilde ? <>Searching by meaning for <b>“{tilde}”</b>{meaning.data?.phase === "ready" ? <>: vectors from a small local model, every one of {meaning.data.compared.toLocaleString()} problems compared.</> : meaning.isError || meaning.data ? <>: the model isn't loaded, so this ranks by the tags of the best title match.</> : "…"}</> : <>Type what a problem is about: <b>~ two numbers that add up to a target</b></>
     ) : read ? (
-        <>Read as: <b>Problems</b>{read.parts.map(([k, v]) => <span key={k}> · {k} <b>{v}</b></span>)} → {read.match.length} problem{read.match.length === 1 ? "" : "s"}.{read.leftover ? "" : " Press ↵ to open the list with these filters."}</>
+        <>Read as: <b>Problems</b>{read.parts.map(([k, v]) => <span key={k}> · {k} <b>{v}</b></span>)} → {read.match.length} problem{read.match.length === 1 ? "" : "s"}.{read.leftover || shown[0]?.key !== "read-open" ? "" : " Press ↵ to open the list with these filters."}</>
     ) : null;
 
     const onActsKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {

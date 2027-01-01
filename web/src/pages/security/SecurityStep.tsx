@@ -33,7 +33,9 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
     const p = useProgress();
     const solved = m.solved.has(s.id);
     // solving leaves the write-ups shut: opening them would move the button that was just pressed
-    const [was] = useState(solved);
+    const [was, setWas] = useState(solved);
+    // back to unsolved is another try: what opened by itself shuts
+    if (was && !solved) setWas(false);
     const [trail] = useState(() => trailTo(s.id));
     // what is written while working stands before the button that ends it
     const narrow = useNarrow(980);

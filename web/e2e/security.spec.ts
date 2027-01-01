@@ -565,3 +565,69 @@ test("the map counts a track as its page does", async ({ page }) => {
     await page.goto("/security");
     await expect(page.getByRole("link", { name: /Game hacking/ }).first()).toContainText(`${done}/${all}`);
 });
+
+test("on a phone the filters open over the list wherever it is scrolled to", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/security/challenges");
+    await page.getByRole("button", { name: "Show 40 more" }).waitFor();
+    await page.evaluate(() => scrollTo(0, 2500));
+    const button = page.getByRole("button", { name: /^Filters/ });
+    await button.click();
+    await expect(page.getByRole("button", { name: "4, Hard" })).toBeInViewport();
+    expect(await page.evaluate(() => scrollY)).toBe(2500);
+    await page.getByRole("button", { name: "4, Hard" }).click();
+    await page.getByRole("button", { name: /^Show [\d,]+ challenges$/ }).click();
+    await expect(page.getByRole("button", { name: "Remove Hard" })).toBeInViewport();
+    await expect(button).toBeFocused();
+    await expect(page.locator("#filters")).toBeHidden();
+});
+
+test("the C stands beside its builds only when all of it can be read there", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    for (const [at, beside] of [["/lessons/asm", true], ["/c/hello", false]] as const) {
+        await page.goto(`/security${at}`);
+        const source = page.locator(".hx-bench .csrc");
+        await source.scrollIntoViewIfNeeded();
+        const [c, left] = [(await source.boundingBox())!, (await page.locator(".hx-bench #p0").boundingBox())!];
+        expect(left.x >= c.x + c.width - 1).toBe(beside);
+        expect(await source.locator(".hx-lines").evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1);
+    }
+});
+
+test("a chosen line stays chosen in the next comparison", async ({ page }) => {
+    await page.goto("/security/lessons/asm");
+    const bench = page.locator(".hx-bench");
+    await bench.locator('[aria-label^="C source"] .cl').nth(3).click();
+    await expect(bench.getByText(/^Line 4\. At -O0/)).toBeVisible();
+    await bench.getByRole("button", { name: "GCC and Clang" }).click();
+    await expect(bench.getByText(/^Line 4\. With GCC/)).toBeVisible();
+});
+
+test("solving several says so in one message, and unsolving shuts the answer again", async ({ page }) => {
+    const ids = ["phx345", "t-hex"];
+    for (const id of ids) await clear(page, id);
+    await page.goto("/security/c/phx345");
+    await page.getByRole("button", { name: "Mark solved" }).click();
+    await expect(page.locator(".k-tt")).toHaveCount(1);
+    await page.reload();
+    const answer = page.locator("details.hx-wri");
+    await expect(answer).toHaveAttribute("open", "");
+    await page.getByRole("button", { name: "Mark unsolved" }).click();
+    await expect(answer).not.toHaveAttribute("open", "");
+    await page.goto("/security/challenges?q=hex+editors");
+    await page.locator('#res .hx-st:has(a[href$="/t-hex"]) .hx-ck').click();
+    await page.getByRole("searchbox").fill("phoenix stack three");
+    await page.locator('#res .hx-st:has(a[href$="/phx345"]) .hx-ck').click();
+    await expect(page.getByText("2 solved just now")).toBeVisible();
+    await expect(page.locator(".k-tt:not(.k-out)")).toHaveCount(1);
+    for (const id of ids) await clear(page, id);
+});
+
+test("the list starts where the path does, and the search bar starts with this section", async ({ page }) => {
+    const model = guideOf(await guide(page));
+    await page.goto("/security/challenges");
+    await expect(page.locator("#res .hx-st a").first()).toHaveText(new RegExp(levels(model)[0]!.steps[0]!.title));
+    await page.keyboard.press("Control+k");
+    await page.keyboard.type("heap");
+    await expect(page.locator(".pk-opt.hd-sel")).toContainText("challenge");
+});

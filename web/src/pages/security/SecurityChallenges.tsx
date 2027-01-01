@@ -6,6 +6,7 @@ import { toast } from "../../components/toasts";
 import { Page, StepRow, Waiting } from "../../security/bits";
 import { useSecurity } from "../../security/data";
 import { Chevron, Small } from "../../security/icons";
+import { useNarrow } from "../../security/narrow";
 import { DIFFICULTY, FROM, PLATFORM, PRIORITY, count, find, free, meant, readSearch, tone, within, type Filters, type From, type Model } from "../../security/model";
 import { TrailContext, useFollow } from "../../security/trail";
 import { Topics } from "./shared";
@@ -31,6 +32,7 @@ function List({ m }: { m: Model }) {
     const box = useRef<HTMLInputElement>(null);
     const [text, setText] = useState(f.q ?? "");
     const [panel, setPanel] = useState(false);
+    const phone = useNarrow(720);
     /** Rows just ticked stay put until the filters change. */
     const [keep, setKeep] = useState<ReadonlySet<string>>(new Set());
     const here = address(f);
@@ -62,6 +64,14 @@ function List({ m }: { m: Model }) {
         setN(n + PAGE);
         requestAnimationFrame(() => document.querySelectorAll<HTMLElement>("#res .hx-st a")[n]?.focus({ preventScroll: true }));
     };
+    /** On a phone the filters hang from the search row, over the list. Closing them shows the list from its start. */
+    const shut = () => {
+        setPanel(false);
+        document.querySelector<HTMLElement>(".hx-ft")?.focus({ preventScroll: true });
+        const row = document.querySelector(".hx-find")!.getBoundingClientRect().bottom;
+        const top = document.getElementById("res")!.getBoundingClientRect().top;
+        if (top < row) scrollBy({ top: top - row - 8, behavior: "instant" });
+    };
     const any = () => {
         const open = found.filter((s) => !m.solved.has(s.id));
         // a difficulty that was asked for is kept to
@@ -92,30 +102,35 @@ function List({ m }: { m: Model }) {
         ...(f.q?.trim() ? [[`“${f.q.trim()}”`, { q: undefined }] as [string, Partial<Filters>]] : []),
     ];
     const inPanel = on.length - (f.topic !== undefined ? 1 : 0) - (f.q?.trim() ? 1 : 0);
+    const filters = (
+        <div className={`hx-fp${panel ? " on" : ""}`} id="filters">
+            <div className="hx-lab">
+                <span>Difficulty<small>, 1 easy to 5 hard</small></span>
+                <div className="hx-segm" role="group" aria-label="Difficulty">
+                    {[1, 2, 3, 4, 5].map((d) => {
+                        const picked = !!f.diff?.includes(String(d));
+                        return <button key={d} type="button" aria-pressed={picked} aria-label={`${d}, ${DIFFICULTY[d]}`} title={DIFFICULTY[d]} onClick={() => set({ diff: picked ? f.diff!.replace(String(d), "") : [...(f.diff ?? ""), d].sort().join("") })}>{d}</button>;
+                    })}
+                </div>
+            </div>
+            <Pick name="Priority" any="Any priority" value={f.priority} of={Object.entries(PRIORITY)} onChange={(v) => set({ priority: v as SecPriority })} />
+            <Pick name="Platform" any="All platforms" value={f.platform} of={Object.entries(PLATFORM).filter(([k]) => m.steps.some((s) => s.platform === k))} onChange={(v) => set({ platform: v })} />
+            <Pick name="From" any="Anywhere" value={f.from} of={Object.entries(FROM).filter(([k]) => k !== "more" || f.from === "more")} onChange={(v) => set({ from: v as From })} />
+            <Pick name="Progress" any="Solved or not" value={f.state} of={Object.entries(STATE)} onChange={(v) => set({ state: v as Filters["state"] })} />
+            <Pick name="Order" wide any={f.q?.trim() ? "Best match first" : "As in the guide"} value={f.sort} of={[["easy", "Easiest first"], ["hard", "Hardest first"]]} onChange={(v) => set({ sort: v as Filters["sort"] })} />
+            {phone && <button type="button" className="hx-btn wide" onClick={shut}>Show {count(fits)} challenge{fits === 1 ? "" : "s"}</button>}
+        </div>
+    );
     return (
         <TrailContext value={{ to: here, label: `${count(fits)} result${fits === 1 ? "" : "s"}`, within: " in your results", ids: found.map((s) => s.id) }}>
             <div className="hx-top">
                 <h1 className="hx-h1 sm">Challenges</h1>
-                <div className="hx-find">
+                <div className="hx-find" onKeyDown={(e) => e.key === "Escape" && panel && phone && (e.stopPropagation(), shut())}>
                     <input ref={box} type="search" enterKeyHint="search" autoComplete="off" placeholder="Try 63, keygen or level 3" aria-label="Search challenges" value={text} onChange={(e) => (setText(e.target.value), set({ q: e.target.value.trim() || undefined }))} />
                     <button type="button" className="hx-btn hx-quiet hx-ft" aria-expanded={panel} aria-controls="filters" onClick={() => setPanel(!panel)}>Filters<b>{inPanel || ""}</b></button>
+                    {phone && filters}
                 </div>
-                <div className={`hx-fp${panel ? " on" : ""}`} id="filters">
-                    <div className="hx-lab">
-                        <span>Difficulty<small>, 1 easy to 5 hard</small></span>
-                        <div className="hx-segm" role="group" aria-label="Difficulty">
-                            {[1, 2, 3, 4, 5].map((d) => {
-                                const picked = !!f.diff?.includes(String(d));
-                                return <button key={d} type="button" aria-pressed={picked} aria-label={`${d}, ${DIFFICULTY[d]}`} title={DIFFICULTY[d]} onClick={() => set({ diff: picked ? f.diff!.replace(String(d), "") : [...(f.diff ?? ""), d].sort().join("") })}>{d}</button>;
-                            })}
-                        </div>
-                    </div>
-                    <Pick name="Priority" any="Any priority" value={f.priority} of={Object.entries(PRIORITY)} onChange={(v) => set({ priority: v as SecPriority })} />
-                    <Pick name="Platform" any="All platforms" value={f.platform} of={Object.entries(PLATFORM).filter(([k]) => m.steps.some((s) => s.platform === k))} onChange={(v) => set({ platform: v })} />
-                    <Pick name="From" any="Anywhere" value={f.from} of={Object.entries(FROM).filter(([k]) => k !== "more" || f.from === "more")} onChange={(v) => set({ from: v as From })} />
-                    <Pick name="Progress" any="Solved or not" value={f.state} of={Object.entries(STATE)} onChange={(v) => set({ state: v as Filters["state"] })} />
-                    <Pick name="Order" wide any={f.q?.trim() ? "Best match first" : "As in the guide"} value={f.sort} of={[["easy", "Easiest first"], ["hard", "Hardest first"]]} onChange={(v) => set({ sort: v as Filters["sort"] })} />
-                </div>
+                {!phone && filters}
                 <Topics m={m} value={f.topic} onChange={(topic) => set({ topic })} />
                 <div id="res">
                     <div className="hx-row hx-rh">

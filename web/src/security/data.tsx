@@ -90,7 +90,8 @@ function patch(qc: QueryClient, change: (p: SecOverview["progress"]) => SecOverv
 
 /** When a step's box was last pressed, how often, and the message last shown for it. */
 const pressed = new Map<string, { at: number; times: number }>();
-const said = new Map<string, number>();
+/** The one message about solving that is showing, and what was solved while it was. */
+let said: { id: number; until: number; steps: Set<string> } | undefined;
 
 const toggled = <T,>(list: T[], item: T, on: boolean) => (on ? [...new Set([...list, item])] : list.filter((x) => x !== item));
 
@@ -125,7 +126,7 @@ export function useProgress() {
             );
         };
         return {
-            /** Marks a step solved or not. Once it is saved, a message says so, with an Undo: one message for each step, the newest.
+            /** Marks a step solved or not. Once it is saved, a message says so, with an Undo. There is one such message at a time, for the newest.
              *  The second press of a double click does nothing. A later one counts, also while the first is still being saved: then only
              *  the last is spoken of. */
             async solve(s: Step, on: boolean) {
@@ -133,8 +134,6 @@ export function useProgress() {
                 if (last && Date.now() - last.at < 500) return;
                 const mine = { at: Date.now(), times: (last?.times ?? 0) + 1 };
                 pressed.set(s.id, mine);
-                const old = said.get(s.id);
-                if (old !== undefined) dismissToast(old);
                 const ok = await mark(s.id, on);
                 // after a failed save the next press is a new try, however soon it comes
                 if (!ok && pressed.get(s.id) === mine) pressed.delete(s.id);
@@ -146,8 +145,13 @@ export function useProgress() {
                 const what = s.own ? (on ? "stand-in done" : "marked not done") : on ? "solved" : "marked unsolved";
                 // the byte lights up in the message too, because on a long page the one that changed may be out of sight
                 const byte = on ? <i className="hx-b hx-lit" style={tone(s.topic)} aria-hidden="true"><Digits code={byteOf(s)} lit from={false} /></i> : undefined;
-                const id = toast(on ? "ok" : "in", level ? `Level ${level} must-learns done` : `${s.title} ${what}`, undefined, { label: "Undo", run: () => void mark(s.id, !on) }, undefined, byte);
-                said.set(s.id, id);
+                const showing = said && Date.now() < said.until ? said : undefined;
+                if (showing) dismissToast(showing.id);
+                const steps = new Set(showing?.steps);
+                if (on) steps.add(s.id);
+                else steps.delete(s.id);
+                const id = toast(on ? "ok" : "in", level ? `Level ${level} must-learns done` : `${s.title} ${what}`, on && steps.size > 1 ? `${steps.size} solved just now` : undefined, { label: "Undo", run: () => void mark(s.id, !on) }, undefined, byte);
+                said = { id, until: Date.now() + 9000, steps };
             },
             read(id: string, on: boolean) {
                 patch(qc, (p) => ({ ...p, read: toggled(p.read, id, on) }));

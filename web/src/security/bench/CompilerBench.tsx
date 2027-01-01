@@ -1,7 +1,7 @@
 // The compiler bench: one piece of C, two builds of it side by side, and which instructions each line became. Most builds are
 // recorded; your own code, other flags and Microsoft's compiler are built live on Compiler Explorer when you press Compile.
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { ApiError, api, type SecBench, type SecListing } from "../../api";
 import { toast } from "../../components/toasts";
 import { asmLine, codeLines, esc, explorerLink, operands } from "../code";
@@ -86,6 +86,21 @@ function useLive(source: string, x: Build, data: SecBench) {
     });
 }
 
+/** How wide the C is beside its two builds, when its longest line fits there and leaves each of them enough; 0 when it goes above them. */
+function useBeside(bench: RefObject<HTMLElement | null>, code: string): number {
+    const [width, setWidth] = useState(0);
+    useLayoutEffect(() => {
+        const e = bench.current!;
+        const ro = new ResizeObserver(() => setWidth(e.clientWidth));
+        setWidth(e.clientWidth);
+        ro.observe(e);
+        return () => ro.disconnect();
+    }, [bench]);
+    // a letter of the code is 7.8 wide; the line numbers and the space around them take 64
+    const need = Math.ceil(Math.max(...code.split("\n").map((l) => l.length)) * 7.8) + 64;
+    return width - need >= 640 ? Math.max(need, Math.round(width / 3)) : 0;
+}
+
 /** An instruction with the operands that differ underlined, and the letter a byte is compared with beside it. */
 function instruction(t: string, d: "only" | boolean[] | undefined, open: boolean): string {
     const letter = open ? letterOf(t) : null;
@@ -146,11 +161,12 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
     const view = (i: number, v: "asm" | "dec") => set({ views: s.views.map((x, j) => (i === j ? v : x)) });
 
     const pair = (k: Pair) => {
-        unpin();
         const next: Partial<State> = { builds: PAIRS[k].of.map((x) => ({ ...x })), tab: Math.min(s.tab, PAIRS[k].of.length - 1) };
         if (k === "can" && !s.mine && s.program !== "greet") Object.assign(next, { back: s.program, program: "greet", seen: [] });
         else if (k !== "can" && s.back) Object.assign(next, { back: "", ...(s.program === "greet" && !s.mine ? { program: s.back, seen: [] } : {}) });
-        if (next.program) setEdit(false);
+        // the chosen line stays as long as the code does: what it becomes in the next builds is the question
+        if (next.program) (setEdit(false), unpin());
+        else if (pin.line) setPin({ line: pin.line, from: "source" });
         set(next);
     };
     useLayoutEffect(() => {
@@ -196,6 +212,7 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
         if (!busy) waiting.forEach((i) => void live[i]!.refetch());
     };
     const bench = useRef<HTMLDivElement>(null);
+    const beside = useBeside(bench, edit ? original : code);
     /** On a phone the answer comes below the fold: it is brought between the header and the dock. */
     const come = () => {
         const said = bench.current?.querySelector<HTMLElement>(".csay:is([role=status],:has([role=alert]))");
@@ -230,7 +247,7 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
     const send = central ? (busy ? "Compiling…" : name) : edit && s.mine && data.live && !waiting.length ? (bad.some((t) => t !== null) ? "Does not compile" : "Compiled") : null;
 
     return (
-        <div className="hx-bench cmp" role="group" aria-label={setup.title} data-tab={s.tab} data-n={p.length} ref={bench} onPointerLeave={() => setHover({ line: 0, from: "" })} onKeyDown={(e) => e.key === "Escape" && pin.line > 0 && (e.stopPropagation(), unpin())}>
+        <div className="hx-bench cmp" role="group" aria-label={setup.title} data-tab={s.tab} data-n={p.length} data-beside={p.length === 2 && beside ? "" : undefined} style={{ "--cw": `${beside || 0}px` } as CSSProperties} ref={bench} onPointerLeave={() => setHover({ line: 0, from: "" })} onKeyDown={(e) => e.key === "Escape" && pin.line > 0 && (e.stopPropagation(), unpin())}>
             <header>
                 <h2>{setup.title}</h2>
                 <p className="cld"><Txt>{s.program === setup.program && !s.mine ? setup.lead : LEAD}</Txt></p>
@@ -453,7 +470,7 @@ function Ask({ q, x, data, code, central, said, compile, mine }: { q: ReturnType
         <div className="cno" role="status">
             <p><b>{k.name}</b><code>{flags}</code></p>
             {failed && !central && <p className="cer">{reason(q.error)}</p>}
-            {central ? (
+            {central && q.isFetching ? <p>Compiling…</p> : central ? (
                 <p>{mine ? "Your own code" : "This build"} is not recorded here. Press {central} over the code to see what it becomes.</p>
             ) : data.live ? (
                 <>

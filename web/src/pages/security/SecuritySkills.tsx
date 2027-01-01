@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { Page, SkillLinks, Waiting } from "../../security/bits";
 import { useSecurity } from "../../security/data";
 import { TickMark } from "../../security/icons";
-import { done, isOpen, mastered, tone, topicOrder, type Model, type Skill } from "../../security/model";
+import { done, isOpen, isStarted, mastered, tone, topicOrder, type Model, type Skill } from "../../security/model";
 import { Topics } from "./shared";
 
 export function SecuritySkills() {
@@ -17,7 +17,7 @@ function Skills({ m }: { m: Model }) {
     const go = (search: { topic?: number; now?: true }) => void navigate({ to: "/security/skills", search, replace: true, resetScroll: false });
     const open = m.skills.filter((k) => isOpen(m, k));
     const has = (k: Skill) => (topic === undefined || k.topic === topic) && (!now || open.includes(k));
-    const topics = topicOrder(m).map((i) => ({ i, all: m.skills.filter((k) => k.topic === i), list: m.skills.filter((k) => k.topic === i && has(k)) })).filter((t) => t.list.length);
+    const topics = topicOrder(m).map((i) => ({ i, all: m.skills.filter((k) => k.topic === i), list: m.skills.filter((k) => k.topic === i && has(k)).sort((a, b) => (now ? Number(isStarted(m, b)) - Number(isStarted(m, a)) : 0)) })).filter((t) => t.list.length);
     return (
         <div className="hx-top">
             <h1 className="hx-h1 sm">Skills</h1>
@@ -32,7 +32,7 @@ function Skills({ m }: { m: Model }) {
             <p className="hx-skk"><i /> is a must-learn. Solve them all and the skill is learned; the rest is practice. <b>L3</b> is the level a skill starts at.</p>
             <div style={{ marginTop: 26 }}>
                 {topics.map(({ i, all, list }) => {
-                    const real = all.filter((k) => k.kind !== "list");
+                    const real = all.filter((k) => k.kind !== "list" && k.once.some((s) => s.priority === "must"));
                     return (
                         <section key={i} className="hx-stage hx-sks" style={tone(i)}>
                             <div><h2><b>{i.toString(16).toUpperCase()}</b>{m.topics[i]}</h2><p className="hx-n">{done(m, all.flatMap((k) => k.once))} of {all.reduce((n, k) => n + k.once.length, 0)} solved, {real.filter((k) => mastered(m, k)).length} of {real.length} skills learned</p></div>
@@ -48,7 +48,7 @@ function Skills({ m }: { m: Model }) {
 
 function Row({ m, k }: { m: Model; k: Skill }) {
     const must = k.once.filter((s) => s.priority === "must");
-    const full = k.kind !== "list" && mastered(m, k);
+    const full = k.kind !== "list" && must.length > 0 && mastered(m, k);
     const first = k.needs.filter((n) => !mastered(m, m.skill.get(n)!));
     return (
         <li className={`hx-skr${full ? " ok" : ""}`}>

@@ -57,11 +57,14 @@ function List({ m, g, steps, common, bare }: { m: Model; g: Group; steps: Step[]
         const kind = g.kind === "contest" ? m.topics[s.topic]! : s.subtopic;
         by.set(kind, [...(by.get(kind) ?? []), s]);
     }
+    // the topics as they are numbered, the skills as they are learned
+    const place = (l: Step[]) => (g.kind === "contest" ? l[0]!.topic : Math.min(...l.map((s) => (s.skill ? m.skills.indexOf(s.skill) : m.skills.length))));
+    const kinds = [...by].sort((a, b) => place(a[1]) - place(b[1]));
     const split = steps.length > 9 && by.size > 1;
     const rows = (l: Step[]) => l.map((s) => <StepRow key={s.id} m={m} s={s} bare={bare} text={s.new !== common && !/ task from /.test(s.new) ? undefined : split || s.new === common ? "" : `${s.subtopic} task`} />);
     return (
         <div style={{ marginTop: 30 }}>
-            {split ? [...by].map(([kind, l]) => (
+            {split ? kinds.map(([kind, l]) => (
                 <section key={kind} className="hx-stage"><div><h2>{kind}</h2><Solved m={m} steps={l} /></div><ol className="hx-steps">{rows(l)}</ol></section>
             )) : <ol className="hx-steps">{rows(steps)}</ol>}
         </div>

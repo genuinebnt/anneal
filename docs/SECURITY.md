@@ -82,6 +82,10 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
   and never offers a challenge whose "Solve first" is still open (`free`).
 - A page for reading has two widths: everything that is read (`--read`), and the benches, which take the whole column.
 - A track counts the same on the map as on its own page: with the steps it borrows.
+- The C of the compiler bench stands beside two builds only when its longest line fits there; otherwise it goes above them. Three builds
+  always go below it, and show whole functions.
+- A skill is "open to you now" when it is under way, when the path's next step trains it, or when what it needs is learned.
+- Lists start with the path, as it is walked. Inside a contest the topics follow their digits, inside a library the order of the skills.
 - On a phone, what a press brings about is scrolled into sight when it lands below the fold.
 - Every difficulty has its own row in the map's strips for libraries and contests.
 

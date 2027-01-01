@@ -108,7 +108,9 @@ export function guideOf(o: SecOverview): Guide {
     }
     const place = (l: SecLessonRow) => (SUBJECTS.indexOf(subjectOf(l)) + SUBJECTS.length + 1) % (SUBJECTS.length + 1);
     const lessons = [...o.lessons].sort((a, b) => place(a) - place(b));
-    return { topics, groups: [...group.values()], steps: [...step.values()], step, group, skills: [...skill.values()], skill, lessons, lesson: new Map(lessons.map((l) => [l.id, l])), routes: o.routes, path: o.path };
+    // the path first, as it is walked, and then the rest as the guide has it
+    const steps = [...new Set([...[...group.values()].filter((g) => g.kind === "level").flatMap((g) => g.steps), ...step.values()])];
+    return { topics, groups: [...group.values()], steps, step, group, skills: [...skill.values()], skill, lessons, lesson: new Map(lessons.map((l) => [l.id, l])), routes: o.routes, path: o.path };
 }
 
 export const levels = (g: Guide) => g.groups.filter((x) => x.kind === "level");
@@ -173,10 +175,12 @@ export const topicOrder = (g: Guide) => {
     all.splice(all.indexOf(at("Crypto")) + 1, 0, ...late.filter((i) => i >= 0));
     return [...all, at("Side skills")].filter((i) => i >= 0);
 };
-/** A skill to start or carry on with now: what it needs is done, its level is reached, and it still has must-learns. */
+/** A skill that still has must-learns and is under way: one of them is solved, or the path asks for it next. */
+export const isStarted = (m: Model, k: Skill) => k.kind !== "list" && !mastered(m, k) && (nextUp(m)?.skill === k || k.once.some((s) => s.priority === "must" && m.solved.has(s.id)));
+/** A skill to start or carry on with now: it is under way, or what it needs is done and its level is reached. */
 export function isOpen(m: Model, k: Skill): boolean {
     const now = nextUp(m)?.level ?? 8;
-    return k.kind !== "list" && k.level <= now && !mastered(m, k) && k.needs.every((n) => mastered(m, m.skill.get(n)!));
+    return isStarted(m, k) || (k.kind !== "list" && k.level <= now && !mastered(m, k) && k.needs.every((n) => mastered(m, m.skill.get(n)!)));
 }
 /** The first must-learn of a skill that is not solved, then whatever else is left. */
 export function nextOf(m: Model, k: Skill): Step | undefined {

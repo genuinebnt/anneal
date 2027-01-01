@@ -137,7 +137,7 @@ export function CpuBench() {
                     </div>
                 </section>
                 <section className="asm">
-                    <h3>Assembly<small>=&gt; is the next to run. Pick a line to run to it</small></h3>
+                    <h3>Assembly<small>=&gt; runs next. Pick a line to run to it</small></h3>
                     <pre className="hx-code" id="ba" tabIndex={0} role="listbox" aria-label="Assembly. Up and down choose a line, Enter runs to it." aria-activedescendant={pick ? `pc${pick}` : undefined} ref={asm} onKeyDown={keys} onBlur={() => setPick(0)}>
                         <i className="hx-bar" role="presentation" />
                         {PROGRAM.map((l, i) =>
