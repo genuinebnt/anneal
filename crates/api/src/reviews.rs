@@ -470,7 +470,7 @@ pub fn pace(remaining: u32, today: NaiveDate, settings: &Settings) -> Pace {
         Some(target) if target >= today => {
             let days = settings.solve_days_between(today, target);
             let weeks = ((target - today).num_days() + 1) as f32 / 7.0;
-            (days, (days > 0).then(|| remaining.div_ceil(days)), (remaining > 0 && days > 0).then(|| remaining as f32 / weeks))
+            (days, (days > 0).then(|| remaining.div_ceil(days)), (remaining > 0 && days > 0).then_some(remaining as f32 / weeks))
         }
         _ => (0, None, None),
     };
