@@ -17,7 +17,7 @@ Player files in `content/security/challenges/<step id>/` and `content/security/f
 - `boss1` Night shift, the level 1 boss: one stripped program for Linux (x64, x86, ARM64), Windows (x64, x86) and Mac (ARM64, x64).
   `security-challenges/boss1/test.py` plays every build. Not run on a real Mac or on Windows.
 - The other level 1 customs (C01 to C04) are not built, because good ones exist: `security-challenges/SEARCHES.md`.
-- Next: the same search for every planned challenge in levels 2 to 8 and the tracks, then build what is missing.
+- Levels 2 to 8 and the tracks are searched too: 32 of 42 have a replacement, 7 are to build, 3 become bosses. Same file.
 
 ## Underrated Vim (2026-12-13)
 
