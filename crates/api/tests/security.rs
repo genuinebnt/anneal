@@ -99,6 +99,18 @@ async fn progress_changes_only_what_was_sent_and_keeps_its_history(db: PgPool) {
 }
 
 #[sqlx::test(migrator = "anneal_api::MIGRATOR")]
+async fn the_count_follows_what_is_solved(db: PgPool) {
+    let app = security_app(db);
+    let before = get(&app, "/api/security/count").await;
+    assert_eq!(before["done"], 0);
+    assert!(before["total"].as_u64().unwrap() > 1_000);
+    put(&app, "/api/security/steps/hello", json!({ "solved": true })).await;
+    assert_eq!(get(&app, "/api/security/count").await, json!({ "done": 1, "total": before["total"] }));
+    put(&app, "/api/security/steps/hello", json!({ "solved": false })).await;
+    assert_eq!(get(&app, "/api/security/count").await, before);
+}
+
+#[sqlx::test(migrator = "anneal_api::MIGRATOR")]
 async fn lessons_and_checks_can_be_taken_back(db: PgPool) {
     let app = security_app(db.clone());
     for on in [true, true, false, true] {
