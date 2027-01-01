@@ -41,10 +41,12 @@ async function open(page: Page, path: string, ready: string) {
     await page.evaluate(() => document.fonts.ready);
 }
 
+// a browser that fits letters to whole pixels sets every line a little wider; the default differs between systems
+test.use({ launchOptions: [({ launchOptions }, use) => use({ ...launchOptions, args: [...(launchOptions.args ?? []), "--font-render-hinting=none"] }), { scope: "worker" }] });
+
 for (const [size, scheme, width, height] of [["desktop", "dark", 1440, 1300], ["desktop", "light", 1440, 1300], ["phone", "dark", 390, 1700]] as const)
     test.describe(`${size}, ${scheme}`, () => {
-        // at twice the size letters stand where they belong on every system; the pictures are saved at half
-        test.use({ viewport: { width, height }, deviceScaleFactor: 2, colorScheme: scheme, contextOptions: { reducedMotion: "reduce" }, timezoneId: "Asia/Kolkata", locale: "en-GB" });
+        test.use({ viewport: { width, height }, colorScheme: scheme, contextOptions: { reducedMotion: "reduce" }, timezoneId: "Asia/Kolkata", locale: "en-GB" });
         for (const [name, path, ready] of VIEWS)
             test(name, async ({ page }) => {
                 await open(page, path, ready);
