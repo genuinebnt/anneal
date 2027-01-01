@@ -89,15 +89,29 @@ function useLive(source: string, x: Build, data: SecBench) {
 /** How wide the C is beside its two builds, when its longest line fits there and leaves each of them enough; 0 when it goes above them. */
 function useBeside(bench: RefObject<HTMLElement | null>, code: string): number {
     const [width, setWidth] = useState(0);
+    const [letter, setLetter] = useState(7.8);
     useLayoutEffect(() => {
         const e = bench.current!;
         const ro = new ResizeObserver(() => setWidth(e.clientWidth));
+        // how wide a letter is depends on the font, which can arrive after the page
+        const measure = () => {
+            const ctx = document.createElement("canvas").getContext("2d");
+            const lines = e.querySelector(".hx-lines, .ced");
+            if (!ctx || !lines) return;
+            ctx.font = `13px ${getComputedStyle(lines).fontFamily}`;
+            setLetter(ctx.measureText("0".repeat(50)).width / 50 || 7.8);
+        };
         setWidth(e.clientWidth);
+        measure();
         ro.observe(e);
-        return () => ro.disconnect();
+        document.fonts.addEventListener("loadingdone", measure);
+        return () => {
+            ro.disconnect();
+            document.fonts.removeEventListener("loadingdone", measure);
+        };
     }, [bench]);
-    // a letter of the code is 7.8 wide; the line numbers and the space around them take 64
-    const need = Math.ceil(Math.max(...code.split("\n").map((l) => l.length)) * 7.8) + 64;
+    // the line numbers and the space around them take 64
+    const need = Math.ceil(Math.max(...code.split("\n").map((l) => l.length)) * letter) + 64;
     return width - need >= 640 ? Math.max(need, Math.round(width / 3)) : 0;
 }
 
@@ -232,7 +246,9 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
         const at = pressed.current;
         pressed.current = null;
         if (at < 0 && phone) come();
-        if (document.activeElement && document.activeElement !== document.body) return;
+        // a button that has just been switched off can still hold the focus for a moment
+        const held = document.activeElement;
+        if (held && held !== document.body && !held.matches(":disabled")) return;
         const find = (q: string) => bench.current?.querySelector<HTMLElement>(q);
         (find(at < 0 ? ".ccp:not(:disabled)" : `#p${at} .cno .hx-btn`) ?? (at < 0 ? text.current : null) ?? find(`#p${at < 0 ? s.tab : at} .cvw [aria-pressed=true]`))?.focus({ preventScroll: true });
     }, [busy, waiting.length]); // eslint-disable-line react-hooks/exhaustive-deps

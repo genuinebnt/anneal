@@ -584,7 +584,9 @@ test("on a phone the filters open over the list wherever it is scrolled to", asy
 
 test("the C stands beside its builds only when all of it can be read there", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
-    for (const [at, beside] of [["/lessons/asm", true], ["/c/hello", false]] as const) {
+    // how wide a letter is depends on the font the reader gets, so a wider one is tried too
+    for (const [at, beside, font] of [["/lessons/asm", true, ""], ["/c/hello", false, ""], ["/lessons/asm", true, "DejaVu Sans Mono"]] as const) {
+        if (font) await page.addInitScript((f) => document.documentElement.style.setProperty("--code", `"${f}", monospace`), font);
         await page.goto(`/security${at}`);
         const source = page.locator(".hx-bench .csrc");
         await source.scrollIntoViewIfNeeded();
