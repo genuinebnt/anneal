@@ -122,7 +122,7 @@ tested = "emulated"
 [[answers]]
 id = "code"
 prompt = "The code the program prints at the end"
-example = "WORD-WORD-WORD"
+example = "WORD-WORD-WORD-WORD"
 case_sensitive = false
 salt = "boss1-code"
 sha256 = ["efbaae532fcbcfac049027a6de7fd7f121896123c536511e02a8b00a782e1e6a"]
