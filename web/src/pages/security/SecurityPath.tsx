@@ -60,11 +60,24 @@ function Flow({ m }: { m: Model }) {
     useEffect(() => {
         if (!hit) return;
         const box = flow.current?.querySelector<HTMLElement>(`#level-${hit.level}`);
-        const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr-h")) || 0;
-        if (box) scrollTo({ top: box.getBoundingClientRect().top + scrollY - hdr - 14, behavior: calm() ? "instant" : "smooth" });
+        const land = (behavior: ScrollBehavior) => {
+            const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr-h")) || 0;
+            if (box) scrollTo({ top: box.getBoundingClientRect().top + scrollY - hdr - 14, behavior });
+        };
+        land(calm() ? "instant" : "smooth");
         box?.querySelector("button")?.focus({ preventScroll: true });
+        // letters that arrive after the first jump change the lines above the level, and would leave it under the header
+        let mine = document.fonts.status === "loading";
+        const free = () => (mine = false);
+        const kinds = ["wheel", "touchstart", "pointerdown", "keydown"];
+        kinds.forEach((k) => addEventListener(k, free, { passive: true }));
+        void document.fonts.ready.then(() => mine && land("instant"));
         const t = setTimeout(() => setHit(null), hit.rows.length ? 4000 : 1400);
-        return () => clearTimeout(t);
+        return () => {
+            free();
+            clearTimeout(t);
+            kinds.forEach((k) => removeEventListener(k, free));
+        };
     }, [hit]);
     // a link from elsewhere names the level it means
     useEffect(() => {

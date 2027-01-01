@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import type { SecOverview } from "../src/api";
 import { find, guideOf, levels, meant, nextIn, ofKind } from "../src/security/model.ts";
@@ -476,4 +477,22 @@ test("on a phone a tapped byte stays in sight above its sheet, and the tabs all 
     await expect.poll(async () => (await byte.boundingBox())!.y + 42 < (await page.locator(".hx-sheet").boundingBox())!.y).toBe(true);
     const tabs = page.locator(".hd-tabs");
     expect(await tabs.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+});
+
+test("a level is landed on below the header when the letters arrive late", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const inter = readFileSync(new URL("fixtures/fonts/inter.woff2", import.meta.url)).toString("base64");
+    await page.route("https://fonts.googleapis.com/**", (r) => r.fulfill({ contentType: "text/css", body: `@font-face{font-family:"Late Inter";font-weight:100 900;font-display:swap;src:url(https://fonts.gstatic.com/late.woff2) format("woff2")}` }));
+    await page.route("https://fonts.gstatic.com/late.woff2", async (r) => {
+        await new Promise((done) => setTimeout(done, 500));
+        await r.fulfill({ contentType: "font/woff2", headers: { "access-control-allow-origin": "*" }, body: Buffer.from(inter, "base64") });
+    });
+    // until then the letters are wide ones, so the lines above the level are longer
+    await page.addInitScript(() => document.addEventListener("readystatechange", () => document.documentElement.style.setProperty("--sans", '"Late Inter",monospace'), { once: true }));
+    await page.goto("/security/path?level=2");
+    const level = page.locator("#level-2");
+    await expect(level).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const room = () => level.evaluate((e) => Math.round(e.getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr-h"))));
+    await expect.poll(room).toBe(14);
 });
