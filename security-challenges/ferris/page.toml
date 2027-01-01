@@ -1,0 +1,66 @@
+id = "ferris"
+version = 1
+kind = "challenge"
+run = """
+Ferris wheel checks a ticket and sends you round. It's a small Rust program, and there are ten ways for a ticket to go wrong. Find a ticket for each of the ten.
+
+A ticket has four parts, and this one is fine:
+
+```console
+$ ./ferris Ada:30:7:3
+[Ada] goes round 3 times at speed 8. Bell: 1.
+```
+
+You can guess a few of the bad tickets. The rest stop on conditions you have to read out of the code. Rust puts a check in front of almost everything that can fail, and this is how you learn to read those checks.
+
+**Check your tickets**
+
+Put one ticket on each line of a file called `tickets.txt`, in any order. `check.py` runs them all, tells you where each one stopped, and prints a code when you have all ten. Enter that code here.
+
+```console
+$ python3 check.py tickets.txt ./ferris
+```
+
+**Two copies of the program**
+
+`ferris` is stripped. `ferris-names` is the same code with its function names left in. Start with `ferris`, and open the other one when you want to check your guesses.
+
+**Linux or WSL**
+
+```console
+$ unzip ferris-linux-x64.zip && cd ferris
+$ chmod +x ferris ferris-names && ./ferris Ada:30:7:3
+```
+
+**Windows**
+
+Unzip it and run `.\\ferris.exe Ada:30:7:3` in a terminal. The file is new and unsigned, so SmartScreen or Defender may ask about it.
+
+**Mac**
+
+There's no Mac build of this one. On Apple silicon, use the `linux-arm64` file in a Linux virtual machine or a Linux container.
+"""
+
+[[hints]]
+text = """
+Get one panic first, for example with `Ada:30:cat:3`. The message names a file, a line and a column. That place is stored in the program, and so is every other place where it could panic. Find the text `ferris.rs` in the file, see what points to it, and you have a list of all of them.
+"""
+
+[[hints]]
+text = """
+- Each place is 24 bytes: a pointer to `ferris.rs`, its length (9), the line and the column. Follow references to a place and you land on the code that panics there. The check is the jump that leads to it.
+- There are 14 places, but a ticket can only reach 8 of them. The other 6 guard against things that can't happen here.
+- The last two endings aren't panics. They print `Error:` and come from the function that splits the ticket.
+- The four parts are a name, an age, a cabin and a number of turns.
+"""
+
+[[hints]]
+text = """
+What each ending needs:
+
+- **Errors:** too few parts, and an age under 12.
+- **Name:** an empty one, one with a letter like é across the third and fourth byte, and one that starts and ends with exactly the same letter.
+- **Cabin:** one that isn't a number, one that's too high, and the one that most fairground wheels leave out.
+- **Age and cabin together:** the rider weighs 40 plus their age, and one cabin carries much less than the others.
+- **Turns and cabin together:** `(turns * 5 + cabin) % 32` must be 0, because the program divides by it.
+"""

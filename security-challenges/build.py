@@ -39,6 +39,13 @@ exports:
 ...
 """
 
+RUST = os.environ.get("RUSTC", "rustc +1.101.0").split()
+RUST_TARGETS = {  # our name: (Rust's name, what links it)
+    "linux-x64": ("x86_64-unknown-linux-gnu", "gcc"),
+    "linux-arm64": ("aarch64-unknown-linux-gnu", "aarch64-linux-gnu-gcc"),
+    "windows-x64": ("x86_64-pc-windows-gnu", "x86_64-w64-mingw32-gcc"),
+}
+
 # name: (os, arch, format, compiler, strip command, flags)
 CXX = {"gcc": "g++", "aarch64-linux-gnu-gcc": "aarch64-linux-gnu-g++", "cc": "c++",
        "x86_64-w64-mingw32-gcc": "x86_64-w64-mingw32-g++", "i686-w64-mingw32-gcc": "i686-w64-mingw32-g++"}
@@ -86,9 +93,19 @@ def render(challenge, work):
     """Fill the @NAME@ constants in the sources from the challenge's gen.py."""
     values = load_gen(challenge).constants()
     for source in [*(HERE / challenge).glob("*.c"), *(HERE / challenge).glob("*.cpp"),
+                   *(HERE / challenge).glob("*.rs"),
                    *(HERE / challenge).glob("give/*")]:
         text = re.sub(r"@(\w+)@", lambda m: values[m[1]], source.read_text())
         (work / source.name).write_text(text)
+
+
+def compile_rust(target, build, work, out):
+    triple, linker = RUST_TARGETS[target]
+    flags = ["--target", triple, "-C", f"linker={linker}", f"--remap-path-prefix={work}/=",
+             "-C", f"strip={'symbols' if build['stripped'] else 'debuginfo'}"]
+    if target.startswith("windows"):
+        flags += ["-C", "link-arg=-Wl,--no-insert-timestamp"]
+    subprocess.run([*RUST, *build["flags"], *flags, "-o", str(out), str(work / build["sources"][0])], check=True)
 
 
 def compile_one(job):
@@ -99,6 +116,9 @@ def compile_one(job):
         compiler = [CXX.get(word, word) for word in compiler]
     out = work / target / (build["name"] + (".exe" if target.startswith("windows") else ""))
     out.parent.mkdir(parents=True, exist_ok=True)
+    if build["sources"][0].endswith(".rs"):
+        compile_rust(target, build, work, out)
+        return out
     flags = [*build["flags"], *extra, f"-ffile-prefix-map={work}=."]
     sources = [work / s for s in build["sources"]]
     if cxx and target.startswith("macos"):

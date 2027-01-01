@@ -9,6 +9,8 @@ Before building a challenge, look for an existing one that teaches the same thin
 ```text
 sudo apt install gcc gdb gcc-13-multilib gcc-aarch64-linux-gnu qemu-user gcc-mingw-w64 wine wine32:i386 \
     g++-aarch64-linux-gnu g++-mingw-w64 lld-18 gdb-multiarch
+rustup toolchain install 1.101.0 --profile minimal \
+    -t x86_64-pc-windows-gnu -t aarch64-unknown-linux-gnu
 python3 -m venv .venv && .venv/bin/pip install ziglang==0.17.1 unicorn lief capstone
 .venv/bin/python build.py boss1
 .venv/bin/python boss1/test.py
@@ -29,7 +31,7 @@ Install the ARM64 compiler without the `gcc-multilib` package: the two can't be 
 
 ## Files per challenge
 
-- `*.c`, `*.cpp`: source, with `@NAME@` where a constant goes.
+- `*.c`, `*.cpp`, `*.rs`: source, with `@NAME@` where a constant goes.
 - `gen.py`: `constants()` returns those constants, and `code()` an answer that has to be worked out.
 - `give/`: extra files for the player, such as an answer checker. Constants are filled in there too.
 - `build.toml`: builds, flags, how each system was tested, and the answers.

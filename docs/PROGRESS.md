@@ -18,9 +18,11 @@ Player files in `content/security/challenges/<step id>/` and `content/security/f
   `security-challenges/boss1/test.py` plays every build. Not run on a real Mac or on Windows.
 - `vault` Vault door (C12, level 3): an ARM64 C++ key generator challenge for Linux and Mac, with a `check.py` that tries the
   player's generator on 100 names. `security-challenges/vault/test.py` runs both, the Mac one emulated.
+- `ferris` Ferris wheel (C14, level 4 path): a Rust program with ten bad endings to reach, stripped and with names, for Linux
+  (x64, ARM64) and Windows x64. No Mac build. `security-challenges/ferris/test.py` runs all three.
 - The other level 1 customs (C01 to C04) are not built, because good ones exist: `security-challenges/SEARCHES.md`.
 - Levels 2 to 8 and the tracks are searched too: 32 of 42 have a replacement, 7 are to build
-  (`vault` is the first), 3 become bosses. Same file.
+  (`vault` and `ferris` are done). Same file. The bosses of levels 3 to 8 will be existing challenges (owner, 2027-01-01).
 
 ## Underrated Vim (2026-12-13)
 
