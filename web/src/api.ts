@@ -1124,6 +1124,8 @@ export interface SecStep {
     id: string; title: string; new: string; topic: number; subtopic: string; difficulty: number; estimated: boolean; priority: SecPriority;
     relevance: "core" | "support" | "separate" | null; platform: string; format: string | null; kind: string; own: boolean; lessons: string[];
     language: string | null; repeats: string | null;
+    /** Steps to solve first. */
+    needs?: string[];
 }
 export interface SecGroup { id: string; kind: SecGroupKind; number: number | null; name: string; summary: string; read: string; extra: string; path: string[]; steps: SecStep[] }
 /** One thing to be good at, with its exercises from the easiest up. */

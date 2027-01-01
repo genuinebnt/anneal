@@ -78,7 +78,11 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
   never does. Repeats of a task (`repeats`) are listed but not counted, so every count can reach its end.
 - Nothing that was just pressed may move: what appears after solving comes after the button, and the write-ups stay shut.
 - "What is next" in a topic (`nextAbout`) is the first unsolved must-learn on the path, then practice, then optional; the map's panel, its
-  address and "A change of topic" all use it. "Pick one for me" draws from what can be started now (`within`), unless a difficulty is set.
+  address and "A change of topic" all use it. "Pick one for me" draws from what can be started now (`within`), unless a difficulty is set,
+  and never offers a challenge whose "Solve first" is still open (`free`).
+- A page for reading has two widths: everything that is read (`--read`), and the benches, which take the whole column.
+- A track counts the same on the map as on its own page: with the steps it borrows.
+- On a phone, what a press brings about is scrolled into sight when it lands below the fold.
 - Every difficulty has its own row in the map's strips for libraries and contests.
 
 ## Tests

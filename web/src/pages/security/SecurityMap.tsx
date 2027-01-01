@@ -218,7 +218,9 @@ const byteIn = (s: Step, topic?: number) => (topic === undefined || s.topic === 
 
 const Row = memo(function Row({ m, g, steps, offset, names, topic, next, picked, tab }: { m: Model; g: Group; steps: Step[]; offset: number; names: boolean; topic: number | undefined; next: string | undefined; picked: string; tab: string | undefined }) {
     const mine = topic === undefined ? steps : steps.filter((s) => s.topic === topic);
-    const shared = topic === undefined && g.kind !== "level" ? listed(m, g).length - steps.length : 0;
+    // a track is counted as its own page counts it, with what stands on the path or in another track
+    const all = topic === undefined && g.kind !== "level" ? listed(m, g) : mine;
+    const away = all.length - mine.length;
     if (!mine.length) return null;
     return (
         <div className={`hx-ln${steps.length > 16 ? " hx-rows" : ""}`}>
@@ -236,8 +238,8 @@ const Row = memo(function Row({ m, g, steps, offset, names, topic, next, picked,
                 })}
             </div>
             <Link {...(g.kind === "level" ? { to: "/security/path", search: { level: g.number ?? undefined } } : { to: "/security/tracks/$id", params: { id: g.id } })}>
-                <b>{g.kind === "level" && `${g.number}. `}{g.name}{shared > 0 && <small>{steps.length} of its own, {shared} shared</small>}</b>
-                <span>{done(m, mine)}/{mine.length}</span>
+                <b>{g.kind === "level" && `${g.number}. `}{g.name}{away > 0 && <small>{steps.length} here, {away} elsewhere</small>}</b>
+                <span>{done(m, all)}/{all.length}</span>
                 <Right />
             </Link>
         </div>

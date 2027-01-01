@@ -134,9 +134,16 @@ export function nextAbout(m: Model, topic: number): Step | undefined {
     return first(path) ?? first(left.sort((a, b) => a.difficulty - b.difficulty));
 }
 
+/** The steps with nothing left to solve first; all of them when each has something. */
+export const free = (m: Model, steps: Step[]) => {
+    const l = steps.filter((s) => !s.needs?.some((n) => m.step.has(n) && !m.solved.has(n)));
+    return l.length ? l : steps;
+};
+
 /** What "Pick one for me" draws from: things to start tonight. On the path that is the level reached and the one after it, elsewhere what is
  *  no harder than those are; the skills whose basis is done come first. When all that is left is harder, the easiest of it. */
-export function within(m: Model, from: Step[]): Step[] {
+export function within(m: Model, all: Step[]): Step[] {
+    const from = free(m, all);
     const now = nextUp(m)?.level ?? 8;
     const hard = Math.min(5, 1 + Math.ceil(now / 2));
     const near = from.filter((s) => (s.level ? s.level <= now + 1 : s.difficulty <= hard));

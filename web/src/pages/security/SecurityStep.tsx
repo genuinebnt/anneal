@@ -10,6 +10,7 @@ import { Digits } from "../../security/digits";
 import { Rich, Txt } from "../../security/html";
 import { Chevron, Left, Out, TickMark } from "../../security/icons";
 import { DIFFICULTY, PRIORITY, RELEVANCE, alike, byteOf, capital, facts, host, levelOf, done, platformOf, tone, type Group, type Model, type Step } from "../../security/model";
+import { useNarrow } from "../../security/narrow";
 import { TrailContext, trailTo, type Trail } from "../../security/trail";
 import { stepBench } from "./benches";
 
@@ -34,6 +35,8 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
     // solving leaves the write-ups shut: opening them would move the button that was just pressed
     const [was] = useState(solved);
     const [trail] = useState(() => trailTo(s.id));
+    // what is written while working stands before the button that ends it
+    const narrow = useNarrow(980);
     const level = levelOf(m, s);
     const list = trail ? trail.ids.flatMap((id) => m.step.get(id) ?? []) : (level ?? s.group).steps;
     const at = list.indexOf(s);
@@ -121,6 +124,7 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
                             </div>
                         </details>
                     )}
+                    {narrow && <Notes id={s.id} saved={v.state.note} />}
                     <div className="hx-row hx-act" style={{ marginTop: 28 }}>
                         <Actions m={m} s={s} ids={trail && trail.to !== "/security" ? trail.ids : undefined} quiet={quiet} />
                         {!solved && ticked > 0 && <span className="hx-dim" style={{ fontSize: 14 }} role="status">{ticked === full.tasks.length ? "Every task is ticked. Check the line above, then mark it." : `${ticked} of ${full.tasks.length} tasks ticked`}</span>}
@@ -159,7 +163,7 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
                             {full.also.length > 0 && <p className="al">Also uses <SkillLinks m={m} ids={full.also} /></p>}
                         </section>
                     )}
-                    <Notes id={s.id} saved={v.state.note} />
+                    {!narrow && <Notes id={s.id} saved={v.state.note} />}
                 </aside>
                 <Pager prev={stepTurn(list[at - 1])} next={stepTurn(list[at + 1])} within={within} />
             </div>

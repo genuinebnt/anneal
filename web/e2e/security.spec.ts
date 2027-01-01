@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import type { SecOverview } from "../src/api";
-import { find, guideOf, levels, meant, nextAbout, nextIn, ofKind, within } from "../src/security/model.ts";
+import { find, free, guideOf, levels, meant, nextAbout, nextIn, ofKind, within } from "../src/security/model.ts";
 
 // The Security section (docs/SECURITY.md). Progress made here is undone at the end of each test.
 const guide = async (page: Page) => (await (await page.request.get("/api/security")).json()) as SecOverview;
@@ -523,13 +523,45 @@ test("Pick one for me draws from what can be started now, unless a difficulty is
     const near = within(model, open);
     expect(near.length).toBeGreaterThan(20);
     expect(near.every((s) => (s.level ? s.level <= 2 : s.difficulty <= 2))).toBe(true);
+    const ready = (s: { needs?: string[] }) => !s.needs?.some((n) => model.step.has(n) && !model.solved.has(n));
+    expect(open.every(ready)).toBe(false);
+    expect(near.every(ready)).toBe(true);
     const heap = find(model, { topic: 6, q: "heap" });
     expect(Math.max(...within(model, heap).map((s) => s.difficulty))).toBeLessThan(Math.max(...heap.map((s) => s.difficulty)));
     // the last of them every time, so the test knows which
     await page.addInitScript(() => (Math.random = () => 0.9999));
-    for (const [search, from] of [["", near], ["?diff=5", open.filter((s) => s.difficulty === 5)]] as const) {
+    for (const [search, from] of [["", near], ["?diff=5", free(model, open.filter((s) => s.difficulty === 5))]] as const) {
         await page.goto(`/security/challenges${search}`);
         await page.getByRole("button", { name: "Pick one for me" }).click();
         await expect(page.getByRole("heading", { level: 1 })).toHaveText(from.at(-1)!.title);
     }
+});
+
+test("on a phone what the compiler answered comes into sight, and the button says how it went", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.route("**/api/security/compile", (r) => {
+        const bad = (r.request().postDataJSON() as { source: string }).source.includes("oops");
+const said = { ok: !bad, lines: bad ? [] : ["main:", "        mov     eax, 3", "        ret"], from: bad ? [] : [0, 1, 1], messages: bad ? "<source>:1:1: error: unknown type name 'oops'" : "" };
+        return r.fulfill({ json: said });
+    });
+    await page.goto("/security/c/hello");
+    const bench = page.locator(".hx-bench");
+    await bench.getByRole("button", { name: "Edit", exact: true }).click();
+    const code = bench.getByRole("textbox", { name: /^C source/ });
+    await code.fill("oops\n".repeat(30));
+    await bench.getByRole("button", { name: "Compile both" }).click();
+    await expect(bench.getByRole("button", { name: "Does not compile" })).toBeDisabled();
+    await expect(bench.getByText("It does not compile").first()).toBeInViewport();
+    await code.fill("int main(void) { return 3; }\n" + "\n".repeat(30));
+    await bench.getByRole("button", { name: "Compile both" }).click();
+    await expect(bench.getByRole("button", { name: "Compiled", exact: true })).toBeDisabled();
+    await expect(bench.locator(".hx-lines").filter({ hasText: "mov" }).first()).toBeInViewport();
+});
+
+test("the map counts a track as its page does", async ({ page }) => {
+    await page.goto("/security/tracks/games");
+    const said = await page.getByText(/^\d+ of \d+ solved$/).first().textContent();
+    const [, done, all] = said!.match(/(\d+) of (\d+)/)!;
+    await page.goto("/security");
+    await expect(page.getByRole("link", { name: /Game hacking/ }).first()).toContainText(`${done}/${all}`);
 });

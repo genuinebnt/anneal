@@ -29,6 +29,7 @@ function Skills({ m }: { m: Model }) {
                     <button type="button" aria-pressed={!!now} onClick={() => go({ topic, now: true })}>Open to you now</button>
                 </div>
             </div>
+            <p className="hx-skk"><i /> is a must-learn. Solve them all and the skill is learned; the rest is practice. <b>L3</b> is the level a skill starts at.</p>
             <div style={{ marginTop: 26 }}>
                 {topics.map(({ i, all, list }) => {
                     const real = all.filter((k) => k.kind !== "list");
@@ -57,7 +58,7 @@ function Row({ m, k }: { m: Model; k: Skill }) {
                 <span>{k.kind === "list" ? "A collection, in its own order" : `Learn to ${k.goal}`}</span>
                 {first.length > 0 && !full && <small>After <SkillLinks m={m} ids={first} /></small>}
             </div>
-            <span className="mu" aria-label={k.kind === "list" ? undefined : `${done(m, must)} of ${must.length} must-learns done`}>{full ? <em><TickMark />Learned</em> : k.kind !== "list" && must.map((s) => <i key={s.id} className={m.solved.has(s.id) ? "on" : undefined} />)}</span>
+            <span className="mu" role={k.kind === "list" ? undefined : "img"} aria-label={k.kind === "list" ? undefined : `${done(m, must)} of ${must.length} must-learns done`}>{full ? <em><TickMark />Learned</em> : k.kind !== "list" && must.map((s) => <i key={s.id} className={m.solved.has(s.id) ? "on" : undefined} />)}</span>
             <small className="ct">{done(m, k.once)}/{k.once.length}</small>
         </li>
     );

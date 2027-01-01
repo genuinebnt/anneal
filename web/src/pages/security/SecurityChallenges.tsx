@@ -6,7 +6,7 @@ import { toast } from "../../components/toasts";
 import { Page, StepRow, Waiting } from "../../security/bits";
 import { useSecurity } from "../../security/data";
 import { Chevron, Small } from "../../security/icons";
-import { DIFFICULTY, FROM, PLATFORM, PRIORITY, count, find, meant, readSearch, tone, within, type Filters, type From, type Model } from "../../security/model";
+import { DIFFICULTY, FROM, PLATFORM, PRIORITY, count, find, free, meant, readSearch, tone, within, type Filters, type From, type Model } from "../../security/model";
 import { TrailContext, useFollow } from "../../security/trail";
 import { Topics } from "./shared";
 
@@ -65,7 +65,7 @@ function List({ m }: { m: Model }) {
     const any = () => {
         const open = found.filter((s) => !m.solved.has(s.id));
         // a difficulty that was asked for is kept to
-        const from = !open.length ? found : f.diff ? open : within(m, open);
+        const from = !open.length ? found : f.diff ? free(m, open) : within(m, open);
         if (!open.length) toast("in", "You have solved all of these", "So here is one to do again.");
         const s = from[Math.floor(Math.random() * from.length)]!;
         follow(s.id);

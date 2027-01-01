@@ -230,8 +230,8 @@
     .hx-info h2{margin:0 0 8px;font-size:15px;letter-spacing:-.005em}
     .hx-info dl{margin:0;display:grid}.hx-info dl div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--line2);font-size:14px;line-height:1.4}.hx-info dt{color:var(--dim);white-space:nowrap}.hx-info dd{margin:0;text-align:right;font-weight:600}
     .hx-pips{display:inline-flex;gap:3px;margin-left:8px}.hx-pips i{width:6px;height:10px;border-radius:2px;background:var(--line)}.hx-pips i.on{background:var(--t)}
-    .hx-info textarea{display:block;width:100%;min-height:120px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--fg);font:400 16px/1.5 var(--sans);resize:vertical}.hx-info textarea:focus-visible{outline-offset:-2px}.hx-info textarea::placeholder{color:var(--dim)}
-    .hx-info .hx-note{display:grid;gap:8px}.hx-note>small{min-height:20px;line-height:20px}.hx-note label{font-size:15px;font-weight:600}.hx-note>span{display:flex;flex-wrap:wrap;gap:0 12px;justify-content:space-between;align-items:baseline}.hx-note small{font:500 13px var(--sans);color:var(--grn)}.hx-note small:has(button){color:var(--warn)}.hx-note small .hx-lk{min-height:0;font-size:13px}
+    .hx-note textarea{display:block;width:100%;min-height:120px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--fg);font:400 16px/1.5 var(--sans);resize:vertical}.hx-note textarea:focus-visible{outline-offset:-2px}.hx-note textarea::placeholder{color:var(--dim)}
+    .hx-note{display:grid;gap:8px}.hx-note>small{min-height:20px;line-height:20px}.hx-note label{font-size:15px;font-weight:600}.hx-note>span{display:flex;flex-wrap:wrap;gap:0 12px;justify-content:space-between;align-items:baseline}.hx-note small{font:500 13px var(--sans);color:var(--grn)}.hx-note small:has(button){color:var(--warn)}.hx-note small .hx-lk{min-height:0;font-size:13px}
     .hx-st.mn{grid-template-columns:34px minmax(0,1fr);min-height:44px}.hx-st.mn>.hx-b{width:34px;height:28px;font-size:13px}.hx-st.mn a::after{inset:0}.hx-st.mn strong{font-size:14px;font-weight:500}
     .hx-toc{list-style:none;margin:0;padding:0;border-left:1px solid var(--line2)}.hx-toc button{display:block;width:100%;min-height:34px;margin-left:-1px;padding:6px 0 6px 14px;border-left:2px solid transparent;text-align:left;font:500 14px/1.4 var(--sans);color:var(--dim);transition:color var(--m2) var(--out)}.hx-toc .on{border-color:var(--sc);color:var(--fg)}
     @media (hover:hover){.hx-toc button:hover{color:var(--fg)}}
@@ -321,13 +321,13 @@
     .hx-nms{list-style:none;margin:0;padding:0;font-size:14.5px}.hx-nms li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;align-items:center;min-height:32px}.hx-nms li i{width:12px;height:12px;margin-left:2px;border:1.5px solid var(--line);border-radius:4px}.hx-nms svg{width:16px}.hx-skr .mu svg{width:14px;height:14px}.hx-ks .hx-go+.hx-tkf{margin-top:14px}.hx-tags>.tw:not(:has(~.tp)){grid-column:1/3}.hx-nms .ok svg{color:var(--grn)}
     .hx-wri>div{padding:0 16px 14px;font-size:15px;line-height:1.55;color:var(--mut)}.hx-wri p{margin:0;padding:0}.hx-wri .hx-read{margin-top:4px}.hx-read small{margin-left:6px;font-size:13px;color:var(--dim)}.hx-sks1 p{margin:0 0 8px;font-size:14.5px;line-height:1.5}.hx-sks1 .al{margin:10px 0 0;font-size:14px;color:var(--dim)}
     .hx-rel .hx-steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));column-gap:24px}.hx-pg.one>.hx-tx>.hx-rel{max-width:none}
-    .hx-pg>.hx-tx>:is(.hx-alt,.hx-goal,.hx-hint){max-width:none}.hx-tx>:is(.hx-alt,.hx-goal,.hx-hint)>*{max-width:76ch}.hx-tx>.hx-hint>summary{max-width:none}
+
     .cmp .ccp{min-height:36px;padding:0 14px;margin:0 6px 0 4px;font-size:13.5px}.csay{margin:0;padding:10px 14px;border-top:1px solid var(--line2);background:var(--panel);font-size:13.5px;line-height:1.5;color:var(--mut)}.csay [role=alert]{color:var(--bad)}@media (max-width:720px){.csay{padding-inline:16px}.csay .key{display:none}.cmp .ccp{min-height:44px;margin:2px 0 2px 4px}}.csay kbd{padding:1px 6px;border:1px solid var(--line);border-radius:5px;font:500 12px var(--mono)}.csay b{color:var(--fg)}.csay .cer{max-height:200px;overflow:auto;margin:8px 0 4px;padding:10px 12px;border-radius:8px;background:var(--inset);font:400 13px/1.5 var(--code);white-space:pre-wrap;color:var(--bad)}
     @supports (animation-timeline:scroll()){@media (min-width:981px){.hx-info{animation:sxmore linear;animation-timeline:scroll(self block)}}}
     @media (max-width:1180px){.hx-map{grid-template-columns:minmax(0,1fr) 320px;gap:28px}.hx-ln{grid-template-columns:minmax(0,1fr) 178px}.hx-ln>i{display:none}.hx-two{gap:32px;grid-template-columns:minmax(0,1fr) 260px}.hx-pg{gap:36px;grid-template-columns:minmax(0,1fr) 260px}}
-    @container (max-width:1280px){.hx-cmpg{grid-template-columns:1fr 1fr}.csrc{grid-column:1/-1;border-bottom:1px solid var(--line2)}.hx-cmpg>#p0{border-left:0}.cmp[data-n="3"] .hx-cmpg{grid-template-columns:repeat(3,minmax(0,1fr))}}
-    @container (max-width:1000px){.cmp[data-n="3"] .hx-cmpg{grid-template-columns:minmax(0,1fr)}.cmp[data-n="3"] .ctab{display:flex;margin:12px 20px 4px}.cmp[data-n="3"] .ctab button{flex:1}.cmp[data-n="3"][data-tab="0"] .cpane:not(#p0),.cmp[data-n="3"][data-tab="1"] .cpane:not(#p1),.cmp[data-n="3"][data-tab="2"] .cpane:not(#p2){display:none}.cmp[data-n="3"] .hx-cmpg>.cpane{border-left:0}}
-    @container (min-width:1281px){.cmp[data-n="3"] .hx-cmpg{grid-template-columns:repeat(3,minmax(0,1fr))}.cmp[data-n="3"] .csrc{grid-column:1/-1;border-bottom:1px solid var(--line2)}.cmp[data-n="3"] .hx-cmpg>#p0{border-left:0}}
+    @container (max-width:999px){.hx-cmpg{grid-template-columns:1fr 1fr}.csrc{grid-column:1/-1;border-bottom:1px solid var(--line2)}.hx-cmpg>#p0{border-left:0}.cmp[data-n="3"] .hx-cmpg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @container (max-width:999px){.cmp[data-n="3"] .hx-cmpg{grid-template-columns:minmax(0,1fr)}.cmp[data-n="3"] .ctab{display:flex;margin:12px 20px 4px}.cmp[data-n="3"] .ctab button{flex:1}.cmp[data-n="3"][data-tab="0"] .cpane:not(#p0),.cmp[data-n="3"][data-tab="1"] .cpane:not(#p1),.cmp[data-n="3"][data-tab="2"] .cpane:not(#p2){display:none}.cmp[data-n="3"] .hx-cmpg>.cpane{border-left:0}}
+    @container (min-width:1000px){.hx-cmpg{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr)}.cmp[data-n="3"] #cs :is(.hx-lines,.ced){max-height:280px}.cmp[data-n="3"] .hx-cmpg{grid-template-columns:repeat(3,minmax(0,1fr))}.cmp[data-n="3"] .csrc{grid-column:1/-1;border-bottom:1px solid var(--line2)}.cmp[data-n="3"] .hx-cmpg>#p0{border-left:0}}
     @media (max-width:980px){.hx-map,.hx-pg,.hx-two{grid-template-columns:minmax(0,1fr)}.hx-insp,.hx-fx{display:none}.hx-sum,.hx-otp{display:block}.hx-info nav{display:none}.hx-pg.one>*{grid-column:1!important;grid-row:auto!important}.hx-pg.one>.hx-info{margin-top:32px}.hx-info,.hx-rail{position:static;max-height:none}.hx-rail{order:-1}.hx-rail:not(.hx-ks) section:nth-child(2){display:none}
       .hx-fam>div{grid-template-columns:180px minmax(0,1fr)}.hx-stage{grid-template-columns:200px minmax(0,1fr);gap:10px 28px}
       .hx-sheet *{min-width:0}.hx-sheet{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;position:fixed;left:10px;right:10px;bottom:calc(var(--dock-h,0px) + 10px);z-index:20;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:0 14px 40px -12px var(--shadow);transform:translateY(16px);opacity:0;visibility:hidden;transition:transform var(--m2) var(--in),opacity var(--m2) var(--in),visibility 0s var(--m2)}
@@ -382,6 +382,14 @@
     /* on a narrow page what comes after a skill is read after its exercises */
     @media (max-width:980px){.hx-ks{display:contents}.hx-ks>section{order:-1}.hx-ks>.aft{order:1}}
     @media (max-width:720px){.hx-nx strong{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}}
+    /* two widths on a page: what is read, and the benches */
+    .hx-pg>article>*,.hx-body>*,.hx-body>:not(.hx-pre),.hx-body>.tw,.hx-body .hx-hint,.hx-pg>article>.hx-pre,.hx-body>.hx-pre{max-width:var(--read)}.hx-pg>article>.hx-pre,.hx-body>.hx-pre{width:auto;min-width:0}.hx-pg{--read:768px}
+    .hx-pg>article>.hx-bench,.hx-body>.hx-bench,.hx-pg>article>.hx-body,.hx-pg>article>.hx-hd,.hx-pg>article>.hx-pager,.hx-pg>article>.hx-rel{max-width:none}
+    .hx-key2 .hx-b{flex:none}@media (max-width:380px){.hx-seg.top{flex-wrap:wrap}}
+    .hx-js em{grid-column:1}.hx-js b{flex-wrap:wrap}
+    .hx-skk{margin:14px 0 0;font-size:14px;line-height:1.5;color:var(--dim)}.hx-skk i{display:inline-block;width:12px;height:12px;border-radius:3.5px;background:var(--mut);vertical-align:-1px}.hx-skk b{font:600 13.5px var(--mono);color:var(--mut)}
+    @media (max-width:720px),(pointer:coarse){.hx-lines,.hx-bench .hx-code{line-height:24px}}
+    .hx-tx>.hx-note{margin-top:30px}
 
     /* only here, not in the mockup: what React draws anew fades in, and what a live compiler says */
     .hx-drop{animation:hxdrop .2s cubic-bezier(.16,1,.3,1)}.hx-insp [aria-live],.hx-fade{display:grid;gap:inherit}.hx-fade{animation:hxfade .15s cubic-bezier(.16,1,.3,1)}
@@ -400,7 +408,7 @@
 @keyframes hxdrop{from{opacity:0;transform:translateY(-6px)}}
 @keyframes hxfade{from{opacity:0;transform:translateY(4px)}}
 /* the byte that was just solved, in the message that says so */
-.hx-lit{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:7px;background:var(--t);color:var(--bg);font:700 14px var(--mono);font-style:normal}
+.hx-lit{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:7px;background:var(--t);color:var(--bg);font:700 14px var(--mono);font-style:normal;text-transform:uppercase}
 /* while the phone's sheet is open, what is said stands at the top, clear of its buttons */
 @media (max-width:980px){body:has(.hx-sheet.on) .k-root .k-tstack{top:calc(var(--hdr-h,56px) + 10px);bottom:auto}}
 /* six tabs fit a phone */

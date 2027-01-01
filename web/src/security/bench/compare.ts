@@ -201,7 +201,7 @@ export function why(p: readonly Build[], lists: readonly (Listing | undefined)[]
     const only = f.length === 1 ? f[0] : undefined;
     if (only === "g") {
         const more = p[0]!.g ? a.length - c.length : c.length - a.length;
-        return more > 0 ? `The canary adds ${more} instructions. They put a secret value on the stack, then compare it before returning.` : "This function has no array on its stack, so the compiler adds no check.";
+        return more > 0 ? `The canary adds ${more} instruction${more === 1 ? "" : "s"}. The program puts a secret value on the stack, then compares it before returning.` : "This function has no array on its stack, so the compiler adds no check.";
     }
     if (only === "l") {
         const m = a.filter(touchesMemory).length;
@@ -210,7 +210,7 @@ export function why(p: readonly Build[], lists: readonly (Listing | undefined)[]
         const lo = Math.min(m, n);
         if (m === n) return `Both builds touch memory in ${m} instruction${m === 1 ? "" : "s"}.`;
         const less = m < n ? 0 : 1;
-        return `${capital(say(p, 1 - less))}, ${hi} instructions touch memory. ${capital(say(p, less))}, ${lo || "none"} do${lo === 1 ? "es" : ""}.${lo * 2 <= hi ? " The values moved into registers." : ""}`;
+        return `${capital(say(p, 1 - less))}, ${hi === 1 ? "one instruction touches" : `${hi} instructions touch`} memory. ${capital(say(p, less))}, ${lo || "none"} do${lo === 1 ? "es" : ""}.${lo * 2 <= hi ? " The values moved into registers." : ""}`;
     }
     const out: string[] = [];
     /** What a side is called in a sentence: by the first thing it does not share. */

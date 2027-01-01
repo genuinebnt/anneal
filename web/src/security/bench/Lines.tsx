@@ -23,7 +23,8 @@ export interface Follow {
     from: string;
 }
 
-const ROW = 21;
+/** How tall a line is drawn: taller where a finger picks it. */
+const rowOf = (b: HTMLElement) => parseFloat(getComputedStyle(b).lineHeight) || 21;
 
 export function Lines({ name, label, rows, hue, follow, marks = false, onPin, onHover, under }: {
     name: string;
@@ -54,7 +55,7 @@ export function Lines({ name, label, rows, hue, follow, marks = false, onPin, on
             right: b.scrollWidth - b.scrollLeft - b.clientWidth > 4,
             below: b.scrollHeight - b.scrollTop - b.clientHeight > 12,
             up: t.filter((y) => y < b.scrollTop - 4).length,
-            down: t.filter((y) => y + ROW > b.scrollTop + b.clientHeight + 4).length,
+            down: t.filter((y) => y + rowOf(b) > b.scrollTop + b.clientHeight + 4).length,
         };
         setEdge((e) => (Object.entries(next).every(([k, v]) => e[k as keyof typeof e] === v) ? e : next));
     };
@@ -71,9 +72,9 @@ export function Lines({ name, label, rows, hue, follow, marks = false, onPin, on
         const t = tops();
         if (!lit || from === name || !t.length || b.scrollHeight <= b.clientHeight + 2) return;
         const h = b.clientHeight;
-        const seen = (y: number) => t.filter((x) => x >= y && x + ROW <= y + h - 24).length;
+        const seen = (y: number) => t.filter((x) => x >= y && x + rowOf(b) <= y + h - 24).length;
         const first = t[0]!;
-        const end = t.at(-1)! + ROW;
+        const end = t.at(-1)! + rowOf(b);
         const top = end - first < h - 50 ? first - (h - end + first) / 2 : t.reduce((a, x) => (seen(x - 24) > seen(a) ? x - 24 : a), first - 24);
         if (seen(b.scrollTop) < seen(Math.max(0, Math.min(top, b.scrollHeight - h))) || !seen(b.scrollTop)) b.scrollTo({ top, behavior: calm() ? "instant" : "smooth" });
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -106,7 +107,7 @@ export function Lines({ name, label, rows, hue, follow, marks = false, onPin, on
     const jump = (up: boolean) => {
         const b = box.current!;
         const t = tops();
-        b.scrollTo({ top: up ? t.filter((y) => y < b.scrollTop - 4).at(-1)! - b.clientHeight / 2 : t.find((y) => y + ROW > b.scrollTop + b.clientHeight + 4)! - 30, behavior: calm() ? "instant" : "smooth" });
+        b.scrollTo({ top: up ? t.filter((y) => y < b.scrollTop - 4).at(-1)! - b.clientHeight / 2 : t.find((y) => y + rowOf(b) > b.scrollTop + b.clientHeight + 4)! - 30, behavior: calm() ? "instant" : "smooth" });
     };
     return (
         <>

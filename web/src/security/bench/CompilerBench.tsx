@@ -8,6 +8,7 @@ import { asmLine, codeLines, esc, explorerLink, operands } from "../code";
 import { Txt } from "../html";
 import { Chevron, Out } from "../icons";
 import { calm } from "../morph";
+import { useNarrow } from "../narrow";
 import { Lines, type Follow, type Row } from "./Lines";
 import { ARCH, CC, OPT, OS, PAIRS, align, archs, became, buildCommand, change, compilerOf, decompiled, differs, flagsOf, full, hues, instructions, isInstruction, parts, recorded, letterOf, same, say, short, side, systems, why, type Aligned, type Arch, type Build, type Cc, type Listing, type Opt, type Os, type Pair, type Recorded } from "./compare";
 
@@ -85,17 +86,6 @@ function useLive(source: string, x: Build, data: SecBench) {
     });
 }
 
-function usePhone() {
-    const [is, set] = useState(() => matchMedia("(max-width:720px)").matches);
-    useEffect(() => {
-        const q = matchMedia("(max-width:720px)");
-        const on = () => set(q.matches);
-        q.addEventListener("change", on);
-        return () => q.removeEventListener("change", on);
-    }, []);
-    return is;
-}
-
 /** An instruction with the operands that differ underlined, and the letter a byte is compared with beside it. */
 function instruction(t: string, d: "only" | boolean[] | undefined, open: boolean): string {
     const letter = open ? letterOf(t) : null;
@@ -112,7 +102,7 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
     const [edit, setEdit] = useState(false);
     const [pin, setPin] = useState({ line: 0, from: "" });
     const [hover, setHover] = useState({ line: 0, from: "" });
-    const phone = usePhone();
+    const phone = useNarrow(720);
     const text = useRef<HTMLTextAreaElement>(null);
     const editButton = useRef<HTMLButtonElement>(null);
     const row = useRef<HTMLDivElement>(null);
@@ -206,14 +196,28 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
         if (!busy) waiting.forEach((i) => void live[i]!.refetch());
     };
     const bench = useRef<HTMLDivElement>(null);
-    // the button is gone once there is something to read: the keyboard goes on from there
+    /** On a phone the answer comes below the fold: it is brought between the header and the dock. */
+    const come = () => {
+        const said = bench.current?.querySelector<HTMLElement>(".csay:is([role=status],:has([role=alert]))");
+        const e = said ?? bench.current?.querySelector<HTMLElement>(".hx-cd");
+        if (!e) return;
+        const css = getComputedStyle(document.documentElement);
+        const top = (parseFloat(css.getPropertyValue("--hdr-h")) || 0) + 12;
+        const low = innerHeight - (parseFloat(css.getPropertyValue("--dock-h")) || 0) - 20;
+        const r = e.getBoundingClientRect();
+        // a complaint stays with the code above it, a listing starts the screen
+        const by = said ? Math.min(Math.max(0, r.bottom - low), r.top - top) : r.top - top;
+        scrollBy({ top: by, behavior: calm() ? "instant" : "smooth" });
+    };
+    // the button has nothing left to do once there is something to read: the keyboard goes on from there
     useEffect(() => {
         if (pressed.current === null || busy) return;
         const at = pressed.current;
         pressed.current = null;
+        if (at < 0 && phone) come();
         if (document.activeElement && document.activeElement !== document.body) return;
         const find = (q: string) => bench.current?.querySelector<HTMLElement>(q);
-        (find(at < 0 ? ".ccp" : `#p${at} .cno .hx-btn`) ?? (at < 0 ? text.current : null) ?? find(`#p${at < 0 ? s.tab : at} .cvw [aria-pressed=true]`))?.focus({ preventScroll: true });
+        (find(at < 0 ? ".ccp:not(:disabled)" : `#p${at} .cno .hx-btn`) ?? (at < 0 ? text.current : null) ?? find(`#p${at < 0 ? s.tab : at} .cvw [aria-pressed=true]`))?.focus({ preventScroll: true });
     }, [busy, waiting.length]); // eslint-disable-line react-hooks/exhaustive-deps
     // more than one side to compile: one button for them all, over the code
     const central = data.live && waiting.length > 1;
@@ -222,6 +226,8 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
     // the same complaint from every side is said once, under the code
     const bad = sides.map((i) => (lists[i] || !live[i]!.data || live[i]!.data!.ok ? null : live[i]!.data!.messages.trim()));
     const complaint = bad.every((t) => t !== null && t === bad[0]) ? bad[0] || "The compiler gave no reason." : undefined;
+    /** What the button over the code says: what it does, or how that went until the code changes again. */
+    const send = central ? (busy ? "Compiling…" : name) : edit && s.mine && data.live && !waiting.length ? (bad.some((t) => t !== null) ? "Does not compile" : "Compiled") : null;
 
     return (
         <div className="hx-bench cmp" role="group" aria-label={setup.title} data-tab={s.tab} data-n={p.length} ref={bench} onPointerLeave={() => setHover({ line: 0, from: "" })} onKeyDown={(e) => e.key === "Escape" && pin.line > 0 && (e.stopPropagation(), unpin())}>
@@ -260,10 +266,10 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
                         <div className="bar">
                             <b>C</b>
                             <span>
+                                {send && <button type="button" className="hx-btn ccp" disabled={busy || !central} onClick={() => compile(-1)}>{send}</button>}
                                 {setup.covered && !edit && lists.some(Boolean) && <button type="button" className="hx-copy" onClick={() => (unpin(), set({ covered: !s.covered, seen: [] }))}>{s.covered ? "Show all" : "Cover again"}</button>}
                                 <Copy text={code} />
                                 <button type="button" className="hx-copy" ref={editButton} onClick={startEdit}>{edit ? "Done" : "Edit"}</button>
-                                {central && <button type="button" className="hx-btn ccp" disabled={busy} onClick={() => compile(-1)}>{busy ? "Compiling…" : name}</button>}
                             </span>
                         </div>
                         <div id="cs">
@@ -337,7 +343,7 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
                                     )}
                                 </div>
                                 <p className="cft">
-                                    {s.views[i] === "dec" ? dec && `Decompiled by ${r.dec.by}. ` : list && `${instructions(list)} instructions. `}
+                                    {s.views[i] === "dec" ? dec && `Decompiled by ${r.dec.by}. ` : list && `${instructions(list)} ${count(instructions(list))}. `}
                                     {(s.views[i] === "dec" ? dec : kept[i]) && `Recorded with ${CC[x.c]} ${r.ver[x.c]}${x.o === "macos" ? ", using Clang's macOS target" : ""}.`}
                                     {s.views[i] === "asm" && !kept[i] && list && `Compiled live with ${compilerOf(all, x)?.name}.`}
                                 </p>
@@ -483,7 +489,7 @@ function Tell({ s, r, pin, lists, aligned, lines }: { s: State; r: Recorded; pin
         }
     } else if (s.covered) {
         const seen = lines.filter((l) => s.seen.includes(l)).length;
-        head = seen ? `You checked ${seen} of ${lines.length} lines.` : `${lines.length} lines became instructions. Which ones go together?`;
+        head = seen ? `You checked ${seen} of ${lines.length} line${lines.length === 1 ? "" : "s"}.` : lines.length === 1 ? "One line became instructions. Press one to see which." : `${lines.length} lines became instructions. Which ones go together?`;
     } else if (p.length === 2 && same(p[0]!, p[1]!)) head = "Both sides are the same build. Change one of them.";
     else {
         const marked = aligned?.near && (aligned.changed > 0 || aligned.only[0] > 0 || aligned.only[1] > 0);
