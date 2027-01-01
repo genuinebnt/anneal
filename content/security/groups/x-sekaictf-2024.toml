@@ -238,6 +238,7 @@ tags = ["falcon", "small dimension", "ntru lattice", "signature forgery"]
 also = ["cr-lattice", "cr-sign"]
 needs = ["chk-lattice-starter"]
 related = ["chk-falcon", "chk-lattice-attacks"]
+local = true
 reads = [["Falcon: the signature scheme, its site and specification", "https://falcon-sign.info/"]]
 writeups = [["Organisers' solution", "https://github.com/project-sekai-ctf/sekaictf-2024/tree/main/crypto/hayabusa/solution"]]
 
@@ -261,6 +262,7 @@ tags = ["csidh", "isogeny", "smooth torsion", "weil pairing", "chosen prime"]
 also = ["cr-ecc", "cr-dlog"]
 needs = ["chk-isogeny-starter", "xuiuctf-2023-crack-the-safe"]
 related = ["chk-road-to-csidh", "xdicectf-2024-pee-side"]
+local = true
 reads = [["Mathematics of Isogeny Based Cryptography (Luca De Feo)", "https://ar5iv.arxiv.org/html/1711.04062"]]
 writeups = [["Organisers' solution", "https://github.com/project-sekai-ctf/sekaictf-2024/tree/main/crypto/master-spark/solution"]]
 
@@ -283,6 +285,7 @@ language = "Python"
 tags = ["permutation powers", "predictable seed", "key exchange", "mixed radix"]
 also = ["misc-program"]
 related = ["xgoogle-ctf-2017-rubik"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/project-sekai-ctf/sekaictf-2024/tree/main/crypto/some-trick/solution"]]
 
 [[steps]]
@@ -327,6 +330,7 @@ tags = ["oblivious transfer", "polynomial gcd", "hidden factor", "huge exponent"
 also = ["cr-proto"]
 needs = ["xdicectf-2025-winxy-pistol"]
 related = ["xdicectf-2021-plagiarism"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/project-sekai-ctf/sekaictf-2024/blob/main/crypto/squares-vs-cubes/solution/writeup_squares_vs_cubes.ipynb"]]
 
 [[steps]]
@@ -371,6 +375,7 @@ tags = ["starlette", "procfs", "race condition", "file descriptor", "symlink"]
 also = ["web-logic"]
 needs = ["xutctf-2024-range"]
 related = ["ps-race-conditions", "rmx-elf-x86-race-condition", "xcsaw-quals-2024-nix-philosophies", "xgoogle-ctf-2018-beginners-poetry", "xla-ctf-2026-blogler"]
+local = true
 reads = [["proc_pid_environ(5), Linux manual page", "https://www.man7.org/linux/man-pages/man5/proc_pid_environ.5.html"]]
 writeups = [["Organisers' solution", "https://github.com/project-sekai-ctf/sekaictf-2024/tree/main/web/funny-lfr/solution"]]
 
@@ -393,6 +398,7 @@ language = "JavaScript"
 tags = ["parsing differential", "iso 2022 jp", "csp"]
 also = ["lang-js"]
 related = ["xuiuctf-2022-modernism", "xdownunderctf-2025-mutant"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/project-sekai-ctf/sekaictf-2024/tree/main/web/htmlsandbox/solution"], ["Encoding differentials: why charset matters, Sonar", "https://www.sonarsource.com/blog/encoding-differentials-why-charset-matters/"]]
 
 [[steps]]
@@ -415,6 +421,7 @@ tags = ["dynamic linq", "dotnet reflection", "expression injection", "blind extr
 also = ["lang-dotnet", "web-sql"]
 needs = ["xcsaw-quals-2023-cookie-injection"]
 related = ["dotnet1", "xcsaw-quals-2023-cookie-injection", "xsekaictf-2025-hqli-me"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/project-sekai-ctf/sekaictf-2024/tree/main/web/intruder/solution"], ["Dynamic Linq injection, CVE-2023-32571, NCC Group", "https://www.nccgroup.com/research/dynamic-linq-injection-remote-code-execution-vulnerability-cve-2023-32571/"]]
 
 [[steps]]
@@ -437,6 +444,7 @@ tags = ["uri parsing", "deserialization", "jndi", "groovy"]
 also = ["lang-jvm"]
 needs = ["xgoogle-ctf-2022-log4j"]
 related = ["xgoogle-ctf-2025-inspector-gadget", "xgoogle-ctf-2024-sappy", "xgoogle-ctf-2022-log4j"]
+local = true
 reads = [["Exploiting JNDI Injections in Java, Veracode", "https://www.veracode.com/blog/research/exploiting-jndi-injections-java"], ["A Journey from JNDI/LDAP Manipulation to RCE (paper), Black Hat 2016", "https://www.blackhat.com/docs/us-16/materials/us-16-Munoz-A-Journey-From-JNDI-LDAP-Manipulation-To-RCE-wp.pdf"]]
 writeups = [["Organisers' solution", "https://github.com/project-sekai-ctf/sekaictf-2024/tree/main/web/lookup/solution"]]
 
@@ -460,6 +468,7 @@ tags = ["wordpress plugin", "php deserialization", "php filter chain", "nonce th
 also = ["web-xss", "web-rce"]
 needs = ["ps-insecure-deserialization"]
 related = ["xsekaictf-2025-fancy-web", "xhitcon-ctf-2025-wp-admin", "xgoogle-ctf-2023-vegsoda", "xhitcon-ctf-2023-login-system"]
+local = true
 reads = [["Nonces, WordPress developer docs", "https://developer.wordpress.org/apis/security/nonces/"], ["PHP Object Injection, Patchstack Academy", "https://patchstack.com/academy/wordpress/vulnerabilities/php-object-injection/"]]
 writeups = [["Organisers' solution", "https://github.com/project-sekai-ctf/sekaictf-2024/tree/main/web/ndwpp/solution"]]
 
@@ -481,6 +490,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "Python"
 tags = ["tagless xss", "csp", "script src self"]
 related = ["xla-ctf-2023-california-state-police", "xdicectf-2021-babier-csp"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/project-sekai-ctf/sekaictf-2024/tree/main/web/tagless/solution"]]
 
 [[steps]]
@@ -546,4 +556,5 @@ language = "Python"
 tags = ["cpython internals", "heap grooming", "fake objects", "audit hook"]
 also = ["misc-jail", "pwn-heap"]
 related = ["xla-ctf-2026-literally-1984", "xdicectf-2024-diligent-auditor", "xdicectf-2024-irs"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/project-sekai-ctf/sekaictf-2024/tree/main/misc/miku-jail/solution"]]

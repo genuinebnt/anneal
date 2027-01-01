@@ -108,7 +108,7 @@ def language(v):
     return LANGUAGES.get(v) or (v[:1].upper() + v[1:] if v else None)
 
 
-def step(s, areas, shown):
+def step(s, areas, shown, contest=False):
     assert s["pri"] in PRI, s["id"]
     return {
         "id": s["id"], "title": s["title"], "new": clean(s["new"]), "topic": areas.index(s["area"]), "subtopic": s["subtopic"],
@@ -119,7 +119,7 @@ def step(s, areas, shown):
         "alternative": clean(s.get("alt")), "snippet": s.get("code"), "gap": clean(s.get("gap")), "rest": s.get("rest"),
         "language": language(s.get("lang")), "tags": [t.replace("-", " ") for t in s.get("tags") or []], "also": s.get("also"),
         "needs": [i for i in s.get("needs") or [] if i in shown], "related": [i for i in s.get("related") or [] if i in shown],
-        "repeats": s["dup"] if s.get("dup") in shown else None, "server": s.get("runs") == "remote", "reads": s.get("reads"), "writeups": s.get("sol"),
+        "repeats": s["dup"] if s.get("dup") in shown else None, "server": s.get("runs") == "remote", "local": contest and s["format"] == "Service" and s.get("runs") == "yes", "reads": s.get("reads"), "writeups": s.get("sol"),
         "lectures": [[str(n), t, v] for n, t, v in s.get("paar") or []],
     }
 
@@ -162,7 +162,7 @@ def main():
     for g in groups:
         number = int(g["num"]) if g["type"] == "level" else None
         head = {"id": g["id"], "kind": kind(g), "number": number, "name": g["name"].removeprefix("Library: "), "summary": clean(g["desc"]), "read": clean(g["read"]), "extra": clean(g["extra"]), "path": mix.get(number)}
-        write(ROOT / f"groups/{g['id']}.toml", table(head) + "".join("\n[[steps]]\n" + table(step(s, areas, shown)) for s in g["steps"] if s["id"] in shown))
+        write(ROOT / f"groups/{g['id']}.toml", table(head) + "".join("\n[[steps]]\n" + table(step(s, areas, shown, kind(g) == "contest")) for s in g["steps"] if s["id"] in shown))
     for k in skills:
         learn = [[t.removeprefix("Lesson: "), u.replace("#lesson-", "#")] for t, u in k["learn"]]
         write(ROOT / f"skills/{k['id']}.toml", table({"name": k["name"], "kind": k["kind"], "topic": areas.index(k["area"]), "level": k["level"], "goal": k["goal"], "intro": k["intro"], "needs": [n for n in k["needs"] if inside[n]], "learn": learn, "steps": inside[k["id"]]}))

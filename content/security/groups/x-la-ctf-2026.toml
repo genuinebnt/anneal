@@ -353,6 +353,7 @@ tags = ["race condition", "http2 single packet", "signature replay", "ntrusign"]
 also = ["web-http"]
 needs = ["ps-race-conditions"]
 related = ["k-sign", "xdicectf-2025-pyramid"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2026/crypto/misdirection/solve.py"]]
 
 [[steps]]
@@ -396,6 +397,7 @@ tags = ["garbled circuits", "free xor", "iv reuse", "and gate"]
 also = ["cr-block"]
 needs = ["k-modes"]
 related = ["xdicectf-2021-garbled"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2026/crypto/sisyphus/solve.py"]]
 
 [[steps]]
@@ -418,6 +420,7 @@ tags = ["digit restricted primes", "branch and prune", "factoring"]
 also = ["misc-program"]
 needs = ["chk-rsa-starter"]
 related = ["xla-ctf-2026-six-seven-again", "xsekaictf-2025-i-dream-of-genni"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2026/crypto/six-seven/solve.py"]]
 
 [[steps]]
@@ -439,6 +442,7 @@ language = "Python"
 tags = ["coppersmith", "known prime digits", "small roots"]
 needs = ["k-rsa"]
 related = ["xla-ctf-2026-six-seven", "xuiuctf-2022-bro-key-n"]
+local = true
 reads = [["Coppersmith's attack (Wikipedia)", "https://en.wikipedia.org/wiki/Coppersmith%27s_attack"], ["Attacking RSA via lattice reductions (David Wong)", "https://github.com/mimoo/RSA-and-LLL-attacks"]]
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2026/crypto/six-seven-again/solve.sage"]]
 
@@ -461,6 +465,7 @@ language = "C++"
 tags = ["zero knowledge", "oblivious transfer", "emp toolkit", "polynomial identity", "permutation proof"]
 needs = ["chk-sigma-protocols"]
 related = ["xdicectf-2025-nil-circ"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/tree/main/2026/crypto/slow-gold/solve"]]
 
 [[steps]]
@@ -483,6 +488,7 @@ tags = ["small primes", "factoring tools", "textbook rsa"]
 also = ["misc-start"]
 needs = ["chk-rsa-starter"]
 related = ["lockmaster", "xutctf-2024-baby-rsa", "chk-weak-primes-part-1", "xdicectf-2022-baby-rsa"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2026/crypto/smol-cat/solve.py"]]
 
 [[steps]]
@@ -549,6 +555,7 @@ tags = ["length extension", "save file forgery", "sha256", "repr eval", "ssh"]
 also = ["web-token"]
 needs = ["chk-length-extension"]
 related = ["xgoogle-ctf-2018-bookshelf", "chk-length-extension"]
+local = true
 reads = [["Hash Length Extension Attacks (SANS ISC)", "https://isc.sans.edu/diary/22792"]]
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2026/crypto/ttyspin/solve.sh"]]
 
@@ -571,6 +578,7 @@ language = "JavaScript"
 tags = ["fetchlater", "quota", "trusted types"]
 also = ["web-browser"]
 related = ["xla-ctf-2026-ad-note-revenge", "xdicectf-2025-nobin"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2026/web/ad-note/solve.html"]]
 
 [[steps]]
@@ -593,6 +601,7 @@ tags = ["frame counting", "fetchlater quota", "xs search", "sandbox iframe"]
 also = ["web-browser"]
 needs = ["xla-ctf-2026-ad-note"]
 related = ["xsekaictf-2025-notebook-viewer", "xla-ctf-2026-ad-note"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2026/web/ad-note-revenge/solve.html"]]
 
 [[steps]]
@@ -614,6 +623,7 @@ language = "Python"
 tags = ["status oracle", "redirect check", "prefix"]
 also = ["web-logic"]
 related = ["xcsaw-quals-2023-cookie-injection", "xla-ctf-2026-extend-note", "xgoogle-ctf-2017-anon2"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/tree/main/2026/web/append-note/solve"]]
 
 [[steps]]
@@ -635,6 +645,7 @@ language = "Python"
 tags = ["yaml alias", "path traversal", "check then modify", "flask"]
 also = ["web-logic"]
 related = ["xsekaictf-2024-funny-lfr", "xla-ctf-2024-flaglang", "xgoogle-ctf-2018-beginners-re-mngmnt-iface", "xgoogle-ctf-2018-drive"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2026/web/blogler/solve.py"]]
 
 [[steps]]
@@ -657,6 +668,7 @@ tags = ["sql values expansion", "cart", "price bypass"]
 also = ["web-sql"]
 needs = ["xla-ctf-2026-narnes-and-bobles"]
 related = ["xdicectf-2021-missing-flavortext", "xla-ctf-2026-narnes-and-bobles"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2026/web/bobles-and-narnes/solve.py"]]
 
 [[steps]]
@@ -678,6 +690,7 @@ language = "JavaScript"
 tags = ["express cookie parser", "signed cookies", "json cookie", "type confusion"]
 also = ["web-proto"]
 related = ["xdicectf-2021-missing-flavortext", "xla-ctf-2025-arclbroth", "chk-length-extension", "xgoogle-ctf-2020-pasteurize", "xdicectf-2023-jnotes"]
+local = true
 reads = [["cookie-parser, Express docs", "https://expressjs.com/en/resources/middleware/cookie-parser"]]
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2026/web/clawcha/solve.txt"]]
 
@@ -701,6 +714,7 @@ tags = ["status oracle", "redis", "rate limit"]
 also = ["web-logic"]
 needs = ["xla-ctf-2026-append-note"]
 related = ["ps-race-conditions", "xla-ctf-2026-append-note"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/tree/main/2026/web/extend-note/solve"]]
 
 [[steps]]
@@ -722,6 +736,7 @@ language = "Go"
 tags = ["parser differential", "argument injection", "man page", "json yaml xml"]
 also = ["net-proto"]
 related = ["xuiuctf-2025-shipping-bay", "xdicectf-2023-geminiblog", "xb01lers-ctf-2025-defense-in-depth", "xsekaictf-2023-scanner-service", "xgoogle-ctf-2024-onlyecho"]
+local = true
 reads = [["GTFOArgs", "https://gtfoargs.github.io/"]]
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2026/web/glotq/solve.py"], ["Unexpected security footguns in Go's parsers, Trail of Bits", "https://blog.trailofbits.com/2025/06/17/unexpected-security-footguns-in-gos-parsers/"]]
 
@@ -744,6 +759,7 @@ language = "JavaScript"
 tags = ["stored xss", "admin bot", "private listing"]
 also = ["web-access"]
 related = ["xla-ctf-2025-mavs-fan", "xla-ctf-2023-metaverse", "xla-ctf-2026-lactf-invoice-generator"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2026/web/job-board/solve.py"]]
 
 [[steps]]
@@ -765,6 +781,7 @@ language = "JavaScript"
 tags = ["html to pdf", "puppeteer", "iframe injection", "internal service"]
 also = ["web-xss"]
 related = ["xdownunderctf-2024-hah-got-em", "xla-ctf-2026-job-board", "lo-cscg-2021-screenshotter"]
+local = true
 reads = [["Exploiting PDF generators, Intigriti", "https://www.intigriti.com/researchers/blog/hacking-tools/exploiting-pdf-generators-a-complete-guide-to-finding-ssrf-vulnerabilities-in-pdf-generators"]]
 writeups = [["LA CTF 2026 web write-ups, by MSEC", "https://mtasecurity.github.io/MSEC/web/lactf"]]
 
@@ -807,6 +824,7 @@ language = "JavaScript"
 tags = ["bulk insert", "mass assignment", "bun sql", "price check"]
 also = ["web-sql"]
 related = ["ps-api-testing", "xla-ctf-2026-bobles-and-narnes"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2026/web/narnes-and-bobles/solve.py"]]
 
 [[steps]]
@@ -829,6 +847,7 @@ tags = ["aes gcm", "tag brute force", "bit flipping"]
 also = ["cr-block"]
 needs = ["xla-ctf-2023-zero-trust"]
 related = ["chk-authenticated-encryption", "xsekaictf-2024-sekai-licensing", "xdownunderctf-2024-decrypt-then-eval"]
+local = true
 reads = [["Authentication weaknesses in GCM (paper), Niels Ferguson", "https://csrc.nist.gov/CSRC/media/projects/Block-Cipher-Techniques/documents/BCM/comments/CWC-GCM/Ferguson2.pdf"]]
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2026/web/single-trust/solve.py"]]
 
@@ -852,6 +871,7 @@ tags = ["devtools", "form post", "awkward interface"]
 also = ["misc-start"]
 needs = ["w-setup"]
 related = ["xutctf-2024-cookie-clicker", "xla-ctf-2024-infinite-loop", "xla-ctf-2024-terms-and-conditions"]
+local = true
 writeups = [["LA CTF 2026 web write-ups, by MSEC", "https://mtasecurity.github.io/MSEC/web/lactf"]]
 
 [[steps]]
@@ -990,6 +1010,7 @@ tags = ["audit hook", "subinterpreter", "code golf", "monkey patching"]
 also = ["lang-python"]
 needs = ["xdicectf-2024-diligent-auditor"]
 related = ["xdicectf-2024-diligent-auditor", "xsekaictf-2024-miku-jail", "xdicectf-2024-irs"]
+local = true
 reads = [["Bypass Python sandboxes (HackTricks)", "https://book.hacktricks.xyz/generic-methodologies-and-resources/python/bypass-python-sandboxes"]]
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2026/misc/literally-1984/solve.txt"]]
 

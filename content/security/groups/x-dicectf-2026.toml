@@ -21,6 +21,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "Python"
 tags = ["slide attack", "spn", "small block size", "no key schedule"]
 related = ["xcsaw-quals-2024-diffusion-pop-quiz", "xgoogle-ctf-2024-idea"]
+local = true
 
 [[steps]]
 id = "xdicectf-2026-dot"
@@ -42,6 +43,7 @@ tags = ["snarg", "linear pcp", "verifier oracle", "designated verifier"]
 also = ["cr-ecc"]
 needs = ["xla-ctf-2024-prove-it"]
 related = ["xla-ctf-2024-prove-it"]
+local = true
 writeups = [["DiceCTF 2026, dot (themctf)", "https://themctf.com/writeups/dicectf-2026-dot"]]
 
 [[steps]]
@@ -85,6 +87,7 @@ language = "Solidity"
 tags = ["zero knowledge voting", "circom", "delegatecall", "proof reuse", "prediction market"]
 also = ["cr-proto"]
 related = ["xla-ctf-2024-prove-it", "xdicectf-2025-satisfied", "xb01lers-ctf-2025-cver1"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/dicegang/dicectf-quals-2026-challenges/blob/HEAD/crypto/the-2000s-american-housing-crisis/chall/script/solve.mjs"]]
 
 [[steps]]
@@ -169,6 +172,7 @@ tags = ["pickle memo", "parser differential", "taint tracking", "cpython source"
 also = ["lang-python"]
 needs = ["xsekaictf-2025-discrepancy"]
 related = ["xsekaictf-2025-discrepancy", "xsekaictf-2023-just-another-pickle-jail"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/dicegang/dicectf-quals-2026-challenges/blob/HEAD/misc/yaps/solve.py"]]
 
 [[steps]]
@@ -375,6 +379,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "JavaScript"
 tags = ["floating point precision", "coordinates", "game economy"]
 related = ["xla-ctf-2024-pogn"]
+local = true
 
 [[steps]]
 id = "xdicectf-2026-dicewallet"
@@ -395,6 +400,7 @@ language = "JavaScript"
 tags = ["browser extension", "ethereum", "wallet"]
 also = ["misc-chain"]
 related = ["xla-ctf-2023-breakup", "xuiuctf-2024-pwnypass", "xdicectf-2025-dicepass"]
+local = true
 reads = [["EIP-1193, Ethereum Provider JavaScript API", "https://eips.ethereum.org/EIPS/eip-1193"], ["WalletProbe (paper), arXiv", "https://arxiv.org/html/2504.11735v1"]]
 
 [[steps]]
@@ -417,6 +423,7 @@ tags = ["compression dictionary", "zstd", "response header injection", "svg", "c
 also = ["web-http", "web-leak"]
 needs = ["xdicectf-2026-mirror-temple"]
 related = ["xdicectf-2026-mirror-temple", "xuiuctf-2022-precisionism"]
+local = true
 
 [[steps]]
 id = "xdicectf-2026-mirror-temple"
@@ -437,3 +444,4 @@ language = "Kotlin"
 tags = ["cors proxy", "compression dictionary", "header injection"]
 also = ["web-leak", "web-http"]
 related = ["xdicectf-2026-mirror-temple-b-side"]
+local = true

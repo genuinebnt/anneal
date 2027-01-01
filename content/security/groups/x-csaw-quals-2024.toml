@@ -106,6 +106,7 @@ language = "Bash"
 tags = ["restricted shell", "bash builtins", "no binaries"]
 needs = ["otw-levels-0-to-6"]
 related = ["otw-levels-18-to-21", "xgoogle-ctf-2019-beginners-readme", "xuiuctf-2022-command-not-found", "xgoogle-ctf-2019-beginners-wafwaf"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/osirislab/CSAW-CTF-2024-Quals/blob/main/pwn/diving-into-null/solution.txt"]]
 
 [[steps]]
@@ -189,6 +190,7 @@ tags = ["aes", "shiftrows", "mixcolumns", "diffusion", "guided quiz"]
 also = ["cr-blockhard"]
 needs = ["chk-how-aes-works"]
 related = ["xcsaw-quals-2024-diffusion-pop-quiz"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/osirislab/CSAW-CTF-2024-Quals/blob/main/crypto/AES-Diffusion/solve.py"]]
 
 [[steps]]
@@ -210,6 +212,7 @@ language = "Python"
 tags = ["aes cbc", "padding oracle"]
 needs = ["k-modes"]
 related = ["chk-padding-attacks", "pals-set-3-block-and-stream-crypto"]
+local = true
 reads = [["Security Flaws Induced by CBC Padding (Vaudenay)", "https://iacr.org/archive/eurocrypt2002/23320530/cbc02_e02d.pdf"]]
 
 [[steps]]
@@ -231,6 +234,7 @@ language = "Python"
 tags = ["s box", "algebraic normal form", "diffusion", "guided quiz"]
 needs = ["chk-how-aes-works"]
 related = ["xcsaw-quals-2024-aes-diffusion", "lo-nintendo-nintendo-hireme", "xdicectf-2026-carry-the-flame", "chk-linear-cryptanalysis"]
+local = true
 reads = [["Algebraic Modeling of S-Boxes, chapter 35 (Bartosz Naskręcki)", "https://bnaskrecki.faculty.wmi.amu.edu.pl/crypto/book/part12_algebraic_cryptanalysis/ch35_algebraic_sboxes.html"], ["S-Boxes and Their Algebraic Representations (SageMath docs)", "https://doc-gitlab.sagemath.org/html/en/reference/cryptography/sage/crypto/sbox.html"]]
 writeups = [["Organisers' solution", "https://github.com/osirislab/CSAW-CTF-2024-Quals/blob/main/crypto/Diffusion-Pop-Quiz/solve.py"]]
 
@@ -313,6 +317,7 @@ language = "JavaScript"
 tags = ["needle", "multipart injection", "option injection", "file write"]
 also = ["web-proto", "web-ssrf"]
 related = ["xdicectf-2023-unfinished", "xuiuctf-2022-frame"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/osirislab/CSAW-CTF-2024-Quals/blob/main/web/charlies-angels/solve.py"]]
 
 [[steps]]
@@ -334,6 +339,7 @@ language = "Python"
 tags = ["xor cookie", "known plaintext", "bit flipping"]
 also = ["cr-random"]
 related = ["pals-set-2-block-crypto", "chk-one-time-pads-gone-wrong", "xdownunderctf-2024-decrypt-then-eval", "xla-ctf-2023-zero-trust"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/osirislab/CSAW-CTF-2024-Quals/blob/main/web/LogMeIn1/solve.txt"]]
 
 [[steps]]
@@ -355,6 +361,7 @@ language = "Python"
 tags = ["jwt algorithm confusion", "pyjwt", "ssti", "eddsa"]
 also = ["web-rce"]
 related = ["xdownunderctf-2024-i-am-confusion", "xb01lers-ctf-2024-pwnhub"]
+local = true
 
 [[steps]]
 id = "xcsaw-quals-2024-playing-on-the-backcourt"
@@ -375,6 +382,7 @@ language = "Python"
 tags = ["jsfuck", "eval injection", "flask"]
 also = ["lang-js"]
 related = ["xla-ctf-2024-jsfudge", "xgoogle-ctf-2018-gcalc", "xdownunderctf-2024-the-other-minimal-php"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/osirislab/CSAW-CTF-2024-Quals/blob/main/web/playing-on-the-backcourt/solution.py"]]
 
 [[steps]]

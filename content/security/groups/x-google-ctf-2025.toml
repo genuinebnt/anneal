@@ -275,6 +275,7 @@ tags = ["lwe", "known error size", "graph path", "prefix oracle"]
 also = ["misc-program"]
 needs = ["chk-learning-with-errors-part-1"]
 related = ["xhitcon-ctf-2025-babylwe", "chk-learning-with-errors-part-1"]
+local = true
 reads = [["The Learning with Errors Problem (Oded Regev)", "https://cims.nyu.edu/~regev/papers/lwesurvey.pdf"]]
 writeups = [["Organisers' solution", "https://github.com/google/google-ctf/blob/main/2025/quals/crypto-filtermaze/challenge/solution.py"]]
 
@@ -298,6 +299,7 @@ tags = ["merkle proof", "bcrypt truncation", "ecdsa key recovery", "balance forg
 also = ["cr-proto"]
 needs = ["chk-key-derivation"]
 related = ["chk-hash-based-signatures", "xsekaictf-2025-stray-cat"]
+local = true
 
 [[steps]]
 id = "xgoogle-ctf-2025-numerology"
@@ -340,6 +342,7 @@ tags = ["khufu khafre", "merkle patent", "differential cryptanalysis", "unicode 
 also = ["lang-python"]
 needs = ["xsekaictf-2023-randsubware"]
 related = ["xsekaictf-2023-randsubware"]
+local = true
 
 [[steps]]
 id = "xgoogle-ctf-2025-underhanded"
@@ -360,6 +363,7 @@ language = "Python"
 tags = ["aes implementation", "source review", "index bug", "input length"]
 needs = ["k-aes"]
 related = ["xsekaictf-2024-x64-extension", "xgoogle-ctf-2024-encrypted-runner", "xgoogle-ctf-2025-hwsim"]
+local = true
 writeups = [["Google CTF 2025, Underhanded (exploiitm)", "https://exploiitm.github.io/blog/writeups/GoogleCTF2025/Underhanded"]]
 
 [[steps]]
@@ -382,6 +386,7 @@ tags = ["java deserialization", "gadget chain", "corenlp"]
 also = ["lang-jvm"]
 needs = ["ps-insecure-deserialization"]
 related = ["xsekaictf-2024-lookup", "xuiuctf-2024-push-and-pickle", "xhitcon-ctf-2023-amf"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/google/google-ctf/tree/main/2025/quals/web-inspector-gadget/solution"]]
 
 [[steps]]
@@ -446,6 +451,7 @@ language = "Perl"
 tags = ["class pollution", "symbol table", "glob assignment", "dancer2"]
 also = ["web-path"]
 related = ["xdownunderctf-2024-co2", "xgoogle-ctf-2025-mythos-python"]
+local = true
 
 [[steps]]
 id = "xgoogle-ctf-2025-mythos-python"
@@ -491,6 +497,7 @@ tags = ["client side race", "postmessage", "math random prediction", "process is
 also = ["cr-random", "web-leak"]
 needs = ["xgoogle-ctf-2022-postviewer"]
 related = ["chk-random-number-generators", "xgoogle-ctf-2025-postviewer5-ff", "xla-ctf-2025-whats-my-number", "xgoogle-ctf-2022-postviewer"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/google/google-ctf/tree/main/2025/quals/web-postviewer5/writeup-images"]]
 
 [[steps]]
@@ -535,6 +542,7 @@ language = "JavaScript"
 tags = ["cve 2025 5263", "firefox", "indexeddb file", "cross site script inclusion", "utf 16"]
 also = ["web-leak"]
 related = ["xuiuctf-2022-modernism"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/google/google-ctf/tree/main/2025/quals/web-sourceless/solution"]]
 
 [[steps]]
@@ -556,6 +564,7 @@ language = "Go"
 tags = ["bpftrace", "race condition", "signal kill", "file open hook"]
 also = ["kern-base", "pwn-sandbox"]
 related = ["xgoogle-ctf-2023-totallynotbruteforce", "pwnc-kernel", "xdef-con-quals-2024-deenzone", "xgoogle-ctf-2021-ebpf"]
+local = true
 
 [[steps]]
 id = "xgoogle-ctf-2025-fishmaze"
@@ -598,6 +607,7 @@ tags = ["nand gates", "z3 verification", "inconsistent circuit", "hardware troja
 also = ["tool-solve"]
 needs = ["xgoogle-ctf-2024-hwsim"]
 related = ["t-solve", "xgoogle-ctf-2025-underhanded", "xgoogle-ctf-2025-circo", "xgoogle-ctf-2024-hwsim"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/google/google-ctf/blob/main/2025/quals/misc-hwsim/solution.md"]]
 
 [[steps]]

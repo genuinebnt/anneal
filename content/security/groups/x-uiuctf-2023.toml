@@ -320,6 +320,7 @@ language = "Python"
 tags = ["diffie hellman", "chosen exponent", "trivial subgroup"]
 needs = ["chk-diffie-hellman-starter"]
 related = ["xuiuctf-2023-group-projection"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/sigpwny/UIUCTF-2023-Public/blob/main/challenges/crypto/group_project/SOLVE.md"]]
 
 [[steps]]
@@ -341,6 +342,7 @@ language = "Python"
 tags = ["diffie hellman", "small subgroup", "input filter"]
 needs = ["xuiuctf-2023-group-project"]
 related = ["chk-group-theory", "xuiuctf-2023-group-project"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/sigpwny/UIUCTF-2023-Public/blob/main/challenges/crypto/group_projection/SOLVE.pdf"]]
 
 [[steps]]
@@ -362,6 +364,7 @@ language = "Python"
 tags = ["elgamal", "homomorphic encryption", "chosen ciphertext"]
 needs = ["k-dh"]
 related = ["xgoogle-ctf-2024-ilovecrackmes", "chk-elgamal-secret-sharing-and-passwords", "xgoogle-ctf-2024-blinders"]
+local = true
 reads = [["Christof Paar, lecture 15: Elgamal encryption", "https://www.youtube.com/watch?v=tKNY1zhK3sQ"]]
 writeups = [["Organisers' solution", "https://github.com/sigpwny/UIUCTF-2023-Public/blob/main/challenges/crypto/morphing/SOLVE.pdf"]]
 
@@ -404,6 +407,7 @@ language = "Java"
 tags = ["log injection", "dangling markup", "meta refresh", "file url", "spring"]
 also = ["web-path", "web-access"]
 related = ["xgoogle-ctf-2022-log4j", "xuiuctf-2022-modernism"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/sigpwny/UIUCTF-2023-Public/blob/main/challenges/web/adminplz/SOLUTION.md"], ["Dangling markup injection, PortSwigger", "https://portswigger.net/web-security/cross-site-scripting/dangling-markup"]]
 
 [[steps]]
@@ -425,6 +429,7 @@ language = "Python"
 tags = ["range request", "binary search", "gzip"]
 also = ["misc-forensics"]
 related = ["xuiuctf-2023-futuredisk2", "xutctf-2024-range"]
+local = true
 reads = [["HTTP range requests, MDN", "https://developer.mozilla.org/en-us/docs/web/http/range_requests"]]
 writeups = [["Organisers' write-up", "https://github.com/sigpwny/UIUCTF-2023-Public/blob/main/challenges/web/futuredisk/SOLVE.md"]]
 
@@ -448,6 +453,7 @@ tags = ["deflate", "range request", "binary search", "compressed seek"]
 also = ["formats", "misc-forensics"]
 needs = ["xuiuctf-2023-futuredisk"]
 related = ["xgoogle-ctf-2019-finals-stuffed-finals", "xuiuctf-2023-futuredisk", "xdownunderctf-2025-for-golf-hard", "xgoogle-ctf-2021-zippi"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/sigpwny/UIUCTF-2023-Public/blob/main/challenges/web/futuredisk2/SOLVE.md"]]
 
 [[steps]]
@@ -490,6 +496,7 @@ language = "C"
 tags = ["user namespaces", "usermode helper", "nsjail", "proc sysctl"]
 also = ["kern-linux"]
 related = ["xuiuctf-2023-zapping-setuid-2", "xgoogle-ctf-2019-finals-procbox", "xgoogle-ctf-2020-namespacefs", "xuiuctf-2023-yifeis-pwns", "drivertest"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/sigpwny/UIUCTF-2023-Public/blob/main/challenges/misc/am-i-not-root/SOLVE.md"]]
 
 [[steps]]
@@ -510,6 +517,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "C"
 tags = ["insmod", "rmmod", "dmesg", "kernel module"]
 related = ["cc-xv6", "ring0", "xuiuctf-2022-smm-cowsay-1"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/sigpwny/UIUCTF-2023-Public/blob/main/challenges/misc/corny-kernel/SOLVE.md"]]
 
 [[steps]]
@@ -573,6 +581,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "Vimscript"
 tags = ["vim", "expression register", "restricted editor"]
 repeats = "xuiuctf-2023-vimjail1-5"
+local = true
 writeups = [["Organisers' write-up", "https://github.com/sigpwny/UIUCTF-2023-Public/blob/main/challenges/misc/vimjail1/SOLVE.md"]]
 
 [[steps]]
@@ -593,6 +602,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "Vimscript"
 tags = ["vim", "expression register", "insert mode"]
 related = ["otw-levels-22-to-26", "xb01lers-ctf-2025-emacs-jail"]
+local = true
 reads = [["Insert mode (Vim help)", "https://vimhelp.org/insert.txt.html"]]
 writeups = [["Organisers' write-up", "https://github.com/sigpwny/UIUCTF-2023-Public/blob/main/challenges/misc/vimjail1-5/SOLVE.md"]]
 
@@ -614,6 +624,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "Vimscript"
 tags = ["vim", "key remapping", "command completion"]
 repeats = "xuiuctf-2023-vimjail2-5"
+local = true
 writeups = [["Organisers' write-up", "https://github.com/sigpwny/UIUCTF-2023-Public/blob/main/challenges/misc/vimjail2/SOLVE.md"]]
 
 [[steps]]
@@ -635,4 +646,5 @@ language = "Vimscript"
 tags = ["vim", "expression register", "tab completion", "key remapping"]
 needs = ["xuiuctf-2023-vimjail1-5"]
 related = ["xuiuctf-2025-emacsjail"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/sigpwny/UIUCTF-2023-Public/blob/main/challenges/misc/vimjail2-5/SOLVE.md"]]

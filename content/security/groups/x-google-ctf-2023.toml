@@ -420,6 +420,7 @@ tags = ["pell conic", "schnorr", "number field sieve", "group isomorphism"]
 also = ["cr-sign", "cr-ecc"]
 needs = ["xla-ctf-2026-the-clock"]
 related = ["xla-ctf-2026-the-clock"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/google/google-ctf/tree/main/2023/quals/crypto-cursved/solution"]]
 
 [[steps]]
@@ -486,6 +487,7 @@ tags = ["mutual tls", "key compromise impersonation", "file truncation oracle", 
 also = ["cr-proto", "cr-ecc"]
 needs = ["n-tls"]
 related = ["chk-tls-step-by-step", "n-tls"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/google/google-ctf/tree/main/2023/quals/crypto-mytls/solution"]]
 
 [[steps]]
@@ -572,6 +574,7 @@ language = "JavaScript"
 tags = ["csp bypass", "angularjs gadget", "recaptcha script", "nextjs"]
 also = ["web-xss"]
 related = ["xgoogle-ctf-2018-gcalc", "xla-ctf-2023-california-state-police"]
+local = true
 reads = [["Code-Reuse Attacks for the Web (paper), Google", "https://research.google/pubs/pub46450/"]]
 writeups = [["Organisers' solution", "https://github.com/google/google-ctf/tree/main/2023/quals/web-noteninja/solution"]]
 
@@ -617,6 +620,7 @@ language = "Python"
 tags = ["http parameter pollution", "flask", "php", "duplicate parameters"]
 also = ["web-http"]
 related = ["xla-ctf-2023-queue-up", "xgoogle-ctf-2023-under-construction-php"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/google/google-ctf/tree/main/2023/quals/web-under-construction/solution"], ["Automated Discovery of Parameter Pollution Vulnerabilities (paper), NDSS 2011", "https://www.s3.eurecom.fr/docs/ndss11_hpp.pdf"]]
 
 [[steps]]
@@ -660,6 +664,7 @@ language = "TypeScript"
 tags = ["deno", "csrf bypass", "head request", "deserialization gadget", "pop chain"]
 also = ["web-rce", "web-xss"]
 related = ["xsekaictf-2024-ndwpp", "xdef-con-quals-2023-brinebid"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/google/google-ctf/tree/main/2023/quals/web-vegsoda/solution"], ["HTTP Verb Confusion, Brakeman docs", "https://brakemanscanner.org/docs/warning_types/http_verb_confusion/"]]
 
 [[steps]]

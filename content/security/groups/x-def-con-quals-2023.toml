@@ -22,6 +22,7 @@ language = "Python"
 tags = ["seccomp", "fd passing", "scm rights", "python exec"]
 also = ["misc-jail", "tool-script"]
 related = ["xgoogle-ctf-2022-segfault-labyrinth", "xgoogle-ctf-2024-fasterbox", "xb01lers-ctf-2025-gadget-freak"]
+local = true
 
 [[steps]]
 id = "xdef-con-quals-2023-artifact-bunker"
@@ -62,6 +63,7 @@ language = "Rust"
 tags = ["16 bit isa", "instruction encoding", "register dump", "custom assembler"]
 also = ["odd-arch", "tool-script"]
 related = ["xdicectf-2025-bcu-translation", "xdownunderctf-2024-average-assembly-assignment"]
+local = true
 writeups = [["DEFCONQUALS 2023 BLACKBOX (care1es5)", "https://care1es5.github.io/posts/DEFCONQUALS-2023-BLACKBOX"]]
 
 [[steps]]
@@ -374,6 +376,7 @@ tags = ["wpa2", "scapy", "dhcp", "gost hash", "udp scan"]
 also = ["net-crypt", "cm-crypto", "tool-script"]
 needs = ["pc-intercepting-communication-29-challenges"]
 related = ["xdicectf-2026-good-vibes", "xsekaictf-2023-ssh"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/Nautilus-Institute/quals-2023/blob/HEAD/wifi/src/solve.py"]]
 
 [[steps]]

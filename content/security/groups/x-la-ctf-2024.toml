@@ -429,6 +429,7 @@ tags = ["lcg", "seed finding", "lll", "closest vector"]
 also = ["cr-random", "lang-jvm"]
 needs = ["chk-lattice-attacks"]
 related = ["xuiuctf-2023-geoguesser", "xla-ctf-2025-shuffle-revenge", "xb01lers-ctf-2025-losecash"]
+local = true
 reads = [["LattiCG: lattice attacks on java.util.Random (mjtb49)", "https://github.com/mjtb49/latticg"], ["Randar explanation: lattice reduction on game random numbers (spawnmason)", "https://github.com/spawnmason/randar-explanation/blob/master/README.md"]]
 writeups = [["Organisers' write-up", "https://github.com/uclaacm/lactf-archive/blob/main/2024/crypto/any-percent-ssg/solve/solve.md"]]
 
@@ -473,6 +474,7 @@ language = "Python"
 tags = ["square root oracle", "rabin", "gcd", "factoring"]
 needs = ["chk-modular-maths"]
 related = ["xdicectf-2023-rsabin", "xla-ctf-2023-ravin-cryptosystem", "chk-modular-maths"]
+local = true
 reads = [["Rabin cryptosystem (Wikipedia)", "https://en.wikipedia.org/wiki/Rabin_cryptosystem"]]
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2024/crypto/holyt/solve.py"]]
 
@@ -495,6 +497,7 @@ language = "Python"
 tags = ["blum micali", "hardcore predicate", "next bit predictor", "one way permutation"]
 also = ["cr-proto"]
 related = ["xgoogle-ctf-2018-perfect-secrecy"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2024/crypto/pprngc/solve.py"]]
 
 [[steps]]
@@ -517,6 +520,7 @@ tags = ["zk snark", "trusted setup", "small exponent", "polynomial roots"]
 also = ["cr-dlog"]
 needs = ["k-dh"]
 related = ["chk-proof-challenges", "xuiuctf-2023-crack-the-safe", "xdicectf-2026-dot", "xdicectf-2026-the-2000s-american-housing-crisis"]
+local = true
 reads = [["How toxic is the waste in a zkSNARK trusted setup? (QEDIT)", "https://medium.com/qed-it/how-toxic-is-the-waste-in-a-zksnark-trusted-setup-9b250d59bdb4"]]
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2024/crypto/prove-it/solve.sage"]]
 
@@ -558,6 +562,7 @@ tags = ["lcg", "small period", "permutation recovery", "chosen length"]
 also = ["misc-program"]
 needs = ["xgoogle-ctf-2023-lcg"]
 related = ["xla-ctf-2025-shuffle-revenge", "xdicectf-2023-parallelism"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2024/crypto/shuffle/solve.sage"]]
 
 [[steps]]
@@ -622,6 +627,7 @@ tags = ["compression oracle", "deflate", "cookie size limit", "trusted types"]
 also = ["web-browser"]
 needs = ["xuiuctf-2022-precisionism"]
 related = ["xla-ctf-2025-whack-a-mole", "xgoogle-ctf-2021-filestore"]
+local = true
 reads = [["BREACH: reviving the CRIME attack (paper)", "https://css.csail.mit.edu/6.566/2018/readings/breach.pdf"]]
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/tree/main/2024/web/biscuit-of-totality/solve"]]
 
@@ -645,6 +651,7 @@ tags = ["samesite", "window open", "iframe"]
 also = ["web-xss"]
 needs = ["xla-ctf-2023-california-state-police"]
 related = ["lo-google-ctf-2020-tech-support", "ps-csrf", "xla-ctf-2023-california-state-police"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2024/web/ctf-wiki/solve.py"]]
 
 [[steps]]
@@ -666,6 +673,7 @@ language = "JavaScript"
 tags = ["yaml norway problem", "type coercion", "signed cookie"]
 also = ["web-base"]
 related = ["xla-ctf-2026-blogler"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/uclaacm/lactf-archive/blob/main/2024/web/flaglang/solve.md"], ["The Norway Problem, StrictYAML docs", "https://hitchdev.com/strictyaml/why/implicit-typing-removed/"]]
 
 [[steps]]
@@ -688,6 +696,7 @@ language = "Python"
 tags = ["timing", "big integer", "secret recovery"]
 also = ["misc-program"]
 related = ["xcsaw-quals-2023-cookie-injection", "chk-json-web-tokens", "xla-ctf-2025-gigachessbased"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2024/web/jason-web-token/solve.py"]]
 
 [[steps]]
@@ -708,6 +717,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "Python"
 tags = ["sqlite", "union select", "parameter name injection", "length limit"]
 related = ["xdef-con-quals-2023-rawwater", "xla-ctf-2023-85-reasons-why"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2024/web/la-housing-portal/sol.py"]]
 
 [[steps]]
@@ -730,6 +740,7 @@ tags = ["self xss", "csrf", "admin bot"]
 also = ["web-logic"]
 needs = ["xla-ctf-2025-mavs-fan"]
 related = ["lo-google-ctf-2020-tech-support", "ps-csrf"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2024/web/new-housing-portal/solve.html"]]
 
 [[steps]]
@@ -751,6 +762,7 @@ language = "Python"
 tags = ["postgresql", "similar to", "blind sqli", "character allowlist"]
 needs = ["xcsaw-quals-2023-cookie-injection"]
 related = ["xgoogle-ctf-2019-beginners-wafwaf", "xgoogle-ctf-2017-anon2"]
+local = true
 reads = [["PostgreSQL docs: Pattern Matching", "https://www.postgresql.org/docs/18/functions-matching.html"]]
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2024/web/penguin-login/solve.py"]]
 
@@ -772,6 +784,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "JavaScript"
 tags = ["nan", "websocket", "input validation"]
 related = ["xla-ctf-2025-plinko", "xutctf-2024-cookie-clicker", "xdicectf-2026-diceminer"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2024/web/pogn/solve.txt"]]
 
 [[steps]]
@@ -794,6 +807,7 @@ tags = ["css injection", "dom clobbering", "one time password", "trigram exfiltr
 also = ["web-browser"]
 needs = ["xdicectf-2024-another-csp"]
 related = ["xgoogle-ctf-2024-in-the-shadows", "xcsaw-quals-2023-rainbow-notes", "xdicectf-2024-another-csp"]
+local = true
 reads = [["CSS Injection, XS-Leaks Wiki", "https://xsleaks.dev/docs/attacks/css-injection/"], ["Blind CSS Exfiltration, Gareth Heyes", "https://portswigger.net/research/blind-css-exfiltration"]]
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/tree/main/2024/web/quickstyle/solve"]]
 
@@ -916,6 +930,7 @@ language = "JavaScript"
 tags = ["jsfuck", "type coercion", "restricted charset", "tostring override"]
 also = ["lang-js"]
 related = ["fl-beelogin", "xla-ctf-2025-purell", "xcsaw-quals-2024-playing-on-the-backcourt", "xdownunderctf-2024-the-other-minimal-php", "xdicectf-2023-prison-reform"]
+local = true
 reads = [["JSFuck (aemkei)", "https://github.com/aemkei/jsfuck"]]
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/tree/main/2024/misc/jsfudge/solve"]]
 
@@ -959,6 +974,7 @@ tags = ["git objects", "dumb http", "damaged repository"]
 also = ["web-path"]
 needs = ["xutctf-2024-git"]
 related = ["xutctf-2024-git", "xla-ctf-2024-my-smart-git", "xla-ctf-2025-broken-ships", "xcsaw-quals-2024-bucketwars"]
+local = true
 reads = [["Git Internals: Transfer Protocols (Pro Git)", "https://git-scm.com/book/en/v2/Git-Internals-Transfer-Protocols"]]
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2024/misc/my-poor-git/sol.txt"]]
 
@@ -982,6 +998,7 @@ tags = ["git smart http", "pack file", "upload pack"]
 also = ["web-base"]
 needs = ["n-wireshark"]
 related = ["xla-ctf-2024-my-poor-git", "pc-talking-web-36-challenges"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2024/misc/my-smart-git/sol.py"]]
 
 [[steps]]
@@ -1043,4 +1060,5 @@ language = "Rust"
 tags = ["solana", "anchor", "cross program invocation", "token account"]
 also = ["lang-rust"]
 related = ["xdicectf-2023-baby-solana", "ps-access-control", "xdicectf-2023-otterworld"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/tree/main/2024/misc/zerocoin/solve"]]

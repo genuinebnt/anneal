@@ -322,6 +322,7 @@ language = "Python"
 tags = ["aes cfb", "malleability", "eval injection", "fixed iv"]
 needs = ["k-modes"]
 related = ["xcsaw-quals-2024-logmein1", "xla-ctf-2026-single-trust"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/DownUnderCTF/Challenges_2024_Public/tree/main/crypto/decrypt-then-eval/solve"]]
 
 [[steps]]
@@ -344,6 +345,7 @@ tags = ["kyber", "chosen ciphertext", "lwe with hints", "decryption oracle"]
 also = ["cr-lattice"]
 needs = ["chk-learning-with-errors-part-2"]
 related = ["xgoogle-ctf-2022-electric-mayhem-pqc", "chk-padding-attacks", "chk-learning-with-errors-part-1"]
+local = true
 reads = [["The Perils of Limited Key Reuse: Kyber (paper)", "https://cic.iacr.org/p/1/3/21"]]
 writeups = [["Organisers' solution", "https://github.com/DownUnderCTF/Challenges_2024_Public/tree/main/crypto/kyber-decryption-oracle/solve"]]
 
@@ -388,6 +390,7 @@ language = "C"
 tags = ["poly1305", "one time mac", "uninitialised key", "aslr leak"]
 also = ["pwn-index"]
 related = ["xgoogle-ctf-2019-finals-vmac"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/DownUnderCTF/Challenges_2024_Public/tree/main/crypto/poly1305-otm/solve"]]
 
 [[steps]]
@@ -410,6 +413,7 @@ tags = ["threshold ecdsa", "lindell17", "paillier", "abort handling"]
 also = ["cr-sign", "cr-rsa"]
 needs = ["chk-curve-signatures"]
 related = ["xdownunderctf-2025-good-game-well-played", "xdownunderctf-2025-good-game-spawn-point"]
+local = true
 reads = [["Lindell17 Abort Vulnerability, technical report (Fireblocks)", "https://fireblocks.com/blog/lindell17-abort-vulnerability-technical-report"]]
 writeups = [["Organisers' solution", "https://github.com/DownUnderCTF/Challenges_2024_Public/tree/main/crypto/super-party-computation/solve"]]
 
@@ -453,6 +457,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "Python"
 tags = ["vieta jumping", "diophantine", "number theory", "recurrence"]
 related = ["xuiuctf-2025-the-shortest-crypto-chal"]
+local = true
 reads = [["Vieta jumping (Wikipedia)", "https://en.wikipedia.org/wiki/Vieta_jumping"]]
 writeups = [["Organisers' solution", "https://github.com/DownUnderCTF/Challenges_2024_Public/tree/main/crypto/v-for-vieta/solve"]]
 
@@ -476,6 +481,7 @@ tags = ["class pollution", "flask", "recursive merge", "globals"]
 also = ["web-access"]
 needs = ["xutctf-2024-mergers"]
 related = ["xutctf-2024-mergers", "xgoogle-ctf-2024-pycalc", "xgoogle-ctf-2025-mythos-perl"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/DownUnderCTF/Challenges_2024_Public/blob/main/web/co2/solve/WRITEUP.md"]]
 
 [[steps]]
@@ -498,6 +504,7 @@ tags = ["class pollution", "csp nonce", "jinja autoescape"]
 also = ["web-xss", "web-browser"]
 needs = ["xdownunderctf-2024-co2"]
 related = ["ps-cross-site-scripting-practitioner", "xdicectf-2021-babier-csp"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/DownUnderCTF/Challenges_2024_Public/blob/main/web/co2v2/solve/WRITEUP.md"]]
 
 [[steps]]
@@ -519,6 +526,7 @@ language = "Go"
 tags = ["gotenberg", "html to pdf", "iframe file read", "patch diff"]
 also = ["web-path", "diffing"]
 related = ["xla-ctf-2026-lactf-invoice-generator", "patchtue"]
+local = true
 reads = [["Exploiting PDF generators, Intigriti", "https://www.intigriti.com/researchers/blog/hacking-tools/exploiting-pdf-generators-a-complete-guide-to-finding-ssrf-vulnerabilities-in-pdf-generators"]]
 writeups = [["Organisers' write-up", "https://github.com/DownUnderCTF/Challenges_2024_Public/blob/main/web/hah-got-em/solve/WRITEUP.md"]]
 
@@ -542,6 +550,7 @@ tags = ["jwt algorithm confusion", "tls certificate", "public key"]
 also = ["net-crypt"]
 needs = ["ps-jwt"]
 related = ["n-tls", "xcsaw-quals-2024-lost-pyramid"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/DownUnderCTF/Challenges_2024_Public/blob/main/web/i-am-confusion/solve/WRITEUP.md"]]
 
 [[steps]]
@@ -564,6 +573,7 @@ tags = ["prototype poisoning", "bun", "null byte", "procfs", "yaml polyglot"]
 also = ["web-path", "web-rce"]
 needs = ["ps-prototype-pollution"]
 related = ["xutctf-2024-schrodinger", "xgoogle-ctf-2018-finals-polyglot", "xsekaictf-2025-vite", "xsekaictf-2023-text-sender"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/DownUnderCTF/Challenges_2024_Public/blob/main/web/prisoner-processor/solve/WRITEUP.md"]]
 
 [[steps]]
@@ -584,6 +594,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "PHP"
 tags = ["mime sniffing", "php session", "path traversal"]
 related = ["xuiuctf-2022-frame", "xhitcon-ctf-2023-sharer-s-world"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/DownUnderCTF/Challenges_2024_Public/tree/main/web/sniffy/solve"]]
 
 [[steps]]
@@ -605,6 +616,7 @@ language = "TypeScript"
 tags = ["llm waf", "token limit", "javascript uri", "open redirect"]
 also = ["misc-ai"]
 related = ["ps-web-llm-attacks"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/DownUnderCTF/Challenges_2024_Public/blob/main/web/waifu/solve/WRITEUP.md"]]
 
 [[steps]]
@@ -913,6 +925,7 @@ tags = ["pkcs7", "x509 chain", "ca check", "pkijs"]
 also = ["net-crypt", "diffing"]
 needs = ["xdownunderctf-2024-pkijs-lt"]
 related = ["xdownunderctf-2024-pkijs-lt", "patchtue", "xdownunderctf-2025-certvalidated"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/DownUnderCTF/Challenges_2024_Public/tree/main/misc/pkijs-eq/solve"]]
 
 [[steps]]
@@ -975,6 +988,7 @@ language = "PHP"
 tags = ["eval", "bitwise not", "utf 8 validity", "htmlspecialchars"]
 also = ["misc-jail"]
 related = ["xla-ctf-2024-jsfudge", "xcsaw-quals-2024-playing-on-the-backcourt"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/DownUnderCTF/Challenges_2024_Public/tree/main/misc/the-other-minimal-php/solve"]]
 
 [[steps]]
@@ -1017,6 +1031,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "Go"
 tags = ["websocket", "vpn client", "gvisor", "userspace tcpip"]
 related = ["xdicectf-2026-good-vibes", "xgoogle-ctf-2023-gvisor"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/DownUnderCTF/Challenges_2024_Public/tree/main/misc/wsvpn/solve"]]
 
 [[steps]]
@@ -1133,6 +1148,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "Python"
 tags = ["chinese remainder theorem", "hastad broadcast"]
 also = ["cr-maths"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/DownUnderCTF/Challenges_2024_Public/tree/main/beginner/sunzi-perfect-math-class/solve"]]
 
 [[steps]]

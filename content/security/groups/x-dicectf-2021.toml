@@ -107,6 +107,7 @@ tags = ["lwe signature", "missing rejection sampling", "statistical leak", "leas
 also = ["cr-lattice"]
 needs = ["chk-learning-with-errors-part-1"]
 related = ["chk-falcon"]
+local = true
 
 [[steps]]
 id = "xdicectf-2021-ti1337plusce"
@@ -128,6 +129,7 @@ tags = ["pyc files", "python bytecode", "patched cpython", "memory leak"]
 also = ["lang-python", "pwn-engine"]
 needs = ["xdicectf-2022-ti1337se"]
 related = ["xdicectf-2022-ti1337se"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/dicegang/dicectf-2021-challenges/tree/HEAD/misc/ti1337plusce/solve"]]
 
 [[steps]]
@@ -434,6 +436,7 @@ language = "JavaScript"
 tags = ["csp nonce", "reflected", "injection"]
 also = ["web-browser"]
 related = ["xdicectf-2023-recursive-csp", "xla-ctf-2025-antisocial-media", "xsekaictf-2024-tagless", "xdicectf-2021-adult-csp", "xdownunderctf-2024-co2v2"]
+local = true
 writeups = [["DiceCTF 2021 write-ups, by tranlynhathao", "https://tranlynhathao.github.io/infosec/posts/2021/02/dicectf-2021/"]]
 
 [[steps]]
@@ -456,6 +459,7 @@ tags = ["client side pollution", "embedly gadget", "csp", "samesite cookie"]
 also = ["web-xss", "web-browser"]
 needs = ["ps-prototype-pollution", "xdicectf-2021-build-a-panel"]
 related = ["xdicectf-2021-build-a-panel", "xla-ctf-2023-california-state-police", "xb01lers-ctf-2025-no-code"]
+local = true
 reads = [["JavaScript prototype pollution: finding and exploitation, InfoSec Write-ups", "https://infosecwriteups.com/javascript-prototype-pollution-practice-of-finding-and-exploitation-f97284333b2"]]
 writeups = [["Build a Better Panel write-up, CTFtime", "https://ctftime.org/writeup/26021"]]
 
@@ -479,6 +483,7 @@ tags = ["prototype pollution", "widget", "sql injection"]
 also = ["web-proto"]
 needs = ["ps-essential-skills", "ps-prototype-pollution"]
 related = ["xdicectf-2021-build-a-better-panel", "xcsaw-quals-2023-cookie-injection"]
+local = true
 writeups = [["Build a Panel write-up, CTFtime", "https://ctftime.org/writeup/25971"]]
 
 [[steps]]
@@ -499,6 +504,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "JavaScript"
 tags = ["sqlite", "express body parser", "type confusion", "login bypass"]
 related = ["xgoogle-ctf-2020-pasteurize", "xdicectf-2025-cookie-recipes-v3", "xdicectf-2024-funnylogin", "xgoogle-ctf-2020-log-me-in", "xla-ctf-2026-clawcha"]
+local = true
 writeups = [["Nested Query Strings in Depth, dev.to", "https://dev.to/silentwatcher_95/nested-query-strings-in-depth-a-complete-technical-guide-1io8"], ["Missing Flavortext write-up, CTFtime", "https://ctftime.org/writeup/26010"]]
 
 [[steps]]
@@ -521,6 +527,7 @@ tags = ["ssrf", "dns rebinding", "metadata"]
 also = ["misc-cloud"]
 needs = ["ps-server-side-request-forgery"]
 related = ["lo-33c3-ctf-list0r", "xcsaw-quals-2024-bucketwars", "lo-cscg-2021-screenshotter"]
+local = true
 writeups = [["DiceCTF 2021: Watermark as a Service, by stdor7314", "https://stdor7314.github.io/2021/02/08/DiceCTF2021-Watermark-as-a-Service.html"]]
 
 [[steps]]
@@ -542,6 +549,7 @@ language = "JavaScript"
 tags = ["postmessage", "js sandbox escape", "cookie path", "same origin"]
 also = ["web-xss"]
 related = ["xhitcon-ctf-2023-canvas", "xgoogle-ctf-2019-pastetastic"]
+local = true
 
 [[steps]]
 id = "xdicectf-2021-web-utils"
@@ -561,4 +569,5 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "JavaScript"
 tags = ["open redirect", "javascript uri", "cookie theft"]
 related = ["ps-dom-based-flaws"]
+local = true
 writeups = [["DiceCTF 2021 write-ups, by tranlynhathao", "https://tranlynhathao.github.io/infosec/posts/2021/02/dicectf-2021/"]]

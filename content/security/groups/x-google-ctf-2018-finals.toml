@@ -189,6 +189,7 @@ language = "Rust"
 tags = ["hamiltonian cycle", "graph structure", "grid graph", "search"]
 needs = ["xgoogle-ctf-2023-npc"]
 related = ["xdicectf-2025-satisfied"]
+local = true
 
 [[steps]]
 id = "xgoogle-ctf-2018-finals-ble"
@@ -294,6 +295,7 @@ language = "JavaScript"
 tags = ["quine", "locale lowercase", "tag filter bypass", "server side eval"]
 also = ["lang-js"]
 related = ["xgoogle-ctf-2018-gcalc"]
+local = true
 
 [[steps]]
 id = "xgoogle-ctf-2018-finals-distributed"
@@ -314,6 +316,7 @@ language = "Go"
 tags = ["man in the middle", "json messages", "graph trace", "divisors"]
 also = ["misc-program"]
 related = ["pc-intercepting-communication-29-challenges", "n-proto"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/google/google-ctf/tree/main/2018/finals/misc-distributed/src/solution"]]
 
 [[steps]]
@@ -355,6 +358,7 @@ tags = ["zip ambiguity", "7z", "central directory", "parser mismatch"]
 also = ["misc-odd"]
 needs = ["xgoogle-ctf-2022-appnote"]
 related = ["xgoogle-ctf-2018-better-zip", "xgoogle-ctf-2022-appnote", "xuiuctf-2022-frame", "xhitcon-ctf-2025-pholyglot", "xdownunderctf-2024-prisoner-processor"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/google/google-ctf/blob/main/2018/finals/misc-polyglot/solution.py"]]
 
 [[steps]]

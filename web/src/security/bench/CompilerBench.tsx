@@ -198,10 +198,33 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
         [source, colours],
     );
     const waiting = sides.filter((i) => !lists[i] && !live[i]!.data);
-    const compile = () => waiting.forEach((i) => void live[i]!.refetch());
+    const busy = waiting.some((i) => live[i]!.isFetching);
+    /** Where Compile was pressed: a side, or -1 for the button over the code. */
+    const pressed = useRef<number | null>(null);
+    const compile = (at: number | null = null) => {
+        pressed.current = at;
+        if (!busy) waiting.forEach((i) => void live[i]!.refetch());
+    };
+    const bench = useRef<HTMLDivElement>(null);
+    // the button is gone once there is something to read: the keyboard goes on from there
+    useEffect(() => {
+        if (pressed.current === null || busy) return;
+        const at = pressed.current;
+        pressed.current = null;
+        if (document.activeElement && document.activeElement !== document.body) return;
+        const find = (q: string) => bench.current?.querySelector<HTMLElement>(q);
+        (find(at < 0 ? ".ccp" : `#p${at} .cno .hx-btn`) ?? (at < 0 ? text.current : null) ?? find(`#p${at < 0 ? s.tab : at} .cvw [aria-pressed=true]`))?.focus({ preventScroll: true });
+    }, [busy, waiting.length]); // eslint-disable-line react-hooks/exhaustive-deps
+    // more than one side to compile: one button for them all, over the code
+    const central = data.live && waiting.length > 1;
+    const name = `Compile ${waiting.length > 2 ? "all three" : "both"}`;
+    const lost = central && !busy ? waiting.map((i) => live[i]!.error).find(Boolean) : undefined;
+    // the same complaint from every side is said once, under the code
+    const bad = sides.map((i) => (lists[i] || !live[i]!.data || live[i]!.data!.ok ? null : live[i]!.data!.messages.trim()));
+    const complaint = bad.every((t) => t !== null && t === bad[0]) ? bad[0] || "The compiler gave no reason." : undefined;
 
     return (
-        <div className="hx-bench cmp" role="group" aria-label={setup.title} data-tab={s.tab} data-n={p.length} onPointerLeave={() => setHover({ line: 0, from: "" })} onKeyDown={(e) => e.key === "Escape" && pin.line > 0 && (e.stopPropagation(), unpin())}>
+        <div className="hx-bench cmp" role="group" aria-label={setup.title} data-tab={s.tab} data-n={p.length} ref={bench} onPointerLeave={() => setHover({ line: 0, from: "" })} onKeyDown={(e) => e.key === "Escape" && pin.line > 0 && (e.stopPropagation(), unpin())}>
             <header>
                 <h2>{setup.title}</h2>
                 <p className="cld"><Txt>{s.program === setup.program && !s.mine ? setup.lead : LEAD}</Txt></p>
@@ -240,6 +263,7 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
                                 {setup.covered && !edit && lists.some(Boolean) && <button type="button" className="hx-copy" onClick={() => (unpin(), set({ covered: !s.covered, seen: [] }))}>{s.covered ? "Show all" : "Cover again"}</button>}
                                 <Copy text={code} />
                                 <button type="button" className="hx-copy" ref={editButton} onClick={startEdit}>{edit ? "Done" : "Edit"}</button>
+                                {central && <button type="button" className="hx-btn ccp" disabled={busy} onClick={() => compile(-1)}>{busy ? "Compiling…" : name}</button>}
                             </span>
                         </div>
                         <div id="cs">
@@ -249,7 +273,11 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
                                         <pre className="cgt" aria-hidden="true">{plain.map((_, i) => i + 1).join("\n")}</pre>
                                         <div>
                                             <pre aria-hidden="true" dangerouslySetInnerHTML={{ __html: `${source.join("\n")}\n` }} />
-                                            <textarea ref={text} value={code} wrap="off" spellCheck={false} autoCapitalize="off" autoComplete="off" autoCorrect="off" aria-label="C source, your version" onChange={(e) => write(e.target.value)} />
+                                            <textarea ref={text} value={code} wrap="off" spellCheck={false} autoCapitalize="off" autoComplete="off" autoCorrect="off" aria-label="C source, your version" onChange={(e) => write(e.target.value)} onKeyDown={(e) => {
+                                                if (e.key !== "Enter" || !(e.ctrlKey || e.metaKey)) return;
+                                                e.preventDefault();
+                                                if (data.live) compile();
+                                            }} />
                                         </div>
                                     </div>
                                     <button type="button" className="hx-lk" id="cr" onClick={clear}>Start over from the original</button>
@@ -261,6 +289,8 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
                                 </>
                             )}
                         </div>
+                        {central && <p className="csay">{lost ? <span role="alert">{reason(lost)}</span> : <>{name} sends your C and the flags to Compiler Explorer, a public website.{edit && <span className="key"> <kbd>{/mac|iphone|ipad/i.test(navigator.platform) ? "⌘" : "Ctrl"}</kbd> <kbd>Enter</kbd> does it too.</span>}</>}</p>}
+                        {complaint && <div className="csay" role="status"><b>It does not compile</b><pre className="cer" tabIndex={0}>{complaint}</pre></div>}
                         <div className="hx-cd"><Tell s={s} r={r} pin={pin.line} lists={lists} aligned={aligned} lines={[...colours.keys()]} /></div>
                     </section>
                     <div className="hx-segm ctab" role="group" aria-label="Build to show">
@@ -303,7 +333,7 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
                                     ) : list ? (
                                         <Assembly name={`r${i}`} label={`Assembly, ${where}. Up and down follow the instructions.`} list={list} marks={aligned?.near ? aligned.marks[i as 0 | 1] : undefined} open={open} covered={s.covered} seen={s.seen} hue={hue} follow={follow} onPin={choose(`r${i}`)} onHover={point(`r${i}`)} />
                                     ) : (
-                                        <Ask q={live[i]!} x={x} data={data} code={code} all={waiting.length} compile={compile} mine={s.mine} />
+                                        <Ask q={live[i]!} x={x} data={data} code={code} central={central ? name : undefined} said={!!complaint} compile={() => compile(i)} mine={s.mine} />
                                     )}
                                 </div>
                                 <p className="cft">
@@ -398,28 +428,31 @@ function Answer({ line, builds, lists, aligned, hue }: { line: number; builds: r
     );
 }
 
-/** A build that is not recorded: what would be sent where, and the button that sends it. */
-function Ask({ q, x, data, code, all, compile, mine }: { q: ReturnType<typeof useLive>; x: Build; data: SecBench; code: string; all: number; compile: () => void; mine: boolean }) {
+const reason = (e: Error | null) => (e instanceof ApiError ? e.message : "Compiler Explorer could not be reached. Try again in a moment.");
+
+/** A build that is not recorded: what would be sent where, and the button that sends it, unless one over the code does (`central`). */
+function Ask({ q, x, data, code, central, said, compile, mine }: { q: ReturnType<typeof useLive>; x: Build; data: SecBench; code: string; central: string | undefined; said: boolean; compile: () => void; mine: boolean }) {
     const k = compilerOf(data.compilers, x)!;
     const flags = flagsOf(x, k.flags);
-    const link = <a className={`hx-btn${data.live && !q.data ? " hx-quiet" : ""}`} href={explorerLink(code, [{ id: k.id, options: flags }])} target="_blank" rel="noopener">Open in Compiler Explorer<Out /></a>;
+    const link = <a className={`hx-btn${data.live ? " hx-quiet" : ""}`} href={explorerLink(code, [{ id: k.id, options: flags }])} target="_blank" rel="noopener">Open in Compiler Explorer<Out /></a>;
     if (q.data && !q.data.ok)
         return (
             <div className="cno" role="status">
                 <p><b>It does not compile</b></p>
-                <pre className="cer" tabIndex={0}>{q.data.messages.trim() || "The compiler gave no reason."}</pre>
-                {link}
+                {said ? <p>The compiler's message is under the code.</p> : <><pre className="cer" tabIndex={0}>{q.data.messages.trim() || "The compiler gave no reason."}</pre>{link}</>}
             </div>
         );
     const failed = q.isError && !q.isFetching;
     return (
         <div className="cno" role="status">
             <p><b>{k.name}</b><code>{flags}</code></p>
-            {failed && <p className="cer">{q.error instanceof ApiError ? q.error.message : "Compiler Explorer could not be reached. Try again in a moment."}</p>}
-            {data.live ? (
+            {failed && !central && <p className="cer">{reason(q.error)}</p>}
+            {central ? (
+                <p>{mine ? "Your own code" : "This build"} is not recorded here. Press {central} over the code to see what it becomes.</p>
+            ) : data.live ? (
                 <>
                     <p>{mine ? "Your own code is" : x.c === "msvc" ? "Microsoft's compiler is" : "These flags are"} not recorded here. Compile sends your C and these flags to Compiler Explorer, a public website.</p>
-                    <button type="button" className="hx-btn" disabled={q.isFetching} onClick={compile}>{q.isFetching ? "Compiling…" : failed ? "Try again" : all > 1 ? `Compile ${all > 2 ? "all three" : "both"}` : "Compile"}</button>
+                    <button type="button" className="hx-btn" disabled={q.isFetching} onClick={compile}>{q.isFetching ? "Compiling…" : failed ? "Try again" : "Compile"}</button>
                 </>
             ) : (
                 <><p>This build is not recorded here, and live compiling is turned off on this server.</p>{link}</>

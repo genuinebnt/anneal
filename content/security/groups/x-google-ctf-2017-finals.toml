@@ -250,6 +250,7 @@ language = "C"
 tags = ["file permissions", "gcc", "compile service"]
 also = ["misc-start"]
 related = ["otw-levels-0-to-6", "xdicectf-2022-5dfs"]
+local = true
 
 [[steps]]
 id = "xgoogle-ctf-2017-finals-turing"

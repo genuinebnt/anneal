@@ -186,6 +186,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "Python"
 tags = ["eval", "intro", "arbitrary code exec"]
 related = ["xuiuctf-2022-safepy", "xcsaw-quals-2023-puffin"]
+local = true
 reads = [["Eval really is dangerous (Ned Batchelder)", "https://nedbatchelder.com/blog/201206/eval_really_is_dangerous"]]
 writeups = [["Organisers' solution", "https://github.com/osirislab/CSAW-CTF-2023-Quals/blob/main/pwn/my_first_pwnie/solve.txt"]]
 
@@ -291,6 +292,7 @@ tags = ["ecdsa", "related nonces", "cubic congruential generator", "polynomial e
 also = ["cr-random"]
 needs = ["chk-curve-signatures"]
 related = ["xhitcon-ctf-2024-eclcg", "xhitcon-ctf-2025-simple-drive-revenge"]
+local = true
 reads = [["Polynonce: an algebraic attack on ECDSA (paper)", "https://eprint.iacr.org/2023/305"]]
 writeups = [["Organisers' solution", "https://github.com/osirislab/CSAW-CTF-2023-Quals/tree/main/crypto/blocky%20noncense/solve"]]
 
@@ -332,6 +334,7 @@ links = [["Open the challenge folder", "https://github.com/osirislab/CSAW-CTF-20
 done_when = "Solved without a writeup, and you can say what it taught you."
 language = "Python"
 tags = ["covering design", "fano plane", "combinatorics"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/osirislab/CSAW-CTF-2023-Quals/blob/main/crypto/lottery/solve.py"], ["How many lottery tickets guarantee a win? (University of Manchester)", "https://www.manchester.ac.uk/about/news/how-many-lottery-tickets-do-you-need-to-buy-to-guarantee-a-win-manchesters-mathematicians-find-the-answer/"], ["Applying constraint programming to minimal lottery designs (Cushing, Stewart, paper)", "https://arxiv.org/abs/2307.12430v2"]]
 
 [[steps]]
@@ -353,6 +356,7 @@ language = "Python"
 tags = ["mersenne twister", "small state", "prng seed", "commutative encryption"]
 also = ["cr-rsa"]
 related = ["xgoogle-ctf-2019-doomed"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/osirislab/CSAW-CTF-2023-Quals/blob/main/crypto/mental-poker/solve.py"]]
 
 [[steps]]
@@ -375,6 +379,7 @@ tags = ["path traversal", "fastapi", "ransomware server"]
 also = ["mal-c2"]
 needs = ["ps-path-traversal"]
 related = ["xdownunderctf-2024-emuc2", "m-rust"]
+local = true
 
 [[steps]]
 id = "xcsaw-quals-2023-cookie-injection"
@@ -396,6 +401,7 @@ tags = ["blind sqli", "mysql", "tracking cookie", "boolean oracle", "scripted ex
 also = ["web-base"]
 needs = ["ps-sql-injection"]
 related = ["t-script", "xsekaictf-2024-intruder", "xgoogle-ctf-2019-glotto", "xla-ctf-2024-jason-web-token", "xla-ctf-2026-append-note"]
+local = true
 reads = [["Blind SQL injection optimization, by ajxchapman", "https://ajxchapman.github.io/security/2017/01/14/blind-sql-injection.html"]]
 writeups = [["Organisers' solution", "https://github.com/osirislab/CSAW-CTF-2023-Quals/blob/main/web/cookie-injection/solution.py"]]
 
@@ -419,6 +425,7 @@ tags = ["mass assignment", "hidden field", "idor"]
 also = ["web-base"]
 needs = ["ps-access-control"]
 related = ["xdef-con-quals-2024-gilroy", "ps-api-testing", "ps-access-control"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/osirislab/CSAW-CTF-2023-Quals/blob/main/web/philanthropy/solve_upgrade_member.py"]]
 
 [[steps]]
@@ -441,6 +448,7 @@ tags = ["dom clobbering", "scroll to text fragment", "css injection", "html sani
 also = ["web-browser", "web-xss"]
 needs = ["xdicectf-2024-another-csp"]
 related = ["xla-ctf-2024-quickstyle", "xgoogle-ctf-2019-pastetastic", "xsekaictf-2025-rednote"]
+local = true
 reads = [["Scroll to Text Fragment, XS-Leaks Wiki", "https://xsleaks.dev/docs/attacks/experiments/scroll-to-text-fragment/"]]
 writeups = [["Organisers' write-up", "https://github.com/osirislab/CSAW-CTF-2023-Quals/blob/main/web/rainbow-notes/SOLUTION.md"]]
 
@@ -464,6 +472,7 @@ tags = ["request smuggling", "nginx", "cve 2019 20372", "error page"]
 also = ["web-ssrf"]
 needs = ["ps-request-smuggling-basics"]
 related = ["ps-server-side-request-forgery", "xdownunderctf-2025-sodium"]
+local = true
 writeups = [["CVE-2019-20372, NVD", "https://nvd.nist.gov/vuln/detail/CVE-2019-20372"], ["CSAW 2023: Smug Dino, by woyag", "https://woyag.gitbook.io/blog/ctfs/2023/csaw/2023-09-17-smug-dino"]]
 
 [[steps]]
@@ -568,6 +577,7 @@ language = "Python"
 tags = ["model extraction", "linear regression"]
 also = ["misc-start"]
 related = ["xuiuctf-2024-without-a-trace"]
+local = true
 reads = [["Stealing Machine Learning Models via Prediction APIs (Tramer and others, paper)", "https://arxiv.org/abs/1609.02943v1"]]
 writeups = [["Organisers' solution", "https://github.com/osirislab/CSAW-CTF-2023-Quals/blob/main/misc/linear_aggressor/sol.py"]]
 

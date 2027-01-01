@@ -34,7 +34,7 @@ function Skills({ m }: { m: Model }) {
                     const real = all.filter((k) => k.kind !== "list");
                     return (
                         <section key={i} className="hx-stage hx-sks" style={tone(i)}>
-                            <div><h2><b>{i.toString(16).toUpperCase()}</b>{m.topics[i]}</h2><p className="hx-n">{done(m, all.flatMap((k) => k.steps))} of {all.reduce((n, k) => n + k.steps.length, 0)} solved, {real.filter((k) => mastered(m, k)).length} of {real.length} skills learned</p></div>
+                            <div><h2><b>{i.toString(16).toUpperCase()}</b>{m.topics[i]}</h2><p className="hx-n">{done(m, all.flatMap((k) => k.once))} of {all.reduce((n, k) => n + k.once.length, 0)} solved, {real.filter((k) => mastered(m, k)).length} of {real.length} skills learned</p></div>
                             <ol>{list.map((k) => <Row key={k.id} m={m} k={k} />)}</ol>
                         </section>
                     );
@@ -46,7 +46,7 @@ function Skills({ m }: { m: Model }) {
 }
 
 function Row({ m, k }: { m: Model; k: Skill }) {
-    const must = k.steps.filter((s) => s.priority === "must");
+    const must = k.once.filter((s) => s.priority === "must");
     const full = k.kind !== "list" && mastered(m, k);
     const first = k.needs.filter((n) => !mastered(m, m.skill.get(n)!));
     return (
@@ -58,7 +58,7 @@ function Row({ m, k }: { m: Model; k: Skill }) {
                 {first.length > 0 && !full && <small>After <SkillLinks m={m} ids={first} /></small>}
             </div>
             <span className="mu" aria-label={k.kind === "list" ? undefined : `${done(m, must)} of ${must.length} must-learns done`}>{full ? <em><TickMark />Learned</em> : k.kind !== "list" && must.map((s) => <i key={s.id} className={m.solved.has(s.id) ? "on" : undefined} />)}</span>
-            <small className="ct">{done(m, k.steps)}/{k.steps.length}</small>
+            <small className="ct">{done(m, k.once)}/{k.once.length}</small>
         </li>
     );
 }

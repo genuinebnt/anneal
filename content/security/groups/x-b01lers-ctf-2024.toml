@@ -289,6 +289,7 @@ language = "Python"
 tags = ["chosen prime size", "chinese remainder theorem", "factoring"]
 needs = ["xla-ctf-2023-chinese-lazy-theorem-2"]
 related = ["xdicectf-2023-bbbb", "xla-ctf-2023-chinese-lazy-theorem-2"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/crypto/choose_the_param/solve"]]
 
 [[steps]]
@@ -311,6 +312,7 @@ tags = ["aes ctr", "nonce length", "keystream overlap"]
 also = ["cr-random"]
 needs = ["k-modes"]
 related = ["chk-stream-ciphers", "xdownunderctf-2024-adorable-encrypted-animal"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/crypto/count_the_counter/solve"]]
 
 [[steps]]
@@ -332,6 +334,7 @@ language = "Python"
 tags = ["padding oracle", "aes cbc", "aes ctr", "mode combination"]
 needs = ["xcsaw-quals-2024-cbc"]
 related = ["xhitcon-ctf-2023-careless-padding", "xhitcon-ctf-2024-pcbc-revenge"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/crypto/counter_block_chaining/solve"]]
 
 [[steps]]
@@ -395,6 +398,7 @@ language = "Python"
 tags = ["rc4", "xor swap bug", "keystream decay"]
 needs = ["k-stream"]
 related = ["pma-13-data-encoding", "lo-rhme2-twistword", "xcrackmes-one-ctf-2026-cryptpad"]
+local = true
 reads = [["Attacking Very Weak RC4-Like Ciphers the Hard Way (Check Point)", "https://research.checkpoint.com/2022/attacking-very-weak-rc4-like-ciphers-the-hard-way/"]]
 writeups = [["Organisers' solution", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/crypto/resurrection4/solve"]]
 
@@ -418,6 +422,7 @@ tags = ["fiat shamir", "schnorr identification", "missing statement", "proof for
 also = ["cr-dlog"]
 needs = ["chk-sigma-protocols"]
 related = ["xuiuctf-2024-snore-signatures", "chk-sigma-protocols"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/b01lers/b01lers-ctf-2024-public/blob/main/crypto/schnore/src/solve.py"]]
 
 [[steps]]
@@ -439,6 +444,7 @@ language = "Python"
 tags = ["shamir secret sharing", "roots of unity", "chosen points"]
 needs = ["chk-modular-arithmetic"]
 related = ["xsekaictf-2025-ssss", "xhitcon-ctf-2024-no-exit-room", "xb01lers-ctf-2025-asss"]
+local = true
 reads = [["Shamir's secret sharing (Wikipedia)", "https://en.wikipedia.org/wiki/Shamir%27s_secret_sharing"]]
 writeups = [["Organisers' solution", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/crypto/shamir-for-dummies/solve"]]
 
@@ -462,6 +468,7 @@ tags = ["physical side channel", "laplace equation", "linear superposition", "su
 also = ["hardware", "misc-program"]
 needs = ["xuiuctf-2024-naptime"]
 related = ["xgoogle-ctf-2022-electric-mayhem-cls"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/crypto/snoopy/solve"]]
 
 [[steps]]
@@ -484,6 +491,7 @@ tags = ["command injection", "blacklist bypass", "bash expansion", "wildcard"]
 also = ["misc-jail"]
 needs = ["ps-os-command-injection"]
 related = ["xdicectf-2024-zshfuck", "xsekaictf-2023-scanner-service", "xdicectf-2023-geminiblog", "xhitcon-ctf-2024-echo-as-a-service"]
+local = true
 reads = [["Bypass Linux Shell Restrictions, HackTricks", "https://book.hacktricks.xyz/linux-hardening/bypass-bash-restrictions"]]
 
 [[steps]]
@@ -505,6 +513,7 @@ language = "JavaScript"
 tags = ["fromcharcode", "quote bypass", "admin bot"]
 also = ["web-access"]
 related = ["xla-ctf-2025-purell"]
+local = true
 
 [[steps]]
 id = "xb01lers-ctf-2024-b01lers-casino"
@@ -525,6 +534,7 @@ language = "Python"
 tags = ["sort order oracle", "binary search", "password hash", "scoreboard"]
 also = ["misc-program"]
 related = ["xcsaw-quals-2023-cookie-injection", "xgoogle-ctf-2019-glotto", "xla-ctf-2025-chessbased"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/web/b01lers_casino/solve"]]
 
 [[steps]]
@@ -547,6 +557,7 @@ tags = ["autoconsent", "clickjacking", "csrf"]
 also = ["web-xss"]
 needs = ["ps-csrf"]
 related = ["ps-clickjacking", "xuiuctf-2024-pwnypass"]
+local = true
 writeups = [["ghost-note, organisers' repository with write-up", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/web/ghost-note"]]
 
 [[steps]]
@@ -569,6 +580,7 @@ tags = ["jwt kid", "path traversal", "polyglot file", "rs256"]
 also = ["web-path"]
 needs = ["ps-jwt"]
 related = ["xuiuctf-2022-frame", "xuiuctf-2024-fare-evasion"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/web/imagehost/solve"]]
 
 [[steps]]
@@ -612,6 +624,7 @@ tags = ["ssti", "flask session", "weak secret", "jinja2 filter bypass"]
 also = ["web-token"]
 needs = ["ps-server-side-template-injection"]
 related = ["chk-json-web-tokens", "xsekaictf-2025-my-flask-app", "xcsaw-quals-2024-lost-pyramid", "ps-server-side-template-injection", "xgoogle-ctf-2025-mythos-python"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/web/pwnhub/solve"]]
 
 [[steps]]
@@ -633,6 +646,7 @@ language = "TypeScript"
 tags = ["nextjs", "cache handler", "cache key"]
 also = ["web-proto"]
 related = ["xla-ctf-2025-cache-it-to-win-it", "xla-ctf-2025-old-site"]
+local = true
 writeups = [["use-cache, organisers' repository with write-up", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/web/use-cache"]]
 
 [[steps]]
@@ -716,6 +730,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "Bash"
 tags = ["xargs", "pipes", "blacklist"]
 related = ["xb01lers-ctf-2024-wabash"]
+local = true
 
 [[steps]]
 id = "xb01lers-ctf-2024-basketball-scholar"
@@ -757,6 +772,7 @@ language = "Solidity"
 tags = ["ethereum", "ownership transfer", "sybil accounts", "token"]
 needs = ["xla-ctf-2024-remis-world"]
 related = ["ps-business-logic"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/b01lers/b01lers-ctf-2024-public/tree/main/blockchain/burgercoin/solve"]]
 
 [[steps]]
@@ -817,6 +833,7 @@ language = "LaTeX"
 tags = ["latex conditionals", "hidden output", "page overflow"]
 also = ["web-rce"]
 related = ["ps-server-side-template-injection"]
+local = true
 reads = [["Can You Accept LaTeX Files from Strangers? (paper)", "https://arxiv.org/abs/2102.00856"]]
 writeups = [["b01lersCTF 2024 author's write-up (Jihun Hwang)", "https://jihunhwang.github.io/b01lersCTF_2024_author_writeup"]]
 

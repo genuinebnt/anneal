@@ -72,6 +72,13 @@ the backup file of `/api/export`.
 `compilers.toml`, limits size and flags, and reads `ANNEAL_COMPILER_EXPLORER` for another address (the tests use a stand-in).
 Dogbolt has no public API and can't be embedded, so the bench links to it.
 
+## Rules the pages share
+
+- A skill starts at the level of the path that first asks for it (its earliest must-learn there); its own `level` counts only when the path
+  never does. Repeats of a task (`repeats`) are listed but not counted, so every count can reach its end.
+- Nothing that was just pressed may move: what appears after solving comes after the button, and the write-ups stay shut.
+- Every difficulty has its own row in the map's strips for libraries and contests.
+
 ## Tests
 
 - `crates/api/tests/security.rs` (progress, backup, compile), `crates/content` (content rules), `web/src/security.test.ts` (search, model).

@@ -40,7 +40,11 @@ export function useSpy(elements: () => HTMLElement[], room: number, deps: unknow
         const look = () => {
             frame = 0;
             if (held.current !== null) return setAt(held.current);
-            const line = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr-h")) || 0) + room;
+            const top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr-h")) || 0) + room;
+            // over the last screenful the line that counts as read goes down to the bottom, so the last parts get their turn too
+            const all = document.documentElement.scrollHeight - innerHeight;
+            const near = Math.min(innerHeight, all);
+            const line = near > 0 ? top + (innerHeight - top) * Math.max(0, 1 - (all - scrollY) / near) : top;
             let k = 0;
             elements().forEach((e, i) => e.getBoundingClientRect().top < line && (k = i));
             setAt(k);

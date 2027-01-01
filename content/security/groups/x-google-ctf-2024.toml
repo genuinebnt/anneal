@@ -172,6 +172,7 @@ language = "C"
 tags = ["aes cbc", "malleability", "command injection"]
 needs = ["k-aes"]
 related = ["xgoogle-ctf-2025-underhanded"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/google/google-ctf/blob/main/2024/quals/pwn-encrypted-runner/challenge/solve.py"]]
 
 [[steps]]
@@ -276,6 +277,7 @@ tags = ["private set membership", "blinded points", "elliptic curve linearity"]
 also = ["cr-ecc"]
 needs = ["chk-curves-starter"]
 related = ["xsekaictf-2023-cryptography-2", "xuiuctf-2023-morphing"]
+local = true
 reads = [["Private set intersection, lecture slides (Claudio Orlandi)", "https://cs.au.dk/~orlandi/crycom/9-PSI.pdf"]]
 writeups = [["Organisers' solution", "https://github.com/google/google-ctf/blob/main/2024/quals/crypto-blinders/challenge/solve.py"]]
 
@@ -299,6 +301,7 @@ tags = ["triple des", "complementation property", "parity bits", "faulty key"]
 also = ["cr-blockhard"]
 needs = ["k-des"]
 related = ["xgoogle-ctf-2024-idea", "k-des"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/google/google-ctf/blob/main/2024/quals/crypto-desfunctional/challenge/solve.py"]]
 
 [[steps]]
@@ -319,6 +322,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "Python"
 tags = ["idea cipher", "related key", "reduced rounds", "query budget"]
 related = ["xgoogle-ctf-2024-desfunctional", "xdicectf-2026-carry-the-flame"]
+local = true
 reads = [["Key-Schedule Cryptanalysis of IDEA and others (Kelsey, Schneier, Wagner)", "https://www.schneier.com/wp-content/uploads/2016/02/paper-key-schedule.pdf"]]
 writeups = [["Organisers' solution", "https://github.com/google/google-ctf/blob/main/2024/quals/crypto-idea/challenge/solve.py"]]
 
@@ -384,6 +388,7 @@ tags = ["fiat shamir", "md5 collision", "rabin", "zero knowledge"]
 also = ["cr-hash"]
 needs = ["chk-sigma-protocols", "chk-collisions"]
 related = ["xhitcon-ctf-2025-pedantic", "xgoogle-ctf-2024-pycalc", "xgoogle-ctf-2018-finals-hrefin"]
+local = true
 reads = [["Zero Knowledge Proofs: An illustrated primer, Part 2 (Matthew Green)", "https://blog.cryptographyengineering.com/2017/01/21/zero-knowledge-proofs-an-illustrated-primer-part-2/"]]
 writeups = [["Google CTF 2024, ZKPOK (CTFtime)", "https://ctftime.org/writeup/39226"]]
 
@@ -518,6 +523,7 @@ language = "Assembly"
 tags = ["uxn", "banned opcodes", "self modifying code"]
 also = ["odd-arch"]
 related = ["xgoogle-ctf-2023-auxin"]
+local = true
 
 [[steps]]
 id = "xgoogle-ctf-2024-h8-teaser"
@@ -559,6 +565,7 @@ language = "Python"
 tags = ["nand gates", "shift register", "hardware trojan", "full adder"]
 needs = ["fl-bloke2"]
 related = ["xgoogle-ctf-2025-hwsim", "xb01lers-ctf-2025-block-cipher", "fl-bloke2", "lo-google-ctf-finals-2019-gpurtl", "lo-google-ctf-2019-qualifier-minetest-circuit-challenge"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/google/google-ctf/blob/main/2024/quals/misc-hwsim/challenge/solution_notes.md"]]
 
 [[steps]]
@@ -601,6 +608,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "Python"
 tags = ["universal newlines", "record injection", "text database"]
 related = ["rmx-elf-arm-race-condition", "xgoogle-ctf-2018-beginners-re-mngmnt-iface"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/google/google-ctf/tree/main/2024/quals/misc-py-storage/solution"]]
 
 [[steps]]

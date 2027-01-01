@@ -417,3 +417,63 @@ test("a level typed as a search brings that level first", async ({ page }) => {
     await expect(page.getByText("Level 3 is Shapes in memory.")).toBeVisible();
     await expect(page.locator("#res .hx-st").first()).toContainText("Level 3");
 });
+
+test("your own code compiles from the keyboard, one button sends it, and one message says what is wrong", async ({ page }) => {
+    await page.route("**/api/security/compile", (r) => {
+        const bad = (r.request().postDataJSON() as { source: string }).source.includes("oops");
+        return r.fulfill({ json: bad ? { ok: false, lines: [], from: [], messages: "<source>:1:1: error: unknown type name 'oops'" } : { ok: true, lines: ["f:", "        ret"], from: [0, 1], messages: "" } });
+    });
+    await page.goto("/security/c/hello");
+    const bench = page.locator(".hx-bench.cmp");
+    await bench.getByRole("button", { name: "Edit" }).click();
+    const code = bench.getByLabel("C source, your version");
+    await code.fill("int f(void) { return 1; }");
+    await expect(bench.getByRole("button", { name: "Compile both" })).toHaveCount(1);
+    await code.press("ControlOrMeta+Enter");
+    await expect(bench.locator("#p1")).toContainText("Compiled live with");
+    await expect(code).toBeFocused();
+    await code.fill("oops f(void);");
+    await bench.getByRole("button", { name: "Compile both" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(bench.getByText("unknown type name 'oops'")).toHaveCount(1);
+    // the button is gone, and the keyboard goes on in the code
+    await expect(code).toBeFocused();
+});
+
+test("solving moves nothing under the pointer", async ({ page }) => {
+    const id = "xuiuctf-2023-vmwhere1";
+    await clear(page, id);
+    await page.goto(`/security/c/${id}`);
+    const button = page.getByRole("button", { name: "Mark solved" });
+    await button.scrollIntoViewIfNeeded();
+    const at = (await button.boundingBox())!;
+    await button.click();
+    const after = page.getByRole("button", { name: "Mark unsolved" });
+    await expect(after).toBeVisible();
+    const now = (await after.boundingBox())!;
+    expect([Math.round(now.x), Math.round(now.y)]).toEqual([Math.round(at.x), Math.round(at.y)]);
+    await clear(page, id);
+});
+
+test("a skill starts where the path first asks for it, and all of it can be solved", async ({ page }) => {
+    const o = await guide(page);
+    const k = o.skills.find((x) => x.id === "vm-simple")!;
+    await page.route("**/api/security", (r) => r.fulfill({ json: { ...o, progress: { ...o.progress, solved: Object.fromEntries(k.steps.map((id) => [id, "2027-01-01T00:00:00Z"])) } } }));
+    await page.goto("/security/skills/vm-simple?show=all");
+    await expect(page.getByRole("heading", { name: "All solved" })).toBeVisible();
+    const n = await page.locator(".hx-two > div > .hx-steps > li").count();
+    await expect(page.locator(".hx-rail .hx-tkf")).toHaveText(`${n} of ${n} solved`);
+    const first = o.groups.find((g) => g.kind === "level" && g.path.some((id) => k.steps.includes(id) && o.groups.some((x) => x.steps.some((s) => s.id === id && s.priority === "must"))))!;
+    await expect(page.getByText(`Starts at level ${first.number}.`)).toBeVisible();
+});
+
+test("on a phone a tapped byte stays in sight above its sheet, and the tabs all fit", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/security");
+    const byte = page.locator('[data-b="t-gdb"]');
+    await byte.evaluate((e) => scrollBy(0, e.getBoundingClientRect().top - 641));
+    await byte.click();
+    await expect.poll(async () => (await byte.boundingBox())!.y + 42 < (await page.locator(".hx-sheet").boundingBox())!.y).toBe(true);
+    const tabs = page.locator(".hd-tabs");
+    expect(await tabs.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+});

@@ -23,6 +23,7 @@ tags = ["shamir secret sharing", "biased randomness", "chinese remainder theorem
 also = ["cr-random"]
 needs = ["xb01lers-ctf-2025-asss"]
 related = ["chk-one-time-pads-gone-wrong", "xhitcon-ctf-2025-sharing-is-caring", "xhitcon-ctf-2024-brokenshare"]
+local = true
 writeups = [["HITCON CTF 2023, Share (7Rocky)", "https://7rocky.github.io/en/ctf/other/hitcon-ctf/share/"]]
 
 [[steps]]
@@ -45,6 +46,7 @@ tags = ["textbook rsa", "multiplicative forgery", "smooth numbers", "hidden modu
 also = ["cr-rsa"]
 needs = ["chk-rsa-signatures"]
 related = ["xgoogle-ctf-2021-adspam", "xdownunderctf-2025-sh-rsa", "xgoogle-ctf-2023-primes", "xutctf-2024-simple-signature", "chk-rsa-signatures"]
+local = true
 reads = [["Practical Cryptanalysis of ISO/IEC 9796-2 and EMV Signatures (paper)", "https://ia.cr/2009/203"]]
 
 [[steps]]
@@ -66,6 +68,7 @@ language = "Python"
 tags = ["siphash", "python hash seed", "seed brute force", "hash collision"]
 also = ["lang-python"]
 related = ["xsekaictf-2023-diffecientwo", "xsekaictf-2025-vkfs"]
+local = true
 
 [[steps]]
 id = "xhitcon-ctf-2023-random-shuffling-algorithm"
@@ -128,6 +131,7 @@ language = "JavaScript"
 tags = ["path traversal", "nim", "privilege file"]
 also = ["pwn-boss"]
 related = ["xsekaictf-2024-ndwpp"]
+local = true
 writeups = [["HITCON CTF and SECCON CTF 2023 write-up, by Huli", "https://blog.huli.tw/2023/09/23/en/hitcon-seccon-ctf-2023-writeup/"]]
 
 [[steps]]
@@ -149,6 +153,7 @@ language = "JavaScript"
 tags = ["web worker", "js sandbox escape", "sanitizer api", "csp", "offscreen canvas"]
 also = ["web-xss", "lang-js"]
 related = ["xdicectf-2021-web-ide", "xdicectf-2023-jwtjail", "xgoogle-ctf-2018-finals-blind-xss"]
+local = true
 writeups = [["HITCON CTF and SECCON CTF 2023 write-up, by Huli", "https://blog.huli.tw/2023/09/23/en/hitcon-seccon-ctf-2023-writeup/"]]
 
 [[steps]]
@@ -170,6 +175,7 @@ language = "TypeScript"
 tags = ["electron", "markdown", "content disposition"]
 also = ["web-chain"]
 related = ["xb01lers-ctf-2025-njaas", "xuiuctf-2024-pwnypass-2"]
+local = true
 writeups = [["HITCON CTF and SECCON CTF 2023 write-up, by Huli", "https://blog.huli.tw/2023/09/23/en/hitcon-seccon-ctf-2023-writeup/"]]
 
 [[steps]]
@@ -212,6 +218,7 @@ tags = ["elliptic curve rsa", "decryption oracle", "factoring", "paper reading"]
 also = ["cr-rsa"]
 needs = ["k-rsa", "chk-curves-starter"]
 related = ["xdicectf-2023-rsabin"]
+local = true
 reads = [["A New RSA Variant Based on Elliptic Curves (paper)", "https://eprint.iacr.org/2023/1299"]]
 
 [[steps]]
@@ -273,6 +280,7 @@ language = "Python"
 tags = ["aes cbc", "padding oracle", "custom padding", "chosen ciphertext"]
 needs = ["chk-padding-attacks"]
 related = ["xb01lers-ctf-2024-counter-block-chaining"]
+local = true
 writeups = [["HITCON CTF 2023, Careless Padding (CTFtime)", "https://ctftime.org/writeup/37913"]]
 
 [[steps]]
@@ -439,6 +447,7 @@ tags = ["pyamf", "amf deserialization", "gadget hunting", "source audit"]
 also = ["lang-python"]
 needs = ["ps-insecure-deserialization"]
 related = ["xsekaictf-2023-just-another-pickle-jail", "xgoogle-ctf-2025-inspector-gadget"]
+local = true
 writeups = [["HITCON CTF and SECCON CTF 2023 write-up, by Huli", "https://blog.huli.tw/2023/09/23/en/hitcon-seccon-ctf-2023-writeup/"]]
 
 [[steps]]
@@ -500,6 +509,7 @@ language = "JavaScript"
 tags = ["mime sniffing", "csp", "iframe sandbox"]
 also = ["web-http"]
 related = ["xdownunderctf-2024-sniffy", "xgoogle-ctf-2019-finals-genie"]
+local = true
 writeups = [["HITCON CTF and SECCON CTF 2023 write-up, by Huli", "https://blog.huli.tw/2023/09/23/en/hitcon-seccon-ctf-2023-writeup/"]]
 
 [[steps]]

@@ -189,6 +189,7 @@ language = "Python"
 tags = ["lsb oracle", "noisy oracle", "biased random", "binary search"]
 needs = ["k-rsa"]
 related = ["pals-set-6-rsa-and-dsa", "xgoogle-ctf-2022-maybe-someday", "xla-ctf-2024-pprngc", "xhitcon-ctf-2024-zkpof"]
+local = true
 reads = [["LSBit Oracle attack (Crypton)", "https://cocalc.com/github/ashutosh1206/crypton/blob/master/RSA-encryption/Attack-LSBit-Oracle/README.md"]]
 writeups = [["Organisers' solution", "https://github.com/google/google-ctf/blob/main/2018/quals/crypto-perfect-secrecy/healthcheck/solution.py"]]
 
@@ -294,6 +295,7 @@ language = "JavaScript"
 tags = ["angularjs", "server side rendering", "template injection", "i18n"]
 also = ["web-path"]
 related = ["xgoogle-ctf-2017-b2p", "ps-server-side-template-injection"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/google/google-ctf/blob/main/2018/quals/web-translate/solutions.md"]]
 
 [[steps]]

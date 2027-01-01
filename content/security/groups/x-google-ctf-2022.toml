@@ -273,6 +273,7 @@ tags = ["rsa crt fault", "coppersmith multivariate", "asn1 like encoding", "time
 also = ["cr-sign"]
 needs = ["xla-ctf-2026-six-seven-again"]
 related = ["xuiuctf-2022-bro-key-n"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/google/google-ctf/blob/main/2022/quals/crypto-custom-protocol/healthcheck/solve.sage"]]
 
 [[steps]]
@@ -385,6 +386,7 @@ tags = ["paillier", "padding oracle", "homomorphic encryption", "adaptive search
 also = ["cr-rsa"]
 needs = ["xgoogle-ctf-2024-ilovecrackmes"]
 related = ["chk-padding-attacks", "xdownunderctf-2025-yet-another-login", "xdicectf-2021-benaloh", "xgoogle-ctf-2018-perfect-secrecy", "xdownunderctf-2025-good-game-spawn-point"]
+local = true
 writeups = [["Google CTF 2022, Maybe Someday (willwam.me)", "https://willwam.me/posts/2022-07-05-googlectf-maybesomeday"]]
 
 [[steps]]
@@ -428,6 +430,7 @@ tags = ["unsafe deserialization", "vm2", "type confusion", "thenable objects"]
 also = ["web-xss", "misc-jail"]
 needs = ["ps-insecure-deserialization"]
 related = ["xdicectf-2023-jwtjail", "xgoogle-ctf-2020-littlethings", "xdicectf-2022-vm-calc"]
+local = true
 writeups = [["Google CTF 2022 write-up, by Huli", "https://blog.huli.tw/2022/07/09/en/google-ctf-2022-writeup/"]]
 
 [[steps]]
@@ -474,6 +477,7 @@ tags = ["postmessage", "client side race", "transferable objects", "sandbox ifra
 also = ["web-xss", "web-leak"]
 needs = ["xgoogle-ctf-2019-pastetastic"]
 related = ["ps-race-conditions", "xgoogle-ctf-2025-postviewer5", "xgoogle-ctf-2019-finals-bsaber", "xsekaictf-2023-leakless-note"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/google/google-ctf/blob/main/2022/quals/web-postviewer/WRITEUP.md"]]
 
 [[steps]]
@@ -529,6 +533,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "C"
 tags = ["i2c", "8051", "iot", "eeprom"]
 also = ["hardware", "pwn-logic"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/google/google-ctf/blob/main/2022/quals/hardware-weather/solution.md"]]
 
 [[steps]]

@@ -19,10 +19,6 @@ let last: string | null = null;
 let lit = false;
 const NAMES = "security.names";
 
-/** Steps with a gap (`null`) before each harder set. */
-type Strip = (Step | null)[];
-const gaps = (l: Step[]): Strip => l.flatMap((s, i) => (i && l[i - 1]!.difficulty !== s.difficulty ? [null, s] : [s]));
-
 interface Tip {
     x: number;
     y: number;
@@ -47,14 +43,14 @@ function Dump({ m }: { m: Model }) {
 
     const strips = useMemo(() => {
         const rest = ofKind(m, "library", "contest").flatMap((g) => g.steps.filter((x) => !x.level));
-        return m.topics.map((_, i) => gaps(rest.filter((x) => x.topic === i).sort((a, b) => a.difficulty - b.difficulty)));
+        return m.topics.map((_, i) => rest.filter((x) => x.topic === i).sort((a, b) => a.difficulty - b.difficulty));
     }, [m.groups]); // eslint-disable-line react-hooks/exhaustive-deps
     const path = ofKind(m, "level");
     // a byte is on the map once: what the path borrows from a track or a contest stands on the path
     const tracks = useMemo(() => ofKind(m, "track").map((g) => ({ g, steps: g.steps.filter((x) => !x.level) })), [m.groups]); // eslint-disable-line react-hooks/exhaustive-deps
     const shown = useCallback((x: Step) => topic === undefined || x.topic === topic, [topic]);
     // the arrows follow the squares as they are drawn: the path, the tracks, then each topic's strip
-    const order = useMemo(() => [...path.flatMap((g) => g.steps), ...tracks.flatMap((t) => t.steps), ...strips.flatMap((l) => l.filter((x) => x !== null))].filter(shown), [strips, shown]); // eslint-disable-line react-hooks/exhaustive-deps
+    const order = useMemo(() => [...path.flatMap((g) => g.steps), ...tracks.flatMap((t) => t.steps), ...strips.flat()].filter(shown), [strips, shown]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const pick = useCallback((id: string, bar = true) => {
         last = id;
@@ -67,7 +63,10 @@ function Dump({ m }: { m: Model }) {
         const to = order[at < 0 ? 0 : (at + by + order.length) % order.length];
         if (!to) return;
         pick(to.id, sheet);
-        // keep it in sight, above the sheet on a phone
+        reveal(to, sheet);
+    };
+    /** Keeps a byte in sight, above the sheet on a phone. */
+    const reveal = (to: Step, sheet: boolean) =>
         requestAnimationFrame(() => {
             const el = byteEl(to.id);
             const strip = dump.current?.querySelector<HTMLElement>(`[data-strip="${to.topic}"]`);
@@ -78,6 +77,9 @@ function Dump({ m }: { m: Model }) {
             const high = innerHeight - (sheet ? 300 : 80);
             if (top < low || top > high) scrollBy({ top: top - (low + high) / 2, behavior: calm() ? "instant" : "smooth" });
         });
+    const tap = (id: string) => {
+        pick(id);
+        if (innerWidth <= 980) reveal(m.step.get(id)!, true);
     };
     const shut = () => {
         if (sheet) setSheet(false);
@@ -159,7 +161,7 @@ function Dump({ m }: { m: Model }) {
     const level = path.map((g) => row(g, g.steps));
     const track = tracks.map((t) => row(t.g, t.steps));
     const has = (l: { steps: Step[] }[]) => l.some((g) => g.steps.some(shown));
-    const more = strips.reduce((n, l, i) => n + (topic === undefined || topic === i ? l.filter(Boolean).length : 0), 0);
+    const more = strips.reduce((n, l, i) => n + (topic === undefined || topic === i ? l.length : 0), 0);
     return (
         <TrailContext value={{ to: topic === undefined ? "/security" : `/security?topic=${topic}`, label: "the map", within: " on the map", ids: order.map((x) => x.id) }}>
             <div className="hx-top" onKeyDown={keys}>
@@ -173,9 +175,9 @@ function Dump({ m }: { m: Model }) {
                 <Topics m={m} value={topic} onChange={choose} />
                 <p className="hx-hm" role="status">{topic !== undefined && <HowMany m={m} topic={topic} onClear={() => choose(undefined)} />}</p>
                 <div className="hx-map">
-                    <div className={`hx-dump${names ? " nms" : ""}`} ref={dump} onPointerMove={hover} onPointerLeave={() => setTip(null)} onClick={(e) => {
+                    <div className={`hx-dump${names ? " nms" : ""}${topic === undefined ? "" : " flt"}`} ref={dump} onPointerMove={hover} onPointerLeave={() => setTip(null)} onClick={(e) => {
                         const b = (e.target as Element).closest<HTMLElement>("[data-b]");
-                        if (b) pick(b.dataset.b!);
+                        if (b) tap(b.dataset.b!);
                     }}>
                         <div className="hx-seg top">
                             <div className="hx-key2">
@@ -193,12 +195,12 @@ function Dump({ m }: { m: Model }) {
                         {level}
                         {has(tracks) && <div className="hx-seg"><h2>Tracks</h2><small>beside the path, one subject each</small></div>}
                         {track}
-                        {more > 0 && <div className="hx-seg"><h2>Libraries and contests</h2><small>{count(more)} more for practice. Easiest first, with a gap before each harder set</small></div>}
+                        {more > 0 && <div className="hx-seg"><h2>Libraries and contests</h2><small>{count(more)} more for practice. Each row is one difficulty, the easiest first</small></div>}
                         {strips.map((l, i) => {
                             const at = offset;
                             offset += l.length;
                             if (!l.length || !(topic === undefined || topic === i)) return null;
-                            return <StripRow key={i} m={m} topic={i} strip={l} offset={at} picked={s.topic === i ? s.id : null} onPick={pick} onTip={setTip} />;
+                            return <StripRow key={i} m={m} topic={i} strip={l} offset={at} picked={s.topic === i ? s.id : null} onPick={tap} onTip={setTip} />;
                         })}
                     </div>
                     <Inspector m={m} s={s} next={s === next} onMove={move} />
@@ -240,33 +242,44 @@ const Row = memo(function Row({ m, g, steps, offset, names, topic, next, picked,
     );
 });
 
-/** One topic's packed squares, on a canvas: full colour is solved, pale is not. */
-function StripRow({ m, topic, strip, offset, picked, onPick, onTip }: { m: Model; topic: number; strip: Strip; offset: number; picked: string | null; onPick: (id: string) => void; onTip: (t: Tip | null) => void }) {
+/** Room for a row's byte beside its squares. */
+const LABEL = 28;
+/** One topic's packed squares, on a canvas: full colour is solved, pale is not. Each difficulty starts a row, named by its byte. */
+function StripRow({ m, topic, strip, offset, picked, onPick, onTip }: { m: Model; topic: number; strip: Step[]; offset: number; picked: string | null; onPick: (id: string) => void; onTip: (t: Tip | null) => void }) {
     const canvas = useRef<HTMLCanvasElement>(null);
-    const grid = useRef({ n: 1, size: 1 });
-    const total = strip.filter(Boolean).length;
-    const solved = strip.reduce((n, s) => n + (s && m.solved.has(s.id) ? 1 : 0), 0);
+    const sets = useMemo(() => [1, 2, 3, 4, 5].map((d) => strip.filter((s) => s.difficulty === d)).filter((l) => l.length), [strip]);
+    /** Squares in a row, their size, and where each set begins. */
+    const grid = useRef({ n: 1, size: 1, tops: [] as number[] });
+    const solved = done(m, strip);
     useLayoutEffect(() => {
         const c = canvas.current!;
         const draw = () => {
             const w = c.clientWidth;
             if (!w) return;
             const css = getComputedStyle(c);
-            const n = Math.floor(w / (w < 500 ? 12 : 14));
-            const size = w / n;
-            const h = Math.ceil(strip.length / n) * size;
+            const n = Math.floor((w - LABEL) / (w < 500 ? 13 : 14));
+            const size = (w - LABEL) / n;
+            let h = 0;
+            const tops = sets.map((l) => {
+                const top = h;
+                h += Math.ceil(l.length / n) * size + 4;
+                return top;
+            });
+            h -= 4;
             const dpr = Math.min(devicePixelRatio || 1, 3);
-            grid.current = { n, size };
+            grid.current = { n, size, tops };
             c.width = w * dpr;
             c.height = h * dpr;
             c.style.height = `${h}px`;
             const x = c.getContext("2d")!;
             x.scale(dpr, dpr);
             x.fillStyle = css.color;
-            strip.forEach((s, i) => {
-                if (!s) return;
-                const X = (i % n) * size + 1;
-                const Y = Math.floor(i / n) * size + 1;
+            x.font = `500 12px ${css.getPropertyValue("--mono")}`;
+            x.textBaseline = "middle";
+            sets.forEach((l, k) => x.fillText(byteOf(l[0]!).toUpperCase(), 0, tops[k]! + size / 2 + 1));
+            sets.forEach((l, k) => l.forEach((s, i) => {
+                const X = LABEL + (i % n) * size + 1;
+                const Y = tops[k]! + Math.floor(i / n) * size + 1;
                 x.globalAlpha = m.solved.has(s.id) ? 1 : 0.24;
                 x.fillRect(X, Y, size - 2, size - 2);
                 if (s.id !== picked) return;
@@ -275,9 +288,10 @@ function StripRow({ m, topic, strip, offset, picked, onPick, onTip }: { m: Model
                 x.strokeStyle = css.getPropertyValue("--fg");
                 x.lineWidth = 2;
                 x.strokeRect(X, Y, size - 2, size - 2);
-            });
+            }));
         };
         draw();
+        void document.fonts.ready.then(draw);
         const ro = new ResizeObserver(draw);
         ro.observe(c);
         const theme = new MutationObserver(draw);
@@ -289,11 +303,14 @@ function StripRow({ m, topic, strip, offset, picked, onPick, onTip }: { m: Model
             theme.disconnect();
             dark.removeEventListener("change", draw);
         };
-    }, [strip, m.solved, picked]);
+    }, [sets, m.solved, picked]);
     const at = (e: { clientX: number; clientY: number }) => {
         const r = canvas.current!.getBoundingClientRect();
-        const { n, size } = grid.current;
-        return strip[Math.floor((e.clientY - r.top) / size) * n + Math.floor((e.clientX - r.left) / size)];
+        const { n, size, tops } = grid.current;
+        const y = e.clientY - r.top;
+        const col = Math.floor((e.clientX - r.left - LABEL) / size);
+        const k = tops.findLastIndex((t) => t <= y);
+        return col < 0 || col >= n ? undefined : sets[k]?.[Math.floor((y - tops[k]!) / size) * n + col];
     };
     return (
         <div className="hx-ln hx-rows hx-stp" style={tone(topic)}>
@@ -303,7 +320,7 @@ function StripRow({ m, topic, strip, offset, picked, onPick, onTip }: { m: Model
                 data-strip={topic}
                 style={{ color: "var(--t)" }}
                 role="img"
-                aria-label={`${total} ${m.topics[topic]} challenges, ${solved} solved`}
+                aria-label={`${strip.length} ${m.topics[topic]} challenges, ${solved} solved. ${sets.map((l) => `${DIFFICULTY[l[0]!.difficulty]}: ${l.length}`).join(", ")}`}
                 onClick={(e) => {
                     const s = at(e);
                     if (s) onPick(s.id);
@@ -316,7 +333,7 @@ function StripRow({ m, topic, strip, offset, picked, onPick, onTip }: { m: Model
             />
             <Link to="/security/challenges" search={{ topic, from: "more" }}>
                 <b>{m.topics[topic]}</b>
-                <span>{solved}/{total}</span>
+                <span>{solved}/{strip.length}</span>
                 <Right />
             </Link>
         </div>

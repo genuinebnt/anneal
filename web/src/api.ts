@@ -1142,7 +1142,7 @@ export interface SecStepFull extends SecStep {
     links: [string, string][]; password: string | null; tasks: string[]; done_when: string | null; hint: string | null; alternative: string | null;
     gap: string | null; rest: string[]; lectures: [string, string, string][];
     /** `tags` and `writeups` give the answer away. */
-    tags: string[]; also: string[]; needs: string[]; related: string[]; server: boolean; reads: [string, string][]; writeups: [string, string][];
+    tags: string[]; also: string[]; needs: string[]; related: string[]; server: boolean; local: boolean; reads: [string, string][]; writeups: [string, string][];
 }
 export interface SecStepState { solved_at: string | null; tasks: boolean[]; note: string }
 /** The compiler bench: recorded builds, the compilers Compiler Explorer has, and whether this server may ask it for a build. */

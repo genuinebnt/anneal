@@ -62,6 +62,7 @@ language = "Python"
 tags = ["lfsr", "noisy keystream", "fast correlation attack", "parity checks"]
 needs = ["chk-shift-registers"]
 related = ["xhitcon-ctf-2024-hyper512", "chk-learning-with-errors-part-1", "chk-shift-registers"]
+local = true
 reads = [["Correlation attack (Wikipedia)", "https://en.wikipedia.org/wiki/Correlation_attack"]]
 writeups = [["DiceCTF 2022, correlated (CTFtime)", "https://ctftime.org/writeup/32262"]]
 
@@ -84,6 +85,7 @@ language = "Python"
 tags = ["ckks", "homomorphic encryption", "decryption leak", "polynomial ring"]
 needs = ["xdicectf-2024-inversion"]
 related = ["chk-learning-with-errors-part-2", "xdicectf-2024-inversion"]
+local = true
 writeups = [["DiceCTF 2022, Learning Without Errors (grhkm)", "https://grhkm21.github.io/posts/dice-learning-without-errors"]]
 
 [[steps]]
@@ -106,6 +108,7 @@ tags = ["verifiable delay function", "wesolowski proof", "smooth numbers", "fiat
 also = ["cr-rsa"]
 needs = ["k-rsa"]
 related = ["xla-ctf-2025-p-vs-np", "xdicectf-2024-floordrop"]
+local = true
 reads = [["A Survey of Two Verifiable Delay Functions (paper)", "https://eprint.iacr.org/2018/712"]]
 
 [[steps]]
@@ -128,6 +131,7 @@ tags = ["sidh", "isogeny", "timing leak", "adaptive attack"]
 also = ["cr-ecc"]
 needs = ["chk-road-to-sidh"]
 related = ["chk-edwards-curves-and-side-channels", "chk-road-to-sidh"]
+local = true
 
 [[steps]]
 id = "xdicectf-2022-rejected"
@@ -148,6 +152,7 @@ language = "Python"
 tags = ["lfsr", "rejection sampling", "linear algebra gf2", "chosen modulus"]
 needs = ["chk-shift-registers"]
 related = ["xdicectf-2024-rps-casino", "chk-brainteasers-part-2"]
+local = true
 
 [[steps]]
 id = "xdicectf-2022-shibari"
@@ -249,6 +254,7 @@ tags = ["python bytecode", "opcode filter", "setattr gift", "no calls"]
 also = ["lang-python"]
 needs = ["xla-ctf-2023-pycjail"]
 related = ["xdicectf-2021-ti1337plusce"]
+local = true
 
 [[steps]]
 id = "xdicectf-2022-undefined"
@@ -290,6 +296,7 @@ tags = ["pickle opcodes", "error leak", "find class blocked"]
 also = ["lang-python"]
 needs = ["xdicectf-2024-unipickle"]
 related = ["xla-ctf-2023-snek"]
+local = true
 
 [[steps]]
 id = "xdicectf-2022-baby-rop"
@@ -656,6 +663,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "Python"
 tags = ["leveldb", "account", "admin"]
 related = ["lo-35c3-ctf-filemanager", "xdicectf-2022-dicevault"]
+local = true
 writeups = [["What I learned from DiceCTF 2022, by Huli", "https://blog.huli.tw/2022/02/08/en/what-i-learned-from-dicectf-2022/"]]
 
 [[steps]]
@@ -677,6 +685,7 @@ language = "TypeScript"
 tags = ["deno", "ejs include", "nginx temp file", "permission sandbox escape"]
 also = ["web-path"]
 related = ["xuiuctf-2022-spoink", "xdef-con-quals-2023-brinebid", "xhitcon-ctf-2024-truth-of-npm"]
+local = true
 writeups = [["DiceCTF 2022 write-ups, by Strellic (the author)", "https://strlc.pages.dev/posts/dicectf_2022_writeups"]]
 
 [[steps]]
@@ -698,6 +707,7 @@ language = "Python"
 tags = ["xs leak", "cache timing", "frame count"]
 also = ["web-browser"]
 related = ["xdicectf-2022-carrot"]
+local = true
 writeups = [["What I learned from DiceCTF 2022, by Huli", "https://blog.huli.tw/2022/02/08/en/what-i-learned-from-dicectf-2022/"]]
 
 [[steps]]
@@ -742,6 +752,7 @@ language = "JavaScript"
 tags = ["weak token", "hmac", "note id"]
 also = ["cr-random"]
 related = ["xla-ctf-2023-uuid-hell", "chk-random-number-generators", "xb01lers-ctf-2025-when"]
+local = true
 writeups = [["DiceCTF 2022 write-ups, by chovid99", "https://chovid99.github.io/posts/dicectf-2022"]]
 
 [[steps]]
@@ -763,6 +774,7 @@ language = "JavaScript"
 tags = ["sqlite", "named parameters", "markdown injection", "regexp state"]
 also = ["web-sql"]
 related = ["xla-ctf-2025-purell"]
+local = true
 writeups = [["What I learned from DiceCTF 2022, by Huli", "https://blog.huli.tw/2022/02/08/en/what-i-learned-from-dicectf-2022/"]]
 
 [[steps]]
@@ -784,6 +796,7 @@ language = "JavaScript"
 tags = ["jsonp", "csp bypass", "jwt"]
 also = ["web-token"]
 related = ["xgoogle-ctf-2020-littlethings"]
+local = true
 writeups = [["DiceCTF 2022 write-ups, by Strellic (the author)", "https://strlc.pages.dev/posts/dicectf_2022_writeups"]]
 
 [[steps]]
@@ -805,6 +818,7 @@ language = "JavaScript"
 tags = ["closed shadow dom", "css property", "execcommand", "selection"]
 also = ["web-xss"]
 related = ["xgoogle-ctf-2024-in-the-shadows", "xgoogle-ctf-2018-finals-blind-xss"]
+local = true
 writeups = [["What I learned from DiceCTF 2022, by Huli", "https://blog.huli.tw/2022/02/08/en/what-i-learned-from-dicectf-2022/"]]
 
 [[steps]]
@@ -827,5 +841,6 @@ tags = ["vm2", "sandbox escape", "calculator"]
 also = ["lang-js"]
 needs = ["ps-prototype-pollution"]
 related = ["xdicectf-2023-jwtjail", "xgoogle-ctf-2022-horkos", "xuiuctf-2023-rattler-read", "xla-ctf-2024-yacc", "xhitcon-ctf-2025-calc"]
+local = true
 reads = [["Node.js sandboxes are open to prototype pollution, The Daily Swig", "https://portswigger.net/daily-swig/node-js-sandboxes-are-open-to-prototype-pollution"]]
 writeups = [["DiceCTF 2022 write-ups, by Strellic (the author)", "https://strlc.pages.dev/posts/dicectf_2022_writeups"]]

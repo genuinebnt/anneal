@@ -480,6 +480,7 @@ tags = ["commitment scheme", "meet in the middle", "small seed", "time limit"]
 also = ["cr-hash"]
 needs = ["chk-birthdays"]
 related = ["chk-birthdays", "xdicectf-2022-commitment-issues"]
+local = true
 reads = [["Bit Commitment Using Pseudorandomness (Moni Naor)", "https://typeset.io/pdf/bit-commitment-using-pseudo-randomness-4kqyedfeac.pdf"]]
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2025/crypto/crypto-civilization/solve.py"]]
 
@@ -502,6 +503,7 @@ language = "Python"
 tags = ["aes ecb", "block splicing", "decryption oracle"]
 needs = ["k-modes"]
 related = ["xuiuctf-2022-mom-can-we-have-aes"]
+local = true
 writeups = [["LA CTF 2025 write-up, in Japanese (auth0r)", "https://zenn.dev/auth0r/articles/accc084b47df2b"]]
 
 [[steps]]
@@ -524,6 +526,7 @@ tags = ["aes gcm", "ghash", "nonce reuse", "binary field"]
 also = ["cr-hash"]
 needs = ["chk-authenticated-encryption"]
 related = ["xgoogle-ctf-2021-pythia", "chk-authenticated-encryption", "xhitcon-ctf-2025-granular-counter-mode"]
+local = true
 reads = [["Nonce-Disrespecting Adversaries: forgery attacks on GCM in TLS (paper)", "https://www.blackhat.com/docs/us-16/materials/us-16-Devlin-Nonce-Disrespecting-Adversaries-Practical-Forgery-Attacks-On-GCM-In-TLS-wp.pdf"]]
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2025/crypto/good-hash/solve.py"]]
 
@@ -547,6 +550,7 @@ tags = ["verifiable delay function", "pietrzak proof", "small modulus", "fiat sh
 also = ["cr-rsa"]
 needs = ["k-rsa"]
 related = ["xdicectf-2022-pow-pow"]
+local = true
 reads = [["A Survey of Two Verifiable Delay Functions (paper)", "https://eprint.iacr.org/2018/712"]]
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2025/crypto/p-vs-np/solve.sage"]]
 
@@ -570,6 +574,7 @@ tags = ["lcg", "related primes", "quadratic modulo power of two"]
 also = ["cr-random"]
 needs = ["xgoogle-ctf-2023-lcg"]
 related = ["chk-weak-primes-part-2", "fl-encryptor", "xgoogle-ctf-2023-lcg", "xb01lers-ctf-2025-losecash"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2025/crypto/quickprime/solve.sage"]]
 
 [[steps]]
@@ -592,6 +597,7 @@ language = "Python"
 tags = ["exponent not coprime", "edge case", "prime choice"]
 needs = ["k-rsa"]
 related = ["xb01lers-ctf-2024-half-big-rsa"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2025/crypto/rsaaas/solve.py"]]
 
 [[steps]]
@@ -614,6 +620,7 @@ tags = ["lcg", "sorted outputs", "lll", "seed recovery"]
 also = ["cr-random"]
 needs = ["xla-ctf-2024-shuffle"]
 related = ["xla-ctf-2024-any-percent-ssg", "xla-ctf-2024-shuffle", "xb01lers-ctf-2025-losecash"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/uclaacm/lactf-archive/blob/main/2025/crypto/shuffle-revenge/solve.md"]]
 
 [[steps]]
@@ -654,6 +661,7 @@ language = "JavaScript"
 tags = ["string replace pattern", "length limit", "csp nonce", "csrf", "cross subdomain"]
 also = ["web-browser", "web-access"]
 related = ["xla-ctf-2023-hptla", "xdicectf-2021-babier-csp"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2025/web/antisocial-media/solve.py"]]
 
 [[steps]]
@@ -674,6 +682,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "JavaScript"
 tags = ["sqlite", "null byte", "username truncation"]
 related = ["xla-ctf-2026-clawcha", "xgoogle-ctf-2023-under-construction-php", "xsekaictf-2023-text-sender"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2025/web/arclbroth/solve.py"]]
 
 [[steps]]
@@ -695,6 +704,7 @@ language = "Python"
 tags = ["cache key confusion", "mariadb collation", "trailing spaces", "flask caching"]
 also = ["web-http"]
 related = ["ps-web-cache-poisoning", "xgoogle-ctf-2023-under-construction-php", "xb01lers-ctf-2024-use-cache"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2025/web/cache-it-to-win-it/sol.py"], ["MySQL manual: The binary Collation Compared to _bin Collations", "https://dev.mysql.com/doc/refman/8.0/en/charset-binary-collations.html"]]
 
 [[steps]]
@@ -740,6 +750,7 @@ tags = ["connection pool", "timing attack", "xs search", "svelte"]
 also = ["web-browser"]
 needs = ["xla-ctf-2025-chessbased"]
 related = ["xsekaictf-2023-leakless-note", "xla-ctf-2024-jason-web-token", "xla-ctf-2025-chessbased", "lo-35c3-ctf-filemanager", "xdicectf-2025-convenience-store"]
+local = true
 reads = [["Connection Pool, XS-Leaks Wiki", "https://xsleaks.dev/docs/attacks/timing-attacks/connection-pool"]]
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/tree/main/2025/web/gigachessbased/solve"]]
 
@@ -761,6 +772,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "Python"
 tags = ["source inspection", "headers", "robots"]
 related = ["xla-ctf-2023-college-tour"]
+local = true
 
 [[steps]]
 id = "xla-ctf-2025-lucky-flag"
@@ -802,6 +814,7 @@ language = "JavaScript"
 tags = ["stored xss", "httponly", "admin endpoint"]
 also = ["web-access"]
 related = ["xla-ctf-2026-job-board", "xla-ctf-2023-metaverse", "xdicectf-2025-bcu-mutation"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2025/web/mavs-fan/solve.txt"]]
 
 [[steps]]
@@ -823,6 +836,7 @@ language = "JavaScript"
 tags = ["nextjs", "sourcemap", "dev server", "guestbook"]
 also = ["web-proto"]
 related = ["xdownunderctf-2025-mini-me", "xdicectf-2025-old-site-b-side", "xb01lers-ctf-2024-use-cache"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/tree/main/2025/web/old-site/solve"]]
 
 [[steps]]
@@ -844,6 +858,7 @@ language = "JavaScript"
 tags = ["physics", "websocket", "client authority"]
 also = ["net-read"]
 related = ["xla-ctf-2024-pogn", "g-packet", "xutctf-2024-cookie-clicker"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2025/web/plinko/solve.js"]]
 
 [[steps]]
@@ -865,6 +880,7 @@ language = "JavaScript"
 tags = ["filter bypass", "cookie theft", "event handlers", "practice levels"]
 needs = ["ps-cross-site-scripting-apprentice"]
 related = ["ps-cross-site-scripting-practitioner", "xla-ctf-2024-jsfudge", "ps-cross-site-scripting-apprentice", "xb01lers-ctf-2024-b01ler-ad", "xdicectf-2022-no-cookies"]
+local = true
 writeups = [["LA CTF write-ups, by jp0x1", "https://jp0x1.github.io/blog/lactf"]]
 
 [[steps]]
@@ -886,6 +902,7 @@ language = "Python"
 tags = ["cbc", "length oracle", "session forgery"]
 also = ["cr-block"]
 related = ["xla-ctf-2024-biscuit-of-totality", "chk-block-cipher-modes", "chk-stream-ciphers", "xuiuctf-2022-precisionism"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2025/web/whack-a-mole/solve.py"]]
 
 [[steps]]
@@ -907,6 +924,7 @@ language = "JavaScript"
 tags = ["math random", "xorshift128+", "z3", "single packet attack", "http2"]
 also = ["web-logic", "tool-solve"]
 related = ["xgoogle-ctf-2025-postviewer5", "chk-random-number-generators", "xb01lers-ctf-2024-b01lers-bracket"]
+local = true
 reads = [["There's Math.random(), and then there's Math.random() (V8 blog)", "https://v8.dev/blog/math-random"], ["Predicting Math.random() in Firefox using Z3 (Dennis Yurichev)", "https://yurichev.com/blog/xorshift/"]]
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/tree/main/2025/web/whats-my-number/solve"]]
 
@@ -928,6 +946,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 tags = ["docker registry", "image layers", "manifest"]
 also = ["web-base"]
 related = ["fl-antioch", "xla-ctf-2024-my-poor-git"]
+local = true
 reads = [["OCI Distribution Specification", "https://github.com/opencontainers/distribution-spec/blob/main/spec.md"]]
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2025/misc/broken-ships/sol.txt"]]
 
@@ -989,6 +1008,7 @@ language = "Python"
 tags = ["banned letter", "string escapes", "subclasses", "no builtins"]
 needs = ["xuiuctf-2022-safepy"]
 related = ["xb01lers-ctf-2025-haskelljail", "xcsaw-quals-2023-admindiscordbot"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2025/misc/farquaad/solve.py"], ["PEP 3131: Supporting Non-ASCII Identifiers", "https://peps.python.org/pep-3131/"]]
 
 [[steps]]
@@ -1076,6 +1096,7 @@ tags = ["code object replace", "type statement", "lazy evaluation", "python 3.14
 also = ["lang-python"]
 needs = ["xuiuctf-2022-a-horse-with-no-neighs"]
 related = ["xb01lers-ctf-2025-prismatic"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2025/misc/sneckos-lair/solve.txt"]]
 
 [[steps]]

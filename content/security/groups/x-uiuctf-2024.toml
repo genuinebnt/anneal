@@ -276,6 +276,7 @@ language = "Python"
 tags = ["determinant oracle", "chosen matrix", "leaked factor"]
 needs = ["chk-rsa-starter"]
 related = ["chk-brainteasers-part-1", "xdicectf-2023-time-travel"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/sigpwny/UIUCTF-2024-Public/blob/main/challenges/crypto/determined/solve.md"]]
 
 [[steps]]
@@ -298,6 +299,7 @@ tags = ["carmichael number", "pohlig hellman", "smooth order"]
 also = ["misc-program"]
 needs = ["xuiuctf-2023-crack-the-safe"]
 related = ["xuiuctf-2022-that-crete-log", "chk-fooling-a-prime-test", "xuiuctf-2023-crack-the-safe", "xuiuctf-2024-without-a-trace"]
+local = true
 reads = [["Prime and Prejudice: Primality Testing Under Adversarial Conditions (paper)", "https://eprint.iacr.org/2018/749"]]
 writeups = [["Organisers' write-up", "https://github.com/sigpwny/UIUCTF-2024-Public/blob/main/challenges/crypto/groups/SOLVE.md"]]
 
@@ -320,6 +322,7 @@ language = "Python"
 tags = ["ecm", "pollard p minus 1", "huge modulus", "small factor"]
 also = ["misc-program"]
 related = ["xla-ctf-2023-guess-the-bit"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/sigpwny/UIUCTF-2024-Public/blob/main/challenges/crypto/key-in-a-haystack/SOLVE.md"]]
 
 [[steps]]
@@ -384,6 +387,7 @@ language = "Python"
 tags = ["schnorr", "additive hash input", "signature forgery"]
 needs = ["k-sign"]
 related = ["xb01lers-ctf-2024-schnore", "xgoogle-ctf-2021-tonality"]
+local = true
 writeups = [["UIUCTF 2024 write-up (tsumiiiiiiii)", "https://tsumiiiiiiii.github.io/uiu24"]]
 
 [[steps]]
@@ -404,6 +408,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "Python"
 tags = ["matrix trace", "mixed radix", "chosen weights"]
 related = ["xuiuctf-2024-groups", "xcsaw-quals-2023-linear-aggressor"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/sigpwny/UIUCTF-2024-Public/blob/main/challenges/crypto/without-a-trace/solve.md"]]
 
 [[steps]]
@@ -425,6 +430,7 @@ language = "Python"
 tags = ["raw md5 sqli", "jwt kid", "hash injection"]
 needs = ["ps-jwt", "ps-sql-injection"]
 related = ["xdownunderctf-2025-yet-another-login", "xb01lers-ctf-2024-imagehost"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/sigpwny/UIUCTF-2024-Public/blob/main/challenges/web/fare-evasion/SOLVE.md"], ["SQL injection with raw MD5 hashes, Leet More CTF 2010", "https://jasper-22.blogspot.com/2010/11/sql-injection-with-raw-md5-hashes-leet.html"]]
 
 [[steps]]
@@ -447,6 +453,7 @@ tags = ["nextjs", "server actions", "host header", "redirect"]
 also = ["web-http"]
 needs = ["ps-server-side-request-forgery"]
 related = ["ps-http-host-header", "xb01lers-ctf-2025-njaas", "xdicectf-2025-old-site-b-side"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/sigpwny/UIUCTF-2024-Public/blob/main/challenges/web/log-action/SOLVE.md"], ["Digging for SSRF in NextJS apps, Assetnote", "https://assetnote.io/resources/research/digging-for-ssrf-in-nextjs-apps"]]
 
 [[steps]]
@@ -469,6 +476,7 @@ tags = ["browser extension", "autofill", "password manager"]
 also = ["web-proto"]
 needs = ["w-js"]
 related = ["xuiuctf-2024-pwnypass-2", "xdicectf-2025-dicepass", "xb01lers-ctf-2024-ghost-note", "xdicectf-2026-dicewallet"]
+local = true
 reads = [["DOM-based extension clickjacking, The Hacker News", "https://thehackernews.com/2025/08/dom-based-extension-clickjacking.html"]]
 writeups = [["Organisers' write-up", "https://github.com/sigpwny/UIUCTF-2024-Public/blob/main/challenges/web/pwnypass/solution/SOLUTION.md"]]
 
@@ -492,6 +500,7 @@ tags = ["browser extension", "hash length extension", "bfcache", "executescript"
 also = ["cr-hash"]
 needs = ["xuiuctf-2024-pwnypass"]
 related = ["chk-length-extension", "xhitcon-ctf-2023-harmony", "xuiuctf-2024-pwnypass"]
+local = true
 writeups = [["UIUCTF 2024 write-up, by tchen (Japanese)", "https://zenn.dev/tchen/articles/e854bfb6b7468e"]]
 
 [[steps]]
@@ -554,6 +563,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "Assembly"
 tags = ["pic16", "data compression", "uart", "tiny memory"]
 related = ["xdef-con-quals-2024-pass-it-on"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/sigpwny/UIUCTF-2024-Public/blob/main/challenges/misc/picoify/SOLVE.md"]]
 
 [[steps]]

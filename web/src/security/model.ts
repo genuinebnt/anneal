@@ -19,6 +19,10 @@ export interface Group extends Omit<SecGroup, "steps"> {
 }
 export interface Skill extends Omit<SecSkill, "steps"> {
     steps: Step[];
+    /** Without the repeats of a task that is met elsewhere: what is counted. */
+    once: Step[];
+    /** The level of the path that first asks for it, which is where it starts; the guide's own level for a skill the path never asks for. */
+    level: number;
     /** The skills that need this one. */
     opens: string[];
 }
@@ -74,7 +78,7 @@ export function guideOf(o: SecOverview): Guide {
     // the guide's own name for the sets that fit nowhere else
     const topics = o.topics.map((t) => (t === "Full CTF sets" ? "Side skills" : t));
     for (const k of o.skills) {
-        const K: Skill = { ...k, steps: [], opens: [] };
+        const K: Skill = { ...k, steps: [], once: [], opens: [] };
         skill.set(k.id, K);
         k.steps.forEach((id) => of.set(id, K));
     }
@@ -97,6 +101,11 @@ export function guideOf(o: SecOverview): Guide {
         g.steps = [...g.path.flatMap((id) => step.get(id) ?? []), ...g.steps.filter((s) => !walked.has(s.id))];
         g.steps.forEach((s) => (s.level = g.number ?? undefined));
     }
+    for (const k of skill.values()) {
+        k.once = k.steps.filter((s) => !s.repeats);
+        const met = k.once.flatMap((s) => (s.priority === "must" && s.level ? [s.level] : []));
+        if (met.length) k.level = Math.min(...met);
+    }
     const place = (l: SecLessonRow) => (SUBJECTS.indexOf(subjectOf(l)) + SUBJECTS.length + 1) % (SUBJECTS.length + 1);
     const lessons = [...o.lessons].sort((a, b) => place(a) - place(b));
     return { topics, groups: [...group.values()], steps: [...step.values()], step, group, skills: [...skill.values()], skill, lessons, lesson: new Map(lessons.map((l) => [l.id, l])), routes: o.routes, path: o.path };
@@ -108,7 +117,7 @@ export const ofKind = (g: Guide, ...kinds: Group["kind"][]) => g.groups.filter((
 export const levelOf = (g: Guide, s: Step) => (s.level === undefined ? undefined : g.groups.find((x) => x.kind === "level" && x.number === s.level));
 export const done = (m: Model, l: readonly { id: string }[]) => l.reduce((n, s) => n + (m.solved.has(s.id) ? 1 : 0), 0);
 /** Every must-learn of a level or a skill is solved. */
-export const mastered = (m: Model, g: { steps: Step[] }) => g.steps.every((s) => s.priority !== "must" || m.solved.has(s.id));
+export const mastered = (m: Model, g: { steps: Step[]; once?: Step[] }) => (g.once ?? g.steps).every((s) => s.priority !== "must" || m.solved.has(s.id));
 
 /** The next thing on the path: its first must-learn that is not solved, then whatever else is left. Nothing once it is all done. */
 export function nextUp(m: Model): Step | undefined {
@@ -140,7 +149,7 @@ export function isOpen(m: Model, k: Skill): boolean {
 }
 /** The first must-learn of a skill that is not solved, then whatever else is left. */
 export function nextOf(m: Model, k: Skill): Step | undefined {
-    const left = k.steps.filter((s) => !m.solved.has(s.id) && !s.repeats);
+    const left = k.once.filter((s) => !m.solved.has(s.id));
     return left.find((s) => s.priority === "must") ?? left[0];
 }
 

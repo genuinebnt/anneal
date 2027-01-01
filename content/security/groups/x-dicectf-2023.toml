@@ -338,6 +338,7 @@ tags = ["lcg cycle", "small exponent", "hastad broadcast", "coppersmith", "affin
 also = ["cr-random", "cr-lattice"]
 needs = ["chk-bad-public-exponents"]
 related = ["xhitcon-ctf-2023-random-shuffling-algorithm", "fl-over-the-rainbow", "xb01lers-ctf-2024-choose-the-param", "chk-bad-public-exponents"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/dicegang/dicectf-2023-challenges/blob/main/crypto/bbbb/solve.py"]]
 
 [[steps]]
@@ -360,6 +361,7 @@ tags = ["homomorphic encryption", "ckks", "matrix inverse", "multiplicative dept
 also = ["misc-program"]
 needs = ["xdicectf-2024-inversion"]
 related = ["xdicectf-2024-iinversion"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/dicegang/dicectf-2023-challenges/blob/main/crypto/he-matrix-inverse/sol.ctxt"]]
 
 [[steps]]
@@ -404,6 +406,7 @@ tags = ["ind cca2", "key combiner", "oaep", "implementation slip"]
 also = ["cr-rsa"]
 needs = ["k-rsa"]
 related = ["xdicectf-2023-provably-secure-2", "chk-padding"]
+local = true
 reads = [["Chosen-Ciphertext Security of Multiple Encryption (Dodis, Katz)", "https://cims.nyu.edu/~dodis/ps/2enc.pdf"]]
 writeups = [["Organisers' solution", "https://github.com/dicegang/dicectf-2023-challenges/blob/main/crypto/provably-secure/solve.py"]]
 
@@ -427,6 +430,7 @@ tags = ["ind cca2", "key combiner", "ciphertext splicing", "oaep"]
 also = ["cr-rsa"]
 needs = ["xdicectf-2023-provably-secure"]
 related = ["xdicectf-2023-provably-secure", "xb01lers-ctf-2025-what-the-crypto"]
+local = true
 reads = [["Chosen-Ciphertext Security of Multiple Encryption (Dodis, Katz)", "https://cims.nyu.edu/~dodis/ps/2enc.pdf"]]
 writeups = [["Organisers' solution", "https://github.com/dicegang/dicectf-2023-challenges/blob/main/crypto/provably-secure-2/solve.py"]]
 
@@ -449,6 +453,7 @@ language = "Python"
 tags = ["modular roots", "chosen ciphertext", "factoring", "oaep", "sagemath"]
 needs = ["xla-ctf-2024-holyt"]
 related = ["xla-ctf-2024-holyt", "xhitcon-ctf-2023-ezrsa"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/dicegang/dicectf-2023-challenges/blob/main/crypto/rsabin/solve_OAEP.py"]]
 
 [[steps]]
@@ -471,6 +476,7 @@ tags = ["csidh", "isogeny", "oblivious transfer", "quadratic twist"]
 also = ["cr-proto"]
 needs = ["chk-road-to-csidh"]
 related = ["xdicectf-2025-vorpal-sword"]
+local = true
 
 [[steps]]
 id = "xdicectf-2023-vinaigrette"
@@ -492,6 +498,7 @@ tags = ["uov", "multivariate", "nonce reuse", "patch review"]
 also = ["cr-sign"]
 needs = ["xdicectf-2025-fairy-ring"]
 related = ["xdicectf-2025-fairy-ring"]
+local = true
 
 [[steps]]
 id = "xdicectf-2023-codebox"
@@ -512,6 +519,7 @@ language = "JavaScript"
 tags = ["csp injection", "trusted types", "report uri", "sandbox iframe"]
 also = ["web-xss"]
 related = ["xla-ctf-2023-california-state-police"]
+local = true
 writeups = [["DiceCTF 2023 write-up, by Huli", "https://blog.huli.tw/2023/03/26/en/dicectf-2023-writeup/"]]
 
 [[steps]]
@@ -533,6 +541,7 @@ language = "JavaScript"
 tags = ["semicolon insertion", "html injection", "csrf"]
 also = ["web-browser"]
 related = ["xuiuctf-2025-ruler-of-the-universe"]
+local = true
 writeups = [["DiceCTF 2023 write-up, by Huli", "https://blog.huli.tw/2023/03/26/en/dicectf-2023-writeup/"]]
 
 [[steps]]
@@ -554,6 +563,7 @@ language = "JavaScript"
 tags = ["xslt", "xxe", "admin bot", "no javascript"]
 also = ["web-xss"]
 related = ["ps-xxe-injection", "xdicectf-2024-another-csp"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/dicegang/dicectf-2023-challenges/blob/main/web/impossible-xss/SOLUTION.md"]]
 
 [[steps]]
@@ -575,6 +585,7 @@ language = "Java"
 tags = ["cookie smuggling", "jetty", "httponly", "cookie order"]
 also = ["web-xss", "web-http"]
 related = ["xdownunderctf-2025-sweet-treat", "xla-ctf-2026-clawcha"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/dicegang/dicectf-2023-challenges/blob/main/web/jnotes/SOLUTION.md"], ["Stealing HttpOnly cookies with the cookie sandwich technique, PortSwigger", "https://portswigger.net/research/stealing-httponly-cookies-with-the-cookie-sandwich-technique"]]
 
 [[steps]]
@@ -597,6 +608,7 @@ tags = ["node vm escape", "jsonwebtoken", "proxy object", "null prototype"]
 also = ["misc-jail", "web-token"]
 needs = ["xdicectf-2022-vm-calc"]
 related = ["xhitcon-ctf-2023-lisp-js", "xgoogle-ctf-2018-finals-blind-xss", "xhitcon-ctf-2023-canvas", "xgoogle-ctf-2022-horkos", "xdicectf-2022-vm-calc"]
+local = true
 reads = [["Node.js sandboxes are open to prototype pollution, The Daily Swig", "https://portswigger.net/daily-swig/node-js-sandboxes-are-open-to-prototype-pollution"]]
 writeups = [["DiceCTF 2023 write-up, by Huli", "https://blog.huli.tw/2023/03/26/en/dicectf-2023-writeup/"]]
 
@@ -620,6 +632,7 @@ tags = ["crc32", "csp nonce", "brute force"]
 also = ["web-xss", "cr-hash"]
 needs = ["ps-cross-site-scripting-practitioner"]
 related = ["xdicectf-2021-babier-csp", "rkr-crc1-250", "xgoogle-ctf-2017-selfhash"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/dicegang/dicectf-2023-challenges/tree/main/web/recursive-csp/solve"]]
 
 [[steps]]
@@ -640,6 +653,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "Python"
 tags = ["autograder", "unittest", "monkeypatching", "seccomp", "module introspection"]
 related = ["xuiuctf-2022-easy-math-1"]
+local = true
 
 [[steps]]
 id = "xdicectf-2023-unfinished"
@@ -661,6 +675,7 @@ tags = ["curl options", "mongodb", "missing return"]
 also = ["web-access"]
 needs = ["ps-server-side-request-forgery"]
 related = ["ps-nosql-injection", "xhitcon-ctf-2025-no-man-s-echo", "xcsaw-quals-2024-charlies-angels", "xdownunderctf-2025-off-dah-rails-m8"]
+local = true
 writeups = [["DiceCTF 2023 write-up, by Huli", "https://blog.huli.tw/2023/03/26/en/dicectf-2023-writeup/"]]
 
 [[steps]]
@@ -745,6 +760,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "Python"
 tags = ["rpyc", "cve 2019 16328", "getattr chain", "rpc"]
 related = ["xgoogle-ctf-2022-treebox", "patchtue"]
+local = true
 reads = [["CVE-2019-16328 (NVD)", "https://nvd.nist.gov/vuln/detail/CVE-2019-16328"]]
 writeups = [["Organisers' solution", "https://github.com/dicegang/dicectf-2023-challenges/blob/main/misc/pike/solve.py"]]
 

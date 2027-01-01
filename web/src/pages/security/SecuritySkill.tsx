@@ -13,7 +13,7 @@ export function SecuritySkill({ id }: { id: string }) {
     const k = m?.skill.get(id);
     return (
         <Page title={k?.name}>
-            {!m ? <Waiting failed={failed} retry={retry} /> : k ? <One m={m} k={k} /> : <div className="hx-empty"><p>There is no skill called {id}.</p><Link className="hx-btn" to="/security/skills">See all skills</Link></div>}
+            {!m ? <Waiting failed={failed} retry={retry} /> : k ? <One m={m} k={k} /> : <div className="hx-empty"><h1>There is no skill called {id}</h1><Link className="hx-btn" to="/security/skills">See all skills</Link></div>}
         </Page>
     );
 }
@@ -24,7 +24,7 @@ function One({ m, k }: { m: Model; k: Skill }) {
     const { show: asked } = useSearch({ strict: false }) as { show?: "must" | "all" };
     const navigate = useNavigate();
     const list = k.kind === "list";
-    const once = k.steps.filter((s) => !s.repeats);
+    const once = k.once;
     const again = k.steps.filter((s) => s.repeats);
     const sets: [Show, string, Step[]][] = [
         ["must", "Must learn", once.filter((s) => s.priority === "must")],
@@ -74,14 +74,14 @@ function One({ m, k }: { m: Model; k: Skill }) {
                     </div>
                     <aside className="hx-rail hx-ks">
                         <section>
-                            <h2>{!next ? "All solved" : done(m, k.steps) ? "Carry on" : "Start here"}</h2>
+                            <h2>{!next ? "All solved" : done(m, once) ? "Carry on" : "Start here"}</h2>
                             {next && (
                                 <StepLink id={next.id} within=".hx-go" className="hx-go" style={tone(next.topic)}>
                                     <Byte m={m} s={next} />
                                     <span><strong>{next.title}</strong><small><Txt>{next.new}</Txt></small></span>
                                 </StepLink>
                             )}
-                            <Progress m={m} steps={k.steps} more=" solved" />
+                            <Progress m={m} steps={once} more=" solved" />
                         </section>
                         {k.needs.length > 0 && <section><h2>Learn these first</h2><Names m={m} ids={k.needs} /></section>}
                         {k.opens.length > 0 && <section><h2>Opens the way to</h2><p><SkillLinks m={m} ids={k.opens} /></p></section>}

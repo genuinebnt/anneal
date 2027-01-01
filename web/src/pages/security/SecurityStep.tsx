@@ -21,7 +21,7 @@ export function SecurityStep({ id }: { id: string }) {
     return (
         <Page title={s?.title}>
             {m && !s ? (
-                <div className="hx-empty"><p>There is no challenge called {id}.</p><Link className="hx-btn" to="/security/challenges">See all challenges</Link></div>
+                <div className="hx-empty"><h1>There is no challenge called {id}</h1><Link className="hx-btn" to="/security/challenges">See all challenges</Link></div>
             ) : m && s ? <Challenge key={id} m={m} s={s} v={q.data} wait={<Waiting failed={q.isError} retry={() => restart(qc, stepQuery(id).queryKey)} what="The rest of this challenge" shape="body" />} /> : <Waiting failed={failed} retry={retry} what="The challenge" shape="step" />}
         </Page>
     );
@@ -31,6 +31,8 @@ export function SecurityStep({ id }: { id: string }) {
 function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | undefined; wait: ReactNode }) {
     const p = useProgress();
     const solved = m.solved.has(s.id);
+    // solving leaves the write-ups shut: opening them would move the button that was just pressed
+    const [was] = useState(solved);
     const [trail] = useState(() => trailTo(s.id));
     const level = levelOf(m, s);
     const list = trail ? trail.ids.flatMap((id) => m.step.get(id) ?? []) : (level ?? s.group).steps;
@@ -67,6 +69,7 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
                     </div>
                     {same && <p className="hx-gp">This repeats <StepLink id={same.id} within=".hx-gp" className="hx-x">{same.title}</StepLink>. Do that one. This entry stays because its own list has it too.</p>}
                     {full.server && <p className="hx-gp">It needs the contest's server, which may be gone. If it is, work from the files and check yourself with a write-up.</p>}
+                    {full.local && <p className="hx-gp">It is a service, and you don't need the contest's server for it: the challenge folder has what it takes to start one on your own machine.</p>}
                     {s.own && (
                         <section className="hx-alt">
                             <h2>Do this stand-in for now</h2>
@@ -110,7 +113,7 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
                     )}
                     {full.reads.length > 0 && <section><h2 className="hx-h2">Papers and articles</h2><Links links={full.reads} /></section>}
                     {(full.writeups.length > 0 || full.tags.length > 0) && (
-                        <details className="hx-hint hx-wri" open={solved}>
+                        <details className="hx-hint hx-wri" open={was}>
                             <summary><span>{full.writeups.length ? "Show write-ups" : "Show the technique"}<small>{solved ? "compare them with your way" : "gives the answer away"}</small></span><Chevron /></summary>
                             <div>
                                 {full.tags.length > 0 && <p><b>Techniques:</b> {full.tags.join(", ")}</p>}
@@ -132,6 +135,7 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
                             </div>
                         </details>
                     )}
+                    {like.length > 0 && <section className="hx-rel"><h2 className="hx-h2">{near.length ? "Related" : "More like this"}</h2><ol className="hx-steps">{like.map((x) => <MiniRow key={x.id} m={m} s={x} />)}</ol></section>}
                 </article>
                 <aside className="hx-info">
                     <section className="hx-fx">
@@ -151,12 +155,11 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
                         <section className="hx-sks1">
                             <h2>{s.skill.kind === "list" ? "In the collection" : "The skill it trains"}</h2>
                             <p><SkillLink m={m} id={s.skill.id} /></p>
-                            <div className="hx-tkf"><Bar value={done(m, s.skill.steps)} of={s.skill.steps.length} /><span>{done(m, s.skill.steps)} of {s.skill.steps.length}</span></div>
+                            <div className="hx-tkf"><Bar value={done(m, s.skill.once)} of={s.skill.once.length} /><span>{done(m, s.skill.once)} of {s.skill.once.length}</span></div>
                             {full.also.length > 0 && <p className="al">Also uses <SkillLinks m={m} ids={full.also} /></p>}
                         </section>
                     )}
                     <Notes id={s.id} saved={v.state.note} />
-                    {like.length > 0 && <section><h2>{near.length ? "Related" : "More like this"}</h2><ol className="hx-steps">{like.map((x) => <MiniRow key={x.id} m={m} s={x} />)}</ol></section>}
                 </aside>
                 <Pager prev={stepTurn(list[at - 1])} next={stepTurn(list[at + 1])} within={within} />
             </div>

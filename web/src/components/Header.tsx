@@ -449,6 +449,9 @@ function SubTabs({ tabs, later, color, path, due }: { tabs: Tab[]; later: string
         const place = () => {
             const on = box.current?.querySelector<HTMLElement>("a.on");
             setInk(on ? { x: on.offsetLeft, w: on.offsetWidth } : null);
+            // where the tabs don't fit, the current one is scrolled into sight
+            const b = box.current;
+            if (b && on && (on.offsetLeft < b.scrollLeft || on.offsetLeft + on.offsetWidth > b.scrollLeft + b.clientWidth)) b.scrollLeft = on.offsetLeft - (b.clientWidth - on.offsetWidth) / 2;
         };
         place();
         addEventListener("resize", place);

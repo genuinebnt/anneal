@@ -250,6 +250,7 @@ language = "Swift"
 tags = ["rp2040 pio", "uart", "bit timing", "state machine"]
 also = ["odd-arch", "tool-script"]
 related = ["lo-rhme2-whac-the-mole", "xuiuctf-2024-picoify"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/Nautilus-Institute/quals-2024/tree/HEAD/pass-it-on/solver"]]
 
 [[steps]]

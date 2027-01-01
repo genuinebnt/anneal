@@ -315,6 +315,7 @@ tags = ["stickel key exchange", "permutation groups", "non abelian group", "rubi
 also = ["lang-rust", "cr-dlog"]
 needs = ["k-dh"]
 related = ["xsekaictf-2024-some-trick", "xdownunderctf-2024-aes", "xsekaictf-2025-apes"]
+local = true
 reads = [["Cryptanalysis of Stickel's Key Exchange Scheme (Shpilrain)", "https://researchr.org/publication/Shpilrain08"]]
 writeups = [["Organisers' solution", "https://github.com/google/google-ctf/blob/main/2017/quals/2017-crypto-rubik/challenge/solve"]]
 
@@ -336,6 +337,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "Python"
 tags = ["crc", "fixed point", "linear algebra gf2"]
 related = ["xdicectf-2023-recursive-csp", "rkr-crc1-250", "lo-nintendo-nintendo-hireme", "xgoogle-ctf-2021-story"]
+local = true
 reads = [["Forcing a file's CRC to any value (Nayuki)", "https://www.nayuki.io/page/forcing-a-files-crc-to-any-value"]]
 writeups = [["Organisers' solution", "https://github.com/google/google-ctf/tree/main/2017/quals/2017-crypto-selfhash/solution"]]
 

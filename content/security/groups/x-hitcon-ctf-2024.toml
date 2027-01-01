@@ -220,6 +220,7 @@ language = "JavaScript"
 tags = ["proxy", "dompurify", "client side"]
 also = ["web-http"]
 related = ["xdicectf-2025-safestnote", "xhitcon-ctf-2025-note"]
+local = true
 
 [[steps]]
 id = "xhitcon-ctf-2024-rclone"
@@ -240,6 +241,7 @@ language = "Go"
 tags = ["rclone rc api", "cross site request", "admin bot", "isolated network"]
 also = ["web-xss", "web-browser"]
 related = ["ps-csrf"]
+local = true
 
 [[steps]]
 id = "xhitcon-ctf-2024-truth-of-npm"
@@ -260,6 +262,7 @@ language = "TypeScript"
 tags = ["npm", "dynamic import", "deno"]
 also = ["misc-cloud"]
 related = ["xdicectf-2022-denoblog"]
+local = true
 
 [[steps]]
 id = "xhitcon-ctf-2024-zkpof"
@@ -281,6 +284,7 @@ tags = ["zero knowledge", "error oracle", "integer size limit", "factoring proof
 also = ["cr-rsa", "lang-python"]
 needs = ["k-rsa", "chk-sigma-protocols"]
 related = ["xgoogle-ctf-2018-perfect-secrecy"]
+local = true
 reads = [["Zero Knowledge Proofs: An illustrated primer, Part 2 (Matthew Green)", "https://blog.cryptographyengineering.com/2017/01/21/zero-knowledge-proofs-an-illustrated-primer-part-2/"]]
 writeups = [["HITCON CTF 2024, ZKPoF (Vaishnav Baraskar)", "https://vaishnavbaraskar.netlify.app/capturetheflag/zkpof/"]]
 
@@ -384,6 +388,7 @@ language = "Python"
 tags = ["imagemagick", "magika", "file type confusion", "untrusted working directory"]
 also = ["web-path"]
 related = ["xgoogle-ctf-2019-gphotos", "xgoogle-ctf-2019-finals-gphotos-finals"]
+local = true
 
 [[steps]]
 id = "xhitcon-ctf-2024-echo-as-a-service"
@@ -404,6 +409,7 @@ language = "JavaScript"
 tags = ["command injection", "bun shell", "readflag"]
 also = ["misc-jail"]
 related = ["xb01lers-ctf-2024-3-city-elves-writeups"]
+local = true
 
 [[steps]]
 id = "xhitcon-ctf-2024-lustrous"
@@ -423,6 +429,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "Vyper"
 tags = ["ethereum", "vyper", "game logic", "predictable randomness"]
 related = ["xla-ctf-2023-breakup"]
+local = true
 
 [[steps]]
 id = "xhitcon-ctf-2024-no-exit-room"
@@ -484,6 +491,7 @@ language = "Python"
 tags = ["aes pcbc", "aes ctr", "padding oracle", "fixed iv", "known plaintext"]
 needs = ["chk-padding-attacks"]
 related = ["xb01lers-ctf-2024-counter-block-chaining"]
+local = true
 
 [[steps]]
 id = "xhitcon-ctf-2024-gleamering-star"
@@ -504,6 +512,7 @@ language = "Gleam"
 tags = ["erlang nif", "heap overflow", "known keystream", "native library", "backdoor"]
 also = ["web-chain", "cr-random"]
 related = ["xdef-con-quals-2024-dotcom-airbag", "rpi-lab-7-heap", "phxheap", "chk-one-time-pads-gone-wrong"]
+local = true
 
 [[steps]]
 id = "xhitcon-ctf-2024-gleamering-hope"

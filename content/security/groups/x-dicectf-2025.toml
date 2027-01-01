@@ -270,6 +270,7 @@ tags = ["uov", "ring signature", "multivariate", "characteristic two"]
 also = ["cr-sign"]
 needs = ["k-sign"]
 related = ["xsekaictf-2025-unfairy-ring", "xdicectf-2023-vinaigrette"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/dicegang/dicectf-quals-2025-challenges/blob/main/crypto/fairy-ring/solve.sage"]]
 
 [[steps]]
@@ -292,6 +293,7 @@ tags = ["garbled circuits", "free xor", "half gates", "oblivious transfer", "lin
 also = ["lang-rust", "cr-block"]
 needs = ["xdicectf-2021-garbled"]
 related = ["xla-ctf-2026-slow-gold", "xdicectf-2024-dicenet"]
+local = true
 reads = [["Two Halves Make a Whole: garbling with fewer ciphertexts (paper)", "https://eprint.iacr.org/2014/756"], ["Don't overextend your Oblivious Transfer (Trail of Bits)", "https://blog.trailofbits.com/2023/09/20/dont-overextend-your-oblivious-transfer/"]]
 writeups = [["Organisers' solution", "https://github.com/dicegang/dicectf-quals-2025-challenges/tree/main/crypto/nil-circ/solve"]]
 
@@ -314,6 +316,7 @@ language = "Python"
 tags = ["zero knowledge", "hamiltonian cycle", "input validation", "sigma protocol"]
 needs = ["chk-sigma-protocols"]
 related = ["chk-sigma-protocols", "xdicectf-2026-the-2000s-american-housing-crisis", "xgoogle-ctf-2023-npc", "xgoogle-ctf-2018-finals-auth"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/dicegang/dicectf-quals-2025-challenges/blob/main/crypto/satisfied/solve.py"]]
 
 [[steps]]
@@ -336,6 +339,7 @@ tags = ["oblivious transfer", "rsa", "malicious receiver"]
 also = ["cr-rsa"]
 needs = ["k-rsa"]
 related = ["xdicectf-2025-winxy-pistol", "xdicectf-2023-seaside"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/dicegang/dicectf-quals-2025-challenges/blob/main/crypto/vorpal-sword/solve.py"]]
 
 [[steps]]
@@ -358,6 +362,7 @@ tags = ["oblivious transfer", "key reuse", "hashed pad", "multi session"]
 also = ["cr-rsa"]
 needs = ["xdicectf-2025-vorpal-sword"]
 related = ["xdicectf-2025-vorpal-sword", "xcsaw-quals-2024-trapdoor"]
+local = true
 reads = [["Oblivious Transfer (Ben Lynn, Stanford)", "https://crypto.stanford.edu/pbc/notes/crypto/ot.html"]]
 writeups = [["Organisers' solution", "https://github.com/dicegang/dicectf-quals-2025-challenges/blob/main/crypto/winxy-pistol/solve.py"]]
 
@@ -381,6 +386,7 @@ tags = ["smime", "signer identity", "smtp", "email chain"]
 also = ["cr-sign"]
 needs = ["k-sign"]
 related = ["xdownunderctf-2024-pkijs-lt", "xuiuctf-2025-supermassive-black-hole"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/dicegang/dicectf-quals-2025-challenges/blob/main/web/bad-chess-challenge/exploit.py"]]
 
 [[steps]]
@@ -402,6 +408,7 @@ language = "JavaScript"
 tags = ["type juggling", "query array", "express", "length check"]
 also = ["web-proto"]
 related = ["xdicectf-2021-missing-flavortext", "xgoogle-ctf-2020-pasteurize"]
+local = true
 writeups = [["cookie-recipes-v3, DiceCTF 2025, by hxuu", "https://hxuu.github.io/blog/dice25/cookie-recipes-v3"]]
 
 [[steps]]
@@ -424,6 +431,7 @@ tags = ["browser extension", "comlink", "password manager"]
 also = ["web-proto"]
 needs = ["xuiuctf-2024-pwnypass"]
 related = ["ps-prototype-pollution", "xdicectf-2026-dicewallet", "xuiuctf-2024-pwnypass", "xsekaictf-2025-vite"]
+local = true
 writeups = [["DiceCTF 2025 Quals write-ups, by maple3142", "https://blog-astro-4mg.pages.dev/2025/03/31/dicectf-2025-quals-writeups"]]
 
 [[steps]]
@@ -445,6 +453,7 @@ language = "JavaScript"
 tags = ["shared storage api", "privacy sandbox", "worklet", "admin bot"]
 also = ["web-leak", "web-xss"]
 related = ["xdicectf-2024-burnbin", "xla-ctf-2026-ad-note"]
+local = true
 writeups = [["DiceCTF 2025 Quals write-ups, by maple3142", "https://blog-astro-4mg.pages.dev/2025/03/31/dicectf-2025-quals-writeups"]]
 
 [[steps]]
@@ -467,6 +476,7 @@ tags = ["nextjs", "image optimizer", "cache poisoning"]
 also = ["web-ssrf"]
 needs = ["ps-web-cache-deception"]
 related = ["xla-ctf-2025-old-site", "xuiuctf-2024-log-action", "ps-web-cache-deception"]
+local = true
 reads = [["Next.js and cache poisoning, by zhero", "https://zhero-web-sec.github.io/research-and-things/nextjs-and-cache-poisoning-a-quest-for-the-black-hole"]]
 writeups = [["Organisers' solution", "https://github.com/dicegang/dicectf-quals-2025-challenges/tree/main/web/old-site-b-side/solve"]]
 
@@ -489,6 +499,7 @@ language = "JavaScript"
 tags = ["race condition", "partial request", "referral loop", "node http"]
 needs = ["ps-business-logic", "ps-race-conditions"]
 related = ["ps-race-conditions", "xla-ctf-2026-misdirection"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/dicegang/dicectf-quals-2025-challenges/blob/main/web/pyramid/solve.py"]]
 
 [[steps]]
@@ -510,6 +521,7 @@ language = "JavaScript"
 tags = ["dompurify", "localstorage", "character filter"]
 also = ["web-browser"]
 related = ["xdownunderctf-2025-mutant", "xdicectf-2024-safestlist", "xhitcon-ctf-2024-private-browsing"]
+local = true
 writeups = [["Safestnote write-up, by terjanq", "https://gist.github.com/terjanq/b1f2c549144b6464009cf9000844d39a"]]
 
 [[steps]]
@@ -571,6 +583,7 @@ language = "C++"
 tags = ["pickle", "pytorch", "type confusion", "torchscript"]
 also = ["pwn-heap"]
 related = ["xdef-con-quals-2023-brinebid", "xdicectf-2022-chutes-and-ladders", "xgoogle-ctf-2017-assignment"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/dicegang/dicectf-quals-2025-challenges/blob/main/misc/cppickle/solve.py"]]
 
 [[steps]]
@@ -632,6 +645,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "Gleam"
 tags = ["compiler bug", "gleam", "code generation", "javascript output"]
 also = ["lang-js"]
+local = true
 
 [[steps]]
 id = "xdicectf-2025-golden-bridge"

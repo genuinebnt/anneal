@@ -272,6 +272,7 @@ tags = ["graph encryption", "shortest path", "aes cbc", "paper reading"]
 also = ["cr-block"]
 needs = ["k-modes"]
 related = ["xsekaictf-2023-cryptography-2", "xla-ctf-2024-glottem", "xsekaictf-2025-nokotans-guidance"]
+local = true
 reads = [["An Efficient Query Recovery Attack Against a Graph Encryption Scheme (Falzon, Paterson)", "https://ia.cr/2022/838"]]
 writeups = [["Organisers' solution", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/crypto/cryptography-1/solution"]]
 
@@ -295,6 +296,7 @@ tags = ["graph encryption", "leakage analysis", "tree reconstruction"]
 also = ["misc-program"]
 needs = ["xsekaictf-2023-cryptography-1"]
 related = ["xsekaictf-2023-cryptography-3", "xsekaictf-2023-cryptography-1", "xgoogle-ctf-2024-blinders"]
+local = true
 reads = [["An Efficient Query Recovery Attack Against a Graph Encryption Scheme (Falzon, Paterson)", "https://ia.cr/2022/838"]]
 writeups = [["Organisers' solution", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/crypto/cryptography-2/solution"]]
 
@@ -318,6 +320,7 @@ tags = ["graph encryption", "query recovery", "tree isomorphism", "paper impleme
 also = ["misc-program"]
 needs = ["xsekaictf-2023-cryptography-2"]
 related = ["xsekaictf-2023-cryptography-2"]
+local = true
 reads = [["An Efficient Query Recovery Attack Against a Graph Encryption Scheme (Falzon, Paterson)", "https://ia.cr/2022/838"]]
 writeups = [["Organisers' solution", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/crypto/cryptography-3/solution"]]
 
@@ -340,6 +343,7 @@ language = "Python"
 tags = ["murmurhash3", "bloom filter", "z3", "multi seed collision"]
 also = ["tool-solve"]
 related = ["xhitcon-ctf-2023-collision", "xhitcon-ctf-2025-huge-hashtable", "xdef-con-quals-2024-npc-ua"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/crypto/diffecientwo/solution"], ["SekaiCTF 2022, Diffecient: the earlier version (David Zheng)", "https://davidzheng.web.illinois.edu/2022/10/03/sekaictf-diffecient.html"]]
 
 [[steps]]
@@ -362,6 +366,7 @@ tags = ["crc", "chosen polynomial", "linear algebra gf2", "noisy oracle"]
 also = ["cr-proto"]
 needs = ["xsekaictf-2023-noisy-crc"]
 related = ["xsekaictf-2023-noisy-crc"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/crypto/noisier-crc/solution"]]
 
 [[steps]]
@@ -383,6 +388,7 @@ language = "Python"
 tags = ["crc", "chosen polynomial", "chinese remainder theorem", "linear algebra gf2"]
 needs = ["xgoogle-ctf-2017-selfhash"]
 related = ["xsekaictf-2023-noisier-crc", "xb01lers-ctf-2025-peskycbc"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/crypto/noisy-crc/solution"]]
 
 [[steps]]
@@ -404,6 +410,7 @@ language = "Python"
 tags = ["spn", "differential cryptanalysis", "random s box", "round key recovery"]
 needs = ["xcsaw-quals-2024-diffusion-pop-quiz"]
 related = ["chk-linear-cryptanalysis", "xgoogle-ctf-2025-sphinx"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/crypto/randsubware/solution"]]
 
 [[steps]]
@@ -426,6 +433,7 @@ tags = ["request smuggling", "cache", "jwks", "x5c"]
 also = ["web-token"]
 needs = ["ps-request-smuggling-basics", "ps-jwt"]
 related = ["ps-web-cache-poisoning", "xdownunderctf-2025-certvalidated", "xgoogle-ctf-2022-gpushop"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/web/chunky/solution"]]
 
 [[steps]]
@@ -448,6 +456,7 @@ tags = ["expression language injection", "waf bypass", "java reflection", "sprin
 also = ["lang-jvm"]
 needs = ["ps-server-side-template-injection"]
 related = ["xuiuctf-2022-spoink", "xgoogle-ctf-2022-treebox"]
+local = true
 reads = [["Bean Stalking: growing Java beans into RCE, GitHub Security Lab", "https://github.blog/security/vulnerability-research/bean-stalking-growing-java-beans-into-remote-code-execution/"]]
 writeups = [["Organisers' solution", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/web/frog-waf/solution"]]
 
@@ -493,6 +502,7 @@ tags = ["timing attack", "postmessage", "iframe", "xs search"]
 also = ["web-browser"]
 needs = ["xdicectf-2022-carrot"]
 related = ["xla-ctf-2025-gigachessbased", "xgoogle-ctf-2022-postviewer"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/web/leakless-note/solution"]]
 
 [[steps]]
@@ -514,6 +524,7 @@ language = "Ruby"
 tags = ["nmap", "nse", "command injection"]
 also = ["misc-jail"]
 related = ["xb01lers-ctf-2024-3-city-elves-writeups", "xla-ctf-2026-glotq"]
+local = true
 reads = [["Nmap Scripting Engine: usage, Nmap book", "https://nmap.org/book/nse-usage.html"], ["Argument injection vectors, Sonar", "https://sonarsource.github.io/argument-injection-vectors"]]
 writeups = [["Organisers' solution", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/web/scanner-service/solution"]]
 
@@ -665,6 +676,7 @@ tags = ["pickle opcodes", "unpickler hijack", "find class", "attribute guards"]
 also = ["lang-python"]
 needs = ["xuiuctf-2024-push-and-pickle"]
 related = ["xdicectf-2026-yaps", "xsekaictf-2025-discrepancy", "xhitcon-ctf-2023-amf"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/project-sekai-ctf/sekaictf-2023/tree/main/misc/just-another-pickle-jail/solution"]]
 
 [[steps]]

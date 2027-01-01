@@ -136,6 +136,8 @@ export function useProgress() {
                 const old = said.get(s.id);
                 if (old !== undefined) dismissToast(old);
                 const ok = await mark(s.id, on);
+                // after a failed save the next press is a new try, however soon it comes
+                if (!ok && pressed.get(s.id) === mine) pressed.delete(s.id);
                 if (!ok || pressed.get(s.id) !== mine) return;
                 const o = qc.getQueryData<SecOverview>(KEY);
                 const m = o && modelOf(o);

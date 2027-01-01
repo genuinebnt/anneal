@@ -193,6 +193,7 @@ language = "OCaml"
 tags = ["ocaml", "runtime primitives", "external declaration"]
 also = ["lang-other"]
 related = ["xsekaictf-2023-conquest-of-camelot", "xla-ctf-2025-unsafe"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/sigpwny/UIUCTF-2025-Public/blob/HEAD/challenges/misc/nocaml/SOLUTION.md"], ["Interfacing C with OCaml (OCaml manual)", "https://ocaml.org/manual/intfc.html"]]
 
 [[steps]]
@@ -571,6 +572,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "TypeScript"
 tags = ["custom jsx renderer", "attribute escaping", "string replace", "admin bot"]
 related = ["w-js", "xuiuctf-2023-peanut-xss", "xdicectf-2023-gift"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/sigpwny/UIUCTF-2025-Public/tree/HEAD/challenges/web/ruler-of-the-universe/solve"]]
 
 [[steps]]
@@ -592,6 +594,7 @@ language = "Go"
 tags = ["json parser", "duplicate key", "case insensitive"]
 also = ["lang-go"]
 related = ["xla-ctf-2026-glotq", "xla-ctf-2023-queue-up"]
+local = true
 reads = [["JSON interoperability vulnerabilities, Bishop Fox", "https://bishopfox.com/blog/json-interoperability-vulnerabilities"]]
 writeups = [["Organisers' solution", "https://github.com/sigpwny/UIUCTF-2025-Public/tree/HEAD/challenges/web/shipping-bay/solve"], ["Unexpected security footguns in Go's parsers, Trail of Bits", "https://blog.trailofbits.com/2025/06/17/unexpected-security-footguns-in-gos-parsers/"]]
 
@@ -614,6 +617,7 @@ language = "Python"
 tags = ["smtp smuggling", "line endings", "sender spoofing", "ticket system"]
 also = ["net-proto"]
 related = ["n-proto", "ps-request-smuggling-basics", "xdicectf-2025-bad-chess-challenge"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/sigpwny/UIUCTF-2025-Public/blob/HEAD/challenges/web/supermassive-black-hole/solve/SOLVE.md"], ["SMTP Smuggling, SEC Consult", "https://sec-consult.com/blog/detail/smtp-smuggling-spoofing-e-mails-worldwide/"]]
 
 [[steps]]
@@ -635,4 +639,5 @@ language = "TypeScript"
 tags = ["type level", "compile oracle", "information leak"]
 also = ["lang-js"]
 related = ["xdicectf-2024-calculator", "xgoogle-ctf-2024-onlyecho"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/sigpwny/UIUCTF-2025-Public/tree/HEAD/challenges/web/upload-upload-and-away/solve"]]

@@ -376,6 +376,7 @@ language = "Python"
 tags = ["modular arithmetic", "missing bound", "remainder oracle"]
 also = ["cr-classic"]
 related = ["xla-ctf-2023-chinese-lazy-theorem-2"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2023/crypto/chinese-lazy-theorem-1/solve.py"]]
 
 [[steps]]
@@ -398,6 +399,7 @@ tags = ["chinese remainder theorem", "extended euclid", "small search"]
 also = ["misc-program"]
 needs = ["chk-modular-arithmetic"]
 related = ["xla-ctf-2023-chinese-lazy-theorem-1", "xb01lers-ctf-2024-choose-the-param"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2023/crypto/chinese-lazy-theorem-2/solve.py"]]
 
 [[steps]]
@@ -437,6 +439,7 @@ language = "Python"
 tags = ["quadratic residue", "legendre symbol", "pollard p minus 1"]
 needs = ["chk-modular-maths"]
 related = ["xuiuctf-2024-key-in-a-haystack", "chk-modular-maths"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2023/crypto/guess-the-bit/solve.py"]]
 
 [[steps]]
@@ -458,6 +461,7 @@ language = "Python"
 tags = ["hill cipher", "chosen plaintext", "matrix recovery"]
 needs = ["k-start"]
 related = ["xgoogle-ctf-2022-whitecube", "xb01lers-ctf-2024-fetus-rsa", "chk-talking-to-a-server", "xla-ctf-2023-hill-hard"]
+local = true
 reads = [["Hill Cipher, chapter 7 (Bartosz Naskręcki)", "https://bnaskrecki.faculty.wmi.amu.edu.pl/crypto/book/part3_polygraphic_ciphers/ch07_hill_cipher.html"]]
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2023/crypto/hill-easy/solve.sage"]]
 
@@ -480,6 +484,7 @@ language = "Python"
 tags = ["hill cipher", "linearity", "xor oracle", "limited queries"]
 needs = ["xla-ctf-2023-hill-easy"]
 related = ["xla-ctf-2023-hill-easy", "xgoogle-ctf-2022-whitecube", "xb01lers-ctf-2025-7note-kalimba"]
+local = true
 reads = [["Break Hill Cipher with a Known Plaintext Attack (Book of Gehn)", "https://book-of-gehn.github.io/articles/2019/01/02/Break-Hill-Cipher-with-a-Known-Plaintext-Attack.html"]]
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2023/crypto/hill-hard/solve.sage"]]
 
@@ -560,6 +565,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "Python"
 tags = ["sqli", "base85", "quote escaping"]
 related = ["xla-ctf-2024-la-housing-portal"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2023/web/85-reasons-why/solve.py"]]
 
 [[steps]]
@@ -582,6 +588,7 @@ tags = ["csp bypass", "same origin window", "samesite lax", "admin bot"]
 also = ["web-xss"]
 needs = ["ps-cross-site-scripting-practitioner"]
 related = ["xsekaictf-2024-tagless", "xla-ctf-2024-ctf-wiki", "ps-csrf", "xdicectf-2023-codebox", "xgoogle-ctf-2023-noteninja"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2023/web/california-state-police/solve.txt"]]
 
 [[steps]]
@@ -602,6 +609,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 tags = ["source inspection", "cookies", "hidden clues"]
 also = ["misc-stego"]
 related = ["xla-ctf-2025-i-spy", "xla-ctf-2023-hidden-in-plain-sheets"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2023/web/college-tour/solve.txt"]]
 
 [[steps]]
@@ -622,6 +630,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "JavaScript"
 tags = ["length limit", "comment splitting", "inner html", "multi field payload"]
 related = ["xla-ctf-2025-antisocial-media", "xsekaictf-2023-golf-jail"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2023/web/hptla/solve.txt"]]
 
 [[steps]]
@@ -643,6 +652,7 @@ language = "JavaScript"
 tags = ["stored xss", "admin bot", "display name"]
 also = ["web-access"]
 related = ["xla-ctf-2025-mavs-fan", "xla-ctf-2026-job-board"]
+local = true
 
 [[steps]]
 id = "xla-ctf-2023-my-chemical-romance"
@@ -663,6 +673,7 @@ language = "Python"
 tags = ["mercurial", "exposed repository", "revlog", "source leak"]
 also = ["misc-forensics"]
 related = ["xutctf-2024-git"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2023/web/my-chemical-romance/solve.py"]]
 
 [[steps]]
@@ -684,6 +695,7 @@ language = "JavaScript"
 tags = ["parameter pollution", "queue bypass", "uuid"]
 also = ["web-access"]
 related = ["xgoogle-ctf-2023-under-construction", "xuiuctf-2025-shipping-bay"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2023/web/queue-up/solve.py"], ["Automated Discovery of Parameter Pollution Vulnerabilities (paper), NDSS 2011", "https://www.s3.eurecom.fr/docs/ndss11_hpp.pdf"]]
 
 [[steps]]
@@ -705,6 +717,7 @@ language = "JavaScript"
 tags = ["uuid v1", "timestamp prediction", "md5 cracking", "hashcat"]
 also = ["cr-hash", "cr-random"]
 related = ["chk-random-number-generators", "xdicectf-2022-knock-knock", "ps-authentication", "xgoogle-ctf-2021-letschatserver", "xdownunderctf-2024-samiam"]
+local = true
 reads = [["In GUID We Trust, Intruder", "https://intruder.io/research/in-guid-we-trust"]]
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2023/web/uuid-hell/solve.py"]]
 
@@ -728,6 +741,7 @@ tags = ["aes gcm", "bit flipping", "homemade jwt"]
 also = ["cr-block"]
 needs = ["k-modes"]
 related = ["chk-authenticated-encryption", "xcsaw-quals-2024-logmein1", "chk-block-cipher-modes", "xb01lers-ctf-2025-what-the-crypto"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2023/web/zero-trust/solve.py"]]
 
 [[steps]]
@@ -870,6 +884,7 @@ language = "Shell"
 tags = ["git identity", "pre receive hook", "commit spoofing"]
 also = ["web-access"]
 related = ["otw-levels-27-to-33", "xgoogle-ctf-2021-empty-ls"]
+local = true
 reads = [["An Example Git-Enforced Policy (Pro Git)", "https://git-scm.com/book/en/v2/Customizing-Git-An-Example-Git-Enforced-Policy"]]
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/tree/main/2023/misc/new-challenge/solve"]]
 
@@ -912,5 +927,6 @@ language = "Python"
 tags = ["python bytecode", "opcode filter", "import from", "size limit"]
 also = ["lang-python"]
 related = ["rmx-pyc-bytecode", "xgoogle-ctf-2022-mixed", "xgoogle-ctf-2024-pycalc", "xuiuctf-2025-emacsjail"]
+local = true
 reads = [["Code objects (Python C API docs)", "https://docs.python.org/3.13/c-api/code.html"]]
 writeups = [["Organisers' solution", "https://github.com/uclaacm/lactf-archive/blob/main/2023/misc/pycjail/solve.txt"]]

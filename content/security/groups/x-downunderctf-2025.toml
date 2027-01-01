@@ -346,6 +346,7 @@ tags = ["cms", "x509", "certificate chain", "library bug"]
 also = ["net-crypt"]
 needs = ["k-sign"]
 related = ["xdownunderctf-2024-pkijs-lt", "xdownunderctf-2024-pkijs-eq", "ps-jwt", "xsekaictf-2023-chunky"]
+local = true
 reads = [["Exploiting the Windows CryptoAPI Vulnerability (Trail of Bits)", "https://blog.trailofbits.com/2020/01/16/exploiting-the-windows-cryptoapi-vulnerability/"]]
 writeups = [["Organisers' solution", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/crypto/certvalidated/solve"]]
 
@@ -369,6 +370,7 @@ tags = ["gmp", "use after free", "overlapping chunks", "partial key overwrite"]
 also = ["pwn-heap"]
 needs = ["xuiuctf-2023-crack-the-safe"]
 related = ["xcsaw-quals-2023-super-secure-heap", "lo-protostar-heap2", "xdownunderctf-2024-sign-in", "lo-rhme3-qualifier-rhme3-exploitation"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/crypto/cheap_logs/solve"]]
 
 [[steps]]
@@ -392,6 +394,7 @@ tags = ["paillier", "multiplicative to additive", "baby step giant step", "key s
 also = ["cr-ecc", "cr-dlog"]
 needs = ["k-ecc"]
 related = ["xdownunderctf-2024-super-party-computation", "xgoogle-ctf-2022-maybe-someday", "xdownunderctf-2025-good-game-well-played"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/crypto/good_game_spawn_point/solve"]]
 
 [[steps]]
@@ -414,6 +417,7 @@ tags = ["threshold ecdsa", "paillier blum proof", "removed check", "fireblocks l
 also = ["cr-rsa", "cr-sign"]
 needs = ["xdownunderctf-2024-super-party-computation"]
 related = ["xdownunderctf-2025-good-game-spawn-point", "xdownunderctf-2024-super-party-computation"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/crypto/good_game_well_played/solve"]]
 
 [[steps]]
@@ -436,6 +440,7 @@ tags = ["rsa signature", "short hash", "meet in the middle", "multiplicative for
 also = ["cr-rsa", "misc-program"]
 needs = ["chk-rsa-signatures"]
 related = ["xhitcon-ctf-2023-echo", "xgoogle-ctf-2017-finals-bender", "chk-rsa-signatures"]
+local = true
 reads = [["Practical Cryptanalysis of ISO/IEC 9796-2 and EMV Signatures (paper)", "https://ia.cr/2009/203"]]
 writeups = [["Organisers' solution", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/crypto/sh-rsa/solve"]]
 
@@ -459,6 +464,7 @@ tags = ["aes cmac", "leaked key", "second preimage", "public key substitution"]
 also = ["cr-rsa", "misc-osint"]
 needs = ["k-hash"]
 related = ["chk-weak-primes-part-1", "xgoogle-ctf-2025-circo"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/crypto/speak-friend-and-enter/solve"]]
 
 [[steps]]
@@ -481,6 +487,7 @@ tags = ["length extension", "paillier", "homomorphic encryption", "bit oracle"]
 also = ["cr-rsa", "web-token"]
 needs = ["chk-length-extension"]
 related = ["xgoogle-ctf-2022-maybe-someday", "xuiuctf-2024-fare-evasion"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/crypto/yet-another-login/solve"]]
 
 [[steps]]
@@ -502,6 +509,7 @@ language = "Python"
 tags = ["service worker", "mime type", "file upload"]
 also = ["web-path"]
 related = ["ps-file-upload", "xgoogle-ctf-2017-200"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/DownUnderCTF/Challenges_2025_Public/blob/main/web/file_upload/solve/WRITEUP.md"], ["Abusing the Service Workers API, Akamai", "https://www.akamai.com/blog/security/abusing-the-service-workers-api"]]
 
 [[steps]]
@@ -523,6 +531,7 @@ language = "Go"
 tags = ["integer overflow", "binary token", "length prefix", "uint16"]
 also = ["pwn-index"]
 related = ["xgoogle-ctf-2018-bookshelf", "chk-json-web-tokens", "xuiuctf-2025-qas", "reb-vulnerabilities-1001-and-1002-c-family-flaws"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/DownUnderCTF/Challenges_2025_Public/blob/main/web/gomail/solve/WRITEUP.md"]]
 
 [[steps]]
@@ -544,6 +553,7 @@ language = "PHP"
 tags = ["pdo", "nginx alias", "prepared statement", "hmac"]
 also = ["web-path", "web-http"]
 related = ["xsekaictf-2025-hqli-me"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/web/legendary/solve"]]
 
 [[steps]]
@@ -565,6 +575,7 @@ language = "JavaScript"
 tags = ["sourcemap", "hardcoded key", "devtools", "api key"]
 also = ["lang-js"]
 related = ["w-js", "xla-ctf-2025-old-site", "ps-information-disclosure"]
+local = true
 reads = [["Source map, MDN glossary", "https://developer.mozilla.org/docs/Glossary/Source_map"]]
 writeups = [["Organisers' write-up", "https://github.com/DownUnderCTF/Challenges_2025_Public/blob/main/web/mini_me/solve/WRITEUP.md"]]
 
@@ -588,6 +599,7 @@ tags = ["handlebars", "ssti", "prototype chain"]
 also = ["web-proto"]
 needs = ["xdownunderctf-2025-request-handling"]
 related = ["xdownunderctf-2025-request-handling", "xgoogle-ctf-2024-pycalc", "ps-server-side-template-injection"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/DownUnderCTF/Challenges_2025_Public/blob/main/web/more_request_handling/solve/WRITEUP.md"], ["Handlebars template injection in a Shopify app, by mahmoudsec", "https://mahmoudsec.blogspot.com/2019/04/handlebars-template-injection-and-rce.html"]]
 
 [[steps]]
@@ -609,6 +621,7 @@ language = "JavaScript"
 tags = ["mutation xss", "mathml", "html parser", "filter bypass"]
 needs = ["ps-cross-site-scripting-practitioner"]
 related = ["xuiuctf-2023-peanut-xss", "xdicectf-2025-safestnote", "xgoogle-ctf-2017-geokittiesv2", "xsekaictf-2024-htmlsandbox"]
+local = true
 reads = [["mXSS: the vulnerability hiding in your code, Sonar", "https://sonarsource.com/blog/mxss-the-vulnerability-hiding-in-your-code"]]
 writeups = [["Organisers' write-up", "https://github.com/DownUnderCTF/Challenges_2025_Public/blob/main/web/mutant/solve/WRITEUP.md"]]
 
@@ -632,6 +645,7 @@ tags = ["redis ssrf", "unsafe reflection", "mysql infile"]
 also = ["web-ssrf", "web-rce"]
 needs = ["ps-server-side-request-forgery"]
 related = ["xdicectf-2023-unfinished", "xhitcon-ctf-2025-no-man-s-echo"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/DownUnderCTF/Challenges_2025_Public/blob/main/web/off_dah_rails_m8/solve/WRITEUP.md"], ["MySQL manual: Security Considerations for LOAD DATA LOCAL", "https://dev.mysql.com/doc/refman/en/load-data-local-security.html"]]
 
 [[steps]]
@@ -654,6 +668,7 @@ tags = ["handlebars", "ast injection", "query objects", "ssti"]
 also = ["web-proto"]
 needs = ["ps-server-side-template-injection"]
 related = ["xdownunderctf-2025-more-request-handling", "ps-prototype-pollution", "xgoogle-ctf-2024-grandprixheaven"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/DownUnderCTF/Challenges_2025_Public/blob/main/web/request_handling/solve/WRITEUP.md"], ["AST Injection, by po6ix", "https://po6ix.github.io/AST-Injection"]]
 
 [[steps]]
@@ -676,6 +691,7 @@ tags = ["request smuggling", "h11 pound", "format string"]
 also = ["web-http", "web-ssrf", "pwn-fmt"]
 needs = ["ps-request-smuggling-basics"]
 related = ["xb01lers-ctf-2025-link-shortener", "xcsaw-quals-2023-smug-dino", "ps-request-smuggling-advanced"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/DownUnderCTF/Challenges_2025_Public/blob/main/web/sodium/solve/WRITEUP.md"]]
 
 [[steps]]
@@ -698,6 +714,7 @@ tags = ["cookie sandwich", "httponly", "tomcat", "legacy cookies"]
 also = ["web-xss"]
 needs = ["ps-cross-site-scripting-practitioner"]
 related = ["xdicectf-2023-jnotes", "xla-ctf-2023-california-state-police"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/DownUnderCTF/Challenges_2025_Public/blob/main/web/sweet_treat/solve/WRITEUP.md"], ["Stealing HttpOnly cookies with the cookie sandwich technique, PortSwigger", "https://portswigger.net/research/stealing-httponly-cookies-with-the-cookie-sandwich-technique"]]
 
 [[steps]]
@@ -741,6 +758,7 @@ tags = ["multi disk zip", "symlink", "7z", "parser mismatch"]
 also = ["formats"]
 needs = ["xutctf-2024-schrodinger"]
 related = ["xgoogle-ctf-2022-appnote", "xdef-con-quals-2023-artifact-bunker", "xutctf-2024-schrodinger"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/DownUnderCTF/Challenges_2025_Public/blob/main/misc/dualzip/solve/WRITEUP.md"]]
 
 [[steps]]
@@ -786,6 +804,7 @@ tags = ["ext4", "nbd", "inode", "byte budget"]
 also = ["net-proto", "tool-script"]
 needs = ["xgoogle-ctf-2021-raid"]
 related = ["rkb-18-analyzing-the-hidden-file-system", "xuiuctf-2023-futuredisk2"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/DownUnderCTF/Challenges_2025_Public/blob/main/misc/for_golf_hard/solve/WRITEUP.md"]]
 
 [[steps]]
@@ -806,6 +825,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "Python"
 tags = ["aws iam", "assume role", "lambda", "ssm parameter"]
 related = ["ps-access-control"]
+local = true
 reads = [["Assume the worst: enumerating AWS roles (Rhino Security Labs)", "https://rhinosecuritylabs.com/aws/assume-worst-aws-assume-role-enumeration/"]]
 writeups = [["Organisers' write-up", "https://github.com/DownUnderCTF/Challenges_2025_Public/blob/main/misc/mary_had_a_little_lambda/solve/WRITEUP.md"]]
 
@@ -907,6 +927,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "Python"
 tags = ["ecb", "byte at a time"]
 also = ["web-base"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/DownUnderCTF/Challenges_2025_Public/blob/main/beginner/ecb_a_tron_9000/solve/WRITEUP.md"]]
 
 [[steps]]

@@ -279,6 +279,7 @@ tags = ["aes gcm", "partitioning oracle", "key commitment", "polynomial interpol
 also = ["cr-hash"]
 needs = ["chk-authenticated-encryption"]
 related = ["xla-ctf-2025-good-hash"]
+local = true
 reads = [["Partitioning Oracle Attacks (paper)", "https://eprint.iacr.org/2020/1491"]]
 writeups = [["Organisers' solution", "https://github.com/google/google-ctf/blob/main/2021/quals/crypto-pythia/healthcheck/solution.sage"]]
 
@@ -301,6 +302,7 @@ language = "Dart"
 tags = ["crc", "letter case", "linear algebra gf2"]
 needs = ["xgoogle-ctf-2017-selfhash"]
 related = ["xgoogle-ctf-2017-selfhash", "xhitcon-ctf-2025-huge-hashtable"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/google/google-ctf/tree/main/2021/quals/crypto-story/healthcheck/solver"]]
 
 [[steps]]
@@ -323,6 +325,7 @@ tags = ["invalid curve", "chinese remainder theorem", "ecdh", "protobuf"]
 also = ["lang-go", "net-proto"]
 needs = ["chk-bad-curve-choices-part-1"]
 related = ["pals-set-8-abstract-algebra", "xgoogle-ctf-2018-finals-ble", "chk-bad-curve-choices-part-2", "xgoogle-ctf-2022-sendbox"]
+local = true
 writeups = [["Google CTF 2021, Tiramisu (CTFtime)", "https://ctftime.org/writeup/29320"]]
 
 [[steps]]
@@ -345,6 +348,7 @@ tags = ["ecdsa", "related key", "signature forgery"]
 also = ["cr-ecc", "lang-go"]
 needs = ["k-sign"]
 related = ["xuiuctf-2024-snore-signatures"]
+local = true
 reads = [["Related-key attacks on Schnorr and DSA signatures (paper)", "https://eprint.iacr.org/2015/1135"]]
 writeups = [["Google CTF 2021, Tonality (CTFtime)", "https://ctftime.org/writeup/29322"]]
 
@@ -411,6 +415,7 @@ language = "JavaScript"
 tags = ["svg script", "cookie bomb", "sandbox domain", "domain collision", "csrf"]
 also = ["web-xss", "web-chain"]
 related = ["xgoogle-ctf-2024-game-arcade"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/google/google-ctf/tree/main/2021/quals/web-security-driven/solution"]]
 
 [[steps]]
@@ -470,6 +475,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "C"
 tags = ["pci device", "emulator", "two vms"]
 also = ["pwn-heap"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/google/google-ctf/tree/main/2021/quals/hw-pcivault/challenge/solution"]]
 
 [[steps]]

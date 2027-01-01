@@ -214,6 +214,9 @@ pub struct Step {
     /// It needs the contest's server, which may be gone.
     #[serde(default)]
     pub server: bool,
+    /// A contest's service that its folder can start on your own machine.
+    #[serde(default)]
+    pub local: bool,
     /// Papers and articles that go with it: `[label, address]`.
     #[serde(default)]
     pub reads: Vec<(String, String)>,

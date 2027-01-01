@@ -81,6 +81,7 @@ links = [["Open the challenge folder", "https://github.com/google/google-ctf/tre
 done_when = "Solved without a writeup, and you can say what it taught you."
 tags = ["restricted shell", "sandbox", "file read"]
 related = ["xcsaw-quals-2024-diving-into-null"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/google/google-ctf/blob/main/2019/beginners/sandbox-readme/walkthrough.txt"]]
 
 [[steps]]

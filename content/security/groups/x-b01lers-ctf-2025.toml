@@ -298,6 +298,7 @@ tags = ["shamir secret sharing", "chinese remainder theorem", "common factor"]
 also = ["cr-rsa"]
 needs = ["chk-modular-maths"]
 related = ["xb01lers-ctf-2024-shamir-for-dummies"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/b01lers/b01lers-ctf-2025-public/blob/main/src/crypto/asss/solve/solve.md"]]
 
 [[steps]]
@@ -320,6 +321,7 @@ tags = ["circom", "groth16", "unconstrained input", "zero knowledge"]
 also = ["lang-js"]
 needs = ["chk-sigma-protocols"]
 related = ["xdicectf-2026-the-2000s-american-housing-crisis", "xgoogle-ctf-2025-circo", "chk-proof-challenges"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/b01lers/b01lers-ctf-2025-public/tree/main/src/crypto/cver1/solve"]]
 
 [[steps]]
@@ -342,6 +344,7 @@ tags = ["miller rabin", "strong pseudoprime", "predictable bases"]
 also = ["cr-random", "misc-program"]
 needs = ["chk-modular-maths"]
 related = ["xuiuctf-2022-that-crete-log", "chk-fooling-a-prime-test"]
+local = true
 reads = [["Prime and Prejudice: Primality Testing Under Adversarial Conditions (paper)", "https://eprint.iacr.org/2018/749"]]
 writeups = [["Organisers' solution", "https://github.com/b01lers/b01lers-ctf-2025-public/tree/main/src/crypto/leetprime/solve"]]
 
@@ -365,6 +368,7 @@ tags = ["aes cbc", "nested encryption", "linear algebra gf2", "chosen ciphertext
 also = ["cr-blockhard"]
 needs = ["chk-block-cipher-modes"]
 related = ["xsekaictf-2023-noisy-crc"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/b01lers/b01lers-ctf-2025-public/blob/main/src/crypto/peskycbc/solve/writeup.pdf"]]
 
 [[steps]]
@@ -386,6 +390,7 @@ language = "Python"
 tags = ["shamir secret sharing", "lagrange interpolation", "share forgery"]
 needs = ["xb01lers-ctf-2024-shamir-for-dummies"]
 related = ["xsekaictf-2025-law-and-order", "xhitcon-ctf-2024-no-exit-room"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/b01lers/b01lers-ctf-2025-public/tree/main/src/crypto/provisioned_secret_sharing/solve"]]
 
 [[steps]]
@@ -428,6 +433,7 @@ language = "Elixir"
 tags = ["elixir atoms", "dynamic dispatch", "json parameters"]
 also = ["lang-other"]
 related = ["ps-insecure-deserialization", "xb01lers-ctf-2025-haskelljail"]
+local = true
 reads = [["Preventing atom exhaustion, Erlang Ecosystem Foundation", "https://security.erlef.org/secure_coding_and_deployment_hardening/atom_exhaustion"]]
 writeups = [["Organisers' solution", "https://github.com/b01lers/b01lers-ctf-2025-public/tree/main/src/web/atombomb/solve"]]
 
@@ -449,6 +455,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "Python"
 tags = ["sqli", "mysql sqlite comment", "waf bypass"]
 related = ["xgoogle-ctf-2019-beginners-wafwaf", "xla-ctf-2026-glotq"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/b01lers/b01lers-ctf-2025-public/tree/main/src/web/defense-in-depth/solve"]]
 
 [[steps]]
@@ -470,6 +477,7 @@ language = "Python"
 tags = ["sqlalchemy", "format string", "eval sink", "token leak"]
 also = ["lang-python"]
 related = ["xdownunderctf-2025-sodium", "xsekaictf-2025-my-flask-app"]
+local = true
 reads = [["Be careful with Python's new-style string format, Armin Ronacher", "https://lucumr.pocoo.org/2016/12/29/careful-with-str-format/"]]
 writeups = [["Organisers' write-up", "https://github.com/b01lers/b01lers-ctf-2025-public/blob/main/src/web/link-shortener/solve/solve.md"]]
 
@@ -492,6 +500,7 @@ language = "Python"
 tags = ["tar slip", "arbitrary write", "sitecustomize"]
 also = ["misc-cloud"]
 related = ["xutctf-2024-schrodinger", "xhitcon-ctf-2025-imgc0nv"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/b01lers/b01lers-ctf-2025-public/tree/main/src/web/musicplayer/solve"]]
 
 [[steps]]
@@ -513,6 +522,7 @@ language = "JavaScript"
 tags = ["nextjs", "middleware bypass", "race condition", "environment variables"]
 also = ["web-logic", "web-http"]
 related = ["ps-race-conditions", "xla-ctf-2026-ctfaas", "xhitcon-ctf-2023-harmony", "xuiuctf-2024-log-action"]
+local = true
 reads = [["CVE-2025-29927: Next.js middleware bypass, Zscaler", "https://zscaler.com/blogs/security-research/cve-2025-29927-next-js-middleware-authorization-bypass-flaw"]]
 writeups = [["Organisers' write-up", "https://github.com/b01lers/b01lers-ctf-2025-public/blob/main/src/web/njaas/solve/solve.md"]]
 
@@ -536,6 +546,7 @@ tags = ["prototype pollution", "base tag", "trusted types"]
 also = ["web-browser"]
 needs = ["ps-cross-site-scripting-practitioner"]
 related = ["xdicectf-2021-build-a-better-panel", "xgoogle-ctf-2023-biohazard", "xb01lers-ctf-2025-trouble-at-the-spa"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/b01lers/b01lers-ctf-2025-public/tree/main/src/web/no-code/solve"]]
 
 [[steps]]
@@ -557,6 +568,7 @@ language = "TypeScript"
 tags = ["react router", "single page app", "history api", "popstate"]
 also = ["lang-js"]
 related = ["w-js", "xb01lers-ctf-2025-no-code"]
+local = true
 reads = [["Working with the History API, MDN", "https://developer.mozilla.org/docs/Web/API/History_API/Working_with_the_History_API"]]
 writeups = [["Organisers' solution", "https://github.com/b01lers/b01lers-ctf-2025-public/tree/main/src/web/trouble_at_the_spa/solve"]]
 
@@ -579,6 +591,7 @@ language = "Python"
 tags = ["aes cbc", "iv control", "login bypass"]
 also = ["cr-block"]
 related = ["pals-set-2-block-crypto", "xla-ctf-2023-zero-trust", "chk-block-cipher-modes", "xdicectf-2023-provably-secure-2"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/b01lers/b01lers-ctf-2025-public/tree/main/src/web/what-the-crypto/solve"]]
 
 [[steps]]
@@ -621,6 +634,7 @@ language = "Python"
 tags = ["encryption oracle", "audio transcription", "fourier analysis", "chosen plaintext"]
 also = ["misc-stego", "web-base"]
 related = ["xla-ctf-2023-hill-hard"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/b01lers/b01lers-ctf-2025-public/tree/main/src/misc/7note_kalimba/solve"]]
 
 [[steps]]
@@ -683,6 +697,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "Emacs Lisp"
 tags = ["emacs", "disabled keybindings", "command history"]
 related = ["xuiuctf-2023-vimjail1-5"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/b01lers/b01lers-ctf-2025-public/blob/main/src/jail/emacs-jail/solve/solve.md"]]
 
 [[steps]]
@@ -704,6 +719,7 @@ language = "Haskell"
 tags = ["string building", "monad operators", "blacklist"]
 also = ["lang-other"]
 related = ["xla-ctf-2025-farquaad", "xb01lers-ctf-2025-atombomb"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/b01lers/b01lers-ctf-2025-public/tree/main/src/jail/haskelljail/solve"]]
 
 [[steps]]
@@ -747,6 +763,7 @@ tags = ["python bytecode", "out of bounds jump", "bytecode gadgets"]
 also = ["lang-python", "pwn-engine"]
 needs = ["xb01lers-ctf-2024-awpcode"]
 related = ["pc-return-oriented-programming-30-challenges", "xdicectf-2026-pytecoding"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/b01lers/b01lers-ctf-2025-public/tree/main/src/jail/monochromatic/solve"]]
 
 [[steps]]

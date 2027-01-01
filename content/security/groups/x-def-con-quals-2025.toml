@@ -21,6 +21,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "Ruby"
 tags = ["git bundle", "ci pipeline", "xml config", "command injection"]
 also = ["misc-cloud", "web-rce"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/Nautilus-Institute/quals-2025/tree/HEAD/NautilusInstituteContinuousIntegrationAndContinuousDelivery/solver"]]
 
 [[steps]]
@@ -100,6 +101,7 @@ links = [["Open the challenge folder", "https://github.com/Nautilus-Institute/qu
 done_when = "Solved without a writeup, and you can say what it taught you."
 language = "C++"
 also = ["misc-program"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/Nautilus-Institute/quals-2025/tree/HEAD/holographic/solver"]]
 
 [[steps]]
@@ -200,6 +202,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "D"
 tags = ["ipp", "printer protocol", "dlang", "multi flag"]
 also = ["web-base", "lang-other"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/Nautilus-Institute/quals-2025/tree/HEAD/petshop/solver"]]
 
 [[steps]]
@@ -260,6 +263,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "Elixir"
 tags = ["lcg", "card prediction", "balatro"]
 also = ["web-base"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/Nautilus-Institute/quals-2025/tree/HEAD/seven_el_bee/solver"]]
 
 [[steps]]
@@ -280,6 +284,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "C++"
 tags = ["lcg", "black box rng", "card shuffle"]
 also = ["misc-program"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/Nautilus-Institute/quals-2025/tree/HEAD/tenspades/solver"]]
 
 [[steps]]

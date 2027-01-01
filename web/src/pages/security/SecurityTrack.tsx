@@ -17,7 +17,7 @@ export function SecurityTrack({ id }: { id: string }) {
     const g = m?.group.get(id);
     return (
         <Page title={g && capital(g.name)}>
-            {!m ? <Waiting failed={failed} retry={retry} /> : g ? <Track key={id} m={m} g={g} /> : <div className="hx-empty"><p>There is no track called {id}.</p><Link className="hx-btn" to="/security/tracks">See all tracks</Link></div>}
+            {!m ? <Waiting failed={failed} retry={retry} /> : g ? <Track key={id} m={m} g={g} /> : <div className="hx-empty"><h1>There is no track called {id}</h1><Link className="hx-btn" to="/security/tracks">See all tracks</Link></div>}
         </Page>
     );
 }

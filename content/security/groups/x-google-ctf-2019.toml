@@ -289,6 +289,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "C"
 tags = ["8051", "i2c", "eeprom", "secure bit"]
 also = ["firmware"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/google/google-ctf/tree/main/2019/quals/hardware-flagrom/solution"]]
 
 [[steps]]
@@ -309,6 +310,7 @@ links = [["Open the challenge folder", "https://github.com/google/google-ctf/tre
 done_when = "Solved without a writeup, and you can say what it taught you."
 language = "Go"
 also = ["net-proto"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/google/google-ctf/blob/main/2019/quals/hardware-remotecontrol/exploit.py"]]
 
 [[steps]]
@@ -351,4 +353,5 @@ language = "Go"
 tags = ["malicious scp server", "file overwrite", "ssh"]
 also = ["pwn-logic"]
 related = ["xsekaictf-2023-ssh"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/google/google-ctf/tree/main/2019/quals/misc-sc00p/exploit"]]

@@ -87,6 +87,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "Python"
 tags = ["weak key derivation", "pin brute force", "aes ecb", "key schedule"]
 related = ["chk-symmetric-starter"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/crypto/military_grade_encryption/sol"]]
 
 [[steps]]
@@ -109,6 +110,7 @@ tags = ["aes ecb", "cipher downgrade", "prefix oracle", "handshake"]
 also = ["cr-proto", "net-crypt"]
 needs = ["pals-set-2-block-crypto"]
 related = ["chk-man-in-the-middle", "xla-ctf-2025-extremely-convenient-breaker", "pals-set-2-block-crypto", "xdicectf-2026-good-vibes"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/sigpwny/UIUCTF-2022-Public/blob/HEAD/crypto/mom_can_we_have_aes/healthcheck/solve.py"]]
 
 [[steps]]
@@ -131,6 +133,7 @@ tags = ["miller rabin", "strong pseudoprime", "fixed bases", "smooth order"]
 also = ["cr-rsa"]
 needs = ["xuiuctf-2023-crack-the-safe"]
 related = ["xb01lers-ctf-2025-leetprime", "chk-fooling-a-prime-test", "xuiuctf-2024-groups"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/sigpwny/UIUCTF-2022-Public/blob/HEAD/crypto/that_crete_log/challenge/priv/solve.py"]]
 
 [[steps]]
@@ -153,6 +156,7 @@ tags = ["shamir secret sharing", "integer arithmetic", "missing share", "bounded
 also = ["misc-program"]
 needs = ["xb01lers-ctf-2024-shamir-for-dummies"]
 related = ["xla-ctf-2026-spreading-secrets"]
+local = true
 reads = [["Shamir's secret sharing (Wikipedia)", "https://en.wikipedia.org/wiki/Shamir%27s_secret_sharing"]]
 writeups = [["Organisers' solution", "https://github.com/sigpwny/UIUCTF-2022-Public/blob/HEAD/crypto/wringing_rings/challenge/priv/sol.py"]]
 
@@ -197,6 +201,7 @@ language = "Python"
 tags = ["unicode identifiers", "regex filter", "nested code object"]
 needs = ["xuiuctf-2022-a-horse-with-no-names"]
 related = ["xuiuctf-2022-a-horse-with-no-names"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/sigpwny/UIUCTF-2022-Public/blob/HEAD/jail/a_horse_with_no_neighs/challenge/solve.py"]]
 
 [[steps]]
@@ -241,6 +246,7 @@ tags = ["firefox internals", "debugger api", "xpconnect", "privilege compartment
 also = ["web-browser", "lang-js"]
 needs = ["xuiuctf-2022-firefox-shell-1"]
 related = ["xuiuctf-2022-firefox-shell-1"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/sigpwny/UIUCTF-2022-Public/blob/HEAD/jail/firefox_shell_2/healthcheck/solution.js"]]
 
 [[steps]]
@@ -283,6 +289,7 @@ language = "Python"
 tags = ["adversarial examples", "image classifier", "perceptual hash", "transfer attack"]
 needs = ["xdicectf-2024-what-a-jpeg-is"]
 related = ["xdicectf-2024-what-a-jpeg-is"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/sigpwny/UIUCTF-2022-Public/blob/HEAD/misc/blackboxwarrior/solvescript.py"]]
 
 [[steps]]
@@ -847,6 +854,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 tags = ["3d model", "gltf", "blender"]
 also = ["formats"]
 related = ["pico-vm1"]
+local = true
 
 [[steps]]
 id = "xuiuctf-2022-frame"
@@ -868,6 +876,7 @@ tags = ["file upload", "extension check", "getimagesize", "polyglot file"]
 also = ["web-rce"]
 needs = ["ps-file-upload"]
 related = ["xgoogle-ctf-2018-finals-polyglot", "xb01lers-ctf-2024-imagehost", "ps-file-upload", "xdownunderctf-2024-sniffy", "xgoogle-ctf-2018-bbs"]
+local = true
 reads = [["Unrestricted File Upload, OWASP", "https://owasp.org/www-community/vulnerabilities/Unrestricted_File_Upload"]]
 writeups = [["frame write-up, by downbtn", "https://gist.github.com/downbtn/6f37dd42504f01d2b2ba84bbb8216110"]]
 
@@ -890,6 +899,7 @@ language = "Python"
 tags = ["cross origin script", "byte order mark", "utf 16", "charset confusion"]
 needs = ["ps-cors"]
 related = ["xgoogle-ctf-2025-sourceless", "xgoogle-ctf-2025-lost-in-transliteration", "xuiuctf-2023-adminplz", "xgoogle-ctf-2019-finals-genie", "xsekaictf-2024-htmlsandbox"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/web/modernism/solution"], ["Encoding differentials: why charset matters, Sonar", "https://www.sonarsource.com/blog/encoding-differentials-why-charset-matters/"]]
 
 [[steps]]
@@ -934,6 +944,7 @@ language = "Java"
 tags = ["pebble templates", "spring boot", "tomcat temp file", "proc fd", "sandbox escape"]
 also = ["web-path", "lang-jvm"]
 related = ["xsekaictf-2023-frog-waf", "xsekaictf-2024-funny-lfr", "xsekaictf-2025-hqli-me", "xdicectf-2022-denoblog"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/sigpwny/UIUCTF-2022-Public/tree/HEAD/web/spoink/solution"]]
 
 [[steps]]

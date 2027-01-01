@@ -298,6 +298,7 @@ tags = ["sha256 internals", "round keys", "inverting rounds"]
 also = ["tool-solve"]
 needs = ["k-hash"]
 related = ["fl-bloke2", "lo-nintendo-nintendo-hireme"]
+local = true
 reads = [["sha256-animation (in3rsha)", "https://raw.githubusercontent.com/in3rsha/sha256-animation/master/README.md"]]
 writeups = [["Organisers' solution", "https://github.com/google/google-ctf/blob/main/2020/quals/crypto-sharky/sol.py"]]
 

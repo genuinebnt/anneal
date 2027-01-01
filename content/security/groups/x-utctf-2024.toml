@@ -85,6 +85,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "Python"
 tags = ["word guessing", "modular arithmetic", "difference queries"]
 related = ["xdicectf-2022-flagle"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/utisss/UTCTF-24/blob/HEAD/crypto-cryptordle/writeup.md"]]
 
 [[steps]]
@@ -126,6 +127,7 @@ language = "Python"
 tags = ["middle square", "short cycle", "weak seed", "aes ecb"]
 needs = ["xutctf-2024-numbers-go-brrr"]
 related = ["xutctf-2024-numbers-go-brrr"]
+local = true
 writeups = [["UTCTF 2024, numbers go brrr 2 (nightxade)", "https://nightxade.github.io/ctf-writeups/writeups/2024/UT-CTF-2024/crypto/numbers-go-brr-2.html"]]
 
 [[steps]]
@@ -146,6 +148,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "Python"
 tags = ["middle square", "weak seed", "brute force", "aes ecb"]
 related = ["xutctf-2024-numbers-go-brrr-2"]
+local = true
 writeups = [["UTCTF 2024, numbers go brrr (nightxade)", "https://nightxade.github.io/ctf-writeups/writeups/2024/UT-CTF-2024/crypto/numbers-go-brr.html"]]
 
 [[steps]]
@@ -186,6 +189,7 @@ tags = ["textbook rsa", "black box", "message offset", "signature forgery"]
 also = ["cr-rsa"]
 needs = ["chk-rsa-starter"]
 related = ["xhitcon-ctf-2023-echo"]
+local = true
 writeups = [["UTCTF 2024, Simple Signature (nightxade)", "https://nightxade.github.io/ctf-writeups/writeups/2024/UT-CTF-2024/crypto/simple-signature.html"]]
 
 [[steps]]
@@ -206,6 +210,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 tags = ["exposed git", "git dumper", "reflog"]
 also = ["misc-forensics"]
 related = ["xla-ctf-2023-my-chemical-romance", "xla-ctf-2024-my-poor-git", "ps-information-disclosure", "lo-internetwache-ctf-2016-web50-web60-web80", "otw-levels-27-to-33"]
+local = true
 
 [[steps]]
 id = "xutctf-2024-insanity-check-reimagined"
@@ -350,6 +355,7 @@ language = "Python"
 tags = ["des", "cvv algorithm", "luhn", "bit encoding"]
 also = ["misc-program"]
 related = ["k-des"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/utisss/UTCTF-24/blob/HEAD/misc-ccv/sol.py"]]
 
 [[steps]]
@@ -511,6 +517,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "JavaScript"
 tags = ["local storage", "client side trust", "devtools"]
 related = ["xla-ctf-2025-plinko", "g-packet", "xla-ctf-2026-the-trial", "ps-business-logic", "xla-ctf-2024-pogn"]
+local = true
 writeups = [["UTCTF 2024 write-ups, by nopedawn", "https://nopedawn.github.io/posts/ctfs/2024/utctf-2024"]]
 
 [[steps]]
@@ -533,6 +540,7 @@ tags = ["prototype pollution", "command injection", "exec"]
 also = ["web-rce"]
 needs = ["w-js"]
 related = ["xdicectf-2024-funnylogin", "xdownunderctf-2024-co2", "ps-prototype-pollution"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/utisss/UTCTF-24/blob/HEAD/web-mergers/writeup.md"]]
 
 [[steps]]
@@ -554,6 +562,7 @@ language = "Python"
 tags = ["path traversal", "http range", "proc mem", "proc maps"]
 needs = ["ps-path-traversal"]
 related = ["xuiuctf-2023-futuredisk", "xgoogle-ctf-2023-write-flag-where", "xgoogle-ctf-2018-beginners-re-mngmnt-iface", "xgoogle-ctf-2018-drive", "xgoogle-ctf-2020-namespacefs"]
+local = true
 reads = [["proc(5), Linux manual page", "https://man7.org/linux/man-pages/man5/procfs.5.html"]]
 writeups = [["Organisers' write-up", "https://github.com/utisss/UTCTF-24/blob/HEAD/web-range/writeup.md"]]
 
@@ -575,6 +584,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "Python"
 tags = ["symlink", "zip", "file read"]
 related = ["xdownunderctf-2025-dualzip", "xb01lers-ctf-2025-musicplayer", "xgoogle-ctf-2018-beginners-poetry", "xdownunderctf-2024-prisoner-processor"]
+local = true
 writeups = [["Organisers' write-up", "https://github.com/utisss/UTCTF-24/blob/HEAD/web-schrodinger/Schrodinger%20Writeup.md"]]
 
 [[steps]]

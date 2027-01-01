@@ -211,6 +211,7 @@ tags = ["mersenne twister", "seed recovery", "linear algebra gf2", "schnorr", "c
 also = ["cr-sign", "lang-rust"]
 needs = ["chk-random-number-generators"]
 related = ["xhitcon-ctf-2025-simple-drive-revenge"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/google/google-ctf/tree/main/2019/finals/crypto-ofidiologist/solve"]]
 
 [[steps]]
@@ -231,6 +232,7 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 language = "Python"
 tags = ["vmac", "universal hash", "known key", "key cancellation"]
 related = ["xdownunderctf-2024-poly1305-otm"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/google/google-ctf/blob/main/2019/finals/crypto-vmac/solve.py"]]
 
 [[steps]]

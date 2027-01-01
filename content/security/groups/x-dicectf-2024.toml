@@ -279,6 +279,7 @@ tags = ["garbled circuits", "multi party computation", "neural network", "compos
 also = ["lang-rust", "cr-modern"]
 needs = ["xdicectf-2021-garbled"]
 related = ["xdicectf-2025-nil-circ", "xhitcon-ctf-2024-no-exit-room"]
+local = true
 reads = [["Garbling Gadgets for Boolean and Arithmetic Circuits (paper)", "https://eprint.iacr.org/2016/969"], ["Garbled Neural Networks are Practical (paper)", "https://eprint.iacr.org/2019/338"]]
 
 [[steps]]
@@ -301,6 +302,7 @@ tags = ["homomorphic encryption", "ckks", "chebyshev approximation", "depth budg
 also = ["misc-program"]
 needs = ["xdicectf-2024-inversion"]
 related = ["xdicectf-2024-inversion", "xdicectf-2023-he-matrix-inverse"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/dicegang/dicectf-quals-2024-challenges/blob/main/crypto/iinversion/solve_remote.py"]]
 
 [[steps]]
@@ -322,6 +324,7 @@ language = "Python"
 tags = ["homomorphic encryption", "ckks", "newton iteration"]
 also = ["misc-program"]
 related = ["xdicectf-2024-iinversion", "xdicectf-2022-learning-without-errors"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/dicegang/dicectf-quals-2024-challenges/blob/main/crypto/inversion/solve_remote.py"]]
 
 [[steps]]
@@ -365,6 +368,7 @@ tags = ["csidh", "isogeny", "torsion point", "small key space"]
 also = ["cr-ecc"]
 needs = ["chk-road-to-csidh"]
 related = ["xsekaictf-2024-master-spark", "chk-isogeny-challenges"]
+local = true
 
 [[steps]]
 id = "xdicectf-2024-rps-casino"
@@ -385,6 +389,7 @@ language = "Python"
 tags = ["lfsr", "linear algebra gf2", "partial output", "modulo leak"]
 needs = ["k-stream"]
 related = ["xb01lers-ctf-2025-losecash", "chk-shift-registers", "xla-ctf-2026-lactf-1986", "xdicectf-2022-rejected"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/dicegang/dicectf-quals-2024-challenges/blob/main/crypto/rps-casino/solve.sage"]]
 
 [[steps]]
@@ -407,6 +412,7 @@ tags = ["winternitz", "one time signature", "hash chains", "missing checksum"]
 also = ["cr-hash"]
 needs = ["chk-hash-based-signatures"]
 related = ["xsekaictf-2025-literal-eval", "chk-hash-based-signatures"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/dicegang/dicectf-quals-2024-challenges/blob/main/crypto/winter/solve.py"]]
 
 [[steps]]
@@ -450,6 +456,7 @@ language = "JavaScript"
 tags = ["css injection", "browser crash", "color mix", "attribute selector"]
 also = ["web-browser"]
 related = ["xla-ctf-2024-quickstyle", "xgoogle-ctf-2018-cat-chat", "xdicectf-2023-impossible-xss"]
+local = true
 reads = [["CSS Injection, XS-Leaks Wiki", "https://xsleaks.dev/docs/attacks/css-injection/"]]
 writeups = [["Organisers' solution", "https://github.com/dicegang/dicectf-quals-2024-challenges/blob/main/web/another-csp/exploit.mjs"]]
 
@@ -472,6 +479,7 @@ language = "JavaScript"
 tags = ["client side routing", "file upload", "csp", "read once"]
 also = ["web-path", "web-xss"]
 related = ["xdicectf-2025-nobin", "xgoogle-ctf-2017-200"]
+local = true
 
 [[steps]]
 id = "xdicectf-2024-calculator"
@@ -492,6 +500,7 @@ language = "TypeScript"
 tags = ["typescript types", "eslint", "type confusion", "length limit"]
 also = ["lang-js", "web-proto"]
 related = ["xdicectf-2024-calculator-2", "xuiuctf-2025-upload-upload-and-away"]
+local = true
 
 [[steps]]
 id = "xdicectf-2024-calculator-2"
@@ -512,6 +521,7 @@ language = "TypeScript"
 tags = ["type checker bypass", "isolated vm", "length limit"]
 needs = ["xdicectf-2024-calculator"]
 related = ["xdicectf-2024-calculator"]
+local = true
 
 [[steps]]
 id = "xdicectf-2024-dicedicegoose"
@@ -553,6 +563,7 @@ language = "JavaScript"
 tags = ["inherited property", "sqlite", "login bypass"]
 also = ["web-proto"]
 related = ["xdicectf-2021-missing-flavortext", "xutctf-2024-mergers"]
+local = true
 
 [[steps]]
 id = "xdicectf-2024-gpwaf"
@@ -595,6 +606,7 @@ language = "JavaScript"
 tags = ["xs leak", "dompurify", "csrf", "sorted notes"]
 also = ["web-browser"]
 related = ["xdicectf-2025-safestnote"]
+local = true
 
 [[steps]]
 id = "xdicectf-2024-diligent-auditor"
@@ -615,6 +627,7 @@ language = "Python"
 tags = ["audit hook", "ctypes", "single import", "cpython memory"]
 also = ["pwn-engine", "lang-python"]
 related = ["xsekaictf-2024-miku-jail", "xdownunderctf-2025-fakeobj-py", "xdownunderctf-2025-rw-py", "xdicectf-2024-irs", "xla-ctf-2026-literally-1984"]
+local = true
 reads = [["PEP 578: Python Runtime Audit Hooks", "https://peps.python.org/pep-0578/"]]
 writeups = [["Organisers' solution", "https://github.com/dicegang/dicectf-quals-2024-challenges/blob/main/misc/diligent-auditor/solve.txt"]]
 
@@ -659,6 +672,7 @@ language = "Python"
 tags = ["cpython uaf", "audit hook", "ast filter", "mappingproxy"]
 also = ["misc-jail", "pwn-heap"]
 related = ["xla-ctf-2026-literally-1984", "xdicectf-2024-diligent-auditor", "xdicectf-2023-prison-reform", "xsekaictf-2024-miku-jail"]
+local = true
 writeups = [["Organisers' solution", "https://github.com/dicegang/dicectf-quals-2024-challenges/blob/main/misc/irs/solve.py"]]
 
 [[steps]]
@@ -743,4 +757,5 @@ language = "Zsh"
 tags = ["restricted charset", "shell expansion", "globbing"]
 needs = ["xb01lers-ctf-2024-wabash"]
 related = ["lo-33c3-ctf-hohoho", "xb01lers-ctf-2025-prismatic", "xb01lers-ctf-2024-3-city-elves-writeups"]
+local = true
 writeups = [["DiceCTF 2024 Quals zshfuck write-up (CTFtime)", "https://ctftime.org/writeup/38954"]]

@@ -179,10 +179,10 @@ export function Actions({ m, s, ids, open = false, small = false, quiet = false 
         <>
             {open ? (
                 <StepLink id={s.id} within=".hx-insp,.hx-sheet" className="hx-btn" aria-label={small ? `Open challenge: ${s.title}` : undefined}><span>{small ? "Open" : "Open challenge"}</span></StepLink>
-            ) : go && (
-                <StepLink id={go.step.id} className="hx-btn"><span>{go.label}: {go.step.title}</span></StepLink>
-            )}
+            ) : null}
             <button type="button" className={`hx-btn${on || open || quiet ? " hx-quiet" : ""}`} onClick={() => p.solve(s, !on)}><span>{say[Number(on)]}</span></button>
+            {/* after the button, which stays where it was pressed */}
+            {!open && go && <StepLink id={go.step.id} className="hx-btn"><span>{go.label}: {go.step.title}</span></StepLink>}
             {open && !small && go && <StepLink id={go.step.id} within=".hx-insp" className="hx-lk hx-nxl">{go.label}: {go.step.title}</StepLink>}
         </>
     );
