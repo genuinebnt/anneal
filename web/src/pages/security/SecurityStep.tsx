@@ -9,7 +9,7 @@ import { dropDraft, keepDraft, noteOf, withDraft } from "../../security/drafts";
 import { Digits } from "../../security/digits";
 import { Rich, Txt } from "../../security/html";
 import { Chevron, Left, Out, TickMark } from "../../security/icons";
-import { DIFFICULTY, PRIORITY, RELEVANCE, alike, byteOf, capital, facts, host, levelOf, done, platformOf, tone, type Group, type Model, type Step } from "../../security/model";
+import { DIFFICULTY, PRIORITY, RELEVANCE, alike, byteOf, capital, facts, host, levelOf, done, notesOf, platformOf, tone, type Group, type Model, type Step } from "../../security/model";
 import { useNarrow } from "../../security/narrow";
 import { TrailContext, trailTo, type Trail } from "../../security/trail";
 import { stepBench } from "./benches";
@@ -70,7 +70,7 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
                 <article className="hx-tx">
                     {head}
                     <div className="hx-sum">
-                        <ul className="hx-facts"><li className={`hx-pr ${s.priority}`}>{PRIORITY[s.priority]}</li>{[m.topics[s.topic]!, DIFFICULTY[s.difficulty]!, ...facts(s)].map((f) => <li key={f}>{f}</li>)}</ul>
+                        <ul className="hx-facts"><li className={`hx-pr ${s.priority}`}>{PRIORITY[s.priority]}</li>{[m.topics[s.topic]!, DIFFICULTY[s.difficulty]!, ...notesOf(m, s), ...facts(s)].map((f) => <li key={f}>{f}</li>)}</ul>
                     </div>
                     {same && <p className="hx-gp">This repeats <StepLink id={same.id} within=".hx-gp" className="hx-x">{same.title}</StepLink>. Do that one. This entry stays because its own list has it too.</p>}
                     {full.server && <p className="hx-gp">It needs the contest's server, which may be gone. If it is, work from the files and check yourself with a write-up.</p>}
@@ -148,7 +148,7 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
                         <dl>
                             <div><dt>Topic</dt><dd>{m.topics[s.topic]}</dd></div>
                             <div><dt>Difficulty</dt><dd>{DIFFICULTY[s.difficulty]}{s.estimated && ", estimated"}<span className="hx-pips" aria-hidden="true">{[1, 2, 3, 4, 5].map((d) => <i key={d} className={d <= s.difficulty ? "on" : undefined} />)}</span></dd></div>
-                            <div><dt>Priority</dt><dd>{PRIORITY[s.priority]}</dd></div>
+                            <div><dt>Priority</dt><dd>{[PRIORITY[s.priority], ...notesOf(m, s).map((n) => n.toLowerCase())].join(", ")}</dd></div>
                             <div><dt>Platform</dt><dd>{platformOf(s)}</dd></div>
                             {s.language && <div><dt>Language</dt><dd>{s.language}</dd></div>}
                             {s.format && s.format !== "Any" && <div><dt>Format</dt><dd>{s.format}</dd></div>}

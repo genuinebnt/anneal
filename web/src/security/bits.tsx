@@ -8,7 +8,7 @@ import { useFreshMarks, useProgress } from "./data";
 import { Digits } from "./digits";
 import { Txt } from "./html";
 import { Left, Right, TickMark } from "./icons";
-import { DIFFICULTY, PRIORITY, after, byteOf, done, home, mastered, platformOf, tone, type Group, type Model, type Skill, type Step } from "./model";
+import { DIFFICULTY, PRIORITY, after, byteOf, done, home, mastered, notesOf, platformOf, tone, type Group, type Model, type Skill, type Step } from "./model";
 import { canMorph, morph } from "./morph";
 import { useFollow } from "./trail";
 
@@ -143,26 +143,27 @@ export function Tick({ m, s, onTick }: { m: Model; s: Step; onTick?: () => void 
     );
 }
 
-export const PriorityTag = ({ p, children = PRIORITY[p] }: { p: SecPriority; children?: ReactNode }) => <span className={`hx-pr ${p}`}>{children}</span>;
+export const PriorityTag = ({ p }: { p: SecPriority }) => <span className={`hx-pr ${p}`}>{PRIORITY[p]}</span>;
 
 /** A challenge in a list. `where` also says what it belongs to; `text` replaces the sentence under the title, and an empty one drops it.
- *  `tag` replaces the priority. `hit`: a jump landed here, so it stands out for a moment. `bare`: every row here runs on the same system, which is said once above. */
-export function StepRow({ m, s, where, text, tag, hit, bare = false, onTick }: { m: Model; s: Step; where?: boolean; text?: string; tag?: string; hit?: boolean; bare?: boolean; onTick?: () => void }) {
+ *  `hit`: a jump landed here, so it stands out for a moment. `bare`: every row here runs on the same system, which is said once above. */
+export function StepRow({ m, s, where, text, hit, bare = false, onTick }: { m: Model; s: Step; where?: boolean; text?: string; hit?: boolean; bare?: boolean; onTick?: () => void }) {
     const solved = m.solved.has(s.id);
+    const notes = [...(s.own ? [solved ? "Stand-in done" : "Stand-in for now"] : []), ...notesOf(m, s)];
     // only a name: on a phone its priority then stands beside it
-    const slim = bare && text === "" && !s.own;
+    const slim = bare && text === "" && !notes.length;
     return (
         <li className={`hx-st${solved ? " ok" : ""}${hit ? " hit" : ""}${slim ? " slim" : ""}`}>
             <Tick m={m} s={s} onTick={onTick} />
             <Byte m={m} s={s} />
             <StepLink id={s.id}>
-                <strong>{s.title}{s.own && <em className="hx-own">{solved ? "Stand-in done" : "Stand-in for now"}</em>}</strong>
+                <strong>{s.title}{notes.map((n) => <em key={n} className="hx-own">{n}</em>)}</strong>
                 {text !== "" && <span>{text ?? (s.estimated && where ? `${s.subtopic} task` : <Txt>{s.new}</Txt>)}</span>}
             </StepLink>
             <div className="hx-tags">
                 {where && <span className="tw">{home(s)}</span>}
-                {!bare && (s.platform !== "any" || !where) && <span className="tp">{platformOf(s)}</span>}
-                <PriorityTag p={s.priority}>{s.repeats ? "Repeat" : tag}</PriorityTag>
+                {!bare && <span className="tp">{platformOf(s)}</span>}
+                <PriorityTag p={s.priority} />
             </div>
         </li>
     );

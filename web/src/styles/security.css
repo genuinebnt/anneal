@@ -295,7 +295,7 @@
     .cl{display:flex;width:max-content;min-width:100%;white-space:pre}.cl i{position:sticky;left:0;z-index:1;flex:none;width:38px;padding-right:9px;text-align:right;font-style:normal;color:var(--dim);background:var(--inset);border-left:3px solid transparent}.cl code{position:relative;padding:0 14px 0 9px;background:none!important;font-size:13px!important;overflow-wrap:normal!important}.df .cl code{padding-left:14px}.hx-add code::before{content:"+";position:absolute;left:4px;color:var(--grn);font-weight:700}.cl u,.ckey u{text-decoration:underline dotted 1.5px;text-underline-offset:4px;text-decoration-color:var(--sc)}.ckey{display:block;margin-top:6px;color:var(--dim)}.ckey b{color:var(--grn)!important;font-family:var(--code)}
     .cl.s{cursor:pointer}.cl.u i{border-left-color:var(--c)}.cl.u{background:color-mix(in oklab,var(--c) 6%,transparent)}.cl.hot{background:color-mix(in oklab,var(--c,var(--dim)) var(--hot),transparent)}.cl.hot i{color:var(--fg);font-weight:700;border-left-width:5px;border-left-color:var(--c,var(--dim));width:38px;background:color-mix(in oklab,var(--c,var(--dim)) var(--hot),var(--inset))}.cl.cur{box-shadow:inset 0 1px var(--c),inset 0 -1px var(--c)}
 
-    .csrc{background:var(--inset)}.csrc .bar{background:var(--panel)}.csrc #cs{display:flex;flex-direction:column}#cr,#cm{margin:0 0 0 12px;align-self:flex-start}
+    .csrc{background:var(--inset)}.csrc .bar{background:var(--panel)}.csrc #cs{display:flex;flex-direction:column}#cr,#cm,#cb{margin:0 0 0 12px;align-self:flex-start}
     .ced{display:grid;grid-template-columns:38px minmax(0,1fr);padding:8px 0;max-height:420px;overflow:auto;font:400 13px/21px var(--code)}.ced pre,.ced textarea{margin:0;padding:0 14px 0 9px;border:0;font:inherit;font-variant-ligatures:none;letter-spacing:0;tab-size:4;white-space:pre}.ced .cgt{padding:0 9px 0 0;text-align:right;color:var(--dim)}.ced>div{position:relative;overflow-x:auto;min-height:252px}.ced>div>pre{width:max-content;min-width:100%}.ced textarea{position:absolute;inset:0;display:block;width:100%;height:100%;background:none;color:transparent;caret-color:var(--fg);resize:none;overflow:hidden;outline:0}.ced:focus-within{box-shadow:inset 0 0 0 2px var(--sc)}.ced textarea::selection{background:color-mix(in oklab,var(--sc) 35%,transparent)}
     .cft:empty{display:none}.cft{margin:0;min-height:42px;padding:10px 12px;border-top:1px solid var(--line2);font-size:13px;line-height:1.45;color:var(--dim)}.cno{min-height:378px;padding:20px 16px;font-size:14.5px;line-height:1.55;color:var(--mut);background:var(--panel)}.cno p{margin:0 0 14px}.cno b{display:block;color:var(--fg)}.cno p code{display:inline-block;margin-top:6px}.cno .hx-btn{padding:0 14px}
     .hx-cd{padding:14px;font-size:15px;line-height:1.5;color:var(--mut);background:var(--panel);border-top:1px solid var(--line2);flex:1}.hx-cd p{margin:0}.hx-cd p:empty{display:none}.hx-cd p+p{margin-top:8px;font-size:14px}.hx-cd b,.hx-cd strong{color:var(--fg)}
@@ -405,6 +405,13 @@
     @media (max-width:720px){.hx-skl>.hx-sk{order:-1;margin:13px 0}}
     .hx-skt{min-height:46px;justify-content:space-between}@media (max-width:720px){.hx-skt{min-height:66px}}
     .csrc>.bar>span{display:inline-flex;align-items:center}
+    /* ---- round 14 ---- */
+    .hx-tk .by{pointer-events:none}
+    .hx-b.nm{transition-property:border-color,opacity}
+    @media (max-width:350px){.hx-seg.top .hx-key2{flex-basis:100%}.hx-seg.top .hx-segm{margin:10px 0 0}}
+    .hx-ic{display:inline-block;max-width:100%;vertical-align:baseline;margin-block:-3px}
+    .nb{white-space:nowrap}
+    .hx-cd .yes{color:var(--grn)}.hx-cd .no{display:block;color:var(--bad)}.cl .no{color:var(--bad);font-weight:700}.hx-cd .hx-lk{margin-left:-2px}
 
     /* only here, not in the mockup: what React draws anew fades in, and what a live compiler says */
     .hx-drop{animation:hxdrop .2s cubic-bezier(.16,1,.3,1)}.hx-insp [aria-live],.hx-fade{display:grid;gap:inherit}.hx-fade{animation:hxfade .15s cubic-bezier(.16,1,.3,1)}
@@ -415,11 +422,12 @@
     @media (prefers-reduced-motion:reduce){.hx-new>*,.hx-new>.hx-steps>li{animation:none}}
     /* the page's own shape while its data is on the way */
     .hx-skc{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:0 48px;margin-top:20px}.hx-skc>div{display:grid;gap:14px;align-content:start}.hx-skc .hd{display:grid;grid-template-columns:84px minmax(0,1fr);gap:6px 20px}.hx-skc .hd .hx-sk:first-child{grid-row:1/3;height:74px}
-    .hx-slow{margin:22px 0 0;color:var(--dim);font-size:14px;animation:hxfade .15s}
+    .hx-slow{position:fixed;left:50%;bottom:52px;z-index:6;width:max-content;max-width:calc(100% - 32px);margin:0;padding:11px 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:0 18px 40px -20px var(--shadow);color:var(--fg);font-size:14.5px;transform:translateX(-50%);animation:hxfadein .15s}@media (max-width:700px){.hx-slow{bottom:92px}}
     @media (max-width:900px){.hx-skc{grid-template-columns:minmax(0,1fr)}.hx-skc>div+div{display:none}}
     .cno .cer{max-height:240px;overflow:auto;white-space:pre-wrap;color:var(--bad);font-size:13px;line-height:1.5}.cno pre.cer{margin:0 0 14px;padding:10px 12px;border-radius:8px;background:var(--inset);font-family:var(--code)}
 }
 @keyframes hxdrop{from{opacity:0;transform:translateY(-6px)}}
+@keyframes hxfadein{from{opacity:0}}
 @keyframes hxfade{from{opacity:0;transform:translateY(4px)}}
 /* the byte that was just solved, in the message that says so */
 .hx-lit{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:7px;background:var(--t);color:var(--bg);font:700 14px var(--mono);font-style:normal;text-transform:uppercase}

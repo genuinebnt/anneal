@@ -14,6 +14,8 @@ export interface Row {
     /** Whether the line can be chosen, and whether its colour may show. */
     live: boolean;
     tinted: boolean;
+    /** Which line of C it is from is still to be guessed: the arrows pass over it, and Enter takes the guess. */
+    asks?: boolean;
     extra?: string;
 }
 
@@ -54,7 +56,7 @@ export function Lines({ name, label, rows, hue, follow, marks = false, onPin, on
     /** The rows carry the marks of a comparison. */
     marks?: boolean;
     /** `keep`: the line stays chosen when it already is. */
-    onPin: (line: number, keep: boolean) => void;
+    onPin: (line: number, keep: boolean, id: string) => void;
     onHover: (line: number) => void;
     /** What opens under the chosen line. */
     under?: ReactNode;
@@ -125,16 +127,26 @@ export function Lines({ name, label, rows, hue, follow, marks = false, onPin, on
     }, [cursor]);
 
     const active = name === "source" ? rows.find((r) => pinned > 0 && r.line === pinned)?.id : (cursor ?? undefined);
+    /** Where the arrows go on from once nothing is chosen any more. */
+    const was = useRef(active);
+    useEffect(() => {
+        if (active) was.current = active;
+    }, [active]);
     const keys = (e: KeyboardEvent) => {
+        const now = rows.find((r) => r.id === active);
+        if ((e.key === "Enter" || e.key === " ") && now?.asks) {
+            e.preventDefault();
+            return onPin(now.line, false, now.id);
+        }
         if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
         e.preventDefault();
         const live = rows.filter((r) => r.live);
         if (!live.length) return;
-        const at = live.findIndex((r) => r.id === active);
+        const at = live.findIndex((r) => r.id === (active ?? was.current));
         const n = live.length;
         const to = e.key === "Home" ? 0 : e.key === "End" ? n - 1 : e.key === "ArrowDown" ? (at + 1) % n : at < 0 ? n - 1 : (at - 1 + n) % n;
         setCursor(live[to]!.id);
-        onPin(live[to]!.line, true);
+        if (!live[to]!.asks) onPin(live[to]!.line, true, live[to]!.id);
     };
     const jump = (up: boolean) => {
         const b = box.current!;
@@ -165,7 +177,7 @@ export function Lines({ name, label, rows, hue, follow, marks = false, onPin, on
                 }}
             >
                 {rows.map((r) => (
-                    <RowView key={r.id} r={r} style={r.tinted ? hue(r.line) : undefined} hot={hot(r)} cur={name !== "source" && cursor === r.id} picked={name === "source" && pinned > 0 && pinned === r.line} onPick={() => (setCursor(r.id), onPin(r.line, false))}>
+                    <RowView key={r.id} r={r} style={r.tinted ? hue(r.line) : undefined} hot={hot(r)} cur={name !== "source" && cursor === r.id} picked={name === "source" && pinned > 0 && pinned === r.line} onPick={() => (setCursor(r.id), onPin(r.line, false, r.id))}>
                         {name === "source" && pinned > 0 && pinned === r.line && under}
                     </RowView>
                 ))}

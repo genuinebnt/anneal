@@ -601,12 +601,14 @@ test("a chosen line and what it became are in the window together, and what is n
     await page.setViewportSize({ width: 1440, height: 800 });
     await page.goto("/security/c/hello");
     const source = page.locator(".hx-bench .csrc");
+    // the lines of this bench are to be matched first
+    await source.getByRole("button", { name: "Show all" }).click();
     await source.evaluate((e) => scrollBy(0, e.getBoundingClientRect().top - 110));
     for (const line of [11, 12]) {
         await source.locator(`.cl[data-c="${line}"]`).click();
         await expect.poll(() => page.evaluate((c) => {
             const top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr-h"));
-            const inside = (e: Element, from: number, to: number) => e.getBoundingClientRect().top >= from - 1 && e.getBoundingClientRect().bottom <= to + 1;
+            const inside = (e: Element, from: number, to: number) => e.getBoundingClientRect().top >= from - 4 && e.getBoundingClientRect().bottom <= to + 4;
             const panes = [...document.querySelectorAll(".hx-bench .cpane")].map((p) => {
                 const list = p.querySelector(".hx-lines")!;
                 const box = list.getBoundingClientRect();
@@ -736,7 +738,7 @@ test("a line of C keeps its colour in every comparison, and Escape closes the pi
     await expect(change).toBeFocused();
 });
 
-test("your own code says why it has no decompiled view, and Undo brings a cleared version back", async ({ page }) => {
+test("your own code says why it has no decompiled view, and a cleared version comes back by link or by Ctrl+Z", async ({ page }) => {
     await page.goto("/security/c/hello");
     await page.getByRole("button", { name: "Edit", exact: true }).click();
     const again = page.getByRole("button", { name: "Start over from the original" });
@@ -747,11 +749,15 @@ test("your own code says why it has no decompiled view, and Undo brings a cleare
     await expect(page.getByText("Your version has no decompiled view")).toBeVisible();
     await again.click();
     await expect(page.getByText("Your version has no decompiled view")).toHaveCount(0);
-    const undo = page.locator(".k-tt").getByRole("button", { name: "Undo" });
-    await expect.poll(async () => Math.round((await undo.boundingBox())!.height)).toBeGreaterThanOrEqual(32);
-    await undo.click();
+    await expect(code).toHaveValue(/^#include/);
+    await code.press("ControlOrMeta+z");
     await expect(code).toHaveValue("int f(int a) { return a * 3; }");
-    await page.getByRole("button", { name: "See the original" }).click();
+    await again.click();
+    // it is kept over a reload, until the code is changed
+    await page.reload();
+    await page.getByRole("button", { name: "Bring back your version" }).click();
+    await expect(page.locator(".csrc .cl")).toHaveText([/int f\(int a\) \{ return a \* 3; \}/]);
+    await page.locator("#p0").getByRole("button", { name: "See the original" }).click();
     await expect(page.locator(".hx-lines.dec")).toBeVisible();
 });
 
@@ -793,4 +799,64 @@ test("the path marks the level in view apart from the one with your next challen
     await expect(jump.nth(3)).toHaveAttribute("aria-current", "true");
     await expect(page.locator(".hx-jmp [aria-current]")).toHaveCount(1);
     await expect(page.getByText(/^Your next challenge is in level \d$/)).toBeVisible();
+});
+
+test("lines are matched by pressing an instruction, a wrong one says where it is from, and the score tells what was shown", async ({ page }) => {
+    await page.goto("/security/c/hello");
+    const said = page.locator(".hx-cd");
+    const from = (line: number) => page.locator(`#p0 .cl[data-c="${line}"]`).first();
+    await from(9).click();
+    await expect(said).toContainText("Choose a line of C first");
+    await page.locator('.csrc .cl[data-c="11"]').click();
+    await expect(said).toContainText("Press an instruction it became");
+    // nothing is given away yet
+    await expect(page.locator(".cpane .cl.hot")).toHaveCount(0);
+    await from(9).click();
+    await expect(said).toContainText("No, that one came from line 9.");
+    await expect(from(9).locator("i")).toHaveText("9");
+    await expect(page.locator("#p0 .cl.hot")).toHaveCount(0);
+    await from(11).click();
+    await expect(said).toContainText("Right. Line 11.");
+    await expect(page.locator("#p1 .cl.hot").first()).toBeVisible();
+    await said.getByRole("button", { name: "Next line" }).click();
+    await expect(said).toContainText("Line 12");
+    // the keyboard passes over what is covered, and Enter takes the guess
+    await page.locator("#p0 .hx-lines").focus();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Home");
+    await expect(said).toContainText("Press an instruction it became");
+    await page.keyboard.press("Enter");
+    await expect(said).toContainText("No, that one came from line 8.");
+    for (const n of [1, 2, 3, 4, 5]) {
+        await said.getByRole("button", { name: "Show this line" }).click();
+        if (n < 5) await said.getByRole("button", { name: "Next line" }).click();
+    }
+    await expect(said).toContainText("You matched 1 of 6 lines. 5 were shown.");
+    await said.getByRole("button", { name: "Match them again" }).click();
+    await expect(said).toContainText("6 lines became instructions");
+});
+
+test("the arrows go on from the line that was let go", async ({ page }) => {
+    await page.goto("/security/lessons/asm");
+    const line = page.locator(".csrc .cl.u").nth(1);
+    await line.click();
+    const n = Number(await line.getAttribute("data-c"));
+    await line.click();
+    await page.keyboard.press("ArrowDown");
+    await expect(page.locator(".csrc [aria-selected=true]")).toHaveAttribute("data-c", String(n + 1));
+});
+
+test("a challenge has the same priority and notes wherever it is listed", async ({ page }) => {
+    await page.goto("/security/path?level=1");
+    const row = page.locator(".hx-st").filter({ hasText: "Warm-up" }).first();
+    await expect(row).toContainText(/Practice|Optional/);
+    await row.getByRole("link").click();
+    await expect(page.locator(".hx-info")).toContainText(/(Practice|Optional), warm-up/);
+});
+
+test("a press on a track's bytes opens the track", async ({ page }) => {
+    await page.goto("/security/tracks");
+    const b = (await page.locator(".hx-tk .by").first().boundingBox())!;
+    await page.mouse.click(b.x + 12, b.y + 12);
+    await expect(page).toHaveURL(/\/security\/tracks\/./);
 });

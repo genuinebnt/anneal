@@ -19,15 +19,20 @@ function Ref({ to, m }: { to: string; m: Model | undefined }) {
     return <Link className="hx-x" to="/security/c/$id" params={{ id }}>{m?.step.get(id)?.title ?? id}</Link>;
 }
 
-/** Long code may break after the signs that join its parts, never inside a word. */
-const soft = (t: string): ReactNode => (t.length < 24 ? t : t.split(/(?<=[/._:](?![/._:]))/).map((part, i) => <Fragment key={i}>{i > 0 && <wbr />}{part}</Fragment>));
+/** Code up to this long stays on one line. */
+const SHORT = 24;
+/** Longer code may break at a space and after the signs that join its parts, never inside a word or after a hyphen. */
+const soft = (t: string): ReactNode =>
+    t.split(/(?<=\s)/).map((word, k) => (word.length < SHORT ? <span key={k} className="nb">{word}</span> : word.split(/(?<=[/._:](?![/._:]))/).map((part, i) => <Fragment key={`${k}.${i}`}>{i > 0 && <wbr />}{part}</Fragment>)));
+
+const Code = ({ text }: { text: string }) => (text.length < SHORT ? <code className="hx-ic nb">{text}</code> : <code className="hx-ic">{soft(text)}</code>);
 
 function toReact(nodes: NodeListOf<ChildNode> | ChildNode[], m: Model | undefined, heading: () => string): ReactNode[] {
     return [...nodes].map((n, i) => {
         if (n.nodeType === Node.TEXT_NODE) return n.textContent;
         if (!(n instanceof Element)) return null;
         const inner = () => toReact(n.childNodes, m, heading);
-        if (n.tagName === "CODE") return <code key={i}>{soft(n.textContent ?? "")}</code>;
+        if (n.tagName === "CODE") return <Code key={i} text={n.textContent ?? ""} />;
         if (KEEP.has(n.tagName)) return createElement(n.tagName.toLowerCase(), { key: i }, ...inner());
         switch (n.tagName) {
             case "H2":
@@ -63,7 +68,7 @@ export function Rich({ html, from = 0 }: { html: string; from?: number }) {
 
 /** Plain text with `code` marks. */
 export function Txt({ children }: { children: string }) {
-    return <>{Children.toArray(children.split(/`([^`]+)`/g).map((t, i) => (i % 2 ? <code>{t}</code> : t)))}</>;
+    return <>{Children.toArray(children.split(/`([^`]+)`/g).map((t, i) => (i % 2 ? <Code text={t} /> : t)))}</>;
 }
 
 /** Code with its language's colours, line numbers where they help, Copy, and a way to build it when it is a whole function. */

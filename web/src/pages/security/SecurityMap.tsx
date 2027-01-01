@@ -8,7 +8,7 @@ import { useSecurity } from "../../security/data";
 import { Digits } from "../../security/digits";
 import { Txt } from "../../security/html";
 import { Book, Close, Left, Right, TickMark } from "../../security/icons";
-import { DIFFICULTY, PRIORITY, byteOf, capital, count, done, facts, label, levelOf, listed, nextAbout, nextUp, ofKind, tone, tonight, type Group, type Model, type Step } from "../../security/model";
+import { DIFFICULTY, PRIORITY, byteOf, capital, count, done, facts, label, levelOf, listed, nextAbout, nextUp, notesOf, ofKind, tone, tonight, type Group, type Model, type Step } from "../../security/model";
 import { calm } from "../../security/morph";
 import { TrailContext } from "../../security/trail";
 import { Topics } from "./shared";
@@ -370,7 +370,7 @@ function Inspector({ m, s, why, then, thenIs, onMove }: { m: Model; s: Step; why
                         </div>
                         <h3><StepLink id={s.id} within=".hx-insp">{s.title}</StepLink></h3>
                         <p><Txt>{s.new}</Txt></p>
-                        <ul className="hx-facts"><li><b>{PRIORITY[s.priority]}</b></li>{facts(s).map((f) => <li key={f}>{f}</li>)}</ul>
+                        <ul className="hx-facts"><li><b>{PRIORITY[s.priority]}</b></li>{[...notesOf(m, s), ...facts(s)].map((f) => <li key={f}>{f}</li>)}</ul>
                     </div>
                 </div>
                 <div className="hx-row hx-act"><Actions m={m} s={s} open />{then && then !== s && !m.solved.has(s.id) && <StepLink id={then.id} within=".hx-insp" className="hx-lk hx-nxl">{thenIs}: {then.title}</StepLink>}</div>

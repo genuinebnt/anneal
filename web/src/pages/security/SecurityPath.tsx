@@ -191,7 +191,7 @@ function Inside({ m, g, full, hit, fresh }: { m: Model; g: Group; full: boolean;
     return (
         <div className={`hx-drop${moves ? " hx-new" : ""}`}>
             {note && !full && <p className="hx-skip"><b>Skip this level if you can already</b> {note.skip}.</p>}
-            <ol className="hx-steps">{g.steps.slice(0, g.walk).map((s) => <StepRow key={s.id} m={m} s={s} hit={hit?.includes(s.id)} tag={s.priority === "must" ? undefined : "Warm-up"} />)}</ol>
+            <ol className="hx-steps">{g.steps.slice(0, g.walk).map((s) => <StepRow key={s.id} m={m} s={s} hit={hit?.includes(s.id)} />)}</ol>
             {g.steps.length > g.walk && (
                 <>
                     {g.walk > 0 && <h3 className="hx-h3">Also at this level<small>not needed to go on</small></h3>}

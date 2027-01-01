@@ -117,6 +117,12 @@ export const levels = (g: Guide) => g.groups.filter((x) => x.kind === "level");
 export const ofKind = (g: Guide, ...kinds: Group["kind"][]) => g.groups.filter((x) => kinds.includes(x.kind));
 /** The level a step is met at on the path. */
 export const levelOf = (g: Guide, s: Step) => (s.level === undefined ? undefined : g.groups.find((x) => x.kind === "level" && x.number === s.level));
+/** What a list and a challenge's page say beside its priority: a step of a level's walk that can be left out, or a task met elsewhere. */
+export const notesOf = (g: Guide, s: Step): string[] => {
+    const level = levelOf(g, s);
+    const warm = s.priority !== "must" && !!level && level.steps.indexOf(s) < level.walk;
+    return [...(warm ? ["Warm-up"] : []), ...(s.repeats ? ["Repeat"] : [])];
+};
 export const done = (m: Model, l: readonly { id: string }[]) => l.reduce((n, s) => n + (m.solved.has(s.id) ? 1 : 0), 0);
 /** Every must-learn of a level or a skill is solved. */
 export const mastered = (m: Model, g: { steps: Step[]; once?: Step[] }) => (g.once ?? g.steps).every((s) => s.priority !== "must" || m.solved.has(s.id));

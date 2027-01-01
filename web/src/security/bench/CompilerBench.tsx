@@ -36,16 +36,21 @@ interface State {
     tab: number;
     open: boolean;
     covered: boolean;
+    /** The lines whose instructions are open, and those of them that were shown rather than matched. */
     seen: number[];
+    shown: number[];
+    /** Versions that were cleared, kept until the next edit. */
+    cleared: Record<string, string>;
     /** The program to go back to after the canary pair, which needs one with an array. */
     back: string;
 }
 
-const LEAD = "The same C through two builds. Choose a line to see what it became in each.";
+const lead = (n: number) => `The same C through ${n > 2 ? "three" : "two"} builds. Choose a line to see what it became in each.`;
+const MATCH = "Pick a line of C, then press an instruction it became.";
 const KEY = "anneal.security.bench.";
 
 function load(s: Setup, r: Recorded): State {
-    const first: State = { program: s.program, builds: PAIRS[s.pair].of.map((x) => ({ ...x })), views: ["asm", "asm", "asm"], own: {}, mine: false, tab: 0, open: false, covered: !!s.covered, seen: [], back: "" };
+    const first: State = { program: s.program, builds: PAIRS[s.pair].of.map((x) => ({ ...x })), views: ["asm", "asm", "asm"], own: {}, cleared: {}, mine: false, tab: 0, open: false, covered: !!s.covered, seen: [], shown: [], back: "" };
     try {
         const kept = { ...first, ...(JSON.parse(localStorage.getItem(KEY + s.id) ?? "{}") as Partial<State>) };
         return kept.program in r.prog ? kept : first;
@@ -131,6 +136,8 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
     const [s, setS] = useState(() => load(setup, r));
     const [edit, setEdit] = useState(false);
     const [pin, setPin] = useState({ line: 0, from: "" });
+    /** What came of the last press on a covered instruction (`id`): the line it is from, or that a line of C has to be chosen first. */
+    const [answer, setAnswer] = useState<{ from: number; id: string } | "first" | null>(null);
     const [hover, setHover] = useState({ line: 0, from: "" });
     const phone = useNarrow(720);
     const text = useRef<HTMLTextAreaElement>(null);
@@ -167,9 +174,32 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
     const open = (line: number) => !s.covered || s.seen.includes(line);
     const follow: Follow = { lit: pin.line || (open(hover.line) ? hover.line : 0), pinned: pin.line, from: pin.line ? pin.from : hover.from, shift };
 
-    const unpin = () => setPin({ line: 0, from: "" });
-    const choose = (from: string) => (line: number, keep: boolean) => {
+    /** A line whose instructions are still to be found. */
+    const asks = (line: number) => !open(line) && used.includes(line);
+
+    const unpin = () => (setAnswer(null), setPin({ line: 0, from: "" }));
+    const next = (after: number) => used.find((l) => l > after && asks(l)) ?? used.find((l) => l !== after && asks(l));
+    const seek = (line: number) => {
+        setAnswer(null);
+        setPin({ line, from: "source" });
+        // what to do next stands below the code, over the builds
+        if (phone && line) requestAnimationFrame(come);
+    };
+    const reveal = (line: number, shown: boolean) => set({ seen: [...s.seen, line], shown: shown ? [...s.shown, line] : s.shown.filter((l) => l !== line) });
+    const choose = (from: string) => (line: number, keep: boolean, id: string) => {
+        // the arrows pass over what is open without leaving the line that is being matched
+        if (from !== "source" && keep && asks(pin.line)) return;
+        if (from !== "source" && asks(line)) {
+            if (!asks(pin.line)) {
+                setAnswer("first");
+                return void (phone && requestAnimationFrame(come));
+            }
+            setAnswer({ from: line, id });
+            return void (line === pin.line && reveal(line, false));
+        }
         const to = !keep && pin.line === line ? 0 : line;
+        if (from === "source" && asks(to)) return seek(to);
+        setAnswer(null);
         // the builds can stand below the window: the page comes up as far as the chosen line lets it
         if (to && from === "source" && !phone) {
             const at = bench.current!.querySelector(`.csrc [data-c="${to}"]`)!.getBoundingClientRect().top;
@@ -178,7 +208,6 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
             scrollPage(shift.current);
         }
         setPin({ line: to, from });
-        if (to && s.covered && used.includes(to) && !s.seen.includes(to)) set({ seen: [...s.seen, to] });
     };
     const point = (from: string) => (line: number) => {
         if (!pin.line && (hover.line !== line || hover.from !== from)) setHover({ line, from });
@@ -188,8 +217,8 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
 
     const pair = (k: Pair) => {
         const next: Partial<State> = { builds: PAIRS[k].of.map((x) => ({ ...x })), tab: Math.min(s.tab, PAIRS[k].of.length - 1) };
-        if (k === "can" && !s.mine && s.program !== "greet") Object.assign(next, { back: s.program, program: "greet", seen: [] });
-        else if (k !== "can" && s.back) Object.assign(next, { back: "", ...(s.program === "greet" && !s.mine ? { program: s.back, seen: [] } : {}) });
+        if (k === "can" && !s.mine && s.program !== "greet") Object.assign(next, { back: s.program, program: "greet", seen: [], shown: [] });
+        else if (k !== "can" && s.back) Object.assign(next, { back: "", ...(s.program === "greet" && !s.mine ? { program: s.back, seen: [], shown: [] } : {}) });
         // the chosen line stays as long as the code does: what it becomes in the next builds is the question
         if (next.program) (setEdit(false), unpin());
         else if (pin.line) setPin({ line: pin.line, from: "source" });
@@ -202,17 +231,29 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
 
     const write = (t: string) => {
         const own = { ...s.own };
+        const cleared = { ...s.cleared };
         if (t === original) delete own[s.program];
-        else own[s.program] = t;
-        set({ own, mine: t !== original });
+        else {
+            own[s.program] = t;
+            delete cleared[s.program];
+        }
+        setS((o) => ({ ...o, own, cleared: t === original ? o.cleared : cleared, mine: t !== original }));
+    };
+    /** Puts other code in the editor the way typing would, so the browser's own undo takes it back. */
+    const replace = (t: string) => {
+        const e = text.current;
+        if (!e) return write(t);
+        e.focus({ preventScroll: true });
+        e.select();
+        if (!document.execCommand("insertText", false, t)) write(t);
+        e.setSelectionRange(0, 0);
     };
     const clear = () => {
-        const { [s.program]: gone, ...own } = s.own;
-        const program = s.program;
-        set({ own, mine: false });
-        text.current?.focus({ preventScroll: true });
-        if (gone !== undefined) toast("in", "Your version is cleared", undefined, { label: "Undo", run: () => (setS((o) => ({ ...o, program, own: { ...o.own, [program]: gone }, mine: true })), void requestAnimationFrame(() => (text.current ?? editButton.current)?.focus({ preventScroll: true }))) });
+        set({ cleared: { ...s.cleared, [s.program]: code } });
+        replace(original);
     };
+    const gone = s.mine ? undefined : s.cleared[s.program];
+    const bring = gone !== undefined && <button type="button" className="hx-lk" id="cb" onClick={() => (unpin(), replace(gone), text.current || editButton.current?.focus({ preventScroll: true }))}>Bring back your version</button>;
     const startEdit = () => {
         unpin();
         if (!edit && s.own[s.program] !== undefined) set({ mine: true });
@@ -276,6 +317,8 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
     const send = central ? (busy ? "Compiling…" : name) : null;
     const went = !central && edit && s.mine && data.live && !waiting.length ? !bad.some((t) => t !== null) : null;
 
+    /** The code this bench was made for. */
+    const first = s.program === setup.program && !s.mine;
     /** Escape closes the pickers it is pressed in, and lets go of the chosen line anywhere else. */
     const escape = (e: KeyboardEvent<HTMLElement>) => {
         if (e.key !== "Escape") return;
@@ -291,7 +334,7 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
         <div className="hx-bench cmp" role="group" aria-label={setup.title} data-tab={s.tab} data-n={p.length} data-beside={p.length === 2 && beside ? "" : undefined} style={{ "--cw": `${beside || 0}px` } as CSSProperties} ref={bench} onPointerLeave={() => setHover({ line: 0, from: "" })} onKeyDown={escape}>
             <header>
                 <h2>{setup.title}</h2>
-                <p className="cld"><Txt>{s.program === setup.program && !s.mine ? setup.lead : LEAD}</Txt></p>
+                <p className="cld"><Txt>{first && (s.covered || (!setup.covered && PAIRS[setup.pair].of.length === p.length && PAIRS[setup.pair].of.every((x, i) => same(x, p[i]!)))) ? setup.lead : s.covered ? MATCH : lead(p.length)}</Txt></p>
             </header>
             <div className="hx-cmpb">
                 <div className="hx-cmpt">
@@ -304,7 +347,7 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
                                     const [program, own] = e.target.value.split(".");
                                     unpin();
                                     setEdit(false);
-                                    set({ program: program!, mine: !!own, back: "", seen: [] });
+                                    set({ program: program!, mine: !!own, back: "", seen: [], shown: [] });
                                 }}
                             >
                                 {Object.entries(r.prog).flatMap(([k, v]) => [
@@ -326,7 +369,7 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
                             <span>
                                 {send && <button type="button" className="hx-btn ccp" disabled={busy} onClick={() => compile(-1)}>{send}</button>}
                                 {went !== null && <span className={`cwt${went ? " ok" : ""}`}>{went ? <TickMark /> : <Small />}{went ? "Compiled" : "Does not compile"}</span>}
-                                {setup.covered && !edit && lists.some(Boolean) && <button type="button" className="hx-copy" onClick={() => (unpin(), set({ covered: !s.covered, seen: [] }))}>{s.covered ? "Show all" : "Cover again"}</button>}
+                                {setup.covered && !edit && lists.some(Boolean) && <button type="button" className="hx-copy" onClick={() => (unpin(), set({ covered: !s.covered, seen: [], shown: [] }))}>{s.covered ? "Show all" : "Cover again"}</button>}
                                 <Copy text={code} />
                                 <button type="button" className="hx-copy" ref={editButton} onClick={startEdit}>{edit ? "Done" : "Edit"}</button>
                             </span>
@@ -345,18 +388,19 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
                                             }} />
                                         </div>
                                     </div>
-                                    {s.mine && <button type="button" className="hx-lk" id="cr" onClick={clear}>Start over from the original</button>}
+                                    {s.mine ? <button type="button" className="hx-lk" id="cr" onClick={clear}>Start over from the original</button> : bring}
                                 </>
                             ) : (
                                 <>
-                                    <Lines name="source" label="C source. Up and down choose a line." rows={sourceRows} hue={hue} follow={follow} onPin={choose("source")} onHover={point("source")} under={phone && lists.some(Boolean) ? <Answer key={pin.line} line={pin.line} builds={p} lists={lists} aligned={aligned} hue={hue(pin.line)} /> : undefined} />
+                                    <Lines name="source" label="C source. Up and down choose a line." rows={sourceRows} hue={hue} follow={follow} onPin={choose("source")} onHover={point("source")} under={phone && lists.some(Boolean) && !asks(pin.line) && !answer ? <Answer key={pin.line} line={pin.line} builds={p} lists={lists} aligned={aligned} hue={hue(pin.line)} /> : undefined} />
                                     {s.mine && <button type="button" className="hx-lk" id="cm" onClick={() => (unpin(), set({ mine: false }), editButton.current?.focus({ preventScroll: true }))}>See the original</button>}
+                                    {bring}
                                 </>
                             )}
                         </div>
                         {central && <p className="csay">{lost ? <span role="alert">{reason(lost)}</span> : <>{name} sends your C and the flags to Compiler Explorer, a public website.{edit && <span className="key"> <kbd>{/mac|iphone|ipad/i.test(navigator.platform) ? "⌘" : "Ctrl"}</kbd> <kbd>Enter</kbd> does it too.</span>}</>}</p>}
                         {complaint && <div className="csay" role="status"><b>It does not compile</b><pre className="cer" tabIndex={0}>{complaint}</pre></div>}
-                        <div className="hx-cd"><Tell s={s} r={r} pin={pin.line} lists={lists} aligned={aligned} lines={used} /></div>
+                        <div className="hx-cd"><Tell s={s} r={r} pin={pin.line} lists={lists} aligned={aligned} lines={used} code={plain} answer={answer} asks={asks(pin.line)} left={next(pin.line)} onNext={seek} onShow={() => (setAnswer(null), reveal(pin.line, true))} onAgain={() => (unpin(), set({ seen: [], shown: [] }))} /></div>
                     </section>
                     <div className="hx-segm ctab" role="group" aria-label="Build to show">
                         {sides.map((i) => <button key={i} type="button" aria-pressed={s.tab === i} onClick={() => set({ tab: i })}>{short(p, i)}</button>)}
@@ -400,7 +444,7 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
                                             </div>
                                         )
                                     ) : list ? (
-                                        <Assembly name={`r${i}`} label={`Assembly, ${where}. Up and down follow the instructions.`} list={list} marks={aligned?.near ? aligned.marks[i as 0 | 1] : undefined} open={open} covered={s.covered} seen={s.seen} hue={hue} follow={follow} onPin={choose(`r${i}`)} onHover={point(`r${i}`)} />
+                                        <Assembly name={`r${i}`} label={`Assembly, ${where}. Up and down follow the instructions.${s.covered ? " Enter matches one with the chosen line." : ""}`} list={list} marks={aligned?.near ? aligned.marks[i as 0 | 1] : undefined} open={open} covered={s.covered} seen={s.seen} wrong={answer && answer !== "first" && asks(answer.from) ? answer.id : undefined} hue={hue} follow={follow} onPin={choose(`r${i}`)} onHover={point(`r${i}`)} />
                                     ) : (
                                         <Ask q={live[i]!} x={x} data={data} code={code} central={central ? name : undefined} said={!!complaint} compile={() => compile(i)} mine={s.mine} />
                                     )}
@@ -455,17 +499,19 @@ function Copy({ text, label }: { text: string; label?: string }) {
     return <button type="button" className="hx-copy" aria-label={said ? undefined : label} aria-live="polite" onClick={copy}>{said ? "Copied" : "Copy"}</button>;
 }
 
-function rowsOf(name: string, list: Listing, marks: Aligned["marks"][number] | undefined, open: (line: number) => boolean): Row[] {
+function rowsOf(name: string, list: Listing, marks: Aligned["marks"][number] | undefined, open: (line: number) => boolean, wrong?: string): Row[] {
     return list[0].map((l, n) => {
         const line = list[1][n] ?? 0;
         const ok = open(line);
-        return { id: `${name}-${n}`, line, mark: line ? (ok ? line : <span aria-label="covered">?</span>) : "", html: instruction(l, marks?.get(n), ok), live: line > 0, tinted: line > 0 && ok, extra: marks?.get(n) === "only" ? " hx-add" : "" };
+        const id = `${name}-${n}`;
+        // a wrong guess says on the spot which line it is from
+        return { id, line, mark: line ? (ok ? line : id === wrong ? <b className="no">{line}</b> : <span aria-label="covered">?</span>) : "", html: instruction(l, marks?.get(n), ok), live: line > 0, asks: line > 0 && !ok, tinted: line > 0 && ok, extra: marks?.get(n) === "only" ? " hx-add" : "" };
     });
 }
 
-function Assembly({ name, label, list, marks, open, covered, seen, ...rest }: { name: string; label: string; list: Listing; marks: Aligned["marks"][number] | undefined; open: (line: number) => boolean; covered: boolean; seen: number[] } & Pick<Parameters<typeof Lines>[0], "hue" | "follow" | "onPin" | "onHover">) {
+function Assembly({ name, label, list, marks, open, covered, seen, wrong, ...rest }: { name: string; label: string; list: Listing; marks: Aligned["marks"][number] | undefined; open: (line: number) => boolean; covered: boolean; seen: number[]; wrong: string | undefined } & Pick<Parameters<typeof Lines>[0], "hue" | "follow" | "onPin" | "onHover">) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    const rows = useMemo(() => rowsOf(name, list, marks, open), [name, list, marks, covered, seen]);
+    const rows = useMemo(() => rowsOf(name, list, marks, open, wrong), [name, list, marks, covered, seen, wrong]);
     return <Lines name={name} label={label} rows={rows} marks={!!marks} {...rest} />;
 }
 
@@ -549,25 +595,55 @@ const capital = (t: string) => t && t[0]!.toUpperCase() + t.slice(1);
 const count = (n: number) => `instruction${n === 1 ? "" : "s"}`;
 
 /** What the sides say about the chosen line, or about the whole function. */
-function Tell({ s, r, pin, lists, aligned, lines }: { s: State; r: Recorded; pin: number; lists: readonly (Listing | undefined)[]; aligned: Aligned | null; lines: number[] }) {
+function Tell({ s, r, pin, lists, aligned, lines, code, answer, asks, left, onNext, onShow, onAgain }: {
+    s: State;
+    r: Recorded;
+    pin: number;
+    lists: readonly (Listing | undefined)[];
+    aligned: Aligned | null;
+    lines: number[];
+    code: string[];
+    answer: { from: number; id: string } | "first" | null;
+    /** The chosen line's instructions are still to be found. */
+    asks: boolean;
+    /** The line to match after this one. */
+    left: number | undefined;
+    onNext: (line: number) => void;
+    onShow: () => void;
+    onAgain: () => void;
+}) {
     const p = s.builds;
     const there = lists.flatMap((l, i) => (l ? [{ l, i }] : []));
     let head: ReactNode = null;
     let more: ReactNode = null;
+    const seen = lines.filter((l) => s.seen.includes(l));
+    const given = seen.filter((l) => s.shown.includes(l)).length;
+    /** How the matching went so far; empty before the first line. */
+    const score = seen.length ? `You matched ${seen.length - given} of ${lines.length} line${lines.length === 1 ? "" : "s"}.${given ? ` ${given} ${given === 1 ? "was" : "were"} shown.` : ""}` : "";
     /** `At -O0: 12 instructions. At -O2: 3.` */
     const counts = (of: (l: Listing) => number) => there.map(({ l, i }, k) => <span key={i}>{capital(say(p, i))}: <b>{of(l)}</b>{k === 0 && ` ${count(of(l))}`}. </span>);
     if (!there.length) head = s.mine ? "This is your version. It is kept on this device." : null;
-    else if (pin) {
+    else if (pin && asks) {
+        head = (
+            <>
+                {answer && answer !== "first" && <strong className="no">No, that one came from line {answer.from}. </strong>}
+                <strong>Line {pin}</strong> <code>{code[pin - 1]!.trim()}</code> {answer ? "Press another." : "Press an instruction it became."}
+            </>
+        );
+        more = <button type="button" className="hx-lk" onClick={onShow}>Show this line</button>;
+    } else if (pin) {
         const n = there.map(({ l }) => became(l, pin));
         const gone = n.indexOf(0);
         if (n.every((x) => !x)) head = `Line ${pin} has no instructions of its own in ${there.length > 1 ? "any of these builds" : "this build"}.`;
         else {
-            head = <><strong>Line {pin}.</strong> {counts((l) => became(l, pin))}</>;
+            const right = s.covered && answer && answer !== "first" && answer.from === pin;
+            head = <>{right && <strong className="yes">Right. </strong>}<strong>Line {pin}.</strong> {counts((l) => became(l, pin))}</>;
             if (gone >= 0) more = `No instruction carries this line's number ${say(p, there[gone]!.i)}. The compiler merged it into other lines or dropped it.`;
         }
+        if (s.covered) more = <>{more}{more && " "}{left ? <button type="button" className="hx-lk" onClick={() => onNext(left)}>Next line</button> : <>{score} <button type="button" className="hx-lk" onClick={onAgain}>Match them again</button></>}</>;
     } else if (s.covered) {
-        const seen = lines.filter((l) => s.seen.includes(l)).length;
-        head = seen ? `You checked ${seen} of ${lines.length} line${lines.length === 1 ? "" : "s"}.` : lines.length === 1 ? "One line became instructions. Press one to see which." : `${lines.length} lines became instructions. Which ones go together?`;
+        head = answer === "first" ? "Choose a line of C first, then press an instruction it became." : score || `${lines.length === 1 ? "One line" : `${lines.length} lines`} became instructions. Choose one, then press an instruction it became.`;
+        if (!left && score) more = <button type="button" className="hx-lk" onClick={onAgain}>Match them again</button>;
     } else if (p.length === 2 && same(p[0]!, p[1]!)) head = "Both sides are the same build. Change one of them.";
     else {
         const marked = aligned?.near && (aligned.changed > 0 || aligned.only[0] > 0 || aligned.only[1] > 0);

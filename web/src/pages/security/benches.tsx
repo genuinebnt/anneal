@@ -20,7 +20,7 @@ const LESSONS: Record<string, Bench> = {
 const STEPS: Record<string, ReactNode> = {
     "t-hex": <HexBench />,
     threechips: <CompilerBench setup={{ id: "c-threechips", program: "check", pair: "three", title: "One function, three processors", lead: "This is `check` from `lock.c`. Find the same loop on each processor." }} />,
-    hello: <CompilerBench setup={{ id: "c-hello", program: "check", pair: "opt", title: "Match the lines", lead: "This is `check` from `lock.c`. Pick a line of C, guess which instructions it became, then press it to see.", covered: true }} />,
+    hello: <CompilerBench setup={{ id: "c-hello", program: "check", pair: "opt", title: "Match the lines", lead: "This is `check` from `lock.c`. Pick a line of C, then press an instruction it became.", covered: true }} />,
 };
 
 /** Lessons with something to run in them. */

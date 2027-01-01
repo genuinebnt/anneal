@@ -93,6 +93,10 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
 - Every difficulty has its own row in the map's strips for libraries and contests.
 - The keyboard goes with the page: on a new page it starts at the page's name, and after Back at what was opened (`arrive.ts`).
 - A line of C has one colour per program, whatever it is compared with (`linesOf`, `hues`).
+- Code the owner wrote in a bench is changed only the way typing changes it, so the browser's undo works, and a cleared version is kept
+  until the next edit.
+- "Match the lines" (`covered`) never gives an instruction's line away before it is pressed, and counts what was shown apart.
+- A challenge has one priority everywhere; "Warm-up" and "Repeat" are notes beside it (`notesOf`).
 - What a page shows while it loads has the shape of what comes, so nothing moves when it does.
 
 ## Tests
