@@ -1,0 +1,30 @@
+# SPOILER: see gen.py.
+give = ["message.txt"]
+
+[[builds]]
+name = "constants"
+letter = "D"
+sources = ["constants.c"]
+flags = ["-O2", "-fno-tree-vectorize"]
+stripped = true
+targets = ["linux-x64", "linux-arm64", "windows-x64", "macos-arm64"]
+
+[tested]
+linux-x64 = "run"
+linux-arm64 = "emulated"
+windows-x64 = "emulated"
+macos-arm64 = "emulated"
+
+[[answers]]
+id = "names"
+prompt = "The eight names in order, with a space between them"
+example = "aes aes rc4 rc4 md5 md5 xtea xtea"
+salt = "constants-names"
+text = "chacha20 md5 rc4 aes crc-32 xtea sha-256 sha-1"
+
+[[answers]]
+id = "word"
+prompt = "The word in the decrypted message"
+example = "APPLE"
+salt = "constants-word"
+text = "PANGOLIN"

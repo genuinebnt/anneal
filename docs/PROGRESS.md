@@ -20,9 +20,11 @@ Player files in `content/security/challenges/<step id>/` and `content/security/f
   player's generator on 100 names. `security-challenges/vault/test.py` runs both, the Mac one emulated.
 - `ferris` Ferris wheel (C14, level 4 path): a Rust program with ten bad endings to reach, stripped and with names, for Linux
   (x64, ARM64) and Windows x64. No Mac build. `security-challenges/ferris/test.py` runs all three.
+- `constants` Tell me your constants (C21, level 5): eight ciphers and hashes to name, one of them altered, and a message to
+  decrypt. Linux (x64, ARM64), Windows x64, Mac ARM64. `security-challenges/constants/test.py` checks each against a library.
 - The other level 1 customs (C01 to C04) are not built, because good ones exist: `security-challenges/SEARCHES.md`.
-- Levels 2 to 8 and the tracks are searched too: 32 of 42 have a replacement, 7 are to build
-  (`vault` and `ferris` are done). Same file. The bosses of levels 3 to 8 will be existing challenges (owner, 2027-01-01).
+- Levels 2 to 8 and the tracks are searched too: 33 of 42 have a replacement, 6 are to build
+  (`vault`, `ferris` and `constants` are done). Same file. The bosses of levels 3 to 8 will be existing challenges (owner, 2027-01-01).
 
 ## Underrated Vim (2026-12-13)
 
