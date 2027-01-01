@@ -55,16 +55,19 @@ Searched on 1 January 2027. "Read" means the exercise page itself was read. "Lis
 | C45 Sector zero | Flare-On 5 number 12, a boot disk that takes over the disk interrupt and hides data. Much harder than ours would have been. Its [solution slides](https://docs.google.com/presentation/d/1Ycd0r-7ftUTRAWanOAYun6nkEaZIU1SUI1dIBxZ-EVg/htmlpresent) don't link the disk image | Read |
 | C46 Scoreboard | [Cyberstakes 2018 "Protocol"](https://starfleetcadet75.github.io/posts/cyberstakes-2018-protocol): a capture and a server, write the client. The page is a full solution, so link the files only | Read |
 
-### Nothing good found, so build (6)
+### Nothing good found, so built (3)
 
 - **C12 Vault door** (ARM64 C++ keygenme). Found Root-Me's 32-bit ARM crackme and picoCTF's ARM listings, but no C++ keygenme for ARM64. Built: `vault/`.
 - **C14 Ferris wheel** (Rust errors in assembly). Found articles by [Check Point](https://research.checkpoint.com/2023/rust-binary-analysis-feature-by-feature/) and others, and Rust crackmes, but nothing that makes you predict which error path an input takes. PascalCTF 2026's [Curly Crab](https://frederik353.github.io/writeups/ctfs/pascal-26/curly-crab/) is a Rust program, but its writeup treats the error paths as noise, and it links no download. Built: `ferris/`.
 - **C21 Tell me your constants** (name eight ciphers). Found challenges with one altered cipher each, and [lecture notes](https://github.com/nullteilerfrei/reversing-class/blob/master/lecture-notes/reversing-class.md) that use live malware. [CREBench](https://arxiv.org/html/2604.03750v1) has 48 ciphers in stripped programs with their constants hidden, not altered, and no hashes: good for more practice. Built: `constants/`.
-- **C29 Hide and seek** (write a rootkit detector). Found a [tutorial with its answers](https://tiny.write.as/thomrstrom/diy-linux-kernel-rootkit-detection), and course work that asks for the rootkit instead.
-- **C33 Patch Tuesday** (find a bug from its fix). [how2rev](https://how2rev.github.io/pages/C05/diffing.html) asks which function changed, and tells you the kind of bug. Nothing found asks you to name the bug and trigger it in the old version.
-- **C44 Cuckoo** (harmless Mac data stealer). Found only articles about live malware.
 
-[re-challenges](https://github.com/Salhi-zh/re-challenges) (80 graded crackmes) might cover some of these and couldn't be opened. Try it again before building.
+### First marked to build, then filled with existing ones (3)
+
+These came from searches. Nobody has opened the lab pages yet, so check each before relying on it.
+
+- **C29 Hide and seek.** [Malicious Drivers and Rootkits Analysis](https://tryhackme.com/room/maliciousdriversandrootkitsanalysis) on TryHackMe, then CyberDefenders "Seized". Nothing found asks you to write the detector, so that part is a follow-up.
+- **C33 Patch Tuesday.** PentesterLab's [CVE exercises with the number hidden](https://pentesterlab.com/exercises/cve-2018-xx34), which may need the paid plan, and the free [CVE North Stars](https://cve-north-stars.github.io/docs/Patch-Diffing) course. Nothing free found ends with triggering the bug in the old build.
+- **C44 Cuckoo.** CyberDefenders [GateBreak](https://cyberdefenders.org/blueteam-ctf-challenges/gatebreak/) and [MacLock](https://cyberdefenders.org/blueteam-ctf-challenges/maclock/), if their pages confirm that they are macOS cases.
 
 ### Bosses
 

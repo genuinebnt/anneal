@@ -9,7 +9,7 @@ the date below. Do not let it drift: a wrong line here costs the next agent more
 
 Last updated: **2026-12-13** (Underrated Vim, Vim speed tests and the M4 database runs; before it, Vim Power sections 1 and 2 and Power Jungle, see its section below; before it, 2026-12-11: cookbook database internals P1, P2 and P3 items, see its section below; before it, 2026-11-28: the Vim area, phase 1, now on real Neovim in wasm, see its section below; before it, 2026-11-27: BusTub review branch, see its section below; before it, 2026-11-02: SQL course modules 5 to 7, which finish part I; system design in depth and the reading view, error screens, the crash fix, the SQL performance course pilot with its plan pipeline and plan view; see section 0 for what to do next).
 
-## Our own security challenges (2027-01-01, in flight)
+## Our own security challenges (2027-01-01)
 
 Player files in `content/security/challenges/<step id>/` and `content/security/files/<step id>/`; sources, answers and tests in
 `security-challenges/` (spoilers, read its README first). Nothing loads them yet: the loader comes with the Security section.
@@ -23,8 +23,8 @@ Player files in `content/security/challenges/<step id>/` and `content/security/f
 - `constants` Tell me your constants (C21, level 5): eight ciphers and hashes to name, one of them altered, and a message to
   decrypt. Linux (x64, ARM64), Windows x64, Mac ARM64. `security-challenges/constants/test.py` checks each against a library.
 - The other level 1 customs (C01 to C04) are not built, because good ones exist: `security-challenges/SEARCHES.md`.
-- Levels 2 to 8 and the tracks are searched too: 33 of 42 have a replacement, 6 are to build
-  (`vault`, `ferris` and `constants` are done). Same file. The bosses of levels 3 to 8 will be existing challenges (owner, 2027-01-01).
+- Levels 2 to 8 and the tracks are searched too: the three above are the ones built. Every other step uses an
+  existing challenge (same file). The bosses of levels 3 to 8 will be existing challenges (owner, 2027-01-01).
 
 ## Underrated Vim (2026-12-13)
 
