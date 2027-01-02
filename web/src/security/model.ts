@@ -56,7 +56,7 @@ export const PLATFORM: Record<string, string> = {
 };
 export const RELEVANCE = { core: "Core", support: "Supporting", separate: "Separate skill" };
 /** The lessons page's subjects, in order; one that is not here comes last. */
-const SUBJECTS = ["Setup", "Reading code", "Crackmes and keygens", "Languages", "Protections", "Crypto", "Exploitation", "Kernel", "Malware", "Games and anti-cheat", "Networks", "Web", "Lectures"];
+const SUBJECTS = ["Setup", "Reading code", "Crackmes and keygens", "Languages", "Protections", "Crypto", "Exploitation", "Kernel", "Malware", "Forensics", "Games and anti-cheat", "Networks", "Web", "Lectures"];
 
 export const platformOf = (s: SecStep) => PLATFORM[s.platform] ?? s.platform;
 export const subjectOf = (l: SecLessonRow) => l.topic.split(" / ")[0]!;
