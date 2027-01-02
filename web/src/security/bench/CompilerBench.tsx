@@ -89,7 +89,7 @@ export function CompilerBench({ setup, end }: { setup: Setup; end?: ReactNode })
                         </div>
                     ) : (
                         <div className={`hx-bg${setup.size[0] < 10 ? " bes" : ""}`} role="status" aria-label="Loading" style={{ "--ln": setup.size[0], "--ph": `${setup.size[1]}px` } as CSSProperties}>
-                            <div className="tl"><i className="hx-sk" /><i className="hx-sk" /></div>
+                            <div className="tln"><i className="hx-sk" /><i className="hx-sk" /></div>
                             <div className="sr"><i className="hx-sk" /></div>
                             <div className="pa"><i className="hx-sk" /></div>
                             <div className="pa"><i className="hx-sk" /></div>

@@ -2083,7 +2083,7 @@ test("what solves a challenge for you waits with the write-ups", async ({ page }
     await box.locator("summary").click();
     await expect(box.getByRole("link")).toHaveText([/part 1/, /part 2/, /part 3/, /part 4/, /part 5/]);
     // the page with the file has its solution too, and the challenge's own folder is no write-up
-    await page.goto("/security/c/mbcrackme1");
+    await page.goto("/security/c/rustyrev");
     await expect(page.getByText("That page shows the solution too.")).toBeVisible();
     await page.goto("/security/c/xb01lers-ctf-2024-ghost-note");
     await expect(links.getByRole("link", { name: "Open the challenge folder" })).toBeVisible();
@@ -2095,8 +2095,10 @@ test("ticking the first exercise of a skill moves no row", async ({ page }) => {
     const id = (await rows.first().locator("a").first().getAttribute("href"))!.split("/").pop()!;
     await clear(page, id);
     await page.reload();
+    const tick = rows.first().getByRole("button", { name: /solved|done/i }).first();
+    await tick.scrollIntoViewIfNeeded();
     const y = (await rows.nth(1).boundingBox())!.y;
-    await rows.first().getByRole("button", { name: /solved|done/i }).first().click();
+    await tick.click();
     await expect(page.locator(".k-tt")).toBeVisible();
     expect((await rows.nth(1).boundingBox())!.y).toBe(y);
     // on the next visit the card says where to go on
