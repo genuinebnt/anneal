@@ -1345,8 +1345,10 @@ test("a skill says how far it is, what to learn and read, and only then what to 
         await page.goto("/security/skills/vm-simple");
         const tops = await Promise.all([page.locator(".hx-skh"), page.locator(".hx-fst"), page.getByRole("heading", { name: "Read first" }), page.getByRole("heading", { name: /^Exercises/ }), page.locator(".hx-exh ~ .hx-steps")].map(async (l) => (await l.boundingBox())!.y));
         expect(tops).toEqual([...tops].sort((a, b) => a - b));
-        // a card only for what isn't the first row anyway
-        await expect(page.locator(".hx-pick")).toHaveCount(0);
+        // what to open next stands at the head, above what to read
+        const card = page.locator(".hx-pick");
+        await expect(card).toHaveCount(1);
+        expect((await card.boundingBox())!.y).toBeLessThan(tops[2]!);
     }
 });
 
@@ -2625,6 +2627,9 @@ test("the contents of a lesson mark the part that fills the window", async ({ pa
 });
 
 test("the tracks page jumps to its parts, and its libraries stand by kind, those you began first", async ({ page }) => {
+    const o = await guide(page);
+    // nothing begun, whatever the tests before this one solved
+    await page.route("**/api/security", (r) => r.fulfill({ json: { ...o, progress: { ...o.progress, solved: {} } } }));
     await page.goto("/security/tracks");
     await page.getByRole("navigation", { name: "On this page" }).getByRole("button", { name: /^Libraries/ }).click();
     await expect(page.getByRole("heading", { name: /^Libraries/ })).toBeInViewport();
@@ -2633,14 +2638,12 @@ test("the tracks page jumps to its parts, and its libraries stand by kind, those
     expect(names.length).toBeGreaterThan(10);
     const plain = names.map((n) => n.replace(/^The /, ""));
     expect(plain).toEqual([...plain].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" })));
-    const o = await guide(page);
     expect(await page.locator(".hx-shf a").count()).toBe(o.groups.filter((g) => g.kind === "library").length);
     // one that was begun goes to the front of its shelf
     const id = o.groups.find((g) => g.id === "lib-wkp")!.steps[0]!.id;
-    await page.request.put(`/api/security/steps/${id}`, { data: { solved: true } });
+    await page.route("**/api/security", (r) => r.fulfill({ json: { ...o, progress: { ...o.progress, solved: { [id]: "2027-01-01T00:00:00Z" } } } }));
     await page.reload();
     await expect(books.first()).toContainText("Windows Kernel Programming");
-    await clear(page, id);
 });
 
 test("a skill says at its head what to open next", async ({ page }) => {
@@ -2648,7 +2651,7 @@ test("a skill says at its head what to open next", async ({ page }) => {
     const k = o.skills.find((x) => x.id === "pwn-heap")!;
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/security/skills/pwn-heap");
-    const card = page.locator(".hx-skn .hx-pick");
+    const card = page.locator(".hx-way .hx-pick");
     await expect(card).toBeInViewport();
     await expect(card).toContainText("Start with");
     await card.click();
@@ -2675,4 +2678,112 @@ test("on a phone the message about a solved challenge stays small", async ({ pag
     await expect(page.locator(".k-tt")).toContainText(/Ticked in \d+ tracks/);
     await expect(page.locator(".k-tt")).not.toContainText(/tracks:/);
     await clear(page, id);
+});
+
+test("on a phone a tap beside the open filters only shuts them", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/security/challenges");
+    const open = page.locator(".hx-ft");
+    await page.locator("#res .hx-st").first().waitFor();
+    const solved = (await guide(page)).progress.solved;
+    await open.click();
+    await expect(open).toHaveAttribute("aria-expanded", "true");
+    const panel = (await page.locator(".hx-fp").boundingBox())!;
+    // the list shows under the panel, or the page's head above it
+    const y = panel.y + panel.height + 24;
+    await page.mouse.click(40, y < 740 ? y : 140);
+    await expect(open).toHaveAttribute("aria-expanded", "false");
+    await expect(open).toBeFocused();
+    await expect(page).toHaveURL(/challenges$/);
+    expect((await guide(page)).progress.solved).toEqual(solved);
+});
+
+test("the button for more rows says how many there are", async ({ page }) => {
+    const o = await guide(page);
+    const n = o.groups.flatMap((g) => g.steps).filter((s) => s.topic === 5 && !s.repeats).length;
+    await page.goto("/security/challenges?topic=5");
+    const more = page.locator("button", { hasText: /^Show (\d+ more|the last \d+)$/ });
+    await more.waitFor();
+    expect(n).toBeGreaterThan(80);
+    for (let i = 0; i < 30 && /more/.test(await more.innerText()); i++) await more.click();
+    const last = Number((await more.innerText()).match(/the last (\d+)/)![1]);
+    const before = await page.locator("#res .hx-st").count();
+    await more.click();
+    await expect(page.locator("#res .hx-st")).toHaveCount(before + last);
+    await expect(more).toHaveCount(0);
+});
+
+test("undo takes back all that the message counts", async ({ page }) => {
+    await page.goto("/security/challenges?topic=5&done=no");
+    const o = await guide(page);
+    const rows = page.locator("#res .hx-st");
+    await rows.first().waitFor();
+    const ids = await rows.evaluateAll((l) => l.slice(3, 6).map((e) => (e.closest("[data-row]") ?? e.querySelector("[data-row]") ?? e).getAttribute("data-row")!));
+    expect(ids.every((id) => id && !o.progress.solved[id])).toBe(true);
+    for (const id of ids) {
+        const s = o.groups.flatMap((g) => g.steps).find((x) => x.id === id)!;
+        await page.locator(`[data-row="${id}"]`).getByRole("button", { name: s.title }).click();
+        await expect.poll(async () => !!(await guide(page)).progress.solved[id]).toBe(true);
+    }
+    await page.locator(".k-tt").getByRole("button", { name: "Undo all 3" }).click();
+    await expect.poll(async () => { const p = (await guide(page)).progress.solved; return ids.filter((id) => p[id]); }).toEqual([]);
+});
+
+test("the skills open to you come nearest to learned first, a few at a time", async ({ page }) => {
+    const o = await guide(page);
+    // one must-learn in many skills, so that there is a list to cut
+    const step = new Map(o.groups.flatMap((g) => g.steps).map((s) => [s.id, s]));
+    const some = o.skills.filter((k) => k.kind !== "list").map((k) => k.steps.find((id) => step.get(id)?.priority === "must" && !step.get(id)?.repeats)).filter((x): x is string => !!x).slice(0, 30);
+    const json = { ...o, progress: { ...o.progress, solved: Object.fromEntries(some.map((id) => [id, "2027-01-01T00:00:00Z"])) } };
+    await page.route("**/api/security", (r) => r.fulfill({ json }));
+    await page.goto("/security/skills?now=true");
+    const part = page.locator(".hx-sks").filter({ hasText: "Under way" });
+    await expect(part.locator("ol > li")).toHaveCount(8);
+    const left = () => part.locator("ol > li .mu").evaluateAll((l) => l.map((e) => e.querySelectorAll("i:not(.on)").length));
+    const more = part.getByRole("button", { name: /^Show the other \d+$/ });
+    const rest = Number((await more.innerText()).match(/\d+/)![0]);
+    await more.click();
+    await expect(part.locator("ol > li")).toHaveCount(8 + rest);
+    await expect(part.locator("h2")).toContainText(String(8 + rest));
+    await expect(part.locator("ol > li").nth(8).getByRole("link").first()).toBeFocused();
+    const l = await left();
+    expect(l).toEqual([...l].sort((a, b) => a - b));
+});
+
+test("a job whose next step is shared groundwork says what it leads to", async ({ page }) => {
+    const o = await guide(page);
+    const m = guideOf(o);
+    await page.route("**/api/security", (r) => r.fulfill({ json: { ...o, progress: { ...o.progress, solved: {} } } }));
+    await page.goto("/security/tracks");
+    const cards = page.locator(".hx-tk:has(.hx-nx)");
+    await cards.first().waitFor();
+    const role = m.roles.find((r) => r.core[0]!.topic !== r.mix[0]![0])!;
+    const aim = role.core.find((s) => s.topic === role.mix[0]![0])!;
+    await expect(cards.filter({ has: page.getByRole("heading", { name: role.name, exact: true }) }).locator(".hx-nx small")).toHaveText(`on the way to ${aim.title}`);
+});
+
+test("six stages stand in two full rows on a tablet, and in one on a desktop", async ({ page }) => {
+    const o = await guide(page);
+    const role = o.roles.find((r) => r.stages.length === 6)!;
+    for (const [width, rows] of [[820, 2], [1440, 1]] as const) {
+        await page.setViewportSize({ width, height: 1000 });
+        await page.goto(`/security/roles/${role.id}`);
+        await page.locator(".hx-js button").first().waitFor();
+        const tops = await page.locator(".hx-js button").evaluateAll((l) => l.map((e) => Math.round(e.getBoundingClientRect().top)));
+        expect(new Set(tops).size).toBe(rows);
+        if (rows === 2) expect(tops.filter((y) => y === tops[0])).toHaveLength(3);
+    }
+});
+
+test("an error from Compiler Explorer isn't taken for a new version of Anneal", async ({ page }) => {
+    await page.route("**/api/security/compile", (r) => r.fulfill({ status: 502, json: { error: "upstream", message: "Compiler Explorer did not answer." } }));
+    await page.goto("/security/c/hello");
+    const bench = page.locator(".hx-bench.cmp");
+    await bench.getByRole("button", { name: "Edit", exact: true }).click();
+    await bench.locator("textarea").fill("int a;");
+    await bench.locator("textarea").press("ControlOrMeta+Enter");
+    await expect(bench.getByRole("alert")).toHaveText("Compiler Explorer did not answer.");
+    await page.waitForTimeout(1200);
+    await expect(page.getByRole("heading", { name: "Annealing a new version." })).toHaveCount(0);
+    await expect(bench).toBeVisible();
 });

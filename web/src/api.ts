@@ -889,8 +889,9 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     markDown();
     throw e;
   }
-  // the gateway's answer while the app restarts for a deploy: say "updating" rather than an error on every page
-  if (res.status === 502 || res.status === 503 || res.status === 504) markUpdating();
+  // the gateway's answer while the app restarts for a deploy: say "updating" rather than an error on every page. The app's own 502, for a
+  // service it asked that did not answer, is JSON and only an error.
+  if ((res.status === 502 || res.status === 503 || res.status === 504) && !res.headers.get("content-type")?.includes("json")) markUpdating();
   else markUp();
   if (!res.ok) {
     const err = await res.json().catch(() => ({ error: "unknown", message: res.statusText }));

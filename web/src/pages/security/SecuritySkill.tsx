@@ -54,7 +54,7 @@ function One({ m, k }: { m: Model; k: Skill }) {
                 <p className="hx-bks"><Back to="/security/skills">All skills</Back><Link className="hx-back" activeOptions={{ exact: true }} to="/security/skills" search={{ topic: k.topic }}>{m.topics[k.topic]}</Link></p>
                 <h1 className="hx-h1 sm">{k.name}</h1>
                 <p className="hx-sub">{list ? k.intro || "A collection: whole sites and contests, each in its own order." : <>Learn to {k.goal}. {k.intro}</>}</p>
-                <div className={next && "hx-skn"}>
+                <div className={next && "hx-way"}>
                     <div>
                         <div className="hx-skh">
                             {musts.length > 0 && <div className="hx-mus" role="status"><Musts m={m} k={k} />{!learned && <span>{done(m, musts)} of {musts.length} must-learn{musts.length === 1 ? "" : "s"}</span>}</div>}

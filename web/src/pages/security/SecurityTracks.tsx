@@ -4,7 +4,7 @@ import { Mix, MixKey, trailOf } from "../../security/roles";
 import { Byte, Intro, Page, Progress, StepLink, Waiting, Bar } from "../../security/bits";
 import { useSecurity } from "../../security/data";
 import { Right } from "../../security/icons";
-import { capital, count, done, listed, nextIn, nextInRole, ofKind, libraries, type Group, type Model, type Role } from "../../security/model";
+import { aimOf, capital, count, done, listed, nextIn, nextInRole, ofKind, libraries, type Group, type Model, type Role } from "../../security/model";
 import { TrailContext } from "../../security/trail";
 import { jumpTo } from "./shared";
 
@@ -68,6 +68,7 @@ function Tracks({ m }: { m: Model }) {
 
 function RoleCard({ m, r }: { m: Model; r: Role }) {
     const next = nextInRole(m, r);
+    const aim = aimOf(m, r);
     return (
         <article className="hx-pn hx-tk">
             <h2><Link to="/security/roles/$id" params={{ id: r.id }}>{r.name}</Link></h2>
@@ -77,7 +78,7 @@ function RoleCard({ m, r }: { m: Model; r: Role }) {
             <Progress m={m} steps={r.core} />
             {next ? (
                 <TrailContext value={trailOf(r)}>
-                    <StepLink id={next.id} within=".hx-tk" className="hx-nx"><span>{done(m, r.core) ? "Next" : "Start with"}</span><strong>{next.title}</strong><Right /></StepLink>
+                    <StepLink id={next.id} within=".hx-tk" className="hx-nx"><span>{done(m, r.core) ? "Next" : "Start with"}</span><div><strong>{next.title}</strong>{aim && <small>on the way to {aim.title}</small>}</div><Right /></StepLink>
                 </TrailContext>
             ) : <span className="hx-nx"><strong>All solved</strong></span>}
         </article>

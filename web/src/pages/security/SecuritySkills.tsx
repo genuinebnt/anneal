@@ -10,6 +10,9 @@ import { Topics, useSpy } from "./shared";
 
 /** The topics unfolded on a phone, so Back finds them as they were. */
 let kept: ReadonlySet<number> | undefined;
+/** How many of the open skills each part shows at first, and the parts that were opened to all of theirs. */
+const FEW = 8;
+let whole: ReadonlySet<string> = new Set();
 
 export function SecuritySkills() {
     const { model: m, failed, retry } = useSecurity();
@@ -31,8 +34,12 @@ function Skills({ m }: { m: Model }) {
     const order = m.topics.map((_, i) => i);
     const topics = order.filter((i) => topic === undefined || i === topic).map((i) => ({ i, all: m.skills.filter((k) => k.topic === i) })).filter((t) => t.all.length);
     const ready = order.flatMap((i) => m.skills.filter((k) => k.topic === i && inTopic(k) && isOpen(m, k)));
+    const [all, setAll] = useState(whole);
+    const left = (k: Skill) => k.once.filter((s) => s.priority === "must" && !m.solved.has(s.id)).length;
+    // what is nearest to learned first, and of those the earliest level
+    ready.sort((a, b) => left(a) - left(b) || a.level - b.level);
     const groups: [string, string, Skill[]][] = [
-        ["Under way", "You solved some of their must-learns, or the path asks for them next.", ready.filter((k) => isStarted(m, k))],
+        ["Under way", "You solved some of their must-learns, or the path asks for them next. The nearest to learned come first.", ready.filter((k) => isStarted(m, k))],
         ["Ready to start", "What they need is learned, and you have reached their level.", ready.filter((k) => !isStarted(m, k))],
     ];
     // the line over the list counts as its first part: before it no topic is reached
@@ -61,8 +68,15 @@ function Skills({ m }: { m: Model }) {
             <div style={{ marginTop: 26 }} ref={list}>
                 {now ? groups.filter(([, , l]) => l.length).map(([name, text, l]) => (
                     <section key={name} className="hx-stage hx-sks">
-                        <div><h2>{name}</h2><p className="hx-n">{text}</p></div>
-                        <ol>{l.map((k) => <Row key={k.id} m={m} k={k} now />)}</ol>
+                        <div><h2>{name}<small>{l.length}</small></h2><p className="hx-n">{text}</p></div>
+                        <div>
+                            <ol>{(all.has(name) ? l : l.slice(0, FEW)).map((k) => <Row key={k.id} m={m} k={k} now />)}</ol>
+                            {!all.has(name) && l.length > FEW && <button type="button" className="hx-btn hx-quiet" style={{ marginTop: 14 }} onClick={(e) => {
+                                const list = e.currentTarget.previousElementSibling!;
+                                setAll((whole = new Set([...all, name])));
+                                requestAnimationFrame(() => list.querySelectorAll<HTMLElement>("li > div > a")[FEW]?.focus({ preventScroll: true }));
+                            }}>Show the other {l.length - FEW}</button>}
+                        </div>
                     </section>
                 )) : topics.map(({ i, all }) => {
                     const real = all.filter((k) => k.kind !== "list" && k.once.some((s) => s.priority === "must"));

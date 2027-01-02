@@ -452,7 +452,7 @@
     .hx-parts{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0}.hx-parts small{font:500 13px var(--mono);color:var(--dim)}@media (max-width:720px){.hx-parts{display:grid;grid-template-columns:1fr 1fr}.hx-parts .hx-btn{justify-content:space-between;padding-inline:14px}}
     @media (min-width:721px) and (max-width:1000px){.hx-lib{gap:0 28px}.hx-lib a{grid-template-columns:minmax(0,1fr) 64px 44px;gap:10px}}
     .hx-shf h3{margin:0;padding:22px 0 8px;font-size:15px;color:var(--mut)}.hx-shf:first-of-type h3{padding-top:0}
-    .hx-skn{display:grid;gap:18px}.hx-skn .hx-pick{align-self:start;min-height:82px;margin-top:4px}@media (min-width:981px){.hx-skn{grid-template-columns:minmax(0,1fr) 420px;gap:40px}.hx-skn .hx-pick{margin-top:6px}}
+    .hx-way>.hx-pick{min-height:82px}.hx-way .hx-skh{margin-top:0}.hx-way .hx-fst{margin-top:12px}
     .hx-tipb{position:fixed;left:0;top:0;z-index:49;box-sizing:border-box;border:2px solid var(--fg);pointer-events:none}
     .hx-dec input,.cfl input{outline-offset:-1px!important}.hx-dec label,.hx-dec>div:not(.ed){gap:6px}#hxbad{flex:1;margin-right:6px;color:var(--bad);font-size:14px;line-height:1.35}#hxbad:empty{display:none}#hn[hidden]{display:none}.hx-dec input[aria-invalid]{border-color:var(--bad)}
     /* round 21: the buttons of the stepper stay over the dock only where that leaves room for the program */
@@ -481,6 +481,12 @@
     .hx-ord{display:flex;gap:12px;align-items:center;margin-left:auto}.hx-ord label{display:flex;gap:10px;align-items:center;font-size:13px;font-weight:600;color:var(--mut)}.hx-ord .hx-sel select{height:44px;min-width:0;font-size:14.5px}.hx-ord .hx-sel svg{top:14px}
     @media (max-width:720px){.hx-ord{margin-left:0}}
     .cno .hx-row{gap:8px 16px}.cno .hx-row .hx-lk{min-height:44px}
+    .hx-nx div{min-width:0}.hx-nx div strong{display:block}.hx-nx small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:1.5;color:var(--dim)}.hx-nx:has(small){min-height:62px}
+    .hx-key{gap:8px!important;padding-top:12px!important}.hx-key button{padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel)}@media (hover:hover){.hx-key button:hover{border-color:var(--sc)}}
+    .hx-veil{position:fixed;inset:0;z-index:19;background:rgb(0 0 0/.35)}
+    .hx-sks h2>small{font:500 15px var(--mono);letter-spacing:0;color:var(--dim)}
+    @media (min-width:721px){.hx-js:has(>:nth-child(6):last-child){grid-template-columns:repeat(6,minmax(0,1fr))}.hx-js:has(>:nth-child(7):last-child){grid-template-columns:repeat(7,minmax(0,1fr))}.hx-js:has(>:nth-child(8):last-child){grid-template-columns:repeat(8,minmax(0,1fr))}}
+    @media (min-width:721px) and (max-width:1280px){.hx-js:has(>:nth-child(8):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}}@media (min-width:721px) and (max-width:1140px){.hx-js:has(>:nth-child(7):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}}@media (min-width:721px) and (max-width:980px){.hx-js:has(>:nth-child(6):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}}
 
     /* only here, not in the mockup: what React draws anew fades in, and what a live compiler says */
     .hx-drop{animation:hxdrop .2s cubic-bezier(.16,1,.3,1)}.hx-insp [aria-live],.hx-fade{display:grid;gap:inherit}.hx-fade{animation:hxfade .15s cubic-bezier(.16,1,.3,1)}

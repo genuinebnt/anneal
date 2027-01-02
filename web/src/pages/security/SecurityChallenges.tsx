@@ -147,6 +147,8 @@ function List({ m }: { m: Model }) {
                     <button type="button" className="hx-btn hx-quiet hx-ft" aria-expanded={panel} aria-controls="filters" onClick={() => setPanel(!panel)}>Filters<b>{inPanel || ""}</b></button>
                     {phone && filters}
                 </div>
+                {/* a tap beside the open filters shuts them, and does nothing to the list under them */}
+                {phone && panel && <div className="hx-veil" onClick={shut} aria-hidden="true" />}
                 {!phone && filters}
                 <Topics m={m} value={f.topic} onChange={(topic) => set({ topic })} />
                 <div id="res">
@@ -180,7 +182,7 @@ function List({ m }: { m: Model }) {
                     )}
                     {found.length > n && (
                         <>
-                            <button type="button" className="hx-btn hx-quiet" style={{ marginTop: 14 }} onClick={more}>Show {PAGE} more</button>
+                            <button type="button" className="hx-btn hx-quiet" style={{ marginTop: 14 }} onClick={more}>{found.length - n > PAGE ? `Show ${PAGE} more` : `Show the last ${found.length - n}`}</button>
                             <span className="hx-dim" style={{ marginLeft: 14, fontSize: 14 }}>{n} of {count(found.length)}</span>
                         </>
                     )}

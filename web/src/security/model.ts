@@ -229,6 +229,12 @@ export function listed(g: Guide, group: Group): Step[] {
 
 /** What comes next in a track by job: the first step that counts and is not solved, leaving out `but`. */
 export const nextInRole = (m: Model, r: Role, but?: Step): Step | undefined => r.core.find((s) => s !== but && !m.solved.has(s.id));
+/** What the next step leads to, when that is groundwork many tracks share: the first unsolved step of the topic the track leans on most. */
+export function aimOf(m: Model, r: Role): Step | undefined {
+    const main = r.mix[0]?.[0];
+    const next = nextInRole(m, r);
+    return next && next.topic !== main ? r.core.find((s) => s.topic === main && !m.solved.has(s.id)) : undefined;
+}
 /** `Web tester, Cryptographer and 2 more` */
 export const named = (roles: readonly Role[], most = 3) => {
     const names = roles.map((r) => r.name);
