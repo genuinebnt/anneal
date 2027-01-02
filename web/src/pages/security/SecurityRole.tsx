@@ -44,9 +44,9 @@ function Track({ m, r }: { m: Model; r: Role }) {
             steps: steps.filter((x) => r.mark.get(x.id) !== "extra"),
             beside: (
                 <ul className="hx-rt-sk">
-                    {s.main.length > 0 && <li><b>Skills it trains</b>{skills(s.main)}</li>}
-                    {s.lighter.length > 0 && <li><b>{s.main.length ? "Also touches" : "Skills it touches"}</b>{skills(s.lighter)}</li>}
                     {lessons.length > 0 && <li><b>Read first</b><ul>{lessons.map((l) => <li key={l.id}><Link className="hx-x" to="/security/lessons/$id" params={{ id: l.id }}>{l.title}</Link></li>)}</ul></li>}
+                    {s.main.length > 0 && <li className="hx-rt-run"><b>Skills it trains</b>{skills(s.main)}</li>}
+                    {s.lighter.length > 0 && <li className="hx-rt-run"><b>{s.main.length ? "Also touches" : "Skills it touches"}</b>{skills(s.lighter)}</li>}
                 </ul>
             ),
             rows: steps.flatMap((x) => {

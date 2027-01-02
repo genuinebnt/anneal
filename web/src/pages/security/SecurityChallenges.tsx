@@ -90,7 +90,7 @@ function List({ m }: { m: Model }) {
         // a difficulty that was asked for is kept to
         const from = !open.length ? found : f.diff ? free(m, open) : within(m, on.length ? open : worth(open));
         if (!open.length) toast("in", "You have solved all of these", "So here is one to do again.");
-        const id = pick(from.map((s) => s.id), !open.length ? "solved" : f.diff ? "asked" : "level");
+        const id = pick(from.map((s) => s.id), !open.length ? "solved" : f.diff ? "asked" : "level", on.length ? `${count(found.length)} results: ${on.map(([name]) => name).join(", ")}` : undefined);
         follow(id);
         void navigate({ to: "/security/c/$id", params: { id } });
     };

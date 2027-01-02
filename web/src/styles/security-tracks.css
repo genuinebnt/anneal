@@ -22,7 +22,11 @@
     .hx-rt-sk b{color:var(--mut);font-weight:600}
     .hx-rt-sk ul{margin-top:2px}
     .hx-rt-sk a{display:inline-block;padding-block:4px}
-    @media (max-width:720px){.hx-rt-sk a{padding-block:7px}}
+    @media (max-width:720px){
+        .hx-rt-sk a{padding-block:7px}
+        .hx-rt-run li{display:inline}
+        .hx-rt-run li:not(:last-child)::after{content:", "}
+    }
     .hx-rt-core{padding:3px 9px;border-radius:6px;background:color-mix(in oklab,var(--sc) 14%,transparent);color:var(--sc);font-weight:600}
     .hx-rt-extra{padding-left:9px}
     @media (max-width:720px){.hx-tags .hx-rt-extra{padding-left:0}}

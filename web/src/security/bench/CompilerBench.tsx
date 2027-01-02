@@ -942,7 +942,7 @@ function Tell({ s, seen: found, shown, r, pin, lists, aligned, lines, code, answ
         if (s.covered && left && !paused) press = ["Next line", () => onNext(left)];
     } else if (paused) head = "Press Done to match its lines.";
     else if (s.covered) {
-        head = answer === "first" ? "Choose a line of C first, then press an instruction it became." : score || `${lines.length === 1 ? "One line" : `${lines.length} lines`} became instructions. Choose one, then press an instruction it became.`;
+        head = answer === "first" ? "Choose a line of C first, then press an instruction it became." : score || `${lines.length === 1 ? "One line" : `${lines.length} lines`} to match.`;
         if (!left && score) more = <>{end} <button type="button" className="hx-lk" onClick={onAgain}>Match them again</button></>;
     } else if (p.length === 2 && same(p[0]!, p[1]!)) head = "Both sides are the same build. Change one of them.";
     else {

@@ -212,10 +212,11 @@ function Onward({ m, s, ids }: { m: Model; s: Step; ids: readonly string[] | und
     );
 }
 
+/** `set`: `31 results: “heap”, Medium`; none when nothing was asked for. */
 const WHY = {
-    level: "Picked to suit your level. For harder ones, choose a difficulty in the list.",
-    asked: "Picked from the difficulty you chose.",
-    solved: "You have solved all of these, so this is one to do again.",
+    level: (set?: string) => (set ? `Picked to suit your level, from ${set}.` : "Picked to suit your level. For harder ones, choose a difficulty in the list."),
+    asked: (set?: string) => `Picked from ${set ?? "the difficulty you chose"}.`,
+    solved: (set?: string) => (set ? `All solved, so this is one to do again. Picked from ${set}.` : "You have solved all of these, so this is one to do again."),
 };
 
 /** Another from the same results, for a challenge that "Pick one for me" gave. Solved ones are passed over while there are others. */
@@ -223,20 +224,20 @@ function Another({ m, id, all }: { m: Model; id: string; all: string[] }) {
     const navigate = useNavigate();
     const follow = useFollow();
     const from = others(id, all);
-    const why = whyPicked(id);
+    const { why, set } = whyPicked(id);
     if (!from) return null;
     const open = from.filter((x) => x === id || !m.solved.has(x));
     const press = () => {
         const left = open.length > 1;
         // once what was narrowed down is used up, it is anything of the list
-        const next = pick(left ? open : from, from === all ? undefined : left ? why : "solved");
+        const next = pick(left ? open : from, from === all ? undefined : left ? why : "solved", left ? set : undefined);
         follow(next);
         void navigate({ to: "/security/c/$id", params: { id: next } });
     };
     return (
         <>
             <button type="button" className="hx-back" onClick={press}>Pick another</button>
-            {why && <small className="hx-pw">{WHY[why]}</small>}
+            {why && <small className="hx-pw">{WHY[why](set)}</small>}
         </>
     );
 }

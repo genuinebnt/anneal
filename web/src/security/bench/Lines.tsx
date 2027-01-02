@@ -30,9 +30,19 @@ export interface Follow {
 
 /** How tall a line is drawn: taller where a finger picks it. */
 const rowOf = (b: HTMLElement) => parseFloat(getComputedStyle(b).lineHeight) || 21;
+/** Where the page starts to show a build's listing: under the header, or under the message that stays in sight over it. */
+function topOf(b: HTMLElement, shift: number): number {
+    const over = b.closest(".cpane") && !b.closest("[data-beside]") ? [...b.closest(".cmp")!.querySelectorAll<HTMLElement>(".hx-cdw,.hx-cd")] : [];
+    return Math.max(sight()[0], ...over.map((e) => {
+        const r = e.getBoundingClientRect();
+        const css = getComputedStyle(e);
+        return (css.position === "sticky" ? Math.max(r.top - shift, parseFloat(css.top)) : r.top - shift) + r.height;
+    }));
+}
 /** The part of a list that can be seen once the page has scrolled by `shift`, counted from its top edge. */
 function seenOf(b: HTMLElement, shift = 0): [number, number] {
-    const [top, bottom] = sight();
+    const top = topOf(b, shift);
+    const bottom = sight()[1];
     const y = b.getBoundingClientRect().top - shift;
     return [Math.min(Math.max(0, top - y), b.clientHeight), Math.max(0, Math.min(b.clientHeight, bottom - y))];
 }
@@ -77,10 +87,11 @@ export function Lines({ name, label, rows, hue, follow, marks = false, onPin, on
         const [start, end] = seenOf(b);
         const t = name !== "source" && end - start > 40 ? tops() : [];
         b.parentElement!.style.setProperty("--lift", `${b.clientHeight - end}px`);
+        b.parentElement!.style.setProperty("--drop", `${start}px`);
         const next = {
             right: b.scrollWidth - b.scrollLeft - b.clientWidth > 4,
             below: b.scrollHeight - b.scrollTop - b.clientHeight > 12,
-            up: t.filter((y) => y < b.scrollTop - 4).length,
+            up: t.filter((y) => y < b.scrollTop + start - 4).length,
             down: t.filter((y) => y + rowOf(b) > b.scrollTop + end + 4).length,
         };
         setEdge((e) => (Object.entries(next).every(([k, v]) => e[k as keyof typeof e] === v) ? e : next));
@@ -155,13 +166,14 @@ export function Lines({ name, label, rows, hue, follow, marks = false, onPin, on
     const jump = (up: boolean) => {
         const b = box.current!;
         const t = tops();
-        const hi = seenOf(b)[1];
-        const to = up ? t.filter((y) => y < b.scrollTop - 4).at(-1) : t.find((y) => y + rowOf(b) > b.scrollTop + hi + 4);
+        const [lo, hi] = seenOf(b);
+        const to = up ? t.filter((y) => y < b.scrollTop + lo - 4).at(-1) : t.find((y) => y + rowOf(b) > b.scrollTop + hi + 4);
         if (to === undefined) return;
-        const top = Math.max(0, Math.min(up ? to - b.clientHeight / 2 : to - 30, b.scrollHeight - b.clientHeight));
+        const top = Math.max(0, Math.min(to - lo - (up ? (hi - lo) / 2 : 30), b.scrollHeight - b.clientHeight));
         b.scrollTo({ top, behavior: calm() ? "instant" : "smooth" });
-        // the end of a list can only come up with the page
-        if (!up) scrollPage(Math.max(0, to - top + 3 * rowOf(b) - hi));
+        // what the list cannot bring into view itself, the page does
+        if (up) scrollPage(Math.min(0, Math.max(-lo, to - top - 2 * rowOf(b) - lo)));
+        else scrollPage(Math.max(0, to - top + 3 * rowOf(b) - hi));
     };
     return (
         <>

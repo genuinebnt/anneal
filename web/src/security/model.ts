@@ -88,11 +88,11 @@ export function libraries(m: Model): [name: string, groups: Group[]][] {
     const all = ofKind(m, "library").sort((a, b) => begun(b) - begun(a) || a.name.replace(/^The /, "").localeCompare(b.name.replace(/^The /, ""), "en", { sensitivity: "base" }));
     return SHELVES.map(([name]): [string, Group[]] => [name, all.filter((g) => on(g) === name)]).filter(([, l]) => l.length);
 }
-/** The lessons page's subjects, in order; one that is not here comes last. */
-const SUBJECTS = ["Setup", "Reading code", "Crackmes and keygens", "Tools", "Languages", "Protections", "Crypto", "Exploitation", "Kernel", "Malware", "Forensics", "Games and anti-cheat", "Networks", "Web", "Lectures"];
 
 export const platformOf = (s: SecStep) => PLATFORM[s.platform] ?? s.platform;
 export const subjectOf = (l: SecLessonRow) => l.topic.split(" / ")[0]!;
+/** The topic a subject of the lessons is, -1 for Setup and Lectures. */
+export const topicOf = (topics: string[], subject: string) => topics.findIndex((t) => t === subject || t.startsWith(`${subject} and `));
 /** `t-gdb` is 12: topic 1, difficulty 2. */
 export const byteOf = (s: SecStep) => `${s.topic.toString(16)}${s.difficulty}`;
 /** The topic's colour, as the style that sets `--t`. */
@@ -141,7 +141,11 @@ export function guideOf(o: SecOverview): Guide {
         const met = k.once.flatMap((s) => (s.priority === "must" && s.level ? [s.level] : []));
         if (met.length) k.level = Math.min(...met);
     }
-    const place = (l: SecLessonRow) => (SUBJECTS.indexOf(subjectOf(l)) + SUBJECTS.length + 1) % (SUBJECTS.length + 1);
+    // what everything needs comes first, then the topics as they are numbered, and what goes across them last
+    const place = (l: SecLessonRow) => {
+        const t = topicOf(o.topics, subjectOf(l));
+        return t >= 0 ? t : subjectOf(l) === "Setup" ? -1 : o.topics.length;
+    };
     const lessons = [...o.lessons].sort((a, b) => place(a) - place(b));
     const roles = o.roles.map((r): Role => {
         const mark = new Map(r.stages.flatMap((s) => s.items.map((i) => [i, s.extra.includes(i) ? "extra" : s.first.includes(i) ? "first" : "core"] as const)));

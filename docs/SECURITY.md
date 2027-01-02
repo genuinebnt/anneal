@@ -99,6 +99,10 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
 - What an action brought about is said in text beside its button, never on a dimmed button.
 - On a phone, what a press brings about is scrolled into sight when it lands below the fold.
 - Every difficulty has its own row in the map's strips for libraries and contests.
+- On a phone or tablet the map's card stays open while the arrows move, and shrinks to one line (`small` in `SecurityMap.tsx`) while its byte
+  is out of sight. With the card shut the arrows name each byte they come to (`tell`). With a topic chosen the folded corner is on what is next
+  of that topic.
+- The lessons stand in the order of the topics, with the same digits (`topicOf` in `model.ts`): Setup first, Lectures last.
 - The keyboard goes with the page: on a new page it starts at the page's name, and after Back at what was opened (`arrive.ts`).
 - The link up of a page ("All tracks") goes one page back when the page was opened from that list, so the list stands where it was left; the
   trail is noted for the whole tab (`watchWays` in `trail.ts`). Opened directly, it goes to the list's top.
@@ -116,6 +120,8 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
 - A page whose own exercise is a bench shows it before the stand-in, and the bench ends with the way on (`Onward`).
 - Colours of the topics work outside the section with the class `hx-ink` (the search bar's tiles).
 - While lines are matched, the strip that says what to find and how the guess went (`.hx-cd.on`) sticks under the header.
+- "N more above" and "N more below" count the rows that cannot be seen, whether the list or the page has scrolled them away (`topOf` and
+  `seenOf` in `Lines.tsx`).
 - The page has `scroll-padding` for the header and the dock, so a `scroll-margin-top` here leaves the header's height out.
 - Topics stand in the order of their digits everywhere, the sections of the skills page included.
 - A challenge has one priority everywhere; "Warm-up" and "Repeat" are notes beside it (`notesOf`).
@@ -160,7 +166,8 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
 - On a phone the switch between the builds stays under the header, and the other build opens at the chosen line.
 - While the code is edited "Match the lines" waits: its marks are gone and the text says what ends the wait.
 - A failure names who failed: no answer, or one without a sentence of ours, is Anneal's; Compiler Explorer's failures come in Anneal's words.
-- "Pick one for me" gives every challenge of its set once before one comes again. The page it opens says what it was picked from (`whyPicked`).
+- "Pick one for me" gives every challenge of its set once before one comes again. The page it opens says which results
+  it was picked from (`whyPicked`).
 - What was compiled live is kept on the device (`anneal.security.built`, the last six) and shown as compiled earlier.
 
 ## Tests
