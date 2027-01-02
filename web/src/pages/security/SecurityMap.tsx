@@ -444,6 +444,7 @@ function StripRow({ m, topic, strip, offset, picked, onPick, onMove, onTip }: { 
             <canvas
                 ref={canvas}
                 data-strip={topic}
+                data-at={chosen?.s.id}
                 style={{ color: "var(--t)" }}
                 role="slider"
                 aria-roledescription="strip of bytes"
@@ -565,9 +566,11 @@ function Tonight({ m }: { m: Model }) {
 
 function HowMany({ m, topic, onClear }: { m: Model; topic: number; onClear: () => void }) {
     const n = (...kinds: Group["kind"][]) => ofKind(m, ...kinds).reduce((a, g) => a + g.steps.filter((s) => s.topic === topic && (g.kind === "level" || !s.level)).length, 0);
+    // the tracks by job share the challenges of the others, so these are the ones that are nowhere else
+    const parts = ([["on the path", n("level")], ["only in a track", n("track")], ["in libraries and contests", n("library", "contest")]] as const).filter(([, k]) => k);
     return (
         <>
-            <span><b>{m.topics[topic]}</b>: {n("level")} on the path, {n("track")} in tracks, {count(n("library", "contest"))} in libraries and contests.</span>
+            <span><b>{m.topics[topic]}</b>: {parts.map(([where, k]) => `${count(k)} ${where}`).join(", ")}.</span>
             <button type="button" className="hx-lk" onClick={onClear}>Show every topic</button>
         </>
     );

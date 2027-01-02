@@ -1071,7 +1071,7 @@ test("on a phone the stepper is in sight with its buttons", async ({ page }) => 
     const bench = page.locator(".hx-bench.cpu");
     await bench.evaluate((e) => scrollBy({ top: e.getBoundingClientRect().top - 100, behavior: "instant" }));
     for (const part of [".hx-name", "#bc", "#ba", '[data-r="zf"]', ".hx-say", "#bg", "#bp"]) await expect(bench.locator(part)).toBeInViewport({ ratio: 1 });
-    const [say, buttons, dock] = await page.evaluate(() => [document.querySelector(".hx-say span")!.getBoundingClientRect().bottom, document.querySelector(".hx-ctl")!.getBoundingClientRect().top, innerHeight - parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--dock-h"))]);
+    const [say, buttons, dock] = await page.evaluate(() => [document.querySelector(".hx-say span")!.getBoundingClientRect().bottom, document.querySelector("#bp")!.getBoundingClientRect().top, innerHeight - parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--dock-h"))]);
     expect(say).toBeLessThanOrEqual(buttons);
     expect((await bench.locator("#bp").boundingBox())!.y + 44).toBeLessThanOrEqual(dock);
 });
@@ -3608,4 +3608,99 @@ test("the command palette puts a lesson before a heading, and the long list mark
     const kinds = page.locator(".pk-opt .pk-kind");
     await expect(kinds.first()).toHaveText("lesson");
     await expect(kinds.nth(1)).toHaveText("section");
+});
+
+test("the command palette and the Challenges page rank a search the same, the way in first", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const q of ["heap", "vm", "sql injection"]) {
+        await page.goto(`/security/challenges?q=${encodeURIComponent(q)}`);
+        const rows = (await page.locator(".hx-st a strong").allInnerTexts()).slice(0, 5).map((t) => t.replace(/, up next$/, "").trim());
+        await page.keyboard.press("Control+k");
+        await page.locator(".pk-in input").fill(q);
+        await expect(page.getByText(/^See all \d+ in Challenges$/)).toBeVisible();
+        const hits = page.locator(".pk-opt", { has: page.locator(".pk-kind", { hasText: /^challenge$/ }) });
+        await expect(hits).toHaveCount(5);
+        for (const [i, title] of rows.entries()) await expect(hits.nth(i)).toContainText(title);
+        await page.keyboard.press("Escape");
+    }
+    const m = { ...guideOf(await guide(page)), solved: new Set<string>(), read: new Set<string>(), notes: new Map<string, string>(), passed: new Set<string>() };
+    const heap = find(m, { q: "heap" });
+    expect(heap[0]!.title).toBe("heap0, Protostar");
+    const [first, second] = [heap.findIndex((s) => s.priority !== "must"), heap.findIndex((s) => s.title === "heap2, Protostar")];
+    expect(heap.slice(first, second).every((s) => s.difficulty <= heap[second]!.difficulty)).toBe(true);
+});
+
+test("Back to the map finds the packed byte it was left with", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/security");
+    const strip = page.locator("canvas[data-strip='6']");
+    await strip.focus();
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    const id = (await strip.getAttribute("data-at"))!;
+    await page.keyboard.press("Enter");
+    await page.locator(`.hx-insp a[href="/security/c/${id}"]`).first().press("Enter");
+    await expect(page).toHaveURL(new RegExp(`/security/c/${id}$`));
+    await page.goBack();
+    await expect(strip).toBeFocused();
+    await expect(strip).toHaveAttribute("data-at", id);
+    await page.keyboard.press("ArrowRight");
+    await expect(strip).not.toHaveAttribute("data-at", id);
+});
+
+test("a topic says what only a track has, and has one name for its chip and one for its heading", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const o = await guide(page);
+    await page.goto("/security?topic=6");
+    await expect(page.getByText(/on the path, .*in libraries and contests\./)).toBeVisible();
+    await expect(page.locator("main.hx")).not.toContainText(/\b0 (only )?in (a )?tracks?/);
+    await page.goto("/security/lessons");
+    const games = page.getByRole("button", { name: /^Games and anti-cheat, \d+ lesson/ });
+    await expect(games).toContainText("Games");
+    await expect(games).not.toContainText("anti-cheat");
+    for (const t of o.topics.filter((t) => o.lessons.some((l) => l.topic.startsWith(t.split(" and ")[0]!)))) await expect(page.getByRole("heading", { level: 2, name: t === "Full CTF sets" ? "Side skills" : t })).toBeVisible();
+});
+
+test("Undo in the hex editor brings back what Reset took, also after a reload", async ({ page }) => {
+    await page.goto("/security/c/t-hex");
+    await page.locator('[data-h="46"]').click();
+    await page.keyboard.type("414243");
+    const bar = page.locator(".hx-dec");
+    await expect(bar).toContainText("3 changed");
+    await bar.getByRole("button", { name: "Reset" }).click();
+    await expect(bar).toContainText("0 changed");
+    await page.reload();
+    await bar.getByRole("button", { name: "Undo" }).click();
+    await expect(bar).toContainText("3 changed");
+    await expect(page.locator('[data-h="46"]')).toHaveText("41");
+    await bar.getByRole("button", { name: "Undo" }).click();
+    await expect(bar).toContainText("2 changed");
+});
+
+test("pages under a list have their title at one height, and no row leaves a gap for what it does not say", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const tops = new Set<number>();
+    for (const at of ["tracks/games", "roles/crypto", "skills/pwn-heap", "lessons/asm", "c/hello"]) {
+        await page.goto(`/security/${at}`);
+        await expect(page.locator("main h1")).toBeVisible();
+        await page.waitForTimeout(300);
+        tops.add(Math.round((await page.locator("main h1").boundingBox())!.y));
+    }
+    expect([...tops]).toHaveLength(1);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/security/roles/crypto?show=core");
+    await expect(page.locator(".hx-st").first()).toBeVisible();
+    const lefts = await page.locator(".hx-st").evaluateAll((l) => l.flatMap((e) => [...e.querySelectorAll<HTMLElement>(".hx-tags>span")].filter((x) => x.offsetWidth).slice(0, 1).map((x) => Math.round(x.getBoundingClientRect().left))));
+    expect(new Set(lefts).size).toBe(1);
+});
+
+test("a finished library says so and stands after the others", async ({ page }) => {
+    const o = await guide(page);
+    const lib = o.groups.find((g) => g.id === "lib-247ctf") ?? o.groups.find((g) => g.kind === "library")!;
+    o.progress.solved = Object.fromEntries(o.groups.filter((g) => g === lib).flatMap((g) => g.steps.map((s) => [s.id, "2027-01-01T00:00:00Z"])));
+    await page.route("**/api/security", (r) => r.fulfill({ json: o }));
+    await page.goto("/security/tracks");
+    const row = page.locator(`.hx-lib a[href="/security/tracks/${lib.id}"]`);
+    await expect(row).toContainText("Done");
+    expect(await row.evaluate((e) => e === e.parentElement!.lastElementChild)).toBe(true);
 });

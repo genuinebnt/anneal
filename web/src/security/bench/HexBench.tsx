@@ -19,16 +19,20 @@ function kept(): readonly number[] {
     }
     return BYTES;
 }
+/** What one step changed: each byte's place and what it was. Reset changes many at once. */
+type Change = [at: number, was: number][];
 /** What the changed bytes were before, oldest first, so Undo goes on after a reload. */
-function keptPast(): [number, number][] {
+function keptPast(): Change[] {
     const now = kept();
     try {
         const t = JSON.parse(localStorage.getItem(`${KEY}.past`) ?? "") as unknown;
-        if (Array.isArray(t) && t.length && t.every((e) => Array.isArray(e) && BYTES[e[0]] !== undefined && Number.isInteger(e[1]) && e[1] >= 0 && e[1] < 256)) return t as [number, number][];
+        // a step used to be a single byte, kept without the list around it
+        const l = Array.isArray(t) ? t.map((e) => (Array.isArray(e) && typeof e[0] === "number" ? [e] : e)) : [];
+        if (l.length && l.every((c) => Array.isArray(c) && c.length && c.every((e) => Array.isArray(e) && BYTES[e[0]] !== undefined && Number.isInteger(e[1]) && e[1] >= 0 && e[1] < 256))) return l as Change[];
     } catch {
         // kept without its order, or not at all: back to the real bytes one by one
     }
-    return BYTES.flatMap((v, i): [number, number][] => (v === now[i] ? [] : [[i, v]]));
+    return BYTES.flatMap((v, i): Change[] => (v === now[i] ? [] : [[[i, v]]]));
 }
 
 /** `onOpen`: the lock was opened with its real password. */
@@ -64,7 +68,7 @@ export function HexBench({ onOpen }: { onOpen?: () => void }) {
     /** What was printed came from other bytes than these. */
     const old = !!run && run.of.some((v, i) => v !== bytes[i]);
     const changed = bytes.filter((v, i) => v !== BYTES[i]).length;
-    const write = (m: readonly number[], before: [number, number][]) => {
+    const write = (m: readonly number[], before: Change[]) => {
         setBytes(m);
         setPast(before);
         try {
@@ -86,16 +90,22 @@ export function HexBench({ onOpen }: { onOpen?: () => void }) {
     };
     /** Puts a byte at the cursor and moves on. */
     const put = (v: number) => {
-        if (bytes[cur] !== v) write(bytes.map((x, i) => (i === cur ? v : x)), [...past, [cur, bytes[cur]!]].slice(-500) as [number, number][]);
+        if (bytes[cur] !== v) write(bytes.map((x, i) => (i === cur ? v : x)), [...past, [[cur, bytes[cur]!]] as Change].slice(-500));
         setHalf("");
         setCur(Math.min(bytes.length - 1, cur + 1));
     };
     const undo = () => {
         const last = past.at(-1);
         if (!last) return;
-        write(bytes.map((x, i) => (i === last[0] ? last[1] : x)), past.slice(0, -1));
+        const was = new Map(last);
+        write(bytes.map((x, i) => was.get(i) ?? x), past.slice(0, -1));
         setHalf("");
-        setCur(last[0]);
+        setCur(last[0]![0]);
+    };
+    const reset = () => {
+        if (!changed) return;
+        setHalf("");
+        write(BYTES, [...past, bytes.flatMap((v, i): Change => (v === BYTES[i] ? [] : [[i, v]]))].slice(-500));
     };
     const keys = (e: KeyboardEvent) => {
         const move = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -n, ArrowDown: n }[e.key];
@@ -147,7 +157,7 @@ export function HexBench({ onOpen }: { onOpen?: () => void }) {
                     <span id="hn" hidden={!!bad}>{changed} changed</span>
                     <span role="status" id="hxbad">{bad}</span>
                     <button type="button" className="hx-btn hx-quiet" aria-disabled={!past.length} onClick={undo}>Undo</button>
-                    <button type="button" className="hx-btn hx-quiet" aria-disabled={!changed} onClick={() => changed && (setHalf(""), write(BYTES, []))}>Reset</button>
+                    <button type="button" className="hx-btn hx-quiet" aria-disabled={!changed} onClick={reset}>Reset</button>
                 </div>
             </div>
             <div className="hx-run">

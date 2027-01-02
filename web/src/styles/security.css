@@ -505,6 +505,10 @@
     .cew{position:relative}.cew::before,.cew::after{content:"";position:absolute;left:2px;right:2px;height:28px;pointer-events:none;opacity:0;transition:opacity var(--m1) linear}.cew::before{top:2px;background:linear-gradient(var(--inset),transparent)}.cew::after{bottom:2px;background:linear-gradient(transparent,var(--inset))}.cew.up::before,.cew.dn::after{opacity:1}
     @media (min-width:721px){.cmp #cs .ced{max-height:max(340px,60dvh)!important}}
     @media (max-width:720px){.cpu .hx-ctl .hx-say{order:-2;flex:0 0 100%;min-height:70px;padding:4px 0 2px;border:0}.hx-s2 .hx-onto{order:-1;flex:1 0 100%;min-height:50px;padding:6px 14px;justify-content:flex-start;text-align:left}.hx-s2 .hx-onto small{color:inherit}}
+    /* round 40: every page's title at one height; a finished library; a row that belongs nowhere else has no gap for it */
+    @media (min-width:721px){.hx-pg{padding-top:32px}}.hx-pg .hx-hd{margin-top:0}
+    @media (max-width:1180px){.hx-st .hx-tags .tw:empty{display:none}}
+    .hx-lib a em{display:inline-flex;gap:5px;align-items:center;font:600 13px var(--sans);color:var(--grn)}.hx-lib a em svg{width:14px;height:14px}.hx-lib a.ok>span{color:var(--mut)}
 
     /* only here, not in the mockup: what React draws anew fades in, and what a live compiler says */
     .hx-drop{animation:hxdrop .2s cubic-bezier(.16,1,.3,1)}.hx-insp [aria-live],.hx-fade{display:grid;gap:inherit}.hx-fade{animation:hxfade .15s cubic-bezier(.16,1,.3,1)}

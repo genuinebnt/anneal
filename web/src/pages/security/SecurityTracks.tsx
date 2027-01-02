@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Mix, MixKey, trailOf } from "../../security/roles";
 import { Byte, Intro, Page, Progress, StepLink, Waiting, Bar } from "../../security/bits";
 import { useSecurity } from "../../security/data";
-import { Right } from "../../security/icons";
+import { Right, TickMark } from "../../security/icons";
 import { aimOf, capital, count, done, listed, nextIn, nextInRole, ofKind, libraries, type Group, type Model, type Role } from "../../security/model";
 import { TrailContext } from "../../security/trail";
 import { jumpTo } from "./shared";
@@ -45,7 +45,8 @@ function Tracks({ m }: { m: Model }) {
                         {groups.map((g) => {
                             // counted as its own page counts it
                             const all = listed(m, g);
-                            return <Link key={g.id} to="/security/tracks/$id" params={{ id: g.id }}><span>{capital(g.name)}</span><Bar value={done(m, all)} of={all.length} /><small>{done(m, all)}/{all.length}</small></Link>;
+                            const full = done(m, all) === all.length;
+                            return <Link key={g.id} className={full ? "ok" : undefined} to="/security/tracks/$id" params={{ id: g.id }}><span>{capital(g.name)}</span>{full ? <em><TickMark />Done</em> : <Bar value={done(m, all)} of={all.length} />}<small>{done(m, all)}/{all.length}</small></Link>;
                         })}
                     </div>
                 </section>

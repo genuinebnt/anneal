@@ -84,13 +84,20 @@ const SHELVES: [name: string, ids: string][] = [
 ];
 export function libraries(m: Model): [name: string, groups: Group[]][] {
     const on = (g: Group) => SHELVES.find(([, ids]) => ids.split(" ").includes(g.id.replace("lib-", "")))?.[0] ?? (g.name.includes("chapter by chapter") ? "Books" : "By topic");
-    const begun = (g: Group) => Number(listed(m, g).some((s) => m.solved.has(s.id)));
+    /** The ones to go on with first, and those that are finished last. */
+    const begun = (g: Group) => {
+        const all = listed(m, g);
+        const n = done(m, all);
+        return n === all.length ? -1 : Number(n > 0);
+    };
     const all = ofKind(m, "library").sort((a, b) => begun(b) - begun(a) || a.name.replace(/^The /, "").localeCompare(b.name.replace(/^The /, ""), "en", { sensitivity: "base" }));
     return SHELVES.map(([name]): [string, Group[]] => [name, all.filter((g) => on(g) === name)]).filter(([, l]) => l.length);
 }
 
 export const platformOf = (s: SecStep) => PLATFORM[s.platform] ?? s.platform;
 export const subjectOf = (l: SecLessonRow) => l.topic.split(" / ")[0]!;
+/** A long topic name in two: what a tight row shows of it, and the rest. */
+export const split = (name: string): [string, string] => (name.length > 14 && name.includes(" and ") ? [name.slice(0, name.indexOf(" and ")), name.slice(name.indexOf(" and "))] : [name, ""]);
 /** The topic a subject of the lessons is, -1 for Setup and Lectures. */
 export const topicOf = (topics: string[], subject: string) => topics.findIndex((t) => t === subject || t.startsWith(`${subject} and `));
 /** `t-gdb` is 12: topic 1, difficulty 2. */
@@ -385,7 +392,7 @@ function joined(text: string): string {
     if (t === undefined) closed.set(text, (t = text.replaceAll(" ", "")));
     return t;
 }
-/** How well a text answers one word of a search: 0 as a word of its own, 1 as the start of one, 2 inside one (`rsa` in `universal`).
+/** How well a text answers one word of a search: 0 as a word of its own, also with a number after it (`heap0`), 1 as the start of one, 2 inside one (`rsa` in `universal`).
  *  A letter or digit alone has to be a whole word, a number the start of one. */
 function how(text: string, w: string): 0 | 1 | 2 | null {
     // most texts do not have it at all, which is quick to say
@@ -397,7 +404,7 @@ function how(text: string, w: string): 0 | 1 | 2 | null {
     }
     let best: 0 | 1 | null = null;
     for (const m of ` ${text} `.matchAll(re)) {
-        if (m[1] === undefined) return 0;
+        if (m[1] === undefined || (w.length > 1 && /\d/.test(m[1]) && !/\d$/.test(w))) return 0;
         best = 1;
     }
     if (w.length === 1) return null;
@@ -521,7 +528,7 @@ export function noteLine(note: string, marks: readonly RegExp[], row: string, an
 /** The steps that pass every filter, those that answer the search best first. `keep`: steps that stay although their state no longer
  *  fits, because they were just ticked. */
 export function find(m: Model, f: Filters, keep: ReadonlySet<string> = new Set()): Step[] {
-    const { text, asks, level, state } = readSearch(m, f.q);
+    const { text, asks, codes, marks, level, state } = readSearch(m, f.q);
     const from = (s: Step) => !f.from || (f.from === "own" ? s.own : f.from === "level" ? !!s.level : f.from === "more" ? !s.level && (s.group.kind === "library" || s.group.kind === "contest") : s.group.kind === f.from);
     const rank = new Map<Step, number>();
     for (const s of m.steps) {
@@ -548,7 +555,9 @@ export function find(m: Model, f: Filters, keep: ReadonlySet<string> = new Set()
     }
     const found = [...rank.keys()];
     if (f.sort) return found.sort((a, b) => (f.sort === "easy" ? a.difficulty - b.difficulty : b.difficulty - a.difficulty));
-    return asks.length ? found.sort((a, b) => rank.get(a)! - rank.get(b)!) : found;
+    // of those that answer words equally well, the ones to begin with come first
+    const first = marks.length && !codes.length ? (a: Step, b: Step) => Number(b.priority === "must") - Number(a.priority === "must") || a.difficulty - b.difficulty : () => 0;
+    return asks.length ? found.sort((a, b) => rank.get(a)! - rank.get(b)! || first(a, b)) : found;
 }
 
 /** How many letters to change, add, drop or swap to get from one word to the other; anything over 2 is 3. */

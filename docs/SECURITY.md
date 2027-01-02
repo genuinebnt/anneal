@@ -112,7 +112,10 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
   trail is noted for the whole tab (`watchWays` in `trail.ts`). Opened directly, it goes to the list's top.
 - The challenge a page recommends has the map's folded corner in the page's own list (`NextContext`), the path
   included, and the card for it is the same everywhere (`PickStep`).
-- In Ctrl K lessons, skills and tracks come before the challenges, of which five are shown and then the link to them all.
+- In Ctrl K lessons, skills and tracks come before the challenges, of which five are shown and then the link to them all. The five are
+  the first rows of that page: both ask `find` in `model.ts`. Among challenges that answer a search equally well the must-learns come
+  first, then the easier ones, and `heap0` counts as the word `heap`.
+- A topic has its full name in headings and a short one on chips (`split` in `model.ts`).
 - A track's stages: the tiles mark the stage you are in (`aria-current="step"`), and once they have scrolled away the same stages stand as
   numbers above the title that sticks in the left column (`Numbers` in `SecurityTrack.tsx`), where the mark is the stage in view. They
   never come up over the first title: when that stage is too short for its text to wait under them, they come after it.

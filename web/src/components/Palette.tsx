@@ -586,22 +586,18 @@ export function Palette({ onClose }: { onClose: () => void }) {
             const go = close(() => nav({ to: "/security/challenges", search: writeFilters({ q: code }) }), `secb-${code}`);
             scored.unshift({ key: `secb-${code}`, label: `${security!.topics[s.topic]}, ${DIFFICULTY[s.difficulty]!.toLowerCase()}`, kind: "Shelf", glyph: code!.toUpperCase(), color: `var(--tp${s.topic})`, cls: " hx-ink", sub: `security · ${byte.length} challenge${byte.length === 1 ? "" : "s"} with the byte ${code!.toUpperCase()}`, about: `The first digit is the topic, ${security!.topics[s.topic]}, and the second how hard it is.`, rows: solvedRows(security!, byte, byte.find((x) => !security!.solved.has(x.id))), go, acts: [{ label: "Open", run: go }, { label: "Open in a new tab", run: () => window.open(`/security/challenges?q=${code}`, "_blank", "noopener") }] });
         }
-        // the search of the section also reads what a challenge is about, so it knows more than these
-        const named = new Set(scored.flatMap((h) => (h.kind === "Security" ? [h.key] : [])));
-        const wide = security && !actionsOnly && words.length > 0 && (named.size > 0 || here.length > 0) ? find(security, { q: text }) : [];
-        // the rest is one press away
-        if (wide.length > FEW)
-            for (const h of scored.filter((x) => x.kind === "Security").slice(FEW)) {
-                scored.splice(scored.indexOf(h), 1);
-                named.delete(h.key);
-            }
-        const more = wide.filter((s) => !named.has(`sec-${s.id}`)).slice(0, Math.max(0, FEW - named.size));
-        for (const s of more) {
-            const h = all.find((x) => x.key === `sec-${s.id}`);
-            if (h) scored.push({ ...h, ...excerpt(s.new, words) });
-        }
+        // the search of the section also reads what a challenge is about, so its order counts here too: these are the first rows of its page
+        const wide = security && !actionsOnly && words.length > 0 && (here.length > 0 || scored.some((h) => h.kind === "Security")) ? find(security, { q: text }) : [];
         const total = wide.length;
-        if (total > named.size + more.length) scored.push({ key: "sec-all", label: `See all ${total.toLocaleString()} in Challenges`, kind: "Security", total, glyph: "≡", color: "var(--lt)", sub: `security · everything its search finds for “${text}”`, go: close(() => void nav({ to: "/security/challenges", search: writeFilters({ q: text }) })) });
+        if (total) {
+            for (const h of scored.filter((x) => x.kind === "Security")) scored.splice(scored.indexOf(h), 1);
+            for (const s of wide.slice(0, FEW)) {
+                const h = all.find((x) => x.key === `sec-${s.id}`);
+                if (h) scored.push(whole(h) ? h : { ...h, ...excerpt(s.new, words) });
+            }
+        }
+        // the rest is one press away
+        if (total > FEW) scored.push({ key: "sec-all", label: `See all ${total.toLocaleString()} in Challenges`, kind: "Security", total, glyph: "≡", color: "var(--lt)", sub: `security · everything its search finds for “${text}”`, go: close(() => void nav({ to: "/security/challenges", search: writeFilters({ q: text }) })) });
         const of = (kinds: string[]) => kinds.filter((g) => g !== "Read" && g !== "Matching").flatMap((g) => scored.filter((h) => h.kind === g).sort((a, b) => Number(!!a.word) - Number(!!b.word)));
         return [...of(here), ...readHits, ...of(GROUPS.filter((g) => !here.includes(g)))];
         // eslint-disable-next-line react-hooks/exhaustive-deps

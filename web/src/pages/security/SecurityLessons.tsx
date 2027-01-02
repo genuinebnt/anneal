@@ -6,7 +6,7 @@ import { Bar, Intro, Page, PickLesson, ReadTick, Waiting } from "../../security/
 import { useSecurity } from "../../security/data";
 import { Txt } from "../../security/html";
 import { Chevron } from "../../security/icons";
-import { isInteractive, subjectOf, tone, tonight, topicOf, type Model } from "../../security/model";
+import { isInteractive, split, subjectOf, tone, tonight, topicOf, type Model } from "../../security/model";
 import { useNarrow } from "../../security/narrow";
 import { jumpTo } from "./shared";
 
@@ -34,6 +34,7 @@ function Lessons({ m }: { m: Model }) {
         const t = topicOf(m.topics, subject);
         return t < 0 ? null : <b style={tone(t)}>{t.toString(16).toUpperCase()}</b>;
     };
+    const full = (subject: string) => m.topics[topicOf(m.topics, subject)] ?? subject;
     const read = (l: SecLessonRow[]) => `${l.filter((x) => m.read.has(x.id)).length} of ${l.length} read`;
     return (
         <div className="hx-top">
@@ -44,13 +45,13 @@ function Lessons({ m }: { m: Model }) {
             </div>
             {!phone && (
                 <nav className="hx-topics hx-subs" aria-label="Jump to a subject">
-                    {[...by].map(([subject, l], i) => <button key={subject} type="button" className="hx-tp" style={topicOf(m.topics, subject) < 0 ? undefined : tone(topicOf(m.topics, subject))} aria-label={`${subject}, ${l.length} lesson${l.length === 1 ? "" : "s"}`} onClick={() => jumpTo(`ls-${i}`, 10)}>{digit(subject)}{subject}<small>{l.length}</small></button>)}
+                    {[...by].map(([subject, l], i) => <button key={subject} type="button" className="hx-tp" style={topicOf(m.topics, subject) < 0 ? undefined : tone(topicOf(m.topics, subject))} aria-label={`${full(subject)}, ${l.length} lesson${l.length === 1 ? "" : "s"}`} onClick={() => jumpTo(`ls-${i}`, 10)}>{digit(subject)}{split(full(subject))[0]}<small>{l.length}</small></button>)}
                 </nav>
             )}
             <div style={{ marginTop: phone ? 22 : 30 }}>
                 {[...by].map(([subject, l], i) => (
                     <section key={subject} id={`ls-${i}`} className={`hx-stage ls${phone ? " hx-sks" : ""}`}>
-                        <div>{phone ? <h2><button type="button" aria-expanded={open.has(subject)} aria-controls={`ll-${i}`} onClick={() => fold(subject)}>{digit(subject)}{subject}<small>{read(l)}</small><Chevron /></button></h2> : <><h2>{digit(subject)}{subject}</h2><p>{read(l)}</p></>}</div>
+                        <div>{phone ? <h2><button type="button" aria-expanded={open.has(subject)} aria-controls={`ll-${i}`} onClick={() => fold(subject)}>{digit(subject)}{full(subject)}<small>{read(l)}</small><Chevron /></button></h2> : <><h2>{digit(subject)}{full(subject)}</h2><p>{read(l)}</p></>}</div>
                         <ol className="hx-steps" id={`ll-${i}`} hidden={phone && !open.has(subject)}>
                             {(!phone || open.has(subject)) && l.map((x) => (
                                 <li key={x.id} className={`hx-ls${m.read.has(x.id) ? " ok" : ""}`}>

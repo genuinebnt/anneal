@@ -1,10 +1,7 @@
 // What several Security pages use beside the small parts in security/bits.tsx.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { tone, type Model } from "../../security/model";
+import { split, tone, type Model } from "../../security/model";
 import { calm } from "../../security/morph";
-
-/** Long topic names drop their second half where the row is tight. */
-const split = (name: string): [string, string] => (name.length > 14 && name.includes(" and ") ? [name.slice(0, name.indexOf(" and ")), name.slice(name.indexOf(" and "))] : [name, ""]);
 
 /** One chip for each topic, in the order of its digit. The chosen one stays in sight on a phone, where the row scrolls. */
 /** `here`: the topic the reader has scrolled to, where nothing is chosen. */

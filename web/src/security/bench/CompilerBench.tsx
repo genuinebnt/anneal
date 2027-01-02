@@ -181,8 +181,8 @@ function useBeside(bench: RefObject<HTMLElement | null>, code: string, covered: 
     }, [bench]);
     // the line numbers and the space around them take 64, and 10 more with room for the marks of what was matched
     const need = Math.ceil(Math.max(...code.split("\n").map((l) => l.length)) * letter) + (covered ? 74 : 64);
-    // beside an instruction 66: its line of C and the space around it
-    const room = Math.max(320, Math.ceil(before.current * letter) + 66);
+    // beside an instruction 62: its line of C and the space around it
+    const room = Math.max(320, Math.ceil(before.current * letter) + 62);
     const fits = (w: number) => (width - w >= 2 * room ? w : 0);
     const own = fits(Math.max(need, Math.round(width / 3)));
     useLayoutEffect(() => {
