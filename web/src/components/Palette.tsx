@@ -12,7 +12,7 @@ import { toast } from "./toasts";
 import { useDialog } from "./useDialog";
 import { plain } from "./InlineMd";
 import { useSecurity } from "../security/data";
-import { DIFFICULTY, byteOf, capital, count, done, find, home, listed, mastered, nextIn, nextInRole, nextOf, writeFilters, type Model, type Step } from "../security/model";
+import { byteOf, capital, count, done, find, gradeName, home, listed, mastered, nextIn, nextInRole, nextOf, writeFilters, type Model, type Step } from "../security/model";
 import { dropTrail } from "../security/trail";
 
 /** Something a result can do: the first runs on ↵, the second on ⌘↵, all of them from Tab. */
@@ -427,7 +427,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
                 void nav({ to: "/security/c/$id", params: { id: s.id } });
             }, `sec-${s.id}`);
             const topic = security!.topics[s.topic]!;
-            hits.push({ key: `sec-${s.id}`, label: s.title, kind: "Security", glyph: byteOf(s).toUpperCase(), color: `var(--tp${s.topic})`, cls: ` hx-ink${security!.solved.has(s.id) ? " pk-on" : ""}`, sub: `security · ${topic} · ${home(s)}`, about: s.new, rows: [["Topic", topic], ["Difficulty", DIFFICULTY[s.difficulty]!], ["Solved", security!.solved.has(s.id) ? "yes" : "not yet"]], go, acts: [{ label: "Open", run: go }, { label: "Open in a new tab", run: () => window.open(`/security/c/${s.id}`, "_blank", "noopener") }] });
+            hits.push({ key: `sec-${s.id}`, label: s.title, kind: "Security", glyph: byteOf(s).toUpperCase(), color: `var(--tp${s.topic})`, cls: ` hx-ink${security!.solved.has(s.id) ? " pk-on" : ""}`, sub: `security · ${topic} · ${home(s)}`, about: s.new, rows: [["Topic", topic], ["Difficulty", gradeName(s)], ["Solved", security!.solved.has(s.id) ? "yes" : "not yet"]], go, acts: [{ label: "Open", run: go }, { label: "Open in a new tab", run: () => window.open(`/security/c/${s.id}`, "_blank", "noopener") }] });
         }
         for (const t of tracks.data ?? []) hits.push({ key: `t-${t.slug}`, label: `${t.code} · ${t.name}`, kind: "Track", glyph: "R", color: "var(--vio)", go: close(() => nav({ to: "/t/$track", params: { track: t.slug } }), `t-${t.slug}`) });
         for (const p of course.data?.projects ?? [])
@@ -569,12 +569,12 @@ export function Palette({ onClose }: { onClose: () => void }) {
         // grouped, each group keeping the best-first order inside it
         const here = location.pathname.startsWith("/security") ? ["Shelf", "Skill", "Security", "Lesson"] : []; // the section you are in comes first
         // a byte of the map means the same here as it does there
-        const code = /^(?:0x)?([0-9a-f][1-5])$/.exec(text)?.[1];
+        const code = /^(?:0x)?([0-9a-f][1-4])$/.exec(text)?.[1];
         const byte = code ? security?.steps.filter((s) => byteOf(s) === code) : undefined;
         if (byte?.length) {
             const s = byte[0]!;
             const go = close(() => nav({ to: "/security/challenges", search: writeFilters({ q: code }) }), `secb-${code}`);
-            scored.unshift({ key: `secb-${code}`, label: `${security!.topics[s.topic]}, ${DIFFICULTY[s.difficulty]!.toLowerCase()}`, kind: "Shelf", glyph: code!.toUpperCase(), color: `var(--tp${s.topic})`, cls: " hx-ink", sub: `security · ${byte.length} challenge${byte.length === 1 ? "" : "s"} with the byte ${code!.toUpperCase()}`, about: `The first digit is the topic, ${security!.topics[s.topic]}, and the second how hard it is.`, rows: solvedRows(security!, byte, byte.find((x) => !security!.solved.has(x.id))), go, acts: [{ label: "Open", run: go }, { label: "Open in a new tab", run: () => window.open(`/security/challenges?q=${code}`, "_blank", "noopener") }] });
+            scored.unshift({ key: `secb-${code}`, label: `${security!.topics[s.topic]}, ${gradeName(s).toLowerCase()}`, kind: "Shelf", glyph: code!.toUpperCase(), color: `var(--tp${s.topic})`, cls: " hx-ink", sub: `security · ${byte.length} challenge${byte.length === 1 ? "" : "s"} with the byte ${code!.toUpperCase()}`, about: `The first digit is the topic, ${security!.topics[s.topic]}, and the second how hard it is.`, rows: solvedRows(security!, byte, byte.find((x) => !security!.solved.has(x.id))), go, acts: [{ label: "Open", run: go }, { label: "Open in a new tab", run: () => window.open(`/security/challenges?q=${code}`, "_blank", "noopener") }] });
         }
         // the search of the section also reads what a challenge is about, so it knows more than these
         const named = new Set(scored.flatMap((h) => (h.kind === "Security" ? [h.key] : [])));

@@ -1,5 +1,5 @@
 // The Security section in memory (docs/SECURITY.md): the guide as the API sends it, indexed, with what is solved, and the few rules the
-// pages share. A step is a byte: its first hex digit is the topic, its second the difficulty.
+// pages share. A step is a byte: its first hex digit is the topic, its second the grade.
 import type { SecGroup, SecLessonRow, SecOverview, SecPriority, SecRole, SecRoute, SecSkill, SecStep, SecStepFull } from "../api";
 
 export interface Step extends SecStep {
@@ -66,7 +66,10 @@ export interface Model extends Guide {
     passed: Set<number>;
 }
 
-export const DIFFICULTY = ["", "Very easy", "Easy", "Medium", "Hard", "Very hard"];
+/** The four grades. The guide keeps five steps of difficulty, which order challenges: its first two are both Easy. */
+export const GRADE = ["", "Easy", "Medium", "Hard", "Nightmare"];
+export const gradeOf = (s: SecStep) => Math.max(1, s.difficulty - 1);
+export const gradeName = (s: SecStep) => GRADE[gradeOf(s)]!;
 export const PRIORITY: Record<SecPriority, string> = { must: "Must learn", practice: "Practice", optional: "Optional" };
 export const PLATFORM: Record<string, string> = {
     lin64: "Linux x64", lin32: "Linux x86", win: "Windows", winold: "Windows XP to 11", winlin: "Windows and Linux", winkern: "Windows kernel", kern: "Linux kernel", macho: "macOS",
@@ -78,8 +81,8 @@ const SUBJECTS = ["Setup", "Reading code", "Crackmes and keygens", "Tools", "Lan
 
 export const platformOf = (s: SecStep) => PLATFORM[s.platform] ?? s.platform;
 export const subjectOf = (l: SecLessonRow) => l.topic.split(" / ")[0]!;
-/** `t-gdb` is 12: topic 1, difficulty 2. */
-export const byteOf = (s: SecStep) => `${s.topic.toString(16)}${s.difficulty}`;
+/** `t-gdb` is 11: topic 1, Easy. */
+export const byteOf = (s: SecStep) => `${s.topic.toString(16)}${gradeOf(s)}`;
 /** The topic's colour, as the style that sets `--t`. */
 export const tone = (topic: number) => ({ "--t": `var(--tp${topic})` }) as React.CSSProperties;
 /** A name as a heading; not for names like b01lers. */
@@ -110,7 +113,7 @@ export function guideOf(o: SecOverview): Guide {
             step.set(s.id, S);
         }
         // a list nobody put in an order goes from the easiest up, a must-learn before the rest
-        if ((g.kind === "contest" || g.kind === "library") && !o.routes[g.id]) G.steps.sort((a, b) => a.difficulty - b.difficulty || Number(b.priority === "must") - Number(a.priority === "must"));
+        if ((g.kind === "contest" || g.kind === "library") && !o.routes[g.id]) G.steps.sort((a, b) => gradeOf(a) - gradeOf(b) || Number(b.priority === "must") - Number(a.priority === "must") || a.difficulty - b.difficulty);
         group.set(g.id, G);
     }
     for (const k of o.skills) skill.get(k.id)!.steps = k.steps.flatMap((id) => step.get(id) ?? []);
@@ -132,7 +135,7 @@ export function guideOf(o: SecOverview): Guide {
         const mark = new Map(r.stages.flatMap((s) => s.items.map((i) => [i, s.extra.includes(i) ? "extra" : s.first.includes(i) ? "first" : "core"] as const)));
         const all = [...mark.keys()].flatMap((i) => step.get(i) ?? []);
         const core = all.filter((s) => mark.get(s.id) !== "extra");
-        const mix = topics.map((_, t): Role["mix"][number] => [t, core.filter((s) => s.topic === t)]).filter(([, l]) => l.length);
+        const mix = topics.map((_, t): Role["mix"][number] => [t, core.filter((s) => s.topic === t && mark.get(s.id) === "core")]).filter(([, l]) => l.length);
         return { ...r, steps: all, core, mark, mix: mix.sort((a, b) => b[1].length - a[1].length) };
     });
     const inRoles = new Map<string, Role[]>();
@@ -267,7 +270,7 @@ export function after(m: Model, s: Step, ids?: readonly string[]): { step: Step;
     return up ? { step: up, label: up.priority === "must" ? "Next must-learn" : "Next on the path" } : null;
 }
 
-export const label = (m: Model, s: Step) => `${s.title}. ${m.topics[s.topic]}, ${DIFFICULTY[s.difficulty]!.toLowerCase()}${m.solved.has(s.id) ? ", solved" : ""}`;
+export const label = (m: Model, s: Step) => `${s.title}. ${m.topics[s.topic]}, ${gradeName(s).toLowerCase()}${m.solved.has(s.id) ? ", solved" : ""}`;
 /** What a list says a step belongs to. */
 export const home = (s: Step) => (s.level ? `Level ${s.level}` : capital(s.group.name));
 /** Platform, kind and format, each once. */
@@ -333,7 +336,7 @@ export function readFilters(s: Record<string, unknown>): Filters {
     const f: Filters = {
         q: typeof s.q === "string" || typeof s.q === "number" ? String(s.q) : undefined,
         topic: s.topic !== undefined && Number.isInteger(topic) && topic >= 0 && topic < 16 ? topic : undefined,
-        diff: [..."12345"].filter((d) => String(s.diff ?? "").includes(d)).join("") || undefined,
+        diff: [..."1234"].filter((d) => String(s.diff ?? "").includes(d)).join("") || undefined,
         priority: one(s.priority, ["must", "practice", "optional"]),
         platform: one(s.platform, Object.keys(PLATFORM)),
         from: one(s.from, Object.keys(FROM) as From[]),
@@ -399,12 +402,11 @@ const inText = (s: Step, w: string, inside = w.length > 3): number | null => {
 };
 /** Something the page itself shows, or the same words in a text. */
 const either = (test: (s: Step) => boolean, words: string): Ask => (s) => (test(s) ? 0 : words.split(" ").every((w) => inText(s, w) !== null) ? 1 : null);
-/** What the page itself shows can be typed: `level 3`, `topic 6`, `difficulty 3`, `must learn`, `very easy`. */
+/** What the page itself shows can be typed: `level 3`, `topic 6`, `difficulty 3`, `must learn`. */
 const PHRASES: [RegExp, (m: RegExpMatchArray) => Ask][] = [
     [/ level ([1-8]) /, (m) => either((s) => s.level === Number(m[1]), m[0].trim())],
-    [/ very (easy|hard) /, (m) => either((s) => s.difficulty === (m[1] === "easy" ? 1 : 5), m[0].trim())],
     [/ topic (?:0x)?([0-9a-f]) /, (m) => either((s) => s.topic === parseInt(m[1]!, 16), m[0].trim())],
-    [/ difficulty ([1-5]) /, (m) => either((s) => s.difficulty === Number(m[1]), m[0].trim())],
+    [/ difficulty ([1-4]) /, (m) => either((s) => gradeOf(s) === Number(m[1]), m[0].trim())],
     [/ must learn /, (m) => either((s) => s.priority === "must", m[0].trim())],
 ];
 const STATES = / (not solved|unsolved|solved) /;
@@ -414,7 +416,7 @@ const SHORT: Record<string, string> = {
     sqli: "sql injection", xss: "cross site", csrf: "cross site request", lpe: "privilege escalation", privesc: "privilege escalation",
     vm: "virtual machine", deobf: "deobfuscation", antidebug: "anti debug", sbox: "s box",
 };
-const DIFFICULTY_WORD: Record<string, number> = { easy: 2, medium: 3, hard: 4 };
+const GRADE_WORD: Record<string, number> = { easy: 1, medium: 2, hard: 3, nightmare: 4 };
 
 /** A word of a search, and what it is short for, in a text as the page shows it: `rootme` in `Root-Me`. */
 const marking = (w: string, inside: boolean) => {
@@ -456,7 +458,7 @@ export function readSearch(g: Guide, q = ""): { text: string; asks: Ask[]; codes
     }
     for (const w of rest.split(" ").filter(Boolean)) {
         const code = w.replace(/^(0x|#)/, "");
-        const byte = /^[0-9a-f][1-5]$/.test(code) && g.steps.some((s) => byteOf(s) === code);
+        const byte = /^[0-9a-f][1-4]$/.test(code) && g.steps.some((s) => byteOf(s) === code);
         if (byte) codes.add(code);
         // `rsa` inside `universal` is not meant, unless there is nothing else
         const inside = w.length > 3 || (w.length > 1 && !g.steps.some((s) => inText(s, w) !== null));
@@ -464,7 +466,7 @@ export function readSearch(g: Guide, q = ""): { text: string; asks: Ask[]; codes
         asks.push((s, note) => {
             if (byte && byteOf(s) === code) return 0;
             const long = SHORT[w] ? s.hay.findIndex((h) => h.includes(SHORT[w]!)) : -1;
-            const r = Math.min(inText(s, w, inside) ?? 9, long < 0 ? 9 : long + 1, DIFFICULTY_WORD[w] === s.difficulty ? 2 : 9);
+            const r = Math.min(inText(s, w, inside) ?? 9, long < 0 ? 9 : long + 1, GRADE_WORD[w] === gradeOf(s) ? 2 : 9);
             if (r < 9 || inText(s, w, inside) !== null) return r;
             const t = note ? how(note, w) : null;
             return t === null || (t === 2 && !inside) ? null : IN_NOTE;
@@ -498,7 +500,7 @@ export function find(m: Model, f: Filters, keep: ReadonlySet<string> = new Set()
     for (const s of m.steps) {
         if (
             (f.topic !== undefined && s.topic !== f.topic) ||
-            (f.diff && !f.diff.includes(String(s.difficulty))) ||
+            (f.diff && !f.diff.includes(String(gradeOf(s)))) ||
             (f.priority && s.priority !== f.priority) ||
             (f.platform && s.platform !== f.platform) ||
             [f.state, state].some((x) => x && !keep.has(s.id) && !isIn(m, s, x)) ||

@@ -1,7 +1,7 @@
 name = "Post-quantum and exotic maths"
 kind = "main"
 topic = 5
-level = 8
+level = 7
 goal = "attack schemes from recent papers"
 intro = "Post-quantum families one at a time: lattice signatures, isogenies, multivariate and code-based schemes, plus key exchange in unusual groups. Most of it is research level."
 needs = ["cr-lattice"]

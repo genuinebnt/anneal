@@ -1,7 +1,7 @@
 id = "lib-winexp"
 kind = "library"
 name = "Windows user-mode exploitation"
-summary = "Closes gap G08. The Windows side of the stack, SEH, egg hunters, Windows shellcode, the mitigation bypasses and ROP past DEP, worked in order against one small practice server, then HEVD's user-to-kernel bridge. Two classic tutorial series carry it: Corelan and FuzzySecurity, each part paired with a target. Learn the Linux stack, ROP and heap skills first. Everything runs in a throwaway Windows VM, never on a machine you rely on."
+summary = "From the first overflow to hard targets, not expert work from the start. The Windows side of the stack, SEH, egg hunters, Windows shellcode, the mitigation bypasses and ROP past DEP, worked in order against one small practice server, then HEVD's user-to-kernel bridge. Two classic tutorial series carry it: Corelan and FuzzySecurity, each part paired with a target. Learn the Linux stack, ROP and heap skills first. Everything runs in a throwaway Windows VM, never on a machine you rely on."
 
 [[steps]]
 id = "winexp-vulnserver-trun"

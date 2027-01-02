@@ -5,27 +5,7 @@ name = "Expert"
 summary = "Long, mixed challenges. You choose the tools, and the writeup matters as much as the flag."
 read = "Rootkits and Bootkits, parts 2 and 3. <a ref=\"reb-architecture-4001-and-4021-x86-firmware-and-uefi\">reb-architecture-4001-and-4021-x86-firmware-and-uefi</a>. <a href=\"https://shd.mit.edu/2026\">MIT Secure Hardware Design</a> labs. REcon talks."
 extra = "SekaiCTF 2025 reversing set, UIUCTF 2025 \"SMM Is Asleep\", PhrackCTF, Flare-On 2014 to 2026"
-path = ["xsekaictf-2024-hayabusa", "pc-linux-firmware-rehosting-13-challenges", "xla-ctf-2024-flipma", "rkb-14-uefi-boot-against-mbr-boot", "xdownunderctf-2025-rw-py", "xgoogle-ctf-2022-electric-mayhem-cls", "xgoogle-ctf-2024-hwsim", "phxheap", "chk-lattice-attacks", "rkr-windowskernel-220", "xgoogle-ctf-2019-pastetastic", "xgoogle-ctf-2021-h1", "pc-microarchitecture-exploitation-13-challenges", "ps-insecure-deserialization", "chk-learning-with-errors-part-2", "cc-shd", "xgoogle-ctf-2025-inspector-gadget", "xdownunderctf-2024-super-party-computation", "lk01", "xgoogle-ctf-2017-finals-jail1", "xb01lers-ctf-2025-cver1", "xuiuctf-2025-baby-kernel", "ps-prototype-pollution", "chk-isogeny-starter", "rkb-17-how-secure-boot-works", "xsekaictf-2025-vite", "hollywood", "xdownunderctf-2024-kyber-decryption-oracle", "ps-request-smuggling-basics", "gsecure", "rmx-pe32-basic-rop", "ps-web-cache-poisoning", "hevd", "pc-exploitation-primitives-20-challenges", "xsekaictf-2023-chunky", "xnu", "pc-integrated-security-13-challenges", "adv-dvrf", "xuiuctf-2024-pwnypass", "xdicectf-2023-dicer-visor", "pc-program-exploitation-14-challenges", "xdicectf-2024-another-csp", "xcrackmes-one-ctf-2026-flipvm", "xdicectf-2021-build-a-panel", "chk-linear-cryptanalysis", "rpi-project-3-unpacking-and-automation", "xgoogle-ctf-2018-finals-drm", "xsekaictf-2023-randsubware", "mba", "xuiuctf-2024-pwnypass-2", "xsekaictf-2024-sekai-licensing", "xgoogle-ctf-2022-eldar", "cm-tigress", "xsekaictf-2023-leakless-note", "chk-road-to-sidh", "xdicectf-2025-bassoon", "xsekaictf-2024-ndwpp", "df-vmprotect-devirtualization-samples"]
-
-[[steps]]
-id = "flare1"
-title = "Flare-On 13: first challenge"
-new = "Learn how the yearly Flare-On contest feels by taking its opening task and writing it up."
-topic = 11
-subtopic = "Warm-ups"
-difficulty = 2
-priority = "must"
-relevance = "core"
-feel = "Easy"
-platform = "win"
-kind = "CTF"
-links = [["Open Flare-On", "https://flare-on.com"]]
-password = "flare"
-tasks = ["Write your notes as if for a colleague."]
-done_when = "Solved, with a writeup you would show someone."
-tags = ["flare on", "warm up", "note taking"]
-related = ["fl-drill-baby-drill", "m-rust"]
-writeups = [["Flare-On 13 challenge solutions (Google Cloud)", "https://security.googlecloudcommunity.com/community-blog-42/flare-on-13-challenge-solutions-8475"]]
+path = ["xla-ctf-2024-flipma", "xgoogle-ctf-2022-electric-mayhem-cls", "xgoogle-ctf-2024-hwsim", "chk-lattice-attacks", "xgoogle-ctf-2019-pastetastic", "xgoogle-ctf-2021-h1", "pc-microarchitecture-exploitation-13-challenges", "ps-insecure-deserialization", "chk-learning-with-errors-part-2", "cc-shd", "xgoogle-ctf-2025-inspector-gadget", "xdownunderctf-2024-super-party-computation", "xgoogle-ctf-2017-finals-jail1", "xb01lers-ctf-2025-cver1", "xuiuctf-2025-baby-kernel", "ps-prototype-pollution", "chk-isogeny-starter", "rkb-17-how-secure-boot-works", "xsekaictf-2025-vite", "hollywood", "xdownunderctf-2024-kyber-decryption-oracle", "ps-request-smuggling-basics", "gsecure", "ps-web-cache-poisoning", "pc-exploitation-primitives-20-challenges", "xsekaictf-2023-chunky", "xnu", "xuiuctf-2024-pwnypass", "xdicectf-2023-dicer-visor", "pc-program-exploitation-14-challenges", "xdicectf-2024-another-csp", "xcrackmes-one-ctf-2026-flipvm", "xdicectf-2021-build-a-panel", "chk-linear-cryptanalysis", "rpi-project-3-unpacking-and-automation", "xgoogle-ctf-2018-finals-drm", "xsekaictf-2023-randsubware", "mba", "xuiuctf-2024-pwnypass-2", "xsekaictf-2024-sekai-licensing", "xgoogle-ctf-2022-eldar", "cm-tigress", "xsekaictf-2023-leakless-note", "kx-hevd-pool", "chk-road-to-sidh", "xdicectf-2025-bassoon", "xsekaictf-2024-ndwpp", "pk-write-a-net-unpacker", "df-vmprotect-devirtualization-samples"]
 
 [[steps]]
 id = "mba"
@@ -101,7 +81,7 @@ title = "pwn.college File Struct Exploits, every challenge"
 new = "Turn the C library's file handling into a weapon."
 topic = 6
 subtopic = "Modern heap and file structs"
-difficulty = 5
+difficulty = 4
 priority = "practice"
 relevance = "support"
 feel = "Stretch"

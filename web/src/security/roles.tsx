@@ -5,7 +5,7 @@ import { Bar, PickStep } from "./bits";
 import { MARK, done, nextInRole, tone, type Model, type Role, type Step } from "./model";
 import type { Trail } from "./trail";
 
-const share = (r: Role, n: number) => Math.round((100 * n) / r.core.length);
+const share = (r: Role, n: number) => Math.round((100 * n) / r.mix.reduce((sum, [, l]) => sum + l.length, 0));
 const AT = "/security/roles/";
 /** The list its challenges are walked in. `steps`: what its page shows of it. */
 export const trailOf = (r: Role, steps: Step[] = r.steps): Omit<Trail, "steps"> => ({ to: AT + r.id, label: r.name, within: " in this track", ids: steps.map((s) => s.id) });

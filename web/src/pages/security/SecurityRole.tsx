@@ -79,7 +79,7 @@ function Track({ m, r }: { m: Model; r: Role }) {
                     step={step}
                     bar={(
                         <div className="hx-rt-bar">
-                            <p>Core is what the track counts. Extras are more of the same, when you want them.</p>
+                            <p>Core is what the track is about. What is needed first counts too. Extras are more of the same, when you want them.</p>
                             <div className="hx-segm" role="group" aria-label="What to show">{pick("Core only", true)}{pick("With extras", false)}</div>
                         </div>
                     )}

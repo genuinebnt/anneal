@@ -9,7 +9,7 @@ import { dropDraft, keepDraft, noteOf, withDraft } from "../../security/drafts";
 import { Digits } from "../../security/digits";
 import { Rich, Txt } from "../../security/html";
 import { Chevron, Left, Out, TickMark } from "../../security/icons";
-import { DIFFICULTY, PRIORITY, RELEVANCE, after, alike, byteOf, capital, done, facts, host, learned, levelOf, notesOf, platformOf, sources, tone, type Group, type Model, type Step } from "../../security/model";
+import { PRIORITY, RELEVANCE, after, alike, byteOf, capital, done, facts, gradeName, gradeOf, host, learned, levelOf, notesOf, platformOf, sources, tone, type Group, type Model, type Step } from "../../security/model";
 import { useNarrow } from "../../security/narrow";
 import { InRoles, NextInRole } from "../../security/roles";
 import { others, pick } from "../../security/pick";
@@ -77,7 +77,7 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
                 <article className="hx-tx">
                     {head}
                     <div className="hx-sum">
-                        <ul className="hx-facts"><li className={`hx-pr ${s.priority}`}>{PRIORITY[s.priority]}</li>{[m.topics[s.topic]!, DIFFICULTY[s.difficulty]!, ...notesOf(m, s), ...facts(s)].map((f) => <li key={f}>{f}</li>)}</ul>
+                        <ul className="hx-facts"><li className={`hx-pr ${s.priority}`}>{PRIORITY[s.priority]}</li>{[m.topics[s.topic]!, gradeName(s), ...notesOf(m, s), ...facts(s)].map((f) => <li key={f}>{f}</li>)}</ul>
                     </div>
                     {same && <p className="hx-gp">This repeats <StepLink id={same.id} within=".hx-gp" className="hx-x">{same.title}</StepLink>. Do that one. This entry stays because its own list has it too.</p>}
                     {full.server && <p className="hx-gp">It needs the contest's server, which may be gone. If it is, work from the files and check yourself with a write-up.</p>}
@@ -159,7 +159,7 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
                     <section className="hx-fx">
                         <dl>
                             <div><dt>Topic</dt><dd>{m.topics[s.topic]}</dd></div>
-                            <div><dt>Difficulty</dt><dd>{DIFFICULTY[s.difficulty]}{s.estimated && ", estimated"}<span className="hx-pips" aria-hidden="true">{[1, 2, 3, 4, 5].map((d) => <i key={d} className={d <= s.difficulty ? "on" : undefined} />)}</span></dd></div>
+                            <div><dt>Difficulty</dt><dd>{gradeName(s)}{s.estimated && ", estimated"}<span className="hx-pips" aria-hidden="true">{[1, 2, 3, 4].map((d) => <i key={d} className={d <= gradeOf(s) ? "on" : undefined} />)}</span></dd></div>
                             <div><dt>Priority</dt><dd>{[PRIORITY[s.priority], ...notesOf(m, s).map((n) => n.toLowerCase())].join(", ")}</dd></div>
                             <div><dt>Platform</dt><dd>{platformOf(s)}</dd></div>
                             {s.language && <div><dt>Language</dt><dd>{s.language}</dd></div>}

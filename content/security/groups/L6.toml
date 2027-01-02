@@ -5,7 +5,7 @@ name = "Machines inside machines"
 summary = "Solvers, virtual machines, heaps and obfuscation. Scripting stops being optional."
 read = "<a ref=\"reb-reverse-engineering-2001-and-later\">reb-reverse-engineering-2001-and-later</a>, <a ref=\"reb-vulnerabilities-1001-and-1002-c-family-flaws\">reb-vulnerabilities-1001-and-1002-c-family-flaws</a> and OST2 Fuzzing 1001. Paar lectures 10 to 17. <a ref=\"reb-5-obfuscation\">reb-5-obfuscation</a>. LiveOverflow bin 0x14 to 0x18, on the heap."
 extra = "<a href=\"https://github.com/JonathanSalwan/Tigress_protection\">Tigress VM-0 to VM-6</a>, picoCTF \"Virtual Machine 1\" and \"Rolling My Own\", <a href=\"https://guyinatuxedo.github.io\">Nightmare</a>"
-path = ["rmx-pe32-stack-buffer-overflow-basic", "xdicectf-2025-vorpal-sword", "adv-lkt-kernel-modules", "xgoogle-ctf-2017-moon", "xgoogle-ctf-2023-zermatt", "xdicectf-2025-ono", "chk-curves-starter", "xdef-con-quals-2024-libprce3", "m-rw1", "xuiuctf-2024-snore-signatures", "xdicectf-2025-pyramid", "xdownunderctf-2025-fishy-website", "chk-lattice-starter", "ps-server-side-request-forgery", "mac-2-2-parsing-binaries", "xuiuctf-2024-naptime", "xgoogle-ctf-2018-feel-it", "xuiuctf-2024-log-action", "lo-protostar-format2", "xla-ctf-2025-crypto-civilization", "w-server2", "fl-bloke2", "pc-fuzz-dojo-80-challenges", "ps-server-side-template-injection", "xsekaictf-2023-guardians-of-the-kernel", "m-pmat", "xla-ctf-2023-california-state-police", "fl-fullspeed", "m-inject", "ps-csrf", "xdicectf-2024-spellbound", "pmat-shellcode-analysis", "ps-http-host-header", "xgoogle-ctf-2018-js-safe-2", "seh", "xdownunderctf-2024-dungeon", "xgoogle-ctf-2024-rustyschool", "xcrackmes-one-ctf-2026-fatmike", "xdicectf-2022-cable-management", "xdownunderctf-2025-swiftpasswordmanager-crackme", "pma-18-packers-and-unpacking", "xsekaictf-2023-sahuang-flag-checker", "xdicectf-2026-interpreter-required", "fl-magic", "xgoogle-ctf-2024-ieee", "fl-clearly-fake", "xsekaictf-2023-conquest-of-camelot", "xb01lers-ctf-2025-labyrinth", "xgoogle-ctf-2019-finals-sc", "cm-rerange", "ps-web-cache-deception", "df-how2rev-obfuscation-course", "gf-how2rev-diffing", "gf-wpictf-2020-notwannasigh", "adv-crackmes-toomanychecks", "cdl-szechuan-sauce", "dfc-lonewolf"]
+path = ["xdicectf-2025-vorpal-sword", "xgoogle-ctf-2017-moon", "xgoogle-ctf-2023-zermatt", "xdicectf-2025-ono", "chk-curves-starter", "xdef-con-quals-2024-libprce3", "m-rw1", "xuiuctf-2024-snore-signatures", "xdicectf-2025-pyramid", "xdownunderctf-2025-fishy-website", "chk-lattice-starter", "ps-server-side-request-forgery", "attacklab", "mac-2-2-parsing-binaries", "xuiuctf-2024-naptime", "xgoogle-ctf-2018-feel-it", "xuiuctf-2024-log-action", "lo-protostar-format2", "xla-ctf-2025-crypto-civilization", "phxheap", "w-server2", "fl-bloke2", "pc-fuzz-dojo-80-challenges", "adv-lkt-kernel-modules", "ps-server-side-template-injection", "xsekaictf-2023-guardians-of-the-kernel", "m-pmat", "xla-ctf-2023-california-state-police", "fl-fullspeed", "m-inject", "ps-csrf", "xdicectf-2024-spellbound", "pmat-shellcode-analysis", "ps-http-host-header", "rmx-pe32-basic-rop", "xgoogle-ctf-2018-js-safe-2", "seh", "xdownunderctf-2024-dungeon", "xgoogle-ctf-2024-rustyschool", "xcrackmes-one-ctf-2026-fatmike", "xdicectf-2022-cable-management", "xdownunderctf-2025-swiftpasswordmanager-crackme", "pma-18-packers-and-unpacking", "xsekaictf-2023-sahuang-flag-checker", "xdicectf-2026-interpreter-required", "fl-magic", "gf-wpictf-2020-notwannasigh", "xgoogle-ctf-2024-ieee", "fl-clearly-fake", "xsekaictf-2023-conquest-of-camelot", "adv-crackmes-toomanychecks", "xb01lers-ctf-2025-labyrinth", "xgoogle-ctf-2019-finals-sc", "cm-rerange", "ps-web-cache-deception", "df-how2rev-obfuscation-course", "gf-how2rev-diffing", "cdl-szechuan-sauce", "dfc-lonewolf"]
 
 [[steps]]
 id = "threeboxes"
@@ -38,7 +38,7 @@ title = "Phoenix: Heap Zero and One"
 new = "Overflow one heap block to control a pointer kept in its neighbour."
 topic = 6
 subtopic = "Heap basics"
-difficulty = 4
+difficulty = 3
 priority = "must"
 relevance = "support"
 feel = "Steady"
@@ -108,7 +108,7 @@ title = "pwn.college Dynamic Allocator Exploitation, every challenge"
 new = "Use a freed block to read and write memory you shouldn't."
 topic = 6
 subtopic = "Heap basics"
-difficulty = 5
+difficulty = 4
 priority = "practice"
 relevance = "support"
 feel = "Stretch"
@@ -260,6 +260,26 @@ tags = ["opaque predicates", "runtime decoding", "z3"]
 also = ["self-modify", "tool-solve", "cm-equations"]
 related = ["xla-ctf-2026-starless-c", "fl-break", "xgoogle-ctf-2018-finals-drm", "fog", "cc-plaid"]
 writeups = [["PlaidCTF 2020 reee write-up (fascinating-confusion)", "https://fascinating-confusion.io/posts/2020/04/plaid20-reee-writeup/"]]
+
+[[steps]]
+id = "flare1"
+title = "Flare-On 13: first challenge"
+new = "Learn how the yearly Flare-On contest feels by taking its opening task and writing it up."
+topic = 11
+subtopic = "Warm-ups"
+difficulty = 2
+priority = "must"
+relevance = "core"
+feel = "Easy"
+platform = "win"
+kind = "CTF"
+links = [["Open Flare-On", "https://flare-on.com"]]
+password = "flare"
+tasks = ["Write your notes as if for a colleague."]
+done_when = "Solved, with a writeup you would show someone."
+tags = ["flare on", "warm up", "note taking"]
+related = ["fl-drill-baby-drill", "m-rust"]
+writeups = [["Flare-On 13 challenge solutions (Google Cloud)", "https://security.googlecloudcommunity.com/community-blog-42/flare-on-13-challenge-solutions-8475"]]
 
 [[steps]]
 id = "lockmaster"

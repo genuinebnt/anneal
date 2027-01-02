@@ -1,7 +1,7 @@
 id = "lib-packers"
 kind = "library"
 name = "Identifying packers and unpacking"
-summary = "Look at an unknown file, say whether it is packed and by what, and get the original code back, by hand and with tools, on PE, ELF and Mach-O. Existing challenges only. Learn the file formats, one debugger and reading assembly first."
+summary = "Starts easy and ends at expert level. Look at an unknown file, say whether it is packed and by what, and get the original code back, by hand and with tools, on PE, ELF and Mach-O. Existing challenges only. Learn the file formats, one debugger and reading assembly first."
 
 [[steps]]
 id = "pk-picoctf-unpackme"

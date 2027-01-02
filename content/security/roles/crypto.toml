@@ -43,8 +43,9 @@ title = "5. Crypto inside programs"
 text = "Find the cipher in the code before you break it."
 main = ["cm-crypto"]
 lighter = ["asm-read", "cm-compare", "cm-transform"]
-items = ["pc-nibbling-on-numbers", "rm-elf0", "xcsaw-quals-2023-whataxor", "rm-pe0", "xdownunderctf-2025-rocky", "reb-code-patterns", "xutctf-2024-pes128", "xcrackmes-one-ctf-2026-cryptpad", "pma-13-data-encoding", "xsekaictf-2024-x64-extension", "xsekaictf-2025-sekai-craft", "pmat-challenge-2-sikomode", "fl-2016-challenges-1-to-5", "orce-winldra", "xdownunderctf-2024-adorable-encrypted-animal", "pico-rolling"]
-extra = ["rm-pe0", "reb-code-patterns", "xutctf-2024-pes128", "pma-13-data-encoding", "pmat-challenge-2-sikomode", "orce-winldra", "pico-rolling"]
+items = ["pc-nibbling-on-numbers", "rm-elf0", "xcsaw-quals-2023-whataxor", "xdownunderctf-2025-rocky", "xcrackmes-one-ctf-2026-cryptpad", "pma-13-data-encoding", "xsekaictf-2024-x64-extension", "xsekaictf-2025-sekai-craft", "pmat-challenge-2-sikomode", "fl-2016-challenges-1-to-5", "orce-winldra", "xdownunderctf-2024-adorable-encrypted-animal", "pico-rolling"]
+extra = ["pma-13-data-encoding", "pmat-challenge-2-sikomode", "orce-winldra", "pico-rolling"]
+first = ["pc-nibbling-on-numbers", "rm-elf0", "xcsaw-quals-2023-whataxor"]
 
 [[stages]]
 title = "6. The modern end"

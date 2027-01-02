@@ -36,14 +36,15 @@ text = "Evidence that is gone after a restart, and evidence in a pocket."
 main = ["mal-memory", "for-mobile"]
 lighter = ["mal-c2"]
 lessons = ["volatility", "phones"]
-items = ["cdl-the-crime", "cdl-reveal", "xdownunderctf-2024-emuc2", "shl-thm-memory", "shl-thm-mobile", "xdownunderctf-2024-lostinmemory", "rmx-forensics-phones", "t-gdb", "fl-sshd", "cdl-jailbroken", "rmx-forensics-one-memory-dump-five-questions", "cdl-eli", "cdl-dumpme", "pho-hickman", "xdownunderctf-2025-fishy-website", "dfc-hadi-ransom", "pho-magnet-old", "xsekaictf-2023-infected", "xsekaictf-2023-dumpster-dive", "hkr-iforensics", "hkr-mem25", "dfc-hn9", "pho-magnet-new", "fl-help"]
-extra = ["shl-thm-memory", "rmx-forensics-phones", "cdl-eli", "cdl-dumpme", "xdownunderctf-2025-fishy-website", "dfc-hadi-ransom", "pho-magnet-old", "pho-magnet-new", "fl-help"]
-first = ["t-gdb", "xsekaictf-2023-infected"]
+items = ["cdl-the-crime", "cdl-reveal", "xdownunderctf-2024-emuc2", "shl-thm-memory", "shl-thm-mobile", "xdownunderctf-2024-lostinmemory", "rmx-forensics-phones", "t-gdb", "fl-sshd", "cdl-jailbroken", "rmx-forensics-one-memory-dump-five-questions", "cdl-eli", "cdl-dumpme", "pho-hickman", "dfc-hadi-ransom", "pho-magnet-old", "xsekaictf-2023-infected", "xsekaictf-2023-dumpster-dive", "hkr-iforensics", "hkr-mem25", "dfc-hn9", "pho-magnet-new", "fl-help"]
+extra = ["shl-thm-memory", "rmx-forensics-phones", "cdl-eli", "cdl-dumpme", "dfc-hadi-ransom", "pho-magnet-old", "pho-magnet-new", "fl-help"]
+first = ["xdownunderctf-2024-emuc2", "t-gdb", "xsekaictf-2023-infected"]
 
 [[stages]]
 title = "5. Whole investigations"
 text = "Several sources, one timeline, one report."
 main = ["for-case"]
 lighter = ["net-ad", "misc-cloud"]
-items = ["xla-ctf-2025-broken-ships", "adv-flaws-cloud", "rmx-forensics-windows-domains", "rmx-forensics-28-tasks", "rz-forensics-4-points-and-up", "w3c-forensics", "ad-goad-minilab", "cdl-szechuan-sauce", "shl-tinsel", "dfc-cfreds-new", "dfc-lonewolf", "dfc-corpora2019", "dfc-belka", "dfc-m57patents"]
-extra = ["adv-flaws-cloud", "rmx-forensics-windows-domains", "rmx-forensics-28-tasks", "w3c-forensics", "dfc-corpora2019", "dfc-m57patents"]
+items = ["xla-ctf-2025-broken-ships", "rmx-forensics-windows-domains", "rmx-forensics-28-tasks", "rz-forensics-4-points-and-up", "w3c-forensics", "ad-goad-minilab", "cdl-szechuan-sauce", "shl-tinsel", "dfc-cfreds-new", "dfc-lonewolf", "dfc-corpora2019", "dfc-belka", "dfc-m57patents"]
+extra = ["rmx-forensics-windows-domains", "rmx-forensics-28-tasks", "w3c-forensics", "dfc-corpora2019", "dfc-m57patents"]
+first = ["xla-ctf-2025-broken-ships"]

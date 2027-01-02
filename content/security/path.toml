@@ -44,7 +44,7 @@ steps = ["ropemp", "lo-protostar-heap0", "xuiuctf-2023-corny-kernel"]
 [[checks]]
 before = 8
 name = "Flare-On"
-test = "Solve three difficulty 4 crackmes with no writeup."
+test = "Solve three Hard crackmes with no writeup."
 redo = "redo the hard ones in level 6"
 back = "6"
 steps = ["xgoogle-ctf-2024-rustyschool", "fl-magic", "xcrackmes-one-ctf-2026-fatmike"]
