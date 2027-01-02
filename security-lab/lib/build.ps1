@@ -37,7 +37,7 @@ function Format-Template([string]$Name, [string]$Computer, $Spec) {
     $text = [IO.File]::ReadAllText((Join-Path $script:LabRoot "templates/$Name"))
     $values = @{
         '@COMPUTER@' = $Computer; '@USER@' = $Spec.user; '@PASSWORD@' = $Spec.password
-        '@IMAGE@' = "$((Read-LabJson 'downloads.json').windows.image)"; '@DEFENDER@' = "$($Spec.defender)"
+        '@IMAGE@' = "$((Read-LabJson 'downloads.json').windows.image)"
     }
     foreach ($key in $values.Keys) { $text = $text.Replace($key, $values[$key]) }
     return $text
@@ -49,9 +49,7 @@ function New-WindowsMachine([string]$Name, $Spec, [string]$Folder) {
     $answers = Join-Path (Get-LabPath 'work') "$Name-answers"
     New-Item -ItemType Directory -Force (Join-Path $answers 'lab') | Out-Null
     Write-TextFile (Join-Path $answers 'autounattend.xml') (Format-Template 'autounattend.xml' $Name $Spec) -Dos
-    foreach ($script in 'specialize.cmd', 'firstboot.ps1') {
-        Write-TextFile (Join-Path $answers "lab/$script") ([IO.File]::ReadAllText((Join-Path $script:LabRoot "guest/$script"))) -Dos
-    }
+    Write-TextFile (Join-Path $answers 'lab/firstboot.ps1') ([IO.File]::ReadAllText((Join-Path $script:LabRoot 'guest/firstboot.ps1'))) -Dos
     New-LabIso $answers (Join-Path $Folder 'answers.iso') 'LAB' | Out-Null
     Invoke-DiskTool @('-c', '-s', "$($Spec.disk)GB", '-a', 'lsilogic', '-t', '0', (Join-Path $Folder 'disk.vmdk'))
     # "windows9-64" is VMware's name for Windows 10 and newer. Its Windows 11 type insists on an encrypted VM with a TPM,
@@ -111,6 +109,52 @@ function Set-UacPrompt($Machine, [int]$Value) {
         'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System', '/v', 'ConsentPromptBehaviorAdmin', '/t', 'REG_DWORD', '/d', "$Value", '/f') | Out-Null
 }
 
+function Start-Evaluation($Machine) {
+    $admin = Get-AdminView $Machine
+    New-GuestFolder $admin 'C:\lab'
+    Send-Text $admin 'activate.cmd'
+    Invoke-Guest $admin 'C:\Windows\System32\cmd.exe' @('/c', 'C:\lab\activate.cmd') -AllowFailure | Out-Null
+    $local = Join-Path (Get-LabPath 'work') "$($Machine.name)-licence.txt"
+    Copy-FromGuest $admin 'C:\lab\licence.txt' $local
+    if (-not (Select-String -Quiet -Path $local -Pattern 'License Status: Licensed')) {
+        Write-Warn "Microsoft did not start the 90-day evaluation in $($Machine.name). Until it does, Windows may shut itself down every hour. What it said is in $local"
+    }
+}
+
+function Get-DefenderAnswer($Admin, [string]$Script) {
+    Invoke-Guest $Admin 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe' @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "C:\lab\$Script") -AllowFailure | Out-Null
+    $local = Join-Path (Get-LabPath 'work') "$($Admin.name)-defender.txt"
+    Copy-FromGuest $Admin 'C:\lab\defender.txt' $local
+    $answer = "$(Get-Content $local | Select-Object -First 1)"
+    if ($answer -like 'failed*') { throw "Microsoft Defender could not be turned off in $($Admin.name) ($answer). It would delete the tools and every sample." }
+    return $answer
+}
+
+# Only a person in the machine can switch Microsoft Defender off. This asks for that, and then makes it last.
+function Stop-Defender($Machine) {
+    $admin = Get-AdminView $Machine
+    Copy-ToGuest $admin (Get-Download 'windows-security') 'C:\lab\securityhealthsetup.exe'
+    Send-Text $admin 'defender-check.ps1'
+    Send-Text $admin 'defender.ps1'
+    $script:asked = $false
+    Wait-Until -Minutes 240 -What "Microsoft Defender in $($Machine.name) to be switched off. Run the same command again when it is" {
+        $answer = Get-DefenderAnswer $admin 'defender-check.ps1'
+        if ($answer -eq 'ready') { return $true }
+        if ($answer -eq 'waiting' -and -not $script:asked) {
+            $script:asked = $true
+            Write-Warn "Two switches only you can turn off, in the window of $($Machine.name):"
+            Write-Note '1. Press Win+R, type  windowsdefender://threatsettings  and press Enter.'
+            Write-Note '2. Scroll down and switch Tamper Protection off. Answer Yes.'
+            Write-Note '3. Scroll back up and switch Real-time protection off. Answer Yes.'
+            Write-Note 'This carries on by itself after that. Microsoft Defender has to be off in this machine, because it deletes the tools and the samples.'
+        }
+        return $false
+    }
+    $answer = Get-DefenderAnswer $admin 'defender.ps1'
+    if ($answer -ne 'off') { throw "Microsoft Defender is still on in $($Machine.name). Switch both off there again, then run the same command." }
+    Write-Good "Microsoft Defender is off in $($Machine.name)."
+}
+
 function Set-Stage($Machine, [string]$Stage) {
     $Machine.stage = $Stage
     Save-Machine $Machine
@@ -152,6 +196,12 @@ function Build-Machine([string]$Name, $Spec) {
         Set-Stage $machine 'installed'
     }
     if ($machine.stage -eq 'installed') {
+        if ($Spec.from -eq 'windows') {
+            Start-Vm $machine
+            Wait-Guest $machine 20
+            Start-Evaluation $machine
+            if ($Spec.defender -eq 'off') { Stop-Defender $machine }
+        }
         if ($Spec.tools) {
             Start-Vm $machine
             Wait-Guest $machine 20

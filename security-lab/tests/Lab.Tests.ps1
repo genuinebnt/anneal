@@ -337,6 +337,11 @@ Describe 'building machines' {
         $out = Build remnux, win-mal
         $out | Should -Match 'remnux is ready'
         $out | Should -Match 'win-mal is ready'
+        @([regex]::Matches($out, 'switch Tamper Protection off')).Count | Should -Be 1
+        $out | Should -Match 'switch Real-time protection off'
+        Get-GuestPath 'win-mal' 'drive_c/lab/securityhealthsetup.exe' | Should -FileContentMatch 'windows-security'
+        $out | Should -Match 'Microsoft Defender is off in win-mal'
+        $out | Should -Match 'did not start the 90-day evaluation'
         foreach ($name in 'remnux', 'win-mal') {
             $machine = Get-Machine $name
             $machine.sealed | Should -BeTrue
