@@ -147,7 +147,7 @@ function Flow({ m }: { m: Model }) {
                         </section>
                         <section>
                             <h2>Your balance of topics</h2>
-                            <p>Solved on the path, by topic. A short bar is a good place to switch to: press it for what is left there.</p>
+                            <p>Press a topic for what is left of it.</p>
                             <ul className="hx-bal">
                                 {topics.map((t) => (
                                     <li key={t.i}><Link to="/security/challenges" search={{ topic: t.i, from: "level", state: "todo" }} aria-label={`${t.name}: ${done(m, t.steps)} of ${t.steps.length} solved. Show the rest.`}><span>{t.name}</span><Bar value={done(m, t.steps)} of={t.steps.length} color={`var(--tp${t.i})`} /><b>{done(m, t.steps)}/{t.steps.length}</b></Link></li>

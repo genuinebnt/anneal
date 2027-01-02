@@ -1,13 +1,13 @@
 // Every challenge in one list, with a search and filters. They live in the address, so a reload, Back and a bookmark bring the same list.
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import type { SecPriority } from "../../api";
 import { toast } from "../../components/toasts";
 import { Page, StepRow, Waiting } from "../../security/bits";
 import { useSecurity } from "../../security/data";
 import { Chevron, Small } from "../../security/icons";
 import { useNarrow } from "../../security/narrow";
-import { DIFFICULTY, FROM, PLATFORM, PRIORITY, count, find, free, instead, isIn, meant, readFilters, readSearch, tone, within, worth, type Filters, type From, type Model } from "../../security/model";
+import { DIFFICULTY, FROM, PLATFORM, PRIORITY, count, find, free, instead, isIn, meant, readFilters, readSearch, skillsFor, tone, within, worth, type Filters, type From, type Model } from "../../security/model";
 import { pick } from "../../security/pick";
 import { keep as note, kept } from "../../security/reload";
 import { TrailContext, useFollow } from "../../security/trail";
@@ -62,6 +62,7 @@ function List({ m }: { m: Model }) {
     // what a code means is said unless the search was clearly for a name
     const codes = found[0]?.hay[0].includes(search.text) && search.text.length > 2 ? [] : search.codes;
 
+    const ways = found.length && !live.state ? skillsFor(m, live.q ?? "") : [];
     const close = found.length || !live.q ? undefined : meant(m, live.q);
     const guess = close && find(m, { ...f, q: close }).length ? close : undefined;
 
@@ -117,6 +118,7 @@ function List({ m }: { m: Model }) {
         return { name, change, n: find(m, g).filter((s) => !g.state || isIn(m, s, g.state)).length };
     }).filter((w) => w.n).sort((a, b) => b.n - a.n);
     const inPanel = on.length - (f.topic !== undefined ? 1 : 0) - (f.q?.trim() ? 1 : 0);
+    const order = <Pick name="Order" wide any={f.q?.trim() ? "Best match first" : "As in the guide"} value={f.sort} of={[["easy", "Easiest first"], ["hard", "Hardest first"]]} onChange={(v) => set({ sort: v as Filters["sort"] })} />;
     const filters = (
         <div className={`hx-fp${panel ? " on" : ""}`} id="filters">
             <div className="hx-lab">
@@ -132,7 +134,7 @@ function List({ m }: { m: Model }) {
             <Pick name="Platform" any="All platforms" value={f.platform} of={Object.entries(PLATFORM).filter(([k]) => m.steps.some((s) => s.platform === k))} onChange={(v) => set({ platform: v })} />
             <Pick name="From" any="Anywhere" value={f.from} of={Object.entries(FROM).filter(([k]) => k !== "more" || f.from === "more")} onChange={(v) => set({ from: v as From })} />
             <Pick name="Progress" any="Solved or not" value={f.state} of={Object.entries(STATE)} onChange={(v) => set({ state: v as Filters["state"] })} />
-            <Pick name="Order" wide any={f.q?.trim() ? "Best match first" : "As in the guide"} value={f.sort} of={[["easy", "Easiest first"], ["hard", "Hardest first"]]} onChange={(v) => set({ sort: v as Filters["sort"] })} />
+            {phone && order}
             {phone && <button type="button" className="hx-btn wide" onClick={shut}>Show {count(fits)} challenge{fits === 1 ? "" : "s"}</button>}
         </div>
     );
@@ -152,21 +154,22 @@ function List({ m }: { m: Model }) {
                         <strong role="status">{count(fits)} challenge{fits === 1 ? "" : "s"}</strong>
                         {on.map(([name, change]) => <button key={name} type="button" className="hx-rm" aria-label={`Remove ${name}`} onClick={() => drop(change)}>{name}<Small /></button>)}
                         {on.length > 0 && <button type="button" className="hx-lk" onClick={clear}>Clear all</button>}
-                        {found.length > 1 && <button type="button" id="rnd" className="hx-btn hx-quiet" onClick={any}>Pick one for me</button>}
+                        {found.length > 1 && <span className="hx-ord">{!phone && order}<button type="button" id="rnd" className="hx-btn hx-quiet" onClick={any}>Pick one for me</button></span>}
                     </div>
                     {search.level && <p className="hx-code1">Level {search.level} is {m.groups.find((g) => g.kind === "level" && g.number === search.level)?.name}. Its challenges come first.</p>}
                     {search.state && !live.state && <p className="hx-code1">Only the ones you have {search.state === "done" ? "solved" : "not solved"}.</p>}
                     {codes.map((c) => (
                         <p key={c} className="hx-code1" style={tone(parseInt(c[0]!, 16))}><b>{c}</b>means {m.topics[parseInt(c[0]!, 16)]}{c[1] && `, ${DIFFICULTY[Number(c[1])]!.toLowerCase()}`}</p>
                     ))}
+                    {ways.length > 0 && <p className="hx-code1">In order, as {ways.length > 1 ? "skills" : "a skill"}: {ways.map((k, i) => <Fragment key={k.id}>{i > 0 && " and "}<Link className="hx-x" to="/security/skills/$id" params={{ id: k.id }}>{k.name}</Link> ({count(k.once.length)} challenges)</Fragment>)}.</p>}
                     {found.length ? (
                         <ol className="hx-steps">{found.slice(0, n).map((s) => <StepRow key={s.id} m={m} s={s} where marks={search.marks} note={state === "note"} onTick={() => state && setKeep(new Set([...keep, s.id]))} />)}</ol>
                     ) : (
                         <div className="hx-empty">
+                            {guess && <p>Nothing has “{f.q}”. Did you mean <button type="button" className="hx-lk" onClick={() => (setText(guess), set({ q: guess }))}>{guess}</button>? {count(find(m, { ...f, q: guess }).length)} challenges.</p>}
                             {!guess && <p>{f.state === "note" && !m.notes.size ? "You have no notes yet. Every challenge's page has a place for them." : on.length > (f.q?.trim() ? 1 : 0) ? without.length ? "Nothing matches all of that." : "Nothing matches all of that, or all but one of it. Clear some filters, or search for something wider." : others?.words.length ? level && others.words.length === 2 ? `Level ${level} has no challenge with “${others.words.find(([w]) => w !== `level ${level}`)![0]}”.` : "No challenge has all of those words." : search.state && !search.text ? search.state === "done" ? "You have not solved any yet." : "You have solved them all." : "No challenge has those words. Try fewer, or a tool, a topic or a site."}</p>}
                             {without.length > 0 && <div className="hx-row">{without.map((w) => <button key={w.name} type="button" className="hx-btn hx-quiet" onClick={() => drop(w.change)}><span>Without {w.name}<small>{count(w.n)}<span className="vh"> challenge{w.n === 1 ? "" : "s"}</span></small></span></button>)}</div>}
                             {!!others?.words.length && <div className="hx-row">{others.words.map(([w, n]) => <button key={w} type="button" className="hx-btn hx-quiet" onClick={() => (setText(w), set({ q: w }), box.current?.focus({ preventScroll: true }))}><span>Only “{w}”<small>{count(n)}<span className="vh"> challenge{n === 1 ? "" : "s"}</span></small></span></button>)}</div>}
-                            {guess && <p>Nothing has “{f.q}”. Did you mean <button type="button" className="hx-lk" onClick={() => (setText(guess), set({ q: guess }))}>{guess}</button>? {count(find(m, { ...f, q: guess }).length)} challenges.</p>}
                             {!!others && others.skills.length + others.lessons.length > 0 && (
                                 <ul className="hx-read">
                                     {others.skills.map((k) => <li key={k.id}><Link className="hx-x" to="/security/skills/$id" params={{ id: k.id }}>{k.name}</Link> <small>a skill, {k.once.length} challenges</small></li>)}

@@ -2383,3 +2383,109 @@ test("search fills up with challenges that are about the words", async ({ page }
     await expect(page.locator(".pk-opt small mark").first()).toHaveText(/canary/i);
     expect(await page.locator(".pk-opt", { has: page.locator("em", { hasText: /^challenge$/i }) }).count()).toBeGreaterThanOrEqual(6);
 });
+
+test("compiling from the decompiled view shows what was compiled", async ({ page }) => {
+    for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+        await page.setViewportSize(size);
+        await page.goto("/security/lessons/asm");
+        const bench = page.locator(".hx-bench.cmp");
+        const first = bench.locator("#p0");
+        await first.getByRole("button", { name: /^Decompiled/ }).click();
+        await bench.getByRole("button", { name: "Edit", exact: true }).click();
+        await bench.getByRole("textbox", { name: /^C source/ }).fill(`int main(void) { return ${size.width}; }`);
+        await expect(first.locator(".cno .hx-btn")).toHaveText("Back to the assembly");
+        await expect(first.getByRole("button", { name: "See the original" })).toBeVisible();
+        await bench.getByRole("button", { name: "Compile both" }).click();
+        await expect(first.getByRole("button", { name: /^Assembly/ })).toHaveAttribute("aria-pressed", "true");
+        await expect(first.locator(".cout .cl").first()).toBeVisible();
+    }
+});
+
+test("a build with extra flags says that they are why it has no decompiled view", async ({ page }) => {
+    await page.goto("/security/lessons/asm");
+    const first = page.locator(".hx-bench.cmp #p0");
+    await first.getByRole("button", { name: /^Decompiled/ }).click();
+    await first.locator(".cbt").click();
+    const flags = first.getByRole("textbox", { name: /^More flags/ });
+    await flags.fill("-Wall");
+    await expect(first.locator(".cno")).toContainText("To see one decompiled, clear the extra flags.");
+    await flags.press("Enter");
+    await expect(first.getByRole("button", { name: /^Assembly/ })).toHaveAttribute("aria-pressed", "true");
+    await expect(first.locator(".cft")).toContainText("Compiled live");
+});
+
+test("the pickers of a build open over the dock", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/security/lessons/asm");
+    const open = page.locator("#p0 .cbt");
+    await open.evaluate((e) => scrollBy({ top: e.getBoundingClientRect().bottom - (innerHeight - 80), behavior: "instant" }));
+    await open.click();
+    const clear = () => page.locator("#p0 .ccf").evaluate((e) => innerHeight - parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--dock-h")) - e.getBoundingClientRect().bottom);
+    await expect.poll(clear).toBeGreaterThanOrEqual(0);
+    await expect(open).toBeInViewport();
+});
+
+test("a compiler that was only looked at leaves the system as it was", async ({ page }) => {
+    await page.goto("/security/lessons/asm");
+    const first = page.locator(".hx-bench.cmp #p0");
+    await first.locator(".cbt").click();
+    const [compiler, system] = [first.getByLabel("Compiler, left"), first.getByLabel("System, left")];
+    await expect(system).toHaveValue("linux");
+    await compiler.selectOption("msvc");
+    await expect(system).toHaveValue("windows");
+    await compiler.selectOption("clang");
+    await expect(system).toHaveValue("linux");
+});
+
+test("an answer in a lesson stands in from the edge of its box", async ({ page }) => {
+    for (const lesson of ["asm", "hidden-data"]) {
+        await page.goto(`/security/lessons/${lesson}`);
+        const box = page.locator(".hx-body details.hx-hint").filter({ has: page.locator(".hx-hb") }).first();
+        await box.locator("summary").click();
+        const [edge, text] = await box.evaluate((e) => {
+            const range = document.createRange();
+            range.selectNodeContents(e.querySelector(".hx-hb li") ?? e.querySelector(".hx-hb")!);
+            return [e.getBoundingClientRect().left, range.getBoundingClientRect().left];
+        });
+        expect(text! - edge!).toBeGreaterThan(14);
+    }
+});
+
+test("a misspelt search offers the right spelling first", async ({ page }) => {
+    await page.goto("/security/challenges?q=buffer+overfow");
+    await expect(page.locator(".hx-empty > *").first()).toContainText("Did you mean buffer overflow?");
+    await expect(page.locator(".hx-empty").getByRole("button", { name: /^Only/ })).toHaveCount(2);
+});
+
+test("a search for a subject names the skill that has it in order", async ({ page }) => {
+    await page.goto("/security/challenges?q=heap");
+    const way = page.locator("#res .hx-code1");
+    await expect(way).toContainText(/^In order, as (a skill|skills): Heap basics \(\d+ challenges\)/);
+    await way.getByRole("link", { name: "Heap basics" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Heap basics");
+    await page.goto("/security/challenges?q=heap&state=done");
+    await expect(page.locator("#res .hx-code1")).toHaveCount(0);
+});
+
+test("the order of the list stands with the list, and with the filters on a phone", async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await page.goto("/security/challenges?q=heap");
+    await page.locator(".hx-rh").getByLabel("Order").selectOption("easy");
+    await expect(page).toHaveURL(/sort=easy/);
+    const tops = await page.locator(".hx-fp > *").evaluateAll((l) => l.map((e) => Math.round(e.getBoundingClientRect().top)));
+    expect(new Set(tops).size).toBe(1);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator(".hx-rh").getByLabel("Order")).toHaveCount(0);
+    await page.getByRole("button", { name: /^Filters/ }).click();
+    await expect(page.locator("#filters").getByLabel("Order")).toHaveValue("easy");
+});
+
+test("the column beside the path is whole at 900 and fades where it goes on", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/security/path");
+    const rail = page.locator(".hx-rail");
+    expect(await rail.evaluate((e) => e.scrollHeight - e.clientHeight)).toBe(0);
+    await page.setViewportSize({ width: 1440, height: 700 });
+    await expect.poll(() => rail.evaluate((e) => (e.scrollTop = e.scrollHeight, e.scrollTop))).toBeGreaterThan(100);
+    await expect.poll(() => rail.evaluate((e) => getComputedStyle(e).maskImage)).toMatch(/^linear-gradient\((rgba\(0, 0, 0, 0\)|transparent)/);
+});

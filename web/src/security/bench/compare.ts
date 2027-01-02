@@ -79,11 +79,41 @@ export function change(all: readonly Compiler[], x: Build, part: Partial<Build>)
     return y;
 }
 
+/** The processor and the system a build had before its compiler took them away. */
+export type Before = Partial<Pick<Build, "a" | "o">>;
+/** `change`, where a processor or a system that a compiler does not have comes back with the next compiler that has it, unless another
+ *  one was chosen meanwhile. */
+export function remake(all: readonly Compiler[], x: Build, part: Partial<Build>, before: Before = {}): [Build, Before] {
+    if (!part.c) {
+        const left = { ...before };
+        if (part.a) delete left.a;
+        if (part.o) delete left.o;
+        return [change(all, x, part), left];
+    }
+    const want = { a: x.a, o: x.o, ...before };
+    const y = change(all, { ...x, ...want }, part);
+    return [y, { ...(y.a !== want.a && { a: want.a }), ...(y.o !== want.o && { o: want.o }) }];
+}
+
 /** The recorded listing of a build, or undefined when it has to be compiled. */
 export const recorded = (r: Recorded, program: string, x: Build): Listing | undefined =>
     x.c === "msvc" || x.x.trim() ? undefined : r.out[r.run[`${program}.${x.c}.${x.a}.${x.o}.${x.l}.${Number(x.g)}`] ?? -1];
 export const decompiled = (r: Recorded, program: string, x: Build): string | undefined =>
     x.c === "msvc" || x.x.trim() || x.g ? undefined : r.dec.out[r.dec.run[`${program}.${x.c}.${x.a}.${x.o}.${x.l}`] ?? -1];
+/** What to change in a build to see it decompiled. */
+export function toDecompile(r: Recorded, program: string, x: Build): string {
+    const near: Build = { ...x, c: x.c === "msvc" ? "gcc" : x.c, o: "linux", g: false, x: "" };
+    const have = (Object.keys(ARCH) as Arch[]).filter((a) => decompiled(r, program, { ...near, a }) !== undefined);
+    const steps = [
+        x.c === "msvc" && "choose GCC or Clang",
+        x.c !== "msvc" && x.o !== "linux" && `choose ${OS.linux}`,
+        !have.includes(x.a) && `choose ${listed(have.map((a) => ARCH[a]), "or")}`,
+        x.g && "turn the stack canary off",
+        x.x.trim() && "clear the extra flags",
+    ].filter((t) => typeof t === "string" && t !== "");
+    return listed(steps as string[], "and");
+}
+const listed = (of: string[], word: string) => (of.length < 2 ? of.join("") : `${of.slice(0, -1).join(", ")} ${word} ${of.at(-1)}`);
 
 const capital = (s: string) => s && s[0]!.toUpperCase() + s.slice(1);
 /** Where a build stands. */
@@ -212,7 +242,7 @@ export function why(p: readonly Build[], lists: readonly (Listing | undefined)[]
         const n = c.filter(touchesMemory).length;
         const hi = Math.max(m, n);
         const lo = Math.min(m, n);
-        if (m === n) return `Both builds touch memory in ${m} instruction${m === 1 ? "" : "s"}.`;
+        if (m === n) return m ? `Both builds touch memory in ${m} instruction${m === 1 ? "" : "s"}.` : "Neither build touches memory.";
         const less = m < n ? 0 : 1;
         return `${capital(say(p, 1 - less))}, ${hi === 1 ? "one instruction touches" : `${hi} instructions touch`} memory. ${capital(say(p, less))}, ${lo || "none"} do${lo === 1 ? "es" : ""}.${lo * 2 <= hi ? " The values moved into registers." : ""}`;
     }

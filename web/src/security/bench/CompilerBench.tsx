@@ -11,7 +11,7 @@ import { calm } from "../morph";
 import { useNarrow } from "../narrow";
 import { scrollPage, sight } from "../sight";
 import { Lines, below, missing, type Follow, type Row } from "./Lines";
-import { ARCH, CC, OPT, OS, PAIRS, align, archs, became, buildCommand, change, compilerOf, decompiled, differs, flagsOf, full, hues, instructions, isInstruction, linesOf, optFlag, parts, recorded, letterOf, same, say, short, side, systems, why, type Aligned, type Arch, type Build, type Cc, type Listing, type Opt, type Os, type Pair, type Recorded } from "./compare";
+import { ARCH, CC, OPT, OS, PAIRS, align, archs, became, buildCommand, compilerOf, decompiled, differs, flagsOf, full, hues, instructions, isInstruction, linesOf, optFlag, parts, recorded, letterOf, remake, same, say, short, side, systems, toDecompile, why, type Aligned, type Arch, type Before, type Build, type Cc, type Listing, type Opt, type Os, type Pair, type Recorded } from "./compare";
 
 /** What a bench shows first. */
 export interface Setup {
@@ -51,6 +51,8 @@ interface State {
     matches: Record<string, Matches>;
     /** Versions that were cleared, kept until the next edit. */
     cleared: Record<string, string>;
+    /** What a compiler took away from a build, by side, to give back. */
+    before: Record<number, Before>;
     /** The program to go back to after the canary pair, which needs one with an array. */
     back: string;
 }
@@ -62,7 +64,7 @@ const textOf = (s: State, r: Recorded) => (s.mine ? s.own[s.program] : undefined
 const version = (s: State) => `${s.program}${s.mine ? ".own" : ""}`;
 
 function load(s: Setup, r: Recorded): State {
-    const first: State = { program: s.program, builds: PAIRS[s.pair].of.map((x) => ({ ...x })), views: ["asm", "asm", "asm"], own: {}, cleared: {}, mine: false, tab: 0, open: false, covered: !!s.covered, matches: {}, back: "" };
+    const first: State = { program: s.program, builds: PAIRS[s.pair].of.map((x) => ({ ...x })), views: ["asm", "asm", "asm"], own: {}, cleared: {}, mine: false, before: {}, tab: 0, open: false, covered: !!s.covered, matches: {}, back: "" };
     try {
         // before, one list was kept, for the code on the page
         const { seen, shown, ...stored } = JSON.parse(localStorage.getItem(KEY + s.id) ?? "{}") as Partial<State & Matches>;
@@ -321,11 +323,14 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
         if (!pin.line && (hover.line !== line || hover.from !== from)) setHover({ line, from });
     };
     // on top of whatever the build is by then: flags that were just typed arrive a moment later
-    const build = (i: number, part: Partial<Build>) => setS((o) => ({ ...o, builds: o.builds.map((x, j) => (i === j ? change(all, x, part) : x)) }));
+    const build = (i: number, part: Partial<Build>) => setS((o) => {
+        const [x, before] = remake(all, o.builds[i]!, part, o.before[i]);
+        return { ...o, builds: o.builds.map((y, j) => (i === j ? x : y)), before: { ...o.before, [i]: before } };
+    });
     const view = (i: number, v: "asm" | "dec") => set({ views: s.views.map((x, j) => (i === j ? v : x)) });
 
     const pair = (k: Pair) => {
-        const next: Partial<State> = { builds: PAIRS[k].of.map((x) => ({ ...x })), tab: Math.min(s.tab, PAIRS[k].of.length - 1) };
+        const next: Partial<State> = { builds: PAIRS[k].of.map((x) => ({ ...x })), before: {}, tab: Math.min(s.tab, PAIRS[k].of.length - 1) };
         if (k === "can" && !s.mine && s.program !== "greet") Object.assign(next, { back: s.program, program: "greet" });
         else if (k !== "can" && s.back) Object.assign(next, { back: "", ...(s.program === "greet" && !s.mine ? { program: s.back } : {}) });
         // the chosen line stays as long as the code does: what it becomes in the next builds is the question
@@ -395,6 +400,8 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
     /** Where Compile was pressed: a side, or -1 for the button over the code. */
     const pressed = useRef<number | null>(null);
     const compile = (at: number | null = null) => {
+        // what is being compiled is shown, and not that it has no decompiled view
+        set({ views: s.views.map((v, i) => (p[i] && (at === null || at < 0 || at === i) && (s.mine || !decompiled(r, s.program, p[i]!)) ? "asm" : v)) });
         if (!waiting.length) return;
         pressed.current = at;
         if (!busy) waiting.forEach((i) => void live[i]!.refetch());
@@ -408,6 +415,16 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
         ro.observe(e.firstElementChild!);
         return () => ro.disconnect();
     }, []);
+    /** The build whose pickers were just opened by hand: they come over the dock as far as the button lets them. */
+    const opened = useRef<number | null>(null);
+    useEffect(() => {
+        const pane = opened.current === null ? null : bench.current!.querySelector(`#p${opened.current}`);
+        opened.current = null;
+        if (!pane || !s.open) return;
+        const [top, low] = sight();
+        const under = top + (phone ? strip.current!.offsetHeight : 0);
+        scrollPage(Math.min(Math.max(0, pane.querySelector(".ccf")!.getBoundingClientRect().bottom - low + 8), pane.querySelector(".cbt")!.getBoundingClientRect().top - under - 8));
+    }, [s.open]); // eslint-disable-line react-hooks/exhaustive-deps
     const beside = useBeside(bench, code, s.covered, edit);
     /** What the compiler answered can come below the fold: it is brought between the header and the dock. */
     const come = () => {
@@ -562,9 +579,10 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
                         const list = lists[i];
                         const dec = s.mine ? undefined : decompiled(r, s.program, x);
                         const where = side(i, p.length);
+                        const back = <button type="button" className="hx-btn hx-quiet" onClick={(e) => (view(i, "asm"), e.currentTarget.closest(".cpane")?.querySelector<HTMLElement>(".cvw button")?.focus({ preventScroll: true }))}>Back to the assembly</button>;
                         return (
                             <section key={i} className={`cpane${s.open ? " opn" : ""}`} id={`p${i}`} aria-label={`Build on the ${where}`}>
-                                <button type="button" className="cbt" aria-expanded={s.open} aria-controls={`cf${i}`} onClick={() => set({ open: !s.open })}>
+                                <button type="button" className="cbt" aria-expanded={s.open} aria-controls={`cf${i}`} onClick={() => ((opened.current = i), set({ open: !s.open }))}>
                                     <span className="vh">{capital(where)} build: </span><b>{whole(full(x))}</b><span>{s.open ? "Done" : "Change builds"}<Chevron /></span>
                                 </button>
                                 <div className="ccf" id={`cf${i}`}>
@@ -589,11 +607,14 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
                                             s.mine ? <div className="cno">
                                                 <p><b>Your version has no decompiled view</b></p>
                                                 <p>Only the original code was recorded. Dogbolt decompiles a program you built yourself: it is linked under the bench.</p>
-                                                <button type="button" className="hx-btn hx-quiet" onClick={(e) => { const pane = e.currentTarget.closest(".cpane"); unpin(); setEdit(false); set({ mine: false }); pane?.querySelector<HTMLElement>(".cvw [aria-pressed=true]")?.focus({ preventScroll: true }); }}>See the original</button>
+                                                <div className="hx-row">
+                                                    {back}
+                                                    <button type="button" className="hx-lk" onClick={(e) => { const pane = e.currentTarget.closest(".cpane"); unpin(); setEdit(false); set({ mine: false }); pane?.querySelector<HTMLElement>(".cvw [aria-pressed=true]")?.focus({ preventScroll: true }); }}>See the original</button>
+                                                </div>
                                             </div> : <div className="cno">
                                                 <p><b>No decompiled view of this build</b></p>
-                                                <p>It was recorded for Linux builds without a canary, from GCC on every processor except RISC-V and from Clang on x64 and ARM64.</p>
-                                                <button type="button" className="hx-btn hx-quiet" onClick={(e) => (view(i, "asm"), e.currentTarget.closest(".cpane")?.querySelector<HTMLElement>(".cvw button")?.focus({ preventScroll: true }))}>Back to the assembly</button>
+                                                <p>Only some builds were recorded. To see one decompiled, {toDecompile(r, s.program, x)}.</p>
+                                                {back}
                                             </div>
                                         )
                                     ) : list ? (
@@ -860,7 +881,7 @@ function Tell({ s, seen: found, shown, r, pin, lists, aligned, lines, code, answ
     } else if (pin) {
         const n = there.map(({ l }) => became(l, pin));
         const gone = n.indexOf(0);
-        if (n.every((x) => !x)) head = `Line ${pin} has no instructions of its own in ${there.length > 1 ? "any of these builds" : "this build"}.`;
+        if (n.every((x) => !x)) head = `Line ${pin} has no instructions of its own in ${there.length > 2 ? "any of these builds" : there.length > 1 ? "either build" : "this build"}.`;
         else {
             const right = s.covered && answer && typeof answer === "object" && answer.from === pin;
             head = <>{right && <strong className="yes">Right. </strong>}<strong>Line {pin}.</strong> {counts((l) => became(l, pin), there.filter(({ i }) => s.views[i] === "asm"))}</>;

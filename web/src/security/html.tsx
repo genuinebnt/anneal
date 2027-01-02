@@ -48,7 +48,7 @@ function toReact(nodes: NodeListOf<ChildNode> | ChildNode[], m: Model | undefine
             case "TABLE":
                 return <div key={i} className="tw" tabIndex={0}><table>{inner()}</table></div>;
             case "DETAILS":
-                return <details key={i} className="hx-hint">{inner()}</details>;
+                return <details key={i} className="hx-hint">{toReact([...n.childNodes].filter((c) => c.nodeName === "SUMMARY"), m, heading)}<div className="hx-hb">{toReact([...n.childNodes].filter((c) => c.nodeName !== "SUMMARY"), m, heading)}</div></details>;
             case "SUMMARY":
                 return <summary key={i}>{inner()}<Chevron /></summary>;
             case "A": {

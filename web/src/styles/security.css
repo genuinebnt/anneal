@@ -469,6 +469,10 @@
     .hx-pin .hx-topics{margin-top:22px}.hx-tp[aria-current]{border-color:var(--t);color:var(--fg)}
     @media (min-width:1440px){.hx-pin{position:sticky;top:var(--hdr-h);z-index:5;margin:12px calc(var(--gutter)*-1) 0;padding:10px var(--gutter);background:var(--bg)}.hx-pin .hx-topics{margin:0}.hx-stage.hx-sks>div{top:calc(var(--hdr-h) + 76px)}.hx-skr a{scroll-margin-top:80px}}
     @media (forced-colors:active){.hx-ck:not([aria-pressed=true]) svg{visibility:hidden}.hx-ck[aria-pressed=true],.hx-b.done,.hx-segm :is([aria-pressed=true],[aria-current]),.hx-tp[aria-pressed=true],.cvw [aria-pressed=true],.cl.cur,.mu i.on{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}.cl.cur *{color:inherit;background:none}.hx-b.done *{color:inherit}.hx-bar,.mu i{border:1px solid CanvasText}.hx-bar i{forced-color-adjust:none;background:Highlight}.hx-b.next{border-color:Highlight}.hx-hx.sel{outline:2px solid Highlight}}
+    .hx-hb{padding:0 16px 16px;line-height:1.6;color:var(--mut)}.hx-hint .hx-hb p,.hx-hint .hx-hb .hx-pre{margin:0 0 12px;padding-inline:0}.hx-hint .hx-hb p{padding:0}.hx-hint .hx-hb :is(ol,ul){margin:0 0 12px}.hx-hint .hx-hb>:last-child{margin-bottom:0}.hx-hint .hx-hb li:first-child{margin-top:0}.hx-hint .hx-hb li:last-child{margin-bottom:0}
+    .hx-ord{display:flex;gap:12px;align-items:center;margin-left:auto}.hx-ord label{display:flex;gap:10px;align-items:center;font-size:13px;font-weight:600;color:var(--mut)}.hx-ord .hx-sel select{height:44px;min-width:0;font-size:14.5px}.hx-ord .hx-sel svg{top:14px}
+    @media (max-width:720px){.hx-ord{margin-left:0}}
+    .cno .hx-row{gap:8px 16px}.cno .hx-row .hx-lk{min-height:44px}
 
     /* only here, not in the mockup: what React draws anew fades in, and what a live compiler says */
     .hx-drop{animation:hxdrop .2s cubic-bezier(.16,1,.3,1)}.hx-insp [aria-live],.hx-fade{display:grid;gap:inherit}.hx-fade{animation:hxfade .15s cubic-bezier(.16,1,.3,1)}
@@ -508,7 +512,7 @@ html:has(main.hx){scroll-behavior:auto;scroll-padding:calc(var(--hdr-h) + 8px) 0
 @keyframes hxdr{from{transform:scaleY(0)}}
 @keyframes hxwn{from{color:var(--sc);opacity:.2;transform:scale(.8)}}
 @keyframes hxfl{from{transform:scaleY(.3);opacity:.4}}
-@keyframes sxmore{0%,98%{-webkit-mask-image:linear-gradient(#000 calc(100% - 56px),transparent);mask-image:linear-gradient(#000 calc(100% - 56px),transparent)}100%{-webkit-mask-image:none;mask-image:none}}
+@keyframes sxmore{0%,1%{-webkit-mask-image:linear-gradient(#000,#000 40px,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(#000,#000 40px,#000 calc(100% - 56px),transparent)}3%,97%{-webkit-mask-image:linear-gradient(transparent,#000 40px,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(transparent,#000 40px,#000 calc(100% - 56px),transparent)}99%,100%{-webkit-mask-image:linear-gradient(transparent,#000 40px,#000 calc(100% - 56px),#000);mask-image:linear-gradient(transparent,#000 40px,#000 calc(100% - 56px),#000)}}
 
 /* one page turns into the next: the byte that was pressed becomes the big opcode */
 html.hx-vt .hdr{view-transition-name:hdr}html.hx-vt .hd-dock{view-transition-name:dock}html.hx-vt .hx .hx-opc{view-transition-name:op}

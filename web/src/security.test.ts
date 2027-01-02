@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { align, buildCommand, change, differs, flagsOf, hues, instructions, recorded, say, why, PAIRS, type Compiler, type Recorded } from "./security/bench/compare.ts";
+import { align, buildCommand, change, decompiled, differs, flagsOf, hues, instructions, recorded, remake, say, toDecompile, why, PAIRS, type Compiler, type Recorded } from "./security/bench/compare.ts";
 import { hex, serial, trace } from "./security/bench/cpu.ts";
 import { BYTES, TARGET, runLock } from "./security/bench/hexdata.ts";
 import { withDraft } from "./security/drafts.ts";
@@ -69,6 +69,27 @@ test("a build never asks for what the compiler cannot make", () => {
     assert.deepEqual([x.a, x.o], ["x64", "windows"]);
     assert.equal(flagsOf({ ...x, g: true, x: " /arch:AVX2 " }), "/O1 /GS /arch:AVX2");
     assert.equal(buildCommand(all, change(all, PAIRS.mac.of[1], {}), "lock"), "clang --target=arm64-apple-macos -O1 -fno-stack-protector -c lock.c -o lock.o");
+});
+
+test("what a compiler took away from a build comes back with the next one", () => {
+    const arm = PAIRS.arm.of[1]; // ARM64 on Linux
+    const [ms, before] = remake(all, arm, { c: "msvc" });
+    assert.deepEqual([ms.a, ms.o], ["x64", "windows"]);
+    const [back, none] = remake(all, ms, { c: "gcc" }, before);
+    assert.deepEqual([back.a, back.o, none], ["arm64", "linux", {}]);
+    // a processor chosen meanwhile stays
+    const [chosen, left] = remake(all, ms, { a: "x64" }, before);
+    const [gcc] = remake(all, chosen, { c: "gcc" }, left);
+    assert.deepEqual([gcc.a, gcc.o], ["x64", "linux"]);
+});
+
+test("a build without a decompiled view says what to change, and that gives one", () => {
+    const x = PAIRS.opt.of[0];
+    assert.equal(toDecompile(r, "make", { ...x, x: " -Wall" }), "clear the extra flags");
+    assert.equal(toDecompile(r, "make", { ...x, g: true, x: "-Wall" }), "turn the stack canary off and clear the extra flags");
+    assert.equal(toDecompile(r, "make", { ...x, a: "rv64" }).startsWith("choose x64"), true);
+    assert.equal(toDecompile(r, "make", PAIRS.ms.of[1]), "choose GCC or Clang");
+    for (const program of Object.keys(r.prog)) assert.ok(decompiled(r, program, x), program);
 });
 
 test("lines next to each other never share a colour", () => {

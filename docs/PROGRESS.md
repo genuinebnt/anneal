@@ -16,8 +16,8 @@ the guide.
 
 - Done: content (2,354 challenges in 90 groups and 135 skills, 27 lessons), importer (one command, repeatable) and checks, progress in
   four new tables (in the backup file), all pages (map, path, skills, tracks, challenges with papers and write-ups, lessons), CPU stepper, hex editor, compiler bench with live compiling, search, ⌘K, browser and screenshot tests.
-- Design review by a fresh critic on the real pages, until nothing is left: rounds 1 to 18 came with the section, the later ones
-  in the PR after it. A tick that could not be saved no longer looks saved (`web/src/security/data.tsx`).
+- Design review by a fresh critic on the real pages, until nothing is left: rounds 1 to 29 are merged, the later ones come
+  in PRs after it. A tick that could not be saved no longer looks saved (`web/src/security/data.tsx`).
 - Waiting for the owner: a mockup of a calm home, a one-screen challenge page and a solve moment. Do not build them before a yes.
 - Done 2027-01-02: every task of Root-Me (608, and its practice machines), RingZer0 (452), CryptoHack (324), PortSwigger (279), Flare-On
   (137) and Cryptopals (66) has a place, checked name by name against the sites' own lists. Also all guide content added since the merge:

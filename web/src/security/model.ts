@@ -522,18 +522,30 @@ export function meant(m: Model, q: string): string | undefined {
     return fixed !== simple(q) && find(m, { q: fixed }).length ? fixed : undefined;
 }
 
-/** For a search that finds nothing: its words that do find something, put right where they are misspelt, the rarest first, and the skills and lessons named after one of them. */
-export function instead(m: Model, f: Filters): { words: [string, number][]; skills: Skill[]; lessons: SecLessonRow[] } {
-    // `level 3` is one thing to ask for, and so is `must learn`
-    let rest = ` ${simple(f.q ?? "")} `;
+/** A search in parts: what it asks for in a phrase (`level 3` is one thing to ask for, and so is `must learn`), and all its parts. */
+function askedFor(q: string): [string[], string[]] {
+    let rest = ` ${simple(q)} `;
     const phrases = [...PHRASES.map(([p]) => p), STATES].flatMap((p) => {
         const found = rest.match(p)?.[0];
         if (found) rest = rest.replace(found, " ");
         return found ? [found.trim()] : [];
     });
-    const all = [...new Set([...phrases, ...rest.split(" ").filter((w) => w.length > 1)])];
+    return [phrases, [...new Set([...phrases, ...rest.split(" ").filter((w) => w.length > 1)])]];
+}
+const inName = (name: string, w: string) => has(simple(name), w) || (!!SHORT[w] && simple(name).includes(SHORT[w]!));
+
+/** The skills a search names with every word of it: their own pages have the same subject in order. */
+export function skillsFor(m: Model, q: string): Skill[] {
+    const [phrases, all] = askedFor(q);
+    const words = all.filter((w) => !phrases.includes(w));
+    return words.some((w) => w.length > 2) ? m.skills.filter((k) => k.kind !== "list" && words.every((w) => inName(k.name, w))).slice(0, 2) : [];
+}
+
+/** For a search that finds nothing: its words that do find something, put right where they are misspelt, the rarest first, and the skills and lessons named after one of them. */
+export function instead(m: Model, f: Filters): { words: [string, number][]; skills: Skill[]; lessons: SecLessonRow[] } {
+    const [phrases, all] = askedFor(f.q ?? "");
     const words = all.length < 2 ? [] : all.map((w) => (phrases.includes(w) ? w : (meant(m, w) ?? w))).map((w): [string, number] => [w, find(m, { ...f, q: w }).length]).filter(([, n]) => n).sort((a, b) => a[1] - b[1]).slice(0, 4);
-    const named = (t: string) => all.some((w) => w.length > 2 && !phrases.includes(w) && (has(simple(t), w) || (SHORT[w] && simple(t).includes(SHORT[w]!))));
+    const named = (t: string) => all.some((w) => w.length > 2 && !phrases.includes(w) && inName(t, w));
     return { words, skills: m.skills.filter((k) => k.kind !== "list" && named(k.name)).slice(0, 3), lessons: m.lessons.filter((l) => named(l.title)).slice(0, 2) };
 }
 
