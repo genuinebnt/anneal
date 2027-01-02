@@ -1,0 +1,17 @@
+title = "In order"
+note = "All 53 come from the site's own pages on 2027-01-02. The questions are in Korean, and the lines here say what each group asks. The password of every archive is codeengn. Run the files in a virtual machine."
+
+[[stages]]
+title = "1. Basic"
+text = "Twenty small crackmes, sorted here by what they ask."
+items = ["cen-basic-read-the-answer-in-a-debugger", "cen-basic-packed-programs", "cen-basic-serials-patches-and-a-key-file"]
+
+[[stages]]
+title = "2. Advance and Pro"
+text = "The same kind of program, harder and often asked backwards."
+items = ["cen-advance-find-the-serial", "cen-advance-work-back-from-the-serial", "cen-advance-build-a-key-file", "cen-pro-a-bank-login"]
+
+[[stages]]
+title = "3. Malware, crypto and mobile"
+text = "Short question sets."
+items = ["cen-malware-eight-questions", "cen-crypto-two-old-ciphers", "cen-mobile-four-keys"]

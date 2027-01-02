@@ -23,6 +23,11 @@ the guide.
   webhacking.kr (82) are complete by name. Hack The Box (449 named), Microcorruption, Hacker101 and 247CTF are as far as public lists go.
   The guide's forensics section came in with the same import: a 14th topic (colour `--tp13`) and nine lessons. Now 3,070 challenges in
   135 groups and 145 skills, 49 lessons.
+- Done 2027-01-02, third batch: MysteryTwister (382) and pwnable.xyz (51) are complete by name, websec.fr (31), SuNiNaTaS (32) and Rankk
+  (354) by number. WeChall's own 191 challenges are complete by name from its list of that day, which the owner saved as a PDF; 67 of them
+  have no known topic and say so. CodeEngn (53) and CodeShell.kr (52) are complete, crackmy.app has five steps (4,160 user-made crackmes,
+  2,978 of them copied from crackmes.de). HackThisSite and Mr.Radio are partial: like WeChall they ask AI tools to stay out. Now 3,155
+  challenges in 140 groups.
 - In flight: design review rounds by a fresh critic on the real pages, until nothing is left.
 - Next, one PR each: what SECURITY.md lists under "Next, agreed with the owner", starting with the loader for our own challenges.
 - Not tried: live compiling against the real Compiler Explorer (the tests use a stand-in), Safari, a real phone.

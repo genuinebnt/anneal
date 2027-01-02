@@ -1,0 +1,98 @@
+id = "lib-pwnxyz"
+kind = "library"
+name = "pwnable.xyz, every challenge"
+summary = "Small Linux programs, each with one clear idea. A good bridge between first overflows and pwnable.tw."
+
+[[steps]]
+id = "pxy-the-first-eight-50-points"
+title = "pwnable.xyz: The first eight, 50 points"
+new = "Use bad arithmetic, wrong indexes and a careless note program."
+topic = 6
+subtopic = "Bad indexes and integers"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.xyz/challenges/"]]
+tasks = ["Do all 8, in this order: Welcome, sub, add, misalignment, GrownUp, note, xor, two targets."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["pwn-stack"]
+
+[[steps]]
+id = "pxy-logic-and-arithmetic"
+title = "pwnable.xyz: Logic and arithmetic"
+new = "Get more from a program by lying about sizes, scores and keys."
+topic = 6
+subtopic = "Logic bugs and races in programs"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.xyz/challenges/"]]
+tasks = ["Do all 19, in this order: TLSv00, Jmp table, l33t-ness, Game, SUS, J-U-M-P, strcat, iape, PvP, message, bookmark, catalog, Punch it, password, badayum, rwsr, fspoo, door, words."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["pwn-index"]
+
+[[steps]]
+id = "pxy-shellcode"
+title = "pwnable.xyz: Shellcode"
+new = "Write code that survives a check or an encoder."
+topic = 6
+subtopic = "Shellcode"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.xyz/challenges/"]]
+tasks = ["Do all 2, in this order: executioner, executioner v2."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pxy-the-heap"
+title = "pwnable.xyz: The heap"
+new = "Start with a first use after free and go up the note series."
+topic = 6
+subtopic = "Heap basics"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.xyz/challenges/"]]
+tasks = ["Do all 18, in this order: Free Spirit, UAF, fclose, attack, note v2, note v3, note v4, note v5, notebook, child, Car shop, world, knum, PvE, fishing, Hero Factory, Dirty Turtle, nin."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["pwn-heapadv"]
+
+[[steps]]
+id = "pxy-virtual-machines"
+title = "pwnable.xyz: Virtual machines"
+new = "Escape an emulator, then climb from its user mode to its kernel to the host."
+topic = 6
+subtopic = "Sandboxes and escapes"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.xyz/challenges/"]]
+tasks = ["Do all 4, in this order: BabyVM, AdultVM, AdultVM 2, AdultVM 3."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["pwn-engine"]

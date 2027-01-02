@@ -153,7 +153,9 @@ export const PriorityTag = ({ p }: { p: SecPriority }) => <span className={`hx-p
 export function StepRow({ m, s, where, text, marks, hit, bare = false, onTick }: { m: Model; s: Step; where?: boolean; text?: string; marks?: readonly RegExp[]; hit?: boolean; bare?: boolean; onTick?: () => void }) {
     const solved = m.solved.has(s.id);
     const notes = [...(s.own ? [solved ? "Stand-in done" : "Stand-in for now"] : []), ...notesOf(m, s)];
-    const about = text ?? (s.estimated && where ? `${s.subtopic} task` : s.new);
+    // a rough step only says its skill, unless the search was answered by its own sentence
+    const answers = marks?.some((re) => s.title.search(re) < 0 && s.new.search(re) >= 0);
+    const about = text ?? (s.estimated && where && !answers ? `${s.subtopic} task` : s.new);
     const why = marks?.length ? because(m, s, marks, `${s.title} ${about} ${home(s)} ${platformOf(s)} ${PRIORITY[s.priority]}`) : [];
     // only a name: on a phone its priority then stands beside it
     const slim = bare && text === "" && !notes.length;

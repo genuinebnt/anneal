@@ -1,0 +1,186 @@
+id = "lib-codeengn"
+kind = "library"
+name = "CodeEngn, every challenge"
+summary = "A short Korean ladder of classic Windows crackmes, from a first packer to keygens run backwards. No account needed."
+
+[[steps]]
+id = "cen-basic-read-the-answer-in-a-debugger"
+title = "CodeEngn: Basic: read the answer in a debugger"
+new = "Find a return value, a compare call, a check for debuggers, a timer and a few plain keys."
+topic = 2
+subtopic = "Direct checks"
+difficulty = 1
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "win32"
+format = "PE"
+kind = "Crackme"
+links = [["Open", "https://codeengn.com/challenge/rce_basic"]]
+tasks = ["Do all 7, in this order: Basic L01, Basic L02, Basic L03, Basic L04, Basic L07, Basic L13, Basic L19."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["tool-debug", "antidebug", "lang-vb"]
+
+[[steps]]
+id = "cen-basic-packed-programs"
+title = "CodeEngn: Basic: packed programs"
+new = "Unpack by hand, note the original entry point and recover stolen bytes."
+topic = 4
+subtopic = "Unpacking"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "win32"
+format = "PE"
+kind = "Crackme"
+links = [["Open", "https://codeengn.com/challenge/rce_basic"]]
+tasks = ["Do all 6, in this order: Basic L05, Basic L06, Basic L08, Basic L10, Basic L09, Basic L11."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["pack-id"]
+
+[[steps]]
+id = "cen-basic-serials-patches-and-a-key-file"
+title = "CodeEngn: Basic: serials, patches and a key file"
+new = "Work out the serial for a given name, patch a message and build a key file."
+topic = 2
+subtopic = "Keygens"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "win32"
+format = "PE"
+kind = "Crackme"
+links = [["Open", "https://codeengn.com/challenge/rce_basic"]]
+tasks = ["Do all 7, in this order: Basic L12, Basic L14, Basic L15, Basic L16, Basic L18, Basic L20, Basic L17."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["cm-transform"]
+
+[[steps]]
+id = "cen-advance-find-the-serial"
+title = "CodeEngn: Advance: find the serial"
+new = "Work forward from a name to its serial, or find one password."
+topic = 2
+subtopic = "Keygens"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "win32"
+format = "PE"
+kind = "Crackme"
+links = [["Open", "https://codeengn.com/challenge/rce_advance"]]
+tasks = ["Do all 8, in this order: Advance L01, Advance L02, Advance L03, Advance L04, Advance L05, Advance L06, Advance L09, Advance L15."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["cm-transform"]
+
+[[steps]]
+id = "cen-advance-work-back-from-the-serial"
+title = "CodeEngn: Advance: work back from the serial"
+new = "Invert the check to get the name, and search for what cannot be inverted."
+topic = 2
+subtopic = "Keygens"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win32"
+format = "PE"
+kind = "Crackme"
+links = [["Open", "https://codeengn.com/challenge/rce_advance"]]
+tasks = ["Do all 8, in this order: Advance L07, Advance L08, Advance L10, Advance L11, Advance L12, Advance L13, Advance L14, Advance L17."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["cm-equations", "tool-solve"]
+
+[[steps]]
+id = "cen-advance-build-a-key-file"
+title = "CodeEngn: Advance: build a key file"
+new = "Make the file that registers the program."
+topic = 2
+subtopic = "Keygens"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win32"
+format = "PE"
+kind = "Crackme"
+links = [["Open", "https://codeengn.com/challenge/rce_advance"]]
+tasks = ["Do all 2, in this order: Advance L16, Advance L18."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "cen-pro-a-bank-login"
+title = "CodeEngn: Pro: a bank login"
+new = "Analyse a pretend bank check and name each algorithm it uses, in order."
+topic = 2
+subtopic = "Crypto inside programs"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win32"
+format = "PE"
+kind = "Crackme"
+links = [["Open", "https://codeengn.com/challenge/rce_pro"]]
+tasks = ["Do this one: Pro L01."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "cen-malware-eight-questions"
+title = "CodeEngn: Malware: eight questions"
+new = "Say what a piece of malware source or a flow graph does, then find a mutex, a delay and a dropper."
+topic = 8
+subtopic = "Triage, method and reports"
+difficulty = 2
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "Crackme"
+links = [["Open", "https://codeengn.com/challenge/rce_malware"]]
+tasks = ["Do all 8, in this order: Malware L01, Malware L02, Malware L03, Malware L04, Malware L05, Malware L06, Malware L07, Malware L08."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "cen-crypto-two-old-ciphers"
+title = "CodeEngn: Crypto: two old ciphers"
+new = "Undo a short substitution, then one with a damaged table."
+topic = 5
+subtopic = "Encodings, XOR and old ciphers"
+difficulty = 1
+estimated = true
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "Crackme"
+links = [["Open", "https://codeengn.com/challenge/rce_crypto"]]
+tasks = ["Do all 2, in this order: Crypto L01, Crypto L02."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "cen-mobile-four-keys"
+title = "CodeEngn: Mobile: four keys"
+new = "Find the key inside four small phone apps."
+topic = 3
+subtopic = "Android and Java apps"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "Crackme"
+links = [["Open", "https://codeengn.com/challenge/rce_mobile"]]
+tasks = ["Do all 4, in this order: Mobile L01, Mobile L02, Mobile L03, Mobile L04."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."

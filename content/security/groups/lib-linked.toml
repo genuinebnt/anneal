@@ -1,0 +1,582 @@
+id = "lib-linked"
+kind = "library"
+name = "Smaller challenge sites"
+summary = "Older and smaller sites, most of which also count towards a WeChall score. Extra practice, not a place to start."
+
+[[steps]]
+id = "lnk-websec-fr-baby-steps-and-easy"
+title = "websec.fr: baby steps and easy"
+new = "Read short PHP and find the one wrong assumption, in 15 levels."
+topic = 12
+subtopic = "Injection into code and templates"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://websec.fr/"]]
+tasks = ["Do all 15, in this order: level01, level04, level17, level25, level28, level02, level08, level11, level10, level20, level19, level24, level15, level22, level13."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["web-sql", "web-deser"]
+
+[[steps]]
+id = "lnk-websec-fr-medium-and-hard"
+title = "websec.fr: medium and hard"
+new = "Get past blocklists, sandboxes and a guarded eval."
+topic = 12
+subtopic = "Injection into code and templates"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Stretch"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://websec.fr/"]]
+tasks = ["Do all 12, in this order: level03, level09, level12, level05, level18, level21, level30, level31, level33, level07, level14, level23."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["web-sql", "web-deser"]
+
+[[steps]]
+id = "lnk-websec-fr-bonus"
+title = "websec.fr: bonus"
+new = "Try four extra levels worth no points."
+topic = 12
+subtopic = "Chained web bugs"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://websec.fr/"]]
+tasks = ["Do all 4, in this order: level06, level16, level26, level27."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "lnk-suninatas-web"
+title = "SuNiNaTaS: web"
+new = "Change what the browser sends, then inject into a database."
+topic = 12
+subtopic = "How sites work"
+difficulty = 2
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Easy"
+platform = "web"
+kind = "CTF"
+links = [["Open", "http://suninatas.com/challenges"]]
+tasks = ["Do all 10, in this order: Level 1, Level 2, Level 3, Level 4, Level 5, Level 6, Level 7, Level 8, Level 22, Level 23."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["web-sql"]
+
+[[steps]]
+id = "lnk-suninatas-reversing"
+title = "SuNiNaTaS: reversing"
+new = "Find the key in three small Windows programs."
+topic = 2
+subtopic = "Direct checks"
+difficulty = 2
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Easy"
+platform = "win32"
+format = "PE"
+kind = "CTF"
+links = [["Open", "http://suninatas.com/challenges"]]
+tasks = ["Do all 3, in this order: Level 9, Level 10, Level 11."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "lnk-suninatas-system"
+title = "SuNiNaTaS: system"
+new = "Read captures and logs, then attack small programs."
+topic = 11
+subtopic = "One of a kind"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open", "http://suninatas.com/challenges"]]
+tasks = ["Do all 5, in this order: Level 16, Level 20, Level 24, Level 25, Level 27."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["net-read"]
+
+[[steps]]
+id = "lnk-suninatas-puzzles"
+title = "SuNiNaTaS: puzzles"
+new = "Solve three one-off riddles."
+topic = 11
+subtopic = "One of a kind"
+difficulty = 2
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open", "http://suninatas.com/challenges"]]
+tasks = ["Do all 3, in this order: Level 12, Level 13, Level 17."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "lnk-suninatas-forensics-and-the-rest"
+title = "SuNiNaTaS: forensics and the rest"
+new = "Crack password files, read file details and undo encodings."
+topic = 13
+subtopic = "Files, metadata and carving"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open", "http://suninatas.com/challenges"]]
+tasks = ["Do all 11, in this order: Level 14, Level 15, Level 18, Level 19, Level 21, Level 26, Level 28, Level 29, Level 30, Level 31, Level 32."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["for-disk"]
+
+[[steps]]
+id = "lnk-hackthissite-basic-1-to-11"
+title = "HackThisSite: Basic 1 to 11"
+new = "Read page source, change a form, inject a command and misuse server-side includes."
+topic = 12
+subtopic = "How sites work"
+difficulty = 1
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Easy"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://www.hackthissite.org/missions/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+also = ["web-path"]
+
+[[steps]]
+id = "lnk-hackthissite-realistic-1-to-16"
+title = "HackThisSite: Realistic 1 to 16"
+new = "Break a whole fake site that comes with a story."
+topic = 12
+subtopic = "Chained web bugs"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Steady"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://www.hackthissite.org/missions/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "lnk-hackthissite-application"
+title = "HackThisSite: Application"
+new = "Find the key a small program checks for."
+topic = 2
+subtopic = "Direct checks"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://www.hackthissite.org/missions/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+gap = "The site asks AI tools to stay out, so these missions are not counted or named."
+
+[[steps]]
+id = "lnk-hackthissite-programming"
+title = "HackThisSite: Programming"
+new = "Write a script that answers inside a time limit."
+topic = 11
+subtopic = "Programming puzzles"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://www.hackthissite.org/missions/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+gap = "The site asks AI tools to stay out, so these missions are not counted or named."
+
+[[steps]]
+id = "lnk-hackthissite-javascript-and-extended-basic"
+title = "HackThisSite: JavaScript and Extended Basic"
+new = "Read scripts and short server code for the mistake."
+topic = 12
+subtopic = "How sites work"
+difficulty = 2
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Easy"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://www.hackthissite.org/missions/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+gap = "The site asks AI tools to stay out, so these missions are not counted or named."
+also = ["web-rce"]
+
+[[steps]]
+id = "lnk-hackthissite-steganography-1-to-17-and-forensic"
+title = "HackThisSite: Steganography 1 to 17 and Forensic"
+new = "Pull messages out of pictures and files."
+topic = 13
+subtopic = "Hidden data"
+difficulty = 2
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://www.hackthissite.org/missions/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+gap = "The site asks AI tools to stay out, so the forensic missions are not counted."
+also = ["misc-forensics"]
+
+[[steps]]
+id = "lnk-rankk-levels-1-to-4"
+title = "Rankk: levels 1 to 4"
+new = "Climb through numbered puzzles, 288 in these four levels."
+topic = 11
+subtopic = "One of a kind"
+difficulty = 2
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://www.rankk.org/"]]
+tasks = ["Do all 4, in this order: Level 1: 1 to 60, Level 2: 1 to 83, Level 3: 1 to 81, Level 4: 1 to 64."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["misc-program"]
+
+[[steps]]
+id = "lnk-rankk-levels-5-to-9"
+title = "Rankk: levels 5 to 9"
+new = "Try the 66 that are left, where only a few players remain."
+topic = 11
+subtopic = "One of a kind"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://www.rankk.org/"]]
+tasks = ["Do all 5, in this order: Level 5: 1 to 36, Level 6: 1 to 16, Level 7: 1 to 10, Level 8: 1 to 3, Level 9: 1."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "lnk-try-to-decrypt"
+title = "try to decrypt"
+new = "Break 23 short secret texts, sorted from easy to too much."
+topic = 5
+subtopic = "Encodings, XOR and old ciphers"
+difficulty = 2
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://www.trytodecrypt.com/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "lnk-hacker-org-challenge"
+title = "Hacker.org challenge"
+new = "Solve coding and crypto puzzles on one of the oldest puzzle sites."
+topic = 11
+subtopic = "Programming puzzles"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://www.hacker.org/challenge/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+gap = "WeChall counts 292 here, but the site refused to show its list."
+
+[[steps]]
+id = "lnk-ma-s-reversing"
+title = "Ma's Reversing"
+new = "Follow 28 riddles from page to page, in the style of the first reversing sites."
+topic = 11
+subtopic = "One of a kind"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open", "http://3564020356.org/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "lnk-hackmyvm"
+title = "HackMyVM"
+new = "Get from a login page to root on small virtual machines, easy ones first."
+topic = 10
+subtopic = "Linux privilege escalation"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+kind = "CTF"
+links = [["Open", "https://hackmyvm.eu/machines/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+gap = "WeChall counts 473 machines and tasks, but the list needs a free account."
+also = ["net-shell"]
+
+[[steps]]
+id = "lnk-codeshell-web-easy-to-hard"
+title = "CodeShell: web, easy to hard"
+new = "Find the flaw in eight small web apps. The names hint at templates, a print queue and hidden pages."
+topic = 12
+subtopic = "Chained web bugs"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://codeshell.kr/challenges/"]]
+tasks = ["Do all 8, in this order: Velvet Gate, Directory Whisper, Mosaic Relay, The Unlisted Exhibit, Golden Seam, Print Queue, Template Residue, Signal Attack."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["web-rce"]
+
+[[steps]]
+id = "lnk-codeshell-web-nightmare-and-up"
+title = "CodeShell: web, nightmare and up"
+new = "Take on eleven web tasks that only a handful of players have finished."
+topic = 12
+subtopic = "Chained web bugs"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://codeshell.kr/challenges/"]]
+tasks = ["Do all 11, in this order: Night Archive, External Footnote, Glass Index, DEVIL Velvet Gate, Dead Letter Shell, Margin Directive, Final Relay, Paper Trail, Quiet Queue, Sibling Signal, DEAD FREQUENCY."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "lnk-codeshell-reversing-easy-to-hard"
+title = "CodeShell: reversing, easy to hard"
+new = "Get the key out of four small programs, before the site turns steep."
+topic = 2
+subtopic = "Transformed input"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://codeshell.kr/challenges/"]]
+tasks = ["Do all 4, in this order: Opcode Picnic, Switchyard, NIGHT SHIFT, Glass Register."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "lnk-codeshell-reversing-nightmare-and-up"
+title = "CodeShell: reversing, nightmare and up"
+new = "Work through eight hard ones, with a virtual machine and a rhythm game among them."
+topic = 4
+subtopic = "Hard virtual machines"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://codeshell.kr/challenges/"]]
+tasks = ["Do all 8, in this order: Threaded Echo, Dead Branches, Blackbox VM, Involution, Fractured Loom, AFTERIMAGE, Cypher Racing, Rose Sonic."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["obfuscation", "cm-boss"]
+
+[[steps]]
+id = "lnk-codeshell-crypto"
+title = "CodeShell: crypto"
+new = "Break seven schemes, RSA among them, from hard to infinity."
+topic = 5
+subtopic = "RSA"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://codeshell.kr/challenges/"]]
+tasks = ["Do all 7, in this order: BROKEN RESIDUE, Rsa Horizon, Etched Entropy, Errata, LEAKING SILENCE, PALIMPSEST, Ten Gates."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["cr-classic"]
+
+[[steps]]
+id = "lnk-codeshell-steganography"
+title = "CodeShell: steganography"
+new = "Find what nine files hide. Only the first one is easy."
+topic = 13
+subtopic = "Hidden data"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://codeshell.kr/challenges/"]]
+tasks = ["Do all 9, in this order: Time 3, Residual, Sixteen Plates, Crossfeed, Reversal, Fried Egg, Nameless, CINDER, The Hundred Blades."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "lnk-codeshell-the-rest"
+title = "CodeShell: the rest"
+new = "Try four odd tasks and one exploit. Nobody had solved Last Light when this list was made."
+topic = 11
+subtopic = "One of a kind"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://codeshell.kr/challenges/"]]
+tasks = ["Do all 5, in this order: IGNITION, Mosaic, Check-in, Relay Vault, Last Light."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["pwn-boss"]
+
+[[steps]]
+id = "lnk-mr-radio"
+title = "Mr.Radio"
+new = "Work with radio signals between the ground and a satellite. WeChall counts 27 tasks."
+topic = 7
+subtopic = "Captures, buses and radio"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://mrradio.kr/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+gap = "The site asks AI tools to stay out, so its tasks are not named here."
+
+[[steps]]
+id = "lnk-crackmy-app-two-first-passwords"
+title = "crackmy.app: two first passwords"
+new = "Find a password in a tiny assembly program, then a key hidden with XOR."
+topic = 2
+subtopic = "Direct checks"
+difficulty = 1
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Easy"
+platform = "win64"
+format = "PE"
+kind = "Crackme"
+links = [["Open", "https://crackmy.app/crackmes"]]
+tasks = ["Do all 2, in this order: Terry Davis, Easy_xor_key_new."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["cm-transform"]
+
+[[steps]]
+id = "lnk-crackmy-app-mitm-me"
+title = "crackmy.app: MITM ME"
+new = "Change the traffic between a Rust program and its server, without patching either."
+topic = 10
+subtopic = "Clients and unknown protocols"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "win64"
+format = "PE"
+kind = "Crackme"
+links = [["Open", "https://crackmy.app/crackmes"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+also = ["lang-rust"]
+
+[[steps]]
+id = "lnk-crackmy-app-nebula-license-gate"
+title = "crackmy.app: Nebula License Gate"
+new = "Get a key out of a check that a compiler has scrambled in layers."
+topic = 4
+subtopic = "Scrambled code and flattening"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win64"
+format = "PE"
+kind = "Crackme"
+links = [["Open", "https://crackmy.app/crackmes"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+also = ["cm-keygen"]
+
+[[steps]]
+id = "lnk-crackmy-app-shadow-crack-1-0-7"
+title = "crackmy.app: Shadow Crack 1.0.7"
+new = "Get through five layers of packing and a custom machine with 150 instructions."
+topic = 4
+subtopic = "Hard virtual machines"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "win64"
+format = "PE"
+kind = "Crackme"
+links = [["Open", "https://crackmy.app/crackmes"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+also = ["unpack", "antidebug"]
+
+[[steps]]
+id = "lnk-crackmy-app-the-rest-as-a-pool"
+title = "crackmy.app: the rest, as a pool"
+new = "Pick one new crackme a week at your own level, and skip what you did from crackmes.de."
+topic = 2
+subtopic = "Keygens"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "win64"
+format = "PE"
+kind = "Crackme"
+links = [["Open", "https://crackmy.app/crackmes"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+gap = "The list page checks for bots, so single crackmes were not sorted."

@@ -85,4 +85,4 @@ platform = "any"
 kind = "CTF"
 links = [["Open", "https://247ctf.com/dashboard"]]
 done_when = "Solved without a writeup, and you can say what it taught you."
-gap = "The site could not be read, so most of its tasks are not named here."
+gap = "The site could not be read, so 59 of its 72 tasks are not named here."

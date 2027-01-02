@@ -1,0 +1,27 @@
+title = "In order"
+note = "WeChall adds up your score from many sites, most of them in this guide. These are all 191 challenges on its own list as of 2 January 2027. The site asks AI tools to stay out, so topics come from players' write-ups and the titles, and steps say so where a topic is unknown. Each list goes from low to high score on the site."
+
+[[stages]]
+title = "1. Web"
+text = "Each one shows you a piece of a small site, often with its PHP source."
+items = ["wch-first-pages", "wch-reading-php", "wch-databases", "wch-logins-output-and-races"]
+
+[[stages]]
+title = "2. Codes and hidden data"
+text = "Gentle training first."
+items = ["wch-training-codes-and-old-ciphers", "wch-ciphers-and-hashes", "wch-pictures-sound-and-attachments"]
+
+[[stages]]
+title = "3. Programming and logic"
+text = "A script does most of these for you."
+items = ["wch-scripts-against-the-clock", "wch-the-four-c-traps"]
+
+[[stages]]
+title = "4. Warchall and programs"
+text = "You get a shell account on a real Linux box."
+items = ["wch-first-steps-in-the-shell", "wch-attacks-on-the-box", "wch-a-first-crackme"]
+
+[[stages]]
+title = "5. Games and the rest"
+text = "Puzzles that fit nowhere else."
+items = ["wch-shadowlamb-four-chapters", "wch-research-and-chat-puzzles", "wch-the-challenges-not-named-here", "wch-the-rest-easier", "wch-the-rest-harder"]
