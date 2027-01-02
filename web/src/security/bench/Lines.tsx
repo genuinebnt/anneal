@@ -120,7 +120,9 @@ export function Lines({ name, label, rows, hue, follow, marks = false, onPin, on
         first.current = false;
     }, [rows, name]);
     useEffect(() => {
-        if (!pinned) setCursor(null);
+        // a line chosen elsewhere: what was pressed here belongs to the one before
+        if (!pinned || from !== name) setCursor(null);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [pinned]);
     useEffect(() => {
         if (cursor) document.getElementById(cursor)?.scrollIntoView({ block: "nearest" });

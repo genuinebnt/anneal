@@ -635,7 +635,8 @@ function Answer({ line, builds, lists, aligned, hue }: { line: number; builds: r
     );
 }
 
-const reason = (e: Error | null) => (e instanceof ApiError ? e.message : "Compiler Explorer could not be reached. Try again in a moment.");
+/** An answer without a sentence of ours comes from something in between, and says nothing that helps. */
+const reason = (e: Error | null) => (e instanceof ApiError && e.status === 429 ? "That was a lot of builds at once. Wait a minute, then try again." : e instanceof ApiError && e.code !== "unknown" ? e.message : "Compiler Explorer could not be reached. Try again in a moment.");
 
 /** Where a letter of a text stands in the window. */
 function spot(of: HTMLElement, at: number): DOMRect {
@@ -686,7 +687,7 @@ function Ask({ q, x, data, code, central, said, goTo, compile, mine }: { q: Retu
     const failed = q.isError && !q.isFetching;
     return (
         <div className="cno" role="status">
-            <p><b>{k.name}</b><code>{flags}</code></p>
+            <p><b>{k.name}</b><code>{whole(flags)}</code></p>
             {failed && !central && <p className="cer">{reason(q.error)}</p>}
             {central && q.isFetching ? <p>Compiling…</p> : central ? (
                 <p>{mine ? "Your own code" : "This build"} is not recorded here. Press {central} over the code to see what it becomes.</p>

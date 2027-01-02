@@ -43,7 +43,7 @@ fn row(s: &Step) -> Value {
         "id": s.id, "title": s.title, "new": s.new, "topic": s.topic, "subtopic": s.subtopic, "difficulty": s.difficulty,
         "estimated": s.estimated, "priority": s.priority, "relevance": s.relevance, "platform": s.platform, "format": s.format,
         "kind": s.kind, "own": s.own, "lessons": s.lessons, "language": s.language,
-        "repeats": s.repeats, "needs": s.needs,
+        "repeats": s.repeats, "needs": s.needs, "server": s.server,
     })
 }
 

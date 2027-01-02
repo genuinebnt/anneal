@@ -79,7 +79,8 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
 - Nothing that was just pressed may move: what appears after solving comes after the button, and the write-ups stay shut.
 - "What is next" in a topic (`nextAbout`) is the first unsolved must-learn on the path, then practice, then optional; the map's panel, its
   address and "A change of topic" all use it. "Pick one for me" draws from what can be started now (`within`), unless a difficulty is set,
-  and never offers a challenge whose "Solve first" is still open (`free`).
+  never offers a challenge whose "Solve first" is still open (`free`), and without filters leaves out repeats, the optional and what needs
+  a contest's server (`worth`).
 - A page for reading has two widths: everything that is read (`--read`), and the benches, which take the whole column.
 - A track counts the same on the map as on its own page: with the steps it borrows.
 - The C of the compiler bench stands beside two builds only when its longest line fits there; otherwise it goes above them. Three builds
@@ -122,7 +123,11 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
   and its card names the easiest must-learn that is left. Tracks and routes keep the order the guide gives them.
 - A skill's page is one sequence: how far it is, what to learn first, what to read, the exercises; the one to open has a card when it is not the first row.
 - The way back from a challenge names it (`?step=`), and the list lands on its row (`landOn`).
+- What can't be saved goes back to what the server has (`change` in `data.tsx`), without asking it: there may be no connection.
 - A message that something was not saved names it, and goes once it is saved.
+- Solving changes the big byte's fill, never its size. What floats over the map stands beside the block it is about, not on it.
+- An answer without a sentence of ours (a proxy's 502) is put in words, never shown.
+- In the search bar, levels, lists and skills with the words in their name come before challenges and are never cut off.
 - What was compiled live is kept on the device (`anneal.security.built`, the last six) and shown as compiled earlier.
 
 ## Tests

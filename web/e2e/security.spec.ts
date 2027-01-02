@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import type { SecOverview } from "../src/api";
-import { find, free, guideOf, levels, meant, nextAbout, nextIn, nextUp, ofKind, within } from "../src/security/model.ts";
+import { find, free, guideOf, levels, meant, nextAbout, nextIn, nextUp, ofKind, within, worth } from "../src/security/model.ts";
 
 // The Security section (docs/SECURITY.md). Progress made here is undone at the end of each test.
 const guide = async (page: Page) => (await (await page.request.get("/api/security")).json()) as SecOverview;
@@ -1321,4 +1321,97 @@ test("what was compiled is still there after a reload, and every build says when
     await expect(bench.getByText(/Compiled earlier with/)).toHaveCount(2);
     await expect(bench.locator("#p0 .cl").first()).toBeVisible();
     expect(sent).toBe(before);
+});
+
+test("without a connection nothing looks solved, read or ticked that is not", async ({ page, context }) => {
+    await clear(page, "t-gdb");
+    await page.goto("/security/c/t-gdb");
+    const solve = page.getByRole("button", { name: "Mark solved" });
+    const task = page.getByRole("button", { name: "Task 1 done" });
+    await expect(solve).toBeVisible();
+    await context.setOffline(true);
+    await solve.click();
+    await expect(page.getByText("GDB: watch it run was not saved")).toBeVisible();
+    await expect(page.getByText("It is back to how it was. Try again in a moment.")).toBeVisible();
+    await expect(solve).toBeVisible();
+    await expect(page.locator(".hx-opc.done")).toHaveCount(0);
+    await task.click();
+    await expect(page.getByText("Task 1 was not saved")).toBeVisible();
+    await expect(task).toHaveAttribute("aria-pressed", "false");
+    await page.getByRole("link", { name: "Map", exact: true }).click();
+    await expect(page.locator('[data-b="t-gdb"]')).not.toHaveClass(/done/);
+    await context.setOffline(false);
+});
+
+test("the big byte keeps its size when the challenge is solved", async ({ page }) => {
+    for (const width of [390, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await clear(page, "t-gdb");
+        await page.goto("/security/c/t-gdb");
+        const size = () => page.evaluate(() => [document.querySelector(".hx-opc")!, document.querySelector("h1")!].map((e) => [(e as HTMLElement).offsetLeft, (e as HTMLElement).offsetWidth, (e as HTMLElement).offsetHeight]));
+        await expect(page.getByRole("button", { name: "Mark solved" })).toBeVisible();
+        const before = await size();
+        await page.getByRole("button", { name: "Mark solved" }).click();
+        await expect(page.locator(".hx-opc.done")).toBeVisible();
+        expect(await size()).toEqual(before);
+    }
+    await clear(page, "t-gdb");
+});
+
+test("the search bar puts a skill with the words in its name before the challenges", async ({ page }) => {
+    await page.goto("/security");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    for (const q of ["heap", "virtual machines"]) {
+        await page.keyboard.press("ControlOrMeta+k");
+        await page.locator(".pk-in input").fill(q);
+        await expect(page.locator(".pk-opt").first()).toContainText("skill");
+        await page.keyboard.press("Escape");
+        await expect(page.locator(".pk-in")).toHaveCount(0);
+    }
+});
+
+test("an answer that is not ours is put in words", async ({ page }) => {
+    await page.route("**/api/security/compile", (r) => r.fulfill({ status: 502, contentType: "text/html", body: "<h1>Bad gateway</h1>" }));
+    await page.goto("/security/lessons/asm");
+    const bench = page.locator(".hx-bench.cmp");
+    await bench.getByRole("button", { name: "Edit", exact: true }).click();
+    await bench.locator("textarea").fill("int a;");
+    await bench.locator("textarea").press("ControlOrMeta+Enter");
+    await expect(bench.getByText("Compiler Explorer could not be reached. Try again in a moment.").first()).toBeVisible();
+    await expect(bench).not.toContainText(/502|Bad gateway/);
+});
+
+test("only one line is marked at a time in the bench", async ({ page }) => {
+    await page.goto("/security/lessons/asm");
+    const bench = page.locator(".hx-bench.cmp");
+    await bench.locator("#p0 .cl.u").first().click();
+    await expect(bench.locator("#p0 .cl.cur")).toHaveCount(1);
+    await bench.locator(".csrc .cl.u").last().click();
+    await expect(bench.locator("#p0 .cl.cur")).toHaveCount(0);
+});
+
+test("the map says how much of it is solved, and its squares show which one is pointed at", async ({ page }) => {
+    await page.goto("/security");
+    await expect(page.locator(".hx-seg", { has: page.getByRole("heading", { name: "The path" }) })).toContainText(/eight levels, \d+ of \d+ solved/);
+    await expect(page.locator(".hx-seg", { hasText: "Libraries and contests" })).toContainText(/\d+ of [\d,]+ solved/);
+    const strip = page.locator("canvas[data-strip]").nth(2);
+    await strip.scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.scrollBy(0, 200));
+    const r = (await strip.boundingBox())!;
+    await page.mouse.move(r.x + 100, r.y + r.height / 2);
+    const tip = (await page.locator(".hx-tip.on").boundingBox())!;
+    const now = (await strip.boundingBox())!;
+    expect(tip.y + tip.height <= now.y + 1 || tip.y >= now.y + now.height).toBe(true);
+    await expect(page.locator(".hx-tipb")).toBeVisible();
+});
+
+test("a pick without filters leaves out repeats, contest servers and the optional", async ({ page }) => {
+    const all = (await guide(page)).groups.flatMap((g) => g.steps);
+    expect(all.some((s) => s.server)).toBe(true);
+    const l = worth(all);
+    expect(l.length).toBeGreaterThan(500);
+    expect(l.filter((s) => s.repeats || s.server || s.priority === "optional")).toEqual([]);
+    // when only such tasks are left, they can still be picked
+    const servers = all.filter((s) => s.server);
+    expect(worth(servers)).toEqual(servers);
 });

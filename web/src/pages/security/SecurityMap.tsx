@@ -23,6 +23,8 @@ interface Tip {
     x: number;
     y: number;
     s: Step;
+    /** The square that is pointed at, when it is too small to show it by itself, and where the block it is in ends. */
+    at?: { x: number; y: number; size: number; end: number };
 }
 
 export function SecurityMap() {
@@ -165,6 +167,11 @@ function Dump({ m }: { m: Model }) {
     const level = path.map((g) => row(g, g.steps));
     const track = tracks.map((t) => row(t.g, t.steps));
     const has = (l: { steps: Step[] }[]) => l.some((g) => g.steps.some(shown));
+    /** How much of a part is lit, of what the chosen topic leaves. */
+    const solvedOf = (l: { steps: Step[] }[]) => {
+        const all = l.flatMap((g) => g.steps.filter(shown));
+        return `${count(done(m, all))} of ${count(all.length)} solved`;
+    };
     const more = strips.reduce((n, l, i) => n + (topic === undefined || topic === i ? l.length : 0), 0);
     return (
         <TrailContext value={{ to: topic === undefined ? "/security" : `/security?topic=${topic}`, label: "the map", within: " on the map", ids: order.map((x) => x.id) }}>
@@ -189,14 +196,14 @@ function Dump({ m }: { m: Model }) {
                                 <button type="button" aria-pressed={names} onClick={() => show(true)}>Names</button>
                             </div>
                         </div>
-                        {has(path) && <div className="hx-seg"><h2>The path</h2><small>eight levels, in order</small></div>}
+                        {has(path) && <div className="hx-seg"><h2>The path</h2><small>{topic === undefined && "eight levels, "}{solvedOf(path)}</small></div>}
                         {!names && has(path) && (
                             <div className="hx-ln hx-cols" aria-hidden="true"><i>offset</i><div>{[..."0123456789ABCDEF"].map((c) => <span key={c}>{c}</span>)}</div><span /></div>
                         )}
                         {level}
                         {has(tracks) && <div className="hx-seg"><h2>Tracks</h2><small>beside the path, one subject each</small></div>}
                         {track}
-                        {more > 0 && <div className="hx-seg"><h2>Libraries and contests</h2><small>{count(more)} more for practice. Each row is one difficulty, the easiest first</small></div>}
+                        {more > 0 && <div className="hx-seg"><h2>Libraries and contests</h2><small>{solvedOf(strips.map((steps) => ({ steps })))}. Each row is one difficulty, the easiest first</small></div>}
                         {strips.map((l, i) => {
                             const at = offset;
                             offset += l.length;
@@ -307,13 +314,15 @@ function StripRow({ m, topic, strip, offset, picked, onPick, onTip }: { m: Model
             dark.removeEventListener("change", draw);
         };
     }, [sets, m.solved, picked]);
-    const at = (e: { clientX: number; clientY: number }) => {
+    const at = (e: { clientX: number; clientY: number }): { s: Step; x: number; y: number } | undefined => {
         const r = canvas.current!.getBoundingClientRect();
         const { n, size, tops } = grid.current;
         const y = e.clientY - r.top;
         const col = Math.floor((e.clientX - r.left - LABEL) / size);
         const k = tops.findLastIndex((t) => t <= y);
-        return col < 0 || col >= n ? undefined : sets[k]?.[Math.floor((y - tops[k]!) / size) * n + col];
+        const line = Math.floor((y - tops[k]!) / size);
+        const s = col < 0 || col >= n ? undefined : sets[k]?.[line * n + col];
+        return s && { s, x: r.left + LABEL + col * size, y: r.top + tops[k]! + line * size };
     };
     return (
         <div className="hx-ln hx-rows hx-stp" style={tone(topic)}>
@@ -325,13 +334,15 @@ function StripRow({ m, topic, strip, offset, picked, onPick, onTip }: { m: Model
                 role="img"
                 aria-label={`${strip.length} ${m.topics[topic]} challenges, ${solved} solved. ${sets.map((l) => `${DIFFICULTY[l[0]!.difficulty]}: ${l.length}`).join(", ")}`}
                 onClick={(e) => {
-                    const s = at(e);
-                    if (s) onPick(s.id);
+                    const b = at(e);
+                    if (b) onPick(b.s.id);
                 }}
                 onPointerMove={(e) => {
                     e.stopPropagation();
-                    const s = e.pointerType === "touch" ? null : at(e);
-                    onTip(s ? { x: e.clientX, y: e.clientY, s } : null);
+                    const b = e.pointerType === "touch" ? undefined : at(e);
+                    const block = canvas.current!.getBoundingClientRect();
+                    // over the whole block, so the rows that are compared stay in sight
+                    onTip(b ? { x: b.x + grid.current.size / 2, y: block.top, s: b.s, at: { x: b.x, y: b.y, size: grid.current.size, end: block.bottom } } : null);
                 }}
             />
             <Link to="/security/challenges" search={{ topic, from: "more" }}>
@@ -402,9 +413,16 @@ function ByteTip({ m, tip }: { m: Model; tip: Tip | null }) {
         const e = el.current;
         if (!e || !tip) return;
         const over = tip.y - e.offsetHeight - 12;
+        if (tip.at) {
+            const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr-h")) || 0;
+            const below = tip.at.end + 10;
+            const y = over > hdr ? over + 4 : below + e.offsetHeight < innerHeight ? below : tip.at.y - e.offsetHeight - 12;
+            e.style.transform = `translate(${Math.max(8, Math.min(innerWidth - e.offsetWidth - 8, tip.x - e.offsetWidth / 2))}px,${y}px)`;
+            return;
+        }
         e.style.transform = `translate(${Math.max(8, Math.min(innerWidth - e.offsetWidth - 8, tip.x - e.offsetWidth / 2))}px,${over < 4 ? tip.y + 22 : over}px)`;
     }, [tip]);
-    return <div ref={el} className={`hx-tip${tip ? " on" : ""}`} role="tooltip">{shown && <><b>{shown.s.title}</b><span>{label(m, shown.s).slice(shown.s.title.length + 2)}</span></>}</div>;
+    return <>{tip?.at && <i className="hx-tipb" aria-hidden="true" style={{ width: tip.at.size, height: tip.at.size, transform: `translate(${tip.at.x}px,${tip.at.y}px)` }} />}<div ref={el} className={`hx-tip${tip ? " on" : ""}`} role="tooltip">{shown && <><b>{shown.s.title}</b><span>{label(m, shown.s).slice(shown.s.title.length + 2)}</span></>}</div></>;
 }
 
 /** Three ways to start tonight. */

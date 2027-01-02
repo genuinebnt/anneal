@@ -166,6 +166,13 @@ export function within(m: Model, all: Step[]): Step[] {
     return ready.length ? ready : near;
 }
 
+/** What "Pick one for me" leaves out when nothing was asked for: tasks met elsewhere, those whose server may be gone, and the optional ones. */
+export const worth = (all: Step[]) => {
+    const l = all.filter((s) => !s.repeats && !s.server);
+    const main = l.filter((s) => s.priority !== "optional");
+    return main.length ? main : l.length ? l : all;
+};
+
 /** A track with the steps its route borrows from the path and other tracks. */
 export function listed(g: Guide, group: Group): Step[] {
     const route = g.routes[group.id];

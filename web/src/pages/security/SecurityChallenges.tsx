@@ -7,7 +7,7 @@ import { Page, StepRow, Waiting } from "../../security/bits";
 import { useSecurity } from "../../security/data";
 import { Chevron, Small } from "../../security/icons";
 import { useNarrow } from "../../security/narrow";
-import { DIFFICULTY, FROM, PLATFORM, PRIORITY, count, find, free, instead, meant, readFilters, readSearch, tone, within, type Filters, type From, type Model } from "../../security/model";
+import { DIFFICULTY, FROM, PLATFORM, PRIORITY, count, find, free, instead, meant, readFilters, readSearch, tone, within, worth, type Filters, type From, type Model } from "../../security/model";
 import { keep as note, kept } from "../../security/reload";
 import { TrailContext, useFollow } from "../../security/trail";
 import { Topics } from "./shared";
@@ -80,7 +80,7 @@ function List({ m }: { m: Model }) {
     const any = () => {
         const open = found.filter((s) => !m.solved.has(s.id));
         // a difficulty that was asked for is kept to
-        const from = !open.length ? found : f.diff ? free(m, open) : within(m, open);
+        const from = !open.length ? found : f.diff ? free(m, open) : within(m, on.length ? open : worth(open));
         if (!open.length) toast("in", "You have solved all of these", "So here is one to do again.");
         const s = from[Math.floor(Math.random() * from.length)]!;
         follow(s.id);

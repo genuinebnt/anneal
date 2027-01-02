@@ -180,7 +180,7 @@
 
     /* ---- challenges ---- */
     @media (min-width:1181px){.hx-st:not(.mn) .hx-tags{display:grid;grid-template-columns:128px 92px;justify-content:start;justify-items:start;gap:0 14px}.hx-st .hx-tags:has(.tw){grid-template-columns:132px 128px 92px}.hx-st .hx-tags .hx-pr{grid-column:-2}.hx-tags>*{grid-row:1;max-width:100%;overflow:hidden;text-overflow:ellipsis}.hx-tags .hx-pr.practice,.hx-tags .hx-pr.optional,.hx-tags .hx-pr:not(.must){padding-left:9px}
-      #res .hx-st{grid-template-columns:26px 36px minmax(0,1fr) 486px}#res .hx-st .hx-tags{grid-template-columns:240px 126px 92px}}
+      #res .hx-st{grid-template-columns:26px 36px minmax(0,1fr) 506px}#res .hx-st .hx-tags{grid-template-columns:240px 126px 92px}}
     .hx-code1{margin:0 0 8px;font-size:15px;color:var(--mut)}.hx-code1 b{display:inline-grid;place-items:center;width:34px;height:28px;margin-right:9px;border:1px solid var(--t);border-radius:5px;font:600 14px var(--mono);text-transform:uppercase;color:var(--t)}
     .hx-find{display:flex;gap:10px;margin-top:22px;position:sticky;top:var(--hdr-h);z-index:5;margin-inline:calc(var(--gutter)*-1);padding:10px var(--gutter);background:var(--bg)}
     .hx-find input,.hx-sel select,.hx-in2{height:46px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--fg);font:500 16px var(--sans);outline-offset:0}
@@ -201,7 +201,7 @@
     .hx-back{display:inline-flex;gap:6px;align-items:center;min-height:44px;font-size:14px;color:var(--dim)}.hx-back svg{width:14px}
     @media (hover:hover){.hx-back:hover{color:var(--sc)}}
     .hx-hd{display:flex;gap:22px;align-items:flex-start;margin-top:4px}
-    .hx-hd>b{flex:none;font:600 72px/.9 var(--mono);letter-spacing:-.06em;color:var(--t);text-transform:uppercase;padding:8px 10px 8px 4px;margin:-4px 0 0 -4px;border-radius:12px}.hx-hd>b.done{background:var(--t);color:var(--bg);padding-inline:12px 16px;margin-left:0}
+    .hx-hd>b{flex:none;font:600 72px/.9 var(--mono);letter-spacing:-.06em;color:var(--t);text-transform:uppercase;padding:8px 14px 8px 10px;margin:-4px 0 0 -10px;border-radius:12px;transition:background var(--m3) var(--out),color var(--m3) var(--out)}.hx-hd>b.done{background:var(--t);color:var(--bg)}
     .hx-body{font-size:16px;line-height:1.7;color:var(--fg)}
     .hx-body h2{margin:38px 0 10px;font-size:22px;letter-spacing:-.015em;line-height:1.25}
     .hx-body p{margin:0 0 14px}.hx-body li{margin:6px 0}.hx-body ul,.hx-body ol{padding-left:22px}
@@ -441,6 +441,11 @@
     .hx-skh{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center;margin-top:20px}.hx-skh .hx-tkf{flex:1 1 300px;max-width:420px;margin:0}
     .hx-fst{margin:18px 0 0;font-size:15px;line-height:1.6;color:var(--mut)}.hx-fst b{margin-right:6px;font-weight:600;color:var(--fg)}
     .hx-one{margin-top:28px}.hx-exh+.hx-pick{max-width:420px;margin-bottom:14px}
+    /* round 20: what a row says ends well before where it is from; the square under the pointer */
+    @media (min-width:721px){.hx-st:not(.mn) .hx-tags{padding-left:20px}}@media (min-width:721px) and (max-width:1000px){.hx-stage .hx-st:not(.mn) .hx-tags{padding-left:0}}
+    @media (min-width:1181px){.hx-st:not(.mn) .hx-tags:has(.tw):not(:has(.tp)){grid-template-columns:120px 106px 92px}}
+    .hx-tipb{position:fixed;left:0;top:0;z-index:49;box-sizing:border-box;border:2px solid var(--fg);pointer-events:none}
+    .hx-dec input,.cfl input{outline-offset:-1px!important}.hx-dec label{gap:6px}
 
     /* only here, not in the mockup: what React draws anew fades in, and what a live compiler says */
     .hx-drop{animation:hxdrop .2s cubic-bezier(.16,1,.3,1)}.hx-insp [aria-live],.hx-fade{display:grid;gap:inherit}.hx-fade{animation:hxfade .15s cubic-bezier(.16,1,.3,1)}

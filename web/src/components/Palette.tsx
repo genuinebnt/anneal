@@ -514,7 +514,8 @@ export function Palette({ onClose }: { onClose: () => void }) {
             .filter((x) => x.base > 0)
             .map((x) => ({ h: x.h, s: x.base + (asNumber && x.h.kind === "Problem" && x.h.label.startsWith(`${asNumber} ·`) ? 50 : 0) + (x.h.kind === "Page" || x.h.kind === "Action" ? 1.5 : 0) + (recent.includes(x.h.key) ? 2 : 0) }))
             .sort((a, b) => b.s - a.s)
-            .slice(0, 30)
+            // a level, a list or a skill with these words in its name is never crowded out by its own challenges
+            .filter((x, i) => i < 30 || (exact && (x.h.kind === "Shelf" || x.h.kind === "Skill")))
             .map((x) => x.h);
         // read as filters: the matching problems first, and a way to open them in the list
         const readHits: Hit[] = read
@@ -524,7 +525,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
               ]
             : [];
         // grouped, each group keeping the best-first order inside it
-        const here = location.pathname.startsWith("/security") ? ["Shelf", "Security", "Skill", "Lesson"] : []; // the section you are in comes first
+        const here = location.pathname.startsWith("/security") ? ["Shelf", "Skill", "Security", "Lesson"] : []; // the section you are in comes first
         // a byte of the map means the same here as it does there
         const code = /^(?:0x)?([0-9a-f][1-5])$/.exec(text)?.[1];
         const byte = code ? security?.steps.filter((s) => byteOf(s) === code) : undefined;
