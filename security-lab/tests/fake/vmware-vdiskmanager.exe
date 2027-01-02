@@ -1,0 +1,4 @@
+#!/bin/sh
+# Stand-in for VMware's disk tool: leaves a file where the disk would be.
+for last; do :; done
+case "$1" in -x) test -f "$last" ;; *) echo "$*" > "$last" ;; esac

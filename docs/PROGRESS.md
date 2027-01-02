@@ -9,6 +9,16 @@ the date below. Do not let it drift: a wrong line here costs the next agent more
 
 Last updated: **2026-12-13** (Underrated Vim, Vim speed tests and the M4 database runs; before it, Vim Power sections 1 and 2 and Power Jungle, see its section below; before it, 2026-12-11: cookbook database internals P1, P2 and P3 items, see its section below; before it, 2026-11-28: the Vim area, phase 1, now on real Neovim in wasm, see its section below; before it, 2026-11-27: BusTub review branch, see its section below; before it, 2026-11-02: SQL course modules 5 to 7, which finish part I; system design in depth and the reading view, error screens, the crash fix, the SQL performance course pilot with its plan pipeline and plan view; see section 0 for what to do next).
 
+## Security lab: VMware machines (2027-01-02)
+
+`security-lab/`: PowerShell scripts the owner runs on their Windows PC. They take on existing VMware machines (Windows 10, 7, XP),
+build the missing ones (Linux, Kali, a sealed malware pair, a kernel target), and put a guide step's files on the right machine.
+Start with `security-lab/README.md`. Nothing in the app, the API or the deploy uses this folder.
+
+- Tested without VMware: 50 checks against a stand-in (`security-lab/tests`), the Linux tool installer in Ubuntu's own image.
+- Not done yet: a run on a real VMware. The owner's machines are the first.
+- `catalog.json` is made from the guide's `site_data.json`; run `make_catalog.py` again when steps change.
+
 ## Our own security challenges (2027-01-01)
 
 Player files in `content/security/challenges/<step id>/` and `content/security/files/<step id>/`; sources, answers and tests in

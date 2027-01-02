@@ -1,0 +1,39 @@
+{
+    "windows": {
+        "page": "https://www.microsoft.com/en-us/evalcenter/download-windows-11-enterprise",
+        "url": "https://go.microsoft.com/fwlink/?linkid=2289029&clcid=0x409&culture=en-us&country=us",
+        "file": "windows-11-enterprise-ltsc-2024-evaluation.iso",
+        "sha256": "67cec5865eaa037a72ddc633a717a10a2bed50778862267223ddb9c60ef5da68",
+        "image": 1
+    },
+    "vmware-tools": {
+        "url": "https://packages.vmware.com/tools/releases/13.1.10/windows/VMware-tools-windows-13.1.10-25901045.iso",
+        "file": "VMware-tools-windows-13.1.10.iso",
+        "sha256": "4ada337470221204d6d592b7eb0610a38588a1280234d0aa2aeb07ea7de44127"
+    },
+    "ubuntu": {
+        "url": "https://cloud-images.ubuntu.com/releases/noble/release-20261213/ubuntu-24.04-server-cloudimg-amd64.vmdk",
+        "file": "ubuntu-24.04-server-cloudimg-amd64.vmdk",
+        "sha256": "b96aab91c1eb75bb7f3bb74879190a2e22d19bac10623049c86ada6788927cd5"
+    },
+    "kali": {
+        "url": "https://cdimage.kali.org/kali-2026.4/kali-linux-2026.4-vmware-amd64.7z",
+        "file": "kali-linux-2026.4-vmware-amd64.7z",
+        "sha256": "47459e94ed02bab0a380b38222455c95182a3f4d88d3596dd8166f4b39a03591"
+    },
+    "remnux": {
+        "url": "https://download.remnux.org/202610b/remnux-noble-amd64.ova",
+        "file": "remnux-202610b-amd64.ova",
+        "sha256": "060acb0087c7ae6d138d7a994f5a1daf957fe3f9d0fdf72012b2c43e88876ef9"
+    },
+    "7zip": {
+        "url": "https://www.7-zip.org/a/7za920.zip",
+        "file": "7za920.zip",
+        "sha256": "2a3afe19c180f8373fa02ff00254d5394fec0349f5804e0ad2f6067854ff28ac"
+    },
+    "hevd": {
+        "url": "https://github.com/hacksysteam/HackSysExtremeVulnerableDriver/releases/download/v3.00/HEVD.3.00.zip",
+        "file": "HEVD.3.00.zip",
+        "sha256": "9039dcc1ddff0714f218a02a08a05c480ebf252b82edcdc92e4e16762f133368"
+    }
+}

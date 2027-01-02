@@ -1,0 +1,28 @@
+#cloud-config
+hostname: @COMPUTER@
+users:
+  - name: @USER@
+    groups: [adm, sudo, plugdev, dialout]
+    shell: /bin/bash
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    lock_passwd: false
+    plain_text_passwd: "@PASSWORD@"
+ssh_pwauth: false
+package_update: true
+packages:
+  - open-vm-tools-desktop
+  - ubuntu-desktop-minimal
+  - gnome-terminal
+write_files:
+  - path: /etc/gdm3/custom.conf
+    content: |
+      [daemon]
+      AutomaticLoginEnable=true
+      AutomaticLogin=@USER@
+      WaylandEnable=false
+runcmd:
+  - systemctl set-default graphical.target
+  - mkdir -p /var/lib/lab
+  - touch /var/lib/lab/ready
+power_state:
+  mode: reboot

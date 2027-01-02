@@ -1,0 +1,7 @@
+{
+    "linux": {"what": "Ubuntu 24.04 for Linux programs, exploitation, kernel and firmware work", "from": "ubuntu", "user": "lab", "password": "lab", "memory": 8192, "cpus": 4, "disk": 80, "tools": "linux"},
+    "kali": {"what": "Kali Linux for web, network and Active Directory work", "from": "kali", "user": "kali", "password": "kali", "memory": 4096, "cpus": 2, "tools": "kali"},
+    "win-mal": {"what": "Windows 11 with FLARE-VM's tools for malware, sealed", "from": "windows", "user": "lab", "password": "lab", "memory": 8192, "cpus": 4, "disk": 100, "tools": "windows", "defender": "off", "sealed": true},
+    "remnux": {"what": "REMnux, which plays the internet for win-mal, sealed", "from": "remnux", "user": "remnux", "password": "malware", "memory": 4096, "cpus": 2, "sealed": true},
+    "win-target": {"what": "Windows 11 for kernel debugging, with the HEVD practice driver", "from": "windows", "user": "lab", "password": "lab", "memory": 4096, "cpus": 2, "disk": 60, "defender": "on"}
+}
