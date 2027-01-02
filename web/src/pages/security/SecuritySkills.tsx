@@ -4,7 +4,7 @@ import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { Musts, Page, SkillLinks, Waiting } from "../../security/bits";
 import { useSecurity } from "../../security/data";
 import { Chevron } from "../../security/icons";
-import { done, isOpen, isStarted, mastered, nextUp, tone, topicOrder, type Model, type Skill } from "../../security/model";
+import { done, isOpen, isStarted, mastered, nextUp, tone, type Model, type Skill } from "../../security/model";
 import { useNarrow } from "../../security/narrow";
 import { Topics } from "./shared";
 
@@ -28,8 +28,9 @@ function Skills({ m }: { m: Model }) {
         setOpen((kept = next));
     };
     const inTopic = (k: Skill) => topic === undefined || k.topic === topic;
-    const topics = topicOrder(m).filter((i) => topic === undefined || i === topic).map((i) => ({ i, all: m.skills.filter((k) => k.topic === i) })).filter((t) => t.all.length);
-    const ready = topicOrder(m).flatMap((i) => m.skills.filter((k) => k.topic === i && inTopic(k) && isOpen(m, k)));
+    const order = m.topics.map((_, i) => i);
+    const topics = order.filter((i) => topic === undefined || i === topic).map((i) => ({ i, all: m.skills.filter((k) => k.topic === i) })).filter((t) => t.all.length);
+    const ready = order.flatMap((i) => m.skills.filter((k) => k.topic === i && inTopic(k) && isOpen(m, k)));
     const groups: [string, string, Skill[]][] = [
         ["Under way", "You solved some of their must-learns, or the path asks for them next.", ready.filter((k) => isStarted(m, k))],
         ["Ready to start", "What they need is learned, and you have reached their level.", ready.filter((k) => !isStarted(m, k))],

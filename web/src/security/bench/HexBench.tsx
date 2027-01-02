@@ -18,6 +18,17 @@ function kept(): readonly number[] {
     }
     return BYTES;
 }
+/** What the changed bytes were before, oldest first, so Undo goes on after a reload. */
+function keptPast(): [number, number][] {
+    const now = kept();
+    try {
+        const t = JSON.parse(localStorage.getItem(`${KEY}.past`) ?? "") as unknown;
+        if (Array.isArray(t) && t.length && t.every((e) => Array.isArray(e) && BYTES[e[0]] !== undefined && Number.isInteger(e[1]) && e[1] >= 0 && e[1] < 256)) return t as [number, number][];
+    } catch {
+        // kept without its order, or not at all: back to the real bytes one by one
+    }
+    return BYTES.flatMap((v, i): [number, number][] => (v === now[i] ? [] : [[i, v]]));
+}
 
 export function HexBench() {
     const box = useRef<HTMLDivElement>(null);
@@ -25,7 +36,7 @@ export function HexBench() {
     const [cur, setCur] = useState(0x2e);
     /** The first digit of a byte that is half typed. */
     const [half, setHalf] = useState("");
-    const [past, setPast] = useState<[number, number][]>([]);
+    const [past, setPast] = useState(keptPast);
     const [password, setPassword] = useState("");
     const [run, setRun] = useState<{ password: string; prints: string; why: [string, number, string]; old: boolean } | null>(null);
     const [wide, setWide] = useState(true);
@@ -46,11 +57,14 @@ export function HexBench() {
 
     const n = wide ? 16 : 8;
     const changed = bytes.filter((v, i) => v !== BYTES[i]).length;
-    const write = (m: readonly number[]) => {
+    const write = (m: readonly number[], before: [number, number][]) => {
         setBytes(m);
+        setPast(before);
         try {
             if (m.every((v, i) => v === BYTES[i])) localStorage.removeItem(KEY);
             else localStorage.setItem(KEY, m.map((v) => hex(v, 2)).join(""));
+            if (before.length) localStorage.setItem(`${KEY}.past`, JSON.stringify(before));
+            else localStorage.removeItem(`${KEY}.past`);
         } catch {
             // not kept
         }
@@ -63,18 +77,14 @@ export function HexBench() {
     };
     /** Puts a byte at the cursor and moves on. */
     const put = (v: number) => {
-        if (bytes[cur] !== v) {
-            setPast([...past, [cur, bytes[cur]!]]);
-            write(bytes.map((x, i) => (i === cur ? v : x)));
-        }
+        if (bytes[cur] !== v) write(bytes.map((x, i) => (i === cur ? v : x)), [...past, [cur, bytes[cur]!]].slice(-500) as [number, number][]);
         setHalf("");
         setCur(Math.min(bytes.length - 1, cur + 1));
     };
     const undo = () => {
         const last = past.at(-1);
         if (!last) return;
-        setPast(past.slice(0, -1));
-        write(bytes.map((x, i) => (i === last[0] ? last[1] : x)));
+        write(bytes.map((x, i) => (i === last[0] ? last[1] : x)), past.slice(0, -1));
         setHalf("");
         setCur(last[0]);
     };
@@ -126,7 +136,7 @@ export function HexBench() {
                 <div className="ed">
                     <span id="hn">{changed} changed</span>
                     <button type="button" className="hx-btn hx-quiet" aria-disabled={!past.length} onClick={undo}>Undo</button>
-                    <button type="button" className="hx-btn hx-quiet" aria-disabled={!changed} onClick={() => changed && (setPast([]), setHalf(""), write(BYTES))}>Reset</button>
+                    <button type="button" className="hx-btn hx-quiet" aria-disabled={!changed} onClick={() => changed && (setHalf(""), write(BYTES, []))}>Reset</button>
                 </div>
             </div>
             <div className="hx-run">

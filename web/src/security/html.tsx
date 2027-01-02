@@ -1,7 +1,7 @@
 // The guide's text on the page. It holds a little HTML (the tags `crates/content/src/security.rs` allows): this turns it into React
 // elements, keeps only those tags and no attributes but a link's, and makes links to other steps and lessons of `<a ref="…">`.
 import { Link } from "@tanstack/react-router";
-import { Children, Fragment, createElement, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Children, Fragment, createElement, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Chevron, Out } from "./icons";
 import { LANG_NAME, explorerLink, highlight, isCpp, isFunction, langOf } from "./code";
 import { useSecurity } from "./data";
@@ -73,6 +73,7 @@ export function Txt({ children }: { children: string }) {
 
 /** Code with its language's colours, line numbers where they help, Copy, and a way to build it when it is a whole function. */
 export function CodeBox({ text }: { text: string }) {
+    const all = useRef<HTMLDivElement>(null);
     const box = useRef<HTMLPreElement>(null);
     const [more, setMore] = useState(false);
     const [said, setSaid] = useState("");
@@ -83,11 +84,20 @@ export function CodeBox({ text }: { text: string }) {
     const cpp = lang === "c" && isCpp(text);
     // code that runs past the edge fades there until its end is reached
     const measure = () => box.current && setMore(box.current.scrollWidth - box.current.scrollLeft - box.current.clientWidth > 4);
-    useEffect(() => {
-        const ro = new ResizeObserver(measure);
-        ro.observe(box.current!);
+    useLayoutEffect(() => {
+        const look = () => {
+            // a line or two stand beside their buttons, unless they only fit under them
+            if (lines < 3) {
+                all.current!.classList.remove("hd");
+                all.current!.classList.toggle("hd", box.current!.scrollWidth > box.current!.clientWidth + 1);
+            }
+            measure();
+        };
+        look();
+        const ro = new ResizeObserver(look);
+        ro.observe(all.current!);
         return () => ro.disconnect();
-    }, [text]);
+    }, [text, lines]);
     const copy = () =>
         navigator.clipboard.writeText(text.replace(/\n$/, "")).then(
             () => setSaid("Copied"),
@@ -102,7 +112,7 @@ export function CodeBox({ text }: { text: string }) {
         return () => clearTimeout(t);
     }, [said]);
     return (
-        <div className={`hx-pre${lines > 2 ? " hd" : ""}${lines > 3 && ["c", "py", "asm"].includes(lang) ? " hx-num" : ""}`}>
+        <div ref={all} className={`hx-pre${lines > 2 ? " hd" : ""}${lines > 3 && ["c", "py", "asm"].includes(lang) ? " hx-num" : ""}`}>
             <div className="bar">
                 <b>{cpp ? "C++" : LANG_NAME[lang]}</b>
                 {lang === "c" && isFunction(text) && (

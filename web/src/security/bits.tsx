@@ -157,7 +157,7 @@ export function StepRow({ m, s, where, text, hit, bare = false, onTick }: { m: M
             <Tick m={m} s={s} onTick={onTick} />
             <Byte m={m} s={s} />
             <StepLink id={s.id}>
-                <strong>{s.title}{notes.map((n) => <em key={n} className="hx-own">{n}</em>)}</strong>
+                <strong>{s.title}{notes.map((n) => <Fragment key={n}>{"\u2002"}<em className="hx-own">{n}</em></Fragment>)}</strong>
                 {text !== "" && <span>{text ?? (s.estimated && where ? `${s.subtopic} task` : <Txt>{s.new}</Txt>)}</span>}
             </StepLink>
             <div className="hx-tags">

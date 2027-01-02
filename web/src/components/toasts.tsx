@@ -14,6 +14,8 @@ export interface ToastItem {
     extra?: ReactNode;
     /** Drawn in place of the kind's own mark. */
     icon?: ReactNode;
+    /** What had the focus when it was shown: the focus goes back there when the toast closes with the focus in it. */
+    from?: Element | null;
     leaving?: boolean;
 }
 
@@ -69,6 +71,9 @@ const emit = () => listeners.forEach((l) => l());
 const ICON: Record<ToastKind, string> = { ok: "✓", in: "i", er: "×" };
 
 function remove(id: number) {
+    const held = document.activeElement;
+    const from = items.find((t) => t.id === id)?.from;
+    if (held?.closest(`[data-toast="${id}"]`) && from instanceof HTMLElement && from.isConnected) from.focus({ preventScroll: !held.matches(":focus-visible") });
     items = items.map((t) => (t.id === id ? { ...t, leaving: true } : t));
     emit();
     setTimeout(() => {
@@ -81,7 +86,7 @@ function remove(id: number) {
 export function toast(kind: ToastKind, title: string, text?: string, action?: ToastItem["action"], extra?: ReactNode, icon?: ReactNode) {
     const id = next++;
     record(kind, title, text);
-    items = [...items.slice(-3), { id, kind, title, text, action, extra, icon }];
+    items = [...items.slice(-3), { id, kind, title, text, action, extra, icon, from: document.activeElement }];
     emit();
     setTimeout(() => remove(id), action || extra ? 9000 : 4000);
     return id;
@@ -110,7 +115,7 @@ export function ToastHost() {
         <div className="k-root">
             <div className="k-tstack" role="region" aria-label="Notifications" aria-live="polite">
                 {list.map((t) => (
-                    <div key={t.id} className={`k-tt k-${t.kind}${t.leaving ? " k-out" : ""}`} role="status">
+                    <div key={t.id} data-toast={t.id} className={`k-tt k-${t.kind}${t.leaving ? " k-out" : ""}`} role="status">
                         {t.icon ?? <span className="k-i" aria-hidden="true">{ICON[t.kind]}</span>}
                         <div>
                             <b>{t.title}</b>

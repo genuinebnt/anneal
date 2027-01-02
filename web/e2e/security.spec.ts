@@ -860,3 +860,80 @@ test("a press on a track's bytes opens the track", async ({ page }) => {
     await page.mouse.click(b.x + 12, b.y + 12);
     await expect(page).toHaveURL(/\/security\/tracks\/./);
 });
+
+test("a control pressed right after typing flags keeps both", async ({ page }) => {
+    await page.goto("/security/c/threechips");
+    const pane = page.locator("#p0");
+    await pane.locator(".cbt").click();
+    await pane.getByRole("textbox").fill("-g");
+    await pane.getByRole("button", { name: /^Stack canary/ }).click();
+    await expect(pane.locator(".cbt")).toContainText("canary");
+    await expect(pane.locator(".cbt")).toContainText("-g");
+    // and it stays that way once the flags have settled
+    await page.waitForTimeout(400);
+    await expect(pane.getByRole("button", { name: /^Stack canary/ })).toHaveAttribute("aria-pressed", "true");
+    await expect(pane.getByRole("textbox")).toHaveValue("-g");
+});
+
+test("what to match and how the guess went stay in sight over a long listing", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/security/c/hello");
+    await page.locator('.csrc .cl[data-c="12"]').click();
+    await page.locator('#p0 .cl[data-c="11"]').last().click();
+    const said = page.locator(".hx-cd");
+    await expect(said).toContainText("No, that one came from line 11.");
+    await expect(said.getByRole("button", { name: "Show this line" })).toBeInViewport();
+    await page.locator('#p0 .cl[data-c="12"]').first().click();
+    await expect(said.getByRole("button", { name: "Next line" })).toBeInViewport();
+});
+
+test("the focus is never under the header or the dock, and goes back after Undo", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/security/path?level=1");
+    await page.locator(".hx-st a").nth(18).focus();
+    const hidden = () => page.evaluate(() => {
+        const css = getComputedStyle(document.documentElement);
+        const r = document.activeElement!.getBoundingClientRect();
+        return r.top < parseFloat(css.getPropertyValue("--hdr-h")) - 1 || r.bottom > innerHeight - (parseFloat(css.getPropertyValue("--dock-h")) || 0) + 1;
+    });
+    for (const key of ["Shift+Tab", "Tab"])
+        for (let i = 0; i < 16; i++) {
+            await page.keyboard.press(key);
+            await expect.poll(hidden).toBe(false);
+        }
+    await page.goto("/security/c/bandit");
+    const mark = page.getByRole("button", { name: /^Mark (un)?solved$/ });
+    await mark.focus();
+    const name = (await mark.textContent())!;
+    await page.keyboard.press("Enter");
+    const undo = page.locator(".k-tact").last();
+    await undo.focus();
+    await page.keyboard.press("Enter");
+    await expect(mark).toBeFocused();
+    await expect(mark).toHaveText(name);
+});
+
+test("the hex editor can undo after a reload", async ({ page }) => {
+    await page.goto("/security/c/t-hex");
+    await page.locator('[data-h="20"]').click();
+    await page.keyboard.type("4142");
+    await expect(page.locator("#hn")).toHaveText("2 changed");
+    await page.reload();
+    const undo = page.getByRole("button", { name: "Undo", exact: true });
+    await undo.click();
+    await expect(page.locator("#hn")).toHaveText("1 changed");
+    await expect(page.locator('[data-h="20"]')).toHaveText("41");
+    // bytes kept before their order was: back to the real ones, one by one
+    await page.evaluate(() => localStorage.removeItem("anneal.security.hex.lock.past"));
+    await page.reload();
+    await undo.click();
+    await expect(page.locator("#hn")).toHaveText("0 changed");
+});
+
+test("filters that match nothing offer the one to drop", async ({ page }) => {
+    await page.goto("/security/challenges?q=heap&topic=12");
+    const way = page.locator(".hx-empty").getByRole("button").first();
+    await expect(way).toContainText("Without");
+    await way.click();
+    await expect(page.locator("#res .hx-st").first()).toBeVisible();
+});

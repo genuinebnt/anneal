@@ -130,14 +130,17 @@ function instruction(t: string, d: "only" | boolean[] | undefined, open: boolean
     return asmLine(m[1]!) + parts(m[2]!).map((o, i) => (d[i] ? `<u>${operands(o)}</u>` : operands(o))).join(", ") + note;
 }
 
+/** What came of the last press on a covered instruction (`id`): the line it is from, or that a line of C has to be chosen first. Or the
+ *  chosen line was shown without a guess. */
+type Guess = { from: number; id: string } | "first" | "shown" | null;
+
 function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
     const r = data.recorded;
     const all = data.compilers;
     const [s, setS] = useState(() => load(setup, r));
     const [edit, setEdit] = useState(false);
     const [pin, setPin] = useState({ line: 0, from: "" });
-    /** What came of the last press on a covered instruction (`id`): the line it is from, or that a line of C has to be chosen first. */
-    const [answer, setAnswer] = useState<{ from: number; id: string } | "first" | null>(null);
+    const [answer, setAnswer] = useState<Guess>(null);
     const [hover, setHover] = useState({ line: 0, from: "" });
     const phone = useNarrow(720);
     const text = useRef<HTMLTextAreaElement>(null);
@@ -186,6 +189,16 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
         if (phone && line) requestAnimationFrame(come);
     };
     const reveal = (line: number, shown: boolean) => set({ seen: [...s.seen, line], shown: shown ? [...s.shown, line] : s.shown.filter((l) => l !== line) });
+    /** Gives the line away. Its instructions can be anywhere in a long list, which on a phone scrolls with the page. */
+    const show = () => {
+        setAnswer("shown");
+        reveal(pin.line, true);
+        requestAnimationFrame(() => {
+            const row = phone && bench.current?.querySelector(`#p${s.tab} .hx-lines .cl[data-c="${pin.line}"]`)?.getBoundingClientRect();
+            const strip = bench.current?.querySelector(".hx-cd")?.getBoundingClientRect().bottom ?? 0;
+            if (row && (row.top < strip || row.bottom > sight()[1])) scrollPage(row.top - strip - 48);
+        });
+    };
     const choose = (from: string) => (line: number, keep: boolean, id: string) => {
         // the arrows pass over what is open without leaving the line that is being matched
         if (from !== "source" && keep && asks(pin.line)) return;
@@ -212,7 +225,8 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
     const point = (from: string) => (line: number) => {
         if (!pin.line && (hover.line !== line || hover.from !== from)) setHover({ line, from });
     };
-    const build = (i: number, part: Partial<Build>) => set({ builds: p.map((x, j) => (i === j ? change(all, x, part) : x)) });
+    // on top of whatever the build is by then: flags that were just typed arrive a moment later
+    const build = (i: number, part: Partial<Build>) => setS((o) => ({ ...o, builds: o.builds.map((x, j) => (i === j ? change(all, x, part) : x)) }));
     const view = (i: number, v: "asm" | "dec") => set({ views: s.views.map((x, j) => (i === j ? v : x)) });
 
     const pair = (k: Pair) => {
@@ -288,7 +302,7 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
         const [top, low] = sight();
         const r = e.getBoundingClientRect();
         // a complaint stays with the code above it, a listing starts the screen
-        scrollPage(said ? Math.min(Math.max(0, r.bottom - low + 20), r.top - top - 12) : r.top - top - 12);
+        scrollPage(said ? Math.min(Math.max(0, r.bottom - low + 20), r.top - top - 12) : r.top - top);
     };
     // the lists have read it by now: children come before their parent
     useEffect(() => {
@@ -400,8 +414,9 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
                         </div>
                         {central && <p className="csay">{lost ? <span role="alert">{reason(lost)}</span> : <>{name} sends your C and the flags to Compiler Explorer, a public website.{edit && <span className="key"> <kbd>{/mac|iphone|ipad/i.test(navigator.platform) ? "⌘" : "Ctrl"}</kbd> <kbd>Enter</kbd> does it too.</span>}</>}</p>}
                         {complaint && <div className="csay" role="status"><b>It does not compile</b><pre className="cer" tabIndex={0}>{complaint}</pre></div>}
-                        <div className="hx-cd"><Tell s={s} r={r} pin={pin.line} lists={lists} aligned={aligned} lines={used} code={plain} answer={answer} asks={asks(pin.line)} left={next(pin.line)} onNext={seek} onShow={() => (setAnswer(null), reveal(pin.line, true))} onAgain={() => (unpin(), set({ seen: [], shown: [] }))} /></div>
                     </section>
+                    {/* while lines are matched, what to find and how the last guess went stay in sight over the instructions */}
+                    <div className={`hx-cd${s.covered && (pin.line || answer) ? " on" : ""}`}><div><Tell s={s} r={r} pin={pin.line} lists={lists} aligned={aligned} lines={used} code={plain} answer={answer} asks={asks(pin.line)} left={next(pin.line)} onNext={seek} onShow={show} onAgain={() => (unpin(), set({ seen: [], shown: [] }))} /></div></div>
                     <div className="hx-segm ctab" role="group" aria-label="Build to show">
                         {sides.map((i) => <button key={i} type="button" aria-pressed={s.tab === i} onClick={() => set({ tab: i })}>{short(p, i)}</button>)}
                     </div>
@@ -413,7 +428,7 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
                         return (
                             <section key={i} className={`cpane${s.open ? " opn" : ""}`} id={`p${i}`} aria-label={`Build on the ${where}`}>
                                 <button type="button" className="cbt" aria-expanded={s.open} aria-controls={`cf${i}`} onClick={() => set({ open: !s.open })}>
-                                    <span className="vh">{capital(where)} build: </span><b>{full(x).split(/(-\S+)/).map((t, j) => (j % 2 ? <span key={j} style={{ whiteSpace: "nowrap" }}>{t}</span> : t))}</b><span>{s.open ? "Done" : "Change builds"}<Chevron /></span>
+                                    <span className="vh">{capital(where)} build: </span><b>{whole(full(x))}</b><span>{s.open ? "Done" : "Change builds"}<Chevron /></span>
                                 </button>
                                 <div className="ccf" id={`cf${i}`}>
                                     <Choice name={`Compiler, ${where}`} value={x.c} of={Object.entries(CC)} onChange={(c) => build(i, { c: c as Cc })} />
@@ -444,7 +459,7 @@ function Compare({ setup, data }: { setup: Setup; data: SecBench }) {
                                             </div>
                                         )
                                     ) : list ? (
-                                        <Assembly name={`r${i}`} label={`Assembly, ${where}. Up and down follow the instructions.${s.covered ? " Enter matches one with the chosen line." : ""}`} list={list} marks={aligned?.near ? aligned.marks[i as 0 | 1] : undefined} open={open} covered={s.covered} seen={s.seen} wrong={answer && answer !== "first" && asks(answer.from) ? answer.id : undefined} hue={hue} follow={follow} onPin={choose(`r${i}`)} onHover={point(`r${i}`)} />
+                                        <Assembly name={`r${i}`} label={`Assembly, ${where}. Up and down follow the instructions.${s.covered ? " Enter matches one with the chosen line." : ""}`} list={list} marks={aligned?.near ? aligned.marks[i as 0 | 1] : undefined} open={open} covered={s.covered} seen={s.seen} wrong={answer && typeof answer === "object" && asks(answer.from) ? answer.id : undefined} hue={hue} follow={follow} onPin={choose(`r${i}`)} onHover={point(`r${i}`)} />
                                     ) : (
                                         <Ask q={live[i]!} x={x} data={data} code={code} central={central ? name : undefined} said={!!complaint} compile={() => compile(i)} mine={s.mine} />
                                     )}
@@ -484,7 +499,7 @@ function Flags({ name, value, onChange }: { name: string; value: string; onChang
         const t = setTimeout(() => onChange(text), 250);
         return () => clearTimeout(t);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [text]);
+    }, [text, value]);
     return <label className="cfl"><span className="vh">{name}</span><input value={text} maxLength={200} placeholder="More flags" autoCapitalize="off" autoComplete="off" spellCheck={false} onChange={(e) => setText(e.target.value)} /></label>;
 }
 
@@ -591,6 +606,8 @@ function Ask({ q, x, data, code, central, said, compile, mine }: { q: ReturnType
     );
 }
 
+/** A flag never breaks after its hyphen. */
+const whole = (t: string) => t.split(/(-\S+)/).map((w, j) => (j % 2 ? <span key={j} className="nb">{w}</span> : w));
 const capital = (t: string) => t && t[0]!.toUpperCase() + t.slice(1);
 const count = (n: number) => `instruction${n === 1 ? "" : "s"}`;
 
@@ -603,7 +620,7 @@ function Tell({ s, r, pin, lists, aligned, lines, code, answer, asks, left, onNe
     aligned: Aligned | null;
     lines: number[];
     code: string[];
-    answer: { from: number; id: string } | "first" | null;
+    answer: Guess;
     /** The chosen line's instructions are still to be found. */
     asks: boolean;
     /** The line to match after this one. */
@@ -621,12 +638,12 @@ function Tell({ s, r, pin, lists, aligned, lines, code, answer, asks, left, onNe
     /** How the matching went so far; empty before the first line. */
     const score = seen.length ? `You matched ${seen.length - given} of ${lines.length} line${lines.length === 1 ? "" : "s"}.${given ? ` ${given} ${given === 1 ? "was" : "were"} shown.` : ""}` : "";
     /** `At -O0: 12 instructions. At -O2: 3.` */
-    const counts = (of: (l: Listing) => number) => there.map(({ l, i }, k) => <span key={i}>{capital(say(p, i))}: <b>{of(l)}</b>{k === 0 && ` ${count(of(l))}`}. </span>);
+    const counts = (of: (l: Listing) => number) => there.map(({ l, i }, k) => <span key={i}>{whole(capital(say(p, i)))}: <b>{of(l)}</b>{k === 0 && ` ${count(of(l))}`}. </span>);
     if (!there.length) head = s.mine ? "This is your version. It is kept on this device." : null;
     else if (pin && asks) {
         head = (
             <>
-                {answer && answer !== "first" && <strong className="no">No, that one came from line {answer.from}. </strong>}
+                {answer && typeof answer === "object" && <strong className="no">No, that one came from line {answer.from}. </strong>}
                 <strong>Line {pin}</strong> <code>{code[pin - 1]!.trim()}</code> {answer ? "Press another." : "Press an instruction it became."}
             </>
         );
@@ -636,7 +653,7 @@ function Tell({ s, r, pin, lists, aligned, lines, code, answer, asks, left, onNe
         const gone = n.indexOf(0);
         if (n.every((x) => !x)) head = `Line ${pin} has no instructions of its own in ${there.length > 1 ? "any of these builds" : "this build"}.`;
         else {
-            const right = s.covered && answer && answer !== "first" && answer.from === pin;
+            const right = s.covered && answer && typeof answer === "object" && answer.from === pin;
             head = <>{right && <strong className="yes">Right. </strong>}<strong>Line {pin}.</strong> {counts((l) => became(l, pin))}</>;
             if (gone >= 0) more = `No instruction carries this line's number ${say(p, there[gone]!.i)}. The compiler merged it into other lines or dropped it.`;
         }

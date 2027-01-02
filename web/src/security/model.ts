@@ -173,14 +173,6 @@ export function listed(g: Guide, group: Group): Step[] {
     return [...all];
 }
 
-/** The topics in the order the skills page shows them: what belongs to hacking sites after the ciphers, the leftovers last. */
-export const topicOrder = (g: Guide) => {
-    const at = (name: string) => g.topics.indexOf(name);
-    const late = [at("Networks"), at("Web")];
-    const all = g.topics.map((_, i) => i).filter((i) => !late.includes(i) && i !== at("Side skills"));
-    all.splice(all.indexOf(at("Crypto")) + 1, 0, ...late.filter((i) => i >= 0));
-    return [...all, at("Side skills")].filter((i) => i >= 0);
-};
 /** A skill that still has must-learns and is under way: one of them is solved, or the path asks for it next. */
 export const isStarted = (m: Model, k: Skill) => k.kind !== "list" && !mastered(m, k) && (nextUp(m)?.skill === k || k.once.some((s) => s.priority === "must" && m.solved.has(s.id)));
 /** A skill to start or carry on with now: it is under way, or what it needs is done and its level is reached. */

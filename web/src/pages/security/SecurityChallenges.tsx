@@ -101,6 +101,11 @@ function List({ m }: { m: Model }) {
         ...(f.topic !== undefined && m.topics[f.topic] ? [[m.topics[f.topic]!, { topic: undefined }] as [string, Partial<Filters>]] : []),
         ...(f.q?.trim() ? [[`“${f.q.trim()}”`, { q: undefined }] as [string, Partial<Filters>]] : []),
     ];
+    /** When nothing is left: what there would be without each of them, the most first. */
+    const without = found.length || on.length < 2 ? [] : on.map(([name, change]) => {
+        const g = { ...f, ...change };
+        return { name, change, n: find(m, g).filter((s) => !g.state || (g.state === "done") === m.solved.has(s.id)).length };
+    }).filter((w) => w.n).sort((a, b) => b.n - a.n);
     const inPanel = on.length - (f.topic !== undefined ? 1 : 0) - (f.q?.trim() ? 1 : 0);
     const filters = (
         <div className={`hx-fp${panel ? " on" : ""}`} id="filters">
@@ -147,7 +152,8 @@ function List({ m }: { m: Model }) {
                         <ol className="hx-steps">{found.slice(0, n).map((s) => <StepRow key={s.id} m={m} s={s} where onTick={() => f.state && setKeep(new Set([...keep, s.id]))} />)}</ol>
                     ) : (
                         <div className="hx-empty">
-                            <p>{on.length > (f.q?.trim() ? 1 : 0) ? "Nothing matches all of that. Remove a filter above, or search for something wider." : "No challenge has those words. Try fewer, or a tool, a topic or a site."}</p>
+                            <p>{on.length > (f.q?.trim() ? 1 : 0) ? without.length ? "Nothing matches all of that." : "Nothing matches all of that, or all but one of it. Clear some filters, or search for something wider." : "No challenge has those words. Try fewer, or a tool, a topic or a site."}</p>
+                            {without.length > 0 && <div className="hx-row">{without.map((w) => <button key={w.name} type="button" className="hx-btn hx-quiet" onClick={() => drop(w.change)}><span>Without {w.name}<small>{count(w.n)}<span className="vh"> challenge{w.n === 1 ? "" : "s"}</span></small></span></button>)}</div>}
                             {guess && <p>Did you mean <button type="button" className="hx-lk" onClick={() => (setText(guess), set({ q: guess }))}>{guess}</button>? {count(find(m, { ...f, q: guess }).length)} challenges.</p>}
                         </div>
                     )}

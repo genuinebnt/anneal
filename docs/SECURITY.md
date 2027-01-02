@@ -96,6 +96,9 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
 - Code the owner wrote in a bench is changed only the way typing changes it, so the browser's undo works, and a cleared version is kept
   until the next edit.
 - "Match the lines" (`covered`) never gives an instruction's line away before it is pressed, and counts what was shown apart.
+- While lines are matched, the strip that says what to find and how the guess went (`.hx-cd.on`) sticks under the header.
+- The page has `scroll-padding` for the header and the dock, so a `scroll-margin-top` here leaves the header's height out.
+- Topics stand in the order of their digits everywhere, the sections of the skills page included.
 - A challenge has one priority everywhere; "Warm-up" and "Repeat" are notes beside it (`notesOf`).
 - What a page shows while it loads has the shape of what comes, so nothing moves when it does.
 
