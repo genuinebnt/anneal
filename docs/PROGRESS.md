@@ -36,6 +36,8 @@ the guide.
   `content/security/roles/`, no new table). Which jobs there are and what each holds was our choice: to change it, edit the guide's
   `src/roles.txt` and import again. The guide's game hacking track came in
   with the same import, now in twelve stages with 17 new steps: 3,172 challenges.
+- Fixed 2027-01-02: ⌘K lost the keyboard focus when its results arrived after the first Tab, which also failed "⌘K keeps Tab inside" now
+  and then and held back a deploy.
 - Next, one PR each: what SECURITY.md lists under "Next, agreed with the owner", starting with the loader for our own challenges.
 - Not tried: live compiling against the real Compiler Explorer (the tests use a stand-in), Safari, a real phone.
 
