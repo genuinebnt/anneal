@@ -217,8 +217,9 @@ function Dump({ m }: { m: Model }) {
         requestAnimationFrame(() => {
             if (!dump.current) return;
             scrollBy({ top: dump.current.getBoundingClientRect().top - top, behavior: "instant" });
-            // a card that is open stays with its byte, wherever the other view has put it
-            if (sheet) reveal(s, true, true);
+            // the page stays with the switch that was pressed. A card whose byte is now somewhere else gets small and leads to it
+            const at = sheet && spot(s);
+            if (at) setSmall(at.y + at.h < sight()[0] || at.y > innerHeight - 300);
             if (from) turn(dump.current, from, on);
         });
     };

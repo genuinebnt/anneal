@@ -73,7 +73,11 @@ export const PLATFORM: Record<string, string> = {
     arm32: "ARM32", arm64: "ARM64", multi: "Several processors", web: "Browser", py: "Python", fw: "Firmware", mal: "Malware lab", any: "Any system", read: "Reading",
 };
 /** What a challenge gives to reversing; "Core" is what a track by job calls a step that counts. */
-export const RELEVANCE = { core: "Direct", support: "Helpful", separate: "A separate skill" };
+export const RELEVANCE = { core: "Directly", support: "Indirectly", separate: "No, a separate skill" };
+/** Challenges whose full version is still to come and whose exercise is on their page. */
+const HERE: readonly string[] = ["hello", "threechips"];
+/** What there is to do for now is another challenge that stands in for it. */
+export const standIn = (s: { id: string; own: boolean }) => s.own && !HERE.includes(s.id);
 /** The libraries by what they are, in the order of the tracks page. One that is in no list is a book when it goes chapter by chapter, and else a topic. */
 const SHELVES: [name: string, ids: string][] = [
     ["Practice sites and contests", "247ctf cm codeengn college cryptohack cryptopals ctflearn expedu flareon hacker101 hackucf htb kdojo linked microcorruption mtwister otw pico picoctf picofor pro pwn pwnkr pwntw pwnxyz reversingkr ringzer0 rootme rop tuts4you w3challs web webhackingkr wechall"],

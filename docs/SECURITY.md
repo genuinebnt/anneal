@@ -102,7 +102,7 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
 - On a phone, what a press brings about is scrolled into sight when it lands below the fold.
 - Every difficulty has its own row in the map's strips for libraries and contests.
 - Digits to names is one move: every byte in the window goes from its square to its name and back (`turn` in `SecurityMap.tsx`); with less
-  motion it is a plain switch.
+  motion it is a plain switch. The page stays with the switch, and a card whose byte went out of sight shrinks and leads to it.
 - On a phone or tablet the map's card stays open while the arrows move, and shrinks to one line (`small` in `SecurityMap.tsx`) while its byte
   is out of sight. With the card shut the arrows name each byte they come to (`tell`). With a topic chosen the folded corner is on what is next
   of that topic.
@@ -127,7 +127,11 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
 - A line of C has one colour per program, whatever it is compared with (`linesOf`, `hues`).
 - Code the owner wrote in a bench is changed only the way typing changes it, so the browser's undo works, and a cleared version is kept
   until the next edit.
-- "Match the lines" (`covered`) never gives an instruction's line away before it is pressed, and counts what was shown apart.
+- "Match the lines" (`covered`) never gives an instruction's line away before it is pressed, and counts what was shown apart. After
+  lines were shown, matching them again is the filled button. "Show this line" brings its first instruction in every build into sight.
+- A challenge with its exercise on its own page is "done", whatever stands in for its full version (`standIn` in `model.ts`, whose list
+  `HERE` has to name it).
+- What a track by job is made of is shown with the topics' digits, in the bar and under it (`Mix`, `MixKey`).
 - The sentence under two builds (`why`) never names a side after something both share; with the optimisation or the canary changed too,
   it says "the left build".
 - A page whose own exercise is a bench shows it before the stand-in, and the bench ends with the way on (`Onward`).
@@ -184,8 +188,8 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
 - On a phone the switch between the builds stays under the header, and the other build opens at the chosen line.
 - While the code is edited "Match the lines" waits: its marks are gone and the text says what ends the wait.
 - A failure names who failed: no answer, or one without a sentence of ours, is Anneal's; Compiler Explorer's failures come in Anneal's words.
-- "Pick one for me" gives every challenge of its set once before one comes again. The page it opens says which results
-  it was picked from (`whyPicked`).
+- "Pick one for me" gives every challenge of its set once before one comes again. The way back on the page it opens names
+  the results it was picked from (`whyPicked`).
 - What was compiled live is kept on the device (`anneal.security.built`, the last six) and shown as compiled earlier.
 
 ## Tests

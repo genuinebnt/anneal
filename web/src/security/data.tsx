@@ -6,7 +6,7 @@ import { Link } from "@tanstack/react-router";
 import { ApiError, api, type SecOverview, type SecStepView } from "../api";
 import { dismissToast, notice, toast, updateToast } from "../components/toasts";
 import { markUndone } from "../connection";
-import { byteOf, guideOf, learned, levelOf, mastered, named, tone, type Guide, type Model, type Step } from "./model";
+import { byteOf, guideOf, learned, levelOf, mastered, named, standIn, tone, type Guide, type Model, type Step } from "./model";
 import { dropDraft, withDraft } from "./drafts";
 import { Digits } from "./digits";
 import { uncover } from "./sight";
@@ -200,7 +200,7 @@ export function useProgress() {
                 const ready = done ? done.opens.flatMap((k) => m!.skill.get(k) ?? []).filter((k) => !learned(m!, k) && k.needs.every((n) => mastered(m!, m!.skill.get(n)!))) : [];
                 const opens = ready.length > 0 && <span className="hx-opn">Opens the way to {ready.slice(0, 2).map((k, i) => <Fragment key={k.id}>{i > 0 && (ready.length > 2 ? ", " : " and ")}<Link to="/security/skills/$id" params={{ id: k.id }} onClick={() => dismissToast(id)}>{k.name}</Link></Fragment>)}{ready.length > 2 && ` and ${ready.length - 2} more`}</span>;
                 // the state is a label of its own: many titles hold a colon or end in a verb
-                const what = s.own ? (on ? "Stand-in done" : "Marked not done") : on ? "Solved" : "Marked unsolved";
+                const what = s.own ? (on ? (standIn(s) ? "Stand-in done" : "Done") : "Marked not done") : on ? "Solved" : "Marked unsolved";
                 // the byte lights up in the message too, because on a long page the one that changed may be out of sight
                 const byte = on ? <i className="hx-b hx-lit" style={tone(s.topic)} aria-hidden="true"><Digits code={byteOf(s)} lit from={false} /></i> : undefined;
                 const showing = said && Date.now() < said.until ? said : undefined;

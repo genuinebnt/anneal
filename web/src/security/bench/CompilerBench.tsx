@@ -10,7 +10,7 @@ import { Chevron, Out, Small, TickMark } from "../icons";
 import { calm } from "../morph";
 import { useNarrow } from "../narrow";
 import { scrollPage, sight } from "../sight";
-import { Lines, below, missing, type Follow, type Row } from "./Lines";
+import { Lines, below, missing, spare, type Follow, type Row } from "./Lines";
 import { ARCH, CC, OPT, OS, PAIRS, align, archs, became, buildCommand, compilerOf, decompiled, differs, flagsOf, full, hues, instructions, isInstruction, linesOf, optFlag, parts, recorded, letterOf, remake, same, say, short, side, systems, toDecompile, why, type Aligned, type Arch, type Before, type Build, type Cc, type Listing, type Opt, type Os, type Pair, type Recorded } from "./compare";
 
 /** What a bench shows first. */
@@ -77,7 +77,10 @@ function load(s: Setup, r: Recorded): State {
 }
 
 /** `end`: what to do once every line is matched, beside doing it again. */
-export function CompilerBench({ setup, end }: { setup: Setup; end?: ReactNode }) {
+/** `end`: the way on once every line is done; `again` when some of them were shown, so matching them again comes first. */
+type End = (again: boolean) => ReactNode;
+
+export function CompilerBench({ setup, end }: { setup: Setup; end?: End }) {
     const q = useQuery({ queryKey: ["security-bench"], queryFn: api.securityBench, staleTime: Infinity });
     return (
         <div id="cmp">
@@ -206,7 +209,7 @@ function instruction(t: string, d: "only" | boolean[] | undefined, open: boolean
  *  chosen line was shown without a guess. */
 type Guess = { from: number; id: string } | "first" | "shown" | "next" | null;
 
-function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: ReactNode }) {
+function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: End | undefined }) {
     const r = data.recorded;
     const all = data.compilers;
     const [s, setS] = useState(() => load(setup, r));
@@ -282,8 +285,14 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
         scrollPage(Math.min(Math.max(0, ...lists.map((b) => below(b, 12))), row.getBoundingClientRect().top - sight()[0] - 12));
     };
     const reveal = (line: number, given: boolean) => match({ seen: [...seen, line], shown: given ? [...shown, line] : shown.filter((l) => l !== line) });
-    /** Gives the line away. Its instructions can be anywhere in a long list, which on a phone scrolls with the page. */
+    /** Gives the line away. Its instructions can be anywhere in a long list, which on a phone scrolls with the page. On a wide page each
+     *  list turns to them by itself, and the page moves as far as they need to come over its end. */
     const show = () => {
+        if (!phone) {
+            const all = [...bench.current!.querySelectorAll<HTMLElement>(".cpane .hx-lines[role=listbox]")].filter((b) => b.offsetParent);
+            shift.current = Math.min(Math.max(0, ...all.map((b) => missing(b, pin.line))), ...all.map((b) => spare(b, pin.line)));
+            scrollPage(shift.current);
+        }
         setAnswer("shown");
         reveal(pin.line, true);
         if (phone) follows(s.tab);
@@ -653,7 +662,7 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
                     {/* while lines are matched, what to find and how the last guess went stay in sight over the instructions */}
                     {/* and where one build is shown at a time, the switch between them always */}
                     <div className="hx-cdw" ref={strip}>
-                        <div className={`hx-cd${s.covered && (pin.line || answer) ? " on" : ""}`}><div><Tell s={s} seen={seen} shown={shown} r={r} pin={pin.line} lists={lists} aligned={aligned} lines={used} code={plain} answer={answer} asks={asks(pin.line)} paused={paused} left={next(pin.line)} nudge={nudge} end={end} onNext={seek} onShow={show} onAgain={again} /></div></div>
+                        <div className={`hx-cd${s.covered && (pin.line || answer) ? " on" : ""}`}><div><Tell s={s} seen={seen} shown={shown} r={r} pin={pin.line} lists={lists} aligned={aligned} lines={used} code={plain} answer={answer} asks={asks(pin.line)} paused={paused} left={next(pin.line)} nudge={nudge} end={end?.(shown.some((l) => used.includes(l)))} onNext={seek} onShow={show} onAgain={again} /></div></div>
                         <div className="hx-segm ctab" role="group" aria-label="Build to show">
                             {sides.map((i) => <button key={i} type="button" aria-pressed={s.tab === i} onClick={() => turn(i)}>{short(p, i)}</button>)}
                         </div>
@@ -968,6 +977,8 @@ function Tell({ s, seen: found, shown, r, pin, lists, aligned, lines, code, answ
     const given = seen.filter((l) => shown.includes(l)).length;
     /** How the matching went so far; empty before the first line. */
     const score = seen.length ? `You matched ${seen.length - given} of ${lines.length} line${lines.length === 1 ? "" : "s"}.${given ? ` ${given} ${given === 1 ? "was" : "were"} shown.` : ""}` : "";
+    const repeat = <button type="button" className={given && end ? "hx-btn cag" : "hx-lk"} onClick={onAgain}>Match them again</button>;
+    const last = given ? <>{repeat} {end}</> : <>{end} {repeat}</>;
     /** `At -O0: 12 instructions. At -O2: 3.` */
     const counts = (of: (l: Listing) => number, of2 = there) => of2.map(({ l, i }, k) => <span key={i}>{whole(capital(say(p, i)))}: <b>{of(l)}</b>{k === 0 && ` ${count(of(l))}`}. </span>);
     if (!there.length) head = s.mine ? "This is your version. It is kept on this device." : null;
@@ -991,12 +1002,12 @@ function Tell({ s, seen: found, shown, r, pin, lists, aligned, lines, code, answ
             head = <>{right && <strong className="yes">Right. </strong>}<strong>Line {pin}.</strong> {counts((l) => became(l, pin), there.filter(({ i }) => s.views[i] === "asm"))}</>;
             if (gone >= 0) more = `No instruction carries this line's number ${say(p, there[gone]!.i)}. The compiler merged it into other lines or dropped it.`;
         }
-        if (s.covered) more = <>{more}{more && " "}{!left && <>{score} {end} <button type="button" className="hx-lk" onClick={onAgain}>Match them again</button></>}</>;
+        if (s.covered) more = <>{more}{more && " "}{!left && <>{score} {last}</>}</>;
         if (s.covered && left && !paused) press = ["Next line", () => onNext(left)];
     } else if (paused) head = "Press Done to match its lines.";
     else if (s.covered) {
         head = answer === "first" ? "Choose a line of C first, then press an instruction it became." : score || `${lines.length === 1 ? "One line" : `${lines.length} lines`} to match.`;
-        if (!left && score) more = <>{end} <button type="button" className="hx-lk" onClick={onAgain}>Match them again</button></>;
+        if (!left && score) more = last;
     } else if (p.length === 2 && same(p[0]!, p[1]!)) head = "Both sides are the same build. Change one of them.";
     else {
         const marked = aligned?.near && (aligned.changed > 0 || aligned.only[0] > 0 || aligned.only[1] > 0);

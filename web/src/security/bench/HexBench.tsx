@@ -46,7 +46,8 @@ export function HexBench({ onOpen }: { onOpen?: () => void }) {
     const [past, setPast] = useState(keptPast);
     /** Why what was typed into Hex or Letter is not a byte. */
     const [bad, setBad] = useState("");
-    const [password, setPassword] = useState("");
+    // a wrong one, so the first run after the change says what the lesson is about: the program prints what the bytes tell it to
+    const [password, setPassword] = useState("nope1234");
     const [run, setRun] = useState<{ password: string; prints: string; why: [string, number, string]; ok: boolean; of: readonly number[] } | null>(null);
     const [wide, setWide] = useState(true);
     /** Set when the next drawing should put the focus on the chosen byte. */

@@ -6,21 +6,23 @@ import { MARK, done, nextInRole, tone, type Model, type Role, type Step } from "
 import type { Trail } from "./trail";
 
 const share = (r: Role, n: number) => Math.round((100 * n) / r.core.length);
+/** A topic is its digit in its colour here too: ten of them are too many to tell apart by a colour alone. */
+const digit = (t: number) => t.toString(16).toUpperCase();
 const AT = "/security/roles/";
 /** The list its challenges are walked in. `steps`: what its page shows of it. */
 export const trailOf = (r: Role, steps: Step[] = r.steps): Omit<Trail, "steps"> => ({ to: AT + r.id, label: r.name, within: " in this track", ids: steps.map((s) => s.id) });
 /** The track a challenge was opened from. */
 const roleOf = (m: Model, trail: Trail | null) => m.roles.find((r) => trail?.to === AT + r.id);
 
-/** One strip, as wide for each topic as the track leans on it, and filled as far as that is solved. */
+/** One strip, as wide for each topic as the track leans on it, and filled as far as that is solved. `big`: with the digit of each topic in it. */
 export const Mix = ({ m, r, big }: { m: Model; r: Role; big?: boolean }) => (
     <div className={`hx-rt-mix${big ? " big" : ""}`} role="img" aria-label={r.mix.map(([t, l]) => `${m.topics[t]} ${share(r, l.length)}%`).join(", ")}>
-        {r.mix.map(([t, l]) => <i key={t} style={{ ...tone(t), flex: l.length, "--v": done(m, l) / l.length } as CSSProperties} title={`${m.topics[t]}: ${done(m, l)} of ${l.length} solved`} />)}
+        {r.mix.map(([t, l]) => <i key={t} style={{ ...tone(t), flex: l.length, "--v": done(m, l) / l.length } as CSSProperties} title={`${m.topics[t]}: ${done(m, l)} of ${l.length} solved`}>{big && <b>{digit(t)}</b>}</i>)}
     </div>
 );
 
 export const MixKey = ({ m, r, most }: { m: Model; r: Role; most?: number }) => (
-    <ul className="hx-rt-key">{r.mix.slice(0, most).map(([t, l]) => <li key={t} style={tone(t)}>{m.topics[t]} <b>{share(r, l.length)}%</b></li>)}</ul>
+    <ul className="hx-rt-key">{r.mix.slice(0, most).map(([t, l]) => <li key={t} style={tone(t)}><i>{digit(t)}</i>{m.topics[t]} <b>{share(r, l.length)}%</b></li>)}</ul>
 );
 
 /** Every track by job that holds a challenge, and how far each is. */

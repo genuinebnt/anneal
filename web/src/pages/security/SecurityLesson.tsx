@@ -2,7 +2,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import type { SecLesson } from "../../api";
+import { ApiError, type SecLesson } from "../../api";
 import { Back, MiniRow, Page, Pager, StepLink, Waiting } from "../../security/bits";
 import { lessonKey, restart, useLesson, useProgress, useSecurity } from "../../security/data";
 import { Rich, Txt } from "../../security/html";
@@ -17,9 +17,10 @@ export function SecurityLesson({ id }: { id: string }) {
     const q = useLesson(id);
     const qc = useQueryClient();
     const title = m?.lesson.get(id)?.title;
+    const none = (m && !title) || (q.error instanceof ApiError && q.error.status === 404);
     return (
-        <Page title={m && !title ? "No such lesson" : title}>
-            {m && !title ? (
+        <Page title={none ? "No such lesson" : title}>
+            {none ? (
                 <div className="hx-empty"><h1>There is no lesson called {id}</h1><Link className="hx-btn" to="/security/lessons">See all lessons</Link></div>
             ) : m && q.data ? <Lesson key={id} m={m} l={q.data} /> : <Waiting failed={failed || q.error} retry={() => (retry(), restart(qc, lessonKey(id)))} what="The lesson" shape="lesson" />}
         </Page>

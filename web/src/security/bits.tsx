@@ -8,7 +8,7 @@ import { useFreshMarks, useProgress } from "./data";
 import { Digits } from "./digits";
 import { Marked, Txt } from "./html";
 import { Book, Left, Pen, Right, TickMark } from "./icons";
-import { DIFFICULTY, PRIORITY, after, because, byteOf, done, home, mastered, noteLine, notesOf, platformOf, tone, type Group, type Model, type Skill, type Step } from "./model";
+import { DIFFICULTY, PRIORITY, after, because, byteOf, done, home, mastered, noteLine, notesOf, platformOf, standIn, tone, type Group, type Model, type Skill, type Step } from "./model";
 import { canMorph, morph } from "./morph";
 import { useReload } from "./reload";
 import { cameFrom, useFollow, watchWays } from "./trail";
@@ -205,7 +205,7 @@ export const NextContext = createContext<string | undefined>(undefined);
 export function StepRow({ m, s, where, text, marks, hit, bare = false, note = false, tag, place, onTick }: { m: Model; s: Step; where?: boolean; text?: string; marks?: readonly RegExp[]; hit?: boolean; bare?: boolean; note?: boolean; tag?: { cls: string; text: string } | null; place?: string; onTick?: () => void }) {
     const solved = m.solved.has(s.id);
     const next = useContext(NextContext) === s.id && !solved;
-    const notes = [...(s.own ? [solved ? "Stand-in done" : "Stand-in for now"] : []), ...notesOf(m, s)];
+    const notes = [...(standIn(s) ? [solved ? "Stand-in done" : "Stand-in for now"] : []), ...notesOf(m, s)];
     const about = text ?? s.new;
     const row = `${s.title} ${about} ${home(s)} ${platformOf(s)} ${PRIORITY[s.priority]}`;
     const why = marks?.length ? because(m, s, marks, row) : [];
@@ -287,7 +287,7 @@ export function Actions({ m, s, ids, open = false, small = false, quiet = false 
     const on = m.solved.has(s.id);
     const next = after(m, s, ids);
     const go = on && next && next.step !== s ? next : null;
-    const say = s.own ? (small ? ["Mark done", "Mark not done"] : ["Mark stand-in done", "Mark stand-in not done"]) : ["Mark solved", "Mark unsolved"];
+    const say = s.own ? (small || !standIn(s) ? ["Mark done", "Mark not done"] : ["Mark stand-in done", "Mark stand-in not done"]) : ["Mark solved", "Mark unsolved"];
     return (
         <>
             {open ? (

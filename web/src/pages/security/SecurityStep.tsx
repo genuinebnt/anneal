@@ -71,7 +71,7 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
     // a page with somewhere to go first keeps one filled button: marking waits for the tasks, or the bench
     const quiet = !proved && open.length > 0 && (full.tasks.length === 0 || ticked < full.tasks.length);
     const ids = trail && trail.to !== "/security" ? trail.ids : undefined;
-    const bench = stepBench(s.id, <Onward m={m} s={s} ids={ids} />, () => setProved(true));
+    const bench = stepBench(s.id, (again) => <Onward m={m} s={s} ids={ids} quiet={again} />, () => setProved(true));
     // where the tool is a desktop program, a phone does the work on the page
     const here = bench && !s.own && open.length > 0 ? ON_PAGE[s.id] : undefined;
     const toBench = here && <button type="button" className={`hx-btn two${phone ? "" : " hx-quiet"}`} onClick={() => jumpTo("bench", 14)}><span>{here}<small>on this page</small></span><Down /></button>;
@@ -173,7 +173,7 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
                             {s.language && <div><dt>Language</dt><dd>{s.language}</dd></div>}
                             {s.format && s.format !== "Any" && <div><dt>Format</dt><dd>{s.format}</dd></div>}
                             <div><dt>Kind</dt><dd>{s.kind}</dd></div>
-                            {s.relevance && <div><dt>Use in reversing</dt><dd>{RELEVANCE[s.relevance]}</dd></div>}
+                            {s.relevance && <div><dt>Useful for reversing</dt><dd>{RELEVANCE[s.relevance]}</dd></div>}
                             {level && level !== s.group && s.group.kind !== "level" && <div><dt>From</dt><dd><Link className="hx-x" {...groupLink(s.group)}>{capital(s.group.name)}</Link></dd></div>}
                         </dl>
                     </section>
@@ -206,39 +206,41 @@ function HowFar({ m, k }: { m: Model; k: Skill }) {
     );
 }
 
-/** What to press when the page's own exercise is done: mark the challenge, then open the next one. */
-function Onward({ m, s, ids }: { m: Model; s: Step; ids: readonly string[] | undefined }) {
+/** What to press when the page's own exercise is done: mark the challenge, then open the next one. `quiet`: something else comes first. */
+function Onward({ m, s, ids, quiet }: { m: Model; s: Step; ids: readonly string[] | undefined; quiet: boolean }) {
     const p = useProgress();
     const box = useRef<HTMLSpanElement>(null);
     const on = m.solved.has(s.id);
     const next = on ? after(m, s, ids) : null;
     // the button turns into the link, which takes the focus over
     const pressed = useRef(false);
+    const cls = `hx-btn${quiet ? " hx-quiet" : ""}`;
     useEffect(() => {
         if (on && pressed.current) box.current?.querySelector("a")?.focus({ preventScroll: true });
         pressed.current = false;
     }, [on]);
     return (
         <span ref={box} className="hx-onw">
-            {!on ? <button type="button" className="hx-btn" onClick={() => ((pressed.current = true), void p.solve(s, true))}>{s.own ? "Mark done" : "Mark solved"}</button> : next && next.step !== s && <StepLink id={next.step.id} className="hx-btn" data-next><span>{next.label}</span></StepLink>}
+            {!on ? <button type="button" className={cls} onClick={() => ((pressed.current = true), void p.solve(s, true))}>{s.own ? "Mark done" : "Mark solved"}</button> : next && next.step !== s && <StepLink id={next.step.id} className={cls} data-next><span>{next.label}</span></StepLink>}
         </span>
     );
 }
 
-/** `set`: `31 results: “heap”, Medium`; none when nothing was asked for. */
+/** Why this one came up, where the way back does not say it already. `set`: `31 results: “heap”, Medium`; none when nothing was asked for. */
 const WHY = {
-    level: (set?: string) => (set ? `Picked to suit your level, from ${set}.` : "Picked to suit your level. For harder ones, choose a difficulty in the list."),
-    asked: (set?: string) => `Picked from ${set ?? "the difficulty you chose"}.`,
-    solved: (set?: string) => (set ? `All solved, so this is one to do again. Picked from ${set}.` : "You have solved all of these, so this is one to do again."),
+    level: (set?: string) => (set ? "Picked to suit your level." : "Picked to suit your level. For harder ones, choose a difficulty in the list."),
+    asked: () => "",
+    solved: () => "You have solved all of these, so this is one to do again.",
 };
 
 /** Another from the same results, for a challenge that "Pick one for me" gave. Solved ones are passed over while there are others. */
-function Another({ m, id, all }: { m: Model; id: string; all: string[] }) {
+function Another({ m, id, all, children }: { m: Model; id: string; all: string[]; children: ReactNode }) {
     const navigate = useNavigate();
     const follow = useFollow();
     const from = others(id, all);
     const { why, set } = whyPicked(id);
-    if (!from) return null;
+    if (!from) return children;
+    const said = why && WHY[why](set);
     const open = from.filter((x) => x === id || !m.solved.has(x));
     const press = () => {
         const left = open.length > 1;
@@ -250,7 +252,8 @@ function Another({ m, id, all }: { m: Model; id: string; all: string[] }) {
     return (
         <>
             <button type="button" className="hx-back" onClick={press}>Pick another</button>
-            {why && <small className="hx-pw">{WHY[why](set)}</small>}
+            {children}
+            {said && <small className="hx-pw">{said}</small>}
         </>
     );
 }
@@ -261,6 +264,8 @@ function Ways({ m, g, id, trail }: { m: Model; g: Group; id: string; trail: Trai
     const name = g.kind === "level" ? `Level ${g.number}, ${g.name}` : capital(g.name);
     const home = g.kind === "level" ? "/security/path" : `/security/tracks/${g.id}`;
     const link = g.kind === "level" ? ({ to: "/security/path", search: { level: g.number!, step: id } } as const) : ({ to: "/security/tracks/$id", params: { id: g.id }, search: { step: id } } as const);
+    // a picked one names what it was picked from
+    const { set } = whyPicked(id);
     if (!trail || trail.to === home) return <p className="hx-bks"><Back {...link}>{name}</Back></p>;
     return (
         <p className="hx-bks">
@@ -275,10 +280,9 @@ function Ways({ m, g, id, trail }: { m: Model; g: Group; id: string; trail: Trai
                     else router.history.push(trail.to);
                 }}
             >
-                <Left />Back to {trail.label}
+                <Left />Back to {set?.startsWith(`${trail.label}:`) ? set : trail.label}
             </a>
-            <Another m={m} id={id} all={trail.ids} />
-            <Link className="hx-back" {...link}>In {g.kind === "level" ? name.replace("L", "l") : name}</Link>
+            <Another m={m} id={id} all={trail.ids}><Link className="hx-back" {...link}>In {g.kind === "level" ? name.replace("L", "l") : name}</Link></Another>
         </p>
     );
 }

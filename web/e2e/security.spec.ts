@@ -2041,7 +2041,7 @@ test("a part of a lesson is found from anywhere and opened at its heading", asyn
 test("Pick one for me keeps the results, and another comes from the same ones", async ({ page }) => {
     await page.goto("/security/challenges?q=rsa&diff=3");
     await page.getByRole("button", { name: "Pick one for me" }).click();
-    const back = page.getByRole("link", { name: /^Back to \d+ results$/ });
+    const back = page.getByRole("link", { name: /^Back to \d+ results(: Medium, “rsa”)?$/ });
     await expect(back).toBeVisible();
     const ids = new Set([page.url()]);
     for (let i = 0; i < 2; i++) {
@@ -2365,22 +2365,29 @@ test("the topics stay over a long list of skills and mark the one you are in", a
     await expect(parts.locator("li").first()).toBeInViewport();
 });
 
-test("the other view of the map opens at the chosen byte, above its card", async ({ page }) => {
+test("the switch between digits and names stays under the finger, and the card leads to its byte", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/security");
-    const byte = page.locator("[data-b]").nth(150);
-    await byte.click();
-    const card = page.locator(".hx-sheet");
-    await expect(card).toBeVisible();
-    const id = (await byte.getAttribute("data-b"))!;
-    for (const name of ["Names", "Digits"]) {
-        await page.getByRole("button", { name, exact: true }).evaluate((e: HTMLElement) => e.click());
-        await expect.poll(async () => {
-            const b = (await page.locator(`[data-b="${id}"]`).boundingBox())!;
-            const c = (await card.boundingBox())!;
-            return b.y > 110 && b.y + b.height < c.y;
-        }).toBe(true);
+    for (const width of [390, 1440]) {
+        await page.setViewportSize({ width, height: 844 });
+        await page.goto("/security");
+        const byte = page.locator("[data-b]").nth(150);
+        await byte.click();
+        const id = (await byte.getAttribute("data-b"))!;
+        await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+        for (const name of ["Names", "Digits"]) {
+            const press = page.getByRole("button", { name, exact: true });
+            await press.scrollIntoViewIfNeeded();
+            const y = (await press.boundingBox())!.y;
+            await press.click();
+            await expect(press).toHaveAttribute("aria-pressed", "true");
+            await page.waitForTimeout(100);
+            expect(Math.abs((await press.boundingBox())!.y - y), `${name} at ${width}`).toBeLessThan(2);
+        }
+        if (width > 980) continue;
+        await page.getByRole("button", { name: "Names", exact: true }).click();
+        await page.locator(".hx-sheet").getByRole("button", { name: /back to its byte$/ }).click();
+        await expect(page.locator(`[data-b="${id}"]`)).toBeInViewport();
+        await page.getByRole("button", { name: "Digits", exact: true }).evaluate((e: HTMLElement) => e.click());
     }
 });
 
@@ -3014,7 +3021,8 @@ test("a challenge that was picked says what it was picked from", async ({ page }
     await expect(why).toContainText("Picked to suit your level.");
     await page.goto("/security/challenges?diff=3");
     await page.getByRole("button", { name: "Pick one for me" }).click();
-    await expect(why).toHaveText(/^Picked from [\d,]+ results: .+\.$/);
+    await expect(page.getByRole("link", { name: /^Back to [\d,]+ results: Medium$/ })).toBeVisible();
+    await expect(why).toHaveCount(0);
     await page.goto("/security/c/t-hex");
     await page.locator("h1").waitFor();
     await expect(why).toHaveCount(0);
@@ -3411,7 +3419,9 @@ test("a pick says which results it is from", async ({ page }) => {
     await page.goto("/security/challenges?q=heap&diff=3");
     const n = (await page.locator("#res").innerText()).match(/[\d,]+/)![0];
     await page.getByRole("button", { name: "Pick one for me" }).click();
-    await expect(page.locator(".hx-pw")).toHaveText(`Picked from ${n} results: Medium, “heap”.`);
+    await expect(page.getByRole("link", { name: /^Back to/ })).toHaveText(`Back to ${n} results: Medium, “heap”`);
+    await page.getByRole("button", { name: "Pick another" }).click();
+    await expect(page.getByRole("link", { name: /^Back to/ })).toHaveText(`Back to ${n} results: Medium, “heap”`);
 });
 
 test("the lessons stand in the order of the topics, each with its digit", async ({ page }) => {
@@ -3894,4 +3904,86 @@ test("the name of each build stays over its listing once its bar has scrolled aw
     await expect.poll(over).toEqual(["-O0", "-O2"]);
     const [line, name] = await Promise.all([page.locator(".hx-cd").boundingBox(), page.locator(".cnm").first().boundingBox()]);
     expect(Math.abs(line!.y + line!.height - name!.y)).toBeLessThan(2);
+});
+
+test("a line that is shown has its first instruction in sight in both builds", async ({ page }) => {
+    for (const height of [760, 1080])
+        for (const line of [10, 12, 13]) {
+            await page.setViewportSize({ width: 1440, height });
+            await page.goto("/security/c/hello");
+            // from the start each time: a line that was shown stays shown
+            await page.evaluate(() => localStorage.clear());
+            await page.reload();
+            await page.locator(`.csrc .cl[data-c="${line}"]`).click();
+            await page.locator(".hx-cd").getByRole("button", { name: "Show this line" }).click();
+            for (const build of ["#p0", "#p1"]) await expect(page.locator(`${build} .cl.hot`).first(), `line ${line}, ${build} at ${height}`).toBeInViewport({ ratio: 1 });
+        }
+});
+
+test("after lines were shown, matching them again comes before marking the challenge", async ({ page }) => {
+    await clear(page, "hello");
+    await page.goto("/security/c/hello");
+    await page.locator('.csrc .cl[data-c="8"]').click();
+    const said = page.locator(".hx-cd");
+    for (let i = 0; i < 6; i++) {
+        await said.getByRole("button", { name: "Show this line" }).click();
+        if (i < 5) await said.getByRole("button", { name: "Next line" }).click();
+    }
+    const again = said.getByRole("button", { name: "Match them again" });
+    const mark = said.getByRole("button", { name: "Mark done" });
+    await expect(again).toHaveClass("hx-btn cag");
+    await expect(mark).toHaveClass(/hx-quiet/);
+    // one name for the mark wherever it can be made
+    await expect(page.getByRole("button", { name: "Mark done" })).toHaveCount(2);
+    await mark.click();
+    await expect(page.locator(".k-tt")).toContainText(/Done\s*C01/);
+    await page.locator(".k-tact").last().click();
+    await again.click();
+    await page.locator('.csrc .cl[data-c="8"]').click();
+    for (let i = 0; i < 6; i++) {
+        const line = await page.locator('.csrc .cl[aria-selected="true"]').getAttribute("data-c");
+        await page.locator(`#p0 .cl[data-c="${line}"]`).first().click();
+        if (i < 5) await said.getByRole("button", { name: "Next line" }).click();
+    }
+    await expect(said).toContainText("You matched 6 of 6 lines.");
+    await expect(again).toHaveClass("hx-lk");
+    await expect(mark).not.toHaveClass(/hx-quiet/);
+});
+
+test("a lesson that does not exist never reads as a failure of anneal", async ({ page }) => {
+    // the list comes late, so only the lesson's own answer can say it
+    await page.route("**/api/security", async (route) => {
+        await new Promise((done) => setTimeout(done, 1500));
+        await route.continue().catch(() => undefined);
+    });
+    await page.goto("/security/lessons/nope");
+    await expect(page.locator(".hx-empty")).toBeVisible();
+    expect(await page.locator(".hx-empty").innerText()).toContain("There is no lesson called nope");
+});
+
+test("every stage has its bar, and a track's topics have their digits", async ({ page }) => {
+    await page.goto("/security/tracks/games");
+    const tiles = page.locator(".hx-js button");
+    await expect(tiles.first()).toBeVisible();
+    await expect(tiles.filter({ hasNot: page.locator("i, .ok") })).toHaveCount(0);
+    for (const colorScheme of ["dark", "light"] as const) {
+        await page.emulateMedia({ colorScheme });
+        await page.goto("/security/roles/malware");
+        const keys = page.locator(".hx-rt-key li");
+        await expect(keys.first()).toBeVisible();
+        for (const t of await keys.allInnerTexts()) expect(t).toMatch(/^[0-9A-F]\s*\S.* ?\d+%$/s);
+        await expect(page.locator(".hx-rt-mix.big i").first().locator("b").first()).toHaveText((await keys.first().innerText())[0]!);
+    }
+});
+
+test("the first run of the lock tries a wrong password", async ({ page }) => {
+    await page.goto("/security/c/t-hex");
+    await page.locator('[data-h="46"]').click();
+    for (const k of "4f70656e6564") await page.keyboard.press(k);
+    await page.getByRole("button", { name: "Run lock" }).click();
+    await expect(page.locator(".hx-out")).toContainText("Opened");
+    await expect(page.locator(".hx-out")).toContainText("You changed what it says, not what it decides.");
+    await page.getByLabel("Password to try").fill("");
+    await page.getByRole("button", { name: "Run lock" }).click();
+    await expect(page.locator(".hx-out")).toContainText("usage: lock");
 });

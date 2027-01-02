@@ -131,7 +131,7 @@ export function Stages({ m, id, role = false, stages, rest = [], step, bar }: { 
                                 <b>{own?.[1] ?? i + 1}{here && <em>you are here</em>}</b>
                                 <span>{s.title.slice(own?.[0].length ?? 0)}</span>
                                 {steps.length > 0 && n === steps.length ? <small className="ok" role="img" aria-label="All solved"><TickMark /></small> : <small>{n}/{steps.length}</small>}
-                                {n > 0 && n < steps.length && <i style={{ "--p": n / steps.length } as CSSProperties} />}
+                                {n < steps.length && <i style={{ "--p": n / steps.length } as CSSProperties} />}
                             </button>
                         );
                     })}
