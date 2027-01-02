@@ -11,6 +11,12 @@
         "file": "VMware-tools-windows-13.1.10.iso",
         "sha256": "4ada337470221204d6d592b7eb0610a38588a1280234d0aa2aeb07ea7de44127"
     },
+    "windows-security": {
+        "page": "https://support.microsoft.com/help/5007651",
+        "url": "https://catalog.s.download.windowsupdate.com/d/msdownload/update/software/defu/2025/04/securityhealthsetup_1528aebc5e90a333bf0f8a3f0d98b458311581fa.exe",
+        "file": "securityhealthsetup.exe",
+        "sha256": "64e7932830a0fb21a640b6194c81212eab1a8a3164e5de3873358ca48416f62a"
+    },
     "ubuntu": {
         "url": "https://cloud-images.ubuntu.com/releases/noble/release-20261213/ubuntu-24.04-server-cloudimg-amd64.vmdk",
         "file": "ubuntu-24.04-server-cloudimg-amd64.vmdk",

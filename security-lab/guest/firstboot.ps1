@@ -14,7 +14,7 @@ powercfg /change standby-timeout-ac 0
 powercfg /change monitor-timeout-ac 0
 powercfg /hibernate off
 New-ItemProperty -Force 'HKLM:\SYSTEM\CurrentControlSet\Control\Network' -Name NewNetworkWindowOff -Value '' -ErrorAction SilentlyContinue | Out-Null
-Set-ExecutionPolicy -Scope LocalMachine RemoteSigned -Force
+Set-ExecutionPolicy -Scope LocalMachine RemoteSigned -Force -ErrorAction SilentlyContinue
 
 $tools = Get-PSDrive -PSProvider FileSystem | ForEach-Object { Join-Path $_.Root 'setup.exe' } |
     Where-Object { (Test-Path $_) -and (Get-Item $_).VersionInfo.ProductName -like 'VMware Tools*' } | Select-Object -First 1

@@ -45,7 +45,10 @@ the guide.
 build the missing ones (Linux, Kali, a sealed malware pair, a kernel target), and put a guide step's files on the right machine.
 Start with `security-lab/README.md`. Nothing in the app, the API or the deploy uses this folder.
 
-- Tested without VMware: 50 checks against a stand-in (`security-lab/tests`), the Linux tool installer in Ubuntu's own image.
+- Tested without VMware: 50 checks against a stand-in (`security-lab/tests`), the Linux tool installer in Ubuntu's own image, and
+  a real Windows 11 in an emulator: the unattended install, the scripts under its PowerShell 5.1, the 90-day licence, Defender off.
+- Defender in `win-mal`: Windows lets only a person switch it off (two switches, `lib/build.ps1` asks), and this edition needs
+  Microsoft's download of the Windows Security app first (`windows-security` in `downloads.json`).
 - Not done yet: a run on a real VMware. The owner's machines are the first.
 - `catalog.json` is made from the guide's `site_data.json`; run `make_catalog.py` again when steps change.
 

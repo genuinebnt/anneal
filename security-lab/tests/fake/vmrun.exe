@@ -78,6 +78,13 @@ else:
                 (guest / "drive_c/lab/tools.status").write_text("".join(f"ok {p}\n" for p in (guest / "drive_c/lab/request.txt").read_text().split()))
                 (guest / "drive_c/lab/tools.done").write_text("0 failed\n")
                 sys.exit()
+            if rest[0].lower().endswith("powershell.exe") and "defender" in rest[-1]:  # the app arrives, then the switches are turned
+                seen = guest / "asked"
+                count = len(seen.read_text()) if seen.exists() else 0
+                seen.write_text("x" * (count + 1))
+                answer = ["installing", "waiting", "waiting", "ready"][min(count, 3)] if "check" in rest[-1] else "off"
+                (guest / "drive_c/lab/defender.txt").write_text(answer + "\n")
+                sys.exit()
             done = subprocess.run(["wine", *rest], env=env, cwd=guest / "drive_c", stdin=subprocess.DEVNULL, capture_output=True)
         else:
             mounts = "".join(f"mount --bind {guest}{d} {d} && " for d in ("/etc", "/usr/local/bin", "/home", "/tmp")

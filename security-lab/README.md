@@ -36,7 +36,9 @@ firewall and Windows settings.
 | `.\lab new kernel` | `win-target`, Windows 11 to debug the kernel of | 60 GB |
 | `.\lab domain MINILAB` | A Windows domain, built by GOAD's own installer | up to 115 GB |
 
-Nothing has to be pressed while they install. A build that stops carries on when you run the same command again.
+Nothing has to be pressed while they install, except once in `win-mal`: Microsoft Defender deletes the tools and every sample, and
+Windows lets only a person switch it off. The script says when and where (two switches on one page), and then keeps it off. A build
+that stops carries on when you run the same command again.
 
 Windows comes from Microsoft as the free 90-day evaluation of Windows 11 Enterprise LTSC 2024. When it runs out the machine shuts
 itself down every hour: build it again. Sign-ins are `lab` / `lab`, `kali` / `kali` and `remnux` / `malware`.
@@ -103,4 +105,5 @@ Machines and downloads live in `%USERPROFILE%\SecurityLab`. Set `SECURITY_LAB_HO
 
 On Linux, as root, with PowerShell 7, Pester, Wine (with 32-bit support) and 7-Zip: `pwsh -c "Invoke-Pester security-lab/tests"`.
 VMware is replaced by a stand-in there, and the scripts for the machines really run, Windows ones in Wine. What the tests can't
-show is how VMware itself behaves.
+show is how VMware itself behaves. To try the answer file in QEMU, add `-machine pc,smbios-entry-point-type=32`: without it
+Windows Setup crashes at 76%.
