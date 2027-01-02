@@ -96,6 +96,11 @@ def run(path, arch, stdin="", now=0, args=()):
             at = heap[0]
             heap[0] += (a[0] + 31) & ~15
             return at
+        elif name in ("_memcpy", "___memcpy_chk"):
+            uc.mem_write(a[0], bytes(uc.mem_read(a[1], a[2])))
+            return a[0]
+        elif name == "_bzero":
+            uc.mem_write(a[0], bytes(a[1]))
         elif name in ("_free", "__ZdlPvm"):
             return 0
         else:

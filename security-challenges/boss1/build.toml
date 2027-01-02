@@ -18,6 +18,6 @@ macos-x64 = "emulated"
 [[answers]]
 id = "code"
 prompt = "The code the program prints at the end"
-example = "WORD-WORD-WORD"
+example = "WORD-WORD-WORD-WORD"
 salt = "boss1-code"
 text = "NIGHT-OWL-CLOCKS-OUT"

@@ -11,7 +11,7 @@ sudo apt install gcc gdb gcc-13-multilib gcc-aarch64-linux-gnu qemu-user gcc-min
     g++-aarch64-linux-gnu g++-mingw-w64 lld-18 gdb-multiarch
 rustup toolchain install 1.101.0 --profile minimal \
     -t x86_64-pc-windows-gnu -t aarch64-unknown-linux-gnu
-python3 -m venv .venv && .venv/bin/pip install ziglang==0.17.1 unicorn lief capstone
+python3 -m venv .venv && .venv/bin/pip install ziglang==0.17.1 unicorn lief capstone cryptography
 .venv/bin/python build.py boss1
 .venv/bin/python boss1/test.py
 ```

@@ -1,0 +1,55 @@
+id = "constants"
+version = 1
+kind = "challenge"
+run = """
+This program holds eight ciphers and hash functions, in boxes numbered 1 to 8. Each box turns your text into bytes and prints them in hex. The program is stripped and optimised, and it doesn't tell you what's in a box:
+
+```console
+$ ./constants 1 hello
+```
+
+1. Name all eight. Use these spellings, in the order of the boxes, with a space between them: `aes`, `blowfish`, `chacha20`, `crc-32`, `des`, `md5`, `rc4`, `salsa20`, `sha-1`, `sha-256`, `sm4`, `tea`, `xtea`. Five of these aren't used.
+2. Somebody has changed one of the eight, so it no longer works like the real one. Find out which.
+3. `message.txt` was made by the changed box. Decrypt it and give the word it tells you.
+
+Malware authors do this too. They take a well-known cipher and change a number in it, so that ready-made tools recognise the name and then decrypt to nonsense.
+
+**Linux or WSL**
+
+```console
+$ unzip constants-linux-x64.zip && cd constants
+$ chmod +x constants && ./constants 1 hello
+```
+
+**Windows**
+
+Unzip it and run `.\\constants.exe 1 hello` in a terminal. The file is new and unsigned, so SmartScreen or Defender may ask about it.
+
+**Mac with Apple silicon**
+
+```console
+$ cd constants
+$ xattr -d com.apple.quarantine constants
+$ chmod +x constants && ./constants 1 hello
+```
+"""
+
+[[hints]]
+text = """
+`main` picks the box from a table of eight pointers. Name those eight functions box1 to box8, then look at one at a time. Write down every large number and every table it uses, and search the web for the numbers. Look at the output as well: try texts of 1, 8, 9 and 17 letters, and see how its length changes.
+"""
+
+[[hints]]
+text = """
+- **Same length every time:** a hash or a checksum. **Same length as your text:** a stream cipher. **Rounded up to 8 or 16 bytes:** a block cipher.
+- A number can hide as its opposite. `sub edx, 0x61c88647` is the same as adding `0x9e3779b9`.
+- One box has no special numbers at all. It fills 256 bytes with 0 to 255 and then swaps them around.
+- To find the changed one, compare each box with the real thing. Python's `hashlib` and `zlib` cover the hashes. For the ciphers, take the key out of the program and use a library such as `cryptography`.
+"""
+
+[[hints]]
+text = """
+The changed one is box 4. Copy its table of 256 bytes out of the file and compare it with the one in the standard (FIPS 197). Two entries have traded places.
+
+It works on blocks of 16 bytes, one at a time, with no chaining, and the end is filled with zeros. The key is the 16 bytes that it copies to the stack first. To decrypt, take any small implementation of the cipher in Python, give it the changed table, and build the inverse table from that one.
+"""

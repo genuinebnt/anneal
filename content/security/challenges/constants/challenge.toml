@@ -1,0 +1,111 @@
+id = "constants"
+version = 1
+kind = "challenge"
+run = """
+This program holds eight ciphers and hash functions, in boxes numbered 1 to 8. Each box turns your text into bytes and prints them in hex. The program is stripped and optimised, and it doesn't tell you what's in a box:
+
+```console
+$ ./constants 1 hello
+```
+
+1. Name all eight. Use these spellings, in the order of the boxes, with a space between them: `aes`, `blowfish`, `chacha20`, `crc-32`, `des`, `md5`, `rc4`, `salsa20`, `sha-1`, `sha-256`, `sm4`, `tea`, `xtea`. Five of these aren't used.
+2. Somebody has changed one of the eight, so it no longer works like the real one. Find out which.
+3. `message.txt` was made by the changed box. Decrypt it and give the word it tells you.
+
+Malware authors do this too. They take a well-known cipher and change a number in it, so that ready-made tools recognise the name and then decrypt to nonsense.
+
+**Linux or WSL**
+
+```console
+$ unzip constants-linux-x64.zip && cd constants
+$ chmod +x constants && ./constants 1 hello
+```
+
+**Windows**
+
+Unzip it and run `.\\constants.exe 1 hello` in a terminal. The file is new and unsigned, so SmartScreen or Defender may ask about it.
+
+**Mac with Apple silicon**
+
+```console
+$ cd constants
+$ xattr -d com.apple.quarantine constants
+$ chmod +x constants && ./constants 1 hello
+```
+"""
+
+[[hints]]
+text = """
+`main` picks the box from a table of eight pointers. Name those eight functions box1 to box8, then look at one at a time. Write down every large number and every table it uses, and search the web for the numbers. Look at the output as well: try texts of 1, 8, 9 and 17 letters, and see how its length changes.
+"""
+
+[[hints]]
+text = """
+- **Same length every time:** a hash or a checksum. **Same length as your text:** a stream cipher. **Rounded up to 8 or 16 bytes:** a block cipher.
+- A number can hide as its opposite. `sub edx, 0x61c88647` is the same as adding `0x9e3779b9`.
+- One box has no special numbers at all. It fills 256 bytes with 0 to 255 and then swaps them around.
+- To find the changed one, compare each box with the real thing. Python's `hashlib` and `zlib` cover the hashes. For the ciphers, take the key out of the program and use a library such as `cryptography`.
+"""
+
+[[hints]]
+text = """
+The changed one is box 4. Copy its table of 256 bytes out of the file and compare it with the one in the standard (FIPS 197). Two entries have traded places.
+
+It works on blocks of 16 bytes, one at a time, with no chaining, and the end is filled with zeros. The key is the 16 bytes that it copies to the stack first. To decrypt, take any small implementation of the cipher in Python, give it the changed table, and build the inverse table from that one.
+"""
+
+[[downloads]]
+file = "constants-linux-x64.zip"
+build = "D"
+os = "linux"
+arch = "x64"
+format = "ELF"
+bytes = 6792
+sha256 = "11d4e3b24b9bb0ec8b84c74ba86550925379f6c6582ed6333131374e28a1bc80"
+tested = "run"
+
+[[downloads]]
+file = "constants-linux-arm64.zip"
+build = "D"
+os = "linux"
+arch = "arm64"
+format = "ELF"
+bytes = 7226
+sha256 = "cef55c5fc06add2446f200ca6b2f9c382ab2e74de49983db00759f2dfa78fc74"
+tested = "emulated"
+
+[[downloads]]
+file = "constants-windows-x64.zip"
+build = "D"
+os = "windows"
+arch = "x64"
+format = "PE"
+bytes = 24197
+sha256 = "0c3cb6c3c232e08a87b301bc5ef325dfbaebd3434d3abbbe67c31b4534034fa5"
+tested = "emulated"
+
+[[downloads]]
+file = "constants-macos-arm64.zip"
+build = "D"
+os = "macos"
+arch = "arm64"
+format = "Mach-O"
+bytes = 6055
+sha256 = "204658e40f7b3c868924e66ad771e0f18bded9000e02e2e848cc762fe633b489"
+tested = "emulated"
+
+[[answers]]
+id = "names"
+prompt = "The eight names in order, with a space between them"
+example = "aes aes rc4 rc4 md5 md5 xtea xtea"
+case_sensitive = false
+salt = "constants-names"
+sha256 = ["f99fdcf4022565190814b042e632f4459feba48f31c26b8433f62fa5abd8edc0"]
+
+[[answers]]
+id = "word"
+prompt = "The word in the decrypted message"
+example = "APPLE"
+case_sensitive = false
+salt = "constants-word"
+sha256 = ["6a1bb93cc22ae70af945b9b2b4ca75c5533016676b286162083da1e5184b09c3"]
