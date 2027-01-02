@@ -17,14 +17,14 @@ const guides = new WeakMap<SecOverview["groups"], Guide>();
 function modelOf(o: SecOverview): Model {
     let g = guides.get(o.groups);
     if (!g) guides.set(o.groups, (g = guideOf(o)));
-    return { ...g, solved: new Set(Object.keys(o.progress.solved)), read: new Set(o.progress.read), passed: new Set(o.progress.passed) };
+    return { ...g, solved: new Set(Object.keys(o.progress.solved)), notes: new Map(Object.entries(o.progress.notes)), read: new Set(o.progress.read), passed: new Set(o.progress.passed) };
 }
 
 export function useSecurity() {
     const qc = useQueryClient();
     const q = useQuery({ queryKey: KEY, queryFn: api.security, staleTime: 5 * 60_000 });
     const model = useMemo(() => (q.data ? modelOf(q.data) : undefined), [q.data]);
-    return { model, failed: q.isError && !q.data, retry: () => restart(qc, KEY) };
+    return { model, failed: q.data ? null : q.error, retry: () => restart(qc, KEY) };
 }
 
 /** Loads again at once, also while an earlier try is waiting for its next turn. */
@@ -209,6 +209,11 @@ export function useProgress() {
                         await save(now, theirs);
                     });
                     qc.setQueryData<SecStepView>(stepKey(id), (v) => v && { ...v, state: { ...v.state, note: now } });
+                    // the lists find it from now on
+                    patch(qc, (p) => {
+                        const { [id]: _, ...notes } = p.notes;
+                        return { ...p, notes: now.trim() ? { ...notes, [id]: now } : notes };
+                    });
                     dropDraft(id, note);
                     return now;
                 } catch {

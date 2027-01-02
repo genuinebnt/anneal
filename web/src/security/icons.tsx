@@ -15,4 +15,5 @@ export const TickMark = draw("M3.5 8.5l3 3 6-7", 2.4);
 export const Left = draw("M10 3.5 5.5 8l4.5 4.5");
 export const Right = draw("M6 3.5 10.5 8 6 12.5");
 export const Close = draw("M4 4l8 8M12 4l-8 8");
+export const Pen = draw("M3 13l.7-3 7-7 2.3 2.3-7 7zM9.2 4.5l2.3 2.3", 1.4, "hx-pen");
 export const Small = draw("M5 5l6 6M11 5l-6 6");

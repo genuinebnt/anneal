@@ -44,6 +44,8 @@ export interface Guide {
 }
 export interface Model extends Guide {
     solved: Set<string>;
+    /** Your own notes, by step. */
+    notes: Map<string, string>;
     read: Set<string>;
     passed: Set<number>;
 }
@@ -260,7 +262,7 @@ export interface Filters {
     priority?: SecPriority;
     platform?: string;
     from?: From;
-    state?: "todo" | "done";
+    state?: "todo" | "done" | "note";
     sort?: "easy" | "hard";
 }
 
@@ -277,7 +279,7 @@ export function readFilters(s: Record<string, unknown>): Filters {
         priority: one(s.priority, ["must", "practice", "optional"]),
         platform: one(s.platform, Object.keys(PLATFORM)),
         from: one(s.from, Object.keys(FROM) as From[]),
-        state: one(s.state, ["todo", "done"]),
+        state: one(s.state, ["todo", "done", "note"]),
         sort: one(s.sort, ["easy", "hard"]),
     };
     return Object.fromEntries(Object.entries(f).filter(([, v]) => v !== undefined)) as Filters;
@@ -319,7 +321,9 @@ const has = (text: string, w: string) => (how(text, w) ?? 9) < (w.length > 3 ? 3
 
 /** One thing a search asks for: how well a step answers it (0 is best), or null for not at all. A word of its own comes before the start
  *  of a word, that before the inside of one, and a title before what a step teaches and the topic it is in. */
-type Ask = (s: Step) => number | null;
+type Ask = (s: Step, note?: string) => number | null;
+/** After everything the guide itself says. */
+const IN_NOTE = 12;
 /** `stack 0` also finds Stack Zero. */
 const SPELLED = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
 /** `inside`: whether the inside of another word counts. */
@@ -399,14 +403,32 @@ export function readSearch(g: Guide, q = ""): { text: string; asks: Ask[]; codes
         // `rsa` inside `universal` is not meant, unless there is nothing else
         const inside = w.length > 3 || (w.length > 1 && !g.steps.some((s) => inText(s, w) !== null));
         marks.push(marking(w, inside));
-        asks.push((s) => {
+        asks.push((s, note) => {
             if (byte && byteOf(s) === code) return 0;
             const long = SHORT[w] ? s.hay.findIndex((h) => h.includes(SHORT[w]!)) : -1;
             const r = Math.min(inText(s, w, inside) ?? 9, long < 0 ? 9 : long + 1, DIFFICULTY_WORD[w] === s.difficulty ? 2 : 9);
-            return r === 9 && inText(s, w, inside) === null ? null : r;
+            if (r < 9 || inText(s, w, inside) !== null) return r;
+            const t = note ? how(note, w) : null;
+            return t === null || (t === 2 && !inside) ? null : IN_NOTE;
         });
     }
     return { text, asks, codes: [...codes], marks };
+}
+
+/** Whether a step is among those that a choice of Progress shows. */
+export const isIn = (m: Model, s: Step, state: NonNullable<Filters["state"]>) => (state === "note" ? m.notes.has(s.id) : (state === "done") === m.solved.has(s.id));
+
+/** The line of a note to show under its step: the one with a word of the search that the row does not show, or the first when `any`. */
+export function noteLine(note: string, marks: readonly RegExp[], row: string, any: boolean): string | undefined {
+    const lines = note.split("\n").map((l) => l.trim()).filter(Boolean);
+    const sought = marks.filter((re) => row.search(re) < 0);
+    const line = lines.find((l) => sought.some((re) => l.search(re) >= 0)) ?? (any ? lines[0] : undefined);
+    if (!line || line.length <= 120) return line;
+    // a long line is cut around what was searched for
+    const at = Math.max(0, Math.min(...sought.map((re) => line.search(re)).filter((i) => i >= 0), line.length) % line.length - 40);
+    const from = at ? line.indexOf(" ", at) + 1 || at : 0;
+    const to = line.length - from > 120 ? line.lastIndexOf(" ", from + 120) : line.length;
+    return `${from ? "… " : ""}${line.slice(from, to > from ? to : from + 120)}${(to > from ? to : from + 120) < line.length ? " …" : ""}`;
 }
 
 /** The steps that pass every filter, those that answer the search best first. `keep`: steps that stay although their state no longer
@@ -421,13 +443,15 @@ export function find(m: Model, f: Filters, keep: ReadonlySet<string> = new Set()
             (f.diff && !f.diff.includes(String(s.difficulty))) ||
             (f.priority && s.priority !== f.priority) ||
             (f.platform && s.platform !== f.platform) ||
-            [f.state, state].some((x) => x && !keep.has(s.id) && (x === "done") !== m.solved.has(s.id)) ||
+            [f.state, state].some((x) => x && !keep.has(s.id) && !isIn(m, s, x)) ||
             !from(s)
         )
             continue;
         let sum: number | null = 0;
+        const note = asks.length ? m.notes.get(s.id) : undefined;
+        const noted = note && simple(note);
         for (const ask of asks) {
-            const r = ask(s);
+            const r = ask(s, noted);
             sum = r === null ? null : sum + r;
             if (sum === null) break;
         }

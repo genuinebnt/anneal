@@ -10,6 +10,7 @@ import { Chevron, Right, TickMark } from "../../security/icons";
 import { done, levelOf, levels, listed, mastered, nextUp, tone, type Group, type Model } from "../../security/model";
 import { calm } from "../../security/morph";
 import { keep, kept as reloaded } from "../../security/reload";
+import { scrollPage, sight } from "../../security/sight";
 import { TrailContext } from "../../security/trail";
 import { landOn, useSpy } from "./shared";
 
@@ -55,8 +56,18 @@ function Flow({ m }: { m: Model }) {
         void navigate({ to: "/security/path", search: level ? { level } : {}, replace: true, resetScroll: false, state: (s) => ({ ...s, landed: true }) });
     };
     const show = (id: string, on: boolean) => setOpen((o) => new Set(on ? [...o, id] : [...o].filter((x) => x !== id)));
+    /** The level that was just opened by hand. */
+    const [fresh, setFresh] = useState<{ level: number } | null>(null);
+    // its first rows come into view; one that shows them already stays where it is
+    useEffect(() => {
+        const box = fresh && flow.current?.querySelector<HTMLElement>(`#level-${fresh.level}`);
+        const row = box && [...box.querySelectorAll(".hx-st")].slice(0, 3).at(-1);
+        const [top, low] = sight();
+        if (row && row.getBoundingClientRect().bottom > low) scrollPage(box.getBoundingClientRect().top - top - 14);
+    }, [fresh]);
     const toggle = (g: Group, on: boolean) => {
         show(g.id, on);
+        setFresh(on ? { level: g.number! } : null);
         if (on) name(g.number ?? undefined);
         else if (asked === g.number) name(undefined);
     };
@@ -136,10 +147,10 @@ function Flow({ m }: { m: Model }) {
                         </section>
                         <section>
                             <h2>Your balance of topics</h2>
-                            <p>Solved on the path, by topic. A short bar is a good place to switch to.</p>
+                            <p>Solved on the path, by topic. A short bar is a good place to switch to: press it for what is left there.</p>
                             <ul className="hx-bal">
                                 {topics.map((t) => (
-                                    <li key={t.i}><span>{t.name}</span><Bar value={done(m, t.steps)} of={t.steps.length} color={`var(--tp${t.i})`} /><b>{done(m, t.steps)}/{t.steps.length}</b></li>
+                                    <li key={t.i}><Link to="/security/challenges" search={{ topic: t.i, from: "level", state: "todo" }} aria-label={`${t.name}: ${done(m, t.steps)} of ${t.steps.length} solved. Show the rest.`}><span>{t.name}</span><Bar value={done(m, t.steps)} of={t.steps.length} color={`var(--tp${t.i})`} /><b>{done(m, t.steps)}/{t.steps.length}</b></Link></li>
                                 ))}
                             </ul>
                         </section>

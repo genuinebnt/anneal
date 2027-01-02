@@ -66,7 +66,7 @@ pub async fn overview(State(s): State<AppState>) -> ApiResult<Json<Value>> {
     })))
 }
 
-/// `GET /api/security/progress`: what is solved, read and passed, for a page that was left open while another device changed it.
+/// `GET /api/security/progress`: what is solved, noted, read and passed, for a page that was left open while another device changed it.
 pub async fn progress(State(s): State<AppState>) -> ApiResult<Json<Value>> {
     Ok(Json(marks(&s).await?))
 }
@@ -76,9 +76,11 @@ async fn marks(s: &AppState) -> ApiResult<Value> {
     let solved: Vec<(String, DateTime<Utc>)> = sqlx::query_as("SELECT step_id, solved_at FROM security_steps WHERE solved_at IS NOT NULL").fetch_all(&s.db).await?;
     let read: Vec<String> = sqlx::query_scalar("SELECT lesson_id FROM security_lessons WHERE read_at IS NOT NULL").fetch_all(&s.db).await?;
     let passed: Vec<i32> = sqlx::query_scalar("SELECT level FROM security_checks WHERE passed_at IS NOT NULL ORDER BY level").fetch_all(&s.db).await?;
+    let notes: Vec<(String, String)> = sqlx::query_as("SELECT step_id, note FROM security_steps WHERE btrim(note, E' \\n\\t') <> ''").fetch_all(&s.db).await?;
     // a step that left the guide keeps its row, and is simply not shown
     let solved: HashMap<_, _> = solved.into_iter().filter(|(id, _)| cat.step(id).is_some()).collect();
-    Ok(json!({ "solved": solved, "read": read.into_iter().filter(|id| cat.lessons.contains_key(id)).collect::<Vec<_>>(), "passed": passed }))
+    let notes: HashMap<_, _> = notes.into_iter().filter(|(id, _)| cat.step(id).is_some()).collect();
+    Ok(json!({ "solved": solved, "notes": notes, "read": read.into_iter().filter(|id| cat.lessons.contains_key(id)).collect::<Vec<_>>(), "passed": passed }))
 }
 
 /// `GET /api/security/count`: how many steps are solved, for the header.

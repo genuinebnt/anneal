@@ -65,7 +65,7 @@ the backup file of `/api/export`.
 
 ## API
 
-`crates/api/src/security.rs`: `GET /api/security` (everything the lists need, with progress), `/count`, `/bench`,
+`crates/api/src/security.rs`: `GET /api/security` (everything the lists need, with progress and your notes), `/count`, `/bench`,
 `GET` and `PUT /steps/:id` and `/lessons/:id`, `PUT /checks/:level`, `POST /compile`.
 
 `/compile` sends code to [Compiler Explorer](https://godbolt.org), and only when the owner presses Compile. It accepts the compilers in

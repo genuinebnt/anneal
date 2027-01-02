@@ -65,7 +65,7 @@ async fn the_overview_lists_everything_and_hides_nothing_it_should_not(db: PgPoo
     assert_eq!(groups.iter().filter(|g| g["kind"] == "level").count(), 8);
     assert!(groups.iter().map(|g| g["steps"].as_array().unwrap().len()).sum::<usize>() > 1_000);
     assert!(groups[0]["steps"][0].get("hint").is_none(), "hints and tasks come with the step's own page");
-    assert_eq!(o["progress"], json!({ "solved": {}, "read": [], "passed": [] }));
+    assert_eq!(o["progress"], json!({ "solved": {}, "notes": {}, "read": [], "passed": [] }));
 
     let s = get(&app, "/api/security/steps/hello").await;
     assert_eq!((s["group"].as_str(), s["state"]["solved_at"].is_null()), (Some("L1"), true));
@@ -85,6 +85,8 @@ async fn progress_changes_only_what_was_sent_and_keeps_its_history(db: PgPool) {
     assert_eq!(solved["note"], "check() at 0x1139", "solving leaves the note alone");
     let again = put(&app, path, json!({ "solved": true })).await;
     assert_eq!(again["solved_at"], solved["solved_at"], "the first solve keeps its date");
+    put(&app, "/api/security/steps/t-gdb", json!({ "note": " \n" })).await;
+    assert_eq!(get(&app, "/api/security").await["progress"]["notes"], json!({ "hello": "check() at 0x1139" }), "the lists can find a note, and an empty one is none");
     assert!(get(&app, "/api/security").await["progress"]["solved"]["hello"].is_string());
 
     let un = put(&app, path, json!({ "solved": false })).await;

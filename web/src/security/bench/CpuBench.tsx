@@ -5,6 +5,7 @@ import { toast } from "../../components/toasts";
 import { asmLine, highlight } from "../code";
 import { Left, Right } from "../icons";
 import { calm } from "../morph";
+import { scrollPage, sight } from "../sight";
 import { PROGRAM, SOURCE, hex, printable, serial, trace, type Step } from "./cpu";
 
 const REGISTERS = ["eax", "ecx", "edx"] as const;
@@ -73,6 +74,19 @@ export function CpuBench() {
         if (pick) asm.current?.querySelector(`#pc${pick}`)?.scrollIntoView({ block: "nearest" });
     }, [pick]);
 
+    const bench = useRef<HTMLDivElement>(null);
+    /** On a phone Run and the steps stay at the bottom of the screen: pressing one brings up what they move, if it is out of sight. */
+    const face = () => {
+        const foot = bench.current!.querySelector<HTMLElement>(".hx-ctl")!;
+        if (getComputedStyle(foot).position !== "sticky") return;
+        const [top] = sight();
+        const low = foot.getBoundingClientRect().top;
+        const out = (q: string) => {
+            const r = bench.current!.querySelector(q)!.getBoundingClientRect();
+            return r.top < top - 1 || r.bottom > low + 1;
+        };
+        if (out("#ba") || out(".regs")) scrollPage(bench.current!.getBoundingClientRect().top - top);
+    };
     const go = (n: number) => {
         setRunning(false);
         setK(Math.max(0, Math.min(last, n)));
@@ -103,6 +117,7 @@ export function CpuBench() {
     const jumped = line.to !== undefined && steps[k + 1]?.pc === line.to;
     return (
         <div
+            ref={bench}
             className="hx-bench cpu"
             role="group"
             aria-label="Run the program one instruction at a time"
@@ -174,9 +189,9 @@ export function CpuBench() {
                 </section>
             </div>
             <div className="hx-ctl">
-                <button type="button" className="hx-btn" id="bp" onClick={() => (running ? setRunning(false) : (setK(end ? 0 : k + 1), setRunning(true)))}>{running ? "Pause" : end ? "Run again" : "Run"}</button>
-                <button type="button" className="hx-ib" aria-label="Step back" aria-disabled={k === 0} onClick={() => go(k - 1)}><Left /></button>
-                <button type="button" className="hx-ib" aria-label="Step forward" aria-disabled={end} onClick={() => go(k + 1)}><Right /></button>
+                <button type="button" className="hx-btn" id="bp" onClick={() => (running ? setRunning(false) : (face(), setK(end ? 0 : k + 1), setRunning(true)))}>{running ? "Pause" : end ? "Run again" : "Run"}</button>
+                <button type="button" className="hx-ib" aria-label="Step back" aria-disabled={k === 0} onClick={() => (face(), go(k - 1))}><Left /></button>
+                <button type="button" className="hx-ib" aria-label="Step forward" aria-disabled={end} onClick={() => (face(), go(k + 1))}><Right /></button>
                 <div className="hx-segm" role="group" aria-label="Speed of Run">
                     {[false, true].map((f) => <button key={String(f)} type="button" aria-pressed={fast === f} onClick={() => (setFast(f), setPref(FAST, f))}>{f ? "Fast" : "Slow"}</button>)}
                 </div>

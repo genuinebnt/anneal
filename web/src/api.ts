@@ -1139,7 +1139,7 @@ export interface SecCheck { before: number; name: string; test: string; redo: st
 export interface SecOverview {
     topics: string[]; groups: SecGroup[]; skills: SecSkill[]; lessons: SecLessonRow[]; routes: Record<string, SecRoute>;
     path: { checks: SecCheck[]; levels: { number: number; skip: string; opens: string[] }[] };
-    progress: { solved: Record<string, string>; read: string[]; passed: number[] };
+    progress: { solved: Record<string, string>; /** Your own notes, by step. */ notes: Record<string, string>; read: string[]; passed: number[] };
 }
 /** A challenge's own page. The long fields hold the short HTML of `security/html.tsx`. */
 export interface SecStepFull extends SecStep {

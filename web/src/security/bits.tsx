@@ -2,13 +2,13 @@
 import { Link, type LinkProps } from "@tanstack/react-router";
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { Header } from "../components/Header";
-import type { SecLessonRow, SecPriority } from "../api";
+import { ApiError, type SecLessonRow, type SecPriority } from "../api";
 import { useArrival } from "./arrive";
 import { useFreshMarks, useProgress } from "./data";
 import { Digits } from "./digits";
 import { Marked, Txt } from "./html";
-import { Book, Left, Right, TickMark } from "./icons";
-import { DIFFICULTY, PRIORITY, after, because, byteOf, done, home, mastered, notesOf, platformOf, tone, type Group, type Model, type Skill, type Step } from "./model";
+import { Book, Left, Pen, Right, TickMark } from "./icons";
+import { DIFFICULTY, PRIORITY, after, because, byteOf, done, home, mastered, noteLine, notesOf, platformOf, tone, type Group, type Model, type Skill, type Step } from "./model";
 import { canMorph, morph } from "./morph";
 import { useReload } from "./reload";
 import { useFollow } from "./trail";
@@ -33,8 +33,8 @@ export function Page({ children, title }: { children: ReactNode; title?: string 
     );
 }
 
-/** What a page shows until its data is there, or that it could not be loaded. */
-export function Waiting({ failed, retry, what = "The challenge list", shape, title }: { failed: boolean; retry: () => void; what?: string; shape?: "map" | "step" | "body" | "lesson" | keyof typeof GHOSTS; title?: keyof typeof ABOUT | "Challenges" }) {
+/** What a page shows until its data is there, or that it could not be loaded. `failed` is why, or nothing. */
+export function Waiting({ failed, retry, what = "The challenge list", shape, title }: { failed: unknown; retry: () => void; what?: string; shape?: "map" | "step" | "body" | "lesson" | keyof typeof GHOSTS; title?: keyof typeof ABOUT | "Challenges" }) {
     // a load is tried a few times before it counts as failed, which takes a while
     const [slow, setSlow] = useState(false);
     useEffect(() => {
@@ -42,15 +42,17 @@ export function Waiting({ failed, retry, what = "The challenge list", shape, tit
         const t = setTimeout(() => setSlow(true), 3000);
         return () => clearTimeout(t);
     }, [failed]);
-    if (failed)
-        return (
+    const name = title && (title === "Challenges" ? <h1 className="hx-h1 sm">Challenges</h1> : <Intro title={title} />);
+    if (failed) {
+        const sorry = (
             <div className="hx-empty" role="alert">
-                {title && <h1 className="vh">{title}</h1>}
-                <p>{what} did not load. Check the connection, then try again.</p>
+                <p>{failed instanceof ApiError ? `Anneal had a problem, so ${what[0]!.toLowerCase()}${what.slice(1)} did not load. Try again in a moment.` : `${what} did not load. Check the connection, then try again.`}</p>
                 <button type="button" className="hx-btn" onClick={retry}>Try again</button>
             </div>
         );
-    const late = slow && <p className="hx-slow">Still loading. It keeps trying by itself.</p>;
+        return shape === "map" ? <div className="hx-top"><MapName />{sorry}</div> : title ? <div className="hx-top">{name}{sorry}</div> : sorry;
+    }
+    const late = slow && <p className="hx-slow">This takes longer than usual.</p>;
     const body = (
         <>
             <Sk h={46} w="220px" />
@@ -92,7 +94,7 @@ export function Waiting({ failed, retry, what = "The challenge list", shape, tit
                 </div>
             ) : title ? (
                 <>
-                    {title === "Challenges" ? <h1 className="hx-h1 sm">Challenges</h1> : <Intro title={title} />}
+                    {name}
                     {GHOSTS[shape as keyof typeof GHOSTS]}
                 </>
             ) : (
@@ -182,12 +184,16 @@ export const PriorityTag = ({ p }: { p: SecPriority }) => <span className={`hx-p
 
 /** A challenge in a list. `where` also says what it belongs to; `text` replaces the sentence under the title, and an empty one drops it.
  *  `marks`: the words of a search, which are marked, and when the row does not show one, what has it is said.
+ *  `note`: your own note is shown although nothing in it was searched for.
  *  `hit`: a jump landed here, so it stands out for a moment. `bare`: every row here runs on the same system, which is said once above. */
-export function StepRow({ m, s, where, text, marks, hit, bare = false, onTick }: { m: Model; s: Step; where?: boolean; text?: string; marks?: readonly RegExp[]; hit?: boolean; bare?: boolean; onTick?: () => void }) {
+export function StepRow({ m, s, where, text, marks, hit, bare = false, note = false, onTick }: { m: Model; s: Step; where?: boolean; text?: string; marks?: readonly RegExp[]; hit?: boolean; bare?: boolean; note?: boolean; onTick?: () => void }) {
     const solved = m.solved.has(s.id);
     const notes = [...(s.own ? [solved ? "Stand-in done" : "Stand-in for now"] : []), ...notesOf(m, s)];
     const about = text ?? (s.estimated && where ? `${s.subtopic} task` : s.new);
-    const why = marks?.length ? because(m, s, marks, `${s.title} ${about} ${home(s)} ${platformOf(s)} ${PRIORITY[s.priority]}`) : [];
+    const row = `${s.title} ${about} ${home(s)} ${platformOf(s)} ${PRIORITY[s.priority]}`;
+    const why = marks?.length ? because(m, s, marks, row) : [];
+    const own = m.notes.get(s.id);
+    const line = own && (note || marks?.length) ? noteLine(own, marks ?? [], row, note) : undefined;
     // only a name: on a phone its priority then stands beside it
     const slim = bare && text === "" && !notes.length;
     return (
@@ -195,8 +201,9 @@ export function StepRow({ m, s, where, text, marks, hit, bare = false, onTick }:
             <Tick m={m} s={s} onTick={onTick} />
             <Byte m={m} s={s} />
             <StepLink id={s.id}>
-                <strong><Marked text={s.title} by={marks} />{notes.map((n) => <Fragment key={n}>{"\u2002"}<em className="hx-own">{n}</em></Fragment>)}</strong>
+                <strong><Marked text={s.title} by={marks} />{notes.map((n) => <Fragment key={n}>{"\u2002"}<em className="hx-own">{n}</em></Fragment>)}{own && <span className="hx-nm" title="You wrote a note">{"\u2002"}<Pen /><span className="vh">, with your note</span></span>}</strong>
                 {text !== "" && <span><Txt marks={marks}>{about}</Txt>{why.map((w) => <small key={w}> <Marked text={w} by={marks} />.</small>)}</span>}
+                {line && <span className="hx-nl"><b>Your note:</b> <Marked text={line} by={marks} /></span>}
             </StepLink>
             <div className="hx-tags">
                 {where && <span className="tw">{home(s)}</span>}

@@ -71,9 +71,8 @@ export function Lines({ name, label, rows, hue, follow, marks = false, onPin, on
     const measure = () => {
         const b = box.current;
         if (!b) return;
-        // on a phone the answer stands under the line, so only a list that scrolls by itself has to say where the rest is
-        const [start, end] = innerWidth > 720 ? seenOf(b) : [0, b.clientHeight];
-        const t = name !== "source" && end - start > 40 && (innerWidth > 720 || b.scrollHeight > b.clientHeight + 2) ? tops() : [];
+        const [start, end] = seenOf(b);
+        const t = name !== "source" && end - start > 40 ? tops() : [];
         b.parentElement!.style.setProperty("--lift", `${b.clientHeight - end}px`);
         const next = {
             right: b.scrollWidth - b.scrollLeft - b.clientWidth > 4,

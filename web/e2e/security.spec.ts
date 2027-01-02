@@ -60,7 +60,7 @@ test("the map reads the keyboard: arrows move, Enter goes to the buttons, Escape
 
 test("every challenge is found by its own name, and codes still mean what the map shows", async ({ page }) => {
     const g = guideOf(await guide(page));
-    const m = { ...g, solved: new Set<string>(), read: new Set<string>(), passed: new Set<number>() } as Parameters<typeof find>[0];
+    const m = { ...g, solved: new Set<string>(), read: new Set<string>(), notes: new Map<string, string>(), passed: new Set<number>() } as Parameters<typeof find>[0];
     expect(g.steps.filter((s) => !find(m, { q: s.title }).slice(0, 8).some((x) => x.title === s.title)).map((s) => s.title)).toEqual([]);
     expect(find(m, { q: "63" }).filter((s) => s.topic === 6 && s.difficulty === 3).length).toBe(g.steps.filter((s) => s.topic === 6 && s.difficulty === 3).length);
     expect(find(m, { q: "6" }).every((s) => s.topic === 6)).toBe(true);
@@ -256,7 +256,7 @@ test("a track's card and its page agree on where you are", async ({ page }) => {
     const g = guideOf(await guide(page));
     const games = g.group.get("games")!;
     const first = g.routes.games!.stages[0]!.items.flatMap((i) => g.step.get(i) ?? []);
-    const m = { ...g, solved: new Set(first.filter((s) => s.priority === "must").map((s) => s.id)), read: new Set<string>(), passed: new Set<number>() };
+    const m = { ...g, solved: new Set(first.filter((s) => s.priority === "must").map((s) => s.id)), read: new Set<string>(), notes: new Map<string, string>(), passed: new Set<number>() };
     expect(first).toContain(nextIn(m, games));
 });
 
@@ -506,7 +506,7 @@ test("a level is landed on below the header when the letters arrive late", async
 
 test("a topic on the map offers what comes next in it, pressed or opened by its address", async ({ page }) => {
     const o = await guide(page);
-    const model = { ...guideOf(o), solved: new Set(Object.keys(o.progress.solved)), read: new Set(o.progress.read), passed: new Set(o.progress.passed) };
+    const model = { ...guideOf(o), solved: new Set(Object.keys(o.progress.solved)), read: new Set(o.progress.read), notes: new Map<string, string>(), passed: new Set(o.progress.passed) };
     const panel = page.locator(".hx-insp");
     for (const name of ["Crypto", "Kernel and firmware"]) {
         const topic = o.topics.indexOf(name);
@@ -525,7 +525,7 @@ test("a topic on the map offers what comes next in it, pressed or opened by its 
 
 test("Pick one for me draws from what can be started now, unless a difficulty is asked for", async ({ page }) => {
     const o = await guide(page);
-    const model = { ...guideOf(o), solved: new Set(Object.keys(o.progress.solved)), read: new Set(o.progress.read), passed: new Set(o.progress.passed) };
+    const model = { ...guideOf(o), solved: new Set(Object.keys(o.progress.solved)), read: new Set(o.progress.read), notes: new Map<string, string>(), passed: new Set(o.progress.passed) };
     const open = model.steps.filter((s) => !model.solved.has(s.id));
     const near = within(model, open);
     expect(near.length).toBeGreaterThan(20);
@@ -641,7 +641,7 @@ test("a library counts the same in the list as on its own page", async ({ page }
 
 test("what is open is sorted into under way and ready to start, and a learned skill says so", async ({ page }) => {
     const o = await guide(page);
-    const g = { ...guideOf(o), solved: new Set(Object.keys(o.progress.solved)), read: new Set(o.progress.read), passed: new Set(o.progress.passed) };
+    const g = { ...guideOf(o), solved: new Set(Object.keys(o.progress.solved)), read: new Set(o.progress.read), notes: new Map<string, string>(), passed: new Set(o.progress.passed) };
     const first = nextUp(g)!.skill!;
     await page.goto("/security/skills?now=true");
     await expect(page.locator(".hx-sks").filter({ hasText: "Under way" }).getByRole("link", { name: first.name, exact: true })).toBeVisible();
@@ -1938,4 +1938,130 @@ test("a part of a lesson is found from anywhere and opened at its heading", asyn
     await page.waitForTimeout(900);
     await expect(page.locator("h2:focus")).toBeInViewport();
     await expect(page).toHaveURL(/\/security\/lessons\/defences$/);
+});
+
+test("Pick one for me keeps the results, and another comes from the same ones", async ({ page }) => {
+    await page.goto("/security/challenges?q=rsa&diff=3");
+    await page.getByRole("button", { name: "Pick one for me" }).click();
+    const back = page.getByRole("link", { name: /^Back to \d+ results$/ });
+    await expect(back).toBeVisible();
+    const ids = new Set([page.url()]);
+    for (let i = 0; i < 2; i++) {
+        const was = page.url();
+        await page.getByRole("button", { name: "Pick another" }).click();
+        await expect(page).not.toHaveURL(was);
+        ids.add(page.url());
+    }
+    expect(ids.size, "none comes twice").toBe(3);
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Pick another" })).toBeVisible();
+    await back.click();
+    await expect(page).toHaveURL(/challenges\?.*q=rsa/);
+    await expect(page).toHaveURL(/diff=3/);
+    // one that was opened by hand was not picked
+    await page.locator("#res .hx-st a").first().click();
+    await expect(back).toBeVisible();
+    await expect(page.getByRole("button", { name: "Pick another" })).toHaveCount(0);
+});
+
+test("your notes are found by search and by the filter, and marked on their row", async ({ page }) => {
+    await clear(page, "t-hex");
+    await page.goto("/security/c/t-hex");
+    await page.getByLabel("Your notes").fill("first thing to try\nthe zorkmid at 0x1139 decides");
+    await expect(page.getByRole("status").filter({ hasText: "Saved" })).toBeVisible();
+    await page.getByRole("link", { name: "Challenges", exact: true }).first().click();
+    await page.getByLabel("Search challenges").fill("zorkmid");
+    const row = page.locator('[data-row="t-hex"]');
+    await expect(page.locator("#res .hx-st")).toHaveCount(1);
+    await expect(row).toContainText("Your note: the zorkmid at 0x1139 decides");
+    await expect(row.locator("mark")).toHaveText("zorkmid");
+    await page.getByLabel("Search challenges").fill("");
+    await page.getByRole("combobox", { name: "Progress" }).selectOption("note");
+    await expect(page).toHaveURL(/state=note/);
+    await expect(row).toContainText("Your note: first thing to try");
+    await clear(page, "t-hex");
+    await page.goto("/security/challenges?state=note");
+    await expect(row).toHaveCount(0);
+});
+
+test("a level opened at the bottom of a phone shows its first rows, one in view stays put", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/security/path");
+    const head = page.locator("#level-4>button");
+    await head.evaluate((e) => scrollTo(0, e.getBoundingClientRect().top + scrollY - 620));
+    await head.click();
+    for (const i of [0, 1]) await expect(page.locator("#level-4 .hx-st").nth(i)).toBeInViewport({ ratio: 1 });
+    await expect(head).toBeInViewport({ ratio: 1 });
+    await head.click();
+    await page.setViewportSize({ width: 1280, height: 1000 });
+    await head.evaluate((e) => scrollTo(0, e.getBoundingClientRect().top + scrollY - 300));
+    const y = await page.evaluate(() => scrollY);
+    await head.click();
+    await expect(page.locator("#level-4 .hx-st").first()).toBeVisible();
+    expect(await page.evaluate(() => scrollY)).toBe(y);
+});
+
+test("a short bar in the balance of topics leads to what is left there", async ({ page }) => {
+    await page.goto("/security/path");
+    await page.getByRole("link", { name: /^Crypto: 0 of \d+ solved\. Show the rest\.$/ }).click();
+    await expect(page).toHaveURL(/topic=5/);
+    for (const name of ["Remove Crypto", "Remove Not solved"]) await expect(page.getByRole("button", { name })).toBeVisible();
+});
+
+test("on a phone Run brings up what it moves", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/security/lessons/keygen");
+    const bench = page.locator(".hx-bench.cpu");
+    await bench.evaluate((e) => scrollTo(0, e.getBoundingClientRect().top + scrollY - 420));
+    await expect(bench.locator(".regs")).not.toBeInViewport({ ratio: 1 });
+    await bench.getByRole("button", { name: "Step forward" }).click();
+    for (const part of ["#ba", ".regs", "#bp"]) await expect(bench.locator(part)).toBeInViewport({ ratio: 1 });
+    const y = await page.evaluate(() => scrollY);
+    await bench.getByRole("button", { name: "Step forward" }).click();
+    expect(await page.evaluate(() => scrollY)).toBe(y);
+});
+
+test("on a phone the line to match is shown whole, in a bar that keeps its height", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/security/c/hello");
+    const bench = page.locator(".hx-bench.cmp");
+    const asm = bench.locator("#p0 .cl[data-c]");
+    await expect(asm.first()).toBeVisible();
+    const lines = await asm.evaluateAll((l) => [...new Set(l.map((e) => (e as HTMLElement).dataset.c!))].filter((c) => c !== "0"));
+    const tall = new Set<number>();
+    for (const line of lines.slice(0, 4)) {
+        await bench.locator(`.csrc [data-c="${line}"]`).first().click();
+        const code = bench.locator(".hx-cd .ask code");
+        await expect(code).toBeVisible();
+        expect(await code.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1);
+        tall.add(Math.round((await bench.locator(".hx-cd").boundingBox())!.height));
+        await bench.locator(`#p0 .cl[data-c="${line}"]`).first().click();
+        await expect(bench.locator(".hx-cd")).toContainText("Right.");
+        tall.add(Math.round((await bench.locator(".hx-cd").boundingBox())!.height));
+    }
+    expect(tall.size).toBe(1);
+    // the last of these has more instructions than the screen shows
+    await bench.getByRole("button", { name: /^\d+ more below$/ }).click();
+    await expect(bench.locator(`#p0 .cl[data-c="${lines[3]}"]`).last()).toBeInViewport();
+});
+
+test("a server's error is not blamed on the connection, and the page keeps its title", async ({ page }) => {
+    await page.route("**/api/security", (r) => r.fulfill({ status: 500, contentType: "application/json", body: '{"error":"internal","message":"no"}' }));
+    await page.goto("/security/tracks");
+    await expect(page.getByRole("alert")).toContainText("Anneal had a problem", { timeout: 20_000 });
+    await expect(page.getByRole("heading", { level: 1, name: "Tracks" })).toBeVisible();
+    await expect(page.getByText("keeps trying")).toHaveCount(0);
+    await page.unroute("**/api/security");
+    await page.getByRole("button", { name: "Try again" }).click();
+    await expect(page.locator(".hx-trk")).toBeVisible();
+});
+
+test("an unknown address in the section stays in the section", async ({ page }) => {
+    await page.goto("/security/skils");
+    await expect(page.getByRole("heading", { name: "Nothing lives at this address." })).toBeVisible();
+    await expect(page.locator("header").getByRole("link", { name: "Lessons" })).toBeVisible();
+    await page.getByRole("link", { name: "Open the Security map" }).click();
+    await expect(page).toHaveURL(/\/security$/);
 });
