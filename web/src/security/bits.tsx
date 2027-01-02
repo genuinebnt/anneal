@@ -158,7 +158,7 @@ export function StepRow({ m, s, where, text, marks, hit, bare = false, onTick }:
     // only a name: on a phone its priority then stands beside it
     const slim = bare && text === "" && !notes.length;
     return (
-        <li className={`hx-st${solved ? " ok" : ""}${hit ? " hit" : ""}${slim ? " slim" : ""}`}>
+        <li className={`hx-st${solved ? " ok" : ""}${hit ? " hit" : ""}${slim ? " slim" : ""}`} data-row={s.id}>
             <Tick m={m} s={s} onTick={onTick} />
             <Byte m={m} s={s} />
             <StepLink id={s.id}>

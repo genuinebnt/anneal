@@ -118,6 +118,12 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
 - In the code editor the coloured code and the field over it are one sheet, and only the box around them scrolls.
 - What a button turned into keeps the keyboard: one button that changes its words, or the focus is handed on.
 - Every list says what to open next (`.hx-way`), chosen as its card on the tracks page or the map chooses it.
+- A contest or library without a route goes from the easiest up inside each part (`shelves` in `model.ts`), a must-learn first among equals,
+  and its card names the easiest must-learn that is left. Tracks and routes keep the order the guide gives them.
+- A skill's page is one sequence: how far it is, what to learn first, what to read, the exercises; the one to open has a card when it is not the first row.
+- The way back from a challenge names it (`?step=`), and the list lands on its row (`landOn`).
+- A message that something was not saved names it, and goes once it is saved.
+- What was compiled live is kept on the device (`anneal.security.built`, the last six) and shown as compiled earlier.
 
 ## Tests
 

@@ -313,9 +313,9 @@ const routes = [
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/security/path",
-    validateSearch: (search: Record<string, unknown>): { level?: number } => {
+    validateSearch: (search: Record<string, unknown>): { level?: number; step?: string } => {
       const level = Number(search.level);
-      return level >= 1 && level <= 8 && Number.isInteger(level) ? { level } : {};
+      return level >= 1 && level <= 8 && Number.isInteger(level) ? { level, ...(typeof search.step === "string" ? { step: search.step } : {}) } : {};
     },
     component: SecurityPath,
   }),
@@ -338,9 +338,9 @@ const routes = [
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/security/tracks/$id",
-    validateSearch: (search: Record<string, unknown>): { stage?: number } => {
+    validateSearch: (search: Record<string, unknown>): { stage?: number; step?: string } => {
       const stage = Number(search.stage);
-      return stage >= 1 && Number.isInteger(stage) ? { stage } : {};
+      return { ...(stage >= 1 && Number.isInteger(stage) ? { stage } : {}), ...(typeof search.step === "string" ? { step: search.step } : {}) };
     },
     component: function SecurityTrackRoute() {
       const { id } = useParams({ strict: false }) as { id: string };

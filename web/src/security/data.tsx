@@ -93,17 +93,27 @@ const pressed = new Map<string, { at: number; times: number }>();
 /** The one message about solving that is showing, and what was solved while it was. */
 let said: { id: number; until: number; steps: Set<string> } | undefined;
 
+/** The messages that something was not saved, by what it was: they go once it is. */
+const unsaved = new Map<string, number>();
+function saved(key: string) {
+    const id = unsaved.get(key);
+    if (id !== undefined) dismissToast(id);
+    unsaved.delete(key);
+}
+
 const toggled = <T,>(list: T[], item: T, on: boolean) => (on ? [...new Set([...list, item])] : list.filter((x) => x !== item));
 
 export function useProgress() {
     const qc = useQueryClient();
     return useMemo(() => {
-        const failed = (ids: string[]) => {
-            toast("er", "That was not saved", "The page shows what the server has. Try again in a moment.");
+        const failed = (key: string, what: string, ids: string[] = []) => {
+            saved(key);
+            unsaved.set(key, toast("er", `${what} was not saved`, "The page shows what the server has. Try again in a moment."));
             void qc.invalidateQueries({ queryKey: KEY });
             void qc.invalidateQueries({ queryKey: COUNT });
             for (const id of ids) void qc.invalidateQueries({ queryKey: stepKey(id) });
         };
+        const titled = (id: string) => qc.getQueryData<SecStepView>(stepKey(id))?.step.title ?? (qc.getQueryData<SecOverview>(KEY)?.groups.flatMap((g) => g.steps).find((s) => s.id === id)?.title || "That");
         /** Shows the change at once. Resolves to whether the server took it. */
         const mark = (id: string, on: boolean): Promise<boolean> => {
             const at = new Date().toISOString();
@@ -116,11 +126,12 @@ export function useProgress() {
             qc.setQueryData<SecStepView>(stepKey(id), (v) => v && { ...v, state: { ...v.state, solved_at: on ? (v.state.solved_at ?? at) : null } });
             return queued(`step ${id}`, () => api.saveSecurityStep(id, { solved: on })).then(
                 () => {
+                    saved(`step ${id}`);
                     void qc.invalidateQueries({ queryKey: COUNT });
                     return true;
                 },
                 () => {
-                    failed([id]);
+                    failed(`step ${id}`, titled(id), [id]);
                     return false;
                 },
             );
@@ -155,16 +166,19 @@ export function useProgress() {
             },
             read(id: string, on: boolean) {
                 patch(qc, (p) => ({ ...p, read: toggled(p.read, id, on) }));
-                void queued(`lesson ${id}`, () => api.saveSecurityLesson(id, on)).catch(() => failed([]));
+                const key = `lesson ${id}`;
+                void queued(key, () => api.saveSecurityLesson(id, on)).then(() => saved(key), () => failed(key, qc.getQueryData<SecOverview>(KEY)?.lessons.find((l) => l.id === id)?.title ?? "That"));
             },
             pass(level: number, on: boolean) {
                 patch(qc, (p) => ({ ...p, passed: toggled(p.passed, level, on) }));
-                void queued(`check ${level}`, () => api.saveSecurityCheck(level, on)).catch(() => failed([]));
+                const key = `check ${level}`;
+                void queued(key, () => api.saveSecurityCheck(level, on)).then(() => saved(key), () => failed(key, `The check before level ${level}`));
             },
             /** Ticks one task. `tasks` is how all of them look afterwards. */
             task(id: string, at: number, tasks: boolean[]) {
                 qc.setQueryData<SecStepView>(stepKey(id), (v) => v && { ...v, state: { ...v.state, tasks } });
-                void queued(`step ${id}`, () => api.saveSecurityStep(id, { task: { at, done: tasks[at]! } })).catch(() => failed([id]));
+                const key = `task ${at} ${id}`;
+                void queued(`step ${id}`, () => api.saveSecurityStep(id, { task: { at, done: tasks[at]! } })).then(() => saved(key), () => failed(key, `Task ${at + 1}`, [id]));
             },
             /** Saves a note that was written from `from`. Resolves to the note the server has now, or to nothing when it was not saved; the
              *  text stays on the page either way. When another tab or device changed it meanwhile, both texts are kept. */

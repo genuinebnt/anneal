@@ -1,9 +1,8 @@
 // One skill: what it is good for, what to read first, and its exercises from the easiest up.
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
-import { Back, Byte, Musts, Page, Pager, Progress, ReadTick, SkillLinks, StepLink, StepRow, Waiting } from "../../security/bits";
+import { Back, Musts, Page, Pager, PickStep, Progress, ReadTick, SkillLinks, StepRow, Waiting } from "../../security/bits";
 import { useSecurity } from "../../security/data";
-import { Txt } from "../../security/html";
 import { Chevron, Out, TickMark } from "../../security/icons";
 import { done, host, mastered, nextOf, tone, type Model, type Skill, type Step } from "../../security/model";
 import { TrailContext } from "../../security/trail";
@@ -40,6 +39,11 @@ function One({ m, k }: { m: Model; k: Skill }) {
     const next = nextOf(m, k);
     const musts = list ? [] : sets[0]![2];
     const learned = musts.length > 0 && mastered(m, k);
+    const basis = (on: boolean) => k.needs.filter((n) => mastered(m, m.skill.get(n)!) === on);
+    const first = list || learned ? [] : basis(false);
+    const known = learned ? k.needs : basis(true);
+    const why = learned ? "More practice" : done(m, once) ? "Carry on with" : "Start with";
+    const aside = !list || known.length > 0 || k.opens.length > 0;
     const near = m.skills.filter((x) => x.topic === k.topic);
     const at = near.indexOf(k);
     const turn = (x: Skill | undefined) => x && { title: x.name, link: (c: React.ReactNode, cls?: string) => <Link className={cls} to="/security/skills/$id" params={{ id: x.id }}>{c}</Link> };
@@ -50,7 +54,12 @@ function One({ m, k }: { m: Model; k: Skill }) {
                 <p className="hx-bks"><Back to="/security/skills">All skills</Back><Link className="hx-back" to="/security/skills" search={{ topic: k.topic }}>{m.topics[k.topic]}</Link></p>
                 <h1 className="hx-h1 sm">{k.name}</h1>
                 <p className="hx-sub">{list ? k.intro || "A collection: whole sites and contests, each in its own order." : <>Learn to {k.goal}. {k.intro}</>}</p>
-                <div className="hx-two">
+                <div className="hx-skh">
+                    {musts.length > 0 && <div className="hx-mus" role="status"><Musts m={m} k={k} />{!learned && <span>{done(m, musts)} of {musts.length} must-learn{musts.length === 1 ? "" : "s"}</span>}</div>}
+                    <Progress m={m} steps={once} more=" solved" />
+                </div>
+                {first.length > 0 && <p className="hx-fst"><b>Learn first</b> <SkillLinks m={m} ids={first} /></p>}
+                <div className={aside ? "hx-two" : "hx-one"}>
                     <div>
                         {k.learn.length > 0 && (
                             <section className="hx-lrn">
@@ -66,6 +75,8 @@ function One({ m, k }: { m: Model; k: Skill }) {
                                 </div>
                             )}
                         </div>
+                        {/* the first row says it by itself */}
+                        {next && next !== rows[0] && <PickStep s={next} why={why} />}
                         <ol className="hx-steps">{rows.map((s) => <StepRow key={s.id} m={m} s={s} where={!s.own} bare />)}</ol>
                         {again.length > 0 && (
                             <details className="hx-hint" open={more} onToggle={(e) => setMore(e.currentTarget.open)}>
@@ -74,22 +85,11 @@ function One({ m, k }: { m: Model; k: Skill }) {
                             </details>
                         )}
                     </div>
-                    <aside className="hx-rail hx-ks">
-                        <section>
-                            {musts.length > 0 && <div className="hx-mus" role="status"><Musts m={m} k={k} />{!learned && <span>{done(m, musts)} of {musts.length} must-learn{musts.length === 1 ? "" : "s"}</span>}</div>}
-                            <h2>{!next ? "All solved" : learned ? "More practice" : done(m, once) ? "Carry on" : "Start here"}</h2>
-                            {next && (
-                                <StepLink id={next.id} within=".hx-go" className="hx-go" style={tone(next.topic)}>
-                                    <Byte m={m} s={next} />
-                                    <span><strong>{next.title}</strong><small><Txt>{next.new}</Txt></small></span>
-                                </StepLink>
-                            )}
-                            <Progress m={m} steps={once} more=" solved" />
-                        </section>
-                        {k.needs.length > 0 && !learned && <section><h2>Learn these first</h2><Names m={m} ids={k.needs} /></section>}
-                        {k.opens.length > 0 && <section className="aft"><h2>Opens the way to</h2><p><SkillLinks m={m} ids={k.opens} /></p></section>}
-                        {!list && <section className="aft"><h2>On the path</h2><p>{k.kind === "side" ? "A side skill: useful in contests, and not needed on the path." : <>Starts at <Link className="hx-x" to="/security/path" search={{ level: k.level }}>level {k.level}</Link>.</>}</p></section>}
-                    </aside>
+                    {aside && <aside className="hx-rail hx-ks">
+                        {known.length > 0 && <section><h2>Builds on</h2><Names m={m} ids={known} /></section>}
+                        {k.opens.length > 0 && <section><h2>Opens the way to</h2><p><SkillLinks m={m} ids={k.opens} /></p></section>}
+                        {!list && <section><h2>On the path</h2><p>{k.kind === "side" ? "A side skill: useful in contests, and not needed on the path." : <>Starts at <Link className="hx-x" to="/security/path" search={{ level: k.level }}>level {k.level}</Link>.</>}</p></section>}
+                    </aside>}
                 </div>
                 <Pager prev={turn(near[at - 1])} next={turn(near[at + 1])} within={` in ${m.topics[k.topic]!.toLowerCase()}`} />
             </div>

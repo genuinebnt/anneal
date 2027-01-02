@@ -79,13 +79,46 @@ export function CompilerBench({ setup, end }: { setup: Setup; end?: ReactNode })
     );
 }
 
+/** The last listings that were compiled live, kept on this device, so that coming back to your version sends nothing anew. */
+const BUILT = "anneal.security.built";
+interface Built {
+    /** What was sent: the compiler, its flags and the code. */
+    of: string;
+    at: number;
+    listing: SecListing;
+}
+function built(): Built[] {
+    try {
+        const l = JSON.parse(localStorage.getItem(BUILT) ?? "[]") as unknown;
+        return Array.isArray(l) ? (l as Built[]) : [];
+    } catch {
+        return [];
+    }
+}
+function keepBuilt(b: Built) {
+    try {
+        localStorage.setItem(BUILT, JSON.stringify([b, ...built().filter((x) => x.of !== b.of)].slice(0, 6)));
+    } catch {
+        // without storage it is compiled again
+    }
+}
+
 /** A build on Compiler Explorer. Nothing is sent until `refetch`, which is the Compile button. */
 function useLive(source: string, x: Build, data: SecBench) {
     const k = compilerOf(data.compilers, x);
     const flags = flagsOf(x, k?.flags);
+    const of = JSON.stringify([k?.id, flags, source]);
+    // looked up once for each build, not on every key that is typed elsewhere on the page
+    const last = useMemo(() => built().find((b) => b.of === of), [of]);
     return useQuery({
         queryKey: ["security-compile", k?.id, flags, source],
-        queryFn: () => api.securityCompile({ compiler: k!.id, flags, source }),
+        queryFn: async () => {
+            const listing = await api.securityCompile({ compiler: k!.id, flags, source });
+            if (listing.ok) keepBuilt({ of, at: Date.now(), listing });
+            return listing;
+        },
+        initialData: last?.listing,
+        initialDataUpdatedAt: last?.at,
         enabled: false,
         retry: false,
         staleTime: Infinity,
@@ -496,7 +529,7 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
                                     {s.views[i] === "dec" && dec && pin.line > 0 && <span className="cfd">Decompiled code isn't tied to lines. <button type="button" className="hx-lk" onClick={(e) => (view(i, "asm"), e.currentTarget.closest(".cpane")?.querySelector<HTMLElement>(".cvw button")?.focus({ preventScroll: true }))}>Open the assembly</button> to follow line {pin.line}.</span>}
                                     {s.views[i] === "dec" ? dec && `Decompiled by ${r.dec.by}. ` : list && `${instructions(list)} ${count(instructions(list))}. `}
                                     {(s.views[i] === "dec" ? dec : kept[i]) && `Recorded with ${CC[x.c]} ${r.ver[x.c]}${x.o === "macos" ? ", using Clang's macOS target" : ""}.`}
-                                    {s.views[i] === "asm" && !kept[i] && list && `Compiled live with ${compilerOf(all, x)?.name}.`}
+                                    {s.views[i] === "asm" && !kept[i] && list && `Compiled ${live[i]!.isFetchedAfterMount ? "live" : "earlier"} with ${compilerOf(all, x)?.name}.`}
                                 </p>
                             </section>
                         );

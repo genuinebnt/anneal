@@ -219,7 +219,7 @@ test("solved is only said once it is saved, and once however fast it is pressed"
     });
     await page.goto("/security/c/t-gdb");
     await page.getByRole("button", { name: "Mark solved" }).click();
-    await expect(page.getByText("That was not saved")).toBeVisible();
+    await expect(page.getByText("GDB: watch it run was not saved")).toBeVisible();
     await expect(page.getByRole("button", { name: "Mark solved" })).toBeVisible();
     await expect(page.locator(".k-tt").filter({ hasText: "solved" })).toHaveCount(0);
     down = false;
@@ -238,10 +238,13 @@ test("a check on the path keeps the focus, and the address keeps the level", asy
     await expect(page.locator("#level-5 > button")).toHaveAttribute("aria-expanded", "true");
     await page.locator("#level-6 > button").click();
     await expect(page).toHaveURL(/level=6$/);
-    await page.locator("#level-6 .hx-st a").nth(8).click();
+    const row = page.locator("#level-6 .hx-st a").nth(8);
+    await row.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(250); // the router forgets a scroll made while the address of the opened level is still changing
+    await row.click();
     await page.goBack();
     await expect(page.locator("#level-5 > button")).toHaveAttribute("aria-expanded", "true");
-    await expect(page.locator("#level-6 .hx-st a").nth(8)).toBeInViewport();
+    await expect(row).toBeInViewport();
     const gate = page.locator('.hx-gate[data-from="6"]');
     await gate.getByRole("button", { name: "I can do this" }).press("Enter");
     await expect(gate.getByRole("button", { name: "Undo" })).toBeFocused();
@@ -318,7 +321,7 @@ test("a skill lists its exercises, the address keeps the choice, and its challen
     await page.getByRole("button", { name: /^Must learn/ }).click();
     await expect(page).toHaveURL(/show=must/);
     const must = k.steps.filter((s) => s.priority === "must" && !s.repeats);
-    await expect(page.locator(".hx-exh + ol.hx-steps > li")).toHaveCount(must.length);
+    await expect(page.locator(".hx-exh ~ ol.hx-steps > li")).toHaveCount(must.length);
     await page.locator(".hx-two ol.hx-steps").getByRole("link", { name: must[0]!.title }).first().click();
     await expect(page.getByRole("link", { name: `Back to ${k.name}` })).toBeVisible();
     await page.getByRole("link", { name: `Back to ${k.name}` }).click();
@@ -464,9 +467,10 @@ test("a skill starts where the path first asks for it, and all of it can be solv
     const k = o.skills.find((x) => x.id === "vm-simple")!;
     await page.route("**/api/security", (r) => r.fulfill({ json: { ...o, progress: { ...o.progress, solved: Object.fromEntries(k.steps.map((id) => [id, "2027-01-01T00:00:00Z"])) } } }));
     await page.goto("/security/skills/vm-simple?show=all");
-    await expect(page.getByRole("heading", { name: "All solved" })).toBeVisible();
+    await expect(page.locator(".hx-skh").getByText("Learned")).toBeVisible();
+    await expect(page.locator(".hx-pick")).toHaveCount(0);
     const n = await page.locator(".hx-two > div > .hx-steps > li").count();
-    await expect(page.locator(".hx-rail .hx-tkf")).toHaveText(`${n} of ${n} solved`);
+    await expect(page.locator(".hx-skh .hx-tkf")).toHaveText(`${n} of ${n} solved`);
     const first = o.groups.find((g) => g.kind === "level" && g.path.some((id) => k.steps.includes(id) && o.groups.some((x) => x.steps.some((s) => s.id === id && s.priority === "must"))))!;
     await expect(page.getByText(`Starts at level ${first.number}.`)).toBeVisible();
 });
@@ -1221,4 +1225,100 @@ test("a note the server already has leaves no copy on the device", async ({ page
     await page.reload();
     await expect(note).toHaveValue("break at main");
     await clear(page, "t-gdb");
+});
+
+test("a contest and a library go from the easiest up, and start with the easiest must-learn", async ({ page }) => {
+    for (const id of ["x-csaw-quals-2023", "lib-cm"]) {
+        await page.goto(`/security/tracks/${id}`);
+        await expect(page.locator(".hx-steps .hx-st").first()).toBeVisible();
+        const lists = await page.locator(".hx-steps").evaluateAll((l) => l.map((e) => [...e.querySelectorAll(".hx-st")].map((r) => ({ hard: Number(r.querySelector(".hx-b")!.textContent!.trim()[1]), must: !!r.querySelector(".hx-pr")?.textContent?.includes("Must"), title: r.querySelector("strong")!.firstChild!.textContent!, open: !r.classList.contains("ok") }))));
+        for (const l of lists) for (const [i, r] of l.entries()) if (i) expect(r.hard * 2 - Number(r.must)).toBeGreaterThanOrEqual(l[i - 1]!.hard * 2 - Number(l[i - 1]!.must));
+        const must = lists.flat().filter((r) => r.must && r.open);
+        const named = (await page.locator(".hx-way .hx-pick strong").innerText()).trim();
+        expect(must.find((r) => r.title.trim() === named)?.hard).toBe(Math.min(...must.map((r) => r.hard)));
+    }
+});
+
+test("the search bar finds levels, tracks and contests by name, and a byte of the map", async ({ page }) => {
+    await page.goto("/security");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const first = page.locator(".pk-opt").first();
+    for (const [q, name] of [["CSAW Quals 2023", "CSAW Quals 2023"], ["crypto track", "Crypto track"], ["level 3", "Level 3: "], ["other languages", "Level 4: Other languages"], ["63", "Exploitation, medium"]] as const) {
+        await page.keyboard.press("ControlOrMeta+k");
+        await page.locator(".pk-in input").fill(q);
+        await expect(first).toContainText(name);
+        await page.keyboard.press("Escape");
+        await expect(page.locator(".pk-in")).toHaveCount(0);
+    }
+    await page.keyboard.press("ControlOrMeta+k");
+    await page.locator(".pk-in input").fill("63");
+    await expect(first).toContainText("Exploitation, medium");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/security\/challenges\?q=63$/);
+});
+
+test("a skill says how far it is, what to learn and read, and only then what to do", async ({ page }) => {
+    for (const width of [390, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto("/security/skills/vm-simple");
+        const tops = await Promise.all([page.locator(".hx-skh"), page.locator(".hx-fst"), page.getByRole("heading", { name: "Read first" }), page.getByRole("heading", { name: /^Exercises/ }), page.locator(".hx-exh ~ .hx-steps")].map(async (l) => (await l.boundingBox())!.y));
+        expect(tops).toEqual([...tops].sort((a, b) => a - b));
+        // a card only for what isn't the first row anyway
+        await expect(page.locator(".hx-pick")).toHaveCount(0);
+    }
+});
+
+test("the way back from a challenge lands on its row, with the keyboard on it", async ({ page }) => {
+    for (const id of ["xuiuctf-2023-vmwhere1", "phx345", "xcsaw-quals-2023-whataxor"]) {
+        const there = await page.request.get(`/api/security/steps/${id}`);
+        if (!there.ok()) continue;
+        await page.goto(`/security/c/${id}`);
+        await page.locator(".hx-bks a").last().click();
+        const row = page.locator(`[data-row="${id}"]`);
+        await expect(row.locator("a")).toBeFocused();
+        await expect(row).toBeInViewport({ ratio: 1 });
+        await expect(page).not.toHaveURL(/step=/);
+    }
+});
+
+test("a message that something was not saved names it, and goes once it is", async ({ page }) => {
+    await clear(page, "t-pe");
+    let down = true;
+    await page.route("**/api/security/steps/t-pe", (r) => (down && r.request().method() === "PUT" ? r.abort() : r.fallback()));
+    await page.goto("/security/path?level=1");
+    const tick = page.locator('[data-row="t-pe"] button').first();
+    await tick.click();
+    const lost = page.getByText("PE viewers, readelf and otool was not saved");
+    await expect(lost).toBeVisible();
+    down = false;
+    await page.waitForTimeout(600); // a second press this soon would count as a double click
+    await tick.click();
+    await expect(page.getByText("PE viewers, readelf and otool solved")).toBeVisible();
+    await expect(lost).toHaveCount(0);
+    await clear(page, "t-pe");
+});
+
+test("what was compiled is still there after a reload, and every build says when there is nothing to show", async ({ page }) => {
+    let sent = 0;
+    await page.route("**/api/security/compile", (r) => {
+        sent++;
+        const bad = (r.request().postDataJSON() as { source: string }).source.includes("oops");
+        return r.fulfill({ json: { ok: !bad, lines: bad ? [] : ["f:", "        ret"], from: bad ? [] : [0, 1], messages: bad ? "<source>:1:1: error: unknown type name 'oops'" : "" } });
+    });
+    await page.goto("/security/lessons/asm");
+    const bench = page.locator(".hx-bench.cmp");
+    await bench.getByRole("button", { name: "Edit", exact: true }).click();
+    const code = bench.locator("textarea");
+    await code.fill("oops a;");
+    await code.press("ControlOrMeta+Enter");
+    await expect(bench.getByText("Nothing to show until it compiles.")).toHaveCount(2);
+    await expect(bench.locator("#p1").getByText("Nothing to show until it compiles.")).toBeVisible();
+    await code.fill("int a;");
+    await code.press("ControlOrMeta+Enter");
+    await expect(bench.getByText(/Compiled live with/)).toHaveCount(2);
+    const before = sent;
+    await page.reload();
+    await expect(bench.getByText(/Compiled earlier with/)).toHaveCount(2);
+    await expect(bench.locator("#p0 .cl").first()).toBeVisible();
+    expect(sent).toBe(before);
 });

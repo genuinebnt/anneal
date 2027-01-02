@@ -44,7 +44,7 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
     const at = list.indexOf(s);
     const head = (
         <>
-            <Ways g={level ?? s.group} trail={trail} />
+            <Ways g={level ?? s.group} id={s.id} trail={trail} />
             <div className="hx-hd">
                 <b className={`hx-opc${solved ? " done" : ""}`} aria-hidden="true"><Digits code={byteOf(s)} lit={solved} /></b>
                 <div><h1 className="hx-h1 sm">{s.title}</h1><p className="hx-sub" style={{ marginTop: 10 }}><Txt>{s.new}</Txt></p></div>
@@ -196,11 +196,11 @@ function Onward({ m, s, ids }: { m: Model; s: Step; ids: readonly string[] | und
 }
 
 /** Back to the list it was opened from, and where it belongs. */
-function Ways({ g, trail }: { g: Group; trail: Trail | null }) {
+function Ways({ g, id, trail }: { g: Group; id: string; trail: Trail | null }) {
     const router = useRouter();
     const name = g.kind === "level" ? `Level ${g.number}, ${g.name}` : capital(g.name);
     const home = g.kind === "level" ? "/security/path" : `/security/tracks/${g.id}`;
-    const link = g.kind === "level" ? ({ to: "/security/path", search: { level: g.number! } } as const) : ({ to: "/security/tracks/$id", params: { id: g.id } } as const);
+    const link = g.kind === "level" ? ({ to: "/security/path", search: { level: g.number!, step: id } } as const) : ({ to: "/security/tracks/$id", params: { id: g.id }, search: { step: id } } as const);
     if (!trail || trail.to === home) return <p className="hx-bks"><Back {...link}>{name}</Back></p>;
     return (
         <p className="hx-bks">

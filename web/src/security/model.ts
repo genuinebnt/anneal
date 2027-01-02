@@ -65,7 +65,7 @@ export const byteOf = (s: SecStep) => `${s.topic.toString(16)}${s.difficulty}`;
 /** The topic's colour, as the style that sets `--t`. */
 export const tone = (topic: number) => ({ "--t": `var(--tp${topic})` }) as React.CSSProperties;
 /** A name as a heading; not for names like b01lers. */
-export const capital = (s: string) => (/^[a-z]\w*\d/.test(s) ? s : s.charAt(0).toUpperCase() + s.slice(1));
+export const capital = (s: string) => (/^[a-z]\w*[\dA-Z]/.test(s) ? s : s.charAt(0).toUpperCase() + s.slice(1));
 /** The site an address is on. */
 export const host = (url: string) => (URL.canParse(url) ? new URL(url).hostname.replace(/^www\./, "") : "");
 export const count = (n: number) => n.toLocaleString("en");
@@ -91,6 +91,8 @@ export function guideOf(o: SecOverview): Guide {
             G.steps.push(S);
             step.set(s.id, S);
         }
+        // a list nobody put in an order goes from the easiest up, a must-learn before the rest
+        if ((g.kind === "contest" || g.kind === "library") && !o.routes[g.id]) G.steps.sort((a, b) => a.difficulty - b.difficulty || Number(b.priority === "must") - Number(a.priority === "must"));
         group.set(g.id, G);
     }
     for (const k of o.skills) skill.get(k.id)!.steps = k.steps.flatMap((id) => step.get(id) ?? []);
@@ -173,6 +175,19 @@ export function listed(g: Guide, group: Group): Step[] {
     return [...all];
 }
 
+/** The parts a library or a contest is shown in, each from the easiest up: a contest by topic as they are numbered, a library by skill as
+ *  they are learned. One part without a name when it is short. */
+export function shelves(g: Guide, group: Group, steps: Step[]): [string, Step[]][] {
+    const by = new Map<string, Step[]>();
+    for (const s of steps) {
+        const kind = group.kind === "contest" ? g.topics[s.topic]! : s.subtopic;
+        by.set(kind, [...(by.get(kind) ?? []), s]);
+    }
+    if (steps.length < 10 || by.size < 2) return [["", steps]];
+    const place = (l: Step[]) => (group.kind === "contest" ? l[0]!.topic : Math.min(...l.map((s) => (s.skill ? g.skills.indexOf(s.skill) : g.skills.length))));
+    return [...by].sort((a, b) => place(a[1]) - place(b[1]));
+}
+
 /** A skill that still has must-learns and is under way: one of them is solved, or the path asks for it next. */
 export const isStarted = (m: Model, k: Skill) => k.kind !== "list" && !mastered(m, k) && (nextUp(m)?.skill === k || k.once.some((s) => s.priority === "must" && m.solved.has(s.id)));
 /** A skill to start or carry on with now: it is under way, or what it needs is done and its level is reached. */
@@ -187,7 +202,7 @@ export function nextOf(m: Model, k: Skill): Step | undefined {
 }
 
 /** The next step of a track, library or contest: in the first stage that isn't finished, its first must-learn that is not solved, then
- *  whatever else is left there. The track's page says "you are here" at the same stage. */
+ *  whatever else is left there. Where there are no stages that is the easiest one. The track's page says "you are here" at the same stage. */
 export function nextIn(m: Model, g: Group): Step | undefined {
     const open = (l: Step[]) => l.filter((s) => !m.solved.has(s.id));
     const stages = m.routes[g.id]?.stages.map((s) => open(s.items.flatMap((i) => m.step.get(i) ?? []))) ?? [];

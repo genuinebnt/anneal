@@ -11,7 +11,7 @@ import { done, levelOf, levels, listed, mastered, nextUp, tone, type Group, type
 import { calm } from "../../security/morph";
 import { keep, kept as reloaded } from "../../security/reload";
 import { TrailContext } from "../../security/trail";
-import { useSpy } from "./shared";
+import { landOn, useSpy } from "./shared";
 
 /** The levels left open, so Back finds them open. */
 let kept: Set<string> | null = null;
@@ -28,7 +28,7 @@ export function SecurityPath() {
 const inline = (name: string) => (/^(ROP|Flare-On)$/.test(name) ? name : name.toLowerCase());
 
 function Flow({ m }: { m: Model }) {
-    const { level: asked } = useSearch({ strict: false }) as { level?: number };
+    const { level: asked, step } = useSearch({ strict: false }) as { level?: number; step?: string };
     const navigate = useNavigate();
     const all = levels(m);
     const next = nextUp(m);
@@ -38,8 +38,8 @@ function Flow({ m }: { m: Model }) {
     kept ??= reloaded<string[]>("levels") ? new Set(reloaded<string[]>("levels")) : null;
     const back = useRef(!!kept && !!(history.location.state as Landed).landed);
     const [open, setOpen] = useState(() => (asked && !back.current ? new Set([`L${asked}`]) : (kept ?? new Set(current ? [current.id] : []))));
-    /** What a jump landed on: a level, and the steps in it to redo. */
-    const [hit, setHit] = useState<{ level: number; rows: string[] } | null>(null);
+    /** What a jump landed on: a level, and the steps in it to redo, or the one challenge it came from. */
+    const [hit, setHit] = useState<{ level: number; rows: string[]; one?: boolean } | null>(null);
     const flow = useRef<HTMLDivElement>(null);
     kept = open;
     useEffect(() => { keep("levels", [...open]); }, [open]);
@@ -63,6 +63,7 @@ function Flow({ m }: { m: Model }) {
     };
     useEffect(() => {
         if (!hit) return;
+        if (hit.one) return landOn(hit.rows[0]!);
         const box = flow.current?.querySelector<HTMLElement>(`#level-${hit.level}`);
         const land = (behavior: ScrollBehavior) => {
             const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr-h")) || 0;
@@ -85,7 +86,9 @@ function Flow({ m }: { m: Model }) {
     }, [hit]);
     // a link from elsewhere names the level it means
     useEffect(() => {
-        if (asked && asked !== named.current) jump(asked);
+        if (!asked || asked === named.current) return;
+        jump(asked);
+        if (step && m.step.get(step)?.level === asked) setHit({ level: asked, rows: [step], one: true });
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [asked]);
 
@@ -101,7 +104,7 @@ function Flow({ m }: { m: Model }) {
                     <div className="hx-flow" ref={flow}>
                         <Jumps m={m} open={open} />
                         {all.map((g, i) => (
-                            <Level key={g.id} m={m} g={g} before={all[i - 1]} current={g === current} open={open.has(g.id)} hit={hit?.level === g.number ? hit.rows : null} onToggle={(on) => toggle(g, on)} onJump={jump} />
+                            <Level key={g.id} m={m} g={g} before={all[i - 1]} current={g === current} open={open.has(g.id)} hit={hit?.level === g.number && !hit.one ? hit.rows : null} onToggle={(on) => toggle(g, on)} onJump={jump} />
                         ))}
                     </div>
                     <aside className="hx-rail">

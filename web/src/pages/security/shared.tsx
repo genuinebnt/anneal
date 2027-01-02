@@ -30,6 +30,32 @@ export function Topics({ m, value, onChange }: { m: Model; value: number | undef
     );
 }
 
+/** Arrives at a challenge's row in a long list: in the middle of the window, with the keyboard on it and lit for a moment. */
+export function landOn(id: string): (() => void) | undefined {
+    const row = document.querySelector<HTMLElement>(`[data-row="${CSS.escape(id)}"]`);
+    if (!row) return;
+    const land = () => {
+        const r = row.getBoundingClientRect();
+        scrollTo({ top: r.top + scrollY - (innerHeight - r.height) / 2, behavior: "instant" });
+    };
+    land();
+    row.querySelector<HTMLElement>("a")?.focus({ preventScroll: true });
+    row.classList.add("hit");
+    // letters that arrive later change the lines above it
+    let mine = document.fonts.status === "loading";
+    const free = () => (mine = false);
+    const kinds = ["wheel", "touchstart", "pointerdown", "keydown"];
+    kinds.forEach((k) => addEventListener(k, free, { passive: true }));
+    void document.fonts.ready.then(() => mine && land());
+    const t = setTimeout(() => row.classList.remove("hit"), 4000);
+    return () => {
+        free();
+        clearTimeout(t);
+        row.classList.remove("hit");
+        kinds.forEach((k) => removeEventListener(k, free));
+    };
+}
+
 /** The index of the last of `elements()` that has scrolled past the top, following the scroll. `hold(i)` keeps one marked that was
  *  chosen by hand, until the reader scrolls themselves. */
 export function useSpy(elements: () => HTMLElement[], room: number, deps: unknown[]): [number, (i: number) => void] {
