@@ -1,6 +1,6 @@
 // One track, library or contest. A track with a route is walked in stages, which borrow steps from the path and from other tracks;
 // the rest are lists, split by kind when they are long.
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type ReactNode } from "react";
 import { Link, useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import { Back, NextContext, Page, PickStep, Progress, ReadTick, StepRow, Waiting } from "../../security/bits";
 import { useSecurity } from "../../security/data";
@@ -120,6 +120,14 @@ export function Stages({ m, id, role = false, stages, rest = [], step, bar }: { 
         hold(i);
         requestAnimationFrame(() => jumpTo(`stage-${i}`, 6));
     };
+    /** The numbers stay over the column beside the rows: a link the keyboard comes to is moved out from under them. */
+    const uncovered = (e: FocusEvent<HTMLDivElement>) => {
+        const nav = e.currentTarget.querySelector<HTMLElement>(".hx-jmp.on");
+        if (!nav || nav.contains(e.target) || !e.target.matches(":focus-visible")) return;
+        const over = nav.getBoundingClientRect();
+        const r = e.target.getBoundingClientRect();
+        if (r.left < over.right && r.top < over.bottom && r.bottom > 0) scrollBy({ top: r.top - over.bottom - 8, behavior: "instant" });
+    };
     const fold = (i: number) => <button type="button" className="hx-lk hx-fo" aria-expanded={open === i} onClick={() => (setOpen(open === i ? -1 : i), name(open === i ? undefined : i))}>{open === i ? "Hide the steps" : "Show the steps"}</button>;
     return (
         <>
@@ -142,7 +150,7 @@ export function Stages({ m, id, role = false, stages, rest = [], step, bar }: { 
                 </nav>
             )}
             {bar}
-            <div className="hx-sgs" style={{ marginTop: bar ? 20 : 30 }}>
+            <div className="hx-sgs" style={{ marginTop: bar ? 20 : 30 }} onFocus={uncovered}>
                 {stages.length > 3 && <Numbers m={m} stages={stages} at={at} now={left(stages[now]!) ? now : -1} go={go} />}
                 {stages.map((s, i) => (
                     <section key={s.title} id={`stage-${i}`} className={`hx-stage fold${open === i ? " open" : ""}`}>

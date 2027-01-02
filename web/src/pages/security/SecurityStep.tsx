@@ -115,7 +115,7 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
                         </div>
                     )}
                     {both && <p className="hx-gp">That page shows the solution too. Take the file from it, and read no further until you are done.</p>}
-                    {!open.length && solutions.length > 0 && !s.own && <p className="hx-gp">The only source we know is a walkthrough, and it gives the answer away. It is under <b>Show write-ups</b>, further down.</p>}
+                    {!open.length && solutions.length > 0 && !s.own && <p className="hx-gp">The only source we know is a walkthrough, and it gives the answer away. It is under <b>Write-ups</b>, further down.</p>}
                     {full.gap && <Gap m={m} gap={full.gap} rest={full.rest} />}
                     {!s.own && (
                         <>
@@ -132,7 +132,7 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
                             {full.done_when && <div className="hx-goal"><b>You are done when</b><Rich html={full.done_when} /></div>}
                         </>
                     )}
-                    {full.hint && !s.own && <details className="hx-hint"><summary>Show a hint<Chevron /></summary><p><Rich html={full.hint} /></p></details>}
+                    {full.hint && !s.own && <details className="hx-hint"><summary>Hint<Chevron /></summary><p><Rich html={full.hint} /></p></details>}
                     {full.lectures.length > 0 && (
                         <section>
                             <h2 className="hx-h2">Lectures that go with it</h2>
@@ -142,7 +142,7 @@ function Challenge({ m, s, v, wait }: { m: Model; s: Step; v: SecStepView | unde
                     {full.reads.length > 0 && <section><h2 className="hx-h2">Papers and articles</h2><Links links={full.reads} /></section>}
                     {(solutions.length > 0 || full.tags.length > 0) && (
                         <details className="hx-hint hx-wri" open={was}>
-                            <summary><span>{solutions.length ? "Show write-ups" : "Show the technique"}<small>{solved ? `compare ${solutions.length ? "them" : "it"} with your way` : "gives the answer away"}</small></span><Chevron /></summary>
+                            <summary><span>{solutions.length ? "Write-ups" : "The technique"}<small>{solved ? `compare ${solutions.length ? "them" : "it"} with your way` : "gives the answer away"}</small></span><Chevron /></summary>
                             <div>
                                 {full.tags.length > 0 && <p><b>Techniques:</b> {full.tags.join(", ")}</p>}
                                 {solutions.length > 0 && <Links links={solutions} />}

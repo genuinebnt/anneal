@@ -1763,12 +1763,13 @@ test("in the editor the matching waits, and says what ends the wait", async ({ p
     const bench = page.locator(".hx-bench.cmp");
     await expect(bench.locator("#p0").getByLabel("covered").first()).toBeVisible();
     await bench.getByRole("button", { name: "Edit", exact: true }).click();
-    await expect(bench.locator(".hx-cd")).toHaveText("Press Done to match its lines.");
+    await expect(bench.locator(".hx-cd")).toHaveText("Done editing, match its lines");
     await expect(bench.getByLabel("covered")).toHaveCount(0);
     await bench.locator("#p0 .cl").nth(5).click({ force: true });
-    await expect(bench.locator(".hx-cd")).toHaveText("Press Done to match its lines.");
-    await bench.getByRole("button", { name: "Done", exact: true }).click();
+    await expect(bench.locator(".hx-cd")).toHaveText("Done editing, match its lines");
+    await bench.getByRole("button", { name: "Done editing, match its lines" }).click();
     await expect(bench.locator(".hx-cd")).toHaveText(/^\d+ lines to match\.$/);
+    await expect(bench.locator(".csrc .hx-lines")).toBeFocused();
     await expect(bench.locator("#p0").getByLabel("covered").first()).toBeVisible();
 });
 
@@ -2901,8 +2902,9 @@ test("a page that is not answered offers another try, and gives up by itself", a
     await expect(slow.getByRole("button", { name: "Try again" })).toBeFocused();
     await page.clock.fastForward(15_100);
     await expect(page.locator(".cn-bar")).toContainText("Can't reach anneal");
+    await expect(slow).toHaveCount(0);
     stuck = false;
-    await slow.getByRole("button", { name: "Try again" }).click();
+    await page.locator(".cn-bar").getByRole("button", { name: "Try again" }).click();
     await expect(page.locator(".hx-sks").first()).toBeVisible();
     await expect(page.locator(".cn-bar")).toHaveCount(0);
     // the first tries run out of time later, which says nothing about the server any more
@@ -4109,4 +4111,63 @@ test("on a phone the instruction just chosen comes out from behind the count of 
         await expect.poll(async () => (await more.boundingBox())!.y - (await row.boundingBox())!.y - (await row.boundingBox())!.height).toBeGreaterThan(0);
     }
     await page.close();
+});
+
+test("a link beside the rows is never under the numbers of the stages when the keyboard comes to it", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/security/roles/malware");
+    const first = page.locator("#stage-0 > div").first().getByRole("link");
+    await expect(first.first()).toBeVisible();
+    await page.locator("#stage-0").evaluate((e) => scrollTo({ top: e.getBoundingClientRect().bottom + scrollY - 420, behavior: "instant" }));
+    await expect(page.locator(".hx-jmp.on")).toBeVisible();
+    await first.last().focus();
+    for (let i = (await first.count()) - 2; i >= 0; i--) {
+        await page.keyboard.press("Shift+Tab");
+        await expect(first.nth(i)).toBeFocused();
+        const [top, low] = await page.evaluate(() => [document.activeElement!.getBoundingClientRect().top, document.querySelector(".hx-jmp.on")?.getBoundingClientRect().bottom ?? 0]);
+        expect(top, `link ${i}`).toBeGreaterThanOrEqual(low!);
+    }
+});
+
+test("with the server out of reach only the bar at the top says so, until the page gives up", async ({ page }) => {
+    await page.route("**/api/security", (r) => r.abort());
+    await page.goto("/security");
+    await expect(page.locator(".cn-bar")).toBeVisible({ timeout: 15_000 });
+    for (let i = 0; i < 20; i++) {
+        expect(await page.locator(".hx-slow").count()).toBe(0);
+        await page.waitForTimeout(200);
+    }
+});
+
+test("what a screen reader says of a byte on the map is not what its label has said", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/security");
+    await page.locator("[data-b]").nth(3).click();
+    await page.keyboard.press("ArrowRight");
+    const name = (await page.locator(":focus").getAttribute("aria-label"))!.split(". ")[0]!;
+    const said = page.locator("#said");
+    await expect(said).toHaveText(/(Must learn|Practice|Optional)\.$/);
+    await expect(said).not.toContainText(name);
+    await expect(page.locator(".hx-insp [aria-live], .hx-insp [role=status]")).toHaveCount(0);
+    await page.locator(".hx-insp").getByRole("button", { name: "Next byte" }).click();
+    await expect(said).toContainText((await page.locator(".hx-insp h3").textContent())!);
+});
+
+test("the map's key has the colour and the digit of the chosen topic", async ({ page }) => {
+    await page.goto("/security?topic=5");
+    const key = page.locator(".hx-key2 i").first();
+    await expect(key).toHaveText("51");
+    expect(await key.evaluate((e) => (e as HTMLElement).style.getPropertyValue("--t"))).toBe("var(--tp5)");
+});
+
+test("what opens has a name that is also true when it is open, and a skill page has one right column", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const path of ["/security/lessons/asm", "/security/lessons/memory", "/security/c/hello", "/security/c/t-gdb"]) {
+        await page.goto(path);
+        await expect(page.locator("summary").first()).toBeAttached();
+        expect((await page.locator("summary").allTextContents()).filter((t) => t.startsWith("Show"))).toEqual([]);
+    }
+    await page.goto("/security/skills/vm-simple");
+    const left = async (q: string) => Math.round((await page.locator(q).first().boundingBox())!.x);
+    expect(await left(".hx-two > aside h2")).toBe(await left(".hx-way"));
 });

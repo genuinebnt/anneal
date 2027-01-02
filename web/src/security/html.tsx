@@ -50,7 +50,8 @@ function toReact(nodes: NodeListOf<ChildNode> | ChildNode[], m: Model | undefine
             case "DETAILS":
                 return <details key={i} className="hx-hint">{toReact([...n.childNodes].filter((c) => c.nodeName === "SUMMARY"), m, heading)}<div className="hx-hb">{toReact([...n.childNodes].filter((c) => c.nodeName !== "SUMMARY"), m, heading)}</div></details>;
             case "SUMMARY":
-                return <summary key={i}>{inner()}<Chevron /></summary>;
+                // the same words stand over it when it is open, so "Show the answer" is called "The answer"
+                return <summary key={i}>{inner().map((x) => (typeof x === "string" ? x.replace(/^Show (the )?/, (_, the) => (the ? "The " : "")) : x))}<Chevron /></summary>;
             case "A": {
                 const ref = n.getAttribute("ref");
                 if (ref) return <Ref key={i} to={ref} m={m} before={list[i - 1]?.textContent ?? ""} after={list[i + 1]?.textContent ?? ""} />;

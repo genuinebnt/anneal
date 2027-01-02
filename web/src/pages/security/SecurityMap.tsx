@@ -76,6 +76,7 @@ function Dump({ m }: { m: Model }) {
         const to = order[at < 0 ? 0 : (at + by + order.length) % order.length];
         if (!to) return;
         pick(to.id, sheet);
+        say(to, true);
         reveal(to, sheet);
     };
     /** Where a byte is in the window: a square of its own, or one in a topic's strip, which has to be drawn with it chosen. */
@@ -108,6 +109,9 @@ function Dump({ m }: { m: Model }) {
         const [top, bottom] = sight();
         return at.y + at.h >= top && at.y + at.h / 2 <= bottom - (card?.offsetHeight ? tall.current + 10 : 0);
     };
+    /** What a screen reader says of a chosen byte besides its label: all of it when a button chose it and the focus stays there. */
+    const [said, setSaid] = useState("");
+    const say = (to: Step, whole: boolean) => setSaid(`${whole ? `${label(m, to)}. ` : ""}${to.new.replaceAll("`", "")} ${PRIORITY[to.priority]}.`);
     const telling = useRef(0);
     /** Names the byte the arrows came to where no panel stands beside the map and the sheet is shut. Scrolling takes a name away, so it waits for that. */
     const tell = (to: Step) => {
@@ -123,6 +127,7 @@ function Dump({ m }: { m: Model }) {
     /** An arrow key came to this byte: the sheet goes along if it is open. */
     const step = (to: Step) => {
         pick(to.id, sheet);
+        say(to, false);
         reveal(to, sheet, false, !sheet);
         if (!sheet) tell(to);
     };
@@ -145,6 +150,7 @@ function Dump({ m }: { m: Model }) {
     }, [sheet, picked]); // eslint-disable-line react-hooks/exhaustive-deps
     const tap = (id: string) => {
         pick(id);
+        say(m.step.get(id)!, false);
         setTip(null); // the panel says it now
         if (innerWidth <= 980) reveal(m.step.get(id)!, true);
     };
@@ -265,7 +271,7 @@ function Dump({ m }: { m: Model }) {
                     }}>
                         <div className="hx-seg top">
                             <div className="hx-key2">
-                                {(["done:solved", ":to do", "opt:optional", "next:next"] as const).map((k) => <span key={k}><i className={`hx-b ${k.split(":")[0]}`} style={tone(0)}>01</i>{k.split(":")[1]}</span>)}
+                                {(["done:solved", ":to do", "opt:optional", "next:next"] as const).map((k) => <span key={k}><i className={`hx-b ${k.split(":")[0]}`} style={tone(topic ?? 0)}>{(topic ?? 0).toString(16).toUpperCase()}1</i>{k.split(":")[1]}</span>)}
                             </div>
                             <div className="hx-segm" role="group" aria-label="Show">
                                 <button type="button" aria-pressed={!names} onClick={() => show(false)}>Digits</button>
@@ -292,6 +298,7 @@ function Dump({ m }: { m: Model }) {
             </div>
             <Sheet m={m} s={s} open={sheet} small={small} onMove={move} onClose={shut} onBack={() => (setSmall(false), reveal(s, true, true), home())} />
             <ByteTip m={m} tip={tip} />
+            <p className="vh" role="status" id="said">{said}</p>
         </TrailContext>
     );
 }
@@ -503,7 +510,7 @@ function Inspector({ m, s, why, then, thenIs, onMove }: { m: Model; s: Step; why
                     <span className="hx-where">{m.solved.has(s.id) ? <><span className="hx-sv"><TickMark />Solved</span><br /></> : why && <><b>{why}</b><br /></>}{g.kind === "level" ? `Level ${g.number}, ${g.name}` : capital(g.name)}</span>
                     <span className="hx-nav"><MoveButtons onMove={onMove} /></span>
                 </div>
-                <div aria-live="polite">
+                <div>
                     <div className="hx-fade" key={s.id}>
                         <div className="hx-op">
                             <b><Digits code={byteOf(s)} lit={m.solved.has(s.id)} /></b>

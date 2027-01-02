@@ -151,6 +151,10 @@ Dogbolt has no public API and can't be embedded, so the bench links to it.
   counts only as a whole word. `c` alone is a topic, and a plain word like `shell` is a language only beside the word "language".
   `SKILL_WORDS` are the other words that find a skill about a language.
 - In the section, ⌘K corrects a search that finds nothing once (`fixed`) and uses the corrected words for every group of the section.
+- The summary of something that opens is a name that is also true when it is open: "Write-ups", "Hint". `html.tsx` turns the guide's
+  "Show the answer" into "The answer".
+- A byte of the map is announced in `#said`: with the arrows only what its label has not said, with the card's buttons all of it.
+- While the bar at the top says that the server can't be reached, `Waiting` does not say that it takes longer.
 - Filters stand in the address through `writeFilters`, so a number is not written in quotes; read them with `readFilters`.
 - On a phone the filters shut when the keyboard leaves them, and the phone's Back shuts them before it leaves the page (`useBlocker`).
 - "Run" in the CPU stepper leaves each sentence its reading time the first time; "Fast" shows only which letter it is at. On a phone its

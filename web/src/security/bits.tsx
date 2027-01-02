@@ -3,6 +3,7 @@ import { Link, useRouter, type LinkProps } from "@tanstack/react-router";
 import { Fragment, createContext, useContext, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { Header } from "../components/Header";
 import { ApiError, type SecLessonRow, type SecPriority } from "../api";
+import { useConnectionDown } from "../connection";
 import { useArrival } from "./arrive";
 import { useFreshMarks, useProgress } from "./data";
 import { Digits } from "./digits";
@@ -41,6 +42,7 @@ export function Page({ children, title }: { children: ReactNode; title?: string 
 export function Waiting({ failed, retry, what = "The challenge list", shape, title }: { failed: unknown; retry: () => void; what?: string; shape?: "map" | "step" | "body" | "lesson" | keyof typeof GHOSTS; title?: keyof typeof ABOUT | "Challenges" }) {
     // a load is tried a few times before it counts as failed, which takes a while
     const [slow, setSlow] = useState(false);
+    const down = useConnectionDown();
     /** "Try again" was pressed while it was still loading. */
     const [again, setAgain] = useState(false);
     useEffect(() => {
@@ -64,7 +66,8 @@ export function Waiting({ failed, retry, what = "The challenge list", shape, tit
         );
         return shape === "map" ? <div className="hx-top"><MapName />{sorry}</div> : title ? <div className="hx-top">{name}{sorry}</div> : sorry;
     }
-    const late = slow && <div className="hx-slow"><p>{again ? "Trying again." : "This takes longer than usual."}</p><button type="button" className="hx-btn hx-quiet" onClick={() => (setAgain(true), retry())}>Try again</button></div>;
+    // when the bar at the top says that the server can't be reached, with its own way to try again, that is enough
+    const late = slow && !down && <div className="hx-slow"><p>{again ? "Trying again." : "This takes longer than usual."}</p><button type="button" className="hx-btn hx-quiet" onClick={() => (setAgain(true), retry())}>Try again</button></div>;
     const body = (
         <>
             <Sk h={46} w="220px" />

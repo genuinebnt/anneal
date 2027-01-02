@@ -433,6 +433,11 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: End 
         if (!edit && s.own[s.program] !== undefined) set({ mine: true });
         setEdit(!edit);
     };
+    /** The same from the line that says what comes next, where the other button can be out of sight. */
+    const finish = () => {
+        startEdit();
+        requestAnimationFrame(() => bench.current?.querySelector<HTMLElement>(".csrc .hx-lines")?.focus({ preventScroll: true }));
+    };
     useEffect(() => {
         if (edit) text.current?.focus({ preventScroll: true });
     }, [edit]);
@@ -662,7 +667,7 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: End 
                     {/* while lines are matched, what to find and how the last guess went stay in sight over the instructions */}
                     {/* and where one build is shown at a time, the switch between them always */}
                     <div className="hx-cdw" ref={strip}>
-                        <div className={`hx-cd${s.covered && (pin.line || answer) ? " on" : ""}`}><div><Tell s={s} seen={seen} shown={shown} r={r} pin={pin.line} lists={lists} aligned={aligned} lines={used} code={plain} answer={answer} asks={asks(pin.line)} paused={paused} left={next(pin.line)} nudge={nudge} end={end?.(shown.some((l) => used.includes(l)))} onNext={seek} onShow={show} onAgain={again} /></div></div>
+                        <div className={`hx-cd${s.covered && (pin.line || answer) ? " on" : ""}`}><div><Tell s={s} seen={seen} shown={shown} r={r} pin={pin.line} lists={lists} aligned={aligned} lines={used} code={plain} answer={answer} asks={asks(pin.line)} paused={paused} left={next(pin.line)} nudge={nudge} end={end?.(shown.some((l) => used.includes(l)))} onNext={seek} onShow={show} onAgain={again} onDone={finish} /></div></div>
                         <div className="hx-segm ctab" role="group" aria-label="Build to show">
                             {sides.map((i) => <button key={i} type="button" aria-pressed={s.tab === i} onClick={() => turn(i)}>{short(p, i)}</button>)}
                         </div>
@@ -936,7 +941,7 @@ const capital = (t: string) => t && t[0]!.toUpperCase() + t.slice(1);
 const count = (n: number) => `instruction${n === 1 ? "" : "s"}`;
 
 /** What the sides say about the chosen line, or about the whole function. */
-function Tell({ s, seen: found, shown, r, pin, lists, aligned, lines, code, answer, asks, paused, left, nudge, end, onNext, onShow, onAgain }: {
+function Tell({ s, seen: found, shown, r, pin, lists, aligned, lines, code, answer, asks, paused, left, nudge, end, onNext, onShow, onAgain, onDone }: {
     s: State;
     /** What was matched in this code, and what of it was shown. */
     seen: number[];
@@ -958,6 +963,7 @@ function Tell({ s, seen: found, shown, r, pin, lists, aligned, lines, code, answ
     onNext: (line: number) => void;
     onShow: () => void;
     onAgain: () => void;
+    onDone: () => void;
 }) {
     const p = s.builds;
     const there = lists.flatMap((l, i) => (l ? [{ l, i }] : []));
@@ -1004,7 +1010,7 @@ function Tell({ s, seen: found, shown, r, pin, lists, aligned, lines, code, answ
         }
         if (s.covered) more = <>{more}{more && " "}{!left && <>{score} {last}</>}</>;
         if (s.covered && left && !paused) press = ["Next line", () => onNext(left)];
-    } else if (paused) head = "Press Done to match its lines.";
+    } else if (paused) head = <button type="button" className="hx-lk" onClick={onDone}>Done editing, match its lines</button>;
     else if (s.covered) {
         head = answer === "first" ? "Choose a line of C first, then press an instruction it became." : score || `${lines.length === 1 ? "One line" : `${lines.length} lines`} to match.`;
         if (!left && score) more = last;
