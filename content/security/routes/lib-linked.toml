@@ -26,6 +26,16 @@ text = "Whole Linux machines you download."
 items = ["lnk-hackmyvm"]
 
 [[stages]]
+title = "CodeShell.kr"
+text = "All 52 tasks of a Korean site that opened again in 2023, most of them written in 2026. Each has its own look, and the levels run from Easy to Mystery."
+items = ["lnk-codeshell-web-easy-to-hard", "lnk-codeshell-web-nightmare-and-up", "lnk-codeshell-reversing-easy-to-hard", "lnk-codeshell-reversing-nightmare-and-up", "lnk-codeshell-crypto", "lnk-codeshell-steganography", "lnk-codeshell-the-rest"]
+
+[[stages]]
+title = "Mr.Radio"
+text = "A Korean wargame about radio links to satellites. Nothing else in this guide covers that."
+items = ["lnk-mr-radio"]
+
+[[stages]]
 title = "crackmy.app"
 text = "A live home for crackmes: 4,160 on 2027-01-02, of which 2,978 are copies from the old crackmes.de."
 items = ["lnk-crackmy-app-two-first-passwords", "lnk-crackmy-app-mitm-me", "lnk-crackmy-app-nebula-license-gate", "lnk-crackmy-app-shadow-crack-1-0-7", "lnk-crackmy-app-the-rest-as-a-pool"]

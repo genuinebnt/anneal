@@ -6,7 +6,7 @@ summary = "The site that joins dozens of hacking sites into one score also has c
 [[steps]]
 id = "wch-first-pages"
 title = "WeChall: First pages"
-new = "Read page source, robots files, request headers and rewrites."
+new = "Read page source, robots files, request headers and rewrites, and find a page that nothing links to."
 topic = 12
 subtopic = "How sites work"
 difficulty = 1
@@ -17,7 +17,7 @@ feel = "Easy"
 platform = "web"
 kind = "CTF"
 links = [["Open", "https://www.wechall.net/challs"]]
-tasks = ["Do all 5, in this order: Training: Get Sourced, Training: WWW-Robots, Training: WWW-Basics, Training: WWW-Rewrites, HOST me."]
+tasks = ["Do all 7, in this order: Training: Get Sourced, Training: WWW-Robots, Training: No DNS, Training: WWW-Basics, PHP My Admin, Training: WWW-Rewrites, HOST me."]
 done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
 
 [[steps]]
@@ -52,13 +52,13 @@ feel = "Steady"
 platform = "web"
 kind = "CTF"
 links = [["Open", "https://www.wechall.net/challs"]]
-tasks = ["Do all 14, in this order: Training: MySQL I, Training: MySQL II, PHP 0815, No Escape, The Guestbook, Addslashes, MD5.SALT, Blinded by the light, Table Names, Blinded by the lighter, Are you blind?, Light in the Darkness, Table Names II, Order By Query."]
+tasks = ["Do all 15, in this order: CGX#10: SQL Injection, Training: MySQL I, Training: MySQL II, PHP 0815, No Escape, The Guestbook, Addslashes, MD5.SALT, Blinded by the light, Table Names, Blinded by the lighter, Are you blind?, Light in the Darkness, Table Names II, Order By Query."]
 done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
 
 [[steps]]
 id = "wch-logins-output-and-races"
 title = "WeChall: Logins, output and races"
-new = "Slip past access rules, break out of an output filter and use bad timing."
+new = "Slip past access rules, guess a password by its pattern, break out of an output filter and use bad timing."
 topic = 12
 subtopic = "Logins and access control"
 difficulty = 3
@@ -69,7 +69,7 @@ feel = "Steady"
 platform = "web"
 kind = "CTF"
 links = [["Open", "https://www.wechall.net/challs"]]
-tasks = ["Do all 12, in this order: Limited Access, Limited Access Too, AUTH me, htmlspecialchars, Stop us, Quangcurrency, Yourself PHP, Crappyshare, Time to Reset, The Cookie is a lie, Screwed Signup, Time to Reset II."]
+tasks = ["Do all 13, in this order: Limited Access, Limited Access Too, AUTH me, htmlspecialchars, Guesswork, Stop us, Quangcurrency, Yourself PHP, Crappyshare, Time to Reset, The Cookie is a lie, Screwed Signup, Time to Reset II."]
 done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
 also = ["web-xss", "web-logic"]
 
@@ -87,13 +87,13 @@ feel = "Easy"
 platform = "any"
 kind = "CTF"
 links = [["Open", "https://www.wechall.net/challs"]]
-tasks = ["Do all 12, in this order: Training: Crypto - Caesar I, Training: ASCII, Encodings: URL, Training: Encodings I, Training: Crypto - Transposition I, Training: Crypto - Substitution I, Training: Crypto - Caesar II, Training: Crypto - Digraphs, Training: Baconian, Training: GPG, Training: Crypto - Substitution II, Training: Bacon Returns."]
+tasks = ["Do all 16, in this order: Training: Crypto - Caesar I, Training: ASCII, Encodings: URL, CGX#3: Binary Encoding, CGX#15: Still Binary, CGX#16: Big Endian, Training: Encodings I, Training: Crypto - Transposition I, Training: Crypto - Substitution I, Training: Crypto - Caesar II, Training: Crypto - Digraphs, Training: Baconian, Training: GPG, Training: Checksums, Training: Crypto - Substitution II, Training: Bacon Returns."]
 done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
 
 [[steps]]
 id = "wch-ciphers-and-hashes"
 title = "WeChall: Ciphers and hashes"
-new = "Attack home-made encryption, a hashing game and two history puzzles."
+new = "Attack home-made encryption, a hashing game and two history puzzles, and one long chain of steps."
 topic = 5
 subtopic = "Hashes and MACs"
 difficulty = 3
@@ -104,7 +104,7 @@ feel = "Steady"
 platform = "any"
 kind = "CTF"
 links = [["Open", "https://www.wechall.net/challs"]]
-tasks = ["Do all 5, in this order: Pimitive Encryption, WC Hashing Game, GizCrypt, Babbage and Coldplay, Save the World."]
+tasks = ["Do all 8, in this order: PyHash, Pimitive Encryption, MD5 Broken, WC Hashing Game, GizCrypt, Babbage and Coldplay, Anderson Application Auditing, Save the World."]
 done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
 also = ["cr-classic", "cr-rsa"]
 
@@ -122,7 +122,7 @@ feel = "Easy"
 platform = "any"
 kind = "CTF"
 links = [["Open", "https://www.wechall.net/challs"]]
-tasks = ["Do all 12, in this order: Training: Stegano I, Training: LSB, Connect the Dots, Stegano Woman, Enlightment, Simply Red, Stegano Attachment, Zebra, Vermeer, eXtract Me, Sidology, Morsed."]
+tasks = ["Do all 14, in this order: Training: Stegano I, 2021 Christmas Hippety, Training: LSB, Training: Caterpillar, Connect the Dots, Stegano Woman, Enlightment, Simply Red, Stegano Attachment, Zebra, Vermeer, eXtract Me, Sidology, Morsed."]
 done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
 
 [[steps]]
@@ -139,9 +139,26 @@ feel = "Easy"
 platform = "any"
 kind = "CTF"
 links = [["Open", "https://www.wechall.net/challs"]]
-tasks = ["Do all 14, in this order: Prime Factory, Training: Programming 1, Training: Regex, Training: Math Pyramid, Towers of Hanoi, Impossible n'est pas français, Training: RegexMini, Py-Tong, Can you read me, Lettergrid, Sudoku I, The Travelling Customer, Brainfucked, Letterworm."]
+tasks = ["Do all 18, in this order: Prime Factory, Training: Programming 1, Training: Regex, Training: Math Pyramid, Factor 2, hi, Towers of Hanoi, Impossible n'est pas français, Few Bonaccis, Rubik's Cube, Training: RegexMini, Py-Tong, Can you read me, Lettergrid, Sudoku I, The Travelling Customer, Brainfucked, Letterworm."]
 done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
 also = ["tool-script"]
+
+[[steps]]
+id = "wch-the-four-c-traps"
+title = "WeChall: The four C++ traps"
+new = "Predict what a short C++ program really does before you run it."
+topic = 11
+subtopic = "Programming puzzles"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://www.wechall.net/challs"]]
+tasks = ["Do all 4, in this order: C++ Trap #1 - The Truth, C++ Trap #2 - Equation, C++ Trap #3 - Swapping, C++ Trap #4 - Standard GCD."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
 
 [[steps]]
 id = "wch-first-steps-in-the-shell"
@@ -175,9 +192,26 @@ feel = "Stretch"
 platform = "lin64"
 kind = "CTF"
 links = [["Open", "https://www.wechall.net/challs"]]
-tasks = ["Do all 9, in this order: Choose your Path, Choose your Path II, Warchall: Live LFI, Warchall: Live RFI, Warchall: Live RCE, Warchall: Tryouts, Training: Warchall - 7 Tropical Fruits, Warchall: Nurxxed, The BrownOS."]
+tasks = ["Do all 10, in this order: Choose your Path III, Choose your Path, Choose your Path II, Warchall: Live LFI, Warchall: Live RFI, Warchall: Live RCE, Warchall: Tryouts, Training: Warchall - 7 Tropical Fruits, Warchall: Nurxxed, The BrownOS."]
 done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
 also = ["web-path", "pwn-stack"]
+
+[[steps]]
+id = "wch-a-first-crackme"
+title = "WeChall: A first crackme"
+new = "Find the input a small program wants."
+topic = 2
+subtopic = "Direct checks"
+difficulty = 1
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://www.wechall.net/challs"]]
+tasks = ["Do this one: CGX#14: Cracking Intro - Amaze Us."]
+done_when = "Solved without a writeup, and you can say what it taught you."
 
 [[steps]]
 id = "wch-shadowlamb-four-chapters"
@@ -197,9 +231,26 @@ tasks = ["Do all 4, in this order: Shadowlamb - Chapter I, Shadowlamb - Chapter 
 done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
 
 [[steps]]
-id = "wch-the-rest-easier"
-title = "WeChall: The rest, easier"
-new = "Work out from the page what each one wants. The names do not say, so the topics here are unknown."
+id = "wch-research-and-chat-puzzles"
+title = "WeChall: Research and chat puzzles"
+new = "Dig through an old code history, answer a quiz against the clock and play a game over chat."
+topic = 11
+subtopic = "One of a kind"
+difficulty = 2
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://www.wechall.net/challs"]]
+tasks = ["Do all 3, in this order: Repeating History, IRC: Duckhunt, Trivia."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "wch-the-challenges-not-named-here"
+title = "WeChall: Holiday specials"
+new = "Open one each December: eight puzzles made for Christmas, New Year and Valentine's Day. Their topics are unknown."
 topic = 11
 subtopic = "One of a kind"
 difficulty = 3
@@ -210,13 +261,30 @@ feel = "Steady"
 platform = "any"
 kind = "CTF"
 links = [["Open", "https://www.wechall.net/challs"]]
-tasks = ["Do all 19, in this order: Repeating History, PHP My Admin, Training: Caterpillar, Interesting, Wanda, Railsbin, hi, Flow Over Astronomy, Guesswork, Chessy Hawks, Illuminati, Britcoin, bill for Bill, Trivia, Paranoid, Tracks, Identity, Burning Fox, Inka."]
+tasks = ["Do all 8, in this order: 2021 Christmas Tweet, 2021 Christmas Gifts, 2021 Christmas Grampa, 2021 Christmas Friday, 2020 Christmas Special, Valentine's Gold, Old Years Eve 2020, 2013 New Years Special."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "wch-the-rest-easier"
+title = "WeChall: The rest, easier"
+new = "Work out from the page what each one wants. WeChall scores them 4 or less, but the names do not say what they are about."
+topic = 11
+subtopic = "One of a kind"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://www.wechall.net/challs"]]
+tasks = ["Do all 28, in this order: Eigentor, No Action, Interesting, Wanda, Railsbin, Identity, LoFi, TBS Rehearsal, Fu*ktard!, Rauschen, Flow Over Astronomy, Illuminati, Britcoin, Contribute, Luggage, ChATTACA, Scream!, Unwritten, The Path is the Proof, Chessy Hawks, bill for Bill, Paranoid, Tracks, Burning Fox, Training: Time is of the Essence, The Mime Files, Fineprint, Gid Gud."]
 done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
 
 [[steps]]
 id = "wch-the-rest-harder"
 title = "WeChall: The rest, harder"
-new = "Keep going with the ones fewer players finished. Their topics are unknown too."
+new = "Keep going with the ones WeChall scores 5 or more. Their topics are unknown too."
 topic = 11
 subtopic = "One of a kind"
 difficulty = 4
@@ -227,22 +295,5 @@ feel = "Stretch"
 platform = "any"
 kind = "CTF"
 links = [["Open", "https://www.wechall.net/challs"]]
-tasks = ["Do all 27, in this order: QMine, The Nap, DropDaBass, Out of the Cloud, A Black Hats Tale, Fix Us, The Last Hope, Smile, Zen, Anderson Application Auditing, Malware, Z - Reloaded, Credit Card Challenge Pwned!, B.AiM, Fremes, Three Times Sad, Experience, Disclosures, Count don't wonder, Snake, Speed Your Way To VICtory, What is your Name?, Stalking, 2013 New Years Special, Nippon, Agent Larry, Crackcha."]
+tasks = ["Do all 31, in this order: Inka, QMine, The Nap, DropDaBass, Out of the Cloud, A Black Hats Tale, Fix Us, The Last Hope, Smile, Zen, Tribal Revival, Van Eck, Piratery, Malware, Z - Reloaded, Credit Card Challenge Pwned!, B.AiM, Fremes, Three Times Sad, Experience, Count don't wonder, Nippon, Temper, Disclosures, Snake, Speed Your Way To VICtory, What is your Name?, Stalking, Memorized, Agent Larry, Crackcha."]
 done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
-
-[[steps]]
-id = "wch-the-challenges-not-named-here"
-title = "WeChall: The challenges not named here"
-new = "Work through what the site has added since, by score."
-topic = 11
-subtopic = "Whole sites and contests"
-difficulty = 3
-estimated = true
-priority = "optional"
-relevance = "core"
-feel = "Steady"
-platform = "any"
-kind = "CTF"
-links = [["Open", "https://www.wechall.net/challs"]]
-done_when = "Solved without a writeup, and you can say what it taught you."
-gap = "The site asks AI tools to stay out, so newer challenges are not named here."

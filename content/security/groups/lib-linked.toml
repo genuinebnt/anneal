@@ -286,7 +286,7 @@ done_when = "Every task in the list is solved, with one line in your notes on wh
 [[steps]]
 id = "lnk-try-to-decrypt"
 title = "try to decrypt"
-new = "Break short secret texts, sorted from easy to too much."
+new = "Break 23 short secret texts, sorted from easy to too much."
 topic = 5
 subtopic = "Encodings, XOR and old ciphers"
 difficulty = 2
@@ -298,7 +298,6 @@ platform = "any"
 kind = "CTF"
 links = [["Open", "https://www.trytodecrypt.com/"]]
 done_when = "Solved without a writeup, and you can say what it taught you."
-gap = "The number of texts was not read."
 
 [[steps]]
 id = "lnk-hacker-org-challenge"
@@ -315,12 +314,12 @@ platform = "any"
 kind = "CTF"
 links = [["Open", "https://www.hacker.org/challenge/"]]
 done_when = "Solved without a writeup, and you can say what it taught you."
-gap = "The site refused to show its list from here."
+gap = "WeChall counts 292 here, but the site refused to show its list."
 
 [[steps]]
 id = "lnk-ma-s-reversing"
 title = "Ma's Reversing"
-new = "Follow riddles from page to page, in the style of the first reversing sites."
+new = "Follow 28 riddles from page to page, in the style of the first reversing sites."
 topic = 11
 subtopic = "One of a kind"
 difficulty = 3
@@ -332,7 +331,6 @@ platform = "any"
 kind = "CTF"
 links = [["Open", "http://3564020356.org/"]]
 done_when = "Solved without a writeup, and you can say what it taught you."
-gap = "The pages open one after another, so they are not counted."
 
 [[steps]]
 id = "lnk-hackmyvm"
@@ -349,8 +347,148 @@ platform = "lin64"
 kind = "CTF"
 links = [["Open", "https://hackmyvm.eu/machines/"]]
 done_when = "Solved without a writeup, and you can say what it taught you."
-gap = "The list needs a free account."
+gap = "WeChall counts 473 machines and tasks, but the list needs a free account."
 also = ["net-shell"]
+
+[[steps]]
+id = "lnk-codeshell-web-easy-to-hard"
+title = "CodeShell: web, easy to hard"
+new = "Find the flaw in eight small web apps. The names hint at templates, a print queue and hidden pages."
+topic = 12
+subtopic = "Chained web bugs"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://codeshell.kr/challenges/"]]
+tasks = ["Do all 8, in this order: Velvet Gate, Directory Whisper, Mosaic Relay, The Unlisted Exhibit, Golden Seam, Print Queue, Template Residue, Signal Attack."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["web-rce"]
+
+[[steps]]
+id = "lnk-codeshell-web-nightmare-and-up"
+title = "CodeShell: web, nightmare and up"
+new = "Take on eleven web tasks that only a handful of players have finished."
+topic = 12
+subtopic = "Chained web bugs"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://codeshell.kr/challenges/"]]
+tasks = ["Do all 11, in this order: Night Archive, External Footnote, Glass Index, DEVIL Velvet Gate, Dead Letter Shell, Margin Directive, Final Relay, Paper Trail, Quiet Queue, Sibling Signal, DEAD FREQUENCY."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "lnk-codeshell-reversing-easy-to-hard"
+title = "CodeShell: reversing, easy to hard"
+new = "Get the key out of four small programs, before the site turns steep."
+topic = 2
+subtopic = "Transformed input"
+difficulty = 3
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://codeshell.kr/challenges/"]]
+tasks = ["Do all 4, in this order: Opcode Picnic, Switchyard, NIGHT SHIFT, Glass Register."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "lnk-codeshell-reversing-nightmare-and-up"
+title = "CodeShell: reversing, nightmare and up"
+new = "Work through eight hard ones, with a virtual machine and a rhythm game among them."
+topic = 4
+subtopic = "Hard virtual machines"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://codeshell.kr/challenges/"]]
+tasks = ["Do all 8, in this order: Threaded Echo, Dead Branches, Blackbox VM, Involution, Fractured Loom, AFTERIMAGE, Cypher Racing, Rose Sonic."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["obfuscation", "cm-boss"]
+
+[[steps]]
+id = "lnk-codeshell-crypto"
+title = "CodeShell: crypto"
+new = "Break seven schemes, RSA among them, from hard to infinity."
+topic = 5
+subtopic = "RSA"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://codeshell.kr/challenges/"]]
+tasks = ["Do all 7, in this order: BROKEN RESIDUE, Rsa Horizon, Etched Entropy, Errata, LEAKING SILENCE, PALIMPSEST, Ten Gates."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["cr-classic"]
+
+[[steps]]
+id = "lnk-codeshell-steganography"
+title = "CodeShell: steganography"
+new = "Find what nine files hide. Only the first one is easy."
+topic = 13
+subtopic = "Hidden data"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://codeshell.kr/challenges/"]]
+tasks = ["Do all 9, in this order: Time 3, Residual, Sixteen Plates, Crossfeed, Reversal, Fried Egg, Nameless, CINDER, The Hundred Blades."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "lnk-codeshell-the-rest"
+title = "CodeShell: the rest"
+new = "Try four odd tasks and one exploit. Nobody had solved Last Light when this list was made."
+topic = 11
+subtopic = "One of a kind"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://codeshell.kr/challenges/"]]
+tasks = ["Do all 5, in this order: IGNITION, Mosaic, Check-in, Relay Vault, Last Light."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["pwn-boss"]
+
+[[steps]]
+id = "lnk-mr-radio"
+title = "Mr.Radio"
+new = "Work with radio signals between the ground and a satellite. WeChall counts 27 tasks."
+topic = 7
+subtopic = "Captures, buses and radio"
+difficulty = 4
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://mrradio.kr/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+gap = "The site asks AI tools to stay out, so its tasks are not named here."
 
 [[steps]]
 id = "lnk-crackmy-app-two-first-passwords"
