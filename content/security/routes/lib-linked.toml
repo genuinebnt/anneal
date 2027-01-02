@@ -24,3 +24,8 @@ items = ["lnk-rankk-levels-1-to-4", "lnk-rankk-levels-5-to-9", "lnk-try-to-decry
 title = "Machines to break into"
 text = "Whole Linux machines you download."
 items = ["lnk-hackmyvm"]
+
+[[stages]]
+title = "crackmy.app"
+text = "A live home for crackmes: 4,160 on 2027-01-02, of which 2,978 are copies from the old crackmes.de."
+items = ["lnk-crackmy-app-two-first-passwords", "lnk-crackmy-app-mitm-me", "lnk-crackmy-app-nebula-license-gate", "lnk-crackmy-app-shadow-crack-1-0-7", "lnk-crackmy-app-the-rest-as-a-pool"]

@@ -351,3 +351,94 @@ links = [["Open", "https://hackmyvm.eu/machines/"]]
 done_when = "Solved without a writeup, and you can say what it taught you."
 gap = "The list needs a free account."
 also = ["net-shell"]
+
+[[steps]]
+id = "lnk-crackmy-app-two-first-passwords"
+title = "crackmy.app: two first passwords"
+new = "Find a password in a tiny assembly program, then a key hidden with XOR."
+topic = 2
+subtopic = "Direct checks"
+difficulty = 1
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Easy"
+platform = "win64"
+format = "PE"
+kind = "Crackme"
+links = [["Open", "https://crackmy.app/crackmes"]]
+tasks = ["Do all 2, in this order: Terry Davis, Easy_xor_key_new."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["cm-transform"]
+
+[[steps]]
+id = "lnk-crackmy-app-mitm-me"
+title = "crackmy.app: MITM ME"
+new = "Change the traffic between a Rust program and its server, without patching either."
+topic = 10
+subtopic = "Clients and unknown protocols"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "win64"
+format = "PE"
+kind = "Crackme"
+links = [["Open", "https://crackmy.app/crackmes"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+also = ["lang-rust"]
+
+[[steps]]
+id = "lnk-crackmy-app-nebula-license-gate"
+title = "crackmy.app: Nebula License Gate"
+new = "Get a key out of a check that a compiler has scrambled in layers."
+topic = 4
+subtopic = "Scrambled code and flattening"
+difficulty = 4
+estimated = true
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "win64"
+format = "PE"
+kind = "Crackme"
+links = [["Open", "https://crackmy.app/crackmes"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+also = ["cm-keygen"]
+
+[[steps]]
+id = "lnk-crackmy-app-shadow-crack-1-0-7"
+title = "crackmy.app: Shadow Crack 1.0.7"
+new = "Get through five layers of packing and a custom machine with 150 instructions."
+topic = 4
+subtopic = "Hard virtual machines"
+difficulty = 5
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Stretch"
+platform = "win64"
+format = "PE"
+kind = "Crackme"
+links = [["Open", "https://crackmy.app/crackmes"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+also = ["unpack", "antidebug"]
+
+[[steps]]
+id = "lnk-crackmy-app-the-rest-as-a-pool"
+title = "crackmy.app: the rest, as a pool"
+new = "Pick one new crackme a week at your own level, and skip what you did from crackmes.de."
+topic = 2
+subtopic = "Keygens"
+difficulty = 3
+estimated = true
+priority = "optional"
+relevance = "core"
+feel = "Steady"
+platform = "win64"
+format = "PE"
+kind = "Crackme"
+links = [["Open", "https://crackmy.app/crackmes"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+gap = "The list page checks for bots, so single crackmes were not sorted."
