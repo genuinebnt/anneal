@@ -38,6 +38,7 @@ Rules that protect saved progress:
 1. Step and lesson ids never change and are never reused. The import stops if one disappears (`content/security/retired.txt` lists
    those that are meant to).
 2. Topics keep their order and new ones go at the end, 16 at most: a topic's position is the first digit of its byte.
+   A new one needs a colour too: `--tp<position>` in `web/src/styles/security.css`.
 
 To take in a new version of the guide, one command, as often as you like. It checks the content at the end, and with the same guide
 it changes nothing:

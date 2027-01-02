@@ -1,6 +1,6 @@
 id = "lib-pwntw"
 kind = "library"
-name = "pwnable.tw, every named task"
+name = "pwnable.tw, all 46"
 summary = "The step up from pwnable.kr. Real protections, a remote server and no hints."
 
 [[steps]]
@@ -589,3 +589,139 @@ done_when = "Solved without a writeup, and you can say what it taught you."
 tags = ["netatalk", "real cve"]
 also = ["net-proto"]
 related = ["rz-linux-exploitation-ladder", "tw-caov"]
+
+[[steps]]
+id = "tw-re-alloc-revenge"
+title = "pwnable.tw: Re-alloc Revenge"
+new = "Do the `realloc` task again with one more defence."
+topic = 6
+subtopic = "Modern heap and file structs"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "web"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+related = ["tw-re-alloc"]
+
+[[steps]]
+id = "tw-wannaheap-and-food-store"
+title = "pwnable.tw: WannaHeap and Food Store"
+new = "Attack two heaps on a newer system library."
+topic = 6
+subtopic = "Modern heap and file structs"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "web"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+tasks = ["Do all 2, in this order: WannaHeap (400), Food Store (500)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "tw-printable-and-seccomptools"
+title = "pwnable.tw: Printable and SeccompTools"
+new = "Work where only printable text, or only a few system calls, are allowed."
+topic = 6
+subtopic = "Sandboxes and escapes"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "web"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+tasks = ["Do all 2, in this order: Printable (400), SeccompTools (500)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["pwn-fmt"]
+
+[[steps]]
+id = "tw-stupid-robot-and-stupid-boss"
+title = "pwnable.tw: Stupid Robot and Stupid Boss"
+new = "Exploit a Java program, then a C++ one that comes with its source."
+topic = 6
+subtopic = "Mixed exploitation"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "web"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+tasks = ["Do all 2, in this order: Stupid Robot (400), Stupid Boss (500)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "tw-cve-2018-10387"
+title = "pwnable.tw: CVE-2018-10387"
+new = "Exploit a real TFTP server from its published number."
+topic = 6
+subtopic = "Finding bugs"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "web"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "tw-bash-and-bash-revenge"
+title = "pwnable.tw: Bash and Bash Revenge"
+new = "Turn an old version of a shell you use every day into a target."
+topic = 6
+subtopic = "Finding bugs"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "web"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+tasks = ["Do all 2, in this order: Bash (200), Bash Revenge (500)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "tw-hitcon-ftp"
+title = "pwnable.tw: HITCON FTP"
+new = "Find the bugs in a file server that no team had fully found."
+topic = 6
+subtopic = "Finding bugs"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "web"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "tw-bounty-program"
+title = "pwnable.tw: Bounty Program α and β"
+new = "Exploit a program, then exploit it again after it was patched."
+topic = 6
+subtopic = "Modern heap and file structs"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "web"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://pwnable.tw"]]
+tasks = ["Do all 2, in this order: Bounty Program α (300), Bounty Program β (500)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["diffing"]

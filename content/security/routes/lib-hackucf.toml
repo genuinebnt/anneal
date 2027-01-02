@@ -1,0 +1,27 @@
+title = "In order"
+note = "Points in brackets. Names and points come from the site's own list on 2027-01-02."
+
+[[stages]]
+title = "1. Exploitation"
+text = "From one overwritten variable to the heap. Start the speedruns once you can do a plain overflow."
+items = ["ucf-exploitation-up-to-50-points", "ucf-speedruns-00-to-17", "ucf-exploitation-75-to-125-points", "ucf-exploitation-150-to-225-points", "ucf-exploitation-250-points-and-up"]
+
+[[stages]]
+title = "2. Reversing"
+text = "Short programs first, then games, an ARM program and a virtual machine."
+items = ["ucf-reversing-up-to-50-points", "ucf-reversing-75-to-100-points", "ucf-reversing-125-points-and-up"]
+
+[[stages]]
+title = "3. Crypto and scripting"
+text = "Write a client, then keep improving it."
+items = ["ucf-crypto-up-to-125-points", "ucf-crypto-150-points-and-up", "ucf-scripting-up-to-75-points", "ucf-scripting-100-points-and-up"]
+
+[[stages]]
+title = "4. Web"
+text = "Small sites first, then larger ones."
+items = ["ucf-web-up-to-50-points", "ucf-web-75-points-and-up"]
+
+[[stages]]
+title = "5. Forensics and the rest"
+text = "Captures, sounds and puzzles."
+items = ["ucf-forensics-up-to-100-points", "ucf-forensics-125-points-and-up", "ucf-steganography", "ucf-miscellaneous"]

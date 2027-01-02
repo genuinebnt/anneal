@@ -1,0 +1,37 @@
+title = "In order"
+note = "Free, with no account needed to download. The challenge texts are in English on most pages; the names stay French. Difficulty on the site goes from intro to three stars."
+
+[[stages]]
+title = "Disks"
+text = "Read <a ref=\"#disk-images\">#lesson-disk-images</a> first."
+items = ["hkr-disk", "hkr-echec", "hkr-layers"]
+
+[[stages]]
+title = "Windows traces"
+text = "Read <a ref=\"#windows-traces\">#lesson-windows-traces</a> first."
+items = ["hkr-pslogs"]
+
+[[stages]]
+title = "Logs"
+text = "Read <a ref=\"#log-forensics\">#lesson-log-forensics</a> first."
+items = ["hkr-horreur", "hkr-socsim", "hkr-socrate", "hkr-keys", "hkr-logs26"]
+
+[[stages]]
+title = "Captures"
+text = "Read <a ref=\"#pcap-forensics\">#lesson-pcap-forensics</a> first."
+items = ["hkr-net", "hkr-net2"]
+
+[[stages]]
+title = "Memory"
+text = "Read <a ref=\"#volatility\">#lesson-volatility</a> first."
+items = ["hkr-mem25", "hkr-memransom", "hkr-memlinux"]
+
+[[stages]]
+title = "Phones"
+text = "Read <a ref=\"#phones\">#lesson-phones</a> first."
+items = ["hkr-iforensics", "hkr-android"]
+
+[[stages]]
+title = "Odds and ends"
+text = "Good after the single-file tasks at picoCTF."
+items = ["hkr-misc"]

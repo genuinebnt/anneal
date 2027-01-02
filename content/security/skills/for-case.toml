@@ -1,0 +1,9 @@
+name = "Whole investigations"
+kind = "main"
+topic = 13
+level = 6
+goal = "solve a case from every kind of evidence and write the report"
+intro = "Starts with cases that need two kinds of evidence, then full break-ins with disks, memory and captures, and ends with weeks of data from several people."
+needs = ["for-win", "for-net", "mal-memory"]
+learn = [["How an investigation works", "#investigation"], ["Guide to forensics in incident response (NIST, free)", "https://csrc.nist.gov/pubs/sp/800/86/final"]]
+steps = ["rmx-forensics-28-tasks", "rz-forensics-4-points-and-up", "w3c-forensics", "cdl-injector", "cdl-pro-endpoints", "cdl-pro-mixed-evidence", "shl-rest", "dfc-locker", "cdl-szechuan-sauce", "shl-tinsel", "dfc-cfreds-new", "dfc-lonewolf", "dfc-corpora2019", "dfc-belka", "dfc-szechuan", "shl-hard", "dfc-m57patents", "dfc-gallery", "dfc-dfrws2009", "dfc-dfrws2021", "dfc-dfrws2023"]

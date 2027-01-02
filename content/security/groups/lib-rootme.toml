@@ -2872,8 +2872,8 @@ done_when = "Every task in the list is solved, with one line in your notes on wh
 id = "rmx-app-script-28-tasks"
 title = "Root-Me: App-Script, from one user to another"
 new = "Use a careless script, a scheduled job or a library path to become somebody else."
-topic = 1
-subtopic = "The Linux command line"
+topic = 10
+subtopic = "Linux privilege escalation"
 difficulty = 2
 estimated = true
 priority = "practice"
@@ -3107,12 +3107,12 @@ related = ["chk-lattice-attacks", "chk-falcon"]
 id = "rmx-forensics-28-tasks"
 title = "Root-Me: Forensics, cases to work through"
 new = "Rebuild what happened from whatever was left behind. The names don't say which kind of evidence you get."
-topic = 11
-subtopic = "Forensics"
+topic = 13
+subtopic = "Whole investigations"
 difficulty = 3
 estimated = true
 priority = "practice"
-relevance = "core"
+relevance = "support"
 feel = "Steady"
 platform = "any"
 kind = "Wargame"
@@ -3125,7 +3125,7 @@ related = ["pc-intro-to-forensics-17-challenges", "rz-forensics-1-to-3-points"]
 id = "rmx-forensics-one-memory-dump-five-questions"
 title = "Root-Me: Forensics, one memory dump, five questions"
 new = "Follow one intrusion through a single memory image, from the host name to the malware."
-topic = 8
+topic = 13
 subtopic = "Memory forensics"
 difficulty = 3
 estimated = true
@@ -3143,12 +3143,12 @@ related = ["gf-memlabs"]
 id = "rmx-forensics-phones"
 title = "Root-Me: Forensics, phones"
 new = "Find a person's trail in an Android or iOS image."
-topic = 11
-subtopic = "Forensics"
+topic = 13
+subtopic = "Phones and other devices"
 difficulty = 3
 estimated = true
 priority = "practice"
-relevance = "core"
+relevance = "support"
 feel = "Steady"
 platform = "any"
 kind = "Wargame"
@@ -3161,19 +3161,19 @@ also = ["lang-jvm"]
 id = "rmx-forensics-data-leaving-the-network"
 title = "Root-Me: Forensics, data leaving the network"
 new = "Spot stolen data hidden in names, pings and web logs."
-topic = 10
-subtopic = "Reading traffic"
+topic = 13
+subtopic = "Network investigations"
 difficulty = 3
 estimated = true
 priority = "practice"
-relevance = "core"
+relevance = "support"
 feel = "Steady"
 platform = "any"
 kind = "Wargame"
 links = [["Open", "https://www.root-me.org/en/Challenges/Forensic/"]]
 tasks = ["Do all 5, in this order: Logs analysis - web attack, DNS exfiltration, ICMP exfiltration, Air gap exfiltration, C2 - Mythic."]
 done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
-also = ["misc-forensics", "mal-c2"]
+also = ["net-read", "mal-c2"]
 related = ["rz-forensics-captures"]
 
 [[steps]]
@@ -3192,7 +3192,7 @@ kind = "Wargame"
 links = [["Open", "https://www.root-me.org/en/Challenges/Forensic/"]]
 tasks = ["Do all 4, in this order: Active Directory - GPO, Windows - LDAP User ASRepRoastable, Windows - LDAP User KerbeRoastable, Windows - NTDS Secret extraction."]
 done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
-also = ["misc-forensics"]
+also = ["for-win"]
 related = ["ad-goad-light"]
 
 [[steps]]
@@ -3211,7 +3211,7 @@ kind = "Wargame"
 links = [["Open", "https://www.root-me.org/en/Challenges/Forensic/"]]
 tasks = ["Do all 5, in this order: Ugly Duckling, Homemade keylogger, Malicious Word macro, Rootkit - Cold case, Zeus Bot."]
 done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
-also = ["misc-forensics"]
+also = ["for-case"]
 related = ["rz-infected-documents-and-hosts"]
 
 [[steps]]
@@ -3230,18 +3230,18 @@ kind = "Wargame"
 links = [["Open", "https://www.root-me.org/en/Challenges/Forensic/"]]
 tasks = ["Do all 3, in this order: Docker layers, Supply chain attack - Docker, Supply chain attack - Python."]
 done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
-also = ["misc-forensics"]
+also = ["for-disk"]
 
 [[steps]]
 id = "rmx-forensics-vaults-and-wallets"
 title = "Root-Me: Forensics, vaults and wallets"
 new = "Open a key store from the traces its owner left."
-topic = 11
-subtopic = "Forensics"
+topic = 13
+subtopic = "Files, metadata and carving"
 difficulty = 3
 estimated = true
 priority = "practice"
-relevance = "core"
+relevance = "support"
 feel = "Steady"
 platform = "any"
 kind = "Wargame"
@@ -3415,15 +3415,16 @@ done_when = "Every task in the list is solved, with one line in your notes on wh
 id = "rmx-steganography-23-tasks"
 title = "Root-Me: Steganography, look closely"
 new = "Find the message with your eyes, your ears and a metadata viewer."
-topic = 11
+topic = 13
 subtopic = "Hidden data"
 difficulty = 2
 estimated = true
 priority = "optional"
-relevance = "core"
+relevance = "support"
 feel = "Easy"
 platform = "any"
 kind = "Wargame"
+lessons = ["hidden-data"]
 links = [["Open", "https://www.root-me.org/en/Challenges/Steganography/"]]
 tasks = ["Do all 18, in this order: EXIF - Metadata, Gunnm, Squared, Dot and next line, Steganomobile, Twitter Secret Messages, Some noise, George and Alfred, Poem from Space, Yellow dots, Audio stegano, Mimic - Dummy sight, We need to go deeper, Base Jumper, Hide and seek, Kitty spy, Crypt-art, Genius ID."]
 done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
@@ -3434,12 +3435,12 @@ related = ["rz-steganography-1-to-2-points"]
 id = "rmx-steganography-inside-the-format"
 title = "Root-Me: Steganography, inside the format"
 new = "Pull hidden bits out of pixels, PDF objects and a file that is two things at once."
-topic = 11
+topic = 13
 subtopic = "Hidden data"
 difficulty = 3
 estimated = true
 priority = "optional"
-relevance = "core"
+relevance = "support"
 feel = "Steady"
 platform = "any"
 kind = "Wargame"
@@ -3500,7 +3501,7 @@ kind = "Wargame"
 links = [["Open", "https://www.root-me.org/en/Challenges/Realist/"]]
 tasks = ["Do all 15, in this order: Bash/Awk - netstat parsing, Root them, Bash - System Disaster, SSHocker, SamBox v2, SamBox v1, SamBox v3, SamBox v4, Getting root Over it!, IPBX - call me maybe, In Your Kubernetass, ARM FTP Box, DasBox1 - Rififi in the lizardmen, Matrix terminal, Root-Me, for real."]
 done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
-also = ["tool-shell"]
+also = ["net-privesc"]
 
 [[steps]]
 id = "rmx-realist-windows-networks"
@@ -3572,7 +3573,7 @@ links = [["Open", "https://www.root-me.org/en/Capture-The-Flag/CTF-all-the-day/"
 tasks = ["Do all 26, in this order: Metasploitable, Metasploitable 2, Kioptrix level 2, Kioptrix level 3, Kioptrix level 4, Basic Pentesting 1, Lazysysadmin, Lampiao, DC-1, DC-4, DC-6, DC-7, DC-9, Quaoar, Sedna, FristiLeaks 1.3, Mr. Robot 1, SickOs 1.1, NullByte, Bob v1.0.1, covfefe, zico2, Droopy v0.2, Born2Root, Born2Root v2, HackDay Albania."]
 done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
 alternative = "Most of these are free to download from <a href=\"https://www.vulnhub.com/\">VulnHub</a>. Run them on a host-only network."
-also = ["tool-shell"]
+also = ["net-privesc"]
 
 [[steps]]
 id = "rmx-machines-middle"
@@ -3591,7 +3592,7 @@ links = [["Open", "https://www.root-me.org/en/Capture-The-Flag/CTF-all-the-day/"
 tasks = ["Do all 55, in this order: SkyTower, Vulnix, Holynix v1, pWnOS, Hackademic RTB1, Lord of the Root, Flick 1, Flick 2, Acid Server, Acid Reloaded, Raven 2, bulldog, Bulldog 2, Typhoon v1, theEther 1, JIS-CTF VulnUpload CTF01, g0rmint, Billu b0x, billu b0x2, BSides Vancouver 2018 Workshop, CH4INRULZ v1.0.1, Node, IMF, Orcus, Analougepond, Gittysburg, Kuya, Homeless, Moonraker, Gemini Pentest v1, Gemini Pentest v2, LoBOTomy, lin.security v1.0, bravery, devt, DerpNStink, BLACKLIGHT, BlackMarket, DonkeyDocker v1, Minotaur, Fuku, dev-random Pipe, dev-random Sleepy, dev-random Relativity, The Purge, No Exploiting Me, Murdering Dexter, RA1NXing Bots, 6Days Lab v1.0.1, Basilic, DepthB2R, Bash considered harmful, Escalate me, BSCorp Unix, Challenge SecuriTech."]
 done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
 alternative = "Most of these are free to download from <a href=\"https://www.vulnhub.com/\">VulnHub</a>. Run them on a host-only network."
-also = ["tool-shell"]
+also = ["net-privesc"]
 
 [[steps]]
 id = "rmx-machines-hard"
@@ -3610,7 +3611,7 @@ links = [["Open", "https://www.root-me.org/en/Capture-The-Flag/CTF-all-the-day/"
 tasks = ["Do all 10, in this order: Hell, Infernal Hades, Xerxes, Xerxes 2.0.1, OwlNest v1.0.2, 64Base, D0Not5top v1.2, dc416 dick_dastardly, dc416 basement, dc416 baffle."]
 done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
 alternative = "Most of these are free to download from <a href=\"https://www.vulnhub.com/\">VulnHub</a>. Run them on a host-only network."
-also = ["tool-shell"]
+also = ["net-privesc"]
 
 [[steps]]
 id = "rmx-machines-web-applications-on-purpose"

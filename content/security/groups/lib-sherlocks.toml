@@ -1,0 +1,439 @@
+id = "lib-sherlocks"
+kind = "library"
+name = "Guided investigations: Sherlocks and TryHackMe rooms"
+summary = "Hack The Box calls its defender cases Sherlocks: you get the evidence and a list of questions. TryHackMe's rooms teach one tool or artefact at a time in the browser."
+
+[[steps]]
+id = "shl-brutus"
+title = "Sherlock: Brutus"
+new = "Find a password attack on SSH, the login that worked and the account it left behind."
+topic = 13
+subtopic = "Logs and Linux hosts"
+difficulty = 1
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "lin64"
+kind = "Lab"
+lessons = ["log-forensics"]
+links = [["Open", "https://app.hackthebox.com/sherlocks"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "shl-meerkat"
+title = "Sherlock: Meerkat"
+new = "Read alerts and a capture side by side to confirm a break-in."
+topic = 13
+subtopic = "Logs and Linux hosts"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://app.hackthebox.com/sherlocks"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "shl-unit42"
+title = "Sherlock: Unit42"
+new = "Follow a backdoored remote-access tool through Sysmon events."
+topic = 13
+subtopic = "Logs and Linux hosts"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "win"
+kind = "Lab"
+links = [["Open", "https://app.hackthebox.com/sherlocks"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "shl-bumblebee"
+title = "Sherlock: Bumblebee"
+new = "Find a stolen forum login in a SQLite database and an access log."
+topic = 13
+subtopic = "Logs and Linux hosts"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://app.hackthebox.com/sherlocks"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "shl-logjammer"
+title = "Sherlock: Logjammer"
+new = "Answer one question from each main Windows log."
+topic = 13
+subtopic = "Windows traces"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "win"
+kind = "Lab"
+links = [["Open", "https://app.hackthebox.com/sherlocks"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "shl-logs"
+title = "Sherlocks: more log cases"
+new = "Practise on other services: file transfer, build servers, blogs and dashboards."
+topic = 13
+subtopic = "Logs and Linux hosts"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://app.hackthebox.com/sherlocks"]]
+tasks = ["Do all 8, in this order: i-like-to, JenkreadD, Loggy, Ultimatum, Ore, Tracer, SmartyPants, Hunter."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "shl-ad"
+title = "Sherlocks: Active Directory attacks in the logs"
+new = "Recognise stolen tickets, relayed logins and a copied domain database by their events."
+topic = 13
+subtopic = "Windows traces"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "win"
+kind = "Lab"
+links = [["Open", "https://app.hackthebox.com/sherlocks"]]
+tasks = ["Do all 6, in this order: Campfire-1, Campfire-2, Noxious, Reaper, Crown Jewel-1, Crown Jewel-2."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "shl-bft"
+title = "Sherlock: BFT"
+new = "Read a Windows master file table to find a download, its source and its contents."
+topic = 13
+subtopic = "Windows traces"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "win"
+kind = "Lab"
+lessons = ["windows-traces"]
+links = [["Open", "https://app.hackthebox.com/sherlocks"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "shl-win"
+title = "Sherlocks: what Windows remembers"
+new = "Use notes, the registry, notifications and the Linux subsystem as evidence."
+topic = 13
+subtopic = "Windows traces"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "win"
+kind = "Lab"
+links = [["Open", "https://app.hackthebox.com/sherlocks"]]
+tasks = ["Do all 8, in this order: Noted, Pikaptcha, JingleBell, Hyperfiletable, Jugglin, TickTock, Jinkies, Nuts."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "shl-net"
+title = "Sherlocks: captures"
+new = "Port knocking, tunnelled data and malware talking to its server."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://app.hackthebox.com/sherlocks"]]
+tasks = ["Do all 5, in this order: Knock Knock, Litter, Packet Puzzle, ProcNet, RogueOne."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "shl-mem"
+title = "Sherlocks: memory and crash dumps"
+new = "One easy memory image and one crash dump."
+topic = 13
+subtopic = "Memory forensics"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "win"
+format = "RAM"
+kind = "Lab"
+links = [["Open", "https://app.hackthebox.com/sherlocks"]]
+tasks = ["Do all 2, in this order: Recollection, CrashDump."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "shl-cloud"
+title = "Sherlocks: cloud"
+new = "Audit logs from AWS and Google Cloud."
+topic = 11
+subtopic = "Cloud, containers and ops"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://app.hackthebox.com/sherlocks"]]
+tasks = ["Do all 4, in this order: Nubilum-1, Nubilum-2, MisCloud, Heartbreaker-Denouement."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "shl-malware"
+title = "Sherlocks: malware cases"
+new = "Take apart a fake game, several lockers and a backdoored tool."
+topic = 8
+subtopic = "Triage, method and reports"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "mal"
+kind = "Lab"
+links = [["Open", "https://app.hackthebox.com/sherlocks"]]
+tasks = ["Do all 9, in this order: Heartbreaker-Continuum, Subatomic, Lockpick, Lockpick 2.0, Lockpick 3.0, Lockpick 4.0, Safecracker, Malevolent Modmaker, Payload.", "Work in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "shl-tinsel"
+title = "Sherlocks: OpTinselTrace, five parts"
+new = "Follow one attacker through five cases that build on each other."
+topic = 13
+subtopic = "Whole investigations"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "mal"
+kind = "Lab"
+links = [["Open", "https://app.hackthebox.com/sherlocks"]]
+tasks = ["Do all 5, in this order: OpTinselTrace-1, OpTinselTrace-2, OpTinselTrace-3, OpTinselTrace-4, OpTinselTrace-5.", "Work in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "shl-hard"
+title = "Sherlocks: the hard ones"
+new = "Long cases with several machines and little guidance."
+topic = 13
+subtopic = "Whole investigations"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "mal"
+kind = "Lab"
+links = [["Open", "https://app.hackthebox.com/sherlocks"]]
+tasks = ["Do all 12, in this order: Constellation, Fragility, Exitiabilis, LATUS, APTNightmare, APTNightmare2, BOughT, Zenith, Lupin, Secret Pictures, SalineBreeze-2, Einlansen."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "shl-rest"
+title = "Sherlocks: newer ones and the rest"
+new = "Browse the site for cases added since the index was made."
+topic = 13
+subtopic = "Whole investigations"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://app.hackthebox.com/sherlocks"]]
+tasks = ["Do all 4, in this order: Telly, RomCom, Phantom Check, Smoke &amp; Mirrors."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+gap = "The full list of Sherlocks needs a Hack The Box login, so the names here come from a community index and newer ones are missing."
+
+[[steps]]
+id = "shl-thm-start"
+title = "TryHackMe: how an investigation runs"
+new = "Learn the process, imaging and timelines before the tools."
+topic = 13
+subtopic = "Disks and file systems"
+difficulty = 1
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "Lab"
+lessons = ["investigation"]
+links = [["Open", "https://tryhackme.com/hacktivities"], ["DFIR: An Introduction", "https://tryhackme.com/room/introductoryroomdfirmodule"], ["Forensic Imaging", "https://tryhackme.com/room/forensicimaging"], ["IR Timeline Analysis", "https://tryhackme.com/room/dfirtimelineanalysis"]]
+tasks = ["Do all 4, in this order: DFIR: An Introduction, Intro to Cold System Forensics, Forensic Imaging, IR Timeline Analysis."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+gap = "TryHackMe blocked our check, so which of its forensics rooms are free today could not be confirmed."
+
+[[steps]]
+id = "shl-thm-autopsy"
+title = "TryHackMe: Disk Analysis & Autopsy"
+new = "Answer questions about one Windows disk in Autopsy."
+topic = 13
+subtopic = "Disks and file systems"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "win"
+kind = "Lab"
+links = [["Open", "https://tryhackme.com/room/autopsy2ze0"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "shl-thm-case"
+title = "TryHackMe: Case B4DM755"
+new = "Handle evidence from the scene to the report."
+topic = 13
+subtopic = "Disks and file systems"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://tryhackme.com/room/caseb4dm755"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "shl-thm-windows"
+title = "TryHackMe: Investigating Windows, three rooms"
+new = "Examine a live machine that was broken into."
+topic = 13
+subtopic = "Windows traces"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "win"
+kind = "Lab"
+links = [["Open", "https://tryhackme.com/room/investigatingwindows"], ["Investigating Windows 2.0", "https://tryhackme.com/room/investigatingwindows2"], ["Investigating Windows 3.x", "https://tryhackme.com/room/investigatingwindows3"]]
+tasks = ["Do all 3, in this order: Investigating Windows, Investigating Windows 2.0, Investigating Windows 3.x."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "shl-thm-surface"
+title = "TryHackMe: where Windows keeps traces"
+new = "Learn where to look for programs, settings and ways to start again after a reboot."
+topic = 13
+subtopic = "Windows traces"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "win"
+kind = "Lab"
+links = [["Open", "https://tryhackme.com/room/winincidentsurface"]]
+tasks = ["Do all 4, in this order: Windows Incident Surface, Windows Applications Forensics, Registry Persistence Detection, Logless Hunt."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "shl-thm-linux"
+title = "TryHackMe: Linux Server Forensics"
+new = "Find a web break-in and the ways back in, on a live Linux server."
+topic = 13
+subtopic = "Logs and Linux hosts"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "lin64"
+kind = "Lab"
+links = [["Open", "https://tryhackme.com/room/linuxserverforensics"], ["Linux Incident Surface", "https://tryhackme.com/room/linuxincidentsurface"]]
+tasks = ["Do all 2, in this order: Linux Incident Surface, Linux Server Forensics."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "shl-thm-memory"
+title = "TryHackMe: memory rooms"
+new = "Meet Volatility with a guide beside you."
+topic = 13
+subtopic = "Memory forensics"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "win"
+format = "RAM"
+kind = "Lab"
+lessons = ["volatility"]
+links = [["Open", "https://tryhackme.com/room/volatilityessentials"], ["Memory Forensics", "https://tryhackme.com/room/memoryforensics"], ["Volatility", "https://tryhackme.com/room/bpvolatility"]]
+tasks = ["Do all 5, in this order: Memory Analysis Introduction, Volatility Essentials, Memory Forensics, Forensics, Volatility."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "shl-thm-net"
+title = "TryHackMe: Carnage and Directory"
+new = "Investigate two break-ins that were caught on the wire."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://tryhackme.com/room/c2carnage"], ["Directory", "https://tryhackme.com/room/directorydfirroom"]]
+tasks = ["Do all 2, in this order: Carnage, Directory."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "shl-thm-mobile"
+title = "TryHackMe: Macs and phones"
+new = "Learn where macOS keeps its traces and how a phone is copied."
+topic = 13
+subtopic = "Phones and other devices"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://tryhackme.com/room/macosforensicsbasics"], ["macOS Forensics: Artefacts", "https://tryhackme.com/room/macosforensicsartefacts"], ["Mobile Acquisition", "https://tryhackme.com/room/mobileacquisition"]]
+tasks = ["Do all 4, in this order: macOS Forensics: The Basics, macOS Forensics: Artefacts, Mobile Acquisition, Session Forensics."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "shl-thm-stego"
+title = "TryHackMe: steganography rooms"
+new = "Use the usual hidden-data tools on easy files."
+topic = 13
+subtopic = "Hidden data"
+difficulty = 1
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "Lab"
+lessons = ["hidden-data"]
+links = [["Open", "https://tryhackme.com/room/ccstego"], ["Musical Stego", "https://tryhackme.com/room/musicalstego"], ["c4ptur3-th3-fl4g", "https://tryhackme.com/room/c4ptur3th3fl4g"]]
+tasks = ["Do all 3, in this order: c4ptur3-th3-fl4g, CC: Steganography, Musical Stego."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "shl-kc7"
+title = "KC7: detective games on company logs"
+new = "Search a fictional company's logs with a real query language."
+topic = 13
+subtopic = "Logs and Linux hosts"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+kind = "Game"
+links = [["Open", "https://kc7cyber.com/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+gap = "The site could not be opened from here, so its case list is not written out."

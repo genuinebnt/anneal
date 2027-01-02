@@ -1,9 +1,9 @@
-name = "Forensics"
+name = "Files, metadata and carving"
 kind = "main"
-topic = 11
-level = 3
-goal = "recover data from disks, files and logs"
-intro = "Starts with single files and saved Windows settings, then whole disks, Git folders and memory, and ends with walking a file system by hand."
+topic = 13
+level = 2
+goal = "say what a file really is and recover the ones without a name"
+intro = "Starts with single files that lie about their type, then files inside files, then broken headers, and ends with carving files that lie in pieces."
 needs = ["formats"]
-learn = [["Forensics (CTF101)", "https://ctf101.org/forensics/overview"], ["Linux tutorial (Volatility 3 docs)", "https://volatility3.readthedocs.io/en/stable/getting-started-linux-tutorial.html"], ["Windows tutorial (Volatility 3 docs)", "https://volatility3.readthedocs.io/en/latest/getting-started-windows-tutorial.html"], ["ext4 data structures and algorithms (Linux kernel docs)", "https://docs.kernel.org/6.15/filesystems/ext4/index.html"]]
-steps = ["xdownunderctf-2024-badpolicies", "xutctf-2024-wizardry", "xdownunderctf-2025-scrapbooking", "xdownunderctf-2024-samiam", "xdownunderctf-2024-tldr-please-summarise", "xgoogle-ctf-2019-beginners-family-computer", "pc-intro-to-forensics-17-challenges", "xla-ctf-2024-my-poor-git", "xb01lers-ctf-2024-chest-mix", "xb01lers-ctf-2025-wiikileak", "xdownunderctf-2025-for-golf-beginner", "rz-forensics-1-to-3-points", "xgoogle-ctf-2021-raid", "xla-ctf-2023-hackers-notes", "fl-flare-linux-vm", "xgoogle-ctf-2017-gynvael", "lo-brucon-ctf-2016-log-analysis-bsqli", "xla-ctf-2025-insecure-submission", "xdownunderctf-2024-mkductfiso", "rmx-forensics-28-tasks", "rmx-forensics-phones", "rmx-forensics-vaults-and-wallets", "rz-forensics-4-points-and-up", "xuiuctf-2022-command-not-found", "xdownunderctf-2025-for-golf-hard"]
+learn = [["How an investigation works", "#investigation"], ["Files without names: metadata and carving", "#carving"], ["Forensics (CTF101)", "https://ctf101.org/forensics/overview"], ["ExifTool", "https://exiftool.org/"], ["foremost, the manual page", "https://manpages.debian.org/testing/foremost/foremost.8.en.html"], ["PhotoRec, step by step", "https://www.cgsecurity.org/wiki/PhotoRec_Step_By_Step"], ["bulk_extractor user manual (PDF)", "https://downloads.digitalcorpora.org/downloads/bulk_extractor/BEUsersManual.pdf"]]
+steps = ["xutctf-2024-wizardry", "xdownunderctf-2025-scrapbooking", "xdownunderctf-2024-tldr-please-summarise", "pfo-look", "pc-intro-to-forensics-17-challenges", "xla-ctf-2024-my-poor-git", "xb01lers-ctf-2024-chest-mix", "xb01lers-ctf-2025-wiikileak", "rz-forensics-1-to-3-points", "pfo-nested", "pfo-documents", "pfo-git", "for-bulk", "xgoogle-ctf-2017-gynvael", "rmx-forensics-vaults-and-wallets", "ucf-forensics-125-points-and-up", "pfo-repair", "pfo-sidechannel", "hkr-misc", "dfc-carving", "dfc-dfrws-carving", "dfc-dfrws-blocks"]

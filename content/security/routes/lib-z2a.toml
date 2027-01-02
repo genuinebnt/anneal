@@ -1,0 +1,7 @@
+title = "In order"
+note = "Module list and order are review-sourced (the official curriculum is login-gated); confirm them against your enrolled account. This is the single home for Zero2Automated - the scattered course mentions on the paths and tracks now point here. Its two contributions found in no book are the Python config-extractor lab (module 2) and the custom-sample exam (module 12), which fills the malware-report capstone the guide was missing."
+
+[[stages]]
+title = "The course, module by module"
+text = "From algorithm ID to a full custom-sample report, in course order."
+items = ["z2a-algorithms", "z2a-stagers", "z2a-analysis", "z2a-ti", "z2a-exam"]

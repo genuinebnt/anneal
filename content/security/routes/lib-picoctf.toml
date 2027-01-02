@@ -1,0 +1,37 @@
+title = "In order"
+note = "The year is in brackets, and tasks without one were made for the practice site itself. Easy, medium and hard follow the <a href=\"https://picoctfsolutions.com\">community solutions index</a>, which is also where the names come from, because the site needs a free account to show its list. The practice site moved to CyLab Security Academy in 2026. Many tasks ask for one small idea, so skip a name when you already know how it ends."
+
+[[stages]]
+title = "1. General skills"
+text = "The shell, encodings, git and short Python scripts."
+items = ["pg-general-skills-easy-2019-to-2022", "pg-general-skills-easy-2023-and-later", "pg-general-skills-medium-and-hard"]
+
+[[stages]]
+title = "2. Reverse engineering"
+text = "The main line of the site for this guide. It starts with Java checks and ends inside virtual machines."
+items = ["pg-first-checks", "pg-registers-and-the-debugger", "pg-reversing-medium-2021-to-2023", "pg-reversing-medium-2024-to-2026", "pico-asm", "pico-armsm", "pico-dyn", "pk-picoctf-unpackme", "pico-kg", "pico-gogo", "pico-droids", "pico-b1ll", "pg-reversing-hard", "pico-riscy", "pico-checkpass", "pico-rolling", "pico-vm1", "pico-bi3", "pico-jitfp"]
+
+[[stages]]
+title = "3. Binary exploitation"
+text = "One new bug or one new defence at a time. The <a href=\"https://picoctfsolutions.com/posts/binary-exploitation-roadmap\">sorted road map</a> gives another good order."
+items = ["pg-format-strings", "pg-heap-first-steps", "pg-first-overflows-and-jumps", "pg-programs-that-trust-too-much", "pg-shellcode-rop-and-leaks", "pg-heap-engines-and-races"]
+
+[[stages]]
+title = "4. Cryptography"
+text = "Classical ciphers, then RSA in every weak form, then side channels."
+items = ["pg-classical-ciphers", "pg-rsa-one-weakness-each", "pg-streams-hashes-and-guessable-numbers", "pg-rsa-harder", "pg-block-ciphers-streams-and-sums-harder", "pg-power-analysis"]
+
+[[stages]]
+title = "5. Forensics and hidden data"
+text = "All 86 tasks have their own steps in the forensics section, sorted by the kind of evidence."
+items = ["pfo-look", "pfo-nested", "pfo-documents", "pfo-repair", "pfo-git", "pfo-sidechannel", "pfo-disks", "pfo-timeline", "pfo-disk-secrets", "pfo-bitlocker", "pfo-unforgotten", "pfo-events", "pfo-pcap-start", "pfo-pcap-odd", "pfo-pcap-keys", "pfo-pixels", "pfo-signals", "pfo-encoders"]
+
+[[stages]]
+title = "6. Web"
+text = "From reading the page source to attacking a browser that visits your link."
+items = ["pg-web-easy", "pg-databases", "pg-cookies-tokens-and-logins", "pg-web-medium", "gf-picoctf-super-serial", "pg-web-hard"]
+
+[[stages]]
+title = "7. Blockchains and AI"
+text = "The newest categories."
+items = ["pg-blockchain", "pg-ai-foundations", "cc-pico19", "pico-pwnroad"]

@@ -1,0 +1,460 @@
+id = "lib-picoctf"
+kind = "library"
+name = "picoCTF, every challenge"
+summary = "All 514 tasks from 2019 to 2026 that stay open for practice, sorted by topic and by level. The gentlest place to start a topic."
+
+[[steps]]
+id = "pg-general-skills-easy-2019-to-2022"
+title = "picoCTF: General skills, easy, 2019 to 2022"
+new = "Find text in files, convert number bases and repair tiny Python scripts."
+topic = 1
+subtopic = "The Linux command line"
+difficulty = 1
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 23, in this order: 2Warm (19), Bases (19), First Grep (19), Lets Warm Up (19), strings it (19), Warmed Up (19), what's a net cat? (19), Magikarp Ground Mission (21), Nice netcat... (21), Obedient Cat (21), Static ain't always noise (21), Tab, Tab, Attack (21), Wave a Flag (21), Codebook (22), convertme.py (22), fixme1.py (22), fixme2.py (22), Glitch Cat (22), HashingJobApp (22), ncme (22), PW Crack 1 (22), PW Crack 2 (22), runme.py (22)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["otw-levels-0-to-6"]
+
+[[steps]]
+id = "pg-general-skills-easy-2023-and-later"
+title = "picoCTF: General skills, easy, 2023 and later"
+new = "Dig through git history, mend Rust programs and read byte order."
+topic = 1
+subtopic = "The Linux command line"
+difficulty = 1
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 26, in this order: repetitions (23), Binary Search (24), binhexa (24), Blame Game (24), Collaborative Development (24), Commitment Issues (24), endianness (24), Super SSH (24), Time Machine (24), FANTASY CTF (25), Rust fixme 1 (25), Rust fixme 2 (25), Rust fixme 3 (25), Log Hunt (25), bytemancy 0 (26), bytemancy 1 (26), MultiCode (26), MY GIT (26), Password Profiler (26), Piece by Piece (26), ping-cmd (26), Printer Shares (26), SUDO MAKE ME A SANDWICH (26), Undo (26), Big Zip, First Find."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["otw-levels-7-to-12"]
+
+[[steps]]
+id = "pg-general-skills-medium-and-hard"
+title = "picoCTF: General skills, medium and hard"
+new = "Use the shell with half its commands missing, then look inside a small cluster."
+topic = 1
+subtopic = "The Linux command line"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 29, in this order: 1_wanna_b3_a_r0ck5tar (19), Based (19), flag_shop (19), mus1c (19), plumbing (19), whats-the-difference (19), where-is-the-file (19), Nothing Up My Sleeve (20), Python Wrangling (21), PW Crack 3 (22), PW Crack 4 (22), PW Crack 5 (22), Serpentine (22), chrono (23), Permissions (23), Special (23), Specialer (23), useless (23), dont-you-love-banners (24), SansAlpha (24), YaraRules0x100 (25), ABSOLUTE NANO (26), bytemancy 2 (26), bytemancy 3 (26), Failure Failure (26), KSECRETS (26), Printer Shares 2 (26), Printer Shares 3 (26), ASCII Numbers."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["misc-jail"]
+
+[[steps]]
+id = "pg-first-checks"
+title = "picoCTF: First checks"
+new = "Read a password check in Java, Python and C source."
+topic = 2
+subtopic = "Direct checks"
+difficulty = 1
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 20, in this order: vault-door-training (19), vault-door-1 (19), vault-door-3 (19), vault-door-4 (19), vault-door-5 (19), vault-door-6 (19), Transformation (21), crackme-py (21), keygenme-py (21), Shop (21), bloat.py (22), file-run1 (22), file-run2 (22), Fresh Java (22), patchme.py (22), Safe Opener (22), unpackme.py (22), Reverse (23), Safe Opener 2 (23), Flag Hunters (25)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pg-registers-and-the-debugger"
+title = "picoCTF: Registers and the debugger"
+new = "Read one value out of a register, first by eye and then with GDB."
+topic = 1
+subtopic = "Debuggers"
+difficulty = 1
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 11, in this order: asm1 (19), GDB Test Drive (22), ASCII FTW, Bit-O-Asm-1, Bit-O-Asm-2, Bit-O-Asm-3, Bit-O-Asm-4, GDB baby step 1, GDB baby step 2, GDB baby step 3, GDB baby step 4."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["asm-read"]
+
+[[steps]]
+id = "pg-reversing-medium-2021-to-2023"
+title = "picoCTF: Reversing, medium, 2021 to 2023"
+new = "Patch a wait, find a hidden branch and write a program for a tiny machine."
+topic = 2
+subtopic = "Transformed input"
+difficulty = 2
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 7, in this order: speeds and feeds (21), Bbbbloat (22), Ready Gladiator 0 (23), Ready Gladiator 1 (23), Ready Gladiator 2 (23), timer (23), Virtual Machine 0 (23)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pg-reversing-medium-2024-to-2026"
+title = "picoCTF: Reversing, medium, 2024 to 2026"
+new = "Meet a debugger check, unpack a file and hook Windows functions."
+topic = 2
+subtopic = "Transformed input"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 26, in this order: Classic Crackme 0x100 (24), FactCheck (24), packer (24), weirdSnake (24), WinAntiDbg0x100 (24), WinAntiDbg0x200 (24), WinAntiDbg0x300 (24), Binary Instrumentation 1 (25), Binary Instrumentation 2 (25), Chronohack (25), perplexed (25), Quantum Scrambler (25), Tap into Hash (25), M1n10n'5_53cr37 (25), Pico Bank (25), Autorev 1 (26), Bypass Me (26), Gatekeeper (26), Hidden Cipher 1 (26), Hidden Cipher 2 (26), Secure Password Database (26), Silent Stream (26), The Add/On Trap (26), Picker I, Picker II, Picker III."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["antidebug", "tool-trace"]
+
+[[steps]]
+id = "pg-reversing-hard"
+title = "picoCTF: Reversing, hard"
+new = "Undo longer transformations, and get past programs that stop you from looking."
+topic = 2
+subtopic = "Transformed input"
+difficulty = 4
+priority = "practice"
+relevance = "core"
+feel = "Stretch"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 14, in this order: Forky (19), Need For Speed (19), reverse_cipher (19), vault-door-7 (19), vault-door-8 (19), OTP Implementation (20), Easy as GDB (21), Powershelly (21), breadth (21), MATRIX (21), not crypto (21), Wizardlike (22), No way out (23), Binary Instrumentation 4 (26)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["cm-puzzle", "lang-dotnet"]
+
+[[steps]]
+id = "pg-format-strings"
+title = "picoCTF: Format strings"
+new = "Leak a secret through a print call, then use the same bug to write."
+topic = 6
+subtopic = "Format strings"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 8, in this order: Stonks (21), flag leak (22), format string 0 (24), format string 1 (24), format string 2 (24), format string 3 (24), Echo Valley (25), PIE TIME 2 (25)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pg-heap-first-steps"
+title = "picoCTF: Heap, first steps"
+new = "Overwrite a neighbour on the heap, then reuse memory that was given back."
+topic = 6
+subtopic = "Heap basics"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 8, in this order: Cache Me Outside (21), Unsubscriptions Are Free (21), heap 0 (24), heap 1 (24), heap 2 (24), heap 3 (24), tea-cash (26), Heap Havoc (26)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pg-first-overflows-and-jumps"
+title = "picoCTF: First overflows and jumps"
+new = "Overflow a variable, then a return address, then add 64-bit alignment."
+topic = 6
+subtopic = "Stack overflows"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 24, in this order: Binary Gauntlet 0 (21), Binary Gauntlet 1 (21), Binary Gauntlet 2 (21), Binary Gauntlet 3 (21), What's your input? (21), clutter-overflow (21), basic-file-exploit (22), buffer overflow 0 (22), buffer overflow 1 (22), buffer overflow 2 (22), CVE-XXXX-XXXX (22), RPS (22), x-sixty-what (22), babygame01 (23), two-sum (23), PIE TIME (25), Input Injection 1 (25), Input Injection 2 (25), Quizploit (26), Echo Escape 1 (26), Echo Escape 2 (26), offset-cycle (26), Local Target, Picker IV."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pg-programs-that-trust-too-much"
+title = "picoCTF: Programs that trust too much"
+new = "Turn a path, a hash tool or a guess into control of a program."
+topic = 6
+subtopic = "Logic bugs and races in programs"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 5, in this order: Guessing Game 1 (20), hijacking (23), VNE (23), hash-only-1 (25), hash-only-2 (25)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pg-shellcode-rop-and-leaks"
+title = "picoCTF: Shellcode, ROP and leaks"
+new = "Chain borrowed code, leak an address and keep a canary intact."
+topic = 6
+subtopic = "ROP and leaks"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 17, in this order: seed-sPRiNG (19), Guessing Game 2 (20), Bizz Fuzz (21), filtered-shellcode (21), Here's a LIBC (21), fermat-strings (21), homework (21), lockdown-horses (21), SaaS (21), vr-school (21), buffer overflow 3 (22), function overwrite (22), ropfu (22), stack cache (22), wine (22), handoff (25), offset-cycleV2 (26)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["pwn-shellcode"]
+
+[[steps]]
+id = "pg-heap-engines-and-races"
+title = "picoCTF: Heap, engines and races"
+new = "Attack old and new allocators, two JavaScript engines and a file race."
+topic = 6
+subtopic = "Modern heap and file structs"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "ELF"
+kind = "CTF"
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 14, in this order: sice_cream (19), zero_to_hero (19), Download Horsepower (21), Kit Engine (21), Stonk Market (21), The Office (21), Turboflan (21), solfire (22), babygame02 (23), Horsetrack (23), tic-tac (23), babygame03 (24), high frequency troubles (24), Pizza Router (26)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["pwn-engine"]
+
+[[steps]]
+id = "pg-classical-ciphers"
+title = "picoCTF: Classical ciphers"
+new = "Solve shifts, substitutions and transpositions, and notice which one you have."
+topic = 5
+subtopic = "Encodings, XOR and old ciphers"
+difficulty = 1
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 27, in this order: 13 (19), The Numbers (19), caesar (19), Easy1 (19), Flags (19), la cifra de (19), Mr-Worldwide (19), Tapping (19), waves over lambda (19), Mod 26 (21), New Caesar (21), Pixelated (21), spelling-quiz (21), basic-mod1 (22), basic-mod2 (22), credstuff (22), morse-code (22), rail-fence (22), substitution0 (22), substitution1 (22), substitution2 (22), transposition-trial (22), Vigenere (22), HideToSee (23), rotation (23), interencdec (24), C3 (24)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["rmx-cryptanalysis-60-tasks"]
+
+[[steps]]
+id = "pg-rsa-one-weakness-each"
+title = "picoCTF: RSA, one weakness each"
+new = "Break RSA through a small key, a small exponent or a helpful server."
+topic = 5
+subtopic = "RSA"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 14, in this order: john_pollard (19), Dachshund Attacks (21), It's Not My Fault 2 (21), Mind your Ps and Qs (21), Mini RSA (21), No Padding, No Problem (21), ReadMyCert (23), rsa_oracle (24), EVEN RSA CAN BE BROKEN??? (25), Crack the Power (25), StegoRSA (26), ClusterRSA (26), Related Messages (26), Small Trouble (26)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pg-streams-hashes-and-guessable-numbers"
+title = "picoCTF: Streams, hashes and guessable numbers"
+new = "Break reused pads, salted guesses and a shift register."
+topic = 5
+subtopic = "Randomness and stream ciphers"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 12, in this order: Easy Peasy (21), It is my Birthday 2 (21), Custom encryption (24), hashcrack (25), Guess My Cheese (Part 1) (25), Guess My Cheese (Part 2) (25), Shared Secrets (26), Black Cobra Pepper (26), cryptomaze (26), Not TRUe (26), shift registers (26), Timestamped Secrets (26)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["cr-hash"]
+
+[[steps]]
+id = "pg-rsa-harder"
+title = "picoCTF: RSA, harder"
+new = "Recover keys from partial, smooth or badly shared parameters."
+topic = 5
+subtopic = "RSA"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 15, in this order: b00tl3gRSA2 (19), b00tl3gRSA3 (19), miniRSA (19), rsa-pop-quiz (19), It's Not My Fault 1 (21), Scrambled: RSA (21), college-rowing-team (21), corrupt-key-1 (21), corrupt-key-2 (21), triple-secure (21), NSA Backdoor (22), Sum-O-Primes (22), Very Smooth (22), SRA (23), MSS_ADVANCE Revenge (26)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["cr-dlog"]
+
+[[steps]]
+id = "pg-block-ciphers-streams-and-sums-harder"
+title = "picoCTF: Block ciphers, streams and sums, harder"
+new = "Attack home-made modes, nonce reuse and a compression leak."
+topic = 5
+subtopic = "Block ciphers and modes"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 12, in this order: AES-ABC (19), Clouds (21), Compress and Attack (21), Double DES (21), New Vignere (21), Play Nice (21), XtraORdinary (21), Sequences (22), flag_printer (24), ChaCha Slide (25), Ricochet (25), Secure Dot Product (26)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["cr-random"]
+
+[[steps]]
+id = "pg-power-analysis"
+title = "picoCTF: Power analysis"
+new = "Read an AES key from the power a chip uses."
+topic = 5
+subtopic = "Cryptanalysis and side channels"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "py"
+kind = "CTF"
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 3, in this order: PowerAnalysis: Part 1 (23), PowerAnalysis: Part 2 (23), PowerAnalysis: Warmup (23)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["cpu-side"]
+
+[[steps]]
+id = "pg-web-easy"
+title = "picoCTF: Web, easy"
+new = "Look at source, cookies, headers and files the site forgot to hide."
+topic = 12
+subtopic = "How sites work"
+difficulty = 1
+priority = "practice"
+relevance = "separate"
+feel = "Easy"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 20, in this order: dont-use-client-side (19), Insp3ct0r (19), logon (19), where are the robots (19), Cookies (21), GET aHEAD (21), Scavenger Hunt (21), Includes (22), Inspect HTML (22), Local Authority (22), Bookmarklet (24), IntroToBurp (24), Unminify (24), WebDecode (24), Cookie Monster Secret Recipe (25), head-dump (25), n0s4n1ty 1 (25), SSTI1 (25), Crack the Gate 1 (25), Old Sessions (26)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["rmx-web-client-33-tasks"]
+
+[[steps]]
+id = "pg-databases"
+title = "picoCTF: Databases"
+new = "Log in without a password, then read a table the page never shows."
+topic = 12
+subtopic = "Database injection"
+difficulty = 2
+priority = "practice"
+relevance = "separate"
+feel = "Easy"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 14, in this order: Irish-Name-Repo 1 (19), Irish-Name-Repo 2 (19), Irish-Name-Repo 3 (19), Web Gauntlet (20), Startup Company (21), Web Gauntlet 2 (21), Web Gauntlet 3 (21), login (21), SQL Direct (22), SQLiLite (22), More SQLi (23), No Sql Injection (24), Sql Map1 (26), ORDER ORDER (26)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+related = ["ps-sql-injection"]
+
+[[steps]]
+id = "pg-cookies-tokens-and-logins"
+title = "picoCTF: Cookies, tokens and logins"
+new = "Forge what the site uses to remember you, and get past its limits."
+topic = 12
+subtopic = "Tokens and web crypto"
+difficulty = 3
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 17, in this order: JaWT Scratchpad (19), picobrowser (19), It is my Birthday (21), More Cookies (21), Most Cookies (21), Who are you? (21), Power Cookie (22), Secrets (22), Java Code Analysis!?! (23), Apriti sesamo (25), Crack the Gate 2 (25), Credential Stuffing (26), Fool the Lockout (26), Hashgate (26), No FA (26), Secret Box (26), JAuth."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["web-access"]
+
+[[steps]]
+id = "pg-web-medium"
+title = "picoCTF: Web, medium"
+new = "Meet templates, uploads, XML, WebAssembly and filters that miss a case."
+topic = 12
+subtopic = "Injection into code and templates"
+difficulty = 3
+priority = "practice"
+relevance = "separate"
+feel = "Steady"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 17, in this order: Client-side-again (19), Some Assembly Required 1 (21), Some Assembly Required 2 (21), caas (21), Forbidden Paths (22), Roboto Sans (22), Search source (22), findme (23), MatchTheRegex (23), SOAP (23), Trickster (24), 3v@l (25), Pachinko (25), SSTI2 (25), WebSockFish (25), byp4ss3d (25), North-South (26)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["lang-js"]
+
+[[steps]]
+id = "pg-web-hard"
+title = "picoCTF: Web, hard"
+new = "Chain browser bugs, and reverse WebAssembly to find out what the page checks."
+topic = 12
+subtopic = "Chained web bugs"
+difficulty = 5
+priority = "optional"
+relevance = "separate"
+feel = "Stretch"
+platform = "web"
+kind = "CTF"
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 15, in this order: Java Script Kiddie (19), Java Script Kiddie 2 (19), Bithug (21), Some Assembly Required 3 (21), Some Assembly Required 4 (21), X marks the spot (21), notepad (21), Live Art (22), noted (22), cancri-sp (23), msfroggenerator2 (23), elements (24), Pachinko Revisited (25), secure-email-service (25), paper-2 (26)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+also = ["lang-js"]
+
+[[steps]]
+id = "pg-blockchain"
+title = "picoCTF: Blockchain"
+new = "Break four small contracts: loose access, overflow, front running and reentrancy."
+topic = 11
+subtopic = "Blockchains"
+difficulty = 3
+priority = "practice"
+relevance = "core"
+feel = "Steady"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do all 4, in this order: Access_Control (26), Smart_Overflow (26), Front_Running (26), Reentrance (26)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "pg-ai-foundations"
+title = "picoCTF: AI foundations"
+new = "Tell a plain assistant from an agent that can act."
+topic = 11
+subtopic = "AI systems"
+difficulty = 1
+priority = "practice"
+relevance = "core"
+feel = "Easy"
+platform = "any"
+kind = "CTF"
+links = [["Open", "https://learn.cylabacademy.org/practice/"]]
+tasks = ["Do this one: Assistant or Agent? (26)."]
+done_when = "Solved without a writeup, and you can say what it taught you."

@@ -1,0 +1,9 @@
+name = "Network investigations"
+kind = "main"
+topic = 13
+level = 4
+goal = "rebuild who did what from a capture"
+intro = "Starts with one-idea captures, then graded labs on real attacks, then a whole case with many people behind one address, and ends with infections from this year."
+needs = ["net-read"]
+learn = [["Finding the story in a capture", "#pcap-forensics"], ["How a packet travels", "#packets"], ["tshark, the manual page", "https://www.wireshark.org/docs/man-pages/tshark.html"]]
+steps = ["cdl-web-investigation", "cdl-tomcat-takeover", "pfo-pcap-start", "ucf-forensics-up-to-100-points", "cdl-psexec-hunt", "cdl-danabot", "cdl-xlmrat", "pca-lmg1", "pca-lmg2", "pca-lmg3", "rmx-forensics-data-leaving-the-network", "rz-forensics-captures", "htb-captures", "cdl-packetmaze", "cdl-wiredive", "cdl-acoustic", "cdl-hawkeye", "cdl-honeybot", "cdl-openwire", "cdl-bluesky-ransomware", "cdl-lockdown", "cdl-pro-network-captures", "pfo-pcap-odd", "pfo-pcap-keys", "pca-nitroba", "pca-lmg4", "pca-lmg5", "pca-lmg8", "pca-mta-2026", "pca-mta-2025", "pca-mta-2024", "pca-mta-2023", "pca-mta-2022", "pca-mta-2021", "pca-mta-2020", "pca-mta-2019", "pca-mta-2018", "pca-mta-2017", "pca-mta-2016", "pca-mta-2015", "pca-mta-2014", "hkr-net", "shl-net", "shl-thm-net", "dfc-hn2", "dfc-hn4", "dfc-hn1", "cdl-escaperoom", "pca-lmg6", "pca-lmg7", "pca-lmg9", "hkr-net2", "dfc-hn11", "dfc-hn14", "dfc-dfrws-sdn"]

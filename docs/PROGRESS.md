@@ -7,7 +7,7 @@ this file says where the work stands today.
 **Keep it current.** At the end of every batch: add a line to "Done" (newest first, with the commit), update "Now" and "Next", and set
 the date below. Do not let it drift: a wrong line here costs the next agent more than a missing one.
 
-Last updated: **2027-01-01** (the Security section, see below; before it, 2026-12-13: Underrated Vim, Vim speed tests and the M4 database runs; before it, Vim Power sections 1 and 2 and Power Jungle, see its section below; before it, 2026-12-11: cookbook database internals P1, P2 and P3 items, see its section below; before it, 2026-11-28: the Vim area, phase 1, now on real Neovim in wasm, see its section below; before it, 2026-11-27: BusTub review branch, see its section below; before it, 2026-11-02: SQL course modules 5 to 7, which finish part I; system design in depth and the reading view, error screens, the crash fix, the SQL performance course pilot with its plan pipeline and plan view; see section 0 for what to do next).
+Last updated: **2027-01-02** (the Security section, see below; before it, 2026-12-13: Underrated Vim, Vim speed tests and the M4 database runs; before it, Vim Power sections 1 and 2 and Power Jungle, see its section below; before it, 2026-12-11: cookbook database internals P1, P2 and P3 items, see its section below; before it, 2026-11-28: the Vim area, phase 1, now on real Neovim in wasm, see its section below; before it, 2026-11-27: BusTub review branch, see its section below; before it, 2026-11-02: SQL course modules 5 to 7, which finish part I; system design in depth and the reading view, error screens, the crash fix, the SQL performance course pilot with its plan pipeline and plan view; see section 0 for what to do next).
 
 ## Security section (2027-01-01, PR open)
 
@@ -19,6 +19,10 @@ the guide.
 - Done 2027-01-02: every task of Root-Me (608, and its practice machines), RingZer0 (452), CryptoHack (324), PortSwigger (279), Flare-On
   (137) and Cryptopals (66) has a place, checked name by name against the sites' own lists. Also all guide content added since the merge:
   2,697 challenges in 117 groups, 37 lessons.
+- Done 2027-01-02, second batch: picoCTF (514), pwnable.kr (59), pwnable.tw (46), CTFlearn (217), HackUCF (238), W3Challs (97) and
+  webhacking.kr (82) are complete by name. Hack The Box (449 named), Microcorruption, Hacker101 and 247CTF are as far as public lists go.
+  The guide's forensics section came in with the same import: a 14th topic (colour `--tp13`) and nine lessons. Now 3,070 challenges in
+  135 groups and 145 skills, 49 lessons.
 - In flight: design review rounds by a fresh critic on the real pages, until nothing is left.
 - Next, one PR each: what SECURITY.md lists under "Next, agreed with the owner", starting with the loader for our own challenges.
 - Not tried: live compiling against the real Compiler Explorer (the tests use a stand-in), Safari, a real phone.

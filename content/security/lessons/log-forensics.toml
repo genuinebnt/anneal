@@ -1,0 +1,39 @@
+title = "Logs and Linux hosts"
+summary = "Count first, then find the moment an attempt became a break-in, then look for the way back in."
+topic = "Forensics / Logs"
+next = ["cdl-hammered", "shl-brutus", "cdl-hacked", "dfc-hadi-linux", "dfc-kestrel"]
+html = '''
+<p>Linux keeps most of its history in text. That makes <code>grep</code>, <code>awk</code>, <code>sort</code> and <code>uniq</code> the best tools you have. This example is a made-up <code>auth.log</code> from a small server, with 220 lines.</p>
+<h2>Count before you read</h2>
+<pre>$ grep 'Failed password' auth.log | grep -oE 'from [0-9.]+' | sort | uniq -c | sort -rn
+    212 from 203.0.113.58
+      3 from 10.0.4.7</pre>
+<p><code>sort | uniq -c | sort -rn</code> is the most useful line in log work: it turns a long list into a ranking. Here one address guessed 212 times. That happens to every server on the internet, all day. The real question is what came after.</p>
+<pre>$ grep 'Accepted' auth.log
+May 20 01:50:11 web1 sshd[3988]: Accepted publickey for deploy from 10.0.4.7 port 51122 ssh2: ...
+May 20 02:20:09 web1 sshd[4313]: Accepted password for backup from 203.0.113.58 port 44120 ssh2</pre>
+<p>The guessing address got in, as <code>backup</code>. An attempt became a break-in at 02:20:09.</p>
+<h2>Read forward from that moment</h2>
+<pre>$ sed -n '214,$p' auth.log
+02:20:09 web1 sshd[4313]: Accepted password for backup from 203.0.113.58 port 44120 ssh2
+02:20:09 web1 sshd[4313]: pam_unix(sshd:session): session opened for user backup(uid=1003) by (uid=0)
+02:20:50 web1 sudo:   backup : TTY=pts/0 ; PWD=/home/backup ; USER=root ; COMMAND=/usr/sbin/useradd -o -u 0 -m svc
+02:20:50 web1 useradd[4330]: new user: name=svc, UID=0, GID=1004, home=/home/svc, shell=/bin/sh, from=/dev/pts/0
+09:50:11 web1 sshd[4400]: Failed password for deploy from 10.0.4.7 port 52010 ssh2</pre>
+<p>41 seconds later there is a second account with user number 0, which is root under another name. The three failures at 09:50 come from the address that <code>deploy</code> normally uses. That looks like a person who mistyped, but it's worth one question to them.</p>
+<p>Two details to note: this log has no year, and its clock is the server's own zone. Get both from the system, <code>/etc/timezone</code> and other dated logs, and write them down.</p>
+<h2>Where to look on a Linux disk</h2>
+<table><thead><tr><th>Question</th><th>Place</th></tr></thead><tbody><tr><td>Who logged in?</td><td><code>/var/log/auth.log</code> or <code>/var/log/secure</code>, <code>last -f var/log/wtmp</code>, <code>journalctl --directory=var/log/journal</code></td></tr><tr><td>What was typed?</td><td><code>.bash_history</code> and friends, in every home folder and root's</td></tr><tr><td>What starts by itself?</td><td><code>/etc/cron*</code>, <code>/var/spool/cron</code>, <code>/etc/systemd/system</code>, <code>.bashrc</code>, <code>/etc/rc.local</code></td></tr><tr><td>Who can get back in?</td><td><code>authorized_keys</code> in every home, <code>/etc/passwd</code> lines with user number 0, <code>/etc/sudoers.d</code></td></tr><tr><td>What did the web server see?</td><td><code>/var/log/apache2</code>, <code>/var/log/nginx</code></td></tr><tr><td>What was installed?</td><td><code>/var/log/dpkg.log</code>, <code>/var/log/apt/history.log</code>, <code>dnf history</code></td></tr><tr><td>What is new or odd?</td><td><code>/tmp</code>, <code>/var/tmp</code>, <code>/dev/shm</code>, files with the setuid bit</td></tr></tbody></table>
+<p><code>.bash_history</code> has no times unless the user switched them on. It's written when the shell closes, and anyone can edit it. An empty history on a busy server is itself a trace.</p>
+<h2>Web logs</h2>
+<p>One line is one request. Read the status and the size, not only the address:</p>
+<pre>203.0.113.58 - - [20/May/2026:02:31:40 +0000] "POST /uploads/a.php HTTP/1.1" 200 1843</pre>
+<p>A <code>POST</code> to a PHP file in an upload folder, with a 200 and a reply of changing size, is the usual shape of a web shell. Count by address, then by status, then list the rare paths: a page that only one visitor ever asked for is interesting.</p>
+<h2>Many machines</h2>
+<p>With more than a few hosts you need a search engine, such as Splunk, Elastic or a small SQL database. The thinking stays the same: filter to a time, count by a field, look at the rare values, and move to the next machine. <a href="https://docs.zeek.org/en/master/">Zeek</a> does the same for captures by turning them into text logs.</p>
+<h2>Practice</h2>
+<ol><li><a ref="shl-brutus">shl-brutus</a>, then <a ref="cdl-hammered">cdl-hammered</a> with nothing but the commands above.</li><li><a ref="cdl-hacked">cdl-hacked</a>: this time the logs are on a disk image that you have to open yourself.</li><li><a ref="dfc-hadi-linux">dfc-hadi-linux</a> and <a ref="dfc-kestrel">dfc-kestrel</a>, where the attacker moves from one machine to the next.</li></ol>
+<h2>Check yourself</h2>
+<details><summary>212 failures and no success. Is the server safe?</summary>From that address, by password, in this file. Check older rotated logs such as `auth.log.1`, other addresses, and logins with keys.</details>
+<details><summary>Why is a line missing from a log stronger evidence than it looks?</summary>Services log in regular patterns. A gap of ten minutes on a server that logs every minute means something stopped it or removed it. Compare with a log from another program for the same time.</details>
+'''

@@ -1,0 +1,9 @@
+name = "Logs and Linux hosts"
+kind = "main"
+topic = 13
+level = 4
+goal = "find the break-in and the way back in from logs"
+intro = "Starts with one login log, then whole Linux servers, then the logs of a company in a search engine, and ends with attackers who cross several machines."
+needs = ["tool-shell"]
+learn = [["Logs and Linux hosts", "#log-forensics"], ["Plaso, timelines from many sources", "https://plaso.readthedocs.io/en/latest/"], ["Zeek documentation", "https://docs.zeek.org/en/master/"]]
+steps = ["shl-brutus", "htb-logs-and-disks", "cdl-hammered", "shl-meerkat", "shl-unit42", "shl-bumblebee", "shl-thm-linux", "shl-kc7", "lo-brucon-ctf-2016-log-analysis-bsqli", "xla-ctf-2025-insecure-submission", "cdl-hacked", "cdl-ulysses", "cdl-pro-threat-hunting", "hkr-keys", "hkr-logs26", "shl-logs", "dfc-hn10", "dfc-kestrel", "dfc-hn7", "dfc-hn5", "xuiuctf-2022-command-not-found", "cdl-azurepot", "hkr-horreur", "hkr-socsim", "hkr-socrate", "dfc-hadi-linux", "dfc-honeypot", "dfc-bots"]

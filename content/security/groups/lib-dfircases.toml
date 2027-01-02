@@ -1,0 +1,886 @@
+id = "lib-dfircases"
+kind = "library"
+name = "Forensic cases and public disk images"
+summary = "Free evidence files from NIST, Digital Corpora, DFRWS, the Honeynet Project, Ali Hadi and others. Most come with questions; some come with answers."
+
+[[steps]]
+id = "dfc-deleted"
+title = "NIST: Deleted File Recovery images"
+new = "Recover deleted files from FAT, exFAT, ext, NTFS and Mac images whose contents are written down."
+topic = 13
+subtopic = "Disks and file systems"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "any"
+format = "Image"
+kind = "Lab"
+lessons = ["disk-images"]
+links = [["Open", "https://cfreds-archive.nist.gov/dfr-test-images.html"]]
+tasks = ["Do one image per file system, and compare what you recover with the layout document."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "dfc-carving"
+title = "NIST: File carving images, levels 0 to 5"
+new = "Carve whole files, then files in pieces, and learn where carving stops working."
+topic = 13
+subtopic = "Files, metadata and carving"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "Image"
+kind = "Lab"
+lessons = ["carving"]
+links = [["Open", "https://cfreds-archive.nist.gov/FileCarving/index.html"]]
+tasks = ["Run <code>foremost</code>, <code>photorec</code> and <code>scalpel</code> on the same image and compare each result with the layout on the page."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "dfc-hacking"
+title = "NIST: Hacking Case"
+new = "Answer 31 questions about an abandoned laptop, from its hash to its owner."
+topic = 13
+subtopic = "Disks and file systems"
+difficulty = 3
+priority = "must"
+relevance = "support"
+feel = "Steady"
+platform = "win"
+format = "Image"
+kind = "Mission"
+lessons = ["disk-images", "investigation"]
+links = [["Open", "https://cfreds-archive.nist.gov/Hacking_Case.html"]]
+tasks = ["Check the image's hash first, then work through the questions in order with Autopsy."]
+done_when = "You answered every question and can show where on the disk each answer is."
+
+[[steps]]
+id = "dfc-rhino"
+title = "NIST: Rhino Hunt"
+new = "Recover pictures from a wiped USB key and from three captures."
+topic = 13
+subtopic = "Disks and file systems"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://cfreds-archive.nist.gov/dfrws/Rhino_Hunt.html"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "dfc-registry"
+title = "NIST: Registry images"
+new = "Read Windows registry files whose contents are documented, including damaged ones."
+topic = 13
+subtopic = "Windows traces"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "win"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://cfreds-archive.nist.gov/winreg/cfreds-2017-winreg/cfreds-2017-winreg.html"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "dfc-leakage"
+title = "NIST: Data Leakage Case"
+new = "Prove what one employee took, and how, from a PC, two USB sticks and a CD."
+topic = 13
+subtopic = "Windows traces"
+difficulty = 4
+priority = "must"
+relevance = "support"
+feel = "Stretch"
+platform = "win"
+format = "Image"
+kind = "Mission"
+lessons = ["windows-traces"]
+links = [["Open", "https://cfreds-archive.nist.gov/data_leakage_case/data-leakage-case.html"]]
+tasks = ["Write a timeline as you go: account, mail, cloud, USB and CD on one page."]
+done_when = "Your timeline agrees with the published answers, and you can name the trace behind each line."
+
+[[steps]]
+id = "dfc-cfreds-small"
+title = "NIST CFReDS: smaller sets"
+new = "Practise one narrow skill on a documented image."
+topic = 13
+subtopic = "Disks and file systems"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://cfreds.nist.gov/all"]]
+tasks = ["Do all 10, in this order: String Search, Russian Tea Room, Container Files, DCFL control image, Basic Mac Image, Basic Memory Images, Mobile Device Images, SQLite Databases, SQLite Data Recovery, SQLite Database containing BLOB data."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "dfc-cfreds-new"
+title = "NIST CFReDS: newer cases"
+new = "Cases that other people have added to the NIST portal."
+topic = 13
+subtopic = "Whole investigations"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "win"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://cfreds.nist.gov/all"]]
+tasks = ["Do all 9, in this order: Spoliation of Evidence Case, Bart the hacker, 2023 NFI Forensic Rodeo, Compromised Windows Server 2022, Defaced web server (Ubuntu 22.04), Linux forensics scenario, simulated attack on a company server, AWS EKS Cluster Forensics, 2025 Threat Hunting Workshop, The TechHive Scenario."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "dfc-hadi-ntfs"
+title = "Ali Hadi: NTFS and hidden streams"
+new = "Find data hidden in a file system's own corners."
+topic = 13
+subtopic = "Disks and file systems"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "win"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://www.ashemery.com/dfir.html"]]
+tasks = ["Do all 3, in this order: NTFS File System (#8), Alternate Data Streams (#4), Unallocated Disk Space #01."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "dfc-hadi-policy"
+title = "Ali Hadi: policy violations"
+new = "Show what a user did with a forbidden program and a browser."
+topic = 13
+subtopic = "Windows traces"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "win"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://www.ashemery.com/dfir.html"]]
+tasks = ["Do all 3, in this order: User Policy Violation (#2), Browser Policy Violation (#6), Meeting Location (#10)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "dfc-hadi-hacked"
+title = "Ali Hadi: broken-into Windows machines"
+new = "Explain three attacks from the disk alone."
+topic = 13
+subtopic = "Windows traces"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "mal"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://www.ashemery.com/dfir.html"]]
+tasks = ["Do all 4, in this order: Web Server Case (#1), Mystery Hacked System (#3), BSides Amman 2021 (#5), Where Did Administrator Go? (#11).", "Some images hold real malware: work in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "dfc-hadi-sysinternals"
+title = "Ali Hadi: SysInternals"
+new = "The original download of the CyberDefenders lab."
+topic = 13
+subtopic = "Windows traces"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "win"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://www.ashemery.com/dfir.html"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+repeats = "cdl-sysinternals"
+
+[[steps]]
+id = "dfc-hadi-anti"
+title = "Ali Hadi: anti-forensics"
+new = "Investigate somebody who tried to wipe and encrypt their traces."
+topic = 13
+subtopic = "Windows traces"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "win"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://www.ashemery.com/dfir.html"]]
+tasks = ["Do this one: Encrypt Them All (#9)."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "dfc-hadi-ransom"
+title = "Ali Hadi: RansomCare"
+new = "Explain a locker from one memory image."
+topic = 13
+subtopic = "Memory forensics"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "mal"
+format = "RAM"
+kind = "Lab"
+links = [["Open", "https://www.ashemery.com/dfir.html"]]
+tasks = ["Work in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "dfc-hadi-linux"
+title = "Ali Hadi: Linux cases"
+new = "Examine a web server, a data cluster, an attacker's own laptop and a hidden process."
+topic = 13
+subtopic = "Logs and Linux hosts"
+difficulty = 4
+priority = "must"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "Image"
+kind = "Lab"
+lessons = ["log-forensics"]
+links = [["Open", "https://linuxdfir.ashemery.com/Workshops"]]
+tasks = ["Do all 4, in this order: Compromised Web Server, Compromised HDFS Cluster, Attacker's Kali, Hunting Hidden Processes."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "dfc-m57jean"
+title = "M57-Jean"
+new = "Learn how one spreadsheet left a small company, and who was fooled."
+topic = 13
+subtopic = "Disks and file systems"
+difficulty = 2
+priority = "practice"
+relevance = "support"
+feel = "Easy"
+platform = "win"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://digitalcorpora.org/corpora/scenarios/m57-jean/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "dfc-lonewolf"
+title = "Lone Wolf"
+new = "Use one laptop's disk and memory to document what its owner was planning."
+topic = 13
+subtopic = "Whole investigations"
+difficulty = 4
+priority = "must"
+relevance = "support"
+feel = "Stretch"
+platform = "win"
+format = "Image"
+kind = "Mission"
+links = [["Open", "https://digitalcorpora.org/corpora/scenarios/2018-lone-wolf-scenario/"]]
+tasks = ["The story is about a planned attack and is fictional. Write the report as if a judge will read it."]
+done_when = "Your report separates what you saw, what it means and what you are not sure of."
+
+[[steps]]
+id = "dfc-m57patents"
+title = "M57-Patents"
+new = "Follow four people over several weeks of disks, memory images and captures."
+topic = 13
+subtopic = "Whole investigations"
+difficulty = 5
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "win"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://digitalcorpora.org/corpora/scenarios/m57-patents-scenario/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "dfc-gallery"
+title = "National Gallery DC"
+new = "Work two linked crimes across phones, computers and a network capture."
+topic = 13
+subtopic = "Whole investigations"
+difficulty = 5
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "win"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://digitalcorpora.org/corpora/scenarios/national-gallery-dc-2012-attack/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "dfc-corpora2019"
+title = "Narcos, Owl and Tuck"
+new = "Three student-made cases with computers and phones."
+topic = 13
+subtopic = "Whole investigations"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "win"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://digitalcorpora.org/corpora/scenarios/2019-narcos/"], ["Owl", "https://digitalcorpora.org/corpora/scenarios/2019-owl/"], ["Tuck", "https://digitalcorpora.org/corpora/scenarios/2019-tuck/"]]
+tasks = ["Do all 3, in this order: 2019 Tuck, 2019 Owl, 2019 Narcos."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "dfc-nps"
+title = "NPS test drives"
+new = "Small drives that each tell one story, such as deleted drawings of a weapon or a drug deal."
+topic = 13
+subtopic = "Disks and file systems"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "win"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://digitalcorpora.org/corpora/disk-images/"]]
+tasks = ["Do all 4, in this order: NPS 2011 Control, NPS 2011 Weapon Deletion, NPS 2011 Weapons 2, NPS 2011 Drug Traffic."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "dfc-dfrws-memory"
+title = "DFRWS 2005 and 2008: memory"
+new = "The two challenges that started memory forensics, one Windows and one Linux."
+topic = 13
+subtopic = "Memory forensics"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+format = "RAM"
+kind = "Lab"
+links = [["Open", "https://dfrws.org/forensic-challenges/"]]
+tasks = ["Do all 2, in this order: 2005 Memory Analysis, 2008 Linux Memory Analysis."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "dfc-dfrws-carving"
+title = "DFRWS 2006 and 2007: carving"
+new = "Rebuild files that are scattered in pieces."
+topic = 13
+subtopic = "Files, metadata and carving"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://dfrws.org/forensic-challenges/"]]
+tasks = ["Do all 2, in this order: 2006 Data Carving, 2007 Data Carving 2."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "dfc-dfrws2009"
+title = "DFRWS 2009: PlayStation 3"
+new = "Examine a game console, its network traffic and a second machine."
+topic = 13
+subtopic = "Whole investigations"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://dfrws.org/forensic-challenges/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "dfc-dfrws-phones"
+title = "DFRWS 2010, 2011 and 2014: phones"
+new = "Rebuild a phone's flash memory, then analyse Android phones and their malware."
+topic = 13
+subtopic = "Phones and other devices"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://dfrws.org/forensic-challenges/"]]
+tasks = ["Do all 3, in this order: 2010 Sony Ericsson flash memory, 2011 Android, 2014 Mobile Malware."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "dfc-dfrws-blocks"
+title = "DFRWS 2012 to 2013: block classifier"
+new = "Write a program that guesses a file's type from a single block."
+topic = 13
+subtopic = "Files, metadata and carving"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://dfrws.org/forensic-challenges/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "dfc-dfrws-gpu"
+title = "DFRWS 2015: GPU malware"
+new = "Look for malware that hides in a graphics card's memory."
+topic = 13
+subtopic = "Memory forensics"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+format = "RAM"
+kind = "Lab"
+links = [["Open", "https://dfrws.org/forensic-challenges/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "dfc-dfrws-sdn"
+title = "DFRWS 2016: software-defined network"
+new = "Rebuild what a programmable switch did from its memory and a capture."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://dfrws.org/forensic-challenges/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "dfc-dfrws-iot"
+title = "DFRWS 2017 and 2018: smart homes"
+new = "Use speakers, sensors and hubs as witnesses."
+topic = 13
+subtopic = "Phones and other devices"
+difficulty = 5
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://dfrws.org/forensic-challenges/"]]
+tasks = ["Do all 2, in this order: 2017 Internet of Things, 2018 to 2019 Internet of Things, part 2."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "dfc-dfrws2021"
+title = "DFRWS 2021: many sources"
+new = "Combine a small computer, a phone and a network storage box."
+topic = 13
+subtopic = "Whole investigations"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://dfrws.org/forensic-challenges/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "dfc-dfrws2023"
+title = "DFRWS 2023: Troubled Elevator"
+new = "Work out why an elevator's controller misbehaved."
+topic = 13
+subtopic = "Whole investigations"
+difficulty = 5
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://dfrws.org/forensic-challenges/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "dfc-hn1"
+title = "Honeynet 1: pcap attack trace"
+new = "The original download of the HoneyBOT lab."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://honeynet.org/challenges/forensic-challenge-1-pcap-attack-trace/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+repeats = "cdl-honeybot"
+
+[[steps]]
+id = "dfc-hn2"
+title = "Honeynet 2: Browsers under attack"
+new = "Separate the harmful pages from the normal ones in one capture."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "mal"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://honeynet.org/challenges/forensic-challenge-2-browsers-under-attack/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "dfc-hn3"
+title = "Honeynet 3: Banking Troubles"
+new = "Find a banking trojan and the document that brought it, in memory."
+topic = 13
+subtopic = "Memory forensics"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "mal"
+format = "RAM"
+kind = "Lab"
+links = [["Open", "https://honeynet.org/challenges/forensic-challenge-3-banking-troubles/"]]
+tasks = ["Work in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "dfc-hn4"
+title = "Honeynet 4: VoIP"
+new = "The original download of the Acoustic lab."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://github.com/honeynet/forensic_challenges"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+repeats = "cdl-acoustic"
+
+[[steps]]
+id = "dfc-hn5"
+title = "Honeynet 5: Log Mysteries"
+new = "The original download of the Hammered lab."
+topic = 13
+subtopic = "Logs and Linux hosts"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://honeynet.org/challenges/forensic-challenge-5-log-mysteries/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+repeats = "cdl-hammered"
+
+[[steps]]
+id = "dfc-hn6"
+title = "Honeynet 6: malicious PDF"
+new = "The original download of the GetPDF lab."
+topic = 8
+subtopic = "Script malware"
+difficulty = 4
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "mal"
+kind = "Lab"
+links = [["Open", "https://github.com/honeynet/forensic_challenges"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+repeats = "cdl-getpdf"
+
+[[steps]]
+id = "dfc-hn7"
+title = "Honeynet 7: a compromised server"
+new = "The original download of the Ulysses lab."
+topic = 13
+subtopic = "Logs and Linux hosts"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://honeynet.org/challenges/forensic-challenge-7-analysis-of-a-compromised-server/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+repeats = "cdl-ulysses"
+
+[[steps]]
+id = "dfc-hn8"
+title = "Honeynet 8: malware reverse engineering"
+new = "Take one sample apart and report how it works."
+topic = 8
+subtopic = "Triage, method and reports"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "mal"
+format = "PE"
+kind = "Lab"
+links = [["Open", "https://github.com/honeynet/forensic_challenges"]]
+tasks = ["Work in the isolated lab you built in <a ref=\"m-lab\">m-lab</a>, with the network cut off."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "dfc-hn9"
+title = "Honeynet 9: mobile malware"
+new = "Examine an infected phone image."
+topic = 13
+subtopic = "Phones and other devices"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "mal"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://honeynet.org/challenges/forensic-challenge-9-mobile-malware/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "dfc-hn10"
+title = "Honeynet 10: show the attack"
+new = "Draw a picture that lets somebody else see an attack at once."
+topic = 13
+subtopic = "Logs and Linux hosts"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://github.com/honeynet/forensic_challenges"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+gap = "The challenge files for number 10 are not in the Honeynet archive; only the submissions are."
+
+[[steps]]
+id = "dfc-hn11"
+title = "Honeynet 11: Dive Into Exploit"
+new = "Explain an exploit from the traffic it left."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://honeynet.org/challenges/forensic-challenge-11-dive-into-exploit/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "dfc-hn12"
+title = "Honeynet 12: Hiding in Plain Sight"
+new = "Look for messages that do not look like messages."
+topic = 13
+subtopic = "Hidden data"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://honeynet.org/challenges/forensic-challenge-12-hiding-in-plain-sight/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "dfc-hn13"
+title = "Honeynet 13: a message in a picture"
+new = "Find and decode what one picture carries."
+topic = 13
+subtopic = "Hidden data"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://honeynet.org/challenges/forensic-challenge-13-a-message-in-a-picture/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "dfc-hn14"
+title = "Honeynet 14: Weird Python"
+new = "Explain odd traffic from a conference network."
+topic = 13
+subtopic = "Network investigations"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+format = "Capture"
+kind = "Lab"
+links = [["Open", "https://honeynet.org/challenges/forensic-challenge-14-weird-python/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "dfc-szechuan"
+title = "DFIR Madness: The Stolen Szechuan Sauce"
+new = "The original download of the Szechuan Sauce lab, with the author's own walkthroughs."
+topic = 13
+subtopic = "Whole investigations"
+difficulty = 4
+priority = "optional"
+relevance = "support"
+feel = "Stretch"
+platform = "mal"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://dfirmadness.com/the-stolen-szechuan-sauce/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+repeats = "cdl-szechuan-sauce"
+
+[[steps]]
+id = "dfc-honeypot"
+title = "DFIR Madness: Tyler Hudak's honeypot"
+new = "Examine the disk, memory and live data of one Linux honeypot."
+topic = 13
+subtopic = "Logs and Linux hosts"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "lin64"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://dfirmadness.com/case-002-tyler-hudaks-honeypot/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "dfc-kestrel"
+title = "Kestrel Analytics: two Linux hosts"
+new = "Trace a coin miner from an open Docker port to the second machine, and check yourself with the answer key."
+topic = 13
+subtopic = "Logs and Linux hosts"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "lin64"
+format = "Image"
+kind = "Lab"
+lessons = ["log-forensics"]
+links = [["Open", "https://venemalabs.com/training/practice-data/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "dfc-bots"
+title = "Splunk: Boss of the SOC, versions 1 to 3"
+new = "Hunt through a whole company's logs in a search engine that you run yourself."
+topic = 13
+subtopic = "Logs and Linux hosts"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+kind = "Lab"
+links = [["Open", "https://github.com/splunk/botsv3"], ["Version 1", "https://github.com/splunk/botsv1"], ["Version 2", "https://github.com/splunk/botsv2"]]
+tasks = ["Do all 3, in this order: Version 3, Version 1, Version 2.", "Start with the smallest download: version 3 is about 320 MB, and version 1 has an attack-only copy of 135 MB. The questions for 2 and 3 are linked from their pages."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+
+[[steps]]
+id = "dfc-belka"
+title = "BelkaCTF, seven cases"
+new = "Solve story cases on laptops and phones, in the order they were released."
+topic = 13
+subtopic = "Whole investigations"
+difficulty = 4
+priority = "practice"
+relevance = "support"
+feel = "Stretch"
+platform = "any"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://belkasoft.com/belkactf7/"], ["BelkaDay, with the download", "https://belkasoft.com/ctf_march"], ["Drug Dealer Case, with the download", "https://belkasoft.com/ctf_may"], ["Images for the others", "https://theevidencelocker.github.io/"]]
+tasks = ["Do all 7, in this order: BelkaDay, Drug Dealer Case, Meet the Boss, Kidnapper Case, Party Girl, missing, Bogus Bill, Stranger Dfings."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
+gap = "Belkasoft's pages link the evidence for the first two cases; the other images are linked from the Evidence Locker."
+
+[[steps]]
+id = "dfc-circl"
+title = "CIRCL's training material"
+new = "Work the exercises from Luxembourg's national response team."
+topic = 13
+subtopic = "Disks and file systems"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://www.circl.lu/services/forensic-training-materials/"]]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "dfc-locker"
+title = "The Evidence Locker"
+new = "Pick any of about 170 public images by year, system and size."
+topic = 13
+subtopic = "Whole investigations"
+difficulty = 3
+priority = "optional"
+relevance = "support"
+feel = "Steady"
+platform = "any"
+format = "Image"
+kind = "Lab"
+links = [["Open", "https://theevidencelocker.github.io/"]]
+tasks = ["Filter for the system you are weakest on and take the smallest image."]
+done_when = "Solved without a writeup, and you can say what it taught you."
+
+[[steps]]
+id = "dfc-evtx"
+title = "EVTX attack samples"
+new = "Name the attack behind a handful of Windows events, one file at a time."
+topic = 13
+subtopic = "Windows traces"
+difficulty = 3
+priority = "practice"
+relevance = "support"
+feel = "Steady"
+platform = "win"
+kind = "Lab"
+lessons = ["windows-traces"]
+links = [["Open", "https://github.com/sbousseaden/EVTX-ATTACK-SAMPLES"]]
+tasks = ["Run <a href=\"https://github.com/WithSecureLabs/chainsaw\">Chainsaw</a> or <a href=\"https://github.com/Yamato-Security/hayabusa\">Hayabusa</a> over the folder, then open ten of the hits and read the events yourself."]
+done_when = "For ten files you can say which event gave the attack away and why a normal day would not produce it."

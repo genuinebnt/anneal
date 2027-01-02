@@ -1,0 +1,9 @@
+name = "Windows privilege escalation"
+kind = "main"
+topic = 10
+level = 3
+goal = "go from a normal account to SYSTEM on a Windows host you are allowed to test, through services, tokens and settings"
+intro = "Starts with reading your token and the services, then service, token, registry and UAC mistakes, then whole machines. Kernel exploits hand off to the Windows kernel skill. For authorised and lab targets only."
+needs = ["net-shell"]
+learn = [["Windows privilege escalation", "#windows-privesc"], ["LOLBAS", "https://lolbas-project.github.io/"], ["HackTricks: Windows local privilege escalation", "https://book.hacktricks.xyz/windows-hardening/windows-local-privilege-escalation"], ["PrintSpoofer: abusing impersonation privileges (itm4n)", "https://itm4n.github.io/printspoofer-abusing-impersonation-privileges/"]]
+steps = ["px-htb-starting-point", "px-thm-windows-privesc", "px-thm-windows-arena", "px-potato-seimpersonate"]

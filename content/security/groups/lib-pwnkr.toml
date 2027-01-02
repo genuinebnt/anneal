@@ -1,6 +1,6 @@
 id = "lib-pwnkr"
 kind = "library"
-name = "pwnable.kr, every named task"
+name = "pwnable.kr, all 59"
 summary = "Short exploitation puzzles, each about one idea. The site has 59 in four groups."
 
 [[steps]]
@@ -429,8 +429,8 @@ platform = "lin32"
 format = "ELF"
 kind = "CTF"
 links = [["Open", "https://pwnable.kr"]]
-done_when = "Solved without a writeup, and you can say what it taught you."
-gap = "Eleven of the 17 Rookiss tasks are not named here."
+tasks = ["Do all 11, in this order: dragon (75), syscall (200), crypto1 (75), echo2 (50), rsa calculator (200), uaf (30), unlink (25), loveletter (100), chatbot (100), crashgen (150), leakme (60)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
 related = ["kr-grotesque-16-tasks", "kr-tiny-easy"]
 
 [[steps]]
@@ -447,8 +447,8 @@ platform = "any"
 format = "ELF"
 kind = "CTF"
 links = [["Open", "https://pwnable.kr"]]
-done_when = "Solved without a writeup, and you can say what it taught you."
-gap = "The 16 tasks are not named here."
+tasks = ["Do all 16, in this order: rootkit (100), ascii (150), aeg (200), coin2 (100), maze (150), wtf (120), note (180), starcraft (300), cmd3 (100), elf (100), lfh (300), asg (200), hunter (150), mipstake (300), asm3 (120), sizcaller (250)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
 also = ["pwn-heapadv"]
 related = ["kr-hacker-s-secret-10-tasks", "kr-the-other-eleven"]
 
@@ -465,7 +465,7 @@ feel = "Stretch"
 platform = "any"
 kind = "CTF"
 links = [["Open", "https://pwnable.kr"]]
-done_when = "Solved without a writeup, and you can say what it taught you."
-gap = "The 10 tasks are not named here."
+tasks = ["Do all 10, in this order: softmmu (400), dos4fun (222), towelroot (500), nuclear (250), malware (200), tiny_hard (200), kcrc (300), exynos (250), pwnsandbox (400), asm2 (150)."]
+done_when = "Every task in the list is solved, with one line in your notes on what it taught you."
 also = ["kern-linux"]
 related = ["tw-start", "kr-grotesque-16-tasks"]

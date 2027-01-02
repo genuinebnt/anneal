@@ -1,0 +1,48 @@
+title = "Hidden data in pictures and sound"
+summary = "Try the cheap checks first, then look at the lowest bits, the spectrum and the usual tools."
+topic = "Forensics / Hidden data"
+next = ["pfo-pixels", "pfo-signals", "shl-thm-stego", "rmx-steganography-23-tasks", "xgoogle-ctf-2018-beginners-floppy"]
+html = '''
+<p>Hiding data is called steganography. It's common in contests, and it turns up in real malware that fetches its settings inside a picture. Work from cheap checks to expensive ones, and stop when you have it.</p>
+<h2>The first five minutes</h2>
+<ol><li><code>file</code>, <code>exiftool</code> and <code>strings -n 8</code>: type, comments and plain text.</li><li><code>binwalk</code>: something added after the end, as in <a ref="#carving">#lesson-carving</a>.</li><li>Open it. Look at the corners, the edges and areas of one flat colour.</li><li>Compare the size with the content. A small picture of 9 MB is a question.</li><li>Is the original on the web? If so, compare the two files byte by byte.</li></ol>
+<h2>The lowest bit</h2>
+<p>Each pixel has three numbers from 0 to 255: red, green and blue. Changing the last bit of a number changes the colour by one step in 256, and nobody can see it. These are the first two pixels of a picture before and after hiding a message:</p>
+<pre>before  (40, 90, 139) (40, 90, 139)
+after   (40, 91, 139) (40, 90, 139)</pre>
+<p>Reading it back takes five lines of Python:</p>
+<pre>from PIL import Image
+px = Image.open('hidden.png').convert('RGB').getdata()
+bits = ''.join(str(c &amp; 1) for p in px for c in p)      # lowest bit of every colour
+data = bytes(int(bits[i:i+8], 2) for i in range(0, len(bits) - 7, 8))
+print(data[:24])</pre>
+<pre>b'door code 4471\x00$\x92I$\x92I$\x92I'</pre>
+<p>The message ends at the zero byte, and after it comes the picture's own pattern. Challenges change the recipe: only one colour, another bit, columns before rows, or the last pixel first. <code>zsteg</code> tries many recipes on PNG and BMP files. When it fails, write your own with the lines above.</p>
+<p>This only works in formats that keep every bit, such as PNG, BMP and WAV. JPEG throws detail away when it saves, so tools for JPEG hide data in its compressed numbers instead.</p>
+<h2>Tools that use a password</h2>
+<p><code>steghide</code> works on JPEG, BMP, WAV and AU files:</p>
+<pre>$ steghide info carrier.jpg -p summer
+"carrier.jpg":
+  format: jpeg
+  capacity: 91.0 Byte
+  embedded file "s.txt":
+    size: 25.0 Byte
+    encrypted: rijndael-128, cbc
+    compressed: yes
+$ steghide extract -sf carrier.jpg -p summer -xf -
+the key is under the mat</pre>
+<p>Without the password, try an empty one, then words from the challenge. <a href="https://github.com/RickdeJager/stegseek">stegseek</a> tests a long word list in seconds.</p>
+<h2>Sound</h2>
+<p>Look at it before you listen. A <strong>spectrogram</strong> draws time from left to right and pitch from bottom to top, so a picture or text drawn in sound becomes visible:</p>
+<pre>$ sox song.wav -n spectrogram -o song.png</pre>
+<p><a href="https://www.sonicvisualiser.org/">Sonic Visualiser</a> lets you zoom. Other usual tricks are Morse code, phone key tones, slow-scan television (a picture sent as whistling) and data in the lowest bit of each sample.</p>
+<h2>Text</h2>
+<p>Spaces and tabs at the ends of lines, letters with no width and lookalike letters from other alphabets all survive copy and paste. <code>xxd</code> shows them. In normal English text every letter is one byte, so a stray <code>e2 80 8b</code> stands out.</p>
+<h2>Don't dig forever</h2>
+<p>If ten minutes of these checks give nothing, read the challenge text again, because the hint is usually there. In a real case, look for the tool on the suspect's computer first. Finding the program is easier than proving that one of 40,000 holiday photos holds a message.</p>
+<h2>Practice</h2>
+<ol><li><a ref="shl-thm-stego">shl-thm-stego</a> to meet the tools.</li><li><a ref="pfo-pixels">pfo-pixels</a>, with your own script for at least two of the tasks.</li><li><a ref="pfo-signals">pfo-signals</a> for the ears, then <a ref="rmx-steganography-23-tasks">rmx-steganography-23-tasks</a>.</li></ol>
+<h2>Check yourself</h2>
+<details><summary>You save a PNG with hidden bits as a JPEG and back. Is the message still there?</summary>No. JPEG changes most pixel values slightly, and the lowest bits are the first thing to go.</details>
+<details><summary>Every lowest bit in a photo looks random. Does that prove a message?</summary>No. Camera noise looks random too. Suspicion starts when one area is random and a similar area next to it isn't.</details>
+'''

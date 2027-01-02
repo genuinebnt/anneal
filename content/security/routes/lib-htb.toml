@@ -1,7 +1,27 @@
 title = "In order"
-note = "The site has no public list, so these 79 names come from a player's collection of solved tasks. The site has more, and adds new ones every week."
+note = "The full list needs an account, so these names come from the public solve lists of two players, <a href=\"https://7rocky.github.io/en/ctf/htb-challenges/\">7Rocky</a> and <a href=\"https://foobarto.me/htb/challenges/\">foobarto</a>, read on 2027-01-02. The site has more, and adds new ones every week. Look a name up in the site's search to see its level and whether it is free today."
 
 [[stages]]
-title = "By category"
+title = "1. Reversing, exploitation and devices"
 text = "Roughly easiest first inside each."
-items = ["htb-reversing-sixteen-tasks", "htb-pwn-first-half", "htb-pwn-second-half", "htb-mobile-seven-tasks", "htb-hardware-three-tasks", "htb-gamepwn", "htb-crypto-nine-tasks"]
+items = ["htb-reversing-sixteen-tasks", "htb-pwn-first-half", "htb-pwn-second-half", "htb-reversing-easy-to-medium", "htb-reversing-medium-to-hard", "htb-pwn-without-the-heap", "htb-pwn-heap-and-kernel", "htb-mobile-seven-tasks", "htb-hardware-three-tasks", "htb-gamepwn", "htb-hardware-signals-and-boards", "htb-industrial-control"]
+
+[[stages]]
+title = "2. Crypto"
+text = "More than a hundred tasks, by the kind of maths they need."
+items = ["htb-crypto-nine-tasks", "htb-old-ciphers-and-encodings", "htb-rsa", "htb-rsa-with-a-helpful-server", "htb-block-ciphers-and-modes", "htb-random-numbers-and-streams", "htb-hashes", "htb-curves-and-discrete-logs", "htb-signatures-and-lattices", "htb-numbers-matrices-and-knapsacks", "htb-quantum"]
+
+[[stages]]
+title = "3. Web"
+text = "Small sites with source code, most of them free to run yourself."
+items = ["htb-web-first-steps", "htb-databases", "htb-templates-commands-and-code", "htb-files-xml-and-server-side-requests", "htb-objects-and-prototypes", "htb-the-browser-as-a-target", "htb-tokens-graphql-caches-and-long-chains", "htb-secure-coding"]
+
+[[stages]]
+title = "4. Forensics"
+text = "Real-looking cases with documents, logs and captures."
+items = ["htb-logs-and-disks", "htb-scripts-and-documents", "htb-captures", "htb-memory-and-rootkits"]
+
+[[stages]]
+title = "5. Everything else"
+text = "Coding, blockchains, AI, open-source research and puzzles."
+items = ["htb-coding", "htb-blockchain", "htb-ai-and-machine-learning", "htb-open-source-research", "htb-jails-and-sandboxes", "htb-hidden-data-and-archives", "htb-scripts-captures-and-one-offs"]

@@ -1,0 +1,33 @@
+title = "Windows privilege escalation"
+summary = "Go from a normal account to SYSTEM on a Windows box you are allowed to test, through services, tokens and settings."
+topic = "Networks / Servers"
+next = ["px-thm-windows-privesc", "px-thm-windows-arena", "px-potato-seimpersonate"]
+html = '''
+<p>Practise only on machines you own or are given to attack: your own Windows virtual machines, the lab boxes below, and CTF targets. These techniques abuse a host's own misconfiguration; aimed at a system you do not control, they are an intrusion.</p>
+<p>You have a shell as a normal user or a service account. The goal is usually <strong>SYSTEM</strong>, the machine's all-powerful account, or a member of the local Administrators group. Between you and it sit three questions: which privileges does my token already hold, which services are set up carelessly, and what secrets and settings were left lying around.</p>
+<h2>Integrity, UAC and what "admin" means</h2>
+<p>Windows runs processes at an integrity level (Low, Medium, High, System). A normal user is Medium. Even an administrator's ordinary processes run at Medium until they elevate; <strong>UAC</strong> is the prompt that raises them to High. So "I am in the Administrators group" is not the same as "I have an administrator token right now"; you may still need a UAC bypass. SYSTEM is higher than any of these.</p>
+<h2>Enumerate first</h2>
+<pre>whoami /priv              :: the privileges my token holds  -- read this first
+whoami /groups            :: my group memberships
+systeminfo                :: OS build and hotfixes (for kernel exploits)
+net user %username%       :: my account
+sc query state= all       :: services
+schtasks /query /fo LIST /v   :: scheduled tasks</pre>
+<p>On a box you own, WinPEAS or Seatbelt automate all of this. Learn the checklist from them, then read <code>whoami /priv</code> by hand, because one line there is often the whole answer.</p>
+<h2>Token privileges: the fast path</h2>
+<p>Some privileges are equivalent to SYSTEM if you know the trick. If <code>whoami /priv</code> shows <strong>SeImpersonatePrivilege</strong> or <strong>SeAssignPrimaryTokenPrivilege</strong> enabled (common for IIS, MSSQL and other service accounts), you can impersonate a SYSTEM token that you trick a privileged service into handing you. This is the <strong>Potato</strong> family: JuicyPotato on older Windows, RoguePotato and PrintSpoofer (and GodPotato) on current builds.</p>
+<pre>PrintSpoofer.exe -i -c cmd        :: abuses the print spooler to hand you a SYSTEM shell</pre>
+<p>Other token privileges worth recognising: SeBackup/SeRestore (read any file, including the SAM and SYSTEM hives to dump hashes), SeTakeOwnership, SeDebug (read other processes' memory). <a href="https://itm4n.github.io/printspoofer-abusing-impersonation-privileges/">itm4n's write-up on PrintSpoofer</a> explains the mechanism.</p>
+<h2>Services: the broadest path</h2>
+<p>Services usually run as SYSTEM, so a service you can influence is a route up.</p>
+<ul><li><strong>Unquoted service path.</strong> A service whose binary path has a space and no quotes, like <code>C:\Program Files\My App\svc.exe</code>, makes Windows try <code>C:\Program.exe</code>, then <code>C:\Program Files\My.exe</code>, before the real binary. If you can write to an earlier spot, plant your payload there and restart the service. Find them with <code>wmic service get name,pathname,startmode | findstr /i /v "C:\Windows\\"</code> and a missing quote.</li><li><strong>Weak service permissions.</strong> If you can reconfigure a service, repoint it at your binary: <code>sc config &lt;svc&gt; binPath= "C:\Temp\rev.exe"</code> then <code>sc stop</code>/<code>sc start</code>. Check with <code>accesschk.exe -uwcqv &lt;user&gt; &lt;svc&gt;</code>.</li><li><strong>Weak permissions on the service binary or its folder.</strong> If you can overwrite the exe the service runs, replace it and restart.</li></ul>
+<h2>Settings and secrets</h2>
+<ul><li><strong>AlwaysInstallElevated.</strong> If both <code>HKLM</code> and <code>HKCU</code> set <code>...\Installer\AlwaysInstallElevated = 1</code>, any <code>.msi</code> you install runs as SYSTEM. Build one with msfvenom (<code>-f msi</code>) and <code>msiexec /quiet /i evil.msi</code>.</li><li><strong>Autoruns with weak permissions.</strong> A startup program or <code>Run</code> key pointing at a file you can overwrite runs as the next user to log on.</li><li><strong>Stored credentials.</strong> Unattended-install files (<code>unattend.xml</code>, <code>sysprep.xml</code>), saved PuTTY sessions, the Windows Credential Manager, and <code>cmdkey /list</code> often hand you a better account.</li></ul>
+<h2>Living off the land, and UAC bypasses</h2>
+<p><a href="https://lolbas-project.github.io/">LOLBAS</a> lists signed Windows binaries that can be made to download, run or copy for you, which matters when you want to act without dropping an obvious tool. UAC bypasses (fodhelper, eventvwr auto-elevating binaries) turn a Medium admin token into a High one; treat them as reading and try them only on your own VMs.</p>
+<h2>Kernel exploits</h2>
+<p>When the configuration is clean, a missing patch in a driver or the kernel is the way up (the classic study target is HEVD, and real bugs map from the <code>systeminfo</code> build and hotfix list). Doing this properly is the Windows kernel exploitation skill, <a ref="#kernel">#lesson-kernel</a>; here, recognise when a box is unpatched and reach for a known local exploit on a lab machine.</p>
+<h2>Where to practise</h2>
+<ul><li><a ref="px-thm-windows-privesc">px-thm-windows-privesc</a> (TryHackMe, Tib3rius) is the comprehensive free lab: services, registry, tokens and more, each with a working box.</li><li><a ref="px-thm-windows-arena">px-thm-windows-arena</a> drills the same attacks hands-on.</li><li><a ref="px-potato-seimpersonate">px-potato-seimpersonate</a> focuses on the token-impersonation path that so many service accounts fall to.</li><li><a href="https://lolbas-project.github.io/">px-lolbas</a> and <a href="https://book.hacktricks.xyz/windows-hardening/windows-local-privilege-escalation">px-hacktricks-windows</a> are the references to keep open.</li></ul>
+'''

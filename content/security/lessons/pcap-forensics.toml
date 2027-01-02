@@ -1,0 +1,64 @@
+title = "Finding the story in a capture"
+summary = "Go from thousands of packets to who did what, with statistics first and single packets last."
+topic = "Forensics / Networks"
+next = ["pfo-pcap-start", "pca-lmg1", "cdl-tomcat-takeover", "cdl-psexec-hunt", "pca-nitroba"]
+html = '''
+<p><a ref="#packets">#lesson-packets</a> explains what is in a packet. This lesson is about a file with a hundred thousand of them and a question. Don't scroll. Go from the widest view to the narrowest.</p>
+<p>The example is a small capture of one visitor and one web server, 66 packets long. The same commands work on a large one, and each has a twin in Wireshark's menus.</p>
+<h2>One: how much, and when?</h2>
+<pre>$ capinfos -c -u -a case.pcapng
+Number of packets:   66
+Capture duration:    0.039392292 seconds
+First packet time:   2027-01-02 06:59:08.997255375</pre>
+<p>Write down the start, the length and the time zone. An answer outside that window is not in this file.</p>
+<h2>Two: which protocols?</h2>
+<pre>$ tshark -r case.pcapng -q -z io,phs
+eth                                      frames:66 bytes:6699
+  ip                                     frames:66 bytes:6699
+    tcp                                  frames:66 bytes:6699
+      http                               frames:12 bytes:2472
+        urlencoded-form                  frames:3 bytes:718
+        media                            frames:1 bytes:210</pre>
+<p>In Wireshark: Statistics, Protocol Hierarchy. Already two leads: three forms were sent and one file was fetched. In a bigger capture, look for what doesn't belong, such as a lot of DNS or plain FTP.</p>
+<h2>Three: who talks to whom?</h2>
+<p><code>tshark -r case.pcapng -q -z conv,tcp</code> lists every conversation with its size and start, as Statistics, Conversations does. Sort by bytes to find large transfers, and by duration to find a connection that stays open. Traffic in equal steps, such as every 60 seconds, often means a program and not a person.</p>
+<h2>Four: what was asked?</h2>
+<pre>$ tshark -r case.pcapng -Y http.request -T fields -e frame.number -e http.request.method -e http.request.uri -e http.user_agent
+4   GET   /                          curl/8.5.0
+16  GET   /item?id=1%27%20OR%201=1   sqlmap/1.8
+28  POST  /login                     curl/8.5.0
+38  POST  /login                     curl/8.5.0
+48  POST  /login                     curl/8.5.0
+58  GET   /backup.tgz                curl/8.5.0</pre>
+<p>Six lines tell most of the story: a first look, a test for SQL injection by a tool that gives its own name, three logins and a backup file. Now read the forms:</p>
+<pre>$ tshark -r case.pcapng -Y 'http.request.method == POST' -T fields -e frame.time_epoch -e urlencoded-form.value
+1798873149.015354231   ada,admin
+1798873149.022477861   ada,letmein
+1798873149.029304734   ada,winter2026</pre>
+<p>Three guesses in 14 thousandths of a second: a script.</p>
+<h2>Five: did it work?</h2>
+<p>A request is an attempt. Only the reply shows success.</p>
+<pre>$ tshark -r case.pcapng -Y http.response -T fields -e frame.number -e http.response.code -e http.content_type -e http.content_length
+8   200  text/html                 12
+20  404  text/html;charset=utf-8   335
+30  302                            0
+40  302                            0
+50  302                            0
+62  200  application/x-tar         144</pre>
+<p>The injection got a 404, so it hit nothing. All three logins got the same answer, so this capture does <strong>not</strong> show which password was right. Say that in your report instead of picking the last one. The backup was sent, with 144 bytes.</p>
+<h2>Six: take the files out</h2>
+<pre>$ tshark -r case.pcapng -q --export-objects http,out
+$ tar tzf out/backup.tgz
+customers.csv</pre>
+<p>In Wireshark: File, Export Objects. It also works for SMB, TFTP, e-mail and FTP data. Hash what you export. If the capture comes from a real infection, do this only in an isolated lab.</p>
+<h2>When it's encrypted</h2>
+<p>You still have the addresses, the sizes, the times and the DNS questions before the connection. The first TLS message usually names the site: filter on <code>tls.handshake.extensions_server_name</code>. To read the contents you need a key log file from the client, which goes in Preferences, Protocols, TLS.</p>
+<h2>Filters worth knowing</h2>
+<table><thead><tr><th>Filter</th><th>Shows</th></tr></thead><tbody><tr><td><code>dns.flags.response == 0</code></td><td>questions only</td></tr><tr><td><code>tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0</code></td><td>connection attempts; many ports from one address is a scan</td></tr><tr><td><code>http.request or tls.handshake.type == 1</code></td><td>every site contacted</td></tr><tr><td><code>frame contains "pass"</code></td><td>raw text anywhere in a packet</td></tr><tr><td><code>smb2.filename</code></td><td>files opened on a Windows share</td></tr><tr><td><code>kerberos.CNameString</code></td><td>Windows account names</td></tr><tr><td><code>tcp.stream eq 2</code></td><td>one conversation</td></tr></tbody></table>
+<h2>Practice</h2>
+<ol><li><a ref="pfo-pcap-start">pfo-pcap-start</a>, all six.</li><li><a ref="cdl-tomcat-takeover">cdl-tomcat-takeover</a>, answering with statistics before you open any packet.</li><li><a ref="pca-nitroba">pca-nitroba</a>: several people share one address, so finding the address is not enough.</li></ol>
+<h2>Check yourself</h2>
+<details><summary>A filter returns nothing. Does that mean it didn't happen?</summary>No. The traffic may use another port, be encrypted or fall outside the capture. Check the protocol statistics before you write "no HTTP".</details>
+<details><summary>Two people share one public address. How do you tell them apart?</summary>By what their own programs send: cookies, account names, browser versions, and hardware addresses if the capture was made on the inside.</details>
+<p>Manual: <a href="https://www.wireshark.org/docs/man-pages/tshark.html">tshark</a>.</p>
+'''
