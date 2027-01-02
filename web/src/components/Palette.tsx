@@ -1,6 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { api, type DsaOverview, type DsaProblem, type Grade } from "../api";
 import { counted, leetcode, newOn, niceDate, statusOf, WEEKDAYS } from "../dsa";
 import { getPref, setPref } from "../prefs";
@@ -205,6 +205,13 @@ export function Palette({ onClose }: { onClose: () => void }) {
     useEffect(() => {
         input.current?.focus();
     }, []);
+    // results that arrive late can take away the action button that has the focus: the focus goes back to the input, not out of the dialog
+    const focused = useRef<Element | null>(null);
+    useLayoutEffect(() => {
+        if (!focused.current || focused.current.isConnected) return;
+        focused.current = null;
+        if (document.activeElement === document.body) input.current?.focus();
+    });
     const o = dsa.data;
 
     // `~ words`: by meaning, once the typing pauses
@@ -633,7 +640,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
     const p = cur?.problem;
     return (
         <div className="hd-pal-wrap" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-            <div className="hd-pal pk" ref={dialog} role="dialog" aria-label="Search" aria-modal="true">
+            <div className="hd-pal pk" ref={dialog} role="dialog" aria-label="Search" aria-modal="true" onFocus={(e) => { focused.current = e.target; }}>
                 <div className="pk-in">
                     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="M10.5 10.5 14 14" /></svg>
                     {lens && <button className="pk-lens" onClick={() => setLens(null)} title="Back to the search">{lens.type === "did" ? "What I did" : lens.type === "similar" ? `≈ ${lens.title}` : lens.title} ×</button>}
