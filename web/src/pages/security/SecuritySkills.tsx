@@ -1,12 +1,12 @@
 // What there is to be good at: every skill by topic, in the order to learn them, with how far you are in each.
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { Musts, Intro, Page, SkillLinks, Waiting } from "../../security/bits";
 import { useSecurity } from "../../security/data";
 import { Chevron } from "../../security/icons";
 import { done, isOpen, isStarted, mastered, nextUp, tone, type Model, type Skill } from "../../security/model";
 import { useNarrow } from "../../security/narrow";
-import { Topics } from "./shared";
+import { Topics, useSpy } from "./shared";
 
 /** The topics unfolded on a phone, so Back finds them as they were. */
 let kept: ReadonlySet<number> | undefined;
@@ -35,10 +35,22 @@ function Skills({ m }: { m: Model }) {
         ["Under way", "You solved some of their must-learns, or the path asks for them next.", ready.filter((k) => isStarted(m, k))],
         ["Ready to start", "What they need is learned, and you have reached their level.", ready.filter((k) => !isStarted(m, k))],
     ];
+    // the line over the list counts as its first part: before it no topic is reached
+    const [at] = useSpy(() => [...document.querySelectorAll<HTMLElement>(".hx-skk,.hx-sks")], 110, [topic, now, phone]);
+    const list = useRef<HTMLDivElement>(null);
+    const was = useRef(topic);
+    useEffect(() => {
+        if (was.current === topic) return;
+        was.current = topic;
+        // chosen from the row that stays in sight: the new list is shown from its start
+        const room = document.querySelector(".hx-pin")!.getBoundingClientRect().bottom;
+        const top = list.current!.getBoundingClientRect().top;
+        if (top < room) scrollBy({ top: top - room, behavior: "instant" });
+    }, [topic]);
     return (
         <div className="hx-top">
             <Intro title="Skills" />
-            <Topics m={m} value={topic} onChange={(t) => go({ topic: t, now })} />
+            <div className="hx-pin"><Topics m={m} value={topic} here={topic === undefined && !now && !phone ? topics[at - 1]?.i : undefined} onChange={(t) => go({ topic: t, now })} /></div>
             <div className="hx-row" style={{ marginTop: 18 }}>
                 <div className="hx-segm" role="group" aria-label="Show">
                     <button type="button" aria-pressed={!now} onClick={() => go({ topic })}>All skills</button>
@@ -46,7 +58,7 @@ function Skills({ m }: { m: Model }) {
                 </div>
             </div>
             <p className="hx-skk"><i /> is a must-learn. Solve them all and the skill is learned; the rest is practice. <b>L3</b> is the level a skill starts at.</p>
-            <div style={{ marginTop: 26 }}>
+            <div style={{ marginTop: 26 }} ref={list}>
                 {now ? groups.filter(([, , l]) => l.length).map(([name, text, l]) => (
                     <section key={name} className="hx-stage hx-sks">
                         <div><h2>{name}</h2><p className="hx-n">{text}</p></div>

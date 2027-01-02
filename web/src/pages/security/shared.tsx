@@ -7,7 +7,8 @@ import { calm } from "../../security/morph";
 const split = (name: string): [string, string] => (name.length > 14 && name.includes(" and ") ? [name.slice(0, name.indexOf(" and ")), name.slice(name.indexOf(" and "))] : [name, ""]);
 
 /** One chip for each topic, in the order of its digit. The chosen one stays in sight on a phone, where the row scrolls. */
-export function Topics({ m, value, onChange }: { m: Model; value: number | undefined; onChange: (t: number | undefined) => void }) {
+/** `here`: the topic the reader has scrolled to, where nothing is chosen. */
+export function Topics({ m, value, here, onChange }: { m: Model; value: number | undefined; here?: number; onChange: (t: number | undefined) => void }) {
     const row = useRef<HTMLDivElement>(null);
     useLayoutEffect(() => {
         const r = row.current!;
@@ -21,7 +22,7 @@ export function Topics({ m, value, onChange }: { m: Model; value: number | undef
             {m.topics.map((t, i) => {
                 const [a, b] = split(t);
                 return (
-                    <button key={t} type="button" className="hx-tp" style={tone(i)} aria-pressed={value === i} aria-label={t} onClick={() => onChange(value === i ? undefined : i)}>
+                    <button key={t} type="button" className="hx-tp" style={tone(i)} aria-pressed={value === i} aria-current={here === i ? "location" : undefined} aria-label={t} onClick={() => onChange(value === i ? undefined : i)}>
                         <b>{i.toString(16).toUpperCase()}</b>
                         <span>{a}{b && <span>{b}</span>}</span>
                     </button>

@@ -1573,15 +1573,17 @@ test("typing, or a failed compile, keeps the last listing in sight", async ({ pa
     await expect(bench.locator("#p0 .hx-lines.old")).toContainText("fine:");
 });
 
-test("the bench's name says what it compares", async ({ page }) => {
+test("the bench keeps the name it has in the lesson, and the sentence under it says what it compares", async ({ page }) => {
     await page.goto("/security/lessons/defences");
     const name = page.locator(".hx-bench.cmp h2");
+    const says = page.locator(".hx-bench.cmp .cld");
     const pick = (pair: string) => page.locator(".hx-bench.cmp").getByRole("button", { name: pair }).click();
     await expect(name).toHaveText("See the canary appear");
     await pick("All three processors");
-    await expect(name).toHaveText("Compare three builds");
+    await expect(says).toContainText("The same C through three builds.");
+    await expect(name).toHaveText("See the canary appear");
     await pick("GCC and Clang");
-    await expect(name).toHaveText("Compare two builds");
+    await expect(says).toContainText("The same C through two builds.");
     await pick("Canary off and on");
     await expect(name).toHaveText("See the canary appear");
 });
@@ -2182,5 +2184,106 @@ test("a track's name is said once, and a missing page is titled as one", async (
     for (const [at, name] of [["c", "challenge"], ["skills", "skill"], ["tracks", "track"], ["lessons", "lesson"]]) {
         await page.goto(`/security/${at}/nope`);
         await expect(page).toHaveTitle(`No such ${name} · anneal`);
+    }
+});
+
+/** Where the chosen line of C and the first build stand, and how many instructions of it can be seen. */
+const benchNow = (page: Page) => page.evaluate(() => {
+    const px = (n: string) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(n)) || 0;
+    const list = document.querySelector("#p0 .hx-lines")!;
+    const r = list.getBoundingClientRect();
+    return {
+        line: document.querySelector(".csrc .cl[aria-selected=true]")!.getBoundingClientRect().top - px("--hdr-h"),
+        rows: (Math.min(innerHeight - px("--dock-h"), r.bottom) - r.top) / parseFloat(getComputedStyle(list).lineHeight),
+    };
+});
+
+test("choosing a line to match brings the instructions up, and keeps the line in sight", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/security/c/hello");
+    const bench = page.locator(".hx-bench.cmp");
+    const asm = bench.locator("#p0 .cl[data-c]");
+    await expect(asm.first()).toBeVisible();
+    const lines = await asm.evaluateAll((l) => [...new Set(l.map((e) => (e as HTMLElement).dataset.c!))].filter((c) => c !== "0"));
+    // the code is in the window, the builds are not
+    await bench.locator(".csrc").evaluate((e) => scrollBy({ top: e.getBoundingClientRect().top - innerHeight + 420, behavior: "instant" }));
+    const ready = async () => {
+        await expect.poll(async () => (await benchNow(page)).rows).toBeGreaterThanOrEqual(10);
+        expect((await benchNow(page)).line).toBeGreaterThanOrEqual(0);
+    };
+    await bench.locator(`.csrc [data-c="${lines[0]}"]`).click();
+    await ready();
+    await bench.locator(`#p0 .cl[data-c="${lines[0]}"]`).first().click();
+    // from far down the page, the next line comes back with its instructions
+    await bench.getByRole("button", { name: "Next line" }).focus();
+    await bench.locator("#p0 .hx-lines").evaluate((e) => scrollBy({ top: e.getBoundingClientRect().top - 200, behavior: "instant" }));
+    await page.keyboard.press("Enter");
+    await expect.poll(async () => (await benchNow(page)).line).toBeGreaterThanOrEqual(0);
+    await ready();
+});
+
+test("on a phone the line to match says what to do with it", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/security/c/hello");
+    const bench = page.locator(".hx-bench.cmp");
+    const asm = bench.locator("#p0 .cl[data-c]");
+    await expect(asm.first()).toBeVisible();
+    const lines = await asm.evaluateAll((l) => [...new Set(l.map((e) => (e as HTMLElement).dataset.c!))].filter((c) => c !== "0"));
+    await bench.locator(`.csrc [data-c="${lines[0]}"]`).first().click();
+    const says = bench.locator(".hx-cd .cho");
+    await expect(says).toHaveText("Press an instruction it became.");
+    await expect(says).toBeInViewport();
+    await bench.locator(`#p0 .cl[data-c="${lines[1]}"]`).first().click();
+    await expect(says).toHaveText("Press another.");
+});
+
+test("search says how many challenges there are, and opens them all", async ({ page }) => {
+    await page.goto("/security");
+    await expect(page.locator(".hx-dump")).toBeVisible();
+    await page.keyboard.press("ControlOrMeta+k");
+    await page.keyboard.type("heap");
+    const all = page.getByText(/^See all \d+ in Challenges$/);
+    await expect(all).toBeVisible();
+    const n = /\d+/.exec((await all.textContent())!)![0];
+    await expect(page.locator(".hd-grp", { hasText: "SECURITY CHALLENGES" })).toContainText(`of ${n}`);
+    await all.click();
+    await expect(page).toHaveURL(/\/security\/challenges\?q=heap$/);
+    await expect(page.getByText(`${n} challenges`, { exact: true })).toBeVisible();
+});
+
+test("the topics stay over a long list of skills and mark the one you are in", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/security/skills");
+    const parts = page.locator(".hx-sks");
+    await expect(parts.nth(3)).toBeAttached();
+    const here = page.locator(".hx-tp[aria-current]");
+    await expect(here).toHaveCount(0);
+    await parts.nth(3).evaluate((e) => scrollBy({ top: e.getBoundingClientRect().top - 120, behavior: "instant" }));
+    await expect(here).toHaveAttribute("aria-label", await page.locator(".hx-tp").nth(3).getAttribute("aria-label") ?? "");
+    await expect(here).toBeInViewport();
+    // the next topic is one press away, and its list is shown from the start
+    await page.locator(".hx-tp").nth(6).click();
+    await expect(parts).toHaveCount(1);
+    await expect(parts.locator("h2")).toBeInViewport();
+    await expect(parts.locator("li").first()).toBeInViewport();
+});
+
+test("the other view of the map opens at the chosen byte, above its card", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/security");
+    const byte = page.locator("[data-b]").nth(150);
+    await byte.click();
+    const card = page.locator(".hx-sheet");
+    await expect(card).toBeVisible();
+    const id = (await byte.getAttribute("data-b"))!;
+    for (const name of ["Names", "Digits"]) {
+        await page.getByRole("button", { name, exact: true }).evaluate((e: HTMLElement) => e.click());
+        await expect.poll(async () => {
+            const b = (await page.locator(`[data-b="${id}"]`).boundingBox())!;
+            const c = (await card.boundingBox())!;
+            return b.y > 110 && b.y + b.height < c.y;
+        }).toBe(true);
     }
 });

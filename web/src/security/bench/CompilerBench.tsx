@@ -10,7 +10,7 @@ import { Chevron, Out, Small, TickMark } from "../icons";
 import { calm } from "../morph";
 import { useNarrow } from "../narrow";
 import { scrollPage, sight } from "../sight";
-import { Lines, missing, type Follow, type Row } from "./Lines";
+import { Lines, below, missing, type Follow, type Row } from "./Lines";
 import { ARCH, CC, OPT, OS, PAIRS, align, archs, became, buildCommand, change, compilerOf, decompiled, differs, flagsOf, full, hues, instructions, isInstruction, linesOf, optFlag, parts, recorded, letterOf, same, say, short, side, systems, why, type Aligned, type Arch, type Build, type Cc, type Listing, type Opt, type Os, type Pair, type Recorded } from "./compare";
 
 /** What a bench shows first. */
@@ -262,8 +262,15 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
     const seek = (line: number) => {
         setAnswer(null);
         setPin({ line, from: "source" });
+        if (!line) return;
         // what to do next stands below the code, over the builds
-        if (phone && line) requestAnimationFrame(come);
+        if (phone) return void requestAnimationFrame(come);
+        // the instructions to choose from come up as far as the line lets them, and a line that was scrolled past comes back
+        const row = bench.current!.querySelector<HTMLElement>(`.csrc [data-c="${line}"]`)!;
+        const code = row.closest<HTMLElement>(".hx-lines")!;
+        if (row.offsetTop < code.scrollTop || row.offsetTop + row.offsetHeight > code.scrollTop + code.clientHeight) code.scrollTop = row.offsetTop - code.clientHeight / 2;
+        const lists = [...bench.current!.querySelectorAll<HTMLElement>(".cpane .hx-lines[role=listbox]")].filter((b) => b.offsetParent);
+        scrollPage(Math.min(Math.max(0, ...lists.map((b) => below(b, 12))), row.getBoundingClientRect().top - sight()[0] - 12));
     };
     const reveal = (line: number, given: boolean) => match({ seen: [...seen, line], shown: given ? [...shown, line] : shown.filter((l) => l !== line) });
     /** Gives the line away. Its instructions can be anywhere in a long list, which on a phone scrolls with the page. */
@@ -459,7 +466,7 @@ function Compare({ setup, data, end }: { setup: Setup; data: SecBench; end: Reac
     const old = (i: number) => (complaint || central ? good.current.get(buildKey(i)) : undefined);
     /** The code this bench was made for, in the builds it was made for. */
     const asked = s.program === setup.program && !s.mine && PAIRS[setup.pair].of.length === p.length && PAIRS[setup.pair].of.every((x, i) => same(x, p[i]!));
-    const title = s.covered || asked ? setup.title : `Compare ${p.length > 2 ? "three" : "two"} builds`;
+    const { title } = setup;
     /** Escape closes the pickers it is pressed in, and lets go of the chosen line anywhere else. */
     const escape = (e: KeyboardEvent<HTMLElement>) => {
         if (e.key !== "Escape") return;
@@ -827,6 +834,7 @@ function Tell({ s, seen: found, shown, r, pin, lists, aligned, lines, code, answ
     let more: ReactNode = null;
     /** What to press next. One button whatever it says, so the keyboard stays on it from line to line. */
     let press: [string, () => void] | null = null;
+    const how = answer ? "Press another." : "Press an instruction it became.";
     const foot = useRef<HTMLParagraphElement>(null);
     const pressed = useRef(false);
     useEffect(() => {
@@ -845,7 +853,7 @@ function Tell({ s, seen: found, shown, r, pin, lists, aligned, lines, code, answ
         head = (
             <>
                 {answer && typeof answer === "object" && <strong className="no">No, that one came from line {answer.from}. </strong>}
-                <strong>Line {pin}</strong> <code>{code[pin - 1]!.trim()}</code> <span className="how">{answer ? "Press another." : "Press an instruction it became."}</span>
+                <strong>Line {pin}</strong> <code>{code[pin - 1]!.trim()}</code> <span className="how">{how}</span>
             </>
         );
         press = ["Show this line", onShow];
@@ -878,7 +886,7 @@ function Tell({ s, seen: found, shown, r, pin, lists, aligned, lines, code, answ
     return (
         <>
             <p role="status" className={asks ? "ask" : undefined}>{head}</p>
-            {(more || press || s.back) && <p ref={foot}>{s.back && <>Switched to <b>{r.prog[s.program]!.t}</b>, because <code>{s.back}</code> has no array to protect. </>}{more}{more && press && " "}{press && <>{s.covered && seen.length > 0 && <span className="csc">{seen.length} of {lines.length} </span>}<button type="button" className="hx-lk" onClick={() => ((pressed.current = true), press![1]())}>{press[0]}</button></>}</p>}
+            {(more || press || s.back) && <p ref={foot}>{s.back && <>Switched to <b>{r.prog[s.program]!.t}</b>, because <code>{s.back}</code> has no array to protect. </>}{more}{more && press && " "}{press && <>{s.covered && seen.length > 0 && <span className="csc">{seen.length} of {lines.length} </span>}{asks && <span className="cho" aria-hidden="true">{how}</span>}<button type="button" className="hx-lk" onClick={() => ((pressed.current = true), press![1]())}>{press[0]}</button></>}</p>}
         </>
     );
 }

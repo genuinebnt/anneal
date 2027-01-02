@@ -12,7 +12,7 @@ import { toast } from "./toasts";
 import { useDialog } from "./useDialog";
 import { plain } from "./InlineMd";
 import { useSecurity } from "../security/data";
-import { DIFFICULTY, byteOf, capital, count, done, home, listed, mastered, nextIn, nextOf, writeFilters, type Model, type Step } from "../security/model";
+import { DIFFICULTY, byteOf, capital, count, done, find, home, listed, mastered, nextIn, nextOf, writeFilters, type Model, type Step } from "../security/model";
 import { dropTrail } from "../security/trail";
 
 /** Something a result can do: the first runs on ↵, the second on ⌘↵, all of them from Tab. */
@@ -37,6 +37,8 @@ type Hit = {
     rows?: [string, string][];
     acts?: Act[];
     problem?: DsaProblem;
+    /** On the row that opens the whole list of its group: how many there are. */
+    total?: number;
 };
 /** A view inside the bar that replaces the search: everything about one thing, what means the same as a problem, or this session's logs. */
 type Lens = { type: "about"; kind: "pro" | "tec" | "co"; id: string; title: string } | { type: "similar"; id: string; title: string } | { type: "did" };
@@ -552,6 +554,10 @@ export function Palette({ onClose }: { onClose: () => void }) {
             const go = close(() => nav({ to: "/security/challenges", search: writeFilters({ q: code }) }), `secb-${code}`);
             scored.unshift({ key: `secb-${code}`, label: `${security!.topics[s.topic]}, ${DIFFICULTY[s.difficulty]!.toLowerCase()}`, kind: "Shelf", glyph: code!.toUpperCase(), color: `var(--tp${s.topic})`, cls: " hx-ink", sub: `security · ${byte.length} challenge${byte.length === 1 ? "" : "s"} with the byte ${code!.toUpperCase()}`, about: `The first digit is the topic, ${security!.topics[s.topic]}, and the second how hard it is.`, rows: solvedRows(security!, byte, byte.find((x) => !security!.solved.has(x.id))), go, acts: [{ label: "Open", run: go }, { label: "Open in a new tab", run: () => window.open(`/security/challenges?q=${code}`, "_blank", "noopener") }] });
         }
+        // the search of the section also reads what a challenge is about, so it knows more than these
+        const near = scored.filter((h) => h.kind === "Security").length;
+        const total = near && !actionsOnly ? find(security!, { q: text }).length : 0;
+        if (total > near) scored.push({ key: "sec-all", label: `See all ${total.toLocaleString()} in Challenges`, kind: "Security", total, glyph: "≡", color: "var(--lt)", sub: `security · everything its search finds for “${text}”`, go: close(() => void nav({ to: "/security/challenges", search: writeFilters({ q: text }) })) });
         const of = (kinds: string[]) => kinds.filter((g) => g !== "Read" && g !== "Matching").flatMap((g) => scored.filter((h) => h.kind === g));
         return [...of(here), ...readHits, ...of(GROUPS.filter((g) => !here.includes(g)))];
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -565,7 +571,8 @@ export function Palette({ onClose }: { onClose: () => void }) {
     }, [sel, shown]);
     const words = raw.toLowerCase().replace(/^[>#~]/, "").split(/\s+/).filter(Boolean);
     const counts = new Map<string, number>();
-    for (const h of shown) counts.set(h.kind, (counts.get(h.kind) ?? 0) + 1);
+    for (const h of shown) if (!h.total) counts.set(h.kind, (counts.get(h.kind) ?? 0) + 1);
+    const totals = new Map(shown.flatMap((h) => (h.total ? [[h.kind, h.total] as const] : [])));
     const cur = shown[sel];
     const run = (h: Hit | undefined, i = 0) => {
         if (!h) return;
@@ -654,7 +661,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
                         {shown.map((h, i) => (
                             <li key={`${h.kind}-${h.key}-${i}`} role="presentation">
                                 {(i === 0 || shown[i - 1]!.kind !== h.kind) && h.kind !== "About" && (
-                                    <span className="hd-grp">{HEADINGS[h.kind] ?? h.kind.toUpperCase()}<em>{counts.get(h.kind)}</em></span>
+                                    <span className="hd-grp">{HEADINGS[h.kind] ?? h.kind.toUpperCase()}<em>{counts.get(h.kind)}{totals.has(h.kind) && ` of ${totals.get(h.kind)!.toLocaleString()}`}</em></span>
                                 )}
                                 <div role="option" aria-selected={i === sel} className={`hd-opt pk-opt${i === sel ? " hd-sel" : ""}${h.cls ?? ""}`} style={{ "--c": h.color } as CSSProperties} onMouseEnter={() => setSel(i)} onMouseDown={(e) => e.preventDefault()} onClick={() => run(h)}>
                                     <span className="pk-ico" aria-hidden="true">{h.glyph}</span>
@@ -662,7 +669,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
                                         <span className="hd-lab">{marked(h.label, words)}</span>
                                         {h.sub && <small>{h.sub}</small>}
                                     </span>
-                                    <em className="pk-kind">{KIND_WORD[h.kind] ?? h.kind.toLowerCase()}</em>
+                                    <em className="pk-kind">{h.total ? "list" : KIND_WORD[h.kind] ?? h.kind.toLowerCase()}</em>
                                     {i === sel && <kbd className="hd-enter" aria-hidden="true">↵</kbd>}
                                 </div>
                             </li>
@@ -675,7 +682,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
                     </ul>
                     {cur && (
                         <aside className={`hd-prev pk-prev${cur.cls ?? ""}`} aria-label="Preview" style={{ "--c": cur.color } as CSSProperties}>
-                            <span className="pk-pk">{KIND_WORD[cur.kind] || cur.kind.toLowerCase()}</span>
+                            <span className="pk-pk">{cur.total ? "list" : KIND_WORD[cur.kind] || cur.kind.toLowerCase()}</span>
                             <b className="t">{cur.label}</b>
                             {cur.sub && <p className="pk-sub">{cur.sub}</p>}
                             {cur.about && <p className="pk-about">{cur.about}</p>}

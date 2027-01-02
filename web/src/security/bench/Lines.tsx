@@ -47,6 +47,9 @@ export function missing(b: HTMLElement, line: number): number {
     return Math.max(0, Math.max(lowest, Math.min(end, 6 * row)) + 12 - (sight()[1] - b.getBoundingClientRect().top));
 }
 
+/** How far the page has to scroll so a list shows this many of the rows it starts with; 0 when it does already. */
+export const below = (b: HTMLElement, rows: number) => Math.max(0, Math.min(rows * rowOf(b) + 8, b.clientHeight) + 12 - (sight()[1] - b.getBoundingClientRect().top));
+
 export function Lines({ name, label, rows, hue, follow, marks = false, onPin, onHover, under }: {
     name: string;
     label: string;

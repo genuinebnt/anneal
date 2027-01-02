@@ -73,7 +73,7 @@ function Dump({ m }: { m: Model }) {
         reveal(to, sheet);
     };
     /** Keeps a byte in sight, above the sheet on a phone. */
-    const reveal = (to: Step, sheet: boolean) =>
+    const reveal = (to: Step, sheet: boolean, middle = false) =>
         requestAnimationFrame(() => {
             const el = byteEl(to.id);
             const strip = dump.current?.querySelector<HTMLElement>(`[data-strip="${to.topic}"]`);
@@ -82,7 +82,7 @@ function Dump({ m }: { m: Model }) {
             const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr-h")) || 0;
             const low = hdr + 30;
             const high = innerHeight - (sheet ? 300 : 80);
-            if (top < low || top > high) scrollBy({ top: top - (low + high) / 2, behavior: calm() ? "instant" : "smooth" });
+            if (middle || top < low || top > high) scrollBy({ top: top - (low + high) / 2, behavior: calm() ? "instant" : "smooth" });
         });
     const tap = (id: string) => {
         pick(id);
@@ -159,7 +159,12 @@ function Dump({ m }: { m: Model }) {
         const top = dump.current!.getBoundingClientRect().top;
         setNames(on);
         setPref(NAMES, on);
-        requestAnimationFrame(() => dump.current && scrollBy({ top: dump.current.getBoundingClientRect().top - top, behavior: "instant" }));
+        requestAnimationFrame(() => {
+            if (!dump.current) return;
+            scrollBy({ top: dump.current.getBoundingClientRect().top - top, behavior: "instant" });
+            // a card that is open stays with its byte, wherever the other view has put it
+            if (sheet) reveal(s, true, true);
+        });
     };
 
     let offset = 0;
